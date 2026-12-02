@@ -1,0 +1,190 @@
+/* Living Manuscript: the play page skin (docs/ui-suggestions/
+   2026-12-02-direction-c-build, Direction C, flag ui_manuscript).
+
+   RULE: every rule in this file starts with `.ui-manuscript`, the class that
+   `Layouts.play/1` puts on the page only for a player who has the skin on. The
+   only other things allowed are @font-face and @keyframes (prefixed `ms-`).
+   Nothing here may reach a page without that class, so with the skin off the
+   page is the one it was before. test/ex_tales_forge_web/manuscript_css_test.exs
+   fails the build when a rule breaks this. New slices add their rules here,
+   never to app.css.
+
+   The book page is the same in light and dark; only the room around it follows
+   html[data-theme]. Colours come from the 16 Oct mockup (c-common.css), with
+   the few text colours that fail 4.5:1 on the parchment darkened (marked
+   "AA" below; ratios in the PR description). */
+
+/* Self-hosted, Latin subset, OFL (priv/static/fonts/README.md). A browser
+   fetches a file only when a `.ui-manuscript` page uses it. */
+@font-face {
+  font-family: "EB Garamond";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("/fonts/EBGaramond-latin.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "EB Garamond";
+  font-style: italic;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("/fonts/EBGaramond-Italic-latin.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Cormorant SC";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/CormorantSC-Regular-latin.woff2") format("woff2");
+}
+
+/* Tokens. The --paper-* block remaps the variables the play components already
+   use, so one template serves both skins. */
+.ui-manuscript {
+  --ms-font-body: "EB Garamond", ui-serif, Georgia, Cambria, "Times New Roman", serif;
+  --ms-font-label: "Cormorant SC", "EB Garamond", ui-serif, Georgia, serif;
+  --ms-body-size: 1.0625rem; /* 17px, the phone floor */
+  --ms-tap: 2.75rem; /* 44px */
+
+  --ms-vellum: #efe4c9;
+  --ms-parchment: radial-gradient(ellipse at 50% 45%, #f4ead2 35%, #d9c6a0 100%);
+  --ms-ink: #2a2016;
+  --ms-rubric: #9b2d20;
+  --ms-gold: #d4b06a;
+
+  /* Room, light (default) */
+  --ms-room: radial-gradient(ellipse at 50% 0%, #f4f0e8 0, #e6e0d4 55%, #d3ccbe 100%);
+  --ms-room-ink: #2a2620;
+  --ms-room-muted: #5a4a31;
+  --ms-room-gold: #6b4a0e; /* AA: the mockup's #8a6216 is 3.4:1 on the room */
+  --ms-shadow: 0 18px 40px rgb(42 32 22 / 28%);
+
+  /* The play components' own variables, on the page. All text colours pass 4.5:1
+     on the darkest parchment (#d9c6a0). */
+  --paper-bg: #e7dbbc;
+  --paper-panel: #f4ead2;
+  --paper-ink: var(--ms-ink);
+  --paper-muted: #5a4a31; /* AA: the mockup's folio #8a7458 is 3.5:1 */
+  --paper-rule: #c9b78c;
+  --paper-accent: #922a1d; /* AA: the mockup's rubric #9b2d20 is 4.5:1 only at the centre */
+  --paper-on-accent: #fff8e8;
+  --paper-margin: rgb(42 32 22 / 6%);
+  /* app.css resolves these two on :root, so they need restating here */
+  --paper-thought-ink: var(--paper-muted);
+  --paper-thought-rule: color-mix(in srgb, var(--paper-accent) 45%, transparent);
+}
+
+/* Room, dark: only the room changes. */
+.ui-manuscript:where([data-theme="dark"] *) {
+  --ms-room: radial-gradient(ellipse at 50% 0%, #2a3442 0, #141920 60%, #0c0f14 100%);
+  --ms-room-ink: #e9e1cf;
+  --ms-room-muted: #a9b3c0; /* AA: the mockup's #8892a0 is 4.0:1 at the top of the room */
+  --ms-room-gold: #d4b06a;
+  --ms-shadow: 0 30px 80px rgb(0 0 0 / 70%);
+}
+
+/* The frame: the room fills the screen and the pages lie on it. The compound
+   selector beats .play-shell, which app.css defines. */
+.ui-manuscript.play-shell {
+  background-color: #d3ccbe;
+  background-image: var(--ms-room);
+  background-size: auto;
+  color: var(--ms-room-ink);
+  font-family: var(--ms-font-body);
+  font-size: var(--ms-body-size);
+  line-height: 1.5;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.ui-manuscript:where([data-theme="dark"] *).play-shell {
+  background-color: #141920;
+}
+
+/* The header sits in the room, not on the page. */
+.ui-manuscript .play-header {
+  --paper-ink: var(--ms-room-ink);
+  --paper-muted: var(--ms-room-muted);
+  --paper-accent: var(--ms-room-gold);
+  background: transparent;
+  border-bottom: 1px solid color-mix(in srgb, var(--ms-room-gold) 55%, transparent);
+}
+
+.ui-manuscript .play-header :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+}
+
+/* A page of the book. */
+.ui-manuscript .play-panel {
+  background-color: var(--ms-vellum);
+  background-image: var(--ms-parchment);
+  border: 1px solid rgb(42 32 22 / 35%);
+  border-radius: 0.375rem;
+  box-shadow: var(--ms-shadow), inset 0 0 0 1px rgb(212 176 106 / 35%);
+  color: var(--ms-ink);
+}
+
+.ui-manuscript #story-scroll {
+  background-color: transparent;
+}
+
+/* Type. Cormorant SC for labels (its lowercase are small capitals, so the
+   uppercase transform goes), EB Garamond for everything else. Body text is at
+   least 17px: the Tailwind size classes the play page uses are raised to the
+   floor here, in one place. The env badge is a status chip, left as it is. */
+.ui-manuscript :is(.font-serif, .font-mono, .play-narrative-body) {
+  font-family: var(--ms-font-body);
+}
+
+.ui-manuscript :is(.text-xs, .text-sm, .text-base, [class*="text-[1"]):not(#play-env-badge *) {
+  font-size: var(--ms-body-size);
+  line-height: 1.5;
+}
+
+.ui-manuscript .play-header h1 {
+  font-size: 1.25rem;
+}
+
+.ui-manuscript .play-narrative-body {
+  font-size: 1.1875rem;
+  line-height: 1.65;
+}
+
+.ui-manuscript .play-label {
+  font-family: var(--ms-font-label);
+  font-size: 0.95rem;
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  text-transform: none;
+}
+
+.ui-manuscript .play-roll-line {
+  font-style: italic;
+}
+
+.ui-manuscript input::placeholder {
+  color: #5a5144; /* AA: the mockup's #8f887a is 2.9:1 */
+  opacity: 1;
+}
+
+/* Touch targets are at least 44px. */
+.ui-manuscript :is(a, button, input[type="text"]) {
+  min-height: var(--ms-tap);
+}
+
+.ui-manuscript #act-button {
+  min-width: var(--ms-tap);
+}
+
+/* Below lg the story fills the screen under the header and the input sits at its
+   bottom (the page scrolls to Visuals and the character). app.css sizes the
+   column for a one-row header (100dvh - 5.5rem); this header is taller (17px
+   text, 44px links, up to three rows at 390px), so the column is shortened to
+   keep the input on the first screen. */
+@media (width < 64rem) {
+  .ui-manuscript #story-column {
+    height: calc(100dvh - 8rem);
+  }
+}
