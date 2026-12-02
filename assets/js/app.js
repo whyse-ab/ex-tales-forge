@@ -39,6 +39,18 @@ topbar.config({barColors: {0: "#29d"}, shadowColor: "rgba(0, 0, 0, .3)"})
 window.addEventListener("phx:page-loading-start", _info => topbar.show(300))
 window.addEventListener("phx:page-loading-stop", _info => topbar.hide())
 
+// The Living Manuscript play page extends under the notch and the home bar
+// (viewport-fit=cover, set by the root layout on a full page load). A live
+// navigation into or out of it does not reload the root layout, so the meta
+// follows the page: cover while a .ui-manuscript page is shown. Without the
+// skin the meta already has the server's value and nothing changes.
+const BASE_VIEWPORT = "width=device-width, initial-scale=1"
+window.addEventListener("phx:page-loading-stop", _info => {
+  const meta = document.querySelector("meta[name='viewport']")
+  const wanted = document.querySelector(".ui-manuscript") ? `${BASE_VIEWPORT}, viewport-fit=cover` : BASE_VIEWPORT
+  if (meta && meta.content !== wanted) meta.content = wanted
+})
+
 // Server-pushed "scroll-into-view" (e.g. admin docs: jump to the article after
 // picking a file). `mobile_only` skips it when the list and article sit side by side.
 window.addEventListener("phx:scroll-into-view", ({detail}) => {
