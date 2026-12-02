@@ -22,13 +22,13 @@ standing Tales Forge routines beyond what hobby mode already kept.
 6. Fredrik merges, except for lanes that already auto-merge: the security
    and security-fix lanes, and the auto lane (docs-only and health-history),
    all in `.github/workflows/security-lane.yml`.
-7. The existing deploy lanes run (`.github/workflows/deploy-lanes.yml`):
-   admin, security and security-fix go straight to production through
-   `production-security` (or the admin path in `deploy-production.yml`),
-   then a production smoke check, then a rollback if that check fails.
-   A normal (game) merge still waits for a start of
-   `deploy-production.yml` and the `production` environment reviewer,
-   unless Fredrik says otherwise below.
+7. After the merge, green CI on main starts a production deploy, then a
+   production smoke check, then a rollback if that check fails. That
+   includes normal game merges (Fredrik, 2026-12-02 08:58 Stockholm: his
+   merge is the approval). Admin, security and security-fix keep their
+   existing lanes. The package and git-ref guard stays: a PR that adds
+   or removes a package, or uses a git or other non-hex ref, still goes
+   to Fredrik (2026-11-23).
 
 Gentry tests only when asked. Slick designs only when asked.
 
@@ -101,10 +101,11 @@ redirects the old URLs there (`TalesForge.AppRole.workflow_paths/0`,
 - `AGENTS.md` already says Fredrik merges, with the security lanes as
   the exception.
 
-This does **not** by itself remove the GitHub environment reviewer on
-`production` (fpahlen), which gates a normal or admin **deploy** in
-`deploy-production.yml`. That is a deploy approval, not a PR approval.
-See the open question below.
+Fredrik decided on 2026-12-02 08:58 Stockholm that his merge is the
+approval for a normal game PR as well: it should ship automatically
+after the production smoke check. The `production` environment reviewer
+on that deploy therefore goes away (build step 4). The package and
+git-ref guard is unchanged.
 
 Do not delete Workflow product code. Other clients (Whyse, Babynord)
 share [whyse-ab/workflow](https://github.com/whyse-ab/workflow).
@@ -171,7 +172,7 @@ Merging this plan is the go to carry out #623.
 ## Build work for Bobby (in order)
 
 Smallest first, deletion first, each step verifiable. Merging this plan
-is the go for steps 1–3. Steps 4–5 are ordinary docs/cleanup PRs.
+is the go for steps 1–4. Steps 5–6 are ordinary docs/cleanup PRs.
 
 1. **Disable the GitHub webhook** on `whyse-ab/ex-tales-forge` that posts
    to `https://whyse-workflow.fly.dev/webhooks/github`. Not a code PR:
@@ -184,19 +185,30 @@ is the go for steps 1–3. Steps 4–5 are ordinary docs/cleanup PRs.
    read-only. Do not delete the app or its database, and do not change
    other Workflow tenants. Check: the board is readable and rejects
    writes; Whyse and Babynord boards are untouched.
-4. **Docs PR:** update `AGENTS.md` "How changes land" (and a short note
+4. **Ship game PRs after the smoke check.** In the deploy lanes, a
+   normal (game) merge to main with green CI deploys production
+   automatically, then runs the production smoke check, then rolls
+   back on failure. Drop the `production` environment reviewer for
+   that deploy, or send it through the no-reviewer environment
+   (`production-security`), whichever is the smaller change. The
+   package and git-ref guard stays: a PR that adds or removes a
+   package, or uses a git or other non-hex ref, still goes to
+   Fredrik (2026-11-23). Check: after a normal merge, no reviewer
+   wait; prod is deployed, smoked, and rolled back if the smoke
+   check fails; a package-add or git-ref PR still waits for Fredrik.
+5. **Docs PR:** update `AGENTS.md` "How changes land" (and a short note
    in `docs/hobby-mode.md`) so they match this flow: Case writes the
    Issue, Bobby builds, Case reviews, Fredrik merges or the existing
-   auto lanes do. Check: the files describe this plan; no code change.
-5. **Cleanup PR in `ex-tales-forge`:** drop or relabel the admin nav
+   auto lanes do, and a normal merge ships after the smoke check.
+   Check: the files describe this plan; no code change.
+6. **Cleanup PR in `ex-tales-forge`:** drop or relabel the admin nav
    link to `/team` in `lib/ex_tales_forge_web/admin_sections.ex` once
    the board is archived. Leave the Workflow redirects in place so old
    bookmarks still reach the archive. Check: the admin home no longer
    presents the board as a live tool; `/team` still redirects.
 
-## Open question
+## Decision on deploys
 
-After Fredrik merges a **normal** (game) PR, should production still
-wait for the `production` environment reviewer in
-`deploy-production.yml`, as it does today? Or should that merge also
-ship, the same way admin and security already do?
+Fredrik, 2026-12-02 08:58 Stockholm: "Yes, my merge is the approval.
+Ship game PRs automatically after the smoke check." Step 4 above is
+that change.
