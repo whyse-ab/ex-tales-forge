@@ -2,15 +2,16 @@ defmodule TalesForgeWeb.Router do
   @moduledoc """
   Routes. Everything requires a signed-in member of the ADMIN_GITHUB_TEAM GitHub
   team (`TalesForge.AdminAuth`): the play pages (home, the character creation
-  screen at /new/:adventure, a game), the founders' page at /team and its full
-  presentation at /team/presentation, the admin area (with LiveDashboard at
-  /admin/oban and the ExDoc code docs at /admin/code-docs) and anything added
-  later under the `:browser` pipeline. Any team member gets the admin pages;
-  there is no separate admin login.
+  screen at /new/:adventure, a game), the admin area (with LiveDashboard at
+  /admin/oban, the ExDoc code docs at /admin/code-docs and the frozen team
+  presentation at /admin/team/presentation) and anything added later under the
+  `:browser` pipeline. Any team member gets the admin pages; there is no
+  separate admin login. `/team/presentation` redirects to that admin page.
 
   The only public routes are the login page, the GitHub OAuth request/callback,
   logout, the Fly health check (`/health`), the web app manifest
-  (`/manifest.webmanifest`) and the token-guarded machine-to-machine
+  (`/manifest.webmanifest`), the `/team/presentation` redirect (the admin page
+  then does the sign-in) and the token-guarded machine-to-machine
   `/internal/costs`, `/internal/version` and `/internal/product/*`. The Workflow paths
   (`TalesForge.AppRole.workflow_paths/0`) redirect to the Workflow app for 30 days. Static assets are served by the endpoint before the router.
   """
@@ -161,6 +162,11 @@ defmodule TalesForgeWeb.Router do
 
     get "/code-docs/*path", CodeDocsController, :show
 
+    # Frozen founders' presentation (TeamPresentationController). Not in
+    # static_paths; every page and asset needs a signed-in team member.
+    get "/team/presentation", TeamPresentationController, :show
+    get "/team/presentation/*path", TeamPresentationController, :show
+
     # Founder survey result downloads (team members only, like every page).
     get "/founders/surveys/:id/results.csv", SurveyExportController, :csv
     get "/founders/surveys/:id/results.md", SurveyExportController, :markdown
@@ -193,10 +199,18 @@ defmodule TalesForgeWeb.Router do
     get "/persona-scores", ProductApiController, :persona_scores
   end
 
+  # Old bookmarks for the presentation; the admin page does the sign-in.
+  # Declared before the Workflow catch-all, which would otherwise take
+  # `/team/presentation` as `/team/*rest`.
+  scope "/", TalesForgeWeb do
+    get "/team/presentation", TeamPresentationController, :legacy
+  end
+
   # Workflow moved to its own app (whyse-workflow, board card "Workflow split
   # 5/5"). For 30 days, its old URLs here redirect to the same path and query
   # there (307, so a POST stays a POST). Workflow does its own sign-in.
-  # Remove this scope after the 30 days (docs/decisions.md).
+  # Remove this scope after the 30 days (docs/decisions.md). `/team` stays
+  # here; `/team/presentation` is handled above.
   scope "/", TalesForgeWeb do
     for path <- TalesForge.AppRole.workflow_paths() do
       match :*, path, WorkflowRedirectController, :show

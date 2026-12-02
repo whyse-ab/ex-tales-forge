@@ -35,7 +35,9 @@ defmodule TalesForgeWeb.AccessControlTest do
     {:get, "/internal/product/costs"},
     {:get, "/internal/product/online"},
     {:get, "/internal/product/running-commits"},
-    {:get, "/internal/product/persona-scores"}
+    {:get, "/internal/product/persona-scores"},
+    # Redirects to /admin/team/presentation, which then requires sign-in.
+    {:get, "/team/presentation"}
   ]
 
   @id Ecto.UUID.generate()
@@ -54,7 +56,8 @@ defmodule TalesForgeWeb.AccessControlTest do
             "/admin/play/sessions",
             "/admin/operate/telemetry",
             "/admin/code-docs",
-            "/admin/code-docs/index.html"
+            "/admin/code-docs/index.html",
+            "/admin/team/presentation"
           ] do
         conn = get(build_conn(), path)
         assert redirected_to(conn) =~ ~r{^/admin/login(\?|$)}, "#{path} is reachable logged out"

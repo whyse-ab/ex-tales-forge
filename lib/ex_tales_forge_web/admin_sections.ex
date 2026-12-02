@@ -50,6 +50,13 @@ defmodule TalesForgeWeb.AdminSections do
       line: "Who we are, the founder survey, and what we have decided.",
       items: [
         %{
+          label: "Presentation",
+          path: "/admin/team/presentation",
+          kind: :page,
+          key: "team_presentation",
+          nav: true
+        },
+        %{
           label: "Founder survey",
           path: "/admin/founders/survey",
           kind: :page,
