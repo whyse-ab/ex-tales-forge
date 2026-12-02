@@ -37,12 +37,6 @@ defmodule TalesForgeWeb.AdminLive.DashboardLive do
         </p>
         <p id="admin-lives-on" class="flex flex-wrap gap-x-4 text-sm">
           <TalesForgeWeb.AppComponents.lives_on
-            id="lives-on-board"
-            area={:board}
-            path="/team"
-            what="The idea board"
-          />
-          <TalesForgeWeb.AppComponents.lives_on
             id="lives-on-runs"
             area={:playtest_runs}
             path="/admin/play/runs"

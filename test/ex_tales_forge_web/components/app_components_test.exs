@@ -37,13 +37,13 @@ defmodule TalesForgeWeb.AppComponentsTest do
         html =
           render_component(&AppComponents.lives_on/1,
             area: :board,
-            path: "/team",
-            what: "The idea board",
+            path: "/admin/founders/decisions",
+            what: "The decision queue",
             role: role
           )
 
-        assert html =~ ~s(href="https://whyse-workflow.fly.dev/team")
-        assert html =~ "The idea board lives on Workflow ↗"
+        assert html =~ ~s(href="https://whyse-workflow.fly.dev/admin/founders/decisions")
+        assert html =~ "The decision queue lives on Workflow ↗"
       end
 
       assert render_component(&AppComponents.lives_on/1,
@@ -195,7 +195,7 @@ defmodule TalesForgeWeb.AppComponentsTest do
 
       {:ok, view, _html} = live(conn, ~p"/admin")
       assert has_element?(view, "#env-badge", "PRODUCTION")
-      assert has_element?(view, ~s(#lives-on-board[href="https://whyse-workflow.fly.dev/team"]))
+      refute has_element?(view, "#lives-on-board")
 
       assert has_element?(
                view,
@@ -204,18 +204,13 @@ defmodule TalesForgeWeb.AppComponentsTest do
              )
     end
 
-    test "on playtest the badge says so and the home links to the board on Workflow", %{
+    test "on playtest the badge says so and the home does not link to the idea board", %{
       conn: conn
     } do
       Application.put_env(:ex_tales_forge, :app_name, "tales-forge-playtest")
       {:ok, view, _html} = live(conn, ~p"/admin")
       assert has_element?(view, ~s(#env-badge[data-role="playtest"]), "PLAYTEST")
-
-      assert has_element?(
-               view,
-               ~s(#lives-on-board[href="https://whyse-workflow.fly.dev/team"]),
-               "The idea board lives on Workflow ↗"
-             )
+      refute has_element?(view, "#lives-on-board")
     end
 
     test "telemetry links to the same page on the other app", %{conn: conn} do

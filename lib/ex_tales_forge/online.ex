@@ -1,7 +1,7 @@
 defmodule TalesForge.Online do
   @moduledoc """
-  Who is online right now, for "Online now" on `/team` (board card "Who's
-  online right now", decision 2026-10-10).
+  Who is online right now among signed-in founders on this app
+  (decision 2026-10-10). The Workflow board used to show this on `/team`.
 
   - **Founders** are tracked with Phoenix Presence (`TalesForge.Presence`)
     on the PubSub this app already runs. `TalesForgeWeb.LiveAuth` calls
@@ -30,8 +30,6 @@ defmodule TalesForge.Online do
   # Module names as strings, so this shared module does not depend on the
   # admin LiveViews (`mix deploy.check_boundaries`).
   @pages %{
-    "TalesForgeWeb.TeamLive" => "Team page",
-    "TalesForgeWeb.TeamPresentationLive" => "Presentation",
     "TalesForgeWeb.HomeLive" => "Game",
     "TalesForgeWeb.CreateCharacterLive" => "Game",
     "TalesForgeWeb.PlayLive" => "Game",
@@ -57,8 +55,8 @@ defmodule TalesForge.Online do
   The page name shown for a LiveView module; "Admin" for a module not in the
   list.
 
-      iex> TalesForge.Online.page_label(TalesForgeWeb.TeamLive)
-      "Team page"
+      iex> TalesForge.Online.page_label(TalesForgeWeb.AdminLive.DashboardLive)
+      "Admin"
       iex> TalesForge.Online.page_label(SomeNewLive)
       "Admin"
   """

@@ -14,8 +14,8 @@ defmodule TalesForgeWeb.AdminSections do
   Each item is a page or a place on a page. `nav: true` items are also in the
   nav; the home lists them all. An item with an `area` lives on one app only
   (`TalesForge.AppRole`): on the other app its link goes there (`href/1`) and
-  its label names that app. Items under /team, the decisions and the docs get
-  their area from their path (`TalesForge.AppRole.area_for_path/1`).
+  its label names that app. The decisions and the docs get their area from
+  their path (`TalesForge.AppRole.area_for_path/1`).
   """
 
   alias TalesForge.AppRole
@@ -26,8 +26,8 @@ defmodule TalesForgeWeb.AdminSections do
   @typedoc """
   One link. `key` is the `active` name a page passes to `Layouts.admin`
   (marks it in the nav); `kind` is `:live` (a LiveView in the `:admin` live
-  session, `navigate`), `:page` (a full page load: another live session, a
-  controller, `/team`) or `:external` (another site, new tab).
+  session, `navigate`), `:page` (a full page load: another live session or a
+  controller) or `:external` (another site, new tab).
   """
   @type item :: %{
           required(:label) => String.t(),
@@ -49,21 +49,6 @@ defmodule TalesForgeWeb.AdminSections do
       title: "Founders",
       line: "Who we are, the founder survey, and what we have decided.",
       items: [
-        %{
-          label: "Founders' page and PR feed",
-          path: "/team",
-          area: :board,
-          kind: :page,
-          key: "team",
-          nav: true
-        },
-        %{
-          label: "Presentation",
-          path: "/team/presentation",
-          area: :board,
-          kind: :page,
-          nav: true
-        },
         %{
           label: "Founder survey",
           path: "/admin/founders/survey",
@@ -307,17 +292,17 @@ defmodule TalesForgeWeb.AdminSections do
       {nil, nil} ->
         [{"Admin", nil}]
 
-      {nil, page} ->
-        [{"Admin", "/admin"}, {page, nil}]
+      {nil, title} ->
+        [{"Admin", "/admin"}, {title, nil}]
 
-      {section, page} ->
+      {section, title} ->
         item = Enum.find(section.items, &(&1[:key] == active))
-        item = %{item | label: crumb_label(item.label)}
-        head = [{"Admin", "/admin"}, {section.title, "/admin#section-#{section.id}"}]
+        label = crumb_label(item.label)
+        trail = [{"Admin", "/admin"}, {section.title, "/admin#section-#{section.id}"}]
 
-        if page in [nil, item.label],
-          do: head ++ [{item.label, nil}],
-          else: head ++ [{item.label, href(item, role)}, {page, nil}]
+        if title in [nil, label],
+          do: trail ++ [{label, nil}],
+          else: trail ++ [{label, href(item, role)}, {title, nil}]
     end
   end
 
