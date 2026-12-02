@@ -216,6 +216,7 @@ defmodule TalesForgeWeb.PlayLive do
             input_disabled={@input_disabled}
             session_status={@session.status}
             ui_manuscript={@ui_manuscript}
+            character_name={@character["name"]}
           />
         </div>
         <.visual_panel

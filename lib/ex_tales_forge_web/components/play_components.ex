@@ -67,6 +67,7 @@ defmodule TalesForgeWeb.PlayComponents do
   attr :input_disabled, :boolean, required: true
   attr :session_status, :string, default: "active"
   attr :ui_manuscript, :boolean, default: false
+  attr :character_name, :string, default: nil
 
   @doc """
   The story column of the play page: the narrative log, the GM's streamed
@@ -83,8 +84,10 @@ defmodule TalesForgeWeb.PlayComponents do
   screen reader reads the button text when it shows.
 
   With the Living Manuscript skin on (`ui_manuscript`), each entry also
-  carries `data-ms-role` (its role), the one hook `manuscript.css` styles the
-  story by. Off, the attribute is not rendered and the markup is as before.
+  carries `data-ms-role` (its role, from `ms_role/2`), the one hook
+  `manuscript.css` styles the story by, a player's line is headed "You said",
+  the input asks "Speak as <character_name>, or describe what you do…" and Act
+  reads "Write". Off, none of that is rendered and the markup is as before.
   """
   @spec narrative_panel(map()) :: Phoenix.LiveView.Rendered.t()
   def narrative_panel(assigns) do
@@ -109,11 +112,11 @@ defmodule TalesForgeWeb.PlayComponents do
               :for={{dom_id, entry} <- @streams.entries}
               id={dom_id}
               class="space-y-1"
-              data-ms-role={@ui_manuscript && entry.role}
+              data-ms-role={ms_role(@ui_manuscript, entry.role)}
             >
               <.thought_entry :if={entry.role == "thought"} id={dom_id} entry={entry} />
               <p :if={entry.role != "thought"} class={entry_heading_class(entry)}>
-                {entry_heading(entry)}
+                {story_heading(entry, @ui_manuscript)}
               </p>
               <div :if={entry.role != "thought"} class={entry_body_class(entry)}>
                 <span class="play-narrative-body whitespace-pre-wrap">{entry.text}</span>
@@ -189,13 +192,15 @@ defmodule TalesForgeWeb.PlayComponents do
           <input
             type="text"
             name="message"
-            placeholder={input_placeholder(@scene_loading, @session_status)}
+            placeholder={
+              input_placeholder(@scene_loading, @session_status, @ui_manuscript && @character_name)
+            }
             autocomplete="off"
             aria-label="Your action"
             class="min-w-0 flex-1 rounded border border-[var(--paper-rule)] bg-[var(--paper-panel)] px-3 py-2 text-[var(--paper-ink)] placeholder:text-[var(--paper-muted)]"
             disabled={@input_disabled}
           />
-          <.act_button thinking={@thinking} disabled={@input_disabled} />
+          <.act_button thinking={@thinking} disabled={@input_disabled} ui_manuscript={@ui_manuscript} />
         </.form>
       </div>
     </section>
@@ -222,7 +227,7 @@ defmodule TalesForgeWeb.PlayComponents do
     <div
       id="gm-streaming"
       class="space-y-1"
-      data-ms-role={@ui_manuscript && "gm"}
+      data-ms-role={ms_role(@ui_manuscript, "gm")}
       phx-hook=".GmReveal"
       phx-update="ignore"
       data-min-delay-ms={@reveal.min_delay_ms}
@@ -327,9 +332,10 @@ defmodule TalesForgeWeb.PlayComponents do
 
   attr :thinking, :boolean, required: true
   attr :disabled, :boolean, required: true
+  attr :ui_manuscript, :boolean, default: false
 
   @doc """
-  The Act button. From the submit until the commit it is disabled and reads
+  The Act button (it reads "Write" with the Living Manuscript skin on). From the submit until the commit it is disabled and reads
   "GM is writing…" with the typing dots; `phx-disable-with` covers the moment
   before the server answers.
   """
@@ -344,7 +350,7 @@ defmodule TalesForgeWeb.PlayComponents do
       aria-busy={to_string(@thinking)}
       phx-disable-with="GM is writing…"
     >
-      <span :if={!@thinking}>Act</span>
+      <span :if={!@thinking}>{act_label(@ui_manuscript)}</span>
       <span :if={@thinking}>GM is writing…</span>
       <span :if={@thinking} class="gm-typing gm-typing-inline" aria-hidden="true">
         <span></span><span></span><span></span>
@@ -618,20 +624,17 @@ defmodule TalesForgeWeb.PlayComponents do
       iex> TalesForgeWeb.PlayComponents.last_exchange(%{world | "location_id" => "inn"})
       "Attack"
   """
-  def last_exchange(world_state) when is_map(world_state) do
-    case Map.get(world_state, "combat_last") do
-      %{"text" => text, "location_id" => at} when is_binary(text) and is_binary(at) ->
-        if at == world_state["location_id"], do: text
-
-      %{"text" => text} when is_binary(text) ->
-        text
-
-      _ ->
-        nil
-    end
-  end
+  def last_exchange(world_state) when is_map(world_state),
+    do: world_state |> Map.get("combat_last") |> exchange_text(world_state["location_id"])
 
   def last_exchange(_world_state), do: nil
+
+  defp exchange_text(%{"text" => text, "location_id" => at}, here)
+       when is_binary(text) and is_binary(at),
+       do: if(at == here, do: text)
+
+  defp exchange_text(%{"text" => text}, _here) when is_binary(text), do: text
+  defp exchange_text(_combat_last, _here), do: nil
 
   @doc "See `TalesForge.Game.PlayPanel.quick_stats/1`."
   defdelegate quick_stats(character), to: PlayPanel
@@ -675,9 +678,25 @@ defmodule TalesForgeWeb.PlayComponents do
   defp entry_body_class(_),
     do: "rounded bg-[var(--paper-panel)] px-3 py-2 text-sm text-[var(--paper-ink)]"
 
-  defp input_placeholder(_scene_loading, "dead"), do: "You are dead."
-  defp input_placeholder(true, _status), do: "Wait for the scene…"
-  defp input_placeholder(_, _status), do: "What do you do?"
+  # `name` is the character's name with the skin on, and false or nil otherwise.
+  defp input_placeholder(_scene_loading, "dead", _name), do: "You are dead."
+  defp input_placeholder(true, _status, _name), do: "Wait for the scene…"
+
+  defp input_placeholder(_, _status, name) when is_binary(name) and name != "",
+    do: "Speak as #{name}, or describe what you do…"
+
+  defp input_placeholder(_, _status, _name), do: "What do you do?"
+
+  defp act_label(true), do: "Write"
+  defp act_label(_ui_manuscript), do: "Act"
+
+  # The one place `data-ms-role` comes from: the role with the skin on, nil
+  # (attribute not rendered) with it off.
+  defp ms_role(true, role), do: role
+  defp ms_role(_ui_manuscript, _role), do: nil
+
+  defp story_heading(%{role: "player"}, true), do: "You said"
+  defp story_heading(entry, _ui_manuscript), do: entry_heading(entry)
 
   def format_mechanical(_), do: nil
 

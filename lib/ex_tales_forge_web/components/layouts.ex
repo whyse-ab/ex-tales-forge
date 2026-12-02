@@ -239,6 +239,20 @@ defmodule TalesForgeWeb.Layouts do
   defp shell_class(true), do: "#{@play_shell} ui-manuscript"
   defp shell_class(false), do: @play_shell
 
+  @viewport "width=device-width, initial-scale=1"
+
+  @doc """
+  The content of the viewport meta of the root layout. With the Living
+  Manuscript skin on (the play page's `ui_manuscript` assign, which LiveView
+  hands to the root layout) the page also extends under the notch and the home
+  bar (`viewport-fit=cover`), which `manuscript.css` makes room for with
+  `env(safe-area-inset-*)`. Off, it is the string it always was.
+  `assets/js/app.js` keeps the meta in step after live navigation.
+  """
+  @spec viewport_content(map()) :: String.t()
+  def viewport_content(%{ui_manuscript: true}), do: "#{@viewport}, viewport-fit=cover"
+  def viewport_content(_assigns), do: @viewport
+
   @doc """
   Shows the flash group with standard titles and content.
 

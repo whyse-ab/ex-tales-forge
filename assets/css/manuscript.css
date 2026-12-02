@@ -53,6 +53,7 @@
   --ms-ink: #2a2016;
   --ms-rubric: #9b2d20;
   --ms-gold: #d4b06a;
+  --ms-write-ink: #1a1408; /* ink on gold */
   --ms-player-ink: #7a2318; /* the player's own lines, 6.0:1 on the darkest parchment */
   --ms-player-label: #734630; /* AA: the mockup's #9b6a50 is 3.8:1 */
 
@@ -97,7 +98,10 @@
   font-family: var(--ms-font-body);
   font-size: var(--ms-body-size);
   line-height: 1.5;
-  padding-bottom: env(safe-area-inset-bottom);
+  /* The root layout sets viewport-fit=cover for this page, so the page reaches
+     under the notch and the home bar; the shell keeps its content clear. */
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
 }
 
 .ui-manuscript:where([data-theme="dark"] *).play-shell {
@@ -187,7 +191,7 @@
    keep the input on the first screen. */
 @media (width < 64rem) {
   .ui-manuscript #story-column {
-    height: calc(100dvh - 8rem);
+    height: calc(100dvh - 8rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
   }
 }
 
@@ -231,13 +235,10 @@
   padding: 0.25rem 0.5rem 0 0;
 }
 
-/* The player's lines, in the player's ink, marked "you said". */
+/* The player's lines, in the player's ink, headed "You said" (the heading's own
+   text with the skin on, so screen readers read it too). */
 .ui-manuscript [data-ms-role="player"] > p:first-child {
   color: var(--ms-player-label);
-}
-
-.ui-manuscript [data-ms-role="player"] > p:first-child::after {
-  content: " said";
 }
 
 .ui-manuscript [data-ms-role="player"] > div {
@@ -280,4 +281,45 @@
   border-left: 2px solid var(--ms-gold);
   margin-left: 1.5rem;
   padding-left: 0.75rem;
+}
+
+/* The quill line (slice 3): the action form is one ruled line on the page, not
+   a boxed field. The form stays the story column's last row, so the bar is at
+   the bottom of the screen on a phone. */
+.ui-manuscript #action-form input[name="message"] {
+  background: transparent;
+  border-color: color-mix(in srgb, var(--ms-ink) 55%, transparent);
+  border-style: solid;
+  border-width: 0 0 1px;
+  border-radius: 0;
+  font-family: var(--ms-font-body);
+  font-size: 1.1875rem;
+  padding-inline: 0.25rem;
+  text-overflow: ellipsis; /* a long "Speak as <name>, ..." ends in an ellipsis */
+}
+
+.ui-manuscript #action-form input[name="message"]::placeholder {
+  font-style: italic;
+  text-overflow: ellipsis;
+}
+
+.ui-manuscript #action-form input[name="message"]:focus-visible {
+  border-color: var(--paper-accent);
+  box-shadow: 0 1px 0 0 var(--paper-accent);
+  outline: none;
+}
+
+/* Write: ink on gold, 8.9:1. (The spec's white-on-gold in light mode is 1.9:1.) */
+.ui-manuscript #act-button {
+  background-color: var(--ms-gold);
+  border: 1px solid rgb(42 32 22 / 35%);
+  color: var(--ms-write-ink);
+  font-family: var(--ms-font-label);
+  font-size: 1.125rem;
+  letter-spacing: 0.06em;
+}
+
+.ui-manuscript #act-button:focus-visible {
+  outline: 2px solid var(--paper-accent);
+  outline-offset: 2px;
 }

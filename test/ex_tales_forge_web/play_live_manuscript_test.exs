@@ -133,6 +133,64 @@ defmodule TalesForgeWeb.PlayLiveManuscriptTest do
     end
   end
 
+  describe "the viewport" do
+    @viewport ~s(<meta name="viewport" content="width=device-width, initial-scale=1)
+
+    test "off, the viewport meta is exactly today's and nothing says cover", %{
+      conn: conn,
+      session: session
+    } do
+      {html, _connected} = play_html(conn, session, "fpahlen")
+
+      assert html =~ ~s(#{@viewport}")
+      refute html =~ "viewport-fit"
+    end
+
+    test "on, the play page asks for viewport-fit=cover, once", %{conn: conn, session: session} do
+      System.put_env("UI_MANUSCRIPT_FOR", "fpahlen")
+
+      {html, _connected} = play_html(conn, session, "fpahlen")
+
+      assert html =~ ~s(#{@viewport}, viewport-fit=cover")
+      assert length(Regex.scan(~r/viewport-fit=cover/, html)) == 1
+    end
+
+    test "a page that is not the play page never asks for cover", %{conn: conn} do
+      System.put_env("UI_MANUSCRIPT_FOR", "fpahlen")
+
+      {:ok, _view, html} = conn |> log_in_admin("a@example.com", login: "fpahlen") |> live(~p"/")
+
+      refute html =~ "viewport-fit"
+    end
+  end
+
+  describe "the input" do
+    test "with the skin on it names the character and Act reads Write", %{
+      conn: conn,
+      session: session
+    } do
+      System.put_env("UI_MANUSCRIPT_FOR", "fpahlen")
+      name = session.world_state["character"]["name"]
+
+      {html, connected} = play_html(conn, session, "fpahlen")
+
+      for page <- [html, connected] do
+        assert page =~ ~s(placeholder="Speak as #{name}, or describe what you do…")
+        assert page =~ ~r/>\s*Write\s*</
+      end
+    end
+
+    test "with the skin off it is the old one", %{conn: conn, session: session} do
+      {html, connected} = play_html(conn, session, "fpahlen")
+
+      for page <- [html, connected] do
+        assert page =~ ~s(placeholder="What do you do?")
+        assert page =~ ~r/>\s*Act\s*</
+        refute page =~ "Write"
+      end
+    end
+  end
+
   describe "Layouts.play/1" do
     test "the class is off by default and on with ui_manuscript" do
       assigns = %{}
