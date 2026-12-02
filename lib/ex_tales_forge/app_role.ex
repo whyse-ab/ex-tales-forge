@@ -249,9 +249,23 @@ defmodule TalesForge.AppRole do
     end
   end
 
+  @doc """
+  `path` with a query string appended when one is present.
+
+      iex> TalesForge.AppRole.with_query("/admin/team/presentation", "x=1")
+      "/admin/team/presentation?x=1"
+      iex> TalesForge.AppRole.with_query("/admin/team/presentation", "")
+      "/admin/team/presentation"
+      iex> TalesForge.AppRole.with_query("/admin/team/presentation", nil)
+      "/admin/team/presentation"
+  """
+  @spec with_query(String.t(), String.t() | nil) :: String.t()
+  def with_query(path, query) when query in [nil, ""], do: path
+  def with_query(path, query), do: path <> "?" <> query
+
   defp url(app, path, query) do
-    base = base_url(app) |> String.trim_trailing("/")
-    if query in [nil, ""], do: base <> path, else: base <> path <> "?" <> query
+    base = app |> base_url() |> String.trim_trailing("/")
+    with_query(base <> path, query)
   end
 
   defp config_url(key, default) do

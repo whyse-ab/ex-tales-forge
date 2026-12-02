@@ -13,6 +13,8 @@ defmodule TalesForgeWeb.TeamPresentationController do
 
   use TalesForgeWeb, :controller
 
+  alias TalesForge.AppRole
+
   @legacy_to "/admin/team/presentation"
   @allowed_ext ~w(.html .css .jpg .jpeg .webp .png .svg .ico)
 
@@ -22,19 +24,13 @@ defmodule TalesForgeWeb.TeamPresentationController do
   """
   @spec legacy(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def legacy(conn, _params) do
-    target =
-      case conn.query_string do
-        qs when qs in [nil, ""] -> @legacy_to
-        qs -> @legacy_to <> "?" <> qs
-      end
-
-    redirect(conn, to: target)
+    redirect(conn, to: AppRole.with_query(@legacy_to, conn.query_string))
   end
 
   @doc """
   Serves the snapshot's `index.html`, or one of its assets. Paths that try to
-  leave the folder, a missing file, or a type we do not serve (for example
-  the README) get 404.
+  leave the folder, a missing file, a symlink, or a type we do not serve
+  (for example the README) get 404.
   """
   @spec show(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def show(conn, params) do
@@ -62,21 +58,16 @@ defmodule TalesForgeWeb.TeamPresentationController do
   end
 
   defp serve(conn, relative) do
-    dir = snapshot_dir()
-    file = Path.join(dir, relative)
+    path = Path.join(snapshot_dir(), relative)
 
-    cond do
-      not File.dir?(dir) ->
-        not_found(conn)
-
-      File.regular?(file) and Path.extname(file) in @allowed_ext ->
-        conn
-        |> put_resp_content_type(type_for(file), nil)
-        |> put_resp_header("cache-control", "private, max-age=300")
-        |> send_file(200, file)
-
-      true ->
-        not_found(conn)
+    with true <- Path.extname(path) in @allowed_ext,
+         {:ok, %{type: :regular}} <- File.lstat(path) do
+      conn
+      |> put_resp_content_type(type_for(path), nil)
+      |> put_resp_header("cache-control", "private, max-age=300")
+      |> send_file(200, path)
+    else
+      _missing_or_not_a_file -> not_found(conn)
     end
   end
 

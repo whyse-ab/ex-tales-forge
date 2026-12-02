@@ -19,5 +19,11 @@ How it was made, on 2 Dec 2026:
   charts and images work with JS off.
 - Section 7 (the shared board) is the fallback: column counts read "not measured yet".
 
+After rendering, run `python3 script/scrub_team_presentation.py` on
+`index.html` (it is idempotent). That pass is what makes the page presentable:
+it drops LiveView debug comments and location attributes, the environment
+badge, the reconnect flash, links into the stopped board (the deck title stays
+on `/admin/team/presentation`), and the public-presentation header label.
+
 Do not regenerate this folder from the Workflow app on Fly. To refresh the numbers,
 render again from a Workflow checkout the same way and replace these files.
