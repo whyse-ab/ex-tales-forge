@@ -79,6 +79,7 @@ defmodule TalesForgeWeb.AdminLive.HomeAppTest do
 
       refute has_element?(view, ~s(#admin-nav a[href="#{@workflow}/team"]))
       refute has_element?(view, ~s(#admin-nav a[href="#{@workflow}/team/presentation"]))
+      assert has_element?(view, ~s(#admin-nav a[href="/admin/team/presentation"]), "Presentation")
       refute render(view) =~ "↗ (Workflow)"
     end
 
@@ -200,7 +201,6 @@ defmodule TalesForgeWeb.AdminLive.HomeAppTest do
   defp assert_workflow_redirects(conn) do
     for {path, to} <- [
           {"/team", "/team"},
-          {"/team/presentation?x=1", "/team/presentation?x=1"},
           {"/admin/founders/decisions", "/admin/founders/decisions"},
           {"/admin/founders/decisions/some-slug", "/admin/founders/decisions/some-slug"},
           {"/admin/docs", "/admin/docs"},
