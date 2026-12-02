@@ -77,7 +77,8 @@ defmodule TalesForgeWeb.AdminLive.HomeAppTest do
                "All docs (Workflow) ↗"
              )
 
-      assert has_element?(view, ~s(#admin-nav a[href="#{@workflow}/team"]), "(Workflow) ↗")
+      refute has_element?(view, ~s(#admin-nav a[href="#{@workflow}/team"]))
+      refute has_element?(view, ~s(#admin-nav a[href="#{@workflow}/team/presentation"]))
       refute render(view) =~ "↗ (Workflow)"
     end
 
