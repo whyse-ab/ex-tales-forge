@@ -191,6 +191,51 @@ defmodule TalesForgeWeb.PlayLiveManuscriptTest do
     end
   end
 
+  describe "the character sheet" do
+    test "off, there is no sheet, no stats and Character still sits below", %{
+      conn: conn,
+      session: session
+    } do
+      {html, connected} = play_html(conn, session, "fpahlen")
+
+      for page <- [html, connected] do
+        refute page =~ "play-sheet"
+        refute page =~ "character-stats"
+        refute page =~ "lesson pending"
+        refute page =~ ~s(role="tablist")
+        assert page =~ "Character &amp; gear" or page =~ "Character & gear"
+      end
+    end
+
+    test "on, the sheet has Character then Visuals, stats, and no empty later tabs", %{
+      conn: conn,
+      session: session
+    } do
+      System.put_env("UI_MANUSCRIPT_FOR", "fpahlen")
+
+      {html, connected} = play_html(conn, session, "fpahlen")
+
+      for page <- [html, connected] do
+        assert page =~ ~s(id="play-sheet")
+        assert page =~ ~s(role="tablist")
+
+        tabs =
+          ~r/role="tab"[^>]*data-tab="(\w+)"/
+          |> Regex.scan(page)
+          |> Enum.map(&List.last/1)
+
+        assert tabs == ["character", "visuals"]
+        refute page =~ "Memories"
+        refute page =~ "Bookmarks"
+        assert page =~ ~s(id="character-stats")
+        assert page =~ "STR"
+        # The in-flow Visuals and Character of the flag-off page are gone:
+        # they live only inside the sheet.
+        assert length(Regex.scan(~r/id="play-sheet"/, page)) == 1
+      end
+    end
+  end
+
   describe "Layouts.play/1" do
     test "the class is off by default and on with ui_manuscript" do
       assigns = %{}

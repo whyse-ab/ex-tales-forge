@@ -6,6 +6,7 @@ defmodule TalesForgeWeb.PlayLive do
   use TalesForgeWeb, :live_view
 
   import TalesForgeWeb.PlayComponents
+  import TalesForgeWeb.PlaySheet
 
   alias TalesForge.GameCharacter.Store
   alias TalesForge.GameSessions
@@ -220,14 +221,28 @@ defmodule TalesForgeWeb.PlayLive do
           />
         </div>
         <.visual_panel
+          :if={!@ui_manuscript}
           location_name={@location_name}
           scene_image_url={@scene_image_url}
           present_npcs={@present_npcs}
           last_exchange={@last_exchange}
         />
+        <.play_sheet :if={@ui_manuscript}>
+          <:tab id="character" label="Character">
+            <.state_panel character={@character} ui_manuscript={true} />
+          </:tab>
+          <:tab id="visuals" label="Visuals">
+            <.visual_panel
+              location_name={@location_name}
+              scene_image_url={@scene_image_url}
+              present_npcs={@present_npcs}
+              last_exchange={@last_exchange}
+            />
+          </:tab>
+        </.play_sheet>
       </div>
 
-      <div class="shrink-0 px-2 pb-3 sm:px-4">
+      <div :if={!@ui_manuscript} class="shrink-0 px-2 pb-3 sm:px-4">
         <.state_panel character={@character} />
       </div>
     </Layouts.play>
@@ -318,16 +333,15 @@ defmodule TalesForgeWeb.PlayLive do
 
   # An option pick sends no text: it plays the words of the pending question.
   defp pending_action_text(socket, message, opts) do
-    picked = Keyword.get(opts, :clarification_id)
-
-    case {String.trim(message), picked, socket.assigns.clarification} do
-      {"", id, %{"clarification_id" => id} = pending} when not is_nil(id) ->
-        String.trim(pending["player_text"] || pending["raw_action"] || "")
-
-      {text, _id, _pending} ->
-        text
-    end
+    message
+    |> String.trim()
+    |> pending_text(socket.assigns.clarification, Keyword.get(opts, :clarification_id))
   end
+
+  defp pending_text("", %{"clarification_id" => id} = pending, id) when not is_nil(id),
+    do: String.trim(pending["player_text"] || pending["raw_action"] || "")
+
+  defp pending_text(text, _pending, _id), do: text
 
   defp drop_pending_action(socket),
     do: stream_delete_by_dom_id(socket, :entries, "entries-" <> @pending_action_id)
