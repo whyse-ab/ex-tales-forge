@@ -5,7 +5,7 @@ updated: 2026-11-23
 
 # Environments and how changes reach production
 
-Status 2026-11-23: **production** is live. **Playtest** is still up, but a merge to `main` no longer deploys it automatically (hobby mode, `docs/hobby-mode.md` step 1; `playtest.yml` is started only by hand). **Production** for a normal merge is a separate, manual step after Fredrik has OK'd it. Admin-only merges go straight to production ([decision 2026-10-09](decisions.md#2026-10-09-a-fast-deploy-lane-for-admin-work), [#107](https://github.com/whyse-ab/ex-tales-forge/pull/107), merged; see [Deploy lanes](#deploy-lanes-admin-work-goes-straight-to-production)). Lock-only bumps that fix a published advisory take the security lane ([decision 2026-10-11](decisions.md#2026-10-11-security-bump-lane); see [Security lane](#security-lane-advisory-fixes-ship-without-a-founder-ok)). PR previews are decided but not built yet.
+Status 2026-11-23: **production** is live. **Playtest** is still up, but a merge to `main` no longer deploys it automatically (hobby mode, `docs/hobby-mode.md` step 1; `playtest.yml` is started only by hand). **Production** for a normal merge ships by itself after green CI (Fredrik, 2026-12-02: "my merge is the approval"): through `production-security`, then a production smoke check, then a rollback on failure. A merge that adds or removes a package or uses a git or other non-hex ref still waits for Fredrik to start the deploy. Admin-only merges go straight to production ([decision 2026-10-09](decisions.md#2026-10-09-a-fast-deploy-lane-for-admin-work), [#107](https://github.com/whyse-ab/ex-tales-forge/pull/107), merged; see [Deploy lanes](#deploy-lanes-admin-work-goes-straight-to-production)). Lock-only bumps that fix a published advisory take the security lane ([decision 2026-10-11](decisions.md#2026-10-11-security-bump-lane); see [Security lane](#security-lane-advisory-fixes-ship-without-a-founder-ok)). PR previews are decided but not built yet.
 
 ## Branches
 
@@ -20,7 +20,7 @@ Status 2026-11-23: **production** is live. **Playtest** is still up, but a merge
 | Fly app | `tales-forge` | `tales-forge-playtest` ([tales-forge-playtest.fly.dev](https://tales-forge-playtest.fly.dev)) | `tales-forge-pr-<number>` (its own app) |
 | App machine | shared-cpu-1x, 1 GB, 1 machine always on | shared-cpu-1x, 512 MB plus 512 MB swap, 1 machine always on | Small, created per PR |
 | Database | `tales-forge-db` (own Fly Postgres) | `tales-forge-playtest-db`: own Fly Postgres (postgres-flex 18), single node, shared-cpu-1x 512 MB, 1 GB volume, always on | A database per PR **on the playtest cluster** `tales-forge-playtest-db`, dropped with the app |
-| Runs | A commit of `main`, deployed by the lane (`deploy-lanes.yml` for admin and security; "Deploy to production" by hand for normal) | `main`, deployed only by hand ("Deploy to playtest") | The PR's branch |
+| Runs | A commit of `main`, deployed by the lane (`deploy-lanes.yml` for admin, normal and security; "Deploy to production" by hand for a merge the normal lane holds back) | `main`, deployed only by hand ("Deploy to playtest") | The PR's branch |
 | Who uses it | Players, admins | Persona bots (self-play) and a few invited testers | Whoever reviews the PR |
 | Admin data that lives only here | Founder surveys (`/admin/survey`, `/admin/surveys/*`) | Playtest runs (`/admin/playtest/*`) | Not built; its app name has no "playtest", so it would act as production (revisit when previews are built) |
 | Lifetime | Always on | Long-lived, always on | Created when the PR opens, destroyed when it closes |
@@ -38,14 +38,14 @@ Hobby mode, 2026-11-23 (`docs/hobby-mode.md`): production is the live environmen
 3. When the checks are green and the change is reviewed, merge to `main` (Fredrik's OK).
 4. On `main`, Actions (`.github/workflows/ci.yml`) runs `Test` and `Dialyzer` again. CI itself deploys nothing.
 5. **Playtest, by hand only.** `.github/workflows/playtest.yml` ("Deploy to playtest") is started from the Actions tab (optionally with a `sha`). It needs the Actions secret `FLY_API_TOKEN_PLAYTEST`. Migrations run first (`/app/bin/migrate`), and only one playtest deploy runs at a time.
-6. **Lanes, automatically.** After every green CI run on `main`, `.github/workflows/deploy-lanes.yml` picks the deploy lane. Admin and security merges go straight to production. A normal merge waits for the next step.
-7. **Production, by hand for the normal lane, after Fredrik's OK.** The "Deploy to production" workflow (`.github/workflows/deploy-production.yml`) is started for that commit:
+6. **Lanes, automatically.** After every green CI run on `main`, `.github/workflows/deploy-lanes.yml` picks the deploy lane. Admin, security and (Fredrik, 2026-12-02) normal merges go straight to production. A normal merge ships by itself when there is code to ship and the package guard passes (`.github/scripts/normal_lane.exs`); otherwise it waits for the next step.
+7. **Production, by hand, after Fredrik's OK** (a normal merge that adds or removes a package, uses a git or other non-hex ref, or has an unknown production commit). The "Deploy to production" workflow (`.github/workflows/deploy-production.yml`) is started for that commit:
 
    ```bash
    gh workflow run deploy-production.yml -R whyse-ab/ex-tales-forge -f sha=<full 40-character sha>
    ```
 
-   A first job refuses the run unless the sha is on `main` and its `Test` and `Dialyzer` checks passed, and warns when no successful playtest deploy of that sha is found. The deploy job then runs in the GitHub environment **`production`** for normal and admin deploys (the required reviewer is the gate). The security lanes (`security`, `security-fix`, `security-rollback`) always use **`production-security`** (no reviewer, `main` only), at all hours. The job deploys exactly that commit to `tales-forge`, with migrations first (`/app/bin/migrate`). Only one prod deploy runs at a time, and a running deploy is never cancelled. It uses `FLY_API_TOKEN`, an environment secret on both environments. A bot starts this workflow only on Fredrik's explicit OK for that sha. Once a required reviewer (Fredrik) is set on the `production` environment (repo Settings → Environments), the job also waits for that approval; until then the manual start is the gate.
+   A first job refuses the run unless the sha is on `main` and its `Test` and `Dialyzer` checks passed, and warns when no successful playtest deploy of that sha is found. The deploy job then runs in the GitHub environment **`production`** for deploys started by hand and the admin lane (the required reviewer is the gate). The normal lane (Fredrik, 2026-12-02; on purpose) and the security lanes (`security`, `security-fix`, `security-rollback`) always use **`production-security`** (no reviewer, `main` only), at all hours. The job deploys exactly that commit to `tales-forge`, with migrations first (`/app/bin/migrate`). Only one prod deploy runs at a time, and a running deploy is never cancelled. It uses `FLY_API_TOKEN`, an environment secret on both environments. A bot starts this workflow only on Fredrik's explicit OK for that sha. Once a required reviewer (Fredrik) is set on the `production` environment (repo Settings → Environments), the job also waits for that approval; until then the manual start is the gate.
 
 A manual `fly deploy` is the fallback when Actions is down. It is the same command CI runs; see `docs/DEPLOY-FLY.md` in ex-tales-forge. For playtest: `fly deploy --remote-only --depot=false -c fly.playtest.toml -a tales-forge-playtest --ha=false`.
 
@@ -58,7 +58,7 @@ Decision 2026-10-09 ([decision log](decisions.md#2026-10-09-a-fast-deploy-lane-f
 | **Admin** | Every file the merge changed **and** every file changed since the commit production runs is on the `[admin]` list in ex-tales-forge `.github/deploy-lanes.txt` | Manual only | Automatic, straight to production: no Gentry/batch gate, no prod OK |
 | **Security** | A lock-only dependency bump of existing Hex packages (major version bumps allowed; adding or removing a package, or a git or other non-hex ref, is not this lane) that fixes a published advisory, with green CI ([Security lane](#security-lane-advisory-fixes-ship-without-a-founder-ok)) | Manual only | Automatic, through `production-security` at all hours; smoke check on production, rollback on failure; Bobby tells the founders |
 | **Security fix** | A fix for a high or critical dependency advisory with an OSV id, label `security-fix` (merged off-hours; [Off-hours security fixes](#off-hours-security-fixes)) | Manual only | Automatic after CI, at any hour, through `production-security`; guard, production smoke, rollback on failure |
-| **Normal** | Anything else: game engine code (`Game.*`, intent, world, NPCs, rules, packs), shared code (sign-in and the signed-out `/internal/*` endpoints, Repo and migrations, config, `AICalls`, `mix.exs`/deps, the router, shared CSS/JS, CI), docs, unknown files, a mixed merge | Manual only | A founder's Approve ships it (step 7); `production` reviewer gate |
+| **Normal** | Anything else: game engine code (`Game.*`, intent, world, NPCs, rules, packs), shared code (sign-in and the signed-out `/internal/*` endpoints, Repo and migrations, config, `AICalls`, `mix.exs`/deps, the router, shared CSS/JS, CI), docs, unknown files, a mixed merge | Manual only | Fredrik's merge is the approval (2026-12-02): automatic after green CI through `production-security`, then the production smoke check (`/health`, the sign-in page, a LiveView mount) and a rollback to `deployed/production-previous` on failure. The guards of the admin lane apply (tip of `main`, production unchanged since the lane was picked), plus the package guard and "something to ship" ([below](#normal-lane-a-merge-ships-by-itself)); a merge held back is started by hand (step 7, `production` reviewer gate) |
 
 - **The admin list** (one place, `.github/deploy-lanes.txt`): the founder survey (`Surveys`, `Survey.*`, the survey admin LiveViews, components and CSV export, `priv/surveys/`), the costs page (`Costs`, `Costs.*`, `CostsLive`; not the signed-out `GET /internal/costs` controller), the playtest admin pages (`PlaytestLive`, `Playtest.Summary`, `Playtest.CharacterChanges` and its components, `priv/playtest/summary/`; not the persona runner, scorers or personas), and the founders' pages (`TeamPage`, `TeamLive`, `TeamPresentationLive`, the live PR feed `PrFeed` and `TeamPrFeedLive`, the `team_*` components, `team_hooks.js`, `priv/team/`, `priv/static/images/team/`), each with its tests.
 - **How the lane is picked:** after a green CI run on `main`, "Deploy lanes" diffs the merge against its parent and against the tag **`deployed/production`** (the commit production runs; every production deploy moves it). Both must be admin-only. So an admin merge never carries an earlier game merge that still waits for a founder's Approve. With no tag yet, or a rollback, the lane is normal. The lane and the files that decided it are in the run summary.
@@ -66,6 +66,21 @@ Decision 2026-10-09 ([decision log](decisions.md#2026-10-09-a-fast-deploy-lane-f
 - **Boundary:** game code, and shared code other than the router and the application, must never depend on admin modules. CI's `Test` job checks it (`mix deploy.check_boundaries`).
 - **Gates:** admin files get format and tests only (no Credo, so no `@spec`/`@doc` demands); game and shared code keep Credo strict, specs and Dialyzer. `Test` and `Dialyzer` stay the required checks ([Coding standards](coding-standards.md)).
 - Keep admin work in admin-only PRs: a `/team` PR that also adds a route or touches the shared CSS is normal.
+
+## Normal lane: a merge ships by itself
+
+Fredrik, 2026-12-02 ([plan](plans/2026-12-02-solo-build-process.md)): "Yes, my merge is the approval. Ship game PRs automatically after the smoke check." Option chosen: send the normal lane through the existing **`production-security`** environment (no reviewer, `main` only), not remove the `production` reviewer. Nothing in GitHub's environment settings changed, and `production` still gates deploys started by hand and the admin lane. The `production-security` use is on purpose (comment in `deploy-lanes.yml`).
+
+The flow, after every green CI run on `main` (`deploy-lanes.yml`, lane `normal`):
+
+1. **Guards before the deploy:** the commit is still the tip of `main`; production's commit (`deployed/production`) is known and an ancestor of it; and `.github/scripts/normal_lane.exs` ([`TalesForge.DeployLanes.Normal`](../lib/ex_tales_forge/deploy_lanes/normal.ex)) says *ship*, on everything production would get:
+   - **Something to ship:** at least one changed file is not under `docs/` or `test/` and is not Markdown. A docs-only merge, and the rolling code-health PR, do not start a deploy.
+   - **Package guard (Fredrik, 2026-11-23):** `mix.lock` only has version changes of existing Hex packages (majors included); no package added or removed, no git or other non-hex ref; `mix.exs` adds or removes no dep and adds no `git:`, `github:`, `path:` or `repo:` line. A reason is in the run summary.
+2. **Deploy** through `deploy-production.yml` (lane `normal`, environment `production-security`), which checks again that the sha is on `main` with `Test` and `Dialyzer` green, that it is the tip of `main` and that production did not move since the lane was picked.
+3. **Smoke check** on production (`/health`, the sign-in page, a LiveView mount; no game turn).
+4. **Rollback** to `deployed/production-previous` (lane `security-rollback`) if the smoke check fails, and **Bobby is told** through the signed webhook (`normal_lane.deployed`, `.smoke_failed`, `.rolled_back`).
+
+When a guard fails, there is no automatic deploy and the run summary says why; a founder starts "Deploy to production" for the sha (`production` reviewer gate). Risks: a migration is not undone by the rollback (same as the security lanes); after a rollback, `deployed/production` is the earlier commit, so the next merge ships the rolled-back change again unless it is fixed or reverted.
 
 ## Security lane: advisory fixes ship without a founder OK
 
@@ -84,7 +99,7 @@ When a rule fails, the PR takes the normal lane. The run summary shows PASS or F
 - **Merge:** "Security lane" (`security-lane.yml`) runs after the PR's CI and squash-merges it for exactly its head sha.
 - **Deploy:** "Deploy lanes" checks the rules again on the merge, and also that production gets nothing else (everything since `deployed/production` is a lock bump of existing Hex packages — major bumps allowed — or an admin file). Then production for that sha through `production-security` at all hours, with the same guards as the admin lane, a smoke check on production (`/health`, the sign-in page, a LiveView mount; no game turn, because a turn calls the LLM), and a rollback to `deployed/production-previous` if the smoke check fails.
 - **Tell:** after the production deploy, Bobby gets a signed webhook (`SECURITY_LANE_WEBHOOK_URL`) and tells Gentry and the founders through Case.
-- **Fredrik's merge list** (not the auto lane) for a PR that adds or removes a package, uses a git or other non-hex ref, needs a code change, or changes player-facing behaviour. Major version bumps of existing Hex packages merge and auto-deploy on green CI. Normal deploys keep the `production` reviewer gate.
+- **Fredrik's merge list** (not the auto lane) for a PR that adds or removes a package, uses a git or other non-hex ref, needs a code change, or changes player-facing behaviour. Major version bumps of existing Hex packages merge and auto-deploy on green CI. Normal deploys also skip the reviewer (`production-security`, Fredrik, 2026-12-02); a package added or removed, or a git or other non-hex ref, is the exception and still waits for Fredrik.
 
 ## Off-hours security fixes
 
@@ -99,7 +114,7 @@ Fredrik, 2026-10-27 and 2026-11-23: outside working hours (Mon-Fri 08:00-18:00 E
 ## What needs Fredrik's OK
 
 - Merging anything to `main` that is not on an automatic lane (an admin-only merge, and a qualifying security or security-fix bump, still go to production without a further click, [#107](https://github.com/whyse-ab/ex-tales-forge/pull/107)).
-- Every normal-lane production deploy: starting "Deploy to production" for a sha. Admin-lane, security-lane and security-fix deploys ship without that start.
+- A normal merge that adds or removes a package, or uses a git or other non-hex ref: starting "Deploy to production" for a sha. Other normal, admin-lane, security-lane and security-fix deploys ship without that start.
 - Creating or deleting Fly apps, databases, volumes, deploy tokens and GitHub secrets.
 - Anything that adds cost, such as a bigger machine, an always-on playtest, or Managed Postgres.
 - Inviting playtesters and giving out admin access (`ADMIN_EMAILS`, `ADMIN_GITHUB_TEAM`).

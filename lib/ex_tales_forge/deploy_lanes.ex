@@ -18,7 +18,10 @@ defmodule TalesForge.DeployLanes do
       touches one never takes the auto merge lane (`TalesForge.DeployLanes.Auto`).
 
   Anything not on `[admin]` (game, shared, CI, docs, unknown files) takes the
-  **normal** lane: playtest first; a founder's Approve ships it to production.
+  **normal** lane: a founder's merge is the approval (2026-12-02), so it ships to
+  production by itself through `production-security`, then the production smoke
+  check, then a rollback on failure, when `TalesForge.DeployLanes.Normal` says so
+  (code to ship, package guard); otherwise a founder starts the deploy.
   A merge with both admin and other files is normal. A dependency bump that
   fixes an advisory can take the **security** lane instead
   (`TalesForge.DeployLanes.Security`).
@@ -46,7 +49,7 @@ defmodule TalesForge.DeployLanes do
     "founder" => :founder
   }
 
-  @typedoc "A deploy lane: `:admin` deploys playtest and production, `:normal` playtest only."
+  @typedoc "A deploy lane: `:admin` deploys production through the reviewer gate's fast lane, `:normal` ships by itself when `TalesForge.DeployLanes.Normal` allows it."
   @type lane :: :admin | :normal
 
   @typedoc "One pattern from the lanes file, with the regex it compiles to."

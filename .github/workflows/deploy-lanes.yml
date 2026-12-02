@@ -40,8 +40,22 @@
 #           through production-security at all hours, smokes production, and
 #           rolls back on failure. No founder OK, no Gentry GO.
 #   normal  Anything else (game, shared, CI, docs, a mixed merge, an unknown
-#           production commit): no automatic deploy. Production follows when
-#           a founder starts deploy-production.yml.
+#           production commit). Fredrik's merge is the approval (2026-12-02):
+#           the merge ships by itself, after green CI, through
+#           production-security (no reviewer), then the production smoke check,
+#           then a rollback on failure. The normal lane uses
+#           production-security ON PURPOSE (Fredrik, 2026-12-02); the
+#           `production` reviewer gate is for deploys started by hand and the
+#           admin lane. Two checks decide (.github/scripts/normal_lane.exs,
+#           TalesForge.DeployLanes.Normal), on everything production would get:
+#           there is code to ship (not only docs, tests or Markdown), and the
+#           package guard (Fredrik, 2026-11-23): no package added or removed
+#           and no git or other non-hex ref; major bumps of existing hex
+#           packages are fine. When a check fails, or production's commit is
+#           unknown, there is no automatic deploy: a founder starts
+#           deploy-production.yml (the `production` reviewer gate). The tip of
+#           main and production-unchanged guards in deploy-production.yml
+#           apply to this lane too.
 #
 # Needs FLY_API_TOKEN as an environment secret on production and
 # production-security (passed by name into deploy-production.yml). Optional:
@@ -79,6 +93,7 @@ jobs:
       advisories: ${{ steps.security.outputs.advisories }}
       pr: ${{ steps.pr.outputs.number }}
       production: ${{ steps.prod.outputs.sha }}
+      normal_ship: ${{ steps.normal.outputs.ship }}
     steps:
       # Full history: the lane diffs against the commit production runs.
       - uses: actions/checkout@v7
@@ -186,6 +201,19 @@ jobs:
             echo "lane=${{ steps.pick.outputs.lane || 'normal' }}" >> "$GITHUB_OUTPUT"
           fi
 
+      # Normal lane only: is there code to ship, and does the package guard
+      # pass, on everything production would get (deployed/production..sha)?
+      # ship=false, or any error, leaves the deploy to a founder (the summary
+      # says why). The tip-of-main and production-unchanged guards run again
+      # in deploy-production.yml.
+      - name: Normal lane ships by itself?
+        id: normal
+        if: steps.out.outputs.lane == 'normal'
+        env:
+          SHA: ${{ steps.tip.outputs.sha }}
+          PRODUCTION: ${{ steps.prod.outputs.sha }}
+        run: elixir .github/scripts/normal_lane.exs --sha "$SHA" --production "$PRODUCTION"
+
   production:
     name: Production (admin lane)
     needs: lane
@@ -202,10 +230,17 @@ jobs:
     secrets:
       FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
 
+  # The security lane and the normal lane (when the package guard passes) share
+  # this job, its smoke check and its rollback. The normal lane uses
+  # production-security on purpose (Fredrik, 2026-12-02): his merge is the
+  # approval. deploy-production.yml picks the environment from `lane`.
   production-security:
-    name: Production (security lane)
+    name: Production (security and normal lanes)
     needs: lane
-    if: needs.lane.outputs.deploy == 'true' && needs.lane.outputs.lane == 'security'
+    if: >-
+      needs.lane.outputs.deploy == 'true' &&
+      (needs.lane.outputs.lane == 'security' ||
+      (needs.lane.outputs.lane == 'normal' && needs.lane.outputs.normal_ship == 'true'))
     permissions:
       contents: write
       checks: read
@@ -213,7 +248,7 @@ jobs:
     uses: ./.github/workflows/deploy-production.yml
     with:
       sha: ${{ needs.lane.outputs.sha }}
-      lane: security
+      lane: ${{ needs.lane.outputs.lane }}
       production_base: ${{ needs.lane.outputs.production }}
     secrets:
       FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
@@ -238,7 +273,7 @@ jobs:
       SECURITY_LANE_WEBHOOK_KEY: ${{ secrets.SECURITY_LANE_WEBHOOK_KEY }}
 
   smoke:
-    name: Smoke check (security lane)
+    name: Smoke check (security and normal lanes)
     needs: [lane, production-security]
     if: needs.production-security.outputs.deployed == 'true'
     runs-on: ubuntu-24.04
@@ -260,7 +295,7 @@ jobs:
           python3 .github/scripts/smoke_check.py https://tales-forge.fly.dev
 
   rollback:
-    name: Roll back production (security-rollback lane)
+    name: Roll back production (security-rollback lane, after a security or normal deploy)
     needs: [lane, production-security, smoke]
     if: always() && needs.production-security.outputs.deployed == 'true' && needs.smoke.result == 'failure'
     permissions:
@@ -278,7 +313,7 @@ jobs:
   # The founders' note: Bobby gets a signed POST. Skipped when
   # SECURITY_LANE_WEBHOOK_URL is not set.
   notify:
-    name: Notify Bobby (security lane)
+    name: Notify Bobby (security and normal lanes)
     needs: [lane, production-security, smoke, rollback]
     if: always() && needs.production-security.outputs.deployed == 'true'
     runs-on: ubuntu-24.04
@@ -291,6 +326,7 @@ jobs:
           SHA: ${{ needs.lane.outputs.sha }}
           PR: ${{ needs.lane.outputs.pr }}
           ADVISORIES: ${{ needs.lane.outputs.advisories }}
+          LANE: ${{ needs.lane.outputs.lane }}
           SMOKE: ${{ needs.smoke.result }}
           ROLLED_BACK: ${{ needs.rollback.outputs.deployed == 'true' }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
@@ -302,19 +338,25 @@ jobs:
             exit 0
           fi
           title="$(gh pr view "$PR" -R "$GITHUB_REPOSITORY" --json title --jq .title 2>/dev/null || true)"
-          if [ "$SMOKE" != "success" ]; then
-            event=security_lane.smoke_failed
-          else
-            event=security_lane.deployed
+          prefix=security_lane
+          note="Security bump deployed to production without a playtest stop (hobby mode). Tell the founders."
+          if [ "$LANE" = "normal" ]; then
+            prefix=normal_lane
+            note="A merge deployed to production after Fredrik's merge (normal lane, 2026-12-02), then the smoke check. Tell the founders; on smoke_failed or rolled_back, say so first."
           fi
-          if [ "$ROLLED_BACK" = "true" ]; then event=security_lane.rolled_back; fi
+          if [ "$SMOKE" != "success" ]; then
+            event=$prefix.smoke_failed
+          else
+            event=$prefix.deployed
+          fi
+          if [ "$ROLLED_BACK" = "true" ]; then event=$prefix.rolled_back; fi
           body="$(jq -cn --arg event "$event" --arg sha "$SHA" --arg pr "$PR" --arg title "$title" --arg adv "$ADVISORIES" \
             --arg run "$RUN_URL" --arg repo "$GITHUB_REPOSITORY" --arg smoke "$SMOKE" --argjson rolled "$ROLLED_BACK" \
+            --arg lane "$LANE" --arg note "$note" \
             '{event: $event, repo: $repo, sha: $sha, pr: ($pr | tonumber? // null),
               pr_title: $title, pr_url: ("https://github.com/" + $repo + "/pull/" + $pr),
               advisories: ($adv | split(" ") | map(select(. != ""))), run_url: $run, smoke: $smoke,
-              rolled_back: $rolled,
-              note: "Security bump deployed to production without a playtest stop (hobby mode). Tell the founders."}')"
+              rolled_back: $rolled, lane: $lane, note: $note}')"
           ts="$(date +%s)"
           headers=(-H "Content-Type: application/json" -H "X-Security-Lane-Timestamp: $ts")
           if [ -n "$KEY" ]; then

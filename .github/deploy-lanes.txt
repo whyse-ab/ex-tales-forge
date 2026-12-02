@@ -24,8 +24,14 @@
 #           for that sha, smokes production, rolls back on failure, and
 #           notifies Bobby. Deploys through production-security at all hours.
 #           This file has no [security] section: the rules are in the module.
-#   normal  Anything else (game, shared, CI, docs, unknown files; a mixed merge):
-#           no automatic deploy; a founder's Approve ships it to production.
+#   normal  Anything else (game, shared, CI, docs, unknown files; a mixed merge).
+#           Fredrik's merge is the approval (2026-12-02): it deploys to
+#           production by itself through production-security (on purpose), then
+#           the production smoke check, then a rollback on failure, when there
+#           is code to ship and the package guard passes
+#           (TalesForge.DeployLanes.Normal, .github/scripts/normal_lane.exs).
+#           An added or removed package, or a git or other non-hex ref, or an
+#           unknown production commit: no automatic deploy; a founder starts it.
 #
 # Merging (docs/design-auto-merge.md): a pull request on [founder] below always
 # waits for a founder to review and merge it. Without one, a docs-only or

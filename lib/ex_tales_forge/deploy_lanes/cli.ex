@@ -131,9 +131,9 @@ defmodule TalesForge.DeployLanes.CLI do
   end
 
   defp list(files) do
-    shown = files |> Enum.take(@max_listed) |> Enum.map_join("\n", &"- `#{&1}`")
-    more = length(files) - @max_listed
-    if more > 0, do: shown <> "\n- … and #{more} more", else: shown
+    {shown, rest} = Enum.split(files, @max_listed)
+    listed = Enum.map_join(shown, "\n", &"- `#{&1}`")
+    if rest == [], do: listed, else: listed <> "\n- … and #{length(rest)} more"
   end
 
   defp heading(:admin), do: "### Deploy lane: admin (fast lane)"
@@ -150,7 +150,7 @@ defmodule TalesForge.DeployLanes.CLI do
   defp outcome(:normal, sha) do
     [
       "",
-      "Playtest first. After Gentry and the playtest batch, a founder's Approve ships it to production:",
+      "A founder's merge is the approval (2026-12-02): it ships by itself when the package guard passes (\"Normal lane ships by itself?\"), else a founder starts it:",
       "",
       "    gh workflow run deploy-production.yml -f sha=#{sha}"
     ]
@@ -176,5 +176,8 @@ defmodule TalesForge.DeployLanes.CLI do
   defp short(sha), do: String.slice(sha, 0, 7)
 
   defp blank_to_nil(nil), do: nil
-  defp blank_to_nil(value), do: if(String.trim(value) == "", do: nil, else: String.trim(value))
+  defp blank_to_nil(value), do: value |> String.trim() |> presence()
+
+  defp presence(""), do: nil
+  defp presence(value), do: value
 end

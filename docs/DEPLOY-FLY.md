@@ -107,7 +107,7 @@ decision 2026-10-09 "A fast deploy lane for admin work" and 2026-10-11 "Security
 | **admin** | Every file the merge changed, and every file changed since the commit production runs, is on the `[admin]` list in `.github/deploy-lanes.txt` (surveys, costs, playtest admin pages, `/team`) | Manual only (`playtest.yml` by hand, while the machines are up) | Automatic, straight to production: no Gentry/batch gate, no prod OK |
 | **security** | A merged PR that changes only `mix.lock` (and version pins in `mix.exs` deps) of existing Hex packages (major version bumps are allowed; adding or removing a package, or a git or other non-hex ref, is not this lane), has the label `security` or the title prefix `security:` and an advisory id (CVE, GHSA, EEF-CVE), with green CI; production would get nothing else | Manual only | Automatic, for exactly that sha, through `production-security` at all hours; smoke check on production, rollback on failure; Bobby tells the founders |
 | **security-fix** | A high or critical advisory fix with the label `security-fix` (merged off-hours) | Manual only | Automatic after CI, at any hour, through `production-security`; `security-fix-deploy.yml` runs the guard, deploys, smokes production, and rolls back on failure |
-| **normal** | Anything else: game engine code, shared code (sign-in, Repo and migrations, config, AICalls, `mix.exs`/deps, the router, CI), docs, a mixed merge, unknown files, or an unknown production commit | Manual only | A founder's Approve ships it (`production` reviewer gate) |
+| **normal** | Anything else: game engine code, shared code (sign-in, Repo and migrations, config, AICalls, `mix.exs`/deps, the router, CI), docs, a mixed merge, unknown files, or an unknown production commit | Manual only | Fredrik's merge is the approval (2026-12-02): automatic after green CI through `production-security` (on purpose), then a production smoke check and a rollback on failure. Package guard: no package added or removed, no git or other non-hex ref (major bumps of existing hex packages are fine), and some code to ship (not only docs, tests or Markdown), else a founder starts it by hand (`production` reviewer gate); an unknown production commit does the same |
 
 `.github/workflows/deploy-lanes.yml` picks the lane after a green CI run on `main`
 (`elixir .github/scripts/deploy_lane.exs`, logic in `TalesForge.DeployLanes`) and writes it,
@@ -189,7 +189,7 @@ under `docs/`) or the **health-history** PR, nothing it changes is on `[founder]
 `.github/workflows/security-lane.yml` checks this after CI with the rules from `main`
 (`TalesForge.DeployLanes.Auto`, `elixir .github/scripts/auto_lane.exs`) and merges with
 `gh pr merge --squash --match-head-commit <sha>`. Everything else waits for a founder. The auto
-lane only merges: the deploy that follows is the normal lane (a founder's Approve).
+lane only merges: the deploy that follows is the normal lane (Fredrik's merge is the approval; it ships by itself after green CI, the smoke check and a rollback on failure).
 
 Dry runs, which never merge: `gh workflow run security-lane.yml -f pr=<number>` (merging needs
 `-f dry_run=false`), or locally over merged PRs:
@@ -206,7 +206,8 @@ gh workflow run deploy-production.yml -R whyse-ab/ex-tales-forge -f sha=<full 40
 It first checks that the sha is on `main` and that its `Test` and `Dialyzer` checks passed
 (and warns if no successful playtest deploy of it is found), then deploys exactly that commit
 in the GitHub environment `production` (its required reviewer makes the job wait for
-approval, in the normal and admin lanes). It uses `FLY_API_TOKEN` (a deploy token scoped to
+approval, for a deploy started by hand and in the admin lane; the normal, security,
+security-fix and security-rollback lanes use `production-security`, which has no reviewer). It uses `FLY_API_TOKEN` (a deploy token scoped to
 `tales-forge`, created with `fly tokens create deploy -a tales-forge`), an environment secret
 on `production` and `production-security`. Deploys run one at a time
 and are never cancelled mid-way. After a successful deploy it moves the tag
@@ -245,7 +246,7 @@ is OOM-killed during boot).
 Deploys: `.github/workflows/playtest.yml` is started only by hand (hobby mode; Actions →
 "Deploy to playtest" → Run workflow, or `gh workflow run playtest.yml -f sha=<sha>`; no sha =
 the tip of main). Admin and security merges go straight to production through
-`deploy-lanes.yml` (see [Deploy](#4-deploy)); a normal merge waits for a founder's Approve.
+`deploy-lanes.yml` (see [Deploy](#4-deploy)); a normal merge ships by itself (the package guard and a smoke check with rollback, see the lane table); only a merge that adds or removes a package or uses a non-hex ref waits for a founder to start the deploy.
 Right before deploying, the workflow fetches `origin/main` and deploys only if the commit is
 still the tip of main; otherwise it skips with a notice and the run still succeeds. To deploy
 an older commit on purpose, run it by hand with
