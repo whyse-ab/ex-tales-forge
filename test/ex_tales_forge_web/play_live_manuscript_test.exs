@@ -236,6 +236,35 @@ defmodule TalesForgeWeb.PlayLiveManuscriptTest do
     end
   end
 
+  describe "the portraits" do
+    test "off, Visuals has the plain avatars and no seal hooks", %{conn: conn, session: session} do
+      {html, connected} = play_html(conn, session, "fpahlen")
+
+      for page <- [html, connected] do
+        refute page =~ "data-ms-avatar"
+      end
+    end
+
+    test "on, every person present has a seal or an own-content image", %{
+      conn: conn,
+      session: session
+    } do
+      System.put_env("UI_MANUSCRIPT_FOR", "fpahlen")
+
+      {html, connected} = play_html(conn, session, "fpahlen")
+
+      for page <- [html, connected] do
+        people = length(Regex.scan(~r/<li[^>]*>\s*<div[^>]*data-ms-avatar/, page))
+
+        marks =
+          length(Regex.scan(~r/data-ms-avatar[^>]*>\s*(<span[^>]*aria-hidden="true"|<img)/, page))
+
+        assert people >= 1
+        assert marks == people
+      end
+    end
+  end
+
   describe "Layouts.play/1" do
     test "the class is off by default and on with ui_manuscript" do
       assigns = %{}

@@ -5,6 +5,8 @@ defmodule TalesForgeWeb.PlayComponents do
   alias TalesForge.Game.Mechanics
   alias TalesForge.Game.PlayPanel
   alias TalesForgeWeb.PlayLive.GmReveal
+  alias TalesForgeWeb.PlayPeople
+  import TalesForgeWeb.PlayPeople, only: [present_people: 1]
 
   attr :session_id, :string, required: true
   attr :session_name, :string, required: true
@@ -363,6 +365,7 @@ defmodule TalesForgeWeb.PlayComponents do
   attr :scene_image_url, :string, default: nil
   attr :present_npcs, :list, required: true
   attr :last_exchange, :string, default: nil
+  attr :ui_manuscript, :boolean, default: false
 
   def visual_panel(assigns) do
     ~H"""
@@ -392,27 +395,11 @@ defmodule TalesForgeWeb.PlayComponents do
 
         <div>
           <h3 class="play-label mb-2">Present</h3>
-          <ul :if={@present_npcs != []} class="grid grid-cols-2 gap-2">
-            <li
-              :for={npc <- @present_npcs}
-              class="flex items-center gap-2 rounded-lg border border-[var(--paper-rule)] bg-[var(--paper-panel)] p-2"
-            >
-              <.npc_avatar npc={npc} />
-              <div class="min-w-0">
-                <p class="truncate text-sm font-medium text-[var(--paper-ink)]">{npc.name}</p>
-                <p class="truncate text-xs text-[var(--paper-muted)]">
-                  {npc_role_label(npc)}
-                </p>
-                <p
-                  :if={npc.wounds_label}
-                  class="truncate text-xs text-[var(--paper-accent)]"
-                  data-npc-wounds={npc.id}
-                >
-                  {npc.wounds_label}
-                </p>
-              </div>
-            </li>
-          </ul>
+          <.present_people
+            :if={@present_npcs != []}
+            people={@present_npcs}
+            ui_manuscript={@ui_manuscript}
+          />
           <p :if={@present_npcs == []} class="text-sm text-[var(--paper-muted)]">No one nearby.</p>
           <div :if={@last_exchange} id="last-combat-exchange" class="mt-3">
             <h3 class="play-label mb-1">Last exchange</h3>
@@ -469,7 +456,7 @@ defmodule TalesForgeWeb.PlayComponents do
               alt=""
               class="h-full w-full object-cover"
             />
-            <span :if={!@entry[:about_portrait]}>{npc_initials(@about)}</span>
+            <span :if={!@entry[:about_portrait]}>{PlayPeople.npc_initials(@about)}</span>
           </span>
           {@about}
         </span>
@@ -499,27 +486,6 @@ defmodule TalesForgeWeb.PlayComponents do
         <span data-label>Show all</span>
         <span data-label style="display: none">Show less</span>
       </button>
-    </div>
-    """
-  end
-
-  attr :npc, :map, required: true
-
-  defp npc_avatar(assigns) do
-    ~H"""
-    <div class="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[var(--paper-rule)] bg-[var(--paper-margin)]">
-      <img
-        :if={@npc.portrait_url}
-        src={@npc.portrait_url}
-        alt={@npc.name}
-        class="h-full w-full object-cover"
-      />
-      <span
-        :if={!@npc.portrait_url}
-        class="text-xs font-semibold uppercase text-[var(--paper-muted)]"
-      >
-        {npc_initials(@npc.name)}
-      </span>
     </div>
     """
   end
@@ -764,21 +730,4 @@ defmodule TalesForgeWeb.PlayComponents do
     wound_max = max(Map.get(character, "wound_max", 3), 1)
     wounds |> Kernel.*(100) |> div(wound_max) |> min(100)
   end
-
-  defp npc_initials(name) when is_binary(name) do
-    name
-    |> String.split()
-    |> Enum.take(2)
-    |> Enum.map_join("", &String.first/1)
-    |> String.upcase()
-  end
-
-  defp npc_initials(_), do: "?"
-
-  defp npc_role_label(%{concern_priority: priority, role: role})
-       when is_integer(priority) and priority >= 8 do
-    "#{role} · troubled"
-  end
-
-  defp npc_role_label(%{role: role}), do: role
 end

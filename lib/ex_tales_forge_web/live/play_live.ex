@@ -233,6 +233,7 @@ defmodule TalesForgeWeb.PlayLive do
           </:tab>
           <:tab id="visuals" label="Visuals">
             <.visual_panel
+              ui_manuscript={true}
               location_name={@location_name}
               scene_image_url={@scene_image_url}
               present_npcs={@present_npcs}
