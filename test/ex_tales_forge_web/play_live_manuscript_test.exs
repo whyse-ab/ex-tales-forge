@@ -10,7 +10,8 @@ defmodule TalesForgeWeb.PlayLiveManuscriptTest do
   import Phoenix.Component, only: [sigil_H: 2]
   import Phoenix.LiveViewTest
 
-  alias TalesForge.{GameSessions, UiManuscript}
+  alias TalesForge.{GameSessions, Repo, UiManuscript}
+  alias TalesForge.Schemas.Turn
   alias TalesForgeWeb.Layouts
 
   @shell "play-shell flex h-dvh flex-col overflow-y-auto lg:overflow-hidden"
@@ -87,6 +88,48 @@ defmodule TalesForgeWeb.PlayLiveManuscriptTest do
       {html, _connected} = play_html(conn, session, "someone-else")
 
       assert html =~ ~s(class="#{@shell} ui-manuscript")
+    end
+  end
+
+  describe "the story column" do
+    setup %{session: session} do
+      {:ok, _scene} = GameSessions.ensure_scene(session)
+
+      for n <- 1..2 do
+        %Turn{}
+        |> Turn.changeset(%{
+          game_session_id: session.id,
+          turn_number: n,
+          player_action: "I try door #{n}",
+          narrative: "The door #{n} opens."
+        })
+        |> Repo.insert!()
+      end
+
+      :ok
+    end
+
+    test "off, no entry carries a role hook", %{conn: conn, session: session} do
+      {html, connected} = play_html(conn, session, "fpahlen")
+
+      for page <- [html, connected] do
+        assert page =~ "The door 2 opens."
+        refute page =~ "data-ms-role"
+      end
+    end
+
+    test "on, a scene, two player lines and two GM turns carry their role", %{
+      conn: conn,
+      session: session
+    } do
+      System.put_env("UI_MANUSCRIPT_FOR", "fpahlen")
+
+      {html, connected} = play_html(conn, session, "fpahlen")
+
+      for page <- [html, connected] do
+        roles = ~r/data-ms-role="(\w+)"/ |> Regex.scan(page) |> Enum.map(&List.last/1)
+        assert Enum.frequencies(roles) == %{"scene" => 1, "player" => 2, "gm" => 2}
+      end
     end
   end
 

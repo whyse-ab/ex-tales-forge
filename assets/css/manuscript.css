@@ -53,6 +53,8 @@
   --ms-ink: #2a2016;
   --ms-rubric: #9b2d20;
   --ms-gold: #d4b06a;
+  --ms-player-ink: #7a2318; /* the player's own lines, 6.0:1 on the darkest parchment */
+  --ms-player-label: #734630; /* AA: the mockup's #9b6a50 is 3.8:1 */
 
   /* Room, light (default) */
   --ms-room: radial-gradient(ellipse at 50% 0%, #f4f0e8 0, #e6e0d4 55%, #d3ccbe 100%);
@@ -187,4 +189,95 @@
   .ui-manuscript #story-column {
     height: calc(100dvh - 8rem);
   }
+}
+
+/* The story column as prose (slice 2). PlayComponents.narrative_panel/1 puts
+   data-ms-role (gm, player, npc, scene, thought) on each entry, and only with
+   the skin on, so these rules never need to guess a role from a Tailwind class.
+   The entries are bare text on the page: no chat boxes. */
+.ui-manuscript
+  :is([data-ms-role="gm"], [data-ms-role="player"], [data-ms-role="npc"], [data-ms-role="scene"])
+  > div {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  display: flow-root; /* holds the drop cap's float inside a short turn */
+  padding: 0 0.25rem;
+}
+
+/* A GM turn is the page's own prose. Its "Game Master" heading stays for
+   screen readers and leaves the page (it is not a chat name). The reply that
+   streams gets the same rules, so nothing shifts when the turn is committed. */
+.ui-manuscript [data-ms-role="gm"] > p:first-child {
+  clip-path: inset(50%);
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}
+
+/* Drop cap: two lines tall (the measured height is in the PR), in Cormorant SC
+   and the rubric. A leading quote mark is dropped with the letter. */
+.ui-manuscript [data-ms-role="gm"] > div::first-letter {
+  color: var(--paper-accent);
+  float: left;
+  font-family: var(--ms-font-label);
+  font-size: 4.25rem;
+  font-weight: 400;
+  line-height: 0.74;
+  padding: 0.25rem 0.5rem 0 0;
+}
+
+/* The player's lines, in the player's ink, marked "you said". */
+.ui-manuscript [data-ms-role="player"] > p:first-child {
+  color: var(--ms-player-label);
+}
+
+.ui-manuscript [data-ms-role="player"] > p:first-child::after {
+  content: " said";
+}
+
+.ui-manuscript [data-ms-role="player"] > div {
+  border-left: 2px solid var(--ms-gold);
+  color: var(--ms-player-ink);
+  font-style: italic;
+  padding-left: 0.75rem;
+}
+
+/* A speaking NPC keeps a name, and a gold rule at the margin. */
+.ui-manuscript [data-ms-role="npc"] > div {
+  border-left: 2px solid var(--ms-gold);
+  padding-left: 0.75rem;
+}
+
+/* A new scene is a break in the text: a fleuron, then where we are. The
+   "You arrive at ..." heading stays (centred, in the rubric) so the place is
+   named; the empty alt text keeps the ornament out of screen readers. */
+.ui-manuscript [data-ms-role="scene"] {
+  padding-top: 0.5rem;
+  text-align: center;
+}
+
+.ui-manuscript [data-ms-role="scene"]::before {
+  color: var(--paper-accent);
+  content: "\2766";
+  content: "\2766" / "";
+  display: block;
+  font-family: var(--ms-font-label);
+  font-size: 1.75rem;
+  line-height: 1;
+}
+
+.ui-manuscript [data-ms-role="scene"] > div {
+  text-align: left;
+}
+
+/* A roll is a marginal note under its turn, not part of the prose. */
+.ui-manuscript [data-ms-role] > p[data-roll-line] {
+  border-left: 2px solid var(--ms-gold);
+  margin-left: 1.5rem;
+  padding-left: 0.75rem;
 }
