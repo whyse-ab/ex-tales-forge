@@ -51,6 +51,17 @@ defmodule TalesForgeWeb.PlaySheetTest do
     assert html =~ ~r/id="play-sheet-panel-visuals"[^>]*hidden/
     refute html =~ ~r/id="play-sheet-panel-character"[^>]*hidden/
   end
+
+  test "a LiveView patch keeps an open sheet open" do
+    html = sheet()
+
+    # is-open lives on the hook element (#play-sheet). The server always
+    # renders that element without the class; hook.updated() calls apply(),
+    # which puts is-open back from this.open after a morph.
+    assert html =~ ~r/id="play-sheet"[^>]*phx-hook="[^"]*SheetTabs"/
+    refute html =~ ~r/id="play-sheet-tabs"[^>]*phx-hook/
+    refute html =~ "is-open"
+  end
 end
 
 defmodule TalesForgeWeb.StatePanelManuscriptTest do

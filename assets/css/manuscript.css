@@ -379,6 +379,11 @@
   color: var(--paper-muted);
 }
 
+/* Keep "lesson pending" on one line in the narrow laptop column. */
+.ui-manuscript #play-sheet-panel-character .play-label {
+  white-space: nowrap;
+}
+
 /* Phone: a fixed 44px peek above the home bar. Write sits above it (the
    story column is shortened by --ms-tap). The selected panel opens over
    the story, not over Write. */

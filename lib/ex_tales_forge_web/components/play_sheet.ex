@@ -21,13 +21,12 @@ defmodule TalesForgeWeb.PlaySheet do
     assigns = assign(assigns, :default_id, default_sheet_tab(assigns.tab))
 
     ~H"""
-    <div id="play-sheet">
+    <div id="play-sheet" phx-hook=".SheetTabs">
       <div
         id="play-sheet-tabs"
         role="tablist"
         aria-label="Character and scene"
         aria-orientation="horizontal"
-        phx-hook=".SheetTabs"
       >
         <button
           :for={tab <- @tab}
@@ -102,8 +101,10 @@ defmodule TalesForgeWeb.PlaySheet do
           return (on && on.dataset.tab) || (this.tabs()[0] && this.tabs()[0].dataset.tab)
         },
         apply() {
-          const sheet = this.el.closest("#play-sheet")
-          if (sheet) sheet.classList.toggle("is-open", this.open)
+          // is-open lives on the hook element so a LiveView patch, which
+          // re-renders #play-sheet without the class, is followed by
+          // updated() and this restores it from this.open.
+          this.el.classList.toggle("is-open", this.open)
           this.tabs().forEach((tab) => {
             const on = tab.dataset.tab === this.current
             tab.setAttribute("aria-selected", on ? "true" : "false")
