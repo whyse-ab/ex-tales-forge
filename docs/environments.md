@@ -140,7 +140,7 @@ Total new cost stays under $15/month in every option. Sources: [Fly pricing](htt
 
 The admin costs page (`/admin/costs`, ex-tales-forge PR #28) shows these fixed costs next to actual AI spend for both environments. Its figures come from one config block, `config :ex_tales_forge, TalesForge.Costs` in ex-tales-forge's `config/config.exs` (USD per month or SEK per year); update it when the numbers here change. Domain and other hosting figures (SEK/year, from Fredrik 2026-10-06) are also in that block.
 
-Why always on: production runs always on because waking from sleep failed there. The 256 MB database stalled under load in production. Our Fly Postgres type is no longer maintained by Fly, and its sleep mode only kicks in once the app has stopped and closed its connections. So playtest's app and database never slept either, until they were stopped on 2026-12-02 ([infrastructure](infrastructure.md#stopped-on-2026-12-02)).
+Why always on: production runs always on because waking from sleep failed there. The 256 MB database stalled under load in production. Our Fly Postgres type is no longer maintained by Fly, and its sleep mode only kicks in once the app has stopped and closed its connections. So playtest's app and database never slept either, until they were stopped on 2026-12-02 ([infrastructure](infrastructure.md#board-and-playtest-stops)).
 
 Memory: at 512 MB with no swap, the playtest app was killed for running out of memory during boot. With 512 MB of swap it boots in about 25 s and runs with roughly 165 MB swapped out. If it feels slow, moving to 1 GB adds about $3/month.
 
