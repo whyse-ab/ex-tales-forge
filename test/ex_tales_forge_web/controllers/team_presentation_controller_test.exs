@@ -70,4 +70,63 @@ defmodule TalesForgeWeb.TeamPresentationControllerTest do
     assert response(get(build_conn(), "/team-presentation/index.html"), 404)
     refute "team-presentation" in TalesForgeWeb.static_paths()
   end
+
+  test "the snapshot files have no debug markup, badge, flash, or board links" do
+    dir = Application.app_dir(:ex_tales_forge, "priv/static/team-presentation")
+
+    files =
+      dir
+      |> Path.join("**/*")
+      |> Path.wildcard()
+      |> Enum.filter(
+        &(File.regular?(&1) and Path.extname(&1) in ~w(.html .css .md .svg .js .txt))
+      )
+
+    assert files != []
+
+    for path <- files do
+      body = File.read!(path)
+      refute body =~ "@caller", path
+      refute body =~ "data-phx-loc", path
+      refute body =~ "LOCAL", path
+      refute body =~ "Attempting to reconnect", path
+      refute body =~ ~s(href="/team), path
+      refute body =~ "Public presentation", path
+    end
+  end
+
+  test "a symlink in the snapshot folder is 404, a regular file is served" do
+    tmp = Path.join(System.tmp_dir!(), "team-pres-#{System.unique_integer([:positive])}")
+    File.mkdir_p!(tmp)
+
+    target =
+      Path.join(System.tmp_dir!(), "team-pres-secret-#{System.unique_integer([:positive])}.html")
+
+    File.write!(target, "SECRET_SHOULD_NOT_BE_SERVED")
+    File.ln_s!(target, Path.join(tmp, "index.html"))
+    File.write!(Path.join(tmp, "ok.html"), "<p>plain</p>")
+
+    previous = Application.get_env(:ex_tales_forge, :team_presentation_dir)
+    Application.put_env(:ex_tales_forge, :team_presentation_dir, tmp)
+
+    on_exit(fn ->
+      if previous do
+        Application.put_env(:ex_tales_forge, :team_presentation_dir, previous)
+      else
+        Application.delete_env(:ex_tales_forge, :team_presentation_dir)
+      end
+
+      File.rm_rf!(tmp)
+      File.rm(target)
+    end)
+
+    conn = log_in_admin(build_conn())
+    denied = get(conn, @index)
+    assert response(denied, 404)
+    refute denied.resp_body =~ "SECRET_SHOULD_NOT_BE_SERVED"
+
+    ok = get(log_in_admin(build_conn()), @index <> "/ok.html")
+    assert response(ok, 200)
+    assert ok.resp_body =~ "plain"
+  end
 end

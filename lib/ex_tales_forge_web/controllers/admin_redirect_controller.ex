@@ -10,6 +10,7 @@ defmodule TalesForgeWeb.AdminRedirectController do
   use TalesForgeWeb, :controller
 
   alias TalesForge.AdminPaths
+  alias TalesForge.AppRole
 
   @doc """
   Redirects a section root (`/admin/play`, `/admin/founders`, ...) to that
@@ -19,15 +20,14 @@ defmodule TalesForgeWeb.AdminRedirectController do
   @spec section(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def section(conn, _params) do
     "/admin#" <> anchor = AdminPaths.section_target(conn.request_path)
-    query = if conn.query_string == "", do: "", else: "?" <> conn.query_string
-    redirect(conn, to: "/admin" <> query <> "#" <> anchor)
+    redirect(conn, to: AppRole.with_query("/admin", conn.query_string) <> "#" <> anchor)
   end
 
   @doc "Redirects an old admin path to its new one."
   @spec show(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def show(conn, _params) do
-    path = AdminPaths.canonical(conn.request_path)
-    to = if conn.query_string == "", do: path, else: path <> "?" <> conn.query_string
-    redirect(conn, to: to)
+    redirect(conn,
+      to: AppRole.with_query(AdminPaths.canonical(conn.request_path), conn.query_string)
+    )
   end
 end
