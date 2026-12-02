@@ -11,6 +11,7 @@ defmodule TalesForgeWeb.PlayLive do
   alias TalesForge.GameSessions
   alias TalesForge.PubSub.GameSession, as: SessionPubSub
   alias TalesForge.Repo
+  alias TalesForge.UiManuscript
   alias TalesForgeWeb.PlayLive.GmReveal
 
   @impl true
@@ -31,16 +32,19 @@ defmodule TalesForgeWeb.PlayLive do
 
     {:ok,
      socket
-     |> assign(:page_title, session.name)
-     |> assign(:session, session)
-     |> assign(:cast, Store.cast(session.id))
-     |> assign(:connected, connected?(socket))
-     |> assign(:thinking, false)
-     |> assign(:gm_reveal, GmReveal.from_config())
-     |> assign(:scene_loading, status.needs_scene)
-     |> assign(:scene_image_url, current_scene_image(session))
-     |> assign(:clarification, GameSessions.pending_clarification(session.world_state))
-     |> assign(:llm_source, "mock")
+     |> assign(
+       page_title: session.name,
+       session: session,
+       cast: Store.cast(session.id),
+       connected: connected?(socket),
+       thinking: false,
+       gm_reveal: GmReveal.from_config(),
+       scene_loading: status.needs_scene,
+       scene_image_url: current_scene_image(session),
+       clarification: GameSessions.pending_clarification(session.world_state),
+       llm_source: "mock",
+       ui_manuscript: UiManuscript.enabled?(socket.assigns[:admin_github_login])
+     )
      |> stream(:entries, entries, reset: true)}
   end
 
@@ -174,21 +178,18 @@ defmodule TalesForgeWeb.PlayLive do
     character = Map.get(world, "character", %{})
 
     assigns =
-      assigns
-      |> assign(:location_name, Map.get(world, "location_name", "Unknown"))
-      |> assign(:world_clock, Map.get(world, "world_clock", "—"))
-      |> assign(:character, character)
-      |> assign(:present_npcs, present_npcs(world, assigns.cast))
-      |> assign(:last_exchange, last_exchange(world))
-      |> assign(:quick_stats, quick_stats(character))
-      |> assign(
-        :input_disabled,
-        not assigns.connected or assigns.thinking or assigns.scene_loading or
-          session_dead?(assigns.session)
+      assign(assigns,
+        location_name: Map.get(world, "location_name", "Unknown"),
+        world_clock: Map.get(world, "world_clock", "—"),
+        character: character,
+        present_npcs: present_npcs(world, assigns.cast),
+        last_exchange: last_exchange(world),
+        quick_stats: quick_stats(character),
+        input_disabled: input_disabled?(assigns)
       )
 
     ~H"""
-    <Layouts.play flash={@flash}>
+    <Layouts.play flash={@flash} ui_manuscript={@ui_manuscript}>
       <.play_header
         session_id={@session.id}
         session_name={@session.name}
@@ -229,6 +230,13 @@ defmodule TalesForgeWeb.PlayLive do
       </div>
     </Layouts.play>
     """
+  end
+
+  # The input is off before the page connects, while a turn or scene runs, and
+  # once the character is dead.
+  defp input_disabled?(assigns) do
+    not assigns.connected or assigns.thinking or assigns.scene_loading or
+      session_dead?(assigns.session)
   end
 
   defp session_dead?(%{status: "dead"}), do: true

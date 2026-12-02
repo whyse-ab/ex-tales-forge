@@ -214,14 +214,30 @@ defmodule TalesForgeWeb.Layouts do
   defp admin_width(true), do: "max-w-7xl"
   defp admin_width(false), do: "max-w-6xl"
 
+  @doc """
+  The play page frame. `ui_manuscript` adds the `ui-manuscript` class, the one
+  hook of the Living Manuscript skin (`assets/css/manuscript.css`); off, the
+  class string is exactly what it was before the skin.
+  """
+  attr :flash, :map, required: true
+  attr :ui_manuscript, :boolean, default: false
+  slot :inner_block, required: true
+
   def play(assigns) do
     ~H"""
-    <div class="play-shell flex h-dvh flex-col overflow-y-auto lg:overflow-hidden">
+    <div class={shell_class(@ui_manuscript)}>
       {render_slot(@inner_block)}
       <.flash_group flash={@flash} />
     </div>
     """
   end
+
+  @play_shell "play-shell flex h-dvh flex-col overflow-y-auto lg:overflow-hidden"
+
+  # A plain string when the skin is off: a class list renders a trailing space
+  # for a false item, and the off page must stay byte-identical.
+  defp shell_class(true), do: "#{@play_shell} ui-manuscript"
+  defp shell_class(false), do: @play_shell
 
   @doc """
   Shows the flash group with standard titles and content.
