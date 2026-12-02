@@ -150,7 +150,10 @@ defmodule TalesForge.DeployLanes.CLI do
   defp outcome(:normal, sha) do
     [
       "",
-      "Playtest first. After Gentry and the playtest batch, a founder's Approve ships it to production:",
+      "A founder's merge is the approval (2026-12-02): when there is code to ship and the package " <>
+        "guard passes, this merge deploys to production by itself through `production-security`, " <>
+        "then the production smoke check, then a rollback on failure (\"Normal lane ships by itself?\" below). " <>
+        "Otherwise a founder starts the deploy by hand:",
       "",
       "    gh workflow run deploy-production.yml -f sha=#{sha}"
     ]

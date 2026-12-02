@@ -54,7 +54,7 @@ Playtest (`playtest.yml`, by hand) and production (`deploy-production.yml`, incl
 
 The GitHub environment `production` (repo Settings → Environments) requires `fpahlen` as reviewer, with `can_admins_bypass` false, so every production deploy in it waits for that approval. Bots must never approve production deployments: only Fredrik clicks Approve.
 
-The GitHub environment `production-security` has no reviewer and allows only the branch `main`. `deploy-production.yml` uses it for the security, security-fix and security-rollback lanes on `main`, at all hours (Fredrik, 2026-11-23). Normal and admin deploys keep the `production` environment and its reviewer gate. Both environments hold `FLY_API_TOKEN` as an environment secret; there is no repo-level `FLY_API_TOKEN`.
+The GitHub environment `production-security` has no reviewer and allows only the branch `main`. `deploy-production.yml` uses it for the normal lane (Fredrik, 2026-12-02: "my merge is the approval"; on purpose, so a normal merge ships by itself after green CI) and for the security, security-fix and security-rollback lanes, on `main`, at all hours (Fredrik, 2026-11-23). Deploys started by hand and the admin lane keep the `production` environment and its reviewer gate. After a normal-lane deploy `deploy-lanes.yml` runs the production smoke check and rolls back to `deployed/production-previous` (lane `security-rollback`) if it fails. Both environments hold `FLY_API_TOKEN` as an environment secret; there is no repo-level `FLY_API_TOKEN`.
 
 ## GitHub sign-in for the admin
 
