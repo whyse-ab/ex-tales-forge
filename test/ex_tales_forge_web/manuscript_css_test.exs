@@ -36,6 +36,15 @@ defmodule TalesForgeWeb.ManuscriptCssTest do
            ]
   end
 
+  test "the reader unwraps @layer the same way it unwraps @media" do
+    css = "@layer base { .ui-manuscript a { color: red } p { x: y } }"
+
+    assert css |> blocks() |> selectors() == [
+             ".ui-manuscript a",
+             "p"
+           ]
+  end
+
   test "every font is self-hosted, swaps and exists" do
     css = @manuscript |> File.read!() |> strip_comments()
 
@@ -90,6 +99,7 @@ defmodule TalesForgeWeb.ManuscriptCssTest do
       {"@font-face", _body} -> []
       {"@keyframes ms-" <> _name, _body} -> []
       {"@media" <> _query, body} -> body |> blocks() |> selectors()
+      {"@layer" <> _name, body} -> body |> blocks() |> selectors()
       {prelude, _body} -> split_list(prelude, 0, "", [])
     end)
   end

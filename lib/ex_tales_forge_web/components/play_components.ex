@@ -525,6 +525,7 @@ defmodule TalesForgeWeb.PlayComponents do
   end
 
   attr :character, :map, required: true
+  attr :ui_manuscript, :boolean, default: false
 
   def state_panel(assigns) do
     ~H"""
@@ -538,6 +539,12 @@ defmodule TalesForgeWeb.PlayComponents do
           <p class="text-sm capitalize text-[var(--paper-muted)]">
             {Map.get(@character, "race", "unknown")}
           </p>
+          <ul :if={@ui_manuscript} id="character-stats" class="flex flex-wrap gap-x-3 gap-y-1">
+            <li :for={stat <- ~w(STR DEX CON INT WIS CHA)} class="flex items-baseline gap-1">
+              <span class="play-label">{stat}</span>
+              <span>{get_in(@character, ["stats", stat]) || "—"}</span>
+            </li>
+          </ul>
           <div class="space-y-1">
             <div class="flex justify-between text-xs text-[var(--paper-muted)]">
               <span>Wounds</span>
@@ -565,7 +572,11 @@ defmodule TalesForgeWeb.PlayComponents do
                 data-skill={row.skill}
                 title={"Trained level #{row.raw}; rolls use #{row.effective} (with the stat bonus)"}
               >
-                <span>{row.label}</span>
+                <span :if={@ui_manuscript and lesson_pending?(@character, row.skill)}>
+                  {row.label}
+                  <span class="play-label text-[var(--paper-accent)]">lesson pending</span>
+                </span>
+                <span :if={!@ui_manuscript or not lesson_pending?(@character, row.skill)}>{row.label}</span>
                 <span class="font-mono">{row.effective}%</span>
               </li>
             </ul>
@@ -729,6 +740,11 @@ defmodule TalesForgeWeb.PlayComponents do
       raw: level,
       effective: Mechanics.effective_level(character, skill)
     }
+  end
+
+  defp lesson_pending?(character, skill) do
+    failures = Map.get(character, "learning_failures", %{})
+    is_integer(Map.get(failures, skill)) and Map.get(failures, skill) > 0
   end
 
   @doc """
