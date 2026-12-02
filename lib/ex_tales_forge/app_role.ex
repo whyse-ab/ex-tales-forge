@@ -2,10 +2,11 @@ defmodule TalesForge.AppRole do
   @moduledoc """
   Which app this is (production, playtest or local) and which app owns what.
 
-  Each thing lives in one place: founder surveys, the founders' pages (/team
-  with the idea board, /team/presentation) and the founders' decisions and
-  docs live only on production (decision 2026-10-10, admin split), and
-  playtest runs only on playtest. The other app redirects those admin pages
+  Each thing lives in one place: founder surveys and the frozen team
+  presentation (`/admin/team/presentation`) live on this app, the idea board
+  on `/team` lives on Workflow (decision 2026-10-10, admin split; presentation
+  moved back 2026-12-02), the founders' decisions and docs live on Workflow,
+  and playtest runs only on playtest. The other app redirects those admin pages
   (`TalesForgeWeb.Plugs.HomeApp`), links to
   them from the admin nav, and refuses to store that data
   (`TalesForge.Surveys.save_section/3`, `TalesForge.Config.playtest_runner?/0`).
@@ -96,9 +97,9 @@ defmodule TalesForge.AppRole do
 
   @doc """
   The app that owns `area`: surveys live on production and playtest runs on
-  playtest. The founders' pages (`:board`: the idea board on /team and the
-  presentation) and the founders' decisions and docs (`:collab`) live on
-  Workflow, its own app (board card "Workflow split 5/5").
+  playtest. The idea board (`:board`, `/team`) and the founders' decisions
+  and docs (`:collab`) live on Workflow, its own app (board card "Workflow
+  split 5/5"). The frozen presentation is on this app, not in those areas.
 
       iex> TalesForge.AppRole.home(:surveys)
       :production
@@ -134,7 +135,8 @@ defmodule TalesForge.AppRole do
   @doc """
   The area an admin path belongs to, or nil: `/admin/founders/survey`,
   `/admin/founders/surveys` and below are `:surveys`; `/admin/play/runs` and
-  below are `:playtest_runs`; `/team` and `/team/presentation` are `:board`;
+  below are `:playtest_runs`; `/team` (the idea board) is `:board`, but
+  `/team/presentation` is not (it redirects to the frozen deck on this app);
   `/admin/founders/decisions`, `/admin/docs` and `/admin/docs-files` and below
   are `:collab`. Their old paths (`/admin/survey`, `/admin/surveys`,
   `/admin/playtest`; `TalesForge.AdminPaths`) count too.
@@ -147,8 +149,12 @@ defmodule TalesForge.AppRole do
       :surveys
       iex> TalesForge.AppRole.area_for_path("/admin/play/runs/abc")
       :playtest_runs
-      iex> TalesForge.AppRole.area_for_path("/team/presentation")
+      iex> TalesForge.AppRole.area_for_path("/team")
       :board
+      iex> TalesForge.AppRole.area_for_path("/team/presentation")
+      nil
+      iex> TalesForge.AppRole.area_for_path("/admin/team/presentation")
+      nil
       iex> TalesForge.AppRole.area_for_path("/admin/founders/decisions/some-slug")
       :collab
       iex> TalesForge.AppRole.area_for_path("/admin/docs/personas.md")
@@ -160,17 +166,20 @@ defmodule TalesForge.AppRole do
   """
   @spec area_for_path(String.t()) :: area() | nil
   def area_for_path(path) when is_binary(path) do
-    case path |> AdminPaths.legacy() |> String.split("/", trim: true) do
-      ["admin", "survey" | _] -> :surveys
-      ["admin", "surveys" | _] -> :surveys
-      ["admin", "playtest" | _] -> :playtest_runs
-      ["team" | _] -> :board
-      ["admin", "decisions" | _] -> :collab
-      ["admin", "docs" | _] -> :collab
-      ["admin", "docs-files" | _] -> :collab
-      _ -> nil
-    end
+    path |> AdminPaths.legacy() |> String.split("/", trim: true) |> area_for_segments()
   end
+
+  # One clause per area (and an explicit opt-out for the frozen presentation,
+  # which used to be lumped in with `/team`).
+  defp area_for_segments(["admin", "survey" | _]), do: :surveys
+  defp area_for_segments(["admin", "surveys" | _]), do: :surveys
+  defp area_for_segments(["admin", "playtest" | _]), do: :playtest_runs
+  defp area_for_segments(["admin", "decisions" | _]), do: :collab
+  defp area_for_segments(["admin", "docs" | _]), do: :collab
+  defp area_for_segments(["admin", "docs-files" | _]), do: :collab
+  defp area_for_segments(["team", "presentation" | _]), do: nil
+  defp area_for_segments(["team" | _]), do: :board
+  defp area_for_segments(_path), do: nil
 
   @doc """
   Where a request for `path` (with an optional `query`) should go instead: the
@@ -240,9 +249,23 @@ defmodule TalesForge.AppRole do
     end
   end
 
+  @doc """
+  `path` with a query string appended when one is present.
+
+      iex> TalesForge.AppRole.with_query("/admin/team/presentation", "x=1")
+      "/admin/team/presentation?x=1"
+      iex> TalesForge.AppRole.with_query("/admin/team/presentation", "")
+      "/admin/team/presentation"
+      iex> TalesForge.AppRole.with_query("/admin/team/presentation", nil)
+      "/admin/team/presentation"
+  """
+  @spec with_query(String.t(), String.t() | nil) :: String.t()
+  def with_query(path, query) when query in [nil, ""], do: path
+  def with_query(path, query), do: path <> "?" <> query
+
   defp url(app, path, query) do
-    base = base_url(app) |> String.trim_trailing("/")
-    if query in [nil, ""], do: base <> path, else: base <> path <> "?" <> query
+    base = app |> base_url() |> String.trim_trailing("/")
+    with_query(base <> path, query)
   end
 
   defp config_url(key, default) do

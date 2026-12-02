@@ -32,6 +32,6 @@ defmodule TalesForgeWeb.WorkflowRedirectController do
   @spec workflow_url(String.t(), String.t() | nil) :: String.t()
   def workflow_url(path, query) do
     base = AppRole.base_url(:workflow) |> String.trim_trailing("/")
-    if query in [nil, ""], do: base <> path, else: base <> path <> "?" <> query
+    AppRole.with_query(base <> path, query)
   end
 end
