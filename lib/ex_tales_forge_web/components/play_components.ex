@@ -66,6 +66,7 @@ defmodule TalesForgeWeb.PlayComponents do
   attr :clarification, :map, default: nil
   attr :input_disabled, :boolean, required: true
   attr :session_status, :string, default: "active"
+  attr :ui_manuscript, :boolean, default: false
 
   @doc """
   The story column of the play page: the narrative log, the GM's streamed
@@ -80,6 +81,10 @@ defmodule TalesForgeWeb.PlayComponents do
   shows the button, hides it at the end of the story, and scrolls to the end
   when the player selects it. The wrapper is a polite live region, so a
   screen reader reads the button text when it shows.
+
+  With the Living Manuscript skin on (`ui_manuscript`), each entry also
+  carries `data-ms-role` (its role), the one hook `manuscript.css` styles the
+  story by. Off, the attribute is not rendered and the markup is as before.
   """
   @spec narrative_panel(map()) :: Phoenix.LiveView.Rendered.t()
   def narrative_panel(assigns) do
@@ -100,7 +105,12 @@ defmodule TalesForgeWeb.PlayComponents do
           class="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto bg-[var(--paper-margin)] p-3 sm:p-4"
         >
           <div id="narrative-log" class="contents" phx-update="stream">
-            <div :for={{dom_id, entry} <- @streams.entries} id={dom_id} class="space-y-1">
+            <div
+              :for={{dom_id, entry} <- @streams.entries}
+              id={dom_id}
+              class="space-y-1"
+              data-ms-role={@ui_manuscript && entry.role}
+            >
               <.thought_entry :if={entry.role == "thought"} id={dom_id} entry={entry} />
               <p :if={entry.role != "thought"} class={entry_heading_class(entry)}>
                 {entry_heading(entry)}
@@ -121,7 +131,7 @@ defmodule TalesForgeWeb.PlayComponents do
           <p :if={@scene_loading} class="text-sm italic text-[var(--paper-muted)]">
             The GM is setting the scene…
           </p>
-          <.gm_streaming :if={@thinking} reveal={@gm_reveal} />
+          <.gm_streaming :if={@thinking} reveal={@gm_reveal} ui_manuscript={@ui_manuscript} />
         </div>
 
         <div
@@ -193,6 +203,7 @@ defmodule TalesForgeWeb.PlayComponents do
   end
 
   attr :reveal, GmReveal, required: true
+  attr :ui_manuscript, :boolean, default: false
 
   @doc """
   The GM's reply while it streams (docs/design-gm-streaming.md). It mounts
@@ -211,6 +222,7 @@ defmodule TalesForgeWeb.PlayComponents do
     <div
       id="gm-streaming"
       class="space-y-1"
+      data-ms-role={@ui_manuscript && "gm"}
       phx-hook=".GmReveal"
       phx-update="ignore"
       data-min-delay-ms={@reveal.min_delay_ms}
@@ -679,17 +691,17 @@ defmodule TalesForgeWeb.PlayComponents do
   """
   def skill_rows(character) when is_map(character) do
     character
-    |> Map.get("skills", %{})
-    |> case do
-      skills when is_map(skills) -> skills
-      _ -> %{}
-    end
-    |> Enum.filter(fn {_skill, level} -> is_integer(level) and level > 0 end)
+    |> trained_skills()
     |> Enum.sort_by(fn {skill, _level} -> skill end)
     |> Enum.map(&skill_row(character, &1))
   end
 
   def skill_rows(_character), do: []
+
+  defp trained_skills(%{"skills" => skills}) when is_map(skills),
+    do: for({skill, level} <- skills, is_integer(level) and level > 0, do: {skill, level})
+
+  defp trained_skills(_character), do: []
 
   defp skill_row(character, {skill, level}) do
     %{

@@ -215,6 +215,7 @@ defmodule TalesForgeWeb.PlayLive do
             clarification={@clarification}
             input_disabled={@input_disabled}
             session_status={@session.status}
+            ui_manuscript={@ui_manuscript}
           />
         </div>
         <.visual_panel
