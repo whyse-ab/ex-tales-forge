@@ -61,6 +61,9 @@ jobs:
       - name: Open or update a GitHub issue
         env:
           GH_TOKEN: ${{ github.token }}
+          # This step has no checkout; gh needs an explicit repo or it
+          # exits with "not a git repository" (failing since 30 Nov).
+          GH_REPO: ${{ github.repository }}
           OK: ${{ steps.check.outcome == 'success' }}
           CODE: ${{ steps.check.outputs.code }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
