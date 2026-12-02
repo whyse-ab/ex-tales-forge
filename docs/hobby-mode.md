@@ -28,16 +28,16 @@ Merging this PR is **not** approval for the steps below. Each Fly write, delete 
 
 | # | Step | Gate |
 |---|---|---|
-| 1 | `pg_dump` the playtest DB and keep the dump off Fly, then stop the playtest machines (app and DB). Turn off the automatic playtest deploy: `playtest.yml` currently also gates the security lane's smoke check before prod, so that PR has to route the lanes straight to prod | Fly write + workflow PR: Fredrik's go / merge |
+| 1 | `pg_dump` the playtest DB and keep the dump off Fly, then stop the playtest machines (app and DB). Turn off the automatic playtest deploy: `playtest.yml` currently also gates the security lane's smoke check before prod, so that PR has to route the lanes straight to prod | **Done** on 2026-12-02 (app scaled to 0; DB machine `d8d1116b5d1918` stopped; volume kept; dump at `/workspace/bobby/backups/tales_forge_playtest-2026-12-02.dump`). Lanes already go straight to prod. |
 | 2 | Weekly prod `pg_dump` backup (a GitHub Action with a private artifact, or another target Fredrik picks) | Workflow PR: `.github/workflows/prod-backup.yml`. The dump is encrypted with age (the repo is public). Fredrik adds `FLY_API_TOKEN_DB`, `PROD_PGPASSWORD`, and `BACKUP_AGE_RECIPIENT` (see `docs/fly-secrets.md`). |
 | 3 | Uptime alert on `https://tales-forge.fly.dev/health` that tells Fredrik when it fails | Workflow PR (or an external service): Fredrik's go |
 | 4 | Set `AI_CAP_DAY_USD=5` on prod (and `AI_CAP_SESSION_USD` only if Fredrik wants one) | Fly secret write: Fredrik's go |
 | 5 | Security-fix lane: replace the wait for Gentry's `qa/gentry-go` with Fredrik's approval (or drop the lane). The Security audit and the Security lane stay as they are | **Done in [#619](https://github.com/whyse-ab/ex-tales-forge/pull/619)** (deploy, then a prod smoke check, then a rollback if that check fails; no Gentry go; security-fix and rollback use `production-security` at all hours). |
 | 6 | Slim AGENTS.md to about one page: stack, non-negotiables, branch + PR, green CI, Fredrik merges, the deploy command. Remove the card, vote, merge-list and Case-OK rules. Delete `health-snapshot.yml` and close #600 | **Done** in this PR. After merge, close #600 |
-| 7 | Export the 57 open board ideas (and the known bugs) to GitHub Issues with labels `idea`, `bug` and `next`, then archive the board (read-only, not deleted) and remove the board webhooks | Issues and board change: Fredrik's go |
+| 7 | Export the 57 open board ideas (and the known bugs) to GitHub Issues with labels `idea`, `bug` and `next`, then archive the board (read-only, not deleted) and remove the board webhooks | **Done** on 2026-12-02: 56 Tales Forge cards plus 2 bugs are Issues; hook 696608189 is inactive; app `whyse-flow-tales-forge-prod` machine `8901edf6d5e1e8` is stopped with `autostart=false`; dump at `/workspace/bobby/backups/tf-board-2026-12-02.dump`. No database change. |
 | 8 | After 30 days with no need for it: delete the playtest app and DB | Delete, cannot be undone: Fredrik's go in his own words |
 
-Before steps 1, 4 and 8, someone has to log in to Fly on the box again (the session has expired), or Fredrik makes those changes in the Fly dashboard.
+Before steps 4 and 8, Fly writes still need Fredrik's own OK (today they run from his Mac).
 
 ## What runs today (facts)
 | Item | Today | Source |

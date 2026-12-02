@@ -1,15 +1,15 @@
 ---
 title: Environments and how changes reach production
-updated: 2026-11-23
+updated: 2026-12-02
 ---
 
 # Environments and how changes reach production
 
-Status 2026-11-23: **production** is live. **Playtest** is still up, but a merge to `main` no longer deploys it automatically (hobby mode, `docs/hobby-mode.md` step 1; `playtest.yml` is started only by hand). **Production** for a normal merge ships by itself after green CI (Fredrik, 2026-12-02: "my merge is the approval"): through `production-security`, then a production smoke check, then a rollback on failure. A merge that adds or removes a package or uses a git or other non-hex ref still waits for Fredrik to start the deploy. Admin-only merges go straight to production ([decision 2026-10-09](decisions.md#2026-10-09-a-fast-deploy-lane-for-admin-work), [#107](https://github.com/whyse-ab/ex-tales-forge/pull/107), merged; see [Deploy lanes](#deploy-lanes-admin-work-goes-straight-to-production)). Lock-only bumps that fix a published advisory take the security lane ([decision 2026-10-11](decisions.md#2026-10-11-security-bump-lane); see [Security lane](#security-lane-advisory-fixes-ship-without-a-founder-ok)). PR previews are decided but not built yet.
+Status 2026-12-02: **production** is live. **Playtest** is stopped (2026-12-02: app scaled to 0, database machine stopped, volume kept; dump at `/workspace/bobby/backups/tales_forge_playtest-2026-12-02.dump`). A merge to `main` does not deploy it (hobby mode, `docs/hobby-mode.md` step 1; `playtest.yml` is started only by hand). **Production** for a normal merge ships by itself after green CI (Fredrik, 2026-12-02: "my merge is the approval"): through `production-security`, then a production smoke check, then a rollback on failure. A merge that adds or removes a package or uses a git or other non-hex ref still waits for Fredrik to start the deploy. Admin-only merges go straight to production ([decision 2026-10-09](decisions.md#2026-10-09-a-fast-deploy-lane-for-admin-work), [#107](https://github.com/whyse-ab/ex-tales-forge/pull/107), merged; see [Deploy lanes](#deploy-lanes-admin-work-goes-straight-to-production)). Lock-only bumps that fix a published advisory take the security lane ([decision 2026-10-11](decisions.md#2026-10-11-security-bump-lane); see [Security lane](#security-lane-advisory-fixes-ship-without-a-founder-ok)). PR previews are decided but not built yet.
 
 ## Branches
 
-- `main` is the branch production runs a commit of. Nobody pushes to it directly; everything goes in through a pull request. `main` is protected: the required CI checks **`Test`** and **`Dialyzer`** must both pass before anything lands on it. Playtest, while its machines are still up, can be deployed from `main` by hand.
+- `main` is the branch production runs a commit of. Nobody pushes to it directly; everything goes in through a pull request. `main` is protected: the required CI checks **`Test`** and **`Dialyzer`** must both pass before anything lands on it. Playtest is stopped (2026-12-02); `playtest.yml` can still be started by hand from `main` if the machines are started again.
 - Each change gets a short-lived branch (`feature/...`, `fix/...`), a PR, and is deleted after merge.
 - There is no long-lived `dev` or `staging` branch.
 
@@ -19,7 +19,7 @@ Status 2026-11-23: **production** is live. **Playtest** is still up, but a merge
 |---|---|---|---|
 | Fly app | `tales-forge` | `tales-forge-playtest` ([tales-forge-playtest.fly.dev](https://tales-forge-playtest.fly.dev)) | `tales-forge-pr-<number>` (its own app) |
 | App machine | shared-cpu-1x, 1 GB, 1 machine always on | shared-cpu-1x, 512 MB plus 512 MB swap, 1 machine always on | Small, created per PR |
-| Database | `tales-forge-db` (own Fly Postgres) | `tales-forge-playtest-db`: own Fly Postgres (postgres-flex 18), single node, shared-cpu-1x 512 MB, 1 GB volume, always on | A database per PR **on the playtest cluster** `tales-forge-playtest-db`, dropped with the app |
+| Database | `tales-forge-db` (own Fly Postgres) | `tales-forge-playtest-db`: own Fly Postgres (postgres-flex 18), single node, shared-cpu-1x 512 MB, 1 GB volume; machine stopped 2026-12-02, volume `vol_rkgqq5mgolg3ody4` kept | A database per PR **on the playtest cluster** `tales-forge-playtest-db`, dropped with the app |
 | Runs | A commit of `main`, deployed by the lane (`deploy-lanes.yml` for admin, normal and security; "Deploy to production" by hand for a merge the normal lane holds back) | `main`, deployed only by hand ("Deploy to playtest") | The PR's branch |
 | Who uses it | Players, admins | Persona bots (self-play) and a few invited testers | Whoever reviews the PR |
 | Admin data that lives only here | Founder surveys (`/admin/survey`, `/admin/surveys/*`) | Playtest runs (`/admin/playtest/*`) | Not built; its app name has no "playtest", so it would act as production (revisit when previews are built) |
@@ -131,8 +131,8 @@ Fly list prices for `arn` per 30 days: shared-cpu-1x is $2.28 with 256 MB, $3.84
 | Environment | Setup | Estimate per month |
 |---|---|---|
 | Production (today) | App 1 GB always on; DB 1 GB always on plus a 1 GB volume | ~$14 |
-| Playtest app (live) | `tales-forge-playtest`: shared-cpu-1x 512 MB, 1 machine always on (swap is free) | ~$3.84 |
-| Playtest DB (live) | `tales-forge-playtest-db`: shared-cpu-1x 512 MB always on ($3.84) plus a 1 GB volume ($0.15) | ~$3.99 |
+| Playtest app (stopped 2026-12-02) | `tales-forge-playtest`: scaled to 0; image kept | ~$0 while stopped |
+| Playtest DB (stopped 2026-12-02) | `tales-forge-playtest-db`: machine stopped, 1 GB volume `vol_rkgqq5mgolg3ody4` kept | ~$0.15 |
 | PR previews (not built) | About 4 PRs a month, 3 days each: own small app plus a database on the playtest cluster | ~$1.50 |
 | **New cost in total** | Playtest ~$7.83 plus previews | **~$8 now, ~$9.50 with previews** |
 
@@ -140,7 +140,7 @@ Total new cost stays under $15/month in every option. Sources: [Fly pricing](htt
 
 The admin costs page (`/admin/costs`, ex-tales-forge PR #28) shows these fixed costs next to actual AI spend for both environments. Its figures come from one config block, `config :ex_tales_forge, TalesForge.Costs` in ex-tales-forge's `config/config.exs` (USD per month or SEK per year); update it when the numbers here change. Domain and other hosting figures (SEK/year, from Fredrik 2026-10-06) are also in that block.
 
-Why always on: production runs always on because waking from sleep failed there. The 256 MB database stalled under load in production. Our Fly Postgres type is no longer maintained by Fly, and its sleep mode only kicks in once the app has stopped and closed its connections. So playtest's app and database never sleep either.
+Why always on: production runs always on because waking from sleep failed there. The 256 MB database stalled under load in production. Our Fly Postgres type is no longer maintained by Fly, and its sleep mode only kicks in once the app has stopped and closed its connections. So playtest's app and database never slept either, until they were stopped on 2026-12-02 ([infrastructure](infrastructure.md#stopped-on-2026-12-02)).
 
 Memory: at 512 MB with no swap, the playtest app was killed for running out of memory during boot. With 512 MB of swap it boots in about 25 s and runs with roughly 165 MB swapped out. If it feels slow, moving to 1 GB adds about $3/month.
 

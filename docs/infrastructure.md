@@ -1,6 +1,6 @@
 ---
 title: Infrastructure assets
-updated: 2026-11-23
+updated: 2026-12-02
 ---
 
 # Infrastructure assets
@@ -27,11 +27,57 @@ Everything Tales Forge runs on, in one place. "Login held by" says who can get i
 | GitHub docs token | Lets the admin import from `tales-forge-docs` and check `whyse-ab/tales-forge` team membership | Live (fine-grained, contents read + Members read) | Free | Fredrik | Fly secret `GITHUB_DOCS_TOKEN` |
 | GitHub OAuth app *Tales Forge Admin* | "Sign in with GitHub", the only login (every page, from PR #54) | Live since v13 (2026-10-06), registered under `whyse-ab` | Free | Fredrik | Fly secrets `GITHUB_OAUTH_CLIENT_ID`, `GITHUB_OAUTH_CLIENT_SECRET` |
 | GitHub Actions CI and prod deploy | Tests every PR; deploys `main` to `tales-forge` after the tests pass ([environments](environments.md)). `main` is protected: required checks `Test` and `Dialyzer`; the production deploy runs only after both pass | Live (`.github/workflows/ci.yml`, merged in PR #16) | Free (public repo) | Fredrik | `FLY_API_TOKEN` (deploy token for `tales-forge`), an environment secret on `production` and `production-security` |
-| Fly app `tales-forge-playtest` | Long-lived playtest (hobby mode: no longer deployed automatically; `.github/workflows/playtest.yml` is started only by hand). Stopping the machines is a later step, after a DB dump and Fredrik's OK | Live at [tales-forge-playtest.fly.dev](https://tales-forge-playtest.fly.dev) since 2026-10-06: arn, shared-cpu-1x 512 MB plus 512 MB swap, 1 machine (`801e9ef6136178`) always on | ~$3.84/month | Fredrik | Fly secrets on `tales-forge-playtest` (`DATABASE_URL`, `SECRET_KEY_BASE`, `ADMIN_EMAILS`, `ADMIN_GITHUB_TEAM`, `XAI_API_KEY`, `GITHUB_OAUTH_CLIENT_ID`, `GITHUB_OAUTH_CLIENT_SECRET`, `GITHUB_DOCS_TOKEN`); Actions secret `FLY_API_TOKEN_PLAYTEST` (set) |
-| Postgres `tales-forge-playtest-db` | Playtest database; later also holds one database per PR preview | Live: self-run Fly Postgres (postgres-flex 18.1, same type as prod), arn, single node, shared-cpu-1x 512 MB, 1 GB volume, machine `d8d1116b5d1918`, always on, attached to `tales-forge-playtest` | ~$3.99/month ($3.84 machine plus $0.15 volume) | Fredrik | Fly secret `DATABASE_URL` on `tales-forge-playtest`; superuser password not stored |
+| Fly app `tales-forge-playtest` | Long-lived playtest (hobby mode: no longer deployed automatically; `.github/workflows/playtest.yml` is started only by hand) | **Stopped** on 2026-12-02 (scaled to 0). The app, config and image are kept; a redeploy brings it back. See [Stopped on 2026-12-02](#stopped-on-2026-12-02) | ~$0 while stopped (was ~$3.84/month) | Fredrik | Fly secrets on `tales-forge-playtest` (`DATABASE_URL`, `SECRET_KEY_BASE`, `ADMIN_EMAILS`, `ADMIN_GITHUB_TEAM`, `XAI_API_KEY`, `GITHUB_OAUTH_CLIENT_ID`, `GITHUB_OAUTH_CLIENT_SECRET`, `GITHUB_DOCS_TOKEN`); Actions secret `FLY_API_TOKEN_PLAYTEST` (set) |
+| Postgres `tales-forge-playtest-db` | Playtest database; later also holds one database per PR preview | **Stopped** on 2026-12-02: machine `d8d1116b5d1918` stopped, volume `vol_rkgqq5mgolg3ody4` kept. See [Stopped on 2026-12-02](#stopped-on-2026-12-02) | Volume only, ~$0.15/month (machine was ~$3.84) | Fredrik | Fly secret `DATABASE_URL` on `tales-forge-playtest`; superuser password not stored |
 | Fly PR preview apps `tales-forge-pr-<n>` | One throwaway app per open PR, with its own database on `tales-forge-playtest-db`, no AI key, destroyed on close | Decided, not built | ~$1.50/month est. | — | Generated per app; Actions secret for a Fly app-creating token (not created) |
 | Google Drive folder | Shared docs and persona form until migrated here | Exists ([folder](https://drive.google.com/drive/folders/1tlNoL8WZJPgbFQVT4SipKi9odGnQM_PB)) | Free | Fredrik | — |
 | Shared password vault | Logins and secrets not stuck in one head | Not chosen | Depends on tool | — | — |
+
+
+## Stopped on 2026-12-02
+
+Fredrik's decisions that day. Nothing listed here was deleted. Secret values are not written here.
+
+### Tales Forge board app (`whyse-flow-tales-forge-prod`)
+
+Machine `8901edf6d5e1e8` was stopped at 16:08 Europe/Stockholm, then given
+`autostart=false`, so a visit does not start it again (Fredrik: "Back up the
+Tales Forge board data and stop the whyse-flow-tales-forge-prod app. No
+database change," then "Yes, turn off auto-start"). The shared Postgres
+`whyse-workflow-db` was not altered; other Workflow tenants were not touched.
+
+To bring the app back (does not delete anything):
+
+```sh
+env -u FLY_API_TOKEN -u FLY_ACCESS_TOKEN ~/.fly/bin/flyctl machine update 8901edf6d5e1e8 -a whyse-flow-tales-forge-prod --autostart=true
+env -u FLY_API_TOKEN -u FLY_ACCESS_TOKEN ~/.fly/bin/flyctl machine start 8901edf6d5e1e8 -a whyse-flow-tales-forge-prod
+```
+
+The GitHub repository webhook **696608189** on `whyse-ab/ex-tales-forge`,
+which posted to `https://whyse-flow-tales-forge-prod.fly.dev/webhooks/github`,
+is inactive (`active=false`, not deleted). To turn it back on:
+
+```sh
+gh api -X PATCH repos/whyse-ab/ex-tales-forge/hooks/696608189 -F active=true
+```
+
+A full `pg_dump` of database `whyse_workflow` on `whyse-workflow-db`, taken
+before the stop, is at `/workspace/bobby/backups/tf-board-2026-12-02.dump` on
+the shared box and in `~/tales-forge-backups/` on Fredrik's Mac (4,759,331
+bytes, sha256 prefix `7d01e6c6010635bb`).
+
+### Playtest
+
+The playtest app `tales-forge-playtest` was scaled to 0 on 2026-12-02 (Fredrik
+OK'd this on 2026-11-23). Fly removes the machine when scaling to 0; the app,
+its config and its image stay, so a redeploy brings it back. The playtest
+database machine `d8d1116b5d1918` on `tales-forge-playtest-db` was stopped the
+same day; volume `vol_rkgqq5mgolg3ody4` is kept. The dump, checked with
+`pg_restore --list`, is at
+`/workspace/bobby/backups/tales_forge_playtest-2026-12-02.dump` on the shared
+box, with a copy in `~/tales-forge-backups/` on Fredrik's Mac.
+
+Deleting the playtest app or database is a separate ask.
 
 ## Later
 

@@ -237,9 +237,14 @@ Notes from the first deploy:
 ## Playtest environment
 
 A long-lived playtest copy of the game runs as Fly app `tales-forge-playtest`
-(<https://tales-forge-playtest.fly.dev>, arn, shared-cpu-1x 512MB, one machine always on),
+(<https://tales-forge-playtest.fly.dev>, arn, shared-cpu-1x 512MB),
 with its own Fly Postgres cluster `tales-forge-playtest-db` (postgres-flex, single node,
-shared-cpu-1x 512MB, 1GB volume, always on). Config: `fly.playtest.toml` (same as `fly.toml`
+shared-cpu-1x 512MB, 1GB volume). On 2026-12-02 the playtest app was scaled to 0
+and the database machine `d8d1116b5d1918` was stopped (volume
+`vol_rkgqq5mgolg3ody4` kept). The dump is at
+`/workspace/bobby/backups/tales_forge_playtest-2026-12-02.dump`. Details and how
+to start them again: [infrastructure, Stopped on 2026-12-02](infrastructure.md#stopped-on-2026-12-02).
+Config: `fly.playtest.toml` (same as `fly.toml`
 apart from app name, `PHX_HOST`, memory and `swap_size_mb = 512`: at 512MB without swap the BEAM
 is OOM-killed during boot).
 
