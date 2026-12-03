@@ -49,28 +49,31 @@ defmodule TalesForgeWeb.CreateCharacterLive do
   def mount(%{"adventure" => adventure}, _session, socket) do
     case Adventures.fetch(adventure) do
       {:ok, %Adventures{title: adventure_name}} ->
-        owner = socket.assigns[:admin_github_login] || socket.assigns[:admin_email]
-        draft = (owner && CharacterDrafts.get(owner, adventure)) || CC.new(adventure)
-
-        {:ok,
-         socket
-         |> assign(:page_title, "Create a character · #{adventure_name}")
-         |> assign(:adventure, adventure)
-         |> assign(:adventure_name, adventure_name)
-         |> assign(:options, CC.options(adventure))
-         |> assign(:owner, owner)
-         |> assign(:draft, draft)
-         |> assign(:step, start_step(draft))
-         |> assign(:description, "")
-         |> assign(:questions, [])
-         |> assign(:reading, false)
-         |> assign(:text_error, nil)
-         |> assign(:name_error, nil)
-         |> assign(:refused, nil)}
+        {:ok, assign_creation(socket, adventure, adventure_name)}
 
       :error ->
         {:ok, socket |> put_flash(:error, "Unknown adventure.") |> push_navigate(to: ~p"/")}
     end
+  end
+
+  defp assign_creation(socket, adventure, adventure_name) do
+    owner = socket.assigns[:admin_github_login] || socket.assigns[:admin_email]
+    draft = (owner && CharacterDrafts.get(owner, adventure)) || CC.new(adventure)
+
+    socket
+    |> assign(:page_title, "Create a character · #{adventure_name}")
+    |> assign(:adventure, adventure)
+    |> assign(:adventure_name, adventure_name)
+    |> assign(:options, CC.options(adventure))
+    |> assign(:owner, owner)
+    |> assign(:draft, draft)
+    |> assign(:step, start_step(draft))
+    |> assign(:description, "")
+    |> assign(:questions, [])
+    |> assign(:reading, false)
+    |> assign(:text_error, nil)
+    |> assign(:name_error, nil)
+    |> assign(:refused, nil)
   end
 
   @impl true
