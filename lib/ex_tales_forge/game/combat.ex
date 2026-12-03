@@ -1,6 +1,6 @@
 defmodule TalesForge.Game.Combat do
   @moduledoc """
-  Opposed combat rolls (`priv/rules/combat.md`, `COMBAT_OPPOSED=on`). Pure:
+  Opposed combat rolls (`priv/rules/combat.md`). Pure:
   no Repo, no LLM, no random numbers. The caller injects every roll.
 
   One exchange has two steps:

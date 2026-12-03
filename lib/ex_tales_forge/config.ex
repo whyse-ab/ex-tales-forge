@@ -246,16 +246,6 @@ defmodule TalesForge.Config do
   def turn_apply_outcomes?,
     do: on?("TURN_APPLY_OUTCOMES")
 
-  @doc """
-  Opposed combat (`TalesForge.Game.Combat`): the player attacks against the
-  defender's Parry, the NPC may counterattack, NPCs keep wounds in the
-  session, and the GM gets the exchange. Default on; COMBAT_OPPOSED=off
-  turns it off.
-  """
-  @spec combat_opposed?() :: boolean()
-  def combat_opposed?,
-    do: on?("COMBAT_OPPOSED", "on")
-
   @doc "World agents prototype (persons/locations hold facts for the GM): WORLD_AGENTS=on. Default off."
   def world_agents?, do: on?("WORLD_AGENTS")
 

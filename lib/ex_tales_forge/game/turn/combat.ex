@@ -1,7 +1,7 @@
 defmodule TalesForge.Game.Turn.Combat do
   @moduledoc """
-  The opposed combat steps of stage 3 (`TalesForge.Game.Turn.Mechanics`),
-  only with `COMBAT_OPPOSED=on`. The math is in `TalesForge.Game.Combat`.
+  The opposed combat steps of stage 3 (`TalesForge.Game.Turn.Mechanics`).
+  The math is in `TalesForge.Game.Combat`.
 
     * `target/3` — before the roll: finds the person that the attack is aimed
       at. An unclear target blocks the action, and the turn asks the player.
@@ -34,10 +34,6 @@ defmodule TalesForge.Game.Turn.Combat do
     @type t :: %__MODULE__{exchange: map() | nil, foe: TalesForge.GameCharacter.t() | nil}
   end
 
-  @doc "True when opposed combat is on for `turn`."
-  @spec on?(Turn.t()) :: boolean()
-  def on?(turn), do: Turn.flag?(turn, :combat_opposed)
-
   @doc """
   The target of a combat roll. Returns `{played, handler, target}`. For an
   unclear target, the handler is a rejected `narrate` handler that asks the
@@ -47,7 +43,7 @@ defmodule TalesForge.Game.Turn.Combat do
   @spec target(Turn.t(), PlayerAction.t(), HandlerResult.t()) ::
           {PlayerAction.t(), HandlerResult.t(), Combat.target() | nil}
   def target(turn, played, handler) do
-    if on?(turn) and combat_roll?(handler) do
+    if combat_roll?(handler) do
       text = target_text(played, turn.raw_action)
 
       case Combat.target(played.action.target, text, {Turn.world_before(turn), turn.cast}) do

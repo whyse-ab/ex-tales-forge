@@ -84,8 +84,7 @@ defmodule TalesForge.Prompt.Profile do
     Sections.CharacterMemory => [:character_memory],
     Sections.OutcomeRecord => [:turn_outcome_record, :turn_apply_outcomes],
     Sections.NoticedDetails => [:skill_detail_level],
-    Sections.SkillSplit => [:skill_split],
-    Sections.Combat => [:combat_opposed]
+    Sections.SkillSplit => [:skill_split]
   }
 
   defp include?(section, ctx) do

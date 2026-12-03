@@ -17,7 +17,7 @@ defmodule TalesForge.Game.ProseCheck do
     * `:clock` — the prose skips time ("the next morning", "hours later"),
       and the record clock moved less than 4 hours;
     * `:wound` — only when the record has a combat exchange
-      (`COMBAT_OPPOSED=on`, `TalesForge.Game.Combat`): the prose tells blood
+      (`TalesForge.Game.Combat`): the prose tells blood
       or a wound on the foe, and the attack missed; or the prose tells a
       strike on the character, and no counterattack hit.
 

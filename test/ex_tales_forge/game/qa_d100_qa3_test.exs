@@ -182,14 +182,14 @@ defmodule TalesForge.Game.QaD100Qa3Test do
       assert Combat.summary(ex) =~ "Elara takes 1 wound."
 
       world = %{"character" => %{"wounds" => 0, "stats" => %{"CON" => 10}}}
-      booked = Mechanics.apply_vitality(world, nil, opposed: true, combat: ex)
+      booked = Mechanics.apply_vitality(world, nil, combat: ex)
       assert booked["character"]["wounds"] == 1
     end
 
     test "a crit miss and a counter hit give two wounds" do
       world = %{"character" => %{"wounds" => 0, "stats" => %{"CON" => 10}}}
       ex = %{"attacker_wounds" => 2, "attacker_wounded" => true}
-      booked = Mechanics.apply_vitality(world, nil, opposed: true, combat: ex)
+      booked = Mechanics.apply_vitality(world, nil, combat: ex)
       assert booked["character"]["wounds"] == 2
     end
   end

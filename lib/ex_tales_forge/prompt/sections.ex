@@ -314,7 +314,7 @@ defmodule TalesForge.Prompt.Sections.Combat do
   @moduledoc """
   The combat exchange that the server rolled: who attacked whom, both rolls,
   both results and the wounds (`TalesForge.Game.Combat.prompt_section/1`).
-  Only with `COMBAT_OPPOSED=on`.
+  Renders nothing on a turn without an exchange.
   """
   use TalesForge.Prompt.Section, id: :combat, slot: :turn
 

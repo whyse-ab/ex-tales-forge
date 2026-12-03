@@ -13,10 +13,9 @@ defmodule TalesForge.Game.Turn.Adapters do
     * `store` — persists the turn and signals
       (the persist step, `TalesForge.Game.Turn.Store.persist/1`);
     * `fighter` — the combat fighter of one NPC
-      (`TalesForge.GameCharacter.Roster.combat_profile/2`; only with `COMBAT_OPPOSED=on`);
+      (`TalesForge.GameCharacter.Roster.combat_profile/2`);
     * `character_rules` — the character defaults rules of an adventure, for
-      a minor foe (`TalesForge.GameCharacter.Defaults.rules/1`; only with
-      `COMBAT_OPPOSED=on`).
+      a minor foe (`TalesForge.GameCharacter.Defaults.rules/1`).
   """
 
   defstruct npc: &TalesForge.Game.CharacterReactions.react/1,

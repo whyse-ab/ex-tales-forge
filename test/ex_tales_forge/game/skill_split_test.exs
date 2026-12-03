@@ -32,10 +32,12 @@ defmodule TalesForge.Game.SkillSplitTest do
     %{session: session}
   end
 
+  # A non-combat skill: a combat skill needs a target in the scene, and an unclear
+  # one blocks the roll (opposed combat).
   defp with_skill(session, level) do
     world =
       session.world_state
-      |> put_in(["character", "skills"], %{"melee_combat" => level})
+      |> put_in(["character", "skills"], %{"climbing" => level})
       |> put_in(["character", "stats"], %{"STR" => 10, "DEX" => 10, "CON" => 10})
       |> put_in(["character", "learning_points"], %{})
 
@@ -45,7 +47,7 @@ defmodule TalesForge.Game.SkillSplitTest do
   defp action(text) do
     %PlayerAction{
       overall_intent: text,
-      action: %SingleAction{action_type: :observe, parameters: %{"skill" => "melee_combat"}}
+      action: %SingleAction{action_type: :observe, parameters: %{"skill" => "climbing"}}
     }
   end
 
@@ -131,7 +133,7 @@ defmodule TalesForge.Game.SkillSplitTest do
   describe "learning cap" do
     test "a split action banks one learning chance when every part fails" do
       character = %{
-        "skills" => %{"melee_combat" => 160},
+        "skills" => %{"climbing" => 160},
         "stats" => %{"STR" => 10},
         "learning_points" => %{}
       }
@@ -152,8 +154,8 @@ defmodule TalesForge.Game.SkillSplitTest do
       assert length(res.parts) == 3
       assert Enum.all?(res.parts, &(&1["outcome"] != "success"))
       assert res.lp_awarded == 1.0
-      assert updated["learning_points"] == %{"melee_combat" => 1.0}
-      assert updated["learning_failures"] == %{"melee_combat" => 1}
+      assert updated["learning_points"] == %{"climbing" => 1.0}
+      assert updated["learning_failures"] == %{"climbing" => 1}
     end
 
     test "the turn records one learning chance for the split", %{session: session} do

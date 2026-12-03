@@ -16,15 +16,6 @@ defmodule TalesForge.GameCharacter.MinorFoeTest do
   alias TalesForge.Schemas.GameSession
 
   setup do
-    previous = System.get_env("COMBAT_OPPOSED")
-    System.put_env("COMBAT_OPPOSED", "on")
-
-    on_exit(fn ->
-      if previous,
-        do: System.put_env("COMBAT_OPPOSED", previous),
-        else: System.delete_env("COMBAT_OPPOSED")
-    end)
-
     {:ok, session} = GameSessions.create_session(%{name: "Foes", adventure_id: "tin_valley"})
     %{session: session}
   end
