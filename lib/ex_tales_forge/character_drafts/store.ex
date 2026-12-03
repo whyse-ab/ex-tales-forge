@@ -33,14 +33,21 @@ defmodule TalesForge.CharacterDrafts.Store do
     {:ok, row.id}
   end
 
-  @doc "The row `id` of `owner` when `id` is set, else a new row. Returns the id (`nil` for no owner)."
+  @doc """
+  The row `id` of `owner` when `id` is set and the row exists, else a new row.
+  Returns the id the draft now has (`nil` for no owner). When the row is gone (the
+  tale began in another tab, or the draft was deleted) the draft goes into a new
+  row, so the id returned differs from `id`.
+  """
   @spec save(String.t() | nil, Ecto.UUID.t() | nil, Draft.t()) :: {:ok, Ecto.UUID.t() | nil}
   def save(nil, id, _draft), do: {:ok, id}
   def save(owner, nil, draft), do: create(owner, draft)
 
   def save(owner, id, draft) do
-    :ok = update(owner, id, draft)
-    {:ok, id}
+    case update(owner, id, draft) do
+      :ok -> {:ok, id}
+      :error -> create(owner, draft)
+    end
   end
 
   @doc "Replaces the draft in the row `id` of `owner`. `:error` when `owner` has no such row."

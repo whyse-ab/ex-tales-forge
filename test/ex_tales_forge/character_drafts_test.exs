@@ -36,6 +36,40 @@ defmodule TalesForge.CharacterDraftsTest do
     assert CharacterDrafts.fetch("wren", id, "tin_valley") == :error
   end
 
+  describe "save/3" do
+    test "makes a row with no id, and updates the row with an id" do
+      {:ok, id} = CharacterDrafts.save("wren", nil, new_draft("a"))
+      assert {:ok, ^id} = CharacterDrafts.save("wren", id, new_draft("b"))
+
+      assert Repo.aggregate(StoredDraft, :count) == 1
+      assert {:ok, %{seed_key: "b"}} = CharacterDrafts.fetch("wren", id, "tin_valley")
+    end
+
+    test "falls back to a new row when the row is gone, and returns the new id" do
+      {:ok, gone} = CharacterDrafts.create("wren", new_draft("a"))
+      :ok = CharacterDrafts.delete("wren", gone)
+
+      assert {:ok, id} = CharacterDrafts.save("wren", gone, new_draft("b"))
+      assert id != gone
+      assert {:ok, %{seed_key: "b"}} = CharacterDrafts.fetch("wren", id, "tin_valley")
+      assert Repo.aggregate(StoredDraft, :count) == 1
+    end
+
+    test "an id that is another player's is not written to: the draft gets its own row" do
+      {:ok, theirs} = CharacterDrafts.create("other", new_draft("theirs"))
+
+      assert {:ok, id} = CharacterDrafts.save("wren", theirs, new_draft("mine"))
+      assert id != theirs
+      assert {:ok, %{seed_key: "theirs"}} = CharacterDrafts.fetch("other", theirs, "tin_valley")
+      assert {:ok, %{seed_key: "mine"}} = CharacterDrafts.fetch("wren", id, "tin_valley")
+    end
+
+    test "no owner keeps nothing" do
+      assert {:ok, nil} = CharacterDrafts.save(nil, nil, new_draft("a"))
+      assert Repo.aggregate(StoredDraft, :count) == 0
+    end
+  end
+
   test "one player may keep several drafts for one adventure" do
     {:ok, first} = CharacterDrafts.create("wren", new_draft("a"))
     {:ok, second} = CharacterDrafts.create("wren", new_draft("b"))
