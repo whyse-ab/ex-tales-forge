@@ -1013,6 +1013,9 @@ New adventure `priv/adventures/tin_valley/` (tracer). Conventional containers (`
 priv/adventures/tin_valley/
   adventure.md                 # adventure_id: tin_valley, starting_location_id: valley_inn
                                # initial_present_npc_ids: [innkeep]
+                               # title, blurb, home_order: how Game.Adventures lists it
+  canon.json                   # peoples, classes, origins the world allows (Game.WorldCanon)
+  prologue.md                  # narrator prologue, shown only if player_safe: true (Game.Prologue)
   rules/                       # copy from crossroads_ledger/rules (Importer.copy_rules/2)
   world/
     valley_inn.md              # exits: [market_square]

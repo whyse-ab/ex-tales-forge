@@ -22,8 +22,9 @@ defmodule TalesForge.Game.Pack do
   A location's blurb is the first paragraph of its body under the heading.
   """
 
+  alias TalesForge.Game.Adventures
   alias TalesForge.Game.Fronts
-  alias TalesForge.Game.Pack.Raw
+  alias TalesForge.Game.Pack.{Frontmatter, Raw}
   alias TalesForge.Game.WorldClock
   alias TalesForge.GameCharacter.{Defaults, Levers}
 
@@ -89,7 +90,7 @@ defmodule TalesForge.Game.Pack do
   the levers are invalid.
   """
   def player_character!(adventure_id) when is_binary(adventure_id) do
-    dir = Path.join([adventures_dir(), adventure_id, "characters"])
+    dir = Path.join([Adventures.root(), adventure_id, "characters"])
 
     case Path.wildcard(Path.join(dir, "*.json")) do
       [path] ->
@@ -279,7 +280,7 @@ defmodule TalesForge.Game.Pack do
 
   # The files of a pack, read in order; a broken file raises.
   defp read!(adventure_id, features) do
-    dir = Path.join(adventures_dir(), adventure_id)
+    dir = Path.join(Adventures.root(), adventure_id)
     unless File.dir?(dir), do: raise(ArgumentError, "adventure pack missing: #{adventure_id}")
     adventure = load_adventure!(dir)
     extensions = load_extensions!(dir, features)
@@ -352,7 +353,7 @@ defmodule TalesForge.Game.Pack do
       raise ArgumentError, "adventure.md missing in #{dir}"
     end
 
-    {fm, _body} = parse_md!(path)
+    {fm, _body} = Frontmatter.read!(path)
     stringify_keys(fm)
   end
 
@@ -360,7 +361,7 @@ defmodule TalesForge.Game.Pack do
     path = Path.join(fronts_dir, front["id"] <> ".md")
 
     if File.exists?(path) do
-      {_fm, body} = parse_md!(path)
+      {_fm, body} = Frontmatter.read!(path)
       Map.put(front, "identity", String.trim(body))
     else
       front
@@ -474,7 +475,7 @@ defmodule TalesForge.Game.Pack do
   end
 
   defp parse_location!(path) do
-    {raw_fm, body} = parse_md!(path)
+    {raw_fm, body} = Frontmatter.read!(path)
     attrs = stringify_keys(raw_fm)
     id = attrs["id"] || Path.rootname(Path.basename(path))
 
@@ -548,7 +549,7 @@ defmodule TalesForge.Game.Pack do
   end
 
   defp parse_npc!(path) do
-    {raw_fm, body} = parse_md!(path)
+    {raw_fm, body} = Frontmatter.read!(path)
     attrs = stringify_keys(raw_fm)
     id = attrs["id"] || Path.rootname(Path.basename(path))
 
@@ -649,69 +650,6 @@ defmodule TalesForge.Game.Pack do
   defp maybe_put_motivation(map, _key, nil), do: map
   defp maybe_put_motivation(map, key, value), do: Map.put(map, key, value)
 
-  defp parse_md!(path) do
-    content = File.read!(path)
-
-    case Regex.run(~r/\A\s*---\s*\n(.*?)\n---\s*\n(.*)/s, content, capture: :all_but_first) do
-      [yaml, body] -> {parse_yaml(yaml), String.trim(body)}
-      _ -> {%{}, String.trim(content)}
-    end
-  end
-
-  defp parse_yaml(yaml) do
-    yaml
-    |> String.split(~r/\r?\n/)
-    |> Enum.reduce({%{}, nil}, fn line, {acc, list_key} ->
-      trimmed = String.trim(line)
-      parse_yaml_line(trimmed, acc, list_key)
-    end)
-    |> elem(0)
-  end
-
-  defp parse_yaml_line("", acc, list_key), do: {acc, list_key}
-
-  defp parse_yaml_line("#" <> _, acc, list_key), do: {acc, list_key}
-
-  defp parse_yaml_line("- " <> rest, acc, list_key) when is_binary(list_key) do
-    {Map.update!(acc, list_key, &(&1 ++ [scalar(rest)])), list_key}
-  end
-
-  defp parse_yaml_line(trimmed, acc, list_key) do
-    cond do
-      match = Regex.run(~r/^([A-Za-z0-9_]+):\s*$/, trimmed) ->
-        key = Enum.at(match, 1)
-        {Map.put(acc, key, []), key}
-
-      match = Regex.run(~r/^([A-Za-z0-9_]+):\s*(.+)$/, trimmed) ->
-        key = Enum.at(match, 1)
-        {Map.put(acc, key, scalar(String.trim(Enum.at(match, 2)))), nil}
-
-      true ->
-        {acc, list_key}
-    end
-  end
-
-  defp scalar(val) do
-    cond do
-      String.match?(val, ~r/^\[.*\]$/) -> inline_list(val)
-      String.match?(val, ~r/^true$/i) -> true
-      String.match?(val, ~r/^false$/i) -> false
-      String.match?(val, ~r/^-?\d+$/) -> String.to_integer(val)
-      true -> String.trim(val, "\"'")
-    end
-  end
-
-  # `[a, "b"]` as a list of strings.
-  defp inline_list(val) do
-    val
-    |> String.trim_leading("[")
-    |> String.trim_trailing("]")
-    |> String.split(~r/\s*,\s*/)
-    |> Enum.map(&String.trim/1)
-    |> Enum.reject(&(&1 == ""))
-    |> Enum.map(&String.trim(&1, "\"'"))
-  end
-
   defp stringify_keys(map) when is_map(map) do
     Map.new(map, fn
       {k, v} when is_atom(k) -> {Atom.to_string(k), stringify_keys(v)}
@@ -745,7 +683,4 @@ defmodule TalesForge.Game.Pack do
       _ -> nil
     end
   end
-
-  # Resolved at runtime (not a module attribute): in a release priv is not at its build path.
-  defp adventures_dir, do: Path.join(:code.priv_dir(:ex_tales_forge), "adventures")
 end
