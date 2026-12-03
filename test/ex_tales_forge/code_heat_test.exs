@@ -15,12 +15,13 @@ defmodule TalesForge.CodeHeatTest do
   defp put_config(opts), do: Application.put_env(:ex_tales_forge, CodeHeat, opts)
 
   describe "enabled?/1" do
-    test "is off by default and always off on production" do
+    test "follows the config on every role, including production" do
       refute CodeHeat.enabled?(:playtest)
+      refute CodeHeat.enabled?(:production)
       put_config(enabled: true)
       assert CodeHeat.enabled?(:playtest)
       assert CodeHeat.enabled?(:local)
-      refute CodeHeat.enabled?(:production)
+      assert CodeHeat.enabled?(:production)
     end
   end
 

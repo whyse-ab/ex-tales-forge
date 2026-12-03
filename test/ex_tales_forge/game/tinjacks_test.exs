@@ -423,7 +423,7 @@ defmodule TalesForge.Game.TinjacksTest do
     end
 
     test "WORLD_ANTAGONIST alone does nothing; without flags there is no Tinjacks front" do
-      System.delete_env("INN_WORLD")
+      System.put_env("INN_WORLD", "off")
       System.put_env("WORLD_ANTAGONIST", "on")
       {:ok, session} = GameSessions.create_session(%{adventure_id: "tin_valley"})
 

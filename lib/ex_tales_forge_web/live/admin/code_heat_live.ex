@@ -23,7 +23,6 @@ defmodule TalesForgeWeb.AdminLive.CodeHeatLive do
 
   import TalesForgeWeb.AdminComponents, only: [section_card: 1]
 
-  alias TalesForge.AppRole
   alias TalesForge.CodeHeat
 
   @levels %{"app" => :app, "module" => :module, "function" => :function}
@@ -40,7 +39,6 @@ defmodule TalesForgeWeb.AdminLive.CodeHeatLive do
      socket
      |> assign(:page_title, "Code heat map")
      |> assign(:enabled, CodeHeat.enabled?())
-     |> assign(:role, AppRole.role())
      |> assign(:snapshot, snapshot(CodeHeat.window(24)))
      |> assign(:ai_calls, CodeHeat.ai_calls(DateTime.add(now, -24, :hour)))}
   end
@@ -99,12 +97,12 @@ defmodule TalesForgeWeb.AdminLive.CodeHeatLive do
       <header class="space-y-1">
         <h1 class="font-serif text-2xl font-semibold text-[var(--paper-ink)]">Code heat map</h1>
         <p class="text-sm text-[var(--paper-muted)]">
-          The BEAM counts the calls and the time of each function in the app. A task writes one sample each hour. The map shows the last 24 hours. The heat map runs on playtest only.
+          The BEAM counts the calls and the time of each function in the app. A task writes one sample each hour. The map shows the last 24 hours.
         </p>
       </header>
 
       <p :if={not @enabled} id="code-heat-off" class="alert alert-info text-sm">
-        {off_text(@role)}
+        {off_text()}
       </p>
 
       <.section_card id="code-heat-map" title="Heat map">
@@ -336,10 +334,7 @@ defmodule TalesForgeWeb.AdminLive.CodeHeatLive do
     """
   end
 
-  defp off_text(:production),
-    do: "The code heat map is off on production. It runs on playtest."
-
-  defp off_text(_role),
+  defp off_text,
     do: "The code heat map is off on this app. Set CODE_HEAT_MAP=on to turn it on."
 
   defp sample_count(1), do: "1 sample"

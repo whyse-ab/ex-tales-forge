@@ -1,5 +1,7 @@
 defmodule TalesForge.GameCharacter.StoreTest do
   use TalesForge.DataCase, async: false
+
+  setup {TalesForge.FlagEnv, :pin_off!}
   alias TalesForge.GameCharacter.Rows
 
   alias TalesForge.Game.Pack

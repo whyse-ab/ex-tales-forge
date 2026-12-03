@@ -8,6 +8,8 @@ defmodule TalesForge.Game.PremiseCheckTurnTest do
   """
   use TalesForge.DataCase, async: false
 
+  setup {TalesForge.FlagEnv, :pin_off!}
+
   alias TalesForge.Game.PremiseCheck
   alias TalesForge.Game.Schemas.{PlayerAction, SingleAction}
   alias TalesForge.Game.Turn

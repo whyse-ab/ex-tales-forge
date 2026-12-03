@@ -1,6 +1,8 @@
 defmodule TalesForge.GameCharacter.StoreSyncTest do
   use TalesForge.DataCase, async: false
 
+  setup {TalesForge.FlagEnv, :pin_off!}
+
   import Ecto.Query
   import ExUnit.CaptureLog
   alias TalesForge.GameCharacter.Rows

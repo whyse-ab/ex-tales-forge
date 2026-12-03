@@ -14,6 +14,8 @@ defmodule TalesForge.Game.TradeOffersTest do
   """
   use TalesForge.DataCase, async: false
 
+  setup {TalesForge.FlagEnv, :pin_off!}
+
   import TalesForge.PlaytestHelpers, only: [stub_llm: 1]
 
   alias TalesForge.Game.{Inventory, JevIntent}

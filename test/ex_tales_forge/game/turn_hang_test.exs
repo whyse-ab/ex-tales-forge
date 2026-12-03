@@ -19,6 +19,8 @@ defmodule TalesForge.Game.TurnHangTest do
   """
   use TalesForge.DataCase, async: false
 
+  setup {TalesForge.FlagEnv, :pin_off!}
+
   import ExUnit.CaptureLog
   import TalesForge.PlaytestHelpers
 
@@ -297,8 +299,8 @@ defmodule TalesForge.Game.TurnHangTest do
     assert %{"inn_world" => "on", "world_antagonist" => "on"} =
              Repo.get!(PlaytestRun, run_id).flags
 
-    System.delete_env("WORLD_ANTAGONIST")
-    System.delete_env("INN_WORLD")
+    System.put_env("WORLD_ANTAGONIST", "off")
+    System.put_env("INN_WORLD", "off")
     {:ok, run_id} = Runner.start("paul", "tin_valley", turn_limit: 1)
     assert {:ok, _run} = await(run_id)
 

@@ -70,11 +70,13 @@ defmodule TalesForgeWeb.AdminLive.CodeHeatLiveTest do
     refute has_element?(view, "#code-heat-legend")
   end
 
-  test "says off on production", %{conn: conn} do
+  test "is on when enabled, including on production", %{conn: conn} do
     Application.put_env(:ex_tales_forge, CodeHeat, enabled: true)
     Application.put_env(:ex_tales_forge, :app_name, "tales-forge")
+    seed()
     {:ok, view, _html} = live(conn, ~p"/admin/operate/code-heat")
-    assert has_element?(view, "#code-heat-off", "off on production")
+    refute has_element?(view, "#code-heat-off")
+    assert has_element?(view, "#code-heat-map")
   end
 
   test "shows the heat map with filters, hot spots and AI calls without money", %{conn: conn} do
