@@ -3,17 +3,20 @@ defmodule TalesForgeWeb.CreationLive do
   Character creation at `/new/:adventure` and `/new/:adventure/:draft_id`
   (docs/ui-suggestions/2026-12-03-character-creation, slice 2c): the narrator prologue, then a conversation
   with the GM and the slip pinned beside it, on the play layout
-  (`Layouts.play/1`). The talk is open: when the GM has agreed the core (name,
-  people, class, origin), "Begin the tale" appears but the quill stays open,
+  (`Layouts.play/1`). The talk is open. Each line first writes what it sets
+  (`TalesForge.CharacterCreation.Turn`: the people, class, origin and name it
+  names) as the player's parts, so the slip changes before the GM speaks. When
+  the parts hold a name, a people, a class and an origin (`TalesForge.CharacterCreation.Parts.ready?/1`),
+  whoever set them, "Begin the tale" appears but the quill stays open,
   so the player can keep adding clothing, personality and backstory, which the
   GM folds into the slip and the paragraph. Only the player ends the talk, with
   "Begin the tale", which makes the character with
   `TalesForge.CharacterCreation.Derive` and opens the game
   (`TalesForge.CharacterCreation.Begin`). After 24 lines the quill closes
-  (a cost guard); with the core agreed the page says it is full and Begin
+  (a cost guard); when the tale is ready the page says it is full and Begin
   stays.
 
-  Once the core is agreed the slip shows the live stats and OCEAN, and the
+  Once the people, class and origin are set the slip shows the live stats and OCEAN, and the
   player can tweak them there (`TalesForgeWeb.CreationLive.Tweaks`): a stat
   point moved from one stat to another, or an OCEAN marker nudged one step.
   Not while the GM is thinking.
@@ -35,7 +38,8 @@ defmodule TalesForgeWeb.CreationLive do
   """
   use TalesForgeWeb, :live_view
 
-  alias TalesForge.CharacterCreation.Conversation
+  alias TalesForge.CharacterCreation.{Conversation, Parts}
+  alias TalesForge.CharacterDrafts.Term
   alias TalesForge.Game.Adventures
   alias TalesForgeWeb.CreationLive.Flow
   alias TalesForgeWeb.CreationLive.Page
@@ -84,8 +88,7 @@ defmodule TalesForgeWeb.CreationLive do
   def handle_event(event, params, socket), do: {:noreply, Tweaks.handle(event, params, socket)}
 
   @impl true
-  def handle_async(:gm, {:ok, conversation}, socket),
-    do: {:noreply, Flow.answered(socket, conversation)}
+  def handle_async(:gm, {:ok, draft}, socket), do: {:noreply, Flow.answered(socket, draft)}
 
   def handle_async(:gm, {:exit, _reason}, socket), do: {:noreply, Flow.failed(socket)}
 
@@ -129,9 +132,11 @@ defmodule TalesForgeWeb.CreationLive do
           <p :if={@thinking} id="creation-thinking" class="ms-creation-note" role="status">
             The GM is listening…
           </p>
-          <article :if={@conversation.agreed} id="creation-agreed" class="ms-creation-agreed">
-            <p class="play-label">The tale as agreed</p>
-            <p class="play-narrative-body">{@conversation.agreed.paragraph}</p>
+          <article :if={Parts.ready?(@draft.parts)} id="creation-agreed" class="ms-creation-agreed">
+            <p :if={@conversation.agreed} class="play-label">The tale as agreed</p>
+            <p :if={@conversation.agreed} class="play-narrative-body">
+              {@conversation.agreed.paragraph}
+            </p>
             <button
               type="button"
               id="creation-begin"
@@ -143,14 +148,14 @@ defmodule TalesForgeWeb.CreationLive do
             </button>
           </article>
           <p
-            :if={Conversation.closed?(@conversation) and @conversation.agreed}
+            :if={Conversation.closed?(@conversation) and Parts.ready?(@draft.parts)}
             id="creation-full"
             class="ms-creation-note"
           >
             The page is full. Begin the tale when you are ready.
           </p>
           <div
-            :if={Conversation.closed?(@conversation) and is_nil(@conversation.agreed)}
+            :if={Term.dead?(%{@draft | conversation: @conversation})}
             id="creation-closed"
             class="space-y-2"
           >
