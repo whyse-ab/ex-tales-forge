@@ -5,7 +5,6 @@ defmodule TalesForge.CharacterCreation.AdjustmentsTest do
   alias TalesForge.CharacterCreation.Derive.Leaned
   alias TalesForge.Game.WorldCanon
 
-  @stats ~w(STR DEX CON INT WIS CHA)
   @base Map.new(~w(STR DEX CON INT WIS CHA), &{&1, 12})
 
   defp picks(extra) do
