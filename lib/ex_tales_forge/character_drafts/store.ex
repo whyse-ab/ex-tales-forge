@@ -8,9 +8,9 @@ defmodule TalesForge.CharacterDrafts.Store do
 
   import Ecto.Query, only: [from: 2]
 
-  alias TalesForge.CharacterCreation.Conversation
   alias TalesForge.CharacterCreation.Draft
   alias TalesForge.CharacterDrafts.StoredDraft
+  alias TalesForge.CharacterDrafts.Term
   alias TalesForge.Repo
 
   # How many recent rows `latest/2` reads to find one that is still open.
@@ -25,7 +25,7 @@ defmodule TalesForge.CharacterDrafts.Store do
       Repo.insert!(%StoredDraft{
         owner: owner,
         adventure_id: draft.adventure_id,
-        draft: :erlang.term_to_binary(draft),
+        draft: Term.encode(draft),
         inserted_at: now,
         updated_at: now
       })
@@ -33,20 +33,27 @@ defmodule TalesForge.CharacterDrafts.Store do
     {:ok, row.id}
   end
 
-  @doc "The row `id` of `owner` when `id` is set, else a new row. Returns the id (`nil` for no owner)."
+  @doc """
+  The row `id` of `owner` when `id` is set and the row exists, else a new row.
+  Returns the id the draft now has (`nil` for no owner). When the row is gone (the
+  tale began in another tab, or the draft was deleted) the draft goes into a new
+  row, so the id returned differs from `id`.
+  """
   @spec save(String.t() | nil, Ecto.UUID.t() | nil, Draft.t()) :: {:ok, Ecto.UUID.t() | nil}
   def save(nil, id, _draft), do: {:ok, id}
   def save(owner, nil, draft), do: create(owner, draft)
 
   def save(owner, id, draft) do
-    :ok = update(owner, id, draft)
-    {:ok, id}
+    case update(owner, id, draft) do
+      :ok -> {:ok, id}
+      :error -> create(owner, draft)
+    end
   end
 
   @doc "Replaces the draft in the row `id` of `owner`. `:error` when `owner` has no such row."
   @spec update(String.t(), Ecto.UUID.t(), Draft.t()) :: :ok | :error
   def update(owner, id, %Draft{} = draft) when is_binary(owner) and is_binary(id) do
-    set = [draft: :erlang.term_to_binary(draft), updated_at: DateTime.utc_now()]
+    set = [draft: Term.encode(draft), updated_at: DateTime.utc_now()]
 
     case Repo.update_all(owned(owner, id), set: set) do
       {1, _} -> :ok
@@ -63,9 +70,8 @@ defmodule TalesForge.CharacterDrafts.Store do
   def fetch(owner, id, adventure_id)
       when is_binary(owner) and is_binary(id) and is_binary(adventure_id) do
     with {:ok, id} <- Ecto.UUID.cast(id),
-         %StoredDraft{draft: bin} <- Repo.one(owned(owner, id)),
-         %Draft{adventure_id: ^adventure_id} = draft <- decode(bin) do
-      {:ok, upgrade(draft)}
+         %StoredDraft{draft: bin} <- Repo.one(owned(owner, id)) do
+      Term.open(bin, adventure_id)
     else
       _ -> :error
     end
@@ -85,9 +91,8 @@ defmodule TalesForge.CharacterDrafts.Store do
     )
     |> Repo.all()
     |> Enum.find_value(fn %StoredDraft{id: id, draft: bin} ->
-      with %Draft{adventure_id: ^adventure_id} = draft <- decode(bin),
-           draft = upgrade(draft),
-           false <- dead?(draft) do
+      with {:ok, draft} <- Term.open(bin, adventure_id),
+           false <- Term.dead?(draft) do
         {id, draft}
       else
         _ -> nil
@@ -105,22 +110,4 @@ defmodule TalesForge.CharacterDrafts.Store do
   def delete(_owner, _id), do: :ok
 
   defp owned(owner, id), do: from(d in StoredDraft, where: d.owner == ^owner and d.id == ^id)
-
-  defp dead?(%Draft{conversation: %Conversation{agreed: nil} = talk}),
-    do: Conversation.closed?(talk)
-
-  defp dead?(%Draft{}), do: false
-
-  # Only terms that use existing atoms decode. A bad term gives nil.
-  defp decode(bin) do
-    :erlang.binary_to_term(bin, [:safe])
-  rescue
-    ArgumentError -> nil
-  end
-
-  # A draft saved before a new field gets the default of that field.
-  defp upgrade(%Draft{} = draft) do
-    defaults = Map.from_struct(%Draft{adventure_id: draft.adventure_id, seed_key: draft.seed_key})
-    struct(Draft, Map.merge(defaults, Map.from_struct(draft)))
-  end
 end

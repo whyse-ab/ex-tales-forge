@@ -30,7 +30,9 @@ defmodule TalesForge.CharacterDrafts do
 
   @doc """
   Saves `draft` for `owner`: into the row `id`, or into a new row when `id` is
-  `nil`. Returns the row's id (`nil` when there is no owner, so nothing is kept).
+  `nil` or the row is gone (for example the tale began in another tab). Returns
+  the row's id, a new one in those cases (`nil` when there is no owner, so
+  nothing is kept).
   """
   @spec save(String.t() | nil, Ecto.UUID.t() | nil, Draft.t()) :: {:ok, Ecto.UUID.t() | nil}
   defdelegate save(owner, id, draft), to: Store
