@@ -1,20 +1,24 @@
 defmodule TalesForge.CharacterCreation.Slip do
   @moduledoc """
-  The slip pinned beside the creation conversation: the name, the origin and
-  one line of who the player is (docs/ui-suggestions/2026-12-03-character-creation).
+  The slip pinned beside the creation conversation: the name, the origin, one
+  line of who the player is and, once the player adds them, the appearance and
+  the personality (docs/ui-suggestions/2026-12-03-character-creation).
   It fills in as the GM's `TalesForge.CharacterCreation.Proposal`s arrive, and
   only from validated ones. The name reads "Not yet named" until one is agreed.
   """
 
   alias TalesForge.CharacterCreation.Proposal
+  alias TalesForge.CharacterCreation.Slip.Fold
   alias TalesForge.Game.WorldCanon
 
-  defstruct name: nil, origin: nil, line: nil
+  defstruct name: nil, origin: nil, line: nil, appearance: nil, personality: nil
 
   @type t :: %__MODULE__{
           name: String.t() | nil,
           origin: String.t() | nil,
-          line: String.t() | nil
+          line: String.t() | nil,
+          appearance: String.t() | nil,
+          personality: String.t() | nil
         }
 
   @doc "An empty slip."
@@ -23,13 +27,7 @@ defmodule TalesForge.CharacterCreation.Slip do
 
   @doc "What the slip says after `proposal`: it fills a field and never empties one."
   @spec update(t(), Proposal.t(), WorldCanon.t()) :: t()
-  def update(%__MODULE__{} = slip, %Proposal{} = p, %WorldCanon{} = canon) do
-    %__MODULE__{
-      name: p.name || slip.name,
-      origin: origin_label(canon, p.origin_id) || slip.origin,
-      line: p.line || slip.line
-    }
-  end
+  defdelegate update(slip, proposal, canon), to: Fold
 
   @doc "The name, or \"Not yet named\"."
   @spec title(t()) :: String.t()
@@ -48,15 +46,6 @@ defmodule TalesForge.CharacterCreation.Slip do
     |> case do
       "" -> "?"
       letters -> letters
-    end
-  end
-
-  defp origin_label(_canon, nil), do: nil
-
-  defp origin_label(canon, id) do
-    case Enum.find(canon.origins, &(&1.id == id)) do
-      nil -> nil
-      entry -> entry.label
     end
   end
 end

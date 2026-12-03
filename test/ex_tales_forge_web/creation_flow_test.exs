@@ -9,6 +9,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
   import Phoenix.LiveViewTest
 
   alias TalesForge.CharacterCreation, as: CC
+  alias TalesForge.CharacterCreation.Conversation
   alias TalesForge.CharacterCreation.Draft
   alias TalesForge.CharacterDrafts
   alias TalesForge.CharacterDrafts.StoredDraft
@@ -167,10 +168,11 @@ defmodule TalesForgeWeb.CreationFlowTest do
   test "a conversation that ends without agreement offers Begin again, with a new draft", %{
     conn: conn
   } do
-    CreationGmStub.install(List.duplicate(CreationGmStub.ask(), 8))
+    max = Conversation.max_player_turns()
+    CreationGmStub.install(List.duplicate(CreationGmStub.ask(), max))
     {:ok, view, _html} = live(conn, "/new/tin_valley")
     view |> element("#creation-prologue button") |> render_click()
-    for i <- 1..8, do: say(view, "line #{i}")
+    for i <- 1..max, do: say(view, "line #{i}")
 
     {first_id, _} = CharacterDrafts.latest("tf-tester", "tin_valley") || {nil, nil}
     assert first_id == nil
@@ -205,5 +207,124 @@ defmodule TalesForgeWeb.CreationFlowTest do
     render_hook(view, "again", %{})
     assert has_element?(view, ~s([data-ms-role="player"]), "Hello")
     assert CharacterDrafts.latest("tf-tester", "tin_valley")
+  end
+
+  describe "the open talk" do
+    test "after the core is agreed the quill stays open; detail folds into the slip and paragraph; only Begin ends it",
+         %{conn: conn} do
+      CreationGmStub.install([
+        CreationGmStub.accept(),
+        CreationGmStub.accept(%{
+          "paragraph" =>
+            "Senn came off the west road in a patched green cloak, wary of strangers.",
+          "appearance" => "A patched green cloak.",
+          "personality" => "Wary of strangers."
+        }),
+        # The GM forgets the core on the third reply: the agreement keeps it.
+        %{"move" => "accept", "say" => "A scar, then.", "name" => nil, "people" => nil}
+      ])
+
+      {:ok, view, _html} = live(conn, "/new/tin_valley")
+      view |> element("#creation-prologue button") |> render_click()
+
+      say(view, "I am Senn, a human miner.")
+      assert has_element?(view, "#creation-agreed")
+      assert has_element?(view, "#creation-begin")
+      refute has_element?(view, "#slip-appearance")
+      refute has_element?(view, "#creation-line[disabled]")
+
+      say(view, "I wear a patched green cloak and I am wary of strangers.")
+      assert has_element?(view, "#slip-appearance", "A patched green cloak.")
+      assert has_element?(view, "#slip-personality", "Wary of strangers.")
+      assert has_element?(view, "#creation-agreed", "patched green cloak, wary of strangers")
+      assert has_element?(view, "#creation-begin")
+      refute has_element?(view, "#creation-line[disabled]")
+
+      say(view, "I have a scar across my palm.")
+      assert has_element?(view, "#slip-name", "Senn")
+      assert has_element?(view, "#creation-agreed", "patched green cloak, wary of strangers")
+      assert has_element?(view, ~s([data-ms-role="gm"]), "A scar, then.")
+
+      # The talk is saved with the draft, cues and all.
+      assert {_id, %{conversation: %Conversation{slip: slip, agreed: agreed}}} =
+               CharacterDrafts.latest("tf-tester", "tin_valley")
+
+      assert slip.appearance == "A patched green cloak." and agreed.people_id == "human"
+
+      # Only the player ends it: Begin makes the character, with the cues on it.
+      "/play/" <> id = begin_tale(view)
+      character = Repo.get_by!(GameCharacter, game_session_id: id, controller: "player")
+      assert character.definition["appearance"] == "A patched green cloak."
+      assert character.definition["personality"] == "Wary of strangers."
+      assert character.definition["backstory"] =~ "patched green cloak, wary of strangers"
+      assert character.definition["slip"]["name"] == "Senn"
+      assert character.race == "human"
+      assert Repo.aggregate(GameSession, :count) == 1
+    end
+
+    test "a character with no cues has no empty cue keys", %{conn: conn} do
+      CreationGmStub.install([CreationGmStub.accept()])
+      {:ok, view, _html} = live(conn, "/new/tin_valley")
+      view |> element("#creation-prologue button") |> render_click()
+      say(view, "I am Senn, a human miner.")
+
+      "/play/" <> id = begin_tale(view)
+      character = Repo.get_by!(GameCharacter, game_session_id: id, controller: "player")
+      refute Map.has_key?(character.definition, "appearance")
+      refute Map.has_key?(character.definition, "personality")
+    end
+
+    defp full_page_draft(agreed?) do
+      canon = TalesForge.Game.WorldCanon.load("tin_valley")
+      {:ok, accept} = TalesForge.CharacterCreation.Proposal.parse(CreationGmStub.accept(), canon)
+      talk = Conversation.new("tin_valley")
+      {:ok, talk} = Conversation.player_says(talk, "I am Senn, a human miner.")
+
+      talk = %{
+        talk
+        | player_turns: Conversation.max_player_turns() - 1,
+          agreed: if(agreed?, do: accept)
+      }
+
+      {:ok, id} =
+        CharacterDrafts.create("tf-tester", %{CC.new("tin_valley") | conversation: talk})
+
+      id
+    end
+
+    test "the 24th line with the core agreed closes the quill with a calm note, and Begin stays",
+         %{conn: conn} do
+      id = full_page_draft(true)
+      CreationGmStub.install([CreationGmStub.accept(%{"appearance" => "A green cloak."})])
+
+      {:ok, view, html} = live(conn, "/new/tin_valley/#{id}")
+      refute html =~ "The page is full"
+      refute has_element?(view, "#creation-line[disabled]")
+
+      say(view, "One last thing: a green cloak.")
+
+      assert has_element?(view, "#creation-full", "The page is full")
+      assert has_element?(view, "#creation-line[disabled]")
+      assert has_element?(view, "#creation-write[disabled]")
+      assert has_element?(view, "#creation-begin:not([disabled])")
+      refute has_element?(view, "#creation-closed")
+      refute has_element?(view, "#creation-again")
+      assert has_element?(view, "#slip-appearance", "A green cloak.")
+
+      "/play/" <> _ = begin_tale(view)
+    end
+
+    test "the 24th line without agreement keeps the Begin again path", %{conn: conn} do
+      id = full_page_draft(false)
+      CreationGmStub.install([CreationGmStub.ask()])
+
+      {:ok, view, _html} = live(conn, "/new/tin_valley/#{id}")
+      say(view, "Still nothing agreed.")
+
+      assert has_element?(view, "#creation-closed #creation-again", "Begin again")
+      refute has_element?(view, "#creation-full")
+      refute has_element?(view, "#creation-begin")
+      assert has_element?(view, "#creation-line[disabled]")
+    end
   end
 end

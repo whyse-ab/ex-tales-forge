@@ -6,7 +6,8 @@ defmodule TalesForge.CharacterCreation.Begin do
   The character comes from `TalesForge.CharacterCreation.Derive`: the agreed
   canon ids, the agreed name and the draft's seed give the stats, skills and
   OCEAN. It does not use the old step-by-step draft functions. The agreed
-  paragraph (`backstory`), the slip and the transcript go into the character
+  paragraph (`backstory`), the slip, the transcript and, when the player gave
+  them, the `appearance` and `personality` cues go into the character
   map next to the sheet (docs/ui-suggestions/2026-12-03-character-creation,
   "Data"). The session is made with `TalesForge.GameSessions.create_session/1`
   and the stored draft that began it (only that row, by id) is deleted once it
@@ -15,7 +16,7 @@ defmodule TalesForge.CharacterCreation.Begin do
 
   require Logger
 
-  alias TalesForge.CharacterCreation.{Conversation, Derive, Draft, Proposal}
+  alias TalesForge.CharacterCreation.{Conversation, Derive, Draft, Proposal, Story}
   alias TalesForge.CharacterDrafts
   alias TalesForge.GameSessions
 
@@ -45,7 +46,7 @@ defmodule TalesForge.CharacterCreation.Begin do
            GameSessions.create_session(%{
              adventure_id: draft.adventure_id,
              name: "#{title} · #{sheet["name"]}",
-             character: Map.merge(sheet, story(agreed, talk))
+             character: Map.merge(sheet, Story.build(agreed, talk))
            }) do
       CharacterDrafts.delete(owner, draft_id)
       {:ok, session}
@@ -60,17 +61,4 @@ defmodule TalesForge.CharacterCreation.Begin do
   end
 
   def run(_row, %Draft{}, _title), do: {:error, :not_agreed}
-
-  defp story(%Proposal{} = agreed, %Conversation{} = talk) do
-    %{
-      "backstory" => agreed.paragraph,
-      "slip" => %{
-        "name" => talk.slip.name,
-        "origin" => talk.slip.origin,
-        "line" => talk.slip.line
-      },
-      "transcript" =>
-        for({role, text} <- talk.turns, do: %{"role" => to_string(role), "text" => text})
-    }
-  end
 end

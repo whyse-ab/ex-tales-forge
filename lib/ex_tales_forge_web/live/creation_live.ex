@@ -3,9 +3,15 @@ defmodule TalesForgeWeb.CreationLive do
   Character creation at `/new/:adventure` and `/new/:adventure/:draft_id`
   (docs/ui-suggestions/2026-12-03-character-creation, slice 2c): the narrator prologue, then a conversation
   with the GM and the slip pinned beside it, on the play layout
-  (`Layouts.play/1`). When the GM agrees, "Begin the tale" makes the character
-  with `TalesForge.CharacterCreation.Derive` and opens the game
-  (`TalesForge.CharacterCreation.Begin`).
+  (`Layouts.play/1`). The talk is open: when the GM has agreed the core (name,
+  people, class, origin), "Begin the tale" appears but the quill stays open,
+  so the player can keep adding clothing, personality and backstory, which the
+  GM folds into the slip and the paragraph. Only the player ends the talk, with
+  "Begin the tale", which makes the character with
+  `TalesForge.CharacterCreation.Derive` and opens the game
+  (`TalesForge.CharacterCreation.Begin`). After 24 lines the quill closes
+  (a cost guard); with the core agreed the page says it is full and Begin
+  stays.
 
   The GM is the adapter in config `:creation_gm_adapter` (default: the live
   `TalesForge.CharacterCreation.Conversation.LLMAdapter`; tests use the canned
@@ -19,7 +25,7 @@ defmodule TalesForgeWeb.CreationLive do
   moves to its id URL with `push_patch`; a reload or a failed answer keeps the
   player's last line. A draft that is missing, or another player's, is a 404.
   The GM runs in `start_async/3`. A conversation that ends without agreement
-  (8 lines, or nothing usable) offers "Begin again", which starts a new draft
+  (24 lines, or nothing usable) offers "Begin again", which starts a new draft
   and keeps the old one.
   """
   use TalesForgeWeb, :live_view
@@ -62,7 +68,7 @@ defmodule TalesForgeWeb.CreationLive do
   def handle_event("say", %{"line" => text}, %{assigns: %{thinking: false}} = socket),
     do: {:noreply, Flow.say(socket, text)}
 
-  def handle_event("begin", _params, %{assigns: %{beginning: false}} = socket),
+  def handle_event("begin", _params, %{assigns: %{beginning: false, thinking: false}} = socket),
     do: {:noreply, Flow.begin(socket)}
 
   def handle_event("again", _params, %{assigns: %{thinking: false}} = socket),
@@ -124,11 +130,18 @@ defmodule TalesForgeWeb.CreationLive do
               id="creation-begin"
               class="ms-creation-begin"
               phx-click="begin"
-              disabled={@beginning}
+              disabled={@beginning or @thinking}
             >
               Begin the tale
             </button>
           </article>
+          <p
+            :if={Conversation.closed?(@conversation) and @conversation.agreed}
+            id="creation-full"
+            class="ms-creation-note"
+          >
+            The page is full. Begin the tale when you are ready.
+          </p>
           <div
             :if={Conversation.closed?(@conversation) and is_nil(@conversation.agreed)}
             id="creation-closed"

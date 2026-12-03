@@ -20,10 +20,11 @@ defmodule TalesForge.CharacterCreation.Proposal do
   skills and OCEAN.
   """
 
+  alias TalesForge.CharacterCreation.{Agreed, Cues}
   alias TalesForge.Game.WorldCanon
 
   @moves %{"accept" => :accept, "ask" => :ask, "refuse" => :refuse}
-  @keys ~w(move say name people class origin line paragraph alternative swap lean)
+  @keys ~w(move say name people class origin line paragraph appearance personality alternative swap lean)
   @stats ~w(str dex con int wis cha)
   @leans %{"high" => :high, "low" => :low}
   @max_text 1200
@@ -41,6 +42,8 @@ defmodule TalesForge.CharacterCreation.Proposal do
             origin_id: nil,
             line: nil,
             paragraph: nil,
+            appearance: nil,
+            personality: nil,
             alternative: nil,
             swap: nil,
             lean: nil
@@ -67,24 +70,32 @@ defmodule TalesForge.CharacterCreation.Proposal do
           origin_id: String.t() | nil,
           line: String.t() | nil,
           paragraph: String.t() | nil,
+          appearance: String.t() | nil,
+          personality: String.t() | nil,
           alternative: String.t() | nil,
           swap: [String.t()] | nil,
           lean: :high | :low | nil
         }
 
-  @doc "Checks a decoded GM reply against the canon."
-  @spec parse(term(), WorldCanon.t()) :: {:ok, t()} | {:error, reason()}
-  def parse(raw, %WorldCanon{} = canon) when is_map(raw) do
+  @doc """
+  Checks a decoded GM reply against the canon. `agreed` is what is already
+  agreed (`nil` at first): a later `accept` may leave out a field of the core
+  that `agreed` already holds.
+  """
+  @spec parse(term(), WorldCanon.t(), t() | nil) :: {:ok, t()} | {:error, reason()}
+  def parse(raw, canon, agreed \\ nil)
+
+  def parse(raw, %WorldCanon{} = canon, agreed) when is_map(raw) do
     with :ok <- keys(raw),
          {:ok, proposal} <- start(raw),
          {:ok, proposal} <- texts(proposal, raw),
          {:ok, proposal} <- ids(proposal, raw, canon),
          {:ok, proposal} <- extras(proposal, raw, canon) do
-      check(proposal)
+      check(proposal, agreed)
     end
   end
 
-  def parse(_raw, %WorldCanon{}), do: {:error, :not_a_map}
+  def parse(_raw, %WorldCanon{}, _agreed), do: {:error, :not_a_map}
 
   @doc "A short, log-friendly name for a rejection reason."
   @spec reason_tag(term()) :: String.t()
@@ -138,8 +149,18 @@ defmodule TalesForge.CharacterCreation.Proposal do
   defp texts(proposal, raw) do
     with {:ok, name} <- text(raw["name"]),
          {:ok, line} <- text(raw["line"]),
-         {:ok, paragraph} <- text(raw["paragraph"]) do
-      {:ok, %{proposal | name: name, line: line, paragraph: paragraph}}
+         {:ok, paragraph} <- text(raw["paragraph"]),
+         {:ok, appearance} <- Cues.parse(raw["appearance"]),
+         {:ok, personality} <- Cues.parse(raw["personality"]) do
+      {:ok,
+       %{
+         proposal
+         | name: name,
+           line: line,
+           paragraph: paragraph,
+           appearance: appearance,
+           personality: personality
+       }}
     end
   end
 
@@ -204,11 +225,13 @@ defmodule TalesForge.CharacterCreation.Proposal do
     end
   end
 
-  defp check(%__MODULE__{move: :accept} = p) do
-    if Enum.all?([p.name, p.people_id, p.class_id, p.origin_id, p.line, p.paragraph], & &1),
+  defp check(%__MODULE__{move: :accept} = p, agreed) do
+    if Agreed.complete?(Agreed.merge(agreed, p)),
       do: {:ok, p},
       else: {:error, :incomplete_accept}
   end
+
+  defp check(p, _agreed), do: check(p)
 
   defp check(%__MODULE__{move: :refuse, alternative: nil}),
     do: {:error, :refuse_without_alternative}

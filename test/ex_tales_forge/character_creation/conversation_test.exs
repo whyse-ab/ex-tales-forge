@@ -34,11 +34,16 @@ defmodule TalesForge.CharacterCreation.ConversationTest do
       assert Conversation.player_says(c, "   ") == {:error, :empty}
     end
 
-    test "stops at 8 lines" do
-      c = Enum.reduce(1..8, Conversation.new("tin_valley"), fn i, c -> say!(c, "line #{i}") end)
+    test "stops at the cap of 24 lines, and not a line before" do
+      max = Conversation.max_player_turns()
+      assert max == 24
+
+      c = Enum.reduce(1..(max - 1), Conversation.new("tin_valley"), &say!(&2, "line #{&1}"))
+      refute Conversation.closed?(c)
+
+      c = say!(c, "the last line")
       assert Conversation.closed?(c)
       assert Conversation.player_says(c, "one more") == {:error, :closed}
-      assert Conversation.max_player_turns() == 8
     end
   end
 
@@ -53,12 +58,13 @@ defmodule TalesForge.CharacterCreation.ConversationTest do
       refute Conversation.closed?(answered)
 
       assert_received {:creation_gm_request,
-                       %{draft_id: "draft-1", adventure_id: "tin_valley", turns_left: 7} = request}
+                       %{draft_id: "draft-1", adventure_id: "tin_valley", turns_left: 23} =
+                         request}
 
       assert {:player, "I am a miner."} in request.turns
     end
 
-    test "an accept fills the slip and closes the conversation" do
+    test "an accept fills the slip and keeps the talk open" do
       CreationGmStub.install([CreationGmStub.accept()])
       c = Conversation.new("tin_valley") |> say!("I am Senn, a miner.")
       answered = Conversation.answer(c, adapter: CreationGmStub)
@@ -66,7 +72,8 @@ defmodule TalesForge.CharacterCreation.ConversationTest do
       assert answered.slip.name == "Senn"
       assert answered.slip.line == "A quiet hand off the west road."
       assert answered.agreed.paragraph =~ "Senn came off the west road"
-      assert Conversation.closed?(answered)
+      refute Conversation.closed?(answered)
+      assert {:ok, _} = Conversation.player_says(answered, "I wear a green cloak.")
     end
 
     test "a rejected reply is tried once more, and each rejection is logged" do
@@ -156,6 +163,118 @@ defmodule TalesForge.CharacterCreation.ConversationTest do
 
       assert {:ok, %{"move" => "ask", "say" => "What name shall I write" <> _}} =
                StubAdapter.propose(request)
+    end
+  end
+
+  describe "the open talk after the core is agreed" do
+    defp agreed_talk(overrides \\ %{}) do
+      CreationGmStub.install([CreationGmStub.accept(overrides)])
+      c = Conversation.new("tin_valley") |> say!("I am Senn, a human.")
+      Conversation.answer(c, adapter: CreationGmStub)
+    end
+
+    defp later(talk, reply, line \\ "I wear a green cloak.") do
+      CreationGmStub.install([reply])
+      talk |> say!(line) |> Conversation.answer(adapter: CreationGmStub)
+    end
+
+    test "a later accept folds new detail into the slip and the paragraph" do
+      c =
+        agreed_talk()
+        |> later(
+          CreationGmStub.accept(%{
+            "paragraph" => "Senn came off the west road in a green cloak.",
+            "appearance" => "A green cloak, patched at the elbow.",
+            "personality" => "Wary, with a dry humour."
+          })
+        )
+
+      assert c.agreed.paragraph =~ "green cloak"
+      assert c.agreed.appearance == "A green cloak, patched at the elbow."
+      assert c.slip.appearance == "A green cloak, patched at the elbow."
+      assert c.slip.personality == "Wary, with a dry humour."
+      refute Conversation.closed?(c)
+    end
+
+    test "the request carries what is agreed, so the GM can fold each line in" do
+      c = agreed_talk()
+      assert c.agreed.name == "Senn"
+      _ = later(c, CreationGmStub.accept())
+
+      assert_received {:creation_gm_request, %{agreed: %{name: "Senn", people_id: "human"}}}
+    end
+
+    for {key, field} <- [
+          {"name", :name},
+          {"people", :people_id},
+          {"class", :class_id},
+          {"origin", :origin_id},
+          {"line", :line},
+          {"paragraph", :paragraph}
+        ] do
+      test "a later accept with a null #{key} keeps the agreed #{key}" do
+        c = agreed_talk()
+        before = Map.fetch!(c.agreed, unquote(field))
+        assert before
+
+        c =
+          later(
+            c,
+            CreationGmStub.accept(%{unquote(key) => nil, "appearance" => "A green cloak."})
+          )
+
+        assert Map.fetch!(c.agreed, unquote(field)) == before
+        assert c.agreed.appearance == "A green cloak."
+      end
+    end
+
+    test "a later accept with only the detail is not rejected: the agreed core completes it" do
+      c = agreed_talk()
+
+      c =
+        later(c, %{"move" => "accept", "say" => "Noted.", "appearance" => "A green cloak."})
+
+      assert c.agreed.name == "Senn" and c.agreed.paragraph =~ "Senn came off"
+      assert c.agreed.appearance == "A green cloak."
+      assert {:gm, "Noted."} = List.last(c.turns)
+    end
+
+    test "a first accept still needs the whole core" do
+      CreationGmStub.install([
+        CreationGmStub.accept(%{"people" => nil}),
+        CreationGmStub.accept(%{"people" => nil})
+      ])
+
+      c = Conversation.new("tin_valley") |> say!("I am Senn.")
+
+      capture_log(fn ->
+        c = Conversation.answer(c, adapter: CreationGmStub)
+        assert c.agreed == nil
+        assert {:gm, "The thread slipped" <> _} = List.last(c.turns)
+      end)
+    end
+
+    test "an ask or a refusal after the core is agreed leaves the agreement as it was" do
+      c = agreed_talk()
+
+      asked = later(c, CreationGmStub.ask("What colour is the cloak?"))
+      assert asked.agreed == c.agreed
+
+      refused =
+        later(c, %{"move" => "refuse", "say" => "No dragons here.", "alternative" => "human"})
+
+      assert refused.agreed == c.agreed
+      assert {:gm, "No dragons here."} = List.last(refused.turns)
+    end
+
+    test "at the cap with the core agreed the talk is closed and still agreed" do
+      c = agreed_talk()
+      c = %{c | player_turns: Conversation.max_player_turns() - 1}
+      c = later(c, CreationGmStub.accept())
+
+      assert Conversation.closed?(c)
+      assert c.agreed.name == "Senn"
+      assert Conversation.player_says(c, "one more") == {:error, :closed}
     end
   end
 
