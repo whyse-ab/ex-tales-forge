@@ -1023,6 +1023,118 @@
   font-size: var(--ms-body-size);
 }
 
+/* The live numbers on the slip (the sealed page's "How he carries himself"
+   and "The sheet"): word-pole scales with a gold marker, no numbers; the
+   stronger pole word in the rubric. Then the six stats in a three-column grid. */
+.ui-manuscript .ms-slip-block {
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--paper-rule);
+}
+
+.ui-manuscript .ms-slip-block-title {
+  margin: 0 0 0.5rem;
+  color: var(--paper-muted);
+}
+
+.ui-manuscript .ms-scale {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-areas: "low high" "track track";
+  align-items: end;
+  column-gap: 0.5rem;
+  padding: 0.3rem 0;
+}
+
+.ui-manuscript .ms-scale-pole {
+  grid-area: low;
+  color: var(--ms-ink);
+  font-family: var(--ms-font-body);
+  font-size: 0.95rem;
+  font-style: italic;
+}
+
+.ui-manuscript .ms-scale-pole-high {
+  grid-area: high;
+  text-align: right;
+}
+
+.ui-manuscript .ms-scale-pole[data-strong="true"] {
+  color: var(--paper-accent);
+  font-weight: 600;
+}
+
+.ui-manuscript .ms-scale-empty {
+  grid-area: track;
+  color: var(--paper-muted);
+  font-style: italic;
+  text-align: center;
+}
+
+.ui-manuscript .ms-scale-track {
+  grid-area: track;
+  position: relative;
+  height: 1.1rem;
+  margin: 0 0.45rem;
+  background:
+    linear-gradient(var(--paper-muted), var(--paper-muted)) center / 100% 1px no-repeat,
+    linear-gradient(90deg, var(--paper-muted) 1px, transparent 1px) left center / 25% 0.55rem
+      repeat-x;
+}
+
+.ui-manuscript .ms-scale-track::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 0;
+  width: 1px;
+  height: 0.55rem;
+  background: var(--paper-muted);
+  transform: translateY(-50%);
+}
+
+.ui-manuscript .ms-scale-marker {
+  position: absolute;
+  top: 50%;
+  width: 0.7rem;
+  height: 0.7rem;
+  background: var(--ms-gold);
+  border: 1px solid color-mix(in srgb, var(--ms-gold) 60%, var(--ms-ink));
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.ui-manuscript .ms-slip-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.4rem;
+  margin: 0;
+}
+
+.ui-manuscript .ms-slip-stat {
+  min-height: var(--ms-tap);
+  padding: 0.3rem 0.25rem;
+  border: 1px solid var(--paper-rule);
+  border-radius: 2px;
+  text-align: center;
+}
+
+.ui-manuscript .ms-slip-stat dt {
+  color: var(--paper-muted);
+  font-size: 0.8rem;
+}
+
+.ui-manuscript .ms-slip-stat dd {
+  margin: 0;
+  color: var(--ms-ink);
+  font-size: 1.25rem;
+  line-height: 1.2;
+}
+
+.ui-manuscript .ms-slip-stat dd[data-empty="true"] {
+  color: var(--paper-muted);
+  font-style: italic;
+}
+
 @media (width >= 64rem) {
   .ui-manuscript .ms-creation {
     padding: 1.5rem 2rem 2rem;

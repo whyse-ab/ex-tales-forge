@@ -13,6 +13,7 @@ defmodule TalesForgeWeb.CreationLive.Page do
   alias Phoenix.LiveView.Socket
   alias TalesForge.CharacterCreation, as: CC
   alias TalesForge.CharacterCreation.Conversation
+  alias TalesForge.CharacterCreation.LiveSheet
   alias TalesForge.CharacterDrafts
   alias TalesForge.Game.Adventures
   alias TalesForge.Game.Prologue
@@ -54,6 +55,7 @@ defmodule TalesForgeWeb.CreationLive.Page do
     |> assign(:adventure, id)
     |> assign(:adventure_name, title)
     |> assign(:draft, draft)
+    |> assign(:sheet, LiveSheet.sheet(draft))
     |> assign(:conversation, conversation)
     |> assign(:prologue, with({:ok, page} <- prologue, do: page, else: (:none -> nil)))
     |> assign(:stage, stage(prologue, conversation))

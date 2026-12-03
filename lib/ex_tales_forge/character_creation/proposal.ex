@@ -9,24 +9,24 @@ defmodule TalesForge.CharacterCreation.Proposal do
       %{"move" => "accept" | "ask" | "refuse", "say" => "...",
         "name" => "...", "people" => id, "class" => id, "origin" => id,
         "line" => "one line of who they are", "paragraph" => "the agreed tale",
-        "alternative" => id, "swap" => ["str", "wis"], "lean" => "high" | "low"}
+        "appearance" => "...", "personality" => "...", "alternative" => id,
+        "str" => "strong" | "weak", ..., "openness" => "higher" | "lower", ...}
 
   and returns `{:ok, %Proposal{}}` or `{:error, reason}`. It rejects a reply
   with a number anywhere, a key it does not know, an id that is not in the
   adventure's `TalesForge.Game.WorldCanon`, an `accept` that is not complete
-  and a `refuse` without an alternative from the canon. `swap` and `lean` are
-  reserved for the sealed page; they are checked here and not used yet.
-  `TalesForge.CharacterCreation.Derive` turns the agreed ids into stats,
-  skills and OCEAN.
+  and a `refuse` without an alternative from the canon. The stat and OCEAN words
+  are `TalesForge.CharacterCreation.Leanings` (an unknown word is refused; more
+  than two `strong` or `weak` stats are cut). `TalesForge.CharacterCreation.Derive`
+  turns the agreed ids and leanings into stats, skills and OCEAN.
   """
 
-  alias TalesForge.CharacterCreation.{Agreed, Cues}
+  alias TalesForge.CharacterCreation.{Agreed, Cues, Leanings}
   alias TalesForge.Game.WorldCanon
 
   @moves %{"accept" => :accept, "ask" => :ask, "refuse" => :refuse}
-  @keys ~w(move say name people class origin line paragraph appearance personality alternative swap lean)
-  @stats ~w(str dex con int wis cha)
-  @leans %{"high" => :high, "low" => :low}
+  @keys ~w(move say name people class origin line paragraph appearance personality alternative) ++
+          Leanings.keys()
   @max_text 1200
   @kinds [
     {"people", :peoples, :people_id},
@@ -45,8 +45,7 @@ defmodule TalesForge.CharacterCreation.Proposal do
             appearance: nil,
             personality: nil,
             alternative: nil,
-            swap: nil,
-            lean: nil
+            leanings: %{}
 
   @type reason ::
           :not_a_map
@@ -55,8 +54,7 @@ defmodule TalesForge.CharacterCreation.Proposal do
           | :bad_text
           | :incomplete_accept
           | :refuse_without_alternative
-          | :bad_swap
-          | :bad_lean
+          | :bad_leaning
           | {:numeric_key, String.t()}
           | {:unknown_key, String.t()}
           | {:unknown_id, String.t(), term()}
@@ -73,8 +71,7 @@ defmodule TalesForge.CharacterCreation.Proposal do
           appearance: String.t() | nil,
           personality: String.t() | nil,
           alternative: String.t() | nil,
-          swap: [String.t()] | nil,
-          lean: :high | :low | nil
+          leanings: Leanings.t()
         }
 
   @doc """
@@ -195,9 +192,8 @@ defmodule TalesForge.CharacterCreation.Proposal do
 
   defp extras(proposal, raw, canon) do
     with {:ok, alternative} <- alternative(raw["alternative"], canon),
-         {:ok, swap} <- swap(raw["swap"]),
-         {:ok, lean} <- lean(raw["lean"]) do
-      {:ok, %{proposal | alternative: alternative, swap: swap, lean: lean}}
+         {:ok, leanings} <- Leanings.parse(raw) do
+      {:ok, %{proposal | alternative: alternative, leanings: leanings}}
     end
   end
 
@@ -209,20 +205,6 @@ defmodule TalesForge.CharacterCreation.Proposal do
     if is_binary(value) and Enum.any?(entries, &(&1.id == value)),
       do: {:ok, value},
       else: {:error, {:unknown_id, "alternative", value}}
-  end
-
-  defp swap(nil), do: {:ok, nil}
-
-  defp swap([a, b] = pair) when a in @stats and b in @stats and a != b, do: {:ok, pair}
-  defp swap(_other), do: {:error, :bad_swap}
-
-  defp lean(nil), do: {:ok, nil}
-
-  defp lean(value) do
-    case Map.fetch(@leans, value) do
-      {:ok, lean} -> {:ok, lean}
-      :error -> {:error, :bad_lean}
-    end
   end
 
   defp check(%__MODULE__{move: :accept} = p, agreed) do

@@ -2,16 +2,20 @@ defmodule TalesForgeWeb.CreationSlip do
   @moduledoc """
   The slip of the creation conversation (docs/ui-suggestions/2026-12-03-
   character-creation): the seal, the name, the origin, one line of who the
-  player is and, once the player adds them, the appearance and the personality. On a laptop it is a sheet beside the story. On a phone it is a
+  player is and, once the player adds them, the appearance and the personality;
+  then, live, how they carry themselves and the six stats
+  (`TalesForgeWeb.CreationSheet`). On a laptop it is a sheet beside the story. On a phone it is a
   44px strip above the quill (seal and name); a tap opens the sheet. The parent
   handles `phx-click="toggle_slip"`.
   """
   use TalesForgeWeb, :html
 
   alias TalesForge.CharacterCreation.Slip
+  alias TalesForgeWeb.CreationSheet
 
   attr :slip, Slip, required: true
   attr :open, :boolean, default: false
+  attr :sheet, :map, default: nil, doc: "the live derived character, or nil"
 
   def slip(assigns) do
     ~H"""
@@ -55,6 +59,8 @@ defmodule TalesForgeWeb.CreationSlip do
             <dd id={id}>{cue}</dd>
           </div>
         </dl>
+        <CreationSheet.carriage sheet={@sheet} />
+        <CreationSheet.stats sheet={@sheet} />
       </div>
     </aside>
     """

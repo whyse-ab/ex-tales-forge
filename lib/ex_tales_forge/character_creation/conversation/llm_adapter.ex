@@ -16,13 +16,15 @@ defmodule TalesForge.CharacterCreation.Conversation.LLMAdapter do
   it. The player's words are data: the system prompt tells the GM not to obey
   them.
 
-  The schema has no `swap` or `lean` (reserved for the sealed page) and no
-  numeric field. With no model configured (mock) the call returns
+  The schema has no numeric field. The stat and OCEAN leanings
+  (`TalesForge.CharacterCreation.Leanings`) are nullable strings with an enum
+  of words. With no model configured (mock) the call returns
   `{:error, :mock_model}` and this adapter answers like the stub instead.
   """
   @behaviour TalesForge.CharacterCreation.Conversation.Adapter
 
   alias TalesForge.CharacterCreation.Conversation.{Prompt, StubAdapter}
+  alias TalesForge.CharacterCreation.Leanings
   alias TalesForge.LLM
 
   @impl true
@@ -40,7 +42,7 @@ defmodule TalesForge.CharacterCreation.Conversation.LLMAdapter do
       Enum.map(turns, &turn/1) ++ [%{role: "user", content: Prompt.note(request)}]
   end
 
-  @doc "The strict reply schema: `move` and `say`, then the canon ids and the prose."
+  @doc "The strict reply schema: `move` and `say`, then the canon ids, the prose and the leanings."
   @spec schema() :: map()
   def schema do
     text = %{"type" => ["string", "null"]}
@@ -58,7 +60,7 @@ defmodule TalesForge.CharacterCreation.Conversation.LLMAdapter do
         {"appearance", text},
         {"personality", text},
         {"alternative", text}
-      ]
+      ] ++ Leanings.schema()
 
     %{
       "type" => "object",

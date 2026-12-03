@@ -154,7 +154,7 @@ defmodule TalesForgeWeb.CreationLive do
           </div>
         </div>
 
-        <CreationSlip.slip slip={@conversation.slip} open={@slip_open} />
+        <CreationSlip.slip slip={@conversation.slip} open={@slip_open} sheet={@sheet} />
 
         <.form for={%{}} id="creation-form" phx-submit="say" class="ms-creation-quill">
           <input

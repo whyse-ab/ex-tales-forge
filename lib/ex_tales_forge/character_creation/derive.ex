@@ -13,16 +13,18 @@ defmodule TalesForge.CharacterCreation.Derive do
   `people` is a race id, `class` a class id and `origin` a past occupation id
   of the adventure's rules (the same ids as `TalesForge.Game.WorldCanon`).
 
-  * **Stats.** The class's leanings on the suggested base, kept within the
-    point-buy range and budget (`creation.json` `point_buy`), then the race
-    modifiers. A race with a choice (Human: two stats) puts it on the two
-    highest base stats.
+  * **Stats.** The class's leanings on the suggested base, then the GM's
+    `TalesForge.CharacterCreation.Leanings` (`strong` / `weak`), kept within
+    the point-buy range and budget (`creation.json` `point_buy`; see
+    `TalesForge.CharacterCreation.Derive.Leaned`), then the race modifiers. A
+    race with a choice (Human: two stats) puts it on the two highest base stats.
   * **Skills.** The class package, the race bonus and the origin as free
     levels, then the suggested spread of the skill budget
     (`TalesForge.CharacterCreation.Skills`).
   * **OCEAN, Maslow, concerns, coins.** `TalesForge.GameCharacter.Defaults.derive/3`
-    from the race, class and origin, with the seed `seed_key`, so the same
-    picks and key give the same character.
+    from the race, class and origin, with the seed `seed_key`, then the GM's
+    `higher` / `lower` leanings on OCEAN. The same picks, leanings and key give
+    the same character.
 
   The result is the shape of a pack character file, ready for
   `TalesForge.GameSessions.create_session/1`. Before it returns, it passes the
@@ -37,7 +39,8 @@ defmodule TalesForge.CharacterCreation.Derive do
   """
 
   alias TalesForge.CharacterCreation, as: CC
-  alias TalesForge.CharacterCreation.{Checks, Context, Draft, Options, Sheet, Skills}
+  alias TalesForge.CharacterCreation.{Checks, Context, Draft, Leanings, Options, Sheet, Skills}
+  alias TalesForge.CharacterCreation.Derive.Leaned
 
   @stats ~w(STR DEX CON INT WIS CHA)
 
@@ -46,7 +49,8 @@ defmodule TalesForge.CharacterCreation.Derive do
           required(:class) => String.t(),
           required(:origin) => String.t(),
           required(:name) => String.t(),
-          required(:seed_key) => String.t()
+          required(:seed_key) => String.t(),
+          optional(:leanings) => Leanings.t()
         }
 
   @type error :: {atom(), String.t()} | {:unknown_id, String.t(), term()}
@@ -61,11 +65,15 @@ defmodule TalesForge.CharacterCreation.Derive do
       ctx = context(draft, rules)
 
       case Checks.errors(ctx) do
-        [] -> {:ok, Sheet.build(ctx, CC.slug(draft.name))}
+        [] -> {:ok, ctx |> Sheet.build(CC.slug(draft.name)) |> leaned_ocean(leanings(picks))}
         errors -> {:error, errors}
       end
     end
   end
+
+  defp leanings(picks), do: Map.get(picks, :leanings) || %{}
+
+  defp leaned_ocean(sheet, leanings), do: Map.update!(sheet, "ocean", &Leaned.ocean(&1, leanings))
 
   defp known(rules, picks) do
     checks = [
@@ -82,7 +90,7 @@ defmodule TalesForge.CharacterCreation.Derive do
 
   # The draft is only a carrier for the rule helpers: nothing is stored.
   defp draft(adventure_id, picks, rules) do
-    base = base_stats(rules, picks.class)
+    base = base_stats(rules, picks.class, leanings(picks))
     race_picks = race_picks(rules, picks.people, base)
 
     draft = %Draft{
@@ -119,26 +127,15 @@ defmodule TalesForge.CharacterCreation.Derive do
     |> String.slice(0, rules["creation"]["name_max_length"])
   end
 
-  # The suggested base plus the class's leanings, within the range, then the
-  # highest stats come down until the points fit the budget.
-  defp base_stats(rules, class) do
+  # The suggested base plus the class's leanings, then the GM's leanings, within
+  # the range and the budget (`Derive.Leaned`).
+  defp base_stats(rules, class, leanings) do
     %{"suggested_base" => base, "point_buy" => %{"budget" => budget, "min" => lo, "max" => hi}} =
       rules["creation"]
 
-    leanings = rules["labels"]["classes"][class]["stats"]
-
-    @stats
-    |> Map.new(&{&1, (base + Map.get(leanings, &1, 0)) |> max(lo) |> min(hi)})
-    |> fit(budget, lo)
-  end
-
-  defp fit(stats, budget, lo) do
-    if Enum.sum(Map.values(stats)) <= budget do
-      stats
-    else
-      {stat, _value} = Enum.max_by(stats, fn {stat, value} -> {value, -index(stat)} end)
-      stats |> Map.update!(stat, &max(&1 - 1, lo)) |> fit(budget, lo)
-    end
+    class_leanings = rules["labels"]["classes"][class]["stats"]
+    canon = Map.new(@stats, &{&1, base + Map.get(class_leanings, &1, 0)})
+    Leaned.base(canon, leanings, {budget, lo, hi})
   end
 
   # A race with a stat choice puts it on the highest base stats (stat order breaks ties).

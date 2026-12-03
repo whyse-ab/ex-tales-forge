@@ -57,4 +57,43 @@ defmodule TalesForge.CharacterCreation.AgreedTest do
       refute Agreed.complete?(accept([{field, nil}]))
     end
   end
+
+  describe "leanings" do
+    test "a later accept with a null leaning keeps the agreed one; a later word replaces it" do
+      agreed = accept(leanings: %{"str" => :strong, "openness" => :higher})
+
+      kept = Agreed.merge(agreed, accept(leanings: %{}))
+      assert kept.leanings == %{"str" => :strong, "openness" => :higher}
+
+      for key <- ~w(str dex con int wis cha) do
+        merged = Agreed.merge(accept(leanings: %{key => :weak}), accept(leanings: %{}))
+        assert merged.leanings == %{key => :weak}, "#{key} was dropped"
+      end
+
+      for key <- ~w(openness conscientiousness extraversion agreeableness neuroticism) do
+        merged = Agreed.merge(accept(leanings: %{key => :lower}), accept(leanings: %{}))
+        assert merged.leanings == %{key => :lower}, "#{key} was dropped"
+      end
+
+      replaced = Agreed.merge(agreed, accept(leanings: %{"str" => :weak, "cha" => :weak}))
+      assert replaced.leanings == %{"str" => :weak, "cha" => :weak, "openness" => :higher}
+    end
+
+    test "ask and refuse keep the leanings" do
+      agreed = accept(leanings: %{"dex" => :strong})
+      assert Agreed.merge(agreed, %Proposal{move: :ask, say: "?"}) == agreed
+    end
+
+    test "an agreement stored before leanings existed merges as none" do
+      old = agreed_without_leanings()
+      merged = Agreed.merge(old, accept(leanings: %{"wis" => :strong}))
+      assert merged.leanings == %{"wis" => :strong}
+    end
+
+    test "leanings are not part of the core" do
+      assert Agreed.complete?(accept())
+    end
+  end
+
+  defp agreed_without_leanings, do: Map.delete(accept(), :leanings)
 end

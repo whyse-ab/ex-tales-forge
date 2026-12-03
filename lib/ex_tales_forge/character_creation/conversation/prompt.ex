@@ -11,7 +11,7 @@ defmodule TalesForge.CharacterCreation.Conversation.Prompt do
   far, which is how the GM can fold each new detail into the paragraph.
   """
 
-  alias TalesForge.CharacterCreation.Proposal
+  alias TalesForge.CharacterCreation.{Leanings, Proposal}
   alias TalesForge.Game.Adventures
 
   @doc "The system message for `canon`."
@@ -92,8 +92,9 @@ defmodule TalesForge.CharacterCreation.Conversation.Prompt do
     "The core is agreed and the player may keep adding detail until they begin the tale. " <>
       "Agreed so far: name #{agreed.name}; people #{agreed.people_id}; class #{agreed.class_id}; " <>
       "origin #{agreed.origin_id}; line #{agreed.line}; appearance #{slip.appearance || "none yet"}; " <>
-      "personality #{slip.personality || "none yet"}; paragraph: #{agreed.paragraph} " <>
-      "Fold what they just said into the paragraph and the cues, send every field again, and " <>
+      "personality #{slip.personality || "none yet"}; " <>
+      "leanings #{Leanings.describe(Map.get(agreed, :leanings))}; paragraph: #{agreed.paragraph} " <>
+      "Fold what they just said into the paragraph, the cues and the leanings, send every field again, and " <>
       "keep the move accept unless it cannot be played here (then refuse with an alternative). " <>
       "You never end the talk."
   end
