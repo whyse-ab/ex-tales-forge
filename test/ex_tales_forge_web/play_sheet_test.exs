@@ -65,7 +65,7 @@ defmodule TalesForgeWeb.PlaySheetTest do
 end
 
 defmodule TalesForgeWeb.StatePanelManuscriptTest do
-  @moduledoc "Stats and the lesson-pending mark appear only with the skin on."
+  @moduledoc "The character panel shows the six stats and a lesson-pending mark."
   use ExUnit.Case, async: true
 
   import Phoenix.LiveViewTest, only: [render_component: 2]
@@ -84,22 +84,8 @@ defmodule TalesForgeWeb.StatePanelManuscriptTest do
     "inventory" => []
   }
 
-  test "off, the panel has no stats, no lesson mark and no skin hooks" do
+  test "the six stats and a lesson mark on a failed skill are there" do
     html = render_component(&PlayComponents.state_panel/1, character: @character)
-
-    refute html =~ "character-stats"
-    refute html =~ "lesson pending"
-    refute html =~ "STR"
-    assert html =~ "Elara Voss"
-    assert html =~ "Insight"
-  end
-
-  test "on, the six stats and a lesson mark on a failed skill are there" do
-    html =
-      render_component(&PlayComponents.state_panel/1,
-        character: @character,
-        ui_manuscript: true
-      )
 
     assert html =~ ~s(id="character-stats")
     for stat <- ~w(STR DEX CON INT WIS CHA), do: assert(html =~ stat)

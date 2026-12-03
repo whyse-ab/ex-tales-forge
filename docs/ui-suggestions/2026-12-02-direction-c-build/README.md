@@ -1,5 +1,7 @@
 # Direction C (Living Manuscript) build spec
 
+The `UI_MANUSCRIPT` flag was retired on 3 Dec 2026 on Fredrik's word (hobby mode: show all changes on prod). Creation ships without a flag.
+
 2026-12-02. Docs only. Turns the 16 Oct concept ([player UI directions](../2026-10-16-player-ui-directions/README.md)) into slices Case can give Bobby.
 
 Fredrik asked for the player play UI to follow Direction C. Hobby mode, prod only; he merges. Merged game PRs auto-ship after the smoke check, so every slice must be safe alone, behind the flag `ui_manuscript` (env `UI_MANUSCRIPT`, default off, same pattern as other `TalesForge.Config` flags). This is a play-page flag, not a world feature on the session.

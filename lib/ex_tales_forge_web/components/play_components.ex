@@ -69,16 +69,15 @@ defmodule TalesForgeWeb.PlayComponents do
   attr :clarification, :map, default: nil
   attr :input_disabled, :boolean, required: true
   attr :session_status, :string, default: "active"
-  attr :ui_manuscript, :boolean, default: false
   attr :character_name, :string, default: nil
 
   @doc """
   The story column of the play page: the narrative log, the GM's streamed
   reply (`gm_streaming/1`), any clarification question, and the action form
-  (text input plus the Act button, `act_button/1`). The input and Act are
+  (text input plus the Write button, `act_button/1`). The input and Write are
   disabled while a turn runs, and also before the page connects, because a
   submit at that time is not sent. On phones the input shrinks to the space
-  left beside Act, so the button stays on screen down to a 320px viewport.
+  left beside Write, so the button stays on screen down to a 320px viewport.
 
   When the player scrolled up and new text arrives, the "New text below"
   button shows above the action form. StoryScroll (assets/js/story_scroll.js)
@@ -86,11 +85,10 @@ defmodule TalesForgeWeb.PlayComponents do
   when the player selects it. The wrapper is a polite live region, so a
   screen reader reads the button text when it shows.
 
-  With the Living Manuscript skin on (`ui_manuscript`), each entry also
-  carries `data-ms-role` (its role, from `ms_role/2`), the one hook
-  `manuscript.css` styles the story by, a player's line is headed "You said",
-  the input asks "Speak as <character_name>, or describe what you do…" and Act
-  reads "Write". Off, none of that is rendered and the markup is as before.
+  Each entry carries `data-ms-role` (its role), the hook `manuscript.css`
+  styles the story by. A player's line is headed "You said", the input asks
+  "Speak as <character_name>, or describe what you do…" and the button reads
+  "Write".
   """
   @spec narrative_panel(map()) :: Phoenix.LiveView.Rendered.t()
   def narrative_panel(assigns) do
@@ -115,11 +113,11 @@ defmodule TalesForgeWeb.PlayComponents do
               :for={{dom_id, entry} <- @streams.entries}
               id={dom_id}
               class="space-y-1"
-              data-ms-role={ms_role(@ui_manuscript, entry.role)}
+              data-ms-role={entry.role}
             >
               <.thought_entry :if={entry.role == "thought"} id={dom_id} entry={entry} />
               <p :if={entry.role != "thought"} class={entry_heading_class(entry)}>
-                {story_heading(entry, @ui_manuscript)}
+                {story_heading(entry)}
               </p>
               <div :if={entry.role != "thought"} class={entry_body_class(entry)}>
                 <span class="play-narrative-body whitespace-pre-wrap">{entry.text}</span>
@@ -131,14 +129,14 @@ defmodule TalesForgeWeb.PlayComponents do
               >
                 {Map.get(entry, :roll)}
               </p>
-              <.mark_button :if={@ui_manuscript} entry={entry} />
+              <.mark_button entry={entry} />
             </div>
           </div>
 
           <p :if={@scene_loading} class="text-sm italic text-[var(--paper-muted)]">
             The GM is setting the scene…
           </p>
-          <.gm_streaming :if={@thinking} reveal={@gm_reveal} ui_manuscript={@ui_manuscript} />
+          <.gm_streaming :if={@thinking} reveal={@gm_reveal} />
         </div>
 
         <div
@@ -186,7 +184,7 @@ defmodule TalesForgeWeb.PlayComponents do
         </section>
 
         <%!-- min-w-0 lets the input shrink below its intrinsic width (~255px) and
-             shrink-0 keeps Act whole, so both fit a 320px phone. --%>
+             shrink-0 keeps Write whole, so both fit a 320px phone. --%>
         <.form
           for={%{}}
           id="action-form"
@@ -196,15 +194,13 @@ defmodule TalesForgeWeb.PlayComponents do
           <input
             type="text"
             name="message"
-            placeholder={
-              input_placeholder(@scene_loading, @session_status, @ui_manuscript && @character_name)
-            }
+            placeholder={input_placeholder(@scene_loading, @session_status, @character_name)}
             autocomplete="off"
             aria-label="Your action"
             class="min-w-0 flex-1 rounded border border-[var(--paper-rule)] bg-[var(--paper-panel)] px-3 py-2 text-[var(--paper-ink)] placeholder:text-[var(--paper-muted)]"
             disabled={@input_disabled}
           />
-          <.act_button thinking={@thinking} disabled={@input_disabled} ui_manuscript={@ui_manuscript} />
+          <.act_button thinking={@thinking} disabled={@input_disabled} />
         </.form>
       </div>
     </section>
@@ -212,7 +208,6 @@ defmodule TalesForgeWeb.PlayComponents do
   end
 
   attr :reveal, GmReveal, required: true
-  attr :ui_manuscript, :boolean, default: false
 
   @doc """
   The GM's reply while it streams (docs/design-gm-streaming.md). It mounts
@@ -231,7 +226,7 @@ defmodule TalesForgeWeb.PlayComponents do
     <div
       id="gm-streaming"
       class="space-y-1"
-      data-ms-role={ms_role(@ui_manuscript, "gm")}
+      data-ms-role="gm"
       phx-hook=".GmReveal"
       phx-update="ignore"
       data-min-delay-ms={@reveal.min_delay_ms}
@@ -336,10 +331,9 @@ defmodule TalesForgeWeb.PlayComponents do
 
   attr :thinking, :boolean, required: true
   attr :disabled, :boolean, required: true
-  attr :ui_manuscript, :boolean, default: false
 
   @doc """
-  The Act button (it reads "Write" with the Living Manuscript skin on). From the submit until the commit it is disabled and reads
+  The Write button. From the submit until the commit it is disabled and reads
   "GM is writing…" with the typing dots; `phx-disable-with` covers the moment
   before the server answers.
   """
@@ -354,7 +348,7 @@ defmodule TalesForgeWeb.PlayComponents do
       aria-busy={to_string(@thinking)}
       phx-disable-with="GM is writing…"
     >
-      <span :if={!@thinking}>{act_label(@ui_manuscript)}</span>
+      <span :if={!@thinking}>Write</span>
       <span :if={@thinking}>GM is writing…</span>
       <span :if={@thinking} class="gm-typing gm-typing-inline" aria-hidden="true">
         <span></span><span></span><span></span>
@@ -367,7 +361,6 @@ defmodule TalesForgeWeb.PlayComponents do
   attr :scene_image_url, :string, default: nil
   attr :present_npcs, :list, required: true
   attr :last_exchange, :string, default: nil
-  attr :ui_manuscript, :boolean, default: false
 
   def visual_panel(assigns) do
     ~H"""
@@ -397,11 +390,7 @@ defmodule TalesForgeWeb.PlayComponents do
 
         <div>
           <h3 class="play-label mb-2">Present</h3>
-          <.present_people
-            :if={@present_npcs != []}
-            people={@present_npcs}
-            ui_manuscript={@ui_manuscript}
-          />
+          <.present_people :if={@present_npcs != []} people={@present_npcs} />
           <p :if={@present_npcs == []} class="text-sm text-[var(--paper-muted)]">No one nearby.</p>
           <div :if={@last_exchange} id="last-combat-exchange" class="mt-3">
             <h3 class="play-label mb-1">Last exchange</h3>
@@ -493,7 +482,6 @@ defmodule TalesForgeWeb.PlayComponents do
   end
 
   attr :character, :map, required: true
-  attr :ui_manuscript, :boolean, default: false
 
   def state_panel(assigns) do
     ~H"""
@@ -507,7 +495,7 @@ defmodule TalesForgeWeb.PlayComponents do
           <p class="text-sm capitalize text-[var(--paper-muted)]">
             {Map.get(@character, "race", "unknown")}
           </p>
-          <ul :if={@ui_manuscript} id="character-stats" class="flex flex-wrap gap-x-3 gap-y-1">
+          <ul id="character-stats" class="flex flex-wrap gap-x-3 gap-y-1">
             <li :for={stat <- ~w(STR DEX CON INT WIS CHA)} class="flex items-baseline gap-1">
               <span class="play-label">{stat}</span>
               <span>{get_in(@character, ["stats", stat]) || "—"}</span>
@@ -540,11 +528,11 @@ defmodule TalesForgeWeb.PlayComponents do
                 data-skill={row.skill}
                 title={"Trained level #{row.raw}; rolls use #{row.effective} (with the stat bonus)"}
               >
-                <span :if={@ui_manuscript and lesson_pending?(@character, row.skill)}>
+                <span :if={lesson_pending?(@character, row.skill)}>
                   {row.label}
                   <span class="play-label text-[var(--paper-accent)]">lesson pending</span>
                 </span>
-                <span :if={!@ui_manuscript or not lesson_pending?(@character, row.skill)}>{row.label}</span>
+                <span :if={not lesson_pending?(@character, row.skill)}>{row.label}</span>
                 <span class="font-mono">{row.effective}%</span>
               </li>
             </ul>
@@ -666,16 +654,10 @@ defmodule TalesForgeWeb.PlayComponents do
 
   defp input_placeholder(_, _status, _name), do: "What do you do?"
 
-  defp act_label(true), do: "Write"
-  defp act_label(_ui_manuscript), do: "Act"
-
   # The one place `data-ms-role` comes from: the role with the skin on, nil
   # (attribute not rendered) with it off.
-  defp ms_role(true, role), do: role
-  defp ms_role(_ui_manuscript, _role), do: nil
-
-  defp story_heading(%{role: "player"}, true), do: "You said"
-  defp story_heading(entry, _ui_manuscript), do: entry_heading(entry)
+  defp story_heading(%{role: "player"}), do: "You said"
+  defp story_heading(entry), do: entry_heading(entry)
 
   def format_mechanical(_), do: nil
 
