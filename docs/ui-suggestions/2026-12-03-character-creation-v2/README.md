@@ -2,6 +2,8 @@
 
 2026-12-03. Docs only. Slick's ground-up player flow, after Fredrik's verdict on creation as it is live on prod tonight: "this is horrible. we need to improve this flow a lot! let's rethink this from the ground up." This replaces the conversation-first design in [2026-12-03-character-creation](../2026-12-03-character-creation/README.md). The narrator prologue from that doc stays as it is.
 
+Fredrik chose Direction A on 3 Dec 2026 (20:47, Europe/Stockholm). His other decisions are in [Decisions](#decisions-fredrik-2026-12-03).
+
 It covers the player flow only. The technical diagnosis is being done separately. Where a direction needs something from the system, it is listed under [What the system has to guarantee](#what-the-system-has-to-guarantee).
 
 All character text, names, numbers and GM lines below are **example text**, written for this doc. None of it is player data or a measurement.
@@ -14,7 +16,7 @@ All character text, names, numbers and GM lines below are **example text**, writ
 4. **Canon options come as suggestions,** drawn from the adventure's canon list (`priv/adventures/<adventure>/canon.json`) and its places and people.
 5. **Only "Begin the tale" ends it.** It is always visible. There is no turn cap and the GM never offers to settle. Anything still blank is filled in and shown before the seal.
 
-**My pick: Direction A, the page that writes itself.**
+**Chosen: Direction A, the page that writes itself** (Fredrik, 2026-12-03).
 
 ## What went wrong, as the player saw it
 
@@ -36,7 +38,7 @@ Players arrive anywhere on this range. The flow has to work for all of it withou
 3. **A few hard choices.** "Elf, ranger, high DEX." Those three are locked as theirs and everything else is suggested.
 4. **A deep concept.** Several paragraphs of backstory. Every part it settles goes on the page as their words. The GM only fills what's missing, and it says plainly where the concept steps outside the canon (see the smith below).
 
-## Direction A: the page that writes itself (pick)
+## Direction A: the page that writes itself (chosen)
 
 ![Direction A after the first line, 1280 px (example)](a-turn1-1280.jpg)
 ![Direction A after "I think he should be an ex-miner", 1280 px (example)](a-turn2-1280.jpg)
@@ -46,7 +48,7 @@ Players arrive anywhere on this range. The flow has to work for all of it withou
 
 One parchment page with eight parts in a fixed order: **Name, People, Calling, Past, The sheet, How they carry themselves, Look, Story.** The talk with the GM sits in the right margin on a laptop, and below the page on a phone. On a phone, the latest GM line and the quill stay pinned at the bottom, and "Begin the tale" sits under the quill.
 
-1. **What the player sees build up.** Every part is filled from the first turn, so nothing reads "not chosen". Each part says whose it is: "✒ your words" with the player's quote, or "❧ GM's suggestion". When a turn changes a part, it gets a gold wash, and the old value is struck through beside the new one ("Miner ~~Smith~~").
+1. **What the player sees build up.** Every part is filled from the first turn, so nothing reads "not chosen". Each part says whose it is: "✒ your words" with the player's quote, or "❧ GM's suggestion". When a turn changes a part, it gets a gold wash, and the old value is struck through beside the new one ("Miner ~~Laborer~~").
 2. **Three ways to change anything, all equal.** Say it in the margin ("make him an ex-miner"). Tap a suggestion chip under a part. Or edit the part in place. Stats use ‹ › to move one point. The temperament scales drag or tap.
 3. **Stats show live with their reasons.** Under each number is its source ("warrior", "+1 miner", "surly"), so a change has a visible cause.
 4. **Personality is five word scales,** using the poles already on the slip: set in their ways ↔ curious, careless ↔ careful, private ↔ outgoing, guarded ↔ trusting, unshaken ↔ easily rattled. A line says which marks came from the player's words ("Guarded and private from your 'surly'") and which are the GM's first guess.
@@ -82,6 +84,8 @@ Rows of canon cards (6 peoples, 7 callings, 12 pasts) come first. The player pic
 
 ## Why A
 
+Fredrik chose A.
+
 1. **It is the only direction where the player can always set any part directly.** That is what makes "ignored" and "repeated" impossible, not just rarer.
 2. **Progress is the page itself.** Nothing on it is ever empty, and every change shows.
 3. **It meets all of Fredrik's standing wants without a mode switch.** The GM helps with every part, stats are live and tweakable, personality is word scales, the back-and-forth is open-ended, only "Begin the tale" ends it, and canon is offered as suggestions.
@@ -101,10 +105,10 @@ Rows of canon cards (6 peoples, 7 callings, 12 pasts) come first. The player pic
 
 > **GM:** Here begins a tale. Who will you be?
 > **You:** surly dwarven ex-smith, warhammer warrior, passion for cooking
-> **Page, same turn:** People: Dwarf ✒ "dwarven". Calling: Warrior · warhammer ✒ "warhammer warrior". Past: Smith ✒ "ex-smith". Skills: Melee Combat, Smithing, Cooking. Guarded and private, from "surly". Look, story and three names offered as the GM's suggestions.
-> **GM:** A surly dwarf, a warrior with a warhammer, once a smith, and a cook. All of it is on the page. Tin Valley has no smith among its pasts, so I kept your word and put Smithing on his sheet. He still needs a name; I put three by it. What made him put the hammer down?
+> **Page, same turn:** People: Dwarf ✒ "dwarven". Calling: Warrior · warhammer ✒ "warhammer warrior". Past: Laborer ✒ "ex-smith" (not on Tin Valley's list; Laborer drives the numbers). Skills: Melee Combat, Smithing, Cooking. Guarded and private, from "surly". Look, story and three names offered as the GM's suggestions.
+> **GM:** A surly dwarf, a warrior with a warhammer, once a smith, and a cook. All of it is on the page. Tin Valley has no smith among its pasts, so I kept your word, put Smithing on his sheet, and set his past to Laborer for the numbers. He still needs a name; I put three by it. What made him put the hammer down?
 > **You:** I think he should be an ex-miner
-> **Page, same turn:** Past: Miner ~~Smith~~ ✒ "ex-miner". CON 16 → 17 (+1 miner). Smithing kept, with "Keep Smithing / Drop it" beside it.
+> **Page, same turn:** Past: Miner ~~Laborer~~ ✒ "ex-miner". CON 16 → 17 (+1 miner). Smithing kept, with "Keep Smithing / Drop it" beside it.
 > **GM:** Ex-miner it is. His past now reads Miner, and the seams gave him one more CON. Do you want him to keep the smithing as well, or drop it?
 
 The names (Bromrik Bronzebrow, Thurdin Coalheart, Gardal Ironhammer) are built from the dwarf prefixes, suffixes and clans in `docs/worlds/merovingia/game-system.json`. The story hooks name only places and people that exist in `priv/adventures/tin_valley/` (the Valley Inn, Hilde Brask's forge, the old adit).
@@ -116,7 +120,7 @@ The names (Bromrik Bronzebrow, Thurdin Coalheart, Gardal Ironhammer) are built f
 | Empty part | "Origin not chosen", "—" | Never empty: the GM's suggestion, marked "❧ GM's suggestion" |
 | Player's own choice | Not shown until the GM agrees | "✒ your words · 'ex-miner'" on the same turn |
 | The end | GM offers to settle; turn cap | "Begin the tale", always there. "Only this ends it." |
-| Off-canon word | GM swaps in a list item | "Not on Tin Valley's list of pasts. Kept in your words; nearest on the list: Laborer." |
+| Off-canon word | GM swaps in a list item | "Not on Tin Valley's list of pasts. Kept in your words; Laborer drives the numbers." |
 | Quill placeholder | "Write your answer…" | "Say more, or ask for anything…" |
 | Page header | "The first conversation" | "Who will you be?" |
 
@@ -139,11 +143,15 @@ These are requirements on the system, so that A's promises hold. How to meet the
 3. **The GM never re-offers something the player declined or replaced** in the same draft, and never offers alternatives for a part the player set.
 4. **Off-canon words are kept verbatim** next to the nearest canon id (for example "ex-smith" with Laborer), so the player's words are never lost to a list.
 5. **Suggestions come only from canon:** `canon.json` peoples, classes and origins, the world's naming pools, and the adventure's places and people.
-6. **There is no turn cap and no "offer to settle".** Only "Begin the tale" ends it. Today's 24-line cap (#724) would need to go or become invisible. If the spend cap is hit, the page stays editable by hand and "Begin the tale" still works. Only the GM's margin goes quiet, with a plain line saying so.
+6. **Drop the 24-line talk cap (#724).** There is no turn cap and no "offer to settle". Only "Begin the tale" ends it. If the spend cap is hit, the page stays editable by hand and "Begin the tale" still works. Only the GM's margin goes quiet, with a plain line saying so.
 7. **The draft is saved after every turn and every edit,** so a reload loses nothing.
 8. **"Begin the tale" fills any blank part** with the GM's suggestion and shows the page once more before the seal.
 
-## Questions for Fredrik
+## Decisions (Fredrik, 2026-12-03)
 
-1. **Should Tin Valley get a Smith past?** `canon.json` has 12 origins and none is a smith, though the village has a forge (Hilde Brask). Adding one is a canon change, so this doc doesn't. Until then the player's word is kept and the nearest origin (Laborer) is shown beside it.
-2. **Can a player-set part override canon entirely,** for example a people that isn't on the list? My default is no: it is kept as their words, the nearest canon id drives the numbers, and the GM says so once.
+Fredrik, 20:47 Europe/Stockholm, relayed by Case.
+
+1. **Direction A is chosen:** the page that writes itself, with the GM talk in the margin.
+2. **No Smith past.** Tin Valley's canon stays as it is. `canon.json` has 12 origins and none is a smith, even though the village has a forge (Hilde Brask). The dwarf's "ex-smith" stays in the player's words; a canon past (Laborer, the nearest) drives the numbers. Smithing can still sit on the sheet as a skill.
+3. **Player-written parts keep the player's words, and the nearest canon option drives the numbers.** A player cannot override canon entirely, for example with a people that isn't on the list. The GM says so once.
+4. **The 24-line talk cap (#724) is dropped.** Only "Begin the tale" ends it.
