@@ -9,8 +9,9 @@ defmodule TalesForge.CharacterCreation.Leanings do
 
   At most two stats are `strong` and at most two `weak`. JSON Schema cannot
   say that, so a reply with more is not refused: the extras are dropped in stat
-  order (STR, DEX, CON, INT, WIS, CHA). Leanings merge like the other agreed
-  fields: a later reply's leaning replaces the agreed one, and a `null` keeps it.
+  order (STR, DEX, CON, INT, WIS, CHA). Each leaning is a part
+  (`TalesForge.CharacterCreation.Parts`): a later reply's leaning replaces the
+  GM's, and a `null` keeps it.
   """
 
   @stats ~w(str dex con int wis cha)
@@ -61,10 +62,6 @@ defmodule TalesForge.CharacterCreation.Leanings do
       Map.drop(acc, extras)
     end)
   end
-
-  @doc "The agreement's leanings after a later reply: its leanings win, a missing one is kept."
-  @spec merge(t() | nil, t() | nil) :: t()
-  def merge(old, new), do: clamp(Map.merge(old || %{}, new || %{}))
 
   @doc ~s(The leaning of `stat` (`"STR"` … `"CHA"`\), or `nil`.)
   @spec stat(t(), String.t()) :: :strong | :weak | nil

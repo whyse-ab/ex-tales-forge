@@ -1,9 +1,10 @@
 defmodule TalesForgeWeb.CreationPartsTest do
   @moduledoc """
-  The part map in the creation flow (slice 1 of the v2 plan): the player's
-  line sets parts before the GM speaks, the GM sees what is set, a GM reply
-  never replaces a player's part, and the tale can begin from the parts. The
-  canned stub GM; no model is called.
+  The part map in the creation flow (slices 1 and 2 of the v2 plan): the
+  player's line sets parts before the GM speaks, the GM sees what is set, a GM
+  reply never replaces a player's part, the table note and the paragraph read
+  the parts (there is no agreement any more), and the tale begins from the
+  parts. The canned stub GM; no model is called.
   """
   use TalesForgeWeb.ConnCase, async: false
 
@@ -12,6 +13,7 @@ defmodule TalesForgeWeb.CreationPartsTest do
   alias TalesForge.CharacterCreation, as: CC
   alias TalesForge.CharacterCreation.Conversation.LLMAdapter
   alias TalesForge.CharacterCreation.{Parts, Turn}
+  alias TalesForge.CharacterCreation.Parts.Part
   alias TalesForge.CharacterDrafts
   alias TalesForge.CreationGmStub
   alias TalesForge.Repo
@@ -74,7 +76,14 @@ defmodule TalesForgeWeb.CreationPartsTest do
     assert stat(view, "STR") =~ ~r/^\d+$/
 
     {_id, draft} = CharacterDrafts.latest("tf-tester", "tin_valley")
-    assert draft.parts["origin"] == %{value: "miner", set_by: :player, words: "ex-miner", turn: 2}
+
+    assert draft.parts["origin"] == %Part{
+             value: "miner",
+             set_by: :player,
+             words: "ex-miner",
+             turn: 2
+           }
+
     assert draft.parts["people"].set_by == :player
   end
 
@@ -128,9 +137,76 @@ defmodule TalesForgeWeb.CreationPartsTest do
 
     assert_received {:creation_gm_request, request}
 
-    assert List.last(LLMAdapter.messages(request)).content =~
-             ~s{origin laborer (Laborer, the player's words "#{line}")}
+    note = List.last(LLMAdapter.messages(request)).content
+    assert note =~ ~s{origin laborer (Laborer, the player's words "ex-smith")}
+    refute note =~ line
 
     assert has_element?(view, "#slip-origin", "Laborer")
+    {_id, draft} = CharacterDrafts.latest("tf-tester", "tin_valley")
+    assert %Part{value: "laborer", set_by: :player, words: "ex-smith"} = draft.parts["origin"]
+  end
+
+  test "a raise in the Jev client reads nothing, and the GM is still asked", %{conn: conn} do
+    endpoints = Application.get_env(:jev, :endpoints)
+    on_exit(fn -> Application.put_env(:jev, :endpoints, endpoints) end)
+
+    Application.put_env(:jev, :endpoints,
+      intent: [base_url: "https://api.typesafe.ai", api_key: "test-key", model: "jev-1.13.0"]
+    )
+
+    Req.Test.stub(Jev.HTTP, fn _conn -> raise "jev client blew up" end)
+    CreationGmStub.install([CreationGmStub.ask("Which past, then?")])
+
+    view = open(conn)
+    say(view, "surly dwarven ex-smith, warhammer warrior")
+
+    assert_received {:creation_gm_request, _request}
+    assert has_element?(view, ~s([data-ms-role="gm"]), "Which past, then?")
+    refute has_element?(view, "#creation-thinking")
+    {_id, draft} = CharacterDrafts.latest("tf-tester", "tin_valley")
+    assert Parts.value(draft.parts, "people") == "dwarf"
+    assert Parts.value(draft.parts, "origin") == nil
+  end
+
+  test "after a wrong accept the table note and the paragraph read the parts, not the GM's reply",
+       %{conn: conn} do
+    CreationGmStub.install([
+      # The GM accepts with its own past over the player's "ex-miner".
+      CreationGmStub.accept(%{
+        "name" => "Torv",
+        "people" => "dwarf",
+        "class" => "warrior",
+        "origin" => "soldier",
+        "paragraph" => "Torv held a pike for the valley lord."
+      }),
+      CreationGmStub.accept(%{
+        "name" => "Torv",
+        "people" => "dwarf",
+        "class" => "warrior",
+        "paragraph" => nil
+      })
+    ])
+
+    view = open(conn)
+    say(view, "A dwarf warrior, an ex-miner.")
+    assert_received {:creation_gm_request, _first}
+    assert has_element?(view, "#slip-origin", "Miner")
+    assert has_element?(view, "#creation-agreed", "Torv held a pike for the valley lord.")
+
+    say(view, "He hums while he works.")
+    assert_received {:creation_gm_request, second}
+    refute Map.has_key?(second, :agreed)
+    note = List.last(LLMAdapter.messages(second)).content
+
+    assert note =~ "The core is set and the player may keep adding detail"
+    assert note =~ "So far: name Torv; people dwarf; class warrior; origin miner;"
+    refute note =~ "origin soldier"
+    assert note =~ "paragraph: Torv held a pike for the valley lord."
+
+    {_id, draft} = CharacterDrafts.latest("tf-tester", "tin_valley")
+    assert %Part{value: "miner", set_by: :player} = draft.parts["origin"]
+
+    assert %Part{value: "Torv held a pike for the valley lord.", set_by: :gm} =
+             draft.parts["paragraph"]
   end
 end

@@ -9,7 +9,7 @@ defmodule TalesForge.CreationGmLLMTest do
 
   alias TalesForge.AICalls
   alias TalesForge.CharacterCreation.Conversation
-  alias TalesForge.CharacterCreation.Proposal
+  alias TalesForge.CharacterCreation.{Parts, Proposal, Turn}
   alias TalesForge.CharacterCreation.Conversation.{LLMAdapter, StubAdapter}
   alias TalesForge.Game.Adventures
   alias TalesForge.Game.WorldCanon
@@ -75,9 +75,9 @@ defmodule TalesForge.CreationGmLLMTest do
   } do
     stub_replies([reply(%{})])
 
-    c = Conversation.answer(conversation(), adapter: LLMAdapter, draft_id: draft)
+    {c, proposal} = Conversation.reply(conversation(), adapter: LLMAdapter, draft_id: draft)
 
-    assert c.agreed.people_id == "dwarf" and c.slip.name == "Senn"
+    assert proposal.people_id == "dwarf" and c.slip.name == "Senn"
 
     assert_received {:request, request}
     assert request["model"] == "grok-4.20-0309-non-reasoning"
@@ -157,7 +157,7 @@ defmodule TalesForge.CreationGmLLMTest do
       end)
 
     assert log =~ "creation_gm rejected reason=numeric_key:stats draft=#{draft} try=1"
-    assert_received {:done, %Conversation{agreed: %{name: "Senn"}}}
+    assert_received {:done, %Conversation{slip: %{name: "Senn"}}}
     assert length(rows(draft)) == 2
   end
 
@@ -174,7 +174,7 @@ defmodule TalesForge.CreationGmLLMTest do
 
     assert log =~ "reason=unknown_id:people"
     assert log =~ "reason=unknown_id:class"
-    assert_received {:done, %Conversation{agreed: nil, turns: turns}}
+    assert_received {:done, %Conversation{turns: turns}}
     assert {:player, "A dwarf miner. Call me Senn."} in turns
     assert {:gm, "The thread slipped" <> _} = List.last(turns)
   end
@@ -201,7 +201,7 @@ defmodule TalesForge.CreationGmLLMTest do
       refute_received {:request, _}
       assert log =~ "llm spend cap hit cap=draft"
       assert log =~ "reason=spend_cap:draft"
-      assert_received {:done, %Conversation{agreed: nil, turns: turns}}
+      assert_received {:done, %Conversation{turns: turns}}
       assert {:gm, "The Game Master is resting" <> _} = List.last(turns)
 
       assert [%{status: "ok"}, %{status: "capped", purpose: "creation_gm", draft_id: ^draft}] =
@@ -215,7 +215,7 @@ defmodule TalesForge.CreationGmLLMTest do
 
       fresh = Ecto.UUID.generate()
       c = Conversation.answer(conversation(), adapter: LLMAdapter, draft_id: fresh)
-      assert c.agreed
+      assert c.slip.name == "Senn"
       assert AICalls.Draft.total_cost(fresh) == 175
     end
 
@@ -379,14 +379,14 @@ defmodule TalesForge.CreationGmLLMTest do
       refute Prompt.system(short) =~ "Example of the form"
     end
 
-    test "the table note says how many lines are left, and what is agreed once it is" do
+    test "the table note says how many lines are left, and every part once the tale can begin" do
       request = %{turns_left: 20, slip: @slip}
       note = Prompt.note(request)
       assert note =~ "20 lines left after this one"
       assert note =~ "The slip so far: name none yet"
-      refute note =~ "core is agreed"
+      refute note =~ "core is set"
 
-      {:ok, agreed} =
+      {:ok, proposal} =
         Proposal.parse(
           %{
             "move" => "accept",
@@ -406,10 +406,11 @@ defmodule TalesForge.CreationGmLLMTest do
       note =
         Prompt.note(
           %{request | slip: %{@slip | appearance: "A green cloak."}}
-          |> Map.put(:agreed, agreed)
+          |> Map.put(:parts, Parts.put_all(%{}, Parts.writes(proposal), :gm))
+          |> Map.put(:canon, WorldCanon.load("tin_valley"))
         )
 
-      assert note =~ "The core is agreed and the player may keep adding detail"
+      assert note =~ "The core is set and the player may keep adding detail"
       assert note =~ "name Senn; people human; class none; origin miner"
       assert note =~ "appearance A green cloak.; personality none yet"
       assert note =~ "paragraph: Senn came off the west road."
@@ -417,20 +418,29 @@ defmodule TalesForge.CreationGmLLMTest do
       assert note =~ "You never end the talk."
     end
 
-    test "on the last line the GM must accept if nothing is agreed, and folds in if it is" do
+    test "on the last line the GM must accept until the tale can begin, and folds in once it can" do
       assert Prompt.note(%{turns_left: 0, slip: @slip}) =~ "LAST line: you must accept now"
 
-      agreed = %Proposal{
-        move: :accept,
-        name: "Senn",
-        people_id: "human",
-        class_id: "none",
-        origin_id: "miner",
-        line: "l",
-        paragraph: "p"
-      }
+      parts =
+        Parts.put_all(
+          %{},
+          [
+            {"name", "Senn", nil},
+            {"people", "human", nil},
+            {"class", "none", nil},
+            {"origin", "miner", nil}
+          ],
+          :gm
+        )
 
-      note = Prompt.note(%{turns_left: 0, slip: @slip, agreed: agreed})
+      note =
+        Prompt.note(%{
+          turns_left: 0,
+          slip: @slip,
+          parts: parts,
+          canon: WorldCanon.load("tin_valley")
+        })
+
       assert note =~ "LAST line: fold it in; the page is full"
       refute note =~ "you must accept now"
     end
@@ -444,19 +454,20 @@ defmodule TalesForge.CreationGmLLMTest do
 
     assert String.length(c.slip.appearance) <= 300
     assert c.slip.personality == "Wary."
-    assert c.agreed.appearance == c.slip.appearance
   end
 
-  test "a later live reply with null people keeps the agreed one", %{draft: draft} do
+  test "a later live reply with null people keeps the people part", %{draft: draft} do
     stub_replies([reply(%{}), reply(%{"people" => nil, "appearance" => "A green cloak."})])
 
-    c = Conversation.answer(conversation(), adapter: LLMAdapter, draft_id: draft)
-    {:ok, c} = Conversation.player_says(c, "I wear a green cloak.")
-    c = Conversation.answer(c, adapter: LLMAdapter, draft_id: draft)
+    d = %{TalesForge.CharacterCreation.new("tin_valley") | conversation: conversation()}
+    d = Turn.answer(d, adapter: LLMAdapter, draft_id: draft)
+    {:ok, d} = Turn.said(d, "I wear a green cloak.")
+    d = Turn.answer(d, adapter: LLMAdapter, draft_id: draft)
 
-    assert c.agreed.people_id == "dwarf" and c.agreed.appearance == "A green cloak."
+    assert Parts.value(d.parts, "people") == "dwarf"
+    assert d.conversation.slip.appearance == "A green cloak."
 
-    # The second request told the GM what was agreed.
+    # The second request told the GM what the parts hold.
     assert_received {:request, _first}
     assert_received {:request, second}
     note = second["messages"] |> List.last() |> Map.fetch!("content")

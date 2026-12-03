@@ -2,12 +2,13 @@ defmodule TalesForge.CharacterCreation.PartsTest do
   use ExUnit.Case, async: true
 
   alias TalesForge.CharacterCreation.{Draft, Parts, Proposal}
+  alias TalesForge.CharacterCreation.Parts.Part
   alias TalesForge.CharacterCreation.Conversation
   alias TalesForge.CharacterDrafts.Term
 
   doctest Parts
 
-  describe "put/5, the only writer" do
+  describe "put/3, the only writer" do
     test "the GM never replaces a part the player or a tweak set" do
       for owner <- [:player, :tweak] do
         {:ok, parts} = Parts.put(%{}, {"origin", "miner", nil}, owner)
@@ -23,7 +24,7 @@ defmodule TalesForge.CharacterCreation.PartsTest do
       {:ok, parts} =
         Parts.put(parts, {"class", "warrior", "warhammer warrior"}, {:player, 1})
 
-      assert parts["class"] == %{
+      assert parts["class"] == %Part{
                value: "warrior",
                set_by: :player,
                words: "warhammer warrior",
@@ -98,7 +99,8 @@ defmodule TalesForge.CharacterCreation.PartsTest do
       leanings: %{"wis" => :strong}
     }
 
-    talk = %{Conversation.new("tin_valley") | agreed: agreed}
+    # A conversation as it was stored before this version: with an `agreed` key.
+    talk = Map.put(Conversation.new("tin_valley"), :agreed, agreed)
 
     old =
       Map.delete(%Draft{adventure_id: "tin_valley", seed_key: "k", conversation: talk}, :parts)
@@ -107,5 +109,36 @@ defmodule TalesForge.CharacterCreation.PartsTest do
     assert Parts.ready?(draft.parts)
     assert draft.parts["origin"].set_by == :gm
     assert Parts.leanings(draft.parts) == %{"wis" => :strong}
+    assert Parts.value(draft.parts, "paragraph") == "p"
+    refute Map.has_key?(draft.conversation, :agreed)
+    assert %Part{value: "miner"} = draft.parts["origin"]
+  end
+
+  test "parts stored as plain maps (#729 drafts) open as Part structs, and Begin still works" do
+    plain = %{
+      "name" => %{value: "Torv", set_by: :player, words: "Torv", turn: 1},
+      "people" => %{value: "dwarf", set_by: :player, words: "dwarven", turn: 1},
+      "class" => %{value: "warrior", set_by: :player, words: nil, turn: 1},
+      "origin" => %{value: "miner", set_by: :player, words: "ex-miner", turn: 2}
+    }
+
+    {:ok, talk} = Conversation.player_says(Conversation.new("tin_valley"), "A dwarf.")
+    old = %Draft{adventure_id: "tin_valley", seed_key: "k", conversation: talk, parts: plain}
+    {:ok, draft} = Term.open(:erlang.term_to_binary(old), "tin_valley")
+
+    assert draft.parts["origin"] == %Part{
+             value: "miner",
+             set_by: :player,
+             words: "ex-miner",
+             turn: 2
+           }
+
+    assert Enum.all?(Map.values(draft.parts), &is_struct(&1, Part))
+    assert Parts.ready?(draft.parts)
+  end
+
+  test "Agreed is gone: the parts are the only state, and a conversation has no agreed key" do
+    refute Code.ensure_loaded?(TalesForge.CharacterCreation.Agreed)
+    refute Map.has_key?(Conversation.new("tin_valley"), :agreed)
   end
 end
