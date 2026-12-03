@@ -207,7 +207,7 @@ defmodule TalesForgeWeb.PlayLiveManuscriptTest do
       end
     end
 
-    test "on, the sheet has Character then Visuals, stats, and no empty later tabs", %{
+    test "on, the sheet has Character, Visuals then Bookmarks, stats, and no Memories tab", %{
       conn: conn,
       session: session
     } do
@@ -224,9 +224,8 @@ defmodule TalesForgeWeb.PlayLiveManuscriptTest do
           |> Regex.scan(page)
           |> Enum.map(&List.last/1)
 
-        assert tabs == ["character", "visuals"]
+        assert tabs == ["character", "visuals", "bookmarks"]
         refute page =~ "Memories"
-        refute page =~ "Bookmarks"
         assert page =~ ~s(id="character-stats")
         assert page =~ "STR"
         # The in-flow Visuals and Character of the flag-off page are gone:

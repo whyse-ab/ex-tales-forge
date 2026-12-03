@@ -87,11 +87,14 @@ defmodule TalesForgeWeb.PlaySheet do
             this.apply()
             tabs[next].focus()
           }
+          this.onClose = () => { this.open = false; this.apply() }
+          this.el.addEventListener("ms:close-sheet", this.onClose)
           this.el.addEventListener("click", this.onClick)
           this.el.addEventListener("keydown", this.onKey)
         },
         updated() { this.apply() },
         destroyed() {
+          this.el.removeEventListener("ms:close-sheet", this.onClose)
           this.el.removeEventListener("click", this.onClick)
           this.el.removeEventListener("keydown", this.onKey)
         },

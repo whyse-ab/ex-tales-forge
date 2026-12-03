@@ -6,6 +6,7 @@ defmodule TalesForgeWeb.PlayComponents do
   alias TalesForge.Game.PlayPanel
   alias TalesForgeWeb.PlayLive.GmReveal
   alias TalesForgeWeb.PlayPeople
+  import TalesForgeWeb.PlayBookmarks, only: [mark_button: 1]
   import TalesForgeWeb.PlayPeople, only: [present_people: 1]
 
   attr :session_id, :string, required: true
@@ -130,6 +131,7 @@ defmodule TalesForgeWeb.PlayComponents do
               >
                 {Map.get(entry, :roll)}
               </p>
+              <.mark_button :if={@ui_manuscript} entry={entry} />
             </div>
           </div>
 

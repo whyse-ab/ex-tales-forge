@@ -273,19 +273,24 @@ defmodule TalesForge.GameSessions do
         [
           {turn.inserted_at,
            %{id: "#{turn.id}-player", role: "player", text: turn.player_action}},
-          {turn.inserted_at,
-           %{
-             id: "#{turn.id}-gm",
-             role: "gm",
-             text: turn.narrative || "",
-             roll: TalesForge.Game.RollLine.text(turn.mechanical_resolution)
-           }}
+          {turn.inserted_at, gm_entry(turn)}
         ] ++ thought_rows(turn, thoughts?)
       end)
 
     (scene_rows ++ turn_rows)
     |> Enum.sort_by(fn {inserted_at, _} -> inserted_at end, DateTime)
     |> Enum.map(fn {_inserted_at, entry} -> entry end)
+  end
+
+  @doc "The story entry of a turn's GM narrative (`entries-<turn_id>-gm` on the page)."
+  @spec gm_entry(TalesForge.Schemas.Turn.t()) :: map()
+  def gm_entry(turn) do
+    %{
+      id: "#{turn.id}-gm",
+      role: "gm",
+      text: turn.narrative || "",
+      roll: TalesForge.Game.RollLine.text(turn.mechanical_resolution)
+    }
   end
 
   # Board card 845b6b15: a stored thought follows its GM entry (flag on only).
