@@ -257,8 +257,6 @@ defmodule TalesForge.GameSessions do
 
   @doc "What the play page shows as the story so far. Needs `:turns` and `:scenes` preloaded."
   def transcript(%GameSession{} = session) do
-    thoughts? = TalesForge.GameCharacter.Thought.visible?()
-
     scene_rows =
       Enum.map(session.scenes, fn scene ->
         {scene.inserted_at, SceneProcessor.build_entry(scene)}
@@ -272,7 +270,7 @@ defmodule TalesForge.GameSessions do
           {turn.inserted_at,
            %{id: "#{turn.id}-player", role: "player", text: turn.player_action}},
           {turn.inserted_at, gm_entry(turn)}
-        ] ++ thought_rows(turn, thoughts?)
+        ] ++ thought_rows(turn)
       end)
 
     (scene_rows ++ turn_rows)
@@ -292,10 +290,10 @@ defmodule TalesForge.GameSessions do
   end
 
   # Board card 845b6b15: a stored thought follows its GM entry (flag on only).
-  defp thought_rows(%{thought: %{"text" => text} = thought} = turn, true) when is_binary(text),
+  defp thought_rows(%{thought: %{"text" => text} = thought} = turn) when is_binary(text),
     do: [{turn.inserted_at, TalesForge.GameCharacter.Thought.entry(turn.id, thought)}]
 
-  defp thought_rows(_turn, _visible), do: []
+  defp thought_rows(_turn), do: []
 
   defp resolve_and_enqueue(%GameSession{} = session, raw_action, opts) do
     req = %TurnRequest{session: session, raw_action: raw_action, opts: opts}

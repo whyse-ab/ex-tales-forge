@@ -8,7 +8,7 @@ defmodule TalesForge.ConfigFlagsTest do
   alias TalesForge.Config
 
   @keys ~w(INN_WORLD WORLD_ANTAGONIST
-           CHARACTER_MEMORY NPC_REACTIONS)
+           NPC_REACTIONS)
 
   setup do
     previous = for key <- @keys, into: %{}, do: {key, System.get_env(key)}
@@ -36,15 +36,6 @@ defmodule TalesForge.ConfigFlagsTest do
     assert Config.world_antagonist?()
     System.put_env("WORLD_ANTAGONIST", "off")
     refute Config.world_antagonist?()
-  end
-
-  test "CHARACTER_MEMORY defaults to on" do
-    unset("CHARACTER_MEMORY")
-    assert Config.character_memory() == :on
-    System.put_env("CHARACTER_MEMORY", "shadow")
-    assert Config.character_memory() == :shadow
-    System.put_env("CHARACTER_MEMORY", "off")
-    assert Config.character_memory() == :off
   end
 
   test "other flags still default off via on?/1" do

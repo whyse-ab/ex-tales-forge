@@ -73,5 +73,5 @@ Out of scope for this plan: C1 prologue creation, the “Build by the numbers”
 Open questions:
 
 - Dice: the mockup hides the roll behind a ✶ mark. Today `RollLine.text/1` always sits under the GM entry, and there is no hide-dice player setting. Decide in slice 2 whether the flag shows ✶ instead, with the numbers still available from `mechanical_resolution`.
-- Should Memories later show non-secret `character_memories` if Fredrik turns `CHARACTER_MEMORY` on in prod, or does it need its own player-facing store?
+- Should Memories later show non-secret `character_memories` (character memory has been on for everyone since 3 Dec 2026), or does it need its own player-facing store?
 - ~~Who may turn `UI_MANUSCRIPT` on in prod~~ History: answered. Fredrik retired the flag on 3 Dec 2026 and the skin is on for everyone.

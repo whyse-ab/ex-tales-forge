@@ -30,17 +30,12 @@ defmodule TalesForge.GameCharacter.ThoughtTest do
 
   @rest [%{"kind" => "time.passed", "location_id" => "inn", "payload" => %{"delta_ticks" => 40}}]
 
-  test "off makes no call", %{session: session} do
-    assert Thought.for_turn(moment(session, @rest, %{}, 1, :off)) == nil
-    refute Repo.exists?(AICall)
-  end
-
   test "a sleep trigger gives a sleep thought, logged as purpose thought", %{
     session: session,
     pc: pc
   } do
     remember!(pc, "inn", 1.0)
-    thought = Thought.for_turn(moment(session, @rest, %{"location_id" => "inn"}, 1, :shadow))
+    thought = Thought.for_turn(moment(session, @rest, %{"location_id" => "inn"}, 1))
     assert thought["trigger"] == "sleep"
     refute Map.has_key?(thought, "about_name")
     assert String.length(thought["text"]) <= 220
@@ -56,7 +51,7 @@ defmodule TalesForge.GameCharacter.ThoughtTest do
     remember!(pc, npc.slug, 1.0)
     world = %{"location_id" => "inn", "present_npcs" => [npc.slug]}
 
-    thought = Thought.for_turn(moment(session, @rest, world, 1, :on))
+    thought = Thought.for_turn(moment(session, @rest, world, 1))
     assert thought["trigger"] == "person"
     assert thought["about_name"] == npc.name
 
@@ -68,12 +63,12 @@ defmodule TalesForge.GameCharacter.ThoughtTest do
       thought: thought
     })
 
-    assert Thought.for_turn(moment(session, [], world, 2, :on)) == nil
-    assert Thought.for_turn(moment(session, @rest, world, 2, :on))["trigger"] == "sleep"
+    assert Thought.for_turn(moment(session, [], world, 2)) == nil
+    assert Thought.for_turn(moment(session, @rest, world, 2))["trigger"] == "sleep"
   end
 
   test "no memory, no thought", %{session: session} do
-    assert Thought.for_turn(moment(session, @rest, %{}, 1, :on)) == nil
+    assert Thought.for_turn(moment(session, @rest, %{}, 1)) == nil
   end
 
   test "a long text is cut to 220 characters" do
@@ -81,7 +76,7 @@ defmodule TalesForge.GameCharacter.ThoughtTest do
     assert String.length(Thought.clean(long)) <= 220
   end
 
-  test "the transcript shows a stored thought after its GM entry only with the flag on", %{
+  test "the transcript shows a stored thought after its GM entry", %{
     session: session
   } do
     Repo.insert!(%Turn{
@@ -92,31 +87,18 @@ defmodule TalesForge.GameCharacter.ThoughtTest do
       thought: %{"text" => "The day sits softly with me.", "trigger" => "sleep"}
     })
 
-    old = System.get_env("CHARACTER_MEMORY")
-
-    on_exit(fn ->
-      if old,
-        do: System.put_env("CHARACTER_MEMORY", old),
-        else: System.delete_env("CHARACTER_MEMORY")
-    end)
-
     load = fn -> session.id |> GameSessions.get_session!() |> Repo.preload([:turns, :scenes]) end
 
-    System.put_env("CHARACTER_MEMORY", "on")
     roles = load.() |> GameSessions.transcript() |> Enum.map(& &1.role)
     assert Enum.take(roles, -3) == ["player", "gm", "thought"]
-
-    System.put_env("CHARACTER_MEMORY", "shadow")
-    refute "thought" in (load.() |> GameSessions.transcript() |> Enum.map(& &1.role))
   end
 
-  defp moment(session, events, world, turn_number, mode),
+  defp moment(session, events, world, turn_number),
     do: %Moment{
       session_id: session.id,
       actor: get_in(session.world_state, ["character", "id"]),
       events: events,
       world: world,
-      turn_number: turn_number,
-      mode: mode
+      turn_number: turn_number
     }
 end

@@ -24,10 +24,6 @@ defmodule TalesForge.GameCharacter.MemoryLogTest do
     assert MemoryLog.scene_end([short]) == nil
   end
 
-  test "off mode writes nothing" do
-    assert MemoryLog.on_turn(%Moment{session_id: Ecto.UUID.generate(), mode: :off}) == :ok
-  end
-
   test "scene end writes short-term rows once, and recall finds them by association" do
     {:ok, session} = GameSessions.create_session(%{name: "Mem", adventure_id: "tin_valley"})
     [pc | _] = Store.list_for_session(session.id) |> Enum.filter(&(&1.controller != "gm"))
@@ -43,7 +39,7 @@ defmodule TalesForge.GameCharacter.MemoryLogTest do
     })
 
     travel = [%{"kind" => "player.travel", "payload" => %{"from" => "inn", "to" => "square"}}]
-    moment = %Moment{session_id: session.id, events: travel, mode: :shadow, actor: pc.slug}
+    moment = %Moment{session_id: session.id, events: travel, actor: pc.slug}
     assert :ok = MemoryLog.on_turn(moment)
     assert :ok = MemoryLog.on_turn(moment)
 
@@ -86,7 +82,6 @@ defmodule TalesForge.GameCharacter.MemoryLogTest do
              MemoryLog.on_turn(%Moment{
                session_id: session.id,
                events: travel,
-               mode: :shadow,
                actor: actor.slug
              })
 

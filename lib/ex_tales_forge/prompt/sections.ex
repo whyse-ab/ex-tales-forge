@@ -476,8 +476,8 @@ end
 defmodule TalesForge.Prompt.Sections.CharacterMemory do
   @moduledoc """
   What the present NPCs recall from earlier scenes, by association
-  (`TalesForge.GameCharacter.MemoryLog`, board card fc3c9371). Only with
-  CHARACTER_MEMORY=on.
+  (`TalesForge.GameCharacter.MemoryLog`, board card fc3c9371). Renders
+  nothing when no one present recalls anything.
   """
   use TalesForge.Prompt.Section, id: :character_memory, slot: :turn
 
