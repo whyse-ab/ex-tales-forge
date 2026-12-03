@@ -16,8 +16,8 @@ defmodule TalesForge.CharacterCreation.Proposal do
   adventure's `TalesForge.Game.WorldCanon`, an `accept` that is not complete
   and a `refuse` without an alternative from the canon. `swap` and `lean` are
   reserved for the sealed page; they are checked here and not used yet.
-  `TalesForge.CharacterCreation.Derive` (a later slice) turns a proposal into
-  stats, skills and OCEAN.
+  `TalesForge.CharacterCreation.Derive` turns the agreed ids into stats,
+  skills and OCEAN.
   """
 
   alias TalesForge.Game.WorldCanon
@@ -91,6 +91,7 @@ defmodule TalesForge.CharacterCreation.Proposal do
   def reason_tag({:numeric_key, key}), do: "numeric_key:#{key}"
   def reason_tag({:unknown_key, key}), do: "unknown_key:#{key}"
   def reason_tag({:unknown_id, kind, _id}), do: "unknown_id:#{kind}"
+  def reason_tag({:adapter_error, {:spend_cap, kind}}), do: "spend_cap:#{kind}"
   def reason_tag({:adapter_error, _reason}), do: "adapter_error"
   def reason_tag(reason) when is_atom(reason), do: Atom.to_string(reason)
   def reason_tag(_other), do: "unknown"
@@ -204,7 +205,7 @@ defmodule TalesForge.CharacterCreation.Proposal do
   end
 
   defp check(%__MODULE__{move: :accept} = p) do
-    if Enum.all?([p.people_id, p.class_id, p.origin_id, p.line, p.paragraph], & &1),
+    if Enum.all?([p.name, p.people_id, p.class_id, p.origin_id, p.line, p.paragraph], & &1),
       do: {:ok, p},
       else: {:error, :incomplete_accept}
   end

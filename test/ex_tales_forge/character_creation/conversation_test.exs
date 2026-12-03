@@ -138,12 +138,48 @@ defmodule TalesForge.CharacterCreation.ConversationTest do
     end
 
     test "the stub gives the same reply for the same input" do
-      c = Conversation.new("crossroads_ledger") |> say!("Hi") |> say!("An elf, a scholar.")
+      c =
+        Conversation.new("crossroads_ledger")
+        |> say!("Hi")
+        |> say!("An elf, a scholar. Call me Sela.")
+
       request = %{turns: c.turns, canon: TalesForge.Game.WorldCanon.load("crossroads_ledger")}
       assert StubAdapter.propose(request) == StubAdapter.propose(request)
 
-      assert {:ok, %{"people" => "elf", "origin" => "scholar", "name" => nil}} =
+      assert {:ok, %{"people" => "elf", "origin" => "scholar", "name" => "Sela"}} =
                StubAdapter.propose(request)
+    end
+
+    test "the stub asks for a name instead of accepting without one" do
+      c = Conversation.new("tin_valley") |> say!("Hi") |> say!("An elf, a scholar.")
+      request = %{turns: c.turns, canon: TalesForge.Game.WorldCanon.load("tin_valley")}
+
+      assert {:ok, %{"move" => "ask", "say" => "What name shall I write" <> _}} =
+               StubAdapter.propose(request)
+    end
+  end
+
+  describe "a spend cap" do
+    test "is not retried: the GM rests, the player's line stays, one call was made" do
+      CreationGmStub.install([{:error, {:spend_cap, :draft}}, CreationGmStub.accept()])
+      c = Conversation.new("tin_valley") |> say!("Hello")
+
+      log =
+        capture_log(fn ->
+          send(
+            self(),
+            {:answered, Conversation.answer(c, adapter: CreationGmStub, draft_id: "d-1")}
+          )
+        end)
+
+      assert log =~ "reason=spend_cap:draft draft=d-1 try=1"
+      refute log =~ "try=2"
+      assert_received {:answered, %Conversation{turns: turns, agreed: nil, slip: slip}}
+      assert {:player, "Hello"} in turns
+      assert {:gm, "The Game Master is resting" <> _} = List.last(turns)
+      assert slip == Conversation.new("tin_valley").slip
+      assert_received {:creation_gm_request, _}
+      refute_received {:creation_gm_request, _}
     end
   end
 

@@ -1,27 +1,28 @@
 defmodule TalesForgeWeb.CreationLive do
   @moduledoc """
-  The new character creation flow (docs/ui-suggestions/2026-12-03-character-
-  creation, slice 2b): the narrator prologue, then a conversation with the GM
-  and the slip pinned beside it, on the play layout (`Layouts.play/1`).
+  Character creation at `/new/:adventure` (docs/ui-suggestions/2026-12-03-
+  character-creation, slice 2c): the narrator prologue, then a conversation
+  with the GM and the slip pinned beside it, on the play layout
+  (`Layouts.play/1`). When the GM agrees, "Begin the tale" makes the character
+  with `TalesForge.CharacterCreation.Derive` and opens the game
+  (`TalesForge.CharacterCreation.Begin`).
 
-  This is a preview. It is routed only where config `:creation_preview_routes`
-  is true (dev and test, see `TalesForgeWeb.Router`); `/new/:adventure` is
-  still `TalesForgeWeb.CreateCharacterLive`. The GM is the adapter in config
-  `:creation_gm_adapter` (default: canned turns, no model).
+  The GM is the adapter in config `:creation_gm_adapter` (default: the live
+  `TalesForge.CharacterCreation.Conversation.LLMAdapter`; tests use the canned
+  stub). The old step-by-step form is `TalesForgeWeb.CreateCharacterLive`, now
+  routed only in dev and test until slice 4 deletes it.
 
   The draft (`TalesForge.CharacterDrafts`) is saved when the player's line is
   stored, before the GM is asked, so a reload or a failed answer keeps the
-  player's last line. The GM runs in `start_async/3`, so a live model needs no
-  change here. Beginning the tale and the sealed page come in a later slice.
+  player's last line. The GM runs in `start_async/3`. A conversation that ends
+  without agreement (8 lines, or nothing usable) offers "Begin again", which
+  drops the draft and starts a new one.
   """
   use TalesForgeWeb, :live_view
 
-  alias TalesForge.CharacterCreation, as: CC
   alias TalesForge.CharacterCreation.Conversation
-  alias TalesForge.CharacterCreation.Conversation.StubAdapter
-  alias TalesForge.CharacterDrafts
   alias TalesForge.Game.Adventures
-  alias TalesForge.Game.Prologue
+  alias TalesForgeWeb.CreationLive.Flow
   alias TalesForgeWeb.CreationPrologue
   alias TalesForgeWeb.CreationSlip
 
@@ -29,41 +30,10 @@ defmodule TalesForgeWeb.CreationLive do
   def mount(%{"adventure" => id}, _session, socket) do
     case Adventures.fetch(id) do
       {:ok, %Adventures{title: title}} ->
-        {:ok, assign_creation(socket, id, title)}
+        {:ok, Flow.init(socket, id, title)}
 
       :error ->
         {:ok, socket |> put_flash(:error, "Unknown adventure.") |> push_navigate(to: ~p"/")}
-    end
-  end
-
-  defp assign_creation(socket, id, title) do
-    owner = socket.assigns[:admin_github_login] || socket.assigns[:admin_email]
-    draft = (owner && CharacterDrafts.get(owner, id)) || CC.new(id)
-    conversation = draft.conversation || Conversation.new(id)
-
-    socket
-    |> assign(:page_title, "A new tale · #{title}")
-    |> assign(:adventure, id)
-    |> assign(:adventure_name, title)
-    |> assign(:owner, owner)
-    |> assign(:draft, draft)
-    |> assign(:conversation, conversation)
-    |> assign(:prologue, prologue(id))
-    |> assign(:stage, stage(id, conversation))
-    |> assign(:slip_open, false)
-    |> assign(:thinking, false)
-  end
-
-  # A new player reads the prologue first; one who is already talking does not.
-  defp stage(id, %Conversation{player_turns: 0}),
-    do: if(Prologue.fetch(id) == :none, do: :talk, else: :prologue)
-
-  defp stage(_id, _conversation), do: :talk
-
-  defp prologue(id) do
-    case Prologue.fetch(id) do
-      {:ok, prologue} -> prologue
-      :none -> nil
     end
   end
 
@@ -73,43 +43,22 @@ defmodule TalesForgeWeb.CreationLive do
   def handle_event("toggle_slip", _params, socket),
     do: {:noreply, update(socket, :slip_open, &(not &1))}
 
-  def handle_event("say", %{"line" => text}, %{assigns: %{thinking: false}} = socket) do
-    case Conversation.player_says(socket.assigns.conversation, text) do
-      {:ok, conversation} -> {:noreply, ask_gm(socket, conversation)}
-      {:error, _reason} -> {:noreply, socket}
-    end
-  end
+  def handle_event("say", %{"line" => text}, %{assigns: %{thinking: false}} = socket),
+    do: {:noreply, Flow.say(socket, text)}
 
-  def handle_event("say", _params, socket), do: {:noreply, socket}
+  def handle_event("begin", _params, %{assigns: %{beginning: false}} = socket),
+    do: {:noreply, Flow.begin(socket)}
+
+  def handle_event("again", _params, %{assigns: %{thinking: false}} = socket),
+    do: {:noreply, Flow.again(socket)}
+
+  def handle_event(_event, _params, socket), do: {:noreply, socket}
 
   @impl true
   def handle_async(:gm, {:ok, conversation}, socket),
-    do: {:noreply, socket |> assign(:thinking, false) |> keep(conversation)}
+    do: {:noreply, Flow.answered(socket, conversation)}
 
-  def handle_async(:gm, {:exit, _reason}, socket) do
-    conversation = Conversation.apologise(socket.assigns.conversation)
-    {:noreply, socket |> assign(:thinking, false) |> keep(conversation)}
-  end
-
-  # Saves the player's line first, then asks the GM in the background.
-  defp ask_gm(socket, conversation) do
-    socket = keep(socket, conversation)
-    owner = socket.assigns.owner
-    draft_id = owner && CharacterDrafts.id(owner, socket.assigns.adventure)
-    opts = [adapter: adapter(), draft_id: draft_id]
-
-    socket
-    |> assign(:thinking, true)
-    |> start_async(:gm, fn -> Conversation.answer(conversation, opts) end)
-  end
-
-  defp keep(socket, conversation) do
-    draft = %{socket.assigns.draft | conversation: conversation}
-    if socket.assigns.owner, do: CharacterDrafts.put(socket.assigns.owner, draft)
-    assign(socket, draft: draft, conversation: conversation)
-  end
-
-  defp adapter, do: Application.get_env(:ex_tales_forge, :creation_gm_adapter, StubAdapter)
+  def handle_async(:gm, {:exit, _reason}, socket), do: {:noreply, Flow.failed(socket)}
 
   @impl true
   def render(assigns) do
@@ -153,14 +102,26 @@ defmodule TalesForgeWeb.CreationLive do
           <article :if={@conversation.agreed} id="creation-agreed" class="ms-creation-agreed">
             <p class="play-label">The tale as agreed</p>
             <p class="play-narrative-body">{@conversation.agreed.paragraph}</p>
+            <button
+              type="button"
+              id="creation-begin"
+              class="ms-creation-begin"
+              phx-click="begin"
+              disabled={@beginning}
+            >
+              Begin the tale
+            </button>
           </article>
-          <p
+          <div
             :if={Conversation.closed?(@conversation) and is_nil(@conversation.agreed)}
             id="creation-closed"
-            class="ms-creation-note"
+            class="space-y-2"
           >
-            The GM has heard all it will hear for now.
-          </p>
+            <p class="ms-creation-note">The GM has heard all it will hear for now.</p>
+            <button type="button" id="creation-again" class="ms-creation-begin" phx-click="again">
+              Begin again
+            </button>
+          </div>
         </div>
 
         <CreationSlip.slip slip={@conversation.slip} open={@slip_open} />

@@ -1,9 +1,10 @@
 defmodule TalesForge.CharacterCreation.Conversation.Adapter do
   @moduledoc """
   The creation GM behind `TalesForge.CharacterCreation.Conversation`. The
-  default is `TalesForge.CharacterCreation.Conversation.StubAdapter` (canned
-  turns, no model). A live adapter (purpose `creation_gm`) comes in a later
-  slice; config `:ex_tales_forge, :creation_gm_adapter` picks the module.
+  default is `TalesForge.CharacterCreation.Conversation.LLMAdapter` (the live
+  GM, purpose `creation_gm`). Tests use
+  `TalesForge.CharacterCreation.Conversation.StubAdapter` (canned turns, no
+  model); config `:ex_tales_forge, :creation_gm_adapter` picks the module.
 
   `request` is a map with `:adventure_id`, `:draft_id` (the id of the stored
   draft row, for tagging the LLM rows and for the spend cap; `nil` when the

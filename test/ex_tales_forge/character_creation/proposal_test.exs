@@ -38,8 +38,15 @@ defmodule TalesForge.CharacterCreation.ProposalTest do
   end
 
   test "text is trimmed and an empty field is nil", %{canon: canon} do
-    reply = CreationGmStub.accept(%{"say" => "  Aye.  ", "name" => "   "})
+    reply = Map.merge(CreationGmStub.ask(), %{"say" => "  Aye.  ", "name" => "   "})
     assert {:ok, %Proposal{say: "Aye.", name: nil}} = Proposal.parse(reply, canon)
+  end
+
+  test "an accept needs a name; a nameless accept is rejected", %{canon: canon} do
+    for name <- [nil, "", "   "] do
+      reply = CreationGmStub.accept(%{"name" => name})
+      assert Proposal.parse(reply, canon) == {:error, :incomplete_accept}
+    end
   end
 
   describe "rejections" do

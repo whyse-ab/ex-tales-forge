@@ -11,7 +11,7 @@ defmodule TalesForgeWeb.CreationLiveTest do
   alias TalesForgeWeb.CreateCharacterLive
   alias TalesForgeWeb.CreationLive
 
-  @path "/dev/creation/tin_valley"
+  @path "/new/tin_valley"
 
   setup %{conn: conn}, do: {:ok, conn: log_in_admin(conn)}
 
@@ -43,7 +43,7 @@ defmodule TalesForgeWeb.CreationLiveTest do
     end
 
     test "Crossroads has its own prologue", %{conn: conn} do
-      {:ok, _view, html} = live(conn, "/dev/creation/crossroads_ledger")
+      {:ok, _view, html} = live(conn, "/new/crossroads_ledger")
       assert html =~ "Crossroads Hamlet"
       assert html =~ "The Weary Pilgrim"
     end
@@ -175,7 +175,7 @@ defmodule TalesForgeWeb.CreationLiveTest do
   end
 
   test "an unknown adventure goes home with a flash", %{conn: conn} do
-    assert {:error, {:live_redirect, %{to: "/", flash: _}}} = live(conn, "/dev/creation/zz_none")
+    assert {:error, {:live_redirect, %{to: "/", flash: _}}} = live(conn, "/new/zz_none")
   end
 
   test "the page needs a signed-in team member" do
@@ -183,31 +183,36 @@ defmodule TalesForgeWeb.CreationLiveTest do
     assert redirected_to(conn) =~ "/admin/login"
   end
 
-  describe "the route is only for dev and test" do
-    test "it is routed here, and /new/:adventure is still the old form" do
-      assert %{plug: Phoenix.LiveView.Plug, phoenix_live_view: {CreationLive, _, _, _}} =
-               Phoenix.Router.route_info(TalesForgeWeb.Router, "GET", @path, "")
+  describe "the routes" do
+    test "/new/:adventure is the new conversation; the old form is the dev route" do
+      assert %{phoenix_live_view: {CreationLive, _, _, _}} =
+               Phoenix.Router.route_info(TalesForgeWeb.Router, "GET", "/new/tin_valley", "")
 
       assert %{phoenix_live_view: {CreateCharacterLive, _, _, _}} =
-               Phoenix.Router.route_info(TalesForgeWeb.Router, "GET", "/new/tin_valley", "")
+               Phoenix.Router.route_info(
+                 TalesForgeWeb.Router,
+                 "GET",
+                 "/dev/classic/new/tin_valley",
+                 ""
+               )
     end
 
-    test "only config/dev.exs and config/test.exs turn it on" do
+    test "the old form's route is compiled only where config turns it on (dev and test)" do
       root = Path.expand("../..", __DIR__)
 
       configs =
         for file <- Path.wildcard(Path.join(root, "config/*.exs")),
-            File.read!(file) =~ "creation_preview_routes",
+            File.read!(file) =~ "classic_creation_routes",
             do: Path.basename(file)
 
       assert Enum.sort(configs) == ["dev.exs", "test.exs"]
-    end
 
-    test "the router compiles it only when the config is true" do
-      router = Path.expand("../../lib/ex_tales_forge_web/router.ex", __DIR__) |> File.read!()
+      router = File.read!(Path.join(root, "lib/ex_tales_forge_web/router.ex"))
 
       assert router =~
-               "if Application.compile_env(:ex_tales_forge, :creation_preview_routes, false) do"
+               "if Application.compile_env(:ex_tales_forge, :classic_creation_routes, false) do"
+
+      refute router =~ "creation_preview_routes"
     end
   end
 end

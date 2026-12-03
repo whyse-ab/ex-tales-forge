@@ -14,7 +14,7 @@ defmodule TalesForgeWeb.CreateCharacterLiveTest do
 
   test "the screen needs a signed-in team member" do
     for conn <- [build_conn(), log_in_non_member(build_conn())] do
-      assert redirected_to(get(conn, ~p"/new/tin_valley")) =~ "/admin/login"
+      assert redirected_to(get(conn, ~p"/dev/classic/new/tin_valley")) =~ "/admin/login"
     end
   end
 
@@ -46,7 +46,7 @@ defmodule TalesForgeWeb.CreateCharacterLiveTest do
 
   describe "the happy path" do
     test "race, class, stats, race bonus, name, then a game with that character", %{conn: conn} do
-      {:ok, view, html} = live(conn, ~p"/new/tin_valley")
+      {:ok, view, html} = live(conn, ~p"/dev/classic/new/tin_valley")
 
       assert html =~ "Create your character"
       assert html =~ "Your first character is free"
@@ -126,7 +126,7 @@ defmodule TalesForgeWeb.CreateCharacterLiveTest do
     end
 
     test "Crossroads Hamlet works the same way", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/new/crossroads_ledger")
+      {:ok, view, _html} = live(conn, ~p"/dev/classic/new/crossroads_ledger")
       view |> element("#class-warrior") |> render_click()
       view |> to_stats() |> to_name()
       view |> element("#name-form") |> render_submit(%{"name" => "Brann"})
@@ -139,7 +139,7 @@ defmodule TalesForgeWeb.CreateCharacterLiveTest do
 
   describe "the point buy" do
     test "points left update live and the buttons stop at the limits", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/new/tin_valley")
+      {:ok, view, _html} = live(conn, ~p"/dev/classic/new/tin_valley")
       to_stats(view)
 
       # no class: 12s across, 72 of 75
@@ -158,7 +158,7 @@ defmodule TalesForgeWeb.CreateCharacterLiveTest do
     end
 
     test "a race bonus past 18 is shown inline and blocks the next step", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/new/tin_valley")
+      {:ok, view, _html} = live(conn, ~p"/dev/classic/new/tin_valley")
       view |> element("#race-elf") |> render_click()
       to_stats(view)
 
@@ -179,7 +179,7 @@ defmodule TalesForgeWeb.CreateCharacterLiveTest do
     end
 
     test "a stat can't go below 3 even if the event is forced", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/new/tin_valley")
+      {:ok, view, _html} = live(conn, ~p"/dev/classic/new/tin_valley")
       to_stats(view)
       html = render_click(view, "stat", %{"stat" => "STR", "delta" => "-10"})
       assert html =~ "STR must be a whole number from 3 to 18"
@@ -189,7 +189,7 @@ defmodule TalesForgeWeb.CreateCharacterLiveTest do
 
   describe "racial bonuses" do
     test "Human picks any two stats; a new pick replaces the oldest", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/new/tin_valley")
+      {:ok, view, _html} = live(conn, ~p"/dev/classic/new/tin_valley")
       to_stats(view)
 
       assert view |> element("#race-bonus") |> render() =~ "+1 to any 2 stats"
@@ -204,7 +204,7 @@ defmodule TalesForgeWeb.CreateCharacterLiveTest do
     end
 
     test "a race without a choice shows its fixed modifiers and no picker", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/new/tin_valley")
+      {:ok, view, _html} = live(conn, ~p"/dev/classic/new/tin_valley")
       view |> element("#race-dwarf") |> render_click()
       to_stats(view)
 
@@ -217,7 +217,7 @@ defmodule TalesForgeWeb.CreateCharacterLiveTest do
 
   describe "past occupation and skills" do
     setup %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/new/tin_valley")
+      {:ok, view, _html} = live(conn, ~p"/dev/classic/new/tin_valley")
       view |> element("#class-warrior") |> render_click()
       %{view: view}
     end
@@ -258,7 +258,7 @@ defmodule TalesForgeWeb.CreateCharacterLiveTest do
 
     test "too few skills are shown inline and block the name step", %{conn: conn} do
       # no class, laborer: Climbing 2, Unarmed Combat 2, Survival 1 are free
-      {:ok, view, _html} = live(conn, ~p"/new/tin_valley")
+      {:ok, view, _html} = live(conn, ~p"/dev/classic/new/tin_valley")
       view |> to_stats() |> element("#next-skills") |> render_click()
 
       for %{id: skill} <- TalesForge.CharacterCreation.options("tin_valley").skill_list,
@@ -288,7 +288,7 @@ defmodule TalesForgeWeb.CreateCharacterLiveTest do
 
   describe "the name" do
     setup %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/new/tin_valley")
+      {:ok, view, _html} = live(conn, ~p"/dev/classic/new/tin_valley")
       view |> to_stats() |> to_name()
       %{view: view}
     end
@@ -314,7 +314,7 @@ defmodule TalesForgeWeb.CreateCharacterLiveTest do
 
   test "an unknown adventure goes back home", %{conn: conn} do
     assert {:error, {:live_redirect, %{to: "/", flash: %{"error" => "Unknown adventure."}}}} =
-             live(conn, ~p"/new/atlantis")
+             live(conn, ~p"/dev/classic/new/atlantis")
   end
 
   test "the home page offers creation and the Elara quick start", %{conn: conn} do
@@ -338,13 +338,13 @@ defmodule TalesForgeWeb.CreateCharacterLiveTest do
     defp bases(view), do: Map.new(@stats, &{&1, base(view, &1)})
 
     defp roll(conn) do
-      {:ok, view, _html} = live(conn, ~p"/new/tin_valley")
+      {:ok, view, _html} = live(conn, ~p"/dev/classic/new/tin_valley")
       view |> element("#model-stat_roll") |> render_click()
       to_stats(view)
     end
 
     test "point buy is the default and the click-through is unchanged", %{conn: conn} do
-      {:ok, view, html} = live(conn, ~p"/new/tin_valley")
+      {:ok, view, html} = live(conn, ~p"/dev/classic/new/tin_valley")
 
       assert html =~ "How you make your stats"
       assert has_element?(view, ~s(#model-point_buy[aria-checked="true"]))
@@ -381,7 +381,7 @@ defmodule TalesForgeWeb.CreateCharacterLiveTest do
       view |> element("#reroll") |> render_click()
       rolled = bases(view)
 
-      {:ok, reloaded, _html} = live(conn, ~p"/new/tin_valley")
+      {:ok, reloaded, _html} = live(conn, ~p"/dev/classic/new/tin_valley")
       assert has_element?(reloaded, ~s(#model-stat_roll[aria-checked="true"]))
       to_stats(reloaded)
 
@@ -402,11 +402,11 @@ defmodule TalesForgeWeb.CreateCharacterLiveTest do
     end
 
     test "a point-buy draft without a roll stays out of the store", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/new/tin_valley")
+      {:ok, view, _html} = live(conn, ~p"/dev/classic/new/tin_valley")
       view |> element("#class-warrior") |> render_click()
 
       assert TalesForge.CharacterDrafts.get("tf-tester", "tin_valley") == nil
-      {:ok, _view, html} = live(conn, ~p"/new/tin_valley")
+      {:ok, _view, html} = live(conn, ~p"/dev/classic/new/tin_valley")
       assert html =~ ~s(id="class-none")
       assert TalesForge.CharacterDrafts.get("tf-tester", "tin_valley") == nil
     end
@@ -435,7 +435,7 @@ defmodule TalesForgeWeb.CreateCharacterLiveTest do
     alias TalesForge.CharacterTextStub, as: Stub
 
     defp describe(conn, text \\ "Mira is an elf ranger who hunted deer.") do
-      {:ok, view, _html} = live(conn, ~p"/new/tin_valley")
+      {:ok, view, _html} = live(conn, ~p"/dev/classic/new/tin_valley")
       view |> element("#model-from_text") |> render_click()
       view |> form("#describe-form", %{"description" => text}) |> render_submit()
       render_async(view)
@@ -443,7 +443,7 @@ defmodule TalesForgeWeb.CreateCharacterLiveTest do
     end
 
     test "it is a third model next to point buy and the dice", %{conn: conn} do
-      {:ok, view, html} = live(conn, ~p"/new/tin_valley")
+      {:ok, view, html} = live(conn, ~p"/dev/classic/new/tin_valley")
 
       assert html =~ "Describe your character"
       assert has_element?(view, "#model-point_buy")
@@ -509,7 +509,7 @@ defmodule TalesForgeWeb.CreateCharacterLiveTest do
       describe(conn)
       assert_received {:character_text_call, _}
 
-      {:ok, reloaded, _html} = live(conn, ~p"/new/tin_valley")
+      {:ok, reloaded, _html} = live(conn, ~p"/dev/classic/new/tin_valley")
       assert has_element?(reloaded, "#ai-draft")
       refute_received {:character_text_call, _}
     end
