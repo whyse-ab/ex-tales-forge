@@ -1,7 +1,7 @@
 defmodule TalesForgeWeb.CreationLive do
   @moduledoc """
-  Character creation at `/new/:adventure` (docs/ui-suggestions/2026-12-03-
-  character-creation, slice 2c): the narrator prologue, then a conversation
+  Character creation at `/new/:adventure` and `/new/:adventure/:draft_id`
+  (docs/ui-suggestions/2026-12-03-character-creation, slice 2c): the narrator prologue, then a conversation
   with the GM and the slip pinned beside it, on the play layout
   (`Layouts.play/1`). When the GM agrees, "Begin the tale" makes the character
   with `TalesForge.CharacterCreation.Derive` and opens the game
@@ -12,30 +12,46 @@ defmodule TalesForgeWeb.CreationLive do
   stub). The old step-by-step form is `TalesForgeWeb.CreateCharacterLive`, now
   routed only in dev and test until slice 4 deletes it.
 
-  The draft (`TalesForge.CharacterDrafts`) is saved when the player's line is
-  stored, before the GM is asked, so a reload or a failed answer keeps the
-  player's last line. The GM runs in `start_async/3`. A conversation that ends
-  without agreement (8 lines, or nothing usable) offers "Begin again", which
-  drops the draft and starts a new one.
+  `/new/:adventure` always starts a new, empty draft; when the player has an
+  unfinished one it also shows "Continue where you left off", a link to
+  `/new/:adventure/:draft_id`. The draft (`TalesForge.CharacterDrafts`) is
+  created when the first line is stored, before the GM is asked, and the page
+  moves to its id URL with `push_patch`; a reload or a failed answer keeps the
+  player's last line. A draft that is missing, or another player's, is a 404.
+  The GM runs in `start_async/3`. A conversation that ends without agreement
+  (8 lines, or nothing usable) offers "Begin again", which starts a new draft
+  and keeps the old one.
   """
   use TalesForgeWeb, :live_view
 
   alias TalesForge.CharacterCreation.Conversation
   alias TalesForge.Game.Adventures
   alias TalesForgeWeb.CreationLive.Flow
+  alias TalesForgeWeb.CreationLive.Page
   alias TalesForgeWeb.CreationPrologue
+  alias TalesForgeWeb.CreationResume
   alias TalesForgeWeb.CreationSlip
 
+  defmodule DraftNotFound do
+    @moduledoc "The draft in the URL is missing or another player's: a 404."
+    defexception message: "creation draft not found", plug_status: 404
+  end
+
   @impl true
-  def mount(%{"adventure" => id}, _session, socket) do
+  def mount(%{"adventure" => id} = params, _session, socket) do
     case Adventures.fetch(id) do
-      {:ok, %Adventures{title: title}} ->
-        {:ok, Flow.init(socket, id, title)}
+      {:ok, %Adventures{} = adventure} ->
+        with :error <- Page.init(socket, adventure, params["draft_id"]), do: raise(DraftNotFound)
 
       :error ->
         {:ok, socket |> put_flash(:error, "Unknown adventure.") |> push_navigate(to: ~p"/")}
     end
   end
+
+  # The first save moves the URL to the draft's id (`push_patch`); the page
+  # already holds that draft, so there is nothing to load.
+  @impl true
+  def handle_params(_params, _uri, socket), do: {:noreply, socket}
 
   @impl true
   def handle_event("turn_page", _params, socket), do: {:noreply, assign(socket, :stage, :talk)}
@@ -64,6 +80,7 @@ defmodule TalesForgeWeb.CreationLive do
   def render(assigns) do
     ~H"""
     <Layouts.play flash={@flash}>
+      <CreationResume.continue_link adventure={@adventure} draft_id={@resume_id} />
       <CreationPrologue.page :if={@stage == :prologue} prologue={@prologue} />
       <.talk :if={@stage == :talk} {assigns} />
     </Layouts.play>

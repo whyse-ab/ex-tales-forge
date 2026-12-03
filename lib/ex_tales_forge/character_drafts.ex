@@ -1,88 +1,57 @@
 defmodule TalesForge.CharacterDrafts do
   @moduledoc """
-  The server keeps one character draft for each player and adventure. From
-  the first dice roll, the creation screen saves the draft after each change.
-  The screen loads the draft on mount, so a reload keeps the dice roll. The screen deletes the draft when
-  the adventure starts.
+  The server keeps the character drafts of each player, one row each
+  (`character_drafts`), so a reload keeps the creation talk.
 
-  `owner` is the signed-in player (the GitHub login, or the email).
+  A player may have several unfinished drafts for one adventure, and "New
+  character" always starts a new one. The row is made on the first save
+  (`save/3` with no id), never by a page visit, and each later save updates
+  that row. Old drafts are kept; only the draft that begins a tale is deleted
+  (`delete/2`, by id).
+
+  Every read or write takes the `owner` as well as the id, so a player can
+  never reach another player's draft. The id is also the key of the creation
+  GM's spend cap (`TalesForge.AICalls.Draft`).
+
+  `owner` is the signed-in player (the GitHub login, or the email). The
+  queries are in `TalesForge.CharacterDrafts.Store`.
   """
-
-  import Ecto.Query
 
   alias TalesForge.CharacterCreation.Draft
-  alias TalesForge.CharacterDrafts.StoredDraft
-  alias TalesForge.Repo
+  alias TalesForge.CharacterDrafts.Store
 
-  @doc "Returns the stored draft of `owner` for `adventure_id`, or `nil`."
-  @spec get(String.t(), String.t()) :: Draft.t() | nil
-  def get(owner, adventure_id) when is_binary(owner) and is_binary(adventure_id) do
-    with %StoredDraft{draft: bin} <-
-           Repo.get_by(StoredDraft, owner: owner, adventure_id: adventure_id),
-         %Draft{adventure_id: ^adventure_id} = draft <- decode(bin) do
-      upgrade(draft)
-    else
-      _ -> nil
-    end
-  end
+  @doc "Stores `draft` as a new row for `owner` and returns its id."
+  @spec create(String.t(), Draft.t()) :: {:ok, Ecto.UUID.t()}
+  defdelegate create(owner, draft), to: Store
 
-  @doc "Saves `draft` for `owner`. A second save replaces the first."
-  @spec put(String.t(), Draft.t()) :: :ok
-  def put(owner, %Draft{} = draft) when is_binary(owner) do
-    now = DateTime.utc_now()
-    bin = :erlang.term_to_binary(draft)
-
-    Repo.insert!(
-      %StoredDraft{
-        owner: owner,
-        adventure_id: draft.adventure_id,
-        draft: bin,
-        inserted_at: now,
-        updated_at: now
-      },
-      on_conflict: [set: [draft: bin, updated_at: now]],
-      conflict_target: [:owner, :adventure_id]
-    )
-
-    :ok
-  end
+  @doc "Replaces the draft in the row `id` of `owner`. `:error` when `owner` has no such row."
+  @spec update(String.t(), Ecto.UUID.t(), Draft.t()) :: :ok | :error
+  defdelegate update(owner, id, draft), to: Store
 
   @doc """
-  The id of the stored draft row of `owner` for `adventure_id`, or `nil`. The
-  creation GM's LLM rows are tagged with it and its spend cap is checked
-  against it (`TalesForge.AICalls.check_spend_caps/3` takes a game session id
-  only, so the cap for a draft id needs its own check).
+  Saves `draft` for `owner`: into the row `id`, or into a new row when `id` is
+  `nil`. Returns the row's id (`nil` when there is no owner, so nothing is kept).
   """
-  @spec id(String.t(), String.t()) :: String.t() | nil
-  def id(owner, adventure_id) when is_binary(owner) and is_binary(adventure_id) do
-    Repo.one(
-      from(d in StoredDraft,
-        where: d.owner == ^owner and d.adventure_id == ^adventure_id,
-        select: d.id
-      )
-    )
-  end
+  @spec save(String.t() | nil, Ecto.UUID.t() | nil, Draft.t()) :: {:ok, Ecto.UUID.t() | nil}
+  defdelegate save(owner, id, draft), to: Store
 
-  @doc "Deletes the stored draft of `owner` for `adventure_id`."
-  @spec delete(String.t(), String.t()) :: :ok
-  def delete(owner, adventure_id) when is_binary(owner) and is_binary(adventure_id) do
-    Repo.delete_all(
-      from(d in StoredDraft, where: d.owner == ^owner and d.adventure_id == ^adventure_id)
-    )
+  @doc """
+  The draft in the row `id` of `owner`, for `adventure_id`. `:error` when the
+  id is not a UUID, the row is missing or another player's, or it holds another
+  adventure.
+  """
+  @spec fetch(String.t(), String.t(), String.t()) :: {:ok, Draft.t()} | :error
+  defdelegate fetch(owner, id, adventure_id), to: Store
 
-    :ok
-  end
+  @doc """
+  The latest unfinished draft of `owner` for `adventure_id`, as `{id, draft}`,
+  or `nil`. A creation talk that ended without agreement is finished (it only
+  offers "Begin again"), so it is skipped.
+  """
+  @spec latest(String.t(), String.t()) :: {Ecto.UUID.t(), Draft.t()} | nil
+  defdelegate latest(owner, adventure_id), to: Store
 
-  # Only terms that use existing atoms decode. A bad term gives nil.
-  defp decode(bin) do
-    :erlang.binary_to_term(bin, [:safe])
-  rescue
-    ArgumentError -> nil
-  end
-
-  # A draft saved before a new field gets the default of that field.
-  defp upgrade(%Draft{} = draft) do
-    defaults = Map.from_struct(%Draft{adventure_id: draft.adventure_id, seed_key: draft.seed_key})
-    struct(Draft, Map.merge(defaults, Map.from_struct(draft)))
-  end
+  @doc "Deletes the row `id` of `owner`. Other rows are kept. No owner or no id: nothing to delete."
+  @spec delete(String.t() | nil, Ecto.UUID.t() | nil) :: :ok
+  defdelegate delete(owner, id), to: Store
 end

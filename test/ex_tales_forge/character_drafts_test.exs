@@ -2,35 +2,116 @@ defmodule TalesForge.CharacterDraftsTest do
   use TalesForge.DataCase, async: true
 
   alias TalesForge.CharacterCreation, as: CC
+  alias TalesForge.CharacterCreation.Conversation
   alias TalesForge.CharacterDrafts
+  alias TalesForge.CharacterDrafts.StoredDraft
+  alias TalesForge.Repo
 
-  test "put, get and delete one draft for each player and adventure" do
+  defp new_draft(seed), do: CC.new("tin_valley", seed_key: seed)
+
+  defp talking(seed, lines) do
+    talk =
+      Enum.reduce(lines, Conversation.new("tin_valley"), fn line, talk ->
+        {:ok, talk} = Conversation.player_says(talk, line)
+        talk
+      end)
+
+    %{new_draft(seed) | conversation: talk}
+  end
+
+  test "create, fetch, update and delete one draft by id" do
     {:ok, draft} =
       CC.new("tin_valley", seed_key: "s1") |> CC.choose_model("stat_roll", fn 6 -> 5 end)
 
-    assert CharacterDrafts.get("wren", "tin_valley") == nil
-    assert :ok = CharacterDrafts.put("wren", draft)
-    assert CharacterDrafts.get("wren", "tin_valley") == draft
-    assert CharacterDrafts.get("other", "tin_valley") == nil
-    assert CharacterDrafts.get("wren", "crossroads_ledger") == nil
+    {:ok, id} = CharacterDrafts.create("wren", draft)
+    assert {:ok, _} = Ecto.UUID.cast(id)
+    assert {:ok, ^draft} = CharacterDrafts.fetch("wren", id, "tin_valley")
 
     {:ok, rerolled} = CC.reroll_stats(draft, fn 6 -> 2 end)
-    assert :ok = CharacterDrafts.put("wren", rerolled)
-    assert CharacterDrafts.get("wren", "tin_valley") == rerolled
+    assert :ok = CharacterDrafts.update("wren", id, rerolled)
+    assert {:ok, ^rerolled} = CharacterDrafts.fetch("wren", id, "tin_valley")
+    assert Repo.aggregate(StoredDraft, :count) == 1
 
-    assert :ok = CharacterDrafts.delete("wren", "tin_valley")
-    assert CharacterDrafts.get("wren", "tin_valley") == nil
+    assert :ok = CharacterDrafts.delete("wren", id)
+    assert CharacterDrafts.fetch("wren", id, "tin_valley") == :error
+  end
+
+  test "one player may keep several drafts for one adventure" do
+    {:ok, first} = CharacterDrafts.create("wren", new_draft("a"))
+    {:ok, second} = CharacterDrafts.create("wren", new_draft("b"))
+
+    assert first != second
+    assert Repo.aggregate(StoredDraft, :count) == 2
+    assert {:ok, %{seed_key: "a"}} = CharacterDrafts.fetch("wren", first, "tin_valley")
+    assert {:ok, %{seed_key: "b"}} = CharacterDrafts.fetch("wren", second, "tin_valley")
+  end
+
+  test "fetch is owner- and adventure-checked, and a bad id is :error" do
+    {:ok, id} = CharacterDrafts.create("wren", new_draft("a"))
+
+    assert CharacterDrafts.fetch("other", id, "tin_valley") == :error
+    assert CharacterDrafts.fetch("wren", id, "crossroads_ledger") == :error
+    assert CharacterDrafts.fetch("wren", Ecto.UUID.generate(), "tin_valley") == :error
+    assert CharacterDrafts.fetch("wren", "not-a-uuid", "tin_valley") == :error
+  end
+
+  test "update and delete leave another player's row alone" do
+    {:ok, id} = CharacterDrafts.create("wren", new_draft("a"))
+
+    assert :error = CharacterDrafts.update("other", id, new_draft("x"))
+    assert :ok = CharacterDrafts.delete("other", id)
+    assert {:ok, %{seed_key: "a"}} = CharacterDrafts.fetch("wren", id, "tin_valley")
+  end
+
+  test "delete removes only the row of that id" do
+    {:ok, first} = CharacterDrafts.create("wren", new_draft("a"))
+    {:ok, second} = CharacterDrafts.create("wren", new_draft("b"))
+
+    :ok = CharacterDrafts.delete("wren", first)
+
+    assert Repo.aggregate(StoredDraft, :count) == 1
+    assert {:ok, _} = CharacterDrafts.fetch("wren", second, "tin_valley")
+  end
+
+  describe "latest/2" do
+    test "is nil without a draft, and per player and adventure" do
+      assert CharacterDrafts.latest("wren", "tin_valley") == nil
+      {:ok, _} = CharacterDrafts.create("wren", new_draft("a"))
+
+      assert CharacterDrafts.latest("other", "tin_valley") == nil
+      assert CharacterDrafts.latest("wren", "crossroads_ledger") == nil
+      assert {_id, %{seed_key: "a"}} = CharacterDrafts.latest("wren", "tin_valley")
+    end
+
+    test "is the most recently saved draft" do
+      {:ok, first} = CharacterDrafts.create("wren", new_draft("a"))
+      {:ok, second} = CharacterDrafts.create("wren", new_draft("b"))
+      assert {^second, _} = CharacterDrafts.latest("wren", "tin_valley")
+
+      Process.sleep(5)
+      :ok = CharacterDrafts.update("wren", first, new_draft("a"))
+      assert {^first, _} = CharacterDrafts.latest("wren", "tin_valley")
+    end
+
+    test "skips a talk that ended without agreement" do
+      {:ok, open} = CharacterDrafts.create("wren", talking("open", ["A miner."]))
+      Process.sleep(5)
+      lines = for i <- 1..8, do: "line #{i}"
+      {:ok, _closed} = CharacterDrafts.create("wren", talking("closed", lines))
+
+      assert {^open, %{seed_key: "open"}} = CharacterDrafts.latest("wren", "tin_valley")
+    end
   end
 
   describe "the creation conversation" do
-    alias TalesForge.CharacterCreation.Conversation
-
     test "is kept with the draft and comes back from the store" do
       {:ok, conversation} = Conversation.new("tin_valley") |> Conversation.player_says("A miner.")
       draft = %{CC.new("tin_valley", seed_key: "s2") | conversation: conversation}
 
-      assert :ok = CharacterDrafts.put("wren", draft)
-      assert %{conversation: ^conversation} = CharacterDrafts.get("wren", "tin_valley")
+      {:ok, id} = CharacterDrafts.create("wren", draft)
+
+      assert {:ok, %{conversation: ^conversation}} =
+               CharacterDrafts.fetch("wren", id, "tin_valley")
     end
 
     test "a draft saved before the field existed comes back with nil" do
@@ -42,27 +123,17 @@ defmodule TalesForge.CharacterDraftsTest do
 
       now = DateTime.utc_now()
 
-      TalesForge.Repo.insert!(%TalesForge.CharacterDrafts.StoredDraft{
-        owner: "old",
-        adventure_id: "tin_valley",
-        draft: :erlang.term_to_binary(old),
-        inserted_at: now,
-        updated_at: now
-      })
+      row =
+        Repo.insert!(%StoredDraft{
+          owner: "old",
+          adventure_id: "tin_valley",
+          draft: :erlang.term_to_binary(old),
+          inserted_at: now,
+          updated_at: now
+        })
 
-      assert %{conversation: nil, seed_key: "s3"} = CharacterDrafts.get("old", "tin_valley")
+      assert {:ok, %{conversation: nil, seed_key: "s3"}} =
+               CharacterDrafts.fetch("old", row.id, "tin_valley")
     end
-  end
-
-  test "id/2 is the id of the stored row, and nil without one" do
-    assert CharacterDrafts.id("wren", "tin_valley") == nil
-    :ok = CharacterDrafts.put("wren", CC.new("tin_valley", seed_key: "s4"))
-    id = CharacterDrafts.id("wren", "tin_valley")
-    assert {:ok, _} = Ecto.UUID.cast(id)
-    :ok = CharacterDrafts.put("wren", CC.new("tin_valley", seed_key: "s5"))
-    assert CharacterDrafts.id("wren", "tin_valley") == id
-    assert CharacterDrafts.id("wren", "crossroads_ledger") == nil
-    :ok = CharacterDrafts.delete("wren", "tin_valley")
-    assert CharacterDrafts.id("wren", "tin_valley") == nil
   end
 end

@@ -405,10 +405,10 @@ defmodule TalesForgeWeb.CreateCharacterLiveTest do
       {:ok, view, _html} = live(conn, ~p"/dev/classic/new/tin_valley")
       view |> element("#class-warrior") |> render_click()
 
-      assert TalesForge.CharacterDrafts.get("tf-tester", "tin_valley") == nil
+      assert TalesForge.CharacterDrafts.latest("tf-tester", "tin_valley") == nil
       {:ok, _view, html} = live(conn, ~p"/dev/classic/new/tin_valley")
       assert html =~ ~s(id="class-none")
-      assert TalesForge.CharacterDrafts.get("tf-tester", "tin_valley") == nil
+      assert TalesForge.CharacterDrafts.latest("tf-tester", "tin_valley") == nil
     end
 
     test "a rolled character ends with validate and finalize", %{conn: conn} do
@@ -426,7 +426,7 @@ defmodule TalesForgeWeb.CreateCharacterLiveTest do
       row = Repo.get_by!(Schemas.GameCharacter, game_session_id: id, slug: "pc_dice_wren")
       assert row.controller == "player"
 
-      assert TalesForge.CharacterDrafts.get("tf-tester", "tin_valley") == nil
+      assert TalesForge.CharacterDrafts.latest("tf-tester", "tin_valley") == nil
       assert map_size(rolled) == 6
     end
   end
@@ -470,7 +470,7 @@ defmodule TalesForgeWeb.CreateCharacterLiveTest do
       {"/play/" <> id, _} = assert_redirect(view)
       pc = TalesForge.GameSessions.get_session!(id).world_state["character"]
       assert {pc["race"], pc["class"]} == {"elf", "ranger"}
-      assert TalesForge.CharacterDrafts.get("tf-tester", "tin_valley") == nil
+      assert TalesForge.CharacterDrafts.latest("tf-tester", "tin_valley") == nil
     end
 
     test "play needs approval: the name step stays closed", %{conn: conn} do
