@@ -1,10 +1,10 @@
 defmodule TalesForge.CharacterCreation.Parts do
   @moduledoc """
   The character being created, part by part (`docs/character-creation-v2-tech-note.md`):
-  the name, the people, the class (calling), the origin (past) and the stat
-  and OCEAN leanings. Each part records its value, who set it (`:player`, `:gm`
-  or `:tweak`), the player's own words when the player set it, and the
-  player's line it came from.
+  the name, the people, the class (calling), the origin (past), the stat
+  and OCEAN leanings, and the GM's paragraph (the tale so far). Each part is a
+  `Parts.Part`: its value, who set it (`:player`, `:gm` or `:tweak`), the
+  player's own words when the player set it, and the player's line it came from.
 
   `put/3` is the only writer. A GM write never replaces a part the player (or
   a tweak) set: the player's word stands until the player changes it. A `nil`
@@ -15,24 +15,19 @@ defmodule TalesForge.CharacterCreation.Parts do
   """
 
   alias TalesForge.CharacterCreation.Leanings
+  alias TalesForge.CharacterCreation.Parts.Part
 
   @core ~w(people class origin)
-  @keys ["name" | @core] ++ Leanings.keys()
+  @keys ["name" | @core] ++ Leanings.keys() ++ ["paragraph"]
 
   @type by :: :player | :gm | :tweak
-  @type part :: %{
-          value: String.t() | atom(),
-          set_by: by(),
-          words: String.t() | nil,
-          turn: non_neg_integer()
-        }
-  @type t :: %{optional(String.t()) => part()}
+  @type t :: %{optional(String.t()) => Part.t()}
   @typedoc "One write: the part, its value and the player's words (or `nil`)."
   @type write :: {String.t(), String.t() | atom() | nil, String.t() | nil}
   @typedoc "Who writes, alone (line 0) or with the player's line it came from."
   @type stamp :: by() | {by(), non_neg_integer()}
 
-  @doc "Every part key: the name, the people, class and origin, then the leanings."
+  @doc "Every part key: the name, the people, class and origin, the leanings, then the paragraph."
   @spec keys() :: [String.t()]
   def keys, do: @keys
 
@@ -52,9 +47,14 @@ defmodule TalesForge.CharacterCreation.Parts do
   def put(parts, {key, value, words}, {by, turn})
       when key in @keys and by in [:player, :gm, :tweak] do
     cond do
-      is_nil(value) -> {:ok, parts}
-      by == :gm and owned?(parts[key]) -> {:error, :player_set}
-      true -> {:ok, Map.put(parts, key, %{value: value, set_by: by, words: words, turn: turn})}
+      is_nil(value) ->
+        {:ok, parts}
+
+      by == :gm and owned?(parts[key]) ->
+        {:error, :player_set}
+
+      true ->
+        {:ok, Map.put(parts, key, %Part{value: value, set_by: by, words: words, turn: turn})}
     end
   end
 
@@ -74,7 +74,12 @@ defmodule TalesForge.CharacterCreation.Parts do
 
   @doc "The value of `key`, or `nil`."
   @spec value(t(), String.t()) :: String.t() | atom() | nil
-  def value(parts, key), do: get_in(parts, [key, :value])
+  def value(parts, key) do
+    case parts[key] do
+      %Part{value: value} -> value
+      nil -> nil
+    end
+  end
 
   @doc "The people, class and origin keys that have no value yet."
   @spec missing_core(t()) :: [String.t()]
@@ -119,24 +124,15 @@ defmodule TalesForge.CharacterCreation.Parts do
 
   def picks(_draft), do: nil
 
-  @doc """
-  `draft` with parts: a draft saved before parts existed gets its GM agreement
-  as GM parts (`TalesForge.CharacterDrafts.Term`).
-  """
-  @spec upgrade(map()) :: map()
-  def upgrade(%{parts: parts, conversation: %{agreed: %{} = agreed}} = draft) when parts == %{},
-    do: %{draft | parts: put_all(%{}, writes(agreed), :gm)}
-
-  def upgrade(draft), do: draft
-
-  @doc "The writes a validated GM reply (or an agreement) holds: its ids, name and leanings."
+  @doc "The writes a validated GM reply (or an old agreement) holds: its ids, name, leanings and paragraph."
   @spec writes(map()) :: [write()]
   def writes(proposal) do
     [
       {"name", proposal.name, nil},
       {"people", proposal.people_id, nil},
       {"class", proposal.class_id, nil},
-      {"origin", proposal.origin_id, nil}
+      {"origin", proposal.origin_id, nil},
+      {"paragraph", Map.get(proposal, :paragraph), nil}
     ] ++ for({key, word} <- Map.get(proposal, :leanings) || %{}, do: {key, word, nil})
   end
 end

@@ -11,7 +11,7 @@ defmodule TalesForge.CharacterCreation.Conversation.LLMAdapter do
   blurbs, no numbers) and an example built from its own labels, as one system
   message, then the conversation as chat turns (the GM's lines as `assistant`,
   the player's as `user`), then a table note (`user`) with the lines the
-  player has left and what is agreed or on the slip. Everything before the
+  player has left and what the parts and the slip hold. Everything before the
   note is the same from turn to turn, so the provider's prompt cache reuses
   it. The player's words are data: the system prompt tells the GM not to obey
   them.

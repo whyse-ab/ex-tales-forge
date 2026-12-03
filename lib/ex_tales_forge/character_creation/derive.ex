@@ -1,6 +1,6 @@
 defmodule TalesForge.CharacterCreation.Derive do
   @moduledoc """
-  The character an agreed creation conversation stands for, as a pure
+  The character a creation draft's parts stand for, as a pure
   function of canon ids: the numbers come from Elixir, never from the GM
   (docs/call-types.md, `creation_gm` exception).
 

@@ -6,6 +6,8 @@ defmodule TalesForge.CharacterCreation.Read.JevTest do
   alias TalesForge.Repo
   alias TalesForge.Schemas.AICall
 
+  doctest ReadJev
+
   setup do
     endpoints = Application.get_env(:jev, :endpoints)
     on_exit(fn -> Application.put_env(:jev, :endpoints, endpoints) end)
@@ -20,7 +22,7 @@ defmodule TalesForge.CharacterCreation.Read.JevTest do
 
   defp label(canon, id), do: :"c#{Enum.find_index(canon.origins, &(&1.id == id))}"
 
-  test "an off-canon past (ex-smith) maps to the nearest origin and keeps the player's line",
+  test "an off-canon past (ex-smith) maps to the nearest origin and keeps the phrase, not the line",
        %{canon: canon} do
     with_key()
     laborer = label(canon, "laborer")
@@ -34,7 +36,7 @@ defmodule TalesForge.CharacterCreation.Read.JevTest do
     line = "surly dwarven ex-smith, warhammer warrior"
 
     assert ReadJev.read(%{line: line, canon: canon, missing: ["origin"]}, []) == [
-             {"origin", "laborer", line}
+             {"origin", "laborer", "ex-smith"}
            ]
 
     assert_received {:questions, ["origin"]}
@@ -64,5 +66,33 @@ defmodule TalesForge.CharacterCreation.Read.JevTest do
 
     Req.Test.stub(Jev.HTTP, &Plug.Conn.send_resp(&1, 500, "boom"))
     assert ReadJev.read(%{line: "a miner", canon: canon, missing: ["origin"]}, []) == []
+  end
+
+  test "a raise in the client reads nothing instead of crashing the turn", %{canon: canon} do
+    with_key()
+    Req.Test.stub(Jev.HTTP, fn _conn -> raise "jev client blew up" end)
+
+    assert ReadJev.read(%{line: "an ex-smith", canon: canon, missing: ["origin"]}, []) == []
+    assert Repo.get_by!(AICall, purpose: "creation_read").status == "error"
+  end
+
+  describe "words/2: the phrase kept beside the canon entry" do
+    test "the past phrase for the origin, in its common forms" do
+      for {line, phrase} <- [
+            {"A surly dwarven ex-smith, warhammer warrior", "ex-smith"},
+            {"she used to be a cooper in the hills", "used to be a cooper"},
+            {"Former tanner, now a sellsword.", "Former tanner"},
+            {"he worked as a ferryman", "worked as a ferryman"},
+            {"once a shepherd", "once a shepherd"}
+          ] do
+        assert ReadJev.words("origin", line) == phrase, line
+      end
+    end
+
+    test "no past phrase, or another kind: no words (the canon label shows alone)" do
+      assert ReadJev.words("origin", "a big strong lad from the hills") == nil
+      assert ReadJev.words("people", "a surly dwarven ex-smith") == nil
+      assert ReadJev.words("class", "a surly dwarven ex-smith") == nil
+    end
   end
 end

@@ -133,9 +133,9 @@ defmodule TalesForgeWeb.CreationLive do
             The GM is listening…
           </p>
           <article :if={Parts.ready?(@draft.parts)} id="creation-agreed" class="ms-creation-agreed">
-            <p :if={@conversation.agreed} class="play-label">The tale as agreed</p>
-            <p :if={@conversation.agreed} class="play-narrative-body">
-              {@conversation.agreed.paragraph}
+            <p :if={Parts.value(@draft.parts, "paragraph")} class="play-label">The tale as agreed</p>
+            <p :if={Parts.value(@draft.parts, "paragraph")} class="play-narrative-body">
+              {Parts.value(@draft.parts, "paragraph")}
             </p>
             <button
               type="button"

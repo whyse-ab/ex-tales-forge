@@ -247,7 +247,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
           "appearance" => "A patched green cloak.",
           "personality" => "Wary of strangers."
         }),
-        # The GM forgets the core on the third reply: the agreement keeps it.
+        # The GM forgets the core on the third reply: the parts keep it.
         %{"move" => "accept", "say" => "A scar, then.", "name" => nil, "people" => nil}
       ])
 
@@ -273,10 +273,11 @@ defmodule TalesForgeWeb.CreationFlowTest do
       assert has_element?(view, ~s([data-ms-role="gm"]), "A scar, then.")
 
       # The talk is saved with the draft, cues and all.
-      assert {_id, %{conversation: %Conversation{slip: slip, agreed: agreed}}} =
+      assert {_id, %{conversation: %Conversation{slip: slip}, parts: parts}} =
                CharacterDrafts.latest("tf-tester", "tin_valley")
 
-      assert slip.appearance == "A patched green cloak." and agreed.people_id == "human"
+      assert slip.appearance == "A patched green cloak."
+      assert TalesForge.CharacterCreation.Parts.value(parts, "people") == "human"
 
       # Only the player ends it: Begin makes the character, with the cues on it.
       "/play/" <> id = begin_tale(view)
@@ -307,14 +308,16 @@ defmodule TalesForgeWeb.CreationFlowTest do
       talk = Conversation.new("tin_valley")
       {:ok, talk} = Conversation.player_says(talk, "I am Senn, a human miner.")
 
-      talk = %{
-        talk
-        | player_turns: Conversation.max_player_turns() - 1,
-          agreed: if(agreed?, do: accept)
-      }
+      talk = %{talk | player_turns: Conversation.max_player_turns() - 1}
+      parts = TalesForge.CharacterCreation.Parts
+      set = if agreed?, do: parts.put_all(%{}, parts.writes(accept), :gm), else: %{}
 
       {:ok, id} =
-        CharacterDrafts.create("tf-tester", %{CC.new("tin_valley") | conversation: talk})
+        CharacterDrafts.create("tf-tester", %{
+          CC.new("tin_valley")
+          | conversation: talk,
+            parts: set
+        })
 
       id
     end

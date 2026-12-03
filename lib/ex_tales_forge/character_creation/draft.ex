@@ -32,8 +32,7 @@ defmodule TalesForge.CharacterCreation.Draft do
     `:occupation`, `:skills`), so a new race or class re-suggests only what
     the player hasn't touched.
   * `conversation` is the creation conversation with the GM
-    (`TalesForge.CharacterCreation.Conversation`: transcript, slip, agreed
-    proposal), or `nil` before the player has opened one. The draft is saved
+    (`TalesForge.CharacterCreation.Conversation`: transcript and slip), or `nil` before the player has opened one. The draft is saved
     from the player's first line, so a reload keeps it.
   * `adjustments` are the player's own tweaks on the creation slip, in order
     (`TalesForge.CharacterCreation.Adjustments`): `{:swap, from, to}` moves one

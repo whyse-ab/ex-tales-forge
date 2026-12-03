@@ -42,10 +42,11 @@ defmodule TalesForge.CharacterCreation.ProposalTest do
     assert {:ok, %Proposal{say: "Aye.", name: nil}} = Proposal.parse(reply, canon)
   end
 
-  test "an accept needs a name; a nameless accept is rejected", %{canon: canon} do
+  test "a nameless accept is no longer rejected: Begin waits for the name part instead",
+       %{canon: canon} do
     for name <- [nil, "", "   "] do
       reply = CreationGmStub.accept(%{"name" => name})
-      assert Proposal.parse(reply, canon) == {:error, :incomplete_accept}
+      assert {:ok, %Proposal{move: :accept, name: nil}} = Proposal.parse(reply, canon)
     end
   end
 
@@ -86,11 +87,17 @@ defmodule TalesForge.CharacterCreation.ProposalTest do
                {:error, {:unknown_id, "alternative", "lich"}}
     end
 
-    test "an accept that is missing a part", %{canon: canon} do
+    test "an accept that is missing a part is not rejected (the complete-core gate is gone)",
+         %{canon: canon} do
       for key <- ["people", "class", "origin", "line", "paragraph"] do
         reply = CreationGmStub.accept() |> Map.delete(key)
-        assert Proposal.parse(reply, canon) == {:error, :incomplete_accept}, key
+        assert {:ok, %Proposal{move: :accept}} = Proposal.parse(reply, canon), key
       end
+
+      bare = %{"move" => "accept", "say" => "Noted.", "appearance" => "A green cloak."}
+
+      assert {:ok, %Proposal{name: nil, appearance: "A green cloak."}} =
+               Proposal.parse(bare, canon)
     end
 
     test "a bad move, no words, a non-text field, and a reply that is not a map", %{canon: canon} do
@@ -226,31 +233,8 @@ defmodule TalesForge.CharacterCreation.ProposalTest do
     end
   end
 
-  describe "parse/3 with what is already agreed" do
-    test "a later accept may leave out any field of the core that is agreed", %{canon: canon} do
-      {:ok, agreed} = Proposal.parse(CreationGmStub.accept(), canon)
-      bare = %{"move" => "accept", "say" => "Noted.", "appearance" => "A green cloak."}
-
-      assert {:ok, %Proposal{name: nil, appearance: "A green cloak."}} =
-               Proposal.parse(bare, canon, agreed)
-
-      assert Proposal.parse(bare, canon) == {:error, :incomplete_accept}
-    end
-
-    test "an agreement that lacks a field does not complete a reply that lacks it too",
-         %{canon: canon} do
-      {:ok, agreed} = Proposal.parse(CreationGmStub.accept(), canon)
-      partial = %{agreed | people_id: nil}
-      bare = %{"move" => "accept", "say" => "Noted."}
-
-      assert Proposal.parse(bare, canon, partial) == {:error, :incomplete_accept}
-    end
-
-    test "an unknown id is still rejected", %{canon: canon} do
-      {:ok, agreed} = Proposal.parse(CreationGmStub.accept(), canon)
-      reply = %{"move" => "accept", "say" => "Noted.", "people" => "dragon"}
-
-      assert Proposal.parse(reply, canon, agreed) == {:error, {:unknown_id, "people", "dragon"}}
-    end
+  test "an accept with an unknown id is still rejected", %{canon: canon} do
+    reply = %{"move" => "accept", "say" => "Noted.", "people" => "dragon"}
+    assert Proposal.parse(reply, canon) == {:error, {:unknown_id, "people", "dragon"}}
   end
 end

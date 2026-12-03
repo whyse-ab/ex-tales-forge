@@ -34,18 +34,6 @@ defmodule TalesForge.CharacterCreation.LeaningsTest do
     assert Leanings.clamp(traits) == traits
   end
 
-  test "merge: a later word replaces, a missing word is kept, and the cap still holds" do
-    agreed = %{"str" => :strong, "openness" => :higher}
-
-    assert Leanings.merge(agreed, %{}) == agreed
-    assert Leanings.merge(agreed, nil) == agreed
-    assert Leanings.merge(nil, %{"cha" => :weak}) == %{"cha" => :weak}
-    assert Leanings.merge(agreed, %{"str" => :weak}) == %{"str" => :weak, "openness" => :higher}
-
-    three = Leanings.merge(%{"str" => :strong, "dex" => :strong}, %{"con" => :strong})
-    assert three == %{"str" => :strong, "dex" => :strong}
-  end
-
   test "describe gives the leanings as words for the table note" do
     assert Leanings.describe(nil) == "none yet"
     assert Leanings.describe(%{}) == "none yet"

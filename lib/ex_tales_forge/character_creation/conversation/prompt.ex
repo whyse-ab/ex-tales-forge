@@ -8,11 +8,13 @@ defmodule TalesForge.CharacterCreation.Conversation.Prompt do
   built from that adventure's own labels. It is the same from turn to turn, so
   the provider's prompt cache reuses it. The table note is the last, uncached
   message: the lines the player has left, what is already set
-  (`Conversation.PartsNote`), and what is agreed or on the slip so far, which is how the GM can fold each new detail into the paragraph.
+  (`Conversation.PartsNote`), and, once the tale can begin, every part and the
+  paragraph so far (`TalesForge.CharacterCreation.Parts`, never an old
+  agreement), which is how the GM can fold each new detail into the paragraph.
   """
 
   alias TalesForge.CharacterCreation.Conversation.PartsNote
-  alias TalesForge.CharacterCreation.{Leanings, Proposal}
+  alias TalesForge.CharacterCreation.{Leanings, Parts}
   alias TalesForge.Game.Adventures
 
   @doc "The system message for `canon`."
@@ -67,36 +69,39 @@ defmodule TalesForge.CharacterCreation.Conversation.Prompt do
     end
   end
 
-  @doc "The table note: the lines left and the state of the agreement (see the moduledoc)."
+  @doc "The table note: the lines left and what the parts hold so far (see the moduledoc)."
   @spec note(map()) :: String.t()
   def note(%{turns_left: left, slip: slip} = request) do
-    agreed = Map.get(request, :agreed)
+    parts = Map.get(request, :parts, %{})
+    ready = Parts.ready?(parts)
 
     "Table note (from the game, not the player). The player has #{max(left, 0)} " <>
       "#{if left == 1, do: "line", else: "lines"} left after this one. " <>
-      last_line(left, agreed) <>
+      last_line(left, ready) <>
       PartsNote.text(request) <>
-      state(agreed, slip)
+      state(ready, parts, slip)
   end
 
-  defp last_line(left, _agreed) when left > 0, do: ""
+  defp last_line(left, _ready) when left > 0, do: ""
 
-  defp last_line(_left, nil), do: "This is the player's LAST line: you must accept now. "
+  defp last_line(_left, false), do: "This is the player's LAST line: you must accept now. "
 
-  defp last_line(_left, _agreed),
+  defp last_line(_left, true),
     do: "This is the player's LAST line: fold it in; the page is full after your reply. "
 
-  defp state(nil, slip) do
+  defp state(false, _parts, slip) do
     "The slip so far: name #{slip.name || "none yet"}; origin #{slip.origin || "none yet"}; " <>
       "line #{slip.line || "none yet"}."
   end
 
-  defp state(%Proposal{} = agreed, slip) do
-    "The core is agreed and the player may keep adding detail until they begin the tale. " <>
-      "Agreed so far: name #{agreed.name}; people #{agreed.people_id}; class #{agreed.class_id}; " <>
-      "origin #{agreed.origin_id}; line #{agreed.line}; appearance #{slip.appearance || "none yet"}; " <>
+  defp state(true, parts, slip) do
+    "The core is set and the player may keep adding detail until they begin the tale. " <>
+      "So far: name #{Parts.value(parts, "name")}; people #{Parts.value(parts, "people")}; " <>
+      "class #{Parts.value(parts, "class")}; origin #{Parts.value(parts, "origin")}; " <>
+      "line #{slip.line || "none yet"}; appearance #{slip.appearance || "none yet"}; " <>
       "personality #{slip.personality || "none yet"}; " <>
-      "leanings #{Leanings.describe(Map.get(agreed, :leanings))}; paragraph: #{agreed.paragraph} " <>
+      "leanings #{Leanings.describe(Parts.leanings(parts))}; " <>
+      "paragraph: #{Parts.value(parts, "paragraph") || "none yet"} " <>
       "Fold what they just said into the paragraph, the cues and the leanings, send every field again, and " <>
       "keep the move accept unless it cannot be played here (then refuse with an alternative). " <>
       "You never end the talk."

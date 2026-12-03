@@ -5,7 +5,7 @@ defmodule TalesForgeWeb.CreationSheet do
   scales with no numbers (a marker on the scale, the stronger pole word in the
   rubric; docs/ui-suggestions/2026-12-03-character-creation, the sealed page),
   and "The sheet", the six stats (`TalesForgeWeb.CreationSheetStats`). Before
-  the GM has agreed anything there is no baseline, and each shows "—".
+  the people, class and origin are set there is no baseline, and each shows "—".
 
   The player can tweak both (`TalesForge.CharacterCreation.Adjustments`): a
   44px "‹" and "›" beside each scale nudge its marker one step toward a pole,

@@ -8,7 +8,8 @@ defmodule TalesForge.CharacterDrafts.Term do
   finished without a character: a talk that closed before it could begin.
   """
 
-  alias TalesForge.CharacterCreation.{Draft, Parts, Turn}
+  alias TalesForge.CharacterCreation.{Draft, Turn}
+  alias TalesForge.CharacterCreation.Parts.Stored
 
   @doc "The stored form of `draft`."
   @spec encode(Draft.t()) :: binary()
@@ -34,6 +35,6 @@ defmodule TalesForge.CharacterDrafts.Term do
 
   defp upgrade(%Draft{} = draft) do
     defaults = Map.from_struct(%Draft{adventure_id: draft.adventure_id, seed_key: draft.seed_key})
-    Parts.upgrade(struct(Draft, Map.merge(defaults, Map.from_struct(draft))))
+    Stored.upgrade(struct(Draft, Map.merge(defaults, Map.from_struct(draft))))
   end
 end

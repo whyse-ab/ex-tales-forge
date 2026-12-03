@@ -1,7 +1,7 @@
 defmodule TalesForgeWeb.CreationSheetStats do
   @moduledoc """
   "The sheet" on the creation slip (`TalesForgeWeb.CreationSheet`): the six
-  stats, live, in a three-column grid, "—" before the GM has agreed anything.
+  stats, live, in a three-column grid, "—" before the people, class and origin are set.
   Each stat is a 44px button: two taps move one point
   (`TalesForge.CharacterCreation.Adjustments`), the first stat gives and the
   second takes; the first again cancels. A stat at the floor cannot give and

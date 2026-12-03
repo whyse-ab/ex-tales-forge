@@ -2,16 +2,15 @@ defmodule TalesForge.CharacterCreation.Conversation do
   @moduledoc """
   The creation conversation between the player and the GM
   (docs/ui-suggestions/2026-12-03-character-creation): the transcript, the
-  `TalesForge.CharacterCreation.Slip`, and the agreed proposal once the GM
-  accepts (`TalesForge.CharacterCreation.Agreed`). Pure data and functions; the
-  GM is an
+  `TalesForge.CharacterCreation.Slip`. What the character is lives in the
+  draft's parts (`TalesForge.CharacterCreation.Parts`), which the caller passes
+  in for the table note. Pure data and functions; the GM is an
   `TalesForge.CharacterCreation.Conversation.Adapter`.
 
   * The opening line is fixed and free (no call).
-  * The talk is open: once the core is agreed the GM keeps talking while the
-    player adds clothing, personality and backstory, and each later `accept`
-    is folded into what is agreed. Only the player ends it, with "Begin the
-    tale"; the GM never does.
+  * The talk is open: once the core is set the GM keeps talking while the
+    player adds clothing, personality and backstory. Only the player ends it,
+    with "Begin the tale"; the GM never does.
   * The player gets #{24} lines at most, a guard on cost and nothing else.
     `player_says/2` stores a line at once
     (the caller saves the draft before it asks the GM), so a failed or slow
@@ -26,7 +25,7 @@ defmodule TalesForge.CharacterCreation.Conversation do
 
   require Logger
 
-  alias TalesForge.CharacterCreation.{Agreed, Proposal}
+  alias TalesForge.CharacterCreation.Proposal
   alias TalesForge.CharacterCreation.Slip
   alias TalesForge.Game.WorldCanon
 
@@ -37,14 +36,13 @@ defmodule TalesForge.CharacterCreation.Conversation do
   @max_line 500
   @tries 2
 
-  defstruct adventure_id: nil, turns: [], slip: %Slip{}, agreed: nil, player_turns: 0
+  defstruct adventure_id: nil, turns: [], slip: %Slip{}, player_turns: 0
 
   @type turn :: {:gm | :player, String.t()}
   @type t :: %__MODULE__{
           adventure_id: String.t(),
           turns: [turn()],
           slip: Slip.t(),
-          agreed: Proposal.t() | nil,
           player_turns: non_neg_integer()
         }
 
@@ -62,7 +60,7 @@ defmodule TalesForge.CharacterCreation.Conversation do
   def max_player_turns, do: @max_player_turns
 
   @doc """
-  True when the player has used all the lines. The GM's agreement does not
+  True when the player has used all the lines. The GM's accept does not
   close the talk (the player may go on until "Begin the tale").
   """
   @spec closed?(t()) :: boolean()
@@ -99,7 +97,6 @@ defmodule TalesForge.CharacterCreation.Conversation do
     request = %{
       adventure_id: conversation.adventure_id,
       draft_id: opts[:draft_id],
-      agreed: conversation.agreed,
       canon: canon,
       turns: conversation.turns,
       slip: conversation.slip,
@@ -126,7 +123,7 @@ defmodule TalesForge.CharacterCreation.Conversation do
 
   defp attempt(adapter, request, tries) do
     with {:ok, raw} <- ask(adapter, request),
-         {:ok, proposal} <- Proposal.parse(raw, request.canon, request.agreed) do
+         {:ok, proposal} <- Proposal.parse(raw, request.canon) do
       {:ok, proposal}
     else
       {:error, reason} ->
@@ -153,7 +150,6 @@ defmodule TalesForge.CharacterCreation.Conversation do
     conversation
     |> add({:gm, proposal.say}, 0)
     |> Map.put(:slip, Slip.update(conversation.slip, proposal, canon))
-    |> Map.put(:agreed, Agreed.merge(conversation.agreed, proposal))
   end
 
   defp add(%__MODULE__{} = c, turn, player_lines),
