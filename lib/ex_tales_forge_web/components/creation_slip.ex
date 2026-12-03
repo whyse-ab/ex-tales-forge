@@ -1,8 +1,8 @@
 defmodule TalesForgeWeb.CreationSlip do
   @moduledoc """
   The slip of the creation conversation (docs/ui-suggestions/2026-12-03-
-  character-creation): the seal, the name, the origin and one line of who the
-  player is. On a laptop it is a sheet beside the story. On a phone it is a
+  character-creation): the seal, the name, the origin, one line of who the
+  player is and, once the player adds them, the appearance and the personality. On a laptop it is a sheet beside the story. On a phone it is a
   44px strip above the quill (seal and name); a tap opens the sheet. The parent
   handles `phx-click="toggle_slip"`.
   """
@@ -50,9 +50,20 @@ defmodule TalesForgeWeb.CreationSlip do
               {@slip.line || "Not yet said"}
             </dd>
           </div>
+          <div :for={{id, label, cue} <- cues(@slip)} :if={cue}>
+            <dt class="play-label">{label}</dt>
+            <dd id={id}>{cue}</dd>
+          </div>
         </dl>
       </div>
     </aside>
     """
+  end
+
+  defp cues(slip) do
+    [
+      {"slip-appearance", "Appearance", slip.appearance},
+      {"slip-personality", "Personality", slip.personality}
+    ]
   end
 end

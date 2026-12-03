@@ -153,4 +153,71 @@ defmodule TalesForge.CharacterCreation.ProposalTest do
       assert {:ok, %Proposal{}} = Proposal.parse(reply, canon)
     end
   end
+
+  describe "appearance and personality" do
+    test "are optional prose, trimmed, and nil when missing or blank", %{canon: canon} do
+      assert {:ok, %Proposal{appearance: nil, personality: nil}} =
+               Proposal.parse(CreationGmStub.accept(), canon)
+
+      reply =
+        CreationGmStub.accept(%{"appearance" => "  A green cloak.  ", "personality" => "   "})
+
+      assert {:ok, %Proposal{appearance: "A green cloak.", personality: nil}} =
+               Proposal.parse(reply, canon)
+    end
+
+    test "are cut to 300 characters on the server", %{canon: canon} do
+      long = String.duplicate("a long green cloak, ", 40)
+      reply = CreationGmStub.accept(%{"appearance" => long, "personality" => long})
+
+      assert {:ok, %Proposal{appearance: appearance, personality: personality}} =
+               Proposal.parse(reply, canon)
+
+      assert String.length(appearance) <= 300 and String.length(appearance) > 280
+      assert String.length(personality) <= 300
+      assert String.starts_with?(appearance, "a long green cloak,")
+      assert appearance == String.trim(appearance)
+    end
+
+    test "a number is rejected like anywhere else, and so is a non-string", %{canon: canon} do
+      assert Proposal.parse(CreationGmStub.accept(%{"appearance" => 7}), canon) ==
+               {:error, {:numeric_key, "appearance"}}
+
+      assert Proposal.parse(CreationGmStub.accept(%{"personality" => ["wary"]}), canon) ==
+               {:error, :bad_text}
+    end
+
+    test "an ask may carry them", %{canon: canon} do
+      reply = Map.put(CreationGmStub.ask(), "personality", "Wary.")
+      assert {:ok, %Proposal{move: :ask, personality: "Wary."}} = Proposal.parse(reply, canon)
+    end
+  end
+
+  describe "parse/3 with what is already agreed" do
+    test "a later accept may leave out any field of the core that is agreed", %{canon: canon} do
+      {:ok, agreed} = Proposal.parse(CreationGmStub.accept(), canon)
+      bare = %{"move" => "accept", "say" => "Noted.", "appearance" => "A green cloak."}
+
+      assert {:ok, %Proposal{name: nil, appearance: "A green cloak."}} =
+               Proposal.parse(bare, canon, agreed)
+
+      assert Proposal.parse(bare, canon) == {:error, :incomplete_accept}
+    end
+
+    test "an agreement that lacks a field does not complete a reply that lacks it too",
+         %{canon: canon} do
+      {:ok, agreed} = Proposal.parse(CreationGmStub.accept(), canon)
+      partial = %{agreed | people_id: nil}
+      bare = %{"move" => "accept", "say" => "Noted."}
+
+      assert Proposal.parse(bare, canon, partial) == {:error, :incomplete_accept}
+    end
+
+    test "an unknown id is still rejected", %{canon: canon} do
+      {:ok, agreed} = Proposal.parse(CreationGmStub.accept(), canon)
+      reply = %{"move" => "accept", "say" => "Noted.", "people" => "dragon"}
+
+      assert Proposal.parse(reply, canon, agreed) == {:error, {:unknown_id, "people", "dragon"}}
+    end
+  end
 end

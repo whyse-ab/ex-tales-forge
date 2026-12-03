@@ -130,7 +130,7 @@ defmodule TalesForge.CharacterDraftsTest do
     test "skips a talk that ended without agreement" do
       {:ok, open} = CharacterDrafts.create("wren", talking("open", ["A miner."]))
       Process.sleep(5)
-      lines = for i <- 1..8, do: "line #{i}"
+      lines = for i <- 1..Conversation.max_player_turns(), do: "line #{i}"
       {:ok, _closed} = CharacterDrafts.create("wren", talking("closed", lines))
 
       assert {^open, %{seed_key: "open"}} = CharacterDrafts.latest("wren", "tin_valley")

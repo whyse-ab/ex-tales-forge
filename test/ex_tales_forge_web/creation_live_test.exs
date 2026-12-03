@@ -98,14 +98,16 @@ defmodule TalesForgeWeb.CreationLiveTest do
       refute has_element?(view, "#creation-thinking")
     end
 
-    test "an accepted tale shows the paragraph and closes the quill", %{conn: conn} do
+    test "an accepted tale shows the paragraph and keeps the quill open", %{conn: conn} do
       CreationGmStub.install([CreationGmStub.accept()])
       view = talk(conn)
       say(view, "Senn, a miner.")
 
       assert has_element?(view, "#creation-agreed", "Senn came off the west road")
-      assert has_element?(view, "#creation-line[disabled]")
-      assert has_element?(view, "#creation-write[disabled]")
+      assert has_element?(view, "#creation-begin")
+      refute has_element?(view, "#creation-line[disabled]")
+      refute has_element?(view, "#creation-write[disabled]")
+      refute has_element?(view, "#creation-full")
     end
 
     test "an empty line does nothing and asks nothing", %{conn: conn} do
@@ -141,10 +143,11 @@ defmodule TalesForgeWeb.CreationLiveTest do
       refute has_element?(view, "#creation-line[disabled]")
     end
 
-    test "eight lines close the page, with a note", %{conn: conn} do
-      CreationGmStub.install(List.duplicate(CreationGmStub.ask(), 8))
+    test "24 lines without agreement close the page, with a note", %{conn: conn} do
+      max = Conversation.max_player_turns()
+      CreationGmStub.install(List.duplicate(CreationGmStub.ask(), max))
       view = talk(conn)
-      for i <- 1..8, do: say(view, "line #{i}")
+      for i <- 1..max, do: say(view, "line #{i}")
 
       assert has_element?(view, "#creation-closed")
       assert has_element?(view, "#creation-line[disabled]")
