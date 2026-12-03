@@ -8,7 +8,7 @@ defmodule TalesForge.ConfigFlagsTest do
   alias TalesForge.Config
 
   @keys ~w(INN_WORLD WORLD_ANTAGONIST COMBAT_OPPOSED
-           LOCATION_GRID CHARACTER_MEMORY NPC_REACTIONS)
+           CHARACTER_MEMORY NPC_REACTIONS)
 
   setup do
     previous = for key <- @keys, into: %{}, do: {key, System.get_env(key)}
@@ -43,13 +43,6 @@ defmodule TalesForge.ConfigFlagsTest do
     assert Config.combat_opposed?()
     System.put_env("COMBAT_OPPOSED", "off")
     refute Config.combat_opposed?()
-  end
-
-  test "LOCATION_GRID defaults to on" do
-    unset("LOCATION_GRID")
-    assert Config.location_grid?()
-    System.put_env("LOCATION_GRID", "off")
-    refute Config.location_grid?()
   end
 
   test "CHARACTER_MEMORY defaults to on" do

@@ -174,15 +174,6 @@ defmodule TalesForge.Config do
   end
 
   @doc """
-  Locations step 1 (docs/design-locations.md): the GM prompt gets what the
-  character sees on its place's grid. Default on; LOCATION_GRID=off turns
-  it off.
-  """
-  @spec location_grid?() :: boolean()
-  def location_grid?,
-    do: on?("LOCATION_GRID", "on")
-
-  @doc """
   Turn pipeline step 7 (bug h-fa06): an injection turn plays no action, and
   the history keeps a placeholder, not the injected text
   (`TalesForge.Game.HistoryStrip`): HISTORY_STRIP_INJECTION=on. Default off.

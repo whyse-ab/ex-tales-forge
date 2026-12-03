@@ -260,8 +260,8 @@ defmodule TalesForge.Game.Intent do
     end
   end
 
-  # A move to no place stops being a move; with a grid (`"spots"`,
-  # LOCATION_GRID) it leaves through the door or walks in the room
+  # A move to no place stops being a move; with a grid (`"spots"`)
+  # it leaves through the door or walks in the room
   # (`TalesForge.Locations.Exits.no_place/2`); without, the GM is told there is no
   # such place (`TalesForge.Locations.NoMove.place/2`).
   defp not_a_place(action, %{"spots" => _spots} = context), do: Exits.no_place(action, context)

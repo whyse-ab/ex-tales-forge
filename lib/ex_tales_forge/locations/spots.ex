@@ -3,12 +3,11 @@ defmodule TalesForge.Locations.Spots do
   The spots in the player character's room: the legend items on its grid
   that it can walk to (docs/design-locations.md, step 2). Put in the intent
   context as `"spots"` only when the character has a grid position
-  (`LOCATION_GRID`), with every name of them as `"spot_names"`
+  with every name of them as `"spot_names"`
   (`TalesForge.Locations.Target.names/1`), so Jev can read "I walk to the hearth" as a move to a
   spot, and contexts without a grid stay as they were.
   """
 
-  alias TalesForge.Config
   alias TalesForge.Locations.Grid
   alias TalesForge.Locations.Pack
   alias TalesForge.Locations.Positions
@@ -20,11 +19,12 @@ defmodule TalesForge.Locations.Spots do
   @doc "The context with `\"spots\"` when the player character stands in a grid."
   @spec put(map(), map()) :: map()
   def put(context, world) do
-    with true <- Config.location_grid?(),
-         {grid, _pos} <- world |> placed() |> View.of(get_in(world, ["character", "id"])) do
-      Map.merge(context, %{"spots" => names(grid), "spot_names" => Target.names(grid)})
-    else
-      _none -> context
+    case world |> placed() |> View.of(get_in(world, ["character", "id"])) do
+      {grid, _pos} ->
+        Map.merge(context, %{"spots" => names(grid), "spot_names" => Target.names(grid)})
+
+      _none ->
+        context
     end
   end
 

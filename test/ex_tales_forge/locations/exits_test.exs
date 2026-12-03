@@ -1,6 +1,6 @@
 defmodule TalesForge.Locations.ExitsTest do
   @moduledoc """
-  Leaving a room with a grid (LOCATION_GRID): a way out goes through the
+  Leaving a room with a grid: a way out goes through the
   door to the place tree's way out; a named place goes there. Includes
   Gentry's intent-eval cases h-qa05 (walk back to the inn), h-qa06 (run out
   of the inn) and h-qa09 (flee out the door) as regressions, read from
@@ -21,12 +21,10 @@ defmodule TalesForge.Locations.ExitsTest do
   @door %Position{grid_id: "valley_inn", cell: {9, 0, 0}, facing: :s}
 
   setup do
-    # As in the playtest: the grid and the places around the inn (INN_WORLD).
-    System.put_env("LOCATION_GRID", "on")
+    # As in the playtest: the places around the inn (INN_WORLD).
     System.put_env("INN_WORLD", "on")
 
     on_exit(fn ->
-      System.delete_env("LOCATION_GRID")
       System.delete_env("INN_WORLD")
     end)
 

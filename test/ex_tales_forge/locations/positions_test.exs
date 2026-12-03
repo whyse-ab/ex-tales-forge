@@ -63,12 +63,12 @@ defmodule TalesForge.Locations.PositionsTest do
     end
   end
 
-  describe "a turn with LOCATION_GRID" do
+  describe "a turn" do
     test "a new session starts on the main door and the position persists across turns" do
       {:ok, session} = GameSessions.create_session(%{name: "Grid", adventure_id: "tin_valley"})
       id = session.world_state["character"]["id"]
 
-      play(session, 1, true)
+      play(session, 1)
       stored = Repo.get!(GameSession, session.id)
       assert %Position{} = pos = Positions.get(stored.world_state, id)
       assert pos == @door
@@ -77,18 +77,12 @@ defmodule TalesForge.Locations.PositionsTest do
       stored |> GameSession.changeset(%{world_state: turned}) |> Repo.update!()
 
       assert Positions.get(Repo.get!(GameSession, session.id).world_state, id).facing == :e
-      play(Repo.get!(GameSession, session.id), 2, true)
+      play(Repo.get!(GameSession, session.id), 2)
       assert Positions.get(Repo.get!(GameSession, session.id).world_state, id).facing == :e
-    end
-
-    test "with the flag off no position is stored" do
-      {:ok, session} = GameSessions.create_session(%{name: "Grid", adventure_id: "tin_valley"})
-      play(session, 1, false)
-      refute Map.has_key?(Repo.get!(GameSession, session.id).world_state, "positions")
     end
   end
 
-  defp play(session, number, on?) do
+  defp play(session, number) do
     adapters = %Turn.Adapters{
       gm: fn _call -> {:ok, %GMStructuredResponse{narrative: "The fire crackles."}} end,
       stream: fn _id, _chunk -> :ok end
@@ -99,10 +93,8 @@ defmodule TalesForge.Locations.PositionsTest do
       action: %SingleAction{action_type: :observe, target: nil}
     }
 
-    flags = Map.put(Turn.read_flags(), :location_grid, on?)
-
     {TalesForge.GameCharacter.Store.put_sheet(session), number}
-    |> Turn.new({"look around", action}, flags: flags, role: :playtest, adapters: adapters)
+    |> Turn.new({"look around", action}, role: :playtest, adapters: adapters)
     |> Turn.Premise.check()
     |> Turn.Mechanics.apply()
     |> Turn.Reactions.react()

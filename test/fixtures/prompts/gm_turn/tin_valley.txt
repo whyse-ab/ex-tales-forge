@@ -813,6 +813,15 @@ Narrate from this place. Only the people present can speak or act here; anyone e
 
 ---
 
+## Around the character (from the map)
+Where things are, relative to the way the character faces, in metres. Narrate from it; don't move or invent fixtures.
+ahead: chair 4 m, open hearth 6 m, table 8 m, hearth brickwork 9 m, inner door 9 m
+right: bar desk 3 m, table 6 m, chair 6.5 m, barrels 8 m
+left: stairs up 5 m, table 5 m, chair 6.5 m
+
+
+---
+
 ## Your character now (from the server; when the player asks about their own coins or pack, answer from these facts and do not invent)
 - Coins: 2g 10s 0c
 - Pack: travel cloak, hunting knife
