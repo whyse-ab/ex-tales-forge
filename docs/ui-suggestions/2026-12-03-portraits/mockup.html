@@ -1,52 +1,81 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Portrait on the page (mockup, example)</title>
+<title>Portrait master and crops (mockup, example)</title>
 <style>
 /* Tokens from docs/ui-suggestions/2026-12-02-direction-c-build (do not invent) */
 :root{--vellum:#efe4c9;--ink:#2a2016;--rubric:#9b2d20;--gold:#d4b06a;--you:#7a2318;--folio:#8a7458;--btn-ink:#1a1408;
- --parch:radial-gradient(ellipse at 50% 45%,#f4ead2 35%,#d9c6a0 100%)}
+ --parch:radial-gradient(ellipse at 50% 45%,#f4ead2 35%,#d9c6a0 100%);
+ --crop:#d4b06a;--seal-guide:#efe4c9}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:'EB Garamond',serif;color:var(--ink);font-size:18px;line-height:1.45;
  background:radial-gradient(ellipse at 50% 0%,#f4f0e8 0,#e6e0d4 55%,#d3ccbe 100%);padding:16px 10px 40px}
 .sc{font-family:'Cormorant SC',serif;letter-spacing:1.5px}
-.ui{font-family:'Inter',sans-serif}
-.wrap{max-width:1180px;margin:0 auto;display:grid;gap:22px}
-@media(min-width:900px){.wrap{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:start}}
-.page{background:var(--parch);box-shadow:0 18px 50px rgba(60,40,10,.28),0 0 0 1px rgba(0,0,0,.18);padding:22px 20px 24px}
-.tag{font-family:'Cormorant SC',serif;letter-spacing:1.5px;font-size:13px;color:var(--folio);text-align:right}
-h1{font-family:'Cormorant SC',serif;font-weight:500;letter-spacing:2px;font-size:30px;margin:6px 0 2px}
-.sub{font-style:italic;color:#5a4630;margin-bottom:12px}
-.row{display:block}
-@media(min-width:900px){.row{display:grid;grid-template-columns:230px 1fr;gap:26px}}
-/* THE PLATE: 3:4, thin ink rule, parchment mat, warm grade, soft edge into the mat. All CSS. */
-.plate{width:min(100%,230px);margin:0 auto 14px;padding:6px;border:1px solid var(--ink);background:#eadfc2;position:relative}
-.photo{position:relative;aspect-ratio:3/4;overflow:hidden;
+.wrap{max-width:1240px;margin:0 auto;display:grid;gap:22px}
+@media(min-width:900px){
+  .wrap{grid-template-columns:220px minmax(0,1.35fr) minmax(0,1fr);align-items:start}
+}
+.page{background:var(--parch);box-shadow:0 18px 50px rgba(60,40,10,.28),0 0 0 1px rgba(0,0,0,.18);padding:18px 18px 20px}
+.tag{font-family:'Cormorant SC',serif;letter-spacing:1.5px;font-size:12px;color:var(--folio);text-align:right;margin-bottom:8px}
+h1{font-family:'Cormorant SC',serif;font-weight:500;letter-spacing:2px;font-size:28px;margin:4px 0 2px}
+.sub{font-style:italic;color:#5a4630;margin-bottom:10px}
+h2{font-family:'Cormorant SC',serif;font-weight:500;letter-spacing:1.5px;font-size:16px;color:var(--folio);margin-bottom:10px}
+/* Master 9:16 */
+.master-plate{width:min(100%,220px);margin:0 auto;padding:5px;border:1px solid var(--ink);background:#eadfc2}
+.master{position:relative;aspect-ratio:9/16;overflow:hidden;
  filter:sepia(.16) saturate(.92) contrast(1.02) brightness(.98)}
-.photo::after{content:"";position:absolute;inset:0;pointer-events:none;
- box-shadow:inset 0 0 14px 5px #eadfc2;opacity:.9}
 .ph{position:absolute;inset:0;background:
-  radial-gradient(ellipse 70% 60% at 30% 38%,#8a6a42 0,#4d3822 45%,#241a10 100%)}
+  radial-gradient(ellipse 80% 50% at 42% 26%,#8a6a42 0,#5a4030 40%,#2a1e14 100%)}
 .ph svg{position:absolute;inset:0;width:100%;height:100%}
-.ph .lab{position:absolute;left:0;right:0;bottom:10px;text-align:center;font:600 10px/1.25 'Inter',sans-serif;
- letter-spacing:.08em;color:#f4ead2;text-transform:uppercase;opacity:.95;padding:0 10px}
-.cap{font:12px 'Inter',sans-serif;color:var(--folio);text-align:center;margin-top:5px}
-.dropcap{float:left;font-family:'Cormorant SC',serif;font-size:62px;line-height:.82;margin:4px 8px 0 0;color:var(--rubric)}
+.ph .lab{position:absolute;left:0;right:0;bottom:8px;text-align:center;font:600 9px/1.25 'Inter',sans-serif;
+ letter-spacing:.08em;color:#f4ead2;text-transform:uppercase;opacity:.95;padding:0 8px}
+.cap{font:11px/1.35 'Inter',sans-serif;color:var(--folio);text-align:center;margin-top:6px}
+/* 3:4 plate crop of the same art: show the top 48% of 9:16, centered, as 3:4 (width = 75% of that height, so we zoom) */
+/* Fallback crop: top 4%, height 48%, width = 3/4 * 48% of H = 36% of H; master W = 56.25% of H, so width is 64% of W, centered → left 18% */
+.crop-photo{position:relative;aspect-ratio:3/4;overflow:hidden;
+ filter:sepia(.16) saturate(.92) contrast(1.02) brightness(.98)}
+.crop-photo::after{content:"";position:absolute;inset:0;pointer-events:none;
+ box-shadow:inset 0 0 14px 5px #eadfc2;opacity:.9}
+/* The 9:16 art is taller; we place it so the 3:4 window shows the fallback crop.
+   Master is 9:16. Viewport is 3:4 = 0.75 of its own height in width.
+   To show master region: left 18% of W, width 64% of W, top 4% of H, height 48% of H.
+   The img/svg is the full 9:16. We size the inner art so that 64% of its width fills the crop width,
+   i.e. inner width = cropW / 0.64, and inner height = that * 16/9.
+   Simpler: make .ph in the crop a 9:16 element whose width is 100/0.64 = 156.25% of the plate,
+   left: -18/64*100% of itself... 
+   If inner is width 156.25% of crop, height = 156.25% * 16/9 = 277.8% of crop width.
+   Crop height is 4/3 crop width = 133.3% of crop width.
+   Inner height / crop height = 277.8/133.3 = 2.083 = 1/0.48. Yes, height of crop is 48% of master. Good.
+   Top: we want to show from 4% of master. 4% of inner height = 4% * 277.8% of cropW = 11.11% of cropW.
+   As % of crop height: 11.11/133.3 = 8.33%. So top: -8.33%.
+   Left: 18% of master W. Master W = inner width = 156.25% of crop W. 18% * 156.25% = 28.125% of crop W, so left -28.125%.
+*/
+.crop-photo .ph{width:156.25%;height:277.78%;left:-28.125%;top:-8.33%;right:auto;bottom:auto}
+.plate{width:min(100%,230px);margin:0 auto 12px;padding:6px;border:1px solid var(--ink);background:#eadfc2;position:relative}
+.dropcap{float:left;font-family:'Cormorant SC',serif;font-size:58px;line-height:.82;margin:4px 8px 0 0;color:var(--rubric)}
 p.story{margin-top:4px}
-.actions{margin-top:16px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.actions{margin-top:14px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
 .link{font-family:'Cormorant SC',serif;letter-spacing:1.2px;color:var(--rubric);text-decoration:underline;font-size:16px}
-.btn{display:block;width:100%;background:var(--gold);color:var(--btn-ink);font-family:'Cormorant SC',serif;letter-spacing:2px;font-size:19px;text-align:center;padding:12px;border:1px solid rgba(0,0,0,.2);margin-top:14px}
+.btn{display:block;width:100%;background:var(--gold);color:var(--btn-ink);font-family:'Cormorant SC',serif;letter-spacing:2px;font-size:18px;text-align:center;padding:11px;border:1px solid rgba(0,0,0,.2);margin-top:12px}
 .note{font:13px 'Inter',sans-serif;color:var(--folio);margin-top:6px}
-.side{display:grid;gap:22px}
-h2{font-family:'Cormorant SC',serif;font-weight:500;letter-spacing:1.5px;font-size:17px;color:var(--folio);margin-bottom:10px}
-/* the seal: circular crop of the same 3:4 photo (object-position keeps the face) */
+.scale{font-family:'Cormorant SC',serif;letter-spacing:1.2px;font-size:14px;color:var(--folio);margin-top:12px;padding-top:8px;border-top:1px solid rgba(42,32,22,.2)}
+.side{display:grid;gap:18px}
 .sealrow{display:flex;gap:14px;align-items:center;padding:8px 0}
 .seal{width:76px;height:76px;border-radius:50%;flex:none;position:relative;overflow:hidden;
  box-shadow:0 0 0 2px var(--vellum),0 0 0 3px var(--rubric),0 0 0 6px var(--vellum),0 0 0 7px var(--rubric)}
 .seal.init{display:grid;place-items:center;background:#efe4c9;font-family:'Cormorant SC',serif;font-size:28px;color:var(--rubric)}
-.seal .ph{background:radial-gradient(ellipse 80% 70% at 30% 35%,#8a6a42 0,#4d3822 50%,#241a10 100%)}
-.seal .ph svg{width:100%;height:133.33%;top:0}   /* 3:4 photo, 1:1 window: shows top 75% */
-.seal .photo{position:absolute;inset:0;filter:sepia(.16) saturate(.92) contrast(1.02)}
-.states{display:grid;gap:12px}
+/* Seal fallback: diameter 34% of H, center at 22% down, centered horizontally.
+   Master W = 9/16 H. Diameter = 34% H = 34/56.25 * W = 60.44% of W.
+   Centre Y = 22% of H. Top of circle = 22% - 17% = 5% of H.
+   Inner 9:16 in a 1:1 box: we want the circle (which IS the box) to show 60.44% of master width,
+   so inner width = 100/0.6044 = 165.45% of seal, height = 165.45% * 16/9 = 294.1% of seal.
+   Left: (100-60.44)/2 = 19.78% of master W = 19.78% * 165.45% of seal = 32.73% of seal, so left -32.73%.
+   Top: 5% of H. Inner height = 294.1% of seal = 100% of H (because 1/0.34 * 34% wait).
+   Diameter is 34% H and equals 100% of seal, so H = seal/0.34 = 294.1% of seal. Yes.
+   5% of H = 5% * 294.1% of seal = 14.71% of seal, so top -14.71%.
+*/
+.seal .photo{position:absolute;inset:0;filter:sepia(.16) saturate(.92) contrast(1.02);overflow:hidden;border-radius:50%}
+.seal .ph{width:165.45%;height:294.13%;left:-32.73%;top:-14.71%;right:auto;bottom:auto}
+.states{display:grid;gap:10px}
 .st{border:1px solid rgba(42,32,22,.25);padding:10px 12px;background:rgba(255,248,232,.45)}
 .st b{font:600 11px 'Inter',sans-serif;letter-spacing:.06em;color:var(--folio);text-transform:uppercase;display:block;margin-bottom:6px}
 .st .sealrow{padding:0 0 0 8px}
@@ -56,50 +85,107 @@ h2{font-family:'Cormorant SC',serif;font-weight:500;letter-spacing:1.5px;font-si
 @keyframes s{from{background-position:-60% 0}to{background-position:160% 0}}
 @media(prefers-reduced-motion:reduce){.shimmer{animation:none;background:var(--gold);opacity:.5}}
 .small{font:13px/1.35 'Inter',sans-serif;color:#4a3b28}
+.legend{font:11px/1.4 'Inter',sans-serif;color:var(--folio);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:8px;border:1.5px dashed var(--gold);vertical-align:middle;margin-right:4px}
+.legend i.circ{width:10px;height:10px;border-radius:50%;border-color:#f4ead2;background:transparent}
+table.sc-ex{width:100%;border-collapse:collapse;font:13px/1.4 'EB Garamond',serif}
+table.sc-ex th,table.sc-ex td{text-align:left;padding:5px 6px;border-bottom:1px solid rgba(42,32,22,.15);vertical-align:top}
+table.sc-ex th{font:600 10px 'Inter',sans-serif;letter-spacing:.06em;color:var(--folio);text-transform:uppercase}
+table.sc-ex td:last-child{font-style:italic}
 </style></head><body>
 <div class="wrap">
 
+<section class="page" aria-label="Video-ready master">
+  <div class="tag">Example · 9:16 master · placeholder, not a generated image</div>
+  <h2>The master (one file, kept whole)</h2>
+  <figure class="master-plate">
+    <div class="master"><div class="ph">
+      <svg viewBox="0 0 900 1600" preserveAspectRatio="none" aria-hidden="true">
+        <!-- 3/4 figure guide -->
+        <g fill="none" stroke="#f4ead2" stroke-opacity=".8" stroke-width="6" stroke-dasharray="14 12">
+          <ellipse cx="450" cy="320" rx="118" ry="150"/>
+          <path d="M300 1520 C280 1080 310 700 360 520 L 450 470 L 540 520 C 590 700 620 1080 600 1520"/>
+          <path d="M360 520 C 300 700 260 820 270 980"/>
+          <path d="M540 520 C 600 700 640 820 630 980"/>
+          <ellipse cx="270" cy="1010" rx="38" ry="52"/>
+          <ellipse cx="630" cy="1010" rx="38" ry="52"/>
+        </g>
+        <!-- 3:4 crop box: top 4% (64), height 48% (768), bottom 832; width = 768*3/4=576, left (900-576)/2=162 -->
+        <rect x="162" y="64" width="576" height="768" fill="none" stroke="#d4b06a" stroke-width="6" stroke-dasharray="16 10"/>
+        <text x="176" y="118" fill="#d4b06a" font-size="28" font-family="Inter" font-weight="600">3:4 crop</text>
+        <!-- seal circle: diameter 34% of 1600=544, center x=450, y=22% of 1600=352, r=272 -->
+        <circle cx="450" cy="352" r="272" fill="none" stroke="#f4ead2" stroke-width="5" stroke-dasharray="8 10"/>
+        <text x="450" y="600" text-anchor="middle" fill="#f4ead2" fill-opacity=".9" font-size="24" font-family="Inter" font-weight="600">seal</text>
+        <!-- headroom mark -->
+        <line x1="300" y1="40" x2="600" y2="40" stroke="#f4ead2" stroke-opacity=".35" stroke-width="3"/>
+        <text x="450" y="34" text-anchor="middle" fill="#f4ead2" fill-opacity=".55" font-size="22" font-family="Inter">headroom</text>
+      </svg>
+      <div class="lab">Placeholder · master goes here · 9:16<br>3/4 body · hands inside · room to move</div>
+    </div></div>
+  </figure>
+  <div class="cap">Generated once, stored unmodified.<br>Video will use this as the first frame.</div>
+  <div class="legend"><i></i> 3:4 portrait crop &nbsp; <i class="circ"></i> seal crop (fallback boxes)</div>
+</section>
+
 <section class="page" aria-label="Sealed page">
-  <div class="tag">Example · sealed page · placeholder photo, not a generated image</div>
-  <div class="row">
-    <div>
-      <figure class="plate">
-        <div class="photo"><div class="ph">
-          <svg viewBox="0 0 300 400" preserveAspectRatio="none" aria-hidden="true">
-            <g fill="none" stroke="#f4ead2" stroke-opacity=".55" stroke-width="2" stroke-dasharray="7 6">
-              <ellipse cx="150" cy="150" rx="62" ry="80"/>
-              <path d="M30 400 C34 300 90 262 150 262 C210 262 266 300 270 400"/>
-            </g>
-            <g stroke="#f4ead2" stroke-opacity=".35" stroke-width="1" stroke-dasharray="3 5">
-              <line x1="0" y1="133" x2="300" y2="133"/><text x="8" y="127" fill="#f4ead2" fill-opacity=".6" stroke="none" font-size="11" font-family="Inter">eyes ≈ ⅓ down</text>
-            </g>
-          </svg>
-          <div class="lab">Placeholder · photo goes here · 3:4<br>dashed lines are a framing guide</div>
-        </div></div>
-      </figure>
-      <div class="cap">Painted from: dwarf · warrior · miner · your look words</div>
-    </div>
-    <div>
-      <h1>Thurdin Coalheart</h1>
-      <div class="sub">A surly dwarf, once a miner. A warrior with a warhammer. (Example text.)</div>
-      <p class="story"><span class="dropcap">H</span>e worked the tin seams under the hills until he could read rock in the dark. Now he walks the tin road with a warhammer on his back and a pan in his pack, and he cooks better than he talks.</p>
-      <div class="actions"><span class="link">Adjust</span><span class="link">Commission another</span><span class="link">Use the earlier one</span></div>
-      <div class="note">2 of 3 portraits left. The page changed since this one was painted.</div>
-      <div class="btn">Begin the tale</div>
-    </div>
+  <div class="tag">Example · sealed page · 3:4 crop of the same master</div>
+  <div>
+    <figure class="plate">
+      <div class="crop-photo"><div class="ph">
+        <svg viewBox="0 0 900 1600" preserveAspectRatio="none" aria-hidden="true">
+          <g fill="none" stroke="#f4ead2" stroke-opacity=".8" stroke-width="6" stroke-dasharray="14 12">
+            <ellipse cx="450" cy="320" rx="118" ry="150"/>
+            <path d="M300 1520 C280 1080 310 700 360 520 L 450 470 L 540 520 C 590 700 620 1080 600 1520"/>
+            <path d="M360 520 C 300 700 260 820 270 980"/>
+            <path d="M540 520 C 600 700 640 820 630 980"/>
+            <ellipse cx="270" cy="1010" rx="38" ry="52"/>
+            <ellipse cx="630" cy="1010" rx="38" ry="52"/>
+          </g>
+        </svg>
+        <div class="lab">Placeholder · 3:4 crop of the master<br>head and shoulders</div>
+      </div></div>
+    </figure>
+    <div class="cap">Painted from: he · dwarf · warrior · miner · your look words</div>
   </div>
+  <h1>Thurdin Coalheart</h1>
+  <div class="sub">A surly dwarf, once a miner. A warrior with a warhammer. (Example text.)</div>
+  <p class="story"><span class="dropcap">H</span>e worked the tin seams under the hills until he could read rock in the dark. Now he walks the tin road with a warhammer on his back and a pan in his pack, and he cooks better than he talks.</p>
+  <div class="scale">How he carries himself</div>
+  <div class="actions"><span class="link">Adjust</span></div>
+  <div class="note">The page changed since this one was painted. There is no second portrait.</div>
+  <div class="btn">Begin the tale</div>
 </section>
 
 <aside class="side">
   <section class="page" aria-label="Seal on the sheet">
     <div class="tag">Example · top of the character sheet</div>
-    <h2>The seal: circle crop of the same image</h2>
+    <h2>The seal: circle crop of the same master</h2>
     <div class="sealrow">
       <div class="seal"><div class="photo"><div class="ph">
-        <svg viewBox="0 0 300 400" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="#f4ead2" stroke-opacity=".85" stroke-width="5" stroke-dasharray="7 6"><ellipse cx="150" cy="150" rx="62" ry="80"/><path d="M30 400 C34 300 90 262 150 262 C210 262 266 300 270 400"/></g></svg>
+        <svg viewBox="0 0 900 1600" preserveAspectRatio="none" aria-hidden="true">
+          <g fill="none" stroke="#f4ead2" stroke-opacity=".85" stroke-width="8" stroke-dasharray="14 12">
+            <ellipse cx="450" cy="320" rx="118" ry="150"/>
+            <path d="M300 1520 C280 1080 310 700 360 520 L 450 470 L 540 520 C 590 700 620 1080 600 1520"/>
+          </g>
+        </svg>
       </div></div></div>
-      <div><div class="sc" style="font-size:22px">Thurdin Coalheart</div><div class="small">Dwarf · Warrior · Placeholder photo</div></div>
+      <div><div class="sc" style="font-size:22px">Thurdin Coalheart</div><div class="small">Dwarf · Warrior · he/him<br>Placeholder crop</div></div>
     </div>
+  </section>
+
+  <section class="page" aria-label="Scale copy">
+    <div class="tag">Example · scale heading follows Pronouns</div>
+    <h2>How the heading reads</h2>
+    <table class="sc-ex">
+      <thead><tr><th>Pronouns</th><th>Scale heading</th></tr></thead>
+      <tbody>
+        <tr><td>not yet set</td><td>How they carry themselves</td></tr>
+        <tr><td>he/him</td><td>How he carries himself</td></tr>
+        <tr><td>she/her</td><td>How she carries herself</td></tr>
+        <tr><td>they/them</td><td>How they carry themselves</td></tr>
+        <tr><td>own words, e.g. xe/xem</td><td>How they carry themselves (words stay on the part)</td></tr>
+      </tbody>
+    </table>
   </section>
 
   <section class="page" aria-label="States">
@@ -108,12 +194,12 @@ h2{font-family:'Cormorant SC',serif;font-weight:500;letter-spacing:1.5px;font-si
     <div class="states">
       <div class="st"><b>Before: the initials seal, button on</b>
         <div class="sealrow"><div class="seal init">TC</div><span class="btn-sm">Commission a portrait</span></div>
-        <div class="small" style="margin-top:6px">Needs People and Calling on the page.</div></div>
+        <div class="small" style="margin-top:6px">Needs People and Calling on the page. One portrait.</div></div>
       <div class="st"><b>Painting: the seal stays, the page stays usable</b>
         <div class="sealrow"><div class="seal init">TC</div><div><span class="btn-sm btn-off">Being painted…</span><div class="shimmer" aria-hidden="true"></div></div></div></div>
-      <div class="st"><b>Failed or held back: seal stays, nothing used up</b>
+      <div class="st"><b>Failed or held back: seal stays, the one portrait is not used up</b>
         <div class="sealrow"><div class="seal init">TC</div><div><span class="btn-sm">Try again</span></div></div>
-        <div class="small" style="margin-top:6px">“The portrait didn’t come. It didn’t count against your three.”</div></div>
+        <div class="small" style="margin-top:6px">“The portrait didn’t come. It didn’t use up your one portrait.”</div></div>
       <div class="st"><b>At the day cap, or price unknown: button off, with the reason</b>
         <div class="sealrow"><div class="seal init">TC</div><div><span class="btn-sm btn-off">Commission a portrait</span><div class="small" style="margin-top:4px">Portraits are resting today.</div></div></div></div>
     </div>
