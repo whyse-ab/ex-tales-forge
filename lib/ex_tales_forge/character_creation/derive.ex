@@ -25,6 +25,10 @@ defmodule TalesForge.CharacterCreation.Derive do
     from the race, class and origin, with the seed `seed_key`, then the GM's
     `higher` / `lower` leanings on OCEAN. The same picks, leanings and key give
     the same character.
+  * **The player's tweaks** (`picks.adjustments`,
+    `TalesForge.CharacterCreation.Adjustments`) come last: stat swaps on the
+    base after the race picks (the total stays), OCEAN nudges after the
+    leanings. One that no longer holds is left out (`sheet/2` says which).
 
   The result is the shape of a pack character file, ready for
   `TalesForge.GameSessions.create_session/1`. Before it returns, it passes the
@@ -39,10 +43,18 @@ defmodule TalesForge.CharacterCreation.Derive do
   """
 
   alias TalesForge.CharacterCreation, as: CC
-  alias TalesForge.CharacterCreation.{Checks, Context, Draft, Leanings, Options, Sheet, Skills}
-  alias TalesForge.CharacterCreation.Derive.Leaned
 
-  @stats ~w(STR DEX CON INT WIS CHA)
+  alias TalesForge.CharacterCreation.{
+    Adjustments,
+    Checks,
+    Context,
+    Draft,
+    Leanings,
+    Sheet,
+    Skills
+  }
+
+  alias TalesForge.CharacterCreation.Derive.{Leaned, Stats}
 
   @type picks :: %{
           required(:people) => String.t(),
@@ -50,30 +62,48 @@ defmodule TalesForge.CharacterCreation.Derive do
           required(:origin) => String.t(),
           required(:name) => String.t(),
           required(:seed_key) => String.t(),
-          optional(:leanings) => Leanings.t()
+          optional(:leanings) => Leanings.t(),
+          optional(:adjustments) => [Adjustments.t()]
         }
 
   @type error :: {atom(), String.t()} | {:unknown_id, String.t(), term()}
 
   @doc "The legal character for `picks` in `adventure_id`, or why there is none."
   @spec character(String.t(), picks()) :: {:ok, map()} | {:error, [error()]}
-  def character(adventure_id, %{} = picks) when is_binary(adventure_id) do
+  def character(adventure_id, %{} = picks) do
+    with {:ok, sheet, _dropped} <- sheet(adventure_id, picks), do: {:ok, sheet}
+  end
+
+  @doc """
+  Like `character/2`, and also the player's tweaks (`picks.adjustments`) that
+  no longer hold and were left out (`TalesForge.CharacterCreation.Adjustments`).
+  """
+  @spec sheet(String.t(), picks()) ::
+          {:ok, map(), [Adjustments.t()]} | {:error, [error()]}
+  def sheet(adventure_id, %{} = picks) when is_binary(adventure_id) do
     rules = CC.rules(adventure_id)
 
     with :ok <- known(rules, picks) do
-      draft = draft(adventure_id, picks, rules)
+      {draft, dropped_swaps} = draft(adventure_id, picks, rules)
       ctx = context(draft, rules)
 
       case Checks.errors(ctx) do
-        [] -> {:ok, ctx |> Sheet.build(CC.slug(draft.name)) |> leaned_ocean(leanings(picks))}
+        [] -> finish(ctx, picks, dropped_swaps)
         errors -> {:error, errors}
       end
     end
   end
 
+  defp finish(ctx, picks, dropped_swaps) do
+    sheet = Sheet.build(ctx, CC.slug(ctx.draft.name))
+    leaned = Leaned.ocean(sheet["ocean"], leanings(picks))
+    {ocean, dropped_nudges} = Adjustments.nudges(leaned, Leaned.range(), adjustments(picks))
+    {:ok, %{sheet | "ocean" => ocean}, dropped_swaps ++ dropped_nudges}
+  end
+
   defp leanings(picks), do: Map.get(picks, :leanings) || %{}
 
-  defp leaned_ocean(sheet, leanings), do: Map.update!(sheet, "ocean", &Leaned.ocean(&1, leanings))
+  defp adjustments(picks), do: Map.get(picks, :adjustments) || []
 
   defp known(rules, picks) do
     checks = [
@@ -88,12 +118,12 @@ defmodule TalesForge.CharacterCreation.Derive do
     end
   end
 
-  # The draft is only a carrier for the rule helpers: nothing is stored.
+  # The draft is only a carrier for the rule helpers: nothing is stored. The
+  # race picks follow the leaned base; the player's swaps come after them.
   defp draft(adventure_id, picks, rules) do
-    base = base_stats(rules, picks.class, leanings(picks))
-    race_picks = race_picks(rules, picks.people, base)
+    base = Stats.base(rules, picks.class, leanings(picks))
 
-    draft = %Draft{
+    leaned = %Draft{
       adventure_id: adventure_id,
       seed_key: picks.seed_key,
       name: name(rules, picks.name),
@@ -101,10 +131,11 @@ defmodule TalesForge.CharacterCreation.Derive do
       class: picks.class,
       occupation: picks.origin,
       base_stats: base,
-      race_picks: race_picks
+      race_picks: Stats.race_picks(rules, picks.people, base)
     }
 
-    %{draft | skills: Skills.suggested(draft, rules, final_stats(rules, draft))}
+    {draft, dropped} = Stats.swapped(rules, leaned, adjustments(picks))
+    {%{draft | skills: Skills.suggested(draft, rules, Stats.final(rules, draft))}, dropped}
   end
 
   defp context(draft, rules) do
@@ -112,8 +143,8 @@ defmodule TalesForge.CharacterCreation.Derive do
       draft: draft,
       rules: rules,
       points_spent: draft.base_stats |> Map.values() |> Enum.sum(),
-      modifiers: modifiers(rules, draft),
-      final_stats: final_stats(rules, draft),
+      modifiers: Stats.modifiers(rules, draft),
+      final_stats: Stats.final(rules, draft),
       skill_errors: Skills.errors(draft, rules),
       skill_levels: Skills.levels(draft, rules),
       skill_points_spent: Skills.points_spent(draft, rules)
@@ -126,52 +157,4 @@ defmodule TalesForge.CharacterCreation.Derive do
     |> String.replace(~r/\s+/u, " ")
     |> String.slice(0, rules["creation"]["name_max_length"])
   end
-
-  # The suggested base plus the class's leanings, then the GM's leanings, within
-  # the range and the budget (`Derive.Leaned`).
-  defp base_stats(rules, class, leanings) do
-    %{"suggested_base" => base, "point_buy" => %{"budget" => budget, "min" => lo, "max" => hi}} =
-      rules["creation"]
-
-    class_leanings = rules["labels"]["classes"][class]["stats"]
-    canon = Map.new(@stats, &{&1, base + Map.get(class_leanings, &1, 0)})
-    Leaned.base(canon, leanings, {budget, lo, hi})
-  end
-
-  # A race with a stat choice puts it on the highest base stats (stat order breaks ties).
-  defp race_picks(rules, race, base) do
-    case Options.race_choice(rules["creation"], race) do
-      nil ->
-        []
-
-      %{"count" => count, "from" => from} ->
-        from
-        |> Enum.sort_by(&{-Map.get(base, &1, 0), index(&1)})
-        |> Enum.take(count)
-        |> Enum.sort_by(&index/1)
-    end
-  end
-
-  defp modifiers(rules, %Draft{race: race, race_picks: picks}) do
-    fixed = rules["labels"]["races"][race]["stats"]
-
-    case Options.race_choice(rules["creation"], race) do
-      nil ->
-        fixed
-
-      %{"amount" => amount, "replaces" => replaces} ->
-        without = Map.merge(fixed, replaces, fn _stat, value, replaced -> value - replaced end)
-
-        Enum.reduce(picks, without, fn stat, acc ->
-          Map.update(acc, stat, amount, &(&1 + amount))
-        end)
-    end
-  end
-
-  defp final_stats(rules, %Draft{base_stats: base} = draft) do
-    modifiers = modifiers(rules, draft)
-    Map.new(@stats, &{&1, Map.get(base, &1, 0) + Map.get(modifiers, &1, 0)})
-  end
-
-  defp index(stat), do: Enum.find_index(@stats, &(&1 == stat))
 end

@@ -358,7 +358,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
   describe "the live numbers on the slip" do
     defp shown_stats(view) do
       Map.new(~w(STR DEX CON INT WIS CHA), fn stat ->
-        html = view |> element("#slip-stat-#{stat} dd") |> render()
+        html = view |> element("#slip-stat-#{stat} .ms-slip-stat-value") |> render()
         [_, value] = Regex.run(~r/>\s*([^<]*?)\s*</, html)
         {stat, value}
       end)
@@ -474,6 +474,213 @@ defmodule TalesForgeWeb.CreationFlowTest do
 
       marked = strong |> Regex.scan(html, capture: :all_but_first) |> List.flatten()
       assert Enum.sort(marked) == ["careful", "set in their ways", "unshaken"]
+    end
+  end
+
+  describe "tweaks on the slip" do
+    defp stat_of(view, stat) do
+      html = view |> element("#slip-stat-#{stat} .ms-slip-stat-value") |> render()
+      [_, value] = Regex.run(~r/>\s*([^<]*?)\s*</, html)
+      String.to_integer(value)
+    end
+
+    defp agreed_view(conn, replies \\ [CreationGmStub.accept()]) do
+      CreationGmStub.install(replies)
+      {:ok, view, _html} = live(conn, "/new/tin_valley")
+      view |> element("#creation-prologue button") |> render_click()
+      say(view, "I am Senn, a human miner.")
+      view
+    end
+
+    defp total(view), do: Enum.sum(for s <- ~w(STR DEX CON INT WIS CHA), do: stat_of(view, s))
+
+    test "nothing to tweak before agreement: the stat buttons and nudges are not live", %{
+      conn: conn
+    } do
+      CreationGmStub.install([CreationGmStub.ask()])
+      {:ok, view, _html} = live(conn, "/new/tin_valley")
+      view |> element("#creation-prologue button") |> render_click()
+      say(view, "Hello")
+
+      assert has_element?(view, "#slip-stat-STR button[disabled]")
+      refute has_element?(view, ".ms-scale-nudge")
+      refute has_element?(view, "#slip-stat-hint")
+      render_click(view, "stat_pick", %{"stat" => "STR"})
+      render_click(view, "ocean_nudge", %{"trait" => "openness", "dir" => "up"})
+      assert {_id, %{adjustments: []}} = CharacterDrafts.latest("tf-tester", "tin_valley")
+    end
+
+    test "two taps move one point; the total stays; the draft and Begin keep it", %{conn: conn} do
+      view = agreed_view(conn)
+      before = %{cha: stat_of(view, "CHA"), str: stat_of(view, "STR"), total: total(view)}
+
+      view |> element("#slip-stat-CHA button") |> render_click()
+      assert has_element?(view, ~s(#slip-stat-CHA button[data-picked="true"]))
+      assert has_element?(view, "#slip-stat-hint", "CHA again")
+
+      view |> element("#slip-stat-STR button") |> render_click()
+      refute has_element?(view, ~s([data-picked="true"]))
+      assert stat_of(view, "CHA") == before.cha - 1
+      assert stat_of(view, "STR") == before.str + 1
+      assert total(view) == before.total
+
+      assert {_id, %{adjustments: [{:swap, "CHA", "STR"}]}} =
+               CharacterDrafts.latest("tf-tester", "tin_valley")
+
+      "/play/" <> id = begin_tale(view)
+      character = Repo.get_by!(GameCharacter, game_session_id: id, controller: "player")
+      assert character.definition["stats"]["STR"] == before.str + 1
+    end
+
+    test "the same stat twice cancels; a stat at the ceiling cannot take", %{conn: conn} do
+      view = agreed_view(conn)
+      view |> element("#slip-stat-WIS button") |> render_click()
+      view |> element("#slip-stat-WIS button") |> render_click()
+      refute has_element?(view, ~s([data-picked="true"]))
+      assert {_id, %{adjustments: []}} = CharacterDrafts.latest("tf-tester", "tin_valley")
+
+      room = 18 - stat_of(view, "STR")
+
+      for _ <- 1..room do
+        view |> element("#slip-stat-CHA button") |> render_click()
+        view |> element("#slip-stat-STR button") |> render_click()
+      end
+
+      assert stat_of(view, "STR") == 18
+      view |> element("#slip-stat-CHA button") |> render_click()
+      assert has_element?(view, "#slip-stat-STR button[disabled]")
+
+      # A forged tap past the ceiling does nothing.
+      render_click(view, "stat_pick", %{"stat" => "STR"})
+      assert stat_of(view, "STR") == 18
+
+      {_id, draft} = CharacterDrafts.latest("tf-tester", "tin_valley")
+      assert length(draft.adjustments) == room
+    end
+
+    test "a nudge moves the marker one step and is kept; at an end the nudge is disabled",
+         %{conn: conn} do
+      view = agreed_view(conn)
+      {_id, draft} = CharacterDrafts.latest("tf-tester", "tin_valley")
+      start = TalesForge.CharacterCreation.LiveSheet.sheet(draft)["ocean"]["openness"]
+
+      view
+      |> element(~s(#slip-ocean-openness button[aria-label="Toward curious"]))
+      |> render_click()
+
+      {_id, draft} = CharacterDrafts.latest("tf-tester", "tin_valley")
+      assert draft.adjustments == [{:nudge, "openness", :up}]
+      assert TalesForge.CharacterCreation.LiveSheet.sheet(draft)["ocean"]["openness"] == start + 1
+
+      for _ <- 1..12,
+          not has_element?(view, ~s(#slip-ocean-openness .ms-scale-nudge-down[disabled])) do
+        view |> element("#slip-ocean-openness .ms-scale-nudge-down") |> render_click()
+      end
+
+      assert has_element?(view, ~s(#slip-ocean-openness .ms-scale-nudge-down[disabled]))
+      {_id, draft} = CharacterDrafts.latest("tf-tester", "tin_valley")
+      assert TalesForge.CharacterCreation.LiveSheet.sheet(draft)["ocean"]["openness"] == 1
+
+      assert has_element?(
+               view,
+               ~s(#slip-ocean-openness [data-strong="true"]),
+               "set in their ways"
+             )
+    end
+
+    test "a later accept that no longer fits a tweak drops it and says so; the rest stay",
+         %{conn: conn} do
+      view =
+        agreed_view(conn, [
+          CreationGmStub.accept(),
+          CreationGmStub.accept(%{"str" => "strong", "appearance" => "Broad shoulders."})
+        ])
+
+      room = 18 - stat_of(view, "STR")
+
+      for _ <- 1..room do
+        view |> element("#slip-stat-CHA button") |> render_click()
+        view |> element("#slip-stat-STR button") |> render_click()
+      end
+
+      view
+      |> element(~s(#slip-ocean-openness button[aria-label="Toward curious"]))
+      |> render_click()
+
+      refute has_element?(view, "#slip-stat-note")
+
+      say(view, "I am very strong, with broad shoulders.")
+
+      assert stat_of(view, "STR") == 18
+      assert has_element?(view, "#slip-stat-note", "no longer fit")
+      assert has_element?(view, "#slip-stat-note", "move from CHA to STR")
+
+      {_id, draft} = CharacterDrafts.latest("tf-tester", "tin_valley")
+      assert {:nudge, "openness", :up} in draft.adjustments
+      assert Enum.count(draft.adjustments, &match?({:swap, _, _}, &1)) == max(room - 2, 0)
+
+      # The note clears on the next tweak that holds.
+      view
+      |> element(~s(#slip-ocean-openness button[aria-label="Toward curious"]))
+      |> render_click()
+
+      refute has_element?(view, "#slip-stat-note")
+    end
+  end
+
+  describe "the tweak controls" do
+    import Phoenix.LiveViewTest, only: [render_component: 2]
+
+    @sheet %{
+      "stats" => %{"STR" => 18, "DEX" => 3, "CON" => 12, "INT" => 12, "WIS" => 12, "CHA" => 12},
+      "ocean" => %{
+        "openness" => 10,
+        "conscientiousness" => 1,
+        "extraversion" => 5,
+        "agreeableness" => 5,
+        "neuroticism" => 5
+      }
+    }
+
+    test "everything is disabled while the GM is thinking" do
+      stats =
+        render_component(&TalesForgeWeb.CreationSheetStats.stats/1, sheet: @sheet, thinking: true)
+
+      carriage =
+        render_component(&TalesForgeWeb.CreationSheet.carriage/1, sheet: @sheet, thinking: true)
+
+      assert length(Regex.scan(~r/<button[^>]*disabled/, stats)) == 6
+      assert length(Regex.scan(~r/<button[^>]*disabled/, carriage)) == 10
+    end
+
+    test "a stat at the floor cannot give, one at the ceiling cannot take, a marker at an end stops" do
+      give = render_component(&TalesForgeWeb.CreationSheetStats.stats/1, sheet: @sheet)
+      assert give =~ ~r/phx-value-stat="DEX"[^>]*disabled/
+      refute give =~ ~r/phx-value-stat="STR"[^>]*disabled/
+
+      take =
+        render_component(&TalesForgeWeb.CreationSheetStats.stats/1, sheet: @sheet, from: "CON")
+
+      assert take =~ ~r/phx-value-stat="STR"[^>]*disabled/
+      refute take =~ ~r/phx-value-stat="DEX"[^>]*disabled/
+
+      carriage = render_component(&TalesForgeWeb.CreationSheet.carriage/1, sheet: @sheet)
+      assert carriage =~ ~r/aria-label="Toward curious"[^>]*disabled/
+      assert carriage =~ ~r/aria-label="Toward careless"[^>]*disabled/
+      refute carriage =~ ~r/aria-label="Toward set in their ways"[^>]*disabled/
+    end
+
+    test "the note for dropped tweaks names each one" do
+      assert TalesForgeWeb.CreationSheetStats.dropped_note([]) == nil
+
+      assert TalesForgeWeb.CreationSheetStats.dropped_note([{:swap, "CHA", "STR"}]) ==
+               "Your move from CHA to STR no longer fits, so it was dropped."
+
+      assert TalesForgeWeb.CreationSheetStats.dropped_note([
+               {:swap, "CHA", "STR"},
+               {:nudge, "openness", :up}
+             ]) ==
+               "Your move from CHA to STR and your nudge toward curious no longer fit, so they were dropped."
     end
   end
 end

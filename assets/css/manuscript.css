@@ -1039,8 +1039,8 @@
 
 .ui-manuscript .ms-scale {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  grid-template-areas: "low high" "track track";
+  grid-template-columns: var(--ms-tap) 1fr 1fr var(--ms-tap);
+  grid-template-areas: "low low high high" "down track track up";
   align-items: end;
   column-gap: 0.5rem;
   padding: 0.3rem 0;
@@ -1066,6 +1066,7 @@
 
 .ui-manuscript .ms-scale-empty {
   grid-area: track;
+  line-height: var(--ms-tap);
   color: var(--paper-muted);
   font-style: italic;
   text-align: center;
@@ -1074,6 +1075,7 @@
 .ui-manuscript .ms-scale-track {
   grid-area: track;
   position: relative;
+  align-self: center;
   height: 1.1rem;
   margin: 0 0.45rem;
   background:
@@ -1103,6 +1105,52 @@
   transform: translate(-50%, -50%) rotate(45deg);
 }
 
+/* The player's tweaks: 44px nudges either side of a scale, and the stat boxes
+   as buttons (the first tap gives, the second takes). */
+.ui-manuscript .ms-scale-nudge {
+  width: var(--ms-tap);
+  height: var(--ms-tap);
+  padding: 0;
+  background: transparent;
+  border: 0;
+  color: var(--paper-accent);
+  cursor: pointer;
+  font-family: var(--ms-font-body);
+  font-size: 1.4rem;
+  line-height: 1;
+}
+
+.ui-manuscript .ms-scale-nudge-down {
+  grid-area: down;
+}
+
+.ui-manuscript .ms-scale-nudge-up {
+  grid-area: up;
+}
+
+.ui-manuscript .ms-scale-nudge:disabled,
+.ui-manuscript .ms-slip-stat button:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.ui-manuscript .ms-scale-nudge:focus-visible,
+.ui-manuscript .ms-slip-stat button:focus-visible {
+  outline: 2px solid var(--paper-accent);
+  outline-offset: -2px;
+}
+
+.ui-manuscript .ms-slip-hint {
+  margin: 0.5rem 0 0;
+  color: var(--paper-muted);
+  font-size: 0.9rem;
+  font-style: italic;
+}
+
+.ui-manuscript .ms-slip-note {
+  color: var(--paper-accent);
+}
+
 .ui-manuscript .ms-slip-stats {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1110,27 +1158,38 @@
   margin: 0;
 }
 
-.ui-manuscript .ms-slip-stat {
+.ui-manuscript .ms-slip-stat button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
   min-height: var(--ms-tap);
   padding: 0.3rem 0.25rem;
+  background: transparent;
   border: 1px solid var(--paper-rule);
   border-radius: 2px;
-  text-align: center;
-}
-
-.ui-manuscript .ms-slip-stat dt {
   color: var(--paper-muted);
+  cursor: pointer;
+  font-family: var(--ms-font-body);
   font-size: 0.8rem;
 }
 
-.ui-manuscript .ms-slip-stat dd {
-  margin: 0;
+.ui-manuscript .ms-slip-stat button:disabled:has([data-empty="true"]) {
+  opacity: 1;
+}
+
+.ui-manuscript .ms-slip-stat button[data-picked="true"] {
+  border-color: var(--paper-accent);
+  box-shadow: inset 0 0 0 1px var(--paper-accent);
+}
+
+.ui-manuscript .ms-slip-stat-value {
   color: var(--ms-ink);
   font-size: 1.25rem;
   line-height: 1.2;
 }
 
-.ui-manuscript .ms-slip-stat dd[data-empty="true"] {
+.ui-manuscript .ms-slip-stat-value[data-empty="true"] {
   color: var(--paper-muted);
   font-style: italic;
 }

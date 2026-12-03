@@ -35,6 +35,10 @@ defmodule TalesForge.CharacterCreation.Draft do
     (`TalesForge.CharacterCreation.Conversation`: transcript, slip, agreed
     proposal), or `nil` before the player has opened one. The draft is saved
     from the player's first line, so a reload keeps it.
+  * `adjustments` are the player's own tweaks on the creation slip, in order
+    (`TalesForge.CharacterCreation.Adjustments`): `{:swap, from, to}` moves one
+    stat point, `{:nudge, trait, :up | :down}` moves one OCEAN trait one step.
+    `TalesForge.CharacterCreation.Derive` applies them after the GM's leanings.
   """
 
   @enforce_keys [:adventure_id, :seed_key]
@@ -53,7 +57,8 @@ defmodule TalesForge.CharacterCreation.Draft do
             race_picks: [],
             skills: %{},
             edited: MapSet.new(),
-            conversation: nil
+            conversation: nil,
+            adjustments: []
 
   @type t :: %__MODULE__{
           adventure_id: String.t(),
@@ -71,6 +76,7 @@ defmodule TalesForge.CharacterCreation.Draft do
           race_picks: [String.t()],
           skills: %{optional(String.t()) => pos_integer()},
           edited: MapSet.t(atom()),
-          conversation: TalesForge.CharacterCreation.Conversation.t() | nil
+          conversation: TalesForge.CharacterCreation.Conversation.t() | nil,
+          adjustments: [TalesForge.CharacterCreation.Adjustments.t()]
         }
 end

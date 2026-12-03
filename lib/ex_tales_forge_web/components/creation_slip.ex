@@ -11,11 +11,15 @@ defmodule TalesForgeWeb.CreationSlip do
   use TalesForgeWeb, :html
 
   alias TalesForge.CharacterCreation.Slip
-  alias TalesForgeWeb.CreationSheet
+  alias TalesForgeWeb.{CreationSheet, CreationSheetStats}
 
   attr :slip, Slip, required: true
   attr :open, :boolean, default: false
   attr :sheet, :map, default: nil, doc: "the live derived character, or nil"
+  attr :thinking, :boolean, default: false
+  attr :from, :string, default: nil, doc: "the stat picked to give a point, or nil"
+  attr :note, :string, default: nil, doc: "why a tweak was dropped, or nil"
+  attr :range, :any, default: {3, 18}, doc: "the range of a final stat"
 
   def slip(assigns) do
     ~H"""
@@ -59,8 +63,14 @@ defmodule TalesForgeWeb.CreationSlip do
             <dd id={id}>{cue}</dd>
           </div>
         </dl>
-        <CreationSheet.carriage sheet={@sheet} />
-        <CreationSheet.stats sheet={@sheet} />
+        <CreationSheet.carriage sheet={@sheet} thinking={@thinking} />
+        <CreationSheetStats.stats
+          sheet={@sheet}
+          thinking={@thinking}
+          from={@from}
+          note={@note}
+          range={@range}
+        />
       </div>
     </aside>
     """

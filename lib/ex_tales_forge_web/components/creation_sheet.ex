@@ -4,8 +4,16 @@ defmodule TalesForgeWeb.CreationSheet do
   talk goes on: "How they carry themselves", the five OCEAN traits as word-pole
   scales with no numbers (a marker on the scale, the stronger pole word in the
   rubric; docs/ui-suggestions/2026-12-03-character-creation, the sealed page),
-  and "The sheet", the six stats. Before the GM has agreed anything there is
-  no baseline, and each shows "—".
+  and "The sheet", the six stats (`TalesForgeWeb.CreationSheetStats`). Before
+  the GM has agreed anything there is no baseline, and each shows "—".
+
+  The player can tweak both (`TalesForge.CharacterCreation.Adjustments`): a
+  44px "‹" and "›" beside each scale nudge its marker one step toward a pole,
+  and the stats are buttons, two taps to move one point (the first stat gives,
+  the second takes; the first again cancels). A stat at the floor cannot give,
+  one at the ceiling cannot take, and a marker at an end cannot go further.
+  All of it is disabled while the GM is thinking. The parent handles
+  `ocean_nudge` and `stat_pick`.
 
   `sheet` is the derived character (`TalesForge.CharacterCreation.LiveSheet`)
   or `nil`.
@@ -14,7 +22,6 @@ defmodule TalesForgeWeb.CreationSheet do
 
   alias TalesForge.CharacterCreation.Derive.Leaned
 
-  @stats ~w(STR DEX CON INT WIS CHA)
   @scales [
     {"openness", "set in their ways", "curious"},
     {"conscientiousness", "careless", "careful"},
@@ -22,10 +29,18 @@ defmodule TalesForgeWeb.CreationSheet do
     {"agreeableness", "guarded", "trusting"},
     {"neuroticism", "unshaken", "easily rattled"}
   ]
+  @doc "The low and high pole words of an OCEAN trait."
+  @spec poles(String.t()) :: {String.t(), String.t()}
+  def poles(trait) do
+    {_trait, low, high} = List.keyfind(@scales, trait, 0)
+    {low, high}
+  end
+
   # A pole is the stronger one when the marker is this far from the middle, or more.
   @strong 2.5
 
   attr :sheet, :map, default: nil
+  attr :thinking, :boolean, default: false
 
   def carriage(assigns) do
     assigns = assign(assigns, :scales, scales(assigns.sheet))
@@ -39,6 +54,18 @@ defmodule TalesForgeWeb.CreationSheet do
           {s.high}
         </span>
         <span :if={is_nil(s.at)} class="ms-scale-empty" data-empty="true">—</span>
+        <button
+          :if={s.at}
+          type="button"
+          class="ms-scale-nudge ms-scale-nudge-down"
+          phx-click="ocean_nudge"
+          phx-value-trait={s.trait}
+          phx-value-dir="down"
+          aria-label={"Toward #{s.low}"}
+          disabled={@thinking or s.at_low}
+        >
+          ‹
+        </button>
         <span
           :if={s.at}
           class="ms-scale-track"
@@ -47,41 +74,55 @@ defmodule TalesForgeWeb.CreationSheet do
         >
           <span class="ms-scale-marker" style={"left: #{s.at}%"}></span>
         </span>
+        <button
+          :if={s.at}
+          type="button"
+          class="ms-scale-nudge ms-scale-nudge-up"
+          phx-click="ocean_nudge"
+          phx-value-trait={s.trait}
+          phx-value-dir="up"
+          aria-label={"Toward #{s.high}"}
+          disabled={@thinking or s.at_high}
+        >
+          ›
+        </button>
       </div>
     </section>
     """
   end
 
-  attr :sheet, :map, default: nil
+  defp scales(sheet) do
+    range = Leaned.range()
 
-  def stats(assigns) do
-    assigns = assign(assigns, :stats, Enum.map(@stats, &{&1, stat(assigns.sheet, &1)}))
-
-    ~H"""
-    <section id="slip-stats" class="ms-slip-block" aria-label="The sheet">
-      <p class="play-label ms-slip-block-title">The sheet</p>
-      <dl class="ms-slip-stats">
-        <div :for={{stat, value} <- @stats} id={"slip-stat-#{stat}"} class="ms-slip-stat">
-          <dt class="play-label">{stat}</dt>
-          <dd data-empty={to_string(is_nil(value))}>{value || "—"}</dd>
-        </div>
-      </dl>
-    </section>
-    """
+    for {trait, _low, _high} = poles <- @scales,
+        do: scale(poles, sheet && sheet["ocean"][trait], range)
   end
 
-  defp stat(nil, _stat), do: nil
-  defp stat(sheet, stat), do: sheet["stats"][stat]
+  defp scale({trait, low, high}, nil, _range),
+    do: %{
+      trait: trait,
+      low: low,
+      high: high,
+      at: nil,
+      at_low: false,
+      at_high: false,
+      lean: nil,
+      words: nil
+    }
 
-  defp scales(sheet) do
-    {lo, hi} = Leaned.range()
+  defp scale({trait, low, high}, value, {lo, hi}) do
+    lean = lean(value, lo, hi)
 
-    for {trait, low, high} <- @scales do
-      value = sheet && sheet["ocean"][trait]
-      lean = value && lean(value, lo, hi)
-      at = value && Float.round((value - lo) / (hi - lo) * 100, 1)
-      %{trait: trait, low: low, high: high, at: at, lean: lean, words: words(lean, low, high)}
-    end
+    %{
+      trait: trait,
+      low: low,
+      high: high,
+      at: Float.round((value - lo) / (hi - lo) * 100, 1),
+      at_low: value == lo,
+      at_high: value == hi,
+      lean: lean,
+      words: words(lean, low, high)
+    }
   end
 
   defp lean(value, lo, hi) do
