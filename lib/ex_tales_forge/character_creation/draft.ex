@@ -31,6 +31,10 @@ defmodule TalesForge.CharacterCreation.Draft do
   * `edited` holds the parts the player has set (`:stats`, `:race_picks`,
     `:occupation`, `:skills`), so a new race or class re-suggests only what
     the player hasn't touched.
+  * `conversation` is the creation conversation with the GM
+    (`TalesForge.CharacterCreation.Conversation`: transcript, slip, agreed
+    proposal), or `nil` before the player has opened one. The draft is saved
+    from the player's first line, so a reload keeps it.
   """
 
   @enforce_keys [:adventure_id, :seed_key]
@@ -48,7 +52,8 @@ defmodule TalesForge.CharacterCreation.Draft do
             approved: false,
             race_picks: [],
             skills: %{},
-            edited: MapSet.new()
+            edited: MapSet.new(),
+            conversation: nil
 
   @type t :: %__MODULE__{
           adventure_id: String.t(),
@@ -65,6 +70,7 @@ defmodule TalesForge.CharacterCreation.Draft do
           approved: boolean(),
           race_picks: [String.t()],
           skills: %{optional(String.t()) => pos_integer()},
-          edited: MapSet.t(atom())
+          edited: MapSet.t(atom()),
+          conversation: TalesForge.CharacterCreation.Conversation.t() | nil
         }
 end

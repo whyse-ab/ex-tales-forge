@@ -218,6 +218,21 @@ defmodule TalesForgeWeb.Router do
     end
   end
 
+  # The new character creation flow (docs/ui-suggestions/2026-12-03-character-
+  # creation, slice 2b) is a preview: it is compiled only where config
+  # `:creation_preview_routes` is true (config/dev.exs and config/test.exs).
+  # Production never sets it, so there the route does not exist and
+  # `/new/:adventure` stays the old form.
+  if Application.compile_env(:ex_tales_forge, :creation_preview_routes, false) do
+    scope "/", TalesForgeWeb do
+      pipe_through :browser
+
+      live_session :creation_preview, on_mount: [{Hooks, :require_team_member}] do
+        live "/dev/creation/:adventure", CreationLive, :new
+      end
+    end
+  end
+
   # Swoosh mailbox preview in development (LiveDashboard lives at /admin/operate/telemetry)
   if Application.compile_env(:ex_tales_forge, :dev_routes) do
     scope "/dev" do

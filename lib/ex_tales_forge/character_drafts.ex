@@ -30,20 +30,37 @@ defmodule TalesForge.CharacterDrafts do
   @spec put(String.t(), Draft.t()) :: :ok
   def put(owner, %Draft{} = draft) when is_binary(owner) do
     now = DateTime.utc_now()
+    bin = :erlang.term_to_binary(draft)
 
     Repo.insert!(
       %StoredDraft{
         owner: owner,
         adventure_id: draft.adventure_id,
-        draft: :erlang.term_to_binary(draft),
+        draft: bin,
         inserted_at: now,
         updated_at: now
       },
-      on_conflict: [set: [draft: :erlang.term_to_binary(draft), updated_at: now]],
+      on_conflict: [set: [draft: bin, updated_at: now]],
       conflict_target: [:owner, :adventure_id]
     )
 
     :ok
+  end
+
+  @doc """
+  The id of the stored draft row of `owner` for `adventure_id`, or `nil`. The
+  creation GM's LLM rows are tagged with it and its spend cap is checked
+  against it (`TalesForge.AICalls.check_spend_caps/3` takes a game session id
+  only, so the cap for a draft id needs its own check).
+  """
+  @spec id(String.t(), String.t()) :: String.t() | nil
+  def id(owner, adventure_id) when is_binary(owner) and is_binary(adventure_id) do
+    Repo.one(
+      from(d in StoredDraft,
+        where: d.owner == ^owner and d.adventure_id == ^adventure_id,
+        select: d.id
+      )
+    )
   end
 
   @doc "Deletes the stored draft of `owner` for `adventure_id`."
