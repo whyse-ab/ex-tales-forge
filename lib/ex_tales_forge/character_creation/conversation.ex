@@ -14,7 +14,8 @@ defmodule TalesForge.CharacterCreation.Conversation do
     `TalesForge.CharacterCreation.Proposal.parse/2`, and tries once more when
     the reply is rejected. Each rejection is logged with its reason. If both
     tries fail, the GM answers with a fixed apology (`apologise/1`) and the
-    slip stays as it was.
+    slip stays as it was. A spend cap (draft or day) is not retried: the GM
+    says it is resting (`rest/1`), and the player's line stays.
   """
 
   require Logger
@@ -25,6 +26,7 @@ defmodule TalesForge.CharacterCreation.Conversation do
 
   @opening "Here begins a tale. Who will you be?"
   @apology "The thread slipped from my fingers. Say that once more, in your own words?"
+  @resting "The Game Master is resting for now. Come back a little later and say that again."
   @max_player_turns 8
   @max_line 500
   @tries 2
@@ -90,12 +92,17 @@ defmodule TalesForge.CharacterCreation.Conversation do
     case attempt(Keyword.fetch!(opts, :adapter), request, @tries) do
       {:ok, proposal} -> accept(conversation, proposal, canon)
       :error -> apologise(conversation)
+      :capped -> rest(conversation)
     end
   end
 
   @doc "The GM's fixed apology after two rejected replies. The player's line stays."
   @spec apologise(t()) :: t()
   def apologise(%__MODULE__{} = conversation), do: add(conversation, {:gm, @apology}, 0)
+
+  @doc "The GM's fixed line when a spend cap stopped the call. The player's line stays."
+  @spec rest(t()) :: t()
+  def rest(%__MODULE__{} = conversation), do: add(conversation, {:gm, @resting}, 0)
 
   defp attempt(_adapter, _request, 0), do: :error
 
@@ -110,9 +117,12 @@ defmodule TalesForge.CharacterCreation.Conversation do
             "draft=#{request.draft_id || "none"} try=#{@tries - tries + 1}"
         )
 
-        attempt(adapter, request, tries - 1)
+        if capped?(reason), do: :capped, else: attempt(adapter, request, tries - 1)
     end
   end
+
+  defp capped?({:adapter_error, {:spend_cap, _kind}}), do: true
+  defp capped?(_reason), do: false
 
   defp ask(adapter, request) do
     case adapter.propose(request) do

@@ -1,0 +1,185 @@
+defmodule TalesForgeWeb.CreationFlowTest do
+  @moduledoc """
+  The whole new creation flow at `/new/:adventure`, with the canned stub GM
+  (config `:creation_gm_adapter` in test): prologue, conversation, slip,
+  "Begin the tale", and the game opens. No model is called.
+  """
+  use TalesForgeWeb.ConnCase, async: false
+
+  import Phoenix.LiveViewTest
+
+  alias TalesForge.CharacterCreation, as: CC
+  alias TalesForge.CharacterCreation.Draft
+  alias TalesForge.CharacterDrafts
+  alias TalesForge.CharacterDrafts.StoredDraft
+  alias TalesForge.CreationGmStub
+  alias TalesForge.GameSessions
+  alias TalesForge.Repo
+  alias TalesForge.Schemas.{GameCharacter, GameSession}
+
+  setup %{conn: conn}, do: {:ok, conn: log_in_admin(conn)}
+
+  defp say(view, text) do
+    view |> form("#creation-form", %{"line" => text}) |> render_submit()
+    render_async(view)
+  end
+
+  defp begin_tale(view) do
+    view |> element("#creation-begin") |> render_click()
+    {path, _flash} = assert_redirect(view)
+    path
+  end
+
+  test "prologue, then the conversation, a proposal fills the slip, Begin creates a legal character, play opens",
+       %{conn: conn} do
+    # 1. The prologue comes first; the quill is not there yet.
+    {:ok, view, html} = live(conn, "/new/tin_valley")
+    assert html =~ "This is a tale of tin country"
+    assert has_element?(view, "#creation-prologue button", "Turn the page")
+    refute has_element?(view, "#creation-form")
+
+    # 2. Turn the page: the GM's fixed opening line, an unfilled slip.
+    view |> element("#creation-prologue button") |> render_click()
+    assert has_element?(view, ~s([data-ms-role="gm"]), "Here begins a tale. Who will you be?")
+    assert has_element?(view, "#slip-name", "Not yet named")
+    refute has_element?(view, "#creation-begin")
+
+    # 3. The stub asks one question; then the agreed proposal fills the slip.
+    say(view, "I am Senn, a dwarf who was a miner.")
+    assert has_element?(view, ~s([data-ms-role="gm"]), "What name are you known by")
+    refute has_element?(view, "#creation-begin")
+
+    say(view, "A hard hand off the west road.")
+    assert has_element?(view, "#slip-name", "Senn")
+    assert has_element?(view, "#slip-origin", "Miner")
+    assert has_element?(view, "#creation-agreed", "Senn came in from the road")
+
+    # 4. Begin the tale: a session, a legal character, the draft gone, the game opens.
+    path = begin_tale(view)
+    assert "/play/" <> id = path
+    refute CharacterDrafts.get("tf-tester", "tin_valley")
+    assert Repo.aggregate(StoredDraft, :count) == 0
+
+    session = GameSessions.get_session!(id)
+    assert session.name == "Tin Valley · Senn"
+    assert session.world_state["adventure_id"] == "tin_valley"
+    sheet = session.world_state["character"]
+    assert sheet["name"] == "Senn" and sheet["race"] == "dwarf"
+
+    character = Repo.get_by!(GameCharacter, game_session_id: id, controller: "player")
+    assert character.name == "Senn" and character.race == "dwarf"
+    assert character.definition["creation"]["occupation"] == "miner"
+
+    # Legal by the old rules (the oracle), stats in range, five skills or more.
+    creation = character.definition["creation"]
+
+    draft = %Draft{
+      adventure_id: "tin_valley",
+      seed_key: creation["seed_key"],
+      name: character.name,
+      race: character.race,
+      class: character.class,
+      occupation: creation["occupation"],
+      base_stats: creation["base_stats"],
+      race_picks: creation["race_picks"],
+      skills: creation["skill_choices"]
+    }
+
+    assert CC.validate(draft) == :ok
+    assert map_size(character.skills) >= 5
+    assert character.ocean != nil
+
+    # The agreed tale, the slip and the talk are kept with the character.
+    assert character.definition["backstory"] =~ "Senn came in from the road"
+    assert character.definition["slip"]["name"] == "Senn"
+    assert [%{"role" => "gm"} | _] = character.definition["transcript"]
+    assert Enum.any?(character.definition["transcript"], &(&1["role"] == "player"))
+
+    # 5. Play opens, with the new character.
+    {:ok, play, html} = live(conn, path)
+    assert html =~ "Senn"
+
+    # ... and a turn plays on the new character (the mock GM runs inline).
+    play |> form("#action-form", %{message: "I look around the inn."}) |> render_submit()
+    render(play)
+    assert has_element?(play, "[id$='-player']", "I look around the inn.")
+  end
+
+  test "Begin is a Derive result: a scripted GM's ids, not the old draft steps", %{conn: conn} do
+    CreationGmStub.install([
+      CreationGmStub.accept(%{"people" => "elf", "class" => "ranger", "origin" => "hunter"})
+    ])
+
+    {:ok, view, _html} = live(conn, "/new/tin_valley")
+    view |> element("#creation-prologue button") |> render_click()
+    say(view, "An elven hunter, Senn.")
+
+    "/play/" <> id = begin_tale(view)
+    character = Repo.get_by!(GameCharacter, game_session_id: id, controller: "player")
+    assert {character.race, character.class} == {"elf", "ranger"}
+    assert character.definition["creation"]["model"] == "point_buy"
+    assert length(character.definition["creation"]["race_picks"]) == 1
+  end
+
+  test "Begin is not offered before the GM agrees, and a forged event does nothing", %{conn: conn} do
+    CreationGmStub.install([CreationGmStub.ask()])
+    {:ok, view, _html} = live(conn, "/new/tin_valley")
+    view |> element("#creation-prologue button") |> render_click()
+    say(view, "Hello")
+
+    refute has_element?(view, "#creation-begin")
+    render_hook(view, "begin", %{})
+    refute_redirected(view)
+    assert Repo.aggregate(GameSession, :count) == 0
+  end
+
+  test "Begin makes exactly one session", %{
+    conn: conn
+  } do
+    {:ok, view, _html} = live(conn, "/new/tin_valley")
+    view |> element("#creation-prologue button") |> render_click()
+    say(view, "I am Senn, a human.")
+    say(view, "A scholar.")
+
+    view |> element("#creation-begin") |> render_click()
+    assert_redirect(view)
+    assert Repo.aggregate(GameSession, :count) == 1
+  end
+
+  test "a conversation that ends without agreement offers Begin again, with a new draft", %{
+    conn: conn
+  } do
+    CreationGmStub.install(List.duplicate(CreationGmStub.ask(), 8))
+    {:ok, view, _html} = live(conn, "/new/tin_valley")
+    view |> element("#creation-prologue button") |> render_click()
+    for i <- 1..8, do: say(view, "line #{i}")
+
+    first_id = CharacterDrafts.id("tf-tester", "tin_valley")
+    assert has_element?(view, "#creation-closed #creation-again", "Begin again")
+    refute has_element?(view, "#creation-begin")
+
+    view |> element("#creation-again") |> render_click()
+    refute has_element?(view, "#creation-closed")
+    refute has_element?(view, ~s([data-ms-role="player"]))
+    assert has_element?(view, "#creation-form:not([disabled])")
+    assert CharacterDrafts.id("tf-tester", "tin_valley") == nil
+
+    # The next line stores a new draft with its own id (and so its own spend cap).
+    CreationGmStub.install([CreationGmStub.ask()])
+    say(view, "Hello again")
+    second_id = CharacterDrafts.id("tf-tester", "tin_valley")
+    assert second_id && second_id != first_id
+  end
+
+  test "Begin again is not offered or allowed while the talk is open", %{conn: conn} do
+    CreationGmStub.install([CreationGmStub.ask()])
+    {:ok, view, _html} = live(conn, "/new/tin_valley")
+    view |> element("#creation-prologue button") |> render_click()
+    say(view, "Hello")
+
+    refute has_element?(view, "#creation-again")
+    render_hook(view, "again", %{})
+    assert has_element?(view, ~s([data-ms-role="player"]), "Hello")
+    assert CharacterDrafts.id("tf-tester", "tin_valley")
+  end
+end

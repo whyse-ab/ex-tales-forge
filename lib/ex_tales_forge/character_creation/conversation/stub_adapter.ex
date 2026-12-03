@@ -1,11 +1,12 @@
 defmodule TalesForge.CharacterCreation.Conversation.StubAdapter do
   @moduledoc """
   Canned creation GM turns, no model. The first player line gets one question;
-  the next line is accepted. Ids come from the words the player used (the
+  the next line is accepted once a name is known, else the stub asks for it. Ids come from the words the player used (the
   labels of the adventure's canon), else the first canon entry; a name comes
   from "I am Senn", "call me Senn" or "named Senn". The same input gives the
   same reply, so tests and screenshots are stable. Not a real GM: a live
-  adapter replaces it in a later slice.
+  adapter (`TalesForge.CharacterCreation.Conversation.LLMAdapter`) answers like
+  this stub when no model is configured, and tests and screenshots use it.
   """
   @behaviour TalesForge.CharacterCreation.Conversation.Adapter
 
@@ -14,23 +15,26 @@ defmodule TalesForge.CharacterCreation.Conversation.StubAdapter do
   @impl true
   def propose(%{turns: turns, canon: canon}) do
     lines = for {:player, text} <- turns, do: text
+    {:ok, reply(lines, canon)}
+  end
 
-    case lines do
-      [_first] ->
-        {:ok,
-         %{"move" => "ask", "say" => "What name are you known by, and where did you come from?"}}
+  defp reply([_first], _canon),
+    do: ask("What name are you known by, and where did you come from?")
 
-      _ ->
-        {:ok, accept(canon, lines)}
+  defp reply(lines, canon) do
+    case name(Enum.join(lines, " ")) do
+      nil -> ask("What name shall I write down for you?")
+      name -> accept(canon, lines, name)
     end
   end
 
-  defp accept(canon, lines) do
+  defp ask(say), do: %{"move" => "ask", "say" => say}
+
+  defp accept(canon, lines, name) do
     text = Enum.join(lines, " ")
     people = pick(canon.peoples, text, "human")
     class = pick(canon.classes, text, "none")
     origin = pick(canon.origins, text, nil)
-    name = name(text)
 
     %{
       "move" => "accept",
@@ -40,7 +44,7 @@ defmodule TalesForge.CharacterCreation.Conversation.StubAdapter do
       "class" => class.id,
       "origin" => origin.id,
       "line" => "#{people.label}, #{String.downcase(origin.label)}.",
-      "paragraph" => "#{name || "A stranger"} came in from the road: #{List.last(lines)}"
+      "paragraph" => "#{name} came in from the road: #{List.last(lines)}"
     }
   end
 

@@ -11,12 +11,13 @@ defmodule TalesForge.CreationGmStub do
 
   @doc "Installs the scripted adapter for the current test."
   def install(replies) do
+    previous = Application.fetch_env!(:ex_tales_forge, :creation_gm_adapter)
     Application.put_env(:ex_tales_forge, :creation_gm_adapter, __MODULE__)
     :persistent_term.put({__MODULE__, :replies}, replies)
     :persistent_term.put({__MODULE__, :pid}, self())
 
     on_exit(fn ->
-      Application.delete_env(:ex_tales_forge, :creation_gm_adapter)
+      Application.put_env(:ex_tales_forge, :creation_gm_adapter, previous)
       :persistent_term.erase({__MODULE__, :replies})
       :persistent_term.erase({__MODULE__, :pid})
     end)

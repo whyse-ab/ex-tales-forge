@@ -476,6 +476,41 @@ defmodule TalesForge.LLM do
     }
   end
 
+  @creation_gm_max_tokens 600
+
+  @doc """
+  One turn of the creation GM (`TalesForge.CharacterCreation.Conversation.LLMAdapter`):
+  `messages` and the strict `schema` come from the adapter. Tier 2 model,
+  purpose `creation_gm`, xAI `json_schema` (name `creation_gm`), one retry on
+  unparseable JSON. There is no game session: `:draft_id` tags the ai_calls row
+  and the spend cap is checked per draft (`TalesForge.AICalls.Draft.check_spend_caps/2`).
+  A capped call returns `{:error, {:spend_cap, kind}}`; with no model configured
+  (mock) it returns `{:error, :mock_model}` and writes no row.
+  """
+  @spec complete_creation_gm([map()], map(), keyword()) :: result(map())
+  def complete_creation_gm(messages, schema, opts) do
+    model = tier2_model()
+
+    if mock?(model) do
+      {:error, :mock_model}
+    else
+      complete_json(
+        %Request{
+          model: model,
+          messages: messages,
+          temperature: Config.tier2_temperature(),
+          opts: [
+            tier: :creation_gm,
+            max_tokens: @creation_gm_max_tokens,
+            structured_output: "creation_gm",
+            draft_id: opts[:draft_id]
+          ]
+        },
+        schema
+      )
+    end
+  end
+
   @thought_schema %{
     "type" => "object",
     "required" => ["thought"],
@@ -520,51 +555,6 @@ defmodule TalesForge.LLM do
           ]
         },
         @thought_schema
-      )
-    end
-  end
-
-  @board_similar_schema %{
-    "type" => "object",
-    "required" => ["title", "matches"],
-    "properties" => %{
-      "title" => %{"type" => "string"},
-      "matches" => %{
-        "type" => "array",
-        "items" => %{
-          "type" => "object",
-          "required" => ["ref", "reason"],
-          "properties" => %{
-            "ref" => %{"type" => "string"},
-            "reason" => %{"type" => "string"}
-          }
-        }
-      }
-    }
-  }
-  @board_similar_max_tokens 400
-
-  @doc """
-  The idea board's similar-card check (`TalesForge.Board.Similar`): a short
-  `title` for the new idea and the `matches` (`ref`, `reason`) among the
-  cards in the prompt. Purpose `board_similar`, no session, temperature 0.
-  The mock reply has no matches and an empty title.
-  """
-  @spec complete_board_similar(String.t(), String.t(), keyword()) :: result(map())
-  def complete_board_similar(system, user, _opts \\ []) do
-    model = tier1_model()
-
-    if mock?(model) do
-      {:ok, %{"title" => "", "matches" => []}}
-    else
-      complete_json(
-        %Request{
-          model: model,
-          messages: simple_messages(system, user),
-          temperature: 0.0,
-          opts: [tier: :board_similar, max_tokens: @board_similar_max_tokens]
-        },
-        @board_similar_schema
       )
     end
   end
@@ -730,9 +720,17 @@ defmodule TalesForge.LLM do
   defp dispatch(%Request{model: "mock"}), do: {:error, :mock_model}
 
   defp dispatch(%Request{opts: opts} = req) do
-    case AICalls.check_spend_caps(opts[:session_id], purpose(Keyword.get(opts, :tier))) do
+    case check_spend_caps(opts) do
       :ok -> request(req)
       {:error, cap} -> spend_capped(req, cap)
+    end
+  end
+
+  # A call with a draft id (the creation GM) is capped per draft, else per session.
+  defp check_spend_caps(opts) do
+    case opts[:draft_id] do
+      nil -> AICalls.check_spend_caps(opts[:session_id], purpose(Keyword.get(opts, :tier)))
+      draft_id -> AICalls.Draft.check_spend_caps(draft_id)
     end
   end
 
@@ -740,7 +738,7 @@ defmodule TalesForge.LLM do
     tier = Keyword.get(opts, :tier, :unknown)
 
     Logger.warning(
-      "llm spend cap hit cap=#{kind} limit_usd=#{usd(limit)} spent_usd=#{usd(spent)} session=#{opts[:session_id]} tier=#{tier} model=#{model}"
+      "llm spend cap hit cap=#{kind} limit_usd=#{usd(limit)} spent_usd=#{usd(spent)} session=#{opts[:session_id]} draft=#{opts[:draft_id]} tier=#{tier} model=#{model}"
     )
 
     record_call(req, :capped, %{latency_ms: 0, started_at: DateTime.utc_now()})
@@ -821,6 +819,7 @@ defmodule TalesForge.LLM do
 
     AICalls.record(%{
       game_session_id: opts[:session_id],
+      draft_id: opts[:draft_id],
       turn_number: opts[:turn_number],
       purpose: purpose(tier),
       model: model,
@@ -863,12 +862,15 @@ defmodule TalesForge.LLM do
     purpose = purpose(Keyword.get(opts, :tier, :unknown))
 
     case opts[:session_id] do
-      id when is_binary(id) and id != "" and purpose in @narration_purposes -> id
-      id when is_binary(id) and id != "" and purpose == "fact_extract" -> id <> ":facts"
-      id when is_binary(id) and id != "" -> id <> ":" <> purpose
+      "" -> "tales-forge-" <> purpose
+      id when is_binary(id) -> session_conv_id(id, purpose)
       _ -> "tales-forge-" <> purpose
     end
   end
+
+  defp session_conv_id(id, purpose) when purpose in @narration_purposes, do: id
+  defp session_conv_id(id, "fact_extract"), do: id <> ":facts"
+  defp session_conv_id(id, purpose), do: id <> ":" <> purpose
 
   defp call_openai_compatible(%Request{} = req, %Endpoint{} = endpoint, call_opts) do
     if String.trim(endpoint.api_key) == "" do

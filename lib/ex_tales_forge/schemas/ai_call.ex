@@ -15,6 +15,11 @@ defmodule TalesForge.Schemas.AICall do
   call details that are not tokens or cost, e.g. the Jev intent read, its band,
   safety label and quote decision, or the shadow diff (`TalesForge.IntentJev`).
 
+  `draft_id` tags the calls of the creation GM (purpose `creation_gm`): the id of
+  the player's stored character draft, which has no game session yet. The draft
+  spend cap sums by it (`TalesForge.AICalls.Draft.check_spend_caps/2`). It is
+  not a foreign key, because the draft row is deleted when the tale begins.
+
   `latency_ms` is the total time of one request. For a streamed call,
   `ttft_ms` is the time to the first token. `narration_variant` is the GM
   reply variant (`"full"` or `"lean"`, `TalesForge.LLM.gm_variant/1`).
@@ -45,6 +50,7 @@ defmodule TalesForge.Schemas.AICall do
     field :meta, :map
     field :ttft_ms, :integer
     field :narration_variant, :string
+    field :draft_id, :binary_id
 
     belongs_to :game_session, TalesForge.Schemas.GameSession
 
@@ -71,7 +77,8 @@ defmodule TalesForge.Schemas.AICall do
     :started_at,
     :meta,
     :ttft_ms,
-    :narration_variant
+    :narration_variant,
+    :draft_id
   ]
 
   @call_types ~w(function jev llm)

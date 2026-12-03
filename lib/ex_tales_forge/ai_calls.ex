@@ -8,6 +8,8 @@ defmodule TalesForge.AICalls do
 
   Spending caps (`:ai_spend_caps`, set from `AI_CAP_SESSION_USD` / `AI_CAP_DAY_USD`)
   are checked before each request. The day starts at midnight Europe/Stockholm.
+  The creation GM has no session: its rows carry a character draft's id and
+  `TalesForge.AICalls.Draft` caps them per draft.
 
   Every row has a `call_type` (`llm`, `jev` or `function`, see docs/call-types.md)
   and the session's world/module and game-system tags (`TalesForge.AICalls.Tags`).
