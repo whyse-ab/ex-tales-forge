@@ -1,8 +1,8 @@
 defmodule TalesForge.CreationGmStub do
   @moduledoc """
   A scripted creation GM for tests (`TalesForge.CharacterCreation.Conversation.Adapter`).
-  `install/1` takes the replies in order (decoded maps or `{:error, reason}`) and
-  makes the calling test the one that gets `{:creation_gm_request, request}` for
+  The install function takes the replies in order (decoded maps or `{:error, reason}`)
+  and makes the calling test the one that gets `{:creation_gm_request, request}` for
   each call. An empty script answers `{:error, :script_ended}`. Not async-safe.
   """
   @behaviour TalesForge.CharacterCreation.Conversation.Adapter
