@@ -31,8 +31,13 @@ defmodule TalesForge.Locations.Positions.Json do
 
   def json(world), do: world
 
-  @doc "The JSON form of one position."
-  @spec to_map(Position.t()) :: map()
+  @doc """
+  The JSON form of one position. A position that is already in its JSON form
+  (an admin edit of the world as JSON) is checked and kept.
+  """
+  @spec to_map(Position.t() | map()) :: map()
+  def to_map(%{} = stored) when not is_struct(stored), do: stored |> from_map() |> to_map()
+
   def to_map(%Position{grid_id: grid_id, cell: {x, y, z}, facing: facing}),
     do: %{"grid_id" => grid_id, "cell" => [x, y, z], "facing" => Atom.to_string(facing)}
 

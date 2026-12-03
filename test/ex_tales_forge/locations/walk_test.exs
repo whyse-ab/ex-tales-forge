@@ -50,10 +50,8 @@ defmodule TalesForge.Locations.WalkTest do
     end
   end
 
-  describe "turns with LOCATION_GRID" do
+  describe "turns" do
     setup do
-      System.put_env("LOCATION_GRID", "on")
-      on_exit(fn -> System.delete_env("LOCATION_GRID") end)
       {:ok, session} = GameSessions.create_session(%{name: "Walk", adventure_id: "tin_valley"})
       %{id: session.id, pc: session.world_state["character"]["id"]}
     end

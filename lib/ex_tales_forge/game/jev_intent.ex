@@ -428,7 +428,7 @@ defmodule TalesForge.Game.JevIntent do
     |> Enum.map(fn fixture -> %{kind: :fixture, id: fixture, text: "#{fixture} (fixture)"} end)
   end
 
-  # LOCATION_GRID: the things in the room the character can walk to
+  # The things in the room the character can walk to
   # (`TalesForge.Locations.Spots`), as move targets.
   defp spot_candidates(context) do
     for spot <- Map.get(context, "spots", []),

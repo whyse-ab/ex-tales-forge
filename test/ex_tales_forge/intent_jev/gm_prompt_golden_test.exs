@@ -8,7 +8,8 @@ defmodule TalesForge.IntentJev.GmPromptGoldenTest do
   there with `UPDATE_GM_TURN_GOLDEN=1`). The off case proves the default path is
   unchanged, the shadow case that the shadow Jev read (stubbed here, it runs
   inline in tests) changes nothing the GM sees. The LLM is stubbed with `Req.Test` (xAI wire
-  shape) and the dice are seeded, so no network and no keys.
+  shape) and the dice are seeded, so no network and no keys. The tin_valley golden
+  gained the "Around the character" section when its flag was retired (the only change).
   """
   use TalesForge.DataCase, async: false
 

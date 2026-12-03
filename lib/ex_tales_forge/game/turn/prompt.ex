@@ -49,8 +49,7 @@ defmodule TalesForge.Game.Turn.Prompt do
       rest_growth: rest_growth(outcome),
       noticed: turn.notice,
       combat: Map.get(outcome, :combat),
-      surroundings:
-        Turn.flag?(turn, :location_grid) && Locations.Prompt.surroundings(outcome.board.world)
+      surroundings: Locations.Prompt.surroundings(outcome.board.world)
     }
   end
 

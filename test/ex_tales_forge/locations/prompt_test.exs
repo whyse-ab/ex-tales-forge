@@ -34,28 +34,25 @@ defmodule TalesForge.Locations.PromptTest do
     |> Positions.put("pc", pos)
   end
 
-  test "the section renders only with LOCATION_GRID on" do
-    on = %TalesForge.Prompt.Ctx{
-      flags: %{location_grid: true},
+  test "the section renders the surroundings, and nothing without them" do
+    ctx = %TalesForge.Prompt.Ctx{
+      flags: %{},
       data: %{surroundings: "ahead: open hearth 6 m"}
     }
 
-    off = %{on | flags: %{}}
-
-    assert :surroundings in TalesForge.Prompt.Profile.ids(%{on | call: :gm})
-    refute :surroundings in TalesForge.Prompt.Profile.ids(%{off | call: :gm})
-    assert Surroundings.render(on) =~ "## Around the character (from the map)\n"
-    assert Surroundings.render(%{on | data: %{surroundings: false}}) == nil
+    assert :surroundings in TalesForge.Prompt.Profile.ids(%{ctx | call: :gm})
+    assert Surroundings.render(ctx) =~ "## Around the character (from the map)\n"
+    assert Surroundings.render(%{ctx | data: %{surroundings: nil}}) == nil
   end
 
-  test "the GM prompt of a Tin Valley turn has the view with the flag, and not without" do
+  test "the GM prompt of a Tin Valley turn has the view" do
     {:ok, session} = GameSessions.create_session(%{name: "Grid", adventure_id: "tin_valley"})
-    assert gm_prompt(session, true) =~ "## Around the character (from the map)"
-    assert gm_prompt(session, true) =~ "open hearth 6 m"
-    refute gm_prompt(session, false) =~ "Around the character"
+    prompt = gm_prompt(session)
+    assert prompt =~ "## Around the character (from the map)"
+    assert prompt =~ "open hearth 6 m"
   end
 
-  defp gm_prompt(session, on?) do
+  defp gm_prompt(session) do
     me = self()
 
     adapters = %Turn.Adapters{
@@ -71,10 +68,8 @@ defmodule TalesForge.Locations.PromptTest do
       action: %TalesForge.Game.Schemas.SingleAction{action_type: :observe, target: nil}
     }
 
-    flags = Map.put(Turn.read_flags(), :location_grid, on?)
-
     {session, 1}
-    |> Turn.new({"look around", action}, flags: flags, role: :playtest, adapters: adapters)
+    |> Turn.new({"look around", action}, role: :playtest, adapters: adapters)
     |> Turn.Premise.check()
     |> Turn.Mechanics.apply()
     |> Turn.Reactions.react()

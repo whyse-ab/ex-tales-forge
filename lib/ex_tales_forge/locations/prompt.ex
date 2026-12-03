@@ -1,8 +1,8 @@
 defmodule TalesForge.Locations.Prompt do
   @moduledoc """
-  The surroundings line block for the GM prompt (`LOCATION_GRID`,
-  docs/design-locations.md): what the player character sees from its stored
-  position (`TalesForge.Locations.Positions`), recomputed every turn.
+  The surroundings line block for the GM prompt (docs/design-locations.md):
+  what the player character sees from its stored position
+  (`TalesForge.Locations.Positions`), recomputed every turn.
   """
 
   alias TalesForge.Locations.Surroundings

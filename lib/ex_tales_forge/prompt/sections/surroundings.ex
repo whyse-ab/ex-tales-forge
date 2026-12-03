@@ -1,8 +1,7 @@
 defmodule TalesForge.Prompt.Sections.Surroundings do
   @moduledoc """
   What the character sees around it, from the location grid
-  (`data[:surroundings]`, `TalesForge.Locations.Prompt`). Only with
-  `LOCATION_GRID=on` (`TalesForge.Prompt.Profile`).
+  (`data[:surroundings]`, `TalesForge.Locations.Prompt`).
 
       iex> TalesForge.Prompt.Sections.Surroundings.text(nil)
       nil

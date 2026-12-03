@@ -92,8 +92,7 @@ defmodule TalesForge.PromptTest do
       npc_dialogue_memory: false,
       npc_reactions: false,
       world_agents: false,
-      skill_detail_level: false,
-      location_grid: false
+      skill_detail_level: false
     }
 
     defp ids(call, flags),
@@ -102,7 +101,7 @@ defmodule TalesForge.PromptTest do
     test "every flag off" do
       assert ids(:gm, %{}) ==
                @static ++
-                 ~w(character_sheet opening perceived_facts intent_context npcs gestures scene_now premise fallen rest_growth player_request state_facts gm_turn_action)a
+                 ~w(character_sheet opening perceived_facts intent_context npcs gestures scene_now surroundings premise fallen rest_growth player_request state_facts gm_turn_action)a
 
       assert ids(:scene, %{}) == ids(:gm, %{}) -- [:gm_turn_action]
     end

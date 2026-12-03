@@ -1,6 +1,6 @@
 defmodule TalesForge.LocationTurns do
   @moduledoc """
-  Plays turns with LOCATION_GRID on through the whole turn pipe, for the
+  Plays turns through the whole turn pipe, for the
   location tests. The intent is a reading (`{text, action_type, target}`)
   validated against the session's intent context, as Jev's is.
   """
@@ -32,11 +32,9 @@ defmodule TalesForge.LocationTurns do
       stream: fn _id, _chunk -> :ok end
     }
 
-    flags = Map.put(Turn.read_flags(), :location_grid, true)
-
     turn =
       {session, TalesForge.Game.Turn.Store.next_turn_number(session_id)}
-      |> Turn.new({text, action}, flags: flags, role: :playtest, adapters: adapters)
+      |> Turn.new({text, action}, role: :playtest, adapters: adapters)
       |> Turn.Premise.check()
       |> Turn.Mechanics.apply()
       |> Turn.Reactions.react()
