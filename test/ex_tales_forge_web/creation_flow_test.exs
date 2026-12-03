@@ -57,7 +57,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
     # 4. Begin the tale: a session, a legal character, the draft gone, the game opens.
     path = begin_tale(view)
     assert "/play/" <> id = path
-    refute CharacterDrafts.get("tf-tester", "tin_valley")
+    refute CharacterDrafts.latest("tf-tester", "tin_valley")
     assert Repo.aggregate(StoredDraft, :count) == 0
 
     session = GameSessions.get_session!(id)
@@ -146,6 +146,24 @@ defmodule TalesForgeWeb.CreationFlowTest do
     assert Repo.aggregate(GameSession, :count) == 1
   end
 
+  test "Begin deletes only the begun draft; the player's other drafts stay", %{conn: conn} do
+    {:ok, other} = CharacterDrafts.create("tf-tester", CC.new("tin_valley", seed_key: "other"))
+
+    CreationGmStub.install([CreationGmStub.accept()])
+
+    {:ok, view, _html} = live(conn, "/new/tin_valley")
+    view |> element("#creation-prologue button") |> render_click()
+    say(view, "I am Senn, a human.")
+    begun = Path.basename(assert_patch(view))
+
+    view |> element("#creation-begin") |> render_click()
+    assert_redirect(view)
+
+    assert CharacterDrafts.fetch("tf-tester", begun, "tin_valley") == :error
+    assert {:ok, _} = CharacterDrafts.fetch("tf-tester", other, "tin_valley")
+    assert Repo.aggregate(StoredDraft, :count) == 1
+  end
+
   test "a conversation that ends without agreement offers Begin again, with a new draft", %{
     conn: conn
   } do
@@ -154,21 +172,27 @@ defmodule TalesForgeWeb.CreationFlowTest do
     view |> element("#creation-prologue button") |> render_click()
     for i <- 1..8, do: say(view, "line #{i}")
 
-    first_id = CharacterDrafts.id("tf-tester", "tin_valley")
+    {first_id, _} = CharacterDrafts.latest("tf-tester", "tin_valley") || {nil, nil}
+    assert first_id == nil
+    [%StoredDraft{id: first_id}] = Repo.all(StoredDraft)
     assert has_element?(view, "#creation-closed #creation-again", "Begin again")
     refute has_element?(view, "#creation-begin")
 
     view |> element("#creation-again") |> render_click()
+    assert_patch(view, "/new/tin_valley")
     refute has_element?(view, "#creation-closed")
     refute has_element?(view, ~s([data-ms-role="player"]))
     assert has_element?(view, "#creation-form:not([disabled])")
-    assert CharacterDrafts.id("tf-tester", "tin_valley") == nil
 
-    # The next line stores a new draft with its own id (and so its own spend cap).
+    # The old row is kept; the next line makes a new row with its own id (and spend cap).
+    assert Repo.aggregate(StoredDraft, :count) == 1
     CreationGmStub.install([CreationGmStub.ask()])
     say(view, "Hello again")
-    second_id = CharacterDrafts.id("tf-tester", "tin_valley")
-    assert second_id && second_id != first_id
+
+    assert Repo.aggregate(StoredDraft, :count) == 2
+    assert {second_id, _} = CharacterDrafts.latest("tf-tester", "tin_valley")
+    assert second_id != first_id
+    assert_patch(view, "/new/tin_valley/#{second_id}")
   end
 
   test "Begin again is not offered or allowed while the talk is open", %{conn: conn} do
@@ -180,6 +204,6 @@ defmodule TalesForgeWeb.CreationFlowTest do
     refute has_element?(view, "#creation-again")
     render_hook(view, "again", %{})
     assert has_element?(view, ~s([data-ms-role="player"]), "Hello")
-    assert CharacterDrafts.id("tf-tester", "tin_valley")
+    assert CharacterDrafts.latest("tf-tester", "tin_valley")
   end
 end

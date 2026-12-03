@@ -58,7 +58,9 @@ defmodule TalesForgeWeb.CreateCharacterLive do
 
   defp assign_creation(socket, adventure, adventure_name) do
     owner = socket.assigns[:admin_github_login] || socket.assigns[:admin_email]
-    draft = (owner && CharacterDrafts.get(owner, adventure)) || CC.new(adventure)
+
+    {draft_id, draft} =
+      (owner && CharacterDrafts.latest(owner, adventure)) || {nil, CC.new(adventure)}
 
     socket
     |> assign(:page_title, "Create a character · #{adventure_name}")
@@ -67,6 +69,7 @@ defmodule TalesForgeWeb.CreateCharacterLive do
     |> assign(:options, CC.options(adventure))
     |> assign(:owner, owner)
     |> assign(:draft, draft)
+    |> assign(:draft_id, draft_id)
     |> assign(:step, start_step(draft))
     |> assign(:description, "")
     |> assign(:questions, [])
@@ -208,8 +211,7 @@ defmodule TalesForgeWeb.CreateCharacterLive do
 
     case GameSessions.create_session(attrs) do
       {:ok, session} ->
-        if socket.assigns.owner,
-          do: CharacterDrafts.delete(socket.assigns.owner, socket.assigns.adventure)
+        :ok = CharacterDrafts.delete(socket.assigns.owner, socket.assigns.draft_id)
 
         {:noreply, push_navigate(socket, to: ~p"/play/#{session.id}")}
 
@@ -239,8 +241,8 @@ defmodule TalesForgeWeb.CreateCharacterLive do
   defp save(socket, %{rolled_stats: nil, text_labels: nil}), do: socket
 
   defp save(socket, draft) do
-    :ok = CharacterDrafts.put(socket.assigns.owner, draft)
-    socket
+    {:ok, id} = CharacterDrafts.save(socket.assigns.owner, socket.assigns.draft_id, draft)
+    assign(socket, :draft_id, id)
   end
 
   # A two-stat bonus always holds two picks: a new stat replaces the oldest one.

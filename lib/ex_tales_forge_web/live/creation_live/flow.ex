@@ -4,6 +4,11 @@ defmodule TalesForgeWeb.CreationLive.Flow do
   the starting assigns, the player's line, the GM's answer, "Begin the tale"
   and "Begin again".
 
+  The starting assigns are in `TalesForgeWeb.CreationLive.Page`. The draft row
+  is created with the first line (`keep/2`), and the page then moves to
+  `/new/:adventure/:draft_id` with `push_patch`, so a reload resumes that
+  draft.
+
   The player's line is saved with the draft before the GM is asked, so a
   reload or a failed answer keeps it. The GM runs in `start_async/3` under the
   name `:gm`; the LiveView hands the result to `answered/2` or `failed/1`.
@@ -11,7 +16,7 @@ defmodule TalesForgeWeb.CreationLive.Flow do
   use TalesForgeWeb, :verified_routes
 
   import Phoenix.Component, only: [assign: 3]
-  import Phoenix.LiveView, only: [push_navigate: 2, put_flash: 3, start_async: 3]
+  import Phoenix.LiveView, only: [push_navigate: 2, push_patch: 2, put_flash: 3, start_async: 3]
 
   alias Phoenix.LiveView.Socket
   alias TalesForge.CharacterCreation, as: CC
@@ -19,33 +24,6 @@ defmodule TalesForgeWeb.CreationLive.Flow do
   alias TalesForge.CharacterCreation.Conversation
   alias TalesForge.CharacterCreation.Conversation.LLMAdapter
   alias TalesForge.CharacterDrafts
-  alias TalesForge.Game.Prologue
-
-  @doc "The assigns of a new page for `adventure` (`title`): the saved draft, or a new one."
-  @spec init(Socket.t(), String.t(), String.t()) :: Socket.t()
-  def init(socket, adventure, title) do
-    owner = socket.assigns[:admin_github_login] || socket.assigns[:admin_email]
-    draft = (owner && CharacterDrafts.get(owner, adventure)) || CC.new(adventure)
-    conversation = draft.conversation || Conversation.new(adventure)
-    prologue = Prologue.fetch(adventure)
-
-    socket
-    |> assign(:page_title, "A new tale · #{title}")
-    |> assign(:adventure, adventure)
-    |> assign(:adventure_name, title)
-    |> assign(:owner, owner)
-    |> assign(:draft, draft)
-    |> assign(:conversation, conversation)
-    |> assign(:prologue, with({:ok, page} <- prologue, do: page, else: (:none -> nil)))
-    |> assign(:stage, stage(prologue, conversation))
-    |> assign(:slip_open, false)
-    |> assign(:thinking, false)
-    |> assign(:beginning, false)
-  end
-
-  # A new player reads the prologue first; one who is already talking does not.
-  defp stage({:ok, _prologue}, %Conversation{player_turns: 0}), do: :prologue
-  defp stage(_prologue, _conversation), do: :talk
 
   @doc "Stores the player's line (if it is a line) and asks the GM in the background."
   @spec say(Socket.t(), String.t()) :: Socket.t()
@@ -58,9 +36,7 @@ defmodule TalesForgeWeb.CreationLive.Flow do
 
   defp ask_gm(socket, conversation) do
     socket = keep(socket, conversation)
-    owner = socket.assigns.owner
-    draft_id = owner && CharacterDrafts.id(owner, socket.assigns.adventure)
-    opts = [adapter: adapter(), draft_id: draft_id]
+    opts = [adapter: adapter(), draft_id: socket.assigns.draft_id]
 
     socket
     |> assign(:thinking, true)
@@ -79,9 +55,9 @@ defmodule TalesForgeWeb.CreationLive.Flow do
   @doc "Begin the tale: the session and the game page, or a flash."
   @spec begin(Socket.t()) :: Socket.t()
   def begin(socket) do
-    %{owner: owner, draft: draft, adventure_name: title} = socket.assigns
+    %{owner: owner, draft_id: draft_id, draft: draft, adventure_name: title} = socket.assigns
 
-    case Begin.run(owner, draft, title) do
+    case Begin.run({owner, draft_id}, draft, title) do
       {:ok, session} ->
         socket |> assign(:beginning, true) |> push_navigate(to: ~p"/play/#{session.id}")
 
@@ -91,8 +67,9 @@ defmodule TalesForgeWeb.CreationLive.Flow do
   end
 
   @doc """
-  Begin again, only for a talk that ended without agreement: the stored draft
-  goes, so the next line starts a new draft id (and its own spend cap).
+  Begin again, only for a talk that ended without agreement: the page starts a
+  new empty draft (the old row stays), so the next line makes a new row with its
+  own id and spend cap.
   """
   @spec again(Socket.t()) :: Socket.t()
   def again(%{assigns: %{conversation: %Conversation{agreed: nil} = talk}} = socket) do
@@ -102,20 +79,34 @@ defmodule TalesForgeWeb.CreationLive.Flow do
   def again(socket), do: socket
 
   defp start_over(socket) do
-    %{owner: owner, adventure: id} = socket.assigns
-    if owner, do: CharacterDrafts.delete(owner, id)
+    id = socket.assigns.adventure
 
     socket
     |> assign(:draft, CC.new(id))
+    |> assign(:draft_id, nil)
     |> assign(:conversation, Conversation.new(id))
     |> assign(:slip_open, false)
+    |> push_patch(to: ~p"/new/#{id}", replace: true)
   end
 
+  # The first save makes the row and moves the URL to it; later saves update it.
   defp keep(socket, conversation) do
+    %{owner: owner, draft_id: row} = socket.assigns
     draft = %{socket.assigns.draft | conversation: conversation}
-    if socket.assigns.owner, do: CharacterDrafts.put(socket.assigns.owner, draft)
-    socket |> assign(:draft, draft) |> assign(:conversation, conversation)
+    {:ok, id} = CharacterDrafts.save(owner, row, draft)
+
+    socket
+    |> assign(:draft, draft)
+    |> assign(:conversation, conversation)
+    |> assign(:draft_id, id)
+    |> assign(:resume_id, nil)
+    |> patch_to_row(row, id)
   end
+
+  defp patch_to_row(socket, nil, id) when is_binary(id),
+    do: push_patch(socket, to: ~p"/new/#{socket.assigns.adventure}/#{id}", replace: true)
+
+  defp patch_to_row(socket, _row, _id), do: socket
 
   defp adapter, do: Application.get_env(:ex_tales_forge, :creation_gm_adapter, LLMAdapter)
 end

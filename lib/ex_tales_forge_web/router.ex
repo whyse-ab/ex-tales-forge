@@ -77,6 +77,7 @@ defmodule TalesForgeWeb.Router do
     live_session :play, on_mount: [{Hooks, :require_team_member}] do
       live "/", HomeLive, :index
       live "/new/:adventure", CreationLive, :new
+      live "/new/:adventure/:draft_id", CreationLive, :draft
       live "/play/:id", PlayLive, :show
     end
   end

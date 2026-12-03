@@ -5,9 +5,12 @@ defmodule TalesForgeWeb.CreationLiveTest do
   import ExUnit.CaptureLog
   import Phoenix.LiveViewTest
 
+  alias TalesForge.CharacterCreation, as: CC
   alias TalesForge.CharacterCreation.Conversation
   alias TalesForge.CharacterDrafts
+  alias TalesForge.CharacterDrafts.StoredDraft
   alias TalesForge.CreationGmStub
+  alias TalesForge.Repo
   alias TalesForgeWeb.CreateCharacterLive
   alias TalesForgeWeb.CreationLive
 
@@ -120,7 +123,8 @@ defmodule TalesForgeWeb.CreationLiveTest do
 
       assert_received {:creation_gm_request, %{draft_id: draft_id}}
       assert {:ok, _} = Ecto.UUID.cast(draft_id)
-      assert draft_id == CharacterDrafts.id("tf-tester", "tin_valley")
+      assert {^draft_id, _draft} = CharacterDrafts.latest("tf-tester", "tin_valley")
+      assert_patch(view, "#{@path}/#{draft_id}")
     end
 
     test "two bad replies give the apology and the player's line stays", %{conn: conn} do
@@ -151,26 +155,134 @@ defmodule TalesForgeWeb.CreationLiveTest do
     test "is saved with the first line, before the GM answers", %{conn: conn} do
       CreationGmStub.install([CreationGmStub.ask()])
       view = talk(conn)
-      refute CharacterDrafts.get("tf-tester", "tin_valley")
+      refute CharacterDrafts.latest("tf-tester", "tin_valley")
 
       view |> form("#creation-form", %{"line" => "Hello there"}) |> render_submit()
 
-      assert %{conversation: %Conversation{turns: turns}} =
-               CharacterDrafts.get("tf-tester", "tin_valley")
+      assert {_id, %{conversation: %Conversation{turns: turns}}} =
+               CharacterDrafts.latest("tf-tester", "tin_valley")
 
       assert {:player, "Hello there"} in turns
       render_async(view)
     end
 
-    test "a reload resumes the talk without the prologue", %{conn: conn} do
-      CreationGmStub.install([CreationGmStub.ask("Which road?")])
+    test "a visit alone makes no row, not even after the prologue", %{conn: conn} do
+      {:ok, view, _html} = live(conn, @path)
+      render_click(element(view, "#creation-prologue button"))
+      {:ok, _again, _html} = live(conn, @path)
+
+      assert Repo.aggregate(StoredDraft, :count) == 0
+    end
+
+    test "the first line makes one row and moves to its id URL; later lines update it", %{
+      conn: conn
+    } do
+      CreationGmStub.install([CreationGmStub.ask("Which road?"), CreationGmStub.ask("Why?")])
       view = talk(conn)
       say(view, "Hello there")
 
-      {:ok, view2, _html} = live(conn, @path)
+      assert {id, _draft} = CharacterDrafts.latest("tf-tester", "tin_valley")
+      assert_patch(view, "#{@path}/#{id}")
+
+      say(view, "The west road.")
+      assert [%StoredDraft{id: ^id}] = Repo.all(StoredDraft)
+
+      assert {^id, %{conversation: %Conversation{player_turns: 2}}} =
+               CharacterDrafts.latest("tf-tester", "tin_valley")
+    end
+
+    test "a reload on the id URL resumes the talk without the prologue", %{conn: conn} do
+      CreationGmStub.install([CreationGmStub.ask("Which road?")])
+      view = talk(conn)
+      say(view, "Hello there")
+      path = assert_patch(view)
+
+      {:ok, view2, _html} = live(conn, path)
       refute has_element?(view2, "#creation-prologue")
       assert has_element?(view2, ~s([data-ms-role="player"]), "Hello there")
       assert has_element?(view2, ~s([data-ms-role="gm"]), "Which road?")
+      refute has_element?(view2, "#creation-continue")
+    end
+  end
+
+  describe "New character with an unfinished draft" do
+    setup %{conn: conn} do
+      CreationGmStub.install([CreationGmStub.ask("Which road?")])
+      view = talk(conn)
+      say(view, "Hello there, I am broke.")
+      old_path = assert_patch(view)
+      {:ok, old_path: old_path, old_id: Path.basename(old_path)}
+    end
+
+    test "starts a fresh, empty draft and offers a link to the old one", ctx do
+      {:ok, view, html} = live(ctx.conn, @path)
+
+      assert has_element?(view, "#creation-prologue")
+      refute html =~ "Hello there, I am broke."
+      assert has_element?(view, "#creation-continue", "Continue where you left off")
+      assert has_element?(view, ~s(#creation-continue[href="#{ctx.old_path}"]))
+
+      render_click(element(view, "#creation-prologue button"))
+      assert length(:binary.matches(render(view), "data-ms-role")) == 1
+      refute has_element?(view, ~s([data-ms-role="player"]))
+      assert has_element?(view, "#slip-name", "Not yet named")
+      assert has_element?(view, "#creation-continue")
+      assert Repo.aggregate(StoredDraft, :count) == 1
+    end
+
+    test "the first line of the fresh draft makes a second row with its own spend cap", ctx do
+      CreationGmStub.install([CreationGmStub.ask()])
+      {:ok, view, _html} = live(ctx.conn, @path)
+      render_click(element(view, "#creation-prologue button"))
+      say(view, "Another hero")
+
+      assert {new_id, _} = CharacterDrafts.latest("tf-tester", "tin_valley")
+      assert new_id != ctx.old_id
+      assert_received {:creation_gm_request, %{draft_id: ^new_id}}
+      assert Repo.aggregate(StoredDraft, :count) == 2
+      assert_patch(view, "#{@path}/#{new_id}")
+      refute has_element?(view, "#creation-continue")
+
+      assert {:ok, %{conversation: %{player_turns: 1}}} =
+               CharacterDrafts.fetch("tf-tester", ctx.old_id, "tin_valley")
+    end
+
+    test "the link resumes the old conversation", ctx do
+      {:ok, view, _html} = live(ctx.conn, @path)
+
+      {:ok, old, html} =
+        view |> element("#creation-continue") |> render_click() |> follow_redirect(ctx.conn)
+
+      assert html =~ "Hello there, I am broke."
+      refute has_element?(old, "#creation-prologue")
+      assert has_element?(old, ~s([data-ms-role="gm"]), "Which road?")
+      refute has_element?(old, "#creation-continue")
+    end
+  end
+
+  describe "the id URL" do
+    test "another player's draft is a 404, and so is a missing or malformed id", %{conn: conn} do
+      {:ok, id} = CharacterDrafts.create("someone-else", CC.new("tin_valley"))
+
+      for path <- [
+            "#{@path}/#{id}",
+            "#{@path}/#{Ecto.UUID.generate()}",
+            "#{@path}/not-a-uuid"
+          ] do
+        assert_error_sent 404, fn -> get(conn, path) end
+      end
+
+      assert {:ok, _} = CharacterDrafts.fetch("someone-else", id, "tin_valley")
+    end
+
+    test "a draft of another adventure is a 404", %{conn: conn} do
+      {:ok, id} = CharacterDrafts.create("tf-tester", CC.new("crossroads_ledger"))
+      assert_error_sent 404, fn -> get(conn, "#{@path}/#{id}") end
+    end
+
+    test "a draft of the player's own loads", %{conn: conn} do
+      {:ok, id} = CharacterDrafts.create("tf-tester", CC.new("tin_valley"))
+      assert {:ok, _view, _html} = live(conn, "#{@path}/#{id}")
     end
   end
 
@@ -187,6 +299,9 @@ defmodule TalesForgeWeb.CreationLiveTest do
     test "/new/:adventure is the new conversation; the old form is the dev route" do
       assert %{phoenix_live_view: {CreationLive, _, _, _}} =
                Phoenix.Router.route_info(TalesForgeWeb.Router, "GET", "/new/tin_valley", "")
+
+      assert %{phoenix_live_view: {CreationLive, _, _, _}, path_params: %{"draft_id" => "d1"}} =
+               Phoenix.Router.route_info(TalesForgeWeb.Router, "GET", "/new/tin_valley/d1", "")
 
       assert %{phoenix_live_view: {CreateCharacterLive, _, _, _}} =
                Phoenix.Router.route_info(
