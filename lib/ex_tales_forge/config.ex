@@ -229,14 +229,6 @@ defmodule TalesForge.Config do
   def world_agents?, do: on?("WORLD_AGENTS")
 
   @doc """
-  The Tinjacks antagonist (feature `antagonist`, needs the feature `inn_world`).
-  Read when a session is created. Default on; WORLD_ANTAGONIST=off
-  turns it off.
-  """
-  def world_antagonist?,
-    do: on?("WORLD_ANTAGONIST", "on")
-
-  @doc """
   Hierarchical locations (board card 7aba0394): each place can name its
   `parent`, and "go in", "go out", "leave" and travel use the tree
   (`TalesForge.Game.Movement`). A session feature, read when a session is
@@ -283,5 +275,5 @@ defmodule TalesForge.Config do
 
   # A flag that is off unless its env var says on. The 1-arity form is
   # unchanged. Pass "on" as the default for flags that are on unless set off.
-  defp on?(name, default \\ "off"), do: System.get_env(name, default) in ~w(on true 1)
+  defp on?(name), do: System.get_env(name, "off") in ~w(on true 1)
 end

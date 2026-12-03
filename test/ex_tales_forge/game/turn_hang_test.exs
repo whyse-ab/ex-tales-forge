@@ -19,8 +19,6 @@ defmodule TalesForge.Game.TurnHangTest do
   """
   use TalesForge.DataCase, async: false
 
-  setup {TalesForge.FlagEnv, :pin_off!}
-
   import ExUnit.CaptureLog
   import TalesForge.PlaytestHelpers
 
@@ -89,7 +87,7 @@ defmodule TalesForge.Game.TurnHangTest do
     "clarification_options" => []
   }
 
-  @env ~w(WORLD_ANTAGONIST TIER1_HEURISTIC_THRESHOLD)
+  @env ~w(TIER1_HEURISTIC_THRESHOLD)
 
   setup do
     saved = Map.new(@env, &{&1, System.get_env(&1)})
@@ -109,8 +107,6 @@ defmodule TalesForge.Game.TurnHangTest do
       Application.delete_env(:ex_tales_forge, :playtest_runner_enabled)
     end)
 
-    # The hung sessions had both world features.
-    System.put_env("WORLD_ANTAGONIST", "on")
     :ok
   end
 
@@ -299,13 +295,6 @@ defmodule TalesForge.Game.TurnHangTest do
     assert {:ok, _run} = await(run_id)
 
     assert %{"inn_world" => "on", "world_antagonist" => "on"} =
-             Repo.get!(PlaytestRun, run_id).flags
-
-    System.put_env("WORLD_ANTAGONIST", "off")
-    {:ok, run_id} = Runner.start("paul", "tin_valley", turn_limit: 1)
-    assert {:ok, _run} = await(run_id)
-
-    assert %{"inn_world" => "on", "world_antagonist" => "off"} =
              Repo.get!(PlaytestRun, run_id).flags
   end
 end

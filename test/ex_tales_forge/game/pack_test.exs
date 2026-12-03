@@ -1,7 +1,6 @@
 defmodule TalesForge.Game.PackTest do
   use TalesForge.DataCase, async: false
 
-  setup {TalesForge.FlagEnv, :pin_off!}
   alias TalesForge.GameCharacter.Rows
 
   alias TalesForge.Fronts
@@ -155,7 +154,10 @@ defmodule TalesForge.Game.PackTest do
       assert world["character"]["skills"] == elara["skills"]
 
       npc_ids = session.id |> Rows.list() |> Enum.map(& &1.npc_id)
-      assert npc_ids == ~w(drover guild_steward herb_wife innkeep prospector smith stable_lad)
+
+      assert npc_ids ==
+               ~w(cobb drover guild_steward herb_wife innkeep pip prospector rusk smith stable_lad)
+
       assert world["present_npcs"] == ["innkeep"]
 
       brenna = Rows.get(session.id, "innkeep")
@@ -219,13 +221,14 @@ defmodule TalesForge.Game.PackTest do
 
       fronts = Fronts.list_all(session.id)
       by_id = Map.new(fronts, &{&1.front_id, &1})
-      assert map_size(by_id) == 3
+      assert map_size(by_id) == 4
+      assert by_id["tinjacks"].status == "live"
       assert by_id["orc_nest"].status == "live"
       assert by_id["miners_guild"].status == "live"
       assert by_id["thing_below"].status == "dormant"
       assert by_id["orc_nest"].runtime_state["clocks"]["alert"]["value"] == "asleep"
       assert by_id["miners_guild"].runtime_state["clocks"]["clear_orcs"]["threshold"] == 8
-      assert Enum.sort(world["live_fronts"]) == ["miners_guild", "orc_nest"]
+      assert Enum.sort(world["live_fronts"]) == ["miners_guild", "orc_nest", "tinjacks"]
 
       ale =
         brenna.runtime_state

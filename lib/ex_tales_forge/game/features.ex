@@ -6,8 +6,8 @@ defmodule TalesForge.Game.Features do
 
   - `"inn_world"` (every new Tin Valley session): the places and people
     around the Valley Inn, from the pack extension `extensions/inn_world/`.
-  - `"antagonist"` (`WORLD_ANTAGONIST=on`, needs `inn_world`): the Tinjacks,
-    from `extensions/antagonist/`.
+  - `"antagonist"` (every new Tin Valley session, needs `inn_world`): the
+    Tinjacks, from `extensions/antagonist/`.
   - `"hierarchical_locations"` (default on; `HIERARCHICAL_LOCATIONS=off`
     turns it off): movement uses
     the place tree (`parent`), see `TalesForge.Game.Movement`.
@@ -34,17 +34,13 @@ defmodule TalesForge.Game.Features do
   def all, do: @known
 
   @doc """
-  The features a new session gets: `inn_world` always, the others from the
-  env flags (`antagonist` only together with `inn_world`).
+  The features a new session gets: `inn_world` and `antagonist` always,
+  `hierarchical_locations` from its env flag.
   """
   @spec for_new_session() :: [t()]
   def for_new_session do
-    optional = [
-      {"antagonist", Config.world_antagonist?()},
-      {"hierarchical_locations", Config.hierarchical_locations?()}
-    ]
-
-    normalize(["inn_world" | for({feature, true} <- optional, do: feature)])
+    tree = if Config.hierarchical_locations?(), do: ["hierarchical_locations"], else: []
+    normalize(["inn_world", "antagonist" | tree])
   end
 
   @doc ~S"""

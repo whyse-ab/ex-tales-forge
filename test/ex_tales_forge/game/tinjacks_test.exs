@@ -1,6 +1,6 @@
 defmodule TalesForge.Game.TinjacksTest do
   @moduledoc """
-  WORLD_ANTAGONIST: the Tinjacks act on world time (ex-tales-forge
+  The antagonist: the Tinjacks act on world time (ex-tales-forge
   `docs/design-tin-valley-world.md`): rumour → incident → road toll at the
   inn → burning; fights against them and talking their lookout round feed
   back into the world. The toll is taken even when the player is out, and then
@@ -24,15 +24,12 @@ defmodule TalesForge.Game.TinjacksTest do
   doctest TalesForge.Game.Arrivals
 
   setup do
-    previous =
-      for key <- ~w(WORLD_ANTAGONIST HIERARCHICAL_LOCATIONS),
-          into: %{},
-          do: {key, System.get_env(key)}
+    previous = System.get_env("HIERARCHICAL_LOCATIONS")
 
     on_exit(fn ->
-      for {key, value} <- previous do
-        if value, do: System.put_env(key, value), else: System.delete_env(key)
-      end
+      if previous,
+        do: System.put_env("HIERARCHICAL_LOCATIONS", previous),
+        else: System.delete_env("HIERARCHICAL_LOCATIONS")
     end)
 
     # These tests read the world without the place tree (default on).
@@ -291,8 +288,7 @@ defmodule TalesForge.Game.TinjacksTest do
   end
 
   describe "sessions" do
-    test "with WORLD_ANTAGONIST the session has the Tinjacks; the toll arrives at the inn during a turn" do
-      System.put_env("WORLD_ANTAGONIST", "on")
+    test "a new session has the Tinjacks; the toll arrives at the inn during a turn" do
       {:ok, session} = GameSessions.create_session(%{adventure_id: "tin_valley"})
 
       assert session.world_state["features"] == @features
@@ -310,7 +306,6 @@ defmodule TalesForge.Game.TinjacksTest do
     end
 
     test "a player who is out when the toll comes due finds Rusk and Cobb at their side" do
-      System.put_env("WORLD_ANTAGONIST", "on")
       {:ok, session} = GameSessions.create_session(%{adventure_id: "tin_valley"})
 
       session
@@ -338,7 +333,6 @@ defmodule TalesForge.Game.TinjacksTest do
     end
 
     test "Rusk and Cobb coming to the player: one npc.arrived event each, and the next GM prompt says so" do
-      System.put_env("WORLD_ANTAGONIST", "on")
       {:ok, prompts} = Agent.start_link(fn -> [] end)
 
       stub_llm(fn _kind, user, system ->
@@ -384,7 +378,6 @@ defmodule TalesForge.Game.TinjacksTest do
     # still said "Just arrived: Rusk and Cobb walked in here", so the GM had
     # Rusk stride into the inn while he was not present.
     test "the player leaves after Rusk and Cobb arrive: the next prompt does not say they walked in" do
-      System.put_env("WORLD_ANTAGONIST", "on")
       {:ok, prompts} = Agent.start_link(fn -> [] end)
 
       stub_llm(fn _kind, user, system ->
@@ -418,9 +411,8 @@ defmodule TalesForge.Game.TinjacksTest do
       refute Agent.get(prompts, &Enum.join(&1, "\n")) =~ "Just arrived"
     end
 
-    test "without WORLD_ANTAGONIST the session has the inn world and no Tinjacks front" do
-      System.put_env("WORLD_ANTAGONIST", "off")
-      {:ok, session} = GameSessions.create_session(%{adventure_id: "tin_valley"})
+    test "a session made before the antagonist existed has the inn world and no Tinjacks front" do
+      session = TalesForge.LegacySession.create(["inn_world"])
 
       assert session.world_state["features"] == ["inn_world"]
       refute Fronts.get_instance(session.id, "tinjacks")
