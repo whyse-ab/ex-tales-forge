@@ -66,8 +66,8 @@ defmodule TalesForge.CharacterCreation.ProposalTest do
       assert Proposal.parse(CreationGmStub.accept(%{"str" => 16}), canon) ==
                {:error, {:numeric_key, "str"}}
 
-      assert Proposal.parse(CreationGmStub.accept(%{"swap" => ["str", 2]}), canon) ==
-               {:error, {:numeric_key, "swap"}}
+      assert Proposal.parse(CreationGmStub.accept(%{"openness" => 7}), canon) ==
+               {:error, {:numeric_key, "openness"}}
 
       assert Proposal.parse(CreationGmStub.accept(%{"name" => 7}), canon) ==
                {:error, {:numeric_key, "name"}}
@@ -107,23 +107,56 @@ defmodule TalesForge.CharacterCreation.ProposalTest do
     end
   end
 
-  describe "swap and lean (reserved for the sealed page)" do
-    test "two different stat ids and high or low are kept", %{canon: canon} do
-      reply = CreationGmStub.accept(%{"swap" => ["str", "wis"], "lean" => "high"})
-      assert {:ok, %Proposal{swap: ["str", "wis"], lean: :high}} = Proposal.parse(reply, canon)
+  describe "leanings: words, never numbers" do
+    test "stat words and trait words are kept; a null is no leaning", %{canon: canon} do
+      reply =
+        CreationGmStub.accept(%{
+          "str" => "strong",
+          "cha" => "weak",
+          "dex" => nil,
+          "openness" => "higher",
+          "neuroticism" => "lower"
+        })
 
-      reply = CreationGmStub.accept(%{"lean" => "low"})
-      assert {:ok, %Proposal{swap: nil, lean: :low}} = Proposal.parse(reply, canon)
+      assert {:ok, %Proposal{leanings: leanings}} = Proposal.parse(reply, canon)
+
+      assert leanings == %{
+               "str" => :strong,
+               "cha" => :weak,
+               "openness" => :higher,
+               "neuroticism" => :lower
+             }
+
+      assert {:ok, %Proposal{leanings: %{}}} = Proposal.parse(CreationGmStub.accept(), canon)
     end
 
-    test "anything else is rejected", %{canon: canon} do
-      for swap <- [["str"], ["str", "str"], ["str", "luck"], "str", ["STR", "WIS"]] do
-        assert Proposal.parse(CreationGmStub.accept(%{"swap" => swap}), canon) ==
-                 {:error, :bad_swap}
+    test "an unknown word, or a trait word on a stat, is refused", %{canon: canon} do
+      for {key, word} <- [
+            {"str", "mighty"},
+            {"str", "higher"},
+            {"openness", "strong"},
+            {"wis", ""}
+          ] do
+        assert Proposal.parse(CreationGmStub.accept(%{key => word}), canon) ==
+                 {:error, :bad_leaning}
       end
+    end
 
-      assert Proposal.parse(CreationGmStub.accept(%{"lean" => "middling"}), canon) ==
-               {:error, :bad_lean}
+    test "the swap and lean of the old sealed page are unknown keys now", %{canon: canon} do
+      assert Proposal.parse(CreationGmStub.accept(%{"swap" => ["str", "wis"]}), canon) ==
+               {:error, {:unknown_key, "swap"}}
+
+      assert Proposal.parse(CreationGmStub.accept(%{"lean" => "high"}), canon) ==
+               {:error, {:unknown_key, "lean"}}
+    end
+
+    test "more than two strong stats is not refused: the first two in stat order stay",
+         %{canon: canon} do
+      reply =
+        CreationGmStub.accept(%{"cha" => "strong", "str" => "strong", "con" => "strong"})
+
+      assert {:ok, %Proposal{leanings: leanings}} = Proposal.parse(reply, canon)
+      assert leanings == %{"str" => :strong, "con" => :strong}
     end
   end
 

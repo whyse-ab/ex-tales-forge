@@ -4,8 +4,9 @@ defmodule TalesForge.CharacterCreation.Begin do
   game session. A temporary step of slice 2c, until the sealed page (slice 3).
 
   The character comes from `TalesForge.CharacterCreation.Derive`: the agreed
-  canon ids, the agreed name and the draft's seed give the stats, skills and
-  OCEAN. It does not use the old step-by-step draft functions. The agreed
+  canon ids, name and leanings and the draft's seed give the stats, skills and
+  OCEAN (the picks of `TalesForge.CharacterCreation.LiveSheet`, the same ones
+  the slip shows). It does not use the old step-by-step draft functions. The agreed
   paragraph (`backstory`), the slip, the transcript and, when the player gave
   them, the `appearance` and `personality` cues go into the character
   map next to the sheet (docs/ui-suggestions/2026-12-03-character-creation,
@@ -16,7 +17,7 @@ defmodule TalesForge.CharacterCreation.Begin do
 
   require Logger
 
-  alias TalesForge.CharacterCreation.{Conversation, Derive, Draft, Proposal, Story}
+  alias TalesForge.CharacterCreation.{Conversation, Derive, Draft, LiveSheet, Proposal, Story}
   alias TalesForge.CharacterDrafts
   alias TalesForge.GameSessions
 
@@ -33,13 +34,7 @@ defmodule TalesForge.CharacterCreation.Begin do
         %Draft{conversation: %Conversation{agreed: %Proposal{} = agreed} = talk} = draft,
         title
       ) do
-    picks = %{
-      people: agreed.people_id,
-      class: agreed.class_id,
-      origin: agreed.origin_id,
-      name: agreed.name,
-      seed_key: draft.seed_key
-    }
+    picks = LiveSheet.picks(draft)
 
     with {:ok, sheet} <- Derive.character(draft.adventure_id, picks),
          {:ok, session} <-

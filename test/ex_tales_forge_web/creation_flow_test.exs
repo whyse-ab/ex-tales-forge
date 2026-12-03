@@ -354,4 +354,126 @@ defmodule TalesForgeWeb.CreationFlowTest do
       assert has_element?(view, "#creation-line[disabled]")
     end
   end
+
+  describe "the live numbers on the slip" do
+    defp shown_stats(view) do
+      Map.new(~w(STR DEX CON INT WIS CHA), fn stat ->
+        html = view |> element("#slip-stat-#{stat} dd") |> render()
+        [_, value] = Regex.run(~r/>\s*([^<]*?)\s*</, html)
+        {stat, value}
+      end)
+    end
+
+    test "before agreement each stat and each scale shows a dash; after it, the derived numbers",
+         %{conn: conn} do
+      CreationGmStub.install([
+        CreationGmStub.ask(),
+        CreationGmStub.accept(%{"str" => "strong", "int" => "weak", "openness" => "higher"})
+      ])
+
+      {:ok, view, _html} = live(conn, "/new/tin_valley")
+      view |> element("#creation-prologue button") |> render_click()
+      say(view, "Hello")
+
+      assert shown_stats(view) |> Map.values() |> Enum.uniq() == ["—"]
+      assert has_element?(view, "#slip-ocean-openness .ms-scale-empty", "—")
+      refute has_element?(view, ".ms-scale-marker")
+
+      say(view, "I am Senn, a strong human miner, no scholar, curious about everything.")
+
+      {_id, draft} = CharacterDrafts.latest("tf-tester", "tin_valley")
+      sheet = TalesForge.CharacterCreation.LiveSheet.sheet(draft)
+      assert shown_stats(view) == Map.new(sheet["stats"], fn {k, v} -> {k, to_string(v)} end)
+      assert has_element?(view, ".ms-scale-marker")
+      refute has_element?(view, ".ms-scale-empty")
+
+      # Begin makes the character the slip showed.
+      "/play/" <> id = begin_tale(view)
+      character = Repo.get_by!(GameCharacter, game_session_id: id, controller: "player")
+      assert character.definition["stats"] == sheet["stats"]
+      assert character.definition["ocean"] == sheet["ocean"]
+    end
+
+    test "a later accept that changes a leaning changes the numbers; one with no leanings keeps them",
+         %{conn: conn} do
+      CreationGmStub.install([
+        CreationGmStub.accept(%{"wis" => "strong"}),
+        CreationGmStub.accept(%{"wis" => "weak"}),
+        CreationGmStub.accept(%{"appearance" => "A grey cloak."})
+      ])
+
+      {:ok, view, _html} = live(conn, "/new/tin_valley")
+      view |> element("#creation-prologue button") |> render_click()
+
+      say(view, "I am Senn, a wise human miner.")
+      wise = shown_stats(view)["WIS"]
+
+      say(view, "On second thought, rather foolish.")
+      foolish = shown_stats(view)["WIS"]
+      assert String.to_integer(foolish) < String.to_integer(wise)
+
+      say(view, "A grey cloak.")
+      assert shown_stats(view)["WIS"] == foolish
+    end
+
+    test "OCEAN shows as word poles with a marker and no numbers; the stronger pole is marked",
+         %{conn: conn} do
+      CreationGmStub.install([
+        CreationGmStub.accept(%{"extraversion" => "lower", "conscientiousness" => "higher"})
+      ])
+
+      {:ok, view, _html} = live(conn, "/new/tin_valley")
+      view |> element("#creation-prologue button") |> render_click()
+      say(view, "I am Senn, a quiet, careful human miner.")
+
+      carriage = view |> element("#slip-carriage") |> render()
+
+      for word <-
+            ["set in their ways", "curious", "careless", "careful", "private", "outgoing"] ++
+              ["guarded", "trusting", "unshaken", "easily rattled"] do
+        assert carriage =~ word
+      end
+
+      refute carriage |> String.replace(~r/style="[^"]*"/, "") =~ ~r/>\s*\d/
+
+      {_id, draft} = CharacterDrafts.latest("tf-tester", "tin_valley")
+      ocean = TalesForge.CharacterCreation.LiveSheet.sheet(draft)["ocean"]
+
+      # 1..10: three or less leans to the low word, eight or more to the high word.
+      poles = %{
+        "openness" => {"set in their ways", "curious"},
+        "conscientiousness" => {"careless", "careful"},
+        "extraversion" => {"private", "outgoing"},
+        "agreeableness" => {"guarded", "trusting"},
+        "neuroticism" => {"unshaken", "easily rattled"}
+      }
+
+      for {trait, {low, high}} <- poles do
+        value = ocean[trait]
+        strong = ~s(#slip-ocean-#{trait} [data-strong="true"])
+
+        cond do
+          value <= 3 -> assert has_element?(view, strong, low)
+          value >= 8 -> assert has_element?(view, strong, high)
+          true -> refute has_element?(view, strong)
+        end
+      end
+    end
+
+    test "the stronger pole is marked only at three or less and eight or more" do
+      ocean = %{
+        "openness" => 3,
+        "conscientiousness" => 8,
+        "extraversion" => 4,
+        "agreeableness" => 7,
+        "neuroticism" => 1
+      }
+
+      html = render_component(&TalesForgeWeb.CreationSheet.carriage/1, sheet: %{"ocean" => ocean})
+      strong = ~r/data-strong="true"[^>]*>\s*([^<]+?)\s*</
+
+      marked = strong |> Regex.scan(html, capture: :all_but_first) |> List.flatten()
+      assert Enum.sort(marked) == ["careful", "set in their ways", "unshaken"]
+    end
+  end
 end

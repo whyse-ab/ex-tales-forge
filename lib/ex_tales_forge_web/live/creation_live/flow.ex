@@ -23,6 +23,7 @@ defmodule TalesForgeWeb.CreationLive.Flow do
   alias TalesForge.CharacterCreation.Begin
   alias TalesForge.CharacterCreation.Conversation
   alias TalesForge.CharacterCreation.Conversation.LLMAdapter
+  alias TalesForge.CharacterCreation.LiveSheet
   alias TalesForge.CharacterDrafts
 
   @new_draft_note "That draft was already used, so your talk continues as a new draft."
@@ -85,6 +86,7 @@ defmodule TalesForgeWeb.CreationLive.Flow do
 
     socket
     |> assign(:draft, CC.new(id))
+    |> assign(:sheet, nil)
     |> assign(:draft_id, nil)
     |> assign(:conversation, Conversation.new(id))
     |> assign(:slip_open, false)
@@ -101,6 +103,7 @@ defmodule TalesForgeWeb.CreationLive.Flow do
 
     socket
     |> assign(:draft, draft)
+    |> assign(:sheet, LiveSheet.sheet(draft))
     |> assign(:conversation, conversation)
     |> assign(:draft_id, id)
     |> assign(:resume_id, nil)

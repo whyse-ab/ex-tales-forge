@@ -87,7 +87,10 @@ defmodule TalesForge.CreationGmLLMTest do
     properties = Map.keys(format["schema"]["properties"])
 
     assert Enum.sort(properties) ==
-             ~w(alternative appearance class line move name origin paragraph people personality say)
+             Enum.sort(
+               ~w(alternative appearance class line move name origin paragraph people personality say) ++
+                 ~w(str dex con int wis cha openness conscientiousness extraversion agreeableness neuroticism)
+             )
 
     refute "swap" in properties or "lean" in properties
 
@@ -95,6 +98,18 @@ defmodule TalesForge.CreationGmLLMTest do
     props = format["schema"]["properties"]
     assert props["appearance"] == props["line"] and props["personality"] == props["line"]
     assert props["line"] == %{"type" => ["string", "null"]}
+
+    # The leanings: the same nullable string, with an enum of words and no numeric type.
+    for stat <- ~w(str dex con int wis cha) do
+      assert props[stat] == %{"type" => ["string", "null"], "enum" => ["strong", "weak", nil]}
+    end
+
+    for trait <- ~w(openness conscientiousness extraversion agreeableness neuroticism) do
+      assert props[trait] == %{"type" => ["string", "null"], "enum" => ["higher", "lower", nil]}
+    end
+
+    refute Jason.encode!(format["schema"]) =~ ~s("number")
+    refute Jason.encode!(format["schema"]) =~ ~s("integer")
 
     [system | rest] = request["messages"]
     assert system["role"] == "system"
@@ -298,6 +313,8 @@ defmodule TalesForge.CreationGmLLMTest do
       assert prompt =~ "Never drop a field you have already agreed"
       assert prompt =~ ~s("appearance")
       assert prompt =~ ~s("personality")
+      assert prompt =~ ~s(At most two "strong" and at most two "weak")
+      assert prompt =~ ~s("higher" or "lower")
     end
 
     test "has no hardcoded example: no label of any adventure is in the shared text" do
@@ -379,7 +396,9 @@ defmodule TalesForge.CreationGmLLMTest do
             "class" => "none",
             "origin" => "miner",
             "line" => "A quiet hand.",
-            "paragraph" => "Senn came off the west road."
+            "paragraph" => "Senn came off the west road.",
+            "str" => "strong",
+            "openness" => "lower"
           },
           WorldCanon.load("tin_valley")
         )
@@ -394,6 +413,7 @@ defmodule TalesForge.CreationGmLLMTest do
       assert note =~ "name Senn; people human; class none; origin miner"
       assert note =~ "appearance A green cloak.; personality none yet"
       assert note =~ "paragraph: Senn came off the west road."
+      assert note =~ "leanings str strong, openness lower"
       assert note =~ "You never end the talk."
     end
 
