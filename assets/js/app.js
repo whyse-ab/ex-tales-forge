@@ -25,13 +25,14 @@ import {LiveSocket} from "phoenix_live_view"
 import {hooks as colocatedHooks} from "phoenix-colocated/ex_tales_forge"
 import topbar from "../vendor/topbar"
 import {Mermaid} from "./mermaid_hook"
+import {PrologueInk} from "./prologue_ink"
 import {StoryScroll} from "./story_scroll"
 
 const csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute("content")
 const liveSocket = new LiveSocket("/live", Socket, {
   longPollFallbackMs: 2500,
   params: {_csrf_token: csrfToken},
-  hooks: {...colocatedHooks, Mermaid, StoryScroll},
+  hooks: {...colocatedHooks, Mermaid, PrologueInk, StoryScroll},
 })
 
 // Show progress bar on live navigation and form submits

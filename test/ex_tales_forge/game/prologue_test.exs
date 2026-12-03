@@ -47,13 +47,29 @@ defmodule TalesForge.Game.PrologueTest do
   end
 
   describe "shipped prologues" do
-    test "each listed adventure has one, deliberately not player_safe yet" do
+    test "each listed adventure is player_safe and fetch/1 returns it" do
       for %Adventures{id: id} <- Adventures.list() do
         path = Path.join(Adventures.dir(id), "prologue.md")
-        assert {%{"player_safe" => false, "title" => title}, body} = Frontmatter.read!(path)
+        assert {%{"player_safe" => true, "title" => title}, body} = Frontmatter.read!(path)
         assert title != "" and body != ""
-        assert Prologue.fetch(id) == :none
+
+        assert {:ok, %Prologue{adventure_id: ^id, title: ^title, body: fetched}} =
+                 Prologue.fetch(id)
+
+        assert fetched == String.trim(body)
       end
+    end
+
+    test "the shipped titles and opening lines are the reviewed texts" do
+      assert {:ok, %Prologue{title: "Tin Valley", body: body}} = Prologue.fetch("tin_valley")
+      assert body =~ "This is a tale of tin country"
+      assert body =~ "You have just pushed through that door."
+
+      assert {:ok, %Prologue{title: "Crossroads Hamlet", body: body}} =
+               Prologue.fetch("crossroads_ledger")
+
+      assert body =~ "This is a tale of a roadside hamlet"
+      assert body =~ "You are inside, at the start of the road."
     end
 
     test "the files carry no reviewer field; git history records the review" do

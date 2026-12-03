@@ -1,5 +1,5 @@
 ---
-player_safe: false
+player_safe: true
 title: Crossroads Hamlet
 ---
 
