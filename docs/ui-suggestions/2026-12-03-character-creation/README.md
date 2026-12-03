@@ -156,7 +156,7 @@ The draft is saved from the first player line, so a reload keeps the conversatio
 
 ## 8. Slices, smallest first
 
-All sit behind `UI_MANUSCRIPT` (`UiManuscript.enabled?/1`), which the creation route must start to read. Commissioning gets its own flag. With the flag off, `/new/:adventure` is today's screen.
+None sits behind a flag: `UI_MANUSCRIPT` was retired on 3 Dec 2026 and slices ship visible by default (hobby mode). Commissioning gets its own flag only if Fredrik asks for one.
 
 1. **The world canon list** (Case). Allowed peoples, classes and origins, stored with the adventure. The first build slice; this design does not specify it.
 2. **The prologue page plus loader.** Early and cheap. Reads `priv/adventures/<adventure>/prologue.md`, shows the illuminated page only when `player_safe` is `true`, otherwise skips to the GM. The ink motion, the two-tap skip, "Turn the page", and the "Read the prologue" link. No AI call. Fixture text (the drafts in this doc, still flagged off) can ship this slice alone.

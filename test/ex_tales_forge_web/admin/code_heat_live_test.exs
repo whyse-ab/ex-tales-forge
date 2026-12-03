@@ -46,7 +46,7 @@ defmodule TalesForgeWeb.AdminLive.CodeHeatLiveTest do
            )
 
     assert has_element?(view, "#code-heat-empty")
-    assert has_element?(view, "#code-heat-off", "CODE_HEAT_MAP=on")
+    assert has_element?(view, "#code-heat-off", "not running")
     assert html =~ "0 AI calls in the last 24 hours"
     refute html =~ "$"
   end

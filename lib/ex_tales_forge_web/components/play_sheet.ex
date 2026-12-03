@@ -2,7 +2,7 @@ defmodule TalesForgeWeb.PlaySheet do
   @moduledoc """
   The Living Manuscript side column (laptop) and bottom sheet (phone).
   Each `:tab` slot is one entry; later slices (Bookmarks, Memories) add a
-  slot. Only rendered with the skin on.
+  slot.
   """
   use TalesForgeWeb, :html
 
@@ -14,7 +14,7 @@ defmodule TalesForgeWeb.PlaySheet do
   @doc """
   The Living Manuscript side column (laptop) and bottom sheet (phone). Each
   `:tab` slot is one entry; later slices (Bookmarks, Memories) add a slot.
-  Only rendered with the skin on. The first tab is selected. A colocated
+  The first tab is selected. A colocated
   hook (`.SheetTabs`) does APG keyboard: arrows, Home/End, roving tabindex.
   """
   def play_sheet(assigns) do

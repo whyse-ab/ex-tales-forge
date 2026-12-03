@@ -38,7 +38,7 @@ defmodule TalesForgeWeb.AdminLive.CodeHeatLive do
     {:ok,
      socket
      |> assign(:page_title, "Code heat map")
-     |> assign(:enabled, CodeHeat.enabled?())
+     |> assign(:enabled, CodeHeat.config(:enabled))
      |> assign(:snapshot, snapshot(CodeHeat.window(24)))
      |> assign(:ai_calls, CodeHeat.ai_calls(DateTime.add(now, -24, :hour)))}
   end
@@ -335,7 +335,7 @@ defmodule TalesForgeWeb.AdminLive.CodeHeatLive do
   end
 
   defp off_text,
-    do: "The code heat map is off on this app. Set CODE_HEAT_MAP=on to turn it on."
+    do: "The code heat map is not running on this app."
 
   defp sample_count(1), do: "1 sample"
   defp sample_count(n), do: "#{n} samples"

@@ -11,13 +11,12 @@ defmodule TalesForge.CodeHeat do
   24 hours (`window/1`, `merge/3`) and shows them as a heat map of apps,
   modules or functions.
 
-  The heat map is on by default (`CODE_HEAT_MAP=on` in `config/runtime.exs`).
-  `CODE_HEAT_MAP=off` turns it off. `enabled?/1` follows that config on every
-  app, including production.
+  The heat map always runs, on every app including production (`config/config.exs`
+  sets `:enabled`; `config/test.exs` turns it off). `config(:enabled)` says whether it runs.
 
   Config `config :ex_tales_forge, TalesForge.CodeHeat`:
 
-  - `:enabled`: true by default from `config/runtime.exs` (`CODE_HEAT_MAP=off` turns it off).
+  - `:enabled`: true in `config/config.exs`, false in `config/test.exs`.
   - `:read_every_ms`: the sampler writes one sample and starts a new session
     at this interval. Default 1 hour.
   - `:max_modules`: the maximum number of traced modules. Default 1500.
@@ -107,13 +106,6 @@ defmodule TalesForge.CodeHeat do
     |> Application.get_env(__MODULE__, [])
     |> Keyword.get(key, Keyword.fetch!(@defaults, key))
   end
-
-  @doc """
-  True when the heat map runs on this app. It follows the config on every
-  role, including production.
-  """
-  @spec enabled?(AppRole.role()) :: boolean()
-  def enabled?(_role \\ AppRole.role()), do: config(:enabled) == true
 
   @doc """
   Returns the modules to trace: the app's own loaded modules, without the

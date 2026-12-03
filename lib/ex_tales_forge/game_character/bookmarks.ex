@@ -3,8 +3,8 @@ defmodule TalesForge.GameCharacter.Bookmarks do
   The passages a player marked in the story (Living Manuscript slice 6): one
   `character_bookmarks` row per player character and GM turn. This is the one
   place that decides what may be marked: the turn must belong to the character's
-  own session and have narrative text. Nothing here knows about LiveView or the
-  skin; the page checks the skin gate first.
+  own session and have narrative text. Nothing here knows about LiveView; the
+  page checks that the bookmark belongs to the player first.
 
   The list's excerpt is read from the turn each time and is never stored.
   """
