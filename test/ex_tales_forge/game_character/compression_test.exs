@@ -100,7 +100,7 @@ defmodule TalesForge.GameCharacter.CompressionTest do
       %{"kind" => "time.passed", "location_id" => "inn", "payload" => %{"delta_ticks" => 40}}
     ]
 
-    assert :ok = Compression.after_turn(session.id, rest, now: 50, mode: :shadow)
+    assert :ok = Compression.after_turn(session.id, rest, now: 50)
 
     [long] = pc |> Store.list_memories() |> Enum.filter(&(&1.tier == "long"))
     assert long.text =~ "grateful: "
@@ -140,7 +140,7 @@ defmodule TalesForge.GameCharacter.CompressionTest do
       %{"kind" => "time.passed", "location_id" => "inn", "payload" => %{"delta_ticks" => 40}}
     ]
 
-    assert :ok = Compression.after_turn(session.id, rest, now: 50, mode: :shadow)
+    assert :ok = Compression.after_turn(session.id, rest, now: 50)
     assert_received {:jev_host, "api.typesafe.ai"}
     assert Enum.any?(Store.list_memories(pc), &(&1.tier == "long"))
 
@@ -164,7 +164,7 @@ defmodule TalesForge.GameCharacter.CompressionTest do
       %{"kind" => "time.passed", "location_id" => "inn", "payload" => %{"delta_ticks" => 40}}
     ]
 
-    assert :ok = Compression.after_turn(session.id, rest, now: 50, mode: :shadow)
+    assert :ok = Compression.after_turn(session.id, rest, now: 50)
     assert Enum.all?(tiers(pc), &(elem(&1, 0) == "faded"))
     assert Repo.reload!(pc).memory_compressed_tick == 50
     refute Repo.get_by(AICall, purpose: "memory.compress")
@@ -172,8 +172,7 @@ defmodule TalesForge.GameCharacter.CompressionTest do
 
   test "no compression without a scene end or a rest", %{session: session, pc: pc} do
     short!(pc, "Mags laughed", ["mags"], 5)
-    assert :ok = Compression.after_turn(session.id, [], now: 500, mode: :shadow)
-    assert :ok = Compression.after_turn(session.id, [], now: 500, mode: :off)
+    assert :ok = Compression.after_turn(session.id, [], now: 500)
     assert Repo.aggregate(CharacterMemory, :count) >= 1
     assert {"short", "Mags laughed"} in tiers(pc)
   end

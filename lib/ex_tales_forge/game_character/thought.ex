@@ -16,8 +16,7 @@ defmodule TalesForge.GameCharacter.Thought do
   `thought`). The text is feelings only: at most about 220 characters, and a
   reply with a digit is dropped.
 
-  CHARACTER_MEMORY `on` shows the thought; `shadow` stores and logs it
-  without showing it; `off` makes no call.
+  The thought is stored on the turn and shown in the play stream.
 
       iex> TalesForge.GameCharacter.Thought.clean("I owe her 3 coins.")
       nil
@@ -54,19 +53,12 @@ defmodule TalesForge.GameCharacter.Thought do
   The thought of a turn as stored on `turns.thought`, or nil. Never raises.
   """
   @spec for_turn(Moment.t()) :: map() | nil
-  def for_turn(%Moment{mode: :off}), do: nil
-
   def for_turn(%Moment{session_id: session_id} = moment) do
     with %Schemas.GameCharacter{} = pc <- actor(moment),
          scene = scene_key(session_id, moment.world),
          trigger when not is_nil(trigger) <- trigger(moment, pc, scene),
          {:ok, text} <- text(pc, trigger, moment) do
-      thought = build(trigger, text, scene)
-
-      if moment.mode == :shadow,
-        do: Logger.info("thought shadow session=#{session_id} #{inspect(thought)}")
-
-      thought
+      build(trigger, text, scene)
     else
       _ -> nil
     end
@@ -87,10 +79,6 @@ defmodule TalesForge.GameCharacter.Thought do
       about_portrait: thought["about_portrait"]
     }
   end
-
-  @doc "True when thoughts show in the play stream (CHARACTER_MEMORY=on)."
-  @spec visible?() :: boolean()
-  def visible?, do: TalesForge.Config.character_memory() == :on
 
   # -- trigger -------------------------------------------------------------
 

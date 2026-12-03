@@ -80,8 +80,7 @@ defmodule TalesForge.Game.Turn.Store do
       turn_number: turn.turn_number,
       actor: ctx.intention.character_id,
       events: Map.get(ctx, :events, []),
-      world: world,
-      mode: TalesForge.Config.character_memory()
+      world: world
     }
   end
 
@@ -91,8 +90,7 @@ defmodule TalesForge.Game.Turn.Store do
     with :ok <- TalesForge.GameCharacter.MemoryLog.on_turn(moment) do
       # PR 2 (board card 845b6b15): Jev compression in a task, after commit.
       TalesForge.GameCharacter.Compression.after_turn(session.id, moment.events,
-        now: Map.get(moment.world, "world_tick"),
-        mode: moment.mode
+        now: Map.get(moment.world, "world_tick")
       )
     end
   end
@@ -279,7 +277,7 @@ defmodule TalesForge.Game.Turn.Store do
   end
 
   # Board card 845b6b15, PR 3: the player character's thought, stored on the
-  # turn (also in shadow), shown only with CHARACTER_MEMORY=on.
+  # turn and shown in the play stream.
   defp store_thought(%Moment{} = moment, turn) do
     case Thought.for_turn(moment) do
       nil ->
@@ -287,7 +285,7 @@ defmodule TalesForge.Game.Turn.Store do
 
       thought ->
         turn |> Ecto.Changeset.change(thought: thought) |> Repo.update!()
-        if moment.mode == :on, do: thought
+        thought
     end
   rescue
     e ->

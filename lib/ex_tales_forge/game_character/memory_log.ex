@@ -135,12 +135,10 @@ defmodule TalesForge.GameCharacter.MemoryLog do
   end
 
   @doc """
-  Scene end, called after the turn is saved. Does nothing when the flag is
-  off or no scene ends. Never fails the turn: returns `:ok`.
+  Scene end, called after the turn is saved. Does nothing when no
+  scene ends. Never fails the turn: returns `:ok`.
   """
   @spec on_turn(Moment.t()) :: :ok
-  def on_turn(%Moment{mode: :off}), do: :ok
-
   def on_turn(%Moment{session_id: session_id, events: events, actor: actor}) do
     case scene_end(events) do
       nil -> :ok

@@ -267,8 +267,7 @@ defmodule TalesForgeWeb.CharacterChangesComponents do
     >
       <h2 class="font-serif text-lg font-semibold text-[var(--paper-ink)]">Character memory</h2>
       <p class="text-xs text-[var(--paper-muted)]">
-        Rows per tier and the interests that set each weight. CHARACTER_MEMORY=shadow writes the
-        rows and keeps the recall out of the GM prompt.
+        Rows per tier and the interests that set each weight.
       </p>
       <p :if={@rows == []} class="text-sm text-[var(--paper-muted)]">No characters yet.</p>
       <div :for={r <- @rows} id={"mem-#{r.slug}"} class="text-sm text-[var(--paper-ink)]">

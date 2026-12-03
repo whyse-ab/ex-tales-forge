@@ -137,14 +137,13 @@ defmodule TalesForge.GameCharacter.Compression do
   @doc """
   After the turn commits: compresses every due character of the session in a
   task (inline when `:character_memory_compress` is `:sync`). Options: `:now`
-  (the world tick; nil does nothing) and `:mode` (the CHARACTER_MEMORY mode;
-  `:off` does nothing). Always `:ok`.
+  (the world tick; nil does nothing). Always `:ok`.
   """
   @spec after_turn(Ecto.UUID.t(), [map()], keyword()) :: :ok
   def after_turn(session_id, events, opts) do
     now = Keyword.get(opts, :now)
 
-    if now != nil and Keyword.get(opts, :mode, :off) != :off,
+    if now != nil,
       do: compress_due(session_id, events, now),
       else: :ok
   end

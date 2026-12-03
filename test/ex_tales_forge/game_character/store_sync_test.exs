@@ -81,12 +81,17 @@ defmodule TalesForge.GameCharacter.StoreSyncTest do
       innkeep = Store.get_by_slug(session.id, "innkeep")
       assert_in_delta innkeep.relationships["elara_voss"], 0.4, 0.001
 
-      assert [%{text: "The stranger paid in silver", tick: 30, kind: "memory"}] =
-               Store.list_memories(innkeep)
+      # The sleep ends the scene, so character memory also writes its own rows;
+      # the noted memory is the one under test.
+      silver = fn ->
+        Enum.filter(Store.list_memories(innkeep), &(&1.text == "The stranger paid in silver"))
+      end
+
+      assert [%{tick: 30, kind: "memory"}] = silver.()
 
       # A second turn adds nothing twice.
       wait_turn(reload(session.id), %{})
-      assert length(Store.list_memories(innkeep)) == 1
+      assert length(silver.()) == 1
     end
   end
 
