@@ -26,6 +26,10 @@ Every piece of work in a turn is one of three call types. Pick by the shape of t
 
 Whenever we are about to ask the LLM for structured output, move that work to Jev or Elixir. Today the GM also returns bookkeeping fields (context summary, NPC memories, state updates, mood adjustments). Only about 46% of GM output is player-facing story, and output length dominates GM latency (p50 about 5.9 s against a 3 s target). Taking the bookkeeping out of the LLM call makes the game faster and cheaper.
 
+### Documented exception: `creation_gm`
+
+The character creation GM (purpose `creation_gm`, `priv/prompts/creation_gm/`, [character creation design](ui-suggestions/2026-12-03-character-creation/README.md)) returns structured output on an LLM call. It is on purpose, so do not "fix" it. The reply is a small closed schema: a move (`accept`, `ask` or `refuse`), the words the player reads, and ids from the adventure's world canon (`priv/adventures/<id>/canon.json`), plus one line and one paragraph of prose. It never carries a game number. Elixir validates every reply (`TalesForge.CharacterCreation.Proposal`: unknown ids, any number, an `accept` that is not complete, a `refuse` without a canon alternative) and derives the stats, skills and OCEAN itself. A rejected reply is logged with its reason and tried once more; then the GM gives a fixed apology. The ids are the choice the player makes in prose, so there is no free text for Jev to classify and no second call to pay for.
+
 ## Tales Forge examples
 
 | Elixir function | Jev | LLM |

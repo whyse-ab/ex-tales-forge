@@ -98,3 +98,6 @@ config :ex_tales_forge, :workflow_client_req_options,
 
 # Character memory compression (TalesForge.GameCharacter.Compression) runs inline.
 config :ex_tales_forge, :character_memory_compress, :sync
+
+# The new creation flow preview route (slice 2b): dev and test only, never prod.
+config :ex_tales_forge, creation_preview_routes: true
