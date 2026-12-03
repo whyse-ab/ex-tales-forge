@@ -9,11 +9,16 @@ defmodule TalesForge.GameCharacter.CompressionTest do
   doctest Compression
 
   setup do
-    key = Application.get_env(:jev, :api_key)
-    Application.put_env(:jev, :api_key, "test-key")
+    endpoints = Application.get_env(:jev, :endpoints)
+    api_key = Application.get_env(:jev, :api_key)
+
+    Application.put_env(:jev, :endpoints,
+      intent: [base_url: "https://api.typesafe.ai", api_key: "test-key", model: "jev-1.13.0"]
+    )
 
     on_exit(fn ->
-      Application.put_env(:jev, :api_key, key)
+      Application.put_env(:jev, :endpoints, endpoints)
+      Application.put_env(:jev, :api_key, api_key)
     end)
 
     {:ok, session} = GameSessions.create_session(%{name: "Comp", adventure_id: "tin_valley"})
@@ -109,6 +114,42 @@ defmodule TalesForge.GameCharacter.CompressionTest do
     assert Enum.count(tiers(pc), &(elem(&1, 0) == "faded")) == 3
     assert Repo.reload!(pc).memory_compressed_tick == 50
     assert Repo.get_by!(AICall, purpose: "memory.compress").call_type == "jev"
+  end
+
+  test "compression uses the intent endpoint and ignores :jev :api_key", %{
+    session: session,
+    pc: pc
+  } do
+    Application.put_env(:jev, :api_key, "scorer-key")
+    short!(pc, "Mags promised to help me with the debt of 12 coins", ["mags"], 5, "promise")
+    short!(pc, "Mags laughed at the bar", ["mags"], 6)
+
+    Req.Test.stub(Jev.HTTP, fn conn ->
+      {_request, conn} = Jev.Test.request(conn)
+      send(self(), {:jev_host, conn.host})
+
+      Jev.Test.respond(conn,
+        a0_weight: 3.0,
+        a0_feeling: :grateful,
+        a0_belief: :ally,
+        a0_key: :r0
+      )
+    end)
+
+    rest = [
+      %{"kind" => "time.passed", "location_id" => "inn", "payload" => %{"delta_ticks" => 40}}
+    ]
+
+    assert :ok = Compression.after_turn(session.id, rest, now: 50, mode: :shadow)
+    assert_received {:jev_host, "api.typesafe.ai"}
+    assert Enum.any?(Store.list_memories(pc), &(&1.tier == "long"))
+
+    Application.put_env(:jev, :endpoints,
+      intent: [base_url: "https://api.typesafe.ai", api_key: nil, model: "jev-1.13.0"]
+    )
+
+    other = short!(pc, "Mags waved from the door", ["mags"], 80)
+    assert {:error, :jev_not_configured} = Compression.compress(pc, [other], 90)
   end
 
   # Playtest drift run 2026-10-18: a rest with only self-about rows raised

@@ -212,8 +212,8 @@ defmodule TalesForge.GameCharacter.Compression do
   # -- one character ---------------------------------------------------------
 
   @doc """
-  Compresses one character's rows with one Jev call. Without a TypeSafe key
-  nothing changes. Rows about no one else (no associations) make no call:
+  Compresses one character's rows with one Jev call, on the same `:intent`
+  endpoint and key as `TalesForge.IntentJev`. Without that key nothing changes. Rows about no one else (no associations) make no call:
   there is nothing to ask, so they fade with no long-term row, which is what
   a call would give. Returns `:ok` or `{:error, reason}`.
   """
@@ -406,18 +406,13 @@ defmodule TalesForge.GameCharacter.Compression do
 
   # -- Jev -------------------------------------------------------------------
 
-  defp configured? do
-    case Application.get_env(:jev, :api_key) do
-      key when is_binary(key) and key != "" -> true
-      _ -> false
-    end
-  end
+  defp configured?, do: TalesForge.IntentJev.configured?()
 
   defp call_jev(state, questions) do
     started_at = DateTime.utc_now()
     t0 = System.monotonic_time(:millisecond)
 
-    case Jev.HTTP.post(state, questions, model: @model) do
+    case Jev.HTTP.post(state, questions, endpoint: :intent) do
       {:ok, reply} ->
         {:ok, reply,
          %{started_at: started_at, latency_ms: System.monotonic_time(:millisecond) - t0}}
