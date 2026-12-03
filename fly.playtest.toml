@@ -38,11 +38,6 @@ kill_timeout = "30s"
   # Opposed combat rolls and NPC wounds (TalesForge.Game.Combat). Playtest
   # only: production stays off (fly.toml) until Gentry passes it.
   COMBAT_OPPOSED = "on"
-  # Premise check first (docs/design-turn-pipeline.md §PR 2): a claim the
-  # state contradicts ("the silver key Brenna gave me" with no key) blocks the
-  # action instead of playing it as an everyday action. Gentry QA 2026-10-21,
-  # session b01271a7 turn 10. Production stays off (fly.toml).
-  TURN_PREMISE_FIRST = "on"
   # Locations step 1 (docs/design-locations.md): the GM prompt says what the
   # character sees on its place's grid (Valley Inn ground floor). Playtest
   # only: production stays off (fly.toml).

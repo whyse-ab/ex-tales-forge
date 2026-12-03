@@ -238,13 +238,14 @@ defmodule TalesForge.Game.TurnHangTest do
     setup do
       session = session()
 
-      # A world_state the rules step cannot read: any crash inside the turn.
+      # A world_state the premise check (the first stage) cannot read: any crash
+      # inside the turn.
       put_stored_world!(session.id, "character", "corrupt")
 
       %{session: session}
     end
 
-    test "it is logged with its stacktrace, broadcast as turn_failed, recorded and re-raised for Oban",
+    test "it is logged with its stacktrace, broadcast as turn_failed, and re-raised for Oban",
          %{session: session} do
       SessionPubSub.subscribe(session.id)
       {_label, raw_action, player_action} = List.last(@hung_jobs)
@@ -276,7 +277,9 @@ defmodule TalesForge.Game.TurnHangTest do
           )
         )
 
-      assert {"turn.rules", "error"} in steps
+      # The premise check reads the character before its first timed step, so
+      # no step row is written for a crash there.
+      assert steps == []
       assert turn_count(session.id) == 0
     end
 

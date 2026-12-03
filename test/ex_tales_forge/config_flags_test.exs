@@ -7,7 +7,7 @@ defmodule TalesForge.ConfigFlagsTest do
 
   alias TalesForge.Config
 
-  @keys ~w(INN_WORLD WORLD_ANTAGONIST COMBAT_OPPOSED TURN_PREMISE_FIRST
+  @keys ~w(INN_WORLD WORLD_ANTAGONIST COMBAT_OPPOSED
            LOCATION_GRID CHARACTER_MEMORY NPC_REACTIONS)
 
   setup do
@@ -43,13 +43,6 @@ defmodule TalesForge.ConfigFlagsTest do
     assert Config.combat_opposed?()
     System.put_env("COMBAT_OPPOSED", "off")
     refute Config.combat_opposed?()
-  end
-
-  test "TURN_PREMISE_FIRST defaults to on" do
-    unset("TURN_PREMISE_FIRST")
-    assert Config.turn_premise_first?()
-    System.put_env("TURN_PREMISE_FIRST", "off")
-    refute Config.turn_premise_first?()
   end
 
   test "LOCATION_GRID defaults to on" do

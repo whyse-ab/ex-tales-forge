@@ -1,7 +1,7 @@
 defmodule TalesForge.Game.PremiseFirstReplayTest do
   @moduledoc """
   Replay fixtures for turn pipeline PR 2, premise first (ex-tales-forge
-  `docs/design-turn-pipeline.md` §8 and §9). With `TURN_PREMISE_FIRST=on` and
+  `docs/design-turn-pipeline.md` §8 and §9). With the premise check first and
   `TURN_OUTCOME_RECORD=on`, the premise check runs before the mechanics and the
   NPCs. A claim that the state contradicts blocks the action. The blocked
   action books nothing and costs no game time (§11, decision 1).
@@ -23,7 +23,7 @@ defmodule TalesForge.Game.PremiseFirstReplayTest do
   alias TalesForge.Schemas.{AICall, GameSession, SessionEvent}
 
   @fixtures Path.expand("../../fixtures/turn_replay", __DIR__)
-  @env ~w(TURN_OUTCOME_RECORD TURN_PREMISE_FIRST INN_WORLD WORLD_ANTAGONIST)
+  @env ~w(TURN_OUTCOME_RECORD INN_WORLD WORLD_ANTAGONIST)
 
   setup do
     saved = Map.new(@env, &{&1, System.get_env(&1)})
@@ -50,7 +50,6 @@ defmodule TalesForge.Game.PremiseFirstReplayTest do
     end)
 
     System.put_env("TURN_OUTCOME_RECORD", "on")
-    System.put_env("TURN_PREMISE_FIRST", "on")
     System.put_env("INN_WORLD", "on")
     System.put_env("WORLD_ANTAGONIST", "on")
     :ok
@@ -179,21 +178,6 @@ defmodule TalesForge.Game.PremiseFirstReplayTest do
         |> Repo.all()
 
       assert purposes == ["turn.premise_check", "turn.rules"]
-    end
-  end
-
-  describe "TURN_PREMISE_FIRST off" do
-    test "h-fp13 plays as before: the action is accepted and the GM gets the correction" do
-      System.put_env("TURN_PREMISE_FIRST", "off")
-      fixture = fixture("issue_180.json")
-      step = Enum.find(fixture["cases"], &(&1["id"] == "h-fp13"))
-      session = session(fixture["adventure_id"], fixture["start"], step["location_id"])
-
-      {record, prompt} = play(session.id, step)
-
-      assert [%{"status" => "accepted"}] = record["actions"]
-      assert record["clock"]["tick_after"] == record["clock"]["tick_before"] + 1
-      assert prompt =~ "## Player claims the state doesn't back"
     end
   end
 end

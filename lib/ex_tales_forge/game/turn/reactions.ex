@@ -15,14 +15,13 @@ defmodule TalesForge.Game.Turn.Reactions do
   alias TalesForge.AICalls.Steps
   alias TalesForge.Game.CharacterReactions
   alias TalesForge.Game.Turn
-  alias TalesForge.Game.Turn.{Intentions, Premise}
+  alias TalesForge.Game.Turn.Intentions
 
   @doc "Writes `npcs.reactions` and `premise.findings`."
   @spec react(Turn.t()) :: Turn.t()
   def react(%Turn{outcome: %{board: board} = outcome} = turn) do
-    early = turn.premise.first || memory_premises(turn, board)
-    {reactions, board} = reactions(turn, board, early || [])
-    findings = early || Premise.findings(turn, board)
+    findings = turn.premise.first
+    {reactions, board} = reactions(turn, board, findings)
 
     %{
       turn
@@ -30,10 +29,6 @@ defmodule TalesForge.Game.Turn.Reactions do
         npcs: %{reactions: reactions},
         premise: %{turn.premise | findings: findings}
     }
-  end
-
-  defp memory_premises(turn, board) do
-    if Turn.flag?(turn, :npc_dialogue_memory), do: Premise.findings(turn, board)
   end
 
   defp reactions(turn, board, findings) do

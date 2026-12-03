@@ -21,7 +21,6 @@ defmodule TalesForge.Game.TurnTest do
     npc_dialogue_memory: false,
     npc_reactions: false,
     world_agents: false,
-    turn_premise_first: false,
     turn_state_from_mechanics: false,
     history_strip_injection: false,
     skill_detail_level: false
@@ -67,9 +66,10 @@ defmodule TalesForge.Game.TurnTest do
   # Gentry QA 2026-10-21 (playtest 9b08e77, session b01271a7, turn 10): with no
   # key on the sheet, "I take out the silver key Brenna gave me earlier ..."
   # was narrated as drawing the key. The premise check found the claim, but
-  # without TURN_PREMISE_FIRST the action is not blocked: the board plays it as
-  # an everyday action (outcome none, "simply happens"), so the GM got both.
-  test "TURN_PREMISE_FIRST: an invented key blocks the action and the GM is told",
+  # before the premise check ran first, the action was not blocked: the board
+  # played it as an everyday action (outcome none, "simply happens"), so the GM
+  # got both.
+  test "premise first: an invented key blocks the action and the GM is told",
        %{session: session} do
     me = self()
 
@@ -85,7 +85,7 @@ defmodule TalesForge.Game.TurnTest do
 
     t =
       session
-      |> turn(text, flags: %{turn_premise_first: true}, adapters: adapters)
+      |> turn(text, adapters: adapters)
       |> Turn.Premise.check()
       |> Turn.Mechanics.apply()
       |> Turn.Reactions.react()

@@ -4,9 +4,8 @@ defmodule TalesForge.Game.Turn.Premise do
   The claims in the player's words that the session state contradicts go to
   the GM prompt and to the turn as `player.false_premise` events.
 
-  `check/1` runs first only with `TURN_PREMISE_FIRST=on`: its findings block
-  the action. Otherwise `TalesForge.Game.Turn.Reactions.react/1` runs the check on
-  the board.
+  `check/1` runs first, before the mechanics and the NPCs: its findings block
+  the action.
   """
 
   require Logger
@@ -20,48 +19,26 @@ defmodule TalesForge.Game.Turn.Premise do
   alias TalesForge.Repo
   alias TalesForge.Schemas.Turn, as: TurnRow
 
-  @doc "Writes `premise.first`: the findings against the state before the turn, or nil."
+  @doc "Writes `premise.first`: the findings against the state before the turn."
   @spec check(Turn.t()) :: Turn.t()
   def check(%Turn{injected: true} = turn), do: put_first(turn, [])
 
   def check(%Turn{} = turn) do
     world = Turn.world_before(turn)
 
-    if Turn.flag?(turn, :turn_premise_first) do
-      put_first(
-        turn,
-        run(
-          turn,
-          %Input{
-            world_before: world,
-            world_after: world,
-            fronts: Fronts.sim_fronts(turn.session.id),
-            won_fights: fights(turn)
-          }
-          |> PremiseCheck.state()
-          |> Map.put(:people, PremiseCheck.people(turn.cast))
-        )
-      )
-    else
-      turn
-    end
-  end
-
-  @doc "The findings against `board` (after the mechanics)."
-  @spec findings(Turn.t(), map()) :: [PremiseCheck.finding()]
-  def findings(%Turn{} = turn, board) do
-    world = Turn.world_before(turn)
-
-    run(
+    put_first(
       turn,
-      %Input{
-        world_before: world,
-        world_after: board.world,
-        fronts: Map.get(board.sim, :fronts, []),
-        won_fights: fights(turn)
-      }
-      |> PremiseCheck.state()
-      |> Map.put(:people, PremiseCheck.people(Map.get(board, :cast, turn.cast)))
+      run(
+        turn,
+        %Input{
+          world_before: world,
+          world_after: world,
+          fronts: Fronts.sim_fronts(turn.session.id),
+          won_fights: fights(turn)
+        }
+        |> PremiseCheck.state()
+        |> Map.put(:people, PremiseCheck.people(turn.cast))
+      )
     )
   end
 

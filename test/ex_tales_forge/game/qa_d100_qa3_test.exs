@@ -14,7 +14,6 @@ defmodule TalesForge.Game.QaD100Qa3Test do
     npc_dialogue_memory: false,
     npc_reactions: false,
     world_agents: false,
-    turn_premise_first: false,
     turn_state_from_mechanics: false,
     history_strip_injection: false,
     skill_detail_level: false
