@@ -48,7 +48,7 @@ defmodule TalesForge.Game.PrologueTest do
 
   describe "shipped prologues" do
     test "each listed adventure has one, deliberately not player_safe yet" do
-      for %{id: id} <- Adventures.list() do
+      for %Adventures{id: id} <- Adventures.list() do
         path = Path.join(Adventures.dir(id), "prologue.md")
         assert {%{"player_safe" => false, "title" => title}, body} = Frontmatter.read!(path)
         assert title != "" and body != ""
@@ -57,7 +57,7 @@ defmodule TalesForge.Game.PrologueTest do
     end
 
     test "the files carry no reviewer field; git history records the review" do
-      for %{id: id} <- Adventures.list() do
+      for %Adventures{id: id} <- Adventures.list() do
         {fm, _body} = id |> Adventures.dir() |> Path.join("prologue.md") |> Frontmatter.read!()
         assert Map.keys(fm) |> Enum.sort() == ["player_safe", "title"]
       end
