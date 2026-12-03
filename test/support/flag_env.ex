@@ -1,7 +1,7 @@
 defmodule TalesForge.FlagEnv do
   @moduledoc """
   Pins the hobby-mode flags off for tests written against the old default.
-  The flags default to on; tests that assume the off path call `pin_off!/1`.
+  The flags default to on; tests that assume the off path call pin_off! from setup.
   """
 
   @flags ~w(INN_WORLD WORLD_ANTAGONIST COMBAT_OPPOSED TURN_PREMISE_FIRST
