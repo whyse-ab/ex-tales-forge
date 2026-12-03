@@ -20,7 +20,11 @@ defmodule TalesForge.CharacterDrafts.TermTest do
 
   test "dead? is true only for a closed talk without agreement" do
     open = %{draft() | conversation: Conversation.new("tin_valley")}
-    full = %{open | conversation: %{open.conversation | player_turns: 8}}
+
+    full = %{
+      open
+      | conversation: %{open.conversation | player_turns: Conversation.max_player_turns()}
+    }
 
     refute Term.dead?(draft())
     refute Term.dead?(open)
