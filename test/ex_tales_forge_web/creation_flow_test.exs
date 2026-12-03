@@ -458,9 +458,22 @@ defmodule TalesForgeWeb.CreationFlowTest do
           true -> refute has_element?(view, strong)
         end
       end
+    end
 
-      # A careful, private miner: at least one pole is marked.
-      assert has_element?(view, ~s(#slip-carriage [data-strong="true"]))
+    test "the stronger pole is marked only at three or less and eight or more" do
+      ocean = %{
+        "openness" => 3,
+        "conscientiousness" => 8,
+        "extraversion" => 4,
+        "agreeableness" => 7,
+        "neuroticism" => 1
+      }
+
+      html = render_component(&TalesForgeWeb.CreationSheet.carriage/1, sheet: %{"ocean" => ocean})
+      strong = ~r/data-strong="true"[^>]*>\s*([^<]+?)\s*</
+
+      marked = strong |> Regex.scan(html, capture: :all_but_first) |> List.flatten()
+      assert Enum.sort(marked) == ["careful", "set in their ways", "unshaken"]
     end
   end
 
