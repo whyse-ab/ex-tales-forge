@@ -1,10 +1,11 @@
 defmodule TalesForge.CharacterDrafts.Term do
   @moduledoc """
-  A draft as it is stored (`character_drafts.draft`): an Erlang term. It is
-  written with `encode/1` and read with `open/2`, which upgrades a draft saved
-  before a field was added (the missing field gets its default) and refuses a
-  draft of another adventure. `dead?/1` says whether a draft is finished
-  without a character: a talk that closed without agreement.
+  A draft as it is stored (`character_drafts.draft`): an Erlang term.
+
+  It is written with `encode/1` and read with `open/2`, which upgrades a draft
+  saved before a field was added (the missing field gets its default) and
+  refuses a draft of another adventure. `dead?/1` says whether a draft is
+  finished without a character: a talk that closed without agreement.
   """
 
   alias TalesForge.CharacterCreation.Conversation
