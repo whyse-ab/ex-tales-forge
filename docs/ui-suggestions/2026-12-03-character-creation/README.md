@@ -1,5 +1,7 @@
 # Character creation: the first conversation
 
+The `UI_MANUSCRIPT` flag was retired on 3 Dec 2026 on Fredrik's word. Creation ships without a flag.
+
 2026-12-03. Docs only. Slick's design for Case's plan, on top of the [Direction C build](../2026-12-02-direction-c-build/README.md) (slices 1-5 merged). Case's map of today's flow (main `e1d64d7`) is checked against my own reading of `lib/`. This replaces the four-moments design in [PR #699](https://github.com/whyse-ab/ex-tales-forge/pull/699) (already merged).
 
 Fredrik wants creating a character to feel as elegant as the UI looks, and to be an honest conversation in the GM's own voice, not a form with a review step. The player brings an idea, short or deep. The GM can refuse it and offer an in-world alternative, and the two go back and forth until they agree. Personality is OCEAN only. There is one model, GameCharacter.
@@ -15,7 +17,7 @@ There are no glosses, no toggles, and no four moments. Before the GM speaks, a n
 5. **When they agree**, the GM offers to write it down. The seal moment follows. Page one then reads the narrator prologue, then the first conversation, both folded, then the opening paragraph.
 6. **The player's words are kept.** The transcript, the agreed paragraph (as backstory) and the slip fields go in the character's `definition` map. No migration.
 7. **The portrait is the initials seal**, on the sealed page and at the top of the character sheet panel. A generated portrait is opt-in and ships last. **The price of one image is not in the repo, so it is unknown.**
-8. **It ships behind `UI_MANUSCRIPT`.** With the flag off, today's screen is untouched.
+8. **It ships without a flag.** The `UI_MANUSCRIPT` flag was retired on 3 Dec 2026 on Fredrik's word.
 
 ## Today's flow, from the code
 

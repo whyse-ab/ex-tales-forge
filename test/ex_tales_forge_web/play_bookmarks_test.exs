@@ -1,9 +1,8 @@
 defmodule TalesForgeWeb.PlayBookmarksTest do
   @moduledoc """
-  Bookmarks on the play page (Living Manuscript slice 6). Off, there is no
-  bookmark markup and the events do nothing, whatever the browser sends. On, the
-  mark toggles, the Bookmarks tab lists the passages and the jump brings an
-  entry into view. Not async: it sets environment variables.
+  Bookmarks on the play page (Living Manuscript slice 6). The skin is on for
+  everyone: the mark toggles, the Bookmarks tab lists the passages and the jump
+  brings an entry into view.
   """
   use TalesForgeWeb.ConnCase, async: false
 
@@ -14,15 +13,6 @@ defmodule TalesForgeWeb.PlayBookmarksTest do
   alias TalesForge.Schemas.{CharacterBookmark, Turn}
 
   setup do
-    saved = for name <- ~w(UI_MANUSCRIPT UI_MANUSCRIPT_FOR), do: {name, System.get_env(name)}
-    Enum.each(saved, fn {name, _value} -> System.delete_env(name) end)
-
-    on_exit(fn ->
-      for {name, value} <- saved do
-        if value, do: System.put_env(name, value), else: System.delete_env(name)
-      end
-    end)
-
     {:ok, session} =
       GameSessions.create_session(%{name: "Marked Valley", adventure_id: "tin_valley"})
 
@@ -46,60 +36,7 @@ defmodule TalesForgeWeb.PlayBookmarksTest do
     conn |> log_in_admin("#{login}@example.com", login: login) |> live(~p"/play/#{session.id}")
   end
 
-  defp skin_on, do: System.put_env("UI_MANUSCRIPT_FOR", "fpahlen")
-
-  describe "skin off" do
-    test "no bookmark markup, tab or panel", %{conn: conn, session: session} do
-      {:ok, view, html} = open(conn, session)
-
-      for page <- [html, render(view)] do
-        refute page =~ "data-ms-bookmark"
-        refute page =~ "bookmarks-panel"
-        refute page =~ "Bookmark"
-        refute page =~ "toggle_bookmark"
-      end
-    end
-
-    test "the events do nothing and write nothing, even for a real turn", %{
-      conn: conn,
-      session: session,
-      turns: [t1 | _],
-      cid: cid
-    } do
-      {:ok, view, _html} = open(conn, session)
-
-      render_hook(view, "toggle_bookmark", %{"turn_id" => t1.id})
-      render_hook(view, "jump_bookmark", %{"turn_id" => t1.id})
-
-      assert Repo.aggregate(CharacterBookmark, :count) == 0
-      refute render(view) =~ "data-ms-bookmark"
-
-      # The same two events with the skin on do work: only the gate stopped them.
-      skin_on()
-      {:ok, on_view, _html} = open(conn, session)
-      render_hook(on_view, "toggle_bookmark", %{"turn_id" => t1.id})
-      assert MapSet.member?(Bookmarks.marked_ids(cid), t1.id)
-    end
-
-    test "the gate is per player: a login that is not listed cannot mark", %{
-      conn: conn,
-      session: session,
-      turns: [t1 | _]
-    } do
-      System.put_env("UI_MANUSCRIPT_FOR", "alva")
-      {:ok, view, _html} = open(conn, session, "fpahlen")
-
-      render_hook(view, "toggle_bookmark", %{"turn_id" => t1.id})
-      assert Repo.aggregate(CharacterBookmark, :count) == 0
-    end
-  end
-
   describe "skin on" do
-    setup do
-      skin_on()
-      :ok
-    end
-
     test "each GM passage has a mark; player lines and the scene have none", %{
       conn: conn,
       session: session,

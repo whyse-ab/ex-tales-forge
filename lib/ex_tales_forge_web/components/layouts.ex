@@ -214,43 +214,41 @@ defmodule TalesForgeWeb.Layouts do
   defp admin_width(true), do: "max-w-7xl"
   defp admin_width(false), do: "max-w-6xl"
 
+  @play_shell "play-shell flex h-dvh flex-col overflow-y-auto lg:overflow-hidden"
+
   @doc """
-  The play page frame. `ui_manuscript` adds the `ui-manuscript` class, the one
-  hook of the Living Manuscript skin (`assets/css/manuscript.css`); off, the
-  class string is exactly what it was before the skin.
+  The play page frame. The `ui-manuscript` class is the hook of the Living
+  Manuscript skin (`assets/css/manuscript.css`).
   """
   attr :flash, :map, required: true
-  attr :ui_manuscript, :boolean, default: false
   slot :inner_block, required: true
 
   def play(assigns) do
     ~H"""
-    <div class={shell_class(@ui_manuscript)}>
+    <div class={"#{play_shell()} ui-manuscript"}>
       {render_slot(@inner_block)}
       <.flash_group flash={@flash} />
     </div>
     """
   end
 
-  @play_shell "play-shell flex h-dvh flex-col overflow-y-auto lg:overflow-hidden"
-
-  # A plain string when the skin is off: a class list renders a trailing space
-  # for a false item, and the off page must stay byte-identical.
-  defp shell_class(true), do: "#{@play_shell} ui-manuscript"
-  defp shell_class(false), do: @play_shell
+  # The class string the play tests pin, plus the skin hook.
+  defp play_shell, do: @play_shell
 
   @viewport "width=device-width, initial-scale=1"
 
   @doc """
-  The content of the viewport meta of the root layout. With the Living
-  Manuscript skin on (the play page's `ui_manuscript` assign, which LiveView
-  hands to the root layout) the page also extends under the notch and the home
-  bar (`viewport-fit=cover`), which `manuscript.css` makes room for with
-  `env(safe-area-inset-*)`. Off, it is the string it always was.
-  `assets/js/app.js` keeps the meta in step after live navigation.
+  The content of the viewport meta of the root layout. On the play page the
+  layout extends under the notch and the home bar (`viewport-fit=cover`),
+  which `manuscript.css` makes room for with `env(safe-area-inset-*)`. Other
+  pages keep the usual string (the play page is recognised by its
+  `live_module`). `assets/js/app.js` keeps the meta in step after live
+  navigation by watching for the `.ui-manuscript` class.
   """
   @spec viewport_content(map()) :: String.t()
-  def viewport_content(%{ui_manuscript: true}), do: "#{@viewport}, viewport-fit=cover"
+  def viewport_content(%{live_module: TalesForgeWeb.PlayLive}),
+    do: "#{@viewport}, viewport-fit=cover"
+
   def viewport_content(_assigns), do: @viewport
 
   @doc """

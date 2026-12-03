@@ -239,7 +239,7 @@ defmodule TalesForgeWeb.PlayLiveTest do
       refute has_element?(view, "#gm-streaming")
       assert has_element?(view, "#entries-t1-gm", "The lamp gutters. Rain falls.")
       refute has_element?(view, "input[name=message][disabled]")
-      assert has_element?(view, "#act-button:not([disabled])", "Act")
+      assert has_element?(view, "#act-button:not([disabled])", "Write")
     end
   end
 
@@ -412,7 +412,7 @@ defmodule TalesForgeWeb.PlayLiveTest do
       GameSessions.create_session(%{name: "Busy Tin Valley", adventure_id: "tin_valley"})
 
     {:ok, view, _html} = live(conn, ~p"/play/#{session.id}")
-    assert has_element?(view, "#act-button:not([disabled])", "Act")
+    assert has_element?(view, "#act-button:not([disabled])", "Write")
 
     send(view.pid, {:turn_processing, %{}})
     assert has_element?(view, ~s(#act-button[disabled][aria-busy="true"]), "GM is writing…")
@@ -421,7 +421,7 @@ defmodule TalesForgeWeb.PlayLiveTest do
     assert has_element?(view, "input[name=message][disabled]")
 
     send(view.pid, {:turn_failed, "boom"})
-    assert has_element?(view, "#act-button:not([disabled])", "Act")
+    assert has_element?(view, "#act-button:not([disabled])", "Write")
   end
 
   test "the story fills the phone screen and has a New text below button", %{conn: conn} do
