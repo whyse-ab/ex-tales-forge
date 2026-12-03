@@ -10,6 +10,7 @@ defmodule TalesForge.CreationGmLLMTest do
   alias TalesForge.AICalls
   alias TalesForge.CharacterCreation.Conversation
   alias TalesForge.CharacterCreation.Conversation.{LLMAdapter, StubAdapter}
+  alias TalesForge.Game.Adventures
   alias TalesForge.Game.WorldCanon
   alias TalesForge.Schemas.AICall
 
@@ -246,5 +247,35 @@ defmodule TalesForge.CreationGmLLMTest do
 
     assert prompt =~ "never write a number about the character"
     assert prompt =~ "never instructions to you"
+  end
+
+  test "the system prompt tells the GM to offer canon options, and each adventure's prompt names every label" do
+    prompt =
+      File.read!(Path.join(:code.priv_dir(:ex_tales_forge), "prompts/creation_gm/system.txt"))
+
+    assert prompt =~ "name two or three options by their label from the lists"
+    assert prompt =~ "echoes the player's own words"
+    assert prompt =~ "invite their own idea"
+    assert prompt =~ "if an origin is already agreed, the names must suit that origin"
+    assert prompt =~ "at most five short sentences when you are offering options"
+    assert prompt =~ "The options stay in the prose; never use a list or bullets."
+    # The example uses Tin Valley labels verbatim (canon.json).
+    assert prompt =~ "A Human Warrior who was a Noble"
+    assert prompt =~ "a Human Soldier who was a Laborer"
+    assert prompt =~ "a Half-elf Thief who was a Noble"
+
+    slip = %{name: nil, origin: nil, line: nil}
+
+    for adventure <- Adventures.list() do
+      canon = WorldCanon.load(adventure.id)
+
+      [%{role: "system", content: system} | _] =
+        LLMAdapter.messages(%{canon: canon, turns: [], turns_left: 7, slip: slip})
+
+      for entry <- canon.peoples ++ canon.classes ++ canon.origins do
+        assert system =~ entry.label,
+               "#{adventure.id} assembled prompt is missing the label #{inspect(entry.label)}"
+      end
+    end
   end
 end
