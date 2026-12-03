@@ -5,9 +5,9 @@ defmodule TalesForgeWeb.CreationLive.Flow do
   and "Begin again".
 
   The starting assigns are in `TalesForgeWeb.CreationLive.Page`. The draft row
-  is created with the first line (`keep/2`), and the page then moves to
-  `/new/:adventure/:draft_id` with `push_patch`, so a reload resumes that
-  draft.
+  is created with the first line (`TalesForgeWeb.CreationLive.Keep`), and the
+  page then moves to `/new/:adventure/:draft_id` with `push_patch`, so a reload
+  resumes that draft.
 
   The player's line is saved with the draft before the GM is asked, so a
   reload or a failed answer keeps it. The GM runs in `start_async/3` under the
@@ -23,10 +23,7 @@ defmodule TalesForgeWeb.CreationLive.Flow do
   alias TalesForge.CharacterCreation.Begin
   alias TalesForge.CharacterCreation.Conversation
   alias TalesForge.CharacterCreation.Conversation.LLMAdapter
-  alias TalesForge.CharacterCreation.LiveSheet
-  alias TalesForge.CharacterDrafts
-
-  @new_draft_note "That draft was already used, so your talk continues as a new draft."
+  alias TalesForgeWeb.CreationLive.{Keep, Tweaks}
 
   @doc "Stores the player's line (if it is a line) and asks the GM in the background."
   @spec say(Socket.t(), String.t()) :: Socket.t()
@@ -87,35 +84,15 @@ defmodule TalesForgeWeb.CreationLive.Flow do
     socket
     |> assign(:draft, CC.new(id))
     |> assign(:sheet, nil)
+    |> Tweaks.reset()
     |> assign(:draft_id, nil)
     |> assign(:conversation, Conversation.new(id))
     |> assign(:slip_open, false)
     |> push_patch(to: ~p"/new/#{id}", replace: true)
   end
 
-  # The first save makes the row and moves the URL to it; later saves update it.
-  # If the row is gone (the tale began in another tab), the draft goes into a new
-  # row, the URL moves to it and the player is told.
-  defp keep(socket, conversation) do
-    %{owner: owner, draft_id: row} = socket.assigns
-    draft = %{socket.assigns.draft | conversation: conversation}
-    {:ok, id} = CharacterDrafts.save(owner, row, draft)
-
-    socket
-    |> assign(:draft, draft)
-    |> assign(:sheet, LiveSheet.sheet(draft))
-    |> assign(:conversation, conversation)
-    |> assign(:draft_id, id)
-    |> assign(:resume_id, nil)
-    |> patch_to_row(row, id)
-  end
-
-  defp patch_to_row(socket, row, id) when is_binary(id) and row != id do
-    socket = if row, do: put_flash(socket, :info, @new_draft_note), else: socket
-    push_patch(socket, to: ~p"/new/#{socket.assigns.adventure}/#{id}", replace: true)
-  end
-
-  defp patch_to_row(socket, _row, _id), do: socket
+  defp keep(socket, conversation),
+    do: Keep.store(socket, %{socket.assigns.draft | conversation: conversation})
 
   defp adapter, do: Application.get_env(:ex_tales_forge, :creation_gm_adapter, LLMAdapter)
 end

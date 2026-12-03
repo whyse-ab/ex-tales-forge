@@ -13,6 +13,11 @@ defmodule TalesForgeWeb.CreationLive do
   (a cost guard); with the core agreed the page says it is full and Begin
   stays.
 
+  Once the core is agreed the slip shows the live stats and OCEAN, and the
+  player can tweak them there (`TalesForgeWeb.CreationLive.Tweaks`): a stat
+  point moved from one stat to another, or an OCEAN marker nudged one step.
+  Not while the GM is thinking.
+
   The GM is the adapter in config `:creation_gm_adapter` (default: the live
   `TalesForge.CharacterCreation.Conversation.LLMAdapter`; tests use the canned
   stub). The old step-by-step form is `TalesForgeWeb.CreateCharacterLive`, now
@@ -34,6 +39,7 @@ defmodule TalesForgeWeb.CreationLive do
   alias TalesForge.Game.Adventures
   alias TalesForgeWeb.CreationLive.Flow
   alias TalesForgeWeb.CreationLive.Page
+  alias TalesForgeWeb.CreationLive.Tweaks
   alias TalesForgeWeb.CreationPrologue
   alias TalesForgeWeb.CreationResume
   alias TalesForgeWeb.CreationSlip
@@ -74,7 +80,8 @@ defmodule TalesForgeWeb.CreationLive do
   def handle_event("again", _params, %{assigns: %{thinking: false}} = socket),
     do: {:noreply, Flow.again(socket)}
 
-  def handle_event(_event, _params, socket), do: {:noreply, socket}
+  # The slip's tweaks, and anything else (ignored), go to `Tweaks`.
+  def handle_event(event, params, socket), do: {:noreply, Tweaks.handle(event, params, socket)}
 
   @impl true
   def handle_async(:gm, {:ok, conversation}, socket),
@@ -154,7 +161,15 @@ defmodule TalesForgeWeb.CreationLive do
           </div>
         </div>
 
-        <CreationSlip.slip slip={@conversation.slip} open={@slip_open} sheet={@sheet} />
+        <CreationSlip.slip
+          slip={@conversation.slip}
+          open={@slip_open}
+          sheet={@sheet}
+          thinking={@thinking or @beginning}
+          from={@stat_from}
+          note={@tweak_note}
+          range={@stat_range}
+        />
 
         <.form for={%{}} id="creation-form" phx-submit="say" class="ms-creation-quill">
           <input

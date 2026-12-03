@@ -5,7 +5,8 @@ defmodule TalesForge.CharacterCreation.LiveSheet do
   The slip shows them, and `TalesForge.CharacterCreation.Begin` makes the
   character from the same picks, so the slip and the character agree.
 
-  Nothing is agreed yet: no picks and no sheet.
+  Nothing is agreed yet: no picks and no sheet. The player's tweaks on the
+  slip (`Draft.adjustments`) are part of the picks.
   """
 
   alias TalesForge.CharacterCreation.Derive
@@ -19,7 +20,8 @@ defmodule TalesForge.CharacterCreation.LiveSheet do
       origin: agreed.origin_id,
       name: agreed.name,
       seed_key: draft.seed_key,
-      leanings: Map.get(agreed, :leanings) || %{}
+      leanings: Map.get(agreed, :leanings) || %{},
+      adjustments: Map.get(draft, :adjustments) || []
     }
   end
 
