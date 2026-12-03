@@ -5,6 +5,7 @@ defmodule TalesForgeWeb.PlayLive do
 
   use TalesForgeWeb, :live_view
 
+  import TalesForgeWeb.PlayBookmarks, only: [bookmarks_panel: 1]
   import TalesForgeWeb.PlayComponents
   import TalesForgeWeb.PlaySheet
 
@@ -13,7 +14,7 @@ defmodule TalesForgeWeb.PlayLive do
   alias TalesForge.PubSub.GameSession, as: SessionPubSub
   alias TalesForge.Repo
   alias TalesForge.UiManuscript
-  alias TalesForgeWeb.PlayLive.GmReveal
+  alias TalesForgeWeb.PlayLive.{BookmarkEvents, GmReveal, SceneImage}
 
   @impl true
   def mount(%{"id" => id}, _session, socket) do
@@ -29,10 +30,13 @@ defmodule TalesForgeWeb.PlayLive do
     {:ok, _} = GameSessions.ensure_scene(session)
 
     status = GameSessions.scene_status(id)
-    entries = GameSessions.transcript(session)
+    ui_manuscript = UiManuscript.enabled?(socket.assigns[:admin_github_login])
+    marks = BookmarkEvents.init(ui_manuscript, session.id)
+    entries = session |> GameSessions.transcript() |> BookmarkEvents.mark_entries(marks.marked)
 
     {:ok,
      socket
+     |> assign(character_id: marks.character_id, bookmarks: marks.bookmarks)
      |> assign(
        page_title: session.name,
        session: session,
@@ -41,10 +45,10 @@ defmodule TalesForgeWeb.PlayLive do
        thinking: false,
        gm_reveal: GmReveal.from_config(),
        scene_loading: status.needs_scene,
-       scene_image_url: current_scene_image(session),
+       scene_image_url: SceneImage.current(session),
        clarification: GameSessions.pending_clarification(session.world_state),
        llm_source: "mock",
-       ui_manuscript: UiManuscript.enabled?(socket.assigns[:admin_github_login])
+       ui_manuscript: ui_manuscript
      )
      |> stream(:entries, entries, reset: true)}
   end
@@ -65,6 +69,14 @@ defmodule TalesForgeWeb.PlayLive do
       _ ->
         {:noreply, socket}
     end
+  end
+
+  def handle_event("toggle_bookmark", %{"turn_id" => turn_id}, socket) do
+    {:noreply, BookmarkEvents.toggle(socket, turn_id)}
+  end
+
+  def handle_event("jump_bookmark", %{"turn_id" => turn_id}, socket) do
+    {:noreply, BookmarkEvents.jump(socket, turn_id)}
   end
 
   @impl true
@@ -240,6 +252,9 @@ defmodule TalesForgeWeb.PlayLive do
               last_exchange={@last_exchange}
             />
           </:tab>
+          <:tab id="bookmarks" label="Bookmarks">
+            <.bookmarks_panel bookmarks={@bookmarks} />
+          </:tab>
         </.play_sheet>
       </div>
 
@@ -346,17 +361,6 @@ defmodule TalesForgeWeb.PlayLive do
 
   defp drop_pending_action(socket),
     do: stream_delete_by_dom_id(socket, :entries, "entries-" <> @pending_action_id)
-
-  defp current_scene_image(session) do
-    location_id = Map.get(session.world_state || %{}, "location_id")
-
-    session.scenes
-    |> Enum.find(&(&1.location_id == location_id))
-    |> case do
-      %{image_url: url} when is_binary(url) and url != "" -> url
-      _ -> nil
-    end
-  end
 
   defp refresh_scenes(%{id: id} = session) do
     scenes =

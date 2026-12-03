@@ -458,15 +458,14 @@
     display: none;
   }
 
-  /* Both panels show (Visuals above Character). flex/overflow stay here.
+  /* All panels show (Visuals first). flex stays here.
      display is set in @layer base below: Tailwind's preflight
      `[hidden] { display: none !important }` is also in base, and
      layered !important beats unlayered !important. */
   .ui-manuscript #play-sheet [role="tabpanel"],
   .ui-manuscript #play-sheet [role="tabpanel"][hidden] {
-    flex: 1 1 0;
-    min-height: 8rem;
-    overflow: hidden;
+    flex: none;
+    min-height: 0;
   }
 
   .ui-manuscript #play-sheet-panel-visuals {
@@ -476,7 +475,17 @@
   .ui-manuscript #play-sheet [role="tabpanel"] > .play-panel {
     flex: 1 1 auto;
     min-height: 0;
+  }
+
+  /* Slice 6: every panel is as tall as its content, so Present is never cut
+     off mid-card; when they do not all fit, the column scrolls. A long list
+     of bookmarks scrolls inside its own panel. */
+  .ui-manuscript #play-sheet {
     overflow-y: auto;
+  }
+
+  .ui-manuscript #bookmarks-panel > div:last-child {
+    max-height: 18rem;
   }
 }
 
@@ -527,4 +536,54 @@
 /* The scene plate is a short banner in the sheet, so the people stay in view. */
 .ui-manuscript #play-sheet .aspect-video {
   aspect-ratio: 3 / 1;
+}
+
+/* Slice 6, bookmarks: a mark under each GM passage and the Bookmarks tab. */
+.ui-manuscript [data-ms-bookmark] {
+  display: block;
+  min-width: var(--ms-tap);
+  min-height: var(--ms-tap);
+  margin: 0 0 0 auto;
+  padding: 0 0.5rem;
+  border: 0;
+  background: transparent;
+  color: var(--ms-ink);
+  font-family: var(--ms-font-label);
+  font-size: 0.95rem;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+
+.ui-manuscript [data-ms-bookmark][aria-pressed="true"] {
+  color: var(--ms-player-ink);
+  box-shadow: inset 0 -2px 0 var(--ms-player-ink);
+}
+
+.ui-manuscript [data-ms-bookmark]:focus-visible,
+.ui-manuscript [data-ms-bookmark-jump]:focus-visible {
+  outline: 2px solid var(--paper-accent);
+  outline-offset: -2px;
+}
+
+.ui-manuscript [data-ms-bookmark-jump] {
+  min-height: var(--ms-tap);
+  color: var(--ms-ink);
+  font-size: var(--ms-body-size);
+  cursor: pointer;
+}
+
+.ui-manuscript #bookmarks-empty {
+  color: var(--paper-muted);
+  font-size: var(--ms-body-size);
+}
+
+/* The passage a bookmark jumped to, for a moment. */
+.ui-manuscript [data-ms-jumped] {
+  outline: 2px solid var(--paper-accent);
+  outline-offset: 2px;
+}
+
+/* A jump leaves a little of the page above the passage. */
+.ui-manuscript #narrative-log > [id$="-gm"] {
+  scroll-margin-top: 0.75rem;
 }
