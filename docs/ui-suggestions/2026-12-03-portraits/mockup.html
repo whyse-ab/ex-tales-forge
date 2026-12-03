@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Portrait on the page (mockup, example)</title>
+<style>
+/* Tokens from docs/ui-suggestions/2026-12-02-direction-c-build (do not invent) */
+:root{--vellum:#efe4c9;--ink:#2a2016;--rubric:#9b2d20;--gold:#d4b06a;--you:#7a2318;--folio:#8a7458;--btn-ink:#1a1408;
+ --parch:radial-gradient(ellipse at 50% 45%,#f4ead2 35%,#d9c6a0 100%)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'EB Garamond',serif;color:var(--ink);font-size:18px;line-height:1.45;
+ background:radial-gradient(ellipse at 50% 0%,#f4f0e8 0,#e6e0d4 55%,#d3ccbe 100%);padding:16px 10px 40px}
+.sc{font-family:'Cormorant SC',serif;letter-spacing:1.5px}
+.ui{font-family:'Inter',sans-serif}
+.wrap{max-width:1180px;margin:0 auto;display:grid;gap:22px}
+@media(min-width:900px){.wrap{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:start}}
+.page{background:var(--parch);box-shadow:0 18px 50px rgba(60,40,10,.28),0 0 0 1px rgba(0,0,0,.18);padding:22px 20px 24px}
+.tag{font-family:'Cormorant SC',serif;letter-spacing:1.5px;font-size:13px;color:var(--folio);text-align:right}
+h1{font-family:'Cormorant SC',serif;font-weight:500;letter-spacing:2px;font-size:30px;margin:6px 0 2px}
+.sub{font-style:italic;color:#5a4630;margin-bottom:12px}
+.row{display:block}
+@media(min-width:900px){.row{display:grid;grid-template-columns:230px 1fr;gap:26px}}
+/* THE PLATE: 3:4, thin ink rule, parchment mat, warm grade, soft edge into the mat. All CSS. */
+.plate{width:min(100%,230px);margin:0 auto 14px;padding:6px;border:1px solid var(--ink);background:#eadfc2;position:relative}
+.photo{position:relative;aspect-ratio:3/4;overflow:hidden;
+ filter:sepia(.16) saturate(.92) contrast(1.02) brightness(.98)}
+.photo::after{content:"";position:absolute;inset:0;pointer-events:none;
+ box-shadow:inset 0 0 14px 5px #eadfc2;opacity:.9}
+.ph{position:absolute;inset:0;background:
+  radial-gradient(ellipse 70% 60% at 30% 38%,#8a6a42 0,#4d3822 45%,#241a10 100%)}
+.ph svg{position:absolute;inset:0;width:100%;height:100%}
+.ph .lab{position:absolute;left:0;right:0;bottom:10px;text-align:center;font:600 10px/1.25 'Inter',sans-serif;
+ letter-spacing:.08em;color:#f4ead2;text-transform:uppercase;opacity:.95;padding:0 10px}
+.cap{font:12px 'Inter',sans-serif;color:var(--folio);text-align:center;margin-top:5px}
+.dropcap{float:left;font-family:'Cormorant SC',serif;font-size:62px;line-height:.82;margin:4px 8px 0 0;color:var(--rubric)}
+p.story{margin-top:4px}
+.actions{margin-top:16px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.link{font-family:'Cormorant SC',serif;letter-spacing:1.2px;color:var(--rubric);text-decoration:underline;font-size:16px}
+.btn{display:block;width:100%;background:var(--gold);color:var(--btn-ink);font-family:'Cormorant SC',serif;letter-spacing:2px;font-size:19px;text-align:center;padding:12px;border:1px solid rgba(0,0,0,.2);margin-top:14px}
+.note{font:13px 'Inter',sans-serif;color:var(--folio);margin-top:6px}
+.side{display:grid;gap:22px}
+h2{font-family:'Cormorant SC',serif;font-weight:500;letter-spacing:1.5px;font-size:17px;color:var(--folio);margin-bottom:10px}
+/* the seal: circular crop of the same 3:4 photo (object-position keeps the face) */
+.sealrow{display:flex;gap:14px;align-items:center;padding:8px 0}
+.seal{width:76px;height:76px;border-radius:50%;flex:none;position:relative;overflow:hidden;
+ box-shadow:0 0 0 2px var(--vellum),0 0 0 3px var(--rubric),0 0 0 6px var(--vellum),0 0 0 7px var(--rubric)}
+.seal.init{display:grid;place-items:center;background:#efe4c9;font-family:'Cormorant SC',serif;font-size:28px;color:var(--rubric)}
+.seal .ph{background:radial-gradient(ellipse 80% 70% at 30% 35%,#8a6a42 0,#4d3822 50%,#241a10 100%)}
+.seal .ph svg{width:100%;height:133.33%;top:0}   /* 3:4 photo, 1:1 window: shows top 75% */
+.seal .photo{position:absolute;inset:0;filter:sepia(.16) saturate(.92) contrast(1.02)}
+.states{display:grid;gap:12px}
+.st{border:1px solid rgba(42,32,22,.25);padding:10px 12px;background:rgba(255,248,232,.45)}
+.st b{font:600 11px 'Inter',sans-serif;letter-spacing:.06em;color:var(--folio);text-transform:uppercase;display:block;margin-bottom:6px}
+.st .sealrow{padding:0 0 0 8px}
+.btn-sm{display:inline-block;background:var(--gold);color:var(--btn-ink);font-family:'Cormorant SC',serif;letter-spacing:1.5px;padding:6px 14px;font-size:15px;border:1px solid rgba(0,0,0,.2)}
+.btn-off{opacity:.55}
+.shimmer{height:3px;margin-top:6px;background:linear-gradient(90deg,transparent,var(--gold),transparent);background-size:60% 100%;background-repeat:no-repeat;animation:s 2.4s linear infinite}
+@keyframes s{from{background-position:-60% 0}to{background-position:160% 0}}
+@media(prefers-reduced-motion:reduce){.shimmer{animation:none;background:var(--gold);opacity:.5}}
+.small{font:13px/1.35 'Inter',sans-serif;color:#4a3b28}
+</style></head><body>
+<div class="wrap">
+
+<section class="page" aria-label="Sealed page">
+  <div class="tag">Example · sealed page · placeholder photo, not a generated image</div>
+  <div class="row">
+    <div>
+      <figure class="plate">
+        <div class="photo"><div class="ph">
+          <svg viewBox="0 0 300 400" preserveAspectRatio="none" aria-hidden="true">
+            <g fill="none" stroke="#f4ead2" stroke-opacity=".55" stroke-width="2" stroke-dasharray="7 6">
+              <ellipse cx="150" cy="150" rx="62" ry="80"/>
+              <path d="M30 400 C34 300 90 262 150 262 C210 262 266 300 270 400"/>
+            </g>
+            <g stroke="#f4ead2" stroke-opacity=".35" stroke-width="1" stroke-dasharray="3 5">
+              <line x1="0" y1="133" x2="300" y2="133"/><text x="8" y="127" fill="#f4ead2" fill-opacity=".6" stroke="none" font-size="11" font-family="Inter">eyes ≈ ⅓ down</text>
+            </g>
+          </svg>
+          <div class="lab">Placeholder · photo goes here · 3:4<br>dashed lines are a framing guide</div>
+        </div></div>
+      </figure>
+      <div class="cap">Painted from: dwarf · warrior · miner · your look words</div>
+    </div>
+    <div>
+      <h1>Thurdin Coalheart</h1>
+      <div class="sub">A surly dwarf, once a miner. A warrior with a warhammer. (Example text.)</div>
+      <p class="story"><span class="dropcap">H</span>e worked the tin seams under the hills until he could read rock in the dark. Now he walks the tin road with a warhammer on his back and a pan in his pack, and he cooks better than he talks.</p>
+      <div class="actions"><span class="link">Adjust</span><span class="link">Commission another</span><span class="link">Use the earlier one</span></div>
+      <div class="note">2 of 3 portraits left. The page changed since this one was painted.</div>
+      <div class="btn">Begin the tale</div>
+    </div>
+  </div>
+</section>
+
+<aside class="side">
+  <section class="page" aria-label="Seal on the sheet">
+    <div class="tag">Example · top of the character sheet</div>
+    <h2>The seal: circle crop of the same image</h2>
+    <div class="sealrow">
+      <div class="seal"><div class="photo"><div class="ph">
+        <svg viewBox="0 0 300 400" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="#f4ead2" stroke-opacity=".85" stroke-width="5" stroke-dasharray="7 6"><ellipse cx="150" cy="150" rx="62" ry="80"/><path d="M30 400 C34 300 90 262 150 262 C210 262 266 300 270 400"/></g></svg>
+      </div></div></div>
+      <div><div class="sc" style="font-size:22px">Thurdin Coalheart</div><div class="small">Dwarf · Warrior · Placeholder photo</div></div>
+    </div>
+  </section>
+
+  <section class="page" aria-label="States">
+    <div class="tag">Example · states of the button and the seal</div>
+    <h2>States</h2>
+    <div class="states">
+      <div class="st"><b>Before: the initials seal, button on</b>
+        <div class="sealrow"><div class="seal init">TC</div><span class="btn-sm">Commission a portrait</span></div>
+        <div class="small" style="margin-top:6px">Needs People and Calling on the page.</div></div>
+      <div class="st"><b>Painting: the seal stays, the page stays usable</b>
+        <div class="sealrow"><div class="seal init">TC</div><div><span class="btn-sm btn-off">Being painted…</span><div class="shimmer" aria-hidden="true"></div></div></div></div>
+      <div class="st"><b>Failed or held back: seal stays, nothing used up</b>
+        <div class="sealrow"><div class="seal init">TC</div><div><span class="btn-sm">Try again</span></div></div>
+        <div class="small" style="margin-top:6px">“The portrait didn’t come. It didn’t count against your three.”</div></div>
+      <div class="st"><b>At the day cap, or price unknown: button off, with the reason</b>
+        <div class="sealrow"><div class="seal init">TC</div><div><span class="btn-sm btn-off">Commission a portrait</span><div class="small" style="margin-top:4px">Portraits are resting today.</div></div></div></div>
+    </div>
+  </section>
+</aside>
+</div>
+</body></html>
