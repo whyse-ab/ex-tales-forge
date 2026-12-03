@@ -1,11 +1,13 @@
 defmodule TalesForge.CharacterDrafts do
   @moduledoc """
-  The server keeps the character drafts of each player. A draft is one row
-  (`character_drafts`) with its own id: a player may have several unfinished
-  drafts for one adventure, and "New character" always starts a new one. The
-  row is made on the first save (`save/3` with no id), never by a page visit,
-  and each later save updates that row. Old drafts are kept; only the draft
-  that begins a tale is deleted (`delete/2`, by id).
+  The server keeps the character drafts of each player, one row each
+  (`character_drafts`), so a reload keeps the creation talk.
+
+  A player may have several unfinished drafts for one adventure, and "New
+  character" always starts a new one. The row is made on the first save
+  (`save/3` with no id), never by a page visit, and each later save updates
+  that row. Old drafts are kept; only the draft that begins a tale is deleted
+  (`delete/2`, by id).
 
   Every read or write takes the `owner` as well as the id, so a player can
   never reach another player's draft. The id is also the key of the creation
