@@ -40,9 +40,9 @@ defmodule TalesForge.Game.TradeRetest470Test do
   ]
 
   setup do
-    # Playtest's flags (fly.playtest.toml and its secrets): INN_WORLD,
-    # INTENT_JEV and TURN_APPLY_OUTCOMES on.
-    previous = Map.new(~w(INN_WORLD TURN_APPLY_OUTCOMES), &{&1, System.get_env(&1)})
+    # Playtest's flags (fly.playtest.toml and its secrets): INTENT_JEV and
+    # TURN_APPLY_OUTCOMES on.
+    previous = Map.new(~w(TURN_APPLY_OUTCOMES), &{&1, System.get_env(&1)})
     Enum.each(previous, fn {name, _} -> System.put_env(name, "on") end)
     endpoints = Application.get_env(:jev, :endpoints)
 

@@ -86,10 +86,10 @@ defmodule TalesForge.Game.SceneChangeTest do
 
     test "the way out, aliases and places further on", %{session: session, inn: inn} do
       assert move_target("I grab the stew and head straight for the door.", inn) ==
-               "market_square"
+               "tin_valley_village"
 
       assert move_target("I push open the inn door and step out into the night.", inn) ==
-               "market_square"
+               "tin_valley_village"
 
       assert move_target("I head over to the guild post.", inn) == "market_square"
 
@@ -259,7 +259,7 @@ defmodule TalesForge.Game.SceneChangeTest do
       assert per_turn =~ "- guild_steward: Osric Vane"
       refute per_turn =~ "- innkeep: Brenna Holt"
       refute per_turn =~ "short-handed on busy nights"
-      assert per_turn =~ "Elsewhere (not here): Brenna Holt at Valley Inn"
+      assert per_turn =~ ~r/Elsewhere \(not here\):[^\n]*Brenna Holt at Valley Inn/
       refute per_turn =~ "Just now:"
 
       stable = Enum.at(messages, 3).content

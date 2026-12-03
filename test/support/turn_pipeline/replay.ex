@@ -63,7 +63,7 @@ defmodule TalesForge.TurnPipeline.Replay do
   ]
 
   # TURN_OUTCOME_RECORD is always on: the record is what the harness reads.
-  @base_env %{"INN_WORLD" => "on", "WORLD_ANTAGONIST" => "on", "TURN_OUTCOME_RECORD" => "on"}
+  @base_env %{"WORLD_ANTAGONIST" => "on", "TURN_OUTCOME_RECORD" => "on"}
 
   @default_prose "The table waits."
 

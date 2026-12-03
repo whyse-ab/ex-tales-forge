@@ -328,7 +328,7 @@ defmodule TalesForge.GameCharacter.StoreSyncTest do
       assert output =~ "failed: []"
 
       assert Repo.aggregate(where(Schemas.GameCharacter, game_session_id: ^session.id), :count) ==
-               4
+               8
     end
   end
 end

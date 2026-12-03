@@ -25,7 +25,7 @@ defmodule TalesForge.Game.TradeOffersTest do
   alias TalesForge.Schemas
 
   setup do
-    previous = Map.new(~w(INN_WORLD TURN_APPLY_OUTCOMES), &{&1, System.get_env(&1)})
+    previous = Map.new(~w(TURN_APPLY_OUTCOMES), &{&1, System.get_env(&1)})
     Enum.each(previous, fn {name, _} -> System.put_env(name, "on") end)
     endpoints = Application.get_env(:jev, :endpoints)
 

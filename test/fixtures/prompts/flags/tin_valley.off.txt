@@ -745,6 +745,7 @@ Earlier turns (already resolved):
 - none
 Available exits:
 - market_square (Market Square)
+- inn_yard (Inn yard)
 - tin_valley_village (Tin Valley village)
 - none
 Present NPCs:
@@ -763,7 +764,9 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
       "Osric Vane, the Guild steward in the Market Square, pays good coin for steel to clear the orc nest off the cut.",
       "Caldern Voss, a Guild pick at the tin shaft, drinks here when he has copper; he knows the hill and is frightened of what lies under it.",
       "The orcs on the cut sit on goods taken off the valley road; drovers at her tables have lost loads to them.",
-      "She is short-handed on busy nights: a guest who lends a hand eats free and hears all the miners' gossip."
+      "She is short-handed on busy nights: a guest who lends a hand eats free and hears all the miners' gossip.",
+      "Anyone carrying steel or asking for work, Brenna sends to Hilde Brask's forge off the Market Square: Hilde puts an honest edge on a blade for 2 copper, pays a strong arm at the bellows, and reads the stamps on any tin or tool.",
+      "The hurt and the curious, Brenna sends to Old Maude's cottage off the Market Square, often with a loaf for Maude: Maude stitches cuts for a few coppers and remembers what the first miners found under the hill."
     ],
     "id": "innkeep",
     "memories": [],
@@ -811,7 +814,7 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
 ## Scene now
 Where: Valley Inn (valley_inn).
 Present: Brenna Holt (innkeep).
-Elsewhere (not here): Osric Vane at Market Square; Caldern Voss at Mine workings.
+Elsewhere (not here): Mags Ferrow at Inn yard; Osric Vane at Market Square; Old Maude at Maude's cottage; Caldern Voss at Mine workings; Hilde Brask at Brask's forge; Tam Holt at Inn yard.
 Narrate from this place. Only the people present can speak or act here; anyone else is elsewhere.
 
 

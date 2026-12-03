@@ -229,14 +229,7 @@ defmodule TalesForge.Config do
   def world_agents?, do: on?("WORLD_AGENTS")
 
   @doc """
-  The places and people around the Valley Inn (`TalesForge.Game.Features`,
-  feature `inn_world`). Read when a session is created. Default on;
-  INN_WORLD=off turns it off.
-  """
-  def inn_world?, do: on?("INN_WORLD", "on")
-
-  @doc """
-  The Tinjacks antagonist (feature `antagonist`, needs INN_WORLD).
+  The Tinjacks antagonist (feature `antagonist`, needs the feature `inn_world`).
   Read when a session is created. Default on; WORLD_ANTAGONIST=off
   turns it off.
   """

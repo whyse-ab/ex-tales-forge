@@ -47,15 +47,6 @@ defmodule TalesForge.Game.FirstMeetingTest do
   # (OnOverheard), which do not name Ezzor.
   describe "Ezzor turn 19 (fixture)" do
     setup do
-      previous = System.get_env("INN_WORLD")
-
-      on_exit(fn ->
-        if previous,
-          do: System.put_env("INN_WORLD", previous),
-          else: System.delete_env("INN_WORLD")
-      end)
-
-      System.put_env("INN_WORLD", "on")
       {:ok, session} = GameSessions.create_session(%{adventure_id: @fixture["adventure_id"]})
       {:ok, _} = GameSessions.submit_message(session.id, @fixture["action"])
       {:ok, session: Repo.get!(GameSession, session.id)}

@@ -23,7 +23,7 @@ defmodule TalesForge.Game.PremiseFirstReplayTest do
   alias TalesForge.Schemas.{AICall, GameSession, SessionEvent}
 
   @fixtures Path.expand("../../fixtures/turn_replay", __DIR__)
-  @env ~w(TURN_OUTCOME_RECORD INN_WORLD WORLD_ANTAGONIST)
+  @env ~w(TURN_OUTCOME_RECORD WORLD_ANTAGONIST)
 
   setup do
     saved = Map.new(@env, &{&1, System.get_env(&1)})
@@ -50,7 +50,6 @@ defmodule TalesForge.Game.PremiseFirstReplayTest do
     end)
 
     System.put_env("TURN_OUTCOME_RECORD", "on")
-    System.put_env("INN_WORLD", "on")
     System.put_env("WORLD_ANTAGONIST", "on")
     :ok
   end

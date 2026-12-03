@@ -1,11 +1,11 @@
 defmodule TalesForge.Game.Features do
   @moduledoc """
   World features of a session, fixed when the session is created and stored
-  as `world_state["features"]`. Turning a
-  flag on or off changes new sessions only.
+  as `world_state["features"]`. Changing what new sessions get never changes
+  an existing session; a session without the key has no features.
 
-  - `"inn_world"` (`INN_WORLD=on`): the places and people around the Valley
-    Inn, from the pack extension `extensions/inn_world/`.
+  - `"inn_world"` (every new Tin Valley session): the places and people
+    around the Valley Inn, from the pack extension `extensions/inn_world/`.
   - `"antagonist"` (`WORLD_ANTAGONIST=on`, needs `inn_world`): the Tinjacks,
     from `extensions/antagonist/`.
   - `"hierarchical_locations"` (default on; `HIERARCHICAL_LOCATIONS=off`
@@ -34,19 +34,17 @@ defmodule TalesForge.Game.Features do
   def all, do: @known
 
   @doc """
-  The features a new session gets from the env flags; `antagonist` only
-  together with `inn_world`.
+  The features a new session gets: `inn_world` always, the others from the
+  env flags (`antagonist` only together with `inn_world`).
   """
   @spec for_new_session() :: [t()]
   def for_new_session do
-    [
-      {"inn_world", Config.inn_world?()},
+    optional = [
       {"antagonist", Config.world_antagonist?()},
       {"hierarchical_locations", Config.hierarchical_locations?()}
     ]
-    |> Enum.filter(fn {_feature, on?} -> on? end)
-    |> Enum.map(fn {feature, _on?} -> feature end)
-    |> normalize()
+
+    normalize(["inn_world" | for({feature, true} <- optional, do: feature)])
   end
 
   @doc ~S"""
