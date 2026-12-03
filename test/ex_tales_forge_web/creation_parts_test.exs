@@ -1,0 +1,136 @@
+defmodule TalesForgeWeb.CreationPartsTest do
+  @moduledoc """
+  The part map in the creation flow (slice 1 of the v2 plan): the player's
+  line sets parts before the GM speaks, the GM sees what is set, a GM reply
+  never replaces a player's part, and the tale can begin from the parts. The
+  canned stub GM; no model is called.
+  """
+  use TalesForgeWeb.ConnCase, async: false
+
+  import Phoenix.LiveViewTest
+
+  alias TalesForge.CharacterCreation, as: CC
+  alias TalesForge.CharacterCreation.Conversation.LLMAdapter
+  alias TalesForge.CharacterCreation.{Parts, Turn}
+  alias TalesForge.CharacterDrafts
+  alias TalesForge.CreationGmStub
+  alias TalesForge.Repo
+  alias TalesForge.Schemas.GameCharacter
+
+  setup %{conn: conn}, do: {:ok, conn: log_in_admin(conn)}
+
+  defp open(conn) do
+    {:ok, view, _html} = live(conn, "/new/tin_valley")
+    view |> element("#creation-prologue button") |> render_click()
+    view
+  end
+
+  defp say(view, text) do
+    view |> form("#creation-form", %{"line" => text}) |> render_submit()
+    render_async(view)
+  end
+
+  defp stat(view, stat) do
+    html = view |> element("#slip-stat-#{stat} .ms-slip-stat-value") |> render()
+    [_, value] = Regex.run(~r/>\s*([^<]*?)\s*</, html)
+    value
+  end
+
+  @pair "Dwarf Warrior with a past as Miner would suit your grit; " <>
+          "Dwarf Warrior with a past as Soldier would suit your hammer. Which?"
+
+  test "Fredrik's loop: after \"ex-miner\" the next GM call sees the set parts and is asked for no options",
+       %{conn: conn} do
+    CreationGmStub.install([
+      Map.merge(CreationGmStub.ask(@pair), %{"people" => "dwarf", "class" => "warrior"}),
+      # The GM tries its own past again; the player's word stands.
+      Map.merge(CreationGmStub.ask(@pair), %{"origin" => "soldier"})
+    ])
+
+    view = open(conn)
+    say(view, "surly dwarven ex-smith, warhammer warrior, passion for cooking")
+    assert_received {:creation_gm_request, first}
+
+    assert List.last(LLMAdapter.messages(first)).content =~
+             "Offer options only for what is not set."
+
+    say(view, "I think he should be an ex-miner")
+    assert_received {:creation_gm_request, request}
+    [system | _] = messages = LLMAdapter.messages(request)
+    note = List.last(messages).content
+
+    assert note =~ ~s{people dwarf (Dwarf, the player's words "dwarven")}
+    assert note =~ "class warrior (Warrior)"
+    assert note =~ ~s{origin miner (Miner, the player's words "ex-miner")}
+    assert note =~ "Do not ask about these again."
+    assert note =~ "offer no options for them, and ask for the name next."
+    refute note =~ "Offer options"
+
+    assert system.content =~
+             "Never ask about a part the table note lists as already set, and never offer options for it"
+
+    # The slip holds the player's past and the numbers, not dashes.
+    assert has_element?(view, "#slip-origin", "Miner")
+    assert stat(view, "STR") =~ ~r/^\d+$/
+
+    {_id, draft} = CharacterDrafts.latest("tf-tester", "tin_valley")
+    assert draft.parts["origin"] == %{value: "miner", set_by: :player, words: "ex-miner", turn: 2}
+    assert draft.parts["people"].set_by == :player
+  end
+
+  test "the line sets its parts before the GM is asked" do
+    CreationGmStub.install([])
+    draft = CC.new("tin_valley")
+
+    {:ok, draft} = Turn.said(draft, "I think he should be an ex-miner")
+
+    refute_received {:creation_gm_request, _}
+    assert Parts.value(draft.parts, "origin") == "miner"
+    assert draft.conversation.slip.origin == "Miner"
+  end
+
+  test "the tale begins from the parts, with no agreement from the GM", %{conn: conn} do
+    CreationGmStub.install([CreationGmStub.ask("Anything else about Torv?")])
+
+    view = open(conn)
+    refute has_element?(view, "#creation-begin")
+    say(view, "A dwarf warrior, an ex-miner. His name is Torv.")
+
+    assert has_element?(view, "#slip-name", "Torv")
+    assert has_element?(view, "#creation-begin")
+    refute has_element?(view, "#creation-agreed", "The tale as agreed")
+
+    view |> element("#creation-begin") |> render_click()
+    {"/play/" <> id, _flash} = assert_redirect(view)
+
+    character = Repo.get_by!(GameCharacter, game_session_id: id, controller: "player")
+    assert character.name == "Torv" and character.race == "dwarf"
+    assert character.definition["creation"]["occupation"] == "miner"
+  end
+
+  test "with Jev, an off-canon past is read before the GM call: the nearest origin, the player's words kept",
+       %{conn: conn} do
+    endpoints = Application.get_env(:jev, :endpoints)
+    on_exit(fn -> Application.put_env(:jev, :endpoints, endpoints) end)
+
+    Application.put_env(:jev, :endpoints,
+      intent: [base_url: "https://api.typesafe.ai", api_key: "test-key", model: "jev-1.13.0"]
+    )
+
+    canon = TalesForge.Game.WorldCanon.load("tin_valley")
+    laborer = :"c#{Enum.find_index(canon.origins, &(&1.id == "laborer"))}"
+    Req.Test.stub(Jev.HTTP, &Jev.Test.respond(&1, origin: laborer, confidence: %{origin: 0.9}))
+    CreationGmStub.install([CreationGmStub.ask("And his name?")])
+
+    view = open(conn)
+    line = "surly dwarven ex-smith, warhammer warrior"
+    say(view, line)
+
+    assert_received {:creation_gm_request, request}
+
+    assert List.last(LLMAdapter.messages(request)).content =~
+             ~s{origin laborer (Laborer, the player's words "#{line}")}
+
+    assert has_element?(view, "#slip-origin", "Laborer")
+  end
+end

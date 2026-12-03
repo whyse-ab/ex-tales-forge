@@ -39,6 +39,8 @@ defmodule TalesForge.CharacterCreation.Draft do
     (`TalesForge.CharacterCreation.Adjustments`): `{:swap, from, to}` moves one
     stat point, `{:nudge, trait, :up | :down}` moves one OCEAN trait one step.
     `TalesForge.CharacterCreation.Derive` applies them after the GM's leanings.
+  * `parts` are the character being created in the talk, part by part, with
+    who set each (`TalesForge.CharacterCreation.Parts`).
   """
 
   @enforce_keys [:adventure_id, :seed_key]
@@ -58,7 +60,8 @@ defmodule TalesForge.CharacterCreation.Draft do
             skills: %{},
             edited: MapSet.new(),
             conversation: nil,
-            adjustments: []
+            adjustments: [],
+            parts: %{}
 
   @type t :: %__MODULE__{
           adventure_id: String.t(),
@@ -77,6 +80,7 @@ defmodule TalesForge.CharacterCreation.Draft do
           skills: %{optional(String.t()) => pos_integer()},
           edited: MapSet.t(atom()),
           conversation: TalesForge.CharacterCreation.Conversation.t() | nil,
-          adjustments: [TalesForge.CharacterCreation.Adjustments.t()]
+          adjustments: [TalesForge.CharacterCreation.Adjustments.t()],
+          parts: TalesForge.CharacterCreation.Parts.t()
         }
 end

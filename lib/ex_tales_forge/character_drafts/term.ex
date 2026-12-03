@@ -5,11 +5,10 @@ defmodule TalesForge.CharacterDrafts.Term do
   It is written with `encode/1` and read with `open/2`, which upgrades a draft
   saved before a field was added (the missing field gets its default) and
   refuses a draft of another adventure. `dead?/1` says whether a draft is
-  finished without a character: a talk that closed without agreement.
+  finished without a character: a talk that closed before it could begin.
   """
 
-  alias TalesForge.CharacterCreation.Conversation
-  alias TalesForge.CharacterCreation.Draft
+  alias TalesForge.CharacterCreation.{Draft, Parts, Turn}
 
   @doc "The stored form of `draft`."
   @spec encode(Draft.t()) :: binary()
@@ -29,15 +28,12 @@ defmodule TalesForge.CharacterDrafts.Term do
     ArgumentError -> :error
   end
 
-  @doc "True for a talk that closed without agreement (it only offers \"Begin again\")."
+  @doc "True for a talk that closed before it could begin (it only offers \"Begin again\")."
   @spec dead?(Draft.t()) :: boolean()
-  def dead?(%Draft{conversation: %Conversation{agreed: nil} = talk}),
-    do: Conversation.closed?(talk)
-
-  def dead?(%Draft{}), do: false
+  defdelegate dead?(draft), to: Turn
 
   defp upgrade(%Draft{} = draft) do
     defaults = Map.from_struct(%Draft{adventure_id: draft.adventure_id, seed_key: draft.seed_key})
-    struct(Draft, Map.merge(defaults, Map.from_struct(draft)))
+    Parts.upgrade(struct(Draft, Map.merge(defaults, Map.from_struct(draft))))
   end
 end

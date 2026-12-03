@@ -7,10 +7,11 @@ defmodule TalesForge.CharacterCreation.Conversation.Prompt do
   title, the three canon lists (id, label, blurb) and an example of the form
   built from that adventure's own labels. It is the same from turn to turn, so
   the provider's prompt cache reuses it. The table note is the last, uncached
-  message: the lines the player has left, and what is agreed or on the slip so
-  far, which is how the GM can fold each new detail into the paragraph.
+  message: the lines the player has left, what is already set
+  (`Conversation.PartsNote`), and what is agreed or on the slip so far, which is how the GM can fold each new detail into the paragraph.
   """
 
+  alias TalesForge.CharacterCreation.Conversation.PartsNote
   alias TalesForge.CharacterCreation.{Leanings, Proposal}
   alias TalesForge.Game.Adventures
 
@@ -73,7 +74,9 @@ defmodule TalesForge.CharacterCreation.Conversation.Prompt do
 
     "Table note (from the game, not the player). The player has #{max(left, 0)} " <>
       "#{if left == 1, do: "line", else: "lines"} left after this one. " <>
-      last_line(left, agreed) <> state(agreed, slip)
+      last_line(left, agreed) <>
+      PartsNote.text(request) <>
+      state(agreed, slip)
   end
 
   defp last_line(left, _agreed) when left > 0, do: ""

@@ -85,7 +85,15 @@ defmodule TalesForge.CharacterCreation.Conversation do
   `:draft_id`. Returns the conversation with the GM's turn added.
   """
   @spec answer(t(), keyword()) :: t()
-  def answer(%__MODULE__{} = conversation, opts) do
+  def answer(%__MODULE__{} = conversation, opts), do: elem(reply(conversation, opts), 0)
+
+  @doc """
+  Like `answer/2`, and also the GM's validated reply (`nil` after an apology
+  or a rest), so the caller can write its parts. Option `:parts`: the parts
+  set so far (`TalesForge.CharacterCreation.Parts`), for the table note.
+  """
+  @spec reply(t(), keyword()) :: {t(), Proposal.t() | nil}
+  def reply(%__MODULE__{} = conversation, opts) do
     canon = WorldCanon.load(conversation.adventure_id)
 
     request = %{
@@ -95,13 +103,14 @@ defmodule TalesForge.CharacterCreation.Conversation do
       canon: canon,
       turns: conversation.turns,
       slip: conversation.slip,
-      turns_left: @max_player_turns - conversation.player_turns
+      turns_left: @max_player_turns - conversation.player_turns,
+      parts: opts[:parts] || %{}
     }
 
     case attempt(Keyword.fetch!(opts, :adapter), request, @tries) do
-      {:ok, proposal} -> accept(conversation, proposal, canon)
-      :error -> apologise(conversation)
-      :capped -> rest(conversation)
+      {:ok, proposal} -> {accept(conversation, proposal, canon), proposal}
+      :error -> {apologise(conversation), nil}
+      :capped -> {rest(conversation), nil}
     end
   end
 

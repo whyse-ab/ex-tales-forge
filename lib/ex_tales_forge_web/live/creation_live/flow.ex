@@ -20,37 +20,44 @@ defmodule TalesForgeWeb.CreationLive.Flow do
 
   alias Phoenix.LiveView.Socket
   alias TalesForge.CharacterCreation, as: CC
-  alias TalesForge.CharacterCreation.Begin
+  alias TalesForge.CharacterCreation.{Begin, Turn}
   alias TalesForge.CharacterCreation.Conversation
   alias TalesForge.CharacterCreation.Conversation.LLMAdapter
+  alias TalesForge.CharacterDrafts.Term
   alias TalesForgeWeb.CreationLive.{Keep, Tweaks}
 
-  @doc "Stores the player's line (if it is a line) and asks the GM in the background."
+  @doc """
+  Stores the player's line (if it is a line) with what it sets on the slip,
+  and asks the GM in the background.
+  """
   @spec say(Socket.t(), String.t()) :: Socket.t()
   def say(socket, text) do
-    case Conversation.player_says(socket.assigns.conversation, text) do
-      {:ok, conversation} -> ask_gm(socket, conversation)
+    case Turn.said(%{socket.assigns.draft | conversation: socket.assigns.conversation}, text) do
+      {:ok, draft} -> ask_gm(Keep.store(socket, draft))
       {:error, _reason} -> socket
     end
   end
 
-  defp ask_gm(socket, conversation) do
-    socket = keep(socket, conversation)
+  defp ask_gm(socket) do
+    draft = socket.assigns.draft
     opts = [adapter: adapter(), draft_id: socket.assigns.draft_id]
 
     socket
     |> assign(:thinking, true)
-    |> start_async(:gm, fn -> Conversation.answer(conversation, opts) end)
+    |> start_async(:gm, fn -> Turn.answer(draft, opts) end)
   end
 
-  @doc "The GM's answer arrived."
-  @spec answered(Socket.t(), Conversation.t()) :: Socket.t()
-  def answered(socket, conversation),
-    do: socket |> assign(:thinking, false) |> keep(conversation)
+  @doc "The GM's answer arrived: the draft after the turn."
+  @spec answered(Socket.t(), map()) :: Socket.t()
+  def answered(socket, draft),
+    do: socket |> assign(:thinking, false) |> Keep.store(draft)
 
   @doc "The GM's task crashed: the fixed apology, and the player's line stays."
   @spec failed(Socket.t()) :: Socket.t()
-  def failed(socket), do: answered(socket, Conversation.apologise(socket.assigns.conversation))
+  def failed(socket) do
+    talk = Conversation.apologise(socket.assigns.conversation)
+    answered(socket, %{socket.assigns.draft | conversation: talk})
+  end
 
   @doc "Begin the tale: the session and the game page, or a flash."
   @spec begin(Socket.t()) :: Socket.t()
@@ -67,16 +74,16 @@ defmodule TalesForgeWeb.CreationLive.Flow do
   end
 
   @doc """
-  Begin again, only for a talk that ended without agreement: the page starts a
-  new empty draft (the old row stays), so the next line makes a new row with its
-  own id and spend cap.
+  Begin again, only for a talk that closed before it could begin: the page
+  starts a new empty draft (the old row stays), so the next line makes a new
+  row with its own id and spend cap.
   """
   @spec again(Socket.t()) :: Socket.t()
-  def again(%{assigns: %{conversation: %Conversation{agreed: nil} = talk}} = socket) do
-    if Conversation.closed?(talk), do: start_over(socket), else: socket
+  def again(socket) do
+    if Term.dead?(%{socket.assigns.draft | conversation: socket.assigns.conversation}),
+      do: start_over(socket),
+      else: socket
   end
-
-  def again(socket), do: socket
 
   defp start_over(socket) do
     id = socket.assigns.adventure
@@ -90,9 +97,6 @@ defmodule TalesForgeWeb.CreationLive.Flow do
     |> assign(:slip_open, false)
     |> push_patch(to: ~p"/new/#{id}", replace: true)
   end
-
-  defp keep(socket, conversation),
-    do: Keep.store(socket, %{socket.assigns.draft | conversation: conversation})
 
   defp adapter, do: Application.get_env(:ex_tales_forge, :creation_gm_adapter, LLMAdapter)
 end
