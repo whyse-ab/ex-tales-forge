@@ -2,7 +2,7 @@ defmodule TalesForge.CodeHeat.Sampler do
   @moduledoc """
   The hourly task of the code heat map (`TalesForge.CodeHeat`).
 
-  When the heat map is on (`TalesForge.CodeHeat.enabled?/1`), the sampler
+  When the heat map is on (`TalesForge.CodeHeat.config(:enabled)`), the sampler
   starts call-time tracing of the app's modules (`TalesForge.CodeHeat.Tracer`).
   At each `:read_every_ms` (1 hour) it reads the counters, writes one sample
   with the counts of that hour (`TalesForge.CodeHeat.save/2`) and starts a
@@ -29,7 +29,7 @@ defmodule TalesForge.CodeHeat.Sampler do
   """
   @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts \\ []) do
-    if Keyword.get(opts, :force, false) or CodeHeat.enabled?() do
+    if Keyword.get(opts, :force, false) or CodeHeat.config(:enabled) do
       GenServer.start_link(__MODULE__, opts, name: Keyword.get(opts, :name, __MODULE__))
     else
       :ignore

@@ -1,9 +1,8 @@
 defmodule TalesForgeWeb.PlayBookmarks do
   @moduledoc """
-  The bookmarks of the Living Manuscript skin (slice 6): the mark on a GM
-  passage and the Bookmarks tab of the sheet. Both render only with the skin
-  on; the events are checked on the server again
-  (`TalesForgeWeb.PlayLive.BookmarkEvents`).
+  The bookmarks of the Living Manuscript (slice 6): the mark on a GM
+  passage and the Bookmarks tab of the sheet. The events are checked on the
+  server for ownership (`TalesForgeWeb.PlayLive.BookmarkEvents`).
   """
   use TalesForgeWeb, :html
 

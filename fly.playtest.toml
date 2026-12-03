@@ -35,9 +35,6 @@ kill_timeout = "30s"
   # docs/design-tin-valley-world.md); off on production (fly.toml).
   INN_WORLD = "on"
   WORLD_ANTAGONIST = "on"
-  # Hourly call-time sample for /admin/operate/code-heat (TalesForge.CodeHeat).
-  # Playtest only: production stays off.
-  CODE_HEAT_MAP = "on"
   # Opposed combat rolls and NPC wounds (TalesForge.Game.Combat). Playtest
   # only: production stays off (fly.toml) until Gentry passes it.
   COMBAT_OPPOSED = "on"

@@ -52,7 +52,7 @@ git push -u origin feature/<short-name>   # then open a PR
 8. Turn history is auditable: every turn is a `Turn` row.
 9. **Secret names only, never values**, in code, docs, commits, PRs, logs and chat.
 
-The seven playtest-only flags (`INN_WORLD`, `WORLD_ANTAGONIST`, `COMBAT_OPPOSED`, `TURN_PREMISE_FIRST`, `LOCATION_GRID`, `CHARACTER_MEMORY`, `CODE_HEAT_MAP`) stay **off on production**. Keep the code. Do not flip them without Fredrik's OK.
+Hobby mode (Fredrik, 3 Dec 2026): no flag hides work on production; new slices ship visible by default. The old playtest-only flags are on by default and are deleted one PR per flag; one that is still in the code can be set to `off` in the environment.
 
 ## Standing rules
 

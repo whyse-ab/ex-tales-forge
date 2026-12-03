@@ -645,7 +645,7 @@ defmodule TalesForgeWeb.PlayComponents do
   defp entry_body_class(_),
     do: "rounded bg-[var(--paper-panel)] px-3 py-2 text-sm text-[var(--paper-ink)]"
 
-  # `name` is the character's name with the skin on, and false or nil otherwise.
+  # `name` is the character's name; with no name the placeholder is generic.
   defp input_placeholder(_scene_loading, "dead", _name), do: "You are dead."
   defp input_placeholder(true, _status, _name), do: "Wait for the scene…"
 
@@ -654,8 +654,6 @@ defmodule TalesForgeWeb.PlayComponents do
 
   defp input_placeholder(_, _status, _name), do: "What do you do?"
 
-  # The one place `data-ms-role` comes from: the role with the skin on, nil
-  # (attribute not rendered) with it off.
   defp story_heading(%{role: "player"}), do: "You said"
   defp story_heading(entry), do: entry_heading(entry)
 

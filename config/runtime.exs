@@ -264,11 +264,6 @@ if config_env() != :test do
   end
 
   config :ex_tales_forge, :app_name, System.get_env("FLY_APP_NAME")
-
-  # The code heat map (TalesForge.CodeHeat): on by default. CODE_HEAT_MAP=off
-  # turns off the hourly call-time sample.
-  code_heat_map = System.get_env("CODE_HEAT_MAP", "on") |> String.trim() |> String.downcase()
-  config :ex_tales_forge, TalesForge.CodeHeat, enabled: code_heat_map in ~w(on true 1)
 end
 
 # AI spending caps in decimal USD (e.g. "2.50"). Unset or empty = that cap is off,

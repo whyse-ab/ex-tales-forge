@@ -1,10 +1,10 @@
 # Direction C (Living Manuscript) build spec
 
-The `UI_MANUSCRIPT` flag was retired on 3 Dec 2026 on Fredrik's word (hobby mode: show all changes on prod). Creation ships without a flag.
+**History.** The `UI_MANUSCRIPT` flag was retired on 3 Dec 2026 on Fredrik's word (hobby mode: show all changes on prod). The skin is on for everyone, and creation ships without a flag. The flag text below is kept as the record of how the slices were planned.
 
 2026-12-02. Docs only. Turns the 16 Oct concept ([player UI directions](../2026-10-16-player-ui-directions/README.md)) into slices Case can give Bobby.
 
-Fredrik asked for the player play UI to follow Direction C. Hobby mode, prod only; he merges. Merged game PRs auto-ship after the smoke check, so every slice must be safe alone, behind the flag `ui_manuscript` (env `UI_MANUSCRIPT`, default off, same pattern as other `TalesForge.Config` flags). This is a play-page flag, not a world feature on the session.
+Fredrik asked for the player play UI to follow Direction C. Hobby mode, prod only; he merges. Merged game PRs auto-ship after the smoke check, so every slice had to be safe alone, behind the flag `ui_manuscript` (env `UI_MANUSCRIPT`, default off, same pattern as other `TalesForge.Config` flags; retired 3 Dec 2026). That was a play-page flag, not a world feature on the session.
 
 The play page today (`PlayLive`, `PlayComponents`): a story log of scene rows plus `turns.player_action` / `turns.narrative` (and a thought entry when `CHARACTER_MEMORY=on`), an action form with an Act button, a Visuals panel (location, `scenes.image_url`, people present), and a Character & gear panel below. On viewports below `lg`, the story column is `calc(100dvh - 5.5rem)` with the input at its bottom; Visuals and Character & gear follow after a scroll.
 
@@ -74,4 +74,4 @@ Open questions:
 
 - Dice: the mockup hides the roll behind a ✶ mark. Today `RollLine.text/1` always sits under the GM entry, and there is no hide-dice player setting. Decide in slice 2 whether the flag shows ✶ instead, with the numbers still available from `mechanical_resolution`.
 - Should Memories later show non-secret `character_memories` if Fredrik turns `CHARACTER_MEMORY` on in prod, or does it need its own player-facing store?
-- Who may turn `UI_MANUSCRIPT` on in prod: a Fly env flag needs Fredrik’s go, same as other prod flags.
+- ~~Who may turn `UI_MANUSCRIPT` on in prod~~ History: answered. Fredrik retired the flag on 3 Dec 2026 and the skin is on for everyone.
