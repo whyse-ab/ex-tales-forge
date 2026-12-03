@@ -140,7 +140,7 @@ A model change is not a lever in this plan. It waits for its own decision. No ne
 Small PRs. Each one has a flag and a default of off until its eval passes.
 
 1. **Outcome record** in stage 3 and in the GM prompt (fixes the rejected sale). No order change.
-2. **Premise first** (`TURN_PREMISE_FIRST`): move `PremiseCheck` before mechanics and NPCs. Rejections block the action.
+2. **Premise first** (flag retired 3 Dec 2026; always on): move `PremiseCheck` before mechanics and NPCs. Rejections block the action.
 3. **State from mechanics** (`TURN_STATE_FROM_MECHANICS`): coins, items, location and clock come only from stage 3. Add the prose post-check (log only).
 4. **NPC memory** (`NPC_DIALOGUE_MEMORY`): the last 3 lines per NPC, written by stage 4, plus a repetition guard. NPCs get the premise findings. Set `NPC_REACTIONS_TIMEOUT_MS` to 600.
 5. **Catalogue** (`JEV_CATALOGUE_V2`): `rest`, `work`, `equip`, `give`, 1 to 3 ordered actions, `none_fits`. `work` gives coins only. Retrain and re-run the eval. Remove the #198 rule after.

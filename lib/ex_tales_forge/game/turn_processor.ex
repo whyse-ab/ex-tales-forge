@@ -6,7 +6,7 @@ defmodule TalesForge.Game.TurnProcessor do
   `TalesForge.Game.Turn.Board`; the Multi and the signals are
   `TalesForge.Game.Turn.Store`. Neither calls back into this module.
 
-  `TURN_PREMISE_FIRST=on`: the premise check runs first, against the state
+  The premise check runs first, against the state
   before the turn. A claim that the state contradicts blocks the action: the
   turn rolls nothing, books nothing and costs no game time.
 

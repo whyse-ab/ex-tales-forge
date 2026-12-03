@@ -174,16 +174,6 @@ defmodule TalesForge.Config do
   end
 
   @doc """
-  Turn pipeline PR 2: the premise check runs first, before the mechanics and
-  the NPCs. A claim that the state contradicts blocks the action
-  (`TalesForge.Game.TurnProcessor`). Default on; TURN_PREMISE_FIRST=off
-  turns it off.
-  """
-  @spec turn_premise_first?() :: boolean()
-  def turn_premise_first?,
-    do: on?("TURN_PREMISE_FIRST", "on")
-
-  @doc """
   Locations step 1 (docs/design-locations.md): the GM prompt gets what the
   character sees on its place's grid. Default on; LOCATION_GRID=off turns
   it off.

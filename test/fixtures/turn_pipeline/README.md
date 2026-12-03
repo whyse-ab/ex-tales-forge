@@ -26,7 +26,7 @@ fixtures to `active`. `fixture_test.exs` checks that the status agrees with
 |---|---|---|
 | `replay_harness` | This spec (see below) | none |
 | `outcome_record` | 1. Outcome record (PR #199) | `TURN_OUTCOME_RECORD` |
-| `premise_first` | 2. Premise first | `TURN_PREMISE_FIRST` |
+| `premise_first` | 2. Premise first | none (always on since 3 Dec 2026) |
 | `state_from_mechanics` | 3. State from mechanics and the prose post-check | (none named) |
 | `npc_memory` | 4. NPC memory and repetition guard | `NPC_DIALOGUE_MEMORY` |
 | `catalogue_v2` | 5. Catalogue v2 | `JEV_CATALOGUE_V2` |

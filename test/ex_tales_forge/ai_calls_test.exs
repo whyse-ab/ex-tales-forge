@@ -177,8 +177,8 @@ defmodule TalesForge.AICallsTest do
       )
 
     assert steps == [
-             {"turn.rules", 1, "ok", 0, "crossroads_ledger"},
              {"turn.premise_check", 1, "ok", 0, "crossroads_ledger"},
+             {"turn.rules", 1, "ok", 0, "crossroads_ledger"},
              {"turn.prompt", 1, "ok", 0, "crossroads_ledger"},
              {"turn.gm", 1, "ok", 0, "crossroads_ledger"},
              {"turn.persist", 1, "ok", 0, "crossroads_ledger"}
@@ -203,8 +203,8 @@ defmodule TalesForge.AICallsTest do
       )
 
     assert steps == [
-             {"turn.rules", "ok"},
              {"turn.premise_check", "ok"},
+             {"turn.rules", "ok"},
              {"turn.prompt", "ok"},
              {"turn.gm", "error"}
            ]

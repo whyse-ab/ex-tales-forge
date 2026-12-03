@@ -4,7 +4,7 @@ defmodule TalesForge.FlagEnv do
   The flags default to on; tests that assume the off path call pin_off! from setup.
   """
 
-  @flags ~w(INN_WORLD WORLD_ANTAGONIST COMBAT_OPPOSED TURN_PREMISE_FIRST
+  @flags ~w(INN_WORLD WORLD_ANTAGONIST COMBAT_OPPOSED
             LOCATION_GRID CHARACTER_MEMORY)
 
   @doc "ExUnit setup: set the hobby-mode flags to off, and restore them after the test."
