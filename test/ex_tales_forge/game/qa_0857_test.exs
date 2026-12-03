@@ -22,8 +22,7 @@ defmodule TalesForge.Game.Qa0857Test do
     world_agents: false,
     turn_state_from_mechanics: false,
     history_strip_injection: false,
-    skill_detail_level: false,
-    combat_opposed: true
+    skill_detail_level: false
   }
 
   defp fixture_turn(session, n) do

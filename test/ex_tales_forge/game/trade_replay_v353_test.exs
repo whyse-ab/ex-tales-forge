@@ -25,7 +25,7 @@ defmodule TalesForge.Game.TradeReplayV353Test do
   @final_path "test/fixtures/replay/gentry_v353_final.json"
 
   setup do
-    flags = ~w(INN_WORLD WORLD_ANTAGONIST COMBAT_OPPOSED NPC_REACTIONS TURN_APPLY_OUTCOMES)
+    flags = ~w(INN_WORLD WORLD_ANTAGONIST NPC_REACTIONS TURN_APPLY_OUTCOMES)
     previous = Map.new(flags, &{&1, System.get_env(&1)})
     Enum.each(flags, &System.put_env(&1, "on"))
     endpoints = Application.get_env(:jev, :endpoints)

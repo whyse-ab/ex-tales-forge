@@ -1,5 +1,5 @@
 defmodule TalesForge.Game.CombatTurnTest do
-  @moduledoc "The opposed combat steps in the turn pipe (COMBAT_OPPOSED=on)."
+  @moduledoc "The opposed combat steps in the turn pipe."
   use TalesForge.DataCase, async: false
 
   alias TalesForge.Game.Schemas.{PlayerAction, SingleAction}
@@ -13,8 +13,7 @@ defmodule TalesForge.Game.CombatTurnTest do
     world_agents: false,
     turn_state_from_mechanics: false,
     history_strip_injection: false,
-    skill_detail_level: false,
-    combat_opposed: true
+    skill_detail_level: false
   }
 
   setup do
@@ -81,13 +80,6 @@ defmodule TalesForge.Game.CombatTurnTest do
     refute t.outcome.combat["attack"]["hit"]
     assert t.outcome.combat["counter"] == nil
     assert t.outcome.board.world["character"]["wounds"] in [0, nil]
-  end
-
-  test "with the flag off, the turn has no exchange", %{session: session} do
-    t = turn(session, "I attack the miner", flags: %{combat_opposed: false})
-
-    assert t.outcome.combat == nil
-    refute Map.has_key?(t.outcome.board.outcome, "combat")
   end
 
   describe "d100 bands (QA 2026-10-14 21:15)" do

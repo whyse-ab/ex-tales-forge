@@ -1,5 +1,5 @@
 defmodule TalesForge.Game.CombatTest do
-  @moduledoc "Opposed combat rolls with injected dice (COMBAT_OPPOSED, card e6a933d4)."
+  @moduledoc "Opposed combat rolls with injected dice (card e6a933d4)."
   use ExUnit.Case, async: true
 
   alias TalesForge.Game.{Combat, Mechanics, ProseCheck}
@@ -326,7 +326,7 @@ defmodule TalesForge.Game.CombatTest do
     end
   end
 
-  describe "Mechanics.apply_vitality/3 with opposed combat" do
+  describe "Mechanics.apply_vitality/3 with the exchange" do
     @failure %MechanicalResolution{outcome: "failure", skill: "melee_combat", roll: 15}
 
     test "a failed attack gives no wound without a counterattack hit" do
@@ -338,11 +338,8 @@ defmodule TalesForge.Game.CombatTest do
           counter_chance: 0.9
         })
 
-      assert Mechanics.apply_vitality(world, @failure, opposed: true, combat: ex)["character"][
-               "wounds"
-             ] == 0
-
-      assert Mechanics.apply_vitality(world, @failure)["character"]["wounds"] == 1
+      assert Mechanics.apply_vitality(world, @failure, combat: ex)["character"]["wounds"] == 0
+      assert Mechanics.apply_vitality(world, @failure)["character"]["wounds"] == 0
     end
 
     test "a counterattack hit gives the player one wound" do
@@ -355,9 +352,7 @@ defmodule TalesForge.Game.CombatTest do
           counter: 2
         })
 
-      assert Mechanics.apply_vitality(world, @failure, opposed: true, combat: ex)["character"][
-               "wounds"
-             ] == 1
+      assert Mechanics.apply_vitality(world, @failure, combat: ex)["character"]["wounds"] == 1
     end
   end
 

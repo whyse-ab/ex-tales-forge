@@ -2,7 +2,7 @@ defmodule TalesForge.Game.Turn.Board do
   @moduledoc """
   The board step of a turn and its input: the session, the
   character, the handler, the PlayerAction, the mechanical resolution and
-  the options (`:catalogue_v2`, `:opposed`, `:combat`, `:haggle_rolls`,
+  the options (`:catalogue_v2`, `:combat`, `:haggle_rolls`,
   `:improvement_rolls`, `:death_roll`, ...). The trade step may change the
   action (a haggled price). Also the mechanics step before it
   (`apply_mechanics/3`) and the allow-listed GM patches after the GM

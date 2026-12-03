@@ -5,7 +5,7 @@ defmodule TalesForge.Game.Turn.Outcome do
     * `TURN_STATE_FROM_MECHANICS=on` or `TURN_APPLY_OUTCOMES=on`: the prose post-check. Each mismatch
       between the GM prose and the outcome record is logged and stored as a
       `turn.prose_mismatch` event. There is no GM re-run.
-    * `COMBAT_OPPOSED=on`: the post-check also runs for the `:wound` kind
+    * Always: the post-check also runs for the `:wound` kind
       alone. Each hit or blood in the prose that the exchange does not have
       is logged and stored as a `turn.prose_mismatch` event.
     * `NPC_DIALOGUE_MEMORY=on`: the server (never the GM) writes the lines
@@ -103,7 +103,7 @@ defmodule TalesForge.Game.Turn.Outcome do
     state? =
       Turn.flag?(turn, :turn_state_from_mechanics) or Turn.flag?(turn, :turn_apply_outcomes)
 
-    if (state? or Turn.flag?(turn, :combat_opposed)) and record do
+    if record do
       mismatches =
         narrative
         |> ProseCheck.check(record)

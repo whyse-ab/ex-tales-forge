@@ -6,7 +6,7 @@ defmodule TalesForge.Game.Turn.Mechanics do
   before the narration.
 
   Writes `outcome`: `handler`, `mechanical`, `board`, `agents` and
-  `price_lines`, and `combat` (the exchange, `COMBAT_OPPOSED=on`). A blocked action is data: the handler is a `narrate` handler
+  `price_lines`, and `combat` (the exchange). A blocked action is data: the handler is a `narrate` handler
   with `"rejected" => true` and the reason. The board carries the turn's
   cast (`board.cast`, `TalesForge.Game.Cast`), with the fight booked on it.
   """
@@ -57,7 +57,6 @@ defmodule TalesForge.Game.Turn.Mechanics do
   defp board_opts(turn, combat) do
     [
       catalogue_v2: Turn.flag?(turn, :jev_catalogue_v2),
-      opposed: TurnCombat.on?(turn),
       combat: combat
     ]
   end
@@ -111,13 +110,12 @@ defmodule TalesForge.Game.Turn.Mechanics do
       |> injection_block(turn.injected)
       |> TurnSelfCheck.only_ask(turn)
 
-    # COMBAT_OPPOSED=on: the attack needs a person in the scene. An unclear
-    # target blocks the roll, and the turn asks the player.
+    # The attack needs a person in the scene. An unclear target blocks the
+    # roll, and the turn asks the player.
     TurnCombat.target(turn, played, ruled_before_target)
   end
 
-  # The board after the roll, with the turn's cast and, with
-  # COMBAT_OPPOSED=on, the fight booked on it.
+  # The board after the roll, with the turn's cast and the fight booked on it.
   defp board(turn, {character, ruled, board_action, rolled}, fight) do
     board =
       %Board{
@@ -131,10 +129,10 @@ defmodule TalesForge.Game.Turn.Mechanics do
       |> Board.resolve()
       |> Map.put(:cast, turn.cast)
 
-    if TurnCombat.on?(turn), do: TurnCombat.book(board, fight), else: board
+    TurnCombat.book(board, fight)
   end
 
-  # COMBAT_OPPOSED=on (QA 2026-10-14 08:57, #270): the mechanical resolution
+  # QA 2026-10-14 08:57, #270: the mechanical resolution
   # shows the exchange (the d100 against the Parry and the counterattack), and
   # the outcome is the hit or the miss of the attack, not the flat skill roll.
   defp with_exchange(mechanical, %{"attack" => attack} = exchange) do

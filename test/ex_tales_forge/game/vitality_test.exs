@@ -30,18 +30,18 @@ defmodule TalesForge.Game.VitalityTest do
     assert get_in(world, ["character", "vitality"]) == "ok"
   end
 
-  test "combat-skill failure inflicts one wound and sets hurt" do
-    world = apply_to(@character, fail("melee_combat"))
+  test "a counterattack hit inflicts one wound and sets hurt" do
+    world = apply_to(@character, fail("melee_combat"), [], hit())
 
     assert get_in(world, ["character", "wounds"]) == 1
     assert get_in(world, ["character", "vitality"]) == "hurt"
   end
 
-  test "ranged and unarmed failures also wound" do
-    for skill <- ["ranged_combat", "unarmed_combat"] do
+  test "a failed combat roll without a counterattack hit does not wound" do
+    for skill <- ["melee_combat", "ranged_combat", "unarmed_combat"] do
       world = apply_to(@character, fail(skill))
-      assert get_in(world, ["character", "wounds"]) == 1
-      assert get_in(world, ["character", "vitality"]) == "hurt"
+      assert get_in(world, ["character", "wounds"]) == 0
+      assert get_in(world, ["character", "vitality"]) == "ok"
     end
   end
 
@@ -52,11 +52,14 @@ defmodule TalesForge.Game.VitalityTest do
     assert get_in(world, ["character", "vitality"]) == "hurt"
   end
 
-  test "combat failure and fact harm still only one wound" do
+  test "a counterattack hit and fact harm still only one wound" do
     world =
-      apply_to(@character, fail("melee_combat"), [
-        %{"id" => "nest_standing_to_arms", "harm" => "wound"}
-      ])
+      apply_to(
+        @character,
+        fail("melee_combat"),
+        [%{"id" => "nest_standing_to_arms", "harm" => "wound"}],
+        hit()
+      )
 
     assert get_in(world, ["character", "wounds"]) == 1
   end
@@ -80,7 +83,7 @@ defmodule TalesForge.Game.VitalityTest do
 
   test "hitting cap from below is down, not a death roll" do
     character = Map.merge(@character, %{"wounds" => 2, "vitality" => "hurt"})
-    world = apply_to(character, fail("melee_combat"), [], death_roll: 100)
+    world = apply_to(character, fail("melee_combat"), [], hit(death_roll: 100))
 
     assert get_in(world, ["character", "wounds"]) == 3
     assert get_in(world, ["character", "vitality"]) == "down"
@@ -89,7 +92,7 @@ defmodule TalesForge.Game.VitalityTest do
 
   test "excess past cap is a death roll, not wound 4" do
     character = Map.merge(@character, %{"wounds" => 3, "vitality" => "down"})
-    world = apply_to(character, fail("melee_combat"), [], death_roll: 100)
+    world = apply_to(character, fail("melee_combat"), [], hit(death_roll: 100))
 
     assert get_in(world, ["character", "wounds"]) == 3
     assert get_in(world, ["character", "vitality"]) == "dead"
@@ -97,7 +100,7 @@ defmodule TalesForge.Game.VitalityTest do
 
   test "surviving a death roll stays down and keeps this turn's LP" do
     character = Map.merge(@character, %{"wounds" => 3, "vitality" => "down"})
-    world = apply_to(character, fail("melee_combat", 1.0), [], death_roll: 1)
+    world = apply_to(character, fail("melee_combat", 1.0), [], hit(death_roll: 1))
 
     assert get_in(world, ["character", "wounds"]) == 3
     assert get_in(world, ["character", "vitality"]) == "down"
@@ -112,7 +115,7 @@ defmodule TalesForge.Game.VitalityTest do
         "learning_points" => %{"melee_combat" => 2.0}
       })
 
-    world = apply_to(character, fail("melee_combat", 1.0), [], death_roll: 100)
+    world = apply_to(character, fail("melee_combat", 1.0), [], hit(death_roll: 100))
 
     assert get_in(world, ["character", "vitality"]) == "dead"
     assert get_in(world, ["character", "learning_points", "melee_combat"]) == 1.0
@@ -218,7 +221,7 @@ defmodule TalesForge.Game.VitalityTest do
           player_action: player_action,
           handler: handler,
           mechanical: fail("melee_combat", 1.0),
-          opts: [death_roll: 100]
+          opts: [death_roll: 100, combat: %{"attacker_wounds" => 1}]
         },
         "I strike"
       )
@@ -241,6 +244,9 @@ defmodule TalesForge.Game.VitalityTest do
       opts
     )
   end
+
+  # The exchange of a counterattack that hit the character.
+  defp hit(opts \\ []), do: Keyword.put(opts, :combat, %{"attacker_wounds" => 1})
 
   defp none, do: %MechanicalResolution{outcome: "none"}
 

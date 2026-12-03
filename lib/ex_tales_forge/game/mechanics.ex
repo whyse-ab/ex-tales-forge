@@ -551,15 +551,16 @@ defmodule TalesForge.Game.Mechanics do
   Apply at most one wound or one death roll after the perception snapshot.
   Inject `opts[:death_roll]` (1..100) in tests.
 
-  With `opts[:opposed]` true (`COMBAT_OPPOSED=on`), the exchange in
-  `opts[:combat]` (`TalesForge.Game.Combat.exchange/3`) replaces the failed
-  combat roll: the character takes a wound only from a counterattack hit.
+  The exchange in
+  `opts[:combat]` (`TalesForge.Game.Combat.exchange/3`) decides the wounds:
+  the character takes a wound only from a counterattack hit (or its own
+  critical miss), never from a failed combat roll alone.
   """
   @spec apply_vitality(map(), MechanicalResolution.t() | nil, keyword()) :: map()
   def apply_vitality(world, mechanical, opts \\ []) when is_map(world) do
     character = world |> Map.get("character", %{}) |> GameCharacter.from_sheet()
     facts = Map.get(world, "public_facts", [])
-    hits = harm_count(mechanical, facts, opts)
+    hits = harm_count(facts, opts)
     harm = %Harm{mechanical: mechanical, death_roll: opts[:death_roll]}
     vital = apply_character_vitality(character, harm, hits)
     put_in(world, ["character"], GameCharacter.to_sheet(vital))
@@ -587,16 +588,10 @@ defmodule TalesForge.Game.Mechanics do
     end
   end
 
-  # The wounds of the turn: the opposed exchange gives its count, the flat
-  # roll one wound on a failed combat roll, and a wound fact at least one.
-  defp harm_count(mechanical, facts, opts) do
-    hits =
-      cond do
-        opts[:opposed] -> opposed_hits(opts[:combat])
-        combat_failure?(mechanical) -> 1
-        true -> 0
-      end
-
+  # The wounds of the turn: the opposed exchange gives its count, and a wound
+  # fact at least one.
+  defp harm_count(facts, opts) do
+    hits = opposed_hits(opts[:combat])
     if hits == 0 and wound_fact?(facts), do: 1, else: hits
   end
 
@@ -632,12 +627,6 @@ defmodule TalesForge.Game.Mechanics do
   defp opposed_hits(%{"attacker_wounds" => n}) when is_integer(n) and n > 0, do: n
   defp opposed_hits(%{"attacker_wounded" => true}), do: 1
   defp opposed_hits(_combat), do: 0
-
-  defp combat_failure?(%MechanicalResolution{outcome: outcome, skill: skill})
-       when outcome in ["failure", "critical_failure"] and skill in @combat_skills,
-       do: true
-
-  defp combat_failure?(_), do: false
 
   defp wound_fact?(facts) do
     facts

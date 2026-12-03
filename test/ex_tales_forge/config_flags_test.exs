@@ -7,7 +7,7 @@ defmodule TalesForge.ConfigFlagsTest do
 
   alias TalesForge.Config
 
-  @keys ~w(INN_WORLD WORLD_ANTAGONIST COMBAT_OPPOSED
+  @keys ~w(INN_WORLD WORLD_ANTAGONIST
            CHARACTER_MEMORY NPC_REACTIONS)
 
   setup do
@@ -36,13 +36,6 @@ defmodule TalesForge.ConfigFlagsTest do
     assert Config.world_antagonist?()
     System.put_env("WORLD_ANTAGONIST", "off")
     refute Config.world_antagonist?()
-  end
-
-  test "COMBAT_OPPOSED defaults to on" do
-    unset("COMBAT_OPPOSED")
-    assert Config.combat_opposed?()
-    System.put_env("COMBAT_OPPOSED", "off")
-    refute Config.combat_opposed?()
   end
 
   test "CHARACTER_MEMORY defaults to on" do
