@@ -8,8 +8,6 @@ defmodule TalesForge.Game.TradeReplayV353Test do
   """
   use TalesForge.DataCase, async: false
 
-  setup {TalesForge.FlagEnv, :pin_off!}
-
   import TalesForge.PlaytestHelpers, only: [stub_llm: 1]
 
   alias TalesForge.Admin
@@ -25,7 +23,7 @@ defmodule TalesForge.Game.TradeReplayV353Test do
   @final_path "test/fixtures/replay/gentry_v353_final.json"
 
   setup do
-    flags = ~w(WORLD_ANTAGONIST NPC_REACTIONS TURN_APPLY_OUTCOMES)
+    flags = ~w(NPC_REACTIONS TURN_APPLY_OUTCOMES)
     previous = Map.new(flags, &{&1, System.get_env(&1)})
     Enum.each(flags, &System.put_env(&1, "on"))
     endpoints = Application.get_env(:jev, :endpoints)

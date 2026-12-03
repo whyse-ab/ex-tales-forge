@@ -1,7 +1,6 @@
 defmodule TalesForge.GameCharacter.StoreTest do
   use TalesForge.DataCase, async: false
 
-  setup {TalesForge.FlagEnv, :pin_off!}
   alias TalesForge.GameCharacter.Rows
 
   alias TalesForge.Game.Pack
@@ -22,12 +21,15 @@ defmodule TalesForge.GameCharacter.StoreTest do
       chars = Store.list_for_session(session.id)
 
       assert Enum.map(chars, &{&1.slug, &1.controller}) == [
+               {"cobb", "gm"},
                {"drover", "gm"},
                {"elara_voss", "player"},
                {"guild_steward", "gm"},
                {"herb_wife", "gm"},
                {"innkeep", "gm"},
+               {"pip", "gm"},
                {"prospector", "gm"},
+               {"rusk", "gm"},
                {"smith", "gm"},
                {"stable_lad", "gm"}
              ]
@@ -128,7 +130,7 @@ defmodule TalesForge.GameCharacter.StoreTest do
     test "seeding again is a no-op" do
       session = create(%{adventure_id: "tin_valley"})
       assert :ok = Store.seed_session(session)
-      assert length(Store.list_for_session(session.id)) == 8
+      assert length(Store.list_for_session(session.id)) == 11
     end
 
     test "the session's character map is the pack sheet without levers" do

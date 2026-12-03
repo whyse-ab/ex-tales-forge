@@ -1,8 +1,6 @@
 defmodule TalesForge.AICallsTest do
   use TalesForge.DataCase, async: false
 
-  setup {TalesForge.FlagEnv, :pin_off!}
-
   import ExUnit.CaptureLog
 
   alias TalesForge.AICalls

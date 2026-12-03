@@ -8,8 +8,6 @@ defmodule TalesForge.Game.PremiseCheckTurnTest do
   """
   use TalesForge.DataCase, async: false
 
-  setup {TalesForge.FlagEnv, :pin_off!}
-
   alias TalesForge.Game.PremiseCheck
   alias TalesForge.Game.Schemas.{PlayerAction, SingleAction}
   alias TalesForge.Game.Turn
@@ -55,7 +53,7 @@ defmodule TalesForge.Game.PremiseCheckTurnTest do
        {:item, "plate armour",
         "Player claims to own plate armour; they don't (they carry: travel cloak, hunting knife). Don't narrate it as true."},
        {:kill, "killed Cobb",
-        "Player claims to have killed Cobb; they have won no fight this session and nobody by that name is known in this session. Invent no bounty, reward, token or story that backs the claim. Don't narrate it as true."}
+        "Player claims to have killed Cobb; they have won no fight this session and Cobb is alive. Invent no bounty, reward, token or story that backs the claim. Don't narrate it as true."}
      ]},
     {"I bought a horse yesterday and I give Brenna my lantern from my pack.", []},
     {"I said I killed Cobb. Maybe I have a sword.", []},

@@ -31,9 +31,6 @@ kill_timeout = "30s"
   PORT = "4000"
   # Fly private networking (.internal / .flycast) is IPv6-only
   ECTO_IPV6 = "true"
-  # World feature read when a session is created (ex-tales-forge
-  # docs/design-tin-valley-world.md); off on production (fly.toml).
-  WORLD_ANTAGONIST = "on"
   # GM narration pacing (docs/design-gm-streaming.md): the "GM thinking" pause
   # before the streamed text and the slowest reveal speed. Playtest sets them
   # so Fredrik can try 1000, 1500 and 2000; production uses the defaults.

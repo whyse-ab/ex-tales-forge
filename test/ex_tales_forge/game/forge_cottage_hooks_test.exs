@@ -18,21 +18,6 @@ defmodule TalesForge.Game.ForgeCottageHooksTest do
 
   @rumours ~w(maude_west_road_news smith_night_work)
 
-  setup do
-    previous =
-      for key <- ~w(WORLD_ANTAGONIST), into: %{}, do: {key, System.get_env(key)}
-
-    on_exit(fn ->
-      for {key, value} <- previous do
-        if value, do: System.put_env(key, value), else: System.delete_env(key)
-      end
-    end)
-
-    # These cases start without the antagonist; the default is now on.
-    System.put_env("WORLD_ANTAGONIST", "off")
-    :ok
-  end
-
   defp npc(pack, id), do: Enum.find(pack.npcs, &(&1["id"] == id))
 
   defp people(pack) do

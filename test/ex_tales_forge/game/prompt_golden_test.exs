@@ -18,8 +18,6 @@ defmodule TalesForge.Game.PromptGoldenTest do
   """
   use TalesForge.DataCase, async: false
 
-  setup {TalesForge.FlagEnv, :pin_off!}
-
   alias TalesForge.Game.Context
   alias TalesForge.Game.Prompts
   alias TalesForge.Game.Schemas.{HandlerResult, MechanicalResolution, PlayerAction, SingleAction}

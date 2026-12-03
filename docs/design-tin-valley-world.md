@@ -9,7 +9,7 @@ updated: 2026-10-08
 
 - **PR A**, [#68](https://github.com/whyse-ab/ex-tales-forge/pull/68): leaving a place is recorded as a scene change, and the prompt says where the character is and who is there. This is a bug fix with no flag. Merged 2026-10-08 as `7b88dad`.
 - **PR B**, [#72](https://github.com/whyse-ab/ex-tales-forge/pull/72): the new places and people (the `inn_world` feature; its flag was retired on 3 Dec 2026, it is always on). Merged 2026-10-08 as `9080cb1`.
-- **PR C**, [#73](https://github.com/whyse-ab/ex-tales-forge/pull/73), stacked on #72: the antagonist (`WORLD_ANTAGONIST`). Retargeted to `main` after #72 and merged 2026-10-08 as `9e7d447`.
+- **PR C**, [#73](https://github.com/whyse-ab/ex-tales-forge/pull/73), stacked on #72: the antagonist (the `antagonist` feature; its flag was retired on 3 Dec 2026, it is always on). Retargeted to `main` after #72 and merged 2026-10-08 as `9e7d447`.
 - **Fight rolls**, [#71](https://github.com/whyse-ab/ex-tales-forge/pull/71): more attack phrasings count as combat, so they roll. This is a bug fix with no flag (the goblin fight with no roll). Merged 2026-10-08 as `8bf10d3`.
 
 This note is meant to be small enough to build now. Everything is pack data plus a few generic front moves, and **no new LLM call type**.
@@ -53,7 +53,7 @@ Each place has `aliases` so movement understands the ways players name it ("the 
 | `smith` | Hilde Brask | Brask's forge | The village smith, blunt and proud. She has been buying "cheap tin" and doesn't ask where it comes from | trade (blades, repairs), crafts (help at the forge), lore (stamps on ingots and old tools) |
 | `herb_wife` | Old Maude | Maude's cottage | Herb-wife and healer, the village's memory | healing, lore (old miners, the thing below, orc ways), talk |
 
-The `WORLD_ANTAGONIST` flag adds three more (PR C):
+The `antagonist` feature adds three more (PR C):
 
 | id | Name | Where (start) | Who |
 | --- | --- | --- | --- |
@@ -122,19 +122,13 @@ Each stage fires once, even when a long wait or sleep passes several of them. Th
 
 ## Flags
 
-These are env vars, read when a session is created. They are not secrets: they go in `fly.playtest.toml` `[env]`, not in `fly secrets`.
-
-| Flag | Default | Production (`tales-forge`) | Playtest (`tales-forge-playtest`) | What it does |
-| --- | --- | --- | --- | --- |
-| `WORLD_ANTAGONIST` | off | off (checked 2026-10-08) | on (in `fly.playtest.toml` since #73; checked on release v59) | Adds the Tinjacks front and Rusk, Cobb and Pip; it needs the `inn_world` feature (it is ignored without it) |
-
-Existing flags are unchanged: `WORLD_AGENTS` is off on both apps, and `NPC_REACTIONS` is on on playtest and off on production ([Fly secrets](fly-secrets.md)).
+None. The inn world and the antagonist are always on for new Tin Valley sessions (their flags were retired on 3 Dec 2026). A session keeps the features it was created with; one without a `features` key has the base pack.
 
 ## Cost per turn
 
 - **PR A:** no new call type. Moves phrased as a plan ("I'll head to the square at first light") now go to the Tier 1 intent call, about 6–7% of turns in the replay, at about $0.0003–0.0005 and 0.5–3 s each.
 - **The `inn_world` feature:** no LLM calls. The prompt grows only when new people are present, by a few lines.
-- **`WORLD_ANTAGONIST`:** no LLM calls (the front is Elixir). When Rusk and Cobb are present on playtest, `NPC_REACTIONS` makes up to 2 extra Jev calls (~$0.00004 each). Perceived facts add 1–3 lines to the per-turn prompt.
+- **The `antagonist` feature:** no LLM calls (the front is Elixir). When Rusk and Cobb are present with `NPC_REACTIONS` on, it makes up to 2 extra Jev calls (~$0.00004 each). Perceived facts add 1–3 lines to the per-turn prompt.
 
 ## Open questions
 

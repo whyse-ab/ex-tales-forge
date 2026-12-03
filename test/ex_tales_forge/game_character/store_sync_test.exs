@@ -1,8 +1,6 @@
 defmodule TalesForge.GameCharacter.StoreSyncTest do
   use TalesForge.DataCase, async: false
 
-  setup {TalesForge.FlagEnv, :pin_off!}
-
   import Ecto.Query
   import ExUnit.CaptureLog
   alias TalesForge.GameCharacter.Rows
@@ -328,7 +326,7 @@ defmodule TalesForge.GameCharacter.StoreSyncTest do
       assert output =~ "failed: []"
 
       assert Repo.aggregate(where(Schemas.GameCharacter, game_session_id: ^session.id), :count) ==
-               8
+               11
     end
   end
 end
