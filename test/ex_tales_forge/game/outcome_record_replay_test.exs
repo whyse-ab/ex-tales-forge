@@ -14,6 +14,8 @@ defmodule TalesForge.Game.OutcomeRecordReplayTest do
   """
   use TalesForge.DataCase, async: false
 
+  setup {TalesForge.FlagEnv, :pin_off!}
+
   import Ecto.Query
   import TalesForge.PlaytestHelpers, only: [stub_llm: 1]
 

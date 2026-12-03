@@ -28,8 +28,9 @@ defmodule TalesForge.Game.ForgeCottageHooksTest do
       end
     end)
 
-    System.delete_env("INN_WORLD")
-    System.delete_env("WORLD_ANTAGONIST")
+    # These cases start from the off path; the default is now on.
+    System.put_env("INN_WORLD", "off")
+    System.put_env("WORLD_ANTAGONIST", "off")
     :ok
   end
 

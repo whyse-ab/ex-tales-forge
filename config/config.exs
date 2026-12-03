@@ -20,8 +20,8 @@ config :ex_tales_forge, :skill_split,
   triple: 150,
   min_uneven_part: 25
 
-# The code heat map (TalesForge.CodeHeat). Off by default; config/runtime.exs
-# turns it on from CODE_HEAT_MAP=on (playtest only, never production).
+# The code heat map (TalesForge.CodeHeat). Off in this compile-time config;
+# config/runtime.exs turns it on by default (CODE_HEAT_MAP=off to turn it off).
 config :ex_tales_forge, TalesForge.CodeHeat, enabled: false
 
 config :ex_tales_forge, Oban,

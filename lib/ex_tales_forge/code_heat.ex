@@ -11,13 +11,13 @@ defmodule TalesForge.CodeHeat do
   24 hours (`window/1`, `merge/3`) and shows them as a heat map of apps,
   modules or functions.
 
-  The heat map runs on playtest only. Set `CODE_HEAT_MAP=on` to turn it on
-  (`fly.playtest.toml`). `enabled?/1` is always false on production, also
-  when the variable is set there.
+  The heat map is on by default (`CODE_HEAT_MAP=on` in `config/runtime.exs`).
+  `CODE_HEAT_MAP=off` turns it off. `enabled?/1` follows that config on every
+  app, including production.
 
   Config `config :ex_tales_forge, TalesForge.CodeHeat`:
 
-  - `:enabled`: true from `CODE_HEAT_MAP=on` (`config/runtime.exs`). Default false.
+  - `:enabled`: true by default from `config/runtime.exs` (`CODE_HEAT_MAP=off` turns it off).
   - `:read_every_ms`: the sampler writes one sample and starts a new session
     at this interval. Default 1 hour.
   - `:max_modules`: the maximum number of traced modules. Default 1500.
@@ -109,15 +109,11 @@ defmodule TalesForge.CodeHeat do
   end
 
   @doc """
-  True when the heat map runs on this app. It is always false on production.
-
-      iex> TalesForge.CodeHeat.enabled?(:production)
-      false
+  True when the heat map runs on this app. It follows the config on every
+  role, including production.
   """
   @spec enabled?(AppRole.role()) :: boolean()
-  def enabled?(role \\ AppRole.role())
-  def enabled?(:production), do: false
-  def enabled?(_role), do: config(:enabled) == true
+  def enabled?(_role \\ AppRole.role()), do: config(:enabled) == true
 
   @doc """
   Returns the modules to trace: the app's own loaded modules, without the

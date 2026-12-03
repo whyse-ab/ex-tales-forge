@@ -14,6 +14,8 @@ defmodule TalesForge.Game.SceneChangeTest do
   """
   use TalesForge.DataCase, async: false
 
+  setup {TalesForge.FlagEnv, :pin_off!}
+
   doctest TalesForge.Game.Movement
   doctest TalesForge.Game.Intent, only: [resolve_move_target: 2]
 

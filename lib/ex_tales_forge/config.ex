@@ -176,17 +176,21 @@ defmodule TalesForge.Config do
   @doc """
   Turn pipeline PR 2: the premise check runs first, before the mechanics and
   the NPCs. A claim that the state contradicts blocks the action
-  (`TalesForge.Game.TurnProcessor`): TURN_PREMISE_FIRST=on. Default off.
+  (`TalesForge.Game.TurnProcessor`). Default on; TURN_PREMISE_FIRST=off
+  turns it off.
   """
   @spec turn_premise_first?() :: boolean()
-  def turn_premise_first?, do: on?("TURN_PREMISE_FIRST")
+  def turn_premise_first?,
+    do: on?("TURN_PREMISE_FIRST", "on")
 
   @doc """
   Locations step 1 (docs/design-locations.md): the GM prompt gets what the
-  character sees on its place's grid. LOCATION_GRID=on. Default off.
+  character sees on its place's grid. Default on; LOCATION_GRID=off turns
+  it off.
   """
   @spec location_grid?() :: boolean()
-  def location_grid?, do: on?("LOCATION_GRID")
+  def location_grid?,
+    do: on?("LOCATION_GRID", "on")
 
   @doc """
   Turn pipeline step 7 (bug h-fa06): an injection turn plays no action, and
@@ -221,9 +225,9 @@ defmodule TalesForge.Config do
   @doc """
   Character memory (board card fc3c9371): at scene end the characters keep
   short-term memories with associations and weights, and the GM prompt
-  recalls them by association. CHARACTER_MEMORY=on writes and recalls;
+  recalls them by association. Default on: writes and recalls.
   `shadow` writes the rows and builds the recall but keeps it out of the
-  prompt; `off` (default) does nothing.
+  prompt; CHARACTER_MEMORY=off does nothing.
 
       iex> TalesForge.Config.character_memory_mode("shadow")
       :shadow
@@ -231,7 +235,7 @@ defmodule TalesForge.Config do
       :off
   """
   @spec character_memory() :: :off | :shadow | :on
-  def character_memory, do: character_memory_mode(System.get_env("CHARACTER_MEMORY", "off"))
+  def character_memory, do: character_memory_mode(System.get_env("CHARACTER_MEMORY", "on"))
 
   @doc false
   @spec character_memory_mode(String.t()) :: :off | :shadow | :on
@@ -264,26 +268,30 @@ defmodule TalesForge.Config do
   @doc """
   Opposed combat (`TalesForge.Game.Combat`): the player attacks against the
   defender's Parry, the NPC may counterattack, NPCs keep wounds in the
-  session, and the GM gets the exchange: COMBAT_OPPOSED=on. Default off.
+  session, and the GM gets the exchange. Default on; COMBAT_OPPOSED=off
+  turns it off.
   """
   @spec combat_opposed?() :: boolean()
   def combat_opposed?,
-    do: on?("COMBAT_OPPOSED")
+    do: on?("COMBAT_OPPOSED", "on")
 
   @doc "World agents prototype (persons/locations hold facts for the GM): WORLD_AGENTS=on. Default off."
   def world_agents?, do: on?("WORLD_AGENTS")
 
   @doc """
   The places and people around the Valley Inn (`TalesForge.Game.Features`,
-  feature `inn_world`): INN_WORLD=on. Read when a session is created. Default off.
+  feature `inn_world`). Read when a session is created. Default on;
+  INN_WORLD=off turns it off.
   """
-  def inn_world?, do: on?("INN_WORLD")
+  def inn_world?, do: on?("INN_WORLD", "on")
 
   @doc """
-  The Tinjacks antagonist (feature `antagonist`, needs INN_WORLD):
-  WORLD_ANTAGONIST=on. Read when a session is created. Default off.
+  The Tinjacks antagonist (feature `antagonist`, needs INN_WORLD).
+  Read when a session is created. Default on; WORLD_ANTAGONIST=off
+  turns it off.
   """
-  def world_antagonist?, do: on?("WORLD_ANTAGONIST")
+  def world_antagonist?,
+    do: on?("WORLD_ANTAGONIST", "on")
 
   @doc """
   Hierarchical locations (board card 7aba0394): each place can name its
@@ -330,6 +338,7 @@ defmodule TalesForge.Config do
 
   defp present?(value), do: String.trim(value) != ""
 
-  # A flag that is off unless its env var says on.
-  defp on?(name), do: System.get_env(name, "off") in ~w(on true 1)
+  # A flag that is off unless its env var says on. The 1-arity form is
+  # unchanged. Pass "on" as the default for flags that are on unless set off.
+  defp on?(name, default \\ "off"), do: System.get_env(name, default) in ~w(on true 1)
 end

@@ -32,8 +32,9 @@ defmodule TalesForge.Game.InnWorldTest do
     # These tests read the world without the place tree (default on).
     System.put_env("HIERARCHICAL_LOCATIONS", "off")
 
-    System.delete_env("INN_WORLD")
-    System.delete_env("WORLD_ANTAGONIST")
+    # These cases start from the off path; the default is now on.
+    System.put_env("INN_WORLD", "off")
+    System.put_env("WORLD_ANTAGONIST", "off")
     :ok
   end
 
@@ -47,7 +48,7 @@ defmodule TalesForge.Game.InnWorldTest do
       System.put_env("WORLD_ANTAGONIST", "on")
       assert Features.for_new_session() == ["inn_world", "antagonist"]
 
-      System.delete_env("INN_WORLD")
+      System.put_env("INN_WORLD", "off")
       assert Features.for_new_session() == [], "the antagonist needs the inn world"
     end
 
