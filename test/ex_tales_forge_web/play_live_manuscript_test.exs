@@ -1,14 +1,14 @@
 defmodule TalesForgeWeb.PlayLiveManuscriptTest do
   @moduledoc """
-  The Living Manuscript skin is on for everyone (`TalesForge.UiManuscript`).
-  The play page gains the `ui-manuscript` class; the env reads are gone.
+  The Living Manuscript skin is the play page: the shell carries the
+  `ui-manuscript` class, the story has roles, the sheet and the portraits.
   """
   use TalesForgeWeb.ConnCase, async: false
 
   import Phoenix.Component, only: [sigil_H: 2]
   import Phoenix.LiveViewTest
 
-  alias TalesForge.{GameSessions, Repo, UiManuscript}
+  alias TalesForge.{GameSessions, Repo}
   alias TalesForge.Schemas.Turn
   alias TalesForgeWeb.Layouts
 
@@ -159,27 +159,11 @@ defmodule TalesForgeWeb.PlayLiveManuscriptTest do
   end
 
   describe "Layouts.play/1" do
-    test "the class is off by default and on with ui_manuscript" do
+    test "the shell always carries the ui-manuscript class" do
       assigns = %{}
-      default = rendered_to_string(~H"<Layouts.play flash={%{}}>x</Layouts.play>")
-      assert default =~ ~s(class="#{@shell}")
-      refute default =~ "ui-manuscript"
-
-      assigns = %{on: true}
-
-      on =
-        rendered_to_string(~H"<Layouts.play flash={%{}} ui_manuscript={@on}>x</Layouts.play>")
-
-      assert on =~ ~s(class="#{@shell} ui-manuscript")
-    end
-  end
-
-  describe "UiManuscript.enabled?/1" do
-    test "on for everyone, including a login that is on no list and no login" do
-      assert UiManuscript.enabled?("someone-else")
-      assert UiManuscript.enabled?("fpahlen")
-      assert UiManuscript.enabled?("")
-      assert UiManuscript.enabled?(nil)
+      html = rendered_to_string(~H"<Layouts.play flash={%{}}>x</Layouts.play>")
+      assert html =~ ~s(class="#{@shell} ui-manuscript")
+      assert length(Regex.scan(~r/ui-manuscript/, html)) == 1
     end
   end
 end

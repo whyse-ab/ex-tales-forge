@@ -42,8 +42,8 @@ window.addEventListener("phx:page-loading-stop", _info => topbar.hide())
 // The Living Manuscript play page extends under the notch and the home bar
 // (viewport-fit=cover, set by the root layout on a full page load). A live
 // navigation into or out of it does not reload the root layout, so the meta
-// follows the page: cover while a .ui-manuscript page is shown. Without the
-// skin the meta already has the server's value and nothing changes.
+// follows the page: cover while a .ui-manuscript page is shown, and the
+// usual viewport string on every other page.
 const BASE_VIEWPORT = "width=device-width, initial-scale=1"
 window.addEventListener("phx:page-loading-stop", _info => {
   const meta = document.querySelector("meta[name='viewport']")

@@ -13,7 +13,6 @@ defmodule TalesForgeWeb.PlayLive do
   alias TalesForge.GameSessions
   alias TalesForge.PubSub.GameSession, as: SessionPubSub
   alias TalesForge.Repo
-  alias TalesForge.UiManuscript
   alias TalesForgeWeb.PlayLive.{BookmarkEvents, GmReveal, SceneImage}
 
   @impl true
@@ -30,8 +29,7 @@ defmodule TalesForgeWeb.PlayLive do
     {:ok, _} = GameSessions.ensure_scene(session)
 
     status = GameSessions.scene_status(id)
-    ui_manuscript = UiManuscript.enabled?(socket.assigns[:admin_github_login])
-    marks = BookmarkEvents.init(ui_manuscript, session.id)
+    marks = BookmarkEvents.init(session.id)
     entries = session |> GameSessions.transcript() |> BookmarkEvents.mark_entries(marks.marked)
 
     {:ok,
@@ -47,8 +45,7 @@ defmodule TalesForgeWeb.PlayLive do
        scene_loading: status.needs_scene,
        scene_image_url: SceneImage.current(session),
        clarification: GameSessions.pending_clarification(session.world_state),
-       llm_source: "mock",
-       ui_manuscript: ui_manuscript
+       llm_source: "mock"
      )
      |> stream(:entries, entries, reset: true)}
   end
@@ -202,7 +199,7 @@ defmodule TalesForgeWeb.PlayLive do
       )
 
     ~H"""
-    <Layouts.play flash={@flash} ui_manuscript={@ui_manuscript}>
+    <Layouts.play flash={@flash}>
       <.play_header
         session_id={@session.id}
         session_name={@session.name}
@@ -228,24 +225,15 @@ defmodule TalesForgeWeb.PlayLive do
             clarification={@clarification}
             input_disabled={@input_disabled}
             session_status={@session.status}
-            ui_manuscript={@ui_manuscript}
             character_name={@character["name"]}
           />
         </div>
-        <.visual_panel
-          :if={!@ui_manuscript}
-          location_name={@location_name}
-          scene_image_url={@scene_image_url}
-          present_npcs={@present_npcs}
-          last_exchange={@last_exchange}
-        />
-        <.play_sheet :if={@ui_manuscript}>
+        <.play_sheet>
           <:tab id="character" label="Character">
-            <.state_panel character={@character} ui_manuscript={true} />
+            <.state_panel character={@character} />
           </:tab>
           <:tab id="visuals" label="Visuals">
             <.visual_panel
-              ui_manuscript={true}
               location_name={@location_name}
               scene_image_url={@scene_image_url}
               present_npcs={@present_npcs}
@@ -256,10 +244,6 @@ defmodule TalesForgeWeb.PlayLive do
             <.bookmarks_panel bookmarks={@bookmarks} />
           </:tab>
         </.play_sheet>
-      </div>
-
-      <div :if={!@ui_manuscript} class="shrink-0 px-2 pb-3 sm:px-4">
-        <.state_panel character={@character} />
       </div>
     </Layouts.play>
     """

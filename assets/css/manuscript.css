@@ -1,5 +1,5 @@
 /* Living Manuscript: the play page skin (docs/ui-suggestions/
-   2026-12-02-direction-c-build, Direction C, flag ui_manuscript).
+   2026-12-02-direction-c-build, Direction C, root class ui-manuscript).
 
    RULE: every rule in this file starts with `.ui-manuscript`, the class that
    `Layouts.play/1` puts on the page only for a player who has the skin on. The
