@@ -7,7 +7,7 @@ defmodule TalesForge.ConfigFlagsTest do
 
   alias TalesForge.Config
 
-  @keys ~w(INN_WORLD WORLD_ANTAGONIST
+  @keys ~w(WORLD_ANTAGONIST
            NPC_REACTIONS)
 
   setup do
@@ -23,13 +23,6 @@ defmodule TalesForge.ConfigFlagsTest do
   end
 
   defp unset(name), do: System.delete_env(name)
-
-  test "INN_WORLD defaults to on" do
-    unset("INN_WORLD")
-    assert Config.inn_world?()
-    System.put_env("INN_WORLD", "off")
-    refute Config.inn_world?()
-  end
 
   test "WORLD_ANTAGONIST defaults to on" do
     unset("WORLD_ANTAGONIST")

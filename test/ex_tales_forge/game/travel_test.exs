@@ -69,7 +69,7 @@ defmodule TalesForge.Game.TravelTest do
   describe "a turn" do
     setup do
       previous =
-        for k <- ~w(INN_WORLD HIERARCHICAL_LOCATIONS), into: %{}, do: {k, System.get_env(k)}
+        for k <- ~w(HIERARCHICAL_LOCATIONS), into: %{}, do: {k, System.get_env(k)}
 
       on_exit(fn ->
         for {k, v} <- previous, do: if(v, do: System.put_env(k, v), else: System.delete_env(k))
@@ -79,7 +79,6 @@ defmodule TalesForge.Game.TravelTest do
     end
 
     defp walk(env) do
-      System.put_env("INN_WORLD", "on")
       System.put_env("HIERARCHICAL_LOCATIONS", env)
       {:ok, session} = GameSessions.create_session(%{adventure_id: "tin_valley"})
       before = session.world_state["world_tick"]

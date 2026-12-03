@@ -16,7 +16,7 @@ defmodule TalesForge.Game.DialogueMemoryTest do
 
   doctest TalesForge.Game.DialogueMemory
 
-  @env ~w(NPC_DIALOGUE_MEMORY INN_WORLD)
+  @env ~w(NPC_DIALOGUE_MEMORY)
 
   setup do
     saved = Map.new(@env, &{&1, System.get_env(&1)})
@@ -31,7 +31,6 @@ defmodule TalesForge.Game.DialogueMemoryTest do
       System.delete_env("XAI_API_KEY")
     end)
 
-    System.put_env("INN_WORLD", "on")
     test_pid = self()
 
     stub_llm(fn

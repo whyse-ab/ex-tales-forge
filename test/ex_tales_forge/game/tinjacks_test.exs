@@ -25,7 +25,7 @@ defmodule TalesForge.Game.TinjacksTest do
 
   setup do
     previous =
-      for key <- ~w(INN_WORLD WORLD_ANTAGONIST HIERARCHICAL_LOCATIONS),
+      for key <- ~w(WORLD_ANTAGONIST HIERARCHICAL_LOCATIONS),
           into: %{},
           do: {key, System.get_env(key)}
 
@@ -291,8 +291,7 @@ defmodule TalesForge.Game.TinjacksTest do
   end
 
   describe "sessions" do
-    test "with both flags the session has the Tinjacks; the toll arrives at the inn during a turn" do
-      System.put_env("INN_WORLD", "on")
+    test "with WORLD_ANTAGONIST the session has the Tinjacks; the toll arrives at the inn during a turn" do
       System.put_env("WORLD_ANTAGONIST", "on")
       {:ok, session} = GameSessions.create_session(%{adventure_id: "tin_valley"})
 
@@ -311,7 +310,6 @@ defmodule TalesForge.Game.TinjacksTest do
     end
 
     test "a player who is out when the toll comes due finds Rusk and Cobb at their side" do
-      System.put_env("INN_WORLD", "on")
       System.put_env("WORLD_ANTAGONIST", "on")
       {:ok, session} = GameSessions.create_session(%{adventure_id: "tin_valley"})
 
@@ -340,7 +338,6 @@ defmodule TalesForge.Game.TinjacksTest do
     end
 
     test "Rusk and Cobb coming to the player: one npc.arrived event each, and the next GM prompt says so" do
-      System.put_env("INN_WORLD", "on")
       System.put_env("WORLD_ANTAGONIST", "on")
       {:ok, prompts} = Agent.start_link(fn -> [] end)
 
@@ -387,7 +384,6 @@ defmodule TalesForge.Game.TinjacksTest do
     # still said "Just arrived: Rusk and Cobb walked in here", so the GM had
     # Rusk stride into the inn while he was not present.
     test "the player leaves after Rusk and Cobb arrive: the next prompt does not say they walked in" do
-      System.put_env("INN_WORLD", "on")
       System.put_env("WORLD_ANTAGONIST", "on")
       {:ok, prompts} = Agent.start_link(fn -> [] end)
 
@@ -422,12 +418,11 @@ defmodule TalesForge.Game.TinjacksTest do
       refute Agent.get(prompts, &Enum.join(&1, "\n")) =~ "Just arrived"
     end
 
-    test "WORLD_ANTAGONIST alone does nothing; without flags there is no Tinjacks front" do
-      System.put_env("INN_WORLD", "off")
-      System.put_env("WORLD_ANTAGONIST", "on")
+    test "without WORLD_ANTAGONIST the session has the inn world and no Tinjacks front" do
+      System.put_env("WORLD_ANTAGONIST", "off")
       {:ok, session} = GameSessions.create_session(%{adventure_id: "tin_valley"})
 
-      refute Map.has_key?(session.world_state, "features")
+      assert session.world_state["features"] == ["inn_world"]
       refute Fronts.get_instance(session.id, "tinjacks")
       refute Rows.get(session.id, "rusk")
     end

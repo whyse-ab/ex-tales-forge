@@ -150,7 +150,7 @@ defmodule TalesForge.GameSessions do
   end
 
   # Dual path: complete packs fail-fast via Pack; Crossroads keeps today's seed.
-  # The session's world features (INN_WORLD, WORLD_ANTAGONIST) are read here,
+  # The session's world features (`Features.for_new_session/0`) are chosen here,
   # once, and stored in world_state["features"].
   defp materialize_world("tin_valley"),
     do: Pack.materialize("tin_valley", Features.for_new_session())

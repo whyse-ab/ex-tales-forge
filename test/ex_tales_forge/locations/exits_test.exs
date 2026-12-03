@@ -21,13 +21,6 @@ defmodule TalesForge.Locations.ExitsTest do
   @door %Position{grid_id: "valley_inn", cell: {9, 0, 0}, facing: :s}
 
   setup do
-    # As in the playtest: the places around the inn (INN_WORLD).
-    System.put_env("INN_WORLD", "on")
-
-    on_exit(fn ->
-      System.delete_env("INN_WORLD")
-    end)
-
     {:ok, session} = GameSessions.create_session(%{name: "Exits", adventure_id: "tin_valley"})
     %{id: session.id, pc: session.world_state["character"]["id"]}
   end

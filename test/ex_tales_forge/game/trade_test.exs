@@ -116,19 +116,10 @@ defmodule TalesForge.Game.TradeTest do
   # GM → store) with a stubbed GM, against the traders as the Tin Valley
   # pack seeds them: Brenna Holt with a cask of 72 servings of Ale at 2c,
   # served in a mug she lends, a purse of 2 gold (1000c) and `buys: []`;
-  # with INN_WORLD, Hilde Brask the smith, who buys blades, with a purse
+  # in the inn world, Hilde Brask the smith, who buys blades, with a purse
   # of 1 gold (500c).
   describe "a trade in a whole turn" do
     setup do
-      previous = System.get_env("INN_WORLD")
-      System.put_env("INN_WORLD", "on")
-
-      on_exit(fn ->
-        if previous,
-          do: System.put_env("INN_WORLD", previous),
-          else: System.delete_env("INN_WORLD")
-      end)
-
       {:ok, session} = GameSessions.create_session(%{name: "Trade", adventure_id: "tin_valley"})
       session = GameSessions.get_session!(session.id)
       %{"innkeep" => brenna, "smith" => hilde} = Roster.traders(session.id, ["innkeep", "smith"])

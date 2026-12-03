@@ -8,7 +8,7 @@ updated: 2026-10-08
 **Status:** built, merged and deployed on 2026-10-08 (prod release v70 and playtest v59 run `9e7d447`, flags on for playtest only). It follows two decisions from 2026-10-07 ([build out the inn for every player type](decisions.md#2026-10-07-build-out-the-inn-and-its-surroundings-for-every-player-type-record-scene-changes), [Hawk gets an antagonist who acts on their own](decisions.md#2026-10-07-hawk-gets-real-conflict-a-minor-antagonist-who-acts-on-their-own)). The work is split into ex-tales-forge PRs:
 
 - **PR A**, [#68](https://github.com/whyse-ab/ex-tales-forge/pull/68): leaving a place is recorded as a scene change, and the prompt says where the character is and who is there. This is a bug fix with no flag. Merged 2026-10-08 as `7b88dad`.
-- **PR B**, [#72](https://github.com/whyse-ab/ex-tales-forge/pull/72): the new places and people (`INN_WORLD`). Merged 2026-10-08 as `9080cb1`.
+- **PR B**, [#72](https://github.com/whyse-ab/ex-tales-forge/pull/72): the new places and people (the `inn_world` feature; its flag was retired on 3 Dec 2026, it is always on). Merged 2026-10-08 as `9080cb1`.
 - **PR C**, [#73](https://github.com/whyse-ab/ex-tales-forge/pull/73), stacked on #72: the antagonist (`WORLD_ANTAGONIST`). Retargeted to `main` after #72 and merged 2026-10-08 as `9e7d447`.
 - **Fight rolls**, [#71](https://github.com/whyse-ab/ex-tales-forge/pull/71): more attack phrasings count as combat, so they roll. This is a bug fix with no flag (the goblin fight with no roll). Merged 2026-10-08 as `8bf10d3`.
 
@@ -20,7 +20,7 @@ In the [Jev baseline](analysis-jev-baseline-2026-10-07.md), players try to leave
 
 ## Places
 
-The base pack keeps its five places: Valley Inn, Market Square, Mine workings, the Cut above the nest (a checkpoint) and the Orc nest. `INN_WORLD` adds five more. Every new place is one or two exits from the inn, so a 10–12 turn session can reach them.
+The base pack keeps its five places: Valley Inn, Market Square, Mine workings, the Cut above the nest (a checkpoint) and the Orc nest. The `inn_world` feature adds five more. Every new place is one or two exits from the inn, so a 10–12 turn session can reach them.
 
 ```
                  herb_cottage   smithy
@@ -112,7 +112,7 @@ Each stage fires once, even when a long wait or sleep passes several of them. Th
 ## How it is built
 
 - **Pack extensions:** `priv/adventures/tin_valley/extensions/<name>/` holds `world/`, `npcs/`, `fronts/` and an optional `extension.json`. The extension's new exits are added to base places in both directions, and it can append hooks to base NPCs. `Pack.load/3` merges an extension only when its feature is on for the session.
-- **Features are fixed per session:** when a session is created, its features (`inn_world`, `antagonist`) are written into `world_state["features"]` from the env flags. Turning a flag on or off changes new sessions only, the same way `variant` works.
+- **Features are fixed per session:** when a session is created, its features (`inn_world`, `antagonist`) are written into `world_state["features"]`: `inn_world` always (its flag was retired on 3 Dec 2026), `antagonist` from its env flag. Changing what new sessions get never changes an old session, the same way `variant` works; a session created before the key existed has no features and keeps the base pack.
 - **Fronts (PR C), generic additions:**
   - clock `stages` (the value at which a stage fires, its public fact, and which people move where);
   - generic pack moves (public fact, memory, move people, set status);
@@ -126,15 +126,14 @@ These are env vars, read when a session is created. They are not secrets: they g
 
 | Flag | Default | Production (`tales-forge`) | Playtest (`tales-forge-playtest`) | What it does |
 | --- | --- | --- | --- | --- |
-| `INN_WORLD` | off | off (checked 2026-10-08) | on (in `fly.playtest.toml` since #72; checked on release v59) | Adds the five places and four people above to new Tin Valley sessions |
-| `WORLD_ANTAGONIST` | off | off (checked 2026-10-08) | on (in `fly.playtest.toml` since #73; checked on release v59) | Adds the Tinjacks front and Rusk, Cobb and Pip; it needs `INN_WORLD` (it is ignored without it) |
+| `WORLD_ANTAGONIST` | off | off (checked 2026-10-08) | on (in `fly.playtest.toml` since #73; checked on release v59) | Adds the Tinjacks front and Rusk, Cobb and Pip; it needs the `inn_world` feature (it is ignored without it) |
 
 Existing flags are unchanged: `WORLD_AGENTS` is off on both apps, and `NPC_REACTIONS` is on on playtest and off on production ([Fly secrets](fly-secrets.md)).
 
 ## Cost per turn
 
 - **PR A:** no new call type. Moves phrased as a plan ("I'll head to the square at first light") now go to the Tier 1 intent call, about 6–7% of turns in the replay, at about $0.0003–0.0005 and 0.5–3 s each.
-- **`INN_WORLD`:** no LLM calls. The prompt grows only when new people are present, by a few lines.
+- **The `inn_world` feature:** no LLM calls. The prompt grows only when new people are present, by a few lines.
 - **`WORLD_ANTAGONIST`:** no LLM calls (the front is Elixir). When Rusk and Cobb are present on playtest, `NPC_REACTIONS` makes up to 2 extra Jev calls (~$0.00004 each). Perceived facts add 1–3 lines to the per-turn prompt.
 
 ## Open questions

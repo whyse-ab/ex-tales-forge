@@ -198,15 +198,6 @@ defmodule TalesForge.Game.TurnSelfCheckTest do
 
   describe "a whole turn" do
     setup do
-      previous = System.get_env("INN_WORLD")
-      System.put_env("INN_WORLD", "on")
-
-      on_exit(fn ->
-        if previous,
-          do: System.put_env("INN_WORLD", previous),
-          else: System.delete_env("INN_WORLD")
-      end)
-
       {:ok, session} = GameSessions.create_session(%{name: "Self", adventure_id: "tin_valley"})
       {:ok, session: GameSessions.get_session!(session.id)}
     end

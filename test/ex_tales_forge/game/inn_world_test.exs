@@ -1,8 +1,8 @@
 defmodule TalesForge.Game.InnWorldTest do
   @moduledoc """
-  INN_WORLD: the places and people around the Valley Inn (ex-tales-forge
-  `docs/design-tin-valley-world.md`), loaded as a pack extension for sessions
-  created with the flag on.
+  The inn world: the places and people around the Valley Inn (ex-tales-forge
+  `docs/design-tin-valley-world.md`), loaded as a pack extension for every new
+  Tin Valley session (and not for a session made before the feature existed).
   """
   use TalesForge.DataCase, async: false
   alias TalesForge.GameCharacter.Rows
@@ -19,7 +19,7 @@ defmodule TalesForge.Game.InnWorldTest do
 
   setup do
     previous =
-      for key <- ~w(INN_WORLD WORLD_ANTAGONIST HIERARCHICAL_LOCATIONS),
+      for key <- ~w(WORLD_ANTAGONIST HIERARCHICAL_LOCATIONS),
           into: %{},
           do: {key, System.get_env(key)}
 
@@ -32,32 +32,25 @@ defmodule TalesForge.Game.InnWorldTest do
     # These tests read the world without the place tree (default on).
     System.put_env("HIERARCHICAL_LOCATIONS", "off")
 
-    # These cases start from the off path; the default is now on.
-    System.put_env("INN_WORLD", "off")
+    # These cases start without the antagonist; the default is now on.
     System.put_env("WORLD_ANTAGONIST", "off")
     :ok
   end
 
   describe "Features" do
-    test "new sessions take the flags" do
-      assert Features.for_new_session() == []
-
-      System.put_env("INN_WORLD", "on")
+    test "new sessions always get the inn world; the antagonist takes its flag" do
       assert Features.for_new_session() == ["inn_world"]
 
       System.put_env("WORLD_ANTAGONIST", "on")
       assert Features.for_new_session() == ["inn_world", "antagonist"]
-
-      System.put_env("INN_WORLD", "off")
-      assert Features.for_new_session() == [], "the antagonist needs the inn world"
     end
 
     test "hierarchical locations are on by default; HIERARCHICAL_LOCATIONS=off turns them off" do
       System.delete_env("HIERARCHICAL_LOCATIONS")
-      assert Features.for_new_session() == ["hierarchical_locations"]
+      assert Features.for_new_session() == ["inn_world", "hierarchical_locations"]
 
       System.put_env("HIERARCHICAL_LOCATIONS", "off")
-      assert Features.for_new_session() == []
+      assert Features.for_new_session() == ["inn_world"]
     end
 
     test "on?/2 reads the session's features" do
@@ -121,8 +114,7 @@ defmodule TalesForge.Game.InnWorldTest do
   end
 
   describe "sessions" do
-    test "INN_WORLD=on: the session records the feature and seeds the new people" do
-      System.put_env("INN_WORLD", "on")
+    test "a new session records the feature and seeds the new people" do
       {:ok, session} = GameSessions.create_session(%{adventure_id: "tin_valley"})
 
       assert session.world_state["features"] == ["inn_world"]
@@ -132,16 +124,20 @@ defmodule TalesForge.Game.InnWorldTest do
       assert npc_ids == Enum.sort(~w(guild_steward innkeep prospector) ++ @new_people)
     end
 
-    test "INN_WORLD off: unchanged world_state, three people" do
-      {:ok, session} = GameSessions.create_session(%{adventure_id: "tin_valley"})
+    test "a session made before the feature existed (no features key) keeps the base world" do
+      old = old_session()
 
-      refute Map.has_key?(session.world_state, "features")
-      assert map_size(session.world_state["locations"]) == 5
-      assert length(Rows.list(session.id)) == 3
+      refute Map.has_key?(old.world_state, "features")
+      assert map_size(old.world_state["locations"]) == 5
+      assert length(Rows.list(old.id)) == 3
+
+      assert {:ok, _} = GameSessions.submit_message(old.id, "I walk out to the inn yard.")
+      world = Repo.get!(GameSession, old.id).world_state
+      refute world["location_id"] == "inn_yard"
+      refute Map.has_key?(world, "features")
     end
 
     test "walking into the yard finds Tam and Mags there, and Brenna stays at the inn" do
-      System.put_env("INN_WORLD", "on")
       {:ok, session} = GameSessions.create_session(%{adventure_id: "tin_valley"})
 
       assert {:ok, _} = GameSessions.submit_message(session.id, "I walk out to the inn yard.")
@@ -150,5 +146,29 @@ defmodule TalesForge.Game.InnWorldTest do
       assert world["location_id"] == "inn_yard"
       assert Enum.sort(world["present_npcs"]) == ["drover", "stable_lad"]
     end
+  end
+
+  # What a Tin Valley session looked like before `inn_world` was always on:
+  # the base pack's world and no "features" key (built as `create_session/1`
+  # builds a session, with `Pack.materialize/2` given no features).
+  defp old_session do
+    {:ok, made} = GameSessions.create_session(%{adventure_id: "tin_valley"})
+
+    world =
+      "tin_valley"
+      |> Pack.materialize([])
+      |> Map.merge(Map.take(made.world_state, ["game_system", "character"]))
+
+    {:ok, session} =
+      %GameSession{}
+      |> GameSession.changeset(%{name: "Old", status: "active", world_state: world})
+      |> Repo.insert()
+
+    :ok = TalesForge.GameCharacter.Seeding.seed_session(session)
+    :ok = TalesForge.Fronts.seed_session(session)
+    {:ok, session} = TalesForge.GameCharacter.Roster.refresh_session_world_state(session)
+    :ok = TalesForge.GameCharacter.Store.seed_session(session, %{})
+    {:ok, _} = GameSessions.ensure_scene(session)
+    session
   end
 end

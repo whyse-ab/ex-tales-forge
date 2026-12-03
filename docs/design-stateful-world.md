@@ -199,7 +199,7 @@ The rules and Jev decide what happened, and that is saved first. The GM only tel
 
 ## 10. Migration: small PRs, each behind a flag
 
-The flag is `WORLD_STATE=off|shadow|on`. Like `INN_WORLD`, it is read when a session is created and stored in `world_state["features"]`. Each code PR needs Fredrik's OK.
+The flag is `WORLD_STATE=off|shadow|on`. Like the world features, it is read when a session is created and stored in `world_state["features"]`. Each code PR needs Fredrik's OK.
 
 0. **First: Jev intent PR 2** (the Jev intent call wired in behind `INTENT_JEV`, [intent design §9](design-jev-intent.md#9-pr-sequence-each-needs-fredriks-ok)). The world-state work starts after it lands.
 1. **Pure state and consequences, in shadow (the first `WORLD_STATE` PR).**

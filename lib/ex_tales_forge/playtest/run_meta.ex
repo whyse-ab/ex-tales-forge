@@ -47,7 +47,7 @@ defmodule TalesForge.Playtest.RunMeta do
 
   - `npc_reactions`, `world_agents`: `"on"` / `"off"` (the env switches);
   - `inn_world`, `world_antagonist`: `"on"` / `"off"`, the session's world
-    features (`INN_WORLD`, `WORLD_ANTAGONIST`; `TalesForge.Game.Features`).
+    features (`TalesForge.Game.Features`).
     Taken from the session, not the env, because they are fixed when the
     session is created;
   - `intent_jev`: the session's Jev intent mode (`world_state["intent_jev"]`),

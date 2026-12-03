@@ -22,10 +22,14 @@ defmodule TalesForge.GameCharacter.StoreTest do
       chars = Store.list_for_session(session.id)
 
       assert Enum.map(chars, &{&1.slug, &1.controller}) == [
+               {"drover", "gm"},
                {"elara_voss", "player"},
                {"guild_steward", "gm"},
+               {"herb_wife", "gm"},
                {"innkeep", "gm"},
-               {"prospector", "gm"}
+               {"prospector", "gm"},
+               {"smith", "gm"},
+               {"stable_lad", "gm"}
              ]
 
       elara = Store.get_by_slug(session.id, "elara_voss")
@@ -124,7 +128,7 @@ defmodule TalesForge.GameCharacter.StoreTest do
     test "seeding again is a no-op" do
       session = create(%{adventure_id: "tin_valley"})
       assert :ok = Store.seed_session(session)
-      assert length(Store.list_for_session(session.id)) == 4
+      assert length(Store.list_for_session(session.id)) == 8
     end
 
     test "the session's character map is the pack sheet without levers" do

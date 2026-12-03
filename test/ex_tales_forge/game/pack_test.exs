@@ -31,6 +31,7 @@ defmodule TalesForge.Game.PackTest do
       assert "orc_nest" in pack.locations["orc_approach"]["exits"]
 
       npc_ids = Enum.map(pack.npcs, & &1["id"]) |> Enum.sort()
+
       assert npc_ids == ["guild_steward", "innkeep", "prospector"]
 
       by_npc = Map.new(pack.npcs, &{&1["id"], &1})
@@ -154,7 +155,7 @@ defmodule TalesForge.Game.PackTest do
       assert world["character"]["skills"] == elara["skills"]
 
       npc_ids = session.id |> Rows.list() |> Enum.map(& &1.npc_id)
-      assert npc_ids == ["guild_steward", "innkeep", "prospector"]
+      assert npc_ids == ~w(drover guild_steward herb_wife innkeep prospector smith stable_lad)
       assert world["present_npcs"] == ["innkeep"]
 
       brenna = Rows.get(session.id, "innkeep")

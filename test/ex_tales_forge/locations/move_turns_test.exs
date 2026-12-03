@@ -27,12 +27,12 @@ defmodule TalesForge.Locations.MoveTurnsTest do
   doctest TalesForge.Game.Turn.NarratedArrival
 
   setup do
-    for flag <- ~w(TURN_APPLY_OUTCOMES INN_WORLD WORLD_ANTAGONIST),
+    for flag <- ~w(TURN_APPLY_OUTCOMES WORLD_ANTAGONIST),
         do: System.put_env(flag, "on")
 
     on_exit(fn ->
       for flag <-
-            ~w(TURN_APPLY_OUTCOMES INN_WORLD WORLD_ANTAGONIST LLM_PROVIDER XAI_API_KEY),
+            ~w(TURN_APPLY_OUTCOMES WORLD_ANTAGONIST LLM_PROVIDER XAI_API_KEY),
           do: System.delete_env(flag)
     end)
 

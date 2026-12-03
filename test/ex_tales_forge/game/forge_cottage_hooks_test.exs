@@ -1,6 +1,6 @@
 defmodule TalesForge.Game.ForgeCottageHooksTest do
   @moduledoc """
-  INN_WORLD: rumours and hooks pull players toward Brask's forge and Maude's
+  The inn world: rumours and hooks pull players toward Brask's forge and Maude's
   cottage (decision 2026-10-08 "The forge and Maude's cottage pull players in
   through rumours and hooks"). Hilde and Maude carry a rumour each that is
   heard at the inn, in the yard and in the square; Brenna and Tam send people
@@ -20,7 +20,7 @@ defmodule TalesForge.Game.ForgeCottageHooksTest do
 
   setup do
     previous =
-      for key <- ~w(INN_WORLD WORLD_ANTAGONIST), into: %{}, do: {key, System.get_env(key)}
+      for key <- ~w(WORLD_ANTAGONIST), into: %{}, do: {key, System.get_env(key)}
 
     on_exit(fn ->
       for {key, value} <- previous do
@@ -28,8 +28,7 @@ defmodule TalesForge.Game.ForgeCottageHooksTest do
       end
     end)
 
-    # These cases start from the off path; the default is now on.
-    System.put_env("INN_WORLD", "off")
+    # These cases start without the antagonist; the default is now on.
     System.put_env("WORLD_ANTAGONIST", "off")
     :ok
   end
@@ -90,8 +89,7 @@ defmodule TalesForge.Game.ForgeCottageHooksTest do
   end
 
   describe "sessions" do
-    test "with INN_WORLD the first GM turn hears both rumours and Brenna's new hooks" do
-      System.put_env("INN_WORLD", "on")
+    test "the first GM turn hears both rumours and Brenna's new hooks" do
       {:ok, session} = GameSessions.create_session(%{adventure_id: "tin_valley"})
 
       assert {:ok, _} = GameSessions.submit_message(session.id, "I look around the common room.")
