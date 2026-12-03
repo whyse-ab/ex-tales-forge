@@ -47,6 +47,8 @@
   --ms-font-label: "Cormorant SC", "EB Garamond", ui-serif, Georgia, serif;
   --ms-body-size: 1.0625rem; /* 17px, the phone floor */
   --ms-tap: 2.75rem; /* 44px */
+  /* Phone: how tall the open sheet panel is, and how much the story shortens. */
+  --ms-sheet-open: 40dvh;
 
   --ms-vellum: #efe4c9;
   --ms-parchment: radial-gradient(ellipse at 50% 45%, #f4ead2 35%, #d9c6a0 100%);
@@ -415,16 +417,20 @@
     display: none;
   }
 
+  /* Height, not just max-height: the story is shortened by this same
+     --ms-sheet-open, so a short Bookmarks list must still fill the reserved
+     space or a gap opens between Write and the sheet. */
   .ui-manuscript #play-sheet.is-open [role="tabpanel"]:not([hidden]) {
     order: 0;
     overflow-y: auto;
-    max-height: 40dvh;
+    height: var(--ms-sheet-open);
+    max-height: var(--ms-sheet-open);
   }
 
   /* When the sheet is open, shorten the story so Write rides up above it. */
   .ui-manuscript:has(#play-sheet.is-open) #story-column {
     height: calc(
-      100dvh - 8rem - var(--ms-tap) - 40dvh - env(safe-area-inset-top) -
+      100dvh - 8rem - var(--ms-tap) - var(--ms-sheet-open) - env(safe-area-inset-top) -
         env(safe-area-inset-bottom)
     );
   }
@@ -464,12 +470,53 @@
      layered !important beats unlayered !important. */
   .ui-manuscript #play-sheet [role="tabpanel"],
   .ui-manuscript #play-sheet [role="tabpanel"][hidden] {
-    flex: none;
     min-height: 0;
+    overflow: hidden;
   }
 
-  .ui-manuscript #play-sheet-panel-visuals {
+  /* These ids beat `#play-sheet [role=tabpanel] { min-height: 0 }`, which
+     is more specific than a single #id and was crushing Character to 56px. */
+  /* Visuals is as tall as its content (the scene plate and everyone present),
+     and only shrinks if Visuals + a minimum Character + Bookmarks would
+     overflow the column. */
+  .ui-manuscript #play-sheet #play-sheet-panel-visuals {
     order: -1;
+    flex: 0 1 auto;
+  }
+
+  .ui-manuscript #play-sheet #play-sheet-panel-visuals > .play-panel {
+    overflow-y: auto;
+  }
+
+  /* Character takes what is left (at least 8rem), scrolls inside, and fades
+     at the bottom so it is clear there is more. Bookmarks stays at the foot,
+     above the fold. */
+  .ui-manuscript #play-sheet #play-sheet-panel-character {
+    flex: 1 1 0;
+    min-height: 8rem;
+    position: relative;
+  }
+
+  .ui-manuscript #play-sheet #play-sheet-panel-character > .play-panel {
+    overflow-y: auto;
+  }
+
+  .ui-manuscript #play-sheet #play-sheet-panel-character > .play-panel::after {
+    content: "";
+    position: sticky;
+    bottom: 0;
+    display: block;
+    height: 1.75rem;
+    margin-top: -1.75rem;
+    pointer-events: none;
+    background: linear-gradient(to bottom, transparent, var(--paper-panel));
+  }
+
+  /* Bookmarks keeps its natural height, capped so a long list cannot push it
+     off the fold; the list then scrolls inside. */
+  .ui-manuscript #play-sheet #play-sheet-panel-bookmarks {
+    flex: 0 0 auto;
+    max-height: 18rem;
   }
 
   .ui-manuscript #play-sheet [role="tabpanel"] > .play-panel {
@@ -477,15 +524,12 @@
     min-height: 0;
   }
 
-  /* Slice 6: every panel is as tall as its content, so Present is never cut
-     off mid-card; when they do not all fit, the column scrolls. A long list
-     of bookmarks scrolls inside its own panel. */
-  .ui-manuscript #play-sheet {
+  .ui-manuscript #play-sheet-panel-bookmarks .play-panel > div:last-child {
     overflow-y: auto;
   }
 
-  .ui-manuscript #bookmarks-panel > div:last-child {
-    max-height: 18rem;
+  .ui-manuscript #play-sheet {
+    overflow: hidden;
   }
 }
 
@@ -535,7 +579,8 @@
 
 /* The scene plate is a short banner in the sheet, so the people stay in view. */
 .ui-manuscript #play-sheet .aspect-video {
-  aspect-ratio: 3 / 1;
+  /* 6 / 1: short enough that Present, an 8rem Character and Bookmarks all fit at 1440x900. */
+  aspect-ratio: 6 / 1;
 }
 
 /* Slice 6, bookmarks: a mark under each GM passage and the Bookmarks tab. */

@@ -48,12 +48,19 @@ export const StoryScroll = {
     }
     window.addEventListener("resize", this.onResize)
     if (window.visualViewport) window.visualViewport.addEventListener("resize", this.onResize)
+
+    // BookmarkJump dispatches this before it closes the phone sheet. Closing
+    // the sheet resizes the story box; if follow were still true, onResize
+    // would snap the story back to the end and the jump would be lost.
+    this.onHold = () => { this.follow = false }
+    this.el.addEventListener("ms:hold-follow", this.onHold)
   },
   destroyed() {
     if (this.observer) this.observer.disconnect()
     if (this.resizer) this.resizer.disconnect()
     window.removeEventListener("resize", this.onResize)
     if (window.visualViewport) window.visualViewport.removeEventListener("resize", this.onResize)
+    this.el.removeEventListener("ms:hold-follow", this.onHold)
     if (this.button) this.button.removeEventListener("click", this.onButton)
   },
   gap() {

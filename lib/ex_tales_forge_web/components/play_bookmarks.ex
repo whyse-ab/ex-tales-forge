@@ -70,6 +70,11 @@ defmodule TalesForgeWeb.PlayBookmarks do
       export default {
         mounted() {
           this.handleEvent("ms:jump", ({ id }) => {
+            // Clear StoryScroll.follow first (ms:hold-follow on #story-scroll).
+            // Closing the sheet resizes the story box; a still-true follow
+            // would snap it back to the end (story_scroll.js onResize).
+            const story = document.getElementById("story-scroll")
+            if (story) story.dispatchEvent(new CustomEvent("ms:hold-follow"))
             const sheet = document.getElementById("play-sheet")
             if (sheet) sheet.dispatchEvent(new CustomEvent("ms:close-sheet"))
             requestAnimationFrame(() => {
