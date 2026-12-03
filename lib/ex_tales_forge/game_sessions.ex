@@ -13,6 +13,7 @@ defmodule TalesForge.GameSessions do
 
   alias TalesForge.AICalls.{Steps, Tags}
   alias TalesForge.Fronts
+  alias TalesForge.Game.Adventures
   alias TalesForge.Game.Context
   alias TalesForge.Game.Features
   alias TalesForge.Game.Intent
@@ -109,7 +110,7 @@ defmodule TalesForge.GameSessions do
 
   defp session_attrs(attrs, world, character_opts) do
     %{
-      name: default_session_name(adventure_id_from(attrs)),
+      name: Adventures.title(adventure_id_from(attrs)),
       status: "active",
       world_state: world
     }
@@ -147,9 +148,6 @@ defmodule TalesForge.GameSessions do
   defp adventure_id_from(attrs) do
     Map.get(attrs, :adventure_id) || Map.get(attrs, "adventure_id") || "crossroads_ledger"
   end
-
-  defp default_session_name("tin_valley"), do: "Tin Valley"
-  defp default_session_name(_), do: "Crossroads Hamlet"
 
   # Dual path: complete packs fail-fast via Pack; Crossroads keeps today's seed.
   # The session's world features (INN_WORLD, WORLD_ANTAGONIST) are read here,

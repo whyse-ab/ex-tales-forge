@@ -23,10 +23,10 @@ defmodule TalesForgeWeb.CreateCharacterLive do
   alias TalesForge.CharacterCreation, as: CC
   alias TalesForge.CharacterCreation.FromText
   alias TalesForge.CharacterDrafts
+  alias TalesForge.Game.Adventures
   alias TalesForge.GameSessions
   alias TalesForgeWeb.CreateCharacterLive.Raise
 
-  @adventures %{"tin_valley" => "Tin Valley", "crossroads_ledger" => "Crossroads Hamlet"}
   @steps [{"origin", "Race & class"}, {"stats", "Stats"}, {"skills", "Skills"}, {"name", "Name"}]
   @models [
     {"point_buy", "Point buy", "Spend 75 points on your stats, 3 to 18 for each stat."},
@@ -45,14 +45,10 @@ defmodule TalesForgeWeb.CreateCharacterLive do
     {"CHA", "Charisma"}
   ]
 
-  @doc "Adventures a character can be created for, id to display name."
-  @spec adventures() :: %{String.t() => String.t()}
-  def adventures, do: @adventures
-
   @impl true
   def mount(%{"adventure" => adventure}, _session, socket) do
-    case Map.fetch(@adventures, adventure) do
-      {:ok, adventure_name} ->
+    case Adventures.fetch(adventure) do
+      {:ok, %{title: adventure_name}} ->
         owner = socket.assigns[:admin_github_login] || socket.assigns[:admin_email]
         draft = (owner && CharacterDrafts.get(owner, adventure)) || CC.new(adventure)
 

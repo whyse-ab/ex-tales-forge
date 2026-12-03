@@ -4,6 +4,9 @@ name: Crossroads Ledger
 starting_location_id: weary_pilgrim
 initial_present_npc_ids: [marta_kellen]
 unskilled_wage_copper_per_hour: 3
+title: Crossroads Hamlet
+blurb: A missing ledger at a roadside inn.
+home_order: 2
 ---
 
 # Crossroads Ledger

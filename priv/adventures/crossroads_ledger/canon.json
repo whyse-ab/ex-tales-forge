@@ -1,0 +1,134 @@
+{
+  "_doc": "Who a player may be in this adventure: the peoples, classes and past occupations (origins) the world allows. Ids are the labels in priv/characters/defaults.json (and this pack's character_defaults.json); a bad id fails TalesForge.Game.WorldCanon.load/1. Blurbs are player-facing, with no game numbers.",
+  "peoples": [
+    {
+      "id": "human",
+      "label": "Human",
+      "blurb": "Versatile and resilient; humans adapt quickly, thriving on trial and error."
+    },
+    {
+      "id": "dwarf",
+      "label": "Dwarf",
+      "blurb": "Sturdy craftsfolk who endure harsh conditions."
+    },
+    {
+      "id": "elf",
+      "label": "Elf",
+      "blurb": "Graceful, long-lived and attuned to nature and magic."
+    },
+    {
+      "id": "gnome",
+      "label": "Gnome",
+      "blurb": "Curious tinkerers who treat failures as experiments."
+    },
+    {
+      "id": "half_elf",
+      "label": "Half-elf",
+      "blurb": "Bridging two worlds, with human adaptability and elven grace."
+    },
+    {
+      "id": "halfling",
+      "label": "Halfling",
+      "blurb": "Cheerful, social and lucky in danger."
+    }
+  ],
+  "classes": [
+    {
+      "id": "none",
+      "label": "No class",
+      "blurb": "No trade of arms or magic: your past and your choices speak for you."
+    },
+    {
+      "id": "cleric",
+      "label": "Cleric",
+      "blurb": "A voice of faith: insight, persuasion and old stories."
+    },
+    {
+      "id": "druid",
+      "label": "Druid",
+      "blurb": "Bound to the land: survival, arcana and tracking."
+    },
+    {
+      "id": "ranger",
+      "label": "Ranger",
+      "blurb": "At home in the wild: bow, tracks and survival."
+    },
+    {
+      "id": "thief",
+      "label": "Thief",
+      "blurb": "Quiet hands and a quick tongue: stealth, locks and lies."
+    },
+    {
+      "id": "warrior",
+      "label": "Warrior",
+      "blurb": "Trained to fight: melee, tactics and a hard stare."
+    },
+    {
+      "id": "wizard",
+      "label": "Wizard",
+      "blurb": "A student of the arcane: arcana, history and insight."
+    }
+  ],
+  "origins": [
+    {
+      "id": "laborer",
+      "label": "Laborer",
+      "blurb": "Hauled, dug and built for a day's wage."
+    },
+    {
+      "id": "innkeep",
+      "label": "Innkeep",
+      "blurb": "Kept an inn: rooms, rumours and regulars."
+    },
+    {
+      "id": "barkeep",
+      "label": "Barkeep",
+      "blurb": "Poured drinks and kept the peace across the bar."
+    },
+    {
+      "id": "merchant",
+      "label": "Merchant",
+      "blurb": "Bought cheap, sold dear and read every buyer."
+    },
+    {
+      "id": "guard",
+      "label": "Guard",
+      "blurb": "Stood watch on a gate, a wall or someone important."
+    },
+    {
+      "id": "soldier",
+      "label": "Soldier",
+      "blurb": "Marched, drilled and fought in someone's war."
+    },
+    {
+      "id": "hunter",
+      "label": "Hunter",
+      "blurb": "Tracked game through the wilds to feed a village."
+    },
+    {
+      "id": "miner",
+      "label": "Miner",
+      "blurb": "Worked the dark seams under the hills."
+    },
+    {
+      "id": "priest",
+      "label": "Priest",
+      "blurb": "Served a temple, its rites and its people."
+    },
+    {
+      "id": "scholar",
+      "label": "Scholar",
+      "blurb": "Studied old books, older languages and stranger lore."
+    },
+    {
+      "id": "thief",
+      "label": "Thief",
+      "blurb": "Lived off locks, pockets and shadows."
+    },
+    {
+      "id": "noble",
+      "label": "Noble",
+      "blurb": "Grew up at court among titles, manners and feuds."
+    }
+  ]
+}

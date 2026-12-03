@@ -7,6 +7,9 @@ situation_lines:
   - You have just pushed through the inn door.
   - Osric Vane wants the nest off the cut so the Guild can take the hill.
 unskilled_wage_copper_per_hour: 3
+title: Tin Valley
+blurb: A mining valley, an orc nest and a guild in a hurry.
+home_order: 1
 ---
 
 # Tin Valley
