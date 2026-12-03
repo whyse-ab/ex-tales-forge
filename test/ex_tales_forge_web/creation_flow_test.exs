@@ -209,6 +209,33 @@ defmodule TalesForgeWeb.CreationFlowTest do
     assert CharacterDrafts.latest("tf-tester", "tin_valley")
   end
 
+  test "when the draft's row is gone (Begin in another tab), the talk goes on in a new draft and the player is told",
+       %{conn: conn} do
+    CreationGmStub.install([CreationGmStub.ask(), CreationGmStub.ask()])
+    {:ok, view, _html} = live(conn, "/new/tin_valley")
+    view |> element("#creation-prologue button") |> render_click()
+    say(view, "I am a human.")
+    gone = Path.basename(assert_patch(view))
+
+    # Another tab began the tale: the row is deleted.
+    :ok = CharacterDrafts.delete("tf-tester", gone)
+    assert Repo.aggregate(StoredDraft, :count) == 0
+
+    say(view, "A scar on my palm.")
+
+    # No crash: a new row, the URL moved to it, both lines kept, a note shown.
+    assert [%StoredDraft{id: fresh}] = Repo.all(StoredDraft)
+    assert fresh != gone
+    assert_patch(view, "/new/tin_valley/#{fresh}")
+    assert has_element?(view, ~s([data-ms-role="player"]), "I am a human.")
+    assert has_element?(view, ~s([data-ms-role="player"]), "A scar on my palm.")
+    assert render(view) =~ "continues as a new draft"
+
+    # A reload of the new URL resumes the new draft.
+    {:ok, _view, html} = live(conn, "/new/tin_valley/#{fresh}")
+    assert html =~ "A scar on my palm."
+  end
+
   describe "the open talk" do
     test "after the core is agreed the quill stays open; detail folds into the slip and paragraph; only Begin ends it",
          %{conn: conn} do

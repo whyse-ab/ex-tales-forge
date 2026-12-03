@@ -25,6 +25,8 @@ defmodule TalesForgeWeb.CreationLive.Flow do
   alias TalesForge.CharacterCreation.Conversation.LLMAdapter
   alias TalesForge.CharacterDrafts
 
+  @new_draft_note "That draft was already used, so your talk continues as a new draft."
+
   @doc "Stores the player's line (if it is a line) and asks the GM in the background."
   @spec say(Socket.t(), String.t()) :: Socket.t()
   def say(socket, text) do
@@ -90,6 +92,8 @@ defmodule TalesForgeWeb.CreationLive.Flow do
   end
 
   # The first save makes the row and moves the URL to it; later saves update it.
+  # If the row is gone (the tale began in another tab), the draft goes into a new
+  # row, the URL moves to it and the player is told.
   defp keep(socket, conversation) do
     %{owner: owner, draft_id: row} = socket.assigns
     draft = %{socket.assigns.draft | conversation: conversation}
@@ -103,8 +107,10 @@ defmodule TalesForgeWeb.CreationLive.Flow do
     |> patch_to_row(row, id)
   end
 
-  defp patch_to_row(socket, nil, id) when is_binary(id),
-    do: push_patch(socket, to: ~p"/new/#{socket.assigns.adventure}/#{id}", replace: true)
+  defp patch_to_row(socket, row, id) when is_binary(id) and row != id do
+    socket = if row, do: put_flash(socket, :info, @new_draft_note), else: socket
+    push_patch(socket, to: ~p"/new/#{socket.assigns.adventure}/#{id}", replace: true)
+  end
 
   defp patch_to_row(socket, _row, _id), do: socket
 
