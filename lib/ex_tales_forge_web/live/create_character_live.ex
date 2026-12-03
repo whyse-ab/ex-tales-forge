@@ -48,7 +48,7 @@ defmodule TalesForgeWeb.CreateCharacterLive do
   @impl true
   def mount(%{"adventure" => adventure}, _session, socket) do
     case Adventures.fetch(adventure) do
-      {:ok, %{title: adventure_name}} ->
+      {:ok, %Adventures{title: adventure_name}} ->
         owner = socket.assigns[:admin_github_login] || socket.assigns[:admin_email]
         draft = (owner && CharacterDrafts.get(owner, adventure)) || CC.new(adventure)
 

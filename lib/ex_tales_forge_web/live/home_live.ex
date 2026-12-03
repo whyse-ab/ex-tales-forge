@@ -28,7 +28,7 @@ defmodule TalesForgeWeb.HomeLive do
   end
 
   defp start_session(socket, adventure) do
-    %{id: adventure_id, title: name} = Adventures.fetch_or_default(adventure)
+    %Adventures{id: adventure_id, title: name} = Adventures.fetch_or_default(adventure)
 
     case GameSessions.create_session(%{name: name, adventure_id: adventure_id}) do
       {:ok, session} ->
@@ -54,7 +54,7 @@ defmodule TalesForgeWeb.HomeLive do
       <section class="space-y-3">
         <h2 class="play-label">New game</h2>
         <div
-          :for={%{id: adventure, title: title, blurb: blurb} <- @adventures}
+          :for={%Adventures{id: adventure, title: title, blurb: blurb} <- @adventures}
           id={"new-#{adventure}"}
           class="play-panel flex flex-col gap-3 rounded-lg px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
         >

@@ -32,7 +32,7 @@ defmodule TalesForge.Game.WorldCanonTest do
 
   describe "every shipped pack" do
     # A bad id in a canon.json fails here, in CI, and never at request time.
-    for %{id: id} <- Adventures.list() do
+    for %Adventures{id: id} <- Adventures.list() do
       test "#{id} loads, and offers what the creation screen offers today" do
         id = unquote(id)
         canon = WorldCanon.load(id)
@@ -46,7 +46,7 @@ defmodule TalesForge.Game.WorldCanonTest do
     end
 
     test "blurbs are prose for the player: no game numbers" do
-      for %{id: id} <- Adventures.list(),
+      for %Adventures{id: id} <- Adventures.list(),
           kind <- [:peoples, :classes, :origins],
           entry <- Map.fetch!(WorldCanon.load(id), kind) do
         refute entry.blurb =~ ~r/[+-]\d/, "#{id} #{entry.id}: #{entry.blurb}"
@@ -57,8 +57,10 @@ defmodule TalesForge.Game.WorldCanonTest do
   test "load/1 returns entries for a valid canon" do
     canon = valid() |> install() |> WorldCanon.load()
 
-    assert [%WorldCanon.Entry{id: "human", label: "Human", blurb: "A blurb."}, %{id: "elf"}] =
-             canon.peoples
+    assert [
+             %WorldCanon.Entry{id: "human", label: "Human", blurb: "A blurb."},
+             %WorldCanon.Entry{id: "elf"}
+           ] = canon.peoples
 
     assert Enum.map(canon.origins, & &1.id) == ["miner"]
   end
