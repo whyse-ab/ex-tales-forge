@@ -361,7 +361,7 @@ defmodule TalesForge.IntentJevTest do
         )
       end)
 
-      session = session("on")
+      session = session()
       log = play(session, line)
 
       assert %{"path" => "fallback", "reason" => "http_error"} = intent_row(session.id).meta
