@@ -42,6 +42,14 @@ member `tf-tester`. The check prints a JSON report and saves screenshots as
   parks the steps that no longer fit. The parked row shows its reason and a
   44px Discard, with no sideways scroll, on the phone (also with the keyboard
   open) and the laptop.
+- Slice 7: a second window renames the character, then a rival
+  (`TalesForge.RivalWriter`, switched on by the file `<cookie-file>.rival`)
+  keeps saving the draft, so the page's line cannot be written even after it
+  is made again twice. The typed words stay in the line box, the toast says
+  "Not saved: this draft changed in another window … Your words are back in
+  the box.", the page shows the other window's name, and the GM is not asked.
+  With the rival gone, Write sends the same words and they land. Phone and
+  laptop (`<prefix>-phone-unsaved.png`, `<prefix>-laptop-unsaved.png`).
 
 ## WebKit on a box without root
 

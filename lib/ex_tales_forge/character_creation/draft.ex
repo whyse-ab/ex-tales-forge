@@ -61,7 +61,7 @@ defmodule TalesForge.CharacterCreation.Draft do
             skills: %{},
             edited: MapSet.new(),
             conversation: nil,
-            adjustments: %{stats: %{}, ocean: %{}},
+            adjustments: %TalesForge.CharacterCreation.Adjustments.Net{},
             parts: %{},
             reasked: nil
 

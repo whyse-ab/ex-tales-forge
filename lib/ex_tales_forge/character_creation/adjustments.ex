@@ -33,7 +33,7 @@ defmodule TalesForge.CharacterCreation.Adjustments do
           | {:nudge, String.t(), :up | :down}
 
   @typedoc "The net tweaks: stat deltas (summing to zero) and trait offsets, no zero entries."
-  @type t :: %{stats: %{String.t() => integer()}, ocean: %{String.t() => integer()}}
+  @type t :: Net.t()
 
   @typedoc "Why a step is parked."
   @type reason :: :base_low | :base_high | :final_low | :final_high | :ocean_end

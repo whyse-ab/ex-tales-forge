@@ -17,7 +17,7 @@ defmodule TalesForgeWeb.CreationLive.Page do
   alias TalesForge.Game.Adventures
   alias TalesForge.Game.Prologue
   alias TalesForge.Game.WorldCanon
-  alias TalesForgeWeb.CreationLive.Tweaks
+  alias TalesForgeWeb.CreationLive.{Tweaks, Unsaved}
 
   @doc "The assigns of the page for `adventure`, with the draft of `draft_id` when it is set."
   @spec init(Socket.t(), Adventures.t(), String.t() | nil) :: {:ok, Socket.t()} | :error
@@ -62,7 +62,7 @@ defmodule TalesForgeWeb.CreationLive.Page do
     |> assign(:prologue, with({:ok, page} <- prologue, do: page, else: (:none -> nil)))
     |> assign(:stage, stage(prologue, conversation))
     |> assign(:canon, WorldCanon.load(id))
-    |> assign(:editing, nil)
+    |> Unsaved.open(nil, nil)
     |> assign(:thinking, false)
     |> assign(:asked, 0)
     |> assign(:line, "")

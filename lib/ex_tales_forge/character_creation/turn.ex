@@ -12,11 +12,11 @@ defmodule TalesForge.CharacterCreation.Turn do
      one the player set.
   """
 
-  alias TalesForge.CharacterCreation.{Conversation, Parts, Read}
+  alias TalesForge.CharacterCreation.{Conversation, Draft, Parts, Read}
   alias TalesForge.Game.WorldCanon
 
   @doc "The draft with the player's `line` stored and its parts written, or the reason it was not."
-  @spec said(map(), String.t()) :: {:ok, map()} | {:error, :empty}
+  @spec said(Draft.t(), String.t()) :: {:ok, Draft.t()} | {:error, :empty}
   def said(draft, line) do
     talk = draft.conversation || Conversation.new(draft.adventure_id)
 
@@ -28,7 +28,7 @@ defmodule TalesForge.CharacterCreation.Turn do
   end
 
   @doc "The draft after the GM's answer to the last line. Options as `Conversation.reply/2`."
-  @spec answer(map(), keyword()) :: map()
+  @spec answer(Draft.t(), keyword()) :: Draft.t()
   def answer(draft, opts) do
     canon = WorldCanon.load(draft.adventure_id)
     talk = draft.conversation

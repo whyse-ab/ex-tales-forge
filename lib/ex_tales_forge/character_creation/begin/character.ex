@@ -6,10 +6,10 @@ defmodule TalesForge.CharacterCreation.Begin.Character do
   the page and the talk leave (`TalesForge.CharacterCreation.Story`).
   """
 
-  alias TalesForge.CharacterCreation.{Derive, LiveSheet, Parts, Story}
+  alias TalesForge.CharacterCreation.{Derive, Draft, LiveSheet, Parts, Story}
 
   @doc "The character for `draft`, or `{:error, :not_ready}` before its parts are ready."
-  @spec build(map()) :: {:ok, map()} | {:error, term()}
+  @spec build(Draft.t()) :: {:ok, map()} | {:error, term()}
   def build(%{conversation: %{} = talk, parts: parts} = draft) do
     with true <- Parts.ready?(parts) || {:error, :not_ready},
          {:ok, sheet} <- Derive.character(draft.adventure_id, LiveSheet.picks(draft)) do

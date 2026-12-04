@@ -9,44 +9,46 @@ defmodule TalesForgeWeb.CreationLive.Save do
   """
   require Logger
 
-  alias TalesForge.CharacterCreation.Tweaked
+  alias TalesForge.CharacterCreation.{Draft, Tweaked}
   alias TalesForge.CharacterDrafts
+  alias TalesForgeWeb.CreationLive.Shown
 
   @typedoc "The player's change made again on a fresh draft, or `nil` for a GM answer."
-  @type redo :: (map() -> {:ok, map()} | term()) | nil
+  @type redo :: (Draft.t() -> {:ok, Draft.t()} | term()) | nil
+
+  # How many times the player's change is made again on a fresh row.
+  @redos 2
 
   @doc """
   Saves `draft` for the page's `owner`, `draft_id` and `saved_at`. Returns
   the page's new assigns (the draft, its live numbers and parked tweaks, the
-  talk, the row and its stamp): `{:saved, assigns}`, or `{:fresh, assigns}`
-  with the newer row when the page was behind.
+  talk, the row and its stamp): `{:saved, assigns}`; `{:fresh, assigns}` with
+  the newer row when a GM answer was behind; or `{:unsaved, assigns}` with the
+  newer row when the player's change could not be saved.
   """
-  @spec put(map(), map(), redo()) :: {:saved | :fresh, keyword()}
-  def put(%{owner: owner, draft_id: row, saved_at: seen} = page, draft, redo) do
+  @spec put(map(), Draft.t(), redo()) :: {:saved | :fresh | :unsaved, keyword()}
+  def put(page, draft, redo), do: write(page, draft, redo && {redo, @redos})
+
+  defp write(%{owner: owner, draft_id: row, saved_at: seen} = page, draft, retry) do
     {draft, _sheet, _parked} = settled = Tweaked.settle(draft)
 
     case CharacterDrafts.put({owner, row}, draft, seen) do
       {:ok, id, at} ->
-        {:saved, shown(page, settled) ++ [saved_at: at, draft_id: id, resume_id: nil]}
+        {:saved, Shown.of(page, settled) ++ [saved_at: at, draft_id: id, resume_id: nil]}
 
       {:stale, fresh, at} ->
-        Logger.warning("creation save stale draft=#{row} redo=#{redo != nil}")
-        again(%{page | saved_at: at}, fresh, redo)
+        Logger.warning("creation save stale draft=#{row} redo=#{retry != nil}")
+        again(%{page | saved_at: at}, fresh, retry)
     end
   end
 
-  defp again(page, fresh, redo) do
-    case redo && redo.(fresh) do
-      {:ok, draft} ->
-        put(page, draft, nil)
+  defp again(page, fresh, nil), do: {:fresh, Shown.fresh(page, fresh)}
+  defp again(page, fresh, {_redo, 0}), do: {:unsaved, Shown.fresh(page, fresh)}
 
-      _not_redone ->
-        {:fresh, shown(page, Tweaked.settle(fresh)) ++ [saved_at: page.saved_at]}
+  defp again(page, fresh, {redo, left}) do
+    case redo.(fresh) do
+      {:ok, draft} -> write(page, draft, {redo, left - 1})
+      _refused -> {:unsaved, Shown.fresh(page, fresh)}
     end
-  end
-
-  defp shown(page, {draft, sheet, parked}) do
-    talk = draft.conversation || page.conversation
-    [draft: draft, sheet: sheet, parked: parked, conversation: talk]
   end
 end

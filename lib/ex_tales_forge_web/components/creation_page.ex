@@ -32,6 +32,11 @@ defmodule TalesForgeWeb.CreationPage do
   attr :canon, :map, required: true, doc: "the adventure's `TalesForge.Game.WorldCanon`"
   attr :talk, :map, required: true, doc: "the `TalesForge.CharacterCreation.Conversation`"
   attr :editing, :string, default: nil, doc: "the part being edited in place, or nil"
+
+  attr :edit_text, :string,
+    default: nil,
+    doc: "the player's words for that part when they could not be saved, or nil"
+
   attr :locked, :boolean, default: false, doc: "the tale is beginning"
   attr :sheet, :map, default: nil
   attr :from, :string, default: nil
@@ -73,7 +78,7 @@ defmodule TalesForgeWeb.CreationPage do
         turn={@turn}
       >
         <:edit>
-          <input type="text" name="text" maxlength="40" value={@name} aria-label="Name" />
+          <input type="text" name="text" maxlength="40" value={@edit_text || @name} aria-label="Name" />
         </:edit>
       </.part>
 
@@ -101,7 +106,13 @@ defmodule TalesForgeWeb.CreationPage do
           </button>
         </:chips>
         <:edit>
-          <input type="text" name="text" maxlength="40" value={@pronouns} aria-label="Pronouns" />
+          <input
+            type="text"
+            name="text"
+            maxlength="40"
+            value={@edit_text || @pronouns}
+            aria-label="Pronouns"
+          />
         </:edit>
       </.part>
 
@@ -118,7 +129,11 @@ defmodule TalesForgeWeb.CreationPage do
       >
         <:edit>
           <select name="text" aria-label={label}>
-            <option :for={e <- entries} value={e.id} selected={part && part.value == e.id}>
+            <option
+              :for={e <- entries}
+              value={e.id}
+              selected={(@edit_text || (part && part.value)) == e.id}
+            >
               {e.label}
             </option>
           </select>
@@ -149,7 +164,7 @@ defmodule TalesForgeWeb.CreationPage do
         turn={@turn}
       >
         <:edit>
-          <textarea name="text" maxlength="300" rows="3" aria-label="How they carry themselves">{Parts.value(@parts, "carry")}</textarea>
+          <textarea name="text" maxlength="300" rows="3" aria-label="How they carry themselves">{@edit_text || Parts.value(@parts, "carry")}</textarea>
         </:edit>
         <:extra><CreationSheet.carriage sheet={@sheet} thinking={@locked} /></:extra>
       </.part>
@@ -165,7 +180,7 @@ defmodule TalesForgeWeb.CreationPage do
         turn={@turn}
       >
         <:edit>
-          <textarea name="text" maxlength="300" rows="3" aria-label="Look">{Parts.value(@parts, "look")}</textarea>
+          <textarea name="text" maxlength="300" rows="3" aria-label="Look">{@edit_text || Parts.value(@parts, "look")}</textarea>
         </:edit>
       </.part>
 
@@ -180,7 +195,7 @@ defmodule TalesForgeWeb.CreationPage do
         turn={@turn}
       >
         <:edit>
-          <textarea name="text" maxlength="1200" rows="5" aria-label="Story">{Parts.value(@parts, "paragraph")}</textarea>
+          <textarea name="text" maxlength="1200" rows="5" aria-label="Story">{@edit_text || Parts.value(@parts, "paragraph")}</textarea>
         </:edit>
       </.part>
     </article>

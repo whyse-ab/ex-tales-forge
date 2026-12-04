@@ -43,6 +43,9 @@ defmodule TalesForge.CharacterCreation.PronounsTest do
     test "a line about someone else sets nothing" do
       for line <- [
             "my brother is he/him",
+            "My brother, he/him",
+            "My mentor, they/them, taught me the trade",
+            "I'm a miner, my sister, she/her",
             "my friend uses she/her",
             "Brin's sister is she/her",
             "I think my sister is she/her",

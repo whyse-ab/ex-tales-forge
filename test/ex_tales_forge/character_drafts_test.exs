@@ -2,6 +2,7 @@ defmodule TalesForge.CharacterDraftsTest do
   use TalesForge.DataCase, async: true
 
   alias TalesForge.CharacterCreation, as: CC
+  alias TalesForge.CharacterCreation.Adjustments.Net
   alias TalesForge.CharacterCreation.Conversation
   alias TalesForge.CharacterDrafts
   alias TalesForge.CharacterDrafts.StoredDraft
@@ -188,8 +189,41 @@ defmodule TalesForge.CharacterDraftsTest do
         updated_at: now
       })
 
-    assert {:ok, %{adjustments: %{stats: %{}, ocean: %{"openness" => 1}}}} =
+    assert {:ok, %{adjustments: %Net{stats: %{}, ocean: %{"openness" => 1}}}} =
              CharacterDrafts.fetch("old", row.id, "tin_valley")
+  end
+
+  test "a slice 6 row (the net tweaks as a plain map) opens with the struct" do
+    old = %{new_draft("s6") | adjustments: %{stats: %{"STR" => 1, "CHA" => -1}, ocean: %{}}}
+    {:ok, id} = CharacterDrafts.create("wren", old)
+
+    assert {:ok, %{adjustments: %Net{stats: %{"STR" => 1, "CHA" => -1}}}} =
+             CharacterDrafts.fetch("wren", id, "tin_valley")
+  end
+
+  describe "claim/2 takes the row for the tale that begins, only over the stamp it saw" do
+    test "the row with the stamp is deleted; a newer row is :stale and stays" do
+      {:ok, id, first} = CharacterDrafts.put({"wren", nil}, new_draft("a"), nil)
+      {:ok, ^id, second} = CharacterDrafts.put({"wren", id}, new_draft("b"), first)
+
+      assert CharacterDrafts.claim({"wren", id}, first) == :stale
+      assert {:ok, %{seed_key: "b"}} = CharacterDrafts.fetch("wren", id, "tin_valley")
+
+      assert CharacterDrafts.claim({"other", id}, second) == :ok
+      assert {:ok, _} = CharacterDrafts.fetch("wren", id, "tin_valley")
+
+      assert CharacterDrafts.claim({"wren", id}, second) == :ok
+      assert CharacterDrafts.fetch("wren", id, "tin_valley") == :error
+    end
+
+    test "nothing to take (no owner, no row, a row that is gone) is :ok" do
+      {:ok, id, at} = CharacterDrafts.put({"wren", nil}, new_draft("a"), nil)
+      :ok = CharacterDrafts.delete("wren", id)
+
+      assert CharacterDrafts.claim({nil, nil}, nil) == :ok
+      assert CharacterDrafts.claim({"wren", nil}, nil) == :ok
+      assert CharacterDrafts.claim({"wren", id}, at) == :ok
+    end
   end
 
   describe "put/3 saves only over the version the writer saw" do

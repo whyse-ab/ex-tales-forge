@@ -12,36 +12,36 @@ defmodule TalesForge.CharacterCreation.Begin do
   (`appearance`), Carry (`personality`) and Pronouns parts go into the character
   map next to the sheet (docs/ui-suggestions/2026-12-03-character-creation,
   "Data"). The session is made with `TalesForge.GameSessions.create_session/1`
-  and the stored draft that began it (only that row, by id) is deleted once it
-  exists; the player's other drafts stay.
+  and the stored draft that began it (only that row, by id, and only while it is
+  the version the page saw) is deleted with it; the player's other drafts stay.
   """
 
   require Logger
 
-  alias TalesForge.CharacterCreation.Begin.Character
+  alias TalesForge.CharacterCreation.Begin.{Character, Session}
   alias TalesForge.CharacterCreation.Draft
-  alias TalesForge.CharacterDrafts
-  alias TalesForge.GameSessions
 
   @doc """
   Creates the session for `draft` once its parts are ready (people, class,
   origin and a name; `TalesForge.CharacterCreation.Parts.ready?/1`), whether or
-  not the GM has agreed. `row` is `{owner, draft_id}`, the stored row of the
-  draft (both `nil` when it was never stored). `title` is the adventure's title
+  not the GM has agreed. `row` is `{owner, draft_id, stamp}`: the stored row of
+  the draft and the stamp the page last saw (all `nil` when it was never
+  stored). The row is taken only while it still has that stamp, in the same
+  transaction as the session (`TalesForge.CharacterCreation.Begin.Session`); a
+  row that changed meanwhile makes no session. `title` is the adventure's title
   (the session is named `"<title> · <name>"`). Returns `{:ok, session}`,
-  `{:error, :not_ready}`, or `{:error, reason}`.
+  `{:error, :stale}`, `{:error, :not_ready}`, or `{:error, reason}`.
   """
-  @spec run({String.t() | nil, Ecto.UUID.t() | nil}, Draft.t(), String.t()) ::
+  @spec run({String.t() | nil, Ecto.UUID.t() | nil, DateTime.t() | nil}, Draft.t(), String.t()) ::
           {:ok, struct()} | {:error, term()}
-  def run({owner, draft_id}, %Draft{} = draft, title) do
+  def run(row, %Draft{} = draft, title) do
     with {:ok, character} <- Character.build(draft),
          {:ok, session} <-
-           GameSessions.create_session(%{
+           Session.create(row, %{
              adventure_id: draft.adventure_id,
              name: "#{title} · #{character["name"]}",
              character: character
            }) do
-      CharacterDrafts.delete(owner, draft_id)
       {:ok, session}
     else
       {:error, reason} = error ->

@@ -5,18 +5,18 @@ defmodule TalesForge.CharacterCreation.Tap do
 
   * `add/2` folds the tap into the net tweaks when it holds now (it parks
     nothing new and something is derived);
-  * `discard/3` lets one parked step go, and only a parked one.
+  * `discard/2` lets one parked step go, and only one that is parked on that draft.
 
   Both are pure, so `TalesForgeWeb.CreationLive.Tweaks` can make the same tap
   again on a newer row (`TalesForgeWeb.CreationLive.Save`).
   """
 
-  alias TalesForge.CharacterCreation.{Adjustments, Tweaked}
+  alias TalesForge.CharacterCreation.{Adjustments, Draft, Tweaked}
 
   @dirs %{"up" => :up, "down" => :down}
 
   @doc "The draft with `tweak` added, or `:error` when it does not hold now."
-  @spec add(map(), Adjustments.tweak()) :: {:ok, map()} | :error
+  @spec add(Draft.t(), Adjustments.tweak()) :: {:ok, Draft.t()} | :error
   def add(draft, tweak) do
     {_draft, _sheet, before} = Tweaked.settle(draft)
     tweaked = %{draft | adjustments: Adjustments.add(draft.adjustments, tweak)}
@@ -27,10 +27,12 @@ defmodule TalesForge.CharacterCreation.Tap do
     end
   end
 
-  @doc "The draft without one parked `tweak` (`parked` as the page shows it), or `:error`."
-  @spec discard(map(), [Adjustments.parked()], Adjustments.tweak() | nil) :: {:ok, map()} | :error
-  def discard(draft, parked, tweak) do
-    if Enum.any?(parked, &match?({^tweak, _why}, &1)),
+  @doc "The draft without one parked `tweak` (parked on this draft now), or `:error`."
+  @spec discard(Draft.t(), Adjustments.tweak() | nil) :: {:ok, Draft.t()} | :error
+  def discard(draft, tweak) do
+    {_draft, _sheet, parked} = Tweaked.settle(draft)
+
+    if List.keymember?(parked, tweak, 0),
       do: {:ok, %{draft | adjustments: Adjustments.undo(draft.adjustments, tweak)}},
       else: :error
   end

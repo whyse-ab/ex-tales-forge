@@ -19,12 +19,16 @@ defmodule TalesForge.CharacterDrafts do
   """
 
   alias TalesForge.CharacterCreation.Draft
-  alias TalesForge.CharacterDrafts.{Guarded, Store}
+  alias TalesForge.CharacterDrafts.{Claim, Guarded, Store}
 
   @doc "Saves `draft` in the row `{owner, id}` only while it still has the stamp `seen` (`Guarded.put/3`)."
   @spec put({String.t() | nil, Ecto.UUID.t() | nil}, Draft.t(), Guarded.stamp() | nil) ::
           {:ok, Ecto.UUID.t() | nil, Guarded.stamp() | nil} | {:stale, Draft.t(), Guarded.stamp()}
   defdelegate put(row, draft, seen), to: Guarded
+
+  @doc "Takes the row away for the tale that begins from it, only while it has the stamp `seen` (`Claim.take/2`)."
+  @spec claim({String.t() | nil, Ecto.UUID.t() | nil}, Guarded.stamp() | nil) :: :ok | :stale
+  defdelegate claim(row, seen), to: Claim, as: :take
 
   @doc "Like `fetch/3`, with the row's stamp for `put/3` (`Guarded.fetch/3`)."
   @spec fetch_stamped(String.t(), String.t(), String.t()) ::

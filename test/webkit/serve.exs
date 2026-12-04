@@ -6,6 +6,10 @@
 # It starts the endpoint on 127.0.0.1:<port> with a normal pool (no sandbox),
 # the scripted GM and no Jev key, and writes a signed-in session cookie for
 # the test team member "tf-tester" to <cookie-file>.
+#
+# While the file <cookie-file>.rival exists, a rival window keeps saving the
+# draft (TalesForge.RivalWriter): the creation page's saves are stale, so the
+# check can show what the player sees when a change cannot be saved.
 [port, cookie_file] = System.argv()
 port = String.to_integer(port)
 
@@ -33,6 +37,8 @@ Application.put_env(
 Application.put_env(:ex_tales_forge, :creation_gm_adapter, TalesForge.Webkit.ScriptedGm)
 
 {:ok, _} = Application.ensure_all_started(:ex_tales_forge)
+
+TalesForge.RivalWriter.start(:webkit, enabled: fn -> File.exists?(cookie_file <> ".rival") end)
 
 login = "tf-tester"
 {org, slug} = TalesForge.AdminAuth.GitHub.team()

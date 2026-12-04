@@ -122,6 +122,7 @@ defmodule TalesForgeWeb.CreationLive do
           canon={@canon}
           talk={@conversation}
           editing={@editing}
+          edit_text={@edit_text}
           locked={@beginning}
           sheet={@sheet}
           from={@stat_from}

@@ -5,11 +5,20 @@ defmodule TalesForge.CharacterCreation.Pronouns.Claim do
   self-reference in the same sentence ("I use", "I'm", "my pronouns are",
   "pronouns:", "call me", "go by"), with no one else named in between, or the
   phrase standing alone between commas ("A dwarf, she/her, …"). A sentence
-  about someone else ("my brother is he/him") claims nothing.
+  about someone else ("my brother is he/him", "My brother, he/him") claims
+  nothing.
   """
 
   @self ~r/\b(i\s+use|i'?m|i\s+am|my\s+pronouns|pronouns|call\s+me|go\s+by)\b/iu
-  @other ~r/\b(my|his|her|their|our|your)\s+(?!pronouns\b)\p{L}+\s+(is|uses|goes|prefers)\b|\b(he|she|they)\s+(is|are|uses|use)\b/iu
+  @kin ~w(brother sister sibling mother mom mum father dad parent son daughter child wife husband
+          partner spouse friend cousin uncle aunt nephew niece grandmother grandfather mentor
+          master apprentice rival ally companion lover king queen captain lord lady)
+  @other Regex.compile!(
+           "\\b(my|his|her|their|our|your)\\s+(?!pronouns\\b)\\p{L}+\\s+(is|uses|goes|prefers)\\b" <>
+             "|\\b(he|she|they)\\s+(is|are|uses|use)\\b" <>
+             "|\\b(my|his|her|their|our|your)\\s+(#{Enum.join(@kin, "|")})s?\\b",
+           "iu"
+         )
 
   @doc "The write for the first chip phrase (`phrase`) the line claims, or none."
   @spec read(String.t(), Regex.t()) :: [{String.t(), String.t(), String.t()}]

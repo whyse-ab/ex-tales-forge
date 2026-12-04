@@ -8,13 +8,13 @@ defmodule TalesForge.CharacterCreation.Tweaked do
   """
 
   alias TalesForge.CharacterCreation, as: CC
-  alias TalesForge.CharacterCreation.{Adjustments, Derive, LiveSheet}
+  alias TalesForge.CharacterCreation.{Adjustments, Derive, Draft, LiveSheet}
 
   @doc """
   The draft (its tweaks net), its derived character (`nil` before
   agreement) and the parked steps.
   """
-  @spec settle(map()) :: {map(), map() | nil, [Adjustments.parked()]}
+  @spec settle(Draft.t()) :: {Draft.t(), map() | nil, [Adjustments.parked()]}
   def settle(draft) do
     draft = %{draft | adjustments: Adjustments.new(draft.adjustments)}
 
