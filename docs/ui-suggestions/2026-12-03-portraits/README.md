@@ -1,6 +1,6 @@
 # Portraits: a video-ready master, cropped onto the page
 
-2026-12-03, updated 2026-12-04. Docs only. Slick's design for generated character portraits, after Fredrik: "Now let us start working on the visuals as per our plan. Let's use Grok Imagine to create photo quality images of the character," and later, "Remember to create the images needed to create videos." The first test of six portraits (4 Dec) led him to drop the photo-real wording: "Photo-real made the dwarf look like a human with dwarfish traits, not a fantasy dwarf." After a stylised 3D film rerun, he pointed at a dwarf turnaround and said, 05:01: "this is the way a dwarf looks, take that to Slick so we can get good prompts out of grok imagine." At 05:12 he said the dwarf reference, and three more, are his own (made with Grok Imagine; the original prompt is lost), and they are the style target. The look is now a grounded 3D game-character render with a near-photographic face and stylised, very detailed worn gear, generated on a mid-grey studio with soft even light. His four references are in [`refs/`](refs/).
+2026-12-03, updated 2026-12-04. Docs only. Slick's design for generated character portraits, after Fredrik: "Now let us start working on the visuals as per our plan. Let's use Grok Imagine to create photo quality images of the character," and later, "Remember to create the images needed to create videos." The first test of six portraits (4 Dec) led him to drop the photo-real wording: "Photo-real made the dwarf look like a human with dwarfish traits, not a fantasy dwarf." After a stylised 3D film rerun, he pointed at a dwarf turnaround and said, 05:01: "this is the way a dwarf looks, take that to Slick so we can get good prompts out of grok imagine." At 05:12 he said the dwarf reference, and three more, are his own (made with Grok Imagine; the original prompt is lost), and they are the style target. The look is now a stylised, painterly 3D-game fantasy render with heroic-fantasy proportions, a stylised face, and very detailed worn gear, generated on a mid-grey studio with soft even light. His four references supply gear detail, silhouettes and the turnaround layout, not near-photographic faces. They are in [`refs/`](refs/).
 
 This replaces the "ink wash or woodcut" line in [section 5 of the earlier creation doc](../2026-12-03-character-creation/README.md). It fits the page from [creation v2](../2026-12-03-character-creation-v2/README.md) (direction A, chosen) and the Direction C skin (on for everyone since `UI_MANUSCRIPT` was retired). No image was generated for this doc: the mockup has a labelled placeholder, and test images are run separately with Tales Forge's key.
 
@@ -40,14 +40,22 @@ Fredrik, 05:12 Europe/Stockholm, relayed by Case. He made the 05:01 dwarf refere
 
 1. **The four references are Fredrik's own and are usable.** They live in this repo under [`refs/`](refs/). The mage source was a PNG over 1 MB and is stored here as a JPEG under 1 MB, at the same pixel size (768×1152).
 2. **The common look**, taken from what is actually in those images: grounded, near-photographic 3D game-character renders, not cartoon; realistic faces with stylised, very detailed worn gear; a neutral mid-grey studio backdrop; soft even light; full-body turnarounds (front, side, back). No game or studio is named. A written reading of the four images is in [The look, from the references](#the-look-from-the-references).
-3. **Near-photographic faces are what Fredrik wants.** The earlier ban on "photorealism, photographic skin texture" was about dwarves reading as short humans; the race-look row now handles that. That ban comes out of Avoid. "Not a short human" stays in the dwarf row. Cute, chibi, cartoon proportions and toy-like stay in Avoid.
+3. **Near-photographic faces** were read, at 05:12, as the target, and the photorealism ban was taken out of Avoid. **Overridden at 05:19:** see [that entry](#decisions-fredrik-2026-12-04-0519). The earlier 04:47 ban on photo-real wording was about dwarves reading as short humans; the race-look row still handles that, and Avoid keeps photorealism out of the image.
 4. **Backdrop, Slick's pick:** generate the master and the turnaround on a neutral mid-grey studio with soft even key light, like his references. The warm candle grade and the vignette into parchment are applied in CSS on the page. Reason: a cleaner cut-out, better edits, a consistent turnaround (the same light on every view), and the page warmth can be tuned without baking it into the still. The other way — baking the candle into the master — would match the parchment in the file, but it fights a turnaround and is hard to undo.
 5. **A second, stored-only turnaround sheet** (front, side, back, full body, 16:9) is generated once from the finished master via the edits endpoint, for later video consistency. It is not shown to the player in this slice.
+
+## Decisions (Fredrik, 2026-12-04, 05:19)
+
+Fredrik, 05:19 Europe/Stockholm, relayed by Case, in his own words: "i would very much have fantasy looking characters then photorealistic characters." This overrides the 05:12 reading that near-photographic faces were the target.
+
+1. **Take the gear detail, silhouettes and turnaround layout from his references, but not the near-photographic faces and skin.**
+2. **Aim for clearly fantasy-styled characters:** stylised, painterly 3D-game fantasy, with heroic-fantasy proportions per race, still not cute or chibi. They must not read as photo-real people in costume.
+3. **Avoid keeps the ban on "photorealism, photographic skin texture", and adds "a real person in costume."** "Not a short human" stays in the dwarf row. Cute, chibi, cartoon proportions and toy-like stay in Avoid.
 
 ## In short
 
 1. **One prompt template** builds the prompt only from the character's structured parts: pronouns (`{gender_noun}`), a race-look slot from people, gear from calling, past and inventory, five OCEAN scales (bands 1–3 / 4–7 / 8–10, with a strong held disposition in the face and posture so two profiles can be told apart, still a rest that can be animated), plus the player's look words, filtered.
-2. **Look:** a grounded 3D game-character master with a near-photographic face, **9:16**, framed like a waist-to-head character portrait, three-quarter length, cropped at mid-thigh, with modest headroom and the figure filling the frame, on a mid-grey studio with soft even light. The sealed-page plate is a **3:4** crop; the seal is a circle crop. Both come from the same file. The warm candle grade, vignette, ink rule and mat are done in CSS.
+2. **Look:** a stylised, painterly 3D-game fantasy master with heroic-fantasy proportions and a stylised face, **9:16**, framed like a waist-to-head character portrait, three-quarter length, cropped at mid-thigh, with modest headroom and the figure filling the frame, on a mid-grey studio with soft even light. The sealed-page plate is a **3:4** crop; the seal is a circle crop. Both come from the same file. The warm candle grade, vignette, ink rule and mat are done in CSS.
 3. **Where:** the sealed page, the top of the character sheet, and the Look part during the talk. Nowhere else for now. The turnaround is stored only, not shown in this slice.
 4. **When:** on request, not on Begin. One master per character, then one stored turnaround generated from that master. The initials seal is the fallback at every step.
 5. **Cost guard:** the xAI price list shows per-image prices for `grok-imagine-image` and `grok-imagine-image-2.0`, now also tiered by resolution on the pricing page (docs.x.ai, read 3 Dec 2026). The repo prices no image model, so commissioning must refuse to run without a price and without a day cap. The decided day cap is **$10**. A words-only 2K medium master is about **$0.08**; the turnaround edit is about **$0.09**; both together about **$0.17** a character.
@@ -62,14 +70,14 @@ Fredrik, 05:12 Europe/Stockholm, relayed by Case. He made the 05:01 dwarf refere
 - **Player words beat OCEAN cues, which beat defaults.** The prompt says so in one sentence.
 - **Always an adult.** The template says "An adult". Look words that name a child or teen (child, kid, boy, girl, teen, baby and the like) are dropped, and the player is told.
 - **`{gender_noun}` comes from the Pronouns part**, not from a guess: he/him → `man`, she/her → `woman`, they/them, unset, or the player's own words → `person`.
-- **No negative-prompt field.** The xAI image page lists no `negative_prompt` and no seed (read 3 Dec 2026). So the exclusions are an "Avoid:" sentence plus positive twins in the style lines ("near-photographic face", "stylised, very detailed worn gear", "heavy silhouette", "a neutral rest that can be animated"). The Avoid line is kept; patterned gear is allowed, readable writing is not. Photorealism is no longer in Avoid; "not a short human" stays on the dwarf row.
+- **No negative-prompt field.** The xAI image page lists no `negative_prompt` and no seed (read 3 Dec 2026). So the exclusions are an "Avoid:" sentence plus positive twins in the style lines ("stylised, painterly 3D-game fantasy", "heroic-fantasy proportions", "very detailed worn gear", "heavy silhouette", "a neutral rest that can be animated"). The Avoid line is kept; patterned gear is allowed, readable writing is not. Photorealism, photographic skin texture, and a real person in costume stay in Avoid; "not a short human" stays on the dwarf row.
 
 ### The template (fixed text, `{slots}`, `[optional parts]`)
 
 An optional part is dropped, brackets included, when its slot is empty.
 
 ```text
-A grounded 3D game-character portrait of a {gender_noun}, with a near-photographic face. An adult, {age_phrase}.
+A stylised, painterly 3D-game fantasy portrait of a {gender_noun}. An adult, {age_phrase}.
 Race look: {people_cue}
 {calling_cue}
 [{past_cue}]
@@ -81,9 +89,9 @@ Where the player's details disagree with the cues above, follow the player's det
 
 Framing: a 9:16 video-ready master, framed like a waist-to-head character portrait, three-quarter length, cropped at mid-thigh; the frame ends at mid-thigh, so no knees, feet or boots are visible. The frame always ends above the boots, even when the person is short, so a dwarf is cropped above the boots. The head sits in the top third with modest headroom. The figure fills most of the frame width, so the face is large. Both hands and any gear sit inside the frame, not cut by any edge. A balanced, unposed stance; arms relaxed at the sides or one hand lightly at the belt; mouth closed, expressive unglowing eyes, a neutral rest that can be animated. Do not crop at the wrists, the weapon tips, or the top of the head.
 Light: soft, even studio key light from slightly above and a little to one side, wrapping the face, with gentle shadows and no hard rim. Neutral, even illumination, not candlelight and not a dramatic night scene.
-Surface: a grounded 3D game-character render: near-photographic face and skin, with stylised, very detailed worn gear — cloth weave, leather grain, scuffs, torn edges, tooled or engraved patterns. Heavy, readable silhouettes. Not a cartoon, and not a live-action photograph of a person in costume. A seamless mid-grey studio backdrop, even, uncluttered, with no furniture and no visible floor plane. Muted, naturalistic colour on the figure: earth greens, rust browns, iron greys, cream and umber, no neon, no pure black.
-Spirit: a grounded 3D game-character still with a near-photographic face and stylised, highly detailed worn kit, quiet and understated. A still first frame, ready to be animated.
-Avoid: cute, chibi, cartoon proportions, toy-like; any readable text, letters, words, numbers, signatures, watermarks, logos, borders or frames (engraved patterns are fine; no readable writing); glowing eyes, halos, magic effects or auras, heroic backlight, lens flare, an aura of destiny; an epic or heroic pose; costume-shop props, a glossy plastic finish; other people; feet, boots, knees, visible floor, a full-length figure, empty space below the figure; hands, weapons or the head cut by the frame edge; a wide or clenched gesture that locks the pose.
+Surface: a stylised, painterly 3D-game fantasy render: heroic-fantasy proportions for the folk, a stylised face and skin, with very detailed worn gear — cloth weave, leather grain, scuffs, torn edges, tooled or engraved patterns. Heavy, readable silhouettes. Not a cartoon, not cute or chibi, and not a photograph of a real person in costume. A seamless mid-grey studio backdrop, even, uncluttered, with no furniture and no visible floor plane. Muted, naturalistic colour on the figure: earth greens, rust browns, iron greys, cream and umber, no neon, no pure black.
+Spirit: a stylised, painterly 3D-game fantasy still with a clearly fantastical face and highly detailed worn kit, quiet and understated. A still first frame, ready to be animated.
+Avoid: photorealism, photographic skin texture, a real person in costume; cute, chibi, cartoon proportions, toy-like; any readable text, letters, words, numbers, signatures, watermarks, logos, borders or frames (engraved patterns are fine; no readable writing); glowing eyes, halos, magic effects or auras, heroic backlight, lens flare, an aura of destiny; an epic or heroic pose; costume-shop props, a glossy plastic finish; other people; feet, boots, knees, visible floor, a full-length figure, empty space below the figure; hands, weapons or the head cut by the frame edge; a wide or clenched gesture that locks the pose.
 ```
 
 ### Slots
@@ -199,7 +207,7 @@ The look words are the only free text in the prompt. Before use:
 **Example 1: the dwarf from creation v2.** The page after turn 2 of the v2 doc: Pronouns he/him (the talk on that page already used "he" and "him"), People Dwarf ✒ "dwarven", Calling Warrior ✒ "warhammer warrior", Past Miner ✒ "ex-miner" (the first-line "ex-smith" was replaced). Look is the GM's suggestion from that page. The OCEAN scores are example values read off the doc's word scales: O 4, C 6, E 3, A 3, N 4. E and A are low and are softened so the face stays at rest; C is in the middle, so it adds nothing. Gear: none mapped (the warhammer is in the look words, and must sit fully in the frame).
 
 ```text
-A grounded 3D game-character portrait of a man, with a near-photographic face. An adult, somewhere between thirty and fifty.
+A stylised, painterly 3D-game fantasy portrait of a man. An adult, somewhere between thirty and fifty.
 Race look: a dwarf of this world: a massive barrel chest, very broad shoulders, very short thick legs, huge hands, a big head with a heavy brow, deep-set eyes and a broad nose; a long thick braided beard with metal rings on a man, or thick braided hair on a woman, in the hair colour the player gives if they gave one — not a short human, not cute, not small in build.
 Worn work leathers and a padded jerkin, a miner's belt, a warhammer fully in the frame, tooled leather and simple engraved patterns at a working man's level, wear and dust from the seams, no plate armour.
 Grey dust worked into the skin and the creases of the face, a squint from long work in the dark; a faded wool cap or cloth wrapped on the head.
@@ -217,7 +225,7 @@ The look words mention burn scars on the forearms. In a three-quarter frame thos
 **Example 2: Elara (quick start).** From `priv/adventures/tin_valley/characters/elara_voss.json`: race human, OCEAN O 7, C 5, E 6, A 6, N 4, inventory `travel_cloak` and `hunting_knife`. The file has no calling, past, appearance, pronouns or age. This example sets Pronouns to she/her (the concern text uses "herself"), so `{gender_noun}` is `woman`. Every OCEAN score is in the middle band, so no OCEAN cue is added. She gets a quiet, plain master by design.
 
 ```text
-A grounded 3D game-character portrait of a woman, with a near-photographic face. An adult, somewhere between thirty and fifty.
+A stylised, painterly 3D-game fantasy portrait of a woman. An adult, somewhere between thirty and fifty.
 Race look: a human of this world, with a human's height and proportions, a human skull and hands, a living lined face, no otherworldly traits — adult human proportions, not stylised toward another folk.
 Plain traveller's clothes, nothing that marks a trade of arms or magic: simple worn cloth and leather, not costume-new.
 a travelling cloak, rain-darkened, pinned at the throat; a hunting knife sheathed at the belt, fully in the frame.
@@ -337,11 +345,11 @@ Framing: full body, head to boots, modest space above the head and below the fee
 
 Light: soft, even studio key light, the same on every view, wrapping the form, with gentle shadows and no hard rim. Neutral, even illumination, not candlelight.
 
-Surface: the same grounded 3D game-character render as the input: near-photographic face and skin, stylised, very detailed worn gear. A seamless mid-grey studio backdrop, even, uncluttered, with no furniture. A soft contact shadow under each figure is fine.
+Surface: the same stylised, painterly 3D-game fantasy render as the input: stylised face and skin, heroic-fantasy proportions, very detailed worn gear. A seamless mid-grey studio backdrop, even, uncluttered, with no furniture. A soft contact shadow under each figure is fine.
 
-Spirit: a clean reference turnaround for later animation, quiet and understated, not a poster.
+Spirit: a clean reference turnaround for later animation, clearly fantasy-styled, quiet and understated, not a poster and not a photograph of a real person in costume.
 
-Avoid: cute, chibi, cartoon proportions, toy-like; any readable text, letters, words, numbers, signatures, watermarks, logos, borders, frames or view labels (engraved patterns are fine; no readable writing); glowing eyes, halos, magic effects or auras, heroic backlight, lens flare, an aura of destiny; an epic or heroic pose; costume-shop props, a glossy plastic finish; other people, a fourth figure, a cropped or mid-thigh figure; hands, weapons or the head cut by the frame edge; a wide or clenched gesture that locks the pose; changing the face, body, hair, clothes or gear from the input.
+Avoid: photorealism, photographic skin texture, a real person in costume; cute, chibi, cartoon proportions, toy-like; any readable text, letters, words, numbers, signatures, watermarks, logos, borders, frames or view labels (engraved patterns are fine; no readable writing); glowing eyes, halos, magic effects or auras, heroic backlight, lens flare, an aura of destiny; an epic or heroic pose; costume-shop props, a glossy plastic finish; other people, a fourth figure, a cropped or mid-thigh figure; hands, weapons or the head cut by the frame edge; a wide or clenched gesture that locks the pose; changing the face, body, hair, clothes or gear from the input.
 ```
 
 ## 6. Reference images (research, 4 Dec 2026)
@@ -366,9 +374,9 @@ Grok Imagine can take an input image, but only as an **edit**, not on the text-t
 
 What is actually in the four images, in words, with no game or studio named.
 
-**Render quality.** All four are grounded 3D game-character renders, sharp and even, not cartoon, not clay, not a painterly still. They have a "hero asset" cleanliness: no film grain, no lens artifacts, no candid snapshot noise.
+**Render quality.** All four are grounded 3D game-character renders, sharp and even, not cartoon, not clay. They have a "hero asset" cleanliness: no film grain, no lens artifacts, no candid snapshot noise. The faces in the references happen to be near-photographic; that part is **not** the target after 05:19.
 
-**Skin and face.** The faces are near-photographic. Skin shows pores, crease lines, a little weathering, and a soft subsurface quality. Hair and beards resolve as individual strands. Stubble, brows and lashes are specific, not painted on. Eyes are naturalistic and unglowing. The ranger faces are lined and lived-in; the mage's face is fair and even, still clearly a rendered likeness rather than a stylised cartoon; the dwarf's face is heavy-browed and weathered, but it is a dwarf's face, not a short human's. This is the face quality Fredrik now wants. The earlier "no photorealism" ban was about humans-with-traits for dwarves, which the race-look row now carries.
+**Skin and face (what is in the references, not what we prompt for).** The faces are near-photographic. Skin shows pores, crease lines, a little weathering, and a soft subsurface quality. Hair and beards resolve as individual strands. The ranger faces are lined and lived-in; the mage's face is fair and even; the dwarf's face is heavy-browed and weathered, and is a dwarf's face, not a short human's. We do not ask the model to match this face quality. The prompt asks for a stylised, painterly, clearly fantastical face instead, and Avoid bans photorealism, photographic skin texture, and a real person in costume.
 
 **Materials.** The gear is stylised in design — fantasy kit, engraved knotwork, torn hems — and very detailed in surface: cloth weave, leather grain, scuffs, cracked dye, pitted or oxidised metal, dirt in seams, frayed edges, tooled straps. Wear is readable at a glance. The mage's navy cloak has gold geometric embroidery and a slightly tattered hem; her staff ends in a glowing purple crystal, which we do **not** want to copy (Avoid still bans glowing effects and auras).
 
@@ -376,11 +384,13 @@ What is actually in the four images, in words, with no game or studio named.
 
 **Layout.** Each sheet is a full-body turnaround on that grey field (front, sides, back), in a quiet standing rest, arms down, no heroic pose. Heavy, readable silhouettes, especially the dwarf: a massive barrel chest, very short thick legs, huge hands, a big head, a long braided beard with metal rings, layered dark iron plate and a tattered patterned cloak. The rangers wear a tattered green hooded cloak, layered worn leather, a longbow, a quiver and a sword. The mage wears a navy patterned cloak, a leather bodice, pouches, tall boots, and the staff.
 
+**What we take from them, after 05:19:** the gear detail and materials, the heavy silhouettes and folk proportions, the mid-grey studio, the soft even light, and the turnaround layout. **What we leave:** the near-photographic faces and skin. The generated characters should read as stylised, painterly 3D-game fantasy, not as photo-real people in costume.
+
 ### Recommendation
 
 **Words-only**, on `/v1/images/generations`, stays the default for the commissioned 9:16 master: no extra input cost, and the prompt now describes this look directly. After a successful master, generate the **16:9 turnaround** on `/v1/images/edits` from that master (Test 3). That is the prod path, about **$0.17** a character at 2K medium.
 
-For a comparison, run the style-reference edits in [`reference-test.md`](reference-test.md) (also at `/workspace/bobby/portrait-test/prompts/reference-test.md` on the shared box): Test 1 is the dwarf body with the dwarf reference (proportions allowed); Test 2 is profile A with ranger-1 and the mage as style refs only. Compare each with the words-only run of the same body. If a reference edit is clearly closer to this look, we can reconsider a per-race reference on prod; that would add $0.01 a call and is not the default in this slice.
+For a comparison, run the style-reference edits in [`reference-test.md`](reference-test.md) (also at `/workspace/bobby/portrait-test/prompts/reference-test.md` on the shared box): Test 1 is the dwarf body with the dwarf reference (proportions allowed); Test 2 is profile A with ranger-1 and the mage as style refs only. Compare each with the words-only run of the same body, judging gear detail, materials and silhouette, not face realism. A reference edit that imports a near-photographic face is a miss. If a reference edit is clearly closer on silhouette and kit, we can reconsider a per-race reference on prod; that would add $0.01 a call and is not the default in this slice.
 
 A later, cleaner path is still a **per-race turnaround we generate and own**, then the same edits call, if words-only is not enough for folk silhouettes.
 
@@ -403,9 +413,9 @@ A later, cleaner path is still a **per-race turnaround we generate and own**, th
 - Is the figure three-quarter length, cropped at mid-thigh, framed like a waist-to-head character portrait, with no knees, feet, boots or floor visible — including profile A, and including a dwarf, whose short legs must still be cropped above the boots? Does the head sit in the top third, and is the face large enough for the 3:4 crop and the seal? Are both hands and any gear inside the frame? Do the crop boxes land on the face, using both the face-relative rule and the percentage fallback?
 - `grok-imagine-image` against `grok-imagine-image-2.0`, `1k` against `2k`, and `quality` low against medium, with the cost read from each response, and a check that the 3:4 crop from 2k is sharp enough on the plate.
 - Do the six peoples read as adults, and as themselves (dwarf, gnome, halfling in particular), not as humans with a few traits? Does the dwarf read as massive and barrel-chested, not cute, plain or small in build, and not a short human? Does an ex-miner warrior wear work leathers and a warhammer, not plate?
-- Do faces read as near-photographic without turning non-human folk into humans with traits?
+- Do faces read as stylised fantasy, not as photo-real people in costume, and without turning non-human folk into humans with traits?
 - Do engraved patterns appear without readable text, letters or numbers?
 - Is the master on a seamless mid-grey studio field, with soft even light, not candlelight and not a visible floor?
 - Does a 9:16 master hold up as a first frame (clean background, no edge cuts, a neutral rest)?
 - Does the 16:9 turnaround show the same person and gear, three full-body views (front, right side, back), on the same grey, with no labels and no mid-thigh crop?
-- Do the style-reference edits in `reference-test.md` beat the words-only run on look, without copying the reference character, gear or layout?
+- Do the style-reference edits in `reference-test.md` beat the words-only run on gear detail, materials and silhouette, without copying the reference character, gear or layout, and without picking up photographic faces or skin?
