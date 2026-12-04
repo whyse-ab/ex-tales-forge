@@ -40,6 +40,8 @@ defmodule TalesForge.CharacterCreation.Draft do
     `TalesForge.CharacterCreation.Derive` applies them after the GM's leanings.
   * `parts` are the character being created in the talk, part by part, with
     who set each (`TalesForge.CharacterCreation.Parts`).
+  * `reasked` is the player turn whose lost GM answer was asked again once
+    (`TalesForgeWeb.CreationLive.Queue`), so a reconnect cannot loop.
   """
 
   @enforce_keys [:adventure_id, :seed_key]
@@ -60,7 +62,8 @@ defmodule TalesForge.CharacterCreation.Draft do
             edited: MapSet.new(),
             conversation: nil,
             adjustments: [],
-            parts: %{}
+            parts: %{},
+            reasked: nil
 
   @type t :: %__MODULE__{
           adventure_id: String.t(),
@@ -80,6 +83,7 @@ defmodule TalesForge.CharacterCreation.Draft do
           edited: MapSet.t(atom()),
           conversation: TalesForge.CharacterCreation.Conversation.t() | nil,
           adjustments: [TalesForge.CharacterCreation.Adjustments.t()],
-          parts: TalesForge.CharacterCreation.Parts.t()
+          parts: TalesForge.CharacterCreation.Parts.t(),
+          reasked: non_neg_integer() | nil
         }
 end

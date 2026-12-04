@@ -1,0 +1,217 @@
+"""WebKit check of the creation page on a phone and a laptop (test/webkit/README.md).
+
+    python3 test/webkit/creation_check.py <base_url> <cookie_file> <shot_dir> <prefix> [--strict]
+
+Needs the server of test/webkit/serve.exs. Prints one JSON report; with
+--strict it exits 1 when a check fails.
+"""
+import json, sys, time
+from playwright.sync_api import sync_playwright
+
+base, cookie_file, shots, prefix = sys.argv[1:5]
+strict = "--strict" in sys.argv
+cookie = open(cookie_file).read().strip()
+report, failures = {}, []
+
+FAKE_VV = """
+(() => {
+  const real = window.visualViewport;
+  window.__kb = 0;
+  const vv = new EventTarget();
+  Object.defineProperty(vv, 'height', {get: () => window.innerHeight - window.__kb});
+  Object.defineProperty(vv, 'width', {get: () => window.innerWidth});
+  Object.defineProperty(vv, 'offsetTop', {get: () => 0});
+  Object.defineProperty(vv, 'offsetLeft', {get: () => 0});
+  Object.defineProperty(vv, 'pageTop', {get: () => window.scrollY});
+  Object.defineProperty(vv, 'scale', {get: () => 1});
+  Object.defineProperty(window, 'visualViewport', {get: () => vv});
+  window.__openKeyboard = (h) => { window.__kb = h; vv.dispatchEvent(new Event('resize')); vv.dispatchEvent(new Event('scroll')); };
+})();
+"""
+
+PROBE = """
+() => {
+  const el = (id) => document.getElementById(id);
+  const hit = (id) => {
+    const b = el(id); if (!b) return 'missing';
+    const r = b.getBoundingClientRect();
+    if (r.width === 0) return 'hidden';
+    const x = r.left + r.width / 2, y = r.top + r.height / 2;
+    if (y < 0 || y > innerHeight || x < 0 || x > innerWidth) return 'offscreen';
+    const t = document.elementFromPoint(x, y);
+    return t && (t === b || b.contains(t)) ? 'ok' : ('covered by ' + (t ? (t.id || t.className || t.tagName) : 'nothing'));
+  };
+  const visible = (n) => { const r = n.getBoundingClientRect(); const s = getComputedStyle(n);
+    return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none'; };
+  const gm = [...document.querySelectorAll('[data-ms-role="gm"]')];
+  const lastGm = gm.length ? gm[gm.length - 1].querySelector(':scope > div').textContent.trim() : null;
+  let shown = 0;
+  if (lastGm) {
+    const probe = lastGm.slice(0, 40);
+    for (const n of document.querySelectorAll('[data-ms-role="gm"] > div, .ms-creation-latest-line'))
+      if (visible(n) && n.innerText.includes(probe)) shown++;
+  }
+  const cap = gm.length ? getComputedStyle(gm[gm.length - 1].querySelector(':scope > div'), '::first-letter').fontSize : null;
+  const scrollers = [...document.querySelectorAll('*')].filter(n => {
+    const s = getComputedStyle(n).overflowY; return (s === 'auto' || s === 'scroll') && n.scrollHeight > n.clientHeight + 1
+      && !n.classList.contains('ms-creation-latest'); }).map(n => n.id || n.className.split(' ')[0]);
+  const foot = el('creation-foot');
+  const fr = foot ? foot.getBoundingClientRect() : null;
+  const kids = foot ? [...foot.querySelectorAll('#creation-latest, #creation-line, #creation-write, #creation-begin, #creation-begin-note')] : [];
+  const overlaps = [];
+  for (let i = 0; i < kids.length; i++) for (let j = i + 1; j < kids.length; j++) {
+    const a = kids[i].getBoundingClientRect(), b = kids[j].getBoundingClientRect();
+    if (a.width && b.width && a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1)
+      overlaps.push(kids[i].id + '/' + kids[j].id);
+  }
+  const line = el('creation-line');
+  return {
+    write: hit('creation-write'), begin: hit('creation-begin'), input: hit('creation-line'),
+    gm_line_shown: shown, drop_cap: cap, scrollers, overlaps,
+    foot_bottom: fr && Math.round(fr.bottom), viewport_h: innerHeight, vv_h: visualViewport.height,
+    foot_bg: foot && getComputedStyle(foot).backgroundColor,
+    line_value: line && line.value, line_disabled: line && line.disabled,
+    write_disabled: !!el('creation-write') && (el('creation-write').disabled || !!el('creation-write').closest('[inert]')),
+    begin_text: el('creation-begin') && el('creation-begin').innerText,
+    status: (el('creation-latest') || {}).innerText,
+    turns: [...document.querySelectorAll('[data-ms-role]')].map(n => n.dataset.msRole + ':' + n.innerText.replace(/\\s+/g, ' ').slice(0, 60)),
+  };
+}
+"""
+
+def check(name, cond, info):
+    if not cond:
+        failures.append(f"{name}: {info}")
+
+def shot(page, name):
+    path = f"{shots}/{prefix}-{name}.png"
+    page.screenshot(path=path)
+    report.setdefault("shots", []).append(path)
+
+GM_COUNT = "document.querySelectorAll('[data-ms-role=\"gm\"]').length"
+
+def wait_gm(page, before):
+    page.wait_for_function(f"{GM_COUNT} > {before} && !document.getElementById('creation-thinking')", timeout=15000)
+
+def start(p, browser, device):
+    ctx = browser.new_context(**device)
+    ctx.add_cookies([{"name": "_ex_tales_forge_key", "value": cookie, "url": base}])
+    ctx.add_init_script(FAKE_VV)
+    page = ctx.new_page()
+    page.goto(base + "/new/tin_valley")
+    page.wait_for_selector("[data-phx-main].phx-connected")
+    if page.locator("button[phx-click=turn_page]").count():
+        page.click("button[phx-click=turn_page]")
+    page.wait_for_selector("#creation-line")
+    return ctx, page
+
+def say(page, text):
+    before = page.evaluate(GM_COUNT)
+    page.fill("#creation-line", text)
+    page.click("#creation-write")
+    return before
+
+with sync_playwright() as p:
+    browser = p.webkit.launch()
+
+    # Phone: iPhone 13 (touch, mobile WebKit) at 390x844.
+    phone = {**p.devices["iPhone 13"], "viewport": {"width": 390, "height": 844}}
+    ctx, page = start(p, browser, phone)
+    wait_gm(page, say(page, "Hello there."))
+    time.sleep(0.4)
+    r = page.evaluate(PROBE); report["phone_idle"] = r; shot(page, "phone-idle")
+    check("phone_idle write", r["write"] == "ok", r["write"])
+    check("phone_idle begin", r["begin"] == "ok", r["begin"])
+    check("phone_idle gm once", r["gm_line_shown"] == 1, r["gm_line_shown"])
+    check("phone_idle overlaps", not r["overlaps"], r["overlaps"])
+    check("phone_idle one scroller", len(r["scrollers"]) <= 1, r["scrollers"])
+
+    # Keyboard open: the layout viewport shrinks (resizes-content) and the fake
+    # visualViewport reports the keyboard height.
+    page.focus("#creation-line")
+    page.set_viewport_size({"width": 390, "height": 844 - 336})
+    page.evaluate("window.__openKeyboard(336)")
+    page.locator("#creation-line").scroll_into_view_if_needed()
+    time.sleep(0.3)
+    r = page.evaluate(PROBE); report["phone_keyboard"] = r; shot(page, "phone-keyboard")
+    check("keyboard write", r["write"] == "ok", r["write"])
+    check("keyboard input", r["input"] == "ok", r["input"])
+    check("keyboard overlaps", not r["overlaps"], r["overlaps"])
+    page.evaluate("window.__openKeyboard(0)")
+    page.set_viewport_size({"width": 390, "height": 844})
+
+    # A line while the GM is thinking is queued, shown, then processed.
+    say(page, "I am Kit Vale, a human thief who worked the mines.")
+    time.sleep(0.3)
+    queued = False
+    try:
+        page.fill("#creation-line", "And I carry a lamp.", timeout=1000)
+        page.click("#creation-write", timeout=1000)
+        queued = True
+    except Exception as e:
+        report["queue_error"] = str(e)[:200]
+    time.sleep(0.3)
+    r = page.evaluate(PROBE); report["phone_queued"] = r; shot(page, "phone-queued")
+    check("queue accepted", queued, report.get("queue_error"))
+    try:
+        page.wait_for_function("[...document.querySelectorAll('[data-ms-role=\"gm\"]')].some(n => n.innerText.includes('Noted, line 3'))", timeout=12000)
+        report["queue_processed"] = True
+    except Exception:
+        report["queue_processed"] = False
+    check("queue processed", report["queue_processed"], "no GM answer to the queued line")
+    shot(page, "phone-after-queue")
+
+    # Disconnect: typed text kept, Reconnecting… shown, foot disabled; then back.
+    page.fill("#creation-line", "Half a thought")
+    page.evaluate("window.liveSocket.disconnect()")
+    time.sleep(0.5)
+    r = page.evaluate(PROBE); report["phone_disconnected"] = r; shot(page, "phone-disconnected")
+    check("disconnected text kept", r["line_value"] == "Half a thought", r["line_value"])
+    check("disconnected says Reconnecting", "Reconnecting" in (r["status"] or ""), r["status"])
+    check("disconnected foot disabled", r["write_disabled"] is True, r["write_disabled"])
+    page.evaluate("window.liveSocket.connect()")
+    page.wait_for_selector("[data-phx-main].phx-connected")
+    time.sleep(0.8)
+    r = page.evaluate(PROBE); report["phone_reconnected"] = r; shot(page, "phone-reconnected")
+    check("reconnected text kept", r["line_value"] == "Half a thought", r["line_value"])
+    check("reconnected enabled", r["write_disabled"] is False, r["write_disabled"])
+    ctx.close()
+
+    # Disconnect while a line is pending: the line survives the reconnect and is answered.
+    ctx, page = start(p, browser, phone)
+    wait_gm(page, say(page, "Hello there."))
+    say(page, "I am Kit Vale, a human thief who worked the mines.")
+    time.sleep(0.2)
+    try:
+        page.fill("#creation-line", "Pending line.", timeout=1000)
+        page.click("#creation-write", timeout=1000)
+    except Exception as e:
+        report["pending_error"] = str(e)[:200]
+    page.evaluate("window.liveSocket.disconnect()")
+    time.sleep(0.5)
+    page.evaluate("window.liveSocket.connect()")
+    page.wait_for_selector("[data-phx-main].phx-connected")
+    try:
+        page.wait_for_function("[...document.querySelectorAll('[data-ms-role=\"player\"]')].some(n => n.innerText.includes('Pending line.')) && !document.getElementById('creation-thinking') && document.querySelector('[data-ms-role]:last-of-type').dataset.msRole === 'gm'", timeout=15000)
+        report["pending_survived"] = True
+    except Exception:
+        report["pending_survived"] = False
+    r = page.evaluate(PROBE); report["phone_pending_reconnect"] = r; shot(page, "phone-pending-reconnect")
+    check("pending survives disconnect and is answered", report["pending_survived"], r["turns"][-3:])
+    ctx.close()
+
+    # Laptop, 1280x800.
+    ctx, page = start(p, browser, {"viewport": {"width": 1280, "height": 800}})
+    wait_gm(page, say(page, "Hello there."))
+    time.sleep(0.4)
+    r = page.evaluate(PROBE); report["laptop"] = r; shot(page, "laptop")
+    check("laptop write", r["write"] == "ok", r["write"])
+    check("laptop begin", r["begin"] == "ok", r["begin"])
+    check("laptop gm once", r["gm_line_shown"] == 1, r["gm_line_shown"])
+    check("laptop overlaps", not r["overlaps"], r["overlaps"])
+    ctx.close()
+    browser.close()
+
+report["failures"] = failures
+print(json.dumps(report, indent=1))
+sys.exit(1 if strict and failures else 0)

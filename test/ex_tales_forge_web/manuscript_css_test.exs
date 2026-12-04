@@ -42,12 +42,29 @@ defmodule TalesForgeWeb.ManuscriptCssTest do
   describe "the creation page layout (390x844 phone, 1280 laptop)" do
     @laptop "@media (width >= 64rem)"
 
-    test "a phone: one scrolling column, and a pinned foot with a GM line of fixed height" do
-      page = rule(@creation, ".ui-manuscript .ms-creation-page")
-      assert page["flex-direction"] == "column" and page["overflow-y"] == "auto"
+    @phone "@media (width < 64rem)"
 
+    test "a phone: one scrolling column, and a pinned foot with a GM line of fixed height" do
+      # One scroller, the play shell: the page is not a second one (#749 live
+      # check: a nested scroller let the foot float over the page on iOS).
+      page = rule(@creation, ".ui-manuscript .ms-creation-page")
+      assert page["flex-direction"] == "column" and page["overflow-y"] == nil
+      assert rule(@creation, ".ui-manuscript .ms-creation")["flex"] == "1 0 auto"
+
+      # Opaque (the skin's --paper-margin is 6% ink, so the page showed through),
+      # clear of the home bar, and sticky in the flow, so it takes its own room.
       foot = rule(@creation, ".ui-manuscript .ms-creation-foot")
       assert foot["position"] == "sticky" and foot["bottom"] == "0"
+      assert foot["background"] == "var(--paper-panel)"
+      assert foot["padding"] =~ "env(safe-area-inset-bottom)"
+
+      # The latest GM line once (in the foot), and no drop cap in the margin.
+      assert rule(@creation, ".ui-manuscript .ms-creation-story [data-latest]", @phone) == %{
+               "display" => "none"
+             }
+
+      cap = ~s(.ui-manuscript .ms-creation-story [data-ms-role="gm"] > div::first-letter)
+      assert rule(@creation, cap, @phone)["float"] == "none"
 
       # A fixed height: "The GM is listening…" and the new line take the same
       # room, so the quill and Begin never move when the line arrives.

@@ -7,12 +7,14 @@ defmodule TalesForgeWeb.CreationLive do
 
   The page is the character, part by part (`TalesForgeWeb.CreationPage`,
   `TalesForge.CharacterCreation.Parts`). The talk with the GM, the quill and
-  "Begin the tale" are `TalesForgeWeb.CreationMargin`. Each line first writes
+  "Begin the tale" are `TalesForgeWeb.CreationMargin` and
+  `TalesForgeWeb.CreationFoot`. Each line first writes
   what it sets (`TalesForge.CharacterCreation.Turn`) as the player's parts,
   then the GM answers in `start_async/3` and may fill parts that are still
   empty. The player can also change any part in place
   (`TalesForgeWeb.CreationLive.Edits`) and tweak the stats and scales
-  (`TalesForgeWeb.CreationLive.Tweaks`). Not while the GM is thinking.
+  (`TalesForgeWeb.CreationLive.Tweaks`), but not while the GM is thinking. A
+  line or Begin then waits for the answer (`TalesForgeWeb.CreationLive.Talk`).
 
   Only "Begin the tale" ends the talk, once the parts are ready: it makes the character with
   `TalesForge.CharacterCreation.Derive` and opens the game
@@ -31,9 +33,8 @@ defmodule TalesForgeWeb.CreationLive do
   use TalesForgeWeb, :live_view
 
   alias TalesForge.Game.Adventures
-  alias TalesForgeWeb.CreationLive.{Edits, Flow}
-  alias TalesForgeWeb.CreationLive.Page
-  alias TalesForgeWeb.CreationLive.Tweaks
+  alias TalesForgeWeb.CreationFoot
+  alias TalesForgeWeb.CreationLive.{Edits, Page, Talk, Tweaks}
   alias TalesForgeWeb.{CreationMargin, CreationPage}
   alias TalesForgeWeb.CreationPrologue
   alias TalesForgeWeb.CreationResume
@@ -47,7 +48,10 @@ defmodule TalesForgeWeb.CreationLive do
   def mount(%{"adventure" => id} = params, _session, socket) do
     case Adventures.fetch(id) do
       {:ok, %Adventures{} = adventure} ->
-        with :error <- Page.init(socket, adventure, params["draft_id"]), do: raise(DraftNotFound)
+        case Page.init(socket, adventure, params["draft_id"]) do
+          {:ok, socket} -> {:ok, Talk.resume(socket)}
+          :error -> raise DraftNotFound
+        end
 
       :error ->
         {:ok, socket |> put_flash(:error, "Unknown adventure.") |> push_navigate(to: ~p"/")}
@@ -65,19 +69,16 @@ defmodule TalesForgeWeb.CreationLive do
   def handle_event(event, params, socket) when event in ~w(edit_part cancel_edit save_part),
     do: {:noreply, Edits.handle(event, params, socket)}
 
-  def handle_event("say", %{"line" => text}, %{assigns: %{thinking: false}} = socket),
-    do: {:noreply, Flow.say(socket, text)}
-
-  def handle_event("begin", _params, %{assigns: %{beginning: false, thinking: false}} = socket),
-    do: {:noreply, Flow.begin(socket)}
+  def handle_event(event, params, socket) when event in ~w(line say begin),
+    do: {:noreply, Talk.handle(event, params, socket)}
 
   # The sheet's tweaks, and anything else (ignored), go to `Tweaks`.
   def handle_event(event, params, socket), do: {:noreply, Tweaks.handle(event, params, socket)}
 
   @impl true
-  def handle_async(:gm, {:ok, draft}, socket), do: {:noreply, Flow.answered(socket, draft)}
+  def handle_async(:gm, {:ok, draft}, socket), do: {:noreply, Talk.answered(socket, draft)}
 
-  def handle_async(:gm, {:exit, _reason}, socket), do: {:noreply, Flow.failed(socket)}
+  def handle_async(:gm, {:exit, _reason}, socket), do: {:noreply, Talk.failed(socket)}
 
   @impl true
   def render(assigns) do
@@ -124,11 +125,14 @@ defmodule TalesForgeWeb.CreationLive do
         />
 
         <CreationMargin.margin turns={@conversation.turns} />
-        <CreationMargin.foot
+        <CreationFoot.foot
           turns={@conversation.turns}
           parts={@draft.parts}
           thinking={@thinking}
+          asked={@asked}
+          line={@line}
           beginning={@beginning}
+          begin_after={@begin_after}
         />
       </div>
     </main>

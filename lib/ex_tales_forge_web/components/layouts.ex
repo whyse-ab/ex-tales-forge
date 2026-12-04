@@ -238,16 +238,17 @@ defmodule TalesForgeWeb.Layouts do
   @viewport "width=device-width, initial-scale=1"
 
   @doc """
-  The content of the viewport meta of the root layout. On the play page the
-  layout extends under the notch and the home bar (`viewport-fit=cover`),
-  which `manuscript.css` makes room for with `env(safe-area-inset-*)`. Other
-  pages keep the usual string (the play page is recognised by its
-  `live_module`). `assets/js/app.js` keeps the meta in step after live
+  The content of the viewport meta of the root layout. On the play and
+  creation pages (both on `play/1`) the layout extends under the notch and
+  the home bar (`viewport-fit=cover`), which `manuscript.css` makes room for
+  with `env(safe-area-inset-*)`. Other pages keep the usual string (the pages
+  are recognised by their `live_module`). `assets/js/app.js` keeps the meta in step after live
   navigation by watching for the `.ui-manuscript` class.
   """
   @spec viewport_content(map()) :: String.t()
-  def viewport_content(%{live_module: TalesForgeWeb.PlayLive}),
-    do: "#{@viewport}, viewport-fit=cover"
+  def viewport_content(%{live_module: page})
+      when page in [TalesForgeWeb.PlayLive, TalesForgeWeb.CreationLive],
+      do: "#{@viewport}, viewport-fit=cover"
 
   def viewport_content(_assigns), do: @viewport
 

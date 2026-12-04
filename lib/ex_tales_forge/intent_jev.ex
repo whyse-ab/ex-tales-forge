@@ -38,6 +38,7 @@ defmodule TalesForge.IntentJev do
   require Logger
 
   alias TalesForge.AICalls
+  alias TalesForge.AICalls.JevError
   alias TalesForge.Config
 
   alias TalesForge.Game.{
@@ -194,7 +195,7 @@ defmodule TalesForge.IntentJev do
         {:ok, reading, candidates, elapsed}
 
       {:error, error} ->
-        failed(context, error_reason(error), meta)
+        failed(context, error, meta)
     end
   rescue
     e ->
@@ -211,8 +212,9 @@ defmodule TalesForge.IntentJev do
   end
 
   # A failed call: the ai_calls row and the log line.
-  defp failed(context, reason, meta) do
-    record_call(context, %{}, Map.put(meta, :status, "error"))
+  defp failed(context, error, meta) do
+    reason = error_reason(error)
+    record_call(context, %{}, Map.merge(meta, %{status: "error", meta: JevError.meta(error)}))
 
     Logger.warning(
       "jev intent failed session=#{context["session_id"]} purpose=#{meta.purpose} reason=#{reason} duration_ms=#{meta.latency_ms}"
@@ -275,6 +277,7 @@ defmodule TalesForge.IntentJev do
       started_at: call.started_at,
       game_session_id: context["session_id"],
       turn_number: context["turn_number"],
+      meta: call[:meta],
       usage: %{input_tokens: input, output_tokens: 0, cost_ticks: cost_micro * 10_000}
     })
   end
