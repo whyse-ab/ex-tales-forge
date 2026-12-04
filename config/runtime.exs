@@ -208,11 +208,12 @@ if config_env() != :test do
     end
   end
 
-  intent_jev =
-    case System.get_env("INTENT_JEV", "on") |> String.trim() |> String.downcase() do
-      "off" -> :off
-      mode when mode in ["", "on"] -> :on
-      other -> raise "INTENT_JEV must be off or on, got: #{inspect(other)}"
+  # Never raise on INTENT_JEV: an unknown value (including the old "shadow")
+  # is :off, and the raw value is kept for the boot log and the costs banner.
+  {intent_jev, intent_jev_invalid} =
+    case TalesForge.IntentJev.Switch.parse(System.get_env("INTENT_JEV")) do
+      {:ok, mode} -> {mode, nil}
+      {:invalid, :off, raw} -> {:off, raw}
     end
 
   intent_timeout =
@@ -223,6 +224,7 @@ if config_env() != :test do
 
   config :ex_tales_forge,
     intent_jev: intent_jev,
+    intent_jev_invalid: intent_jev_invalid,
     intent_act_min_confidence: intent_float.("INTENT_ACT_MIN_CONFIDENCE", 0.70),
     intent_ask_below_confidence: intent_float.("INTENT_ASK_BELOW_CONFIDENCE", 0.45),
     intent_ask_below_raw_confidence: intent_float.("INTENT_ASK_BELOW_RAW_CONFIDENCE", 0.45),

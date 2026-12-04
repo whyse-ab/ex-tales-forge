@@ -10,12 +10,14 @@ defmodule TalesForge.AICalls.JevHealth do
   #{5} such turns. `:auth_errors` counts the setup faults (a rejected or
   missing key, an open circuit) in `ai_calls` over the same window.
 
-  `:alert?` is true on any auth error, or on a fallback rate over
-  #{20}% with at least #{5} `:jev` plus `:fallback` turns: the red banner.
+  `:alert?` is true on an unrecognised `INTENT_JEV` value (a typo is treated
+  as off, and must not be silent), on any auth error, or on a fallback rate
+  over #{20}% with at least #{5} `:jev` plus `:fallback` turns: the red banner.
   """
 
   import Ecto.Query
 
+  alias TalesForge.Config
   alias TalesForge.Repo
   alias TalesForge.Schemas.AICall
 
@@ -32,6 +34,7 @@ defmodule TalesForge.AICalls.JevHealth do
     jev = Map.get(paths, "jev", 0)
     fallback = Map.get(paths, "fallback", 0)
     rate = if jev + fallback >= @min_turns, do: fallback / (jev + fallback)
+    invalid = Config.intent_jev_invalid()
 
     %{
       window_hours: @window_hours,
@@ -42,7 +45,8 @@ defmodule TalesForge.AICalls.JevHealth do
       fallback_rate: rate,
       max_fallback_rate: @max_rate,
       min_turns: @min_turns,
-      alert?: auth_errors > 0 or (rate != nil and rate > @max_rate)
+      invalid_intent_jev: invalid,
+      alert?: is_binary(invalid) or auth_errors > 0 or (rate != nil and rate > @max_rate)
     }
   end
 

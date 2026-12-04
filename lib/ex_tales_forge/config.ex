@@ -47,6 +47,15 @@ defmodule TalesForge.Config do
   @spec intent_jev_mode() :: :off | :on
   def intent_jev_mode, do: Application.get_env(:ex_tales_forge, :intent_jev, :off)
 
+  @doc """
+  The raw `INTENT_JEV` value when it was not `on` or `off` (capped at 40
+  characters), or nil. An unknown value, including the old `shadow`, is treated
+  as `:off` (`TalesForge.IntentJev.Switch.parse/1`); this is what the boot log
+  and the costs banner show, so a typo cannot be a silent off.
+  """
+  @spec intent_jev_invalid() :: String.t() | nil
+  def intent_jev_invalid, do: Application.get_env(:ex_tales_forge, :intent_jev_invalid)
+
   @doc "Jev intent: the confidence at or above which the turn acts on the top reading (`INTENT_ACT_MIN_CONFIDENCE`, default 0.70)."
   @spec intent_act_min_confidence() :: float()
   def intent_act_min_confidence,

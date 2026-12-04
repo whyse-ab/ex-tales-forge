@@ -23,8 +23,8 @@ defmodule TalesForge.Game.JevIntent do
   candidate. `state/2` is a deterministic map (JSON encodes map keys sorted), so
   the same scene and text always serialise byte-identically.
 
-  Live turns call it through `TalesForge.IntentJev` when the session's
-  `INTENT_JEV` mode is `:shadow` or `:on` (`:off` never calls it). `mix
+  Live turns call it through `TalesForge.IntentJev` when the global
+  `INTENT_JEV` switch is `:on` (`:off` never calls it). `mix
   intent.eval` measures the same request against the labelled fixture.
   """
 

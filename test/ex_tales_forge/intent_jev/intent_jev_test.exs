@@ -15,6 +15,7 @@ defmodule TalesForge.IntentJevTest do
   alias TalesForge.Schemas.AICall
 
   doctest IntentJev
+  doctest TalesForge.IntentJev.Switch
 
   @key "ts-live-SECRET-0123456789abcdef"
   @benign [
@@ -31,6 +32,7 @@ defmodule TalesForge.IntentJevTest do
     on_exit(fn ->
       Application.put_env(:jev, :endpoints, endpoints)
       Application.delete_env(:ex_tales_forge, :intent_jev)
+      Application.delete_env(:ex_tales_forge, :intent_jev_invalid)
       System.put_env("LLM_PROVIDER", "mock")
       System.delete_env("XAI_API_KEY")
     end)
@@ -428,6 +430,53 @@ defmodule TalesForge.IntentJevTest do
       third = session()
       play(third)
       assert %{"path" => "jev", "reason" => "ok"} = intent_row(third.id).meta
+    end
+  end
+
+  describe "an unknown INTENT_JEV value" do
+    test "runtime.exs never raises; an unknown value, including shadow, is off" do
+      runtime = File.read!("config/runtime.exs")
+      assert runtime =~ "TalesForge.IntentJev.Switch.parse"
+      refute runtime =~ "INTENT_JEV must be"
+
+      assert {:ok, :on} = TalesForge.IntentJev.Switch.parse(nil)
+      assert {:ok, :on} = TalesForge.IntentJev.Switch.parse("on")
+      assert {:ok, :off} = TalesForge.IntentJev.Switch.parse("OFF")
+      assert {:invalid, :off, "shadow"} = TalesForge.IntentJev.Switch.parse("shadow")
+      assert {:invalid, :off, "Onn"} = TalesForge.IntentJev.Switch.parse("Onn")
+
+      long = String.duplicate("x", 80)
+      assert {:invalid, :off, raw} = TalesForge.IntentJev.Switch.parse(long)
+      assert raw == String.slice(long, 0, 40)
+    end
+
+    test "turns are off, the boot log names the raw value, and Jev is not called" do
+      with_key()
+      Application.put_env(:ex_tales_forge, :intent_jev, :off)
+      Application.put_env(:ex_tales_forge, :intent_jev_invalid, "shadow")
+      Req.Test.stub(Jev.HTTP, fn _conn -> flunk("Jev called with an invalid INTENT_JEV") end)
+
+      session = session()
+      play(session)
+
+      assert %{"path" => "alias", "reason" => "switch_off"} = intent_row(session.id).meta
+      assert jev_rows(session.id) == []
+
+      log = capture_log(fn -> TalesForge.IntentJev.Gate.log_setup() end)
+      assert log =~ "[error]"
+      assert log =~ "mode=off"
+      assert log =~ "invalid_intent_jev=shadow"
+    end
+
+    test "a long typo is capped at 40 characters in the boot log" do
+      raw = String.duplicate("z", 80)
+      Application.put_env(:ex_tales_forge, :intent_jev, :off)
+      Application.put_env(:ex_tales_forge, :intent_jev_invalid, String.slice(raw, 0, 40))
+
+      log = capture_log(fn -> TalesForge.IntentJev.Gate.log_setup() end)
+      assert log =~ "[error]"
+      assert log =~ "invalid_intent_jev=" <> String.slice(raw, 0, 40)
+      refute log =~ String.duplicate("z", 41)
     end
   end
 

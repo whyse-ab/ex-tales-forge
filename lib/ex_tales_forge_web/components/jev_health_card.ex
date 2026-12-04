@@ -1,8 +1,9 @@
 defmodule TalesForgeWeb.JevHealthCard do
   @moduledoc """
   The Jev health block of the admin costs page: how the play turns of the last
-  24 hours were read (`TalesForge.AICalls.JevHealth`), with a red banner on any
-  auth error or a fallback rate over the limit.
+  24 hours were read (`TalesForge.AICalls.JevHealth`), with a red banner on an
+  unrecognised `INTENT_JEV` value, any auth error, or a fallback rate over the
+  limit.
   """
 
   use Phoenix.Component
@@ -27,6 +28,11 @@ defmodule TalesForgeWeb.JevHealthCard do
       </p>
     </section>
     """
+  end
+
+  defp alert(%{invalid_intent_jev: raw}) when is_binary(raw) and raw != "" do
+    "INTENT_JEV is not a recognised value (got #{inspect(raw)}); it is treated as off, " <>
+      "so every game uses the Elixir reader. Set INTENT_JEV to on or off."
   end
 
   defp alert(%{auth_errors: n} = health) when n > 0 do
