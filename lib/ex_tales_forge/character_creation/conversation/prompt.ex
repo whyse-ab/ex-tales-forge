@@ -7,13 +7,14 @@ defmodule TalesForge.CharacterCreation.Conversation.Prompt do
   title, the three canon lists (id, label, blurb) and an example of the form
   built from that adventure's own labels. It is the same from turn to turn, so
   the provider's prompt cache reuses it. The table note is the last, uncached
-  message: the lines the player has left, what is already set
-  (`Conversation.PartsNote`), and, once the tale can begin, every part and the
-  paragraph so far (`TalesForge.CharacterCreation.Parts`, never an old
-  agreement), which is how the GM can fold each new detail into the paragraph.
+  message: what is already set (`Conversation.PartsNote`), once the tale can
+  begin every part and the paragraph so far
+  (`TalesForge.CharacterCreation.Parts`), and only the last lines of the
+  talk (`Prompt.Recent`), so the cost of a line stays flat.
   """
 
   alias TalesForge.CharacterCreation.Conversation.PartsNote
+  alias TalesForge.CharacterCreation.Conversation.Prompt.Recent
   alias TalesForge.CharacterCreation.{Leanings, Parts}
   alias TalesForge.Game.Adventures
 
@@ -69,25 +70,22 @@ defmodule TalesForge.CharacterCreation.Conversation.Prompt do
     end
   end
 
-  @doc "The table note: the lines left and what the parts hold so far (see the moduledoc)."
+  @doc "How many talk lines the table note keeps (the rest of the transcript is not sent)."
+  @spec recent_turns() :: pos_integer()
+  defdelegate recent_turns(), to: Recent, as: :count
+
+  @doc "The table note: what the parts hold, and only the last lines of the talk (see the moduledoc)."
   @spec note(map()) :: String.t()
-  def note(%{turns_left: left, slip: slip} = request) do
+  def note(request) do
     parts = Map.get(request, :parts, %{})
     ready = Parts.ready?(parts)
+    slip = Map.get(request, :slip) || %{}
 
-    "Table note (from the game, not the player). The player has #{max(left, 0)} " <>
-      "#{if left == 1, do: "line", else: "lines"} left after this one. " <>
-      last_line(left, ready) <>
+    "Table note (from the game, not the player). " <>
       PartsNote.text(request) <>
-      state(ready, parts, slip)
+      state(ready, parts, slip) <>
+      Recent.text(Map.get(request, :turns, []))
   end
-
-  defp last_line(left, _ready) when left > 0, do: ""
-
-  defp last_line(_left, false), do: "This is the player's LAST line: you must accept now. "
-
-  defp last_line(_left, true),
-    do: "This is the player's LAST line: fold it in; the page is full after your reply. "
 
   defp state(false, _parts, slip) do
     "The slip so far: name #{slip.name || "none yet"}; origin #{slip.origin || "none yet"}; " <>

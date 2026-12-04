@@ -46,9 +46,7 @@ defmodule TalesForge.CharacterDrafts do
   defdelegate fetch(owner, id, adventure_id), to: Store
 
   @doc """
-  The latest unfinished draft of `owner` for `adventure_id`, as `{id, draft}`,
-  or `nil`. A creation talk that ended without agreement is finished (it only
-  offers "Begin again"), so it is skipped.
+  The latest draft of `owner` for `adventure_id`, as `{id, draft}`, or `nil`.
   """
   @spec latest(String.t(), String.t()) :: {Ecto.UUID.t(), Draft.t()} | nil
   defdelegate latest(owner, adventure_id), to: Store

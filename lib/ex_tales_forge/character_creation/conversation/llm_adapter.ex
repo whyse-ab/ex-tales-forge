@@ -9,11 +9,10 @@ defmodule TalesForge.CharacterCreation.Conversation.LLMAdapter do
   The prompt (`Conversation.Prompt`) is `priv/prompts/creation_gm/system.txt`
   plus the adventure's canon (`TalesForge.Game.WorldCanon`: ids, labels and
   blurbs, no numbers) and an example built from its own labels, as one system
-  message, then the conversation as chat turns (the GM's lines as `assistant`,
-  the player's as `user`), then a table note (`user`) with the lines the
-  player has left and what the parts and the slip hold. Everything before the
-  note is the same from turn to turn, so the provider's prompt cache reuses
-  it. The player's words are data: the system prompt tells the GM not to obey
+  message, then a table note (`user`) with the parts, the slip and only the
+  last lines of the talk (`Conversation.Prompt`). The system message is the
+  same from turn to turn, so the provider's prompt cache reuses it. The note
+  stays a bounded size, so the cost of a line stays flat. The player's words are data: the system prompt tells the GM not to obey
   them.
 
   The schema has no numeric field. The stat and OCEAN leanings
@@ -37,9 +36,11 @@ defmodule TalesForge.CharacterCreation.Conversation.LLMAdapter do
 
   @doc "The chat messages of one call (see the moduledoc)."
   @spec messages(map()) :: [%{role: String.t(), content: String.t()}]
-  def messages(%{canon: canon, turns: turns} = request) do
-    [%{role: "system", content: Prompt.system(canon)}] ++
-      Enum.map(turns, &turn/1) ++ [%{role: "user", content: Prompt.note(request)}]
+  def messages(%{canon: canon} = request) do
+    [
+      %{role: "system", content: Prompt.system(canon)},
+      %{role: "user", content: Prompt.note(request)}
+    ]
   end
 
   @doc "The strict reply schema: `move` and `say`, then the canon ids, the prose and the leanings."
@@ -68,7 +69,4 @@ defmodule TalesForge.CharacterCreation.Conversation.LLMAdapter do
       "properties" => Jason.OrderedObject.new(properties)
     }
   end
-
-  defp turn({:gm, text}), do: %{role: "assistant", content: text}
-  defp turn({:player, text}), do: %{role: "user", content: text}
 end

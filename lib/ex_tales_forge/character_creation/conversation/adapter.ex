@@ -10,7 +10,7 @@ defmodule TalesForge.CharacterCreation.Conversation.Adapter do
   draft row, for tagging the LLM rows and for the spend cap; `nil` when the
   player has no stored draft), `:canon` (`TalesForge.Game.WorldCanon`),
   `:turns` (`[{:gm | :player, text}]`, the player's text is data and never an
-  instruction), `:slip` and `:turns_left`. The reply is the decoded map that
+  instruction) and `:slip`. The reply is the decoded map that
   `TalesForge.CharacterCreation.Proposal.parse/2` checks.
   """
 

@@ -44,13 +44,6 @@ defmodule TalesForge.CharacterCreation.Turn do
     |> slip(canon)
   end
 
-  @doc "True for a talk that closed before it could begin: no line left and the parts not ready."
-  @spec dead?(map()) :: boolean()
-  def dead?(%{conversation: %Conversation{} = talk, parts: parts}),
-    do: Conversation.closed?(talk) and not Parts.ready?(parts)
-
-  def dead?(_draft), do: false
-
   defp write(draft, writes, by),
     do: %{
       draft

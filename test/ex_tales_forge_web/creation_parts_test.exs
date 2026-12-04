@@ -139,7 +139,7 @@ defmodule TalesForgeWeb.CreationPartsTest do
 
     note = List.last(LLMAdapter.messages(request)).content
     assert note =~ ~s{origin laborer (Laborer, the player's words "ex-smith")}
-    refute note =~ line
+    refute note =~ ~s{the player's words "#{line}"}
 
     assert has_element?(view, "#slip-origin", "Laborer")
     {_id, draft} = CharacterDrafts.latest("tf-tester", "tin_valley")

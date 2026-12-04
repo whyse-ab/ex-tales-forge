@@ -118,14 +118,14 @@ defmodule TalesForge.CreationGmLLMTest do
     assert system["content"] =~ "- miner: Miner."
     assert system["content"] =~ "- warrior: Warrior."
 
-    assert [
-             %{"role" => "assistant", "content" => "Here begins a tale. Who will you be?"},
-             %{"role" => "user", "content" => "A dwarf miner. Call me Senn."},
-             %{"role" => "user", "content" => note}
-           ] = rest
+    assert [%{"role" => "user", "content" => note}] = rest
 
     assert note =~ "Table note (from the game, not the player)"
-    assert note =~ "23 lines left after this one"
+    refute note =~ "lines left"
+    refute note =~ "LAST line"
+    refute note =~ "page is full"
+    assert note =~ "Game Master: Here begins a tale. Who will you be?"
+    assert note =~ "Player: A dwarf miner. Call me Senn."
   end
 
   test "the row: purpose creation_gm, tagged with the draft id, no session, cost from the price table",
@@ -250,8 +250,7 @@ defmodule TalesForge.CreationGmLLMTest do
       draft_id: draft,
       canon: WorldCanon.load("tin_valley"),
       turns: conversation().turns,
-      slip: conversation().slip,
-      turns_left: 23
+      slip: conversation().slip
     }
 
     assert LLMAdapter.propose(request) == StubAdapter.propose(request)
@@ -379,10 +378,12 @@ defmodule TalesForge.CreationGmLLMTest do
       refute Prompt.system(short) =~ "Example of the form"
     end
 
-    test "the table note says how many lines are left, and every part once the tale can begin" do
-      request = %{turns_left: 20, slip: @slip}
+    test "the table note holds the parts once the tale can begin, and never a line cap" do
+      request = %{slip: @slip}
       note = Prompt.note(request)
-      assert note =~ "20 lines left after this one"
+      refute note =~ "lines left"
+      refute note =~ "LAST line"
+      refute note =~ "page is full"
       assert note =~ "The slip so far: name none yet"
       refute note =~ "core is set"
 
@@ -418,31 +419,32 @@ defmodule TalesForge.CreationGmLLMTest do
       assert note =~ "You never end the talk."
     end
 
-    test "on the last line the GM must accept until the tale can begin, and folds in once it can" do
-      assert Prompt.note(%{turns_left: 0, slip: @slip}) =~ "LAST line: you must accept now"
+    test "a long talk's request does not grow with the full history: only the last lines go in" do
+      early = {:player, "this early line must not be sent"}
+      rest = for i <- 1..20, do: {if(rem(i, 2) == 1, do: :gm, else: :player), "turn #{i}"}
+      turns = [early | rest]
+      kept = Enum.take(turns, -Prompt.recent_turns())
+      request = %{canon: WorldCanon.load("tin_valley"), turns: turns, slip: @slip, parts: %{}}
+      [%{role: "system"}, %{role: "user", content: note}] = LLMAdapter.messages(request)
 
-      parts =
-        Parts.put_all(
-          %{},
-          [
-            {"name", "Senn", nil},
-            {"people", "human", nil},
-            {"class", "none", nil},
-            {"origin", "miner", nil}
-          ],
-          :gm
-        )
+      assert length(LLMAdapter.messages(request)) == 2
+      refute note =~ "this early line must not be sent"
 
-      note =
-        Prompt.note(%{
-          turns_left: 0,
-          slip: @slip,
-          parts: parts,
-          canon: WorldCanon.load("tin_valley")
-        })
+      for {who, text} <- kept do
+        label = if who == :gm, do: "Game Master", else: "Player"
+        assert note =~ "#{label}: #{text}"
+      end
 
-      assert note =~ "LAST line: fold it in; the page is full"
-      refute note =~ "you must accept now"
+      short = LLMAdapter.messages(%{request | turns: kept})
+      assert List.last(short).content == note
+    end
+
+    test "the system prompt has no line cap and no last-line accept rule" do
+      prompt = system_text()
+      refute prompt =~ "limited number of lines"
+      refute prompt =~ "how many are left"
+      refute prompt =~ "you must accept on it"
+      refute prompt =~ "last line"
     end
   end
 

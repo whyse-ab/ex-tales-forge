@@ -143,14 +143,18 @@ defmodule TalesForgeWeb.CreationLiveTest do
       refute has_element?(view, "#creation-line[disabled]")
     end
 
-    test "24 lines without agreement close the page, with a note", %{conn: conn} do
-      max = Conversation.max_player_turns()
-      CreationGmStub.install(List.duplicate(CreationGmStub.ask(), max))
+    test "a 25th line is still taken: the quill stays open and there is no full-page note", %{
+      conn: conn
+    } do
+      CreationGmStub.install(List.duplicate(CreationGmStub.ask(), 25))
       view = talk(conn)
-      for i <- 1..max, do: say(view, "line #{i}")
+      for i <- 1..25, do: say(view, "line #{i}")
 
-      assert has_element?(view, "#creation-closed")
-      assert has_element?(view, "#creation-line[disabled]")
+      assert has_element?(view, ~s([data-ms-role="player"]), "line 25")
+      refute has_element?(view, "#creation-closed")
+      refute has_element?(view, "#creation-full")
+      refute has_element?(view, "#creation-line[disabled]")
+      refute has_element?(view, "#creation-write[disabled]")
     end
   end
 
