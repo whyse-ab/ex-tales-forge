@@ -13,6 +13,12 @@ Ideas we may pick up later, not yet decided, live in [Future ideas](future-ideas
 
 **Moved 2026-10-15.** This log was `docs/decisions.md` in `whyse-ab/tales-forge-docs` (now retired; the git history came with the move). The Workflow entries (idea board, team page, chat, inbox, Workflow split) moved to `docs/decision-history.md` in [whyse-ab/workflow](https://github.com/whyse-ab/workflow/blob/main/docs/decision-history.md). New Tales Forge decisions come here: the board writes each entry to this file (Tales Forge client file, `decision_log`).
 
+## 2026-12-04: Begin fills the blank text parts once, and shows them
+
+- **Decision (Fredrik, 2026-12-04, through Case; Q3 A of the slice 7 plan):** the first click of "Begin the tale" fills the pronouns, look, carry and story that are still blank, with one short GM call (purpose `creation_fill`, 10 s, no retry), and shows them once as the GM's suggestions; the next click begins. The page shows the Elixir defaults for the numbers, and blanks are allowed: a failed, slow or capped call writes nothing and the next click begins. The fill never overwrites a part the player or a tweak set. `CharacterCreation.FromText` (the old description model) is deleted with its `character_text` call.
+- **Why:** the player sees what was invented before the tale starts, and can change or clear it (the declined path); Begin never depends on the GM.
+- **Details:** `docs/character-creation-v2-tech-note.md`, `docs/call-types.md`; the PR that adds it.
+
 ## 2026-12-04: One global Jev switch for all games
 
 - **Decision (Fredrik, 2026-12-04, through Case):** remove the per-game Jev setting and use one global switch for all games. `INTENT_JEV` is `on` or `off`, read on every turn; every session follows it. Shadow mode and the per-session mode (`world_state["intent_jev"]`) are deleted. The column is ignored for now; a later migration PR drops it. Every play turn records its `path` and `reason` in its `turn.intent` row.

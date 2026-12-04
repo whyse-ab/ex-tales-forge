@@ -1,6 +1,6 @@
 defmodule TalesForge.CharacterCreation.Fill do
   @moduledoc """
-  The fill on "Begin the tale" (`TalesForgeWeb.CreationLive.BeginTale`): the
+  The fill on "Begin the tale" (`TalesForgeWeb.CreationLive.FillOnBegin`): the
   text parts the player left blank, written once by one short GM call, so the
   page shows what the tale will start from before it begins. Pure: this module
   decides what is blank, shapes the request and the schema, and writes a reply

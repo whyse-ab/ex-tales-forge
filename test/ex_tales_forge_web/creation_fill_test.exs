@@ -1,6 +1,6 @@
 defmodule TalesForgeWeb.CreationFillTest do
   @moduledoc """
-  The fill on "Begin the tale" (`TalesForgeWeb.CreationLive.BeginTale`): the
+  The fill on "Begin the tale" (`TalesForgeWeb.CreationLive.FillOnBegin`): the
   first click fills the blank text parts once and shows them as the GM's; the
   next click begins. A failed, slow or capped call keeps the defaults and the
   player's text, and the next click begins. A change made during the fill (the

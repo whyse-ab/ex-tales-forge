@@ -839,6 +839,8 @@ defmodule TalesForge.LLM do
     end
   end
 
+  defp receive_timeout(call_opts), do: call_opts[:receive_timeout] || 120_000
+
   defp headers(%Endpoint{api_key: api_key}, call_opts) do
     [{"authorization", "Bearer " <> api_key}, {"content-type", "application/json"}] ++
       Keyword.get(call_opts, :headers, [])
@@ -850,7 +852,7 @@ defmodule TalesForge.LLM do
       [
         headers: headers(endpoint, call_opts),
         json: body,
-        receive_timeout: call_opts[:receive_timeout] || 120_000,
+        receive_timeout: receive_timeout(call_opts),
         retry: false
       ] ++ req_options()
     )
@@ -897,7 +899,7 @@ defmodule TalesForge.LLM do
       [
         headers: headers(endpoint, call_opts),
         json: body,
-        receive_timeout: call_opts[:receive_timeout] || 120_000,
+        receive_timeout: 120_000,
         retry: false,
         into: fn {:data, data}, {req, resp} ->
           state = Req.Response.get_private(resp, :llm_stream, state)

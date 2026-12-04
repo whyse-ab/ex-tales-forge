@@ -17,7 +17,7 @@ defmodule TalesForgeWeb.CreationLive.Page do
   alias TalesForge.Game.Adventures
   alias TalesForge.Game.Prologue
   alias TalesForge.Game.WorldCanon
-  alias TalesForgeWeb.CreationLive.{Tweaks, Unsaved}
+  alias TalesForgeWeb.CreationLive.{FillOnBegin, Tweaks, Unsaved}
 
   @doc "The assigns of the page for `adventure`, with the draft of `draft_id` when it is set."
   @spec init(Socket.t(), Adventures.t(), String.t() | nil) :: {:ok, Socket.t()} | :error
@@ -67,9 +67,7 @@ defmodule TalesForgeWeb.CreationLive.Page do
     |> assign(:asked, 0)
     |> assign(:line, "")
     |> assign(:beginning, false)
-    |> assign(:begin_after, false)
-    |> assign(:fill, nil)
-    |> assign(:fill_note, nil)
+    |> FillOnBegin.init()
   end
 
   # A new player reads the prologue first; one who is already talking does not.

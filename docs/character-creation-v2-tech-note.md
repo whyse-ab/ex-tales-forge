@@ -13,8 +13,7 @@ Sections 1–8 below are the diagnosis of 2026-12-03, kept as the record of why 
 - **Net tweaks.** `Draft.adjustments` is the net per-stat and per-scale offset (`Adjustments.Net`); a tweak that no longer fits is parked with its reason, not lost.
 - **Saves are compare-and-set** on the row's `updated_at` (`CharacterDrafts.put/3`), redone on the newer row up to twice; when that still fails the player's words go back where they typed them. Begin claims the row the same way (`CharacterDrafts.claim/2`), inside the session transaction, so a stale page makes no session. There is no unguarded delete.
 - **Begin** needs a name, people, class and origin, and only the player ends the talk.
-
-Next: fill-on-Begin (Elixir defaults, then one short GM call for blank text parts) is its own PR. The plan is `creation-slice7-plan.md` (Bobby's workspace), items 1–7.
+- **The fill on Begin** (`Fill`, `CreationLive.FillOnBegin`). The stats, skills and OCEAN stay Elixir defaults (`Derive`). The first click of Begin, with a text part blank (pronouns, look, carry or story), asks the GM once for the blanks only (`LLM.complete_creation_fill/3`, purpose `creation_fill`, at most 400 output tokens, 10 s, no retry) and shows the answer once, written as the GM's parts (never over a part the player or a tweak set, never a declined value). The button is busy and disabled meanwhile. The result is saved over the stamp the fill began with: a newer row (the player typed, or another window saved) drops the fill and shows the latest row. A failed, slow or capped call writes nothing: the page keeps the defaults and the blanks, says so, and the next click begins. The next click claims the row. The log line has `status`, `error_type`, `http_status` and the draft id only. Cost: about $0.002 per Begin (the prompt is the talk and the table note, with no canon lists), against `AI_CAP_SESSION_USD` (per draft) and `AI_CAP_DAY_USD`.
 
 ## 1. Recommendation, and the root cause
 
@@ -134,7 +133,7 @@ Prices: grok-4.20-0309-non-reasoning at $1.25 in, $0.20 cached, $2.50 out per 1M
 Notes:
 
 - The first turn costs more in S1 and S3 (about $0.006). It writes all parts (name, look, story) in one go, about 400 output tokens ($0.001), plus the uncached system prompt.
-- "Begin" with blanks adds at most one fill call, about $0.003.
+- "Begin" with blanks adds at most one fill call (`creation_fill`), about $0.002; at most $0.003 with six long lines.
 - With the cap gone, set the per-draft spend cap on prod (`AICalls.Draft`, env vars currently unset). That is Fredrik's option, not done.
 
 ## 6. Slick's "What the system has to guarantee" (PR #727), item by item
