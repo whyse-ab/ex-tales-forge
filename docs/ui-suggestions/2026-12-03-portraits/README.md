@@ -1,6 +1,6 @@
 # Portraits: a video-ready master, cropped onto the page
 
-2026-12-03, updated 2026-12-04. Docs only. Slick's design for generated character portraits, after Fredrik: "Now let us start working on the visuals as per our plan. Let's use Grok Imagine to create photo quality images of the character," and later, "Remember to create the images needed to create videos." The first test of six portraits (4 Dec) led him to drop the photo-real wording: "Photo-real made the dwarf look like a human with dwarfish traits, not a fantasy dwarf." After a stylised 3D film rerun, he pointed at a dwarf turnaround and said, 05:01: "this is the way a dwarf looks, take that to Slick so we can get good prompts out of grok imagine." At 05:12 he said the dwarf reference, and three more, are his own (made with Grok Imagine; the original prompt is lost), and they are the style target. The look is now grounded heroic fantasy character art: mature and adult, a realistic anatomical base with painterly detail, hard directional light, and very detailed worn gear, generated on a mid-grey studio. His four references supply gear detail, silhouettes and the turnaround layout, not near-photographic faces and not their soft even light. They are in [`refs/`](refs/).
+2026-12-03, updated 2026-12-04. Docs only. Slick's design for generated character portraits, after Fredrik: "Now let us start working on the visuals as per our plan. Let's use Grok Imagine to create photo quality images of the character," and later, "Remember to create the images needed to create videos." The first test of six portraits (4 Dec) led him to drop the photo-real wording: "Photo-real made the dwarf look like a human with dwarfish traits, not a fantasy dwarf." After a stylised 3D film rerun, he pointed at a dwarf turnaround and said, 05:01: "this is the way a dwarf looks, take that to Slick so we can get good prompts out of grok imagine." At 05:12 he said the dwarf reference, and three more, are his own (made with Grok Imagine; the original prompt is lost), and they are the style target. The look is now grounded heroic fantasy character art: mature and adult, a realistic anatomical base with painterly detail, hard directional light, and lived-in, rough wear, generated on a mid-grey studio from words only. His four references remain in [`refs/`](refs/) as a look record; they are not used as edit input for portraits.
 
 This replaces the "ink wash or woodcut" line in [section 5 of the earlier creation doc](../2026-12-03-character-creation/README.md). It fits the page from [creation v2](../2026-12-03-character-creation-v2/README.md) (direction A, chosen) and the Direction C skin (on for everyone since `UI_MANUSCRIPT` was retired). No image was generated for this doc: the mockup has a labelled placeholder, and test images are run separately with Tales Forge's key.
 
@@ -61,10 +61,17 @@ Fredrik, 05:28 Europe/Stockholm, after the fantasy words-only sheet, in his own 
 3. **Prompts name no studio, brand or franchise.** They describe the qualities instead.
 4. **Light in the file is now a hard directional key**, with defined cast shadows and a faint cool fill, on the mid-grey studio. The CSS candle grade and vignette stay on the page as a light parchment treatment only, retuned so they do not add a soft warm glow back onto the still.
 
+## Decisions (Fredrik, 2026-12-04, 05:51)
+
+Fredrik, 05:51 Europe/Stockholm, relayed by Case, in his own words: "let's go with words only. they still look too neat."
+
+1. **Portraits are words-only.** No reference-image edits for the commissioned master. [`reference-test.md`](reference-test.md) is parked. It is kept for a possible later turnaround from a finished master (Test 3); Tests 1 and 2 are not the path.
+2. **Lived-in and rough, not neat.** A baseline Wear line applies to everyone: grime and road dust, sweat, scuffed leather, frayed, patched and mismatched clothes, unkempt hair, small scars and nicks, slight asymmetry, and a relaxed, unstaged stance that is not symmetrical, still a calm animatable rest. High conscientiousness no longer means neat: it means kept as well as the road allows, still dusty. Low conscientiousness means more disorder.
+
 ## In short
 
 1. **One prompt template** builds the prompt only from the character's structured parts: pronouns (`{gender_noun}`), a race-look slot from people, gear from calling, past and inventory, five OCEAN scales (bands 1–3 / 4–7 / 8–10, with a strong held disposition in the face and posture so two profiles can be told apart, still a rest that can be animated), plus the player's look words, filtered.
-2. **Look:** grounded heroic fantasy character art, mature and adult, **9:16**, a waist-up to mid-thigh character portrait (a dwarf is framed from the top of the head to just below the belt), with modest headroom and the figure filling the frame, on a mid-grey studio with a hard directional key and real contrast. The sealed-page plate is a **3:4** crop; the seal is a circle crop. Both come from the same file. A light parchment grade, vignette, ink rule and mat are done in CSS, retuned so they do not relight the still.
+2. **Look:** grounded heroic fantasy character art, mature and adult, lived-in and rough, **9:16**, a waist-up to mid-thigh character portrait (a dwarf is framed from the top of the head to just below the belt), with modest headroom and the figure filling the frame, on a mid-grey studio with a hard directional key and real contrast. The sealed-page plate is a **3:4** crop; the seal is a circle crop. Both come from the same file. A light parchment grade, vignette, ink rule and mat are done in CSS, retuned so they do not relight the still.
 3. **Where:** the sealed page, the top of the character sheet, and the Look part during the talk. Nowhere else for now. The turnaround is stored only, not shown in this slice.
 4. **When:** on request, not on Begin. One master per character, then one stored turnaround generated from that master. The initials seal is the fallback at every step.
 5. **Cost guard:** the xAI price list shows per-image prices for `grok-imagine-image` and `grok-imagine-image-2.0`, now also tiered by resolution on the pricing page (docs.x.ai, read 3 Dec 2026). The repo prices no image model, so commissioning must refuse to run without a price and without a day cap. The decided day cap is **$10**. A words-only 2K medium master is about **$0.08**; the turnaround edit is about **$0.09**; both together about **$0.17** a character.
@@ -96,11 +103,12 @@ Race look: {people_cue}
 {ocean_sentence}
 Where the player's details disagree with the cues above, follow the player's details.
 
-Framing: a 9:16 video-ready master, a waist-up to mid-thigh character portrait. The bottom edge of the frame crosses the thighs, above the knees. No knees, shins, feet or floor in frame. If a people line sets a tighter crop (for a dwarf, from the top of the head to just below the belt), follow that crop. The head sits in the top third with modest headroom. The figure fills most of the frame width, so the face is large. Both hands and any gear sit inside the frame, not cut by any edge. A balanced, unposed stance; arms relaxed at the sides or one hand lightly at the belt; mouth closed, unglowing eyes of a natural adult size, a neutral rest that can be animated. Do not crop at the wrists, the weapon tips, or the top of the head.
+Framing: a 9:16 video-ready master, a waist-up to mid-thigh character portrait. The bottom edge of the frame crosses the thighs, above the knees. No knees, shins, feet or floor in frame. If a people line sets a tighter crop (for a dwarf, from the top of the head to just below the belt), follow that crop. The head sits in the top third with modest headroom. The figure fills most of the frame width, so the face is large. Both hands and any gear sit inside the frame, not cut by any edge. A relaxed, unstaged stance; arms relaxed at the sides or one hand lightly at the belt; mouth closed, unglowing eyes of a natural adult size, a neutral rest that can be animated. Do not crop at the wrists, the weapon tips, or the top of the head.
 Light: a single hard directional key light from high to one side, defined cast shadows across the face and gear, a faint cool fill, real contrast, on a mid-grey studio backdrop. Not soft even light, not candlelight, and not a glowing wrap.
 Surface: grounded heroic fantasy character art, mature and adult; a realistic anatomical base with painterly detail, sculpted hard planes, defined musculature, weathered skin with lines and scars, strong bone structure, matte surfaces, and heroic-fantasy proportions for the folk. Very detailed worn gear — cloth weave, leather grain, scuffs, torn edges, tooled or engraved patterns. Heavy, readable silhouettes. Not a cartoon, not cute or chibi, not an animated-feature look, and not a photograph of a real person in costume. A seamless mid-grey studio backdrop, even, uncluttered, with no furniture and no visible floor plane. Muted, naturalistic colour on the figure: earth greens, rust browns, iron greys, cream and umber, no neon, no pure black.
+Wear: lived-in and rough, not neat. Grime and road dust in the creases of skin and cloth, a sheen of sweat, scuffed and worn leather, frayed, patched and mismatched clothing, unkempt hair and beard with stray strands, small scars and nicks, slight asymmetry in face, hair and gear (one strap higher, a sleeve rolled, a collar askew), and a relaxed, unstaged stance that is not symmetrical (weight a little to one side, shoulders not level), while still a calm animatable rest.
 Spirit: grounded heroic fantasy character art, mature and adult, quiet and understated. A still first frame, ready to be animated.
-Avoid: photorealism, photographic skin texture, a real person in costume; cute, chibi, cartoon proportions, toy-like, a round button or bulb nose, chubby, a rounded small body, a doll; big eyes, large irises, soft rounded features, baby face, smooth plastic skin, glowing soft rendering, subsurface glow, an animated-feature look, a cartoon; any readable text, letters, words, numbers, signatures, watermarks, logos, borders or frames (engraved patterns are fine; no readable writing); glowing eyes, halos, magic effects or auras, heroic backlight, lens flare, an aura of destiny; an epic or heroic pose; costume-shop props, a glossy plastic finish; other people; feet, boots, knees, shins, visible floor, a full-length figure, empty space below the figure; hands, weapons or the head cut by the frame edge; a wide or clenched gesture that locks the pose.
+Avoid: photorealism, photographic skin texture, a real person in costume; cute, chibi, cartoon proportions, toy-like, a round button or bulb nose, chubby, a rounded small body, a doll; big eyes, large irises, soft rounded features, baby face, smooth plastic skin, glowing soft rendering, subsurface glow, an animated-feature look, a cartoon; clean, tidy, pristine, freshly made costume, symmetrical pose, polished, spotless, perfectly groomed hair or beard, new-looking gear; any readable text, letters, words, numbers, signatures, watermarks, logos, borders or frames (engraved patterns are fine; no readable writing); glowing eyes, halos, magic effects or auras, heroic backlight, lens flare, an aura of destiny; an epic or heroic pose; costume-shop props, a glossy plastic finish; other people; feet, boots, knees, shins, visible floor, a full-length figure, empty space below the figure; hands, weapons or the head cut by the frame edge; a wide or clenched gesture that locks the pose.
 ```
 
 ### Slots
@@ -154,34 +162,34 @@ Fixed phrases, one per canon id in `priv/adventures/tin_valley/canon.json`. The 
 
 | id | Phrase |
 | --- | --- |
-| none | "Plain traveller's clothes, nothing that marks a trade of arms or magic: simple worn cloth and leather, not costume-new." |
-| cleric | "A plain wool robe or collar and a small worn charm on a cord at the neck. Cloth may carry a simple embroidered hem, with no readable writing." |
-| druid | "Layered wool and leather in earth tones, a feather or twig knotted at the collar or into the hair. Tooled leather, not polished." |
-| ranger | "A hooded travelling cloak, weather-stained, a leather belt and kit, wear from the road." |
-| thief | "A hood pushed back, dark plain clothes that blend in, close-fitting leather, no shine." |
-| warrior | "Worn work or fighting leathers, a padded jerkin, wear from use and not from polish. A weapon from the player's words, fully in the frame. Tooled leather or a simple engraved buckle is fine. Not parade plate unless the past is noble or the player asked for it." |
-| wizard | "A worn high-collared coat over a plain shirt; no pointed hat. Cloth may have a simple embroidered hem, with no readable writing." |
+| none | "Plain traveller's clothes gone road-worn, nothing that marks a trade of arms or magic: patched and mismatched cloth, scuffed leather, not costume-new." |
+| cleric | "A plain wool robe or collar, threadbare at the cuffs, and a small worn charm on a cord at the neck. Cloth may carry a simple embroidered hem, faded, with no readable writing." |
+| druid | "Layered wool and leather in earth tones, mud-stained, a feather or twig knotted at the collar or into the hair. Tooled leather, scuffed, not polished." |
+| ranger | "A hooded travelling cloak, weather-stained and frayed at the hem, a leather belt and kit gone dark with use, wear from the road." |
+| thief | "A hood pushed back, dark plain clothes that blend in, close-fitting leather worn smooth and dull, no shine." |
+| warrior | "Worn work or fighting leathers, a padded jerkin with a split or patched seam, wear from use and not from polish. A weapon from the player's words, fully in the frame, the haft or scabbard nicked. Tooled leather or a simple engraved buckle is fine. Not parade plate unless the past is noble or the player asked for it." |
+| wizard | "A worn high-collared coat, cuffs shiny with use, over a plain shirt gone soft; no pointed hat. Cloth may have a simple embroidered hem, faded, with no readable writing." |
 
 **Past** (`{past_cue}`), gear and lived-in wear from the occupation
 
 | id | Phrase |
 | --- | --- |
-| laborer | "Patched coarse linen, a plain work belt, work-roughened skin and a sun-darkened neck." |
-| innkeep | "A clean but stained apron, serviceable wool." |
-| barkeep | "Rolled sleeves, a rag at the belt, practical cloth." |
-| merchant | "Good wool gone travel-worn, a neat collar." |
-| guard | "A padded collar or jack, the kit of someone used to long watches." |
-| soldier | "Old campaign wear, a faded strip of cloth at the shoulder." |
-| hunter | "A hood trimmed with fur, a leather cord with a small bone toggle, wind-chapped skin." |
-| miner | "Grey dust worked into the skin and the creases of the face, a squint from long work in the dark; a faded wool cap or cloth wrapped on the head, a miner's belt. Tooled or simply engraved leather is fine." |
-| priest | "A plain undyed collar or robe." |
-| scholar | "A worn coat with ink on the cuffs, pale from indoors." |
-| thief | "Plain clothes made to blend in." |
-| noble | "Fine cloth gone shabby with travel, a remnant of embroidery, not new court dress." |
+| laborer | "Patched coarse linen, a plain work belt darkened with sweat, work-roughened skin and a sun-darkened neck." |
+| innkeep | "A stained apron, serviceable wool gone soft, not freshly laundered." |
+| barkeep | "Rolled sleeves, a stained rag at the belt, practical cloth with spills worked in." |
+| merchant | "Good wool gone travel-worn, a once-good collar gone soft, dust on the shoulders." |
+| guard | "A padded collar or jack, rubbed and darkened at the edges, the kit of someone used to long watches." |
+| soldier | "Old campaign wear, mended rather than replaced, a faded strip of cloth at the shoulder." |
+| hunter | "A hood trimmed with worn fur, a leather cord with a small bone toggle, wind-chapped skin, mud at the cuffs." |
+| miner | "Grey rock dust worked into the skin, the creases of the face and the gear, a squint from long work in the dark; a faded, sweat-darkened wool cap or cloth wrapped on the head, a miner's belt, a torn or patched jerkin. If a tool or weapon is in the frame, its haft is chipped. Tooled or simply engraved leather is fine." |
+| priest | "A plain undyed collar or robe, threadbare at the hem, dust at the cuffs." |
+| scholar | "A worn coat with ink on the cuffs and a frayed lining, pale from indoors." |
+| thief | "Plain clothes made to blend in, seams worn, nothing new." |
+| noble | "Fine cloth gone shabby with travel, a remnant of faded embroidery, not new court dress." |
 
-No scars, stumps or signature marks come from these tables. Those are the player's to write, in the look words.
+No signature scars, stumps or unique marks come from these tables. Those are the player's to write, in the look words. The Wear line's small scars and nicks are generic signs of a hard life, not identifying marks.
 
-**Gear** (`{gear_cues}`): a map by inventory item id, only for things that can sit fully inside a three-quarter frame. Anything unmapped is skipped, and raw item names are never put in the prompt. The phrase must keep the item inside the frame, not hanging off an edge. Two entries are known from Elara's pack; the rest need writing: `travel_cloak` → "a travelling cloak, rain-darkened, pinned at the throat"; `hunting_knife` → "a hunting knife sheathed at the belt, fully in the frame".
+**Gear** (`{gear_cues}`): a map by inventory item id, only for things that can sit fully inside a three-quarter frame. Anything unmapped is skipped, and raw item names are never put in the prompt. The phrase must keep the item inside the frame, not hanging off an edge. Two entries are known from Elara's pack; the rest need writing: `travel_cloak` → "a travelling cloak, rain-darkened, frayed at the hem, pinned at the throat"; `hunting_knife` → "a hunting knife sheathed at the belt, the leather worn, fully in the frame".
 
 ### OCEAN to cues (1–10, bands)
 
@@ -189,10 +197,10 @@ Adapted from Case's 1–7 sketch (`mapping.md`). A score of 4–7 adds nothing, 
 
 | Trait | Low, 1–3 | Middle, 4–7 | High, 8–10 |
 | --- | --- | --- | --- |
-| **E**xtraversion | "a closed upper-body stance, the torso angled away, one shoulder turned in, the head turned a little away and tilted down a touch, the gaze off to one side, brows faintly drawn, the mouth a straight closed line, a held reserve" | no cue | "an open stance, chest open, shoulders square, head level, a direct even gaze, brows slightly raised and clear, the mouth closed with the corners faintly lifted, a held openness" |
+| **E**xtraversion | "a closed upper-body stance, the torso angled away, one shoulder turned in, the head turned a little away and tilted down a touch, the gaze off to one side, brows faintly drawn, the mouth a straight closed line, a held reserve" | no cue | "an open stance, chest open, a direct even gaze, brows slightly raised and clear, the mouth closed with the corners faintly lifted, a held openness" |
 | **A**greeableness | "a set, heavy jaw, a tight pressed mouth, brows low and level, a held sternness" | no cue | "a relaxed jaw, a soft unclenched mouth, brows open and easy, shoulders dropped, a held warmth" |
 | **N**euroticism | "a settled, unhurried calm in the eyes, a loose neck, a held stillness" | no cue | "a tight, watchful gaze, a taut neck, shoulders slightly high, a held tension in a still face" |
-| **C**onscientiousness | "frayed edges, collar askew, hair and beard left untended, clothes thrown on" | no cue | "neat mends, a straight collar, combed hair or a trimmed beard, an upright, careful bearing" |
+| **C**onscientiousness | "more disorder than the road alone would leave: clothes thrown on, a loose or missing buckle, collar open, hair and beard left untended, still dusty" | no cue | "kept as well as the road allows: mended rather than new, buckles done up, beard tied back, still dusty" |
 | **O**penness | "plain, drab, practical clothes in undyed or faded cloth, nothing decorative" | no cue | "a touch of colour in the clothes and one small odd trinket at the collar; an unusual cut or layering" |
 
 How the sentence is built:
@@ -201,7 +209,7 @@ How the sentence is built:
 2. Keep at most three, in this order: E, A, N, C, O. A stranger reads face and posture first, so those come first.
 3. Join them with semicolons as `{ocean_sentence}`. If none qualify, the default calm rest in the slot table is used.
 4. Cues stay on face, posture, clothes and grooming. None points at a gesture or at the hands, which must stay in the relaxed rest of the framing line. Face and posture cues (E, A, N) are written before clothing and grooming cues (C, O) in the sentence, which the order above already ensures.
-5. **Stronger, but still a held disposition, not a mid-gesture.** In the first test, profiles A and B differed mainly in clothing. E, A and N must be readable on the face (brow, mouth set, gaze) and in the posture (shoulders, chest, head, arms). They stay a still, animatable rest: no smile in motion, no snarl, no flinch, no raised hands. Posture cues are written in upper-body terms only: no "feet", "planted", "weight on", or a whole-body "angled stance". In the 05:06 words-only run, profile A still came out full length with boots visible; "weight on both feet" and "the weight planted" in that prompt were the likely pull, and they are gone. In the 05:23 fantasy run, A was framed right, but B was cut at the shins; "a closed, angled stance" was converted to "a closed upper-body stance, the torso angled away, one shoulder turned in", and the expression was kept. C and O (grooming, wear, colour, cut) apply as written, after the face and posture cues. The parts snapshot keeps the raw scores for a later video prompt.
+5. **Stronger, but still a held disposition, not a mid-gesture.** In the first test, profiles A and B differed mainly in clothing. E, A and N must be readable on the face (brow, mouth set, gaze) and in the posture (shoulders, chest, head, arms). They stay a still, animatable rest: no smile in motion, no snarl, no flinch, no raised hands. Posture cues are written in upper-body terms only: no "feet", "planted", "weight on", or a whole-body "angled stance". In the 05:06 words-only run, profile A still came out full length with boots visible; "weight on both feet" and "the weight planted" in that prompt were the likely pull, and they are gone. In the 05:23 fantasy run, A was framed right, but B was cut at the shins; "a closed, angled stance" was converted to "a closed upper-body stance, the torso angled away, one shoulder turned in", and the expression was kept. C and O apply as written, after the face and posture cues. The Wear line is a baseline for everyone, still dusty. High C no longer means neat: it only means kept as well as the road allows (mended rather than new, buckles done up, beard tied back), still dusty. Low C means more disorder than the road alone would leave. Expression cues are not a reason to tidy the figure or square the stance. The parts snapshot keeps the raw scores for a later video prompt.
 
 ### The look words filter
 
@@ -219,8 +227,8 @@ The look words are the only free text in the prompt. Before use:
 A grounded, heroic, adult fantasy character portrait of a man. An adult, somewhere between thirty and fifty.
 Race look: a dwarf of this world: a broad, heavily muscled barrel chest, very broad shoulders, thick arms like a smith's, a thick neck, huge hands, a big head with a heavy brow, deep-set eyes, a weathered, hard, lined face, a strong straight or hooked broad nose (not a bulb or round nose), a grim set mouth half-hidden in the beard; a long thick braided beard with metal rings on a man, or thick braided hair on a woman, in the hair colour the player gives if they gave one; an imposing presence — not a short human, not cute, not a doll, not chubby, not a rounded small body, not a bulb or button nose, not small in build.
 Framing for this dwarf: framed from the top of the head to just below the belt; the figure fills the frame from edge to edge, so the frame is filled by his chest, arms and beard. No legs, knees, shins, boots or floor.
-Worn work leathers and a padded jerkin, a miner's belt, a warhammer fully in the frame, tooled leather and simple engraved patterns at a working man's level, wear and dust from the seams, no plate armour.
-Grey dust worked into the skin and the creases of the face, a squint from long work in the dark; a faded wool cap or cloth wrapped on the head.
+Worn work leathers and a padded jerkin, a miner's belt, a warhammer fully in the frame with a chipped haft, tooled leather and simple engraved patterns at a working man's level, scuffs, split seams and dust, no plate armour.
+Grey rock dust worked into the skin, the creases of the face and the gear, a squint from long work in the dark; a faded, sweat-darkened wool cap or cloth wrapped on the head, a torn or patched jerkin at the shoulder.
 Details the player gave, use the ones that show in the frame: a short soot-grey beard, burn scars up both forearms, the warhammer worn across his back.
 a closed upper-body stance, the torso angled away, one shoulder turned in, the head turned a little away and tilted down a touch, the gaze off to one side, brows faintly drawn, the mouth a straight closed line, a held reserve; a set, heavy jaw, a tight pressed mouth, brows low and level, a held sternness.
 Where the player's details disagree with the cues above, follow the player's details.
@@ -237,8 +245,8 @@ The look words mention burn scars on the forearms. In a three-quarter frame thos
 ```text
 A grounded, heroic, adult fantasy character portrait of a woman. An adult, somewhere between thirty and fifty.
 Race look: a human of this world, with a human's height and proportions, a human skull and hands, a living lined face, no otherworldly traits — adult human proportions, not stylised toward another folk.
-Plain traveller's clothes, nothing that marks a trade of arms or magic: simple worn cloth and leather, not costume-new.
-a travelling cloak, rain-darkened, pinned at the throat; a hunting knife sheathed at the belt, fully in the frame.
+Plain traveller's clothes gone road-worn, nothing that marks a trade of arms or magic: patched and mismatched cloth, scuffed leather, not costume-new.
+a travelling cloak, rain-darkened, frayed at the hem, pinned at the throat; a hunting knife sheathed at the belt, the leather worn, fully in the frame.
 A calm, attentive, neutral rest, looking toward the camera, ready to be animated.
 Where the player's details disagree with the cues above, follow the player's details.
 
@@ -357,9 +365,11 @@ Light: a single hard directional key light from high to one side, the same on ev
 
 Surface: the same grounded heroic fantasy character art as the input: mature and adult, a realistic anatomical base with painterly detail, sculpted hard planes, defined musculature, weathered skin, strong bone structure, matte surfaces, heroic-fantasy proportions, very detailed worn gear. A seamless mid-grey studio backdrop, even, uncluttered, with no furniture. A defined contact shadow under each figure is fine.
 
+Wear: the same lived-in, rough wear as the input — grime and road dust, sweat, scuffed leather, frayed and patched clothes, unkempt hair, small scars, slight asymmetry — not cleaned up, not made neat or symmetrical.
+
 Spirit: a clean reference turnaround for later animation, grounded heroic fantasy, mature and adult, quiet and understated, not a poster, not an animated-feature look, and not a photograph of a real person in costume.
 
-Avoid: photorealism, photographic skin texture, a real person in costume; cute, chibi, cartoon proportions, toy-like, a round button or bulb nose, chubby, a rounded small body, a doll; big eyes, large irises, soft rounded features, baby face, smooth plastic skin, glowing soft rendering, subsurface glow, an animated-feature look, a cartoon; any readable text, letters, words, numbers, signatures, watermarks, logos, borders, frames or view labels (engraved patterns are fine; no readable writing); glowing eyes, halos, magic effects or auras, heroic backlight, lens flare, an aura of destiny; an epic or heroic pose; costume-shop props, a glossy plastic finish; other people, a fourth figure, a cropped or mid-thigh figure; hands, weapons or the head cut by the frame edge; a wide or clenched gesture that locks the pose; changing the face, body, hair, clothes or gear from the input.
+Avoid: photorealism, photographic skin texture, a real person in costume; cute, chibi, cartoon proportions, toy-like, a round button or bulb nose, chubby, a rounded small body, a doll; big eyes, large irises, soft rounded features, baby face, smooth plastic skin, glowing soft rendering, subsurface glow, an animated-feature look, a cartoon; clean, tidy, pristine, freshly made costume, symmetrical pose, polished, spotless, perfectly groomed hair or beard, new-looking gear; any readable text, letters, words, numbers, signatures, watermarks, logos, borders, frames or view labels (engraved patterns are fine; no readable writing); glowing eyes, halos, magic effects or auras, heroic backlight, lens flare, an aura of destiny; an epic or heroic pose; costume-shop props, a glossy plastic finish; other people, a fourth figure, a cropped or mid-thigh figure; hands, weapons or the head cut by the frame edge; a wide or clenched gesture that locks the pose; changing the face, body, hair, clothes or gear from the input.
 ```
 
 ## 6. Reference images (research, 4 Dec 2026)
@@ -398,11 +408,9 @@ What is actually in the four images, in words, with no game or studio named.
 
 ### Recommendation
 
-**Words-only**, on `/v1/images/generations`, stays the default for the commissioned 9:16 master: no extra input cost, and the prompt now describes this look directly. After a successful master, generate the **16:9 turnaround** on `/v1/images/edits` from that master (Test 3). That is the prod path, about **$0.17** a character at 2K medium.
+**Words-only**, on `/v1/images/generations`, is the path for the commissioned 9:16 master. Fredrik, 05:51: no reference-image edits for portraits. After a successful master, a **16:9 turnaround** may still be generated later from that master on `/v1/images/edits` (Test 3). The words-only master is about **$0.08** at 2K medium; with the turnaround, about **$0.17** a character.
 
-For a comparison, run the style-reference edits in [`reference-test.md`](reference-test.md) (also at `/workspace/bobby/portrait-test/prompts/reference-test.md` on the shared box): Test 1 is the dwarf body with the dwarf reference (proportions allowed); Test 2 is profile A with ranger-1 and the mage as style refs only. Compare each with the words-only run of the same body, judging gear detail, materials and silhouette, not face realism. A reference edit that imports a near-photographic face is a miss. If a reference edit is clearly closer on silhouette and kit, we can reconsider a per-race reference on prod; that would add $0.01 a call and is not the default in this slice.
-
-A later, cleaner path is still a **per-race turnaround we generate and own**, then the same edits call, if words-only is not enough for folk silhouettes.
+[`reference-test.md`](reference-test.md) is **parked**. Tests 1 and 2 (style-reference edits) are not to be run for portraits. The file is kept for the possible later turnaround test only.
 
 ## 7. What the system has to guarantee
 
@@ -428,4 +436,4 @@ A later, cleaner path is still a **per-race turnaround we generate and own**, th
 - Is the master on a seamless mid-grey studio field, with a hard directional key, defined cast shadows and real contrast, not soft even light, not candlelight, not a glowing wrap, and not a visible floor?
 - Does a 9:16 master hold up as a first frame (clean background, no edge cuts, a neutral rest)?
 - Does the 16:9 turnaround show the same person and gear, three full-body views (front, right side, back), on the same grey, with no labels and no mid-thigh crop? If the person is a dwarf, do very short thick legs show on that sheet only, under the same massive chest and grim face?
-- Do the style-reference edits in `reference-test.md` beat the words-only run on gear detail, materials and silhouette, without copying the reference character, gear or layout, and without picking up photographic faces or skin?
+- Does the figure look lived-in and rough, not neat — dust, sweat, scuffed leather, frayed or patched clothes, unkempt hair, small nicks, a slight asymmetry, an unstaged stance? Does high C still look dusty, only better kept, never tidy or new?
