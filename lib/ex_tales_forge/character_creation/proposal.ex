@@ -15,8 +15,9 @@ defmodule TalesForge.CharacterCreation.Proposal do
         "str" => "strong" | "weak", ..., "openness" => "higher" | "lower", ...}
 
   and returns `{:ok, %Proposal{}}` or `{:error, reason}`. It rejects a reply
-  with a number anywhere and a key it does not know (a `move`, `people`,
-  `class` or `origin` is one). What a reply
+  with a number anywhere and a key it does not know (a `move` is one). A
+  stray `people`, `class` or `origin` is dropped and logged by key name
+  only, and the rest of the reply is kept. What a reply
   holds is written as GM parts (`TalesForge.CharacterCreation.Parts`), which
   never replace a part the player set. The stat and OCEAN words
   are `TalesForge.CharacterCreation.Leanings` (an unknown word is refused; more
@@ -24,11 +25,14 @@ defmodule TalesForge.CharacterCreation.Proposal do
   turns the parts' ids and leanings into stats, skills and OCEAN.
   """
 
+  require Logger
+
   alias TalesForge.CharacterCreation.Conversation.Prompt.Recent
   alias TalesForge.CharacterCreation.{Cues, Leanings, Pronouns}
   alias TalesForge.Game.WorldCanon
 
   @keys ~w(say name pronouns paragraph appearance personality) ++ Leanings.keys()
+  @stray ~w(people class origin)
   @max_text 1200
 
   defstruct say: "",
@@ -61,6 +65,8 @@ defmodule TalesForge.CharacterCreation.Proposal do
   @doc "Checks a decoded GM reply against the canon."
   @spec parse(term(), WorldCanon.t()) :: {:ok, t()} | {:error, reason()}
   def parse(raw, %WorldCanon{}) when is_map(raw) do
+    raw = drop_stray(raw)
+
     with :ok <- keys(raw),
          {:ok, proposal} <- start(raw),
          {:ok, proposal} <- texts(proposal, raw),
@@ -79,6 +85,18 @@ defmodule TalesForge.CharacterCreation.Proposal do
   def reason_tag({:adapter_error, _reason}), do: "adapter_error"
   def reason_tag(reason) when is_atom(reason), do: Atom.to_string(reason)
   def reason_tag(_other), do: "unknown"
+
+  # people, class and origin are no longer in the schema: drop them so a
+  # model that still sends them does not cost a retry. Log only the key names.
+  defp drop_stray(raw) do
+    dropped = for key <- @stray, Map.has_key?(raw, key), do: key
+
+    if dropped != [] do
+      Logger.warning("creation_gm dropped keys=#{Enum.join(dropped, ",")}")
+    end
+
+    Map.drop(raw, @stray)
+  end
 
   # A number anywhere in the reply (the GM must not send numbers), or a key
   # that is not in the schema.

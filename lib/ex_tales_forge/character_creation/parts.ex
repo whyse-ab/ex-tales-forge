@@ -7,8 +7,10 @@ defmodule TalesForge.CharacterCreation.Parts do
   `Parts.Part`: its value, who set it (`:player`, `:gm` or `:tweak`), the
   player's own words when the player set it, and the player's line it came from.
 
-  `put/3` is the only writer. A GM write never replaces a part the player (or
-  a tweak) set: the player's word stands until the player changes it. A `nil`
+  `put/3` writes the parts map. A draft is written through
+  `TalesForge.CharacterCreation.Declined.put_all/3`, which calls `put_all/3`
+  and records declined values. A GM write never replaces a part the player
+  (or a tweak) set: the player's word stands until the player changes it. A `nil`
   value writes nothing, so a reply that leaves a part out keeps it. The value
   `:clear` (the player's blank edit) removes the part, so the GM may fill it
   again; the GM cannot clear.

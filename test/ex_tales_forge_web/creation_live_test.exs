@@ -132,12 +132,12 @@ defmodule TalesForgeWeb.CreationLiveTest do
     end
 
     test "two bad replies give the apology and the player's line stays", %{conn: conn} do
-      CreationGmStub.install([CreationGmStub.fill(%{"people" => "dragon"}), %{"say" => "  "}])
+      CreationGmStub.install([CreationGmStub.fill(%{"move" => "settle"}), %{"say" => "  "}])
       view = talk(conn)
 
       log = capture_log(fn -> say(view, "A dragon.") end)
 
-      assert log =~ "reason=unknown_key:people"
+      assert log =~ "reason=unknown_key:move"
       assert log =~ "reason=missing_say"
       assert has_element?(view, ~s([data-ms-role="player"]), "A dragon.")
       assert has_element?(view, ~s([data-ms-role="gm"]), "The thread slipped")

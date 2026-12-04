@@ -5,7 +5,8 @@ defmodule TalesForgeWeb.CreationLive.Struck do
   value stays on the page, struck through, until the GM's next line
   (`TalesForgeWeb.CreationLive.Talk.answered/2`). No timer. Two changes before
   that line keep the first value, and a value the part holds again is not
-  shown struck (`TalesForgeWeb.CreationPage`).
+  shown struck (`TalesForgeWeb.CreationPage`). It lives only on the socket,
+  not on the stored draft, so a reload clears it.
   """
   import Phoenix.Component, only: [assign: 3]
 

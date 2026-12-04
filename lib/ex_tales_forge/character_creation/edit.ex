@@ -1,8 +1,8 @@
 defmodule TalesForge.CharacterCreation.Edit do
   @moduledoc """
   The player's in-place edit of one part on the creation page. It writes
-  through `TalesForge.CharacterCreation.Parts.put/3`, the only writer, as the
-  player, so a GM reply never replaces it later.
+  the draft through `TalesForge.CharacterCreation.Declined.put_all/3`, as
+  the player, so a GM reply never replaces it later.
 
   * Text parts are put on one line (line breaks and control characters become
     one space, `Conversation.Prompt.Recent.flat/1`), trimmed and cut: the name

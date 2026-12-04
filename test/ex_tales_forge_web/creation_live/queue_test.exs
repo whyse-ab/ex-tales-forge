@@ -39,6 +39,47 @@ defmodule TalesForgeWeb.CreationLive.QueueTest do
       current = draft(gm: "Who?", player: "A miner.")
       assert Queue.merge(answered, current, 2) == {answered, 0}
     end
+
+    test "clearing a GM part while it thinks keeps the clear and the declined value" do
+      asked = [gm: "Who?", player: "A miner."]
+      asked_parts = %{"look" => part("A green cloak.", :gm, 1)}
+
+      answered =
+        draft(asked ++ [gm: "A red hood, then."], %{
+          "look" => part("A red hood.", :gm, 2),
+          "carry" => part("Wary.", :gm, 2)
+        })
+
+      current =
+        draft(asked, %{})
+        |> Map.put(:declined, %{"look" => ["A green cloak."]})
+
+      assert {merged, 0} =
+               Queue.merge(answered, current, %{from: length(asked), asked_parts: asked_parts})
+
+      refute Map.has_key?(merged.parts, "look")
+      assert merged.parts["carry"].value == "Wary."
+      assert merged.declined == %{"look" => ["A green cloak."]}
+    end
+
+    test "replacing a GM part while it thinks keeps the player's value and the declined entry" do
+      asked = [gm: "Who?", player: "A miner."]
+
+      answered =
+        draft(asked ++ [gm: "A red hood, then."], %{
+          "look" => part("A red hood.", :gm, 2),
+          "carry" => part("Wary.", :gm, 2)
+        })
+
+      current =
+        draft(asked, %{"look" => part("Tall, with a scar.", :player, 1)})
+        |> Map.put(:declined, %{"look" => ["A green cloak."]})
+
+      assert {merged, 0} = Queue.merge(answered, current, length(asked))
+      assert merged.parts["look"] == part("Tall, with a scar.", :player, 1)
+      assert merged.parts["carry"].value == "Wary."
+      assert merged.declined == %{"look" => ["A green cloak."]}
+    end
   end
 
   test "asked/2 is the talk the GM was asked about, for the apology after a crash" do

@@ -171,8 +171,7 @@ defmodule TalesForge.CreationGmLLMTest do
   end
 
   test "two rejected replies give the fixed apology and keep the player's line", %{draft: draft} do
-    stub_replies([reply(%{"people" => "orc"}), reply(%{"class" => "bard"})])
-    # The GM may not send a people or class at all (slice 7).
+    stub_replies([reply(%{"move" => "settle"}), reply(%{"alternative" => "human"})])
 
     log =
       capture_log(fn ->
@@ -182,8 +181,8 @@ defmodule TalesForge.CreationGmLLMTest do
         )
       end)
 
-    assert log =~ "reason=unknown_key:people"
-    assert log =~ "reason=unknown_key:class"
+    assert log =~ "reason=unknown_key:move"
+    assert log =~ "reason=unknown_key:alternative"
     assert_received {:done, %Conversation{turns: turns}}
     assert {:player, "A dwarf miner. Call me Senn."} in turns
     assert {:gm, "The thread slipped" <> _} = List.last(turns)

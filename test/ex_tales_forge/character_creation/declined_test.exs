@@ -54,4 +54,35 @@ defmodule TalesForge.CharacterCreation.DeclinedTest do
     gm = Parts.put_all(%{}, [{"people", "elf", nil}], {:gm, 1})
     assert ids.(gm, %{"people" => ["dwarf"]}) == ~w(human gnome half_elf halfling)
   end
+
+  test "a declined value matches regardless of case, surrounding space and trailing punctuation" do
+    d =
+      Declined.put_all(
+        gm([{"look", "A green cloak.", nil}]),
+        [{"look", :clear, nil}],
+        {:player, 2}
+      )
+
+    assert d.declined == %{"look" => ["A green cloak."]}
+
+    for value <- ["A green cloak.", "a green cloak", "  A GREEN CLOAK!  ", "A green cloak..."] do
+      after_gm = Declined.put_all(d, [{"look", value, nil}], {:gm, 3})
+      assert Parts.value(after_gm.parts, "look") == nil, value
+    end
+
+    d = Declined.put_all(d, [{"look", "A red hood.", nil}], {:gm, 4})
+    assert Parts.value(d.parts, "look") == "A red hood."
+  end
+
+  test "replacing a GM value with the same words, differently punctuated, declines nothing" do
+    d =
+      Declined.put_all(
+        gm([{"look", "A green cloak.", nil}]),
+        [{"look", "A green cloak", "A green cloak"}],
+        {:player, 2}
+      )
+
+    assert d.declined == %{}
+    assert %{value: "A green cloak", set_by: :player} = d.parts["look"]
+  end
 end

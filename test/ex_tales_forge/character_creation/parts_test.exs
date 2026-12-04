@@ -9,7 +9,7 @@ defmodule TalesForge.CharacterCreation.PartsTest do
   doctest Parts
   doctest TalesForge.CharacterCreation.Conversation.QuotedText
 
-  describe "put/3, the only writer" do
+  describe "put/3 writes the parts map" do
     test "the GM never replaces a part the player or a tweak set" do
       for owner <- [:player, :tweak] do
         {:ok, parts} = Parts.put(%{}, {"origin", "miner", nil}, owner)

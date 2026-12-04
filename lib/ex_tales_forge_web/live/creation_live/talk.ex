@@ -69,7 +69,12 @@ defmodule TalesForgeWeb.CreationLive.Talk do
   """
   @spec answered(Socket.t(), Draft.t()) :: Socket.t()
   def answered(socket, draft) do
-    {draft, waiting} = Queue.merge(draft, current(socket), socket.assigns.asked)
+    {draft, waiting} =
+      Queue.merge(draft, current(socket), %{
+        from: socket.assigns.asked,
+        asked_parts: socket.assigns[:asked_parts] || %{}
+      })
+
     socket = socket |> assign(:thinking, false) |> Struck.clear() |> Keep.store(draft)
 
     cond do

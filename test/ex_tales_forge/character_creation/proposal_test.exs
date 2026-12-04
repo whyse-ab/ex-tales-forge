@@ -1,6 +1,8 @@
 defmodule TalesForge.CharacterCreation.ProposalTest do
   use ExUnit.Case, async: true
 
+  import ExUnit.CaptureLog
+
   alias TalesForge.CharacterCreation.Proposal
   alias TalesForge.CreationGmStub
   alias TalesForge.Game.WorldCanon
@@ -33,11 +35,21 @@ defmodule TalesForge.CharacterCreation.ProposalTest do
   end
 
   describe "rejections" do
-    test "a people, class or origin: the GM never sets them, even a canon id", %{canon: canon} do
-      for key <- ~w(people class origin) do
-        reply = CreationGmStub.fill(%{key => "human"})
-        assert Proposal.parse(reply, canon) == {:error, {:unknown_key, key}}
-      end
+    test "a people, class or origin is dropped and logged, and the rest of the reply is kept",
+         %{canon: canon} do
+      log =
+        capture_log(fn ->
+          reply =
+            CreationGmStub.fill(%{"people" => "human", "class" => "none", "origin" => "miner"})
+
+          assert {:ok, %Proposal{name: "Senn", paragraph: "Senn came off the west road" <> _}} =
+                   Proposal.parse(reply, canon)
+        end)
+
+      assert log =~ "creation_gm dropped keys=people,class,origin"
+      refute log =~ "human"
+      refute log =~ "none"
+      refute log =~ "miner"
     end
 
     test "a number anywhere", %{canon: canon} do
@@ -215,8 +227,14 @@ defmodule TalesForge.CharacterCreation.ProposalTest do
     end
   end
 
-  test "a words-only reply with a people is rejected", %{canon: canon} do
-    reply = %{"say" => "Noted.", "people" => "dragon"}
-    assert Proposal.parse(reply, canon) == {:error, {:unknown_key, "people"}}
+  test "a words-only reply with a people is kept, and the people is dropped", %{canon: canon} do
+    log =
+      capture_log(fn ->
+        assert {:ok, %Proposal{say: "Noted.", name: nil}} =
+                 Proposal.parse(%{"say" => "Noted.", "people" => "dragon"}, canon)
+      end)
+
+    assert log =~ "creation_gm dropped keys=people"
+    refute log =~ "dragon"
   end
 end

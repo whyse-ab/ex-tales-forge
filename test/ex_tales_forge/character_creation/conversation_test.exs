@@ -70,7 +70,7 @@ defmodule TalesForge.CharacterCreation.ConversationTest do
 
     test "a rejected reply is tried once more, and each rejection is logged" do
       CreationGmStub.install([
-        CreationGmStub.fill(%{"people" => "human"}),
+        CreationGmStub.fill(%{"move" => "settle"}),
         CreationGmStub.say()
       ])
 
@@ -82,7 +82,7 @@ defmodule TalesForge.CharacterCreation.ConversationTest do
           assert List.last(answered.turns) == {:gm, "Where did you come from?"}
         end)
 
-      assert log =~ "creation_gm rejected reason=unknown_key:people draft=d-9 try=1"
+      assert log =~ "creation_gm rejected reason=unknown_key:move draft=d-9 try=1"
       refute log =~ "try=2"
     end
 

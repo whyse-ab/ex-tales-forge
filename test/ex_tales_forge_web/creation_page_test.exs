@@ -139,20 +139,22 @@ defmodule TalesForgeWeb.CreationPageTest do
       assert has_element?(view, "#part-title", "Not yet named")
     end
 
-    test "while the GM thinks, an edit is kept: the GM's fill for that part is ignored, others still fill",
+    test "while the GM thinks, replacing a GM part is kept, and so is the declined value",
          %{conn: conn} do
       CreationGmStub.install([
+        CreationGmStub.fill(%{"appearance" => "A green cloak."}),
         {:hold, CreationGmStub.fill(%{"appearance" => "A red hood.", "personality" => "Wary."})}
       ])
 
       view = talk(conn)
+      say(view, "I am Senn, a human warrior miner.")
+      assert has_element?(view, "#part-look-value", "A green cloak.")
 
       view
-      |> form("#creation-form", %{"line" => "I am Senn, a human warrior miner."})
+      |> form("#creation-form", %{"line" => "I hum while I work."})
       |> render_submit()
 
       assert_receive {:creation_gm_held, gm}
-
       refute has_element?(view, "#part-look-change[disabled]")
       edit(view, "part-look", "Tall, with a scar.")
       assert has_element?(view, "#part-look-value", "Tall, with a scar.")
@@ -167,6 +169,39 @@ defmodule TalesForgeWeb.CreationPageTest do
       {_id, draft} = CharacterDrafts.latest("tf-tester", "tin_valley")
       assert %Part{value: "Tall, with a scar.", set_by: :player} = draft.parts["look"]
       assert Parts.value(draft.parts, "carry") == "Wary."
+      assert draft.declined == %{"look" => ["A green cloak."]}
+    end
+
+    test "while the GM thinks, clearing a GM part is kept, and so is the declined value",
+         %{conn: conn} do
+      CreationGmStub.install([
+        CreationGmStub.fill(%{"appearance" => "A green cloak."}),
+        {:hold, CreationGmStub.fill(%{"appearance" => "A red hood.", "personality" => "Wary."})}
+      ])
+
+      view = talk(conn)
+      say(view, "I am Senn, a human warrior miner.")
+      assert has_element?(view, "#part-look-value", "A green cloak.")
+
+      view
+      |> form("#creation-form", %{"line" => "I hum while I work."})
+      |> render_submit()
+
+      assert_receive {:creation_gm_held, gm}
+      edit(view, "part-look", "")
+      assert has_element?(view, "#part-look-value", "Not yet set")
+
+      send(gm, :release)
+      render_async(view)
+
+      assert has_element?(view, "#part-look-value", "Not yet set")
+      refute has_element?(view, "#part-look-by")
+      assert has_element?(view, "#part-carry-value", "Wary.")
+
+      {_id, draft} = CharacterDrafts.latest("tf-tester", "tin_valley")
+      refute Map.has_key?(draft.parts, "look")
+      assert Parts.value(draft.parts, "carry") == "Wary."
+      assert draft.declined == %{"look" => ["A green cloak."]}
     end
   end
 
