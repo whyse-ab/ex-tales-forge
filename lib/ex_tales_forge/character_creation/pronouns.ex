@@ -6,11 +6,17 @@ defmodule TalesForge.CharacterCreation.Pronouns do
   words, kept as they wrote them (on one line, at most #{40} characters).
 
   * The player's line sets a chip only when it holds the chip's exact phrase
-    ("he/him"). A bare "he" sets nothing.
+    ("he/him") as their own: after a self-reference in the same sentence
+    ("I use he/him", "I'm she/her", "my pronouns are they/them", "call me
+    Brin, he/him") or standing alone between commas ("A dwarf, she/her").
+    A line about someone else ("my brother is he/him") and a bare "he" set
+    nothing.
   * The GM may send a chip, never other words (`parse/1`).
   * The heading of "How they carry themselves" follows the part. Own words
     and an empty part keep they/their: no conjugation is made up.
   """
+
+  alias TalesForge.CharacterCreation.Pronouns.Claim
 
   @chips ["he/him", "she/her", "they/them"]
   @max 40
@@ -31,20 +37,19 @@ defmodule TalesForge.CharacterCreation.Pronouns do
   def parse(_other), do: {:error, :bad_pronouns}
 
   @doc """
-  The write for a chip phrase in the player's line, or none.
+  The write for a chip phrase the player claims in their line, or none.
 
       iex> TalesForge.CharacterCreation.Pronouns.read("A dwarf, she/her, call her Brin")
       [{"pronouns", "she/her", "she/her"}]
+      iex> TalesForge.CharacterCreation.Pronouns.read("I use he/him")
+      [{"pronouns", "he/him", "he/him"}]
+      iex> TalesForge.CharacterCreation.Pronouns.read("my brother is he/him")
+      []
       iex> TalesForge.CharacterCreation.Pronouns.read("he is a dwarf")
       []
   """
   @spec read(String.t()) :: [{String.t(), String.t(), String.t()}]
-  def read(line) do
-    case Regex.run(@phrase, line, capture: :all_but_first) do
-      [words] -> [{"pronouns", String.downcase(words), words}]
-      nil -> []
-    end
-  end
+  def read(line), do: Claim.read(line, @phrase)
 
   @doc "The heading of the carriage scales for the part's value."
   @spec heading(String.t() | nil) :: String.t()

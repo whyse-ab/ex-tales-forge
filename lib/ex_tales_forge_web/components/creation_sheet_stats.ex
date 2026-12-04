@@ -5,8 +5,11 @@ defmodule TalesForgeWeb.CreationSheetStats do
   Each stat is a 44px button: two taps move one point
   (`TalesForge.CharacterCreation.Adjustments`), the first stat gives and the
   second takes; the first again cancels. A stat at the floor cannot give and
-  one at the ceiling cannot take. Disabled while the GM is thinking. The
-  parent handles `stat_pick`.
+  one at the ceiling cannot take. A tweak step that does not hold now is
+  parked: it is listed with its reason (the same step once, with a count)
+  and a Discard button that lets one go, and comes back
+  by itself when it fits. Disabled while the tale is beginning. The parent
+  handles `stat_pick` and `tweak_discard`.
   """
   use TalesForgeWeb, :html
 
@@ -17,8 +20,8 @@ defmodule TalesForgeWeb.CreationSheetStats do
   attr :sheet, :map, default: nil
   attr :thinking, :boolean, default: false
   attr :from, :string, default: nil, doc: "the stat picked to give a point, or nil"
-  attr :note, :string, default: nil, doc: "why a tweak was dropped, or nil"
-  attr :range, :any, default: {3, 18}, doc: "the range of a final stat, `{lo, hi}`"
+  attr :parked, :list, default: [], doc: "the parked tweak steps, `[{tweak, reason}]`"
+  attr :range, :any, default: {3, 18}, doc: "the range of a base and a final stat, `{lo, hi}`"
 
   def stats(assigns) do
     {lo, hi} = assigns.range
@@ -29,7 +32,10 @@ defmodule TalesForgeWeb.CreationSheetStats do
         {stat, value, pickable?(value, stat, {assigns.from, {lo, hi}})}
       end
 
-    assigns = assign(assigns, :stats, stats)
+    assigns =
+      assigns
+      |> assign(:stats, stats)
+      |> assign(:parked, assigns.parked |> Enum.frequencies() |> Enum.sort() |> Enum.with_index())
 
     ~H"""
     <section id="sheet-stats" class="ms-sheet-block" aria-label="The sheet">
@@ -51,9 +57,25 @@ defmodule TalesForgeWeb.CreationSheetStats do
         </div>
       </div>
       <p :if={@sheet} id="sheet-stat-hint" class="ms-sheet-hint">{hint(@from)}</p>
-      <p :if={@note} id="sheet-stat-note" class="ms-sheet-hint ms-sheet-note" role="status">
-        {@note}
-      </p>
+      <div :if={@parked != []} id="sheet-parked" role="status">
+        <p class="ms-sheet-hint ms-sheet-note">
+          Kept for later: these come back by themselves when they fit.
+        </p>
+        <ul class="ms-sheet-parked">
+          <li :for={{{{tweak, reason}, n}, i} <- @parked} id={"sheet-parked-#{i}"}>
+            <span>Your {move(tweak)}{times(n)}: {why(tweak, reason, @range)}.</span>
+            <button
+              type="button"
+              class="ms-part-button"
+              phx-click="tweak_discard"
+              {discard_values(tweak)}
+              disabled={@thinking}
+            >
+              Discard
+            </button>
+          </li>
+        </ul>
+      </div>
     </section>
     """
   end
@@ -67,16 +89,24 @@ defmodule TalesForgeWeb.CreationSheetStats do
   defp hint(nil), do: "Tap a stat to take a point from it, then the stat to give it to."
   defp hint(from), do: "Now tap the stat to give the point to, or #{from} again to keep it."
 
-  @doc "The calm line for the player's tweaks that a later answer dropped, or nil."
-  @spec dropped_note([TalesForge.CharacterCreation.Adjustments.t()]) :: String.t() | nil
-  def dropped_note([]), do: nil
+  defp why({:swap, from, _to}, :base_low, {lo, _hi}),
+    do: "#{from} would go below #{lo} before the people's bonus"
 
-  def dropped_note([one]), do: "Your #{move(one)} no longer fits, so it was dropped."
+  defp why({:swap, _from, to}, :base_high, {_lo, hi}),
+    do: "#{to} would go above #{hi} before the people's bonus"
 
-  def dropped_note(dropped) do
-    {last, rest} = List.pop_at(Enum.map(dropped, &move/1), -1)
-    "Your #{Enum.join(rest, ", your ")} and your #{last} no longer fit, so they were dropped."
-  end
+  defp why({:swap, from, _to}, :final_low, {lo, _hi}), do: "#{from} would go below #{lo}"
+  defp why({:swap, _from, to}, :final_high, {_lo, hi}), do: "#{to} would go above #{hi}"
+  defp why(_nudge, _reason, _range), do: "the scale ends there"
+
+  defp times(1), do: ""
+  defp times(n), do: " (×#{n})"
+
+  defp discard_values({:swap, from, to}),
+    do: %{"phx-value-kind" => "swap", "phx-value-a" => from, "phx-value-b" => to}
+
+  defp discard_values({:nudge, trait, dir}),
+    do: %{"phx-value-kind" => "nudge", "phx-value-a" => trait, "phx-value-b" => to_string(dir)}
 
   defp move({:swap, from, to}), do: "move from #{from} to #{to}"
 

@@ -19,6 +19,59 @@ defmodule TalesForge.CharacterCreation.AdjustmentsTest do
     {sheet, dropped}
   end
 
+  describe "the net store" do
+    test "taps fold into a delta per stat and an offset per trait; a cancelled tap leaves nothing" do
+      net =
+        Adjustments.new()
+        |> Adjustments.add({:swap, "CHA", "STR"})
+        |> Adjustments.add({:swap, "CHA", "STR"})
+        |> Adjustments.add({:nudge, "openness", :up})
+
+      assert net == %{stats: %{"CHA" => -2, "STR" => 2}, ocean: %{"openness" => 1}}
+
+      back =
+        net
+        |> Adjustments.add({:swap, "STR", "CHA"})
+        |> Adjustments.add({:swap, "STR", "CHA"})
+        |> Adjustments.add({:nudge, "openness", :down})
+
+      assert back == Adjustments.new()
+    end
+
+    test "the store never grows past six stats and five traits, however many taps" do
+      stats = ~w(STR DEX CON INT WIS CHA)
+      traits = ~w(openness conscientiousness extraversion agreeableness neuroticism)
+
+      taps =
+        for i <- 1..500 do
+          if rem(i, 3) == 0,
+            do: {:nudge, Enum.at(traits, rem(i, 5)), if(rem(i, 2) == 0, do: :up, else: :down)},
+            else: {:swap, Enum.at(stats, rem(i, 6)), Enum.at(stats, rem(i + 1 + rem(i, 4), 6))}
+        end
+
+      net = Enum.reduce(taps, Adjustments.new(), &Adjustments.add(&2, &1))
+      assert Adjustments.size(net) <= 11
+      assert net.stats |> Map.values() |> Enum.sum() == 0
+      refute 0 in Map.values(net.stats) or 0 in Map.values(net.ocean)
+    end
+
+    test "a pre-slice-6 list becomes the net tweaks; malformed entries are ignored" do
+      list = [{:swap, "CHA", "STR"}, {:swap, "STR", "STR"}, {:nudge, "openness", :up}, :junk]
+
+      assert Adjustments.new(list) == %{
+               stats: %{"CHA" => -1, "STR" => 1},
+               ocean: %{"openness" => 1}
+             }
+    end
+
+    test "undo takes one step back out" do
+      net = Adjustments.new([{:swap, "CHA", "STR"}, {:swap, "CHA", "STR"}])
+
+      assert Adjustments.undo(net, {:swap, "CHA", "STR"}) ==
+               Adjustments.new([{:swap, "CHA", "STR"}])
+    end
+  end
+
   describe "swaps" do
     test "a swap moves one point and keeps the total" do
       {base, []} = Adjustments.swaps(@base, {%{}, {3, 18}}, [{:swap, "CHA", "STR"}])
@@ -26,43 +79,48 @@ defmodule TalesForge.CharacterCreation.AdjustmentsTest do
       assert Enum.sum(Map.values(base)) == Enum.sum(Map.values(@base))
     end
 
-    test "a swap that would put a final stat out of range is dropped; the rest go on" do
-      modifiers = %{"STR" => 2}
+    test "the final stat must stay in range: past it the step is parked with its reason" do
       at_top = %{@base | "STR" => 16}
+      net = [{:swap, "CHA", "STR"}, {:swap, "CHA", "DEX"}]
 
-      {base, dropped} =
-        Adjustments.swaps(at_top, {modifiers, {3, 18}}, [
-          {:swap, "CHA", "STR"},
-          {:swap, "CHA", "DEX"}
-        ])
+      {base, parked} = Adjustments.swaps(at_top, {%{"STR" => 2}, {3, 18}}, net)
 
-      assert dropped == [{:swap, "CHA", "STR"}]
+      assert parked == [{{:swap, "CHA", "STR"}, :final_high}]
       assert base["STR"] == 16 and base["DEX"] == 13 and base["CHA"] == 11
     end
 
-    test "nudges pass through, and a malformed entry is ignored" do
-      list = [{:nudge, "openness", :up}, {:swap, "STR", "STR"}, {:swap, "LUCK", "STR"}, :junk]
-      assert Adjustments.swaps(@base, {%{}, {3, 18}}, list) == {@base, []}
+    test "the base must stay in range before the race too, even when the final stat would fit" do
+      low = %{@base | "CHA" => 3}
+
+      # A +2 race bonus would leave the final CHA at 4, but the base would be 2.
+      {base, parked} = Adjustments.swaps(low, {%{"CHA" => 2}, {3, 18}}, [{:swap, "CHA", "STR"}])
+      assert parked == [{{:swap, "CHA", "STR"}, :base_low}]
+      assert base == low
+
+      # A -2 race penalty: the base may give, the final stat may not.
+      five = %{@base | "CHA" => 5}
+
+      {_base, parked} =
+        Adjustments.swaps(five, {%{"CHA" => -2}, {3, 18}}, [{:swap, "CHA", "STR"}])
+
+      assert parked == [{{:swap, "CHA", "STR"}, :final_low}]
+    end
+
+    test "nudges pass through" do
+      assert Adjustments.swaps(@base, {%{}, {3, 18}}, [{:nudge, "openness", :up}]) == {@base, []}
     end
   end
 
   describe "nudges" do
-    test "a nudge moves a trait one step, within the range" do
+    test "a nudge moves a trait one step, within the range; past an end it is parked" do
       ocean = %{"openness" => 5, "neuroticism" => 1}
 
       assert Adjustments.nudges(ocean, {1, 10}, [{:nudge, "openness", :up}]) ==
                {%{ocean | "openness" => 6}, []}
 
       assert Adjustments.nudges(ocean, {1, 10}, [{:nudge, "neuroticism", :down}]) ==
-               {ocean, [{:nudge, "neuroticism", :down}]}
+               {ocean, [{{:nudge, "neuroticism", :down}, :ocean_end}]}
     end
-  end
-
-  test "without removes only the dropped ones, in order" do
-    list = [{:swap, "CHA", "STR"}, {:nudge, "openness", :up}, {:swap, "CHA", "STR"}]
-
-    assert Adjustments.without(list, [{:swap, "CHA", "STR"}]) ==
-             [{:nudge, "openness", :up}, {:swap, "CHA", "STR"}]
   end
 
   describe "through Derive" do
@@ -98,7 +156,7 @@ defmodule TalesForge.CharacterCreation.AdjustmentsTest do
         {:ok, plain} =
           Derive.character("tin_valley", picks(%{people: people.id, class: class.id}))
 
-        {:ok, c, dropped} =
+        {:ok, c, parked} =
           Derive.sheet(
             "tin_valley",
             picks(%{people: people.id, class: class.id, adjustments: many})
@@ -108,7 +166,7 @@ defmodule TalesForge.CharacterCreation.AdjustmentsTest do
         assert Enum.all?(c["stats"], fn {_s, v} -> v in 3..18 end), label
         assert Enum.all?(c["ocean"], fn {_t, v} -> v in olo..ohi end), label
         assert Enum.sum(Map.values(c["stats"])) == Enum.sum(Map.values(plain["stats"])), label
-        assert dropped != [], label
+        assert parked != [], label
       end
     end
 
@@ -133,18 +191,22 @@ defmodule TalesForge.CharacterCreation.AdjustmentsTest do
       assert before["stats"] != after_leaning["stats"]
     end
 
-    test "a re-derive that puts a stat at its ceiling drops only the swaps that no longer fit" do
+    test "a re-derive that puts a stat at its ceiling parks the steps that no longer fit, and a later one brings them back" do
       {plain, []} = sheet(%{})
       room = 18 - plain["stats"]["STR"]
-      tweaks = for _ <- 1..room, do: {:swap, "CHA", "STR"}
+      tweaks = Adjustments.new(for _ <- 1..room, do: {:swap, "CHA", "STR"})
 
       {full, []} = sheet(%{adjustments: tweaks})
       assert full["stats"]["STR"] == 18
 
-      # A strong STR raises the base by two: two of the swaps no longer fit.
-      {leaned, dropped} = sheet(%{adjustments: tweaks, leanings: %{"str" => :strong}})
+      # A strong STR raises the base by two: two of the steps are parked, not lost.
+      {leaned, parked} = sheet(%{adjustments: tweaks, leanings: %{"str" => :strong}})
       assert leaned["stats"]["STR"] == 18
-      assert length(dropped) == min(2, room)
+      assert length(parked) == min(2, room)
+      assert Enum.all?(parked, &match?({{:swap, "CHA", "STR"}, :final_high}, &1))
+
+      # The leaning goes again: the same net tweaks hold in full.
+      assert sheet(%{adjustments: tweaks, leanings: %{}}) == {full, []}
     end
   end
 end

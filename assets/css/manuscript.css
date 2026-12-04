@@ -1055,3 +1055,25 @@
   color: var(--paper-muted);
   font-style: italic;
 }
+
+/* Parked tweaks (slice 6): one row each, a 44px Discard button. */
+.ui-manuscript .ms-sheet-parked {
+  margin: 0.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ui-manuscript .ms-sheet-parked li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 44px;
+  color: var(--paper-ink);
+  font-size: 0.9rem;
+}
+
+.ui-manuscript .ms-sheet-parked .ms-part-button {
+  min-height: 44px;
+  flex-shrink: 0;
+}

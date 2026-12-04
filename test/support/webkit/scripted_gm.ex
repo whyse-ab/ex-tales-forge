@@ -4,7 +4,8 @@ defmodule TalesForge.Webkit.ScriptedGm do
   no network. Each reply waits `WEBKIT_GM_DELAY_MS` (default 1500), so the
   browser can act while the GM thinks. The first reply asks a long question,
   the second fills the core from the player's line, and every later reply only
-  talks.
+  talks, except that a line with "strong" in it leans STR strong (so a tweak
+  that maxed STR is parked, slice 6).
   """
   @behaviour TalesForge.CharacterCreation.Conversation.Adapter
 
@@ -31,7 +32,9 @@ defmodule TalesForge.Webkit.ScriptedGm do
          }}
 
       n ->
-        {:ok, %{"say" => "Noted, line #{n}."}}
+        {:player, last} = Enum.find(Enum.reverse(request.turns), &match?({:player, _}, &1))
+        lean = if last =~ "strong", do: %{"str" => "strong"}, else: %{}
+        {:ok, Map.put(lean, "say", "Noted, line #{n}.")}
     end
   end
 end

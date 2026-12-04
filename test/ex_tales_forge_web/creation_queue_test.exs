@@ -224,4 +224,81 @@ defmodule TalesForgeWeb.CreationQueueTest do
     html = view |> element("#creation-story") |> render()
     assert length(String.split(html, "data-latest")) == 2
   end
+
+  describe "a stale page never writes over a newer draft (compare-and-set)" do
+    test "a held GM answer from an old page is dropped after a newer page saved", %{conn: conn} do
+      CreationGmStub.install([
+        {:hold, CreationGmStub.say("The old page's answer.")},
+        CreationGmStub.say("The new page's answer.")
+      ])
+
+      old = talk(conn)
+      submit(old, "A miner.")
+      assert_receive {:creation_gm_held, gm}
+      id = draft_id(old)
+
+      # A second page on the same draft (a reconnect that kept the old
+      # process alive, or another tab) asks again and saves first.
+      new = talk(conn, "/new/tin_valley/#{id}")
+      render_async(new)
+      assert has_element?(new, "#creation-latest", "The new page's answer.")
+
+      log =
+        capture_log(fn ->
+          send(gm, :release)
+          render_async(old)
+        end)
+
+      assert log =~ "creation save stale draft=#{id} redo=false"
+      turns = stored(id).conversation.turns
+      assert {:gm, "The new page's answer."} in turns
+      refute Enum.any?(turns, &match?({:gm, "The old page's answer."}, &1))
+
+      # The old page now shows the row as it is, and its next save is not stale.
+      assert has_element?(old, "#creation-latest", "The new page's answer.")
+      CreationGmStub.install([CreationGmStub.say("Heard.")])
+      submit(old, "Still here.")
+      render_async(old)
+      assert {:player, "Still here."} in stored(id).conversation.turns
+    end
+
+    test "a player's line on a stale page is made again on the fresh row", %{conn: conn} do
+      CreationGmStub.install([CreationGmStub.say("First."), CreationGmStub.say("Second.")])
+      old = talk(conn)
+      submit(old, "A miner.")
+      render_async(old)
+      id = draft_id(old)
+
+      new = talk(conn, "/new/tin_valley/#{id}")
+      new |> element("#part-name-change") |> render_click()
+      new |> form("#part-name-form", %{"text" => "Brin"}) |> render_submit()
+
+      log = capture_log(fn -> submit(old, "From the old page.") end)
+      render_async(old)
+
+      assert log =~ "creation save stale draft=#{id} redo=true"
+      draft = stored(id)
+      assert {:player, "From the old page."} in draft.conversation.turns
+      assert TalesForge.CharacterCreation.Parts.value(draft.parts, "name") == "Brin"
+    end
+  end
+
+  test "an event while the tale is beginning is ignored and logged by length only" do
+    socket = %Phoenix.LiveView.Socket{
+      assigns: %{__changed__: %{}, draft_id: "d1", beginning: true}
+    }
+
+    log =
+      capture_log(fn ->
+        assert {:noreply, ^socket} =
+                 TalesForgeWeb.CreationLive.handle_event(
+                   "say",
+                   %{"line" => "secret words"},
+                   socket
+                 )
+      end)
+
+    assert log =~ "creation event dropped reason=beginning event=say draft=d1 len=12"
+    refute log =~ "secret"
+  end
 end

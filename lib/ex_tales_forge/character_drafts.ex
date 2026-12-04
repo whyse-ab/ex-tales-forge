@@ -14,11 +14,22 @@ defmodule TalesForge.CharacterDrafts do
   GM's spend cap (`TalesForge.AICalls.Draft`).
 
   `owner` is the signed-in player (the GitHub login, or the email). The
-  queries are in `TalesForge.CharacterDrafts.Store`.
+  queries are in `TalesForge.CharacterDrafts.Store`; the creation page saves
+  only over the version it last saw (`put/3`, `TalesForge.CharacterDrafts.Guarded`).
   """
 
   alias TalesForge.CharacterCreation.Draft
-  alias TalesForge.CharacterDrafts.Store
+  alias TalesForge.CharacterDrafts.{Guarded, Store}
+
+  @doc "Saves `draft` in the row `{owner, id}` only while it still has the stamp `seen` (`Guarded.put/3`)."
+  @spec put({String.t() | nil, Ecto.UUID.t() | nil}, Draft.t(), Guarded.stamp() | nil) ::
+          {:ok, Ecto.UUID.t() | nil, Guarded.stamp() | nil} | {:stale, Draft.t(), Guarded.stamp()}
+  defdelegate put(row, draft, seen), to: Guarded
+
+  @doc "Like `fetch/3`, with the row's stamp for `put/3` (`Guarded.fetch/3`)."
+  @spec fetch_stamped(String.t(), String.t(), String.t()) ::
+          {:ok, Draft.t(), Guarded.stamp()} | :error
+  defdelegate fetch_stamped(owner, id, adventure_id), to: Guarded, as: :fetch
 
   @doc "Stores `draft` as a new row for `owner` and returns its id."
   @spec create(String.t(), Draft.t()) :: {:ok, Ecto.UUID.t()}

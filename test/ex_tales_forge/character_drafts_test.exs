@@ -170,4 +170,49 @@ defmodule TalesForge.CharacterDraftsTest do
                CharacterDrafts.fetch("old", row.id, "tin_valley")
     end
   end
+
+  test "a draft saved with the pre-slice-6 list of tweaks comes back with them net" do
+    old = %{
+      new_draft("s4")
+      | adjustments: [{:swap, "CHA", "STR"}, {:swap, "STR", "CHA"}, {:nudge, "openness", :up}]
+    }
+
+    now = DateTime.utc_now()
+
+    row =
+      Repo.insert!(%StoredDraft{
+        owner: "old",
+        adventure_id: "tin_valley",
+        draft: :erlang.term_to_binary(old),
+        inserted_at: now,
+        updated_at: now
+      })
+
+    assert {:ok, %{adjustments: %{stats: %{}, ocean: %{"openness" => 1}}}} =
+             CharacterDrafts.fetch("old", row.id, "tin_valley")
+  end
+
+  describe "put/3 saves only over the version the writer saw" do
+    test "a writer that is behind gets :stale and the fresh row; nothing is written" do
+      {:ok, id, first} = CharacterDrafts.put({"wren", nil}, new_draft("a"), nil)
+      assert {:ok, ^id, second} = CharacterDrafts.put({"wren", id}, new_draft("b"), first)
+
+      assert {:stale, %{seed_key: "b"}, ^second} =
+               CharacterDrafts.put({"wren", id}, new_draft("old"), first)
+
+      assert {:ok, %{seed_key: "b"}, ^second} =
+               CharacterDrafts.fetch_stamped("wren", id, "tin_valley")
+
+      assert {:ok, ^id, _third} = CharacterDrafts.put({"wren", id}, new_draft("c"), second)
+    end
+
+    test "a gone row becomes a new row; another player's row is never touched" do
+      {:ok, theirs, at} = CharacterDrafts.put({"other", nil}, new_draft("theirs"), nil)
+      assert {:ok, mine, _at} = CharacterDrafts.put({"wren", theirs}, new_draft("mine"), at)
+      assert mine != theirs
+      assert {:ok, %{seed_key: "theirs"}} = CharacterDrafts.fetch("other", theirs, "tin_valley")
+      assert {:ok, nil, nil} = CharacterDrafts.put({nil, nil}, new_draft("a"), nil)
+      assert CharacterDrafts.fetch_stamped("wren", "not-a-uuid", "tin_valley") == :error
+    end
+  end
 end

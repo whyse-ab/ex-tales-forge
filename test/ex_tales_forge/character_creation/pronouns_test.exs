@@ -24,4 +24,33 @@ defmodule TalesForge.CharacterCreation.PronounsTest do
              &match?({"pronouns", _, _}, &1)
            )
   end
+
+  describe "only the player's own pronouns set the part" do
+    test "a self-reference or the phrase on its own sets them" do
+      for {line, chip} <- [
+            {"I use he/him", "he/him"},
+            {"I'm she/her, a miner", "she/her"},
+            {"my pronouns are they/them", "they/them"},
+            {"pronouns: they/them", "they/them"},
+            {"call me Brin, he/him", "he/him"},
+            {"A dwarf, she/her, call her Brin", "she/her"},
+            {"she/her", "she/her"}
+          ] do
+        assert [{"pronouns", ^chip, _words}] = Pronouns.read(line), line
+      end
+    end
+
+    test "a line about someone else sets nothing" do
+      for line <- [
+            "my brother is he/him",
+            "my friend uses she/her",
+            "Brin's sister is she/her",
+            "I think my sister is she/her",
+            "I'm a miner. My mentor uses they/them.",
+            "he is a dwarf"
+          ] do
+        assert Pronouns.read(line) == [], line
+      end
+    end
+  end
 end

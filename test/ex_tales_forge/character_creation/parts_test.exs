@@ -7,7 +7,7 @@ defmodule TalesForge.CharacterCreation.PartsTest do
   alias TalesForge.CharacterDrafts.Term
 
   doctest Parts
-  doctest TalesForge.CharacterCreation.Conversation.PageText
+  doctest TalesForge.CharacterCreation.Conversation.QuotedText
 
   describe "put/3, the only writer" do
     test "the GM never replaces a part the player or a tweak set" do

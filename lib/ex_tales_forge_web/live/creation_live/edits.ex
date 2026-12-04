@@ -4,8 +4,9 @@ defmodule TalesForgeWeb.CreationLive.Edits do
   `TalesForgeWeb.CreationLive`: `edit_part` opens the form of one part,
   `cancel_edit` closes it, and `save_part` writes the player's text with
   `TalesForge.CharacterCreation.Edit.put/3` (through `Parts.put/3`, the only
-  writer) and saves the draft (`TalesForgeWeb.CreationLive.Keep`). Nothing
-  changes while the GM is thinking: its answer would be written over the edit.
+  writer) and saves the draft (`TalesForgeWeb.CreationLive.Keep`). Edits work
+  while the GM is thinking: its answer cannot replace a part the player set
+  (`TalesForgeWeb.CreationLive.Queue.merge/3`).
   """
   import Phoenix.Component, only: [assign: 3]
 
@@ -19,17 +20,10 @@ defmodule TalesForgeWeb.CreationLive.Edits do
 
   @doc "`socket` after the edit event."
   @spec handle(String.t(), map(), Socket.t()) :: Socket.t()
-  def handle(_event, _params, %{assigns: %{thinking: true}} = socket), do: socket
   def handle("edit_part", %{"key" => key}, socket), do: assign(socket, :editing, key)
 
-  def handle("save_part", %{"key" => key, "text" => text}, socket) do
-    draft = %{socket.assigns.draft | conversation: socket.assigns.conversation}
-
-    case Edit.put(draft, key, text) do
-      {:ok, draft} -> socket |> assign(:editing, nil) |> Keep.store(draft)
-      {:error, _reason} -> assign(socket, :editing, nil)
-    end
-  end
+  def handle("save_part", %{"key" => key, "text" => text}, socket),
+    do: socket |> assign(:editing, nil) |> Keep.change(&Edit.put(&1, key, text))
 
   def handle(_event, _params, socket), do: assign(socket, :editing, nil)
 end

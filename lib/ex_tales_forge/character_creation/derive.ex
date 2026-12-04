@@ -28,7 +28,8 @@ defmodule TalesForge.CharacterCreation.Derive do
   * **The player's tweaks** (`picks.adjustments`,
     `TalesForge.CharacterCreation.Adjustments`) come last: stat swaps on the
     base after the race picks (the total stays), OCEAN nudges after the
-    leanings. One that no longer holds is left out (`sheet/2` says which).
+    leanings. A step that does not hold now is parked, not applied
+    (`sheet/2` says which, and why).
 
   The result is the shape of a pack character file, ready for
   `TalesForge.GameSessions.create_session/1`. Before it returns, it passes the
@@ -63,7 +64,7 @@ defmodule TalesForge.CharacterCreation.Derive do
           required(:name) => String.t(),
           required(:seed_key) => String.t(),
           optional(:leanings) => Leanings.t(),
-          optional(:adjustments) => [Adjustments.t()]
+          optional(:adjustments) => Adjustments.t() | [Adjustments.tweak()]
         }
 
   @type error :: {atom(), String.t()} | {:unknown_id, String.t(), term()}
@@ -75,11 +76,12 @@ defmodule TalesForge.CharacterCreation.Derive do
   end
 
   @doc """
-  Like `character/2`, and also the player's tweaks (`picks.adjustments`) that
-  no longer hold and were left out (`TalesForge.CharacterCreation.Adjustments`).
+  Like `character/2`, and also the steps of the player's tweaks
+  (`picks.adjustments`) that are parked because they do not hold now
+  (`TalesForge.CharacterCreation.Adjustments`).
   """
   @spec sheet(String.t(), picks()) ::
-          {:ok, map(), [Adjustments.t()]} | {:error, [error()]}
+          {:ok, map(), [Adjustments.parked()]} | {:error, [error()]}
   def sheet(adventure_id, %{} = picks) when is_binary(adventure_id) do
     rules = CC.rules(adventure_id)
 
@@ -103,7 +105,7 @@ defmodule TalesForge.CharacterCreation.Derive do
 
   defp leanings(picks), do: Map.get(picks, :leanings) || %{}
 
-  defp adjustments(picks), do: Map.get(picks, :adjustments) || []
+  defp adjustments(picks), do: Adjustments.new(Map.get(picks, :adjustments))
 
   defp known(rules, picks) do
     checks = [

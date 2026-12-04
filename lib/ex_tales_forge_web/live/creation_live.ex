@@ -13,8 +13,10 @@ defmodule TalesForgeWeb.CreationLive do
   then the GM answers in `start_async/3` and may fill parts that are still
   empty. The player can also change any part in place
   (`TalesForgeWeb.CreationLive.Edits`) and tweak the stats and scales
-  (`TalesForgeWeb.CreationLive.Tweaks`), but not while the GM is thinking. A
-  line or Begin then waits for the answer (`TalesForgeWeb.CreationLive.Talk`).
+  (`TalesForgeWeb.CreationLive.Tweaks`), also while the GM is thinking: its
+  answer keeps them. A line or Begin then waits for the answer
+  (`TalesForgeWeb.CreationLive.Talk`). While the tale is beginning every
+  event is ignored and logged (`TalesForgeWeb.CreationLive.Beginning`).
 
   Only "Begin the tale" ends the talk, once the parts are ready: it makes the character with
   `TalesForge.CharacterCreation.Derive` and opens the game
@@ -34,7 +36,7 @@ defmodule TalesForgeWeb.CreationLive do
 
   alias TalesForge.Game.Adventures
   alias TalesForgeWeb.CreationFoot
-  alias TalesForgeWeb.CreationLive.{Edits, Page, Talk, Tweaks}
+  alias TalesForgeWeb.CreationLive.{Beginning, Edits, Page, Talk, Tweaks}
   alias TalesForgeWeb.{CreationMargin, CreationPage}
   alias TalesForgeWeb.CreationPrologue
   alias TalesForgeWeb.CreationResume
@@ -65,6 +67,9 @@ defmodule TalesForgeWeb.CreationLive do
 
   @impl true
   def handle_event("turn_page", _params, socket), do: {:noreply, assign(socket, :stage, :talk)}
+
+  def handle_event(event, params, %{assigns: %{beginning: true}} = socket),
+    do: {:noreply, Beginning.ignore(socket, event, params)}
 
   def handle_event(event, params, socket) when event in ~w(edit_part cancel_edit save_part),
     do: {:noreply, Edits.handle(event, params, socket)}
@@ -117,10 +122,10 @@ defmodule TalesForgeWeb.CreationLive do
           canon={@canon}
           talk={@conversation}
           editing={@editing}
-          locked={@thinking or @beginning}
+          locked={@beginning}
           sheet={@sheet}
           from={@stat_from}
-          note={@tweak_note}
+          parked={@parked}
           range={@stat_range}
         />
 
