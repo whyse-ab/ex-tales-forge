@@ -16,6 +16,7 @@ defmodule TalesForgeWeb.CreationLive.Page do
   alias TalesForge.CharacterDrafts
   alias TalesForge.Game.Adventures
   alias TalesForge.Game.Prologue
+  alias TalesForge.Game.WorldCanon
   alias TalesForgeWeb.CreationLive.Tweaks
 
   @doc "The assigns of the page for `adventure`, with the draft of `draft_id` when it is set."
@@ -59,7 +60,8 @@ defmodule TalesForgeWeb.CreationLive.Page do
     |> assign(:conversation, conversation)
     |> assign(:prologue, with({:ok, page} <- prologue, do: page, else: (:none -> nil)))
     |> assign(:stage, stage(prologue, conversation))
-    |> assign(:slip_open, false)
+    |> assign(:canon, WorldCanon.load(id))
+    |> assign(:editing, nil)
     |> assign(:thinking, false)
     |> assign(:beginning, false)
   end

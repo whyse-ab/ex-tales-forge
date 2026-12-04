@@ -3,11 +3,11 @@ defmodule TalesForge.CharacterCreation.LiveSheet do
   The numbers a creation draft stands for while the talk goes on: what
   `TalesForge.CharacterCreation.Derive` makes of its parts
   (`TalesForge.CharacterCreation.Parts`: the ids and leanings, whoever set them).
-  The slip shows them, and `TalesForge.CharacterCreation.Begin` makes the
-  character from the same picks, so the slip and the character agree.
+  The page shows them, and `TalesForge.CharacterCreation.Begin` makes the
+  character from the same picks, so the page and the character agree.
 
   Until the people, class and origin are set: no picks and no sheet. The player's tweaks on the
-  slip (`Draft.adjustments`) are part of the picks.
+  page (`Draft.adjustments`) are part of the picks.
   """
 
   alias TalesForge.CharacterCreation.{Derive, Parts}

@@ -42,7 +42,6 @@ defmodule TalesForge.CharacterCreation.Conversation.StubAdapter do
       "people" => people.id,
       "class" => class.id,
       "origin" => origin.id,
-      "line" => "#{people.label}, #{String.downcase(origin.label)}.",
       "paragraph" => "#{name} came in from the road: #{List.last(lines)}"
     }
   end

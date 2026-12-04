@@ -1,0 +1,190 @@
+defmodule TalesForgeWeb.CreationPageTest do
+  @moduledoc """
+  The creation page of direction A at `/new/:adventure`: in-place edits,
+  pronoun chips and "Write my own", Begin always shown, and the phone
+  (390x844) and laptop (1280) structure the CSS contract in
+  `TalesForgeWeb.ManuscriptCssTest` lays out. No model is called.
+  """
+  # The scripted GM keeps its replies in :persistent_term, so not async.
+  use TalesForgeWeb.ConnCase, async: false
+
+  import Phoenix.LiveViewTest
+
+  alias TalesForge.CharacterCreation.Parts
+  alias TalesForge.CharacterCreation.Parts.Part
+  alias TalesForge.CharacterDrafts
+  alias TalesForge.CreationGmStub
+  alias TalesForge.Repo
+  alias TalesForge.Schemas.GameCharacter
+
+  setup %{conn: conn}, do: {:ok, conn: log_in_admin(conn)}
+
+  defp talk(conn) do
+    {:ok, view, _html} = live(conn, "/new/tin_valley")
+    render_click(element(view, "#creation-prologue button"))
+    view
+  end
+
+  defp say(view, text) do
+    view |> form("#creation-form", %{"line" => text}) |> render_submit()
+    render_async(view)
+  end
+
+  defp edit(view, id, text) do
+    view |> element("##{id}-change") |> render_click()
+    view |> form("##{id}-form", %{"text" => text}) |> render_submit()
+  end
+
+  defp ids(view, selector) do
+    view
+    |> render()
+    |> LazyHTML.from_fragment()
+    |> LazyHTML.query(selector)
+    |> LazyHTML.attribute("id")
+  end
+
+  describe "the phone and laptop structure" do
+    test "one column in reading order: the page, the talk, then the pinned foot", %{conn: conn} do
+      view = talk(conn)
+
+      assert ids(view, "#creation .ms-creation-page > *") ==
+               ["creation-parts", "creation-margin", "creation-foot"]
+
+      # In the foot: the latest GM line (a box of fixed height), the quill, Begin, its note.
+      assert ids(view, "#creation-foot > *") ==
+               ["creation-latest", "creation-form", "creation-begin", "creation-begin-note"]
+    end
+
+    test "the latest GM line stays in its box while the GM thinks and when it answers", %{
+      conn: conn
+    } do
+      CreationGmStub.install([{:hold, CreationGmStub.say("Which road did you come by?")}])
+      view = talk(conn)
+      assert has_element?(view, "#creation-latest .ms-creation-latest-line", "Who will you be?")
+
+      view |> form("#creation-form", %{"line" => "A miner."}) |> render_submit()
+      assert_receive {:creation_gm_held, gm}
+      assert has_element?(view, "#creation-latest #creation-thinking")
+
+      send(gm, :release)
+      render_async(view)
+      refute has_element?(view, "#creation-thinking")
+      assert has_element?(view, "#creation-latest .ms-creation-latest-line", "Which road")
+    end
+  end
+
+  describe "Begin" do
+    test "is always shown; disabled with what is still needed, then enabled", %{conn: conn} do
+      CreationGmStub.install([CreationGmStub.fill()])
+      view = talk(conn)
+
+      assert has_element?(view, "#creation-begin[disabled]", "Begin the tale")
+      assert has_element?(view, "#creation-begin-note", "Still needed")
+
+      say(view, "I am Senn, a human miner.")
+      assert has_element?(view, "#creation-begin:not([disabled])")
+      assert has_element?(view, "#creation-begin-note", "Only this ends it.")
+    end
+  end
+
+  describe "in-place edits" do
+    test "the player changes the Look in place; it is theirs, kept, and the GM never replaces it",
+         %{conn: conn} do
+      CreationGmStub.install([
+        CreationGmStub.fill(%{"appearance" => "A green cloak."}),
+        CreationGmStub.fill(%{"appearance" => "A red hood."})
+      ])
+
+      view = talk(conn)
+      say(view, "I am Senn, a human miner.")
+      assert has_element?(view, "#part-look-by", "GM's suggestion")
+
+      edit(view, "part-look", "Tall, with\na scar.")
+      assert has_element?(view, "#part-look-value", "Tall, with a scar.")
+      assert has_element?(view, "#part-look-by", "your words")
+      refute has_element?(view, "#part-look-form")
+
+      say(view, "I hum while I work.")
+      assert has_element?(view, "#part-look-value", "Tall, with a scar.")
+
+      {id, draft} = CharacterDrafts.latest("tf-tester", "tin_valley")
+      assert %Part{value: "Tall, with a scar.", set_by: :player} = draft.parts["look"]
+
+      # A reload shows the same page.
+      {:ok, view, _html} = live(conn, "/new/tin_valley/#{id}")
+      assert has_element?(view, "#part-look-value", "Tall, with a scar.")
+    end
+
+    test "the Look is cut to 300 characters", %{conn: conn} do
+      view = talk(conn)
+      edit(view, "part-look", String.duplicate("a", 400))
+
+      {_id, draft} = CharacterDrafts.latest("tf-tester", "tin_valley")
+      assert String.length(Parts.value(draft.parts, "look")) == 300
+    end
+
+    test "people, calling and past are picked from the adventure's own list", %{conn: conn} do
+      view = talk(conn)
+      edit(view, "part-origin", "miner")
+      assert has_element?(view, "#part-origin-value", "Miner")
+      assert has_element?(view, "#part-origin-by", "your words")
+    end
+
+    test "Cancel closes the form and changes nothing", %{conn: conn} do
+      view = talk(conn)
+      view |> element("#part-name-change") |> render_click()
+      assert has_element?(view, "#part-name-form")
+      view |> element("#part-name-form button", "Cancel") |> render_click()
+      refute has_element?(view, "#part-name-form")
+      assert has_element?(view, "#part-title", "Not yet named")
+    end
+
+    test "while the GM thinks, every control is disabled and a forged save does nothing", %{
+      conn: conn
+    } do
+      CreationGmStub.install([{:hold, CreationGmStub.say()}])
+      view = talk(conn)
+      view |> form("#creation-form", %{"line" => "Hello."}) |> render_submit()
+      assert_receive {:creation_gm_held, gm}
+
+      assert has_element?(view, "#part-look-change[disabled]")
+      assert has_element?(view, "#part-pronouns .ms-chip[disabled]")
+      render_hook(view, "save_part", %{"key" => "look", "text" => "Sneaked in."})
+      send(gm, :release)
+      render_async(view)
+
+      assert has_element?(view, ~s(#part-look-value[data-empty="true"]))
+    end
+  end
+
+  describe "pronouns" do
+    test "a chip sets them, the heading follows, and Begin keeps them", %{conn: conn} do
+      CreationGmStub.install([CreationGmStub.fill(%{"personality" => "Wary."})])
+      view = talk(conn)
+
+      assert has_element?(view, "#part-carry", "How they carry themselves")
+      assert has_element?(view, "#part-pronouns-change", "Write my own")
+
+      view |> element("#part-pronouns .ms-chip", "she/her") |> render_click()
+      assert has_element?(view, "#part-pronouns-value", "she/her")
+      assert has_element?(view, "#part-carry", "How she carries herself")
+      refute has_element?(view, "#part-pronouns .ms-chip")
+      assert has_element?(view, "#part-pronouns-change", "Change")
+
+      say(view, "I am Senn, a human miner.")
+      view |> element("#creation-begin") |> render_click()
+      {"/play/" <> id, _flash} = assert_redirect(view)
+
+      character = Repo.get_by!(GameCharacter, game_session_id: id, controller: "player")
+      assert character.definition["pronouns"] == "she/her"
+      assert character.definition["personality"] == "Wary."
+    end
+
+    test "Write my own takes the player's words", %{conn: conn} do
+      view = talk(conn)
+      edit(view, "part-pronouns", "xe/xem")
+      assert has_element?(view, "#part-pronouns-value", "xe/xem")
+      assert has_element?(view, "#part-carry", "How they carry themselves")
+    end
+  end
+end

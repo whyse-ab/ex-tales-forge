@@ -24,7 +24,7 @@ defmodule TalesForgeWeb.CreationLive.Flow do
   alias TalesForgeWeb.CreationLive.Keep
 
   @doc """
-  Stores the player's line (if it is a line) with what it sets on the slip,
+  Stores the player's line (if it is a line) with what it sets on the page,
   and asks the GM in the background.
   """
   @spec say(Socket.t(), String.t()) :: Socket.t()

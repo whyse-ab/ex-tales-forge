@@ -1,6 +1,6 @@
 defmodule TalesForge.CharacterCreation.Tweaked do
   @moduledoc """
-  A creation draft with the player's tweaks on the slip
+  A creation draft with the player's tweaks on the page
   (`TalesForge.CharacterCreation.Adjustments`) kept honest: after a later
   accept changed the leanings, the people or the class, only the tweaks that
   still hold stay on the draft, in order, and the caller learns which were

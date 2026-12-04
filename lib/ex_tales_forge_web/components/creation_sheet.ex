@@ -1,7 +1,7 @@
 defmodule TalesForgeWeb.CreationSheet do
   @moduledoc """
-  The numbers on the creation slip (`TalesForgeWeb.CreationSlip`), live as the
-  talk goes on: "How they carry themselves", the five OCEAN traits as word-pole
+  The numbers on the creation page (`TalesForgeWeb.CreationPage`), live as the
+  talk goes on: the scales of "How they carry themselves", the five OCEAN traits as word-pole
   scales with no numbers (a marker on the scale, the stronger pole word in the
   rubric; docs/ui-suggestions/2026-12-03-character-creation, the sealed page),
   and "The sheet", the six stats (`TalesForgeWeb.CreationSheetStats`). Before
@@ -46,9 +46,8 @@ defmodule TalesForgeWeb.CreationSheet do
     assigns = assign(assigns, :scales, scales(assigns.sheet))
 
     ~H"""
-    <section id="slip-carriage" class="ms-slip-block" aria-label="How they carry themselves">
-      <p class="play-label ms-slip-block-title">How they carry themselves</p>
-      <div :for={s <- @scales} id={"slip-ocean-#{s.trait}"} class="ms-scale" data-lean={s.lean}>
+    <section id="sheet-carriage" class="ms-sheet-block" aria-label="How they carry themselves">
+      <div :for={s <- @scales} id={"sheet-ocean-#{s.trait}"} class="ms-scale" data-lean={s.lean}>
         <span class="ms-scale-pole" data-strong={to_string(s.lean == "low")}>{s.low}</span>
         <span class="ms-scale-pole ms-scale-pole-high" data-strong={to_string(s.lean == "high")}>
           {s.high}

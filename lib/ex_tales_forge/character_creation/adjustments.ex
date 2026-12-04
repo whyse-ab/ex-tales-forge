@@ -1,6 +1,6 @@
 defmodule TalesForge.CharacterCreation.Adjustments do
   @moduledoc """
-  The player's own tweaks on the creation slip, applied by
+  The player's own tweaks on the creation page, applied by
   `TalesForge.CharacterCreation.Derive` after the GM's leanings, as pure
   functions over an ordered list.
 

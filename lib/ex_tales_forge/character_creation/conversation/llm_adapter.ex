@@ -11,7 +11,7 @@ defmodule TalesForge.CharacterCreation.Conversation.LLMAdapter do
   blurbs, no numbers) as one system message, then only the last lines of the
   talk as separate `assistant` and `user` messages, one line each
   (`Conversation.Prompt.Recent`), then a table note (`user`) with the parts
-  and the slip (`Conversation.Prompt`). The system message is the same from
+  and the page text (`Conversation.Prompt`). The system message is the same from
   turn to turn, so the provider's prompt cache reuses it. The size stays
   bounded, so the cost of a line stays flat. The player's words are data: they
   never join the system message or the note, and the system prompt tells the
@@ -25,7 +25,7 @@ defmodule TalesForge.CharacterCreation.Conversation.LLMAdapter do
   @behaviour TalesForge.CharacterCreation.Conversation.Adapter
 
   alias TalesForge.CharacterCreation.Conversation.{Prompt, StubAdapter}
-  alias TalesForge.CharacterCreation.Leanings
+  alias TalesForge.CharacterCreation.{Leanings, Pronouns}
   alias TalesForge.LLM
 
   @impl true
@@ -49,10 +49,10 @@ defmodule TalesForge.CharacterCreation.Conversation.LLMAdapter do
       [
         {"say", %{"type" => "string"}},
         {"name", text},
+        {"pronouns", %{"type" => ["string", "null"], "enum" => Pronouns.chips() ++ [nil]}},
         {"people", text},
         {"class", text},
         {"origin", text},
-        {"line", text},
         {"paragraph", text},
         {"appearance", text},
         {"personality", text}

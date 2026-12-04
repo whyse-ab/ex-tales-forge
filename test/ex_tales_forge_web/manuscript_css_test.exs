@@ -1,15 +1,21 @@
 defmodule TalesForgeWeb.ManuscriptCssTest do
   @moduledoc """
   The Living Manuscript skin must not leak: every rule in
-  `assets/css/manuscript.css` starts with `.ui-manuscript` (the class the play
-  page gets only when the skin is on), and app.css, which every page loads,
-  never mentions the class. A new slice that adds a loose rule, or puts one
-  into app.css, fails here.
+  `assets/css/manuscript.css` and `assets/css/creation_page.css` starts with
+  `.ui-manuscript` (the class the play page gets only when the skin is on),
+  and app.css, which every page loads, never mentions the class. A new slice
+  that adds a loose rule, or puts one into app.css, fails here.
+
+  It also holds the creation page's layout contract for a phone (390x844)
+  and a laptop (1280): the 44px controls, the pinned foot whose GM line has a
+  fixed height (no jump when the line arrives), and the two columns from
+  64rem.
   """
   use ExUnit.Case, async: true
 
   @root Path.expand("../..", __DIR__)
   @manuscript Path.join(@root, "assets/css/manuscript.css")
+  @creation Path.join(@root, "assets/css/creation_page.css")
   @app Path.join(@root, "assets/css/app.css")
   @fonts Path.join(@root, "priv/static/fonts")
 
@@ -22,6 +28,70 @@ defmodule TalesForgeWeb.ManuscriptCssTest do
 
     loose = Enum.reject(selectors, &String.starts_with?(&1, ".ui-manuscript"))
     assert loose == [], "rules outside .ui-manuscript: #{inspect(loose)}"
+  end
+
+  test "every selector in creation_page.css starts with .ui-manuscript" do
+    selectors = @creation |> File.read!() |> strip_comments() |> blocks() |> selectors()
+
+    assert ".ui-manuscript .ms-creation-foot" in selectors
+
+    loose = Enum.reject(selectors, &String.starts_with?(&1, ".ui-manuscript"))
+    assert loose == [], "rules outside .ui-manuscript: #{inspect(loose)}"
+  end
+
+  describe "the creation page layout (390x844 phone, 1280 laptop)" do
+    @laptop "@media (width >= 64rem)"
+
+    test "a phone: one scrolling column, and a pinned foot with a GM line of fixed height" do
+      page = rule(@creation, ".ui-manuscript .ms-creation-page")
+      assert page["flex-direction"] == "column" and page["overflow-y"] == "auto"
+
+      foot = rule(@creation, ".ui-manuscript .ms-creation-foot")
+      assert foot["position"] == "sticky" and foot["bottom"] == "0"
+
+      # A fixed height: "The GM is listening…" and the new line take the same
+      # room, so the quill and Begin never move when the line arrives.
+      latest = rule(@creation, ".ui-manuscript .ms-creation-latest")
+      assert latest["height"] == latest["min-height"]
+      assert latest["overflow-y"] == "auto"
+
+      # Nothing outside the laptop query is wider than a 390px phone.
+      for {prelude, body} <- top_level(@creation),
+          {prop, value} <- body,
+          prop in ["width", "min-width"],
+          [_, rem] <- [Regex.run(~r/^([\d.]+)rem$/, value)] do
+        assert elem(Float.parse(rem), 0) <= 24.375, "#{prelude} is wider than a phone"
+      end
+    end
+
+    test "every creation control is at least 44px (--ms-tap)" do
+      for selector <- [".ui-manuscript .ms-chip", ".ui-manuscript .ms-part-button"] do
+        assert %{"min-height" => "var(--ms-tap)", "min-width" => "var(--ms-tap)"} =
+                 rule(@creation, selector)
+      end
+
+      fields = rule(@creation, ".ui-manuscript .ms-part-form :is(input, textarea, select)")
+      assert fields["min-height"] == "var(--ms-tap)"
+
+      for selector <- [
+            ".ui-manuscript .ms-creation-begin",
+            ".ui-manuscript .ms-creation-quill button",
+            ~s(.ui-manuscript .ms-creation-quill input[name="line"])
+          ] do
+        assert rule(@manuscript, selector)["min-height"] == "var(--ms-tap)", selector
+      end
+    end
+
+    test "a laptop: the page, with the talk and the foot in the right margin" do
+      page = rule(@creation, ".ui-manuscript .ms-creation-page", @laptop)
+      assert page["display"] == "grid"
+      assert page["grid-template-areas"] == ~s("parts margin" "parts foot")
+
+      assert rule(@creation, ".ui-manuscript .ms-creation-foot", @laptop)["position"] == "static"
+
+      assert rule(@creation, ".ui-manuscript .ms-creation-latest-line", @laptop)["display"] ==
+               "none"
+    end
   end
 
   test "the reader sees a loose rule, a loose list item and a bare at-rule" do
@@ -69,6 +139,7 @@ defmodule TalesForgeWeb.ManuscriptCssTest do
     css = File.read!(@app)
 
     assert css =~ ~s(@import "./manuscript.css";)
+    assert css =~ ~s(@import "./creation_page.css";)
     refute css |> strip_comments() |> String.contains?("ui-manuscript")
   end
 
@@ -78,6 +149,33 @@ defmodule TalesForgeWeb.ManuscriptCssTest do
   defp strip_comments(css), do: Regex.replace(~r{/\*.*?\*/}s, css, "")
 
   defp blocks(css), do: parse(String.trim(css), [])
+
+  # The declarations of the block whose selector list has `selector`, at the
+  # top level or inside the `media` block.
+  defp rule(file, selector, media \\ nil) do
+    css = file |> File.read!() |> strip_comments()
+    scope = if media, do: css |> blocks() |> List.keyfind!(media, 0) |> elem(1), else: css
+
+    Enum.find_value(declared(scope), fn {prelude, body} ->
+      selector in split_list(prelude, 0, "", []) && body
+    end) || flunk("no rule for #{selector} #{media}")
+  end
+
+  defp top_level(file),
+    do: file |> File.read!() |> strip_comments() |> declared()
+
+  defp declared(css) do
+    for {prelude, body} <- blocks(css),
+        not String.starts_with?(prelude, "@"),
+        do: {prelude, declarations(body)}
+  end
+
+  defp declarations(body) do
+    for decl <- String.split(body, ";"),
+        [prop, value] <- [String.split(decl, ":", parts: 2)],
+        into: %{},
+        do: {String.trim(prop), String.trim(value)}
+  end
 
   defp parse("", acc), do: Enum.reverse(acc)
 

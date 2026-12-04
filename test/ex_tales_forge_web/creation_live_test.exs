@@ -52,36 +52,39 @@ defmodule TalesForgeWeb.CreationLiveTest do
     end
   end
 
-  describe "the slip" do
-    test "starts not yet named, with a question mark seal, closed on a phone", %{conn: conn} do
+  describe "the page" do
+    test "starts not yet named, with a question mark seal and nine empty parts in order", %{
+      conn: conn
+    } do
       view = talk(conn)
-      assert has_element?(view, "#creation-slip[data-open=false]")
-      assert has_element?(view, "#creation-slip-strip", "Not yet named")
-      assert has_element?(view, "#creation-slip-strip .ms-slip-seal", "?")
-      assert has_element?(view, "#slip-name[data-empty=true]", "Not yet named")
-      assert has_element?(view, "#slip-origin", "Not yet chosen")
+      assert has_element?(view, ~s(#part-title[data-unnamed="true"]), "Not yet named")
+      assert has_element?(view, "#creation-parts .ms-parts-seal", "?")
+      assert has_element?(view, ~s(#part-origin-value[data-empty="true"]), "Not yet set")
+
+      ids =
+        view
+        |> render()
+        |> LazyHTML.from_fragment()
+        |> LazyHTML.query("#creation-parts > section")
+        |> LazyHTML.attribute("id")
+
+      assert ids ==
+               ~w(part-name part-pronouns part-people part-class part-origin part-sheet part-carry part-look part-story)
     end
 
-    test "the strip opens and closes the sheet", %{conn: conn} do
-      view = talk(conn)
-      render_click(element(view, "#creation-slip-strip"))
-      assert has_element?(view, "#creation-slip[data-open=true]")
-      assert has_element?(view, ~s(#creation-slip-strip[aria-expanded="true"]))
-      render_click(element(view, "#creation-slip-strip"))
-      assert has_element?(view, "#creation-slip[data-open=false]")
-    end
-
-    test "fills in when the GM agrees", %{conn: conn} do
+    test "fills in when the GM fills the parts, marked as the GM's", %{conn: conn} do
       CreationGmStub.install([CreationGmStub.say(), CreationGmStub.fill()])
       view = talk(conn)
-      say(view, "I am Senn.")
-      assert has_element?(view, "#slip-name", "Not yet named")
+      say(view, "I am a quiet sort.")
+      assert has_element?(view, "#part-title", "Not yet named")
       say(view, "A miner off the west road.")
 
-      assert has_element?(view, "#slip-name[data-empty=false]", "Senn")
-      assert has_element?(view, "#creation-slip-strip .ms-slip-seal", "S")
-      assert has_element?(view, "#slip-origin", "Miner")
-      assert has_element?(view, "#slip-line", "A quiet hand off the west road.")
+      assert has_element?(view, ~s(#part-title[data-unnamed="false"]), "Senn")
+      assert has_element?(view, "#creation-parts .ms-parts-seal", "S")
+      assert has_element?(view, "#part-origin-value", "Miner")
+      assert has_element?(view, "#part-name-by", "GM's suggestion")
+      assert has_element?(view, ~s(#part-name[data-fresh="true"]))
+      assert has_element?(view, "#part-story-value", "Senn came off the west road")
     end
   end
 
@@ -98,13 +101,13 @@ defmodule TalesForgeWeb.CreationLiveTest do
       refute has_element?(view, "#creation-thinking")
     end
 
-    test "an accepted tale shows the paragraph and keeps the quill open", %{conn: conn} do
+    test "a GM fill shows the paragraph and keeps the quill open", %{conn: conn} do
       CreationGmStub.install([CreationGmStub.fill()])
       view = talk(conn)
       say(view, "Senn, a miner.")
 
-      assert has_element?(view, "#creation-agreed", "Senn came off the west road")
-      assert has_element?(view, "#creation-begin")
+      assert has_element?(view, "#part-story-value", "Senn came off the west road")
+      assert has_element?(view, "#creation-begin:not([disabled])")
       refute has_element?(view, "#creation-line[disabled]")
       refute has_element?(view, "#creation-write[disabled]")
       refute has_element?(view, "#creation-full")
@@ -139,7 +142,7 @@ defmodule TalesForgeWeb.CreationLiveTest do
       assert log =~ "reason=missing_say"
       assert has_element?(view, ~s([data-ms-role="player"]), "A dragon.")
       assert has_element?(view, ~s([data-ms-role="gm"]), "The thread slipped")
-      assert has_element?(view, "#slip-name", "Not yet named")
+      assert has_element?(view, "#part-title", "Not yet named")
       refute has_element?(view, "#creation-line[disabled]")
     end
 
@@ -232,7 +235,7 @@ defmodule TalesForgeWeb.CreationLiveTest do
       render_click(element(view, "#creation-prologue button"))
       assert length(:binary.matches(render(view), "data-ms-role")) == 1
       refute has_element?(view, ~s([data-ms-role="player"]))
-      assert has_element?(view, "#slip-name", "Not yet named")
+      assert has_element?(view, "#part-title", "Not yet named")
       assert has_element?(view, "#creation-continue")
       assert Repo.aggregate(StoredDraft, :count) == 1
     end

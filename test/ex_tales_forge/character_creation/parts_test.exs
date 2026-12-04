@@ -7,6 +7,7 @@ defmodule TalesForge.CharacterCreation.PartsTest do
   alias TalesForge.CharacterDrafts.Term
 
   doctest Parts
+  doctest TalesForge.CharacterCreation.Conversation.PageText
 
   describe "put/3, the only writer" do
     test "the GM never replaces a part the player or a tweak set" do
@@ -92,7 +93,6 @@ defmodule TalesForge.CharacterCreation.PartsTest do
       people_id: "human",
       class_id: "none",
       origin_id: "miner",
-      line: "l",
       paragraph: "p",
       leanings: %{"wis" => :strong}
     }
@@ -135,8 +135,64 @@ defmodule TalesForge.CharacterCreation.PartsTest do
     assert Parts.ready?(draft.parts)
   end
 
-  test "Agreed is gone: the parts are the only state, and a conversation has no agreed key" do
+  describe "a draft stored with the old slip (before slice 5)" do
+    # The slip as it was stored: a struct the code no longer has. Stored keeps
+    # its name, so the `:safe` decode in Term.open still knows the atom.
+    defp old_slip(fields) do
+      Map.merge(
+        %{__struct__: Parts.OldSlip.name(), name: "Senn", origin: "Miner", line: nil},
+        Map.new(fields)
+      )
+    end
+
+    defp open_with_slip(parts, slip) do
+      talk = Map.put(Conversation.new("tin_valley"), :slip, slip)
+      old = %Draft{adventure_id: "tin_valley", seed_key: "k", conversation: talk, parts: parts}
+      {:ok, draft} = Term.open(:erlang.term_to_binary(old), "tin_valley")
+      draft
+    end
+
+    test "opens with the slip's look, carry and line as GM parts, and no slip key" do
+      slip =
+        old_slip(appearance: "A green cloak.", personality: "Wary.", line: "A quiet hand.")
+
+      draft = open_with_slip(%{}, slip)
+
+      assert %Part{value: "A green cloak.", set_by: :gm} = draft.parts["look"]
+      assert %Part{value: "Wary.", set_by: :gm} = draft.parts["carry"]
+      assert %Part{value: "A quiet hand.", set_by: :gm} = draft.parts["paragraph"]
+      refute Map.has_key?(draft.conversation, :slip)
+    end
+
+    test "a later GM fill replaces a migrated part, because it is the GM's" do
+      draft = open_with_slip(%{}, old_slip(appearance: "A green cloak.", personality: nil))
+
+      assert {:ok, parts} = Parts.put(draft.parts, {"look", "A red hood.", nil}, {:gm, 3})
+      assert %Part{value: "A red hood.", set_by: :gm, turn: 3} = parts["look"]
+      refute Map.has_key?(parts, "carry")
+    end
+
+    test "a part the player typed stays the player's: the slip never fills it and the GM never replaces it" do
+      typed = %{"look" => %Part{value: "Tall.", set_by: :player, words: "Tall.", turn: 2}}
+      draft = open_with_slip(typed, old_slip(appearance: "A green cloak.", personality: "Wary."))
+
+      assert draft.parts["look"] == typed["look"]
+      assert draft.parts["carry"].set_by == :gm
+
+      assert Parts.put(draft.parts, {"look", "A red hood.", nil}, {:gm, 3}) ==
+               {:error, :player_set}
+
+      # Typed in place after the upgrade: the same rule, through the same writer.
+      {:ok, draft} = TalesForge.CharacterCreation.Edit.put(draft, "carry", "Loud.")
+      assert %Part{value: "Loud.", set_by: :player} = draft.parts["carry"]
+      assert Parts.put_all(draft.parts, [{"carry", "Wary.", nil}], {:gm, 4}) == draft.parts
+    end
+  end
+
+  test "Agreed and the slip are gone: the parts are the only state" do
     refute Code.ensure_loaded?(TalesForge.CharacterCreation.Agreed)
+    refute Code.ensure_loaded?(Parts.OldSlip.name())
+    refute Map.has_key?(Conversation.new("tin_valley"), :slip)
     refute Map.has_key?(Conversation.new("tin_valley"), :agreed)
   end
 end

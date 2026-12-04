@@ -3,7 +3,10 @@ defmodule TalesForge.CreationGmStub do
   A scripted creation GM for tests (`TalesForge.CharacterCreation.Conversation.Adapter`).
   The install function takes the replies in order (decoded maps or `{:error, reason}`)
   and makes the calling test the one that gets `{:creation_gm_request, request}` for
-  each call. An empty script answers `{:error, :script_ended}`. Not async-safe.
+  each call. An empty script answers `{:error, :script_ended}`. A reply
+  `{:hold, reply}` sends `{:creation_gm_held, pid}` to the test and waits for
+  `:release` at that pid, so the test can act while the GM thinks. Not
+  async-safe.
   """
   @behaviour TalesForge.CharacterCreation.Conversation.Adapter
 
@@ -30,12 +33,23 @@ defmodule TalesForge.CreationGmStub do
     case :persistent_term.get({__MODULE__, :replies}, []) do
       [reply | rest] ->
         :persistent_term.put({__MODULE__, :replies}, rest)
-        if match?({:error, _}, reply), do: reply, else: {:ok, reply}
+        answer(reply)
 
       [] ->
         {:error, :script_ended}
     end
   end
+
+  defp answer({:hold, reply}) do
+    send(:persistent_term.get({__MODULE__, :pid}), {:creation_gm_held, self()})
+
+    receive do
+      :release -> answer(reply)
+    end
+  end
+
+  defp answer({:error, _} = error), do: error
+  defp answer(reply), do: {:ok, reply}
 
   @doc "A reply that fills every core part, for Tin Valley."
   def fill(overrides \\ %{}) do
@@ -46,7 +60,6 @@ defmodule TalesForge.CreationGmStub do
         "people" => "human",
         "class" => "none",
         "origin" => "miner",
-        "line" => "A quiet hand off the west road.",
         "paragraph" => "Senn came off the west road with pine needles in his cloak."
       },
       overrides

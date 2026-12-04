@@ -16,7 +16,6 @@ defmodule TalesForge.CharacterCreation.ProposalTest do
               people_id: "human",
               class_id: "none",
               origin_id: "miner",
-              line: "A quiet hand off the west road.",
               paragraph: "Senn came off the west road" <> _
             }} = Proposal.parse(CreationGmStub.fill(), canon)
   end
@@ -68,6 +67,26 @@ defmodule TalesForge.CharacterCreation.ProposalTest do
                {:error, {:unknown_key, "stats"}}
     end
 
+    test "the slip's line is not in the schema", %{canon: canon} do
+      assert Proposal.parse(CreationGmStub.fill(%{"line" => "A quiet hand."}), canon) ==
+               {:error, {:unknown_key, "line"}}
+    end
+
+    test "pronouns are one of the three chips or null; anything else is rejected", %{
+      canon: canon
+    } do
+      assert {:ok, %Proposal{pronouns: "she/her"}} =
+               Proposal.parse(CreationGmStub.fill(%{"pronouns" => "she/her"}), canon)
+
+      assert {:ok, %Proposal{pronouns: nil}} =
+               Proposal.parse(CreationGmStub.fill(%{"pronouns" => nil}), canon)
+
+      for bad <- ["she", "xe/xem", ["he/him"]] do
+        assert Proposal.parse(CreationGmStub.fill(%{"pronouns" => bad}), canon) ==
+                 {:error, :bad_pronouns}
+      end
+    end
+
     test "the old move and alternative keys are not in the schema", %{canon: canon} do
       assert Proposal.parse(CreationGmStub.fill(%{"move" => "accept"}), canon) ==
                {:error, {:unknown_key, "move"}}
@@ -78,7 +97,7 @@ defmodule TalesForge.CharacterCreation.ProposalTest do
 
     test "a reply that is missing a part is not rejected (no move, no complete-core gate)",
          %{canon: canon} do
-      for key <- ["people", "class", "origin", "line", "paragraph"] do
+      for key <- ["people", "class", "origin", "pronouns", "paragraph"] do
         reply = CreationGmStub.fill() |> Map.delete(key)
         assert {:ok, %Proposal{}} = Proposal.parse(reply, canon), key
       end
@@ -93,7 +112,7 @@ defmodule TalesForge.CharacterCreation.ProposalTest do
       assert Proposal.parse(%{}, canon) == {:error, :missing_say}
       assert Proposal.parse(%{"say" => "  "}, canon) == {:error, :missing_say}
 
-      assert Proposal.parse(CreationGmStub.fill(%{"line" => ["a"]}), canon) ==
+      assert Proposal.parse(CreationGmStub.fill(%{"appearance" => ["a"]}), canon) ==
                {:error, :bad_text}
 
       assert Proposal.parse("accept", canon) == {:error, :not_a_map}

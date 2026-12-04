@@ -5,17 +5,14 @@ defmodule TalesForge.CharacterCreation.Turn do
 
   1. `said/2` stores the player's line and writes what the line itself sets
      (`TalesForge.CharacterCreation.Read.aliases/2`) as the player's parts at
-     once, so the slip changes before the GM speaks.
+     once, so the page changes before the GM speaks.
   2. `answer/2` (in the GM's background task) asks Jev for the people, class
      and origin still missing, then asks the GM with the parts in the table
      note, then writes the GM's reply as GM parts. A GM part never replaces
      one the player set.
-
-  The slip's name and origin follow the parts (`Slip.Fold.update/3`).
   """
 
   alias TalesForge.CharacterCreation.{Conversation, Parts, Read}
-  alias TalesForge.CharacterCreation.Slip.Fold
   alias TalesForge.Game.WorldCanon
 
   @doc "The draft with the player's `line` stored and its parts written, or the reason it was not."
@@ -26,7 +23,7 @@ defmodule TalesForge.CharacterCreation.Turn do
     with {:ok, talk} <- Conversation.player_says(talk, line) do
       canon = WorldCanon.load(draft.adventure_id)
       writes = Read.aliases(last_line(talk), canon)
-      {:ok, %{draft | conversation: talk} |> write(writes, :player) |> slip(canon)}
+      {:ok, write(%{draft | conversation: talk}, writes, :player)}
     end
   end
 
@@ -39,9 +36,11 @@ defmodule TalesForge.CharacterCreation.Turn do
     draft = write(draft, Read.jev(ask, opts), :player)
     {answered, proposal} = Conversation.reply(talk, Keyword.put(opts, :parts, draft.parts))
 
-    %{draft | conversation: answered}
-    |> write(if(proposal, do: Parts.writes(proposal), else: []), :gm)
-    |> slip(canon)
+    write(
+      %{draft | conversation: answered},
+      if(proposal, do: Parts.writes(proposal), else: []),
+      :gm
+    )
   end
 
   defp write(draft, writes, by),
@@ -49,19 +48,6 @@ defmodule TalesForge.CharacterCreation.Turn do
       draft
       | parts: Parts.put_all(draft.parts, writes, {by, draft.conversation.player_turns})
     }
-
-  # The slip shows the parts' name and origin (and keeps its line and cues).
-  defp slip(%{parts: parts, conversation: talk} = draft, canon) do
-    shown = %{
-      name: Parts.value(parts, "name"),
-      origin_id: Parts.value(parts, "origin"),
-      line: nil,
-      appearance: nil,
-      personality: nil
-    }
-
-    %{draft | conversation: %{talk | slip: Fold.update(talk.slip, shown, canon)}}
-  end
 
   defp last_line(talk) do
     Enum.find_value(Enum.reverse(talk.turns), "", fn
