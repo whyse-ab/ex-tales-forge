@@ -16,6 +16,7 @@ defmodule TalesForge.IntentJevTest do
 
   doctest IntentJev
 
+  @key "ts-live-SECRET-0123456789abcdef"
   @benign [
     action: :speak,
     skill: :none,
@@ -52,9 +53,9 @@ defmodule TalesForge.IntentJevTest do
     :ok
   end
 
-  defp with_key do
+  defp with_key(key \\ "test-key") do
     Application.put_env(:jev, :endpoints,
-      intent: [base_url: "https://api.typesafe.ai", api_key: "test-key", model: "jev-1.13.0"]
+      intent: [base_url: "https://api.typesafe.ai", api_key: key, model: "jev-1.13.0"]
     )
   end
 
@@ -198,16 +199,19 @@ defmodule TalesForge.IntentJevTest do
 
       meta = intent_row(session.id).meta
       assert meta["source"] == "heuristic_fallback"
-      assert meta["jev_status"] == "http_error"
-      assert meta["quote"]["reason"] == "jev_http_error"
+      assert meta["jev_status"] == "server_error"
+      assert meta["quote"]["reason"] == "jev_server_error"
+      assert meta["path"] == "fallback"
+      assert meta["reason"] == "server_error"
 
-      # The Jev row keeps why it failed (status and body start, no headers).
+      # The Jev row keeps why it failed (status and type only, no body).
       jev =
         Repo.one!(
           from c in AICall, where: c.game_session_id == ^session.id and c.call_type == "jev"
         )
 
-      assert %{"error" => "status 529: " <> _} = jev.meta
+      assert jev.meta == %{"error_type" => "server_error", "error" => "status 529"}
+      refute JSON.encode!(jev.meta) =~ "overloaded"
       refute JSON.encode!(jev.meta) =~ "test-key"
     end
 
@@ -220,7 +224,9 @@ defmodule TalesForge.IntentJevTest do
                  GameSessions.submit_message(session.id, "look around the inn")
       end)
 
-      assert intent_row(session.id).meta["jev_status"] == "no_key"
+      meta = intent_row(session.id).meta
+      assert meta["jev_status"] == "no_key"
+      assert %{"path" => "fallback", "reason" => "no_key"} = meta
     end
 
     test "a timeout falls back within the configured timeout" do
@@ -240,7 +246,198 @@ defmodule TalesForge.IntentJevTest do
                  GameSessions.submit_message(session.id, "look around the inn")
       end)
 
-      assert intent_row(session.id).meta["jev_status"] == "timeout"
+      meta = intent_row(session.id).meta
+      assert meta["jev_status"] == "timeout"
+      assert %{"path" => "fallback", "reason" => "timeout"} = meta
+    end
+  end
+
+  describe "every play turn records its path and reason" do
+    defp jev_rows(session_id),
+      do:
+        Repo.all(
+          from c in AICall, where: c.game_session_id == ^session_id and c.call_type == "jev"
+        )
+
+    defp play(session, text \\ "look around the inn") do
+      capture_log(fn ->
+        assert {:ok, %{status: :processing}} = GameSessions.submit_message(session.id, text)
+      end)
+    end
+
+    test "jev: Jev answered" do
+      with_key()
+      stub_jev(@benign)
+      session = session("on")
+      play(session)
+
+      assert %{"path" => "jev", "reason" => "ok", "source" => "jev"} = intent_row(session.id).meta
+      assert [%{status: "ok"}] = jev_rows(session.id)
+    end
+
+    test "alias: the session's mode is off, Jev is not called" do
+      with_key()
+      Req.Test.stub(Jev.HTTP, fn _conn -> flunk("Jev called for an off session") end)
+      session = session("off")
+      play(session)
+
+      assert %{"path" => "alias", "reason" => "mode_off"} = intent_row(session.id).meta
+      assert jev_rows(session.id) == []
+    end
+
+    test "alias: a shadow session plays today's path" do
+      with_key()
+      stub_jev(@benign)
+      session = session("shadow")
+      play(session)
+
+      assert %{"path" => "alias", "reason" => "mode_shadow"} = intent_row(session.id).meta
+    end
+
+    test "fallback: a rejected key (401) is a setup fault; the player still plays" do
+      with_key(@key)
+
+      Req.Test.stub(Jev.HTTP, fn conn ->
+        Plug.Conn.send_resp(conn, 401, ~s({"detail":"Authorization: Bearer #{@key} rejected"}))
+      end)
+
+      session = session("on")
+      log = play(session)
+
+      meta = intent_row(session.id).meta
+      assert %{"path" => "fallback", "reason" => "auth", "source" => "heuristic_fallback"} = meta
+
+      # Error level, with the type and the status only.
+      assert log =~ "[error]"
+      assert log =~ "error_type=auth status=401"
+
+      # The log, the Jev row and the turn row carry no key, body or header.
+      assert [jev] = jev_rows(session.id)
+      assert jev.meta == %{"error_type" => "auth", "error" => "status 401"}
+
+      for text <- [log, JSON.encode!(jev.meta), JSON.encode!(meta)] do
+        refute text =~ @key
+        refute text =~ "rejected"
+        refute text =~ ~r/authorization|bearer/i
+      end
+    end
+
+    test "fallback: a timeout and a 5xx are logged as normal fallbacks, 422 is an http error" do
+      with_key()
+
+      for {status, type} <- [{500, "server_error"}, {422, "http_error"}] do
+        Req.Test.stub(Jev.HTTP, &Jev.Test.error(&1, status, "nope"))
+        session = session("on")
+        log = play(session)
+
+        assert %{"path" => "fallback", "reason" => ^type} = intent_row(session.id).meta
+        assert log =~ "[warning]"
+        assert log =~ "error_type=#{type} status=#{status}"
+        refute log =~ "[error]"
+        refute log =~ "nope"
+      end
+    end
+
+    test "fallback: a 422 that echoes the player's line stores and logs only status and type" do
+      with_key()
+      line = "I slip the innkeeper a secret note about the heirloom"
+
+      Req.Test.stub(Jev.HTTP, fn conn ->
+        Plug.Conn.send_resp(
+          conn,
+          422,
+          JSON.encode!(%{
+            "detail" => "could not parse action: #{line}",
+            "input" => line
+          })
+        )
+      end)
+
+      session = session("on")
+      log = play(session, line)
+
+      assert %{"path" => "fallback", "reason" => "http_error"} = intent_row(session.id).meta
+      assert [jev] = jev_rows(session.id)
+      assert jev.meta == %{"error_type" => "http_error", "error" => "status 422"}
+
+      jev_lines =
+        log
+        |> String.split("
+")
+        |> Enum.filter(&(&1 =~ "jev failed" or &1 =~ "jev setup fault"))
+
+      for text <- [JSON.encode!(jev.meta) | jev_lines] do
+        refute text =~ line
+        refute text =~ "heirloom"
+        refute text =~ "secret note"
+        refute text =~ "could not parse"
+      end
+    end
+
+    test "fallback: a crash in the client is classified as crashed" do
+      with_key()
+      Req.Test.stub(Jev.HTTP, fn _conn -> raise "client blew up" end)
+      session = session("on")
+      play(session)
+
+      assert %{"path" => "fallback", "reason" => "crashed"} = intent_row(session.id).meta
+    end
+
+    test "fallback: after a 401 the circuit is open: no call, reason circuit_open, then it closes" do
+      Application.put_env(:ex_tales_forge, :jev_breaker, true)
+      TalesForge.IntentJev.Breaker.reset()
+
+      on_exit(fn ->
+        Application.put_env(:ex_tales_forge, :jev_breaker, false)
+        Application.delete_env(:ex_tales_forge, :jev_breaker_cooldown_ms)
+        TalesForge.IntentJev.Breaker.reset()
+      end)
+
+      with_key()
+      test_pid = self()
+
+      Req.Test.stub(Jev.HTTP, fn conn ->
+        send(test_pid, :jev_called)
+        Jev.Test.error(conn, 401, "bad key")
+      end)
+
+      first = session("on")
+      play(first)
+      assert_received :jev_called
+      assert %{"reason" => "auth"} = intent_row(first.id).meta
+
+      Req.Test.stub(Jev.HTTP, fn _conn -> flunk("Jev called with the circuit open") end)
+      second = session("on")
+      play(second)
+
+      assert %{"path" => "fallback", "reason" => "circuit_open"} = intent_row(second.id).meta
+      assert jev_rows(second.id) == []
+
+      # After the cooldown the next turn reaches Jev again.
+      Application.put_env(:ex_tales_forge, :jev_breaker_cooldown_ms, 10)
+      Process.sleep(30)
+      stub_jev(@benign)
+      third = session("on")
+      play(third)
+      assert %{"path" => "jev", "reason" => "ok"} = intent_row(third.id).meta
+    end
+  end
+
+  describe "boot log line" do
+    test "an error when a Jev mode has no key, else info; never the key" do
+      Application.put_env(:ex_tales_forge, :intent_jev, :on)
+
+      Application.put_env(:jev, :endpoints,
+        intent: [base_url: "https://api.typesafe.ai", api_key: nil]
+      )
+
+      log = capture_log(fn -> TalesForge.IntentJev.Gate.log_setup() end)
+      assert log =~ "[error]"
+      assert log =~ "jev intent setup configured=false mode=on"
+
+      with_key(@key)
+      assert capture_log(fn -> TalesForge.IntentJev.Gate.log_setup() end) == ""
+      refute log =~ @key
     end
   end
 
@@ -385,6 +582,10 @@ defmodule TalesForge.IntentJevTest do
       assert action.target == npc.id
       assert action.parameters["target_chosen"] == true
       assert action.parameters["skill"] == "melee_combat"
+
+      # A clicked option plays with no read: the Elixir path, reason option.
+      assert {:act, _action, _gm, meta} = IntentJev.resolve_option(clarification, option, context)
+      assert %{"path" => "alias", "reason" => "option"} = meta
     end
 
     test "an attack that names the person plays with no question" do
@@ -478,8 +679,8 @@ defmodule TalesForge.IntentJevTest do
       assert is_boolean(row.meta["diff"]["action"])
       assert row.meta["quote"]["used"] == "quote"
 
-      # The turn's own intent row is today's: no meta.
-      assert intent_row(session.id).meta == nil
+      # The turn's own intent row is today's path, recorded as the Elixir reader.
+      assert intent_row(session.id).meta == TalesForge.IntentJev.Path.meta(:alias, :mode_shadow)
     end
 
     test "a Jev failure is logged and the turn still plays" do
@@ -498,7 +699,7 @@ defmodule TalesForge.IntentJevTest do
             where: c.game_session_id == ^session.id and c.purpose == "turn.intent_shadow"
         )
 
-      assert row.meta["status"] == "http_error"
+      assert row.meta["status"] == "server_error"
     end
   end
 

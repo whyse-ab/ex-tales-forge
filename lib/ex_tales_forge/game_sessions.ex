@@ -26,6 +26,7 @@ defmodule TalesForge.GameSessions do
   alias TalesForge.GameCharacter.{Roster, Seeding}
   alias TalesForge.GameSessions.TurnRequest
   alias TalesForge.IntentJev
+  alias TalesForge.IntentJev.Path
   alias TalesForge.PubSub.GameSession, as: SessionPubSub
   alias TalesForge.Repo
   alias TalesForge.Schemas.GameSession
@@ -310,7 +311,7 @@ defmodule TalesForge.GameSessions do
   defp resolve_and_enqueue_current(%TurnRequest{session: session} = req, mode) do
     req = %{req | context: Context.build_intent_context(session)}
     {read, timing} = timed(fn -> read_current(req) end)
-    record_intent_step(session, timing)
+    record_alias_step(session, timing, mode)
 
     case read do
       {:act, player_action, intent_source} ->
@@ -456,7 +457,8 @@ defmodule TalesForge.GameSessions do
   # Intent extraction + validation (the heuristic or the Jev
   # call, which have their own rows): the Elixir step before the turn job, on
   # the player's clock. `timing` has `:started_at`, `:elapsed_ms` and, in
-  # INTENT_JEV=on, `:meta` (the Jev decision).
+  # INTENT_JEV=on, `:meta` (the Jev decision); on every path `:meta` has the
+  # turn's `path` and `reason` (`TalesForge.IntentJev.Path`).
   defp record_intent_step(session, timing) do
     %{
       purpose: "turn.intent",
@@ -468,6 +470,12 @@ defmodule TalesForge.GameSessions do
     |> put_meta(timing[:meta])
     |> Map.merge(Tags.for_world(session.world_state))
     |> Steps.record_one()
+  end
+
+  # The Elixir reader read the turn, because the session's Jev mode is not `on`.
+  defp record_alias_step(session, timing, mode) do
+    meta = Path.meta(:alias, "mode_#{mode}")
+    record_intent_step(session, Map.put(timing, :meta, meta))
   end
 
   defp put_meta(step, nil), do: step

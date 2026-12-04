@@ -88,6 +88,10 @@ config :jev,
 # sandbox owns its queries and tests can assert on its ai_calls row.
 config :ex_tales_forge, :intent_jev_shadow, :sync
 
+# The Jev breaker (TalesForge.IntentJev.Breaker) is one VM-wide :persistent_term,
+# so it is off here; its own test turns it on.
+config :ex_tales_forge, :jev_breaker, false
+
 # Session versus canon: tests stub the Jev labeller (TalesForge.Canon.Classifier).
 config :ex_tales_forge, :canon_classifier, TalesForge.Canon.ClassifierStub
 
