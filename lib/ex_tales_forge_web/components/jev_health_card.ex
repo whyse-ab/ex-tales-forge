@@ -16,7 +16,7 @@ defmodule TalesForgeWeb.JevHealthCard do
         :if={@health.alert?}
         id="costs-jev-alert"
         role="alert"
-        class="rounded border border-[var(--paper-danger-rule)] bg-[var(--paper-warn-bg)] px-3 py-2 text-sm font-semibold text-[var(--paper-warn-ink)]"
+        class="rounded border-2 border-[var(--paper-danger-ink)] bg-[var(--paper-panel)] px-3 py-2 text-sm font-semibold text-[var(--paper-danger-ink)]"
       >
         {alert(@health)}
       </p>
@@ -36,7 +36,7 @@ defmodule TalesForgeWeb.JevHealthCard do
   end
 
   defp alert(health) do
-    "Jev fallback rate #{rate(health)} over the last #{health.window_hours} h " <>
+    "Jev fallback rate is #{round(health.fallback_rate * 100)}% over the last #{health.window_hours} h " <>
       "(limit #{round(health.max_fallback_rate * 100)}%). Players get the Elixir fallback."
   end
 

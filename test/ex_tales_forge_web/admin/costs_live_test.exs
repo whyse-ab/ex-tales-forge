@@ -337,7 +337,7 @@ defmodule TalesForgeWeb.AdminLive.CostsLiveTest do
 
       {:ok, view, _html} = live(conn, ~p"/admin/operate/costs")
 
-      assert has_element?(view, "#costs-jev-alert[role=alert]", "fallback rate 33%")
+      assert has_element?(view, "#costs-jev-alert[role=alert]", "fallback rate is 33%")
     end
 
     test "a red banner on any auth error, naming the secret, not its value", %{conn: conn} do
