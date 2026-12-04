@@ -1,8 +1,10 @@
 defmodule TalesForge.CharacterCreation.Conversation.QuotedText do
   @moduledoc """
   The one way the player's or the GM's words go into a prompt: on one line,
-  inside double quotes that they cannot close (`safe/1`), labelled
-  (`quote_as/2`). `TalesForge.CharacterCreation.Conversation.PageText` uses
+  labelled, inside double quotes that they cannot close.
+
+  `safe/1` makes the text safe and `quote_as/2` labels it.
+  `TalesForge.CharacterCreation.Conversation.PageText` uses
   it for the creation GM's table note; a later prompt that needs the
   pronouns (the fill on Begin, a portrait) uses `pronouns/1`, so own words
   such as "xe/xem" stay quoted data there too.
