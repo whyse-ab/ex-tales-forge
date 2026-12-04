@@ -11,16 +11,15 @@ defmodule TalesForge.CharacterCreation.Read.Jev do
   in the client, reads nothing and the GM call still runs. The call uses the `:intent` endpoint
   (`TYPESAFE_INTENT_API_KEY`), no retries, and is recorded in `ai_calls`
   (call type `jev`, purpose `creation_read`, tagged with the draft id; a failed
-  call keeps its status and the start of the body in `meta`,
-  `TalesForge.AICalls.JevError`). With no
-  key, a spend cap reached, or an error, it reads nothing and the turn goes on.
+  call keeps its error type and status in `meta`,
+  `TalesForge.IntentJev.Failure`, which also logs it and, for a rejected key,
+  opens the breaker `TalesForge.IntentJev.Breaker`). With no key, an open
+  breaker, a spend cap reached, or an error, it reads nothing and the turn goes on.
   """
 
-  require Logger
-
   alias TalesForge.AICalls
-  alias TalesForge.AICalls.JevError
   alias TalesForge.Game.WorldCanon
+  alias TalesForge.IntentJev.{Failure, Gate}
 
   @model "jev-1.13.0"
   @min_confidence 0.7
@@ -42,10 +41,14 @@ defmodule TalesForge.CharacterCreation.Read.Jev do
   def read(%{missing: []}, _opts), do: []
 
   def read(%{canon: %WorldCanon{}} = ask, opts) do
-    if TalesForge.IntentJev.configured?() and
-         AICalls.Draft.check_spend_caps(opts[:draft_id]) == :ok,
-       do: call(ask, opts[:draft_id]),
-       else: []
+    draft_id = opts[:draft_id]
+
+    with :ok <- Gate.check("creation_read draft=#{draft_id || "none"}"),
+         :ok <- AICalls.Draft.check_spend_caps(draft_id) do
+      call(ask, draft_id)
+    else
+      _ -> []
+    end
   end
 
   defp call(%{line: line, canon: canon, missing: kinds}, draft_id) do
@@ -100,10 +103,8 @@ defmodule TalesForge.CharacterCreation.Read.Jev do
   end
 
   defp decode({:error, reason}, _read, call) do
-    meta = JevError.meta(reason)
+    {_type, meta} = Failure.report(reason, "creation_read draft=#{call.draft_id || "none"}")
     record(%{}, Map.merge(call, %{status: "error", meta: meta}))
-    Logger.warning("creation read jev failed draft=#{call.draft_id || "none"} #{meta["error"]}")
-
     []
   end
 

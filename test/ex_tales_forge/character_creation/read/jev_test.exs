@@ -1,13 +1,17 @@
 defmodule TalesForge.CharacterCreation.Read.JevTest do
   use TalesForge.DataCase, async: false
 
+  import Ecto.Query
+  import ExUnit.CaptureLog
+
   alias TalesForge.CharacterCreation.Read.Jev, as: ReadJev
   alias TalesForge.Game.WorldCanon
+  alias TalesForge.IntentJev.Breaker
   alias TalesForge.Repo
   alias TalesForge.Schemas.AICall
 
   doctest ReadJev
-  doctest TalesForge.AICalls.JevError
+  doctest TalesForge.IntentJev.Failure
 
   setup do
     endpoints = Application.get_env(:jev, :endpoints)
@@ -69,40 +73,124 @@ defmodule TalesForge.CharacterCreation.Read.JevTest do
     assert ReadJev.read(%{line: "a miner", canon: canon, missing: ["origin"]}, []) == []
   end
 
-  test "a failed read stores its status and the start of the body, never the key or a header",
+  test "a failed 422 that echoes the player's line stores and logs only status and type",
        %{canon: canon} do
     key = "ts-live-SECRET-0123456789abcdef"
+    line = "I was a miner in the north camp, and I kept a secret note about the heirloom"
 
     Application.put_env(:jev, :endpoints,
       intent: [base_url: "https://api.typesafe.ai", api_key: key, model: "jev-1.13.0"]
     )
 
-    # A server that echoes the request's credentials back in its error body.
+    # A 422 can echo the player's line, and a bad server may echo the key too.
     Req.Test.stub(Jev.HTTP, fn conn ->
       [auth] = Plug.Conn.get_req_header(conn, "authorization")
 
       body =
         JSON.encode!(%{
-          "detail" => "Cannot authenticate. Got Authorization: #{auth}",
-          "key" => key,
-          "pad" => String.duplicate("x", 400)
+          "detail" => "could not parse action: #{line}",
+          "input" => line,
+          "authorization" => auth,
+          "key" => key
         })
 
-      Plug.Conn.send_resp(conn, 401, body)
+      Plug.Conn.send_resp(conn, 422, body)
     end)
 
-    assert ReadJev.read(%{line: "a miner", canon: canon, missing: ["origin"]}, []) == []
+    log =
+      capture_log(fn ->
+        assert ReadJev.read(%{line: line, canon: canon, missing: ["origin"]}, []) == []
+      end)
 
     row = Repo.get_by!(AICall, purpose: "creation_read")
     assert row.status == "error"
-    assert %{"error" => "status 401: " <> _ = error} = row.meta
-    assert String.length(error) <= 200
+    assert row.meta == %{"error_type" => "http_error", "error" => "status 422"}
 
     stored = JSON.encode!(row.meta)
+    refute stored =~ line
+    refute stored =~ "heirloom"
+    refute stored =~ "could not parse"
     refute stored =~ key
     refute stored =~ "SECRET"
     refute stored =~ ~r/bearer/i
     refute stored =~ ~r/authorization/i
+
+    assert log =~ "error_type=http_error status=422"
+    refute log =~ line
+    refute log =~ "heirloom"
+    refute log =~ "could not parse"
+    refute log =~ key
+    refute log =~ ~r/authorization|bearer/i
+  end
+
+  describe "a rejected key (401), a missing key, an open breaker" do
+    setup do
+      Application.put_env(:ex_tales_forge, :jev_breaker, true)
+      Breaker.reset()
+
+      on_exit(fn ->
+        Application.put_env(:ex_tales_forge, :jev_breaker, false)
+        Application.delete_env(:ex_tales_forge, :jev_breaker_cooldown_ms)
+        Breaker.reset()
+      end)
+    end
+
+    test "401 is a setup fault: error log with type and status only, status-only meta, breaker opens",
+         %{canon: canon} do
+      key = "ts-live-SECRET-0123456789abcdef"
+
+      Application.put_env(:jev, :endpoints,
+        intent: [base_url: "https://api.typesafe.ai", api_key: key, model: "jev-1.13.0"]
+      )
+
+      test_pid = self()
+
+      Req.Test.stub(Jev.HTTP, fn conn ->
+        send(test_pid, :jev_called)
+        Plug.Conn.send_resp(conn, 401, ~s({"detail":"bad key #{key}"}))
+      end)
+
+      ask = %{line: "a miner", canon: canon, missing: ["origin"]}
+
+      log = capture_log(fn -> assert ReadJev.read(ask, []) == [] end)
+
+      assert log =~ "[error]"
+      assert log =~ "error_type=auth status=401"
+      refute log =~ key
+      refute log =~ "bad key"
+
+      row = Repo.get_by!(AICall, purpose: "creation_read")
+      assert row.meta == %{"error_type" => "auth", "error" => "status 401"}
+      refute JSON.encode!(row.meta) =~ key
+      assert Breaker.open?()
+
+      # The circuit is open: no second call, no second row, the turn goes on.
+      assert_received :jev_called
+      Req.Test.stub(Jev.HTTP, fn _conn -> flunk("Jev called with the circuit open") end)
+      assert ReadJev.read(ask, []) == []
+      assert Repo.aggregate(from(c in AICall, where: c.purpose == "creation_read"), :count) == 1
+
+      # After the cooldown the next call goes through again.
+      Application.put_env(:ex_tales_forge, :jev_breaker_cooldown_ms, 10)
+      Process.sleep(30)
+      refute Breaker.open?()
+    end
+
+    test "a missing key is an error once, then the breaker keeps it down to info", %{canon: canon} do
+      Application.put_env(:jev, :endpoints,
+        intent: [base_url: "https://api.typesafe.ai", api_key: nil]
+      )
+
+      Req.Test.stub(Jev.HTTP, fn _conn -> flunk("no Jev call without a key") end)
+      ask = %{line: "a miner", canon: canon, missing: ["origin"]}
+
+      first = capture_log(fn -> assert ReadJev.read(ask, []) == [] end)
+      assert first =~ "[error]"
+      assert first =~ "error_type=no_key"
+
+      second = capture_log(fn -> assert ReadJev.read(ask, []) == [] end)
+      refute second =~ "[error]"
+    end
   end
 
   test "a raise in the client reads nothing instead of crashing the turn", %{canon: canon} do
