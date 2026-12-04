@@ -17,6 +17,8 @@ This document outlines racial options for a skill-based fantasy RPG where progre
 
 ## Dwarf
 - **Description**: Sturdy craftsmen, dwarves endure failures in harsh conditions, forging strength.
+
+**Appearance (canon, Fredrik, 4 Dec 2026, 08:37 Europe/Stockholm):** All dwarves have full beards, women as well as men. A dwarf woman is not told from a dwarf man by the absence of a beard; only another dwarf can readily tell them apart. Portrait prompts use: "a full, well-kept braided beard, as all dwarf women have."
 - **Stat Modifiers**: +2 CON, +1 STR, -1 CHA.
 - **Skill Bonuses**: +3 to Melee Combat or Crafting, +2 to Survival or Alchemy.
 - **Traits**: **Stonecunning** – +2 to skills involving stone/earth (e.g., Climbing caves, Herbalism for minerals); **Resilience** – Reduce wounds taken by 1 (min 0) once per combat (+1 LP per wound absorbed).

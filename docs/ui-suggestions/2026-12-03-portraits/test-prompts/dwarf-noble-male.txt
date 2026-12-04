@@ -1,8 +1,8 @@
-A grounded, heroic, adult fantasy character portrait of a man. An adult, somewhere between thirty and fifty.
-Framed from the top of the head to just below the knees, standing, whole figure centred, head in the top third of the frame, with empty backdrop above the head. Nothing cut at the sides; hands and weapons fully in frame. This crop overrides any stance or posture wording below.
-Race look: a dwarf of this world: short and stocky, seldom above 1.5 m: broad shoulders about three head-widths across, a deep barrel chest, thick heavy-boned arms and short thick legs, about four and a half heads tall, so the head looks large against a compact, heavy frame; a grim, hard, battle-worn face, old healed scars, no fresh wounds, deep lines, a heavy scowl, small hard eyes under the brow, a broken and scarred broad nose; a thick neck, huge hands, a big head with a heavy brow; a long thick braided beard with metal rings on a man, or thick braided hair on a woman, in the hair colour the player gives if they gave one; an imposing presence — not a short human, not cute, not a doll, not chubby, not a rounded small body, not a bulb or button nose, not small in build.
-Face and hands washed clean: no dirt, grime, soot, blood, smears, sweat or war paint on the face, hands or skin. Scars, lines and weathering are character and are wanted.
-Fine but worn heavy wool and a thick embroidered coat, forged clasps and a metal chain, quality cloth gone soft with use, not new court dress.
-Details the player gave, use the ones that show in the frame: a signet that no longer fits the glove and a careful, measured walk.
-a set, heavy jaw, a tight pressed mouth, brows low and level, a held sternness; well mended, neat even patches, cared-for oiled leather, sharpened, maintained gear, worn but looked after.
-Where the player's details disagree with the cues above, follow the player's details.
+Grounded heroic adult fantasy character art of a man.
+Knees-up: from the top of the head to just below the knees, standing, centred, head in the top third, empty backdrop above. Not full-length. Hands and weapons fully in frame.
+Face and hands washed clean: no dirt, mud, blood or smears on the skin.
+Race look: A dwarf of this world: short and stocky, seldom above 1.5 m, about four and a half heads tall, broad shoulders about three head-widths across, a deep barrel chest, thick heavy-boned arms and short thick legs, the head large against a compact heavy frame. A grim, hard, battle-worn face, old healed scars, no fresh wounds, deep lines, small hard eyes, a broad scarred nose. Not a short human, not cute, not a doll. A full, well-kept braided beard with metal rings, which all dwarves have, women as well as men.
+Fine but worn heavy wool and a thick embroidered coat, forged clasps, not new court dress.
+Player's words, example: a signet that no longer fits the glove and a careful, measured walk.
+set jaw, pressed mouth, a held sternness; well mended, neat even patches, cared-for oiled leather, sharpened, maintained gear, worn but looked after.
+Knees-up framing, clean face.
