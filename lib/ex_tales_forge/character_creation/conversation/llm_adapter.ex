@@ -40,7 +40,7 @@ defmodule TalesForge.CharacterCreation.Conversation.LLMAdapter do
   @spec messages(map()) :: [%{role: String.t(), content: String.t()}]
   defdelegate messages(request), to: Prompt
 
-  @doc "The strict reply schema: `say`, then the canon ids, the prose and the leanings. No move."
+  @doc "The strict reply schema: `say`, then the prose and the leanings. No move and no canon ids."
   @spec schema() :: map()
   def schema do
     text = %{"type" => ["string", "null"]}
@@ -50,9 +50,6 @@ defmodule TalesForge.CharacterCreation.Conversation.LLMAdapter do
         {"say", %{"type" => "string"}},
         {"name", text},
         {"pronouns", %{"type" => ["string", "null"], "enum" => Pronouns.chips() ++ [nil]}},
-        {"people", text},
-        {"class", text},
-        {"origin", text},
         {"paragraph", text},
         {"appearance", text},
         {"personality", text}

@@ -9,19 +9,13 @@ defmodule TalesForge.CharacterCreation.ProposalTest do
     %{canon: WorldCanon.load("tin_valley")}
   end
 
-  test "a reply that fills the core is returned with its ids and paragraph", %{canon: canon} do
-    assert {:ok,
-            %Proposal{
-              name: "Senn",
-              people_id: "human",
-              class_id: "none",
-              origin_id: "miner",
-              paragraph: "Senn came off the west road" <> _
-            }} = Proposal.parse(CreationGmStub.fill(), canon)
+  test "a reply that fills the name and story is returned with them", %{canon: canon} do
+    assert {:ok, %Proposal{name: "Senn", paragraph: "Senn came off the west road" <> _}} =
+             Proposal.parse(CreationGmStub.fill(), canon)
   end
 
   test "a reply needs only the words, and no move", %{canon: canon} do
-    assert {:ok, %Proposal{say: "Where did you come from?", people_id: nil}} =
+    assert {:ok, %Proposal{say: "Where did you come from?", name: nil}} =
              Proposal.parse(CreationGmStub.say(), canon)
   end
 
@@ -39,16 +33,11 @@ defmodule TalesForge.CharacterCreation.ProposalTest do
   end
 
   describe "rejections" do
-    test "an id that is not in the canon, for each kind", %{canon: canon} do
-      for {key, kind} <- [{"people", "people"}, {"class", "class"}, {"origin", "origin"}] do
-        reply = CreationGmStub.fill(%{key => "dragon"})
-        assert Proposal.parse(reply, canon) == {:error, {:unknown_id, kind, "dragon"}}
+    test "a people, class or origin: the GM never sets them, even a canon id", %{canon: canon} do
+      for key <- ~w(people class origin) do
+        reply = CreationGmStub.fill(%{key => "human"})
+        assert Proposal.parse(reply, canon) == {:error, {:unknown_key, key}}
       end
-    end
-
-    test "an id from another kind is unknown", %{canon: canon} do
-      reply = CreationGmStub.fill(%{"people" => "miner"})
-      assert Proposal.parse(reply, canon) == {:error, {:unknown_id, "people", "miner"}}
     end
 
     test "a number anywhere", %{canon: canon} do
@@ -88,7 +77,7 @@ defmodule TalesForge.CharacterCreation.ProposalTest do
     end
 
     test "the old move and alternative keys are not in the schema", %{canon: canon} do
-      assert Proposal.parse(CreationGmStub.fill(%{"move" => "accept"}), canon) ==
+      assert Proposal.parse(CreationGmStub.fill(%{"move" => "settle"}), canon) ==
                {:error, {:unknown_key, "move"}}
 
       assert Proposal.parse(%{"say" => "No.", "alternative" => "dwarf"}, canon) ==
@@ -174,7 +163,6 @@ defmodule TalesForge.CharacterCreation.ProposalTest do
   end
 
   test "reason_tag names every kind of rejection" do
-    assert Proposal.reason_tag({:unknown_id, "people", "x"}) == "unknown_id:people"
     assert Proposal.reason_tag({:numeric_key, "str"}) == "numeric_key:str"
     assert Proposal.reason_tag({:unknown_key, "hp"}) == "unknown_key:hp"
     assert Proposal.reason_tag(:missing_say) == "missing_say"
@@ -182,21 +170,9 @@ defmodule TalesForge.CharacterCreation.ProposalTest do
     assert Proposal.reason_tag({:timeout, 5}) == "unknown"
   end
 
-  test "every shipped pack's canon takes the stub's accept for its first entries" do
+  test "every shipped pack's canon takes the stub's fill" do
     for id <- ["tin_valley", "crossroads_ledger"] do
-      canon = WorldCanon.load(id)
-      [people | _] = canon.peoples
-      [class | _] = canon.classes
-      [origin | _] = canon.origins
-
-      reply =
-        CreationGmStub.fill(%{
-          "people" => people.id,
-          "class" => class.id,
-          "origin" => origin.id
-        })
-
-      assert {:ok, %Proposal{}} = Proposal.parse(reply, canon)
+      assert {:ok, %Proposal{}} = Proposal.parse(CreationGmStub.fill(), WorldCanon.load(id))
     end
   end
 
@@ -239,8 +215,8 @@ defmodule TalesForge.CharacterCreation.ProposalTest do
     end
   end
 
-  test "a reply with an unknown id is still rejected", %{canon: canon} do
+  test "a words-only reply with a people is rejected", %{canon: canon} do
     reply = %{"say" => "Noted.", "people" => "dragon"}
-    assert Proposal.parse(reply, canon) == {:error, {:unknown_id, "people", "dragon"}}
+    assert Proposal.parse(reply, canon) == {:error, {:unknown_key, "people"}}
   end
 end

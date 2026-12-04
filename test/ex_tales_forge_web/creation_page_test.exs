@@ -81,7 +81,7 @@ defmodule TalesForgeWeb.CreationPageTest do
       assert has_element?(view, "#creation-begin[disabled]", "Begin the tale")
       assert has_element?(view, "#creation-begin-note", "Still needed")
 
-      say(view, "I am Senn, a human miner.")
+      say(view, "I am Senn, a human warrior miner.")
       assert has_element?(view, "#creation-begin:not([disabled])")
       assert has_element?(view, "#creation-begin-note", "Only this ends it.")
     end
@@ -96,7 +96,7 @@ defmodule TalesForgeWeb.CreationPageTest do
       ])
 
       view = talk(conn)
-      say(view, "I am Senn, a human miner.")
+      say(view, "I am Senn, a human warrior miner.")
       assert has_element?(view, "#part-look-by", "GM's suggestion")
 
       edit(view, "part-look", "Tall, with\na scar.")
@@ -146,7 +146,11 @@ defmodule TalesForgeWeb.CreationPageTest do
       ])
 
       view = talk(conn)
-      view |> form("#creation-form", %{"line" => "I am Senn, a human miner."}) |> render_submit()
+
+      view
+      |> form("#creation-form", %{"line" => "I am Senn, a human warrior miner."})
+      |> render_submit()
+
       assert_receive {:creation_gm_held, gm}
 
       refute has_element?(view, "#part-look-change[disabled]")
@@ -166,6 +170,72 @@ defmodule TalesForgeWeb.CreationPageTest do
     end
   end
 
+  describe "canon chips, clearing and the struck value" do
+    test "people, calling and past have chips until the player sets them; chips make the core",
+         %{conn: conn} do
+      view = talk(conn)
+      assert length(ids(view, "#part-people .ms-chip")) == 6
+      assert length(ids(view, "#part-class .ms-chip")) == 7
+      assert length(ids(view, "#part-origin .ms-chip")) == 12
+
+      view |> element("#part-people-chip-dwarf") |> render_click()
+      view |> element("#part-class-chip-none") |> render_click()
+      view |> element("#part-origin-chip-miner") |> render_click()
+      edit(view, "part-name", "Brin")
+
+      assert has_element?(view, "#part-people-value", "Dwarf")
+      assert has_element?(view, "#part-class-value", "No class")
+      assert has_element?(view, "#part-origin-by", "your words")
+      assert ids(view, "#part-people .ms-chip, #part-class .ms-chip, #part-origin .ms-chip") == []
+      assert has_element?(view, "#creation-begin:not([disabled])")
+
+      {_id, draft} = CharacterDrafts.latest("tf-tester", "tin_valley")
+      assert %Part{value: "none", set_by: :player} = draft.parts["class"]
+    end
+
+    test "a blank save clears a part; the old value is struck through until the GM's next line",
+         %{conn: conn} do
+      CreationGmStub.install([
+        CreationGmStub.fill(%{"appearance" => "A green cloak."}),
+        CreationGmStub.fill(%{"appearance" => "A green cloak.", "personality" => "Wary."})
+      ])
+
+      view = talk(conn)
+      say(view, "I am Senn, a human warrior miner.")
+      assert has_element?(view, "#part-look-value", "A green cloak.")
+
+      edit(view, "part-look", "")
+      assert has_element?(view, "#part-look-value[data-empty=true]", "Not yet set")
+      assert has_element?(view, "#part-look-struck s", "A green cloak.")
+      refute has_element?(view, "#part-look-by")
+
+      edit(view, "part-origin", "")
+      assert has_element?(view, "#part-origin-value", "Not yet set")
+      assert has_element?(view, "#part-origin-struck", "Miner")
+      assert has_element?(view, "#part-origin-chip-miner")
+      assert has_element?(view, "#creation-begin[disabled]")
+
+      # The GM's next line: the struck values go, and the declined look is not written again.
+      say(view, "I hum while I work.")
+      refute has_element?(view, ".ms-part-struck")
+      assert has_element?(view, "#part-look-value", "Not yet set")
+      assert has_element?(view, "#part-carry-value", "Wary.")
+
+      {_id, draft} = CharacterDrafts.latest("tf-tester", "tin_valley")
+      refute Map.has_key?(draft.parts, "look") or Map.has_key?(draft.parts, "origin")
+      assert draft.declined == %{"look" => ["A green cloak."]}
+    end
+
+    test "a value changed and changed back is not struck", %{conn: conn} do
+      view = talk(conn)
+      edit(view, "part-name", "Brin")
+      edit(view, "part-name", "Tam")
+      assert has_element?(view, "#part-name-struck", "Brin")
+      edit(view, "part-name", "Brin")
+      refute has_element?(view, "#part-name-struck")
+    end
+  end
+
   describe "pronouns" do
     test "a chip sets them, the heading follows, and Begin keeps them", %{conn: conn} do
       CreationGmStub.install([CreationGmStub.fill(%{"personality" => "Wary."})])
@@ -180,7 +250,7 @@ defmodule TalesForgeWeb.CreationPageTest do
       refute has_element?(view, "#part-pronouns .ms-chip")
       assert has_element?(view, "#part-pronouns-change", "Change")
 
-      say(view, "I am Senn, a human miner.")
+      say(view, "I am Senn, a human warrior miner.")
       view |> element("#creation-begin") |> render_click()
       {"/play/" <> id, _flash} = assert_redirect(view)
 

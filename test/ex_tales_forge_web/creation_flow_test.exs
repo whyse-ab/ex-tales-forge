@@ -47,7 +47,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
     assert has_element?(view, "#creation-begin-note", "Still needed")
 
     # 3. The stub asks one question; then the proposal fills the page.
-    say(view, "I am Senn, a dwarf who was a miner.")
+    say(view, "I am Senn, a dwarf warrior who was a miner.")
     assert has_element?(view, ~s([data-ms-role="gm"]), "What name are you known by")
     assert has_element?(view, "#creation-begin[disabled]")
 
@@ -108,14 +108,12 @@ defmodule TalesForgeWeb.CreationFlowTest do
     assert has_element?(play, "[id$='-player']", "I look around the inn.")
   end
 
-  test "Begin is a Derive result: a scripted GM's ids, not the old draft steps", %{conn: conn} do
-    CreationGmStub.install([
-      CreationGmStub.fill(%{"people" => "elf", "class" => "ranger", "origin" => "hunter"})
-    ])
+  test "Begin is a Derive result: the player's people, class and origin", %{conn: conn} do
+    CreationGmStub.install([CreationGmStub.fill()])
 
     {:ok, view, _html} = live(conn, "/new/tin_valley")
     view |> element("#creation-prologue button") |> render_click()
-    say(view, "An elven hunter, Senn.")
+    say(view, "An elven ranger, once a hunter. Senn.")
 
     "/play/" <> id = begin_tale(view)
     character = Repo.get_by!(GameCharacter, game_session_id: id, controller: "player")
@@ -150,7 +148,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
   } do
     {:ok, view, _html} = live(conn, "/new/tin_valley")
     view |> element("#creation-prologue button") |> render_click()
-    say(view, "I am Senn, a human.")
+    say(view, "I am Senn, a human warrior.")
     say(view, "A scholar.")
 
     view |> element("#creation-begin") |> render_click()
@@ -163,7 +161,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
     CreationGmStub.install([CreationGmStub.fill()])
     {:ok, old, _html} = live(conn, "/new/tin_valley")
     old |> element("#creation-prologue button") |> render_click()
-    say(old, "I am Senn, a human miner.")
+    say(old, "I am Senn, a human warrior miner.")
     id = Path.basename(assert_patch(old))
 
     {:ok, new, _html} = live(conn, "/new/tin_valley/#{id}")
@@ -192,7 +190,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
 
     {:ok, view, _html} = live(conn, "/new/tin_valley")
     view |> element("#creation-prologue button") |> render_click()
-    say(view, "I am Senn, a human.")
+    say(view, "I am Senn, a human warrior, a miner.")
     begun = Path.basename(assert_patch(view))
 
     view |> element("#creation-begin") |> render_click()
@@ -230,7 +228,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
     gone = Path.basename(assert_patch(view))
 
     # Another tab began the tale: the row is deleted.
-    :ok = CharacterDrafts.delete("tf-tester", gone)
+    Repo.delete!(Repo.get!(StoredDraft, gone))
     assert Repo.aggregate(StoredDraft, :count) == 0
 
     say(view, "A scar on my palm.")
@@ -249,7 +247,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
   end
 
   describe "the open talk" do
-    test "after the core is agreed the quill stays open; detail folds into the page; only Begin ends it",
+    test "after the core is set the quill stays open; detail folds into the page; only Begin ends it",
          %{conn: conn} do
       CreationGmStub.install([
         CreationGmStub.fill(),
@@ -260,13 +258,13 @@ defmodule TalesForgeWeb.CreationFlowTest do
           "personality" => "Wary of strangers."
         }),
         # The GM forgets the core on the third reply: the parts keep it.
-        %{"say" => "A scar, then.", "name" => nil, "people" => nil}
+        %{"say" => "A scar, then.", "name" => nil}
       ])
 
       {:ok, view, _html} = live(conn, "/new/tin_valley")
       view |> element("#creation-prologue button") |> render_click()
 
-      say(view, "I am Senn, a human miner.")
+      say(view, "I am Senn, a human warrior miner.")
       assert has_element?(view, "#part-story-value", "Senn came off the west road")
       assert has_element?(view, "#creation-begin:not([disabled])")
       assert has_element?(view, ~s(#part-look-value[data-empty="true"]))
@@ -306,7 +304,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
       CreationGmStub.install([CreationGmStub.fill()])
       {:ok, view, _html} = live(conn, "/new/tin_valley")
       view |> element("#creation-prologue button") |> render_click()
-      say(view, "I am Senn, a human miner.")
+      say(view, "I am Senn, a human warrior miner.")
 
       "/play/" <> id = begin_tale(view)
       character = Repo.get_by!(GameCharacter, game_session_id: id, controller: "player")
@@ -322,7 +320,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
 
       {:ok, view, _html} = live(conn, "/new/tin_valley")
       view |> element("#creation-prologue button") |> render_click()
-      say(view, "I am Senn, a human miner.")
+      say(view, "I am Senn, a human warrior miner.")
       assert has_element?(view, "#creation-begin")
 
       # Twenty-three more lines, then a 25th, all after the core is set.
@@ -353,7 +351,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
 
       {:ok, view, _html} = live(conn, "/new/tin_valley")
       view |> element("#creation-prologue button") |> render_click()
-      say(view, "I am Senn, a human miner.")
+      say(view, "I am Senn, a human warrior miner.")
       assert has_element?(view, "#creation-begin")
       assert has_element?(view, "#part-name", "Senn")
 
@@ -378,7 +376,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
       end)
     end
 
-    test "before agreement each stat and each scale shows a dash; after it, the derived numbers",
+    test "before the core is set each stat and each scale shows a dash; after it, the derived numbers",
          %{conn: conn} do
       CreationGmStub.install([
         CreationGmStub.say(),
@@ -393,7 +391,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
       assert has_element?(view, "#sheet-ocean-openness .ms-scale-empty", "—")
       refute has_element?(view, ".ms-scale-marker")
 
-      say(view, "I am Senn, a strong human miner, no scholar, curious about everything.")
+      say(view, "I am Senn, a strong human warrior miner, no scholar, curious about everything.")
 
       {_id, draft} = CharacterDrafts.latest("tf-tester", "tin_valley")
       sheet = TalesForge.CharacterCreation.LiveSheet.sheet(draft)
@@ -419,7 +417,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
       {:ok, view, _html} = live(conn, "/new/tin_valley")
       view |> element("#creation-prologue button") |> render_click()
 
-      say(view, "I am Senn, a wise human miner.")
+      say(view, "I am Senn, a wise human warrior miner.")
       wise = shown_stats(view)["WIS"]
 
       say(view, "On second thought, rather foolish.")
@@ -438,7 +436,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
 
       {:ok, view, _html} = live(conn, "/new/tin_valley")
       view |> element("#creation-prologue button") |> render_click()
-      say(view, "I am Senn, a quiet, careful human miner.")
+      say(view, "I am Senn, a quiet, careful human warrior miner.")
 
       carriage = view |> element("#sheet-carriage") |> render()
 
@@ -498,17 +496,17 @@ defmodule TalesForgeWeb.CreationFlowTest do
       String.to_integer(value)
     end
 
-    defp agreed_view(conn, replies \\ [CreationGmStub.fill()]) do
+    defp ready_view(conn, replies \\ [CreationGmStub.fill()]) do
       CreationGmStub.install(replies)
       {:ok, view, _html} = live(conn, "/new/tin_valley")
       view |> element("#creation-prologue button") |> render_click()
-      say(view, "I am Senn, a human miner.")
+      say(view, "I am Senn, a human warrior miner.")
       view
     end
 
     defp total(view), do: Enum.sum(for s <- ~w(STR DEX CON INT WIS CHA), do: stat_of(view, s))
 
-    test "nothing to tweak before agreement: the stat buttons and nudges are not live", %{
+    test "nothing to tweak before the core is set: the stat buttons and nudges are not live", %{
       conn: conn
     } do
       CreationGmStub.install([CreationGmStub.say()])
@@ -527,7 +525,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
     end
 
     test "two taps move one point; the total stays; the draft and Begin keep it", %{conn: conn} do
-      view = agreed_view(conn)
+      view = ready_view(conn)
       before = %{cha: stat_of(view, "CHA"), str: stat_of(view, "STR"), total: total(view)}
 
       view |> element("#sheet-stat-CHA button") |> render_click()
@@ -549,7 +547,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
     end
 
     test "the same stat twice cancels; a stat at the ceiling cannot take", %{conn: conn} do
-      view = agreed_view(conn)
+      view = ready_view(conn)
       view |> element("#sheet-stat-WIS button") |> render_click()
       view |> element("#sheet-stat-WIS button") |> render_click()
       refute has_element?(view, ~s([data-picked="true"]))
@@ -587,7 +585,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
 
     test "a nudge moves the marker one step and is kept; at an end the nudge is disabled",
          %{conn: conn} do
-      view = agreed_view(conn)
+      view = ready_view(conn)
       {_id, draft} = CharacterDrafts.latest("tf-tester", "tin_valley")
       start = TalesForge.CharacterCreation.LiveSheet.sheet(draft)["ocean"]["openness"]
 
@@ -618,7 +616,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
     test "a later GM fill that no longer fits a tweak parks it with its reason; Discard lets it go",
          %{conn: conn} do
       view =
-        agreed_view(conn, [
+        ready_view(conn, [
           CreationGmStub.fill(),
           CreationGmStub.fill(%{"str" => "strong", "appearance" => "Broad shoulders."})
         ])
@@ -669,7 +667,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
     test "Discard on a page that is behind checks the fresh row: a step another window already let go is not undone again",
          %{conn: conn} do
       old =
-        agreed_view(conn, [
+        ready_view(conn, [
           CreationGmStub.fill(),
           CreationGmStub.fill(%{"str" => "strong", "appearance" => "Broad shoulders."})
         ])
@@ -705,7 +703,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
 
     test "a tweak while the GM thinks is kept when the answer arrives", %{conn: conn} do
       view =
-        agreed_view(conn, [
+        ready_view(conn, [
           CreationGmStub.fill(),
           {:hold, CreationGmStub.fill(%{"appearance" => "Broad shoulders."})}
         ])

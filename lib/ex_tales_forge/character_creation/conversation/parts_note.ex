@@ -6,11 +6,13 @@ defmodule TalesForge.CharacterCreation.Conversation.PartsNote do
   set them (on one line, so they cannot add a line to the note). The GM must
   not ask about them again, and it does not offer lists of choices. Once the
   people, class and origin are all set it asks for the name next when there is
-  none. Empty while nothing is set.
+  none. Empty while nothing is set. Then the values the player declined
+  (`TalesForge.CharacterCreation.Declined`), quoted, so the GM never sends
+  them again.
   """
 
   alias TalesForge.CharacterCreation.Conversation.PageText
-  alias TalesForge.CharacterCreation.Parts
+  alias TalesForge.CharacterCreation.{Declined, Parts}
 
   @kinds [{"people", :peoples}, {"class", :classes}, {"origin", :origins}]
 
@@ -23,7 +25,7 @@ defmodule TalesForge.CharacterCreation.Conversation.PartsNote do
     case set(parts, canon) do
       [] -> ""
       set -> "Already set: #{Enum.join(set, "; ")}. Do not ask about these again. " <> next(parts)
-    end
+    end <> Declined.text(Map.get(request, :declined))
   end
 
   defp set(parts, canon) do

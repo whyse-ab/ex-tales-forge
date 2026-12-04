@@ -10,6 +10,9 @@ defmodule TalesForge.CharacterDraftsTest do
 
   defp new_draft(seed), do: CC.new("tin_valley", seed_key: seed)
 
+  # The row is gone (the tale began in another tab).
+  defp gone!(id), do: Repo.delete!(Repo.get!(StoredDraft, id))
+
   defp talking(seed, lines) do
     talk =
       Enum.reduce(lines, Conversation.new("tin_valley"), fn line, talk ->
@@ -32,9 +35,6 @@ defmodule TalesForge.CharacterDraftsTest do
     assert :ok = CharacterDrafts.update("wren", id, rerolled)
     assert {:ok, ^rerolled} = CharacterDrafts.fetch("wren", id, "tin_valley")
     assert Repo.aggregate(StoredDraft, :count) == 1
-
-    assert :ok = CharacterDrafts.delete("wren", id)
-    assert CharacterDrafts.fetch("wren", id, "tin_valley") == :error
   end
 
   describe "save/3" do
@@ -48,7 +48,7 @@ defmodule TalesForge.CharacterDraftsTest do
 
     test "falls back to a new row when the row is gone, and returns the new id" do
       {:ok, gone} = CharacterDrafts.create("wren", new_draft("a"))
-      :ok = CharacterDrafts.delete("wren", gone)
+      gone!(gone)
 
       assert {:ok, id} = CharacterDrafts.save("wren", gone, new_draft("b"))
       assert id != gone
@@ -90,19 +90,18 @@ defmodule TalesForge.CharacterDraftsTest do
     assert CharacterDrafts.fetch("wren", "not-a-uuid", "tin_valley") == :error
   end
 
-  test "update and delete leave another player's row alone" do
+  test "update leaves another player's row alone" do
     {:ok, id} = CharacterDrafts.create("wren", new_draft("a"))
 
     assert :error = CharacterDrafts.update("other", id, new_draft("x"))
-    assert :ok = CharacterDrafts.delete("other", id)
     assert {:ok, %{seed_key: "a"}} = CharacterDrafts.fetch("wren", id, "tin_valley")
   end
 
-  test "delete removes only the row of that id" do
-    {:ok, first} = CharacterDrafts.create("wren", new_draft("a"))
+  test "claim removes only the row of that id" do
+    {:ok, first, at} = CharacterDrafts.put({"wren", nil}, new_draft("a"), nil)
     {:ok, second} = CharacterDrafts.create("wren", new_draft("b"))
 
-    :ok = CharacterDrafts.delete("wren", first)
+    :ok = CharacterDrafts.claim({"wren", first}, at)
 
     assert Repo.aggregate(StoredDraft, :count) == 1
     assert {:ok, _} = CharacterDrafts.fetch("wren", second, "tin_valley")
@@ -218,7 +217,7 @@ defmodule TalesForge.CharacterDraftsTest do
 
     test "nothing to take (no owner, no row, a row that is gone) is :ok" do
       {:ok, id, at} = CharacterDrafts.put({"wren", nil}, new_draft("a"), nil)
-      :ok = CharacterDrafts.delete("wren", id)
+      gone!(id)
 
       assert CharacterDrafts.claim({nil, nil}, nil) == :ok
       assert CharacterDrafts.claim({"wren", nil}, nil) == :ok

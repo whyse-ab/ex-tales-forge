@@ -15,7 +15,9 @@ defmodule TalesForgeWeb.CreationUnsavedTest do
   alias TalesForge.CharacterCreation.Parts
   alias TalesForge.CharacterDrafts
   alias TalesForge.CreationGmStub
+  alias TalesForge.Repo
   alias TalesForge.RivalWriter
+  alias TalesForge.Schemas.GameSession
 
   setup %{conn: conn} do
     on_exit(fn -> RivalWriter.stop(:test) end)
@@ -42,10 +44,10 @@ defmodule TalesForgeWeb.CreationUnsavedTest do
   defp lines(id), do: for({:player, line} <- stored(id).conversation.turns, do: line)
 
   # An old page that is behind: another window renamed the character after it loaded.
-  defp behind(conn) do
-    CreationGmStub.install([CreationGmStub.say("First."), CreationGmStub.say("Second.")])
+  defp behind(conn, replies \\ [CreationGmStub.say("First.")], line \\ "A miner.") do
+    CreationGmStub.install(replies ++ [CreationGmStub.say("Second.")])
     old = talk(conn, "/new/tin_valley")
-    submit(old, "A miner.")
+    submit(old, line)
     render_async(old)
     "/new/tin_valley/" <> id = assert_patch(old)
 
@@ -112,5 +114,58 @@ defmodule TalesForgeWeb.CreationUnsavedTest do
     old |> form("#part-name-form", %{"text" => "Tam"}) |> render_submit()
     assert Parts.value(stored(id).parts, "name") == "Tam"
     refute has_element?(old, "#part-name-form")
+  end
+
+  test "a tweak that cannot be saved asks for it again; the row keeps its tweaks", %{conn: conn} do
+    {old, id} = behind(conn, [CreationGmStub.fill()], "Senn, a human warrior, a miner.")
+    before = stored(id).adjustments
+    RivalWriter.start(:test)
+
+    old |> element("#sheet-stat-CHA button") |> render_click()
+    old |> element("#sheet-stat-STR button") |> render_click()
+    html = render(old)
+    RivalWriter.stop(:test)
+
+    assert html =~
+             "Not saved: this draft changed in another window, so the page shows the latest. " <>
+               "Please make that change again."
+
+    assert stored(id).adjustments == before
+    assert Parts.value(stored(id).parts, "name") == "Brin"
+    assert has_element?(old, "#part-name-value", "Brin")
+  end
+
+  @tag :capture_log
+  test "Begin on a row another window keeps saving makes no session; once it stops, it begins",
+       %{conn: conn} do
+    CreationGmStub.install([CreationGmStub.fill()])
+    view = talk(conn, "/new/tin_valley")
+    submit(view, "Senn, a human warrior, a miner.")
+    render_async(view)
+    "/new/tin_valley/" <> id = assert_patch(view)
+
+    bumps = RivalWriter.start(:test)
+    # Another window reads the row (and the rival saves it after every read).
+    {:ok, _draft} = CharacterDrafts.fetch("tf-tester", id, "tin_valley")
+
+    for _ <- 1..2 do
+      view |> element("#creation-begin") |> render_click()
+      refute_redirected(view)
+    end
+
+    RivalWriter.stop(:test)
+    assert RivalWriter.bumps(bumps) >= 3
+    assert Repo.aggregate(GameSession, :count) == 0
+    assert {:ok, _row} = CharacterDrafts.fetch("tf-tester", id, "tin_valley")
+    assert render(view) =~ "the tale has not begun"
+
+    # The page last read the row before the rival's final save; that Begin
+    # shows the row, and the next one begins.
+    view |> element("#creation-begin") |> render_click()
+    refute_redirected(view)
+    view |> element("#creation-begin") |> render_click()
+    assert "/play/" <> _ = elem(assert_redirect(view), 0)
+    assert Repo.aggregate(GameSession, :count) == 1
+    assert CharacterDrafts.fetch("tf-tester", id, "tin_valley") == :error
   end
 end

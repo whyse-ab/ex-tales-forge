@@ -1,6 +1,6 @@
 defmodule TalesForge.CharacterCreation.Cues do
   @moduledoc """
-  The two optional cues the player may add after the core is agreed:
+  The two optional cues the player may add after the core is set:
   `appearance` (looks and clothing) and `personality` (temperament), as short
   prose. They are stored on the draft and copied onto the character by
   `TalesForge.CharacterCreation.Begin` for a later portrait and for the OCEAN

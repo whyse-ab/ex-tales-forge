@@ -12,7 +12,11 @@ defmodule TalesForgeWeb.CreationPage do
   place (`phx-click="edit_part"`, then a form that sends `save_part`, which
   the parent writes with `TalesForge.CharacterCreation.Edit`). Pronouns also
   have chips (he/him, she/her, they/them) and "Write my own" until the player
-  sets them. The sheet and the scales are `TalesForgeWeb.CreationSheetStats`
+  sets them, and the people, calling and past have canon chips until the
+  player sets them: every entry but the one shown and those the player
+  declined (`TalesForgeWeb.CreationPage.Picks`). A blank save
+  clears a part. A value the player just changed or cleared stays struck
+  through until the GM's next line (`TalesForgeWeb.CreationLive.Struck`). The sheet and the scales are `TalesForgeWeb.CreationSheetStats`
   and `TalesForgeWeb.CreationSheet`, with the player's tweaks. Every control
   is at least 44px, and all of them are disabled while `locked` (the tale is
   beginning); they stay live while the GM thinks.
@@ -20,15 +24,12 @@ defmodule TalesForgeWeb.CreationPage do
   use TalesForgeWeb, :html
 
   alias TalesForge.CharacterCreation.{Parts, Pronouns}
+  alias TalesForgeWeb.CreationPage.Picks
   alias TalesForgeWeb.{CreationSheet, CreationSheetStats}
 
-  @picks [
-    {"people", "People", :peoples},
-    {"class", "Calling", :classes},
-    {"origin", "Past", :origins}
-  ]
-
   attr :parts, :map, required: true
+  attr :declined, :map, default: %{}, doc: "`TalesForge.CharacterCreation.Declined`"
+  attr :struck, :map, default: %{}, doc: "part key to the value struck through"
   attr :canon, :map, required: true, doc: "the adventure's `TalesForge.Game.WorldCanon`"
   attr :talk, :map, required: true, doc: "the `TalesForge.CharacterCreation.Conversation`"
   attr :editing, :string, default: nil, doc: "the part being edited in place, or nil"
@@ -47,7 +48,7 @@ defmodule TalesForgeWeb.CreationPage do
     assigns =
       assign(assigns,
         name: Parts.value(assigns.parts, "name"),
-        picks: picks(assigns.parts, assigns.canon),
+        picks: Picks.list(assigns),
         pronouns: Parts.value(assigns.parts, "pronouns"),
         first_line: first_line(assigns.talk.turns),
         turn: assigns.talk.player_turns
@@ -73,6 +74,7 @@ defmodule TalesForgeWeb.CreationPage do
         label="Name"
         part={@parts["name"]}
         shown={@name}
+        struck={@struck["name"]}
         editing={@editing}
         locked={@locked}
         turn={@turn}
@@ -88,6 +90,7 @@ defmodule TalesForgeWeb.CreationPage do
         label="Pronouns"
         part={@parts["pronouns"]}
         shown={@pronouns}
+        struck={@struck["pronouns"]}
         editing={@editing}
         locked={@locked}
         turn={@turn}
@@ -117,18 +120,34 @@ defmodule TalesForgeWeb.CreationPage do
       </.part>
 
       <.part
-        :for={{key, label, part, shown, entries} <- @picks}
+        :for={{key, label, part, shown, entries, chips, struck} <- @picks}
         id={"part-#{key}"}
         key={key}
         label={label}
         part={part}
         shown={shown}
+        struck={struck}
         editing={@editing}
         locked={@locked}
         turn={@turn}
       >
+        <:chips :if={chips != []}>
+          <button
+            :for={e <- chips}
+            type="button"
+            id={"part-#{key}-chip-#{e.id}"}
+            class="ms-chip"
+            phx-click="save_part"
+            phx-value-key={key}
+            phx-value-text={e.id}
+            disabled={@locked}
+          >
+            {e.label}
+          </button>
+        </:chips>
         <:edit>
           <select name="text" aria-label={label}>
+            <option value="" selected={is_nil(@edit_text || (part && part.value))}>Not set</option>
             <option
               :for={e <- entries}
               value={e.id}
@@ -159,6 +178,7 @@ defmodule TalesForgeWeb.CreationPage do
         label={Pronouns.heading(@pronouns)}
         part={@parts["carry"]}
         shown={Parts.value(@parts, "carry")}
+        struck={@struck["carry"]}
         editing={@editing}
         locked={@locked}
         turn={@turn}
@@ -175,6 +195,7 @@ defmodule TalesForgeWeb.CreationPage do
         label="Look"
         part={@parts["look"]}
         shown={Parts.value(@parts, "look")}
+        struck={@struck["look"]}
         editing={@editing}
         locked={@locked}
         turn={@turn}
@@ -190,6 +211,7 @@ defmodule TalesForgeWeb.CreationPage do
         label="Story"
         part={@parts["paragraph"]}
         shown={Parts.value(@parts, "paragraph")}
+        struck={@struck["paragraph"]}
         editing={@editing}
         locked={@locked}
         turn={@turn}
@@ -207,6 +229,7 @@ defmodule TalesForgeWeb.CreationPage do
   attr :label, :string, required: true
   attr :part, :any, default: nil
   attr :shown, :string, default: nil
+  attr :struck, :string, default: nil, doc: "the value before the player's change, struck through"
   attr :editing, :string, default: nil
   attr :locked, :boolean, default: false
   attr :turn, :integer, default: 0
@@ -219,6 +242,9 @@ defmodule TalesForgeWeb.CreationPage do
     <section id={@id} class="ms-part" data-fresh={to_string(fresh?(@part, @turn))} data-by={by(@part)}>
       <p class="play-label ms-part-label">{@label}</p>
       <div class="ms-part-body">
+        <p :if={@struck && @struck != @shown} id={"#{@id}-struck"} class="ms-part-struck">
+          <s><span class="sr-only">Was: </span>{@struck}</s>
+        </p>
         <p id={"#{@id}-value"} class="ms-part-value" data-empty={to_string(is_nil(@shown))}>
           {@shown || "Not yet set"}
         </p>
@@ -253,15 +279,6 @@ defmodule TalesForgeWeb.CreationPage do
       </div>
     </section>
     """
-  end
-
-  defp picks(parts, canon) do
-    for {key, label, list} <- @picks do
-      entries = Map.fetch!(canon, list)
-      part = parts[key]
-      shown = part && Enum.find_value(entries, part.value, &(&1.id == part.value && &1.label))
-      {key, label, part, shown, entries}
-    end
   end
 
   defp first_line(turns), do: Enum.find_value(turns, fn {who, text} -> who == :player && text end)

@@ -2,19 +2,20 @@ defmodule TalesForge.CharacterCreation.Pronouns.Claim do
   @moduledoc """
   Whether the player's line claims a pronoun chip as their own
   (`TalesForge.CharacterCreation.Pronouns.read/1`): the chip phrase after a
-  self-reference in the same sentence ("I use", "I'm", "my pronouns are",
-  "pronouns:", "call me", "go by"), with no one else named in between, or the
+  self-reference in the same sentence ("I use", "I'm", "my name is", "my
+  pronouns are", "pronouns:", "call me", "go by"), with no one else named in
+  between, or the
   phrase standing alone between commas ("A dwarf, she/her, …"). A sentence
   about someone else ("my brother is he/him", "My brother, he/him") claims
   nothing.
   """
 
-  @self ~r/\b(i\s+use|i'?m|i\s+am|my\s+pronouns|pronouns|call\s+me|go\s+by)\b/iu
+  @self ~r/\b(i\s+use|i'?m|i\s+am|my\s+pronouns|pronouns|call\s+me|go\s+by|my\s+name(\s+is|'s)?|i'?m\s+called|i\s+am\s+called)\b/iu
   @kin ~w(brother sister sibling mother mom mum father dad parent son daughter child wife husband
           partner spouse friend cousin uncle aunt nephew niece grandmother grandfather mentor
           master apprentice rival ally companion lover king queen captain lord lady)
   @other Regex.compile!(
-           "\\b(my|his|her|their|our|your)\\s+(?!pronouns\\b)\\p{L}+\\s+(is|uses|goes|prefers)\\b" <>
+           "\\b(my\\s+(?!pronouns\\b|name\\b)|(his|her|their|our|your)\\s+(?!pronouns\\b))\\p{L}+\\s+(is|uses|goes|prefers)\\b" <>
              "|\\b(he|she|they)\\s+(is|are|uses|use)\\b" <>
              "|\\b(my|his|her|their|our|your)\\s+(#{Enum.join(@kin, "|")})s?\\b",
            "iu"

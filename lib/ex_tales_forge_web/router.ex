@@ -219,20 +219,6 @@ defmodule TalesForgeWeb.Router do
     end
   end
 
-  # The old step-by-step creation form (`CreateCharacterLive`) lives on until
-  # slice 4 deletes it, but only where config `:classic_creation_routes` is true
-  # (config/dev.exs and config/test.exs). Production never sets it, so there the
-  # route does not exist and `/new/:adventure` is the new conversation.
-  if Application.compile_env(:ex_tales_forge, :classic_creation_routes, false) do
-    scope "/", TalesForgeWeb do
-      pipe_through :browser
-
-      live_session :classic_creation, on_mount: [{Hooks, :require_team_member}] do
-        live "/dev/classic/new/:adventure", CreateCharacterLive, :new
-      end
-    end
-  end
-
   # Swoosh mailbox preview in development (LiveDashboard lives at /admin/operate/telemetry)
   if Application.compile_env(:ex_tales_forge, :dev_routes) do
     scope "/dev" do

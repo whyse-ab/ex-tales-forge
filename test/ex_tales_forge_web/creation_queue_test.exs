@@ -143,7 +143,7 @@ defmodule TalesForgeWeb.CreationQueueTest do
   test "Begin while the GM thinks waits for the answer, then begins", %{conn: conn} do
     CreationGmStub.install([CreationGmStub.fill(), {:hold, CreationGmStub.say("Go well.")}])
     view = talk(conn)
-    submit(view, "Senn, a miner.")
+    submit(view, "Senn, a human warrior, a miner.")
     render_async(view)
     _id = draft_id(view)
 

@@ -40,6 +40,8 @@ defmodule TalesForge.CharacterCreation.Draft do
     `TalesForge.CharacterCreation.Derive` applies them after the GM's leanings.
   * `parts` are the character being created in the talk, part by part, with
     who set each (`TalesForge.CharacterCreation.Parts`).
+  * `declined` holds, per part, the GM values the player replaced or cleared
+    (`TalesForge.CharacterCreation.Declined`): never written or offered again.
   * `reasked` is the player turn whose lost GM answer was asked again once
     (`TalesForgeWeb.CreationLive.Queue`), so a reconnect cannot loop.
   """
@@ -63,6 +65,7 @@ defmodule TalesForge.CharacterCreation.Draft do
             conversation: nil,
             adjustments: %TalesForge.CharacterCreation.Adjustments.Net{},
             parts: %{},
+            declined: %{},
             reasked: nil
 
   @type t :: %__MODULE__{
@@ -84,6 +87,7 @@ defmodule TalesForge.CharacterCreation.Draft do
           conversation: TalesForge.CharacterCreation.Conversation.t() | nil,
           adjustments: TalesForge.CharacterCreation.Adjustments.t(),
           parts: TalesForge.CharacterCreation.Parts.t(),
+          declined: TalesForge.CharacterCreation.Declined.t(),
           reasked: non_neg_integer() | nil
         }
 end

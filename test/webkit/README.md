@@ -51,6 +51,13 @@ member `tf-tester`. The check prints a JSON report and saves screenshots as
   With the rival gone, Write sends the same words and they land. Phone and
   laptop (`<prefix>-phone-unsaved.png`, `<prefix>-laptop-unsaved.png`).
 
+- Slice 7, items 6–7: the people, calling and past show canon chips (6, 7
+  and 12 in Tin Valley), each at least 44px, with no sideways scroll. Tapping
+  a chip sets the part and its chips go. Clearing the past (the list's "Not
+  set") leaves "Not yet set", brings its chips back and shows "Miner" struck
+  through until the GM's next line (`<prefix>-phone-chips.png`,
+  `<prefix>-phone-struck.png`, and the same for the laptop).
+
 ## WebKit on a box without root
 
 `playwright install webkit` may need system libraries the box lacks

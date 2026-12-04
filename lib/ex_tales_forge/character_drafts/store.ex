@@ -96,14 +96,5 @@ defmodule TalesForge.CharacterDrafts.Store do
     end)
   end
 
-  @doc "Deletes the row `id` of `owner`. Other rows are kept. No owner or no id: nothing to delete."
-  @spec delete(String.t() | nil, Ecto.UUID.t() | nil) :: :ok
-  def delete(owner, id) when is_binary(owner) and is_binary(id) do
-    Repo.delete_all(owned(owner, id))
-    :ok
-  end
-
-  def delete(_owner, _id), do: :ok
-
   defp owned(owner, id), do: from(d in StoredDraft, where: d.owner == ^owner and d.id == ^id)
 end

@@ -34,7 +34,15 @@ defmodule TalesForge.CharacterCreation.PronounsTest do
             {"pronouns: they/them", "they/them"},
             {"call me Brin, he/him", "he/him"},
             {"A dwarf, she/her, call her Brin", "she/her"},
-            {"she/her", "she/her"}
+            {"she/her", "she/her"},
+            {"I'm Brin, she/her", "she/her"},
+            {"My name is Brin, she/her", "she/her"},
+            {"my name is Brin (they/them)", "they/them"},
+            {"My name's Tam, he/him, and I worked the mines", "he/him"},
+            {"Call me Senn, he/him", "he/him"},
+            {"I am called Wren, they/them", "they/them"},
+            {"Brin, she/her, a miner from the west", "she/her"},
+            {"They/them", "they/them"}
           ] do
         assert [{"pronouns", ^chip, _words}] = Pronouns.read(line), line
       end
@@ -44,6 +52,9 @@ defmodule TalesForge.CharacterCreation.PronounsTest do
       for line <- [
             "my brother is he/him",
             "My brother, he/him",
+            "My sister is she/her",
+            "My name is Brin and my brother is he/him",
+            "My name is Brin. My sister, she/her, is a smith.",
             "My mentor, they/them, taught me the trade",
             "I'm a miner, my sister, she/her",
             "my friend uses she/her",

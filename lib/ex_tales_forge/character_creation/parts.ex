@@ -9,7 +9,9 @@ defmodule TalesForge.CharacterCreation.Parts do
 
   `put/3` is the only writer. A GM write never replaces a part the player (or
   a tweak) set: the player's word stands until the player changes it. A `nil`
-  value writes nothing, so a reply that leaves a part out keeps it.
+  value writes nothing, so a reply that leaves a part out keeps it. The value
+  `:clear` (the player's blank edit) removes the part, so the GM may fill it
+  again; the GM cannot clear.
 
   The parts are what the creation page shows and what `TalesForge.CharacterCreation.Begin`
   makes the character from (`TalesForge.CharacterCreation.LiveSheet`).
@@ -50,6 +52,9 @@ defmodule TalesForge.CharacterCreation.Parts do
     cond do
       is_nil(value) ->
         {:ok, parts}
+
+      value == :clear ->
+        if by == :gm, do: {:ok, parts}, else: {:ok, Map.delete(parts, key)}
 
       by == :gm and owned?(parts[key]) ->
         {:error, :player_set}
@@ -126,17 +131,15 @@ defmodule TalesForge.CharacterCreation.Parts do
   def picks(_draft), do: nil
 
   @doc """
-  The writes a validated GM reply (or an old agreement) holds: its ids, name,
-  pronouns, leanings, look (`appearance`), carry (`personality`) and paragraph.
+  The writes a validated GM reply holds: its name, pronouns, leanings, look
+  (`appearance`), carry (`personality`) and paragraph. Never the people, class
+  or origin: the player sets those.
   """
   @spec writes(map()) :: [write()]
   def writes(proposal) do
     [
       {"name", proposal.name, nil},
       {"pronouns", Map.get(proposal, :pronouns), nil},
-      {"people", proposal.people_id, nil},
-      {"class", proposal.class_id, nil},
-      {"origin", proposal.origin_id, nil},
       {"look", Map.get(proposal, :appearance), nil},
       {"carry", Map.get(proposal, :personality), nil},
       {"paragraph", Map.get(proposal, :paragraph), nil}
