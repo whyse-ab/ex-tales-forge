@@ -72,7 +72,7 @@ defmodule TalesForgeWeb.CreationLiveTest do
     end
 
     test "fills in when the GM agrees", %{conn: conn} do
-      CreationGmStub.install([CreationGmStub.ask(), CreationGmStub.accept()])
+      CreationGmStub.install([CreationGmStub.say(), CreationGmStub.fill()])
       view = talk(conn)
       say(view, "I am Senn.")
       assert has_element?(view, "#slip-name", "Not yet named")
@@ -87,7 +87,7 @@ defmodule TalesForgeWeb.CreationLiveTest do
 
   describe "the conversation" do
     test "the player's line and the GM's answer join the story", %{conn: conn} do
-      CreationGmStub.install([CreationGmStub.ask("Which road did you come by?")])
+      CreationGmStub.install([CreationGmStub.say("Which road did you come by?")])
       view = talk(conn)
       say(view, "I am a <b>miner</b>.")
 
@@ -99,7 +99,7 @@ defmodule TalesForgeWeb.CreationLiveTest do
     end
 
     test "an accepted tale shows the paragraph and keeps the quill open", %{conn: conn} do
-      CreationGmStub.install([CreationGmStub.accept()])
+      CreationGmStub.install([CreationGmStub.fill()])
       view = talk(conn)
       say(view, "Senn, a miner.")
 
@@ -111,7 +111,7 @@ defmodule TalesForgeWeb.CreationLiveTest do
     end
 
     test "an empty line does nothing and asks nothing", %{conn: conn} do
-      CreationGmStub.install([CreationGmStub.ask()])
+      CreationGmStub.install([CreationGmStub.say()])
       view = talk(conn)
       say(view, "   ")
       refute_received {:creation_gm_request, _}
@@ -119,7 +119,7 @@ defmodule TalesForgeWeb.CreationLiveTest do
     end
 
     test "the GM is asked with the draft id, not a made-up string", %{conn: conn} do
-      CreationGmStub.install([CreationGmStub.ask()])
+      CreationGmStub.install([CreationGmStub.say()])
       view = talk(conn)
       say(view, "Hello")
 
@@ -130,7 +130,7 @@ defmodule TalesForgeWeb.CreationLiveTest do
     end
 
     test "two bad replies give the apology and the player's line stays", %{conn: conn} do
-      CreationGmStub.install([CreationGmStub.accept(%{"people" => "dragon"}), %{"move" => "ask"}])
+      CreationGmStub.install([CreationGmStub.fill(%{"people" => "dragon"}), %{"say" => "  "}])
       view = talk(conn)
 
       log = capture_log(fn -> say(view, "A dragon.") end)
@@ -146,7 +146,7 @@ defmodule TalesForgeWeb.CreationLiveTest do
     test "a 25th line is still taken: the quill stays open and there is no full-page note", %{
       conn: conn
     } do
-      CreationGmStub.install(List.duplicate(CreationGmStub.ask(), 25))
+      CreationGmStub.install(List.duplicate(CreationGmStub.say(), 25))
       view = talk(conn)
       for i <- 1..25, do: say(view, "line #{i}")
 
@@ -160,7 +160,7 @@ defmodule TalesForgeWeb.CreationLiveTest do
 
   describe "the draft" do
     test "is saved with the first line, before the GM answers", %{conn: conn} do
-      CreationGmStub.install([CreationGmStub.ask()])
+      CreationGmStub.install([CreationGmStub.say()])
       view = talk(conn)
       refute CharacterDrafts.latest("tf-tester", "tin_valley")
 
@@ -184,7 +184,7 @@ defmodule TalesForgeWeb.CreationLiveTest do
     test "the first line makes one row and moves to its id URL; later lines update it", %{
       conn: conn
     } do
-      CreationGmStub.install([CreationGmStub.ask("Which road?"), CreationGmStub.ask("Why?")])
+      CreationGmStub.install([CreationGmStub.say("Which road?"), CreationGmStub.say("Why?")])
       view = talk(conn)
       say(view, "Hello there")
 
@@ -199,7 +199,7 @@ defmodule TalesForgeWeb.CreationLiveTest do
     end
 
     test "a reload on the id URL resumes the talk without the prologue", %{conn: conn} do
-      CreationGmStub.install([CreationGmStub.ask("Which road?")])
+      CreationGmStub.install([CreationGmStub.say("Which road?")])
       view = talk(conn)
       say(view, "Hello there")
       path = assert_patch(view)
@@ -214,7 +214,7 @@ defmodule TalesForgeWeb.CreationLiveTest do
 
   describe "New character with an unfinished draft" do
     setup %{conn: conn} do
-      CreationGmStub.install([CreationGmStub.ask("Which road?")])
+      CreationGmStub.install([CreationGmStub.say("Which road?")])
       view = talk(conn)
       say(view, "Hello there, I am broke.")
       old_path = assert_patch(view)
@@ -238,7 +238,7 @@ defmodule TalesForgeWeb.CreationLiveTest do
     end
 
     test "the first line of the fresh draft makes a second row with its own spend cap", ctx do
-      CreationGmStub.install([CreationGmStub.ask()])
+      CreationGmStub.install([CreationGmStub.say()])
       {:ok, view, _html} = live(ctx.conn, @path)
       render_click(element(view, "#creation-prologue button"))
       say(view, "Another hero")

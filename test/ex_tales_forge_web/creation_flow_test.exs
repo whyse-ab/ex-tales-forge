@@ -108,7 +108,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
 
   test "Begin is a Derive result: a scripted GM's ids, not the old draft steps", %{conn: conn} do
     CreationGmStub.install([
-      CreationGmStub.accept(%{"people" => "elf", "class" => "ranger", "origin" => "hunter"})
+      CreationGmStub.fill(%{"people" => "elf", "class" => "ranger", "origin" => "hunter"})
     ])
 
     {:ok, view, _html} = live(conn, "/new/tin_valley")
@@ -123,7 +123,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
   end
 
   test "Begin is not offered before the GM agrees, and a forged event does nothing", %{conn: conn} do
-    CreationGmStub.install([CreationGmStub.ask()])
+    CreationGmStub.install([CreationGmStub.say()])
     {:ok, view, _html} = live(conn, "/new/tin_valley")
     view |> element("#creation-prologue button") |> render_click()
     say(view, "Hello")
@@ -150,7 +150,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
   test "Begin deletes only the begun draft; the player's other drafts stay", %{conn: conn} do
     {:ok, other} = CharacterDrafts.create("tf-tester", CC.new("tin_valley", seed_key: "other"))
 
-    CreationGmStub.install([CreationGmStub.accept()])
+    CreationGmStub.install([CreationGmStub.fill()])
 
     {:ok, view, _html} = live(conn, "/new/tin_valley")
     view |> element("#creation-prologue button") |> render_click()
@@ -167,7 +167,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
 
   test "a 25th line is kept on the same draft: there is no Begin again and the quill stays open",
        %{conn: conn} do
-    CreationGmStub.install(List.duplicate(CreationGmStub.ask(), 25))
+    CreationGmStub.install(List.duplicate(CreationGmStub.say(), 25))
     {:ok, view, _html} = live(conn, "/new/tin_valley")
     view |> element("#creation-prologue button") |> render_click()
     say(view, "line 1")
@@ -185,7 +185,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
 
   test "when the draft's row is gone (Begin in another tab), the talk goes on in a new draft and the player is told",
        %{conn: conn} do
-    CreationGmStub.install([CreationGmStub.ask(), CreationGmStub.ask()])
+    CreationGmStub.install([CreationGmStub.say(), CreationGmStub.say()])
     {:ok, view, _html} = live(conn, "/new/tin_valley")
     view |> element("#creation-prologue button") |> render_click()
     say(view, "I am a human.")
@@ -214,15 +214,15 @@ defmodule TalesForgeWeb.CreationFlowTest do
     test "after the core is agreed the quill stays open; detail folds into the slip and paragraph; only Begin ends it",
          %{conn: conn} do
       CreationGmStub.install([
-        CreationGmStub.accept(),
-        CreationGmStub.accept(%{
+        CreationGmStub.fill(),
+        CreationGmStub.fill(%{
           "paragraph" =>
             "Senn came off the west road in a patched green cloak, wary of strangers.",
           "appearance" => "A patched green cloak.",
           "personality" => "Wary of strangers."
         }),
         # The GM forgets the core on the third reply: the parts keep it.
-        %{"move" => "accept", "say" => "A scar, then.", "name" => nil, "people" => nil}
+        %{"say" => "A scar, then.", "name" => nil, "people" => nil}
       ])
 
       {:ok, view, _html} = live(conn, "/new/tin_valley")
@@ -265,7 +265,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
     end
 
     test "a character with no cues has no empty cue keys", %{conn: conn} do
-      CreationGmStub.install([CreationGmStub.accept()])
+      CreationGmStub.install([CreationGmStub.fill()])
       {:ok, view, _html} = live(conn, "/new/tin_valley")
       view |> element("#creation-prologue button") |> render_click()
       say(view, "I am Senn, a human miner.")
@@ -278,8 +278,8 @@ defmodule TalesForgeWeb.CreationFlowTest do
 
     test "the 25th line with the parts ready keeps the quill open and Begin", %{conn: conn} do
       CreationGmStub.install([
-        CreationGmStub.accept(),
-        CreationGmStub.accept(%{"appearance" => "A green cloak."})
+        CreationGmStub.fill(),
+        CreationGmStub.fill(%{"appearance" => "A green cloak."})
       ])
 
       {:ok, view, _html} = live(conn, "/new/tin_valley")
@@ -289,7 +289,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
 
       # Twenty-three more lines, then a 25th, all after the core is set.
       CreationGmStub.install(
-        List.duplicate(CreationGmStub.accept(%{"appearance" => "A green cloak."}), 24)
+        List.duplicate(CreationGmStub.fill(%{"appearance" => "A green cloak."}), 24)
       )
 
       for i <- 2..25, do: say(view, "still here #{i}")
@@ -309,7 +309,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
       conn: conn
     } do
       CreationGmStub.install([
-        CreationGmStub.accept(),
+        CreationGmStub.fill(),
         {:error, {:spend_cap, :draft}}
       ])
 
@@ -343,8 +343,8 @@ defmodule TalesForgeWeb.CreationFlowTest do
     test "before agreement each stat and each scale shows a dash; after it, the derived numbers",
          %{conn: conn} do
       CreationGmStub.install([
-        CreationGmStub.ask(),
-        CreationGmStub.accept(%{"str" => "strong", "int" => "weak", "openness" => "higher"})
+        CreationGmStub.say(),
+        CreationGmStub.fill(%{"str" => "strong", "int" => "weak", "openness" => "higher"})
       ])
 
       {:ok, view, _html} = live(conn, "/new/tin_valley")
@@ -373,9 +373,9 @@ defmodule TalesForgeWeb.CreationFlowTest do
     test "a later accept that changes a leaning changes the numbers; one with no leanings keeps them",
          %{conn: conn} do
       CreationGmStub.install([
-        CreationGmStub.accept(%{"wis" => "strong"}),
-        CreationGmStub.accept(%{"wis" => "weak"}),
-        CreationGmStub.accept(%{"appearance" => "A grey cloak."})
+        CreationGmStub.fill(%{"wis" => "strong"}),
+        CreationGmStub.fill(%{"wis" => "weak"}),
+        CreationGmStub.fill(%{"appearance" => "A grey cloak."})
       ])
 
       {:ok, view, _html} = live(conn, "/new/tin_valley")
@@ -395,7 +395,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
     test "OCEAN shows as word poles with a marker and no numbers; the stronger pole is marked",
          %{conn: conn} do
       CreationGmStub.install([
-        CreationGmStub.accept(%{"extraversion" => "lower", "conscientiousness" => "higher"})
+        CreationGmStub.fill(%{"extraversion" => "lower", "conscientiousness" => "higher"})
       ])
 
       {:ok, view, _html} = live(conn, "/new/tin_valley")
@@ -460,7 +460,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
       String.to_integer(value)
     end
 
-    defp agreed_view(conn, replies \\ [CreationGmStub.accept()]) do
+    defp agreed_view(conn, replies \\ [CreationGmStub.fill()]) do
       CreationGmStub.install(replies)
       {:ok, view, _html} = live(conn, "/new/tin_valley")
       view |> element("#creation-prologue button") |> render_click()
@@ -473,7 +473,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
     test "nothing to tweak before agreement: the stat buttons and nudges are not live", %{
       conn: conn
     } do
-      CreationGmStub.install([CreationGmStub.ask()])
+      CreationGmStub.install([CreationGmStub.say()])
       {:ok, view, _html} = live(conn, "/new/tin_valley")
       view |> element("#creation-prologue button") |> render_click()
       say(view, "Hello")
@@ -568,8 +568,8 @@ defmodule TalesForgeWeb.CreationFlowTest do
          %{conn: conn} do
       view =
         agreed_view(conn, [
-          CreationGmStub.accept(),
-          CreationGmStub.accept(%{"str" => "strong", "appearance" => "Broad shoulders."})
+          CreationGmStub.fill(),
+          CreationGmStub.fill(%{"str" => "strong", "appearance" => "Broad shoulders."})
         ])
 
       room = 18 - stat_of(view, "STR")

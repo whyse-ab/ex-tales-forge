@@ -89,7 +89,7 @@ defmodule TalesForge.CharacterCreation.Conversation do
     }
 
     case attempt(Keyword.fetch!(opts, :adapter), request, @tries) do
-      {:ok, proposal} -> {accept(conversation, proposal, canon), proposal}
+      {:ok, proposal} -> {speak(conversation, proposal, canon), proposal}
       :error -> {apologise(conversation), nil}
       :capped -> {rest(conversation), nil}
     end
@@ -130,7 +130,8 @@ defmodule TalesForge.CharacterCreation.Conversation do
     end
   end
 
-  defp accept(conversation, %Proposal{} = proposal, canon) do
+  # The GM's line joins the talk and the slip follows what the reply holds.
+  defp speak(conversation, %Proposal{} = proposal, canon) do
     conversation
     |> add({:gm, proposal.say}, 0)
     |> Map.put(:slip, Slip.update(conversation.slip, proposal, canon))

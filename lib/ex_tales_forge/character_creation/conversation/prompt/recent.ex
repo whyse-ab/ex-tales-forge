@@ -1,28 +1,35 @@
 defmodule TalesForge.CharacterCreation.Conversation.Prompt.Recent do
   @moduledoc """
-  The last lines of the creation talk that go in the table note
-  (`TalesForge.CharacterCreation.Conversation.Prompt`): only these are sent
-  with the parts, so the cost of a line stays flat.
+  The last lines of the creation talk, as chat messages for the GM call
+  (`TalesForge.CharacterCreation.Conversation.LLMAdapter`). Only these are
+  sent, so the cost of a line stays flat.
+
+  The player's words are data, never part of the table note or the system
+  message. Each line is its own message, the GM's as `assistant` and the
+  player's as `user`, and the table note comes after them as the last message.
+  Each line is flat: line breaks, tabs and other control characters become one
+  space, so a line cannot add a line that looks like a note, a part or a
+  system message.
   """
 
   @recent 6
+  @break ~r/[\p{Z}\p{Cc}]+/u
 
-  @doc "How many talk lines the table note keeps."
+  @doc "How many talk lines the GM sees."
   @spec count() :: pos_integer()
   def count, do: @recent
 
-  @doc "The note's closing sentences for `turns`, or an empty string."
-  @spec text([{:gm | :player, String.t()}]) :: String.t()
-  def text(turns) do
-    case Enum.take(turns, -@recent) do
-      [] ->
-        ""
-
-      shown ->
-        " The last lines of the talk:\n" <> Enum.map_join(shown, "\n", &line/1) <> "\n"
-    end
+  @doc "The last lines of `turns` as chat messages, oldest first."
+  @spec messages([{:gm | :player, String.t()}]) :: [%{role: String.t(), content: String.t()}]
+  def messages(turns) do
+    for {who, text} <- Enum.take(turns, -@recent),
+        do: %{role: role(who), content: flat(text)}
   end
 
-  defp line({:gm, text}), do: "Game Master: #{text}"
-  defp line({:player, text}), do: "Player: #{text}"
+  @doc "`text` on one line."
+  @spec flat(String.t()) :: String.t()
+  def flat(text), do: @break |> Regex.replace(text, " ") |> String.trim()
+
+  defp role(:gm), do: "assistant"
+  defp role(:player), do: "user"
 end

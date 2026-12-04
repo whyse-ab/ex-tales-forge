@@ -4,13 +4,13 @@ defmodule TalesForge.CharacterCreation.Conversation.Prompt do
   message and the table note.
 
   The system message is `priv/prompts/creation_gm/system.txt`, the adventure's
-  title, the three canon lists (id, label, blurb) and an example of the form
-  built from that adventure's own labels. It is the same from turn to turn, so
-  the provider's prompt cache reuses it. The table note is the last, uncached
-  message: what is already set (`Conversation.PartsNote`), once the tale can
-  begin every part and the paragraph so far
-  (`TalesForge.CharacterCreation.Parts`), and only the last lines of the
-  talk (`Prompt.Recent`), so the cost of a line stays flat.
+  title and the three canon lists (id, label, blurb). It is the same from turn
+  to turn, so the provider's prompt cache reuses it. The table note is the
+  last, uncached message: what is already set (`Conversation.PartsNote`) and,
+  once the tale can begin, every part and the paragraph so far
+  (`TalesForge.CharacterCreation.Parts`). The last lines of the talk are not
+  in the note. They are separate messages (`Prompt.Recent`), so player text
+  cannot pose as the note.
   """
 
   alias TalesForge.CharacterCreation.Conversation.PartsNote
@@ -32,7 +32,6 @@ defmodule TalesForge.CharacterCreation.Conversation.Prompt do
     #{list("classes", canon.classes)}
 
     #{list("origins", canon.origins)}
-    #{example(canon)}
     """
   end
 
@@ -41,40 +40,22 @@ defmodule TalesForge.CharacterCreation.Conversation.Prompt do
     "Allowed #{kind} (id: label. what it is):\n#{lines}"
   end
 
-  @sayings ["your quick wits", "being short of coin", "a long road behind you"]
-
   @doc """
-  An example of the form of an options reply, built only from the labels of
-  `canon`: three options (a people, a class that is not "No class", an origin),
-  each with a short reason. Empty when a list is too short for a natural one.
+  The chat messages of one call: the system message, the last lines of the
+  talk (`Prompt.Recent`, one message each) and the table note, last.
   """
-  @spec example(map()) :: String.t()
-  def example(canon) do
-    classes = Enum.reject(canon.classes, &(&1.id == "none"))
-    triples = [canon.peoples, classes, canon.origins] |> Enum.map(&Enum.take(&1, 3))
-
-    if Enum.all?(triples, &(length(&1) == 3)) do
-      options =
-        triples
-        |> Enum.zip()
-        |> Enum.zip(@sayings)
-        |> Enum.map_join("; ", fn {{people, class, origin}, saying} ->
-          "#{people.label} #{class.label} with a past as #{origin.label} would suit #{saying}"
-        end)
-
-      "\nExample of the form, built from the lists above (the player's words and your reasons " <>
-        "will differ): if the player said they were quick-witted, short of coin and far from " <>
-        "home, you might say: #{options}. Which of those, or someone of your own?\n"
-    else
-      ""
-    end
+  @spec messages(map()) :: [%{role: String.t(), content: String.t()}]
+  def messages(%{canon: canon} = request) do
+    [%{role: "system", content: system(canon)}] ++
+      Recent.messages(Map.get(request, :turns, [])) ++
+      [%{role: "user", content: note(request)}]
   end
 
-  @doc "How many talk lines the table note keeps (the rest of the transcript is not sent)."
+  @doc "How many talk lines the GM sees (the rest of the transcript is not sent)."
   @spec recent_turns() :: pos_integer()
   defdelegate recent_turns(), to: Recent, as: :count
 
-  @doc "The table note: what the parts hold, and only the last lines of the talk (see the moduledoc)."
+  @doc "The table note: what the parts hold (see the moduledoc)."
   @spec note(map()) :: String.t()
   def note(request) do
     parts = Map.get(request, :parts, %{})
@@ -83,8 +64,7 @@ defmodule TalesForge.CharacterCreation.Conversation.Prompt do
 
     "Table note (from the game, not the player). " <>
       PartsNote.text(request) <>
-      state(ready, parts, slip) <>
-      Recent.text(Map.get(request, :turns, []))
+      state(ready, parts, slip)
   end
 
   defp state(false, _parts, slip) do
@@ -100,8 +80,6 @@ defmodule TalesForge.CharacterCreation.Conversation.Prompt do
       "personality #{slip.personality || "none yet"}; " <>
       "leanings #{Leanings.describe(Parts.leanings(parts))}; " <>
       "paragraph: #{Parts.value(parts, "paragraph") || "none yet"} " <>
-      "Fold what they just said into the paragraph, the cues and the leanings, send every field again, and " <>
-      "keep the move accept unless it cannot be played here (then refuse with an alternative). " <>
-      "You never end the talk."
+      "Fold what they just said into the paragraph, the cues and the leanings. You never end the talk."
   end
 end

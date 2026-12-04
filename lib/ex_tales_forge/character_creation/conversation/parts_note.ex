@@ -3,12 +3,13 @@ defmodule TalesForge.CharacterCreation.Conversation.PartsNote do
   The part of the creation GM's table note (`Conversation.Prompt.note/1`) that
   says what is already set (`TalesForge.CharacterCreation.Parts`): the name,
   people, class and origin, by label, with the player's words when the player
-  set them. The GM must not ask about them again or offer options for them.
-  Once the people, class and origin are all set it offers no canon options at
-  all, and asks for the name next when there is none. Empty while nothing is
-  set.
+  set them (on one line, so they cannot add a line to the note). The GM must
+  not ask about them again, and it does not offer lists of choices. Once the
+  people, class and origin are all set it asks for the name next when there is
+  none. Empty while nothing is set.
   """
 
+  alias TalesForge.CharacterCreation.Conversation.Prompt.Recent
   alias TalesForge.CharacterCreation.Parts
 
   @kinds [{"people", :peoples}, {"class", :classes}, {"origin", :origins}]
@@ -39,6 +40,8 @@ defmodule TalesForge.CharacterCreation.Conversation.PartsNote do
   defp label(entries, id), do: Enum.find_value(entries, id, &(&1.id == id && &1.label))
 
   defp words(%{set_by: :player, words: words}, shown) when is_binary(words) do
+    words = Recent.flat(words)
+
     if String.downcase(words) == String.downcase(shown),
       do: "",
       else: ", the player's words \"#{words}\""
@@ -49,13 +52,13 @@ defmodule TalesForge.CharacterCreation.Conversation.PartsNote do
   defp next(parts) do
     cond do
       not Parts.core?(parts) ->
-        "Offer options only for what is not set. "
+        "Ask only about what is not set, and offer no list of choices. "
 
       Parts.value(parts, "name") ->
-        "People, class and origin are all set: offer no options for them. "
+        "People, class and origin are all set. "
 
       true ->
-        "People, class and origin are all set: offer no options for them, and ask for the name next. "
+        "People, class and origin are all set: ask for the name next. "
     end
   end
 end

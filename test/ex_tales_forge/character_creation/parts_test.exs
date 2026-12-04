@@ -74,7 +74,6 @@ defmodule TalesForge.CharacterCreation.PartsTest do
 
   test "a GM reply's writes: its ids, name and leanings" do
     proposal = %Proposal{
-      move: :ask,
       say: "?",
       people_id: "dwarf",
       class_id: "warrior",
@@ -88,7 +87,6 @@ defmodule TalesForge.CharacterCreation.PartsTest do
 
   test "a draft agreed before parts existed opens with the agreement as GM parts" do
     agreed = %Proposal{
-      move: :accept,
       say: "x",
       name: "Senn",
       people_id: "human",

@@ -3,21 +3,21 @@ defmodule TalesForge.CharacterCreation.Proposal do
   One reply of the creation GM (`priv/prompts/creation_gm/`, purpose
   `creation_gm`), checked by Elixir before anything reaches the player.
 
-  The GM sends canon ids and prose, never game numbers. `parse/2` takes the
-  decoded reply (string keys):
+  The GM sends prose (`say`) and may fill parts that are still empty, never
+  game numbers. There is no move: nothing in a reply gates the page. `parse/2`
+  takes the decoded reply (string keys):
 
-      %{"move" => "accept" | "ask" | "refuse", "say" => "...",
+      %{"say" => "...",
         "name" => "...", "people" => id, "class" => id, "origin" => id,
-        "line" => "one line of who they are", "paragraph" => "the agreed tale",
-        "appearance" => "...", "personality" => "...", "alternative" => id,
+        "line" => "one line of who they are", "paragraph" => "the tale so far",
+        "appearance" => "...", "personality" => "...",
         "str" => "strong" | "weak", ..., "openness" => "higher" | "lower", ...}
 
   and returns `{:ok, %Proposal{}}` or `{:error, reason}`. It rejects a reply
-  with a number anywhere, a key it does not know, an id that is not in the
-  adventure's `TalesForge.Game.WorldCanon`, and a `refuse` without an
-  alternative from the canon. An `accept` needs nothing more: what it holds is
-  written as GM parts (`TalesForge.CharacterCreation.Parts`), and Begin waits
-  for the parts, not for an accept. The stat and OCEAN words
+  with a number anywhere, a key it does not know (a `move` is one) and an id
+  that is not in the adventure's `TalesForge.Game.WorldCanon`. What a reply
+  holds is written as GM parts (`TalesForge.CharacterCreation.Parts`), which
+  never replace a part the player set. The stat and OCEAN words
   are `TalesForge.CharacterCreation.Leanings` (an unknown word is refused; more
   than two `strong` or `weak` stats are cut). `TalesForge.CharacterCreation.Derive`
   turns the parts' ids and leanings into stats, skills and OCEAN.
@@ -26,8 +26,7 @@ defmodule TalesForge.CharacterCreation.Proposal do
   alias TalesForge.CharacterCreation.{Cues, Leanings}
   alias TalesForge.Game.WorldCanon
 
-  @moves %{"accept" => :accept, "ask" => :ask, "refuse" => :refuse}
-  @keys ~w(move say name people class origin line paragraph appearance personality alternative) ++
+  @keys ~w(say name people class origin line paragraph appearance personality) ++
           Leanings.keys()
   @max_text 1200
   @kinds [
@@ -36,8 +35,7 @@ defmodule TalesForge.CharacterCreation.Proposal do
     {"origin", :origins, :origin_id}
   ]
 
-  defstruct move: nil,
-            say: "",
+  defstruct say: "",
             name: nil,
             people_id: nil,
             class_id: nil,
@@ -46,22 +44,18 @@ defmodule TalesForge.CharacterCreation.Proposal do
             paragraph: nil,
             appearance: nil,
             personality: nil,
-            alternative: nil,
             leanings: %{}
 
   @type reason ::
           :not_a_map
-          | :bad_move
           | :missing_say
           | :bad_text
-          | :refuse_without_alternative
           | :bad_leaning
           | {:numeric_key, String.t()}
           | {:unknown_key, String.t()}
           | {:unknown_id, String.t(), term()}
 
   @type t :: %__MODULE__{
-          move: :accept | :ask | :refuse,
           say: String.t(),
           name: String.t() | nil,
           people_id: String.t() | nil,
@@ -71,7 +65,6 @@ defmodule TalesForge.CharacterCreation.Proposal do
           paragraph: String.t() | nil,
           appearance: String.t() | nil,
           personality: String.t() | nil,
-          alternative: String.t() | nil,
           leanings: Leanings.t()
         }
 
@@ -82,8 +75,8 @@ defmodule TalesForge.CharacterCreation.Proposal do
          {:ok, proposal} <- start(raw),
          {:ok, proposal} <- texts(proposal, raw),
          {:ok, proposal} <- ids(proposal, raw, canon),
-         {:ok, proposal} <- extras(proposal, raw, canon) do
-      check(proposal)
+         {:ok, leanings} <- Leanings.parse(raw) do
+      {:ok, %{proposal | leanings: leanings}}
     end
   end
 
@@ -117,17 +110,7 @@ defmodule TalesForge.CharacterCreation.Proposal do
   end
 
   defp start(raw) do
-    with {:ok, move} <- move(raw["move"]),
-         {:ok, say} <- say(raw["say"]) do
-      {:ok, %__MODULE__{move: move, say: say}}
-    end
-  end
-
-  defp move(value) do
-    case Map.fetch(@moves, value) do
-      {:ok, move} -> {:ok, move}
-      :error -> {:error, :bad_move}
-    end
+    with {:ok, say} <- say(raw["say"]), do: {:ok, %__MODULE__{say: say}}
   end
 
   defp say(value) do
@@ -184,26 +167,4 @@ defmodule TalesForge.CharacterCreation.Proposal do
       do: {:ok, value},
       else: {:error, {:unknown_id, kind, value}}
   end
-
-  defp extras(proposal, raw, canon) do
-    with {:ok, alternative} <- alternative(raw["alternative"], canon),
-         {:ok, leanings} <- Leanings.parse(raw) do
-      {:ok, %{proposal | alternative: alternative, leanings: leanings}}
-    end
-  end
-
-  defp alternative(nil, _canon), do: {:ok, nil}
-
-  defp alternative(value, canon) do
-    entries = canon.peoples ++ canon.classes ++ canon.origins
-
-    if is_binary(value) and Enum.any?(entries, &(&1.id == value)),
-      do: {:ok, value},
-      else: {:error, {:unknown_id, "alternative", value}}
-  end
-
-  defp check(%__MODULE__{move: :refuse, alternative: nil}),
-    do: {:error, :refuse_without_alternative}
-
-  defp check(%__MODULE__{} = p), do: {:ok, p}
 end
