@@ -6,6 +6,90 @@ This replaces the "ink wash or woodcut" line in [section 5 of the earlier creati
 
 All character text, scores and prompts below are **examples**, written for this doc. None of it is player data or a measurement.
 
+## Minimal prompt template (approved by Fredrik, 09:37 run)
+
+Fredrik, 09:26–09:37 Europe/Stockholm. After the 08:37 long-prompt cut still underperformed, he made a Grok Imagine image from the simple prompt "elven ranger in a fantasy rpg" and said, 09:26: "i am sure you can do better or it is the prompting - this one is from grok imagine with the simple prompt 'elven ranger in a fantasy rpg'". Nine short raw prompts were written in that style and run with `--raw` (run 093704). He said: "fantastic this is what I am after." This template is now the one to use. The long template in [section 1](#1-the-prompt-template-superseded) is superseded and kept for history.
+
+A `--raw` run sends the prompt file exactly as written: no fixed block, no Avoid list.
+
+### Pattern
+
+```text
+<Race> <class> in a fantasy rpg, a man/woman[, dwarf women: with a full braided beard], <build cue>, <at most 2 personality words>, <class gear + one repair cue>, plain neutral background, portrait from the knees up.
+```
+
+22–31 words. No Avoid list, or at most five words. Prompts name no artist, franchise or product. All character text, scores and prompts below are **examples**, written for this doc. None of it is player data or a measurement.
+
+### Word budget
+
+- **Opener:** `<Race> <class> in a fantasy rpg`
+- **Sex:** `a man` or `a woman`. Dwarf women add `with a full braided beard`.
+- **Build:** one short cue (below). Humans may omit it, or add a brief cue such as "ordinary build".
+- **Personality:** at most two words, from that character's OCEAN and the race personality in [`docs/worlds/tin-valley/rules/races.md`](../../../worlds/tin-valley/rules/races.md).
+- **Gear:** `armour` (warrior), `field kit` (ranger), or `fine clothes` (noble), plus one C repair cue.
+- **Close:** `plain neutral background, portrait from the knees up.`
+
+### Race build cues (height rule)
+
+Image models handle body proportions better than heights in metres, so the metres stay here and the prompt uses a short visual cue.
+
+| Race | Height rule (Fredrik, 08:04) | Prompt cue |
+| --- | --- | --- |
+| Dwarf | seldom above 1.5 m | short and stocky |
+| Elf | seldom below 1.75 m | tall and lean |
+| Human | ordinary human range | none, or a brief cue such as "ordinary build" |
+
+No other figures in frame. Framing is knees-up for everyone (top of the head to just below the knees, head in the top third). The 3:4 waist-up plate and the 1:1 seal are crops of that master, in code, as decided at 08:04.
+
+### Race personality words
+
+Pulled from Fredrik's race write-up in [`docs/worlds/tin-valley/rules/races.md`](../../../worlds/tin-valley/rules/races.md) on `origin/main`. Used as 1–3 short words. A profile's own OCEAN can differ from the racial typical: extremes on that profile take the cue, and the race words fill any remaining slot. Do not use stern or drab words for nobles unless the race notes call for it (dwarf "grumpy" may; human and elf may not).
+
+| Race | Prompt words | Source in `races.md` |
+| --- | --- | --- |
+| Human | versatile, resilient, adaptable | Description: "Versatile and resilient, humans adapt quickly, thriving on trial and error." Personality notes: "Neutral baseline, full range of personalities." OCEAN modifiers all 0. |
+| Elf | graceful, artistic, patient, aloof, composed | Description: "Graceful, long-lived, and attuned to nature/magic, elves learn from subtle mistakes." Personality notes: "Artistic, patient, aloof and composed." O +2, C +1, E −1, A −1, N −1. |
+| Dwarf | sturdy, traditional, reliable, grumpy, steady | Description: "Sturdy craftsmen, dwarves endure failures in harsh conditions, forging strength." Personality notes: "Traditional, reliable, grumpy but steady." O −1, C +2, E −1, A −2, N −1. |
+
+### C repair cues
+
+Conscientiousness is the only repair lever, and it always supplies a cue (middle is not silent). Wear stays on clothes and gear, not on the face.
+
+| C band | Cue |
+| --- | --- |
+| 1–3, low | frayed worn |
+| 4–7, middle | with some mending |
+| 8–10, high | well-kept, maintained |
+
+### Dwarf women, beard canon
+
+Dwarf women have full beards. Fredrik, 08:37, in his own words: "And yes Dwarven females have beards (so you cant really tell them apart unless you are a Dwarf)." The minimal line is `a woman with a full braided beard`.
+
+### The 18 minimal prompts (example data)
+
+All eighteen files live in [`test-prompts/`](test-prompts/) as `<race>-<class>-<sex>.min.txt`. Personality scores and the prompt lines below are made-up example data, written so the set has a spread, including the human-warrior C pair (male C 9, female C 2, other scores matching). They are not player data.
+
+| File | Words | C repair | Prompt |
+| --- | ---: | --- | --- |
+| [`dwarf-warrior-male.min.txt`](test-prompts/dwarf-warrior-male.min.txt) | 25 | high (C 8) | Dwarf warrior in a fantasy rpg, a man, short and stocky, reserved and steady, well-kept, maintained armour, plain neutral background, portrait from the knees up. |
+| [`dwarf-warrior-female.min.txt`](test-prompts/dwarf-warrior-female.min.txt) | 31 | middle (C 5) | Dwarf warrior in a fantasy rpg, a woman with a full braided beard, short and stocky, warm and open, armour with some mending, plain neutral background, portrait from the knees up. |
+| [`dwarf-ranger-male.min.txt`](test-prompts/dwarf-ranger-male.min.txt) | 27 | middle (C 4) | Dwarf ranger in a fantasy rpg, a man, short and stocky, watchful and curious, field kit with some mending, plain neutral background, portrait from the knees up. |
+| [`dwarf-ranger-female.min.txt`](test-prompts/dwarf-ranger-female.min.txt) | 31 | middle (C 7) | Dwarf ranger in a fantasy rpg, a woman with a full braided beard, short and stocky, reserved, steady, field kit with some mending, plain neutral background, portrait from the knees up. |
+| [`dwarf-noble-male.min.txt`](test-prompts/dwarf-noble-male.min.txt) | 26 | high (C 9) | Dwarf noble in a fantasy rpg, a man, short and stocky, grumpy and reliable, well-kept, maintained fine clothes, plain neutral background, portrait from the knees up. |
+| [`dwarf-noble-female.min.txt`](test-prompts/dwarf-noble-female.min.txt) | 31 | low (C 3) | Dwarf noble in a fantasy rpg, a woman with a full braided beard, short and stocky, watchful and steady, frayed worn fine clothes, plain neutral background, portrait from the knees up. |
+| [`elf-warrior-male.min.txt`](test-prompts/elf-warrior-male.min.txt) | 25 | low (C 2) | Elf warrior in a fantasy rpg, a man, tall and lean, calm and still, frayed worn armour, plain neutral background, portrait from the knees up. |
+| [`elf-warrior-female.min.txt`](test-prompts/elf-warrior-female.min.txt) | 26 | middle (C 6) | Elf warrior in a fantasy rpg, a woman, tall and lean, reserved and focused, armour with some mending, plain neutral background, portrait from the knees up. |
+| [`elf-ranger-male.min.txt`](test-prompts/elf-ranger-male.min.txt) | 27 | middle (C 5) | Elf ranger in a fantasy rpg, a man, tall and lean, quiet and warm, field kit with some mending, plain neutral background, portrait from the knees up. |
+| [`elf-ranger-female.min.txt`](test-prompts/elf-ranger-female.min.txt) | 25 | high (C 8) | Elf ranger in a fantasy rpg, a woman, tall and lean, open and composed, well-kept field kit, plain neutral background, portrait from the knees up. |
+| [`elf-noble-male.min.txt`](test-prompts/elf-noble-male.min.txt) | 27 | middle (C 4) | Elf noble in a fantasy rpg, a man, tall and lean, warm and watchful, fine clothes with some mending, plain neutral background, portrait from the knees up. |
+| [`elf-noble-female.min.txt`](test-prompts/elf-noble-female.min.txt) | 27 | middle (C 7) | Elf noble in a fantasy rpg, a woman, tall and graceful, composed and dignified, fine clothes with some mending, plain neutral background, portrait from the knees up. |
+| [`human-warrior-male.min.txt`](test-prompts/human-warrior-male.min.txt) | 22 | high (C 9) | Human warrior in a fantasy rpg, a man, calm and steady, well-kept, maintained armour, plain neutral background, portrait from the knees up. |
+| [`human-warrior-female.min.txt`](test-prompts/human-warrior-female.min.txt) | 25 | low (C 2) | Human warrior in a fantasy rpg, a woman of ordinary build, calm and steady, frayed worn armour, plain neutral background, portrait from the knees up. |
+| [`human-ranger-male.min.txt`](test-prompts/human-ranger-male.min.txt) | 23 | low (C 3) | Human ranger in a fantasy rpg, a man, curious and watchful, frayed worn field kit, plain neutral background, portrait from the knees up. |
+| [`human-ranger-female.min.txt`](test-prompts/human-ranger-female.min.txt) | 23 | high (C 8) | Human ranger in a fantasy rpg, a woman, quiet and warm, well-kept, maintained field kit, plain neutral background, portrait from the knees up. |
+| [`human-noble-male.min.txt`](test-prompts/human-noble-male.min.txt) | 24 | middle (C 6) | Human noble in a fantasy rpg, a man, open and calm, fine clothes with some mending, plain neutral background, portrait from the knees up. |
+| [`human-noble-female.min.txt`](test-prompts/human-noble-female.min.txt) | 24 | middle (C 4) | Human noble in a fantasy rpg, a woman, watchful and alert, fine clothes with some mending, plain neutral background, portrait from the knees up. |
+
 ## Decisions (Fredrik, 2026-12-03)
 
 Fredrik, 21:59 and 22:01 Europe/Stockholm, relayed by Case.
@@ -120,16 +204,25 @@ Used to write the look, not pasted into prompts, and no artist, franchise or pro
 - What actually went wrong on sheet-18: the nobles especially were grey, hollow-cheeked, sunken-eyed and corpse-thin. Our old line "skin with no glow or sheen," plus "fine-boned" and a late clean-face clause, read as dead matte skin. The healthy look therefore asks for warm undertone, colour in the cheeks and lips, eyes set well, and a poised upright stance, and says "luminous but not glowing" instead of banning sheen. Portrait practice also flags a generic gaunt pale face as a common failure when delicacy is over-weighted ([a short portrait-prompt note on elven features](https://arcaneportraits.com/library/race/elf)).
 - Dwarf women and beards are canon because Fredrik said so. The older tabletop tradition is mixed (some basic-set text gave dwarf women short beards; later books often did not). We follow Fredrik, not those books.
 
+## Decisions (Fredrik, 2026-12-04, 09:37)
+
+Fredrik, 09:26 and 09:37 Europe/Stockholm, after he showed a healthy elf ranger from the short prompt "elven ranger in a fantasy rpg", relayed by Case.
+
+1. **Minimal prompts, sent raw, are the template.** Nine short prompts (22–31 words, no Avoid list) were run with `--raw` (run 093704). He said: "fantastic this is what I am after." The long template is superseded and kept. The approved pattern, the race personality words from [`docs/worlds/tin-valley/rules/races.md`](../../../worlds/tin-valley/rules/races.md), the C repair cues, and all 18 minimal prompts are in [Minimal prompt template (approved by Fredrik, 09:37 run)](#minimal-prompt-template-approved-by-fredrik-0937-run) above.
+
 ## In short
 
-1. **One prompt template** builds the prompt only from the character's structured parts: pronouns (`{gender_noun}`), a race-look slot from people, gear from calling, past and inventory, five OCEAN scales (bands 1–3 / 4–7 / 8–10, with a strong held disposition in the face and posture so two profiles can be told apart, still a rest that can be animated), plus the player's look words, filtered.
+1. **The approved prompt is the minimal template** (Fredrik, 09:37 run): `<Race> <class> in a fantasy rpg`, then sex, a short build cue, at most two personality words, class gear plus one C repair cue, and `plain neutral background, portrait from the knees up.` 22–31 words, sent raw (no fixed block, no Avoid list). Race personality words come from [`docs/worlds/tin-valley/rules/races.md`](../../../worlds/tin-valley/rules/races.md). The long template in [section 1](#1-the-prompt-template-superseded) is superseded and kept.
 2. **Look:** grounded heroic fantasy character art, mature and adult, a clean face, clothes and gear worn by use, **9:16**, a knees-up character portrait (top of the head to just below the knees, head in the top third), with empty backdrop above the head, on a mid-grey studio with a hard directional key and real contrast. Race height and build are in the people line, with a proportion anchor. The sealed-page plate is a **3:4** waist-up crop; the seal is a **1:1** head-and-shoulders crop; both come from the same knees-up master, in code. A light parchment grade, vignette, ink rule and mat are done in CSS, retuned so they do not relight the still.
 3. **Where:** the sealed page, the top of the character sheet, and the Look part during the talk. Nowhere else for now. The turnaround is stored only, not shown in this slice.
 4. **When:** on request, not on Begin. One master per character, then one stored turnaround generated from that master. The initials seal is the fallback at every step.
 5. **Cost guard:** the xAI price list shows per-image prices for `grok-imagine-image` and `grok-imagine-image-2.0`, now also tiered by resolution on the pricing page (docs.x.ai, read 3 Dec 2026). The repo prices no image model, so commissioning must refuse to run without a price and without a day cap. The decided day cap is **$10**. A words-only 2K medium master is about **$0.08**; the turnaround edit is about **$0.09**; both together about **$0.17** a character.
 6. **Video is later.** This slice stores the master, a 16:9 turnaround, and what video will need. It does not generate a clip.
 
-## 1. The prompt template
+## 1. The prompt template (superseded)
+
+**Superseded** by the [minimal prompt template](#minimal-prompt-template-approved-by-fredrik-0937-run) approved by Fredrik at 09:37. Kept so the earlier 08:37 cut and the 18 long example profiles remain readable.
+
 
 ### How it is built
 
