@@ -19,7 +19,7 @@ defmodule TalesForge.CharacterCreation.Turn do
   alias TalesForge.Game.WorldCanon
 
   @doc "The draft with the player's `line` stored and its parts written, or the reason it was not."
-  @spec said(map(), String.t()) :: {:ok, map()} | {:error, :empty | :closed}
+  @spec said(map(), String.t()) :: {:ok, map()} | {:error, :empty}
   def said(draft, line) do
     talk = draft.conversation || Conversation.new(draft.adventure_id)
 

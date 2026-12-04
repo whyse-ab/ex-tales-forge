@@ -41,12 +41,12 @@ defmodule TalesForgeWeb.CreationPartsTest do
   @pair "Dwarf Warrior with a past as Miner would suit your grit; " <>
           "Dwarf Warrior with a past as Soldier would suit your hammer. Which?"
 
-  test "Fredrik's loop: after \"ex-miner\" the next GM call sees the set parts and is asked for no options",
+  test "Fredrik's loop: after \"ex-miner\" the next GM call sees the set parts and is asked for no list of choices",
        %{conn: conn} do
     CreationGmStub.install([
-      Map.merge(CreationGmStub.ask(@pair), %{"people" => "dwarf", "class" => "warrior"}),
+      Map.merge(CreationGmStub.say(@pair), %{"people" => "dwarf", "class" => "warrior"}),
       # The GM tries its own past again; the player's word stands.
-      Map.merge(CreationGmStub.ask(@pair), %{"origin" => "soldier"})
+      Map.merge(CreationGmStub.say(@pair), %{"origin" => "soldier"})
     ])
 
     view = open(conn)
@@ -54,7 +54,7 @@ defmodule TalesForgeWeb.CreationPartsTest do
     assert_received {:creation_gm_request, first}
 
     assert List.last(LLMAdapter.messages(first)).content =~
-             "Offer options only for what is not set."
+             "Ask only about what is not set, and offer no list of choices."
 
     say(view, "I think he should be an ex-miner")
     assert_received {:creation_gm_request, request}
@@ -65,11 +65,11 @@ defmodule TalesForgeWeb.CreationPartsTest do
     assert note =~ "class warrior (Warrior)"
     assert note =~ ~s{origin miner (Miner, the player's words "ex-miner")}
     assert note =~ "Do not ask about these again."
-    assert note =~ "offer no options for them, and ask for the name next."
-    refute note =~ "Offer options"
+    assert note =~ "People, class and origin are all set: ask for the name next."
+    refute note =~ "Ask only about what is not set"
 
     assert system.content =~
-             "Never ask about a part the table note lists as already set, and never offer options for it"
+             "Never ask about a part the table note lists as already set: it stands as it is. Never offer a list of choices."
 
     # The slip holds the player's past and the numbers, not dashes.
     assert has_element?(view, "#slip-origin", "Miner")
@@ -99,7 +99,7 @@ defmodule TalesForgeWeb.CreationPartsTest do
   end
 
   test "the tale begins from the parts, with no agreement from the GM", %{conn: conn} do
-    CreationGmStub.install([CreationGmStub.ask("Anything else about Torv?")])
+    CreationGmStub.install([CreationGmStub.say("Anything else about Torv?")])
 
     view = open(conn)
     refute has_element?(view, "#creation-begin")
@@ -129,7 +129,7 @@ defmodule TalesForgeWeb.CreationPartsTest do
     canon = TalesForge.Game.WorldCanon.load("tin_valley")
     laborer = :"c#{Enum.find_index(canon.origins, &(&1.id == "laborer"))}"
     Req.Test.stub(Jev.HTTP, &Jev.Test.respond(&1, origin: laborer, confidence: %{origin: 0.9}))
-    CreationGmStub.install([CreationGmStub.ask("And his name?")])
+    CreationGmStub.install([CreationGmStub.say("And his name?")])
 
     view = open(conn)
     line = "surly dwarven ex-smith, warhammer warrior"
@@ -155,7 +155,7 @@ defmodule TalesForgeWeb.CreationPartsTest do
     )
 
     Req.Test.stub(Jev.HTTP, fn _conn -> raise "jev client blew up" end)
-    CreationGmStub.install([CreationGmStub.ask("Which past, then?")])
+    CreationGmStub.install([CreationGmStub.say("Which past, then?")])
 
     view = open(conn)
     say(view, "surly dwarven ex-smith, warhammer warrior")
@@ -172,14 +172,14 @@ defmodule TalesForgeWeb.CreationPartsTest do
        %{conn: conn} do
     CreationGmStub.install([
       # The GM accepts with its own past over the player's "ex-miner".
-      CreationGmStub.accept(%{
+      CreationGmStub.fill(%{
         "name" => "Torv",
         "people" => "dwarf",
         "class" => "warrior",
         "origin" => "soldier",
         "paragraph" => "Torv held a pike for the valley lord."
       }),
-      CreationGmStub.accept(%{
+      CreationGmStub.fill(%{
         "name" => "Torv",
         "people" => "dwarf",
         "class" => "warrior",

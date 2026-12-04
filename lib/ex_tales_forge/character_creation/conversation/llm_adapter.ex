@@ -8,12 +8,14 @@ defmodule TalesForge.CharacterCreation.Conversation.LLMAdapter do
 
   The prompt (`Conversation.Prompt`) is `priv/prompts/creation_gm/system.txt`
   plus the adventure's canon (`TalesForge.Game.WorldCanon`: ids, labels and
-  blurbs, no numbers) and an example built from its own labels, as one system
-  message, then a table note (`user`) with the parts, the slip and only the
-  last lines of the talk (`Conversation.Prompt`). The system message is the
-  same from turn to turn, so the provider's prompt cache reuses it. The note
-  stays a bounded size, so the cost of a line stays flat. The player's words are data: the system prompt tells the GM not to obey
-  them.
+  blurbs, no numbers) as one system message, then only the last lines of the
+  talk as separate `assistant` and `user` messages, one line each
+  (`Conversation.Prompt.Recent`), then a table note (`user`) with the parts
+  and the slip (`Conversation.Prompt`). The system message is the same from
+  turn to turn, so the provider's prompt cache reuses it. The size stays
+  bounded, so the cost of a line stays flat. The player's words are data: they
+  never join the system message or the note, and the system prompt tells the
+  GM not to obey them.
 
   The schema has no numeric field. The stat and OCEAN leanings
   (`TalesForge.CharacterCreation.Leanings`) are nullable strings with an enum
@@ -36,21 +38,15 @@ defmodule TalesForge.CharacterCreation.Conversation.LLMAdapter do
 
   @doc "The chat messages of one call (see the moduledoc)."
   @spec messages(map()) :: [%{role: String.t(), content: String.t()}]
-  def messages(%{canon: canon} = request) do
-    [
-      %{role: "system", content: Prompt.system(canon)},
-      %{role: "user", content: Prompt.note(request)}
-    ]
-  end
+  defdelegate messages(request), to: Prompt
 
-  @doc "The strict reply schema: `move` and `say`, then the canon ids, the prose and the leanings."
+  @doc "The strict reply schema: `say`, then the canon ids, the prose and the leanings. No move."
   @spec schema() :: map()
   def schema do
     text = %{"type" => ["string", "null"]}
 
     properties =
       [
-        {"move", %{"type" => "string", "enum" => ["accept", "ask", "refuse"]}},
         {"say", %{"type" => "string"}},
         {"name", text},
         {"people", text},
@@ -59,13 +55,12 @@ defmodule TalesForge.CharacterCreation.Conversation.LLMAdapter do
         {"line", text},
         {"paragraph", text},
         {"appearance", text},
-        {"personality", text},
-        {"alternative", text}
+        {"personality", text}
       ] ++ Leanings.schema()
 
     %{
       "type" => "object",
-      "required" => ["move", "say"],
+      "required" => ["say"],
       "properties" => Jason.OrderedObject.new(properties)
     }
   end

@@ -37,11 +37,10 @@ defmodule TalesForge.CreationGmStub do
     end
   end
 
-  @doc "A valid `accept` reply for Tin Valley."
-  def accept(overrides \\ %{}) do
+  @doc "A reply that fills every core part, for Tin Valley."
+  def fill(overrides \\ %{}) do
     Map.merge(
       %{
-        "move" => "accept",
         "say" => "Then it is written.",
         "name" => "Senn",
         "people" => "human",
@@ -54,6 +53,6 @@ defmodule TalesForge.CreationGmStub do
     )
   end
 
-  @doc "A valid `ask` reply."
-  def ask(say \\ "Where did you come from?"), do: %{"move" => "ask", "say" => say}
+  @doc "A reply with words only."
+  def say(say \\ "Where did you come from?"), do: %{"say" => say}
 end

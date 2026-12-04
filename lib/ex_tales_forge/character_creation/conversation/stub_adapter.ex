@@ -1,7 +1,7 @@
 defmodule TalesForge.CharacterCreation.Conversation.StubAdapter do
   @moduledoc """
   Canned creation GM turns, no model. The first player line gets one question;
-  the next line is accepted once a name is known, else the stub asks for it. Ids come from the words the player used (the
+  the next line fills the parts once a name is known, else the stub asks for it. Ids come from the words the player used (the
   labels of the adventure's canon), else the first canon entry; a name comes
   from "I am Senn", "call me Senn" or "named Senn". The same input gives the
   same reply, so tests and screenshots are stable. Not a real GM: a live
@@ -28,7 +28,7 @@ defmodule TalesForge.CharacterCreation.Conversation.StubAdapter do
     end
   end
 
-  defp ask(say), do: %{"move" => "ask", "say" => say}
+  defp ask(say), do: %{"say" => say}
 
   defp accept(canon, lines, name) do
     text = Enum.join(lines, " ")
@@ -37,7 +37,6 @@ defmodule TalesForge.CharacterCreation.Conversation.StubAdapter do
     origin = pick(canon.origins, text, nil)
 
     %{
-      "move" => "accept",
       "say" => "Then it is written. Shall I set it down?",
       "name" => name,
       "people" => people.id,

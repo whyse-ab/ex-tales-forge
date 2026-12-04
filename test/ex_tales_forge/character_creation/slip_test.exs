@@ -24,7 +24,6 @@ defmodule TalesForge.CharacterCreation.SlipTest do
 
   test "an update fills fields, with the origin as its canon label", %{canon: canon} do
     proposal = %Proposal{
-      move: :accept,
       say: "x",
       name: "Senn",
       origin_id: "miner",
@@ -40,6 +39,6 @@ defmodule TalesForge.CharacterCreation.SlipTest do
 
   test "an update never empties a field", %{canon: canon} do
     slip = %Slip{name: "Senn", origin: "Miner", line: "Off the west road."}
-    assert Slip.update(slip, %Proposal{move: :ask, say: "x"}, canon) == slip
+    assert Slip.update(slip, %Proposal{say: "x"}, canon) == slip
   end
 end
