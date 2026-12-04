@@ -45,6 +45,7 @@ defmodule TalesForge.Game.TradeRetest470Test do
     previous = Map.new(~w(TURN_APPLY_OUTCOMES), &{&1, System.get_env(&1)})
     Enum.each(previous, fn {name, _} -> System.put_env(name, "on") end)
     endpoints = Application.get_env(:jev, :endpoints)
+    Application.put_env(:ex_tales_forge, :intent_jev, :on)
 
     Application.put_env(:jev, :endpoints,
       intent: [base_url: "https://api.typesafe.ai", api_key: "test-key", model: "jev-1.13.0"]
@@ -57,6 +58,7 @@ defmodule TalesForge.Game.TradeRetest470Test do
       end)
 
       Application.put_env(:jev, :endpoints, endpoints)
+      Application.delete_env(:ex_tales_forge, :intent_jev)
       System.put_env("LLM_PROVIDER", "mock")
       System.delete_env("XAI_API_KEY")
     end)
@@ -64,8 +66,7 @@ defmodule TalesForge.Game.TradeRetest470Test do
     {:ok, session} =
       GameSessions.create_session(%{
         name: "QaRetest470",
-        adventure_id: "tin_valley",
-        intent_jev: "on"
+        adventure_id: "tin_valley"
       })
 
     {:ok, session: session}

@@ -15,6 +15,7 @@ defmodule TalesForgeWeb.AdminLive.CostsLiveTest do
     on_exit(fn ->
       Application.delete_env(:ex_tales_forge, :costs_peer)
       Application.delete_env(:ex_tales_forge, :app_name)
+      Application.delete_env(:ex_tales_forge, :intent_jev_invalid)
     end)
 
     {:ok, conn: log_in_admin(conn)}
@@ -322,7 +323,7 @@ defmodule TalesForgeWeb.AdminLive.CostsLiveTest do
 
     test "shows how play turns were read, with no banner when all is well", %{conn: conn} do
       for _ <- 1..5, do: turn_intent!("jev", "ok")
-      turn_intent!("alias", "mode_off")
+      turn_intent!("alias", "switch_off")
 
       {:ok, view, _html} = live(conn, ~p"/admin/operate/costs")
 
@@ -338,6 +339,16 @@ defmodule TalesForgeWeb.AdminLive.CostsLiveTest do
       {:ok, view, _html} = live(conn, ~p"/admin/operate/costs")
 
       assert has_element?(view, "#costs-jev-alert[role=alert]", "fallback rate is 33%")
+    end
+
+    test "a red banner on an unrecognised INTENT_JEV, showing the raw value", %{conn: conn} do
+      Application.put_env(:ex_tales_forge, :intent_jev_invalid, "shadow")
+
+      {:ok, view, html} = live(conn, ~p"/admin/operate/costs")
+
+      assert has_element?(view, "#costs-jev-alert[role=alert]", "not a recognised value")
+      assert has_element?(view, "#costs-jev-alert", "shadow")
+      assert html =~ "treated as off"
     end
 
     test "a red banner on any auth error, naming the secret, not its value", %{conn: conn} do

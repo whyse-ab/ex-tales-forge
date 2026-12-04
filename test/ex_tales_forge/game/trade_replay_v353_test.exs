@@ -27,6 +27,7 @@ defmodule TalesForge.Game.TradeReplayV353Test do
     previous = Map.new(flags, &{&1, System.get_env(&1)})
     Enum.each(flags, &System.put_env(&1, "on"))
     endpoints = Application.get_env(:jev, :endpoints)
+    Application.put_env(:ex_tales_forge, :intent_jev, :on)
     key = Application.get_env(:jev, :api_key)
     Application.put_env(:jev, :api_key, "test-key")
 
@@ -41,6 +42,7 @@ defmodule TalesForge.Game.TradeReplayV353Test do
       end)
 
       Application.put_env(:jev, :endpoints, endpoints)
+      Application.delete_env(:ex_tales_forge, :intent_jev)
       Application.put_env(:jev, :api_key, key)
       System.put_env("LLM_PROVIDER", "mock")
       System.delete_env("XAI_API_KEY")
@@ -55,8 +57,7 @@ defmodule TalesForge.Game.TradeReplayV353Test do
       {:ok, session} =
         GameSessions.create_session(%{
           name: "Replay v353",
-          adventure_id: @recorded["adventure_id"],
-          intent_jev: "on"
+          adventure_id: @recorded["adventure_id"]
         })
 
       {:ok, _} = GameSessions.ensure_scene(session.id)

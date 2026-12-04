@@ -3,21 +3,12 @@ defmodule TalesForge.IntentJev do
   The player-intent read as one TypeSafe Jev call, wired into live turns behind
   `INTENT_JEV` (`docs/design-jev-intent.md`).
 
-  The mode is fixed per session when it is created and stored as
-  `world_state["intent_jev"]` (only when it is not `off`), like the other
-  "new sessions" flags (`mode_for_new_session/1`, `mode/1`):
+  `INTENT_JEV` is one global switch, read on every turn (`TalesForge.Config.intent_jev_mode/0`):
 
-    * `:off` — the heuristic reads the turn. Nothing
-      here runs.
-    * `:shadow` — today's path plays, unchanged. After it has decided, the Jev
-      read runs in a background task and is only logged (`shadow/4`): the
-      call's own `ai_calls` row (call type `jev`, purpose `intent_shadow`:
-      cost, latency, status) and a `turn.intent_shadow` function row whose
-      `meta` holds Jev's reading, its band and safety label, the quote it would
-      pick, today's reading, and the diff between the two. The job args, the
-      `PlayerAction` and the GM prompt are exactly what `:off` produces.
-    * `:on` — the Jev read drives the turn (`resolve/4`): act at a calibrated
-      confidence ≥ `INTENT_ACT_MIN_CONFIDENCE`; clarify when unsure or when
+    * `off` — the Elixir heuristic reads every turn, no Jev call (path `alias`,
+      reason `switch_off`).
+    * `on` (the default) — the Jev read drives the turn (`resolve/4`): act at a
+      calibrated confidence ≥ `INTENT_ACT_MIN_CONFIDENCE`; clarify when unsure or when
       two plausible readings would play out differently (moving goods or
       coins needs `INTENT_ACT_MIN_CONFIDENCE`, talk only
       `INTENT_ASK_BELOW_CONFIDENCE`), best guess in between
@@ -27,12 +18,12 @@ defmodule TalesForge.IntentJev do
       the GM's quote (`TalesForge.Game.PlayerQuote`); `nefarious` is declined
       by the GM in character. On a Jev error, a timeout
       (`INTENT_JEV_TIMEOUT_MS`) or no key, the heuristic reads the turn and the
-      GM gets the typed summary.
+      GM gets the typed summary (path `fallback`).
 
   The call uses the named Jev endpoint `:intent` (`TYPESAFE_INTENT_API_KEY`,
   `config/runtime.exs`), no retries, and is recorded in `ai_calls` (call type
-  `jev`, purpose `intent` or `intent_shadow`). The `turn.intent` step row's
-  `meta` holds the decision in `:on`.
+  `jev`, purpose `intent`). The `turn.intent` step row's `meta` holds the
+  decision, its `path` and its `reason` (`TalesForge.IntentJev.Path`).
   """
 
   require Logger
@@ -56,17 +47,8 @@ defmodule TalesForge.IntentJev do
   alias TalesForge.Locations.Named
 
   @model "jev-1.13.0"
-  @modes ~w(off shadow on)
-  @text_chars 600
   # Headroom over the receive timeout for the hard deadline in post_within/3.
   @deadline_slack_ms 100
-  # The shadow read is off the player's clock, so it waits longer than the live
-  # timeout and logs whether it would have made it (`within_live_timeout`).
-  @shadow_timeout_ms 10_000
-
-  @typedoc "The Jev intent mode of a session."
-  @type mode :: :off | :shadow | :on
-
   @typedoc """
   The outcome of `resolve/4` in `:on` mode: play `action` (with the GM's
   `gm_quote` and an optional `gm_note`); `:clarify`, a turn that moves
@@ -79,73 +61,6 @@ defmodule TalesForge.IntentJev do
           {:act | :clarify, PlayerAction.t(), %{gm_quote: String.t(), gm_note: String.t() | nil},
            map()}
           | {:ask, map(), map()}
-
-  @typedoc "Today's reading, for the shadow diff: the played action, or the question it asked."
-  @type current :: %{
-          source: atom(),
-          action: PlayerAction.t() | nil,
-          clarification: boolean()
-        }
-
-  # --- mode ----------------------------------------------------------------------
-
-  @doc """
-  The mode a new session gets: `override` (`"off"`, `"shadow"` or `"on"`, e.g.
-  a playtest run's arm) when given, else `INTENT_JEV`.
-  """
-  @spec mode_for_new_session(String.t() | atom() | nil) :: mode()
-  def mode_for_new_session(override) do
-    case parse_mode(override) do
-      nil -> Config.intent_jev_mode()
-      mode -> mode
-    end
-  end
-
-  @doc ~S"""
-  A mode from its name, or nil for anything else.
-
-      iex> TalesForge.IntentJev.parse_mode("shadow")
-      :shadow
-      iex> TalesForge.IntentJev.parse_mode("loud")
-      nil
-  """
-  @spec parse_mode(String.t() | atom() | nil) :: mode() | nil
-  def parse_mode(mode) when mode in [:off, :shadow, :on], do: mode
-
-  def parse_mode(mode) when is_binary(mode) do
-    case mode |> String.trim() |> String.downcase() do
-      m when m in @modes -> String.to_existing_atom(m)
-      _ -> nil
-    end
-  end
-
-  def parse_mode(_mode), do: nil
-
-  @doc ~S"""
-  Stores `mode` in a new session's world state: nothing for `:off`, so an
-  `off` world state is exactly today's.
-
-      iex> TalesForge.IntentJev.put_mode(%{}, :off)
-      %{}
-      iex> TalesForge.IntentJev.put_mode(%{}, :shadow)
-      %{"intent_jev" => "shadow"}
-  """
-  @spec put_mode(map(), mode()) :: map()
-  def put_mode(world, :off), do: world
-  def put_mode(world, mode), do: Map.put(world, "intent_jev", Atom.to_string(mode))
-
-  @doc ~S"""
-  The mode of a session's world state (or intent context). `:off` for
-  sessions created without one.
-
-      iex> TalesForge.IntentJev.mode(%{"intent_jev" => "on"})
-      :on
-      iex> TalesForge.IntentJev.mode(%{})
-      :off
-  """
-  @spec mode(map() | nil) :: mode()
-  def mode(%{"intent_jev" => mode}), do: parse_mode(mode) || :off
-  def mode(_world), do: :off
 
   @doc "True when the `:intent` Jev endpoint has a key (`TYPESAFE_INTENT_API_KEY`)."
   @spec configured?() :: boolean()
@@ -602,176 +517,7 @@ defmodule TalesForge.IntentJev do
     )
   end
 
-  # --- shadow --------------------------------------------------------------------
-
-  @doc """
-  `:shadow` mode: after today's path has decided (`current`), reads the same
-  text with Jev and logs the reading and the diff in the `meta` of a
-  `turn.intent_shadow` row (the call itself has its own `intent_shadow` row). Runs in a background task (`:sync` in tests, config
-  `:intent_jev_shadow`), so it adds nothing to the player's clock, and it never
-  raises into the turn. It waits up to 10 s rather than
-  the live `INTENT_JEV_TIMEOUT_MS`, and records `within_live_timeout`, so one
-  shadow day gives both the agreement and the fallback rate `on` would see.
-  Always `:ok`.
-  """
-  @spec shadow(map(), String.t(), current()) :: :ok
-  def shadow(context, raw_action, current) do
-    fun = fn -> run_shadow(context, raw_action, current) end
-
-    case Application.get_env(:ex_tales_forge, :intent_jev_shadow, :async) do
-      :sync -> fun.()
-      _ -> Task.Supervisor.start_child(TalesForge.IntentJev.Supervisor, fun)
-    end
-
-    :ok
-  rescue
-    _ -> :ok
-  end
-
-  @doc false
-  @spec run_shadow(map(), String.t(), current()) :: :ok
-  def run_shadow(context, raw_action, current) do
-    meta =
-      case read(context, raw_action, purpose: "intent_shadow", timeout_ms: @shadow_timeout_ms) do
-        {:ok, reading, _candidates, latency} ->
-          %Read{context: context, raw_action: raw_action, reading: reading, latency_ms: latency}
-          |> shadow_meta(current)
-          |> Map.put("within_live_timeout", latency <= Config.intent_jev_timeout_ms())
-
-        {:error, reason} ->
-          %{"mode" => "shadow", "status" => Atom.to_string(reason)}
-      end
-      |> Map.put("text", raw_action |> to_string() |> String.slice(0, @text_chars))
-      |> Map.put("current", current_meta(current))
-
-    record_shadow(context, meta)
-
-    Logger.info(
-      "jev intent shadow session=#{context["session_id"]} status=#{meta["status"]} " <>
-        "same_action=#{inspect(get_in(meta, ["diff", "action"]))}"
-    )
-
-    :ok
-  rescue
-    e ->
-      Logger.warning("jev intent shadow crashed error=#{Exception.message(e)}")
-      :ok
-  end
-
-  defp shadow_meta(
-         %Read{reading: reading, context: context, raw_action: raw_action} = read,
-         current
-       ) do
-    band = IntentClarification.band(reading, band_opts())
-    safety = safety(reading)
-    jev_action = safe_validate(reading.extraction, context)
-
-    quote =
-      jev_action &&
-        PlayerQuote.decide(jev_action, %PlayerQuote{
-          raw_action: raw_action,
-          safety: safety,
-          threshold: Config.player_quote_min_benign_confidence()
-        })
-
-    reading_meta(reading, band, read.latency_ms)
-    |> Map.merge(%{
-      "mode" => "shadow",
-      "status" => "ok",
-      "would_decline" => PlayerQuote.decline?(safety),
-      "quote" => quote && PlayerQuote.meta(quote),
-      "jev_action" => jev_action && PlayerAction.encode(jev_action),
-      "diff" => diff(jev_action, band, current)
-    })
-  end
-
-  defp band_opts, do: IntentBands.configured()
   defp band_opts(opts), do: IntentBands.configured(opts)
-
-  defp safe_validate(extraction, context) do
-    Intent.validate_player_action(extraction, context)
-  rescue
-    _ -> nil
-  end
-
-  defp record_shadow(context, meta) do
-    # The shadow's own Jev row (cost, latency) is written by read/3; this
-    # function row carries the comparison for the turn.
-    AICalls.record(%{
-      purpose: "turn.intent_shadow",
-      call_type: "function",
-      model: "elixir",
-      status: "ok",
-      latency_ms: 0,
-      game_session_id: context["session_id"],
-      turn_number: context["turn_number"],
-      meta: meta
-    })
-  end
-
-  @doc """
-  The field-by-field diff between Jev's validated action and today's: `true`
-  where they agree. `class` compares consequence classes
-  (`TalesForge.Game.IntentClarification.class/1`); `material` is true when the
-  two would play out differently (another class, or another move or fight
-  target). `asked` is whether each path would ask the player.
-  """
-  @spec diff(PlayerAction.t() | nil, IntentClarification.decision(), current()) :: map()
-  def diff(nil, band, current) do
-    %{
-      "jev_valid" => false,
-      "asked" => %{"jev" => band == :clarify, "current" => current.clarification}
-    }
-  end
-
-  def diff(%PlayerAction{} = jev, band, %{action: nil} = current) do
-    %{
-      "jev_valid" => true,
-      "jev_action" => Atom.to_string(jev.action.action_type),
-      "asked" => %{"jev" => band == :clarify, "current" => current.clarification}
-    }
-  end
-
-  def diff(%PlayerAction{} = jev, band, %{action: %PlayerAction{} = cur} = current) do
-    a = jev.action
-    b = cur.action
-
-    same_class =
-      IntentClarification.class(a.action_type) == IntentClarification.class(b.action_type)
-
-    %{
-      "jev_valid" => true,
-      "action" => a.action_type == b.action_type,
-      "class" => same_class,
-      "target" => a.target == b.target,
-      "skill" => skill(a) == skill(b),
-      "later" => laters(jev) == laters(cur),
-      "material" =>
-        not same_class or
-          (a.action_type in [:move, :combat] and a.action_type == b.action_type and
-             a.target != b.target),
-      "asked" => %{"jev" => band == :clarify, "current" => current.clarification}
-    }
-  end
-
-  defp skill(%SingleAction{parameters: params}) when is_map(params), do: params["skill"]
-  defp skill(_action), do: nil
-
-  defp laters(%PlayerAction{deferred_actions: deferred}) do
-    Enum.map(deferred || [], fn d -> {d.action_type, d.target} end)
-  end
-
-  defp current_meta(%{action: %PlayerAction{} = action} = current) do
-    %{
-      "source" => to_string(current.source),
-      "clarification" => current.clarification,
-      "action" => PlayerAction.encode(action)
-    }
-  end
-
-  defp current_meta(current) do
-    %{"source" => to_string(current.source), "clarification" => current.clarification}
-  end
 
   # --- shared ----------------------------------------------------------------------
 

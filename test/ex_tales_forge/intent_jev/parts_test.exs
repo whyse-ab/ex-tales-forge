@@ -143,8 +143,12 @@ defmodule TalesForge.IntentJev.PartsTest do
     end
   end
 
-  test "run flags carry the session's intent mode" do
-    assert RunMeta.flags("paul", %{"intent_jev" => "shadow"})["intent_jev"] == "shadow"
+  test "run flags carry the global Jev switch" do
+    on_exit(fn -> Application.delete_env(:ex_tales_forge, :intent_jev) end)
+
+    Application.put_env(:ex_tales_forge, :intent_jev, :on)
+    assert RunMeta.flags("paul")["intent_jev"] == "on"
+    Application.put_env(:ex_tales_forge, :intent_jev, :off)
     assert RunMeta.flags("paul")["intent_jev"] == "off"
   end
 end

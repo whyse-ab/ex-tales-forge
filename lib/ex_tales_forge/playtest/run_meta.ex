@@ -50,8 +50,7 @@ defmodule TalesForge.Playtest.RunMeta do
     features (`TalesForge.Game.Features`).
     Taken from the session, not the env, because they are fixed when the
     session is created;
-  - `intent_jev`: the session's Jev intent mode (`world_state["intent_jev"]`),
-    `"off"` when the session has none;
+  - `intent_jev`: the global Jev switch (`INTENT_JEV`), `"on"` / `"off"`;
   - `llm_provider`, `gm_model`, `intent_model`: the models that play the game;
   - `jev_rubric`: the persona's Jev rubric version, as stored on its scores.
   """
@@ -62,7 +61,7 @@ defmodule TalesForge.Playtest.RunMeta do
       "world_agents" => on_off(Config.world_agents?()),
       "inn_world" => on_off(Features.on?(world_state, "inn_world")),
       "world_antagonist" => on_off(Features.on?(world_state, "antagonist")),
-      "intent_jev" => intent_jev(world_state),
+      "intent_jev" => Atom.to_string(Config.intent_jev_mode()),
       "llm_provider" => Config.llm_provider(),
       "gm_model" => Config.tier2_model() || Config.xai_model(),
       "intent_model" => Config.tier1_model() || Config.xai_model(),
@@ -79,9 +78,6 @@ defmodule TalesForge.Playtest.RunMeta do
   @spec commit_url(String.t() | nil) :: String.t() | nil
   def commit_url(nil), do: nil
   def commit_url(sha), do: "https://github.com/whyse-ab/ex-tales-forge/commit/" <> sha
-
-  defp intent_jev(%{"intent_jev" => mode}) when is_binary(mode) and mode != "", do: mode
-  defp intent_jev(_world_state), do: "off"
 
   defp jev_rubric(persona_id) do
     JevScorer.rubric_version(persona_id)

@@ -1,5 +1,5 @@
 defmodule TalesForge.AICalls.JevHealthTest do
-  use TalesForge.DataCase, async: true
+  use TalesForge.DataCase, async: false
 
   alias TalesForge.AICalls.JevHealth
   alias TalesForge.Schemas.AICall
@@ -52,7 +52,7 @@ defmodule TalesForge.AICalls.JevHealthTest do
   end
 
   test "alias turns are counted but are not part of the rate" do
-    turns("alias", "mode_off", 20)
+    turns("alias", "switch_off", 20)
     turns("jev", "ok", 5)
     assert %{alias: 20, jev: 5, fallback_rate: rate, alert?: false} = JevHealth.summary(@now)
     assert rate == 0.0
@@ -78,5 +78,12 @@ defmodule TalesForge.AICalls.JevHealthTest do
     jev_row("auth", 25)
     turn_row("fallback", "auth", 30)
     assert %{auth_errors: 0, fallback: 0, alert?: false} = JevHealth.summary(@now)
+  end
+
+  test "an unrecognised INTENT_JEV alerts, even with no calls" do
+    on_exit(fn -> Application.delete_env(:ex_tales_forge, :intent_jev_invalid) end)
+    Application.put_env(:ex_tales_forge, :intent_jev_invalid, "shadow")
+
+    assert %{invalid_intent_jev: "shadow", alert?: true} = JevHealth.summary(@now)
   end
 end
