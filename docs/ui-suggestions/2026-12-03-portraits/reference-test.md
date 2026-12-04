@@ -1,0 +1,180 @@
+# Reference-image and turnaround tests (do not use these calls as the prod default)
+
+Fredrik, 05:12 Europe/Stockholm: he made the four reference images himself with Grok Imagine on his own account (the original prompt is lost), so they are OK to use. Copies also live in the game repo under `docs/ui-suggestions/2026-12-03-portraits/refs/` (the mage is stored there as a JPEG under 1 MB). This file does not run the call.
+
+Sources, on the shared box:
+
+- `/workspace/case-chargen/portraits/fredrik-dwarf-reference.jpg`
+- `/workspace/case-chargen/portraits/fredrik-ref-ranger-1.jpg`
+- `/workspace/case-chargen/portraits/fredrik-ref-ranger-2.jpg`
+- `/workspace/case-chargen/portraits/fredrik-ref-mage.png` (repo copy is `fredrik-ref-mage.jpg`)
+
+Grok Imagine can take an input image, but only on the **edits** endpoint, not on `/v1/images/generations`. Model: `grok-imagine-image-2.0`. Up to five source images. Sources, read 4 Dec 2026: https://docs.x.ai/developers/model-capabilities/images/editing , https://docs.x.ai/developers/model-capabilities/images/multi-image-editing , https://docs.x.ai/developers/models/grok-imagine-image-2.0 , https://docs.x.ai/developers/migration/imagine-image-quality-nov-2
+
+Price, from those pages: **$0.01 per input image**, plus the output (2K low $0.06, 2K medium $0.08). `quality: auto` currently serves **medium** on edits, so pin `quality` to `medium` for this look. Prefer the cost in the response.
+
+The edits docs are written for changing a picture that already has the right subject and layout. A full new prompt can restage the scene (prompting guide). That is what Tests 1 and 2 want: one new 9:16 mid-thigh master, not a copy of a turnaround sheet. Always set `aspect_ratio` to `9:16` on those two, otherwise the output follows the first image.
+
+Run **words-only first** on `/v1/images/generations` (dwarf, profile A, profile B: each body file + `fixed_block.txt` + `avoid.txt`), then the three edit tests below.
+
+Common preface (Tests 1 and 2). Keep it, so the model does not copy a character, their gear, or the multi-view layout:
+
+```text
+Style and rendering reference only; match the render quality, materials and lighting of the input. Do not copy the character, the gear, or the multi-view layout. Gear and clothes come only from the lines below. Produce a single 9:16 three-quarter portrait, cropped at mid-thigh, framed like a waist-to-head character portrait.
+```
+
+For Test 1 only, append this sentence to the preface, so the dwarf reference may also inform the proportions:
+
+```text
+The input may also inform the dwarf body proportions (massive barrel chest, very short thick legs, huge hands, big head, heavy brow).
+```
+
+---
+
+## Test 1 — dwarf body, one dwarf reference
+
+Concatenate, in order: the Test 1 preface, then `dwarf.txt`, then `fixed_block.txt`, then `avoid.txt`. One input image. Expected cost at 2K medium: **about $0.09** ($0.01 input + $0.08 output).
+
+```bash
+REF=/workspace/case-chargen/portraits/fredrik-dwarf-reference.jpg
+PROMPTS=/workspace/bobby/portrait-test/prompts
+PREFACE='Style and rendering reference only; match the render quality, materials and lighting of the input. Do not copy the character, the gear, or the multi-view layout. The input may also inform the dwarf body proportions (massive barrel chest, very short thick legs, huge hands, big head, heavy brow). Gear and clothes come only from the lines below. Produce a single 9:16 three-quarter portrait, cropped at mid-thigh, framed like a waist-to-head character portrait.'
+PROMPT=$(printf '%s\n\n%s\n%s\n%s\n' "$PREFACE" "$(cat "$PROMPTS/dwarf.txt")" "$(cat "$PROMPTS/fixed_block.txt")" "$(cat "$PROMPTS/avoid.txt")")
+
+jq -n --arg prompt "$PROMPT" --arg b64 "$(base64 -w0 "$REF")" '{
+  model: "grok-imagine-image-2.0",
+  prompt: $prompt,
+  image: {url: ("data:image/jpeg;base64," + $b64), type: "image_url"},
+  aspect_ratio: "9:16",
+  resolution: "2k",
+  quality: "medium",
+  response_format: "b64_json"
+}' | curl -sS -X POST https://api.x.ai/v1/images/edits \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer $XAI_API_KEY" \
+  -d @-
+```
+
+JSON shape of the body:
+
+```json
+{
+  "model": "grok-imagine-image-2.0",
+  "prompt": "<preface + dwarf.txt + fixed_block.txt + avoid.txt>",
+  "image": { "url": "data:image/jpeg;base64,<…>", "type": "image_url" },
+  "aspect_ratio": "9:16",
+  "resolution": "2k",
+  "quality": "medium",
+  "response_format": "b64_json"
+}
+```
+
+Judge against the words-only dwarf: does the build match the reference (barrel chest, short thick legs, huge hands, heavy brow, long braided beard) without taking its plate, anvil buckle, cloak or axe, and does the frame still end above the boots?
+
+---
+
+## Test 2 — profile A, two style references (ranger-1 and the mage)
+
+Same preface (without the dwarf-proportion sentence), then `profile-a.txt` + `fixed_block.txt` + `avoid.txt`. Two input images as `images`. Profile A is the one that still showed boots in the 05:06 words-only run, so this also checks the tightened framing. Expected cost at 2K medium: **about $0.10** ($0.02 input + $0.08 output).
+
+```bash
+REF1=/workspace/case-chargen/portraits/fredrik-ref-ranger-1.jpg
+REF2=/workspace/case-chargen/portraits/fredrik-ref-mage.png
+PROMPTS=/workspace/bobby/portrait-test/prompts
+PREFACE='Style and rendering reference only; match the render quality, materials and lighting of the input. Do not copy the character, the gear, or the multi-view layout. Gear and clothes come only from the lines below. Produce a single 9:16 three-quarter portrait, cropped at mid-thigh, framed like a waist-to-head character portrait.'
+PROMPT=$(printf '%s\n\n%s\n%s\n%s\n' "$PREFACE" "$(cat "$PROMPTS/profile-a.txt")" "$(cat "$PROMPTS/fixed_block.txt")" "$(cat "$PROMPTS/avoid.txt")")
+
+jq -n --arg prompt "$PROMPT" \
+  --arg b64a "$(base64 -w0 "$REF1")" \
+  --arg b64b "$(base64 -w0 "$REF2")" \
+  --arg t2 "image/png" '{
+  model: "grok-imagine-image-2.0",
+  prompt: $prompt,
+  images: [
+    {url: ("data:image/jpeg;base64," + $b64a), type: "image_url"},
+    {url: ("data:" + $t2 + ";base64," + $b64b), type: "image_url"}
+  ],
+  aspect_ratio: "9:16",
+  resolution: "2k",
+  quality: "medium",
+  response_format: "b64_json"
+}' | curl -sS -X POST https://api.x.ai/v1/images/edits \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer $XAI_API_KEY" \
+  -d @-
+```
+
+JSON shape of the body:
+
+```json
+{
+  "model": "grok-imagine-image-2.0",
+  "prompt": "<preface + profile-a.txt + fixed_block.txt + avoid.txt>",
+  "images": [
+    { "url": "data:image/jpeg;base64,<ranger-1>", "type": "image_url" },
+    { "url": "data:image/png;base64,<mage>", "type": "image_url" }
+  ],
+  "aspect_ratio": "9:16",
+  "resolution": "2k",
+  "quality": "medium",
+  "response_format": "b64_json"
+}
+```
+
+If you use the repo JPEG of the mage instead of the PNG, change the second data URI to `data:image/jpeg;base64,…`. Judge: does A match the render quality, materials and lighting of the references without taking the ranger's bow, cloak or sword, or the mage's staff, crystal, cloak or bodice? Does the frame end at mid-thigh, with no boots or floor?
+
+---
+
+## Test 3 — turnaround sheet from a finished master
+
+Do this after a 9:16 master exists (words-only or an edit). The input is that master, not a style reference. Use `turnaround.txt` as the whole prompt. **Do not append** `fixed_block.txt` or `avoid.txt`: those ban a full-length figure, feet and boots, which this sheet needs.
+
+`aspect_ratio` must be **`16:9`**. Expected cost at 2K medium: **about $0.09** ($0.01 input + $0.08 output).
+
+```bash
+MASTER=/path/to/the/9-16-master.jpg
+PROMPTS=/workspace/bobby/portrait-test/prompts
+
+jq -n --arg prompt "$(cat "$PROMPTS/turnaround.txt")" --arg b64 "$(base64 -w0 "$MASTER")" '{
+  model: "grok-imagine-image-2.0",
+  prompt: $prompt,
+  image: {url: ("data:image/jpeg;base64," + $b64), type: "image_url"},
+  aspect_ratio: "16:9",
+  resolution: "2k",
+  quality: "medium",
+  response_format: "b64_json"
+}' | curl -sS -X POST https://api.x.ai/v1/images/edits \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer $XAI_API_KEY" \
+  -d @-
+```
+
+JSON shape of the body:
+
+```json
+{
+  "model": "grok-imagine-image-2.0",
+  "prompt": "<contents of turnaround.txt>",
+  "image": { "url": "data:image/jpeg;base64,<master>", "type": "image_url" },
+  "aspect_ratio": "16:9",
+  "resolution": "2k",
+  "quality": "medium",
+  "response_format": "b64_json"
+}
+```
+
+Judge: three full-body views (front, right side, back) of the same person and gear as the master, on mid-grey, even light, no labels, no mid-thigh crop, no change of face or kit.
+
+---
+
+## Costs at a glance (2K medium, billed figures may differ)
+
+| Call | Inputs | Expected |
+| --- | --- | --- |
+| Words-only master (`/v1/images/generations`) | 0 | ~$0.08 |
+| Test 1 (dwarf + one ref) | 1 | ~$0.09 |
+| Test 2 (profile A + two refs) | 2 | ~$0.10 |
+| Test 3 (turnaround from a master) | 1 | ~$0.09 |
+| Prod default, if both the words-only master and the turnaround are kept | 0 then 1 | ~$0.17 per character |
+
+The unpriced-call rule still applies. Read the cost from the response.
