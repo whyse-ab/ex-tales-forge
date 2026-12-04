@@ -17,10 +17,10 @@ The edits docs are written for changing a picture that already has the right sub
 
 Run **words-only first** on `/v1/images/generations` (dwarf, profile A, profile B: each body file + `fixed_block.txt` + `avoid.txt`), then the three edit tests below.
 
-Common preface (Tests 1 and 2). Keep it, so the model does not copy a character, their gear, or the multi-view layout:
+Common preface (Tests 1 and 2). Keep it, so the model matches gear detail, materials and silhouette only, with no photographic realism, and does not copy a character, their gear, or the multi-view layout:
 
 ```text
-Style and rendering reference only; match the render quality, materials and lighting of the input. Do not copy the character, the gear, or the multi-view layout. Gear and clothes come only from the lines below. Produce a single 9:16 three-quarter portrait, cropped at mid-thigh, framed like a waist-to-head character portrait.
+Style and rendering reference only; match the gear detail, materials and silhouette of the input only, with no photographic realism. Do not copy the character, the gear, or the multi-view layout. Do not match the near-photographic faces or skin. Gear and clothes come only from the lines below. Produce a single 9:16 three-quarter portrait, cropped at mid-thigh, framed like a waist-to-head character portrait.
 ```
 
 For Test 1 only, append this sentence to the preface, so the dwarf reference may also inform the proportions:
@@ -38,7 +38,7 @@ Concatenate, in order: the Test 1 preface, then `dwarf.txt`, then `fixed_block.t
 ```bash
 REF=/workspace/case-chargen/portraits/fredrik-dwarf-reference.jpg
 PROMPTS=/workspace/bobby/portrait-test/prompts
-PREFACE='Style and rendering reference only; match the render quality, materials and lighting of the input. Do not copy the character, the gear, or the multi-view layout. The input may also inform the dwarf body proportions (massive barrel chest, very short thick legs, huge hands, big head, heavy brow). Gear and clothes come only from the lines below. Produce a single 9:16 three-quarter portrait, cropped at mid-thigh, framed like a waist-to-head character portrait.'
+PREFACE='Style and rendering reference only; match the gear detail, materials and silhouette of the input only, with no photographic realism. Do not copy the character, the gear, or the multi-view layout. Do not match the near-photographic faces or skin. The input may also inform the dwarf body proportions (massive barrel chest, very short thick legs, huge hands, big head, heavy brow). Gear and clothes come only from the lines below. Produce a single 9:16 three-quarter portrait, cropped at mid-thigh, framed like a waist-to-head character portrait.'
 PROMPT=$(printf '%s\n\n%s\n%s\n%s\n' "$PREFACE" "$(cat "$PROMPTS/dwarf.txt")" "$(cat "$PROMPTS/fixed_block.txt")" "$(cat "$PROMPTS/avoid.txt")")
 
 jq -n --arg prompt "$PROMPT" --arg b64 "$(base64 -w0 "$REF")" '{
@@ -69,7 +69,7 @@ JSON shape of the body:
 }
 ```
 
-Judge against the words-only dwarf: does the build match the reference (barrel chest, short thick legs, huge hands, heavy brow, long braided beard) without taking its plate, anvil buckle, cloak or axe, and does the frame still end above the boots?
+Judge against the words-only dwarf: does the build match the reference (barrel chest, short thick legs, huge hands, heavy brow, long braided beard) without taking its plate, anvil buckle, cloak or axe, and does the frame still end above the boots? The face should be stylised fantasy, not a near-photographic likeness.
 
 ---
 
@@ -81,7 +81,7 @@ Same preface (without the dwarf-proportion sentence), then `profile-a.txt` + `fi
 REF1=/workspace/case-chargen/portraits/fredrik-ref-ranger-1.jpg
 REF2=/workspace/case-chargen/portraits/fredrik-ref-mage.png
 PROMPTS=/workspace/bobby/portrait-test/prompts
-PREFACE='Style and rendering reference only; match the render quality, materials and lighting of the input. Do not copy the character, the gear, or the multi-view layout. Gear and clothes come only from the lines below. Produce a single 9:16 three-quarter portrait, cropped at mid-thigh, framed like a waist-to-head character portrait.'
+PREFACE='Style and rendering reference only; match the gear detail, materials and silhouette of the input only, with no photographic realism. Do not copy the character, the gear, or the multi-view layout. Do not match the near-photographic faces or skin. Gear and clothes come only from the lines below. Produce a single 9:16 three-quarter portrait, cropped at mid-thigh, framed like a waist-to-head character portrait.'
 PROMPT=$(printf '%s\n\n%s\n%s\n%s\n' "$PREFACE" "$(cat "$PROMPTS/profile-a.txt")" "$(cat "$PROMPTS/fixed_block.txt")" "$(cat "$PROMPTS/avoid.txt")")
 
 jq -n --arg prompt "$PROMPT" \
@@ -121,7 +121,7 @@ JSON shape of the body:
 }
 ```
 
-If you use the repo JPEG of the mage instead of the PNG, change the second data URI to `data:image/jpeg;base64,…`. Judge: does A match the render quality, materials and lighting of the references without taking the ranger's bow, cloak or sword, or the mage's staff, crystal, cloak or bodice? Does the frame end at mid-thigh, with no boots or floor?
+If you use the repo JPEG of the mage instead of the PNG, change the second data URI to `data:image/jpeg;base64,…`. Judge: does A match the gear detail, materials and silhouette of the references, with no photographic realism in the face or skin, and without taking the ranger's bow, cloak or sword, or the mage's staff, crystal, cloak or bodice? Does the frame end at mid-thigh, with no boots or floor? The face should read as stylised fantasy, not a photo-real person in costume.
 
 ---
 
@@ -163,7 +163,7 @@ JSON shape of the body:
 }
 ```
 
-Judge: three full-body views (front, right side, back) of the same person and gear as the master, on mid-grey, even light, no labels, no mid-thigh crop, no change of face or kit.
+Judge: three full-body views (front, right side, back) of the same person and gear as the master, on mid-grey, even light, no labels, no mid-thigh crop, no change of face or kit. The face should stay stylised fantasy, not become photo-real.
 
 ---
 
