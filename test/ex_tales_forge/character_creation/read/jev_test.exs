@@ -73,23 +73,25 @@ defmodule TalesForge.CharacterCreation.Read.JevTest do
     assert ReadJev.read(%{line: "a miner", canon: canon, missing: ["origin"]}, []) == []
   end
 
-  test "a failed read stores its status and the start of the body, never the key or a header",
+  test "a failed 422 that echoes the player's line stores and logs only status and type",
        %{canon: canon} do
     key = "ts-live-SECRET-0123456789abcdef"
+    line = "I was a miner in the north camp, and I kept a secret note about the heirloom"
 
     Application.put_env(:jev, :endpoints,
       intent: [base_url: "https://api.typesafe.ai", api_key: key, model: "jev-1.13.0"]
     )
 
-    # A server that echoes the request's credentials back in its error body.
+    # A 422 can echo the player's line, and a bad server may echo the key too.
     Req.Test.stub(Jev.HTTP, fn conn ->
       [auth] = Plug.Conn.get_req_header(conn, "authorization")
 
       body =
         JSON.encode!(%{
-          "detail" => "Cannot authenticate. Got Authorization: #{auth}",
-          "key" => key,
-          "pad" => String.duplicate("x", 400)
+          "detail" => "could not parse action: #{line}",
+          "input" => line,
+          "authorization" => auth,
+          "key" => key
         })
 
       Plug.Conn.send_resp(conn, 422, body)
@@ -97,24 +99,27 @@ defmodule TalesForge.CharacterCreation.Read.JevTest do
 
     log =
       capture_log(fn ->
-        assert ReadJev.read(%{line: "a miner", canon: canon, missing: ["origin"]}, []) == []
+        assert ReadJev.read(%{line: line, canon: canon, missing: ["origin"]}, []) == []
       end)
 
     row = Repo.get_by!(AICall, purpose: "creation_read")
     assert row.status == "error"
-    assert %{"error_type" => "http_error", "error" => "status 422: " <> _ = error} = row.meta
-    assert String.length(error) <= 200
+    assert row.meta == %{"error_type" => "http_error", "error" => "status 422"}
 
     stored = JSON.encode!(row.meta)
+    refute stored =~ line
+    refute stored =~ "heirloom"
+    refute stored =~ "could not parse"
     refute stored =~ key
     refute stored =~ "SECRET"
     refute stored =~ ~r/bearer/i
     refute stored =~ ~r/authorization/i
 
-    # The log line has the type and the status, no body, header or key.
     assert log =~ "error_type=http_error status=422"
+    refute log =~ line
+    refute log =~ "heirloom"
+    refute log =~ "could not parse"
     refute log =~ key
-    refute log =~ "Cannot authenticate"
     refute log =~ ~r/authorization|bearer/i
   end
 

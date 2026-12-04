@@ -198,13 +198,14 @@ defmodule TalesForge.IntentJevTest do
       assert meta["path"] == "fallback"
       assert meta["reason"] == "server_error"
 
-      # The Jev row keeps why it failed (status and body start, no headers).
+      # The Jev row keeps why it failed (status and type only, no body).
       jev =
         Repo.one!(
           from c in AICall, where: c.game_session_id == ^session.id and c.call_type == "jev"
         )
 
-      assert %{"error_type" => "server_error", "error" => "status 529: " <> _} = jev.meta
+      assert jev.meta == %{"error_type" => "server_error", "error" => "status 529"}
+      refute JSON.encode!(jev.meta) =~ "overloaded"
       refute JSON.encode!(jev.meta) =~ "test-key"
     end
 
@@ -341,6 +342,43 @@ defmodule TalesForge.IntentJevTest do
         assert log =~ "[warning]"
         assert log =~ "error_type=#{type} status=#{status}"
         refute log =~ "[error]"
+        refute log =~ "nope"
+      end
+    end
+
+    test "fallback: a 422 that echoes the player's line stores and logs only status and type" do
+      with_key()
+      line = "I slip the innkeeper a secret note about the heirloom"
+
+      Req.Test.stub(Jev.HTTP, fn conn ->
+        Plug.Conn.send_resp(
+          conn,
+          422,
+          JSON.encode!(%{
+            "detail" => "could not parse action: #{line}",
+            "input" => line
+          })
+        )
+      end)
+
+      session = session("on")
+      log = play(session, line)
+
+      assert %{"path" => "fallback", "reason" => "http_error"} = intent_row(session.id).meta
+      assert [jev] = jev_rows(session.id)
+      assert jev.meta == %{"error_type" => "http_error", "error" => "status 422"}
+
+      jev_lines =
+        log
+        |> String.split("
+")
+        |> Enum.filter(&(&1 =~ "jev failed" or &1 =~ "jev setup fault"))
+
+      for text <- [JSON.encode!(jev.meta) | jev_lines] do
+        refute text =~ line
+        refute text =~ "heirloom"
+        refute text =~ "secret note"
+        refute text =~ "could not parse"
       end
     end
 

@@ -20,18 +20,15 @@ defmodule TalesForge.IntentJev.Failure do
   the headers or the key, opens the breaker on `:auth`, and returns the type
   with the `ai_calls.meta` of the row.
 
-  The meta is `%{"error_type" => type, "error" => text}`: `text` is the HTTP
-  status and the first 200 characters of the body (`"status 422: {...}"`), or
-  the exception's message, with an `Authorization` value, a `Bearer` token or
-  the configured key cut out. For `:auth` it is the status alone, since a
-  server that rejects a key is the one that may echo it back.
+  The meta is only `error_type` and, when the call had an HTTP status,
+  `error` as `"status 422"`. A 422 can echo the player's line, so the body,
+  the headers, the exception message and the key are never stored or logged.
   """
 
   require Logger
 
   alias TalesForge.IntentJev.Breaker
 
-  @limit 200
   @setup_faults [:auth, :no_key]
 
   @type type ::
@@ -77,25 +74,26 @@ defmodule TalesForge.IntentJev.Failure do
   end
 
   @doc ~S"""
-  The `ai_calls.meta` of a failed Jev call.
+  The `ai_calls.meta` of a failed Jev call: the type, and the status when there
+  is one. Never the body.
 
-      iex> TalesForge.IntentJev.Failure.meta(%Jev.Error{status: 422, body: %{"detail" => "bad"}})
-      %{"error_type" => "http_error", "error" => ~s(status 422: {"detail":"bad"})}
+      iex> TalesForge.IntentJev.Failure.meta(%Jev.Error{status: 422, body: %{"detail" => "I slip the innkeeper a note"}})
+      %{"error_type" => "http_error", "error" => "status 422"}
       iex> TalesForge.IntentJev.Failure.meta(%Jev.Error{status: 401, body: %{"detail" => "bad key"}})
       %{"error_type" => "auth", "error" => "status 401"}
+      iex> TalesForge.IntentJev.Failure.meta(%{reason: :timeout})
+      %{"error_type" => "timeout"}
   """
   @spec meta(term()) :: %{String.t() => String.t()}
   def meta(error), do: meta(error, classify(error))
 
-  defp meta(error, :auth) do
-    %{"error_type" => "auth", "error" => "status #{status(error)}"}
-  end
-
   defp meta(error, type) do
-    %{
-      "error_type" => Atom.to_string(type),
-      "error" => error |> text() |> redact() |> String.slice(0, @limit)
-    }
+    base = %{"error_type" => Atom.to_string(type)}
+
+    case status(error) do
+      nil -> base
+      status -> Map.put(base, "error", "status #{status}")
+    end
   end
 
   # A setup fault is an error, once per cooldown: the breaker opens on it, and
@@ -120,34 +118,4 @@ defmodule TalesForge.IntentJev.Failure do
 
   defp status(%{status: status}) when is_integer(status), do: status
   defp status(_error), do: nil
-
-  defp text(%Jev.Error{status: status, body: body}), do: "status #{status}: #{body_text(body)}"
-  defp text(%{__exception__: true} = e), do: "#{inspect(e.__struct__)}: #{Exception.message(e)}"
-  defp text(%{reason: reason}), do: "reason: #{inspect(reason)}"
-  defp text(other), do: inspect(other, limit: 20, printable_limit: @limit)
-
-  defp body_text(nil), do: ""
-  defp body_text(body) when is_binary(body), do: body
-  defp body_text(body), do: JSON.encode!(body)
-
-  defp redact(text) do
-    text
-    |> String.replace(~r/authorization["']?\s*[:=]\s*["']?[^"',}\s]*(\s+[^"',}\s]+)?/i, "[auth]")
-    |> String.replace(~r/bearer\s+[^"',}\s]+/i, "[auth]")
-    |> cut_keys()
-  end
-
-  defp cut_keys(text) do
-    for key <- keys(), byte_size(key) >= 8, reduce: text do
-      acc -> String.replace(acc, key, "[key]")
-    end
-  end
-
-  defp keys do
-    [
-      Application.get_env(:jev, :endpoints, [])[:intent][:api_key],
-      Application.get_env(:jev, :api_key)
-    ]
-    |> Enum.filter(&is_binary/1)
-  end
 end
