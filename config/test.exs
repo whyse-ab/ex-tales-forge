@@ -99,9 +99,6 @@ config :ex_tales_forge, :workflow_client_req_options,
 # Character memory compression (TalesForge.GameCharacter.Compression) runs inline.
 config :ex_tales_forge, :character_memory_compress, :sync
 
-# The old creation form's route (until slice 4 deletes it): dev and test only, never prod.
-config :ex_tales_forge, classic_creation_routes: true
-
 # The creation GM in tests is the canned stub: no model call, whatever keys are set.
 config :ex_tales_forge,
        :creation_gm_adapter,

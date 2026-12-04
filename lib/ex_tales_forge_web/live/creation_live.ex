@@ -36,7 +36,7 @@ defmodule TalesForgeWeb.CreationLive do
 
   alias TalesForge.Game.Adventures
   alias TalesForgeWeb.CreationFoot
-  alias TalesForgeWeb.CreationLive.{Beginning, Edits, Page, Talk, Tweaks}
+  alias TalesForgeWeb.CreationLive.{Beginning, Edits, Page, Struck, Talk, Tweaks}
   alias TalesForgeWeb.{CreationMargin, CreationPage}
   alias TalesForgeWeb.CreationPrologue
   alias TalesForgeWeb.CreationResume
@@ -51,7 +51,7 @@ defmodule TalesForgeWeb.CreationLive do
     case Adventures.fetch(id) do
       {:ok, %Adventures{} = adventure} ->
         case Page.init(socket, adventure, params["draft_id"]) do
-          {:ok, socket} -> {:ok, Talk.resume(socket)}
+          {:ok, socket} -> {:ok, socket |> Struck.clear() |> Talk.resume()}
           :error -> raise DraftNotFound
         end
 
@@ -119,6 +119,8 @@ defmodule TalesForgeWeb.CreationLive do
       <div class="ms-creation-page">
         <CreationPage.page
           parts={@draft.parts}
+          declined={@draft.declined}
+          struck={@struck}
           canon={@canon}
           talk={@conversation}
           editing={@editing}

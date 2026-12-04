@@ -181,7 +181,7 @@ def unsaved(p, browser, device, name):
         os.remove(RIVAL)
     ctx, page = start(p, browser, device)
     wait_gm(page, say(page, "Hello there."))
-    wait_gm(page, say(page, "I am Kit Vale, a human thief who worked the mines."))
+    wait_gm(page, say(page, "I am Kit Vale, a human thief, once a miner."))
     other = browser.new_context(**device)
     other.add_cookies([{"name": "_ex_tales_forge_key", "value": cookie, "url": base}])
     win = other.new_page()
@@ -219,6 +219,61 @@ def unsaved(p, browser, device, name):
     check(f"{name} sends once the other window stops", TYPED in " ".join(r["turns"]) and r["line_value"] == "", r)
     ctx.close()
 
+CHIPS = """
+() => {
+  const q = (s) => [...document.querySelectorAll(s)];
+  const heights = q('.ms-part .ms-chip').map(b => Math.round(b.getBoundingClientRect().height));
+  const struck = q('.ms-part-struck').map(n => ({id: n.id, text: n.innerText.trim(),
+    line: getComputedStyle(n.querySelector('s')).textDecorationLine}));
+  return {
+    people: q('#part-people .ms-chip').length, class: q('#part-class .ms-chip').length,
+    origin: q('#part-origin .ms-chip').length, min_height: heights.length ? Math.min(...heights) : null,
+    struck, origin_value: (document.getElementById('part-origin-value') || {}).innerText,
+    page_w: document.documentElement.scrollWidth,
+  };
+}
+"""
+
+def tap(page, sel):
+    # Into the middle of the page, clear of the pinned foot.
+    page.evaluate(f"document.querySelector('{sel}').scrollIntoView({{block: 'center'}})")
+    time.sleep(0.2)
+    page.click(sel)
+
+def chips(p, browser, device, name):
+    # Slice 7 item 7: canon chips set the people, calling and past; item 6: a
+    # blank save clears a part, and the old value is struck through until the
+    # GM's next line.
+    ctx, page = start(p, browser, device)
+    wait_gm(page, say(page, "Hello there."))
+    page.evaluate("document.getElementById('part-people').scrollIntoView({block: 'start'})")
+    time.sleep(0.3)
+    r = page.evaluate(CHIPS); report[f"{name}-chips"] = r; shot(page, f"{name}-chips")
+    check(f"{name} chips", [r["people"], r["class"], r["origin"]] == [6, 7, 12], r)
+    check(f"{name} 44px chips", (r["min_height"] or 0) >= 44, r["min_height"])
+    check(f"{name} chips no sideways scroll", r["page_w"] <= page.viewport_size["width"], r["page_w"])
+    tap(page, "#part-people-chip-dwarf")
+    page.wait_for_function("document.getElementById('part-people-value').innerText.includes('Dwarf')", timeout=5000)
+    tap(page, "#part-class-chip-none")
+    page.wait_for_selector("#part-origin-chip-miner")
+    tap(page, "#part-origin-chip-miner")
+    page.wait_for_function("document.getElementById('part-origin-value').innerText.includes('Miner')", timeout=5000)
+    tap(page, "#part-origin-change")
+    page.select_option("#part-origin-form select", "")
+    tap(page, "#part-origin-form button[type=submit]")
+    page.wait_for_selector("#part-origin-struck", timeout=5000)
+    page.evaluate("document.getElementById('part-people').scrollIntoView({block: 'start'})")
+    time.sleep(0.3)
+    r = page.evaluate(CHIPS); report[f"{name}-struck"] = r; shot(page, f"{name}-struck")
+    check(f"{name} chips gone once set", [r["people"], r["class"]] == [0, 0], r)
+    check(f"{name} cleared past", "Not yet set" in (r["origin_value"] or "") and r["origin"] == 12, r)
+    # The text holds a screen-reader "Was:" before the value.
+    check(f"{name} struck through", [(x["id"], x["text"].endswith("Miner"), x["line"]) for x in r["struck"]] == [("part-origin-struck", True, "line-through")], r["struck"])
+    wait_gm(page, say(page, "I hum while I work."))
+    r = page.evaluate(CHIPS); report[f"{name}-after-gm"] = r
+    check(f"{name} struck until the GM's next line", r["struck"] == [], r["struck"])
+    ctx.close()
+
 with sync_playwright() as p:
     browser = p.webkit.launch()
 
@@ -249,7 +304,7 @@ with sync_playwright() as p:
     page.set_viewport_size({"width": 390, "height": 844})
 
     # A line while the GM is thinking is queued, shown, then processed.
-    say(page, "I am Kit Vale, a human thief who worked the mines.")
+    say(page, "I am Kit Vale, a human thief, once a miner.")
     time.sleep(0.3)
     queued = False
     try:
@@ -309,7 +364,7 @@ with sync_playwright() as p:
     # Disconnect while a line is pending: the line survives the reconnect and is answered.
     ctx, page = start(p, browser, phone)
     wait_gm(page, say(page, "Hello there."))
-    say(page, "I am Kit Vale, a human thief who worked the mines.")
+    say(page, "I am Kit Vale, a human thief, once a miner.")
     time.sleep(0.2)
     try:
         page.fill("#creation-line", "Pending line.", timeout=1000)
@@ -330,6 +385,7 @@ with sync_playwright() as p:
     ctx.close()
 
     unsaved(p, browser, phone, "phone-unsaved")
+    chips(p, browser, phone, "phone")
 
     # Laptop, 1280x800.
     ctx, page = start(p, browser, {"viewport": {"width": 1280, "height": 800}})
@@ -340,12 +396,13 @@ with sync_playwright() as p:
     check("laptop begin", r["begin"] == "ok", r["begin"])
     check("laptop gm once", r["gm_line_shown"] == 1, r["gm_line_shown"])
     check("laptop overlaps", not r["overlaps"], r["overlaps"])
-    wait_gm(page, say(page, "I am Kit Vale, a human thief who worked the mines."))
+    wait_gm(page, say(page, "I am Kit Vale, a human thief, once a miner."))
     max_str(page)
     wait_gm(page, say(page, "I am very strong."))
     parked(page, "laptop-parked")
     ctx.close()
     unsaved(p, browser, {"viewport": {"width": 1280, "height": 800}}, "laptop-unsaved")
+    chips(p, browser, {"viewport": {"width": 1280, "height": 800}}, "laptop")
     browser.close()
 
 report["failures"] = failures

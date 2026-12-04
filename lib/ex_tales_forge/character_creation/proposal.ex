@@ -3,19 +3,21 @@ defmodule TalesForge.CharacterCreation.Proposal do
   One reply of the creation GM (`priv/prompts/creation_gm/`, purpose
   `creation_gm`), checked by Elixir before anything reaches the player.
 
-  The GM sends prose (`say`) and may fill parts that are still empty, never
-  game numbers. There is no move: nothing in a reply gates the page. `parse/2`
-  takes the decoded reply (string keys):
+  The GM sends prose (`say`) and may fill text parts that are still empty,
+  never game numbers and never the people, class or origin (the player sets
+  those: a line, an edit or a canon chip). There is no move: nothing in a
+  reply gates the page. `parse/2` takes the decoded reply (string keys):
 
       %{"say" => "...",
-        "name" => "...", "people" => id, "class" => id, "origin" => id,
+        "name" => "...",
         "pronouns" => "he/him" | "she/her" | "they/them", "paragraph" => "the tale so far",
         "appearance" => "...", "personality" => "...",
         "str" => "strong" | "weak", ..., "openness" => "higher" | "lower", ...}
 
   and returns `{:ok, %Proposal{}}` or `{:error, reason}`. It rejects a reply
-  with a number anywhere, a key it does not know (a `move` is one) and an id
-  that is not in the adventure's `TalesForge.Game.WorldCanon`. What a reply
+  with a number anywhere and a key it does not know (a `move` is one). A
+  stray `people`, `class` or `origin` is dropped and logged by key name
+  only, and the rest of the reply is kept. What a reply
   holds is written as GM parts (`TalesForge.CharacterCreation.Parts`), which
   never replace a part the player set. The stat and OCEAN words
   are `TalesForge.CharacterCreation.Leanings` (an unknown word is refused; more
@@ -23,24 +25,18 @@ defmodule TalesForge.CharacterCreation.Proposal do
   turns the parts' ids and leanings into stats, skills and OCEAN.
   """
 
+  require Logger
+
   alias TalesForge.CharacterCreation.Conversation.Prompt.Recent
   alias TalesForge.CharacterCreation.{Cues, Leanings, Pronouns}
   alias TalesForge.Game.WorldCanon
 
-  @keys ~w(say name pronouns people class origin paragraph appearance personality) ++
-          Leanings.keys()
+  @keys ~w(say name pronouns paragraph appearance personality) ++ Leanings.keys()
+  @stray ~w(people class origin)
   @max_text 1200
-  @kinds [
-    {"people", :peoples, :people_id},
-    {"class", :classes, :class_id},
-    {"origin", :origins, :origin_id}
-  ]
 
   defstruct say: "",
             name: nil,
-            people_id: nil,
-            class_id: nil,
-            origin_id: nil,
             pronouns: nil,
             paragraph: nil,
             appearance: nil,
@@ -55,14 +51,10 @@ defmodule TalesForge.CharacterCreation.Proposal do
           | :bad_leaning
           | {:numeric_key, String.t()}
           | {:unknown_key, String.t()}
-          | {:unknown_id, String.t(), term()}
 
   @type t :: %__MODULE__{
           say: String.t(),
           name: String.t() | nil,
-          people_id: String.t() | nil,
-          class_id: String.t() | nil,
-          origin_id: String.t() | nil,
           pronouns: String.t() | nil,
           paragraph: String.t() | nil,
           appearance: String.t() | nil,
@@ -72,11 +64,12 @@ defmodule TalesForge.CharacterCreation.Proposal do
 
   @doc "Checks a decoded GM reply against the canon."
   @spec parse(term(), WorldCanon.t()) :: {:ok, t()} | {:error, reason()}
-  def parse(raw, %WorldCanon{} = canon) when is_map(raw) do
+  def parse(raw, %WorldCanon{}) when is_map(raw) do
+    raw = drop_stray(raw)
+
     with :ok <- keys(raw),
          {:ok, proposal} <- start(raw),
          {:ok, proposal} <- texts(proposal, raw),
-         {:ok, proposal} <- ids(proposal, raw, canon),
          {:ok, leanings} <- Leanings.parse(raw) do
       {:ok, %{proposal | leanings: leanings}}
     end
@@ -88,11 +81,22 @@ defmodule TalesForge.CharacterCreation.Proposal do
   @spec reason_tag(term()) :: String.t()
   def reason_tag({:numeric_key, key}), do: "numeric_key:#{key}"
   def reason_tag({:unknown_key, key}), do: "unknown_key:#{key}"
-  def reason_tag({:unknown_id, kind, _id}), do: "unknown_id:#{kind}"
   def reason_tag({:adapter_error, {:spend_cap, kind}}), do: "spend_cap:#{kind}"
   def reason_tag({:adapter_error, _reason}), do: "adapter_error"
   def reason_tag(reason) when is_atom(reason), do: Atom.to_string(reason)
   def reason_tag(_other), do: "unknown"
+
+  # people, class and origin are no longer in the schema: drop them so a
+  # model that still sends them does not cost a retry. Log only the key names.
+  defp drop_stray(raw) do
+    dropped = for key <- @stray, Map.has_key?(raw, key), do: key
+
+    if dropped != [] do
+      Logger.warning("creation_gm dropped keys=#{Enum.join(dropped, ",")}")
+    end
+
+    Map.drop(raw, @stray)
+  end
 
   # A number anywhere in the reply (the GM must not send numbers), or a key
   # that is not in the schema.
@@ -151,22 +155,4 @@ defmodule TalesForge.CharacterCreation.Proposal do
   end
 
   defp text(_value), do: {:error, :bad_text}
-
-  defp ids(proposal, raw, canon) do
-    Enum.reduce_while(@kinds, {:ok, proposal}, fn {key, list, field}, {:ok, acc} ->
-      case id(raw[key], key, Map.fetch!(canon, list)) do
-        {:ok, value} -> {:cont, {:ok, Map.put(acc, field, value)}}
-        error -> {:halt, error}
-      end
-    end)
-  end
-
-  defp id(nil, _kind, _entries), do: {:ok, nil}
-  defp id("", _kind, _entries), do: {:ok, nil}
-
-  defp id(value, kind, entries) do
-    if is_binary(value) and Enum.any?(entries, &(&1.id == value)),
-      do: {:ok, value},
-      else: {:error, {:unknown_id, kind, value}}
-  end
 end

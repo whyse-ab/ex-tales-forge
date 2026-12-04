@@ -70,7 +70,8 @@ defmodule TalesForge.CharacterCreation.Conversation do
   @doc """
   Like `answer/2`, and also the GM's validated reply (`nil` after an apology
   or a rest), so the caller can write its parts. Option `:parts`: the parts
-  set so far (`TalesForge.CharacterCreation.Parts`), for the table note.
+  set so far (`TalesForge.CharacterCreation.Parts`), and option `:declined`
+  (`TalesForge.CharacterCreation.Declined`), for the table note.
   """
   @spec reply(t(), keyword()) :: {t(), Proposal.t() | nil}
   def reply(%__MODULE__{} = conversation, opts) do
@@ -81,7 +82,8 @@ defmodule TalesForge.CharacterCreation.Conversation do
       draft_id: opts[:draft_id],
       canon: canon,
       turns: conversation.turns,
-      parts: opts[:parts] || %{}
+      parts: opts[:parts] || %{},
+      declined: opts[:declined] || %{}
     }
 
     case attempt(Keyword.fetch!(opts, :adapter), request, @tries) do

@@ -7,7 +7,7 @@ defmodule TalesForge.CharacterDrafts do
   character" always starts a new one. The row is made on the first save
   (`save/3` with no id), never by a page visit, and each later save updates
   that row. Old drafts are kept; only the draft that begins a tale is deleted
-  (`delete/2`, by id).
+  (`claim/2`, by id and only over the stamp the page saw).
 
   Every read or write takes the `owner` as well as the id, so a player can
   never reach another player's draft. The id is also the key of the creation
@@ -65,8 +65,4 @@ defmodule TalesForge.CharacterDrafts do
   """
   @spec latest(String.t(), String.t()) :: {Ecto.UUID.t(), Draft.t()} | nil
   defdelegate latest(owner, adventure_id), to: Store
-
-  @doc "Deletes the row `id` of `owner`. Other rows are kept. No owner or no id: nothing to delete."
-  @spec delete(String.t() | nil, Ecto.UUID.t() | nil) :: :ok
-  defdelegate delete(owner, id), to: Store
 end

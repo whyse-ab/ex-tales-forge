@@ -31,7 +31,7 @@ defmodule TalesForge.Online do
   # admin LiveViews (`mix deploy.check_boundaries`).
   @pages %{
     "TalesForgeWeb.HomeLive" => "Game",
-    "TalesForgeWeb.CreateCharacterLive" => "Game",
+    "TalesForgeWeb.CreationLive" => "Game",
     "TalesForgeWeb.PlayLive" => "Game",
     "TalesForgeWeb.AdminLive.DashboardLive" => "Admin",
     "TalesForgeWeb.AdminLive.SessionLive.Index" => "Sessions",

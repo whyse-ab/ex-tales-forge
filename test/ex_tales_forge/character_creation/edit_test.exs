@@ -46,8 +46,20 @@ defmodule TalesForge.CharacterCreation.EditTest do
     assert String.length(Parts.value(d.parts, "pronouns")) == 40
   end
 
-  test "blank text, an unknown part and a leaning change nothing" do
-    assert Edit.put(draft(), "look", " \n ") == {:error, :empty}
+  test "blank text clears the part; a GM value cleared is declined" do
+    {:ok, d} = Edit.put(draft(), "origin", "miner")
+    {:ok, d} = Edit.put(d, "origin", " \n ")
+    refute Map.has_key?(d.parts, "origin")
+    assert d.declined == %{}
+
+    gm = %{draft() | parts: Parts.put_all(%{}, [{"look", "A green cloak.", nil}], {:gm, 1})}
+    {:ok, d} = Edit.put(gm, "look", "")
+    refute Map.has_key?(d.parts, "look")
+    assert d.declined == %{"look" => ["A green cloak."]}
+    assert Edit.put(draft(), "slip", "") == {:error, :unknown_part}
+  end
+
+  test "an unknown part, a leaning and a non-string change nothing" do
     assert Edit.put(draft(), "slip", "x") == {:error, :unknown_part}
     assert Edit.put(draft(), "str", "strong") == {:error, :unknown_part}
     assert Edit.put(draft(), "look", nil) == {:error, :empty}

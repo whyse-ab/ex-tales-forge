@@ -5,6 +5,8 @@ defmodule TalesForge.CreationGmLLMTest do
   """
   use TalesForge.DataCase, async: false
 
+  @core [{"people", "human", nil}, {"class", "none", nil}, {"origin", "miner", nil}]
+
   import ExUnit.CaptureLog
 
   alias TalesForge.AICalls
@@ -49,9 +51,6 @@ defmodule TalesForge.CreationGmLLMTest do
     %{
       "say" => "Then it is written. Shall I set it down?",
       "name" => "Senn",
-      "people" => "dwarf",
-      "class" => "warrior",
-      "origin" => "miner",
       "paragraph" => "Senn came off the west road with the dust of the seams on him."
     }
     |> Map.merge(overrides)
@@ -75,7 +74,7 @@ defmodule TalesForge.CreationGmLLMTest do
 
     {c, proposal} = Conversation.reply(conversation(), adapter: LLMAdapter, draft_id: draft)
 
-    assert proposal.people_id == "dwarf" and proposal.name == "Senn"
+    assert proposal.name == "Senn"
     assert List.last(c.turns) == {:gm, "Then it is written. Shall I set it down?"}
 
     assert_received {:request, request}
@@ -87,11 +86,12 @@ defmodule TalesForge.CreationGmLLMTest do
 
     assert Enum.sort(properties) ==
              Enum.sort(
-               ~w(appearance class name origin paragraph people personality pronouns say) ++
+               ~w(appearance name paragraph personality pronouns say) ++
                  ~w(str dex con int wis cha openness conscientiousness extraversion agreeableness neuroticism)
              )
 
     refute "swap" in properties or "lean" in properties
+    refute Enum.any?(~w(people class origin), &(&1 in properties))
 
     # The cues have the shape of the proven optional strings (name, paragraph, ...).
     props = format["schema"]["properties"]
@@ -171,7 +171,7 @@ defmodule TalesForge.CreationGmLLMTest do
   end
 
   test "two rejected replies give the fixed apology and keep the player's line", %{draft: draft} do
-    stub_replies([reply(%{"people" => "orc"}), reply(%{"class" => "bard"})])
+    stub_replies([reply(%{"move" => "settle"}), reply(%{"alternative" => "human"})])
 
     log =
       capture_log(fn ->
@@ -181,8 +181,8 @@ defmodule TalesForge.CreationGmLLMTest do
         )
       end)
 
-    assert log =~ "reason=unknown_id:people"
-    assert log =~ "reason=unknown_id:class"
+    assert log =~ "reason=unknown_key:move"
+    assert log =~ "reason=unknown_key:alternative"
     assert_received {:done, %Conversation{turns: turns}}
     assert {:player, "A dwarf miner. Call me Senn."} in turns
     assert {:gm, "The thread slipped" <> _} = List.last(turns)
@@ -349,9 +349,6 @@ defmodule TalesForge.CreationGmLLMTest do
           %{
             "say" => "Written.",
             "name" => "Senn",
-            "people" => "human",
-            "class" => "none",
-            "origin" => "miner",
             "appearance" => "A green cloak.",
             "paragraph" => "Senn came off the west road.",
             "str" => "strong",
@@ -363,7 +360,7 @@ defmodule TalesForge.CreationGmLLMTest do
       note =
         Prompt.note(
           %{}
-          |> Map.put(:parts, Parts.put_all(%{}, Parts.writes(proposal), :gm))
+          |> Map.put(:parts, Parts.put_all(%{}, @core ++ Parts.writes(proposal), :gm))
           |> Map.put(:canon, WorldCanon.load("tin_valley"))
         )
 
@@ -466,7 +463,7 @@ defmodule TalesForge.CreationGmLLMTest do
       refute note =~ "Already set: origin soldier. Do not ask"
     end
 
-    test "the system prompt has no line cap and no last-line accept rule" do
+    test "the system prompt has no line cap and no last-line rule" do
       prompt = system_text()
       refute prompt =~ "limited number of lines"
       refute prompt =~ "how many are left"
@@ -480,7 +477,7 @@ defmodule TalesForge.CreationGmLLMTest do
       {c, proposal} =
         Conversation.reply(conversation(), adapter: LLMAdapter, draft_id: Ecto.UUID.generate())
 
-      assert %Proposal{say: "Tell me more.", people_id: nil} = proposal
+      assert %Proposal{say: "Tell me more.", name: nil} = proposal
       assert {:gm, "Tell me more."} = List.last(c.turns)
     end
   end
@@ -498,15 +495,17 @@ defmodule TalesForge.CreationGmLLMTest do
     assert Parts.value(d.parts, "carry") == "Wary."
   end
 
-  test "a later live reply with null people keeps the people part", %{draft: draft} do
-    stub_replies([reply(%{}), reply(%{"people" => nil, "appearance" => "A green cloak."})])
+  test "live replies keep the people the player's line set", %{draft: draft} do
+    stub_replies([reply(%{}), reply(%{"appearance" => "A green cloak."})])
 
-    d = %{TalesForge.CharacterCreation.new("tin_valley") | conversation: conversation()}
+    {:ok, d} =
+      Turn.said(TalesForge.CharacterCreation.new("tin_valley"), "A dwarf miner. Call me Senn.")
+
     d = Turn.answer(d, adapter: LLMAdapter, draft_id: draft)
     {:ok, d} = Turn.said(d, "I wear a green cloak.")
     d = Turn.answer(d, adapter: LLMAdapter, draft_id: draft)
 
-    assert Parts.value(d.parts, "people") == "dwarf"
+    assert %{value: "dwarf", set_by: :player} = d.parts["people"]
     assert Parts.value(d.parts, "look") == "A green cloak."
 
     # The second request told the GM what the parts hold.

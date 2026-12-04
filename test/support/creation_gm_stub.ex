@@ -51,15 +51,12 @@ defmodule TalesForge.CreationGmStub do
   defp answer({:error, _} = error), do: error
   defp answer(reply), do: {:ok, reply}
 
-  @doc "A reply that fills every core part, for Tin Valley."
+  @doc "A reply that fills the name and the story (the GM never sets the people, class or origin)."
   def fill(overrides \\ %{}) do
     Map.merge(
       %{
         "say" => "Then it is written.",
         "name" => "Senn",
-        "people" => "human",
-        "class" => "none",
-        "origin" => "miner",
         "paragraph" => "Senn came off the west road with pine needles in his cloak."
       },
       overrides

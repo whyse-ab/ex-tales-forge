@@ -4,8 +4,8 @@ defmodule TalesForge.CharacterCreation.ConversationTest do
 
   import ExUnit.CaptureLog
 
-  alias TalesForge.CharacterCreation.{Conversation, Parts, Turn}
-  alias TalesForge.CharacterCreation.Conversation.StubAdapter
+  alias TalesForge.CharacterCreation.{Conversation, Edit, Parts, Turn}
+  alias TalesForge.CharacterCreation.Conversation.{Prompt, StubAdapter}
   alias TalesForge.CreationGmStub
 
   defp say!(conversation, text) do
@@ -70,7 +70,7 @@ defmodule TalesForge.CharacterCreation.ConversationTest do
 
     test "a rejected reply is tried once more, and each rejection is logged" do
       CreationGmStub.install([
-        CreationGmStub.fill(%{"people" => "dragon"}),
+        CreationGmStub.fill(%{"move" => "settle"}),
         CreationGmStub.say()
       ])
 
@@ -82,7 +82,7 @@ defmodule TalesForge.CharacterCreation.ConversationTest do
           assert List.last(answered.turns) == {:gm, "Where did you come from?"}
         end)
 
-      assert log =~ "creation_gm rejected reason=unknown_id:people draft=d-9 try=1"
+      assert log =~ "creation_gm rejected reason=unknown_key:move draft=d-9 try=1"
       refute log =~ "try=2"
     end
 
@@ -123,15 +123,14 @@ defmodule TalesForge.CharacterCreation.ConversationTest do
       assert {:player, "Hello"} in turns
     end
 
-    test "the stub asks once, then fills the parts, with ids from the player's words" do
+    test "the stub asks once, then fills the name and story, never a people, class or origin" do
       c = Conversation.new("tin_valley") |> say!("I am Senn, a dwarf who was a miner.")
-      {c, %{people_id: nil}} = Conversation.reply(c, adapter: StubAdapter)
+      {c, %{name: nil}} = Conversation.reply(c, adapter: StubAdapter)
       assert {:gm, "What name are you known by" <> _} = List.last(c.turns)
 
       {_c, proposal} = c |> say!("Off the west road.") |> Conversation.reply(adapter: StubAdapter)
-      assert proposal.people_id == "dwarf"
-      assert proposal.origin_id == "miner"
       assert proposal.name == "Senn"
+      assert proposal.paragraph =~ "Off the west road."
     end
 
     test "the stub gives the same reply for the same input" do
@@ -143,8 +142,8 @@ defmodule TalesForge.CharacterCreation.ConversationTest do
       request = %{turns: c.turns, canon: TalesForge.Game.WorldCanon.load("crossroads_ledger")}
       assert StubAdapter.propose(request) == StubAdapter.propose(request)
 
-      assert {:ok, %{"people" => "elf", "origin" => "scholar", "name" => "Sela"}} =
-               StubAdapter.propose(request)
+      assert {:ok, %{"name" => "Sela"} = reply} = StubAdapter.propose(request)
+      refute Enum.any?(~w(people class origin), &Map.has_key?(reply, &1))
     end
 
     test "the stub asks for a name instead of filling the parts without one" do
@@ -163,7 +162,10 @@ defmodule TalesForge.CharacterCreation.ConversationTest do
       CreationGmStub.install([CreationGmStub.fill(overrides)])
 
       {:ok, draft} =
-        Turn.said(TalesForge.CharacterCreation.new("tin_valley"), "I am Senn, a human.")
+        Turn.said(
+          TalesForge.CharacterCreation.new("tin_valley"),
+          "I am Senn, a human warrior, once a miner."
+        )
 
       Turn.answer(draft, adapter: CreationGmStub)
     end
@@ -204,7 +206,7 @@ defmodule TalesForge.CharacterCreation.ConversationTest do
       refute Map.has_key?(request, :turns_left)
     end
 
-    for key <- ~w(name people class origin paragraph) do
+    for key <- ~w(name paragraph) do
       test "a later GM fill with a null #{key} keeps the #{key} part" do
         d = set_draft()
         before = Parts.value(d.parts, unquote(key))
@@ -230,8 +232,8 @@ defmodule TalesForge.CharacterCreation.ConversationTest do
       assert {:gm, "Noted."} = List.last(after_detail.conversation.turns)
     end
 
-    test "a reply without the whole core is not refused: it writes what it holds" do
-      CreationGmStub.install([CreationGmStub.fill(%{"people" => nil})])
+    test "a reply on a line without the whole core is not refused: it writes what it holds" do
+      CreationGmStub.install([CreationGmStub.fill()])
       {:ok, d} = Turn.said(TalesForge.CharacterCreation.new("tin_valley"), "I am Senn.")
       d = Turn.answer(d, adapter: CreationGmStub)
 
@@ -249,16 +251,49 @@ defmodule TalesForge.CharacterCreation.ConversationTest do
     end
 
     test "a GM fill never replaces a part the player set" do
-      CreationGmStub.install([CreationGmStub.fill(%{"origin" => "soldier", "people" => "dwarf"})])
+      CreationGmStub.install([CreationGmStub.fill(%{"name" => "Brin"})])
 
       {:ok, d} =
-        Turn.said(TalesForge.CharacterCreation.new("tin_valley"), "I am Senn, an ex-miner.")
+        Turn.said(TalesForge.CharacterCreation.new("tin_valley"), "My name is Senn, an ex-miner.")
 
       d = Turn.answer(d, adapter: CreationGmStub)
 
       assert Parts.value(d.parts, "origin") == "miner"
       assert d.parts["origin"].set_by == :player
-      assert Parts.value(d.parts, "people") == "dwarf" and d.parts["people"].set_by == :gm
+      assert %{value: "Senn", set_by: :player} = d.parts["name"]
+    end
+
+    test "a GM value the player replaced is declined: the GM never writes it again" do
+      d = set_draft()
+      assert d.parts["name"].set_by == :gm
+      {:ok, d} = Edit.put(d, "name", "Brin")
+      assert d.declined == %{"name" => ["Senn"]}
+
+      {:ok, d} = Edit.put(d, "name", "")
+      refute Map.has_key?(d.parts, "name")
+      flush_requests()
+      d = later(d, CreationGmStub.fill())
+      assert Parts.value(d.parts, "name") == nil
+      assert_received {:creation_gm_request, %{declined: %{"name" => ["Senn"]}} = request}
+
+      assert Prompt.note(request) =~
+               ~s{Declined by the player (never send these again): name "Senn".}
+
+      d = later(d, CreationGmStub.fill(%{"name" => "Tam"}))
+      assert %{value: "Tam", set_by: :gm} = d.parts["name"]
+    end
+
+    defp flush_requests do
+      receive do
+        {:creation_gm_request, _} -> flush_requests()
+      after
+        0 -> :ok
+      end
+    end
+
+    test "a GM that changes its own value declines nothing" do
+      d = later(set_draft(), CreationGmStub.fill(%{"name" => "Tam"}))
+      assert Parts.value(d.parts, "name") == "Tam" and d.declined == %{}
     end
   end
 

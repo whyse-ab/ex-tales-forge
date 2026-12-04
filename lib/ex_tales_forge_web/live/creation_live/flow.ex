@@ -28,6 +28,7 @@ defmodule TalesForgeWeb.CreationLive.Flow do
     socket
     |> assign(:thinking, true)
     |> assign(:asked, length(draft.conversation.turns))
+    |> assign(:asked_parts, draft.parts)
     |> start_async(:gm, fn -> Turn.answer(draft, opts) end)
   end
 

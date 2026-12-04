@@ -12,7 +12,7 @@ defmodule TalesForge.CharacterCreation.Turn do
      one the player set.
   """
 
-  alias TalesForge.CharacterCreation.{Conversation, Draft, Parts, Read}
+  alias TalesForge.CharacterCreation.{Conversation, Declined, Draft, Parts, Read}
   alias TalesForge.Game.WorldCanon
 
   @doc "The draft with the player's `line` stored and its parts written, or the reason it was not."
@@ -34,7 +34,9 @@ defmodule TalesForge.CharacterCreation.Turn do
     talk = draft.conversation
     ask = %{line: last_line(talk), canon: canon, missing: Parts.missing_core(draft.parts)}
     draft = write(draft, Read.jev(ask, opts), :player)
-    {answered, proposal} = Conversation.reply(talk, Keyword.put(opts, :parts, draft.parts))
+
+    {answered, proposal} =
+      Conversation.reply(talk, opts ++ [parts: draft.parts, declined: draft.declined])
 
     write(
       %{draft | conversation: answered},
@@ -44,10 +46,7 @@ defmodule TalesForge.CharacterCreation.Turn do
   end
 
   defp write(draft, writes, by),
-    do: %{
-      draft
-      | parts: Parts.put_all(draft.parts, writes, {by, draft.conversation.player_turns})
-    }
+    do: Declined.put_all(draft, writes, {by, draft.conversation.player_turns})
 
   defp last_line(talk) do
     Enum.find_value(Enum.reverse(talk.turns), "", fn

@@ -11,7 +11,6 @@ defmodule TalesForgeWeb.CreationLiveTest do
   alias TalesForge.CharacterDrafts.StoredDraft
   alias TalesForge.CreationGmStub
   alias TalesForge.Repo
-  alias TalesForgeWeb.CreateCharacterLive
   alias TalesForgeWeb.CreationLive
 
   @path "/new/tin_valley"
@@ -104,7 +103,7 @@ defmodule TalesForgeWeb.CreationLiveTest do
     test "a GM fill shows the paragraph and keeps the quill open", %{conn: conn} do
       CreationGmStub.install([CreationGmStub.fill()])
       view = talk(conn)
-      say(view, "Senn, a miner.")
+      say(view, "Senn, a human warrior, a miner.")
 
       assert has_element?(view, "#part-story-value", "Senn came off the west road")
       assert has_element?(view, "#creation-begin:not([disabled])")
@@ -133,12 +132,12 @@ defmodule TalesForgeWeb.CreationLiveTest do
     end
 
     test "two bad replies give the apology and the player's line stays", %{conn: conn} do
-      CreationGmStub.install([CreationGmStub.fill(%{"people" => "dragon"}), %{"say" => "  "}])
+      CreationGmStub.install([CreationGmStub.fill(%{"move" => "settle"}), %{"say" => "  "}])
       view = talk(conn)
 
       log = capture_log(fn -> say(view, "A dragon.") end)
 
-      assert log =~ "reason=unknown_id:people"
+      assert log =~ "reason=unknown_key:move"
       assert log =~ "reason=missing_say"
       assert has_element?(view, ~s([data-ms-role="player"]), "A dragon.")
       assert has_element?(view, ~s([data-ms-role="gm"]), "The thread slipped")
@@ -306,38 +305,24 @@ defmodule TalesForgeWeb.CreationLiveTest do
   end
 
   describe "the routes" do
-    test "/new/:adventure is the new conversation; the old form is the dev route" do
+    test "/new/:adventure is the new conversation; the old step-by-step form is gone" do
       assert %{phoenix_live_view: {CreationLive, _, _, _}} =
                Phoenix.Router.route_info(TalesForgeWeb.Router, "GET", "/new/tin_valley", "")
 
       assert %{phoenix_live_view: {CreationLive, _, _, _}, path_params: %{"draft_id" => "d1"}} =
                Phoenix.Router.route_info(TalesForgeWeb.Router, "GET", "/new/tin_valley/d1", "")
 
-      assert %{phoenix_live_view: {CreateCharacterLive, _, _, _}} =
+      refute Code.ensure_loaded?(Module.concat(TalesForgeWeb, "CreateCharacterLive"))
+
+      refute match?(
+               %{phoenix_live_view: _},
                Phoenix.Router.route_info(
                  TalesForgeWeb.Router,
                  "GET",
                  "/dev/classic/new/tin_valley",
                  ""
                )
-    end
-
-    test "the old form's route is compiled only where config turns it on (dev and test)" do
-      root = Path.expand("../..", __DIR__)
-
-      configs =
-        for file <- Path.wildcard(Path.join(root, "config/*.exs")),
-            File.read!(file) =~ "classic_creation_routes",
-            do: Path.basename(file)
-
-      assert Enum.sort(configs) == ["dev.exs", "test.exs"]
-
-      router = File.read!(Path.join(root, "lib/ex_tales_forge_web/router.ex"))
-
-      assert router =~
-               "if Application.compile_env(:ex_tales_forge, :classic_creation_routes, false) do"
-
-      refute router =~ "creation_preview_routes"
+             )
     end
   end
 end

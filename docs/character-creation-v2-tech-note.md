@@ -2,6 +2,20 @@
 
 Bobby, 2026-12-03 (Stockholm). **Diagnosis from code only, no changes.** Fredrik's Mac was offline, so no prod data was read (see "What the logs would confirm"). Code read: `origin/main` at 32d0a44b, which includes #725 and #726. Slick's v2 is docs PR #727 (head 85c8940), direction A.
 
+## Where it stands now (slice 7, 2026-12-04)
+
+Sections 1–8 below are the diagnosis of 2026-12-03, kept as the record of why the page was rebuilt. The slip, `Agreed.merge`, the `accept` move and the turn cap they describe are all gone. Today:
+
+- **Parts are the only state.** `TalesForge.CharacterCreation.Parts` holds each part with who set it (`:player`, `:tweak`, `:gm`), the player's words and the turn. `Parts.put/3` writes the parts map; a draft is written through `Declined.put_all/3`. A GM write never replaces a part the player or a tweak set. Old stored drafts are brought up to date on read (`Parts.Stored`), with no migration.
+- **The player sets the people, class and origin.** The line is read first, for free (`Read.Aliases`), then by Jev for what is still missing (`Read.Jev`), or the player taps a canon chip or picks from the list. The GM never sends them: they are not in the reply schema, and `Proposal` rejects them as unknown keys. The GM writes prose (`say`, story, look, carry), the name and pronouns when empty, and the stat and OCEAN leanings.
+- **Declined values.** When the player replaces or clears a GM value, it goes on `Draft.declined` (`Declined`, the last five per part). The GM's writes of a declined value are dropped, the table note lists them, and the chips never offer them.
+- **Editing in place.** Every part can be changed; a blank save clears it. The old value stays struck through until the GM's next line (no timer).
+- **Net tweaks.** `Draft.adjustments` is the net per-stat and per-scale offset (`Adjustments.Net`); a tweak that no longer fits is parked with its reason, not lost.
+- **Saves are compare-and-set** on the row's `updated_at` (`CharacterDrafts.put/3`), redone on the newer row up to twice; when that still fails the player's words go back where they typed them. Begin claims the row the same way (`CharacterDrafts.claim/2`), inside the session transaction, so a stale page makes no session. There is no unguarded delete.
+- **Begin** needs a name, people, class and origin, and only the player ends the talk.
+
+Next: fill-on-Begin (Elixir defaults, then one short GM call for blank text parts) is its own PR. The plan is `creation-slice7-plan.md` (Bobby's workspace), items 1–7.
+
 ## 1. Recommendation, and the root cause
 
 **Recommended shape (C): Elixir owns the character as a map of parts, and a cheap typed read of the player's line fills it before the GM speaks.**

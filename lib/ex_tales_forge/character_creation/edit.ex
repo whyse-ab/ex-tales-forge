@@ -1,8 +1,8 @@
 defmodule TalesForge.CharacterCreation.Edit do
   @moduledoc """
   The player's in-place edit of one part on the creation page. It writes
-  through `TalesForge.CharacterCreation.Parts.put/3`, the only writer, as the
-  player, so a GM reply never replaces it later.
+  the draft through `TalesForge.CharacterCreation.Declined.put_all/3`, as
+  the player, so a GM reply never replaces it later.
 
   * Text parts are put on one line (line breaks and control characters become
     one space, `Conversation.Prompt.Recent.flat/1`), trimmed and cut: the name
@@ -10,11 +10,13 @@ defmodule TalesForge.CharacterCreation.Edit do
     characters. The text is the part and its words.
   * The people, class and origin take a canon id from the adventure's lists
     (`TalesForge.Game.WorldCanon`); the words are its label.
-  * Blank text changes nothing.
+  * Blank text clears the part, so the GM may fill it again (`Parts.put/3`).
+  * A GM value the player replaces or clears is declined
+    (`TalesForge.CharacterCreation.Declined`).
   """
 
   alias TalesForge.CharacterCreation.Conversation.Prompt.Recent
-  alias TalesForge.CharacterCreation.{Draft, Parts, Pronouns}
+  alias TalesForge.CharacterCreation.{Declined, Draft, Pronouns}
   alias TalesForge.Game.WorldCanon
 
   @texts %{"name" => 40, "look" => 300, "carry" => 300, "paragraph" => 1200}
@@ -30,14 +32,14 @@ defmodule TalesForge.CharacterCreation.Edit do
   def put(draft, key, text) when is_binary(text) do
     with {:ok, write} <- write(key, Recent.flat(text), draft.adventure_id) do
       turn = if draft.conversation, do: draft.conversation.player_turns, else: 0
-      {:ok, parts} = Parts.put(draft.parts, write, {:player, turn})
-      {:ok, %{draft | parts: parts}}
+      {:ok, Declined.put_all(draft, [write], {:player, turn})}
     end
   end
 
   def put(_draft, _key, _text), do: {:error, :empty}
 
-  defp write(_key, "", _adventure), do: {:error, :empty}
+  defp write(key, "", _adventure),
+    do: if(key in keys(), do: {:ok, {key, :clear, nil}}, else: {:error, :unknown_part})
 
   defp write("pronouns", text, _adventure) do
     words = String.slice(text, 0, Pronouns.max_length())

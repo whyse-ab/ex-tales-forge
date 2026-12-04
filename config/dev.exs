@@ -70,9 +70,6 @@ config :ex_tales_forge, TalesForgeWeb.Endpoint,
 # Enable dev routes for dashboard and mailbox
 config :ex_tales_forge, dev_routes: true
 
-# The old creation form's route (until slice 4 deletes it): dev and test only, never prod.
-config :ex_tales_forge, classic_creation_routes: true
-
 # Do not include metadata nor timestamps in development logs
 config :logger, :default_formatter, format: "[$level] $message\n"
 

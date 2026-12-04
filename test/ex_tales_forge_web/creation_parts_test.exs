@@ -44,9 +44,8 @@ defmodule TalesForgeWeb.CreationPartsTest do
   test "Fredrik's loop: after \"ex-miner\" the next GM call sees the set parts and is asked for no list of choices",
        %{conn: conn} do
     CreationGmStub.install([
-      Map.merge(CreationGmStub.say(@pair), %{"people" => "dwarf", "class" => "warrior"}),
-      # The GM tries its own past again; the player's word stands.
-      Map.merge(CreationGmStub.say(@pair), %{"origin" => "soldier"})
+      CreationGmStub.say(@pair),
+      CreationGmStub.say(@pair)
     ])
 
     view = open(conn)
@@ -173,15 +172,10 @@ defmodule TalesForgeWeb.CreationPartsTest do
       # The GM fills in its own past over the player's "ex-miner".
       CreationGmStub.fill(%{
         "name" => "Torv",
-        "people" => "dwarf",
-        "class" => "warrior",
-        "origin" => "soldier",
         "paragraph" => "Torv held a pike for the valley lord."
       }),
       CreationGmStub.fill(%{
         "name" => "Torv",
-        "people" => "dwarf",
-        "class" => "warrior",
         "paragraph" => nil
       })
     ])

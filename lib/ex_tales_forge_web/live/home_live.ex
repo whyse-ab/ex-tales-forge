@@ -1,7 +1,7 @@
 defmodule TalesForgeWeb.HomeLive do
   @moduledoc """
   Home page: lists game sessions and starts new ones, either with a created
-  character (`TalesForgeWeb.CreateCharacterLive`) or as Elara (quick start).
+  character (`TalesForgeWeb.CreationLive`) or as Elara (quick start).
   """
 
   use TalesForgeWeb, :live_view

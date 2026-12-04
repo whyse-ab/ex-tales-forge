@@ -9,7 +9,7 @@ defmodule TalesForge.CharacterCreation.PartsTest do
   doctest Parts
   doctest TalesForge.CharacterCreation.Conversation.QuotedText
 
-  describe "put/3, the only writer" do
+  describe "put/3 writes the parts map" do
     test "the GM never replaces a part the player or a tweak set" do
       for owner <- [:player, :tweak] do
         {:ok, parts} = Parts.put(%{}, {"origin", "miner", nil}, owner)
@@ -73,29 +73,27 @@ defmodule TalesForge.CharacterCreation.PartsTest do
     assert Parts.leanings(parts) == %{"str" => :strong, "dex" => :strong, "openness" => :lower}
   end
 
-  test "a GM reply's writes: its ids, name and leanings" do
-    proposal = %Proposal{
-      say: "?",
-      people_id: "dwarf",
-      class_id: "warrior",
-      leanings: %{"str" => :strong}
-    }
+  test "a GM reply's writes: its name and leanings, never a people, class or origin" do
+    proposal = %Proposal{say: "?", name: "Senn", leanings: %{"str" => :strong}}
+    writes = Parts.writes(proposal)
 
-    assert {"people", "dwarf", nil} in Parts.writes(proposal)
-    assert {"str", :strong, nil} in Parts.writes(proposal)
-    assert {"origin", nil, nil} in Parts.writes(proposal)
+    assert {"name", "Senn", nil} in writes
+    assert {"str", :strong, nil} in writes
+    refute Enum.any?(writes, fn {key, _, _} -> key in ~w(people class origin) end)
+  end
+
+  test "a blank player edit clears a part; the GM cannot clear" do
+    parts = Parts.put_all(%{}, [{"origin", "miner", nil}], {:gm, 1})
+    assert {:ok, ^parts} = Parts.put(parts, {"origin", :clear, nil}, {:gm, 2})
+    assert {:ok, cleared} = Parts.put(parts, {"origin", :clear, nil}, {:player, 2})
+    refute Map.has_key?(cleared, "origin")
   end
 
   test "a draft agreed before parts existed opens with the agreement as GM parts" do
-    agreed = %Proposal{
-      say: "x",
-      name: "Senn",
-      people_id: "human",
-      class_id: "none",
-      origin_id: "miner",
-      paragraph: "p",
-      leanings: %{"wis" => :strong}
-    }
+    # An agreement as it was stored then, with the ids the GM no longer sends.
+    agreed =
+      %Proposal{say: "x", name: "Senn", paragraph: "p", leanings: %{"wis" => :strong}}
+      |> Map.merge(%{people_id: "human", class_id: "none", origin_id: "miner"})
 
     # A conversation as it was stored before this version: with an `agreed` key.
     talk = Map.put(Conversation.new("tin_valley"), :agreed, agreed)

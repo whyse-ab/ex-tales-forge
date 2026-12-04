@@ -14,7 +14,7 @@ defmodule TalesForgeWeb.CreationLive.Talk do
 
   alias Phoenix.LiveView.Socket
   alias TalesForge.CharacterCreation.{Conversation, Draft, Turn}
-  alias TalesForgeWeb.CreationLive.{BeginTale, Flow, Keep, Queue, Unsaved}
+  alias TalesForgeWeb.CreationLive.{BeginTale, Flow, Keep, Queue, Struck, Unsaved}
 
   @doc "The events of the line box and Begin: `line`, `say` and `begin`."
   @spec handle(String.t(), map(), Socket.t()) :: Socket.t()
@@ -64,12 +64,18 @@ defmodule TalesForgeWeb.CreationLive.Talk do
 
   @doc """
   The GM's answer arrived: the draft after the turn, with the lines said
-  meanwhile after it (then the GM is asked again), or a waiting Begin.
+  meanwhile after it (then the GM is asked again), or a waiting Begin. The
+  struck-through values go (`TalesForgeWeb.CreationLive.Struck`).
   """
   @spec answered(Socket.t(), Draft.t()) :: Socket.t()
   def answered(socket, draft) do
-    {draft, waiting} = Queue.merge(draft, current(socket), socket.assigns.asked)
-    socket = socket |> assign(:thinking, false) |> Keep.store(draft)
+    {draft, waiting} =
+      Queue.merge(draft, current(socket), %{
+        from: socket.assigns.asked,
+        asked_parts: socket.assigns[:asked_parts] || %{}
+      })
+
+    socket = socket |> assign(:thinking, false) |> Struck.clear() |> Keep.store(draft)
 
     cond do
       waiting > 0 -> Flow.ask(socket)
