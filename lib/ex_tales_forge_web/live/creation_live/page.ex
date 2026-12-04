@@ -24,11 +24,12 @@ defmodule TalesForgeWeb.CreationLive.Page do
   def init(socket, %Adventures{id: id} = adventure, draft_id) do
     owner = socket.assigns[:admin_github_login] || socket.assigns[:admin_email]
 
-    with {:ok, draft_id, draft, resume_id} <- load(owner, id, draft_id) do
+    with {:ok, draft_id, {draft, saved_at}, resume_id} <- load(owner, id, draft_id) do
       socket =
         socket
         |> assign(:owner, owner)
         |> assign(:draft_id, draft_id)
+        |> assign(:saved_at, saved_at)
         |> assign(:resume_id, resume_id)
 
       {:ok, assign_draft(socket, adventure, draft)}
@@ -37,14 +38,14 @@ defmodule TalesForgeWeb.CreationLive.Page do
 
   defp load(owner, adventure, nil) do
     resume = owner && CharacterDrafts.latest(owner, adventure)
-    {:ok, nil, CC.new(adventure), resume && elem(resume, 0)}
+    {:ok, nil, {CC.new(adventure), nil}, resume && elem(resume, 0)}
   end
 
   defp load(nil, _adventure, _draft_id), do: :error
 
   defp load(owner, adventure, draft_id) do
-    with {:ok, draft} <- CharacterDrafts.fetch(owner, draft_id, adventure),
-         do: {:ok, draft_id, draft, nil}
+    with {:ok, draft, at} <- CharacterDrafts.fetch_stamped(owner, draft_id, adventure),
+         do: {:ok, draft_id, {draft, at}, nil}
   end
 
   defp assign_draft(socket, %Adventures{id: id, title: title}, draft) do

@@ -105,6 +105,46 @@ def start(p, browser, device):
     page.wait_for_selector("#creation-line")
     return ctx, page
 
+STAT = "(parseInt(document.querySelector('#sheet-stat-{0} .ms-sheet-stat-value').innerText) || 0)"
+
+def stat(page, name):
+    return page.evaluate(STAT.format(name))
+
+def swap(page, giver, taker):
+    before = stat(page, taker)
+    page.click(f"#sheet-stat-{giver} button")
+    page.wait_for_selector(f'#sheet-stat-{giver} button[data-picked="true"]', timeout=5000)
+    page.click(f"#sheet-stat-{taker} button")
+    page.wait_for_function(STAT.format(taker) + f" > {before} && !document.querySelector('[data-picked=\"true\"]')", timeout=5000)
+
+def max_str(page):
+    for _ in range(12):
+        if stat(page, "STR") >= 18:
+            break
+        swap(page, "CHA", "STR")
+
+PARKED = """
+() => {
+  const box = document.getElementById('sheet-parked');
+  if (!box) return {shown: false};
+  const buttons = [...box.querySelectorAll('button')].map(b => Math.round(b.getBoundingClientRect().height));
+  const rows = [...box.querySelectorAll('li')].map(li => li.innerText.replace(/\\s+/g, ' ').trim());
+  return {shown: true, rows, button_heights: buttons, width: Math.round(box.getBoundingClientRect().width), page_w: document.documentElement.scrollWidth};
+}
+"""
+
+def parked(page, name, keyboard=False):
+    # Above the pinned foot (with the keyboard open, little is left above it).
+    page.evaluate("document.getElementById('sheet-parked').scrollIntoView({block: 'start'})")
+    time.sleep(0.3)
+    r = {**page.evaluate(PARKED), **page.evaluate(PROBE)}
+    report[name] = r
+    shot(page, name)
+    check(f"{name} shown", r["shown"], r)
+    check(f"{name} 44px Discard", r["shown"] and min(r["button_heights"]) >= 44, r.get("button_heights"))
+    check(f"{name} no sideways scroll", r.get("page_w", 0) <= page.viewport_size["width"], r.get("page_w"))
+    check(f"{name} overlaps", not r["overlaps"], r["overlaps"])
+
 def say(page, text):
     before = page.evaluate(GM_COUNT)
     page.fill("#creation-line", text)
@@ -161,6 +201,27 @@ with sync_playwright() as p:
     check("queue processed", report["queue_processed"], "no GM answer to the queued line")
     shot(page, "phone-after-queue")
 
+    # Slice 6: a tweak while the GM thinks is live and kept; a later leaning
+    # parks the steps that no longer fit, named with a Discard button.
+    str_before = stat(page, "STR")
+    before = say(page, "A lamp, and a rope.")
+    time.sleep(0.2)
+    thinking = page.locator("#creation-thinking").count() > 0
+    swap(page, "CHA", "STR")
+    r = page.evaluate(PROBE); report["phone_tweak_thinking"] = r; shot(page, "phone-tweak-thinking")
+    check("tweak while thinking", thinking and stat(page, "STR") == str_before + 1, [thinking, str_before, stat(page, "STR")])
+    wait_gm(page, before)
+    check("tweak kept after answer", stat(page, "STR") == str_before + 1, stat(page, "STR"))
+    max_str(page)
+    wait_gm(page, say(page, "I am very strong."))
+    parked(page, "phone-parked")
+    page.focus("#creation-line")
+    page.set_viewport_size({"width": 390, "height": 844 - 336})
+    page.evaluate("window.__openKeyboard(336)")
+    parked(page, "phone-parked-keyboard", keyboard=True)
+    page.evaluate("window.__openKeyboard(0)")
+    page.set_viewport_size({"width": 390, "height": 844})
+
     # Disconnect: typed text kept, Reconnecting… shown, foot disabled; then back.
     page.fill("#creation-line", "Half a thought")
     page.evaluate("window.liveSocket.disconnect()")
@@ -209,6 +270,10 @@ with sync_playwright() as p:
     check("laptop begin", r["begin"] == "ok", r["begin"])
     check("laptop gm once", r["gm_line_shown"] == 1, r["gm_line_shown"])
     check("laptop overlaps", not r["overlaps"], r["overlaps"])
+    wait_gm(page, say(page, "I am Kit Vale, a human thief who worked the mines."))
+    max_str(page)
+    wait_gm(page, say(page, "I am very strong."))
+    parked(page, "laptop-parked")
     ctx.close()
     browser.close()
 

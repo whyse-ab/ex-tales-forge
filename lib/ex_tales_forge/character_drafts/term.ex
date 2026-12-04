@@ -7,7 +7,7 @@ defmodule TalesForge.CharacterDrafts.Term do
   refuses a draft of another adventure.
   """
 
-  alias TalesForge.CharacterCreation.Draft
+  alias TalesForge.CharacterCreation.{Adjustments, Draft}
   alias TalesForge.CharacterCreation.Parts.{OldSlip, Stored}
 
   @doc "The stored form of `draft`."
@@ -15,7 +15,8 @@ defmodule TalesForge.CharacterDrafts.Term do
   def encode(%Draft{} = draft), do: :erlang.term_to_binary(draft)
 
   @doc """
-  The draft stored in `bin`, upgraded, when it belongs to `adventure_id`. Only
+  The draft stored in `bin`, upgraded, when it belongs to `adventure_id` (a
+  pre-slice-6 list of tweaks becomes the net ones). Only
   terms that use existing atoms decode; a bad term gives `:error`.
   """
   @spec open(binary(), String.t()) :: {:ok, Draft.t()} | :error
@@ -34,6 +35,7 @@ defmodule TalesForge.CharacterDrafts.Term do
 
   defp upgrade(%Draft{} = draft) do
     defaults = Map.from_struct(%Draft{adventure_id: draft.adventure_id, seed_key: draft.seed_key})
-    Stored.upgrade(struct(Draft, Map.merge(defaults, Map.from_struct(draft))))
+    draft = struct(Draft, Map.merge(defaults, Map.from_struct(draft)))
+    Stored.upgrade(%{draft | adjustments: Adjustments.new(draft.adjustments)})
   end
 end

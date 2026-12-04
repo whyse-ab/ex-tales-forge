@@ -63,10 +63,10 @@ defmodule TalesForge.CharacterCreation.Derive.Stats do
   end
 
   @doc """
-  `draft` with the player's swaps on its base (each one only while both final
-  stats stay in the point-buy range), and the swaps that were dropped.
+  `draft` with the player's net swaps on its base (the rule is in
+  `TalesForge.CharacterCreation.Adjustments`), and the parked steps.
   """
-  @spec swapped(map(), Draft.t(), [Adjustments.t()]) :: {Draft.t(), [Adjustments.t()]}
+  @spec swapped(map(), Draft.t(), Adjustments.t()) :: {Draft.t(), [Adjustments.parked()]}
   def swapped(rules, %Draft{} = draft, adjustments) do
     %{"min" => lo, "max" => hi} = rules["creation"]["point_buy"]
 

@@ -14,7 +14,8 @@ defmodule TalesForgeWeb.CreationPage do
   have chips (he/him, she/her, they/them) and "Write my own" until the player
   sets them. The sheet and the scales are `TalesForgeWeb.CreationSheetStats`
   and `TalesForgeWeb.CreationSheet`, with the player's tweaks. Every control
-  is at least 44px, and all of them are disabled while `locked`.
+  is at least 44px, and all of them are disabled while `locked` (the tale is
+  beginning); they stay live while the GM thinks.
   """
   use TalesForgeWeb, :html
 
@@ -31,10 +32,10 @@ defmodule TalesForgeWeb.CreationPage do
   attr :canon, :map, required: true, doc: "the adventure's `TalesForge.Game.WorldCanon`"
   attr :talk, :map, required: true, doc: "the `TalesForge.CharacterCreation.Conversation`"
   attr :editing, :string, default: nil, doc: "the part being edited in place, or nil"
-  attr :locked, :boolean, default: false, doc: "the GM is thinking or the tale is beginning"
+  attr :locked, :boolean, default: false, doc: "the tale is beginning"
   attr :sheet, :map, default: nil
   attr :from, :string, default: nil
-  attr :note, :string, default: nil
+  attr :parked, :list, default: [], doc: "the parked tweak steps (`Adjustments.parked()`)"
   attr :range, :any, default: {3, 18}
 
   def page(assigns) do
@@ -131,7 +132,7 @@ defmodule TalesForgeWeb.CreationPage do
             sheet={@sheet}
             thinking={@locked}
             from={@from}
-            note={@note}
+            parked={@parked}
             range={@range}
           />
         </div>

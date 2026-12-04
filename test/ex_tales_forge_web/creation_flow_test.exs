@@ -493,7 +493,9 @@ defmodule TalesForgeWeb.CreationFlowTest do
       refute has_element?(view, "#sheet-stat-hint")
       render_click(view, "stat_pick", %{"stat" => "STR"})
       render_click(view, "ocean_nudge", %{"trait" => "openness", "dir" => "up"})
-      assert {_id, %{adjustments: []}} = CharacterDrafts.latest("tf-tester", "tin_valley")
+
+      assert {_id, %{adjustments: %{stats: %{}, ocean: %{}}}} =
+               CharacterDrafts.latest("tf-tester", "tin_valley")
     end
 
     test "two taps move one point; the total stays; the draft and Begin keep it", %{conn: conn} do
@@ -510,7 +512,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
       assert stat_of(view, "STR") == before.str + 1
       assert total(view) == before.total
 
-      assert {_id, %{adjustments: [{:swap, "CHA", "STR"}]}} =
+      assert {_id, %{adjustments: %{stats: %{"CHA" => -1, "STR" => 1}}}} =
                CharacterDrafts.latest("tf-tester", "tin_valley")
 
       "/play/" <> id = begin_tale(view)
@@ -523,7 +525,18 @@ defmodule TalesForgeWeb.CreationFlowTest do
       view |> element("#sheet-stat-WIS button") |> render_click()
       view |> element("#sheet-stat-WIS button") |> render_click()
       refute has_element?(view, ~s([data-picked="true"]))
-      assert {_id, %{adjustments: []}} = CharacterDrafts.latest("tf-tester", "tin_valley")
+
+      assert {_id, %{adjustments: %{stats: %{}}}} =
+               CharacterDrafts.latest("tf-tester", "tin_valley")
+
+      # A swap and its way back leave nothing in the store.
+      view |> element("#sheet-stat-CHA button") |> render_click()
+      view |> element("#sheet-stat-WIS button") |> render_click()
+      view |> element("#sheet-stat-WIS button") |> render_click()
+      view |> element("#sheet-stat-CHA button") |> render_click()
+
+      assert {_id, %{adjustments: %{stats: %{}}}} =
+               CharacterDrafts.latest("tf-tester", "tin_valley")
 
       room = 18 - stat_of(view, "STR")
 
@@ -541,7 +554,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
       assert stat_of(view, "STR") == 18
 
       {_id, draft} = CharacterDrafts.latest("tf-tester", "tin_valley")
-      assert length(draft.adjustments) == room
+      assert draft.adjustments.stats == %{"CHA" => -room, "STR" => room}
     end
 
     test "a nudge moves the marker one step and is kept; at an end the nudge is disabled",
@@ -555,7 +568,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
       |> render_click()
 
       {_id, draft} = CharacterDrafts.latest("tf-tester", "tin_valley")
-      assert draft.adjustments == [{:nudge, "openness", :up}]
+      assert draft.adjustments == %{stats: %{}, ocean: %{"openness" => 1}}
       assert TalesForge.CharacterCreation.LiveSheet.sheet(draft)["ocean"]["openness"] == start + 1
 
       for _ <- 1..12,
@@ -574,7 +587,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
              )
     end
 
-    test "a later GM fill that no longer fits a tweak drops it and says so; the rest stay",
+    test "a later GM fill that no longer fits a tweak parks it with its reason; Discard lets it go",
          %{conn: conn} do
       view =
         agreed_view(conn, [
@@ -593,24 +606,60 @@ defmodule TalesForgeWeb.CreationFlowTest do
       |> element(~s(#sheet-ocean-openness button[aria-label="Toward curious"]))
       |> render_click()
 
-      refute has_element?(view, "#sheet-stat-note")
+      refute has_element?(view, "#sheet-parked")
 
       say(view, "I am very strong, with broad shoulders.")
 
       assert stat_of(view, "STR") == 18
-      assert has_element?(view, "#sheet-stat-note", "no longer fit")
-      assert has_element?(view, "#sheet-stat-note", "move from CHA to STR")
+      parked = min(2, room)
+      assert has_element?(view, "#sheet-parked", "come back by themselves")
+      assert has_element?(view, "#sheet-parked-0", "move from CHA to STR")
+      assert has_element?(view, "#sheet-parked-0", "STR would go above 18")
 
+      # Nothing is deleted: the net tweaks are all still on the draft.
       {_id, draft} = CharacterDrafts.latest("tf-tester", "tin_valley")
-      assert {:nudge, "openness", :up} in draft.adjustments
-      assert Enum.count(draft.adjustments, &match?({:swap, _, _}, &1)) == max(room - 2, 0)
 
-      # The note clears on the next tweak that holds.
-      view
-      |> element(~s(#sheet-ocean-openness button[aria-label="Toward curious"]))
-      |> render_click()
+      assert draft.adjustments == %{
+               stats: %{"CHA" => -room, "STR" => room},
+               ocean: %{"openness" => 1}
+             }
 
-      refute has_element?(view, "#sheet-stat-note")
+      # Discard lets one parked step go, for good.
+      view |> element("#sheet-parked-0 button", "Discard") |> render_click()
+      {_id, draft} = CharacterDrafts.latest("tf-tester", "tin_valley")
+      assert draft.adjustments.stats == %{"CHA" => -(room - 1), "STR" => room - 1}
+      assert has_element?(view, "#sheet-parked-0") == parked > 1
+      refute has_element?(view, "#sheet-parked-0", "(×#{parked})")
+      assert stat_of(view, "STR") == 18
+
+      # A forged discard of a step that is not parked does nothing.
+      render_click(view, "tweak_discard", %{"kind" => "nudge", "a" => "openness", "b" => "up"})
+      {_id, draft} = CharacterDrafts.latest("tf-tester", "tin_valley")
+      assert draft.adjustments.ocean == %{"openness" => 1}
+    end
+
+    test "a tweak while the GM thinks is kept when the answer arrives", %{conn: conn} do
+      view =
+        agreed_view(conn, [
+          CreationGmStub.fill(),
+          {:hold, CreationGmStub.fill(%{"appearance" => "Broad shoulders."})}
+        ])
+
+      before = stat_of(view, "STR")
+      view |> form("#creation-form", %{"line" => "Broad shoulders."}) |> render_submit()
+      assert_receive {:creation_gm_held, gm}
+
+      view |> element("#sheet-stat-CHA button") |> render_click()
+      view |> element("#sheet-stat-STR button") |> render_click()
+      assert stat_of(view, "STR") == before + 1
+
+      send(gm, :release)
+      render_async(view)
+
+      assert stat_of(view, "STR") == before + 1
+      {_id, draft} = CharacterDrafts.latest("tf-tester", "tin_valley")
+      assert draft.adjustments.stats == %{"CHA" => -1, "STR" => 1}
+      assert TalesForge.CharacterCreation.Parts.value(draft.parts, "look") == "Broad shoulders."
     end
   end
 
@@ -628,7 +677,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
       }
     }
 
-    test "everything is disabled while the GM is thinking" do
+    test "everything is disabled while the tale is beginning" do
       stats =
         render_component(&TalesForgeWeb.CreationSheetStats.stats/1, sheet: @sheet, thinking: true)
 
@@ -656,17 +705,27 @@ defmodule TalesForgeWeb.CreationFlowTest do
       refute carriage =~ ~r/aria-label="Toward set in their ways"[^>]*disabled/
     end
 
-    test "the note for dropped tweaks names each one" do
-      assert TalesForgeWeb.CreationSheetStats.dropped_note([]) == nil
+    test "each parked step is named with its reason and a 44px Discard button" do
+      parked = [
+        {{:swap, "CHA", "STR"}, :final_high},
+        {{:swap, "CHA", "STR"}, :final_high},
+        {{:swap, "WIS", "DEX"}, :base_low},
+        {{:nudge, "openness", :up}, :ocean_end}
+      ]
 
-      assert TalesForgeWeb.CreationSheetStats.dropped_note([{:swap, "CHA", "STR"}]) ==
-               "Your move from CHA to STR no longer fits, so it was dropped."
+      html =
+        render_component(&TalesForgeWeb.CreationSheetStats.stats/1, sheet: @sheet, parked: parked)
 
-      assert TalesForgeWeb.CreationSheetStats.dropped_note([
-               {:swap, "CHA", "STR"},
-               {:nudge, "openness", :up}
-             ]) ==
-               "Your move from CHA to STR and your nudge toward curious no longer fit, so they were dropped."
+      assert html =~ "Your move from CHA to STR (×2): STR would go above 18."
+
+      assert html =~
+               "Your move from WIS to DEX: WIS would go below 3 before the people&#39;s bonus."
+
+      assert html =~ "Your nudge toward curious: the scale ends there."
+      assert length(Regex.scan(~r/phx-click="tweak_discard"/, html)) == 3
+
+      refute render_component(&TalesForgeWeb.CreationSheetStats.stats/1, sheet: @sheet) =~
+               "sheet-parked"
     end
   end
 end

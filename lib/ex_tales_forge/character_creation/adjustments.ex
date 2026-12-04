@@ -1,82 +1,75 @@
 defmodule TalesForge.CharacterCreation.Adjustments do
   @moduledoc """
-  The player's own tweaks on the creation page, applied by
-  `TalesForge.CharacterCreation.Derive` after the GM's leanings, as pure
-  functions over an ordered list.
+  The player's own tweaks on the creation page, kept as net numbers and
+  applied by `TalesForge.CharacterCreation.Derive` after the GM's leanings.
 
-  * `{:swap, from, to}` moves one point from stat `from` to stat `to` (`"STR"`
-    … `"CHA"`). It moves the point-buy base, so the points spent and the stat
-    total stay the same. It holds only while both final stats (after the race)
-    stay in the point-buy range.
-  * `{:nudge, trait, :up | :down}` moves one OCEAN trait one step. It holds only
-    while the trait stays in the range of the derived OCEAN.
+  A tap is one tweak:
 
-  The list is applied in order. A tweak that no longer holds (a later accept
-  changed the leanings, the people or the class) is dropped, and the rest go
-  on; the caller learns which ones were dropped.
+  * `{:swap, from, to}` moves one point of the point-buy base from stat `from`
+    to stat `to` (`"STR"` … `"CHA"`), so the points spent and the stat total
+    stay the same.
+  * `{:nudge, trait, :up | :down}` moves one OCEAN trait one step.
+
+  The draft keeps only the net result (`t()`, `Adjustments.Net`): a delta per
+  stat and an offset per trait, so it has at most six plus five entries,
+  and a tap that cancels an earlier one leaves nothing behind.
+
+  **The rule.** A stat point moves only while both stats stay in the
+  point-buy range (`min`..`max`, 3..18 in `priv/characters/creation.json`)
+  before the race modifiers (the base) **and** after them (the final
+  stat). A nudge holds only while the trait stays in the derived OCEAN range.
+
+  A step that does not hold now is **parked**, never deleted: the net
+  numbers stay on the draft, every derive tries them again (a later answer
+  may make room), and the player may discard one (`undo/2`). `swaps/3` and
+  `nudges/3` (`Adjustments.Steps`) say which steps are parked and why.
   """
 
-  @stats ~w(STR DEX CON INT WIS CHA)
-  @traits ~w(openness conscientiousness extraversion agreeableness neuroticism)
+  alias TalesForge.CharacterCreation.Adjustments.{Net, Steps}
 
-  @type t ::
+  @typedoc "One tap."
+  @type tweak ::
           {:swap, String.t(), String.t()}
           | {:nudge, String.t(), :up | :down}
 
-  @doc "True for a well-formed tweak (known stats or trait, a real move)."
+  @typedoc "The net tweaks: stat deltas (summing to zero) and trait offsets, no zero entries."
+  @type t :: %{stats: %{String.t() => integer()}, ocean: %{String.t() => integer()}}
+
+  @typedoc "Why a step is parked."
+  @type reason :: :base_low | :base_high | :final_low | :final_high | :ocean_end
+
+  @typedoc "A step that does not hold now, and why."
+  @type parked :: {tweak(), reason()}
+
+  @doc "True for a well-formed tap (known stats or trait, a real move)."
   @spec valid?(term()) :: boolean()
-  def valid?({:swap, from, to}), do: from in @stats and to in @stats and from != to
-  def valid?({:nudge, trait, dir}), do: trait in @traits and dir in [:up, :down]
-  def valid?(_other), do: false
+  defdelegate valid?(tweak), to: Net
 
-  @doc """
-  The base stats after the swaps in `adjustments`, and the swaps that were
-  dropped. `modifiers` are the race modifiers; `{lo, hi}` the range of a final
-  stat. Nudges pass through.
-  """
-  @spec swaps(map(), {map(), {integer(), integer()}}, [t()]) :: {map(), [t()]}
-  def swaps(base, limits, adjustments),
-    do: step(adjustments, base, &swap(&1, &2, limits))
+  @doc "No tweaks."
+  @spec new() :: t()
+  defdelegate new(), to: Net
 
-  defp swap({:swap, from, to}, stats, {modifiers, {lo, hi}}) do
-    final = &(Map.get(stats, &1, 0) + Map.get(modifiers, &1, 0))
+  @doc "The net tweaks in `term`: already net, or a pre-slice-6 ordered list, folded in (`Net.new/1`)."
+  @spec new(term()) :: t()
+  defdelegate new(term), to: Net
 
-    if final.(from) - 1 >= lo and final.(to) + 1 <= hi,
-      do: {:ok, stats |> Map.update!(from, &(&1 - 1)) |> Map.update!(to, &(&1 + 1))},
-      else: :drop
-  end
+  @doc "`net` with the tap folded in; a tap that cancels leaves no entry (`Net.add/2`)."
+  @spec add(t(), term()) :: t()
+  defdelegate add(net, tweak), to: Net
 
-  defp swap(_nudge, stats, _limits), do: {:ok, stats}
+  @doc "`net` without one `tweak`, a parked one the player discards (`Net.undo/2`)."
+  @spec undo(t(), tweak()) :: t()
+  defdelegate undo(net, tweak), to: Net
 
-  @doc "The OCEAN after the nudges in `adjustments`, within `{lo, hi}`, and the nudges that were dropped."
-  @spec nudges(map(), {integer(), integer()}, [t()]) :: {map(), [t()]}
-  def nudges(ocean, range, adjustments),
-    do: step(adjustments, ocean, &nudge(&1, &2, range))
+  @doc "How many entries `net` has (at most 6 + 5)."
+  @spec size(t()) :: non_neg_integer()
+  defdelegate size(net), to: Net
 
-  defp nudge({:nudge, trait, dir}, traits, {lo, hi}) do
-    value = Map.fetch!(traits, trait) + if(dir == :up, do: 1, else: -1)
-    if value in lo..hi, do: {:ok, Map.put(traits, trait, value)}, else: :drop
-  end
+  @doc "The base stats after the net swaps, and the parked steps (`Steps.swaps/3`)."
+  @spec swaps(map(), {map(), {integer(), integer()}}, t() | [tweak()]) :: {map(), [parked()]}
+  defdelegate swaps(base, limits, net), to: Steps
 
-  defp nudge(_swap, traits, _range), do: {:ok, traits}
-
-  defp step(adjustments, start, apply) do
-    {result, dropped} =
-      adjustments
-      |> Enum.filter(&valid?/1)
-      |> Enum.reduce({start, []}, fn adjustment, {acc, dropped} ->
-        case apply.(adjustment, acc) do
-          {:ok, next} -> {next, dropped}
-          :drop -> {acc, [adjustment | dropped]}
-        end
-      end)
-
-    {result, Enum.reverse(dropped)}
-  end
-
-  @doc "`adjustments` without the `dropped` ones (each dropped one removes one match, in order)."
-  @spec without([t()], [t()]) :: [t()]
-  def without(adjustments, dropped) do
-    adjustments |> Enum.filter(&valid?/1) |> Kernel.--(dropped)
-  end
+  @doc "The OCEAN after the net nudges, and the parked steps (`Steps.nudges/3`)."
+  @spec nudges(map(), {integer(), integer()}, t() | [tweak()]) :: {map(), [parked()]}
+  defdelegate nudges(ocean, range, net), to: Steps
 end

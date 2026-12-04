@@ -34,9 +34,9 @@ defmodule TalesForge.CharacterCreation.Draft do
   * `conversation` is the creation conversation with the GM
     (`TalesForge.CharacterCreation.Conversation`: the transcript), or `nil` before the player has opened one. The draft is saved
     from the player's first line, so a reload keeps it.
-  * `adjustments` are the player's own tweaks on the creation page, in order
-    (`TalesForge.CharacterCreation.Adjustments`): `{:swap, from, to}` moves one
-    stat point, `{:nudge, trait, :up | :down}` moves one OCEAN trait one step.
+  * `adjustments` are the player's own tweaks on the creation page, net: a
+    delta per stat and an offset per trait
+    (`TalesForge.CharacterCreation.Adjustments`).
     `TalesForge.CharacterCreation.Derive` applies them after the GM's leanings.
   * `parts` are the character being created in the talk, part by part, with
     who set each (`TalesForge.CharacterCreation.Parts`).
@@ -61,7 +61,7 @@ defmodule TalesForge.CharacterCreation.Draft do
             skills: %{},
             edited: MapSet.new(),
             conversation: nil,
-            adjustments: [],
+            adjustments: %{stats: %{}, ocean: %{}},
             parts: %{},
             reasked: nil
 
@@ -82,7 +82,7 @@ defmodule TalesForge.CharacterCreation.Draft do
           skills: %{optional(String.t()) => pos_integer()},
           edited: MapSet.t(atom()),
           conversation: TalesForge.CharacterCreation.Conversation.t() | nil,
-          adjustments: [TalesForge.CharacterCreation.Adjustments.t()],
+          adjustments: TalesForge.CharacterCreation.Adjustments.t(),
           parts: TalesForge.CharacterCreation.Parts.t(),
           reasked: non_neg_integer() | nil
         }

@@ -139,21 +139,30 @@ defmodule TalesForgeWeb.CreationPageTest do
       assert has_element?(view, "#part-title", "Not yet named")
     end
 
-    test "while the GM thinks, every control is disabled and a forged save does nothing", %{
-      conn: conn
-    } do
-      CreationGmStub.install([{:hold, CreationGmStub.say()}])
+    test "while the GM thinks, an edit is kept: the GM's fill for that part is ignored, others still fill",
+         %{conn: conn} do
+      CreationGmStub.install([
+        {:hold, CreationGmStub.fill(%{"appearance" => "A red hood.", "personality" => "Wary."})}
+      ])
+
       view = talk(conn)
-      view |> form("#creation-form", %{"line" => "Hello."}) |> render_submit()
+      view |> form("#creation-form", %{"line" => "I am Senn, a human miner."}) |> render_submit()
       assert_receive {:creation_gm_held, gm}
 
-      assert has_element?(view, "#part-look-change[disabled]")
-      assert has_element?(view, "#part-pronouns .ms-chip[disabled]")
-      render_hook(view, "save_part", %{"key" => "look", "text" => "Sneaked in."})
+      refute has_element?(view, "#part-look-change[disabled]")
+      edit(view, "part-look", "Tall, with a scar.")
+      assert has_element?(view, "#part-look-value", "Tall, with a scar.")
+
       send(gm, :release)
       render_async(view)
 
-      assert has_element?(view, ~s(#part-look-value[data-empty="true"]))
+      assert has_element?(view, "#part-look-value", "Tall, with a scar.")
+      assert has_element?(view, "#part-look-by", "your words")
+      assert has_element?(view, "#part-carry-value", "Wary.")
+
+      {_id, draft} = CharacterDrafts.latest("tf-tester", "tin_valley")
+      assert %Part{value: "Tall, with a scar.", set_by: :player} = draft.parts["look"]
+      assert Parts.value(draft.parts, "carry") == "Wary."
     end
   end
 

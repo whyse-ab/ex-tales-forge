@@ -12,7 +12,7 @@ defmodule TalesForgeWeb.CreationSheet do
   and the stats are buttons, two taps to move one point (the first stat gives,
   the second takes; the first again cancels). A stat at the floor cannot give,
   one at the ceiling cannot take, and a marker at an end cannot go further.
-  All of it is disabled while the GM is thinking. The parent handles
+  All of it is disabled while the tale is beginning (`thinking`). The parent handles
   `ocean_nudge` and `stat_pick`.
 
   `sheet` is the derived character (`TalesForge.CharacterCreation.LiveSheet`)

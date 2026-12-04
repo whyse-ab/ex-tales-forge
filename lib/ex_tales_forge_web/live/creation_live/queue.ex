@@ -24,23 +24,26 @@ defmodule TalesForgeWeb.CreationLive.Queue do
   alias TalesForge.CharacterCreation.{Conversation, Draft}
 
   @doc """
-  The GM's `answered` draft with the turns that `current` has after the first
-  `from` (the lines said while the GM was thinking) put after the answer, and
-  the parts the player set in them; and the number of those lines.
+  The GM's `answered` draft with what changed on the page while it was
+  thinking: the turns that `current` has after the first `from` (the lines
+  said meanwhile) put after the answer, the parts the player set (by a line,
+  an edit or a tweak; a GM fill never replaces them, guarantee 7) and the
+  player's tweaks. Also the number of those lines.
   """
   @spec merge(Draft.t(), Draft.t(), non_neg_integer()) :: {Draft.t(), non_neg_integer()}
   def merge(answered, current, from) do
-    case Enum.drop(current.conversation.turns, from) do
-      [] ->
-        {answered, 0}
+    extra = Enum.drop(current.conversation.turns, from)
+    lines = players(extra)
+    %{turns: turns, player_turns: said} = answered.conversation
+    talk = %{answered.conversation | turns: turns ++ extra, player_turns: said + lines}
+    owned = Map.filter(current.parts, fn {_key, part} -> part.set_by in [:player, :tweak] end)
 
-      extra ->
-        lines = players(extra)
-        talk = answered.conversation
-        talk = %{talk | turns: talk.turns ++ extra, player_turns: talk.player_turns + lines}
-        owned = Map.filter(current.parts, fn {_key, part} -> part.set_by in [:player, :tweak] end)
-        {%{answered | conversation: talk, parts: Map.merge(answered.parts, owned)}, lines}
-    end
+    {%{
+       answered
+       | conversation: talk,
+         parts: Map.merge(answered.parts, owned),
+         adjustments: current.adjustments
+     }, lines}
   end
 
   @doc "The talk as it was when the GM was asked: its first `from` turns."

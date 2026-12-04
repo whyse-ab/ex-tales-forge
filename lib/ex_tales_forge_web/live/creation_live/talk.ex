@@ -18,8 +18,6 @@ defmodule TalesForgeWeb.CreationLive.Talk do
 
   @doc "The events of the line box and Begin: `line`, `say` and `begin`."
   @spec handle(String.t(), map(), Socket.t()) :: Socket.t()
-  def handle(_event, _params, %{assigns: %{beginning: true}} = socket), do: socket
-
   def handle("line", %{"line" => text}, socket),
     do: assign(socket, :line, String.slice(text, 0, 500))
 
@@ -35,14 +33,15 @@ defmodule TalesForgeWeb.CreationLive.Talk do
   defp say(socket, text) do
     Queue.said(socket, text)
     socket = assign(socket, :line, "")
+    redo = &Turn.said(&1, text)
 
     case Turn.said(current(socket), text) do
       {:ok, draft} when socket.assigns.thinking ->
         Queue.log(socket, "waiting")
-        Keep.store(socket, draft)
+        Keep.store(socket, draft, redo)
 
       {:ok, draft} ->
-        Flow.ask(Keep.store(socket, draft))
+        Flow.ask(Keep.store(socket, draft, redo))
 
       {:error, reason} ->
         socket |> assign(:line, text) |> Queue.dropped(reason, text)
