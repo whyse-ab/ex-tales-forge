@@ -20,7 +20,7 @@ Run **words-only first** on `/v1/images/generations` (dwarf, profile A, profile 
 Common preface (Tests 1 and 2). Keep it, so the model matches gear detail, materials and silhouette only, with no photographic realism, and does not copy a character, their gear, or the multi-view layout:
 
 ```text
-Style and rendering reference only; match the gear detail, materials and silhouette of the input only, with no photographic realism. Do not copy the character, the gear, or the multi-view layout. Do not match the near-photographic faces or skin. Gear and clothes come only from the lines below. Produce a single 9:16 waist-up to mid-thigh character portrait. The bottom edge of the frame crosses the thighs, above the knees. No knees, shins, feet or floor in frame.
+Style and rendering reference only; match the gear detail, materials and silhouette of the input only, with no photographic realism. Do not copy the character, the gear, or the multi-view layout. Do not match the near-photographic faces or skin, and do not match soft even lighting or a glowing wrap; lighting follows the lines below. Gear and clothes come only from the lines below. Produce a single 9:16 waist-up to mid-thigh character portrait. The bottom edge of the frame crosses the thighs, above the knees. No knees, shins, feet or floor in frame.
 ```
 
 For Test 1 only, append this sentence to the preface, so the dwarf reference may also inform the proportions:
@@ -38,7 +38,7 @@ Concatenate, in order: the Test 1 preface, then `dwarf.txt`, then `fixed_block.t
 ```bash
 REF=/workspace/case-chargen/portraits/fredrik-dwarf-reference.jpg
 PROMPTS=/workspace/bobby/portrait-test/prompts
-PREFACE='Style and rendering reference only; match the gear detail, materials and silhouette of the input only, with no photographic realism. Do not copy the character, the gear, or the multi-view layout. Do not match the near-photographic faces or skin. The input may also inform the dwarf's massive barrel chest, thick arms, huge hands, big head, heavy brow and grim lined face. Do not use the reference's short legs to pull a full-length figure; crop from the top of the head to just below the belt. Gear and clothes come only from the lines below. Produce a single 9:16 waist-up to mid-thigh character portrait. The bottom edge of the frame crosses the thighs, above the knees. No knees, shins, feet or floor in frame.'
+PREFACE='Style and rendering reference only; match the gear detail, materials and silhouette of the input only, with no photographic realism. Do not copy the character, the gear, or the multi-view layout. Do not match the near-photographic faces or skin, and do not match soft even lighting or a glowing wrap; lighting follows the lines below. The input may also inform the dwarf's massive barrel chest, thick arms, huge hands, big head, heavy brow and grim lined face. Do not use the reference's short legs to pull a full-length figure; crop from the top of the head to just below the belt. Gear and clothes come only from the lines below. Produce a single 9:16 waist-up to mid-thigh character portrait. The bottom edge of the frame crosses the thighs, above the knees. No knees, shins, feet or floor in frame.'
 PROMPT=$(printf '%s\n\n%s\n%s\n%s\n' "$PREFACE" "$(cat "$PROMPTS/dwarf.txt")" "$(cat "$PROMPTS/fixed_block.txt")" "$(cat "$PROMPTS/avoid.txt")")
 
 jq -n --arg prompt "$PROMPT" --arg b64 "$(base64 -w0 "$REF")" '{
@@ -69,7 +69,7 @@ JSON shape of the body:
 }
 ```
 
-Judge against the words-only dwarf: does the build read as massive, grim and heavy (heavily muscled barrel chest, thick arms, weathered lined face, a strong straight or hooked broad nose, huge hands, heavy brow, long braided beard), not cute, not a bulb nose, not a rounded small body, without taking the reference's plate, anvil buckle, cloak or axe? Is he framed from the top of the head to just below the belt, filling the frame with chest, arms and beard, with no legs, boots or floor? The face should be stylised fantasy, not a near-photographic likeness.
+Judge against the words-only dwarf: does the build read as massive, grim and heavy (heavily muscled barrel chest, thick arms, weathered lined face, a strong straight or hooked broad nose, huge hands, heavy brow, long braided beard), not cute, not a bulb nose, not a rounded small body, without taking the reference's plate, anvil buckle, cloak or axe? Is he framed from the top of the head to just below the belt, filling the frame with chest, arms and beard, with no legs, boots or floor? The face should read as grounded heroic fantasy, mature and adult, not a near-photographic likeness and not an animated-feature look.
 
 ---
 
@@ -81,7 +81,7 @@ Same preface (without the dwarf-proportion sentence), then `profile-a.txt` + `fi
 REF1=/workspace/case-chargen/portraits/fredrik-ref-ranger-1.jpg
 REF2=/workspace/case-chargen/portraits/fredrik-ref-mage.png
 PROMPTS=/workspace/bobby/portrait-test/prompts
-PREFACE='Style and rendering reference only; match the gear detail, materials and silhouette of the input only, with no photographic realism. Do not copy the character, the gear, or the multi-view layout. Do not match the near-photographic faces or skin. Gear and clothes come only from the lines below. Produce a single 9:16 waist-up to mid-thigh character portrait. The bottom edge of the frame crosses the thighs, above the knees. No knees, shins, feet or floor in frame.'
+PREFACE='Style and rendering reference only; match the gear detail, materials and silhouette of the input only, with no photographic realism. Do not copy the character, the gear, or the multi-view layout. Do not match the near-photographic faces or skin, and do not match soft even lighting or a glowing wrap; lighting follows the lines below. Gear and clothes come only from the lines below. Produce a single 9:16 waist-up to mid-thigh character portrait. The bottom edge of the frame crosses the thighs, above the knees. No knees, shins, feet or floor in frame.'
 PROMPT=$(printf '%s\n\n%s\n%s\n%s\n' "$PREFACE" "$(cat "$PROMPTS/profile-a.txt")" "$(cat "$PROMPTS/fixed_block.txt")" "$(cat "$PROMPTS/avoid.txt")")
 
 jq -n --arg prompt "$PROMPT" \
@@ -121,7 +121,7 @@ JSON shape of the body:
 }
 ```
 
-If you use the repo JPEG of the mage instead of the PNG, change the second data URI to `data:image/jpeg;base64,…`. Judge: does A match the gear detail, materials and silhouette of the references, with no photographic realism in the face or skin, and without taking the ranger's bow, cloak or sword, or the mage's staff, crystal, cloak or bodice? Does the frame end as a waist-up to mid-thigh portrait, with the bottom edge crossing the thighs above the knees, and with no knees, shins, feet or floor? The face should read as stylised fantasy, not a photo-real person in costume.
+If you use the repo JPEG of the mage instead of the PNG, change the second data URI to `data:image/jpeg;base64,…`. Judge: does A match the gear detail, materials and silhouette of the references, with no photographic realism in the face or skin, and without taking the ranger's bow, cloak or sword, or the mage's staff, crystal, cloak or bodice? Does the frame end as a waist-up to mid-thigh portrait, with the bottom edge crossing the thighs above the knees, and with no knees, shins, feet or floor? The face should read as grounded heroic fantasy, mature and adult, not a photo-real person in costume and not an animated-feature look.
 
 ---
 
@@ -163,7 +163,7 @@ JSON shape of the body:
 }
 ```
 
-Judge: three full-body views (front, right side, back) of the same person and gear as the master, on mid-grey, even light, no labels, no mid-thigh crop, no change of face or kit. The face should stay stylised fantasy, not become photo-real.
+Judge: three full-body views (front, right side, back) of the same person and gear as the master, on mid-grey, with the same hard directional key and real contrast, no labels, no mid-thigh crop, no change of face or kit. The face should stay grounded heroic fantasy, mature and adult, not become photo-real and not drift into an animated-feature look.
 
 ---
 
