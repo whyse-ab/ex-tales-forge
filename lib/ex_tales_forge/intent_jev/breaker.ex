@@ -2,10 +2,9 @@ defmodule TalesForge.IntentJev.Breaker do
   @moduledoc """
   The circuit breaker for a failing Jev setup. A 401 or 403 from TypeSafe (a
   rejected key) or a missing key is a setup fault, not a bad moment: calling
-  again only repeats it. `trip/0` opens the circuit; until the cooldown
-  (15 minutes) passes or the app restarts,
-  `open?/0` is true and no Jev call is made. The player still gets the Elixir
-  fallback (`TalesForge.IntentJev`).
+  again only repeats it. Tripping the breaker opens the circuit; until the
+  cooldown (15 minutes) passes or the app restarts, it stays open and no Jev
+  call is made. The player still gets the Elixir fallback (`TalesForge.IntentJev`).
 
   The state is one `:persistent_term` holding the time the circuit opened
   (monotonic, so it dies with the VM). Each Fly app runs one machine, so one
