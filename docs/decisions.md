@@ -1,6 +1,6 @@
 ---
 title: Decision log
-updated: 2026-11-23
+updated: 2026-12-04
 ---
 
 # Decision log
@@ -12,6 +12,12 @@ Open questions waiting for a decision live in the [decision queue](decision-queu
 Ideas we may pick up later, not yet decided, live in [Future ideas](future-ideas.md).
 
 **Moved 2026-10-15.** This log was `docs/decisions.md` in `whyse-ab/tales-forge-docs` (now retired; the git history came with the move). The Workflow entries (idea board, team page, chat, inbox, Workflow split) moved to `docs/decision-history.md` in [whyse-ab/workflow](https://github.com/whyse-ab/workflow/blob/main/docs/decision-history.md). New Tales Forge decisions come here: the board writes each entry to this file (Tales Forge client file, `decision_log`).
+
+## 2026-12-04: One global Jev switch for all games
+
+- **Decision (Fredrik, 2026-12-04, through Case):** remove the per-game Jev setting and use one global switch for all games. `INTENT_JEV` is `on` or `off`, read on every turn; every session follows it. Shadow mode and the per-session mode (`world_state["intent_jev"]`) are deleted. The column is ignored for now; a later migration PR drops it. Every play turn records its `path` and `reason` in its `turn.intent` row.
+- **Why:** a flag change never reached running games, because each game pinned the mode it was created with, so a game could silently stay off Jev (10 turns in prod were read by the Elixir reader with no trace). And hobby mode has no hiding flags: what the app does should not depend on a hidden per-game setting.
+- **Details:** [PR #753](https://github.com/whyse-ab/ex-tales-forge/pull/753) (stacks on [#752](https://github.com/whyse-ab/ex-tales-forge/pull/752), which adds the path and reason rows, the error classes, the breaker and the costs banner); `docs/fly-secrets.md`, `INTENT_JEV`
 
 ## 2026-11-23: Docs go through a pull request, never straight to main
 
