@@ -68,6 +68,8 @@ defmodule TalesForgeWeb.CreationLive.Page do
     |> assign(:line, "")
     |> assign(:beginning, false)
     |> assign(:begin_after, false)
+    |> assign(:fill, nil)
+    |> assign(:fill_note, nil)
   end
 
   # A new player reads the prologue first; one who is already talking does not.

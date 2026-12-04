@@ -412,6 +412,46 @@ defmodule TalesForge.LLM do
     end
   end
 
+  @creation_fill_max_tokens 400
+
+  @doc """
+  The fill on "Begin the tale" (`TalesForge.CharacterCreation.Fill`): one call
+  for the text parts still blank. `messages` and the strict `schema` come from
+  `TalesForge.CharacterCreation.Fill.LLMAdapter`. Tier 2 model, purpose
+  `creation_fill`, xAI `json_schema` (name `creation_fill`), at most
+  #{@creation_fill_max_tokens} output tokens and no retry on an unusable reply.
+  Options: `:draft_id` (tags the ai_calls row; the draft and day caps are
+  checked before the call, as for `complete_creation_gm/3`) and
+  `:receive_timeout` in milliseconds (the call gives up after it; default
+  120_000). A capped call returns `{:error, {:spend_cap, kind}}`; with no
+  model configured (mock) it returns `{:error, :mock_model}` and writes no row.
+  """
+  @spec complete_creation_fill([map()], map(), keyword()) :: result(map())
+  def complete_creation_fill(messages, schema, opts) do
+    model = tier2_model()
+
+    if mock?(model) do
+      {:error, :mock_model}
+    else
+      complete_json(
+        %Request{
+          model: model,
+          messages: messages,
+          temperature: Config.tier2_temperature(),
+          opts: [
+            tier: :creation_fill,
+            max_tokens: @creation_fill_max_tokens,
+            structured_output: "creation_fill",
+            draft_id: opts[:draft_id],
+            receive_timeout: opts[:receive_timeout],
+            retry: false
+          ]
+        },
+        schema
+      )
+    end
+  end
+
   @thought_schema %{
     "type" => "object",
     "required" => ["thought"],
@@ -560,9 +600,10 @@ defmodule TalesForge.LLM do
     req = prepare_schema(req, schema)
 
     validate = Keyword.get(req.opts, :validate, fn _map -> true end)
+    retry? = Keyword.get(opts, :retry, true)
 
     case dispatch_json(req, validate) do
-      {:error, reason} when reason in [:invalid_json, :invalid_reply] ->
+      {:error, reason} when reason in [:invalid_json, :invalid_reply] and retry? ->
         # The streamed text of the failed reply goes away; the retry streams anew.
         if is_function(opts[:on_text], 1), do: opts[:on_text].(:reset)
         dispatch_json(%{req | messages: retry_messages(req.messages)}, validate)
@@ -703,6 +744,7 @@ defmodule TalesForge.LLM do
       max_tokens: Keyword.get(opts, :max_tokens),
       headers: [{"x-grok-conv-id", conv_id(opts)}],
       response_format: Keyword.get(opts, :response_format),
+      receive_timeout: Keyword.get(opts, :receive_timeout),
       stream: Keyword.get(opts, :stream, false),
       on_text: opts[:on_text]
     ]
@@ -808,7 +850,7 @@ defmodule TalesForge.LLM do
       [
         headers: headers(endpoint, call_opts),
         json: body,
-        receive_timeout: 120_000,
+        receive_timeout: call_opts[:receive_timeout] || 120_000,
         retry: false
       ] ++ req_options()
     )
@@ -855,7 +897,7 @@ defmodule TalesForge.LLM do
       [
         headers: headers(endpoint, call_opts),
         json: body,
-        receive_timeout: 120_000,
+        receive_timeout: call_opts[:receive_timeout] || 120_000,
         retry: false,
         into: fn {:data, data}, {req, resp} ->
           state = Req.Response.get_private(resp, :llm_stream, state)

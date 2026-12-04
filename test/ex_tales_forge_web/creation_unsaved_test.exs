@@ -148,8 +148,10 @@ defmodule TalesForgeWeb.CreationUnsavedTest do
     # Another window reads the row (and the rival saves it after every read).
     {:ok, _draft} = CharacterDrafts.fetch("tf-tester", id, "tin_valley")
 
+    # Begin asks the (stub) fill first, in a task: wait for it before the next click.
     for _ <- 1..2 do
       view |> element("#creation-begin") |> render_click()
+      render_async(view)
       refute_redirected(view)
     end
 
@@ -162,6 +164,7 @@ defmodule TalesForgeWeb.CreationUnsavedTest do
     # The page last read the row before the rival's final save; that Begin
     # shows the row, and the next one begins.
     view |> element("#creation-begin") |> render_click()
+    render_async(view)
     refute_redirected(view)
     view |> element("#creation-begin") |> render_click()
     assert "/play/" <> _ = elem(assert_redirect(view), 0)
