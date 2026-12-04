@@ -11,6 +11,8 @@
 
 /* The Living Manuscript play page skin (every rule starts with .ui-manuscript). */
 @import "./manuscript.css";
+/* Character creation, direction A (every rule starts with .ui-manuscript). */
+@import "./creation_page.css";
 
 /* A Tailwind plugin that makes "hero-#{ICON}" classes available.
    The heroicons installation itself is managed by your mix.exs */

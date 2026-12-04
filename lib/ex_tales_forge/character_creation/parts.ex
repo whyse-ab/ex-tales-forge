@@ -1,8 +1,9 @@
 defmodule TalesForge.CharacterCreation.Parts do
   @moduledoc """
   The character being created, part by part (`docs/character-creation-v2-tech-note.md`):
-  the name, the people, the class (calling), the origin (past), the stat
-  and OCEAN leanings, and the GM's paragraph (the tale so far). Each part is a
+  the name, the pronouns, the people, the class (calling), the origin (past),
+  the stat and OCEAN leanings, the look, how they carry themselves (`carry`)
+  and the paragraph (the story). Each part is a
   `Parts.Part`: its value, who set it (`:player`, `:gm` or `:tweak`), the
   player's own words when the player set it, and the player's line it came from.
 
@@ -10,7 +11,7 @@ defmodule TalesForge.CharacterCreation.Parts do
   a tweak) set: the player's word stands until the player changes it. A `nil`
   value writes nothing, so a reply that leaves a part out keeps it.
 
-  The parts are what the slip shows and what `TalesForge.CharacterCreation.Begin`
+  The parts are what the creation page shows and what `TalesForge.CharacterCreation.Begin`
   makes the character from (`TalesForge.CharacterCreation.LiveSheet`).
   """
 
@@ -18,7 +19,7 @@ defmodule TalesForge.CharacterCreation.Parts do
   alias TalesForge.CharacterCreation.Parts.Part
 
   @core ~w(people class origin)
-  @keys ["name" | @core] ++ Leanings.keys() ++ ["paragraph"]
+  @keys ["name", "pronouns" | @core] ++ Leanings.keys() ++ ["look", "carry", "paragraph"]
 
   @type by :: :player | :gm | :tweak
   @type t :: %{optional(String.t()) => Part.t()}
@@ -27,7 +28,7 @@ defmodule TalesForge.CharacterCreation.Parts do
   @typedoc "Who writes, alone (line 0) or with the player's line it came from."
   @type stamp :: by() | {by(), non_neg_integer()}
 
-  @doc "Every part key: the name, the people, class and origin, the leanings, then the paragraph."
+  @doc "Every part key: the name, the pronouns, the core, the leanings, the look, the carry, then the paragraph."
   @spec keys() :: [String.t()]
   def keys, do: @keys
 
@@ -124,14 +125,20 @@ defmodule TalesForge.CharacterCreation.Parts do
 
   def picks(_draft), do: nil
 
-  @doc "The writes a validated GM reply (or an old agreement) holds: its ids, name, leanings and paragraph."
+  @doc """
+  The writes a validated GM reply (or an old agreement) holds: its ids, name,
+  pronouns, leanings, look (`appearance`), carry (`personality`) and paragraph.
+  """
   @spec writes(map()) :: [write()]
   def writes(proposal) do
     [
       {"name", proposal.name, nil},
+      {"pronouns", Map.get(proposal, :pronouns), nil},
       {"people", proposal.people_id, nil},
       {"class", proposal.class_id, nil},
       {"origin", proposal.origin_id, nil},
+      {"look", Map.get(proposal, :appearance), nil},
+      {"carry", Map.get(proposal, :personality), nil},
       {"paragraph", Map.get(proposal, :paragraph), nil}
     ] ++ for({key, word} <- Map.get(proposal, :leanings) || %{}, do: {key, word, nil})
   end

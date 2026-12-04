@@ -1,6 +1,6 @@
 defmodule TalesForgeWeb.CreationLive.Tweaks do
   @moduledoc """
-  The player's tweaks on the creation slip (`TalesForgeWeb.CreationSheet`), for
+  The player's tweaks on the creation page (`TalesForgeWeb.CreationSheet`), for
   `TalesForgeWeb.CreationLive`: two taps move one stat point (`stat_pick`),
   and a tap nudges an OCEAN marker one step (`ocean_nudge`). Each tweak is a
   `TalesForge.CharacterCreation.Adjustments` entry on the draft, saved with it

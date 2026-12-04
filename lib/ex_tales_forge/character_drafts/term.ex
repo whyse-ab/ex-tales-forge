@@ -8,7 +8,7 @@ defmodule TalesForge.CharacterDrafts.Term do
   """
 
   alias TalesForge.CharacterCreation.Draft
-  alias TalesForge.CharacterCreation.Parts.Stored
+  alias TalesForge.CharacterCreation.Parts.{OldSlip, Stored}
 
   @doc "The stored form of `draft`."
   @spec encode(Draft.t()) :: binary()
@@ -20,6 +20,10 @@ defmodule TalesForge.CharacterDrafts.Term do
   """
   @spec open(binary(), String.t()) :: {:ok, Draft.t()} | :error
   def open(bin, adventure_id) do
+    # A draft stored before slice 5 names the old slip struct; this makes
+    # that atom exist, so `:safe` can decode the draft.
+    OldSlip.name()
+
     case :erlang.binary_to_term(bin, [:safe]) do
       %Draft{adventure_id: ^adventure_id} = draft -> {:ok, upgrade(draft)}
       _ -> :error

@@ -44,13 +44,12 @@ defmodule TalesForge.CharacterCreation.ConversationTest do
   end
 
   describe "answer/2" do
-    test "an ask adds the GM's question and keeps the slip" do
+    test "an ask adds the GM's question" do
       CreationGmStub.install([CreationGmStub.say("Which road?")])
       c = Conversation.new("tin_valley") |> say!("I am a miner.")
       answered = Conversation.answer(c, adapter: CreationGmStub, draft_id: "draft-1")
 
       assert List.last(answered.turns) == {:gm, "Which road?"}
-      assert answered.slip == c.slip
 
       assert_received {:creation_gm_request,
                        %{draft_id: "draft-1", adventure_id: "tin_valley"} = request}
@@ -58,13 +57,13 @@ defmodule TalesForge.CharacterCreation.ConversationTest do
       assert {:player, "I am a miner."} in request.turns
     end
 
-    test "an accept fills the slip and keeps the talk open" do
+    test "a GM fill gives the proposal and keeps the talk open" do
       CreationGmStub.install([CreationGmStub.fill()])
       c = Conversation.new("tin_valley") |> say!("I am Senn, a miner.")
       {answered, proposal} = Conversation.reply(c, adapter: CreationGmStub)
 
-      assert answered.slip.name == "Senn"
-      assert answered.slip.line == "A quiet hand off the west road."
+      assert proposal.name == "Senn"
+      assert List.last(answered.turns) == {:gm, "Then it is written."}
       assert proposal.paragraph =~ "Senn came off the west road"
       assert {:ok, _} = Conversation.player_says(answered, "I wear a green cloak.")
     end
@@ -107,7 +106,6 @@ defmodule TalesForge.CharacterCreation.ConversationTest do
       assert log =~ "reason=unknown_key:alternative"
       assert {:player, "A dragon, please."} in answered.turns
       assert {:gm, "The thread slipped" <> _} = List.last(answered.turns)
-      assert answered.slip == c.slip
       assert answered.player_turns == 1
     end
 
@@ -130,10 +128,10 @@ defmodule TalesForge.CharacterCreation.ConversationTest do
       {c, %{people_id: nil}} = Conversation.reply(c, adapter: StubAdapter)
       assert {:gm, "What name are you known by" <> _} = List.last(c.turns)
 
-      {c, proposal} = c |> say!("Off the west road.") |> Conversation.reply(adapter: StubAdapter)
+      {_c, proposal} = c |> say!("Off the west road.") |> Conversation.reply(adapter: StubAdapter)
       assert proposal.people_id == "dwarf"
       assert proposal.origin_id == "miner"
-      assert c.slip.name == "Senn"
+      assert proposal.name == "Senn"
     end
 
     test "the stub gives the same reply for the same input" do
@@ -176,7 +174,7 @@ defmodule TalesForge.CharacterCreation.ConversationTest do
       Turn.answer(draft, adapter: CreationGmStub)
     end
 
-    test "a later accept folds new detail into the slip and the paragraph part" do
+    test "a later GM fill folds new detail into the look, carry and paragraph parts" do
       d =
         set_draft()
         |> later(
@@ -188,8 +186,9 @@ defmodule TalesForge.CharacterCreation.ConversationTest do
         )
 
       assert Parts.value(d.parts, "paragraph") =~ "green cloak"
-      assert d.conversation.slip.appearance == "A green cloak, patched at the elbow."
-      assert d.conversation.slip.personality == "Wary, with a dry humour."
+      assert Parts.value(d.parts, "look") == "A green cloak, patched at the elbow."
+      assert Parts.value(d.parts, "carry") == "Wary, with a dry humour."
+      assert d.parts["look"].set_by == :gm
     end
 
     test "the request carries the parts, so the GM can fold each line in" do
@@ -206,7 +205,7 @@ defmodule TalesForge.CharacterCreation.ConversationTest do
     end
 
     for key <- ~w(name people class origin paragraph) do
-      test "a later accept with a null #{key} keeps the #{key} part" do
+      test "a later GM fill with a null #{key} keeps the #{key} part" do
         d = set_draft()
         before = Parts.value(d.parts, unquote(key))
         assert before
@@ -218,13 +217,8 @@ defmodule TalesForge.CharacterCreation.ConversationTest do
           )
 
         assert Parts.value(d.parts, unquote(key)) == before
-        assert d.conversation.slip.appearance == "A green cloak."
+        assert Parts.value(d.parts, "look") == "A green cloak."
       end
-    end
-
-    test "a later reply with a null line keeps the slip's line" do
-      d = set_draft() |> later(CreationGmStub.fill(%{"line" => nil}))
-      assert d.conversation.slip.line == "A quiet hand off the west road."
     end
 
     test "a reply with only the detail keeps every part" do
@@ -232,7 +226,7 @@ defmodule TalesForge.CharacterCreation.ConversationTest do
 
       after_detail = later(d, %{"say" => "Noted.", "appearance" => "A green cloak."})
 
-      assert Map.delete(after_detail.parts, "appearance") == d.parts
+      assert Map.delete(after_detail.parts, "look") == d.parts
       assert {:gm, "Noted."} = List.last(after_detail.conversation.turns)
     end
 
@@ -283,10 +277,9 @@ defmodule TalesForge.CharacterCreation.ConversationTest do
 
       assert log =~ "reason=spend_cap:draft draft=d-1 try=1"
       refute log =~ "try=2"
-      assert_received {:answered, %Conversation{turns: turns, slip: slip}}
+      assert_received {:answered, %Conversation{turns: turns}}
       assert {:player, "Hello"} in turns
       assert {:gm, "The Game Master is resting" <> _} = List.last(turns)
-      assert slip == Conversation.new("tin_valley").slip
       assert_received {:creation_gm_request, _}
       refute_received {:creation_gm_request, _}
     end

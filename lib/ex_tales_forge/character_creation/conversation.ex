@@ -1,8 +1,7 @@
 defmodule TalesForge.CharacterCreation.Conversation do
   @moduledoc """
   The creation conversation between the player and the GM
-  (docs/ui-suggestions/2026-12-03-character-creation): the transcript, the
-  `TalesForge.CharacterCreation.Slip`. What the character is lives in the
+  (docs/ui-suggestions/2026-12-03-character-creation): the transcript. What the character is lives in the
   draft's parts (`TalesForge.CharacterCreation.Parts`), which the caller passes
   in for the table note. Pure data and functions; the GM is an
   `TalesForge.CharacterCreation.Conversation.Adapter`.
@@ -20,14 +19,13 @@ defmodule TalesForge.CharacterCreation.Conversation do
     `TalesForge.CharacterCreation.Proposal.parse/2`, and tries once more when
     the reply is rejected. Each rejection is logged with its reason. If both
     tries fail, the GM answers with a fixed apology (`apologise/1`) and the
-    slip stays as it was. A spend cap (draft or day) is not retried: the GM
+    parts stay as they were. A spend cap (draft or day) is not retried: the GM
     says it is resting (`rest/1`), and the player's line stays.
   """
 
   require Logger
 
   alias TalesForge.CharacterCreation.Proposal
-  alias TalesForge.CharacterCreation.Slip
   alias TalesForge.Game.WorldCanon
 
   @opening "Here begins a tale. Who will you be?"
@@ -36,13 +34,12 @@ defmodule TalesForge.CharacterCreation.Conversation do
   @max_line 500
   @tries 2
 
-  defstruct adventure_id: nil, turns: [], slip: %Slip{}, player_turns: 0
+  defstruct adventure_id: nil, turns: [], player_turns: 0
 
   @type turn :: {:gm | :player, String.t()}
   @type t :: %__MODULE__{
           adventure_id: String.t(),
           turns: [turn()],
-          slip: Slip.t(),
           player_turns: non_neg_integer()
         }
 
@@ -84,12 +81,11 @@ defmodule TalesForge.CharacterCreation.Conversation do
       draft_id: opts[:draft_id],
       canon: canon,
       turns: conversation.turns,
-      slip: conversation.slip,
       parts: opts[:parts] || %{}
     }
 
     case attempt(Keyword.fetch!(opts, :adapter), request, @tries) do
-      {:ok, proposal} -> {speak(conversation, proposal, canon), proposal}
+      {:ok, proposal} -> {add(conversation, {:gm, proposal.say}, 0), proposal}
       :error -> {apologise(conversation), nil}
       :capped -> {rest(conversation), nil}
     end
@@ -128,13 +124,6 @@ defmodule TalesForge.CharacterCreation.Conversation do
       {:ok, raw} -> {:ok, raw}
       {:error, reason} -> {:error, {:adapter_error, reason}}
     end
-  end
-
-  # The GM's line joins the talk and the slip follows what the reply holds.
-  defp speak(conversation, %Proposal{} = proposal, canon) do
-    conversation
-    |> add({:gm, proposal.say}, 0)
-    |> Map.put(:slip, Slip.update(conversation.slip, proposal, canon))
   end
 
   defp add(%__MODULE__{} = c, turn, player_lines),

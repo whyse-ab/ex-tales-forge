@@ -1,6 +1,6 @@
 defmodule TalesForgeWeb.CreationSheetStats do
   @moduledoc """
-  "The sheet" on the creation slip (`TalesForgeWeb.CreationSheet`): the six
+  "The sheet" on the creation page (`TalesForgeWeb.CreationPage`): the six
   stats, live, in a three-column grid, "—" before the people, class and origin are set.
   Each stat is a 44px button: two taps move one point
   (`TalesForge.CharacterCreation.Adjustments`), the first stat gives and the
@@ -32,10 +32,9 @@ defmodule TalesForgeWeb.CreationSheetStats do
     assigns = assign(assigns, :stats, stats)
 
     ~H"""
-    <section id="slip-stats" class="ms-slip-block" aria-label="The sheet">
-      <p class="play-label ms-slip-block-title">The sheet</p>
-      <div class="ms-slip-stats">
-        <div :for={{stat, value, pickable} <- @stats} id={"slip-stat-#{stat}"} class="ms-slip-stat">
+    <section id="sheet-stats" class="ms-sheet-block" aria-label="The sheet">
+      <div class="ms-sheet-stats">
+        <div :for={{stat, value, pickable} <- @stats} id={"sheet-stat-#{stat}"} class="ms-sheet-stat">
           <button
             type="button"
             phx-click="stat_pick"
@@ -45,14 +44,16 @@ defmodule TalesForgeWeb.CreationSheetStats do
             disabled={@thinking or not pickable}
           >
             <span class="play-label">{stat}</span>
-            <span class="ms-slip-stat-value" data-empty={to_string(is_nil(value))}>
+            <span class="ms-sheet-stat-value" data-empty={to_string(is_nil(value))}>
               {value || "—"}
             </span>
           </button>
         </div>
       </div>
-      <p :if={@sheet} id="slip-stat-hint" class="ms-slip-hint">{hint(@from)}</p>
-      <p :if={@note} id="slip-stat-note" class="ms-slip-hint ms-slip-note" role="status">{@note}</p>
+      <p :if={@sheet} id="sheet-stat-hint" class="ms-sheet-hint">{hint(@from)}</p>
+      <p :if={@note} id="sheet-stat-note" class="ms-sheet-hint ms-sheet-note" role="status">
+        {@note}
+      </p>
     </section>
     """
   end

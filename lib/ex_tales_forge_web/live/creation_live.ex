@@ -1,49 +1,42 @@
 defmodule TalesForgeWeb.CreationLive do
   @moduledoc """
-  Character creation at `/new/:adventure` and `/new/:adventure/:draft_id`
-  (docs/ui-suggestions/2026-12-03-character-creation, slice 2c): the narrator prologue, then a conversation
-  with the GM and the slip pinned beside it, on the play layout
-  (`Layouts.play/1`). The talk is open. Each line first writes what it sets
-  (`TalesForge.CharacterCreation.Turn`: the people, class, origin and name it
-  names) as the player's parts, so the slip changes before the GM speaks. When
-  the parts hold a name, a people, a class and an origin (`TalesForge.CharacterCreation.Parts.ready?/1`),
-  whoever set them, "Begin the tale" appears but the quill stays open,
-  so the player can keep adding clothing, personality and backstory, which the
-  GM folds into the slip and the paragraph. Only the player ends the talk, with
-  "Begin the tale", which makes the character with
+  Character creation at `/new/:adventure` and `/new/:adventure/:draft_id`:
+  the narrator prologue, then the page of direction A, "the page that writes
+  itself" (docs/ui-suggestions/2026-12-03-character-creation-v2), on the play
+  layout (`Layouts.play/1`).
+
+  The page is the character, part by part (`TalesForgeWeb.CreationPage`,
+  `TalesForge.CharacterCreation.Parts`). The talk with the GM, the quill and
+  "Begin the tale" are `TalesForgeWeb.CreationMargin`. Each line first writes
+  what it sets (`TalesForge.CharacterCreation.Turn`) as the player's parts,
+  then the GM answers in `start_async/3` and may fill parts that are still
+  empty. The player can also change any part in place
+  (`TalesForgeWeb.CreationLive.Edits`) and tweak the stats and scales
+  (`TalesForgeWeb.CreationLive.Tweaks`). Not while the GM is thinking.
+
+  Only "Begin the tale" ends the talk, once the parts are ready: it makes the character with
   `TalesForge.CharacterCreation.Derive` and opens the game
   (`TalesForge.CharacterCreation.Begin`). There is no line cap: spend is
   guarded by the draft and day caps, and when a cap is hit the GM rests, the
-  quill stays open and Begin still works.
-
-  Once the people, class and origin are set the slip shows the live stats and OCEAN, and the
-  player can tweak them there (`TalesForgeWeb.CreationLive.Tweaks`): a stat
-  point moved from one stat to another, or an OCEAN marker nudged one step.
-  Not while the GM is thinking.
+  page stays editable and Begin still works.
 
   The GM is the adapter in config `:creation_gm_adapter` (default: the live
   `TalesForge.CharacterCreation.Conversation.LLMAdapter`; tests use the canned
-  stub). The old step-by-step form is `TalesForgeWeb.CreateCharacterLive`, now
-  routed only in dev and test until slice 4 deletes it.
-
-  `/new/:adventure` always starts a new, empty draft; when the player has an
-  unfinished one it also shows "Continue where you left off", a link to
-  `/new/:adventure/:draft_id`. The draft (`TalesForge.CharacterDrafts`) is
-  created when the first line is stored, before the GM is asked, and the page
-  moves to its id URL with `push_patch`; a reload or a failed answer keeps the
-  player's last line. A draft that is missing, or another player's, is a 404.
-  The GM runs in `start_async/3`.
+  stub). `/new/:adventure` always starts a new, empty draft; when the player
+  has an unfinished one it also shows "Continue where you left off". The draft
+  (`TalesForge.CharacterDrafts`) is created when the first line or edit is
+  stored, and the page moves to its id URL with `push_patch`. A draft that is
+  missing, or another player's, is a 404.
   """
   use TalesForgeWeb, :live_view
 
-  alias TalesForge.CharacterCreation.Parts
   alias TalesForge.Game.Adventures
-  alias TalesForgeWeb.CreationLive.Flow
+  alias TalesForgeWeb.CreationLive.{Edits, Flow}
   alias TalesForgeWeb.CreationLive.Page
   alias TalesForgeWeb.CreationLive.Tweaks
+  alias TalesForgeWeb.{CreationMargin, CreationPage}
   alias TalesForgeWeb.CreationPrologue
   alias TalesForgeWeb.CreationResume
-  alias TalesForgeWeb.CreationSlip
 
   defmodule DraftNotFound do
     @moduledoc "The draft in the URL is missing or another player's: a 404."
@@ -69,8 +62,8 @@ defmodule TalesForgeWeb.CreationLive do
   @impl true
   def handle_event("turn_page", _params, socket), do: {:noreply, assign(socket, :stage, :talk)}
 
-  def handle_event("toggle_slip", _params, socket),
-    do: {:noreply, update(socket, :slip_open, &(not &1))}
+  def handle_event(event, params, socket) when event in ~w(edit_part cancel_edit save_part),
+    do: {:noreply, Edits.handle(event, params, socket)}
 
   def handle_event("say", %{"line" => text}, %{assigns: %{thinking: false}} = socket),
     do: {:noreply, Flow.say(socket, text)}
@@ -78,7 +71,7 @@ defmodule TalesForgeWeb.CreationLive do
   def handle_event("begin", _params, %{assigns: %{beginning: false, thinking: false}} = socket),
     do: {:noreply, Flow.begin(socket)}
 
-  # The slip's tweaks, and anything else (ignored), go to `Tweaks`.
+  # The sheet's tweaks, and anything else (ignored), go to `Tweaks`.
   def handle_event(event, params, socket), do: {:noreply, Tweaks.handle(event, params, socket)}
 
   @impl true
@@ -112,71 +105,33 @@ defmodule TalesForgeWeb.CreationLive do
             {@adventure_name}
           </h1>
         </div>
-        <span class="play-label text-[var(--paper-muted)]">A new tale</span>
+        <span class="play-label text-[var(--paper-muted)]">Who will you be?</span>
       </div>
     </header>
 
     <main id="creation" class="ms-creation">
-      <div class="play-panel ms-creation-page">
-        <div id="creation-story" class="ms-creation-story" phx-hook="StoryScroll">
-          <div :for={{role, text} <- @conversation.turns} data-ms-role={role} class="space-y-1">
-            <p class="play-label">{heading(role)}</p>
-            <div><span class="play-narrative-body whitespace-pre-wrap">{text}</span></div>
-          </div>
-          <p :if={@thinking} id="creation-thinking" class="ms-creation-note" role="status">
-            The GM is listening…
-          </p>
-          <article :if={Parts.ready?(@draft.parts)} id="creation-agreed" class="ms-creation-agreed">
-            <p :if={Parts.value(@draft.parts, "paragraph")} class="play-label">The tale as agreed</p>
-            <p :if={Parts.value(@draft.parts, "paragraph")} class="play-narrative-body">
-              {Parts.value(@draft.parts, "paragraph")}
-            </p>
-            <button
-              type="button"
-              id="creation-begin"
-              class="ms-creation-begin"
-              phx-click="begin"
-              disabled={@beginning or @thinking}
-            >
-              Begin the tale
-            </button>
-          </article>
-        </div>
-
-        <CreationSlip.slip
-          slip={@conversation.slip}
-          open={@slip_open}
+      <div class="ms-creation-page">
+        <CreationPage.page
+          parts={@draft.parts}
+          canon={@canon}
+          talk={@conversation}
+          editing={@editing}
+          locked={@thinking or @beginning}
           sheet={@sheet}
-          thinking={@thinking or @beginning}
           from={@stat_from}
           note={@tweak_note}
           range={@stat_range}
         />
 
-        <.form for={%{}} id="creation-form" phx-submit="say" class="ms-creation-quill">
-          <input
-            type="text"
-            name="line"
-            id="creation-line"
-            autocomplete="off"
-            maxlength="500"
-            aria-label="Tell the GM"
-            placeholder="Tell the GM who you are…"
-            disabled={@thinking}
-          />
-          <button
-            type="submit"
-            id="creation-write"
-            disabled={@thinking}
-          >
-            Write
-          </button>
-        </.form>
+        <CreationMargin.margin turns={@conversation.turns} />
+        <CreationMargin.foot
+          turns={@conversation.turns}
+          parts={@draft.parts}
+          thinking={@thinking}
+          beginning={@beginning}
+        />
       </div>
     </main>
     """
   end
-
-  defp heading(:gm), do: "Game Master"
-  defp heading(:player), do: "You said"
 end

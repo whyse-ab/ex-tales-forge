@@ -9,7 +9,7 @@ defmodule TalesForge.CharacterCreation.Conversation.PartsNote do
   none. Empty while nothing is set.
   """
 
-  alias TalesForge.CharacterCreation.Conversation.Prompt.Recent
+  alias TalesForge.CharacterCreation.Conversation.PageText
   alias TalesForge.CharacterCreation.Parts
 
   @kinds [{"people", :peoples}, {"class", :classes}, {"origin", :origins}]
@@ -28,7 +28,9 @@ defmodule TalesForge.CharacterCreation.Conversation.PartsNote do
 
   defp set(parts, canon) do
     name =
-      if n = Parts.value(parts, "name"), do: ["name #{n}#{words(parts["name"], n)}"], else: []
+      if n = Parts.value(parts, "name"),
+        do: ["name #{PageText.safe(n)}#{words(parts["name"], n)}"],
+        else: []
 
     name ++
       for {kind, list} <- @kinds, part = parts[kind], part != nil do
@@ -40,7 +42,7 @@ defmodule TalesForge.CharacterCreation.Conversation.PartsNote do
   defp label(entries, id), do: Enum.find_value(entries, id, &(&1.id == id && &1.label))
 
   defp words(%{set_by: :player, words: words}, shown) when is_binary(words) do
-    words = Recent.flat(words)
+    words = PageText.safe(words)
 
     if String.downcase(words) == String.downcase(shown),
       do: "",

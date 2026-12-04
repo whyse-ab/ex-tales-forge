@@ -8,7 +8,7 @@ defmodule TalesForgeWeb.CreationLive.Keep do
 
   The draft is saved with only the player's tweaks that still hold
   (`TalesForge.CharacterCreation.Tweaked`), and its live numbers go to the
-  slip; a dropped tweak is named under the stats.
+  page; a dropped tweak is named under the stats.
   """
   use TalesForgeWeb, :verified_routes
 

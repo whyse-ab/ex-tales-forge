@@ -1,15 +1,14 @@
 defmodule TalesForgeWeb.CreationFlowTest do
   @moduledoc """
   The whole new creation flow at `/new/:adventure`, with the canned stub GM
-  (config `:creation_gm_adapter` in test): prologue, conversation, slip,
-  "Begin the tale", and the game opens. No model is called.
+  (config `:creation_gm_adapter` in test): prologue, conversation, the
+  page, "Begin the tale", and the game opens. No model is called.
   """
   use TalesForgeWeb.ConnCase, async: false
 
   import Phoenix.LiveViewTest
 
   alias TalesForge.CharacterCreation, as: CC
-  alias TalesForge.CharacterCreation.Conversation
   alias TalesForge.CharacterCreation.Draft
   alias TalesForge.CharacterDrafts
   alias TalesForge.CharacterDrafts.StoredDraft
@@ -31,7 +30,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
     path
   end
 
-  test "prologue, then the conversation, a proposal fills the slip, Begin creates a legal character, play opens",
+  test "prologue, then the conversation, a proposal fills the page, Begin creates a legal character, play opens",
        %{conn: conn} do
     # 1. The prologue comes first; the quill is not there yet.
     {:ok, view, html} = live(conn, "/new/tin_valley")
@@ -39,21 +38,23 @@ defmodule TalesForgeWeb.CreationFlowTest do
     assert has_element?(view, "#creation-prologue button", "Turn the page")
     refute has_element?(view, "#creation-form")
 
-    # 2. Turn the page: the GM's fixed opening line, an unfilled slip.
+    # 2. Turn the page: the GM's fixed opening line, an empty page; Begin is there but disabled.
     view |> element("#creation-prologue button") |> render_click()
     assert has_element?(view, ~s([data-ms-role="gm"]), "Here begins a tale. Who will you be?")
-    assert has_element?(view, "#slip-name", "Not yet named")
-    refute has_element?(view, "#creation-begin")
+    assert has_element?(view, "#part-title", "Not yet named")
+    assert has_element?(view, "#creation-begin[disabled]")
+    assert has_element?(view, "#creation-begin-note", "Still needed")
 
-    # 3. The stub asks one question; then the agreed proposal fills the slip.
+    # 3. The stub asks one question; then the proposal fills the page.
     say(view, "I am Senn, a dwarf who was a miner.")
     assert has_element?(view, ~s([data-ms-role="gm"]), "What name are you known by")
-    refute has_element?(view, "#creation-begin")
+    assert has_element?(view, "#creation-begin[disabled]")
 
     say(view, "A hard hand off the west road.")
-    assert has_element?(view, "#slip-name", "Senn")
-    assert has_element?(view, "#slip-origin", "Miner")
-    assert has_element?(view, "#creation-agreed", "Senn came in from the road")
+    assert has_element?(view, "#part-name", "Senn")
+    assert has_element?(view, "#part-origin", "Miner")
+    assert has_element?(view, "#part-story-value", "Senn came in from the road")
+    assert has_element?(view, "#creation-begin:not([disabled])")
 
     # 4. Begin the tale: a session, a legal character, the draft gone, the game opens.
     path = begin_tale(view)
@@ -90,9 +91,9 @@ defmodule TalesForgeWeb.CreationFlowTest do
     assert map_size(character.skills) >= 5
     assert character.ocean != nil
 
-    # The agreed tale, the slip and the talk are kept with the character.
+    # The tale and the talk are kept with the character. The slip is gone.
     assert character.definition["backstory"] =~ "Senn came in from the road"
-    assert character.definition["slip"]["name"] == "Senn"
+    refute Map.has_key?(character.definition, "slip")
     assert [%{"role" => "gm"} | _] = character.definition["transcript"]
     assert Enum.any?(character.definition["transcript"], &(&1["role"] == "player"))
 
@@ -122,13 +123,22 @@ defmodule TalesForgeWeb.CreationFlowTest do
     assert length(character.definition["creation"]["race_picks"]) == 1
   end
 
-  test "Begin is not offered before the GM agrees, and a forged event does nothing", %{conn: conn} do
+  test "Begin is shown but disabled until the core is set, and a forged event does nothing", %{
+    conn: conn
+  } do
     CreationGmStub.install([CreationGmStub.say()])
     {:ok, view, _html} = live(conn, "/new/tin_valley")
     view |> element("#creation-prologue button") |> render_click()
     say(view, "Hello")
 
-    refute has_element?(view, "#creation-begin")
+    assert has_element?(view, "#creation-begin[disabled]", "Begin the tale")
+
+    assert has_element?(
+             view,
+             "#creation-begin-note",
+             "Still needed: a name, a people, a calling and a past."
+           )
+
     render_hook(view, "begin", %{})
     refute_redirected(view)
     assert Repo.aggregate(GameSession, :count) == 0
@@ -211,7 +221,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
   end
 
   describe "the open talk" do
-    test "after the core is agreed the quill stays open; detail folds into the slip and paragraph; only Begin ends it",
+    test "after the core is agreed the quill stays open; detail folds into the page; only Begin ends it",
          %{conn: conn} do
       CreationGmStub.install([
         CreationGmStub.fill(),
@@ -229,28 +239,28 @@ defmodule TalesForgeWeb.CreationFlowTest do
       view |> element("#creation-prologue button") |> render_click()
 
       say(view, "I am Senn, a human miner.")
-      assert has_element?(view, "#creation-agreed")
-      assert has_element?(view, "#creation-begin")
-      refute has_element?(view, "#slip-appearance")
+      assert has_element?(view, "#part-story-value", "Senn came off the west road")
+      assert has_element?(view, "#creation-begin:not([disabled])")
+      assert has_element?(view, ~s(#part-look-value[data-empty="true"]))
       refute has_element?(view, "#creation-line[disabled]")
 
       say(view, "I wear a patched green cloak and I am wary of strangers.")
-      assert has_element?(view, "#slip-appearance", "A patched green cloak.")
-      assert has_element?(view, "#slip-personality", "Wary of strangers.")
-      assert has_element?(view, "#creation-agreed", "patched green cloak, wary of strangers")
+      assert has_element?(view, "#part-look-value", "A patched green cloak.")
+      assert has_element?(view, "#part-look-by", "GM's suggestion")
+      assert has_element?(view, "#part-carry-value", "Wary of strangers.")
+      assert has_element?(view, "#part-story-value", "patched green cloak, wary of strangers")
       assert has_element?(view, "#creation-begin")
       refute has_element?(view, "#creation-line[disabled]")
 
       say(view, "I have a scar across my palm.")
-      assert has_element?(view, "#slip-name", "Senn")
-      assert has_element?(view, "#creation-agreed", "patched green cloak, wary of strangers")
+      assert has_element?(view, "#part-name", "Senn")
+      assert has_element?(view, "#part-story-value", "patched green cloak, wary of strangers")
       assert has_element?(view, ~s([data-ms-role="gm"]), "A scar, then.")
 
       # The talk is saved with the draft, cues and all.
-      assert {_id, %{conversation: %Conversation{slip: slip}, parts: parts}} =
-               CharacterDrafts.latest("tf-tester", "tin_valley")
+      assert {_id, %{parts: parts}} = CharacterDrafts.latest("tf-tester", "tin_valley")
 
-      assert slip.appearance == "A patched green cloak."
+      assert TalesForge.CharacterCreation.Parts.value(parts, "look") == "A patched green cloak."
       assert TalesForge.CharacterCreation.Parts.value(parts, "people") == "human"
 
       # Only the player ends it: Begin makes the character, with the cues on it.
@@ -259,7 +269,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
       assert character.definition["appearance"] == "A patched green cloak."
       assert character.definition["personality"] == "Wary of strangers."
       assert character.definition["backstory"] =~ "patched green cloak, wary of strangers"
-      assert character.definition["slip"]["name"] == "Senn"
+      refute Map.has_key?(character.definition, "slip")
       assert character.race == "human"
       assert Repo.aggregate(GameSession, :count) == 1
     end
@@ -300,7 +310,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
       assert has_element?(view, "#creation-begin:not([disabled])")
       refute has_element?(view, "#creation-closed")
       refute has_element?(view, "#creation-again")
-      assert has_element?(view, "#slip-appearance", "A green cloak.")
+      assert has_element?(view, "#part-look-value", "A green cloak.")
 
       "/play/" <> _ = begin_tale(view)
     end
@@ -317,7 +327,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
       view |> element("#creation-prologue button") |> render_click()
       say(view, "I am Senn, a human miner.")
       assert has_element?(view, "#creation-begin")
-      assert has_element?(view, "#slip-name", "Senn")
+      assert has_element?(view, "#part-name", "Senn")
 
       say(view, "I wear a green cloak.")
 
@@ -325,16 +335,16 @@ defmodule TalesForgeWeb.CreationFlowTest do
       assert has_element?(view, "#creation-begin:not([disabled])")
       refute has_element?(view, "#creation-line[disabled]")
       refute has_element?(view, "#creation-full")
-      assert has_element?(view, "#slip-name", "Senn")
+      assert has_element?(view, "#part-name", "Senn")
 
       "/play/" <> _ = begin_tale(view)
     end
   end
 
-  describe "the live numbers on the slip" do
+  describe "the live numbers on the page" do
     defp shown_stats(view) do
       Map.new(~w(STR DEX CON INT WIS CHA), fn stat ->
-        html = view |> element("#slip-stat-#{stat} .ms-slip-stat-value") |> render()
+        html = view |> element("#sheet-stat-#{stat} .ms-sheet-stat-value") |> render()
         [_, value] = Regex.run(~r/>\s*([^<]*?)\s*</, html)
         {stat, value}
       end)
@@ -352,7 +362,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
       say(view, "Hello")
 
       assert shown_stats(view) |> Map.values() |> Enum.uniq() == ["—"]
-      assert has_element?(view, "#slip-ocean-openness .ms-scale-empty", "—")
+      assert has_element?(view, "#sheet-ocean-openness .ms-scale-empty", "—")
       refute has_element?(view, ".ms-scale-marker")
 
       say(view, "I am Senn, a strong human miner, no scholar, curious about everything.")
@@ -363,14 +373,14 @@ defmodule TalesForgeWeb.CreationFlowTest do
       assert has_element?(view, ".ms-scale-marker")
       refute has_element?(view, ".ms-scale-empty")
 
-      # Begin makes the character the slip showed.
+      # Begin makes the character the page showed.
       "/play/" <> id = begin_tale(view)
       character = Repo.get_by!(GameCharacter, game_session_id: id, controller: "player")
       assert character.definition["stats"] == sheet["stats"]
       assert character.definition["ocean"] == sheet["ocean"]
     end
 
-    test "a later accept that changes a leaning changes the numbers; one with no leanings keeps them",
+    test "a later GM fill that changes a leaning changes the numbers; one with no leanings keeps them",
          %{conn: conn} do
       CreationGmStub.install([
         CreationGmStub.fill(%{"wis" => "strong"}),
@@ -402,7 +412,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
       view |> element("#creation-prologue button") |> render_click()
       say(view, "I am Senn, a quiet, careful human miner.")
 
-      carriage = view |> element("#slip-carriage") |> render()
+      carriage = view |> element("#sheet-carriage") |> render()
 
       for word <-
             ["set in their ways", "curious", "careless", "careful", "private", "outgoing"] ++
@@ -426,7 +436,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
 
       for {trait, {low, high}} <- poles do
         value = ocean[trait]
-        strong = ~s(#slip-ocean-#{trait} [data-strong="true"])
+        strong = ~s(#sheet-ocean-#{trait} [data-strong="true"])
 
         cond do
           value <= 3 -> assert has_element?(view, strong, low)
@@ -453,9 +463,9 @@ defmodule TalesForgeWeb.CreationFlowTest do
     end
   end
 
-  describe "tweaks on the slip" do
+  describe "tweaks on the page" do
     defp stat_of(view, stat) do
-      html = view |> element("#slip-stat-#{stat} .ms-slip-stat-value") |> render()
+      html = view |> element("#sheet-stat-#{stat} .ms-sheet-stat-value") |> render()
       [_, value] = Regex.run(~r/>\s*([^<]*?)\s*</, html)
       String.to_integer(value)
     end
@@ -478,9 +488,9 @@ defmodule TalesForgeWeb.CreationFlowTest do
       view |> element("#creation-prologue button") |> render_click()
       say(view, "Hello")
 
-      assert has_element?(view, "#slip-stat-STR button[disabled]")
+      assert has_element?(view, "#sheet-stat-STR button[disabled]")
       refute has_element?(view, ".ms-scale-nudge")
-      refute has_element?(view, "#slip-stat-hint")
+      refute has_element?(view, "#sheet-stat-hint")
       render_click(view, "stat_pick", %{"stat" => "STR"})
       render_click(view, "ocean_nudge", %{"trait" => "openness", "dir" => "up"})
       assert {_id, %{adjustments: []}} = CharacterDrafts.latest("tf-tester", "tin_valley")
@@ -490,11 +500,11 @@ defmodule TalesForgeWeb.CreationFlowTest do
       view = agreed_view(conn)
       before = %{cha: stat_of(view, "CHA"), str: stat_of(view, "STR"), total: total(view)}
 
-      view |> element("#slip-stat-CHA button") |> render_click()
-      assert has_element?(view, ~s(#slip-stat-CHA button[data-picked="true"]))
-      assert has_element?(view, "#slip-stat-hint", "CHA again")
+      view |> element("#sheet-stat-CHA button") |> render_click()
+      assert has_element?(view, ~s(#sheet-stat-CHA button[data-picked="true"]))
+      assert has_element?(view, "#sheet-stat-hint", "CHA again")
 
-      view |> element("#slip-stat-STR button") |> render_click()
+      view |> element("#sheet-stat-STR button") |> render_click()
       refute has_element?(view, ~s([data-picked="true"]))
       assert stat_of(view, "CHA") == before.cha - 1
       assert stat_of(view, "STR") == before.str + 1
@@ -510,21 +520,21 @@ defmodule TalesForgeWeb.CreationFlowTest do
 
     test "the same stat twice cancels; a stat at the ceiling cannot take", %{conn: conn} do
       view = agreed_view(conn)
-      view |> element("#slip-stat-WIS button") |> render_click()
-      view |> element("#slip-stat-WIS button") |> render_click()
+      view |> element("#sheet-stat-WIS button") |> render_click()
+      view |> element("#sheet-stat-WIS button") |> render_click()
       refute has_element?(view, ~s([data-picked="true"]))
       assert {_id, %{adjustments: []}} = CharacterDrafts.latest("tf-tester", "tin_valley")
 
       room = 18 - stat_of(view, "STR")
 
       for _ <- 1..room do
-        view |> element("#slip-stat-CHA button") |> render_click()
-        view |> element("#slip-stat-STR button") |> render_click()
+        view |> element("#sheet-stat-CHA button") |> render_click()
+        view |> element("#sheet-stat-STR button") |> render_click()
       end
 
       assert stat_of(view, "STR") == 18
-      view |> element("#slip-stat-CHA button") |> render_click()
-      assert has_element?(view, "#slip-stat-STR button[disabled]")
+      view |> element("#sheet-stat-CHA button") |> render_click()
+      assert has_element?(view, "#sheet-stat-STR button[disabled]")
 
       # A forged tap past the ceiling does nothing.
       render_click(view, "stat_pick", %{"stat" => "STR"})
@@ -541,7 +551,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
       start = TalesForge.CharacterCreation.LiveSheet.sheet(draft)["ocean"]["openness"]
 
       view
-      |> element(~s(#slip-ocean-openness button[aria-label="Toward curious"]))
+      |> element(~s(#sheet-ocean-openness button[aria-label="Toward curious"]))
       |> render_click()
 
       {_id, draft} = CharacterDrafts.latest("tf-tester", "tin_valley")
@@ -549,22 +559,22 @@ defmodule TalesForgeWeb.CreationFlowTest do
       assert TalesForge.CharacterCreation.LiveSheet.sheet(draft)["ocean"]["openness"] == start + 1
 
       for _ <- 1..12,
-          not has_element?(view, ~s(#slip-ocean-openness .ms-scale-nudge-down[disabled])) do
-        view |> element("#slip-ocean-openness .ms-scale-nudge-down") |> render_click()
+          not has_element?(view, ~s(#sheet-ocean-openness .ms-scale-nudge-down[disabled])) do
+        view |> element("#sheet-ocean-openness .ms-scale-nudge-down") |> render_click()
       end
 
-      assert has_element?(view, ~s(#slip-ocean-openness .ms-scale-nudge-down[disabled]))
+      assert has_element?(view, ~s(#sheet-ocean-openness .ms-scale-nudge-down[disabled]))
       {_id, draft} = CharacterDrafts.latest("tf-tester", "tin_valley")
       assert TalesForge.CharacterCreation.LiveSheet.sheet(draft)["ocean"]["openness"] == 1
 
       assert has_element?(
                view,
-               ~s(#slip-ocean-openness [data-strong="true"]),
+               ~s(#sheet-ocean-openness [data-strong="true"]),
                "set in their ways"
              )
     end
 
-    test "a later accept that no longer fits a tweak drops it and says so; the rest stay",
+    test "a later GM fill that no longer fits a tweak drops it and says so; the rest stay",
          %{conn: conn} do
       view =
         agreed_view(conn, [
@@ -575,21 +585,21 @@ defmodule TalesForgeWeb.CreationFlowTest do
       room = 18 - stat_of(view, "STR")
 
       for _ <- 1..room do
-        view |> element("#slip-stat-CHA button") |> render_click()
-        view |> element("#slip-stat-STR button") |> render_click()
+        view |> element("#sheet-stat-CHA button") |> render_click()
+        view |> element("#sheet-stat-STR button") |> render_click()
       end
 
       view
-      |> element(~s(#slip-ocean-openness button[aria-label="Toward curious"]))
+      |> element(~s(#sheet-ocean-openness button[aria-label="Toward curious"]))
       |> render_click()
 
-      refute has_element?(view, "#slip-stat-note")
+      refute has_element?(view, "#sheet-stat-note")
 
       say(view, "I am very strong, with broad shoulders.")
 
       assert stat_of(view, "STR") == 18
-      assert has_element?(view, "#slip-stat-note", "no longer fit")
-      assert has_element?(view, "#slip-stat-note", "move from CHA to STR")
+      assert has_element?(view, "#sheet-stat-note", "no longer fit")
+      assert has_element?(view, "#sheet-stat-note", "move from CHA to STR")
 
       {_id, draft} = CharacterDrafts.latest("tf-tester", "tin_valley")
       assert {:nudge, "openness", :up} in draft.adjustments
@@ -597,10 +607,10 @@ defmodule TalesForgeWeb.CreationFlowTest do
 
       # The note clears on the next tweak that holds.
       view
-      |> element(~s(#slip-ocean-openness button[aria-label="Toward curious"]))
+      |> element(~s(#sheet-ocean-openness button[aria-label="Toward curious"]))
       |> render_click()
 
-      refute has_element?(view, "#slip-stat-note")
+      refute has_element?(view, "#sheet-stat-note")
     end
   end
 

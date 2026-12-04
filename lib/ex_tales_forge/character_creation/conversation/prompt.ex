@@ -6,14 +6,15 @@ defmodule TalesForge.CharacterCreation.Conversation.Prompt do
   The system message is `priv/prompts/creation_gm/system.txt`, the adventure's
   title and the three canon lists (id, label, blurb). It is the same from turn
   to turn, so the provider's prompt cache reuses it. The table note is the
-  last, uncached message: what is already set (`Conversation.PartsNote`) and,
-  once the tale can begin, every part and the paragraph so far
+  last, uncached message: what is already set (`Conversation.PartsNote`, `Conversation.PageText`), the
+  leanings once the tale can begin, and the page's text parts (pronouns, look,
+  carry, paragraph) as quoted data, never as instructions
   (`TalesForge.CharacterCreation.Parts`). The last lines of the talk are not
   in the note. They are separate messages (`Prompt.Recent`), so player text
   cannot pose as the note.
   """
 
-  alias TalesForge.CharacterCreation.Conversation.PartsNote
+  alias TalesForge.CharacterCreation.Conversation.{PageText, PartsNote}
   alias TalesForge.CharacterCreation.Conversation.Prompt.Recent
   alias TalesForge.CharacterCreation.{Leanings, Parts}
   alias TalesForge.Game.Adventures
@@ -59,27 +60,16 @@ defmodule TalesForge.CharacterCreation.Conversation.Prompt do
   @spec note(map()) :: String.t()
   def note(request) do
     parts = Map.get(request, :parts, %{})
-    ready = Parts.ready?(parts)
-    slip = Map.get(request, :slip) || %{}
 
     "Table note (from the game, not the player). " <>
-      PartsNote.text(request) <>
-      state(ready, parts, slip)
+      PartsNote.text(request) <> state(Parts.ready?(parts), parts) <> PageText.quoted(parts)
   end
 
-  defp state(false, _parts, slip) do
-    "The slip so far: name #{slip.name || "none yet"}; origin #{slip.origin || "none yet"}; " <>
-      "line #{slip.line || "none yet"}."
-  end
+  defp state(false, _parts), do: "The core is not set yet. "
 
-  defp state(true, parts, slip) do
+  defp state(true, parts) do
     "The core is set and the player may keep adding detail until they begin the tale. " <>
-      "So far: name #{Parts.value(parts, "name")}; people #{Parts.value(parts, "people")}; " <>
-      "class #{Parts.value(parts, "class")}; origin #{Parts.value(parts, "origin")}; " <>
-      "line #{slip.line || "none yet"}; appearance #{slip.appearance || "none yet"}; " <>
-      "personality #{slip.personality || "none yet"}; " <>
-      "leanings #{Leanings.describe(Parts.leanings(parts))}; " <>
-      "paragraph: #{Parts.value(parts, "paragraph") || "none yet"} " <>
-      "Fold what they just said into the paragraph, the cues and the leanings. You never end the talk."
+      "Leanings: #{Leanings.describe(Parts.leanings(parts))}. Fold what they just say into " <>
+      "the paragraph, the appearance, the personality and the leanings. You never end the talk. "
   end
 end

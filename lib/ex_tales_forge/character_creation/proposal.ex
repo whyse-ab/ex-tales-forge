@@ -9,7 +9,7 @@ defmodule TalesForge.CharacterCreation.Proposal do
 
       %{"say" => "...",
         "name" => "...", "people" => id, "class" => id, "origin" => id,
-        "line" => "one line of who they are", "paragraph" => "the tale so far",
+        "pronouns" => "he/him" | "she/her" | "they/them", "paragraph" => "the tale so far",
         "appearance" => "...", "personality" => "...",
         "str" => "strong" | "weak", ..., "openness" => "higher" | "lower", ...}
 
@@ -23,10 +23,11 @@ defmodule TalesForge.CharacterCreation.Proposal do
   turns the parts' ids and leanings into stats, skills and OCEAN.
   """
 
-  alias TalesForge.CharacterCreation.{Cues, Leanings}
+  alias TalesForge.CharacterCreation.Conversation.Prompt.Recent
+  alias TalesForge.CharacterCreation.{Cues, Leanings, Pronouns}
   alias TalesForge.Game.WorldCanon
 
-  @keys ~w(say name people class origin line paragraph appearance personality) ++
+  @keys ~w(say name pronouns people class origin paragraph appearance personality) ++
           Leanings.keys()
   @max_text 1200
   @kinds [
@@ -40,7 +41,7 @@ defmodule TalesForge.CharacterCreation.Proposal do
             people_id: nil,
             class_id: nil,
             origin_id: nil,
-            line: nil,
+            pronouns: nil,
             paragraph: nil,
             appearance: nil,
             personality: nil,
@@ -50,6 +51,7 @@ defmodule TalesForge.CharacterCreation.Proposal do
           :not_a_map
           | :missing_say
           | :bad_text
+          | :bad_pronouns
           | :bad_leaning
           | {:numeric_key, String.t()}
           | {:unknown_key, String.t()}
@@ -61,7 +63,7 @@ defmodule TalesForge.CharacterCreation.Proposal do
           people_id: String.t() | nil,
           class_id: String.t() | nil,
           origin_id: String.t() | nil,
-          line: String.t() | nil,
+          pronouns: String.t() | nil,
           paragraph: String.t() | nil,
           appearance: String.t() | nil,
           personality: String.t() | nil,
@@ -123,7 +125,7 @@ defmodule TalesForge.CharacterCreation.Proposal do
 
   defp texts(proposal, raw) do
     with {:ok, name} <- text(raw["name"]),
-         {:ok, line} <- text(raw["line"]),
+         {:ok, pronouns} <- Pronouns.parse(raw["pronouns"]),
          {:ok, paragraph} <- text(raw["paragraph"]),
          {:ok, appearance} <- Cues.parse(raw["appearance"]),
          {:ok, personality} <- Cues.parse(raw["personality"]) do
@@ -131,7 +133,7 @@ defmodule TalesForge.CharacterCreation.Proposal do
        %{
          proposal
          | name: name,
-           line: line,
+           pronouns: pronouns,
            paragraph: paragraph,
            appearance: appearance,
            personality: personality
@@ -142,7 +144,7 @@ defmodule TalesForge.CharacterCreation.Proposal do
   defp text(nil), do: {:ok, nil}
 
   defp text(value) when is_binary(value) do
-    case value |> String.trim() |> String.slice(0, @max_text) do
+    case value |> Recent.flat() |> String.slice(0, @max_text) do
       "" -> {:ok, nil}
       trimmed -> {:ok, trimmed}
     end

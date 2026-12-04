@@ -7,9 +7,12 @@ defmodule TalesForge.CharacterCreation.Cues do
   scales. They never hold a number: the creation GM writes none (a JSON number
   in the reply is rejected by `TalesForge.CharacterCreation.Proposal`).
 
-  Each cue is trimmed and cut to #{300} characters here, so the server, not the
-  model, bounds what goes back into the prompt on every later call.
+  Each cue is put on one line, trimmed and cut to #{300} characters here, so
+  the server, not the model, bounds what goes back into the prompt on every
+  later call. They become the Look and Carry parts.
   """
+
+  alias TalesForge.CharacterCreation.Conversation.Prompt.Recent
 
   @max 300
 
@@ -22,7 +25,7 @@ defmodule TalesForge.CharacterCreation.Cues do
   def parse(nil), do: {:ok, nil}
 
   def parse(value) when is_binary(value) do
-    case value |> String.trim() |> String.slice(0, @max) |> String.trim_trailing() do
+    case value |> Recent.flat() |> String.slice(0, @max) |> String.trim_trailing() do
       "" -> {:ok, nil}
       cue -> {:ok, cue}
     end

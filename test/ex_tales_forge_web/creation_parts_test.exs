@@ -33,7 +33,7 @@ defmodule TalesForgeWeb.CreationPartsTest do
   end
 
   defp stat(view, stat) do
-    html = view |> element("#slip-stat-#{stat} .ms-slip-stat-value") |> render()
+    html = view |> element("#sheet-stat-#{stat} .ms-sheet-stat-value") |> render()
     [_, value] = Regex.run(~r/>\s*([^<]*?)\s*</, html)
     value
   end
@@ -71,8 +71,8 @@ defmodule TalesForgeWeb.CreationPartsTest do
     assert system.content =~
              "Never ask about a part the table note lists as already set: it stands as it is. Never offer a list of choices."
 
-    # The slip holds the player's past and the numbers, not dashes.
-    assert has_element?(view, "#slip-origin", "Miner")
+    # The page holds the player's past and the numbers, not dashes.
+    assert has_element?(view, "#part-origin-value", "Miner")
     assert stat(view, "STR") =~ ~r/^\d+$/
 
     {_id, draft} = CharacterDrafts.latest("tf-tester", "tin_valley")
@@ -95,19 +95,18 @@ defmodule TalesForgeWeb.CreationPartsTest do
 
     refute_received {:creation_gm_request, _}
     assert Parts.value(draft.parts, "origin") == "miner"
-    assert draft.conversation.slip.origin == "Miner"
   end
 
   test "the tale begins from the parts, with no agreement from the GM", %{conn: conn} do
     CreationGmStub.install([CreationGmStub.say("Anything else about Torv?")])
 
     view = open(conn)
-    refute has_element?(view, "#creation-begin")
+    assert has_element?(view, "#creation-begin[disabled]")
     say(view, "A dwarf warrior, an ex-miner. His name is Torv.")
 
-    assert has_element?(view, "#slip-name", "Torv")
-    assert has_element?(view, "#creation-begin")
-    refute has_element?(view, "#creation-agreed", "The tale as agreed")
+    assert has_element?(view, "#part-title", "Torv")
+    assert has_element?(view, "#creation-begin:not([disabled])")
+    assert has_element?(view, ~s(#part-story-value[data-empty="true"]))
 
     view |> element("#creation-begin") |> render_click()
     {"/play/" <> id, _flash} = assert_redirect(view)
@@ -141,7 +140,7 @@ defmodule TalesForgeWeb.CreationPartsTest do
     assert note =~ ~s{origin laborer (Laborer, the player's words "ex-smith")}
     refute note =~ ~s{the player's words "#{line}"}
 
-    assert has_element?(view, "#slip-origin", "Laborer")
+    assert has_element?(view, "#part-origin-value", "Laborer")
     {_id, draft} = CharacterDrafts.latest("tf-tester", "tin_valley")
     assert %Part{value: "laborer", set_by: :player, words: "ex-smith"} = draft.parts["origin"]
   end
@@ -168,10 +167,10 @@ defmodule TalesForgeWeb.CreationPartsTest do
     assert Parts.value(draft.parts, "origin") == nil
   end
 
-  test "after a wrong accept the table note and the paragraph read the parts, not the GM's reply",
+  test "after a wrong GM fill the table note and the paragraph read the parts, not the GM's reply",
        %{conn: conn} do
     CreationGmStub.install([
-      # The GM accepts with its own past over the player's "ex-miner".
+      # The GM fills in its own past over the player's "ex-miner".
       CreationGmStub.fill(%{
         "name" => "Torv",
         "people" => "dwarf",
@@ -190,8 +189,8 @@ defmodule TalesForgeWeb.CreationPartsTest do
     view = open(conn)
     say(view, "A dwarf warrior, an ex-miner.")
     assert_received {:creation_gm_request, _first}
-    assert has_element?(view, "#slip-origin", "Miner")
-    assert has_element?(view, "#creation-agreed", "Torv held a pike for the valley lord.")
+    assert has_element?(view, "#part-origin-value", "Miner")
+    assert has_element?(view, "#part-story-value", "Torv held a pike for the valley lord.")
 
     say(view, "He hums while he works.")
     assert_received {:creation_gm_request, second}
@@ -199,9 +198,12 @@ defmodule TalesForgeWeb.CreationPartsTest do
     note = List.last(LLMAdapter.messages(second)).content
 
     assert note =~ "The core is set and the player may keep adding detail"
-    assert note =~ "So far: name Torv; people dwarf; class warrior; origin miner;"
+
+    assert note =~
+             ~s{Already set: name Torv; people dwarf (Dwarf); class warrior (Warrior); origin miner (Miner, the player's words "ex-miner")}
+
     refute note =~ "origin soldier"
-    assert note =~ "paragraph: Torv held a pike for the valley lord."
+    assert note =~ ~s{paragraph "Torv held a pike for the valley lord."}
 
     {_id, draft} = CharacterDrafts.latest("tf-tester", "tin_valley")
     assert %Part{value: "miner", set_by: :player} = draft.parts["origin"]

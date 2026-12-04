@@ -805,56 +805,15 @@
   }
 }
 
-/* Character creation slice 2b: the conversation and the slip
-   (docs/ui-suggestions/2026-12-03-character-creation). One parchment page: the
-   story, the slip and the quill. Phone: story, then the slip strip, then the
-   quill. Laptop: the slip is a sheet beside the story, the quill under it. */
-.ui-manuscript .ms-creation {
-  display: flex;
-  flex: 1 1 0;
-  justify-content: center;
-  min-height: 0;
-  padding: 0.75rem;
-}
-
-.ui-manuscript .ms-creation-page {
-  display: grid;
-  grid-template-areas: "story" "slip" "quill";
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: minmax(0, 1fr) auto auto;
-  width: 100%;
-  max-width: 62rem;
-  min-height: 0;
-  overflow: hidden;
-}
-
-.ui-manuscript .ms-creation-story {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  grid-area: story;
-  min-height: 0;
-  overflow-y: auto;
-  padding: 1rem;
-}
-
+/* Character creation: the GM note, "Begin the tale" and the quill. The page
+   layout of direction A is in creation_page.css. */
 .ui-manuscript .ms-creation-note {
   color: var(--paper-muted);
   font-style: italic;
 }
 
-.ui-manuscript .ms-creation-agreed {
-  border-top: 1px solid var(--paper-rule);
-  padding-top: 0.75rem;
-}
-
-.ui-manuscript .ms-creation-agreed .play-label {
-  color: var(--paper-accent);
-}
-
 .ui-manuscript .ms-creation-begin {
   min-height: var(--ms-tap);
-  margin-top: 0.75rem;
   background-color: var(--ms-gold);
   border: 1px solid rgb(42 32 22 / 35%);
   color: var(--ms-write-ink);
@@ -876,14 +835,13 @@
 .ui-manuscript .ms-creation-quill {
   display: flex;
   gap: 0.5rem;
-  grid-area: quill;
   align-items: stretch;
-  padding: 0.5rem 1rem 0.75rem;
 }
 
 .ui-manuscript .ms-creation-quill input[name="line"] {
   flex: 1 1 0;
   min-width: 0;
+  min-height: var(--ms-tap);
   background: transparent;
   border: 0 solid color-mix(in srgb, var(--ms-ink) 55%, transparent);
   border-bottom-width: 1px;
@@ -908,6 +866,7 @@
 .ui-manuscript .ms-creation-quill button {
   flex: none;
   min-width: var(--ms-tap);
+  min-height: var(--ms-tap);
   background-color: var(--ms-gold);
   border: 1px solid rgb(42 32 22 / 35%);
   color: var(--ms-write-ink);
@@ -926,113 +885,16 @@
   outline-offset: 2px;
 }
 
-/* The slip: a seal (initials in a ring) beside the name. */
-.ui-manuscript .ms-slip {
-  grid-area: slip;
-  border-top: 1px solid var(--paper-rule);
-  min-height: 0;
-}
-
-.ui-manuscript .ms-slip-strip {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  width: 100%;
-  min-height: var(--ms-tap);
-  padding: 0 1rem;
-  background: transparent;
-  border: 0;
-  color: var(--ms-ink);
-  cursor: pointer;
-  font-family: var(--ms-font-body);
-  font-size: var(--ms-body-size);
-  text-align: left;
-}
-
-.ui-manuscript .ms-slip-strip:focus-visible {
-  outline: 2px solid var(--paper-accent);
-  outline-offset: -2px;
-}
-
-.ui-manuscript .ms-slip-title {
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.ui-manuscript .ms-slip-title[data-unnamed="true"],
-.ui-manuscript .ms-slip dd[data-empty="true"] {
-  color: var(--paper-muted);
-  font-style: italic;
-}
-
-.ui-manuscript .ms-slip-seal {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 1.9rem;
-  height: 1.9rem;
-  border: 2px solid var(--paper-accent);
-  border-radius: 50%;
-  color: var(--paper-accent);
-  font-family: var(--ms-font-label);
-  font-size: 0.95rem;
-  line-height: 1;
-}
-
-.ui-manuscript .ms-slip-chevron::before {
-  content: "\25B4";
-  color: var(--paper-muted);
-}
-
-.ui-manuscript .ms-slip[data-open="true"] .ms-slip-chevron::before {
-  content: "\25BE";
-}
-
-.ui-manuscript .ms-slip-body {
-  max-height: 40dvh;
-  overflow-y: auto;
-  padding: 0.25rem 1rem 0.75rem;
-}
-
-.ui-manuscript .ms-slip[data-open="false"] .ms-slip-body {
-  display: none;
-}
-
-.ui-manuscript .ms-slip-heading,
-.ui-manuscript .ms-slip-seal-large {
-  display: none;
-}
-
-.ui-manuscript .ms-slip-fields {
-  display: grid;
-  gap: 0.6rem;
-  margin: 0;
-}
-
-.ui-manuscript .ms-slip-fields dt {
-  color: var(--paper-muted);
-}
-
-.ui-manuscript .ms-slip-fields dd {
-  margin: 0;
-  color: var(--ms-ink);
-  font-size: var(--ms-body-size);
-}
-
-/* The live numbers on the slip (the sealed page's "How he carries himself"
+/* The live numbers on the creation page (the sealed page's "How he carries himself"
    and "The sheet"): word-pole scales with a gold marker, no numbers; the
    stronger pole word in the rubric. Then the six stats in a three-column grid. */
-.ui-manuscript .ms-slip-block {
+.ui-manuscript .ms-sheet-block {
   margin-top: 1rem;
   padding-top: 0.75rem;
   border-top: 1px solid var(--paper-rule);
 }
 
-.ui-manuscript .ms-slip-block-title {
+.ui-manuscript .ms-sheet-block-title {
   margin: 0 0 0.5rem;
   color: var(--paper-muted);
 }
@@ -1129,36 +991,36 @@
 }
 
 .ui-manuscript .ms-scale-nudge:disabled,
-.ui-manuscript .ms-slip-stat button:disabled {
+.ui-manuscript .ms-sheet-stat button:disabled {
   cursor: default;
   opacity: 0.45;
 }
 
 .ui-manuscript .ms-scale-nudge:focus-visible,
-.ui-manuscript .ms-slip-stat button:focus-visible {
+.ui-manuscript .ms-sheet-stat button:focus-visible {
   outline: 2px solid var(--paper-accent);
   outline-offset: -2px;
 }
 
-.ui-manuscript .ms-slip-hint {
+.ui-manuscript .ms-sheet-hint {
   margin: 0.5rem 0 0;
   color: var(--paper-muted);
   font-size: 0.9rem;
   font-style: italic;
 }
 
-.ui-manuscript .ms-slip-note {
+.ui-manuscript .ms-sheet-note {
   color: var(--paper-accent);
 }
 
-.ui-manuscript .ms-slip-stats {
+.ui-manuscript .ms-sheet-stats {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.4rem;
   margin: 0;
 }
 
-.ui-manuscript .ms-slip-stat button {
+.ui-manuscript .ms-sheet-stat button {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1174,74 +1036,22 @@
   font-size: 0.8rem;
 }
 
-.ui-manuscript .ms-slip-stat button:disabled:has([data-empty="true"]) {
+.ui-manuscript .ms-sheet-stat button:disabled:has([data-empty="true"]) {
   opacity: 1;
 }
 
-.ui-manuscript .ms-slip-stat button[data-picked="true"] {
+.ui-manuscript .ms-sheet-stat button[data-picked="true"] {
   border-color: var(--paper-accent);
   box-shadow: inset 0 0 0 1px var(--paper-accent);
 }
 
-.ui-manuscript .ms-slip-stat-value {
+.ui-manuscript .ms-sheet-stat-value {
   color: var(--ms-ink);
   font-size: 1.25rem;
   line-height: 1.2;
 }
 
-.ui-manuscript .ms-slip-stat-value[data-empty="true"] {
+.ui-manuscript .ms-sheet-stat-value[data-empty="true"] {
   color: var(--paper-muted);
   font-style: italic;
-}
-
-@media (width >= 64rem) {
-  .ui-manuscript .ms-creation {
-    padding: 1.5rem 2rem 2rem;
-  }
-
-  .ui-manuscript .ms-creation-page {
-    grid-template-areas: "story slip" "quill slip";
-    grid-template-columns: minmax(0, 1fr) 19rem;
-    grid-template-rows: minmax(0, 1fr) auto;
-  }
-
-  .ui-manuscript .ms-creation-story {
-    padding: 1.5rem 2rem;
-  }
-
-  .ui-manuscript .ms-creation-quill {
-    padding: 0.5rem 2rem 1.25rem;
-  }
-
-  .ui-manuscript .ms-slip {
-    background: var(--paper-margin);
-    border-left: 1px solid var(--paper-rule);
-    border-top: 0;
-  }
-
-  .ui-manuscript .ms-slip-strip {
-    display: none;
-  }
-
-  .ui-manuscript .ms-slip-body,
-  .ui-manuscript .ms-slip[data-open="false"] .ms-slip-body {
-    display: block;
-    max-height: none;
-    padding: 1.5rem 1.5rem 1rem;
-  }
-
-  .ui-manuscript .ms-slip-heading {
-    display: block;
-    margin: 0 0 1rem;
-    color: var(--paper-accent);
-    text-align: center;
-  }
-
-  .ui-manuscript .ms-slip-seal-large {
-    display: flex;
-    width: 4rem;
-    height: 4rem;
-    margin: 0 auto 1.25rem;
-    font-size: 1.6rem;
-  }
 }
