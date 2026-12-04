@@ -200,6 +200,15 @@ defmodule TalesForge.IntentJevTest do
       assert meta["source"] == "heuristic_fallback"
       assert meta["jev_status"] == "http_error"
       assert meta["quote"]["reason"] == "jev_http_error"
+
+      # The Jev row keeps why it failed (status and body start, no headers).
+      jev =
+        Repo.one!(
+          from c in AICall, where: c.game_session_id == ^session.id and c.call_type == "jev"
+        )
+
+      assert %{"error" => "status 529: " <> _} = jev.meta
+      refute JSON.encode!(jev.meta) =~ "test-key"
     end
 
     test "no key falls back too, and never reaches Jev" do

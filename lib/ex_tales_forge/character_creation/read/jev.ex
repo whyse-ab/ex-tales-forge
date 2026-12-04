@@ -10,13 +10,16 @@ defmodule TalesForge.CharacterCreation.Read.Jev do
   ("ex-smith") stays next to the nearest canon entry. A Jev error, or a raise
   in the client, reads nothing and the GM call still runs. The call uses the `:intent` endpoint
   (`TYPESAFE_INTENT_API_KEY`), no retries, and is recorded in `ai_calls`
-  (call type `jev`, purpose `creation_read`, tagged with the draft id). With no
+  (call type `jev`, purpose `creation_read`, tagged with the draft id; a failed
+  call keeps its status and the start of the body in `meta`,
+  `TalesForge.AICalls.JevError`). With no
   key, a spend cap reached, or an error, it reads nothing and the turn goes on.
   """
 
   require Logger
 
   alias TalesForge.AICalls
+  alias TalesForge.AICalls.JevError
   alias TalesForge.Game.WorldCanon
 
   @model "jev-1.13.0"
@@ -97,11 +100,9 @@ defmodule TalesForge.CharacterCreation.Read.Jev do
   end
 
   defp decode({:error, reason}, _read, call) do
-    record(%{}, Map.put(call, :status, "error"))
-
-    Logger.warning(
-      "creation read jev failed draft=#{call.draft_id || "none"} reason=#{inspect(reason)}"
-    )
+    meta = JevError.meta(reason)
+    record(%{}, Map.merge(call, %{status: "error", meta: meta}))
+    Logger.warning("creation read jev failed draft=#{call.draft_id || "none"} #{meta["error"]}")
 
     []
   end
@@ -150,6 +151,7 @@ defmodule TalesForge.CharacterCreation.Read.Jev do
       latency_ms: call.latency_ms,
       started_at: call.started_at,
       draft_id: call.draft_id,
+      meta: call[:meta],
       usage: %{input_tokens: input, output_tokens: 0, cost_ticks: cost_micro * 10_000}
     })
   end

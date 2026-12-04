@@ -63,7 +63,10 @@ defmodule TalesForgeWeb.CreationLive.Page do
     |> assign(:canon, WorldCanon.load(id))
     |> assign(:editing, nil)
     |> assign(:thinking, false)
+    |> assign(:asked, 0)
+    |> assign(:line, "")
     |> assign(:beginning, false)
+    |> assign(:begin_after, false)
   end
 
   # A new player reads the prologue first; one who is already talking does not.

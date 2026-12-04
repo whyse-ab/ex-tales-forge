@@ -2,14 +2,14 @@
    (docs/ui-suggestions/2026-12-03-character-creation-v2). Phone: the page,
    then the talk, with the latest GM line, the quill and "Begin the tale"
    pinned at the bottom in a box of fixed height, so nothing moves when the
-   GM's line arrives. Laptop: the page, with the talk in the right margin and
+   GM's line arrives. One scroller: the play shell; the opaque foot is sticky
+   in the flow, so it takes its own room and covers nothing at the end. Laptop: the page, with the talk in the right margin and
    the quill and "Begin the tale" under it. Every control is at least 44px
    (--ms-tap). Every rule starts with .ui-manuscript. */
 .ui-manuscript .ms-creation {
   display: flex;
-  flex: 1 1 0;
+  flex: 1 0 auto;
   justify-content: center;
-  min-height: 0;
 }
 
 .ui-manuscript .ms-creation-page {
@@ -18,8 +18,6 @@
   gap: 0.75rem;
   width: 100%;
   max-width: 80rem;
-  min-height: 0;
-  overflow-y: auto;
   padding: 0.75rem 0.75rem 0;
 }
 
@@ -181,13 +179,26 @@
 .ui-manuscript .ms-creation-foot {
   position: sticky;
   bottom: 0;
-  z-index: 1;
+  z-index: 2;
   display: grid;
   gap: 0.5rem;
   margin: 0 -0.75rem;
-  padding: 0.5rem 1rem 0.75rem;
-  background: var(--paper-margin);
+  padding: 0.5rem 1rem calc(0.75rem + env(safe-area-inset-bottom));
+  background: var(--paper-panel);
   border-top: 1px solid var(--paper-rule);
+}
+
+.ui-manuscript .ms-creation-offline,
+.ui-manuscript .ms-creation-foot[data-offline] .ms-creation-latest > :not(.ms-creation-offline) {
+  display: none;
+}
+
+.ui-manuscript .ms-creation-foot[data-offline] .ms-creation-offline {
+  display: block;
+}
+
+.ui-manuscript .ms-creation-foot [inert] {
+  opacity: 0.45;
 }
 
 .ui-manuscript .ms-creation-latest {
@@ -220,7 +231,26 @@
   }
 }
 
+/* Phone: the latest GM line is in the foot only, and the margin has no drop cap. */
+@media (width < 64rem) {
+  .ui-manuscript .ms-creation-story [data-latest] {
+    display: none;
+  }
+
+  .ui-manuscript .ms-creation-story [data-ms-role="gm"] > div::first-letter {
+    float: none;
+    color: inherit;
+    font: inherit;
+    padding: 0;
+  }
+}
+
 @media (width >= 64rem) {
+  .ui-manuscript .ms-creation {
+    flex: 1 1 0;
+    min-height: 0;
+  }
+
   .ui-manuscript .ms-creation-page {
     display: grid;
     grid-template-areas: "parts margin" "parts foot";

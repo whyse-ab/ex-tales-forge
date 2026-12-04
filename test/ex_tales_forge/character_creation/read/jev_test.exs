@@ -7,6 +7,7 @@ defmodule TalesForge.CharacterCreation.Read.JevTest do
   alias TalesForge.Schemas.AICall
 
   doctest ReadJev
+  doctest TalesForge.AICalls.JevError
 
   setup do
     endpoints = Application.get_env(:jev, :endpoints)
@@ -66,6 +67,42 @@ defmodule TalesForge.CharacterCreation.Read.JevTest do
 
     Req.Test.stub(Jev.HTTP, &Plug.Conn.send_resp(&1, 500, "boom"))
     assert ReadJev.read(%{line: "a miner", canon: canon, missing: ["origin"]}, []) == []
+  end
+
+  test "a failed read stores its status and the start of the body, never the key or a header",
+       %{canon: canon} do
+    key = "ts-live-SECRET-0123456789abcdef"
+
+    Application.put_env(:jev, :endpoints,
+      intent: [base_url: "https://api.typesafe.ai", api_key: key, model: "jev-1.13.0"]
+    )
+
+    # A server that echoes the request's credentials back in its error body.
+    Req.Test.stub(Jev.HTTP, fn conn ->
+      [auth] = Plug.Conn.get_req_header(conn, "authorization")
+
+      body =
+        JSON.encode!(%{
+          "detail" => "Cannot authenticate. Got Authorization: #{auth}",
+          "key" => key,
+          "pad" => String.duplicate("x", 400)
+        })
+
+      Plug.Conn.send_resp(conn, 401, body)
+    end)
+
+    assert ReadJev.read(%{line: "a miner", canon: canon, missing: ["origin"]}, []) == []
+
+    row = Repo.get_by!(AICall, purpose: "creation_read")
+    assert row.status == "error"
+    assert %{"error" => "status 401: " <> _ = error} = row.meta
+    assert String.length(error) <= 200
+
+    stored = JSON.encode!(row.meta)
+    refute stored =~ key
+    refute stored =~ "SECRET"
+    refute stored =~ ~r/bearer/i
+    refute stored =~ ~r/authorization/i
   end
 
   test "a raise in the client reads nothing instead of crashing the turn", %{canon: canon} do
