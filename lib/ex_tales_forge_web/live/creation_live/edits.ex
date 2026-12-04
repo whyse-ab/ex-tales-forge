@@ -8,11 +8,9 @@ defmodule TalesForgeWeb.CreationLive.Edits do
   while the GM is thinking: its answer cannot replace a part the player set
   (`TalesForgeWeb.CreationLive.Queue.merge/3`).
   """
-  import Phoenix.Component, only: [assign: 3]
-
   alias Phoenix.LiveView.Socket
   alias TalesForge.CharacterCreation.Edit
-  alias TalesForgeWeb.CreationLive.Keep
+  alias TalesForgeWeb.CreationLive.{Change, Unsaved}
 
   @doc "The events this module handles."
   @spec events() :: [String.t()]
@@ -20,10 +18,13 @@ defmodule TalesForgeWeb.CreationLive.Edits do
 
   @doc "`socket` after the edit event."
   @spec handle(String.t(), map(), Socket.t()) :: Socket.t()
-  def handle("edit_part", %{"key" => key}, socket), do: assign(socket, :editing, key)
+  def handle("edit_part", %{"key" => key}, socket), do: Unsaved.open(socket, key, nil)
 
-  def handle("save_part", %{"key" => key, "text" => text}, socket),
-    do: socket |> assign(:editing, nil) |> Keep.change(&Edit.put(&1, key, text))
+  def handle("save_part", %{"key" => key, "text" => text}, socket) do
+    socket
+    |> Unsaved.open(nil, nil)
+    |> Change.make(&Edit.put(&1, key, text), Unsaved.part(key, text))
+  end
 
-  def handle(_event, _params, socket), do: assign(socket, :editing, nil)
+  def handle(_event, _params, socket), do: Unsaved.open(socket, nil, nil)
 end

@@ -13,8 +13,8 @@ defmodule TalesForgeWeb.CreationLive.Talk do
   import Phoenix.LiveView, only: [connected?: 1]
 
   alias Phoenix.LiveView.Socket
-  alias TalesForge.CharacterCreation.{Conversation, Turn}
-  alias TalesForgeWeb.CreationLive.{Flow, Keep, Queue}
+  alias TalesForge.CharacterCreation.{Conversation, Draft, Turn}
+  alias TalesForgeWeb.CreationLive.{BeginTale, Flow, Keep, Queue, Unsaved}
 
   @doc "The events of the line box and Begin: `line`, `say` and `begin`."
   @spec handle(String.t(), map(), Socket.t()) :: Socket.t()
@@ -23,7 +23,7 @@ defmodule TalesForgeWeb.CreationLive.Talk do
 
   def handle("say", %{"line" => text}, socket), do: say(socket, text)
   def handle(event, _params, socket) when event != "begin", do: socket
-  def handle("begin", _params, %{assigns: %{thinking: false}} = socket), do: Flow.begin(socket)
+  def handle("begin", _params, %{assigns: %{thinking: false}} = socket), do: BeginTale.run(socket)
 
   def handle("begin", _params, socket) do
     Queue.log(socket, "begin_waits")
@@ -33,20 +33,21 @@ defmodule TalesForgeWeb.CreationLive.Talk do
   defp say(socket, text) do
     Queue.said(socket, text)
     socket = assign(socket, :line, "")
-    redo = &Turn.said(&1, text)
 
     case Turn.said(current(socket), text) do
-      {:ok, draft} when socket.assigns.thinking ->
-        Queue.log(socket, "waiting")
-        Keep.store(socket, draft, redo)
-
       {:ok, draft} ->
-        Flow.ask(Keep.store(socket, draft, redo))
+        if socket.assigns.thinking, do: Queue.log(socket, "waiting")
+        asked(Keep.try_store(socket, draft, Unsaved.line(text)))
 
       {:error, reason} ->
         socket |> assign(:line, text) |> Queue.dropped(reason, text)
     end
   end
+
+  # The GM is asked about a line that was saved; one that was not is back in the box.
+  defp asked({:unsaved, socket}), do: socket
+  defp asked({_saved, %{assigns: %{thinking: true}} = socket}), do: socket
+  defp asked({_saved, socket}), do: Flow.ask(socket)
 
   @doc "On a connected mount: asks the GM again, once, for an answer lost in a reconnect."
   @spec resume(Socket.t()) :: Socket.t()
@@ -65,14 +66,14 @@ defmodule TalesForgeWeb.CreationLive.Talk do
   The GM's answer arrived: the draft after the turn, with the lines said
   meanwhile after it (then the GM is asked again), or a waiting Begin.
   """
-  @spec answered(Socket.t(), map()) :: Socket.t()
+  @spec answered(Socket.t(), Draft.t()) :: Socket.t()
   def answered(socket, draft) do
     {draft, waiting} = Queue.merge(draft, current(socket), socket.assigns.asked)
     socket = socket |> assign(:thinking, false) |> Keep.store(draft)
 
     cond do
       waiting > 0 -> Flow.ask(socket)
-      socket.assigns.begin_after -> Flow.begin(socket)
+      socket.assigns.begin_after -> BeginTale.run(socket)
       true -> socket
     end
   end

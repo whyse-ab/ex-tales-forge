@@ -7,6 +7,11 @@ defmodule TalesForge.CharacterCreation.Adjustments.Net do
 
   alias TalesForge.CharacterCreation.Adjustments
 
+  defstruct stats: %{}, ocean: %{}
+
+  @typedoc "The net tweaks: stat deltas (summing to zero) and trait offsets, no zero entries."
+  @type t :: %__MODULE__{stats: %{String.t() => integer()}, ocean: %{String.t() => integer()}}
+
   @stats ~w(STR DEX CON INT WIS CHA)
   @traits ~w(openness conscientiousness extraversion agreeableness neuroticism)
 
@@ -25,21 +30,23 @@ defmodule TalesForge.CharacterCreation.Adjustments.Net do
   def valid?(_other), do: false
 
   @doc "No tweaks."
-  @spec new() :: Adjustments.t()
-  def new, do: %{stats: %{}, ocean: %{}}
+  @spec new() :: t()
+  def new, do: %__MODULE__{}
 
   @doc """
-  The net tweaks in `term`: already net, or the ordered list a draft saved
-  before slice 6 holds (each entry folded in with `add/2`). Anything else is
-  no tweaks.
+  The net tweaks in `term`: already net (the struct, or the plain map a draft
+  saved in slice 6 holds), or the ordered list a draft saved before that
+  (each entry folded in with `add/2`). Anything else is no tweaks.
   """
-  @spec new(term()) :: Adjustments.t()
-  def new(%{stats: %{} = stats, ocean: %{} = ocean}), do: %{stats: stats, ocean: ocean}
+  @spec new(term()) :: t()
+  def new(%{stats: %{}, ocean: %{}} = net),
+    do: struct(__MODULE__, Map.take(net, [:stats, :ocean]))
+
   def new(list) when is_list(list), do: Enum.reduce(list, new(), &add(&2, &1))
   def new(_other), do: new()
 
   @doc "`net` with the tap folded in; a malformed tap changes nothing."
-  @spec add(Adjustments.t(), term()) :: Adjustments.t()
+  @spec add(t(), term()) :: t()
   def add(net, tweak) do
     net = new(net)
 
@@ -52,18 +59,15 @@ defmodule TalesForge.CharacterCreation.Adjustments.Net do
   end
 
   @doc "`net` without one `tweak`: the tap that takes it back."
-  @spec undo(Adjustments.t(), Adjustments.tweak()) :: Adjustments.t()
+  @spec undo(t(), Adjustments.tweak()) :: t()
   def undo(net, {:swap, from, to}), do: add(net, {:swap, to, from})
   def undo(net, {:nudge, trait, :up}), do: add(net, {:nudge, trait, :down})
   def undo(net, {:nudge, trait, :down}), do: add(net, {:nudge, trait, :up})
   def undo(net, _other), do: new(net)
 
   @doc "How many entries `net` has."
-  @spec size(Adjustments.t()) :: non_neg_integer()
-  def size(net) do
-    %{stats: stats, ocean: ocean} = new(net)
-    map_size(stats) + map_size(ocean)
-  end
+  @spec size(t()) :: non_neg_integer()
+  def size(%{stats: stats, ocean: ocean}), do: map_size(stats) + map_size(ocean)
 
   defp bump(map, key, by) do
     case Map.get(map, key, 0) + by do

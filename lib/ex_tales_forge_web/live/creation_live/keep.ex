@@ -17,28 +17,31 @@ defmodule TalesForgeWeb.CreationLive.Keep do
   import Phoenix.LiveView, only: [push_patch: 2, put_flash: 3]
 
   alias Phoenix.LiveView.Socket
-  alias TalesForgeWeb.CreationLive.Save
+  alias TalesForge.CharacterCreation.Draft
+  alias TalesForgeWeb.CreationLive.{Save, Unsaved}
 
   @new_draft_note "That draft was already used, so your talk continues as a new draft."
   @stale_note "This draft changed in another window, so the page shows the latest."
 
-  @doc "Saves `draft` and shows it; `redo` makes the player's change again on a newer row (see `Save`)."
-  @spec store(Socket.t(), map(), Save.redo()) :: Socket.t()
-  def store(socket, draft, redo \\ nil) do
-    {saved, shown} = Save.put(socket.assigns, draft, redo)
-    socket |> assign(shown) |> told(saved, socket.assigns.draft_id)
-  end
+  @doc "Saves `draft` and shows it; see `try_store/3`."
+  @spec store(Socket.t(), Draft.t(), keyword()) :: Socket.t()
+  def store(socket, draft, opts \\ []), do: elem(try_store(socket, draft, opts), 1)
 
-  @doc "The player's `change` to the page's draft, saved, with itself as the redo; on `:error` nothing."
-  @spec change(Socket.t(), (map() -> {:ok, map()} | :error)) :: Socket.t()
-  def change(socket, change) do
-    case change.(socket.assigns.draft) do
-      {:ok, draft} -> store(socket, draft, change)
-      _refused -> socket
-    end
+  @doc """
+  Saves `draft` and shows it, with how it went (`Save.put/3`). Options
+  (`TalesForgeWeb.CreationLive.Unsaved`): `:redo` makes the player's change
+  again on a newer row; `:restore` and `:back` give the player's words back
+  when it still could not be saved (`:unsaved`).
+  """
+  @spec try_store(Socket.t(), Draft.t(), keyword()) :: {:saved | :fresh | :unsaved, Socket.t()}
+  def try_store(socket, draft, opts \\ []) do
+    {saved, shown} = Save.put(socket.assigns, draft, opts[:redo])
+    socket = socket |> assign(shown) |> told(saved, socket.assigns.draft_id)
+    {saved, Unsaved.tell(socket, saved, opts)}
   end
 
   defp told(socket, :fresh, _row), do: put_flash(socket, :info, @stale_note)
+  defp told(socket, :unsaved, _row), do: socket
 
   defp told(%{assigns: %{draft_id: id}} = socket, :saved, row) when is_binary(id) and row != id do
     socket = if row, do: put_flash(socket, :info, @new_draft_note), else: socket

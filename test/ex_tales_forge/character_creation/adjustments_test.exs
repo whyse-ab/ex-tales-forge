@@ -2,6 +2,7 @@ defmodule TalesForge.CharacterCreation.AdjustmentsTest do
   use ExUnit.Case, async: true
 
   alias TalesForge.CharacterCreation.{Adjustments, Derive}
+  alias TalesForge.CharacterCreation.Adjustments.Net
   alias TalesForge.CharacterCreation.Derive.Leaned
   alias TalesForge.Game.WorldCanon
 
@@ -27,7 +28,7 @@ defmodule TalesForge.CharacterCreation.AdjustmentsTest do
         |> Adjustments.add({:swap, "CHA", "STR"})
         |> Adjustments.add({:nudge, "openness", :up})
 
-      assert net == %{stats: %{"CHA" => -2, "STR" => 2}, ocean: %{"openness" => 1}}
+      assert net == %Net{stats: %{"CHA" => -2, "STR" => 2}, ocean: %{"openness" => 1}}
 
       back =
         net
@@ -55,10 +56,18 @@ defmodule TalesForge.CharacterCreation.AdjustmentsTest do
       refute 0 in Map.values(net.stats) or 0 in Map.values(net.ocean)
     end
 
+    test "the plain map a slice 6 draft stored becomes the struct, and a struct stays as it is" do
+      plain = %{stats: %{"CHA" => -1, "STR" => 1}, ocean: %{}}
+
+      assert %Net{stats: %{"STR" => 1}} = net = Adjustments.new(plain)
+      assert Adjustments.new(net) == net
+      assert Adjustments.size(plain) == 2
+    end
+
     test "a pre-slice-6 list becomes the net tweaks; malformed entries are ignored" do
       list = [{:swap, "CHA", "STR"}, {:swap, "STR", "STR"}, {:nudge, "openness", :up}, :junk]
 
-      assert Adjustments.new(list) == %{
+      assert Adjustments.new(list) == %Net{
                stats: %{"CHA" => -1, "STR" => 1},
                ocean: %{"openness" => 1}
              }

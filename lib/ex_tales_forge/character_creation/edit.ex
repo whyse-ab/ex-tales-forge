@@ -14,7 +14,7 @@ defmodule TalesForge.CharacterCreation.Edit do
   """
 
   alias TalesForge.CharacterCreation.Conversation.Prompt.Recent
-  alias TalesForge.CharacterCreation.{Parts, Pronouns}
+  alias TalesForge.CharacterCreation.{Draft, Parts, Pronouns}
   alias TalesForge.Game.WorldCanon
 
   @texts %{"name" => 40, "look" => 300, "carry" => 300, "paragraph" => 1200}
@@ -25,8 +25,8 @@ defmodule TalesForge.CharacterCreation.Edit do
   def keys, do: ["pronouns" | Map.keys(@texts)] ++ Map.keys(@ids)
 
   @doc "`draft` with `key` set to `text` by the player, or why it was not."
-  @spec put(map(), String.t(), String.t()) ::
-          {:ok, map()} | {:error, :empty | :unknown_part | :unknown_id}
+  @spec put(Draft.t(), String.t(), String.t()) ::
+          {:ok, Draft.t()} | {:error, :empty | :unknown_part | :unknown_id}
   def put(draft, key, text) when is_binary(text) do
     with {:ok, write} <- write(key, Recent.flat(text), draft.adventure_id) do
       turn = if draft.conversation, do: draft.conversation.player_turns, else: 0

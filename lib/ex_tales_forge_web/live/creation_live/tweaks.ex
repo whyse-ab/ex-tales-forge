@@ -5,7 +5,7 @@ defmodule TalesForgeWeb.CreationLive.Tweaks do
   a tap nudges an OCEAN marker one step (`ocean_nudge`), and a parked tweak
   can be discarded (`tweak_discard`). The draft keeps the net tweaks
   (`TalesForge.CharacterCreation.Adjustments`), saved with it
-  (`TalesForgeWeb.CreationLive.Keep.store/2`), so a reload and Begin keep them.
+  (`TalesForgeWeb.CreationLive.Keep.store/3`), so a reload and Begin keep them.
 
   A tap that would not hold now (a stat out of range, a marker past an end, or
   nothing derived yet) does nothing. Tweaks work while the GM is thinking:
@@ -14,8 +14,8 @@ defmodule TalesForgeWeb.CreationLive.Tweaks do
   import Phoenix.Component, only: [assign: 3]
 
   alias Phoenix.LiveView.Socket
-  alias TalesForge.CharacterCreation.{Tap, Tweaked}
-  alias TalesForgeWeb.CreationLive.Keep
+  alias TalesForge.CharacterCreation.{Draft, Tap, Tweaked}
+  alias TalesForgeWeb.CreationLive.Change
 
   @dirs %{"up" => :up, "down" => :down}
 
@@ -27,7 +27,7 @@ defmodule TalesForgeWeb.CreationLive.Tweaks do
   def handle(_event, _params, socket), do: socket
 
   @doc "The starting assigns for `draft`: its live numbers, parked tweaks, the stat range, nothing picked."
-  @spec init(Socket.t(), map()) :: Socket.t()
+  @spec init(Socket.t(), Draft.t()) :: Socket.t()
   def init(socket, draft) do
     {_draft, sheet, parked} = Tweaked.settle(draft)
 
@@ -65,8 +65,7 @@ defmodule TalesForgeWeb.CreationLive.Tweaks do
   def nudge(socket, _trait, _dir), do: socket
 
   # The tap is kept only when it holds now; a stale save makes it again on the fresh row.
-  defp add(socket, tweak), do: Keep.change(socket, &Tap.add(&1, tweak))
+  defp add(socket, tweak), do: Change.make(socket, &Tap.add(&1, tweak))
 
-  defp discard(socket, tweak),
-    do: Keep.change(socket, &Tap.discard(&1, socket.assigns.parked, tweak))
+  defp discard(socket, tweak), do: Change.make(socket, &Tap.discard(&1, tweak))
 end

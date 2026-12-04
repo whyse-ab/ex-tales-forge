@@ -9,6 +9,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
   import Phoenix.LiveViewTest
 
   alias TalesForge.CharacterCreation, as: CC
+  alias TalesForge.CharacterCreation.Adjustments.Net
   alias TalesForge.CharacterCreation.Draft
   alias TalesForge.CharacterDrafts
   alias TalesForge.CharacterDrafts.StoredDraft
@@ -154,6 +155,33 @@ defmodule TalesForgeWeb.CreationFlowTest do
 
     view |> element("#creation-begin") |> render_click()
     assert_redirect(view)
+    assert Repo.aggregate(GameSession, :count) == 1
+  end
+
+  test "Begin on a page that is behind makes no session: the row is the other window's, and the page shows it",
+       %{conn: conn} do
+    CreationGmStub.install([CreationGmStub.fill()])
+    {:ok, old, _html} = live(conn, "/new/tin_valley")
+    old |> element("#creation-prologue button") |> render_click()
+    say(old, "I am Senn, a human miner.")
+    id = Path.basename(assert_patch(old))
+
+    {:ok, new, _html} = live(conn, "/new/tin_valley/#{id}")
+    new |> element("#part-name-change") |> render_click()
+    new |> form("#part-name-form", %{"text" => "Brin"}) |> render_submit()
+
+    old |> element("#creation-begin") |> render_click()
+
+    refute_redirected(old)
+    assert Repo.aggregate(GameSession, :count) == 0
+    assert {:ok, row} = CharacterDrafts.fetch("tf-tester", id, "tin_valley")
+    assert CC.Parts.value(row.parts, "name") == "Brin"
+    assert has_element?(old, "#part-name-value", "Brin")
+    assert render(old) =~ "the tale has not begun"
+
+    # Seen now, it begins.
+    old |> element("#creation-begin") |> render_click()
+    assert "/play/" <> _ = elem(assert_redirect(old), 0)
     assert Repo.aggregate(GameSession, :count) == 1
   end
 
@@ -568,7 +596,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
       |> render_click()
 
       {_id, draft} = CharacterDrafts.latest("tf-tester", "tin_valley")
-      assert draft.adjustments == %{stats: %{}, ocean: %{"openness" => 1}}
+      assert draft.adjustments == %Net{stats: %{}, ocean: %{"openness" => 1}}
       assert TalesForge.CharacterCreation.LiveSheet.sheet(draft)["ocean"]["openness"] == start + 1
 
       for _ <- 1..12,
@@ -619,7 +647,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
       # Nothing is deleted: the net tweaks are all still on the draft.
       {_id, draft} = CharacterDrafts.latest("tf-tester", "tin_valley")
 
-      assert draft.adjustments == %{
+      assert draft.adjustments == %Net{
                stats: %{"CHA" => -room, "STR" => room},
                ocean: %{"openness" => 1}
              }
@@ -636,6 +664,43 @@ defmodule TalesForgeWeb.CreationFlowTest do
       render_click(view, "tweak_discard", %{"kind" => "nudge", "a" => "openness", "b" => "up"})
       {_id, draft} = CharacterDrafts.latest("tf-tester", "tin_valley")
       assert draft.adjustments.ocean == %{"openness" => 1}
+    end
+
+    test "Discard on a page that is behind checks the fresh row: a step another window already let go is not undone again",
+         %{conn: conn} do
+      old =
+        agreed_view(conn, [
+          CreationGmStub.fill(),
+          CreationGmStub.fill(%{"str" => "strong", "appearance" => "Broad shoulders."})
+        ])
+
+      room = 18 - stat_of(old, "STR")
+
+      for _ <- 1..room do
+        old |> element("#sheet-stat-CHA button") |> render_click()
+        old |> element("#sheet-stat-STR button") |> render_click()
+      end
+
+      say(old, "I am very strong, with broad shoulders.")
+      assert has_element?(old, "#sheet-parked-0", "STR would go above 18")
+      {id, _draft} = CharacterDrafts.latest("tf-tester", "tin_valley")
+
+      # Another window lets every parked step go; the old page still shows them.
+      {:ok, new, _html} = live(conn, "/new/tin_valley/#{id}")
+
+      for _ <- 1..min(2, room),
+          do: new |> element("#sheet-parked-0 button", "Discard") |> render_click()
+
+      refute has_element?(new, "#sheet-parked")
+      {_id, left} = CharacterDrafts.latest("tf-tester", "tin_valley")
+
+      old |> element("#sheet-parked-0 button", "Discard") |> render_click()
+
+      # Nothing was undone a second time, and the page says so.
+      {_id, after_discard} = CharacterDrafts.latest("tf-tester", "tin_valley")
+      assert after_discard.adjustments == left.adjustments
+      assert render(old) =~ "Not saved"
+      refute has_element?(old, "#sheet-parked")
     end
 
     test "a tweak while the GM thinks is kept when the answer arrives", %{conn: conn} do

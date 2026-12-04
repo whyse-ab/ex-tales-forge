@@ -1,6 +1,6 @@
 defmodule TalesForgeWeb.CreationLive.Beginning do
   @moduledoc """
-  While the tale is beginning (`TalesForgeWeb.CreationLive.Flow.begin/1`
+  While the tale is beginning (`TalesForgeWeb.CreationLive.BeginTale`
   is moving the player to the game), every event on the creation page is
   ignored. Each one is logged at warning, with the length of a line only,
   never its words, so a lost line shows in the logs.

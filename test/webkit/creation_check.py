@@ -5,7 +5,7 @@
 Needs the server of test/webkit/serve.exs. Prints one JSON report; with
 --strict it exits 1 when a check fails.
 """
-import json, sys, time
+import json, os, sys, time
 from playwright.sync_api import sync_playwright
 
 base, cookie_file, shots, prefix = sys.argv[1:5]
@@ -151,6 +151,74 @@ def say(page, text):
     page.click("#creation-write")
     return before
 
+RIVAL = cookie_file + ".rival"
+TYPED = "A line the page must not lose."
+
+UNSAVED = """
+() => {
+  const line = document.getElementById('creation-line');
+  const flash = [...document.querySelectorAll('#flash-group [role=alert], #flash-group .alert')]
+    .filter(n => n.innerText.includes('Not saved'))[0];
+  const fr = flash && flash.getBoundingClientRect();
+  const fs = flash && getComputedStyle(flash);
+  return {
+    line_value: line && line.value,
+    flash_text: flash && flash.innerText.replace(/\\s+/g, ' ').trim(),
+    flash_in_view: !!fr && fr.width > 0 && fr.top >= 0 && fr.bottom <= innerHeight && fr.left >= 0 && fr.right <= innerWidth,
+    flash_visible: !!fs && fs.visibility !== 'hidden' && fs.display !== 'none',
+    generic_flash: document.body.innerText.includes('so the page shows the latest.') && !document.body.innerText.includes('Not saved'),
+    thinking: !!document.getElementById('creation-thinking'),
+    turns: [...document.querySelectorAll('[data-ms-role="player"]')].map(n => n.innerText.replace(/\\s+/g, ' ').trim()),
+  };
+}
+"""
+
+def unsaved(p, browser, device, name):
+    # Item 1 of slice 7: another window saved first and keeps saving, so the
+    # player's line cannot be written. The words stay in the box, the page says
+    # plainly that nothing was saved, the GM is not asked.
+    if os.path.exists(RIVAL):
+        os.remove(RIVAL)
+    ctx, page = start(p, browser, device)
+    wait_gm(page, say(page, "Hello there."))
+    wait_gm(page, say(page, "I am Kit Vale, a human thief who worked the mines."))
+    other = browser.new_context(**device)
+    other.add_cookies([{"name": "_ex_tales_forge_key", "value": cookie, "url": base}])
+    win = other.new_page()
+    win.goto(page.url)
+    win.wait_for_selector("[data-phx-main].phx-connected")
+    win.click("#part-name-change")
+    win.fill("#part-name-form input[name=text]", "Brin")
+    win.click("#part-name-form button[type=submit]")
+    win.wait_for_function("document.getElementById('part-name-value').innerText.includes('Brin')", timeout=5000)
+    gm_before = page.evaluate(GM_COUNT)
+    open(RIVAL, "w").close()
+    page.fill("#creation-line", TYPED)
+    page.click("#creation-write")
+    try:
+        page.wait_for_function("document.body.innerText.includes('Not saved')", timeout=8000)
+    except Exception:
+        pass
+    time.sleep(0.5)
+    r = page.evaluate(UNSAVED)
+    r["gm_lines"] = page.evaluate(GM_COUNT) - gm_before
+    report[name] = r
+    shot(page, name)
+    check(f"{name} words stay in the box", r["line_value"] == TYPED, r["line_value"])
+    check(f"{name} says plainly not saved", bool(r["flash_text"]) and "Your words are back in the box" in r["flash_text"], r["flash_text"])
+    check(f"{name} message visible", r["flash_visible"] and r["flash_in_view"], [r["flash_visible"], r["flash_in_view"]])
+    check(f"{name} no generic flash", not r["generic_flash"], r)
+    check(f"{name} GM not asked", not r["thinking"] and r["gm_lines"] == 0, [r["thinking"], r["gm_lines"]])
+    check(f"{name} line not in the talk", not any(TYPED in t for t in r["turns"]), r["turns"])
+    check(f"{name} page shows the other window's name", page.evaluate("document.getElementById('part-name-value').innerText.includes('Brin')"), "name")
+    os.remove(RIVAL)
+    other.close()
+    # The rival is gone: the same words send again and land.
+    wait_gm(page, (lambda b: (page.click("#creation-write"), b)[1])(page.evaluate(GM_COUNT)))
+    r = page.evaluate(UNSAVED)
+    check(f"{name} sends once the other window stops", TYPED in " ".join(r["turns"]) and r["line_value"] == "", r)
+    ctx.close()
+
 with sync_playwright() as p:
     browser = p.webkit.launch()
 
@@ -261,6 +329,8 @@ with sync_playwright() as p:
     check("pending survives disconnect and is answered", report["pending_survived"], r["turns"][-3:])
     ctx.close()
 
+    unsaved(p, browser, phone, "phone-unsaved")
+
     # Laptop, 1280x800.
     ctx, page = start(p, browser, {"viewport": {"width": 1280, "height": 800}})
     wait_gm(page, say(page, "Hello there."))
@@ -275,6 +345,7 @@ with sync_playwright() as p:
     wait_gm(page, say(page, "I am very strong."))
     parked(page, "laptop-parked")
     ctx.close()
+    unsaved(p, browser, {"viewport": {"width": 1280, "height": 800}}, "laptop-unsaved")
     browser.close()
 
 report["failures"] = failures
