@@ -2,9 +2,11 @@
 
 A real WebKit (Playwright) run of `/new/tin_valley` on a phone (iPhone 13
 descriptor at 390x844) and a laptop (1280x800), against a local server with a
-scripted GM. No model, no network, no Jev key. It is not part of `mix test`
-or CI; run it by hand when the creation page's layout or socket handling
-changes, and put the screenshots in the PR.
+scripted GM. No model, no network, no Jev key. It is not part of `mix test`.
+CI runs it as the **WebKit** job (`.github/workflows/ci.yml`, not a required
+check) and uploads the screenshots as the `webkit-shots` artifact. Still run
+it by hand when the creation page's layout or socket handling changes, and
+put the screenshots in the PR.
 
 ## Run
 

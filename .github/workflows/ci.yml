@@ -15,6 +15,10 @@
 # after Fredrik has OK'd it. Playtest is no longer deployed automatically
 # (`playtest.yml` is started only by hand).
 #
+# "WebKit" (not a required check) runs the creation page's real-WebKit check
+# (test/webkit/README.md) in parallel with Test and uploads its screenshots.
+# Making it required is a branch-protection change for Fredrik.
+#
 # "Dependency warnings" (not a required check, never fails) compiles the deps
 # from scratch and lists their compiler warnings in its job summary: new ones
 # first with a warning annotation, known ones (.github/dep-warnings-known.txt,
@@ -271,6 +275,111 @@ jobs:
 
       - name: Dialyzer
         run: mix dialyzer --format github
+
+  # The creation page in a real WebKit (Playwright), phone 390x844 and laptop
+  # 1280x800, against a local server with the scripted GM: no model, no
+  # network, no secrets (test/webkit/README.md). Not a required check: a
+  # Playwright install blip or a flake does not block a merge. Runs in
+  # parallel with Test; the browser is cached by the Playwright version.
+  # The screenshots, the JSON report and the server log are an artifact.
+  webkit:
+    name: WebKit
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      MIX_ENV: test
+      MIX_TEST_PARTITION: webkit
+      WEBKIT_GM_DELAY_MS: "1500"
+      PLAYWRIGHT_VERSION: "1.64.1"
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: erlef/setup-beam@v1
+        id: beam
+        with:
+          elixir-version: ${{ env.ELIXIR_VERSION }}
+          otp-version: ${{ env.OTP_VERSION }}
+
+      # Read-only: the Test job saves this cache.
+      - name: Restore deps and _build
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            deps
+            _build
+          key: mix-${{ runner.os }}-otp${{ steps.beam.outputs.otp-version }}-ex${{ steps.beam.outputs.elixir-version }}-${{ hashFiles('mix.lock') }}
+          restore-keys: |
+            mix-${{ runner.os }}-otp${{ steps.beam.outputs.otp-version }}-ex${{ steps.beam.outputs.elixir-version }}-
+
+      - name: Install deps
+        run: mix deps.get
+
+      - name: Compile
+        run: mix compile --warnings-as-errors
+
+      - name: Assets
+        run: |
+          mix tailwind.install --if-missing
+          mix esbuild.install --if-missing
+          mix tailwind ex_tales_forge
+          mix esbuild ex_tales_forge
+
+      - name: Database
+        run: |
+          mix ecto.create
+          mix ecto.migrate
+
+      - name: Cache the WebKit browser
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-webkit-${{ runner.os }}-${{ env.PLAYWRIGHT_VERSION }}
+
+      - name: Playwright and WebKit
+        run: |
+          python3 -m pip install --user --break-system-packages "playwright==$PLAYWRIGHT_VERSION"
+          python3 -m playwright install-deps webkit
+          python3 -m playwright install webkit
+
+      - name: Server
+        run: |
+          mix run --no-start test/webkit/serve.exs 4791 /tmp/webkit-cookie > webkit-serve.log 2>&1 &
+          for _ in $(seq 1 120); do
+            grep -q "webkit server ready" webkit-serve.log && exit 0
+            sleep 1
+          done
+          cat webkit-serve.log
+          exit 1
+
+      - name: WebKit check (strict)
+        run: |
+          mkdir -p webkit-shots
+          python3 test/webkit/creation_check.py http://localhost:4791 /tmp/webkit-cookie webkit-shots ci --strict | tee webkit-shots/report.json
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: webkit-shots
+          path: |
+            webkit-shots/
+            webkit-serve.log
+          if-no-files-found: ignore
 
   # A report, not a gate: compiles every dep again (--force) so that each
   # warning is printed, then TalesForge.DepWarnings
