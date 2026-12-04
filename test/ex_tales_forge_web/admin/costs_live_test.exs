@@ -308,6 +308,55 @@ defmodule TalesForgeWeb.AdminLive.CostsLiveTest do
     })
   end
 
+  describe "Jev health" do
+    defp turn_intent!(path, reason) do
+      Repo.insert!(%AICall{
+        purpose: "turn.intent",
+        call_type: "function",
+        model: "elixir",
+        status: "ok",
+        latency_ms: 1,
+        meta: %{"path" => path, "reason" => reason}
+      })
+    end
+
+    test "shows how play turns were read, with no banner when all is well", %{conn: conn} do
+      for _ <- 1..5, do: turn_intent!("jev", "ok")
+      turn_intent!("alias", "mode_off")
+
+      {:ok, view, _html} = live(conn, ~p"/admin/operate/costs")
+
+      assert has_element?(view, "#costs-jev-health", "read by Jev 5")
+      assert has_element?(view, "#costs-jev-health", "Elixir reader 1")
+      refute has_element?(view, "#costs-jev-alert")
+    end
+
+    test "a red banner on a fallback rate over 20% with at least 5 turns", %{conn: conn} do
+      for _ <- 1..4, do: turn_intent!("jev", "ok")
+      for _ <- 1..2, do: turn_intent!("fallback", "timeout")
+
+      {:ok, view, _html} = live(conn, ~p"/admin/operate/costs")
+
+      assert has_element?(view, "#costs-jev-alert[role=alert]", "fallback rate 33%")
+    end
+
+    test "a red banner on any auth error, naming the secret, not its value", %{conn: conn} do
+      Repo.insert!(%AICall{
+        purpose: "creation_read",
+        call_type: "jev",
+        model: "jev-1.13.0",
+        status: "error",
+        latency_ms: 150,
+        meta: %{"error_type" => "auth", "error" => "status 401"}
+      })
+
+      {:ok, view, html} = live(conn, ~p"/admin/operate/costs")
+
+      assert has_element?(view, "#costs-jev-alert[role=alert]", "TYPESAFE_INTENT_API_KEY")
+      refute html =~ "status 401"
+    end
+  end
+
   test "the page names its admin section and links back to it", %{conn: conn} do
     {:ok, view, _html} = live(log_in_admin(conn), ~p"/admin/operate/costs")
     assert has_element?(view, ~s(#admin-breadcrumbs a[href="/admin#section-operate"]), "Operate")

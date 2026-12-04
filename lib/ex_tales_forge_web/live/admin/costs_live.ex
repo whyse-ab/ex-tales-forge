@@ -24,12 +24,14 @@ defmodule TalesForgeWeb.AdminLive.CostsLive do
     only: [section_card: 1, call_breakdown: 1, format_latency: 1, format_pct: 1, format_usd: 1]
 
   alias TalesForge.AICalls
+  alias TalesForge.AICalls.JevHealth
   alias TalesForge.AICalls.Metrics
   alias TalesForge.AppRole
   alias TalesForge.Costs
   alias TalesForge.Costs.Peer
   alias TalesForge.Costs.PlaytestRuns
   alias TalesForge.ProductApi
+  alias TalesForgeWeb.JevHealthCard
 
   @line_labels %{
     "gm" => "GM",
@@ -55,6 +57,7 @@ defmodule TalesForgeWeb.AdminLive.CostsLive do
        :latency,
        latency(ProductApi.Costs.intent_latency(now))
      )
+     |> assign(:jev_health, JevHealth.summary(now))
      |> mount_role(AppRole.role(), now)}
   end
 
@@ -113,6 +116,7 @@ defmodule TalesForgeWeb.AdminLive.CostsLive do
         counted here. Production's page shows all costs, this app's included. Manual play on
         playtest shows there as "Playtest: other calls".
       </.page_header>
+      <JevHealthCard.card health={@jev_health} />
       <p>
         <a
           id="costs-total-on-production"
@@ -148,6 +152,7 @@ defmodule TalesForgeWeb.AdminLive.CostsLive do
         All AI spend: this app's own calls and, read live from the playtest app, its playtest
         runs and other calls. Nothing is copied between the apps.
       </.page_header>
+      <JevHealthCard.card health={@jev_health} />
 
       <.section_card title="All costs · this month" id="costs-total">
         <dl class="divide-y divide-[var(--paper-rule)] text-sm">

@@ -38,7 +38,6 @@ defmodule TalesForge.IntentJev do
   require Logger
 
   alias TalesForge.AICalls
-  alias TalesForge.AICalls.JevError
   alias TalesForge.Config
 
   alias TalesForge.Game.{
@@ -53,7 +52,7 @@ defmodule TalesForge.IntentJev do
   alias TalesForge.Game.{JevIntent, JevSelfCheck, PlayerQuote, Rest}
   alias TalesForge.Game.Schemas.{PlayerAction, SingleAction}
   alias TalesForge.GameCharacter
-  alias TalesForge.IntentJev.Read
+  alias TalesForge.IntentJev.{Failure, Gate, Path, Read}
   alias TalesForge.Locations.Named
 
   @model "jev-1.13.0"
@@ -150,12 +149,7 @@ defmodule TalesForge.IntentJev do
 
   @doc "True when the `:intent` Jev endpoint has a key (`TYPESAFE_INTENT_API_KEY`)."
   @spec configured?() :: boolean()
-  def configured? do
-    case Application.get_env(:jev, :endpoints, [])[:intent][:api_key] do
-      key when is_binary(key) -> String.trim(key) != ""
-      _ -> false
-    end
-  end
+  defdelegate configured?, to: Gate
 
   # --- the call ----------------------------------------------------------------
 
@@ -163,14 +157,15 @@ defmodule TalesForge.IntentJev do
   One Jev intent read of `text` over the live intent `context`, recorded in
   `ai_calls` (purpose `opts[:purpose]`, default `"intent"`). Adds the last GM
   narration to the context when it has none. Returns `{:ok, reading,
-  candidates, latency_ms}` or `{:error, reason}` (`:no_key`, `:timeout` or
-  another error); never raises.
+  candidates, latency_ms}` or `{:error, type}` (a `TalesForge.IntentJev.Failure`
+  type: `:no_key` and `:circuit_open` make no call); never raises.
   """
   @spec read(map(), String.t(), keyword()) ::
           {:ok, JevIntent.reading(), [JevIntent.candidate()], non_neg_integer()}
           | {:error, atom()}
   def read(context, text, opts \\ []) do
-    if configured?(), do: do_read(context, text, opts), else: {:error, :no_key}
+    with :ok <- Gate.check("intent session=#{context["session_id"]}"),
+         do: do_read(context, text, opts)
   end
 
   defp do_read(context, text, opts) do
@@ -199,7 +194,11 @@ defmodule TalesForge.IntentJev do
     end
   rescue
     e ->
-      Logger.error("jev intent crashed error=#{Exception.message(e)}")
+      Failure.report(
+        :crashed,
+        "intent session=#{context["session_id"]} exception=#{inspect(e.__struct__)}"
+      )
+
       {:error, :crashed}
   end
 
@@ -211,16 +210,17 @@ defmodule TalesForge.IntentJev do
       JevIntent.offer_questions(context["open_offer"])
   end
 
-  # A failed call: the ai_calls row and the log line.
+  # A failed call: the ai_calls row (type and reason in its meta) and the log
+  # line, both from `Failure.report/2`.
   defp failed(context, error, meta) do
-    reason = error_reason(error)
-    record_call(context, %{}, Map.merge(meta, %{status: "error", meta: JevError.meta(error)}))
+    {type, error_meta} =
+      Failure.report(
+        error,
+        "intent session=#{context["session_id"]} purpose=#{meta.purpose} duration_ms=#{meta.latency_ms}"
+      )
 
-    Logger.warning(
-      "jev intent failed session=#{context["session_id"]} purpose=#{meta.purpose} reason=#{reason} duration_ms=#{meta.latency_ms}"
-    )
-
-    {:error, reason}
+    record_call(context, %{}, Map.merge(meta, %{status: "error", meta: error_meta}))
+    {:error, type}
   end
 
   # The receive timeout alone does not bound connecting or a stalled pool, so
@@ -249,12 +249,6 @@ defmodule TalesForge.IntentJev do
     do: Map.put(context, "last_narration", CharacterReactions.last_narration(id))
 
   defp with_narration(context), do: context
-
-  defp error_reason(:crashed), do: :crashed
-  defp error_reason(%{reason: :timeout}), do: :timeout
-  defp error_reason(%Req.TransportError{reason: :timeout}), do: :timeout
-  defp error_reason(%{status: status}) when is_integer(status), do: :http_error
-  defp error_reason(_error), do: :error
 
   # `call`: the row's purpose, status, latency_ms and started_at.
   defp record_call(context, reply, call) do
@@ -303,19 +297,26 @@ defmodule TalesForge.IntentJev do
   def resolve(context, raw_action, opts \\ []) do
     case read(context, raw_action) do
       {:ok, reading, candidates, latency} ->
-        decide(%Read{
+        %Read{
           context: context,
           raw_action: raw_action,
           opts: opts,
           reading: reading,
           candidates: candidates,
           latency_ms: latency
-        })
+        }
+        |> decide()
+        |> with_meta(Path.meta(:jev, :ok))
 
       {:error, reason} ->
         fallback(context, raw_action, reason)
     end
   end
+
+  defp with_meta({kind, action, gm, meta}, extra), do: {kind, action, gm, Map.merge(meta, extra)}
+
+  defp with_meta({:ask, clarification, meta}, extra),
+    do: {:ask, clarification, Map.merge(meta, extra)}
 
   # "I pay for a room and go to sleep" is clear: the payment now and the sleep
   # later (JevIntent.decode/3 reads it so). The game plays it with no
@@ -519,7 +520,8 @@ defmodule TalesForge.IntentJev do
       "quote" => PlayerQuote.meta(quote)
     }
 
-    {:act, action, %{gm_quote: quote.quote, gm_note: nil}, meta}
+    {:act, action, %{gm_quote: quote.quote, gm_note: nil},
+     Map.merge(meta, Path.meta(:alias, :option))}
   end
 
   # Jev failed: the heuristic reads the text; no safety read, so a summary.
@@ -534,12 +536,14 @@ defmodule TalesForge.IntentJev do
         no_read_reason: "jev_#{reason}"
       })
 
-    meta = %{
-      "mode" => "on",
-      "source" => "heuristic_fallback",
-      "jev_status" => Atom.to_string(reason),
-      "quote" => PlayerQuote.meta(quote)
-    }
+    meta =
+      %{
+        "mode" => "on",
+        "source" => "heuristic_fallback",
+        "jev_status" => Atom.to_string(reason),
+        "quote" => PlayerQuote.meta(quote)
+      }
+      |> Map.merge(Path.meta(:fallback, reason))
 
     Logger.info(
       "jev intent fallback session=#{context["session_id"]} reason=#{reason} used=summary"
