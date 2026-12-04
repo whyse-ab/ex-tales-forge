@@ -8,7 +8,7 @@ defmodule TalesForge.CharacterCreation.Checks do
   @doc "Every error for the draft in `ctx`, in a fixed order (empty when it passes)."
   @spec errors(Context.t()) :: [Context.error()]
   def errors(%Context{} = ctx) do
-    [name(ctx), budget(ctx), rolled(ctx), race_picks(ctx), approval(ctx)]
+    [name(ctx), budget(ctx), rolled(ctx), race_picks(ctx)]
     |> Kernel.++(stat_ranges(ctx))
     |> Kernel.++(ctx.skill_errors)
     |> Enum.filter(& &1)
@@ -19,7 +19,7 @@ defmodule TalesForge.CharacterCreation.Checks do
   defp budget(%Context{draft: draft, points_spent: spent} = ctx) do
     {budget, _lo, _hi} = Context.point_buy(ctx)
 
-    (draft.model in ["point_buy", "from_text"] and spent > budget) &&
+    (draft.model == "point_buy" and spent > budget) &&
       {:stats, "#{budget} points at most; #{spent} spent"}
   end
 
@@ -36,11 +36,6 @@ defmodule TalesForge.CharacterCreation.Checks do
       _ ->
         false
     end
-  end
-
-  defp approval(%Context{draft: draft}) do
-    (draft.model == "from_text" and not draft.approved) &&
-      {:approval, "approve the AI draft before play"}
   end
 
   defp stat_ranges(%Context{draft: draft, modifiers: modifiers} = ctx) do

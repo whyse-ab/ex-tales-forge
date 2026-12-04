@@ -2,7 +2,7 @@ defmodule TalesForge.CharacterCreation.ScenariosGoldenTest do
   @moduledoc """
   Characterization tests for round 1b of the refactor: what validate/1,
   finalize/1, the skill and stat functions, pick_race_bonus/2,
-  FromText.build/2, Defaults.derive/3 and Defaults.merge/2 return for the
+  Defaults.derive/3 and Defaults.merge/2 return for the
   scenarios in `TalesForge.CharacterCreationScenarios`, against the
   outputs captured before the refactor.
   """
