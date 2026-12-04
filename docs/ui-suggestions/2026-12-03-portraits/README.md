@@ -6,6 +6,90 @@ This replaces the "ink wash or woodcut" line in [section 5 of the earlier creati
 
 All character text, scores and prompts below are **examples**, written for this doc. None of it is player data or a measurement.
 
+## Minimal prompt template (approved by Fredrik, 09:37 run)
+
+Fredrik, 09:26–09:37 Europe/Stockholm. After the 08:37 long-prompt cut still underperformed, he made a Grok Imagine image from the simple prompt "elven ranger in a fantasy rpg" and said, 09:26: "i am sure you can do better or it is the prompting - this one is from grok imagine with the simple prompt 'elven ranger in a fantasy rpg'". Nine short raw prompts were written in that style and run with `--raw` (run 093704). He said: "fantastic this is what I am after." This template is now the one to use. The long template in [section 1](#1-the-prompt-template-superseded) is superseded and kept for history.
+
+A `--raw` run sends the prompt file exactly as written: no fixed block, no Avoid list.
+
+### Pattern
+
+```text
+<Race> <class> in a fantasy rpg, a man/woman[, dwarf women: with a full braided beard], <build cue>, <at most 2 personality words>, <class gear + one repair cue>, plain neutral background, portrait from the knees up.
+```
+
+22–31 words. No Avoid list, or at most five words. Prompts name no artist, franchise or product. All character text, scores and prompts below are **examples**, written for this doc. None of it is player data or a measurement.
+
+### Word budget
+
+- **Opener:** `<Race> <class> in a fantasy rpg`
+- **Sex:** `a man` or `a woman`. Dwarf women add `with a full braided beard`.
+- **Build:** one short cue (below). Humans may omit it, or add a brief cue such as "ordinary build".
+- **Personality:** at most two words, from that character's OCEAN and the race personality in [`docs/worlds/tin-valley/rules/races.md`](../../../worlds/tin-valley/rules/races.md).
+- **Gear:** `armour` (warrior), `field kit` (ranger), or `fine clothes` (noble), plus one C repair cue.
+- **Close:** `plain neutral background, portrait from the knees up.`
+
+### Race build cues (height rule)
+
+Image models handle body proportions better than heights in metres, so the metres stay here and the prompt uses a short visual cue.
+
+| Race | Height rule (Fredrik, 08:04) | Prompt cue |
+| --- | --- | --- |
+| Dwarf | seldom above 1.5 m | short and stocky |
+| Elf | seldom below 1.75 m | tall and lean |
+| Human | ordinary human range | none, or a brief cue such as "ordinary build" |
+
+No other figures in frame. Framing is knees-up for everyone (top of the head to just below the knees, head in the top third). The 3:4 waist-up plate and the 1:1 seal are crops of that master, in code, as decided at 08:04.
+
+### Race personality words
+
+Pulled from Fredrik's race write-up in [`docs/worlds/tin-valley/rules/races.md`](../../../worlds/tin-valley/rules/races.md) on `origin/main`. Used as 1–3 short words. A profile's own OCEAN can differ from the racial typical: extremes on that profile take the cue, and the race words fill any remaining slot. Do not use stern or drab words for nobles unless the race notes call for it (dwarf "grumpy" may; human and elf may not).
+
+| Race | Prompt words | Source in `races.md` |
+| --- | --- | --- |
+| Human | versatile, resilient, adaptable | Description: "Versatile and resilient, humans adapt quickly, thriving on trial and error." Personality notes: "Neutral baseline, full range of personalities." OCEAN modifiers all 0. |
+| Elf | graceful, artistic, patient, aloof, composed | Description: "Graceful, long-lived, and attuned to nature/magic, elves learn from subtle mistakes." Personality notes: "Artistic, patient, aloof and composed." O +2, C +1, E −1, A −1, N −1. |
+| Dwarf | sturdy, traditional, reliable, grumpy, steady | Description: "Sturdy craftsmen, dwarves endure failures in harsh conditions, forging strength." Personality notes: "Traditional, reliable, grumpy but steady." O −1, C +2, E −1, A −2, N −1. |
+
+### C repair cues
+
+Conscientiousness is the only repair lever, and it always supplies a cue (middle is not silent). Wear stays on clothes and gear, not on the face.
+
+| C band | Cue |
+| --- | --- |
+| 1–3, low | frayed worn |
+| 4–7, middle | with some mending |
+| 8–10, high | well-kept, maintained |
+
+### Dwarf women, beard canon
+
+Dwarf women have full beards. Fredrik, 08:37, in his own words: "And yes Dwarven females have beards (so you cant really tell them apart unless you are a Dwarf)." The minimal line is `a woman with a full braided beard`.
+
+### The 18 minimal prompts (example data)
+
+All eighteen files live in [`test-prompts/`](test-prompts/) as `<race>-<class>-<sex>.min.txt`. Personality scores and the prompt lines below are made-up example data, written so the set has a spread, including the human-warrior C pair (male C 9, female C 2, other scores matching). They are not player data.
+
+| File | Words | C repair | Prompt |
+| --- | ---: | --- | --- |
+| [`dwarf-warrior-male.min.txt`](test-prompts/dwarf-warrior-male.min.txt) | 25 | high (C 8) | Dwarf warrior in a fantasy rpg, a man, short and stocky, reserved and steady, well-kept, maintained armour, plain neutral background, portrait from the knees up. |
+| [`dwarf-warrior-female.min.txt`](test-prompts/dwarf-warrior-female.min.txt) | 31 | middle (C 5) | Dwarf warrior in a fantasy rpg, a woman with a full braided beard, short and stocky, warm and open, armour with some mending, plain neutral background, portrait from the knees up. |
+| [`dwarf-ranger-male.min.txt`](test-prompts/dwarf-ranger-male.min.txt) | 27 | middle (C 4) | Dwarf ranger in a fantasy rpg, a man, short and stocky, watchful and curious, field kit with some mending, plain neutral background, portrait from the knees up. |
+| [`dwarf-ranger-female.min.txt`](test-prompts/dwarf-ranger-female.min.txt) | 31 | middle (C 7) | Dwarf ranger in a fantasy rpg, a woman with a full braided beard, short and stocky, reserved, steady, field kit with some mending, plain neutral background, portrait from the knees up. |
+| [`dwarf-noble-male.min.txt`](test-prompts/dwarf-noble-male.min.txt) | 26 | high (C 9) | Dwarf noble in a fantasy rpg, a man, short and stocky, grumpy and reliable, well-kept, maintained fine clothes, plain neutral background, portrait from the knees up. |
+| [`dwarf-noble-female.min.txt`](test-prompts/dwarf-noble-female.min.txt) | 31 | low (C 3) | Dwarf noble in a fantasy rpg, a woman with a full braided beard, short and stocky, watchful and steady, frayed worn fine clothes, plain neutral background, portrait from the knees up. |
+| [`elf-warrior-male.min.txt`](test-prompts/elf-warrior-male.min.txt) | 25 | low (C 2) | Elf warrior in a fantasy rpg, a man, tall and lean, calm and still, frayed worn armour, plain neutral background, portrait from the knees up. |
+| [`elf-warrior-female.min.txt`](test-prompts/elf-warrior-female.min.txt) | 26 | middle (C 6) | Elf warrior in a fantasy rpg, a woman, tall and lean, reserved and focused, armour with some mending, plain neutral background, portrait from the knees up. |
+| [`elf-ranger-male.min.txt`](test-prompts/elf-ranger-male.min.txt) | 27 | middle (C 5) | Elf ranger in a fantasy rpg, a man, tall and lean, quiet and warm, field kit with some mending, plain neutral background, portrait from the knees up. |
+| [`elf-ranger-female.min.txt`](test-prompts/elf-ranger-female.min.txt) | 25 | high (C 8) | Elf ranger in a fantasy rpg, a woman, tall and lean, open and composed, well-kept field kit, plain neutral background, portrait from the knees up. |
+| [`elf-noble-male.min.txt`](test-prompts/elf-noble-male.min.txt) | 27 | middle (C 4) | Elf noble in a fantasy rpg, a man, tall and lean, warm and watchful, fine clothes with some mending, plain neutral background, portrait from the knees up. |
+| [`elf-noble-female.min.txt`](test-prompts/elf-noble-female.min.txt) | 27 | middle (C 7) | Elf noble in a fantasy rpg, a woman, tall and graceful, composed and dignified, fine clothes with some mending, plain neutral background, portrait from the knees up. |
+| [`human-warrior-male.min.txt`](test-prompts/human-warrior-male.min.txt) | 22 | high (C 9) | Human warrior in a fantasy rpg, a man, calm and steady, well-kept, maintained armour, plain neutral background, portrait from the knees up. |
+| [`human-warrior-female.min.txt`](test-prompts/human-warrior-female.min.txt) | 25 | low (C 2) | Human warrior in a fantasy rpg, a woman of ordinary build, calm and steady, frayed worn armour, plain neutral background, portrait from the knees up. |
+| [`human-ranger-male.min.txt`](test-prompts/human-ranger-male.min.txt) | 23 | low (C 3) | Human ranger in a fantasy rpg, a man, curious and watchful, frayed worn field kit, plain neutral background, portrait from the knees up. |
+| [`human-ranger-female.min.txt`](test-prompts/human-ranger-female.min.txt) | 23 | high (C 8) | Human ranger in a fantasy rpg, a woman, quiet and warm, well-kept, maintained field kit, plain neutral background, portrait from the knees up. |
+| [`human-noble-male.min.txt`](test-prompts/human-noble-male.min.txt) | 24 | middle (C 6) | Human noble in a fantasy rpg, a man, open and calm, fine clothes with some mending, plain neutral background, portrait from the knees up. |
+| [`human-noble-female.min.txt`](test-prompts/human-noble-female.min.txt) | 24 | middle (C 4) | Human noble in a fantasy rpg, a woman, watchful and alert, fine clothes with some mending, plain neutral background, portrait from the knees up. |
+
 ## Decisions (Fredrik, 2026-12-03)
 
 Fredrik, 21:59 and 22:01 Europe/Stockholm, relayed by Case.
@@ -86,16 +170,59 @@ Fredrik, 06:25 Europe/Stockholm, relayed by Case, in his own words: "the faces s
 4. **No Openness nudge on repair.** Openness already has its own taste cue (colour, cut, a small trinket). A second O lever on old-versus-found gear would fight both that cue and C, and could invent items not in the parts, so it is skipped.
 5. **Avoid** adds a dirty or grimy face, dirt or soot on the skin, sweat on the face, and filthy hair. "Clean" in Avoid is narrowed so it applies to unused clothes and gear, not to the face.
 
+## Prompt tweak (Case / Fredrik, 2026-12-04, 08:01)
+
+After the clean-faces run (relayed by Case). The Conscientiousness lever worked, but profiles A and B still showed dirt or blood smears on the face. A separate idea — looser prompt framing, with the tight crop left to code — was on hold here; it is taken up at 08:04.
+
+1. **The full clean-face clause sits immediately after the Race look / people line**, so it is read early: "Face and hands washed clean: no dirt, grime, soot, blood, smears, sweat or war paint on the face, hands or skin. Scars, lines and weathering are character and are wanted." The fixed block keeps only a short echo: "Face and hands remain washed clean, with no blood, smears or war paint."
+2. **Battle-worn wording reads as old scars, not fresh wounds.** Player words are kept. Where battle words appear (a battle-worn face, ferocious in battle, a scarred nose), the prompt adds "old healed scars, no fresh wounds."
+3. **Avoid** adds blood, smears or war paint on the face, fresh wounds, cuts, and bruises.
+
+## Decisions (Fredrik 08:04 race height and build; Case 08:04 knees-up master framing, crops in code)
+
+Fredrik, 08:04 Europe/Stockholm, in his own words: "we need to get the length and build of the different races into the prompt as well, Dwarfs seldom above 1.5 meters, elves seldom below 1.75 humans as is." Case, same minutes, confirmed knees-up framing for everyone, with the tight crops done in code, because the height request needs more body in the frame and the dwarf belt crop had failed twice. At 08:05 Fredrik also asked for warriors, rangers and nobles for all three races and both sexes, as a test set of 18 (example data, in [`test-prompts/`](test-prompts/)).
+
+1. **Height and build go in every race look**, as a measured height plus a visual anchor (head-to-body proportion, limb length, shoulder width next to the head). Image models handle absolute heights badly, so the number never stands alone, and no other figures are put in frame to compare against. Dwarf: short and stocky, seldom above 1.5 m, about four and a half heads tall, broad shoulders about three head-widths across, the head large against a compact heavy frame. Elf: tall and lean, seldom below 1.75 m, about eight heads tall, long-limbed and narrow-waisted, the head small against a long frame. Human: ordinary human height and build, about seven heads tall. A race-to-body table holds these, and is what later races fill in. Heights in metres are not invented for gnome or halfling; their existing relative cues stay until they are measured.
+2. **The 9:16 master is knees-up for everyone.** "Framed from the top of the head to just below the knees, standing, whole figure centred, head in the top third of the frame, with empty backdrop above the head. Nothing cut at the sides; hands and weapons fully in frame." The override sentence stays. The dwarf's special belt crop and "No legs or boots" come out. Avoid drops knees and shins, keeps feet, boots, floor and ground, and adds other figures, a second character, and a crowd.
+3. **Crops are done in code** from that one consistent frame: a 3:4 waist-up portrait, a 1:1 head-and-shoulders seal, and the full knees-up view (the master itself). Starting fractions are in [Crop rules](#crop-rules), to be tuned against real outputs. One consistent frame means the legs no longer drift in and out, the crops land reliably, and height and build can be read.
+4. **Women get the same grounded, adult, heroic treatment** as men: practical gear, no sexualised armour or poses. Avoid names those.
+
+## Decisions (Fredrik, 2026-12-04, 08:37)
+
+Fredrik, 08:37 Europe/Stockholm, after the 18-profile run (sheet-18), in his own words: "the elves are horrible. they look like zombies. And yes Dwarven females have beards (so you cant really tell them apart unless you are a Dwarf)." He asked directly to "find some fantasy art for the races and their descriptions and create something better for the elves."
+
+1. **The elf look is rewritten.** Elves are healthy, graceful, and luminous but not glowing, with fine strong features: warm healthy skin with colour in the cheeks and lips, clear bright eyes set well (not sunken), high cheekbones without hollow cheeks, glossy healthy hair, poised upright posture, and an air of calm vitality. Ageless adult, not childlike. The height and proportion line stays (seldom below 1.75 m, about eight heads tall). Avoid names a gaunt or emaciated look, hollow cheeks, grey, ashen, pallid or sallow skin, sunken or dark-ringed eyes, a corpse or undead look, bare feet, and dirty skin. Prompts name no artist, franchise or product. A short research note is below.
+2. **Dwarf women have full beards, as canon.** Fredrik stated this himself. The dwarf look for a woman uses "a full, well-kept braided beard, as all dwarf women have." All dwarves have full beards, women as well as men; only another dwarf can readily tell them apart. This is also recorded in [`docs/worlds/tin-valley/rules/races.md`](../../../worlds/tin-valley/rules/races.md).
+3. **Prompts are cut hard, and face and framing come first.** The 18-profile run came out mostly full-length, and several faces had blood or mud: the prompt was too long, so lines at the end were dropped. The new order is short sentences: style opener; knees-up framing (not full-length); face and hands washed clean; race look; class gear in 1–2 lines; player words; compressed OCEAN plus the C repair phrase; a short close that repeats "knees-up framing, clean face." Body plus the fixed block is about two-fifths of its previous length (on average 619 words down to 241, 39%).
+
+### Research, for the elf rewrite (4 Dec 2026)
+
+Used to write the look, not pasted into prompts, and no artist, franchise or product is named in a prompt.
+
+- Classic tabletop descriptions treat elves as graceful and beautiful, not frail: slender and angular, with wide almond-shaped eyes, remaining physically youthful, carefully groomed, their clothes well-kept but practical. "Innate beauty and easy gracefulness" is the through-line, not a gaunt or deathly pallor. ([Greyhawk wiki, "Elf"](https://www.greyhawkonline.com/greyhawkwiki/Elf), summarizing that tradition, including *Races of the Wild*.)
+- A later published physical description is explicit that a slender elf is not weak: "It is a mistake, however, to consider them weak or feeble, as the thin limbs of an elf can contain surprising power." Eyes are wide and almond-shaped; clothing is well made. That "not feeble" line is what the zombie portraits missed. ([Pathfinder Advanced Race Guide, Elves](https://pathfinder.d20srd.org/advancedRaceGuide/coreRaces/elves.html); also [Archives of Nethys](https://aonprd.com/RacesDisplay.aspx?ItemName=Elf).)
+- What actually went wrong on sheet-18: the nobles especially were grey, hollow-cheeked, sunken-eyed and corpse-thin. Our old line "skin with no glow or sheen," plus "fine-boned" and a late clean-face clause, read as dead matte skin. The healthy look therefore asks for warm undertone, colour in the cheeks and lips, eyes set well, and a poised upright stance, and says "luminous but not glowing" instead of banning sheen. Portrait practice also flags a generic gaunt pale face as a common failure when delicacy is over-weighted ([a short portrait-prompt note on elven features](https://arcaneportraits.com/library/race/elf)).
+- Dwarf women and beards are canon because Fredrik said so. The older tabletop tradition is mixed (some basic-set text gave dwarf women short beards; later books often did not). We follow Fredrik, not those books.
+
+## Decisions (Fredrik, 2026-12-04, 09:37)
+
+Fredrik, 09:26 and 09:37 Europe/Stockholm, after he showed a healthy elf ranger from the short prompt "elven ranger in a fantasy rpg", relayed by Case.
+
+1. **Minimal prompts, sent raw, are the template.** Nine short prompts (22–31 words, no Avoid list) were run with `--raw` (run 093704). He said: "fantastic this is what I am after." The long template is superseded and kept. The approved pattern, the race personality words from [`docs/worlds/tin-valley/rules/races.md`](../../../worlds/tin-valley/rules/races.md), the C repair cues, and all 18 minimal prompts are in [Minimal prompt template (approved by Fredrik, 09:37 run)](#minimal-prompt-template-approved-by-fredrik-0937-run) above.
+
 ## In short
 
-1. **One prompt template** builds the prompt only from the character's structured parts: pronouns (`{gender_noun}`), a race-look slot from people, gear from calling, past and inventory, five OCEAN scales (bands 1–3 / 4–7 / 8–10, with a strong held disposition in the face and posture so two profiles can be told apart, still a rest that can be animated), plus the player's look words, filtered.
-2. **Look:** grounded heroic fantasy character art, mature and adult, a clean face, clothes and gear worn by use, **9:16**, a waist-up to mid-thigh character portrait (a dwarf is framed from the top of the head to just below the belt), with modest headroom and the figure filling the frame, on a mid-grey studio with a hard directional key and real contrast. The sealed-page plate is a **3:4** crop; the seal is a circle crop. Both come from the same file. A light parchment grade, vignette, ink rule and mat are done in CSS, retuned so they do not relight the still.
+1. **The approved prompt is the minimal template** (Fredrik, 09:37 run): `<Race> <class> in a fantasy rpg`, then sex, a short build cue, at most two personality words, class gear plus one C repair cue, and `plain neutral background, portrait from the knees up.` 22–31 words, sent raw (no fixed block, no Avoid list). Race personality words come from [`docs/worlds/tin-valley/rules/races.md`](../../../worlds/tin-valley/rules/races.md). The long template in [section 1](#1-the-prompt-template-superseded) is superseded and kept.
+2. **Look:** grounded heroic fantasy character art, mature and adult, a clean face, clothes and gear worn by use, **9:16**, a knees-up character portrait (top of the head to just below the knees, head in the top third), with empty backdrop above the head, on a mid-grey studio with a hard directional key and real contrast. Race height and build are in the people line, with a proportion anchor. The sealed-page plate is a **3:4** waist-up crop; the seal is a **1:1** head-and-shoulders crop; both come from the same knees-up master, in code. A light parchment grade, vignette, ink rule and mat are done in CSS, retuned so they do not relight the still.
 3. **Where:** the sealed page, the top of the character sheet, and the Look part during the talk. Nowhere else for now. The turnaround is stored only, not shown in this slice.
 4. **When:** on request, not on Begin. One master per character, then one stored turnaround generated from that master. The initials seal is the fallback at every step.
 5. **Cost guard:** the xAI price list shows per-image prices for `grok-imagine-image` and `grok-imagine-image-2.0`, now also tiered by resolution on the pricing page (docs.x.ai, read 3 Dec 2026). The repo prices no image model, so commissioning must refuse to run without a price and without a day cap. The decided day cap is **$10**. A words-only 2K medium master is about **$0.08**; the turnaround edit is about **$0.09**; both together about **$0.17** a character.
 6. **Video is later.** This slice stores the master, a 16:9 turnaround, and what video will need. It does not generate a clip.
 
-## 1. The prompt template
+## 1. The prompt template (superseded)
+
+**Superseded** by the [minimal prompt template](#minimal-prompt-template-approved-by-fredrik-0937-run) approved by Fredrik at 09:37. Kept so the earlier 08:37 cut and the 18 long example profiles remain readable.
+
 
 ### How it is built
 
@@ -108,27 +235,27 @@ Fredrik, 06:25 Europe/Stockholm, relayed by Case, in his own words: "the faces s
 
 ### The template (fixed text, `{slots}`, `[optional parts]`)
 
-An optional part is dropped, brackets included, when its slot is empty.
+An optional part is dropped, brackets included, when its slot is empty. Short sentences, in this order, so framing and a clean face are read first and repeated at the close.
 
 ```text
-A grounded, heroic, adult fantasy character portrait of a {gender_noun}. An adult, {age_phrase}.
+Grounded heroic adult fantasy character art of a {gender_noun}.
+Knees-up: from the top of the head to just below the knees, standing, centred, head in the top third, empty backdrop above. Not full-length. Hands and weapons fully in frame.
+Face and hands washed clean: no dirt, mud, blood or smears on the skin.
 Race look: {people_cue}
 {calling_cue}
 [{past_cue}]
 [The player also said: {past_words}.]
-[Details the player gave, use the ones that show in the frame: {look_words}.]
-[{gear_cues}.]
+[Player's words, example: {look_words}.]
 {ocean_sentence}
-Where the player's details disagree with the cues above, follow the player's details.
+Knees-up framing, clean face.
 
-Framing: a 9:16 video-ready master, a waist-up to mid-thigh character portrait. The bottom edge of the frame crosses the thighs, above the knees. No knees, shins, feet or floor in frame. If a people line sets a tighter crop (for a dwarf, from the top of the head to just below the belt), follow that crop; the people-line crop overrides any stance or posture wording. The head sits in the top third with modest headroom. The figure fills most of the frame width, so the face is large. Both hands and any gear sit inside the frame, not cut by any edge. A relaxed, unstaged upper-body stance, shown only from the thighs up: shoulders not level, torso turned slightly, weight shifted; arms relaxed at the sides or one hand lightly at the belt; mouth closed, unglowing eyes of a natural adult size, a neutral rest that can be animated. Do not crop at the wrists, the weapon tips, or the top of the head.
-Light: a single hard directional key light from high to one side, defined cast shadows across the face and gear, a faint cool fill, real contrast, on a mid-grey studio backdrop. Not soft even light, not candlelight, and not a glowing wrap.
-Surface: grounded heroic fantasy character art, mature and adult; a realistic anatomical base with painterly detail, sculpted hard planes, defined musculature, weathered skin with lines and scars, strong bone structure, matte surfaces, and heroic-fantasy proportions for the folk. Very detailed clothes and gear — cloth weave, leather grain, scuffs, tooled or engraved patterns. Heavy, readable silhouettes. Not a cartoon, not cute or chibi, not an animated-feature look, and not a photograph of a real person in costume. A seamless mid-grey studio backdrop, even, uncluttered, with no furniture and no visible floor plane. Muted, naturalistic colour on the figure: earth greens, rust browns, iron greys, cream and umber, no neon, no pure black.
-Face: a clean face and clean skin — no grime, dirt, dust, soot or sweat on the face, hands or skin. Scars, lines, weathering and a lived-in face are character and are wanted.
-Hair: unstyled, windblown, uneven hair and beard, flyaway strands, unevenly cut, not filthy, not matted with dirt.
-Clothes and gear: worn by use; its state of repair follows the character. Dust and wear belong on clothes and gear only, never on the face or skin.
-Spirit: grounded heroic fantasy character art, mature and adult, quiet and understated. A still first frame, ready to be animated.
-Avoid: photorealism, photographic skin texture, a real person in costume; cute, chibi, cartoon proportions, toy-like, a round button or bulb nose, chubby, a rounded small body, a doll; big eyes, large irises, soft rounded features, baby face, smooth plastic skin, glowing soft rendering, subsurface glow, an animated-feature look, a cartoon; pristine or freshly made costume, a tidy unused look to clothes or gear, symmetrical pose, polished, spotless unused gear, perfectly groomed or salon-styled hair or beard, new-looking gear, decorative patches, designed costume wear, artfully placed dirt, neatly styled hair, a salon beard, symmetrical patches, a dirty or grimy face, dirt or soot on the skin, sweat on the face, filthy hair; any readable text, letters, words, numbers, signatures, watermarks, logos, borders or frames (engraved patterns are fine; no readable writing); glowing eyes, halos, magic effects or auras, heroic backlight, lens flare, an aura of destiny; an epic or heroic pose; costume-shop props, a glossy plastic finish; other people; feet, boots, knees, shins, visible floor, a full-length figure, empty space below the figure; hands, weapons or the head cut by the frame edge; a wide or clenched gesture that locks the pose.
+Light: hard directional key from high to one side, real shadow, mid-grey studio, not a soft glow.
+Surface: grounded heroic adult fantasy art, painterly, not a photograph, not a cartoon. Muted earth colours.
+Hair: unstyled, windblown, uneven, not filthy.
+Clothes and gear: worn by use; repair follows the character. Dust on clothes and gear only.
+Face: face and hands remain washed clean.
+Avoid: photorealism; cute, chibi, cartoon, a doll; a dirty or muddy face, blood, smears or paint on the face, fresh wounds; gaunt, emaciated, hollow cheeks, grey, ashen, pallid or sallow skin, sunken or dark-ringed eyes, a corpse or undead look; barefoot, dirty skin; full-length, feet, boots, floor or ground; other figures, a second character, a crowd; sexualised armour or pose; readable text; glowing eyes, a halo, an aura of destiny; an epic pose.
+
 ```
 
 ### Slots
@@ -171,12 +298,24 @@ Fixed phrases, one per canon id in `priv/adventures/tin_valley/canon.json`. The 
 
 | id | Phrase |
 | --- | --- |
-| human | "a human of this world, with a human's height and proportions, a human skull and hands, a living lined face, no otherworldly traits — adult human proportions, not stylised toward another folk" |
-| dwarf | "a grim, hard, battle-worn face, deep lines, a heavy scowl, small hard eyes under the brow, a broken and scarred broad nose; a broad, heavily muscled barrel chest, very broad shoulders, thick arms like a smith's, a thick neck, huge hands, a big head with a heavy brow; a long thick braided beard with metal rings on a man, or thick braided hair on a woman, in the hair colour the player gives if they gave one; an imposing presence — not a short human, not cute, not a doll, not chubby, not a rounded small body, not a bulb or button nose, not small in build." The filled prompt emits the dwarf crop line first, immediately after the opening sentence: "Framing for this dwarf: framed from the top of the head to just below the belt; the figure fills the frame from edge to edge, so the frame is filled by his chest, arms and beard. No legs, knees, shins, boots or floor. This crop overrides any stance or posture wording below." It also repeats "No legs or boots." at the end. Very short thick legs belong only on the full-body turnaround, not in this crop. |
-| elf | "an elf of this world: taller and slighter than a human, long of limb, a long fine-boned face, large almond-shaped eyes, slightly pointed ears, skin with no glow or sheen, a long fine-haired head unless the look words say otherwise — a distinct elongated silhouette, not a human with tapered ears" |
+| human | "a human of this world, ordinary human height and build, about seven heads tall, with a human's skull and hands, a living lined face, no otherworldly traits — adult human proportions, not stylised toward another folk" |
+| dwarf | "A dwarf of this world: short and stocky, seldom above 1.5 m, about four and a half heads tall, broad shoulders about three head-widths across, a deep barrel chest, thick heavy-boned arms and short thick legs, the head large against a compact heavy frame. A grim, hard, battle-worn face, old healed scars, no fresh wounds, deep lines, small hard eyes, a broad scarred nose. Not a short human, not cute, not a doll." All dwarves have a full, well-kept braided beard, women as well as men. A woman's prompt uses "a full, well-kept braided beard, as all dwarf women have." Everyone uses the shared knees-up framing. |
+| elf | "An elf of this world: tall and lean, seldom below 1.75 m, about eight heads tall, long-limbed and narrow-waisted, with a long neck and long forearms, the head small against a long frame. Healthy and graceful, luminous but not glowing. Warm healthy skin with colour in the cheeks and lips. Fine but strong features, high cheekbones without hollow cheeks, clear bright eyes set well, not sunken. Glossy healthy hair tucked behind slightly pointed ears. Poised upright posture, an air of calm vitality. Ageless adult, not childlike." |
 | gnome | "a gnome of this world: a small adult, reaching only to a human's midriff, a large head for the body, bright wide-set eyes, a generous nose and ears, clever quick-looking hands — an adult with a distinct folk silhouette, not a human child and not chibi" |
 | half_elf | "a half-elf of this world: a human's height with a slightly lengthened face, larger eyes, and subtly pointed ears, mixing both folk without passing for either" |
 | halfling | "a halfling of this world: a small, stocky adult, about half a human's height, a broad round face with laugh lines, a settled cheerful build — an adult, not a human child and not cute-proportioned" |
+
+
+**Race to body** (height, build, and a visual proportion anchor). Image models handle absolute heights badly, so the metre figure is always paired with the anchor, and no other person is put in the frame to compare against. Later races fill this table in; metre heights are not invented here for folk that have not been measured.
+
+| Race | Height | Build | Proportion anchor |
+| --- | --- | --- | --- |
+| dwarf | seldom above 1.5 m | short, stocky, heavy-boned, broad | about four and a half heads tall; shoulders about three head-widths across; the head looks large against a compact, heavy frame |
+| elf | seldom below 1.75 m | tall, lean, long-limbed, narrow-waisted | about eight heads tall; a long neck and long forearms; the head looks small against a long frame |
+| human | ordinary human range | ordinary human build | about seven heads tall |
+| half-elf | ordinary human range (already in the people cue) | a slightly lengthened face, mixing both folk | use the human seven-head anchor until a separate measure is written |
+| gnome | not yet measured in metres | a small adult, not a child | reaches a human's midriff; a large head for the body (from the existing people cue) |
+| halfling | not yet measured in metres | a small, stocky adult, not a child | about half a human's height (from the existing people cue) |
 
 **Calling** (`{calling_cue}`), gear and kit only
 
@@ -244,19 +383,14 @@ The look words are the only free text in the prompt. Before use:
 **Example 1: the dwarf from creation v2.** The page after turn 2 of the v2 doc: Pronouns he/him (the talk on that page already used "he" and "him"), People Dwarf ✒ "dwarven", Calling Warrior ✒ "warhammer warrior", Past Miner ✒ "ex-miner" (the first-line "ex-smith" was replaced). Look is the GM's suggestion from that page. The OCEAN scores are example values read off the doc's word scales: O 4, C 6, E 3, A 3, N 4. E and A are low and are softened so the face stays at rest; C is in the middle, so it adds the middle repair cue: ordinary wear and some mending. Gear: none mapped (the warhammer is in the look words, and must sit fully in the frame).
 
 ```text
-A grounded, heroic, adult fantasy character portrait of a man. An adult, somewhere between thirty and fifty.
-Framing for this dwarf: framed from the top of the head to just below the belt; the figure fills the frame from edge to edge, so the frame is filled by his chest, arms and beard. No legs, knees, shins, boots or floor. This crop overrides any stance or posture wording below.
-Race look: a dwarf of this world: a grim, hard, battle-worn face, deep lines, a heavy scowl, small hard eyes under the brow, a broken and scarred broad nose; a broad, heavily muscled barrel chest, very broad shoulders, thick arms like a smith's, a thick neck, huge hands, a big head with a heavy brow; a long thick braided beard with metal rings on a man, or thick braided hair on a woman, in the hair colour the player gives if they gave one; an imposing presence — not a short human, not cute, not a doll, not chubby, not a rounded small body, not a bulb or button nose, not small in build.
-A clean face and clean skin: scars, lines, weathering and a lived-in face are character and are wanted; no grime, dirt, dust, soot or sweat on the face, hands or skin.
-Worn work leathers and a padded jerkin, a miner's belt, a warhammer fully in the frame with a chipped haft, tooled leather and simple engraved patterns at a working man's level, scuffs and dust on the clothes and gear only, no plate armour.
-Grey rock dust on the clothes and gear only, a squint from long work in the dark; a faded wool cap or cloth wrapped on the head.
-Details the player gave, use the ones that show in the frame: a short soot-grey beard, burn scars up both forearms, the warhammer worn across his back.
-a closed upper-body stance, the torso angled away, one shoulder turned in, the head turned a little away and tilted down a touch, the gaze off to one side, brows faintly drawn, the mouth a straight closed line, a held reserve; a set, heavy jaw, a tight pressed mouth, brows low and level, a held sternness.
-ordinary wear and some mending.
-Where the player's details disagree with the cues above, follow the player's details.
-No legs or boots.
-
-Framing: …(fixed block, as in the template)
+Grounded heroic adult fantasy character art of a man.
+Knees-up: from the top of the head to just below the knees, standing, centred, head in the top third, empty backdrop above. Not full-length. Hands and weapons fully in frame.
+Face and hands washed clean: no dirt, mud, blood or smears on the skin.
+Race look: A dwarf of this world: short and stocky, seldom above 1.5 m, about four and a half heads tall, broad shoulders about three head-widths across, a deep barrel chest, thick heavy-boned arms and short thick legs, the head large against a compact heavy frame. A grim, hard, battle-worn face, old healed scars, no fresh wounds, deep lines, small hard eyes, a broad scarred nose. Not a short human, not cute, not a doll. A full, well-kept braided beard with metal rings, which all dwarves have, women as well as men.
+Worn work leathers, a padded jerkin, a miner's belt, a warhammer fully in frame. Dust on the clothes and gear only.
+Player's words, example: a soot-grey beard, burn scars up both forearms, old healed scars, no fresh wounds, the warhammer worn across his back.
+closed stance, head turned a little away, a held reserve; set jaw, pressed mouth, a held sternness; ordinary wear and some mending.
+Knees-up framing, clean face.
 ```
 
 If the player had kept the first-line state (Past "ex-smith", nearest canon Laborer), only two lines change: the past line becomes the laborer phrase ("Work-roughened skin, a sun-darkened neck, coarse linen."), and a new line follows it: "The player also said: ex-smith."
@@ -266,17 +400,58 @@ The look words mention burn scars on the forearms. In a three-quarter frame thos
 **Example 2: Elara (quick start).** From `priv/adventures/tin_valley/characters/elara_voss.json`: race human, OCEAN O 7, C 5, E 6, A 6, N 4, inventory `travel_cloak` and `hunting_knife`. The file has no calling, past, appearance, pronouns or age. This example sets Pronouns to she/her (the concern text uses "herself"), so `{gender_noun}` is `woman`. Every OCEAN score is in the middle band, so no OCEAN cue is added. She gets a quiet, plain master by design.
 
 ```text
-A grounded, heroic, adult fantasy character portrait of a woman. An adult, somewhere between thirty and fifty.
-Race look: a human of this world, with a human's height and proportions, a human skull and hands, a living lined face, no otherworldly traits — adult human proportions, not stylised toward another folk.
-Plain traveller's clothes gone road-worn, nothing that marks a trade of arms or magic: patched and mismatched cloth, scuffed leather, not costume-new.
-a travelling cloak, rain-darkened, frayed at the hem, pinned at the throat; a hunting knife sheathed at the belt, the leather worn, fully in the frame.
-A calm, attentive, neutral rest, looking toward the camera, ready to be animated.
-Where the player's details disagree with the cues above, follow the player's details.
-
-Framing: …(fixed block, as in the template)
+Grounded heroic adult fantasy character art of a woman.
+Knees-up: from the top of the head to just below the knees, standing, centred, head in the top third, empty backdrop above. Not full-length. Hands and weapons fully in frame.
+Face and hands washed clean: no dirt, mud, blood or smears on the skin.
+Race look: A human of this world, ordinary human height and build, about seven heads tall, a living lined face, adult human proportions, not stylised toward another folk.
+Plain traveller's clothes, nothing that marks a trade of arms or magic. A travelling cloak pinned at the throat; a hunting knife sheathed at the belt, fully in the frame.
+a calm neutral rest, ready to be animated; ordinary wear and some mending.
+Knees-up framing, clean face.
 ```
 
 The age phrase is only a style default: the repo says nothing about her age.
+
+**Example 3: elf-noble-female, from the 18-profile test set (example data).** C 7 (middle repair), A 2 (stern), O 2 (plain clothes). This is the short prompt as it now reads, after the 08:37 rewrite.
+
+```text
+Grounded heroic adult fantasy character art of a woman.
+Knees-up: from the top of the head to just below the knees, standing, centred, head in the top third, empty backdrop above. Not full-length. Hands and weapons fully in frame.
+Face and hands washed clean: no dirt, mud, blood or smears on the skin.
+Race look: An elf of this world: tall and lean, seldom below 1.75 m, about eight heads tall, long-limbed and narrow-waisted, with a long neck and long forearms, the head small against a long frame. Healthy and graceful, luminous but not glowing. Warm healthy skin with colour in the cheeks and lips. Fine but strong features, high cheekbones without hollow cheeks, clear bright eyes set well, not sunken. Glossy healthy hair tucked behind slightly pointed ears. Poised upright posture, an air of calm vitality. Ageless adult, not childlike.
+Fine but worn woven cloth, a light embroidered coat, not new court dress.
+Player's words, example: carries a small travel-harp case she has not opened in years.
+set jaw, pressed mouth, a held sternness; ordinary wear and some mending; plain drab practical clothes, nothing decorative.
+Knees-up framing, clean face.
+```
+
+### Test set of 18 (example data, 08:05)
+
+Fredrik, 08:05 Europe/Stockholm, in his own words: "Generate warriors and rangers and noblemen for all three races and both sexes." The files are example data only, written for this test, not player data and not canon characters. They live in [`test-prompts/`](test-prompts/) and also in `/workspace/bobby/portrait-test/prompts/` for the rerun. Each is a full body file in the same shape as the dwarf example: knees-up framing, the race height and build line, the clean-face clause right after the race look, class gear (warrior in armour and arms, ranger in field kit, noble in fine but worn clothes), and a short made-up player line. Dwarf kit is heavy and forged; elf kit is fine and woven; human kit is everyday. Women get the same grounded, adult, heroic treatment, with practical gear. `dwarf.txt`, `profile-a.txt` and `profile-b.txt` are the earlier three-up test and are not overwritten by this set.
+
+OCEAN scores are spread so every trait has highs (8–10) and lows (1–3). The deliberate C-lever pair is **`human-warrior-male` (C 9, high) versus `human-warrior-female` (C 2, low)**: same race, same class, same kit type, and the same O 5, E 6, A 5, N 5. Only Conscientiousness and sex differ. The male line uses "well mended, neat even patches, cared-for oiled leather, sharpened, maintained gear, worn but looked after." The female line uses "frayed, torn, unrepaired clothes and gear, missing buckles, neglected gear."
+
+| file | race | class | sex | O | C | E | A | N | C level |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `dwarf-warrior-male.txt` | dwarf | warrior | male | 3 | 8 | 3 | 3 | 4 | high |
+| `dwarf-warrior-female.txt` | dwarf | warrior | female | 6 | 5 | 8 | 8 | 2 | middle |
+| `dwarf-ranger-male.txt` | dwarf | ranger | male | 8 | 4 | 5 | 6 | 8 | middle |
+| `dwarf-ranger-female.txt` | dwarf | ranger | female | 2 | 7 | 2 | 4 | 3 | middle |
+| `dwarf-noble-male.txt` | dwarf | noble | male | 7 | 9 | 6 | 2 | 5 | high |
+| `dwarf-noble-female.txt` | dwarf | noble | female | 4 | 3 | 4 | 7 | 9 | low |
+| `elf-warrior-male.txt` | elf | warrior | male | 5 | 2 | 7 | 4 | 3 | low |
+| `elf-warrior-female.txt` | elf | warrior | female | 9 | 6 | 3 | 3 | 6 | middle |
+| `elf-ranger-male.txt` | elf | ranger | male | 8 | 5 | 2 | 8 | 2 | middle |
+| `elf-ranger-female.txt` | elf | ranger | female | 3 | 8 | 9 | 5 | 4 | high |
+| `elf-noble-male.txt` | elf | noble | male | 6 | 4 | 8 | 9 | 8 | middle |
+| `elf-noble-female.txt` | elf | noble | female | 2 | 7 | 4 | 2 | 7 | middle |
+| `human-warrior-male.txt` | human | warrior | male | 5 | 9 | 6 | 5 | 5 | high |
+| `human-warrior-female.txt` | human | warrior | female | 5 | 2 | 6 | 5 | 5 | low |
+| `human-ranger-male.txt` | human | ranger | male | 9 | 3 | 4 | 6 | 9 | low |
+| `human-ranger-female.txt` | human | ranger | female | 4 | 8 | 2 | 9 | 3 | high |
+| `human-noble-male.txt` | human | noble | male | 3 | 6 | 9 | 3 | 2 | middle |
+| `human-noble-female.txt` | human | noble | female | 8 | 4 | 5 | 4 | 8 | middle |
+
+The player lines in those files are made-up example data, written so each portrait has a distinct visual hook. They are not from a real player.
 
 ## 2. The look
 
@@ -286,10 +461,11 @@ The age phrase is only a style default: the repo says nothing about her age.
 
 [`mockup.html`](mockup.html) is the source. The picture is a labelled placeholder. The dashed lines are a framing guide, not an image.
 
-- **Master aspect: 9:16.** Image-to-video always matches the still's aspect ratio; `aspect_ratio` on the video call is ignored (xAI video overview, read 3 Dec 2026). The still's ratio is the video's ratio, so the master has to be one the character can move in. **9:16**, not 16:9: a standing three-quarter figure needs height, modest headroom and a large enough face to crop. 16:9 would shrink the figure into a wide empty room, and the 3:4 face crop would be short of pixels. 3:4 is also on the video list, but it leaves less room to animate. 9:16 also fills a phone; a later clip can use the same 3:4 crop box as the still when it sits on the parchment plate.
+- **Master aspect: 9:16.** Image-to-video always matches the still's aspect ratio; `aspect_ratio` on the video call is ignored (xAI video overview, read 3 Dec 2026). The still's ratio is the video's ratio, so the master has to be one the character can move in. **9:16**, not 16:9: a standing knees-up figure needs height, empty backdrop above the head, and a large enough face to crop. 16:9 would shrink the figure into a wide empty room, and the 3:4 waist-up crop would be short of pixels. 3:4 is also on the video list, but it leaves less room to animate. 9:16 also fills a phone; a later clip can use the same 3:4 crop box as the still when it sits on the parchment plate.
 - **Request 2k.** The image API offers `1k` (default) and `2k`. A 9:16 2k master (about 1152×2048 if 2k is the long side) leaves a 3:4 face crop of roughly 700–1000 px on the long side, which is enough for the 230 px plate and a sharp seal. A 1k master would make that crop tight. The pricing page now tiers `grok-imagine-image-2.0` by resolution and quality (read 3 Dec 2026); 2k may cost more than 1k. The recorded cost is whatever the response bills, and the call still refuses without a price in config.
-- **One image, two crops, master left untouched.** Generate 9:16 once. Store that file unmodified. The plate and the seal are CSS (or pixel) crops of it, never a second generation and never a write back over the master.
-- **Framing of the master:** a waist-up to mid-thigh character portrait. The bottom edge of the frame crosses the thighs, above the knees. No knees, shins, feet or floor in frame. A dwarf is framed in body-part terms, from the top of the head to just below the belt, filling the frame with chest, arms and beard: a short figure plus a "three-quarter length" cue tends to make the model show the whole short body, so relative-height words like "very short legs" stay off the master and belong only on the turnaround. The head sits in the top third with modest headroom, and the figure fills most of the frame width, so the face is large. Both hands and any gear stay inside the frame. A neutral animatable rest. The 04:53 3D rerun framed the dwarf well, but A and B came out full length. The 05:06 words-only run still showed boots on A (B was good); stance words that named feet were taken out. The 05:23 fantasy run framed A right, but the dwarf was still full-length with boots and a cute, bulb-nosed build, and B was cut at the shins. The dwarf body, the general framing line, and B's posture wording were tightened after that. The 05:56 lived-in run held A's and B's crops, but the dwarf came back full-length with boots; the Wear stance clause ("weight a little to one side", a calm rest) was the likely pull. That stance now lives in the Framing line as an upper-body pose shown only from the thighs up, and the dwarf crop line is emitted first and overrides it.
+- **One image, three views, master left untouched.** Generate 9:16 once, knees-up. Store that file unmodified. The 3:4 waist-up plate and the 1:1 seal are CSS (or pixel) crops of it, never a second generation and never a write back over the master. The full knees-up frame is the third view (the master itself), and may be offered later as a "full picture".
+- **Framing of the master:** knees-up for everyone. Framed from the top of the head to just below the knees, standing, whole figure centred, head in the top third of the frame, with empty backdrop above the head. Nothing cut at the sides; hands and weapons fully in frame. This crop overrides any stance or posture wording below. Feet, boots and the floor stay out. Why this, after the belt crop failed twice: one consistent frame means the legs no longer drift in and out, height and build can be read (a dwarf's large head and short legs, an elf's small head and long limbs), and the 3:4 and 1:1 crops land on a predictable place in the file. The earlier mid-thigh and dwarf-belt crops are withdrawn.
+
 - **Light, in the file:** a single hard directional key from high to one side, defined cast shadows across the face and gear, a faint cool fill, real contrast, on the mid-grey studio. Not soft even light, not candlelight, and not a glowing wrap. The 05:23 sheet's personality read clearly, but the soft even key gave an animated-feature vibe Fredrik does not want. The still now carries its own contrast. The turnaround uses the same key on every view, with enough cool fill that the far side stays readable.
 - **Background, in the file:** a seamless mid-grey studio backdrop, even, uncluttered, with no furniture and no visible floor plane, so a later clip does not have to invent a room, a cut-out is clean, and the CSS parchment treatment can sit around the crop.
 - **Palette, in the file:** muted, naturalistic colour on the figure (earth greens, rust browns, iron greys, cream and umber). After the CSS grade, highlights should read near the page's `#f4ead2`, shadows near the ink `#2a2016` rather than black. The rubric `#9b2d20` stays on the seal ring and the gold `#d4b06a` on the button. The hex codes are a visual check for the graded page and are not put in the prompt, since a model may draw them as text.
@@ -302,21 +478,30 @@ The age phrase is only a style default: the repo says nothing about her age.
 
 ### Crop rules
 
-The boxes are relative to the face when we can find it. A percentage fallback is used if we cannot, and assumes the framing line was followed. Test images should check both. Clamp every box inside the master; never cut the top of the head.
+The 9:16 master is knees-up, with the head in the top third and empty backdrop above it. All play-surface pictures are crops of that one file, done in code, never a second generation. Coordinates below are fractions of the master, with `(0, 0)` at the top left and `(1, 1)` at the bottom right. They are **starting values**, to be tuned against real knees-up outputs: a dwarf's head occupies more of the frame than an elf's, so a box that clips an elf may still cut a dwarf's beard, and the other way around.
 
-Let face height be hairline to chin.
+Why fractions of a consistent frame, rather than hoping the prompt crops tightly: one knees-up composition means the legs no longer drift in and out, the plate and the seal land on a predictable place, and height and build stay readable in the master.
 
-**3:4 portrait crop** (the sealed-page plate):
+A face-relative box is still preferred later, if we can find the face, because it will track a slightly high or low head. Until that is proven on real output, code should use the master-fraction boxes. Clamp every box inside the master; never cut the top of the head.
 
-- Preferred, from the face: top is 0.25 face-heights above the hairline; bottom is 1.6 face-heights below the chin (through the shoulders, ending mid-chest); left and right pad equally to make 3:4, never tighter than 0.3 face-heights from the ears; centered on the face.
-- Fallback, of the 9:16 master: a window centered horizontally, top edge at 4% of the height, height 48% of the master (the bottom then sits at 52%, mid-chest on a three-quarter figure), width 3/4 of that height.
+Let the master width be `W` and its height be `H` (`W/H = 9/16`).
 
-**1:1 seal crop** (the circle at the top of the sheet):
+**Full knees-up view** (the master itself, and a possible later "full picture"):
 
-- Preferred, from the face: a square centered on the face, shifted a little up so the eyes sit on the upper third of the circle; side length about 1.7 face-heights. Hair and both ears in; no hard crop through the crown.
-- Fallback, of the 9:16 master: a circle whose diameter is 34% of the master height, centered horizontally, centre at 22% of the way down.
+- The entire frame: `x 0.00–1.00`, `y 0.00–1.00`. No crop.
 
-A tap on the circle seal opens the 3:4 plate in a sheet, so the tighter portrait is always one tap away. The full 9:16 master is not shown to the player in this slice, except perhaps later as a "full picture" if we want it; the crops are the play surfaces.
+**3:4 waist-up portrait** (the sealed-page plate):
+
+- Starting box, exact 3:4, full useful width: width `0.85 W`, centred, so `x 0.075–0.925`. Height must then be `(0.85 W) × 4/3 = 0.6375 H`, from the top, so `y 0.00–0.6375`.
+- On a seven-head human in a knees-up frame, that bottom edge sits about the waist to the hips. An elf (longer legs, smaller head) will show a little more torso; a dwarf (larger head, shorter legs) will show a little more of the thigh. Tune the bottom edge first if a race's waist falls badly.
+- Later, from the face if we can find it: top is 0.25 face-heights above the hairline; bottom is about 2.2 face-heights below the chin (around the waist); left and right pad equally to make 3:4, never tighter than 0.3 face-heights from the ears.
+
+**1:1 head-and-shoulders seal** (the circle at the top of the sheet):
+
+- Starting box, exact 1:1, sized to keep a dwarf's larger head and an elf's smaller one: `y 0.00–0.48` (headroom, the whole head, and the upper chest). The side is `0.48 H`, so the width is `0.48 × 16/9 ≈ 0.853 W`, centred: `x 0.0735–0.9265`. The visible seal is the circle inscribed in that square.
+- Later, from the face if we can find it: a square centred on the face, shifted a little up so the eyes sit on the upper third of the circle; side length about 1.7 face-heights. Hair and both ears in; no hard crop through the crown.
+
+A tap on the circle seal opens the 3:4 plate in a sheet, so the tighter portrait is always one tap away. The full knees-up master is not the default play surface in this slice, except perhaps later as a "full picture."
 
 ## 3. Where it appears
 
@@ -378,23 +563,13 @@ The commissioned image the player sees (as crops) is still the single 9:16 mid-t
 **The turnaround prompt** (verbatim; this is the whole request, plus the master as `image`):
 
 ```text
-A character turnaround sheet of the same person as the input image: identical face, body, hair, clothes and gear.
+A turnaround of the same person as the input: identical face, body, hair, clothes and gear.
+One wide 16:9 sheet, three full-body views in a row: front, right side, back. Head to boots, not a knees-up crop. Same scale, clear grey between figures. No text, no labels, no fourth view.
+Keep the race height and build of the input: a dwarf short and stocky, seldom above 1.5 m, about four and a half heads tall, large head, short thick legs, a full beard on women as well as men; an elf tall and lean, seldom below 1.75 m, about eight heads tall, healthy and graceful, warm skin, not gaunt or undead; a human ordinary height, about seven heads tall.
+Face and hands washed clean, matching the input: no dirt, mud, blood or smears added.
+Clothes and gear keep the input's state of repair. Hard directional key, mid-grey studio, painterly adult fantasy art, not a photograph.
+Avoid: photorealism; cute, chibi, a doll; a dirty or muddy face, blood or smears, a corpse or undead look; other figures, a crowd; sexualised armour or pose; readable text or view labels; changing the face, body, hair, clothes or gear from the input.
 
-Layout: one wide 16:9 sheet, three full-body views in a row, left to right: front, right side, back. Each figure stands at the same scale, evenly spaced, with a gap of clear grey between them. No fourth view, no portrait crop, no text, no labels, no frames, no mid-thigh crop.
-
-Framing: full body, head to boots, modest space above the head and below the feet, the figures filling most of the sheet height. Every hand, weapon and the head of each figure stays inside the frame. Full-body folk proportions apply on this sheet only: a dwarf has very short thick legs under a massive barrel chest and huge hands; a human has ordinary human leg length. Keep the face, kit and identity of the input.
-
-Light: a single hard directional key light from high to one side, the same on every view, defined cast shadows across the face and gear, a faint cool fill so the far side stays readable, real contrast, on a mid-grey studio backdrop. Not soft even light, not candlelight, and not a glowing wrap.
-
-Surface: the same grounded heroic fantasy character art as the input: mature and adult, a realistic anatomical base with painterly detail, sculpted hard planes, defined musculature, weathered skin, strong bone structure, matte surfaces, heroic-fantasy proportions, very detailed clothes and gear. A seamless mid-grey studio backdrop, even, uncluttered, with no furniture. A defined contact shadow under each figure is fine.
-
-Face: a clean face and clean skin, matching the input — scars, lines and a lived-in face are kept; no grime, dirt, dust, soot or sweat added to the face, hands or skin.
-Hair: unstyled, windblown, uneven hair and beard as in the input, not filthy, not matted with dirt, not styled or cleaned up.
-Clothes and gear: the same clothes, gear and state of repair as the input, worn by use — not cleaned up, not made neater, not dirtied, not decorative, not a designed costume. Dust and wear stay on clothes and gear only.
-
-Spirit: a clean reference turnaround for later animation, grounded heroic fantasy, mature and adult, quiet and understated, not a poster, not an animated-feature look, and not a photograph of a real person in costume.
-
-Avoid: photorealism, photographic skin texture, a real person in costume; cute, chibi, cartoon proportions, toy-like, a round button or bulb nose, chubby, a rounded small body, a doll; big eyes, large irises, soft rounded features, baby face, smooth plastic skin, glowing soft rendering, subsurface glow, an animated-feature look, a cartoon; pristine or freshly made costume, a tidy unused look to clothes or gear, symmetrical pose, polished, spotless unused gear, perfectly groomed or salon-styled hair or beard, new-looking gear, decorative patches, designed costume wear, artfully placed dirt, neatly styled hair, a salon beard, symmetrical patches, a dirty or grimy face, dirt or soot on the skin, sweat on the face, filthy hair; any readable text, letters, words, numbers, signatures, watermarks, logos, borders, frames or view labels (engraved patterns are fine; no readable writing); glowing eyes, halos, magic effects or auras, heroic backlight, lens flare, an aura of destiny; an epic or heroic pose; costume-shop props, a glossy plastic finish; other people, a fourth figure, a cropped or mid-thigh figure; hands, weapons or the head cut by the frame edge; a wide or clenched gesture that locks the pose; changing the face, body, hair, clothes or gear from the input.
 ```
 
 ## 6. Reference images (research, 4 Dec 2026)
@@ -453,12 +628,12 @@ What is actually in the four images, in words, with no game or studio named.
 - Does any text, rune or frame appear? Does the "Avoid:" sentence help, or do the positive lines do it alone?
 - Do profiles A and B read apart in the face and posture, not only in the clothes? One test per trait at 1 and at 10 against the same identity, as in Case's A/B pair, checking that the face stays a held, animatable rest.
 - Do "chosen one" tells creep in (glow, halo, heroic light) on the warrior and wizard callings?
-- Is the figure a waist-up to mid-thigh character portrait, with the bottom edge crossing the thighs above the knees, and with no knees, shins, feet or floor in frame — including profile B, which was cut at the shins in the 05:23 run? Is a dwarf framed from the top of the head to just below the belt, filling the frame with chest, arms and beard, with no legs, boots or floor, and does he still read as grim and hard, not cute? Does the head sit in the top third, and is the face large enough for the 3:4 crop and the seal? Are both hands and any gear inside the frame? Do the crop boxes land on the face, using both the face-relative rule and the percentage fallback?
+- Is the figure framed from the top of the head to just below the knees, standing, centred, with the head in the top third and empty backdrop above it — not full-length? Are feet, boots and the floor out of frame? Is the face clean, with no blood, mud or smears? Are hands and weapons fully inside? Does a dwarf still read as grim, hard, short and stocky, about four and a half heads tall, with a large head against a compact frame, and not cute? Does an elf read as tall, lean, healthy and graceful — warm skin with colour in the cheeks and lips, clear bright eyes, not gaunt, grey, sunken-eyed or corpse-like — about eight heads tall, with a small head against a long frame? Does a dwarf woman have a full, well-kept braided beard, as all dwarf women have? Does a human read as about seven heads tall? Are there no other figures in the frame? Do the starting crop boxes keep the head well inside the 3:4 plate and the 1:1 seal for all three races, without cutting the crown?
 - `grok-imagine-image` against `grok-imagine-image-2.0`, `1k` against `2k`, and `quality` low against medium, with the cost read from each response, and a check that the 3:4 crop from 2k is sharp enough on the plate.
-- Do the six peoples read as adults, and as themselves (dwarf, gnome, halfling in particular), not as humans with a few traits? Does the dwarf read as massive, grim and heavy — a heavily muscled barrel chest, thick arms, a grim, hard, battle-worn face, deep lines, a heavy scowl, small hard eyes, a broken and scarred broad nose — not cute, not a doll, not chubby, not a rounded small body, not a bulb or button nose, and not a short human? Does an ex-miner warrior wear work leathers and a warhammer, not plate?
+- Do the six peoples read as adults, and as themselves (dwarf, gnome, halfling in particular), not as humans with a few traits? Does the dwarf read as massive, grim and heavy — a heavily muscled barrel chest, thick arms, a grim, hard, battle-worn face with old healed scars and no fresh wounds, deep lines, a heavy scowl, small hard eyes, a broken and scarred broad nose — not cute, not a doll, not chubby, not a rounded small body, not a bulb or button nose, and not a short human? Does an ex-miner warrior wear work leathers and a warhammer, not plate?
 - Do faces read as grounded heroic fantasy, mature and adult — defined anatomy, weathered skin, strong bone structure, eyes of a natural adult size — not as photo-real people in costume, not as an animated-feature look (no big eyes, no soft rounded features, no glowing soft rendering), and without turning non-human folk into humans with traits?
 - Do engraved patterns appear without readable text, letters or numbers?
 - Is the master on a seamless mid-grey studio field, with a hard directional key, defined cast shadows and real contrast, not soft even light, not candlelight, not a glowing wrap, and not a visible floor?
 - Does a 9:16 master hold up as a first frame (clean background, no edge cuts, a neutral rest)?
 - Does the 16:9 turnaround show the same person and gear, three full-body views (front, right side, back), on the same grey, with no labels and no mid-thigh crop? If the person is a dwarf, do very short thick legs show on that sheet only, under the same massive chest and grim face?
-- Is the face clean — no grime, dirt, dust, soot or sweat on the face, hands or skin — while scars, lines and a lived-in face still show as character? Is the hair unstyled, windblown and uneven, but not filthy or matted with dirt? Do clothes and gear look worn by use, with the state of repair following C: ordinary wear and some mending in the middle, well mended and looked after at high C, frayed and neglected at low C? Is any dust only on clothes and gear?
+- Is the face clean — no dirt, grime, soot, blood, smears, sweat or war paint on the face, hands or skin, and no fresh wounds, cuts or bruises — while scars, lines and weathering still show as character? Do women read as grounded, adult and practical, with no sexualised armour or poses? In the 18-profile set, does the human-warrior pair show the C lever clearly (male, C 9, well mended and looked after; female, C 2, frayed and neglected), with the same race, class, kit type and the same O, E, A and N? Is the hair unstyled, windblown and uneven, but not filthy or matted with dirt? Do clothes and gear look worn by use, with the state of repair following C: ordinary wear and some mending in the middle, well mended and looked after at high C, frayed and neglected at low C? Is any dust only on clothes and gear?
