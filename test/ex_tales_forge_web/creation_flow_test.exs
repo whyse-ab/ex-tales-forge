@@ -165,48 +165,22 @@ defmodule TalesForgeWeb.CreationFlowTest do
     assert Repo.aggregate(StoredDraft, :count) == 1
   end
 
-  test "a conversation that ends without agreement offers Begin again, with a new draft", %{
-    conn: conn
-  } do
-    max = Conversation.max_player_turns()
-    CreationGmStub.install(List.duplicate(CreationGmStub.ask(), max))
+  test "a 25th line is kept on the same draft: there is no Begin again and the quill stays open",
+       %{conn: conn} do
+    CreationGmStub.install(List.duplicate(CreationGmStub.ask(), 25))
     {:ok, view, _html} = live(conn, "/new/tin_valley")
     view |> element("#creation-prologue button") |> render_click()
-    for i <- 1..max, do: say(view, "line #{i}")
-
-    {first_id, _} = CharacterDrafts.latest("tf-tester", "tin_valley") || {nil, nil}
-    assert first_id == nil
-    [%StoredDraft{id: first_id}] = Repo.all(StoredDraft)
-    assert has_element?(view, "#creation-closed #creation-again", "Begin again")
-    refute has_element?(view, "#creation-begin")
-
-    view |> element("#creation-again") |> render_click()
-    assert_patch(view, "/new/tin_valley")
-    refute has_element?(view, "#creation-closed")
-    refute has_element?(view, ~s([data-ms-role="player"]))
-    assert has_element?(view, "#creation-form:not([disabled])")
-
-    # The old row is kept; the next line makes a new row with its own id (and spend cap).
-    assert Repo.aggregate(StoredDraft, :count) == 1
-    CreationGmStub.install([CreationGmStub.ask()])
-    say(view, "Hello again")
-
-    assert Repo.aggregate(StoredDraft, :count) == 2
-    assert {second_id, _} = CharacterDrafts.latest("tf-tester", "tin_valley")
-    assert second_id != first_id
-    assert_patch(view, "/new/tin_valley/#{second_id}")
-  end
-
-  test "Begin again is not offered or allowed while the talk is open", %{conn: conn} do
-    CreationGmStub.install([CreationGmStub.ask()])
-    {:ok, view, _html} = live(conn, "/new/tin_valley")
-    view |> element("#creation-prologue button") |> render_click()
-    say(view, "Hello")
+    say(view, "line 1")
+    {first_id, _} = CharacterDrafts.latest("tf-tester", "tin_valley")
+    for i <- 2..25, do: say(view, "line #{i}")
 
     refute has_element?(view, "#creation-again")
-    render_hook(view, "again", %{})
-    assert has_element?(view, ~s([data-ms-role="player"]), "Hello")
-    assert CharacterDrafts.latest("tf-tester", "tin_valley")
+    refute has_element?(view, "#creation-closed")
+    refute has_element?(view, "#creation-full")
+    refute has_element?(view, "#creation-line[disabled]")
+    assert has_element?(view, ~s([data-ms-role="player"]), "line 25")
+    assert {^first_id, _} = CharacterDrafts.latest("tf-tester", "tin_valley")
+    assert Repo.aggregate(StoredDraft, :count) == 1
   end
 
   test "when the draft's row is gone (Begin in another tab), the talk goes on in a new draft and the player is told",
@@ -302,40 +276,27 @@ defmodule TalesForgeWeb.CreationFlowTest do
       refute Map.has_key?(character.definition, "personality")
     end
 
-    defp full_page_draft(agreed?) do
-      canon = TalesForge.Game.WorldCanon.load("tin_valley")
-      {:ok, accept} = TalesForge.CharacterCreation.Proposal.parse(CreationGmStub.accept(), canon)
-      talk = Conversation.new("tin_valley")
-      {:ok, talk} = Conversation.player_says(talk, "I am Senn, a human miner.")
+    test "the 25th line with the parts ready keeps the quill open and Begin", %{conn: conn} do
+      CreationGmStub.install([
+        CreationGmStub.accept(),
+        CreationGmStub.accept(%{"appearance" => "A green cloak."})
+      ])
 
-      talk = %{talk | player_turns: Conversation.max_player_turns() - 1}
-      parts = TalesForge.CharacterCreation.Parts
-      set = if agreed?, do: parts.put_all(%{}, parts.writes(accept), :gm), else: %{}
+      {:ok, view, _html} = live(conn, "/new/tin_valley")
+      view |> element("#creation-prologue button") |> render_click()
+      say(view, "I am Senn, a human miner.")
+      assert has_element?(view, "#creation-begin")
 
-      {:ok, id} =
-        CharacterDrafts.create("tf-tester", %{
-          CC.new("tin_valley")
-          | conversation: talk,
-            parts: set
-        })
+      # Twenty-three more lines, then a 25th, all after the core is set.
+      CreationGmStub.install(
+        List.duplicate(CreationGmStub.accept(%{"appearance" => "A green cloak."}), 24)
+      )
 
-      id
-    end
+      for i <- 2..25, do: say(view, "still here #{i}")
 
-    test "the 24th line with the core agreed closes the quill with a calm note, and Begin stays",
-         %{conn: conn} do
-      id = full_page_draft(true)
-      CreationGmStub.install([CreationGmStub.accept(%{"appearance" => "A green cloak."})])
-
-      {:ok, view, html} = live(conn, "/new/tin_valley/#{id}")
-      refute html =~ "The page is full"
+      refute has_element?(view, "#creation-full")
       refute has_element?(view, "#creation-line[disabled]")
-
-      say(view, "One last thing: a green cloak.")
-
-      assert has_element?(view, "#creation-full", "The page is full")
-      assert has_element?(view, "#creation-line[disabled]")
-      assert has_element?(view, "#creation-write[disabled]")
+      refute has_element?(view, "#creation-write[disabled]")
       assert has_element?(view, "#creation-begin:not([disabled])")
       refute has_element?(view, "#creation-closed")
       refute has_element?(view, "#creation-again")
@@ -344,17 +305,29 @@ defmodule TalesForgeWeb.CreationFlowTest do
       "/play/" <> _ = begin_tale(view)
     end
 
-    test "the 24th line without agreement keeps the Begin again path", %{conn: conn} do
-      id = full_page_draft(false)
-      CreationGmStub.install([CreationGmStub.ask()])
+    test "a spend cap leaves the parts and Begin in place, and the quill stays open", %{
+      conn: conn
+    } do
+      CreationGmStub.install([
+        CreationGmStub.accept(),
+        {:error, {:spend_cap, :draft}}
+      ])
 
-      {:ok, view, _html} = live(conn, "/new/tin_valley/#{id}")
-      say(view, "Still nothing agreed.")
+      {:ok, view, _html} = live(conn, "/new/tin_valley")
+      view |> element("#creation-prologue button") |> render_click()
+      say(view, "I am Senn, a human miner.")
+      assert has_element?(view, "#creation-begin")
+      assert has_element?(view, "#slip-name", "Senn")
 
-      assert has_element?(view, "#creation-closed #creation-again", "Begin again")
+      say(view, "I wear a green cloak.")
+
+      assert has_element?(view, ~s([data-ms-role="gm"]), "The Game Master is resting")
+      assert has_element?(view, "#creation-begin:not([disabled])")
+      refute has_element?(view, "#creation-line[disabled]")
       refute has_element?(view, "#creation-full")
-      refute has_element?(view, "#creation-begin")
-      assert has_element?(view, "#creation-line[disabled]")
+      assert has_element?(view, "#slip-name", "Senn")
+
+      "/play/" <> _ = begin_tale(view)
     end
   end
 

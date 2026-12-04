@@ -12,9 +12,9 @@ defmodule TalesForgeWeb.CreationLive do
   GM folds into the slip and the paragraph. Only the player ends the talk, with
   "Begin the tale", which makes the character with
   `TalesForge.CharacterCreation.Derive` and opens the game
-  (`TalesForge.CharacterCreation.Begin`). After 24 lines the quill closes
-  (a cost guard); when the tale is ready the page says it is full and Begin
-  stays.
+  (`TalesForge.CharacterCreation.Begin`). There is no line cap: spend is
+  guarded by the draft and day caps, and when a cap is hit the GM rests, the
+  quill stays open and Begin still works.
 
   Once the people, class and origin are set the slip shows the live stats and OCEAN, and the
   player can tweak them there (`TalesForgeWeb.CreationLive.Tweaks`): a stat
@@ -32,14 +32,11 @@ defmodule TalesForgeWeb.CreationLive do
   created when the first line is stored, before the GM is asked, and the page
   moves to its id URL with `push_patch`; a reload or a failed answer keeps the
   player's last line. A draft that is missing, or another player's, is a 404.
-  The GM runs in `start_async/3`. A conversation that ends without agreement
-  (24 lines, or nothing usable) offers "Begin again", which starts a new draft
-  and keeps the old one.
+  The GM runs in `start_async/3`.
   """
   use TalesForgeWeb, :live_view
 
-  alias TalesForge.CharacterCreation.{Conversation, Parts}
-  alias TalesForge.CharacterDrafts.Term
+  alias TalesForge.CharacterCreation.Parts
   alias TalesForge.Game.Adventures
   alias TalesForgeWeb.CreationLive.Flow
   alias TalesForgeWeb.CreationLive.Page
@@ -80,9 +77,6 @@ defmodule TalesForgeWeb.CreationLive do
 
   def handle_event("begin", _params, %{assigns: %{beginning: false, thinking: false}} = socket),
     do: {:noreply, Flow.begin(socket)}
-
-  def handle_event("again", _params, %{assigns: %{thinking: false}} = socket),
-    do: {:noreply, Flow.again(socket)}
 
   # The slip's tweaks, and anything else (ignored), go to `Tweaks`.
   def handle_event(event, params, socket), do: {:noreply, Tweaks.handle(event, params, socket)}
@@ -147,23 +141,6 @@ defmodule TalesForgeWeb.CreationLive do
               Begin the tale
             </button>
           </article>
-          <p
-            :if={Conversation.closed?(@conversation) and Parts.ready?(@draft.parts)}
-            id="creation-full"
-            class="ms-creation-note"
-          >
-            The page is full. Begin the tale when you are ready.
-          </p>
-          <div
-            :if={Term.dead?(%{@draft | conversation: @conversation})}
-            id="creation-closed"
-            class="space-y-2"
-          >
-            <p class="ms-creation-note">The GM has heard all it will hear for now.</p>
-            <button type="button" id="creation-again" class="ms-creation-begin" phx-click="again">
-              Begin again
-            </button>
-          </div>
         </div>
 
         <CreationSlip.slip
@@ -185,12 +162,12 @@ defmodule TalesForgeWeb.CreationLive do
             maxlength="500"
             aria-label="Tell the GM"
             placeholder="Tell the GM who you are…"
-            disabled={@thinking or Conversation.closed?(@conversation)}
+            disabled={@thinking}
           />
           <button
             type="submit"
             id="creation-write"
-            disabled={@thinking or Conversation.closed?(@conversation)}
+            disabled={@thinking}
           >
             Write
           </button>

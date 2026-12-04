@@ -18,7 +18,6 @@ defmodule TalesForge.CharacterCreation.ConversationTest do
     assert c.turns == [{:gm, "Here begins a tale. Who will you be?"}]
     assert c.player_turns == 0
     refute Map.has_key?(c, :agreed)
-    refute Conversation.closed?(c)
   end
 
   describe "player_says/2" do
@@ -35,16 +34,12 @@ defmodule TalesForge.CharacterCreation.ConversationTest do
       assert Conversation.player_says(c, "   ") == {:error, :empty}
     end
 
-    test "stops at the cap of 24 lines, and not a line before" do
-      max = Conversation.max_player_turns()
-      assert max == 24
-
-      c = Enum.reduce(1..(max - 1), Conversation.new("tin_valley"), &say!(&2, "line #{&1}"))
-      refute Conversation.closed?(c)
-
-      c = say!(c, "the last line")
-      assert Conversation.closed?(c)
-      assert Conversation.player_says(c, "one more") == {:error, :closed}
+    test "a 25th line is stored: there is no line cap" do
+      c = Enum.reduce(1..24, Conversation.new("tin_valley"), &say!(&2, "line #{&1}"))
+      assert c.player_turns == 24
+      {:ok, c} = Conversation.player_says(c, "line 25")
+      assert c.player_turns == 25
+      assert {:player, "line 25"} = List.last(c.turns)
     end
   end
 
@@ -56,11 +51,9 @@ defmodule TalesForge.CharacterCreation.ConversationTest do
 
       assert List.last(answered.turns) == {:gm, "Which road?"}
       assert answered.slip == c.slip
-      refute Conversation.closed?(answered)
 
       assert_received {:creation_gm_request,
-                       %{draft_id: "draft-1", adventure_id: "tin_valley", turns_left: 23} =
-                         request}
+                       %{draft_id: "draft-1", adventure_id: "tin_valley"} = request}
 
       assert {:player, "I am a miner."} in request.turns
     end
@@ -73,7 +66,6 @@ defmodule TalesForge.CharacterCreation.ConversationTest do
       assert answered.slip.name == "Senn"
       assert answered.slip.line == "A quiet hand off the west road."
       assert proposal.paragraph =~ "Senn came off the west road"
-      refute Conversation.closed?(answered)
       assert {:ok, _} = Conversation.player_says(answered, "I wear a green cloak.")
     end
 
@@ -197,7 +189,6 @@ defmodule TalesForge.CharacterCreation.ConversationTest do
       assert Parts.value(d.parts, "paragraph") =~ "green cloak"
       assert d.conversation.slip.appearance == "A green cloak, patched at the elbow."
       assert d.conversation.slip.personality == "Wary, with a dry humour."
-      refute Conversation.closed?(d.conversation)
     end
 
     test "the request carries the parts, so the GM can fold each line in" do
@@ -210,6 +201,7 @@ defmodule TalesForge.CharacterCreation.ConversationTest do
                          request}
 
       refute Map.has_key?(request, :agreed)
+      refute Map.has_key?(request, :turns_left)
     end
 
     for key <- ~w(name people class origin paragraph) do
@@ -265,21 +257,6 @@ defmodule TalesForge.CharacterCreation.ConversationTest do
 
       assert refused.parts == d.parts
       assert {:gm, "No dragons here."} = List.last(refused.conversation.turns)
-    end
-
-    test "at the cap with the core set the talk is closed and the parts stay" do
-      d = set_draft()
-
-      d = %{
-        d
-        | conversation: %{d.conversation | player_turns: Conversation.max_player_turns() - 1}
-      }
-
-      d = later(d, CreationGmStub.accept())
-
-      assert Conversation.closed?(d.conversation)
-      assert Parts.ready?(d.parts) and Parts.value(d.parts, "name") == "Senn"
-      assert Conversation.player_says(d.conversation, "one more") == {:error, :closed}
     end
   end
 

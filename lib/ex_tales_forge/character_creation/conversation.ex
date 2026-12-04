@@ -11,10 +11,11 @@ defmodule TalesForge.CharacterCreation.Conversation do
   * The talk is open: once the core is set the GM keeps talking while the
     player adds clothing, personality and backstory. Only the player ends it,
     with "Begin the tale"; the GM never does.
-  * The player gets #{24} lines at most, a guard on cost and nothing else.
-    `player_says/2` stores a line at once
+  * There is no line cap. Spend is guarded by the draft and day caps
+    (`TalesForge.AICalls.Draft`). `player_says/2` stores a line at once
     (the caller saves the draft before it asks the GM), so a failed or slow
-    answer never loses the player's last line.
+    answer never loses the player's last line. When a spend cap is hit the
+    GM rests, the page stays editable and Begin still works.
   * `answer/2` asks the adapter, checks the reply with
     `TalesForge.CharacterCreation.Proposal.parse/2`, and tries once more when
     the reply is rejected. Each rejection is logged with its reason. If both
@@ -32,7 +33,6 @@ defmodule TalesForge.CharacterCreation.Conversation do
   @opening "Here begins a tale. Who will you be?"
   @apology "The thread slipped from my fingers. Say that once more, in your own words?"
   @resting "The Game Master is resting for now. Come back a little later and say that again."
-  @max_player_turns 24
   @max_line 500
   @tries 2
 
@@ -55,27 +55,12 @@ defmodule TalesForge.CharacterCreation.Conversation do
   @spec opening() :: String.t()
   def opening, do: @opening
 
-  @doc "The most lines the player may say (24)."
-  @spec max_player_turns() :: pos_integer()
-  def max_player_turns, do: @max_player_turns
-
-  @doc """
-  True when the player has used all the lines. The GM's accept does not
-  close the talk (the player may go on until "Begin the tale").
-  """
-  @spec closed?(t()) :: boolean()
-  def closed?(%__MODULE__{player_turns: n}), do: n >= @max_player_turns
-
   @doc "Stores the player's line (trimmed, at most #{@max_line} characters)."
-  @spec player_says(t(), String.t()) :: {:ok, t()} | {:error, :empty | :closed}
+  @spec player_says(t(), String.t()) :: {:ok, t()} | {:error, :empty}
   def player_says(%__MODULE__{} = conversation, text) when is_binary(text) do
     line = text |> String.trim() |> String.slice(0, @max_line)
 
-    cond do
-      closed?(conversation) -> {:error, :closed}
-      line == "" -> {:error, :empty}
-      true -> {:ok, add(conversation, {:player, line}, 1)}
-    end
+    if line == "", do: {:error, :empty}, else: {:ok, add(conversation, {:player, line}, 1)}
   end
 
   @doc """
@@ -100,7 +85,6 @@ defmodule TalesForge.CharacterCreation.Conversation do
       canon: canon,
       turns: conversation.turns,
       slip: conversation.slip,
-      turns_left: @max_player_turns - conversation.player_turns,
       parts: opts[:parts] || %{}
     }
 

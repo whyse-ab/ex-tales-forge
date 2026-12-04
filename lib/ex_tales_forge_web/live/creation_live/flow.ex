@@ -1,8 +1,7 @@
 defmodule TalesForgeWeb.CreationLive.Flow do
   @moduledoc """
   What `TalesForgeWeb.CreationLive` does to its socket, one step per function:
-  the starting assigns, the player's line, the GM's answer, "Begin the tale"
-  and "Begin again".
+  the starting assigns, the player's line, the GM's answer and "Begin the tale".
 
   The starting assigns are in `TalesForgeWeb.CreationLive.Page`. The draft row
   is created with the first line (`TalesForgeWeb.CreationLive.Keep`), and the
@@ -16,15 +15,13 @@ defmodule TalesForgeWeb.CreationLive.Flow do
   use TalesForgeWeb, :verified_routes
 
   import Phoenix.Component, only: [assign: 3]
-  import Phoenix.LiveView, only: [push_navigate: 2, push_patch: 2, put_flash: 3, start_async: 3]
+  import Phoenix.LiveView, only: [push_navigate: 2, put_flash: 3, start_async: 3]
 
   alias Phoenix.LiveView.Socket
-  alias TalesForge.CharacterCreation, as: CC
   alias TalesForge.CharacterCreation.{Begin, Turn}
   alias TalesForge.CharacterCreation.Conversation
   alias TalesForge.CharacterCreation.Conversation.LLMAdapter
-  alias TalesForge.CharacterDrafts.Term
-  alias TalesForgeWeb.CreationLive.{Keep, Tweaks}
+  alias TalesForgeWeb.CreationLive.Keep
 
   @doc """
   Stores the player's line (if it is a line) with what it sets on the slip,
@@ -71,31 +68,6 @@ defmodule TalesForgeWeb.CreationLive.Flow do
       {:error, _reason} ->
         put_flash(socket, :error, "Could not begin the tale. Please try again.")
     end
-  end
-
-  @doc """
-  Begin again, only for a talk that closed before it could begin: the page
-  starts a new empty draft (the old row stays), so the next line makes a new
-  row with its own id and spend cap.
-  """
-  @spec again(Socket.t()) :: Socket.t()
-  def again(socket) do
-    if Term.dead?(%{socket.assigns.draft | conversation: socket.assigns.conversation}),
-      do: start_over(socket),
-      else: socket
-  end
-
-  defp start_over(socket) do
-    id = socket.assigns.adventure
-
-    socket
-    |> assign(:draft, CC.new(id))
-    |> assign(:sheet, nil)
-    |> Tweaks.reset()
-    |> assign(:draft_id, nil)
-    |> assign(:conversation, Conversation.new(id))
-    |> assign(:slip_open, false)
-    |> push_patch(to: ~p"/new/#{id}", replace: true)
   end
 
   defp adapter, do: Application.get_env(:ex_tales_forge, :creation_gm_adapter, LLMAdapter)

@@ -78,9 +78,7 @@ defmodule TalesForge.CharacterDrafts.Store do
   end
 
   @doc """
-  The latest unfinished draft of `owner` for `adventure_id`, as `{id, draft}`,
-  or `nil`. A creation talk that ended without agreement is finished (it only
-  offers "Begin again"), so it is skipped.
+  The latest draft of `owner` for `adventure_id`, as `{id, draft}`, or `nil`.
   """
   @spec latest(String.t(), String.t()) :: {Ecto.UUID.t(), Draft.t()} | nil
   def latest(owner, adventure_id) when is_binary(owner) and is_binary(adventure_id) do
@@ -91,11 +89,9 @@ defmodule TalesForge.CharacterDrafts.Store do
     )
     |> Repo.all()
     |> Enum.find_value(fn %StoredDraft{id: id, draft: bin} ->
-      with {:ok, draft} <- Term.open(bin, adventure_id),
-           false <- Term.dead?(draft) do
-        {id, draft}
-      else
-        _ -> nil
+      case Term.open(bin, adventure_id) do
+        {:ok, draft} -> {id, draft}
+        :error -> nil
       end
     end)
   end
