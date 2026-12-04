@@ -1,3 +1,11 @@
+# PARKED — portraits are words only
+
+Fredrik, 05:51 Europe/Stockholm: "let's go with words only. they still look too neat."
+
+Commissioned portraits use **words-only** prompts on `POST /v1/images/generations`. Do not run Tests 1 or 2 (style-reference edits) for portraits. This file is kept for a possible later **turnaround** use (Test 3: a 16:9 sheet from a finished master on the edits endpoint). Until that slice is opened, leave these calls.
+
+---
+
 # Reference-image and turnaround tests (do not use these calls as the prod default)
 
 Fredrik, 05:12 Europe/Stockholm: he made the four reference images himself with Grok Imagine on his own account (the original prompt is lost), so they are OK to use. Copies also live in the game repo under `docs/ui-suggestions/2026-12-03-portraits/refs/` (the mage is stored there as a JPEG under 1 MB). This file does not run the call.
