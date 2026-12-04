@@ -40,8 +40,8 @@ defmodule TalesForge.IntentJev.Gate do
   end
 
   @doc """
-  The boot log line: whether this VM has a Jev key and which mode new games
-  get. No call, no cost, never the key. A missing key with a mode that reads
+  The boot log line: whether this VM has a Jev key and the state of the global
+  `INTENT_JEV` switch. No call, no cost, never the key. A missing key with a mode that reads
   turns is an error.
   """
   @spec log_setup() :: :ok

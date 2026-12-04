@@ -73,9 +73,7 @@ defmodule TalesForge.Playtest.Runner do
   Starts a run and returns `{:ok, run_id}` at once.
 
   Options: `:turn_limit` (default #{@default_turn_limit}), `:turn_timeout_ms`
-  (per turn or scene, default #{@default_turn_timeout_ms}), `:notes`,
-  `:intent_jev` (`"off"`, `"shadow"` or `"on"`, overriding `INTENT_JEV` for this
-  run's session; see `TalesForge.IntentJev`), and
+  (per turn or scene, default #{@default_turn_timeout_ms}), `:notes` and
   `:character`: `:persona` (default) plays the character the persona created
   (`TalesForge.Playtest.PersonaCharacters`), `:default` the pack's default
   character (Elara). A persona without a pick plays the default character.
@@ -171,7 +169,6 @@ defmodule TalesForge.Playtest.Runner do
            %{
              name: "Playtest: #{persona.name} · #{module}",
              adventure_id: module,
-             intent_jev: opts[:intent_jev],
              controller: "bot",
              controller_ref: persona.id
            }

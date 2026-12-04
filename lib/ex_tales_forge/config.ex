@@ -39,12 +39,12 @@ defmodule TalesForge.Config do
   end
 
   @doc """
-  The Jev intent mode new default-variant sessions get (`INTENT_JEV`, read in
-  `config/runtime.exs`): `:off` (today's intent path), `:shadow` (today's path
-  plays; the Jev intent read runs alongside and is only logged) or `:on` (the
-  Jev intent read drives the turn). Default `:off`. See `TalesForge.IntentJev`.
+  The one global Jev intent switch (`INTENT_JEV`, read in `config/runtime.exs`),
+  read on every turn so a change reaches every game, running ones included:
+  `:on` (the Jev read drives the turn) or `:off` (the Elixir reader reads every
+  turn). Default `:off` here, `:on` in a release. See `TalesForge.IntentJev`.
   """
-  @spec intent_jev_mode() :: :off | :shadow | :on
+  @spec intent_jev_mode() :: :off | :on
   def intent_jev_mode, do: Application.get_env(:ex_tales_forge, :intent_jev, :off)
 
   @doc "Jev intent: the confidence at or above which the turn acts on the top reading (`INTENT_ACT_MIN_CONFIDENCE`, default 0.70)."

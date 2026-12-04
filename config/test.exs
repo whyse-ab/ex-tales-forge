@@ -80,13 +80,9 @@ config :ex_tales_forge, TalesForge.CodeHeat, enabled: false
 # Jev intent (TalesForge.IntentJev): the named :intent endpoint without a key, so
 # no test reaches TypeSafe; a test that needs it puts a key with
 # Application.put_env/3 and stubs Jev.HTTP with Req.Test. INTENT_JEV is off
-# unless a test sets :intent_jev.
+# unless a test sets :intent_jev (the global switch).
 config :jev,
   endpoints: [intent: [base_url: "https://api.typesafe.ai", api_key: nil, model: "jev-1.13.0"]]
-
-# The shadow Jev read runs inline in tests (async in dev and prod), so the
-# sandbox owns its queries and tests can assert on its ai_calls row.
-config :ex_tales_forge, :intent_jev_shadow, :sync
 
 # The Jev breaker (TalesForge.IntentJev.Breaker) is one VM-wide :persistent_term,
 # so it is off here; its own test turns it on.

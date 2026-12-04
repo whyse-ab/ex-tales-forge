@@ -13,11 +13,9 @@ defmodule TalesForge.IntentJev.GmPromptGoldenTest do
   """
   use TalesForge.DataCase, async: false
 
-  import Ecto.Query
   import TalesForge.PlaytestHelpers, only: [stub_llm: 1]
 
   alias TalesForge.GameSessions
-  alias TalesForge.Repo
 
   @dir Path.expand("../../fixtures/prompts/gm_turn", __DIR__)
   @text "I ask the innkeeper about the road north"
@@ -44,7 +42,7 @@ defmodule TalesForge.IntentJev.GmPromptGoldenTest do
         :default
     end)
 
-    # Any Jev intent read (shadow) gets a fixed benign answer.
+    # Any Jev intent read gets a fixed benign answer.
     Application.put_env(:jev, :endpoints,
       intent: [base_url: "https://api.typesafe.ai", api_key: "test-key", model: "jev-1.13.0"]
     )
@@ -71,42 +69,19 @@ defmodule TalesForge.IntentJev.GmPromptGoldenTest do
     @tag :gm_turn_golden
     test "#{adventure}: INTENT_JEV off plays the golden GM prompt" do
       Application.put_env(:ex_tales_forge, :intent_jev, :off)
-      check_golden(unquote(adventure), gm_prompt(unquote(adventure), nil))
+      check_golden(unquote(adventure), gm_prompt(unquote(adventure)))
       refute_received :jev_called
-    end
-
-    test "#{adventure}: INTENT_JEV shadow plays the same GM prompt and only logs Jev" do
-      Application.put_env(:ex_tales_forge, :intent_jev, :shadow)
-      {prompt, session_id} = gm_prompt_and_session(unquote(adventure), nil)
-      check_golden(unquote(adventure), prompt)
-
-      assert_received :jev_called
-
-      purposes =
-        Repo.all(
-          from c in "ai_calls",
-            where: c.game_session_id == type(^session_id, :binary_id),
-            select: c.purpose
-        )
-
-      assert "intent_shadow" in purposes
-      assert "turn.intent_shadow" in purposes
     end
   end
 
-  defp gm_prompt(adventure, intent_jev),
-    do: adventure |> gm_prompt_and_session(intent_jev) |> elem(0)
+  defp gm_prompt(adventure) do
+    {:ok, session} =
+      GameSessions.create_session(%{name: "GM turn golden", adventure_id: adventure})
 
-  defp gm_prompt_and_session(adventure, intent_jev) do
-    attrs =
-      %{name: "GM turn golden", adventure_id: adventure}
-      |> then(&if(intent_jev, do: Map.put(&1, :intent_jev, intent_jev), else: &1))
-
-    {:ok, session} = GameSessions.create_session(attrs)
     :rand.seed(:exsss, {7, 11, 13})
     assert {:ok, %{status: :processing}} = GameSessions.submit_message(session.id, @text)
     assert_received {:gm_prompt, prompt}
-    {normalise(prompt, session.id), session.id}
+    normalise(prompt, session.id)
   end
 
   defp check_golden(adventure, actual) do

@@ -12,6 +12,7 @@ defmodule TalesForge.GameSessions do
   alias TalesForge.GameCharacter
 
   alias TalesForge.AICalls.{Steps, Tags}
+  alias TalesForge.Config
   alias TalesForge.Fronts
   alias TalesForge.Game.Adventures
   alias TalesForge.Game.Context
@@ -67,13 +68,11 @@ defmodule TalesForge.GameSessions do
   `characters` row its levers. An invalid one returns
   `{:error, {:invalid_character, message}}` and creates nothing.
 
-  `:intent_jev` (`"off"`, `"shadow"` or `"on"`) overrides `INTENT_JEV` for this
-  session, e.g. a playtest run's arm; the mode is stored in
-  `world_state["intent_jev"]` when it is not off (`TalesForge.IntentJev`).
+  A session carries no Jev setting: `INTENT_JEV` is one global switch read on
+  every turn (`TalesForge.IntentJev`).
   """
   def create_session(attrs \\ %{}) do
     adventure_id = adventure_id_from(attrs)
-    {intent_jev, attrs} = pop_session_flags(attrs)
 
     character_opts =
       Map.take(attrs, @character_opts ++ Enum.map(@character_opts, &Atom.to_string/1))
@@ -83,16 +82,9 @@ defmodule TalesForge.GameSessions do
            adventure_id
            |> materialize_world()
            |> Map.put("game_system", TalesForge.Game.DiceSystem.default())
-           |> put_character(character)
-           |> IntentJev.put_mode(IntentJev.mode_for_new_session(intent_jev)) do
+           |> put_character(character) do
       insert_session(attrs, world, character_opts)
     end
-  end
-
-  # The Jev intent mode is a world-state choice, not a column.
-  defp pop_session_flags(attrs) do
-    intent_jev = Map.get(attrs, :intent_jev) || Map.get(attrs, "intent_jev")
-    {intent_jev, Map.drop(attrs, [:intent_jev, "intent_jev"])}
   end
 
   defp insert_session(attrs, world, character_opts) do
@@ -299,19 +291,18 @@ defmodule TalesForge.GameSessions do
   defp resolve_and_enqueue(%GameSession{} = session, raw_action, opts) do
     req = %TurnRequest{session: session, raw_action: raw_action, opts: opts}
 
-    case IntentJev.mode(session.world_state) do
+    case Config.intent_jev_mode() do
       :on -> resolve_and_enqueue_jev(req)
-      mode -> resolve_and_enqueue_current(req, mode)
+      :off -> resolve_and_enqueue_switch_off(req)
     end
   end
 
-  # Today's intent path (INTENT_JEV off or shadow). In shadow the Jev read runs
-  # in the background after the path has decided and is only logged; nothing
-  # here changes.
-  defp resolve_and_enqueue_current(%TurnRequest{session: session} = req, mode) do
+  # INTENT_JEV=off, the global kill switch: the Elixir reader (the heuristic and
+  # the Tier 1 LLM) reads every turn and no Jev call is made.
+  defp resolve_and_enqueue_switch_off(%TurnRequest{session: session} = req) do
     req = %{req | context: Context.build_intent_context(session)}
     {read, timing} = timed(fn -> read_current(req) end)
-    record_alias_step(session, timing, mode)
+    record_alias_step(session, timing)
 
     case read do
       {:act, player_action, intent_source} ->
@@ -319,18 +310,11 @@ defmodule TalesForge.GameSessions do
           "intent resolved session=#{session.id} duration_ms=#{timing.elapsed_ms} source=#{intent_source}"
         )
 
-        maybe_shadow(mode, req, %{
-          source: intent_source,
-          action: player_action,
-          clarification: false
-        })
-
         enqueue_turn(req, player_action, nil)
 
       {:ask, extraction} ->
         clarification = Intent.build_clarification(extraction, req.raw_action)
         save_clarification(session, clarification, req.raw_action)
-        maybe_shadow(mode, req, %{source: :llm, action: nil, clarification: true})
         ask_player(session, clarification)
     end
   end
@@ -355,30 +339,6 @@ defmodule TalesForge.GameSessions do
   defp ask_player(session, clarification) do
     SessionPubSub.broadcast(session.id, {:clarification_needed, clarification})
     {:ok, %{status: :clarification, clarification: clarification}}
-  end
-
-  # Shadow reads only the player's own messages, not a clicked option.
-  defp maybe_shadow(:shadow, %TurnRequest{session: session, context: context} = req, current) do
-    if is_nil(Keyword.get(req.opts, :option_id)) do
-      text = shadow_text(session, req.raw_action, req.opts)
-      turn_number = Store.next_turn_number(session.id)
-      IntentJev.shadow(Map.put(context, "turn_number", turn_number), text, current)
-    end
-
-    :ok
-  end
-
-  defp maybe_shadow(_mode, _req, _current), do: :ok
-
-  defp shadow_text(session, raw_action, opts) do
-    case Keyword.get(opts, :clarification_id) do
-      nil ->
-        raw_action
-
-      _id ->
-        pending = Map.get(session.world_state || %{}, "pending_clarification") || %{}
-        (pending["raw_action"] || "") <> "\nClarification: " <> raw_action
-    end
   end
 
   # INTENT_JEV=on: the Jev read drives the turn (TalesForge.IntentJev). The
@@ -472,9 +432,9 @@ defmodule TalesForge.GameSessions do
     |> Steps.record_one()
   end
 
-  # The Elixir reader read the turn, because the session's Jev mode is not `on`.
-  defp record_alias_step(session, timing, mode) do
-    meta = Path.meta(:alias, "mode_#{mode}")
+  # The Elixir reader read the turn, because INTENT_JEV is off.
+  defp record_alias_step(session, timing) do
+    meta = Path.meta(:alias, :switch_off)
     record_intent_step(session, Map.put(timing, :meta, meta))
   end
 

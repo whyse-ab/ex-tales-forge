@@ -27,9 +27,12 @@ defmodule TalesForge.Game.SellOwnWordsTest do
 
     on_exit(fn ->
       Application.put_env(:jev, :endpoints, endpoints)
+      Application.delete_env(:ex_tales_forge, :intent_jev)
       System.put_env("LLM_PROVIDER", "mock")
       System.delete_env("TURN_APPLY_OUTCOMES")
     end)
+
+    Application.put_env(:ex_tales_forge, :intent_jev, :on)
 
     # As on playtest: a purchase of the item Jev targets (TurnApply.item_buy/3).
     System.put_env("TURN_APPLY_OUTCOMES", "on")
@@ -41,7 +44,7 @@ defmodule TalesForge.Game.SellOwnWordsTest do
     stub_llm(fn _kind, _user, _system -> :default end)
 
     {:ok, session} =
-      GameSessions.create_session(%{name: "Sell", adventure_id: "tin_valley", intent_jev: "on"})
+      GameSessions.create_session(%{name: "Sell", adventure_id: "tin_valley"})
 
     mug_trader(session)
     start = coins(session)
@@ -76,11 +79,7 @@ defmodule TalesForge.Game.SellOwnWordsTest do
   end
 
   test "without Jev, the sale pays the item's value too", %{session: session} do
-    row = TalesForge.Repo.get!(TalesForge.Schemas.GameSession, session.id)
-
-    row
-    |> Ecto.Changeset.change(world_state: Map.delete(row.world_state, "intent_jev"))
-    |> TalesForge.Repo.update!()
+    Application.put_env(:ex_tales_forge, :intent_jev, :off)
 
     before = coins(session)
     Req.Test.stub(Jev.HTTP, fn _conn -> flunk("Jev called") end)
