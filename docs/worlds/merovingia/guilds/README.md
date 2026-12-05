@@ -82,7 +82,7 @@ Each guild has specific interests in the kingdom:
 **Ancient Aurelias**
 - Aurelian ruins (which Merovingia has in abundance)
 - Magical artifacts requiring "authentication"
-- Recruiting talented mages
+- Hunting for promising scholars and the rare person with the gift
 - Proving their contested origin claims
 
 ## Foreign Cities
@@ -100,7 +100,7 @@ A cosmopolitan port on the western coast where laws are suggestions and cargo ma
 
 ### Aurelia Nova
 
-Built atop the most intact Aurelian complex known to exist, this eastern city is dominated by magical academies and artifact markets. The Continuity Council—a wizard conclave—rules in theory, though internal politics are labyrinthine. Scholars from across the world come to study here, lending credibility to the guild's claims of Aurelian descent.
+Built atop the most intact Aurelian complex known to exist, this eastern city is dominated by archives, academies that study the old works, and a market in relics. The Continuity Council—thirteen Arch-Magisters, most of them scholars and keepers of the ruins—rules in theory, though internal politics are labyrinthine. Only two or three living members can truly work magic, and nobody outside the inner circle knows which. Scholars from across the world come to study here, lending credibility to the guild's claims of Aurelian descent.
 
 ## Plot Hooks
 

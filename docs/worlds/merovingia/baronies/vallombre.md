@@ -18,7 +18,7 @@ Baroness Nyra Beaumont is a shadow among shadows, her smile as thin and sharp as
 | **Region** | Center-east shrouded valleys |
 | **Ruler** | Baroness Nyra Beaumont |
 | **Capital** | Whisperdale |
-| **Specialty** | Espionage, shadow magic, assassins |
+| **Specialty** | Espionage, a reputation for shadow, assassins |
 | **Non-Human Ties** | Half-elf kin, orc beast-tamers |
 
 ## Resources
@@ -32,7 +32,7 @@ Baroness Nyra Beaumont is a shadow among shadows, her smile as thin and sharp as
 
 <!-- TRUTH: ABSOLUTE -->
 - Master spies and assassins throughout the realm
-- Shadow magic taught by orc advisors
+- Stealth and fear, taught by orc advisors; the court calls it shadow magic
 - Vast informant networks in every barony
 - Illusory defenses confusing invaders
 

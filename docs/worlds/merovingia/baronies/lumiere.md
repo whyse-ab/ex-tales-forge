@@ -1,6 +1,6 @@
 # Barony of Lumière
 
-*Sun-blessed southwestern realm of radiant knights and enchanted vineyards*
+*Sun-blessed southwestern realm of famous knights and carefully tended vineyards*
 
 ## Atmosphere
 
@@ -18,20 +18,20 @@ Baron Alain de Lumière rides at the head of knights whose armor catches light l
 | **Region** | Southwestern sunny hills |
 | **Ruler** | Baron Alain de Lumière |
 | **Capital** | Radiance |
-| **Specialty** | Light magic, vineyards, chivalry |
+| **Specialty** | Temple-lamps, vineyards, chivalry |
 | **Non-Human Ties** | Elven scholars in seclusion |
 
 ## Resources
 
 <!-- TRUTH: ABSOLUTE -->
-- **Enchanted Vineyards** - Producing magical wines
+- **Old vineyard works** - prized wines, and a story that they are magical
 - **Light-Based Artifacts** - From Aurelian temple ruins
 - **Scholarly Tomes** - Bartered from elven enclaves
 
 ## Strengths
 
 <!-- TRUTH: PERSPECTIVE | holder: Strategic observers -->
-- Charismatic knights wielding radiant magic
+- Charismatic knights with bright steel; a few carry lamps from the temple ruins
 - Morale-boosting light wards from ancient sources
 - Beautiful lands attracting trade and visitors
 - Strong cultural influence across the realm
@@ -98,7 +98,7 @@ A gleaming city characterized by:
 
 <!-- TRUTH: ABSOLUTE -->
 - **Baroness of Vallombre (Nyra)** - Rumors undermining his court (mutual animosity)
-- **Baroness of Glacière** - Ice magic assault conflict (mutual opposition)
+- **Baroness of Glacière** - A feud after the brightness that cracked her walls (mutual opposition)
 
 ## Notable Locations
 

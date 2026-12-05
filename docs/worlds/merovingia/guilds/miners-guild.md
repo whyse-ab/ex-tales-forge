@@ -114,7 +114,7 @@ Dolgrim knows exactly how little Clovis matters and treats him accordingly.
 |--------|--------------|-------|
 | **Ferroigne** | Allied | Partnership with Baron Thrain; mutual respect |
 | **Rochedur** | Friendly | Stone trade; Baroness Mira values reliability |
-| **Pyremont** | Useful | Fire magic aids deep excavation |
+| **Pyremont** | Useful | Pyremont's forge-works and powder aid deep excavation |
 | **Glacière** | Commercial | Cold complicates mining but rare minerals are worth it |
 | **Arborin** | Hostile | "Tree-huggers blocking progress" |
 | **Sylvaine** | Hostile | Elves oppose any mining near their forests |

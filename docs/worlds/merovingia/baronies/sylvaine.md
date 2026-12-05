@@ -1,6 +1,6 @@
 # Barony of Sylvaine
 
-*Northwestern woodland barony of elite archers and ancient druidic magic*
+*Northwestern woodland barony of elite archers and old woodland rites*
 
 ## Atmosphere
 
@@ -18,7 +18,7 @@ Baroness Lirael Duval moves among the trees like smoke, her illusions so perfect
 | **Region** | Northwestern forests |
 | **Ruler** | Baroness Lirael Duval |
 | **Capital** | Eldertree |
-| **Specialty** | Nature magic, archery |
+| **Specialty** | Wood-craft, archery, old groves |
 | **Non-Human Ties** | Elven advisors in seclusion |
 
 ## Resources
@@ -31,10 +31,10 @@ Baroness Lirael Duval moves among the trees like smoke, her illusions so perfect
 ## Strengths
 
 <!-- TRUTH: ABSOLUTE -->
-- Elite archers trained in nature magic by elven advisors
+- Elite archers trained in wood-craft and the old paths by elven advisors
 - Guerrilla warfare expertise in wooded terrain
 - Self-sustaining forest ecosystem
-- Ancient magical defenses awakened in the trees
+- Old woodland wards and tangled approaches; people say the trees remember
 
 ## Weaknesses
 
@@ -59,7 +59,7 @@ A fortified human settlement characterized by:
 - Proximity to massive, glowing oaks where secluded elves dwell
 - Wooden palisades enhanced with living vines
 - Markets trading in herbs, timber, and enchanted goods
-- Druidic circles where nature magic is taught
+- Druidic circles where wood-craft and old rites are taught
 
 ## Ruler: Baroness Lirael Duval
 

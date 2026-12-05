@@ -25,7 +25,7 @@ Baron Eldric Fontaine stands among living giants, steady as the oldest root. His
 
 <!-- TRUTH: ABSOLUTE -->
 - **Ancient Tree Ents** - Allied from secluded groves
-- **Healing Springs** - Natural magical waters
+- **Healing springs** - waters that ease fever and tiredness, and a reputation that they do more
 - **Bow Craftsmanship** - Bartered from elf enclaves
 
 ## Strengths
@@ -33,7 +33,7 @@ Baron Eldric Fontaine stands among living giants, steady as the oldest root. His
 <!-- TRUTH: ABSOLUTE -->
 - Living forest defenses that regenerate
 - Awakened by Aurelian druidic ruins
-- Healing magic supporting long campaigns
+- Spring water that eases fever and tiredness, useful on a march, not a cure for the dying
 - Symbiotic relationship with the land
 
 ## Weaknesses

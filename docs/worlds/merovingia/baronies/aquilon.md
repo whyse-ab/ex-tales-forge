@@ -25,15 +25,15 @@ Baroness Elara Thorne rules from a high tower, her eyes sharp as a gull's, mind 
 
 <!-- TRUTH: ABSOLUTE -->
 - **Fisheries** - Abundant coastal waters providing food security
-- **Magical Sea Crystals** - Harvested from secluded elven coves
-- **Enchanted Sails** - Bartered from elf enclaves, granting ships supernatural speed
+- **Sea crystals** - from secluded elven coves, used in the lights, poorly understood
+- **Fine sails** - bartered from elf enclaves, and a few crystal-weighted sheets from the ruins, prized and poorly understood
 
 ## Strengths
 
 <!-- TRUTH: ABSOLUTE -->
 - Superior naval fleet enhanced by elven naval lore
 - Resistant to sea-based invasions
-- Crystal-powered lighthouses enabling night navigation
+- Lighthouses lit by sea crystals taken from the ruins, enabling night navigation
 - Prophetic intelligence via elven spouse connections
 
 ## Weaknesses
@@ -57,7 +57,7 @@ Northern coastal plains featuring:
 <!-- TRUTH: ABSOLUTE -->
 A bustling harbor town characterized by:
 - Towering lighthouses powered by glowing crystals unearthed from nearby ruins
-- Extensive dockyards capable of building enchanted vessels
+- Extensive dockyards capable of building swift vessels, a few fitted with ruin-work
 - Markets specializing in maritime goods and elven crafts
 - Fog-shrouded districts where sailors trade rumors
 
