@@ -15,7 +15,7 @@ source: https://docs.google.com/document/d/10_XwZK5a0_F4MAuL8LEMYaNUVGHwhVpDtb7L
 
 ## 1. Problem
 
-The outer loop (founders as product owners) needs a single ranked place for open decisions and the docs that inform them. Today the ranked list lives in [`roadmap-2027.md`](roadmap-2027.md) and docs sit in Google Drive / `/workspace/tales-forge-plan/`. That works for now, but agents cannot propose cleanly, history is thin, and Drive is a temporary home until something better exists.
+The outer loop (founders as product owners) needs a single ranked place for open decisions and the docs that inform them. Today the ranked list lives in `roadmap-2027.md` and docs sit in Google Drive / `/workspace/tales-forge-plan/`. That works for now, but agents cannot propose cleanly, history is thin, and Drive is a temporary home until something better exists.
 
 Day-one scope is **only** the decision queue and shared docs. Bot result feeds and dashboards come later.
 
@@ -43,7 +43,7 @@ Humans and bots change things through commits and PRs. Git history is the audit 
 | `links` | Related PRs, docs, issues |
 | `interested` | People who self-select (not owners) |
 
-Body: discussion notes, context, links to longer docs. Seed from the twelve ranked decisions already in [`roadmap-2027.md`](roadmap-2027.md).
+Body: discussion notes, context, links to longer docs. Seed from the twelve ranked decisions already in `roadmap-2027.md`.
 
 ## 3. UI: a section inside the game's admin
 
@@ -100,7 +100,7 @@ Typical path: `open` → `discussing` → `decided`. Any non-decided state can m
 
 No owners or names — only ordered work packages:
 
-1. **Repo layout + decision file format + seed the 12 decisions** from [`roadmap-2027.md`](roadmap-2027.md)  
+1. **Repo layout + decision file format + seed the 12 decisions** from `roadmap-2027.md`  
 2. **Read-only LiveView** queue and docs browser behind GitHub login (allowlist)  
 3. **Comments and drag-to-rerank** (write-back via commit/PR)  
 4. **MCP server / JSON API** for agents (list, get, propose, comment, search; no record_outcome)  

@@ -167,7 +167,7 @@ The intent step comes before the rules, so it can't overlap the NPC reactions. T
 
 - **`tales-forge` (production)** now has **`TYPESAFE_INTENT_API_KEY`** (key `tales-forge-intent`, set 2026-10-08 with Fredrik's OK). **The process (decided 2026-10-08):** Fredrik creates the key in his TypeSafe account and submits it through a **masked secret request in Case's chat**, so the value never appears in the conversation; Case sets it on Fly with his OK. **No code on main reads it yet**, so production stays on today's summary path until the Jev intent path ships. `TYPESAFE_API_KEY` is not needed on production unless `NPC_REACTIONS` is turned on there.
 - **`tales-forge-playtest`** has `TYPESAFE_API_KEY` (scorer, NPC reactions) and its **own** `TYPESAFE_INTENT_API_KEY` (playtest's own key, created by Fredrik 2026-10-08, separate from production's, so TypeSafe reports playtest intent usage apart). No code on main reads it yet. Nothing needs adding.
-- **New config (not secrets),** to be added to [fly-secrets.md](fly-secrets.md) by the PRs that read them:
+- **New config (not secrets),** to be added to fly-secrets.md by the PRs that read them:
   - `INTENT_JEV` (`off` | `shadow` | `on`);
   - `INTENT_ACT_MIN_CONFIDENCE`;
   - `INTENT_ASK_BELOW_CONFIDENCE`;

@@ -1,7 +1,7 @@
 # Deploy a commit of main to the long-lived PLAYTEST environment (Fly app
 # tales-forge-playtest, config fly.playtest.toml).
 #
-# Hobby mode (docs/hobby-mode.md step 1): this workflow is started only by
+# Hobby mode (whyse-ab/team:tales-forge/docs/hobby-mode.md step 1): this workflow is started only by
 # hand. It no longer runs after CI on main, and it no longer picks deploy
 # lanes or ships production. Admin and security merges go straight to
 # production through .github/workflows/deploy-lanes.yml. A run started here

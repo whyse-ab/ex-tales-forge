@@ -6,7 +6,7 @@
 #   flyctl deploy --remote-only --depot=false -c fly.playtest.toml -a tales-forge-playtest --ha=false
 # or run the "Deploy to playtest" GitHub Actions workflow by hand
 # (`playtest.yml`; no longer automatic after CI — hobby mode,
-# docs/hobby-mode.md step 1). Admin and security merges go straight to
+# whyse-ab/team:tales-forge/docs/hobby-mode.md step 1). Admin and security merges go straight to
 # production through deploy-lanes.yml; a normal merge waits for
 # "Deploy to production".
 #

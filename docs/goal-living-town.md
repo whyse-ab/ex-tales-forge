@@ -57,7 +57,7 @@ Ask these of every design and PR:
 
 ## Known gaps today
 
-From the 2026-10-18 playtests ([before](https://github.com/whyse-ab/ex-tales-forge/blob/main/docs/playtests/2026-10-18-10e-before/notes.md), [after](https://github.com/whyse-ab/ex-tales-forge/blob/main/docs/playtests/2026-10-18-10e-after/notes.md)):
+From the 2026-10-18 playtests (before, after):
 
 - Trades, gifts and wounds exist only in the prose.
 - NPC presence exists only in the prose.

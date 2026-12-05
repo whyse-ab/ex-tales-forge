@@ -1,4 +1,4 @@
-# Uptime check of production /health (hobby mode, docs/hobby-mode.md step 3).
+# Uptime check of production /health (hobby mode, whyse-ab/team:tales-forge/docs/hobby-mode.md step 3).
 # Every 10 minutes (GitHub may delay scheduled runs) it requests
 # https://tales-forge.fly.dev/health and expects HTTP 200. The check retries
 # three times, 30 seconds apart, before it fails. On failure it opens or
