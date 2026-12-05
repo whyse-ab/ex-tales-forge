@@ -282,7 +282,7 @@ defmodule TalesForgeWeb.CreationPageTest do
       CreationGmStub.install([CreationGmStub.fill(%{"personality" => "Wary."})])
       view = talk(conn)
 
-      assert has_element?(view, "#part-carry", "How they carry themselves")
+      assert has_element?(view, "#part-carry", "Bearing")
       assert has_element?(view, "#part-sex-value", "Not yet set")
       assert has_element?(view, "#part-sex .ms-chip", "Male")
       assert has_element?(view, "#part-sex .ms-chip", "Female")
@@ -296,13 +296,13 @@ defmodule TalesForgeWeb.CreationPageTest do
 
       view |> element("#part-sex .ms-chip", "Female") |> render_click()
       assert has_element?(view, "#part-sex-value", "Female")
-      assert has_element?(view, "#part-carry", "How she carries herself")
+      assert has_element?(view, "#part-carry", "How Senn carries herself")
       refute has_element?(view, "#part-sex .ms-chip")
       assert has_element?(view, "#part-sex-change", "Change")
       refute has_element?(view, "#creation-begin[disabled]")
 
       view |> element("#creation-begin") |> render_click()
-      {"/play/" <> id, _flash} = assert_redirect(view, 1000)
+      {"/play/" <> id, _flash} = await_play(view)
 
       character = Repo.get_by!(GameCharacter, game_session_id: id, controller: "player")
       assert character.definition["sex"] == "female"
@@ -320,7 +320,7 @@ defmodule TalesForgeWeb.CreationPageTest do
       say(view, "I'm a young man.")
       assert has_element?(view, "#part-sex-value", "Male")
       assert has_element?(view, "#part-sex-by", "your words")
-      assert has_element?(view, "#part-carry", "How he carries himself")
+      assert has_element?(view, "#part-carry", "How Senn carries himself")
       refute has_element?(view, "#creation-begin[disabled]")
     end
 

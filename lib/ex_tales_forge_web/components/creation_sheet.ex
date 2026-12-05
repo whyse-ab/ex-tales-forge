@@ -1,7 +1,7 @@
 defmodule TalesForgeWeb.CreationSheet do
   @moduledoc """
   The numbers on the creation page (`TalesForgeWeb.CreationPage`), live as the
-  talk goes on: the scales of "How they carry themselves", the five OCEAN traits as word-pole
+  talk goes on: the scales of the carriage heading (`Sex.Heading`), the five OCEAN traits as word-pole
   scales with no numbers (a marker on the scale, the stronger pole word in the
   rubric; docs/ui-suggestions/2026-12-03-character-creation, the sealed page),
   and "The sheet", the six stats (`TalesForgeWeb.CreationSheetStats`). Before
@@ -41,12 +41,13 @@ defmodule TalesForgeWeb.CreationSheet do
 
   attr :sheet, :map, default: nil
   attr :thinking, :boolean, default: false
+  attr :heading, :string, default: "Bearing"
 
   def carriage(assigns) do
     assigns = assign(assigns, :scales, scales(assigns.sheet))
 
     ~H"""
-    <section id="sheet-carriage" class="ms-sheet-block" aria-label="How they carry themselves">
+    <section id="sheet-carriage" class="ms-sheet-block" aria-label={@heading}>
       <div :for={s <- @scales} id={"sheet-ocean-#{s.trait}"} class="ms-scale" data-lean={s.lean}>
         <span class="ms-scale-pole" data-strong={to_string(s.lean == "low")}>{s.low}</span>
         <span class="ms-scale-pole ms-scale-pole-high" data-strong={to_string(s.lean == "high")}>

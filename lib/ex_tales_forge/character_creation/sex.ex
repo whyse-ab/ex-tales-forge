@@ -78,10 +78,4 @@ defmodule TalesForge.CharacterCreation.Sex do
     |> Map.update(:declined, %{}, &Map.delete(&1 || %{}, "pronouns"))
     |> Map.update(:cleared, [], &List.delete(&1 || [], "pronouns"))
   end
-
-  @doc "The heading of the carriage scales: follows the sex; unset reads as they."
-  @spec heading(String.t() | nil) :: String.t()
-  def heading("male"), do: "How he carries himself"
-  def heading("female"), do: "How she carries herself"
-  def heading(_other), do: "How they carry themselves"
 end

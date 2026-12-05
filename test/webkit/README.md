@@ -72,7 +72,7 @@ member `tf-tester`. The check prints a JSON report and saves screenshots as
   Begin stays disabled and its note says "Choose Male or Female under Sex."
   The Male and Female chips are at least 44px, with no sideways scroll
   (`<prefix>-<phone|laptop>-sex-needed.png`). Tapping Male sets the part, the
-  chips go, the heading reads "How he carries himself" and Begin is free
+  chips go, the heading reads "How Kit Vale carries himself" and Begin is free
   (`<prefix>-<phone|laptop>-sex-set.png`).
 
 ## WebKit on a box without root

@@ -76,4 +76,44 @@ defmodule TalesForgeWeb.ConnCase do
       :timer.hours(1)
     )
   end
+
+  @doc """
+  Clicks "Begin the tale" and waits for the live redirect to `/play`.
+
+  The first click often starts the fill-on-begin task. An empty fill saves
+  `filled_at`, which `push_patch`es the draft URL, and only then begins.
+  `assert_redirect/1` treats that patch as a failed redirect, or times out
+  at 100ms before the async task has finished. This waits for the redirect
+  itself, and ignores patches in between.
+  """
+  @spec begin_the_tale(%Phoenix.LiveViewTest.View{}) :: String.t()
+  def begin_the_tale(view) do
+    view |> Phoenix.LiveViewTest.element("#creation-begin") |> Phoenix.LiveViewTest.render_click()
+    {path, _flash} = await_play(view)
+    path
+  end
+
+  @doc "Waits for a live redirect, skipping `push_patch` messages. See `begin_the_tale/1`."
+  @spec await_play(%Phoenix.LiveViewTest.View{}, timeout()) :: {String.t(), map()}
+  def await_play(view, timeout \\ 2_000) do
+    %{proxy: {ref, topic, _}, endpoint: endpoint} = view
+    deadline = System.monotonic_time(:millisecond) + timeout
+    await_play_redirect(ref, topic, endpoint, view, deadline)
+  end
+
+  defp await_play_redirect(ref, topic, endpoint, view, deadline) do
+    remain = deadline - System.monotonic_time(:millisecond)
+
+    receive do
+      {^ref, {:patch, ^topic, _opts}} ->
+        await_play_redirect(ref, topic, endpoint, view, deadline)
+
+      {^ref, {:redirect, ^topic, %{to: path} = opts}} ->
+        {path, Phoenix.LiveView.Utils.verify_flash(endpoint, opts[:flash])}
+    after
+      max(remain, 0) ->
+        raise ArgumentError,
+              "expected #{inspect(view.module)} to redirect to /play, but got none"
+    end
+  end
 end

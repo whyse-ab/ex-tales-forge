@@ -323,13 +323,13 @@ def ready(p, browser, device, name=None):
         check(f"{name} sex chips are Male and Female", [c["text"] for c in r["chips"]] == ["Male", "Female"], r["chips"])
         check(f"{name} sex chips 44px", all(c["h"] >= 44 for c in r["chips"]), r["chips"])
         check(f"{name} Begin is disabled and the hint points at the chips", r["disabled"] and "Choose Male or Female under Sex." in (r["note"] or "") and "a sex" in r["note"], r["note"])
-        check(f"{name} sex heading is they while unset", r["heading"] == "How they carry themselves", r["heading"])
+        check(f"{name} sex heading is Bearing while unset", r["heading"] == "Bearing", r["heading"])
     tap(page, '#part-sex .ms-chip[phx-value-text="male"]')
     page.wait_for_function("!document.getElementById('creation-begin').disabled", timeout=5000)
     time.sleep(0.4)
     if name:
         r = page.evaluate(SEX); report[f"{name}-sex-set"] = r; shot(page, f"{name}-sex-set")
-        check(f"{name} sex is Male, its chips gone, heading he", r["value"] == "Male" and r["chips"] == [] and r["heading"] == "How he carries himself", r)
+        check(f"{name} sex is Male, its chips gone, heading uses the name", r["value"] == "Male" and r["chips"] == [] and r["heading"] == "How Kit Vale carries himself", r)
         check(f"{name} sex no sideways scroll", r["page_w"] <= page.viewport_size["width"], r["page_w"])
         check(f"{name} Begin is enabled once the sex is set", not r["disabled"] and "Only this ends it" in (r["note"] or ""), r["note"])
     return ctx, page

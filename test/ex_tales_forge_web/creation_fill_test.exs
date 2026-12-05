@@ -95,7 +95,7 @@ defmodule TalesForgeWeb.CreationFillTest do
     refute has_element?(view, "#creation-begin[disabled]")
 
     begin_click(view)
-    assert "/play/" <> _ = elem(assert_redirect(view), 0)
+    assert "/play/" <> _ = elem(await_play(view), 0)
     assert Repo.aggregate(GameSession, :count) == 1
     assert requests() == 0
   end
@@ -196,7 +196,7 @@ defmodule TalesForgeWeb.CreationFillTest do
 
     # The fill is shown once: Begin now begins, with the carry blank.
     begin_click(view)
-    assert "/play/" <> _ = elem(assert_redirect(view), 0)
+    assert "/play/" <> _ = elem(await_play(view), 0)
     assert requests() == 1
   end
 
@@ -222,7 +222,7 @@ defmodule TalesForgeWeb.CreationFillTest do
       refute_redirected(view)
 
       begin_click(view)
-      assert "/play/" <> _ = elem(assert_redirect(view), 0)
+      assert "/play/" <> _ = elem(await_play(view), 0)
       assert requests() == 1
     end
 
@@ -244,7 +244,7 @@ defmodule TalesForgeWeb.CreationFillTest do
       assert stored(id).filled_at
 
       begin_click(view)
-      assert "/play/" <> _ = elem(assert_redirect(view), 0)
+      assert "/play/" <> _ = elem(await_play(view), 0)
     end
 
     test "a spend cap is the same", %{conn: conn} do
@@ -264,7 +264,7 @@ defmodule TalesForgeWeb.CreationFillTest do
       assert stored(id).filled_at
 
       begin_click(view)
-      assert "/play/" <> _ = elem(assert_redirect(view), 0)
+      assert "/play/" <> _ = elem(await_play(view), 0)
     end
 
     test "a reply with nothing usable begins at once", %{conn: conn} do
@@ -273,7 +273,7 @@ defmodule TalesForgeWeb.CreationFillTest do
 
       begin_click(view)
 
-      assert "/play/" <> _ = elem(assert_redirect(view), 0)
+      assert "/play/" <> _ = elem(await_play(view), 0)
     end
   end
 
@@ -305,7 +305,7 @@ defmodule TalesForgeWeb.CreationFillTest do
       render_async(view)
       assert %{set_by: :gm} = stored(id).parts["look"]
       begin_click(view)
-      assert "/play/" <> _ = elem(assert_redirect(view), 0)
+      assert "/play/" <> _ = elem(await_play(view), 0)
     end
 
     test "the player changes a part", %{conn: conn} do
@@ -376,7 +376,7 @@ defmodule TalesForgeWeb.CreationFillTest do
 
     view = talk(conn, "/new/tin_valley/" <> id)
     begin_click(view)
-    assert "/play/" <> _ = elem(assert_redirect(view), 0)
+    assert "/play/" <> _ = elem(await_play(view), 0)
     assert requests() == 0
   end
 
@@ -394,7 +394,7 @@ defmodule TalesForgeWeb.CreationFillTest do
 
     view = talk(conn, "/new/tin_valley/" <> id)
     begin_click(view)
-    assert "/play/" <> _ = elem(assert_redirect(view), 0)
+    assert "/play/" <> _ = elem(await_play(view), 0)
     assert requests() == 0
   end
 
@@ -443,7 +443,7 @@ defmodule TalesForgeWeb.CreationFillTest do
 
     view = talk(conn, "/new/tin_valley/" <> id)
     begin_click(view)
-    assert "/play/" <> _ = elem(assert_redirect(view), 0)
+    assert "/play/" <> _ = elem(await_play(view), 0)
     assert requests() == 0
   end
 end

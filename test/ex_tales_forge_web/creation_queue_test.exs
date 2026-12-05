@@ -155,7 +155,7 @@ defmodule TalesForgeWeb.CreationQueueTest do
     # The redirect comes from the async answer, so the view stops on its own.
     Process.flag(:trap_exit, true)
     send(gm, :release)
-    {"/play/" <> _id, _flash} = assert_redirect(view, 2000)
+    {"/play/" <> _id, _flash} = await_play(view)
   end
 
   test "a lost answer is asked again once on mount, and never loops", %{conn: conn} do
