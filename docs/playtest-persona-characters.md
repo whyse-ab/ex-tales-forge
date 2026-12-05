@@ -13,7 +13,7 @@ Until now every playtest bot played the pack's default character, Elara Voss. Wi
 - The seed is fixed per persona, so every run of a persona plays the identical character, including its derived OCEAN, Maslow level, concerns and coins. That keeps runs comparable.
 - The persona's system prompt gets one line saying who it created (name, race, class, concept), because a real player knows that.
 - `Runner.start(..., character: :default)` still plays Elara, for comparison runs.
-- **Provisional:** the picks are derived from [personas](personas.md) and the [creation preferences interviews](character-creation-persona-prefs.md). Revisit them when the answers to the archetype grids in the [founder survey](founder-survey-3.md) (Q10, Q14, Q18, Q22, Q26) arrive.
+- **Provisional:** the picks are derived from [personas](personas.md) and the [creation preferences interviews](character-creation-persona-prefs.md). Revisit them when the answers to the archetype grids in the founder survey (Q10, Q14, Q18, Q22, Q26) arrive.
 
 ## The picks and why
 

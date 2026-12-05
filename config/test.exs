@@ -54,10 +54,6 @@ config :ex_tales_forge, :x_req_options, plug: {Req.Test, TalesForge.PlayerAuth.X
 config :ex_tales_forge, :reviewer_access, code: nil, until: nil
 config :ex_tales_forge, :reviewer_failure_delay_ms, 0
 
-# Survey definitions: GitHub HTTP goes to Req.Test stubs; without a token the
-# snapshot in priv/surveys is used.
-config :ex_tales_forge, :survey_req_options, plug: {Req.Test, TalesForge.Survey.Source}
-
 # LLM HTTP goes to Req.Test stubs (tests that switch LLM_PROVIDER away from mock).
 config :ex_tales_forge, :llm_req_options, plug: {Req.Test, TalesForge.LLM}
 

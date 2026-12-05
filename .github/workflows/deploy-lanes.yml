@@ -15,7 +15,7 @@
 # picks the lane and writes it to the run summary):
 #   admin   This merge, and everything production would get (the files changed
 #           since the tag deployed/production), are all on the [admin] list
-#           (surveys, costs, playtest admin, /team). "Production (admin lane)"
+#           (costs, playtest admin, /team). "Production (admin lane)"
 #           calls deploy-production.yml, which runs the same "Verify commit"
 #           job and deploys only while the commit is still the tip of main.
 #           No Gentry/batch gate, no prod OK.

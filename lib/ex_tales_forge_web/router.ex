@@ -40,8 +40,8 @@ defmodule TalesForgeWeb.Router do
     plug :put_secure_browser_headers
   end
 
-  # The default for every page: pages that live on the other app (surveys on
-  # production, playtest runs on playtest; TalesForge.AppRole) redirect there,
+  # The default for every page: pages that live on the other app (playtest
+  # runs on playtest; TalesForge.AppRole) redirect there,
   # then a signed-in GitHub team member, otherwise a redirect to the sign-in
   # card (/admin/login for /admin/*, /sign-in for the rest). LiveViews are also checked on mount (the
   # live_sessions below plus `TalesForgeWeb.LiveAuth` in every `:live_view`), so
@@ -141,21 +141,13 @@ defmodule TalesForgeWeb.Router do
     end
 
     # Pages that live on one app only (TalesForge.AppRole): playtest runs on
-    # playtest; surveys, decisions and docs on production. Their own live_sessions, so navigating to
+    # playtest; decisions and docs on Workflow. Their own live_sessions, so navigating to
     # them is a full page load through the :browser pipeline, where HomeApp
     # sends them to the other app when they don't live here.
     live_session :admin_playtest,
       on_mount: [{TalesForgeWeb.AssignPageTitle, :compose}, {Hooks, :require_team_member}] do
       live "/play/runs", PlaytestLive.Index, :index
       live "/play/runs/:id", PlaytestLive.Show, :show
-    end
-
-    live_session :admin_surveys,
-      on_mount: [{TalesForgeWeb.AssignPageTitle, :compose}, {Hooks, :require_team_member}] do
-      live "/founders/survey", SurveyLive.Show, :current
-      live "/founders/surveys", SurveyLive.Index, :index
-      live "/founders/surveys/:id", SurveyLive.Show, :show
-      live "/founders/surveys/:id/results", SurveyLive.Results, :index
     end
   end
 
@@ -205,10 +197,6 @@ defmodule TalesForgeWeb.Router do
     # static_paths; every page and asset needs a signed-in team member.
     get "/team/presentation", TeamPresentationController, :show
     get "/team/presentation/*path", TeamPresentationController, :show
-
-    # Founder survey result downloads (team members only, like every page).
-    get "/founders/surveys/:id/results.csv", SurveyExportController, :csv
-    get "/founders/surveys/:id/results.md", SurveyExportController, :markdown
   end
 
   # Machine-to-machine: production's costs page reads playtest's aggregated

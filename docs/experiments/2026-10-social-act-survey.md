@@ -16,10 +16,10 @@ Fredrik sets the pass bar below **before** any Jev run.
 
 | | |
 | --- | --- |
-| Definition (source of truth) | [`founder-survey-5-social.json`](../founder-survey-5-social.json) |
-| Readable copy | [`founder-survey-5-social.md`](../founder-survey-5-social.md) |
-| Builder | [`scripts/survey-social/`](../scripts/survey-social/) (`items_spec.py`, `extract_real.py`, `build_survey.py`) |
-| Line origins | [`scripts/survey-social/mapping.json`](../scripts/survey-social/mapping.json), and `origin` / `source` on each section of the JSON |
+| Definition (source of truth) | `founder-survey-5-social.json` |
+| Readable copy | `founder-survey-5-social.md` |
+| Builder | `scripts/survey-social/` (`items_spec.py`, `extract_real.py`, `build_survey.py`) |
+| Line origins | `scripts/survey-social/mapping.json`, and `origin` / `source` on each section of the JSON |
 | Page (production) | `/admin/founders/surveys/founder-survey-5-social`, and a tab on `/admin/founders/survey` |
 
 It uses the founder-survey mechanism without changes (the same as founder
@@ -65,7 +65,7 @@ characters), and the line.
 
 **Real (24):** player lines from the 2026-10-18 playtest sessions. Production
 had no turns on 2026-10-18 (Europe/Stockholm), so all real lines come from
-playtest. The query is [`real_turns.sql`](../scripts/survey-social/real_turns.sql).
+playtest. The query is `real_turns.sql`.
 It ran inside `BEGIN TRANSACTION READ ONLY … ROLLBACK` on
 `tales-forge-playtest-db-wa`. The same check ran on `tales-forge-db-wa`.
 

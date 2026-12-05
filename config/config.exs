@@ -99,9 +99,9 @@ config :ex_tales_forge, TalesForge.Game.Progression,
 # data, and sessions already in them keep playing. Add an id here to offer it.
 config :ex_tales_forge, TalesForge.Game.Adventures, offered: ["tin_valley"]
 
-# Each thing lives in one place (TalesForge.AppRole): founder surveys only on
-# production, playtest runs only on playtest; each app redirects and links to
-# the other. The role comes from FLY_APP_NAME; these are the apps' base URLs.
+# Each thing lives in one place (TalesForge.AppRole): playtest runs only on
+# playtest; each app redirects and links to the other. The role comes from
+# FLY_APP_NAME; these are the apps' base URLs.
 config :ex_tales_forge, TalesForge.AppRole,
   production_url: "https://tales-forge.fly.dev",
   playtest_url: "https://tales-forge-playtest.fly.dev"

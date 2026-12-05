@@ -1,5 +1,5 @@
 defmodule TalesForge.Markdown do
-  @moduledoc "Renders Markdown to safe HTML for the survey and playtest pages."
+  @moduledoc "Renders Markdown to safe HTML for the playtest pages."
 
   # The importer already splits YAML front matter off before storing bodies;
   # this is a safety net so a body that still carries it never renders it.
