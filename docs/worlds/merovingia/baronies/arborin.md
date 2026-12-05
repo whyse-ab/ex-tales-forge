@@ -32,7 +32,7 @@ Baron Eldric Fontaine stands among living giants, steady as the oldest root. His
 
 <!-- TRUTH: ABSOLUTE -->
 - Living forest defenses that regenerate
-- Awakened by Aurelian druidic ruins
+- Old Aurelian woodland ruins in the groves
 - Spring water that eases fever and tiredness, useful on a march, not a cure for the dying
 - Symbiotic relationship with the land
 

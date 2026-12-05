@@ -18,7 +18,7 @@ Baroness Mira Laurent moves through echoing halls with the grace of a blade bein
 | **Region** | Central rugged highlands |
 | **Ruler** | Baroness Mira Laurent |
 | **Capital** | Stonehaven |
-| **Specialty** | Stone construction, rune magic |
+| **Specialty** | Stone construction, old rune-cut works |
 | **Non-Human Ties** | Dwarven spouse, halfling laborers |
 
 ## Resources
@@ -33,7 +33,7 @@ Baroness Mira Laurent moves through echoing halls with the grace of a blade bein
 <!-- TRUTH: ABSOLUTE -->
 - Impregnable rock citadels
 - Rune-cut works that still answer, sometimes, when the inscriptions are intact
-- Earth golem guardians
+- Stone figures in the quarries, said to walk; none have moved in living memory
 - Self-sufficient mountain economy
 
 ## Weaknesses

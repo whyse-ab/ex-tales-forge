@@ -5,7 +5,7 @@
 ## Atmosphere
 
 <!-- TRUTH: PERSPECTIVE | holder: Visitors and residents -->
-Southwestern hills glow golden under a kinder sun. Vineyards march in perfect rows; crystal lakes mirror skies so blue they hurt the eyes. Pristine Aurelian amphitheaters stand open to the air, their stages sometimes visited by spectral actors who play scenes no living audience remembers.
+Southwestern hills glow golden under a kinder sun. Vineyards march in perfect rows; crystal lakes mirror skies so blue they hurt the eyes. Pristine Aurelian amphitheaters stand open to the air; visitors say their stages are sometimes taken by actors no living audience remembers.
 
 <!-- TRUTH: PERSPECTIVE | holder: Court observers -->
 Baron Alain de Lumière rides at the head of knights whose armor catches light like liquid silver. Elven scholars in seclusion fill his library with dangerous beauty. He cannot abide orc filth spreading across clean land. Sylvaine shares his love of light and learning; Vallombre he considers dangerous for every poisoned rumor that darkens his court.
@@ -49,7 +49,7 @@ Baron Alain de Lumière rides at the head of knights whose armor catches light l
 Sunny southwestern hills featuring:
 - **Golden fields** of grain and grapes
 - **Crystal lakes** reflecting pure light
-- **Pristine Aurelian amphitheater ruins** hosting spectral plays
+- **Pristine Aurelian amphitheater ruins** — visitors speak of plays no living audience remembers
 - **Marble quarries** for construction
 
 ## Capital: Radiance
@@ -85,7 +85,7 @@ A gleaming city characterized by:
 
 <!-- TRUTH: PERSPECTIVE | holder: Those who know him -->
 - Orc barbarism tainting lands
-- Shadow magic and deception
+- Vallombre's spies, and a reputation for shadow
 - Dishonorable tactics
 
 ### Alliances

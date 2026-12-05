@@ -49,7 +49,7 @@ Baron Thrain Leclerc strides through smoke and sparks, face blackened, heart bea
 Eastern hilly badlands featuring:
 - **Deep mines** extending into dwarven territory
 - **Volcanic vents** providing natural forges
-- **Collapsed Aurelian coliseum ruins** echoing with spectral gladiators
+- **Collapsed Aurelian coliseum ruins** — people say they still echo with gladiators
 - **Barren hills** rich in mineral deposits
 
 ## Capital: Forgehold

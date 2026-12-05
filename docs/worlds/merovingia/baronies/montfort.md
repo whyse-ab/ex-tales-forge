@@ -26,7 +26,7 @@ Baron Garrick Beaumont laughs easily, cheeks flushed from wine and deals done in
 <!-- TRUTH: ABSOLUTE -->
 - **Fertile Farmlands** - The breadbasket of Merovingia
 - **Livestock** - Bred with halfling techniques from burrowed enclaves
-- **Earth-Elemental Gems** - Excavated from ancient forum ruins
+- **Earth gems** - excavated from ancient forum ruins
 
 ## Strengths
 
@@ -48,7 +48,7 @@ Baron Garrick Beaumont laughs easily, cheeks flushed from wine and deals done in
 <!-- TRUTH: ABSOLUTE -->
 Central rolling plains featuring:
 - **Halfling burrow entrances** (secluded by human decree)
-- **Vine-covered Aurelian forum ruins** hiding enchanted vaults
+- **Vine-covered Aurelian forum ruins** hiding old vaults, their locks still working, or so the stories say
 - **Vast grain fields** stretching to the horizon
 - **Market crossroads** where trade routes converge
 

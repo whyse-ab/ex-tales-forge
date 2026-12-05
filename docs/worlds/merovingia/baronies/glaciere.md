@@ -24,7 +24,7 @@ Baroness Isolde Blanc walks the ice in furs white as bone, her mind colder than 
 ## Resources
 
 <!-- TRUTH: ABSOLUTE -->
-- **Ice Crystals** - For preservation spells from Aurelian freezer vaults
+- **Ice Crystals** - from Aurelian freezer vaults, used for preservation
 - **Frost Troll Alliances** - Secluded giant kin
 - **Fur Trades** - Premium cold-weather goods
 
@@ -58,8 +58,8 @@ Northeastern frozen tundras featuring:
 An icy palace characterized by:
 - Carved from glaciers atop buried empire outposts
 - Crystalline towers refracting light
-- Heated interior chambers using ancient magic
-- Ice sculptures that never melt
+- Heated interior chambers, still running off the old vault-works
+- Ice sculptures kept by the freezer-vaults, said never to melt
 
 ## Ruler: Baroness Isolde Blanc
 
@@ -80,7 +80,7 @@ An icy palace characterized by:
 
 <!-- TRUTH: PERSPECTIVE | holder: Close associates -->
 - Long-term planning and patience
-- Ice magic and preservation arts
+- Ice vaults and preservation arts
 - Frost troll wisdom and strength
 
 ### Dislikes

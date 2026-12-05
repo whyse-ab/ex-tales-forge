@@ -46,10 +46,10 @@ Baroness Lirael Duval moves among the trees like smoke, her illusions so perfect
 ## Geography
 
 <!-- TRUTH: ABSOLUTE -->
-Dense, enchanted woodlands featuring:
+Dense woodlands, older than the baronies, featuring:
 - **Misty rivers** winding through ancient groves
 - **Hidden glades** where elves maintain seclusion
-- **Overgrown Aurelian aqueduct ruins** channeling magical springs
+- **Overgrown Aurelian aqueduct ruins** channeling old springs, the water faintly bright
 - **Bioluminescent paths** marking safe travel routes
 
 ## Capital: Eldertree
@@ -58,7 +58,7 @@ Dense, enchanted woodlands featuring:
 A fortified human settlement characterized by:
 - Proximity to massive, glowing oaks where secluded elves dwell
 - Wooden palisades enhanced with living vines
-- Markets trading in herbs, timber, and enchanted goods
+- Markets trading in herbs, timber, and goods said to be enchanted
 - Druidic circles where wood-craft and old rites are taught
 
 ## Ruler: Baroness Lirael Duval
