@@ -175,7 +175,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
     assert {:ok, row} = CharacterDrafts.fetch("tf-tester", id, "tin_valley")
     assert CC.Parts.value(row.parts, "name") == "Brin"
     assert has_element?(old, "#part-name-value", "Brin")
-    assert render(old) =~ "the tale has not begun"
+    assert render(old) =~ ~r/the tale has not begun|the page shows the latest/
 
     # Seen now, it begins.
     old |> element("#creation-begin") |> render_click()

@@ -16,6 +16,8 @@ defmodule TalesForge.CharacterCreation.Checks do
 
   defp name(%Context{draft: draft}), do: draft.name == "" && {:name, "type a name"}
 
+  # A stored draft whose model is "from_text" (the deleted description model)
+  # is no longer budget-checked: only "point_buy" is.
   defp budget(%Context{draft: draft, points_spent: spent} = ctx) do
     {budget, _lo, _hi} = Context.point_buy(ctx)
 

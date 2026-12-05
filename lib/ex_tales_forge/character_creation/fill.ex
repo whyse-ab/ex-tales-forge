@@ -8,8 +8,10 @@ defmodule TalesForge.CharacterCreation.Fill do
   (`TalesForge.CharacterCreation.Fill.Adapter`).
 
   * **What is blank** (`blanks/1`): the pronouns, look, carry and paragraph
-    with no part at all. A part with a value, whoever set it, is never sent
-    and never touched. The name, people, calling and past are not filled
+    with no part at all, and that the player has not cleared or declined. A
+    part with a value, whoever set it, is never sent and never touched. A
+    key the player cleared (a blank save) or that has a declined entry is
+    left blank: the fill never writes it back. The name, people, calling and past are not filled
     (Begin still needs them), and the stats, skills and OCEAN are never the
     GM's here: they stay the Elixir defaults (`TalesForge.CharacterCreation.Derive`).
     Pronouns the player wrote in a line were read already
@@ -25,6 +27,7 @@ defmodule TalesForge.CharacterCreation.Fill do
 
   alias TalesForge.CharacterCreation.Conversation.Prompt.Recent
   alias TalesForge.CharacterCreation.{Cues, Declined, Draft, Parts, Pronouns, Proposal}
+  alias TalesForge.CharacterCreation.Fill.Blanks
   alias TalesForge.Game.WorldCanon
 
   @keys ~w(pronouns look carry paragraph)
@@ -47,9 +50,12 @@ defmodule TalesForge.CharacterCreation.Fill do
   @spec keys() :: [String.t()]
   def keys, do: @keys
 
-  @doc "The fillable part keys of `draft` that have no part."
+  @doc """
+  The fillable part keys of `draft` that have no part, were not cleared by
+  the player and have no declined entry.
+  """
   @spec blanks(Draft.t()) :: [String.t()]
-  def blanks(%Draft{parts: parts}), do: Enum.reject(@keys, &Map.has_key?(parts, &1))
+  def blanks(%Draft{} = draft), do: Blanks.keys(draft, @keys)
 
   @doc "True when the tale can begin and there is something to fill."
   @spec needed?(Draft.t()) :: boolean()

@@ -25,8 +25,8 @@ defmodule TalesForgeWeb.CreationLive.Queue do
   alias TalesForgeWeb.CreationLive.Queue.Merge
 
   @doc """
-  The GM's `answered` draft with what changed on the page while it was
-  thinking (`TalesForgeWeb.CreationLive.Queue.Merge`). `opts` is either
+  The player's current draft with the GM's talk and parts merged in
+  (`TalesForgeWeb.CreationLive.Queue.Merge`). `opts` is either
   the turn count the GM was asked about, or a map with that count as
   `:from` and, when the player may have cleared a part, `:asked_parts`.
   """

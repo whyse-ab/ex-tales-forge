@@ -41,6 +41,11 @@ defmodule TalesForge.CharacterCreation.Draft do
     (`TalesForge.CharacterCreation.Declined`): never written or offered again.
   * `reasked` is the player turn whose lost GM answer was asked again once
     (`TalesForgeWeb.CreationLive.Queue`), so a reconnect cannot loop.
+  * `cleared` is the fillable parts the player deliberately cleared (a blank
+    save). The fill on Begin does not write them again
+    (`TalesForge.CharacterCreation.Fill`).
+  * `filled_at` is the stamp of the fill on Begin once it has been shown (or
+    failed, or filled nothing). A reload does not fill again.
   """
 
   @enforce_keys [:adventure_id, :seed_key]
@@ -63,7 +68,9 @@ defmodule TalesForge.CharacterCreation.Draft do
             adjustments: %TalesForge.CharacterCreation.Adjustments.Net{},
             parts: %{},
             declined: %{},
-            reasked: nil
+            reasked: nil,
+            cleared: [],
+            filled_at: nil
 
   @type t :: %__MODULE__{
           adventure_id: String.t(),
@@ -85,6 +92,8 @@ defmodule TalesForge.CharacterCreation.Draft do
           adjustments: TalesForge.CharacterCreation.Adjustments.t(),
           parts: TalesForge.CharacterCreation.Parts.t(),
           declined: TalesForge.CharacterCreation.Declined.t(),
-          reasked: non_neg_integer() | nil
+          reasked: non_neg_integer() | nil,
+          cleared: [String.t()],
+          filled_at: DateTime.t() | nil
         }
 end

@@ -11,11 +11,14 @@ defmodule TalesForge.CharacterCreation.Declined do
   drops a GM write of a declined value, writes the parts through
   `TalesForge.CharacterCreation.Parts.put_all/3`, and notes each GM value
   a player write replaced or cleared (a GM write that changes its own
-  value declines nothing). The last #{@keep} per part are kept.
+  value declines nothing). A player's blank save is also kept on
+  `Draft.cleared`, so the fill on Begin does not write that part back.
+  The last #{@keep} per part are kept.
   Comparison ignores case, surrounding whitespace and trailing punctuation.
   """
 
   alias TalesForge.CharacterCreation.Conversation.PageText
+  alias TalesForge.CharacterCreation.Declined.Cleared
   alias TalesForge.CharacterCreation.{Draft, Parts}
 
   @type t :: %{optional(String.t()) => [String.t()]}
@@ -33,7 +36,11 @@ defmodule TalesForge.CharacterCreation.Declined do
 
       _player ->
         parts = Parts.put_all(draft.parts, writes, stamp)
-        %{draft | parts: parts, declined: note(declined, draft.parts, parts)}
+
+        Cleared.note(
+          %{draft | parts: parts, declined: note(declined, draft.parts, parts)},
+          writes
+        )
     end
   end
 

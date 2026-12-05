@@ -196,7 +196,7 @@ defmodule TalesForge.CreationFillLLMTest do
       note = List.last(rest)
       assert note.role == "user"
       assert note.content =~ "Table note (from the game, not the player)"
-      assert note.content =~ "Write these parts, and only these: pronouns, carry, paragraph."
+      assert note.content =~ "Write these parts, and only these: pronouns, paragraph."
       assert note.content =~ ~s|Declined by the player (never send these again): carry "Wary"|
       assert note.content =~ ~s(appearance "A scar.")
 

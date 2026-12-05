@@ -2,6 +2,12 @@ defmodule TalesForgeWeb.CreationLive.Queue.Merge do
   @moduledoc """
   The merge of a GM answer with what the player changed while it was
   thinking (`TalesForgeWeb.CreationLive.Queue.merge/3`).
+
+  The result starts from `current` (the player's page). Only GM-owned
+  fields are copied over: `parts` through the guard below, and the talk
+  (`conversation`: the GM line and its turns, then any waiting player
+  lines). Every other `Draft` field, including ones added later, stays
+  the player's.
   """
 
   alias TalesForge.CharacterCreation.{Declined, Draft, Parts}
@@ -14,33 +20,25 @@ defmodule TalesForgeWeb.CreationLive.Queue.Merge do
         }
 
   @doc """
-  The GM's `answered` draft with the waiting lines after the first `from`,
-  the player's parts and tweaks, and `current.declined`. GM parts whose
-  value is declined are dropped. A part present in `asked_parts` (the
-  parts when the GM was asked) and missing from `current` was cleared
-  while the GM was thinking, and stays clear even if the answer fills a
-  new value.
+  `current` with the GM's talk and parts merged in. Waiting lines after
+  the first `from` go after the answer. GM parts whose value is declined
+  are dropped. A part present in `asked_parts` (the parts when the GM was
+  asked) and missing from `current` was cleared while the GM was thinking,
+  and stays clear even if the answer fills a new value.
   """
   @spec run(opts()) :: {Draft.t(), non_neg_integer()}
   def run(%{answered: answered, current: current, from: from} = opts) do
     {talk, lines} = talk(answered.conversation, current.conversation, from)
-    declined = current.declined || %{}
 
     parts =
       parts(%{
         answered: answered.parts,
         current: current.parts,
-        declined: declined,
+        declined: current.declined || %{},
         asked: opts[:asked_parts] || %{}
       })
 
-    {%{
-       answered
-       | conversation: talk,
-         parts: parts,
-         declined: declined,
-         adjustments: current.adjustments
-     }, lines}
+    {%{current | conversation: talk, parts: parts}, lines}
   end
 
   defp talk(answered, current, from) do
