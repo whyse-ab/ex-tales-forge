@@ -1,163 +1,78 @@
-# ex-tales-forge
+# Tales Forge
 
-A few friends and I have been building a text-first RPG on Elixir. Phoenix for the table, one OTP process per live session, Postgres for the save, Oban for the slow thinking.
+**A fantasy world that keeps moving while you decide.**
 
-## Stack
+Tales Forge is a role-playing game with an AI game master. You type what your character does, in your own words. Game code works out what you meant, checks it against the world (what you carry, who is nearby, where you stand), books the result, and only then lets the game master narrate it. The people in the world have personalities of their own, so a trade, a lie or a threat lands differently with an innkeeper than with a smith.
 
-| Layer | Technology |
-|-------|------------|
-| UI | Phoenix LiveView |
-| Game runtime | Plain OTP (one `World.Instance` GenServer per active session) |
-| Database | PostgreSQL + Ecto |
-| Background jobs | Oban |
-| LLM | xAI Grok (Tier 1 intent + Tier 2 GM) |
-| Images (planned) | Tigris on Fly.io |
-| Deploy | Fly.io (`tales-forge`, `tales-forge-playtest`) |
+The game is early — a hobby project by Fredrik Pahlén at [Whyse AB](https://github.com/whyse-ab), Stockholm, and still changing. Play it at <https://tales-forge.fly.dev>. To play, sign in with X. New players may be placed on a waitlist.
 
-## Prerequisites
+## How it uses Grok
 
-- Elixir 1.18+ (OTP 27)
-- PostgreSQL 16+ (local default: `postgres` / `postgres`)
-- Node.js (for asset bundling)
+What the code does today (`config/config.exs`, `lib/ex_tales_forge/config.ex`, `lib/ex_tales_forge/llm.ex`):
 
-## Local setup
+- **The game master is xAI Grok.** `TalesForge.LLM.complete_turn/1` (from `TalesForge.Game.Turn.Gm`) narrates each turn and streams the text as it arrives. Character creation also calls Grok (`complete_creation_gm`, `complete_creation_fill`).
+- **Default model: `grok-4.20-0309-non-reasoning`** (`TalesForge.Config.default_xai_model/0`). Set `XAI_MODEL` to change it. If you set a reasoning model, the code logs a warning and uses the default for turns (`TalesForge.LLM.effective_xai_model/0`), because reasoning models are too slow for live play. `TIER1_MODEL` and `TIER2_MODEL` can override the model per tier; when they are unset, both use this xAI model. Turn narration and character-creation calls use tier 2.
+- **Portraits on the site were made with Grok Imagine.** They are static images (the front-door faces live under `priv/static/images/front-door/`). The running game does not call an image API.
+- **Spend is tracked** per call in an `ai_calls` table. In production the caps default to $1 per tale and $10 per day (`AI_CAP_SESSION_USD`, `AI_CAP_DAY_USD`).
+- **Without `XAI_API_KEY`** the game falls back to a mock narrator, so you can run it locally at no cost.
 
-### 1. Environment file
+Reading what the player meant is done by **Jev**, a small model from TypeSafe (Hex package `jev`, model `jev-1.13.0`). It runs before the game master. The switch `INTENT_JEV` is on by default when unset (`TalesForge.IntentJev.Switch`). A read at or above 0.70 plays; a read below 0.45 may make the game ask a question (`INTENT_ACT_MIN_CONFIDENCE`, `INTENT_ASK_BELOW_CONFIDENCE`). The call's timeout is 1,500 ms by default (`INTENT_JEV_TIMEOUT_MS`). On a timeout, a missing key or an error, an Elixir reader takes over.
 
-Secrets live in `.env` at the project root. This file is gitignored — only `.env.example` is committed.
+## One turn
+
+```mermaid
+flowchart LR
+  P[Player line] --> J["Intent: TalesForge.IntentJev"]
+  J --> Q["Oban job<br/>TalesForge.Workers.ProcessTurn"]
+  Q --> TP["TurnProcessor.run/3"]
+  TP --> A["Turn.Premise.check"]
+  A --> B["Turn.Mechanics.apply"]
+  B --> C["Turn.Reactions.react"]
+  C --> D["Turn.Place.settle<br/>Turn.Notice.select"]
+  D --> E["Turn.Prompt.build"]
+  E --> F["Turn.Gm.narrate<br/>Grok, streamed"]
+  F --> G["Turn.Outcome.persist"]
+```
+
+Every stage takes a `%Turn{}` and returns a `%Turn{}`. The core is plain data in and out; Jev, the Grok call and the save sit at the edges. See [docs/architecture.md](docs/architecture.md) and [docs/design-turn-pipeline.md](docs/design-turn-pipeline.md).
+
+## Principles
+
+Easy To Change (ETC) is the engineering north star: a pure core, with effects at the edges. The full list is in [docs/principles.md](docs/principles.md).
+
+The stack is Elixir 1.18 on OTP 27, Phoenix 1.8 and LiveView 1.2, PostgreSQL, and Oban. One `TalesForge.World.Instance` process runs per live game.
+
+## Run it locally
+
+Prerequisites: Elixir 1.18 / OTP 27 and a local PostgreSQL. `.mise.toml` pins Elixir `1.18.4-otp-27` and Postgres `18.6`.
 
 ```bash
-cd ex-tales-forge
-cp .env.example .env
+git clone https://github.com/whyse-ab/ex-tales-forge.git && cd ex-tales-forge
+cp .env.example .env        # then edit .env
+mix setup                   # deps, database, assets
+mix dev.check               # checks the database and the key
+mix phx.server              # http://localhost:4000
 ```
 
-Edit `.env` and add your xAI API key:
+The app loads `.env` in development (`config/runtime.exs`). You do not need to export the variables by hand.
 
-```
-XAI_API_KEY=xai-your-key-here
-```
+Environment variable **names** (see `.env.example` and `config/runtime.exs`; never commit values):
 
-The app loads `.env` automatically in development via `config/runtime.exs`. You do not need to `export` variables manually.
+- Game master: `XAI_API_KEY` (optional; without it you get the mock narrator), `XAI_MODEL`, `LLM_PROVIDER`
+- Intent reading (optional): `TYPESAFE_INTENT_API_KEY`, `INTENT_JEV` (`on` / `off`)
+- Database: `DATABASE_URL` (optional; the default is in `config/dev.exs`)
+- Player sign-in: `X_OAUTH_CLIENT_ID`, `X_OAUTH_CLIENT_SECRET` (the X app callback is `/auth/x/callback`)
+- Admin sign-in: `GITHUB_OAUTH_CLIENT_ID`, `GITHUB_OAUTH_CLIENT_SECRET`, `ADMIN_GITHUB_TEAM`, `GITHUB_DOCS_TOKEN`
+- Spend caps (optional; production has defaults): `AI_CAP_SESSION_USD`, `AI_CAP_DAY_USD`
 
-### 2. Database
+The front door is public at `/`. Playing locally needs Sign in with X configured.
 
-Start PostgreSQL if it is not already running:
+Run the checks CI runs with `mix precommit`.
 
-```bash
-brew services start postgresql@16
-```
+## License
 
-Create the database and run migrations:
+Tales Forge is free software under the [GNU Affero General Public License v3.0](LICENSE) (AGPL-3.0-only). If you run a modified copy as a network service, you must offer its source to the people who use it.
 
-```bash
-mix setup
-```
+Copyright (C) 2026 Whyse AB.
 
-To use a non-default connection string, uncomment `DATABASE_URL` in `.env`:
-
-```
-DATABASE_URL=ecto://postgres:postgres@localhost/ex_tales_forge_dev
-```
-
-### 3. Verify
-
-```bash
-mix dev.check
-```
-
-You should see PostgreSQL connected and your API key masked (e.g. `xai-...abcd`). If the key is missing, the game falls back to mock GM narration.
-
-## Run
-
-```bash
-mix phx.server
-```
-
-Open http://localhost:4000
-
-1. Click **Start new session**
-2. Type an action on the play screen
-
-With `XAI_API_KEY` set, the play header shows `GM source: api` after your first turn. Without it, you will see `GM source: mock`.
-
-Default model is fast non-reasoning Grok (`grok-4.20-0309-non-reasoning`). Verify turn latency with `mix e2e.smoke` (3s budget per turn).
-
-## Admin console
-
-Every page (play and admin) needs "Sign in with GitHub" as an active member of the
-`ADMIN_GITHUB_TEAM` GitHub team (`whyse-ab/tales-forge`); there is no other login and no
-separate admin check. Locally, set in `.env` a GitHub OAuth app with callback
-`http://localhost:4000/admin/auth/github/callback`, the team, and a token that can read the
-org's members:
-
-```
-GITHUB_OAUTH_CLIENT_ID=...
-GITHUB_OAUTH_CLIENT_SECRET=...
-ADMIN_GITHUB_TEAM=whyse-ab/tales-forge
-GITHUB_DOCS_TOKEN=...
-```
-
-Then open http://localhost:4000/ (you are sent to `/admin/login`). See `docs/DEPLOY-FLY.md`.
-
-The team tools (the founders' page `/team`, the idea board, the team chat,
-the decision queue and the docs viewer) are in the Workflow app
-(`whyse-ab/workflow`, https://whyse-workflow.fly.dev). For 30 days after the
-cutover, this app redirects the old paths there (307,
-`TalesForgeWeb.WorkflowRedirectController`). This app sends work-log turn
-events to Workflow (`TalesForge.WorkflowClient.Http`, `WORKFLOW_API_TOKEN`) and
-serves `GET /internal/product/*` to it (`PRODUCT_APP_API_TOKEN`).
-
-From the admin UI you can:
-
-- **Decision queue** and **shared docs** (from `docs/` in this repo)
-- List and delete game sessions; edit `world_state` JSON
-- Inspect and edit per-session NPC runtime state (stock, mood, memories)
-- Browse turn history (read-only)
-- Edit session fields and NPC disposition (Ecto changeset forms); JSON editors for complex state like `world_state`
-- View the authored NPC definitions in `priv/npcs` (read-only; edit the files in git)
-- Open LiveDashboard at `/admin/oban` for Oban/telemetry
-
-See [docs/DEPLOY-FLY.md](docs/DEPLOY-FLY.md) for Fly.io deploy steps.
-
-## Project layout
-
-```
-lib/
-  ex_tales_forge/
-    world/           # World.Instance: one process per active session
-    actions/npc/     # NPC signal handlers (turn events in, Intentions out)
-    game/            # Pure game logic (mechanics, inventory)
-    schemas/         # Ecto schemas (runtime persistence)
-    game_sessions.ex # Session create, submit, Oban enqueue
-  ex_tales_forge_web/
-    live/            # HomeLive, PlayLive
-priv/
-  rules/             # Markdown rulebook (the GM's rules)
-  prompts/           # LLM system prompts
-  adventures/        # Adventure packs (places, NPCs, per-pack rules)
-```
-
-Who it is for: [PRODUCT.md](PRODUCT.md) (Hawk, Paul, Lotta, Lars — not Ronny). How it runs: [docs/architecture.md](docs/architecture.md). Three slides if we have to explain it at ElixirConf: [docs/elixirconf-2027/README.md](https://github.com/whyse-ab/ex-tales-forge/tree/main/docs/elixirconf-2027).
-
-## Phase status
-
-- [x] Phase 0: Phoenix + Jido + LiveView play loop with mock GM
-- [x] Phase 1: Two-tier LLM pipeline + server mechanics (mock GM when no API key)
-- [x] Phase 2: pack files for authored content + admin surfaces. (Ash was used here at first and removed on 2026-10-07; admin and play are plain Ecto.)
-- [ ] Phase 3: NPC agents + world clock
-
-## Development
-
-See [AGENTS.md](AGENTS.md) for git workflow, Elixir idioms, LLM conventions, and troubleshooting.
-
-- Work on feature branches — never commit directly to `main`
-- Run `mix format` while coding; run `mix precommit` before opening a PR
-- `mix quality` runs format check + Credo on `lib/`
-- After gameplay changes, smoke-test with `/play_test` (the skill is in `whyse-ab/team:tales-forge/.grok/skills/play-test/SKILL.md`)
-- Code health per merge to main: [docs/health/trend.svg](https://github.com/whyse-ab/ex-tales-forge/blob/main/docs/health/trend.svg) (data in [docs/health/history.csv](https://github.com/whyse-ab/ex-tales-forge/blob/main/docs/health/history.csv), ratchet in [docs/health/README.md](https://github.com/whyse-ab/ex-tales-forge/blob/main/docs/health/README.md))
-
-## Tests
-
-```bash
-mix test
-```
+Third-party data notices, including the wordfreq English frequencies (CC BY-SA 4.0) used for skill synonym sets, are in [NOTICE](NOTICE). See also [docs/credits.md](docs/credits.md).
