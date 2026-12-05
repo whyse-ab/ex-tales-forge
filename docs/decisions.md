@@ -18,7 +18,7 @@ Ideas we may pick up later, not yet decided, live in [Future ideas](future-ideas
 - **Decision (Fredrik, 2026-12-05 09:38 Europe/Stockholm, through Case; Case's picks Q1 A, Q2, Q3 A and Q4 A of the Sex plan):** the Pronouns part is replaced by a **Sex** part, male or female and nothing else, and no pronouns are kept. Players can otherwise look and play however they like. Only the player sets it, by a self-description in a line ("a young man", "a woman", "my name is Brin, she/her"; a bare he or she does not) or by the Male and Female chips. The GM and the fill on Begin never pick it. It is required to begin: the Begin hint points at the chips, so a new character never starts unset. The text says he or she from it. The own-words path and the they/them chip are deleted.
 - **Old data, no migration:** the stored key is now `sex`, and `pronouns` is mapped on read by one mapper (`CharacterCreation.Sex.map/1`: he/him is male, she/her is female, anything else is not set), for drafts and for `characters.definition`. Rows are not rewritten. Legacy only: a character that maps to unset keeps playing with no forced pick, and the GM uses their name.
 - **Why:** the three-chip and own-words Pronouns part was more than the game needs, and a wrong inferred pronoun showed on the page as "your words". Two values the player sets (and the GM can't) is simple to explain and to test.
-- **Details:** `docs/character-creation-v2-tech-note.md`, `docs/call-types.md`; the PR that adds it.
+- **Details:** [PR #761](https://github.com/whyse-ab/ex-tales-forge/pull/761); `docs/character-creation-v2-tech-note.md`, `docs/call-types.md`
 
 ## 2026-12-04: Begin fills the blank text parts once, and shows them
 
