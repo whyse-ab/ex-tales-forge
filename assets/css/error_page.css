@@ -1,0 +1,79 @@
+/* Branded 404 and 500 pages (Slick's notfound mock, house style). A parchment
+   card in the room, one heading, one way out. Every rule starts with
+   .ui-manuscript. The page forces data-theme="dark" so it matches the mock
+   even when the browser prefers light. */
+.ui-manuscript.ms-error,
+.ui-manuscript .ms-error {
+  min-height: 100dvh;
+  margin: 0;
+  display: grid;
+  place-items: center;
+  padding: 1.25rem;
+  background-color: #0c0f14;
+  background-image: var(--ms-room);
+  color: var(--ms-room-ink);
+  font-family: var(--ms-font-body);
+  font-size: var(--ms-body-size);
+  line-height: 1.55;
+}
+
+.ui-manuscript .ms-error-card {
+  width: 100%;
+  max-width: 28rem;
+  padding: 2.5rem 2rem;
+  text-align: center;
+  background-color: var(--ms-vellum);
+  background-image: var(--ms-parchment);
+  border: 1px solid var(--paper-rule);
+  color: var(--ms-ink);
+  box-shadow: 0 20px 60px #0008;
+}
+
+.ui-manuscript .ms-error-brand {
+  display: block;
+  margin-bottom: 1.5rem;
+  font-family: var(--ms-font-label);
+  font-size: 1.25rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--paper-accent);
+  text-decoration: none;
+}
+
+.ui-manuscript .ms-error-card h1 {
+  font-family: var(--ms-font-label);
+  font-size: 2rem;
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  line-height: 1.1;
+  color: var(--ms-ink);
+}
+
+.ui-manuscript .ms-error-card p {
+  margin-top: 0.75rem;
+  color: #3b2e1f;
+}
+
+.ui-manuscript .ms-error-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: var(--ms-tap);
+  margin-top: 1.75rem;
+  padding: 0 1.5rem;
+  border: 1px solid rgb(42 32 22 / 35%);
+  border-radius: 0.2rem;
+  background: var(--ms-gold);
+  color: var(--ms-write-ink);
+  font-family: var(--ms-font-label);
+  font-size: 1.125rem;
+  letter-spacing: 0.08em;
+  text-decoration: none;
+}
+
+.ui-manuscript :is(.ms-error-btn, .ms-error-brand):focus-visible {
+  outline: 2px solid var(--paper-accent);
+  outline-offset: 3px;
+}

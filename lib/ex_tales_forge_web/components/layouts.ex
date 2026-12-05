@@ -24,15 +24,10 @@ defmodule TalesForgeWeb.Layouts do
   """
   @spec app_head(map()) :: Phoenix.LiveView.Rendered.t()
   def app_head(assigns) do
-    assigns =
-      assign(assigns,
-        app_name: TalesForgeWeb.WebAppController.app_name(),
-        theme_color: TalesForgeWeb.WebAppController.theme_color()
-      )
+    assigns = assign(assigns, app_name: TalesForgeWeb.WebAppController.app_name())
 
     ~H"""
     <link rel="manifest" href="/manifest.webmanifest" />
-    <meta name="theme-color" content={@theme_color} />
     <meta name="application-name" content={@app_name} />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />

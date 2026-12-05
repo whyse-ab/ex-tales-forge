@@ -1,7 +1,7 @@
 defmodule TalesForgeWeb.ManuscriptCssTest do
   @moduledoc """
   The Living Manuscript skin must not leak: every rule in
-  `assets/css/manuscript.css`, `creation_page.css` and `home.css` starts with
+  `assets/css/manuscript.css`, `creation_page.css`, `home.css` and `error_page.css` starts with
   `.ui-manuscript` (the class the play page gets only when the skin is on),
   and app.css, which every page loads, never mentions the class. A new slice
   that adds a loose rule, or puts one into app.css, fails here.
@@ -17,6 +17,7 @@ defmodule TalesForgeWeb.ManuscriptCssTest do
   @manuscript Path.join(@root, "assets/css/manuscript.css")
   @creation Path.join(@root, "assets/css/creation_page.css")
   @home Path.join(@root, "assets/css/home.css")
+  @error Path.join(@root, "assets/css/error_page.css")
   @app Path.join(@root, "assets/css/app.css")
   @fonts Path.join(@root, "priv/static/fonts")
 
@@ -44,6 +45,15 @@ defmodule TalesForgeWeb.ManuscriptCssTest do
     selectors = @home |> File.read!() |> strip_comments() |> blocks() |> selectors()
 
     assert ".ui-manuscript .ms-home-tale" in selectors
+
+    loose = Enum.reject(selectors, &String.starts_with?(&1, ".ui-manuscript"))
+    assert loose == [], "rules outside .ui-manuscript: #{inspect(loose)}"
+  end
+
+  test "every selector in error_page.css starts with .ui-manuscript" do
+    selectors = @error |> File.read!() |> strip_comments() |> blocks() |> selectors()
+
+    assert ".ui-manuscript .ms-error-card" in selectors
 
     loose = Enum.reject(selectors, &String.starts_with?(&1, ".ui-manuscript"))
     assert loose == [], "rules outside .ui-manuscript: #{inspect(loose)}"
@@ -179,6 +189,7 @@ defmodule TalesForgeWeb.ManuscriptCssTest do
     assert css =~ ~s(@import "./manuscript.css";)
     assert css =~ ~s(@import "./creation_page.css";)
     assert css =~ ~s(@import "./home.css";)
+    assert css =~ ~s(@import "./error_page.css";)
     refute css |> strip_comments() |> String.contains?("ui-manuscript")
   end
 
