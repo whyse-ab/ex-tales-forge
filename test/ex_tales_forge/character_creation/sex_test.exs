@@ -9,6 +9,7 @@ defmodule TalesForge.CharacterCreation.SexTest do
   alias TalesForge.Game.WorldCanon
 
   doctest Sex
+  doctest Sex.Heading
   doctest Line
 
   describe "map/1, the one mapper" do
@@ -31,10 +32,13 @@ defmodule TalesForge.CharacterCreation.SexTest do
       assert Sex.of_definition(%{"name" => "Tam"}) == nil
     end
 
-    test "the heading follows the sex; unset reads as they" do
-      assert Sex.heading("male") == "How he carries himself"
-      assert Sex.heading("female") == "How she carries herself"
-      assert Sex.heading(nil) == "How they carry themselves"
+    test "the heading uses the name once sex is set, and Bearing before" do
+      assert Sex.Heading.text("male", "Gav") == "How Gav carries himself"
+      assert Sex.Heading.text("female", "Brin") == "How Brin carries herself"
+      assert Sex.Heading.text("male", nil) == "How he carries himself"
+      assert Sex.Heading.text("female", "  ") == "How she carries herself"
+      assert Sex.Heading.text(nil, "Gav") == "Bearing"
+      assert Sex.Heading.text(nil, nil) == "Bearing"
     end
   end
 

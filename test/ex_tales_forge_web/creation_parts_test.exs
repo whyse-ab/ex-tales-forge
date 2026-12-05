@@ -108,7 +108,7 @@ defmodule TalesForgeWeb.CreationPartsTest do
     assert has_element?(view, ~s(#part-story-value[data-empty="true"]))
 
     view |> element("#creation-begin") |> render_click()
-    {"/play/" <> id, _flash} = assert_redirect(view)
+    {"/play/" <> id, _flash} = await_play(view)
 
     character = Repo.get_by!(GameCharacter, game_session_id: id, controller: "player")
     assert character.name == "Torv" and character.race == "dwarf"

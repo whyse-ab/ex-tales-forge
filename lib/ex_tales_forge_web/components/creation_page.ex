@@ -3,7 +3,7 @@ defmodule TalesForgeWeb.CreationPage do
   The creation page of direction A, "the page that writes itself"
   (docs/ui-suggestions/2026-12-03-character-creation-v2): one parchment page
   with nine parts in a fixed order, Name, Sex, People, Calling, Past, The
-  sheet, How they carry themselves, Look and Story
+  sheet, Bearing (or How <name> carries himself / herself), Look and Story
   (`TalesForge.CharacterCreation.Parts`).
 
   Each part says whose it is: "✒ your words" (with the player's words when
@@ -174,7 +174,7 @@ defmodule TalesForgeWeb.CreationPage do
       <.part
         id="part-carry"
         key="carry"
-        label={Sex.heading(Parts.value(@parts, "sex"))}
+        label={Sex.Heading.text(Parts.value(@parts, "sex"), @name)}
         part={@parts["carry"]}
         shown={Parts.value(@parts, "carry")}
         struck={@struck["carry"]}
@@ -183,9 +183,20 @@ defmodule TalesForgeWeb.CreationPage do
         turn={@turn}
       >
         <:edit>
-          <textarea name="text" maxlength="300" rows="3" aria-label="How they carry themselves">{@edit_text || Parts.value(@parts, "carry")}</textarea>
+          <textarea
+            name="text"
+            maxlength="300"
+            rows="3"
+            aria-label={Sex.Heading.text(Parts.value(@parts, "sex"), @name)}
+          >{@edit_text || Parts.value(@parts, "carry")}</textarea>
         </:edit>
-        <:extra><CreationSheet.carriage sheet={@sheet} thinking={@locked} /></:extra>
+        <:extra>
+          <CreationSheet.carriage
+            sheet={@sheet}
+            thinking={@locked}
+            heading={Sex.Heading.text(Parts.value(@parts, "sex"), @name)}
+          />
+        </:extra>
       </.part>
 
       <.part

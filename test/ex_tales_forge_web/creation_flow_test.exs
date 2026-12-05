@@ -25,11 +25,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
     render_async(view)
   end
 
-  defp begin_tale(view) do
-    view |> element("#creation-begin") |> render_click()
-    {path, _flash} = assert_redirect(view)
-    path
-  end
+  defp begin_tale(view), do: begin_the_tale(view)
 
   test "prologue, then the conversation, a proposal fills the page, Begin creates a legal character, play opens",
        %{conn: conn} do
@@ -151,8 +147,8 @@ defmodule TalesForgeWeb.CreationFlowTest do
     say(view, "I am Senn, a human man, a warrior.")
     say(view, "A scholar.")
 
-    view |> element("#creation-begin") |> render_click()
-    assert_redirect(view)
+    path = begin_the_tale(view)
+    assert String.starts_with?(path, "/play/")
     assert Repo.aggregate(GameSession, :count) == 1
   end
 
@@ -203,8 +199,8 @@ defmodule TalesForgeWeb.CreationFlowTest do
     assert render(old) =~ ~r/the tale has not begun|the page shows the latest/
 
     # Seen now, it begins.
-    old |> element("#creation-begin") |> render_click()
-    assert "/play/" <> _ = elem(assert_redirect(old), 0)
+    path = begin_the_tale(old)
+    assert String.starts_with?(path, "/play/")
     assert Repo.aggregate(GameSession, :count) == 1
   end
 
@@ -218,8 +214,8 @@ defmodule TalesForgeWeb.CreationFlowTest do
     say(view, "I am Senn, a human man, a warrior, a miner.")
     begun = Path.basename(assert_patch(view))
 
-    view |> element("#creation-begin") |> render_click()
-    assert_redirect(view)
+    path = begin_the_tale(view)
+    assert String.starts_with?(path, "/play/")
 
     assert CharacterDrafts.fetch("tf-tester", begun, "tin_valley") == :error
     assert {:ok, _} = CharacterDrafts.fetch("tf-tester", other, "tin_valley")

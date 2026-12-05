@@ -884,6 +884,7 @@ Narrate from this place. Only the people present can speak or act here; anyone e
 ---
 
 ## Your character now (from the server; when the player asks about their own coins or pack, answer from these facts and do not invent)
+- The character is Elara Voss.
 - Coins: 2g 10s 0c
 - Pack: travel cloak, hunting knife
 
@@ -1701,6 +1702,7 @@ Narrate from this place. Only the people present can speak or act here; anyone e
 ---
 
 ## Your character now (from the server; when the player asks about their own coins or pack, answer from these facts and do not invent)
+- The character is Elara Voss.
 - Coins: 2g 10s 0c
 - Pack: travel cloak, hunting knife
 
@@ -2543,6 +2545,7 @@ Narrate from this place. Only the people present can speak or act here; anyone e
 ---
 
 ## Your character now (from the server; when the player asks about their own coins or pack, answer from these facts and do not invent)
+- The character is Elara Voss.
 - Coins: 2g 10s 0c
 - Pack: travel cloak, hunting knife
 

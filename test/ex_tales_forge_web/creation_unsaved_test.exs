@@ -167,7 +167,7 @@ defmodule TalesForgeWeb.CreationUnsavedTest do
     render_async(view)
     refute_redirected(view)
     view |> element("#creation-begin") |> render_click()
-    assert "/play/" <> _ = elem(assert_redirect(view), 0)
+    assert "/play/" <> _ = elem(await_play(view), 0)
     assert Repo.aggregate(GameSession, :count) == 1
     assert CharacterDrafts.fetch("tf-tester", id, "tin_valley") == :error
   end

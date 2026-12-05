@@ -829,6 +829,7 @@ left: stairs up 5 m, table 5 m, chair 6.5 m
 ---
 
 ## Your character now (from the server; when the player asks about their own coins or pack, answer from these facts and do not invent)
+- The character is Elara Voss.
 - Coins: 2g 10s 0c
 - Pack: travel cloak, hunting knife
 
