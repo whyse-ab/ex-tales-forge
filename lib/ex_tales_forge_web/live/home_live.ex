@@ -14,40 +14,29 @@ defmodule TalesForgeWeb.HomeLive do
     {:ok,
      socket
      |> assign(:page_title, "Tales Forge")
-     |> assign(:adventures, Adventures.list())
+     |> assign(:adventures, Adventures.offered())
      |> assign(:sessions, GameSessions.list_sessions())}
   end
 
   @impl true
   def handle_event("new_session", %{"adventure" => adventure}, socket) do
-    start_session(socket, adventure)
-  end
-
-  def handle_event("new_session", _params, socket) do
-    start_session(socket, Adventures.default_id())
-  end
-
-  defp start_session(socket, adventure) do
-    %Adventures{id: adventure_id, title: name} = Adventures.fetch_or_default(adventure)
-
-    case GameSessions.create_session(%{name: name, adventure_id: adventure_id}) do
-      {:ok, session} ->
-        {:noreply, push_navigate(socket, to: ~p"/play/#{session.id}")}
-
-      {:error, _changeset} ->
-        {:noreply, put_flash(socket, :error, "Could not start a new session.")}
+    with {:ok, %Adventures{id: adventure_id}} <- Adventures.fetch(adventure),
+         {:ok, session} <- GameSessions.create_session(%{adventure_id: adventure_id}) do
+      {:noreply, push_navigate(socket, to: ~p"/play/#{session.id}")}
+    else
+      _ -> {:noreply, put_flash(socket, :error, "Could not start a new session.")}
     end
   end
 
   @impl true
   def render(assigns) do
     ~H"""
-    <Layouts.app flash={@flash}>
+    <Layouts.app flash={@flash} admin_email={@admin_email}>
       <header class="space-y-2">
         <p class="play-label text-[var(--paper-accent)]">Tales Forge</p>
         <h1 class="font-serif text-3xl font-bold text-[var(--paper-ink)]">Your adventures await</h1>
         <p class="text-[var(--paper-muted)]">
-          Text-first AI RPG on the BEAM. You act at the table; factions act too.
+          A fantasy world that keeps moving while you decide.
         </p>
       </header>
 
@@ -80,7 +69,6 @@ defmodule TalesForgeWeb.HomeLive do
             </button>
           </div>
         </div>
-        <p class="text-xs text-[var(--paper-muted)]">Your first character is free.</p>
       </section>
 
       <section :if={@sessions != []} class="space-y-3">
@@ -93,6 +81,7 @@ defmodule TalesForgeWeb.HomeLive do
               </.link>
               <div class="flex items-center gap-3 text-sm">
                 <.link
+                  :if={@admin_email}
                   href={~p"/admin/play/sessions/#{session.id}"}
                   class="text-[var(--paper-muted)] hover:text-[var(--paper-accent)] hover:underline"
                 >

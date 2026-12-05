@@ -13,6 +13,14 @@ Ideas we may pick up later, not yet decided, live in [Future ideas](future-ideas
 
 **Moved 2026-10-15.** This log was `docs/decisions.md` in `whyse-ab/tales-forge-docs` (now retired; the git history came with the move). The Workflow entries (idea board, team page, chat, inbox, Workflow split) moved to `docs/decision-history.md` in [whyse-ab/workflow](https://github.com/whyse-ab/workflow/blob/main/docs/decision-history.md). New Tales Forge decisions come here: the board writes each entry to this file (Tales Forge client file, `decision_log`).
 
+## 2026-12-05: New tales offer only Tin Valley
+
+- **Decision (Fredrik, 2026-12-05 10:52 Europe/Stockholm, through Case):** the picker for a new tale offers only the Tin Valley adventure, for everyone (team members, the later reviewer login, and the public sample). The other packs stay in code and data. A config list (`config :ex_tales_forge, TalesForge.Game.Adventures, offered: [...]`) sets what the picker offers; add an id to offer a pack again.
+- **Existing sessions:** a session already in another world keeps playing. Only the picker, quick start and `/new/:adventure` use the offered list; `Pack` and the session read a pack by id.
+- **Also (Builders PR 2):** the Admin link and the environment badge show only to team members; the home page tagline is "A fantasy world that keeps moving while you decide."; "Your first character is free" is gone.
+- **Why:** one adventure to show a visitor, and nothing deleted.
+- **Details:** the PR that adds it.
+
 ## 2026-12-05: No pronouns; the character is male or female, and the player sets it
 
 - **Decision (Fredrik, 2026-12-05 09:38 Europe/Stockholm, through Case; Case's picks Q1 A, Q2, Q3 A and Q4 A of the Sex plan):** the Pronouns part is replaced by a **Sex** part, male or female and nothing else, and no pronouns are kept. Players can otherwise look and play however they like. Only the player sets it, by a self-description in a line ("a young man", "a woman", "my name is Brin, she/her"; a bare he or she does not) or by the Male and Female chips. The GM and the fill on Begin never pick it. It is required to begin: the Begin hint points at the chips, so a new character never starts unset. The text says he or she from it. The own-words path and the they/them chip are deleted.

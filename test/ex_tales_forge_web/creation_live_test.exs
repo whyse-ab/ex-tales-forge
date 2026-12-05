@@ -43,12 +43,6 @@ defmodule TalesForgeWeb.CreationLiveTest do
       assert has_element?(view, ~s([data-ms-role="gm"]), "Here begins a tale. Who will you be?")
       assert has_element?(view, "#creation-form")
     end
-
-    test "Crossroads has its own prologue", %{conn: conn} do
-      {:ok, _view, html} = live(conn, "/new/crossroads_ledger")
-      assert html =~ "Crossroads Hamlet"
-      assert html =~ "The Weary Pilgrim"
-    end
   end
 
   describe "the page" do
