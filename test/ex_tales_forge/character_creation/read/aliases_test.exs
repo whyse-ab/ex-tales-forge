@@ -22,6 +22,12 @@ defmodule TalesForge.CharacterCreation.Read.AliasesTest do
     assert Aliases.read("a former Miner", canon) == [{"origin", "miner", "former Miner"}]
   end
 
+  test "\"worked as\" is a past cue too, the same list Jev uses", %{canon: canon} do
+    assert Aliases.read("he worked as a miner", canon) == [
+             {"origin", "miner", "worked as a miner"}
+           ]
+  end
+
   test "the same line always gives the same writes", %{canon: canon} do
     line = "A half-elf ranger, once a hunter. His name is Arlo Venn."
     first = Aliases.read(line, canon)

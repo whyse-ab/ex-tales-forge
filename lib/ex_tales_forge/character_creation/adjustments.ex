@@ -5,23 +5,27 @@ defmodule TalesForge.CharacterCreation.Adjustments do
 
   A tap is one tweak:
 
-  * `{:swap, from, to}` moves one point of the point-buy base from stat `from`
-    to stat `to` (`"STR"` … `"CHA"`), so the points spent and the stat total
-    stay the same.
+  * `{:raise, stat}` adds one point to a stat's point-buy base (`"STR"` …
+    `"CHA"`), spending a point left of the budget; `{:lower, stat}` takes one
+    off and frees it.
   * `{:nudge, trait, :up | :down}` moves one OCEAN trait one step.
 
   The draft keeps only the net result (`t()`, `Adjustments.Net`): a delta per
   stat and an offset per trait, so it has at most six plus five entries,
-  and a tap that cancels an earlier one leaves nothing behind.
+  and a tap that cancels an earlier one leaves nothing behind. The stat
+  deltas need not sum to zero. An older draft may hold swaps: `new/1` reads
+  them as a lower and a raise, and nothing makes one now.
 
-  **The rule.** A stat point moves only while both stats stay in the
-  point-buy range (`min`..`max`, 3..18 in `priv/characters/creation.json`)
-  before the race modifiers (the base) **and** after them (the final
-  stat). A nudge holds only while the trait stays in the derived OCEAN range.
+  **The rule.** The budget is `budget` points (75) on the base stats. A
+  raise holds only while the base and the final stat (the base plus the race
+  modifier) stay in the point-buy range (`min`..`max`, 3..18 in
+  `priv/characters/creation.json`) and a point is left; a lower only while
+  both stay in range. All lowers apply first, then the raises. A nudge holds
+  only while the trait stays in the derived OCEAN range.
 
   A step that does not hold now is **parked**, never deleted: the net
   numbers stay on the draft, every derive tries them again (a later answer
-  may make room), and the player may discard one (`undo/2`). `swaps/3` and
+  may make room), and the player may discard one (`undo/2`). `stats/3` and
   `nudges/3` (`Adjustments.Steps`) say which steps are parked and why.
   """
 
@@ -29,14 +33,15 @@ defmodule TalesForge.CharacterCreation.Adjustments do
 
   @typedoc "One tap."
   @type tweak ::
-          {:swap, String.t(), String.t()}
+          {:raise, String.t()}
+          | {:lower, String.t()}
           | {:nudge, String.t(), :up | :down}
 
-  @typedoc "The net tweaks: stat deltas (summing to zero) and trait offsets, no zero entries."
+  @typedoc "The net tweaks: stat deltas and trait offsets, no zero entries."
   @type t :: Net.t()
 
   @typedoc "Why a step is parked."
-  @type reason :: :base_low | :base_high | :final_low | :final_high | :ocean_end
+  @type reason :: :base_low | :base_high | :final_low | :final_high | :budget | :ocean_end
 
   @typedoc "A step that does not hold now, and why."
   @type parked :: {tweak(), reason()}
@@ -65,9 +70,9 @@ defmodule TalesForge.CharacterCreation.Adjustments do
   @spec size(t()) :: non_neg_integer()
   defdelegate size(net), to: Net
 
-  @doc "The base stats after the net swaps, and the parked steps (`Steps.swaps/3`)."
-  @spec swaps(map(), {map(), {integer(), integer()}}, t() | [tweak()]) :: {map(), [parked()]}
-  defdelegate swaps(base, limits, net), to: Steps
+  @doc "The base stats after the net raises and lowers, and the parked steps (`Steps.stats/3`)."
+  @spec stats(map(), Steps.limits(), t() | [tweak()]) :: {map(), [parked()]}
+  defdelegate stats(base, limits, net), to: Steps
 
   @doc "The OCEAN after the net nudges, and the parked steps (`Steps.nudges/3`)."
   @spec nudges(map(), {integer(), integer()}, t() | [tweak()]) :: {map(), [parked()]}

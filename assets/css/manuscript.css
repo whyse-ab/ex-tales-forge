@@ -886,8 +886,9 @@
 }
 
 /* The live numbers on the creation page (the sealed page's "How he carries himself"
-   and "The sheet"): word-pole scales with a gold marker, no numbers; the
-   stronger pole word in the rubric. Then the six stats in a three-column grid. */
+   and "The sheet"): one slider for an OCEAN trait and a stat alike. Two pole words
+   (the stronger one in the rubric), a track with a 44px thumb that shows the number,
+   and a 44px - and + either side. */
 .ui-manuscript .ms-sheet-block {
   margin-top: 1rem;
   padding-top: 0.75rem;
@@ -899,13 +900,40 @@
   color: var(--paper-muted);
 }
 
+.ui-manuscript .ms-sheet-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.ui-manuscript .ms-sheet-points {
+  margin: 0;
+  color: var(--paper-muted);
+  font-size: 0.95rem;
+}
+
+.ui-manuscript .ms-sheet-points span {
+  color: var(--ms-ink);
+  font-weight: 600;
+}
+
+.ui-manuscript .ms-sheet-points[data-left^="-"] span {
+  color: var(--paper-accent);
+}
+
 .ui-manuscript .ms-scale {
   display: grid;
   grid-template-columns: var(--ms-tap) 1fr 1fr var(--ms-tap);
-  grid-template-areas: "low low high high" "down track track up";
-  align-items: end;
-  column-gap: 0.5rem;
+  grid-template-areas: "name name name name" "low low high high" "down track track up";
+  align-items: center;
+  column-gap: 0.25rem;
   padding: 0.3rem 0;
+}
+
+.ui-manuscript .ms-slider-name {
+  grid-area: name;
+  margin: 0;
 }
 
 .ui-manuscript .ms-scale-pole {
@@ -934,19 +962,21 @@
   text-align: center;
 }
 
-.ui-manuscript .ms-scale-track {
+/* The track is as tall as the thumb and keeps half a thumb either side, so the
+   thumb at either end stays between the - and the +. */
+.ui-manuscript .ms-slider-track {
   grid-area: track;
   position: relative;
-  align-self: center;
-  height: 1.1rem;
-  margin: 0 0.45rem;
+  display: block;
+  height: var(--ms-tap);
+  margin: 0 calc(var(--ms-tap) / 2);
   background:
     linear-gradient(var(--paper-muted), var(--paper-muted)) center / 100% 1px no-repeat,
     linear-gradient(90deg, var(--paper-muted) 1px, transparent 1px) left center / 25% 0.55rem
       repeat-x;
 }
 
-.ui-manuscript .ms-scale-track::after {
+.ui-manuscript .ms-slider-track::after {
   content: "";
   position: absolute;
   top: 50%;
@@ -957,18 +987,40 @@
   transform: translateY(-50%);
 }
 
-.ui-manuscript .ms-scale-marker {
+.ui-manuscript .ms-slider-thumb {
   position: absolute;
-  top: 50%;
-  width: 0.7rem;
-  height: 0.7rem;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: var(--ms-tap);
+  height: var(--ms-tap);
   background: var(--ms-gold);
   border: 1px solid color-mix(in srgb, var(--ms-gold) 60%, var(--ms-ink));
-  transform: translate(-50%, -50%) rotate(45deg);
+  border-radius: 50%;
+  color: var(--ms-ink);
+  font-family: var(--ms-font-body);
+  font-size: 1.1rem;
+  font-weight: 600;
+  line-height: 1;
+  touch-action: none;
+  transform: translateX(-50%);
+  cursor: grab;
 }
 
-/* The player's tweaks: 44px nudges either side of a scale, and the stat boxes
-   as buttons (the first tap gives, the second takes). */
+.ui-manuscript .ms-slider-track:focus-visible {
+  outline: 2px solid var(--paper-accent);
+  outline-offset: 2px;
+}
+
+.ui-manuscript .ms-slider-track[aria-disabled="true"] .ms-slider-thumb {
+  cursor: default;
+  opacity: 0.6;
+}
+
+/* The - and +: 44px; one that cannot go on is dimmed but stays focusable. */
 .ui-manuscript .ms-scale-nudge {
   width: var(--ms-tap);
   height: var(--ms-tap);
@@ -991,13 +1043,12 @@
 }
 
 .ui-manuscript .ms-scale-nudge:disabled,
-.ui-manuscript .ms-sheet-stat button:disabled {
+.ui-manuscript .ms-scale-nudge[aria-disabled="true"] {
   cursor: default;
   opacity: 0.45;
 }
 
-.ui-manuscript .ms-scale-nudge:focus-visible,
-.ui-manuscript .ms-sheet-stat button:focus-visible {
+.ui-manuscript .ms-scale-nudge:focus-visible {
   outline: 2px solid var(--paper-accent);
   outline-offset: -2px;
 }
@@ -1011,49 +1062,6 @@
 
 .ui-manuscript .ms-sheet-note {
   color: var(--paper-accent);
-}
-
-.ui-manuscript .ms-sheet-stats {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.4rem;
-  margin: 0;
-}
-
-.ui-manuscript .ms-sheet-stat button {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: 100%;
-  min-height: var(--ms-tap);
-  padding: 0.3rem 0.25rem;
-  background: transparent;
-  border: 1px solid var(--paper-rule);
-  border-radius: 2px;
-  color: var(--paper-muted);
-  cursor: pointer;
-  font-family: var(--ms-font-body);
-  font-size: 0.8rem;
-}
-
-.ui-manuscript .ms-sheet-stat button:disabled:has([data-empty="true"]) {
-  opacity: 1;
-}
-
-.ui-manuscript .ms-sheet-stat button[data-picked="true"] {
-  border-color: var(--paper-accent);
-  box-shadow: inset 0 0 0 1px var(--paper-accent);
-}
-
-.ui-manuscript .ms-sheet-stat-value {
-  color: var(--ms-ink);
-  font-size: 1.25rem;
-  line-height: 1.2;
-}
-
-.ui-manuscript .ms-sheet-stat-value[data-empty="true"] {
-  color: var(--paper-muted);
-  font-style: italic;
 }
 
 /* Parked tweaks (slice 6): one row each, a 44px Discard button. */

@@ -40,7 +40,7 @@ defmodule TalesForgeWeb.CreationPage do
 
   attr :locked, :boolean, default: false, doc: "the tale is beginning"
   attr :sheet, :map, default: nil
-  attr :from, :string, default: nil
+  attr :budget, :map, default: nil, doc: "`TalesForge.CharacterCreation.Derive.budget/2`"
   attr :parked, :list, default: [], doc: "the parked tweak steps (`Adjustments.parked()`)"
   attr :range, :any, default: {3, 18}
 
@@ -159,12 +159,15 @@ defmodule TalesForgeWeb.CreationPage do
       </.part>
 
       <section id="part-sheet" class="ms-part" aria-label="The sheet">
-        <p class="play-label ms-part-label">The sheet</p>
+        <div class="ms-sheet-head">
+          <p class="play-label ms-part-label">The sheet</p>
+          <CreationSheetStats.points sheet={@sheet} budget={@budget} />
+        </div>
         <div class="ms-part-body">
           <CreationSheetStats.stats
             sheet={@sheet}
             thinking={@locked}
-            from={@from}
+            budget={@budget}
             parked={@parked}
             range={@range}
           />

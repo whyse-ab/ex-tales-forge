@@ -1,62 +1,98 @@
 defmodule TalesForgeWeb.CreationSheetStats do
   @moduledoc """
   "The sheet" on the creation page (`TalesForgeWeb.CreationPage`): the six
-  stats, live, in a three-column grid, "—" before the people, class and origin are set.
-  Each stat is a 44px button: two taps move one point
-  (`TalesForge.CharacterCreation.Adjustments`), the first stat gives and the
-  second takes; the first again cancels. A stat at the floor cannot give and
-  one at the ceiling cannot take. A tweak step that does not hold now is
-  parked: it is listed with its reason (the same step once, with a count)
-  and a Discard button that lets one go, and comes back
-  by itself when it fits. Disabled while the tale is beginning. The parent
-  handles `stat_pick` and `tweak_discard`.
+  stats on the same slider as the OCEAN scales (`TalesForgeWeb.CreationSlider`),
+  "—" before the people, class and origin are set. The slider shows the final
+  number (the base plus the people's bonus). Each − lowers the stat's point-buy
+  base and frees a point; each + raises it and spends one of the points left
+  (`TalesForge.CharacterCreation.Adjustments`). A + is blocked at no points
+  left or at the top of the range, a − at the bottom; the blocked one says so.
+
+  A tweak step that does not hold now is parked: it is listed with its reason
+  (the same step once, with a count) and a Discard button that lets one go, and
+  comes back by itself when it fits. Disabled while the tale is beginning. The
+  parent handles `stat_step` and `tweak_discard`.
   """
   use TalesForgeWeb, :html
 
+  import TalesForgeWeb.CreationSlider, only: [slider: 1]
+
   alias TalesForgeWeb.CreationSheet
 
-  @stats ~w(STR DEX CON INT WIS CHA)
+  # code, name, low pole, high pole
+  @stats [
+    {"STR", "Strength", "slight", "mighty"},
+    {"DEX", "Dexterity", "clumsy", "nimble"},
+    {"CON", "Constitution", "delicate", "hardy"},
+    {"INT", "Intelligence", "simple", "brilliant"},
+    {"WIS", "Wisdom", "rash", "wise"},
+    {"CHA", "Charisma", "awkward", "charming"}
+  ]
 
   attr :sheet, :map, default: nil
   attr :thinking, :boolean, default: false
-  attr :from, :string, default: nil, doc: "the stat picked to give a point, or nil"
   attr :parked, :list, default: [], doc: "the parked tweak steps, `[{tweak, reason}]`"
   attr :range, :any, default: {3, 18}, doc: "the range of a base and a final stat, `{lo, hi}`"
+
+  attr :budget, :map,
+    default: nil,
+    doc:
+      "`TalesForge.CharacterCreation.Derive.budget/2`: the points left and what each step may do"
 
   def stats(assigns) do
     {lo, hi} = assigns.range
 
     stats =
-      for stat <- @stats do
+      for {stat, name, low, high} <- @stats do
         value = stat(assigns.sheet, stat)
-        {stat, value, pickable?(value, stat, {assigns.from, {lo, hi}})}
+        lean = lean(value)
+
+        %{
+          stat: stat,
+          name: name,
+          low: low,
+          high: high,
+          value: value,
+          lean: lean,
+          words: words(lean, low, high),
+          up: up(value, hi, stat, assigns.budget),
+          down: down(value, lo, stat, assigns.budget)
+        }
       end
 
     assigns =
       assigns
       |> assign(:stats, stats)
+      |> assign(:lo, lo)
+      |> assign(:hi, hi)
+      |> assign(:left, left(assigns))
       |> assign(:parked, assigns.parked |> Enum.frequencies() |> Enum.sort() |> Enum.with_index())
 
     ~H"""
     <section id="sheet-stats" class="ms-sheet-block" aria-label="The sheet">
-      <div class="ms-sheet-stats">
-        <div :for={{stat, value, pickable} <- @stats} id={"sheet-stat-#{stat}"} class="ms-sheet-stat">
-          <button
-            type="button"
-            phx-click="stat_pick"
-            phx-value-stat={stat}
-            data-picked={to_string(@from == stat)}
-            aria-pressed={to_string(@from == stat)}
-            disabled={@thinking or not pickable}
-          >
-            <span class="play-label">{stat}</span>
-            <span class="ms-sheet-stat-value" data-empty={to_string(is_nil(value))}>
-              {value || "—"}
-            </span>
-          </button>
-        </div>
-      </div>
-      <p :if={@sheet} id="sheet-stat-hint" class="ms-sheet-hint">{hint(@from)}</p>
+      <%!-- Always there, hidden until no point is left: a node that comes and goes
+            above the sliders would move them and drop the focus of a key press. --%>
+      <p :if={@left} id="sheet-points-hint" class="ms-sheet-hint" hidden={@left != 0}>
+        Lower a stat to free a point.
+      </p>
+      <.slider
+        :for={s <- @stats}
+        id={"sheet-stat-#{s.stat}"}
+        kind="stat"
+        key={s.stat}
+        label={s.name}
+        name={s.stat}
+        low={s.low}
+        high={s.high}
+        value={s.value}
+        min={@lo}
+        max={@hi}
+        lean={s.lean}
+        words={s.words}
+        up={s.up}
+        down={s.down}
+        locked={@thinking}
+      />
       <div :if={@parked != []} id="sheet-parked" role="status">
         <p class="ms-sheet-hint ms-sheet-note">
           Kept for later: these come back by themselves when they fit.
@@ -80,35 +116,80 @@ defmodule TalesForgeWeb.CreationSheetStats do
     """
   end
 
-  # A stat can give a point while it is above the floor, and take one below the ceiling.
-  defp pickable?(nil, _stat, _pick), do: false
-  defp pickable?(_value, stat, {stat, _range}), do: true
-  defp pickable?(value, _stat, {nil, {lo, _hi}}), do: value > lo
-  defp pickable?(value, _stat, {_from, {_lo, hi}}), do: value < hi
+  attr :sheet, :map, default: nil
+  attr :budget, :map, default: nil
 
-  defp hint(nil), do: "Tap a stat to take a point from it, then the stat to give it to."
-  defp hint(from), do: "Now tap the stat to give the point to, or #{from} again to keep it."
+  @doc "The points left of the budget, in the heading row of \"The sheet\"; nothing before the core is set."
+  def points(assigns) do
+    assigns = assign(assigns, :left, left(assigns))
 
-  defp why({:swap, from, _to}, :base_low, {lo, _hi}),
-    do: "#{from} would go below #{lo} before the people's bonus"
+    ~H"""
+    <p :if={@left} id="sheet-points-left" class="ms-sheet-points" data-left={@left}>
+      Points left: <span>{signed(@left)}</span>
+    </p>
+    """
+  end
 
-  defp why({:swap, _from, to}, :base_high, {_lo, hi}),
-    do: "#{to} would go above #{hi} before the people's bonus"
+  defp left(%{sheet: %{}, budget: %{left: left}}), do: left
+  defp left(_assigns), do: nil
 
-  defp why({:swap, from, _to}, :final_low, {lo, _hi}), do: "#{from} would go below #{lo}"
-  defp why({:swap, _from, to}, :final_high, {_lo, hi}), do: "#{to} would go above #{hi}"
+  # A stat leans low at 3 to 8, high at 13 to 18 and is even between, around the suggested 12.
+  defp lean(nil), do: nil
+  defp lean(value) when value <= 8, do: "low"
+  defp lean(value) when value >= 13, do: "high"
+  defp lean(_value), do: "even"
+
+  defp words("low", low, _high), do: "rather #{low}"
+  defp words("high", _low, high), do: "rather #{high}"
+  defp words(_even, low, high), do: "between #{low} and #{high}"
+
+  # What stops a + or a −, from the budget (`Derive.budget/2`): the end of the
+  # range or of the base, or, for a +, no point left.
+  defp up(nil, _hi, _stat, _budget), do: nil
+  defp up(value, hi, _stat, _budget) when value >= hi, do: :end
+
+  defp up(_value, _hi, stat, %{raise: raise}) do
+    case raise[stat] do
+      nil -> nil
+      :budget -> :budget
+      _range -> :end
+    end
+  end
+
+  defp up(_value, _hi, _stat, _budget), do: nil
+
+  defp down(nil, _lo, _stat, _budget), do: nil
+  defp down(value, lo, _stat, _budget) when value <= lo, do: :end
+  defp down(_value, _lo, stat, %{lower: lower}), do: lower[stat] && :end
+  defp down(_value, _lo, _stat, _budget), do: nil
+
+  defp signed(left) when left < 0, do: "−#{abs(left)}"
+  defp signed(left), do: to_string(left)
+
+  defp why({:raise, _stat}, :budget, _range), do: "no points left"
+
+  defp why({:raise, stat}, :base_high, {_lo, hi}),
+    do: "#{stat} would go above #{hi} before the people's bonus"
+
+  defp why({:raise, stat}, :final_high, {_lo, hi}), do: "#{stat} would go above #{hi}"
+
+  defp why({:lower, stat}, :base_low, {lo, _hi}),
+    do: "#{stat} would go below #{lo} before the people's bonus"
+
+  defp why({:lower, stat}, :final_low, {lo, _hi}), do: "#{stat} would go below #{lo}"
   defp why(_nudge, _reason, _range), do: "the scale ends there"
 
   defp times(1), do: ""
   defp times(n), do: " (×#{n})"
 
-  defp discard_values({:swap, from, to}),
-    do: %{"phx-value-kind" => "swap", "phx-value-a" => from, "phx-value-b" => to}
+  defp discard_values({kind, stat}) when kind in [:raise, :lower],
+    do: %{"phx-value-kind" => to_string(kind), "phx-value-a" => stat}
 
   defp discard_values({:nudge, trait, dir}),
     do: %{"phx-value-kind" => "nudge", "phx-value-a" => trait, "phx-value-b" => to_string(dir)}
 
-  defp move({:swap, from, to}), do: "move from #{from} to #{to}"
+  defp move({:raise, stat}), do: "raise of #{stat}"
+  defp move({:lower, stat}), do: "lower of #{stat}"
 
   defp move({:nudge, trait, dir}) do
     {low, high} = CreationSheet.poles(trait)

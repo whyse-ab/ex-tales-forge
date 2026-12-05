@@ -4,17 +4,18 @@ defmodule TalesForge.CharacterCreation.Read.Jev.Writes do
   (`TalesForge.CharacterCreation.Read.Jev`).
 
   A confident choice is kept only when the player's line names that entry
-  (`TalesForge.CharacterCreation.Read.Aliases`) or, for the origin, when it
-  holds a past phrase ("ex-smith"). An inference the line does not name is
-  dropped, so "your words" means the player said it; the part stays blank
-  for the chips.
+  (`TalesForge.CharacterCreation.Read.Aliases`), a past phrase for an origin
+  included ("ex-miner" names miner; `TalesForge.CharacterCreation.Read.PastCue`).
+  An inference the line does not name is dropped, so "your words" means the
+  player said it; the part stays blank for the chips. A past phrase that names
+  no origin ("on the run from the Grey Consortium") keeps nothing.
   """
 
   alias TalesForge.CharacterCreation.Read.Aliases
+  alias TalesForge.CharacterCreation.Read.PastCue
   alias TalesForge.Game.WorldCanon
 
   @min_confidence 0.7
-  @past_phrase ~r/(?<!\p{L})(?:ex-|former\s+|retired\s+|once\s+(?:an?\s+)?|used\s+to\s+be\s+(?:an?\s+)?|past\s+as\s+(?:an?\s+)?|worked\s+as\s+(?:an?\s+)?)\p{L}[\p{L}'’-]*/iu
   @labels for i <- 0..31, do: :"c#{i}"
   @names %{"people" => :people, "class" => :class, "origin" => :origin}
 
@@ -30,42 +31,27 @@ defmodule TalesForge.CharacterCreation.Read.Jev.Writes do
     end)
   end
 
-  @doc """
-  The player's words for a `kind` Jev read in `line`: for the origin, the
-  phrase that names a past ("ex-smith", "used to be a smith"); else `nil`, so
-  the part shows its canon label alone. Never the whole line.
-
-      iex> TalesForge.CharacterCreation.Read.Jev.Writes.words("origin", "A surly dwarven ex-smith, warhammer warrior")
-      "ex-smith"
-  """
-  @spec words(String.t(), String.t()) :: String.t() | nil
-  def words("origin", line) do
-    case Regex.run(@past_phrase, line) do
-      [phrase] -> phrase
-      nil -> nil
-    end
-  end
-
-  def words(_kind, _line), do: nil
-
   defp pick(%{kind: kind, list: list, reply: reply, line: line, canon: canon}) do
     key = @names[kind]
     confidence = get_in(reply, [:confidence, key])
     i = Enum.find_index(@labels, &(&1 == reply[key]))
     entry = i && is_number(confidence) && confidence >= @min_confidence && Enum.at(list, i)
 
-    if entry && keep?(%{kind: kind, id: entry.id, line: line, canon: canon}),
-      do: [{kind, entry.id, words(kind, line)}],
-      else: []
+    case entry && named(%{kind: kind, id: entry.id, line: line, canon: canon}) do
+      {_k, _id, words} -> [{kind, entry.id, words(kind, words)}]
+      _none -> []
+    end
   end
 
-  # A named match uses the alias terms (and the class/origin past-cue rule).
-  # An off-canon origin is kept only when the line holds a past phrase.
-  defp keep?(%{kind: kind, line: line} = ask) do
-    named?(ask) or (kind == "origin" and is_binary(words("origin", line)))
-  end
+  # The player's words kept beside the canon entry: for the origin, the past
+  # phrase that names it ("ex-miner"); else nil, so the part shows its canon
+  # label alone. Never the whole line.
+  defp words("origin", words), do: if(PastCue.starts?(words), do: words)
+  defp words(_kind, _words), do: nil
 
-  defp named?(%{kind: kind, id: id, line: line, canon: canon}) do
-    Enum.any?(Aliases.read(line, canon), fn {k, found, _words} -> k == kind and found == id end)
+  # The alias read of the line for this entry (a past phrase names an origin
+  # through the same terms).
+  defp named(%{kind: kind, id: id, line: line, canon: canon}) do
+    Enum.find(Aliases.read(line, canon), fn {k, found, _words} -> k == kind and found == id end)
   end
 end

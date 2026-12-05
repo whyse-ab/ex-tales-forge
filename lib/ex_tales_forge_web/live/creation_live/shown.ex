@@ -12,7 +12,14 @@ defmodule TalesForgeWeb.CreationLive.Shown do
   @spec of(map(), {map(), map() | nil, list()}) :: keyword()
   def of(page, {draft, sheet, parked}) do
     talk = draft.conversation || page.conversation
-    [draft: draft, sheet: sheet, parked: parked, conversation: talk]
+
+    [
+      draft: draft,
+      sheet: sheet,
+      parked: parked,
+      budget: Tweaked.budget(draft),
+      conversation: talk
+    ]
   end
 
   @doc "The assigns for the fresh row `fresh`, with the page's own stamp."

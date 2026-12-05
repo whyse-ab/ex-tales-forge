@@ -7,11 +7,12 @@ defmodule TalesForge.CharacterCreation.Read.Aliases do
   "innkeeper") and plurals, as a whole word. The words that named it ("ex-miner",
   "dwarven") are kept with it. A word that is both a class and an origin
   ("thief") is the origin after "ex-", "former", "retired", "once a",
-  "used to be a" or "past as", else the class. A word after "not", "no",
+  "used to be a", "past as" or "worked as" (`PastCue`), else the class. A word after "not", "no",
   "never" or "n't" (within three words) names nothing. The first entry named
   in the line wins for each kind.
   """
 
+  alias TalesForge.CharacterCreation.Read.PastCue
   alias TalesForge.Game.WorldCanon
 
   @forms %{
@@ -24,7 +25,6 @@ defmodule TalesForge.CharacterCreation.Read.Aliases do
     "laborer" => ["labourer", "labor", "labour"],
     "thief" => ["thieves"]
   }
-  @past ~r/(?:\bex-|\bformer\s+|\bretired\s+|\bonce\s+(?:an?\s+)?|\bused\s+to\s+be\s+(?:an?\s+)?|\bpast\s+as\s+(?:an?\s+)?)$/iu
   @negation ~r/\b(?:not|no|never|nor)\b|n't\b/iu
   @name ~r/\b(?i:my name is|his name is|her name is|their name is|name (?:him|her|them)|named|called)\s+(\p{Lu}[\p{L}'’-]+(?:\s+\p{Lu}[\p{L}'’-]+)?)/u
 
@@ -70,9 +70,7 @@ defmodule TalesForge.CharacterCreation.Read.Aliases do
 
   # A word that is both a class and an origin is the origin only after a past cue.
   defp wrong_side?({kind, id, words, _at}, both),
-    do: MapSet.member?(both, id) and kind == "origin" != past_cue?(words)
-
-  defp past_cue?(words), do: Regex.match?(~r/^(?:ex-|former|retired|once|used|past)/iu, words)
+    do: MapSet.member?(both, id) and kind == "origin" != PastCue.starts?(words)
 
   defp find(line, {_kind, entry} = named) do
     terms(entry)
@@ -107,8 +105,8 @@ defmodule TalesForge.CharacterCreation.Read.Aliases do
   defp hit({at, len}, {kind, entry}, line) do
     before = binary_part(line, 0, at)
 
-    case Regex.run(@past, before, return: :index) do
-      [{cue, _}] -> {kind, entry.id, binary_part(line, cue, at + len - cue), cue}
+    case PastCue.start_in(before) do
+      {:ok, cue} -> {kind, entry.id, binary_part(line, cue, at + len - cue), cue}
       nil -> {kind, entry.id, binary_part(line, at, len), at}
     end
   end

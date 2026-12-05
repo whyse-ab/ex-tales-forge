@@ -1,26 +1,30 @@
 defmodule TalesForgeWeb.CreationSheet do
   @moduledoc """
   The numbers on the creation page (`TalesForgeWeb.CreationPage`), live as the
-  talk goes on: the scales of the carriage heading (`Sex.Heading`), the five OCEAN traits as word-pole
-  scales with no numbers (a marker on the scale, the stronger pole word in the
-  rubric; docs/ui-suggestions/2026-12-03-character-creation, the sealed page),
-  and "The sheet", the six stats (`TalesForgeWeb.CreationSheetStats`). Before
-  the people, class and origin are set there is no baseline, and each shows "—".
+  talk goes on: the five OCEAN traits under the carriage heading
+  (`Sex.Heading`) as sliders (`TalesForgeWeb.CreationSlider`: pole words, a
+  44px thumb with the number, − and +; the stronger pole word in the rubric),
+  and "The sheet", the six stats on the same slider
+  (`TalesForgeWeb.CreationSheetStats`). Before the people, class and origin
+  are set there is no baseline, and each shows "—".
 
-  The player can tweak both (`TalesForge.CharacterCreation.Adjustments`): a
-  44px "‹" and "›" beside each scale nudge its marker one step toward a pole,
-  and the stats are buttons, two taps to move one point (the first stat gives,
-  the second takes; the first again cancels). A stat at the floor cannot give,
-  one at the ceiling cannot take, and a marker at an end cannot go further.
-  All of it is disabled while the tale is beginning (`thinking`). The parent handles
-  `ocean_nudge` and `stat_pick`.
+  The player can tweak both (`TalesForge.CharacterCreation.Adjustments`): −
+  and + (or the keys, or a drag) move a marker one step toward a pole, and a
+  marker at an end cannot go further. A short hint under the first scale
+  says so; it is the same text every time. All of it is disabled while the
+  tale is beginning (`thinking`). The parent handles `ocean_nudge`.
 
   `sheet` is the derived character (`TalesForge.CharacterCreation.LiveSheet`)
   or `nil`.
   """
   use TalesForgeWeb, :html
 
+  import TalesForgeWeb.CreationSlider, only: [slider: 1]
+
   alias TalesForge.CharacterCreation.Derive.Leaned
+
+  # Under the first scale, the same text whatever the player has done.
+  @hint "Drag the marker, or tap − and +."
 
   @scales [
     {"openness", "set in their ways", "curious"},
@@ -44,49 +48,32 @@ defmodule TalesForgeWeb.CreationSheet do
   attr :heading, :string, default: "Bearing"
 
   def carriage(assigns) do
-    assigns = assign(assigns, :scales, scales(assigns.sheet))
+    {min, max} = Leaned.range()
+
+    assigns =
+      assign(assigns, scales: scales(assigns.sheet), min: min, max: max, hint: @hint)
 
     ~H"""
     <section id="sheet-carriage" class="ms-sheet-block" aria-label={@heading}>
-      <div :for={s <- @scales} id={"sheet-ocean-#{s.trait}"} class="ms-scale" data-lean={s.lean}>
-        <span class="ms-scale-pole" data-strong={to_string(s.lean == "low")}>{s.low}</span>
-        <span class="ms-scale-pole ms-scale-pole-high" data-strong={to_string(s.lean == "high")}>
-          {s.high}
-        </span>
-        <span :if={is_nil(s.at)} class="ms-scale-empty" data-empty="true">—</span>
-        <button
-          :if={s.at}
-          type="button"
-          class="ms-scale-nudge ms-scale-nudge-down"
-          phx-click="ocean_nudge"
-          phx-value-trait={s.trait}
-          phx-value-dir="down"
-          aria-label={"Toward #{s.low}"}
-          disabled={@thinking or s.at_low}
-        >
-          ‹
-        </button>
-        <span
-          :if={s.at}
-          class="ms-scale-track"
-          role="img"
-          aria-label={"#{s.low} to #{s.high}: #{s.words}"}
-        >
-          <span class="ms-scale-marker" style={"left: #{s.at}%"}></span>
-        </span>
-        <button
-          :if={s.at}
-          type="button"
-          class="ms-scale-nudge ms-scale-nudge-up"
-          phx-click="ocean_nudge"
-          phx-value-trait={s.trait}
-          phx-value-dir="up"
-          aria-label={"Toward #{s.high}"}
-          disabled={@thinking or s.at_high}
-        >
-          ›
-        </button>
-      </div>
+      <%= for {s, i} <- Enum.with_index(@scales) do %>
+        <.slider
+          id={"sheet-ocean-#{s.trait}"}
+          kind="ocean"
+          key={s.trait}
+          label={String.capitalize(s.trait)}
+          low={s.low}
+          high={s.high}
+          value={s.value}
+          min={@min}
+          max={@max}
+          lean={s.lean}
+          words={s.words}
+          up={if s.at_high, do: :end}
+          down={if s.at_low, do: :end}
+          locked={@thinking}
+        />
+        <p :if={i == 0 and @sheet} id="sheet-slider-hint" class="ms-sheet-hint">{@hint}</p>
+      <% end %>
     </section>
     """
   end
@@ -103,7 +90,7 @@ defmodule TalesForgeWeb.CreationSheet do
       trait: trait,
       low: low,
       high: high,
-      at: nil,
+      value: nil,
       at_low: false,
       at_high: false,
       lean: nil,
@@ -117,7 +104,7 @@ defmodule TalesForgeWeb.CreationSheet do
       trait: trait,
       low: low,
       high: high,
-      at: Float.round((value - lo) / (hi - lo) * 100, 1),
+      value: value,
       at_low: value == lo,
       at_high: value == hi,
       lean: lean,
@@ -137,5 +124,5 @@ defmodule TalesForgeWeb.CreationSheet do
 
   defp words("low", low, _high), do: "rather #{low}"
   defp words("high", _low, high), do: "rather #{high}"
-  defp words(_even, _low, _high), do: "between the two"
+  defp words(_even, low, high), do: "between #{low} and #{high}"
 end

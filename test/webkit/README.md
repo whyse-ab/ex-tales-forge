@@ -37,7 +37,12 @@ member `tf-tester`. The check prints a JSON report and saves screenshots as
   the typed words kept; after `connect()` the words are still there.
 - A line sent while the GM thinks waits and is answered; a line pending when
   the socket drops survives the reconnect and is answered.
-- Slice 6: a stat swap while the GM thinks is live and kept after the answer;
+- Sheet PR 1: every OCEAN trait and stat is one slider: a 44px thumb with the
+  number, a 44px − and +, `role=slider` with a value text naming the pole, one
+  static hint, the points left; ArrowRight/ArrowLeft and a mouse drag of the
+  thumb make the same steps (a drag stops at the points left).
+- Slice 6, now raise/lower: a stat lowered and another raised while the GM
+  thinks is live and kept after the answer;
   after STR is maxed, a line with "strong" (the scripted GM leans STR strong)
   parks the steps that no longer fit. The parked row shows its reason and a
   44px Discard, with no sideways scroll, on the phone (also with the keyboard

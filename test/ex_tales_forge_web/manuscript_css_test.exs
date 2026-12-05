@@ -99,6 +99,17 @@ defmodule TalesForgeWeb.ManuscriptCssTest do
       end
     end
 
+    test "the sheet's slider: a 44px thumb and 44px - and +, and only the thumb stops page scroll" do
+      for selector <- [".ui-manuscript .ms-slider-thumb", ".ui-manuscript .ms-scale-nudge"] do
+        rule = rule(@manuscript, selector)
+        assert rule["width"] == "var(--ms-tap)" and rule["height"] == "var(--ms-tap)", selector
+      end
+
+      assert rule(@manuscript, ".ui-manuscript .ms-slider-track")["height"] == "var(--ms-tap)"
+      assert rule(@manuscript, ".ui-manuscript .ms-slider-thumb")["touch-action"] == "none"
+      assert rule(@manuscript, ".ui-manuscript .ms-slider-track")["touch-action"] == nil
+    end
+
     test "a laptop: the page, with the talk and the foot in the right margin" do
       page = rule(@creation, ".ui-manuscript .ms-creation-page", @laptop)
       assert page["display"] == "grid"

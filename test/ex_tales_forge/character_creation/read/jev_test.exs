@@ -8,6 +8,7 @@ defmodule TalesForge.CharacterCreation.Read.JevTest do
   alias TalesForge.CharacterCreation.{Parts, Turn}
   alias TalesForge.CharacterCreation.Read.Jev, as: ReadJev
   alias TalesForge.CharacterCreation.Read.Jev.Writes
+  alias TalesForge.CharacterCreation.Read.PastCue
   alias TalesForge.CreationGmStub
   alias TalesForge.Game.WorldCanon
   alias TalesForge.IntentJev.Breaker
@@ -16,6 +17,7 @@ defmodule TalesForge.CharacterCreation.Read.JevTest do
 
   doctest ReadJev
   doctest Writes
+  doctest PastCue
   doctest TalesForge.IntentJev.Failure
 
   setup do
@@ -34,8 +36,7 @@ defmodule TalesForge.CharacterCreation.Read.JevTest do
 
   defp people_label(canon, id), do: :"c#{Enum.find_index(canon.peoples, &(&1.id == id))}"
 
-  test "an off-canon past (ex-smith) maps to the nearest origin and keeps the phrase, not the line",
-       %{canon: canon} do
+  test "a past that names no origin (ex-smith) is not mapped to the nearest one", %{canon: canon} do
     with_key()
     laborer = label(canon, "laborer")
 
@@ -47,12 +48,22 @@ defmodule TalesForge.CharacterCreation.Read.JevTest do
 
     line = "surly dwarven ex-smith, warhammer warrior"
 
-    assert ReadJev.read(%{line: line, canon: canon, missing: ["origin"]}, []) == [
-             {"origin", "laborer", "ex-smith"}
-           ]
+    assert ReadJev.read(%{line: line, canon: canon, missing: ["origin"]}, []) == []
 
     assert_received {:questions, ["origin"]}
     assert Repo.get_by!(AICall, purpose: "creation_read").call_type == "jev"
+  end
+
+  test "a past phrase that names the origin keeps the phrase, not the line", %{canon: canon} do
+    with_key()
+    miner = label(canon, "miner")
+    Req.Test.stub(Jev.HTTP, &Jev.Test.respond(&1, origin: miner, confidence: %{origin: 0.9}))
+
+    line = "surly dwarven warrior, she used to be a miner in the hills"
+
+    assert ReadJev.read(%{line: line, canon: canon, missing: ["origin"]}, []) == [
+             {"origin", "miner", "used to be a miner"}
+           ]
   end
 
   test "an unsure answer or none writes nothing", %{canon: canon} do
@@ -208,23 +219,38 @@ defmodule TalesForge.CharacterCreation.Read.JevTest do
     assert Repo.get_by!(AICall, purpose: "creation_read").status == "error"
   end
 
-  describe "words/2: the phrase kept beside the canon entry" do
-    test "the past phrase for the origin, in its common forms" do
+  describe "the phrase kept beside the canon entry" do
+    test "the past phrase for the origin, in each of the shared cues", %{canon: canon} do
+      with_key()
+      miner = label(canon, "miner")
+      Req.Test.stub(Jev.HTTP, &Jev.Test.respond(&1, origin: miner, confidence: %{origin: 0.9}))
+
       for {line, phrase} <- [
-            {"A surly dwarven ex-smith, warhammer warrior", "ex-smith"},
-            {"she used to be a cooper in the hills", "used to be a cooper"},
-            {"Former tanner, now a sellsword.", "Former tanner"},
-            {"he worked as a ferryman", "worked as a ferryman"},
-            {"once a shepherd", "once a shepherd"}
+            {"A surly dwarven ex-miner, warhammer warrior", "ex-miner"},
+            {"she used to be a miner in the hills", "used to be a miner"},
+            {"Former miner, now a sellsword.", "Former miner"},
+            {"he worked as a miner", "worked as a miner"},
+            {"once a miner", "once a miner"}
           ] do
-        assert ReadJev.words("origin", line) == phrase, line
+        assert ReadJev.read(%{line: line, canon: canon, missing: ["origin"]}, []) ==
+                 [{"origin", "miner", phrase}],
+               line
       end
     end
 
-    test "no past phrase, or another kind: no words (the canon label shows alone)" do
-      assert ReadJev.words("origin", "a big strong lad from the hills") == nil
-      assert ReadJev.words("people", "a surly dwarven ex-smith") == nil
-      assert ReadJev.words("class", "a surly dwarven ex-smith") == nil
+    test "Aliases and Jev read the same cues: one list" do
+      for cue <- [
+            "ex-",
+            "former ",
+            "retired ",
+            "once a ",
+            "used to be a ",
+            "past as a ",
+            "worked as a "
+          ] do
+        assert {:ok, 0} == PastCue.start_in(cue), cue
+        assert PastCue.starts?(cue <> "miner"), cue
+      end
     end
   end
 

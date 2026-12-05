@@ -105,23 +105,98 @@ def start(p, browser, device):
     page.wait_for_selector("#creation-line")
     return ctx, page
 
-STAT = "(parseInt(document.querySelector('#sheet-stat-{0} .ms-sheet-stat-value').innerText) || 0)"
+STAT = "(parseInt(document.querySelector('#sheet-stat-{0} .ms-slider-thumb').innerText) || 0)"
 
 def stat(page, name):
     return page.evaluate(STAT.format(name))
 
+def step(page, name, direction):
+    # One tap on the - (down) or + (up) of a stat; waits for the number to move.
+    before = stat(page, name)
+    page.click(f"#sheet-stat-{name} .ms-scale-nudge-{direction}")
+    page.wait_for_function(STAT.format(name) + f" != {before}", timeout=5000)
+
 def swap(page, giver, taker):
-    before = stat(page, taker)
-    page.click(f"#sheet-stat-{giver} button")
-    page.wait_for_selector(f'#sheet-stat-{giver} button[data-picked="true"]', timeout=5000)
-    page.click(f"#sheet-stat-{taker} button")
-    page.wait_for_function(STAT.format(taker) + f" > {before} && !document.querySelector('[data-picked=\"true\"]')", timeout=5000)
+    # Lower one stat (frees a point), raise another (spends it).
+    step(page, giver, "down")
+    step(page, taker, "up")
+
+def giver(page):
+    for name in ["CHA", "INT", "WIS", "CON", "DEX"]:
+        if page.locator(f'#sheet-stat-{name} .ms-scale-nudge-down[aria-disabled="false"]').count():
+            return name
+    raise Exception("no stat can give a point")
 
 def max_str(page):
-    for _ in range(12):
+    for _ in range(18):
         if stat(page, "STR") >= 18:
             break
-        swap(page, "CHA", "STR")
+        swap(page, giver(page), "STR")
+
+SLIDERS = """
+() => {
+  const sz = (n) => { const r = n.getBoundingClientRect(); return [Math.round(r.width * 10) / 10, Math.round(r.height * 10) / 10]; };
+  const thumbs = [...document.querySelectorAll('.ms-slider-thumb')].map(sz);
+  const steps = [...document.querySelectorAll('.ms-scale-nudge')].map(sz);
+  const tracks = [...document.querySelectorAll('[role=slider]')].map(n => ({
+    id: n.id, text: n.getAttribute('aria-valuetext'), now: n.getAttribute('aria-valuenow'),
+    min: n.getAttribute('aria-valuemin'), max: n.getAttribute('aria-valuemax')}));
+  const hint = [...document.querySelectorAll('#sheet-slider-hint')].map(n => n.innerText.trim());
+  const pts = document.getElementById('sheet-points-left');
+  const tr = document.querySelector('#sheet-stat-STR-track').getBoundingClientRect();
+  const th = document.querySelector('#sheet-stat-STR .ms-slider-thumb').getBoundingClientRect();
+  return {thumbs, steps, tracks, hint, points: pts && pts.innerText.replace(/\\s+/g, ' ').trim(),
+          left: pts && parseInt(pts.dataset.left), page_w: document.documentElement.scrollWidth,
+          thumb_in_row: th.left >= tr.left - th.width / 2 - 1 && th.right <= tr.right + th.width / 2 + 1};
+}
+"""
+
+def sliders(page, name):
+    # PR 1 of the sheet: a 44px thumb with the number and a 44px - and + on
+    # every OCEAN and stat slider, role=slider with a value text, one static
+    # hint, the points left; the keys and a drag make the same steps.
+    page.evaluate("document.getElementById('sheet-carriage').scrollIntoView({block: 'start'})")
+    time.sleep(0.3)
+    shot(page, f"{name}-ocean-sliders")
+    page.evaluate("document.getElementById('part-sheet').scrollIntoView({block: 'start'})")
+    time.sleep(0.3)
+    r = page.evaluate(SLIDERS); report[f"{name}-sliders"] = r; shot(page, f"{name}-stat-sliders")
+    check(f"{name} 11 sliders", len(r["tracks"]) == 11, len(r["tracks"]))
+    check(f"{name} 44px thumbs", len(r["thumbs"]) == 11 and min(min(t) for t in r["thumbs"]) >= 43.5, r["thumbs"])
+    check(f"{name} 44px - and +", len(r["steps"]) == 22 and min(min(t) for t in r["steps"]) >= 43.5, r["steps"])
+    check(f"{name} value text names a pole", all(t["text"] and (" between " in t["text"] or " rather " in t["text"]) for t in r["tracks"]), r["tracks"])
+    check(f"{name} one static hint", r["hint"] == ["Drag the marker, or tap − and +."], r["hint"])
+    check(f"{name} points left shown", bool(r["points"]) and r["points"].startswith("Points left:"), r["points"])
+    check(f"{name} sliders no sideways scroll", r["page_w"] <= page.viewport_size["width"], r["page_w"])
+    check(f"{name} thumb stays on its row", r["thumb_in_row"], r)
+
+    # The keys: free a point, then ArrowRight raises DEX by one; ArrowLeft goes back.
+    step(page, giver(page), "down")
+    dex = stat(page, "DEX")
+    page.focus("#sheet-stat-DEX-track")
+    page.keyboard.press("ArrowRight")
+    page.wait_for_function(STAT.format("DEX") + f" == {dex + 1}", timeout=5000)
+    page.keyboard.press("ArrowLeft")
+    page.wait_for_function(STAT.format("DEX") + f" == {dex}", timeout=5000)
+
+    # A drag of the thumb to the far end of the track: DEX rises by the points left, at most to 18.
+    left = page.evaluate(SLIDERS)["left"]
+    box = page.locator("#sheet-stat-DEX-track").bounding_box()
+    thumb = page.locator("#sheet-stat-DEX .ms-slider-thumb").bounding_box()
+    page.mouse.move(thumb["x"] + thumb["width"] / 2, thumb["y"] + thumb["height"] / 2)
+    page.mouse.down()
+    page.mouse.move(box["x"] + box["width"] * 0.6, thumb["y"] + thumb["height"] / 2, steps=6)
+    page.mouse.move(box["x"] + box["width"], thumb["y"] + thumb["height"] / 2, steps=6)
+    page.mouse.up()
+    want = min(18, dex + left)
+    try:
+        page.wait_for_function(STAT.format("DEX") + f" == {want}", timeout=5000)
+    except Exception:
+        pass
+    check(f"{name} drag reaches what the points allow", stat(page, "DEX") == want, [stat(page, "DEX"), want, left])
+    check(f"{name} thumb matches its number after the drag",
+          page.evaluate("document.querySelector('#sheet-stat-DEX-track').dataset.value") == str(want), want)
+    shot(page, f"{name}-after-drag")
 
 PARKED = """
 () => {
@@ -430,6 +505,7 @@ with sync_playwright() as p:
         report["queue_processed"] = False
     check("queue processed", report["queue_processed"], "no GM answer to the queued line")
     shot(page, "phone-after-queue")
+    sliders(page, "phone")
 
     # Slice 6: a tweak while the GM thinks is live and kept; a later leaning
     # parks the steps that no longer fit, named with a Discard button.
@@ -505,6 +581,7 @@ with sync_playwright() as p:
     check("laptop gm once", r["gm_line_shown"] == 1, r["gm_line_shown"])
     check("laptop overlaps", not r["overlaps"], r["overlaps"])
     wait_gm(page, say(page, "I am Kit Vale, a human thief, once a miner."))
+    sliders(page, "laptop")
     max_str(page)
     wait_gm(page, say(page, "I am very strong."))
     parked(page, "laptop-parked")
