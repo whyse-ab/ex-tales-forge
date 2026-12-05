@@ -33,15 +33,15 @@ But the Continuity has resources, knowledge, and political connections that make
 
 ### The Continuity Council
 
-Thirteen Arch-Magisters govern from Aurelia Nova, each representing a school of magic or administrative function. Internal politics are byzantine—literally, as the Aurelian bureaucracy survives in fossilized form.
+Thirteen Arch-Magisters govern from Aurelia Nova. Most are scholars, archivists and keepers of the ruins. Only two or three living members can truly work magic, and nobody outside the inner circle knows which. Each seat is a school of lore or an administrative office. Internal politics are byzantine—literally, as the Aurelian bureaucracy survives in fossilized form.
 
 ### Ranks
 
 | Rank | Role |
 |------|------|
 | **Arch-Magister** | Council member, highest authority |
-| **Magister** | Master mage, embassy-level authority |
-| **Adept** | Journeyman mage, research privileges |
+| **Magister** | Senior scholar, embassy-level authority |
+| **Adept** | Journeyman scholar, research privileges |
 | **Scholarch** | Advanced student |
 | **Initiate** | Beginning student |
 
@@ -60,14 +60,14 @@ According to guild history, a cabal of Aurelian court mages foresaw the Empire's
 
 ### 2. The Bloodlines
 
-Continuity leadership claims descent from named Aurelian archmages. Genealogical records trace families through the centuries. Magical talent runs strong in these lineages.
+Continuity leadership claims descent from named Aurelian archmages. Genealogical records trace families through the centuries. A knack for the old books, and sometimes for the old works, runs in these lineages — or so they say.
 
 <!-- TRUTH: PERSPECTIVE | holder: Critics of the Continuity -->
 **Critics say:** Magical talent runs in many families. Records can be forged. The elves remember Aurelian mages who had no descendants.
 
 ### 3. The Working Magic
 
-The Continuity can operate some Aurelian magical infrastructure that defies other scholars. Their headquarters sits atop the most intact Aurelian complex known. Surely only true heirs could unlock these secrets?
+The Continuity can operate some Aurelian infrastructure that defies other scholars. Their headquarters sits atop the most intact Aurelian complex known. Only two or three living members can truly work those ruins, and nobody outside the inner circle knows which. The guild says only true heirs could unlock these secrets.
 
 <!-- TRUTH: PERSPECTIVE | holder: Critics of the Continuity -->
 **Critics say:** Centuries of study and trial-and-error could explain their knowledge. The elves understood this magic once and could teach it—if they chose to.
@@ -84,7 +84,7 @@ This is why the barons remain skeptical, the Miners Guild hostile, and the elves
 
 - **Ruin Access** - Merovingia has abundant Aurelian sites; the guild wants them all
 - **Artifact Recovery** - "Returning" items to their "rightful inheritors"
-- **Talent Recruitment** - Any mage of skill is a potential Initiate
+- **Talent Recruitment** - Hunting for promising scholars and the rare person with the gift
 - **Legitimacy Proof** - Finding evidence that confirms their origin claims
 
 ### The Proof Quest
@@ -101,7 +101,7 @@ The Aurelian Archive occupies a restored Aurelian temple in Radiance, Baron Alai
 **Embassy Features:**
 - Library of magical texts (carefully curated to support guild narratives)
 - Artifact authentication services (for a fee)
-- Magical training for promising locals (recruitment pipeline)
+- Training in the old books for promising locals (a hunt for the rare person with the gift)
 - Ritual chambers for "research" (some experiments best done far from Aurelia Nova)
 
 ## Ambassador: Magister Corvinus Ashborne

@@ -25,7 +25,7 @@ Baron Thrain Leclerc strides through smoke and sparks, face blackened, heart bea
 
 <!-- TRUTH: ABSOLUTE -->
 - **Iron Ores** - Mined with dwarven tools from underground enclaves
-- **Enchanted Forges** - Producing superior weapons and armor
+- **Old forges** - some still using ruin-lamps and rune-heat, producing superior weapons and armor
 - **Gems** - Extracted from buried Roman mine ruins
 
 ## Strengths
@@ -85,7 +85,7 @@ A surface citadel characterized by:
 
 <!-- TRUTH: PERSPECTIVE | holder: Close associates -->
 - Fragile elven pacts and diplomacy
-- Nature magic interfering with industry
+- Sylvaine's wood-craft and tangled approaches interfering with industry
 - Delays in production
 
 ### Alliances

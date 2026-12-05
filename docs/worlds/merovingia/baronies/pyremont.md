@@ -1,6 +1,6 @@
 # Barony of Pyremont
 
-*Southern mountain fortress realm of fire magic and impregnable defenses*
+*Southern mountain fortress realm of old forge-works and impregnable defenses*
 
 ## Atmosphere
 
@@ -18,13 +18,13 @@ Baron Drakon Roux laughs amid the roar of forges and the scream of eagles. Dwarf
 | **Region** | Southern pyramidal mountains |
 | **Ruler** | Baron Drakon Roux |
 | **Capital** | Summit Keep |
-| **Specialty** | Fire magic, mountain fortresses |
+| **Specialty** | Forge-works, mountain fortresses, powder |
 | **Non-Human Ties** | Dwarven engineers in seclusion |
 
 ## Resources
 
 <!-- TRUTH: ABSOLUTE -->
-- **Alpine Crystals** - Channeling fire magic
+- **Alpine Crystals** - used in the old forge-works, their purpose half-guessed
 - **Siege Engines** - Crafted with dwarf aid from mountain enclaves
 - **Phoenix Feathers** - Rare finds from ancient ruins
 
@@ -33,7 +33,7 @@ Baron Drakon Roux laughs amid the roar of forges and the scream of eagles. Dwarf
 <!-- TRUTH: ABSOLUTE -->
 - Impassable mountain fortresses
 - Elemental wards reinforced by ancient Aurelian engineering relics
-- Fire magic superiority
+- A reputation for fire, and blasting powder that makes it good
 - Natural defensive terrain
 
 ## Weaknesses
@@ -79,7 +79,7 @@ A cliffside fortress characterized by:
 <!-- TRUTH: PERSPECTIVE | holder: Close associates -->
 - Open battle and honorable combat
 - Dwarven reliability and craftsmanship
-- Fire magic and explosive solutions
+- Forge-works and explosive solutions (blasting powder)
 
 ### Dislikes
 

@@ -1,6 +1,6 @@
 # Barony of Rochedur
 
-*Central highland fortress carved from living stone and ancient rune magic*
+*Central highland fortress carved from living stone and old rune-cut works*
 
 ## Atmosphere
 
@@ -25,14 +25,14 @@ Baroness Mira Laurent moves through echoing halls with the grace of a blade bein
 
 <!-- TRUTH: ABSOLUTE -->
 - **Sturdy Stone Quarries** - Worked by halfling laborers from burrowed enclaves
-- **Earth Golems** - Constructed from enchanted stone
+- **Old stone mechanisms** - in the quarries, said to move on their own; most are stuck
 - **Metals** - Extracted from Aurelian mine ruins
 
 ## Strengths
 
 <!-- TRUTH: ABSOLUTE -->
 - Impregnable rock citadels
-- Rune magic enhanced by ancient inscriptions
+- Rune-cut works that still answer, sometimes, when the inscriptions are intact
 - Earth golem guardians
 - Self-sufficient mountain economy
 

@@ -1,6 +1,6 @@
 # Barony of Ventd'or
 
-*Western steppes of swift cavalry and wind magic*
+*Western steppes of swift cavalry and wind-vane works*
 
 ## Atmosphere
 
@@ -18,7 +18,7 @@ Baron Rolf Girard rides at the head of a thunder of hooves, hair whipping like a
 | **Region** | Western open steppes |
 | **Ruler** | Baron Rolf Girard |
 | **Capital** | Galeburg |
-| **Specialty** | Cavalry, wind magic, horse breeding |
+| **Specialty** | Cavalry, wind vanes, horse breeding |
 | **Non-Human Ties** | Halfling nomads in seclusion |
 
 ## Resources
@@ -32,9 +32,9 @@ Baron Rolf Girard rides at the head of a thunder of hooves, hair whipping like a
 
 <!-- TRUTH: ABSOLUTE -->
 - Mobile cavalry unmatched in speed
-- Wind magic enabling rapid strikes
+- Fast horses and old vanes that still turn; the barony calls it wind magic
 - Hit-and-run tactics perfected over generations
-- Aurelian wind altar ruins providing magical power
+- Aurelian wind-altar ruins, dying, still tied into the vanes
 
 ## Weaknesses
 
@@ -56,7 +56,7 @@ Western open steppes featuring:
 
 <!-- TRUTH: ABSOLUTE -->
 A tented hub characterized by:
-- Towering wind vanes harvesting air magic
+- Towering wind vanes, part engineering, part a dying altar
 - Proximity to ancient obelisks of power
 - Semi-permanent structures that can relocate
 - Horse markets and racing grounds

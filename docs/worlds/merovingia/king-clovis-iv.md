@@ -122,7 +122,7 @@ The ambassadors maintain careful neutrality with each other in public while mane
 <!-- TRUTH: ABSOLUTE -->
 | Baron | Strategy | What They Want |
 |-------|----------|----------------|
-| **Seraphine Lumis** (Lumiere) | Intellectual flattery; gifts of magical curiosities | Influence over royal magical policy; weakening of the Church |
+| **Seraphine Lumis** (Lumiere) | Intellectual flattery; gifts of magical curiosities | Influence over the king's taste in relics and prophecies; weakening of the Church |
 | **Isolde Sylva** (Sylvaine) | Feigned interest in Clovis's "artistic vision" | Alliance against industrial expansion |
 
 ## Why the Barons Tolerate Him

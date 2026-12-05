@@ -1,6 +1,6 @@
 # Barony of Glacière
 
-*Northeastern frozen realm of ice magic and frost troll alliances*
+*Northeastern frozen realm of ice vaults and frost troll alliances*
 
 ## Atmosphere
 
@@ -8,7 +8,7 @@
 The northeast is a land of eternal winter. Glacial fjords cut deep blue wounds into white; Aurelian bridges lie frozen mid-span across chasms, their stone cracked by centuries of frost.
 
 <!-- TRUTH: PERSPECTIVE | holder: Court observers -->
-Baroness Isolde Blanc walks the ice in furs white as bone, her mind colder than the wind. Frost-troll kin teach her spells that preserve flesh and malice alike. Warm lands disgust her. Pyremont stands with her against southern greed; Lumière she views as a threat after the sun-blast that once cracked her palace walls.
+Baroness Isolde Blanc walks the ice in furs white as bone, her mind colder than the wind. Frost-troll kin teach her the cold, and how the old freezer-vaults keep flesh — and grudges. Warm lands disgust her. Pyremont stands with her against southern greed; Lumière she views as a threat after the sun-blast that once cracked her palace walls.
 
 ## Quick Reference
 
@@ -18,7 +18,7 @@ Baroness Isolde Blanc walks the ice in furs white as bone, her mind colder than 
 | **Region** | Northeastern frozen tundras |
 | **Ruler** | Baroness Isolde Blanc |
 | **Capital** | Frostspire |
-| **Specialty** | Ice magic, preservation, cold warfare |
+| **Specialty** | Ice vaults, preservation, cold warfare |
 | **Non-Human Ties** | Frost troll kin isolated by choice |
 
 ## Resources
@@ -32,7 +32,7 @@ Baroness Isolde Blanc walks the ice in furs white as bone, her mind colder than 
 
 <!-- TRUTH: ABSOLUTE -->
 - Cold-hardened warriors impervious to winter
-- Ice magic barriers reinforced by ancient wards
+- Ice and the old freezer-vault wards, still partly working
 - Frost troll auxiliaries in dire circumstances
 - Natural defenses of extreme cold
 
@@ -49,7 +49,7 @@ Baroness Isolde Blanc walks the ice in furs white as bone, her mind colder than 
 Northeastern frozen tundras featuring:
 - **Glacial fjords** of stunning beauty
 - **Iced-over Aurelian bridge ruins** spanning crevasses
-- **Aurora-lit nights** where magic is strongest
+- **Aurora-lit nights**, when people say the old vaults run colder
 - **Frost troll territories** in deep mountains
 
 ## Capital: Frostspire
@@ -98,7 +98,7 @@ An icy palace characterized by:
 ### Tensions
 
 <!-- TRUTH: ABSOLUTE -->
-- **Baron of Lumière** - Sun-magic assault cracking her walls (awaits opportunity for reprisal)
+- **Baron of Lumière** - A brightness from Lumière that cracked her walls; she calls it sun-magic (awaits opportunity for reprisal)
 
 ## Notable Locations
 

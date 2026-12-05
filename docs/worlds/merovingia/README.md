@@ -5,7 +5,7 @@
 ## Atmosphere
 
 <!-- TRUTH: ABSOLUTE -->
-Merovingia is a land of mist and memory, where crumbling Aurelian arches stand sentinel over forgotten roads and elven whispers drift from forests no human has entered in generations. The twelve baronies claw at each other like wolves over a carcass, their lords and ladies spinning plots as intricate as spiderwebs while young [King Clovis IV](king-clovis-iv.md) plays at ruling from a throne too large for him. Ancient magic stirs in flooded temples and collapsed coliseums; artifacts of terrible power wait in the dark for those bold or foolish enough to claim them. Let these images linger in your mind as you walk the paths of Merovingia.
+Merovingia is a land of mist and memory, where crumbling Aurelian arches stand sentinel over forgotten roads and elven whispers drift from forests no human has entered in generations. The twelve baronies claw at each other like wolves over a carcass, their lords and ladies spinning plots as intricate as spiderwebs while young [King Clovis IV](king-clovis-iv.md) plays at ruling from a throne too large for him. Faded Aurelian works still tick in flooded temples and collapsed coliseums; old tools, badly understood, wait in the dark for those bold or foolish enough to claim them. Let these images linger in your mind as you walk the paths of Merovingia.
 
 ## Overview
 
@@ -21,8 +21,8 @@ The king's impotence has emboldened the baronies to pursue their own agendas, fo
 
 <!-- TRUTH: ABSOLUTE -->
 Scattered across the land are the ruins of the Aurelian Empire—a golden-age civilization that once ruled all of Merovingia before its fall. Crumbling aqueducts, forums, and coliseums infused with faded magic dot the landscape. These sites often harbor:
-- Lost artifacts of significant power
-- Undead guardians protecting forbidden knowledge
+- Lost tools and relics, their working poorly understood
+- Wards, traps and rumours of the dead; the ruins are dangerous either way
 - Magical infrastructure still partially functional
 - Secrets that barons exploit or feud over
 
@@ -42,16 +42,16 @@ Cultural tensions run deep, with most non-humans confined to enclaves by human d
 | Barony | Region | Specialty | Baron/Baroness |
 |--------|--------|-----------|----------------|
 | [Aquilon](baronies/aquilon.md) | Northern Coast | Naval power, sea crystals | Baroness Elara Thorne |
-| [Sylvaine](baronies/sylvaine.md) | Northwest Woods | Forest magic, archery | Baroness Lirael Duval |
+| [Sylvaine](baronies/sylvaine.md) | Northwest Woods | Wood-craft, archery, old groves | Baroness Lirael Duval |
 | [Montfort](baronies/montfort.md) | Central Plains | Agriculture, trade | Baron Garrick Beaumont |
 | [Ferroigne](baronies/ferroigne.md) | Eastern Badlands | Iron, forges, armor | Baron Thrain Leclerc |
-| [Vallombre](baronies/vallombre.md) | Center-East Valleys | Espionage, shadow magic | Baroness Nyra Beaumont |
-| [Pyremont](baronies/pyremont.md) | Southern Mountains | Fire magic, fortresses | Baron Drakon Roux |
-| [Rochedur](baronies/rochedur.md) | Central Highlands | Stone, rune magic | Baroness Mira Laurent |
-| [Lumière](baronies/lumiere.md) | Southwest Hills | Light magic, vineyards | Baron Alain de Lumière |
+| [Vallombre](baronies/vallombre.md) | Center-East Valleys | Espionage, a reputation for shadow | Baroness Nyra Beaumont |
+| [Pyremont](baronies/pyremont.md) | Southern Mountains | Forge-works, fortresses, powder | Baron Drakon Roux |
+| [Rochedur](baronies/rochedur.md) | Central Highlands | Stone, old rune-cut works | Baroness Mira Laurent |
+| [Lumière](baronies/lumiere.md) | Southwest Hills | Temple-lamps, vineyards | Baron Alain de Lumière |
 | [Marécage](baronies/marecage.md) | Eastern Marshlands | Poisons, ambush warfare | Baroness Sable Moreau |
-| [Ventd'or](baronies/ventdor.md) | Western Steppes | Cavalry, wind magic | Baron Rolf Girard |
-| [Glacière](baronies/glaciere.md) | Northeastern Tundra | Ice magic, frost trolls | Baroness Isolde Blanc |
+| [Ventd'or](baronies/ventdor.md) | Western Steppes | Cavalry, wind-vane works | Baron Rolf Girard |
+| [Glacière](baronies/glaciere.md) | Northeastern Tundra | Ice vaults, frost trolls | Baroness Isolde Blanc |
 | [Arborin](baronies/arborin.md) | Southeast Woods | Living defenses, healing | Baron Eldric Fontaine |
 
 ## Alliance Web
@@ -84,7 +84,7 @@ Arborin ←→ Sylvaine (woodland unity)
 | Alain de Lumière (Lumière) | Vallombre's baroness | Rumors undermining his court |
 | Sable Moreau (Marécage) | Aquilon's baroness | Blockades starving her forces |
 | Rolf Girard (Ventd'or) | Ferroigne's baron | Damming rivers altered winds |
-| Isolde Blanc (Glacière) | Lumière's baron | Sun-magic assault cracking walls |
+| Isolde Blanc (Glacière) | Lumière's baron | A brightness from Lumière — ruin-lamps or powder — that cracked her walls; Isolde calls it sun-magic |
 | Eldric Fontaine (Arborin) | Rochedur's baroness | Quarrying uprooted sacred groves |
 
 ## Notable Families
