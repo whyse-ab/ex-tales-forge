@@ -54,7 +54,7 @@ defmodule TalesForgeWeb.ErrorPages do
         <meta name="twitter:image" content={@image} />
         <meta name="theme-color" content={@theme} />
         <link rel="canonical" href={@url} />
-        <link rel="icon" href="/favicon.ico" sizes="any" />
+        <TalesForgeWeb.Layouts.icon_head />
         <link rel="stylesheet" href="/assets/css/app.css" />
       </head>
       <body class="ui-manuscript ms-error">
