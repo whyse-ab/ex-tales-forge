@@ -4,11 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content={viewport_content(assigns)} />
     <meta name="csrf-token" content={get_csrf_token()} />
-    <.live_title
-      default={TalesForgeWeb.PageMeta.default_title()}
-      suffix=" · Tales Forge"
-      phx-no-format
-    >{assigns[:page_title]}</.live_title>
+    <.live_title default={TalesForgeWeb.PageMeta.default_title()} phx-no-format>{assigns[:page_title]}</.live_title>
     <TalesForgeWeb.PageMeta.tags
       page_title={assigns[:page_title]}
       page_description={assigns[:page_description]}

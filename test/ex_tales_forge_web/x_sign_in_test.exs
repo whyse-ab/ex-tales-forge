@@ -15,6 +15,8 @@ defmodule TalesForgeWeb.XSignInTest do
   @callback_url TalesForgeWeb.Endpoint.url() <> "/auth/x/callback"
   @access_token "x-user-token"
   @refresh_token "x-refresh-token"
+  @x_source_url "https://github.com/whyse-ab/ex-tales-forge/blob/main/lib/ex_tales_forge/player_auth/x.ex"
+  @x_source_path "lib/ex_tales_forge/player_auth/x.ex"
   @x_note "We use X only to read your handle when you sign in, then hand the access back. We never read your posts or who you follow."
 
   setup do
@@ -212,6 +214,28 @@ defmodule TalesForgeWeb.XSignInTest do
       assert has_element?(view, ~s(a#x-login[href="/auth/x?return_to=%2Fnew%2Ftin_valley"]))
       assert has_element?(view, "#x-login-note")
       assert html =~ @x_note
+      assert html =~ "See the code"
+
+      assert has_element?(
+               view,
+               ~s(#x-login-note a[href="#{@x_source_url}"][target="_blank"][rel="noopener"]),
+               "See the code"
+             )
+
+      paths =
+        Regex.scan(
+          ~r{href="https://github.com/whyse-ab/ex-tales-forge/blob/main/([^"]+)"},
+          html,
+          capture: :all_but_first
+        )
+        |> List.flatten()
+
+      assert @x_source_path in paths
+      refute html =~ ~r{ex-tales-forge/blob/(?!main/)[^"/]+/lib/}
+
+      for path <- paths do
+        assert File.exists?(path), "#{path} is missing"
+      end
 
       Application.put_env(:ex_tales_forge, :x_oauth, client_id: nil, client_secret: nil)
       {:ok, view, _html} = live(build_conn(), ~p"/sign-in")
