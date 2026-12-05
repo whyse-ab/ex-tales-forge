@@ -120,6 +120,7 @@ This is **module content** (like the "Current Events" section of a published adv
 ## Related Documentation
 
 - [King Clovis IV](king-clovis-iv.md) - The ineffectual young monarch
+- [Magic](magic.md) - Rare but real: the ruins, the price, and what most people actually meet
 - [Starting State](starting-state/README.md) - The "New Game" snapshot
 - [Adventure Design Guide](https://github.com/fpahlen/tales-forge-new-31993d9d/blob/development/docs/adventure-design/README.md) - The "And Then..." principle for creating interconnected adventures (in the tales-forge-new repo, not copied here)
 - [Geography Feature Branch Plan](https://github.com/fpahlen/tales-forge-new-31993d9d/blob/development/docs/development/branches/feat-geography.md) (in the tales-forge-new repo, not copied here)
