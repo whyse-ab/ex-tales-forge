@@ -12,16 +12,13 @@ defmodule TalesForge.PlayerAuth.X do
   the X id and the handle. No email is requested or stored.
   """
 
-  require Logger
-
-  alias Assent.Strategy
   alias Assent.Strategy.OAuth2
+  alias TalesForge.PlayerAuth.X.Revoke
   alias TalesForge.Players.Profile
 
   @callback_path "/auth/x/callback"
   @scope "tweet.read users.read"
   @user_params %{"user.fields" => "username"}
-  @revoke_url "https://api.x.com/2/oauth2/revoke"
 
   @doc "The path of the OAuth callback on this app."
   @spec callback_path() :: String.t()
@@ -63,13 +60,9 @@ defmodule TalesForge.PlayerAuth.X do
   # The `Assent` strategy callback: `GET /2/users/me`, then revoke the token.
   @spec fetch_user(Keyword.t(), map()) :: {:ok, map()} | {:error, term()}
   def fetch_user(config, token) do
-    case OAuth2.fetch_user(config, token, @user_params) do
-      {:ok, user} ->
-        revoke_access_token(config, token)
-        {:ok, user}
-
-      error ->
-        error
+    with {:ok, user} <- OAuth2.fetch_user(config, token, @user_params) do
+      Revoke.after_profile(config, token)
+      {:ok, user}
     end
   end
 
@@ -79,50 +72,6 @@ defmodule TalesForge.PlayerAuth.X do
   end
 
   defp profile(_user), do: {:error, :no_profile}
-
-  # After /2/users/me succeeds: hand the access back. A failed revoke must
-  # not block sign-in, and the log must not contain the token.
-  defp revoke_access_token(config, token) do
-    case token["access_token"] do
-      access when is_binary(access) and access != "" ->
-        auth = Base.encode64("#{config[:client_id]}:#{config[:client_secret]}")
-
-        headers = [
-          {"content-type", "application/x-www-form-urlencoded"},
-          {"authorization", "Basic #{auth}"}
-        ]
-
-        body = URI.encode_query(%{"token" => access, "token_type_hint" => "access_token"})
-
-        :post
-        |> Strategy.http_request(@revoke_url, body, headers, config)
-        |> revoke_result()
-
-      _ ->
-        Logger.warning("X sign-in could not revoke the access token (missing token)")
-        :ok
-    end
-  end
-
-  defp revoke_result(result) do
-    case http_status(result) do
-      status when is_integer(status) and status in 200..299 ->
-        :ok
-
-      status when is_integer(status) ->
-        Logger.warning("X sign-in could not revoke the access token (HTTP #{status})")
-        :ok
-
-      :unknown ->
-        Logger.warning("X sign-in could not revoke the access token (request failed)")
-        :ok
-    end
-  end
-
-  defp http_status({:ok, %{status: status}}), do: status
-  defp http_status({:error, %{status: status}}), do: status
-  defp http_status({:error, %{response: %{status: status}}}), do: status
-  defp http_status(_other), do: :unknown
 
   defp config(redirect_uri) do
     oauth = Application.get_env(:ex_tales_forge, :x_oauth, [])
