@@ -49,7 +49,7 @@ defmodule TalesForgeWeb.CreationPartsTest do
     ])
 
     view = open(conn)
-    say(view, "surly dwarven ex-smith, warhammer warrior, passion for cooking")
+    say(view, "surly dwarven ex-cooper, warhammer warrior, passion for cooking")
     assert_received {:creation_gm_request, first}
 
     assert List.last(LLMAdapter.messages(first)).content =~
@@ -115,7 +115,7 @@ defmodule TalesForgeWeb.CreationPartsTest do
     assert character.definition["creation"]["occupation"] == "miner"
   end
 
-  test "with Jev, a past that names no origin (ex-smith) is not mapped to the nearest one",
+  test "with Jev, a past that names no origin (ex-cooper) is not mapped to the nearest one",
        %{conn: conn} do
     endpoints = Application.get_env(:jev, :endpoints)
     on_exit(fn -> Application.put_env(:jev, :endpoints, endpoints) end)
@@ -130,7 +130,7 @@ defmodule TalesForgeWeb.CreationPartsTest do
     CreationGmStub.install([CreationGmStub.say("And his name?")])
 
     view = open(conn)
-    line = "surly dwarven ex-smith, warhammer warrior"
+    line = "surly dwarven ex-cooper, warhammer warrior"
     say(view, line)
 
     assert_received {:creation_gm_request, request}
@@ -157,7 +157,7 @@ defmodule TalesForgeWeb.CreationPartsTest do
     CreationGmStub.install([CreationGmStub.say("Which past, then?")])
 
     view = open(conn)
-    say(view, "surly dwarven ex-smith, warhammer warrior")
+    say(view, "surly dwarven ex-cooper, warhammer warrior")
 
     assert_received {:creation_gm_request, _request}
     assert has_element?(view, ~s([data-ms-role="gm"]), "Which past, then?")

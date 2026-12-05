@@ -183,8 +183,9 @@ defmodule TalesForge.GameCharacter.DefaultsTest do
   describe "rules/1" do
     test "the Tin Valley pack adds occupations to the base" do
       tv = Defaults.rules("tin_valley")
-      assert Map.has_key?(tv["occupations"], "prospector")
-      refute Map.has_key?(@rules["occupations"], "prospector")
+      assert Map.has_key?(tv["occupations"], "guild_steward")
+      refute Map.has_key?(@rules["occupations"], "guild_steward")
+      assert Map.has_key?(@rules["occupations"], "prospector")
       assert Map.keys(tv["races"]) == Map.keys(@rules["races"])
       assert Defaults.rules("crossroads_ledger") == @rules
     end

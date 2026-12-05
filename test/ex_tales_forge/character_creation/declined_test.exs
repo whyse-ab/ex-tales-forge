@@ -52,7 +52,7 @@ defmodule TalesForge.CharacterCreation.DeclinedTest do
     assert ids.(Parts.put_all(%{}, [{"people", "elf", nil}], {:tweak, 1}), %{}) == []
 
     gm = Parts.put_all(%{}, [{"people", "elf", nil}], {:gm, 1})
-    assert ids.(gm, %{"people" => ["dwarf"]}) == ~w(human gnome half_elf halfling)
+    assert ids.(gm, %{"people" => ["dwarf"]}) == ~w(human half_elf halfling)
   end
 
   test "a declined value matches regardless of case, surrounding space and trailing punctuation" do

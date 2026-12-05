@@ -52,10 +52,10 @@ defmodule TalesForge.Playtest.PersonaCharacters do
   What the persona knows about the character it made, for its system prompt:
   name, race, class, past occupation and concept.
 
-      iex> TalesForge.Playtest.PersonaCharacters.describe(%{"name" => "Ann", "race" => "half_elf", "class" => "cleric", "concept" => "A healer."})
-      "You created this character yourself: Ann, a half-elf cleric. A healer."
-      iex> TalesForge.Playtest.PersonaCharacters.describe(%{"name" => "Bo", "race" => "dwarf", "class" => "druid", "occupation" => "miner"})
-      "You created this character yourself: Bo, a dwarf druid, a former miner."
+      iex> TalesForge.Playtest.PersonaCharacters.describe(%{"name" => "Ann", "race" => "half_elf", "class" => "priest", "concept" => "A healer."})
+      "You created this character yourself: Ann, a half-elf priest. A healer."
+      iex> TalesForge.Playtest.PersonaCharacters.describe(%{"name" => "Bo", "race" => "dwarf", "class" => "herbalist", "occupation" => "miner"})
+      "You created this character yourself: Bo, a dwarf herbalist, a former miner."
   """
   @spec describe(pick()) :: String.t()
   def describe(%{"name" => name, "race" => race, "class" => class} = pick) do

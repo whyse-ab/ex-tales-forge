@@ -47,7 +47,11 @@ defmodule TalesForge.CharacterCreationScenarios do
 
   defp half_elf do
     d =
-      draft("g-half") |> CC.choose_race("half_elf") |> ok!() |> CC.choose_class("wizard") |> ok!()
+      draft("g-half")
+      |> CC.choose_race("half_elf")
+      |> ok!()
+      |> CC.choose_class("scholar")
+      |> ok!()
 
     d |> CC.set_name("Ilse") |> ok!()
   end
@@ -117,7 +121,7 @@ defmodule TalesForge.CharacterCreationScenarios do
       %{"occupation" => "innkeep"},
       %{"race" => "elf", "class" => "ranger", "occupation" => "hunter", "seniority" => "master"},
       %{"race" => "dwarf", "standing" => "nobility", "occupation" => "prospector"},
-      %{"race" => nil, "class" => "wizard", "standing" => "underclass"}
+      %{"race" => nil, "class" => "scholar", "standing" => "underclass"}
     ]
 
     for i <- inputs,

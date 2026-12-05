@@ -161,37 +161,6 @@
       "personality_notes": "Traditional, reliable, grumpy but steady"
     },
     {
-      "id": "gnome",
-      "name": "Gnome",
-      "description": "Curious tinkerers, gnomes treat failures as experiments, innovating through insight.",
-      "stat_modifiers": {
-        "intelligence": 2,
-        "dexterity": 1,
-        "strength": -1
-      },
-      "skill_bonus": {
-        "type": "specific",
-        "skills": {
-          "Alchemy": 3,
-          "Lockpicking": 2
-        }
-      },
-      "traits": [
-        {
-          "name": "Tinker's Insight",
-          "description": "+2 to INT-based Crafting/Alchemy checks"
-        }
-      ],
-      "ocean_modifiers": {
-        "openness": 2,
-        "conscientiousness": -1,
-        "extraversion": 1,
-        "agreeableness": 1,
-        "neuroticism": 1
-      },
-      "personality_notes": "Curious, scattered, excitable and helpful"
-    },
-    {
       "id": "halfling",
       "name": "Halfling",
       "description": "Cheerful, social, and resilient, halflings find joy in simple pleasures and navigate danger with surprising luck.",
@@ -269,10 +238,10 @@
       "primary_domain": "martial"
     },
     {
-      "id": "wizard",
-      "name": "Wizard",
-      "description": "Wielders of arcane magic. Powerful spells but physically fragile.",
-      "suggested_skills": ["Arcana", "History", "Enchanting"],
+      "id": "scholar",
+      "name": "Scholar",
+      "description": "A student of old books, older languages and strange lore.",
+      "suggested_skills": ["Arcana", "History", "Insight"],
       "primary_domain": "knowledge"
     },
     {
@@ -283,16 +252,16 @@
       "primary_domain": "finesse"
     },
     {
-      "id": "druid",
-      "name": "Druid",
-      "description": "Nature's guardians. Shapeshifting abilities and nature magic.",
+      "id": "herbalist",
+      "name": "Herbalist",
+      "description": "Knows the land and its remedies: herbs, tracks and survival.",
       "suggested_skills": ["Nature", "Herbalism", "Survival"],
       "primary_domain": "knowledge"
     },
     {
-      "id": "cleric",
-      "name": "Cleric",
-      "description": "Divine healers. Healing magic and protective blessings.",
+      "id": "priest",
+      "name": "Priest",
+      "description": "A voice of faith: insight, persuasion and old stories.",
       "suggested_skills": ["Religion", "Medicine", "First Aid"],
       "primary_domain": "craft"
     },
@@ -390,11 +359,6 @@
         "clans": ["Stonefist", "Ironhammer", "Deepdelve", "Goldvein", "Fireforge", 
                   "Rockshield", "Steelbeard", "Granitefist", "Bronzebrow", "Coalheart"],
         "style": "harsh consonants, guttural sounds, clan suffixes"
-      },
-      "gnome": {
-        "prefixes": ["Fizzle", "Bimble", "Wobble", "Tinker", "Sprocket", "Gadget", "Widget", "Cog"],
-        "suffixes": ["wick", "bottom", "sprocket", "gear", "spring", "bolt", "pip", "snap"],
-        "style": "whimsical, compound names, mechanical references"
       },
       "halfling": {
         "male": ["Bilbo", "Frodo", "Sam", "Merry", "Pippin", "Hamfast", "Holman", "Tolman"],

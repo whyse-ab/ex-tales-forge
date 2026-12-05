@@ -86,11 +86,11 @@ defmodule TalesForge.CharacterCreation.DeriveTest do
 
   test "the class leans the stats and the race changes them" do
     {:ok, warrior} = Derive.character("tin_valley", picks("human", "warrior", "soldier"))
-    {:ok, wizard} = Derive.character("tin_valley", picks("human", "wizard", "scholar"))
+    {:ok, scholar} = Derive.character("tin_valley", picks("human", "scholar", "scholar"))
     {:ok, dwarf} = Derive.character("tin_valley", picks("dwarf", "warrior", "soldier"))
 
-    assert warrior["stats"]["STR"] > wizard["stats"]["STR"]
-    assert wizard["stats"]["INT"] > warrior["stats"]["INT"]
+    assert warrior["stats"]["STR"] > scholar["stats"]["STR"]
+    assert scholar["stats"]["INT"] > warrior["stats"]["INT"]
     assert dwarf["stats"]["CON"] > warrior["stats"]["CON"]
   end
 

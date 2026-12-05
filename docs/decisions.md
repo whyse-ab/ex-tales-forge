@@ -21,6 +21,19 @@ Ideas we may pick up later, not yet decided, live in [Future ideas](future-ideas
 - **Why:** the consent screen asked for too much; we keep less personal data, and we do not keep X access after sign-in.
 - **Details:** [docs/x-sign-in.md](x-sign-in.md) and the PR that adds this change.
 
+## 2026-12-05: Starting kits, new class names, the magic frame and gnomes as folklore
+
+- **Starting kits (Fredrik, 2026-12-05 11:54 and 12:17 Europe/Stockholm, through Case):** every new character starts with shared basics (travel cloak 30c, waterskin 8c, trail rations 12c, flint and steel 8c, bedroll 20c: 78c) and one kit for the class. Class kits are 50c to 67c. The warrior gets a short sword. Starting coins stay the standing purse.
+- **Item catalogue:** `priv/characters/items.json` holds the one id, name and copper value of each item. Kits are in `creation.json` `starting_kit`, and a pack may replace a kit in its `character_defaults.json`. A pack class with no kit stops the rules from loading. Shop prices do not change.
+- **Carry:** a catalogue item that the player's own Carry text names is added once. Text from the GM or the fill on Begin adds nothing.
+- **Class names (12:17):** cleric is now priest, wizard is now scholar, druid is now herbalist. A stored character or draft keeps its old id until its next save. Each read edge maps the old id to the new one (`TalesForge.GameCharacter.Class`). There is no database rewrite. "Wizard", "mage", "cleric" and "druid" still name the new classes when a player types them. No class gets starting spells.
+- **Occupations:** smith, herbalist and prospector are past occupations that a player can choose. Prospector moves from the Tin Valley pack to the base. Hilde Brask is a smith and Old Maude is a herbalist.
+- **Magic frame (12:38):** the Tin Valley GM system prompt includes the "GM prompt block" of [Magic in Merovingia](worlds/merovingia/magic.md), from `priv/adventures/tin_valley/rules/magic.md`. A test keeps that file equal to the block in the doc. The scholar, herbalist and priest entries in `docs/worlds/merovingia/game-system.json` promise no spells, shapeshifting or healing magic. The cost of a working is not a game rule yet.
+- **Gnomes are folklore:** a player cannot choose gnome, and the GM rules say gnomes are folklore. The gnome rows stay in `defaults.json` and `creation.json` (`retired_races`), so a stored gnome character or draft keeps loading and playing.
+- **Why:** a new character starts with gear that fits the calling, the class names match a world where magic is rare, and the GM tells magic and folk stories the same way every session.
+- **Details:** the kits and classes PR, and `/workspace/bobby/starting-kit-plan.md` §8.
+
+
 ## 2026-12-05: Players sign in with X
 
 - **Decision (Fredrik, 2026-12-05 11:19, 11:28 and 13:37 Europe/Stockholm, through Case):** players sign in with X (OAuth 2.0 with PKCE). GitHub sign-in stays for the team. The reviewer access code stays as a fallback.

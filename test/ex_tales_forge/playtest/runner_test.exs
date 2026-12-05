@@ -192,13 +192,13 @@ defmodule TalesForge.Playtest.RunnerTest do
     assert {:ok, %{status: "finished"} = run} = await(run_id)
 
     character = GameSessions.get_session!(run.game_session_id).world_state["character"]
-    assert %{"name" => "Hilde Stonebrook", "race" => "dwarf", "class" => "druid"} = character
+    assert %{"name" => "Hilde Stonebrook", "race" => "dwarf", "class" => "herbalist"} = character
     assert character["stats"]["WIS"] == 15
 
     assert_received {:persona_system, system}
 
     assert system =~
-             "You created this character yourself: Hilde Stonebrook, a dwarf druid, a former miner."
+             "You created this character yourself: Hilde Stonebrook, a dwarf herbalist, a former miner."
   end
 
   test "character: :default keeps the pack's default character and a plain persona prompt" do
@@ -251,7 +251,7 @@ defmodule TalesForge.Playtest.RunnerTest do
     assert second =~ "The lamp gutters as the innkeeper eyes you."
     assert second =~ "Character: Corvin Ashdown"
     refute second =~ "SECRET"
-    refute second =~ ~r/roll|difficulty|context_summary/i
+    refute second =~ ~r/\broll|difficulty|context_summary/i
   end
 
   test "the GM opens the scene before the persona's first move, and the persona sees it first" do
