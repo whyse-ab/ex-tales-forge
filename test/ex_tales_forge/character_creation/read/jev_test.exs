@@ -4,13 +4,18 @@ defmodule TalesForge.CharacterCreation.Read.JevTest do
   import Ecto.Query
   import ExUnit.CaptureLog
 
+  alias TalesForge.CharacterCreation, as: CC
+  alias TalesForge.CharacterCreation.{Parts, Turn}
   alias TalesForge.CharacterCreation.Read.Jev, as: ReadJev
+  alias TalesForge.CharacterCreation.Read.Jev.Writes
+  alias TalesForge.CreationGmStub
   alias TalesForge.Game.WorldCanon
   alias TalesForge.IntentJev.Breaker
   alias TalesForge.Repo
   alias TalesForge.Schemas.AICall
 
   doctest ReadJev
+  doctest Writes
   doctest TalesForge.IntentJev.Failure
 
   setup do
@@ -26,6 +31,8 @@ defmodule TalesForge.CharacterCreation.Read.JevTest do
   end
 
   defp label(canon, id), do: :"c#{Enum.find_index(canon.origins, &(&1.id == id))}"
+
+  defp people_label(canon, id), do: :"c#{Enum.find_index(canon.peoples, &(&1.id == id))}"
 
   test "an off-canon past (ex-smith) maps to the nearest origin and keeps the phrase, not the line",
        %{canon: canon} do
@@ -219,5 +226,55 @@ defmodule TalesForge.CharacterCreation.Read.JevTest do
       assert ReadJev.words("people", "a surly dwarven ex-smith") == nil
       assert ReadJev.words("class", "a surly dwarven ex-smith") == nil
     end
+  end
+
+  @fredrik "i want a play a young thief a fast talking young man from a large city on the run from the Grey Consortium"
+
+  test "an inferred people or origin the line did not name is not written as the player's words",
+       %{canon: canon} do
+    with_key()
+    human = people_label(canon, "human")
+    thief = label(canon, "thief")
+
+    Req.Test.stub(Jev.HTTP, fn conn ->
+      Jev.Test.respond(conn,
+        people: human,
+        origin: thief,
+        confidence: %{people: 0.9, origin: 0.9}
+      )
+    end)
+
+    assert ReadJev.read(%{line: @fredrik, canon: canon, missing: ["people", "origin"]}, []) == []
+
+    CreationGmStub.install([CreationGmStub.say("Anything else?")])
+    {:ok, draft} = Turn.said(CC.new("tin_valley"), @fredrik)
+    draft = Turn.answer(draft, adapter: CreationGmStub)
+
+    assert Parts.value(draft.parts, "class") == "thief"
+    assert draft.parts["class"].set_by == :player
+    assert Parts.value(draft.parts, "people") == nil
+    assert Parts.value(draft.parts, "origin") == nil
+  end
+
+  test "a line that names the people writes them as the player's own words" do
+    {:ok, draft} = Turn.said(CC.new("tin_valley"), "I'm an elf")
+    assert %{value: "elf", set_by: :player, words: "elf"} = draft.parts["people"]
+  end
+
+  test "a past cue that names no origin stays blank and is never mapped to Thief", %{canon: canon} do
+    with_key()
+    thief = label(canon, "thief")
+    laborer = label(canon, "laborer")
+    cue = "from a large city, on the run from the Grey Consortium"
+
+    Req.Test.stub(Jev.HTTP, &Jev.Test.respond(&1, origin: thief, confidence: %{origin: 0.9}))
+    assert ReadJev.read(%{line: cue, canon: canon, missing: ["origin"]}, []) == []
+
+    Req.Test.stub(Jev.HTTP, &Jev.Test.respond(&1, origin: laborer, confidence: %{origin: 0.9}))
+    assert ReadJev.read(%{line: cue, canon: canon, missing: ["origin"]}, []) == []
+
+    {:ok, draft} = Turn.said(CC.new("tin_valley"), @fredrik)
+    assert Parts.value(draft.parts, "origin") == nil
+    assert Parts.value(draft.parts, "class") == "thief"
   end
 end
