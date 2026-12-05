@@ -50,8 +50,10 @@ defmodule TalesForge.CharacterCreation.Options do
     }
   end
 
+  # A retired race (creation.json `retired_races`, folklore) is not offered.
   defp races(labels, creation) do
     labels["races"]
+    |> Map.drop(creation["retired_races"])
     |> ordered("human")
     |> Enum.map(fn {id, race} ->
       %RaceOption{

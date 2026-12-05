@@ -143,21 +143,23 @@ defmodule TalesForge.GameCharacter.RulesCheckContractTest do
         creation(["occupation", "class_defaults", "bard"], "laborer")
       end
 
-      # "prospector" is a Tin Valley occupation, not in choices.
-      assert_raise ArgumentError, "creation.json: bad class default none => prospector", fn ->
+      # "guild_steward" is a Tin Valley occupation, not in choices.
+      assert_raise ArgumentError, "creation.json: bad class default none => guild_steward", fn ->
         RulesCheck.creation!(
           Defaults.rules("tin_valley"),
-          put_in(@creation, ["occupation", "class_defaults", "none"], "prospector")
+          put_in(@creation, ["occupation", "class_defaults", "none"], "guild_steward")
         )
       end
     end
 
     test "every label class needs a default occupation, also a pack's class" do
-      defaults = Map.delete(@creation["occupation"]["class_defaults"], "druid")
+      defaults = Map.delete(@creation["occupation"]["class_defaults"], "herbalist")
 
-      assert_raise ArgumentError, ~s(creation.json: no default occupation for ["druid"]), fn ->
-        creation(["occupation", "class_defaults"], defaults)
-      end
+      assert_raise ArgumentError,
+                   ~s(creation.json: no default occupation for ["herbalist"]),
+                   fn ->
+                     creation(["occupation", "class_defaults"], defaults)
+                   end
 
       labels =
         Defaults.extend_rules!(

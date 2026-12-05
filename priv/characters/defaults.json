@@ -1,5 +1,5 @@
 {
-  "_doc": "Global base labels and tables for TalesForge.GameCharacter.Defaults. World packs extend this with priv/adventures/<id>/character_defaults.json (new labels only; a pack cannot redefine or remove a base label).",
+  "_doc": "Global base labels and tables for TalesForge.GameCharacter.Defaults. World packs extend this with priv/adventures/<id>/character_defaults.json (new labels only; a pack cannot redefine or remove a base label). Gnome is folklore, not a people (docs/decisions.md, 2026-12-05): no canon offers it, and its row stays only so a stored gnome character or draft keeps loading.",
   "seniority": {
     "apprentice": 20,
     "journeyman": 40,
@@ -124,7 +124,7 @@
         "survival"
       ]
     },
-    "cleric": {
+    "priest": {
       "stats": {
         "WIS": 2,
         "CHA": 1
@@ -135,7 +135,7 @@
         "history"
       ]
     },
-    "wizard": {
+    "scholar": {
       "stats": {
         "INT": 2,
         "WIS": 1
@@ -146,7 +146,7 @@
         "insight"
       ]
     },
-    "druid": {
+    "herbalist": {
       "stats": {
         "WIS": 2,
         "CON": 1
@@ -422,6 +422,55 @@
         }
       ]
     },
+    "prospector": {
+      "core": [
+        "climbing",
+        "survival"
+      ],
+      "secondary": [
+        "melee_combat",
+        "tracking"
+      ],
+      "ocean": {
+        "openness": 1,
+        "conscientiousness": 0,
+        "extraversion": 1,
+        "agreeableness": 0,
+        "neuroticism": 0
+      },
+      "maslow": "physiological",
+      "concerns": [
+        {
+          "text": "Strike a vein worth the digging",
+          "focus": "profit",
+          "priority": 5
+        }
+      ]
+    },
+    "smith": {
+      "core": [
+        "melee_combat",
+        "persuasion"
+      ],
+      "secondary": [
+        "insight"
+      ],
+      "ocean": {
+        "openness": 0,
+        "conscientiousness": 2,
+        "extraversion": 0,
+        "agreeableness": 0,
+        "neuroticism": 0
+      },
+      "maslow": "safety",
+      "concerns": [
+        {
+          "text": "Keep the forge in work",
+          "focus": "duty",
+          "priority": 5
+        }
+      ]
+    },
     "priest": {
       "core": [
         "insight",
@@ -467,6 +516,31 @@
         {
           "text": "Find the missing piece of the research",
           "focus": "knowledge",
+          "priority": 5
+        }
+      ]
+    },
+    "herbalist": {
+      "core": [
+        "survival",
+        "insight"
+      ],
+      "secondary": [
+        "tracking",
+        "history"
+      ],
+      "ocean": {
+        "openness": 1,
+        "conscientiousness": 1,
+        "extraversion": 0,
+        "agreeableness": 1,
+        "neuroticism": 0
+      },
+      "maslow": "safety",
+      "concerns": [
+        {
+          "text": "Tend the sick of the village",
+          "focus": "duty",
           "priority": 5
         }
       ]

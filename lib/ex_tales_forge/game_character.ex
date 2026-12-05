@@ -20,6 +20,7 @@ defmodule TalesForge.GameCharacter do
   the play page treat every character alike.
   """
 
+  alias TalesForge.GameCharacter.Class
   alias TalesForge.Schemas
   @stat_keys ~w(STR DEX CON INT WIS CHA)
 
@@ -91,7 +92,8 @@ defmodule TalesForge.GameCharacter do
   ]
 
   @doc """
-  The GameCharacter of a `characters` row. `runtime["sheet"]` becomes
+  The GameCharacter of a `characters` row, with an old class id renamed
+  (`TalesForge.GameCharacter.Class.upgrade/1`). `runtime["sheet"]` becomes
   `extra` and `missing`; the rest of `runtime` stays in `runtime`. A minor
   foe's row keeps its sheet in `definition`, so `minor` comes from there.
 
@@ -110,6 +112,7 @@ defmodule TalesForge.GameCharacter do
     |> struct(embeds(row))
     |> struct(sheet_runtime_fields(row.runtime || %{}))
     |> struct(minor: (row.definition || %{})["minor"] == true)
+    |> Map.update!(:class, &Class.upgrade/1)
   end
 
   defp embeds(%Schemas.GameCharacter{} = row) do

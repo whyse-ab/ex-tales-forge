@@ -4,7 +4,7 @@ defmodule TalesForge.CharacterCreation.Read.Aliases do
   and origin it names, and a name it gives (`TalesForge.CharacterCreation.Read`).
 
   A canon entry is named by its label or id, a few common forms ("dwarven",
-  "innkeeper") and plurals, as a whole word. The words that named it ("ex-miner",
+  "innkeeper", "wizard" for the scholar) and plurals, as a whole word. The words that named it ("ex-miner",
   "dwarven") are kept with it. A word that is both a class and an origin
   ("thief") is the origin after "ex-", "former", "retired", "once a",
   "used to be a", "past as" or "worked as" (`PastCue`), else the class. A word after "not", "no",
@@ -15,16 +15,15 @@ defmodule TalesForge.CharacterCreation.Read.Aliases do
   alias TalesForge.CharacterCreation.Read.PastCue
   alias TalesForge.Game.WorldCanon
 
-  @forms %{
-    "dwarf" => ["dwarven", "dwarvish", "dwarves"],
-    "elf" => ["elven", "elvish", "elves"],
-    "gnome" => ["gnomish"],
-    "half_elf" => ["half-elf", "half-elven", "half elf"],
-    "halfling" => ["hobbit"],
-    "innkeep" => ["innkeeper"],
-    "laborer" => ["labourer", "labor", "labour"],
-    "thief" => ["thieves"]
-  }
+  @forms Map.merge(TalesForge.GameCharacter.Class.words(), %{
+           "dwarf" => ["dwarven", "dwarvish", "dwarves"],
+           "elf" => ["elven", "elvish", "elves"],
+           "half_elf" => ["half-elf", "half-elven", "half elf"],
+           "halfling" => ["hobbit"],
+           "innkeep" => ["innkeeper"],
+           "laborer" => ["labourer", "labor", "labour"],
+           "thief" => ["thieves"]
+         })
   @negation ~r/\b(?:not|no|never|nor)\b|n't\b/iu
   @name ~r/\b(?i:my name is|his name is|her name is|their name is|name (?:him|her|them)|named|called)\s+(\p{Lu}[\p{L}'’-]+(?:\s+\p{Lu}[\p{L}'’-]+)?)/u
 

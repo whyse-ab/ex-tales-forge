@@ -24,50 +24,50 @@
       id: "none",
       description: "No trade of arms or magic: your past and your choices speak for you.",
       stats: %{},
-      occupation: "laborer",
-      skills: %{}
+      skills: %{},
+      occupation: "laborer"
     },
     %{
-      id: "cleric",
+      id: "herbalist",
+      description: "Knows the land and its remedies: herbs, tracks and survival.",
+      stats: %{"CON" => 1, "WIS" => 2},
+      skills: %{"arcana" => 10, "survival" => 15, "tracking" => 5},
+      occupation: "herbalist"
+    },
+    %{
+      id: "priest",
       description: "A voice of faith: insight, persuasion and old stories.",
       stats: %{"CHA" => 1, "WIS" => 2},
-      occupation: "priest",
-      skills: %{"history" => 5, "insight" => 15, "persuasion" => 10}
-    },
-    %{
-      id: "druid",
-      description: "Bound to the land: survival, arcana and tracking.",
-      stats: %{"CON" => 1, "WIS" => 2},
-      occupation: "hunter",
-      skills: %{"arcana" => 10, "survival" => 15, "tracking" => 5}
+      skills: %{"history" => 5, "insight" => 15, "persuasion" => 10},
+      occupation: "priest"
     },
     %{
       id: "ranger",
       description: "At home in the wild: bow, tracks and survival.",
       stats: %{"DEX" => 2, "WIS" => 1},
-      occupation: "hunter",
-      skills: %{"ranged_combat" => 15, "survival" => 5, "tracking" => 10}
+      skills: %{"ranged_combat" => 15, "survival" => 5, "tracking" => 10},
+      occupation: "hunter"
+    },
+    %{
+      id: "scholar",
+      description: "A student of old books, older languages and strange lore.",
+      stats: %{"INT" => 2, "WIS" => 1},
+      skills: %{"arcana" => 15, "history" => 10, "insight" => 5},
+      occupation: "scholar"
     },
     %{
       id: "thief",
       description: "Quiet hands and a quick tongue: stealth, locks and lies.",
       stats: %{"DEX" => 2, "INT" => 1},
-      occupation: "thief",
-      skills: %{"deception" => 5, "lockpicking" => 10, "stealth" => 15}
+      skills: %{"deception" => 5, "lockpicking" => 10, "stealth" => 15},
+      occupation: "thief"
     },
     %{
       id: "warrior",
       description: "Trained to fight: melee, tactics and a hard stare.",
       stats: %{"CON" => 1, "STR" => 2},
-      occupation: "soldier",
-      skills: %{"intimidation" => 5, "melee_combat" => 15, "tactics" => 10}
-    },
-    %{
-      id: "wizard",
-      description: "A student of the arcane: arcana, history and insight.",
-      stats: %{"INT" => 2, "WIS" => 1},
-      occupation: "scholar",
-      skills: %{"arcana" => 15, "history" => 10, "insight" => 5}
+      skills: %{"intimidation" => 5, "melee_combat" => 15, "tactics" => 10},
+      occupation: "soldier"
     }
   ],
   name_max_length: 40,
@@ -138,6 +138,21 @@
       skills: %{"climbing" => 10, "melee_combat" => 10, "survival" => 5}
     },
     %{
+      id: "prospector",
+      description: "Walked the hills with a pick, looking for the next vein.",
+      skills: %{
+        "climbing" => 10,
+        "melee_combat" => 5,
+        "survival" => 10,
+        "tracking" => 5
+      }
+    },
+    %{
+      id: "smith",
+      description: "Worked iron at a forge: tools, blades and long hot days.",
+      skills: %{"insight" => 5, "melee_combat" => 10, "persuasion" => 10}
+    },
+    %{
       id: "priest",
       description: "Served a temple, its rites and its people.",
       skills: %{
@@ -151,6 +166,16 @@
       id: "scholar",
       description: "Studied old books, older languages and stranger lore.",
       skills: %{"arcana" => 10, "history" => 10, "insight" => 5}
+    },
+    %{
+      id: "herbalist",
+      description: "Gathered herbs and made remedies for the sick.",
+      skills: %{
+        "history" => 5,
+        "insight" => 10,
+        "survival" => 10,
+        "tracking" => 5
+      }
     },
     %{
       id: "thief",
@@ -208,14 +233,6 @@
       },
       stats: %{"CON" => -1, "DEX" => 2, "INT" => 1},
       skill_bonus: %{"fixed" => %{"ranged_combat" => 15, "survival" => 10}}
-    },
-    %{
-      id: "gnome",
-      description:
-        "Curious tinkerers who treat failures as experiments. +2 INT, +1 DEX, -1 STR; Arcana +3, Lockpicking +2.",
-      choice: nil,
-      stats: %{"DEX" => 1, "INT" => 2, "STR" => -1},
-      skill_bonus: %{"fixed" => %{"arcana" => 15, "lockpicking" => 10}}
     },
     %{
       id: "half_elf",

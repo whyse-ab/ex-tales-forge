@@ -3,7 +3,7 @@
   "derive": {
     "race": "human",
     "standing": "commoner",
-    "occupation": "laborer"
+    "occupation": "smith"
   },
   "skills": {
     "melee_combat": 30,

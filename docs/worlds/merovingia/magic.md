@@ -58,7 +58,7 @@ Powder, engineering, banking and bookkeeping quietly do what magic used to. A we
 
 ## Player classes
 
-The Scholar is a student of the arcane: "arcana, history and insight" (the Tin Valley blurb, still filed under Wizard in `priv/adventures/tin_valley/canon.json` line 69 until the class ids are renamed). Spells are rare, risky and costly, not a combat button. A scholar who reaches for a working mid-fight is spending body and years in public, and should have a reason.
+The Scholar is "a student of old books, older languages and strange lore" (the class blurb in `priv/adventures/tin_valley/canon.json`). The class was called Wizard before 2026-12-05. Spells are rare, risky and costly, not a combat button. A scholar who reaches for a working mid-fight is spending body and years in public, and should have a reason.
 
 The Priest (Tin Valley: "Served a temple, its rites and its people") works in faith and uncertain answers. A prayer may be answered. It may not. The player should not be able to tell a miracle from luck, medicine or a kind lie, and should not be promised that they can.
 
@@ -68,7 +68,7 @@ Elves are graceful, long-lived and attuned to nature and magic, and they live in
 
 ## GM prompt block
 
-Pasteable later into the GM system prompt. Not wired into code.
+The Tin Valley GM system prompt reads this block from `priv/adventures/tin_valley/rules/magic.md`. A test keeps that file equal to the block below.
 
 ```
 Magic in Merovingia is rare but real.
@@ -84,4 +84,4 @@ Powder, engineering, and careful books now do much of what magic once did.
 A scholar studies the arcane. Spells are rare, risky, and costly, not a weapon of first resort. A priest's miracles are faith and uncertain answers. An herbalist works old rites and uncertain results, not shapeshifting.
 ```
 
-The canon lines that once clashed with this frame were rewritten in [#767](https://github.com/whyse-ab/ex-tales-forge/pull/767). The three class descriptions in `docs/worlds/merovingia/game-system.json` (wizard, druid, cleric) are left to the kits+classes work, which renames them scholar, herbalist and priest.
+The canon lines that once clashed with this frame were rewritten in [#767](https://github.com/whyse-ab/ex-tales-forge/pull/767). The three class entries in `docs/worlds/merovingia/game-system.json` are now scholar, herbalist and priest (2026-12-05), with no spells, shapeshifting or healing magic.

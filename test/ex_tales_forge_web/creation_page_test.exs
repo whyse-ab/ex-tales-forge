@@ -213,9 +213,9 @@ defmodule TalesForgeWeb.CreationPageTest do
     test "people, calling and past have chips until the player sets them; chips make the core",
          %{conn: conn} do
       view = talk(conn)
-      assert length(ids(view, "#part-people .ms-chip")) == 6
+      assert length(ids(view, "#part-people .ms-chip")) == 5
       assert length(ids(view, "#part-class .ms-chip")) == 7
-      assert length(ids(view, "#part-origin .ms-chip")) == 12
+      assert length(ids(view, "#part-origin .ms-chip")) == 15
 
       view |> element("#part-people-chip-dwarf") |> render_click()
       view |> element("#part-class-chip-none") |> render_click()

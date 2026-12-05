@@ -17,11 +17,6 @@
       "blurb": "Graceful, long-lived and attuned to nature and magic."
     },
     {
-      "id": "gnome",
-      "label": "Gnome",
-      "blurb": "Curious tinkerers who treat failures as experiments."
-    },
-    {
       "id": "half_elf",
       "label": "Half-elf",
       "blurb": "Bridging two worlds, with human adaptability and elven grace."
@@ -39,19 +34,24 @@
       "blurb": "No trade of arms or magic: your past and your choices speak for you."
     },
     {
-      "id": "cleric",
-      "label": "Cleric",
-      "blurb": "A voice of faith: insight, persuasion and old stories."
+      "id": "herbalist",
+      "label": "Herbalist",
+      "blurb": "Knows the land and its remedies: herbs, tracks and survival."
     },
     {
-      "id": "druid",
-      "label": "Druid",
-      "blurb": "Bound to the land: survival, arcana and tracking."
+      "id": "priest",
+      "label": "Priest",
+      "blurb": "A voice of faith: insight, persuasion and old stories."
     },
     {
       "id": "ranger",
       "label": "Ranger",
       "blurb": "At home in the wild: bow, tracks and survival."
+    },
+    {
+      "id": "scholar",
+      "label": "Scholar",
+      "blurb": "A student of old books, older languages and strange lore."
     },
     {
       "id": "thief",
@@ -62,11 +62,6 @@
       "id": "warrior",
       "label": "Warrior",
       "blurb": "Trained to fight: melee, tactics and a hard stare."
-    },
-    {
-      "id": "wizard",
-      "label": "Wizard",
-      "blurb": "A student of the arcane: arcana, history and insight."
     }
   ],
   "origins": [
@@ -111,6 +106,16 @@
       "blurb": "Worked the dark seams under the hills."
     },
     {
+      "id": "prospector",
+      "label": "Prospector",
+      "blurb": "Walked the hills with a pick, looking for the next vein."
+    },
+    {
+      "id": "smith",
+      "label": "Smith",
+      "blurb": "Worked iron at a forge: tools, blades and long hot days."
+    },
+    {
       "id": "priest",
       "label": "Priest",
       "blurb": "Served a temple, its rites and its people."
@@ -119,6 +124,11 @@
       "id": "scholar",
       "label": "Scholar",
       "blurb": "Studied old books, older languages and stranger lore."
+    },
+    {
+      "id": "herbalist",
+      "label": "Herbalist",
+      "blurb": "Gathered herbs and made remedies for the sick."
     },
     {
       "id": "thief",

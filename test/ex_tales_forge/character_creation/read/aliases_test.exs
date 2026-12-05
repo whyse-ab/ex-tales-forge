@@ -8,10 +8,14 @@ defmodule TalesForge.CharacterCreation.Read.AliasesTest do
 
   setup_all do: %{canon: WorldCanon.load("tin_valley")}
 
-  test "Fredrik's first line: the people and the class, with the words that named them; no smith past",
+  test "Fredrik's first line: the people, the class and the smith past, with the words that named them",
        %{canon: canon} do
     assert Aliases.read("surly dwarven ex-smith, warhammer warrior, passion for cooking", canon) ==
-             [{"people", "dwarf", "dwarven"}, {"class", "warrior", "warrior"}]
+             [
+               {"people", "dwarf", "dwarven"},
+               {"class", "warrior", "warrior"},
+               {"origin", "smith", "ex-smith"}
+             ]
   end
 
   test "\"ex-miner\" is the miner origin, kept with the player's words", %{canon: canon} do
