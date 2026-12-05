@@ -34,10 +34,7 @@ defmodule TalesForge.Players do
   end
 
   defp profile_attrs(%Profile{} = profile) do
-    %{
-      x_username: profile.x_username,
-      confirmed_email_domain: profile.email_domain
-    }
+    %{x_username: profile.x_username}
   end
 
   defp admit("admitted", _profile), do: %{}
@@ -56,10 +53,10 @@ defmodule TalesForge.Players do
   The kind of the first rule that matches `profile`, or nil. The kinds are
   tried in the order of `TalesForge.Players.AdmitRule.kinds/0`.
 
-      iex> profile = %TalesForge.Players.Profile{x_user_id: "7", x_username: "a", email_domain: "whyse.se"}
-      iex> rules = [%TalesForge.Players.AdmitRule{kind: "email_domain", value: "whyse.se"}]
+      iex> profile = %TalesForge.Players.Profile{x_user_id: "7", x_username: "a"}
+      iex> rules = [%TalesForge.Players.AdmitRule{kind: "x_user_id", value: "7"}]
       iex> TalesForge.Players.admit_reason(profile, rules)
-      "email_domain"
+      "x_user_id"
       iex> TalesForge.Players.admit_reason(profile, [])
       nil
   """
@@ -72,8 +69,6 @@ defmodule TalesForge.Players do
   end
 
   defp candidates("x_user_id", profile), do: [profile.x_user_id]
-  defp candidates("org_user_id", profile), do: profile.affiliation_ids
-  defp candidates("email_domain", profile), do: List.wrap(profile.email_domain)
 
   @doc "The admitted player with `id`, or nil."
   @spec get_admitted(term()) :: Player.t() | nil

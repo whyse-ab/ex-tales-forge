@@ -1,9 +1,7 @@
 defmodule TalesForge.Players.AdmitRule do
   @moduledoc """
   Ecto schema: one rule that lets a new X player in at once. `kind` is
-  `x_user_id` (the player's X id), `org_user_id` (the X id of an account that
-  the player is affiliated with) or `email_domain` (the domain of the
-  confirmed email, lower-case). The rules are data; the code holds no ids.
+  `x_user_id` (the player's X id). The rules are data; the code holds no ids.
   """
 
   use Ecto.Schema
@@ -11,7 +9,7 @@ defmodule TalesForge.Players.AdmitRule do
 
   @primary_key {:id, :binary_id, autogenerate: true}
 
-  @kinds ~w(x_user_id org_user_id email_domain)
+  @kinds ~w(x_user_id)
 
   @type t :: %__MODULE__{}
 

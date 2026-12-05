@@ -13,6 +13,14 @@ Ideas we may pick up later, not yet decided, live in [Future ideas](future-ideas
 
 **Moved 2026-10-15.** This log was `docs/decisions.md` in `whyse-ab/tales-forge-docs` (now retired; the git history came with the move). The Workflow entries (idea board, team page, chat, inbox, Workflow split) moved to `docs/decision-history.md` in [whyse-ab/workflow](https://github.com/whyse-ab/workflow/blob/main/docs/decision-history.md). New Tales Forge decisions come here: the board writes each entry to this file (Tales Forge client file, `decision_log`).
 
+## 2026-12-05: X sign-in asks for no email; admission is allow-list plus waitlist only
+
+- **Decision (Fredrik, 2026-12-05 16:23 Europe/Stockholm, through Case):** X sign-in asks for no email. The scopes are `tweet.read` and `users.read`. Admission is the `player_admit_rules` allow-list (X user id) plus waitlist approval only. The email-domain auto-admit path is removed.
+- **Unused column:** `players.confirmed_email_domain` stays in the database, unused. The Ecto schema no longer maps it. A later migration can drop the column.
+- **Access (Fredrik, 16:28, through Case):** after the profile call succeeds, the app revokes the access token. The token is never stored in the database, the session or the logs. If the revoke fails, sign-in still completes, and a warning is logged with no token in it.
+- **Why:** the consent screen asked for too much; we keep less personal data, and we do not keep X access after sign-in.
+- **Details:** [docs/x-sign-in.md](x-sign-in.md) and the PR that adds this change.
+
 ## 2026-12-05: Starting kits, new class names, the magic frame and gnomes as folklore
 
 - **Starting kits (Fredrik, 2026-12-05 11:54 and 12:17 Europe/Stockholm, through Case):** every new character starts with shared basics (travel cloak 30c, waterskin 8c, trail rations 12c, flint and steel 8c, bedroll 20c: 78c) and one kit for the class. Class kits are 50c to 67c. The warrior gets a short sword. Starting coins stay the standing purse.
@@ -24,6 +32,7 @@ Ideas we may pick up later, not yet decided, live in [Future ideas](future-ideas
 - **Gnomes are folklore:** a player cannot choose gnome, and the GM rules say gnomes are folklore. The gnome rows stay in `defaults.json` and `creation.json` (`retired_races`), so a stored gnome character or draft keeps loading and playing.
 - **Why:** a new character starts with gear that fits the calling, the class names match a world where magic is rare, and the GM tells magic and folk stories the same way every session.
 - **Details:** the kits and classes PR, and `/workspace/bobby/starting-kit-plan.md` §8.
+
 
 ## 2026-12-05: Players sign in with X
 
