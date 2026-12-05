@@ -57,22 +57,22 @@ defmodule TalesForge.CharacterCreation.Adjustments.Steps do
   @spec blocked({:raise | :lower, String.t()}, map(), limits()) ::
           Adjustments.reason() | nil
   def blocked(tweak, base, {modifiers, range, budget}),
-    do: blocked(tweak, {base, final(base, modifiers)}, range, budget)
+    do: blocked(tweak, %{base: base, final: final(base, modifiers), range: range, budget: budget})
 
   defp final(base, modifiers),
     do: Map.new(base, fn {stat, v} -> {stat, v + Map.get(modifiers, stat, 0)} end)
 
   # The first range the step would leave: the base before the race, then the
   # final stat; a raise also needs a point left.
-  defp blocked({:lower, stat}, {base, final}, {lo, hi}, _budget),
-    do: leaves([{:base_low, base[stat] - 1}, {:final_low, final[stat] - 1}], {lo, hi})
+  defp blocked({:lower, stat}, at),
+    do: leaves(at, [{:base_low, at.base[stat] - 1}, {:final_low, at.final[stat] - 1}])
 
-  defp blocked({:raise, stat}, {base, final}, {lo, hi}, budget) do
-    leaves([{:base_high, base[stat] + 1}, {:final_high, final[stat] + 1}], {lo, hi}) ||
-      if budget - (base |> Map.values() |> Enum.sum()) < 1, do: :budget
+  defp blocked({:raise, stat}, at) do
+    leaves(at, [{:base_high, at.base[stat] + 1}, {:final_high, at.final[stat] + 1}]) ||
+      if at.budget - (at.base |> Map.values() |> Enum.sum()) < 1, do: :budget
   end
 
-  defp leaves(checks, {lo, hi}),
+  defp leaves(%{range: {lo, hi}}, checks),
     do: Enum.find_value(checks, fn {why, value} -> if value not in lo..hi, do: why end)
 
   defp nudge({:nudge, trait, dir}, traits, {lo, hi}) do

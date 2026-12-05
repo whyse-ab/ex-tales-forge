@@ -26,17 +26,6 @@ defmodule TalesForge.CharacterCreation.Tweaked do
     end
   end
 
-  @doc "The budget of the draft after its tweaks (`Derive.budget/2`), or `nil` before the core is set."
-  @spec budget(Draft.t()) :: map() | nil
-  def budget(draft) do
-    draft = %{draft | adjustments: Adjustments.new(draft.adjustments)}
-
-    case LiveSheet.picks(draft) do
-      %{} = picks -> Derive.budget(draft.adventure_id, picks)
-      _ -> nil
-    end
-  end
-
   @doc "The range of a base and a final stat in `adventure_id` (the point-buy `min` and `max`)."
   @spec stat_range(String.t()) :: {integer(), integer()}
   def stat_range(adventure_id) do

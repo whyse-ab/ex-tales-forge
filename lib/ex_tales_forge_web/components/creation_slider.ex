@@ -65,7 +65,7 @@ defmodule TalesForgeWeb.CreationSlider do
         aria-valuemin={@min}
         aria-valuemax={@max}
         aria-valuenow={@value}
-        aria-valuetext={valuetext(@value, @words, @low, @high)}
+        aria-valuetext={valuetext(assigns)}
         aria-disabled={to_string(@locked)}
       >
         <span class="ms-slider-thumb" style={"left: #{@at}%"} aria-hidden="true">{@value}</span>
@@ -115,6 +115,6 @@ defmodule TalesForgeWeb.CreationSlider do
   defp at(%{value: nil}), do: nil
   defp at(%{value: v, min: lo, max: hi}), do: Float.round((v - lo) / (hi - lo) * 100, 1)
 
-  defp valuetext(value, words, low, high),
+  defp valuetext(%{value: value, words: words, low: low, high: high}),
     do: "#{value}, #{words || "between #{low} and #{high}"}"
 end

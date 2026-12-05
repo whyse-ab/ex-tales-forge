@@ -4,8 +4,8 @@ defmodule TalesForge.CharacterCreation.Tap do
   (`TalesForge.CharacterCreation.Adjustments`, `TalesForge.CharacterCreation.Tweaked`):
 
   * `add/2` folds the tap into the net tweaks when it holds now (it parks
-    nothing new and something is derived); `add/3` does so up to `n` times
-    (a drag, Home or End), stopping at the first tap that does not hold;
+    nothing new and something is derived); `Tap.Many.add/3` does so
+    up to `n` times (a drag, Home or End);
   * `discard/2` lets one parked step go, and only one that is parked on that draft.
 
   Both are pure, so `TalesForgeWeb.CreationLive.Tweaks` can make the same tap
@@ -37,20 +37,6 @@ defmodule TalesForge.CharacterCreation.Tap do
       do: {:ok, %{draft | adjustments: Adjustments.undo(draft.adjustments, tweak)}},
       else: :error
   end
-
-  @doc "The draft with `tweak` added up to `n` times, or `:error` when not even once holds."
-  @spec add(Draft.t(), Adjustments.tweak(), pos_integer()) :: {:ok, Draft.t()} | :error
-  def add(draft, tweak, n) do
-    Enum.reduce_while(1..n//1, :error, fn _step, acc ->
-      case add(acc_draft(acc, draft), tweak) do
-        {:ok, next} -> {:cont, {:ok, next}}
-        :error -> {:halt, acc}
-      end
-    end)
-  end
-
-  defp acc_draft({:ok, draft}, _start), do: draft
-  defp acc_draft(:error, start), do: start
 
   @doc "The tap a Discard button names (`kind`, `a`, `b`), or `nil`."
   @spec from_params(map()) :: Adjustments.tweak() | nil

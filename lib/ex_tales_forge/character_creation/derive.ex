@@ -56,8 +56,7 @@ defmodule TalesForge.CharacterCreation.Derive do
     Skills
   }
 
-  alias TalesForge.CharacterCreation.Adjustments.Steps
-  alias TalesForge.CharacterCreation.Derive.{Leaned, Stats}
+  alias TalesForge.CharacterCreation.Derive.{Budget, Leaned, Stats}
 
   @type picks :: %{
           required(:people) => String.t(),
@@ -99,30 +98,14 @@ defmodule TalesForge.CharacterCreation.Derive do
   end
 
   @doc """
-  The budget of `picks` after the player's raises and lowers: the points left
-  (negative when overspent; not checked here) and, for each stat, why a raise
-  or a lower does not hold now (`nil` when it does).
+  The budget of `picks` after the player's raises and lowers
+  (`TalesForge.CharacterCreation.Derive.Budget`).
   """
-  @spec budget(String.t(), picks()) :: %{
-          left: integer(),
-          raise: %{String.t() => Adjustments.reason() | nil},
-          lower: %{String.t() => Adjustments.reason() | nil}
-        }
+  @spec budget(String.t(), picks()) :: Budget.t()
   def budget(adventure_id, %{} = picks) when is_binary(adventure_id) do
     rules = CC.rules(adventure_id)
     {draft, _parked} = draft(adventure_id, picks, rules)
-    limits = Stats.limits(rules, draft)
-    stats = Map.keys(draft.base_stats)
-
-    blocks = fn kind ->
-      Map.new(stats, &{&1, Steps.blocked({kind, &1}, draft.base_stats, limits)})
-    end
-
-    %{
-      left: elem(limits, 2) - (draft.base_stats |> Map.values() |> Enum.sum()),
-      raise: blocks.(:raise),
-      lower: blocks.(:lower)
-    }
+    Budget.of(draft.base_stats, Stats.limits(rules, draft))
   end
 
   defp finish(ctx, picks, dropped_stats) do

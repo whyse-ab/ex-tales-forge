@@ -5,7 +5,7 @@ defmodule TalesForgeWeb.CreationLive.Shown do
   and parked tweaks (`TalesForge.CharacterCreation.Tweaked`), the talk, and
   the stamp of the row it came from.
   """
-  alias TalesForge.CharacterCreation.Tweaked
+  alias TalesForge.CharacterCreation.{Points, Tweaked}
   alias TalesForge.CharacterDrafts
 
   @doc "The assigns for a draft that `Tweaked.settle/1` gave (`{draft, sheet, parked}`)."
@@ -17,7 +17,7 @@ defmodule TalesForgeWeb.CreationLive.Shown do
       draft: draft,
       sheet: sheet,
       parked: parked,
-      budget: Tweaked.budget(draft),
+      budget: Points.of(draft),
       conversation: talk
     ]
   end
