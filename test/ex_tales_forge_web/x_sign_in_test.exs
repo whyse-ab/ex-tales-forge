@@ -13,6 +13,9 @@ defmodule TalesForgeWeb.XSignInTest do
 
   @stub TalesForge.PlayerAuth.X
   @callback_url TalesForgeWeb.Endpoint.url() <> "/auth/x/callback"
+  @access_token "x-user-token"
+  @refresh_token "x-refresh-token"
+  @x_note "We use X only to read your handle when you sign in, then hand the access back. We never read your posts or who you follow."
 
   setup do
     saved = Map.new([:x_oauth, :reviewer_access], &{&1, Application.get_env(:ex_tales_forge, &1)})
@@ -25,9 +28,10 @@ defmodule TalesForgeWeb.XSignInTest do
     :ok
   end
 
-  # The X API at the boundary: the token endpoint and GET /2/users/me.
-  defp stub_x(user) do
+  # The X API at the boundary: the token endpoint, GET /2/users/me, and revoke.
+  defp stub_x(user, opts \\ []) do
     test = self()
+    revoke = Keyword.get(opts, :revoke, :ok)
 
     Req.Test.stub(@stub, fn conn ->
       case {conn.method, conn.request_path} do
@@ -35,20 +39,48 @@ defmodule TalesForgeWeb.XSignInTest do
           {:ok, body, conn} = Plug.Conn.read_body(conn)
           auth = conn |> Plug.Conn.get_req_header("authorization") |> List.first()
           send(test, {:token, URI.decode_query(body), auth})
-          Req.Test.json(conn, %{"access_token" => "x-user-token", "token_type" => "bearer"})
+
+          Req.Test.json(conn, %{
+            "access_token" => @access_token,
+            "refresh_token" => @refresh_token,
+            "token_type" => "bearer"
+          })
 
         {"GET", "/2/users/me"} ->
           send(test, {:me, URI.decode_query(conn.query_string)})
           Req.Test.json(conn, %{"data" => user})
+
+        {"POST", "/2/oauth2/revoke"} ->
+          {:ok, body, conn} = Plug.Conn.read_body(conn)
+          auth = conn |> Plug.Conn.get_req_header("authorization") |> List.first()
+          send(test, {:revoke, URI.decode_query(body), auth})
+
+          case revoke do
+            :ok ->
+              Req.Test.json(conn, %{"revoked" => true})
+
+            :error ->
+              conn
+              |> Plug.Conn.put_status(500)
+              |> Req.Test.json(%{"error" => "server_error"})
+          end
       end
     end)
+  end
+
+  defp refute_persisted_tokens(conn, log) do
+    refute inspect(get_session(conn)) =~ @access_token
+    refute inspect(get_session(conn)) =~ @refresh_token
+    refute inspect(Repo.query!("SELECT * FROM players")) =~ @access_token
+    refute inspect(Repo.query!("SELECT * FROM players")) =~ @refresh_token
+    refute log =~ @access_token
+    refute log =~ @refresh_token
   end
 
   defp x_user(id, username),
     do: %{
       "id" => id,
-      "username" => username,
-      "confirmed_email" => "a@Whyse.se"
+      "username" => username
     }
 
   # The OAuth round trip; returns {authorize params, conn after the callback}.
@@ -61,6 +93,18 @@ defmodule TalesForgeWeb.XSignInTest do
     params = URI.decode_query(query)
     callback = Keyword.get(opts, :callback, %{"code" => "abc", "state" => params["state"]})
     {params, conn |> recycle() |> get(~p"/auth/x/callback?#{callback}")}
+  end
+
+  defp capture_sign_in(opts \\ []) do
+    parent = self()
+
+    log =
+      capture_log(fn ->
+        send(parent, {:signed_in, sign_in_with_x(opts)})
+      end)
+
+    assert_received {:signed_in, {params, conn}}
+    {params, conn, log}
   end
 
   defp player!(id, status) do
@@ -78,9 +122,11 @@ defmodule TalesForgeWeb.XSignInTest do
   describe "the OAuth flow" do
     test "sends PKCE S256 and the scopes, and the callback sends the verifier" do
       stub_x(x_user("480345779", "fpahlen"))
-      {params, conn} = sign_in_with_x()
 
-      assert params["scope"] == "tweet.read users.read users.email"
+      {params, conn, log} =
+        capture_sign_in()
+
+      assert params["scope"] == "tweet.read users.read"
       assert params["client_id"] == "xid"
       assert params["redirect_uri"] == @callback_url
       assert params["code_challenge_method"] == "S256"
@@ -92,18 +138,33 @@ defmodule TalesForgeWeb.XSignInTest do
       assert params["code_challenge"] ==
                Base.url_encode64(:crypto.hash(:sha256, body["code_verifier"]), padding: false)
 
-      assert_received {:me,
-                       %{
-                         "user.fields" => "confirmed_email,username",
-                         "expansions" => "affiliation"
-                       }}
+      assert_received {:me, me}
+      assert me == %{"user.fields" => "username"}
+
+      assert_received {:revoke, revoke_body, "Basic " <> revoke_basic}
+      assert Base.decode64!(revoke_basic) == "xid:xsecret"
+      assert revoke_body["token"] == @access_token
+      assert revoke_body["token_type_hint"] == "access_token"
 
       assert redirected_to(conn) == "/"
       player = Repo.get_by!(Player, x_user_id: "480345779")
       assert player.status == "admitted"
-      assert player.confirmed_email_domain == "whyse.se"
+      refute Map.has_key?(player, :confirmed_email_domain)
       assert get_session(conn, PlayerAuth.player_key()) == player.id
-      refute inspect(get_session(conn)) =~ "x-user-token"
+      refute_persisted_tokens(conn, log)
+    end
+
+    test "a failed revoke still signs the player in, and the warning has no token" do
+      stub_x(x_user("480345779", "fpahlen"), revoke: :error)
+
+      {_params, conn, log} = capture_sign_in()
+
+      assert_received {:revoke, _body, _auth}
+      assert redirected_to(conn) == "/"
+      assert Repo.get_by!(Player, x_user_id: "480345779").status == "admitted"
+      assert get_session(conn, PlayerAuth.player_key())
+      assert log =~ "could not revoke the access token (HTTP 500)"
+      refute_persisted_tokens(conn, log)
     end
 
     test "a wrong state is refused and lands on /sign-in" do
@@ -147,12 +208,15 @@ defmodule TalesForgeWeb.XSignInTest do
 
   describe "the sign-in card" do
     test "shows Sign in with X while the X keys are set, and hides it otherwise" do
-      {:ok, view, _html} = live(build_conn(), ~p"/sign-in?return_to=/new/tin_valley")
+      {:ok, view, html} = live(build_conn(), ~p"/sign-in?return_to=/new/tin_valley")
       assert has_element?(view, ~s(a#x-login[href="/auth/x?return_to=%2Fnew%2Ftin_valley"]))
+      assert has_element?(view, "#x-login-note")
+      assert html =~ @x_note
 
       Application.put_env(:ex_tales_forge, :x_oauth, client_id: nil, client_secret: nil)
       {:ok, view, _html} = live(build_conn(), ~p"/sign-in")
       refute has_element?(view, "#x-login")
+      refute has_element?(view, "#x-login-note")
       assert build_conn() |> get(~p"/auth/x") |> redirected_to() == "/sign-in"
     end
 
@@ -319,6 +383,8 @@ defmodule TalesForgeWeb.XSignInTest do
           "state" => secret,
           "code_verifier" => secret,
           "password" => secret,
+          "access_token" => secret,
+          "refresh_token" => secret,
           "other" => "ok"
         })
 
@@ -327,6 +393,8 @@ defmodule TalesForgeWeb.XSignInTest do
       assert filtered["state"] == "[FILTERED]"
       assert filtered["code_verifier"] == "[FILTERED]"
       assert filtered["password"] == "[FILTERED]"
+      assert filtered["access_token"] == "[FILTERED]"
+      assert filtered["refresh_token"] == "[FILTERED]"
       refute inspect(filtered) =~ secret
     end
   end

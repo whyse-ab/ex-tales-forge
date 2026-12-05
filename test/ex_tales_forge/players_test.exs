@@ -14,9 +14,7 @@ defmodule TalesForge.PlayersTest do
   defp profile(id, opts \\ []) do
     %Profile{
       x_user_id: id,
-      x_username: Keyword.get(opts, :username, "user#{id}"),
-      email_domain: Keyword.get(opts, :domain),
-      affiliation_ids: Keyword.get(opts, :affiliation, [])
+      x_username: Keyword.get(opts, :username, "user#{id}")
     }
   end
 
@@ -31,18 +29,25 @@ defmodule TalesForge.PlayersTest do
 
     test "a user that no rule matches goes to the waitlist" do
       assert {:ok, %Player{status: "waitlisted", admit_reason: nil}} =
-               Players.sign_in(profile("111", username: "fpahlen", domain: "example.com"))
+               Players.sign_in(profile("111", username: "fpahlen"))
     end
 
-    test "an affiliated org id and an email domain also admit" do
-      add_rule!("org_user_id", "900")
-      add_rule!("email_domain", "Whyse.SE")
+    test "an email-domain or org-id rule is rejected and does not admit" do
+      assert {:error, changeset} =
+               %AdmitRule{}
+               |> AdmitRule.changeset(%{kind: "email_domain", value: "whyse.se"})
+               |> Repo.insert()
 
-      assert {:ok, %Player{status: "admitted", admit_reason: "org_user_id"}} =
-               Players.sign_in(profile("201", affiliation: ["900"]))
+      assert %{kind: ["is invalid"]} = errors_on(changeset)
 
-      assert {:ok, %Player{status: "admitted", admit_reason: "email_domain"}} =
-               Players.sign_in(profile("202", domain: "whyse.se"))
+      assert {:error, changeset} =
+               %AdmitRule{}
+               |> AdmitRule.changeset(%{kind: "org_user_id", value: "900"})
+               |> Repo.insert()
+
+      assert %{kind: ["is invalid"]} = errors_on(changeset)
+
+      assert {:ok, %Player{status: "waitlisted"}} = Players.sign_in(profile("201"))
     end
 
     test "a rule added later admits a waitlisted player at the next sign-in" do
@@ -54,14 +59,21 @@ defmodule TalesForge.PlayersTest do
 
   describe "sign_in/1" do
     test "a second sign-in updates the handle and keeps one row; no email is stored" do
-      {:ok, first} = Players.sign_in(profile("401", username: "old", domain: "mail.example"))
-      {:ok, second} = Players.sign_in(profile("401", username: "new", domain: "mail.example"))
+      {:ok, first} = Players.sign_in(profile("401", username: "old"))
+      {:ok, second} = Players.sign_in(profile("401", username: "new"))
 
       assert first.id == second.id
       assert second.x_username == "new"
-      assert second.confirmed_email_domain == "mail.example"
       assert Repo.aggregate(Player, :count) == 1
+      refute :confirmed_email_domain in Player.__schema__(:fields)
       refute Player.__schema__(:fields) |> Enum.any?(&(&1 in [:confirmed_email, :token]))
+
+      assert Repo.one(
+               from(p in "players",
+                 where: p.x_user_id == "401",
+                 select: p.confirmed_email_domain
+               )
+             ) == nil
     end
 
     test "an admitted player stays in after the rules change; a revoked one is refused" do

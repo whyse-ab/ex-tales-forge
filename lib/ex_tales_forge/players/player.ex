@@ -1,8 +1,9 @@
 defmodule TalesForge.Players.Player do
   @moduledoc """
   Ecto schema: a player who signs in with X. The X user id is the key. The row
-  keeps the handle for the admin list, and the domain of the
-  confirmed email. It keeps no email address and no token.
+  keeps the handle for the admin list. It keeps no email address and no token.
+  The database still has an unused `confirmed_email_domain` column; this
+  schema does not map it.
   """
 
   use Ecto.Schema
@@ -11,6 +12,7 @@ defmodule TalesForge.Players.Player do
   @primary_key {:id, :binary_id, autogenerate: true}
 
   @statuses ~w(admitted waitlisted revoked)
+  # org_user_id and email_domain are historical; new admits use x_user_id or admin.
   @reasons ~w(org_user_id email_domain x_user_id admin)
 
   @type t :: %__MODULE__{}
@@ -19,7 +21,6 @@ defmodule TalesForge.Players.Player do
     field :status, :string, default: "waitlisted"
     field :x_user_id, :string
     field :x_username, :string
-    field :confirmed_email_domain, :string
     field :admit_reason, :string
     field :admitted_at, :utc_datetime
     field :admitted_by, :string
@@ -35,7 +36,6 @@ defmodule TalesForge.Players.Player do
       :status,
       :x_user_id,
       :x_username,
-      :confirmed_email_domain,
       :admit_reason,
       :admitted_at,
       :admitted_by

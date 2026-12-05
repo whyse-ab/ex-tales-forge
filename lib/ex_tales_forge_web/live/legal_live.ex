@@ -37,7 +37,10 @@ defmodule TalesForgeWeb.LegalLive do
 
     <h2>What we collect, and why</h2>
     <p>
-      If you sign in with X, we keep your X account id and current handle, and only the domain of the confirmed email on that account, never the full address. The id still works if you change your handle. The domain is used only for an admit rule. If you match no rule, you go on a waitlist. Reviewers can use an access code instead; that does not create a player account.
+      If you sign in with X, we keep your X account id and current handle. The id still works if you change your handle. If you are not on the allow-list, you go on a waitlist. Reviewers can use an access code instead; that does not create a player account.
+    </p>
+    <p>
+      We use X only to read your handle when you sign in, then hand the access back. We never read your posts or who you follow.
     </p>
     <p>
       When you play, we keep your tale — the character you make, what you type, the game master's replies, and the game's state — so the game can run and you can continue later. We also keep a short record of each AI call (model, tokens, cost, and purpose), not the full prompt.

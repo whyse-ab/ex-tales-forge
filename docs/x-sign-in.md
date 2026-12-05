@@ -11,9 +11,9 @@ Players sign in with X. The team signs in with GitHub. Reviewers can use the acc
 
 1. The player clicks **Sign in with X** on `/sign-in`. The app goes to `GET /auth/x`.
 2. The app makes a state and a PKCE verifier (S256), keeps them in the session, and sends the player to X.
-3. X sends the player back to `GET /auth/x/callback`. The app checks the state, sends the code and the verifier to X, and reads `GET /2/users/me` (`user.fields=confirmed_email,username`, `expansions=affiliation`).
-4. The app stores the player by X user id (`TalesForge.Players`). It keeps the handle and the domain of the confirmed email. It keeps no email address and no token.
-5. A new or waitlisted player is checked against `player_admit_rules`, in this order: `org_user_id` (an affiliated account id), `email_domain`, `x_user_id`. A match admits the player at once. No match puts the player on the waitlist (`/waitlist`).
+3. X sends the player back to `GET /auth/x/callback`. The app checks the state, sends the code and the verifier to X, and reads `GET /2/users/me` (`user.fields=username`). After that call succeeds, the app revokes the access token (`POST /2/oauth2/revoke`). A failed revoke is logged with no token in the log, and sign-in still completes.
+4. The app stores the player by X user id (`TalesForge.Players`). It keeps the handle. It keeps no email address and no token.
+5. A new or waitlisted player is checked against `player_admit_rules` by `x_user_id`. A match admits the player at once. No match puts the player on the waitlist (`/waitlist`).
 6. An admin approves a waitlisted player with one click on `/admin/play/players`. An admitted player stays in until an admin revokes the player.
 
 The callback URL follows the endpoint URL (`PHX_HOST`): `https://<PHX_HOST>/auth/x/callback`. Every host that runs the app must be a registered callback in the X app.
@@ -46,8 +46,8 @@ Backups and server logs are outside this function (see the gaps below).
 
 | Promise | Code |
 |---|---|
-| Keep X id, handle and only the email domain; no full address | `players` has `x_user_id`, `x_username`, `confirmed_email_domain`. The profile call asks for `confirmed_email,username`; the address is cut to its domain in `TalesForge.PlayerAuth.X` and never stored. No display name is requested or stored. |
-| No X tokens; no posts read or written | The token lives only in the callback. `tweet.read` is needed for the profile call; no post call exists. |
+| Keep X id and handle; no email | `players` has `x_user_id` and `x_username`. The profile call asks for `username` only. No display name and no email are requested or stored. The unused database column `confirmed_email_domain` is not mapped. |
+| No X tokens; no posts read or written; access handed back | The token lives only in the callback and is revoked after the profile call. It is never stored in the database, the session or the logs. `tweet.read` is needed for the profile call; no post call exists. |
 | Waitlist if no rule matches; reviewer code makes no player | `TalesForge.Players.sign_in/1`; `TalesForge.PlayerAuth` (reviewer session key, no row). |
 | Keep the tale; short AI-call record, not the full prompt | `ai_calls` holds model, tokens, cost, purpose and timing, no prompt. |
 | One cookie `_ex_tales_forge_key`, 30 days, Secure, SameSite=Lax, signed; player id only | `TalesForgeWeb.Endpoint` session options; `TalesForge.PlayerAuth.put_player/2`. |
@@ -76,8 +76,8 @@ Save each secret in 1Password before it leaves the screen.
    - `http://127.0.0.1:4000/auth/x/callback`
 
    Set **Website URL** to `https://tales-forge.fly.dev`. Check: three callback rows show.
-5. Turn on OAuth 2.0 if it is off. Allow only `tweet.read`, `users.read` and `users.email`. Leave `offline.access` off. (X needs `tweet.read` for `GET /2/users/me`. The app reads and writes no posts.)
-6. If the console shows **Request email from users**, turn it on. If it asks for a **Privacy policy** URL, type `https://tales-forge.fly.dev/privacy`. If it asks for a **Terms of service** URL, type `https://tales-forge.fly.dev/terms`. These are the fly.dev URLs until the domain moves to `tales-forge.ai`; then change them to `https://tales-forge.ai/privacy` and `https://tales-forge.ai/terms`.
+5. Turn on OAuth 2.0 if it is off. Allow only `tweet.read` and `users.read`. Leave `offline.access` off. (X needs `tweet.read` for `GET /2/users/me`. The app reads and writes no posts.)
+6. If the console shows **Request email from users**, leave it off (or turn it off). If it asks for a **Privacy policy** URL, type `https://tales-forge.fly.dev/privacy`. If it asks for a **Terms of service** URL, type `https://tales-forge.fly.dev/terms`. These are the fly.dev URLs until the domain moves to `tales-forge.ai`; then change them to `https://tales-forge.ai/privacy` and `https://tales-forge.ai/terms`.
 7. Click **Save**.
 8. Open **Keys and tokens**. Find the **OAuth 2.0 Client ID** and the **OAuth 2.0 Client Secret**. Do not use the API Key and API Secret (OAuth 1.0a). The Client Secret shows one time only.
 9. At once, make a 1Password item named `Tales Forge X OAuth` in the Tales Forge vault. Put the Client ID in a field named `client_id` and the Client Secret in a field named `client_secret`. Click **Save**. Check: the item shows both fields. Do not paste the values in chat, email or a ticket.

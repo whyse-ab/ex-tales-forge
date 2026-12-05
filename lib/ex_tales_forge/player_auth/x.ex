@@ -4,23 +4,24 @@ defmodule TalesForge.PlayerAuth.X do
   `Assent.Strategy.OAuth2`. The app is a confidential client
   (X_OAUTH_CLIENT_ID, X_OAUTH_CLIENT_SECRET; client secret basic auth).
 
-  The scopes are `tweet.read users.read users.email`; X needs `tweet.read` for
-  `GET /2/users/me`. The access token is used in the callback only and is
-  never stored. The callback gives a `TalesForge.Players.Profile`: the X id,
-  the handle, the domain of the confirmed email and the ids of the
-  affiliated accounts.
+  The scopes are `tweet.read users.read`; X needs `tweet.read` for
+  `GET /2/users/me`. After that call succeeds, the access token is revoked
+  (`POST /2/oauth2/revoke`). The token is used in the callback only and is
+  never stored. A failed revoke is logged with no token in the log, and
+  sign-in still completes. The callback gives a `TalesForge.Players.Profile`:
+  the X id and the handle. No email is requested or stored.
   """
 
+  require Logger
+
+  alias Assent.Strategy
   alias Assent.Strategy.OAuth2
   alias TalesForge.Players.Profile
 
   @callback_path "/auth/x/callback"
-  @scope "tweet.read users.read users.email"
-  # Official GET /2/users/me expansions (X API v2 OpenAPI 2.175):
-  # affiliation, most_recent_post_id, pinned_post_id.
-  # https://docs.x.com/x-api/users/get-my-user
-  # https://docs.x.com/openapi.json
-  @user_params %{"user.fields" => "confirmed_email,username", "expansions" => "affiliation"}
+  @scope "tweet.read users.read"
+  @user_params %{"user.fields" => "username"}
+  @revoke_url "https://api.x.com/2/oauth2/revoke"
 
   @doc "The path of the OAuth callback on this app."
   @spec callback_path() :: String.t()
@@ -43,8 +44,8 @@ defmodule TalesForge.PlayerAuth.X do
 
   @doc """
   Handles the callback: checks the state, sends the PKCE verifier with the
-  code, and reads the profile. `{:error, reason}` for a missing or wrong
-  state, an error from X, or a profile without an id.
+  code, reads the profile, and revokes the access token. `{:error, reason}`
+  for a missing or wrong state, an error from X, or a profile without an id.
   """
   @spec callback(map(), map() | nil, String.t()) :: {:ok, Profile.t()} | {:error, term()}
   def callback(params, %{state: state} = session_params, redirect_uri)
@@ -59,34 +60,69 @@ defmodule TalesForge.PlayerAuth.X do
   def callback(_params, _session_params, _redirect_uri), do: {:error, :missing_state}
 
   @doc false
-  # The `Assent` strategy callback: `GET /2/users/me` with the fields we need.
+  # The `Assent` strategy callback: `GET /2/users/me`, then revoke the token.
   @spec fetch_user(Keyword.t(), map()) :: {:ok, map()} | {:error, term()}
-  def fetch_user(config, token), do: OAuth2.fetch_user(config, token, @user_params)
+  def fetch_user(config, token) do
+    case OAuth2.fetch_user(config, token, @user_params) do
+      {:ok, user} ->
+        revoke_access_token(config, token)
+        {:ok, user}
 
-  defp profile(%{"data" => %{"id" => id, "username" => username} = data})
+      error ->
+        error
+    end
+  end
+
+  defp profile(%{"data" => %{"id" => id, "username" => username}})
        when is_binary(id) and is_binary(username) do
-    {:ok,
-     %Profile{
-       x_user_id: id,
-       x_username: username,
-       email_domain: email_domain(data["confirmed_email"]),
-       affiliation_ids: affiliation_ids(data["affiliation"])
-     }}
+    {:ok, %Profile{x_user_id: id, x_username: username}}
   end
 
   defp profile(_user), do: {:error, :no_profile}
 
-  defp email_domain(email) when is_binary(email) do
-    case String.split(email, "@") do
-      [_name, domain] when domain != "" -> domain |> String.trim() |> String.downcase()
-      _ -> nil
+  # After /2/users/me succeeds: hand the access back. A failed revoke must
+  # not block sign-in, and the log must not contain the token.
+  defp revoke_access_token(config, token) do
+    case token["access_token"] do
+      access when is_binary(access) and access != "" ->
+        auth = Base.encode64("#{config[:client_id]}:#{config[:client_secret]}")
+
+        headers = [
+          {"content-type", "application/x-www-form-urlencoded"},
+          {"authorization", "Basic #{auth}"}
+        ]
+
+        body = URI.encode_query(%{"token" => access, "token_type_hint" => "access_token"})
+
+        :post
+        |> Strategy.http_request(@revoke_url, body, headers, config)
+        |> revoke_result()
+
+      _ ->
+        Logger.warning("X sign-in could not revoke the access token (missing token)")
+        :ok
     end
   end
 
-  defp email_domain(_email), do: nil
+  defp revoke_result(result) do
+    case http_status(result) do
+      status when is_integer(status) and status in 200..299 ->
+        :ok
 
-  defp affiliation_ids(%{"user_id" => ids}) when is_list(ids), do: Enum.map(ids, &to_string/1)
-  defp affiliation_ids(_affiliation), do: []
+      status when is_integer(status) ->
+        Logger.warning("X sign-in could not revoke the access token (HTTP #{status})")
+        :ok
+
+      :unknown ->
+        Logger.warning("X sign-in could not revoke the access token (request failed)")
+        :ok
+    end
+  end
+
+  defp http_status({:ok, %{status: status}}), do: status
+  defp http_status({:error, %{status: status}}), do: status
+  defp http_status({:error, %{response: %{status: status}}}), do: status
+  defp http_status(_other), do: :unknown
 
   defp config(redirect_uri) do
     oauth = Application.get_env(:ex_tales_forge, :x_oauth, [])
