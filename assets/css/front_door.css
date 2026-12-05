@@ -481,3 +481,64 @@
   text-decoration: underline;
   text-underline-offset: 0.25em;
 }
+
+/* The reviewer access code form on the sign-in card. */
+.ui-manuscript .ms-signin-code {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 1.75rem;
+  text-align: left;
+}
+
+.ui-manuscript .ms-signin-code input {
+  min-height: var(--ms-tap);
+  padding: 0 0.75rem;
+  border: 1px solid var(--paper-rule);
+  background: #fffaf0;
+  color: var(--ms-ink);
+  font-size: 1rem;
+}
+
+.ui-manuscript .ms-signin-code button {
+  min-height: var(--ms-tap);
+  border: 1px solid var(--ms-ink);
+  background: transparent;
+  color: var(--ms-ink);
+  font-family: var(--ms-font-label);
+  font-size: 1rem;
+  letter-spacing: 0.08em;
+}
+
+.ui-manuscript .ms-signin-x + .ms-signin-github {
+  margin-top: 0.75rem;
+}
+
+/* /privacy and /terms: a wider card with left-aligned text. */
+.ui-manuscript .ms-signin-card.ms-legal {
+  max-width: 40rem;
+  text-align: left;
+}
+
+.ui-manuscript .ms-legal h2 {
+  margin-top: 1.5rem;
+  font-family: var(--ms-font-label);
+  font-size: 1.25rem;
+  letter-spacing: 0.06em;
+  color: var(--ms-ink);
+}
+
+.ui-manuscript .ms-legal .ms-legal-draft {
+  padding: 0.5rem 0.75rem;
+  border: 1px dashed var(--paper-accent);
+  color: var(--paper-accent);
+  font-size: 1rem;
+}
+
+/* The admin players list: the name on the left, the button on the right. */
+.player-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 0;
+}

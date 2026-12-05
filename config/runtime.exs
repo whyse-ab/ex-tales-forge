@@ -173,6 +173,18 @@ if config_env() != :test do
     client_secret: System.get_env("GITHUB_OAUTH_CLIENT_SECRET")
 
   config :ex_tales_forge, :admin_github_team, System.get_env("ADMIN_GITHUB_TEAM")
+
+  # "Sign in with X" for players (TalesForge.PlayerAuth.X). Unset = the X
+  # button is hidden. The X app's callback must be https://$PHX_HOST/auth/x/callback.
+  config :ex_tales_forge, :x_oauth,
+    client_id: System.get_env("X_OAUTH_CLIENT_ID"),
+    client_secret: System.get_env("X_OAUTH_CLIENT_SECRET")
+
+  # The reviewer access code (TalesForge.ReviewerAuth): on while the code is set
+  # and today is on or before REVIEWER_UNTIL (ISO date, plain [env] value).
+  config :ex_tales_forge, :reviewer_access,
+    code: System.get_env("REVIEWER_ACCESS_CODE"),
+    until: System.get_env("REVIEWER_UNTIL")
 end
 
 config :ex_tales_forge, :tales_forge_docs_path, System.get_env("TALES_FORGE_DOCS_PATH")

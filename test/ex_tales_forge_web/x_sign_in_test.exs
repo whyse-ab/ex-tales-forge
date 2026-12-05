@@ -1,0 +1,254 @@
+defmodule TalesForgeWeb.XSignInTest do
+  use TalesForgeWeb.ConnCase, async: false
+
+  import Phoenix.LiveViewTest
+
+  alias TalesForge.GameSessions
+  alias TalesForge.PlayerAuth
+  alias TalesForge.Players
+  alias TalesForge.Players.{Player, Profile}
+  alias TalesForge.Repo
+  alias TalesForge.Tales.NotFound
+
+  @stub TalesForge.PlayerAuth.X
+  @callback_url TalesForgeWeb.Endpoint.url() <> "/auth/x/callback"
+
+  setup do
+    saved = Map.new([:x_oauth, :reviewer_access], &{&1, Application.get_env(:ex_tales_forge, &1)})
+
+    on_exit(fn ->
+      Enum.each(saved, fn {k, v} -> Application.put_env(:ex_tales_forge, k, v) end)
+    end)
+
+    Application.put_env(:ex_tales_forge, :x_oauth, client_id: "xid", client_secret: "xsecret")
+    :ok
+  end
+
+  # The X API at the boundary: the token endpoint and GET /2/users/me.
+  defp stub_x(user) do
+    test = self()
+
+    Req.Test.stub(@stub, fn conn ->
+      case {conn.method, conn.request_path} do
+        {"POST", "/2/oauth2/token"} ->
+          {:ok, body, conn} = Plug.Conn.read_body(conn)
+          auth = conn |> Plug.Conn.get_req_header("authorization") |> List.first()
+          send(test, {:token, URI.decode_query(body), auth})
+          Req.Test.json(conn, %{"access_token" => "x-user-token", "token_type" => "bearer"})
+
+        {"GET", "/2/users/me"} ->
+          send(test, {:me, URI.decode_query(conn.query_string)})
+          Req.Test.json(conn, %{"data" => user})
+      end
+    end)
+  end
+
+  defp x_user(id, username),
+    do: %{
+      "id" => id,
+      "username" => username,
+      "name" => "Name #{id}",
+      "confirmed_email" => "a@Whyse.se"
+    }
+
+  # The OAuth round trip; returns {authorize params, conn after the callback}.
+  defp sign_in_with_x(opts \\ []) do
+    conn = get(build_conn(), ~p"/auth/x")
+
+    %URI{host: "x.com", path: "/i/oauth2/authorize", query: query} =
+      URI.parse(redirected_to(conn))
+
+    params = URI.decode_query(query)
+    callback = Keyword.get(opts, :callback, %{"code" => "abc", "state" => params["state"]})
+    {params, conn |> recycle() |> get(~p"/auth/x/callback?#{callback}")}
+  end
+
+  defp player!(id, status) do
+    {:ok, player} = Players.sign_in(%Profile{x_user_id: id, x_username: "p#{id}"})
+
+    {:ok, player} =
+      if status == "admitted", do: Players.approve(player.id, "t"), else: {:ok, player}
+
+    player
+  end
+
+  defp log_in_player(conn, %Player{id: id}),
+    do: conn |> init_test_session(%{}) |> put_session(PlayerAuth.player_key(), id)
+
+  describe "the OAuth flow" do
+    test "sends PKCE S256 and the scopes, and the callback sends the verifier" do
+      stub_x(x_user("480345779", "fpahlen"))
+      {params, conn} = sign_in_with_x()
+
+      assert params["scope"] == "tweet.read users.read users.email"
+      assert params["client_id"] == "xid"
+      assert params["redirect_uri"] == @callback_url
+      assert params["code_challenge_method"] == "S256"
+
+      assert_received {:token, body, "Basic " <> basic}
+      assert Base.decode64!(basic) == "xid:xsecret"
+      assert body["code"] == "abc"
+
+      assert params["code_challenge"] ==
+               Base.url_encode64(:crypto.hash(:sha256, body["code_verifier"]), padding: false)
+
+      assert_received {:me, %{"user.fields" => "confirmed_email,username,name"}}
+
+      assert redirected_to(conn) == "/"
+      player = Repo.get_by!(Player, x_user_id: "480345779")
+      assert player.status == "admitted"
+      assert player.confirmed_email_domain == "whyse.se"
+      assert get_session(conn, PlayerAuth.player_key()) == player.id
+      refute inspect(get_session(conn)) =~ "x-user-token"
+    end
+
+    test "a wrong state is refused and lands on /sign-in" do
+      stub_x(x_user("480345779", "fpahlen"))
+      {_params, conn} = sign_in_with_x(callback: %{"code" => "abc", "state" => "forged"})
+
+      assert redirected_to(conn) == "/sign-in"
+      assert Phoenix.Flash.get(conn.assigns.flash, :error) =~ "didn't complete"
+      refute_received {:token, _, _}
+      assert Repo.aggregate(Player, :count) == 0
+    end
+
+    test "a callback without a state in the session is refused" do
+      conn = get(build_conn(), ~p"/auth/x/callback?#{[code: "abc", state: "s"]}")
+      assert redirected_to(conn) == "/sign-in"
+    end
+
+    test "an OAuth error from X lands on /sign-in" do
+      {params, conn} =
+        sign_in_with_x(callback: %{"error" => "access_denied", "state" => "unused"})
+
+      assert params["state"]
+      assert redirected_to(conn) == "/sign-in"
+      assert Phoenix.Flash.get(conn.assigns.flash, :error) =~ "Please try again"
+    end
+
+    test "a user that no rule matches goes to the waitlist page" do
+      stub_x(x_user("777", "newcomer"))
+      {_params, conn} = sign_in_with_x()
+
+      assert redirected_to(conn) == "/waitlist"
+      html = conn |> recycle() |> get(~p"/waitlist") |> html_response(200)
+      assert html =~ "on the list"
+      assert html =~ "@newcomer"
+
+      # A waitlisted player opens no play page and no admin page.
+      assert conn |> recycle() |> get(~p"/new/tin_valley") |> redirected_to() =~ "/sign-in"
+      assert conn |> recycle() |> get(~p"/admin") |> redirected_to() =~ "/admin/login"
+    end
+  end
+
+  describe "the sign-in card" do
+    test "shows Sign in with X while the X keys are set, and hides it otherwise" do
+      {:ok, view, _html} = live(build_conn(), ~p"/sign-in?return_to=/new/tin_valley")
+      assert has_element?(view, ~s(a#x-login[href="/auth/x?return_to=%2Fnew%2Ftin_valley"]))
+
+      Application.put_env(:ex_tales_forge, :x_oauth, client_id: nil, client_secret: nil)
+      {:ok, view, _html} = live(build_conn(), ~p"/sign-in")
+      refute has_element?(view, "#x-login")
+      assert build_conn() |> get(~p"/auth/x") |> redirected_to() == "/sign-in"
+    end
+
+    test "the admin card shows GitHub only" do
+      {:ok, view, _html} = live(build_conn(), ~p"/admin/login")
+      refute has_element?(view, "#x-login")
+    end
+  end
+
+  describe "an admitted player" do
+    setup do
+      player = player!("801", "admitted")
+      {:ok, player: player, conn: log_in_player(build_conn(), player)}
+    end
+
+    test "the home lists only the player's own tales", %{conn: conn, player: player} do
+      {:ok, mine} = GameSessions.create_session(%{adventure_id: "tin_valley", owner: player.id})
+      {:ok, team} = GameSessions.create_session(%{adventure_id: "tin_valley"})
+      {:ok, other} = GameSessions.create_session(%{adventure_id: "tin_valley", owner: "someone"})
+
+      {:ok, view, html} = live(conn, ~p"/")
+      assert html =~ "@p801"
+      assert has_element?(view, "#tale-#{mine.id}")
+      refute has_element?(view, "#tale-#{team.id}")
+      refute has_element?(view, "#tale-#{other.id}")
+      refute html =~ ~s(href="/admin")
+    end
+
+    test "/play/:id opens the player's own session and 404s another's", %{
+      conn: conn,
+      player: player
+    } do
+      {:ok, mine} = GameSessions.create_session(%{adventure_id: "tin_valley", owner: player.id})
+      {:ok, team} = GameSessions.create_session(%{adventure_id: "tin_valley"})
+
+      assert {:ok, _view, _html} = live(conn, ~p"/play/#{mine.id}")
+      assert_error_sent 404, fn -> get(conn, ~p"/play/#{team.id}") end
+      assert_raise NotFound, fn -> live(conn, ~p"/play/#{team.id}") end
+    end
+
+    test "the admin pages send the player to the admin sign-in", %{conn: conn} do
+      assert conn |> get(~p"/admin") |> redirected_to() =~ "/admin/login"
+      assert {:error, {:redirect, _}} = live(conn, ~p"/admin/play/players")
+    end
+
+    test "a quick start belongs to the player", %{conn: conn, player: player} do
+      {:ok, view, _html} = live(conn, ~p"/")
+      render_hook(view, "new_session", %{"adventure" => "tin_valley"})
+      assert Repo.get_by!(TalesForge.Schemas.GameSession, owner: player.id)
+    end
+
+    test "a revoke ends the session at the next request", %{conn: conn, player: player} do
+      {:ok, _} = Players.revoke(player.id)
+      assert conn |> get(~p"/new/tin_valley") |> redirected_to() =~ "/sign-in"
+    end
+  end
+
+  test "a team member opens every session" do
+    {:ok, session} = GameSessions.create_session(%{adventure_id: "tin_valley", owner: "someone"})
+    assert {:ok, _view, _html} = live(log_in_admin(build_conn()), ~p"/play/#{session.id}")
+  end
+
+  test "the admin approves a waitlisted player with one click" do
+    player = player!("901", "waitlisted")
+    {:ok, view, _html} = live(log_in_admin(build_conn()), ~p"/admin/play/players")
+
+    assert has_element?(view, "#players-waitlist #player-#{player.id}")
+    view |> element("#approve-#{player.id}") |> render_click()
+
+    assert Players.get_admitted(player.id).admitted_by == "founder@example.com"
+    refute has_element?(view, "#players-waitlist #player-#{player.id}")
+  end
+
+  describe "the reviewer access code" do
+    setup do
+      Application.put_env(:ex_tales_forge, :reviewer_access,
+        code: "open-sesame",
+        until: Date.to_iso8601(Date.add(Date.utc_today(), 1))
+      )
+    end
+
+    test "the right code gives a reviewer session; a wrong one is refused" do
+      conn = post(build_conn(), ~p"/sign-in/reviewer", %{"code" => "wrong"})
+      assert redirected_to(conn) == "/sign-in"
+
+      conn = post(build_conn(), ~p"/sign-in/reviewer", %{"code" => "open-sesame"})
+      assert redirected_to(conn) == "/"
+      assert conn |> recycle() |> get(~p"/") |> html_response(200) =~ "Reviewer"
+    end
+
+    test "a past end date turns the login off and ends the session" do
+      conn = post(build_conn(), ~p"/sign-in/reviewer", %{"code" => "open-sesame"})
+
+      Application.put_env(:ex_tales_forge, :reviewer_access,
+        code: "open-sesame",
+        until: Date.to_iso8601(Date.add(Date.utc_today(), -1))
+      )
+
+      assert conn |> recycle() |> get(~p"/new/tin_valley") |> redirected_to() =~ "/sign-in"
+      refute TalesForge.ReviewerAuth.enabled?()
+    end
+  end
+end

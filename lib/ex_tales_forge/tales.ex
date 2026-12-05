@@ -6,9 +6,10 @@ defmodule TalesForge.Tales do
   Who may see what is decided in one place, `scope/2`:
 
     * a draft belongs to its owner, so a viewer sees only their own drafts;
-    * `game_sessions` has no owner column yet, so a team member sees every
-      session, and anyone else sees none. When the column arrives, its filter
-      goes into the second clause of `scope/2`, and nothing else changes.
+    * a team member sees every session; anyone else sees only the sessions
+      with their `owner` key (an X player's id, or `"reviewer"`).
+
+  `open!/2` applies the same rule to one session (`/play/:id`).
   """
 
   import Ecto.Query, only: [limit: 2, order_by: 2, where: 3]
@@ -26,27 +27,39 @@ defmodule TalesForge.Tales do
   @max 50
 
   defmodule Viewer do
-    @moduledoc "Who is looking: their `owner` key (as on their drafts) and whether they are on the team."
+    @moduledoc "Who is looking: their `owner` key (as on their drafts and sessions), whether they are on the team, and the name the header shows (`TalesForge.PlayerAuth`)."
     @enforce_keys [:owner, :team?]
-    defstruct [:owner, :team?]
+    defstruct [:owner, :team?, :label]
 
-    @type t :: %__MODULE__{owner: String.t(), team?: boolean()}
+    @type t :: %__MODULE__{owner: String.t(), team?: boolean(), label: String.t() | nil}
   end
 
-  @doc "Starts a tale at once as the pack's ready-made character; `:error` when the adventure is not offered or the session cannot start."
-  @spec quick_start(String.t()) :: {:ok, Ecto.UUID.t()} | :error
-  def quick_start(adventure) do
+  @doc "Starts a tale for `owner` at once as the pack's ready-made character; `:error` when the adventure is not offered or the session cannot start."
+  @spec quick_start(String.t(), String.t()) :: {:ok, Ecto.UUID.t()} | :error
+  def quick_start(adventure, owner) do
     with {:ok, %Adventures{id: id}} <- Adventures.fetch(adventure),
-         {:ok, session} <- GameSessions.create_session(%{adventure_id: id}) do
+         {:ok, session} <- GameSessions.create_session(%{adventure_id: id, owner: owner}) do
       {:ok, session.id}
     else
       _ -> :error
     end
   end
 
-  @doc "`list/1` for a team member (the home page is team-only until X sign-in)."
-  @spec for_team_member(String.t()) :: [Tale.t()]
-  def for_team_member(owner), do: list(%Viewer{owner: owner, team?: true})
+  defmodule NotFound do
+    @moduledoc "The session is another player's: a 404, the same as a missing one."
+    defexception message: "game session not found", plug_status: 404
+  end
+
+  @doc "The session with `id` when `viewer` may open it (a team member, or the session's owner). Raises a 404 otherwise."
+  @spec open!(Ecto.UUID.t(), Viewer.t()) :: GameSession.t()
+  def open!(id, viewer) do
+    session = GameSessions.get_session!(id)
+    if visible?(session, viewer), do: session, else: raise(NotFound)
+  end
+
+  defp visible?(_session, %Viewer{team?: true}), do: true
+  defp visible?(%GameSession{owner: owner}, %Viewer{owner: owner}) when is_binary(owner), do: true
+  defp visible?(_session, _viewer), do: false
 
   @doc "The viewer's tales, last played first."
   @spec list(Viewer.t()) :: [Tale.t()]
@@ -70,7 +83,7 @@ defmodule TalesForge.Tales do
 
   # The one place that says which sessions a viewer sees.
   defp scope(query, %Viewer{team?: true}), do: query
-  defp scope(query, %Viewer{}), do: where(query, [s], false)
+  defp scope(query, %Viewer{owner: owner}), do: where(query, [s], s.owner == ^owner)
 
   defp session_tale(%GameSession{world_state: world} = session, titles) do
     %Tale{
@@ -112,8 +125,10 @@ defmodule TalesForge.Tales do
       else: title
   end
 
-  defp blank_to_nil(value) when is_binary(value),
-    do: if(String.trim(value) == "", do: nil, else: String.trim(value))
+  defp blank_to_nil(value) when is_binary(value), do: value |> String.trim() |> present()
 
   defp blank_to_nil(_), do: nil
+
+  defp present(""), do: nil
+  defp present(text), do: text
 end

@@ -28,6 +28,14 @@ defmodule TalesForgeWeb.AccessControlTest do
     {:get, "/admin/login"},
     {:get, "/admin/auth/github"},
     {:get, "/admin/auth/github/callback"},
+    # "Sign in with X" for players (PlayerAuthController), the reviewer code
+    # form, the waitlist page, and the privacy and terms pages the X app links to.
+    {:get, "/auth/x"},
+    {:get, "/auth/x/callback"},
+    {:post, "/sign-in/reviewer"},
+    {:get, "/waitlist"},
+    {:get, "/privacy"},
+    {:get, "/terms"},
     {:delete, "/admin/logout"},
     # Machine-to-machine, bearer token (COSTS_PEER_TOKEN); see CostsPeerController.
     {:get, "/internal/costs"},
@@ -164,10 +172,11 @@ defmodule TalesForgeWeb.AccessControlTest do
     # A websocket mount doesn't go through the router plugs: the LiveViews
     # themselves (and the live_session hooks) must refuse.
     test "a LiveView mounted without the router plugs still refuses" do
-      for view <- [TalesForgeWeb.PlayLive, TalesForgeWeb.AdminLive.CostsLive] do
-        assert {:error, {:redirect, %{to: "/admin/login" <> _}}} =
-                 live_isolated(build_conn(), view, session: %{})
-      end
+      assert {:error, {:redirect, %{to: "/sign-in" <> _}}} =
+               live_isolated(build_conn(), TalesForgeWeb.PlayLive, session: %{})
+
+      assert {:error, {:redirect, %{to: "/admin/login" <> _}}} =
+               live_isolated(build_conn(), TalesForgeWeb.AdminLive.CostsLive, session: %{})
 
       socket = %Socket{endpoint: @endpoint}
 
