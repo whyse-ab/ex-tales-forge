@@ -7,7 +7,6 @@ defmodule TalesForgeWeb.HomeComponents do
 
   alias TalesForge.Game.Adventures
   alias TalesForge.Tales.Tale
-  alias TalesForgeWeb.AppComponents
   alias TalesForgeWeb.LastPlayed
 
   attr :flash, :map, required: true
@@ -19,8 +18,7 @@ defmodule TalesForgeWeb.HomeComponents do
   @doc """
   The whole page: the room, a header with the wordmark, the player and Sign
   out, and the card with "Your tales" (or the inn-door line for a new player).
-  Only a team member (`admin_email`) sees the Admin link and the environment
-  badge, and only in the header.
+  Only a team member (`admin_email`) sees the Admin link, and only in the header.
   """
   def home_page(assigns) do
     assigns = assign(assigns, :now, DateTime.utc_now())
@@ -36,7 +34,6 @@ defmodule TalesForgeWeb.HomeComponents do
               {@player}
             </span>
             <.link :if={@admin_email} href={~p"/admin"} class="ms-home-link">Admin</.link>
-            <AppComponents.env_badge :if={@admin_email} switch_path={~p"/"} compact />
             <.link href={~p"/admin/logout"} method="delete" class="ms-home-link ms-home-signout">
               Sign out
             </.link>

@@ -489,8 +489,8 @@ defmodule TalesForgeWeb.PlayLiveTest do
     |> LazyHTML.text(separator: " ")
   end
 
-  describe "Admin link and environment badge" do
-    test "a team member sees both on the play page", %{conn: conn} do
+  describe "Admin link" do
+    test "a team member sees the Admin link and no environment badge", %{conn: conn} do
       {:ok, session} =
         GameSessions.create_session(%{name: "A tale", adventure_id: "tin_valley"})
 
@@ -502,7 +502,8 @@ defmodule TalesForgeWeb.PlayLiveTest do
                "Admin"
              )
 
-      assert has_element?(view, "header #play-env-badge")
+      refute has_element?(view, "header #play-env-badge")
+      refute render(view) =~ ~r/href="[^"]*playtest/
     end
 
     test "the play header without an admin shows neither" do

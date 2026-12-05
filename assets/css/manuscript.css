@@ -141,12 +141,12 @@
 /* Type. Cormorant SC for labels (its lowercase are small capitals, so the
    uppercase transform goes), EB Garamond for everything else. Body text is at
    least 17px: the Tailwind size classes the play page uses are raised to the
-   floor here, in one place. The env badge is a status chip, left as it is. */
+   floor here, in one place. */
 .ui-manuscript :is(.font-serif, .font-mono, .play-narrative-body) {
   font-family: var(--ms-font-body);
 }
 
-.ui-manuscript :is(.text-xs, .text-sm, .text-base, [class*="text-[1"]):not(#play-env-badge *) {
+.ui-manuscript :is(.text-xs, .text-sm, .text-base, [class*="text-[1"]) {
   font-size: var(--ms-body-size);
   line-height: 1.5;
 }

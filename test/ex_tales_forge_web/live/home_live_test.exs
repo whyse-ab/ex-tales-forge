@@ -198,13 +198,17 @@ defmodule TalesForgeWeb.HomeLiveTest do
     end
   end
 
-  describe "Admin link and environment badge" do
-    test "a team member sees both, in the header only", %{conn: conn} do
+  describe "Admin link" do
+    test "a team member sees the Admin link and no environment badge, in the header only", %{
+      conn: conn
+    } do
       {:ok, _} = GameSessions.create_session(%{name: "A tale", adventure_id: "tin_valley"})
       {:ok, view, _html} = conn |> log_in_admin() |> live(~p"/")
 
       assert has_element?(view, ~s(header a[href="/admin"]), "Admin")
-      assert has_element?(view, "header [data-role]")
+      refute has_element?(view, "header [data-role]")
+      refute has_element?(view, "header #env-badge")
+      refute render(view) =~ ~r/href="[^"]*playtest/
       refute has_element?(view, ~s(main a[href^="/admin"]))
     end
 

@@ -144,36 +144,26 @@ defmodule TalesForgeWeb.AppComponentsTest do
       assert has_element?(view, "span#env-badge", "LOCAL")
       refute has_element?(view, "a#env-badge")
       refute has_element?(view, "#env-badge", "⇄")
-
-      {:ok, view, _html} = live(conn, ~p"/")
-      assert has_element?(view, "span#env-badge", "LOCAL")
-      refute has_element?(view, "a#env-badge")
     end
 
-    test "the play pages' top bar links to the other app's game list", %{conn: conn} do
+    test "the player home and play header have no playtest link, even for a team member", %{
+      conn: conn
+    } do
       {:ok, session} =
         GameSessions.create_session(%{name: "Switch test", adventure_id: "tin_valley"})
 
+      # Production would previously put a playtest href on these pages.
       Application.put_env(:ex_tales_forge, :app_name, "tales-forge")
-      {:ok, view, _html} = live(conn, ~p"/play/#{session.id}")
 
-      assert has_element?(
-               view,
-               ~s(a#play-env-badge[href="https://tales-forge-playtest.fly.dev/"]),
-               "PRODUCTION"
-             )
+      {:ok, _view, play_html} = live(conn, ~p"/play/#{session.id}")
+      assert play_html =~ ~s(href="/admin/play/sessions/#{session.id}")
+      refute play_html =~ ~r/href="[^"]*playtest/
+      refute play_html =~ "play-env-badge"
 
-      {:ok, view, _html} = live(conn, ~p"/")
-      assert has_element?(view, ~s(a#env-badge[href="https://tales-forge-playtest.fly.dev/"]))
-
-      Application.put_env(:ex_tales_forge, :app_name, "tales-forge-playtest")
-      {:ok, view, _html} = live(conn, ~p"/play/#{session.id}")
-
-      assert has_element?(
-               view,
-               ~s(a#play-env-badge[href="https://tales-forge.fly.dev/"]),
-               "PLAYTEST"
-             )
+      {:ok, _view, home_html} = live(conn, ~p"/")
+      assert home_html =~ ~s(href="/admin")
+      refute home_html =~ ~r/href="[^"]*playtest/
+      refute home_html =~ ~s(id="env-badge")
     end
   end
 
