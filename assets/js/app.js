@@ -61,6 +61,21 @@ window.addEventListener("phx:scroll-into-view", ({detail}) => {
   if (el) requestAnimationFrame(() => el.scrollIntoView({behavior: "smooth", block: "start"}))
 })
 
+// LiveView's putTitle always appends data-suffix, so the front door and
+// the signed-in home ("Tales Forge") would become "Tales Forge · Tales Forge"
+// after the socket connects. PageMeta.title/1 already composed the first
+// paint; this keeps later putTitle calls in line with it.
+const documentTitle = Object.getOwnPropertyDescriptor(Document.prototype, "title")
+Object.defineProperty(document, "title", {
+  configurable: true,
+  enumerable: documentTitle.enumerable,
+  get() { return documentTitle.get.call(this) },
+  set(value) {
+    if (value === "Tales Forge · Tales Forge") value = "Tales Forge"
+    documentTitle.set.call(this, value)
+  },
+})
+
 // connect if there are any LiveViews on the page
 liveSocket.connect()
 

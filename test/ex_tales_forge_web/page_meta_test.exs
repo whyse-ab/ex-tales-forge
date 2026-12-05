@@ -18,6 +18,24 @@ defmodule TalesForgeWeb.PageMetaTest do
     assert decode_png_size(File.read!(path)) == {:ok, {1200, 630}}
   end
 
+  test "the document title is the site name alone, or Page · Tales Forge" do
+    assert PageMeta.title(nil) == "Tales Forge"
+    assert PageMeta.title("") == "Tales Forge"
+    assert PageMeta.title("Tales Forge") == "Tales Forge"
+    assert PageMeta.title("Sign in") == "Sign in · Tales Forge"
+  end
+
+  test "the front door tab title is just Tales Forge" do
+    html = build_conn() |> get(~p"/") |> html_response(200)
+    assert html =~ ~r/<title[^>]*>Tales Forge<\/title>/
+    refute html =~ "Tales Forge · Tales Forge"
+  end
+
+  test "a named page keeps the site name as a suffix" do
+    html = build_conn() |> get(~p"/sign-in") |> html_response(200)
+    assert html =~ ~r/<title[^>]*>Sign in · Tales Forge<\/title>/
+  end
+
   test "a public page carries the tags, with an absolute https og:image" do
     html = build_conn() |> get(~p"/admin/login") |> html_response(200)
 
