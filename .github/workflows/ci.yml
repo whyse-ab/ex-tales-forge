@@ -9,7 +9,7 @@
 # file (decision 2026-10-09 "A fast deploy lane for admin work").
 #
 # A push to main that passes Test and Dialyzer is classified by
-# .github/workflows/deploy-lanes.yml (hobby mode, docs/hobby-mode.md step 1):
+# .github/workflows/deploy-lanes.yml (hobby mode, whyse-ab/team:tales-forge/docs/hobby-mode.md step 1):
 # an admin-only or security-lane merge goes straight to production;
 # anything else waits for the manual .github/workflows/deploy-production.yml
 # after Fredrik has OK'd it. Playtest is no longer deployed automatically

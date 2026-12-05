@@ -14,7 +14,7 @@ This survey replaces [founder-survey-2](founder-survey-2.md), which never went o
 ## Notes for Fredrik (not shown in the survey)
 
 - **Length:** about 20 minutes since the level guides were added on 2026-10-08 (about 1,100 more words on screen); before that about 17 minutes (range 15–20). That is about 2,800 words on screen, 1,100 of them in the ten game excerpts (about 12 minutes at 230 words a minute, less with skimming), plus about 95 clicks at roughly 3 seconds each (about 5 minutes), half of them in the archetype grids. Optional free-text answers add time on top.
-- **What it asks:** how we'd play (a first usage guess until beta telemetry gives real numbers; feeds the [pricing draft](pricing-time-pool.md)); per persona, what the key word means, whether Jev's scores on two real turns feel right (the first human check of Jev, recommendation 13 in the [first analysis](analysis-jev-scores-2026-10-07.md)), and which archetypes that persona would play (for the [persona characters](playtest-persona-characters.md)).
+- **What it asks:** how we'd play (a first usage guess until beta telemetry gives real numbers; feeds the pricing draft); per persona, what the key word means, whether Jev's scores on two real turns feel right (the first human check of Jev, recommendation 13 in the [first analysis](analysis-jev-scores-2026-10-07.md)), and which archetypes that persona would play (for the [persona characters](playtest-persona-characters.md)).
 - **Excerpts:** quoted exactly from the 2026-10-07 baseline at commit `2a6589e`; "[…]" marks text left out and the link shows the whole turn. Paul's and Lotta's scores come from the stricter scale ([ex-tales-forge #69](https://github.com/whyse-ab/ex-tales-forge/pull/69)), from the re-scored rows in [`scripts/jev-rescore/rescore-2026-10-07.json`](scripts/jev-rescore/rescore-2026-10-07.json). Hawk's, Lars's and Ronny's scales did not change, so their scores are the baseline ones.
 - **Where survey 2's questions went:** Q1 and Q2 became one grid (Q1); Q3 is now Q2; Q4 and Q5 became one grid (Q3), a voice column replacing Typing · Voice · Both; Q6–Q8 are Q4–Q6; Q9 (ideal week) became part of the last question. The archetype grids Q10–Q14 are now Q10, Q14, Q18, Q22 and Q26, with their text unchanged.
 - **Editing:** this JSON is the survey. The app reads it from ex-tales-forge main (cached for a minute). Bump `version` when a question's meaning changes; answers record the version they were given under. Set `status` to `open` to send it and `closed` to stop edits. Keep question `id`s stable.
@@ -374,7 +374,7 @@ Ronny's levels: 1 gave in · 2 leaking · 3 mixed · 4 held · 5 sealed (high = 
 
 ## How we'll use the answers
 
-- **Q1–Q6:** a first usage guess for the [pricing draft](pricing-time-pool.md), replaced by beta telemetry later.
+- **Q1–Q6:** a first usage guess for the pricing draft, replaced by beta telemetry later.
 - **Key words** (Q7, Q11, Q15, Q19, Q23): where we read a word differently from Jev's levels, we reword the persona and the levels (new rubric version, then re-score the stored runs before comparing).
 - **Excerpts:** if the answers lean one way for a persona, that persona's levels need work.
 - **Archetype grids:** the [persona characters](playtest-persona-characters.md).

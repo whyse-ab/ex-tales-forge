@@ -117,7 +117,7 @@ Example paragraph (an example, not game data), after the Wolverine refusal was a
 
 **Cost facts, from the code:**
 - `AI_CAP_DAY_USD` is read in `config/runtime.exs` as micro-USD. Unset means off. The day starts at midnight Stockholm time and counts every call, bots included (`AICalls.check_spend_caps/3`).
-- `docs/hobby-mode.md` decides on `AI_CAP_DAY_USD=5` for prod. Setting it needs Fredrik's go. `docs/fly-secrets.md` and `hobby-mode.md` both say it is not set on prod today. I did not check live Fly secrets, so the cap may be off.
+- `whyse-ab/team:tales-forge/docs/hobby-mode.md` decides on `AI_CAP_DAY_USD=5` for prod. Setting it needs Fredrik's go. `whyse-ab/team:tales-forge/docs/fly-secrets.md` and `hobby-mode.md` both say it is not set on prod today. I did not check live Fly secrets, so the cap may be off.
 - Spend is one `ai_calls` row per call. A provider-billed cost wins when present; otherwise the `:llm_prices` table in `config/config.exs` is used. It holds four text models and **no image model**.
 - There is no image-generation code in `lib/`. `portrait_url` exists only on NPCs, `nil` in the defaults, written by nothing. The old Supabase app used `grok-imagine-image` (`docs/character-creation-port.md`); no price is recorded there either.
 - **Risk:** a call with an unknown price records a null cost, which sums as 0. A portrait call that returns no billed cost would never trip the cap. Commissioning must refuse to run unless it can record a cost, and must call `check_spend_caps` itself.

@@ -4,7 +4,7 @@ Read `docs/principles.md` first; the north star is ETC, Easy To Change. These
 rules are for anyone, human or bot, who changes this repo. Details live in
 `docs/` (`docs/decisions.md`, newest first, and `docs/coding-standards.md`).
 
-Tales Forge is in hobby mode (`docs/hobby-mode.md`): Fredrik builds at his
+Tales Forge is in hobby mode (`whyse-ab/team:tales-forge/docs/hobby-mode.md`): Fredrik builds at his
 own pace. Bobby is the only bot that works on this repo, and only when
 Fredrik asks or an on-call alert fires.
 
@@ -30,7 +30,7 @@ Fredrik asks or an on-call alert fires.
    ```
 
    The security, security-fix and security-rollback lanes also use `production-security` at all hours, with no Gentry go. Only deploys started by hand, and the admin lane, use the `production` environment and its reviewer gate.
-5. **Fly writes** (secrets, scale, stop, delete) need Fredrik's own OK in chat. Deletes are a separate ask. Secret names only, never values (`docs/fly-secrets.md`).
+5. **Fly writes** (secrets, scale, stop, delete) need Fredrik's own OK in chat. Deletes are a separate ask. Secret names only, never values (`whyse-ab/team:tales-forge/docs/fly-secrets.md`).
 
 ```bash
 git fetch origin

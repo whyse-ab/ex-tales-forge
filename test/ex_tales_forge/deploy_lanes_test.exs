@@ -89,12 +89,6 @@ defmodule TalesForge.DeployLanesTest do
     ],
     99 => [
       "lib/ex_tales_forge_web/components/team_art.ex",
-      "priv/static/images/team/hero-1280.jpg",
-      "priv/static/images/team/hero-1280.webp",
-      "priv/static/images/team/hero-480.jpg",
-      "priv/static/images/team/hero-480.webp",
-      "priv/static/images/team/hero-960.jpg",
-      "priv/static/images/team/hero-960.webp",
       "test/ex_tales_forge_web/live/team_live_test.exs"
     ],
     97 => [

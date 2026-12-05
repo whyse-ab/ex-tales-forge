@@ -362,7 +362,7 @@ Why this one: every gap design feeds on G1. If a joke reads as an insult, regard
 
 **The smallest experiment** (offline first, no game change; the same pattern as founder survey 4 for intent):
 
-1. Take the player lines in the two 2026-10-18 playtest transcripts (`docs/playtests/2026-10-18-10e-before/transcript.md` and `-after`, the same 38-input script, run twice) and add lines from earlier persona runs where the records exist.
+1. Take the player lines in the two 2026-10-18 playtest transcripts (`whyse-ab/team:tales-forge/docs/playtests/2026-10-18-10e-before/transcript.md` and `-after`, the same 38-input script, run twice) and add lines from earlier persona runs where the records exist.
 2. Founders label each line with one social act from the G1 list, blind to each other.
 3. Run the one new Jev question on the same lines.
 4. Measure: founder-to-founder agreement (the ceiling), Jev-to-founder agreement per label, and how often a confident Jev read is wrong. Pay most attention to the harmful pairs: `joke` read as `insult`, `flattery` as `compliment`, `claim` as `none`.

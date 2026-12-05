@@ -12,7 +12,6 @@ ex_tales_forge-*.tar
 /assets/node_modules
 /test
 /.git
-/.grok
 
 # Dialyzer PLTs
 /priv/plts/*.plt

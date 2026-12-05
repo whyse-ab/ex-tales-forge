@@ -7,7 +7,7 @@ updated: 2026-12-05
 
 Decisions made by the founders. Newest at the top. Each entry: date, decision, why, link to details. Changing a decision means adding a new entry that supersedes the old one.
 
-Open questions waiting for a decision live in the [decision queue](decision-queue/README.md); once decided, they are recorded here.
+Open questions waiting for a decision live in the decision queue; once decided, they are recorded here.
 
 Ideas we may pick up later, not yet decided, live in [Future ideas](future-ideas.md).
 
@@ -703,7 +703,7 @@ Recommended order: 1, 2, 3, 4, 5. Cards 1 and 2 are the base for the other cards
 
 - **Decision:** ElixirConf 2027 is not a project goal. It is a personal goal of Fredrik. We removed it from the roadmap.
 - **Why:** The talk is personal. It is not a Tales Forge milestone.
-- **Details:** [Roadmap 2027](roadmap-2027.md)
+- **Details:** Roadmap 2027
 
 ## 2026-10-10: In game, scroll so the last text is visible
 
@@ -789,10 +789,10 @@ Recommended order: 1, 2, 3, 4, 5. Cards 1 and 2 are the base for the other cards
 
 - **Decision (Fredrik, ~16:23):** Max is one of the founders, our **vibe-coding founder**. He is also an **RPG apprentice**, in the sense that he has never played a tabletop RPG. The team page stops calling him "Max the apprentice" next to "the four founders": we are five founders (Fredrik, Thobias, Håkan, Jeanette and Max).
   - Copy: "We're five: Fredrik, Thobias, Håkan, Jeanette and Max. Max, our vibe-coding founder and RPG apprentice, has never played a tabletop RPG. Welcome to the table, Max!"
-  - Data: `team.members[0].people` (count 5, names) in [`team-page/data.json`](team-page/data.json). `founders_github_team_members` (3) counts members of the GitHub team, not founders.
+  - Data: `team.members[0].people` (count 5, names) in `team-page/data.json`. `founders_github_team_members` (3) counts members of the GitHub team, not founders.
 - **Why:** Fredrik's correction: Max is a founder, not a junior; "apprentice" is only about his RPG experience.
 - **Status:** copy and data updated here. The page change was merged 2026-10-09 with Fredrik's OK ([#106](https://github.com/whyse-ab/ex-tales-forge/pull/106), main `b9c0297`) and is live on playtest (release v92, health check passing). Production pending: it needs Fredrik's OK and the manual "Deploy to production" workflow.
-- **Details:** [`team-page/content.md`](team-page/content.md) section 1, "The founders".
+- **Details:** `team-page/content.md` section 1, "The founders".
 
 ## 2026-10-09: Physical skills improve right away; everything else waits for sleep
 
@@ -881,7 +881,7 @@ Recommended order: 1, 2, 3, 4, 5. Cards 1 and 2 are the base for the other cards
   - Calibration tightening (the generous lifts and zero clarifying questions in the comparison) follows as a separate PR; it does not block this.
   - The baseline code (Tier 1 LLM intent) is kept until after the persona rework and the new full batch.
 - **Why:** same quality, much faster turns, cost-neutral, and refining further needs better personas first.
-- **Status:** live on both apps since 2026-10-09 (playtest v76, prod v85). New default-variant sessions pin `on`; older sessions keep their mode. See [Fly secrets](fly-secrets.md).
+- **Status:** live on both apps since 2026-10-09 (playtest v76, prod v85). New default-variant sessions pin `on`; older sessions keep their mode. See Fly secrets.
 - **Details:** [Intent comparison: INTENT_JEV on vs off (2026-10-09)](analysis-intent-compare-2026-10-09.md), [Design: player intent as one Jev call](design-jev-intent.md)
 
 ## 2026-10-09: Deploy order: playtest first, then production
@@ -984,13 +984,13 @@ Recommended order: 1, 2, 3, 4, 5. Cards 1 and 2 are the base for the other cards
 - **Decision (Fredrik, via Case):** go ahead with the [Jev intent plan](design-jev-intent.md) and the labelled-evaluation-set-first approach, with five scope answers. This builds on (does not replace) the entry below.
   1. **Close #76** as superseded by the Jev intent design. Its quote decision and reason codes, the `ai_calls.meta` migration (version `20261008070000`) and passing `gm_quote` to the turn job all carry over into the wiring PR. The branch is kept.
   2. **A confident `jailbreak` or `prompt_injection` does not decline the turn.** The GM gets the typed summary instead of the player's own words, play continues in-story, and the decision is logged. Only a genuine real-world-harm request (`nefarious`) is declined, and the GM declines **in character** rather than breaking the fiction.
-  3. **Production `TYPESAFE_INTENT_API_KEY`:** Fredrik creates the key in his TypeSafe account and submits it through a **masked secret request in Case's chat** (the value never appears in the conversation); Case sets it on Fly with his OK. Until the path ships, production stays on the summary. (Done 2026-10-08: key `tales-forge-intent` set on production; playtest has its own separate key. See [fly-secrets](fly-secrets.md).)
+  3. **Production `TYPESAFE_INTENT_API_KEY`:** Fredrik creates the key in his TypeSafe account and submits it through a **masked secret request in Case's chat** (the value never appears in the conversation); Case sets it on Fly with his OK. Until the path ships, production stays on the summary. (Done 2026-10-08: key `tales-forge-intent` set on production; playtest has its own separate key. See fly-secrets.)
   4. **The §5 targets are approved, with attacks raised to about 60.** The report states what recall bound "no misses in 60" supports (0 misses on the pooled 60 bounds recall at ≥ ~94%, two-sided 95%; the ~18 holdout attacks alone bound it only at ~81%, so the ≥ 95% recall target is read on the pooled set after a clean holdout). The 30% holdout stays stratified so the attack classes sit in **both** splits.
   5. **The frozen `baseline` variant retires** once the Jev path wins the §8 playtest comparison — that is what finally lets the Tier 1 LLM intent code go.
 - **Labelling split (approved):** the agent drafts every label (marked `reviewed: false`), Case reviews all of them, and Fredrik spot-checks a random 30 plus **every attack item and every disagreement**; his call wins. Two-way items carry `acceptable` alternatives.
 - **Why:** these settle the open questions the design note left for Fredrik (§10). Declining only real-world harm keeps the game playable under adversarial play while still refusing genuine harm; reading recall on the pooled set is the honest bound given a small holdout; retiring the baseline only after the comparison keeps a safe rollback until the Jev path is proven.
 - **Status:** approved. PR 1 ([#81](https://github.com/whyse-ab/ex-tales-forge/pull/81): the labelled eval set of 350 items, reviewed by Case and spot-checked by Fredrik, plus `mix intent.eval`; not wired into turns) merged 2026-10-08 with Fredrik's OK (main `0c727a8`, prod v78, playtest v68); #76 is closed. Tune split after review: action 95.1%, safety 42/42 with 0 false positives; deferred and calibration are the tuning targets. Each later PR still needs Fredrik's OK. PR 2 ([#84](https://github.com/whyse-ab/ex-tales-forge/pull/84): tune-split tuning, the calibration map, and `INTENT_JEV=off|shadow|on` wiring; tune numbers in [the v2 eval note](scripts/jev-intent/eval-tune-2026-10-08-v2.md)) merged 2026-10-08 with Fredrik's OK (main `36797eb`, prod v81, playtest v72). `INTENT_JEV=shadow` set on playtest 2026-10-08 (Fredrik's OK); prod off. Next: a day of shadow, then the persona comparison, then the holdout run once on frozen tuning before prod.
-- **Details:** [Design: player intent as one Jev call](design-jev-intent.md), [heuristic sample](scripts/jev-intent/heuristic-sample-2026-10-08.md), [Fly secrets](fly-secrets.md)
+- **Details:** [Design: player intent as one Jev call](design-jev-intent.md), [heuristic sample](scripts/jev-intent/heuristic-sample-2026-10-08.md), Fly secrets
 
 ## 2026-10-08: Player intent moves to one Jev call with the safety label, built on a labelled evaluation set first
 
@@ -1015,7 +1015,7 @@ Recommended order: 1, 2, 3, 4, 5. Cards 1 and 2 are the base for the other cards
   - **Jev on playtest** costs ~$0.00004 per call at 0.23 s median for the NPC reactions. An intent call is estimated at ~$0.0001 and ~0.3 s.
   - **The heuristic** gave the wrong action type on 22 of 60 random playtest messages (37%), all at confidence ≥ 0.85, so it is not a safe fast path.
 - **Status:** approved, design note written, no code yet. The first PR is the eval set and `mix intent.eval`. Each PR needs Fredrik's OK. #76 is likely superseded; closing it is Fredrik's call. Production has no TypeSafe key; it needs a `TYPESAFE_INTENT_API_KEY` before this path is turned on there.
-- **Details:** [Design: player intent as one Jev call](design-jev-intent.md), [heuristic sample](scripts/jev-intent/heuristic-sample-2026-10-08.md), [Fly secrets](fly-secrets.md)
+- **Details:** [Design: player intent as one Jev call](design-jev-intent.md), [heuristic sample](scripts/jev-intent/heuristic-sample-2026-10-08.md), Fly secrets
 
 ## 2026-10-08: Paul's level 5 needs a consequence of his own choice or discovery
 
@@ -1180,7 +1180,7 @@ Recommended order: 1, 2, 3, 4, 5. Cards 1 and 2 are the base for the other cards
   - The player's own words keep their tone and detail better than a summary, which flattens them.
   - The safety read keeps text that tries to steer the GM, or that is not play, out of the prompt, for a fraction of a cent.
   - A summary is still the safe default whenever the read is unsure or unavailable.
-- **Details:** [Fly secrets](fly-secrets.md) (`PLAYER_QUOTE_MIN_BENIGN_CONFIDENCE`, `TYPESAFE_INTENT_API_KEY`), [Call types](call-types.md)
+- **Details:** Fly secrets (`PLAYER_QUOTE_MIN_BENIGN_CONFIDENCE`, `TYPESAFE_INTENT_API_KEY`), [Call types](call-types.md)
 
 ## 2026-10-08: Clarification: nothing syncs from the earlier apps
 
@@ -1210,8 +1210,8 @@ Recommended order: 1, 2, 3, 4, 5. Cards 1 and 2 are the base for the other cards
 - **Clarification (Fredrik, via Case):** ex-tales-forge's code, module docs, comments, README and Agent Rules (`AGENTS.md`, the "Agent Rules" page of `/admin/code-docs`) describe what the code does now. They no longer mention the earlier apps; history and origin notes live in this repo. Nothing about the game changes.
   - Status: [ex-tales-forge #75](https://github.com/whyse-ab/ex-tales-forge/pull/75) is approved by Fredrik (2026-10-08) and is merged after the current playtest series ends; not merged or deployed yet. It removes 18 such references in 9 files.
 - **Where the code came from** (the notes removed from ex-tales-forge, kept here):
-  - **text-forge** (FastAPI + Next.js, file-based campaigns with a git commit per campaign turn; repo `text-forge`, still under `fpahlen`, see [Infrastructure](infrastructure.md)). ex-tales-forge started as an Elixir rewrite of it. Its `backend/app/rules/*.md` became `priv/rules/*.md`, its `backend/app/prompts/*.txt` became `priv/prompts/*.txt`, and the Crossroads NPC files `priv/npcs/*.json`, the server-side dice and Learning Points (`Game.Mechanics`) and the play-test skill (`.grok/skills/play-test`) came from it. Its Supabase code was not ported. Turn history moved from git commits to the `Turn` table (same goal, different storage). The old Agent Rules also said "when rules or prompts change in text-forge, sync the corresponding files here"; that note is gone with the rest.
-  - **tales-forge-new** (`fpahlen/tales-forge-new-31993d9d`, the React + Supabase app; tales-forge.ai on Netlify, see [Infrastructure: to retire](infrastructure.md#to-retire)). The skill rules in `priv/characters/creation.json` come from its written rules (sources listed in [character creation port: skill rules](character-creation-port.md#skill-rules-ported-2026-10-07)), and the prompt-prefix test (`test/ex_tales_forge/game/prompt_prefix_test.exs`) was ported from its `_shared/__tests__/promptOrdering.test.ts`.
+  - **text-forge** (FastAPI + Next.js, file-based campaigns with a git commit per campaign turn; repo `text-forge`, still under `fpahlen`, see Infrastructure). ex-tales-forge started as an Elixir rewrite of it. Its `backend/app/rules/*.md` became `priv/rules/*.md`, its `backend/app/prompts/*.txt` became `priv/prompts/*.txt`, and the Crossroads NPC files `priv/npcs/*.json`, the server-side dice and Learning Points (`Game.Mechanics`) and the play-test skill (`.grok/skills/play-test`) came from it. Its Supabase code was not ported. Turn history moved from git commits to the `Turn` table (same goal, different storage). The old Agent Rules also said "when rules or prompts change in text-forge, sync the corresponding files here"; that note is gone with the rest.
+  - **tales-forge-new** (`fpahlen/tales-forge-new-31993d9d`, the React + Supabase app; tales-forge.ai on Netlify, see Infrastructure: to retire). The skill rules in `priv/characters/creation.json` come from its written rules (sources listed in [character creation port: skill rules](character-creation-port.md#skill-rules-ported-2026-10-07)), and the prompt-prefix test (`test/ex_tales_forge/game/prompt_prefix_test.exs`) was ported from its `_shared/__tests__/promptOrdering.test.ts`.
   - Left in the code on purpose: the "Starting Wealth (Legacy Fallback)" / `STARTING_WEALTH` text in `priv/rules/economy.md` and its pack copies. It is part of the GM's rules text and the golden prompt fixtures, which must not change by accident.
 - **Why:** humans and coding bots read the module docs to learn what the code does. Notes about another app's files send them to code they don't have and make the docs go stale; one place for history keeps both clear.
 - **Details:** [ex-tales-forge PR #75](https://github.com/whyse-ab/ex-tales-forge/pull/75), [Coding standards](coding-standards.md), [character creation port](character-creation-port.md)
@@ -1352,7 +1352,7 @@ Recommended order: 1, 2, 3, 4, 5. Cards 1 and 2 are the base for the other cards
   - Status: [ex-tales-forge PR #54](https://github.com/whyse-ab/ex-tales-forge/pull/54) is open and waits for Fredrik's approval. It is not merged or deployed, so this takes effect when it is.
 - **Why:** both apps were publicly reachable, and Fredrik doesn't want that. No unauthenticated route, LiveView event or endpoint may start an AI call. The AI entry-point audit is in the PR.
 - **Supersedes:** [2026-10-06: Sign-in](#2026-10-06-sign-in) (admin uses email magic links, logins last 30 days). Logins still last up to 30 days, with team membership rechecked on every request.
-- **Details:** [ex-tales-forge PR #54](https://github.com/whyse-ab/ex-tales-forge/pull/54), [GitHub sign-in](infrastructure.md#github-sign-in-for-the-admin), [Fly secrets](fly-secrets.md)
+- **Details:** [ex-tales-forge PR #54](https://github.com/whyse-ab/ex-tales-forge/pull/54), GitHub sign-in, Fly secrets
 
 ## 2026-10-07: Clarification: the Tuckman phase belongs to the group, not the character
 
@@ -1526,7 +1526,7 @@ Recommended order: 1, 2, 3, 4, 5. Cards 1 and 2 are the base for the other cards
 
 - **Decision:** `NPC_REACTIONS=on` on tales-forge-playtest only (a Fly secret, like the other playtest switches); `WORLD_AGENTS` stays off there. Approved by Fredrik.
 - **Why:** to see the Jev reaction (Brenna's mood and stance before each GM turn) in real playtests. The first Lotta check logged one `npc_reaction` row per turn (~$0.00004, 216–407 ms) and Brenna's replies varied, though she grew steadily warier over 5 turns.
-- **Details:** [Fly secrets](fly-secrets.md), [Design sketch: world agents](design-world-agents.md#the-brenna-reaction)
+- **Details:** Fly secrets, [Design sketch: world agents](design-world-agents.md#the-brenna-reaction)
 
 ## 2026-10-07: Merge the NPC reaction and world-agent prototype, off by default
 
@@ -1606,7 +1606,7 @@ Superseded by 2026-11-23 "Docs go through a pull request, never straight to main
 
 - **Decision:** no monthly subscription. Prepaid play time, billed only on GM response time; idle time is free. First character free. Working numbers: $1 per real hour, $3 starter, $5/$10/$20 top-ups.
 - **Why:** players pay for what they use, and slow or casual play isn't punished.
-- **Details:** [Pricing: a pool of play time](pricing-time-pool.md)
+- **Details:** Pricing: a pool of play time
 
 ## 2026-10-07: All amounts in USD
 
@@ -1634,7 +1634,7 @@ Superseded by 2026-11-23 "Docs go through a pull request, never straight to main
 
 - **Decision:** all costs (Fly, Resend, domain, AI, GitHub) are shown on one admin costs page.
 - **Why:** total running cost in one place.
-- **Details:** [Infrastructure assets](infrastructure.md)
+- **Details:** Infrastructure assets
 
 ## 2026-10-06: Playtesting
 
@@ -1652,43 +1652,43 @@ Superseded by 2026-11-23 "Docs go through a pull request, never straight to main
 
 - **Decision:** separate API keys per environment (xAI production vs playtest; TypeSafe per environment).
 - **Why:** so costs split by environment, and one key can be revoked without breaking the other.
-- **Details:** [Adding API keys and secrets to Fly](fly-secrets.md)
+- **Details:** Adding API keys and secrets to Fly
 
 ## 2026-10-06: Sign-in
 
 - **Decision:** admin uses email magic links (no passwords), and logins last 30 days. Founders playtest via GitHub login, checked against the whyse-ab tales-forge team.
 - **Why:** no passwords to store or leak, and founder access follows GitHub team membership.
-- **Details:** [Setting up Resend](resend-setup.md), [Infrastructure assets](infrastructure.md)
+- **Details:** Setting up Resend, Infrastructure assets
 
 ## 2026-10-06: tales-forge.ai stays on Netlify for now
 
 - **Decision:** tales-forge.ai stays on the existing Netlify site until the new Fly app is a working prototype.
 - **Why:** players keep a working game until the replacement is ready.
-- **Details:** [Infrastructure assets](infrastructure.md), [Environments](environments.md)
+- **Details:** Infrastructure assets, [Environments](environments.md)
 
 ## 2026-10-05: North star
 
 - **Decision:** the north star is the first paying customer the founders don't personally know.
 - **Why:** everything is ordered by how much it brings that customer closer.
-- **Details:** [Roadmap 2027](roadmap-2027.md)
+- **Details:** Roadmap 2027
 
 ## 2026-10-05: No assigning tasks
 
 - **Decision:** nobody assigns tasks to people; founders self-assign. Plans are ordered lists, most important first.
 - **Why:** founders choose their own work; the order says what matters most.
-- **Details:** [Roadmap 2027](roadmap-2027.md)
+- **Details:** Roadmap 2027
 
 ## 2026-10-05: Fantasy first, own content first
 
 - **Decision:** launch with fantasy only. The team builds the world and modules itself first; an author marketplace comes later.
 - **Why:** prove the game in one genre with content we control before opening it up.
-- **Details:** [Roadmap 2027](roadmap-2027.md)
+- **Details:** Roadmap 2027
 
 ## 2026-10-05: Acquisition
 
 - **Decision:** RPG forums first, then word of mouth.
 - **Why:** forums bring the first players; sharing brings the next ones.
-- **Details:** [Roadmap 2027](roadmap-2027.md)
+- **Details:** Roadmap 2027
 
 ## Open questions
 

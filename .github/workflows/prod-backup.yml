@@ -1,4 +1,4 @@
-# Weekly encrypted pg_dump of production Postgres (hobby mode, docs/hobby-mode.md
+# Weekly encrypted pg_dump of production Postgres (hobby mode, whyse-ab/team:tales-forge/docs/hobby-mode.md
 # step 2). The repo is public, so the dump is encrypted with age before it is
 # uploaded as an Actions artifact. A plaintext dump is never uploaded.
 #

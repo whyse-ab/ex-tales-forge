@@ -4,7 +4,7 @@ REAL: player lines from the 2026-10-18 playtest sessions (prod had no turns
 that day). The line and the GM snippet come from the read-only dump through
 extract_real.py (real_items.json); this file only says which turns, where the
 scene is and who is present. Presence is from the transcript state lines
-(docs/playtests/2026-10-18-10e-after/transcript.md) for session 3705591b, and
+(whyse-ab/team:tales-forge/docs/playtests/2026-10-18-10e-after/transcript.md) for session 3705591b, and
 from the GM narration of the turn before and of the line's own turn for the
 others. The player's character is shown only as "a traveller": the quick-start
 and QA character names are left out.
