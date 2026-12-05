@@ -142,9 +142,13 @@ defmodule TalesForgeWeb.AccessControlTest do
 
       html = build_conn() |> get(~p"/") |> html_response(200)
       assert html =~ "A fantasy world that keeps moving while you decide."
-      assert html =~ "The road isn't marked."
+      assert html =~ "The plot isn't fixed."
       assert html =~ "Built with Grok"
       assert html =~ "Merovingia"
+      assert html =~ ~r/<title[^>]*>Tales Forge<\/title>/
+      refute html =~ "Tales Forge · Tales Forge"
+      refute html =~ "Drawn by Grok"
+      refute html =~ "Every portrait is painted by Grok"
       refute html =~ "Secret Gate"
       refute html =~ "Your tales"
       refute html =~ "Your first character is free"
@@ -260,7 +264,7 @@ defmodule TalesForgeWeb.AccessControlTest do
     test "gets the player and admin pages with no second admin step", %{conn: conn} do
       html = conn |> get("/") |> html_response(200)
       assert html =~ ~s(id="new-tin_valley")
-      refute html =~ "Faces from the table"
+      refute html =~ "Some faces from Merovingia"
       assert conn |> get("/admin") |> html_response(200)
       assert conn |> get("/admin/operate/costs") |> html_response(200)
       assert {:ok, _view, _html} = live(conn, "/admin/operate/telemetry/home")

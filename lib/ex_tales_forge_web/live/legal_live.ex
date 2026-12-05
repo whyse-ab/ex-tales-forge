@@ -43,6 +43,13 @@ defmodule TalesForgeWeb.LegalLive do
       We use X only to read your handle when you sign in, then hand the access back. We never read your posts or who you follow.
     </p>
     <p>
+      Anyone can check this. The code that talks to X is public: <a
+        href="https://github.com/whyse-ab/ex-tales-forge/blob/main/lib/ex_tales_forge/player_auth/x.ex"
+        target="_blank"
+        rel="noopener"
+      >see how sign-in with X works on GitHub</a>.
+    </p>
+    <p>
       When you play, we keep your tale — the character you make, what you type, the game master's replies, and the game's state — so the game can run and you can continue later. We also keep a short record of each AI call (model, tokens, cost, and purpose), not the full prompt.
     </p>
     <p>

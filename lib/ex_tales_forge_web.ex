@@ -17,7 +17,8 @@ defmodule TalesForgeWeb do
   those modules here.
   """
 
-  def static_paths, do: ~w(assets app fonts images vendor favicon.ico robots.txt sw.js)
+  def static_paths,
+    do: ~w(assets app fonts images vendor favicon.ico favicon.svg favicon-32.png robots.txt sw.js)
 
   def router do
     quote do

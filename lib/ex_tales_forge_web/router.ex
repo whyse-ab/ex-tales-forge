@@ -81,7 +81,8 @@ defmodule TalesForgeWeb.Router do
   scope "/", TalesForgeWeb do
     pipe_through :public_browser
 
-    live_session :front, on_mount: [{Hooks, :maybe_team_member}] do
+    live_session :front,
+      on_mount: [{TalesForgeWeb.AssignPageTitle, :compose}, {Hooks, :maybe_team_member}] do
       live "/", HomeLive, :index
       live "/sign-in", SignInLive, :index
       live "/admin/login", SignInLive, :admin
@@ -107,7 +108,8 @@ defmodule TalesForgeWeb.Router do
     pipe_through :player
 
     # The play LiveViews check the viewer themselves (TalesForgeWeb.PlayerGate).
-    live_session :play, on_mount: [{Hooks, :maybe_team_member}] do
+    live_session :play,
+      on_mount: [{TalesForgeWeb.AssignPageTitle, :compose}, {Hooks, :maybe_team_member}] do
       live "/new/:adventure", CreationLive, :new
       live "/new/:adventure/:draft_id", CreationLive, :draft
       live "/play/:id", PlayLive, :show
@@ -120,7 +122,8 @@ defmodule TalesForgeWeb.Router do
   scope "/admin", TalesForgeWeb.AdminLive do
     pipe_through :browser
 
-    live_session :admin, on_mount: [{Hooks, :require_team_member}] do
+    live_session :admin,
+      on_mount: [{TalesForgeWeb.AssignPageTitle, :compose}, {Hooks, :require_team_member}] do
       live "/", DashboardLive, :index
       # Play and test
       live "/play/sessions", SessionLive.Index, :index
@@ -141,12 +144,14 @@ defmodule TalesForgeWeb.Router do
     # playtest; surveys, decisions and docs on production. Their own live_sessions, so navigating to
     # them is a full page load through the :browser pipeline, where HomeApp
     # sends them to the other app when they don't live here.
-    live_session :admin_playtest, on_mount: [{Hooks, :require_team_member}] do
+    live_session :admin_playtest,
+      on_mount: [{TalesForgeWeb.AssignPageTitle, :compose}, {Hooks, :require_team_member}] do
       live "/play/runs", PlaytestLive.Index, :index
       live "/play/runs/:id", PlaytestLive.Show, :show
     end
 
-    live_session :admin_surveys, on_mount: [{Hooks, :require_team_member}] do
+    live_session :admin_surveys,
+      on_mount: [{TalesForgeWeb.AssignPageTitle, :compose}, {Hooks, :require_team_member}] do
       live "/founders/survey", SurveyLive.Show, :current
       live "/founders/surveys", SurveyLive.Index, :index
       live "/founders/surveys/:id", SurveyLive.Show, :show
