@@ -41,7 +41,7 @@
       "current_concern": {
         "description": "Rochedur's quarrying has crept toward sacred groves; seeking diplomatic resolution",
         "urgency": "high",
-        "constraint": "Cannot act hastily without tree ent consensus"
+        "constraint": "Cannot act hastily without the grove-keepers' counsel"
       },
       "disposition": "Patient fury, gathering support"
     },
@@ -71,9 +71,9 @@
         "region": "Glacière"
       },
       "current_concern": {
-        "description": "Spring thaw threatening key ice-bridge; frost trolls demanding compensation",
+        "description": "Spring thaw threatening key ice-bridge; high-pass raiders demanding compensation",
         "urgency": "medium",
-        "constraint": "Limited resources for troll tribute"
+        "constraint": "Limited resources for high-pass tribute"
       },
       "disposition": "Cold, calculating seasonal survival"
     },
@@ -279,7 +279,7 @@
         "region": "Ferroigne"
       },
       "current_concern": {
-        "description": "Negotiating expanded mining rights in Glacière; frost troll agreements pending",
+        "description": "Negotiating expanded mining rights in Glacière; high-pass agreements pending",
         "urgency": "medium",
         "constraint": "Guild bureaucracy requires formal approval from Irondeep"
       },
@@ -356,7 +356,7 @@
     {
       "id": "ferroigne-sylvaine-expansion",
       "parties": ["thrain-leclerc", "lirael-duval"],
-      "description": "Ferroigne's mining expansion disturbs spirits in border ruins",
+      "description": "Ferroigne's mining expansion woke the border ruins; Sylvaine swears the buried spirits were disturbed",
       "intensity": "simmering",
       "canonical_ref": "./baronies/ferroigne.md#tensions",
       "escalation_trigger": "Mining breach into elven-warded area",

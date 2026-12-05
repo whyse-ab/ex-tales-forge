@@ -30,7 +30,7 @@ Behind every throne stands a shadow. **Lord Chancellor Malaric** — who has ser
 
 **Baroness Lirael Duval** of Sylvaine prepares illusions. Ferroigne's expansion threatens her border wards, and her elven advisors are divided on response. Some counsel direct action; others prefer subtle misdirection. Lirael, smoke-like as always, prepares for both.
 
-**Baron Eldric Fontaine** of Arborin communes with the tree ents, his patience wearing thin. Rochedur's quarrying has crept toward sacred groves — an offense he considers unforgivable. The ents counsel slow action, but Eldric's human heart burns hotter.
+**Baron Eldric Fontaine** of Arborin communes with the grove-keepers, his patience wearing thin. Rochedur's quarrying has crept toward sacred groves — an offense he considers unforgivable. They counsel slow action, and the grove stories say the trees agree, but Eldric's human heart burns hotter.
 
 ### The Beaumont Cousins
 
@@ -40,9 +40,9 @@ In **Vallombre**, **Baroness Nyra Beaumont** has dispatched her best agents to L
 
 ### The Extreme Realms
 
-**Baroness Isolde Blanc** of Glacière watches the spring thaw with cold calculation. Key ice-bridges are weakening; frost trolls demand compensation for the warming. Resources are limited. Survival is the only concern in the frozen north.
+**Baroness Isolde Blanc** of Glacière watches the spring thaw with cold calculation. Key ice-bridges are weakening; the high-pass raiders demand compensation for the warming, and the garrison talks of troll tribute. Resources are limited. Survival is the only concern in the frozen north.
 
-**Baron Drakon Roux** of Pyremont attends to volcanic rumblings beneath Summit Keep. Something stirs in the deep fire, restless for reasons even his salamander advisors cannot explain. He has little interest in southern politics while his mountain threatens to wake.
+**Baron Drakon Roux** of Pyremont attends to volcanic rumblings beneath Summit Keep. Something stirs in the deep fire, restless for reasons even the fire-priests his court calls salamanders cannot explain. He has little interest in southern politics while his mountain threatens to wake.
 
 **Baroness Sable Moreau** of Marécage smiles with nightshade-stained lips. Aquilon's blockade has pushed her people to starvation, and she has perfected seventeen new poisons since winter. The marsh is patient. Revenge, when it comes, will be silent and absolute.
 

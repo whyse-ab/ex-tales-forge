@@ -1,6 +1,6 @@
 # Barony of Glacière
 
-*Northeastern frozen realm of ice vaults and frost troll alliances*
+*Northeastern frozen realm of ice vaults, high-pass raiders, and troll stories*
 
 ## Atmosphere
 
@@ -8,7 +8,7 @@
 The northeast is a land of eternal winter. Glacial fjords cut deep blue wounds into white; Aurelian bridges lie frozen mid-span across chasms, their stone cracked by centuries of frost.
 
 <!-- TRUTH: PERSPECTIVE | holder: Court observers -->
-Baroness Isolde Blanc walks the ice in furs white as bone, her mind colder than the wind. Frost-troll kin teach her the cold, and how the old freezer-vaults keep flesh — and grudges. Warm lands disgust her. Pyremont stands with her against southern greed; Lumière she views as a threat after the sun-blast that once cracked her palace walls.
+Baroness Isolde Blanc walks the ice in furs white as bone, her mind colder than the wind. High-pass raiders she keeps close, whom the court calls troll-kin, teach her the cold, and how the old freezer-vaults keep flesh — and grudges. Warm lands disgust her. Pyremont stands with her against southern greed; Lumière she views as a threat after the sun-blast that once cracked her palace walls.
 
 ## Quick Reference
 
@@ -19,13 +19,13 @@ Baroness Isolde Blanc walks the ice in furs white as bone, her mind colder than 
 | **Ruler** | Baroness Isolde Blanc |
 | **Capital** | Frostspire |
 | **Specialty** | Ice vaults, preservation, cold warfare |
-| **Non-Human Ties** | Frost troll kin isolated by choice |
+| **Non-Human Ties** | High-pass raiders isolated by choice; the court calls them troll-kin |
 
 ## Resources
 
 <!-- TRUTH: ABSOLUTE -->
 - **Ice Crystals** - from Aurelian freezer vaults, used for preservation
-- **Frost Troll Alliances** - Secluded giant kin
+- **High-pass alliances** - raiders from the deep mountains; troll stories follow them
 - **Fur Trades** - Premium cold-weather goods
 
 ## Strengths
@@ -33,7 +33,7 @@ Baroness Isolde Blanc walks the ice in furs white as bone, her mind colder than 
 <!-- TRUTH: ABSOLUTE -->
 - Cold-hardened warriors impervious to winter
 - Ice and the old freezer-vault wards, still partly working
-- Frost troll auxiliaries in dire circumstances
+- High-pass raiders in dire circumstances, and the troll stories the garrison tells
 - Natural defenses of extreme cold
 
 ## Weaknesses
@@ -50,7 +50,7 @@ Northeastern frozen tundras featuring:
 - **Glacial fjords** of stunning beauty
 - **Iced-over Aurelian bridge ruins** spanning crevasses
 - **Aurora-lit nights**, when people say the old vaults run colder
-- **Frost troll territories** in deep mountains
+- **High passes** in the deep mountains, which the garrison calls troll country
 
 ## Capital: Frostspire
 
@@ -67,7 +67,7 @@ An icy palace characterized by:
 
 <!-- TRUTH: ABSOLUTE -->
 **Race**: Human
-**Advisors**: Frost troll kin isolated by choice
+**Advisors**: High-pass raiders isolated by choice; the court calls them troll-kin
 
 ### Personality
 
@@ -81,7 +81,7 @@ An icy palace characterized by:
 <!-- TRUTH: PERSPECTIVE | holder: Close associates -->
 - Long-term planning and patience
 - Ice vaults and preservation arts
-- Frost troll wisdom and strength
+- The wisdom and strength of the high-pass raiders, and the troll stories they carry
 
 ### Dislikes
 

@@ -5,7 +5,7 @@
 ## Atmosphere
 
 <!-- TRUTH: ABSOLUTE -->
-Southeastern mountains wear cloaks of ancient forest. Waterfalls roar down cliffs into emerald pools; Aurelian villas lie half-swallowed by vines, their marble whispering with the voices of tree ents that walk when humans sleep.
+Southeastern mountains wear cloaks of ancient forest. Waterfalls roar down cliffs into emerald pools; Aurelian villas lie half-swallowed by vines, their marble whispering, people say, with the voices of tree ents that walk when humans sleep.
 
 <!-- TRUTH: PERSPECTIVE | holder: Court observers -->
 Baron Eldric Fontaine stands among living giants, steady as the oldest root. His elven wife has taught him the patient fury of the wood. He cannot forgive axes and smoke. Sylvaine is his kin in spirit; Rochedur he views as a persistent threat for every quarry that has torn sacred groves bleeding.
@@ -19,12 +19,12 @@ Baron Eldric Fontaine stands among living giants, steady as the oldest root. His
 | **Ruler** | Baron Eldric Fontaine |
 | **Capital** | Rootheim |
 | **Specialty** | Living defenses, healing, archery |
-| **Non-Human Ties** | Elven spouse, tree ent allies |
+| **Non-Human Ties** | Elven spouse; grove stories of walking trees |
 
 ## Resources
 
 <!-- TRUTH: ABSOLUTE -->
-- **Ancient Tree Ents** - Allied from secluded groves
+- **Grove-keepers** - from the secluded woods; travellers swear the trees themselves walk
 - **Healing springs** - waters that ease fever and tiredness, and a reputation that they do more
 - **Bow Craftsmanship** - Bartered from elf enclaves
 
@@ -49,7 +49,7 @@ Baron Eldric Fontaine stands among living giants, steady as the oldest root. His
 Southeastern wooded mountains featuring:
 - **Cascading waterfalls** with healing properties
 - **Vine-entwined Aurelian villa ruins** whispering forgotten lore
-- **Ent groves** where ancient trees walk
+- **Old groves** where, people swear, the trees still walk
 - **Mountain meadows** of rare herbs
 
 ## Capital: Rootheim
