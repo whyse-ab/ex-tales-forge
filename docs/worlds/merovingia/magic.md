@@ -75,4 +75,4 @@ Powder, engineering, and careful books now do much of what magic once did.
 A scholar studies the arcane. Spells are rare, risky, and costly, not a weapon of first resort. A priest's miracles are faith and uncertain answers. An herbalist works old rites and uncertain results, not shapeshifting.
 ```
 
-The canon lines that once clashed with this frame were rewritten in PLACEHOLDER_PR. The three class descriptions in `docs/worlds/merovingia/game-system.json` (wizard, druid, cleric) are left to the kits+classes work, which renames them scholar, herbalist and priest.
+The canon lines that once clashed with this frame were rewritten in [#767](https://github.com/whyse-ab/ex-tales-forge/pull/767). The three class descriptions in `docs/worlds/merovingia/game-system.json` (wizard, druid, cleric) are left to the kits+classes work, which renames them scholar, herbalist and priest.
