@@ -235,8 +235,8 @@ defmodule TalesForge.AICallsTest do
     end
 
     test "session cap blocks that session only; calls without a session skip it" do
-      {:ok, session} = GameSessions.create_session(%{name: "Session Cap"})
-      {:ok, other} = GameSessions.create_session(%{name: "Session Cap Other"})
+      {:ok, session} = player_session(%{name: "Session Cap"})
+      {:ok, other} = player_session(%{name: "Session Cap Other"})
       :ok = AICalls.record(call_attrs(session.id, %{cost_ticks: 15_000_000}))
       put_caps(session_micro_usd: 1500)
 
@@ -255,7 +255,7 @@ defmodule TalesForge.AICallsTest do
     end
 
     test "bot calls (persona, scorer) are outside the session cap and game cost, inside the day cap" do
-      {:ok, session} = GameSessions.create_session(%{name: "Bot Spend"})
+      {:ok, session} = player_session(%{name: "Bot Spend"})
       :ok = AICalls.record(call_attrs(session.id, %{cost_ticks: 10_000_000}))
 
       for purpose <- ~w(persona scorer) do
@@ -354,7 +354,7 @@ defmodule TalesForge.AICallsTest do
   end
 
   defp session_with_action do
-    {:ok, session} = GameSessions.create_session(%{name: "Cost Turn"})
+    {:ok, session} = player_session(%{name: "Cost Turn"})
     context = Context.build_intent_context(session)
 
     player_action =
@@ -377,6 +377,10 @@ defmodule TalesForge.AICallsTest do
       latency_ms: 5,
       usage: usage
     }
+  end
+
+  defp player_session(attrs) do
+    GameSessions.create_session(Map.put_new(attrs, :owner, Ecto.UUID.generate()))
   end
 
   defp put_caps(caps), do: Application.put_env(:ex_tales_forge, :ai_spend_caps, caps)

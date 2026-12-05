@@ -1,6 +1,7 @@
 defmodule TalesForgeWeb.XSignInTest do
   use TalesForgeWeb.ConnCase, async: false
 
+  import ExUnit.CaptureLog
   import Phoenix.LiveViewTest
 
   alias TalesForge.GameSessions
@@ -91,7 +92,11 @@ defmodule TalesForgeWeb.XSignInTest do
       assert params["code_challenge"] ==
                Base.url_encode64(:crypto.hash(:sha256, body["code_verifier"]), padding: false)
 
-      assert_received {:me, %{"user.fields" => "confirmed_email,username"}}
+      assert_received {:me,
+                       %{
+                         "user.fields" => "confirmed_email,username",
+                         "expansions" => "affiliation"
+                       }}
 
       assert redirected_to(conn) == "/"
       player = Repo.get_by!(Player, x_user_id: "480345779")
@@ -234,9 +239,11 @@ defmodule TalesForgeWeb.XSignInTest do
   end
 
   describe "the reviewer access code" do
+    @reviewer_code "reviewer-access-code-ok"
+
     setup do
       Application.put_env(:ex_tales_forge, :reviewer_access,
-        code: "open-sesame",
+        code: @reviewer_code,
         until: Date.to_iso8601(Date.add(Date.utc_today(), 1))
       )
     end
@@ -245,21 +252,82 @@ defmodule TalesForgeWeb.XSignInTest do
       conn = post(build_conn(), ~p"/sign-in/reviewer", %{"code" => "wrong"})
       assert redirected_to(conn) == "/sign-in"
 
-      conn = post(build_conn(), ~p"/sign-in/reviewer", %{"code" => "open-sesame"})
+      conn = post(build_conn(), ~p"/sign-in/reviewer", %{"code" => @reviewer_code})
       assert redirected_to(conn) == "/"
       assert conn |> recycle() |> get(~p"/") |> html_response(200) =~ "Reviewer"
+      assert PlayerAuth.viewer(conn).owner =~ "reviewer:"
+    end
+
+    test "two reviewer logins cannot see each other's tales" do
+      conn1 = post(build_conn(), ~p"/sign-in/reviewer", %{"code" => @reviewer_code})
+      conn2 = post(build_conn(), ~p"/sign-in/reviewer", %{"code" => @reviewer_code})
+      owner1 = PlayerAuth.viewer(conn1).owner
+      owner2 = PlayerAuth.viewer(conn2).owner
+      assert owner1 != owner2
+      assert String.starts_with?(owner1, "reviewer:")
+      assert String.starts_with?(owner2, "reviewer:")
+
+      {:ok, tale} = GameSessions.create_session(%{adventure_id: "tin_valley", owner: owner1})
+
+      {:ok, view, _html} = live(recycle(conn1), ~p"/")
+      assert has_element?(view, "#tale-#{tale.id}")
+
+      {:ok, view, _html} = live(recycle(conn2), ~p"/")
+      refute has_element?(view, "#tale-#{tale.id}")
+
+      assert_error_sent 404, fn -> get(recycle(conn2), ~p"/play/#{tale.id}") end
+      assert {:ok, _view, _html} = live(recycle(conn1), ~p"/play/#{tale.id}")
     end
 
     test "a past end date turns the login off and ends the session" do
-      conn = post(build_conn(), ~p"/sign-in/reviewer", %{"code" => "open-sesame"})
+      conn = post(build_conn(), ~p"/sign-in/reviewer", %{"code" => @reviewer_code})
 
       Application.put_env(:ex_tales_forge, :reviewer_access,
-        code: "open-sesame",
+        code: @reviewer_code,
         until: Date.to_iso8601(Date.add(Date.utc_today(), -1))
       )
 
       assert conn |> recycle() |> get(~p"/new/tin_valley") |> redirected_to() =~ "/sign-in"
       refute TalesForge.ReviewerAuth.enabled?()
+    end
+
+    test "request logs do not contain the reviewer code, OAuth code, state or verifier" do
+      secret = "filter-check-#{System.unique_integer([:positive])}-s3cretValue"
+      prev = Logger.level()
+
+      log =
+        capture_log(fn ->
+          Logger.configure(level: :debug)
+
+          try do
+            post(build_conn(), ~p"/sign-in/reviewer", %{"code" => secret})
+
+            get(
+              build_conn(),
+              ~p"/auth/x/callback?#{[code: secret, state: secret, code_verifier: secret]}"
+            )
+          after
+            Logger.configure(level: prev)
+          end
+        end)
+
+      refute log =~ secret
+
+      filtered =
+        Phoenix.Logger.filter_values(%{
+          "code" => secret,
+          "state" => secret,
+          "code_verifier" => secret,
+          "password" => secret,
+          "other" => "ok"
+        })
+
+      assert filtered["other"] == "ok"
+      assert filtered["code"] == "[FILTERED]"
+      assert filtered["state"] == "[FILTERED]"
+      assert filtered["code_verifier"] == "[FILTERED]"
+      assert filtered["password"] == "[FILTERED]"
+      refute inspect(filtered) =~ secret
     end
   end
 end
