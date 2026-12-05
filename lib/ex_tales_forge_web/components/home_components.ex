@@ -15,8 +15,6 @@ defmodule TalesForgeWeb.HomeComponents do
   attr :player, :string, required: true
   attr :adventures, :list, required: true
   attr :tales, :list, required: true
-  attr :now, DateTime, required: true
-  attr :older, :boolean, required: true
 
   @doc """
   The whole page: the room, a header with the wordmark, the player and Sign
@@ -25,6 +23,8 @@ defmodule TalesForgeWeb.HomeComponents do
   badge, and only in the header.
   """
   def home_page(assigns) do
+    assigns = assign(assigns, :now, DateTime.utc_now())
+
     ~H"""
     <div class="ui-manuscript ms-home">
       <div class="ms-home-wrap">
@@ -54,7 +54,7 @@ defmodule TalesForgeWeb.HomeComponents do
               </p>
               <.adventure_card :for={adventure <- @adventures} adventure={adventure} />
             </div>
-            <.your_tales :if={@tales != []} tales={@tales} now={@now} older={@older} />
+            <.your_tales :if={@tales != []} tales={@tales} now={@now} />
           </div>
         </main>
       </div>
@@ -102,24 +102,17 @@ defmodule TalesForgeWeb.HomeComponents do
 
   attr :tales, :list, required: true
   attr :now, DateTime, required: true
-  attr :older, :boolean, required: true
 
-  @shown 5
-
-  @doc "\"Your tales\": about five rows, then a link for the older ones."
+  @doc """
+  "Your tales": every row, the ones after the fifth hidden until "Show older
+  tales" (a client-side toggle) shows them.
+  """
   def your_tales(assigns) do
-    assigns =
-      assign(
-        assigns,
-        :rows,
-        if(assigns.older, do: assigns.tales, else: Enum.take(assigns.tales, @shown))
-      )
-
     ~H"""
     <section id="your-tales" class="ms-home-tales">
       <h2>Your tales</h2>
       <ul class="ms-home-list">
-        <li :for={tale <- @rows}>
+        <li :for={{tale, index} <- Enum.with_index(@tales)} hidden={index >= shown()}>
           <.link navigate={path(tale)} id={"tale-#{tale.id}"} class="ms-home-tale">
             <span class="ms-home-tale-seal" aria-hidden="true">
               <.quill :if={!tale.name} />
@@ -140,9 +133,11 @@ defmodule TalesForgeWeb.HomeComponents do
         </li>
       </ul>
       <button
-        :if={!@older and length(@tales) > length(@rows)}
+        :if={length(@tales) > shown()}
         type="button"
-        phx-click="show_older"
+        phx-click={
+          JS.remove_attribute("hidden", to: "#your-tales li[hidden]") |> JS.hide(to: "#show-older")
+        }
         id="show-older"
         class="ms-home-older"
       >
@@ -151,6 +146,8 @@ defmodule TalesForgeWeb.HomeComponents do
     </section>
     """
   end
+
+  defp shown, do: 5
 
   defp quill(assigns) do
     ~H"""

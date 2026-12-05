@@ -145,15 +145,17 @@ defmodule TalesForgeWeb.HomeLiveTest do
              )
     end
 
-    test "five rows, then Show older tales reveals the rest", %{conn: conn} do
+    test "five rows show; the older ones wait behind Show older tales", %{conn: conn} do
       for _ <- 1..7, do: {:ok, _} = GameSessions.create_session(%{adventure_id: "tin_valley"})
 
       {:ok, view, _html} = conn |> log_in_admin() |> live(~p"/")
-      assert view |> render() |> String.split(~s(id="tale-)) |> length() == 6
 
-      view |> element("#show-older") |> render_click()
       assert view |> render() |> String.split(~s(id="tale-)) |> length() == 8
-      refute has_element?(view, "#show-older")
+
+      assert view |> element("#your-tales") |> render() |> String.split("<li hidden") |> length() ==
+               3
+
+      assert has_element?(view, "#show-older", "Show older tales")
     end
 
     test "the page carries no orc copy", %{conn: conn} do
@@ -212,9 +214,7 @@ defmodule TalesForgeWeb.HomeLiveTest do
           flash: %{},
           player: "tove",
           adventures: TalesForge.Game.Adventures.offered(),
-          tales: [],
-          now: DateTime.utc_now(),
-          older: false
+          tales: []
         )
 
       assert html =~ "tove"
