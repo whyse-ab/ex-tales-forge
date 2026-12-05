@@ -31,16 +31,12 @@ defmodule TalesForgeWeb.FrontDoor do
   ]
 
   attr :flash, :map, required: true
+  attr :begin, :string, default: @begin_path
+  attr :portraits, :list, default: @portraits
+  attr :baronies, :list, default: @baronies
 
   @doc "The whole front door."
   def page(assigns) do
-    assigns =
-      assign(assigns,
-        begin: @begin_path,
-        portraits: @portraits,
-        baronies: @baronies
-      )
-
     ~H"""
     <div class="ui-manuscript ms-front">
       <div class="ms-front-wrap">
@@ -52,7 +48,7 @@ defmodule TalesForgeWeb.FrontDoor do
             <h1>Tales Forge</h1>
             <p class="ms-front-pitch">A fantasy world that keeps moving while you decide.</p>
             <p class="ms-front-sub">
-              Talk to a game master who never tires. It writes your character, then runs a world where guilds, rivals and rumours have plans of their own.
+              Play with a game master who never tires. It helps you create your character, then runs a world where guilds, rivals and rumours have plans of their own.
             </p>
             <div class="ms-front-cta">
               <a href={@begin} id="begin-top" class="ms-front-btn">Begin a tale</a>
@@ -66,9 +62,9 @@ defmodule TalesForgeWeb.FrontDoor do
               sizes="(min-width: 60rem) 22rem, 90vw"
               width="480"
               height="640"
-              alt="Portrait of a human noblewoman in a dark velvet gown, watchful"
+              alt="Portrait of Nyra Beaumont, Baroness of Vallombre, in a dark velvet gown, watchful"
             />
-            <figcaption><span>Human · Noble</span><span>Drawn by Grok Imagine</span></figcaption>
+            <figcaption>Nyra Beaumont · Baroness of Vallombre</figcaption>
           </figure>
         </main>
       </div>
@@ -86,18 +82,18 @@ defmodule TalesForgeWeb.FrontDoor do
             <li>
               <b>The GM writes your character</b>
               <span>
-                Race, craft, strengths and a face come from what you said. Change anything you like.
+                Race, craft, strengths and a face come from what you said. Change anything you don't like.
               </span>
             </li>
             <li>
               <b>The world answers</b>
               <span>
-                Wait, and the factions move without you. Fail, and you learn. The road isn't marked.
+                Wait, and the world moves on without you. Fail, and you learn. The plot isn't fixed.
               </span>
             </li>
           </ol>
           <div class="ms-front-example">
-            <span class="ms-front-tag">Example · not a real session</span>
+            <span class="ms-front-tag">Example</span>
             <p class="ms-front-you">
               “I'm a retired caravan guard. I don't trust guilds, and I'm good with a bow.”
             </p>
@@ -134,7 +130,7 @@ defmodule TalesForgeWeb.FrontDoor do
 
       <div class="ms-front-wrap">
         <section class="ms-front-faces">
-          <h2>Faces from the table</h2>
+          <h2>Some faces from Merovingia</h2>
           <div class="ms-front-strip">
             <img
               :for={{file, alt} <- @portraits}
@@ -145,7 +141,6 @@ defmodule TalesForgeWeb.FrontDoor do
               alt={alt}
             />
           </div>
-          <p class="ms-front-note">Every portrait is painted by Grok Imagine.</p>
         </section>
         <div class="ms-front-final">
           <a href={@begin} class="ms-front-btn">Begin a tale</a>
