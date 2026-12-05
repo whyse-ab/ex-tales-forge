@@ -21,7 +21,7 @@ defmodule TalesForge.Schemas.GameSession do
     field :world_state, TalesForge.Schemas.WorldState, default: %{}
     field :world_clock, :utc_datetime
     # Who may open the session: the draft owner key of its player (GitHub
-    # login, X player id or "reviewer"). Nil for older sessions: team only.
+    # login, X player id or "reviewer:<id>"). Nil for older sessions: team only.
     field :owner, :string
 
     has_many :turns, TalesForge.Schemas.Turn

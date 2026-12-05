@@ -180,11 +180,24 @@ if config_env() != :test do
     client_id: System.get_env("X_OAUTH_CLIENT_ID"),
     client_secret: System.get_env("X_OAUTH_CLIENT_SECRET")
 
-  # The reviewer access code (TalesForge.ReviewerAuth): on while the code is set
-  # and today is on or before REVIEWER_UNTIL (ISO date, plain [env] value).
+  # The reviewer access code (TalesForge.ReviewerAuth): on while the code is
+  # at least 20 characters and today is on or before REVIEWER_UNTIL (ISO date,
+  # plain [env] value). A shorter code is dropped (the login stays off).
+  # TalesForge.ReviewerAuth.Boot.log_setup/0 warns at boot, without the value.
+  reviewer_code = System.get_env("REVIEWER_ACCESS_CODE")
+
+  reviewer_code =
+    if is_binary(reviewer_code) and String.length(String.trim(reviewer_code)) >= 20 do
+      String.trim(reviewer_code)
+    else
+      nil
+    end
+
   config :ex_tales_forge, :reviewer_access,
-    code: System.get_env("REVIEWER_ACCESS_CODE"),
+    code: reviewer_code,
     until: System.get_env("REVIEWER_UNTIL")
+
+  TalesForge.ReviewerAuth.Boot.log_setup()
 end
 
 config :ex_tales_forge, :tales_forge_docs_path, System.get_env("TALES_FORGE_DOCS_PATH")

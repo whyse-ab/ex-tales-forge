@@ -6,7 +6,8 @@ defmodule TalesForge.PlayerAuth do
     * a GitHub team member (`TalesForge.AdminAuth`): sees every tale;
     * an admitted X player (`TalesForge.Players`, session key `player_id`);
     * a reviewer with the access code (`TalesForge.ReviewerAuth`, session
-      key `reviewer`) while that login is on.
+      key `reviewer` holding a unique `reviewer:<id>` owner) while that
+      login is on.
 
   The session holds no token. A waitlisted or revoked player is no viewer.
   """
@@ -14,7 +15,7 @@ defmodule TalesForge.PlayerAuth do
   alias TalesForge.AdminAuth
   alias TalesForge.Players
   alias TalesForge.Players.Player
-  alias TalesForge.ReviewerAuth
+  alias TalesForge.ReviewerAuth.Boot
   alias TalesForge.Tales.Viewer
 
   @player_key "player_id"
@@ -33,13 +34,13 @@ defmodule TalesForge.PlayerAuth do
     |> Plug.Conn.put_session(@player_key, id)
   end
 
-  @doc "Starts a reviewer session. Other identities are dropped."
+  @doc "Starts a reviewer session with its own owner key. Other identities are dropped."
   @spec put_reviewer(Plug.Conn.t()) :: Plug.Conn.t()
   def put_reviewer(conn) do
     conn
     |> clear_session()
     |> Plug.Conn.configure_session(renew: true)
-    |> Plug.Conn.put_session(@reviewer_key, true)
+    |> Plug.Conn.put_session(@reviewer_key, Boot.new_owner())
   end
 
   @doc "Signs out: drops every identity key (GitHub, X player, reviewer)."
@@ -82,9 +83,5 @@ defmodule TalesForge.PlayerAuth do
 
   defp player_viewer(_session), do: nil
 
-  defp reviewer_viewer(%{@reviewer_key => true}) do
-    if ReviewerAuth.enabled?(), do: %Viewer{owner: "reviewer", team?: false, label: "Reviewer"}
-  end
-
-  defp reviewer_viewer(_session), do: nil
+  defp reviewer_viewer(session), do: Boot.viewer(session)
 end

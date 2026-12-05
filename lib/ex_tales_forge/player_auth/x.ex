@@ -16,6 +16,10 @@ defmodule TalesForge.PlayerAuth.X do
 
   @callback_path "/auth/x/callback"
   @scope "tweet.read users.read users.email"
+  # Official GET /2/users/me expansions (X API v2 OpenAPI 2.175):
+  # affiliation, most_recent_post_id, pinned_post_id.
+  # https://docs.x.com/x-api/users/get-my-user
+  # https://docs.x.com/openapi.json
   @user_params %{"user.fields" => "confirmed_email,username", "expansions" => "affiliation"}
 
   @doc "The path of the OAuth callback on this app."

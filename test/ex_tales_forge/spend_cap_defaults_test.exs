@@ -51,7 +51,7 @@ defmodule TalesForge.SpendCapDefaultsTest do
     assert caps[:day_micro_usd] == nil
   end
 
-  test "a session stops at the production default of $1" do
+  defp with_prod_caps(_) do
     saved = Application.get_env(:ex_tales_forge, :ai_spend_caps)
     on_exit(fn -> Application.put_env(:ex_tales_forge, :ai_spend_caps, saved) end)
 
@@ -61,23 +61,51 @@ defmodule TalesForge.SpendCapDefaultsTest do
       caps(:prod, []) |> Keyword.take([:session_micro_usd, :day_micro_usd])
     )
 
-    {:ok, session} = GameSessions.create_session(%{adventure_id: "tin_valley"})
-    {:ok, other} = GameSessions.create_session(%{adventure_id: "tin_valley"})
+    :ok
+  end
 
-    spend =
-      &TalesForge.Repo.insert!(%AICall{
-        game_session_id: &1,
-        purpose: "gm",
-        model: "m",
-        status: "ok",
-        latency_ms: 1,
-        cost_micro_usd: &2
-      })
+  defp spend!(session_id, micro_usd) do
+    TalesForge.Repo.insert!(%AICall{
+      game_session_id: session_id,
+      purpose: "gm",
+      model: "m",
+      status: "ok",
+      latency_ms: 1,
+      cost_micro_usd: micro_usd
+    })
+  end
 
-    spend.(session.id, 999_999)
-    assert AICalls.check_spend_caps(session.id) == :ok
-    spend.(session.id, 1)
-    assert AICalls.check_spend_caps(session.id) == {:error, {:session, 1_000_000, 1_000_000}}
-    assert AICalls.check_spend_caps(other.id) == :ok
+  defp session!(owner) do
+    GameSessions.create_session(%{adventure_id: "tin_valley", owner: owner})
+  end
+
+  describe "who the caps apply to" do
+    setup :with_prod_caps
+
+    test "an X player's session stops at $1" do
+      {:ok, session} = session!(Ecto.UUID.generate())
+      {:ok, other} = session!(Ecto.UUID.generate())
+
+      spend!(session.id, 999_999)
+      assert AICalls.check_spend_caps(session.id) == :ok
+      spend!(session.id, 1)
+      assert AICalls.check_spend_caps(session.id) == {:error, {:session, 1_000_000, 1_000_000}}
+      assert AICalls.check_spend_caps(other.id) == :ok
+    end
+
+    test "a reviewer session stops at $1" do
+      {:ok, session} = session!("reviewer:" <> Ecto.UUID.generate())
+      spend!(session.id, 1_000_000)
+      assert AICalls.check_spend_caps(session.id) == {:error, {:session, 1_000_000, 1_000_000}}
+    end
+
+    test "a team session passes $1 and still stops at the day pool" do
+      {:ok, session} = session!("fpahlen")
+      spend!(session.id, 1_000_000)
+      assert AICalls.check_spend_caps(session.id) == :ok
+
+      spend!(session.id, 9_000_000)
+      assert AICalls.check_spend_caps(session.id) == {:error, {:day, 10_000_000, 10_000_000}}
+    end
   end
 end
