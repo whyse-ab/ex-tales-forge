@@ -1,15 +1,9 @@
 defmodule TalesForge.PlayerAuth.X do
   @moduledoc """
-  "Sign in with X": OAuth 2.0 authorization code with PKCE (S256) through
-  `Assent.Strategy.OAuth2`. The app is a confidential client
-  (X_OAUTH_CLIENT_ID, X_OAUTH_CLIENT_SECRET; client secret basic auth).
-
-  The scopes are `tweet.read users.read`; X needs `tweet.read` for
-  `GET /2/users/me`. After that call succeeds, the access token is revoked
-  (`POST /2/oauth2/revoke`). The token is used in the callback only and is
-  never stored. A failed revoke is logged with no token in the log, and
-  sign-in still completes. The callback gives a `TalesForge.Players.Profile`:
-  the X id and the handle. No email is requested or stored.
+  When you sign in with X, this module reads your X account id and your
+  handle. It uses them only to sign you in. Right after that,
+  `TalesForge.PlayerAuth.X.Revoke` (in `x/revoke.ex`) hands the access token
+  back to X. The token is never stored.
   """
 
   alias Assent.Strategy.OAuth2

@@ -61,7 +61,11 @@ defmodule TalesForgeWeb.SignInCard do
           Sign in with X
         </a>
         <p :if={@x_enabled} id="x-login-note" class="ms-signin-small">
-          We use X only to read your handle when you sign in, then hand the access back. We never read your posts or who you follow.
+          We use X only to read your handle when you sign in, then hand the access back. We never read your posts or who you follow. <a
+            href="https://github.com/whyse-ab/ex-tales-forge/blob/main/lib/ex_tales_forge/player_auth/x.ex"
+            target="_blank"
+            rel="noopener"
+          >See the code</a>.
         </p>
         <a :if={@github_enabled} id="github-login" href={@login_href} class="ms-signin-github">
           <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
