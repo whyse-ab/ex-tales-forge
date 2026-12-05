@@ -40,7 +40,7 @@ defmodule TalesForgeWeb.CreationLiveTest do
     test "Turn the page opens the conversation on the fixed opening line", %{conn: conn} do
       view = talk(conn)
       refute has_element?(view, "#creation-prologue")
-      assert has_element?(view, ~s([data-ms-role="gm"]), "Here begins a tale. Who will you be?")
+      assert has_element?(view, ~s([data-turn="gm"]), "Here begins a tale. Who will you be?")
       assert has_element?(view, "#creation-form")
     end
   end
@@ -52,7 +52,7 @@ defmodule TalesForgeWeb.CreationLiveTest do
       view = talk(conn)
       assert has_element?(view, ~s(#part-title[data-unnamed="true"]), "Not yet named")
       assert has_element?(view, "#creation-parts .ms-parts-seal", "?")
-      assert has_element?(view, ~s(#part-origin-value[data-empty="true"]), "Not yet set")
+      refute has_element?(view, ~s(#part-origin [aria-checked="true"]))
 
       ids =
         view
@@ -74,7 +74,7 @@ defmodule TalesForgeWeb.CreationLiveTest do
 
       assert has_element?(view, ~s(#part-title[data-unnamed="false"]), "Senn")
       assert has_element?(view, "#creation-parts .ms-parts-seal", "S")
-      assert has_element?(view, "#part-origin-value", "Miner")
+      assert has_element?(view, ~s(#part-origin [aria-checked="true"]), "Miner")
       assert has_element?(view, "#part-name-by", "GM's suggestion")
       assert has_element?(view, ~s(#part-name[data-fresh="true"]))
       assert has_element?(view, "#part-story-value", "Senn came off the west road")
@@ -87,10 +87,10 @@ defmodule TalesForgeWeb.CreationLiveTest do
       view = talk(conn)
       say(view, "I am a <b>miner</b>.")
 
-      assert has_element?(view, ~s([data-ms-role="player"]), "You said")
+      assert has_element?(view, ~s([data-turn="player"]), "You said")
       assert render(view) =~ "I am a &lt;b&gt;miner&lt;/b&gt;."
       refute has_element?(view, "#creation-story b")
-      assert has_element?(view, ~s([data-ms-role="gm"]), "Which road did you come by?")
+      assert has_element?(view, ~s([data-turn="gm"]), "Which road did you come by?")
       refute has_element?(view, "#creation-thinking")
     end
 
@@ -111,7 +111,7 @@ defmodule TalesForgeWeb.CreationLiveTest do
       view = talk(conn)
       say(view, "   ")
       refute_received {:creation_gm_request, _}
-      assert length(:binary.matches(render(view), "data-ms-role")) == 1
+      assert length(:binary.matches(render(view), "data-turn")) == 1
     end
 
     test "the GM is asked with the draft id, not a made-up string", %{conn: conn} do
@@ -133,8 +133,8 @@ defmodule TalesForgeWeb.CreationLiveTest do
 
       assert log =~ "reason=unknown_key:move"
       assert log =~ "reason=missing_say"
-      assert has_element?(view, ~s([data-ms-role="player"]), "A dragon.")
-      assert has_element?(view, ~s([data-ms-role="gm"]), "The thread slipped")
+      assert has_element?(view, ~s([data-turn="player"]), "A dragon.")
+      assert has_element?(view, ~s([data-turn="gm"]), "The thread slipped")
       assert has_element?(view, "#part-title", "Not yet named")
       refute has_element?(view, "#creation-line[disabled]")
     end
@@ -146,7 +146,7 @@ defmodule TalesForgeWeb.CreationLiveTest do
       view = talk(conn)
       for i <- 1..25, do: say(view, "line #{i}")
 
-      assert has_element?(view, ~s([data-ms-role="player"]), "line 25")
+      assert has_element?(view, ~s([data-turn="player"]), "line 25")
       refute has_element?(view, "#creation-closed")
       refute has_element?(view, "#creation-full")
       refute has_element?(view, "#creation-line[disabled]")
@@ -202,8 +202,8 @@ defmodule TalesForgeWeb.CreationLiveTest do
 
       {:ok, view2, _html} = live(conn, path)
       refute has_element?(view2, "#creation-prologue")
-      assert has_element?(view2, ~s([data-ms-role="player"]), "Hello there")
-      assert has_element?(view2, ~s([data-ms-role="gm"]), "Which road?")
+      assert has_element?(view2, ~s([data-turn="player"]), "Hello there")
+      assert has_element?(view2, ~s([data-turn="gm"]), "Which road?")
       refute has_element?(view2, "#creation-continue")
     end
   end
@@ -226,8 +226,8 @@ defmodule TalesForgeWeb.CreationLiveTest do
       assert has_element?(view, ~s(#creation-continue[href="#{ctx.old_path}"]))
 
       render_click(element(view, "#creation-prologue button"))
-      assert length(:binary.matches(render(view), "data-ms-role")) == 1
-      refute has_element?(view, ~s([data-ms-role="player"]))
+      assert length(:binary.matches(render(view), "data-turn")) == 1
+      refute has_element?(view, ~s([data-turn="player"]))
       assert has_element?(view, "#part-title", "Not yet named")
       assert has_element?(view, "#creation-continue")
       assert Repo.aggregate(StoredDraft, :count) == 1
@@ -258,7 +258,7 @@ defmodule TalesForgeWeb.CreationLiveTest do
 
       assert html =~ "Hello there, I am broke."
       refute has_element?(old, "#creation-prologue")
-      assert has_element?(old, ~s([data-ms-role="gm"]), "Which road?")
+      assert has_element?(old, ~s([data-turn="gm"]), "Which road?")
       refute has_element?(old, "#creation-continue")
     end
   end

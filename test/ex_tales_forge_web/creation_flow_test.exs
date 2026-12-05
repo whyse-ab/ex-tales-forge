@@ -35,17 +35,17 @@ defmodule TalesForgeWeb.CreationFlowTest do
     assert has_element?(view, "#creation-prologue button", "Turn the page")
     refute has_element?(view, "#creation-form")
 
-    # 2. Turn the page: the GM's fixed opening line, an empty page; Begin is there but disabled.
+    # 2. Turn the page: the GM's fixed opening line, an empty page; no Begin yet.
     view |> element("#creation-prologue button") |> render_click()
-    assert has_element?(view, ~s([data-ms-role="gm"]), "Here begins a tale. Who will you be?")
+    assert has_element?(view, ~s([data-turn="gm"]), "Here begins a tale. Who will you be?")
     assert has_element?(view, "#part-title", "Not yet named")
-    assert has_element?(view, "#creation-begin[disabled]")
-    assert has_element?(view, "#creation-begin-note", "Still needed")
+    refute has_element?(view, "#creation-begin")
+    assert has_element?(view, "#creation-needed", "Still needed")
 
     # 3. The stub asks one question; then the proposal fills the page.
     say(view, "I am Senn, a dwarf man, a warrior who was a miner.")
-    assert has_element?(view, ~s([data-ms-role="gm"]), "What name are you known by")
-    assert has_element?(view, "#creation-begin[disabled]")
+    assert has_element?(view, ~s([data-turn="gm"]), "What name are you known by")
+    refute has_element?(view, "#creation-begin")
 
     say(view, "A hard hand off the west road.")
     assert has_element?(view, "#part-name", "Senn")
@@ -118,7 +118,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
     assert length(character.definition["creation"]["race_picks"]) == 1
   end
 
-  test "Begin is shown but disabled until the core is set, and a forged event does nothing", %{
+  test "Begin is absent until the core is set, and a forged event does nothing", %{
     conn: conn
   } do
     CreationGmStub.install([CreationGmStub.say()])
@@ -126,13 +126,10 @@ defmodule TalesForgeWeb.CreationFlowTest do
     view |> element("#creation-prologue button") |> render_click()
     say(view, "Hello")
 
-    assert has_element?(view, "#creation-begin[disabled]", "Begin the tale")
+    refute has_element?(view, "#creation-begin")
 
-    assert has_element?(
-             view,
-             "#creation-begin-note",
-             "Still needed: a name, a sex, a people, a calling and a past. Choose Male or Female under Sex."
-           )
+    assert has_element?(view, "#creation-needed", "a name")
+    assert has_element?(view, "#creation-needed", "a past")
 
     render_hook(view, "begin", %{})
     refute_redirected(view)
@@ -235,7 +232,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
     refute has_element?(view, "#creation-closed")
     refute has_element?(view, "#creation-full")
     refute has_element?(view, "#creation-line[disabled]")
-    assert has_element?(view, ~s([data-ms-role="player"]), "line 25")
+    assert has_element?(view, ~s([data-turn="player"]), "line 25")
     assert {^first_id, _} = CharacterDrafts.latest("tf-tester", "tin_valley")
     assert Repo.aggregate(StoredDraft, :count) == 1
   end
@@ -258,8 +255,8 @@ defmodule TalesForgeWeb.CreationFlowTest do
     assert [%StoredDraft{id: fresh}] = Repo.all(StoredDraft)
     assert fresh != gone
     assert_patch(view, "/new/tin_valley/#{fresh}")
-    assert has_element?(view, ~s([data-ms-role="player"]), "I am a human.")
-    assert has_element?(view, ~s([data-ms-role="player"]), "A scar on my palm.")
+    assert has_element?(view, ~s([data-turn="player"]), "I am a human.")
+    assert has_element?(view, ~s([data-turn="player"]), "A scar on my palm.")
     assert render(view) =~ "continues as a new draft"
 
     # A reload of the new URL resumes the new draft.
@@ -302,7 +299,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
       say(view, "I have a scar across my palm.")
       assert has_element?(view, "#part-name", "Senn")
       assert has_element?(view, "#part-story-value", "patched green cloak, wary of strangers")
-      assert has_element?(view, ~s([data-ms-role="gm"]), "A scar, then.")
+      assert has_element?(view, ~s([data-turn="gm"]), "A scar, then.")
 
       # The talk is saved with the draft, cues and all.
       assert {_id, %{parts: parts}} = CharacterDrafts.latest("tf-tester", "tin_valley")
@@ -378,7 +375,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
 
       say(view, "I wear a green cloak.")
 
-      assert has_element?(view, ~s([data-ms-role="gm"]), "The Game Master is resting")
+      assert has_element?(view, ~s([data-turn="gm"]), "The Game Master is resting")
       assert has_element?(view, "#creation-begin:not([disabled])")
       refute has_element?(view, "#creation-line[disabled]")
       refute has_element?(view, "#creation-full")
@@ -401,7 +398,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
       end)
     end
 
-    test "before the core is set each stat and each scale shows a dash; after it, the derived numbers",
+    test "before the core is set the sheet is one line, with no scales; after it, the derived numbers",
          %{conn: conn} do
       CreationGmStub.install([
         CreationGmStub.say(),
@@ -412,8 +409,13 @@ defmodule TalesForgeWeb.CreationFlowTest do
       view |> element("#creation-prologue button") |> render_click()
       say(view, "Hello")
 
-      assert shown_stats(view) |> Map.values() |> Enum.uniq() == ["—"]
-      assert has_element?(view, "#sheet-ocean-openness .ms-scale-empty", "—")
+      assert has_element?(
+               view,
+               "#part-sheet-empty",
+               "The numbers appear once a people, a calling and a past are set."
+             )
+
+      refute has_element?(view, "#sheet-stats, #sheet-carriage, .ms-scale-empty")
       refute has_element?(view, ".ms-slider-thumb")
       refute has_element?(view, "#sheet-points-left")
 
@@ -426,6 +428,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
       sheet = TalesForge.CharacterCreation.LiveSheet.sheet(draft)
       assert shown_stats(view) == Map.new(sheet["stats"], fn {k, v} -> {k, to_string(v)} end)
       assert has_element?(view, ".ms-slider-thumb")
+      refute has_element?(view, "#part-sheet-empty")
       refute has_element?(view, ".ms-scale-empty")
       assert has_element?(view, "#sheet-points-left", "Points left: ")
 
@@ -567,7 +570,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
       view |> element("#creation-prologue button") |> render_click()
       say(view, "Hello")
 
-      assert has_element?(view, "#sheet-stat-STR .ms-scale-empty", "—")
+      refute has_element?(view, "#sheet-stat-STR")
       refute has_element?(view, ".ms-scale-nudge")
       refute has_element?(view, "#sheet-slider-hint")
       refute has_element?(view, "#sheet-points-left")

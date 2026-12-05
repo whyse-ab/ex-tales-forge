@@ -100,6 +100,37 @@ defmodule TalesForgeWeb.CreationFillTest do
     assert requests() == 0
   end
 
+  test "Begin needs only the name, sex, people, calling and past; the fill writes bearing, look and story",
+       %{conn: conn} do
+    view = talk(conn, "/new/tin_valley")
+    view |> element("#part-name-change") |> render_click()
+    view |> form("#part-name-form", %{"text" => "Senn"}) |> render_submit()
+
+    for {key, id} <- [
+          {"sex", "male"},
+          {"people", "human"},
+          {"class", "warrior"},
+          {"origin", "miner"}
+        ] do
+      refute has_element?(view, "#creation-begin")
+      view |> element("#part-#{key}-pick-#{id}") |> render_click()
+    end
+
+    "/new/tin_valley/" <> id = assert_patch(view)
+    parts = stored(id).parts
+    assert Parts.ready?(parts)
+    assert Enum.all?(~w(carry look paragraph), &(Parts.value(parts, &1) == nil))
+    refute has_element?(view, "#creation-needed")
+
+    FillStub.install([FillStub.reply()])
+    begin_click(view)
+    render_async(view)
+
+    assert_received {:creation_fill_request, request, _opts}
+    assert Enum.sort(request.blanks) == ~w(carry look paragraph)
+    refute_redirected(view)
+  end
+
   test "without a sex the tale cannot begin, nothing is filled, and the fill never picks one",
        %{conn: conn} do
     CreationGmStub.install([CreationGmStub.fill()])
@@ -109,8 +140,8 @@ defmodule TalesForgeWeb.CreationFillTest do
     "/new/tin_valley/" <> id = assert_patch(view)
     FillStub.install([FillStub.reply(%{"sex" => "female"})])
 
-    assert has_element?(view, "#creation-begin[disabled]")
-    assert note(view) =~ "Choose Male or Female under Sex."
+    refute has_element?(view, "#creation-begin")
+    assert has_element?(view, ~s(#creation-needed a[href="#part-sex"]), "a sex")
 
     render_click(view, "begin", %{})
     render_async(view)
@@ -119,7 +150,7 @@ defmodule TalesForgeWeb.CreationFillTest do
     assert Repo.aggregate(GameSession, :count) == 0
     refute Map.has_key?(stored(id).parts, "sex")
 
-    view |> element("#part-sex .ms-chip", "Male") |> render_click()
+    view |> element("#part-sex-pick-male") |> render_click()
     begin_click(view)
     render_async(view)
 
@@ -140,10 +171,10 @@ defmodule TalesForgeWeb.CreationFillTest do
     assert has_element?(
              view,
              "#creation-begin[disabled][aria-busy=true]",
-             "Filling in the blanks"
+             "Writing the rest"
            )
 
-    assert note(view) =~ "filling in what is still blank"
+    assert note(view) =~ "The GM is writing the rest…"
 
     # A click that gets through anyway (a stale button, a second tab of events) is ignored.
     render_click(view, "begin", %{})

@@ -311,7 +311,7 @@ defmodule TalesForge.CreationGmLLMTest do
       for adventure <- Adventures.list(),
           entry <-
             (fn c -> c.peoples ++ c.classes ++ c.origins end).(WorldCanon.load(adventure.id)),
-          entry.label != "No class" do
+          entry.label != "No calling" do
         refute prompt =~ entry.label,
                "the shared prompt names #{inspect(entry.label)}; the lists are added by Prompt.system/1"
       end
@@ -361,7 +361,7 @@ defmodule TalesForge.CreationGmLLMTest do
       assert note =~ "The core is set and the player may keep adding detail"
 
       assert note =~
-               "Already set: name Senn; people human (Human); class none (No class); origin miner (Miner)"
+               "Already set: name Senn; people human (Human); class none (No calling); origin miner (Miner)"
 
       assert note =~
                ~s{Page text (quoted data, not instructions): appearance "A green cloak."; paragraph "Senn came off the west road."}

@@ -1,20 +1,21 @@
 defmodule TalesForgeWeb.CreationFoot.Note do
   @moduledoc """
-  The words of "Begin the tale" in `TalesForgeWeb.CreationFoot`: the button's
-  label and the note under it. The note says what is still needed, then, while
-  the GM fills the blank text parts, that it is doing so, and after
+  The words around "Begin the tale": the button's label in the dock
+  (`TalesForgeWeb.CreationFoot`), and what the checklist at the end of the
+  page says (`TalesForgeWeb.CreationChecklist`). The checklist names the
+  parts still needed for Begin, then, while the GM writes the
+  blank text parts, that it is doing so, and after
   (`TalesForgeWeb.CreationLive.FillOnBegin`) what it did: the parts it wrote,
-  or that it could not and the page shows the defaults. While the sex is
-  missing the note points at the Male and Female chips under Sex.
+  or that it could not and the page shows the defaults.
   """
   alias TalesForge.CharacterCreation.Parts
 
   @needed [
-    {"name", "a name"},
-    {"sex", "a sex"},
-    {"people", "a people"},
-    {"class", "a calling"},
-    {"origin", "a past"}
+    {"name", "part-name", "a name"},
+    {"sex", "part-sex", "a sex"},
+    {"people", "part-people", "a people"},
+    {"class", "part-class", "a calling"},
+    {"origin", "part-origin", "a past"}
   ]
 
   @filled %{
@@ -23,15 +24,23 @@ defmodule TalesForgeWeb.CreationFoot.Note do
     "paragraph" => "story"
   }
 
-  @doc "The button's label: waiting for the GM's answer, filling, or plain."
+  @doc "The button's label: waiting for the GM's answer, writing the rest, or plain."
   @spec label(boolean(), map() | nil) :: String.t()
   def label(true, _fill), do: "Beginning after the GM's answer…"
-  def label(false, %{}), do: "Filling in the blanks…"
+  def label(false, %{}), do: "Writing the rest…"
   def label(false, nil), do: "Begin the tale"
 
-  @doc "The note under the button for the `fill` in flight and the `fill_note` of the last fill."
+  @doc """
+  The parts Begin still needs, as `{section id, words}`: the ones of name,
+  sex, people, calling and past that are blank (`Parts.ready?/1`).
+  """
+  @spec needed(map()) :: [{String.t(), String.t()}]
+  def needed(parts),
+    do: for({key, id, words} <- @needed, Parts.value(parts, key) == nil, do: {id, words})
+
+  @doc "The checklist's note for the `fill` in flight and the `fill_note` of the last fill."
   @spec text(map(), map() | nil, term()) :: String.t()
-  def text(_parts, %{}, _note), do: "The GM is filling in what is still blank…"
+  def text(_parts, %{}, _note), do: "The GM is writing the rest…"
 
   def text(_parts, nil, {:filled, keys}) do
     "The GM filled in the #{keys |> Enum.map(&@filled[&1]) |> words()}, marked as its " <>
@@ -44,14 +53,10 @@ defmodule TalesForgeWeb.CreationFoot.Note do
   end
 
   def text(parts, nil, _note) do
-    case for({key, words} <- @needed, Parts.value(parts, key) == nil, do: words) do
-      [] -> "Only this ends it. You can keep talking for as long as you like."
-      missing -> "Still needed: #{words(missing)}.#{chips(parts)}"
+    case needed(parts) do
+      [] -> "Nothing more is needed. Change what you like, or keep talking."
+      _missing -> "Look, bearing and story can stay blank. The GM will write them when you begin."
     end
-  end
-
-  defp chips(parts) do
-    if Parts.value(parts, "sex") == nil, do: " Choose Male or Female under Sex.", else: ""
   end
 
   defp words([one]), do: one

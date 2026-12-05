@@ -3,11 +3,6 @@ defmodule TalesForge.CharacterCreation.DeclinedTest do
 
   alias TalesForge.CharacterCreation
   alias TalesForge.CharacterCreation.{Declined, Parts}
-  alias TalesForge.Game.WorldCanon
-
-  setup_all do
-    %{peoples: WorldCanon.load("tin_valley").peoples}
-  end
 
   defp gm(writes),
     do: %{CharacterCreation.new("tin_valley") | parts: Parts.put_all(%{}, writes, {:gm, 1})}
@@ -39,20 +34,6 @@ defmodule TalesForge.CharacterCreation.DeclinedTest do
       end)
 
     assert d.declined["name"] == ~w(Gm7 Gm6 Gm5 Gm4 Gm3)
-  end
-
-  test "chips: none for a part the player or a tweak set; else every entry but the shown and declined",
-       %{peoples: peoples} do
-    ids = fn parts, declined ->
-      Enum.map(Declined.options(%{parts: parts, declined: declined}, "people", peoples), & &1.id)
-    end
-
-    assert ids.(%{}, %{}) == Enum.map(peoples, & &1.id)
-    assert ids.(Parts.put_all(%{}, [{"people", "elf", nil}], {:player, 1}), %{}) == []
-    assert ids.(Parts.put_all(%{}, [{"people", "elf", nil}], {:tweak, 1}), %{}) == []
-
-    gm = Parts.put_all(%{}, [{"people", "elf", nil}], {:gm, 1})
-    assert ids.(gm, %{"people" => ["dwarf"]}) == ~w(human half_elf halfling)
   end
 
   test "a declined value matches regardless of case, surrounding space and trailing punctuation" do

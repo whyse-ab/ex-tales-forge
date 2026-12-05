@@ -2,7 +2,7 @@ defmodule TalesForgeWeb.CreationLive.Edits do
   @moduledoc """
   The in-place edits on the creation page (`TalesForgeWeb.CreationPage`) for
   `TalesForgeWeb.CreationLive`: `edit_part` opens the form of one part,
-  `cancel_edit` closes it, and `save_part` writes the player's text or chip
+  `cancel_edit` closes it, and `save_part` writes the player's text or pick
   and saves the draft (`TalesForgeWeb.CreationLive.PartSave`). Edits work
   while the GM is thinking: its answer cannot replace a part the player set
   (`TalesForgeWeb.CreationLive.Queue.merge/3`).

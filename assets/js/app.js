@@ -27,13 +27,14 @@ import topbar from "../vendor/topbar"
 import {Mermaid} from "./mermaid_hook"
 import {PrologueInk} from "./prologue_ink"
 import {Slider} from "./slider"
+import {RadioGroup} from "./radio_group"
 import {StoryScroll} from "./story_scroll"
 
 const csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute("content")
 const liveSocket = new LiveSocket("/live", Socket, {
   longPollFallbackMs: 2500,
   params: {_csrf_token: csrfToken},
-  hooks: {...colocatedHooks, Mermaid, PrologueInk, Slider, StoryScroll},
+  hooks: {...colocatedHooks, Mermaid, PrologueInk, RadioGroup, Slider, StoryScroll},
 })
 
 // Show progress bar on live navigation and form submits

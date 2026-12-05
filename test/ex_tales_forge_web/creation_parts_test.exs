@@ -71,7 +71,7 @@ defmodule TalesForgeWeb.CreationPartsTest do
              "Never ask about a part the table note lists as already set: it stands as it is. Never offer a list of choices."
 
     # The page holds the player's past and the numbers, not dashes.
-    assert has_element?(view, "#part-origin-value", "Miner")
+    assert has_element?(view, ~s(#part-origin [aria-checked="true"]), "Miner")
     assert stat(view, "STR") =~ ~r/^\d+$/
 
     {_id, draft} = CharacterDrafts.latest("tf-tester", "tin_valley")
@@ -100,7 +100,7 @@ defmodule TalesForgeWeb.CreationPartsTest do
     CreationGmStub.install([CreationGmStub.say("Anything else about Torv?")])
 
     view = open(conn)
-    assert has_element?(view, "#creation-begin[disabled]")
+    refute has_element?(view, "#creation-begin")
     say(view, "A dwarf man, a warrior, an ex-miner. His name is Torv.")
 
     assert has_element?(view, "#part-title", "Torv")
@@ -140,7 +140,7 @@ defmodule TalesForgeWeb.CreationPartsTest do
     refute note =~ ~s{the player's words "#{line}"}
     assert note =~ "people dwarf"
 
-    refute has_element?(view, "#part-origin-value", "Laborer")
+    refute has_element?(view, ~s(#part-origin [aria-checked="true"]), "Laborer")
     {_id, draft} = CharacterDrafts.latest("tf-tester", "tin_valley")
     refute match?(%Part{value: "laborer"}, draft.parts["origin"])
   end
@@ -160,7 +160,7 @@ defmodule TalesForgeWeb.CreationPartsTest do
     say(view, "surly dwarven ex-cooper, warhammer warrior")
 
     assert_received {:creation_gm_request, _request}
-    assert has_element?(view, ~s([data-ms-role="gm"]), "Which past, then?")
+    assert has_element?(view, ~s([data-turn="gm"]), "Which past, then?")
     refute has_element?(view, "#creation-thinking")
     {_id, draft} = CharacterDrafts.latest("tf-tester", "tin_valley")
     assert Parts.value(draft.parts, "people") == "dwarf"
@@ -184,7 +184,7 @@ defmodule TalesForgeWeb.CreationPartsTest do
     view = open(conn)
     say(view, "A dwarf warrior, an ex-miner.")
     assert_received {:creation_gm_request, _first}
-    assert has_element?(view, "#part-origin-value", "Miner")
+    assert has_element?(view, ~s(#part-origin [aria-checked="true"]), "Miner")
     assert has_element?(view, "#part-story-value", "Torv held a pike for the valley lord.")
 
     say(view, "He hums while he works.")

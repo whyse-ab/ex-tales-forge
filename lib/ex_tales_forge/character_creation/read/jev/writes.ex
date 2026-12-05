@@ -7,7 +7,7 @@ defmodule TalesForge.CharacterCreation.Read.Jev.Writes do
   (`TalesForge.CharacterCreation.Read.Aliases`), a past phrase for an origin
   included ("ex-miner" names miner; `TalesForge.CharacterCreation.Read.PastCue`).
   An inference the line does not name is dropped, so "your words" means the
-  player said it; the part stays blank for the chips. A past phrase that names
+  player said it; the part stays blank for the pickers. A past phrase that names
   no origin ("on the run from the Grey Consortium") keeps nothing.
   """
 
