@@ -31,11 +31,12 @@ defmodule TalesForge.AdminAuthTest do
       |> init_test_session(%{})
       |> put_session(AdminAuth.session_key(), "founder@example.com")
 
-    for path <- [~p"/", ~p"/admin", ~p"/admin/operate/costs"] do
+    for path <- [~p"/admin", ~p"/admin/operate/costs"] do
       assert conn |> get(path) |> redirected_to() =~ ~r{^/admin/login(\?|$)}
     end
 
     assert {:error, {:redirect, %{to: "/admin/login" <> _}}} = live(conn, ~p"/admin")
+    refute conn |> get(~p"/") |> html_response(200) =~ "Your tales"
   end
 
   test "a team member reaches /admin with no second admin check" do

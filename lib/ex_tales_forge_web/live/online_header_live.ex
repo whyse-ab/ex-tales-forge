@@ -2,13 +2,11 @@ defmodule TalesForgeWeb.OnlineHeaderLive do
   @moduledoc """
   Who's online, in the header of every admin page (`Layouts.admin`) and of
   `/team` and the presentation (`TalesForgeWeb.TeamLayout.header/1`): a compact
-  counter "Founders: 2 Bots: 2" that opens a list.
+  counter "Founders: 2" that opens a list.
 
   - Founders: one row per person with a page open on production or playtest
     (`TalesForge.Online.people/1`); under the name, one smaller line per page
     and app ("Docs on playtest"), each once. The count is people, not tabs.
-  - Bots: the bots that `TalesForge.Online.snapshot/1` gives (none since
-    Workflow moved to its own app, whyse-ab/workflow).
   - Each entry has a "Chat" button. It opens the team chat
     (`TalesForgeWeb.TeamChatLive`, config `:team_chat_live`, nested here) with
     that person's `@handle`. The chat lives on production: on playtest the
@@ -25,7 +23,6 @@ defmodule TalesForgeWeb.OnlineHeaderLive do
 
   alias Phoenix.LiveView.JS
   alias TalesForge.Online
-  alias TalesForgeWeb.TimeAgo
 
   @refresh_ms 30_000
 
@@ -49,17 +46,8 @@ defmodule TalesForgeWeb.OnlineHeaderLive do
   end
 
   defp load(socket) do
-    now = DateTime.utc_now()
-    snap = Online.snapshot(now)
-    founders = snap.founders
-
-    assign(socket,
-      now: now,
-      founders: founders,
-      bots: snap.bots,
-      founder_count: length(founders),
-      bot_count: Enum.count(snap.bots, & &1[:online])
-    )
+    founders = Online.header_founders()
+    assign(socket, founders: founders, founder_count: length(founders))
   end
 
   @impl true
@@ -120,7 +108,6 @@ defmodule TalesForgeWeb.OnlineHeaderLive do
         >
           <span class="size-2 rounded-full bg-green-600" aria-hidden="true"></span>
           <span>Founders: {@founder_count}</span>
-          <span>Bots: {@bot_count}</span>
           <span class="sr-only">online. Show who is online.</span>
         </button>
 
@@ -164,48 +151,6 @@ defmodule TalesForgeWeb.OnlineHeaderLive do
             </li>
             <li :if={@founders == []} class="px-2 py-1.5 text-sm text-[var(--paper-muted)]">
               Founders show here when they open a page.
-            </li>
-          </ul>
-
-          <h2
-            :if={@bots != []}
-            class="mt-2 px-2 pb-1 text-xs font-semibold uppercase tracking-wide text-[var(--paper-muted)]"
-          >
-            Bots
-          </h2>
-          <ul :if={@bots != []} id={"#{@id_prefix}-bots"} class="space-y-1">
-            <li
-              :for={b <- @bots}
-              id={"#{@id_prefix}-bot-#{b.id}"}
-              class="flex items-center gap-2 rounded px-2 py-1.5"
-            >
-              <img
-                src={"/images/team/#{b.id}-avatar-96.jpg"}
-                width="96"
-                height="96"
-                alt=""
-                loading="lazy"
-                class="size-8 shrink-0 rounded-full border-2 border-[#b4874a] object-cover"
-              />
-              <span class="min-w-0 flex-1 text-sm leading-snug">
-                <span class="block font-semibold">
-                  {b.name}<span :if={b.online} class="sr-only">, active</span>
-                  <span
-                    :if={b.online}
-                    class="ml-1 inline-block size-2 rounded-full bg-green-600"
-                    aria-hidden="true"
-                  ></span>
-                </span>
-                <span :if={b.at} class="block text-[var(--paper-muted)]">
-                  {b.doing},
-                  <time datetime={DateTime.to_iso8601(b.at)} title={TimeAgo.stockholm(b.at)}>{TimeAgo.relative(
-                    b.at,
-                    @now
-                  )}</time>
-                </span>
-                <span :if={!b.at} class="block text-[var(--paper-muted)]">No activity since the last deploy</span>
-              </span>
-              <.chat placeholder={@chat?} live={@chat_live != nil} who={b.name} to={"bot:" <> b.id} />
             </li>
           </ul>
         </div>

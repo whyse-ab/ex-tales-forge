@@ -1,0 +1,483 @@
+/* The public front door (TalesForgeWeb.FrontDoor) and the sign-in card
+   (TalesForgeWeb.SignInLive), from Slick's front-door and signin mocks (house
+   style). Both are always the dark room, whatever the browser prefers: the
+   compound selectors below restate the dark room tokens. Text sits on the
+   solid room or on parchment, never on art. Every link and button is at least
+   44px (--ms-tap). Every rule starts with .ui-manuscript. */
+.ui-manuscript:is(.ms-front, .ms-signin) {
+  --ms-room: radial-gradient(ellipse at 50% 0%, #2a3442 0, #141920 60%, #0c0f14 100%);
+  --ms-room-ink: #e9e1cf;
+  --ms-room-muted: #a9b3c0;
+  --ms-room-gold: #d4b06a;
+  min-height: 100dvh;
+  background-color: #0c0f14;
+  background-image: var(--ms-room);
+  background-repeat: no-repeat;
+  color: var(--ms-room-ink);
+  font-family: var(--ms-font-body);
+  font-size: var(--ms-body-size);
+  line-height: 1.55;
+}
+
+.ui-manuscript :is(.ms-front-btn, .ms-front-link, .ms-signin-card a):focus-visible {
+  outline: 2px solid var(--ms-room-gold);
+  outline-offset: 3px;
+}
+
+.ui-manuscript .ms-front-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--ms-tap);
+  min-width: 13rem;
+  padding: 0 1.5rem;
+  border: 1px solid rgb(42 32 22 / 35%);
+  border-radius: 0.2rem;
+  background: var(--ms-gold);
+  color: var(--ms-write-ink);
+  font-family: var(--ms-font-label);
+  font-size: 1.25rem;
+  letter-spacing: 0.08em;
+  text-decoration: none;
+}
+
+.ui-manuscript .ms-front-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--ms-tap);
+  color: var(--ms-room-ink);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.ui-manuscript .ms-front-wrap {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 0 1.25rem;
+}
+
+.ui-manuscript .ms-front-top {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  min-height: 4.5rem;
+}
+
+.ui-manuscript .ms-front-hero {
+  display: grid;
+  gap: 2rem;
+  align-items: center;
+  padding: 1.5rem 0 3rem;
+}
+
+.ui-manuscript .ms-front-hero h1 {
+  font-family: var(--ms-font-label);
+  font-weight: 400;
+  font-size: clamp(2.75rem, 9vw, 5.25rem);
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ms-room-gold);
+}
+
+.ui-manuscript .ms-front-pitch {
+  margin-top: 1rem;
+  max-width: 26ch;
+  font-style: italic;
+  font-size: clamp(1.375rem, 3.4vw, 1.875rem);
+  line-height: 1.3;
+}
+
+.ui-manuscript .ms-front-sub {
+  margin-top: 1rem;
+  max-width: 40ch;
+  color: var(--ms-room-muted);
+}
+
+.ui-manuscript .ms-front-cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+  margin-top: 1.75rem;
+}
+
+.ui-manuscript .ms-front-plate {
+  width: 100%;
+  max-width: 22rem;
+  margin: 0 auto;
+  padding: 0.5rem;
+  border: 1px solid var(--ms-room-gold);
+  background: #0c0f14;
+}
+
+.ui-manuscript .ms-front-plate img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+}
+
+.ui-manuscript .ms-front-plate figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 0.75rem;
+  padding: 0.5rem 0.25rem 0;
+  font-family: var(--ms-font-label);
+  font-size: 1rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ms-room-muted);
+}
+
+.ui-manuscript .ms-front-plate figcaption span {
+  white-space: nowrap;
+}
+
+.ui-manuscript .ms-front-how {
+  padding: 3rem 0;
+  background-color: var(--ms-vellum);
+  background-image: var(--ms-parchment);
+  border-block: 1px solid var(--paper-rule);
+  color: var(--ms-ink);
+}
+
+.ui-manuscript :is(.ms-front-how, .ms-front-world, .ms-front-faces) h2 {
+  font-family: var(--ms-font-label);
+  font-weight: 400;
+  font-size: 1.5rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--ms-room-gold);
+}
+
+.ui-manuscript .ms-front-how h2 {
+  color: var(--paper-accent);
+}
+
+.ui-manuscript .ms-front-steps {
+  display: grid;
+  gap: 1.5rem;
+  margin-top: 2rem;
+  padding: 0;
+  list-style: none;
+  counter-reset: ms-step;
+}
+
+.ui-manuscript .ms-front-steps li {
+  position: relative;
+  padding-left: 3.25rem;
+  counter-increment: ms-step;
+}
+
+.ui-manuscript .ms-front-steps li::before {
+  content: counter(ms-step, upper-roman);
+  position: absolute;
+  top: -0.1rem;
+  left: 0;
+  width: 2.5rem;
+  text-align: center;
+  font-family: var(--ms-font-label);
+  font-size: 2rem;
+  color: var(--paper-accent);
+}
+
+.ui-manuscript .ms-front-steps b {
+  display: block;
+  font-family: var(--ms-font-label);
+  font-weight: 400;
+  font-size: 1.25rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.ui-manuscript :is(.ms-front-steps span, .ms-front-barons span) {
+  color: #3b2e1f;
+}
+
+.ui-manuscript .ms-front-example {
+  max-width: 40rem;
+  margin: 2rem auto 0;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--paper-rule);
+  background: #f4ead2cc;
+}
+
+.ui-manuscript .ms-front-example p + p {
+  margin-top: 0.5rem;
+}
+
+.ui-manuscript .ms-front-you {
+  font-style: italic;
+  color: var(--ms-player-ink);
+}
+
+.ui-manuscript .ms-front-tag {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-family: var(--ms-font-label);
+  font-size: 1rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--paper-muted);
+}
+
+.ui-manuscript .ms-front-world {
+  padding: 3rem 0 1rem;
+}
+
+.ui-manuscript .ms-front-kicker {
+  margin-bottom: 0.5rem;
+  font-family: var(--ms-font-label);
+  font-size: 1rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--ms-room-muted);
+}
+
+.ui-manuscript .ms-front-lede {
+  max-width: 44rem;
+  margin: 1.25rem auto 0;
+}
+
+.ui-manuscript .ms-front-lede p + p {
+  margin-top: 0.75rem;
+}
+
+.ui-manuscript .ms-front-baron-head {
+  margin: 2rem 0 0.25rem;
+  font-family: var(--ms-font-label);
+  font-weight: 400;
+  font-size: 1.125rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--ms-room-gold);
+}
+
+.ui-manuscript .ms-front-of-twelve {
+  margin-bottom: 1rem;
+  font-size: 1rem;
+  text-align: center;
+  color: var(--ms-room-muted);
+}
+
+.ui-manuscript .ms-front-barons {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ui-manuscript .ms-front-barons li {
+  padding: 1rem 1.15rem;
+  border: 1px solid var(--paper-rule);
+  background-color: var(--ms-vellum);
+  background-image: var(--ms-parchment);
+  color: var(--ms-ink);
+}
+
+.ui-manuscript .ms-front-barons b {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-family: var(--ms-font-label);
+  font-weight: 400;
+  font-size: 1.125rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--paper-accent);
+}
+
+.ui-manuscript .ms-front-begin {
+  max-width: 36rem;
+  margin: 2rem auto 0;
+  text-align: center;
+}
+
+.ui-manuscript .ms-front-begin p {
+  margin-bottom: 1rem;
+  font-style: italic;
+  font-size: 1.25rem;
+}
+
+.ui-manuscript .ms-front-faces {
+  padding: 3rem 0 2rem;
+}
+
+.ui-manuscript .ms-front-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+}
+
+.ui-manuscript .ms-front-strip img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  border: 1px solid #d4b06a66;
+}
+
+.ui-manuscript .ms-front-note {
+  margin-top: 1rem;
+  font-size: 1rem;
+  text-align: center;
+  color: var(--ms-room-muted);
+}
+
+.ui-manuscript .ms-front-final {
+  padding: 1.5rem 0 3rem;
+  text-align: center;
+}
+
+.ui-manuscript .ms-front-foot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1.25rem 0 2.5rem;
+  border-top: 1px solid #d4b06a44;
+  font-size: 1rem;
+  text-align: center;
+  color: var(--ms-room-muted);
+}
+
+.ui-manuscript .ms-front-grok {
+  color: var(--ms-room-ink);
+}
+
+.ui-manuscript .ms-front-grok b {
+  font-family: var(--ms-font-label);
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ms-room-gold);
+}
+
+@media (min-width: 60rem) {
+  .ui-manuscript .ms-front-hero {
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 4rem;
+    padding: 2.5rem 0 4.5rem;
+  }
+
+  .ui-manuscript .ms-front-steps {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2.5rem;
+  }
+
+  .ui-manuscript .ms-front-strip {
+    grid-template-columns: repeat(6, 1fr);
+  }
+
+  .ui-manuscript .ms-front-barons {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+  }
+
+  .ui-manuscript .ms-front-foot {
+    flex-direction: row;
+    justify-content: space-between;
+    text-align: left;
+  }
+}
+
+/* The sign-in card: a parchment card in the middle of the room. The card is
+   the only child of the grid, so nothing else (the flash group sits outside
+   it) can push it off centre. */
+.ui-manuscript.ms-signin {
+  display: grid;
+  place-items: center;
+  padding: 1.25rem;
+}
+
+.ui-manuscript .ms-signin-card {
+  width: 100%;
+  max-width: 28rem;
+  padding: 2.5rem 2rem;
+  text-align: center;
+  background-color: var(--ms-vellum);
+  background-image: var(--ms-parchment);
+  border: 1px solid var(--paper-rule);
+  color: var(--ms-ink);
+  box-shadow: 0 20px 60px #0008;
+}
+
+.ui-manuscript .ms-signin-card a:focus-visible {
+  outline-color: var(--paper-accent);
+}
+
+.ui-manuscript .ms-signin-brand {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--ms-tap);
+  margin-bottom: 1rem;
+  font-family: var(--ms-font-label);
+  font-size: 1.25rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--paper-accent);
+  text-decoration: none;
+}
+
+.ui-manuscript .ms-signin-card h1 {
+  font-family: var(--ms-font-label);
+  font-weight: 400;
+  font-size: 2rem;
+  line-height: 1.1;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ms-ink);
+}
+
+.ui-manuscript .ms-signin-card p {
+  margin-top: 0.75rem;
+  color: #3b2e1f;
+}
+
+.ui-manuscript .ms-signin-github {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: var(--ms-tap);
+  margin-top: 1.75rem;
+  padding: 0 1.5rem;
+  border: 1px solid #000;
+  border-radius: 0.2rem;
+  background: var(--ms-write-ink);
+  color: #f4ead2;
+  font-family: var(--ms-font-label);
+  font-size: 1.125rem;
+  letter-spacing: 0.08em;
+  text-decoration: none;
+}
+
+.ui-manuscript .ms-signin-github svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex-shrink: 0;
+}
+
+.ui-manuscript .ms-signin-card .ms-signin-small {
+  font-size: 1rem;
+  color: var(--paper-muted);
+}
+
+.ui-manuscript .ms-signin-back {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--ms-tap);
+  margin-top: 0.5rem;
+  color: var(--paper-accent);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}

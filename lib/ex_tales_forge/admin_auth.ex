@@ -41,7 +41,7 @@ defmodule TalesForge.AdminAuth do
       String.starts_with?(rest, ["/", "\\"]) -> nil
       String.contains?(path, ["\\", "\r", "\n", "\t"]) -> nil
       String.length(path) > 2000 -> nil
-      String.starts_with?(path, ["/admin/login", "/admin/auth/"]) -> nil
+      String.starts_with?(path, ["/sign-in", "/admin/login", "/admin/auth/"]) -> nil
       URI.parse(path).host != nil -> nil
       true -> path
     end

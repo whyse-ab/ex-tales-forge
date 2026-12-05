@@ -97,7 +97,7 @@ defmodule TalesForgeWeb.CoreComponents do
         <div class="flex-1" />
         <button
           type="button"
-          class="group self-start cursor-pointer"
+          class="group -m-3 self-start cursor-pointer p-3"
           aria-label={gettext("Close message")}
           title={gettext("Close message")}
         >

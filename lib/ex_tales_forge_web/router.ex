@@ -1,14 +1,16 @@
 defmodule TalesForgeWeb.Router do
   @moduledoc """
-  Routes. Everything requires a signed-in member of the ADMIN_GITHUB_TEAM GitHub
-  team (`TalesForge.AdminAuth`): the play pages (home, the character creation
+  Routes. `/` is public: the front door for a visitor, the home for a signed-in
+  team member. Everything else requires a signed-in member of the
+  ADMIN_GITHUB_TEAM GitHub team (`TalesForge.AdminAuth`): the play pages (the character creation
   screen at /new/:adventure, a game), the admin area (with LiveDashboard at
   /admin/oban, the ExDoc code docs at /admin/code-docs and the frozen team
   presentation at /admin/team/presentation) and anything added later under the
   `:browser` pipeline. Any team member gets the admin pages; there is no
   separate admin login. `/team/presentation` redirects to that admin page.
 
-  The only public routes are the login page, the GitHub OAuth request/callback,
+  The only public routes are `/`, the sign-in card (`/sign-in` for players,
+  `/admin/login` for the admin pages), the GitHub OAuth request/callback,
   logout, the Fly health check (`/health`), the web app manifest
   (`/manifest.webmanifest`), the `/team/presentation` redirect (the admin page
   then does the sign-in) and the token-guarded machine-to-machine
@@ -22,7 +24,7 @@ defmodule TalesForgeWeb.Router do
   alias TalesForgeWeb.Plugs.HomeApp
   alias TalesForgeWeb.Plugs.RequireTeamMember
 
-  # HTML basics, no sign-in required. Only for the login and OAuth routes below.
+  # HTML basics, no sign-in required. Only for `/`, the sign-in and OAuth routes below.
   pipeline :public_browser do
     plug :accepts, ["html"]
     plug :fetch_session
@@ -34,7 +36,8 @@ defmodule TalesForgeWeb.Router do
 
   # The default for every page: pages that live on the other app (surveys on
   # production, playtest runs on playtest; TalesForge.AppRole) redirect there,
-  # then a signed-in GitHub team member, otherwise a redirect to /admin/login. LiveViews are also checked on mount (the
+  # then a signed-in GitHub team member, otherwise a redirect to the sign-in
+  # card (/admin/login for /admin/*, /sign-in for the rest). LiveViews are also checked on mount (the
   # live_sessions below plus `TalesForgeWeb.LiveAuth` in every `:live_view`), so
   # a websocket connect can't skip this plug.
   pipeline :browser do
@@ -59,12 +62,20 @@ defmodule TalesForgeWeb.Router do
   # the browser can read it without a session; icons and /sw.js are static.
   get "/manifest.webmanifest", TalesForgeWeb.WebAppController, :manifest
 
-  scope "/admin", TalesForgeWeb do
+  # The front door (signed out) or the home (signed in), and the sign-in card.
+  # Signed out, `/` reads nothing from the database and calls no AI.
+  scope "/", TalesForgeWeb do
     pipe_through :public_browser
 
-    live_session :login, on_mount: [{Hooks, :maybe_team_member}] do
-      live "/login", AdminLive.LoginLive, :index
+    live_session :front, on_mount: [{Hooks, :maybe_team_member}] do
+      live "/", HomeLive, :index
+      live "/sign-in", SignInLive, :index
+      live "/admin/login", SignInLive, :admin
     end
+  end
+
+  scope "/admin", TalesForgeWeb do
+    pipe_through :public_browser
 
     get "/auth/github", AdminGithubAuthController, :request
     get "/auth/github/callback", AdminGithubAuthController, :callback
@@ -74,8 +85,7 @@ defmodule TalesForgeWeb.Router do
   scope "/", TalesForgeWeb do
     pipe_through :browser
 
-    live_session :play, on_mount: [{Hooks, :require_team_member}] do
-      live "/", HomeLive, :index
+    live_session :play, on_mount: [{Hooks, {:require_team_member, "/sign-in"}}] do
       live "/new/:adventure", CreationLive, :new
       live "/new/:adventure/:draft_id", CreationLive, :draft
       live "/play/:id", PlayLive, :show

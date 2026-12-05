@@ -2,7 +2,7 @@ defmodule TalesForgeWeb.AdminGithubAuthController do
   @moduledoc """
   "Sign in with GitHub": the app's only login. Signs in active members of the
   ADMIN_GITHUB_TEAM GitHub team (`TalesForge.AdminAuth.GitHub`); anyone else is
-  sent back to the login page with a short message.
+  sent back to the sign-in card with a short message.
   """
   use TalesForgeWeb, :controller
 
@@ -45,7 +45,7 @@ defmodule TalesForgeWeb.AdminGithubAuthController do
 
     case GitHub.callback(params, state, redirect_uri()) do
       {:ok, %{login: login} = identity} ->
-        return_to = AdminAuth.safe_return_to(get_session(conn, "admin_return_to")) || ~p"/admin"
+        return_to = AdminAuth.safe_return_to(get_session(conn, "admin_return_to")) || ~p"/"
 
         conn
         |> AdminAuth.put_github_session(identity)
@@ -67,7 +67,7 @@ defmodule TalesForgeWeb.AdminGithubAuthController do
   defp fail(conn, message) do
     conn
     |> put_flash(:error, message)
-    |> redirect(to: ~p"/admin/login")
+    |> redirect(to: ~p"/sign-in")
   end
 
   defp require_enabled(conn, _opts) do
