@@ -183,7 +183,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
     id = Path.basename(assert_patch(old))
 
     {:ok, new, _html} = live(conn, "/new/tin_valley/#{id}")
-    new |> element("#part-name-change") |> render_click()
+    new |> element("#part-name-edit") |> render_click()
     new |> form("#part-name-form", %{"text" => "Brin"}) |> render_submit()
 
     old |> element("#creation-begin") |> render_click()

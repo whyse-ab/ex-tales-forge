@@ -54,8 +54,8 @@ defmodule TalesForgeWeb.CreationPickers do
         </p>
         <.words :if={@pick.kind == :words} {assigns} />
         <.rows :if={@pick.kind == :rows} {assigns} />
-        <p :if={@pick.part} id={"#{@id}-by"} class="ms-part-by">
-          {Part.provenance(@pick.part, @pick.shown)}
+        <p :if={Part.gm?(@pick.part)} id={"#{@id}-by"} class="ms-part-by">
+          <span aria-hidden="true">✒</span> GM's suggestion
         </p>
       </div>
     </section>

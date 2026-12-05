@@ -32,7 +32,7 @@ defmodule TalesForgeWeb.CreationPageTest do
   end
 
   defp edit(view, id, text) do
-    view |> element("##{id}-change") |> render_click()
+    view |> element("##{id}-edit") |> render_click()
     view |> form("##{id}-form", %{"text" => text}) |> render_submit()
   end
 
@@ -126,7 +126,7 @@ defmodule TalesForgeWeb.CreationPageTest do
 
       edit(view, "part-look", "Tall, with\na scar.")
       assert has_element?(view, "#part-look-value", "Tall, with a scar.")
-      assert has_element?(view, "#part-look-by", "your words")
+      refute has_element?(view, "#part-look-by")
       refute has_element?(view, "#part-look-form")
 
       say(view, "I hum while I work.")
@@ -152,14 +152,35 @@ defmodule TalesForgeWeb.CreationPageTest do
       view = talk(conn)
       pick(view, "origin", "miner")
       assert has_element?(view, ~s(#part-origin [aria-checked="true"]), "Miner")
-      assert has_element?(view, "#part-origin-by", "your words")
+      refute has_element?(view, "#part-origin-by")
     end
 
-    test "Cancel closes the form and changes nothing", %{conn: conn} do
+    test "the first line is a quote with no label, and only the GM's values are marked", %{
+      conn: conn
+    } do
+      CreationGmStub.install([CreationGmStub.fill(%{"appearance" => "A green cloak."})])
       view = talk(conn)
-      view |> element("#part-name-change") |> render_click()
+      say(view, "I am Senn, a human warrior miner.")
+
+      assert has_element?(view, "#part-first-line q", "I am Senn, a human warrior miner.")
+      refute has_element?(view, "#part-first-line", "In your words")
+      assert has_element?(view, "#part-look-by", "GM's suggestion")
+      assert has_element?(view, "#part-look-edit[aria-describedby=part-look-by]")
+
+      edit(view, "part-name", "Senn")
+      refute has_element?(view, "#part-name-by")
+      refute has_element?(view, "#part-name-edit[aria-describedby]")
+      refute render(view) =~ "your words"
+      refute render(view) =~ "your change"
+    end
+
+    test "the cross closes the field and changes nothing", %{conn: conn} do
+      view = talk(conn)
+      view |> element("#part-name-edit") |> render_click()
       assert has_element?(view, "#part-name-form")
-      view |> element("#part-name-form button", "Cancel") |> render_click()
+      refute has_element?(view, "#part-name-form button", "Save")
+      refute has_element?(view, "#part-name-form button", "Cancel")
+      view |> element("#part-name-cancel") |> render_click()
       refute has_element?(view, "#part-name-form")
       assert has_element?(view, "#part-title", "Not yet named")
     end
@@ -180,7 +201,7 @@ defmodule TalesForgeWeb.CreationPageTest do
       |> render_submit()
 
       assert_receive {:creation_gm_held, gm}
-      refute has_element?(view, "#part-look-change[disabled]")
+      refute has_element?(view, "#part-look-edit[disabled]")
       edit(view, "part-look", "Tall, with a scar.")
       assert has_element?(view, "#part-look-value", "Tall, with a scar.")
 
@@ -188,7 +209,7 @@ defmodule TalesForgeWeb.CreationPageTest do
       render_async(view)
 
       assert has_element?(view, "#part-look-value", "Tall, with a scar.")
-      assert has_element?(view, "#part-look-by", "your words")
+      refute has_element?(view, "#part-look-by")
       assert has_element?(view, "#part-carry-value", "Wary.")
 
       {_id, draft} = CharacterDrafts.latest("tf-tester", "tin_valley")
@@ -245,7 +266,7 @@ defmodule TalesForgeWeb.CreationPageTest do
 
       # No Gnome, and none of the pickers has a Change button.
       refute has_element?(view, "#part-people", "Gnome")
-      refute has_element?(view, "#part-sex-change, #part-people-change, #part-class-change")
+      refute has_element?(view, "#part-sex-edit, #part-people-edit, #part-class-edit")
 
       # Nothing chosen: the first radio of each group takes the Tab stop.
       assert ids(view, ~s(#part-people [role="radio"][tabindex="0"])) == [
@@ -266,7 +287,7 @@ defmodule TalesForgeWeb.CreationPageTest do
 
       assert has_element?(view, "#part-people-blurb")
       assert has_element?(view, ~s(#part-class [aria-checked="true"]), "No calling")
-      assert has_element?(view, "#part-origin-by", "your words")
+      refute has_element?(view, "#part-origin-by")
       assert has_element?(view, "#creation-begin:not([disabled])")
 
       {_id, draft} = CharacterDrafts.latest("tf-tester", "tin_valley")
@@ -392,7 +413,7 @@ defmodule TalesForgeWeb.CreationPageTest do
 
       say(view, "I'm a young man.")
       assert has_element?(view, ~s(#part-sex [aria-checked="true"]), "Male")
-      assert has_element?(view, "#part-sex-by", "your words")
+      refute has_element?(view, "#part-sex-by")
       assert has_element?(view, "#part-carry", "How Senn carries himself")
       refute has_element?(view, "#creation-begin[disabled]")
     end

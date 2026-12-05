@@ -70,7 +70,7 @@ defmodule TalesForgeWeb.CreationPage do
             {@name || "Not yet named"}
           </h2>
           <p :if={@first_line} id="part-first-line" class="ms-parts-quote">
-            In your words: <q>{@first_line}</q>
+            <q>{@first_line}</q>
           </p>
           <p :if={!@first_line} class="ms-parts-quote">A page that writes itself as you talk.</p>
         </div>
@@ -88,7 +88,7 @@ defmodule TalesForgeWeb.CreationPage do
         turn={@turn}
       >
         <:edit>
-          <input type="text" name="text" maxlength="40" value={@edit_text || @name} aria-label="Name" />
+          <input type="text" name="text" maxlength="40" value={@edit_text || @name} aria-label="Name" enterkeyhint="done" data-edit-field />
         </:edit>
       </Part.part>
 
@@ -134,6 +134,8 @@ defmodule TalesForgeWeb.CreationPage do
             name="text"
             maxlength="300"
             rows="3"
+            enterkeyhint="done"
+            data-edit-field
             aria-label={Sex.Heading.text(Parts.value(@parts, "sex"), @name)}
           >{@edit_text || Parts.value(@parts, "carry")}</textarea>
         </:edit>
@@ -159,7 +161,7 @@ defmodule TalesForgeWeb.CreationPage do
         turn={@turn}
       >
         <:edit>
-          <textarea name="text" maxlength="300" rows="3" aria-label="Look">{@edit_text || Parts.value(@parts, "look")}</textarea>
+          <textarea name="text" maxlength="300" rows="3" aria-label="Look" enterkeyhint="done" data-edit-field>{@edit_text || Parts.value(@parts, "look")}</textarea>
         </:edit>
       </Part.part>
 
@@ -175,7 +177,7 @@ defmodule TalesForgeWeb.CreationPage do
         turn={@turn}
       >
         <:edit>
-          <textarea name="text" maxlength="1200" rows="5" aria-label="Story">{@edit_text || Parts.value(@parts, "paragraph")}</textarea>
+          <textarea name="text" maxlength="1200" rows="5" aria-label="Story" enterkeyhint="done" data-edit-field>{@edit_text || Parts.value(@parts, "paragraph")}</textarea>
         </:edit>
       </Part.part>
 

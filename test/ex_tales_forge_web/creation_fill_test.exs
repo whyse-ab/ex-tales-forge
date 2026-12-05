@@ -103,7 +103,7 @@ defmodule TalesForgeWeb.CreationFillTest do
   test "Begin needs only the name, sex, people, calling and past; the fill writes bearing, look and story",
        %{conn: conn} do
     view = talk(conn, "/new/tin_valley")
-    view |> element("#part-name-change") |> render_click()
+    view |> element("#part-name-edit") |> render_click()
     view |> form("#part-name-form", %{"text" => "Senn"}) |> render_submit()
 
     for {key, id} <- [
@@ -191,7 +191,7 @@ defmodule TalesForgeWeb.CreationFillTest do
 
   test "the fill never writes a part the player set, and never asks for it", %{conn: conn} do
     {view, id} = ready(conn)
-    view |> element("#part-look-change") |> render_click()
+    view |> element("#part-look-edit") |> render_click()
     view |> form("#part-look-form", %{"text" => "A scar over the left brow."}) |> render_submit()
     FillStub.install([FillStub.reply(%{"appearance" => "Smooth-faced and neat."})])
 
@@ -215,12 +215,12 @@ defmodule TalesForgeWeb.CreationFillTest do
     render_async(view)
     gm_look = Parts.value(stored(id).parts, "look")
 
-    view |> element("#part-look-change") |> render_click()
+    view |> element("#part-look-edit") |> render_click()
     view |> form("#part-look-form", %{"text" => "Bald, and proud of it."}) |> render_submit()
     assert %{set_by: :player} = stored(id).parts["look"]
     assert gm_look in stored(id).declined["look"]
 
-    view |> element("#part-carry-change") |> render_click()
+    view |> element("#part-carry-edit") |> render_click()
     view |> form("#part-carry-form", %{"text" => ""}) |> render_submit()
     refute Map.has_key?(stored(id).parts, "carry")
     assert stored(id).declined["carry"] != []
@@ -345,7 +345,7 @@ defmodule TalesForgeWeb.CreationFillTest do
 
       begin_click(view)
       assert_receive {:creation_fill_held, pid}
-      view |> element("#part-name-change") |> render_click()
+      view |> element("#part-name-edit") |> render_click()
       view |> form("#part-name-form", %{"text" => "Brin"}) |> render_submit()
       send(pid, :release)
       render_async(view)
@@ -364,7 +364,7 @@ defmodule TalesForgeWeb.CreationFillTest do
       assert_receive {:creation_fill_held, pid}
 
       other = talk(conn, "/new/tin_valley/#{id}")
-      other |> element("#part-name-change") |> render_click()
+      other |> element("#part-name-edit") |> render_click()
       other |> form("#part-name-form", %{"text" => "Brin"}) |> render_submit()
 
       send(pid, :release)
@@ -380,9 +380,9 @@ defmodule TalesForgeWeb.CreationFillTest do
 
   test "a part the player cleared, or declined, is not refilled on Begin", %{conn: conn} do
     {view, id} = ready(conn)
-    view |> element("#part-look-change") |> render_click()
+    view |> element("#part-look-edit") |> render_click()
     view |> form("#part-look-form", %{"text" => "A scar over the left brow."}) |> render_submit()
-    view |> element("#part-look-change") |> render_click()
+    view |> element("#part-look-edit") |> render_click()
     view |> form("#part-look-form", %{"text" => ""}) |> render_submit()
     refute Map.has_key?(stored(id).parts, "look")
     assert "look" in stored(id).cleared
@@ -431,13 +431,13 @@ defmodule TalesForgeWeb.CreationFillTest do
 
   test "a blank save while the GM is thinking is not refilled on Begin", %{conn: conn} do
     {view, id} = ready(conn, [{:hold, CreationGmStub.say("A grey cloak, then.")}])
-    view |> element("#part-look-change") |> render_click()
+    view |> element("#part-look-edit") |> render_click()
     view |> form("#part-look-form", %{"text" => "A scar over the left brow."}) |> render_submit()
 
     submit(view, "I wear a cloak.")
     assert_receive {:creation_gm_held, gm}
 
-    view |> element("#part-look-change") |> render_click()
+    view |> element("#part-look-edit") |> render_click()
     view |> form("#part-look-form", %{"text" => ""}) |> render_submit()
     assert "look" in stored(id).cleared
     refute Map.has_key?(stored(id).parts, "look")

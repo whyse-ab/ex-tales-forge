@@ -112,6 +112,7 @@ defmodule TalesForgeWeb.ManuscriptCssTest do
     test "every creation control is at least 44px (--ms-tap)" do
       for selector <- [
             ".ui-manuscript .ms-part-button",
+            ".ui-manuscript .ms-part-edit",
             ".ui-manuscript .ms-word",
             ".ui-manuscript .ms-row"
           ] do
@@ -125,8 +126,11 @@ defmodule TalesForgeWeb.ManuscriptCssTest do
       send = rule(@creation, ".ui-manuscript .ms-creation-send")
       assert send["width"] == "var(--ms-tap)" and send["height"] == "var(--ms-tap)"
 
-      fields = rule(@creation, ".ui-manuscript .ms-part-form :is(input, textarea, select)")
+      fields = rule(@creation, ".ui-manuscript .ms-edit-field :is(input, textarea)")
       assert fields["min-height"] == "var(--ms-tap)"
+
+      cross = rule(@creation, ".ui-manuscript .ms-edit-cancel")
+      assert cross["width"] == "var(--ms-tap)" and cross["height"] == "var(--ms-tap)"
 
       assert rule(@creation, ".ui-manuscript .ms-creation-begin")["min-height"] == "3rem"
 
