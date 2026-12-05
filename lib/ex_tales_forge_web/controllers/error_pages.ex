@@ -8,19 +8,11 @@ defmodule TalesForgeWeb.ErrorPages do
 
   alias TalesForgeWeb.PageMeta
 
-  def render("404.html", assigns), do: not_found(assigns)
-  def render("500.html", assigns), do: blocked(assigns)
+  def render("404.html", assigns), do: page(Map.put(assigns, :kind, :not_found))
+  def render("500.html", assigns), do: page(Map.put(assigns, :kind, :blocked))
 
   def render(template, _assigns),
     do: Phoenix.Controller.status_message_from_template(template)
-
-  def not_found(assigns) do
-    page(Map.put(assigns, :kind, :not_found))
-  end
-
-  def blocked(assigns) do
-    page(Map.put(assigns, :kind, :blocked))
-  end
 
   defp page(assigns) do
     {heading, body, title} = copy(assigns.kind)

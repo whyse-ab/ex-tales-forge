@@ -168,8 +168,6 @@ defmodule TalesForgeWeb.Layouts do
   defp admin_width(true), do: "max-w-7xl"
   defp admin_width(false), do: "max-w-6xl"
 
-  @play_shell "play-shell flex h-dvh flex-col overflow-y-auto lg:overflow-hidden"
-
   @doc """
   The play page frame. The `ui-manuscript` class is the hook of the Living
   Manuscript skin (`assets/css/manuscript.css`).
@@ -179,15 +177,12 @@ defmodule TalesForgeWeb.Layouts do
 
   def play(assigns) do
     ~H"""
-    <div class={"#{play_shell()} ui-manuscript"}>
+    <div class="play-shell flex h-dvh flex-col overflow-y-auto lg:overflow-hidden ui-manuscript">
       {render_slot(@inner_block)}
       <.flash_group flash={@flash} />
     </div>
     """
   end
-
-  # The class string the play tests pin, plus the skin hook.
-  defp play_shell, do: @play_shell
 
   @viewport "width=device-width, initial-scale=1"
 
