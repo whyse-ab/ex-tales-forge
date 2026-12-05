@@ -69,6 +69,11 @@ defmodule TalesForgeWeb.Layouts do
     default: nil,
     doc: "the current [scope](https://phoenix.hexdocs.pm/scopes.html)"
 
+  attr :admin_email, :string,
+    default: nil,
+    doc:
+      "the signed-in team member; only a team member sees the Admin link and the environment badge"
+
   slot :inner_block, required: true
 
   def app(assigns) do
@@ -80,8 +85,9 @@ defmodule TalesForgeWeb.Layouts do
             Tales Forge
           </.link>
           <div class="flex flex-wrap items-center justify-end gap-x-3">
-            <TalesForgeWeb.AppComponents.env_badge switch_path={~p"/"} compact />
+            <TalesForgeWeb.AppComponents.env_badge :if={@admin_email} switch_path={~p"/"} compact />
             <.link
+              :if={@admin_email}
               href={~p"/admin"}
               class="text-sm text-[var(--paper-muted)] hover:text-[var(--paper-accent)] hover:underline"
             >
