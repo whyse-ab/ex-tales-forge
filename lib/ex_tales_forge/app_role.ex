@@ -2,14 +2,13 @@ defmodule TalesForge.AppRole do
   @moduledoc """
   Which app this is (production, playtest or local) and which app owns what.
 
-  Each thing lives in one place: founder surveys and the frozen team
-  presentation (`/admin/team/presentation`) live on this app, the idea board
-  on `/team` lives on Workflow (decision 2026-10-10, admin split; presentation
-  moved back 2026-12-02), the founders' decisions and docs live on Workflow,
-  and playtest runs only on playtest. The other app redirects those admin pages
-  (`TalesForgeWeb.Plugs.HomeApp`), links to
-  them from the admin nav, and refuses to store that data
-  (`TalesForge.Surveys.save_section/3`, `TalesForge.Config.playtest_runner?/0`).
+  Each thing lives in one place: the frozen team presentation
+  (`/admin/team/presentation`) lives on this app, the idea board on `/team`
+  lives on Workflow (decision 2026-10-10, admin split; presentation moved
+  back 2026-12-02), the founders' decisions and docs live on Workflow, and
+  playtest runs only on playtest. The other app redirects those admin pages
+  (`TalesForgeWeb.Plugs.HomeApp`), links to them from the admin nav, and
+  refuses to start a playtest run here (`TalesForge.Config.playtest_runner?/0`).
 
   The role comes from the app name (`FLY_APP_NAME`, set by Fly; config
   `:app_name`, `app_name/0`): a name containing
@@ -24,7 +23,7 @@ defmodule TalesForge.AppRole do
   @type role :: :production | :playtest | :local
 
   @typedoc "Data that lives on exactly one app."
-  @type area :: :surveys | :playtest_runs | :board | :collab
+  @type area :: :playtest_runs | :board | :collab
 
   @default_production_url "https://tales-forge.fly.dev"
   @default_playtest_url "https://tales-forge-playtest.fly.dev"
@@ -96,13 +95,11 @@ defmodule TalesForge.AppRole do
   end
 
   @doc """
-  The app that owns `area`: surveys live on production and playtest runs on
-  playtest. The idea board (`:board`, `/team`) and the founders' decisions
-  and docs (`:collab`) live on Workflow, its own app (board card "Workflow
-  split 5/5"). The frozen presentation is on this app, not in those areas.
+  The app that owns `area`: playtest runs live on playtest. The idea board
+  (`:board`, `/team`) and the founders' decisions and docs (`:collab`) live
+  on Workflow, its own app (board card "Workflow split 5/5"). The frozen
+  presentation is on this app, not in those areas.
 
-      iex> TalesForge.AppRole.home(:surveys)
-      :production
       iex> TalesForge.AppRole.home(:playtest_runs)
       :playtest
       iex> TalesForge.AppRole.home(:board)
@@ -110,8 +107,7 @@ defmodule TalesForge.AppRole do
       iex> TalesForge.AppRole.home(:collab)
       :workflow
   """
-  @spec home(area()) :: :production | :playtest | :workflow
-  def home(:surveys), do: :production
+  @spec home(area()) :: :playtest | :workflow
   def home(:board), do: :workflow
   def home(:collab), do: :workflow
   def home(:playtest_runs), do: :playtest
@@ -133,20 +129,15 @@ defmodule TalesForge.AppRole do
   def workflow_paths, do: @workflow_paths
 
   @doc """
-  The area an admin path belongs to, or nil: `/admin/founders/survey`,
-  `/admin/founders/surveys` and below are `:surveys`; `/admin/play/runs` and
+  The area an admin path belongs to, or nil: `/admin/play/runs` and
   below are `:playtest_runs`; `/team` (the idea board) is `:board`, but
   `/team/presentation` is not (it redirects to the frozen deck on this app);
   `/admin/founders/decisions`, `/admin/docs` and `/admin/docs-files` and below
-  are `:collab`. Their old paths (`/admin/survey`, `/admin/surveys`,
-  `/admin/playtest`; `TalesForge.AdminPaths`) count too.
+  are `:collab`. Their old paths (`/admin/playtest`; `TalesForge.AdminPaths`)
+  count too.
 
-      iex> TalesForge.AppRole.area_for_path("/admin/surveys/founder-survey-3/results.csv")
-      :surveys
       iex> TalesForge.AppRole.area_for_path("/admin/playtest/abc")
       :playtest_runs
-      iex> TalesForge.AppRole.area_for_path("/admin/founders/survey")
-      :surveys
       iex> TalesForge.AppRole.area_for_path("/admin/play/runs/abc")
       :playtest_runs
       iex> TalesForge.AppRole.area_for_path("/team")
@@ -171,8 +162,6 @@ defmodule TalesForge.AppRole do
 
   # One clause per area (and an explicit opt-out for the frozen presentation,
   # which used to be lumped in with `/team`).
-  defp area_for_segments(["admin", "survey" | _]), do: :surveys
-  defp area_for_segments(["admin", "surveys" | _]), do: :surveys
   defp area_for_segments(["admin", "playtest" | _]), do: :playtest_runs
   defp area_for_segments(["admin", "decisions" | _]), do: :collab
   defp area_for_segments(["admin", "docs" | _]), do: :collab
@@ -208,10 +197,10 @@ defmodule TalesForge.AppRole do
   the full URL on the app that owns it, with the page's old path (see
   `redirect_url/3`).
 
-      iex> TalesForge.AppRole.link(:surveys, "/admin/founders/survey", :playtest)
-      "https://tales-forge.fly.dev/admin/survey"
-      iex> TalesForge.AppRole.link(:surveys, "/admin/founders/survey", :production)
-      "/admin/founders/survey"
+      iex> TalesForge.AppRole.link(:playtest_runs, "/admin/play/runs", :production)
+      "https://tales-forge-playtest.fly.dev/admin/playtest"
+      iex> TalesForge.AppRole.link(:playtest_runs, "/admin/play/runs", :playtest)
+      "/admin/play/runs"
   """
   @spec link(area(), String.t(), role()) :: String.t()
   def link(area, path, role \\ role()) do
@@ -243,7 +232,6 @@ defmodule TalesForge.AppRole do
   @spec home_label(area()) :: String.t()
   def home_label(area) do
     case home(area) do
-      :production -> "production"
       :playtest -> "playtest"
       :workflow -> "Workflow"
     end

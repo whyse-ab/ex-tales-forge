@@ -6,7 +6,7 @@ defmodule TalesForge.DeployLanes do
 
   The lists live in one file, `.github/deploy-lanes.txt`:
 
-    * `[admin]`: survey, costs, playtest admin and `/team` files. When every
+    * `[admin]`: costs, playtest admin and `/team` files. When every
       file changed since the commit production runs is on this list, the merge
       takes the **admin** lane: playtest and production are both deployed
       automatically (`.github/workflows/playtest.yml`).

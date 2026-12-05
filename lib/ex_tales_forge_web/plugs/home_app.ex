@@ -1,10 +1,8 @@
 defmodule TalesForgeWeb.Plugs.HomeApp do
   @moduledoc """
   Sends requests for pages that live on the other app there
-  (`TalesForge.AppRole.redirect_url/3`): on playtest, `/admin/survey`,
-  `/admin/surveys` and everything below them (including the result
-  downloads) redirect to the same path on production; on production,
-  `/admin/playtest` and below redirect to playtest. The query string is kept.
+  (`TalesForge.AppRole.redirect_url/3`): on production, `/admin/playtest`
+  and below redirect to playtest. The query string is kept.
   `/team` still goes to Workflow (the router catch-all, not this plug).
   `/team/presentation` redirects to the frozen deck on this app
   (`TalesForgeWeb.TeamPresentationController`) and is not an area of this plug.

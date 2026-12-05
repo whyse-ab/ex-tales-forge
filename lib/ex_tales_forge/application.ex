@@ -24,7 +24,6 @@ defmodule TalesForge.Application do
       {Task.Supervisor, name: TalesForge.Playtest.SeriesSupervisor},
       {Task.Supervisor, name: TalesForge.IntentJev.Supervisor},
       TalesForge.AdminAuth.MembershipCache,
-      TalesForge.Survey.Cache,
       TalesForgeWeb.Endpoint,
       # Playtest only: the hourly code heat map sample (TalesForge.CodeHeat).
       TalesForge.CodeHeat.Sampler

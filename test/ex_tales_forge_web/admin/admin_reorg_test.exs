@@ -26,15 +26,6 @@ defmodule TalesForgeWeb.AdminLive.AdminReorgTest do
     {"/admin/sessions/abc/turns", "/admin/play/sessions/abc/turns"},
     {"/admin/playtest", "/admin/play/runs"},
     {"/admin/playtest/#{@run_id}", "/admin/play/runs/#{@run_id}"},
-    {"/admin/survey", "/admin/founders/survey"},
-    {"/admin/surveys", "/admin/founders/surveys"},
-    {"/admin/surveys/founder-survey-3", "/admin/founders/surveys/founder-survey-3"},
-    {"/admin/surveys/founder-survey-3/results",
-     "/admin/founders/surveys/founder-survey-3/results"},
-    {"/admin/surveys/founder-survey-3/results.csv",
-     "/admin/founders/surveys/founder-survey-3/results.csv"},
-    {"/admin/surveys/founder-survey-3/results.md",
-     "/admin/founders/surveys/founder-survey-3/results.md"},
     {"/admin/costs", "/admin/operate/costs"},
     {"/admin/oban", "/admin/operate/telemetry"},
     {"/admin/oban/home", "/admin/operate/telemetry/home"}
@@ -53,14 +44,12 @@ defmodule TalesForgeWeb.AdminLive.AdminReorgTest do
     end
 
     test "the query string and a trailing slash are kept", %{conn: conn} do
-      assert redirected_to(get(conn, "/admin/surveys/founder-survey-3/results?user=ada")) ==
-               "/admin/founders/surveys/founder-survey-3/results?user=ada"
+      assert redirected_to(get(conn, "/admin/playtest/#{@run_id}?tab=turns")) ==
+               "/admin/play/runs/#{@run_id}?tab=turns"
 
       assert redirected_to(get(conn, "/admin/sessions/")) == "/admin/play/sessions/"
     end
 
-    # The survey pages need the survey source stubbed: their new paths are
-    # covered in survey_live_test.exs.
     test "every redirect target is a real page", %{conn: conn} do
       for new <- [
             "/admin/play/sessions",
@@ -101,7 +90,6 @@ defmodule TalesForgeWeb.AdminLive.AdminReorgTest do
       {:ok, view, _html} = live(conn, ~p"/admin/play/sessions")
 
       for {group, label} <- [
-            {"founders", "Founder survey"},
             {"founders", "Decision queue"},
             {"play", "Playtest runs"},
             {"play", "Game sessions"},
