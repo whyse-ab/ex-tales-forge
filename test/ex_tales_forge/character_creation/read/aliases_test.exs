@@ -46,4 +46,8 @@ defmodule TalesForge.CharacterCreation.Read.AliasesTest do
     assert Aliases.read("not a miner, never a soldier", canon) == []
     assert Aliases.read("guarded and inhuman", canon) == []
   end
+
+  test "a line that names the people writes them as the player's words", %{canon: canon} do
+    assert Aliases.read("I'm an elf", canon) == [{"people", "elf", "elf"}]
+  end
 end

@@ -5,9 +5,11 @@ defmodule TalesForge.CharacterCreation.Read.Jev do
   TypeSafe Jev call, a choice per missing kind over the adventure's canon
   entries (index labels `c0`…) and `none`.
 
-  An answer below #{0.7} confidence, or `none`, writes nothing. The phrase
-  that named the origin is kept as the words (`words/2`), so an off-canon word
-  ("ex-smith") stays next to the nearest canon entry. A Jev error, or a raise
+  An answer below #{0.7} confidence, or `none`, or one the line does not
+  name, writes nothing: a people, class or origin write is kept only when
+  the line names that entry (`Read.Aliases`) or, for the origin, when it
+  holds a past phrase. The phrase is kept as the words (`words/2`), so an
+  off-canon word ("ex-smith") stays next to the nearest canon entry. A Jev error, or a raise
   in the client, reads nothing and the GM call still runs. The call uses the `:intent` endpoint
   (`TYPESAFE_INTENT_API_KEY`), no retries, and is recorded in `ai_calls`
   (call type `jev`, purpose `creation_read`, tagged with the draft id; a failed
@@ -18,12 +20,11 @@ defmodule TalesForge.CharacterCreation.Read.Jev do
   """
 
   alias TalesForge.AICalls
+  alias TalesForge.CharacterCreation.Read.Jev.Writes
   alias TalesForge.Game.WorldCanon
   alias TalesForge.IntentJev.{Failure, Gate}
 
   @model "jev-1.13.0"
-  @min_confidence 0.7
-  @past_phrase ~r/(?<!\p{L})(?:ex-|former\s+|retired\s+|once\s+(?:an?\s+)?|used\s+to\s+be\s+(?:an?\s+)?|past\s+as\s+(?:an?\s+)?|worked\s+as\s+(?:an?\s+)?)\p{L}[\p{L}'’-]*/iu
   @labels for i <- 0..31, do: :"c#{i}"
   @kinds %{"people" => :peoples, "class" => :classes, "origin" => :origins}
   @names %{"people" => :people, "class" => :class, "origin" => :origin}
@@ -69,7 +70,7 @@ defmodule TalesForge.CharacterCreation.Read.Jev do
       draft_id: draft_id
     }
 
-    decode(result, %{entries: entries, line: line}, call)
+    decode(result, %{entries: entries, line: line, canon: canon}, call)
   end
 
   # A raise in the client reads nothing, like an error: the GM call still runs.
@@ -97,9 +98,9 @@ defmodule TalesForge.CharacterCreation.Read.Jev do
     end
   end
 
-  defp decode({:ok, reply}, %{entries: entries, line: line}, call) do
+  defp decode({:ok, reply}, %{entries: entries, line: line, canon: canon}, call) do
     record(reply, Map.put(call, :status, "ok"))
-    Enum.flat_map(entries, &pick(&1, reply, line))
+    Writes.from_reply(reply, %{entries: entries, line: line, canon: canon})
   end
 
   defp decode({:error, reason}, _read, call) do
@@ -108,31 +109,9 @@ defmodule TalesForge.CharacterCreation.Read.Jev do
     []
   end
 
-  defp pick({kind, list}, reply, line) do
-    key = @names[kind]
-    confidence = get_in(reply, [:confidence, key])
-    i = Enum.find_index(@labels, &(&1 == reply[key]))
-    entry = i && is_number(confidence) && confidence >= @min_confidence && Enum.at(list, i)
-    if entry, do: [{kind, entry.id, words(kind, line)}], else: []
-  end
-
-  @doc """
-  The player's words for a `kind` Jev read in `line`: for the origin, the
-  phrase that names a past ("ex-smith", "used to be a smith"); else `nil`, so
-  the part shows its canon label alone. Never the whole line.
-
-      iex> TalesForge.CharacterCreation.Read.Jev.words("origin", "A surly dwarven ex-smith, warhammer warrior")
-      "ex-smith"
-  """
+  @doc "The player's words for a `kind` Jev read in `line` (`Writes.words/2`)."
   @spec words(String.t(), String.t()) :: String.t() | nil
-  def words("origin", line) do
-    case Regex.run(@past_phrase, line) do
-      [phrase] -> phrase
-      nil -> nil
-    end
-  end
-
-  def words(_kind, _line), do: nil
+  defdelegate words(kind, line), to: Writes
 
   defp record(reply, call) do
     usage = Map.get(reply, :usage) || %{}
