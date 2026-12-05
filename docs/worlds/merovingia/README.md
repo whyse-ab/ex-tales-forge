@@ -51,7 +51,7 @@ Cultural tensions run deep, with most non-humans confined to enclaves by human d
 | [Lumière](baronies/lumiere.md) | Southwest Hills | Temple-lamps, vineyards | Baron Alain de Lumière |
 | [Marécage](baronies/marecage.md) | Eastern Marshlands | Poisons, ambush warfare | Baroness Sable Moreau |
 | [Ventd'or](baronies/ventdor.md) | Western Steppes | Cavalry, wind-vane works | Baron Rolf Girard |
-| [Glacière](baronies/glaciere.md) | Northeastern Tundra | Ice vaults, frost trolls | Baroness Isolde Blanc |
+| [Glacière](baronies/glaciere.md) | Northeastern Tundra | Ice vaults, troll stories | Baroness Isolde Blanc |
 | [Arborin](baronies/arborin.md) | Southeast Woods | Living defenses, healing | Baron Eldric Fontaine |
 
 ## Alliance Web
@@ -75,7 +75,7 @@ Arborin ←→ Sylvaine (woodland unity)
 | Who | Distrusts | Reason |
 |-----|-----------|--------|
 | Elara Thorne (Aquilon) | Montfort's baron | Broken alliance over ruin heirlooms |
-| Lirael Duval (Sylvaine) | Ferroigne's baron | Incursions disturbed ruin-buried spirits |
+| Lirael Duval (Sylvaine) | Ferroigne's baron | Incursions woke the border ruins; Sylvaine swears the buried spirits were disturbed |
 | Garrick Beaumont (Montfort) | Rochedur's baroness | Poisoned well tied to disputed ruin |
 | Thrain Leclerc (Ferroigne) | Sylvaine's baroness | Sabotaged expansions with entangling vines |
 | Nyra Beaumont (Vallombre) | Lumière's baron | Botched assassination exposed her lineage |

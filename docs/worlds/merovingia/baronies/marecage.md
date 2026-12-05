@@ -32,7 +32,7 @@ Baroness Sable Moreau smiles with lips stained the color of nightshade. Orc sham
 
 <!-- TRUTH: ABSOLUTE -->
 - Ambush tactics perfected in misty terrain
-- Illusionary bog spirits from ancient curses
+- Fog, lights and stories of bog-spirits, useful in an ambush
 - Poison expertise unmatched in the realm
 - War beasts bred for swamp combat
 
@@ -49,7 +49,7 @@ Baroness Sable Moreau smiles with lips stained the color of nightshade. Orc sham
 Eastern marshlands featuring:
 - **Tangled mangroves** hiding ambush points
 - **Foggy isles** where visibility is minimal
-- **Submerged Aurelian road ruins** teeming with undead
+- **Submerged Aurelian road ruins** where people swear the dead still walk; the bones are real
 - **Orc longhouse settlements** on stilts
 
 ## Capital: Mudfort
