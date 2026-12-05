@@ -45,9 +45,6 @@ defmodule TalesForge.Online do
     "TalesForgeWeb.AdminLive.DecisionLive.Index" => "Decisions",
     "TalesForgeWeb.AdminLive.DecisionLive.Show" => "Decisions",
     "TalesForgeWeb.AdminLive.DocLive.Index" => "Docs",
-    "TalesForgeWeb.AdminLive.SurveyLive.Show" => "Survey",
-    "TalesForgeWeb.AdminLive.SurveyLive.Index" => "Surveys",
-    "TalesForgeWeb.AdminLive.SurveyLive.Results" => "Survey results",
     "Phoenix.LiveDashboard.PageLive" => "Telemetry"
   }
 

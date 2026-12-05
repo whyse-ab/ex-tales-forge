@@ -56,18 +56,6 @@
 # The founders' idea board (production only; design-idea-board.md). The shared
 # contract (TalesForge.BoardApi), its controller, route and the board tables'
 # migrations are [wiring]/shared, not here.
-# Founder surveys (production only): /admin/founders/survey, /admin/founders/surveys/*
-lib/ex_tales_forge/surveys.ex
-lib/ex_tales_forge/survey/
-lib/ex_tales_forge_web/live/admin/survey_live/
-lib/ex_tales_forge_web/components/survey_components.ex
-lib/ex_tales_forge_web/controllers/survey_export_controller.ex
-priv/surveys/
-test/ex_tales_forge/surveys_test.exs
-test/ex_tales_forge/survey/
-test/ex_tales_forge_web/admin/survey_live_test.exs
-test/support/survey_fixtures.ex
-
 # Costs page: /admin/operate/costs (the token-guarded GET /internal/costs controller is
 # a signed-out route, so it stays in the normal lane)
 lib/ex_tales_forge/costs.ex
@@ -137,7 +125,7 @@ lib/ex_tales_forge_web/controllers/costs_peer_controller.ex
 
 [founder]
 # Always a founder's review before merging, whatever the label or title says.
-# Migrations, seeds and data, packs, NPCs, prompts and surveys (user-visible).
+# Migrations, seeds and data, packs, NPCs and prompts (user-visible).
 priv/
 # SQL anywhere.
 **.sql

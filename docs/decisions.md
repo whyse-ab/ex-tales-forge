@@ -971,13 +971,13 @@ Recommended order: 1, 2, 3, 4, 5. Cards 1 and 2 are the base for the other cards
 
 ## 2026-10-08: Founders label vague player inputs in a second survey (tune split only); the answers set labels and the ask band
 
-- **Decision (Fredrik, via Case):** the founders say what ambiguous player inputs mean in a short second survey, [founder survey 4](founder-survey-4-intent.md) (`founder-survey-4-intent`, about 10 minutes, at `/admin/surveys/founder-survey-4-intent`).
+- **Decision (Fredrik, via Case):** the founders say what ambiguous player inputs mean in a short second survey, founder survey 4 (`founder-survey-4-intent`, about 10 minutes, at `/admin/surveys/founder-survey-4-intent`).
   - **Items:** 12 genuinely ambiguous items from the intent eval set's **tune split only**; holdout items are never used (the selection script fails on any). No attack or safety items.
   - **Question format (Fredrik's addendum):** one question per item with 3–4 plain-language readings drawn from the gold label, the `acceptable` alternatives and Jev's readings, deduped and shuffled, never marking which is gold; plus "Unclear, the game should ask the player", "Something else" with a free-text field, and an optional comment. Every reading maps back to structured labels (action, target, now or later, deferred action and target), carried in the survey JSON (`option_labels`) and in `mapping.json`.
   - **Use:** the majority reading becomes gold, a minority reading becomes acceptable, and an Unclear win or no majority marks the item as one the game should ask about. "Something else" answers are reviewed by hand. Per-item founder agreement is reported and feeds the ask-band (`T_act`/`T_ask`) calibration.
 - **Why:** Case's and Fredrik's labels settle most items, but on genuinely two-way inputs the honest gold is what players mean, and where players disagree the game should ask rather than guess. Using the tune split keeps the holdout unseen.
 - **Status:** live as the second tab on `/admin/survey` since [ex-tales-forge #82](https://github.com/whyse-ab/ex-tales-forge/pull/82) merged 2026-10-08 (prod v79), with each option's labels in the results and CSV. Answers are applied later per `docs/scripts/survey-intent/apply_answers.md`; fixture changes go in a PR after Fredrik's OK.
-- **Details:** [survey](founder-survey-4-intent.md), [how answers become labels](scripts/survey-intent/apply_answers.md), [selection and build scripts](scripts/survey-intent/), [Design: player intent as one Jev call](design-jev-intent.md)
+- **Details:** survey, how answers become labels, selection and build scripts, [Design: player intent as one Jev call](design-jev-intent.md)
 
 ## 2026-10-08: Player intent go-ahead with the labelled eval set first, and five scope decisions
 
@@ -1084,12 +1084,12 @@ Recommended order: 1, 2, 3, 4, 5. Cards 1 and 2 are the base for the other cards
 ## 2026-10-08: Founder survey in the app instead of Google Forms
 
 - **Decision (Fredrik, via Case):** the founder survey runs on our own page at `/admin/survey`, behind the GitHub team login, so we know who answered and there's no name question. Approved by Fredrik (2026-10-08 07:45: "You are go for survey", merge and deploy).
-  - The questions come from [`founder-survey-3.json`](founder-survey-3.json) on this repo's main, read through GitHub with the server's `GITHUB_DOCS_TOKEN` and cached for 60 s. A snapshot in the release is the fallback. A wording change, opening or closing (`status`) is a docs commit, with no deploy. The `.md` is generated from the JSON (`scripts/survey/render_md.py`).
+  - The questions come from `founder-survey-3.json` on this repo's main, read through GitHub with the server's `GITHUB_DOCS_TOKEN` and cached for 60 s. A snapshot in the release is the fallback. A wording change, opening or closing (`status`) is a docs commit, with no deploy. The `.md` is generated from the JSON (`scripts/survey/render_md.py`).
   - Answers autosave per section, one response per founder, editable until `status` is `closed`. Each answer records the survey `version` it was given under, and every survey file answered under is stored verbatim.
   - Results at `/admin/surveys/founder-survey-3/results`: per-question aggregates by persona, per-founder answers, a CSV export and a Markdown summary for personas.md.
 - **Why:** survey 2 never went out, and Google Forms can't link the excerpts to the playtest runs or keep answers tied to the exact question wording.
 - **Status:** merged as `944ad1a`, deployed to production v74 and playtest v62. On both apps the release loads the survey from tales-forge-docs main (27 questions, status open, no problems). The page redirects to the login when signed out. The first prod deploy attempt (v73) failed on a transient database connection timeout in the migration step and passed on re-run.
-- **Details:** [ex-tales-forge PR #78](https://github.com/whyse-ab/ex-tales-forge/pull/78), [founder survey](founder-survey-3.md)
+- **Details:** [ex-tales-forge PR #78](https://github.com/whyse-ab/ex-tales-forge/pull/78), founder survey
 
 ## 2026-10-08: Broken links fixed in the admin docs viewer and the code docs; CI checks the links
 

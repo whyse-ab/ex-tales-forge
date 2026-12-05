@@ -5,7 +5,7 @@ defmodule TalesForge.CodingStandardsTest do
   internal). Add a module here once it is backfilled; Credo's
   `Readability.Specs` check covers the same files for `@spec` (`.credo.exs`).
 
-  Admin modules (the `[admin]` list in `.github/deploy-lanes.txt`: surveys,
+  Admin modules (the `[admin]` list in `.github/deploy-lanes.txt`: costs,
   costs, playtest admin, `/team`) are not listed: they get lighter gates, format
   and tests only (decision 2026-10-09 "A fast deploy lane for admin work").
   """

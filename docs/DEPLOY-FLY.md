@@ -77,7 +77,6 @@ fly secrets set \
 | `GITHUB_DOCS_TOKEN` | Fine-grained or classic PAT with read access to `whyse-ab/ex-tales-forge` and to `whyse-ab` members (the team check for sign-in uses it) |
 | `XAI_API_KEY` | Existing Grok LLM key for the game |
 
-Optional: `TALES_FORGE_DOCS_PATH` is for local/dev sync only; production should use `GITHUB_DOCS_TOKEN`.
 
 ### Workflow secrets
 
@@ -104,7 +103,7 @@ decision 2026-10-09 "A fast deploy lane for admin work" and 2026-10-11 "Security
 
 | Lane | When | Playtest | Production |
 |------|------|----------|------------|
-| **admin** | Every file the merge changed, and every file changed since the commit production runs, is on the `[admin]` list in `.github/deploy-lanes.txt` (surveys, costs, playtest admin pages, `/team`) | Manual only (`playtest.yml` by hand, while the machines are up) | Automatic, straight to production: no Gentry/batch gate, no prod OK |
+| **admin** | Every file the merge changed, and every file changed since the commit production runs, is on the `[admin]` list in `.github/deploy-lanes.txt` (costs, playtest admin pages, `/team`) | Manual only (`playtest.yml` by hand, while the machines are up) | Automatic, straight to production: no Gentry/batch gate, no prod OK |
 | **security** | A merged PR that changes only `mix.lock` (and version pins in `mix.exs` deps) of existing Hex packages (major version bumps are allowed; adding or removing a package, or a git or other non-hex ref, is not this lane), has the label `security` or the title prefix `security:` and an advisory id (CVE, GHSA, EEF-CVE), with green CI; production would get nothing else | Manual only | Automatic, for exactly that sha, through `production-security` at all hours; smoke check on production, rollback on failure; Bobby tells the founders |
 | **security-fix** | A high or critical advisory fix with the label `security-fix` (merged off-hours) | Manual only | Automatic after CI, at any hour, through `production-security`; `security-fix-deploy.yml` runs the guard, deploys, smokes production, and rolls back on failure |
 | **normal** | Anything else: game engine code, shared code (sign-in, Repo and migrations, config, AICalls, `mix.exs`/deps, the router, CI), docs, a mixed merge, unknown files, or an unknown production commit | Manual only | Fredrik's merge is the approval (2026-12-02): automatic after green CI through `production-security` (on purpose), then a production smoke check and a rollback on failure. Package guard: no package added or removed, no git or other non-hex ref (major bumps of existing hex packages are fine), and some code to ship (not only docs, tests or Markdown), else a founder starts it by hand (`production` reviewer gate); an unknown production commit does the same |

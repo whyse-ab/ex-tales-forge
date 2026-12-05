@@ -8,10 +8,10 @@ defmodule TalesForge.AdminPaths do
   redirects to `canonical/1` of the path (query string kept, temporary 302 so a
   revert can't be stuck behind a cached permanent redirect).
 
-  Links to the other app (surveys live on production, playtest runs on
-  playtest; `TalesForge.AppRole`) use `legacy/1` of the path: the old path is
-  understood by every version of either app, so a cross-app link works even
-  while the two apps run different commits.
+  Links to the other app (playtest runs on playtest; `TalesForge.AppRole`)
+  use `legacy/1` of the path: the old path is understood by every version of
+  either app, so a cross-app link works even while the two apps run
+  different commits.
 
   Pure, no database; shared code (not an admin-lane file), because the router
   and the one-place redirects (`TalesForgeWeb.Plugs.HomeApp`) use it.
@@ -21,8 +21,6 @@ defmodule TalesForge.AdminPaths do
   @moves [
     {"sessions", ["play", "sessions"]},
     {"playtest", ["play", "runs"]},
-    {"survey", ["founders", "survey"]},
-    {"surveys", ["founders", "surveys"]},
     {"decisions", ["founders", "decisions"]},
     {"costs", ["operate", "costs"]},
     {"oban", ["operate", "telemetry"]},
@@ -82,14 +80,10 @@ defmodule TalesForge.AdminPaths do
   @doc """
   Where an admin `path` lives now: the path with its old prefix swapped for the
   new one, or the path itself when it didn't move. Whole segments only, so
-  `/admin/survey` and `/admin/surveys` move separately; a trailing slash is kept.
+  A trailing slash is kept.
 
       iex> TalesForge.AdminPaths.canonical("/admin/playtest/abc")
       "/admin/play/runs/abc"
-      iex> TalesForge.AdminPaths.canonical("/admin/surveys/founder-survey-3/results.csv")
-      "/admin/founders/surveys/founder-survey-3/results.csv"
-      iex> TalesForge.AdminPaths.canonical("/admin/survey")
-      "/admin/founders/survey"
       iex> TalesForge.AdminPaths.canonical("/admin/oban/home")
       "/admin/operate/telemetry/home"
       iex> TalesForge.AdminPaths.canonical("/admin/docs/personas.md")
@@ -115,8 +109,6 @@ defmodule TalesForge.AdminPaths do
   The old path of a moved admin `path` (the inverse of `canonical/1`), or the
   path itself. Used for links to the other app (see the moduledoc).
 
-      iex> TalesForge.AdminPaths.legacy("/admin/founders/survey")
-      "/admin/survey"
       iex> TalesForge.AdminPaths.legacy("/admin/play/runs/abc")
       "/admin/playtest/abc"
       iex> TalesForge.AdminPaths.legacy("/admin/playtest/abc")

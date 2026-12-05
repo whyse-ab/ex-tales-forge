@@ -23,11 +23,6 @@ defmodule TalesForgeWeb.AdminBreadcrumbsTest do
     |> Enum.reject(&(&1 == "/admin/login" or String.starts_with?(&1, "/admin/operate/telemetry")))
   end
 
-  setup do
-    TalesForge.SurveyFixtures.snapshot_only()
-    :ok
-  end
-
   defp assert_crumbs(conn, path) do
     {:ok, view, _html} = live(conn, path)
     assert has_element?(view, "#admin-breadcrumbs ol li"), path
@@ -69,9 +64,7 @@ defmodule TalesForgeWeb.AdminBreadcrumbsTest do
       "/admin/play/sessions/:id/characters/:character_id" =>
         "/admin/play/sessions/#{session.id}/characters/#{npc.npc_id}",
       "/admin/play/sessions/:id/turns" => "/admin/play/sessions/#{session.id}/turns",
-      "/admin/play/runs/:id" => "/admin/play/runs/#{run.id}",
-      "/admin/founders/surveys/:id" => "/admin/founders/surveys/founder-survey-3",
-      "/admin/founders/surveys/:id/results" => "/admin/founders/surveys/founder-survey-3/results"
+      "/admin/play/runs/:id" => "/admin/play/runs/#{run.id}"
     }
 
     with_params = Enum.filter(admin_live_paths(), &String.contains?(&1, [":", "*"]))

@@ -21,7 +21,6 @@ defmodule TalesForgeWeb.LinkCrawlTest do
   setup %{conn: conn} do
     on_exit(fn ->
       Application.delete_env(:ex_tales_forge, :code_docs_dir)
-      Application.delete_env(:ex_tales_forge, :tales_forge_docs_path)
     end)
 
     dir = Path.join(System.tmp_dir!(), "crawl_code_docs_#{System.unique_integer([:positive])}")
@@ -29,10 +28,6 @@ defmodule TalesForgeWeb.LinkCrawlTest do
     File.write!(Path.join(dir, "index.html"), "<html><body>Code docs</body></html>")
     Application.put_env(:ex_tales_forge, :code_docs_dir, dir)
 
-    # A local ex-tales-forge checkout for the doc images (no GitHub in tests).
-    File.mkdir_p!(Path.join(dir, "repo/docs/images"))
-    File.write!(Path.join(dir, "repo/docs/images/score.png"), <<137, 80, 78, 71>>)
-    Application.put_env(:ex_tales_forge, :tales_forge_docs_path, Path.join(dir, "repo"))
     on_exit(fn -> File.rm_rf!(dir) end)
 
     seed()

@@ -4,7 +4,7 @@ defmodule TalesForgeWeb.AdminSections do
   both the admin nav (the `nav` component in `Layouts.admin`) and the admin
   home's cards (`TalesForgeWeb.AdminLive.DashboardLive`) are drawn from.
 
-  - **Founders**: the founders' pages, the founder survey and the decisions.
+  - **Founders**: the founders' pages and the decisions.
   - **Play and test**: playtest runs and what they measure (personas, Jev's
     scoring, character changes), and the game sessions.
   - **Operate**: costs and Jev intent latency, telemetry, health, logs.
@@ -47,21 +47,13 @@ defmodule TalesForgeWeb.AdminSections do
     %{
       id: :founders,
       title: "Founders",
-      line: "Who we are, the founder survey, and what we have decided.",
+      line: "Who we are, and what we have decided.",
       items: [
         %{
           label: "Presentation",
           path: "/admin/team/presentation",
           kind: :page,
           key: "team_presentation",
-          nav: true
-        },
-        %{
-          label: "Founder survey",
-          path: "/admin/founders/survey",
-          kind: :page,
-          key: "survey",
-          area: :surveys,
           nav: true
         },
         %{
@@ -85,7 +77,11 @@ defmodule TalesForgeWeb.AdminSections do
           key: "canon_review",
           nav: true
         },
-        %{label: "Roadmap 2027", path: "/admin/docs/roadmap-2027.md", area: :collab, kind: :live}
+        %{
+          label: "Roadmap 2027",
+          path: "https://github.com/whyse-ab/team/blob/main/tales-forge/docs/roadmap-2027.md",
+          kind: :external
+        }
       ]
     },
     %{
@@ -345,10 +341,10 @@ defmodule TalesForgeWeb.AdminSections do
   @doc """
   True when `item` is a page on the other app (its label then says which).
 
-      iex> item = %{label: "Founder survey", path: "/admin/founders/survey", kind: :page, area: :surveys}
-      iex> TalesForgeWeb.AdminSections.elsewhere?(item, :playtest)
-      true
+      iex> item = %{label: "Playtest runs", path: "/admin/play/runs", kind: :page, area: :playtest_runs}
       iex> TalesForgeWeb.AdminSections.elsewhere?(item, :production)
+      true
+      iex> TalesForgeWeb.AdminSections.elsewhere?(item, :playtest)
       false
   """
   @spec elsewhere?(item(), AppRole.role()) :: boolean()

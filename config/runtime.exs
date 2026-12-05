@@ -200,8 +200,6 @@ if config_env() != :test do
   TalesForge.ReviewerAuth.Boot.log_setup()
 end
 
-config :ex_tales_forge, :tales_forge_docs_path, System.get_env("TALES_FORGE_DOCS_PATH")
-
 # TypeSafe Jev (persona-affect scoring on playtest). Unset = Jev scoring skipped.
 # Key name TYPESAFE_API_KEY; set on tales-forge-playtest only for now.
 # Not read in test: config/test.exs sets api_key: nil and each test that needs a
