@@ -34,8 +34,10 @@ member `tf-tester`. The check prints a JSON report and saves screenshots as
   line box is at least 16px (no iOS zoom on focus).
 - The latest GM line is shown once; one scroller.
 - Keyboard open: the viewport shrinks to 390x508 and a fake `visualViewport`
-  reports a 336px keyboard. Playwright cannot open the iOS soft keyboard, so
-  a live check on an iPhone stays the final proof.
+  reports a 336px keyboard. The dock's bottom edge must meet the viewport
+  (`foot_bottom` within 2px of `viewport_h`), including once Begin is showing.
+  Playwright cannot open the iOS soft keyboard, so a live check on an iPhone
+  stays the final proof.
 - Disconnect (`liveSocket.disconnect()`): "Reconnecting…", the foot inert,
   the typed words kept; after `connect()` the words are still there.
 - A line sent while the GM thinks waits and is answered; a line pending when

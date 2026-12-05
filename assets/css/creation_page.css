@@ -14,7 +14,16 @@
    button; everything else is EB Garamond in sentence case. Every control is
    at least 44px (--ms-tap). Every rule starts with .ui-manuscript. */
 
-/* The room. */
+/* The room. position: relative so absolutely positioned descendants
+   (Phoenix's .sr-only on the folded "change" hint, "Was:" on a struck
+   value) are contained in the shell. Without it they use the viewport as
+   their containing block, the document grows taller than the 100dvh
+   shell, and shrinking the viewport (the 390x508 keyboard probe) scrolls
+   the window, leaving a white gap under the dock (#749: one scroller). */
+.ui-manuscript.ms-creation-room.play-shell {
+  position: relative;
+}
+
 .ui-manuscript.ms-creation-room {
   --ms-room: radial-gradient(ellipse at 50% 0%, #2a3442 0, #141920 60%, #0c0f14 100%);
   --ms-room-ink: #e9e1cf;
@@ -330,6 +339,7 @@
 }
 
 .ui-manuscript .ms-row {
+  position: relative;
   display: grid;
   grid-template-areas: "tick name hint" "tick blurb blurb";
   grid-template-columns: var(--ms-tap) minmax(0, 1fr) auto;

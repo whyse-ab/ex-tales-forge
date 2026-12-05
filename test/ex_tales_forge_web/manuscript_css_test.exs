@@ -75,6 +75,11 @@ defmodule TalesForgeWeb.ManuscriptCssTest do
       room = rule(@creation, ".ui-manuscript.ms-creation-room")
       assert room["--ms-room-ink"] == "#e9e1cf" and room["--ms-room-gold"] == "#d4b06a"
 
+      # Abspos descendants stay in the shell, so the document is not a
+      # second scroller (#749, the 390x508 keyboard probe).
+      assert rule(@creation, ".ui-manuscript.ms-creation-room.play-shell")["position"] ==
+               "relative"
+
       # Opaque, clear of the home bar, and sticky in the flow (not fixed), so it
       # takes its own room and the keyboard pushes it up with the input.
       foot = rule(@creation, ".ui-manuscript .ms-creation-foot")

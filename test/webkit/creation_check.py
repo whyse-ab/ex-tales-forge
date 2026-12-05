@@ -446,6 +446,7 @@ def ready(p, browser, device, name=None):
             check("keyboard ready input", k["input"] == "ok", k["input"])
             check("keyboard ready begin", k["begin"] == "ok", k["begin"])
             check("keyboard ready overlaps", not k["overlaps"], k["overlaps"])
+            check("keyboard ready dock at viewport bottom", k["foot_bottom"] is not None and abs(k["foot_bottom"] - k["viewport_h"]) <= 2, [k["foot_bottom"], k["viewport_h"]])
             page.evaluate("window.__openKeyboard(0)")
             page.set_viewport_size({"width": 390, "height": 844})
             time.sleep(0.3)
@@ -526,6 +527,7 @@ with sync_playwright() as p:
     check("keyboard write", r["write"] == "ok", r["write"])
     check("keyboard input", r["input"] == "ok", r["input"])
     check("keyboard overlaps", not r["overlaps"], r["overlaps"])
+    check("keyboard dock at viewport bottom", r["foot_bottom"] is not None and abs(r["foot_bottom"] - r["viewport_h"]) <= 2, [r["foot_bottom"], r["viewport_h"]])
     page.evaluate("window.__openKeyboard(0)")
     page.set_viewport_size({"width": 390, "height": 844})
 
