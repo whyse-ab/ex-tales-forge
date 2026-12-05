@@ -16,6 +16,21 @@ defmodule TalesForgeWeb.Layouts do
   embed_templates "layouts/*"
 
   @doc """
+  The favicon and Apple touch icon tags. The root layout and the 404/500
+  pages both use this, so the tab icon stays the same when a page is missing
+  or the app is broken.
+  """
+  @spec icon_head(map()) :: Phoenix.LiveView.Rendered.t()
+  def icon_head(assigns) do
+    ~H"""
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/app/apple-touch-icon.png" />
+    """
+  end
+
+  @doc """
   The head tags of the installable app (PWA): the web app manifest
   (`TalesForgeWeb.WebAppController`), the theme colour, the icons and the
   Home Screen title for iPhone, plus the registration of the install-only
@@ -33,9 +48,7 @@ defmodule TalesForgeWeb.Layouts do
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content={@app_name} />
-    <link rel="icon" href="/favicon.ico" sizes="any" />
-    <link rel="icon" type="image/png" sizes="192x192" href="/app/icon-192.png" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/app/apple-touch-icon.png" />
+    <.icon_head />
     <script>
       if ("serviceWorker" in navigator) {
         window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js"))
@@ -155,8 +168,6 @@ defmodule TalesForgeWeb.Layouts do
   defp admin_width(true), do: "max-w-7xl"
   defp admin_width(false), do: "max-w-6xl"
 
-  @play_shell "play-shell flex h-dvh flex-col overflow-y-auto lg:overflow-hidden"
-
   @doc """
   The play page frame. The `ui-manuscript` class is the hook of the Living
   Manuscript skin (`assets/css/manuscript.css`).
@@ -166,15 +177,12 @@ defmodule TalesForgeWeb.Layouts do
 
   def play(assigns) do
     ~H"""
-    <div class={"#{play_shell()} ui-manuscript"}>
+    <div class="play-shell flex h-dvh flex-col overflow-y-auto lg:overflow-hidden ui-manuscript">
       {render_slot(@inner_block)}
       <.flash_group flash={@flash} />
     </div>
     """
   end
-
-  # The class string the play tests pin, plus the skin hook.
-  defp play_shell, do: @play_shell
 
   @viewport "width=device-width, initial-scale=1"
 
