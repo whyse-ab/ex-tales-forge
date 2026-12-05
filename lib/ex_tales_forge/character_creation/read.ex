@@ -4,7 +4,7 @@ defmodule TalesForge.CharacterCreation.Read do
   (`docs/character-creation-v2-tech-note.md`): what the line itself sets, as
   player writes for `TalesForge.CharacterCreation.Parts`.
 
-  * `aliases/2` is exact and free (`Read.Aliases`, `Pronouns.read/1`), so the
+  * `aliases/2` is exact and free (`Read.Aliases`, `Sex.Line.read/1`), so the
     page can change the moment the line is sent.
   * `jev/2` asks Jev (`Read.Jev`) only for the people, class and origin that
     are still missing, inside the GM's background task, before the GM call.
@@ -13,12 +13,12 @@ defmodule TalesForge.CharacterCreation.Read do
   beside it.
   """
 
-  alias TalesForge.CharacterCreation.{Parts, Pronouns}
+  alias TalesForge.CharacterCreation.{Parts, Sex}
   alias TalesForge.CharacterCreation.Read.{Aliases, Jev}
 
-  @doc "The writes the aliases find in `line`, and a pronoun chip it names (`Pronouns.read/1`)."
+  @doc "The writes the aliases find in `line`, and the sex the line says of the player (`Sex.Line.read/1`)."
   @spec aliases(String.t(), TalesForge.Game.WorldCanon.t()) :: [Parts.write()]
-  def aliases(line, canon), do: Aliases.read(line, canon) ++ Pronouns.read(line)
+  def aliases(line, canon), do: Aliases.read(line, canon) ++ Sex.Line.read(line)
 
   @doc "The writes Jev reads in the ask's line for its `missing` kinds (`Read.Jev.read/2`)."
   defdelegate jev(ask, opts), to: Jev, as: :read

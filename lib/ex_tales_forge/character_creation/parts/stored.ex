@@ -8,10 +8,11 @@ defmodule TalesForge.CharacterCreation.Parts.Stored do
     people, class and origin and paragraph included;
   * a part saved as a plain map (#729) becomes a `Parts.Part`;
   * a draft saved with the old slip gets its text as GM parts
-    (`Parts.OldSlip`).
+    (`Parts.OldSlip`);
+  * a `"pronouns"` part becomes the sex part (`TalesForge.CharacterCreation.Sex.upgrade/1`).
   """
 
-  alias TalesForge.CharacterCreation.Parts
+  alias TalesForge.CharacterCreation.{Parts, Sex}
   alias TalesForge.CharacterCreation.Parts.{OldCore, OldSlip, Part}
 
   @doc "`draft` with its parts as this version keeps them."
@@ -19,7 +20,10 @@ defmodule TalesForge.CharacterCreation.Parts.Stored do
   def upgrade(%{parts: parts, conversation: %{} = talk} = draft) do
     {agreed, talk} = Map.pop(talk, :agreed)
     parts = Map.new(parts, fn {key, part} -> {key, Part.from(part)} end)
-    OldSlip.upgrade(%{draft | parts: from_agreed(parts, agreed), conversation: talk})
+
+    %{draft | parts: from_agreed(parts, agreed), conversation: talk}
+    |> OldSlip.upgrade()
+    |> Sex.upgrade()
   end
 
   def upgrade(draft), do: draft

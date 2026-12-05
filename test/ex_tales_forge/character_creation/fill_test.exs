@@ -15,6 +15,7 @@ defmodule TalesForge.CharacterCreation.FillTest do
 
   @core for {key, value} <- [
               {"name", "Senn"},
+              {"sex", "male"},
               {"people", "human"},
               {"class", "warrior"},
               {"origin", "miner"}
@@ -34,7 +35,6 @@ defmodule TalesForge.CharacterCreation.FillTest do
   end
 
   @reply %{
-    "pronouns" => "she/her",
     "appearance" => "Broad, in a grey cloak.",
     "personality" => "Quiet in company.",
     "paragraph" => "Senn came off the west road."
@@ -42,7 +42,7 @@ defmodule TalesForge.CharacterCreation.FillTest do
 
   describe "blanks/1 and needed?/1" do
     test "every fillable part with no part is blank, in page order" do
-      assert Fill.blanks(draft()) == ~w(pronouns look carry paragraph)
+      assert Fill.blanks(draft()) == ~w(look carry paragraph)
       assert Fill.needed?(draft())
     end
 
@@ -50,8 +50,7 @@ defmodule TalesForge.CharacterCreation.FillTest do
       d =
         draft(%{
           "look" => part("A scar.", :player),
-          "carry" => part("Wary.", :gm),
-          "pronouns" => part("he/him", :tweak)
+          "carry" => part("Wary.", :gm)
         })
 
       assert Fill.blanks(d) == ["paragraph"]
@@ -66,7 +65,6 @@ defmodule TalesForge.CharacterCreation.FillTest do
 
       full =
         draft(%{
-          "pronouns" => part("he/him", :player),
           "look" => part("A scar.", :player),
           "carry" => part("Wary.", :gm),
           "paragraph" => part("Story.", :gm)
@@ -76,14 +74,13 @@ defmodule TalesForge.CharacterCreation.FillTest do
     end
 
     test "a declined key or a player clear is not blank, even with no part" do
-      assert Fill.blanks(draft(%{}, %{"look" => ["Bald."]})) == ~w(pronouns carry paragraph)
+      assert Fill.blanks(draft(%{}, %{"look" => ["Bald."]})) == ~w(carry paragraph)
 
       refute Fill.needed?(%{
                draft()
                | declined: %{
                    "look" => ["Bald."],
                    "carry" => ["Wary"],
-                   "pronouns" => ["they/them"],
                    "paragraph" => ["x"]
                  }
              })
@@ -97,7 +94,7 @@ defmodule TalesForge.CharacterCreation.FillTest do
 
       assert "look" in cleared.cleared
       refute Map.has_key?(cleared.parts, "look")
-      assert Fill.blanks(cleared) == ~w(pronouns carry paragraph)
+      assert Fill.blanks(cleared) == ~w(carry paragraph)
     end
 
     test "writing a value removes that key from cleared, so a later clear is a new choice" do
@@ -111,7 +108,7 @@ defmodule TalesForge.CharacterCreation.FillTest do
       assert "look" in cleared.cleared
       written = Declined.put_all(cleared, [{"look", "Tall.", "tall"}], {:player, 3})
       refute "look" in written.cleared
-      assert Fill.blanks(written) == ~w(pronouns carry paragraph)
+      assert Fill.blanks(written) == ~w(carry paragraph)
     end
   end
 
@@ -119,9 +116,8 @@ defmodule TalesForge.CharacterCreation.FillTest do
     test "writes each blank part as the GM's, stamped with the player turn" do
       {filled, keys} = Fill.write(draft(), @reply)
 
-      assert keys == ~w(pronouns look carry paragraph)
+      assert keys == ~w(look carry paragraph)
       assert filled.parts["look"] == part("Broad, in a grey cloak.", :gm)
-      assert filled.parts["pronouns"] == part("she/her", :gm)
       assert Parts.value(filled.parts, "paragraph") == "Senn came off the west road."
       assert filled.declined == %{}
     end
@@ -132,7 +128,7 @@ defmodule TalesForge.CharacterCreation.FillTest do
 
       assert filled.parts["look"] == mine["look"]
       assert filled.parts["carry"] == mine["carry"]
-      assert keys == ~w(pronouns paragraph)
+      assert keys == ~w(paragraph)
     end
 
     test "never replaces a GM part either: only blanks are filled" do
@@ -148,7 +144,7 @@ defmodule TalesForge.CharacterCreation.FillTest do
       {filled, keys} = Fill.write(draft(%{}, declined), @reply)
 
       refute Map.has_key?(filled.parts, "look")
-      assert keys == ~w(pronouns carry paragraph)
+      assert keys == ~w(carry paragraph)
       assert filled.declined == declined
     end
 
@@ -164,9 +160,23 @@ defmodule TalesForge.CharacterCreation.FillTest do
       refute "look" in keys
     end
 
-    test "unusable values are skipped: own pronouns, blanks, wrong types, unknown keys" do
+    test "the fill never sets the sex, even from a reply that holds one" do
+      bare = %{draft() | parts: Map.delete(draft().parts, "sex")}
+
+      {filled, keys} =
+        Fill.write(bare, Map.merge(@reply, %{"sex" => "male", "pronouns" => "she/her"}))
+
+      assert keys == ~w(look carry paragraph)
+      refute Map.has_key?(filled.parts, "sex")
+      refute Map.has_key?(filled.parts, "pronouns")
+      refute "sex" in Fill.keys()
+      # No sex, no Begin: nothing to fill yet.
+      refute Fill.needed?(bare)
+    end
+
+    test "unusable values are skipped: blanks, wrong types, unknown keys" do
       reply = %{
-        "pronouns" => "xe/xem",
+        "pronouns" => "she/her",
         "appearance" => "   ",
         "personality" => 12,
         "paragraph" => "A tale.",
@@ -203,20 +213,19 @@ defmodule TalesForge.CharacterCreation.FillTest do
     test "the request carries the blanks, the declined values and at most the recent turns" do
       request = Fill.request(draft(%{"look" => part("A scar.", :player)}, %{"carry" => ["Wary"]}))
 
-      assert request.blanks == ~w(pronouns paragraph)
+      assert request.blanks == ~w(paragraph)
       assert request.declined == %{"carry" => ["Wary"]}
       assert request.adventure_id == "tin_valley"
       assert length(request.turns) <= 6
     end
 
-    test "the schema asks for the blank parts only, as required strings; pronouns are a chip" do
-      schema = Fill.schema(~w(pronouns carry))
+    test "the schema asks for the blank parts only, as required strings" do
+      schema = Fill.schema(~w(look carry))
 
-      assert schema["required"] == ["pronouns", "personality"]
+      assert schema["required"] == ["appearance", "personality"]
       props = Map.new(schema["properties"].values)
-      assert Map.keys(props) |> Enum.sort() == ["personality", "pronouns"]
+      assert Map.keys(props) |> Enum.sort() == ["appearance", "personality"]
       assert props["personality"] == %{"type" => "string"}
-      assert props["pronouns"]["enum"] == ["he/him", "she/her", "they/them"]
       refute Jason.encode!(schema) =~ "null"
       refute Jason.encode!(schema) =~ "number"
     end

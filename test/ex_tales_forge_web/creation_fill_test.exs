@@ -19,7 +19,7 @@ defmodule TalesForgeWeb.CreationFillTest do
   alias TalesForge.Repo
   alias TalesForge.Schemas.GameSession
 
-  @line "Senn, a human warrior, a miner."
+  @line "Senn, a human man, a warrior, a miner."
 
   setup %{conn: conn}, do: {:ok, conn: log_in_admin(conn)}
 
@@ -35,8 +35,8 @@ defmodule TalesForgeWeb.CreationFillTest do
   defp submit(view, text),
     do: view |> form("#creation-form", %{"line" => text}) |> render_submit()
 
-  # A page whose tale can begin: a name, people, calling and past. Look, carry
-  # and pronouns are blank. `gm` are the scripted GM replies after the first.
+  # A page whose tale can begin: a name, sex, people, calling and past. Look and
+  # carry are blank. `gm` are the scripted GM replies after the first.
   defp ready(conn, gm \\ []) do
     CreationGmStub.install([CreationGmStub.fill() | gm])
     view = talk(conn, "/new/tin_valley")
@@ -78,26 +78,54 @@ defmodule TalesForgeWeb.CreationFillTest do
     render_async(view)
 
     assert_received {:creation_fill_request, request, opts}
-    assert request.blanks == ~w(pronouns look carry)
+    assert request.blanks == ~w(look carry)
     assert opts[:draft_id] == id
 
     refute_redirected(view)
     assert Repo.aggregate(GameSession, :count) == 0
 
-    for key <- ~w(pronouns look carry) do
+    for key <- ~w(look carry) do
       assert %{set_by: :gm} = stored(id).parts[key]
     end
 
     assert Parts.value(stored(id).parts, "look") =~ "grey cloak"
     assert render(view) =~ "GM&#39;s suggestion"
     assert element(view, "#part-look") |> render() =~ "GM&#39;s suggestion"
-    assert note(view) =~ "The GM filled in the pronouns, look and how they carry themselves"
+    assert note(view) =~ "The GM filled in the look and how they carry themselves"
     refute has_element?(view, "#creation-begin[disabled]")
 
     begin_click(view)
     assert "/play/" <> _ = elem(assert_redirect(view), 0)
     assert Repo.aggregate(GameSession, :count) == 1
     assert requests() == 0
+  end
+
+  test "without a sex the tale cannot begin, nothing is filled, and the fill never picks one",
+       %{conn: conn} do
+    CreationGmStub.install([CreationGmStub.fill()])
+    view = talk(conn, "/new/tin_valley")
+    submit(view, "Senn, a human warrior, a miner.")
+    render_async(view)
+    "/new/tin_valley/" <> id = assert_patch(view)
+    FillStub.install([FillStub.reply(%{"sex" => "female"})])
+
+    assert has_element?(view, "#creation-begin[disabled]")
+    assert note(view) =~ "Choose Male or Female under Sex."
+
+    render_click(view, "begin", %{})
+    render_async(view)
+    refute_received {:creation_fill_request, _request, _opts}
+    refute_redirected(view)
+    assert Repo.aggregate(GameSession, :count) == 0
+    refute Map.has_key?(stored(id).parts, "sex")
+
+    view |> element("#part-sex .ms-chip", "Male") |> render_click()
+    begin_click(view)
+    render_async(view)
+
+    assert_received {:creation_fill_request, request, _opts}
+    assert request.blanks == ~w(look carry)
+    assert %{set_by: :player, value: "male"} = stored(id).parts["sex"]
   end
 
   test "while it runs the button is busy and disabled, and a second click starts no second fill",
@@ -140,7 +168,7 @@ defmodule TalesForgeWeb.CreationFillTest do
     render_async(view)
 
     assert_received {:creation_fill_request, request, _opts}
-    assert request.blanks == ~w(pronouns carry)
+    assert request.blanks == ~w(carry)
 
     parts = stored(id).parts
     assert %{set_by: :player, value: "A scar over the left brow."} = parts["look"]
@@ -241,7 +269,7 @@ defmodule TalesForgeWeb.CreationFillTest do
 
     test "a reply with nothing usable begins at once", %{conn: conn} do
       {view, _id} = ready(conn)
-      FillStub.install([%{"pronouns" => "xe/xem", "appearance" => "  ", "extra" => "x"}])
+      FillStub.install([%{"sex" => "female", "appearance" => "  ", "extra" => "x"}])
 
       begin_click(view)
 

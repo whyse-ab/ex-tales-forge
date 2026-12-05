@@ -6,8 +6,9 @@ defmodule TalesForge.CharacterCreation.Edit do
 
   * Text parts are put on one line (line breaks and control characters become
     one space, `Conversation.Prompt.Recent.flat/1`), trimmed and cut: the name
-    and own pronouns at 40, the look and the carry at 300, the story at 1200
+    at 40, the look and the carry at 300, the story at 1200
     characters. The text is the part and its words.
+  * The sex takes `male` or `female` (`TalesForge.CharacterCreation.Sex`), any case.
   * The people, class and origin take a canon id from the adventure's lists
     (`TalesForge.Game.WorldCanon`); the words are its label.
   * Blank text clears the part, so the GM may fill it again (`Parts.put/3`).
@@ -16,7 +17,7 @@ defmodule TalesForge.CharacterCreation.Edit do
   """
 
   alias TalesForge.CharacterCreation.Conversation.Prompt.Recent
-  alias TalesForge.CharacterCreation.{Declined, Draft, Pronouns}
+  alias TalesForge.CharacterCreation.{Declined, Draft, Sex}
   alias TalesForge.Game.WorldCanon
 
   @texts %{"name" => 40, "look" => 300, "carry" => 300, "paragraph" => 1200}
@@ -24,7 +25,7 @@ defmodule TalesForge.CharacterCreation.Edit do
 
   @doc "The keys the player can edit in place."
   @spec keys() :: [String.t()]
-  def keys, do: ["pronouns" | Map.keys(@texts)] ++ Map.keys(@ids)
+  def keys, do: ["sex" | Map.keys(@texts)] ++ Map.keys(@ids)
 
   @doc "`draft` with `key` set to `text` by the player, or why it was not."
   @spec put(Draft.t(), String.t(), String.t()) ::
@@ -41,10 +42,9 @@ defmodule TalesForge.CharacterCreation.Edit do
   defp write(key, "", _adventure),
     do: if(key in keys(), do: {:ok, {key, :clear, nil}}, else: {:error, :unknown_part})
 
-  defp write("pronouns", text, _adventure) do
-    words = String.slice(text, 0, Pronouns.max_length())
-    chip = Enum.find(Pronouns.chips(), &(&1 == String.downcase(words)))
-    {:ok, {"pronouns", chip || words, words}}
+  defp write("sex", text, _adventure) do
+    sex = String.downcase(text)
+    if sex in Sex.all(), do: {:ok, {"sex", sex, sex}}, else: {:error, :unknown_id}
   end
 
   defp write(key, text, adventure) when is_map_key(@ids, key) do

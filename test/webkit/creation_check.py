@@ -288,18 +288,50 @@ FILL = """
     note: note && note.innerText.replace(/\\s+/g, ' ').trim(),
     hit: t && (t === begin || begin.contains(t)) ? 'ok' : 'covered',
     height: Math.round(r.height), page_w: document.documentElement.scrollWidth,
-    look: part('part-look'), carry: part('part-carry'), pronouns: part('part-pronouns'),
+    look: part('part-look'), carry: part('part-carry'),
     look_value: (q('part-look-value') || {}).innerText, url: location.pathname,
   };
 }
 """
 
-def ready(p, browser, device):
-    # A page whose tale can begin: a name (the GM), a people, calling and past (the line).
+SEX = """
+() => {
+  const q = (s) => document.querySelector(s);
+  const box = (n) => { const r = n.getBoundingClientRect(); return {text: n.innerText.trim(), h: Math.round(r.height), w: Math.round(r.width)}; };
+  const begin = q('#creation-begin');
+  return {
+    chips: [...document.querySelectorAll('#part-sex .ms-chip')].map(box),
+    note: (q('#creation-begin-note') || {}).innerText, disabled: begin.disabled,
+    value: (q('#part-sex-value') || {}).innerText, heading: (q('#part-carry .ms-part-label') || {}).innerText,
+    page_w: document.documentElement.scrollWidth,
+  };
+}
+"""
+
+def ready(p, browser, device, name=None):
+    # A page whose tale can begin: a name (the GM), a people, calling and past
+    # (the line), and a sex (a chip: this line says none). With a `name`, the
+    # sex chips and the Begin hint are checked and shot before the tap.
     ctx, page = start(p, browser, device)
     wait_gm(page, say(page, "Hello there."))
     wait_gm(page, say(page, "I am Kit Vale, a human thief, once a miner."))
+    page.wait_for_function("document.getElementById('creation-begin-note').innerText.includes('Male or Female')", timeout=5000)
+    page.evaluate("document.getElementById('part-sex').scrollIntoView({block: 'center'})")
+    time.sleep(0.4)
+    if name:
+        r = page.evaluate(SEX); report[f"{name}-sex-needed"] = r; shot(page, f"{name}-sex-needed")
+        check(f"{name} sex chips are Male and Female", [c["text"] for c in r["chips"]] == ["Male", "Female"], r["chips"])
+        check(f"{name} sex chips 44px", all(c["h"] >= 44 for c in r["chips"]), r["chips"])
+        check(f"{name} Begin is disabled and the hint points at the chips", r["disabled"] and "Choose Male or Female under Sex." in (r["note"] or "") and "a sex" in r["note"], r["note"])
+        check(f"{name} sex heading is they while unset", r["heading"] == "How they carry themselves", r["heading"])
+    tap(page, '#part-sex .ms-chip[phx-value-text="male"]')
     page.wait_for_function("!document.getElementById('creation-begin').disabled", timeout=5000)
+    time.sleep(0.4)
+    if name:
+        r = page.evaluate(SEX); report[f"{name}-sex-set"] = r; shot(page, f"{name}-sex-set")
+        check(f"{name} sex is Male, its chips gone, heading he", r["value"] == "Male" and r["chips"] == [] and r["heading"] == "How he carries himself", r)
+        check(f"{name} sex no sideways scroll", r["page_w"] <= page.viewport_size["width"], r["page_w"])
+        check(f"{name} Begin is enabled once the sex is set", not r["disabled"] and "Only this ends it" in (r["note"] or ""), r["note"])
     return ctx, page
 
 def fill(p, browser, device, name):
@@ -308,7 +340,7 @@ def fill(p, browser, device, name):
     # defaults and says so; the next click begins.
     if os.path.exists(FILLFAIL):
         os.remove(FILLFAIL)
-    ctx, page = ready(p, browser, device)
+    ctx, page = ready(p, browser, device, name)
     page.click("#creation-begin")
     page.wait_for_selector("#creation-begin[aria-busy=true]", timeout=5000)
     r = page.evaluate(FILL); report[f"{name}-fill-busy"] = r; shot(page, f"{name}-fill-busy")
@@ -322,8 +354,7 @@ def fill(p, browser, device, name):
     r = page.evaluate(FILL); report[f"{name}-fill-parts"] = r; shot(page, f"{name}-fill-parts")
     check(f"{name} look is the GM's", "GM's suggestion" in (r["look"] or "") and "coat patched" in (r["look"] or ""), r["look"])
     check(f"{name} carry is the GM's", "GM's suggestion" in (r["carry"] or ""), r["carry"])
-    check(f"{name} pronouns are the GM's", "GM's suggestion" in (r["pronouns"] or "") and "they/them" in (r["pronouns"] or ""), r["pronouns"])
-    check(f"{name} fill note", "The GM filled in the pronouns, look and how they carry themselves" in (r["note"] or ""), r["note"])
+    check(f"{name} fill note", "The GM filled in the look and how they carry themselves" in (r["note"] or ""), r["note"])
     check(f"{name} button free again", not r["disabled"] and r["label"] == "Begin the tale", r)
     check(f"{name} fill no sideways scroll", r["page_w"] <= page.viewport_size["width"], r["page_w"])
     ctx.close()

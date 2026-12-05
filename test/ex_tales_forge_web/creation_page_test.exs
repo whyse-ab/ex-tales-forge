@@ -1,7 +1,7 @@
 defmodule TalesForgeWeb.CreationPageTest do
   @moduledoc """
   The creation page of direction A at `/new/:adventure`: in-place edits,
-  pronoun chips and "Write my own", Begin always shown, and the phone
+  the Male and Female chips, Begin always shown, and the phone
   (390x844) and laptop (1280) structure the CSS contract in
   `TalesForgeWeb.ManuscriptCssTest` lays out. No model is called.
   """
@@ -82,6 +82,10 @@ defmodule TalesForgeWeb.CreationPageTest do
       assert has_element?(view, "#creation-begin-note", "Still needed")
 
       say(view, "I am Senn, a human warrior miner.")
+      assert has_element?(view, "#creation-begin[disabled]")
+      assert has_element?(view, "#creation-begin-note", "Still needed: a sex.")
+
+      view |> element("#part-sex .ms-chip", "Male") |> render_click()
       assert has_element?(view, "#creation-begin:not([disabled])")
       assert has_element?(view, "#creation-begin-note", "Only this ends it.")
     end
@@ -217,6 +221,7 @@ defmodule TalesForgeWeb.CreationPageTest do
       view |> element("#part-class-chip-none") |> render_click()
       view |> element("#part-origin-chip-miner") |> render_click()
       edit(view, "part-name", "Brin")
+      view |> element("#part-sex .ms-chip", "Female") |> render_click()
 
       assert has_element?(view, "#part-people-value", "Dwarf")
       assert has_element?(view, "#part-class-value", "No class")
@@ -271,34 +276,68 @@ defmodule TalesForgeWeb.CreationPageTest do
     end
   end
 
-  describe "pronouns" do
-    test "a chip sets them, the heading follows, and Begin keeps them", %{conn: conn} do
+  describe "sex" do
+    test "Begin waits for it, the hint points at the chips, a chip sets it and the heading follows",
+         %{conn: conn} do
       CreationGmStub.install([CreationGmStub.fill(%{"personality" => "Wary."})])
       view = talk(conn)
 
       assert has_element?(view, "#part-carry", "How they carry themselves")
-      assert has_element?(view, "#part-pronouns-change", "Write my own")
-
-      view |> element("#part-pronouns .ms-chip", "she/her") |> render_click()
-      assert has_element?(view, "#part-pronouns-value", "she/her")
-      assert has_element?(view, "#part-carry", "How she carries herself")
-      refute has_element?(view, "#part-pronouns .ms-chip")
-      assert has_element?(view, "#part-pronouns-change", "Change")
+      assert has_element?(view, "#part-sex-value", "Not yet set")
+      assert has_element?(view, "#part-sex .ms-chip", "Male")
+      assert has_element?(view, "#part-sex .ms-chip", "Female")
+      refute has_element?(view, "#part-sex .ms-chip", "they/them")
 
       say(view, "I am Senn, a human warrior miner.")
+      assert_patch(view)
+      assert has_element?(view, "#creation-begin[disabled]")
+      assert has_element?(view, "#creation-begin-note", "Still needed: a sex.")
+      assert has_element?(view, "#creation-begin-note", "Choose Male or Female under Sex.")
+
+      view |> element("#part-sex .ms-chip", "Female") |> render_click()
+      assert has_element?(view, "#part-sex-value", "Female")
+      assert has_element?(view, "#part-carry", "How she carries herself")
+      refute has_element?(view, "#part-sex .ms-chip")
+      assert has_element?(view, "#part-sex-change", "Change")
+      refute has_element?(view, "#creation-begin[disabled]")
+
       view |> element("#creation-begin") |> render_click()
-      {"/play/" <> id, _flash} = assert_redirect(view)
+      {"/play/" <> id, _flash} = assert_redirect(view, 1000)
 
       character = Repo.get_by!(GameCharacter, game_session_id: id, controller: "player")
-      assert character.definition["pronouns"] == "she/her"
+      assert character.definition["sex"] == "female"
+      refute Map.has_key?(character.definition, "pronouns")
       assert character.definition["personality"] == "Wary."
     end
 
-    test "Write my own takes the player's words", %{conn: conn} do
+    test "a self-description in a line sets it; a bare he does not", %{conn: conn} do
+      CreationGmStub.install([CreationGmStub.fill(), CreationGmStub.fill()])
       view = talk(conn)
-      edit(view, "part-pronouns", "xe/xem")
-      assert has_element?(view, "#part-pronouns-value", "xe/xem")
-      assert has_element?(view, "#part-carry", "How they carry themselves")
+      say(view, "He is Senn, a human warrior miner.")
+      refute has_element?(view, "#part-sex-by")
+      assert has_element?(view, "#creation-begin-note", "Choose Male or Female under Sex.")
+
+      say(view, "I'm a young man.")
+      assert has_element?(view, "#part-sex-value", "Male")
+      assert has_element?(view, "#part-sex-by", "your words")
+      assert has_element?(view, "#part-carry", "How he carries himself")
+      refute has_element?(view, "#creation-begin[disabled]")
+    end
+
+    test "Change offers male, female and not set; not set clears it and blocks Begin", %{
+      conn: conn
+    } do
+      view = talk(conn)
+      say(view, "I am Senn, a human woman, a warrior and a miner.")
+      assert has_element?(view, "#part-sex-value", "Female")
+
+      edit(view, "part-sex", "male")
+      assert has_element?(view, "#part-sex-value", "Male")
+
+      edit(view, "part-sex", "")
+      assert has_element?(view, "#part-sex-value", "Not yet set")
+      assert has_element?(view, "#creation-begin[disabled]")
+      assert has_element?(view, "#creation-begin-note", "Choose Male or Female under Sex.")
     end
   end
 end

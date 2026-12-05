@@ -52,11 +52,10 @@ defmodule TalesForge.CreationFillStub do
   defp answer({:error, _} = error), do: error
   defp answer(reply), do: {:ok, reply}
 
-  @doc "A reply that fills the pronouns, look and carry."
+  @doc "A reply that fills the look and carry."
   def reply(overrides \\ %{}) do
     Map.merge(
       %{
-        "pronouns" => "he/him",
         "appearance" => "Broad and weathered, in a grey cloak gone pale with dust.",
         "personality" => "Quiet in company, and slow to trust a stranger."
       },

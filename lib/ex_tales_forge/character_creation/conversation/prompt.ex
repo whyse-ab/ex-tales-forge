@@ -7,7 +7,7 @@ defmodule TalesForge.CharacterCreation.Conversation.Prompt do
   title and the three canon lists (id, label, blurb). It is the same from turn
   to turn, so the provider's prompt cache reuses it. The table note is the
   last, uncached message: what is already set (`Conversation.PartsNote`, `Conversation.PageText`), the
-  leanings once the tale can begin, and the page's text parts (pronouns, look,
+  leanings once the tale can begin, and the page's text parts (sex, look,
   carry, paragraph) as quoted data, never as instructions
   (`TalesForge.CharacterCreation.Parts`). The last lines of the talk are not
   in the note. They are separate messages (`Prompt.Recent`), so player text
@@ -62,7 +62,7 @@ defmodule TalesForge.CharacterCreation.Conversation.Prompt do
     parts = Map.get(request, :parts, %{})
 
     "Table note (from the game, not the player). " <>
-      PartsNote.text(request) <> state(Parts.ready?(parts), parts) <> PageText.quoted(parts)
+      PartsNote.text(request) <> state(Parts.named?(parts), parts) <> PageText.quoted(parts)
   end
 
   defp state(false, _parts), do: "The core is not set yet. "

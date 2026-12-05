@@ -47,7 +47,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
     assert has_element?(view, "#creation-begin-note", "Still needed")
 
     # 3. The stub asks one question; then the proposal fills the page.
-    say(view, "I am Senn, a dwarf warrior who was a miner.")
+    say(view, "I am Senn, a dwarf man, a warrior who was a miner.")
     assert has_element?(view, ~s([data-ms-role="gm"]), "What name are you known by")
     assert has_element?(view, "#creation-begin[disabled]")
 
@@ -113,7 +113,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
 
     {:ok, view, _html} = live(conn, "/new/tin_valley")
     view |> element("#creation-prologue button") |> render_click()
-    say(view, "An elven ranger, once a hunter. Senn.")
+    say(view, "An elven male ranger, once a hunter. Senn.")
 
     "/play/" <> id = begin_tale(view)
     character = Repo.get_by!(GameCharacter, game_session_id: id, controller: "player")
@@ -135,7 +135,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
     assert has_element?(
              view,
              "#creation-begin-note",
-             "Still needed: a name, a people, a calling and a past."
+             "Still needed: a name, a sex, a people, a calling and a past. Choose Male or Female under Sex."
            )
 
     render_hook(view, "begin", %{})
@@ -148,7 +148,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
   } do
     {:ok, view, _html} = live(conn, "/new/tin_valley")
     view |> element("#creation-prologue button") |> render_click()
-    say(view, "I am Senn, a human warrior.")
+    say(view, "I am Senn, a human man, a warrior.")
     say(view, "A scholar.")
 
     view |> element("#creation-begin") |> render_click()
@@ -156,12 +156,37 @@ defmodule TalesForgeWeb.CreationFlowTest do
     assert Repo.aggregate(GameSession, :count) == 1
   end
 
+  test "a character made before the sex part, with they/them, still loads and plays", %{
+    conn: conn
+  } do
+    CreationGmStub.install([CreationGmStub.fill()])
+    {:ok, view, _html} = live(conn, "/new/tin_valley")
+    view |> element("#creation-prologue button") |> render_click()
+    say(view, "I am Senn, a human man, a warrior, a miner.")
+    "/play/" <> id = path = begin_tale(view)
+
+    character = Repo.get_by!(GameCharacter, game_session_id: id, controller: "player")
+    assert character.definition["sex"] == "male"
+
+    legacy = character.definition |> Map.delete("sex") |> Map.put("pronouns", "they/them")
+    character |> Ecto.Changeset.change(definition: legacy) |> Repo.update!()
+
+    reloaded = Repo.get!(GameCharacter, character.id)
+    assert TalesForge.CharacterCreation.Sex.of_definition(reloaded.definition) == nil
+
+    {:ok, play, html} = live(conn, path)
+    assert html =~ "Senn"
+    play |> form("#action-form", %{message: "I look around the inn."}) |> render_submit()
+    render(play)
+    assert has_element?(play, "[id$='-player']", "I look around the inn.")
+  end
+
   test "Begin on a page that is behind makes no session: the row is the other window's, and the page shows it",
        %{conn: conn} do
     CreationGmStub.install([CreationGmStub.fill()])
     {:ok, old, _html} = live(conn, "/new/tin_valley")
     old |> element("#creation-prologue button") |> render_click()
-    say(old, "I am Senn, a human warrior miner.")
+    say(old, "I am Senn, a human man, a warrior miner.")
     id = Path.basename(assert_patch(old))
 
     {:ok, new, _html} = live(conn, "/new/tin_valley/#{id}")
@@ -190,7 +215,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
 
     {:ok, view, _html} = live(conn, "/new/tin_valley")
     view |> element("#creation-prologue button") |> render_click()
-    say(view, "I am Senn, a human warrior, a miner.")
+    say(view, "I am Senn, a human man, a warrior, a miner.")
     begun = Path.basename(assert_patch(view))
 
     view |> element("#creation-begin") |> render_click()
@@ -264,7 +289,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
       {:ok, view, _html} = live(conn, "/new/tin_valley")
       view |> element("#creation-prologue button") |> render_click()
 
-      say(view, "I am Senn, a human warrior miner.")
+      say(view, "I am Senn, a human man, a warrior miner.")
       assert has_element?(view, "#part-story-value", "Senn came off the west road")
       assert has_element?(view, "#creation-begin:not([disabled])")
       assert has_element?(view, ~s(#part-look-value[data-empty="true"]))
@@ -304,7 +329,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
       CreationGmStub.install([CreationGmStub.fill()])
       {:ok, view, _html} = live(conn, "/new/tin_valley")
       view |> element("#creation-prologue button") |> render_click()
-      say(view, "I am Senn, a human warrior miner.")
+      say(view, "I am Senn, a human man, a warrior miner.")
 
       "/play/" <> id = begin_tale(view)
       character = Repo.get_by!(GameCharacter, game_session_id: id, controller: "player")
@@ -320,7 +345,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
 
       {:ok, view, _html} = live(conn, "/new/tin_valley")
       view |> element("#creation-prologue button") |> render_click()
-      say(view, "I am Senn, a human warrior miner.")
+      say(view, "I am Senn, a human man, a warrior miner.")
       assert has_element?(view, "#creation-begin")
 
       # Twenty-three more lines, then a 25th, all after the core is set.
@@ -351,7 +376,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
 
       {:ok, view, _html} = live(conn, "/new/tin_valley")
       view |> element("#creation-prologue button") |> render_click()
-      say(view, "I am Senn, a human warrior miner.")
+      say(view, "I am Senn, a human man, a warrior miner.")
       assert has_element?(view, "#creation-begin")
       assert has_element?(view, "#part-name", "Senn")
 
@@ -391,7 +416,10 @@ defmodule TalesForgeWeb.CreationFlowTest do
       assert has_element?(view, "#sheet-ocean-openness .ms-scale-empty", "—")
       refute has_element?(view, ".ms-scale-marker")
 
-      say(view, "I am Senn, a strong human warrior miner, no scholar, curious about everything.")
+      say(
+        view,
+        "I am Senn, a strong human man, a warrior miner, no scholar, curious about everything."
+      )
 
       {_id, draft} = CharacterDrafts.latest("tf-tester", "tin_valley")
       sheet = TalesForge.CharacterCreation.LiveSheet.sheet(draft)
@@ -417,7 +445,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
       {:ok, view, _html} = live(conn, "/new/tin_valley")
       view |> element("#creation-prologue button") |> render_click()
 
-      say(view, "I am Senn, a wise human warrior miner.")
+      say(view, "I am Senn, a wise human man, a warrior miner.")
       wise = shown_stats(view)["WIS"]
 
       say(view, "On second thought, rather foolish.")
@@ -436,7 +464,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
 
       {:ok, view, _html} = live(conn, "/new/tin_valley")
       view |> element("#creation-prologue button") |> render_click()
-      say(view, "I am Senn, a quiet, careful human warrior miner.")
+      say(view, "I am Senn, a quiet, careful human man, a warrior miner.")
 
       carriage = view |> element("#sheet-carriage") |> render()
 
@@ -500,7 +528,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
       CreationGmStub.install(replies)
       {:ok, view, _html} = live(conn, "/new/tin_valley")
       view |> element("#creation-prologue button") |> render_click()
-      say(view, "I am Senn, a human warrior miner.")
+      say(view, "I am Senn, a human man, a warrior miner.")
       view
     end
 

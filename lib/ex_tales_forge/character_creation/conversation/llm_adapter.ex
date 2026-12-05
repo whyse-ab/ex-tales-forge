@@ -25,7 +25,7 @@ defmodule TalesForge.CharacterCreation.Conversation.LLMAdapter do
   @behaviour TalesForge.CharacterCreation.Conversation.Adapter
 
   alias TalesForge.CharacterCreation.Conversation.{Prompt, StubAdapter}
-  alias TalesForge.CharacterCreation.{Leanings, Pronouns}
+  alias TalesForge.CharacterCreation.Leanings
   alias TalesForge.LLM
 
   @impl true
@@ -49,7 +49,6 @@ defmodule TalesForge.CharacterCreation.Conversation.LLMAdapter do
       [
         {"say", %{"type" => "string"}},
         {"name", text},
-        {"pronouns", %{"type" => ["string", "null"], "enum" => Pronouns.chips() ++ [nil]}},
         {"paragraph", text},
         {"appearance", text},
         {"personality", text}
