@@ -122,7 +122,7 @@ Ideas we may pick up later, not yet decided, live in [Future ideas](future-ideas
 
 ## 2026-10-14: Switch to D100 percentage system
 
-- **Decision (hawkan.fredriksson@gmail.com, 2026-10-14, on the idea board):** build it. System change from D20-system to D100-system so we work in percentage, applicable for all skills
+- **Decision (Håkan, 2026-10-14, on the idea board):** build it. System change from D20-system to D100-system so we work in percentage, applicable for all skills
 - **Why:** **Problem.** The game uses a d20 system today. Players must convert a skill to odds in their head. Håkan wants percentages that players can read at once.
 
 **Goal.** All skill rolls use d100. A skill level is the percent chance of success. The change covers game rules, code and player text.
@@ -484,7 +484,7 @@ If we delete the baseline variant with this change:
 
 ## 2026-10-13: World building
 
-- **Decision (hawkan.fredriksson@gmail.com, 2026-10-13, on the idea board):** build it. We need to create some world building tool. How we create a world, what should be created, what should automatically be added. How we extend the world later on.
+- **Decision (Håkan, 2026-10-13, on the idea board):** build it. We need to create some world building tool. How we create a world, what should be created, what should automatically be added. How we extend the world later on.
 - **Why:** **Problem.** Founders cannot create or extend a world today. A world lives in an adventure pack in `priv/adventures/<id>`. Founders must edit the pack files by hand.
 
 **Goal.** Founders create a world in a World building menu with a clear path. The game checks new content against the world. Founders decide which session facts become canon.
@@ -642,7 +642,7 @@ Recommended order: 1, 2, 3, 4, 5. Cards 1 and 2 are the base for the other cards
 
 ## 2026-10-10: In game, scroll so the last text is visible
 
-- **Decision (hawkan.fredriksson@gmail.com, 2026-10-10, on the idea board):** build it. When I play the game now, I write what I want to do, and GM answer but I need to scroll manually to read the text. It should always scroll automatically and show the latest text. If I want to read older text I have to scroll back manually instead. Autoscroll forward when a new text appear.
+- **Decision (Håkan, 2026-10-10, on the idea board):** build it. When I play the game now, I write what I want to do, and GM answer but I need to scroll manually to read the text. It should always scroll automatically and show the latest text. If I want to read older text I have to scroll back manually instead. Autoscroll forward when a new text appear.
 - **Why:** Good catch, Håkan. Today the Story panel stays where it is when the GM answers, so you have to scroll down yourself. The fix is a small browser hook on the Story panel: when a new GM text or your own action appears, the panel scrolls to the bottom. If you have scrolled up to read older text, it stays where you are and shows a small "New text ↓" button instead, so reading back is never interrupted. The same applies when the GM is thinking and when a scene loads. This touches only the play page (the Story panel and one small JavaScript hook), with a test for the hook behaviour. No game logic and no AI calls change. Verdict: feasible. Rough cost: S.
 - **Link:** [the card on the idea board](https://tales-forge.fly.dev/team#idea-6d08cf7e-43ad-42d9-a050-c6ba1a10a3e8)
 

@@ -55,7 +55,7 @@ Risk: what happens if Fredrik's account is lost, locked or he leaves.
 | 16 | Admin access in app | `ADMIN_EMAILS` Fly secret (values not read). No hardcoded personal emails found in `config/` or `.github/` (only comments "Fredrik's OK", test fixtures with `fpahlen`). | Env list | Low. | Use `ADMIN_GITHUB_TEAM` only, or a company alias. | S | 7 | V |
 | 17 | Bot token files on box | `/home/box/.config/tales-forge/`: `board-bot-token`, `case-board-token`, `gentry-qa-token`, `github-webhook-secret`, `product-app-api-token`. Also `/home/box/.config/basecamp/credentials.json` (delete when Basecamp is cancelled). | Files on box, which runs under Fredrik's Grok Bot account | Medium. | Vault; box reads from vault. | S | 7 | V |
 | 18 | Grok Bot itself | The box, bots and connectors run under Fredrik's Grok Bot account. | Login + billing | High. All bots stop if his account stops. | Company Grok Bot account (if possible), `bots@` login, company card. | M | 9 | V (stated) |
-| 19 | Google Drive / Calendar | Connectors use `fredrik.pahlen@gmail.com`. | Personal Google login | Medium. Company files in a private Drive. | Google Workspace on `whyse.se`, shared drive. | M | 9 | V (connector names) |
+| 19 | Google Drive / Calendar | Connectors use a personal Google account. | Personal Google login | Medium. Company files in a private Drive. | Google Workspace on `whyse.se`, shared drive. | M | 9 | V (connector names) |
 | 20 | Web push | `WEB_PUSH_VAPID_PRIVATE_KEY`, `WEB_PUSH_VAPID_PUBLIC_KEY`. | Self-made keys (not personal) | Low. | Vault. Do not rotate (breaks subscriptions). | S | 7 | V |
 | 21 | Basecamp | Credentials on box. | Login owner (A: Fredrik) | None after cancel. | Cancel Basecamp, no migration. | S | 9 | A |
 | 22 | Billing in general | Fredrik pays with Fredrik's private card and claims utlägg. Code lists costs "from Fredrik" (5 seats x $4, SEK 2,318.75/yr, SEK 400/yr, ~$225/month). | Private card | Medium. Cash and bookkeeping risk. | Company card on every vendor. | S each | 10 | V (config) |
@@ -462,7 +462,7 @@ Notification settings (stop bot mail to Fredrik, until revoke is done):
 ### 6.18 Grok Bot and Google connectors (inventory #18, #19)
 
 - Who: Fredrik only.
-- What stays personal for now: the Grok Bot account, the box, and the Google Drive/Calendar connectors on `fredrik.pahlen@gmail.com`. They are his logins.
+- What stays personal for now: the Grok Bot account, the box, and the Google Drive/Calendar connectors on a personal Google account. They are his logins.
 
 1. Ask Grok Bot support if a company/team account is possible. (Check in UI)
 2. If yes: create it on `bots@whyse.se` with the company card.
