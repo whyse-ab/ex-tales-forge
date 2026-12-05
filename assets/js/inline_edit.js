@@ -4,7 +4,9 @@
 // change is a cancel, so a blur never turns a GM value into the player's.
 // The cross is marked on pointerdown, before the field loses focus, so the
 // blur it causes does not save. The focus goes into the field when it opens
-// and back to the value when it closes.
+// and back to the value when it closes. When the soft keyboard opens (the
+// visual viewport shrinks) the open field is scrolled into view again, clear
+// of the sticky dock (scroll-margin in creation_page.css).
 const FIELD = "[data-edit-field]"
 
 export const InlineEdit = {
@@ -26,6 +28,14 @@ export const InlineEdit = {
     this.el.addEventListener("pointerdown", (e) => {
       if (e.target.closest?.("[data-edit-cancel]")) this.done = true
     })
+    this.onResize = () => {
+      const field = this.el.querySelector(FIELD)
+      if (field && document.activeElement === field) field.scrollIntoView({block: "nearest"})
+    }
+    window.visualViewport?.addEventListener("resize", this.onResize)
+  },
+  destroyed() {
+    window.visualViewport?.removeEventListener("resize", this.onResize)
   },
   finish(field, save) {
     if (this.done) return

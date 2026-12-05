@@ -472,7 +472,7 @@ EDIT = """
     value: part.querySelector('.ms-part-value').innerText.trim(),
     open_hidden: open && open.hidden, open_h: open && !open.hidden ? box(open).h : null,
     pencil_w: pencil && Math.round(pencil.getBoundingClientRect().width),
-    by: by && by.innerText.replace(/\s+/g, ' ').trim(), by_px: by && parseFloat(getComputedStyle(by).fontSize),
+    by: by && by.innerText.replace(/\\s+/g, ' ').trim(), by_px: by && parseFloat(getComputedStyle(by).fontSize),
     by_italic: by && getComputedStyle(by).fontStyle, by_muted: by && accent && getComputedStyle(by).color !== getComputedStyle(accent).color,
     described: open && open.getAttribute('aria-describedby'), data_by: part.dataset.by,
     focus: document.activeElement && document.activeElement.id, foot_top: foot && Math.round(foot.getBoundingClientRect().top),
@@ -500,7 +500,7 @@ def inline_edit(p, browser, device, name):
         time.sleep(0.2)
 
     r = page.evaluate(EDIT, "part-name"); report[f"{name}-edit-quote"] = r
-    check(f"{name} quote has no label", bool(r["quote"]) and "In your words" not in r["quote"] and "Kit Vale" in r["quote"], r["quote"])
+    check(f"{name} quote has no label", bool(r["quote"]) and "In your words" not in r["quote"] and "Hello there" in r["quote"], r["quote"])
     check(f"{name} no stamp on the player's values", r["player_stamps"] == 0, r["player_stamps"])
     check(f"{name} the value row is a 44px control with a pencil", r["open_h"] and r["open_h"] >= 44 and r["pencil_w"] and r["pencil_w"] > 0, [r["open_h"], r["pencil_w"]])
 
@@ -517,7 +517,7 @@ def inline_edit(p, browser, device, name):
 
     # A blur with no change cancels: the GM's value stays the GM's.
     press("#part-look-edit")
-    page.wait_for_selector("#part-look-form textarea", timeout=5000)
+    page.wait_for_selector("#part-look-form [data-edit-field]", timeout=5000)
     r = page.evaluate(EDIT, "part-look"); report[f"{name}-edit-look-open"] = r; shot(page, f"{name}-edit-look-open")
     check(f"{name} look field is focused", r["field_focused"], r["focus"])
     check(f"{name} look field is 16px or more and 44px tall", r["field"]["font"] >= 16 and r["field"]["h"] >= 44, r["field"])
@@ -531,7 +531,7 @@ def inline_edit(p, browser, device, name):
     # The name, in edit: the field, the cross, no button row.
     at("#part-name")
     press("#part-name-edit")
-    page.wait_for_selector("#part-name-form input", timeout=5000)
+    page.wait_for_selector("#part-name-form [data-edit-field]", timeout=5000)
     page.fill("#part-name-form input[name=text]", "Brin Vale")
     time.sleep(0.3)
     r = page.evaluate(EDIT, "part-name"); report[f"{name}-edit-name-open"] = r; shot(page, f"{name}-edit-name-open")
@@ -549,7 +549,7 @@ def inline_edit(p, browser, device, name):
 
     # The cross cancels, and the blur it causes does not save.
     press("#part-name-edit")
-    page.wait_for_selector("#part-name-form input", timeout=5000)
+    page.wait_for_selector("#part-name-form [data-edit-field]", timeout=5000)
     page.fill("#part-name-form input[name=text]", "Not Saved")
     press("#part-name-cancel")
     gone("part-name")
@@ -558,7 +558,7 @@ def inline_edit(p, browser, device, name):
 
     # Enter saves: the value is the player's, with no stamp, and the old one is struck.
     press("#part-name-edit")
-    page.wait_for_selector("#part-name-form input", timeout=5000)
+    page.wait_for_selector("#part-name-form [data-edit-field]", timeout=5000)
     page.fill("#part-name-form input[name=text]", "Brin Vale")
     page.keyboard.press("Enter")
     gone("part-name")
@@ -570,7 +570,7 @@ def inline_edit(p, browser, device, name):
     # A blur with a change saves.
     at("#part-look")
     press("#part-look-edit")
-    page.wait_for_selector("#part-look-form textarea", timeout=5000)
+    page.wait_for_selector("#part-look-form [data-edit-field]", timeout=5000)
     page.fill("#part-look-form textarea", "A scar over the left brow.")
     page.evaluate("document.activeElement.blur()")
     gone("part-look")
@@ -583,10 +583,9 @@ def inline_edit(p, browser, device, name):
         # viewport bottom and the field is not under it.
         at("#part-story")
         press("#part-story-edit")
-        page.wait_for_selector("#part-story-form textarea", timeout=5000)
+        page.wait_for_selector("#part-story-form [data-edit-field]", timeout=5000)
         page.set_viewport_size({"width": 390, "height": 844 - 336})
         page.evaluate("window.__openKeyboard(336)")
-        page.locator("#part-story-form textarea").scroll_into_view_if_needed()
         time.sleep(0.4)
         r = page.evaluate(EDIT, "part-story"); k = page.evaluate(PROBE)
         report["phone-edit-keyboard"] = {**r, "probe": k}; shot(page, "phone-edit-keyboard")

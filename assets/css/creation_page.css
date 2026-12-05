@@ -342,6 +342,8 @@
 }
 
 .ui-manuscript .ms-edit-field :is(input, textarea) {
+  /* Room for the sticky dock, so a field that opens is scrolled clear of it. */
+  scroll-margin: 1rem 0 11rem;
   width: 100%;
   min-height: var(--ms-tap);
   padding: 0.4rem 0.5rem;

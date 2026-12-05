@@ -13,6 +13,14 @@ Ideas we may pick up later, not yet decided, live in [Future ideas](future-ideas
 
 **Moved 2026-10-15.** This log was `docs/decisions.md` in `whyse-ab/tales-forge-docs` (now retired; the git history came with the move). The Workflow entries (idea board, team page, chat, inbox, Workflow split) moved to `docs/decision-history.md` in [whyse-ab/workflow](https://github.com/whyse-ab/workflow/blob/main/docs/decision-history.md). New Tales Forge decisions come here: the board writes each entry to this file (Tales Forge client file, `decision_log`).
 
+## 2026-12-05: The character sheet: points left, edit in place, only the GM's values are marked
+
+- **Decision (Fredrik, 2026-12-05, through Case):** the creation page follows Slick's sheet proposal. The six stats and the personality scales are sliders. The six stats show "points left". A player spends the 75 points one stat at a time and can leave points unspent. A step does not take a point from another stat. The text parts are edited in place: a tap on the value opens the field, Enter or a blur saves, Escape or the cross cancels, and there is no Save or Cancel row. Only a value that the GM set has a mark, a quiet "GM's suggestion". The player's own values have no mark. The first line of the player stays under the name as a quote, with no label.
+- **Why:** give-and-take changes other stats without telling the player. A row of buttons under each part made the page long and loud on a phone. A "your words" mark on every part told the player what they already knew.
+- **What does not change:** the 75-point rule and the stat range (`priv/characters/creation.json`), the compare-and-set saves, the struck-through old value and the gold wash for a new value.
+- **Not built:** reason lines under each stat. The mock had example lines, and they are not data. A later change can add real ones.
+- **Details:** [the sheet proposal](ui-suggestions/2026-12-05-chargen-sliders/proposal.md) and [the tech note](character-creation-v2-tech-note.md).
+
 ## 2026-12-05: X sign-in asks for no email; admission is allow-list plus waitlist only
 
 - **Decision (Fredrik, 2026-12-05 16:23 Europe/Stockholm, through Case):** X sign-in asks for no email. The scopes are `tweet.read` and `users.read`. Admission is the `player_admit_rules` allow-list (X user id) plus waitlist approval only. The email-domain auto-admit path is removed.

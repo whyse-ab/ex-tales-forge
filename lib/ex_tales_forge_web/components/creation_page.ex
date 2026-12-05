@@ -88,7 +88,15 @@ defmodule TalesForgeWeb.CreationPage do
         turn={@turn}
       >
         <:edit>
-          <input type="text" name="text" maxlength="40" value={@edit_text || @name} aria-label="Name" enterkeyhint="done" data-edit-field />
+          <input
+            type="text"
+            name="text"
+            maxlength="40"
+            value={@edit_text || @name}
+            aria-label="Name"
+            enterkeyhint="done"
+            data-edit-field
+          />
         </:edit>
       </Part.part>
 
@@ -161,7 +169,14 @@ defmodule TalesForgeWeb.CreationPage do
         turn={@turn}
       >
         <:edit>
-          <textarea name="text" maxlength="300" rows="3" aria-label="Look" enterkeyhint="done" data-edit-field>{@edit_text || Parts.value(@parts, "look")}</textarea>
+          <textarea
+            name="text"
+            maxlength="300"
+            rows="3"
+            aria-label="Look"
+            enterkeyhint="done"
+            data-edit-field
+          >{@edit_text || Parts.value(@parts, "look")}</textarea>
         </:edit>
       </Part.part>
 
@@ -177,7 +192,14 @@ defmodule TalesForgeWeb.CreationPage do
         turn={@turn}
       >
         <:edit>
-          <textarea name="text" maxlength="1200" rows="5" aria-label="Story" enterkeyhint="done" data-edit-field>{@edit_text || Parts.value(@parts, "paragraph")}</textarea>
+          <textarea
+            name="text"
+            maxlength="1200"
+            rows="5"
+            aria-label="Story"
+            enterkeyhint="done"
+            data-edit-field
+          >{@edit_text || Parts.value(@parts, "paragraph")}</textarea>
         </:edit>
       </Part.part>
 
