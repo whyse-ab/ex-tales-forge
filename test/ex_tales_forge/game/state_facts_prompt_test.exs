@@ -31,7 +31,7 @@ defmodule TalesForge.Game.StateFactsPromptTest do
 
   test "h-qa13: the GM's turn has the pack and coins as facts, with the rule", %{text: text} do
     [_before, facts] = String.split(text, "## Your character now")
-    assert facts =~ "- The character is Elara Voss."
+    assert facts =~ "- The player character is Elara Voss."
     assert facts =~ "- Coins: 0g 49s 8c"
     assert facts =~ "- Pack: travel cloak, hunting knife"
     assert facts =~ "answer from these facts"

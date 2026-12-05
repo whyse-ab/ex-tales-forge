@@ -11,15 +11,15 @@ defmodule TalesForge.Game.StateFacts do
 
       iex> character = %{"name" => "Gav", "sex" => "male", "coins" => %{"copper" => 12}, "inventory" => [%{"id" => "rope", "name" => "rope"}]}
       iex> TalesForge.Game.StateFacts.lines(TalesForge.Game.StateFacts.build(character))
-      ["The character is he.", "Coins: 0g 1s 2c", "Pack: rope"]
+      ["The player character Gav is a man (he/him).", "Coins: 0g 1s 2c", "Pack: rope"]
   """
 
   alias TalesForge.Game.Inventory
   alias TalesForge.Game.StateFacts.{Pack, Who}
 
-  defstruct coins: %{}, inventory: [], who: "unnamed"
+  defstruct coins: %{}, inventory: [], who: nil
 
-  @type t :: %__MODULE__{coins: map(), inventory: [map()], who: String.t()}
+  @type t :: %__MODULE__{coins: map(), inventory: [map()], who: String.t() | nil}
 
   @doc "The facts of a world-state character map."
   @spec build(map()) :: t()
@@ -27,14 +27,16 @@ defmodule TalesForge.Game.StateFacts do
     %__MODULE__{
       coins: Map.get(character, "coins") || %{},
       inventory: Inventory.normalize_items(Map.get(character, "inventory") || []),
-      who: Who.of(character)
+      who: Who.line(character)
     }
   end
 
   @doc "One line per fact."
   @spec lines(t()) :: [String.t()]
-  def lines(facts),
-    do: [Who.line(facts.who), "Coins: " <> fact(facts, :coins), "Pack: " <> fact(facts, :pack)]
+  def lines(facts) do
+    rest = ["Coins: " <> fact(facts, :coins), "Pack: " <> fact(facts, :pack)]
+    if facts.who, do: [facts.who | rest], else: rest
+  end
 
   @doc "One fact as text: the coins (`0g 1s 2c`) or the pack (`rope, torch (3)` or `empty`)."
   @spec fact(t(), :coins | :pack) :: String.t()

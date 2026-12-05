@@ -833,7 +833,7 @@ The server booked this turn. Narrate each accepted action and each rejected acti
 ---
 
 ## Your character now (from the server; when the player asks about their own coins or pack, answer from these facts and do not invent)
-- The character is Elara Voss.
+- The player character is Elara Voss.
 - Coins: 2g 10s 0c
 - Pack: travel cloak, hunting knife
 

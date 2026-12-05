@@ -4,6 +4,7 @@ defmodule TalesForge.Game.StateFactsTest do
   alias TalesForge.Game.StateFacts
 
   doctest StateFacts
+  doctest StateFacts.Who
 
   # Gentry's character in playtest session 6e3b9541 (card 1, h-qa13/h-qa16).
   @gentry %{
@@ -17,7 +18,7 @@ defmodule TalesForge.Game.StateFactsTest do
 
   test "h-qa13/h-qa16: the coins and the pack, as the sheet has them" do
     assert StateFacts.lines(StateFacts.build(@gentry)) == [
-             "The character is GentryQa1026.",
+             "The player character is GentryQa1026.",
              "Coins: 0g 49s 8c",
              "Pack: travel cloak, hunting knife"
            ]
@@ -25,7 +26,6 @@ defmodule TalesForge.Game.StateFactsTest do
 
   test "an empty pack and purse are stated, not left out" do
     assert StateFacts.lines(StateFacts.build(%{})) == [
-             "The character is unnamed.",
              "Coins: 0g 0s 0c",
              "Pack: empty"
            ]
@@ -36,21 +36,27 @@ defmodule TalesForge.Game.StateFactsTest do
     assert "Pack: torch (3)" in StateFacts.lines(StateFacts.build(character))
   end
 
-  test "he or she comes from sex, or from an old pronouns value, else the name" do
-    assert "The character is he." in StateFacts.lines(
+  test "a man or woman line comes from sex, or from an old pronouns value, else the name only" do
+    assert "The player character Gav is a man (he/him)." in StateFacts.lines(
              StateFacts.build(%{"name" => "Gav", "sex" => "male"})
            )
 
-    assert "The character is she." in StateFacts.lines(
+    assert "The player character Brin is a woman (she/her)." in StateFacts.lines(
              StateFacts.build(%{"name" => "Brin", "pronouns" => "she/her"})
            )
 
-    assert "The character is Tam." in StateFacts.lines(
+    assert "The player character is Tam." in StateFacts.lines(
              StateFacts.build(%{"name" => "Tam", "pronouns" => "they/them"})
            )
 
-    assert "The character is he." in StateFacts.lines(
+    assert "The player character Gav is a man (he/him)." in StateFacts.lines(
              StateFacts.build(%{"name" => "Gav", "sex" => "male", "pronouns" => "she/her"})
            )
+  end
+
+  test "with no name the who line is left out, even if a sex is set" do
+    lines = StateFacts.lines(StateFacts.build(%{"sex" => "male"}))
+    refute Enum.any?(lines, &String.starts_with?(&1, "The player character"))
+    assert hd(lines) == "Coins: 0g 0s 0c"
   end
 end
