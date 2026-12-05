@@ -5,8 +5,7 @@ defmodule TalesForgeWeb.AppComponents do
 
   - `env_badge/1`: a pill with this app's role (PRODUCTION, PLAYTEST or
     LOCAL) and the short commit it runs. On production and playtest it is
-    a link to the other app (`switch_url/2`). The admin top bar and the
-    play pages' top bar show it.
+    a link to the other app (`switch_url/2`). The admin top bar shows it.
   - `lives_on/1`: "<what> lives on production ↗", a link to a one-home page
     (`TalesForge.AppRole` area) on the app that owns it.
   - `other_app_link/1`: "Same page on playtest ↗", for pages that exist on
@@ -27,9 +26,8 @@ defmodule TalesForgeWeb.AppComponents do
   On production and playtest the badge is a link to the other app, with a
   ⇄ and the text "You are on production. Switch to playtest." as its
   tooltip and screen-reader text. `switch_path` is the path to open there
-  (`switch_url/2`): admin pages give their `other_app_path`, and the play
-  pages give the game list. Locally the badge is a label. The link's tap
-  area is at least 44px tall.
+  (`switch_url/2`): admin pages give their `other_app_path`. Locally the
+  badge is a label. The link's tap area is at least 44px tall.
   """
   attr :id, :string, default: "env-badge"
   attr :role, :atom, default: nil
@@ -38,10 +36,6 @@ defmodule TalesForgeWeb.AppComponents do
   attr :switch_path, :string,
     default: nil,
     doc: "the path to open on the other app; nil opens the other app's /admin"
-
-  attr :compact, :boolean,
-    default: false,
-    doc: "hide the commit on a phone, for a crowded top bar (the tooltip keeps the role)"
 
   attr :class, :string, default: nil
 
@@ -69,7 +63,7 @@ defmodule TalesForgeWeb.AppComponents do
       title={@title}
       class={["group inline-flex min-h-11 max-w-full items-center", @class]}
     >
-      <.pill role={@role} name={@name} short={@short} compact={@compact} switch />
+      <.pill role={@role} name={@name} short={@short} switch />
       <span class="sr-only">{@title}</span>
     </a>
     <span
@@ -79,7 +73,7 @@ defmodule TalesForgeWeb.AppComponents do
       title={@title}
       class={["inline-flex max-w-full items-center", @class]}
     >
-      <.pill role={@role} name={@name} short={@short} compact={@compact} />
+      <.pill role={@role} name={@name} short={@short} />
     </span>
     """
   end
@@ -87,7 +81,6 @@ defmodule TalesForgeWeb.AppComponents do
   attr :role, :atom, required: true
   attr :name, :string, required: true
   attr :short, :string, default: nil
-  attr :compact, :boolean, default: false
   attr :switch, :boolean, default: false
 
   defp pill(assigns) do
@@ -102,7 +95,7 @@ defmodule TalesForgeWeb.AppComponents do
       <span>{@name}</span>
       <span
         :if={@short}
-        class={["font-mono font-normal opacity-80", @compact && "hidden sm:inline"]}
+        class="font-mono font-normal opacity-80"
       >
         {@short}
       </span>

@@ -17,8 +17,7 @@ defmodule TalesForgeWeb.PlayComponents do
 
   attr :admin_email, :string,
     default: nil,
-    doc:
-      "the signed-in team member; only a team member sees the Admin link and the environment badge"
+    doc: "the signed-in team member; only a team member sees the Admin link"
 
   def play_header(assigns) do
     ~H"""
@@ -41,14 +40,6 @@ defmodule TalesForgeWeb.PlayComponents do
           >
             Admin
           </.link>
-          <%!-- -my-2.5: the 44px tap area overlaps the header padding, so the bar keeps its height --%>
-          <TalesForgeWeb.AppComponents.env_badge
-            :if={@admin_email}
-            id="play-env-badge"
-            switch_path={~p"/"}
-            compact
-            class="-my-2.5 shrink-0"
-          />
         </div>
         <dl class="flex flex-wrap items-center gap-x-4 gap-y-0 text-xs sm:gap-x-6 sm:gap-y-1 sm:text-sm">
           <div class="flex items-baseline gap-2">
@@ -698,8 +689,8 @@ defmodule TalesForgeWeb.PlayComponents do
   end
 
   defp lesson_pending?(character, skill) do
-    failures = Map.get(character, "learning_failures", %{})
-    is_integer(Map.get(failures, skill)) and Map.get(failures, skill) > 0
+    n = get_in(character, ["learning_failures", skill])
+    is_integer(n) and n > 0
   end
 
   @doc """
