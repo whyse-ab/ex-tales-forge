@@ -99,6 +99,20 @@ defmodule TalesForge.CharacterCreation.FillTest do
       refute Map.has_key?(cleared.parts, "look")
       assert Fill.blanks(cleared) == ~w(pronouns carry paragraph)
     end
+
+    test "writing a value removes that key from cleared, so a later clear is a new choice" do
+      cleared =
+        Declined.put_all(
+          draft(%{"look" => part("A scar.", :player)}),
+          [{"look", :clear, nil}],
+          {:player, 2}
+        )
+
+      assert "look" in cleared.cleared
+      written = Declined.put_all(cleared, [{"look", "Tall.", "tall"}], {:player, 3})
+      refute "look" in written.cleared
+      assert Fill.blanks(written) == ~w(pronouns carry paragraph)
+    end
   end
 
   describe "write/2" do

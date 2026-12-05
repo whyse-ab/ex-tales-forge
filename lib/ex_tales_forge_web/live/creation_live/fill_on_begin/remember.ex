@@ -3,6 +3,9 @@ defmodule TalesForgeWeb.CreationLive.FillOnBegin.Remember do
   The fill's result and its "shown once" stamp (`Draft.filled_at`): saved
   with the same compare-and-set as the fill itself
   (`TalesForgeWeb.CreationLive.Keep`). A reload then does not fill again.
+  A failed or empty fill that could not be saved (the page was behind)
+  does not persist `filled_at`, so a reload may fill again: that is rare
+  and cheap. On this page the next click still begins (`fill_note`).
   """
   require Logger
 
@@ -24,9 +27,10 @@ defmodule TalesForgeWeb.CreationLive.FillOnBegin.Remember do
 
   @doc """
   Writes a usable reply, or records a failure, and persists `filled_at`.
-  A stale compare-and-set of a written fill drops it and writes nothing; a
-  failed or empty fill still notes it on this page. An empty fill begins
-  the tale at once.
+  A stale compare-and-set of a written fill drops it and writes nothing.
+  A failed or empty fill that was stale is noted on this page so the next
+  click can begin, but is not stamped, so a reload may fill again. An
+  empty fill that was saved begins the tale at once.
   """
   @spec finish(Socket.t(), map(), {:ok, map()} | {:error, term()}) :: Socket.t()
   def finish(socket, %{draft: began, stamp: stamp}, {:ok, reply}) do

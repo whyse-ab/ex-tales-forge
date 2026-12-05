@@ -351,4 +351,71 @@ defmodule TalesForgeWeb.CreationFillTest do
     assert "/play/" <> _ = elem(assert_redirect(view), 0)
     assert requests() == 0
   end
+
+  test "a reload after a failed fill does not fill again", %{conn: conn} do
+    {view, id} = ready(conn)
+    FillStub.install([{:error, {:api_error, 503, "x"}}])
+
+    capture_log(fn ->
+      begin_click(view)
+      render_async(view)
+    end)
+
+    assert stored(id).filled_at
+    assert requests() == 1
+
+    view = talk(conn, "/new/tin_valley/" <> id)
+    begin_click(view)
+    assert "/play/" <> _ = elem(assert_redirect(view), 0)
+    assert requests() == 0
+  end
+
+  test "a blank save while the GM is thinking is not refilled on Begin", %{conn: conn} do
+    {view, id} = ready(conn, [{:hold, CreationGmStub.say("A grey cloak, then.")}])
+    view |> element("#part-look-change") |> render_click()
+    view |> form("#part-look-form", %{"text" => "A scar over the left brow."}) |> render_submit()
+
+    submit(view, "I wear a cloak.")
+    assert_receive {:creation_gm_held, gm}
+
+    view |> element("#part-look-change") |> render_click()
+    view |> form("#part-look-form", %{"text" => ""}) |> render_submit()
+    assert "look" in stored(id).cleared
+    refute Map.has_key?(stored(id).parts, "look")
+
+    send(gm, :release)
+    render_async(view)
+
+    assert "look" in stored(id).cleared
+    refute Map.has_key?(stored(id).parts, "look")
+
+    FillStub.install([FillStub.reply()])
+    begin_click(view)
+    render_async(view)
+
+    assert_received {:creation_fill_request, request, _opts}
+    refute "look" in request.blanks
+    refute Map.has_key?(stored(id).parts, "look")
+  end
+
+  test "a late GM line after a fill keeps filled_at, so a reload does not fill again", %{
+    conn: conn
+  } do
+    {view, id} = ready(conn, [CreationGmStub.say("A grey cloak, then.")])
+    FillStub.install([FillStub.reply()])
+    begin_click(view)
+    render_async(view)
+    at = stored(id).filled_at
+    assert at
+    assert requests() == 1
+
+    submit(view, "I wear a cloak.")
+    render_async(view)
+    assert stored(id).filled_at == at
+
+    view = talk(conn, "/new/tin_valley/" <> id)
+    begin_click(view)
+    assert "/play/" <> _ = elem(assert_redirect(view), 0)
+    assert requests() == 0
+  end
 end

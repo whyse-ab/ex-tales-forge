@@ -21,7 +21,10 @@ defmodule TalesForgeWeb.CreationLive.FillOnBegin do
   **The next click begins**, through `TalesForgeWeb.CreationLive.BeginTale`,
   over the stamp the page last saw. The fill is shown once: it does not run
   again on this page, and `Draft.filled_at` keeps that across a reload. When
-  nothing is blank the first click already begins.
+  nothing is blank the first click already begins. A failed or empty fill
+  whose save was stale (the page had moved) is not stamped, so a reload
+  may fill again: that is rare and cheap. On this page the next click
+  still begins.
 
   The fill never loses the player's text: it writes only blank parts, and on
   any failure it writes nothing. It logs `status`, `error_type` and the draft
