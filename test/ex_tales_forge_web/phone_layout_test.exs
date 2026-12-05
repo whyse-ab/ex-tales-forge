@@ -100,8 +100,8 @@ defmodule TalesForgeWeb.PhoneLayoutTest do
       end
     end
 
-    test "the home page renders the labelled buttons", %{conn: conn} do
-      {:ok, _view, html} = conn |> log_in_admin() |> live(~p"/")
+    test "the admin page renders the labelled buttons", %{conn: conn} do
+      {:ok, _view, html} = conn |> log_in_admin() |> live(~p"/admin")
 
       assert html =~ ~s(aria-label="System theme")
       assert html =~ ~s(aria-label="Light theme")

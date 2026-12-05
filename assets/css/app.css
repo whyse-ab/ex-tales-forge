@@ -13,6 +13,8 @@
 @import "./manuscript.css";
 /* Character creation, direction A (every rule starts with .ui-manuscript). */
 @import "./creation_page.css";
+/* The signed-in home (every rule starts with .ui-manuscript). */
+@import "./home.css";
 /* Branded 404 and 500 (every rule starts with .ui-manuscript). */
 @import "./error_page.css";
 
