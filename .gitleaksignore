@@ -1,0 +1,9 @@
+# Known false positives in test or dev values and in a vendored library.
+# Not secrets. Production reads every secret from the environment
+# (config/runtime.exs). Format: commit:file:rule:line (full history scan).
+bb7c6ceb06b966291d9f5cead64efd2dd6c9bdcc:config/dev.exs:generic-api-key:26
+bb7c6ceb06b966291d9f5cead64efd2dd6c9bdcc:config/test.exs:generic-api-key:20
+33a9202aebbcccd061aa5069446f466fa289c88c:test/ex_tales_forge/character_creation/read/jev_test.exs:generic-api-key:74
+fe4b8e00c8b1bf57005aa484647fe99de4106ded:test/ex_tales_forge/character_creation/read/jev_test.exs:generic-api-key:135
+48d36e3280f32a7f7e0abee17a054f510e662dd4:test/workflow/push_test.exs:generic-api-key:82
+74c730b20cf0e78186103e9e335a38f37c2369f4:priv/static/vendor/mermaid-12.1.0.min.js:generic-api-key:636
