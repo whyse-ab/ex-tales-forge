@@ -3,12 +3,13 @@ defmodule TalesForge.CharacterDrafts.Term do
   A draft as it is stored (`character_drafts.draft`): an Erlang term.
 
   It is written with `encode/1` and read with `open/2`, which upgrades a draft
-  saved before a field was added (the missing field gets its default) and
+  saved before a field was added (the missing field gets its default) or with
+  an old class id (`Parts.OldClass`), and
   refuses a draft of another adventure.
   """
 
   alias TalesForge.CharacterCreation.{Adjustments, Draft}
-  alias TalesForge.CharacterCreation.Parts.{OldSlip, Stored}
+  alias TalesForge.CharacterCreation.Parts.{OldClass, OldSlip, Stored}
 
   @doc "The stored form of `draft`."
   @spec encode(Draft.t()) :: binary()
@@ -36,6 +37,6 @@ defmodule TalesForge.CharacterDrafts.Term do
   defp upgrade(%Draft{} = draft) do
     defaults = Map.from_struct(%Draft{adventure_id: draft.adventure_id, seed_key: draft.seed_key})
     draft = struct(Draft, Map.merge(defaults, Map.from_struct(draft)))
-    Stored.upgrade(%{draft | adjustments: Adjustments.new(draft.adjustments)})
+    OldClass.upgrade(Stored.upgrade(%{draft | adjustments: Adjustments.new(draft.adjustments)}))
   end
 end

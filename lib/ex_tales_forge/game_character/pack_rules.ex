@@ -1,8 +1,9 @@
 defmodule TalesForge.GameCharacter.PackRules do
   @moduledoc """
   How a pack's `character_defaults.json` extends the base character rules:
-  new labels only, more concern focuses, and `class_defaults`, the default
-  past occupation of a class (one it adds, or a base class it overrides).
+  new labels only, more concern focuses, `class_defaults`, the default
+  past occupation of a class (one it adds, or a base class it overrides), and
+  `starting_kit` (`TalesForge.CharacterCreation.Kit.with_pack!/2`).
   """
 
   @tables ~w(seniority races classes standings occupations)
@@ -20,8 +21,9 @@ defmodule TalesForge.GameCharacter.PackRules do
   defp extend_key!(acc, {"concern_focuses", extra}, _source),
     do: Map.update!(acc, "concern_focuses", &Enum.uniq(&1 ++ extra))
 
-  defp extend_key!(acc, {"class_defaults", extra}, _source) when is_map(extra),
-    do: Map.put(acc, "class_defaults", extra)
+  defp extend_key!(acc, {key, extra}, _source)
+       when key in ["class_defaults", "starting_kit"] and is_map(extra),
+       do: Map.put(acc, key, extra)
 
   defp extend_key!(acc, {table, extra}, source) when table in @tables and is_map(extra) do
     no_clash!(acc[table], {table, extra}, source)

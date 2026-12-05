@@ -27,7 +27,7 @@ defmodule TalesForge.CharacterCreation do
     each, a normal cap of 5 and at least 5 skills. One or two **signature
     skills** may go to 7; levels 6–7 cost 3 each. Free levels come first: the
     class package (its three skills at 3, 2 and 1) and the race bonus (Human +5
-    and Half-Elf +3 points to the budget; Elf, Dwarf, Gnome and Halfling fixed
+    and Half-Elf +3 points to the budget; Elf, Dwarf and Halfling fixed
     skill levels) and the **past occupation** (`creation.json` `occupation`:
     +2 on its core skills, +1 on its secondary ones; the class suggests one).
     Free levels stack, are subject to the same caps, and any the caps cut off
@@ -48,11 +48,11 @@ defmodule TalesForge.CharacterCreation do
   rebalances.
   """
 
-  alias TalesForge.CharacterCreation.{Checks, Context, Draft, Sheet, Skills}
+  alias TalesForge.CharacterCreation.{Checks, Context, Draft, Kit, Sheet, Skills}
   alias TalesForge.CharacterCreation.Options
   alias TalesForge.CharacterCreation.Spread
   alias TalesForge.Game.Mechanics
-  alias TalesForge.GameCharacter.{Defaults, PackRules, RulesCheck}
+  alias TalesForge.GameCharacter.{Class, Defaults, PackRules, RulesCheck}
 
   @stats ~w(STR DEX CON INT WIS CHA)
 
@@ -76,7 +76,7 @@ defmodule TalesForge.CharacterCreation do
       creation_path() |> File.read!() |> Jason.decode!() |> PackRules.with_class_defaults(labels)
 
     RulesCheck.creation!(labels, creation)
-    %{"labels" => labels, "creation" => creation}
+    %{"labels" => labels, "creation" => Kit.with_pack!(creation, labels)}
   end
 
   @doc """
@@ -121,6 +121,7 @@ defmodule TalesForge.CharacterCreation do
   @spec choose_class(Draft.t(), String.t()) :: {:ok, Draft.t()} | {:error, error()}
   def choose_class(%Draft{} = draft, class) do
     rules = rules(draft.adventure_id)
+    class = Class.upgrade(class)
 
     if Map.has_key?(rules["labels"]["classes"], class) do
       {:ok, suggest(%{draft | class: class}, rules)}
@@ -370,16 +371,7 @@ defmodule TalesForge.CharacterCreation do
   # The rolled stats become the base stats. Picks and skills follow them.
   defp apply_roll(draft, rules) do
     %{draft | base_stats: draft.rolled_stats, edited: MapSet.put(draft.edited, :stats)}
-    |> then(fn d ->
-      if MapSet.member?(d.edited, :race_picks),
-        do: d,
-        else: %{d | race_picks: suggested_picks(d, rules)}
-    end)
-    |> then(fn d ->
-      if MapSet.member?(d.edited, :skills),
-        do: d,
-        else: %{d | skills: Skills.suggested(d, rules, final_stats(d, rules))}
-    end)
+    |> resuggest(rules, [:race_picks, :skills])
   end
 
   # --- reading a draft ------------------------------------------------------------
@@ -518,29 +510,21 @@ defmodule TalesForge.CharacterCreation do
 
   # --- internals ------------------------------------------------------------------
 
-  defp suggest(%Draft{} = draft, rules) do
-    draft
-    |> then(fn d ->
-      if MapSet.member?(d.edited, :stats),
-        do: d,
-        else: %{d | base_stats: suggested_stats(d, rules)}
-    end)
-    |> then(fn d ->
-      if MapSet.member?(d.edited, :race_picks),
-        do: d,
-        else: %{d | race_picks: suggested_picks(d, rules)}
-    end)
-    |> then(fn d ->
-      if MapSet.member?(d.edited, :occupation),
-        do: d,
-        else: %{d | occupation: rules["creation"]["occupation"]["class_defaults"][d.class]}
-    end)
-    |> then(fn d ->
-      if MapSet.member?(d.edited, :skills),
-        do: d,
-        else: %{d | skills: Skills.suggested(d, rules, final_stats(d, rules))}
-    end)
-  end
+  defp suggest(%Draft{} = draft, rules),
+    do: resuggest(draft, rules, [:stats, :race_picks, :occupation, :skills])
+
+  # Suggests again, in order, each of `parts` the player has not set.
+  defp resuggest(draft, rules, parts),
+    do: Enum.reduce(parts -- MapSet.to_list(draft.edited), draft, &suggested(&1, &2, rules))
+
+  defp suggested(:stats, d, rules), do: %{d | base_stats: suggested_stats(d, rules)}
+  defp suggested(:race_picks, d, rules), do: %{d | race_picks: suggested_picks(d, rules)}
+
+  defp suggested(:skills, d, rules),
+    do: %{d | skills: Skills.suggested(d, rules, final_stats(d, rules))}
+
+  defp suggested(:occupation, d, rules),
+    do: %{d | occupation: rules["creation"]["occupation"]["class_defaults"][d.class]}
 
   defp suggested_stats(draft, rules) do
     %{"min" => lo, "max" => hi} = rules["creation"]["point_buy"]

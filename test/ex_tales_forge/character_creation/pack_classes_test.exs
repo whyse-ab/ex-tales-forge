@@ -42,22 +42,41 @@ defmodule TalesForge.CharacterCreation.PackClassesTest do
     end
   end
 
+  test "a pack class with no starting kit raises" do
+    id = install("bard_without_kit")
+
+    assert_raise ArgumentError, ~s(starting_kit: no kit for class ["bard"]), fn ->
+      CC.rules(id)
+    end
+  end
+
+  test "a pack kit replaces the kit of the class it names; the others keep the base kit" do
+    id = install("bard_with_default")
+    kit = CC.rules(id)["creation"]["starting_kit"]
+
+    assert kit["classes"]["bard"] == [%{"id" => "lantern", "quantity" => 1}]
+    assert kit["classes"]["warrior"] == [%{"id" => "short_sword", "quantity" => 1}]
+    assert length(kit["basics"]) == 5
+  end
+
   test "a pack may override a base class's default; the pack's default wins" do
     id = install("ranger_guard_default")
 
     assert %{occupation: "guard"} = Enum.find(CC.options(id).classes, &(&1.id == "ranger"))
-    assert %{occupation: "hunter"} = Enum.find(CC.options(id).classes, &(&1.id == "druid"))
+
+    assert %{occupation: "herbalist"} =
+             Enum.find(CC.options(id).classes, &(&1.id == "herbalist"))
 
     {:ok, draft} = CC.choose_class(CC.new(id, seed_key: "ranger-1"), "ranger")
     assert draft.occupation == "guard"
   end
 
   test "a pack default must still be an offered occupation" do
-    assert_raise ArgumentError, "creation.json: bad class default ranger => prospector", fn ->
+    assert_raise ArgumentError, "creation.json: bad class default ranger => guild_steward", fn ->
       labels =
         Defaults.extend_rules!(
           Defaults.rules("tin_valley"),
-          %{"class_defaults" => %{"ranger" => "prospector"}},
+          %{"class_defaults" => %{"ranger" => "guild_steward"}},
           "p"
         )
 

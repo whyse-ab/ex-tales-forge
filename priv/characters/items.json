@@ -1,0 +1,150 @@
+{
+  "_doc": "The item catalogue: the one id, name and copper_value (the listed value) of each item. Starting kits (creation.json starting_kit) and the items a player names in their own Carry text read it. An NPC stock row keeps its own price_copper as the trader's ask.",
+  "items": [
+    {
+      "id": "ale_mug",
+      "name": "Ale",
+      "copper_value": 2
+    },
+    {
+      "id": "bread_cheese",
+      "name": "Bread and Cheese",
+      "copper_value": 2
+    },
+    {
+      "id": "lamp_oil",
+      "name": "Flask of lamp oil",
+      "copper_value": 3
+    },
+    {
+      "id": "poultice",
+      "name": "Healing poultice",
+      "copper_value": 4
+    },
+    {
+      "id": "stew_bowl",
+      "name": "Bowl of Stew",
+      "copper_value": 5
+    },
+    {
+      "id": "torch",
+      "name": "torch",
+      "copper_value": 1
+    },
+    {
+      "id": "sling",
+      "name": "sling",
+      "copper_value": 5
+    },
+    {
+      "id": "rope_coil",
+      "name": "Coil of rope",
+      "copper_value": 8
+    },
+    {
+      "id": "waterskin",
+      "name": "waterskin",
+      "copper_value": 8
+    },
+    {
+      "id": "flint_and_steel",
+      "name": "flint and steel",
+      "copper_value": 8
+    },
+    {
+      "id": "trail_rations",
+      "name": "trail rations (3 days)",
+      "copper_value": 12
+    },
+    {
+      "id": "quiver_arrows",
+      "name": "quiver of arrows",
+      "copper_value": 12
+    },
+    {
+      "id": "hunting_knife",
+      "name": "Hunting knife",
+      "copper_value": 15
+    },
+    {
+      "id": "common_wine",
+      "name": "Bottle of Common Wine",
+      "copper_value": 15
+    },
+    {
+      "id": "staff",
+      "name": "staff",
+      "copper_value": 15
+    },
+    {
+      "id": "spearhead",
+      "name": "Spearhead",
+      "copper_value": 20
+    },
+    {
+      "id": "miners_pick",
+      "name": "miner's pick",
+      "copper_value": 20
+    },
+    {
+      "id": "bedroll",
+      "name": "bedroll",
+      "copper_value": 20
+    },
+    {
+      "id": "lantern",
+      "name": "Lantern",
+      "copper_value": 25
+    },
+    {
+      "id": "travel_cloak",
+      "name": "travel cloak",
+      "copper_value": 30
+    },
+    {
+      "id": "spear",
+      "name": "spear",
+      "copper_value": 30
+    },
+    {
+      "id": "writing_kit",
+      "name": "writing kit",
+      "copper_value": 30
+    },
+    {
+      "id": "holy_symbol",
+      "name": "holy symbol",
+      "copper_value": 30
+    },
+    {
+      "id": "lockpicks",
+      "name": "lockpicks",
+      "copper_value": 35
+    },
+    {
+      "id": "herbal_kit",
+      "name": "herbal kit",
+      "copper_value": 35
+    },
+    {
+      "id": "round_shield",
+      "name": "round shield",
+      "copper_value": 35
+    },
+    {
+      "id": "short_bow",
+      "name": "short bow",
+      "copper_value": 40
+    },
+    {
+      "id": "leather_jerkin",
+      "name": "leather jerkin",
+      "copper_value": 45
+    },
+    {
+      "id": "short_sword",
+      "name": "Short sword",
+      "copper_value": 60
+    }
+  ]
+}

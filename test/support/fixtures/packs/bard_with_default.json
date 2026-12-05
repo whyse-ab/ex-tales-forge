@@ -1,5 +1,6 @@
 {
-  "_doc": "Test pack: adds a bard class and its default past occupation.",
+  "_doc": "Test pack: adds a bard class, its default past occupation and its starting kit.",
   "classes": {"bard": {"stats": {"CHA": 2}, "skills": ["persuasion", "insight"]}},
-  "class_defaults": {"bard": "innkeep"}
+  "class_defaults": {"bard": "innkeep"},
+  "starting_kit": {"classes": {"bard": [{"id": "lantern", "quantity": 1}]}}
 }

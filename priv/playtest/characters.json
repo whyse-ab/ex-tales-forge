@@ -32,7 +32,7 @@
   "paul": {
     "name": "Corvin Ashdown",
     "race": "half_elf",
-    "class": "cleric",
+    "class": "priest",
     "base_stats": {
       "STR": 11,
       "DEX": 11,
@@ -55,7 +55,7 @@
   "lotta": {
     "name": "Hilde Stonebrook",
     "race": "dwarf",
-    "class": "druid",
+    "class": "herbalist",
     "base_stats": {
       "STR": 12,
       "DEX": 11,
@@ -75,7 +75,7 @@
       "intimidation": 15,
       "unarmed_combat": 5
     },
-    "concept": "A gruff, plain-spoken dwarf hedge-druid, an outsider in a human mining valley, quietly hoping the valley will come to see who she really is."
+    "concept": "A gruff, plain-spoken dwarf herbalist, an outsider in a human mining valley, quietly hoping the valley will come to see who she really is."
   },
   "lars": {
     "name": "Taren Swiftbrook",

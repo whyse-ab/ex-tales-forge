@@ -25,7 +25,7 @@ defmodule TalesForge.CharacterCreationTest do
       assert hd(opts.classes).id == "none"
 
       assert Enum.map(opts.races, & &1.id) |> Enum.sort() ==
-               Map.keys(labels["races"]) |> Enum.sort()
+               Map.keys(labels["races"]) |> List.delete("gnome") |> Enum.sort()
 
       assert Enum.map(opts.classes, & &1.id) |> Enum.sort() ==
                Map.keys(labels["classes"]) |> Enum.sort()
@@ -165,7 +165,7 @@ defmodule TalesForge.CharacterCreationTest do
 
     test "the suggestion is a valid spread build within the budget, no signature skill bought" do
       for race <- ~w(human elf dwarf gnome halfling half_elf),
-          class <- ~w(none warrior thief wizard) do
+          class <- ~w(none warrior thief scholar) do
         d = chosen(race, class) |> named()
         free = CC.free_skills(d)
 
@@ -480,7 +480,9 @@ defmodule TalesForge.CharacterCreationTest do
                  Defaults.rules(@adventure)["standings"]["commoner"]["coins"]
                )
 
-      assert [%{"id" => "travel_cloak"}, %{"id" => "hunting_knife"}] = c["inventory"]
+      assert Enum.map(c["inventory"], & &1["id"]) ==
+               ~w(travel_cloak waterskin trail_rations flint_and_steel bedroll short_bow quiver_arrows hunting_knife)
+
       assert c["creation"]["points_spent"] == 75
 
       assert Pack.validate_player_character!(c, "test") == c

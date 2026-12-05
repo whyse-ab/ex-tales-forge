@@ -4,7 +4,7 @@ defmodule TalesForge.CharacterCreation.Sheet do
   a pack character file, as a pure function of a
   `TalesForge.CharacterCreation.Context`.
   """
-  alias TalesForge.CharacterCreation.Context
+  alias TalesForge.CharacterCreation.{Context, Kit}
   alias TalesForge.Game.Mechanics
   alias TalesForge.GameCharacter.Defaults
 
@@ -26,7 +26,7 @@ defmodule TalesForge.CharacterCreation.Sheet do
       "wound_max" => Mechanics.wound_max(%{"stats" => ctx.final_stats}),
       "vitality" => "ok",
       "coins" => derived["coins"],
-      "inventory" => ctx.rules["creation"]["starting_kit"],
+      "inventory" => Kit.inventory(ctx.rules["creation"], draft.class),
       "ocean" => derived["ocean"],
       "maslow" => derived["maslow"],
       "concerns" => derived["concerns"],

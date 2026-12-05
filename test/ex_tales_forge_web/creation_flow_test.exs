@@ -145,7 +145,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
     {:ok, view, _html} = live(conn, "/new/tin_valley")
     view |> element("#creation-prologue button") |> render_click()
     say(view, "I am Senn, a human man, a warrior.")
-    say(view, "A scholar.")
+    say(view, "I used to be a scholar.")
 
     path = begin_the_tale(view)
     assert String.starts_with?(path, "/play/")

@@ -205,7 +205,7 @@
         "WIS" => 9
       }
     },
-    {%{"class" => "wizard", "race" => nil, "standing" => "underclass"}, 1} => %{
+    {%{"class" => "scholar", "race" => nil, "standing" => "underclass"}, 1} => %{
       "coins" => %{"copper" => 0, "gold" => 0, "silver" => 5},
       "concerns" => [
         %{
@@ -244,7 +244,7 @@
         "WIS" => 12
       }
     },
-    {%{"class" => "wizard", "race" => nil, "standing" => "underclass"}, 7} => %{
+    {%{"class" => "scholar", "race" => nil, "standing" => "underclass"}, 7} => %{
       "coins" => %{"copper" => 0, "gold" => 0, "silver" => 5},
       "concerns" => [
         %{
@@ -283,7 +283,7 @@
         "WIS" => 11
       }
     },
-    {%{"class" => "wizard", "race" => nil, "standing" => "underclass"}, 99} => %{
+    {%{"class" => "scholar", "race" => nil, "standing" => "underclass"}, 99} => %{
       "coins" => %{"copper" => 0, "gold" => 0, "silver" => 5},
       "concerns" => [
         %{
@@ -575,7 +575,17 @@
           "survival" => 25,
           "unarmed_combat" => 20
         },
-        edited: MapSet.new([])
+        edited: MapSet.new([]),
+        conversation: nil,
+        adjustments: %TalesForge.CharacterCreation.Adjustments.Net{
+          stats: %{},
+          ocean: %{}
+        },
+        parts: %{},
+        declined: %{},
+        reasked: nil,
+        cleared: [],
+        filled_at: nil
       },
       finalize: {:error, [name: "type a name"]},
       final_stats: %{
@@ -649,7 +659,17 @@
           "survival" => 25,
           "tactics" => 25
         },
-        edited: MapSet.new([:stats])
+        edited: MapSet.new([:stats]),
+        conversation: nil,
+        adjustments: %TalesForge.CharacterCreation.Adjustments.Net{
+          stats: %{},
+          ocean: %{}
+        },
+        parts: %{},
+        declined: %{},
+        reasked: nil,
+        cleared: [],
+        filled_at: nil
       },
       finalize:
         {:ok,
@@ -694,10 +714,40 @@
            },
            "id" => "pc_brokk",
            "inventory" => [
-             %{"id" => "travel_cloak", "name" => "travel cloak", "quantity" => 1},
              %{
-               "id" => "hunting_knife",
-               "name" => "hunting knife",
+               "copper_value" => 30,
+               "id" => "travel_cloak",
+               "name" => "travel cloak",
+               "quantity" => 1
+             },
+             %{
+               "copper_value" => 8,
+               "id" => "waterskin",
+               "name" => "waterskin",
+               "quantity" => 1
+             },
+             %{
+               "copper_value" => 12,
+               "id" => "trail_rations",
+               "name" => "trail rations (3 days)",
+               "quantity" => 1
+             },
+             %{
+               "copper_value" => 8,
+               "id" => "flint_and_steel",
+               "name" => "flint and steel",
+               "quantity" => 1
+             },
+             %{
+               "copper_value" => 20,
+               "id" => "bedroll",
+               "name" => "bedroll",
+               "quantity" => 1
+             },
+             %{
+               "copper_value" => 60,
+               "id" => "short_sword",
+               "name" => "Short sword",
                "quantity" => 1
              }
            ],
@@ -804,7 +854,17 @@
           "survival" => 25,
           "tracking" => 25
         },
-        edited: MapSet.new([:stats, :skills, :occupation])
+        edited: MapSet.new([:stats, :skills, :occupation]),
+        conversation: nil,
+        adjustments: %TalesForge.CharacterCreation.Adjustments.Net{
+          stats: %{},
+          ocean: %{}
+        },
+        parts: %{},
+        declined: %{},
+        reasked: nil,
+        cleared: [],
+        filled_at: nil
       },
       finalize: {:error, [stats: "75 points at most; 77 spent"]},
       final_stats: %{
@@ -853,7 +913,7 @@
         seed_key: "g-half",
         name: "Ilse",
         race: "half_elf",
-        class: "wizard",
+        class: "scholar",
         occupation: "scholar",
         model: "point_buy",
         base_stats: %{
@@ -876,12 +936,22 @@
           "insight" => 25,
           "tactics" => 25
         },
-        edited: MapSet.new([])
+        edited: MapSet.new([]),
+        conversation: nil,
+        adjustments: %TalesForge.CharacterCreation.Adjustments.Net{
+          stats: %{},
+          ocean: %{}
+        },
+        parts: %{},
+        declined: %{},
+        reasked: nil,
+        cleared: [],
+        filled_at: nil
       },
       finalize:
         {:ok,
          %{
-           "class" => "wizard",
+           "class" => "scholar",
            "coins" => %{"copper" => 0, "gold" => 1, "silver" => 0},
            "concerns" => [
              %{
@@ -920,10 +990,46 @@
            },
            "id" => "pc_ilse",
            "inventory" => [
-             %{"id" => "travel_cloak", "name" => "travel cloak", "quantity" => 1},
              %{
-               "id" => "hunting_knife",
-               "name" => "hunting knife",
+               "copper_value" => 30,
+               "id" => "travel_cloak",
+               "name" => "travel cloak",
+               "quantity" => 1
+             },
+             %{
+               "copper_value" => 8,
+               "id" => "waterskin",
+               "name" => "waterskin",
+               "quantity" => 1
+             },
+             %{
+               "copper_value" => 12,
+               "id" => "trail_rations",
+               "name" => "trail rations (3 days)",
+               "quantity" => 1
+             },
+             %{
+               "copper_value" => 8,
+               "id" => "flint_and_steel",
+               "name" => "flint and steel",
+               "quantity" => 1
+             },
+             %{
+               "copper_value" => 20,
+               "id" => "bedroll",
+               "name" => "bedroll",
+               "quantity" => 1
+             },
+             %{
+               "copper_value" => 30,
+               "id" => "writing_kit",
+               "name" => "writing kit",
+               "quantity" => 1
+             },
+             %{
+               "copper_value" => 25,
+               "id" => "lantern",
+               "name" => "Lantern",
                "quantity" => 1
              }
            ],
@@ -1023,7 +1129,17 @@
         approved: false,
         race_picks: ["STR"],
         skills: %{"stealth" => 90},
-        edited: MapSet.new([])
+        edited: MapSet.new([]),
+        conversation: nil,
+        adjustments: %TalesForge.CharacterCreation.Adjustments.Net{
+          stats: %{},
+          ocean: %{}
+        },
+        parts: %{},
+        declined: %{},
+        reasked: nil,
+        cleared: [],
+        filled_at: nil
       },
       finalize:
         {:error,
@@ -1098,7 +1214,17 @@
           "survival" => 25,
           "unarmed_combat" => 20
         },
-        edited: MapSet.new([])
+        edited: MapSet.new([]),
+        conversation: nil,
+        adjustments: %TalesForge.CharacterCreation.Adjustments.Net{
+          stats: %{},
+          ocean: %{}
+        },
+        parts: %{},
+        declined: %{},
+        reasked: nil,
+        cleared: [],
+        filled_at: nil
       },
       finalize:
         {:ok,
@@ -1144,10 +1270,58 @@
            },
            "id" => "pc_ada_lovelace",
            "inventory" => [
-             %{"id" => "travel_cloak", "name" => "travel cloak", "quantity" => 1},
              %{
-               "id" => "hunting_knife",
-               "name" => "hunting knife",
+               "copper_value" => 30,
+               "id" => "travel_cloak",
+               "name" => "travel cloak",
+               "quantity" => 1
+             },
+             %{
+               "copper_value" => 8,
+               "id" => "waterskin",
+               "name" => "waterskin",
+               "quantity" => 1
+             },
+             %{
+               "copper_value" => 12,
+               "id" => "trail_rations",
+               "name" => "trail rations (3 days)",
+               "quantity" => 1
+             },
+             %{
+               "copper_value" => 8,
+               "id" => "flint_and_steel",
+               "name" => "flint and steel",
+               "quantity" => 1
+             },
+             %{
+               "copper_value" => 20,
+               "id" => "bedroll",
+               "name" => "bedroll",
+               "quantity" => 1
+             },
+             %{
+               "copper_value" => 8,
+               "id" => "rope_coil",
+               "name" => "Coil of rope",
+               "quantity" => 1
+             },
+             %{
+               "copper_value" => 3,
+               "id" => "lamp_oil",
+               "name" => "Flask of lamp oil",
+               "quantity" => 1
+             },
+             %{
+               "copper_value" => 25,
+               "id" => "lantern",
+               "name" => "Lantern",
+               "quantity" => 1
+             },
+             %{
+               "copper_value" => 20,
+               "id" => "miners_pick",
+               "name" => "miner's pick",
                "quantity" => 1
              }
            ],
@@ -1255,7 +1429,17 @@
           "survival" => 25,
           "tactics" => 25
         },
-        edited: MapSet.new([:stats])
+        edited: MapSet.new([:stats]),
+        conversation: nil,
+        adjustments: %TalesForge.CharacterCreation.Adjustments.Net{
+          stats: %{},
+          ocean: %{}
+        },
+        parts: %{},
+        declined: %{},
+        reasked: nil,
+        cleared: [],
+        filled_at: nil
       },
       finalize: {:error, [stats: "the stats must be the rolled stats"]},
       final_stats: %{
@@ -1331,7 +1515,17 @@
           "lockpicking" => 45,
           "stealth" => 45
         },
-        edited: MapSet.new([])
+        edited: MapSet.new([]),
+        conversation: nil,
+        adjustments: %TalesForge.CharacterCreation.Adjustments.Net{
+          stats: %{},
+          ocean: %{}
+        },
+        parts: %{},
+        declined: %{},
+        reasked: nil,
+        cleared: [],
+        filled_at: nil
       },
       finalize:
         {:error,
@@ -1415,7 +1609,17 @@
            "survival" => 25,
            "unarmed_combat" => 20
          },
-         edited: MapSet.new([:race_picks])
+         edited: MapSet.new([:race_picks]),
+         conversation: nil,
+         adjustments: %TalesForge.CharacterCreation.Adjustments.Net{
+           stats: %{},
+           ocean: %{}
+         },
+         parts: %{},
+         declined: %{},
+         reasked: nil,
+         cleared: [],
+         filled_at: nil
        }},
     {"elf", ["LUCK"]} => {:error, {:race_picks, "the elf bonus goes to INT or WIS"}},
     {"elf", ["STR"]} => {:error, {:race_picks, "the elf bonus goes to INT or WIS"}},
@@ -1455,7 +1659,17 @@
            "survival" => 25,
            "unarmed_combat" => 20
          },
-         edited: MapSet.new([:race_picks])
+         edited: MapSet.new([:race_picks]),
+         conversation: nil,
+         adjustments: %TalesForge.CharacterCreation.Adjustments.Net{
+           stats: %{},
+           ocean: %{}
+         },
+         parts: %{},
+         declined: %{},
+         reasked: nil,
+         cleared: [],
+         filled_at: nil
        }},
     {"half_elf", []} => {:error, {:race_picks, "half_elf has no stat choice"}},
     {"half_elf", ["INT"]} => {:error, {:race_picks, "half_elf has no stat choice"}},
@@ -1501,7 +1715,17 @@
            "survival" => 25,
            "unarmed_combat" => 20
          },
-         edited: MapSet.new([:race_picks])
+         edited: MapSet.new([:race_picks]),
+         conversation: nil,
+         adjustments: %TalesForge.CharacterCreation.Adjustments.Net{
+           stats: %{},
+           ocean: %{}
+         },
+         parts: %{},
+         declined: %{},
+         reasked: nil,
+         cleared: [],
+         filled_at: nil
        }},
     {"human", ["STR", "STR"]} =>
       {:error, {:race_picks, "choose 2 different stats for the human bonus"}},
