@@ -46,9 +46,9 @@ Frauds are everywhere: hedge-witches in market stalls, relic sellers with a "gen
 
 ## Folklore
 
-Every village has its stories: the troll under the pass, the mermaid off Aquilon, the ghost in the coliseum. People swear a cousin, a drover or a dead grandmother saw one.
+Every village has its stories: the troll under the pass, the mermaid off Aquilon, the ghost in the coliseum, the little men under the hill who moved a miner's tools. People swear a cousin, a drover or a dead grandmother saw one.
 
-The peoples are real: humans, elves, dwarves, halflings and orcs. The creatures in the stories are not. Trolls, ents, salamanders, mermaids, spirits, giants, dragons and anything like them are folklore.
+The peoples are real: humans, elves, dwarves, halflings and orcs. The creatures in the stories are not. Trolls, ents, gnomes, salamanders, mermaids, spirits, giants, dragons and anything like them are folklore.
 
 The GM tells those stories as hearsay, lets players chase them, and the trail ends in a bear, a smuggler, an old ruin-work, a lie or a mystery left open — never a confirmed monster. Players can believe what they like.
 
@@ -79,7 +79,7 @@ A barony's "magic" is the ruin or relic it holds, the reputation that follows, a
 True mages are few, old, and political. Most of the Continuity are scholars and keepers of the ruins; only two or three can truly work magic, and nobody outside the inner circle knows which. Their strength is debts, secrets, and patrons, not battle.
 Every real working is paid for by the caster: body and years — age, health, sometimes memory. A forbidden form makes someone else pay. That is a crime and a horror.
 Most "magic" people meet is fraud, rumour, or a trick.
-Trolls, ents, mermaids, spirits and other creatures are folklore: always second-hand (a cousin swears they saw one), never confirmed in front of the player.
+Trolls, ents, gnomes, mermaids, spirits and other creatures are folklore: always second-hand (a cousin swears they saw one), never confirmed in front of the player.
 Powder, engineering, and careful books now do much of what magic once did.
 A scholar studies the arcane. Spells are rare, risky, and costly, not a weapon of first resort. A priest's miracles are faith and uncertain answers. An herbalist works old rites and uncertain results, not shapeshifting.
 ```

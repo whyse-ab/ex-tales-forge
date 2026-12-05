@@ -117,7 +117,7 @@ This is a skill-based fantasy RPG system where character progress is measured by
   - **Combat**: Melee Combat, Ranged Combat, Unarmed Combat, Tactics, Dodge.
   - **Exploration**: Navigation, Survival, Tracking, Climbing, Stealth.
   - **Social**: Persuasion, Intimidation, Deception, Insight, Etiquette.
-  - **Knowledge/Magic**: Arcana, History, Herbalism, Spellcasting, Ritual Magic.
+  - **Knowledge/Magic**: Arcana, History, Herbalism, Spellcasting, Ritual Magic. A Spellcasting or Ritual check is rare, costly and visible; not a combat button.
   - **Craft/Utility**: Crafting, Lockpicking, Animal Handling, Alchemy, First Aid.
 
 ## Trainers and Adventures

@@ -13,6 +13,14 @@ Ideas we may pick up later, not yet decided, live in [Future ideas](future-ideas
 
 **Moved 2026-10-15.** This log was `docs/decisions.md` in `whyse-ab/tales-forge-docs` (now retired; the git history came with the move). The Workflow entries (idea board, team page, chat, inbox, Workflow split) moved to `docs/decision-history.md` in [whyse-ab/workflow](https://github.com/whyse-ab/workflow/blob/main/docs/decision-history.md). New Tales Forge decisions come here: the board writes each entry to this file (Tales Forge client file, `decision_log`).
 
+## 2026-12-05: Red checks block every merge to main, admins too
+
+- **Decision (Fredrik, 2026-12-05 13:15 Europe/Stockholm, through Case):** branch protection on `main` enforces the required checks (`Test`, `Dialyzer`) for admins too (`enforce_admins` on). A red required check blocks the merge for everyone, Fredrik included.
+- **Emergency bypass:** turn `enforce_admins` off for one merge only, with Fredrik's OK, then turn it on again at once.
+- **Docs-only PRs:** a required job that a docs-only PR skips counts as passed, so the docs auto lane keeps working.
+- **Why:** #767 and #770 changed game files, their Test check failed, and an admin merge still went through. Main stayed red and the deploy lanes skipped two merges until #772 fixed the prompt goldens.
+- **Details:** [PR #772](https://github.com/whyse-ab/ex-tales-forge/pull/772)
+
 ## 2026-12-05: New tales offer only Tin Valley
 
 - **Decision (Fredrik, 2026-12-05 10:52 Europe/Stockholm, through Case):** the picker for a new tale offers only the Tin Valley adventure, for everyone (team members, the later reviewer login, and the public sample). The other packs stay in code and data. A config list (`config :ex_tales_forge, TalesForge.Game.Adventures, offered: [...]`) sets what the picker offers; add an id to offer a pack again.
