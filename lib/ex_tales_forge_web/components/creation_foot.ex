@@ -18,11 +18,14 @@ defmodule TalesForgeWeb.CreationFoot do
   "Begin the tale" is always there. It is disabled, and the note under it
   says what is missing, until the parts hold a name, a people, a calling and a
   past (`TalesForge.CharacterCreation.Parts.ready?/1`). Pressed while the GM
-  thinks, it begins after the answer.
+  thinks, it begins after the answer. While the GM fills the blank parts
+  (`TalesForgeWeb.CreationLive.FillOnBegin`) it is busy and disabled; the note
+  under it then says what the fill did (`TalesForgeWeb.CreationFoot.Note`).
   """
   use TalesForgeWeb, :html
 
   alias TalesForge.CharacterCreation.Parts
+  alias TalesForgeWeb.CreationFoot.Note
 
   attr :turns, :list, required: true
   attr :parts, :map, required: true
@@ -31,6 +34,11 @@ defmodule TalesForgeWeb.CreationFoot do
   attr :line, :string, default: ""
   attr :beginning, :boolean, required: true
   attr :begin_after, :boolean, default: false
+  attr :fill, :map, default: nil, doc: "the fill in flight, or nil"
+
+  attr :fill_note, :any,
+    default: nil,
+    doc: "what the fill did: nil, :none, :failed or {:filled, keys}"
 
   def foot(assigns) do
     ~H"""
@@ -83,29 +91,17 @@ defmodule TalesForgeWeb.CreationFoot do
         id="creation-begin"
         class="ms-creation-begin"
         phx-click="begin"
-        disabled={not Parts.ready?(@parts) or @beginning or @begin_after}
+        disabled={not Parts.ready?(@parts) or @beginning or @begin_after or @fill != nil}
+        aria-busy={to_string(@fill != nil)}
       >
-        {if @begin_after, do: "Beginning after the GM's answer…", else: "Begin the tale"}
+        {Note.label(@begin_after, @fill)}
       </button>
-      <p id="creation-begin-note" class="ms-creation-begin-note">{begin_note(@parts)}</p>
+      <p id="creation-begin-note" class="ms-creation-begin-note" role="status">
+        {Note.text(@parts, @fill, @fill_note)}
+      </p>
     </div>
     """
   end
 
   defp latest(turns), do: Enum.find_value(Enum.reverse(turns), fn {who, t} -> who == :gm && t end)
-
-  @needed [
-    {"name", "a name"},
-    {"people", "a people"},
-    {"class", "a calling"},
-    {"origin", "a past"}
-  ]
-
-  defp begin_note(parts) do
-    case for({key, words} <- @needed, Parts.value(parts, key) == nil, do: words) do
-      [] -> "Only this ends it. You can keep talking for as long as you like."
-      [one] -> "Still needed: #{one}."
-      many -> "Still needed: #{Enum.join(Enum.drop(many, -1), ", ")} and #{List.last(many)}."
-    end
-  end
 end

@@ -9,7 +9,8 @@
 #
 # While the file <cookie-file>.rival exists, a rival window keeps saving the
 # draft (TalesForge.RivalWriter): the creation page's saves are stale, so the
-# check can show what the player sees when a change cannot be saved.
+# check can show what the player sees when a change cannot be saved. While the
+# file <cookie-file>.fillfail exists the fill on Begin fails (TalesForge.Webkit.ScriptedFill).
 [port, cookie_file] = System.argv()
 port = String.to_integer(port)
 
@@ -35,6 +36,8 @@ Application.put_env(
 )
 
 Application.put_env(:ex_tales_forge, :creation_gm_adapter, TalesForge.Webkit.ScriptedGm)
+Application.put_env(:ex_tales_forge, :creation_fill_adapter, TalesForge.Webkit.ScriptedFill)
+Application.put_env(:ex_tales_forge, :webkit_fill_fail_file, cookie_file <> ".fillfail")
 
 {:ok, _} = Application.ensure_all_started(:ex_tales_forge)
 

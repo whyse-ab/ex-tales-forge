@@ -6,7 +6,9 @@ defmodule TalesForgeWeb.CreationLive.BeginTale do
   The draft's row is taken only while it still has the stamp the page last saw
   (`TalesForge.CharacterCreation.Begin.run/3`): when another window saved
   meanwhile, no session is made, and the page shows that newer row and says so,
-  so the player begins from what is there now.
+  so the player begins from what is there now. It runs after the fill of the
+  blank text parts (`TalesForgeWeb.CreationLive.FillOnBegin`), which is the
+  first click.
   """
   use TalesForgeWeb, :verified_routes
 

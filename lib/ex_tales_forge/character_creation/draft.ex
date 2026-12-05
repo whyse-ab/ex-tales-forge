@@ -7,18 +7,15 @@ defmodule TalesForge.CharacterCreation.Draft do
   * `seed_key` seeds the small per-character variation in the derived OCEAN, so
     a draft gives the same character every time it is finalised.
   * `model` is the creation model for the stats: `"point_buy"` (the player
-    spends points), `"stat_roll"` (the server rolls the dice) or
-    `"from_text"` (the AI reads a description, `CharacterCreation.FromText`).
+    spends points) or `"stat_roll"` (the server rolls the dice).
   * `base_stats` are the stats before the race modifier: the point-buy stats,
     or the rolled stats in the dice model.
   * `rolled_stats` is the last dice roll (`nil` before the first roll). The
     draft keeps it when the player goes back to point buy, so a new roll needs
     the re-roll.
   * `rerolls_left` is the number of re-rolls that the player can still use.
-  * `text_labels` are the labels and confidences from the description
-    (`nil` before the first reading).
-  * `approved` is true when the player has approved the AI draft. The
-    description model needs it before `finalize/1`.
+  * `text_labels` and `approved` belonged to the description model, which is
+    gone. Nothing sets them; they stay so that a stored draft still loads.
   * `race_picks` are the stats chosen for a race bonus with a choice (Human: any
     two; Elf: INT or WIS).
   * `occupation` is the past occupation (an id from the `defaults.json`

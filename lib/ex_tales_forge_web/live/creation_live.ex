@@ -18,8 +18,10 @@ defmodule TalesForgeWeb.CreationLive do
   (`TalesForgeWeb.CreationLive.Talk`). While the tale is beginning every
   event is ignored and logged (`TalesForgeWeb.CreationLive.Beginning`).
 
-  Only "Begin the tale" ends the talk, once the parts are ready: it makes the character with
-  `TalesForge.CharacterCreation.Derive` and opens the game
+  Only "Begin the tale" ends the talk, once the parts are ready. Its first click
+  fills the text parts still blank, once, and shows them as the GM's
+  suggestions (`TalesForgeWeb.CreationLive.FillOnBegin`); the next click makes
+  the character with `TalesForge.CharacterCreation.Derive` and opens the game
   (`TalesForge.CharacterCreation.Begin`). There is no line cap: spend is
   guarded by the draft and day caps, and when a cap is hit the GM rests, the
   page stays editable and Begin still works.
@@ -36,7 +38,7 @@ defmodule TalesForgeWeb.CreationLive do
 
   alias TalesForge.Game.Adventures
   alias TalesForgeWeb.CreationFoot
-  alias TalesForgeWeb.CreationLive.{Beginning, Edits, Page, Struck, Talk, Tweaks}
+  alias TalesForgeWeb.CreationLive.{Beginning, Edits, FillOnBegin, Page, Struck, Talk, Tweaks}
   alias TalesForgeWeb.{CreationMargin, CreationPage}
   alias TalesForgeWeb.CreationPrologue
   alias TalesForgeWeb.CreationResume
@@ -84,6 +86,12 @@ defmodule TalesForgeWeb.CreationLive do
   def handle_async(:gm, {:ok, draft}, socket), do: {:noreply, Talk.answered(socket, draft)}
 
   def handle_async(:gm, {:exit, _reason}, socket), do: {:noreply, Talk.failed(socket)}
+
+  def handle_async(:fill, {:ok, result}, socket),
+    do: {:noreply, FillOnBegin.filled(socket, result)}
+
+  def handle_async(:fill, {:exit, _reason}, socket),
+    do: {:noreply, FillOnBegin.filled(socket, {:error, :crashed})}
 
   @impl true
   def render(assigns) do
@@ -141,6 +149,8 @@ defmodule TalesForgeWeb.CreationLive do
           line={@line}
           beginning={@beginning}
           begin_after={@begin_after}
+          fill={@fill}
+          fill_note={@fill_note}
         />
       </div>
     </main>

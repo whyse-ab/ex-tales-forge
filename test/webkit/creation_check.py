@@ -274,6 +274,82 @@ def chips(p, browser, device, name):
     check(f"{name} struck until the GM's next line", r["struck"] == [], r["struck"])
     ctx.close()
 
+FILLFAIL = cookie_file + ".fillfail"
+
+FILL = """
+() => {
+  const q = (id) => document.getElementById(id);
+  const begin = q('creation-begin'), note = q('creation-begin-note');
+  const part = (id) => { const n = q(id); return n ? n.innerText.replace(/\\s+/g, ' ').trim() : null; };
+  const r = begin.getBoundingClientRect();
+  const t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+  return {
+    busy: begin.getAttribute('aria-busy'), disabled: begin.disabled, label: begin.innerText.trim(),
+    note: note && note.innerText.replace(/\\s+/g, ' ').trim(),
+    hit: t && (t === begin || begin.contains(t)) ? 'ok' : 'covered',
+    height: Math.round(r.height), page_w: document.documentElement.scrollWidth,
+    look: part('part-look'), carry: part('part-carry'), pronouns: part('part-pronouns'),
+    look_value: (q('part-look-value') || {}).innerText, url: location.pathname,
+  };
+}
+"""
+
+def ready(p, browser, device):
+    # A page whose tale can begin: a name (the GM), a people, calling and past (the line).
+    ctx, page = start(p, browser, device)
+    wait_gm(page, say(page, "Hello there."))
+    wait_gm(page, say(page, "I am Kit Vale, a human thief, once a miner."))
+    page.wait_for_function("!document.getElementById('creation-begin').disabled", timeout=5000)
+    return ctx, page
+
+def fill(p, browser, device, name):
+    # Slice 7c: the first click of Begin fills the blank text parts; the button
+    # is busy meanwhile; the parts show as the GM's; a failed call keeps the
+    # defaults and says so; the next click begins.
+    if os.path.exists(FILLFAIL):
+        os.remove(FILLFAIL)
+    ctx, page = ready(p, browser, device)
+    page.click("#creation-begin")
+    page.wait_for_selector("#creation-begin[aria-busy=true]", timeout=5000)
+    r = page.evaluate(FILL); report[f"{name}-fill-busy"] = r; shot(page, f"{name}-fill-busy")
+    check(f"{name} busy button is disabled", r["disabled"] and r["busy"] == "true", r)
+    check(f"{name} busy label", r["label"] == "Filling in the blanks…", r["label"])
+    check(f"{name} busy note", "filling in what is still blank" in (r["note"] or ""), r["note"])
+    check(f"{name} busy button 44px, not covered", r["height"] >= 44 and r["hit"] == "ok", [r["height"], r["hit"]])
+    page.wait_for_function("document.getElementById('creation-begin').getAttribute('aria-busy') === 'false'", timeout=10000)
+    page.evaluate("document.getElementById('part-look').scrollIntoView({block: 'center'})")
+    time.sleep(0.4)
+    r = page.evaluate(FILL); report[f"{name}-fill-parts"] = r; shot(page, f"{name}-fill-parts")
+    check(f"{name} look is the GM's", "GM's suggestion" in (r["look"] or "") and "coat patched" in (r["look"] or ""), r["look"])
+    check(f"{name} carry is the GM's", "GM's suggestion" in (r["carry"] or ""), r["carry"])
+    check(f"{name} pronouns are the GM's", "GM's suggestion" in (r["pronouns"] or "") and "they/them" in (r["pronouns"] or ""), r["pronouns"])
+    check(f"{name} fill note", "The GM filled in the pronouns, look and how they carry themselves" in (r["note"] or ""), r["note"])
+    check(f"{name} button free again", not r["disabled"] and r["label"] == "Begin the tale", r)
+    check(f"{name} fill no sideways scroll", r["page_w"] <= page.viewport_size["width"], r["page_w"])
+    ctx.close()
+
+    # The call fails: the defaults stay, the blanks stay blank, the next click begins.
+    open(FILLFAIL, "w").close()
+    ctx, page = ready(p, browser, device)
+    page.click("#creation-begin")
+    page.wait_for_function("document.getElementById('creation-begin-note').innerText.includes('could not fill')", timeout=10000)
+    page.evaluate("document.getElementById('part-look').scrollIntoView({block: 'center'})")
+    time.sleep(0.4)
+    r = page.evaluate(FILL); report[f"{name}-fill-failed"] = r; shot(page, f"{name}-fill-failed")
+    check(f"{name} failure note", "could not fill in the blanks, so the page shows the defaults" in (r["note"] or ""), r["note"])
+    check(f"{name} blanks stay blank", "Not yet set" in (r["look_value"] or ""), r["look_value"])
+    check(f"{name} sheet still shown", page.locator("#part-sheet").count() == 1, "sheet")
+    check(f"{name} button free after failure", not r["disabled"], r)
+    page.click("#creation-begin")
+    try:
+        page.wait_for_url("**/play/**", timeout=10000)
+    except Exception:
+        pass
+    report[f"{name}-fill-failed-begin"] = page.url
+    check(f"{name} the next click begins", "/play/" in page.url, page.url)
+    os.remove(FILLFAIL)
+    ctx.close()
+
 with sync_playwright() as p:
     browser = p.webkit.launch()
 
@@ -386,6 +462,7 @@ with sync_playwright() as p:
 
     unsaved(p, browser, phone, "phone-unsaved")
     chips(p, browser, phone, "phone")
+    fill(p, browser, phone, "phone")
 
     # Laptop, 1280x800.
     ctx, page = start(p, browser, {"viewport": {"width": 1280, "height": 800}})
@@ -403,6 +480,7 @@ with sync_playwright() as p:
     ctx.close()
     unsaved(p, browser, {"viewport": {"width": 1280, "height": 800}}, "laptop-unsaved")
     chips(p, browser, {"viewport": {"width": 1280, "height": 800}}, "laptop")
+    fill(p, browser, {"viewport": {"width": 1280, "height": 800}}, "laptop")
     browser.close()
 
 report["failures"] = failures

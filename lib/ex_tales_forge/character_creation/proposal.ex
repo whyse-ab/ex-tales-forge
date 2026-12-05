@@ -145,14 +145,16 @@ defmodule TalesForge.CharacterCreation.Proposal do
     end
   end
 
-  defp text(nil), do: {:ok, nil}
+  @doc "A text field of a reply: `nil` when missing or blank, else on one line and cut to #{@max_text}."
+  @spec text(term()) :: {:ok, String.t() | nil} | {:error, :bad_text}
+  def text(nil), do: {:ok, nil}
 
-  defp text(value) when is_binary(value) do
+  def text(value) when is_binary(value) do
     case value |> Recent.flat() |> String.slice(0, @max_text) do
       "" -> {:ok, nil}
       trimmed -> {:ok, trimmed}
     end
   end
 
-  defp text(_value), do: {:error, :bad_text}
+  def text(_value), do: {:error, :bad_text}
 end

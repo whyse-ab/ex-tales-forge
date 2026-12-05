@@ -6,8 +6,6 @@ defmodule TalesForge.CharacterCreationScenarios do
   `test/support/fixtures/cc_golden.exs`; the golden test compares against it.
   """
   alias TalesForge.CharacterCreation, as: CC
-  alias TalesForge.CharacterCreation.FromText
-  alias TalesForge.CharacterCreation.FromText.{Label, Reading}
   alias TalesForge.GameCharacter.Defaults
 
   @adventure "tin_valley"
@@ -35,8 +33,6 @@ defmodule TalesForge.CharacterCreationScenarios do
       {"half-elf picks", half_elf()},
       {"dwarf warrior rolled", rolled()},
       {"rolled then edited", rolled_edited()},
-      {"from text approved", from_text() |> CC.approve() |> ok!()},
-      {"from text unapproved", from_text()},
       {"many errors", many_errors()},
       {"skills over the caps", over_caps()}
     ]
@@ -64,21 +60,6 @@ defmodule TalesForge.CharacterCreationScenarios do
   defp rolled_edited do
     d = rolled() |> CC.reroll_stats(rng()) |> ok!()
     %{d | base_stats: Map.put(d.base_stats, "STR", 3)}
-  end
-
-  defp from_text do
-    reading = %Reading{
-      labels: %{
-        "name" => %Label{value: "Tam", confidence: 0.9},
-        "race" => %Label{value: "halfling", confidence: 0.8},
-        "class" => %Label{value: "thief", confidence: 0.4},
-        "occupation" => %Label{value: "thief", confidence: 0.9},
-        "stats" => %Label{value: %{"DEX" => 18, "CHA" => 17, "STR" => 3}, confidence: 0.9},
-        "skills" => %Label{value: %{"stealth" => 35, "lockpicking" => 30}, confidence: 0.9}
-      }
-    }
-
-    draft("g-text") |> FromText.build(reading) |> ok!()
   end
 
   defp many_errors do

@@ -14,7 +14,7 @@ defmodule TalesForgeWeb.CreationLive.Talk do
 
   alias Phoenix.LiveView.Socket
   alias TalesForge.CharacterCreation.{Conversation, Draft, Turn}
-  alias TalesForgeWeb.CreationLive.{BeginTale, Flow, Keep, Queue, Struck, Unsaved}
+  alias TalesForgeWeb.CreationLive.{FillOnBegin, Flow, Keep, Queue, Struck, Unsaved}
 
   @doc "The events of the line box and Begin: `line`, `say` and `begin`."
   @spec handle(String.t(), map(), Socket.t()) :: Socket.t()
@@ -23,7 +23,9 @@ defmodule TalesForgeWeb.CreationLive.Talk do
 
   def handle("say", %{"line" => text}, socket), do: say(socket, text)
   def handle(event, _params, socket) when event != "begin", do: socket
-  def handle("begin", _params, %{assigns: %{thinking: false}} = socket), do: BeginTale.run(socket)
+
+  def handle("begin", _params, %{assigns: %{thinking: false}} = socket),
+    do: FillOnBegin.run(socket)
 
   def handle("begin", _params, socket) do
     Queue.log(socket, "begin_waits")
@@ -79,7 +81,7 @@ defmodule TalesForgeWeb.CreationLive.Talk do
 
     cond do
       waiting > 0 -> Flow.ask(socket)
-      socket.assigns.begin_after -> BeginTale.run(socket)
+      socket.assigns.begin_after -> FillOnBegin.run(socket)
       true -> socket
     end
   end

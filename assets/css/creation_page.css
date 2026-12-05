@@ -312,3 +312,20 @@
     display: none;
   }
 }
+
+/* "Begin the tale" while the GM fills the blank parts: busy, and still. */
+.ui-manuscript .ms-creation-begin[aria-busy="true"] {
+  animation: ms-begin-busy 1.4s ease-in-out infinite;
+}
+
+@keyframes ms-begin-busy {
+  50% {
+    opacity: 0.8;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-manuscript .ms-creation-begin[aria-busy="true"] {
+    animation: none;
+  }
+}

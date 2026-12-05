@@ -377,105 +377,6 @@ defmodule TalesForge.LLM do
     }
   end
 
-  @label_schema %{
-    "type" => "object",
-    "required" => ["value", "confidence"],
-    "properties" => %{
-      "value" => %{"type" => "string"},
-      "confidence" => %{"type" => "number"}
-    }
-  }
-  @character_text_schema %{
-    "type" => "object",
-    "required" => [
-      "name",
-      "race",
-      "class",
-      "occupation",
-      "stats",
-      "stats_confidence",
-      "skills",
-      "skills_confidence",
-      "questions"
-    ],
-    "properties" => %{
-      "name" => @label_schema,
-      "race" => @label_schema,
-      "class" => @label_schema,
-      "occupation" => @label_schema,
-      "stats" => %{
-        "type" => "array",
-        "items" => %{
-          "type" => "object",
-          "required" => ["stat", "value"],
-          "properties" => %{"stat" => %{"type" => "string"}, "value" => %{"type" => "integer"}}
-        }
-      },
-      "stats_confidence" => %{"type" => "number"},
-      "skills" => %{
-        "type" => "array",
-        "items" => %{
-          "type" => "object",
-          "required" => ["skill", "level"],
-          "properties" => %{"skill" => %{"type" => "string"}, "level" => %{"type" => "integer"}}
-        }
-      },
-      "skills_confidence" => %{"type" => "number"},
-      "questions" => %{"type" => "array", "items" => %{"type" => "string"}}
-    }
-  }
-  @character_text_max_tokens 600
-
-  @doc """
-  Character creation from a description (`TalesForge.CharacterCreation.FromText`):
-  labels with a confidence (0 to 1) and at most two questions. Purpose
-  `character_text`, no session, temperature 0. Each call writes one ai_calls
-  row, also the mock call. The mock reply has low confidence for each label.
-  """
-  @spec complete_character_text(String.t(), String.t(), keyword()) :: result(map())
-  def complete_character_text(system, user, _opts \\ []) do
-    model = tier1_model()
-
-    if mock?(model) do
-      AICalls.record(%{
-        purpose: "character_text",
-        model: "mock",
-        status: "ok",
-        latency_ms: 0,
-        call_type: "llm",
-        conv_id: "tales-forge-character_text"
-      })
-
-      {:ok, mock_character_text()}
-    else
-      complete_json(
-        %Request{
-          model: model,
-          messages: simple_messages(system, user),
-          temperature: 0.0,
-          opts: [tier: :character_text, max_tokens: @character_text_max_tokens]
-        },
-        @character_text_schema
-      )
-    end
-  end
-
-  defp mock_character_text do
-    low = %{"value" => "", "confidence" => 0.0}
-
-    %{
-      "name" => low,
-      "race" => low,
-      "class" => low,
-      "occupation" => low,
-      "stats" => [],
-      "stats_confidence" => 0.0,
-      "skills" => [],
-      "skills_confidence" => 0.0,
-      "questions" => []
-    }
-  end
-
   @creation_gm_max_tokens 600
 
   @doc """
@@ -504,6 +405,46 @@ defmodule TalesForge.LLM do
             max_tokens: @creation_gm_max_tokens,
             structured_output: "creation_gm",
             draft_id: opts[:draft_id]
+          ]
+        },
+        schema
+      )
+    end
+  end
+
+  @creation_fill_max_tokens 400
+
+  @doc """
+  The fill on "Begin the tale" (`TalesForge.CharacterCreation.Fill`): one call
+  for the text parts still blank. `messages` and the strict `schema` come from
+  `TalesForge.CharacterCreation.Fill.LLMAdapter`. Tier 2 model, purpose
+  `creation_fill`, xAI `json_schema` (name `creation_fill`), at most
+  #{@creation_fill_max_tokens} output tokens and no retry on an unusable reply.
+  Options: `:draft_id` (tags the ai_calls row; the draft and day caps are
+  checked before the call, as for `complete_creation_gm/3`) and
+  `:receive_timeout` in milliseconds (the call gives up after it; default
+  120_000). A capped call returns `{:error, {:spend_cap, kind}}`; with no
+  model configured (mock) it returns `{:error, :mock_model}` and writes no row.
+  """
+  @spec complete_creation_fill([map()], map(), keyword()) :: result(map())
+  def complete_creation_fill(messages, schema, opts) do
+    model = tier2_model()
+
+    if mock?(model) do
+      {:error, :mock_model}
+    else
+      complete_json(
+        %Request{
+          model: model,
+          messages: messages,
+          temperature: Config.tier2_temperature(),
+          opts: [
+            tier: :creation_fill,
+            max_tokens: @creation_fill_max_tokens,
+            structured_output: "creation_fill",
+            draft_id: opts[:draft_id],
+            receive_timeout: opts[:receive_timeout],
+            retry: false
           ]
         },
         schema
@@ -659,9 +600,10 @@ defmodule TalesForge.LLM do
     req = prepare_schema(req, schema)
 
     validate = Keyword.get(req.opts, :validate, fn _map -> true end)
+    retry? = Keyword.get(opts, :retry, true)
 
     case dispatch_json(req, validate) do
-      {:error, reason} when reason in [:invalid_json, :invalid_reply] ->
+      {:error, reason} when reason in [:invalid_json, :invalid_reply] and retry? ->
         # The streamed text of the failed reply goes away; the retry streams anew.
         if is_function(opts[:on_text], 1), do: opts[:on_text].(:reset)
         dispatch_json(%{req | messages: retry_messages(req.messages)}, validate)
@@ -802,6 +744,7 @@ defmodule TalesForge.LLM do
       max_tokens: Keyword.get(opts, :max_tokens),
       headers: [{"x-grok-conv-id", conv_id(opts)}],
       response_format: Keyword.get(opts, :response_format),
+      receive_timeout: Keyword.get(opts, :receive_timeout),
       stream: Keyword.get(opts, :stream, false),
       on_text: opts[:on_text]
     ]
@@ -896,6 +839,8 @@ defmodule TalesForge.LLM do
     end
   end
 
+  defp receive_timeout(call_opts), do: call_opts[:receive_timeout] || 120_000
+
   defp headers(%Endpoint{api_key: api_key}, call_opts) do
     [{"authorization", "Bearer " <> api_key}, {"content-type", "application/json"}] ++
       Keyword.get(call_opts, :headers, [])
@@ -907,7 +852,7 @@ defmodule TalesForge.LLM do
       [
         headers: headers(endpoint, call_opts),
         json: body,
-        receive_timeout: 120_000,
+        receive_timeout: receive_timeout(call_opts),
         retry: false
       ] ++ req_options()
     )
