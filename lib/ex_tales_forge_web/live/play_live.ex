@@ -206,6 +206,7 @@ defmodule TalesForgeWeb.PlayLive do
         world_clock={@world_clock}
         location_name={@location_name}
         quick_stats={@quick_stats}
+        admin_email={@admin_email}
       />
 
       <%!-- Below lg the page scrolls: the story panel fills the screen under the

@@ -15,6 +15,11 @@ defmodule TalesForgeWeb.PlayComponents do
   attr :location_name, :string, required: true
   attr :quick_stats, :string, required: true
 
+  attr :admin_email, :string,
+    default: nil,
+    doc:
+      "the signed-in team member; only a team member sees the Admin link and the environment badge"
+
   def play_header(assigns) do
     ~H"""
     <header class="play-header shrink-0 px-3 py-1.5 sm:px-6 sm:py-3">
@@ -30,6 +35,7 @@ defmodule TalesForgeWeb.PlayComponents do
             {@session_name}
           </h1>
           <.link
+            :if={@admin_email}
             href={~p"/admin/play/sessions/#{@session_id}"}
             class="play-label shrink-0 text-[var(--paper-muted)] hover:text-[var(--paper-accent)] hover:underline"
           >
@@ -37,6 +43,7 @@ defmodule TalesForgeWeb.PlayComponents do
           </.link>
           <%!-- -my-2.5: the 44px tap area overlaps the header padding, so the bar keeps its height --%>
           <TalesForgeWeb.AppComponents.env_badge
+            :if={@admin_email}
             id="play-env-badge"
             switch_path={~p"/"}
             compact

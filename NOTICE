@@ -1,0 +1,31 @@
+Tales Forge
+Copyright (C) 2026 Whyse AB
+Licence: GNU Affero General Public License v3.0 only (AGPL-3.0-only). See LICENSE.
+
+This program is free software: you can redistribute it and/or modify it under
+the terms of the GNU Affero General Public License as published by the Free
+Software Foundation, version 3. It is distributed WITHOUT ANY WARRANTY; see
+the LICENSE file.
+
+Third-party data
+================
+
+wordfreq (English word frequencies)
+  Author:  Robyn Speer, https://github.com/rspeer/wordfreq
+  Licence: the wordfreq data is CC BY-SA 4.0
+           https://creativecommons.org/licenses/by-sa/4.0/
+           (the wordfreq code is Apache-2.0)
+  Use:     wordfreq ranks the English verbs in the synonym sets that Tales Forge
+           reads. These two files are adapted from that data and stay under
+           CC BY-SA 4.0 (share-alike):
+             priv/rules/skill_synonyms.v2.json
+             priv/rules/skill_synonyms.v2.trim.json
+  Changes: verbs were ranked and cut to per-skill sets; words were added and
+           removed by hand.
+
+WordNet 3.0
+  Author:  Princeton University, https://wordnet.princeton.edu/
+  Licence: the WordNet licence, https://wordnet.princeton.edu/license-and-commercial-use
+  Use:     verb lemmas and synonyms for the same synonym sets.
+
+See also docs/credits.md.

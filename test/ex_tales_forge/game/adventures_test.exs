@@ -19,12 +19,17 @@ defmodule TalesForge.Game.AdventuresTest do
     assert Adventures.fetch(nil) == :error
   end
 
-  test "an unlisted id falls back to the default adventure" do
-    assert Adventures.default_id() == "crossroads_ledger"
-    assert Adventures.fetch_or_default("nope").id == "crossroads_ledger"
+  test "title/1 names a listed adventure and refuses any other id" do
     assert Adventures.title("tin_valley") == "Tin Valley"
-    assert Adventures.title("nope") == "Crossroads Hamlet"
-    assert Adventures.title(nil) == "Crossroads Hamlet"
+    assert Adventures.title("crossroads_ledger") == "Crossroads Hamlet"
+    assert_raise KeyError, fn -> Adventures.title("nope") end
+  end
+
+  test "new tales are offered only for the ids in config; the other packs stay listed" do
+    assert Enum.map(Adventures.offered(), & &1.id) == ["tin_valley"]
+    assert {:ok, _} = Adventures.fetch("tin_valley")
+    assert Adventures.fetch("crossroads_ledger") == :error
+    assert "crossroads_ledger" in Enum.map(Adventures.list(), & &1.id)
   end
 
   test "dir/1 refuses anything but a plain pack id" do

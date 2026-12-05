@@ -13,7 +13,6 @@ defmodule TalesForge.Game.Adventures do
 
   alias TalesForge.Game.Pack.Frontmatter
 
-  @default_id "crossroads_ledger"
   @id_format ~r/\A[a-z0-9_]+\z/
 
   defstruct [:id, :title, :blurb, :order]
@@ -45,10 +44,6 @@ defmodule TalesForge.Game.Adventures do
       else: raise(ArgumentError, "not an adventure id: #{inspect(adventure_id)}")
   end
 
-  @doc "The id of the adventure used when a session names none."
-  @spec default_id() :: String.t()
-  def default_id, do: @default_id
-
   @doc "The listed adventures, in `home_order`."
   @spec list() :: [t()]
   def list do
@@ -58,32 +53,33 @@ defmodule TalesForge.Game.Adventures do
     |> Enum.sort_by(&{&1.order, &1.id})
   end
 
-  @doc "The listed adventure with this id."
+  @doc """
+  The adventures that the picker offers for a new tale: `list/0` limited to
+  the ids in `config :ex_tales_forge, #{inspect(__MODULE__)}, offered: [...]`.
+  A pack that is not offered stays in code and data, and a session already in
+  it keeps playing: `Pack` and the session read the pack by id.
+  """
+  @spec offered() :: [t()]
+  def offered do
+    ids = Application.fetch_env!(:ex_tales_forge, __MODULE__)[:offered]
+    Enum.filter(list(), &(&1.id in ids))
+  end
+
+  @doc "The offered adventure with this id."
   @spec fetch(term()) :: {:ok, t()} | :error
   def fetch(adventure_id) do
-    case Enum.find(list(), &(&1.id == adventure_id)) do
-      nil -> :error
-      adventure -> {:ok, adventure}
-    end
+    Enum.find_value(offered(), :error, &(&1.id == adventure_id && {:ok, &1}))
   end
 
-  @doc "The listed adventure with this id, or the default adventure for an id that is not listed."
-  @spec fetch_or_default(term()) :: t()
-  def fetch_or_default(adventure_id) do
-    list = list()
-    Enum.find(list, &(&1.id == adventure_id)) || Enum.find(list, &(&1.id == @default_id))
-  end
-
-  @doc "The title of an adventure; an unlisted id gets the default adventure's title."
-  @spec title(term()) :: String.t()
-  def title(adventure_id), do: adventure_id |> fetch_or_default() |> Map.fetch!(:title)
+  @doc "The title of a listed adventure. Raises `KeyError` for an id that is not listed."
+  @spec title(String.t()) :: String.t()
+  def title(adventure_id), do: Map.fetch!(Map.new(list(), &{&1.id, &1.title}), adventure_id)
 
   defp read(id) do
     path = Path.join([root(), id, "adventure.md"])
 
     with true <- File.regular?(path),
-         {%{"title" => title, "blurb" => blurb, "home_order" => order}, _body}
-         when is_binary(title) and is_binary(blurb) and is_integer(order) <-
+         {%{"title" => title, "blurb" => blurb, "home_order" => order}, _body} <-
            Frontmatter.read!(path) do
       [%__MODULE__{id: id, title: title, blurb: blurb, order: order}]
     else
