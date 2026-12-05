@@ -7,7 +7,7 @@ defmodule TalesForge.Tales do
 
     * a draft belongs to its owner, so a viewer sees only their own drafts;
     * a team member sees every session; anyone else sees only the sessions
-      with their `owner` key (an X player's id, or `"reviewer"`).
+      with their `owner` key (an X player's id, or `"reviewer:<id>"`).
 
   `open!/2` applies the same rule to one session (`/play/:id`).
   """

@@ -2,8 +2,8 @@ defmodule TalesForgeWeb.LegalLive do
   @moduledoc """
   The public `/privacy` and `/terms` pages, in the manuscript skin. The X
   developer app links to them. The text is the copy Fredrik agreed on
-  2026-12-05 14:43 (`docs/x-sign-in.md` lists what the code does for each
-  promise). Change it only with his agreement.
+  2026-12-05 14:43, with tweaks agreed 15:24 (`docs/x-sign-in.md` lists what
+  the code does for each promise). Change it only with his agreement.
   """
 
   use TalesForgeWeb, :public_live_view
@@ -53,7 +53,7 @@ defmodule TalesForgeWeb.LegalLive do
 
     <h2>Who processes it</h2>
     <p>
-      The site and database run on Fly.io in Stockholm. To run a turn we send what you typed, and enough tale context, to TypeSafe (to read your intent) and to xAI, Grok (to write the next passage and to make a portrait). They see that text only to answer the request, not your X id or email. X handles the sign-in under its own terms.
+      The site and database run on Fly.io in Stockholm. To run a turn we send what you typed, and enough tale context, to TypeSafe (to read your intent) and to xAI, Grok (to write the next passage and to make a portrait). We send them no X id or email. They handle that text under their own terms. X handles the sign-in under its own terms.
     </p>
 
     <h2>Cookies</h2>
@@ -63,7 +63,7 @@ defmodule TalesForgeWeb.LegalLive do
 
     <h2>How long we keep it</h2>
     <p>
-      We keep your account, tales and AI-call records for as long as your account exists. If you ask us to delete your account, we delete it and everything tied to it within 30 days.
+      We keep your account, tales and AI-call records for as long as your account exists. If you ask us to delete your account, we delete it and everything tied to it within 30 days. Backups drop it as they expire.
     </p>
     <p>
       Like any website, our hosting keeps ordinary server logs, which can include IP addresses, to keep the site secure and working.

@@ -7,7 +7,11 @@ defmodule TalesForge.AICalls do
   `:llm_prices` table in config. Recording never raises: gameplay must not depend on it.
 
   Spending caps (`:ai_spend_caps`, set from `AI_CAP_SESSION_USD` / `AI_CAP_DAY_USD`)
-  are checked before each request. The day starts at midnight Europe/Stockholm.
+  are checked before each request. The $1 session cap applies to X players and
+  reviewers; team members (GitHub team sessions, including a nil owner) are
+  exempt. The $10 day pool
+  still applies to everyone, team included. The day starts at midnight
+  Europe/Stockholm.
   The creation GM has no session: its rows carry a character draft's id and
   `TalesForge.AICalls.Draft` caps them per draft.
 
@@ -22,6 +26,7 @@ defmodule TalesForge.AICalls do
   import Ecto.Query
 
   alias TalesForge.AICalls.Tags
+  alias TalesForge.AICalls.TeamSession
   alias TalesForge.Repo
   alias TalesForge.Schemas.AICall
 
@@ -221,7 +226,8 @@ defmodule TalesForge.AICalls do
   `:ok`, or `{:error, {:session | :persona_run | :day, limit, spent}}` (micro-USD)
   when spend has reached a cap for a call with this `purpose`:
 
-  - session: game calls only, against the game's spend in that session;
+  - session: game calls only, against the game's spend in that session,
+    except for team (GitHub) sessions, which skip this cap;
   - persona_run: persona calls, against that session's persona spend (one
     playtest run per session), default #{@default_persona_run_micro_usd} when unset;
   - day: every call, bot calls included.
@@ -230,7 +236,7 @@ defmodule TalesForge.AICalls do
   """
   def check_spend_caps(session_id, purpose \\ "gm", now \\ DateTime.utc_now()) do
     caps = Application.get_env(:ex_tales_forge, :ai_spend_caps, [])
-    session_cap = if purpose not in @bot_purposes, do: caps[:session_micro_usd]
+    session_cap = TeamSession.session_limit(session_id, purpose, caps)
 
     persona_cap =
       if purpose == "persona",
