@@ -2,7 +2,7 @@ defmodule TalesForge.Webkit.ScriptedFill do
   @moduledoc """
   The fill on Begin for the WebKit check (`test/webkit/README.md`): no model
   and no network. Each call waits `WEBKIT_FILL_DELAY_MS` (default 1500), so the
-  browser can see the busy button, then fills the pronouns, look and carry. While
+  browser can see the busy button, then fills the look and carry. While
   the file named by config `:webkit_fill_fail_file` exists it fails like a
   provider error (status 503), so the check can show the defaults and the note.
   """
@@ -17,7 +17,6 @@ defmodule TalesForge.Webkit.ScriptedFill do
     else
       {:ok,
        %{
-         "pronouns" => "they/them",
          "appearance" => "Slight and quick, in a coat patched at both elbows.",
          "personality" => "Easy in company, and quicker to joke than to explain."
        }}

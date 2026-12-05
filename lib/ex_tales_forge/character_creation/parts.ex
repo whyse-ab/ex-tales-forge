@@ -1,7 +1,7 @@
 defmodule TalesForge.CharacterCreation.Parts do
   @moduledoc """
   The character being created, part by part (`docs/character-creation-v2-tech-note.md`):
-  the name, the pronouns, the people, the class (calling), the origin (past),
+  the name, the sex, the people, the class (calling), the origin (past),
   the stat and OCEAN leanings, the look, how they carry themselves (`carry`)
   and the paragraph (the story). Each part is a
   `Parts.Part`: its value, who set it (`:player`, `:gm` or `:tweak`), the
@@ -23,7 +23,7 @@ defmodule TalesForge.CharacterCreation.Parts do
   alias TalesForge.CharacterCreation.Parts.Part
 
   @core ~w(people class origin)
-  @keys ["name", "pronouns" | @core] ++ Leanings.keys() ++ ["look", "carry", "paragraph"]
+  @keys ["name", "sex" | @core] ++ Leanings.keys() ++ ["look", "carry", "paragraph"]
 
   @type by :: :player | :gm | :tweak
   @type t :: %{optional(String.t()) => Part.t()}
@@ -32,7 +32,7 @@ defmodule TalesForge.CharacterCreation.Parts do
   @typedoc "Who writes, alone (line 0) or with the player's line it came from."
   @type stamp :: by() | {by(), non_neg_integer()}
 
-  @doc "Every part key: the name, the pronouns, the core, the leanings, the look, the carry, then the paragraph."
+  @doc "Every part key: the name, the sex, the core, the leanings, the look, the carry, then the paragraph."
   @spec keys() :: [String.t()]
   def keys, do: @keys
 
@@ -97,9 +97,17 @@ defmodule TalesForge.CharacterCreation.Parts do
   @spec core?(t()) :: boolean()
   def core?(parts), do: missing_core(parts) == []
 
-  @doc "True when the tale can begin: the core and a name."
+  @doc """
+  True when the tale can begin: the core, a name and a sex. The sex is only the
+  player's (`TalesForge.CharacterCreation.Sex`), so a new character never
+  begins with it unset.
+  """
   @spec ready?(t()) :: boolean()
-  def ready?(parts), do: core?(parts) and value(parts, "name") != nil
+  def ready?(parts), do: named?(parts) and value(parts, "sex") != nil
+
+  @doc "True when the core and a name are set: what the creation GM calls the core being set."
+  @spec named?(t()) :: boolean()
+  def named?(parts), do: core?(parts) and value(parts, "name") != nil
 
   @doc "The stat and OCEAN leanings among the parts, at most two strong and two weak."
   @spec leanings(t()) :: Leanings.t()
@@ -133,7 +141,7 @@ defmodule TalesForge.CharacterCreation.Parts do
   def picks(_draft), do: nil
 
   @doc """
-  The writes a validated GM reply holds: its name, pronouns, leanings, look
+  The writes a validated GM reply holds: its name, leanings, look
   (`appearance`), carry (`personality`) and paragraph. Never the people, class
   or origin: the player sets those.
   """
@@ -141,7 +149,6 @@ defmodule TalesForge.CharacterCreation.Parts do
   def writes(proposal) do
     [
       {"name", proposal.name, nil},
-      {"pronouns", Map.get(proposal, :pronouns), nil},
       {"look", Map.get(proposal, :appearance), nil},
       {"carry", Map.get(proposal, :personality), nil},
       {"paragraph", Map.get(proposal, :paragraph), nil}

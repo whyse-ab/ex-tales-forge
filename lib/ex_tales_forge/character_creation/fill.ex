@@ -7,15 +7,13 @@ defmodule TalesForge.CharacterCreation.Fill do
   into a draft. The call and the task around it are the LiveView's
   (`TalesForge.CharacterCreation.Fill.Adapter`).
 
-  * **What is blank** (`blanks/1`): the pronouns, look, carry and paragraph
+  * **What is blank** (`blanks/1`): the look, carry and paragraph
     with no part at all, and that the player has not cleared or declined. A
     part with a value, whoever set it, is never sent and never touched. A
     key the player cleared (a blank save) or that has a declined entry is
-    left blank: the fill never writes it back. The name, people, calling and past are not filled
-    (Begin still needs them), and the stats, skills and OCEAN are never the
+    left blank: the fill never writes it back. The name, sex, people, calling and past are not filled
+    (Begin still needs them; the sex is only the player's, `TalesForge.CharacterCreation.Sex`), and the stats, skills and OCEAN are never the
     GM's here: they stay the Elixir defaults (`TalesForge.CharacterCreation.Derive`).
-    Pronouns the player wrote in a line were read already
-    (`TalesForge.CharacterCreation.Pronouns.read/1`), so only unset ones are asked for.
   * **What is written** (`write/2`): each blank part whose reply is usable, as
     a GM part through `TalesForge.CharacterCreation.Declined.put_all/3`. That
     never replaces a part the player or a tweak set, and drops a value the
@@ -26,13 +24,12 @@ defmodule TalesForge.CharacterCreation.Fill do
   """
 
   alias TalesForge.CharacterCreation.Conversation.Prompt.Recent
-  alias TalesForge.CharacterCreation.{Cues, Declined, Draft, Parts, Pronouns, Proposal}
+  alias TalesForge.CharacterCreation.{Cues, Declined, Draft, Parts, Proposal}
   alias TalesForge.CharacterCreation.Fill.Blanks
   alias TalesForge.Game.WorldCanon
 
-  @keys ~w(pronouns look carry paragraph)
+  @keys ~w(look carry paragraph)
   @reply %{
-    "pronouns" => "pronouns",
     "look" => "appearance",
     "carry" => "personality",
     "paragraph" => "paragraph"
@@ -80,7 +77,7 @@ defmodule TalesForge.CharacterCreation.Fill do
   defp recent(%Draft{conversation: nil}), do: []
   defp recent(%Draft{conversation: talk}), do: Enum.take(talk.turns, -Recent.count())
 
-  @doc "The strict reply schema for the `blanks`: one required string each (pronouns: a chip)."
+  @doc "The strict reply schema for the `blanks`: one required string each."
   @spec schema([String.t()]) :: map()
   def schema(blanks) do
     properties = for key <- blanks, do: {@reply[key], property(key)}
@@ -92,7 +89,6 @@ defmodule TalesForge.CharacterCreation.Fill do
     }
   end
 
-  defp property("pronouns"), do: %{"type" => "string", "enum" => Pronouns.chips()}
   defp property(_key), do: %{"type" => "string"}
 
   @doc """
@@ -113,7 +109,6 @@ defmodule TalesForge.CharacterCreation.Fill do
 
   def write(%Draft{} = draft, _reply), do: {draft, []}
 
-  defp read("pronouns", value), do: ok(Pronouns.parse(value))
   defp read("paragraph", value), do: ok(Proposal.text(value))
   defp read(_cue, value), do: ok(Cues.parse(value))
 

@@ -9,7 +9,7 @@ defmodule TalesForge.CharacterCreation.Begin do
   OCEAN (the picks of `TalesForge.CharacterCreation.LiveSheet`, the same ones
   the page shows). It does not use the old step-by-step draft functions. The
   Story part (`backstory`), the transcript and, when they are set, the Look
-  (`appearance`), Carry (`personality`) and Pronouns parts go into the character
+  (`appearance`), Carry (`personality`) and Sex parts go into the character
   map next to the sheet (docs/ui-suggestions/2026-12-03-character-creation,
   "Data"). The session is made with `TalesForge.GameSessions.create_session/1`
   and the stored draft that began it (only that row, by id, and only while it is

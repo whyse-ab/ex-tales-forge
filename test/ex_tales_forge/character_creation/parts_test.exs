@@ -53,7 +53,7 @@ defmodule TalesForge.CharacterCreation.PartsTest do
     end
   end
 
-  test "core? needs people, class and origin; ready? also needs a name" do
+  test "core? needs people, class and origin; ready? also needs a name and a sex" do
     parts =
       Parts.put_all(%{}, [{"people", "dwarf", nil}, {"class", "warrior", nil}], {:player, 1})
 
@@ -63,8 +63,13 @@ defmodule TalesForge.CharacterCreation.PartsTest do
     parts = Parts.put_all(parts, [{"origin", "miner", "ex-miner"}], {:player, 2})
     assert Parts.core?(parts)
     refute Parts.ready?(parts)
+    refute Parts.named?(parts)
 
-    assert Parts.ready?(Parts.put_all(parts, [{"name", "Torv", nil}], {:gm, 3}))
+    named = Parts.put_all(parts, [{"name", "Torv", nil}], {:gm, 3})
+    assert Parts.named?(named)
+    refute Parts.ready?(named)
+
+    assert Parts.ready?(Parts.put_all(named, [{"sex", "female", nil}], {:player, 4}))
   end
 
   test "leanings come from the parts, cut to two strong and two weak" do
@@ -102,7 +107,9 @@ defmodule TalesForge.CharacterCreation.PartsTest do
       Map.delete(%Draft{adventure_id: "tin_valley", seed_key: "k", conversation: talk}, :parts)
 
     {:ok, draft} = Term.open(:erlang.term_to_binary(old), "tin_valley")
-    assert Parts.ready?(draft.parts)
+    assert Parts.named?(draft.parts)
+    # A draft from before the sex part has none: the player picks it to begin.
+    refute Parts.ready?(draft.parts)
     assert draft.parts["origin"].set_by == :gm
     assert Parts.leanings(draft.parts) == %{"wis" => :strong}
     assert Parts.value(draft.parts, "paragraph") == "p"
@@ -130,7 +137,9 @@ defmodule TalesForge.CharacterCreation.PartsTest do
            }
 
     assert Enum.all?(Map.values(draft.parts), &is_struct(&1, Part))
-    assert Parts.ready?(draft.parts)
+    assert Parts.named?(draft.parts)
+    refute Parts.ready?(draft.parts)
+    assert Parts.ready?(Parts.put_all(draft.parts, [{"sex", "male", nil}], {:player, 3}))
   end
 
   describe "a draft stored with the old slip (before slice 5)" do

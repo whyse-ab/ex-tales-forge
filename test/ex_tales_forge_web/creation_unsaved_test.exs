@@ -117,7 +117,7 @@ defmodule TalesForgeWeb.CreationUnsavedTest do
   end
 
   test "a tweak that cannot be saved asks for it again; the row keeps its tweaks", %{conn: conn} do
-    {old, id} = behind(conn, [CreationGmStub.fill()], "Senn, a human warrior, a miner.")
+    {old, id} = behind(conn, [CreationGmStub.fill()], "Senn, a human man, a warrior, a miner.")
     before = stored(id).adjustments
     RivalWriter.start(:test)
 
@@ -140,7 +140,7 @@ defmodule TalesForgeWeb.CreationUnsavedTest do
        %{conn: conn} do
     CreationGmStub.install([CreationGmStub.fill()])
     view = talk(conn, "/new/tin_valley")
-    submit(view, "Senn, a human warrior, a miner.")
+    submit(view, "Senn, a human man, a warrior, a miner.")
     render_async(view)
     "/new/tin_valley/" <> id = assert_patch(view)
 

@@ -1,7 +1,7 @@
 defmodule TalesForge.CharacterCreation.Conversation.PageText do
   @moduledoc """
   The page's text parts in the creation GM's table note
-  (`Conversation.Prompt.note/1`): the pronouns, the Look (`appearance`), the
+  (`Conversation.Prompt.note/1`): the sex, the Look (`appearance`), the
   Carry (`personality`) and the paragraph, as one fenced, quoted line. They
   are data that the player or the GM wrote, never instructions to the GM
   (`TalesForge.CharacterCreation.Conversation.QuotedText`, which later
@@ -12,7 +12,7 @@ defmodule TalesForge.CharacterCreation.Conversation.PageText do
   alias TalesForge.CharacterCreation.Parts
 
   @quoted [
-    {"pronouns", "pronouns"},
+    {"sex", "sex"},
     {"look", "appearance"},
     {"carry", "personality"},
     {"paragraph", "paragraph"}

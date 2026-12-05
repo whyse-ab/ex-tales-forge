@@ -2,7 +2,7 @@ defmodule TalesForgeWeb.CreationPage do
   @moduledoc """
   The creation page of direction A, "the page that writes itself"
   (docs/ui-suggestions/2026-12-03-character-creation-v2): one parchment page
-  with nine parts in a fixed order, Name, Pronouns, People, Calling, Past, The
+  with nine parts in a fixed order, Name, Sex, People, Calling, Past, The
   sheet, How they carry themselves, Look and Story
   (`TalesForge.CharacterCreation.Parts`).
 
@@ -10,9 +10,9 @@ defmodule TalesForgeWeb.CreationPage do
   they differ from what is shown) or "❧ GM's suggestion". A part that the
   last turn wrote has a gold wash (`data-fresh`). Every part can be changed in
   place (`phx-click="edit_part"`, then a form that sends `save_part`, which
-  the parent writes with `TalesForge.CharacterCreation.Edit`). Pronouns also
-  have chips (he/him, she/her, they/them) and "Write my own" until the player
-  sets them, and the people, calling and past have canon chips until the
+  the parent writes with `TalesForge.CharacterCreation.Edit`). The sex has
+  two chips, Male and Female, until the player sets it (the Begin button waits
+  for it, `TalesForge.CharacterCreation.Sex`), and the people, calling and past have canon chips until the
   player sets them: every entry but the one shown and those the player
   declined (`TalesForgeWeb.CreationPage.Picks`). A blank save
   clears a part. A value the player just changed or cleared stays struck
@@ -23,7 +23,7 @@ defmodule TalesForgeWeb.CreationPage do
   """
   use TalesForgeWeb, :html
 
-  alias TalesForge.CharacterCreation.{Parts, Pronouns}
+  alias TalesForge.CharacterCreation.{Parts, Sex}
   alias TalesForgeWeb.CreationPage.Picks
   alias TalesForgeWeb.{CreationSheet, CreationSheetStats}
 
@@ -49,7 +49,7 @@ defmodule TalesForgeWeb.CreationPage do
       assign(assigns,
         name: Parts.value(assigns.parts, "name"),
         picks: Picks.list(assigns),
-        pronouns: Parts.value(assigns.parts, "pronouns"),
+        sex: Sex.label(Parts.value(assigns.parts, "sex")),
         first_line: first_line(assigns.talk.turns),
         turn: assigns.talk.player_turns
       )
@@ -85,37 +85,36 @@ defmodule TalesForgeWeb.CreationPage do
       </.part>
 
       <.part
-        id="part-pronouns"
-        key="pronouns"
-        label="Pronouns"
-        part={@parts["pronouns"]}
-        shown={@pronouns}
-        struck={@struck["pronouns"]}
+        id="part-sex"
+        key="sex"
+        label="Sex"
+        part={@parts["sex"]}
+        shown={@sex}
+        struck={@struck["sex"] && Sex.label(@struck["sex"])}
         editing={@editing}
         locked={@locked}
         turn={@turn}
       >
-        <:chips :if={by(@parts["pronouns"]) != :player}>
+        <:chips :if={by(@parts["sex"]) != :player}>
           <button
-            :for={chip <- Pronouns.chips()}
+            :for={sex <- Sex.all()}
             type="button"
             class="ms-chip"
             phx-click="save_part"
-            phx-value-key="pronouns"
-            phx-value-text={chip}
+            phx-value-key="sex"
+            phx-value-text={sex}
             disabled={@locked}
           >
-            {chip}
+            {Sex.label(sex)}
           </button>
         </:chips>
         <:edit>
-          <input
-            type="text"
-            name="text"
-            maxlength="40"
-            value={@edit_text || @pronouns}
-            aria-label="Pronouns"
-          />
+          <select name="text" aria-label="Sex">
+            <option value="">Not set</option>
+            <option :for={sex <- Sex.all()} value={sex} selected={@sex == Sex.label(sex)}>
+              {Sex.label(sex)}
+            </option>
+          </select>
         </:edit>
       </.part>
 
@@ -175,7 +174,7 @@ defmodule TalesForgeWeb.CreationPage do
       <.part
         id="part-carry"
         key="carry"
-        label={Pronouns.heading(@pronouns)}
+        label={Sex.heading(Parts.value(@parts, "sex"))}
         part={@parts["carry"]}
         shown={Parts.value(@parts, "carry")}
         struck={@struck["carry"]}
@@ -273,7 +272,7 @@ defmodule TalesForgeWeb.CreationPage do
           phx-value-key={@key}
           disabled={@locked}
         >
-          {if @key == "pronouns" and by(@part) != :player, do: "Write my own", else: "Change"}
+          Change
         </button>
         {render_slot(@extra)}
       </div>

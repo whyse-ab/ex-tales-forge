@@ -16,7 +16,7 @@ defmodule TalesForgeWeb.CreationFoot do
   (LiveView's form recovery sends it back as `line` after a rejoin).
 
   "Begin the tale" is always there. It is disabled, and the note under it
-  says what is missing, until the parts hold a name, a people, a calling and a
+  says what is missing, until the parts hold a name, a sex, a people, a calling and a
   past (`TalesForge.CharacterCreation.Parts.ready?/1`). Pressed while the GM
   thinks, it begins after the answer. While the GM fills the blank parts
   (`TalesForgeWeb.CreationLive.FillOnBegin`) it is busy and disabled; the note

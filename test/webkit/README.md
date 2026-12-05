@@ -61,12 +61,19 @@ member `tf-tester`. The check prints a JSON report and saves screenshots as
 - Slice 7c: the first click of Begin fills the blank text parts. The scripted
   fill (`TalesForge.Webkit.ScriptedFill`, delay `WEBKIT_FILL_DELAY_MS`, default
   1500) lets the check see the busy, disabled Begin button
-  (`<prefix>-<phone|laptop>-fill-busy.png`), then the pronouns, look and story
+  (`<prefix>-<phone|laptop>-fill-busy.png`), then the look and story
   shown as "GM's suggestion" with the note
   (`<prefix>-<phone|laptop>-fill-parts.png`). While `<cookie-file>.fillfail`
   exists the fill fails with a 503: the blanks stay "Not yet set", the note
   says the page shows the defaults (`<prefix>-<phone|laptop>-fill-failed.png`),
   and the next click begins the tale.
+
+- Sex: the line "I am Kit Vale, a human thief, once a miner." names no sex, so
+  Begin stays disabled and its note says "Choose Male or Female under Sex."
+  The Male and Female chips are at least 44px, with no sideways scroll
+  (`<prefix>-<phone|laptop>-sex-needed.png`). Tapping Male sets the part, the
+  chips go, the heading reads "How he carries himself" and Begin is free
+  (`<prefix>-<phone|laptop>-sex-set.png`).
 
 ## WebKit on a box without root
 

@@ -38,12 +38,24 @@ defmodule TalesForge.CharacterCreation.EditTest do
     assert Edit.put(draft(), "origin", "dragon-rider") == {:error, :unknown_id}
   end
 
-  test "pronouns: a chip is the chip; own words are kept as written, cut to 40" do
-    {:ok, d} = Edit.put(draft(), "pronouns", "She/Her")
-    assert %Part{value: "she/her", set_by: :player} = d.parts["pronouns"]
+  test "sex: male or female in any case; anything else is not a sex" do
+    {:ok, d} = Edit.put(draft(), "sex", "Female")
+    assert %Part{value: "female", set_by: :player} = d.parts["sex"]
 
-    {:ok, d} = Edit.put(draft(), "pronouns", "xe/xem " <> String.duplicate("y", 60))
-    assert String.length(Parts.value(d.parts, "pronouns")) == 40
+    {:ok, d} = Edit.put(draft(), "sex", "male")
+    assert %Part{value: "male", set_by: :player} = d.parts["sex"]
+
+    for other <- ["they/them", "xe/xem", "he/him", "other"] do
+      assert Edit.put(draft(), "sex", other) == {:error, :unknown_id}, other
+    end
+
+    assert Edit.put(draft(), "pronouns", "he/him") == {:error, :unknown_part}
+  end
+
+  test "a blank save clears the sex" do
+    {:ok, d} = Edit.put(draft(), "sex", "male")
+    {:ok, d} = Edit.put(d, "sex", "")
+    refute Map.has_key?(d.parts, "sex")
   end
 
   test "blank text clears the part; a GM value cleared is declined" do

@@ -68,7 +68,7 @@ defmodule TalesForgeWeb.CreationLiveTest do
         |> LazyHTML.attribute("id")
 
       assert ids ==
-               ~w(part-name part-pronouns part-people part-class part-origin part-sheet part-carry part-look part-story)
+               ~w(part-name part-sex part-people part-class part-origin part-sheet part-carry part-look part-story)
     end
 
     test "fills in when the GM fills the parts, marked as the GM's", %{conn: conn} do
@@ -103,7 +103,7 @@ defmodule TalesForgeWeb.CreationLiveTest do
     test "a GM fill shows the paragraph and keeps the quill open", %{conn: conn} do
       CreationGmStub.install([CreationGmStub.fill()])
       view = talk(conn)
-      say(view, "Senn, a human warrior, a miner.")
+      say(view, "Senn, a human man, a warrior, a miner.")
 
       assert has_element?(view, "#part-story-value", "Senn came off the west road")
       assert has_element?(view, "#creation-begin:not([disabled])")

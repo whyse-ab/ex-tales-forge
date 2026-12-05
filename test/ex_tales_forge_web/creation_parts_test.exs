@@ -101,7 +101,7 @@ defmodule TalesForgeWeb.CreationPartsTest do
 
     view = open(conn)
     assert has_element?(view, "#creation-begin[disabled]")
-    say(view, "A dwarf warrior, an ex-miner. His name is Torv.")
+    say(view, "A dwarf man, a warrior, an ex-miner. His name is Torv.")
 
     assert has_element?(view, "#part-title", "Torv")
     assert has_element?(view, "#creation-begin:not([disabled])")

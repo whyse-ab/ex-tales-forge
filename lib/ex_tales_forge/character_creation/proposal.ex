@@ -10,13 +10,14 @@ defmodule TalesForge.CharacterCreation.Proposal do
 
       %{"say" => "...",
         "name" => "...",
-        "pronouns" => "he/him" | "she/her" | "they/them", "paragraph" => "the tale so far",
+        "paragraph" => "the tale so far",
         "appearance" => "...", "personality" => "...",
         "str" => "strong" | "weak", ..., "openness" => "higher" | "lower", ...}
 
   and returns `{:ok, %Proposal{}}` or `{:error, reason}`. It rejects a reply
   with a number anywhere and a key it does not know (a `move` is one). A
-  stray `people`, `class` or `origin` is dropped and logged by key name
+  stray `people`, `class`, `origin`, `sex` or `pronouns` (the player sets
+  the sex, on the page or in a line) is dropped and logged by key name
   only, and the rest of the reply is kept. What a reply
   holds is written as GM parts (`TalesForge.CharacterCreation.Parts`), which
   never replace a part the player set. The stat and OCEAN words
@@ -28,16 +29,15 @@ defmodule TalesForge.CharacterCreation.Proposal do
   require Logger
 
   alias TalesForge.CharacterCreation.Conversation.Prompt.Recent
-  alias TalesForge.CharacterCreation.{Cues, Leanings, Pronouns}
+  alias TalesForge.CharacterCreation.{Cues, Leanings}
   alias TalesForge.Game.WorldCanon
 
-  @keys ~w(say name pronouns paragraph appearance personality) ++ Leanings.keys()
-  @stray ~w(people class origin)
+  @keys ~w(say name paragraph appearance personality) ++ Leanings.keys()
+  @stray ~w(people class origin sex pronouns)
   @max_text 1200
 
   defstruct say: "",
             name: nil,
-            pronouns: nil,
             paragraph: nil,
             appearance: nil,
             personality: nil,
@@ -47,7 +47,6 @@ defmodule TalesForge.CharacterCreation.Proposal do
           :not_a_map
           | :missing_say
           | :bad_text
-          | :bad_pronouns
           | :bad_leaning
           | {:numeric_key, String.t()}
           | {:unknown_key, String.t()}
@@ -55,7 +54,6 @@ defmodule TalesForge.CharacterCreation.Proposal do
   @type t :: %__MODULE__{
           say: String.t(),
           name: String.t() | nil,
-          pronouns: String.t() | nil,
           paragraph: String.t() | nil,
           appearance: String.t() | nil,
           personality: String.t() | nil,
@@ -86,7 +84,7 @@ defmodule TalesForge.CharacterCreation.Proposal do
   def reason_tag(reason) when is_atom(reason), do: Atom.to_string(reason)
   def reason_tag(_other), do: "unknown"
 
-  # people, class and origin are no longer in the schema: drop them so a
+  # people, class, origin and sex are not in the schema: drop them so a
   # model that still sends them does not cost a retry. Log only the key names.
   defp drop_stray(raw) do
     dropped = for key <- @stray, Map.has_key?(raw, key), do: key
@@ -129,7 +127,6 @@ defmodule TalesForge.CharacterCreation.Proposal do
 
   defp texts(proposal, raw) do
     with {:ok, name} <- text(raw["name"]),
-         {:ok, pronouns} <- Pronouns.parse(raw["pronouns"]),
          {:ok, paragraph} <- text(raw["paragraph"]),
          {:ok, appearance} <- Cues.parse(raw["appearance"]),
          {:ok, personality} <- Cues.parse(raw["personality"]) do
@@ -137,7 +134,6 @@ defmodule TalesForge.CharacterCreation.Proposal do
        %{
          proposal
          | name: name,
-           pronouns: pronouns,
            paragraph: paragraph,
            appearance: appearance,
            personality: personality

@@ -3,7 +3,7 @@ defmodule TalesForge.CharacterCreation.ProposalTest do
 
   import ExUnit.CaptureLog
 
-  alias TalesForge.CharacterCreation.Proposal
+  alias TalesForge.CharacterCreation.{Parts, Proposal}
   alias TalesForge.CreationGmStub
   alias TalesForge.Game.WorldCanon
 
@@ -73,18 +73,15 @@ defmodule TalesForge.CharacterCreation.ProposalTest do
                {:error, {:unknown_key, "line"}}
     end
 
-    test "pronouns are one of the three chips or null; anything else is rejected", %{
+    test "a stray sex or pronouns is dropped, never kept: the player sets the sex", %{
       canon: canon
     } do
-      assert {:ok, %Proposal{pronouns: "she/her"}} =
-               Proposal.parse(CreationGmStub.fill(%{"pronouns" => "she/her"}), canon)
+      for {key, value} <- [{"sex", "male"}, {"pronouns", "she/her"}, {"sex", "other"}] do
+        assert {:ok, %Proposal{} = proposal} =
+                 Proposal.parse(CreationGmStub.fill(%{key => value}), canon)
 
-      assert {:ok, %Proposal{pronouns: nil}} =
-               Proposal.parse(CreationGmStub.fill(%{"pronouns" => nil}), canon)
-
-      for bad <- ["she", "xe/xem", ["he/him"]] do
-        assert Proposal.parse(CreationGmStub.fill(%{"pronouns" => bad}), canon) ==
-                 {:error, :bad_pronouns}
+        refute Map.has_key?(proposal, :pronouns) or Map.has_key?(proposal, :sex)
+        assert Parts.writes(proposal) |> Enum.map(&elem(&1, 0)) |> Enum.all?(&(&1 != key))
       end
     end
 
@@ -98,7 +95,7 @@ defmodule TalesForge.CharacterCreation.ProposalTest do
 
     test "a reply that is missing a part is not rejected (no move, no complete-core gate)",
          %{canon: canon} do
-      for key <- ["people", "class", "origin", "pronouns", "paragraph"] do
+      for key <- ["people", "class", "origin", "paragraph"] do
         reply = CreationGmStub.fill() |> Map.delete(key)
         assert {:ok, %Proposal{}} = Proposal.parse(reply, canon), key
       end

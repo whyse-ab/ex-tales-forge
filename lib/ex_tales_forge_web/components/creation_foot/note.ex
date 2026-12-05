@@ -4,19 +4,20 @@ defmodule TalesForgeWeb.CreationFoot.Note do
   label and the note under it. The note says what is still needed, then, while
   the GM fills the blank text parts, that it is doing so, and after
   (`TalesForgeWeb.CreationLive.FillOnBegin`) what it did: the parts it wrote,
-  or that it could not and the page shows the defaults.
+  or that it could not and the page shows the defaults. While the sex is
+  missing the note points at the Male and Female chips under Sex.
   """
   alias TalesForge.CharacterCreation.Parts
 
   @needed [
     {"name", "a name"},
+    {"sex", "a sex"},
     {"people", "a people"},
     {"class", "a calling"},
     {"origin", "a past"}
   ]
 
   @filled %{
-    "pronouns" => "pronouns",
     "look" => "look",
     "carry" => "how they carry themselves",
     "paragraph" => "story"
@@ -45,9 +46,12 @@ defmodule TalesForgeWeb.CreationFoot.Note do
   def text(parts, nil, _note) do
     case for({key, words} <- @needed, Parts.value(parts, key) == nil, do: words) do
       [] -> "Only this ends it. You can keep talking for as long as you like."
-      [one] -> "Still needed: #{one}."
-      many -> "Still needed: #{words(many)}."
+      missing -> "Still needed: #{words(missing)}.#{chips(parts)}"
     end
+  end
+
+  defp chips(parts) do
+    if Parts.value(parts, "sex") == nil, do: " Choose Male or Female under Sex.", else: ""
   end
 
   defp words([one]), do: one

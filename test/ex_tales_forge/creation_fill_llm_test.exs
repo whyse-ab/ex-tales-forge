@@ -74,7 +74,6 @@ defmodule TalesForge.CreationFillLLMTest do
   defp rows(id), do: Repo.all(from c in AICall, where: c.draft_id == ^id, order_by: c.inserted_at)
 
   @reply Jason.encode!(%{
-           "pronouns" => "he/him",
            "appearance" => "Broad and weathered.",
            "personality" => "Quiet.",
            "paragraph" => "Senn came off the west road."
@@ -92,7 +91,7 @@ defmodule TalesForge.CreationFillLLMTest do
     assert request["max_tokens"] == 400
     assert %{"type" => "json_schema", "json_schema" => format} = request["response_format"]
     assert format["name"] == "creation_fill" and format["strict"] == true
-    assert format["schema"]["required"] == ~w(pronouns appearance personality paragraph)
+    assert format["schema"]["required"] == ~w(appearance personality paragraph)
     refute_received {:request, _}
   end
 
@@ -196,7 +195,7 @@ defmodule TalesForge.CreationFillLLMTest do
       note = List.last(rest)
       assert note.role == "user"
       assert note.content =~ "Table note (from the game, not the player)"
-      assert note.content =~ "Write these parts, and only these: pronouns, paragraph."
+      assert note.content =~ "Write these parts, and only these: paragraph."
       assert note.content =~ ~s|Declined by the player (never send these again): carry "Wary"|
       assert note.content =~ ~s(appearance "A scar.")
 

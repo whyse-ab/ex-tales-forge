@@ -94,7 +94,9 @@ defmodule TalesForge.CharacterCreation.Read.Aliases do
     |> Enum.reject(fn {at, _len} -> negated?(binary_part(line, 0, at)) end)
   end
 
-  defp negated?(before) do
+  @doc "True when `before`, the text ahead of a word, holds a negation in its last three words."
+  @spec negated?(String.t()) :: boolean()
+  def negated?(before) do
     before
     |> String.split(~r/\s+/u, trim: true)
     |> Enum.take(-3)
