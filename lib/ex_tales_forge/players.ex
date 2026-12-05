@@ -8,12 +8,17 @@ defmodule TalesForge.Players do
   (`TalesForge.Players.AdmitRule`); a match admits the player at once, and
   no match puts the player on the waitlist. An admin can approve a
   waitlisted player with one click (`approve/2`).
+
+  `delete/1` removes a player and everything tied to the player (the privacy
+  page promises this within 30 days of a request).
   """
 
-  import Ecto.Query, only: [order_by: 2]
+  import Ecto.Query, only: [from: 2, order_by: 2]
 
+  alias TalesForge.CharacterDrafts.StoredDraft
   alias TalesForge.Players.{AdmitRule, Player, Profile}
   alias TalesForge.Repo
+  alias TalesForge.Schemas.{AICall, GameCharacter, GameSession}
 
   @doc "Stores the player of `profile` and admits or waitlists a new or waitlisted player. A revoked player gets `{:error, :revoked}`."
   @spec sign_in(Profile.t()) :: {:ok, Player.t()} | {:error, :revoked | Ecto.Changeset.t()}
@@ -31,7 +36,6 @@ defmodule TalesForge.Players do
   defp profile_attrs(%Profile{} = profile) do
     %{
       x_username: profile.x_username,
-      x_name: profile.x_name,
       confirmed_email_domain: profile.email_domain
     }
   end
@@ -105,6 +109,73 @@ defmodule TalesForge.Players do
   @doc "Revokes the player with `id`: the next request of that player is refused."
   @spec revoke(term()) :: {:ok, Player.t()} | {:error, term()}
   def revoke(id), do: update(id, %{status: "revoked"})
+
+  @doc """
+  Deletes the player with `id` (a UUID, or an X handle) and everything tied to
+  the player, in one transaction:
+
+    * the game sessions the player owns, with their turns, scenes, session
+      events, characters, memories, bookmarks and canon decisions (database
+      cascade);
+    * the AI-call records of those sessions and of the player's drafts;
+    * the queued and finished Oban jobs of those sessions (they hold what the
+      player typed);
+    * the player's character drafts and any characters keyed to the player;
+    * the admit rules for the player's X id, and the player row itself.
+
+  Other players' data is not touched. Returns `{:ok, summary}` with the number
+  of rows removed per kind, or `{:error, :not_found}`. Run it from a release
+  with `bin/ex_tales_forge rpc 'TalesForge.Players.delete("<id or handle>")'`,
+  or from the admin players page.
+  """
+  @spec delete(String.t()) :: {:ok, map()} | {:error, :not_found}
+  def delete(id_or_handle) do
+    case find(id_or_handle) do
+      nil -> {:error, :not_found}
+      player -> Repo.transaction(fn -> erase(player) end)
+    end
+  end
+
+  defp find(key) do
+    get(key) || Repo.get_by(Player, x_username: String.trim_leading(to_string(key), "@"))
+  end
+
+  defp erase(%Player{id: id, x_user_id: x_user_id} = player) do
+    session_ids = Repo.all(from(s in GameSession, where: s.owner == ^id, select: s.id))
+    owned_drafts = from(d in StoredDraft, where: d.owner == ^id)
+    draft_ids = Repo.all(from(d in owned_drafts, select: d.id))
+    string_ids = Enum.map(session_ids, &to_string/1)
+
+    {calls, _} =
+      Repo.delete_all(
+        from(c in AICall, where: c.game_session_id in ^session_ids or c.draft_id in ^draft_ids)
+      )
+
+    {jobs, _} =
+      Repo.delete_all(
+        from(j in Oban.Job, where: fragment("?->>'session_id'", j.args) in ^string_ids)
+      )
+
+    {characters, _} = Repo.delete_all(from(c in GameCharacter, where: c.owner_player_id == ^id))
+    {sessions, _} = Repo.delete_all(from(s in GameSession, where: s.id in ^session_ids))
+    {drafts, _} = Repo.delete_all(owned_drafts)
+
+    {rules, _} =
+      Repo.delete_all(
+        from(r in AdmitRule, where: r.kind == "x_user_id" and r.value == ^x_user_id)
+      )
+
+    Repo.delete!(player)
+
+    %{
+      sessions: sessions,
+      drafts: drafts,
+      ai_calls: calls,
+      oban_jobs: jobs,
+      characters: characters,
+      admit_rules: rules
+    }
+  end
 
   defp update(id, attrs) do
     case get(id) do

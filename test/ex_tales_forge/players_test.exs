@@ -1,6 +1,8 @@
 defmodule TalesForge.PlayersTest do
   use TalesForge.DataCase, async: false
 
+  import Ecto.Query
+
   alias TalesForge.AICalls
   alias TalesForge.GameSessions
   alias TalesForge.Players
@@ -13,7 +15,6 @@ defmodule TalesForge.PlayersTest do
     %Profile{
       x_user_id: id,
       x_username: Keyword.get(opts, :username, "user#{id}"),
-      x_name: "Player #{id}",
       email_domain: Keyword.get(opts, :domain),
       affiliation_ids: Keyword.get(opts, :affiliation, [])
     }
@@ -86,6 +87,90 @@ defmodule TalesForge.PlayersTest do
 
     assert %Player{} = Players.get_admitted(player.id)
     assert Players.approve("not-a-uuid", "x") == {:error, :not_found}
+  end
+
+  describe "delete/1" do
+    alias TalesForge.CharacterDrafts
+    alias TalesForge.CharacterDrafts.StoredDraft
+    alias TalesForge.Schemas.{GameCharacter, GameSession, Turn}
+
+    # A player with a session (turn, character, AI call, queued job) and a draft.
+    defp populate!(x_id) do
+      {:ok, player} = Players.sign_in(profile(x_id, username: "u#{x_id}"))
+
+      {:ok, session} =
+        GameSessions.create_session(%{adventure_id: "tin_valley", owner: player.id})
+
+      Repo.insert!(%Turn{
+        game_session_id: session.id,
+        turn_number: 1,
+        player_action: "secret words"
+      })
+
+      spend!(session.id, 5)
+
+      {:ok, draft_id} =
+        CharacterDrafts.create(player.id, TalesForge.CharacterCreation.new("tin_valley"))
+
+      Repo.insert!(%AICall{
+        draft_id: draft_id,
+        purpose: "creation",
+        model: "m",
+        status: "ok",
+        latency_ms: 1
+      })
+
+      Repo.insert!(
+        Oban.Job.new(%{"session_id" => session.id, "player_action" => "secret words"},
+          worker: "X",
+          queue: "llm",
+          state: "completed"
+        )
+      )
+
+      {player, session, draft_id}
+    end
+
+    defp rows(%{player: p, session: s, draft_id: d}) do
+      [
+        Repo.aggregate(from(x in Player, where: x.id == ^p.id), :count),
+        Repo.aggregate(from(x in GameSession, where: x.owner == ^p.id), :count),
+        Repo.aggregate(from(x in Turn, where: x.game_session_id == ^s.id), :count),
+        Repo.aggregate(from(x in GameCharacter, where: x.game_session_id == ^s.id), :count),
+        Repo.aggregate(
+          from(x in AICall, where: x.game_session_id == ^s.id or x.draft_id == ^d),
+          :count
+        ),
+        Repo.aggregate(from(x in StoredDraft, where: x.owner == ^p.id), :count),
+        Repo.aggregate(
+          from(x in Oban.Job, where: fragment("?->>'session_id'", x.args) == ^s.id),
+          :count
+        )
+      ]
+    end
+
+    test "removes the player and all that is tied to the player, and keeps other players' data" do
+      {mine, my_session, my_draft} = populate!("1001")
+      {other, other_session, other_draft} = populate!("1002")
+      ctx = fn p, s, d -> %{player: p, session: s, draft_id: d} end
+
+      assert Enum.all?(rows(ctx.(mine, my_session, my_draft)), &(&1 >= 1))
+      before = rows(ctx.(other, other_session, other_draft))
+
+      assert {:ok, %{sessions: 1, drafts: 1}} = Players.delete(mine.id)
+
+      assert rows(ctx.(mine, my_session, my_draft)) == List.duplicate(0, 7)
+      assert rows(ctx.(other, other_session, other_draft)) == before
+      assert Players.delete(mine.id) == {:error, :not_found}
+    end
+
+    test "finds a player by handle, and removes the admit rule for the X id" do
+      add_rule!("x_user_id", "1003")
+      {player, session, draft_id} = populate!("1003")
+      assert {:ok, %{admit_rules: 1}} = Players.delete("@u1003")
+      assert rows(%{player: player, session: session, draft_id: draft_id}) == List.duplicate(0, 7)
+      refute Repo.get_by(AdmitRule, kind: "x_user_id", value: "1003")
+    end
   end
 
   describe "the D7 caps for a player's sessions" do

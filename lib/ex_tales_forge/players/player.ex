@@ -1,7 +1,7 @@
 defmodule TalesForge.Players.Player do
   @moduledoc """
   Ecto schema: a player who signs in with X. The X user id is the key. The row
-  keeps the handle and the name for the admin list, and the domain of the
+  keeps the handle for the admin list, and the domain of the
   confirmed email. It keeps no email address and no token.
   """
 
@@ -19,7 +19,6 @@ defmodule TalesForge.Players.Player do
     field :status, :string, default: "waitlisted"
     field :x_user_id, :string
     field :x_username, :string
-    field :x_name, :string
     field :confirmed_email_domain, :string
     field :admit_reason, :string
     field :admitted_at, :utc_datetime
@@ -36,7 +35,6 @@ defmodule TalesForge.Players.Player do
       :status,
       :x_user_id,
       :x_username,
-      :x_name,
       :confirmed_email_domain,
       :admit_reason,
       :admitted_at,

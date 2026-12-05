@@ -2,7 +2,9 @@ defmodule TalesForgeWeb.AdminLive.PlayersLive do
   @moduledoc """
   `/admin/play/players`: the X players. The waitlist is first; "Approve"
   lets a player in at once (`TalesForge.Players.approve/2`). "Revoke" closes
-  an admitted player's access at the next request.
+  an admitted player's access at the next request. "Delete all data" removes
+  the player and everything tied to the player (`TalesForge.Players.delete/1`),
+  for a deletion request.
   """
 
   use TalesForgeWeb, :live_view
@@ -23,6 +25,17 @@ defmodule TalesForgeWeb.AdminLive.PlayersLive do
 
   def handle_event("revoke", %{"id" => id}, socket) do
     {:noreply, socket |> after_change(Players.revoke(id)) |> load()}
+  end
+
+  def handle_event("delete", %{"id" => id}, socket) do
+    case Players.delete(id) do
+      {:ok, _summary} ->
+        {:noreply,
+         socket |> put_flash(:info, "The player and all their data are deleted.") |> load()}
+
+      {:error, :not_found} ->
+        {:noreply, socket |> put_flash(:error, "That player is already gone.") |> load()}
+    end
   end
 
   defp after_change(socket, {:ok, player}),
@@ -95,9 +108,19 @@ defmodule TalesForgeWeb.AdminLive.PlayersLive do
     <div class="min-w-0">
       <p class="font-medium text-[var(--paper-ink)]">@{@player.x_username}</p>
       <p class="text-sm text-[var(--paper-muted)]">
-        {@player.x_name} · {@player.status}{if @player.admit_reason,
+        {@player.status}{if @player.admit_reason,
           do: " (#{@player.admit_reason})"}
       </p>
+      <button
+        type="button"
+        phx-click="delete"
+        phx-value-id={@player.id}
+        id={"delete-#{@player.id}"}
+        data-confirm={"Delete @#{@player.x_username} and everything tied to this player? This cannot be undone."}
+        class="mt-1 text-sm text-[var(--paper-accent)] underline min-h-11"
+      >
+        Delete all data
+      </button>
     </div>
     """
   end

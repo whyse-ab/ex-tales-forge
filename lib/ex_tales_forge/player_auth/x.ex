@@ -7,7 +7,7 @@ defmodule TalesForge.PlayerAuth.X do
   The scopes are `tweet.read users.read users.email`; X needs `tweet.read` for
   `GET /2/users/me`. The access token is used in the callback only and is
   never stored. The callback gives a `TalesForge.Players.Profile`: the X id,
-  the handle, the name, the domain of the confirmed email and the ids of the
+  the handle, the domain of the confirmed email and the ids of the
   affiliated accounts.
   """
 
@@ -16,7 +16,7 @@ defmodule TalesForge.PlayerAuth.X do
 
   @callback_path "/auth/x/callback"
   @scope "tweet.read users.read users.email"
-  @user_params %{"user.fields" => "confirmed_email,username,name", "expansions" => "affiliation"}
+  @user_params %{"user.fields" => "confirmed_email,username", "expansions" => "affiliation"}
 
   @doc "The path of the OAuth callback on this app."
   @spec callback_path() :: String.t()
@@ -65,7 +65,6 @@ defmodule TalesForge.PlayerAuth.X do
      %Profile{
        x_user_id: id,
        x_username: username,
-       x_name: data["name"],
        email_domain: email_domain(data["confirmed_email"]),
        affiliation_ids: affiliation_ids(data["affiliation"])
      }}

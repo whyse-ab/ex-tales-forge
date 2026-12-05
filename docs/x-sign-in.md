@@ -11,14 +11,57 @@ Players sign in with X. The team signs in with GitHub. Reviewers can use the acc
 
 1. The player clicks **Sign in with X** on `/sign-in`. The app goes to `GET /auth/x`.
 2. The app makes a state and a PKCE verifier (S256), keeps them in the session, and sends the player to X.
-3. X sends the player back to `GET /auth/x/callback`. The app checks the state, sends the code and the verifier to X, and reads `GET /2/users/me` (`user.fields=confirmed_email,username,name`, `expansions=affiliation`).
-4. The app stores the player by X user id (`TalesForge.Players`). It keeps the handle, the name and the domain of the confirmed email. It keeps no email address and no token.
+3. X sends the player back to `GET /auth/x/callback`. The app checks the state, sends the code and the verifier to X, and reads `GET /2/users/me` (`user.fields=confirmed_email,username`, `expansions=affiliation`).
+4. The app stores the player by X user id (`TalesForge.Players`). It keeps the handle and the domain of the confirmed email. It keeps no email address and no token.
 5. A new or waitlisted player is checked against `player_admit_rules`, in this order: `org_user_id` (an affiliated account id), `email_domain`, `x_user_id`. A match admits the player at once. No match puts the player on the waitlist (`/waitlist`).
 6. An admin approves a waitlisted player with one click on `/admin/play/players`. An admitted player stays in until an admin revokes the player.
 
 The callback URL follows the endpoint URL (`PHX_HOST`): `https://<PHX_HOST>/auth/x/callback`. Every host that runs the app must be a registered callback in the X app.
 
 Code: `TalesForge.PlayerAuth.X` (OAuth), `TalesForge.Players` (admit and waitlist), `TalesForge.PlayerAuth` (who plays), `TalesForgeWeb.PlayerAuthController`.
+
+## Delete a player (privacy page: within 30 days of a request)
+
+The privacy page promises that we delete an account, and everything tied to it, within 30 days of a request. Requests come as a direct message on X to @fpahlen.
+
+**Admin page (simplest):**
+
+1. Sign in with GitHub and open `/admin/play/players`.
+2. Find the player by handle. Click **Delete all data**.
+3. Confirm the dialog. Check: the flash says "The player and all their data are deleted." and the row is gone.
+
+**Release (no admin page):** run this on the Fly machine, with the player's UUID or X handle:
+
+```
+fly ssh console -a tales-forge -C "/app/bin/ex_tales_forge rpc 'TalesForge.Players.delete(\"@handle\")'"
+```
+
+Check: the answer is `{:ok, %{sessions: ..., ...}}`. A second run answers `{:error, :not_found}`.
+
+What `TalesForge.Players.delete/1` removes, in one transaction: the player row; the sessions the player owns, with their turns, scenes, session events, characters, memories, bookmarks and canon decisions; the AI-call records of those sessions and of the player's drafts; the Oban jobs of those sessions (they hold what the player typed); the player's character drafts; and the admit rules for the player's X id. Other players' data stays. The player can sign in again later; the next sign-in makes a new player row, and the admit rules decide again.
+
+Backups and server logs are outside this function (see the gaps below).
+
+## What the privacy and terms copy promises, and what the code does
+
+| Promise | Code |
+|---|---|
+| Keep X id, handle and only the email domain; no full address | `players` has `x_user_id`, `x_username`, `confirmed_email_domain`. The profile call asks for `confirmed_email,username`; the address is cut to its domain in `TalesForge.PlayerAuth.X` and never stored. No display name is requested or stored. |
+| No X tokens; no posts read or written | The token lives only in the callback. `tweet.read` is needed for the profile call; no post call exists. |
+| Waitlist if no rule matches; reviewer code makes no player | `TalesForge.Players.sign_in/1`; `TalesForge.PlayerAuth` (reviewer session key, no row). |
+| Keep the tale; short AI-call record, not the full prompt | `ai_calls` holds model, tokens, cost, purpose and timing, no prompt. |
+| One cookie `_ex_tales_forge_key`, 30 days, Secure, SameSite=Lax, signed; player id only | `TalesForgeWeb.Endpoint` session options; `TalesForge.PlayerAuth.put_player/2`. |
+| Theme not in a cookie | Theme is in `localStorage`. |
+| Delete within 30 days of a request | `TalesForge.Players.delete/1` (see above). |
+| $1 per tale, $10 per day | `config/runtime.exs`: in production the session cap defaults to $1 and the day cap to $10 when `AI_CAP_SESSION_USD` and `AI_CAP_DAY_USD` are unset. The variables still override. |
+| Waitlist, admit or remove access | `/admin/play/players`: Approve, Revoke. |
+
+**Gaps (not code):**
+
+- **Backups and logs:** Fly's database backups and server logs can hold deleted data until they expire. The copy says server logs may contain IP addresses; it does not promise their removal.
+- **AI providers:** what we sent to TypeSafe and xAI before a deletion stays with them under their terms.
+- **Team GitHub sign-in:** the email in the team session is not a player row. `delete/1` does not cover team members; team turns keep the founder's email (work log).
+- **Contact route:** a direct message on X to @fpahlen; no code needed. A person must watch it and run the deletion within 30 days.
 
 ## What Fredrik sets up in the X Developer Console
 
@@ -47,5 +90,5 @@ Save each secret in 1Password before it leaves the screen.
 | `X_OAUTH_CLIENT_ID`, `X_OAUTH_CLIENT_SECRET` | Fly secrets | The X app. Not set = the X button is hidden. |
 | `REVIEWER_ACCESS_CODE` | Fly secret | The reviewer code. Not set = the reviewer login is off. |
 | `REVIEWER_UNTIL` | `[env]` in `fly.toml` | The last day (ISO date, UTC) of the reviewer login. Not set or not valid = off. |
-| `AI_CAP_SESSION_USD` | Fly secret | $1 per session (D7). |
-| `AI_CAP_DAY_USD` | Fly secret | $10 per day, one shared pool. |
+| `AI_CAP_SESSION_USD` | Fly secret (optional) | Overrides the $1 per session default in production (D7). Not needed. |
+| `AI_CAP_DAY_USD` | Fly secret (optional) | Overrides the $10 per day default in production, one shared pool. |

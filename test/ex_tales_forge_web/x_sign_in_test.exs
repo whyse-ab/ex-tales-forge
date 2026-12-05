@@ -47,7 +47,6 @@ defmodule TalesForgeWeb.XSignInTest do
     do: %{
       "id" => id,
       "username" => username,
-      "name" => "Name #{id}",
       "confirmed_email" => "a@Whyse.se"
     }
 
@@ -92,7 +91,7 @@ defmodule TalesForgeWeb.XSignInTest do
       assert params["code_challenge"] ==
                Base.url_encode64(:crypto.hash(:sha256, body["code_verifier"]), padding: false)
 
-      assert_received {:me, %{"user.fields" => "confirmed_email,username,name"}}
+      assert_received {:me, %{"user.fields" => "confirmed_email,username"}}
 
       assert redirected_to(conn) == "/"
       player = Repo.get_by!(Player, x_user_id: "480345779")
@@ -220,6 +219,18 @@ defmodule TalesForgeWeb.XSignInTest do
 
     assert Players.get_admitted(player.id).admitted_by == "founder@example.com"
     refute has_element?(view, "#players-waitlist #player-#{player.id}")
+  end
+
+  test "the admin deletes a player and everything tied to the player" do
+    player = player!("902", "admitted")
+    {:ok, session} = GameSessions.create_session(%{adventure_id: "tin_valley", owner: player.id})
+    {:ok, view, _html} = live(log_in_admin(build_conn()), ~p"/admin/play/players")
+
+    view |> element("#delete-#{player.id}") |> render_click()
+
+    assert Players.get(player.id) == nil
+    assert Repo.get(TalesForge.Schemas.GameSession, session.id) == nil
+    refute has_element?(view, "#player-#{player.id}")
   end
 
   describe "the reviewer access code" do

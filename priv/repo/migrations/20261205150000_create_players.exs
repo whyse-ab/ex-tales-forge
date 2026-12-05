@@ -14,7 +14,6 @@ defmodule TalesForge.Repo.Migrations.CreatePlayers do
       add :status, :string, null: false, default: "waitlisted"
       add :x_user_id, :string, null: false
       add :x_username, :string
-      add :x_name, :string
       add :confirmed_email_domain, :string
       add :admit_reason, :string
       add :admitted_at, :utc_datetime

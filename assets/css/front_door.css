@@ -527,12 +527,6 @@
   color: var(--ms-ink);
 }
 
-.ui-manuscript .ms-legal .ms-legal-draft {
-  padding: 0.5rem 0.75rem;
-  border: 1px dashed var(--paper-accent);
-  color: var(--paper-accent);
-  font-size: 1rem;
-}
 
 /* The admin players list: the name on the left, the button on the right. */
 .player-row {
@@ -541,4 +535,8 @@
   justify-content: space-between;
   gap: 1rem;
   padding: 0.75rem 0;
+}
+
+.ui-manuscript .ms-legal :is(p a, code) {
+  color: var(--paper-accent);
 }
