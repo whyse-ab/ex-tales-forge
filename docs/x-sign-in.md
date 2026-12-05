@@ -53,7 +53,7 @@ Backups and server logs are outside this function (see the gaps below).
 | One cookie `_ex_tales_forge_key`, 30 days, Secure, SameSite=Lax, signed; player id only | `TalesForgeWeb.Endpoint` session options; `TalesForge.PlayerAuth.put_player/2`. |
 | Theme not in a cookie | Theme is in `localStorage`. |
 | Delete within 30 days of a request | `TalesForge.Players.delete/1` (see above). |
-| $1 per tale, $10 per day | `config/runtime.exs`: in production the session cap defaults to $1 and the day cap to $10 when `AI_CAP_SESSION_USD` and `AI_CAP_DAY_USD` are unset. The variables still override. The $1 session cap applies to X players and reviewers. Team members (GitHub team sessions) are exempt. The $10 day pool still applies to everyone, team included. |
+| $1 per tale, $10 per day | `config/runtime.exs`: in production the session cap defaults to $1 and the day cap to $10 when `AI_CAP_SESSION_USD` and `AI_CAP_DAY_USD` are unset. The variables still override. The $1 session cap applies to X players and reviewers. Team members (GitHub team sessions, including a nil owner from before X sign-in) are exempt. The $10 day pool still applies to everyone, team included. |
 | Waitlist, admit or remove access | `/admin/play/players`: Approve, Revoke. |
 
 **Gaps (not code):**

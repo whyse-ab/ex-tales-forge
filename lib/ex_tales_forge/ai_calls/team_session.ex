@@ -1,11 +1,15 @@
 defmodule TalesForge.AICalls.TeamSession do
   @moduledoc """
-  The $1 session cap skips GitHub team sessions. The day pool still applies
-  to everyone, team included. Playtest runs and older sessions with no
-  owner still face the session cap.
+  The $1 session cap skips GitHub team sessions, including older sessions
+  with no owner (every prod tale created before X sign-in). Playtest bot
+  sessions still face the session cap. The day pool still applies to
+  everyone, team included.
   """
 
+  import Ecto.Query, only: [where: 3]
+
   alias TalesForge.Repo
+  alias TalesForge.Schemas.GameCharacter
   alias TalesForge.Schemas.GameSession
 
   @bot_purposes ~w(persona scorer persona_interview)
@@ -25,12 +29,20 @@ defmodule TalesForge.AICalls.TeamSession do
 
   defp team?(session_id) do
     case Repo.get(GameSession, session_id) do
-      %GameSession{owner: owner} -> team_owner?(owner)
+      %GameSession{owner: owner} -> not bot_session?(session_id) and team_owner?(owner)
       _ -> false
     end
   end
 
-  defp team_owner?(nil), do: false
+  # Playtest runs create a bot-controlled character and no owner; they still
+  # face the session cap. Human tales with no owner are pre-#776 team sessions.
+  defp bot_session?(session_id) do
+    GameCharacter
+    |> where([c], c.game_session_id == ^session_id and c.controller == "bot")
+    |> Repo.exists?()
+  end
+
+  defp team_owner?(nil), do: true
   defp team_owner?("reviewer:" <> _), do: false
 
   defp team_owner?(owner) do

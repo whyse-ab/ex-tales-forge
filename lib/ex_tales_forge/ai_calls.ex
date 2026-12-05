@@ -8,7 +8,8 @@ defmodule TalesForge.AICalls do
 
   Spending caps (`:ai_spend_caps`, set from `AI_CAP_SESSION_USD` / `AI_CAP_DAY_USD`)
   are checked before each request. The $1 session cap applies to X players and
-  reviewers; team members (GitHub team sessions) are exempt. The $10 day pool
+  reviewers; team members (GitHub team sessions, including a nil owner) are
+  exempt. The $10 day pool
   still applies to everyone, team included. The day starts at midnight
   Europe/Stockholm.
   The creation GM has no session: its rows carry a character draft's id and
