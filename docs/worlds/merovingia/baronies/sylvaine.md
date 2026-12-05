@@ -98,7 +98,7 @@ A fortified human settlement characterized by:
 ### Tensions
 
 <!-- TRUTH: ABSOLUTE -->
-- **Baron of Ferroigne** - Incursions disturbed ruin-buried spirits (mutual opposition)
+- **Baron of Ferroigne** - Incursions woke the border ruins; Sylvaine swears the buried spirits were disturbed (mutual opposition)
 
 ## Notable Locations
 
