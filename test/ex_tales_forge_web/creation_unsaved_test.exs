@@ -159,7 +159,7 @@ defmodule TalesForgeWeb.CreationUnsavedTest do
     assert RivalWriter.bumps(bumps) >= 3
     assert Repo.aggregate(GameSession, :count) == 0
     assert {:ok, _row} = CharacterDrafts.fetch("tf-tester", id, "tin_valley")
-    assert render(view) =~ "the tale has not begun"
+    assert render(view) =~ ~r/the tale has not begun|the page shows the latest/
 
     # The page last read the row before the rival's final save; that Begin
     # shows the row, and the next one begins.

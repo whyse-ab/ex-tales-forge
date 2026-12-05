@@ -74,6 +74,31 @@ defmodule TalesForge.CharacterCreation.FillTest do
 
       refute Fill.needed?(full)
     end
+
+    test "a declined key or a player clear is not blank, even with no part" do
+      assert Fill.blanks(draft(%{}, %{"look" => ["Bald."]})) == ~w(pronouns carry paragraph)
+
+      refute Fill.needed?(%{
+               draft()
+               | declined: %{
+                   "look" => ["Bald."],
+                   "carry" => ["Wary"],
+                   "pronouns" => ["they/them"],
+                   "paragraph" => ["x"]
+                 }
+             })
+
+      cleared =
+        Declined.put_all(
+          draft(%{"look" => part("A scar.", :player)}),
+          [{"look", :clear, nil}],
+          {:player, 2}
+        )
+
+      assert "look" in cleared.cleared
+      refute Map.has_key?(cleared.parts, "look")
+      assert Fill.blanks(cleared) == ~w(pronouns carry paragraph)
+    end
   end
 
   describe "write/2" do
@@ -120,8 +145,9 @@ defmodule TalesForge.CharacterCreation.FillTest do
         {"look", :clear, nil} |> then(&{:ok, Declined.put_all(d, [&1], {:player, 2})})
 
       assert cleared.declined["look"] == ["Bald."]
-      {filled, _keys} = Fill.write(cleared, %{"appearance" => "Bald!"})
+      {filled, keys} = Fill.write(cleared, %{"appearance" => "A different coat."})
       refute Map.has_key?(filled.parts, "look")
+      refute "look" in keys
     end
 
     test "unusable values are skipped: own pronouns, blanks, wrong types, unknown keys" do
@@ -163,7 +189,7 @@ defmodule TalesForge.CharacterCreation.FillTest do
     test "the request carries the blanks, the declined values and at most the recent turns" do
       request = Fill.request(draft(%{"look" => part("A scar.", :player)}, %{"carry" => ["Wary"]}))
 
-      assert request.blanks == ~w(pronouns carry paragraph)
+      assert request.blanks == ~w(pronouns paragraph)
       assert request.declined == %{"carry" => ["Wary"]}
       assert request.adventure_id == "tin_valley"
       assert length(request.turns) <= 6

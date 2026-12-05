@@ -20,7 +20,8 @@ defmodule TalesForgeWeb.CreationLive.FillOnBegin do
 
   **The next click begins**, through `TalesForgeWeb.CreationLive.BeginTale`,
   over the stamp the page last saw. The fill is shown once: it does not run
-  again on this page. When nothing is blank the first click already begins.
+  again on this page, and `Draft.filled_at` keeps that across a reload. When
+  nothing is blank the first click already begins.
 
   The fill never loses the player's text: it writes only blank parts, and on
   any failure it writes nothing. It logs `status`, `error_type` and the draft
@@ -29,14 +30,13 @@ defmodule TalesForgeWeb.CreationLive.FillOnBegin do
   require Logger
 
   import Phoenix.Component, only: [assign: 2, assign: 3]
-  import Phoenix.LiveView, only: [put_flash: 3, start_async: 3]
+  import Phoenix.LiveView, only: [start_async: 3]
 
   alias Phoenix.LiveView.Socket
   alias TalesForge.CharacterCreation.Fill
   alias TalesForge.CharacterCreation.Fill.LLMAdapter
-  alias TalesForgeWeb.CreationLive.{BeginTale, Keep}
-
-  @dropped "The page changed while the GM was filling it in, so nothing was added. The page shows the latest; begin again when it is right."
+  alias TalesForgeWeb.CreationLive.BeginTale
+  alias TalesForgeWeb.CreationLive.FillOnBegin.Remember
 
   @doc """
   The starting assigns: `:begin_after` (a Begin that waits for the GM's
@@ -45,7 +45,7 @@ defmodule TalesForgeWeb.CreationLive.FillOnBegin do
   """
   @spec init(Socket.t()) :: Socket.t()
   def init(socket),
-    do: assign(socket, begin_after: false, fill: nil, fill_note: nil)
+    do: assign(socket, begin_after: false, fill: nil, fill_note: Remember.note(socket))
 
   @doc "The first click fills the blanks (when there are any); the next one begins."
   @spec run(Socket.t()) :: Socket.t()
@@ -98,47 +98,9 @@ defmodule TalesForgeWeb.CreationLive.FillOnBegin do
   with, or keep the defaults.
   """
   @spec filled(Socket.t(), {:ok, map()} | {:error, term()}) :: Socket.t()
-  def filled(%{assigns: %{fill: %{draft: began, stamp: stamp}}} = socket, result) do
-    socket = assign(socket, :fill, nil)
-
-    case result do
-      {:ok, reply} -> written(socket, Fill.write(began, reply), stamp)
-      {:error, reason} -> failed(socket, reason)
-    end
+  def filled(%{assigns: %{fill: context}} = socket, result) do
+    Remember.finish(assign(socket, :fill, nil), context, result)
   end
 
   def filled(socket, _result), do: socket
-
-  defp written(socket, {_draft, []}, _stamp) do
-    Logger.info(
-      "creation fill status=ok error_type=none filled=0 draft=#{socket.assigns.draft_id}"
-    )
-
-    socket |> assign(:fill_note, :none) |> proceed()
-  end
-
-  defp written(socket, {filled, keys}, stamp) do
-    Logger.info(
-      "creation fill status=ok error_type=none filled=#{length(keys)} draft=#{socket.assigns.draft_id}"
-    )
-
-    case Keep.try_store(assign(socket, :saved_at, stamp), filled) do
-      {:saved, socket} -> assign(socket, :fill_note, {:filled, keys})
-      {_stale, socket} -> put_flash(socket, :info, @dropped)
-    end
-  end
-
-  defp failed(socket, reason) do
-    {type, status} = Fill.failure(reason)
-
-    Logger.warning(
-      "creation fill status=error error_type=#{type} http_status=#{status || "none"} draft=#{socket.assigns.draft_id}"
-    )
-
-    assign(socket, :fill_note, :failed)
-  end
-
-  # Nothing was filled: the tale begins now, or after the GM's answer when a line is pending.
-  defp proceed(%{assigns: %{thinking: true}} = socket), do: assign(socket, :begin_after, true)
-  defp proceed(socket), do: BeginTale.run(socket)
 end

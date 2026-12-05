@@ -64,6 +64,12 @@ defmodule TalesForgeWeb.CreationFillTest do
 
   defp note(view), do: view |> element("#creation-begin-note") |> render()
 
+  defp fill_note(view) do
+    state = :sys.get_state(view.pid)
+    socket = Map.get(state, :socket, state)
+    socket.assigns.fill_note
+  end
+
   test "the first click fills the blanks as the GM's parts; the next click begins", %{conn: conn} do
     {view, id} = ready(conn)
     FillStub.install([FillStub.reply()])
@@ -183,7 +189,8 @@ defmodule TalesForgeWeb.CreationFillTest do
       refute log =~ "player's words"
 
       assert note(view) =~ "could not fill in the blanks, so the page shows the defaults"
-      assert stored(id) == before
+      assert %{stored(id) | filled_at: nil} == before
+      assert stored(id).filled_at
       refute_redirected(view)
 
       begin_click(view)
@@ -205,7 +212,8 @@ defmodule TalesForgeWeb.CreationFillTest do
 
       assert log =~ "creation fill status=error error_type=timeout"
       assert note(view) =~ "could not fill in the blanks"
-      assert stored(id) == before
+      assert %{stored(id) | filled_at: nil} == before
+      assert stored(id).filled_at
 
       begin_click(view)
       assert "/play/" <> _ = elem(assert_redirect(view), 0)
@@ -224,7 +232,8 @@ defmodule TalesForgeWeb.CreationFillTest do
 
       assert log =~ "creation fill status=error error_type=spend_cap http_status=none"
       assert note(view) =~ "could not fill in the blanks"
-      assert stored(id) == before
+      assert %{stored(id) | filled_at: nil} == before
+      assert stored(id).filled_at
 
       begin_click(view)
       assert "/play/" <> _ = elem(assert_redirect(view), 0)
@@ -261,6 +270,7 @@ defmodule TalesForgeWeb.CreationFillTest do
       assert {:player, "I wear a grey cloak."} in row.conversation.turns
       refute has_element?(view, "#creation-begin[disabled]")
       refute_redirected(view)
+      assert fill_note(view) == nil
 
       # Nothing was shown, so the next click fills again, and the one after begins.
       begin_click(view)
@@ -307,5 +317,38 @@ defmodule TalesForgeWeb.CreationFillTest do
       refute Map.has_key?(stored(id).parts, "look")
       refute_redirected(view)
     end
+  end
+
+  test "a part the player cleared, or declined, is not refilled on Begin", %{conn: conn} do
+    {view, id} = ready(conn)
+    view |> element("#part-look-change") |> render_click()
+    view |> form("#part-look-form", %{"text" => "A scar over the left brow."}) |> render_submit()
+    view |> element("#part-look-change") |> render_click()
+    view |> form("#part-look-form", %{"text" => ""}) |> render_submit()
+    refute Map.has_key?(stored(id).parts, "look")
+    assert "look" in stored(id).cleared
+
+    FillStub.install([FillStub.reply()])
+    begin_click(view)
+    render_async(view)
+
+    assert_received {:creation_fill_request, request, _opts}
+    refute "look" in request.blanks
+    refute Map.has_key?(stored(id).parts, "look")
+    assert %{set_by: :gm} = stored(id).parts["carry"]
+  end
+
+  test "a reload does not fill again: filled_at keeps the shown-once state", %{conn: conn} do
+    {view, id} = ready(conn)
+    FillStub.install([FillStub.reply()])
+    begin_click(view)
+    render_async(view)
+    assert stored(id).filled_at
+    assert requests() == 1
+
+    view = talk(conn, "/new/tin_valley/" <> id)
+    begin_click(view)
+    assert "/play/" <> _ = elem(assert_redirect(view), 0)
+    assert requests() == 0
   end
 end
