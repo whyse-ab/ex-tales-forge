@@ -153,7 +153,7 @@ Three ore caravans have been hijacked in Montfort. Dolgrim suspects the Grey Con
 
 ### The Deep Claim
 
-Miners have broken into an Aurelian chamber beneath Ferroigne containing both valuable ore AND what appears to be an intact magical laboratory. The Ancient Aurelias demand access. Dolgrim refuses. Baron Thrain is caught between profitable allies.
+Miners have broken into an Aurelian chamber beneath Ferroigne containing both valuable ore AND what appears to be an intact Aurelian workshop. The Ancient Aurelias demand access. Dolgrim refuses. Baron Thrain is caught between profitable allies.
 
 ### The Old Debt
 

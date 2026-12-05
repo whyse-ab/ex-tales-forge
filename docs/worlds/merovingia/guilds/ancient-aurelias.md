@@ -74,7 +74,7 @@ The Continuity can operate some Aurelian infrastructure that defies other schola
 
 ### Why It Matters
 
-If the Continuity's claim is legitimate, they have legal and magical authority over Aurelian sites throughout Merovingia—and every other kingdom. Barons would need their permission to excavate ruins. Artifacts would belong to the guild by right of inheritance.
+If the Continuity's claim is legitimate, they have legal authority over Aurelian sites throughout Merovingia—and every other kingdom. Barons would need their permission to excavate ruins. Artifacts would belong to the guild by right of inheritance.
 
 This is why the barons remain skeptical, the Miners Guild hostile, and the elves dismissive. Accepting the claim would shift power dramatically.
 
@@ -96,10 +96,10 @@ He has searched for decades. He has found tantalizing hints. He has not found pr
 ## Embassy in Lumière
 
 <!-- TRUTH: ABSOLUTE -->
-The Aurelian Archive occupies a restored Aurelian temple in Radiance, Baron Alain's capital. It serves as library, embassy, and magical research facility. Baron Alain, who values magical prestige and scholarly culture, welcomed the guild enthusiastically—perhaps too enthusiastically.
+The Aurelian Archive occupies a restored Aurelian temple in Radiance, Baron Alain's capital. It serves as library, embassy, and a house of study for the old works. Baron Alain, who values scholarly prestige and relics, welcomed the guild enthusiastically—perhaps too enthusiastically.
 
 **Embassy Features:**
-- Library of magical texts (carefully curated to support guild narratives)
+- Library of old texts (carefully curated to support guild narratives)
 - Artifact authentication services (for a fee)
 - Training in the old books for promising locals (a hunt for the rare person with the gift)
 - Ritual chambers for "research" (some experiments best done far from Aurelia Nova)
@@ -108,7 +108,7 @@ The Aurelian Archive occupies a restored Aurelian temple in Radiance, Baron Alai
 
 <!-- TRUTH: ABSOLUTE -->
 **Race**: Human  
-**Age**: 73 (extended by magic; appears 50)  
+**Age**: 73 (appears 50; courtiers whisper that the years went elsewhere)  
 **Role**: Magister-Legate for Merovingia
 
 ### Appearance
@@ -116,7 +116,7 @@ The Aurelian Archive occupies a restored Aurelian temple in Radiance, Baron Alai
 <!-- TRUTH: ABSOLUTE -->
 Corvinus embodies the wizard archetype: tall, thin, with silver hair swept back from a high forehead. His robes are deep purple trimmed with gold Aurelian symbols. He carries a staff of ancient design and speaks in measured, formal cadences. Everything about him proclaims ancient authority.
 
-He's also visibly aging despite his magic, and this bothers him more than he admits.
+He's also visibly aging, and this bothers him more than he admits.
 
 ### Personality
 
@@ -131,7 +131,7 @@ He's also visibly aging despite his magic, and this bothers him more than he adm
 
 ### At Court
 
-Corvinus flatters Clovis with prophecies of greatness and hints of destiny. He speaks of the king's "Aurelian spirit" and suggests Clovis might be the ruler who finally restores the Empire's glory. Clovis adores him. Other courtiers find him insufferable but fear his magic.
+Corvinus flatters Clovis with prophecies of greatness and hints of destiny. He speaks of the king's "Aurelian spirit" and suggests Clovis might be the ruler who finally restores the Empire's glory. Clovis adores him. Other courtiers find him insufferable but fear his magic, or the idea of it.
 
 Corvinus genuinely believes Clovis could be useful—a pliable king who grants guild access to every ruin in the kingdom.
 
@@ -153,10 +153,10 @@ Corvinus has privately concluded that the Continuity's origin claim may be false
 | Barony | Relationship | Notes |
 |--------|--------------|-------|
 | **Lumière** | Favored | Embassy location; Baron Alain is a true believer |
-| **Glacière** | Collaborative | Ice magic research partnership |
+| **Glacière** | Collaborative | Aurelian freezer-vault research partnership |
 | **Sylvaine** | Hostile | Elves dispute everything; they remember too much |
 | **Rochedur** | Tense | Dwarven historians challenge the genealogies |
-| **Ferroigne** | Conflicted | Baron Thrain values practical magic but dislikes the guild's claims |
+| **Ferroigne** | Conflicted | Baron Thrain values practical ruin-work but dislikes the guild's claims |
 | **Vallombre** | Transactional | Nyra has information the guild wants; negotiations ongoing |
 
 ## Guild Secrets
@@ -190,7 +190,7 @@ A junior scholar from the Aurelian Archive approaches the party at a tavern near
 
 ### The True Heir
 
-A nervous Adept finds the party in a public square, speaking of a delicate matter that requires outside assistance. A young mage has appeared claiming descent from an Aurelian bloodline the Continuity doesn't control—and they have evidence. If legitimate, this would challenge the guild's monopoly on heritage. The Adept's "superiors" need the claimant investigated discreetly... and perhaps discredited. Payment is excellent. Methods are at the party's discretion. The Adept will not say who authorized this task, and the party is explicitly warned: no guild connection can be traced back.
+A nervous Adept finds the party in a public square, speaking of a delicate matter that requires outside assistance. A young claimant has appeared, calling themselves a mage, claiming descent from an Aurelian bloodline the Continuity doesn't control—and they have evidence. If legitimate, this would challenge the guild's monopoly on heritage. The Adept's "superiors" need the claimant investigated discreetly... and perhaps discredited. Payment is excellent. Methods are at the party's discretion. The Adept will not say who authorized this task, and the party is explicitly warned: no guild connection can be traced back.
 
 ### The Elven Memory
 

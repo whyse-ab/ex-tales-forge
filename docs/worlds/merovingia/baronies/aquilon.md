@@ -48,7 +48,7 @@ Baroness Elara Thorne rules from a high tower, her eyes sharp as a gull's, mind 
 <!-- TRUTH: ABSOLUTE -->
 Northern coastal plains featuring:
 - **Foggy cliffs** overlooking treacherous waters
-- **Enchanted bays** where elves harvest sea crystals
+- **Sheltered bays** where elves harvest sea crystals
 - **Ancient Aurelian harbor ruins** yielding submerged artifacts
 - **Marsh borderlands** where orc tribes conduct raids
 

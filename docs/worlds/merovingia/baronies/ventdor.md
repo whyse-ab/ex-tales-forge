@@ -25,7 +25,7 @@ Baron Rolf Girard rides at the head of a thunder of hooves, hair whipping like a
 
 <!-- TRUTH: ABSOLUTE -->
 - **Swift Steeds** - Bred with halfling input from steppe burrows
-- **Air Elementals** - Bound to serve the barony
+- **Old vane-works** - said to bind the wind to the barony; most barely turn
 - **Windmills** - Generating power across the plains
 
 ## Strengths
@@ -50,7 +50,7 @@ Western open steppes featuring:
 - **Gusty hills** where wind never stops
 - **Roaming herds** of horses and cattle
 - **Eroded Aurelian aqueduct ruins** channeling breezes
-- **Ancient obelisks** marking wind magic nexuses
+- **Ancient obelisks** marking the old vane-lines
 
 ## Capital: Galeburg
 

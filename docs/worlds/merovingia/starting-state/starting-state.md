@@ -42,7 +42,7 @@ In **Vallombre**, **Baroness Nyra Beaumont** has dispatched her best agents to L
 
 **Baroness Isolde Blanc** of Glacière watches the spring thaw with cold calculation. Key ice-bridges are weakening; frost trolls demand compensation for the warming. Resources are limited. Survival is the only concern in the frozen north.
 
-**Baron Drakon Roux** of Pyremont attends to volcanic rumblings beneath Summit Keep. Fire elementals stir in the deep, restless for reasons even his salamander advisors cannot explain. He has little interest in southern politics while his mountain threatens to wake.
+**Baron Drakon Roux** of Pyremont attends to volcanic rumblings beneath Summit Keep. Something stirs in the deep fire, restless for reasons even his salamander advisors cannot explain. He has little interest in southern politics while his mountain threatens to wake.
 
 **Baroness Sable Moreau** of Marécage smiles with nightshade-stained lips. Aquilon's blockade has pushed her people to starvation, and she has perfected seventeen new poisons since winter. The marsh is patient. Revenge, when it comes, will be silent and absolute.
 

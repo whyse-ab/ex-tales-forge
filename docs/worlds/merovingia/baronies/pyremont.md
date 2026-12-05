@@ -32,7 +32,7 @@ Baron Drakon Roux laughs amid the roar of forges and the scream of eagles. Dwarf
 
 <!-- TRUTH: ABSOLUTE -->
 - Impassable mountain fortresses
-- Elemental wards reinforced by ancient Aurelian engineering relics
+- Old wards in the walls, reinforced by Aurelian engineering relics
 - A reputation for fire, and blasting powder that makes it good
 - Natural defensive terrain
 
@@ -47,7 +47,7 @@ Baron Drakon Roux laughs amid the roar of forges and the scream of eagles. Dwarf
 
 <!-- TRUTH: ABSOLUTE -->
 Southern pyramidal mountains featuring:
-- **Fiery chasms** where fire elementals dwell
+- **Fiery chasms**; people say things live in the fire
 - **Eagle aeries** providing aerial reconnaissance
 - **Terraced Aurelian villa ruins** etched into cliffs
 - **Volcanic hot springs** warming settlements
@@ -86,7 +86,7 @@ A cliffside fortress characterized by:
 <!-- TRUTH: PERSPECTIVE | holder: Close associates -->
 - Subtle intrigue and political maneuvering
 - Those who attack from shadows
-- Cold climates and ice magic
+- Cold climates and Glacière's ice vaults
 
 ### Alliances
 

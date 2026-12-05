@@ -81,7 +81,7 @@ Each guild has specific interests in the kingdom:
 
 **Ancient Aurelias**
 - Aurelian ruins (which Merovingia has in abundance)
-- Magical artifacts requiring "authentication"
+- Relics requiring "authentication"
 - Hunting for promising scholars and the rare person with the gift
 - Proving their contested origin claims
 
