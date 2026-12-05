@@ -5,7 +5,8 @@ defmodule TalesForge.Game.AdventuresTest do
 
   test "lists the two shipped adventures in home order, as the home page showed them" do
     assert Enum.map(Adventures.list(), &{&1.id, &1.title, &1.blurb}) == [
-             {"tin_valley", "Tin Valley", "A mining valley, an orc nest and a guild in a hurry."},
+             {"tin_valley", "Tin Valley",
+              "A mining valley on the border of Vallombre, and a guild in a hurry."},
              {"crossroads_ledger", "Crossroads Hamlet", "A missing ledger at a roadside inn."}
            ]
   end

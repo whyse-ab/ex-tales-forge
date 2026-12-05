@@ -57,7 +57,7 @@ These use only player-facing lore: the home blurbs' setting, the opening locatio
 
 **Canon I did not follow, and why.** Fredrik's example tone was "a fantasy world where magic exists but is so rare..." and "in the cold north, just outside a place called Tin Valley". The world files never say that magic is rare, and they never place Tin Valley in "the cold north" (playtest narration sometimes mentions a cold night, which is not authored canon). The tale also starts at the door of the Valley Inn, in the village, in Tin Valley, not just outside it. The drafts follow the canon.
 
-**Tin Valley** (103 words). Sources: `priv/adventures/tin_valley/world/tin_valley_region.md`, `tin_valley_village.md`, `valley_inn.md`; the opening at the inn door in `adventure.md`. The home blurb mentions an orc nest and a guild in a hurry; this prologue leaves those out, so it stays general.
+**Tin Valley** (103 words). Sources: `priv/adventures/tin_valley/world/tin_valley_region.md`, `tin_valley_village.md`, `valley_inn.md`; the opening at the inn door in `adventure.md`. The home blurb names the border of Vallombre and a guild in a hurry; this prologue leaves those out, so it stays general.
 
 > This is a tale of tin country: a narrow valley of hills, and a miners' village on the road that runs through it. In this world there are human folk and older peoples, inns and workings, and skills as old as the hills themselves. The valley you enter is a working place, of hearth and timber and the smell of the road.
 >
