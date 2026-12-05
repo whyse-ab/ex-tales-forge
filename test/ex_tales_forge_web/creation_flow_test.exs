@@ -391,8 +391,12 @@ defmodule TalesForgeWeb.CreationFlowTest do
   describe "the live numbers on the page" do
     defp shown_stats(view) do
       Map.new(~w(STR DEX CON INT WIS CHA), fn stat ->
-        html = view |> element("#sheet-stat-#{stat} .ms-sheet-stat-value") |> render()
-        [_, value] = Regex.run(~r/>\s*([^<]*?)\s*</, html)
+        selector =
+          if has_element?(view, "#sheet-stat-#{stat} .ms-slider-thumb"),
+            do: "#sheet-stat-#{stat} .ms-slider-thumb",
+            else: "#sheet-stat-#{stat} .ms-scale-empty"
+
+        [_, value] = Regex.run(~r/>\s*([^<]*?)\s*</, view |> element(selector) |> render())
         {stat, value}
       end)
     end
@@ -410,7 +414,8 @@ defmodule TalesForgeWeb.CreationFlowTest do
 
       assert shown_stats(view) |> Map.values() |> Enum.uniq() == ["—"]
       assert has_element?(view, "#sheet-ocean-openness .ms-scale-empty", "—")
-      refute has_element?(view, ".ms-scale-marker")
+      refute has_element?(view, ".ms-slider-thumb")
+      refute has_element?(view, "#sheet-points-left")
 
       say(
         view,
@@ -420,8 +425,9 @@ defmodule TalesForgeWeb.CreationFlowTest do
       {_id, draft} = CharacterDrafts.latest("tf-tester", "tin_valley")
       sheet = TalesForge.CharacterCreation.LiveSheet.sheet(draft)
       assert shown_stats(view) == Map.new(sheet["stats"], fn {k, v} -> {k, to_string(v)} end)
-      assert has_element?(view, ".ms-scale-marker")
+      assert has_element?(view, ".ms-slider-thumb")
       refute has_element?(view, ".ms-scale-empty")
+      assert has_element?(view, "#sheet-points-left", "Points left: ")
 
       # Begin makes the character the page showed.
       "/play/" <> id = begin_tale(view)
@@ -452,7 +458,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
       assert shown_stats(view)["WIS"] == foolish
     end
 
-    test "OCEAN shows as word poles with a marker and no numbers; the stronger pole is marked",
+    test "OCEAN shows as word poles with a numbered thumb; the stronger pole is marked",
          %{conn: conn} do
       CreationGmStub.install([
         CreationGmStub.fill(%{"extraversion" => "lower", "conscientiousness" => "higher"})
@@ -470,8 +476,6 @@ defmodule TalesForgeWeb.CreationFlowTest do
         assert carriage =~ word
       end
 
-      refute carriage |> String.replace(~r/style="[^"]*"/, "") =~ ~r/>\s*\d/
-
       {_id, draft} = CharacterDrafts.latest("tf-tester", "tin_valley")
       ocean = TalesForge.CharacterCreation.LiveSheet.sheet(draft)["ocean"]
 
@@ -486,6 +490,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
 
       for {trait, {low, high}} <- poles do
         value = ocean[trait]
+        assert has_element?(view, "#sheet-ocean-#{trait} .ms-slider-thumb", to_string(value))
         strong = ~s(#sheet-ocean-#{trait} [data-strong="true"])
 
         cond do
@@ -515,9 +520,33 @@ defmodule TalesForgeWeb.CreationFlowTest do
 
   describe "tweaks on the page" do
     defp stat_of(view, stat) do
-      html = view |> element("#sheet-stat-#{stat} .ms-sheet-stat-value") |> render()
+      html = view |> element("#sheet-stat-#{stat} .ms-slider-thumb") |> render()
       [_, value] = Regex.run(~r/>\s*([^<]*?)\s*</, html)
       String.to_integer(value)
+    end
+
+    defp left(view) do
+      html = view |> element("#sheet-points-left span") |> render()
+      [_, value] = Regex.run(~r/>\s*([^<]*?)\s*</, html)
+      String.to_integer(value)
+    end
+
+    defp step(view, stat, dir),
+      do: view |> element("#sheet-stat-#{stat} .ms-scale-nudge-#{dir}") |> render_click()
+
+    defp blocked?(view, stat, dir),
+      do: has_element?(view, ~s(#sheet-stat-#{stat} .ms-scale-nudge-#{dir}[aria-disabled="true"]))
+
+    # Lower CHA and raise STR to the top: `room` points move.
+    defp move_to_ceiling(view) do
+      room = 18 - stat_of(view, "STR")
+
+      for _ <- 1..room do
+        step(view, "CHA", "down")
+        step(view, "STR", "up")
+      end
+
+      room
     end
 
     defp ready_view(conn, replies \\ [CreationGmStub.fill()]) do
@@ -530,7 +559,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
 
     defp total(view), do: Enum.sum(for s <- ~w(STR DEX CON INT WIS CHA), do: stat_of(view, s))
 
-    test "nothing to tweak before the core is set: the stat buttons and nudges are not live", %{
+    test "nothing to tweak before the core is set: no thumb, no steps, no points, no hint", %{
       conn: conn
     } do
       CreationGmStub.install([CreationGmStub.say()])
@@ -538,28 +567,49 @@ defmodule TalesForgeWeb.CreationFlowTest do
       view |> element("#creation-prologue button") |> render_click()
       say(view, "Hello")
 
-      assert has_element?(view, "#sheet-stat-STR button[disabled]")
+      assert has_element?(view, "#sheet-stat-STR .ms-scale-empty", "—")
       refute has_element?(view, ".ms-scale-nudge")
-      refute has_element?(view, "#sheet-stat-hint")
-      render_click(view, "stat_pick", %{"stat" => "STR"})
+      refute has_element?(view, "#sheet-slider-hint")
+      refute has_element?(view, "#sheet-points-left")
+      render_click(view, "stat_step", %{"stat" => "STR", "dir" => "up"})
       render_click(view, "ocean_nudge", %{"trait" => "openness", "dir" => "up"})
+      render_hook(view, "slider_key", %{"kind" => "stat", "id" => "STR", "key" => "End"})
+      render_hook(view, "slider_to", %{"kind" => "stat", "id" => "STR", "value" => 18})
 
       assert {_id, %{adjustments: %{stats: %{}, ocean: %{}}}} =
                CharacterDrafts.latest("tf-tester", "tin_valley")
     end
 
-    test "two taps move one point; the total stays; the draft and Begin keep it", %{conn: conn} do
+    test "the sheet shows the points left and the one static hint, whatever has been done", %{
+      conn: conn
+    } do
+      view = ready_view(conn)
+      hint = "Drag the marker, or tap − and +."
+
+      assert has_element?(view, "#sheet-slider-hint", hint)
+      assert has_element?(view, "#sheet-points-left", "Points left: ")
+      assert left(view) >= 0
+
+      step(view, "CHA", "down")
+      step(view, "STR", "up")
+      assert has_element?(view, "#sheet-slider-hint", hint)
+      assert render(view) |> String.split(hint) |> length() == 2
+    end
+
+    test "a lower frees a point and a raise spends it; the draft and Begin keep it", %{conn: conn} do
       view = ready_view(conn)
       before = %{cha: stat_of(view, "CHA"), str: stat_of(view, "STR"), total: total(view)}
+      points = left(view)
 
-      view |> element("#sheet-stat-CHA button") |> render_click()
-      assert has_element?(view, ~s(#sheet-stat-CHA button[data-picked="true"]))
-      assert has_element?(view, "#sheet-stat-hint", "CHA again")
-
-      view |> element("#sheet-stat-STR button") |> render_click()
-      refute has_element?(view, ~s([data-picked="true"]))
+      step(view, "CHA", "down")
       assert stat_of(view, "CHA") == before.cha - 1
+      assert left(view) == points + 1
+      assert has_element?(view, "#sheet-points-hint[hidden]")
+      assert total(view) == before.total - 1
+
+      step(view, "STR", "up")
       assert stat_of(view, "STR") == before.str + 1
+      assert left(view) == points
       assert total(view) == before.total
 
       assert {_id, %{adjustments: %{stats: %{"CHA" => -1, "STR" => 1}}}} =
@@ -568,46 +618,101 @@ defmodule TalesForgeWeb.CreationFlowTest do
       "/play/" <> id = begin_tale(view)
       character = Repo.get_by!(GameCharacter, game_session_id: id, controller: "player")
       assert character.definition["stats"]["STR"] == before.str + 1
+      assert character.definition["stats"]["CHA"] == before.cha - 1
     end
 
-    test "the same stat twice cancels; a stat at the ceiling cannot take", %{conn: conn} do
+    test "a raise and its way back leave nothing in the store", %{conn: conn} do
       view = ready_view(conn)
-      view |> element("#sheet-stat-WIS button") |> render_click()
-      view |> element("#sheet-stat-WIS button") |> render_click()
-      refute has_element?(view, ~s([data-picked="true"]))
+      step(view, "CHA", "down")
+      step(view, "WIS", "up")
+      step(view, "WIS", "down")
+      step(view, "CHA", "up")
 
       assert {_id, %{adjustments: %{stats: %{}}}} =
                CharacterDrafts.latest("tf-tester", "tin_valley")
+    end
 
-      # A swap and its way back leave nothing in the store.
-      view |> element("#sheet-stat-CHA button") |> render_click()
-      view |> element("#sheet-stat-WIS button") |> render_click()
-      view |> element("#sheet-stat-WIS button") |> render_click()
-      view |> element("#sheet-stat-CHA button") |> render_click()
+    test "+ is blocked with no points left and above 18; − is blocked below 3", %{conn: conn} do
+      view = ready_view(conn)
 
-      assert {_id, %{adjustments: %{stats: %{}}}} =
-               CharacterDrafts.latest("tf-tester", "tin_valley")
+      # Spend every point: the + of every stat says so, and a forged raise does nothing.
+      step(view, "CHA", "down")
+      for _ <- 1..left(view), do: step(view, "WIS", "up")
+      assert left(view) == 0
+      assert blocked?(view, "STR", "up")
 
-      room = 18 - stat_of(view, "STR")
+      assert has_element?(
+               view,
+               ~s(#sheet-stat-STR .ms-scale-nudge-up[aria-label*="No points left"])
+             )
 
-      for _ <- 1..room do
-        view |> element("#sheet-stat-CHA button") |> render_click()
-        view |> element("#sheet-stat-STR button") |> render_click()
-      end
+      assert has_element?(view, "#sheet-points-hint", "Lower a stat to free a point.")
+      refute has_element?(view, "#sheet-points-hint[hidden]")
 
+      str = stat_of(view, "STR")
+      render_click(view, "stat_step", %{"stat" => "STR", "dir" => "up"})
+      assert stat_of(view, "STR") == str
+
+      # Free points and fill STR to the ceiling: the + stops at 18, whatever is left.
+      for _ <- 1..(stat_of(view, "WIS") - 3), do: step(view, "WIS", "down")
+      assert stat_of(view, "WIS") == 3
+      assert blocked?(view, "WIS", "down")
+
+      assert has_element?(
+               view,
+               ~s(#sheet-stat-WIS .ms-scale-nudge-down[aria-label*="At the end"])
+             )
+
+      render_click(view, "stat_step", %{"stat" => "WIS", "dir" => "down"})
+      assert stat_of(view, "WIS") == 3
+
+      for _ <- 1..(18 - stat_of(view, "STR")), do: step(view, "STR", "up")
       assert stat_of(view, "STR") == 18
-      view |> element("#sheet-stat-CHA button") |> render_click()
-      assert has_element?(view, "#sheet-stat-STR button[disabled]")
-
-      # A forged tap past the ceiling does nothing.
-      render_click(view, "stat_pick", %{"stat" => "STR"})
+      assert blocked?(view, "STR", "up")
+      assert left(view) > 0
+      render_click(view, "stat_step", %{"stat" => "STR", "dir" => "up"})
       assert stat_of(view, "STR") == 18
 
       {_id, draft} = CharacterDrafts.latest("tf-tester", "tin_valley")
-      assert draft.adjustments.stats == %{"CHA" => -room, "STR" => room}
+
+      assert draft.adjustments.stats["STR"] == 18 - str
     end
 
-    test "a nudge moves the marker one step and is kept; at an end the nudge is disabled",
+    test "the keys and a drag make the same steps; a value out of reach stops where it holds", %{
+      conn: conn
+    } do
+      view = ready_view(conn)
+      slider = %{"kind" => "stat", "id" => "DEX"}
+      start = stat_of(view, "DEX")
+
+      step(view, "CHA", "down")
+      render_hook(view, "slider_key", Map.put(slider, "key", "ArrowUp"))
+      assert stat_of(view, "DEX") == start + 1
+      render_hook(view, "slider_key", Map.put(slider, "key", "ArrowLeft"))
+      assert stat_of(view, "DEX") == start
+
+      # Drag two up, but only one point is free: it stops at one.
+      render_hook(view, "slider_to", Map.put(slider, "value", start + 2))
+      assert stat_of(view, "DEX") == start + 1
+
+      render_hook(view, "slider_key", Map.put(slider, "key", "Home"))
+      assert stat_of(view, "DEX") == 3
+      render_hook(view, "slider_to", Map.put(slider, "value", start))
+      assert stat_of(view, "DEX") in start..(start + 1)
+
+      # A drag far past the end stops where the steps still hold, never above 18.
+      render_hook(view, "slider_to", Map.put(slider, "value", 999))
+      assert stat_of(view, "DEX") in 3..18
+
+      # Forged names and kinds do nothing.
+      before = CharacterDrafts.latest("tf-tester", "tin_valley")
+      render_hook(view, "slider_to", %{"kind" => "stat", "id" => "XXX", "value" => 9})
+      render_hook(view, "slider_key", %{"kind" => "stat", "id" => "XXX", "key" => "End"})
+      render_hook(view, "slider_key", %{"kind" => "nope", "id" => "DEX", "key" => "End"})
+      assert CharacterDrafts.latest("tf-tester", "tin_valley") == before
+    end
+
+    test "a nudge moves the marker one step and is kept; at an end the nudge is blocked",
          %{conn: conn} do
       view = ready_view(conn)
       {_id, draft} = CharacterDrafts.latest("tf-tester", "tin_valley")
@@ -621,14 +726,16 @@ defmodule TalesForgeWeb.CreationFlowTest do
       assert draft.adjustments == %Net{stats: %{}, ocean: %{"openness" => 1}}
       assert TalesForge.CharacterCreation.LiveSheet.sheet(draft)["ocean"]["openness"] == start + 1
 
-      for _ <- 1..12,
-          not has_element?(view, ~s(#sheet-ocean-openness .ms-scale-nudge-down[disabled])) do
-        view |> element("#sheet-ocean-openness .ms-scale-nudge-down") |> render_click()
+      down = ~s(#sheet-ocean-openness .ms-scale-nudge-down)
+
+      for _ <- 1..12, not has_element?(view, down <> ~s([aria-disabled="true"])) do
+        view |> element(down) |> render_click()
       end
 
-      assert has_element?(view, ~s(#sheet-ocean-openness .ms-scale-nudge-down[disabled]))
+      assert has_element?(view, down <> ~s([aria-disabled="true"]))
       {_id, draft} = CharacterDrafts.latest("tf-tester", "tin_valley")
       assert TalesForge.CharacterCreation.LiveSheet.sheet(draft)["ocean"]["openness"] == 1
+      assert has_element?(view, "#sheet-ocean-openness .ms-slider-thumb", "1")
 
       assert has_element?(
                view,
@@ -645,12 +752,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
           CreationGmStub.fill(%{"str" => "strong", "appearance" => "Broad shoulders."})
         ])
 
-      room = 18 - stat_of(view, "STR")
-
-      for _ <- 1..room do
-        view |> element("#sheet-stat-CHA button") |> render_click()
-        view |> element("#sheet-stat-STR button") |> render_click()
-      end
+      room = move_to_ceiling(view)
 
       view
       |> element(~s(#sheet-ocean-openness button[aria-label="Toward curious"]))
@@ -663,7 +765,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
       assert stat_of(view, "STR") == 18
       parked = min(2, room)
       assert has_element?(view, "#sheet-parked", "come back by themselves")
-      assert has_element?(view, "#sheet-parked-0", "move from CHA to STR")
+      assert has_element?(view, "#sheet-parked-0", "raise of STR")
       assert has_element?(view, "#sheet-parked-0", "STR would go above 18")
 
       # Nothing is deleted: the net tweaks are all still on the draft.
@@ -677,7 +779,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
       # Discard lets one parked step go, for good.
       view |> element("#sheet-parked-0 button", "Discard") |> render_click()
       {_id, draft} = CharacterDrafts.latest("tf-tester", "tin_valley")
-      assert draft.adjustments.stats == %{"CHA" => -(room - 1), "STR" => room - 1}
+      assert draft.adjustments.stats == %{"CHA" => -room, "STR" => room - 1}
       assert has_element?(view, "#sheet-parked-0") == parked > 1
       refute has_element?(view, "#sheet-parked-0", "(×#{parked})")
       assert stat_of(view, "STR") == 18
@@ -696,12 +798,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
           CreationGmStub.fill(%{"str" => "strong", "appearance" => "Broad shoulders."})
         ])
 
-      room = 18 - stat_of(old, "STR")
-
-      for _ <- 1..room do
-        old |> element("#sheet-stat-CHA button") |> render_click()
-        old |> element("#sheet-stat-STR button") |> render_click()
-      end
+      room = move_to_ceiling(old)
 
       say(old, "I am very strong, with broad shoulders.")
       assert has_element?(old, "#sheet-parked-0", "STR would go above 18")
@@ -736,8 +833,8 @@ defmodule TalesForgeWeb.CreationFlowTest do
       view |> form("#creation-form", %{"line" => "Broad shoulders."}) |> render_submit()
       assert_receive {:creation_gm_held, gm}
 
-      view |> element("#sheet-stat-CHA button") |> render_click()
-      view |> element("#sheet-stat-STR button") |> render_click()
+      step(view, "CHA", "down")
+      step(view, "STR", "up")
       assert stat_of(view, "STR") == before + 1
 
       send(gm, :release)
@@ -747,6 +844,27 @@ defmodule TalesForgeWeb.CreationFlowTest do
       {_id, draft} = CharacterDrafts.latest("tf-tester", "tin_valley")
       assert draft.adjustments.stats == %{"CHA" => -1, "STR" => 1}
       assert TalesForge.CharacterCreation.Parts.value(draft.parts, "look") == "Broad shoulders."
+    end
+
+    test "a draft saved with an old swap shows the same numbers as a lower and a raise", %{
+      conn: conn
+    } do
+      view = ready_view(conn)
+      {id, draft} = CharacterDrafts.latest("tf-tester", "tin_valley")
+      step(view, "CHA", "down")
+      step(view, "STR", "up")
+      expected = for s <- ~w(STR CHA), do: stat_of(view, s)
+
+      # The same draft as the older page stored it.
+      old = %{draft | adjustments: [{:swap, "CHA", "STR"}]}
+
+      StoredDraft
+      |> Repo.get!(id)
+      |> Ecto.Changeset.change(draft: :erlang.term_to_binary(old))
+      |> Repo.update!()
+
+      {:ok, again, _html} = live(conn, "/new/tin_valley/#{id}")
+      assert for(s <- ~w(STR CHA), do: stat_of(again, s)) == expected
     end
   end
 
@@ -764,6 +882,17 @@ defmodule TalesForgeWeb.CreationFlowTest do
       }
     }
 
+    @stats ~w(STR DEX CON INT WIS CHA)
+    @budget %{
+      left: 0,
+      raise: Map.new(@stats, &{&1, :budget}),
+      lower: Map.new(@stats, &{&1, nil})
+    }
+
+    defp attr_of(html, selector, attr) do
+      html |> LazyHTML.from_fragment() |> LazyHTML.query(selector) |> LazyHTML.attribute(attr)
+    end
+
     test "everything is disabled while the tale is beginning" do
       stats =
         render_component(&TalesForgeWeb.CreationSheetStats.stats/1, sheet: @sheet, thinking: true)
@@ -771,45 +900,117 @@ defmodule TalesForgeWeb.CreationFlowTest do
       carriage =
         render_component(&TalesForgeWeb.CreationSheet.carriage/1, sheet: @sheet, thinking: true)
 
-      assert length(Regex.scan(~r/<button[^>]*disabled/, stats)) == 6
-      assert length(Regex.scan(~r/<button[^>]*disabled/, carriage)) == 10
+      assert length(Regex.scan(~r/<button[^>]*\sdisabled[\s>=]/, stats)) == 12
+      assert length(Regex.scan(~r/<button[^>]*\sdisabled[\s>=]/, carriage)) == 10
+      assert attr_of(stats, ~s([role="slider"]), "aria-disabled") == List.duplicate("true", 6)
     end
 
-    test "a stat at the floor cannot give, one at the ceiling cannot take, a marker at an end stops" do
-      give = render_component(&TalesForgeWeb.CreationSheetStats.stats/1, sheet: @sheet)
-      assert give =~ ~r/phx-value-stat="DEX"[^>]*disabled/
-      refute give =~ ~r/phx-value-stat="STR"[^>]*disabled/
+    test "a stat at the floor cannot go lower, one at the ceiling cannot go higher; both stay focusable" do
+      html = render_component(&TalesForgeWeb.CreationSheetStats.stats/1, sheet: @sheet)
 
-      take =
-        render_component(&TalesForgeWeb.CreationSheetStats.stats/1, sheet: @sheet, from: "CON")
-
-      assert take =~ ~r/phx-value-stat="STR"[^>]*disabled/
-      refute take =~ ~r/phx-value-stat="DEX"[^>]*disabled/
+      assert attr_of(html, "#sheet-stat-DEX .ms-scale-nudge-down", "aria-disabled") == ["true"]
+      assert attr_of(html, "#sheet-stat-DEX .ms-scale-nudge-up", "aria-disabled") == ["false"]
+      assert attr_of(html, "#sheet-stat-STR .ms-scale-nudge-up", "aria-disabled") == ["true"]
+      assert attr_of(html, "#sheet-stat-STR .ms-scale-nudge-down", "aria-disabled") == ["false"]
+      refute html =~ ~r/<button[^>]*\sdisabled[\s>=]/
 
       carriage = render_component(&TalesForgeWeb.CreationSheet.carriage/1, sheet: @sheet)
-      assert carriage =~ ~r/aria-label="Toward curious"[^>]*disabled/
-      assert carriage =~ ~r/aria-label="Toward careless"[^>]*disabled/
-      refute carriage =~ ~r/aria-label="Toward set in their ways"[^>]*disabled/
+
+      assert attr_of(carriage, ~s([role="slider"]), "aria-valuetext") |> Enum.at(2) ==
+               "5, between private and outgoing"
+
+      assert carriage =~ ~r/aria-label="Toward curious[^"]*"[^>]*aria-disabled="true"/
+      assert carriage =~ ~r/aria-label="Toward careless[^"]*"[^>]*aria-disabled="true"/
+      assert carriage =~ ~r/aria-label="Toward set in their ways"[^>]*aria-disabled="false"/
+    end
+
+    test "no points left blocks every +, says so, and the heading row shows 0" do
+      html =
+        render_component(&TalesForgeWeb.CreationSheetStats.stats/1,
+          sheet: @sheet,
+          budget: @budget
+        )
+
+      assert attr_of(html, "#sheet-stat-CON .ms-scale-nudge-up", "aria-disabled") == ["true"]
+
+      assert attr_of(html, "#sheet-stat-CON .ms-scale-nudge-up", "aria-label") ==
+               ["Toward hardy. No points left"]
+
+      assert attr_of(html, "#sheet-stat-CON .ms-scale-nudge-down", "aria-disabled") == ["false"]
+      assert html =~ "Lower a stat to free a point."
+
+      points =
+        render_component(&TalesForgeWeb.CreationSheetStats.points/1,
+          sheet: @sheet,
+          budget: @budget
+        )
+
+      assert points =~ "Points left: <span>0</span>"
+    end
+
+    test "over budget reads 'Points left: −N'; nothing before the core is set" do
+      over = %{@budget | left: -3}
+
+      points =
+        render_component(&TalesForgeWeb.CreationSheetStats.points/1, sheet: @sheet, budget: over)
+
+      assert points =~ "Points left: <span>−3</span>"
+      assert points =~ ~s(data-left="-3")
+
+      refute render_component(&TalesForgeWeb.CreationSheetStats.points/1,
+               sheet: nil,
+               budget: over
+             ) =~
+               "Points left"
+    end
+
+    test "each slider has a 44px thumb with the number, role=slider and a value text with the pole word" do
+      html = render_component(&TalesForgeWeb.CreationSheetStats.stats/1, sheet: @sheet)
+
+      assert attr_of(html, ~s([role="slider"]), "aria-valuetext") == [
+               "18, rather mighty",
+               "3, rather clumsy",
+               "12, between delicate and hardy",
+               "12, between simple and brilliant",
+               "12, between rash and wise",
+               "12, between awkward and charming"
+             ]
+
+      assert attr_of(html, ~s([role="slider"]), "aria-valuemin") |> Enum.uniq() == ["3"]
+      assert attr_of(html, ~s([role="slider"]), "aria-valuemax") |> Enum.uniq() == ["18"]
+      assert html =~ ~r/class="ms-slider-thumb"[^>]*>\s*18\s*</
+
+      for pole <-
+            ~w(slight mighty clumsy nimble delicate hardy simple brilliant rash wise awkward charming) do
+        assert html =~ pole
+      end
+
+      carriage = render_component(&TalesForgeWeb.CreationSheet.carriage/1, sheet: @sheet)
+
+      assert attr_of(carriage, ~s([role="slider"]), "aria-valuetext") |> hd() ==
+               "10, rather curious"
     end
 
     test "each parked step is named with its reason and a 44px Discard button" do
       parked = [
-        {{:swap, "CHA", "STR"}, :final_high},
-        {{:swap, "CHA", "STR"}, :final_high},
-        {{:swap, "WIS", "DEX"}, :base_low},
+        {{:raise, "STR"}, :final_high},
+        {{:raise, "STR"}, :final_high},
+        {{:lower, "WIS"}, :base_low},
+        {{:raise, "DEX"}, :budget},
         {{:nudge, "openness", :up}, :ocean_end}
       ]
 
       html =
         render_component(&TalesForgeWeb.CreationSheetStats.stats/1, sheet: @sheet, parked: parked)
 
-      assert html =~ "Your move from CHA to STR (×2): STR would go above 18."
+      assert html =~ "Your raise of STR (×2): STR would go above 18."
 
       assert html =~
-               "Your move from WIS to DEX: WIS would go below 3 before the people&#39;s bonus."
+               "Your lower of WIS: WIS would go below 3 before the people&#39;s bonus."
 
+      assert html =~ "Your raise of DEX: no points left."
       assert html =~ "Your nudge toward curious: the scale ends there."
-      assert length(Regex.scan(~r/phx-click="tweak_discard"/, html)) == 3
+      assert length(Regex.scan(~r/phx-click="tweak_discard"/, html)) == 4
 
       refute render_component(&TalesForgeWeb.CreationSheetStats.stats/1, sheet: @sheet) =~
                "sheet-parked"

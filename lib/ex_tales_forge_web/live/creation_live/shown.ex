@@ -5,14 +5,21 @@ defmodule TalesForgeWeb.CreationLive.Shown do
   and parked tweaks (`TalesForge.CharacterCreation.Tweaked`), the talk, and
   the stamp of the row it came from.
   """
-  alias TalesForge.CharacterCreation.Tweaked
+  alias TalesForge.CharacterCreation.{Points, Tweaked}
   alias TalesForge.CharacterDrafts
 
   @doc "The assigns for a draft that `Tweaked.settle/1` gave (`{draft, sheet, parked}`)."
   @spec of(map(), {map(), map() | nil, list()}) :: keyword()
   def of(page, {draft, sheet, parked}) do
     talk = draft.conversation || page.conversation
-    [draft: draft, sheet: sheet, parked: parked, conversation: talk]
+
+    [
+      draft: draft,
+      sheet: sheet,
+      parked: parked,
+      budget: Points.of(draft),
+      conversation: talk
+    ]
   end
 
   @doc "The assigns for the fresh row `fresh`, with the page's own stamp."

@@ -7,9 +7,9 @@ defmodule TalesForge.CharacterCreation.Read.Jev do
 
   An answer below #{0.7} confidence, or `none`, or one the line does not
   name, writes nothing: a people, class or origin write is kept only when
-  the line names that entry (`Read.Aliases`) or, for the origin, when it
-  holds a past phrase. The phrase is kept as the words (`words/2`), so an
-  off-canon word ("ex-smith") stays next to the nearest canon entry. A Jev error, or a raise
+  the line names that entry (`Read.Aliases`; a past phrase counts only when it
+  names the origin, `Read.PastCue`). The phrase ("ex-miner") is kept as the
+  words; a past phrase that names no origin keeps nothing. A Jev error, or a raise
   in the client, reads nothing and the GM call still runs. The call uses the `:intent` endpoint
   (`TYPESAFE_INTENT_API_KEY`), no retries, and is recorded in `ai_calls`
   (call type `jev`, purpose `creation_read`, tagged with the draft id; a failed
@@ -108,10 +108,6 @@ defmodule TalesForge.CharacterCreation.Read.Jev do
     record(%{}, Map.merge(call, %{status: "error", meta: meta}))
     []
   end
-
-  @doc "The player's words for a `kind` Jev read in `line` (`Writes.words/2`)."
-  @spec words(String.t(), String.t()) :: String.t() | nil
-  defdelegate words(kind, line), to: Writes
 
   defp record(reply, call) do
     usage = Map.get(reply, :usage) || %{}

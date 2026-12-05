@@ -135,7 +135,7 @@ defmodule TalesForgeWeb.CreationLive do
           edit_text={@edit_text}
           locked={@beginning}
           sheet={@sheet}
-          from={@stat_from}
+          budget={@budget}
           parked={@parked}
           range={@stat_range}
         />

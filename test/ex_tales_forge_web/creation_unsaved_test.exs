@@ -121,8 +121,8 @@ defmodule TalesForgeWeb.CreationUnsavedTest do
     before = stored(id).adjustments
     RivalWriter.start(:test)
 
-    old |> element("#sheet-stat-CHA button") |> render_click()
-    old |> element("#sheet-stat-STR button") |> render_click()
+    old |> element("#sheet-stat-CHA .ms-scale-nudge-down") |> render_click()
+    old |> element("#sheet-stat-STR .ms-scale-nudge-up") |> render_click()
     html = render(old)
     RivalWriter.stop(:test)
 

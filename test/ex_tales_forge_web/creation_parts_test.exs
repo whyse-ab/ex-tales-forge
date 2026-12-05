@@ -33,7 +33,7 @@ defmodule TalesForgeWeb.CreationPartsTest do
   end
 
   defp stat(view, stat) do
-    html = view |> element("#sheet-stat-#{stat} .ms-sheet-stat-value") |> render()
+    html = view |> element("#sheet-stat-#{stat} .ms-slider-thumb") |> render()
     [_, value] = Regex.run(~r/>\s*([^<]*?)\s*</, html)
     value
   end
@@ -115,7 +115,7 @@ defmodule TalesForgeWeb.CreationPartsTest do
     assert character.definition["creation"]["occupation"] == "miner"
   end
 
-  test "with Jev, an off-canon past is read before the GM call: the nearest origin, the player's words kept",
+  test "with Jev, a past that names no origin (ex-smith) is not mapped to the nearest one",
        %{conn: conn} do
     endpoints = Application.get_env(:jev, :endpoints)
     on_exit(fn -> Application.put_env(:jev, :endpoints, endpoints) end)
@@ -136,12 +136,13 @@ defmodule TalesForgeWeb.CreationPartsTest do
     assert_received {:creation_gm_request, request}
 
     note = List.last(LLMAdapter.messages(request)).content
-    assert note =~ ~s{origin laborer (Laborer, the player's words "ex-smith")}
+    refute note =~ "origin laborer"
     refute note =~ ~s{the player's words "#{line}"}
+    assert note =~ "people dwarf"
 
-    assert has_element?(view, "#part-origin-value", "Laborer")
+    refute has_element?(view, "#part-origin-value", "Laborer")
     {_id, draft} = CharacterDrafts.latest("tf-tester", "tin_valley")
-    assert %Part{value: "laborer", set_by: :player, words: "ex-smith"} = draft.parts["origin"]
+    refute match?(%Part{value: "laborer"}, draft.parts["origin"])
   end
 
   test "a raise in the Jev client reads nothing, and the GM is still asked", %{conn: conn} do

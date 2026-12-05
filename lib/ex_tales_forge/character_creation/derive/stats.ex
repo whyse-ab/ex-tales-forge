@@ -3,7 +3,7 @@ defmodule TalesForge.CharacterCreation.Derive.Stats do
   The stats of `TalesForge.CharacterCreation.Derive`, as pure functions of the
   creation rules (`TalesForge.CharacterCreation.rules/1`): the point-buy base
   with the class's and the GM's leanings (`Derive.Leaned`), the race picks and
-  modifiers, the player's swaps (`TalesForge.CharacterCreation.Adjustments`)
+  modifiers, the player's raises and lowers (`TalesForge.CharacterCreation.Adjustments`)
   and the final stats.
   """
 
@@ -63,17 +63,20 @@ defmodule TalesForge.CharacterCreation.Derive.Stats do
   end
 
   @doc """
-  `draft` with the player's net swaps on its base (the rule is in
+  `draft` with the player's net raises and lowers on its base (the rule is in
   `TalesForge.CharacterCreation.Adjustments`), and the parked steps.
   """
-  @spec swapped(map(), Draft.t(), Adjustments.t()) :: {Draft.t(), [Adjustments.parked()]}
-  def swapped(rules, %Draft{} = draft, adjustments) do
-    %{"min" => lo, "max" => hi} = rules["creation"]["point_buy"]
-
-    {base, dropped} =
-      Adjustments.swaps(draft.base_stats, {modifiers(rules, draft), {lo, hi}}, adjustments)
-
+  @spec adjusted(map(), Draft.t(), Adjustments.t()) :: {Draft.t(), [Adjustments.parked()]}
+  def adjusted(rules, %Draft{} = draft, adjustments) do
+    {base, dropped} = Adjustments.stats(draft.base_stats, limits(rules, draft), adjustments)
     {%{draft | base_stats: base}, dropped}
+  end
+
+  @doc "The race modifiers, the `{lo, hi}` range and the budget of `draft` (`Adjustments.Steps.limits/0`)."
+  @spec limits(map(), Draft.t()) :: Adjustments.Steps.limits()
+  def limits(rules, %Draft{} = draft) do
+    %{"budget" => budget, "min" => lo, "max" => hi} = rules["creation"]["point_buy"]
+    {modifiers(rules, draft), {lo, hi}, budget}
   end
 
   defp index(stat), do: Enum.find_index(@stats, &(&1 == stat))

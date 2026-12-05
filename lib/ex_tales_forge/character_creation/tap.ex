@@ -4,7 +4,8 @@ defmodule TalesForge.CharacterCreation.Tap do
   (`TalesForge.CharacterCreation.Adjustments`, `TalesForge.CharacterCreation.Tweaked`):
 
   * `add/2` folds the tap into the net tweaks when it holds now (it parks
-    nothing new and something is derived);
+    nothing new and something is derived); `Tap.Many.add/3` does so
+    up to `n` times (a drag, Home or End);
   * `discard/2` lets one parked step go, and only one that is parked on that draft.
 
   Both are pure, so `TalesForgeWeb.CreationLive.Tweaks` can make the same tap
@@ -39,7 +40,8 @@ defmodule TalesForge.CharacterCreation.Tap do
 
   @doc "The tap a Discard button names (`kind`, `a`, `b`), or `nil`."
   @spec from_params(map()) :: Adjustments.tweak() | nil
-  def from_params(%{"kind" => "swap", "a" => from, "b" => to}), do: {:swap, from, to}
+  def from_params(%{"kind" => "raise", "a" => stat}), do: {:raise, stat}
+  def from_params(%{"kind" => "lower", "a" => stat}), do: {:lower, stat}
   def from_params(%{"kind" => "nudge", "a" => trait, "b" => dir}), do: {:nudge, trait, @dirs[dir]}
   def from_params(_params), do: nil
 end

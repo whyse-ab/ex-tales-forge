@@ -26,8 +26,9 @@ defmodule TalesForge.CharacterCreation.Derive do
     `higher` / `lower` leanings on OCEAN. The same picks, leanings and key give
     the same character.
   * **The player's tweaks** (`picks.adjustments`,
-    `TalesForge.CharacterCreation.Adjustments`) come last: stat swaps on the
-    base after the race picks (the total stays), OCEAN nudges after the
+    `TalesForge.CharacterCreation.Adjustments`) come last: stat raises and
+    lowers on the base after the race picks (a raise spends a point left of
+    the budget), OCEAN nudges after the
     leanings. A step that does not hold now is parked, not applied
     (`sheet/2` says which, and why).
 
@@ -55,7 +56,7 @@ defmodule TalesForge.CharacterCreation.Derive do
     Skills
   }
 
-  alias TalesForge.CharacterCreation.Derive.{Leaned, Stats}
+  alias TalesForge.CharacterCreation.Derive.{Budget, Leaned, Stats}
 
   @type picks :: %{
           required(:people) => String.t(),
@@ -86,21 +87,32 @@ defmodule TalesForge.CharacterCreation.Derive do
     rules = CC.rules(adventure_id)
 
     with :ok <- known(rules, picks) do
-      {draft, dropped_swaps} = draft(adventure_id, picks, rules)
+      {draft, dropped_stats} = draft(adventure_id, picks, rules)
       ctx = context(draft, rules)
 
       case Checks.errors(ctx) do
-        [] -> finish(ctx, picks, dropped_swaps)
+        [] -> finish(ctx, picks, dropped_stats)
         errors -> {:error, errors}
       end
     end
   end
 
-  defp finish(ctx, picks, dropped_swaps) do
+  @doc """
+  The budget of `picks` after the player's raises and lowers
+  (`TalesForge.CharacterCreation.Derive.Budget`).
+  """
+  @spec budget(String.t(), picks()) :: Budget.t()
+  def budget(adventure_id, %{} = picks) when is_binary(adventure_id) do
+    rules = CC.rules(adventure_id)
+    {draft, _parked} = draft(adventure_id, picks, rules)
+    Budget.of(draft.base_stats, Stats.limits(rules, draft))
+  end
+
+  defp finish(ctx, picks, dropped_stats) do
     sheet = Sheet.build(ctx, CC.slug(ctx.draft.name))
     leaned = Leaned.ocean(sheet["ocean"], leanings(picks))
     {ocean, dropped_nudges} = Adjustments.nudges(leaned, Leaned.range(), adjustments(picks))
-    {:ok, %{sheet | "ocean" => ocean}, dropped_swaps ++ dropped_nudges}
+    {:ok, %{sheet | "ocean" => ocean}, dropped_stats ++ dropped_nudges}
   end
 
   defp leanings(picks), do: Map.get(picks, :leanings) || %{}
@@ -121,7 +133,7 @@ defmodule TalesForge.CharacterCreation.Derive do
   end
 
   # The draft is only a carrier for the rule helpers: nothing is stored. The
-  # race picks follow the leaned base; the player's swaps come after them.
+  # race picks follow the leaned base; the player's raises and lowers come after them.
   defp draft(adventure_id, picks, rules) do
     base = Stats.base(rules, picks.class, leanings(picks))
 
@@ -136,7 +148,7 @@ defmodule TalesForge.CharacterCreation.Derive do
       race_picks: Stats.race_picks(rules, picks.people, base)
     }
 
-    {draft, dropped} = Stats.swapped(rules, leaned, adjustments(picks))
+    {draft, dropped} = Stats.adjusted(rules, leaned, adjustments(picks))
     {%{draft | skills: Skills.suggested(draft, rules, Stats.final(rules, draft))}, dropped}
   end
 
