@@ -270,7 +270,7 @@ defmodule TalesForgeWeb.CreationQueueTest do
       id = draft_id(old)
 
       new = talk(conn, "/new/tin_valley/#{id}")
-      new |> element("#part-name-change") |> render_click()
+      new |> element("#part-name-edit") |> render_click()
       new |> form("#part-name-form", %{"text" => "Brin"}) |> render_submit()
 
       log = capture_log(fn -> submit(old, "From the old page.") end)

@@ -2,6 +2,8 @@
 
 2026-12-03. Docs only. Slick's ground-up player flow, after Fredrik's verdict on creation as it is live on prod tonight: "this is horrible. we need to improve this flow a lot! let's rethink this from the ground up." This replaces the conversation-first design in [2026-12-03-character-creation](../2026-12-03-character-creation/README.md). The narrator prologue from that doc stays as it is.
 
+**Update 2026-12-05:** the page now differs from this note in three ways. The "✒ your words" and "✒ your change" marks are gone: only a value the GM set has a mark, a quiet "GM's suggestion". The text parts are edited in place, with a pencil, Enter or a blur to save and a cross to cancel, and there is no Save or Cancel row. The stats and the personality scales are sliders with "points left" for the six stats. See [the sheet proposal](../2026-12-05-chargen-sliders/proposal.md), the [decision](../../decisions.md) and the [tech note](../../character-creation-v2-tech-note.md). The text below is the design as agreed on 3 Dec 2026.
+
 Fredrik chose Direction A on 3 Dec 2026 (20:47, Europe/Stockholm). His other decisions are in [Decisions](#decisions-fredrik-2026-12-03).
 
 It covers the player flow only. The technical diagnosis is being done separately. Where a direction needs something from the system, it is listed under [What the system has to guarantee](#what-the-system-has-to-guarantee).

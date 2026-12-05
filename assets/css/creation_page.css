@@ -235,18 +235,62 @@
   text-decoration-thickness: 1.5px;
 }
 
+/* Only a value the GM set has a mark: quiet, muted, not in the accent. */
 .ui-manuscript .ms-part-by {
   margin: 0;
-  color: var(--paper-accent);
-  font-size: 0.85rem;
+  color: var(--paper-muted);
+  font-size: 0.8rem;
   font-style: italic;
+  opacity: 0.85;
   overflow-wrap: anywhere;
 }
 
-.ui-manuscript .ms-part-actions {
+/* The value is the control: the whole row opens the field, a pencil ends it. */
+.ui-manuscript .ms-part-edit {
   display: flex;
-  flex-wrap: wrap;
+  align-items: center;
   gap: 0.5rem;
+  width: 100%;
+  min-height: var(--ms-tap);
+  padding: 0;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+}
+
+.ui-manuscript .ms-part-edit[hidden] {
+  display: none;
+}
+
+.ui-manuscript .ms-part-edit .ms-part-value {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.ui-manuscript .ms-pencil {
+  flex: none;
+  width: 1.1rem;
+  height: 1.1rem;
+  fill: none;
+  stroke: var(--paper-muted);
+  stroke-linejoin: round;
+  stroke-width: 1.2;
+}
+
+.ui-manuscript .ms-part-edit:disabled {
+  cursor: default;
+}
+
+.ui-manuscript .ms-part-edit:disabled .ms-pencil {
+  opacity: 0.4;
+}
+
+.ui-manuscript :is(.ms-part-edit, .ms-edit-cancel):focus-visible {
+  outline: 2px solid var(--paper-accent);
+  outline-offset: 2px;
 }
 
 .ui-manuscript .ms-part-button {
@@ -273,12 +317,33 @@
   outline-offset: 2px;
 }
 
-.ui-manuscript .ms-part-form {
-  display: grid;
-  gap: 0.5rem;
+/* The field in place: no button row, a cross at its end. */
+.ui-manuscript .ms-edit {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.25rem;
 }
 
-.ui-manuscript .ms-part-form :is(input, textarea, select) {
+.ui-manuscript .ms-edit-field {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.ui-manuscript .ms-edit-cancel {
+  flex: none;
+  width: var(--ms-tap);
+  height: var(--ms-tap);
+  padding: 0;
+  background: transparent;
+  border: 0;
+  color: var(--paper-muted);
+  cursor: pointer;
+  font-size: 1.1rem;
+}
+
+.ui-manuscript .ms-edit-field :is(input, textarea) {
+  /* Room for the sticky dock, so a field that opens is scrolled clear of it. */
+  scroll-margin: 1rem 0 11rem;
   width: 100%;
   min-height: var(--ms-tap);
   padding: 0.4rem 0.5rem;

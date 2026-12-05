@@ -1,10 +1,14 @@
 defmodule TalesForgeWeb.CreationPage.Part do
   @moduledoc """
   A text part of the creation page (`TalesForgeWeb.CreationPage`): the name,
-  the bearing, the look and the story. It shows the value (or "Not yet set"),
-  the value struck through after the player's change, whose words it is, and
-  a Change button that opens a form in place (`edit_part`, then
-  `save_part`). The pickers are `TalesForgeWeb.CreationPickers`.
+  the bearing, the look and the story. The value is the control: a tap on it
+  (or on the pencil at its end) opens the field in place (`edit_part`). Enter
+  or a tap elsewhere saves it (`save_part`). Escape or the cross cancels
+  (`cancel_edit`). The `InlineEdit` hook sends these. There is no button row.
+
+  Only a value the GM set has a mark: a quiet "GM's suggestion". The player's
+  own words and the player's tweaks have none. The pickers are
+  `TalesForgeWeb.CreationPickers`.
   """
   use TalesForgeWeb, :html
 
@@ -21,61 +25,72 @@ defmodule TalesForgeWeb.CreationPage.Part do
   slot :extra
 
   def part(assigns) do
+    assigns = assign(assigns, :open, assigns.editing == assigns.key)
+
     ~H"""
     <section id={@id} class="ms-part" data-fresh={to_string(fresh?(@part, @turn))} data-by={by(@part)}>
       <h3 class="ms-lbl ms-part-label">{@label}</h3>
-      <div class="ms-part-body">
+      <div
+        id={"#{@id}-body"}
+        class="ms-part-body"
+        phx-hook="InlineEdit"
+        data-editing={to_string(@open)}
+      >
         <p :if={@struck && @struck != @shown} id={"#{@id}-struck"} class="ms-part-struck">
           <s><span class="sr-only">Was: </span>{@struck}</s>
         </p>
-        <p id={"#{@id}-value"} class="ms-part-value" data-empty={to_string(is_nil(@shown))}>
-          {@shown || "Not yet set"}
-        </p>
-        <p :if={@part} id={"#{@id}-by"} class="ms-part-by">{provenance(@part, @shown)}</p>
-        <.form
-          :if={@editing == @key}
-          for={%{}}
-          id={"#{@id}-form"}
-          class="ms-part-form"
-          phx-submit="save_part"
-        >
-          <input type="hidden" name="key" value={@key} />
-          {render_slot(@edit)}
-          <div class="ms-part-actions">
-            <button type="submit" class="ms-part-button" disabled={@locked}>Save</button>
-            <button type="button" class="ms-part-button" phx-click="cancel_edit">Cancel</button>
-          </div>
-        </.form>
         <button
-          :if={@editing != @key}
           type="button"
-          id={"#{@id}-change"}
-          class="ms-part-button"
+          id={"#{@id}-edit"}
+          class="ms-part-edit"
           phx-click="edit_part"
           phx-value-key={@key}
+          aria-describedby={gm?(@part) && "#{@id}-by"}
           disabled={@locked}
+          hidden={@open}
         >
-          Change
+          <span id={"#{@id}-value"} class="ms-part-value" data-empty={to_string(is_nil(@shown))}>
+            {@shown || "Not yet set"}
+          </span>
+          <svg class="ms-pencil" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M11.4 1.6a1.5 1.5 0 0 1 2.1 0l.9.9a1.5 1.5 0 0 1 0 2.1L5.3 13.7 1.5 14.5l.8-3.8z" />
+          </svg>
+          <span class="sr-only">Edit {String.downcase(@label)}</span>
         </button>
+        <.form
+          :if={@open}
+          for={%{}}
+          id={"#{@id}-form"}
+          class="ms-edit"
+          phx-submit="save_part"
+          data-initial={@shown || ""}
+        >
+          <input type="hidden" name="key" value={@key} />
+          <div class="ms-edit-field">{render_slot(@edit)}</div>
+          <button
+            type="button"
+            id={"#{@id}-cancel"}
+            class="ms-edit-cancel"
+            phx-click="cancel_edit"
+            aria-label={"Cancel editing #{String.downcase(@label)}"}
+            data-edit-cancel
+          >
+            <span aria-hidden="true">✕</span>
+          </button>
+        </.form>
+        <p :if={gm?(@part)} id={"#{@id}-by"} class="ms-part-by">
+          <span aria-hidden="true">✒</span> GM's suggestion
+        </p>
         {render_slot(@extra)}
       </div>
     </section>
     """
   end
 
-  @doc ~s(Whose words `part` is, for the value `shown`: "✒ your words" or "❧ GM's suggestion".)
-  @spec provenance(map() | nil, String.t() | nil) :: String.t() | nil
-  def provenance(nil, _shown), do: nil
-  def provenance(%{set_by: :gm}, _shown), do: "❧ GM's suggestion"
-  def provenance(%{set_by: :tweak}, _shown), do: "✒ your change"
-
-  def provenance(%{words: words}, shown) when is_binary(words) and is_binary(shown) do
-    if String.downcase(words) == String.downcase(shown),
-      do: "✒ your words",
-      else: "✒ your words · “#{words}”"
-  end
-
-  def provenance(_part, _shown), do: "✒ your words"
+  @doc "Whether the GM set `part`: the only value that has a mark."
+  @spec gm?(map() | nil) :: boolean()
+  def gm?(%{set_by: :gm}), do: true
+  def gm?(_part), do: false
 
   defp by(nil), do: nil
   defp by(%{set_by: by}), do: by

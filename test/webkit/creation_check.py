@@ -265,9 +265,9 @@ def unsaved(p, browser, device, name):
     win = other.new_page()
     win.goto(page.url)
     win.wait_for_selector("[data-phx-main].phx-connected")
-    win.click("#part-name-change")
+    win.click("#part-name-edit")
     win.fill("#part-name-form input[name=text]", "Brin")
-    win.click("#part-name-form button[type=submit]")
+    win.keyboard.press("Enter")
     win.wait_for_function("document.getElementById('part-name-value').innerText.includes('Brin')", timeout=5000)
     gm_before = page.evaluate(GM_COUNT)
     open(RIVAL, "w").close()
@@ -452,6 +452,150 @@ def ready(p, browser, device, name=None):
             time.sleep(0.3)
     return ctx, page
 
+EDIT = """
+(id) => {
+  const part = document.getElementById(id);
+  const form = part.querySelector('form');
+  const f = form && form.querySelector('[data-edit-field]');
+  const x = form && form.querySelector('.ms-edit-cancel');
+  const open = part.querySelector('.ms-part-edit');
+  const pencil = open && open.querySelector('.ms-pencil');
+  const by = part.querySelector('.ms-part-by');
+  const accent = document.querySelector('.ms-word[aria-checked=true] .ms-word-text');
+  const box = (n) => { const r = n.getBoundingClientRect(); return {w: Math.round(r.width), h: Math.round(r.height), top: Math.round(r.top), bottom: Math.round(r.bottom)}; };
+  const foot = document.getElementById('creation-foot');
+  return {
+    form: !!form, field_focused: !!f && document.activeElement === f,
+    field: f && {...box(f), font: parseFloat(getComputedStyle(f).fontSize)}, cross: x && box(x),
+    buttons: form ? [...form.querySelectorAll('button')].map(b => b.getAttribute('aria-label') || b.innerText.trim()) : [],
+    row_words: /\b(Save|Cancel|Change)\b/.test(part.innerText),
+    value: part.querySelector('.ms-part-value').innerText.trim(),
+    open_hidden: open && open.hidden, open_h: open && !open.hidden ? box(open).h : null,
+    pencil_w: pencil && Math.round(pencil.getBoundingClientRect().width),
+    by: by && by.innerText.replace(/\\s+/g, ' ').trim(), by_px: by && parseFloat(getComputedStyle(by).fontSize),
+    by_italic: by && getComputedStyle(by).fontStyle, by_muted: by && accent && getComputedStyle(by).color !== getComputedStyle(accent).color,
+    described: open && open.getAttribute('aria-describedby'), data_by: part.dataset.by,
+    focus: document.activeElement && document.activeElement.id, foot_top: foot && Math.round(foot.getBoundingClientRect().top),
+    foot_bottom: foot && Math.round(foot.getBoundingClientRect().bottom), viewport_h: innerHeight,
+    page_w: document.documentElement.scrollWidth,
+    quote: (document.getElementById('part-first-line') || {innerText: null}).innerText,
+    stamps: document.querySelectorAll('.ms-part-by').length,
+    player_stamps: [...document.querySelectorAll('.ms-part-by')].filter(n => /your (words|change)/.test(n.innerText)).length,
+  };
+}
+"""
+
+def inline_edit(p, browser, device, name):
+    # Sheet PR 2: the value is the control. Enter or a blur saves; Escape or
+    # the 44px cross cancels; there is no button row. Only the GM's values have
+    # a mark, a quiet one; the first line is a quote with no label.
+    ctx, page = ready(p, browser, device)
+    touch = bool(device.get("has_touch"))
+    press = page.tap if touch else page.click
+    def at(sel):
+        page.evaluate(f"document.querySelector('{sel}').scrollIntoView({{block: 'center'}})")
+        time.sleep(0.2)
+    def gone(pid):
+        page.wait_for_function(f"!document.querySelector('#{pid} form')", timeout=5000)
+        time.sleep(0.2)
+
+    r = page.evaluate(EDIT, "part-name"); report[f"{name}-edit-quote"] = r
+    check(f"{name} quote has no label", bool(r["quote"]) and "In your words" not in r["quote"] and "Hello there" in r["quote"], r["quote"])
+    check(f"{name} no stamp on the player's values", r["player_stamps"] == 0, r["player_stamps"])
+    check(f"{name} the value row is a 44px control with a pencil", r["open_h"] and r["open_h"] >= 44 and r["pencil_w"] and r["pencil_w"] > 0, [r["open_h"], r["pencil_w"]])
+
+    # The first Begin click fills the blanks: the look is the GM's, with the quiet mark.
+    page.click("#creation-begin")
+    page.wait_for_selector("#creation-begin[aria-busy=true]", timeout=5000)
+    page.wait_for_function("document.getElementById('creation-begin').getAttribute('aria-busy') === 'false'", timeout=10000)
+    at("#part-look")
+    r = page.evaluate(EDIT, "part-look"); report[f"{name}-edit-gm-look"] = r; shot(page, f"{name}-edit-gm-look")
+    check(f"{name} GM look is marked", r["by"] and r["by"].endswith("GM's suggestion") and r["data_by"] == "gm", r["by"])
+    check(f"{name} mark is quiet: small, italic, muted", r["by_px"] is not None and r["by_px"] <= 13.6 and r["by_italic"] == "italic" and r["by_muted"], [r["by_px"], r["by_italic"], r["by_muted"]])
+    check(f"{name} mark is the control's description", r["described"] == "part-look-by", r["described"])
+    check(f"{name} GM look has no stamp of the player's", r["player_stamps"] == 0, r["player_stamps"])
+
+    # A blur with no change cancels: the GM's value stays the GM's.
+    press("#part-look-edit")
+    page.wait_for_selector("#part-look-form [data-edit-field]", timeout=5000)
+    r = page.evaluate(EDIT, "part-look"); report[f"{name}-edit-look-open"] = r; shot(page, f"{name}-edit-look-open")
+    check(f"{name} look field is focused", r["field_focused"], r["focus"])
+    check(f"{name} look field is 16px or more and 44px tall", r["field"]["font"] >= 16 and r["field"]["h"] >= 44, r["field"])
+    check(f"{name} look has a 44px cross and no button row", r["cross"]["w"] >= 44 and r["cross"]["h"] >= 44 and len(r["buttons"]) == 1 and not r["row_words"], [r["cross"], r["buttons"], r["row_words"]])
+    page.evaluate("document.activeElement.blur()")
+    gone("part-look")
+    r = page.evaluate(EDIT, "part-look")
+    check(f"{name} blur with no change keeps the GM's value", r["data_by"] == "gm" and bool(r["by"]), [r["data_by"], r["by"]])
+    check(f"{name} focus returns to the value", r["focus"] == "part-look-edit", r["focus"])
+
+    # The name, in edit: the field, the cross, no button row.
+    at("#part-name")
+    press("#part-name-edit")
+    page.wait_for_selector("#part-name-form [data-edit-field]", timeout=5000)
+    page.fill("#part-name-form input[name=text]", "Brin Vale")
+    time.sleep(0.3)
+    r = page.evaluate(EDIT, "part-name"); report[f"{name}-edit-name-open"] = r; shot(page, f"{name}-edit-name-open")
+    check(f"{name} name field is focused, 16px or more, 44px tall", r["field_focused"] and r["field"]["font"] >= 16 and r["field"]["h"] >= 44, [r["field_focused"], r["field"]])
+    check(f"{name} name has a 44px cross and no button row", r["cross"]["w"] >= 44 and r["cross"]["h"] >= 44 and len(r["buttons"]) == 1 and not r["row_words"], [r["cross"], r["buttons"], r["row_words"]])
+    check(f"{name} the value row is hidden while editing", r["open_hidden"] is True, r["open_hidden"])
+    check(f"{name} edit no sideways scroll", r["page_w"] <= page.viewport_size["width"], r["page_w"])
+
+    # Escape cancels and restores the saved value.
+    page.keyboard.press("Escape")
+    gone("part-name")
+    r = page.evaluate(EDIT, "part-name")
+    check(f"{name} Escape restores the value", r["value"] == "Kit Vale" and r["data_by"] != "player", [r["value"], r["data_by"]])
+    check(f"{name} focus returns after Escape", r["focus"] == "part-name-edit", r["focus"])
+
+    # The cross cancels, and the blur it causes does not save.
+    press("#part-name-edit")
+    page.wait_for_selector("#part-name-form [data-edit-field]", timeout=5000)
+    page.fill("#part-name-form input[name=text]", "Not Saved")
+    press("#part-name-cancel")
+    gone("part-name")
+    r = page.evaluate(EDIT, "part-name")
+    check(f"{name} the cross cancels and restores", r["value"] == "Kit Vale", r["value"])
+
+    # Enter saves: the value is the player's, with no stamp, and the old one is struck.
+    press("#part-name-edit")
+    page.wait_for_selector("#part-name-form [data-edit-field]", timeout=5000)
+    page.fill("#part-name-form input[name=text]", "Brin Vale")
+    page.keyboard.press("Enter")
+    gone("part-name")
+    page.wait_for_function("document.getElementById('part-name-value').innerText.includes('Brin Vale')", timeout=5000)
+    r = page.evaluate(EDIT, "part-name"); report[f"{name}-edit-name-saved"] = r; shot(page, f"{name}-edit-name-saved")
+    check(f"{name} Enter saves, with no stamp", r["value"] == "Brin Vale" and r["by"] is None and r["data_by"] == "player", [r["value"], r["by"], r["data_by"]])
+    check(f"{name} focus returns after Enter", r["focus"] == "part-name-edit", r["focus"])
+
+    # A blur with a change saves.
+    at("#part-look")
+    press("#part-look-edit")
+    page.wait_for_selector("#part-look-form [data-edit-field]", timeout=5000)
+    page.fill("#part-look-form textarea", "A scar over the left brow.")
+    page.evaluate("document.activeElement.blur()")
+    gone("part-look")
+    page.wait_for_function("document.getElementById('part-look-value').innerText.includes('A scar')", timeout=5000)
+    r = page.evaluate(EDIT, "part-look"); report[f"{name}-edit-look-saved"] = r; shot(page, f"{name}-edit-look-saved")
+    check(f"{name} blur saves, and the value becomes the player's with no mark", r["by"] is None and r["data_by"] == "player", [r["by"], r["data_by"]])
+
+    if name == "phone":
+        # The 390x508 keyboard probe with a field open: the dock stays at the
+        # viewport bottom and the field is not under it.
+        at("#part-story")
+        press("#part-story-edit")
+        page.wait_for_selector("#part-story-form [data-edit-field]", timeout=5000)
+        page.set_viewport_size({"width": 390, "height": 844 - 336})
+        page.evaluate("window.__openKeyboard(336)")
+        time.sleep(0.4)
+        r = page.evaluate(EDIT, "part-story"); k = page.evaluate(PROBE)
+        report["phone-edit-keyboard"] = {**r, "probe": k}; shot(page, "phone-edit-keyboard")
+        check("edit keyboard dock at viewport bottom", abs(r["foot_bottom"] - r["viewport_h"]) <= 2, [r["foot_bottom"], r["viewport_h"]])
+        check("edit keyboard field not under the dock", r["field"]["top"] >= 0 and r["field"]["bottom"] <= r["foot_top"] + 1, [r["field"], r["foot_top"]])
+        page.keyboard.press("Escape")
+        page.evaluate("window.__openKeyboard(0)")
+        page.set_viewport_size({"width": 390, "height": 844})
+    ctx.close()
+
 def fill(p, browser, device, name):
     # Slice 7c: the first click of Begin fills the blank text parts; the button
     # is busy meanwhile; the parts show as the GM's; a failed call keeps the
@@ -616,6 +760,7 @@ with sync_playwright() as p:
     unsaved(p, browser, phone, "phone-unsaved")
     pickers(p, browser, phone, "phone")
     fill(p, browser, phone, "phone")
+    inline_edit(p, browser, phone, "phone")
 
     # Laptop, 1280x800.
     ctx, page = start(p, browser, {"viewport": {"width": 1280, "height": 800}})
@@ -635,6 +780,7 @@ with sync_playwright() as p:
     unsaved(p, browser, {"viewport": {"width": 1280, "height": 800}}, "laptop-unsaved")
     pickers(p, browser, {"viewport": {"width": 1280, "height": 800}}, "laptop")
     fill(p, browser, {"viewport": {"width": 1280, "height": 800}}, "laptop")
+    inline_edit(p, browser, {"viewport": {"width": 1280, "height": 800}}, "laptop")
     browser.close()
 
 report["failures"] = failures

@@ -88,6 +88,21 @@ member `tf-tester`. The check prints a JSON report and saves screenshots as
   On the phone the 390x508 keyboard probe runs again with Begin in the dock
   (`<prefix>-phone-keyboard-ready.png`).
 
+- Sheet PR 2, inline edit: the first line is a quote with no "In your words"
+  label; no part has a "your words" or "your change" stamp. After the fill the
+  look is the GM's, with a quiet mark (small, italic, muted, the control's
+  description) (`<prefix>-<phone|laptop>-edit-gm-look.png`). A tap on the value
+  row (44px, with a pencil) opens the field, focused, at least 16px, with a 44px
+  cross and no Save, Cancel or Change button (`-edit-look-open.png`,
+  `-edit-name-open.png`). A blur with no change keeps the GM's value. Escape and
+  the cross restore the saved value (the cross sets a flag on pointerdown so the
+  blur it causes does not save), Enter and a blur with a change save, and the
+  value becomes the player's with no mark (`-edit-name-saved.png`,
+  `-edit-look-saved.png`). The focus returns to the value. On the phone, with
+  the 390x508 keyboard probe and the story field open, the dock's bottom edge
+  meets the viewport (`foot_bottom` within 2px of `viewport_h`) and the field is
+  not under the dock (`phone-edit-keyboard.png`).
+
 ## WebKit on a box without root
 
 `playwright install webkit` may need system libraries the box lacks

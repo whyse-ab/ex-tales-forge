@@ -52,7 +52,7 @@ defmodule TalesForgeWeb.CreationUnsavedTest do
     "/new/tin_valley/" <> id = assert_patch(old)
 
     new = talk(conn, "/new/tin_valley/#{id}")
-    new |> element("#part-name-change") |> render_click()
+    new |> element("#part-name-edit") |> render_click()
     new |> form("#part-name-form", %{"text" => "Brin"}) |> render_submit()
     {old, id}
   end
@@ -100,7 +100,7 @@ defmodule TalesForgeWeb.CreationUnsavedTest do
     {old, id} = behind(conn)
     RivalWriter.start(:test)
 
-    old |> element("#part-name-change") |> render_click()
+    old |> element("#part-name-edit") |> render_click()
     old |> form("#part-name-form", %{"text" => "Tam"}) |> render_submit()
     html = render(old)
     RivalWriter.stop(:test)
