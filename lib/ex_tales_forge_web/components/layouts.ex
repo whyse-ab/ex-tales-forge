@@ -49,66 +49,6 @@ defmodule TalesForgeWeb.Layouts do
     """
   end
 
-  @doc """
-  Renders your app layout.
-
-  This function is typically invoked from every template,
-  and it often contains your application menu, sidebar,
-  or similar.
-
-  ## Examples
-
-      <Layouts.app flash={@flash}>
-        <h1>Content</h1>
-      </Layouts.app>
-
-  """
-  attr :flash, :map, required: true, doc: "the map of flash messages"
-
-  attr :current_scope, :map,
-    default: nil,
-    doc: "the current [scope](https://phoenix.hexdocs.pm/scopes.html)"
-
-  attr :admin_email, :string,
-    default: nil,
-    doc:
-      "the signed-in team member; only a team member sees the Admin link and the environment badge"
-
-  slot :inner_block, required: true
-
-  def app(assigns) do
-    ~H"""
-    <div class="paper-home min-h-dvh">
-      <header class="border-b border-[var(--paper-rule)] bg-[var(--paper-panel)] px-3 py-3 sm:px-6">
-        <div class="mx-auto flex max-w-3xl items-center justify-between gap-4">
-          <.link navigate={~p"/"} class="font-serif text-lg font-semibold text-[var(--paper-ink)]">
-            Tales Forge
-          </.link>
-          <div class="flex flex-wrap items-center justify-end gap-x-3">
-            <TalesForgeWeb.AppComponents.env_badge :if={@admin_email} switch_path={~p"/"} compact />
-            <.link
-              :if={@admin_email}
-              href={~p"/admin"}
-              class="text-sm text-[var(--paper-muted)] hover:text-[var(--paper-accent)] hover:underline"
-            >
-              Admin
-            </.link>
-            <.theme_toggle />
-          </div>
-        </div>
-      </header>
-
-      <main class="px-4 py-10 sm:px-6">
-        <div class="mx-auto max-w-3xl space-y-4">
-          {render_slot(@inner_block)}
-        </div>
-      </main>
-
-      <.flash_group flash={@flash} />
-    </div>
-    """
-  end
-
   attr :flash, :map, required: true
 
   slot :inner_block, required: true
@@ -245,7 +185,7 @@ defmodule TalesForgeWeb.Layouts do
 
   @doc """
   The content of the viewport meta of the root layout. On the play and
-  creation pages (both on `play/1`) the layout extends under the notch and
+  creation pages (both on `play/1`) and the home page the layout extends under the notch and
   the home bar (`viewport-fit=cover`), which `manuscript.css` makes room for
   with `env(safe-area-inset-*)`. Other pages keep the usual string (the pages
   are recognised by their `live_module`). `assets/js/app.js` keeps the meta in step after live
@@ -253,7 +193,7 @@ defmodule TalesForgeWeb.Layouts do
   """
   @spec viewport_content(map()) :: String.t()
   def viewport_content(%{live_module: page})
-      when page in [TalesForgeWeb.PlayLive, TalesForgeWeb.CreationLive],
+      when page in [TalesForgeWeb.PlayLive, TalesForgeWeb.CreationLive, TalesForgeWeb.HomeLive],
       do: "#{@viewport}, viewport-fit=cover"
 
   def viewport_content(_assigns), do: @viewport

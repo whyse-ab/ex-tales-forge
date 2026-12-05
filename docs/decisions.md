@@ -13,6 +13,14 @@ Ideas we may pick up later, not yet decided, live in [Future ideas](future-ideas
 
 **Moved 2026-10-15.** This log was `docs/decisions.md` in `whyse-ab/tales-forge-docs` (now retired; the git history came with the move). The Workflow entries (idea board, team page, chat, inbox, Workflow split) moved to `docs/decision-history.md` in [whyse-ab/workflow](https://github.com/whyse-ab/workflow/blob/main/docs/decision-history.md). New Tales Forge decisions come here: the board writes each entry to this file (Tales Forge client file, `decision_log`).
 
+## 2026-12-05: The signed-in home lists your own tales
+
+- **Decision (Fredrik, 2026-12-05 11:51 Europe/Stockholm):** the signed-in home uses the Living Manuscript skin. It shows one Tin Valley card and "Your tales": the viewer's own sessions and unfinished characters, last played first (`updated_at`), with the sheet name, the place, the time and the status in plain words.
+- **Who sees what:** `TalesForge.Tales.scope/2` decides. A draft belongs to its owner. `game_sessions` has no owner column yet, so a team member sees every session and anyone else sees none; the owner filter goes into that one function when X sign-in adds the column.
+- **Copy:** the Tin Valley blurb is "A mining valley on the border of Vallombre, and a guild in a hurry." The home carries no orc copy. The orc nest stays in the game.
+- **Why:** a player who signs in must see their own tales, and the home must look like the rest of the game.
+- **Details:** the PR that adds it.
+
 ## 2026-12-05: New tales offer only Tin Valley
 
 - **Decision (Fredrik, 2026-12-05 10:52 Europe/Stockholm, through Case):** the picker for a new tale offers only the Tin Valley adventure, for everyone (team members, the later reviewer login, and the public sample). The other packs stay in code and data. A config list (`config :ex_tales_forge, TalesForge.Game.Adventures, offered: [...]`) sets what the picker offers; add an id to offer a pack again.

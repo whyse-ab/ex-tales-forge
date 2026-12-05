@@ -89,8 +89,15 @@ defmodule TalesForgeWeb.PlayLiveManuscriptTest do
       assert length(Regex.scan(~r/viewport-fit=cover/, html)) == 1
     end
 
-    test "a page that is not the play page never asks for cover", %{conn: conn} do
+    test "the home page asks for cover, once", %{conn: conn} do
       {:ok, _view, html} = conn |> log_in_admin("a@example.com", login: "fpahlen") |> live(~p"/")
+
+      assert length(Regex.scan(~r/viewport-fit=cover/, html)) == 1
+    end
+
+    test "a page that is none of the manuscript pages never asks for cover", %{conn: conn} do
+      {:ok, _view, html} =
+        conn |> log_in_admin("a@example.com", login: "fpahlen") |> live(~p"/admin")
 
       refute html =~ "viewport-fit"
     end
