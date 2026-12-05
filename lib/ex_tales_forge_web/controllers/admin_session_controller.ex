@@ -8,12 +8,12 @@ defmodule TalesForgeWeb.AdminSessionController do
 
   alias TalesForge.AdminAuth
 
-  @doc "Signs out and returns to the login page."
+  @doc "Signs out and returns to the front door."
   @spec delete(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def delete(conn, _params) do
     conn
     |> AdminAuth.clear_session()
     |> put_flash(:info, "Signed out.")
-    |> redirect(to: ~p"/admin/login")
+    |> redirect(to: ~p"/")
   end
 end

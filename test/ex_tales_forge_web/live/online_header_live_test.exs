@@ -30,7 +30,7 @@ defmodule TalesForgeWeb.OnlineHeaderLiveTest do
 
       html = render(header)
       assert html =~ "Founders: 1"
-      assert html =~ ~r"Bots: \d"
+      refute html =~ "Bots"
 
       assert has_element?(
                header,

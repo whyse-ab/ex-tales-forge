@@ -1,9 +1,10 @@
 defmodule TalesForgeWeb.AdminLive.Hooks do
   @moduledoc """
-  `on_mount` hooks for the router's live_sessions. `:require_team_member` (play
-  and admin pages) halts with a redirect to `/admin/login` unless the session
-  belongs to an active ADMIN_GITHUB_TEAM member; `:maybe_team_member` (the login
-  page) only assigns `:admin_email` when there is one. Both reload a tab whose
+  `on_mount` hooks for the router's live_sessions. `:require_team_member`
+  (admin pages) halts with a redirect to `/admin/login` unless the session
+  belongs to an active ADMIN_GITHUB_TEAM member; `{:require_team_member, path}`
+  (play pages) does the same with a redirect to `path`. `:maybe_team_member`
+  (`/` and the sign-in card) only assigns `:admin_email` when there is one. Both reload a tab whose
   static assets are stale.
   """
 
@@ -13,12 +14,20 @@ defmodule TalesForgeWeb.AdminLive.Hooks do
   alias TalesForge.AdminAuth
 
   @doc "See the moduledoc."
-  @spec on_mount(atom(), map() | :not_mounted_at_router, map(), Phoenix.LiveView.Socket.t()) ::
+  @spec on_mount(
+          atom() | {atom(), String.t()},
+          map() | :not_mounted_at_router,
+          map(),
+          Phoenix.LiveView.Socket.t()
+        ) ::
           {:cont | :halt, Phoenix.LiveView.Socket.t()}
-  def on_mount(:require_team_member, _params, session, socket) do
+  def on_mount(:require_team_member, params, session, socket),
+    do: on_mount({:require_team_member, "/admin/login"}, params, session, socket)
+
+  def on_mount({:require_team_member, sign_in}, _params, session, socket) do
     case AdminAuth.current_email(session) do
       nil ->
-        {:halt, redirect(socket, to: "/admin/login")}
+        {:halt, redirect(socket, to: sign_in)}
 
       email ->
         {:cont, socket |> assign(:admin_email, email) |> reload_on_stale_assets()}

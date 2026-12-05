@@ -295,7 +295,7 @@ defmodule TalesForgeWeb.CreationLiveTest do
 
   test "the page needs a signed-in team member" do
     conn = Phoenix.ConnTest.build_conn() |> Phoenix.ConnTest.get(@path)
-    assert redirected_to(conn) =~ "/admin/login"
+    assert redirected_to(conn) =~ "/sign-in"
   end
 
   describe "the routes" do

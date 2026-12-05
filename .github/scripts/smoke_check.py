@@ -6,9 +6,12 @@
 Checks, in order:
   1. GET /health answers 200 "ok" (retries for up to 5 minutes while the new
      machine starts).
-  2. GET / sends a signed-out visitor to the sign-in page (302 to /admin/login).
-  3. GET /admin/login renders the LiveView page (200, data-phx-session).
-  4. The LiveView mounts over the websocket (/live/websocket, phx_join gets
+  2. GET / shows a signed-out visitor the front door (200, the pitch line,
+     no redirect).
+  3. GET /admin still sends a signed-out visitor to the sign-in card (302 to
+     /admin/login).
+  4. GET /sign-in renders the LiveView page (200, data-phx-session).
+  5. The LiveView mounts over the websocket (/live/websocket, phx_join gets
      status "ok").
 
 A game turn calls the LLM, which costs money, so no game turn runs here.
@@ -25,6 +28,9 @@ import time
 import urllib.error
 import urllib.request
 from http.cookiejar import CookieJar
+
+
+PITCH = "A fantasy world that keeps moving while you decide."
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -66,22 +72,28 @@ def main(base):
             break
         time.sleep(10)
 
-    # 2. The home page sends a signed-out visitor to the sign-in page.
-    status, headers, _ = get("/")
+    # 2. A signed-out visitor gets the front door.
+    status, headers, html = get("/")
     location = headers.get("location") or headers.get("Location") or ""
-    record("GET / (signed out)", status == 302 and "/admin/login" in location, f"{status} -> {location or 'no redirect'}")
+    pitch = PITCH in html
+    record("GET / (front door)", status == 200 and pitch, f"{status}, pitch {'yes' if pitch else 'no'}{' -> ' + location if location else ''}")
 
-    # 3. The sign-in page renders the LiveView.
-    status, _, html = get("/admin/login")
+    # 3. The admin pages still need a sign-in.
+    status, headers, _ = get("/admin")
+    location = headers.get("location") or headers.get("Location") or ""
+    record("GET /admin (signed out)", status == 302 and "/admin/login" in location, f"{status} -> {location or 'no redirect'}")
+
+    # 4. The sign-in card renders the LiveView.
+    status, _, html = get("/sign-in")
     csrf = re.search(r'name="csrf-token" content="([^"]+)"', html)
     main_div = re.search(r'<div[^>]*data-phx-main[^>]*>', html)
     attrs = {}
     if main_div:
         attrs = dict(re.findall(r'(id|data-phx-session|data-phx-static)="([^"]*)"', main_div.group(0)))
     ok = status == 200 and bool(csrf) and "data-phx-session" in attrs
-    record("GET /admin/login (LiveView render)", ok, f"{status}, csrf {'yes' if csrf else 'no'}, LiveView {'yes' if attrs else 'no'}")
+    record("GET /sign-in (LiveView render)", ok, f"{status}, csrf {'yes' if csrf else 'no'}, LiveView {'yes' if attrs else 'no'}")
 
-    # 4. The LiveView mounts over the websocket.
+    # 5. The LiveView mounts over the websocket.
     if ok:
         try:
             reply = asyncio.run(join(base, jar, csrf.group(1), attrs))
@@ -110,7 +122,7 @@ async def join(base, jar, csrf, attrs):
     cookie = "; ".join(f"{c.name}={c.value}" for c in jar)
     topic = "lv:" + attrs.get("id", "phx-main")
     payload = {
-        "url": base + "/admin/login",
+        "url": base + "/sign-in",
         "params": {"_csrf_token": csrf, "_mounts": 0},
         "session": attrs["data-phx-session"],
         "static": attrs.get("data-phx-static"),

@@ -1,8 +1,9 @@
 defmodule TalesForgeWeb.AccessControlTest do
   @moduledoc """
-  The whole app is behind GitHub team sign-in. Logged out, every route except
-  the short public list below redirects to the login page, and no LiveView can
-  be mounted (so nothing can start an AI call).
+  The game and the admin area are behind GitHub team sign-in. Logged out, `/`
+  is the static front door, and every route except the short public list below
+  redirects to the sign-in card: `/admin/*` to `/admin/login`, the rest to
+  `/sign-in`. No game LiveView can be mounted (so nothing can start an AI call).
   """
 
   use TalesForgeWeb.ConnCase, async: false
@@ -17,6 +18,11 @@ defmodule TalesForgeWeb.AccessControlTest do
   # {verb, path} of every route anyone may call signed out. Adding a route here
   # needs a reason; everything else must require a team member.
   @public [
+    # The front door for a visitor (static, no database, no AI call); the home
+    # for a team member.
+    {:get, "/"},
+    # The sign-in card, for players and for the admin pages.
+    {:get, "/sign-in"},
     {:get, "/health"},
     {:get, "/manifest.webmanifest"},
     {:get, "/admin/login"},
@@ -44,10 +50,13 @@ defmodule TalesForgeWeb.AccessControlTest do
 
   defp concrete(path), do: String.replace(path, ~r/:[a-z_]+|\*[a-z_]+/, @id)
 
+  # Where a signed-out request to `path` must be sent.
+  defp sign_in("/admin" <> _), do: ~r{^/admin/login(\?|$)}
+  defp sign_in(_path), do: ~r{^/sign-in(\?|$)}
+
   describe "logged out" do
-    test "representative pages redirect to the login page" do
+    test "representative pages redirect to the sign-in card" do
       for path <- [
-            "/",
             "/new/tin_valley",
             "/play/#{@id}",
             "/admin",
@@ -60,7 +69,7 @@ defmodule TalesForgeWeb.AccessControlTest do
             "/admin/team/presentation"
           ] do
         conn = get(build_conn(), path)
-        assert redirected_to(conn) =~ ~r{^/admin/login(\?|$)}, "#{path} is reachable logged out"
+        assert redirected_to(conn) =~ sign_in(path), "#{path} is reachable logged out"
       end
     end
 
@@ -79,7 +88,7 @@ defmodule TalesForgeWeb.AccessControlTest do
       for %{verb: verb, path: path} <- routes do
         conn = dispatch(build_conn(), @endpoint, verb, concrete(path), %{})
 
-        assert redirected_to(conn) =~ ~r{^/admin/login(\?|$)},
+        assert redirected_to(conn) =~ sign_in(path),
                "#{verb |> to_string() |> String.upcase()} #{path} is reachable logged out"
       end
     end
@@ -107,21 +116,55 @@ defmodule TalesForgeWeb.AccessControlTest do
     end
 
     test "LiveViews (game, character play, admin) can't be mounted" do
-      for path <- [
-            "/",
-            "/new/tin_valley",
-            "/play/#{@id}",
-            "/admin",
-            "/admin/operate/costs"
-          ] do
+      for path <- ["/new/tin_valley", "/play/#{@id}"] do
+        assert {:error, {:redirect, %{to: "/sign-in" <> _}}} = live(build_conn(), path)
+      end
+
+      for path <- ["/admin", "/admin/operate/costs"] do
         assert {:error, {:redirect, %{to: "/admin/login" <> _}}} = live(build_conn(), path)
+      end
+    end
+
+    test "/ is the front door: 200, the pitch, no session names, nothing written" do
+      {:ok, _session} =
+        GameSessions.create_session(%{name: "Secret Gate", adventure_id: "tin_valley"})
+
+      sessions = Repo.aggregate(TalesForge.Schemas.GameSession, :count)
+      jobs = Repo.aggregate(Oban.Job, :count)
+
+      html = build_conn() |> get(~p"/") |> html_response(200)
+      assert html =~ "A fantasy world that keeps moving while you decide."
+      assert html =~ "The road isn't marked."
+      assert html =~ "Built with Grok"
+      assert html =~ "Merovingia"
+      refute html =~ "Secret Gate"
+      refute html =~ "Your tales"
+      refute html =~ "Your first character is free"
+
+      {:ok, view, _html} = live(build_conn(), ~p"/")
+      assert has_element?(view, ~s(a#front-sign-in[href="/sign-in"]))
+      assert has_element?(view, ~s(a#begin-top[href="/sign-in?return_to=%2Fnew%2Ftin_valley"]))
+
+      # The quick start event does nothing for a visitor.
+      render_hook(view, "new_session", %{"adventure" => "tin_valley"})
+
+      assert Repo.aggregate(TalesForge.Schemas.GameSession, :count) == sessions
+      assert Repo.aggregate(Oban.Job, :count) == jobs
+    end
+
+    test "the sign-in card renders at /sign-in and /admin/login" do
+      for path <- ["/sign-in", "/admin/login"] do
+        html = build_conn() |> get(path) |> html_response(200)
+        assert html =~ "<h1>Sign in</h1>"
+        assert html =~ "Back to the front door"
+        refute html =~ "admin-shell"
       end
     end
 
     # A websocket mount doesn't go through the router plugs: the LiveViews
     # themselves (and the live_session hooks) must refuse.
     test "a LiveView mounted without the router plugs still refuses" do
-      for view <- [TalesForgeWeb.HomeLive, TalesForgeWeb.AdminLive.CostsLive] do
+      for view <- [TalesForgeWeb.PlayLive, TalesForgeWeb.AdminLive.CostsLive] do
         assert {:error, {:redirect, %{to: "/admin/login" <> _}}} =
                  live_isolated(build_conn(), view, session: %{})
       end
@@ -140,7 +183,7 @@ defmodule TalesForgeWeb.AccessControlTest do
         jobs_before = Repo.aggregate(Oban.Job, :count)
 
         assert build_conn() |> get(~p"/play/#{session.id}") |> redirected_to() =~
-                 ~r{^/admin/login(\?|$)}
+                 ~r{^/sign-in(\?|$)}
 
         assert {:error, {:redirect, _}} = live(build_conn(), ~p"/play/#{session.id}")
 
@@ -149,7 +192,7 @@ defmodule TalesForgeWeb.AccessControlTest do
     end
 
     test "the login page and its assets render" do
-      html = build_conn() |> get(~p"/admin/login") |> html_response(200)
+      html = build_conn() |> get(~p"/sign-in") |> html_response(200)
       assert html =~ "Sign in"
 
       for asset <- ["/favicon.ico", "/robots.txt"] do
@@ -189,14 +232,16 @@ defmodule TalesForgeWeb.AccessControlTest do
   end
 
   describe "a signed-in GitHub user who isn't on the team" do
-    test "is refused everywhere" do
+    test "is refused everywhere, and gets the front door at /" do
       conn = log_in_non_member(build_conn())
 
-      for path <- ["/", "/play/#{@id}", "/admin", "/admin/code-docs/"] do
-        assert conn |> get(path) |> redirected_to() =~ ~r{^/admin/login(\?|$)}
+      for path <- ["/play/#{@id}", "/admin", "/admin/code-docs/"] do
+        assert conn |> get(path) |> redirected_to() =~ sign_in(path)
       end
 
-      assert {:error, {:redirect, %{to: "/admin/login" <> _}}} = live(conn, "/")
+      html = conn |> get("/") |> html_response(200)
+      assert html =~ "A fantasy world that keeps moving while you decide."
+      refute html =~ "Your tales"
     end
   end
 
@@ -204,10 +249,27 @@ defmodule TalesForgeWeb.AccessControlTest do
     setup %{conn: conn}, do: {:ok, conn: log_in_admin(conn)}
 
     test "gets the player and admin pages with no second admin step", %{conn: conn} do
-      assert conn |> get("/") |> html_response(200)
+      html = conn |> get("/") |> html_response(200)
+      assert html =~ ~s(id="new-tin_valley")
+      refute html =~ "Faces from the table"
       assert conn |> get("/admin") |> html_response(200)
       assert conn |> get("/admin/operate/costs") |> html_response(200)
       assert {:ok, _view, _html} = live(conn, "/admin/operate/telemetry/home")
+    end
+
+    test "is sent on from the sign-in card", %{conn: conn} do
+      assert {:error, {:live_redirect, %{to: "/"}}} = live(conn, "/sign-in")
+      assert {:error, {:live_redirect, %{to: "/admin"}}} = live(conn, "/admin/login")
+    end
+
+    test "signs out to the front door, and a reload shows it", %{conn: conn} do
+      conn = get(conn, "/")
+      conn = conn |> recycle() |> delete(~p"/admin/logout")
+      assert redirected_to(conn) == "/"
+
+      html = conn |> recycle() |> get("/") |> html_response(200)
+      assert html =~ "A fantasy world that keeps moving while you decide."
+      refute html =~ ~s(id="new-tin_valley")
     end
   end
 end

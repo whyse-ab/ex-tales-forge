@@ -189,26 +189,11 @@ defmodule TalesForge.Online do
   end
 
   @doc """
-  Everyone online for the header counter (`TalesForgeWeb.OnlineHeaderLive`):
-  `%{founders: [person + name + handle], bots: [...]}` from the module in config
-  `:online_snapshot`, when one is set. Without that module (the default since
-  Workflow moved to its own app): the founders only, and no bots.
+  The founders online for the header counter (`TalesForgeWeb.OnlineHeaderLive`):
+  `people/0` with a display name (the email) and no chat handle.
   """
-  @spec snapshot(DateTime.t()) :: %{founders: [map()], bots: [map()]}
-  def snapshot(now \\ DateTime.utc_now()) do
-    case Application.get_env(:ex_tales_forge, :online_snapshot) do
-      mod when is_atom(mod) and not is_nil(mod) ->
-        if Code.ensure_loaded?(mod) and function_exported?(mod, :snapshot, 1),
-          do: mod.snapshot(now),
-          else: fallback()
-
-      _ ->
-        fallback()
-    end
-  end
-
-  defp fallback,
-    do: %{founders: Enum.map(people(), &Map.merge(&1, %{name: &1.email, handle: nil})), bots: []}
+  @spec header_founders() :: [map()]
+  def header_founders, do: Enum.map(people(), &Map.merge(&1, %{name: &1.email, handle: nil}))
 
   @doc """
   True when the "Chat" button shows (a disabled placeholder until team chat

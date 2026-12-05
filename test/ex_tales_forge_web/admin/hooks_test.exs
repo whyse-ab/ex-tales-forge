@@ -11,7 +11,7 @@ defmodule TalesForgeWeb.AdminLive.HooksTest do
   # :reload_on_stale_assets already attached" once static assets changed.
   test "admin LiveViews don't also declare the admin hooks themselves" do
     for view <- [
-          TalesForgeWeb.AdminLive.LoginLive
+          TalesForgeWeb.SignInLive
         ] do
       hooks = view.__live__().lifecycle.mount
 
