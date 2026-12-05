@@ -83,7 +83,6 @@ test/ex_tales_forge_web/admin/playtest_live_test.exs
 # both shared)
 # Team chat (production only; card 'Team chat with mentions'). Its migration,
 # the bots' /internal/chat controller and route are shared.
-priv/static/images/team/
 # The inbox (board card 'Inbox: one triage queue per person'): the pure rules,
 # the store and the panel (the panel matches team_*.ex above). Its migration is
 # shared, and Workflow.Team stays shared.

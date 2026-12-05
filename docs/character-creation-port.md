@@ -199,7 +199,7 @@ New priority from Fredrik (via Case, 2026-10-07 15:53): port character creation 
 
 - Creation costs are logged in `ai_calls` under their own purposes (`character_from_text`, `character_background`), so they can be told apart from play.
 - They don't count against the session cap; the day cap still applies.
-- When the [time pool](pricing-time-pool.md) billing lands, a player's first character is never charged.
+- When the time pool billing lands, a player's first character is never charged.
 - The derivation and the point buy cost nothing, because they are pure Elixir. A Jev call costs well under $0.001.
 
 ### Testable with the personas
@@ -321,7 +321,7 @@ The [Jev baseline](analysis-jev-baseline-2026-10-07.md#6-skill-growth-lp-from-pl
 - **Baseline variant:** keeps the #64 rule and its rules text unchanged (`Progression.Tiered`, `variants/baseline/rules/`), so the A/B arm plays the old game.
 - **Growth log (#66):** each attempt is one `improvements` entry (`lp_spent` 1, or 0 with `bonus` 5 for a trainer), so `playtest_runs.growth` counts attempts and improvements as before.
 
-Expected growth of one skill that gets all of a run's LP (exact Markov-chain expectations from [`scripts/growth-model/growth_model.py`](scripts/growth-model/growth_model.py)):
+Expected growth of one skill that gets all of a run's LP (exact Markov-chain expectations from `whyse-ab/team:tales-forge/docs/scripts/growth-model/growth_model.py`):
 
 | Level L | p = (21 − L)/20 | Levels per run at 1 LP | at 2 LP | at 3 LP | Runs L → L+1 at 1 LP | at 2 LP | at 3 LP |
 |---|---|---|---|---|---|---|---|
@@ -360,7 +360,7 @@ In order, most important first. Sizes are rough: S is about a day, M is two to f
 8. **Apply the point buy for real (M, depends on the founders' answer).** Either the AI proposes a build inside the 75-point buy and the player can adjust it, or the server rescales whatever the AI returns. Both use the same validator from step 6.
 9. **Merovingia as a playable world (L).** Load `game-system.json` for creation and add an adventure pack with a start location and NPCs. Without the pack there's nowhere to play.
 10. **Portraits (M–L).** Image generation and Tigris storage in `TalesForge.Images`, reusing the old portrait prompt and world style. It runs in the background so it never delays the opening scene.
-11. **A character record that outlives a session (M).** A `characters` table for a library, the character museum and making the next character after a death. This ties to [D-010](decision-queue/d-010-death-revival-fantasy.md) and the `characters` table in [Game data vs sessions](design-game-data-vs-sessions.md).
+11. **A character record that outlives a session (M).** A `characters` table for a library, the character museum and making the next character after a death. This ties to D-010 and the `characters` table in [Game data vs sessions](design-game-data-vs-sessions.md).
 
 Steps 1 and 2 are worth doing first on their own: they make any character, even a hand-written one, actually show up in play.
 

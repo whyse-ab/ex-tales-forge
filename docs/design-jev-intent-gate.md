@@ -12,7 +12,7 @@ Related docs:
 - [Jev persona-affect scoring](jev-scoring.md): the same model, already used in playtest.
 - [Design: playtest loop](design-playtest-loop.md)
 - [Personas](personas.md)
-- [Adding API keys and secrets to Fly](fly-secrets.md)
+- Adding API keys and secrets to Fly
 
 ## Idea in one paragraph
 
@@ -122,7 +122,7 @@ Once the GM only narrates a pre-checked brief, a smaller or faster non-reasoning
 6. **Latency budget.** Jev's p50 and p90 on the player's critical path need measuring before we commit. The parallel placement assumes Jev is faster than the heuristic + tier-1 path.
 7. **False positives on creative play.** Lotta and Paul write in-character flourishes that can look like outcome claims. We should calibrate on persona playtests before production.
 8. **Audit.** Record each gate call in `ai_calls` (purpose `intent_gate`) and each verdict as a `player_aware: false` session event, so playtest reports show why a turn was softened.
-9. **Production key.** `TYPESAFE_INTENT_API_KEY` is staged on playtest only (console key `tales-forge-intent-playtest`), see [fly-secrets.md](fly-secrets.md). Production needs its own key and a go-ahead.
+9. **Production key.** `TYPESAFE_INTENT_API_KEY` is staged on playtest only (console key `tales-forge-intent-playtest`), see fly-secrets.md. Production needs its own key and a go-ahead.
 
 ## Rough size
 

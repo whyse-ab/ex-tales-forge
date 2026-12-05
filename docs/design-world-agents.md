@@ -203,7 +203,7 @@ Assumptions: Tin Valley size, 3 factions, 96 ticks per world-day.
 | "While you were away" summary (only if the player returns and there is news) | llm | ~$0.001–0.003 per return |
 | GM narration of perceived events | llm | No extra call; ~100–300 more per-turn input tokens on the turns that carry news (~$0.0002–0.0004 per turn) |
 
-A world nobody visits costs well under $0.001 per world-day. A played world adds a few tenths of a cent per day on top of the normal turn cost (about $0.011 per GM turn, from [pricing](pricing-time-pool.md)).
+A world nobody visits costs well under $0.001 per world-day. A played world adds a few tenths of a cent per day on top of the normal turn cost (about $0.011 per GM turn, from pricing).
 
 ### Ties to the levers and world facts
 

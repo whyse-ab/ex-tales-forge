@@ -10,8 +10,8 @@ Who we design Tales Forge for. Our core users are **lapsed RPG veterans without 
 
 - **Source:** ex-tales-forge PRODUCT.md (2026-09-13).
 - **Interview notes:** from interviews with Fredrik on 2026-10-05, added under each persona.
-- **Forum research (2026-10-15):** [docs/research/2026-10-15-persona-forum-research.md](research/2026-10-15-persona-forum-research.md) (public RPG forums and surveys; approved by Fredrik). Drove the 2026-10-15 amendments below.
-- **Founder input (2026-10):** three founders answered the persona form (Thobias, Fredrik, Håkan Fredriksson; 2026-10-05–06). Concrete likes/dislikes, play moments, and death/revival views folded in below without naming owners. Process notes: [persona-form-notes.md](persona-form-notes.md).
+- **Forum research (2026-10-15):** [docs/research/2026-10-15-persona-forum-research.md](../../docs/research/2026-10-15-persona-forum-research.md) (public RPG forums and surveys; approved by Fredrik). Drove the 2026-10-15 amendments below.
+- **Founder input (2026-10):** three founders answered the persona form (Thobias, Fredrik, Håkan Fredriksson; 2026-10-05–06). Concrete likes/dislikes, play moments, and death/revival views folded in below without naming owners. Process notes: [persona-form-notes.md](../../docs/persona-form-notes.md).
 
 ## Quick overview
 
@@ -243,7 +243,7 @@ A served persona, split from Ronny on 2026-10-15. Not yet a playtest bot (no cha
 
 ### Evidence
 
-- DDO players name build variety and reincarnation as the main reason they stay; Laws' Power Gamer is a normal player type. See [docs/research/2026-10-15-persona-forum-research.md](research/2026-10-15-persona-forum-research.md) (archetype A7).
+- DDO players name build variety and reincarnation as the main reason they stay; Laws' Power Gamer is a normal player type. See [docs/research/2026-10-15-persona-forum-research.md](../../docs/research/2026-10-15-persona-forum-research.md) (archetype A7).
 
 ### Scorecard checks
 
@@ -269,7 +269,7 @@ New 2026-10-15. Not yet a playtest bot (no character pick).
 
 ### Evidence
 
-- Exploration and discovery is the top solo-play driver; several "best session ever" accounts had no combat at all. See [docs/research/2026-10-15-persona-forum-research.md](research/2026-10-15-persona-forum-research.md) (§6, driver D6).
+- Exploration and discovery is the top solo-play driver; several "best session ever" accounts had no combat at all. See [docs/research/2026-10-15-persona-forum-research.md](../../docs/research/2026-10-15-persona-forum-research.md) (§6, driver D6).
 
 ### Scorecard checks
 
@@ -291,7 +291,7 @@ New 2026-10-15. Not yet a playtest bot (no character pick).
 
 ### Evidence
 
-- "No time / can't schedule a group" is the most common reason given for trying AI GMs and play-by-post. See [docs/research/2026-10-15-persona-forum-research.md](research/2026-10-15-persona-forum-research.md) (archetype A1).
+- "No time / can't schedule a group" is the most common reason given for trying AI GMs and play-by-post. See [docs/research/2026-10-15-persona-forum-research.md](../../docs/research/2026-10-15-persona-forum-research.md) (archetype A1).
 
 ### Scorecard checks
 
@@ -309,4 +309,4 @@ New 2026-10-15. Not yet a playtest bot (no character pick).
 - **Danger is foreshadowed** (Hawk; also protects Lotta).
 - ~~No missing persona yet~~ — superseded 2026-10-15: forum research added the Build Tinkerer, Mystery Explorer and (provisional) Short-session Returner.
 - **Real but fair stakes for everyone (2026-10-15).** Difficulty is a setting; the GM never defaults to "everything works".
-- **Cross-persona scorecard check (2026-10-15):** at least one meaningful callback per session: an earlier choice, NPC or deed resurfaces and matters. Source: [docs/research/2026-10-15-persona-forum-research.md](research/2026-10-15-persona-forum-research.md) (§6, driver D1).
+- **Cross-persona scorecard check (2026-10-15):** at least one meaningful callback per session: an earlier choice, NPC or deed resurfaces and matters. Source: [docs/research/2026-10-15-persona-forum-research.md](../../docs/research/2026-10-15-persona-forum-research.md) (§6, driver D1).

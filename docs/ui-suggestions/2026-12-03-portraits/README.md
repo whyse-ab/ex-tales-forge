@@ -27,7 +27,7 @@ A `--raw` run sends the prompt file exactly as written: no fixed block, no Avoid
 - **Opener:** `<Race> <class> in a fantasy rpg`
 - **Sex:** `a man` or `a woman`. Dwarf women add `with a full braided beard`.
 - **Build:** one short cue (below). Humans may omit it, or add a brief cue such as "ordinary build".
-- **Personality:** at most two words, from that character's OCEAN and the race personality in [`docs/worlds/tin-valley/rules/races.md`](../../../worlds/tin-valley/rules/races.md).
+- **Personality:** at most two words, from that character's OCEAN and the race personality in [`docs/worlds/tin-valley/rules/races.md`](../../worlds/tin-valley/rules/races.md).
 - **Gear:** `armour` (warrior), `field kit` (ranger), or `fine clothes` (noble), plus one C repair cue.
 - **Close:** `plain neutral background, portrait from the knees up.`
 
@@ -45,7 +45,7 @@ No other figures in frame. Framing is knees-up for everyone (top of the head to 
 
 ### Race personality words
 
-Pulled from Fredrik's race write-up in [`docs/worlds/tin-valley/rules/races.md`](../../../worlds/tin-valley/rules/races.md) on `origin/main`. Used as 1–3 short words. A profile's own OCEAN can differ from the racial typical: extremes on that profile take the cue, and the race words fill any remaining slot. Do not use stern or drab words for nobles unless the race notes call for it (dwarf "grumpy" may; human and elf may not).
+Pulled from Fredrik's race write-up in [`docs/worlds/tin-valley/rules/races.md`](../../worlds/tin-valley/rules/races.md) on `origin/main`. Used as 1–3 short words. A profile's own OCEAN can differ from the racial typical: extremes on that profile take the cue, and the race words fill any remaining slot. Do not use stern or drab words for nobles unless the race notes call for it (dwarf "grumpy" may; human and elf may not).
 
 | Race | Prompt words | Source in `races.md` |
 | --- | --- | --- |
@@ -194,7 +194,7 @@ Fredrik, 08:04 Europe/Stockholm, in his own words: "we need to get the length an
 Fredrik, 08:37 Europe/Stockholm, after the 18-profile run (sheet-18), in his own words: "the elves are horrible. they look like zombies. And yes Dwarven females have beards (so you cant really tell them apart unless you are a Dwarf)." He asked directly to "find some fantasy art for the races and their descriptions and create something better for the elves."
 
 1. **The elf look is rewritten.** Elves are healthy, graceful, and luminous but not glowing, with fine strong features: warm healthy skin with colour in the cheeks and lips, clear bright eyes set well (not sunken), high cheekbones without hollow cheeks, glossy healthy hair, poised upright posture, and an air of calm vitality. Ageless adult, not childlike. The height and proportion line stays (seldom below 1.75 m, about eight heads tall). Avoid names a gaunt or emaciated look, hollow cheeks, grey, ashen, pallid or sallow skin, sunken or dark-ringed eyes, a corpse or undead look, bare feet, and dirty skin. Prompts name no artist, franchise or product. A short research note is below.
-2. **Dwarf women have full beards, as canon.** Fredrik stated this himself. The dwarf look for a woman uses "a full, well-kept braided beard, as all dwarf women have." All dwarves have full beards, women as well as men; only another dwarf can readily tell them apart. This is also recorded in [`docs/worlds/tin-valley/rules/races.md`](../../../worlds/tin-valley/rules/races.md).
+2. **Dwarf women have full beards, as canon.** Fredrik stated this himself. The dwarf look for a woman uses "a full, well-kept braided beard, as all dwarf women have." All dwarves have full beards, women as well as men; only another dwarf can readily tell them apart. This is also recorded in [`docs/worlds/tin-valley/rules/races.md`](../../worlds/tin-valley/rules/races.md).
 3. **Prompts are cut hard, and face and framing come first.** The 18-profile run came out mostly full-length, and several faces had blood or mud: the prompt was too long, so lines at the end were dropped. The new order is short sentences: style opener; knees-up framing (not full-length); face and hands washed clean; race look; class gear in 1–2 lines; player words; compressed OCEAN plus the C repair phrase; a short close that repeats "knees-up framing, clean face." Body plus the fixed block is about two-fifths of its previous length (on average 619 words down to 241, 39%).
 
 ### Research, for the elf rewrite (4 Dec 2026)
@@ -210,11 +210,11 @@ Used to write the look, not pasted into prompts, and no artist, franchise or pro
 
 Fredrik, 09:26 and 09:37 Europe/Stockholm, after he showed a healthy elf ranger from the short prompt "elven ranger in a fantasy rpg", relayed by Case.
 
-1. **Minimal prompts, sent raw, are the template.** Nine short prompts (22–31 words, no Avoid list) were run with `--raw` (run 093704). He said: "fantastic this is what I am after." The long template is superseded and kept. The approved pattern, the race personality words from [`docs/worlds/tin-valley/rules/races.md`](../../../worlds/tin-valley/rules/races.md), the C repair cues, and all 18 minimal prompts are in [Minimal prompt template (approved by Fredrik, 09:37 run)](#minimal-prompt-template-approved-by-fredrik-0937-run) above.
+1. **Minimal prompts, sent raw, are the template.** Nine short prompts (22–31 words, no Avoid list) were run with `--raw` (run 093704). He said: "fantastic this is what I am after." The long template is superseded and kept. The approved pattern, the race personality words from [`docs/worlds/tin-valley/rules/races.md`](../../worlds/tin-valley/rules/races.md), the C repair cues, and all 18 minimal prompts are in [Minimal prompt template (approved by Fredrik, 09:37 run)](#minimal-prompt-template-approved-by-fredrik-0937-run) above.
 
 ## In short
 
-1. **The approved prompt is the minimal template** (Fredrik, 09:37 run): `<Race> <class> in a fantasy rpg`, then sex, a short build cue, at most two personality words, class gear plus one C repair cue, and `plain neutral background, portrait from the knees up.` 22–31 words, sent raw (no fixed block, no Avoid list). Race personality words come from [`docs/worlds/tin-valley/rules/races.md`](../../../worlds/tin-valley/rules/races.md). The long template in [section 1](#1-the-prompt-template-superseded) is superseded and kept.
+1. **The approved prompt is the minimal template** (Fredrik, 09:37 run): `<Race> <class> in a fantasy rpg`, then sex, a short build cue, at most two personality words, class gear plus one C repair cue, and `plain neutral background, portrait from the knees up.` 22–31 words, sent raw (no fixed block, no Avoid list). Race personality words come from [`docs/worlds/tin-valley/rules/races.md`](../../worlds/tin-valley/rules/races.md). The long template in [section 1](#1-the-prompt-template-superseded) is superseded and kept.
 2. **Look:** grounded heroic fantasy character art, mature and adult, a clean face, clothes and gear worn by use, **9:16**, a knees-up character portrait (top of the head to just below the knees, head in the top third), with empty backdrop above the head, on a mid-grey studio with a hard directional key and real contrast. Race height and build are in the people line, with a proportion anchor. The sealed-page plate is a **3:4** waist-up crop; the seal is a **1:1** head-and-shoulders crop; both come from the same knees-up master, in code. A light parchment grade, vignette, ink rule and mat are done in CSS, retuned so they do not relight the still.
 3. **Where:** the sealed page, the top of the character sheet, and the Look part during the talk. Nowhere else for now. The turnaround is stored only, not shown in this slice.
 4. **When:** on request, not on Begin. One master per character, then one stored turnaround generated from that master. The initials seal is the fallback at every step.
@@ -307,7 +307,7 @@ Fixed phrases, one per canon id in `priv/adventures/tin_valley/canon.json`. The 
 | halfling | "a halfling of this world: a small, stocky adult, about half a human's height, a broad round face with laugh lines, a settled cheerful build — an adult, not a human child and not cute-proportioned" |
 
 
-Gnome is not in this table. Gnomes are folklore, not a people; see [`docs/worlds/merovingia/magic.md`](../../../worlds/merovingia/magic.md).
+Gnome is not in this table. Gnomes are folklore, not a people; see [`docs/worlds/merovingia/magic.md`](../../worlds/merovingia/magic.md).
 
 **Race to body** (height, build, and a visual proportion anchor). Image models handle absolute heights badly, so the metre figure is always paired with the anchor, and no other person is put in the frame to compare against. Later races fill this table in; metre heights are not invented here for folk that have not been measured.
 

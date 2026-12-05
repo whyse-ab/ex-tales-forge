@@ -7,7 +7,6 @@ Longer design notes and plans. Prefer Markdown here; Google Drive is a temporary
 
 Docs copied from the [Google Drive folder](https://drive.google.com/drive/folders/1tlNoL8WZJPgbFQVT4SipKi9odGnQM_PB) (each file's front matter has a `source:` link to its Drive original):
 
-- [Roadmap 2027 (rev. 3)](roadmap-2027.md)
 - [Why Elixir](why-elixir.md)
 - [Personas](personas.md)
 - [Design: Game data vs sessions](design-game-data-vs-sessions.md)
@@ -18,7 +17,6 @@ Persona input is collected with a Google Form: [Tales Forge: Your input on our p
 Also in this folder:
 
 - [Examples of play](examples-of-play.md): five short sample sessions in Merovingia, one per persona (draft)
-- [Infrastructure assets](infrastructure.md)
 - [Environments and how changes reach production](environments.md)
 - [Coding standards](coding-standards.md): moduledocs, docs, specs + Dialyzer, Credo strict, ExDoc, tests with coverage, all enforced in CI
 - [Refactoring lessons](refactoring.md): the patterns from the 2026-10-17 refactoring (cycles, forwarders, structs instead of long parameter lists, the health gate, CI), each with its PR
@@ -42,13 +40,9 @@ Also in this folder:
 - [Design: one rule for skills and the economy](design-skills-economy.md): a day rate by skill level through practice hours drives wages, hirelings, trainer fees, services and item prices as anchors, with bounded situational modifiers (0.5×-3×) for the price paid; practice hours as narrative bands; growth stays PR #100's LP model; the drift to fix and open questions (design, no code)
 - [Goal: a living town](goal-living-town.md): long-term technical goal, a 100-hour session in a town of 1,000 GameCharacters; a yardstick with gap questions for designs and PRs (not scheduled, no build cards)
 - [Discussion: when Workflow needs a bot, and how a client sets it up](https://github.com/whyse-ab/workflow/blob/main/docs/discussion-workflow-bots-and-client-setup.md): code, then LLM, then bot; hosting, Microsoft-only clients, and bots other than Grok Bot (open discussion)
-- [Personal account migration plan](personal-account-migration.md): move Tales Forge and Workflow off Fredrik's personal accounts (GitHub, Fly, billing, secrets)
 - [Call types: Elixir function, Jev, or LLM](call-types.md): which call type to use for each piece of work, and the target turn pipeline (draft)
 - [Player UI directions (2026-10-16)](ui-suggestions/2026-10-16-player-ui-directions/README.md): three UI concepts (run of the mill, pen and paper, living manuscript), creation and gameplay screens in light and dark, with the persona and research reasoning behind each (concept mockups, no decision)
 - [Plan: porting character creation from the old app](character-creation-port.md): how the old app's creation works and a proposed port to the Elixir app (draft)
-- [Setting up Resend (email)](resend-setup.md)
-- [Adding API keys and secrets to Fly](fly-secrets.md)
-- [Pricing decision draft: a pool of play time](pricing-time-pool.md): bill GM processing time only, first character free, rough cost per turn and per commute (draft)
 - [Character creation: persona preferences (hybrid ideas)](character-creation-persona-prefs.md): Hawk/Paul/Lotta/Lars/Ronny on Idea 1 vs Idea 2 (research; complements port plan PR #15)
 
 Worlds and adventure packs (Merovingia, Penny Dreadful, Tin Valley, …) copied from the game repos: [worlds/README.md](worlds/README.md)

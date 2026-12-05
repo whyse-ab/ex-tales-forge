@@ -96,7 +96,7 @@ This app keeps two tokens for the link to Workflow:
 ## 4. Deploy
 
 Normally you don't run `fly deploy` by hand. A push to `main` that passes CI is classified by
-`.github/workflows/deploy-lanes.yml` (hobby mode, `docs/hobby-mode.md` step 1).
+`.github/workflows/deploy-lanes.yml` (hobby mode, `whyse-ab/team:tales-forge/docs/hobby-mode.md` step 1).
 Playtest is no longer deployed automatically (see [Playtest environment](#playtest-environment)).
 Whether production follows automatically depends on the merge's **deploy lane** (ex-tales-forge
 decision 2026-10-09 "A fast deploy lane for admin work" and 2026-10-11 "Security-bump lane"):
@@ -242,7 +242,7 @@ shared-cpu-1x 512MB, 1GB volume). On 2026-12-02 the playtest app was scaled to 0
 and the database machine `d8d1116b5d1918` was stopped (volume
 `vol_rkgqq5mgolg3ody4` kept). The dump is at
 `/workspace/bobby/backups/tales_forge_playtest-2026-12-02.dump`. Details and how
-to start them again: [infrastructure, Board and playtest stops](https://github.com/whyse-ab/ex-tales-forge/blob/main/docs/infrastructure.md#board-and-playtest-stops).
+to start them again: infrastructure, Board and playtest stops.
 Config: `fly.playtest.toml` (same as `fly.toml`
 apart from app name, `PHX_HOST`, memory and `swap_size_mb = 512`: at 512MB without swap the BEAM
 is OOM-killed during boot).

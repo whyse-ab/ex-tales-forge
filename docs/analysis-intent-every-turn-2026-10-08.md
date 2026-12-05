@@ -129,4 +129,4 @@ On − off for the median of last submission → reply: +0.8 s (bootstrap 95% CI
 | 09:25 | Flag removed (`System.delete_env`) |
 | 09:27 | Playtest **v65** = `main` `ccd5379` via the "Deploy to playtest" workflow (workflow_dispatch). Playtest matches main again; the flag is unset |
 
-Production was not touched. No Fly secrets changed, so [fly-secrets.md](fly-secrets.md) needs no update. #76 is not merged; Fredrik decides.
+Production was not touched. No Fly secrets changed, so fly-secrets.md needs no update. #76 is not merged; Fredrik decides.

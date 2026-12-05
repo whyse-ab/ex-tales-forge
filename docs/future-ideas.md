@@ -44,14 +44,14 @@ Fits the per-world process: consolidation and drift are pure functions run on wo
 - **Approval:** dragging a card to Building is the founder OK, a step toward every founder holding the approval key.
 - **Builds on:** the existing Collab decision queue in ex-tales-forge (`TalesForge.Collab`, `/admin/decisions`: decisions imported from this repo, with comments, interest and rank in Postgres; exporting decided outcomes back to Markdown is still a TODO). The board would extend that into an idea-to-done flow, not start from scratch.
 - **When:** after the `/team` page is live; needs a design note and Fredrik's OK before any code.
-- **Related:** [team page brief](team-page/content.md#6-how-well-work-together-one-shared-board), [design: decision queue and docs](design-decision-queue-and-docs.md).
+- **Related:** team page brief, [design: decision queue and docs](design-decision-queue-and-docs.md).
 
 ## Presence on /team
 
 - **From:** Fredrik, 2026-10-10.
 - **Idea:** show who's online on `/team` with Phoenix Presence — founders and bots — and what each is doing right now (e.g. Bobby on a PR, Gentry probing, Case reviewing).
 - **When:** after the `/team` page is live; needs a design note and Fredrik's OK before any code.
-- **Related:** [Founder kanban on /team](#founder-kanban-on-team), [team page brief](team-page/content.md).
+- **Related:** [Founder kanban on /team](#founder-kanban-on-team), team page brief.
 
 ## Team chat with mentions
 

@@ -134,20 +134,22 @@ config :ex_tales_forge, TalesForge.Costs,
       env: :production,
       amount: {:usd_per_month, 6.00},
       source:
-        "~$6/month, shared-cpu-1x 1 GB (docs/infrastructure.md). docs/environments.md's " <>
+        "~$6/month, shared-cpu-1x 1 GB (whyse-ab/team:tales-forge/docs/infrastructure.md). docs/environments.md's " <>
           "~$14 production total implies ~$7.10 (1 GB machine $6.95 + $0.15 volume)"
     },
     %{
       name: "Fly app tales-forge-playtest",
       env: :playtest,
       amount: {:usd_per_month, 3.84},
-      source: "shared-cpu-1x 512 MB, always on (docs/environments.md, docs/infrastructure.md)"
+      source:
+        "shared-cpu-1x 512 MB, always on (docs/environments.md, whyse-ab/team:tales-forge/docs/infrastructure.md)"
     },
     %{
       name: "Fly Postgres tales-forge-playtest-db",
       env: :playtest,
       amount: {:usd_per_month, 3.99},
-      source: "$3.84 machine + $0.15 1 GB volume (docs/environments.md, docs/infrastructure.md)"
+      source:
+        "$3.84 machine + $0.15 1 GB volume (docs/environments.md, whyse-ab/team:tales-forge/docs/infrastructure.md)"
     },
     %{
       name: "PR preview apps",
@@ -159,7 +161,8 @@ config :ex_tales_forge, TalesForge.Costs,
       name: "Resend",
       env: :shared,
       amount: {:usd_per_month, 0.0},
-      source: "Not set up yet; free tier when it starts (docs/infrastructure.md)"
+      source:
+        "Not set up yet; free tier when it starts (whyse-ab/team:tales-forge/docs/infrastructure.md)"
     },
     %{
       name: "GitHub whyse-ab (Team)",

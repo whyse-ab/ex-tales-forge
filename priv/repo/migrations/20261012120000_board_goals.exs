@@ -4,7 +4,7 @@ defmodule TalesForge.Repo.Migrations.BoardGoals do
   "Goals"). Add only: a goals table, one vote per founder per goal (a -1 has a
   reason), a nullable `goal_id` on each card, then the seed.
 
-  The seed is idempotent. It adds the six goals of `docs/roadmap-2027.md`
+  The seed is idempotent. It adds the six goals of `whyse-ab/team:tales-forge/docs/roadmap-2027.md`
   (G2 to G7) by `key` (ON CONFLICT DO NOTHING) and sets the goal of the cards
   in the goals draft (2026-10-12). A card matches by id, else by its exact
   title. A card that has a goal already keeps it.

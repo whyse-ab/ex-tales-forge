@@ -71,7 +71,7 @@ It ran inside `BEGIN TRANSACTION READ ONLY … ROLLBACK` on
 
 | Session (playtest) | Lines | What it was |
 | --- | --- | --- |
-| `3705591b` | 10 | The 38-input GameCharacter 10e script ("after" run, [transcript](../playtests/2026-10-18-10e-after/transcript.md)) |
+| `3705591b` | 10 | The 38-input GameCharacter 10e script ("after" run, transcript) |
 | `6d938a30` | 7 | The offer and quote retest (short answers: "Yes.", "No, thank you.") |
 | `253e26a5` | 3 | Trade retest at the inn |
 | `3a27fdde`, `464229eb`, `643b8031`, `9a971f8d` | 1 each | Short QA runs at the inn |

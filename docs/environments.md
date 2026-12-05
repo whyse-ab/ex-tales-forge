@@ -5,7 +5,7 @@ updated: 2026-12-02
 
 # Environments and how changes reach production
 
-Status 2026-12-02: **production** is live. **Playtest** is stopped (2026-12-02: app scaled to 0, database machine stopped, volume kept; dump at `/workspace/bobby/backups/tales_forge_playtest-2026-12-02.dump`). A merge to `main` does not deploy it (hobby mode, `docs/hobby-mode.md` step 1; `playtest.yml` is started only by hand). **Production** for a normal merge ships by itself after green CI (Fredrik, 2026-12-02: "my merge is the approval"): through `production-security`, then a production smoke check, then a rollback on failure. A merge that adds or removes a package or uses a git or other non-hex ref still waits for Fredrik to start the deploy. Admin-only merges go straight to production ([decision 2026-10-09](decisions.md#2026-10-09-a-fast-deploy-lane-for-admin-work), [#107](https://github.com/whyse-ab/ex-tales-forge/pull/107), merged; see [Deploy lanes](#deploy-lanes-admin-work-goes-straight-to-production)). Lock-only bumps that fix a published advisory take the security lane ([decision 2026-10-11](decisions.md#2026-10-11-security-bump-lane); see [Security lane](#security-lane-advisory-fixes-ship-without-a-founder-ok)). PR previews are decided but not built yet.
+Status 2026-12-02: **production** is live. **Playtest** is stopped (2026-12-02: app scaled to 0, database machine stopped, volume kept; dump at `/workspace/bobby/backups/tales_forge_playtest-2026-12-02.dump`). A merge to `main` does not deploy it (hobby mode, `whyse-ab/team:tales-forge/docs/hobby-mode.md` step 1; `playtest.yml` is started only by hand). **Production** for a normal merge ships by itself after green CI (Fredrik, 2026-12-02: "my merge is the approval"): through `production-security`, then a production smoke check, then a rollback on failure. A merge that adds or removes a package or uses a git or other non-hex ref still waits for Fredrik to start the deploy. Admin-only merges go straight to production ([decision 2026-10-09](decisions.md#2026-10-09-a-fast-deploy-lane-for-admin-work), [#107](https://github.com/whyse-ab/ex-tales-forge/pull/107), merged; see [Deploy lanes](#deploy-lanes-admin-work-goes-straight-to-production)). Lock-only bumps that fix a published advisory take the security lane ([decision 2026-10-11](decisions.md#2026-10-11-security-bump-lane); see [Security lane](#security-lane-advisory-fixes-ship-without-a-founder-ok)). PR previews are decided but not built yet.
 
 ## Branches
 
@@ -31,7 +31,7 @@ Region is `arn` (Stockholm) for all three. The `tales-forge.ai` domain stays on 
 
 ## How a change gets to production
 
-Hobby mode, 2026-11-23 (`docs/hobby-mode.md`): production is the live environment. Playtest is no longer deployed automatically.
+Hobby mode, 2026-11-23 (`whyse-ab/team:tales-forge/docs/hobby-mode.md`): production is the live environment. Playtest is no longer deployed automatically.
 
 1. Push a branch and open a PR. GitHub Actions runs the two required jobs: **`Test`** (compile with warnings as errors, format check, Credo strict, the code health ratchet `mix health.check`, tests with coverage, the docs build and `mix hex.audit`) and **`Dialyzer`**.
 2. Later (not built yet), a preview app also starts for the PR, with its link posted on the PR.
@@ -60,7 +60,7 @@ Decision 2026-10-09 ([decision log](decisions.md#2026-10-09-a-fast-deploy-lane-f
 | **Security fix** | A fix for a high or critical dependency advisory with an OSV id, label `security-fix` (merged off-hours; [Off-hours security fixes](#off-hours-security-fixes)) | Manual only | Automatic after CI, at any hour, through `production-security`; guard, production smoke, rollback on failure |
 | **Normal** | Anything else: game engine code (`Game.*`, intent, world, NPCs, rules, packs), shared code (sign-in and the signed-out `/internal/*` endpoints, Repo and migrations, config, `AICalls`, `mix.exs`/deps, the router, shared CSS/JS, CI), docs, unknown files, a mixed merge | Manual only | Fredrik's merge is the approval (2026-12-02): automatic after green CI through `production-security`, then the production smoke check (`/health`, the sign-in page, a LiveView mount) and a rollback to `deployed/production-previous` on failure. The guards of the admin lane apply (tip of `main`, production unchanged since the lane was picked), plus the package guard and "something to ship" ([below](#normal-lane-a-merge-ships-by-itself)); a merge held back is started by hand (step 7, `production` reviewer gate) |
 
-- **The admin list** (one place, `.github/deploy-lanes.txt`): the costs page (`Costs`, `Costs.*`, `CostsLive`; not the signed-out `GET /internal/costs` controller), the playtest admin pages (`PlaytestLive`, `Playtest.Summary`, `Playtest.CharacterChanges` and its components, `priv/playtest/summary/`; not the persona runner, scorers or personas), and the founders' pages (`TeamPage`, `TeamLive`, `TeamPresentationLive`, the live PR feed `PrFeed` and `TeamPrFeedLive`, the `team_*` components, `team_hooks.js`, `priv/team/`, `priv/static/images/team/`), each with its tests.
+- **The admin list** (one place, `.github/deploy-lanes.txt`): the costs page (`Costs`, `Costs.*`, `CostsLive`; not the signed-out `GET /internal/costs` controller), the playtest admin pages (`PlaytestLive`, `Playtest.Summary`, `Playtest.CharacterChanges` and its components, `priv/playtest/summary/`; not the persona runner, scorers or personas), and the founders' pages (`TeamPage`, `TeamLive`, `TeamPresentationLive`, the live PR feed `PrFeed` and `TeamPrFeedLive`, the `team_*` components, `team_hooks.js`, `priv/team/`), each with its tests.
 - **How the lane is picked:** after a green CI run on `main`, "Deploy lanes" diffs the merge against its parent and against the tag **`deployed/production`** (the commit production runs; every production deploy moves it). Both must be admin-only. So an admin merge never carries an earlier game merge that still waits for a founder's Approve. With no tag yet, or a rollback, the lane is normal. The lane and the files that decided it are in the run summary.
 - **The admin lane's production deploy** is the "Deploy to production" workflow called from deploy-lanes.yml: the same "Verify commit" job (sha on `main`, `Test` and `Dialyzer` green), then, one deploy at a time, it deploys only if the commit is **still the tip of `main`** and production hasn't moved since the lane was picked. Otherwise it skips with a notice.
 - **Boundary:** game code, and shared code other than the router and the application, must never depend on admin modules. CI's `Test` job checks it (`mix deploy.check_boundaries`).
@@ -69,7 +69,7 @@ Decision 2026-10-09 ([decision log](decisions.md#2026-10-09-a-fast-deploy-lane-f
 
 ## Normal lane: a merge ships by itself
 
-Fredrik, 2026-12-02 ([plan](plans/2026-12-02-solo-build-process.md)): "Yes, my merge is the approval. Ship game PRs automatically after the smoke check." Option chosen: send the normal lane through the existing **`production-security`** environment (no reviewer, `main` only), not remove the `production` reviewer. Nothing in GitHub's environment settings changed, and `production` still gates deploys started by hand and the admin lane. The `production-security` use is on purpose (comment in `deploy-lanes.yml`).
+Fredrik, 2026-12-02 (plan): "Yes, my merge is the approval. Ship game PRs automatically after the smoke check." Option chosen: send the normal lane through the existing **`production-security`** environment (no reviewer, `main` only), not remove the `production` reviewer. Nothing in GitHub's environment settings changed, and `production` still gates deploys started by hand and the admin lane. The `production-security` use is on purpose (comment in `deploy-lanes.yml`).
 
 The flow, after every green CI run on `main` (`deploy-lanes.yml`, lane `normal`):
 
@@ -140,7 +140,7 @@ Total new cost stays under $15/month in every option. Sources: [Fly pricing](htt
 
 The admin costs page (`/admin/costs`, ex-tales-forge PR #28) shows these fixed costs next to actual AI spend for both environments. Its figures come from one config block, `config :ex_tales_forge, TalesForge.Costs` in ex-tales-forge's `config/config.exs` (USD per month or SEK per year); update it when the numbers here change. Domain and other hosting figures (SEK/year, from Fredrik 2026-10-06) are also in that block.
 
-Why always on: production runs always on because waking from sleep failed there. The 256 MB database stalled under load in production. Our Fly Postgres type is no longer maintained by Fly, and its sleep mode only kicks in once the app has stopped and closed its connections. So playtest's app and database never slept either, until they were stopped on 2026-12-02 ([infrastructure](infrastructure.md#board-and-playtest-stops)).
+Why always on: production runs always on because waking from sleep failed there. The 256 MB database stalled under load in production. Our Fly Postgres type is no longer maintained by Fly, and its sleep mode only kicks in once the app has stopped and closed its connections. So playtest's app and database never slept either, until they were stopped on 2026-12-02 (infrastructure).
 
 Memory: at 512 MB with no swap, the playtest app was killed for running out of memory during boot. With 512 MB of swap it boots in about 25 s and runs with roughly 165 MB swapped out. If it feels slow, moving to 1 GB adds about $3/month.
 
@@ -148,9 +148,9 @@ Memory: at 512 MB with no swap, the playtest app was killed for running out of m
 
 Values live in Fly secrets or GitHub Actions secrets, never in the repos.
 
-**Production** (Fly app `tales-forge`): `DATABASE_URL`, `SECRET_KEY_BASE`, `PHX_HOST`, `ADMIN_EMAILS`, `ADMIN_GITHUB_TEAM`, `GITHUB_DOCS_TOKEN`, `GITHUB_OAUTH_CLIENT_ID`, `GITHUB_OAUTH_CLIENT_SECRET`, `XAI_API_KEY`; later `MAIL_ADAPTER`, `RESEND_API_KEY`, `ADMIN_MAIL_FROM`. See [fly-secrets.md](fly-secrets.md).
+**Production** (Fly app `tales-forge`): `DATABASE_URL`, `SECRET_KEY_BASE`, `PHX_HOST`, `ADMIN_EMAILS`, `ADMIN_GITHUB_TEAM`, `GITHUB_DOCS_TOKEN`, `GITHUB_OAUTH_CLIENT_ID`, `GITHUB_OAUTH_CLIENT_SECRET`, `XAI_API_KEY`; later `MAIL_ADAPTER`, `RESEND_API_KEY`, `ADMIN_MAIL_FROM`. See fly-secrets.md.
 GitHub environment secret (on `production` and `production-security`): `FLY_API_TOKEN`, a deploy token that only works on `tales-forge`.
-GitHub Actions secrets for the security lane (not set yet, [#171](https://github.com/whyse-ab/ex-tales-forge/pull/171)): `SECURITY_BOT_APP_ID` and `SECURITY_BOT_APP_PRIVATE_KEY` (or `SECURITY_BOT_TOKEN`), and the optional `SECURITY_LANE_WEBHOOK_URL` and `SECURITY_LANE_WEBHOOK_KEY`. See [fly-secrets.md](fly-secrets.md#github-actions-secrets-for-the-security-lane).
+GitHub Actions secrets for the security lane (not set yet, [#171](https://github.com/whyse-ab/ex-tales-forge/pull/171)): `SECURITY_BOT_APP_ID` and `SECURITY_BOT_APP_PRIVATE_KEY` (or `SECURITY_BOT_TOKEN`), and the optional `SECURITY_LANE_WEBHOOK_URL` and `SECURITY_LANE_WEBHOOK_KEY`. See fly-secrets.md.
 
 **Playtest** (Fly app `tales-forge-playtest`, live). All values are its own, never copied from production, except the read-only `GITHUB_DOCS_TOKEN`:
 

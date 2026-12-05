@@ -123,6 +123,6 @@ I propose that at the October 2026 kickoff we decide together:
 
 1. **Commit to `ex-tales-forge` as the platform for 2027**, with the old app kept live (bug fixes only) until parity.
 2. **Start with the foundations:** CI gates, a real Fly deploy, the eval harness design and a critical review of the process/supervision design. Nobody is assigned. Whoever wants to take a piece picks it up. tsjokvist, you know better than any of us what fails first in real-time systems under load. If any of this interests you, your eyes on it would be hugely valuable, in whatever form suits you.
-3. **Go/no-go checkpoint at the end of December 2026** (see [`roadmap-2027.md`](roadmap-2027.md)). If the core loop isn't at parity and meeting ≤ 3 s p95 in self-play, we stop and reassess, including going back to the old stack.
+3. **Go/no-go checkpoint at the end of December 2026** (see `roadmap-2027.md`). If the core loop isn't at parity and meeting ≤ 3 s p95 in self-play, we stop and reassess, including going back to the old stack.
 
 I'd rather hear the strongest objections now than in December. tsjokvist especially, since you built the app that got us this far: what would make you say no?

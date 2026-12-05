@@ -1,6 +1,6 @@
 # After a green CI run for a push to main, pick the merge's DEPLOY LANE and
 # send admin and security merges straight to production (hobby mode,
-# docs/hobby-mode.md step 1). Playtest is no longer deployed automatically;
+# whyse-ab/team:tales-forge/docs/hobby-mode.md step 1). Playtest is no longer deployed automatically;
 # a manual playtest deploy remains in playtest.yml until those machines are
 # stopped.
 #

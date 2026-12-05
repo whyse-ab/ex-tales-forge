@@ -10,11 +10,11 @@ status: draft
 
 ## Purpose
 
-This is the inner loop from the [roadmap](roadmap-2027.md) (§2) in practice: how persona bots play Tales Forge in the playtest environment, how we score their sessions, and how the findings turn into fixes, founder decisions and new features.
+This is the inner loop from the roadmap (§2) in practice: how persona bots play Tales Forge in the playtest environment, how we score their sessions, and how the findings turn into fixes, founder decisions and new features.
 
 The founders stay product owners. Bots play, record, score, group and fix clear bugs. Anything that needs judgement goes to the [decision queue](design-decision-queue-and-docs.md), and the founders pick the order of features.
 
-It also gives us **cost per session** from self-play, measured on the playtest key from November, which [pricing](roadmap-2027.md) depends on.
+It also gives us **cost per session** from self-play, measured on the playtest key from November, which pricing depends on.
 
 **Biggest risk: judge calibration.** If the judge bot's scores don't match what the founders (and later real players) feel, every step after scoring optimises the wrong thing. See step 5 and the open decisions.
 
@@ -256,7 +256,7 @@ creation:
 
 - Does character creation happen with the GM in conversation, through a form, or a mix (a form with the GM helping)? Paul and Lotta may want something different here from Lars.
 - Is it scored on its own, or as the first part of a normal session? Does it count against the $1.00 session cap, and how are its `ai_calls` told apart from play, given that they link to a session and a turn number today?
-- Which world comes first: Merovingia, which has the richest race, archetype and naming data but no point buy, or Tin Valley, the starter ([D-008](decision-queue/d-008-tin-valley-starter.md)) that the app can load?
+- Which world comes first: Merovingia, which has the richest race, archetype and naming data but no point buy, or Tin Valley, the starter (D-008) that the app can load?
 - What is a good target time and turn count for a finished character, and is it the same for every persona?
 - Does a pre-made character stay available for players who want to start right away?
 - After a death, does the player go through the same creation again, or a shorter one?
