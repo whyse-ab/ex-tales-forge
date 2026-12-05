@@ -43,21 +43,21 @@ PROBE = """
   };
   const visible = (n) => { const r = n.getBoundingClientRect(); const s = getComputedStyle(n);
     return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none'; };
-  const gm = [...document.querySelectorAll('[data-ms-role="gm"]')];
-  const lastGm = gm.length ? gm[gm.length - 1].querySelector(':scope > div').textContent.trim() : null;
+  const gm = [...document.querySelectorAll('[data-turn="gm"]')];
+  const lastGm = gm.length ? gm[gm.length - 1].querySelector('.ms-turn-text').textContent.trim() : null;
   let shown = 0;
   if (lastGm) {
     const probe = lastGm.slice(0, 40);
-    for (const n of document.querySelectorAll('[data-ms-role="gm"] > div, .ms-creation-latest-line'))
+    for (const n of document.querySelectorAll('[data-turn="gm"] .ms-turn-text, .ms-creation-latest-line'))
       if (visible(n) && n.innerText.includes(probe)) shown++;
   }
-  const cap = gm.length ? getComputedStyle(gm[gm.length - 1].querySelector(':scope > div'), '::first-letter').fontSize : null;
+  const shell = document.querySelector('.play-shell');
   const scrollers = [...document.querySelectorAll('*')].filter(n => {
     const s = getComputedStyle(n).overflowY; return (s === 'auto' || s === 'scroll') && n.scrollHeight > n.clientHeight + 1
       && !n.classList.contains('ms-creation-latest'); }).map(n => n.id || n.className.split(' ')[0]);
   const foot = el('creation-foot');
   const fr = foot ? foot.getBoundingClientRect() : null;
-  const kids = foot ? [...foot.querySelectorAll('#creation-latest, #creation-line, #creation-write, #creation-begin, #creation-begin-note')] : [];
+  const kids = foot ? [...foot.querySelectorAll('#creation-latest, #creation-line, #creation-write, #creation-begin')] : [];
   const overlaps = [];
   for (let i = 0; i < kids.length; i++) for (let j = i + 1; j < kids.length; j++) {
     const a = kids[i].getBoundingClientRect(), b = kids[j].getBoundingClientRect();
@@ -67,14 +67,17 @@ PROBE = """
   const line = el('creation-line');
   return {
     write: hit('creation-write'), begin: hit('creation-begin'), input: hit('creation-line'),
-    gm_line_shown: shown, drop_cap: cap, scrollers, overlaps,
+    gm_line_shown: shown, scrollers, overlaps,
+    room_bg: shell && getComputedStyle(shell).backgroundColor,
+    line_font_px: line && parseFloat(getComputedStyle(line).fontSize),
+    needed: (el('creation-needed') || {}).innerText,
     foot_bottom: fr && Math.round(fr.bottom), viewport_h: innerHeight, vv_h: visualViewport.height,
     foot_bg: foot && getComputedStyle(foot).backgroundColor,
     line_value: line && line.value, line_disabled: line && line.disabled,
     write_disabled: !!el('creation-write') && (el('creation-write').disabled || !!el('creation-write').closest('[inert]')),
     begin_text: el('creation-begin') && el('creation-begin').innerText,
     status: (el('creation-latest') || {}).innerText,
-    turns: [...document.querySelectorAll('[data-ms-role]')].map(n => n.dataset.msRole + ':' + n.innerText.replace(/\\s+/g, ' ').slice(0, 60)),
+    turns: [...document.querySelectorAll('[data-turn]')].map(n => n.dataset.turn + ':' + n.innerText.replace(/\\s+/g, ' ').slice(0, 60)),
   };
 }
 """
@@ -88,7 +91,7 @@ def shot(page, name):
     page.screenshot(path=path)
     report.setdefault("shots", []).append(path)
 
-GM_COUNT = "document.querySelectorAll('[data-ms-role=\"gm\"]').length"
+GM_COUNT = "document.querySelectorAll('[data-turn=\"gm\"]').length"
 
 def wait_gm(page, before):
     page.wait_for_function(f"{GM_COUNT} > {before} && !document.getElementById('creation-thinking')", timeout=15000)
@@ -243,7 +246,7 @@ UNSAVED = """
     flash_visible: !!fs && fs.visibility !== 'hidden' && fs.display !== 'none',
     generic_flash: document.body.innerText.includes('so the page shows the latest.') && !document.body.innerText.includes('Not saved'),
     thinking: !!document.getElementById('creation-thinking'),
-    turns: [...document.querySelectorAll('[data-ms-role="player"]')].map(n => n.innerText.replace(/\\s+/g, ' ').trim()),
+    turns: [...document.querySelectorAll('[data-turn="player"]')].map(n => n.innerText.replace(/\\s+/g, ' ').trim()),
   };
 }
 """
@@ -294,58 +297,76 @@ def unsaved(p, browser, device, name):
     check(f"{name} sends once the other window stops", TYPED in " ".join(r["turns"]) and r["line_value"] == "", r)
     ctx.close()
 
-CHIPS = """
+PICKS = """
 () => {
   const q = (s) => [...document.querySelectorAll(s)];
-  const heights = q('.ms-part .ms-chip').map(b => Math.round(b.getBoundingClientRect().height));
+  const shown = (n) => n.offsetParent !== null;
+  const heights = q('.ms-word, .ms-row').filter(shown).map(b => Math.round(b.getBoundingClientRect().height));
   const struck = q('.ms-part-struck').map(n => ({id: n.id, text: n.innerText.trim(),
     line: getComputedStyle(n.querySelector('s')).textDecorationLine}));
+  const checked = (k) => { const n = document.querySelector(`#part-${k} [role=radio][aria-checked=true] .ms-word-text, #part-${k} [role=radio][aria-checked=true] .ms-row-name`); return n && n.innerText.trim(); };
+  const fold = document.getElementById('part-origin-fold');
   return {
-    people: q('#part-people .ms-chip').length, class: q('#part-class .ms-chip').length,
-    origin: q('#part-origin .ms-chip').length, min_height: heights.length ? Math.min(...heights) : null,
-    struck, origin_value: (document.getElementById('part-origin-value') || {}).innerText,
+    people: q('#part-people [role=radio]').length, class: q('#part-class [role=radio]').filter(shown).length,
+    origin: q('#part-origin [role=radio]').filter(shown).length, min_height: heights.length ? Math.min(...heights) : null,
+    chips: q('.ms-chip').length, struck, people_value: checked('people'), class_value: checked('class'),
+    origin_value: checked('origin'), origin_folded: !!fold && !fold.hidden,
+    focus: document.activeElement && document.activeElement.id,
     page_w: document.documentElement.scrollWidth,
   };
 }
 """
 
 def tap(page, sel):
-    # Into the middle of the page, clear of the pinned foot.
+    # Into the middle of the page, clear of the sticky dock.
     page.evaluate(f"document.querySelector('{sel}').scrollIntoView({{block: 'center'}})")
     time.sleep(0.2)
     page.click(sel)
 
-def chips(p, browser, device, name):
-    # Slice 7 item 7: canon chips set the people, calling and past; item 6: a
-    # blank save clears a part, and the old value is struck through until the
-    # GM's next line.
+def pickers(p, browser, device, name):
+    # Reskin PR 1: sex and people are words, calling and past ruled rows that
+    # fold to the chosen row; no pill chips. The arrow keys move between the
+    # radios; a pick made with the keyboard folds the list and keeps the focus
+    # on the folded row. A changed pick is struck through until the GM's next line.
     ctx, page = start(p, browser, device)
     wait_gm(page, say(page, "Hello there."))
     page.evaluate("document.getElementById('part-people').scrollIntoView({block: 'start'})")
     time.sleep(0.3)
-    r = page.evaluate(CHIPS); report[f"{name}-chips"] = r; shot(page, f"{name}-chips")
-    check(f"{name} chips", [r["people"], r["class"], r["origin"]] == [6, 7, 12], r)
-    check(f"{name} 44px chips", (r["min_height"] or 0) >= 44, r["min_height"])
-    check(f"{name} chips no sideways scroll", r["page_w"] <= page.viewport_size["width"], r["page_w"])
-    tap(page, "#part-people-chip-dwarf")
-    page.wait_for_function("document.getElementById('part-people-value').innerText.includes('Dwarf')", timeout=5000)
-    tap(page, "#part-class-chip-none")
-    page.wait_for_selector("#part-origin-chip-miner")
-    tap(page, "#part-origin-chip-miner")
-    page.wait_for_function("document.getElementById('part-origin-value').innerText.includes('Miner')", timeout=5000)
-    tap(page, "#part-origin-change")
-    page.select_option("#part-origin-form select", "")
-    tap(page, "#part-origin-form button[type=submit]")
-    page.wait_for_selector("#part-origin-struck", timeout=5000)
+    r = page.evaluate(PICKS); report[f"{name}-picks"] = r; shot(page, f"{name}-picks")
+    check(f"{name} pickers", [r["people"], r["class"], r["origin"], r["chips"]] == [5, 7, 15, 0], r)
+    check(f"{name} 44px pickers", (r["min_height"] or 0) >= 44, r["min_height"])
+    check(f"{name} pickers no sideways scroll", r["page_w"] <= page.viewport_size["width"], r["page_w"])
+    page.focus("#part-people-pick-human")
+    page.keyboard.press("ArrowRight")
+    r = page.evaluate(PICKS)
+    check(f"{name} ArrowRight moves to the next word", r["focus"] == "part-people-pick-dwarf", r["focus"])
+    page.keyboard.press("Enter")
+    page.wait_for_function("document.querySelector('#part-people-pick-dwarf').getAttribute('aria-checked') === 'true'", timeout=5000)
+    tap(page, "#part-class-pick-none")
+    page.wait_for_selector("#part-class-fold:not([hidden])", timeout=5000)
+    page.focus("#part-origin-pick-barkeep")
+    page.keyboard.press("End")
+    page.keyboard.press("Enter")
+    page.wait_for_selector("#part-origin-fold:not([hidden])", timeout=5000)
+    time.sleep(0.3)
+    r = page.evaluate(PICKS); report[f"{name}-picked"] = r
+    check(f"{name} picks set", [r["people_value"], r["class_value"]] == ["Dwarf", "No calling"] and r["origin_folded"], r)
+    check(f"{name} focus kept on the folded row", r["focus"] == "part-origin-fold", r["focus"])
     page.evaluate("document.getElementById('part-people').scrollIntoView({block: 'start'})")
     time.sleep(0.3)
-    r = page.evaluate(CHIPS); report[f"{name}-struck"] = r; shot(page, f"{name}-struck")
-    check(f"{name} chips gone once set", [r["people"], r["class"]] == [0, 0], r)
-    check(f"{name} cleared past", "Not yet set" in (r["origin_value"] or "") and r["origin"] == 12, r)
+    shot(page, f"{name}-picked")
+    tap(page, "#part-origin-fold")
+    page.wait_for_selector("#part-origin-group:not([hidden])", timeout=5000)
+    tap(page, "#part-origin-pick-miner")
+    page.wait_for_selector("#part-origin-struck", timeout=5000)
+    page.evaluate("document.getElementById('part-class').scrollIntoView({block: 'start'})")
+    time.sleep(0.3)
+    r = page.evaluate(PICKS); report[f"{name}-struck"] = r; shot(page, f"{name}-struck")
+    check(f"{name} changed past", r["origin_value"] == "Miner" and r["origin_folded"], r)
     # The text holds a screen-reader "Was:" before the value.
-    check(f"{name} struck through", [(x["id"], x["text"].endswith("Miner"), x["line"]) for x in r["struck"]] == [("part-origin-struck", True, "line-through")], r["struck"])
+    check(f"{name} struck through", [(x["id"], x["line"]) for x in r["struck"]] == [("part-origin-struck", "line-through")], r["struck"])
     wait_gm(page, say(page, "I hum while I work."))
-    r = page.evaluate(CHIPS); report[f"{name}-after-gm"] = r
+    r = page.evaluate(PICKS); report[f"{name}-after-gm"] = r
     check(f"{name} struck until the GM's next line", r["struck"] == [], r["struck"])
     ctx.close()
 
@@ -375,9 +396,10 @@ SEX = """
   const box = (n) => { const r = n.getBoundingClientRect(); return {text: n.innerText.trim(), h: Math.round(r.height), w: Math.round(r.width)}; };
   const begin = q('#creation-begin');
   return {
-    chips: [...document.querySelectorAll('#part-sex .ms-chip')].map(box),
-    note: (q('#creation-begin-note') || {}).innerText, disabled: begin.disabled,
-    value: (q('#part-sex-value') || {}).innerText, heading: (q('#part-carry .ms-part-label') || {}).innerText,
+    words: [...document.querySelectorAll('#part-sex [role=radio]')].map(n => ({...box(n), text: n.querySelector('.ms-word-text').innerText.trim()})),
+    note: (q('#creation-begin-note') || {}).innerText, needed: (q('#creation-needed') || {}).innerText,
+    begin: !!begin, disabled: begin && begin.disabled,
+    value: (q('#part-sex [aria-checked=true] .ms-word-text') || {}).innerText, heading: (q('#part-carry .ms-part-label') || {}).innerText,
     page_w: document.documentElement.scrollWidth,
   };
 }
@@ -385,28 +407,48 @@ SEX = """
 
 def ready(p, browser, device, name=None):
     # A page whose tale can begin: a name (the GM), a people, calling and past
-    # (the line), and a sex (a chip: this line says none). With a `name`, the
-    # sex chips and the Begin hint are checked and shot before the tap.
+    # (the line), and a sex (a word: this line says none). With a `name`, the
+    # sex words and the checklist are checked and shot before the tap.
     ctx, page = start(p, browser, device)
     wait_gm(page, say(page, "Hello there."))
     wait_gm(page, say(page, "I am Kit Vale, a human thief, once a miner."))
-    page.wait_for_function("document.getElementById('creation-begin-note').innerText.includes('Male or Female')", timeout=5000)
+    page.wait_for_selector('#creation-needed a[href="#part-sex"]', timeout=5000)
     page.evaluate("document.getElementById('part-sex').scrollIntoView({block: 'center'})")
     time.sleep(0.4)
     if name:
         r = page.evaluate(SEX); report[f"{name}-sex-needed"] = r; shot(page, f"{name}-sex-needed")
-        check(f"{name} sex chips are Male and Female", [c["text"] for c in r["chips"]] == ["Male", "Female"], r["chips"])
-        check(f"{name} sex chips 44px", all(c["h"] >= 44 for c in r["chips"]), r["chips"])
-        check(f"{name} Begin is disabled and the hint points at the chips", r["disabled"] and "Choose Male or Female under Sex." in (r["note"] or "") and "a sex" in r["note"], r["note"])
+        check(f"{name} sex words are Male and Female", [c["text"] for c in r["words"]] == ["Male", "Female"], r["words"])
+        check(f"{name} sex words 44px", all(c["h"] >= 44 for c in r["words"]), r["words"])
+        check(f"{name} no Begin yet; the checklist names the sex", not r["begin"] and "a sex" in (r["needed"] or ""), r)
         check(f"{name} sex heading is Bearing while unset", r["heading"] == "Bearing", r["heading"])
-    tap(page, '#part-sex .ms-chip[phx-value-text="male"]')
-    page.wait_for_function("!document.getElementById('creation-begin').disabled", timeout=5000)
+        page.evaluate("document.getElementById('creation-checklist').scrollIntoView({block: 'center'})")
+        time.sleep(0.3)
+        shot(page, f"{name}-checklist")
+        page.evaluate("document.getElementById('part-sex').scrollIntoView({block: 'center'})")
+        time.sleep(0.3)
+    tap(page, "#part-sex-pick-male")
+    page.wait_for_selector("#creation-begin:not([disabled])", timeout=5000)
     time.sleep(0.4)
     if name:
         r = page.evaluate(SEX); report[f"{name}-sex-set"] = r; shot(page, f"{name}-sex-set")
-        check(f"{name} sex is Male, its chips gone, heading uses the name", r["value"] == "Male" and r["chips"] == [] and r["heading"] == "How Kit Vale carries himself", r)
+        check(f"{name} sex is Male, heading uses the name", r["value"] == "Male" and len(r["words"]) == 2 and r["heading"] == "How Kit Vale carries himself", r)
         check(f"{name} sex no sideways scroll", r["page_w"] <= page.viewport_size["width"], r["page_w"])
-        check(f"{name} Begin is enabled once the sex is set", not r["disabled"] and "Only this ends it" in (r["note"] or ""), r["note"])
+        check(f"{name} Begin appears once the sex is set", r["begin"] and not r["disabled"] and "Nothing more is needed" in (r["note"] or ""), r["note"])
+        if name == "phone":
+            # The 390x508 keyboard probe, now with Begin in the dock.
+            page.focus("#creation-line")
+            page.set_viewport_size({"width": 390, "height": 844 - 336})
+            page.evaluate("window.__openKeyboard(336)")
+            page.locator("#creation-line").scroll_into_view_if_needed()
+            time.sleep(0.3)
+            k = page.evaluate(PROBE); report["phone-keyboard-ready"] = k; shot(page, "phone-keyboard-ready")
+            check("keyboard ready write", k["write"] == "ok", k["write"])
+            check("keyboard ready input", k["input"] == "ok", k["input"])
+            check("keyboard ready begin", k["begin"] == "ok", k["begin"])
+            check("keyboard ready overlaps", not k["overlaps"], k["overlaps"])
+            page.evaluate("window.__openKeyboard(0)")
+            page.set_viewport_size({"width": 390, "height": 844})
+            time.sleep(0.3)
     return ctx, page
 
 def fill(p, browser, device, name):
@@ -420,8 +462,8 @@ def fill(p, browser, device, name):
     page.wait_for_selector("#creation-begin[aria-busy=true]", timeout=5000)
     r = page.evaluate(FILL); report[f"{name}-fill-busy"] = r; shot(page, f"{name}-fill-busy")
     check(f"{name} busy button is disabled", r["disabled"] and r["busy"] == "true", r)
-    check(f"{name} busy label", r["label"] == "Filling in the blanks…", r["label"])
-    check(f"{name} busy note", "filling in what is still blank" in (r["note"] or ""), r["note"])
+    check(f"{name} busy label", r["label"] == "Writing the rest…", r["label"])
+    check(f"{name} busy note", "The GM is writing the rest" in (r["note"] or ""), r["note"])
     check(f"{name} busy button 44px, not covered", r["height"] >= 44 and r["hit"] == "ok", [r["height"], r["hit"]])
     page.wait_for_function("document.getElementById('creation-begin').getAttribute('aria-busy') === 'false'", timeout=10000)
     page.evaluate("document.getElementById('part-look').scrollIntoView({block: 'center'})")
@@ -466,7 +508,9 @@ with sync_playwright() as p:
     time.sleep(0.4)
     r = page.evaluate(PROBE); report["phone_idle"] = r; shot(page, "phone-idle")
     check("phone_idle write", r["write"] == "ok", r["write"])
-    check("phone_idle begin", r["begin"] == "ok", r["begin"])
+    check("phone_idle no Begin until ready", r["begin"] == "missing", r["begin"])
+    check("phone_idle dark room", r["room_bg"] == "rgb(12, 15, 20)", r["room_bg"])
+    check("phone_idle input at least 16px", (r["line_font_px"] or 0) >= 16, r["line_font_px"])
     check("phone_idle gm once", r["gm_line_shown"] == 1, r["gm_line_shown"])
     check("phone_idle overlaps", not r["overlaps"], r["overlaps"])
     check("phone_idle one scroller", len(r["scrollers"]) <= 1, r["scrollers"])
@@ -499,7 +543,7 @@ with sync_playwright() as p:
     r = page.evaluate(PROBE); report["phone_queued"] = r; shot(page, "phone-queued")
     check("queue accepted", queued, report.get("queue_error"))
     try:
-        page.wait_for_function("[...document.querySelectorAll('[data-ms-role=\"gm\"]')].some(n => n.innerText.includes('Noted, line 3'))", timeout=12000)
+        page.wait_for_function("[...document.querySelectorAll('[data-turn=\"gm\"]')].some(n => n.innerText.includes('Noted, line 3'))", timeout=12000)
         report["queue_processed"] = True
     except Exception:
         report["queue_processed"] = False
@@ -559,7 +603,7 @@ with sync_playwright() as p:
     page.evaluate("window.liveSocket.connect()")
     page.wait_for_selector("[data-phx-main].phx-connected")
     try:
-        page.wait_for_function("[...document.querySelectorAll('[data-ms-role=\"player\"]')].some(n => n.innerText.includes('Pending line.')) && !document.getElementById('creation-thinking') && document.querySelector('[data-ms-role]:last-of-type').dataset.msRole === 'gm'", timeout=15000)
+        page.wait_for_function("[...document.querySelectorAll('[data-turn=\"player\"]')].some(n => n.innerText.includes('Pending line.')) && !document.getElementById('creation-thinking') && document.querySelector('[data-turn]:last-of-type').dataset.turn === 'gm'", timeout=15000)
         report["pending_survived"] = True
     except Exception:
         report["pending_survived"] = False
@@ -568,7 +612,7 @@ with sync_playwright() as p:
     ctx.close()
 
     unsaved(p, browser, phone, "phone-unsaved")
-    chips(p, browser, phone, "phone")
+    pickers(p, browser, phone, "phone")
     fill(p, browser, phone, "phone")
 
     # Laptop, 1280x800.
@@ -577,7 +621,7 @@ with sync_playwright() as p:
     time.sleep(0.4)
     r = page.evaluate(PROBE); report["laptop"] = r; shot(page, "laptop")
     check("laptop write", r["write"] == "ok", r["write"])
-    check("laptop begin", r["begin"] == "ok", r["begin"])
+    check("laptop no Begin until ready", r["begin"] == "missing", r["begin"])
     check("laptop gm once", r["gm_line_shown"] == 1, r["gm_line_shown"])
     check("laptop overlaps", not r["overlaps"], r["overlaps"])
     wait_gm(page, say(page, "I am Kit Vale, a human thief, once a miner."))
@@ -587,7 +631,7 @@ with sync_playwright() as p:
     parked(page, "laptop-parked")
     ctx.close()
     unsaved(p, browser, {"viewport": {"width": 1280, "height": 800}}, "laptop-unsaved")
-    chips(p, browser, {"viewport": {"width": 1280, "height": 800}}, "laptop")
+    pickers(p, browser, {"viewport": {"width": 1280, "height": 800}}, "laptop")
     fill(p, browser, {"viewport": {"width": 1280, "height": 800}}, "laptop")
     browser.close()
 

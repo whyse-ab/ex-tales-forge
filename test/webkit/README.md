@@ -28,8 +28,11 @@ member `tf-tester`. The check prints a JSON report and saves screenshots as
 ## What it checks
 
 - `elementFromPoint` at the centre of Write, Begin and the line box hits that
-  control (nothing covers it), and no two controls in the foot overlap.
-- The latest GM line is shown once; no drop cap on the phone; one scroller.
+  control (nothing covers it), and no two controls in the dock overlap. Begin
+  is absent until a name, sex, people, calling and past are set.
+- The room is dark (`rgb(12, 15, 20)`) whatever the browser prefers, and the
+  line box is at least 16px (no iOS zoom on focus).
+- The latest GM line is shown once; one scroller.
 - Keyboard open: the viewport shrinks to 390x508 and a fake `visualViewport`
   reports a 336px keyboard. Playwright cannot open the iOS soft keyboard, so
   a live check on an iPhone stays the final proof.
@@ -56,17 +59,18 @@ member `tf-tester`. The check prints a JSON report and saves screenshots as
   With the rival gone, Write sends the same words and they land. Phone and
   laptop (`<prefix>-phone-unsaved.png`, `<prefix>-laptop-unsaved.png`).
 
-- Slice 7, items 6–7: the people, calling and past show canon chips (6, 7
-  and 12 in Tin Valley), each at least 44px, with no sideways scroll. Tapping
-  a chip sets the part and its chips go. Clearing the past (the list's "Not
-  set") leaves "Not yet set", brings its chips back and shows "Miner" struck
-  through until the GM's next line (`<prefix>-phone-chips.png`,
-  `<prefix>-phone-struck.png`, and the same for the laptop).
+- Reskin PR 1, the pickers: no pill chips; people are 5 words and the calling
+  and past 7 and 15 ruled rows (Tin Valley), each at least 44px, with no
+  sideways scroll. ArrowRight moves the focus to the next word and Enter picks
+  it; a row picked with End and Enter folds the list and the focus stays on
+  the folded row. "change" opens it again; picking Miner over the earlier past
+  shows the earlier one struck through until the GM's next line
+  (`<prefix>-<phone|laptop>-picks.png`, `-picked.png`, `-struck.png`).
 
 - Slice 7c: the first click of Begin fills the blank text parts. The scripted
   fill (`TalesForge.Webkit.ScriptedFill`, delay `WEBKIT_FILL_DELAY_MS`, default
-  1500) lets the check see the busy, disabled Begin button
-  (`<prefix>-<phone|laptop>-fill-busy.png`), then the look and story
+  1500) lets the check see the busy, disabled Begin button, "Writing the
+  rest…" (`<prefix>-<phone|laptop>-fill-busy.png`), then the look and story
   shown as "GM's suggestion" with the note
   (`<prefix>-<phone|laptop>-fill-parts.png`). While `<cookie-file>.fillfail`
   exists the fill fails with a 503: the blanks stay "Not yet set", the note
@@ -74,11 +78,13 @@ member `tf-tester`. The check prints a JSON report and saves screenshots as
   and the next click begins the tale.
 
 - Sex: the line "I am Kit Vale, a human thief, once a miner." names no sex, so
-  Begin stays disabled and its note says "Choose Male or Female under Sex."
-  The Male and Female chips are at least 44px, with no sideways scroll
+  there is no Begin and the checklist at the end of the page links to "a sex".
+  The Male and Female words are at least 44px, with no sideways scroll
   (`<prefix>-<phone|laptop>-sex-needed.png`). Tapping Male sets the part, the
-  chips go, the heading reads "How Kit Vale carries himself" and Begin is free
-  (`<prefix>-<phone|laptop>-sex-set.png`).
+  heading reads "How Kit Vale carries himself", Begin appears in the dock and
+  the checklist says "Nothing more is needed." (`<prefix>-<phone|laptop>-sex-set.png`).
+  On the phone the 390x508 keyboard probe runs again with Begin in the dock
+  (`<prefix>-phone-keyboard-ready.png`).
 
 ## WebKit on a box without root
 

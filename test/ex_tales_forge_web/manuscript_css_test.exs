@@ -7,9 +7,9 @@ defmodule TalesForgeWeb.ManuscriptCssTest do
   that adds a loose rule, or puts one into app.css, fails here.
 
   It also holds the creation page's layout contract for a phone (390x844)
-  and a laptop (1280): the 44px controls, the pinned foot whose GM line has a
-  fixed height (no jump when the line arrives), and the two columns from
-  64rem.
+  and a laptop (1280): the forced dark room, the 44px controls, the dock
+  sticky in the flow with a GM line of at most three lines, and the page with
+  the sticky GM column from 64rem.
   """
   use ExUnit.Case, async: true
 
@@ -64,33 +64,36 @@ defmodule TalesForgeWeb.ManuscriptCssTest do
 
     @phone "@media (width < 64rem)"
 
-    test "a phone: one scrolling column, and a pinned foot with a GM line of fixed height" do
+    test "a phone: one scrolling column in the dark room, and a sticky dock" do
       # One scroller, the play shell: the page is not a second one (#749 live
       # check: a nested scroller let the foot float over the page on iOS).
       page = rule(@creation, ".ui-manuscript .ms-creation-page")
       assert page["flex-direction"] == "column" and page["overflow-y"] == nil
       assert rule(@creation, ".ui-manuscript .ms-creation")["flex"] == "1 0 auto"
 
-      # Opaque (the skin's --paper-margin is 6% ink, so the page showed through),
-      # clear of the home bar, and sticky in the flow, so it takes its own room.
+      # Always the dark room, whatever the browser prefers (like the front door).
+      room = rule(@creation, ".ui-manuscript.ms-creation-room")
+      assert room["--ms-room-ink"] == "#e9e1cf" and room["--ms-room-gold"] == "#d4b06a"
+
+      # Opaque, clear of the home bar, and sticky in the flow (not fixed), so it
+      # takes its own room and the keyboard pushes it up with the input.
       foot = rule(@creation, ".ui-manuscript .ms-creation-foot")
       assert foot["position"] == "sticky" and foot["bottom"] == "0"
-      assert foot["background"] == "var(--paper-panel)"
+      assert foot["background"] == "#0c0f14"
       assert foot["padding"] =~ "env(safe-area-inset-bottom)"
 
-      # The latest GM line once (in the foot), and no drop cap in the margin.
+      # The latest GM line once (in the dock), at most three lines.
       assert rule(@creation, ".ui-manuscript .ms-creation-story [data-latest]", @phone) == %{
                "display" => "none"
              }
 
-      cap = ~s(.ui-manuscript .ms-creation-story [data-ms-role="gm"] > div::first-letter)
-      assert rule(@creation, cap, @phone)["float"] == "none"
+      assert rule(@creation, ".ui-manuscript .ms-creation-latest-line")["-webkit-line-clamp"] ==
+               "3"
 
-      # A fixed height: "The GM is listening…" and the new line take the same
-      # room, so the quill and Begin never move when the line arrives.
-      latest = rule(@creation, ".ui-manuscript .ms-creation-latest")
-      assert latest["height"] == latest["min-height"]
-      assert latest["overflow-y"] == "auto"
+      # At least 16px, so iOS Safari does not zoom in on the input.
+      assert rule(@creation, ~s(.ui-manuscript .ms-creation-quill input[name="line"]))[
+               "font-size"
+             ] == "max(1rem, 16px)"
 
       # Nothing outside the laptop query is wider than a 390px phone.
       for {prelude, body} <- top_level(@creation),
@@ -102,21 +105,29 @@ defmodule TalesForgeWeb.ManuscriptCssTest do
     end
 
     test "every creation control is at least 44px (--ms-tap)" do
-      for selector <- [".ui-manuscript .ms-chip", ".ui-manuscript .ms-part-button"] do
-        assert %{"min-height" => "var(--ms-tap)", "min-width" => "var(--ms-tap)"} =
-                 rule(@creation, selector)
+      for selector <- [
+            ".ui-manuscript .ms-part-button",
+            ".ui-manuscript .ms-word",
+            ".ui-manuscript .ms-row"
+          ] do
+        rule = rule(@creation, selector)
+        assert rule["min-height"] == "var(--ms-tap)", selector
+        assert rule["min-width"] == "var(--ms-tap)" or rule["width"] == "100%", selector
       end
+
+      assert rule(@creation, ".ui-manuscript .ms-needed a")["min-height"] == "var(--ms-tap)"
+
+      send = rule(@creation, ".ui-manuscript .ms-creation-send")
+      assert send["width"] == "var(--ms-tap)" and send["height"] == "var(--ms-tap)"
 
       fields = rule(@creation, ".ui-manuscript .ms-part-form :is(input, textarea, select)")
       assert fields["min-height"] == "var(--ms-tap)"
 
-      for selector <- [
-            ".ui-manuscript .ms-creation-begin",
-            ".ui-manuscript .ms-creation-quill button",
-            ~s(.ui-manuscript .ms-creation-quill input[name="line"])
-          ] do
-        assert rule(@manuscript, selector)["min-height"] == "var(--ms-tap)", selector
-      end
+      assert rule(@creation, ".ui-manuscript .ms-creation-begin")["min-height"] == "3rem"
+
+      assert rule(@creation, ~s(.ui-manuscript .ms-creation-quill input[name="line"]))[
+               "min-height"
+             ] == "var(--ms-tap)"
     end
 
     test "the sheet's slider: a 44px thumb and 44px - and +, and only the thumb stops page scroll" do
@@ -130,10 +141,12 @@ defmodule TalesForgeWeb.ManuscriptCssTest do
       assert rule(@manuscript, ".ui-manuscript .ms-slider-track")["touch-action"] == nil
     end
 
-    test "a laptop: the page, with the talk and the foot in the right margin" do
+    test "a laptop: the page, with the talk and the dock in a sticky GM column" do
       page = rule(@creation, ".ui-manuscript .ms-creation-page", @laptop)
       assert page["display"] == "grid"
-      assert page["grid-template-areas"] == ~s("parts margin" "parts foot")
+      assert page["grid-template-columns"] == "minmax(0, 1fr) 22rem"
+
+      assert rule(@creation, ".ui-manuscript .ms-creation-side", @laptop)["position"] == "sticky"
 
       assert rule(@creation, ".ui-manuscript .ms-creation-foot", @laptop)["position"] == "static"
 

@@ -5,7 +5,7 @@ defmodule TalesForge.CharacterCreation.Proposal do
 
   The GM sends prose (`say`) and may fill text parts that are still empty,
   never game numbers and never the people, class or origin (the player sets
-  those: a line, an edit or a canon chip). There is no move: nothing in a
+  those: a line, an edit or a canon pick). There is no move: nothing in a
   reply gates the page. `parse/2` takes the decoded reply (string keys):
 
       %{"say" => "...",

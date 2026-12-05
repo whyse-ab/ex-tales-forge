@@ -99,7 +99,7 @@ defmodule TalesForgeWeb.CreationLive do
   @impl true
   def render(assigns) do
     ~H"""
-    <Layouts.play flash={@flash}>
+    <Layouts.play flash={@flash} class="ms-creation-room">
       <CreationResume.continue_link adventure={@adventure} draft_id={@resume_id} />
       <CreationPrologue.page :if={@stage == :prologue} prologue={@prologue} />
       <.talk :if={@stage == :talk} {assigns} />
@@ -109,28 +109,19 @@ defmodule TalesForgeWeb.CreationLive do
 
   defp talk(assigns) do
     ~H"""
-    <header class="play-header shrink-0 px-3 py-1.5 sm:px-6 sm:py-3">
-      <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5">
-        <div class="flex min-w-0 items-center gap-3 sm:gap-4">
-          <.link
-            navigate={~p"/"}
-            class="play-label shrink-0 text-[var(--paper-accent)] hover:underline"
-          >
-            Tales Forge
-          </.link>
-          <h1 class="truncate font-serif text-base font-semibold sm:text-lg text-[var(--paper-ink)]">
-            {@adventure_name}
-          </h1>
-        </div>
-        <span class="play-label text-[var(--paper-muted)]">Who will you be?</span>
-      </div>
+    <header class="ms-creation-bar">
+      <.link navigate={~p"/"} class="ms-home-brand">Tales Forge</.link>
+      <.link navigate={~p"/"} class="ms-creation-bar-link">Your tales</.link>
     </header>
+    <div class="ms-creation-intro">
+      <h1 class="ms-creation-room-head">{@adventure_name}</h1>
+      <p class="ms-creation-ask">Who will you be?</p>
+    </div>
 
     <main id="creation" class="ms-creation">
       <div class="ms-creation-page">
         <CreationPage.page
           parts={@draft.parts}
-          declined={@draft.declined}
           struck={@struck}
           canon={@canon}
           talk={@conversation}
@@ -141,20 +132,23 @@ defmodule TalesForgeWeb.CreationLive do
           budget={@budget}
           parked={@parked}
           range={@stat_range}
-        />
-
-        <CreationMargin.margin turns={@conversation.turns} />
-        <CreationFoot.foot
-          turns={@conversation.turns}
-          parts={@draft.parts}
-          thinking={@thinking}
-          asked={@asked}
-          line={@line}
-          beginning={@beginning}
-          begin_after={@begin_after}
           fill={@fill}
           fill_note={@fill_note}
         />
+
+        <div class="ms-creation-side">
+          <CreationMargin.margin turns={@conversation.turns} />
+          <CreationFoot.foot
+            turns={@conversation.turns}
+            parts={@draft.parts}
+            thinking={@thinking}
+            asked={@asked}
+            line={@line}
+            beginning={@beginning}
+            begin_after={@begin_after}
+            fill={@fill}
+          />
+        </div>
       </div>
     </main>
     """

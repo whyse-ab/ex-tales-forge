@@ -162,11 +162,12 @@ defmodule TalesForgeWeb.Layouts do
   Manuscript skin (`assets/css/manuscript.css`).
   """
   attr :flash, :map, required: true
+  attr :class, :string, default: nil, doc: "a page's own room class, such as `ms-creation-room`"
   slot :inner_block, required: true
 
   def play(assigns) do
     ~H"""
-    <div class={"#{play_shell()} ui-manuscript"}>
+    <div class={[play_shell(), "ui-manuscript", @class]}>
       {render_slot(@inner_block)}
       <.flash_group flash={@flash} />
     </div>

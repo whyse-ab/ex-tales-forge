@@ -1,26 +1,29 @@
 defmodule TalesForgeWeb.CreationFoot do
   @moduledoc """
-  The foot of the creation page (`TalesForgeWeb.CreationLive`): the latest
-  GM line, the quill and "Begin the tale".
+  The dock of the creation page (`TalesForgeWeb.CreationLive`): the latest
+  GM line, the line to the GM with its send button, and "Begin the tale".
 
-  On a phone the foot is pinned at the bottom, and the latest GM line is shown
-  there only (`TalesForgeWeb.CreationMargin` hides it in the margin). It has
-  a box of fixed height, and "The GM is listening…" and "Reconnecting…" take
-  the same box, so nothing moves when the line arrives. On a laptop the foot
-  is under the margin and shows only those notes (the line is already in the
-  margin).
+  On a phone the dock is sticky at the bottom of the page flow (not fixed,
+  so the keyboard pushes it up with the input), clear of the home bar, and
+  the latest GM line (at most three lines) is shown there only
+  (`TalesForgeWeb.CreationMargin` leaves it out of the talk). "The GM is
+  writing…" and "Reconnecting…" take its place. On a laptop the dock sits
+  under the talk in the GM column and shows only those notes.
 
-  The quill stays open while the GM thinks: a line then waits for the answer
-  (`TalesForgeWeb.CreationLive.Queue`). While the socket is down the foot is
+  The input stays open while the GM thinks: a line then waits for the answer
+  (`TalesForgeWeb.CreationLive.Queue`). While the socket is down the dock is
   inert and says "Reconnecting…"; what the player typed stays in the box
   (LiveView's form recovery sends it back as `line` after a rejoin).
 
-  "Begin the tale" is always there. It is disabled, and the note under it
-  says what is missing, until the parts hold a name, a sex, a people, a calling and a
-  past (`TalesForge.CharacterCreation.Parts.ready?/1`). Pressed while the GM
-  thinks, it begins after the answer. While the GM fills the blank parts
-  (`TalesForgeWeb.CreationLive.FillOnBegin`) it is busy and disabled; the note
-  under it then says what the fill did (`TalesForgeWeb.CreationFoot.Note`).
+  "Begin the tale" appears only once the parts hold a name, a sex, a people,
+  a calling and a past (`TalesForge.CharacterCreation.Parts.ready?/1`); what
+  is still needed is the checklist at the end of the page
+  (`TalesForgeWeb.CreationChecklist`). The look, the bearing and the story
+  may stay blank: the first press has the GM write them
+  (`TalesForgeWeb.CreationLive.FillOnBegin`), and the button is busy and
+  disabled meanwhile ("Writing the rest…"). Pressed while the GM thinks, it
+  begins after the answer. Its wrapper is a status region that is always in
+  the dock, so its arrival is announced.
   """
   use TalesForgeWeb, :html
 
@@ -36,22 +39,20 @@ defmodule TalesForgeWeb.CreationFoot do
   attr :begin_after, :boolean, default: false
   attr :fill, :map, default: nil, doc: "the fill in flight, or nil"
 
-  attr :fill_note, :any,
-    default: nil,
-    doc: "what the fill did: nil, :none, :failed or {:filled, keys}"
-
   def foot(assigns) do
     ~H"""
     <div
       id="creation-foot"
       class="ms-creation-foot"
+      role="group"
+      aria-label="Write to the Game Master"
       phx-disconnected={
         JS.set_attribute({"data-offline", "true"})
-        |> JS.set_attribute({"inert", ""}, to: "#creation-form, #creation-begin")
+        |> JS.set_attribute({"inert", ""}, to: "#creation-form, #creation-begin-wrap")
       }
       phx-connected={
         JS.remove_attribute("data-offline")
-        |> JS.remove_attribute("inert", to: "#creation-form, #creation-begin")
+        |> JS.remove_attribute("inert", to: "#creation-form, #creation-begin-wrap")
       }
     >
       <div id="creation-latest" class="ms-creation-latest">
@@ -59,7 +60,7 @@ defmodule TalesForgeWeb.CreationFoot do
           Reconnecting…
         </p>
         <p :if={@thinking} id="creation-thinking" class="ms-creation-note" role="status">
-          The GM is listening…{if length(@turns) > @asked, do: " Your next words wait their turn."}
+          The GM is writing…{if length(@turns) > @asked, do: " Your next words wait their turn."}
         </p>
         <p :if={not @thinking} class="ms-creation-latest-line">{latest(@turns)}</p>
       </div>
@@ -83,22 +84,33 @@ defmodule TalesForgeWeb.CreationFoot do
           value={@line}
           phx-debounce="blur"
         />
-        <button type="submit" id="creation-write">Write</button>
+        <button type="submit" id="creation-write" class="ms-creation-send" aria-label="Write">
+          <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+            <path
+              d="M10 16V4M5 9l5-5 5 5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </button>
       </.form>
 
-      <button
-        type="button"
-        id="creation-begin"
-        class="ms-creation-begin"
-        phx-click="begin"
-        disabled={not Parts.ready?(@parts) or @beginning or @begin_after or @fill != nil}
-        aria-busy={to_string(@fill != nil)}
-      >
-        {Note.label(@begin_after, @fill)}
-      </button>
-      <p id="creation-begin-note" class="ms-creation-begin-note" role="status">
-        {Note.text(@parts, @fill, @fill_note)}
-      </p>
+      <div id="creation-begin-wrap" class="ms-creation-begin-wrap" role="status">
+        <button
+          :if={Parts.ready?(@parts)}
+          type="button"
+          id="creation-begin"
+          class="ms-creation-begin"
+          phx-click="begin"
+          disabled={@beginning or @begin_after or @fill != nil}
+          aria-busy={to_string(@fill != nil)}
+        >
+          {Note.label(@begin_after, @fill)}
+        </button>
+      </div>
     </div>
     """
   end

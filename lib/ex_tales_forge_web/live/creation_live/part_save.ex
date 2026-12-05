@@ -1,7 +1,7 @@
 defmodule TalesForgeWeb.CreationLive.PartSave do
   @moduledoc """
   The `save_part` event of the creation page (`TalesForgeWeb.CreationLive.Edits`):
-  the player's text for one part, from the in-place form or a chip, written
+  the player's text for one part, from the in-place form or a picker, written
   with `TalesForge.CharacterCreation.Edit.put/3` and saved
   (`TalesForgeWeb.CreationLive.Change`). Blank text clears the part. The value
   it replaced stays struck through until the GM's next line

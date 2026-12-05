@@ -84,7 +84,7 @@ defmodule TalesForgeWeb.CreationQueueTest do
     assert log =~ "creation queue waiting"
     refute log =~ "Kit Vale"
 
-    assert has_element?(view, ~s([data-ms-role="player"]), "A dwarf, Kit Vale.")
+    assert has_element?(view, ~s([data-turn="player"]), "A dwarf, Kit Vale.")
     assert has_element?(view, "#creation-thinking", "wait their turn")
 
     send(gm, :release)
@@ -220,7 +220,7 @@ defmodule TalesForgeWeb.CreationQueueTest do
     submit(view, "A miner.")
     render_async(view)
 
-    assert has_element?(view, ~s(#creation-story [data-ms-role="gm"][data-latest]), "Which road?")
+    assert has_element?(view, ~s(#creation-story [data-turn="gm"][data-latest]), "Which road?")
     html = view |> element("#creation-story") |> render()
     assert length(String.split(html, "data-latest")) == 2
   end

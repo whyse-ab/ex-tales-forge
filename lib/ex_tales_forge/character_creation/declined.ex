@@ -4,8 +4,7 @@ defmodule TalesForge.CharacterCreation.Declined do
   @moduledoc """
   What the player turned down on the creation page, part by part
   (`Draft.declined`): a GM value the player replaced or cleared. The GM
-  never writes a declined value again, the table note names them, and a
-  canon chip never offers one.
+  never writes a declined value again, and the table note names them.
 
   `put_all/3` is how the talk and the in-place edits write a draft: it
   drops a GM write of a declined value, writes the parts through
@@ -54,25 +53,6 @@ defmodule TalesForge.CharacterCreation.Declined do
     Map.reject(parts, fn {key, part} ->
       match?(%{set_by: :gm}, part) and declined?(declined, {key, part.value, nil})
     end)
-  end
-
-  @doc """
-  The canon entries a chip may offer for the part `key` of a draft's `parts`
-  and `declined`: none when the player (or a tweak) set it, otherwise every
-  entry but the one shown and the declined ones.
-  """
-  @spec options(%{:parts => Parts.t(), :declined => t(), optional(atom()) => any()}, String.t(), [
-          map()
-        ]) :: [map()]
-  def options(%{parts: parts, declined: declined}, key, entries) do
-    case parts[key] do
-      %{set_by: by} when by in [:player, :tweak] ->
-        []
-
-      part ->
-        out = [part && part.value | Map.get(declined || %{}, key, [])]
-        Enum.reject(entries, fn e -> Enum.any?(out, &same?(&1, e.id)) end)
-    end
   end
 
   @doc "The table note's sentence on the declined values (`Conversation.PartsNote`), or an empty string."

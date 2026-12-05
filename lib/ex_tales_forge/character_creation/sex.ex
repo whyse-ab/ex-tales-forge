@@ -7,7 +7,7 @@ defmodule TalesForge.CharacterCreation.Sex do
 
   * The part is **required to begin** (`TalesForge.CharacterCreation.Parts.ready?/1`).
     Only the player sets it: a self-description in a line
-    (`TalesForge.CharacterCreation.Sex.Line`) or the Male and Female chips and
+    (`TalesForge.CharacterCreation.Sex.Line`) or the Male and Female words and
     the edit on the page (`TalesForge.CharacterCreation.Edit`). The GM and the
     fill on Begin never pick it.
   * `map/1` is the one mapper from a stored value to a sex. The old pronoun
@@ -26,7 +26,7 @@ defmodule TalesForge.CharacterCreation.Sex do
   @spec all() :: [String.t()]
   def all, do: @sexes
 
-  @doc "The chip or option text for `sex`."
+  @doc "The word shown on the page for `sex`."
   @spec label(String.t() | nil) :: String.t() | nil
   def label(nil), do: nil
   def label(sex), do: String.capitalize(sex)
