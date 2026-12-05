@@ -13,6 +13,18 @@ Ideas we may pick up later, not yet decided, live in [Future ideas](future-ideas
 
 **Moved 2026-10-15.** This log was `docs/decisions.md` in `whyse-ab/tales-forge-docs` (now retired; the git history came with the move). The Workflow entries (idea board, team page, chat, inbox, Workflow split) moved to `docs/decision-history.md` in [whyse-ab/workflow](https://github.com/whyse-ab/workflow/blob/main/docs/decision-history.md). New Tales Forge decisions come here: the board writes each entry to this file (Tales Forge client file, `decision_log`).
 
+## 2026-12-05: Players sign in with X
+
+- **Decision (Fredrik, 2026-12-05 11:19, 11:28 and 13:37 Europe/Stockholm, through Case):** players sign in with X (OAuth 2.0 with PKCE). GitHub sign-in stays for the team. The reviewer access code stays as a fallback.
+- **Migration (Fredrik's OK, 11:28):** new tables `players` and `player_admit_rules`, and a nullable column `game_sessions.owner`. A player row keeps the X user id, the handle, the domain of the confirmed email (lower-case) and the admit reason. It keeps no email address, no token and no affiliation ids.
+- **First admit rule (13:37):** the migration adds one rule as data: X user id `480345779` (Fredrik, @fpahlen). Rules match by id or email domain, never by handle. The code holds no ids. Every other player goes to the waitlist, and an admin approves with one click on `/admin/play/players`.
+- **Playtest-first exception (11:28):** admitted X players get the same exception as reviewers. Production stays merge-then-live, with no playtest first.
+- **Caps (D7):** $1 per session and $10 per day in one shared pool. In production they are the defaults in `config/runtime.exs`, so they hold without a secret; `AI_CAP_SESSION_USD` and `AI_CAP_DAY_USD` can override them.
+- **Privacy and terms (Fredrik, 14:43):** the copy is on `/privacy` and `/terms`. No X display name is stored. `TalesForge.Players.delete/1` deletes a player and everything tied to the player, within 30 days of a request.
+- **Who sees what:** a player sees and opens only the sessions they own. Another session is a 404. A team member sees all.
+- **Why:** players need a login that is not GitHub, and we keep as little personal data as we can.
+- **Details:** [docs/x-sign-in.md](x-sign-in.md) and the PR that adds it.
+
 ## 2026-12-05: Red checks block every merge to main, admins too
 
 - **Decision (Fredrik, 2026-12-05 13:15 Europe/Stockholm, through Case):** branch protection on `main` enforces the required checks (`Test`, `Dialyzer`) for admins too (`enforce_admins` on). A red required check blocks the merge for everyone, Fredrik included.

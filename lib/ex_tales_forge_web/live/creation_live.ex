@@ -34,7 +34,10 @@ defmodule TalesForgeWeb.CreationLive do
   stored, and the page moves to its id URL with `push_patch`. A draft that is
   missing, or another player's, is a 404.
   """
-  use TalesForgeWeb, :live_view
+  use TalesForgeWeb, :public_live_view
+
+  # A team member, an admitted X player or a reviewer (TalesForgeWeb.PlayerGate).
+  on_mount {TalesForgeWeb.AdminLive.Hooks, :require_player}
 
   alias TalesForge.Game.Adventures
   alias TalesForgeWeb.CreationFoot

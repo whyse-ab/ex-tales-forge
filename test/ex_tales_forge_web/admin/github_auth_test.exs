@@ -262,7 +262,7 @@ defmodule TalesForgeWeb.AdminGithubAuthTest do
     html = get(build_conn(), ~p"/admin/login") |> html_response(200)
     refute html =~ "github-login\""
     refute html =~ "Sign in with GitHub"
-    assert html =~ "set up on this server"
+    assert html =~ "Sign-in opens when the server has its GitHub or X keys."
     refute html =~ ~s(type="email")
   end
 

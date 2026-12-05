@@ -1,9 +1,13 @@
 defmodule TalesForgeWeb.PlayLive do
   @moduledoc """
   The play page for one game session: shows the scene and turns, takes the player's action and follows turn progress over PubSub.
+  Only the session's owner or a team member opens it (`TalesForge.Tales.open!/2`); anyone else gets a 404.
   """
 
-  use TalesForgeWeb, :live_view
+  use TalesForgeWeb, :public_live_view
+
+  # A team member, an admitted X player or a reviewer (TalesForgeWeb.PlayerGate).
+  on_mount {TalesForgeWeb.AdminLive.Hooks, :require_player}
 
   import TalesForgeWeb.PlayBookmarks, only: [bookmarks_panel: 1]
   import TalesForgeWeb.PlayComponents
@@ -13,6 +17,7 @@ defmodule TalesForgeWeb.PlayLive do
   alias TalesForge.GameSessions
   alias TalesForge.PubSub.GameSession, as: SessionPubSub
   alias TalesForge.Repo
+  alias TalesForge.Tales
   alias TalesForgeWeb.PlayLive.{BookmarkEvents, GmReveal, SceneImage}
 
   @impl true
@@ -23,7 +28,7 @@ defmodule TalesForgeWeb.PlayLive do
 
     session =
       id
-      |> GameSessions.get_session!()
+      |> Tales.open!(socket.assigns.viewer)
       |> Repo.preload([:turns, :scenes])
 
     {:ok, _} = GameSessions.ensure_scene(session)
@@ -44,8 +49,7 @@ defmodule TalesForgeWeb.PlayLive do
        gm_reveal: GmReveal.from_config(),
        scene_loading: status.needs_scene,
        scene_image_url: SceneImage.current(session),
-       clarification: GameSessions.pending_clarification(session.world_state),
-       llm_source: "mock"
+       clarification: GameSessions.pending_clarification(session.world_state)
      )
      |> stream(:entries, entries, reset: true)}
   end
@@ -92,7 +96,6 @@ defmodule TalesForgeWeb.PlayLive do
      |> assign(:scene_loading, false)
      |> assign(:session, session)
      |> assign(:cast, Store.cast(session.id))
-     |> assign(:llm_source, payload.llm_source)
      |> assign(:scene_image_url, payload.image_url)
      |> append_entries(payload.entries)}
   end
@@ -148,7 +151,6 @@ defmodule TalesForgeWeb.PlayLive do
       |> assign(:clarification, nil)
       |> assign(:session, session)
       |> assign(:cast, Store.cast(session.id))
-      |> assign(:llm_source, payload.llm_source)
       |> append_entries(payload.entries)
       |> maybe_start_scene_after_travel(payload, session)
 

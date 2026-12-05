@@ -9,9 +9,14 @@ defmodule TalesForgeWeb.Router do
   `:browser` pipeline. Any team member gets the admin pages; there is no
   separate admin login. `/team/presentation` redirects to that admin page.
 
+  The play pages (`/new/*`, `/play/:id`) also let in an admitted X player or
+  a reviewer with the access code (`TalesForge.PlayerAuth`, the `:player`
+  pipeline); a player opens only their own sessions.
+
   The only public routes are `/`, the sign-in card (`/sign-in` for players,
-  `/admin/login` for the admin pages), the GitHub OAuth request/callback,
-  logout, the Fly health check (`/health`), the web app manifest
+  `/admin/login` for the admin pages), the GitHub and X OAuth
+  request/callback, the reviewer code form, the waitlist page, `/privacy`,
+  `/terms`, logout, the Fly health check (`/health`), the web app manifest
   (`/manifest.webmanifest`), the `/team/presentation` redirect (the admin page
   then does the sign-in) and the token-guarded machine-to-machine
   `/internal/costs`, `/internal/version` and `/internal/product/*`. The Workflow paths
@@ -22,6 +27,7 @@ defmodule TalesForgeWeb.Router do
 
   alias TalesForgeWeb.AdminLive.Hooks
   alias TalesForgeWeb.Plugs.HomeApp
+  alias TalesForgeWeb.Plugs.RequirePlayer
   alias TalesForgeWeb.Plugs.RequireTeamMember
 
   # HTML basics, no sign-in required. Only for `/`, the sign-in and OAuth routes below.
@@ -44,6 +50,14 @@ defmodule TalesForgeWeb.Router do
     plug :public_browser
     plug HomeApp
     plug RequireTeamMember
+  end
+
+  # The play pages: like :browser, but an admitted X player or a reviewer may
+  # also come in (TalesForge.PlayerAuth).
+  pipeline :player do
+    plug :public_browser
+    plug HomeApp
+    plug RequirePlayer
   end
 
   # LiveDashboard: keep the query on the bare URL, add the admin breadcrumbs.
@@ -71,7 +85,14 @@ defmodule TalesForgeWeb.Router do
       live "/", HomeLive, :index
       live "/sign-in", SignInLive, :index
       live "/admin/login", SignInLive, :admin
+      live "/waitlist", WaitlistLive, :index
+      live "/privacy", LegalLive, :privacy
+      live "/terms", LegalLive, :terms
     end
+
+    get "/auth/x", PlayerAuthController, :x_request
+    get "/auth/x/callback", PlayerAuthController, :x_callback
+    post "/sign-in/reviewer", PlayerAuthController, :reviewer
   end
 
   scope "/admin", TalesForgeWeb do
@@ -83,9 +104,10 @@ defmodule TalesForgeWeb.Router do
   end
 
   scope "/", TalesForgeWeb do
-    pipe_through :browser
+    pipe_through :player
 
-    live_session :play, on_mount: [{Hooks, {:require_team_member, "/sign-in"}}] do
+    # The play LiveViews check the viewer themselves (TalesForgeWeb.PlayerGate).
+    live_session :play, on_mount: [{Hooks, :maybe_team_member}] do
       live "/new/:adventure", CreationLive, :new
       live "/new/:adventure/:draft_id", CreationLive, :draft
       live "/play/:id", PlayLive, :show
@@ -106,6 +128,7 @@ defmodule TalesForgeWeb.Router do
       live "/play/sessions/:id/characters", CharacterLive.Index, :index
       live "/play/sessions/:id/characters/:character_id", CharacterLive.Show, :show
       live "/play/sessions/:id/turns", TurnLive.Index, :index
+      live "/play/players", PlayersLive, :index
       # Founders: session versus canon (a review per session, on a button)
       live "/founders/canon-review", CanonReviewLive.Index, :index
       live "/founders/canon-review/:id", CanonReviewLive.Show, :show

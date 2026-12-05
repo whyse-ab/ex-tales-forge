@@ -22,7 +22,7 @@ defmodule TalesForgeWeb.CreationLive.Page do
   @doc "The assigns of the page for `adventure`, with the draft of `draft_id` when it is set."
   @spec init(Socket.t(), Adventures.t(), String.t() | nil) :: {:ok, Socket.t()} | :error
   def init(socket, %Adventures{id: id} = adventure, draft_id) do
-    owner = socket.assigns[:admin_github_login] || socket.assigns[:admin_email]
+    owner = socket.assigns.viewer.owner
 
     with {:ok, draft_id, {draft, saved_at}, resume_id} <- load(owner, id, draft_id) do
       socket =

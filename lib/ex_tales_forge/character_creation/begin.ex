@@ -38,6 +38,7 @@ defmodule TalesForge.CharacterCreation.Begin do
     with {:ok, character} <- Character.build(draft),
          {:ok, session} <-
            Session.create(row, %{
+             owner: elem(row, 0),
              adventure_id: draft.adventure_id,
              name: "#{title} · #{character["name"]}",
              character: character

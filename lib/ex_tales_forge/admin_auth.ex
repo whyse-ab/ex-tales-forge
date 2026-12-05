@@ -38,12 +38,29 @@ defmodule TalesForge.AdminAuth do
   @spec safe_return_to(term()) :: String.t() | nil
   def safe_return_to("/" <> rest = path) do
     cond do
-      String.starts_with?(rest, ["/", "\\"]) -> nil
-      String.contains?(path, ["\\", "\r", "\n", "\t"]) -> nil
-      String.length(path) > 2000 -> nil
-      String.starts_with?(path, ["/sign-in", "/admin/login", "/admin/auth/"]) -> nil
-      URI.parse(path).host != nil -> nil
-      true -> path
+      String.starts_with?(rest, ["/", "\\"]) ->
+        nil
+
+      String.contains?(path, ["\\", "\r", "\n", "\t"]) ->
+        nil
+
+      String.length(path) > 2000 ->
+        nil
+
+      String.starts_with?(path, [
+        "/sign-in",
+        "/admin/login",
+        "/admin/auth/",
+        "/auth/",
+        "/waitlist"
+      ]) ->
+        nil
+
+      URI.parse(path).host != nil ->
+        nil
+
+      true ->
+        path
     end
   end
 

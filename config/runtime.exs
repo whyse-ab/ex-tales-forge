@@ -173,6 +173,18 @@ if config_env() != :test do
     client_secret: System.get_env("GITHUB_OAUTH_CLIENT_SECRET")
 
   config :ex_tales_forge, :admin_github_team, System.get_env("ADMIN_GITHUB_TEAM")
+
+  # "Sign in with X" for players (TalesForge.PlayerAuth.X). Unset = the X
+  # button is hidden. The X app's callback must be https://$PHX_HOST/auth/x/callback.
+  config :ex_tales_forge, :x_oauth,
+    client_id: System.get_env("X_OAUTH_CLIENT_ID"),
+    client_secret: System.get_env("X_OAUTH_CLIENT_SECRET")
+
+  # The reviewer access code (TalesForge.ReviewerAuth): on while the code is set
+  # and today is on or before REVIEWER_UNTIL (ISO date, plain [env] value).
+  config :ex_tales_forge, :reviewer_access,
+    code: System.get_env("REVIEWER_ACCESS_CODE"),
+    until: System.get_env("REVIEWER_UNTIL")
 end
 
 config :ex_tales_forge, :tales_forge_docs_path, System.get_env("TALES_FORGE_DOCS_PATH")
@@ -269,7 +281,10 @@ end
 
 # AI spending caps in decimal USD (e.g. "2.50"). Unset or empty = that cap is off,
 # except AI_CAP_PERSONA_RUN_USD (persona bot spend per playtest run), which then
-# defaults to 0.50; "0" stops those calls. Read by TalesForge.AICalls.check_spend_caps/3.
+# defaults to 0.50; "0" stops those calls. In production the session cap
+# defaults to $1 and the day cap to $10 (the terms page promises both), so they
+# hold without a secret; the variables still override them. Read by
+# TalesForge.AICalls.check_spend_caps/3.
 if config_env() != :test do
   usd_cap = fn name ->
     case String.trim(System.get_env(name, "")) do
@@ -284,9 +299,11 @@ if config_env() != :test do
     end
   end
 
+  prod? = config_env() == :prod
+
   config :ex_tales_forge, :ai_spend_caps,
-    session_micro_usd: usd_cap.("AI_CAP_SESSION_USD"),
-    day_micro_usd: usd_cap.("AI_CAP_DAY_USD"),
+    session_micro_usd: usd_cap.("AI_CAP_SESSION_USD") || if(prod?, do: 1_000_000),
+    day_micro_usd: usd_cap.("AI_CAP_DAY_USD") || if(prod?, do: 10_000_000),
     persona_run_micro_usd: usd_cap.("AI_CAP_PERSONA_RUN_USD")
 
   # Persona bot runner (TalesForge.Playtest.Runner). Only "true" enables it;

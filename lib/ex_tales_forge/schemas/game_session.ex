@@ -20,6 +20,9 @@ defmodule TalesForge.Schemas.GameSession do
     field :status, :string, default: "active"
     field :world_state, TalesForge.Schemas.WorldState, default: %{}
     field :world_clock, :utc_datetime
+    # Who may open the session: the draft owner key of its player (GitHub
+    # login, X player id or "reviewer"). Nil for older sessions: team only.
+    field :owner, :string
 
     has_many :turns, TalesForge.Schemas.Turn
     has_many :scenes, TalesForge.Schemas.Scene
@@ -32,7 +35,7 @@ defmodule TalesForge.Schemas.GameSession do
 
   def changeset(session, attrs) do
     session
-    |> cast(attrs, [:name, :status, :world_state, :world_clock])
+    |> cast(attrs, [:name, :status, :world_state, :world_clock, :owner])
     |> validate_required([:name])
     |> validate_inclusion(:status, ["active", "paused", "completed", "dead"])
   end
