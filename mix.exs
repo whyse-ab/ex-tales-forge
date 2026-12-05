@@ -114,11 +114,12 @@ defmodule TalesForge.MixProject do
   # /admin/code-docs). Every Markdown file the extras link to is an extra
   # itself, so ExDoc turns those links into pages; links to other repo files are
   # absolute GitHub URLs. `mix docs.check_links` (CI) checks the result.
+  # README.md is not an extra: it is the GitHub front page and uses
+  # repo-relative links (docs/*.md, LICENSE, NOTICE) that are not ExDoc pages.
   defp docs do
     [
-      main: "readme",
+      main: "architecture",
       extras: [
-        "README.md",
         "AGENTS.md",
         "PRODUCT.md": [title: "Product"],
         "docs/architecture.md": [title: "Architecture"],
