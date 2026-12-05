@@ -1,6 +1,8 @@
 defmodule TalesForgeWeb.PageMetaTest do
   use TalesForgeWeb.ConnCase, async: true
 
+  import Phoenix.LiveViewTest
+
   alias TalesForgeWeb.PageMeta
 
   test "og:image is an absolute https URL of the card" do
@@ -25,15 +27,33 @@ defmodule TalesForgeWeb.PageMetaTest do
     assert PageMeta.title("Sign in") == "Sign in · Tales Forge"
   end
 
-  test "the front door tab title is just Tales Forge" do
+  test "the front door tab title is exactly Tales Forge" do
     html = build_conn() |> get(~p"/") |> html_response(200)
-    assert html =~ ~r/<title[^>]*>Tales Forge<\/title>/
-    refute html =~ "Tales Forge · Tales Forge"
+    assert title_text(html) == "Tales Forge"
+
+    {:ok, view, html} = live(build_conn(), ~p"/")
+    assert title_text(html) == "Tales Forge"
+    assert page_title(view) == "Tales Forge"
   end
 
-  test "a named page keeps the site name as a suffix" do
+  test "an inner page tab title is exactly Sign in · Tales Forge" do
     html = build_conn() |> get(~p"/sign-in") |> html_response(200)
-    assert html =~ ~r/<title[^>]*>Sign in · Tales Forge<\/title>/
+    assert title_text(html) == "Sign in · Tales Forge"
+
+    {:ok, view, html} = live(build_conn(), ~p"/sign-in")
+    assert title_text(html) == "Sign in · Tales Forge"
+    assert page_title(view) == "Sign in · Tales Forge"
+  end
+
+  test "a LiveView title update does not double the site name" do
+    {:ok, view, _html} = live(build_conn(), ~p"/privacy")
+    assert page_title(view) == "Privacy · Tales Forge"
+
+    socket = %Phoenix.LiveView.Socket{assigns: %{__changed__: %{}, page_title: "Privacy"}}
+    socket = TalesForgeWeb.AssignPageTitle.compose(socket)
+    assert socket.assigns.page_title == "Privacy · Tales Forge"
+    socket = TalesForgeWeb.AssignPageTitle.compose(socket)
+    assert socket.assigns.page_title == "Privacy · Tales Forge"
   end
 
   test "a public page carries the tags, with an absolute https og:image" do
@@ -64,6 +84,11 @@ defmodule TalesForgeWeb.PageMetaTest do
     assert text =~ "Disallow: /admin\n"
     assert text =~ "Disallow: /play\n"
     assert text =~ "Disallow: /new\n"
+  end
+
+  defp title_text(html) do
+    [_, title] = Regex.run(~r/<title[^>]*>([^<]*)<\/title>/, html)
+    title
   end
 
   # The IHDR width and height, so the test does not need an image library.
