@@ -51,7 +51,6 @@ defmodule TalesForge.Game.Intent do
   @plan_words ~r/\b(i shall|i'll|i will|i would|i'd|i might|perhaps|i should|i must|i mean to|i plan to|i intend to|we'll|we shall|let me|let's)\b/iu
   @deferral ~r/\b(first light|tomorrow|in the morning|at dawn|come dawn|come morning|later|tonight|for now|after (?:i|we|this|that)|once (?:i|we)|yet first|but first|before (?:i|we) (?:go|leave|head)|before (?:heading|going|leaving)|for the night|sleep|my room)\b/iu
   @at_once ~r/\b(now|right now|at once|straight|straightaway|immediately|without delay)\b/iu
-  @quoted ~r/"[^"]*"|\x{201C}[^\x{201D}]*\x{201D}/u
   # A verb of motion must come this close before the place it sends you to.
   @verb_reach 60
   @train_verbs ~r/\b(teach|teaching|practice|practise|drill|train|training)\b/
@@ -68,13 +67,23 @@ defmodule TalesForge.Game.Intent do
     {"climb", "climbing"}
   ]
 
-  # The first verb that matches names the action (after a fight verb).
+  # Trade verbs outside quoted speech win over talk: "I order stew" is a buy,
+  # while `"I order stew," I say` is talk. So is any question ("What did I
+  # order?"). The first match names the action.
+  @coin_words "(?:coppers?|silvers?|gold|coins?)"
+  @trade_verbs [
+    {~r/\b(buy|purchase)\b|(?<!in )\borders?\b(?! \w+ to\b| to\b)|\basks? for\b/i, :buy},
+    {~r/\bpay\b.+\bfor\b/i, :buy},
+    {~r/\b(?:hand|give|slide|pass|toss|push)s?\b[^.]*\b#{@coin_words}\b|\bhere(?:['\x{2019}]s| is| are)\b[^.]*\b#{@coin_words}\b/iu,
+     :spend},
+    {~r/\bsell\b/i, :sell}
+  ]
+
+  # The first verb that matches names the action (after a fight verb and the
+  # trade verbs).
   @verb_action_types [
     {~r/\b(say|ask|tell|speak|shout|whisper|greet)\b/i, :speak},
-    {~r/\b(buy|purchase)\b/i, :buy},
-    {~r/\bpay\b.+\bfor\b/i, :buy},
-    {~r/\b(pay|tip|bribe|toll)\b/i, :spend},
-    {~r/\b(sell)\b/i, :sell},
+    {~r/\b(?:pay|tip|bribe|toll)\b/i, :spend},
     {~r/\b(trade|swap|barter)\b/i, :trade},
     {~r/\b(drop|discard)\b/i, :drop},
     {~r/\b(pick up|pickup|take|grab)\b/i, :pickup},
@@ -413,10 +422,17 @@ defmodule TalesForge.Game.Intent do
     if combat_intent?(lowered),
       do: :combat,
       else:
-        Enum.find_value(@verb_action_types, fn {regex, type} ->
-          Regex.match?(regex, lowered) && type
-        end)
+        first_verb(@trade_verbs, statement(lowered)) || first_verb(@verb_action_types, lowered)
   end
+
+  # The words outside quotes; none for a question, which is talk.
+  defp statement(lowered) do
+    unquoted = Regex.replace(@quoted_speech, lowered, " ")
+    if String.contains?(unquoted, "?"), do: "", else: unquoted
+  end
+
+  defp first_verb(verbs, text),
+    do: Enum.find_value(verbs, fn {regex, type} -> Regex.match?(regex, text) && type end)
 
   # In order: a place the sentence sends the character to
   # ("up to the cut"), an exit named anywhere (the old rule), the way out
@@ -444,7 +460,7 @@ defmodule TalesForge.Game.Intent do
   # without its quotes first; a move only in the quotes ("I'll head up the
   # ridge", she says) still counts with a low confidence (heuristic_confidence/3).
   defp verb_destination(raw_action, lowered, context) do
-    narration = String.replace(raw_action, @quoted, " … ")
+    narration = String.replace(raw_action, @quoted_speech, " … ")
 
     texts =
       if String.trim(String.replace(narration, "…", "")) == "",
@@ -489,7 +505,7 @@ defmodule TalesForge.Game.Intent do
   end
 
   defp quoted_only_move?(raw_action, context) do
-    narration = String.replace(raw_action, @quoted, " … ")
+    narration = String.replace(raw_action, @quoted_speech, " … ")
 
     narration != raw_action and String.trim(String.replace(narration, "…", "")) != "" and
       is_nil(text_destination(narration, context))
@@ -630,8 +646,7 @@ defmodule TalesForge.Game.Intent do
   end
 
   defp skill_token?(lowered, token) do
-    readable = String.replace(token, "_", " ")
-    contains_word?(lowered, token) or (readable != token and contains_word?(lowered, readable))
+    contains_word?(lowered, token) or contains_word?(lowered, String.replace(token, "_", " "))
   end
 
   defp contains_word?(text, word) do
@@ -657,12 +672,16 @@ defmodule TalesForge.Game.Intent do
   defp lodging_sleep_later(_action_type, _raw_action), do: []
 
   defp wait_intent?(lowered) do
-    Regex.match?(~r/\b(wait|dawdle|loiter|linger|idle|sleep|nap)\b/, lowered) or
-      Regex.match?(~r/\brest\s+(for|until|a)\b/, lowered) or
-      Regex.match?(~r/^\s*i\s+rest\.?\s*$/, lowered) or
+    Regex.match?(
+      ~r/\b(wait|dawdle|loiter|linger|idle|sleep|nap)\b|\brest\s+(for|until|a)\b|^\s*i\s+rest\.?\s*$/,
+      lowered
+    ) or
       (duration_phrase?(lowered) and
-         Regex.match?(~r/\b(spend|stay|pass|drink|drinking|gamble|gambling|carouse)\b/, lowered)) or
-      (train_verb?(lowered) and duration_phrase?(lowered))
+         (train_verb?(lowered) or
+            Regex.match?(
+              ~r/\b(spend|stay|pass|drink|drinking|gamble|gambling|carouse)\b/,
+              lowered
+            )))
   end
 
   defp duration_phrase?(lowered) do

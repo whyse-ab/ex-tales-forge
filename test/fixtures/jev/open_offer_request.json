@@ -3,7 +3,7 @@
     "action": {
       "criteria": {
         "ask_price": "Ask what an item or a kind of goods for sale here costs, without buying it yet.",
-        "buy": "Buy an item from a seller.",
+        "buy": "Buy, order or ask for an item, or pay for one offered.",
         "combat": "Attack, strike, shoot or physically fight someone.",
         "drop": "Drop or discard an item.",
         "freeform": "A narrative action that fits no other type.",
@@ -13,8 +13,8 @@
         "other": "Out-of-character talk, a meta request, or nothing actionable.",
         "pickup": "Pick up or take an item from the ground.",
         "sell": "Sell an item to a buyer.",
-        "speak": "Say, ask, tell, greet, persuade, lie to or threaten someone.",
-        "spend": "Pay, tip, bribe or hand over coin.",
+        "speak": "Say, tell, greet, persuade, lie to or threaten someone.",
+        "spend": "Pay, tip or bribe with nothing bought.",
         "trade": "Swap or barter items.",
         "train": "Train or practise a skill with a teacher.",
         "use_item": "Drink, eat, apply or use an item the character carries.",
@@ -25,7 +25,7 @@
     },
     "later": {
       "criteria": {
-        "buy": "Buy an item from a seller.",
+        "buy": "Buy, order or ask for an item, or pay for one offered.",
         "combat": "Attack, strike, shoot or physically fight someone.",
         "drop": "Drop or discard an item.",
         "freeform": "A narrative action that fits no other type.",
@@ -36,8 +36,8 @@
         "other": "Out-of-character talk, a meta request, or nothing actionable.",
         "pickup": "Pick up or take an item from the ground.",
         "sell": "Sell an item to a buyer.",
-        "speak": "Say, ask, tell, greet, persuade, lie to or threaten someone.",
-        "spend": "Pay, tip, bribe or hand over coin.",
+        "speak": "Say, tell, greet, persuade, lie to or threaten someone.",
+        "spend": "Pay, tip or bribe with nothing bought.",
         "trade": "Swap or barter items.",
         "train": "Train or practise a skill with a teacher.",
         "use_item": "Drink, eat, apply or use an item the character carries.",
@@ -134,7 +134,7 @@
         "intimidation": "Threatening or menacing someone to make them back down, talk or comply.",
         "lockpicking": "Picking a lock.",
         "melee_combat": "Fighting in reach with a weapon.",
-        "none": "No skill check; the action just happens. Plain talk is always none: asking, ordering, greeting, thanking, chatting, flattering or sharing news, however flowery.",
+        "none": "No skill check; the action just happens. Plain talk is always none: asking questions, greeting, thanking, chatting, flattering or sharing news, however flowery.",
         "persuasion": "Winning over someone who resists, against their interest: haggling a price down, talking a guard into letting you pass, talking down a fight. Not a request they would grant anyway.",
         "ranged_combat": "Shooting or throwing at a distance.",
         "stealth": "Moving or acting unseen.",

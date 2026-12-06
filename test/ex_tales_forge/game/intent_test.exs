@@ -65,6 +65,38 @@ defmodule TalesForge.Game.IntentTest do
     assert hd(bundle.actions).action_type == :speak
   end
 
+  describe "the heuristic reads trade words outside quotes before talk" do
+    defp heuristic_action(text) do
+      {bundle, :heuristic} = Intent.resolve_bundle(text, @context)
+      hd(bundle.actions).action_type
+    end
+
+    test "buy, order, ask for, pay for and sell win over speak" do
+      assert heuristic_action("I ask for an ale") == :buy
+      assert heuristic_action("I order stew") == :buy
+      assert heuristic_action("I ask Marta for a mug of ale") == :speak
+      assert heuristic_action("I tell her I'll pay for the stew") == :buy
+      assert heuristic_action("I tell her I want to sell my knife") == :sell
+    end
+
+    test "a hand-over of coin is a payment" do
+      assert heuristic_action("I hand her two copper") == :spend
+      assert heuristic_action("fair enough - here's the 7 coppers with my thanks") == :spend
+    end
+
+    test "the same words inside quotes stay talk" do
+      assert heuristic_action(~s("I order stew," I say)) == :speak
+      assert heuristic_action(~s(I say "here's the 7 coppers")) == :speak
+    end
+
+    test "plain talk, and 'in order to', stay talk" do
+      assert heuristic_action("I ask Marta what the chalk marks mean") == :speak
+      assert heuristic_action("I tell her I came in order to rest") == :speak
+      refute heuristic_action("What did I order earlier?") == :buy
+      refute heuristic_action("I order Brenna to leave") == :buy
+    end
+  end
+
   test "heuristic treats three days drinking as wait, not spend or drink" do
     {bundle, source} =
       Intent.resolve_bundle(
