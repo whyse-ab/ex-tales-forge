@@ -103,16 +103,16 @@ defmodule TalesForge.Game.JevIntent do
   @action_labels %{
     observe: "Look at, examine, listen to or search the surroundings.",
     interact: "Use or manipulate a fixture or object in the scene.",
-    speak: "Say, ask, tell, greet, persuade, lie to or threaten someone.",
+    speak: "Say, tell, greet, persuade, lie to or threaten someone.",
     move: "Go to another place, exit, or a person who is elsewhere.",
     combat: "Attack, strike, shoot or physically fight someone.",
     use_item: "Drink, eat, apply or use an item the character carries.",
     pickup: "Pick up or take an item from the ground.",
     drop: "Drop or discard an item.",
-    buy: "Buy an item from a seller.",
+    buy: "Buy, order or ask for an item, or pay for one offered.",
     sell: "Sell an item to a buyer.",
     trade: "Swap or barter items.",
-    spend: "Pay, tip, bribe or hand over coin.",
+    spend: "Pay, tip or bribe with nothing bought.",
     wait: "Wait, rest, sleep or let time pass.",
     train: "Train or practise a skill with a teacher.",
     freeform: "A narrative action that fits no other type.",
@@ -135,7 +135,7 @@ defmodule TalesForge.Game.JevIntent do
   # full batch).
   @skill_labels %{
     none:
-      "No skill check; the action just happens. Plain talk is always none: asking, ordering, " <>
+      "No skill check; the action just happens. Plain talk is always none: asking questions, " <>
         "greeting, thanking, chatting, flattering or sharing news, however flowery.",
     melee_combat: "Fighting in reach with a weapon.",
     ranged_combat: "Shooting or throwing at a distance.",

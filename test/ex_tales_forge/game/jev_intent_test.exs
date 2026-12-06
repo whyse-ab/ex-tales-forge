@@ -40,6 +40,16 @@ defmodule TalesForge.Game.JevIntentTest do
     assert length(JevIntent.skill_label_names(:v2)) == 28
   end
 
+  test "an order or a payment is not plain talk in the action and skill labels" do
+    {_question, labels} = Keyword.fetch!(JevIntent.questions([], :v1), :action)
+    {_question, skills} = Keyword.fetch!(JevIntent.questions([], :v1), :skill)
+
+    refute labels.speak =~ "ask"
+    assert labels.buy == "Buy, order or ask for an item, or pay for one offered."
+    assert labels.spend == "Pay, tip or bribe with nothing bought."
+    refute skills.none =~ "ordering"
+  end
+
   test "candidates are proposed with stable index labels" do
     cands = JevIntent.candidates(context())
     ids = Enum.map(cands, & &1.id)
