@@ -46,6 +46,7 @@ defmodule TalesForge.Game.Combat do
           }
   end
 
+  alias TalesForge.Coerce
   alias TalesForge.Game.Cast
   alias TalesForge.Game.Mechanics
   alias TalesForge.GameCharacter
@@ -88,7 +89,7 @@ defmodule TalesForge.Game.Combat do
   @spec parry(fighter()) :: integer()
   def parry(%GameCharacter{} = fighter) do
     dodge = Mechanics.effective_level(levels(fighter), "dodge")
-    dex = fighter |> stat("DEX") |> to_int(10)
+    dex = fighter |> stat("DEX") |> Coerce.parse_int(10)
     div(dodge, 2) + 50 + 5 * Integer.floor_div(dex - 10, 2)
   end
 
@@ -194,7 +195,7 @@ defmodule TalesForge.Game.Combat do
       |> add_ocean(npc.ocean || %{})
       |> Kernel.+(maslow_shift(npc.maslow_level))
       |> Kernel.+(concern_shift(npc))
-      |> Kernel.-(0.1 * to_int(npc.wounds, 0))
+      |> Kernel.-(0.1 * Coerce.parse_int(npc.wounds, 0))
 
     chance |> max(0.05) |> min(0.95) |> Float.round(2)
   end
@@ -202,7 +203,7 @@ defmodule TalesForge.Game.Combat do
   # Low agreeableness and high extraversion raise the chance; high
   # neuroticism lowers it (each trait 0 to 10, 5 when unknown).
   defp add_ocean(chance, ocean) do
-    trait = fn name -> ocean |> Map.get(name, 5) |> to_int(5) end
+    trait = fn name -> ocean |> Map.get(name, 5) |> Coerce.parse_int(5) end
 
     chance + 0.04 * (5 - trait.("agreeableness")) + 0.02 * (trait.("extraversion") - 5) -
       0.05 * (trait.("neuroticism") - 5)
@@ -305,7 +306,7 @@ defmodule TalesForge.Game.Combat do
   # The attack on `defender`, with its wounds, wound cap and vitality before it.
   defp hit_on(%GameCharacter{} = defender, hit, rolls) do
     cap = Mechanics.wound_max(defender)
-    before = defender.wounds |> to_int(0) |> min(cap)
+    before = defender.wounds |> Coerce.parse_int(0) |> min(cap)
 
     %Hit{
       hit: hit,
@@ -343,7 +344,7 @@ defmodule TalesForge.Game.Combat do
     {after_hit, vitality_after}
   end
 
-  defp con(%Hit{defender: defender}), do: defender |> stat("CON") |> to_int(10)
+  defp con(%Hit{defender: defender}), do: defender |> stat("CON") |> Coerce.parse_int(10)
 
   defp self_wound_line(%{"self_wound" => true} = ex),
     do: "- #{ex["attacker"]} takes 1 wound from the critical miss. The server books it."
@@ -815,16 +816,4 @@ defmodule TalesForge.Game.Combat do
   end
 
   defp name(%GameCharacter{name: name, slug: slug}), do: name || slug || "the character"
-
-  defp to_int(value, _default) when is_integer(value), do: value
-  defp to_int(value, _default) when is_float(value), do: trunc(value)
-
-  defp to_int(value, default) when is_binary(value) do
-    case Integer.parse(value) do
-      {int, _} -> int
-      :error -> default
-    end
-  end
-
-  defp to_int(_value, default), do: default
 end

@@ -41,7 +41,8 @@ defmodule TalesForge.CodingStandardsTest do
     TalesForge.GameCharacter.Agency,
     TalesForge.GameCharacter.Rows,
     TalesForge.GameCharacter.Memories,
-    TalesForge.Admin
+    TalesForge.Admin,
+    TalesForge.Coerce
   ]
 
   for module <- @documented do

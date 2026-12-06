@@ -12,6 +12,7 @@ defmodule TalesForge.Game.Train do
   No LP or failures are needed.
   """
 
+  alias TalesForge.Coerce
   alias TalesForge.Game.Inventory
   alias TalesForge.Game.Mechanics
   alias TalesForge.Game.Progression
@@ -75,7 +76,7 @@ defmodule TalesForge.Game.Train do
       present_ids: List.wrap(present_ids),
       npc_skill: get_in(npc_def || %{}, ["skills", skill]),
       fee_rate: Map.get(npc_def || %{}, "fee_copper"),
-      raw: character |> get_in(["skills", skill]) |> to_int(0),
+      raw: character |> get_in(["skills", skill]) |> Coerce.to_int(0),
       vitality: training_vitality(character),
       coins: Map.get(character, "coins", %{})
     }
@@ -139,8 +140,4 @@ defmodule TalesForge.Game.Train do
       _ -> Mechanics.vitality(character)
     end
   end
-
-  defp to_int(value, _default) when is_integer(value), do: value
-  defp to_int(value, _default) when is_float(value), do: trunc(value)
-  defp to_int(_, default), do: default
 end

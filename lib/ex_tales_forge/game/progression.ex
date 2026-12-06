@@ -51,6 +51,7 @@ defmodule TalesForge.Game.Progression do
   `TalesForge.Playtest.Growth` counts per run.
   """
 
+  alias TalesForge.Coerce
   alias TalesForge.Game.Mechanics
   alias TalesForge.Game.Progression.RestAcc
   alias TalesForge.Game.WorldClock
@@ -253,7 +254,8 @@ defmodule TalesForge.Game.Progression do
   end
 
   defp rest_step(skill, %RestAcc{char: char} = acc, reflected) do
-    if needs_reflection?(char |> get_in(["skills", skill]) |> to_int()) and skill not in reflected do
+    if needs_reflection?(char |> get_in(["skills", skill]) |> Coerce.to_int(0)) and
+         skill not in reflected do
       %{acc | pending: acc.pending ++ [skill]}
     else
       {char, attempts, rolls} = resolve_skill(char, skill, acc.rolls)
@@ -336,7 +338,7 @@ defmodule TalesForge.Game.Progression do
   # LP of the skill: nothing carries over to the next night.
   defp resolve_skill(character, skill, rolls) do
     lp = character |> get_in(["learning_points", skill]) |> to_float() |> trunc()
-    cost = character |> get_in(["skills", skill]) |> to_int() |> lp_per_roll()
+    cost = character |> get_in(["skills", skill]) |> Coerce.to_int(0) |> lp_per_roll()
 
     {character, rolled, rolls} =
       roll_until_success(character, %Run{skill: skill, left: div(lp, cost), cost: cost}, rolls)
@@ -359,7 +361,7 @@ defmodule TalesForge.Game.Progression do
   # Each skill's level and improved mark only change for that skill, so this
   # can be read before the turn's skills resolve.
   defp awaits_reflection?(character, skill, reflected) do
-    level = character |> get_in(["skills", skill]) |> to_int()
+    level = character |> get_in(["skills", skill]) |> Coerce.to_int(0)
 
     skill not in Map.get(character, "improved_since_rest", []) and
       needs_reflection?(level) and skill not in reflected
@@ -374,7 +376,7 @@ defmodule TalesForge.Game.Progression do
 
   defp roll_now(character, skill, rolls) do
     lp = character |> get_in(["learning_points", skill]) |> to_float()
-    cost = character |> get_in(["skills", skill]) |> to_int() |> lp_per_roll()
+    cost = character |> get_in(["skills", skill]) |> Coerce.to_int(0) |> lp_per_roll()
     run = %Run{skill: skill, left: div(trunc(lp), cost), cost: cost}
 
     {character, rolled, rolls} = roll_until_success(character, run, rolls)
@@ -414,7 +416,7 @@ defmodule TalesForge.Game.Progression do
   end
 
   defp attempt(character, %Attempt{skill: skill, roll: roll, gain: gain, bonus: bonus}) do
-    level = character |> get_in(["skills", skill]) |> to_int()
+    level = character |> get_in(["skills", skill]) |> Coerce.to_int(0)
     improved = improves?(roll, level, bonus)
     gain = if improved, do: gain || improvement_gain(), else: 0
     new_level = min(setting(:skill_cap), level + gain)
@@ -468,10 +470,6 @@ defmodule TalesForge.Game.Progression do
 
   defp pair({roll, gain}) when is_integer(roll), do: {roll, gain}
   defp pair(roll) when is_integer(roll), do: {roll, nil}
-
-  defp to_int(value) when is_integer(value), do: value
-  defp to_int(value) when is_float(value), do: trunc(value)
-  defp to_int(_value), do: 0
 
   defp to_float(value) when is_number(value), do: value * 1.0
 
