@@ -293,13 +293,15 @@ defmodule TalesForge.Game.Inventory do
   defp applied(verb, %Trade{item: item, price: price}),
     do: "#{verb} #{item["quantity"]}x #{item["id"]} for #{price}c"
 
-  defp put_trade(%Transaction{} = t, {npc_id, trader, character}, applied) do
+  defp put_trade(%Transaction{} = t, {npc_id, trader, character}, applied),
+    do: %{put_trader(t, npc_id, trader) | character: character, applied: [applied]}
+
+  # The trader `npc_id` as it is now, marked as changed.
+  defp put_trader(%Transaction{} = t, npc_id, trader) do
     %{
       t
-      | character: character,
-        traders: Map.put(t.traders, npc_id, trader),
-        changed: Enum.uniq(t.changed ++ [npc_id]),
-        applied: [applied]
+      | traders: Map.put(t.traders, npc_id, trader),
+        changed: Enum.uniq(t.changed ++ [npc_id])
     }
   end
 
@@ -340,12 +342,15 @@ defmodule TalesForge.Game.Inventory do
     end
   end
 
-  defp validate(:spend, action, %Transaction{character: character}) do
+  defp validate(:spend, action, %Transaction{character: character, traders: payees}) do
     amount = spend_amount(action)
 
     cond do
       amount <= 0 ->
         {:error, "Spend requires parameters.amount_copper."}
+
+      not Map.has_key?(payees, npc_ref(action, "")) ->
+        {:error, "Nobody here takes that payment. Nothing was paid."}
 
       coin_total_copper(character.coins) < amount ->
         {:error, "Insufficient funds (need #{amount}c)."}
@@ -378,55 +383,36 @@ defmodule TalesForge.Game.Inventory do
   # A sold-out entry (quantity 0) is no stock: it was read as 1, so a
   # trader sold an item it did not have (trade offers, PR B).
   def normalize_stock(raw) when is_list(raw) do
-    Enum.flat_map(raw, fn
-      %{} = entry ->
-        item_id = entry |> Map.get("id", "") |> to_string() |> String.trim()
-        quantity = int_field(entry, ["quantity"], 1)
-
-        if item_id == "" or quantity < 1 do
-          []
-        else
-          [
-            %{
-              "id" => item_id,
-              "name" => default_name(entry, item_id),
-              "price_copper" => int_field(entry, ["price_copper", "copper_value"], 0),
-              "quantity" => quantity
-            }
-          ]
-        end
-
-      _ ->
-        []
-    end)
+    for %{} = entry <- raw,
+        item_id = entry_id(entry),
+        item_id != "",
+        quantity = int_field(entry, ["quantity"], 1),
+        quantity >= 1 do
+      %{
+        "id" => item_id,
+        "name" => default_name(entry, item_id),
+        "price_copper" => int_field(entry, ["price_copper", "copper_value"], 0),
+        "quantity" => quantity
+      }
+    end
   end
 
   def normalize_stock(_), do: []
 
   def normalize_items(raw) when is_list(raw) do
-    Enum.flat_map(raw, fn
-      %{} = entry ->
-        item_id = entry |> Map.get("id", "") |> to_string() |> String.trim()
-
-        if item_id == "" do
-          []
-        else
-          [
-            %{
-              "id" => item_id,
-              "name" => default_name(entry, item_id),
-              "copper_value" => int_field(entry, ["copper_value"], 0),
-              "quantity" => max(1, int_field(entry, ["quantity"], 1))
-            }
-          ]
-        end
-
-      _ ->
-        []
-    end)
+    for %{} = entry <- raw, item_id = entry_id(entry), item_id != "" do
+      %{
+        "id" => item_id,
+        "name" => default_name(entry, item_id),
+        "copper_value" => int_field(entry, ["copper_value"], 0),
+        "quantity" => max(1, int_field(entry, ["quantity"], 1))
+      }
+    end
   end
 
   def normalize_items(_), do: []
+
+  defp entry_id(entry), do: entry |> Map.get("id", "") |> to_string() |> String.trim()
 
   @doc """
   The same coins converted up: 10 copper is 1 silver and 500 copper is 1 gold.
@@ -527,14 +513,18 @@ defmodule TalesForge.Game.Inventory do
     }
   end
 
+  # The coins go to the person paid (a present NPC): none are lost.
   defp step(%Transaction{character: character} = t, :spend, _params) do
     amount = spend_amount(t.action)
+    npc_id = npc_ref(t.action, "")
+    payee = Map.fetch!(t.traders, npc_id)
 
-    %{
-      t
-      | character: %{character | coins: deduct_coins(character.coins, amount)},
-        applied: ["spent #{amount}c"]
-    }
+    put_trade(
+      t,
+      {npc_id, %{payee | coins: add_coins(payee.coins, amount)},
+       %{character | coins: deduct_coins(character.coins, amount)}},
+      "spent #{amount}c, paid to #{payee.name}"
+    )
   end
 
   defp step(t, :trade, params) do
@@ -546,15 +536,8 @@ defmodule TalesForge.Game.Inventory do
   end
 
   # The trader `npc_id` with `stock` as its inventory, marked as changed.
-  defp put_stock(%Transaction{traders: traders} = t, npc_id, stock) do
-    trader = Map.fetch!(traders, npc_id)
-
-    %{
-      t
-      | traders: Map.put(traders, npc_id, %{trader | inventory: stock}),
-        changed: Enum.uniq(t.changed ++ [npc_id])
-    }
-  end
+  defp put_stock(%Transaction{traders: traders} = t, npc_id, stock),
+    do: put_trader(t, npc_id, %{Map.fetch!(traders, npc_id) | inventory: stock})
 
   # An item as carried: its id, name, copper value and quantity.
   defp carried(source, item_id, qty) do
@@ -649,9 +632,6 @@ defmodule TalesForge.Game.Inventory do
     |> Map.put("npc_id", buy_npc(t, named_npc, item_id))
   end
 
-  defp resolve_params(:spend, params, %Transaction{action: action}),
-    do: Map.put(params, "amount_copper", spend_amount(%{action | parameters: params}))
-
   defp resolve_params(_type, params, _t), do: params
 
   defp put_item_id(params, action, items),
@@ -727,17 +707,8 @@ defmodule TalesForge.Game.Inventory do
     max(1, int_field(params, ["quantity"], 1))
   end
 
-  defp spend_amount(%SingleAction{} = action) do
-    params = action.parameters || %{}
-
-    case int_field(params, ["amount_copper"], 0) do
-      amount when amount > 0 ->
-        amount
-
-      _ ->
-        parse_copper_hint(to_string(action.target || ""))
-    end
-  end
+  defp spend_amount(%SingleAction{parameters: params}),
+    do: int_field(params || %{}, ["amount_copper"], 0)
 
   def parse_copper_hint(text) when is_binary(text) do
     case Regex.run(~r/(\d+)\s*c(?:opper)?\b/i, text) do
@@ -810,8 +781,9 @@ defmodule TalesForge.Game.Inventory do
   def trader_ids(%SingleAction{action_type: type}, present_npcs) when type in [:buy, :sell],
     do: present_npcs
 
-  def trader_ids(%SingleAction{action_type: :trade} = action, present_npcs),
-    do: Enum.filter(present_npcs, &(&1 == named_trader(action)))
+  def trader_ids(%SingleAction{action_type: type} = action, present_npcs)
+      when type in [:trade, :spend],
+      do: Enum.filter(present_npcs, &(&1 == named_trader(action)))
 
   def trader_ids(_action, _present_npcs), do: []
 

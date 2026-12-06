@@ -155,7 +155,8 @@ defmodule TalesForge.Game.TurnApplyTest do
   test "a payment in silver words costs that amount" do
     s = session("crossroads_ledger", "weary_pilgrim", ["marta_kellen"])
 
-    {world, _handler} = play(s, "I pay Marta two silver for the ale", @spend, @on)
+    pay_marta = %{@spend | target: "marta_kellen"}
+    {world, _handler} = play(s, "I pay Marta two silver for the ale", pay_marta, @on)
 
     assert copper(world["character"]["coins"]) == copper(s.world_state["character"]["coins"]) - 20
   end

@@ -100,23 +100,50 @@ defmodule TalesForge.Game.InventoryTest do
                1
     end
 
-    test "spend deducts coins only", %{world: world} do
-      action = %SingleAction{
-        action_type: :spend,
-        target: "marta_kellen",
-        parameters: %{"amount_copper" => 2}
-      }
-
+    test "spend moves the coins to the person paid: none are lost" do
+      {:ok, session} = GameSessions.create_session(%{name: "Pay Marta"})
+      world = session.world_state
+      action = spend("marta_kellen", 2)
+      traders = Roster.traders(session.id, Inventory.trader_ids(action, ["marta_kellen"]))
       before = Inventory.coin_total_copper(get_in(world, ["character", "coins"]))
+      purse = Inventory.coin_total_copper(traders["marta_kellen"].coins)
 
-      assert {:ok, updated, %{applied: applied}, []} =
-               Inventory.apply_transaction(world, %{}, action)
+      assert {:ok, updated, %{applied: ["spent 2c, paid to " <> _]}, [payee]} =
+               Inventory.apply_transaction(world, traders, action)
 
-      assert applied == ["spent 2c"]
-
-      after_total = Inventory.coin_total_copper(get_in(updated, ["character", "coins"]))
-      assert after_total == before - 2
+      assert Inventory.coin_total_copper(get_in(updated, ["character", "coins"])) == before - 2
+      assert %GameCharacter{slug: "marta_kellen"} = payee
+      assert Inventory.coin_total_copper(payee.coins) == purse + 2
       assert length(get_in(updated, ["character", "inventory"])) == 2
+    end
+
+    test "a person without a stock can be paid too (a miner, a guard)" do
+      {:ok, session} = GameSessions.create_session(%{name: "Tip", adventure_id: "tin_valley"})
+      world = session.world_state
+      action = spend("prospector", 5)
+      traders = Roster.traders(session.id, Inventory.trader_ids(action, ["prospector"]))
+
+      purse = Inventory.coin_total_copper(traders["prospector"].coins)
+
+      assert {:ok, updated, _, [%GameCharacter{slug: "prospector", coins: coins, inventory: []}]} =
+               Inventory.apply_transaction(world, traders, action)
+
+      assert Inventory.coin_total_copper(coins) == purse + 5
+
+      assert Inventory.coin_total_copper(get_in(updated, ["character", "coins"])) ==
+               Inventory.coin_total_copper(get_in(world, ["character", "coins"])) - 5
+    end
+
+    test "spend with no one to pay is refused" do
+      {:ok, session} = GameSessions.create_session(%{name: "Pay nobody"})
+
+      for target <- [nil, "", "nobody_here"] do
+        action = spend(target, 2)
+        traders = Roster.traders(session.id, Inventory.trader_ids(action, ["marta_kellen"]))
+
+        assert {:error, "Nobody here takes that payment. Nothing was paid."} =
+                 Inventory.apply_transaction(session.world_state, traders, action)
+      end
     end
 
     test "failed drop leaves world unchanged", %{world: world} do
@@ -402,6 +429,13 @@ defmodule TalesForge.Game.InventoryTest do
       assert turn.player_action == "drop my hunting knife"
     end
   end
+
+  defp spend(target, amount),
+    do: %SingleAction{
+      action_type: :spend,
+      target: target,
+      parameters: %{"amount_copper" => amount}
+    }
 
   defp sample_world do
     World.default_world_state()

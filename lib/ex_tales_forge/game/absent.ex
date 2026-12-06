@@ -1,7 +1,7 @@
 defmodule TalesForge.Game.Absent do
   @moduledoc """
-  A trade needs both parties in the scene. The refusal for a buy, sell or
-  trade with a person of the session who is not present (Case's "castle"
+  A trade or a payment needs both parties in the scene. The refusal for a buy,
+  sell, trade or spend with a person of the session who is not present (Case's "castle"
   case: the knife sold to Hilde at the inn while she was at her forge).
   """
 
