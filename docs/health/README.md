@@ -46,12 +46,17 @@ that pays debt down needs no extra file. The numbers:
   cycles).
 - `wide_functions`: each `def`/`defp` head with 4 or more parameters
   (counted from the AST, `@impl` callbacks skipped), with its file and count.
+- `undocumented_functions`: each public function of a non-admin `lib/`
+  file that lacks a `@spec` or a `@doc` (read from the AST, `@impl`
+  callbacks skipped, `@doc false` counts as a doc, no `@doc` needed in a
+  `@moduledoc false` module), with its file and what is missing.
 
 It fails when the code is worse than the base: more cycles, a cycle that
 is new or bigger than every base cycle, a new domain -> web reference, a
 new LiveView -> LiveView reference, a new function over a limit, a score
 above its ceiling, a new function with 4+ parameters, a listed one that
-gained parameters, or a raised Credo limit. A rule that is new in the PR
+gained parameters, a public function without `@spec` or `@doc` that is not
+listed, or a raised Credo limit. A rule that is new in the PR
 has nothing at the base to compare with, so it starts from the PR's own
 numbers. Until 2026-10-17 the numbers were committed in `baseline.json`
 and every PR rewrote it; a base that still has that file is compared with
