@@ -368,33 +368,38 @@ defmodule TalesForge.Prompt.Sections.GmTurnAction do
   def glue, do: ""
 
   @impl true
-  def render(%{data: data}) do
-    Context.mechanical_bounds(data.mechanical) <>
-      "\n\nValidated player action (turn #{data.turn_number}), to answer now in the story:\n" <>
+  def render(%{data: data}), do: Context.mechanical_bounds(data.mechanical) <> tail(data)
+
+  # An unclear turn (`TalesForge.Game.Clarify`): nothing happened, so the
+  # tail has no action to answer and no handler result. The question in the
+  # player-request section above is all the GM voices (Gorim session
+  # c716026a: the action tail made the GM narrate a payment that never moved).
+  defp tail(%{player_action: %PlayerAction{clarify: %{}}, turn_number: n}),
+    do: "\n\nUnclear player action (turn #{n}): nothing happened; voice only the question above."
+
+  defp tail(data) do
+    "\n\nValidated player action (turn #{data.turn_number}), to answer now in the story:\n" <>
       Jason.encode!(PlayerAction.encode(data.player_action), pretty: true) <>
       "\n\nAction handler result:\n" <>
       Jason.encode!(handler_payload(data.handler), pretty: true)
   end
 
   defp handler_payload(%HandlerResult{} = handler) do
-    payload = %{
+    hints = handler.state_hints || %{}
+
+    %{
+      "reason" => hints["reason"],
+      "trade" => trade_line(hints["trade"]),
+      "self_check" => hints["self_check"]
+    }
+    |> Map.filter(fn {_key, hint} -> is_binary(hint) end)
+    |> Map.merge(%{
       "handler" => handler.handler,
       "skill" => handler.skill,
       "target" => handler.target,
       "notes" => handler.notes
-    }
-
-    hints = handler.state_hints || %{}
-
-    payload
-    |> put_hint("reason", hints["reason"])
-    |> put_hint("trade", trade_line(hints["trade"]))
-    |> put_hint("self_check", hints["self_check"])
+    })
   end
-
-  defp put_hint(payload, _key, nil), do: payload
-  defp put_hint(payload, key, text) when is_binary(text), do: Map.put(payload, key, text)
-  defp put_hint(payload, _key, _other), do: payload
 
   # The board's decision on a buy or a sale (`TalesForge.Game.Turn.Board.trade_outcome/2`):
   # the GM narrates that outcome and no other.

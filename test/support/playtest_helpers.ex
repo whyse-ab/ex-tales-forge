@@ -99,7 +99,7 @@ defmodule TalesForge.PlaytestHelpers do
     cond do
       system =~ "You are the judge" -> :scorer
       system =~ "You are a playtest bot" -> :persona
-      user =~ "Validated player action" -> :gm
+      user =~ ~r/(Validated|Unclear) player action/ -> :gm
       get_in(request, ["response_format", "json_schema", "name"]) == "narration" -> :scene
       user =~ "overall_intent" -> :intent
       true -> :scene

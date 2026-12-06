@@ -1,0 +1,132 @@
+defmodule TalesForge.Game.GorimClarifyReplayTest do
+  @moduledoc """
+  Card A, PR A1: an unclear turn (`TalesForge.Game.Clarify`) moves nothing,
+  and the GM prompt carries only the question. Replays the clarify turns 1, 3
+  and 4 of Fredrik's prod game as Gorim Stonehand
+  (`test/fixtures/turn_replay/gorim_c716026a.json`), with the GM stubbed to
+  the narration it gave on prod. On turn 3 that narration took the coins and
+  served the food, so the prose check flags it, with no state flag on.
+  """
+  use TalesForge.DataCase, async: false
+
+  import Ecto.Query
+  import TalesForge.PlaytestHelpers, only: [stub_llm: 1]
+
+  alias TalesForge.Game.TurnProcessor
+  alias TalesForge.GameSessions
+  alias TalesForge.Repo
+  alias TalesForge.Schemas.{GameSession, SessionEvent}
+
+  @fixture Path.expand("../../fixtures/turn_replay/gorim_c716026a.json", __DIR__)
+  @env ~w(TURN_STATE_FROM_MECHANICS TURN_APPLY_OUTCOMES)
+
+  setup do
+    saved = Map.new(@env, &{&1, System.get_env(&1)})
+    Enum.each(@env, &System.delete_env/1)
+
+    on_exit(fn ->
+      Enum.each(saved, fn
+        {key, nil} -> System.delete_env(key)
+        {key, value} -> System.put_env(key, value)
+      end)
+
+      System.put_env("LLM_PROVIDER", "mock")
+      System.delete_env("XAI_API_KEY")
+    end)
+
+    :ok
+  end
+
+  test "turns 1, 3 and 4: nothing moves, the prompt has no action to answer, turn 3's prose is flagged" do
+    fixture = @fixture |> File.read!() |> Jason.decode!()
+
+    for step <- fixture["turns"] do
+      label = "Gorim turn #{step["turn"]}: #{step["text"]}"
+      stub_gm(step["recorded_narrative"])
+      session = session(fixture, step["world"])
+      before = books(session.id)
+
+      assert {:ok, _} = TurnProcessor.run(session.id, {step["text"], step["player_action"]}),
+             label
+
+      assert_received {:gm_prompt, prompt}
+
+      assert books(session.id) == before, label
+      assert prompt =~ "## Player's intent: unclear, nothing happened", label
+
+      assert prompt =~
+               "Unclear player action (turn 1): nothing happened; voice only the question above.",
+             label
+
+      refute prompt =~ "to answer now in the story", label
+      refute prompt =~ "Validated player action", label
+      refute prompt =~ "Action handler result", label
+      refute prompt =~ ~s("action_type"), label
+
+      assert mismatch_kinds(session.id) == step["expect"]["prose_mismatch_kinds"], label
+    end
+  end
+
+  defp stub_gm(narrative) do
+    test_pid = self()
+
+    stub_llm(fn
+      :gm, user, _system ->
+        send(test_pid, {:gm_prompt, user})
+        %{"narrative" => narrative}
+
+      _kind, _user, _system ->
+        :default
+    end)
+  end
+
+  defp session(fixture, extra_world) do
+    {:ok, session} =
+      GameSessions.create_session(%{name: "Gorim replay", adventure_id: fixture["adventure_id"]})
+
+    session = GameSessions.get_session!(session.id)
+    start = fixture["start"]
+
+    character =
+      session.world_state["character"]
+      |> Map.merge(%{
+        "coins" => start["coins"],
+        "inventory" => start["inventory"],
+        "location_id" => fixture["location_id"]
+      })
+
+    world =
+      session.world_state
+      |> Map.merge(extra_world)
+      |> Map.merge(%{"character" => character, "location_id" => fixture["location_id"]})
+
+    session |> GameSession.changeset(%{world_state: world}) |> save_session!()
+  end
+
+  # The character's coins and pack, and every trader's purse and stock.
+  defp books(session_id) do
+    session = GameSessions.get_session!(session_id)
+    character = session.world_state["character"]
+
+    traders =
+      Repo.all(
+        from(c in TalesForge.Schemas.GameCharacter,
+          where: c.game_session_id == ^session_id,
+          select: {c.slug, c.coins, c.inventory},
+          order_by: c.slug
+        )
+      )
+
+    {character["coins"], character["inventory"], traders}
+  end
+
+  defp mismatch_kinds(session_id) do
+    SessionEvent
+    |> where([e], e.game_session_id == ^session_id and e.kind == "turn.prose_mismatch")
+    |> select([e], e.payload)
+    |> Repo.all()
+    |> Enum.flat_map(& &1["mismatches"])
+    |> Enum.map(& &1["kind"])
+    |> Enum.uniq()
+  end
+end
