@@ -463,12 +463,8 @@ defmodule TalesForge.Game.Inventory do
     end
   end
 
-  defp named_item(text, items) do
-    case resolve_item_id(to_string(text || ""), items) do
-      nil -> nil
-      id -> Enum.find(items, &(&1["id"] == id))
-    end
-  end
+  defp named_item(text, items),
+    do: Enum.find(items, &(&1["id"] == resolve_item_id(to_string(text || ""), items)))
 
   defp finish(%Transaction{character: %GameCharacter{inventory: inventory, coins: coins}} = t) do
     character = GameCharacter.put(t.character, inventory: inventory, coins: coins)
@@ -540,6 +536,9 @@ defmodule TalesForge.Game.Inventory do
     do: put_trader(t, npc_id, %{Map.fetch!(traders, npc_id) | inventory: stock})
 
   # An item as carried: its id, name, copper value and quantity.
+  defp drop_to(ground, "ground", item), do: add_item(ground, item)
+  defp drop_to(ground, _counterparty, _item), do: ground
+
   defp carried(source, item_id, qty) do
     %{
       "id" => item_id,
@@ -556,10 +555,7 @@ defmodule TalesForge.Game.Inventory do
       inventory = character.inventory
       source = Enum.at(inventory, find_item_index(inventory, leg["id"]))
 
-      ground =
-        if counterparty == "ground",
-          do: add_item(t.ground_items, carried(source, leg["id"], leg["quantity"])),
-          else: t.ground_items
+      ground = drop_to(t.ground_items, counterparty, carried(source, leg["id"], leg["quantity"]))
 
       %{
         t
