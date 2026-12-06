@@ -6,6 +6,7 @@ defmodule Mix.Tasks.Health.CheckTest do
   doctest Mix.Tasks.Health.Check.Params
   doctest Mix.Tasks.Health.Check.LiveViews
   doctest Mix.Tasks.Health.Check.Schemas
+  doctest Mix.Tasks.Health.Check.Specs
 
   @limits %{"cyclomatic_complexity" => 9, "abc_size" => 30}
 
@@ -126,6 +127,68 @@ defmodule Mix.Tasks.Health.CheckTest do
 
     test "a baseline from before the rule has nothing to compare with" do
       assert Check.check(numbers(), wide([{"A.f/4", 4}])) == []
+    end
+  end
+
+  describe "public functions without @spec or @doc" do
+    alias Mix.Tasks.Health.Check.Specs
+
+    defp undocumented(list) do
+      funs =
+        for {f, missing} <- list,
+            do: %{"function" => f, "file" => "lib/a.ex", "missing" => missing}
+
+      Map.put(numbers(), "undocumented_functions", funs)
+    end
+
+    test "the same list or a shorter one passes" do
+      base = undocumented([{"A.f/1", ["@spec", "@doc"]}, {"A.g/0", ["@spec"]}])
+      assert Check.check(base, base) == []
+      assert Check.check(base, undocumented([{"A.f/1", ["@doc"]}])) == []
+    end
+
+    test "a new function without a spec or a doc fails and names the fix" do
+      base = undocumented([{"A.f/1", ["@spec"]}])
+
+      assert [msg] =
+               Check.check(
+                 base,
+                 undocumented([{"A.f/1", ["@spec"]}, {"B.h/2", ["@spec", "@doc"]}])
+               )
+
+      assert msg =~ "new public function without @spec and @doc: B.h/2 (lib/a.ex)"
+      assert msg =~ "Add @spec and @doc"
+    end
+
+    test "a listed function that loses its doc fails" do
+      assert [msg] =
+               Check.check(
+                 undocumented([{"A.f/1", ["@spec"]}]),
+                 undocumented([{"A.f/1", ["@spec", "@doc"]}])
+               )
+
+      assert msg =~ "without @doc: A.f/1"
+    end
+
+    test "a baseline from before the rule has nothing to compare with" do
+      assert Check.check(numbers(), undocumented([{"A.f/1", ["@spec"]}])) == []
+    end
+
+    test "a spec on any clause, a when spec and a @moduledoc false module" do
+      source = """
+      defmodule A do
+        @moduledoc false
+        @spec f(x) :: x when x: term()
+        def f(x) when is_integer(x), do: x
+        def f(x), do: x
+        def g, do: 1
+        defp h, do: 1
+      end
+      """
+
+      assert Specs.missing(source, "lib/a.ex") == [
+               %{"function" => "A.g/0", "file" => "lib/a.ex", "missing" => ["@spec"]}
+             ]
     end
   end
 

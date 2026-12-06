@@ -51,16 +51,20 @@ defmodule Mix.Tasks.Health.Check.Params do
     end)
   end
 
-  # Every module in the AST with the statements of its body, nested
-  # modules with their full name.
-  defp modules({:defmodule, _, [{:__aliases__, _, parts}, [do: body]]}, parent) do
+  @doc """
+  Every module in `ast` with the statements of its body, nested modules
+  with their full name (`parent` prefixes the top ones; pass `nil`). Shared
+  with `Mix.Tasks.Health.Check.Specs`.
+  """
+  @spec modules(Macro.t(), String.t() | nil) :: [{String.t(), [Macro.t()]}]
+  def modules({:defmodule, _, [{:__aliases__, _, parts}, [do: body]]}, parent) do
     name = Enum.join([parent | parts] |> Enum.reject(&is_nil/1), ".")
     stmts = statements(body)
     [{name, stmts} | Enum.flat_map(stmts, &modules(&1, name))]
   end
 
-  defp modules({:__block__, _, stmts}, parent), do: Enum.flat_map(stmts, &modules(&1, parent))
-  defp modules(_ast, _parent), do: []
+  def modules({:__block__, _, stmts}, parent), do: Enum.flat_map(stmts, &modules(&1, parent))
+  def modules(_ast, _parent), do: []
 
   defp statements({:__block__, _, stmts}), do: stmts
   defp statements(stmt), do: [stmt]

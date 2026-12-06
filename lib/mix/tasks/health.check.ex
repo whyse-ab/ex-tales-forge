@@ -36,6 +36,8 @@ defmodule Mix.Tasks.Health.Check do
     * a function head has #{4} or more parameters and is not in the baseline
       (`wide_functions`, `Mix.Tasks.Health.Check.Params`), or a listed
       function gains parameters;
+    * a public function lacks a `@spec` or a `@doc` and is not in the
+      baseline (`undocumented_functions`, `Mix.Tasks.Health.Check.Specs`);
     * the touched `lib/` files that exist at the base do not score at least
       1 lower in total Credo ABC size, or one of them scores more than 10%
       (and more than 3) above its base score (`Mix.Tasks.Health.Check.Files`). New files are
@@ -51,7 +53,7 @@ defmodule Mix.Tasks.Health.Check do
   """
   use Mix.Task
 
-  alias Mix.Tasks.Health.Check.{Files, LiveViews, Params, Schemas}
+  alias Mix.Tasks.Health.Check.{Files, LiveViews, Params, Schemas, Specs}
 
   # The committed baseline that bases from before the base run still carry.
   @old_baseline "docs/health/baseline.json"
@@ -153,7 +155,8 @@ defmodule Mix.Tasks.Health.Check do
       "web_references" => parse_web_references(plain),
       "live_view_references" => LiveViews.references(LiveViews.files(), edges(plain)),
       "complex_functions" => complex_functions(),
-      "wide_functions" => Params.collect()
+      "wide_functions" => Params.collect(),
+      "undocumented_functions" => Specs.collect()
     }
 
     Map.put(numbers, "summary", summary(numbers))
@@ -214,27 +217,17 @@ defmodule Mix.Tasks.Health.Check do
   @spec parse_web_references(String.t()) :: [map()]
   def parse_web_references(out) do
     out
-    |> String.split("\n")
-    |> Enum.reduce({nil, %{}}, &reference_line/2)
-    |> elem(1)
+    |> edges()
+    |> Enum.filter(&web_reference?/1)
+    |> Enum.group_by(&elem(&1, 0), &elem(&1, 1))
     |> Enum.map(fn {from, to} -> %{"from" => from, "to" => Enum.sort(Enum.uniq(to))} end)
     |> Enum.sort_by(& &1["from"])
   end
 
-  defp reference_line(line, {source, acc}) do
-    case Regex.run(~r/^[|`]-- (\S+)/, line) do
-      [_, sink] -> {source, add_reference(acc, source, sink)}
-      nil -> {String.trim(line), acc}
-    end
-  end
+  defp web_reference?({@application, sink}) when sink in @supervised, do: false
 
-  defp add_reference(acc, @application, sink) when sink in @supervised, do: acc
-
-  defp add_reference(acc, source, sink) do
-    if String.starts_with?(source, @domain) and String.starts_with?(sink, @web),
-      do: Map.update(acc, source, [sink], &[sink | &1]),
-      else: acc
-  end
+  defp web_reference?({source, sink}),
+    do: String.starts_with?(source, @domain) and String.starts_with?(sink, @web)
 
   @doc "Every `{source, sink}` file reference in `mix xref graph --format plain` output."
   @spec edges(String.t()) :: [{String.t(), String.t()}]
@@ -281,7 +274,8 @@ defmodule Mix.Tasks.Health.Check do
   def check(baseline, current) do
     cycle_errors(baseline, current) ++
       reference_errors(baseline, current) ++
-      function_errors(baseline, current) ++ wide_errors(baseline, current)
+      function_errors(baseline, current) ++
+      wide_errors(baseline, current) ++ Specs.errors(baseline, current)
   end
 
   @doc "A Credo limit in `limits` that is higher than at the base."
