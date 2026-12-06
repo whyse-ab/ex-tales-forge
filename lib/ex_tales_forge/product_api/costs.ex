@@ -14,6 +14,7 @@ defmodule TalesForge.ProductApi.Costs do
 
   import Ecto.Query
 
+  alias TalesForge.Coerce
   alias TalesForge.Repo
   alias TalesForge.Schemas.AICall
 
@@ -43,7 +44,7 @@ defmodule TalesForge.ProductApi.Costs do
          sum(c.cost_micro_usd)}
       )
       |> Repo.all()
-      |> Map.new(fn {date, micro} -> {date, to_int(micro)} end)
+      |> Map.new(fn {date, micro} -> {date, Coerce.to_int(micro, 0)} end)
 
     if rows == %{} do
       nil
@@ -121,10 +122,6 @@ defmodule TalesForge.ProductApi.Costs do
     |> DateTime.new!(~T[00:00:00], @zone, TimeZoneInfo.TimeZoneDatabase)
     |> DateTime.shift_zone!("Etc/UTC", TimeZoneInfo.TimeZoneDatabase)
   end
-
-  defp to_int(%Decimal{} = d), do: Decimal.to_integer(d)
-  defp to_int(n) when is_integer(n), do: n
-  defp to_int(_other), do: 0
 
   defp usd(micro), do: Float.round(micro / 1_000_000 * 1.0, 2)
 end

@@ -31,6 +31,7 @@ defmodule TalesForge.CodeHeat do
   import Ecto.Query
 
   alias TalesForge.AppRole
+  alias TalesForge.Coerce
   alias TalesForge.Repo
   alias TalesForge.Schemas.AICall
   alias TalesForge.Schemas.CodeHeatSnapshot
@@ -377,14 +378,11 @@ defmodule TalesForge.CodeHeat do
     )
     |> Repo.all()
     |> Enum.map(fn line ->
-      total = to_int(line.total_ms)
+      total = Coerce.to_int(line.total_ms, 0)
 
       %{line | total_ms: total, purpose: line.purpose || "(none)"}
       |> Map.put(:avg_ms, Float.round(total / max(line.calls, 1), 1))
     end)
     |> Enum.sort_by(& &1.total_ms, :desc)
   end
-
-  defp to_int(%Decimal{} = d), do: Decimal.to_integer(d)
-  defp to_int(n) when is_integer(n), do: n
 end

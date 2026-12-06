@@ -36,6 +36,7 @@ defmodule TalesForge.Game.Mechanics do
     @type t :: %__MODULE__{}
   end
 
+  alias TalesForge.Coerce
   alias TalesForge.Game.Schemas.{HandlerResult, MechanicalResolution, PlayerAction}
   alias TalesForge.GameCharacter
 
@@ -322,7 +323,10 @@ defmodule TalesForge.Game.Mechanics do
   @doc "The raw level of `skill` for `character` (0 when untrained)."
   @spec raw_level(map(), String.t()) :: integer()
   def raw_level(character, skill),
-    do: character |> get_in(["skills", normalize_skill_name(skill) || "insight"]) |> to_int(0)
+    do:
+      character
+      |> get_in(["skills", normalize_skill_name(skill) || "insight"])
+      |> Coerce.parse_int(0)
 
   @doc """
   The part levels of a skill split. `level` is the skill level, or
@@ -408,7 +412,7 @@ defmodule TalesForge.Game.Mechanics do
   end
 
   defp roll_at(character, %Roll{skill: normalized, effective: effective, injected: injected}) do
-    raw_level = character |> get_in(["skills", normalized]) |> to_int(0)
+    raw_level = character |> get_in(["skills", normalized]) |> Coerce.parse_int(0)
     {roll, outcome} = roll_outcome(effective, injected)
     {updated, lp} = award(character, normalized, outcome)
 
@@ -500,7 +504,7 @@ defmodule TalesForge.Game.Mechanics do
   def wound_max(%GameCharacter{stats: stats}), do: wound_max(%{"stats" => stats})
 
   def wound_max(character) when is_map(character) do
-    con = character |> get_in(["stats", "CON"]) |> to_int(10)
+    con = character |> get_in(["stats", "CON"]) |> Coerce.parse_int(10)
     max(1, 3 + div(con - 10, 2))
   end
 
@@ -516,7 +520,7 @@ defmodule TalesForge.Game.Mechanics do
 
   def wound(%GameCharacter{} = character, death_roll) do
     cap = wound_max(character)
-    wounds = character.wounds |> to_int(0) |> max(0)
+    wounds = character.wounds |> Coerce.parse_int(0) |> max(0)
 
     if wounds >= cap do
       vitality = if fatal_death_roll?(character, death_roll), do: "dead", else: "down"
@@ -532,8 +536,8 @@ defmodule TalesForge.Game.Mechanics do
   def vitality(character) when is_map(character) do
     cond do
       Map.get(character, "vitality") == "dead" -> "dead"
-      to_int(Map.get(character, "wounds", 0), 0) >= wound_max(character) -> "down"
-      to_int(Map.get(character, "wounds", 0), 0) > 0 -> "hurt"
+      Coerce.parse_int(Map.get(character, "wounds", 0), 0) >= wound_max(character) -> "down"
+      Coerce.parse_int(Map.get(character, "wounds", 0), 0) > 0 -> "hurt"
       true -> "ok"
     end
   end
@@ -605,7 +609,7 @@ defmodule TalesForge.Game.Mechanics do
   end
 
   defp fatal_death_roll?(%GameCharacter{stats: stats}, death_roll) do
-    con = %{"stats" => stats} |> get_in(["stats", "CON"]) |> to_int(10)
+    con = %{"stats" => stats} |> get_in(["stats", "CON"]) |> Coerce.parse_int(10)
     roll = death_roll || :rand.uniform(100)
     roll > con * 2.5
   end
@@ -639,7 +643,7 @@ defmodule TalesForge.Game.Mechanics do
 
   defp stamp_vitality(%GameCharacter{} = character) do
     cap = wound_max(character)
-    wounds = character.wounds |> to_int(0) |> max(0) |> min(cap)
+    wounds = character.wounds |> Coerce.parse_int(0) |> max(0) |> min(cap)
     vitality = vitality(%{"stats" => character.stats, "wounds" => wounds})
     GameCharacter.put(character, wounds: wounds, wound_max: cap, vitality: vitality)
   end
@@ -653,7 +657,7 @@ defmodule TalesForge.Game.Mechanics do
       failures =
         character
         |> Map.get("learning_failures", %{})
-        |> Map.update(skill, 1, fn current -> to_int(current, 0) + 1 end)
+        |> Map.update(skill, 1, fn current -> Coerce.parse_int(current, 0) + 1 end)
 
       Map.put(character, "learning_failures", failures)
     else
@@ -665,9 +669,9 @@ defmodule TalesForge.Game.Mechanics do
   # An untrained one (level 0) uses the untrained floor 5 × max(stat div 3, bonus):
   # anyone can try with raw talent (old rules, 2026-10-07).
   defp effective_skill_level(character, skill) do
-    base = character |> get_in(["skills", skill]) |> to_int(0)
+    base = character |> get_in(["skills", skill]) |> Coerce.parse_int(0)
     stat_key = Map.get(@skill_stat_v2, skill, "WIS")
-    stat_value = character |> get_in(["stats", stat_key]) |> to_int(10)
+    stat_value = character |> get_in(["stats", stat_key]) |> Coerce.parse_int(10)
 
     if base <= 0,
       do: untrained_floor(stat_value),
@@ -792,18 +796,6 @@ defmodule TalesForge.Game.Mechanics do
     do: " The attack goes wrong: the attacker takes normal weapon damage."
 
   def critical_effect(_outcome, _skill), do: ""
-
-  defp to_int(value, _default) when is_integer(value), do: value
-  defp to_int(value, _default) when is_float(value), do: trunc(value)
-
-  defp to_int(value, default) when is_binary(value) do
-    case Integer.parse(value) do
-      {int, _} -> int
-      :error -> default
-    end
-  end
-
-  defp to_int(_, default), do: default
 
   defp to_float(value) when is_float(value), do: value
   defp to_float(value) when is_integer(value), do: value * 1.0
