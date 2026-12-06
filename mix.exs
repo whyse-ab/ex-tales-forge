@@ -186,6 +186,7 @@ defmodule TalesForge.MixProject do
         "health.check",
         "test --cover --warnings-as-errors",
         "docs --warnings-as-errors",
+        "docs.check_links doc",
         "dialyzer"
       ],
       "dev.check": ["compile", "dev.check"],
