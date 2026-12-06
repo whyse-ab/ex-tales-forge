@@ -17,6 +17,7 @@ defmodule TalesForge.ProductApi do
   local adapter and from the HTTP adapter.
   """
 
+  alias TalesForge.BearerToken
   alias TalesForge.Online
   alias TalesForge.Playtest.RunMeta
   alias TalesForge.ProductApi.{Costs, PersonaScores, RunningCommits}
@@ -26,15 +27,7 @@ defmodule TalesForge.ProductApi do
   `PRODUCT_APP_API_TOKEN`, config `:product_api`), or nil when unset or blank.
   """
   @spec token() :: String.t() | nil
-  def token do
-    case Application.get_env(:ex_tales_forge, :product_api, [])[:token] do
-      token when is_binary(token) ->
-        if String.trim(token) == "", do: nil, else: String.trim(token)
-
-      _ ->
-        nil
-    end
-  end
+  def token, do: BearerToken.configured(:product_api)
 
   @doc "The costs of the last 7 days at `now` (`TalesForge.ProductApi.Costs`)."
   @spec costs(DateTime.t()) :: map()

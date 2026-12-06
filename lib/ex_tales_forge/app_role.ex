@@ -65,15 +65,7 @@ defmodule TalesForge.AppRole do
   (`TalesForgeWeb.PeerToken`); admin modules only read it.
   """
   @spec peer_token() :: String.t() | nil
-  def peer_token do
-    with token when is_binary(token) <-
-           Application.get_env(:ex_tales_forge, :costs_peer, [])[:token],
-         trimmed when trimmed != "" <- String.trim(token) do
-      trimmed
-    else
-      _ -> nil
-    end
-  end
+  def peer_token, do: TalesForge.BearerToken.configured(:costs_peer)
 
   @doc """
   This app's role, from its app name.

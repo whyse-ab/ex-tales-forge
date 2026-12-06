@@ -19,6 +19,7 @@ defmodule TalesForge.GameDebug do
 
   import Ecto.Query
 
+  alias TalesForge.BearerToken
   alias TalesForge.Repo
   alias TalesForge.Schemas.{AICall, GameCharacter, GameSession, Turn}
 
@@ -35,15 +36,7 @@ defmodule TalesForge.GameDebug do
   (then the routes answer 404).
   """
   @spec token() :: String.t() | nil
-  def token do
-    case Application.get_env(:ex_tales_forge, :debug_api, [])[:token] do
-      token when is_binary(token) ->
-        if String.trim(token) == "", do: nil, else: String.trim(token)
-
-      _ ->
-        nil
-    end
-  end
+  def token, do: BearerToken.configured(:debug_api)
 
   @doc """
   Games whose player character name contains `text` (case-insensitive), newest
