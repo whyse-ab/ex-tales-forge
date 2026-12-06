@@ -25,6 +25,7 @@ defmodule TalesForge.DeployLanes.AutoCLI do
   alias TalesForge.DeployLanes
   alias TalesForge.DeployLanes.Auto
   alias TalesForge.DeployLanes.SecurityCLI
+  alias TalesForge.DeployLanes.Shell
 
   @deciding "What you're deciding:"
 
@@ -62,18 +63,18 @@ defmodule TalesForge.DeployLanes.AutoCLI do
   defp run("pr", lanes, opts) do
     pr = read_json(opts[:pr])
     checks = read_json(opts[:checks])["checks"] || []
-    {merge_base, 0} = git(["merge-base", opts[:base], opts[:head]])
-    files = changed_files(&git/1, String.trim(merge_base), opts[:head])
+    {merge_base, 0} = Shell.git(["merge-base", opts[:base], opts[:head]])
+    files = changed_files(&Shell.git/1, String.trim(merge_base), opts[:head])
     result = Auto.check(lanes, input(pr, files, checks))
     markdown = Enum.join(summary(result, pr), "\n") <> "\n"
     IO.puts(markdown)
-    append_env("GITHUB_OUTPUT", "lane=#{result.lane}\nclass=#{result.class}\n")
-    append_env("GITHUB_STEP_SUMMARY", markdown)
+    Shell.append_env("GITHUB_OUTPUT", "lane=#{result.lane}\nclass=#{result.class}\n")
+    Shell.append_env("GITHUB_STEP_SUMMARY", markdown)
   end
 
   defp run("history", lanes, opts) do
     prs = read_json(opts[:prs])["prs"] || []
-    IO.puts(history_table(lanes, prs, &git/1))
+    IO.puts(history_table(lanes, prs, &Shell.git/1))
   end
 
   @doc "The input `Auto.check/2` needs, from `pr.json`, the changed files and the checks."
@@ -156,14 +157,4 @@ defmodule TalesForge.DeployLanes.AutoCLI do
   end
 
   defp read_json(path), do: path |> File.read!() |> SecurityCLI.decode_pr()
-
-  defp append_env(var, text) do
-    case System.get_env(var) do
-      nil -> :ok
-      "" -> :ok
-      path -> File.write!(path, text, [:append])
-    end
-  end
-
-  defp git(args), do: System.cmd("git", args, stderr_to_stdout: true)
 end

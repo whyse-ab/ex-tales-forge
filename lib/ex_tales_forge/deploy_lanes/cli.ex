@@ -23,6 +23,7 @@ defmodule TalesForge.DeployLanes.CLI do
   """
 
   alias TalesForge.DeployLanes
+  alias TalesForge.DeployLanes.Shell
 
   @max_listed 40
 
@@ -56,7 +57,11 @@ defmodule TalesForge.DeployLanes.CLI do
 
     result =
       if opts[:sha] do
-        decide(%Run{lanes: lanes, git: &git/1}, opts[:sha], blank_to_nil(opts[:production]))
+        decide(
+          %Run{lanes: lanes, git: &Shell.git/1},
+          opts[:sha],
+          Shell.blank_to_nil(opts[:production])
+        )
       else
         decide_files(lanes, files)
       end
@@ -159,25 +164,9 @@ defmodule TalesForge.DeployLanes.CLI do
   defp emit(%{lane: lane, summary: summary}) do
     markdown = Enum.join(summary, "\n") <> "\n"
     IO.puts(markdown)
-    append_env("GITHUB_OUTPUT", "lane=#{lane}\n")
-    append_env("GITHUB_STEP_SUMMARY", markdown)
+    Shell.append_env("GITHUB_OUTPUT", "lane=#{lane}\n")
+    Shell.append_env("GITHUB_STEP_SUMMARY", markdown)
   end
-
-  defp append_env(var, text) do
-    case System.get_env(var) do
-      nil -> :ok
-      "" -> :ok
-      path -> File.write!(path, text, [:append])
-    end
-  end
-
-  defp git(args), do: System.cmd("git", args, stderr_to_stdout: true)
 
   defp short(sha), do: String.slice(sha, 0, 7)
-
-  defp blank_to_nil(nil), do: nil
-  defp blank_to_nil(value), do: value |> String.trim() |> presence()
-
-  defp presence(""), do: nil
-  defp presence(value), do: value
 end

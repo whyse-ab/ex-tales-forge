@@ -8,7 +8,7 @@
 # (lib/), where Credo, Dialyzer and the tests cover them.
 root = Path.expand("../..", __DIR__)
 
-for file <- ~w(deploy_lanes.ex deploy_lanes/security.ex deploy_lanes/security_cli.ex
+for file <- ~w(deploy_lanes.ex deploy_lanes/shell.ex deploy_lanes/security.ex deploy_lanes/security_cli.ex
                deploy_lanes/auto.ex deploy_lanes/auto_cli.ex) do
   Code.require_file("lib/ex_tales_forge/#{file}", root)
 end

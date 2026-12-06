@@ -32,6 +32,7 @@ init_origin() {
   cp "$root/.github/scripts/deploy_lane.exs" "$dest/.github/scripts/"
   cp "$root/lib/ex_tales_forge/deploy_lanes.ex" "$dest/lib/ex_tales_forge/"
   cp "$root/lib/ex_tales_forge/deploy_lanes/cli.ex" "$dest/lib/ex_tales_forge/deploy_lanes/"
+  cp "$root/lib/ex_tales_forge/deploy_lanes/shell.ex" "$dest/lib/ex_tales_forge/deploy_lanes/"
   printf '%s\n' '[admin]' 'docs/admin-only.md' > "$dest/.github/deploy-lanes.txt"
   printf 'prod\n' > "$dest/docs/admin-only.md"
   printf 'seed\n' > "$dest/README.md"

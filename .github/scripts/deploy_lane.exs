@@ -9,6 +9,7 @@
 # .github/deploy-lanes.txt.
 root = Path.expand("../..", __DIR__)
 Code.require_file("lib/ex_tales_forge/deploy_lanes.ex", root)
+Code.require_file("lib/ex_tales_forge/deploy_lanes/shell.ex", root)
 Code.require_file("lib/ex_tales_forge/deploy_lanes/cli.ex", root)
 File.cd!(root)
 TalesForge.DeployLanes.CLI.main(System.argv())
