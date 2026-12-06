@@ -66,6 +66,6 @@ Hobby mode (Fredrik, 3 Dec 2026): no flag hides work on production; new slices s
 
 ## Quality
 
-Before you finish a code change: `mix compile --warnings-as-errors`, `mix format --check-formatted`, `mix credo --strict`, and `mix test`. Full coding rules are in `docs/coding-standards.md`. UI copy and reports use "confidence", not "unsure" (decision 2026-10-10; `CONTRIBUTING.md`).
+Before you finish a code change, run `mix precommit`: it runs every check CI runs (compile, format, Credo, the boundary and health checks, tests with coverage, docs and their link check, Dialyzer). Full coding rules are in `docs/coding-standards.md`. UI copy and reports use "confidence", not "unsure" (decision 2026-10-10; `CONTRIBUTING.md`).
 
 Do not bring back Ash, email magic-link sign-in, or `jido_ai` without a decision.
