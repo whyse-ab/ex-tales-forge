@@ -8,6 +8,7 @@
 # and the tests cover them.
 root = Path.expand("../..", __DIR__)
 Code.require_file("lib/ex_tales_forge/deploy_lanes.ex", root)
+Code.require_file("lib/ex_tales_forge/deploy_lanes/shell.ex", root)
 Code.require_file("lib/ex_tales_forge/deploy_lanes/security.ex", root)
 Code.require_file("lib/ex_tales_forge/deploy_lanes/normal.ex", root)
 File.cd!(root)

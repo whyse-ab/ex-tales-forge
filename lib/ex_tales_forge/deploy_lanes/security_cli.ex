@@ -37,6 +37,7 @@ defmodule TalesForge.DeployLanes.SecurityCLI do
 
   alias TalesForge.DeployLanes
   alias TalesForge.DeployLanes.Security
+  alias TalesForge.DeployLanes.Shell
 
   defmodule Run do
     @moduledoc """
@@ -79,7 +80,7 @@ defmodule TalesForge.DeployLanes.SecurityCLI do
     run = %Run{
       pr: opts[:pr] |> File.read!() |> decode_pr(),
       ci_green: opts[:ci] == "success",
-      git: &git/1
+      git: &Shell.git/1
     }
 
     emit(decide(mode, run, opts))
@@ -109,7 +110,7 @@ defmodule TalesForge.DeployLanes.SecurityCLI do
 
   defp decide("main", run, opts) do
     lanes = DeployLanes.load(opts[:lanes] || DeployLanes.default_path())
-    decide_main(%{run | lanes: lanes}, opts[:sha], blank_to_nil(opts[:production]))
+    decide_main(%{run | lanes: lanes}, opts[:sha], Shell.blank_to_nil(opts[:production]))
   end
 
   @doc "The lane of a pull request: its changes from the merge base of `base` and `head` to `head`."
@@ -282,16 +283,8 @@ defmodule TalesForge.DeployLanes.SecurityCLI do
   defp emit(%{lane: lane, advisories: advisories, summary: summary}) do
     markdown = Enum.join(summary, "\n") <> "\n"
     IO.puts(markdown)
-    append_env("GITHUB_OUTPUT", "lane=#{lane}\nadvisories=#{Enum.join(advisories, " ")}\n")
-    append_env("GITHUB_STEP_SUMMARY", markdown)
-  end
-
-  defp append_env(var, text) do
-    case System.get_env(var) do
-      nil -> :ok
-      "" -> :ok
-      path -> File.write!(path, text, [:append])
-    end
+    Shell.append_env("GITHUB_OUTPUT", "lane=#{lane}\nadvisories=#{Enum.join(advisories, " ")}\n")
+    Shell.append_env("GITHUB_STEP_SUMMARY", markdown)
   end
 
   @doc """
@@ -434,11 +427,6 @@ defmodule TalesForge.DeployLanes.SecurityCLI do
 
   defp string(<<c::utf8, rest::binary>>, acc), do: string(rest, [<<c::utf8>> | acc])
 
-  defp git(args), do: System.cmd("git", args, stderr_to_stdout: true)
-
   defp short(nil), do: "unknown"
   defp short(sha), do: String.slice(sha, 0, 7)
-
-  defp blank_to_nil(nil), do: nil
-  defp blank_to_nil(value), do: if(String.trim(value) == "", do: nil, else: String.trim(value))
 end

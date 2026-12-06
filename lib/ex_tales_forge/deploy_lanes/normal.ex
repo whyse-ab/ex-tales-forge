@@ -28,6 +28,7 @@ defmodule TalesForge.DeployLanes.Normal do
   """
 
   alias TalesForge.DeployLanes.Security
+  alias TalesForge.DeployLanes.Shell
 
   @typedoc "Both sides of the dependency files and the files changed since production."
   @type input :: %{
@@ -145,8 +146,8 @@ defmodule TalesForge.DeployLanes.Normal do
   end
 
   defp decide(sha, production) when is_binary(sha) and production != "" do
-    with {_, 0} <- git(["merge-base", "--is-ancestor", production, sha]),
-         {files, 0} <- git(["diff", "--name-only", "--no-renames", production, sha]) do
+    with {_, 0} <- Shell.git(["merge-base", "--is-ancestor", production, sha]),
+         {files, 0} <- Shell.git(["diff", "--name-only", "--no-renames", production, sha]) do
       check(%{
         files: String.split(files, "\n", trim: true),
         old_lock: show(production, "mix.lock"),
@@ -165,7 +166,7 @@ defmodule TalesForge.DeployLanes.Normal do
   defp held(reason), do: %{ship: false, reasons: [reason]}
 
   defp show(rev, path) do
-    case git(["show", "#{rev}:#{path}"]) do
+    case Shell.git(["show", "#{rev}:#{path}"]) do
       {text, 0} -> text
       _ -> nil
     end
@@ -182,17 +183,7 @@ defmodule TalesForge.DeployLanes.Normal do
             "\n\nStart it by hand: `gh workflow run deploy-production.yml -f sha=<sha>`.\n"
 
     IO.puts(markdown)
-    append_env("GITHUB_OUTPUT", "ship=#{ship}\n")
-    append_env("GITHUB_STEP_SUMMARY", markdown)
+    Shell.append_env("GITHUB_OUTPUT", "ship=#{ship}\n")
+    Shell.append_env("GITHUB_STEP_SUMMARY", markdown)
   end
-
-  defp append_env(var, text) do
-    case System.get_env(var) do
-      nil -> :ok
-      "" -> :ok
-      path -> File.write!(path, text, [:append])
-    end
-  end
-
-  defp git(args), do: System.cmd("git", args, stderr_to_stdout: true)
 end
