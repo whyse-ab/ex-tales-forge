@@ -4,10 +4,14 @@ defmodule TalesForge.Game.ProseCheck do
   prose with the outcome record (`TalesForge.Game.OutcomeRecord`). Each
   mismatch counts as 1 bug. The check only logs; there is no GM re-run.
 
-  Five kinds of mismatch, with simple pattern rules:
+  Six kinds of mismatch, with simple pattern rules:
 
     * `:coins` — the prose names a coin amount, and the record has no coin
       change of that size;
+    * `:paid` — the prose tells coins handed over or taken with no amount
+      ("the coins you slide across", "sweeps up your coins"), and the
+      record has no coin change. A price the trader names is not `:paid`,
+      so an unclear turn's question may quote one (Gorim session c716026a);
     * `:item` — the prose hands the character an item ("hands you a loaf",
       "slides a token across to you"), and the record has no item gain with
       that name. A turn that paid coins serves the food or drink it paid
@@ -26,7 +30,10 @@ defmodule TalesForge.Game.ProseCheck do
 
   alias TalesForge.Game.WorldClock
 
-  @type mismatch :: %{kind: :coins | :item | :location | :clock | :wound, detail: String.t()}
+  @type mismatch :: %{
+          kind: :coins | :paid | :item | :location | :clock | :wound,
+          detail: String.t()
+        }
 
   @numbers %{
     "a" => 1,
@@ -56,6 +63,10 @@ defmodule TalesForge.Game.ProseCheck do
   # A phrase that names money: a coin word, or @coin_re's "two coppers".
   @coin_word_re ~r/\b(?:coins?|copper|silver|gold)\b|\b(?:\d+|#{@number_words})\s+(?:coppers|silvers)\b/
 
+  # Coins handed over or taken with no amount: "the coins you slide across
+  # the counter", "pockets your coins". Gorim session c716026a, turn 3.
+  @handover_re ~r/\bcoins?\s+you\s+(?:slide|slid|hand|pass|give|count|lay|set|put|push)\b|\b(?:sweeps|scoops|takes|pockets|collects|accepts|tucks)\s+(?:up\s+)?(?:the|your)\s+(?:coins?|coppers|silvers?|gold)\b/
+
   @give_re ~r/\b(?:hands|gives|passes|tosses|slides|offers)\s+you\s+(?:(?:a|an|the|some|your)\s+)?(?!(?:any|no|some|every)(?:thing|one|body)\b)([a-z' -]+?)(?:[.,;!]|\s+for\b|\s+and\b|$)/
 
   # "sliding a small wooden token across to you", "sets a fresh mug of ale
@@ -84,10 +95,13 @@ defmodule TalesForge.Game.ProseCheck do
       [:coins]
       iex> TalesForge.Game.ProseCheck.check("Brenna nods.", record)
       []
+      iex> TalesForge.Game.ProseCheck.check("Brenna eyes the coins you slide across.", record) |> Enum.map(& &1.detail)
+      ["coins you slide"]
   """
   @spec check(String.t() | nil, map() | nil) :: [mismatch()]
   def check(prose, record) when is_binary(prose) and is_map(record) do
     coins(prose, record) ++
+      paid(prose, record) ++
       items(prose, record) ++
       location(prose, record) ++ clock(prose, record) ++ wound(prose, record)
   end
@@ -114,26 +128,32 @@ defmodule TalesForge.Game.ProseCheck do
   end
 
   defp coins(prose, record) do
-    delta = abs(get_in(record, ["coins", "delta_copper"]) || 0)
+    delta = abs(delta_copper(record))
 
-    @coin_re
-    |> Regex.scan(String.downcase(prose))
-    |> Enum.reject(fn [_, n, denom] -> amount(n) * Map.fetch!(@copper, denom) == delta end)
-    |> Enum.map(fn [text | _] -> %{kind: :coins, detail: text} end)
+    for [text, n, denom] <- Regex.scan(@coin_re, String.downcase(prose)),
+        amount(n) * @copper[denom] != delta,
+        do: %{kind: :coins, detail: text}
   end
+
+  defp paid(prose, record) do
+    for [text] <- Regex.scan(@handover_re, String.downcase(prose)),
+        delta_copper(record) == 0,
+        do: %{kind: :paid, detail: text}
+  end
+
+  # The record's coin change for the character, in copper (0 when none).
+  defp delta_copper(record), do: get_in(record, ["coins", "delta_copper"]) || 0
 
   defp amount(n), do: Map.get(@numbers, n) || String.to_integer(n)
 
   defp items(prose, record) do
     gained = record |> get_in(["items", "gained"]) |> List.wrap() |> Enum.map(&item_words/1)
-    paid? = (get_in(record, ["coins", "delta_copper"]) || 0) < 0
+    paid? = delta_copper(record) < 0
 
-    prose
-    |> String.downcase()
-    |> handed(paid?)
-    |> Enum.map(&String.trim(List.last(&1)))
-    |> Enum.reject(&(&1 == "" or coin_word?(&1) or Enum.any?(gained, fn g -> named?(&1, g) end)))
-    |> Enum.map(&%{kind: :item, detail: &1})
+    for match <- handed(String.downcase(prose), paid?),
+        phrase = String.trim(List.last(match)),
+        phrase != "" and not coin_word?(phrase) and not Enum.any?(gained, &named?(phrase, &1)),
+        do: %{kind: :item, detail: phrase}
   end
 
   # What the prose hands over. A paid turn's "slides the ale across to you"
@@ -152,9 +172,7 @@ defmodule TalesForge.Game.ProseCheck do
   end
 
   defp location(prose, %{"location" => %{"from" => same, "to" => same}}) do
-    @move_re
-    |> Regex.scan(prose)
-    |> Enum.map(fn [_, place] -> %{kind: :location, detail: place} end)
+    for [_, place] <- Regex.scan(@move_re, prose), do: %{kind: :location, detail: place}
   end
 
   defp location(_prose, _record), do: []
@@ -163,34 +181,28 @@ defmodule TalesForge.Game.ProseCheck do
   # strike verb with "you" or "your" close after it tells a hit on the
   # character. A dead or down foe already in the record is a booked hit.
   defp wound(prose, %{"combat" => %{"attack" => attack} = combat}) do
-    sentences = String.split(prose, ~r/(?<=[.!?])\s+/)
-    foe_hit? = attack["hit"] == true
-    player_hit? = get_in(combat, ["counter", "hit"]) == true
-
-    foe =
-      if foe_hit?,
-        do: [],
-        else:
-          sentences
-          |> Enum.reject(&Regex.match?(@you_re, &1))
-          |> Enum.flat_map(&(Regex.run(@foe_wound_re, &1) || []))
-          |> Enum.take(1)
-          |> Enum.map(&%{kind: :wound, detail: "foe: " <> &1})
-
-    player =
-      if player_hit?,
-        do: [],
-        else:
-          @player_hit_re
-          |> Regex.run(prose)
-          |> List.wrap()
-          |> Enum.take(1)
-          |> Enum.map(&%{kind: :wound, detail: "character: " <> &1})
-
-    foe ++ player
+    foe_wound(prose, attack["hit"]) ++ player_wound(prose, get_in(combat, ["counter", "hit"]))
   end
 
   defp wound(_prose, _record), do: []
+
+  defp foe_wound(_prose, true), do: []
+
+  defp foe_wound(prose, _missed) do
+    prose
+    |> String.split(~r/(?<=[.!?])\s+/)
+    |> Enum.reject(&Regex.match?(@you_re, &1))
+    |> Enum.find_value(&Regex.run(@foe_wound_re, &1))
+    |> wound_found("foe: ")
+  end
+
+  defp player_wound(_prose, true), do: []
+
+  defp player_wound(prose, _missed),
+    do: @player_hit_re |> Regex.run(prose) |> wound_found("character: ")
+
+  defp wound_found(nil, _who), do: []
+  defp wound_found([words | _], who), do: [%{kind: :wound, detail: who <> words}]
 
   defp clock(prose, record) do
     before = get_in(record, ["clock", "tick_before"]) || 0

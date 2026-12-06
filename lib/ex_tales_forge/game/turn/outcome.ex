@@ -5,6 +5,8 @@ defmodule TalesForge.Game.Turn.Outcome do
     * `TURN_STATE_FROM_MECHANICS=on` or `TURN_APPLY_OUTCOMES=on`: the prose post-check. Each mismatch
       between the GM prose and the outcome record is logged and stored as a
       `turn.prose_mismatch` event. There is no GM re-run.
+    * On an unclear turn (`TalesForge.Game.Clarify`), where nothing moves,
+      it also runs for `:paid` and `:item`, with no flag.
     * Always: the post-check also runs for the `:wound` kind
       alone. Each hit or blood in the prose that the exchange does not have
       is logged and stored as a `turn.prose_mismatch` event.
@@ -103,11 +105,15 @@ defmodule TalesForge.Game.Turn.Outcome do
     state? =
       Turn.flag?(turn, :turn_state_from_mechanics) or Turn.flag?(turn, :turn_apply_outcomes)
 
+    # An unclear turn moves nothing, so coins handed over and items count
+    # there with no flag (a price the question quotes does not).
+    kinds = if is_map(turn.intent.clarify), do: [:wound, :paid, :item], else: [:wound]
+
     if record do
       mismatches =
         narrative
         |> ProseCheck.check(record)
-        |> Enum.filter(&(state? or &1.kind == :wound))
+        |> Enum.filter(&(state? or &1.kind in kinds))
 
       if mismatches != [],
         do:
@@ -147,13 +153,11 @@ defmodule TalesForge.Game.Turn.Outcome do
   end
 
   defp record_events(turn, board) do
-    case Map.get(board, :outcome) do
-      record when is_map(record) ->
-        if Turn.flag?(turn, :turn_outcome_record), do: [OutcomeRecord.event(record)], else: []
+    record = Map.get(board, :outcome)
 
-      _ ->
-        []
-    end
+    if is_map(record) and Turn.flag?(turn, :turn_outcome_record),
+      do: [OutcomeRecord.event(record)],
+      else: []
   end
 
   defp commit_agents({:ok, _}, %Turn{outcome: %{agents: agents}} = turn, board)

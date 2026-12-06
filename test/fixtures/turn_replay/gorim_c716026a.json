@@ -1,0 +1,214 @@
+{
+  "id": "gorim_c716026a",
+  "source": "Fredrik's prod game as Gorim Stonehand, session c716026a-b8cb-4118-8fb3-18e365c2f001 (tin_valley, 2026-12-06), read with GET /internal/debug/sessions/:id",
+  "owner": "Bobby (card A, PR A1). Case confirmed the bugs on this session.",
+  "note": "Turns 1, 3 and 4 were clarify-band Jev reads (recorded_intent). Each case replays the player action that IntentJev.clarify/3 builds for that read (the words go to the person who asks, with the question's candidates), and stubs the GM with the recorded narrative. On a clarify turn nothing moves, the GM prompt tail has no action JSON, and the prose check flags turn 3's payment prose. The candidates follow IntentClarification.candidates/2 for the recorded top 2. Gorim's start is his state on prod now; no personal data.",
+  "adventure_id": "tin_valley",
+  "location_id": "valley_inn",
+  "start": {
+    "coins": {
+      "copper": 0,
+      "gold": 1,
+      "silver": 0
+    },
+    "inventory": [
+      {
+        "copper_value": 30,
+        "id": "travel_cloak",
+        "name": "travel cloak",
+        "quantity": 1
+      },
+      {
+        "copper_value": 8,
+        "id": "waterskin",
+        "name": "waterskin",
+        "quantity": 1
+      },
+      {
+        "copper_value": 12,
+        "id": "trail_rations",
+        "name": "trail rations (3 days)",
+        "quantity": 1
+      },
+      {
+        "copper_value": 8,
+        "id": "flint_and_steel",
+        "name": "flint and steel",
+        "quantity": 1
+      },
+      {
+        "copper_value": 20,
+        "id": "bedroll",
+        "name": "bedroll",
+        "quantity": 1
+      },
+      {
+        "copper_value": 60,
+        "id": "short_sword",
+        "name": "Short sword",
+        "quantity": 1
+      }
+    ]
+  },
+  "turns": [
+    {
+      "turn": 1,
+      "text": "\"a bit of both I reacon\", I say \"Nothings better than ale and something warm in the belly\"",
+      "recorded_intent": {
+        "action": "speak",
+        "band": "clarify",
+        "top2": [
+          [
+            "speak",
+            0.55
+          ],
+          [
+            "buy",
+            0.45
+          ]
+        ]
+      },
+      "world": {},
+      "player_action": {
+        "overall_intent": "\"a bit of both I reacon\", I say \"Nothings better than ale and something warm in the belly\"",
+        "action": {
+          "action_type": "speak",
+          "target": "innkeep",
+          "parameters": {}
+        },
+        "deferred_actions": [],
+        "confidence": 0.55,
+        "clarify": {
+          "words": "\"a bit of both I reacon\", I say \"Nothings better than ale and something warm in the belly\"",
+          "candidates": [
+            "talk to Brenna Holt",
+            "buy from Brenna Holt"
+          ],
+          "npc_id": "innkeep",
+          "npc": "Brenna Holt",
+          "style": "helpful"
+        }
+      },
+      "recorded_narrative": "Brenna's laugh rolls across the counter like a barrel down a ramp. \"A bit of both, you reckon? Nothing better than ale and something warm in the belly—now there's a dwarf after my own heart.\" She reaches for a clean tankard, fills it with a practiced tilt until the foam kisses the rim, and slides it across without a drop spilled. \"Stew's still bubbling if you're after a bowl, three copper more, or bread and cheese for two if the stew's too dear. Your coin's good either way.\"\n\nShe leans a hip against the bar, eyes bright with the easy curiosity of a woman who hears every rumor the valley coughs up. \"First night in the Tin? You look like you've swung more than tankards in your time. Osric Vane up in the Square is paying decent silver for anyone with steel who'll help clear that orc nest off the cut before the next salt cart disappears. Or are you just passing through?\"",
+      "expect": {
+        "prose_mismatch_kinds": []
+      }
+    },
+    {
+      "turn": 3,
+      "text": "fair enough - here's the 7 coppers with my thanks. Now this Osric, who is that?",
+      "recorded_intent": {
+        "action": "buy",
+        "band": "clarify",
+        "top2": [
+          [
+            "buy",
+            0.49
+          ],
+          [
+            "spend",
+            0.34
+          ]
+        ]
+      },
+      "world": {
+        "open_offer": {
+          "age": 0,
+          "giver": "innkeep",
+          "giver_name": "Brenna Holt",
+          "item": {
+            "id": "stew_bowl",
+            "name": "Bowl of Stew",
+            "quantity": 1
+          },
+          "location_id": "valley_inn",
+          "options": [],
+          "price": 5
+        }
+      },
+      "player_action": {
+        "overall_intent": "fair enough - here's the 7 coppers with my thanks. Now this Osric, who is that?",
+        "action": {
+          "action_type": "speak",
+          "target": "innkeep",
+          "parameters": {}
+        },
+        "deferred_actions": [],
+        "confidence": 0.49,
+        "clarify": {
+          "words": "fair enough - here's the 7 coppers with my thanks. Now this Osric, who is that?",
+          "candidates": [
+            "buy Bowl of Stew",
+            "pay Brenna Holt"
+          ],
+          "npc_id": "innkeep",
+          "npc": "Brenna Holt",
+          "style": "helpful"
+        }
+      },
+      "recorded_narrative": "Brenna's eyes light up at the sight of the coins you slide across the counter. She sweeps them up with a quick, practiced motion, drops them into her apron pouch, and ladles a generous helping of thick onion stew into a wooden bowl. She tears off a chunk of dark bread, adds a wedge of sharp cheese, and sets the lot before you with a warm nod. \"There you are, friend—hot and hearty.\"\n\nShe leans on the bar, voice dropping a touch as she answers your question. \"Osric Vane? Guild steward up in the Market Square. Stern sort, but fair with his coin. He's been offering silver to anyone with steel enough to drive the orcs off the cut so the tin road stays open. Folk say the beasts are getting bolder, though some mutter the real trouble's closer to home. Why, you looking for work like that?\"\n\nThe stew's steam curls up, rich with herbs, while a miner at the far table coughs once and stares into his mug. Brenna's gaze lingers on you, expectant.",
+      "expect": {
+        "prose_mismatch_kinds": [
+          "paid"
+        ]
+      }
+    },
+    {
+      "turn": 4,
+      "text": "thank you kindly I say and take my ale and stew over to the miner that coughed",
+      "recorded_intent": {
+        "action": "interact",
+        "band": "clarify",
+        "top2": [
+          [
+            "interact",
+            0.35
+          ],
+          [
+            "freeform",
+            0.28
+          ]
+        ]
+      },
+      "world": {
+        "open_offer": {
+          "age": 0,
+          "giver": "innkeep",
+          "giver_name": "Brenna Holt",
+          "item": {
+            "id": "stew_bowl",
+            "name": "Bowl of Stew",
+            "quantity": 1
+          },
+          "location_id": "valley_inn",
+          "options": [],
+          "price": 5
+        }
+      },
+      "player_action": {
+        "overall_intent": "thank you kindly I say and take my ale and stew over to the miner that coughed",
+        "action": {
+          "action_type": "speak",
+          "target": "innkeep",
+          "parameters": {}
+        },
+        "deferred_actions": [],
+        "confidence": 0.35,
+        "clarify": {
+          "words": "thank you kindly I say and take my ale and stew over to the miner that coughed",
+          "candidates": [
+            "handle the miner",
+            "do something else"
+          ],
+          "npc_id": "innkeep",
+          "npc": "Brenna Holt",
+          "style": "helpful"
+        }
+      },
+      "recorded_narrative": "Thank you kindly, you say, and Brenna's eyes follow your glance toward the empty tables where the last of the miners have already shuffled out into the yard. \"Take your ale and stew over to the miner that coughed?\" she echoes, a puzzled smile tugging at her mouth as she slides the wooden bowl across the counter, steam rising from the thick broth. \"That'd be young Caldern, but he's long gone back up the hill with his cough and his worries. If it's company you're after, the drovers will be in after dark. Five coppers for the stew, friend, and another two if you still want the bread and cheese to go with it.\"\n\nShe leans across the scarred wood, lowering her voice a touch. \"Or were you thinking of heading up the cut yourself? Osric Vane is always looking for a strong arm that doesn't spook easy. Pays in silver, he does, and the Guild coin spends well anywhere in the valley.\"",
+      "expect": {
+        "prose_mismatch_kinds": []
+      }
+    }
+  ]
+}
