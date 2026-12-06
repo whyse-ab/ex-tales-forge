@@ -283,6 +283,10 @@ if config_env() != :test do
   config :ex_tales_forge, :product_api, token: System.get_env("PRODUCT_APP_API_TOKEN")
   config :ex_tales_forge, :workflow_api, token: System.get_env("WORKFLOW_API_TOKEN")
 
+  # The bots' read-only game view (GET /internal/debug/*): TALES_FORGE_DEBUG_TOKEN.
+  # Unset = the routes answer 404.
+  config :ex_tales_forge, :debug_api, token: System.get_env("TALES_FORGE_DEBUG_TOKEN")
+
   if workflow_url = System.get_env("WORKFLOW_URL") do
     config :ex_tales_forge, :workflow_client, base_url: workflow_url
   end

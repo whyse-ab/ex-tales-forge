@@ -226,6 +226,15 @@ defmodule TalesForgeWeb.Router do
     get "/persona-scores", ProductApiController, :persona_scores
   end
 
+  # The bots' read-only view of played games (TALES_FORGE_DEBUG_TOKEN, 404
+  # while unset); see GameDebugController. No write, no LLM call.
+  scope "/internal/debug", TalesForgeWeb do
+    pipe_through :api
+
+    get "/sessions", GameDebugController, :index
+    get "/sessions/:id", GameDebugController, :show
+  end
+
   # Old bookmarks for the presentation; the admin page does the sign-in.
   # Declared before the Workflow catch-all, which would otherwise take
   # `/team/presentation` as `/team/*rest`.

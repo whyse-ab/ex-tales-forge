@@ -50,6 +50,10 @@ defmodule TalesForgeWeb.AccessControlTest do
     {:get, "/internal/product/online"},
     {:get, "/internal/product/running-commits"},
     {:get, "/internal/product/persona-scores"},
+    # The bots' read-only game view, bearer token TALES_FORGE_DEBUG_TOKEN
+    # (GameDebugController).
+    {:get, "/internal/debug/sessions"},
+    {:get, "/internal/debug/sessions/:id"},
     # Redirects to /admin/team/presentation, which then requires sign-in.
     {:get, "/team/presentation"}
   ]
