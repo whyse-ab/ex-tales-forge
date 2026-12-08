@@ -284,7 +284,7 @@ defmodule Mix.Tasks.Health.Snapshot do
     Enum.join(
       for {{k, _, color}, {from, to}} <- Enum.zip(@segments, segs),
           to > from,
-          do: segment(g, i, row[k], color, {from, to})
+          do: segment(g, i, {row[k], color, from, to})
     ) <> bar_total(g, i, total(row))
   end
 
@@ -354,7 +354,7 @@ defmodule Mix.Tasks.Health.Snapshot do
 
   # One segment, with its value on a labelled bar: dark with a white halo,
   # so it reads over any bar. A thin segment gets a smaller number.
-  defp segment(g, i, value, color, {from, to}) do
+  defp segment(g, i, {value, color, from, to}) do
     {low, high} = {y(g, from), y(g, to)}
     size = (low - high - 1) |> min(10) |> max(6) |> round()
 

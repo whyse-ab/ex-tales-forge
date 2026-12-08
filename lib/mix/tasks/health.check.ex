@@ -334,12 +334,14 @@ defmodule Mix.Tasks.Health.Check do
   defp live_view_errors(_baseline, _current), do: []
 
   defp new_references(allowed, current, kind) do
-    allowed = MapSet.new(for r <- allowed, to <- r["to"], do: {r["from"], to})
+    allowed = MapSet.new(pairs(allowed))
 
-    for r <- current, to <- r["to"], {r["from"], to} not in allowed do
-      "new #{kind} reference: #{r["from"]} -> #{to}"
+    for {from, to} = pair <- pairs(current), pair not in allowed do
+      "new #{kind} reference: #{from} -> #{to}"
     end
   end
+
+  defp pairs(refs), do: for(r <- refs, to <- r["to"], do: {r["from"], to})
 
   defp function_errors(baseline, current) do
     allowed = Map.new(baseline["complex_functions"], &{&1["function"], &1})
