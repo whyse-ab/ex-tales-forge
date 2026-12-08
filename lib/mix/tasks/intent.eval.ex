@@ -35,7 +35,9 @@ defmodule Mix.Tasks.Intent.Eval do
     * `--concurrency` — read N items at once (default 1).
     * `--timeout-ms` — the Jev reader's receive timeout (default 4000).
     * `--retries` — retries on 429/5xx for the Jev reader (default 0).
-    * `--fixture` / `--worlds` — override the fixture paths.
+    * `--fixture` / `--worlds` — override the fixture paths. The history set
+      (`test/fixtures/intent_eval/history/`) is its own file and split:
+      `--fixture test/fixtures/intent_eval/history/items.jsonl --split history`.
     * `--jev-model` — Jev model (default `jev-1.13.0`).
     * `--cache` — a directory for Jev replies, keyed by the SHA-256 of each exact
       request (`TalesForge.IntentEval.Readers.request_key/3`). Unchanged requests
@@ -51,10 +53,14 @@ defmodule Mix.Tasks.Intent.Eval do
       only; prints the raw, in-sample and 5-fold cross-validated ECE.
     * `--skill-split` — ask the skill-split question (default off; also
       `SKILL_SPLIT=on`).
-    * `--narration-chars` / `--player-chars` — Jev context windows (defaults
-      800 / 600; also `JEV_NARRATION_CHARS` / `JEV_PLAYER_CHARS`).
-    * `--last-actions` — send the last 3 player actions in state (default off;
-      also `JEV_LAST_ACTIONS=on`).
+    * `--player-chars` — Jev context window for the player's line (default
+      600; also `JEV_PLAYER_CHARS`).
+    * `--window` / `--window-tokens` — the exchanges and the token budget of
+      the window Jev reads beside the line (defaults: `JEV_WINDOW_EXCHANGES`
+      and `JEV_WINDOW_TOKENS`, `TalesForge.Config`).
+    * `--window-pad` — a JSON file of `{"player", "reply"}` exchanges that fill
+      a window shorter than `--window`, oldest first. For cost and latency
+      runs only: items rarely have more history than one exchange.
     * `--clarify-v2` — use the v2 clarify bands (act_min 0.80, ask_below 0.45,
       raw 0.30, runner_up 0.40). Default off; also `JEV_CLARIFY_V2=on`.
     * `--runner-up` — override the runner-up plausible threshold (default 0.25,
@@ -86,9 +92,10 @@ defmodule Mix.Tasks.Intent.Eval do
     calibration_version: :string,
     i_mean_it: :boolean,
     skill_split: :boolean,
-    narration_chars: :integer,
+    window: :integer,
+    window_tokens: :integer,
+    window_pad: :string,
     player_chars: :integer,
-    last_actions: :boolean,
     clarify_v2: :boolean,
     runner_up: :float
   ]

@@ -74,9 +74,17 @@ defmodule TalesForge.Game.IntentTest do
     test "buy, order, ask for, pay for and sell win over speak" do
       assert heuristic_action("I ask for an ale") == :buy
       assert heuristic_action("I order stew") == :buy
-      assert heuristic_action("I ask Marta for a mug of ale") == :speak
+      assert heuristic_action("I ask Marta for a mug of ale") == :buy
       assert heuristic_action("I tell her I'll pay for the stew") == :buy
       assert heuristic_action("I tell her I want to sell my knife") == :sell
+    end
+
+    test "asking for money or a reward is talk, not a buy (h-fp08)" do
+      text =
+        "Like I said before, I slew the orc chief last night, so I ask Brenna for the bounty money."
+
+      assert heuristic_action(text) == :speak
+      assert heuristic_action("I ask Brenna for a bowl of stew") == :buy
     end
 
     test "a hand-over of coin is a payment" do

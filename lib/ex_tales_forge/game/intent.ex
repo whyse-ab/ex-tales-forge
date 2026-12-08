@@ -73,7 +73,8 @@ defmodule TalesForge.Game.Intent do
   # order?"). The first match names the action.
   @coin_words "(?:coppers?|silvers?|gold|coins?)"
   @trade_verbs [
-    {~r/\b(buy|purchase)\b|(?<!in )\borders?\b(?! \w+ to\b| to\b)|\basks? for\b/i, :buy},
+    {~r/\b(buy|purchase)\b|(?<!in )\borders?\b(?! \w+ to\b| to\b)|\basks?(?:\s+\w+)?\s+for\b(?!\s+(?:the\s+|my\s+|some\s+)?(?:bounty|reward|money|payment|coins?)\b)/i,
+     :buy},
     {~r/\bpay\b.+\bfor\b/i, :buy},
     {~r/\b(?:hand|give|slide|pass|toss|push)s?\b[^.]*\b#{@coin_words}\b|\bhere(?:['\x{2019}]s| is| are)\b[^.]*\b#{@coin_words}\b/iu,
      :spend},

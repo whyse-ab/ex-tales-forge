@@ -15,7 +15,7 @@ defmodule TalesForge.IntentEval do
   """
 
   alias TalesForge.Game.Mechanics
-  alias TalesForge.IntentEval.{Metrics, Readers, Report, Run}
+  alias TalesForge.IntentEval.{Exchanges, Metrics, Readers, Report, Run}
 
   @default_fixture "test/fixtures/intent_eval/items.jsonl"
   @default_worlds "test/fixtures/intent_eval/worlds.json"
@@ -161,13 +161,12 @@ defmodule TalesForge.IntentEval do
       "character" => character(ctx),
       "player_inventory" => ctx["inventory"] || [],
       "situation_lines" => [],
-      "recent_turns" => recent_turns(ctx),
       "valid_skills" => Mechanics.skill_stat_map() |> Map.keys() |> Enum.sort(),
       "variant" => "default",
       "places" => places,
-      "npc_locations" => npc_locations(ctx),
-      "last_narration" => ctx["last_narration"]
+      "npc_locations" => npc_locations(ctx)
     }
+    |> Map.merge(Exchanges.history(ctx, recent_turns(ctx)))
   end
 
   defp present_ids(ctx) do
@@ -204,6 +203,7 @@ defmodule TalesForge.IntentEval do
     |> List.wrap()
     |> Enum.map(fn
       %{"action" => _, "outcome" => _} = turn -> turn
+      %{"action" => action} -> %{"action" => action, "outcome" => "none"}
       other -> %{"action" => to_string(other), "outcome" => "none"}
     end)
   end

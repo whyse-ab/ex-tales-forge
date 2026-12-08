@@ -15,10 +15,7 @@ defmodule TalesForge.IntentEval.Readers do
 
   alias TalesForge.Game.{Intent, JevIntent, SelfCheck}
   alias TalesForge.Game.Schemas.{IntentExtraction, SingleAction}
-  alias TalesForge.IntentEval.JevRequest
-
-  @jev_model "jev-1.13.0"
-  @default_timeout_ms 4_000
+  alias TalesForge.IntentEval.{JevCall, JevRequest}
 
   defmodule Input do
     @moduledoc """
@@ -47,6 +44,8 @@ defmodule TalesForge.IntentEval.Readers do
           required(:top2) => [atom()],
           required(:cost) => float(),
           required(:cached) => boolean(),
+          optional(:latency_ms) => non_neg_integer(),
+          optional(:input_tokens) => non_neg_integer() | nil,
           optional(:self_check) => [SelfCheck.ask()] | nil,
           optional(:raw_confidence) => float(),
           optional(:probabilities) => %{atom() => %{atom() => float()}}
@@ -75,20 +74,13 @@ defmodule TalesForge.IntentEval.Readers do
     %{candidates: candidates, state: state, questions: questions} =
       JevRequest.request(context, item["text"], jev_opts)
 
-    post_opts =
-      [
-        model: Keyword.get(jev_opts, :model, @jev_model),
-        max_retries: Keyword.get(jev_opts, :max_retries, 0),
-        receive_timeout: Keyword.get(jev_opts, :timeout_ms, @default_timeout_ms)
-      ]
-      |> maybe_key(Keyword.get(jev_opts, :api_key))
-
     request = %{state: state, questions: questions}
 
-    case JevRequest.cached_post(request, post_opts, Keyword.get(jev_opts, :cache_dir)) do
-      {:ok, reply, cached?} ->
+    case JevCall.post(request, jev_opts) do
+      {:ok, reply, usage} ->
         reading = JevIntent.decode(reply, candidates, text: item["text"], context: context)
-        reading |> from_jev() |> Map.put(:cached, cached?)
+
+        reading |> from_jev() |> Map.merge(usage)
 
       {:error, reason} ->
         Logger.warning("intent eval: jev error item=#{item["id"]} reason=#{error_reason(reason)}")
@@ -108,11 +100,6 @@ defmodule TalesForge.IntentEval.Readers do
   defdelegate request(context, text, switches), to: JevRequest
   defdelegate request_key(state, questions, model), to: JevRequest
 
-  defp maybe_key(opts, key) when is_binary(key) and key != "",
-    do: Keyword.put(opts, :api_key, key)
-
-  defp maybe_key(opts, _key), do: opts
-
   defp from_jev(reading) do
     %{
       reader: :jev,
@@ -128,7 +115,6 @@ defmodule TalesForge.IntentEval.Readers do
       action_probabilities: reading.action_probabilities,
       top2: reading.top2,
       cost: reading.cost,
-      cached: false,
       raw_confidence: reading.raw_confidence,
       probabilities: reading.probabilities,
       self_check: reading.self_check

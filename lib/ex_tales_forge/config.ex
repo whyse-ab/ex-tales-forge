@@ -86,6 +86,27 @@ defmodule TalesForge.Config do
     do: Application.get_env(:ex_tales_forge, :player_quote_min_benign_confidence, 0.90)
 
   @doc """
+  How many of the last exchanges (a player line and the reply) Jev reads with
+  a player line (`JEV_WINDOW_EXCHANGES`, default 1). 0 sends none.
+  """
+  @spec jev_window_exchanges() :: non_neg_integer()
+  def jev_window_exchanges, do: env_int("JEV_WINDOW_EXCHANGES", 1)
+
+  @doc """
+  The most tokens (estimated, characters / 4) of exchanges Jev reads with a
+  player line (`JEV_WINDOW_TOKENS`, default 2000). The oldest exchanges drop first.
+  """
+  @spec jev_window_tokens() :: pos_integer()
+  def jev_window_tokens, do: env_int("JEV_WINDOW_TOKENS", 2000)
+
+  @doc """
+  How many characters of the end of the last reply Jev also reads, as
+  `last_narration` beside the window (`JEV_WINDOW_TAIL_CHARS`, default 200; 0 sends none).
+  """
+  @spec jev_window_tail_chars() :: non_neg_integer()
+  def jev_window_tail_chars, do: env_int("JEV_WINDOW_TAIL_CHARS", 200)
+
+  @doc """
   The minimum "GM thinking" pause before the streamed narration shows, in ms
   (`GM_MIN_DELAY_MS`, default 1500). The play page's typing dots fill it
   (docs/design-gm-streaming.md).

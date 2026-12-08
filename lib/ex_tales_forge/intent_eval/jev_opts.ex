@@ -8,22 +8,23 @@ defmodule TalesForge.IntentEval.JevOpts do
   `TalesForge.Config`, not this struct.
   """
 
-  @narration_chars 800
   @player_chars 600
 
   defstruct skill_split: false,
-            narration_chars: @narration_chars,
             player_chars: @player_chars,
-            last_actions: false,
+            window: nil,
+            window_tokens: nil,
+            window_pad: [],
             clarify_v2: false,
             runner_up: nil
 
   @typedoc "Eval Jev request and band switches."
   @type t :: %__MODULE__{
           skill_split: boolean(),
-          narration_chars: pos_integer(),
           player_chars: pos_integer(),
-          last_actions: boolean(),
+          window: non_neg_integer() | nil,
+          window_tokens: pos_integer() | nil,
+          window_pad: [TalesForge.Game.JevWindow.exchange()],
           clarify_v2: boolean(),
           runner_up: float() | nil
         }
@@ -31,11 +32,13 @@ defmodule TalesForge.IntentEval.JevOpts do
   @doc """
   Builds the switches from `mix intent.eval` flags, falling back to env vars.
 
-  Flags win when set. Otherwise `SKILL_SPLIT`, `JEV_NARRATION_CHARS`,
-  `JEV_PLAYER_CHARS`, `JEV_LAST_ACTIONS` and `JEV_CLARIFY_V2` are read.
-  Booleans follow `TalesForge.Config`: `on`, `true` and `1` are true.
-  Missing values are today's defaults (split, last-actions and clarify
-  v2 off, 800 / 600 chars, no runner-up override).
+  Flags win when set. Otherwise `SKILL_SPLIT`, `JEV_PLAYER_CHARS` and
+  `JEV_CLARIFY_V2` are read. Booleans follow `TalesForge.Config`: `on`,
+  `true` and `1` are true. Missing values are today's defaults (split and
+  clarify v2 off, 600 chars, no runner-up override, the window of
+  `TalesForge.Config`). `window` and `window_tokens` set the exchanges and
+  the token budget of the window; `window_pad` is a JSON file of exchanges
+  that fill a short window up to `window` (for cost and latency runs).
 
   `getenv` defaults to `System.get_env/1`; tests pass their own.
   """
@@ -43,10 +46,10 @@ defmodule TalesForge.IntentEval.JevOpts do
   def from_flags(opts, getenv \\ &System.get_env/1) do
     %__MODULE__{
       skill_split: bool(opts[:skill_split], getenv.("SKILL_SPLIT")),
-      narration_chars:
-        int(opts[:narration_chars], getenv.("JEV_NARRATION_CHARS"), @narration_chars),
       player_chars: int(opts[:player_chars], getenv.("JEV_PLAYER_CHARS"), @player_chars),
-      last_actions: bool(opts[:last_actions], getenv.("JEV_LAST_ACTIONS")),
+      window: opts[:window],
+      window_tokens: opts[:window_tokens],
+      window_pad: pad(opts[:window_pad]),
       clarify_v2: bool(opts[:clarify_v2], getenv.("JEV_CLARIFY_V2")),
       runner_up: number(opts[:runner_up])
     }
@@ -81,6 +84,9 @@ defmodule TalesForge.IntentEval.JevOpts do
         raise ArgumentError, "expected a positive integer, got: #{inspect(env)}"
     end
   end
+
+  defp pad(nil), do: []
+  defp pad(path), do: path |> File.read!() |> Jason.decode!()
 
   defp number(n) when is_number(n) and n >= 0, do: n / 1
   defp number(nil), do: nil

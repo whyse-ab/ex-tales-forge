@@ -26,8 +26,7 @@ defmodule TalesForge.Game.JevIntentTest do
         "valley_inn" => %{"name" => "Valley Inn", "exits" => ["market_square"]},
         "market_square" => %{"name" => "Market Square", "exits" => ["valley_inn"]}
       },
-      "fixtures" => ["hearth"],
-      "last_narration" => "The fire crackles."
+      "fixtures" => ["hearth"]
     }
   end
 
@@ -246,6 +245,61 @@ defmodule TalesForge.Game.JevIntentTest do
 
       assert state["open_offer"] ==
                "Brenna Holt has Bread and Cheese for 2c, or Bowl of Stew for 5c"
+    end
+  end
+
+  describe "state: the window and the open offer" do
+    @gorim_reply "Seven copper all told for the stew and the bread, then."
+
+    test "Gorim T3: the last exchange and the 7c bundle are in the state, the scene is not" do
+      bundle = %{
+        "giver" => "innkeep",
+        "giver_name" => "Brenna Holt",
+        "price" => 7,
+        "items" => [
+          %{"item" => %{"id" => "stew_bowl", "name" => "Bowl of Stew"}, "price" => 5},
+          %{"item" => %{"id" => "bread_cheese", "name" => "Bread and Cheese"}, "price" => 2}
+        ],
+        "location_id" => "valley_inn"
+      }
+
+      context =
+        context()
+        |> Map.put("open_offer", bundle)
+        |> Map.put("exchanges", [
+          %{"player" => "how about both?", "reply" => @gorim_reply},
+          %{"player" => "fair enough", "reply" => "She nods."}
+        ])
+
+      state =
+        context
+        |> Map.update!("exchanges", &Enum.take(&1, -1))
+        |> JevIntent.state("here's the 7 coppers")
+
+      assert state["recent_exchanges"] == [%{"player" => "fair enough", "reply" => "She nods."}]
+      assert state["open_offer"] =~ "Bowl of Stew for 5c, and Bread and Cheese for 2c, 7c in all"
+      assert state["last_narration"] == "She nods."
+    end
+
+    test "Gorim T1: the last exchange is what Brenna said, an empty window leaves no key" do
+      context = Map.put(context(), "exchanges", [%{"player" => nil, "reply" => @gorim_reply}])
+
+      assert JevIntent.state(context, "a bit of both")["recent_exchanges"] ==
+               [%{"reply" => @gorim_reply}]
+
+      refute Map.has_key?(
+               JevIntent.state(%{context | "exchanges" => []}, "a bit of both"),
+               "recent_exchanges"
+             )
+
+      refute Map.has_key?(JevIntent.state(context(), "a bit of both"), "recent_exchanges")
+    end
+
+    test "with no option the Config window is one exchange" do
+      exchanges = [%{"player" => "one", "reply" => "r1"}, %{"player" => "two", "reply" => "r2"}]
+      state = JevIntent.state(Map.put(context(), "exchanges", exchanges), "Hmm.")
+
+      assert Enum.map(state["recent_exchanges"], & &1["player"]) == ["two"]
     end
   end
 

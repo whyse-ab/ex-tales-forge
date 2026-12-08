@@ -227,6 +227,12 @@
     "player_text": "Hmm.",
     "present": [
       "Brenna Holt (innkeep)"
+    ],
+    "recent_exchanges": [
+      {
+        "player": "Meal.",
+        "reply": "Brenna nods."
+      }
     ]
   }
 }
