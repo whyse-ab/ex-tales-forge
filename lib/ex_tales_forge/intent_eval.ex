@@ -166,7 +166,7 @@ defmodule TalesForge.IntentEval do
       "places" => places,
       "npc_locations" => npc_locations(ctx)
     }
-    |> Map.merge(history(ctx))
+    |> Map.merge(Exchanges.history(ctx, recent_turns(ctx)))
   end
 
   defp present_ids(ctx) do
@@ -194,17 +194,6 @@ defmodule TalesForge.IntentEval do
       "name" => ctx["character_name"] || "the traveller",
       "coins" => ctx["coins"] || %{},
       "inventory" => ctx["inventory"] || []
-    }
-  end
-
-  # What the player did and was told so far, and the offer left open.
-  defp history(ctx) do
-    turns = recent_turns(ctx)
-
-    %{
-      "recent_turns" => turns,
-      "exchanges" => ctx["exchanges"] || Exchanges.of(turns, ctx["last_narration"]),
-      "open_offer" => ctx["open_offer"]
     }
   end
 

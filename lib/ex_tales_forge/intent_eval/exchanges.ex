@@ -6,6 +6,20 @@ defmodule TalesForge.IntentEval.Exchanges do
   """
 
   @doc """
+  The history part of an eval context: the player's `turns`, their `exchanges`
+  (the item's own, or built from the turns and `last_narration`) and the
+  offer left open.
+  """
+  @spec history(map(), [map()]) :: map()
+  def history(ctx, turns) do
+    %{
+      "recent_turns" => turns,
+      "exchanges" => ctx["exchanges"] || of(turns, ctx["last_narration"]),
+      "open_offer" => ctx["open_offer"]
+    }
+  end
+
+  @doc """
   The exchanges of `turns` (`%{"action" => line}` maps, oldest first) and the
   `narration`: earlier lines have no reply, the last line has the narration.
   With no line the narration is the opening scene, an exchange with no player

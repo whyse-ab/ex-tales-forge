@@ -73,24 +73,6 @@ defmodule TalesForge.IntentEval.JevRequest do
     end
   end
 
-  @doc """
-  `cached_post/3` with what the eval reports of a call: `{:ok, reply, meta}`,
-  `meta` holding `cached`, `latency_ms` (the wait for the reply or the cache
-  read) and `input_tokens`; or `{:error, reason}`.
-  """
-  @spec timed_post(%{state: map(), questions: keyword()}, keyword(), String.t() | nil) ::
-          {:ok, map(), map()} | {:error, term()}
-  def timed_post(request, post_opts, dir) do
-    case :timer.tc(fn -> cached_post(request, post_opts, dir) end, :millisecond) do
-      {ms, {:ok, reply, cached?}} ->
-        {:ok, reply,
-         %{cached: cached?, latency_ms: ms, input_tokens: get_in(reply, [:usage, :input_tokens])}}
-
-      {_ms, error} ->
-        error
-    end
-  end
-
   def switches(jev_opts) do
     case Keyword.get(jev_opts, :switches) do
       %JevOpts{} = switches -> switches
