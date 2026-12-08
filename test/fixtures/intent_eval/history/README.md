@@ -1,15 +1,15 @@
 # History set (A3)
 
 Items for judging how much history Jev needs. They are in their own split,
-`history`, apart from `tune` and `holdout`. The labels (`gold`) are empty:
-Case labels first, then the N arms run.
+`history`, apart from `tune` and `holdout`. Case labelled the gold (2026-12-08).
+Two items that repeated tune items are out (179f1a64 t12 = tune r131,
+7aa51c61 t6 = tune r004): 48 items remain.
 
 Run it:
 
     MIX_ENV=dev mix intent.eval --fixture test/fixtures/intent_eval/history/items.jsonl \
       --split history --readers jev --window 1
 
-Until `gold` is filled, the scores in the report mean nothing; read the dump.
 
 ## Source
 

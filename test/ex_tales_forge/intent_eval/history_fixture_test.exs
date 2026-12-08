@@ -6,11 +6,12 @@ defmodule TalesForge.IntentEval.HistoryFixtureTest do
   @path "test/fixtures/intent_eval/history/items.jsonl"
   defp items, do: IntentEval.load_items(@path)
 
-  test "the history set is its own split, with ids unique and gold labels empty" do
-    assert length(items()) >= 50
+  test "the history set is its own split, with ids unique and gold labels filled by Case" do
+    assert length(items()) == 48
     assert Enum.all?(items(), &(&1["split"] == "history"))
     assert items() |> Enum.map(& &1["id"]) |> Enum.uniq() |> length() == length(items())
-    assert Enum.all?(items(), &(&1["gold"]["action"] == nil and &1["reviewed"] == false))
+    assert Enum.all?(items(), &is_binary(&1["gold"]["action"]))
+    refute Enum.any?(items(), &(&1["id"] in ~w(hist-179f1a64-t12 hist-7aa51c61-t6)))
   end
 
   test "an item holds at most 10 prior exchanges and keeps no email or link" do

@@ -203,6 +203,7 @@ defmodule TalesForge.IntentEval do
     |> List.wrap()
     |> Enum.map(fn
       %{"action" => _, "outcome" => _} = turn -> turn
+      %{"action" => action} -> %{"action" => action, "outcome" => "none"}
       other -> %{"action" => to_string(other), "outcome" => "none"}
     end)
   end
