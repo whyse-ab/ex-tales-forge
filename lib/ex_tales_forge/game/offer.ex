@@ -15,9 +15,9 @@ defmodule TalesForge.Game.Offer do
   unclear: nothing moves and the seller asks which one
   (`TalesForge.Game.Clarify`).
 
-  An offer of several items ("the stew and the cheese", `items`) has the sum
+  An offer of several items ("the stew and the bread", `items`) has the sum
   as its `price`; accepting it buys each item at its stock price, or none.
-  "Stew or cheese" is no bundle: it is the pick-one `options`.
+  "Stew or bread" is no bundle: it is the pick-one `options`.
 
   A session has at most one open offer, kept in its world state
   (`"open_offer"`, `to_world/1`). The player answers it on the next turn
@@ -138,14 +138,8 @@ defmodule TalesForge.Game.Offer do
 
   defp name(item), do: item["name"] || item["id"]
 
-  @doc "True when the words only ask (every sentence a question): a price, not a purchase."
-  @spec asked?(String.t() | nil) :: boolean()
-  def asked?(text) when is_binary(text) do
-    sentences = Regex.split(~r/(?<=[.!?;])\s+/, String.trim(text), trim: true)
-    sentences != [] and Enum.all?(sentences, &String.ends_with?(&1, "?"))
-  end
-
-  def asked?(_text), do: false
+  @doc "True when the words only ask a price (`Bundle.asked?/2`)."
+  defdelegate asked?(text, stock \\ []), to: Bundle
 
   @doc """
   The kinds of goods in `stock` with more than one item, each with its items
@@ -219,7 +213,7 @@ defmodule TalesForge.Game.Offer do
     do: %{player_action | action: Bundle.accepting(stored), offer_answer: :accept}
 
   defp deal(%PlayerAction{} = player_action, stored, %{"item" => item, "price" => price}) do
-    quantity = item["quantity"] || 1
+    quantity = max(1, item["quantity"] || 1)
 
     {type, trader} = CounterOffer.accepting(stored)
 

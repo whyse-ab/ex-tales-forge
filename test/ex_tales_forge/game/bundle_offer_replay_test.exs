@@ -1,7 +1,7 @@
 defmodule TalesForge.Game.BundleOfferReplayTest do
   @moduledoc """
   Multi-item offer: Gorim Stonehand (`test/fixtures/turn_replay/gorim_c716026a.json`,
-  start state) wants the stew and the cheese (playtest 8a9dbde9: Brenna quoted
+  start state) wants the stew and the bread (playtest 8a9dbde9: Brenna quoted
   the stew alone). One offer of both for 7c opens and nothing moves; his
   accept (turn 3's words) pays 7c once and moves both items, never the ale.
   """
@@ -15,6 +15,7 @@ defmodule TalesForge.Game.BundleOfferReplayTest do
   alias TalesForge.Repo
   alias TalesForge.Schemas.GameSession
 
+  @t2 "how about both the stew and the bread? I smile - my stomach says there is room for both"
   @fixture Path.expand("../../fixtures/turn_replay/gorim_c716026a.json", __DIR__)
 
   setup do
@@ -23,7 +24,7 @@ defmodule TalesForge.Game.BundleOfferReplayTest do
     %{session: gorim_session()}
   end
 
-  test "Gorim asks for the stew and the cheese: one 7c offer, then his yes buys both", %{
+  test "Gorim asks for the stew and the bread: one 7c offer, then his yes buys both", %{
     session: session
   } do
     before =
@@ -32,8 +33,7 @@ defmodule TalesForge.Game.BundleOfferReplayTest do
     assert {:ok, _} =
              TurnProcessor.run(
                session.id,
-               {"Could I have the stew and the cheese both, Brenna?",
-                buy("Could I have the stew and the cheese both, Brenna?")}
+               {@t2, buy(@t2)}
              )
 
     assert {gorim(session.id)["coins"], purse_and_stock(session.id, "innkeep")} ==

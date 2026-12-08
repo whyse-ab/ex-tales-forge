@@ -168,19 +168,22 @@ defmodule TalesForge.GameCharacter.Roster do
   `price_copper`, and whose coins are their purse. A definition's `"buys"`,
   `"lends"` and `"serves"` say how the trader trades
   (`TalesForge.Game.Trade`). An id that is not an NPC of the session is
-  left out.
+  left out. Items with less than `in_stock` (default 1) of them are left out
+  of the stock; the inventory step passes 0 to see a sold-out item.
   """
-  @spec traders(Ecto.UUID.t(), [String.t()]) :: %{String.t() => GameCharacter.t()}
-  def traders(session_id, npc_ids) when is_list(npc_ids) do
+  @spec traders(Ecto.UUID.t(), [String.t()], non_neg_integer()) :: %{
+          String.t() => GameCharacter.t()
+        }
+  def traders(session_id, npc_ids, in_stock \\ 1) when is_list(npc_ids) do
     Enum.reduce(npc_ids, %{}, fn npc_id, acc ->
       case Rows.get(session_id, npc_id) do
-        %Person{} = inst -> Map.put(acc, npc_id, trader(inst))
+        %Person{} = inst -> Map.put(acc, npc_id, trader(inst, in_stock))
         nil -> acc
       end
     end)
   end
 
-  defp trader(%Person{npc_id: npc_id, personality: definition} = inst) do
+  defp trader(%Person{npc_id: npc_id, personality: definition} = inst, in_stock) do
     %GameCharacter{
       slug: npc_id,
       name: definition["name"] || npc_id,
@@ -188,7 +191,7 @@ defmodule TalesForge.GameCharacter.Roster do
       inventory:
         inst.runtime_state
         |> Map.get("stock", definition_stock(inst))
-        |> TalesForge.Game.Inventory.normalize_stock(),
+        |> TalesForge.Game.Inventory.normalize_stock(in_stock),
       runtime: Map.take(definition, ["buys", "lends", "serves"])
     }
   end

@@ -97,7 +97,7 @@ defmodule TalesForge.Game.Inventory do
   @spec named_item(SingleAction.t(), %{String.t() => GameCharacter.t()}, String.t() | nil) ::
           SingleAction.t()
   def named_item(%SingleAction{action_type: :buy} = action, traders, text) do
-    Bundle.named(action, stocks(traders), text) || single_item(action, traders, text)
+    Bundle.named(action, stocks(traders, 0), text) || single_item(action, traders, text)
   end
 
   defp single_item(action, traders, text) do
@@ -111,6 +111,14 @@ defmodule TalesForge.Game.Inventory do
       _ -> action
     end
   end
+
+  @doc false
+  # True when the buy `action` only asks the price: Jev read it so, or the
+  # sentences of `text` that name the seller's items are questions.
+  @spec asked?(SingleAction.t(), %{String.t() => GameCharacter.t()}, String.t() | nil) ::
+          boolean()
+  def asked?(%SingleAction{} = action, traders, text),
+    do: Offer.asks?(action) or Bundle.asked?(text, seller_stock(traders, npc_ref(action, "")))
 
   @doc false
   # True when the buy `action` is unclear: it names no item and lists options (`named_item/3`).
@@ -135,8 +143,8 @@ defmodule TalesForge.Game.Inventory do
     Map.get_lazy(stocks, npc_id, fn -> stocks |> Map.values() |> Enum.concat() end)
   end
 
-  defp stocks(traders),
-    do: Map.new(traders, fn {id, gc} -> {id, normalize_stock(gc.inventory)} end)
+  defp stocks(traders, in_stock \\ 1),
+    do: Map.new(traders, fn {id, gc} -> {id, normalize_stock(gc.inventory, in_stock)} end)
 
   defp transaction(world_state, traders, action) when is_map(traders) do
     character = GameCharacter.from_sheet(Map.get(world_state, "character", %{}))
@@ -157,11 +165,8 @@ defmodule TalesForge.Game.Inventory do
   defp decide(
          %Transaction{action: %SingleAction{action_type: :buy, parameters: %{"items" => ids}}} = t
        ) do
-    with {:ok, _npc_id, %Offer{price: total} = offer} <- purchase_offer(t) do
-      if (named_price(t) || total) < total,
-        do: {:ok, offer},
-        else: Bundle.buy_each(t, ids, &decide/1)
-    end
+    with {:ok, _npc_id, offer} <- purchase_offer(t),
+         do: Bundle.settle(t, offer, {ids, named_price(t), &decide/1})
   end
 
   defp decide(%Transaction{action: %SingleAction{action_type: type}} = t)
@@ -203,8 +208,8 @@ defmodule TalesForge.Game.Inventory do
   end
 
   defp stock_offer(%GameCharacter{} = trader, stock, %{"items" => ids}) do
-    with {:ok, items, price} <- Bundle.priced(stock, ids),
-         do: {:ok, %Offer{giver: trader, item: nil, price: price, items: items}}
+    with {:ok, fields} <- Bundle.offer_fields(stock, ids),
+         do: {:ok, struct(Offer, [giver: trader] ++ fields)}
   end
 
   defp stock_offer(%GameCharacter{} = trader, stock, params) do
@@ -277,7 +282,8 @@ defmodule TalesForge.Game.Inventory do
   defp settled(npc_id, {:trade, %Trade{} = trade}), do: {:ok, npc_id, trade}
   defp settled(_npc_id, counter_offer), do: counter_offer
 
-  defp total(params, item), do: price_copper(params, item) * action_quantity(params)
+  defp total(params, item),
+    do: price_copper(params, item) * action_quantity(params) + int_field(params, ["surcharge"], 0)
 
   defp goods(item, params),
     do: %{"id" => item["id"], "name" => item["name"], "quantity" => action_quantity(params)}
@@ -395,12 +401,16 @@ defmodule TalesForge.Game.Inventory do
 
   # A sold-out entry (quantity 0) is no stock: it was read as 1, so a
   # trader sold an item it did not have (trade offers, PR B).
-  def normalize_stock(raw) when is_list(raw) do
+  @doc false
+  @spec normalize_stock(term(), non_neg_integer()) :: [map()]
+  def normalize_stock(raw, in_stock \\ 1)
+
+  def normalize_stock(raw, in_stock) when is_list(raw) do
     for %{} = entry <- raw,
         item_id = entry_id(entry),
         item_id != "",
         quantity = int_field(entry, ["quantity"], 1),
-        quantity >= 1 do
+        quantity >= in_stock do
       %{
         "id" => item_id,
         "name" => default_name(entry, item_id),
@@ -410,7 +420,7 @@ defmodule TalesForge.Game.Inventory do
     end
   end
 
-  def normalize_stock(_), do: []
+  def normalize_stock(_, _in_stock), do: []
 
   def normalize_items(raw) when is_list(raw) do
     for %{} = entry <- raw, item_id = entry_id(entry), item_id != "" do

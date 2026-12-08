@@ -422,7 +422,7 @@ defmodule TalesForge.Game.Turn.Board do
   defp apply_inventory(world_state, %__MODULE__{session: session} = board, refusals) do
     action = board.player_action.action
     ids = Inventory.trader_ids(action, Map.get(world_state, "present_npcs", []))
-    traders = session.id |> Roster.traders(ids) |> refuse(refusals)
+    traders = session.id |> Roster.traders(ids, 0) |> refuse(refusals)
 
     case decide_inventory(world_state, traders, board.player_action) do
       {:ok, %Offer{} = offer} ->
@@ -451,8 +451,7 @@ defmodule TalesForge.Game.Turn.Board do
   defp decide_inventory(world_state, traders, %{action: %SingleAction{action_type: :buy}} = pa) do
     action = Inventory.named_item(pa.action, traders, pa.overall_intent)
 
-    asked? =
-      (Offer.asks?(pa.action) or Offer.asked?(pa.overall_intent)) and pa.offer_answer != :accept
+    asked? = Inventory.asked?(action, traders, pa.overall_intent) and pa.offer_answer != :accept
 
     if asked? or Inventory.unclear?(action),
       do: Inventory.offer(world_state, traders, action),

@@ -2,6 +2,8 @@ defmodule TalesForge.Game.BundleTest do
   use ExUnit.Case, async: true
 
   alias TalesForge.Game.Bundle
+
+  doctest Bundle
   alias TalesForge.Game.Schemas.SingleAction
 
   @stock [
@@ -18,6 +20,20 @@ defmodule TalesForge.Game.BundleTest do
     assert params == %{"items" => ["stew_bowl", "bread_cheese"], "npc_id" => "innkeep"}
   end
 
+  test "once one item is named, another word of a name names its item: the real Gorim T2" do
+    t2 = "how about both the stew and the bread? I smile - my stomach says there is room for both"
+    assert %SingleAction{parameters: %{"items" => ["stew_bowl", "bread_cheese"]}} = named(t2)
+
+    assert %SingleAction{parameters: %{"items" => ["ale_mug", "bread_cheese"]}} =
+             named("cheese and ale")
+  end
+
+  test "such a word alone, or beside no named item, names nothing" do
+    assert named("a loaf of bread") == nil
+    assert named("a bowl of soup and some bread") == nil
+    assert named("bread") == nil
+  end
+
   test "the last word of a name names its item" do
     assert %SingleAction{parameters: %{"items" => ["ale_mug", "stew_bowl"]}} =
              named("an ale and a stew")
@@ -25,14 +41,13 @@ defmodule TalesForge.Game.BundleTest do
 
   test "'or' makes the pick-one options, never a bundle" do
     assert %SingleAction{parameters: %{"options" => ["stew_bowl", "bread_cheese"]} = params} =
-             named("the stew or the cheese")
+             named("the stew or the bread")
 
     refute Map.has_key?(params, "items")
   end
 
   test "one match, no match, or words in quotes is no bundle" do
     assert named("just the stew") == nil
-    assert named("a loaf of bread") == nil
     assert named(~s(I buy the stew and say "the ale and the cheese")) == nil
     assert named(nil) == nil
   end
@@ -51,10 +66,13 @@ defmodule TalesForge.Game.BundleTest do
     assert Bundle.named(action, %{"innkeep" => @stock}, "the stew and the cheese") == nil
   end
 
-  test "priced gives each item its stock price and the sum, or an error for an unstocked item" do
-    assert {:ok, [%{"price" => 5}, %{"price" => 2}], 7} =
-             Bundle.priced(@stock, ["stew_bowl", "ale_mug"])
+  test "offer_fields gives a bundle its stock prices and sum, leaving out an unstocked item" do
+    assert {:ok, [price: 7, items: [%{"price" => 5}, %{"price" => 2}]]} =
+             Bundle.offer_fields(@stock, ["stew_bowl", "ale_mug"])
 
-    assert Bundle.priced(@stock, ["stew_bowl", "pie"]) == :error
+    assert {:ok, [item: %{"id" => "stew_bowl"}, price: 5]} =
+             Bundle.offer_fields(@stock, ["stew_bowl", "pie"])
+
+    assert Bundle.offer_fields(@stock, ["pie"]) == :error
   end
 end
