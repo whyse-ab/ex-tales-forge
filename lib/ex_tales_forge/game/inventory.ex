@@ -97,7 +97,7 @@ defmodule TalesForge.Game.Inventory do
   @spec named_item(SingleAction.t(), %{String.t() => GameCharacter.t()}, String.t() | nil) ::
           SingleAction.t()
   def named_item(%SingleAction{action_type: :buy} = action, traders, text) do
-    Bundle.named(action, stocks(traders, 0), text) || single_item(action, traders, text)
+    Bundle.named(action, traders, text) || single_item(action, traders, text)
   end
 
   defp single_item(action, traders, text) do
@@ -118,7 +118,7 @@ defmodule TalesForge.Game.Inventory do
   @spec asked?(SingleAction.t(), %{String.t() => GameCharacter.t()}, String.t() | nil) ::
           boolean()
   def asked?(%SingleAction{} = action, traders, text),
-    do: Offer.asks?(action) or Bundle.asked?(text, seller_stock(traders, npc_ref(action, "")))
+    do: Offer.asks?(action) or Bundle.asked?(text, Bundle.listed(traders, npc_ref(action, "")))
 
   @doc false
   # True when the buy `action` is unclear: it names no item and lists options (`named_item/3`).
@@ -139,12 +139,11 @@ defmodule TalesForge.Game.Inventory do
   end
 
   defp seller_stock(traders, npc_id) do
-    stocks = stocks(traders)
-    Map.get_lazy(stocks, npc_id, fn -> stocks |> Map.values() |> Enum.concat() end)
+    case Map.fetch(traders, npc_id) do
+      {:ok, trader} -> normalize_stock(trader.inventory)
+      :error -> traders |> Map.values() |> Enum.flat_map(&normalize_stock(&1.inventory))
+    end
   end
-
-  defp stocks(traders, in_stock \\ 1),
-    do: Map.new(traders, fn {id, gc} -> {id, normalize_stock(gc.inventory, in_stock)} end)
 
   defp transaction(world_state, traders, action) when is_map(traders) do
     character = GameCharacter.from_sheet(Map.get(world_state, "character", %{}))
@@ -401,16 +400,12 @@ defmodule TalesForge.Game.Inventory do
 
   # A sold-out entry (quantity 0) is no stock: it was read as 1, so a
   # trader sold an item it did not have (trade offers, PR B).
-  @doc false
-  @spec normalize_stock(term(), non_neg_integer()) :: [map()]
-  def normalize_stock(raw, in_stock \\ 1)
-
-  def normalize_stock(raw, in_stock) when is_list(raw) do
+  def normalize_stock(raw) when is_list(raw) do
     for %{} = entry <- raw,
         item_id = entry_id(entry),
         item_id != "",
         quantity = int_field(entry, ["quantity"], 1),
-        quantity >= in_stock do
+        quantity >= 1 do
       %{
         "id" => item_id,
         "name" => default_name(entry, item_id),
@@ -420,7 +415,7 @@ defmodule TalesForge.Game.Inventory do
     end
   end
 
-  def normalize_stock(_, _in_stock), do: []
+  def normalize_stock(_), do: []
 
   def normalize_items(raw) when is_list(raw) do
     for %{} = entry <- raw, item_id = entry_id(entry), item_id != "" do

@@ -13,7 +13,8 @@ defmodule TalesForge.Game.BundleTest do
   ]
   @action %SingleAction{action_type: :buy, target: "innkeep", parameters: %{"price_copper" => 5}}
 
-  defp named(text, stock \\ @stock), do: Bundle.named(@action, %{"innkeep" => stock}, text)
+  defp named(text, stock \\ @stock),
+    do: Bundle.named(@action, %{"innkeep" => %{runtime: %{}, inventory: stock}}, text)
 
   test "two items named by their names are a bundle; stale price and item words are dropped" do
     assert %SingleAction{parameters: params} = named("the stew and the bread and cheese")
@@ -32,6 +33,14 @@ defmodule TalesForge.Game.BundleTest do
     assert named("a loaf of bread") == nil
     assert named("a bowl of soup and some bread") == nil
     assert named("bread") == nil
+  end
+
+  test "a question about one item and a statement about another buys the other" do
+    line = "How about the stew? I buy the bread."
+    assert %SingleAction{parameters: %{"item_id" => "bread_cheese"} = params} = named(line)
+    refute Map.has_key?(params, "items")
+    refute Bundle.asked?(line, @stock)
+    assert Bundle.asked?("How about the stew? And the bread?", @stock)
   end
 
   test "the last word of a name names its item" do

@@ -194,11 +194,10 @@ defmodule TalesForge.Game.TradeOffersTest do
       assert %{"price" => 7, "items" => [_, _]} = open_offer(session.id)
     end
 
-    test "bread sold out: a direct buy of both moves nothing and Brenna offers the stew",
+    test "bread sold out through real trades: a direct buy of both moves nothing and Brenna offers the stew",
          %{session: session} do
-      stock(session.id, fn stock ->
-        Enum.map(stock, &if(&1["id"] == "bread_cheese", do: Map.put(&1, "quantity", 0), else: &1))
-      end)
+      sell_out(session.id, "bread_cheese")
+      refute Enum.any?(brenna_stock(session.id), &(&1["id"] == "bread_cheese"))
 
       before = snapshot(session.id)
       {_, countered} = play(session.id, "I buy the stew and the bread.", :buy)
@@ -208,6 +207,15 @@ defmodule TalesForge.Game.TradeOffersTest do
                open_offer(session.id)
 
       assert last_gm() =~ "Brenna Holt sells Bowl of Stew for 5c"
+    end
+
+    test "'How about the stew? I buy the bread.' is a buy, not an offer", %{session: session} do
+      {before, bought} = play(session.id, "How about the stew? I buy the bread.", :buy)
+      assert open_offer(session.id) == nil
+      assert copper(bought, "player") == copper(before, "player") - 2
+      assert qty(bought, "innkeep", "bread_cheese") == qty(before, "innkeep", "bread_cheese") - 1
+      assert qty(bought, "innkeep", "stew_bowl") == qty(before, "innkeep", "stew_bowl")
+      assert_conserved(before, bought)
     end
 
     test "quoted words name nothing: one item named outside the quotes is the single buy",
@@ -664,6 +672,25 @@ defmodule TalesForge.Game.TradeOffersTest do
   end
 
   defp open_offer(session_id), do: GameSessions.get_session!(session_id).world_state["open_offer"]
+
+  # Buys the item one serving at a time, as a player would, until Brenna has
+  # none: `Goods.remove_item/3` then drops it from her stock.
+  defp sell_out(session_id, item_id) do
+    Schemas.GameCharacter
+    |> where([c], c.game_session_id == ^session_id and c.controller == "player")
+    |> Repo.update_all(set: [coins: %{"copper" => 100}])
+
+    for _ <- 1..qty(snapshot(session_id), "innkeep", item_id) do
+      play(session_id, "I buy the bread and cheese.", :buy)
+    end
+
+    assert qty(snapshot(session_id), "innkeep", item_id) == 0
+  end
+
+  defp brenna_stock(session_id) do
+    [brenna] = session_id |> Roster.traders(["innkeep"]) |> Map.values()
+    brenna.inventory
+  end
 
   defp stock(session_id, fun) do
     [brenna] = session_id |> Roster.traders(["innkeep"]) |> Map.values()
