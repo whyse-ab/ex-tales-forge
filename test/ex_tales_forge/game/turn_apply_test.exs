@@ -18,8 +18,12 @@ defmodule TalesForge.Game.TurnApplyTest do
   alias TalesForge.Game.Turn
   alias TalesForge.Game.Turn.{Adapters, Store}
   alias TalesForge.GameSessions
+  alias TalesForge.Repo
+  alias TalesForge.Schemas.GameCharacter
 
   alias TalesForge.Game.WorldClock
+
+  import Ecto.Query
 
   doctest TalesForge.Game.TurnApply
   doctest TalesForge.Game.WorldClock, only: [ticks_to_morning: 1]
@@ -39,6 +43,7 @@ defmodule TalesForge.Game.TurnApplyTest do
       stream: fn _id, _chunk -> :ok end,
       store: fn %Store{world: world, ctx: ctx} ->
         send(me, {:stored, world, ctx.handler})
+        send(me, {:traders, Map.get(ctx, :traders, [])})
         {:ok, %{}}
       end
     }
@@ -58,6 +63,15 @@ defmodule TalesForge.Game.TurnApplyTest do
 
     assert_received {:stored, world, handler}
     {world, handler}
+  end
+
+  defp purse(session_id, slug) do
+    Repo.one!(
+      from(c in GameCharacter,
+        where: c.game_session_id == ^session_id and c.slug == ^slug,
+        select: c.coins
+      )
+    )
   end
 
   defp copper(coins),
@@ -91,15 +105,37 @@ defmodule TalesForge.Game.TurnApplyTest do
   @pay_sleep "I pay for a room and go to sleep"
 
   describe "pay for a room and go to sleep" do
-    test "at the inn: the room costs coins and the clock moves 8 hours" do
+    test "at the Crossroads inn: Marta is a guest, so the payment is refused and the clock moves 1 hour" do
       s = session("crossroads_ledger", "weary_pilgrim", ["marta_kellen"])
       tick = s.world_state["world_tick"]
+      marta = purse(s.id, "marta_kellen")
+
+      {world, handler} = play(s, @pay_sleep, @spend, @on)
+      assert_received {:traders, traders}
+
+      assert world["character"]["coins"] == s.world_state["character"]["coins"]
+      assert traders == []
+      assert purse(s.id, "marta_kellen") == marta
+      assert handler.notes =~ "no paid bed"
+      assert world["world_tick"] == tick + 4
+    end
+
+    test "at the Valley Inn, Brenna is paid even when Cobb is also present" do
+      s = session("tin_valley", "valley_inn", ["cobb", "innkeep"])
+      tick = s.world_state["world_tick"]
+      brenna = purse(s.id, "innkeep")
+      cobb = purse(s.id, "cobb")
 
       {world, _handler} = play(s, @pay_sleep, @spend, @on)
+      assert_received {:traders, traders}
 
       assert copper(world["character"]["coins"]) ==
                copper(s.world_state["character"]["coins"]) - @room_copper
 
+      brenna_after = Enum.find(traders, &(&1.slug == "innkeep"))
+      assert copper(brenna_after.coins) == copper(brenna) + @room_copper
+      refute Enum.any?(traders, &(&1.slug == "cobb"))
+      assert purse(s.id, "cobb") == cobb
       assert world["world_tick"] == tick + WorldClock.ticks_to_morning(tick)
     end
 
@@ -155,7 +191,8 @@ defmodule TalesForge.Game.TurnApplyTest do
   test "a payment in silver words costs that amount" do
     s = session("crossroads_ledger", "weary_pilgrim", ["marta_kellen"])
 
-    {world, _handler} = play(s, "I pay Marta two silver for the ale", @spend, @on)
+    pay_marta = %{@spend | target: "marta_kellen"}
+    {world, _handler} = play(s, "I pay Marta two silver for the ale", pay_marta, @on)
 
     assert copper(world["character"]["coins"]) == copper(s.world_state["character"]["coins"]) - 20
   end

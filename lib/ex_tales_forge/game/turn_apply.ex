@@ -8,6 +8,7 @@ defmodule TalesForge.Game.TurnApply do
       `amount_copper`: a coin amount in the text ("two silver", "3c"),
       else the price of a known service (room, ale, meal).
     * `put_spend_amount/2` — writes that amount into the played action.
+    * `put_lodging_payee/3` — a nameless room payment pays the present innkeep.
     * `sleep_after_lodging/3` — "I pay for a room and go to sleep" also
       plays the sleep: eight hours with a paid bed, one hour without one.
     * `unpaid_sleep/1` — the payment failed, so the sleep is one hour.
@@ -107,20 +108,43 @@ defmodule TalesForge.Game.TurnApply do
       ) do
     params = action.parameters || %{}
 
-    case params["amount_copper"] do
-      amount when is_integer(amount) and amount > 0 ->
-        {player_action, handler}
-
-      _ ->
-        params = Map.put(params, "amount_copper", spend_copper(player_action.overall_intent))
-        hints = Map.put(handler.state_hints || %{}, "parameters", params)
-
-        {%{player_action | action: %{action | parameters: params}},
-         %{handler | state_hints: hints}}
+    if is_integer(params["amount_copper"]) and params["amount_copper"] > 0 do
+      {player_action, handler}
+    else
+      params = Map.put(params, "amount_copper", spend_copper(player_action.overall_intent))
+      hints = Map.put(handler.state_hints || %{}, "parameters", params)
+      {put_in(player_action.action.parameters, params), %{handler | state_hints: hints}}
     end
   end
 
   def put_spend_amount(player_action, handler), do: {player_action, handler}
+
+  @doc """
+  A room payment that names no one pays the present innkeep: the person in
+  `cast` whose role is `"innkeep"` and who is in the world's `"present_npcs"`.
+  If none is present, the target stays unset and the spend is refused
+  (`TalesForge.Game.TurnApply.unpaid_sleep/1` then covers the short sleep).
+  `TalesForge.Game.TurnRules.lodging_seller?/2` only tells whether the place
+  is a rest place with anyone present; it does not name a host. Other
+  actions do not change.
+  """
+  @spec put_lodging_payee(PlayerAction.t(), map(), Cast.t()) :: PlayerAction.t()
+  def put_lodging_payee(
+        %PlayerAction{action: %{action_type: :spend, target: nil}} = pa,
+        world,
+        cast
+      ) do
+    if Rest.lodging_then_sleep?(pa.overall_intent) do
+      put_in(
+        pa.action.target,
+        Enum.find(List.wrap(world["present_npcs"]), &match?(%{role: "innkeep"}, cast[&1]))
+      )
+    else
+      pa
+    end
+  end
+
+  def put_lodging_payee(player_action, _world, _cast), do: player_action
 
   @doc """
   Makes the target of a purchase its item when the target is not a person.
@@ -163,12 +187,12 @@ defmodule TalesForge.Game.TurnApply do
 
   def item_buy(player_action, handler, _cast), do: {player_action, handler}
 
-  defp listed({%PlayerAction{action: action} = player_action, handler}, params, target) do
+  defp listed({player_action, handler}, params, target) do
     params = Map.put(params, "item_id", target)
     hints = Map.put(handler.state_hints || %{}, "parameters", params)
+    action = %{player_action.action | target: nil, parameters: params}
 
-    {%{player_action | action: %{action | target: nil, parameters: params}},
-     %{handler | state_hints: hints}}
+    {%{player_action | action: action}, %{handler | state_hints: hints}}
   end
 
   defp person?(cast, target), do: Map.has_key?(cast, target)

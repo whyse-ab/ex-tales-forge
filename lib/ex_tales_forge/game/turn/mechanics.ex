@@ -254,7 +254,9 @@ defmodule TalesForge.Game.Turn.Mechanics do
 
   defp apply_outcomes({handler, played}, {world, cast} = scene, true) do
     {listed, item} = TurnApply.item_buy(played, handler, cast)
-    {paid, priced} = TurnApply.put_spend_amount(listed, item)
+
+    {paid, priced} =
+      listed |> TurnApply.put_lodging_payee(world, cast) |> TurnApply.put_spend_amount(item)
 
     moved =
       priced
