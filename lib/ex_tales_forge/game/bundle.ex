@@ -35,7 +35,8 @@ defmodule TalesForge.Game.Bundle do
 
   def asked?(text, stock) when is_binary(text) do
     sentences = Regex.split(~r/(?<=[.!?;])\s+/, String.trim(text), trim: true)
-    named = Enum.filter(sentences, &single(Quoted.strip(&1), stock))
+    whole = text |> Quoted.strip() |> items_named(stock)
+    named = Enum.filter(sentences, &names_one?(Quoted.strip(&1), whole, stock))
     asking = if named == [], do: sentences, else: named
     asking != [] and Enum.all?(asking, &String.ends_with?(&1, "?"))
   end
@@ -44,18 +45,20 @@ defmodule TalesForge.Game.Bundle do
 
   @doc """
   The buy `action` with the items its words `text` name, or nil when they
-  name no two items of one trader's stock (nil also when the action has its
-  `"items"` already: an accepted offer is left alone). `stocks` is each
-  present trader's stock by trader id, sold-out items too, so a bundle with
-  one item sold out is seen (Inventory counters it).
+  name no two items of one trader's list (`listed/2`; nil also when the
+  action has its `"items"` already: an accepted offer is left alone). A
+  sold-out item is named too, so Inventory counters the bundle.
   """
-  @spec named(SingleAction.t(), %{String.t() => [map()]}, String.t() | nil) ::
+  @spec named(SingleAction.t(), %{String.t() => struct()}, String.t() | nil) ::
           SingleAction.t() | nil
-  def named(%SingleAction{parameters: %{"items" => _}}, _stocks, _text), do: nil
+  def named(%SingleAction{parameters: %{"items" => _}}, _traders, _text), do: nil
 
-  def named(%SingleAction{} = action, stocks, text) do
+  def named(%SingleAction{} = action, traders, text) do
+    stocks = Map.new(traders, fn {id, trader} -> {id, listed(trader)} end)
+
     case sellers(stocks, seller(action), Quoted.strip(text)) do
       [{npc_id, ids}] ->
+        ids = bought(Quoted.strip(text), ids, stocks[npc_id])
         Logger.info("buy names #{Enum.join(ids, ", ")} of #{npc_id} in #{inspect(text)}")
         %{action | parameters: choose(action.parameters || %{}, {npc_id, ids}, text)}
 
@@ -63,6 +66,23 @@ defmodule TalesForge.Game.Bundle do
         nil
     end
   end
+
+  @doc """
+  What the traders (`TalesForge.GameCharacter`) list for sale: the stock of
+  `npc_id`, or of all when it names none. A trader lists what its pack lists
+  (`runtime["catalogue"]`) and what it has: an item sold out is gone from its
+  inventory (`TalesForge.Game.Goods.remove_item/3`), not at 0.
+  """
+  @spec listed(%{String.t() => struct()}, String.t()) :: [map()]
+  def listed(traders, npc_id) do
+    case Map.fetch(traders, npc_id) do
+      {:ok, trader} -> listed(trader)
+      :error -> traders |> Map.values() |> Enum.flat_map(&listed/1)
+    end
+  end
+
+  defp listed(%{runtime: runtime, inventory: inventory}),
+    do: Enum.uniq_by(Map.get(runtime, "catalogue", []) ++ inventory, & &1["id"])
 
   @doc "The id of the first item of `stock` the words `text` (quotes already left out) name, or nil."
   @spec single(String.t() | nil, [map()]) :: String.t() | nil
@@ -159,7 +179,29 @@ defmodule TalesForge.Game.Bundle do
         do: {id, Enum.map(items, & &1["id"])}
   end
 
-  # "Stew or bread" offers a pick of them, anything else all of them.
+  # Of the `ids` the line names, the ones its statements name when it also
+  # asks about others: "How about the stew? I buy the bread." buys the bread.
+  defp bought(text, ids, stock) do
+    sentences = Regex.split(~r/(?<=[.!?;])\s+/, String.trim(text), trim: true)
+    statements = Enum.reject(sentences, &String.ends_with?(&1, "?"))
+
+    case for id <- ids,
+             item = Enum.find(stock, &(&1["id"] == id)),
+             named_by?(statements, item, stock),
+             do: id do
+      [] -> ids
+      named -> named
+    end
+  end
+
+  defp named_by?(sentences, item, stock),
+    do: Enum.any?(sentences, &names_one?(&1, [item], stock))
+
+  # One item is the plain buy of it; "stew or bread" offers a pick of them,
+  # anything else all of them.
+  defp choose(params, {npc_id, [id]}, _text),
+    do: params |> Map.drop(@own) |> Map.merge(%{"npc_id" => npc_id, "item_id" => id})
+
   defp choose(params, {npc_id, ids}, text) do
     either? = Regex.match?(~r/\bor\b/, text |> Quoted.strip() |> String.downcase())
     key = if either?, do: "options", else: "items"
@@ -173,23 +215,29 @@ defmodule TalesForge.Game.Bundle do
   # item has names that item too, so "the stew and the bread" is both.
   defp items_named(text, stock) do
     words = split(text)
+
+    if Enum.any?(stock, &named_in?(words, &1, stock)),
+      do: Enum.filter(stock, &(named_in?(words, &1, stock) or word_named?(words, &1, stock))),
+      else: []
+  end
+
+  # One of `items`, from a line that named them, is in the sentence `text`.
+  defp names_one?(text, items, stock) do
+    words = split(text)
+    Enum.any?(items, &(named_in?(words, &1, stock) or word_named?(words, &1, stock)))
+  end
+
+  defp named_in?(words, item, stock) do
     spoken = " #{Enum.join(words, " ")} "
     ends = Enum.frequencies_by(stock, &last_word/1)
+
+    String.contains?(spoken, " #{item["name"] |> split() |> Enum.join(" ")} ") or
+      (String.contains?(spoken, " #{last_word(item)} ") and ends[last_word(item)] == 1)
+  end
+
+  defp word_named?(words, item, stock) do
     owners = stock |> Enum.flat_map(&name_words/1) |> Enum.frequencies()
-
-    named =
-      Enum.filter(stock, fn item ->
-        String.contains?(spoken, " #{item["name"] |> split() |> Enum.join(" ")} ") or
-          (String.contains?(spoken, " #{last_word(item)} ") and ends[last_word(item)] == 1)
-      end)
-
-    if named == [] do
-      []
-    else
-      Enum.filter(stock, fn item ->
-        item in named or Enum.any?(name_words(item), &(&1 in words and owners[&1] == 1))
-      end)
-    end
+    Enum.any?(name_words(item), &(&1 in words and owners[&1] == 1))
   end
 
   defp name_words(item),

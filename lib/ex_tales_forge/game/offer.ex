@@ -34,10 +34,6 @@ defmodule TalesForge.Game.Offer do
       ...>   %{"item" => %{"id" => "stew", "name" => "Stew"}, "price" => 5},
       ...>   %{"item" => %{"id" => "bread", "name" => "Bread and Cheese"}, "price" => 3}]})
       "Brenna Holt has Stew for 5c, or Bread and Cheese for 3c"
-      iex> Offer.asked?("How much for a mug of ale, Brenna?")
-      true
-      iex> Offer.asked?("I buy a mug of ale. Is it cold?")
-      false
   """
 
   alias TalesForge.Game.Bundle
@@ -137,9 +133,6 @@ defmodule TalesForge.Game.Offer do
   defp priced(%{"item" => item, "price" => price}), do: "#{name(item)} for #{price}c"
 
   defp name(item), do: item["name"] || item["id"]
-
-  @doc "True when the words only ask a price (`Bundle.asked?/2`)."
-  defdelegate asked?(text, stock \\ []), to: Bundle
 
   @doc """
   The kinds of goods in `stock` with more than one item, each with its items

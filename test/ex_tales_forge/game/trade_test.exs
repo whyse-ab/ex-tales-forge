@@ -127,14 +127,17 @@ defmodule TalesForge.Game.TradeTest do
       assert Inventory.item_quantity(brenna.inventory, "ale_mug") == 72
       assert copper(brenna) == 1000
 
-      assert brenna.runtime == %{
+      assert Map.delete(brenna.runtime, "catalogue") == %{
                "buys" => [],
                "lends" => ["mug"],
                "serves" => ["ale_mug", "stew_bowl", "bread_cheese"]
              }
 
       assert copper(hilde) == 500
-      assert hilde.runtime == %{"buys" => ["hunting_knife", "spearhead", "short_sword"]}
+
+      assert Map.delete(hilde.runtime, "catalogue") == %{
+               "buys" => ["hunting_knife", "spearhead", "short_sword"]
+             }
 
       {:ok, session: session}
     end
