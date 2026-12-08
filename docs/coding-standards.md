@@ -12,7 +12,7 @@ Applies to [ex-tales-forge](https://github.com/whyse-ab/ex-tales-forge). `mix pr
 ## Judgment calls
 
 1. **A `@moduledoc` says what the module is for and how it fits into the system** (the turn pipeline, who calls it, what it owns). Use `@moduledoc false` only for real internals, such as a helper used by one module.
-2. **A `@doc` says what the function returns and when it fails**, not how it works line by line. Add a doctest (`iex>` example) where an example says it faster than prose and the function is pure.
+2. **A `@doc` says what the function returns and when it fails**, not how it works line by line. Mark internal functions that are public only for tests with `@doc false`. Add a doctest (`iex>` example) where an example says it faster than prose and the function is pure.
 3. **Give structs a `@type t`.** No check enforces this yet; most older structs lack it.
 4. **Keep functions to 3 parameters.** When a function needs more, pass a struct. The struct is a pipeline accumulator, like `Plug.Conn` or `Ecto.Changeset`: it goes through small pure reducer steps (struct → struct, or `{:ok, struct}`), each step adds the fields it computes, and the effects (Repo, PubSub, Oban, LLM calls) run at the edge. Example: `World.initial_state/8` → `/3` with `%World.Lookup{}` (#337).
 5. **A LiveView does not reference another LiveView.** Put shared pieces in a function component or a LiveComponent. The code health ratchet fails on a new reference.
