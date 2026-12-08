@@ -101,10 +101,10 @@ defmodule TalesForge.Config do
 
   @doc """
   How many characters of the end of the last reply Jev also reads, as
-  `last_narration` beside the window (`JEV_WINDOW_TAIL_CHARS`, default 0: none).
+  `last_narration` beside the window (`JEV_WINDOW_TAIL_CHARS`, default 200; 0 sends none).
   """
   @spec jev_window_tail_chars() :: non_neg_integer()
-  def jev_window_tail_chars, do: env_int("JEV_WINDOW_TAIL_CHARS", 0)
+  def jev_window_tail_chars, do: env_int("JEV_WINDOW_TAIL_CHARS", 200)
 
   @doc """
   The minimum "GM thinking" pause before the streamed narration shows, in ms

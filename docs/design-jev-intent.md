@@ -227,7 +227,7 @@ Fredrik's answers (via Case), recorded in the [decision log](decisions.md#2026-1
 
 Jev reads the last N exchanges beside the player's line, not only the last narration. An exchange is a player line and the reply to it. An opening scene is an exchange with no player line. The oldest exchanges drop first when the window passes its token budget.
 
-- **State key:** `recent_exchanges` (`TalesForge.Game.JevWindow`). It replaces `last_narration`. An empty window leaves the key out. The open offer (`open_offer`, bundle items and sum) stays as it was.
+- **State key:** `recent_exchanges` (`TalesForge.Game.JevWindow`). An empty window leaves the key out. `last_narration` stays as the last 200 characters of the last reply (`JEV_WINDOW_TAIL_CHARS`, default 200; 0 turns it off). In two runs on the tune split the tail scored a little above the old `last_narration` and above N=1 alone, within the noise. The open offer (`open_offer`, bundle items and sum) stays as it was.
 - **Config:** `JEV_WINDOW_EXCHANGES` (default 1) and `JEV_WINDOW_TOKENS` (default 2000), in `TalesForge.Config`. A player line is cut to 300 characters and a reply keeps its last 800.
 - **Live source:** `TalesForge.IntentJev.Exchanges` reads the last turns and the latest scene of the session.
 - **Eval:** `mix intent.eval --window N --window-tokens N --window-pad FILE`. An item holds one exchange at most (its last player line and `last_narration`), so `--window-pad` fills a longer window with other real exchanges. Use it for cost and latency only. Each reading in `--dump` has `latency_ms` and `input_tokens`.

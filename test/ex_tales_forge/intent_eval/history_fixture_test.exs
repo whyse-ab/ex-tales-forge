@@ -7,7 +7,7 @@ defmodule TalesForge.IntentEval.HistoryFixtureTest do
   defp items, do: IntentEval.load_items(@path)
 
   test "the history set is its own split, with ids unique and gold labels empty" do
-    assert length(items()) >= 15
+    assert length(items()) >= 50
     assert Enum.all?(items(), &(&1["split"] == "history"))
     assert items() |> Enum.map(& &1["id"]) |> Enum.uniq() |> length() == length(items())
     assert Enum.all?(items(), &(&1["gold"]["action"] == nil and &1["reviewed"] == false))

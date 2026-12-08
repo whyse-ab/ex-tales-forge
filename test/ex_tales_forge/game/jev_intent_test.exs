@@ -278,7 +278,7 @@ defmodule TalesForge.Game.JevIntentTest do
 
       assert state["recent_exchanges"] == [%{"player" => "fair enough", "reply" => "She nods."}]
       assert state["open_offer"] =~ "Bowl of Stew for 5c, and Bread and Cheese for 2c, 7c in all"
-      refute Map.has_key?(state, "last_narration")
+      assert state["last_narration"] == "She nods."
     end
 
     test "Gorim T1: the last exchange is what Brenna said, an empty window leaves no key" do
