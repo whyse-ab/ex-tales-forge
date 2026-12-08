@@ -168,7 +168,9 @@ defmodule TalesForge.GameCharacter.Roster do
   `price_copper`, and whose coins are their purse. A definition's `"buys"`,
   `"lends"` and `"serves"` say how the trader trades
   (`TalesForge.Game.Trade`). An id that is not an NPC of the session is
-  left out.
+  left out. The trader's `runtime["catalogue"]` is what its pack lists for
+  sale (`definition_stock/1`): an item listed there and missing from the
+  inventory is sold out.
   """
   @spec traders(Ecto.UUID.t(), [String.t()]) :: %{String.t() => GameCharacter.t()}
   def traders(session_id, npc_ids) when is_list(npc_ids) do
@@ -189,7 +191,10 @@ defmodule TalesForge.GameCharacter.Roster do
         inst.runtime_state
         |> Map.get("stock", definition_stock(inst))
         |> TalesForge.Game.Inventory.normalize_stock(),
-      runtime: Map.take(definition, ["buys", "lends", "serves"])
+      runtime:
+        definition
+        |> Map.take(["buys", "lends", "serves"])
+        |> Map.put("catalogue", definition_stock(inst))
     }
   end
 

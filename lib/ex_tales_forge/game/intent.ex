@@ -27,6 +27,7 @@ defmodule TalesForge.Game.Intent do
   alias TalesForge.Game.Inventory
   alias TalesForge.Game.Mechanics
   alias TalesForge.Game.Movement
+  alias TalesForge.Game.Quoted
   alias TalesForge.Game.Rest
   alias TalesForge.Game.Schemas.{IntentExtraction, PlayerAction, SingleAction}
   alias TalesForge.Game.WalkThenTrade
@@ -383,7 +384,7 @@ defmodule TalesForge.Game.Intent do
   # A fight rolls the skill of its first fight verb (an
   # explicit stealth or other non-combat check stays).
   defp combat_skill(:combat, raw_action, skill) when skill in [nil | @combat_skills] do
-    Mechanics.first_combat_skill(Regex.replace(@quoted_speech, raw_action, " ")) || skill
+    Mechanics.first_combat_skill(Quoted.strip(raw_action)) || skill
   end
 
   # A fight skill only rolls for a fight: "that's the fight I came for" in a
@@ -394,7 +395,7 @@ defmodule TalesForge.Game.Intent do
   # Many ways to attack (lunge, slash, loose an arrow…); quoted speech is
   # ignored.
   defp combat_intent?(lowered),
-    do: Regex.match?(@combat_verbs, Regex.replace(@quoted_speech, lowered, " "))
+    do: Regex.match?(@combat_verbs, Quoted.strip(lowered))
 
   defp infer_action_type(%Clues{raw_action: raw_action} = clues) do
     lowered = String.downcase(raw_action)
@@ -427,7 +428,7 @@ defmodule TalesForge.Game.Intent do
 
   # The words outside quotes; none for a question, which is talk.
   defp statement(lowered) do
-    unquoted = Regex.replace(@quoted_speech, lowered, " ")
+    unquoted = Quoted.strip(lowered)
     if String.contains?(unquoted, "?"), do: "", else: unquoted
   end
 

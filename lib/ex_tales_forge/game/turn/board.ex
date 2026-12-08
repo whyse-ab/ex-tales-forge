@@ -451,8 +451,7 @@ defmodule TalesForge.Game.Turn.Board do
   defp decide_inventory(world_state, traders, %{action: %SingleAction{action_type: :buy}} = pa) do
     action = Inventory.named_item(pa.action, traders, pa.overall_intent)
 
-    asked? =
-      (Offer.asks?(pa.action) or Offer.asked?(pa.overall_intent)) and pa.offer_answer != :accept
+    asked? = Inventory.asked?(action, traders, pa.overall_intent) and pa.offer_answer != :accept
 
     if asked? or Inventory.unclear?(action),
       do: Inventory.offer(world_state, traders, action),
@@ -651,7 +650,7 @@ defmodule TalesForge.Game.Turn.Board do
 
   defp trade_status({:error, reason}), do: {"refused", reason}
 
-  defp trade_status({:ok, %{offer: %Offer{item: nil} = offer}}),
+  defp trade_status({:ok, %{offer: %Offer{options: [_ | _]} = offer}}),
     do: {"options", Offer.text(offer)}
 
   defp trade_status({:ok, %{offer: %Offer{} = offer}}), do: {"offered", Offer.text(offer)}

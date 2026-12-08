@@ -38,10 +38,12 @@ defmodule TalesForge.Game.Inventory do
 
   import TalesForge.Game.Goods, only: [find_item_index: 2, int_field: 3]
 
+  alias TalesForge.Game.Bundle
   alias TalesForge.Game.Goods
   alias TalesForge.Game.ItemWords
   alias TalesForge.Game.NamedPrice
   alias TalesForge.Game.Offer
+  alias TalesForge.Game.Quoted
   alias TalesForge.Game.Schemas.SingleAction
   alias TalesForge.Game.Trade
   alias TalesForge.Game.World
@@ -95,8 +97,11 @@ defmodule TalesForge.Game.Inventory do
   @spec named_item(SingleAction.t(), %{String.t() => GameCharacter.t()}, String.t() | nil) ::
           SingleAction.t()
   def named_item(%SingleAction{action_type: :buy} = action, traders, text) do
-    params = action.parameters || %{}
+    Bundle.named(action, traders, text) || single_item(action, traders, text)
+  end
 
+  defp single_item(action, traders, text) do
+    params = action.parameters || %{}
     stock = seller_stock(traders, npc_ref(action, ""))
 
     with "" <- param_item_id(params),
@@ -106,6 +111,14 @@ defmodule TalesForge.Game.Inventory do
       _ -> action
     end
   end
+
+  @doc false
+  # True when the buy `action` only asks the price: Jev read it so, or the
+  # sentences of `text` that name the seller's items are questions.
+  @spec asked?(SingleAction.t(), %{String.t() => GameCharacter.t()}, String.t() | nil) ::
+          boolean()
+  def asked?(%SingleAction{} = action, traders, text),
+    do: Offer.asks?(action) or Bundle.asked?(text, Bundle.listed(traders, npc_ref(action, "")))
 
   @doc false
   # True when the buy `action` is unclear: it names no item and lists options (`named_item/3`).
@@ -120,17 +133,9 @@ defmodule TalesForge.Game.Inventory do
   name, or the last word of its name: "an ale" names Mug of Ale), or nil.
   """
   @spec item_named(String.t() | nil, [map()]) :: String.t() | nil
-  def item_named(text, stock),
-    do: resolve_item_id(to_string(text), stock) || head_noun(text, stock)
-
-  # The item whose name ends in a word of `text` ("an ale": Mug of Ale).
-  defp head_noun(text, stock) do
-    words = ~r/[a-z]+/ |> Regex.scan(String.downcase(to_string(text))) |> List.flatten()
-
-    Enum.find_value(stock, fn item ->
-      noun = item["name"] |> String.downcase() |> String.split() |> List.last()
-      if noun in words, do: item["id"]
-    end)
+  def item_named(text, stock) do
+    text = Quoted.strip(text)
+    resolve_item_id(text, stock) || Bundle.single(text, stock)
   end
 
   defp seller_stock(traders, npc_id) do
@@ -156,6 +161,13 @@ defmodule TalesForge.Game.Inventory do
 
   # The one decision of an action: it is done, or `{:error, reason}` and
   # nothing moved. A buy or a sale is one `TalesForge.Game.Trade`.
+  defp decide(
+         %Transaction{action: %SingleAction{action_type: :buy, parameters: %{"items" => ids}}} = t
+       ) do
+    with {:ok, _npc_id, offer} <- purchase_offer(t),
+         do: Bundle.settle(t, offer, {ids, named_price(t), &decide/1})
+  end
+
   defp decide(%Transaction{action: %SingleAction{action_type: type}} = t)
        when type in [:buy, :sell] do
     with {:ok, npc_id, %Trade{} = trade} <- to_trade(type, t),
@@ -186,12 +198,17 @@ defmodule TalesForge.Game.Inventory do
   # A purchase: the trader offers the stock item for its price.
   defp purchase_offer(%Transaction{action: action} = t) do
     params = params(action)
-    npc_id = resolve_buy_npc_id(action, params, t)
+    npc_id = npc_ref(action, "")
 
     case stock_offer(Map.get(t.traders, npc_id), stock(t, npc_id), params) do
       {:ok, offer} -> {:ok, npc_id, offer}
       :error -> {:error, not_for_sale(t, param_item_id(params))}
     end
+  end
+
+  defp stock_offer(%GameCharacter{} = trader, stock, %{"items" => ids}) do
+    with {:ok, fields} <- Bundle.offer_fields(stock, ids),
+         do: {:ok, struct(Offer, [giver: trader] ++ fields)}
   end
 
   defp stock_offer(%GameCharacter{} = trader, stock, params) do
@@ -264,7 +281,8 @@ defmodule TalesForge.Game.Inventory do
   defp settled(npc_id, {:trade, %Trade{} = trade}), do: {:ok, npc_id, trade}
   defp settled(_npc_id, counter_offer), do: counter_offer
 
-  defp total(params, item), do: price_copper(params, item) * action_quantity(params)
+  defp total(params, item),
+    do: price_copper(params, item) * action_quantity(params) + int_field(params, ["surcharge"], 0)
 
   defp goods(item, params),
     do: %{"id" => item["id"], "name" => item["name"], "quantity" => action_quantity(params)}
@@ -457,14 +475,11 @@ defmodule TalesForge.Game.Inventory do
   def sale(item, text, inventory) do
     items = normalize_items(inventory)
 
-    case Enum.find(items, &(&1["id"] == item)) || named_item(text, items) do
+    case resolve_item_id(item, items) || resolve_item_id(text, items) do
       nil -> %{}
-      %{"id" => id} -> %{"item_id" => id}
+      id -> %{"item_id" => id}
     end
   end
-
-  defp named_item(text, items),
-    do: Enum.find(items, &(&1["id"] == resolve_item_id(to_string(text || ""), items)))
 
   defp finish(%Transaction{character: %GameCharacter{inventory: inventory, coins: coins}} = t) do
     character = GameCharacter.put(t.character, inventory: inventory, coins: coins)
@@ -676,17 +691,6 @@ defmodule TalesForge.Game.Inventory do
     (Map.get(params, "npc_id") || action.target || default)
     |> to_string()
     |> String.trim()
-  end
-
-  defp resolve_buy_npc_id(action, params, t) do
-    case npc_ref(%{action | parameters: params}, "") do
-      "" ->
-        item_id = param_item_id(params)
-        seller_for_item(t, item_id) || ""
-
-      npc_id ->
-        npc_id
-    end
   end
 
   defp seller_for_item(_t, ""), do: nil

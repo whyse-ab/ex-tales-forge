@@ -166,5 +166,21 @@ Hilde (A 4, C 8, safety, uneasy) is 2.6, brusque; Brenna going hungry
   after T3.
 
 ## Out of scope
-UI buttons, offers between NPCs, multi-item bundles, and persistent offer
-history.
+UI buttons, offers between NPCs, and persistent offer history.
+
+## Multi-item offers
+"The stew and the bread" is one offer of both items (`items`) from one
+present trader. The game finds the items only by matching the player's words,
+outside quotes, to the trader's stock: the whole name ("bread and cheese"), or
+the last word of a name ("stew") that no other item ends in. When one item is
+named so, any other word of a name that only one item has ("bread") names
+that item too. "A loaf of bread" alone names nothing. Each match is logged.
+One match is the single-item offer. "Stew or bread" is the pick-one `options`.
+A sentence that names an item and ends in "?" only asks: the offer opens and
+nothing moves.
+
+The `price` is the sum of the stock prices. A named price below the sum gets
+the counter-offer; a price at or above it is paid in full. Accepting, or a
+direct buy, buys each item at its stock price in one transaction: all of them
+or none. When an item is sold out, nothing moves and the trader offers what is
+in stock.
