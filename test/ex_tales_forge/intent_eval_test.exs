@@ -82,4 +82,38 @@ defmodule TalesForge.IntentEvalTest do
     assert is_map(context["places"])
     assert context["location_id"] == item["context"]["location_id"]
   end
+
+  describe "build_context exchanges" do
+    defp context_of(ctx) do
+      worlds = IntentEval.load_worlds("test/fixtures/intent_eval/worlds.json")
+
+      item = %{
+        "context" => Map.merge(%{"world" => "1e9114ed", "location_id" => "valley_inn"}, ctx)
+      }
+
+      IntentEval.build_context(item, worlds)["exchanges"]
+    end
+
+    test "the last player line has last_narration as its reply, earlier lines have none" do
+      lines = [
+        %{"action" => "one", "outcome" => "none"},
+        %{"action" => "two", "outcome" => "none"}
+      ]
+
+      assert context_of(%{"recent_turns" => lines, "last_narration" => "Brenna nods."}) ==
+               [%{"player" => "one"}, %{"player" => "two", "reply" => "Brenna nods."}]
+    end
+
+    test "with no player line last_narration is the opening scene; with nothing there is none" do
+      assert context_of(%{"recent_turns" => [], "last_narration" => "Rain."}) ==
+               [%{"player" => nil, "reply" => "Rain."}]
+
+      assert context_of(%{}) == []
+    end
+
+    test "an item's own exchanges win" do
+      own = [%{"player" => "x", "reply" => "y"}]
+      assert context_of(%{"exchanges" => own, "last_narration" => "Rain."}) == own
+    end
+  end
 end

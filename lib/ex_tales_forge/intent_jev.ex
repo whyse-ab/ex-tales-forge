@@ -32,7 +32,6 @@ defmodule TalesForge.IntentJev do
   alias TalesForge.Config
 
   alias TalesForge.Game.{
-    CharacterReactions,
     Clarify,
     Combat,
     Intent,
@@ -43,7 +42,7 @@ defmodule TalesForge.IntentJev do
   alias TalesForge.Game.{JevIntent, JevSelfCheck, PlayerQuote, Rest}
   alias TalesForge.Game.Schemas.{PlayerAction, SingleAction}
   alias TalesForge.GameCharacter
-  alias TalesForge.IntentJev.{Failure, Gate, Path, Read}
+  alias TalesForge.IntentJev.{Exchanges, Failure, Gate, Path, Read}
   alias TalesForge.Locations.Named
 
   @model "jev-1.13.0"
@@ -85,7 +84,8 @@ defmodule TalesForge.IntentJev do
 
   defp do_read(context, text, opts) do
     purpose = Keyword.get(opts, :purpose, "intent")
-    context = with_narration(context)
+
+    context = with_exchanges(context)
     candidates = JevIntent.candidates(context)
     started_at = DateTime.utc_now()
     started = System.monotonic_time(:millisecond)
@@ -158,12 +158,11 @@ defmodule TalesForge.IntentJev do
     end
   end
 
-  defp with_narration(%{"last_narration" => text} = context) when is_binary(text), do: context
-
-  defp with_narration(%{"session_id" => id} = context) when is_binary(id),
-    do: Map.put(context, "last_narration", CharacterReactions.last_narration(id))
-
-  defp with_narration(context), do: context
+  defp with_exchanges(context) do
+    Map.put_new_lazy(context, "exchanges", fn ->
+      Exchanges.load(context["session_id"], Config.jev_window_exchanges())
+    end)
+  end
 
   # `call`: the row's purpose, status, latency_ms and started_at.
   defp record_call(context, reply, call) do

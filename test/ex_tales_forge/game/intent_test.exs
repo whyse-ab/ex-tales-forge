@@ -74,7 +74,7 @@ defmodule TalesForge.Game.IntentTest do
     test "buy, order, ask for, pay for and sell win over speak" do
       assert heuristic_action("I ask for an ale") == :buy
       assert heuristic_action("I order stew") == :buy
-      assert heuristic_action("I ask Marta for a mug of ale") == :speak
+      assert heuristic_action("I ask Marta for a mug of ale") == :buy
       assert heuristic_action("I tell her I'll pay for the stew") == :buy
       assert heuristic_action("I tell her I want to sell my knife") == :sell
     end

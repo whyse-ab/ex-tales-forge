@@ -83,6 +83,7 @@ defmodule TalesForge.Game.JevIntent do
   alias TalesForge.Game.IntentCalibration
   alias TalesForge.Game.Inventory
   alias TalesForge.Game.JevSelfCheck
+  alias TalesForge.Game.JevWindow
   alias TalesForge.Game.NamedPrice
   alias TalesForge.Game.Offer
   alias TalesForge.Game.Rest
@@ -613,8 +614,9 @@ defmodule TalesForge.Game.JevIntent do
   defp offer_answer(_answer), do: nil
 
   @doc """
-  The deterministic `state` sent to Jev: the scene the player can see, plus
-  their text. A plain map; JSON encodes its keys sorted, so it is stable.
+  The deterministic `state` sent to Jev: the scene the player can see, the
+  last exchanges (`context["exchanges"]` through `TalesForge.Game.JevWindow`)
+  and their text. A plain map; JSON encodes its keys sorted, so it is stable.
   """
   @spec state(map(), String.t()) :: map()
   def state(context, text) do
@@ -626,11 +628,20 @@ defmodule TalesForge.Game.JevIntent do
       "exits" => list(context, "exits"),
       "inventory" => Enum.map(items(context, "player_inventory"), &item_name/1),
       "for_sale" => context |> for_sale() |> Enum.map(&item_name/1),
-      "last_narration" => last_narration(context),
       "player_text" => text |> to_string() |> String.trim() |> String.slice(0, @action_chars)
     }
+    |> put_exchanges(JevWindow.window(context["exchanges"]))
     |> put_open_offer(context["open_offer"])
   end
+
+  @doc """
+  The `state` with `exchanges` (a `TalesForge.Game.JevWindow` window) as its
+  `recent_exchanges`, or without the key when there are none (an empty window
+  leaves the state of a first turn as it was).
+  """
+  @spec put_exchanges(map(), [JevWindow.exchange()]) :: map()
+  def put_exchanges(state, []), do: Map.delete(state, "recent_exchanges")
+  def put_exchanges(state, exchanges), do: Map.put(state, "recent_exchanges", exchanges)
 
   # The open offer, with its options, while one is open (only then: the
   # state of every other read is unchanged), so Jev reads the reply against
@@ -669,15 +680,6 @@ defmodule TalesForge.Game.JevIntent do
     context
     |> Map.get("npc_stock", %{})
     |> Enum.flat_map(fn {_npc, list} -> Inventory.normalize_stock(list) end)
-  end
-
-  defp last_narration(context) do
-    context
-    |> Map.get("last_narration")
-    |> case do
-      text when is_binary(text) -> String.slice(text, -800, 800)
-      _ -> ""
-    end
   end
 
   @doc """

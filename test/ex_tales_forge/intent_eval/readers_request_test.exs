@@ -56,50 +56,55 @@ defmodule TalesForge.IntentEval.ReadersRequestTest do
     refute Keyword.has_key?(today(context, text).questions, :split)
   end
 
-  test "context window defaults stay 800/600 and the wider limits keep more" do
+  test "the player's line keeps 600 characters and a wider limit keeps more" do
     [{_id, context, _text} | _] = fixture_cases()
-    narration = String.duplicate("N", 2000)
     text = String.duplicate("P", 1500)
-    context = Map.put(context, "last_narration", narration)
 
-    default = Readers.request(context, text)
-    assert default.state["last_narration"] == String.slice(narration, -800, 800)
-    assert default.state["player_text"] == String.slice(text, 0, 600)
-    assert default.state["last_narration"] == today(context, text).state["last_narration"]
-    assert default.state["player_text"] == today(context, text).state["player_text"]
+    assert Readers.request(context, text).state["player_text"] == String.slice(text, 0, 600)
+    assert Readers.request(context, text).state == today(context, text).state
 
-    wide =
-      Readers.request(context, text, %JevOpts{narration_chars: 1600, player_chars: 1200})
-
-    assert wide.state["last_narration"] == String.slice(narration, -1600, 1600)
-    assert wide.state["player_text"] == String.slice(text, 0, 1200)
-    assert String.length(wide.state["last_narration"]) == 1600
+    wide = Readers.request(context, text, %JevOpts{player_chars: 1200})
     assert String.length(wide.state["player_text"]) == 1200
   end
 
-  test "last_actions is omitted by default and sends up to the last 3 when on" do
+  test "the window sends the last exchanges, as many as the switches allow" do
     [{_id, context, text} | _] = fixture_cases()
 
-    turns = [
-      %{"action" => "first", "outcome" => "none"},
-      %{"action" => "second", "outcome" => "ok"},
-      %{"action" => "third", "outcome" => "none"},
-      %{"action" => "fourth", "outcome" => "none"}
-    ]
+    exchanges = for i <- 1..4, do: %{"player" => "line #{i}", "reply" => "reply #{i}"}
+    context = Map.put(context, "exchanges", exchanges)
 
-    context = Map.put(context, "recent_turns", turns)
-    default = Readers.request(context, text)
-    refute Map.has_key?(default.state, "last_player_actions")
-    assert default.state == today(context, text).state
-
-    on = Readers.request(context, text, %JevOpts{last_actions: true})
-    assert on.state["last_player_actions"] == ["second", "third", "fourth"]
-
-    empty =
+    players = fn switches ->
       context
-      |> Map.put("recent_turns", [])
-      |> Readers.request(text, %JevOpts{last_actions: true})
+      |> Readers.request(text, switches)
+      |> get_in([:state, "recent_exchanges"])
+      |> List.wrap()
+      |> Enum.map(& &1["player"])
+    end
 
-    assert empty.state["last_player_actions"] == []
+    assert players.(%JevOpts{window: 0}) == []
+    assert players.(%JevOpts{window: 1}) == ["line 4"]
+    assert players.(%JevOpts{window: 3}) == ["line 2", "line 3", "line 4"]
+    assert players.(%JevOpts{window: 3, window_tokens: 5}) == ["line 4"]
+
+    refute Map.has_key?(
+             Readers.request(context, text, %JevOpts{window: 0}).state,
+             "last_narration"
+           )
+  end
+
+  test "a pad fills a short window, oldest first, and leaves a full one alone" do
+    [{_id, context, text} | _] = fixture_cases()
+    pad = for i <- 1..5, do: %{"player" => "pad #{i}", "reply" => "r"}
+    context = Map.put(context, "exchanges", [%{"player" => "real", "reply" => "r"}])
+
+    players = fn n ->
+      context
+      |> Readers.request(text, %JevOpts{window: n, window_pad: pad})
+      |> get_in([:state, "recent_exchanges"])
+      |> Enum.map(& &1["player"])
+    end
+
+    assert players.(1) == ["real"]
+    assert players.(3) == ["pad 1", "pad 2", "real"]
   end
 end

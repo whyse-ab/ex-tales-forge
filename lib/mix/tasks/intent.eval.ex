@@ -51,10 +51,14 @@ defmodule Mix.Tasks.Intent.Eval do
       only; prints the raw, in-sample and 5-fold cross-validated ECE.
     * `--skill-split` — ask the skill-split question (default off; also
       `SKILL_SPLIT=on`).
-    * `--narration-chars` / `--player-chars` — Jev context windows (defaults
-      800 / 600; also `JEV_NARRATION_CHARS` / `JEV_PLAYER_CHARS`).
-    * `--last-actions` — send the last 3 player actions in state (default off;
-      also `JEV_LAST_ACTIONS=on`).
+    * `--player-chars` — Jev context window for the player's line (default
+      600; also `JEV_PLAYER_CHARS`).
+    * `--window` / `--window-tokens` — the exchanges and the token budget of
+      the window Jev reads beside the line (defaults: `JEV_WINDOW_EXCHANGES`
+      and `JEV_WINDOW_TOKENS`, `TalesForge.Config`).
+    * `--window-pad` — a JSON file of `{"player", "reply"}` exchanges that fill
+      a window shorter than `--window`, oldest first. For cost and latency
+      runs only: items rarely have more history than one exchange.
     * `--clarify-v2` — use the v2 clarify bands (act_min 0.80, ask_below 0.45,
       raw 0.30, runner_up 0.40). Default off; also `JEV_CLARIFY_V2=on`.
     * `--runner-up` — override the runner-up plausible threshold (default 0.25,
@@ -86,9 +90,10 @@ defmodule Mix.Tasks.Intent.Eval do
     calibration_version: :string,
     i_mean_it: :boolean,
     skill_split: :boolean,
-    narration_chars: :integer,
+    window: :integer,
+    window_tokens: :integer,
+    window_pad: :string,
     player_chars: :integer,
-    last_actions: :boolean,
     clarify_v2: :boolean,
     runner_up: :float
   ]

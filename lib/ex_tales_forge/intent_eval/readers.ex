@@ -47,6 +47,8 @@ defmodule TalesForge.IntentEval.Readers do
           required(:top2) => [atom()],
           required(:cost) => float(),
           required(:cached) => boolean(),
+          optional(:latency_ms) => non_neg_integer(),
+          optional(:input_tokens) => non_neg_integer() | nil,
           optional(:self_check) => [SelfCheck.ask()] | nil,
           optional(:raw_confidence) => float(),
           optional(:probabilities) => %{atom() => %{atom() => float()}}
@@ -75,22 +77,25 @@ defmodule TalesForge.IntentEval.Readers do
     %{candidates: candidates, state: state, questions: questions} =
       JevRequest.request(context, item["text"], jev_opts)
 
-    post_opts =
-      [
-        model: Keyword.get(jev_opts, :model, @jev_model),
-        max_retries: Keyword.get(jev_opts, :max_retries, 0),
-        receive_timeout: Keyword.get(jev_opts, :timeout_ms, @default_timeout_ms)
-      ]
-      |> maybe_key(Keyword.get(jev_opts, :api_key))
-
     request = %{state: state, questions: questions}
 
-    case JevRequest.cached_post(request, post_opts, Keyword.get(jev_opts, :cache_dir)) do
-      {:ok, reply, cached?} ->
-        reading = JevIntent.decode(reply, candidates, text: item["text"], context: context)
-        reading |> from_jev() |> Map.put(:cached, cached?)
+    post = fn ->
+      JevRequest.cached_post(request, post_opts(jev_opts), Keyword.get(jev_opts, :cache_dir))
+    end
 
-      {:error, reason} ->
+    case :timer.tc(post, :millisecond) do
+      {ms, {:ok, reply, cached?}} ->
+        reading = JevIntent.decode(reply, candidates, text: item["text"], context: context)
+
+        usage = %{
+          cached: cached?,
+          latency_ms: ms,
+          input_tokens: get_in(reply, [:usage, :input_tokens])
+        }
+
+        reading |> from_jev() |> Map.merge(usage)
+
+      {_ms, {:error, reason}} ->
         Logger.warning("intent eval: jev error item=#{item["id"]} reason=#{error_reason(reason)}")
         %{blank(:jev) | status: :error}
     end
@@ -98,6 +103,15 @@ defmodule TalesForge.IntentEval.Readers do
     e ->
       Logger.warning("intent eval: jev crashed item=#{item["id"]} error=#{Exception.message(e)}")
       %{blank(:jev) | status: :error}
+  end
+
+  defp post_opts(jev_opts) do
+    [
+      model: Keyword.get(jev_opts, :model, @jev_model),
+      max_retries: Keyword.get(jev_opts, :max_retries, 0),
+      receive_timeout: Keyword.get(jev_opts, :timeout_ms, @default_timeout_ms)
+    ]
+    |> maybe_key(Keyword.get(jev_opts, :api_key))
   end
 
   defp error_reason(%{status: status}) when is_integer(status), do: "http_#{status}"
@@ -128,7 +142,6 @@ defmodule TalesForge.IntentEval.Readers do
       action_probabilities: reading.action_probabilities,
       top2: reading.top2,
       cost: reading.cost,
-      cached: false,
       raw_confidence: reading.raw_confidence,
       probabilities: reading.probabilities,
       self_check: reading.self_check

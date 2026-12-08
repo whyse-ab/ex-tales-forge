@@ -8,10 +8,9 @@ defmodule TalesForge.IntentEval.JevRequest do
   call this module.
   """
 
-  alias TalesForge.Game.{JevIntent, JevSelfCheck}
+  alias TalesForge.Game.{JevIntent, JevSelfCheck, JevWindow}
   alias TalesForge.IntentEval.JevOpts
 
-  @narration_chars 800
   @player_chars 600
 
   @doc """
@@ -74,6 +73,24 @@ defmodule TalesForge.IntentEval.JevRequest do
     end
   end
 
+  @doc """
+  `cached_post/3` with what the eval reports of a call: `{:ok, reply, meta}`,
+  `meta` holding `cached`, `latency_ms` (the wait for the reply or the cache
+  read) and `input_tokens`; or `{:error, reason}`.
+  """
+  @spec timed_post(%{state: map(), questions: keyword()}, keyword(), String.t() | nil) ::
+          {:ok, map(), map()} | {:error, term()}
+  def timed_post(request, post_opts, dir) do
+    case :timer.tc(fn -> cached_post(request, post_opts, dir) end, :millisecond) do
+      {ms, {:ok, reply, cached?}} ->
+        {:ok, reply,
+         %{cached: cached?, latency_ms: ms, input_tokens: get_in(reply, [:usage, :input_tokens])}}
+
+      {_ms, error} ->
+        error
+    end
+  end
+
   def switches(jev_opts) do
     case Keyword.get(jev_opts, :switches) do
       %JevOpts{} = switches -> switches
@@ -82,40 +99,25 @@ defmodule TalesForge.IntentEval.JevRequest do
   end
 
   defp state(context, text, switches) do
-    JevIntent.state(context, text)
-    |> Map.put("last_narration", narration(context, switches.narration_chars))
+    opts = [window: switches.window, window_tokens: switches.window_tokens]
+    window = context |> padded(switches) |> Map.get("exchanges") |> JevWindow.window(opts)
+
+    context
+    |> JevIntent.state(text)
+    |> JevIntent.put_exchanges(window)
     |> Map.put("player_text", player_text(text, switches.player_chars))
-    |> put_last_actions(context, switches.last_actions)
   end
 
-  defp narration(context, chars) do
-    chars = chars || @narration_chars
-
-    case Map.get(context, "last_narration") do
-      text when is_binary(text) -> String.slice(text, -chars, chars)
-      _ -> ""
-    end
+  # Fills a short window with the `window_pad` exchanges, oldest first.
+  defp padded(context, %JevOpts{window: n, window_pad: pad}) when is_integer(n) and pad != [] do
+    have = List.wrap(context["exchanges"])
+    Map.put(context, "exchanges", Enum.take(pad, max(n - length(have), 0)) ++ have)
   end
+
+  defp padded(context, _switches), do: context
 
   defp player_text(text, chars) do
     text |> to_string() |> String.trim() |> String.slice(0, chars || @player_chars)
-  end
-
-  defp put_last_actions(state, _context, false), do: state
-
-  defp put_last_actions(state, context, true) do
-    Map.put(state, "last_player_actions", last_player_actions(context))
-  end
-
-  defp last_player_actions(context) do
-    context
-    |> Map.get("recent_turns", [])
-    |> List.wrap()
-    |> Enum.flat_map(fn
-      %{"action" => action} when is_binary(action) and action != "" -> [action]
-      _ -> []
-    end)
-    |> Enum.take(-3)
   end
 
   defp canonical(%_{} = struct), do: struct |> Map.from_struct() |> canonical()
