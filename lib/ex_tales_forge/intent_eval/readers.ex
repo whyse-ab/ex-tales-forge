@@ -15,7 +15,7 @@ defmodule TalesForge.IntentEval.Readers do
 
   alias TalesForge.Game.{Intent, JevIntent, SelfCheck}
   alias TalesForge.Game.Schemas.{IntentExtraction, SingleAction}
-  alias TalesForge.IntentEval.{JevCall, JevRequest}
+  alias TalesForge.IntentEval.{JevCall, JevRequest, Saydo}
 
   defmodule Input do
     @moduledoc """
@@ -71,6 +71,8 @@ defmodule TalesForge.IntentEval.Readers do
   # --- jev ---------------------------------------------------------------------
 
   defp jev(item, context, jev_opts) do
+    context = Saydo.put(context, item, JevRequest.switches(jev_opts).saydo)
+
     %{candidates: candidates, state: state, questions: questions} =
       JevRequest.request(context, item["text"], jev_opts)
 

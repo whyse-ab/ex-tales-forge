@@ -15,6 +15,7 @@ defmodule TalesForge.IntentEval.JevOpts do
             window: nil,
             window_tokens: nil,
             window_pad: [],
+            saydo: nil,
             clarify_v2: false,
             runner_up: nil
 
@@ -25,6 +26,7 @@ defmodule TalesForge.IntentEval.JevOpts do
           window: non_neg_integer() | nil,
           window_tokens: pos_integer() | nil,
           window_pad: [TalesForge.Game.JevWindow.exchange()],
+          saydo: :correct | :wrong | nil,
           clarify_v2: boolean(),
           runner_up: float() | nil
         }
@@ -39,6 +41,8 @@ defmodule TalesForge.IntentEval.JevOpts do
   `TalesForge.Config`). `window` and `window_tokens` set the exchanges and
   the token budget of the window; `window_pad` is a JSON file of exchanges
   that fill a short window up to `window` (for cost and latency runs).
+  `saydo` (`"correct"` or `"wrong"`) gives each item a Say/Do hint from its
+  gold action (see `TalesForge.IntentEval.Saydo`); nil gives none.
 
   `getenv` defaults to `System.get_env/1`; tests pass their own.
   """
@@ -50,6 +54,7 @@ defmodule TalesForge.IntentEval.JevOpts do
       window: opts[:window],
       window_tokens: opts[:window_tokens],
       window_pad: pad(opts[:window_pad]),
+      saydo: saydo(opts[:saydo]),
       clarify_v2: bool(opts[:clarify_v2], getenv.("JEV_CLARIFY_V2")),
       runner_up: number(opts[:runner_up])
     }
@@ -84,6 +89,13 @@ defmodule TalesForge.IntentEval.JevOpts do
         raise ArgumentError, "expected a positive integer, got: #{inspect(env)}"
     end
   end
+
+  defp saydo(mode) when mode in [nil, "none"], do: nil
+  defp saydo("correct"), do: :correct
+  defp saydo("wrong"), do: :wrong
+
+  defp saydo(mode),
+    do: raise(ArgumentError, "--saydo: expected none, correct or wrong, got: #{inspect(mode)}")
 
   defp pad(nil), do: []
   defp pad(path), do: path |> File.read!() |> Jason.decode!()

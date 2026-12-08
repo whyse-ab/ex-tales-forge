@@ -632,6 +632,7 @@ defmodule TalesForge.Game.JevIntent do
     }
     |> put_exchanges(JevWindow.window(context["exchanges"]))
     |> put_open_offer(context["open_offer"])
+    |> put_saydo(context["saydo"])
   end
 
   @doc """
@@ -659,6 +660,11 @@ defmodule TalesForge.Game.JevIntent do
     do: Map.put(state, "open_offer", stored |> Offer.from_world() |> Offer.text())
 
   defp put_open_offer(state, _stored), do: state
+
+  # The Say/Do switch is a hint. The line in `player_text` stays whole; no key
+  # means the player gave no hint.
+  defp put_saydo(state, mode) when mode in ~w(say do), do: Map.put(state, "saydo", mode)
+  defp put_saydo(state, _mode), do: state
 
   defp present_lines(context) do
     context
