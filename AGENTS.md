@@ -28,7 +28,7 @@ Fredrik asks or an on-call alert fires.
 8. Turn history is auditable: every turn is a `Turn` row.
 9. **Secret names only, never values**, in code, docs, commits, PRs, logs and chat.
 
-Hobby mode (Fredrik, 3 Dec 2026): no flag hides work on production; new slices ship visible by default.
+Hobby mode (Fredrik, 3 Dec 2026): no flag hides work on production; new slices ship visible by default. The old playtest-only flags are on by default and are deleted one PR per flag; one that is still in the code can be set to `off` in the environment.
 
 ## Standing rules
 

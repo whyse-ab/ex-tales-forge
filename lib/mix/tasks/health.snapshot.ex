@@ -251,7 +251,9 @@ defmodule Mix.Tasks.Health.Snapshot do
   # second starts at its bar's left edge, so the two never overlap.
   defp align(shown, slot) do
     close =
-      for {a, b} <- Enum.zip(shown, Enum.drop(shown, 1)), (b - a) * slot < @label_gap, do: {a, b}
+      for [a, b] <- Enum.chunk_every(shown, 2, 1, :discard),
+          (b - a) * slot < @label_gap,
+          do: {a, b}
 
     Enum.reduce(close, Map.new(shown, &{&1, :middle}), fn {a, b}, acc ->
       acc |> Map.put(a, :end) |> Map.put(b, :start)
@@ -284,7 +286,7 @@ defmodule Mix.Tasks.Health.Snapshot do
     Enum.join(
       for {{k, _, color}, {from, to}} <- Enum.zip(@segments, segs),
           to > from,
-          do: segment(g, i, {row[k], color, from, to})
+          do: segment(g, i, value: row[k], color: color, from: from, to: to)
     ) <> bar_total(g, i, total(row))
   end
 
@@ -354,7 +356,7 @@ defmodule Mix.Tasks.Health.Snapshot do
 
   # One segment, with its value on a labelled bar: dark with a white halo,
   # so it reads over any bar. A thin segment gets a smaller number.
-  defp segment(g, i, {value, color, from, to}) do
+  defp segment(g, i, value: value, color: color, from: from, to: to) do
     {low, high} = {y(g, from), y(g, to)}
     size = (low - high - 1) |> min(10) |> max(6) |> round()
 
