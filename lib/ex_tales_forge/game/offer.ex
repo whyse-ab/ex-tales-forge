@@ -15,6 +15,10 @@ defmodule TalesForge.Game.Offer do
   unclear: nothing moves and the seller asks which one
   (`TalesForge.Game.Clarify`).
 
+  An offer of several items ("the stew and the cheese", `items`) has the sum
+  as its `price`; accepting it buys each item at its stock price, or none.
+  "Stew or cheese" is no bundle: it is the pick-one `options`.
+
   A session has at most one open offer, kept in its world state
   (`"open_offer"`, `to_world/1`). The player answers it on the next turn
   (`answered/2` makes an accept the purchase); it expires when answered,
@@ -36,13 +40,23 @@ defmodule TalesForge.Game.Offer do
       false
   """
 
+  alias TalesForge.Game.Bundle
   alias TalesForge.Game.CounterOffer
   alias TalesForge.Game.Schemas.{PlayerAction, SingleAction}
   alias TalesForge.Game.Trade
   alias TalesForge.GameCharacter
 
   @enforce_keys [:giver, :item, :price]
-  defstruct [:giver, :item, :price, receiver: nil, options: [], location_id: nil, age: 0]
+  defstruct [
+    :giver,
+    :item,
+    :price,
+    receiver: nil,
+    options: [],
+    items: [],
+    location_id: nil,
+    age: 0
+  ]
 
   @type option :: %{required(String.t()) => term()}
 
@@ -52,6 +66,7 @@ defmodule TalesForge.Game.Offer do
           item: %{required(String.t()) => term()} | nil,
           price: non_neg_integer() | nil,
           options: [option()],
+          items: [option()],
           location_id: String.t() | nil,
           age: non_neg_integer()
         }
@@ -107,6 +122,9 @@ defmodule TalesForge.Game.Offer do
 
   @doc "The offer as the GM quotes it."
   @spec text(t()) :: String.t()
+  def text(%__MODULE__{giver: giver, items: [_ | _] = items, price: price}),
+    do: Bundle.text(giver.name, items, price)
+
   def text(%__MODULE__{giver: giver, item: nil, options: options}),
     do: "#{giver.name} has #{Enum.map_join(options, ", or ", &priced/1)}"
 
@@ -177,33 +195,31 @@ defmodule TalesForge.Game.Offer do
 
   def answered(%PlayerAction{} = player_action, _world), do: player_action
 
-  defp picked(options, %PlayerAction{offer_pick: pick}) when is_integer(pick),
-    do: Enum.at(options, pick)
-
-  defp picked(_options, _player_action), do: nil
-
   defp answered_offer(player_action, stored, world) do
-    case chosen(stored, player_action) do
-      %{"item" => %{"id" => id} = item, "price" => price} when is_binary(id) ->
-        if expired?(stored, world),
-          do: player_action,
-          else: deal(player_action, stored, {item, price})
-
-      _ ->
-        player_action
+    with %{} = pick <- chosen(stored, player_action),
+         false <- expired?(stored, world) do
+      deal(player_action, stored, pick)
+    else
+      _ -> player_action
     end
   end
 
-  defp chosen(%{"options" => [_ | _] = options}, %PlayerAction{} = player_action),
-    do: picked(options, player_action)
+  # An accepted bundle is the buy of each of its items from the giver.
+  defp chosen(%{"options" => [_ | _] = options}, %PlayerAction{offer_pick: pick})
+       when is_integer(pick),
+       do: Enum.at(options, pick)
 
+  defp chosen(%{"items" => [_ | _]} = stored, %PlayerAction{offer_answer: :accept}), do: stored
   defp chosen(%{"item" => %{}} = stored, %PlayerAction{offer_answer: :accept}), do: stored
   defp chosen(_stored, _player_action), do: nil
 
   # A buy from the giver, or for a counter-offer on a sale (`"receiver"`) the
   # sale to the trader, at the offer's price.
-  defp deal(%PlayerAction{} = player_action, stored, {item, price}) do
-    quantity = max(1, item["quantity"] || 1)
+  defp deal(%PlayerAction{} = player_action, %{"items" => [_ | _]} = stored, _pick),
+    do: %{player_action | action: Bundle.accepting(stored), offer_answer: :accept}
+
+  defp deal(%PlayerAction{} = player_action, stored, %{"item" => item, "price" => price}) do
+    quantity = item["quantity"] || 1
 
     {type, trader} = CounterOffer.accepting(stored)
 
@@ -246,6 +262,7 @@ defmodule TalesForge.Game.Offer do
       "item" => offer.item,
       "price" => offer.price,
       "options" => offer.options,
+      "items" => offer.items,
       "location_id" => offer.location_id,
       "age" => offer.age
     }
@@ -260,6 +277,7 @@ defmodule TalesForge.Game.Offer do
       item: stored["item"],
       price: stored["price"],
       options: stored["options"] || [],
+      items: stored["items"] || [],
       receiver: CounterOffer.buyer(stored),
       location_id: stored["location_id"],
       age: stored["age"] || 0

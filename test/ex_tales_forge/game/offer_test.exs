@@ -23,6 +23,7 @@ defmodule TalesForge.Game.OfferTest do
       "item" => %{"id" => "ale_mug", "name" => "Ale", "quantity" => 1},
       "price" => 2,
       "options" => [],
+      "items" => [],
       "location_id" => "valley_inn",
       "age" => 0
     }
@@ -33,6 +34,45 @@ defmodule TalesForge.Game.OfferTest do
              |> Offer.from_world()
              |> Map.put(:giver, %GameCharacter{slug: "innkeep", name: "Brenna Holt"})
              |> Offer.to_world() == @stored
+    end
+
+    @bundle Map.merge(@stored, %{
+              "item" => nil,
+              "price" => 7,
+              "items" => [
+                %{
+                  "item" => %{"id" => "stew_bowl", "name" => "Bowl of Stew", "quantity" => 1},
+                  "price" => 5
+                },
+                %{
+                  "item" => %{
+                    "id" => "bread_cheese",
+                    "name" => "Bread and Cheese",
+                    "quantity" => 1
+                  },
+                  "price" => 2
+                }
+              ]
+            })
+
+    test "a bundle round-trips, is quoted with its sum, and its accept buys each item" do
+      offer = Offer.from_world(@bundle)
+
+      assert Offer.text(offer) ==
+               "Brenna Holt sells Bowl of Stew for 5c, and Bread and Cheese for 2c, 7c in all"
+
+      assert offer
+             |> Map.put(:giver, %GameCharacter{slug: "innkeep", name: "Brenna Holt"})
+             |> Offer.to_world() == @bundle
+
+      accept = %PlayerAction{offer_answer: :accept, action: %SingleAction{action_type: :buy}}
+
+      assert %PlayerAction{
+               action: %SingleAction{action_type: :buy, target: "innkeep", parameters: params}
+             } =
+               Offer.answered(accept, Map.put(@here, "open_offer", @bundle))
+
+      assert params == %{"items" => ["stew_bowl", "bread_cheese"]}
     end
 
     test "expires when the player leaves its place or the giver is gone" do

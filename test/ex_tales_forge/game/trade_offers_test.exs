@@ -107,6 +107,73 @@ defmodule TalesForge.Game.TradeOffersTest do
     assert open_offer(session.id) == nil
   end
 
+  describe "several items in one offer" do
+    test "a question naming two items: one offer of both, nothing moves; the yes buys both",
+         %{session: session} do
+      {before, asked} = play(session.id, "How about the stew and the cheese?", :buy)
+      assert diff(before, asked) == []
+
+      assert %{"item" => nil, "price" => 7, "items" => [_, _], "options" => []} =
+               open_offer(session.id)
+
+      assert last_gm() =~
+               "Brenna Holt sells Bowl of Stew for 5c, and Bread and Cheese for 2c, 7c in all"
+
+      {_, bought} = play(session.id, "Yes.", :buy, offer_answer: :accept)
+      assert copper(bought, "player") == copper(asked, "player") - 7
+      assert copper(bought, "innkeep") == copper(asked, "innkeep") + 7
+      assert qty(bought, "innkeep", "stew_bowl") == qty(asked, "innkeep", "stew_bowl") - 1
+      assert qty(bought, "innkeep", "bread_cheese") == qty(asked, "innkeep", "bread_cheese") - 1
+      assert qty(bought, "innkeep", "ale_mug") == qty(asked, "innkeep", "ale_mug")
+      assert open_offer(session.id) == nil
+      assert_conserved(before, bought)
+    end
+
+    test "'I buy the stew and the cheese' buys both in one step", %{session: session} do
+      {before, bought} = play(session.id, "I buy the stew and the cheese.", :buy)
+      assert copper(bought, "player") == copper(before, "player") - 7
+      assert qty(bought, "innkeep", "stew_bowl") == qty(before, "innkeep", "stew_bowl") - 1
+      assert qty(bought, "innkeep", "bread_cheese") == qty(before, "innkeep", "bread_cheese") - 1
+      assert last_gm() =~ "bought 1x stew_bowl for 5c; bought 1x bread_cheese for 2c"
+      assert_conserved(before, bought)
+    end
+
+    test "the purse covers the first item only: all of it or nothing", %{session: session} do
+      Schemas.GameCharacter
+      |> where([c], c.game_session_id == ^session.id and c.controller == "player")
+      |> Repo.update_all(set: [coins: %{"copper" => 6}])
+
+      before = snapshot(session.id)
+      {_, refused} = play(session.id, "I buy the stew and the cheese.", :buy)
+      assert diff(before, refused) == []
+      assert last_gm() =~ "cannot pay"
+    end
+
+    test "'stew or cheese' stays the pick-one options, never a bundle", %{session: session} do
+      {before, asked} = play(session.id, "I'll take the stew or the cheese.", :buy)
+      assert diff(before, asked) == []
+
+      assert %{
+               "items" => [],
+               "options" => [
+                 %{"item" => %{"id" => "stew_bowl"}, "price" => 5},
+                 %{"item" => %{"id" => "bread_cheese"}, "price" => 2}
+               ]
+             } = open_offer(session.id)
+    end
+
+    test "quoted words name nothing: one item named outside the quotes is the single buy",
+         %{session: session} do
+      {before, bought} =
+        play(session.id, ~s(I buy the stew and say "keep the cheese and the ale"), :buy)
+
+      assert copper(bought, "player") == copper(before, "player") - 5
+      assert qty(bought, "innkeep", "stew_bowl") == qty(before, "innkeep", "stew_bowl") - 1
+      assert qty(bought, "innkeep", "bread_cheese") == qty(before, "innkeep", "bread_cheese")
+      assert qty(bought, "innkeep", "ale_mug") == qty(before, "innkeep", "ale_mug")
+    end
+  end
+
   test "an unclear 'I order a meal' (Jev: a meal): a counter-question with the kind's options from stock, then the pick trades",
        %{session: session} do
     {before, asked} = live_words(session.id, "I order a meal.", {"tin_valley", 6})
