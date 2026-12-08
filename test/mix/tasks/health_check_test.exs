@@ -118,11 +118,13 @@ defmodule Mix.Tasks.Health.CheckTest do
     test "a new function with 4+ parameters fails" do
       assert [msg] = Check.check(wide([{"A.f/4", 4}]), wide([{"A.f/4", 4}, {"B.h/4", 4}]))
       assert msg =~ "new function with 4+ parameters: B.h/4"
+      assert msg =~ "pass a struct"
     end
 
     test "a listed function that gains a parameter fails" do
       assert [msg] = Check.check(wide([{"A.f/4", 4}]), wide([{"A.f/5", 5}]))
       assert msg =~ "A.f/5: gained parameters, now 5"
+      assert msg =~ "pass a struct"
     end
 
     test "a baseline from before the rule has nothing to compare with" do
@@ -204,6 +206,7 @@ defmodule Mix.Tasks.Health.CheckTest do
                Check.check(base, live([%{"from" => "lib/a_live.ex", "to" => ["lib/c_live.ex"]}]))
 
       assert msg =~ "new LiveView -> LiveView reference: lib/a_live.ex -> lib/c_live.ex"
+      assert msg =~ "function component or a LiveComponent"
     end
 
     test "a baseline from before the rule has nothing to compare with" do

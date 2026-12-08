@@ -329,7 +329,11 @@ defmodule Mix.Tasks.Health.Check do
   # A base from before the LiveView rule has no list: nothing to compare
   # with (the PR that adds the rule).
   defp live_view_errors(%{"live_view_references" => allowed}, current),
-    do: new_references(allowed, current["live_view_references"], "LiveView -> LiveView")
+    do:
+      for(
+        msg <- new_references(allowed, current["live_view_references"], "LiveView -> LiveView"),
+        do: msg <> "; put the shared part in a function component or a LiveComponent"
+      )
 
   defp live_view_errors(_baseline, _current), do: []
 
@@ -358,6 +362,8 @@ defmodule Mix.Tasks.Health.Check do
     end
   end
 
+  @pass_struct "; pass a struct that carries the extra parameters, like Plug.Conn or Ecto.Changeset"
+
   # A base from before the parameter rule has no list: nothing to compare
   # with (the PR that adds the rule). A listed function may lose
   # parameters (Mod.f/6 becomes Mod.f/5), not gain them.
@@ -371,8 +377,12 @@ defmodule Mix.Tasks.Health.Check do
 
     for fun <- current["wide_functions"], fun["params"] > Map.get(most, name_of(fun), 0) do
       if Map.has_key?(most, name_of(fun)),
-        do: "#{fun["function"]}: gained parameters, now #{fun["params"]} (#{fun["file"]})",
-        else: "new function with #{Params.min()}+ parameters: #{fun["function"]} (#{fun["file"]})"
+        do:
+          "#{fun["function"]}: gained parameters, now #{fun["params"]} (#{fun["file"]})" <>
+            @pass_struct,
+        else:
+          "new function with #{Params.min()}+ parameters: #{fun["function"]} (#{fun["file"]})" <>
+            @pass_struct
     end
   end
 
