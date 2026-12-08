@@ -43,6 +43,25 @@ defmodule TalesForge.Game.JevWindow do
 
   def window(nil, _opts), do: []
 
+  @doc """
+  The last `chars` characters (default `TalesForge.Config.jev_window_tail_chars/0`)
+  of the reply of the last of `exchanges`, or nil when there is none to read
+  (0 chars, no exchange or no reply).
+
+      iex> alias TalesForge.Game.JevWindow
+      iex> JevWindow.tail([%{"player" => "hi", "reply" => "Brenna nods slowly."}], 5)
+      "owly."
+      iex> JevWindow.tail([%{"player" => "hi", "reply" => "Brenna nods."}], 0)
+      nil
+      iex> JevWindow.tail([], 5)
+      nil
+  """
+  @spec tail([exchange()], non_neg_integer()) :: String.t() | nil
+  def tail(exchanges, chars \\ Config.jev_window_tail_chars()) do
+    reply = exchanges |> List.last(%{}) |> Map.get("reply")
+    if chars > 0 and reply, do: String.slice(reply, -chars, chars)
+  end
+
   defp clip(%{} = exchange) do
     player = exchange["player"] && String.slice(exchange["player"], 0, @player_chars)
     reply = exchange["reply"] && String.slice(exchange["reply"], -@reply_chars, @reply_chars)

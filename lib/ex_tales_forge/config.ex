@@ -100,6 +100,13 @@ defmodule TalesForge.Config do
   def jev_window_tokens, do: env_int("JEV_WINDOW_TOKENS", 2000)
 
   @doc """
+  How many characters of the end of the last reply Jev also reads, as
+  `last_narration` beside the window (`JEV_WINDOW_TAIL_CHARS`, default 0: none).
+  """
+  @spec jev_window_tail_chars() :: non_neg_integer()
+  def jev_window_tail_chars, do: env_int("JEV_WINDOW_TAIL_CHARS", 0)
+
+  @doc """
   The minimum "GM thinking" pause before the streamed narration shows, in ms
   (`GM_MIN_DELAY_MS`, default 1500). The play page's typing dots fill it
   (docs/design-gm-streaming.md).

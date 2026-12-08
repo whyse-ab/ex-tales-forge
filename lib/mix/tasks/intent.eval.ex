@@ -35,7 +35,9 @@ defmodule Mix.Tasks.Intent.Eval do
     * `--concurrency` — read N items at once (default 1).
     * `--timeout-ms` — the Jev reader's receive timeout (default 4000).
     * `--retries` — retries on 429/5xx for the Jev reader (default 0).
-    * `--fixture` / `--worlds` — override the fixture paths.
+    * `--fixture` / `--worlds` — override the fixture paths. The history set
+      (`test/fixtures/intent_eval/history/`) is its own file and split:
+      `--fixture test/fixtures/intent_eval/history/items.jsonl --split history`.
     * `--jev-model` — Jev model (default `jev-1.13.0`).
     * `--cache` — a directory for Jev replies, keyed by the SHA-256 of each exact
       request (`TalesForge.IntentEval.Readers.request_key/3`). Unchanged requests

@@ -637,11 +637,20 @@ defmodule TalesForge.Game.JevIntent do
   @doc """
   The `state` with `exchanges` (a `TalesForge.Game.JevWindow` window) as its
   `recent_exchanges`, or without the key when there are none (an empty window
-  leaves the state of a first turn as it was).
+  leaves the state of a first turn as it was). With `JEV_WINDOW_TAIL_CHARS`
+  above 0 the end of the last reply is also `last_narration`.
   """
   @spec put_exchanges(map(), [JevWindow.exchange()]) :: map()
-  def put_exchanges(state, []), do: Map.delete(state, "recent_exchanges")
-  def put_exchanges(state, exchanges), do: Map.put(state, "recent_exchanges", exchanges)
+  def put_exchanges(state, []), do: Map.drop(state, ["recent_exchanges", "last_narration"])
+
+  def put_exchanges(state, exchanges) do
+    state = Map.put(state, "recent_exchanges", exchanges)
+
+    case JevWindow.tail(exchanges) do
+      nil -> state
+      tail -> Map.put(state, "last_narration", tail)
+    end
+  end
 
   # The open offer, with its options, while one is open (only then: the
   # state of every other read is unchanged), so Jev reads the reply against
