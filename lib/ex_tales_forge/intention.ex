@@ -8,15 +8,15 @@ defmodule TalesForge.Intention do
       `PlayerAction`. The persona runner (`bot`) comes in this way too.
     * `by: :gm` — the GM's updates (not yet an Intention).
     * `by: :system` — the rules: an NPC's gut reaction (`CharacterReactions`), a
-      concern that waits (`GameCharacter.Actions.ReactToTime`), what an NPC hears
-      (`GameCharacter.Actions.OnPlayerTalked`, `GameCharacter.Actions.OnOverheard`) and its
+      concern that waits (`GameCharacter.Actions.ReactToTime`), how an NPC warms
+      to a speaker (`GameCharacter.Actions.OnPlayerTalked`) and its
       initiative (`Initiative`).
 
   The turn applies them (`TalesForge.Game.Turn.Intentions`); nothing that
   makes an Intention writes state.
 
-      iex> TalesForge.Intention.system("innkeep", {:remember, "A stranger asked for work."}, 48)
-      %TalesForge.Intention{character_id: "innkeep", by: :system, action: {:remember, "A stranger asked for work."}, tick: 48}
+      iex> TalesForge.Intention.system("innkeep", {:warm, 0.05}, 48)
+      %TalesForge.Intention{character_id: "innkeep", by: :system, action: {:warm, 0.05}, tick: 48}
   """
 
   alias TalesForge.Game.Schemas.PlayerAction
@@ -29,8 +29,8 @@ defmodule TalesForge.Intention do
 
   @typedoc """
   The action: the player's `PlayerAction`, or one of the rule actions
-  `{:feel, mood}`, `{:wait, delta_ticks}`, `:speak_up`, `{:remember, summary}`
-  and `{:warm, delta}`.
+  `{:feel, mood}`, `{:wait, delta_ticks}`, `:speak_up` and
+  `{:warm, delta}`.
   """
   @type action ::
           PlayerAction.t()
@@ -38,7 +38,6 @@ defmodule TalesForge.Intention do
           | {:feel, map()}
           | {:wait, integer()}
           | :speak_up
-          | {:remember, String.t()}
           | {:warm, number()}
 
   @type t :: %__MODULE__{

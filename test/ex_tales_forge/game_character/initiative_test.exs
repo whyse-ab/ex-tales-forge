@@ -6,8 +6,10 @@ defmodule TalesForge.GameCharacter.InitiativeTest do
   use TalesForge.DataCase, async: false
   alias TalesForge.GameCharacter.Rows
 
+  alias TalesForge.Game.FirstMeeting
   alias TalesForge.Game.Turn.Intentions
-  alias TalesForge.GameCharacter.{Agency, Initiative, Signals}
+  alias TalesForge.GameCharacter.{Agency, Initiative, Roster, Signals}
+  alias TalesForge.Schemas.CharacterMemory
   alias TalesForge.GameSessions
   alias TalesForge.Intention
   alias TalesForge.PubSub.GameSession, as: SessionPubSub
@@ -32,10 +34,35 @@ defmodule TalesForge.GameCharacter.InitiativeTest do
   defp memories(session, npc_id),
     do: Rows.get(session.id, npc_id).runtime_state |> Map.get("memories", [])
 
+  # No NPC memory, in the row or in `character_memories`, holds `words` or a
+  # transcript prefix.
+  defp assert_no_copy(session, words) do
+    stored =
+      Repo.all(
+        from m in CharacterMemory,
+          join: c in assoc(m, :character),
+          where: c.game_session_id == ^session.id,
+          select: m.text
+      )
+
+    texts =
+      for(
+        npc <- session.world_state["present_npcs"],
+        m <- memories(session, npc),
+        do: m["summary"]
+      ) ++
+        stored
+
+    for text <- texts, is_binary(text) do
+      refute text =~ words
+      refute String.starts_with?(text, ["Player spoke to me:", "Overheard player:"])
+    end
+  end
+
   defp speak(target), do: %{handler: "speak", target: target, skill: "persuasion", notes: "test"}
   defp freeform, do: %{handler: "freeform", target: nil, skill: nil, notes: "test"}
 
-  test "a turn gives each present NPC a wait and a speak-up, then what it heard, all by the system" do
+  test "a turn gives each present NPC a wait and a speak-up, then warms the one spoken to" do
     {:ok, session} = GameSessions.create_session(%{name: "NPC Intentions"})
     tick = Map.get(session.world_state, "world_tick")
     present = session.world_state["present_npcs"]
@@ -47,46 +74,48 @@ defmodule TalesForge.GameCharacter.InitiativeTest do
 
     time = Enum.flat_map(present, &[{&1, {:wait, 2}}, {&1, :speak_up}])
 
-    others =
-      for npc <- present,
-          npc != "marta_kellen",
-          do: {npc, {:remember, "Overheard player: hello marta"}}
-
     assert Enum.map(intentions, &{&1.character_id, &1.action}) ==
-             time ++
-               [
-                 {"marta_kellen", {:remember, "Player spoke to me: hello marta"}},
-                 {"marta_kellen", {:warm, 0.05}}
-               ] ++ others
+             time ++ [{"marta_kellen", {:warm, 0.05}}]
   end
 
-  test "speaking to an NPC is remembered and warms it, with no overheard copy" do
+  # Issue #840, decision 0009: NPC memories are short facts from engine
+  # events, not copies of what the player said.
+  test "speaking to an NPC warms it and keeps no copy of the words" do
     {:ok, session} = GameSessions.create_session(%{name: "NPC Speak Only"})
+    words = "Marta, tell me about the ledger"
 
-    assert [] =
-             play(
-               session,
-               turn(session, speak("marta_kellen"), "Marta, tell me about the ledger")
-             )
+    assert [] = play(session, turn(session, speak("marta_kellen"), words))
 
-    assert [memory] = memories(session, "marta_kellen")
-    assert memory["summary"] == "Player spoke to me: Marta, tell me about the ledger"
-    assert memory["tick"] == Map.get(session.world_state, "world_tick")
-
-    assert Rows.get(session.id, "marta_kellen").runtime_state["relationship_score"] ==
-             0.05
+    assert_no_copy(session, words)
+    assert Rows.get(session.id, "marta_kellen").runtime_state["relationship_score"] == 0.05
   end
 
-  test "freeform words are overheard by the present NPCs; a quiet turn is not" do
+  test "freeform words leave no memory in the present NPCs" do
     {:ok, session} = GameSessions.create_session(%{name: "NPC Overhear"})
+    words = "I study the chalk marks on the slate"
 
-    play(session, turn(session, %{freeform() | handler: "wait"}, "I wait by the fire"))
-    assert memories(session, "marta_kellen") == []
+    play(session, turn(session, freeform(), words))
 
-    play(session, turn(session, freeform(), "I study the chalk marks on the slate"))
+    assert_no_copy(session, words)
+  end
 
-    assert [%{"summary" => "Overheard player: I study the chalk marks on the slate"}] =
-             memories(session, "marta_kellen")
+  test "the GM prompt leaves out the transcript copies of old sessions" do
+    {:ok, session} = GameSessions.create_session(%{name: "NPC Old Copies"})
+    marta = Rows.get(session.id, "marta_kellen")
+
+    old = [
+      %{"summary" => "Player spoke to me: where is the ledger?", "tick" => 1},
+      %{"summary" => "Overheard player: I sit by the fire", "tick" => 2},
+      %{"summary" => "The stranger paid two silver for the room.", "tick" => 3}
+    ]
+
+    Rows.update!(marta, Map.put(marta.runtime_state, "memories", old))
+    prompt = Roster.format_gm_sections(session.id, ["marta_kellen"])
+
+    assert prompt =~ "The stranger paid two silver for the room."
+    refute prompt =~ "Player spoke to me:"
+    refute prompt =~ "Overheard player:"
+    assert length(Rows.get(session.id, "marta_kellen").runtime_state["memories"]) == 3
   end
 
   test "an NPC that is not present hears nothing" do
@@ -172,8 +201,10 @@ defmodule TalesForge.GameCharacter.InitiativeTest do
 
     assert {:ok, _} = TalesForge.Game.TurnProcessor.run(session.id, {"Hello, Marta.", action})
 
-    assert [%{"summary" => "Player spoke to me: Hello, Marta."}] =
-             memories(session, "marta_kellen")
+    assert_no_copy(session, "Hello, Marta.")
+    marta = Rows.get(session.id, "marta_kellen")
+    assert marta.runtime_state["relationship_score"] == 0.05
+    assert FirstMeeting.status(marta.runtime_state, [], nil) == :has_met
   end
 
   # Before this fix the turn compared the saved session with itself, so no

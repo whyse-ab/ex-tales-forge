@@ -8,7 +8,7 @@ defmodule TalesForge.Game.Turn.Intentions do
       gut reactions go on their characters in the turn's cast
       (`runtime["reaction"]`), and so to their `characters` rows.
     * `apply_all/2`, in the turn transaction (`TalesForge.Game.Turn.Store`):
-      what the NPCs heard and how long their concerns waited
+      how the NPCs warm to a speaker and how long their concerns waited
       (`TalesForge.GameCharacter.Signals.intentions/1`), on their character rows. It
       returns the initiative payloads, which the store broadcasts after the
       commit.
@@ -68,18 +68,6 @@ defmodule TalesForge.Game.Turn.Intentions do
     else
       _ -> {out, ready}
     end
-  end
-
-  defp apply_one(session_id, %Intention{action: {:remember, summary}} = i, acc) do
-    :ok =
-      Roster.record_memory(%Roster.Note{
-        session_id: session_id,
-        npc_id: i.character_id,
-        summary: summary,
-        tick: i.tick
-      })
-
-    acc
   end
 
   defp apply_one(session_id, %Intention{character_id: id, action: {:warm, delta}}, acc) do
