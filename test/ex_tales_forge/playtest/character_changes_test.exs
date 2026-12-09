@@ -122,12 +122,8 @@ defmodule TalesForge.Playtest.CharacterChangesTest do
           %{slug: "innkeep", tick: 37, text: "Corvin bought ale.", felt: nil, inserted_at: @t1}
         ],
         gm_turns: [
-          %{
-            tick: 37,
-            turn_number: 1,
-            updates: [%{"npc_id" => "innkeep", "summary" => "Corvin bought ale."}]
-          },
-          %{tick: 38, turn_number: 2, updates: []}
+          %{tick: 37, turn_number: 1},
+          %{tick: 38, turn_number: 2}
         ],
         travel: [%{tick: 38, from: "valley_inn", to: "inn_yard"}],
         turns: [
@@ -181,7 +177,7 @@ defmodule TalesForge.Playtest.CharacterChangesTest do
       assert %Field{start_value: "0", end_value: "4"} = field(brenna, :memories)
 
       assert Enum.map(brenna.memories_added, &{&1.turn_number, &1.source}) == [
-               {1, :gm},
+               {1, :unknown},
                {1, :heard},
                {2, :world},
                {2, :overheard}
@@ -240,7 +236,11 @@ defmodule TalesForge.Playtest.CharacterChangesTest do
       assert [%{turn_number: 1, turn_id: "t1"} = t1, %{turn_number: 2, turn_id: "t2"} = t2] =
                changes.timeline
 
-      assert Enum.any?(t1.changes, &(&1.kind == :memory and &1.text =~ "GM: Corvin bought ale."))
+      assert Enum.any?(
+               t1.changes,
+               &(&1.kind == :memory and &1.text =~ "source unknown: Corvin bought ale.")
+             )
+
       assert Enum.any?(t1.changes, &(&1.text =~ "Jev read 1 reaction(s);"))
       assert Enum.any?(t2.changes, &(&1.kind == :travel and &1.text == "valley_inn → inn_yard"))
 
@@ -341,7 +341,10 @@ defmodule TalesForge.Playtest.CharacterChangesTest do
       brenna = character(changes, "innkeep")
 
       assert changes.reactions_tracked?
-      assert [%{source: :gm, turn_number: 1, text: "Corvin bought ale."}] = brenna.memories_added
+
+      assert [%{source: :unknown, turn_number: 1, text: "Corvin bought ale."}] =
+               brenna.memories_added
+
       assert %Field{status: :changed, end_value: "0.10"} = field(brenna, :relationship)
       assert %Field{status: :changed, end_value: "warm (turn 1)"} = field(brenna, :stance)
       assert Enum.any?(brenna.not_tracked, &(&1.key == :maslow and is_binary(&1.start_value)))
@@ -407,9 +410,7 @@ defmodule TalesForge.Playtest.CharacterChangesTest do
       tick: tick,
       payload: %{
         "turn_number" => 1,
-        "gm_reply" => %{
-          "npc_memory_updates" => [%{"npc_id" => "innkeep", "summary" => "Corvin bought ale."}]
-        }
+        "gm_reply" => %{"narrative" => "Brenna smiles."}
       }
     })
 

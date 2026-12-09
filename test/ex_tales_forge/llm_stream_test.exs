@@ -130,7 +130,7 @@ defmodule TalesForge.LLMStreamTest do
     reply = Jason.OrderedObject.new([{"narrative", narrative}, {"context_summary", "n"}])
     script([sse(Jason.encode!(reply))])
 
-    assert {:ok, %GMStructuredResponse{narrative: ^narrative, context_summary: "n"}} =
+    assert {:ok, %GMStructuredResponse{narrative: ^narrative, raw: %{"context_summary" => "n"}}} =
              gm_turn(session, variant: :full)
 
     assert_received {:request, request}
@@ -185,7 +185,7 @@ defmodule TalesForge.LLMStreamTest do
 
     assert_received {:request, request}
     props = request["response_format"]["json_schema"]["schema"]["properties"]
-    assert Map.keys(props) |> Enum.sort() == ~w(context_summary narrative npc_memory_updates)
+    assert Map.keys(props) == ["narrative"]
     [%{"content" => system} | _] = request["messages"]
     refute system =~ "gm_notes"
     refute system =~ "location_name"

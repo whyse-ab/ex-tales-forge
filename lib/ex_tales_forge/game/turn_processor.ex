@@ -139,7 +139,7 @@ defmodule TalesForge.Game.TurnProcessor do
         %Board{session: session, handler: handler, mechanical: mechanical} = board,
         raw_action
       ) do
-    gm_result = %GMStructuredResponse{narrative: "ok", context_summary: nil}
+    gm_result = %GMStructuredResponse{narrative: "ok"}
 
     character = Map.get(session.world_state || %{}, "character", %{})
 

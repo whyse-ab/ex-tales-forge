@@ -13,8 +13,7 @@ defmodule TalesForge.Game.HistoryStrip do
     * plays no action and costs no game time;
     * runs no premise check;
     * goes into the history as `placeholder/0`, not as the player's text.
-      The server keeps no marked copy of the text;
-    * writes no `context_summary`.
+      The server keeps no marked copy of the text.
 
   The GM still reads the text on this turn, so it can decline in character.
 

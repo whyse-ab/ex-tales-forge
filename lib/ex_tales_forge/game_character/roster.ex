@@ -132,17 +132,6 @@ defmodule TalesForge.GameCharacter.Roster do
     end
   end
 
-  @doc """
-  Records the GM's NPC memory updates (`record_memory/1`). `at` gives the
-  session, the world tick and the ids the memories are about.
-  """
-  @spec apply_gm_updates(Note.t(), map()) :: :ok
-  def apply_gm_updates(%Note{} = at, gm_result) do
-    gm_result.npc_memory_updates
-    |> List.wrap()
-    |> Enum.each(&append_memory(at, &1))
-  end
-
   @doc "The ids of the session's NPCs at `location_id`, sorted."
   @spec sync_present_npcs(Ecto.UUID.t(), String.t()) :: [String.t()]
   def sync_present_npcs(session_id, location_id) do
@@ -283,15 +272,6 @@ defmodule TalesForge.GameCharacter.Roster do
       rule -> "\n" <> rule <> "\n"
     end
   end
-
-  defp append_memory(%Note{} = at, update) when is_map(update) do
-    npc_id = Map.get(update, "npc_id") || Map.get(update, :npc_id)
-    summary = Map.get(update, "summary") || Map.get(update, :summary)
-
-    record_memory(%{at | npc_id: npc_id, summary: summary || ""})
-  end
-
-  defp append_memory(_at, _update), do: :ok
 
   defp persist_memory(%Person{} = inst, %Note{summary: summary, tick: world_tick, about: about}) do
     entry = %{

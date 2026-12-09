@@ -5,8 +5,7 @@ defmodule TalesForge.Game.Turn.Board do
   the options (`:catalogue_v2`, `:combat`, `:haggle_rolls`,
   `:improvement_rolls`, `:death_roll`, ...). The trade step may change the
   action (a haggled price). Also the mechanics step before it
-  (`apply_mechanics/3`) and the allow-listed GM patches after the GM
-  (`turn_patches/3`).
+  (`apply_mechanics/3`).
 
   `resolve/1` runs the step: PlayerAction → handler → server mechanics → inventory → clock+move →
   events → WorldSim → Perception → vitality → banked LP spent on improvement
@@ -351,17 +350,6 @@ defmodule TalesForge.Game.Turn.Board do
     Mechanics.apply_server_mechanics(character, player_action, handler)
   end
 
-  # HISTORY_STRIP_INJECTION=on: an injection turn writes no context_summary.
-  @doc false
-  @spec turn_patches(map(), struct(), boolean()) :: map()
-  def turn_patches(world, _gm_result, true), do: world
-
-  def turn_patches(world, gm_result, false), do: apply_allowlisted_patches(world, gm_result)
-
-  defp apply_allowlisted_patches(world, gm_result) do
-    maybe_apply_context_summary(world, gm_result.context_summary)
-  end
-
   defp apply_location_presence(world_state, %GameSession{} = session) do
     location_id = get_in(world_state, ["character", "location_id"])
     location = World.runtime_location(world_state, location_id)
@@ -702,16 +690,4 @@ defmodule TalesForge.Game.Turn.Board do
   defp unpaid_sleep(handler, {:error, _reason}), do: TurnApply.unpaid_sleep(handler)
 
   defp unpaid_sleep(handler, _result), do: handler
-
-  defp maybe_apply_context_summary(world_state, nil), do: world_state
-
-  defp maybe_apply_context_summary(world_state, summary) do
-    lines =
-      summary
-      |> String.split("\n")
-      |> Enum.map(&String.trim/1)
-      |> Enum.reject(&(&1 == ""))
-
-    Map.put(world_state, "situation_lines", lines)
-  end
 end

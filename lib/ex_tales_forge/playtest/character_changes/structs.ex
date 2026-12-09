@@ -32,7 +32,6 @@ defmodule TalesForge.Playtest.CharacterChanges.Memory do
   One memory a character gained during a run, with the turn it was written in
   (nil when the turn cannot be told) and who wrote it:
 
-    * `:gm`: the GM's `npc_memory_updates`;
     * `:heard`: the NPC agent heard the player speak to it;
     * `:overheard`: the NPC agent overheard someone;
     * `:world`: a world move (front or `WorldSim`), with a `felt` label;
@@ -40,7 +39,7 @@ defmodule TalesForge.Playtest.CharacterChanges.Memory do
   """
 
   @typedoc "Who wrote the memory."
-  @type source :: :gm | :heard | :overheard | :world | :unknown
+  @type source :: :heard | :overheard | :world | :unknown
 
   @typedoc "A memory added during the run."
   @type t :: %__MODULE__{

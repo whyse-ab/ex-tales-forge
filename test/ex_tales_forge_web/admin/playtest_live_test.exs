@@ -511,11 +511,7 @@ defmodule TalesForgeWeb.AdminLive.PlaytestLiveTest do
       tick: tick,
       payload: %{
         "turn_number" => 1,
-        "gm_reply" => %{
-          "npc_memory_updates" => [
-            %{"npc_id" => "innkeep", "summary" => "The stranger asked about the orcs."}
-          ]
-        }
+        "gm_reply" => %{"narrative" => "Brenna eyes the stranger."}
       }
     })
 
@@ -549,7 +545,7 @@ defmodule TalesForgeWeb.AdminLive.PlaytestLiveTest do
     assert has_element?(view, "#cc-innkeep-not-tracked", "Feelings toward other NPCs")
     assert has_element?(view, "#cc-innkeep-not-tracked", "not tracked yet")
     assert has_element?(view, ~s(#cc-turn-1 a[href="#turn-1"]))
-    assert has_element?(view, "#cc-turn-1", "GM: The stranger asked about the orcs.")
+    assert has_element?(view, "#cc-turn-1", "source unknown: The stranger asked about the orcs.")
     assert has_element?(view, "#cc-notes", "only each NPC's latest reaction is kept")
     # The link target exists on the same page.
     assert has_element?(view, "#turn-1")

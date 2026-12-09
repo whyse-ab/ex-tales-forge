@@ -57,8 +57,7 @@ defmodule TalesForge.LLM do
   # No maxLength / maxItems in the schema: with them xAI does not reuse the
   # prompt cache for the request at all (every GM call came back with
   # cached_tokens 128, measured 2026-10-07; the same request without them hit
-  # ~9.3k cached tokens). gm_system.txt asks for short bookkeeping and
-  # GMStructuredResponse.decode/1 enforces the hard caps in code.
+  # ~9.3k cached tokens).
 
   # Appended (never prepended) on a retry, so the retry re-sends the original
   # messages byte for byte and still hits the prompt cache.
@@ -118,28 +117,13 @@ defmodule TalesForge.LLM do
     Enum.filter(all_narration_properties(), fn {key, _} -> key in fields end)
   end
 
-  defp narration_fields(:lean), do: ~w(narrative npc_memory_updates context_summary)
-
-  defp narration_fields(:full),
-    do: ~w(narrative location_name npc_memory_updates context_summary)
+  defp narration_fields(:lean), do: ~w(narrative)
+  defp narration_fields(:full), do: ~w(narrative location_name)
 
   defp all_narration_properties do
     [
       {"narrative", %{"type" => "string"}},
-      {"location_name", %{"type" => ["string", "null"]}},
-      {"npc_memory_updates",
-       %{
-         "type" => "array",
-         "items" => %{
-           "type" => "object",
-           "required" => ["npc_id", "summary"],
-           "properties" => %{
-             "npc_id" => %{"type" => "string"},
-             "summary" => %{"type" => "string"}
-           }
-         }
-       }},
-      {"context_summary", %{"type" => ["string", "null"]}}
+      {"location_name", %{"type" => ["string", "null"]}}
     ]
   end
 

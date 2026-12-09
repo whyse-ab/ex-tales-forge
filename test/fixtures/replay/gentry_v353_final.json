@@ -38,20 +38,7 @@
         },
         "initiative_emitted": true,
         "initiative_emitted_at_tick": 40,
-        "memories": [
-          {
-            "summary": "Sold the stranger a mug of ale for 2c.",
-            "tick": 38
-          },
-          {
-            "summary": "Quoted 2 copper for a mug of ale and waits for payment.",
-            "tick": 39
-          },
-          {
-            "summary": "Player declined the mug of ale offer.",
-            "tick": 40
-          }
-        ],
+        "memories": [],
         "public_facts": [],
         "reaction": {
           "confidence": 1.0,
@@ -151,12 +138,7 @@
         },
         "initiative_emitted": true,
         "initiative_emitted_at_tick": 45,
-        "memories": [
-          {
-            "summary": "Noticed the player's muddy boots matching the weighing shed prints.",
-            "tick": 46
-          }
-        ],
+        "memories": [],
         "public_facts": [],
         "reaction": {
           "confidence": 1.0,
@@ -245,12 +227,7 @@
           "priority": 8,
           "since_tick": 36
         },
-        "memories": [
-          {
-            "summary": "Player accepted the 20 silver contract to clear the orc nest on the cut.",
-            "tick": 49
-          }
-        ],
+        "memories": [],
         "public_facts": [],
         "reaction": {
           "confidence": 1.0,
@@ -361,76 +338,7 @@
         },
         "initiative_emitted": true,
         "initiative_emitted_at_tick": 48,
-        "memories": [
-          {
-            "summary": "Player asked about work around here.",
-            "tick": 38
-          },
-          {
-            "summary": "Quoted the price of ale at 2 copper per mug.",
-            "tick": 39
-          },
-          {
-            "summary": "Sold the player a mug of ale for 2 copper.",
-            "tick": 40
-          },
-          {
-            "summary": "Asked the player to choose between stew for 5c or bread and cheese for 2c.",
-            "tick": 41
-          },
-          {
-            "summary": "Quoted the player 2c for another mug of ale.",
-            "tick": 42
-          },
-          {
-            "summary": "Player politely declined the ale offer.",
-            "tick": 43
-          },
-          {
-            "summary": "Quoted the player 2c for bread and cheese.",
-            "tick": 44
-          },
-          {
-            "summary": "Player looked out the window toward the west road.",
-            "tick": 45
-          },
-          {
-            "summary": "Offered the player work with Osric Vane clearing orcs.",
-            "tick": 46
-          },
-          {
-            "summary": "Player agreed to take the work clearing orcs for Osric Vane.",
-            "tick": 47
-          },
-          {
-            "summary": "Player asked for something to eat; Brenna clarified options of stew, bread and cheese.",
-            "tick": 47
-          },
-          {
-            "summary": "Quoted 2 copper for a mug of ale.",
-            "tick": 48
-          },
-          {
-            "summary": "Player returned to the inn after working at Brask's forge.",
-            "tick": 50
-          },
-          {
-            "summary": "Quoted 2 copper for a mug of ale.",
-            "tick": 51
-          },
-          {
-            "summary": "Player bought a mug of ale for 2 copper.",
-            "tick": 52
-          },
-          {
-            "summary": "Quoted 2 copper again for a mug of ale.",
-            "tick": 54
-          },
-          {
-            "summary": "Player tried to buy ale but lacked the 2 copper.",
-            "tick": 54
-          }
-        ],
+        "memories": [],
         "public_facts": [],
         "reaction": {
           "confidence": 1.0,
@@ -585,12 +493,7 @@
           "priority": 8,
           "since_tick": 36
         },
-        "memories": [
-          {
-            "summary": "Player asked for food at the forge; Hilde offered bellows work for 2 silver or knife sharpening instead.",
-            "tick": 50
-          }
-        ],
+        "memories": [],
         "public_facts": [
           {
             "id": "smith_night_work",

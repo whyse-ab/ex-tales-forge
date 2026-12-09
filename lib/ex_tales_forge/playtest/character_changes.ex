@@ -19,8 +19,7 @@ defmodule TalesForge.Playtest.CharacterChanges do
       (every NPC memory gets a row when it is recorded),
       placed on a turn by world tick (the `gm_reasoning` session event of each
       turn records its tick), else by timestamp. Who wrote a memory is told
-      from its text and from the GM's `npc_memory_updates` in the same
-      `gm_reasoning` event.
+      from its text.
     * **Player character**: the sheet copied into `characters.definition` at
       creation (start) and the character's row (end,
       `TalesForge.GameCharacter.Store.player_sheets/1`); travel from
@@ -107,9 +106,8 @@ defmodule TalesForge.Playtest.CharacterChanges do
   defmodule Build do
     @moduledoc false
     # What build/1 reads once per run: the sources, the turn index, the NPC
-    # moods, whether reactions were tracked, the character rows by slug and
-    # the GM's memory updates.
-    defstruct [:src, :turns, :moods, :tracked?, :rows, :gm_updates]
+    # moods, whether reactions were tracked and the character rows by slug.
+    defstruct [:src, :turns, :moods, :tracked?, :rows]
   end
 
   @not_yet "not tracked yet"
@@ -246,8 +244,7 @@ defmodule TalesForge.Playtest.CharacterChanges do
       select: %{
         session_id: e.game_session_id,
         tick: e.tick,
-        turn_number: fragment("(?->>'turn_number')::int", e.payload),
-        updates: fragment("?->'gm_reply'->'npc_memory_updates'", e.payload)
+        turn_number: fragment("(?->>'turn_number')::int", e.payload)
       }
     )
     |> Repo.all()
@@ -319,8 +316,7 @@ defmodule TalesForge.Playtest.CharacterChanges do
       turns: turn_index(src.turns, src.gm_turns),
       moods: moods,
       tracked?: moods != %{} or src.reaction_calls != [],
-      rows: Map.new(src.characters, &{&1.slug, &1}),
-      gm_updates: gm_update_set(src.gm_turns)
+      rows: Map.new(src.characters, &{&1.slug, &1})
     }
 
     characters = List.wrap(build_pc(src, ctx.rows, ctx.turns)) ++ build_npcs(ctx)
@@ -346,7 +342,7 @@ defmodule TalesForge.Playtest.CharacterChanges do
     npc.runtime
     |> runtime_memories()
     |> merge_memories(stored)
-    |> Enum.map(&to_memory(&1, npc.npc_id, ctx))
+    |> Enum.map(&to_memory(&1, ctx))
     # Stable: within a turn, the order they were written in.
     |> Enum.sort_by(&(&1.turn_number || :unknown))
   end
@@ -359,14 +355,6 @@ defmodule TalesForge.Playtest.CharacterChanges do
     turns
     |> Enum.sort_by(& &1.turn_number)
     |> Enum.map(&Map.put(&1, :tick, Map.get(ticks, &1.turn_number)))
-  end
-
-  defp gm_update_set(gm_turns) do
-    for %{updates: updates} <- gm_turns,
-        %{} = u <- List.wrap(updates),
-        is_binary(u["npc_id"]) and is_binary(u["summary"]),
-        into: MapSet.new(),
-        do: {u["npc_id"], String.trim(u["summary"])}
   end
 
   defp runtime_memories(runtime) do
@@ -428,26 +416,20 @@ defmodule TalesForge.Playtest.CharacterChanges do
     }
   end
 
-  defp to_memory(m, npc_id, %Build{gm_updates: gm_updates, turns: turns}) do
+  defp to_memory(m, %Build{turns: turns}) do
     %Memory{
       turn_number: turn_for(m, turns),
       tick: m.tick,
       text: m.text,
       felt: m.felt,
-      source: memory_source(m, npc_id, gm_updates)
+      source: memory_source(m)
     }
   end
 
-  defp memory_source(%{text: "Player spoke to me:" <> _}, _npc_id, _gm), do: :heard
-  defp memory_source(%{text: "Overheard " <> _}, _npc_id, _gm), do: :overheard
-
-  defp memory_source(m, npc_id, gm_updates) do
-    cond do
-      MapSet.member?(gm_updates, {npc_id, m.text}) -> :gm
-      m.world? -> :world
-      true -> :unknown
-    end
-  end
+  defp memory_source(%{text: "Player spoke to me:" <> _}), do: :heard
+  defp memory_source(%{text: "Overheard " <> _}), do: :overheard
+  defp memory_source(%{world?: true}), do: :world
+  defp memory_source(_m), do: :unknown
 
   # The turn a memory or event belongs to: by world tick (each turn's tick is
   # the tick after it), else by when it was written.
@@ -892,7 +874,6 @@ defmodule TalesForge.Playtest.CharacterChanges do
 
   @doc "A short label for who wrote a memory."
   @spec source_label(Memory.source()) :: String.t()
-  def source_label(:gm), do: "GM"
   def source_label(:heard), do: "heard the player"
   def source_label(:overheard), do: "overheard"
   def source_label(:world), do: "world move"
