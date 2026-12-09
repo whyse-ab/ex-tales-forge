@@ -76,6 +76,10 @@ defmodule TalesForgeWeb.Layouts do
     default: false,
     doc: "wider page (max-w-7xl) for pages with their own sidebar column, e.g. docs"
 
+  attr :full, :boolean,
+    default: false,
+    doc: "the whole screen width (no maximum), for pages that lay out columns, e.g. the turn view"
+
   attr :socket, :any,
     default: nil,
     doc:
@@ -93,7 +97,7 @@ defmodule TalesForgeWeb.Layouts do
         Skip to content
       </a>
       <header class="border-b border-[var(--paper-rule)] bg-[var(--paper-panel)] px-3 py-3 sm:px-6">
-        <div class={["mx-auto flex items-center justify-between", admin_width(@wide)]}>
+        <div class={["mx-auto flex items-center justify-between", admin_width(assigns)]}>
           <div>
             <p class="play-label text-[var(--paper-accent)]">Tales Forge</p>
             <h1 class="font-serif text-lg font-semibold text-[var(--paper-ink)]">Admin</h1>
@@ -112,7 +116,7 @@ defmodule TalesForgeWeb.Layouts do
 
       <div class={[
         "mx-auto grid gap-4 px-3 py-4 sm:gap-6 sm:px-6 sm:py-8 lg:grid-cols-[12rem_minmax(0,1fr)]",
-        admin_width(@wide)
+        admin_width(assigns)
       ]}>
         <%!-- Sticky on desktop so the nav column doesn't turn into blank space on long pages --%>
         <aside class="min-w-0 rounded-lg border border-[var(--paper-rule)] bg-[var(--paper-panel)] p-1.5 lg:sticky lg:top-4 lg:self-start lg:p-3">
@@ -165,8 +169,9 @@ defmodule TalesForgeWeb.Layouts do
     """
   end
 
-  defp admin_width(true), do: "max-w-7xl"
-  defp admin_width(false), do: "max-w-6xl"
+  defp admin_width(%{full: true}), do: "max-w-none"
+  defp admin_width(%{wide: true}), do: "max-w-7xl"
+  defp admin_width(_assigns), do: "max-w-6xl"
 
   @play_shell "play-shell flex h-dvh flex-col overflow-y-auto lg:overflow-hidden"
 

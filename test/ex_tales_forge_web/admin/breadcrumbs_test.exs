@@ -46,6 +46,13 @@ defmodule TalesForgeWeb.AdminBreadcrumbsTest do
     {:ok, session} = TalesForge.GameSessions.create_session(%{name: "Crumbs"})
     [npc | _] = Rows.list(session.id)
 
+    TalesForge.Repo.insert!(%TalesForge.Schemas.Turn{
+      game_session_id: session.id,
+      turn_number: 1,
+      player_action: "look",
+      narrative: "A room."
+    })
+
     run =
       TalesForge.Repo.insert!(%TalesForge.Schemas.PlaytestRun{
         game_session_id: session.id,
@@ -64,6 +71,7 @@ defmodule TalesForgeWeb.AdminBreadcrumbsTest do
       "/admin/play/sessions/:id/characters/:character_id" =>
         "/admin/play/sessions/#{session.id}/characters/#{npc.npc_id}",
       "/admin/play/sessions/:id/turns" => "/admin/play/sessions/#{session.id}/turns",
+      "/admin/play/sessions/:id/turns/:n" => "/admin/play/sessions/#{session.id}/turns/1",
       "/admin/play/runs/:id" => "/admin/play/runs/#{run.id}"
     }
 
