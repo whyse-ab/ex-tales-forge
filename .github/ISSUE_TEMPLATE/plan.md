@@ -1,18 +1,18 @@
 ---
 name: Plan
-about: En plan som Case och Fredrik kommer överens om.
+about: A plan agreed by Case and Fredrik.
 title: ""
 labels: ""
 ---
 
-Godkänns genom att Fredrik tilldelar ärendet. Ett ärende = en PR.
+Approved when Fredrik assigns this issue. One issue = one PR.
 
-## Mål
+## Goal
 
-## Ingår
+## In scope
 
-## Ingår inte
+## Out of scope
 
-## Så testar vi
+## How to test
 
-## Beslut
+## Decisions
