@@ -208,8 +208,9 @@ defmodule TalesForgeWeb.AdminLive.TurnViewLiveTest do
       payload: %{"mismatches" => [%{"kind" => "coins", "detail" => "three copper"}]}
     })
 
+    # Full view: turn 3 has the same rules as turn 2, so Changes hides them.
     for n <- [2, 3] do
-      {:ok, view, _html} = live(conn, turn_path(session, n))
+      {:ok, view, _html} = live(conn, turn_path(session, n) <> "?view=full")
       rules = view |> element("#turn-rules-fired") |> render()
       assert rules =~ "Premise findings"
       assert rules =~ "my sword"
@@ -316,10 +317,44 @@ defmodule TalesForgeWeb.AdminLive.TurnViewLiveTest do
                "+ I ask Brenna for bread"
              )
 
-      # The roll is equal on both turns, so it has no marks.
-      assert has_element?(view, ~s(#turn-roll [data-diff-line="eq"]))
-      refute has_element?(view, ~s(#turn-roll [data-diff-line="del"]))
-      refute has_element?(view, ~s(#turn-roll [data-diff-line="ins"]))
+      # The roll is equal on both turns, so it is one line.
+      assert has_element?(view, "#turn-roll [data-diff-unchanged]", "Roll: unchanged")
+      refute has_element?(view, "#turn-roll [data-diff]")
+    end
+
+    test "a prompt that differs by one line shows that line with its context only (#837)",
+         %{conn: conn, session: session} do
+      prompt = fn changed ->
+        content =
+          Enum.map_join(1..40, "\n", fn
+            20 -> changed
+            i -> "line #{i}"
+          end)
+
+        %{"messages" => [%{"role" => "system", "content" => content}]}
+      end
+
+      for {n, line} <- [{1, "line 20"}, {2, "line 20 changed"}] do
+        Repo.insert!(%TurnRecord{
+          game_session_id: session.id,
+          turn_number: n,
+          gm_prompt: prompt.(line)
+        })
+      end
+
+      {:ok, view, _html} = live(conn, turn_path(session, 2))
+
+      hunk = "#turn-gm-prompt [data-diff-hunk]"
+      assert has_element?(view, ~s(#{hunk} [data-diff-line="del"]), "− line 20")
+      assert has_element?(view, ~s(#{hunk} [data-diff-line="ins"]), "+ line 20 changed")
+      assert has_element?(view, hunk, "line 17")
+      assert has_element?(view, hunk, "line 23")
+      refute has_element?(view, hunk, "line 16")
+      refute has_element?(view, hunk, "line 24")
+
+      # The other lines are in two closed rows that open in place.
+      assert has_element?(view, "#turn-gm-prompt details summary", "… 17 unchanged lines")
+      refute has_element?(view, "#turn-gm-prompt details[open]")
     end
 
     test "a section that the previous turn does not store shows plain content with a note",
