@@ -178,11 +178,10 @@ defmodule TalesForge.Game.Context do
 
   @doc """
   The GM/scene context for a session (atom-keyed map). `cast` is the
-  session's cast; nil loads it. `current` is the player's line of this turn:
-  the printed earlier turns leave it out, so the prompt quotes it once.
+  session's cast; nil loads it.
   """
-  @spec build_gm_context(GameSession.t(), Cast.t() | nil, String.t() | nil) :: map()
-  def build_gm_context(%GameSession{} = session, cast \\ nil, current \\ nil) do
+  @spec build_gm_context(GameSession.t(), Cast.t() | nil) :: map()
+  def build_gm_context(%GameSession{} = session, cast \\ nil) do
     cast = cast || Store.cast(session.id)
     intent = build_intent_context(session, cast)
     world = session.world_state || %{}
@@ -193,8 +192,7 @@ defmodule TalesForge.Game.Context do
       session_id: session.id,
       rules: TalesForge.Game.Prompts.load_rules(adventure_id),
       intent_context: intent,
-      formatted_intent:
-        intent |> drop_told_blurb(opening) |> drop_current(current) |> format_intent_context(),
+      formatted_intent: intent |> drop_told_blurb(opening) |> format_intent_context(),
       world_state: world,
       cast: cast,
       opening_scene: opening,
@@ -212,13 +210,6 @@ defmodule TalesForge.Game.Context do
   end
 
   defp drop_told_blurb(intent, _opening), do: intent
-
-  defp drop_current(intent, current) when is_binary(current) do
-    action = String.slice(current, 0, 120)
-    Map.update(intent, "recent_turns", [], &Enum.reject(&1, fn t -> t["action"] == action end))
-  end
-
-  defp drop_current(intent, _current), do: intent
 
   @doc """
   Gestures and stock lines in the GM narration of the session's last
@@ -543,6 +534,8 @@ defmodule TalesForge.Game.Context do
     }
   end
 
+  # The last saved turns. The turn saves after its GM prompt, so the current
+  # turn is not in this list: the prompt quotes its line once.
   defp recent_turns(session_id) do
     import Ecto.Query
 

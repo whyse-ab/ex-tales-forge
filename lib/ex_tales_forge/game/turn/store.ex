@@ -215,7 +215,13 @@ defmodule TalesForge.Game.Turn.Store do
   # The GM's NPC memory updates, onto the NPC rows (and their memory rows).
   defp npc_gm_updates(multi, %__MODULE__{session: session, world: world, ctx: ctx}) do
     Ecto.Multi.run(multi, :npc_gm_updates, fn _repo, _ ->
-      {:ok, Roster.apply_gm_updates(session.id, ctx.gm_result, Map.get(world, "world_tick"))}
+      at = %Roster.Note{
+        session_id: session.id,
+        tick: Map.get(world, "world_tick"),
+        about: GameCharacter.MemoryLog.scene_about(world)
+      }
+
+      {:ok, Roster.apply_gm_updates(at, ctx.gm_result)}
     end)
   end
 
