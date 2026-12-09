@@ -1,4 +1,4 @@
-> **Utkast – väntar på Fredriks godkännande**
+> **Draft – awaiting Fredrik's approval**
 
 # Tales Forge: vision
 
@@ -12,13 +12,21 @@ The engine is for any RPG, not only fantasy: space opera, Victorian horror or hi
 
 The core players are the first generation of RPG players, from Gen-X. Of the personas in `PRODUCT.md`, four would probably enjoy the game: Hawk (hard mode), Paul (role playing), Lotta (identification) and Lars (adventurer). Ronny (win) is the least likely.
 
-Time passes only at the table. The world does not advance while the player is away (Fredrik, 2026-09-13).
+There is no main arc with side quests. The world is populated with characters with their own agendas, and those agendas trigger events. Sometimes the player is caught up in them. Sometimes an event happens somewhere else and only reaches the player as a rumor.
+
+The world moves only while the player is playing, because anything else would be unfair. The world does not advance while the player is away (Fredrik, 2026-09-13).
+
+The truth lives on the server. A retelling is a claim that points at the real fact. It drifts a little, or a lot, with each hop. How much a teller distorts comes from existing traits (OCEAN, mood, agenda), not from new ones. Records do not drift when someone passes them on, but they are only as true as the person who wrote them.
+
+The player loop is investigation, not quests: hear a rumor, doubt it, and check it with a witness or a record.
+
+NPCs such as a bartender are brokers of claims, not quest givers. Small talk lets leads slip out. A direct ask gets the best lead fast, priced in trust or coin. The player can reach the same lead either way, so chatty players (Paul, Lotta) and blunt players (Hawk, Lars) both get what they need. When the player ignores a lead, its agenda moves on without the player.
 
 Tales Forge is Fredrik's hobby project at Whyse AB, and it is early.
 
 ## What matters most
 
-The long-term goal is a living town: 1,000 GameCharacters whose concerns, moods and routines go on, whether or not the player is present.
+The long-term goal is a living town: 1,000 GameCharacters whose concerns, moods and routines go on while the player plays, including what happens out of sight.
 
 The current order of work (Fredrik, 2026-12-09):
 
@@ -31,6 +39,7 @@ The current order of work (Fredrik, 2026-12-09):
 - A rail-roaded story.
 - Let the game master invent game facts. The server owns money, items, prices, position and time. The game master narrates.
 - Advance the world while the player is away.
+- Quest markers or a central main quest.
 - Call the AI for every character. Cheap rules run for everyone. The AI runs only for characters in the player's scene, and when a threshold crossing becomes a story event.
 
 ## Engineering bar
