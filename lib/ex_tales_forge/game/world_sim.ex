@@ -217,9 +217,13 @@ defmodule TalesForge.Game.WorldSim do
   defp add_memory(state, memory),
     do: Map.update(state, "memories", [memory], &(List.wrap(&1) ++ [memory]))
 
-  defp event_delta(event) when is_map(event) do
+  # A time event scales by the ticks that passed, and 0 ticks moves no clock.
+  # A discrete event counts one occurrence.
+  defp event_delta(%{"kind" => kind} = event) do
+    floor = if kind in ~w(time.passed player.dawdled), do: 0, else: 1
+
     case get_in(event, ["payload", "delta_ticks"]) do
-      n when is_integer(n) and n > 0 -> n
+      n when is_integer(n) and n >= floor -> n
       _ -> 1
     end
   end

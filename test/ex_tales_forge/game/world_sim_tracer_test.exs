@@ -91,15 +91,17 @@ defmodule TalesForge.Game.WorldSimTracerTest do
     prompt = Assemble.format_gm_prompt(Context.build_gm_context(session))
     refute prompt =~ @hiring
 
-    # market_square is still town (dawdle +1); mine_workings is not (clock holds).
+    # Both moves cost 0 ticks here, so the dawdle clock holds. mine_workings
+    # is not town.
     session = session |> move("market_square") |> move("mine_workings")
     guild = Fronts.get_instance(session.id, "miners_guild")
-    assert get_in(guild.runtime_state, ["clocks", "clear_orcs", "value"]) == 4
+    assert get_in(guild.runtime_state, ["clocks", "clear_orcs", "value"]) == 3
 
+    # Back in town: the move to market_square costs 1 tick and each look 1.
     session =
       session
       |> move("market_square")
-      |> then(&Enum.reduce(1..3, &1, fn _, s -> look(s) end))
+      |> then(&Enum.reduce(1..4, &1, fn _, s -> look(s) end))
 
     guild = Fronts.get_instance(session.id, "miners_guild")
     assert get_in(guild.runtime_state, ["clocks", "clear_orcs", "value"]) == 8
