@@ -1,7 +1,8 @@
 defmodule TalesForge.Game.Quoted do
   @moduledoc """
   Quoted speech is talk, not the player's action: the words that name a
-  fight or an item are the ones outside the quotes.
+  fight or an item are the ones outside the quotes. Goods are the one
+  exception (`TalesForge.Game.QuotedOrder`, decision 0007).
 
       iex> TalesForge.Game.Quoted.strip(~s(I buy the stew and say "keep the ale"))
       "I buy the stew and say  "

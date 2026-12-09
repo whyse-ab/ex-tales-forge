@@ -2,6 +2,7 @@ defmodule TalesForge.Game.BundleTest do
   use ExUnit.Case, async: true
 
   alias TalesForge.Game.Bundle
+  alias TalesForge.Game.Inventory
 
   doctest Bundle
   alias TalesForge.Game.Schemas.SingleAction
@@ -83,5 +84,36 @@ defmodule TalesForge.Game.BundleTest do
              Bundle.offer_fields(@stock, ["stew_bowl", "pie"])
 
     assert Bundle.offer_fields(@stock, ["pie"]) == :error
+  end
+
+  describe "quoted orders (#831)" do
+    # Brenna's stock on prod (session c99e15c0): 72 ale at 2c, 20 stew at 5c.
+    @brenna [
+      %{"id" => "ale_mug", "name" => "Ale", "price_copper" => 2, "quantity" => 72},
+      %{"id" => "stew_bowl", "name" => "Bowl of Stew", "price_copper" => 5, "quantity" => 20}
+    ]
+
+    test "an order said in quotes gives the same bundle as the unquoted line" do
+      said = ~s("I will have both the ale and the stew please")
+      plain = "I will have both the ale and the stew please"
+
+      assert %SingleAction{parameters: %{"items" => ["ale_mug", "stew_bowl"]}} =
+               quoted = named(said, @brenna)
+
+      assert quoted == named(plain, @brenna)
+      refute Bundle.asked?(said, @brenna)
+    end
+
+    test "a line that only reports speech stays talk" do
+      line = ~s(I say "keep the ale")
+      assert named(line, @brenna) == nil
+      assert Inventory.item_named(line, @brenna) == nil
+    end
+
+    test "unquoted words win: the stew is bought, not the quoted ale" do
+      line = ~s(I buy the stew and say "keep the ale")
+      assert named(line, @brenna) == nil
+      assert Inventory.item_named(line, @brenna) == "stew_bowl"
+    end
   end
 end

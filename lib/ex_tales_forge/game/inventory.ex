@@ -43,11 +43,13 @@ defmodule TalesForge.Game.Inventory do
   alias TalesForge.Game.ItemWords
   alias TalesForge.Game.NamedPrice
   alias TalesForge.Game.Offer
-  alias TalesForge.Game.Quoted
+  alias TalesForge.Game.QuotedOrder
   alias TalesForge.Game.Schemas.SingleAction
   alias TalesForge.Game.Trade
   alias TalesForge.Game.World
   alias TalesForge.GameCharacter
+
+  @verbs %{drop: "Drop", pickup: "Pickup"}
 
   @inventory_actions ~w(pickup drop buy sell trade spend)a
 
@@ -131,11 +133,13 @@ defmodule TalesForge.Game.Inventory do
   @doc """
   The id of the item of `stock` that the words `text` name (its id, its
   name, or the last word of its name: "an ale" names Mug of Ale), or nil.
+  Quoted words name an item when the words outside the quotes name none
+  (`QuotedOrder.words/2`).
   """
   @spec item_named(String.t() | nil, [map()]) :: String.t() | nil
   def item_named(text, stock) do
-    text = Quoted.strip(text)
-    resolve_item_id(text, stock) || Bundle.single(text, stock)
+    find = &(resolve_item_id(&1, stock) || Bundle.single(&1, stock))
+    text |> QuotedOrder.words(find) |> find.()
   end
 
   defp seller_stock(traders, npc_id) do
@@ -340,25 +344,11 @@ defmodule TalesForge.Game.Inventory do
   def validate_transaction(%Transaction{action: %SingleAction{action_type: type} = action} = t),
     do: validate(type, action, t)
 
-  defp validate(:drop, action, %Transaction{character: character}) do
-    with item_id when item_id != "" <- item_ref(action),
-         true <- item_quantity(character.inventory, item_id) >= action_quantity(params(action)) do
-      :ok
-    else
-      "" -> {:error, "Drop requires an item_id target."}
-      false -> {:error, "Cannot drop '#{item_ref(action)}' — not in inventory."}
-    end
-  end
+  defp validate(:drop, action, %Transaction{character: character}),
+    do: holds(action, character.inventory, &"Cannot drop '#{&1}' — not in inventory.")
 
-  defp validate(:pickup, action, %Transaction{ground_items: ground_items}) do
-    with item_id when item_id != "" <- item_ref(action),
-         true <- item_quantity(ground_items, item_id) >= action_quantity(params(action)) do
-      :ok
-    else
-      "" -> {:error, "Pickup requires an item_id target."}
-      false -> {:error, "Cannot pick up '#{item_ref(action)}' — not on the ground here."}
-    end
-  end
+  defp validate(:pickup, action, %Transaction{ground_items: ground_items}),
+    do: holds(action, ground_items, &"Cannot pick up '#{&1}' — not on the ground here.")
 
   defp validate(:spend, action, %Transaction{character: character, traders: payees}) do
     amount = spend_amount(action)
@@ -386,6 +376,14 @@ defmodule TalesForge.Game.Inventory do
   end
 
   defp validate(_type, _action, _t), do: {:error, "Not an inventory action."}
+
+  # A drop or a pickup: `items` hold the item and quantity of `action` (`held/3`).
+  defp holds(%SingleAction{action_type: type} = action, items, why) do
+    case item_ref(action) do
+      "" -> {:error, "#{@verbs[type]} requires an item_id target."}
+      id -> held([%{"id" => id, "quantity" => action_quantity(params(action))}], items, why)
+    end
+  end
 
   defp params(%SingleAction{parameters: params}), do: params || %{}
 
@@ -677,21 +675,12 @@ defmodule TalesForge.Game.Inventory do
     put_in(world_state, ["locations", location_id], updated)
   end
 
-  defp item_ref(%SingleAction{} = action) do
-    params = action.parameters || %{}
+  defp item_ref(action), do: ref(action, "item_id", "")
+  defp npc_ref(action, default), do: ref(action, "npc_id", default)
 
-    (Map.get(params, "item_id") || action.target || "")
-    |> to_string()
-    |> String.trim()
-  end
-
-  defp npc_ref(%SingleAction{} = action, default) do
-    params = action.parameters || %{}
-
-    (Map.get(params, "npc_id") || action.target || default)
-    |> to_string()
-    |> String.trim()
-  end
+  # The `key` parameter of `action`, else its target, else `default`, trimmed.
+  defp ref(%SingleAction{} = action, key, default),
+    do: String.trim("#{Map.get(params(action), key) || action.target || default}")
 
   defp seller_for_item(_t, ""), do: nil
 
@@ -741,36 +730,22 @@ defmodule TalesForge.Game.Inventory do
     end
   end
 
-  defp validate_trade_give(inventory, give_items) do
-    Enum.reduce_while(give_items, :ok, fn leg, _acc ->
-      if item_quantity(inventory, leg["id"]) < leg["quantity"] do
-        {:halt, {:error, "Cannot trade away '#{leg["id"]}' — not in inventory."}}
-      else
-        {:cont, :ok}
-      end
-    end)
-  end
+  defp validate_trade_give(inventory, give_items),
+    do: held(give_items, inventory, &"Cannot trade away '#{&1}' — not in inventory.")
 
-  defp validate_trade_receive(receive_items, "ground", %Transaction{ground_items: ground_items}) do
-    Enum.reduce_while(receive_items, :ok, fn leg, _acc ->
-      if item_quantity(ground_items, leg["id"]) < leg["quantity"] do
-        {:halt, {:error, "Cannot receive '#{leg["id"]}' — not on the ground here."}}
-      else
-        {:cont, :ok}
-      end
-    end)
-  end
+  defp validate_trade_receive(receive_items, "ground", %Transaction{ground_items: ground_items}),
+    do: held(receive_items, ground_items, &"Cannot receive '#{&1}' — not on the ground here.")
 
-  defp validate_trade_receive(receive_items, counterparty, %Transaction{} = t) do
-    stock = stock(t, counterparty)
+  defp validate_trade_receive(receive_items, counterparty, %Transaction{} = t),
+    do:
+      held(receive_items, stock(t, counterparty), &"Cannot receive '#{&1}' from #{counterparty}.")
 
-    Enum.reduce_while(receive_items, :ok, fn leg, _acc ->
-      if item_quantity(stock, leg["id"]) < leg["quantity"] do
-        {:halt, {:error, "Cannot receive '#{leg["id"]}' from #{counterparty}."}}
-      else
-        {:cont, :ok}
-      end
-    end)
+  # :ok when `items` hold each leg, else the error `why` gives for the first leg short.
+  defp held(legs, items, why) do
+    case Enum.find(legs, &(item_quantity(items, &1["id"]) < &1["quantity"])) do
+      nil -> :ok
+      leg -> {:error, why.(leg["id"])}
+    end
   end
 
   @doc false

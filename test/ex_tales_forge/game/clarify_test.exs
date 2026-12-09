@@ -99,6 +99,24 @@ defmodule TalesForge.Game.ClarifyTest do
                })
     end
 
+    # Gavin, prod session c99e15c0, turn 2: the whole order is in quotes.
+    # Jev read buy at 0.99; the quoted words name the ale and the stew.
+    test "an order said in quotes names its goods and acts (#831)" do
+      reading = %{buy_reading(%{}) | confidence: 0.99, action_probabilities: %{buy: 0.99}}
+
+      context =
+        put_in(@context, ["npc_stock", "innkeep"], [
+          %{"id" => "ale_mug", "name" => "Ale", "price_copper" => 2, "quantity" => 72},
+          %{"id" => "stew_bowl", "name" => "Bowl of Stew", "price_copper" => 5, "quantity" => 20}
+        ])
+
+      words =
+        ~s("First time here, thank you. I think I will have both the ale and the stew please")
+
+      assert Clarify.decide(%Clarify.Input{reading: reading, context: context, words: words}) ==
+               :act
+    end
+
     # Live Jev's read of Gentry's v353 Tin Valley T14 (`TalesForge.JevLive`):
     # buy 0.64 or speak 0.36, no target, in the clarify band.
     test "the band's clarify lists the readings" do
