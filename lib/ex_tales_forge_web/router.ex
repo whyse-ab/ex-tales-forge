@@ -131,6 +131,7 @@ defmodule TalesForgeWeb.Router do
       live "/play/sessions/:id/characters", CharacterLive.Index, :index
       live "/play/sessions/:id/characters/:character_id", CharacterLive.Show, :show
       live "/play/sessions/:id/turns", TurnLive.Index, :index
+      live "/play/sessions/:id/turns/:n", TurnLive.Show, :show
       live "/play/players", PlayersLive, :index
       # Founders: session versus canon (a review per session, on a button)
       live "/founders/canon-review", CanonReviewLive.Index, :index

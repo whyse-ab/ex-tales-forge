@@ -893,3 +893,11 @@
     overscroll-behavior: contain;
   }
 }
+
+/* The read-only turn view (#812) uses the full browser width: the admin shell
+   caps its header and body at max-w-6xl (or max-w-7xl). The page marks itself
+   with #turn-view-full-width. */
+.admin-shell:has(#turn-view-full-width) .max-w-6xl,
+.admin-shell:has(#turn-view-full-width) .max-w-7xl {
+  max-width: none;
+}
