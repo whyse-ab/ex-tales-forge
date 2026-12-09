@@ -17,7 +17,7 @@ defmodule TalesForge.Game.TurnTest do
   alias TalesForge.GameSessions
 
   @off %{
-    turn_outcome_record: false,
+    turn_outcome_in_prompt: false,
     npc_dialogue_memory: false,
     npc_reactions: false,
     world_agents: false,
@@ -224,7 +224,7 @@ defmodule TalesForge.Game.TurnTest do
         outcome: "success"
       }
 
-      t = noticed(session, high, %{skill_detail_level: true, turn_outcome_record: true})
+      t = noticed(session, high, %{skill_detail_level: true, turn_outcome_in_prompt: true})
       assert t.outcome.board.outcome["notice"] == %{"level" => "high", "details" => [@wary]}
     end
 

@@ -12,8 +12,8 @@ defmodule TalesForge.Game.Turn.Outcome do
       is logged and stored as a `turn.prose_mismatch` event.
     * `NPC_DIALOGUE_MEMORY=on`: the server (never the GM) writes the lines
       that the NPCs spoke, and the repetition guard counts each repeat.
-    * `TURN_OUTCOME_RECORD=on`: the outcome record goes to the turn as a
-      `turn.outcome` event.
+    * Always: the outcome record goes to the turn as a `turn.outcome` event.
+      `TURN_OUTCOME_IN_PROMPT=on` also puts it in the GM prompt.
     * The spent gestures the GM used anyway are logged.
 
   The `store` adapter persists the turn. Writes `result`. A turn with a
@@ -45,6 +45,7 @@ defmodule TalesForge.Game.Turn.Outcome do
           handler: handler,
           mechanical: mechanical,
           gm_result: gm_result,
+          gm_prompt: turn.prompt.messages,
           events: turn_events(turn, board, checks)
         })
       end)
@@ -75,7 +76,7 @@ defmodule TalesForge.Game.Turn.Outcome do
   defp turn_events(turn, board, checks) do
     board.events ++
       Premise.events(turn.premise.findings, board.world) ++
-      record_events(turn, board) ++ checks
+      Enum.map(List.wrap(board[:outcome]), &OutcomeRecord.event/1) ++ checks
   end
 
   # The store adapter's write: the world after the allow-listed GM patches.
@@ -150,14 +151,6 @@ defmodule TalesForge.Game.Turn.Outcome do
     else
       {board, nil}
     end
-  end
-
-  defp record_events(turn, board) do
-    record = Map.get(board, :outcome)
-
-    if is_map(record) and Turn.flag?(turn, :turn_outcome_record),
-      do: [OutcomeRecord.event(record)],
-      else: []
   end
 
   defp commit_agents({:ok, _}, %Turn{outcome: %{agents: agents}} = turn, board)

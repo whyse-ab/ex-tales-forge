@@ -12,7 +12,7 @@ defmodule TalesForge.Prompt.Profile do
   The profile holds all the role and flag checks. A section only
   renders its data:
 
-    * `TURN_OUTCOME_RECORD` adds the outcome record;
+    * `TURN_OUTCOME_IN_PROMPT` adds the outcome record to the prompt;
     * `NPC_DIALOGUE_MEMORY` adds the NPC dialogue memory;
     * `NPC_REACTIONS` or `WORLD_AGENTS` adds the NPC reactions;
     * `WORLD_AGENTS` adds the world facts and the prices;
@@ -81,7 +81,7 @@ defmodule TalesForge.Prompt.Profile do
     Sections.Prices => [:world_agents],
     Sections.CharacterReactions => [:npc_reactions, :world_agents],
     Sections.DialogueMemory => [:npc_dialogue_memory],
-    Sections.OutcomeRecord => [:turn_outcome_record, :turn_apply_outcomes],
+    Sections.OutcomeRecord => [:turn_outcome_in_prompt, :turn_apply_outcomes],
     Sections.NoticedDetails => [:skill_detail_level],
     Sections.SkillSplit => [:skill_split]
   }

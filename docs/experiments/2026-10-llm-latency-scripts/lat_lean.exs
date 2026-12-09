@@ -10,7 +10,7 @@ import Ecto.Query
 
 prod_flags = %{character_memory: false, combat_opposed: false, history_strip_injection: false, jev_catalogue_v2: false,
   npc_dialogue_memory: false, npc_first_meeting: true, npc_reactions: false, skill_detail_level: false, skill_split: false,
-  turn_apply_outcomes: false, turn_outcome_record: false, turn_premise_first: false, turn_state_from_mechanics: false, world_agents: false}
+  turn_apply_outcomes: false, turn_outcome_in_prompt: false, turn_premise_first: false, turn_state_from_mechanics: false, world_agents: false}
 
 base = Application.get_env(:ex_tales_forge, :xai_api_base, "https://api.x.ai/v1")
 model = LLM.tier2_model() |> String.replace_prefix("xai/", "")

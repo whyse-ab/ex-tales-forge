@@ -25,7 +25,7 @@ fixtures to `active`. `fixture_test.exs` checks that the status agrees with
 | `pending_on` key | Design section 8 step | Flag |
 |---|---|---|
 | `replay_harness` | This spec (see below) | none |
-| `outcome_record` | 1. Outcome record (PR #199) | `TURN_OUTCOME_RECORD` |
+| `outcome_record` | 1. Outcome record (PR #199) | `TURN_OUTCOME_IN_PROMPT` |
 | `premise_first` | 2. Premise first | none (always on since 3 Dec 2026) |
 | `state_from_mechanics` | 3. State from mechanics and the prose post-check | (none named) |
 | `npc_memory` | 4. NPC memory and repetition guard | `NPC_DIALOGUE_MEMORY` |

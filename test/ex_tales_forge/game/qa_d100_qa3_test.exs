@@ -9,7 +9,7 @@ defmodule TalesForge.Game.QaD100Qa3Test do
   alias TalesForgeWeb.PlayComponents
 
   @flags %{
-    turn_outcome_record: true,
+    turn_outcome_in_prompt: true,
     turn_apply_outcomes: false,
     npc_dialogue_memory: false,
     npc_reactions: false,

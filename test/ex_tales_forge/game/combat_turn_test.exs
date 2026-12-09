@@ -7,7 +7,7 @@ defmodule TalesForge.Game.CombatTurnTest do
   alias TalesForge.GameSessions
 
   @flags %{
-    turn_outcome_record: true,
+    turn_outcome_in_prompt: true,
     npc_dialogue_memory: false,
     npc_reactions: false,
     world_agents: false,

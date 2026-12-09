@@ -139,12 +139,12 @@ defmodule TalesForge.Config do
   def jev_catalogue_v2?, do: on?("JEV_CATALOGUE_V2")
 
   @doc """
-  Turn pipeline PR 1: the outcome record of each turn goes to the per-turn GM
-  prompt and to the turn (`TalesForge.Game.OutcomeRecord`):
-  TURN_OUTCOME_RECORD=on. Default off.
+  The outcome record of each turn goes to the per-turn GM prompt
+  (`TalesForge.Game.OutcomeRecord`): TURN_OUTCOME_IN_PROMPT=on. Default off.
+  The record goes to the turn as a `turn.outcome` event with no flag.
   """
-  @spec turn_outcome_record?() :: boolean()
-  def turn_outcome_record?, do: on?("TURN_OUTCOME_RECORD")
+  @spec turn_outcome_in_prompt?() :: boolean()
+  def turn_outcome_in_prompt?, do: on?("TURN_OUTCOME_IN_PROMPT")
 
   @doc """
   The skill sets how much the character notices (`TalesForge.Game.Notice`):

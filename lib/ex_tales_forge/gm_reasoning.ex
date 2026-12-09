@@ -50,6 +50,7 @@ defmodule TalesForge.GMReasoning do
       actor: "gm",
       player_aware: false,
       tick: at.tick || 0,
+      turn_number: turn.turn_number,
       payload: %{
         "turn_id" => turn.id,
         "turn_number" => turn.turn_number,

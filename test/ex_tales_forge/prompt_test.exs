@@ -88,7 +88,7 @@ defmodule TalesForge.PromptTest do
   describe "Profile.ids/1" do
     @static ~w(narrator rules task)a
     @off %{
-      turn_outcome_record: false,
+      turn_outcome_in_prompt: false,
       npc_dialogue_memory: false,
       npc_reactions: false,
       world_agents: false,
@@ -110,7 +110,7 @@ defmodule TalesForge.PromptTest do
       base = ids(:gm, %{})
 
       for {flag, added} <- [
-            turn_outcome_record: [:outcome_record],
+            turn_outcome_in_prompt: [:outcome_record],
             npc_dialogue_memory: [:npc_memory],
             npc_reactions: [:npc_reactions],
             world_agents: [:world_facts, :prices, :npc_reactions],

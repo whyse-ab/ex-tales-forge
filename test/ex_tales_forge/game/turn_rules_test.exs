@@ -20,7 +20,7 @@ defmodule TalesForge.Game.TurnRulesTest do
   doctest TalesForge.Game.TurnRules
   doctest TalesForge.Game.ProseCheck
 
-  @env ~w(TURN_OUTCOME_RECORD TURN_STATE_FROM_MECHANICS)
+  @env ~w(TURN_OUTCOME_IN_PROMPT TURN_STATE_FROM_MECHANICS)
 
   setup do
     saved = Map.new(@env, &{&1, System.get_env(&1)})
@@ -40,7 +40,7 @@ defmodule TalesForge.Game.TurnRulesTest do
       _kind, _user, _system -> :default
     end)
 
-    System.put_env("TURN_OUTCOME_RECORD", "on")
+    System.put_env("TURN_OUTCOME_IN_PROMPT", "on")
     :ok
   end
 
