@@ -40,15 +40,7 @@
         "initiative_emitted_at_tick": 40,
         "memories": [
           {
-            "summary": "Overheard player: How much for a mug of ale?",
-            "tick": 37
-          },
-          {
             "summary": "Sold the stranger a mug of ale for 2c.",
-            "tick": 38
-          },
-          {
-            "summary": "Overheard player: Yes.",
             "tick": 38
           },
           {
@@ -56,15 +48,7 @@
             "tick": 39
           },
           {
-            "summary": "Overheard player: How much for a mug of ale?",
-            "tick": 39
-          },
-          {
             "summary": "Player declined the mug of ale offer.",
-            "tick": 40
-          },
-          {
-            "summary": "Player spoke to me: No, thank you.",
             "tick": 40
           }
         ],
@@ -169,40 +153,8 @@
         "initiative_emitted_at_tick": 45,
         "memories": [
           {
-            "summary": "Overheard player: How much for an ale?",
-            "tick": 42
-          },
-          {
-            "summary": "Overheard player: No, thank you.",
-            "tick": 43
-          },
-          {
-            "summary": "Overheard player: How much for the bread and cheese?",
-            "tick": 44
-          },
-          {
-            "summary": "Overheard player: I look out the window.",
-            "tick": 45
-          },
-          {
             "summary": "Noticed the player's muddy boots matching the weighing shed prints.",
             "tick": 46
-          },
-          {
-            "summary": "Overheard player: I check my boots.",
-            "tick": 46
-          },
-          {
-            "summary": "Overheard player: Yes.",
-            "tick": 47
-          },
-          {
-            "summary": "Overheard player: I'd like something to eat.",
-            "tick": 47
-          },
-          {
-            "summary": "Overheard player: How much for an ale?",
-            "tick": 48
           }
         ],
         "public_facts": [],
@@ -295,15 +247,7 @@
         },
         "memories": [
           {
-            "summary": "Overheard player: I walk out to the market square.",
-            "tick": 48
-          },
-          {
             "summary": "Player accepted the 20 silver contract to clear the orc nest on the cut.",
-            "tick": 49
-          },
-          {
-            "summary": "Player spoke to me: Yes.",
             "tick": 49
           }
         ],
@@ -419,7 +363,35 @@
         "initiative_emitted_at_tick": 48,
         "memories": [
           {
-            "summary": "Overheard player: I look out the window.",
+            "summary": "Player asked about work around here.",
+            "tick": 38
+          },
+          {
+            "summary": "Quoted the price of ale at 2 copper per mug.",
+            "tick": 39
+          },
+          {
+            "summary": "Sold the player a mug of ale for 2 copper.",
+            "tick": 40
+          },
+          {
+            "summary": "Asked the player to choose between stew for 5c or bread and cheese for 2c.",
+            "tick": 41
+          },
+          {
+            "summary": "Quoted the player 2c for another mug of ale.",
+            "tick": 42
+          },
+          {
+            "summary": "Player politely declined the ale offer.",
+            "tick": 43
+          },
+          {
+            "summary": "Quoted the player 2c for bread and cheese.",
+            "tick": 44
+          },
+          {
+            "summary": "Player looked out the window toward the west road.",
             "tick": 45
           },
           {
@@ -427,15 +399,7 @@
             "tick": 46
           },
           {
-            "summary": "Overheard player: I check my boots.",
-            "tick": 46
-          },
-          {
             "summary": "Player agreed to take the work clearing orcs for Osric Vane.",
-            "tick": 47
-          },
-          {
-            "summary": "Player spoke to me: Yes.",
             "tick": 47
           },
           {
@@ -443,15 +407,7 @@
             "tick": 47
           },
           {
-            "summary": "Overheard player: I'd like something to eat.",
-            "tick": 47
-          },
-          {
             "summary": "Quoted 2 copper for a mug of ale.",
-            "tick": 48
-          },
-          {
-            "summary": "Overheard player: How much for an ale?",
             "tick": 48
           },
           {
@@ -459,15 +415,7 @@
             "tick": 50
           },
           {
-            "summary": "Overheard player: I walk to the Valley Inn.",
-            "tick": 50
-          },
-          {
             "summary": "Quoted 2 copper for a mug of ale.",
-            "tick": 51
-          },
-          {
-            "summary": "Overheard player: How much for an ale?",
             "tick": 51
           },
           {
@@ -475,27 +423,11 @@
             "tick": 52
           },
           {
-            "summary": "Overheard player: Yes.",
-            "tick": 52
-          },
-          {
-            "summary": "Overheard player: Meal.",
-            "tick": 53
-          },
-          {
             "summary": "Quoted 2 copper again for a mug of ale.",
             "tick": 54
           },
           {
-            "summary": "Overheard player: How much for an ale?",
-            "tick": 54
-          },
-          {
             "summary": "Player tried to buy ale but lacked the 2 copper.",
-            "tick": 54
-          },
-          {
-            "summary": "Overheard player: Yes.",
             "tick": 54
           }
         ],
@@ -592,40 +524,7 @@
         },
         "initiative_emitted": true,
         "initiative_emitted_at_tick": 45,
-        "memories": [
-          {
-            "summary": "Overheard player: How much for an ale?",
-            "tick": 42
-          },
-          {
-            "summary": "Overheard player: No, thank you.",
-            "tick": 43
-          },
-          {
-            "summary": "Overheard player: How much for the bread and cheese?",
-            "tick": 44
-          },
-          {
-            "summary": "Overheard player: I look out the window.",
-            "tick": 45
-          },
-          {
-            "summary": "Overheard player: I check my boots.",
-            "tick": 46
-          },
-          {
-            "summary": "Overheard player: Yes.",
-            "tick": 47
-          },
-          {
-            "summary": "Overheard player: I'd like something to eat.",
-            "tick": 47
-          },
-          {
-            "summary": "Overheard player: How much for an ale?",
-            "tick": 48
-          }
-        ],
+        "memories": [],
         "public_facts": [],
         "reaction": {
           "confidence": 1.0,
@@ -688,15 +587,7 @@
         },
         "memories": [
           {
-            "summary": "Overheard player: I walk to the smithy.",
-            "tick": 49
-          },
-          {
             "summary": "Player asked for food at the forge; Hilde offered bellows work for 2 silver or knife sharpening instead.",
-            "tick": 50
-          },
-          {
-            "summary": "Player spoke to me: I'd like something to eat.",
             "tick": 50
           }
         ],

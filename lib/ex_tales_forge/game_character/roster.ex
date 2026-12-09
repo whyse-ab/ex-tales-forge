@@ -374,10 +374,16 @@ defmodule TalesForge.GameCharacter.Roster do
   defp visible_memories(memories) do
     memories
     |> List.wrap()
-    |> Enum.reject(&(&1["secret"] == true))
+    |> Enum.reject(&(&1["secret"] == true or transcript_copy?(&1)))
     |> Enum.take(-@memory_context_limit)
     |> Enum.map(&Map.take(&1, ["who", "tick", "what", "felt", "summary"]))
   end
+
+  # Old sessions keep copies of the player's words as memories (before
+  # decision 0009). They stay in the database, but the GM does not see them.
+  defp transcript_copy?(%{"summary" => "Player spoke to me:" <> _}), do: true
+  defp transcript_copy?(%{"summary" => "Overheard player:" <> _}), do: true
+  defp transcript_copy?(_memory), do: false
 
   defp definition_stock(%Person{} = inst) do
     inst.personality
