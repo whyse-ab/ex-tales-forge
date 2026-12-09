@@ -31,7 +31,7 @@ The current order of work (Fredrik, 2026-12-09):
 - A rail-roaded story.
 - Let the game master invent game facts. The server owns money, items, prices, position and time. The game master narrates.
 - Advance the world while the player is away.
-- Call the AI for every character. Cheap rules run for everyone, and the AI runs only near the player.
+- Call the AI for every character. Cheap rules run for everyone. The AI runs only for characters in the player's scene, and when a threshold crossing becomes a story event.
 
 ## Engineering bar
 
