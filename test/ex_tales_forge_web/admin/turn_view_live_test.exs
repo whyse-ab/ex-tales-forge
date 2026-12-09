@@ -244,6 +244,123 @@ defmodule TalesForgeWeb.AdminLive.TurnViewLiveTest do
     end
   end
 
+  describe "step through turns (A1b-UI, #829)" do
+    setup %{session: session} do
+      turn!(session, 1)
+      turn!(session, 2, %{player_action: "I ask Brenna for bread"})
+      turn!(session, 3)
+      :ok
+    end
+
+    test "previous and next link to turn n-1 and n+1 with the arrow keys", %{
+      conn: conn,
+      session: session
+    } do
+      {:ok, view, _html} = live(conn, turn_path(session, 2))
+
+      assert has_element?(view, "#turn-position", "Turn 2 of 3")
+
+      assert has_element?(
+               view,
+               ~s(a#turn-prev[href="#{turn_path(session, 1)}"][data-turn-key="ArrowLeft"])
+             )
+
+      assert has_element?(
+               view,
+               ~s(a#turn-next[href="#{turn_path(session, 3)}"][data-turn-key="ArrowRight"])
+             )
+
+      # The keys follow the links in the browser (colocated hook TurnKeys).
+      assert has_element?(view, ~s(#turn-step[phx-hook$="TurnKeys"]))
+
+      view |> element("#turn-next") |> render_click()
+      assert_patch(view, turn_path(session, 3))
+      assert has_element?(view, "#turn-position", "Turn 3 of 3")
+    end
+
+    test "the previous link is disabled on the first turn and the next on the last", %{
+      conn: conn,
+      session: session
+    } do
+      {:ok, view, _html} = live(conn, turn_path(session, 1))
+      assert has_element?(view, ~s(span#turn-prev[aria-disabled="true"]))
+      refute has_element?(view, ~s([data-turn-key="ArrowLeft"]))
+      assert has_element?(view, ~s(a#turn-next[data-turn-key="ArrowRight"]))
+
+      {:ok, view, _html} = live(conn, turn_path(session, 3))
+      assert has_element?(view, ~s(span#turn-next[aria-disabled="true"]))
+      refute has_element?(view, ~s([data-turn-key="ArrowRight"]))
+      assert has_element?(view, ~s(a#turn-prev[data-turn-key="ArrowLeft"]))
+    end
+
+    test "turn 1 shows plain content with a note", %{conn: conn, session: session} do
+      {:ok, view, _html} = live(conn, turn_path(session, 1))
+
+      refute has_element?(view, "[data-diff]")
+      assert has_element?(view, "#turn-player-text [data-diff-note]", "no previous turn")
+      assert has_element?(view, "#turn-player-text pre", "I ask Brenna for stew")
+    end
+
+    test "a changed section shows the changed line marked", %{conn: conn, session: session} do
+      {:ok, view, _html} = live(conn, turn_path(session, 2))
+
+      assert has_element?(
+               view,
+               ~s(#turn-player-text [data-diff-line="del"]),
+               "− I ask Brenna for stew"
+             )
+
+      assert has_element?(
+               view,
+               ~s(#turn-player-text [data-diff-line="ins"]),
+               "+ I ask Brenna for bread"
+             )
+
+      # The roll is equal on both turns, so it has no marks.
+      assert has_element?(view, ~s(#turn-roll [data-diff-line="eq"]))
+      refute has_element?(view, ~s(#turn-roll [data-diff-line="del"]))
+      refute has_element?(view, ~s(#turn-roll [data-diff-line="ins"]))
+    end
+
+    test "a section that the previous turn does not store shows plain content with a note",
+         %{conn: conn, session: session} do
+      Repo.insert!(%TurnRecord{
+        game_session_id: session.id,
+        turn_number: 2,
+        gm_prompt: %{"messages" => [%{"role" => "system", "content" => "GM of turn 2."}]}
+      })
+
+      {:ok, view, _html} = live(conn, turn_path(session, 2))
+
+      assert has_element?(
+               view,
+               "#turn-gm-prompt [data-diff-note]",
+               "previous turn has no stored data"
+             )
+
+      assert has_element?(view, "#gm-prompt-text", "GM of turn 2.")
+      refute has_element?(view, "#turn-gm-prompt [data-diff]")
+    end
+
+    test "one page-level link pair switches between changes and full", %{
+      conn: conn,
+      session: session
+    } do
+      {:ok, view, _html} = live(conn, turn_path(session, 2))
+      assert has_element?(view, ~s(#turn-mode-changes[aria-current="page"]))
+      assert has_element?(view, "[data-diff]")
+
+      view |> element("#turn-mode-full") |> render_click()
+      assert_patch(view, turn_path(session, 2) <> "?view=full")
+      assert has_element?(view, ~s(#turn-mode-full[aria-current="page"]))
+      refute has_element?(view, "[data-diff]")
+      assert has_element?(view, "#turn-player-text pre", "I ask Brenna for bread")
+
+      # Previous and next keep the full view.
+      assert has_element?(view, ~s(a#turn-next[href="#{turn_path(session, 3)}?view=full"]))
+    end
+  end
+
   test "the page has no form and no write event", %{conn: conn, session: session, npc: npc} do
     recorded_turn(session, npc)
     {:ok, view, html} = live(conn, turn_path(session, 3))
@@ -261,5 +378,7 @@ defmodule TalesForgeWeb.AdminLive.TurnViewLiveTest do
       TalesForgeWeb.AdminLive.TurnLive.Show.module_info(:compile)[:source] |> File.read!()
 
     refute source =~ "handle_event"
+    refute source =~ "pushEvent"
+    refute source =~ "phx-click"
   end
 end

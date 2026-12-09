@@ -69,6 +69,16 @@ defmodule TalesForge.Admin.TurnView do
     end
   end
 
+  @doc "The highest turn number of `session`, or 0 when it has no turn."
+  @spec last_number(TalesForge.Schemas.GameSession.t()) :: non_neg_integer()
+  def last_number(session) do
+    Turn
+    |> where([t], t.game_session_id == ^session.id)
+    |> select([t], max(t.turn_number))
+    |> Repo.one()
+    |> Kernel.||(0)
+  end
+
   defp build(session, turn) do
     events = tied_events(session.id, turn.turn_number)
     record = TurnRecords.get(session.id, turn.turn_number)
