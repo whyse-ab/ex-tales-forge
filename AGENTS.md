@@ -3,6 +3,7 @@
 Read `docs/principles.md` first; the north star is ETC, Easy To Change. These
 rules are for anyone, human or bot, who changes this repo. Details live in
 `docs/` (`docs/decisions.md`, newest first, and `docs/coding-standards.md`).
+The product vision is `docs/vision.md`, and new decisions go one file each in `docs/decisions/`.
 
 Tales Forge is in hobby mode (`whyse-ab/team:tales-forge/docs/hobby-mode.md`): Fredrik builds at his
 own pace. Bobby is the only bot that works on this repo, and only when
