@@ -41,4 +41,4 @@ flowchart LR
 - Work is split into small issues, one PR each.
 
 - **Alternatives rejected:** Keep one GM prompt that holds state, history and rules. Let the scene AI decide events or add new entities.
-- **Link to issue/PR:** none yet.
+- **Link to issue/PR:** [PR #839](https://github.com/whyse-ab/ex-tales-forge/pull/839); issues [#840](https://github.com/whyse-ab/ex-tales-forge/issues/840), [#841](https://github.com/whyse-ab/ex-tales-forge/issues/841), [#842](https://github.com/whyse-ab/ex-tales-forge/issues/842)
