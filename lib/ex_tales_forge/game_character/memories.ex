@@ -22,10 +22,11 @@ defmodule TalesForge.GameCharacter.Memories do
 
   @doc """
   Adds a memory row to `row` for `entry` (a memory of the NPC's runtime
-  list) unless it already has one with that tick and text.
+  list) unless it already has one with that tick and text. `about` is the
+  ids the memory is about (for recall).
   """
-  @spec add!(Schemas.GameCharacter.t(), map()) :: :ok
-  def add!(%Schemas.GameCharacter{id: id}, %{"summary" => text} = entry) do
+  @spec add!(Schemas.GameCharacter.t(), map(), [String.t()]) :: :ok
+  def add!(%Schemas.GameCharacter{id: id}, %{"summary" => text} = entry, about \\ []) do
     tick = entry["tick"]
 
     known? =
@@ -36,7 +37,13 @@ defmodule TalesForge.GameCharacter.Memories do
 
     unless known? do
       %CharacterMemory{}
-      |> CharacterMemory.changeset(%{character_id: id, kind: "memory", text: text, tick: tick})
+      |> CharacterMemory.changeset(%{
+        character_id: id,
+        kind: "memory",
+        text: text,
+        tick: tick,
+        about: about
+      })
       |> Repo.insert!()
     end
 

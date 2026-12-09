@@ -493,9 +493,8 @@ defmodule TalesForge.Prompt.Sections.CharacterMemory do
     if present == [] do
       nil
     else
-      world = Map.get(ctx.data, :world_state) || %{}
-      # The place and the acting character (the world's "character").
-      about = [world["location_id"], get_in(world, ["character", "id"])]
+      about =
+        TalesForge.GameCharacter.MemoryLog.scene_about(Map.get(ctx.data, :world_state) || %{})
 
       ctx.data.session_id
       |> TalesForge.GameCharacter.MemoryLog.recall_for_scene(present, about)

@@ -41,7 +41,8 @@ defmodule TalesForge.NPCTest do
       ]
     }
 
-    :ok = Roster.apply_gm_updates(session.id, gm_result, WorldClock.default_start_tick())
+    at = %Roster.Note{session_id: session.id, tick: WorldClock.default_start_tick()}
+    :ok = Roster.apply_gm_updates(at, gm_result)
 
     inst = Rows.get(session.id, "marta_kellen")
     [memory | _] = Map.get(inst.runtime_state, "memories", [])

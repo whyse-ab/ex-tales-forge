@@ -21,20 +21,19 @@ defmodule TalesForge.GameCharacter.Roster do
   defmodule Note do
     @moduledoc """
     A memory for `TalesForge.GameCharacter.Roster.record_memory/1`: the session, the NPC, the
-    summary and the world tick.
+    summary, the world tick and the ids the memory is about (for recall).
     """
-    defstruct [:session_id, :npc_id, :summary, :tick]
+    defstruct [:session_id, :npc_id, :summary, :tick, about: []]
 
     @typedoc "A memory to record for one NPC."
     @type t :: %__MODULE__{
             session_id: String.t(),
-            npc_id: String.t(),
-            summary: String.t(),
-            tick: integer() | nil
+            npc_id: String.t() | nil,
+            summary: String.t() | nil,
+            tick: integer() | nil,
+            about: [String.t()]
           }
   end
-
-  @memory_context_limit 5
 
   @doc """
   Puts the NPCs at the session's place into its `world_state`
@@ -101,12 +100,7 @@ defmodule TalesForge.GameCharacter.Roster do
   the summary is blank or the session has no such NPC.
   """
   @spec record_memory(Note.t()) :: :ok
-  def record_memory(%Note{
-        session_id: session_id,
-        npc_id: npc_id,
-        summary: summary,
-        tick: world_tick
-      })
+  def record_memory(%Note{session_id: session_id, npc_id: npc_id, summary: summary} = note)
       when is_binary(session_id) and is_binary(npc_id) and is_binary(summary) do
     trimmed = String.trim(summary)
 
@@ -114,7 +108,7 @@ defmodule TalesForge.GameCharacter.Roster do
       :ok
     else
       case Rows.get(session_id, npc_id) do
-        %Person{} = inst -> persist_memory(inst, trimmed, world_tick)
+        %Person{} = inst -> persist_memory(inst, %{note | summary: trimmed})
         nil -> :ok
       end
     end
@@ -138,16 +132,15 @@ defmodule TalesForge.GameCharacter.Roster do
     end
   end
 
-  @doc "Records the GM's NPC memory updates (`record_memory/1`) at `world_tick`."
-  @spec apply_gm_updates(Ecto.UUID.t(), map(), integer() | nil) :: :ok
-  def apply_gm_updates(session_id, gm_result, world_tick) do
+  @doc """
+  Records the GM's NPC memory updates (`record_memory/1`). `at` gives the
+  session, the world tick and the ids the memories are about.
+  """
+  @spec apply_gm_updates(Note.t(), map()) :: :ok
+  def apply_gm_updates(%Note{} = at, gm_result) do
     gm_result.npc_memory_updates
     |> List.wrap()
-    |> Enum.each(fn update ->
-      append_memory(session_id, update, world_tick)
-    end)
-
-    :ok
+    |> Enum.each(&append_memory(at, &1))
   end
 
   @doc "The ids of the session's NPCs at `location_id`, sorted."
@@ -274,23 +267,7 @@ defmodule TalesForge.GameCharacter.Roster do
     """
     ## Present NPCs (merged definition + runtime)
     #{Jason.encode!(contexts, pretty: true)}
-
-    ## NPC Memories (recent)
-    #{memory_block(present)}
     """ <> meeting_rule(opts[:first_meeting], contexts, meeting)
-  end
-
-  defp memory_block(present) do
-    case Enum.flat_map(present, &memory_lines/1) do
-      [] -> "(none)"
-      lines -> Enum.join(lines, "\n")
-    end
-  end
-
-  defp memory_lines(%Person{npc_id: npc_id} = inst) do
-    inst.runtime_state["memories"]
-    |> visible_memories()
-    |> Enum.map(&"- #{npc_id}: #{Map.get(&1, "what") || Map.get(&1, "summary", "")}")
   end
 
   # The GM's first-meeting rule (flag NPC_FIRST_MEETING), as its own block.
@@ -307,23 +284,18 @@ defmodule TalesForge.GameCharacter.Roster do
     end
   end
 
-  defp append_memory(session_id, update, world_tick) when is_map(update) do
+  defp append_memory(%Note{} = at, update) when is_map(update) do
     npc_id = Map.get(update, "npc_id") || Map.get(update, :npc_id)
     summary = Map.get(update, "summary") || Map.get(update, :summary)
 
-    record_memory(%Note{
-      session_id: session_id,
-      npc_id: npc_id,
-      summary: summary || "",
-      tick: world_tick
-    })
+    record_memory(%{at | npc_id: npc_id, summary: summary || ""})
   end
 
-  defp append_memory(_session_id, _update, _world_tick), do: :ok
+  defp append_memory(_at, _update), do: :ok
 
-  defp persist_memory(%Person{} = inst, summary, world_tick) do
+  defp persist_memory(%Person{} = inst, %Note{summary: summary, tick: world_tick, about: about}) do
     entry = %{
-      "summary" => String.trim(summary),
+      "summary" => summary,
       "tick" => world_tick,
       "at" => DateTime.utc_now() |> DateTime.to_iso8601()
     }
@@ -335,7 +307,7 @@ defmodule TalesForge.GameCharacter.Roster do
       |> Enum.take(-Memories.limit())
 
     %Person{row: row} = Rows.update!(inst, Map.put(inst.runtime_state, "memories", memories))
-    Memories.add!(row, entry)
+    Memories.add!(row, entry, about)
   end
 
   defp prompt_npc_context(%Person{} = inst) do
@@ -354,8 +326,7 @@ defmodule TalesForge.GameCharacter.Roster do
       "mood" => runtime["mood"],
       "relationship_score" => Map.get(runtime, "relationship_score", 0.0),
       "stock" => visible_stock(runtime["stock"] || definition["stock"]),
-      "concern_focus" => concern["focus"],
-      "memories" => visible_memories(runtime["memories"])
+      "concern_focus" => concern["focus"]
     }
     |> put_hooks(definition["hooks"])
   end
@@ -370,20 +341,6 @@ defmodule TalesForge.GameCharacter.Roster do
     |> List.wrap()
     |> Enum.map(&Map.take(&1, ["id", "name", "price_copper", "quantity"]))
   end
-
-  defp visible_memories(memories) do
-    memories
-    |> List.wrap()
-    |> Enum.reject(&(&1["secret"] == true or transcript_copy?(&1)))
-    |> Enum.take(-@memory_context_limit)
-    |> Enum.map(&Map.take(&1, ["who", "tick", "what", "felt", "summary"]))
-  end
-
-  # Old sessions keep copies of the player's words as memories (before
-  # decision 0009). They stay in the database, but the GM does not see them.
-  defp transcript_copy?(%{"summary" => "Player spoke to me:" <> _}), do: true
-  defp transcript_copy?(%{"summary" => "Overheard player:" <> _}), do: true
-  defp transcript_copy?(_memory), do: false
 
   defp definition_stock(%Person{} = inst) do
     inst.personality

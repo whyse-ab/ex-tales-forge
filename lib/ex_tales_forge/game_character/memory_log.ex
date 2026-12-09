@@ -254,6 +254,16 @@ defmodule TalesForge.GameCharacter.MemoryLog do
     for c <- chars, c.slug in present, (mems = recall(c, ids)) != [], do: {c.slug, mems}
   end
 
+  @doc """
+  The ids a scene memory is about: the place and the acting character.
+
+      iex> TalesForge.GameCharacter.MemoryLog.scene_about(%{"location_id" => "inn", "character" => %{"id" => "pc"}})
+      ["inn", "pc"]
+  """
+  @spec scene_about(map()) :: [String.t()]
+  def scene_about(world),
+    do: Enum.reject([world["location_id"], get_in(world, ["character", "id"])], &is_nil/1)
+
   @doc "The prompt section for a scene recall, or nil when it is empty."
   @spec section([{String.t(), list()}]) :: String.t() | nil
   def section([]), do: nil
