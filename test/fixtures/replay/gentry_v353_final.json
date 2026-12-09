@@ -158,7 +158,7 @@
         "elara_voss": 0.0
       },
       "runtime": {
-        "concern_wait_ticks": 2,
+        "concern_wait_ticks": 0,
         "current_concern": {
           "blocked_by": null,
           "focus": "doing what Rusk says",
@@ -169,47 +169,47 @@
         "memories": [
           {
             "summary": "Overheard player: Meal.",
-            "tick": 42
+            "tick": 41
           },
           {
             "summary": "Overheard player: I order a meal.",
-            "tick": 43
+            "tick": 41
           },
           {
             "summary": "Overheard player: How much for an ale?",
-            "tick": 44
+            "tick": 42
           },
           {
             "summary": "Overheard player: No, thank you.",
-            "tick": 45
+            "tick": 43
           },
           {
             "summary": "Overheard player: How much for the bread and cheese?",
-            "tick": 46
+            "tick": 44
           },
           {
             "summary": "Overheard player: I look out the window.",
-            "tick": 47
+            "tick": 45
           },
           {
             "summary": "Noticed the player's muddy boots matching the weighing shed prints.",
-            "tick": 48
+            "tick": 46
           },
           {
             "summary": "Overheard player: I check my boots.",
-            "tick": 48
+            "tick": 46
           },
           {
             "summary": "Overheard player: Yes.",
-            "tick": 49
+            "tick": 47
           },
           {
             "summary": "Overheard player: I'd like something to eat.",
-            "tick": 50
+            "tick": 47
           },
           {
             "summary": "Overheard player: How much for an ale?",
-            "tick": 51
+            "tick": 48
           }
         ],
         "public_facts": [],
@@ -303,15 +303,15 @@
         "memories": [
           {
             "summary": "Overheard player: I walk out to the market square.",
-            "tick": 51
+            "tick": 48
           },
           {
             "summary": "Player accepted the 20 silver contract to clear the orc nest on the cut.",
-            "tick": 52
+            "tick": 49
           },
           {
             "summary": "Player spoke to me: Yes.",
-            "tick": 52
+            "tick": 49
           }
         ],
         "public_facts": [],
@@ -415,7 +415,7 @@
         "elara_voss": 0.2
       },
       "runtime": {
-        "concern_wait_ticks": 3,
+        "concern_wait_ticks": 0,
         "current_concern": {
           "blocked_by": null,
           "focus": "keeping her guests fed, talking and safe while the hills are restless",
@@ -427,30 +427,46 @@
         "memories": [
           {
             "summary": "Overheard player: I look out the window.",
-            "tick": 47
+            "tick": 45
           },
           {
             "summary": "Offered the player work with Osric Vane clearing orcs.",
-            "tick": 48
+            "tick": 46
           },
           {
             "summary": "Overheard player: I check my boots.",
-            "tick": 48
+            "tick": 46
           },
           {
             "summary": "Player agreed to take the work clearing orcs for Osric Vane.",
-            "tick": 49
+            "tick": 47
           },
           {
             "summary": "Player spoke to me: Yes.",
-            "tick": 49
+            "tick": 47
           },
           {
             "summary": "Player asked for something to eat; Brenna clarified options of stew, bread and cheese.",
-            "tick": 50
+            "tick": 47
           },
           {
             "summary": "Overheard player: I'd like something to eat.",
+            "tick": 47
+          },
+          {
+            "summary": "Quoted 2 copper for a mug of ale.",
+            "tick": 48
+          },
+          {
+            "summary": "Overheard player: How much for an ale?",
+            "tick": 48
+          },
+          {
+            "summary": "Player returned to the inn after working at Brask's forge.",
+            "tick": 50
+          },
+          {
+            "summary": "Overheard player: I walk to the Valley Inn.",
             "tick": 50
           },
           {
@@ -462,48 +478,32 @@
             "tick": 51
           },
           {
-            "summary": "Player returned to the inn after working at Brask's forge.",
-            "tick": 53
-          },
-          {
-            "summary": "Overheard player: I walk to the Valley Inn.",
-            "tick": 53
-          },
-          {
-            "summary": "Quoted 2 copper for a mug of ale.",
-            "tick": 54
-          },
-          {
-            "summary": "Overheard player: How much for an ale?",
-            "tick": 54
-          },
-          {
             "summary": "Player bought a mug of ale for 2 copper.",
-            "tick": 55
+            "tick": 52
           },
           {
             "summary": "Overheard player: Yes.",
-            "tick": 55
+            "tick": 52
           },
           {
             "summary": "Overheard player: Meal.",
-            "tick": 56
+            "tick": 53
           },
           {
             "summary": "Quoted 2 copper again for a mug of ale.",
-            "tick": 57
+            "tick": 54
           },
           {
             "summary": "Overheard player: How much for an ale?",
-            "tick": 57
+            "tick": 54
           },
           {
             "summary": "Player tried to buy ale but lacked the 2 copper.",
-            "tick": 57
+            "tick": 54
           },
           {
             "summary": "Overheard player: Yes.",
-            "tick": 57
+            "tick": 54
           }
         ],
         "public_facts": [],
@@ -590,7 +590,7 @@
         "elara_voss": 0.0
       },
       "runtime": {
-        "concern_wait_ticks": 2,
+        "concern_wait_ticks": 0,
         "current_concern": {
           "blocked_by": null,
           "focus": "squeezing the village before the Guild clears the cut and looks around",
@@ -601,43 +601,43 @@
         "memories": [
           {
             "summary": "Overheard player: Meal.",
-            "tick": 42
+            "tick": 41
           },
           {
             "summary": "Overheard player: I order a meal.",
-            "tick": 43
+            "tick": 41
           },
           {
             "summary": "Overheard player: How much for an ale?",
-            "tick": 44
+            "tick": 42
           },
           {
             "summary": "Overheard player: No, thank you.",
-            "tick": 45
+            "tick": 43
           },
           {
             "summary": "Overheard player: How much for the bread and cheese?",
-            "tick": 46
+            "tick": 44
           },
           {
             "summary": "Overheard player: I look out the window.",
-            "tick": 47
+            "tick": 45
           },
           {
             "summary": "Overheard player: I check my boots.",
-            "tick": 48
+            "tick": 46
           },
           {
             "summary": "Overheard player: Yes.",
-            "tick": 49
+            "tick": 47
           },
           {
             "summary": "Overheard player: I'd like something to eat.",
-            "tick": 50
+            "tick": 47
           },
           {
             "summary": "Overheard player: How much for an ale?",
-            "tick": 51
+            "tick": 48
           }
         ],
         "public_facts": [],
@@ -703,15 +703,15 @@
         "memories": [
           {
             "summary": "Overheard player: I walk to the smithy.",
-            "tick": 52
+            "tick": 49
           },
           {
             "summary": "Player asked for food at the forge; Hilde offered bellows work for 2 silver or knife sharpening instead.",
-            "tick": 53
+            "tick": 50
           },
           {
             "summary": "Player spoke to me: I'd like something to eat.",
-            "tick": 53
+            "tick": 50
           }
         ],
         "public_facts": [
