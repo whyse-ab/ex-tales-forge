@@ -181,14 +181,6 @@ defmodule TalesForge.Admin do
     |> Repo.all()
   end
 
-  @doc "The turn `turn_id` of the session; raises when there is none."
-  @spec get_turn!(Ecto.UUID.t(), Ecto.UUID.t()) :: Turn.t()
-  def get_turn!(session_id, turn_id) do
-    Turn
-    |> where([t], t.game_session_id == ^session_id and t.id == ^turn_id)
-    |> Repo.one!()
-  end
-
   @doc "`data` as pretty JSON, for the admin JSON editors."
   @spec encode_json(term()) :: String.t()
   def encode_json(data) do

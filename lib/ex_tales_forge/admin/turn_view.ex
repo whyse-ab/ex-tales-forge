@@ -11,8 +11,10 @@ defmodule TalesForge.Admin.TurnView do
 
   Since A1b every event of a turn carries the turn number. An older event can
   carry only a world tick, and several turns can share one tick. Such an event
-  is shown on each turn at its tick and marked `by_tick: true`. Data that was
-  not stored is nil, so the page can mark it as missing.
+  is shown on each turn at its tick and marked `by_tick: true`. The ticks come
+  from the events tied to the turn, so a turn with no tied event (no outcome
+  and no `gm_reasoning` with a turn number) shows no "by tick" data. Data that
+  was not stored is nil, so the page can mark it as missing.
   """
 
   import Ecto.Query
