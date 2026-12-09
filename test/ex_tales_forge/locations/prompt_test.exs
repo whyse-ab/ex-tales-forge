@@ -52,6 +52,28 @@ defmodule TalesForge.Locations.PromptTest do
     assert prompt =~ "open hearth 6 m"
   end
 
+  # The map is the server's. The GM gets the words of the view, never the
+  # grid itself: not a row of any grid file, not a stored position.
+  test "the GM prompt never carries the grid" do
+    {:ok, session} = GameSessions.create_session(%{name: "Grid", adventure_id: "tin_valley"})
+    prompt = gm_prompt(session)
+
+    rows =
+      for file <- Path.wildcard("priv/adventures/tin_valley/world/grids/**/*.txt"),
+          row <- file |> File.read!() |> String.split("\n"),
+          String.length(row) >= 10,
+          do: row
+
+    assert rows != []
+    leaked = Enum.filter(rows, &String.contains?(prompt, &1))
+
+    assert leaked == [],
+           "the GM prompt carries grid rows #{inspect(leaked)}; send the view text only"
+
+    for key <- ~w(grid_id positions facing),
+        do: refute(prompt =~ key, "the GM prompt carries the grid field #{key}")
+  end
+
   defp gm_prompt(session) do
     me = self()
 

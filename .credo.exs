@@ -46,7 +46,19 @@
           {Credo.Check.Refactor.CondStatements, []},
           {Credo.Check.Refactor.FilterCount, []},
           {Credo.Check.Refactor.FilterFilter, []},
-          {Credo.Check.Refactor.FunctionArity, []},
+          # At most 3 parameters (docs/principles.md). Phoenix `on_mount/4` hooks
+          # have a fixed shape, so those three files are exempt; add no other file.
+          {Credo.Check.Refactor.FunctionArity,
+           [
+             max_arity: 3,
+             files: %{
+               excluded: [
+                 "lib/ex_tales_forge_web/assign_page_title.ex",
+                 "lib/ex_tales_forge_web/live_auth.ex",
+                 "lib/ex_tales_forge_web/live/admin/hooks.ex"
+               ]
+             }
+           ]},
           {Credo.Check.Refactor.LongQuoteBlocks, []},
           {Credo.Check.Refactor.MatchInCondition, []},
           {Credo.Check.Refactor.NegatedConditionsInUnless, []},
