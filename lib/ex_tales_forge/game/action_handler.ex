@@ -21,7 +21,16 @@ defmodule TalesForge.Game.ActionHandler do
     player_action
     |> resolve_type()
     |> put_manner(player_action.action.parameters["manner"])
+    |> put_clarify_no_action(player_action.clarify)
   end
+
+  # An unclear turn (`TalesForge.Game.Clarify`) plays no action, so it costs
+  # no game time (`tick_delta/1`). The handler name stays, so the NPC
+  # "talked to" signal (`GameCharacter.Signals`) still fires.
+  defp put_clarify_no_action(handler, %{} = _clarify),
+    do: put_in(handler.state_hints["no_action"], true)
+
+  defp put_clarify_no_action(handler, nil), do: handler
 
   # Catalogue v2: the manner adverb (PROVISIONAL table, TalesForge.Game.Catalogue)
   # scales the time of a timed action and changes the roll.
@@ -121,20 +130,20 @@ defmodule TalesForge.Game.ActionHandler do
   # skill is named.
   defp build(%HandlerSpec{} = spec, {%PlayerAction{action: action} = player_action, skill}) do
     ticks = if spec.hints == :ticks, do: wait_ticks(player_action)
-
-    vars = %{
-      "%type" => to_string(action.action_type),
-      "%target" => to_string(action.target),
-      "%ticks" => to_string(ticks)
-    }
-
+    type = to_string(action.action_type)
     skill = if action.action_type == :combat, do: skill || "melee_combat", else: skill
 
+    notes =
+      spec.notes
+      |> String.replace("%type", type)
+      |> String.replace("%target", to_string(action.target))
+      |> String.replace("%ticks", to_string(ticks))
+
     %HandlerResult{
-      handler: spec.handler || vars["%type"],
+      handler: spec.handler || type,
       skill: if(spec.skill?, do: skill),
       target: action.target,
-      notes: String.replace(spec.notes, Map.keys(vars), &vars[&1]),
+      notes: notes,
       state_hints: hints(spec.hints, action, ticks)
     }
   end
@@ -165,10 +174,9 @@ defmodule TalesForge.Game.ActionHandler do
 
   def tick_delta(_), do: 1
 
-  defp wait_ticks(%PlayerAction{} = player_action) do
-    case player_action.action.parameters do
-      %{"ticks" => ticks} -> WorldClock.clamp_wait(ticks)
-      _ -> WorldClock.parse_duration(player_action.overall_intent || "")
-    end
-  end
+  defp wait_ticks(%PlayerAction{action: %{parameters: %{"ticks" => ticks}}}),
+    do: WorldClock.clamp_wait(ticks)
+
+  defp wait_ticks(%PlayerAction{} = player_action),
+    do: WorldClock.parse_duration(player_action.overall_intent || "")
 end
