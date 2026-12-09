@@ -99,7 +99,7 @@ defmodule TalesForge.GameCharacter.InitiativeTest do
     assert_no_copy(session, words)
   end
 
-  test "the GM prompt leaves out the transcript copies of old sessions" do
+  test "the NPC sections of the GM prompt leave out the runtime memories" do
     {:ok, session} = GameSessions.create_session(%{name: "NPC Old Copies"})
     marta = Rows.get(session.id, "marta_kellen")
 
@@ -112,7 +112,7 @@ defmodule TalesForge.GameCharacter.InitiativeTest do
     Rows.update!(marta, Map.put(marta.runtime_state, "memories", old))
     prompt = Roster.format_gm_sections(session.id, ["marta_kellen"])
 
-    assert prompt =~ "The stranger paid two silver for the room."
+    refute prompt =~ "The stranger paid two silver for the room."
     refute prompt =~ "Player spoke to me:"
     refute prompt =~ "Overheard player:"
     assert length(Rows.get(session.id, "marta_kellen").runtime_state["memories"]) == 3

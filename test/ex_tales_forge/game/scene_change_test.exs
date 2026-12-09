@@ -236,7 +236,7 @@ defmodule TalesForge.Game.SceneChangeTest do
       assert move_turn =~ "Where: Market Square (market_square)."
       assert move_turn =~ "Present: Osric Vane (guild_steward)."
       assert move_turn =~ "Just now: the character left Valley Inn for Market Square."
-      assert move_turn =~ "Brenna Holt at Valley Inn"
+      refute move_turn =~ "Brenna Holt"
 
       # Turn 7: Paul speaks to Osric. Brenna is not in the scene any more.
       session = GameSessions.get_session!(session.id)
@@ -253,11 +253,11 @@ defmodule TalesForge.Game.SceneChangeTest do
 
       per_turn = List.last(messages).content
 
-      assert per_turn =~ "Current location: Market Square (market_square)"
-      assert per_turn =~ "- guild_steward: Osric Vane"
-      refute per_turn =~ "- innkeep: Brenna Holt"
+      assert per_turn =~ "Where: Market Square (market_square)."
+      assert per_turn =~ "Present: Osric Vane (guild_steward)."
+      refute per_turn =~ "Brenna Holt (innkeep)"
+      refute per_turn =~ "Elsewhere"
       refute per_turn =~ "short-handed on busy nights"
-      assert per_turn =~ ~r/Elsewhere \(not here\):[^\n]*Brenna Holt at Valley Inn/
       refute per_turn =~ "Just now:"
 
       stable = Enum.at(messages, 3).content

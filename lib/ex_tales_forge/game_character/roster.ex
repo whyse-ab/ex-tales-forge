@@ -34,8 +34,6 @@ defmodule TalesForge.GameCharacter.Roster do
           }
   end
 
-  @memory_context_limit 5
-
   @doc """
   Puts the NPCs at the session's place into its `world_state`
   (`"present_npcs"`, `sync_present_npcs/2`) and saves the session.
@@ -274,23 +272,7 @@ defmodule TalesForge.GameCharacter.Roster do
     """
     ## Present NPCs (merged definition + runtime)
     #{Jason.encode!(contexts, pretty: true)}
-
-    ## NPC Memories (recent)
-    #{memory_block(present)}
     """ <> meeting_rule(opts[:first_meeting], contexts, meeting)
-  end
-
-  defp memory_block(present) do
-    case Enum.flat_map(present, &memory_lines/1) do
-      [] -> "(none)"
-      lines -> Enum.join(lines, "\n")
-    end
-  end
-
-  defp memory_lines(%Person{npc_id: npc_id} = inst) do
-    inst.runtime_state["memories"]
-    |> visible_memories()
-    |> Enum.map(&"- #{npc_id}: #{Map.get(&1, "what") || Map.get(&1, "summary", "")}")
   end
 
   # The GM's first-meeting rule (flag NPC_FIRST_MEETING), as its own block.
@@ -354,8 +336,7 @@ defmodule TalesForge.GameCharacter.Roster do
       "mood" => runtime["mood"],
       "relationship_score" => Map.get(runtime, "relationship_score", 0.0),
       "stock" => visible_stock(runtime["stock"] || definition["stock"]),
-      "concern_focus" => concern["focus"],
-      "memories" => visible_memories(runtime["memories"])
+      "concern_focus" => concern["focus"]
     }
     |> put_hooks(definition["hooks"])
   end
@@ -370,20 +351,6 @@ defmodule TalesForge.GameCharacter.Roster do
     |> List.wrap()
     |> Enum.map(&Map.take(&1, ["id", "name", "price_copper", "quantity"]))
   end
-
-  defp visible_memories(memories) do
-    memories
-    |> List.wrap()
-    |> Enum.reject(&(&1["secret"] == true or transcript_copy?(&1)))
-    |> Enum.take(-@memory_context_limit)
-    |> Enum.map(&Map.take(&1, ["who", "tick", "what", "felt", "summary"]))
-  end
-
-  # Old sessions keep copies of the player's words as memories (before
-  # decision 0009). They stay in the database, but the GM does not see them.
-  defp transcript_copy?(%{"summary" => "Player spoke to me:" <> _}), do: true
-  defp transcript_copy?(%{"summary" => "Overheard player:" <> _}), do: true
-  defp transcript_copy?(_memory), do: false
 
   defp definition_stock(%Person{} = inst) do
     inst.personality

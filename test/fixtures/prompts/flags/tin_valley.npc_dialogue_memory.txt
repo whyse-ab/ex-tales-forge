@@ -737,9 +737,6 @@ _Mock GM: set XAI_API_KEY for full scene narration._
 
 ---
 
-Current location: Valley Inn (valley_inn)
-Location features:
-A timber inn at the foot of the tin road. Miners drink here. The valley road runs east toward the cut.
 Fixtures:
 hearth, bar counter
 Ground items:
@@ -749,7 +746,6 @@ You have just pushed through the inn door.
 Osric Vane wants the nest off the cut so the Guild can take the hill.
 Character:
 {
-  "location_id": "valley_inn",
   "name": "Elara Voss",
   "vitality": "ok",
   "wound_max": 3,
@@ -761,9 +757,6 @@ Available exits:
 - market_square (Market Square)
 - inn_yard (Inn yard)
 - tin_valley_village (Tin Valley village)
-- none
-Present NPCs:
-- innkeep: Brenna Holt (innkeep, mood: cheerful)
 - none
 Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, intimidation, lockpicking, melee_combat, persuasion, ranged_combat, stealth, survival, tactics, tracking, unarmed_combat
 
@@ -784,7 +777,6 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
       "Tam has seen Maude's grandson Pip riding with Rusk's crew on the west road. Brenna thinks someone should tell Maude at her cottage, or ask her what the boy has said."
     ],
     "id": "innkeep",
-    "memories": [],
     "mood": "cheerful",
     "name": "Brenna Holt",
     "personality": "Warm, chatty and a born host who genuinely enjoys running the tavern. She greets newcomers like regulars, remembers names and orders, and fills a quiet moment with gossip and news. Kind to civil guests, but she runs a business on thin margins: ale and stew are paid for, and a free plate is earned (a hand on a busy night, a favour, a regular's tab), never a reflex. Her gossip is free; her goods are not. Tired of Guild politics but happy to talk about them. Only a threat to her guests or her inn brings out her steel.",
@@ -820,9 +812,6 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
   }
 ]
 
-## NPC Memories (recent)
-(none)
-
 
 ---
 
@@ -835,7 +824,6 @@ Brenna Holt:
 ## Scene now
 Where: Valley Inn (valley_inn).
 Present: Brenna Holt (innkeep).
-Elsewhere (not here): Cobb at Old adit; Mags Ferrow at Inn yard; Osric Vane at Market Square; Old Maude at Maude's cottage; Pip at West road; Caldern Voss at Mine workings; Rusk at Old adit; Hilde Brask at Brask's forge; Tam Holt at Inn yard.
 Narrate from this place. Only the people present can speak or act here; anyone else is elsewhere.
 
 

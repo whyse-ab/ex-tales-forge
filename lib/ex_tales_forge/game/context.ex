@@ -22,7 +22,6 @@ defmodule TalesForge.Game.Context do
   alias TalesForge.Game.Cast
   alias TalesForge.Game.Gestures
   alias TalesForge.Game.Mechanics
-  alias TalesForge.Game.Movement
   alias TalesForge.Game.Perception
   alias TalesForge.Game.Schemas.MechanicalResolution
   alias TalesForge.Game.Turn.NarratedArrival
@@ -136,8 +135,9 @@ defmodule TalesForge.Game.Context do
   end
 
   @doc """
-  The intent context as prompt text (location, exits, NPCs and their stock,
-  skills). The coins and the pack are in `TalesForge.Game.StateFacts`.
+  The intent context as prompt text (fixtures, ground items, situation,
+  character, earlier turns, exits, skills). The place and the people are in
+  `scene_now_section/1`. The coins and the pack are in `TalesForge.Game.StateFacts`.
   """
   @spec format_intent_context(map()) :: String.t()
   def format_intent_context(context) do
@@ -146,29 +146,29 @@ defmodule TalesForge.Game.Context do
          "Situation:",
          Enum.join(context["situation_lines"] || ["(none)"], "\n"),
          "Character:",
-         Jason.encode!(context["character"] || %{}, pretty: true),
+         Jason.encode!(Map.delete(context["character"] || %{}, "location_id"), pretty: true),
          "Earlier turns (already resolved):",
          listed(context["recent_turns"], &"- #{&1["action"]} → #{&1["outcome"]}"),
          "Available exits:",
          listed(context["exits"], &exit_line(context, &1)),
-         "Present NPCs:",
-         listed(context["present_npcs"], &npc_line(context, &1)),
          "Valid skills: #{Enum.join(context["valid_skills"], ", ")}"
        ])
     |> Enum.join("\n")
   end
 
+  # The place is in "Scene now"; the blurb only when the opening did not tell it.
   defp place_lines(context) do
-    [
-      "Current location: #{context["location_name"]} (#{context["location_id"]})",
-      "Location features:",
-      context["location_blurb"] || "(none)",
-      "Fixtures:",
-      Enum.join(context["fixtures"] || [], ", "),
-      "Ground items:",
-      Jason.encode!(context["ground_items"] || [], pretty: true)
-    ]
+    features(context["location_blurb"]) ++
+      [
+        "Fixtures:",
+        Enum.join(context["fixtures"] || [], ", "),
+        "Ground items:",
+        Jason.encode!(context["ground_items"] || [], pretty: true)
+      ]
   end
+
+  defp features(blurb) when blurb in [nil, ""], do: []
+  defp features(blurb), do: ["Location features:", blurb]
 
   # One line per item, then "- none".
   defp listed(items, line), do: Enum.join(Enum.map(items, line) ++ ["- none"], "\n")
@@ -176,35 +176,49 @@ defmodule TalesForge.Game.Context do
   defp exit_line(context, exit_id),
     do: "- #{exit_id} (#{Map.get(context["exit_names"], exit_id, exit_id)})"
 
-  defp npc_line(context, npc_id) do
-    detail = Map.get(context["npc_details"], npc_id, %{})
-    mood = Map.get(detail, "disposition", Map.get(detail, "mood", "present"))
-
-    "- #{npc_id}: #{Map.get(detail, "name", npc_id)} (#{Map.get(detail, "role", "present")}, mood: #{mood})"
-  end
-
   @doc """
   The GM/scene context for a session (atom-keyed map). `cast` is the
-  session's cast; nil loads it.
+  session's cast; nil loads it. `current` is the player's line of this turn:
+  the printed earlier turns leave it out, so the prompt quotes it once.
   """
-  @spec build_gm_context(GameSession.t(), Cast.t() | nil) :: map()
-  def build_gm_context(%GameSession{} = session, cast \\ nil) do
+  @spec build_gm_context(GameSession.t(), Cast.t() | nil, String.t() | nil) :: map()
+  def build_gm_context(%GameSession{} = session, cast \\ nil, current \\ nil) do
     cast = cast || Store.cast(session.id)
     intent = build_intent_context(session, cast)
     world = session.world_state || %{}
     adventure_id = Map.get(world, "adventure_id")
+    opening = Scenes.opening(session.id)
 
     %{
       session_id: session.id,
       rules: TalesForge.Game.Prompts.load_rules(adventure_id),
       intent_context: intent,
-      formatted_intent: format_intent_context(intent),
+      formatted_intent:
+        intent |> drop_told_blurb(opening) |> drop_current(current) |> format_intent_context(),
       world_state: world,
       cast: cast,
-      opening_scene: Scenes.opening(session.id),
+      opening_scene: opening,
       recent_gestures: recent_gestures(session)
     }
   end
+
+  # The opening already told the place's blurb: the GM gets it once.
+  defp drop_told_blurb(intent, %Scene{narrative: narrative}) when is_binary(narrative) do
+    blurb = intent["location_blurb"]
+
+    if is_binary(blurb) and blurb != "" and String.contains?(narrative, blurb),
+      do: Map.delete(intent, "location_blurb"),
+      else: intent
+  end
+
+  defp drop_told_blurb(intent, _opening), do: intent
+
+  defp drop_current(intent, current) when is_binary(current) do
+    action = String.slice(current, 0, 120)
+    Map.update(intent, "recent_turns", [], &Enum.reject(&1, fn t -> t["action"] == action end))
+  end
+
+  defp drop_current(intent, _current), do: intent
 
   @doc """
   Gestures and stock lines in the GM narration of the session's last
@@ -352,9 +366,9 @@ defmodule TalesForge.Game.Context do
   defp asker(_clarify), do: "The person the player addressed (or the narrator)"
 
   @doc """
-  Where the character is, who is with them and where the
-  others are, plus the move when this turn changed the location
-  (`context[:moved_from]`, set by the turn). The GM narrates from this place
+  Where the character is and who is with them, plus the move when this
+  turn changed the location (`context[:moved_from]`, set by the turn). The
+  GM narrates from this place
   and voices only the people present, so it can't answer Osric as Brenna
   after the character has left the inn.
   """
@@ -368,7 +382,6 @@ defmodule TalesForge.Game.Context do
       "## Scene now",
       "Where: #{here} (#{intent["location_id"]}).",
       "Present: #{present_names(intent)}.",
-      elsewhere_line(world, intent),
       NarratedArrival.line(world, Map.get(context, :moved_from), here),
       Arrivals.line(Map.get(context, :arrived), intent),
       "Narrate from this place. Only the people present can speak or act here; anyone else is elsewhere."
@@ -386,19 +399,6 @@ defmodule TalesForge.Game.Context do
         Enum.map_join(ids, ", ", fn id ->
           "#{get_in(intent, ["npc_details", id, "name"]) || id} (#{id})"
         end)
-    end
-  end
-
-  defp elsewhere_line(world, intent) do
-    case Enum.sort(Map.get(intent, "npc_locations", %{})) do
-      [] ->
-        nil
-
-      others ->
-        "Elsewhere (not here): " <>
-          Enum.map_join(others, "; ", fn {_id, info} ->
-            "#{info["name"]} at #{Movement.name(world, info["location_id"])}"
-          end) <> "."
     end
   end
 

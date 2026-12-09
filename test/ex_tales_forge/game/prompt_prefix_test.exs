@@ -21,12 +21,11 @@ defmodule TalesForge.Game.PromptPrefixTest do
     "Validated player action (turn",
     "Action handler result:",
     "## Server resolution",
-    "Current location:",
+    "## Scene now",
     "## Your character now",
     "Situation:",
     "Earlier turns (already resolved):",
     "## Present NPCs",
-    "## NPC Memories",
     "## NPC reactions",
     "## World facts",
     "## Prices this turn"

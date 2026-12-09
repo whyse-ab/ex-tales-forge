@@ -22,7 +22,7 @@ defmodule TalesForge.Game.Turn.Prompt do
     Steps.time(:prompt, fn ->
       context =
         %{session | world_state: outcome.board.world}
-        |> Context.build_gm_context(outcome.board.cast)
+        |> Context.build_gm_context(outcome.board.cast, turn.history_action)
         |> Map.merge(turn_context(turn))
         |> put_player_request(turn.opts[:gm_note])
         |> put_clarify(turn.intent.clarify)

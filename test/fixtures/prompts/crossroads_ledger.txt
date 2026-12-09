@@ -43,7 +43,6 @@
 }
 
 ===== intent context =====
-Current location: The Weary Pilgrim (weary_pilgrim)
 Location features:
 A low-ceilinged tavern smelling of woodsmoke and spilled ale. Chalk marks score the slate behind the bar.
 Fixtures:
@@ -55,7 +54,6 @@ You have just pushed through the tavern door.
 Marta Kellen watches from behind the bar.
 Character:
 {
-  "location_id": "weary_pilgrim",
   "name": "Elara Voss",
   "vitality": "ok",
   "wound_max": 3,
@@ -67,9 +65,6 @@ Available exits:
 - crossroads_square (Crossroads Square)
 - pilgrim_cellar (Pilgrim Cellar)
 - none
-Present NPCs:
-- marta_kellen: Marta Kellen (barkeep, mood: cautious)
-- none
 Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, intimidation, lockpicking, melee_combat, persuasion, ranged_combat, stealth, survival, tactics, tracking, unarmed_combat
 
 ===== npc gm sections =====
@@ -79,7 +74,6 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
     "appearance": "Sharp-eyed woman in her forties, sleeves rolled, hands never far from a club or towel.",
     "concern_focus": "missing ledger",
     "id": "marta_kellen",
-    "memories": [],
     "mood": "cautious",
     "name": "Marta Kellen",
     "personality": "Practical, protective of her regulars, slow to trust strangers.",
@@ -108,9 +102,6 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
     ]
   }
 ]
-
-## NPC Memories (recent)
-(none)
 
 
 ===== scene messages =====
@@ -792,9 +783,6 @@ _Mock GM: set XAI_API_KEY for full scene narration._
 
 ---
 
-Current location: The Weary Pilgrim (weary_pilgrim)
-Location features:
-A low-ceilinged tavern smelling of woodsmoke and spilled ale. Chalk marks score the slate behind the bar.
 Fixtures:
 chalked slate, bar counter, hearth
 Ground items:
@@ -804,7 +792,6 @@ You have just pushed through the tavern door.
 Marta Kellen watches from behind the bar.
 Character:
 {
-  "location_id": "weary_pilgrim",
   "name": "Elara Voss",
   "vitality": "ok",
   "wound_max": 3,
@@ -815,9 +802,6 @@ Earlier turns (already resolved):
 Available exits:
 - crossroads_square (Crossroads Square)
 - pilgrim_cellar (Pilgrim Cellar)
-- none
-Present NPCs:
-- marta_kellen: Marta Kellen (barkeep, mood: cautious)
 - none
 Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, intimidation, lockpicking, melee_combat, persuasion, ranged_combat, stealth, survival, tactics, tracking, unarmed_combat
 
@@ -830,7 +814,6 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
     "concern_focus": "missing ledger",
     "id": "marta_kellen",
     "meeting": "first_meeting",
-    "memories": [],
     "mood": "cautious",
     "name": "Marta Kellen",
     "personality": "Practical, protective of her regulars, slow to trust strangers.",
@@ -860,9 +843,6 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
   }
 ]
 
-## NPC Memories (recent)
-(none)
-
 ## Meeting the character
 First meeting: Marta Kellen has never met the character. They do not know the character and have never talked with them. No "back again", no "as I said", no "still thinking on" and no earlier offer. They may know the character by rumour or reputation, but they do not speak as if they talked before.
 
@@ -872,7 +852,6 @@ First meeting: Marta Kellen has never met the character. They do not know the ch
 ## Scene now
 Where: The Weary Pilgrim (weary_pilgrim).
 Present: Marta Kellen (marta_kellen).
-Elsewhere (not here): Henrik Bale at Crossroads Square.
 Narrate from this place. Only the people present can speak or act here; anyone else is elsewhere.
 
 
@@ -1605,9 +1584,6 @@ _Mock GM: set XAI_API_KEY for full scene narration._
 
 ---
 
-Current location: The Weary Pilgrim (weary_pilgrim)
-Location features:
-A low-ceilinged tavern smelling of woodsmoke and spilled ale. Chalk marks score the slate behind the bar.
 Fixtures:
 chalked slate, bar counter, hearth
 Ground items:
@@ -1617,7 +1593,6 @@ You have just pushed through the tavern door.
 Marta Kellen watches from behind the bar.
 Character:
 {
-  "location_id": "weary_pilgrim",
   "name": "Elara Voss",
   "vitality": "ok",
   "wound_max": 3,
@@ -1628,9 +1603,6 @@ Earlier turns (already resolved):
 Available exits:
 - crossroads_square (Crossroads Square)
 - pilgrim_cellar (Pilgrim Cellar)
-- none
-Present NPCs:
-- marta_kellen: Marta Kellen (barkeep, mood: cautious)
 - none
 Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, intimidation, lockpicking, melee_combat, persuasion, ranged_combat, stealth, survival, tactics, tracking, unarmed_combat
 
@@ -1643,7 +1615,6 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
     "concern_focus": "missing ledger",
     "id": "marta_kellen",
     "meeting": "first_meeting",
-    "memories": [],
     "mood": "cautious",
     "name": "Marta Kellen",
     "personality": "Practical, protective of her regulars, slow to trust strangers.",
@@ -1673,9 +1644,6 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
   }
 ]
 
-## NPC Memories (recent)
-(none)
-
 ## Meeting the character
 First meeting: Marta Kellen has never met the character. They do not know the character and have never talked with them. No "back again", no "as I said", no "still thinking on" and no earlier offer. They may know the character by rumour or reputation, but they do not speak as if they talked before.
 
@@ -1685,7 +1653,6 @@ First meeting: Marta Kellen has never met the character. They do not know the ch
 ## Scene now
 Where: The Weary Pilgrim (weary_pilgrim).
 Present: Marta Kellen (marta_kellen).
-Elsewhere (not here): Henrik Bale at Crossroads Square.
 Narrate from this place. Only the people present can speak or act here; anyone else is elsewhere.
 
 
@@ -2443,9 +2410,6 @@ _Mock GM: set XAI_API_KEY for full scene narration._
 
 ---
 
-Current location: The Weary Pilgrim (weary_pilgrim)
-Location features:
-A low-ceilinged tavern smelling of woodsmoke and spilled ale. Chalk marks score the slate behind the bar.
 Fixtures:
 chalked slate, bar counter, hearth
 Ground items:
@@ -2455,7 +2419,6 @@ You have just pushed through the tavern door.
 Marta Kellen watches from behind the bar.
 Character:
 {
-  "location_id": "weary_pilgrim",
   "name": "Elara Voss",
   "vitality": "ok",
   "wound_max": 3,
@@ -2466,9 +2429,6 @@ Earlier turns (already resolved):
 Available exits:
 - crossroads_square (Crossroads Square)
 - pilgrim_cellar (Pilgrim Cellar)
-- none
-Present NPCs:
-- marta_kellen: Marta Kellen (barkeep, mood: cautious)
 - none
 Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, intimidation, lockpicking, melee_combat, persuasion, ranged_combat, stealth, survival, tactics, tracking, unarmed_combat
 
@@ -2481,7 +2441,6 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
     "concern_focus": "missing ledger",
     "id": "marta_kellen",
     "meeting": "first_meeting",
-    "memories": [],
     "mood": "cautious",
     "name": "Marta Kellen",
     "personality": "Practical, protective of her regulars, slow to trust strangers.",
@@ -2511,9 +2470,6 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
   }
 ]
 
-## NPC Memories (recent)
-(none)
-
 ## Meeting the character
 First meeting: Marta Kellen has never met the character. They do not know the character and have never talked with them. No "back again", no "as I said", no "still thinking on" and no earlier offer. They may know the character by rumour or reputation, but they do not speak as if they talked before.
 
@@ -2523,7 +2479,6 @@ First meeting: Marta Kellen has never met the character. They do not know the ch
 ## Scene now
 Where: The Weary Pilgrim (weary_pilgrim).
 Present: Marta Kellen (marta_kellen).
-Elsewhere (not here): Henrik Bale at Crossroads Square.
 Narrate from this place. Only the people present can speak or act here; anyone else is elsewhere.
 
 
