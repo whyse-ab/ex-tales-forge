@@ -67,6 +67,27 @@ defmodule TalesForge.Game.GorimClarifyReplayTest do
     end
   end
 
+  # Case's invariant: a clarify turn moves no clock, like a refused move. It
+  # fails today: the turn ends in `Turn.Board.apply_pause_or_train/2`, which
+  # moves the clock by `ActionHandler.tick_delta/1` (1) when no action ran
+  # (Gorim turn 1: tick 36 -> 37). Fixing it changes game time, which a player
+  # sees, so the fix is its own PR. Remove the tag with that fix.
+  @tag :pending
+  test "a clarify turn costs no game time" do
+    fixture = @fixture |> File.read!() |> Jason.decode!()
+
+    for step <- fixture["turns"] do
+      stub_gm(step["recorded_narrative"])
+      session = session(fixture, step["world"])
+      tick = GameSessions.get_session!(session.id).world_state["world_tick"]
+
+      assert {:ok, _} = TurnProcessor.run(session.id, {step["text"], step["player_action"]})
+
+      assert GameSessions.get_session!(session.id).world_state["world_tick"] == tick,
+             "Gorim turn #{step["turn"]}: the clarify turn moved the clock"
+    end
+  end
+
   defp stub_gm(narrative) do
     test_pid = self()
 
