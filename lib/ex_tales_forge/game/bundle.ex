@@ -6,7 +6,7 @@ defmodule TalesForge.Game.Bundle do
 
   The game finds the items only by the names (or last name words) of the stock
   of one present trader in the player's words, outside quotes (quoted words
-  when those name none, `TalesForge.Game.Quoted.reader/2`), and logs each
+  when those name none, `TalesForge.Game.QuotedOrder`), and logs each
   match. A last word that two items share names none of them. Once one item is
   named, any other word of a name that only one item has names that item too.
   Two matches or more make a bundle; one match is the single-item buy.
@@ -14,7 +14,7 @@ defmodule TalesForge.Game.Bundle do
 
   require Logger
 
-  alias TalesForge.Game.Quoted
+  alias TalesForge.Game.QuotedOrder
   alias TalesForge.Game.Schemas.SingleAction
 
   @own ~w(item_id price_copper quantity options)
@@ -35,8 +35,8 @@ defmodule TalesForge.Game.Bundle do
   def asked?(text, stock \\ [])
 
   def asked?(text, stock) when is_binary(text) do
-    sentences = Regex.split(~r/(?<=[.!?;])\s+/, String.trim(text), trim: true)
-    read = Quoted.reader(text, &(items_named(&1, stock) != []))
+    sentences = sentences(text)
+    read = QuotedOrder.reader(text, &(items_named(&1, stock) != []))
     whole = text |> read.() |> items_named(stock)
     named = Enum.filter(sentences, &names_one?(read.(&1), whole, stock))
     asking = if named == [], do: sentences, else: named
@@ -57,7 +57,7 @@ defmodule TalesForge.Game.Bundle do
 
   def named(%SingleAction{} = action, traders, text) do
     stocks = Map.new(traders, fn {id, trader} -> {id, listed(trader)} end)
-    words = Quoted.reader(text, &names_any?(&1, stocks)).(text)
+    words = QuotedOrder.words(text, &names_any?(&1, stocks))
 
     case sellers(stocks, seller(action), words) do
       [{npc_id, ids}] ->
@@ -188,8 +188,7 @@ defmodule TalesForge.Game.Bundle do
   # Of the `ids` the line names, the ones its statements name when it also
   # asks about others: "How about the stew? I buy the bread." buys the bread.
   defp bought(text, ids, stock) do
-    sentences = Regex.split(~r/(?<=[.!?;])\s+/, String.trim(text), trim: true)
-    statements = Enum.reject(sentences, &String.ends_with?(&1, "?"))
+    statements = text |> sentences() |> Enum.reject(&String.ends_with?(&1, "?"))
 
     case for id <- ids,
              item = Enum.find(stock, &(&1["id"] == id)),
@@ -223,15 +222,18 @@ defmodule TalesForge.Game.Bundle do
     words = split(text)
 
     if Enum.any?(stock, &named_in?(words, &1, stock)),
-      do: Enum.filter(stock, &(named_in?(words, &1, stock) or word_named?(words, &1, stock))),
+      do: Enum.filter(stock, &named?(words, &1, stock)),
       else: []
   end
 
   # One of `items`, from a line that named them, is in the sentence `text`.
   defp names_one?(text, items, stock) do
     words = split(text)
-    Enum.any?(items, &(named_in?(words, &1, stock) or word_named?(words, &1, stock)))
+    Enum.any?(items, &named?(words, &1, stock))
   end
+
+  defp named?(words, item, stock),
+    do: named_in?(words, item, stock) or word_named?(words, item, stock)
 
   defp named_in?(words, item, stock) do
     spoken = " #{Enum.join(words, " ")} "
@@ -254,6 +256,8 @@ defmodule TalesForge.Game.Bundle do
       |> Enum.uniq()
 
   defp last_word(item), do: item["name"] |> split() |> List.last()
+
+  defp sentences(text), do: Regex.split(~r/(?<=[.!?;])\s+/, String.trim(text), trim: true)
 
   defp split(text),
     do: ~r/[a-z]+/ |> Regex.scan(String.downcase(to_string(text))) |> List.flatten()

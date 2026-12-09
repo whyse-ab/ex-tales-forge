@@ -99,8 +99,6 @@ defmodule TalesForge.Game.ClarifyTest do
                })
     end
 
-    # Live Jev's read of Gentry's v353 Tin Valley T14 (`TalesForge.JevLive`):
-    # buy 0.64 or speak 0.36, no target, in the clarify band.
     # Gavin, prod session c99e15c0, turn 2: the whole order is in quotes.
     # Jev read buy at 0.99; the quoted words name the ale and the stew.
     test "an order said in quotes names its goods and acts (#831)" do
@@ -119,6 +117,8 @@ defmodule TalesForge.Game.ClarifyTest do
                :act
     end
 
+    # Live Jev's read of Gentry's v353 Tin Valley T14 (`TalesForge.JevLive`):
+    # buy 0.64 or speak 0.36, no target, in the clarify band.
     test "the band's clarify lists the readings" do
       turn = {"tin_valley", 14}
       reading = Map.merge(buy_reading(%{}, nil), TalesForge.JevLive.reading(turn))
