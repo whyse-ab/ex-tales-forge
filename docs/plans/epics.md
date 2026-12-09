@@ -148,6 +148,21 @@ flowchart LR
 - First slice: keep the invariant tests already on main, including the clarify-clock and front-clock tests.
 - Done check: invariant tests green in CI.
 
+**G6 Experienced time**
+- Origin: Fredrik's idea from 2026-12-09, that experienced time grows with memories.
+- Goal: a turn's game time comes from how much the player character took in, not from the type of action.
+- Rule:
+  - Game time = active wall time × intensity. With little happening, intensity is 1, so about 15 real minutes equals 1 tick. With many intense conversations, intensity rises toward 3, so 15 real minutes becomes about 45 game minutes, or 3 ticks.
+  - Intensity is a function of memory accumulation, as a rate: `intensity = min(3, 1 + k × new memories / active minutes)`. k is the one tuning knob.
+  - Count only the player character's memories, since it is his experienced time. NPC memories of the same scene would count it twice. Count memory records with their weight, not text length, so time does not follow how talkative the memory writer is.
+  - Away from the keyboard: active time stops after a few minutes with no input, and the world waits.
+  - Actions with their own duration, such as travel and sleep, keep a fixed cost. Intensity applies only to talking and looking.
+  - Refused and clarify turns still cost 0 time. That rule takes priority.
+  - Front and plot clocks follow game time and need no rule of their own.
+  - Shape: a pure function that takes active time and the turn's new memories and returns ticks.
+- First slice: run it offline over the `gentry_v353` replay and Fredrik's Gorim game, and check that the result looks plausible (a long conversation comes to about an hour, a greeting to about a minute) before any change in play.
+- Done check: the replay curve has been reviewed with Fredrik, and k has been chosen.
+
 ### UI (last)
 
 **U1 Polish as needed**
