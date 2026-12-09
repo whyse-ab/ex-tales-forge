@@ -7,8 +7,8 @@ defmodule TalesForge.Game.FirstMeeting do
   not hold the character's name, the NPC does not know them. The step reads
   only the memory that the server has:
 
-    * the NPC's memories (`runtime_state["memories"]`, written from the GM's
-      `npc_memory_updates` and from fronts) that name the character (full or
+    * the NPC's memories (`runtime_state["memories"]`, written by the
+      engine, for example from fronts) that name the character (full or
       first name) or have a `"who"`. Secret memories and "Overheard ..."
       memories (in old sessions only) do not count: to hear
       someone in the room is not to meet them. With no character name, any

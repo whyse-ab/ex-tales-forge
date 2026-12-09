@@ -180,7 +180,6 @@ defmodule TalesForge.Game.Turn.Store do
     |> insert_events(store)
     |> Fronts.persist_tick_multi(session.id, ctx.sim)
     |> Agency.persist_tick_multi(session.id, ctx.sim)
-    |> npc_gm_updates(store)
     |> Store.write_multi(Map.get_lazy(ctx, :cast, fn -> Store.cast(session.id) end))
     |> traders(session.id, Map.get(ctx, :traders, []))
     |> Store.end_scene_multi(GameCharacter.MemoryLog.scene_end(ctx.events))
@@ -209,19 +208,6 @@ defmodule TalesForge.Game.Turn.Store do
   defp traders(multi, session_id, traders) do
     Ecto.Multi.run(multi, :traders, fn _repo, _changes ->
       {:ok, Roster.put_inventories(session_id, traders)}
-    end)
-  end
-
-  # The GM's NPC memory updates, onto the NPC rows (and their memory rows).
-  defp npc_gm_updates(multi, %__MODULE__{session: session, world: world, ctx: ctx}) do
-    Ecto.Multi.run(multi, :npc_gm_updates, fn _repo, _ ->
-      at = %Roster.Note{
-        session_id: session.id,
-        tick: Map.get(world, "world_tick"),
-        about: GameCharacter.MemoryLog.scene_about(world)
-      }
-
-      {:ok, Roster.apply_gm_updates(at, ctx.gm_result)}
     end)
   end
 

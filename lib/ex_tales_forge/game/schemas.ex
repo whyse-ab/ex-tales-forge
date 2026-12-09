@@ -287,31 +287,15 @@ defmodule TalesForge.Game.Schemas do
 
   defmodule GMStructuredResponse do
     @moduledoc """
-    A decoded GM reply: the narrative plus bookkeeping (NPC memory updates, context summary), capped when parsed.
+    A decoded GM reply: the narrative. The GM writes prose only (decision
+    0009); the reply sets no state. `raw` keeps the whole reply for reports.
     """
-
-    # Hard caps on the GM's bookkeeping, enforced here rather than with
-    # maxLength / maxItems in the narration schema (those turn off xAI prompt
-    # caching; see TalesForge.LLM.narration_schema/0). gm_system.txt asks for
-    # less, so the caps only bite on a runaway reply.
-    @context_summary_max_chars 300
-    @npc_memory_max_items 3
-    @npc_memory_max_chars 160
-
-    def caps,
-      do: %{
-        context_summary: @context_summary_max_chars,
-        npc_memory_items: @npc_memory_max_items,
-        npc_memory_summary: @npc_memory_max_chars
-      }
 
     @type t :: %__MODULE__{}
 
     defstruct [
       :narrative,
       mechanical_resolution: %MechanicalResolution{},
-      npc_memory_updates: [],
-      context_summary: nil,
       raw: %{}
     ]
 
@@ -322,25 +306,9 @@ defmodule TalesForge.Game.Schemas do
           map
           |> Map.get("mechanical_resolution", %{})
           |> MechanicalResolution.decode(),
-        npc_memory_updates: memories(Map.get(map, "npc_memory_updates")),
-        context_summary: cap(Map.get(map, "context_summary"), @context_summary_max_chars),
         raw: map
       }
     end
-
-    defp memories(list) when is_list(list) do
-      list
-      |> Enum.take(@npc_memory_max_items)
-      |> Enum.map(fn
-        %{"summary" => summary} = m -> %{m | "summary" => cap(summary, @npc_memory_max_chars)}
-        other -> other
-      end)
-    end
-
-    defp memories(_), do: []
-
-    defp cap(text, max) when is_binary(text), do: String.slice(text, 0, max)
-    defp cap(other, _max), do: other
   end
 
   defmodule HandlerResult do

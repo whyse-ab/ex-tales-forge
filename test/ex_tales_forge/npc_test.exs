@@ -2,8 +2,6 @@ defmodule TalesForge.NPCTest do
   use TalesForge.DataCase, async: false
   alias TalesForge.GameCharacter.Rows
 
-  alias TalesForge.Game.Schemas.GMStructuredResponse
-  alias TalesForge.Game.WorldClock
   alias TalesForge.GameCharacter.Roster
   alias TalesForge.GameSessions
   alias TalesForge.Repo
@@ -29,26 +27,6 @@ defmodule TalesForge.NPCTest do
     henrik = Rows.get(session.id, "worried_merchant")
     assert henrik.personality["name"] == "Henrik Bale"
     assert henrik.runtime_state["location_id"] == "crossroads_square"
-  end
-
-  test "apply_gm_updates appends npc memory" do
-    assert {:ok, session} = GameSessions.create_session(%{name: "NPC Memory"})
-
-    gm_result = %GMStructuredResponse{
-      narrative: "",
-      npc_memory_updates: [
-        %{"npc_id" => "marta_kellen", "summary" => "Player asked about chalk marks."}
-      ]
-    }
-
-    at = %Roster.Note{session_id: session.id, tick: WorldClock.default_start_tick()}
-    :ok = Roster.apply_gm_updates(at, gm_result)
-
-    inst = Rows.get(session.id, "marta_kellen")
-    [memory | _] = Map.get(inst.runtime_state, "memories", [])
-
-    assert memory["summary"] =~ "chalk marks"
-    assert memory["tick"] == WorldClock.default_start_tick()
   end
 
   test "sync_present_npcs only lists NPCs at current location" do

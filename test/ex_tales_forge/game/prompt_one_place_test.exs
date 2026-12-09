@@ -3,7 +3,7 @@ defmodule TalesForge.Game.PromptOnePlaceTest do
   Decision 0009: one place per fact in a prompt. On turn 3 the GM prompt has
   the current line, the opening text, the place, who is present and each NPC
   memory one time, and no list of the people elsewhere. A memory that the GM
-  wrote on an earlier turn is in the prompt one time. An earlier turn with
+  reply offers is not in the prompt: the GM writes no state. An earlier turn with
   the same words as the current line keeps its outcome.
   """
   use TalesForge.DataCase, async: false
@@ -30,10 +30,8 @@ defmodule TalesForge.Game.PromptOnePlaceTest do
       :gm, user, system ->
         send(test_pid, {:gm_prompt, "--- system ---\n#{system}\n--- user ---\n#{user}"})
 
-        # The GM writes its memory once: on the first turn, before it can recall it.
-        updates =
-          if user =~ @gm_memory, do: [], else: [%{"npc_id" => "innkeep", "summary" => @gm_memory}]
-
+        # An old-style reply: the GM offers a memory, and the engine ignores it.
+        updates = [%{"npc_id" => "innkeep", "summary" => @gm_memory}]
         %{"narrative" => "The innkeeper nods.", "npc_memory_updates" => updates}
 
       :scene, _user, _system ->
@@ -61,7 +59,7 @@ defmodule TalesForge.Game.PromptOnePlaceTest do
     assert count(prompt, "Present: ") == 1
     assert count(prompt, "Brenna Holt (innkeep)") == 1
     assert count(prompt, @memory) == 1
-    assert count(prompt, @gm_memory) == 1
+    assert count(prompt, @gm_memory) == 0
     refute prompt =~ "Elsewhere"
     refute prompt =~ "Present NPCs:"
     refute prompt =~ "Current location:"
