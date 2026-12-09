@@ -304,6 +304,7 @@ defmodule TalesForge.Game.Clarify do
 
   # A buy with no item, no options and no item target, whose words name
   # nothing in the seller's stock: `{seller_id, priced_stock}`, else nil.
+  # A quoted order names its goods (`Inventory.item_named/2`).
   defp unnamed_buy(%Input{reading: reading, context: context, words: words} = input) do
     params = primary_params(reading)
     target = reading[:target]

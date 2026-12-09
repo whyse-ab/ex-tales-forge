@@ -5,7 +5,8 @@ defmodule TalesForge.Game.Bundle do
   (`TalesForge.Game.Offer`).
 
   The game finds the items only by the names (or last name words) of the stock
-  of one present trader in the player's words, outside quotes, and logs each
+  of one present trader in the player's words, outside quotes (quoted words
+  when those name none, `TalesForge.Game.Quoted.reader/2`), and logs each
   match. A last word that two items share names none of them. Once one item is
   named, any other word of a name that only one item has names that item too.
   Two matches or more make a bundle; one match is the single-item buy.
@@ -35,8 +36,9 @@ defmodule TalesForge.Game.Bundle do
 
   def asked?(text, stock) when is_binary(text) do
     sentences = Regex.split(~r/(?<=[.!?;])\s+/, String.trim(text), trim: true)
-    whole = text |> Quoted.strip() |> items_named(stock)
-    named = Enum.filter(sentences, &names_one?(Quoted.strip(&1), whole, stock))
+    read = Quoted.reader(text, &(items_named(&1, stock) != []))
+    whole = text |> read.() |> items_named(stock)
+    named = Enum.filter(sentences, &names_one?(read.(&1), whole, stock))
     asking = if named == [], do: sentences, else: named
     asking != [] and Enum.all?(asking, &String.ends_with?(&1, "?"))
   end
@@ -55,12 +57,13 @@ defmodule TalesForge.Game.Bundle do
 
   def named(%SingleAction{} = action, traders, text) do
     stocks = Map.new(traders, fn {id, trader} -> {id, listed(trader)} end)
+    words = Quoted.reader(text, &names_any?(&1, stocks)).(text)
 
-    case sellers(stocks, seller(action), Quoted.strip(text)) do
+    case sellers(stocks, seller(action), words) do
       [{npc_id, ids}] ->
-        ids = bought(Quoted.strip(text), ids, stocks[npc_id])
+        ids = bought(words, ids, stocks[npc_id])
         Logger.info("buy names #{Enum.join(ids, ", ")} of #{npc_id} in #{inspect(text)}")
-        %{action | parameters: choose(action.parameters || %{}, {npc_id, ids}, text)}
+        %{action | parameters: choose(action.parameters || %{}, {npc_id, ids}, words)}
 
       _ ->
         nil
@@ -170,6 +173,9 @@ defmodule TalesForge.Game.Bundle do
   defp seller(%SingleAction{target: target, parameters: params}),
     do: to_string(Map.get(params || %{}, "npc_id") || target)
 
+  defp names_any?(words, stocks),
+    do: Enum.any?(stocks, fn {_id, stock} -> items_named(words, stock) != [] end)
+
   # The traders with two items or more named: the named seller's, else all.
   defp sellers(stocks, named, words) do
     stocks = if Map.has_key?(stocks, named), do: Map.take(stocks, [named]), else: stocks
@@ -202,8 +208,8 @@ defmodule TalesForge.Game.Bundle do
   defp choose(params, {npc_id, [id]}, _text),
     do: params |> Map.drop(@own) |> Map.merge(%{"npc_id" => npc_id, "item_id" => id})
 
-  defp choose(params, {npc_id, ids}, text) do
-    either? = Regex.match?(~r/\bor\b/, text |> Quoted.strip() |> String.downcase())
+  defp choose(params, {npc_id, ids}, words) do
+    either? = Regex.match?(~r/\bor\b/, String.downcase(words))
     key = if either?, do: "options", else: "items"
     params |> Map.drop(@own) |> Map.merge(%{"npc_id" => npc_id, key => ids})
   end

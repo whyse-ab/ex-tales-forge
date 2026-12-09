@@ -131,11 +131,13 @@ defmodule TalesForge.Game.Inventory do
   @doc """
   The id of the item of `stock` that the words `text` name (its id, its
   name, or the last word of its name: "an ale" names Mug of Ale), or nil.
+  Quoted words name an item when the words outside the quotes name none
+  (`Quoted.reader/2`).
   """
   @spec item_named(String.t() | nil, [map()]) :: String.t() | nil
   def item_named(text, stock) do
-    text = Quoted.strip(text)
-    resolve_item_id(text, stock) || Bundle.single(text, stock)
+    find = &(resolve_item_id(&1, stock) || Bundle.single(&1, stock))
+    find.(Quoted.reader(text, find).(text))
   end
 
   defp seller_stock(traders, npc_id) do
