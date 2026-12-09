@@ -44,14 +44,15 @@ defmodule TalesForgeWeb.AdminLive.TurnLive.Show do
     full = params["view"] == "full"
 
     {:noreply,
-     socket
-     |> assign(:page_title, "Turn #{n}")
-     |> assign(:number, n)
-     |> assign(:at, number)
-     |> assign(:last, TurnView.last_number(session))
-     |> assign(:full, full)
-     |> assign(:view, view)
-     |> assign(:diffs, Changes.diffs(view, previous, full))}
+     assign(socket,
+       page_title: "Turn #{n}",
+       number: n,
+       at: number,
+       last: TurnView.last_number(session),
+       full: full,
+       view: view,
+       diffs: Changes.diffs(view, previous, full)
+     )}
   end
 
   defp parse_number(n) do
@@ -233,7 +234,7 @@ defmodule TalesForgeWeb.AdminLive.TurnLive.Show do
   defp player_text(assigns) do
     ~H"""
     <.section_card id="turn-player-text" title="Player text">
-      <.changes diff={@diff}>
+      <.changes diff={@diff} label="Player text">
         <pre class="whitespace-pre-wrap rounded bg-[var(--paper-bg)] p-3 text-sm">{@turn.player_action}</pre>
       </.changes>
     </.section_card>
@@ -246,7 +247,7 @@ defmodule TalesForgeWeb.AdminLive.TurnLive.Show do
   defp jev_read(assigns) do
     ~H"""
     <.section_card id="turn-jev-read" title="Jev read">
-      <.changes diff={@diff}>
+      <.changes diff={@diff} label="Jev read">
         <.missing :if={is_nil(@intent)} text="Missing: no Jev read is stored for this turn." />
         <dl :if={@intent} class="grid gap-x-4 gap-y-1 text-sm sm:grid-cols-[8rem_minmax(0,1fr)]">
           <.field label="Band" value={@intent["band"]} />
@@ -270,7 +271,7 @@ defmodule TalesForgeWeb.AdminLive.TurnLive.Show do
 
     ~H"""
     <.section_card id="turn-roll" title="Roll and mechanical resolution">
-      <.changes diff={@diff}>
+      <.changes diff={@diff} label="Roll">
         <p :if={@line} class="text-sm">{@line}</p>
         <pre
           :if={@turn.mechanical_resolution not in [nil, %{}]}
@@ -292,7 +293,7 @@ defmodule TalesForgeWeb.AdminLive.TurnLive.Show do
   defp what_moved(assigns) do
     ~H"""
     <.section_card id="turn-what-moved" title="What moved">
-      <.changes diff={@diff}>
+      <.changes diff={@diff} label="What moved">
         <.missing :if={is_nil(@outcome)} text="Missing: no outcome record is stored for this turn." />
         <div :if={@outcome} class="space-y-2 text-sm">
           <p :if={@outcome.by_tick}><.by_tick /></p>
@@ -324,7 +325,7 @@ defmodule TalesForgeWeb.AdminLive.TurnLive.Show do
   defp rules_fired(assigns) do
     ~H"""
     <.section_card id="turn-rules-fired" title="Rules fired">
-      <.changes diff={@diff}>
+      <.changes diff={@diff} label="Rules fired">
         <p :if={@rules == []} class="text-sm text-[var(--paper-muted)]">
           No premise or prose finding is stored for this turn.
         </p>
@@ -347,7 +348,7 @@ defmodule TalesForgeWeb.AdminLive.TurnLive.Show do
   defp purses(assigns) do
     ~H"""
     <.section_card id="turn-npc-purses" title="NPC purses after the turn">
-      <.changes diff={@diff}>
+      <.changes diff={@diff} label="NPC purses">
         <.missing
           :if={is_nil(@purses)}
           text="Missing: no turn record is stored for this turn (turns before A1b have none)."
@@ -382,7 +383,7 @@ defmodule TalesForgeWeb.AdminLive.TurnLive.Show do
   defp place_and_present(assigns) do
     ~H"""
     <.section_card id="turn-place" title="Place and characters present">
-      <.changes diff={@diff}>
+      <.changes diff={@diff} label="Place">
         <.missing
           :if={is_nil(@place)}
           text="Missing: the place of this turn is not stored (it comes from the outcome record)."
@@ -449,7 +450,7 @@ defmodule TalesForgeWeb.AdminLive.TurnLive.Show do
           Copy full prompt
         </button>
         <span id="copy-gm-prompt-status" role="status" class="ml-2 text-sm text-[var(--paper-muted)]"></span>
-        <.changes diff={@diff}>
+        <.changes diff={@diff} label="Prompt">
           <pre
             id="gm-prompt-text"
             class="max-h-[70vh] overflow-auto whitespace-pre-wrap rounded bg-[var(--paper-bg)] p-3 text-xs"
@@ -489,7 +490,7 @@ defmodule TalesForgeWeb.AdminLive.TurnLive.Show do
 
     ~H"""
     <.section_card id="turn-gm-reply" title="GM reply">
-      <.changes diff={@diff}>
+      <.changes diff={@diff} label="GM reply">
         <h4 class="font-semibold text-sm">Narrative</h4>
         <pre
           :if={@turn.narrative not in [nil, ""]}

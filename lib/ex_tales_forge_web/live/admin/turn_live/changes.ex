@@ -9,6 +9,7 @@ defmodule TalesForgeWeb.AdminLive.TurnLive.Changes do
 
   alias TalesForge.Admin
   alias TalesForge.Admin.{TurnDiff, TurnView}
+  alias TalesForge.Admin.TurnDiff.Hunks
 
   @sections ~w(turn-player-text turn-jev-read turn-roll turn-what-moved turn-rules-fired
                 turn-npc-purses turn-place turn-gm-prompt turn-gm-reply)
@@ -52,21 +53,40 @@ defmodule TalesForgeWeb.AdminLive.TurnLive.Changes do
   # --- changes from the previous turn -------------------------------------------
 
   attr :diff, :any, default: nil
+  attr :label, :string, required: true
   slot :inner_block, required: true
 
   @doc """
   The diff of a section, or its plain content with a note when the previous
-  turn gives nothing to compare with.
+  turn gives nothing to compare with. The diff shows only the hunks, like
+  `git diff`. Each run of hidden equal lines is one `<details>` row that opens
+  in place in the browser. A section with no change is one line.
   """
   @spec changes(map()) :: Phoenix.LiveView.Rendered.t()
   def changes(%{diff: {:diff, lines}} = assigns) do
-    assigns = assign(assigns, :lines, lines)
+    assigns = assign(assigns, :hunks, Hunks.build(lines))
 
     ~H"""
-    <pre
+    <p :if={@hunks == :unchanged} data-diff-unchanged class="text-xs text-[var(--paper-muted)]">
+      {@label}: unchanged
+    </p>
+    <div
+      :if={@hunks != :unchanged}
       data-diff
-      class="max-h-[70vh] overflow-auto whitespace-pre-wrap rounded bg-[var(--paper-bg)] p-3 text-xs"
-    ><span :for={{op, line} <- @lines} data-diff-line={op} class={["block", line_class(op)]}>{marker(op)} {line}</span></pre>
+      class="max-h-[70vh] overflow-auto rounded bg-[var(--paper-bg)] p-3 font-mono text-xs"
+    >
+      <%= for {kind, chunk} <- @hunks do %>
+        <div :if={kind == :hunk} data-diff-hunk>
+          <.diff_line :for={{op, text} <- chunk} op={op} text={text} />
+        </div>
+        <details :if={kind == :hidden} data-diff-hidden>
+          <summary class="cursor-pointer text-[var(--paper-muted)]">
+            … {length(chunk)} unchanged {if length(chunk) == 1, do: "line", else: "lines"}
+          </summary>
+          <.diff_line :for={{op, text} <- chunk} op={op} text={text} />
+        </details>
+      <% end %>
+    </div>
     """
   end
 
@@ -76,6 +96,15 @@ defmodule TalesForgeWeb.AdminLive.TurnLive.Changes do
     ~H"""
     <p :if={@note} data-diff-note class="text-xs text-[var(--paper-muted)]">{@note}</p>
     {render_slot(@inner_block)}
+    """
+  end
+
+  attr :op, :atom, required: true
+  attr :text, :string, required: true
+
+  defp diff_line(assigns) do
+    ~H"""
+    <span data-diff-line={@op} class={["block whitespace-pre-wrap", line_class(@op)]}>{marker(@op)} {@text}</span>
     """
   end
 
