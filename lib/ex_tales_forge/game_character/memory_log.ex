@@ -51,6 +51,8 @@ defmodule TalesForge.GameCharacter.MemoryLog do
   ]
   @recall_cap 5
   @scene_cap 20
+  # Not what happened in the scene: the clock tick and the server's record of the turn.
+  @not_remembered ["time.passed", "turn.outcome"]
 
   @doc "Interests from OCEAN (a map or struct), role and concerns, deduplicated."
   @spec default_interests(map() | struct() | nil, String.t() | nil, list()) :: [String.t()]
@@ -154,7 +156,8 @@ defmodule TalesForge.GameCharacter.MemoryLog do
   Moves the working memory of the scene at `location` to short-term for
   `actor` (the character who acted this turn, wherever it is now) and every
   character at that place: one row per shared event there (not
-  `time.passed`) that the character has no row for yet. The actor remembers
+  `time.passed` and `turn.outcome`, the server's own record of the turn) that
+  the character has no row for yet. The actor remembers
   what it was aware of (`player_aware`); the others remember every event.
   Returns `:ok`.
   """
@@ -173,7 +176,7 @@ defmodule TalesForge.GameCharacter.MemoryLog do
   defp scene_events(session_id, location) do
     SessionEvent
     |> where([e], e.game_session_id == ^session_id and e.location_id == ^location)
-    |> where([e], e.kind != "time.passed")
+    |> where([e], e.kind not in @not_remembered)
     |> order_by([e], desc: e.tick, desc: e.inserted_at)
     |> limit(@scene_cap)
     |> Repo.all()

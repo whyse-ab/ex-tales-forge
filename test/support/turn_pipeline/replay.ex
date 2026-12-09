@@ -17,7 +17,7 @@ defmodule TalesForge.TurnPipeline.Replay do
     * The post-check runs only when `TalesForge.Game.ProseCheck` exists
       (turn pipeline PR 3). Before that, `post_check` and `mismatch_kinds`
       are not checked.
-    * `TURN_OUTCOME_RECORD` is always on, because the harness reads the
+    * `TURN_OUTCOME_IN_PROMPT` is always on, because the harness reads the
       outcome record. The other flags follow `pending_on` (spec item 9).
     * `coins_after` compares the coin total in copper, not the split into
       copper, silver and gold.
@@ -47,7 +47,7 @@ defmodule TalesForge.TurnPipeline.Replay do
   @worlds %{"1e9114ed" => "tin_valley", "8eab5ea0" => "crossroads_ledger"}
 
   @flags %{
-    "outcome_record" => "TURN_OUTCOME_RECORD",
+    "outcome_record" => "TURN_OUTCOME_IN_PROMPT",
     "state_from_mechanics" => "TURN_STATE_FROM_MECHANICS",
     "npc_memory" => ["NPC_DIALOGUE_MEMORY", "NPC_REACTIONS"],
     "history_strip" => "HISTORY_STRIP_INJECTION"
@@ -62,8 +62,8 @@ defmodule TalesForge.TurnPipeline.Replay do
     usage: %{input_tokens: 400}
   ]
 
-  # TURN_OUTCOME_RECORD is always on: the record is what the harness reads.
-  @base_env %{"TURN_OUTCOME_RECORD" => "on"}
+  # TURN_OUTCOME_IN_PROMPT is always on: the record is what the harness reads.
+  @base_env %{"TURN_OUTCOME_IN_PROMPT" => "on"}
 
   @default_prose "The table waits."
 
@@ -291,7 +291,7 @@ defmodule TalesForge.TurnPipeline.Replay do
         inventory_lacks_checks(expect["inventory_lacks"], turn) ++
         post_checks(expect, record, turn)
     else
-      ["no turn.outcome event (is TURN_OUTCOME_RECORD on?)"]
+      ["no turn.outcome event (is TURN_OUTCOME_IN_PROMPT on?)"]
     end
   end
 

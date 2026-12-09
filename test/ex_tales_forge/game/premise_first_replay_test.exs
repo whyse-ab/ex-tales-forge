@@ -2,7 +2,7 @@ defmodule TalesForge.Game.PremiseFirstReplayTest do
   @moduledoc """
   Replay fixtures for turn pipeline PR 2, premise first (ex-tales-forge
   `docs/design-turn-pipeline.md` §8 and §9). With the premise check first and
-  `TURN_OUTCOME_RECORD=on`, the premise check runs before the mechanics and the
+  `TURN_OUTCOME_IN_PROMPT=on`, the premise check runs before the mechanics and the
   NPCs. A claim that the state contradicts blocks the action. The blocked
   action books nothing and costs no game time (§11, decision 1).
 
@@ -23,7 +23,7 @@ defmodule TalesForge.Game.PremiseFirstReplayTest do
   alias TalesForge.Schemas.{AICall, GameSession, SessionEvent}
 
   @fixtures Path.expand("../../fixtures/turn_replay", __DIR__)
-  @env ~w(TURN_OUTCOME_RECORD)
+  @env ~w(TURN_OUTCOME_IN_PROMPT)
 
   setup do
     saved = Map.new(@env, &{&1, System.get_env(&1)})
@@ -49,7 +49,7 @@ defmodule TalesForge.Game.PremiseFirstReplayTest do
         :default
     end)
 
-    System.put_env("TURN_OUTCOME_RECORD", "on")
+    System.put_env("TURN_OUTCOME_IN_PROMPT", "on")
     :ok
   end
 

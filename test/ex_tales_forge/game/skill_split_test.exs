@@ -16,7 +16,7 @@ defmodule TalesForge.Game.SkillSplitTest do
   doctest SkillSplit
 
   @off %{
-    turn_outcome_record: false,
+    turn_outcome_in_prompt: false,
     npc_dialogue_memory: false,
     npc_reactions: false,
     world_agents: false,

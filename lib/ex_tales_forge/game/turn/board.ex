@@ -18,9 +18,9 @@ defmodule TalesForge.Game.Turn.Board do
   prompt (`TalesForge.Game.Context.rest_growth_section/1`) so the GM can
   narrate the character waking surer of them.
 
-  `TURN_OUTCOME_RECORD=on`: the board step writes an outcome record
-  (`TalesForge.Game.OutcomeRecord`). The record goes to the per-turn GM
-  prompt and to the turn as a `turn.outcome` event.
+  The board step writes an outcome record (`TalesForge.Game.OutcomeRecord`).
+  The record goes to the turn as a `turn.outcome` event. With
+  `TURN_OUTCOME_IN_PROMPT=on` it also goes to the per-turn GM prompt.
   """
 
   require Logger

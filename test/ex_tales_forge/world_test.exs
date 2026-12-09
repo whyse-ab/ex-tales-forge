@@ -338,6 +338,14 @@ defmodule TalesForge.WorldTest do
     assert %{"innkeep" => [%{"kind" => "promise", "text" => "Hold the back room until dusk"}]} =
              World.stored_facts(session.id)
 
+    # The extract job carries the turn number, and the stored event keeps it.
+    assert [1] =
+             Repo.all(
+               from e in SessionEvent,
+                 where: e.game_session_id == ^session.id and e.kind == "world_fact",
+                 select: e.turn_number
+             )
+
     calls =
       Repo.all(
         from c in AICall,

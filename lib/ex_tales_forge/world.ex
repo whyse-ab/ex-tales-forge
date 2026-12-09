@@ -348,7 +348,10 @@ defmodule TalesForge.World do
     end
   end
 
-  @doc "Persists accepted facts as `world_fact` session events (never shown to the player)."
+  @doc """
+  Persists accepted facts as `world_fact` session events (never shown to the player).
+  Each event gets the turn number that the extract job gave the fact (`"turn"`).
+  """
   @spec store_facts(String.t(), [accepted()], integer() | nil) :: :ok
   def store_facts(_session_id, [], _tick), do: :ok
 
@@ -361,6 +364,7 @@ defmodule TalesForge.World do
         actor: "world",
         player_aware: false,
         tick: tick || 0,
+        turn_number: fact["turn"],
         payload: %{"entity_id" => id, "fact" => fact}
       })
       |> Repo.insert!()

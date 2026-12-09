@@ -1,11 +1,13 @@
 defmodule TalesForge.Game.Turn.Store do
   @moduledoc """
   The persist step of a turn (the effect at the end of the pipeline): one
-  Multi with the session, the turn row, its events, the GM reasoning, the
+  Multi with the session, the turn row, its events (each with the turn
+  number), the GM reasoning, the
   fronts and NPC ticks, the work-log push, the GM's NPC updates, the
-  characters (`TalesForge.GameCharacter.Store.write_multi/2`) and the NPC Intentions
+  characters (`TalesForge.GameCharacter.Store.write_multi/2`), the NPC Intentions
   of the turn (`TalesForge.GameCharacter.Signals.intentions/1`, applied by
-  `TalesForge.Game.Turn.Intentions.apply_all/2`); then character memory
+  `TalesForge.Game.Turn.Intentions.apply_all/2`) and the turn record (the GM
+  prompt and the purses, `TalesForge.TurnRecords`); then character memory
   and the thought. The NPC initiatives go back in the payload
   (`:npc_initiatives`), and `TalesForge.World.Instance` broadcasts them
   once the turn has committed.
@@ -15,7 +17,8 @@ defmodule TalesForge.Game.Turn.Store do
   A `%Store{}` is one write: the session before the turn, the world after
   it, the turn number, the raw action and `ctx` (`:handler`,
   `:mechanical`, `:gm_result`, `:events`, `:sim`, `:founder`,
-  `:intention`, the acting character's `TalesForge.Intention`, `:traders`,
+  `:intention`, the acting character's `TalesForge.Intention`, `:gm_prompt`,
+  the messages the GM got (`[]` when none), `:traders`,
   the NPCs a buy or a sale changed, and `:cast`, the session's GM
   characters after the turn,
   `TalesForge.Game.Cast`; without it the store loads the cast). The cast
@@ -41,6 +44,7 @@ defmodule TalesForge.Game.Turn.Store do
   alias TalesForge.Repo
   alias TalesForge.Schemas.{GameSession, SessionEvent}
   alias TalesForge.Schemas.Turn, as: TurnRow
+  alias TalesForge.TurnRecords
   alias TalesForge.Workers.PushWorkLogTurn
 
   @enforce_keys [:session, :world, :number, :raw_action, :ctx]
@@ -79,7 +83,7 @@ defmodule TalesForge.Game.Turn.Store do
       session_id: session.id,
       turn_number: turn.turn_number,
       actor: ctx.intention.character_id,
-      events: Map.get(ctx, :events, []),
+      events: ctx.events,
       world: world
     }
   end
@@ -173,7 +177,7 @@ defmodule TalesForge.Game.Turn.Store do
   # What the turn did to the world: events, fronts, NPCs and characters.
   defp world_rows(multi, %__MODULE__{session: session, ctx: ctx} = store) do
     multi
-    |> insert_events(session.id, ctx.events)
+    |> insert_events(store)
     |> Fronts.persist_tick_multi(session.id, ctx.sim)
     |> Agency.persist_tick_multi(session.id, ctx.sim)
     |> npc_gm_updates(store)
@@ -181,6 +185,7 @@ defmodule TalesForge.Game.Turn.Store do
     |> traders(session.id, Map.get(ctx, :traders, []))
     |> Store.end_scene_multi(GameCharacter.MemoryLog.scene_end(ctx.events))
     |> npc_intentions(store)
+    |> TurnRecords.multi_upsert(store)
   end
 
   # The session's turn lock, held until the transaction ends: the backstop
@@ -225,24 +230,14 @@ defmodule TalesForge.Game.Turn.Store do
     })
   end
 
-  defp insert_events(multi, session_id, events) do
-    events
-    |> Enum.with_index()
-    |> Enum.reduce(multi, fn {ev, idx}, acc ->
-      Ecto.Multi.insert(acc, {:event, idx}, event_changeset(session_id, ev))
-    end)
-  end
+  # Each event of the turn, with the number of the turn that wrote it.
+  defp insert_events(multi, %__MODULE__{session: session, number: number, ctx: ctx}) do
+    ids = %{"game_session_id" => session.id, "turn_number" => number}
 
-  defp event_changeset(session_id, ev) do
-    SessionEvent.changeset(%SessionEvent{}, %{
-      game_session_id: session_id,
-      kind: ev["kind"],
-      actor: ev["actor"],
-      player_aware: ev["player_aware"],
-      tick: ev["tick"],
-      location_id: ev["location_id"],
-      payload: ev["payload"] || %{}
-    })
+    Enum.reduce(ctx.events, multi, fn ev, acc ->
+      changeset = SessionEvent.changeset(%SessionEvent{}, Map.merge(ev, ids))
+      Ecto.Multi.insert(acc, {:event, make_ref()}, changeset)
+    end)
   end
 
   # A founder's turn queues one work-log push to Workflow in the turn
@@ -254,13 +249,9 @@ defmodule TalesForge.Game.Turn.Store do
   defp push_work_log(multi, _founder), do: multi
 
   defp session_attrs(world_state) do
-    attrs = %{world_state: world_state}
-
-    if Mechanics.dead?(world_state) do
-      Map.put(attrs, :status, "dead")
-    else
-      attrs
-    end
+    if Mechanics.dead?(world_state),
+      do: %{world_state: world_state, status: "dead"},
+      else: %{world_state: world_state}
   end
 
   @doc "The number of the session's next turn (1 for the first)."
@@ -270,10 +261,7 @@ defmodule TalesForge.Game.Turn.Store do
     |> where([t], t.game_session_id == ^session_id)
     |> select([t], max(t.turn_number))
     |> Repo.one()
-    |> case do
-      nil -> 1
-      n -> n + 1
-    end
+    |> then(&((&1 || 0) + 1))
   end
 
   # Board card 845b6b15, PR 3: the player character's thought, stored on the

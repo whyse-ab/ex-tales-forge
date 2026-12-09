@@ -15,7 +15,7 @@ defmodule TalesForge.Game.QaEad76238Test do
   @fixture "test/fixtures/qa/gentry_ead76238.json" |> File.read!() |> Jason.decode!()
 
   @flags %{
-    turn_outcome_record: true,
+    turn_outcome_in_prompt: true,
     turn_apply_outcomes: true,
     npc_dialogue_memory: false,
     npc_reactions: false,

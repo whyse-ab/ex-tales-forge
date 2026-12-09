@@ -37,7 +37,7 @@ defmodule TalesForge.Prompt.Ctx do
   @spec read_flags() :: %{atom() => boolean()}
   def read_flags do
     %{
-      turn_outcome_record: TalesForge.Config.turn_outcome_record?(),
+      turn_outcome_in_prompt: TalesForge.Config.turn_outcome_in_prompt?(),
       npc_dialogue_memory: TalesForge.Config.npc_dialogue_memory?(),
       npc_first_meeting: TalesForge.Config.npc_first_meeting?(),
       npc_reactions: TalesForge.Config.npc_reactions?(),
