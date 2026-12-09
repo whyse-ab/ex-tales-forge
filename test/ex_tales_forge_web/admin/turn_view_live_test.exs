@@ -154,7 +154,7 @@ defmodule TalesForgeWeb.AdminLive.TurnViewLiveTest do
     npc: npc
   } do
     recorded_turn(session, npc)
-    {:ok, view, html} = live(conn, "/admin/play/sessions/#{session.id}/turns/3")
+    {:ok, view, _html} = live(conn, "/admin/play/sessions/#{session.id}/turns/3")
 
     # app.css drops the admin width cap on a page that has this marker.
     assert has_element?(view, "#turn-view-full-width")
