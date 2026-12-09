@@ -67,12 +67,9 @@ defmodule TalesForge.Game.GorimClarifyReplayTest do
     end
   end
 
-  # Case's invariant: a clarify turn moves no clock, like a refused move. It
-  # fails today: the turn ends in `Turn.Board.apply_pause_or_train/2`, which
-  # moves the clock by `ActionHandler.tick_delta/1` (1) when no action ran
-  # (Gorim turn 1: tick 36 -> 37). Fixing it changes game time, which a player
-  # sees, so the fix is its own PR. Remove the tag with that fix.
-  @tag :pending
+  # Case's invariant: a clarify turn moves no clock, like a refused move. The
+  # turn's rules mark it no-action (`Turn.Mechanics.clarify_block/2`), so
+  # `ActionHandler.tick_delta/1` is 0.
   test "a clarify turn costs no game time" do
     fixture = @fixture |> File.read!() |> Jason.decode!()
 
@@ -87,6 +84,45 @@ defmodule TalesForge.Game.GorimClarifyReplayTest do
              "Gorim turn #{step["turn"]}: the clarify turn moved the clock"
     end
   end
+
+  # Case: the NPC really did speak, so the "talked to" signal stays on a
+  # clarify turn. Gorim turn 1 addresses Brenna Holt (`innkeep`).
+  test "Gorim turn 1: the clarify turn keeps the NPC talked-to signal" do
+    fixture = @fixture |> File.read!() |> Jason.decode!()
+    step = Enum.find(fixture["turns"], &(&1["turn"] == 1))
+    stub_gm(step["recorded_narrative"])
+    session = session(fixture, step["world"])
+
+    assert {:ok, _} = TurnProcessor.run(session.id, {step["text"], step["player_action"]})
+
+    assert Enum.any?(memories(session.id, "innkeep"), &spoke_to_me?/1),
+           "the innkeep has no 'Player spoke to me' memory"
+  end
+
+  # The same words as a plain `speak`, without the clarify marker, keep
+  # their 1 tick.
+  test "a plain speak turn without clarify still costs 1 tick" do
+    fixture = @fixture |> File.read!() |> Jason.decode!()
+    step = Enum.find(fixture["turns"], &(&1["turn"] == 1))
+    plain = Map.delete(step["player_action"], "clarify")
+    stub_gm(step["recorded_narrative"])
+    session = session(fixture, step["world"])
+    tick = GameSessions.get_session!(session.id).world_state["world_tick"]
+
+    assert {:ok, _} = TurnProcessor.run(session.id, {step["text"], plain})
+
+    assert GameSessions.get_session!(session.id).world_state["world_tick"] == tick + 1
+  end
+
+  defp memories(session_id, npc_id),
+    do:
+      session_id
+      |> TalesForge.GameCharacter.Rows.get(npc_id)
+      |> Map.fetch!(:runtime_state)
+      |> Map.get("memories", [])
+
+  defp spoke_to_me?(%{"summary" => "Player spoke to me:" <> _}), do: true
+  defp spoke_to_me?(_memory), do: false
 
   defp stub_gm(narrative) do
     test_pid = self()

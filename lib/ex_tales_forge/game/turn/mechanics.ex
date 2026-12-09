@@ -109,6 +109,7 @@ defmodule TalesForge.Game.Turn.Mechanics do
       |> lodging_rules(turn, played)
       |> injection_block(turn.injected)
       |> TurnSelfCheck.only_ask(turn)
+      |> clarify_block(player_action)
 
     # The attack needs a person in the scene. An unclear target blocks the
     # roll, and the turn asks the player.
@@ -301,6 +302,15 @@ defmodule TalesForge.Game.Turn.Mechanics do
       state_hints: %{"no_action" => true}
     }
   end
+
+  # An unclear turn (`TalesForge.Game.Clarify`) plays no action, so it costs
+  # no game time (`ActionHandler.tick_delta/1`). The handler name stays, so
+  # the NPC "talked to" signal (`GameCharacter.Signals`) still fires.
+  defp clarify_block(%HandlerResult{} = handler, %PlayerAction{clarify: %{}}) do
+    %{handler | state_hints: Map.put(handler.state_hints || %{}, "no_action", true)}
+  end
+
+  defp clarify_block(handler, _player_action), do: handler
 
   # Prototype, WORLD_AGENTS=on: the agents relevant to this turn and their facts.
   defp agents(turn, board) do
