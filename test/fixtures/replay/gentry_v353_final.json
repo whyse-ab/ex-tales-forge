@@ -158,23 +158,16 @@
         "elara_voss": 0.0
       },
       "runtime": {
-        "concern_wait_ticks": 0,
+        "concern_wait_ticks": 3,
         "current_concern": {
           "blocked_by": null,
           "focus": "doing what Rusk says",
-          "priority": 10,
+          "priority": 9,
           "since_tick": 36
         },
-        "initiative_emitted": false,
+        "initiative_emitted": true,
+        "initiative_emitted_at_tick": 45,
         "memories": [
-          {
-            "summary": "Overheard player: Meal.",
-            "tick": 41
-          },
-          {
-            "summary": "Overheard player: I order a meal.",
-            "tick": 41
-          },
           {
             "summary": "Overheard player: How much for an ale?",
             "tick": 42
@@ -590,23 +583,16 @@
         "elara_voss": 0.0
       },
       "runtime": {
-        "concern_wait_ticks": 0,
+        "concern_wait_ticks": 3,
         "current_concern": {
           "blocked_by": null,
           "focus": "squeezing the village before the Guild clears the cut and looks around",
-          "priority": 10,
+          "priority": 9,
           "since_tick": 36
         },
-        "initiative_emitted": false,
+        "initiative_emitted": true,
+        "initiative_emitted_at_tick": 45,
         "memories": [
-          {
-            "summary": "Overheard player: Meal.",
-            "tick": 41
-          },
-          {
-            "summary": "Overheard player: I order a meal.",
-            "tick": 41
-          },
           {
             "summary": "Overheard player: How much for an ale?",
             "tick": 42

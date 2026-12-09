@@ -68,7 +68,7 @@ defmodule TalesForge.Game.GorimClarifyReplayTest do
   end
 
   # Case's invariant: a clarify turn moves no clock, like a refused move. The
-  # turn's rules mark it no-action (`Turn.Mechanics.clarify_block/2`), so
+  # turn's rules mark it no-action (`ActionHandler.put_clarify_no_action/2`), so
   # `ActionHandler.tick_delta/1` is 0.
   test "a clarify turn costs no game time" do
     fixture = @fixture |> File.read!() |> Jason.decode!()
@@ -112,6 +112,92 @@ defmodule TalesForge.Game.GorimClarifyReplayTest do
     assert {:ok, _} = TurnProcessor.run(session.id, {step["text"], plain})
 
     assert GameSessions.get_session!(session.id).world_state["world_tick"] == tick + 1
+  end
+
+  # Front clocks (Case's card after #802): a zero-tick turn moves no front
+  # clock either. New Tin Valley sessions have the tinjacks front (the
+  # antagonist extension) and the miners' guild front.
+  test "Gorim turn 1: a clarify turn leaves the tinjacks and guild clocks unchanged" do
+    fixture = @fixture |> File.read!() |> Jason.decode!()
+    step = Enum.find(fixture["turns"], &(&1["turn"] == 1))
+    stub_gm(step["recorded_narrative"])
+    session = session(fixture, step["world"])
+    before = front_clocks(session.id)
+    assert %{trouble: 0, clear_orcs: 0} = before
+
+    assert {:ok, _} = TurnProcessor.run(session.id, {step["text"], step["player_action"]})
+
+    assert front_clocks(session.id) == before
+  end
+
+  test "a refused move leaves the tinjacks and guild clocks unchanged" do
+    fixture = @fixture |> File.read!() |> Jason.decode!()
+    session = session(fixture, %{})
+    before = front_clocks(session.id)
+    tick = GameSessions.get_session!(session.id).world_state["world_tick"]
+    text = "I walk to the dragon"
+
+    refused = %{
+      "overall_intent" => text,
+      "action" => %{
+        "action_type" => "move",
+        "target" => "dragon",
+        "parameters" => %{"no_move" => true, "no_place" => "dragon"}
+      },
+      "deferred_actions" => [],
+      "confidence" => 0.9
+    }
+
+    assert {:ok, _} = TurnProcessor.run(session.id, {text, refused})
+
+    assert GameSessions.get_session!(session.id).world_state["world_tick"] == tick
+    assert front_clocks(session.id) == before
+  end
+
+  test "Gorim turn 2, a buy, advances the tinjacks and guild clocks by 1" do
+    fixture = @fixture |> File.read!() |> Jason.decode!()
+    session = session(fixture, %{})
+
+    text =
+      "how about both the stew and the bread? I smile - my stomach says there is room for both"
+
+    buy = %{
+      "overall_intent" => text,
+      "action" => %{"action_type" => "buy", "target" => "innkeep", "parameters" => %{}},
+      "deferred_actions" => [],
+      "confidence" => 0.9
+    }
+
+    assert {:ok, _} = TurnProcessor.run(session.id, {text, buy})
+
+    assert front_clocks(session.id) == %{trouble: 1, clear_orcs: 1}
+  end
+
+  test "a wait advances the tinjacks and guild clocks by the ticks waited" do
+    fixture = @fixture |> File.read!() |> Jason.decode!()
+    session = session(fixture, %{})
+    text = "I wait for an hour"
+
+    wait = %{
+      "overall_intent" => text,
+      "action" => %{"action_type" => "wait", "target" => nil, "parameters" => %{"ticks" => 4}},
+      "deferred_actions" => [],
+      "confidence" => 0.9
+    }
+
+    assert {:ok, _} = TurnProcessor.run(session.id, {text, wait})
+
+    assert front_clocks(session.id) == %{trouble: 4, clear_orcs: 4}
+  end
+
+  defp front_clocks(session_id) do
+    clock = fn front_id, name ->
+      session_id
+      |> TalesForge.Fronts.get_instance(front_id)
+      |> get_in([Access.key(:runtime_state), "clocks", name, "value"])
+    end
+
+    %{trouble: clock.("tinjacks", "trouble"), clear_orcs: clock.("miners_guild", "clear_orcs")}
   end
 
   defp memories(session_id, npc_id),

@@ -117,11 +117,8 @@ defmodule TalesForge.Game.WorldSimCharacterizationTest do
             },
             runtime_state: %{
               "clocks" => %{
-                "doom" => %{"on_threshold" => "doom_hit", "threshold" => 10, "value" => 11}
+                "doom" => %{"on_threshold" => "doom_hit", "threshold" => 10, "value" => 9}
               },
-              "public_facts" => [
-                %{"id" => "doom_hit", "text" => "Doom is near", "visibility" => ["public"]}
-              ],
               "resources" => %{"coin" => 5}
             }
           }

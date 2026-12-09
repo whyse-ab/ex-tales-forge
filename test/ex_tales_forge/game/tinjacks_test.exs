@@ -86,6 +86,29 @@ defmodule TalesForge.Game.TinjacksTest do
   defp location(people, id),
     do: Enum.find(people, &(&1.npc_id == id)).runtime_state["location_id"]
 
+  describe "zero-tick turns and discrete events" do
+    defp clock(front, name), do: get_in(front.runtime_state, ["clocks", name, "value"])
+
+    test "a time.passed event with 0 ticks leaves the trouble clock unchanged" do
+      {f, _} = tick([front()], people(), [time_passed(0)])
+      assert clock(f, "trouble") == 0
+    end
+
+    test "a time.passed event with 1 tick advances the trouble clock by 1" do
+      {f, _} = tick([front()], people(), [time_passed(1)])
+      assert clock(f, "trouble") == 1
+    end
+
+    test "a discrete tinjacks.hurt event counts once, even with delta_ticks 0" do
+      hurt = %{"kind" => "tinjacks.hurt", "location_id" => "valley_inn", "payload" => %{}}
+      hurt_zero = put_in(hurt, ["payload", "delta_ticks"], 0)
+      {f, _} = tick([front()], people(), [hurt])
+      {f_zero, _} = tick([front()], people(), [hurt_zero])
+      assert clock(f, "beaten") == 1
+      assert clock(f_zero, "beaten") == 1
+    end
+  end
+
   describe "on world time" do
     test "a rumour from the start, then the break-in, then the toll at the inn, then the burning" do
       start = front()
