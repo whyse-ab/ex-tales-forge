@@ -10,9 +10,13 @@ defmodule TalesForge.Game.TradeReplayC1b90ed0Test do
     * Turn 2: Jev put the item in the target (`target: "stew_bowl"`). The
       engine books the stew at 5c on this first clear request.
 
-  The issue does not record the text of turns 3 and 4 in full, so the
-  replay stops after turn 2. `TalesForge.Game.ProseCheckTradeTest` covers
-  the turn 4 prose after a booked trade.
+    * Turn 3: the player asks the price. Jev read `buy` with
+      `target: "innkeep"` and no item. The engine quotes the stew and
+      moves nothing. Brenna's "Five copper for the stew" is a quote, not a
+      coin mismatch.
+    * Turn 4: the player pays ("Here is for the stew, ..."). Jev named no
+      item, the words name the stew, and the stew was paid on turn 2: the
+      engine refuses a second charge.
   """
   use TalesForge.DataCase, async: false
 
@@ -31,6 +35,14 @@ defmodule TalesForge.Game.TradeReplayC1b90ed0Test do
 
   @served_stew "Brenna takes your coins, lifts a shallow earthenware bowl " <>
                  "and sets the stew in front of you."
+
+  @quoted_price ~s("Five copper for the stew, love, and it's hot from the pot ) <>
+                  ~s(with good root vegetables and a bit of mutton.")
+
+  # Not the prose of the session: there the stew was not paid on turn 2, so
+  # turn 4 booked it. Here it is paid, and the GM is told nothing is owed.
+  @already_paid "Brenna waves the coins away. \"The stew was yours at the first asking, " <>
+                  "love, and it is paid.\" She wipes the bar and waits for your answer."
 
   @item %{
     "id" => "c1b90ed0",
@@ -68,6 +80,32 @@ defmodule TalesForge.Game.TradeReplayC1b90ed0Test do
             ]
           },
           "outcome" => %{"accepted" => ["buy"], "rejected" => [], "coins_delta_copper" => -5},
+          "post_check" => %{"mismatches" => 0}
+        }
+      },
+      %{
+        "text" => "thank you, how much for the stew?",
+        "gm_mock_prose" => @quoted_price,
+        "expect" => %{
+          "intent" => %{
+            "actions" => [%{"action" => "buy", "target" => "innkeep", "parameters" => %{}}]
+          },
+          "outcome" => %{"coins_delta_copper" => 0},
+          "post_check" => %{"mismatches" => 0}
+        }
+      },
+      %{
+        "text" => "Here is for the stew, and yes I am looking for some gainful employment",
+        "gm_mock_prose" => @already_paid,
+        "expect" => %{
+          "intent" => %{
+            "actions" => [%{"action" => "buy", "target" => "innkeep", "parameters" => %{}}]
+          },
+          "outcome" => %{
+            "accepted" => [],
+            "rejected" => [%{"action" => "buy", "reason" => "rejected"}],
+            "coins_delta_copper" => 0
+          },
           "post_check" => %{"mismatches" => 0}
         }
       }

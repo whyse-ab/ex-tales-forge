@@ -7,7 +7,8 @@ defmodule TalesForge.Game.ProseCheck do
   Six kinds of mismatch, with simple pattern rules:
 
     * `:coins` — the prose names a coin amount, and the record has no coin
-      change of that size;
+      change of that size. A price named with no verb that moves coins
+      ("Five copper for the stew") is a quote, not a mismatch;
     * `:paid` — the prose tells coins handed over or taken with no amount
       ("the coins you slide across", "sweeps up your coins"), and the
       record has no coin change. A price the trader names is not `:paid`,
@@ -30,6 +31,7 @@ defmodule TalesForge.Game.ProseCheck do
   Pure: no Repo, no LLM.
   """
 
+  alias TalesForge.Game.ProseCheck.Goods
   alias TalesForge.Game.WorldClock
 
   @type mismatch :: %{
@@ -62,22 +64,14 @@ defmodule TalesForge.Game.ProseCheck do
   @number_words @numbers |> Map.keys() |> Enum.sort_by(&(-byte_size(&1))) |> Enum.join("|")
 
   @coin_re ~r/\b(\d+|#{@number_words})\s+(copper|coppers|silver|silvers|gold)\b/
-  # A phrase that names money: a coin word, or @coin_re's "two coppers".
-  @coin_word_re ~r/\b(?:coins?|copper|silver|gold)\b|\b(?:\d+|#{@number_words})\s+(?:coppers|silvers)\b/
+  # A sentence that names a price and has no verb that moves coins: "Five
+  # copper for the stew", "it costs two copper" (#847, session c1b90ed0,
+  # turn 3). It is a quote, so `coins/2` leaves it out.
+  @quote_re ~r/(?<=^|[.!?])(?![^.!?]*\b(?:slides?|hands?|gives?|pays?|paid|passes?|tosses?|counts?|pockets?|takes?|lays?|presses|drops?|pushes?)\b)[^.!?]*(?:\b(?:\d+|#{@number_words})\s+(?:coppers?|silvers?|gold)\s+(?:for|per|a|an|each|apiece)\b|\b(?:costs?|priced?|asks?|asking|charges?)\b)[^.!?]*/
 
   # Coins handed over or taken with no amount: "the coins you slide across
   # the counter", "pockets your coins". Gorim session c716026a, turn 3.
   @handover_re ~r/\bcoins?\s+you\s+(?:slide|slid|hand|pass|give|count|lay|set|put|push)\b|\b(?:sweeps|scoops|takes|pockets|collects|accepts|tucks)\s+(?:up\s+)?(?:the|your)\s+(?:coins?|coppers|silvers?|gold)\b/
-
-  @give_re ~r/\b(?:hands|gives|passes|tosses|slides|offers)\s+you\s+(?:(?:a|an|the|some|your)\s+)?(?!(?:any|no|some|every)(?:thing|one|body)\b)([a-z' -]+?)(?:[.,;!]|\s+for\b|\s+and\b|$)/
-
-  # "sliding a small wooden token across to you", "sets a fresh mug of ale
-  # in front of you". Gentry's playtest session ead76238 on 2026-10-14.
-  # "slides a mug of ale over to you": session c1b90ed0, turn 1 (#847).
-  @place_re ~r/\b(?:slides?|sliding|sets?|setting|places?|placing|puts?|putting|pushes|pushing)\s+(?:a|an|the|some)\s+([a-z' -]+?)\s+(?:(?:across|over)(?:\s+the\s+[a-z]+)?\s+to|in\s+front\s+of|toward|towards)\s+you\b/
-
-  # "ladles stew into a bowl in front of you" (#847).
-  @ladle_re ~r/\bladl(?:es?|ing)\s+(?:(?:a|an|the|some)\s+)?([a-z' -]+?)\s+into\s+(?:a|an|the)\s+[a-z' -]+?\s+in\s+front\s+of\s+you\b/
 
   @move_re ~r/\b[Yy]ou\s+(?:step|walk|head|go|move|arrive|stride|wander)\s+(?:out\s+|back\s+)?(?:into|to|at|in|onto)\s+(?:the\s+)?([A-Z][A-Za-z']+(?:\s+[A-Z][A-Za-z']+)*)/
 
@@ -108,7 +102,7 @@ defmodule TalesForge.Game.ProseCheck do
   def check(prose, record) when is_binary(prose) and is_map(record) do
     coins(prose, record) ++
       paid(prose, record) ++
-      items(prose, record) ++
+      Goods.check(prose, record) ++
       location(prose, record) ++ clock(prose, record) ++ wound(prose, record)
   end
 
@@ -135,8 +129,9 @@ defmodule TalesForge.Game.ProseCheck do
 
   defp coins(prose, record) do
     delta = abs(delta_copper(record))
+    stated = Regex.replace(@quote_re, String.downcase(prose), "")
 
-    for [text, n, denom] <- Regex.scan(@coin_re, String.downcase(prose)),
+    for [text, n, denom] <- Regex.scan(@coin_re, stated),
         amount(n) * @copper[denom] != delta,
         do: %{kind: :coins, detail: text}
   end
@@ -151,34 +146,6 @@ defmodule TalesForge.Game.ProseCheck do
   defp delta_copper(record), do: get_in(record, ["coins", "delta_copper"]) || 0
 
   defp amount(n), do: Map.get(@numbers, n) || String.to_integer(n)
-
-  defp items(prose, record) do
-    gained = record |> get_in(["items", "gained"]) |> List.wrap() |> Enum.map(&item_words/1)
-    paid? = delta_copper(record) < 0
-
-    for match <- handed(String.downcase(prose), paid?),
-        phrase = String.trim(List.last(match)),
-        phrase != "" and not coin_word?(phrase) and not Enum.any?(gained, &named?(phrase, &1)),
-        do: %{kind: :item, detail: phrase}
-  end
-
-  # What the prose hands over. A paid turn's "slides the ale across to you"
-  # is the purchase, so placing counts only when unpaid.
-  defp handed(lower, true), do: Regex.scan(@give_re, lower)
-
-  defp handed(lower, false),
-    do:
-      Regex.scan(@give_re, lower) ++ Regex.scan(@place_re, lower) ++ Regex.scan(@ladle_re, lower)
-
-  defp coin_word?(phrase), do: Regex.match?(@coin_word_re, phrase)
-
-  defp item_words(item), do: String.downcase("#{item["name"]} #{item["id"]}")
-
-  defp named?(phrase, words) do
-    phrase
-    |> String.split()
-    |> Enum.any?(&(String.length(&1) > 2 and String.contains?(words, &1)))
-  end
 
   defp location(prose, %{"location" => %{"from" => same, "to" => same}}) do
     for [_, place] <- Regex.scan(@move_re, prose), do: %{kind: :location, detail: place}

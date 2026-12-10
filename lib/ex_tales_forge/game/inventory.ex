@@ -45,6 +45,7 @@ defmodule TalesForge.Game.Inventory do
   alias TalesForge.Game.Offer
   alias TalesForge.Game.QuotedOrder
   alias TalesForge.Game.Schemas.SingleAction
+  alias TalesForge.Game.Served
   alias TalesForge.Game.Trade
   alias TalesForge.Game.World
   alias TalesForge.GameCharacter
@@ -302,8 +303,10 @@ defmodule TalesForge.Game.Inventory do
   defp offer(%{"name" => name, "price_copper" => price}), do: "#{name} (#{price}c)"
 
   # The transaction after the trade `done` with the trader `npc_id`.
-  defp traded(:buy, t, {npc_id, %Trade{giver: trader, receiver: character} = done}),
-    do: put_trade(t, {npc_id, trader, character}, applied("bought", done))
+  defp traded(:buy, t, {npc_id, %Trade{giver: trader, receiver: character, item: item} = done}) do
+    t = put_trade(t, {npc_id, trader, character}, applied("bought", done))
+    %{t | world_state: Served.put(t.world_state, item["id"])}
+  end
 
   defp traded(:sell, t, {npc_id, %Trade{giver: character, receiver: trader} = done}),
     do: put_trade(t, {npc_id, trader, character}, applied("sold", done))

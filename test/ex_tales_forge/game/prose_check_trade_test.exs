@@ -54,4 +54,12 @@ defmodule TalesForge.Game.ProseCheckTradeTest do
     assert items(prose, record(0, [@mug])) == []
     assert items("Brenna hands you a bowl of stew.", record(0, [@stew])) == []
   end
+
+  test "turn 3: a price quoted with no coins handed over is not a coin mismatch" do
+    quote_text = ~s("Five copper for the stew, love, and it's hot from the pot.")
+
+    assert ProseCheck.check(quote_text, record(0, [])) == []
+    assert ProseCheck.check("The stew costs five copper.", record(0, [])) == []
+    assert [%{kind: :coins}] = ProseCheck.check("You slide five copper across.", record(0, []))
+  end
 end

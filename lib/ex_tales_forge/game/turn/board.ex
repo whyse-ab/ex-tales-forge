@@ -41,6 +41,7 @@ defmodule TalesForge.Game.Turn.Board do
   alias TalesForge.Game.Reflection
 
   alias TalesForge.Game.Schemas.{HandlerResult, PlayerAction, SingleAction}
+  alias TalesForge.Game.Served
 
   alias TalesForge.Game.Train
   alias TalesForge.Game.TurnApply
@@ -441,9 +442,16 @@ defmodule TalesForge.Game.Turn.Board do
 
     asked? = Inventory.asked?(action, traders, pa.overall_intent) and pa.offer_answer != :accept
 
-    if asked? or Inventory.unclear?(action),
-      do: Inventory.offer(world_state, traders, action),
-      else: Inventory.apply_transaction(world_state, traders, action)
+    cond do
+      asked? or Inventory.unclear?(action) ->
+        Inventory.offer(world_state, traders, action)
+
+      reason = Served.refusal(world_state, pa, action) ->
+        {:error, reason}
+
+      true ->
+        Inventory.apply_transaction(world_state, traders, action)
+    end
   end
 
   defp decide_inventory(world_state, traders, %{action: action}),
