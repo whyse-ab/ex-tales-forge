@@ -480,27 +480,8 @@ defmodule TalesForge.Game.Turn.Board do
     end
   end
 
-  defp trader_id(world, session_id, action) do
-    present = List.wrap(world["present_npcs"])
-    item_id = (action.parameters || %{})["item_id"]
-
-    cond do
-      action.target in present ->
-        action.target
-
-      action.action_type == :buy and is_binary(item_id) ->
-        session_id
-        |> Roster.traders(present)
-        |> Enum.find_value(&seller(&1, item_id))
-
-      true ->
-        nil
-    end
-  end
-
-  defp seller({npc_id, %GameCharacter{inventory: stock}}, item_id) do
-    if Enum.any?(stock, &(&1["id"] == item_id)), do: npc_id
-  end
+  defp trader_id(world, session_id, action),
+    do: Inventory.seller(action, Roster.traders(session_id, List.wrap(world["present_npcs"])))
 
   # `board` with the haggled price on its action, when the words ask for a
   # haggle and the trade has a price.

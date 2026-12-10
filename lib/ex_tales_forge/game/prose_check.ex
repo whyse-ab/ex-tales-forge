@@ -13,9 +13,11 @@ defmodule TalesForge.Game.ProseCheck do
       record has no coin change. A price the trader names is not `:paid`,
       so an unclear turn's question may quote one (Gorim session c716026a);
     * `:item` — the prose hands the character an item ("hands you a loaf",
-      "slides a token across to you"), and the record has no item gain with
-      that name. A turn that paid coins serves the food or drink it paid
-      for, so the placing pattern counts only on a turn with no payment;
+      "slides a token across to you", "ladles stew into a bowl in front of
+      you"), and the record has no item gain with that name. A turn that
+      paid coins serves the food or drink it paid for, so the placing
+      pattern counts only on a turn with no payment. A gift is a trade at
+      0c that the server booked: its item is in the record's gains;
     * `:location` — the prose moves the character to a named place
       ("you step out into Market Square"), and the record has no move;
     * `:clock` — the prose skips time ("the next morning", "hours later"),
@@ -71,7 +73,11 @@ defmodule TalesForge.Game.ProseCheck do
 
   # "sliding a small wooden token across to you", "sets a fresh mug of ale
   # in front of you". Gentry's playtest session ead76238 on 2026-10-14.
-  @place_re ~r/\b(?:slides?|sliding|sets?|setting|places?|placing|puts?|putting|pushes|pushing)\s+(?:a|an|the|some)\s+([a-z' -]+?)\s+(?:across\s+to|in\s+front\s+of|toward|towards)\s+you\b/
+  # "slides a mug of ale over to you": session c1b90ed0, turn 1 (#847).
+  @place_re ~r/\b(?:slides?|sliding|sets?|setting|places?|placing|puts?|putting|pushes|pushing)\s+(?:a|an|the|some)\s+([a-z' -]+?)\s+(?:(?:across|over)(?:\s+the\s+[a-z]+)?\s+to|in\s+front\s+of|toward|towards)\s+you\b/
+
+  # "ladles stew into a bowl in front of you" (#847).
+  @ladle_re ~r/\bladl(?:es?|ing)\s+(?:(?:a|an|the|some)\s+)?([a-z' -]+?)\s+into\s+(?:a|an|the)\s+[a-z' -]+?\s+in\s+front\s+of\s+you\b/
 
   @move_re ~r/\b[Yy]ou\s+(?:step|walk|head|go|move|arrive|stride|wander)\s+(?:out\s+|back\s+)?(?:into|to|at|in|onto)\s+(?:the\s+)?([A-Z][A-Za-z']+(?:\s+[A-Z][A-Za-z']+)*)/
 
@@ -159,7 +165,10 @@ defmodule TalesForge.Game.ProseCheck do
   # What the prose hands over. A paid turn's "slides the ale across to you"
   # is the purchase, so placing counts only when unpaid.
   defp handed(lower, true), do: Regex.scan(@give_re, lower)
-  defp handed(lower, false), do: Regex.scan(@give_re, lower) ++ Regex.scan(@place_re, lower)
+
+  defp handed(lower, false),
+    do:
+      Regex.scan(@give_re, lower) ++ Regex.scan(@place_re, lower) ++ Regex.scan(@ladle_re, lower)
 
   defp coin_word?(phrase), do: Regex.match?(@coin_word_re, phrase)
 
