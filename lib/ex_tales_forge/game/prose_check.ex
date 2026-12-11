@@ -34,10 +34,8 @@ defmodule TalesForge.Game.ProseCheck do
   alias TalesForge.Game.ProseCheck.Goods
   alias TalesForge.Game.WorldClock
 
-  @type mismatch :: %{
-          kind: :coins | :paid | :item | :location | :clock | :wound,
-          detail: String.t()
-        }
+  @type kind :: :coins | :paid | :item | :location | :clock | :wound
+  @type mismatch :: %{kind: kind(), detail: String.t()}
 
   @numbers %{
     "a" => 1,
@@ -126,6 +124,30 @@ defmodule TalesForge.Game.ProseCheck do
       }
     }
   end
+
+  @doc """
+  The kinds that count with no flag, for a turn with the `clarify` question
+  (`TalesForge.Game.Clarify`, nil on a clear turn) and the outcome `record`.
+  `:wound` always counts. An unclear turn moves nothing, so coins handed
+  over and items count there too (a price the question quotes does not).
+  A turn with no coin change and no item gained (no trade and no gift)
+  also counts goods handed over (#847).
+
+      iex> record = %{"coins" => %{"delta_copper" => 0}, "items" => %{"gained" => []}}
+      iex> TalesForge.Game.ProseCheck.unflagged(nil, record)
+      [:wound, :item]
+      iex> TalesForge.Game.ProseCheck.unflagged(nil, put_in(record, ["coins", "delta_copper"], -5))
+      [:wound]
+      iex> TalesForge.Game.ProseCheck.unflagged(%{}, record)
+      [:wound, :paid, :item]
+  """
+  @spec unflagged(map() | nil, map() | nil) :: [kind()]
+  def unflagged(clarify, _record) when is_map(clarify), do: [:wound, :paid, :item]
+
+  def unflagged(_clarify, %{"coins" => %{"delta_copper" => 0}, "items" => %{"gained" => []}}),
+    do: [:wound, :item]
+
+  def unflagged(_clarify, _record), do: [:wound]
 
   defp coins(prose, record) do
     delta = abs(delta_copper(record))

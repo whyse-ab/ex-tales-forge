@@ -106,13 +106,10 @@ defmodule TalesForge.Game.Turn.Outcome do
     state? =
       Turn.flag?(turn, :turn_state_from_mechanics) or Turn.flag?(turn, :turn_apply_outcomes)
 
-    # An unclear turn moves nothing, so coins handed over and items count
-    # there with no flag (a price the question quotes does not).
-    kinds = if is_map(turn.intent.clarify), do: [:wound, :paid, :item], else: [:wound]
+    # The kinds that count with no flag: an unclear turn, or no trade and no gift.
+    kinds = ProseCheck.unflagged(turn.intent.clarify, record)
 
     if record do
-      kinds = kinds ++ moved_nothing(record)
-
       mismatches =
         narrative
         |> ProseCheck.check(record)
@@ -121,21 +118,13 @@ defmodule TalesForge.Game.Turn.Outcome do
       if mismatches != [],
         do:
           Logger.warning(
-            "prose mismatch session=#{turn.session.id} turn=#{turn.number} " <>
-              "count=#{length(mismatches)} kinds=#{inspect(Enum.map(mismatches, & &1.kind))} " <>
-              "details=#{inspect(Enum.map(mismatches, & &1.detail))}"
+            "prose mismatch session=#{turn.session.id} turn=#{turn.number} count=#{length(mismatches)} " <>
+              "kinds=#{inspect(Enum.map(mismatches, & &1.kind))} details=#{inspect(Enum.map(mismatches, & &1.detail))}"
           )
 
       ProseCheck.event(mismatches, record)
     end
   end
-
-  # A turn with no trade and no gift moves no coins and gives no item, so
-  # goods that the prose hands over count as `:item` (#847).
-  defp moved_nothing(%{"coins" => %{"delta_copper" => 0}, "items" => %{"gained" => []}}),
-    do: [:item]
-
-  defp moved_nothing(_record), do: []
 
   defp npc_memory(turn, board, narrative) do
     if Turn.flag?(turn, :npc_dialogue_memory) do

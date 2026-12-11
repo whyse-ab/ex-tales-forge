@@ -316,6 +316,23 @@ defmodule TalesForge.Game.InventoryTest do
     end
   end
 
+  # Review of #849: `Board.trader_id/3` uses `Inventory.seller/2`. A sale
+  # goes to a present NPC with no stock too, and to no NPC that is absent.
+  describe "seller/2 for a sale" do
+    test "a present NPC with no stock is the trader; an absent NPC is not" do
+      traders = %{"farmer" => %GameCharacter{slug: "farmer", inventory: []}}
+
+      sell = %SingleAction{
+        action_type: :sell,
+        target: "farmer",
+        parameters: %{"item_id" => "hunting_knife"}
+      }
+
+      assert Inventory.seller(sell, traders) == "farmer"
+      assert Inventory.seller(%{sell | target: "innkeep"}, traders) == nil
+    end
+  end
+
   describe "trades between two GameCharacters" do
     setup do
       trader = %GameCharacter{
