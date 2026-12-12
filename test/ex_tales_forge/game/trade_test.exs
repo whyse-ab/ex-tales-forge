@@ -12,15 +12,15 @@ defmodule TalesForge.Game.TradeTest do
   """
   use TalesForge.DataCase, async: false
 
+  alias TalesForge.Characters
+  alias TalesForge.Characters.GameCharacter
+  alias TalesForge.Characters.Roster
   alias TalesForge.Game.{Context, Intent, Inventory, Trade, TurnProcessor, World}
   alias TalesForge.Game.Schemas.{GMStructuredResponse, HandlerResult, IntentExtraction}
   alias TalesForge.Game.Schemas.{PlayerAction, SingleAction}
   alias TalesForge.Game.Turn.{Adapters, Board}
-  alias TalesForge.GameCharacter
-  alias TalesForge.GameCharacter.Roster
   alias TalesForge.GameSessions
   alias TalesForge.Repo
-  alias TalesForge.Schemas
   alias TalesForge.Schemas.GameSession
 
   doctest TalesForge.Game.Trade
@@ -622,7 +622,7 @@ defmodule TalesForge.Game.TradeTest do
     }
 
   defp npc_row(%GameSession{id: id}, slug),
-    do: Repo.get_by!(Schemas.GameCharacter, game_session_id: id, slug: slug)
+    do: Repo.get_by!(Characters.Schemas.GameCharacter, game_session_id: id, slug: slug)
 
   defp put_npc(session, slug, changes) do
     row = npc_row(session, slug)

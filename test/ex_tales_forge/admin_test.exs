@@ -2,12 +2,12 @@ defmodule TalesForge.AdminTest do
   use TalesForge.DataCase, async: false
 
   import Ecto.Query
-  alias TalesForge.GameCharacter.Rows
+  alias TalesForge.Characters
+  alias TalesForge.Characters.Rows
 
   alias TalesForge.Admin
   alias TalesForge.GameSessions
   alias TalesForge.Repo
-  alias TalesForge.Schemas
   alias TalesForge.Schemas.{AICall, FrontInstance, GameSession, SessionEvent}
 
   test "stats returns counts" do
@@ -109,7 +109,7 @@ defmodule TalesForge.AdminTest do
 
     assert :ok = Admin.delete_session(session)
 
-    for schema <- [Schemas.GameCharacter, SessionEvent, FrontInstance] do
+    for schema <- [Characters.Schemas.GameCharacter, SessionEvent, FrontInstance] do
       assert Repo.all(from r in schema, where: r.game_session_id == ^session.id) == []
     end
 
@@ -130,7 +130,7 @@ defmodule TalesForge.AdminTest do
     assert {:ok, saved} = Admin.update_npc_runtime_state(npc, json)
     assert saved.runtime_state["mood"] == "wary"
 
-    row = Repo.get!(Schemas.GameCharacter, npc.row.id)
+    row = Repo.get!(Characters.Schemas.GameCharacter, npc.row.id)
     assert {row.slug, row.mood, row.location_id} == {npc.npc_id, "wary", npc.row.location_id}
     assert row.runtime["note"] == "admin"
     assert row.definition == npc.row.definition
@@ -173,6 +173,6 @@ defmodule TalesForge.AdminTest do
     assert {:ok, _} = Admin.reset_session_npcs(session)
     refreshed = Rows.get(session.id, npc.npc_id)
     assert Map.get(refreshed.runtime_state, "mood") != "broken"
-    assert TalesForge.GameCharacter.Store.get_by_slug(session.id, "elara_voss")
+    assert TalesForge.Characters.Store.get_by_slug(session.id, "elara_voss")
   end
 end

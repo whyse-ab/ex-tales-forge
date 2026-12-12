@@ -226,7 +226,7 @@ defmodule TalesForge.Game.PremiseCheck do
   (`TalesForge.Game.Cast`) as `%{id: _, name: _, role: _}`, by id.
 
       iex> TalesForge.Game.PremiseCheck.people(%{"innkeep" =>
-      ...>   %TalesForge.GameCharacter{slug: "innkeep", name: "Brenna Holt", role: "innkeeper"}})
+      ...>   %TalesForge.Characters.GameCharacter{slug: "innkeep", name: "Brenna Holt", role: "innkeeper"}})
       [%{id: "innkeep", name: "Brenna Holt", role: "innkeeper"}]
   """
   @spec people(TalesForge.Game.Cast.t()) :: [map()]

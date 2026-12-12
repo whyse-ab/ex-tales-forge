@@ -7,8 +7,8 @@ defmodule TalesForge.Game.BrennaReworkTest do
   use TalesForge.DataCase, async: false
 
   alias TalesForge.AI.Prompt.Files
+  alias TalesForge.Characters.Roster
   alias TalesForge.Game.Pack
-  alias TalesForge.GameCharacter.Roster
   alias TalesForge.GameSessions
 
   defp brenna do

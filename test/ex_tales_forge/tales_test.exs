@@ -3,11 +3,11 @@ defmodule TalesForge.TalesTest do
 
   import Ecto.Query, only: [from: 2]
 
+  alias TalesForge.Characters
   alias TalesForge.Characters.Creation, as: CC
   alias TalesForge.Characters.Drafts
   alias TalesForge.GameSessions
   alias TalesForge.Repo
-  alias TalesForge.Schemas
   alias TalesForge.Schemas.GameSession
   alias TalesForge.Tales
   alias TalesForge.Tales.Viewer
@@ -27,7 +27,8 @@ defmodule TalesForge.TalesTest do
   # create_session/1 seeds Elara at the Valley Inn; this sets the character row's name
   # (nil: no character row, as in a session from before characters had rows) and the place.
   defp set_world!(session, name, location) do
-    character = from(c in Schemas.GameCharacter, where: c.game_session_id == ^session.id)
+    character =
+      from(c in Characters.Schemas.GameCharacter, where: c.game_session_id == ^session.id)
 
     if name,
       do: Repo.update_all(character, set: [name: name]),

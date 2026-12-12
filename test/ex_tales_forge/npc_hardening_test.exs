@@ -1,6 +1,6 @@
 defmodule TalesForge.NPCHardeningTest do
   use TalesForge.DataCase, async: false
-  alias TalesForge.GameCharacter.Rows
+  alias TalesForge.Characters.Rows
 
   alias TalesForge.GameSessions
 

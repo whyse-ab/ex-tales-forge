@@ -23,7 +23,7 @@ defmodule TalesForge.Game.Turn.Board do
   """
 
   require Logger
-  alias TalesForge.GameCharacter.Rows
+  alias TalesForge.Characters.Rows
 
   alias TalesForge.Fronts
   alias TalesForge.Game.Absent
@@ -43,14 +43,14 @@ defmodule TalesForge.Game.Turn.Board do
 
   alias TalesForge.Game.Schemas.{HandlerResult, PlayerAction, SingleAction}
 
+  alias TalesForge.Characters.{Agency, Roster}
+  alias TalesForge.Characters.GameCharacter
   alias TalesForge.Game.Train
   alias TalesForge.Game.TurnApply
   alias TalesForge.Game.WalkThenTrade
   alias TalesForge.Game.World
   alias TalesForge.Game.WorldClock
   alias TalesForge.Game.WorldSim
-  alias TalesForge.GameCharacter
-  alias TalesForge.GameCharacter.{Agency, Roster}
   alias TalesForge.Schemas.GameSession
 
   @enforce_keys [:session, :handler, :player_action, :mechanical]

@@ -8,7 +8,7 @@ defmodule TalesForge.Game.QaD100Qa2Test do
   alias TalesForge.Game.Turn.Combat, as: TurnCombat
   alias TalesForge.Schemas.GameSession
 
-  @dead_marta %TalesForge.GameCharacter{
+  @dead_marta %TalesForge.Characters.GameCharacter{
     slug: "marta_kellen",
     name: "Marta Kellen",
     vitality: "dead",
@@ -53,7 +53,7 @@ defmodule TalesForge.Game.QaD100Qa2Test do
       world = %{"present_npcs" => []}
 
       cast = %{
-        "worried_merchant" => %TalesForge.GameCharacter{
+        "worried_merchant" => %TalesForge.Characters.GameCharacter{
           slug: "worried_merchant",
           name: "Henrik",
           location_id: "market_square"
@@ -90,7 +90,11 @@ defmodule TalesForge.Game.QaD100Qa2Test do
     test "a downed person is in the fallen section" do
       text =
         Combat.fallen_section(%{}, %{
-          "brenna" => %TalesForge.GameCharacter{slug: "brenna", name: "Brenna", vitality: "down"}
+          "brenna" => %TalesForge.Characters.GameCharacter{
+            slug: "brenna",
+            name: "Brenna",
+            vitality: "down"
+          }
         })
 
       assert text =~ "Brenna"

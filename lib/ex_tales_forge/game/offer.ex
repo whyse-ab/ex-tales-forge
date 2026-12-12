@@ -26,7 +26,7 @@ defmodule TalesForge.Game.Offer do
   after 2 turns with no answer (`aged/1`), or when a new offer replaces it.
 
       iex> alias TalesForge.Game.Offer
-      iex> brenna = %TalesForge.GameCharacter{name: "Brenna Holt"}
+      iex> brenna = %TalesForge.Characters.GameCharacter{name: "Brenna Holt"}
       iex> offer = %Offer{giver: brenna, item: %{"id" => "ale_mug", "name" => "Ale", "quantity" => 1}, price: 2}
       iex> Offer.text(offer)
       "Brenna Holt sells Ale for 2c"
@@ -36,11 +36,11 @@ defmodule TalesForge.Game.Offer do
       "Brenna Holt has Stew for 5c, or Bread and Cheese for 3c"
   """
 
+  alias TalesForge.Characters.GameCharacter
   alias TalesForge.Game.Bundle
   alias TalesForge.Game.CounterOffer
   alias TalesForge.Game.Schemas.{PlayerAction, SingleAction}
   alias TalesForge.Game.Trade
-  alias TalesForge.GameCharacter
 
   @enforce_keys [:giver, :item, :price]
   defstruct [

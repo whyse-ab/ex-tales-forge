@@ -7,8 +7,8 @@ defmodule TalesForge.LegacySession do
   them here, with the same steps as `create_session/1`.
   """
 
+  alias TalesForge.Characters
   alias TalesForge.Game.Pack
-  alias TalesForge.GameCharacter
   alias TalesForge.GameSessions
   alias TalesForge.Repo
   alias TalesForge.Schemas.GameSession
@@ -28,10 +28,10 @@ defmodule TalesForge.LegacySession do
       |> GameSession.changeset(%{name: "Legacy", status: "active", world_state: world})
       |> Repo.insert()
 
-    :ok = GameCharacter.Seeding.seed_session(session)
+    :ok = Characters.Seeding.seed_session(session)
     :ok = TalesForge.Fronts.seed_session(session)
-    {:ok, session} = GameCharacter.Roster.refresh_session_world_state(session)
-    :ok = GameCharacter.Store.seed_session(session, %{})
+    {:ok, session} = Characters.Roster.refresh_session_world_state(session)
+    :ok = Characters.Store.seed_session(session, %{})
     {:ok, _} = GameSessions.ensure_scene(session)
     session
   end

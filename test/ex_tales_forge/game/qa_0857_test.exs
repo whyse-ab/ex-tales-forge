@@ -6,10 +6,10 @@ defmodule TalesForge.Game.Qa0857Test do
   """
   use TalesForge.DataCase, async: false
 
+  alias TalesForge.Characters.Defaults
   alias TalesForge.Game.{Combat, PremiseCheck, TurnApply, WorldClock}
   alias TalesForge.Game.Schemas.{HandlerResult, MechanicalResolution, PlayerAction, SingleAction}
   alias TalesForge.Game.Turn
-  alias TalesForge.GameCharacter.Defaults
   alias TalesForge.GameSessions
   alias TalesForgeWeb.PlayComponents
 
@@ -63,7 +63,7 @@ defmodule TalesForge.Game.Qa0857Test do
 
     test "(f) the Jev target counts when the text refers to the person", %{session: session} do
       world = Map.put(session.world_state, "present_npcs", ["innkeep"])
-      scene = {world, TalesForge.GameCharacter.Store.cast(session.id)}
+      scene = {world, TalesForge.Characters.Store.cast(session.id)}
 
       assert {:npc, "innkeep"} = Combat.target("innkeep", "I attack her", scene)
       assert {:npc, "innkeep"} = Combat.target("innkeep", "I attack the innkeeper", scene)
@@ -95,8 +95,8 @@ defmodule TalesForge.Game.Qa0857Test do
     end
 
     test "(e) a world refresh keeps the minor foes and the NPC wounds", %{session: session} do
-      {:ok, plain} = TalesForge.GameCharacter.Roster.refresh_session_world_state(session)
-      cast = TalesForge.GameCharacter.Store.cast(session.id)
+      {:ok, plain} = TalesForge.Characters.Roster.refresh_session_world_state(session)
+      cast = TalesForge.Characters.Store.cast(session.id)
       [npc_id | _] = cast |> Map.keys() |> Enum.sort()
       foe = Combat.minor_foe({"foe_miner", "a miner"}, Defaults.rules("tin_valley"), 7)
 
@@ -108,11 +108,11 @@ defmodule TalesForge.Game.Qa0857Test do
       {:ok, _} =
         Ecto.Multi.new()
         |> Ecto.Multi.put(:session, plain)
-        |> TalesForge.GameCharacter.Store.write_multi(cast)
+        |> TalesForge.Characters.Store.write_multi(cast)
         |> TalesForge.Repo.transaction()
 
-      {:ok, refreshed} = TalesForge.GameCharacter.Roster.refresh_session_world_state(plain)
-      reloaded = TalesForge.GameCharacter.Store.cast(session.id)
+      {:ok, refreshed} = TalesForge.Characters.Roster.refresh_session_world_state(plain)
+      reloaded = TalesForge.Characters.Store.cast(session.id)
 
       refute Map.has_key?(refreshed.world_state, "npc_state")
       assert reloaded["foe_miner"].minor
@@ -127,7 +127,7 @@ defmodule TalesForge.Game.Qa0857Test do
       "combat_last" => %{"text" => "Attack: d100 3 vs 1: miss."}
     }
 
-    gc = &struct(%TalesForge.GameCharacter{slug: &1}, &2)
+    gc = &struct(%TalesForge.Characters.GameCharacter{slug: &1}, &2)
 
     cast = %{
       "innkeep" => gc.("innkeep", name: "Brenna Holt", wounds: 1, wound_max: 3),

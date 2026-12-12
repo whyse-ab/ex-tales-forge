@@ -5,8 +5,8 @@ defmodule TalesForge.Game.Absent do
   case: the knife sold to Hilde at the inn while she was at her forge).
   """
 
+  alias TalesForge.Characters.Roster
   alias TalesForge.Game.Inventory
-  alias TalesForge.GameCharacter.Roster
 
   @doc ~s(The reason "<name> isn't here." when `action` names a person of `session` not in `world`'s `"present_npcs"`, or nil.)
   @spec reason(

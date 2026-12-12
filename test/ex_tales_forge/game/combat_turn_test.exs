@@ -60,7 +60,7 @@ defmodule TalesForge.Game.CombatTurnTest do
     world = t.outcome.board.world
     refute Map.has_key?(world, "npc_state")
 
-    assert %TalesForge.GameCharacter{minor: true, lifetime: :scene, vitality: "down"} =
+    assert %TalesForge.Characters.GameCharacter{minor: true, lifetime: :scene, vitality: "down"} =
              t.outcome.board.cast["foe_miner"]
 
     assert t.outcome.board.cast["foe_miner"].location_id == world["location_id"]

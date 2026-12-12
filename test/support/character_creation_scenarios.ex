@@ -6,7 +6,7 @@ defmodule TalesForge.CharacterCreationScenarios do
   `test/support/fixtures/cc_golden.exs`; the golden test compares against it.
   """
   alias TalesForge.Characters.Creation, as: CC
-  alias TalesForge.GameCharacter.Defaults
+  alias TalesForge.Characters.Defaults
 
   @adventure "tin_valley"
 

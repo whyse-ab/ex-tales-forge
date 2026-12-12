@@ -1,9 +1,10 @@
 defmodule TalesForgeWeb.GameDebugControllerTest do
   use TalesForgeWeb.ConnCase, async: false
 
+  alias TalesForge.Characters.Schemas.GameCharacter
   alias TalesForge.GameSessions
   alias TalesForge.Repo
-  alias TalesForge.Schemas.{AICall, GameCharacter, GameSession, SessionEvent, Turn}
+  alias TalesForge.Schemas.{AICall, GameSession, SessionEvent, Turn}
 
   @token "right-debug-token"
   @secrets ["fredrik@whyse.se", "reviewer:secret-owner", "x-player-480345779", "sk-secret-token"]

@@ -4,7 +4,7 @@ defmodule TalesForgeWeb.AdminLive.CharacterLive.Index do
   """
 
   use TalesForgeWeb, :live_view
-  alias TalesForge.GameCharacter.Rows
+  alias TalesForge.Characters.Rows
 
   alias TalesForge.Admin
 

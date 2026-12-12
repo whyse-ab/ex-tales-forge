@@ -13,7 +13,7 @@ defmodule TalesForgeWeb.PlayLive do
   import TalesForgeWeb.PlayComponents
   import TalesForgeWeb.PlaySheet
 
-  alias TalesForge.GameCharacter.Store
+  alias TalesForge.Characters.Store
   alias TalesForge.GameSessions
   alias TalesForge.PubSub.GameSession, as: SessionPubSub
   alias TalesForge.Repo

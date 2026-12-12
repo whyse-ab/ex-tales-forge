@@ -6,7 +6,8 @@ defmodule TalesForgeWeb.AdminLive.PlaytestLiveTest do
 
   import Ecto.Query
 
-  alias TalesForge.GameCharacter.{Relationships, Roster}
+  alias TalesForge.Characters.Memory.Relationships
+  alias TalesForge.Characters.Roster
   alias TalesForge.GameSessions
   alias TalesForge.Repo
 
@@ -528,7 +529,7 @@ defmodule TalesForgeWeb.AdminLive.PlaytestLiveTest do
     reaction = %{"emotion" => "wary", "intensity" => 0.6, "stance" => "cool", "turn_number" => 1}
 
     session.id
-    |> TalesForge.GameCharacter.Store.get_by_slug("innkeep")
+    |> TalesForge.Characters.Store.get_by_slug("innkeep")
     |> Ecto.Changeset.change(runtime: %{"reaction" => reaction})
     |> Repo.update!()
 
@@ -560,7 +561,8 @@ defmodule TalesForgeWeb.AdminLive.PlaytestLiveTest do
     run = seed_run()
 
     Repo.delete_all(
-      from c in TalesForge.Schemas.GameCharacter, where: c.game_session_id == ^run.game_session_id
+      from c in TalesForge.Characters.Schemas.GameCharacter,
+        where: c.game_session_id == ^run.game_session_id
     )
 
     session = Repo.get!(GameSession, run.game_session_id)

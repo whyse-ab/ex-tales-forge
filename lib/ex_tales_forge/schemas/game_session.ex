@@ -4,7 +4,7 @@ defmodule TalesForge.Schemas.GameSession do
   NPCs, clock). The player character is in memory under
   `world_state["character"]` but is stored only in its `characters` row
   (`TalesForge.Schemas.WorldState`); the GM characters' wounds and moods are
-  on their rows only (`TalesForge.GameCharacter.Store.cast/1`).
+  on their rows only (`TalesForge.Characters.Store.cast/1`).
   """
 
   use Ecto.Schema
@@ -28,7 +28,7 @@ defmodule TalesForge.Schemas.GameSession do
     has_many :scenes, TalesForge.Schemas.Scene
     has_many :front_instances, TalesForge.Schemas.FrontInstance
     has_many :session_events, TalesForge.Schemas.SessionEvent
-    has_many :characters, TalesForge.Schemas.GameCharacter
+    has_many :characters, TalesForge.Characters.Schemas.GameCharacter
 
     timestamps(type: :utc_datetime)
   end

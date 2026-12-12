@@ -71,7 +71,7 @@ defmodule TalesForge.Game.Bundle do
   end
 
   @doc """
-  What the traders (`TalesForge.GameCharacter`) list for sale: the stock of
+  What the traders (`TalesForge.Characters.GameCharacter`) list for sale: the stock of
   `npc_id`, or of all when it names none. A trader lists what its pack lists
   (`runtime["catalogue"]`) and what it has: an item sold out is gone from its
   inventory (`TalesForge.Game.Goods.remove_item/3`), not at 0.

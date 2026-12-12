@@ -8,7 +8,7 @@ defmodule TalesForge.Characters.Creation.PackClassesTest do
   use ExUnit.Case, async: false
 
   alias TalesForge.Characters.Creation, as: CC
-  alias TalesForge.GameCharacter.{Defaults, PackRules}
+  alias TalesForge.Characters.{Defaults, PackRules}
 
   @fixtures "test/support/fixtures/packs"
 
@@ -86,7 +86,7 @@ defmodule TalesForge.Characters.Creation.PackClassesTest do
       |> File.read!()
       |> Jason.decode!()
       |> PackRules.with_class_defaults(labels)
-      |> then(&TalesForge.GameCharacter.RulesCheck.creation!(labels, &1))
+      |> then(&TalesForge.Characters.RulesCheck.creation!(labels, &1))
     end
   end
 

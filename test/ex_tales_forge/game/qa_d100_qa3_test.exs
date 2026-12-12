@@ -19,7 +19,7 @@ defmodule TalesForge.Game.QaD100Qa3Test do
     skill_detail_level: false
   }
 
-  @dead_marta %TalesForge.GameCharacter{
+  @dead_marta %TalesForge.Characters.GameCharacter{
     slug: "marta_kellen",
     name: "Marta Kellen",
     role: "barkeep",
@@ -30,7 +30,7 @@ defmodule TalesForge.Game.QaD100Qa3Test do
     location_id: "weary_pilgrim"
   }
 
-  @henrik %TalesForge.GameCharacter{slug: "worried_merchant", name: "Henrik"}
+  @henrik %TalesForge.Characters.GameCharacter{slug: "worried_merchant", name: "Henrik"}
 
   setup do
     {:ok, session} = GameSessions.create_session(%{name: "QA", adventure_id: "crossroads_ledger"})
@@ -42,7 +42,7 @@ defmodule TalesForge.Game.QaD100Qa3Test do
       |> Map.put("present_npcs", [])
 
     cast =
-      session.id |> TalesForge.GameCharacter.Store.cast() |> Map.put("marta_kellen", @dead_marta)
+      session.id |> TalesForge.Characters.Store.cast() |> Map.put("marta_kellen", @dead_marta)
 
     %{session: %{session | world_state: world}, cast: cast}
   end
@@ -170,8 +170,8 @@ defmodule TalesForge.Game.QaD100Qa3Test do
 
       ex =
         Combat.exchange(
-          {TalesForge.GameCharacter.from_sheet(attacker),
-           TalesForge.GameCharacter.from_sheet(defender)},
+          {TalesForge.Characters.GameCharacter.from_sheet(attacker),
+           TalesForge.Characters.GameCharacter.from_sheet(defender)},
           "melee_combat",
           rolls
         )

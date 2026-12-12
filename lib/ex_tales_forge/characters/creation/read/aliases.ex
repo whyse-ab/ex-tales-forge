@@ -71,7 +71,7 @@ defmodule TalesForge.Characters.Creation.Read.Aliases do
   alias TalesForge.Characters.Creation.Read.PastCue
   alias TalesForge.Game.WorldCanon
 
-  @forms Map.merge(TalesForge.GameCharacter.Class.words(), %{
+  @forms Map.merge(TalesForge.Characters.Class.words(), %{
            "dwarf" => ["dwarven", "dwarvish", "dwarves"],
            "elf" => ["elven", "elvish", "elves"],
            "half_elf" => ["half-elf", "half-elven", "half elf"],

@@ -1,7 +1,8 @@
 defmodule TalesForge.Playtest.CharacterChangesTest do
   use TalesForge.DataCase, async: true
 
-  alias TalesForge.GameCharacter.{Relationships, Roster, Store}
+  alias TalesForge.Characters.Memory.Relationships
+  alias TalesForge.Characters.{Roster, Store}
   alias TalesForge.GameSessions
   alias TalesForge.Playtest.CharacterChanges
   alias TalesForge.Playtest.CharacterChanges.{Character, Field, RunMetrics, Summary}

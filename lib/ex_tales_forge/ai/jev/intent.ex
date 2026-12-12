@@ -135,9 +135,9 @@ defmodule TalesForge.AI.Jev.Intent do
   alias TalesForge.AI.Jev.{Exchanges, Failure, Gate, Path, Read}
   alias TalesForge.AI.Jev.Reading
   alias TalesForge.AI.Jev.SelfCheck
+  alias TalesForge.Characters.GameCharacter
   alias TalesForge.Game.{PlayerQuote, Rest}
   alias TalesForge.Game.Schemas.{PlayerAction, SingleAction}
-  alias TalesForge.GameCharacter
   alias TalesForge.Locations.Named
 
   @model "jev-1.13.0"

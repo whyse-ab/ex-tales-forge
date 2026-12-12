@@ -17,11 +17,11 @@ defmodule TalesForge.Game.TradeOffersTest do
   import TalesForge.PlaytestHelpers, only: [stub_llm: 1]
 
   alias TalesForge.AI.Jev.Reading
+  alias TalesForge.Characters
+  alias TalesForge.Characters.Roster
   alias TalesForge.Game.Inventory
-  alias TalesForge.GameCharacter.Roster
   alias TalesForge.GameSessions
   alias TalesForge.Repo
-  alias TalesForge.Schemas
 
   setup do
     previous = Map.new(~w(TURN_APPLY_OUTCOMES), &{&1, System.get_env(&1)})
@@ -148,7 +148,7 @@ defmodule TalesForge.Game.TradeOffersTest do
     end
 
     test "the purse covers the first item only: all of it or nothing", %{session: session} do
-      Schemas.GameCharacter
+      Characters.Schemas.GameCharacter
       |> where([c], c.game_session_id == ^session.id and c.controller == "player")
       |> Repo.update_all(set: [coins: %{"copper" => 6}])
 
@@ -329,7 +329,7 @@ defmodule TalesForge.Game.TradeOffersTest do
     # Gentry's T24-T25: her purse set to 1c on the admin page, then a quote and a yes.
     live(session.id, {"tin_valley", 24})
 
-    Schemas.GameCharacter
+    Characters.Schemas.GameCharacter
     |> where([c], c.game_session_id == ^session.id and c.controller == "player")
     |> Repo.update_all(set: [coins: %{"copper" => 1}])
 
@@ -506,7 +506,7 @@ defmodule TalesForge.Game.TradeOffersTest do
     @tag finding: "v353 T14 clarify has no asker: the patience never applies"
     test "unmet low needs lower patience: Brenna going hungry brushes off; nothing moves",
          %{session: session} do
-      Schemas.GameCharacter
+      Characters.Schemas.GameCharacter
       |> where([c], c.game_session_id == ^session.id and c.slug == "innkeep")
       |> Repo.update_all(set: [maslow_level: "physiological"])
 
@@ -677,7 +677,7 @@ defmodule TalesForge.Game.TradeOffersTest do
   # Buys the item one serving at a time, as a player would, until Brenna has
   # none: `Goods.remove_item/3` then drops it from her stock.
   defp sell_out(session_id, item_id) do
-    Schemas.GameCharacter
+    Characters.Schemas.GameCharacter
     |> where([c], c.game_session_id == ^session_id and c.controller == "player")
     |> Repo.update_all(set: [coins: %{"copper" => 100}])
 
@@ -710,7 +710,7 @@ defmodule TalesForge.Game.TradeOffersTest do
   end
 
   defp snapshot(session_id) do
-    Schemas.GameCharacter
+    Characters.Schemas.GameCharacter
     |> where([c], c.game_session_id == ^session_id)
     |> Repo.all()
     |> Map.new(fn c ->

@@ -28,9 +28,9 @@ defmodule TalesForge.Game.Inventory do
             world_state: map(),
             location_id: String.t(),
             action: TalesForge.Game.Schemas.SingleAction.t(),
-            character: TalesForge.GameCharacter.t(),
+            character: TalesForge.Characters.GameCharacter.t(),
             ground_items: [map()],
-            traders: %{String.t() => TalesForge.GameCharacter.t()},
+            traders: %{String.t() => TalesForge.Characters.GameCharacter.t()},
             applied: [String.t()],
             changed: [String.t()]
           }
@@ -38,6 +38,7 @@ defmodule TalesForge.Game.Inventory do
 
   import TalesForge.Game.Goods, only: [find_item_index: 2, int_field: 3]
 
+  alias TalesForge.Characters.GameCharacter
   alias TalesForge.Game.AskingPrice
   alias TalesForge.Game.Bundle
   alias TalesForge.Game.Goods
@@ -48,7 +49,6 @@ defmodule TalesForge.Game.Inventory do
   alias TalesForge.Game.Schemas.SingleAction
   alias TalesForge.Game.Trade
   alias TalesForge.Game.World
-  alias TalesForge.GameCharacter
 
   @verbs %{drop: "Drop", pickup: "Pickup"}
 
@@ -67,10 +67,10 @@ defmodule TalesForge.Game.Inventory do
 
   @doc false
   # Pure: the acting character is the world's `"character"`, and `traders`
-  # are the GameCharacters `trader_ids/2` names (`TalesForge.GameCharacter.Roster.traders/2`).
+  # are the GameCharacters `trader_ids/2` names (`TalesForge.Characters.Roster.traders/2`).
   # Returns the world with the character's new inventory and coins, and the
   # traders whose inventory and coins changed, which the caller saves
-  # (`TalesForge.GameCharacter.Roster.put_inventories/2`). All of it or, on an error, none.
+  # (`TalesForge.Characters.Roster.put_inventories/2`). All of it or, on an error, none.
   @spec apply_transaction(map(), %{String.t() => GameCharacter.t()}, SingleAction.t()) ::
           {:ok, map(), %{applied: [String.t()]}, [GameCharacter.t()]} | {:error, String.t()}
   def apply_transaction(world_state, traders, %SingleAction{} = action) when is_map(traders) do

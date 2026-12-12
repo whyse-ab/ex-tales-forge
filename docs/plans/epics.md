@@ -35,7 +35,7 @@ Order: **Admin, then Gameplay, then UI.** Admin comes first because it is how Fr
 | Rules fired | Premise findings as `player.false_premise` events; prose check as `turn.prose_mismatch`; step timings in `ai_calls` (`turn.rules`, ...) | Partly: timings always; findings only if stored as events | Events by tick |
 | Places / locations | Pack `world/*.md` and place tree in `world_state["locations"]`; the `locations` table was dropped (2026-10-07) | Session copy in `world_state` | `world_state["locations"]` |
 | Layouts / grids | `priv/adventures/tin_valley/world/grids/<scale>/<id>_z<z>.txt` plus `world/legends/<scale>.json`; positions in `world_state["positions"]` (grid_id, cell, facing) | Files plus current positions | `Locations.Pack.grids/1` |
-| Characters | `characters` (`Schemas.GameCharacter`): sheet, skills, coins, OCEAN (embedded), `maslow_level`, mood, relationships, `runtime` (memories, concern, reaction) | Yes, current state only | `GameCharacter.Rows` |
+| Characters | `characters` (`Characters.Schemas.GameCharacter`): sheet, skills, coins, OCEAN (embedded), `maslow_level`, mood, relationships, `runtime` (memories, concern, reaction) | Yes, current state only | `GameCharacter.Rows` |
 | NPC memories | Two stores: `characters.runtime["memories"]` (newest 20) and `character_memories` rows (tier, about, weight, **belief**, linked `session_event_id`) | Yes | `MemoryLog.recall`, `Memories` |
 | Intentions | `TalesForge.Intention` structs, applied in the turn | **No, not stored** as intentions | Only their effects (mood, memories, concern) |
 | Fronts | `front_instances`: definition and `runtime_state` (clocks) | Yes, current state only | `Fronts.list_all` |

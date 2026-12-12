@@ -21,7 +21,7 @@ defmodule TalesForge.Characters.Creation.Derive do
   * **Skills.** The class package, the race bonus and the origin as free
     levels, then the suggested spread of the skill budget
     (`TalesForge.Characters.Creation.Skills`).
-  * **OCEAN, Maslow, concerns, coins.** `TalesForge.GameCharacter.Defaults.derive/3`
+  * **OCEAN, Maslow, concerns, coins.** `TalesForge.Characters.Defaults.derive/3`
     from the race, class and origin, with the seed `seed_key`, then the GM's
     `higher` / `lower` leanings on OCEAN. The same picks, leanings and key give
     the same character.

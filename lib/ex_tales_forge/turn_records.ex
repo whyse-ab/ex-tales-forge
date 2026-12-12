@@ -12,8 +12,9 @@ defmodule TalesForge.TurnRecords do
 
   import Ecto.Query
 
+  alias TalesForge.Characters.Schemas.GameCharacter
   alias TalesForge.Repo
-  alias TalesForge.Schemas.{GameCharacter, TurnRecord}
+  alias TalesForge.Schemas.TurnRecord
 
   @doc """
   Adds a `:turn_record` step for a `%TalesForge.Game.Turn.Store{}` (its session,

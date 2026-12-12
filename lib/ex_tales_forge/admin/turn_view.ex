@@ -19,8 +19,9 @@ defmodule TalesForge.Admin.TurnView do
 
   import Ecto.Query
 
+  alias TalesForge.Characters.Schemas.GameCharacter
   alias TalesForge.Repo
-  alias TalesForge.Schemas.{AICall, GameCharacter, SessionEvent, Turn}
+  alias TalesForge.Schemas.{AICall, SessionEvent, Turn}
   alias TalesForge.TurnRecords
 
   @outcome "turn.outcome"

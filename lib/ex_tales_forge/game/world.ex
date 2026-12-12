@@ -3,12 +3,12 @@ defmodule TalesForge.Game.World do
   Authored world seed for Crossroads Hamlet (Phase 1/2 transition).
 
   Hardcoded defaults + helpers for the Crossroads world. New sessions get
-  their NPCs via `TalesForge.GameCharacter.Seeding.seed_session/1` (from the priv/npcs files) and the player
+  their NPCs via `TalesForge.Characters.Seeding.seed_session/1` (from the priv/npcs files) and the player
   character from the pack file `priv/adventures/crossroads_ledger/characters/`.
   """
 
+  alias TalesForge.Characters.Levers
   alias TalesForge.Game.WorldClock
-  alias TalesForge.GameCharacter.Levers
 
   # Elara lives in the Crossroads pack (characters/elara_voss.json). Read at
   # compile time, levers stripped, so the session's character map stays the same.

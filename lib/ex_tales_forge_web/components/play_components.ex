@@ -567,7 +567,7 @@ defmodule TalesForgeWeb.PlayComponents do
   2026-10-15 retest, session 9a1ff8c2: a dead Marta, kept as a minor foe,
   stayed in the panel with an empty `present_npcs`).
 
-      iex> cast = %{"marta_kellen" => %TalesForge.GameCharacter{slug: "marta_kellen",
+      iex> cast = %{"marta_kellen" => %TalesForge.Characters.GameCharacter{slug: "marta_kellen",
       ...>   name: "Marta Kellen", minor: true, location_id: "inn", vitality: "dead"}}
       iex> TalesForgeWeb.PlayComponents.present_npcs(%{"location_id" => "inn", "present_npcs" => []}, cast)
       []

@@ -175,7 +175,9 @@ defmodule TalesForgeWeb.HomeLiveTest do
 
     defp set_world(session, name, location) do
       character =
-        from(c in TalesForge.Schemas.GameCharacter, where: c.game_session_id == ^session.id)
+        from(c in TalesForge.Characters.Schemas.GameCharacter,
+          where: c.game_session_id == ^session.id
+        )
 
       if name,
         do: TalesForge.Repo.update_all(character, set: [name: name]),

@@ -33,11 +33,11 @@ defmodule TalesForge.TurnPipeline.Replay do
   import ExUnit.Assertions, only: [assert_received: 1]
   import TalesForge.PlaytestHelpers, only: [stub_llm: 1]
 
+  alias TalesForge.Characters.Roster
   alias TalesForge.Game.Inventory
   alias TalesForge.Game.OutcomeRecord
   alias TalesForge.Game.TurnProcessor
   alias TalesForge.Game.WorldClock
-  alias TalesForge.GameCharacter.Roster
   alias TalesForge.GameSessions
   alias TalesForge.Repo
   alias TalesForge.Schemas.{GameSession, SessionEvent, Turn}

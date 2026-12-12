@@ -9,7 +9,7 @@ defmodule TalesForge.GMOutputTrimTest do
   (dropped 2026-10-18; playtest QA reads the turn's session events instead).
   """
   use TalesForge.DataCase, async: false
-  alias TalesForge.GameCharacter.Rows
+  alias TalesForge.Characters.Rows
 
   alias TalesForge.AI.GMReasoning
   alias TalesForge.AI.LLM

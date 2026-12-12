@@ -24,11 +24,11 @@ defmodule TalesForge.Game.TargetCheck do
   the check takes the scene as `{world, cast}`.
   """
 
+  alias TalesForge.Characters.GameCharacter
   alias TalesForge.Game.Cast
   alias TalesForge.Game.Mechanics
   alias TalesForge.Game.Schemas.SingleAction
   alias TalesForge.Game.World
-  alias TalesForge.GameCharacter
 
   @person_actions ~w(speak combat give trade buy sell train spend)a
   @social_skills ~w(persuasion deception intimidation)
@@ -41,7 +41,7 @@ defmodule TalesForge.Game.TargetCheck do
   The reason the action is blocked, or nil.
 
       iex> world = %{"present_npcs" => ["marta_kellen"]}
-      iex> cast = %{"marta_kellen" => %TalesForge.GameCharacter{slug: "marta_kellen",
+      iex> cast = %{"marta_kellen" => %TalesForge.Characters.GameCharacter{slug: "marta_kellen",
       ...>   name: "Marta Kellen", vitality: "dead", location_id: "weary_pilgrim"}}
       iex> action = %TalesForge.Game.Schemas.SingleAction{action_type: :speak, target: "marta_kellen"}
       iex> TalesForge.Game.TargetCheck.reason({world, cast}, action)

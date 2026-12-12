@@ -14,7 +14,7 @@ defmodule TalesForge.Game.Combat do
        skill against the attacker's Parry. A hit gives the attacker one wound.
 
   A miss is only a miss. The attacker takes a wound only from a counterattack
-  hit. A fighter is a `%TalesForge.GameCharacter{}` (refactor step 10c):
+  hit. A fighter is a `%TalesForge.Characters.GameCharacter{}` (refactor step 10c):
   the player character and NPCs alike, and a minor foe is a transient one.
   `GameCharacter.from_sheet/1` makes one from a sheet or an NPC profile.
 
@@ -46,11 +46,11 @@ defmodule TalesForge.Game.Combat do
           }
   end
 
+  alias TalesForge.Characters.Defaults
+  alias TalesForge.Characters.GameCharacter
   alias TalesForge.Coerce
   alias TalesForge.Game.Cast
   alias TalesForge.Game.Mechanics
-  alias TalesForge.GameCharacter
-  alias TalesForge.GameCharacter.Defaults
 
   @combat_skills ~w(melee_combat ranged_combat unarmed_combat)
 
@@ -83,7 +83,7 @@ defmodule TalesForge.Game.Combat do
   the effective dodge level (`Mechanics.effective_level/2`), so an untrained
   fighter uses the untrained floor.
 
-      iex> TalesForge.Game.Combat.parry(%TalesForge.GameCharacter{stats: %{"DEX" => 10}, skills: %{"dodge" => 20}})
+      iex> TalesForge.Game.Combat.parry(%TalesForge.Characters.GameCharacter{stats: %{"DEX" => 10}, skills: %{"dodge" => 20}})
       60
   """
   @spec parry(fighter()) :: integer()
@@ -400,7 +400,7 @@ defmodule TalesForge.Game.Combat do
       people, and the turn asks the player.
 
       iex> scene = {%{"present_npcs" => ["guild_steward"]},
-      ...>   %{"guild_steward" => %TalesForge.GameCharacter{slug: "guild_steward", name: "Osric Vane"}}}
+      ...>   %{"guild_steward" => %TalesForge.Characters.GameCharacter{slug: "guild_steward", name: "Osric Vane"}}}
       iex> TalesForge.Game.Combat.target(nil, "I attack Osric the liar", scene) == {:npc, "guild_steward"}
       true
       iex> TalesForge.Game.Combat.target(nil, "I do attack the miner", scene) == {:foe, "foe_miner", "a miner"}
@@ -531,7 +531,7 @@ defmodule TalesForge.Game.Combat do
   :scene`: stats from `Defaults.derive/3` (the occupation of the person
   word, or laborer), no skills (the untrained floor) and 1 wound. `book/3`
   puts it in the cast at the place of the fight, and its row is removed
-  when that scene ends (`TalesForge.GameCharacter.Store.end_scene_multi/2`).
+  when that scene ends (`TalesForge.Characters.Store.end_scene_multi/2`).
   """
   @spec minor_foe({String.t(), String.t()}, Defaults.rules(), integer()) :: fighter()
   def minor_foe({id, name}, rules, seed) do
@@ -716,7 +716,7 @@ defmodule TalesForge.Game.Combat do
   cast (QA 2026-10-15, session 99817343: a dead Marta talked again in the
   cellar). Nil when nobody is dead or down.
 
-      iex> cast = %{"marta_kellen" => %TalesForge.GameCharacter{slug: "marta_kellen",
+      iex> cast = %{"marta_kellen" => %TalesForge.Characters.GameCharacter{slug: "marta_kellen",
       ...>   name: "Marta Kellen", vitality: "dead", location_id: "weary_pilgrim"}}
       iex> TalesForge.Game.Combat.fallen_section(%{}, cast)
       ...> |> String.split("\\n")

@@ -7,9 +7,9 @@ defmodule TalesForge.Admin do
 
   require Logger
 
-  alias TalesForge.GameCharacter.{Person, Roster, Rows, Seeding, Store}
+  alias TalesForge.Characters
+  alias TalesForge.Characters.{Person, Roster, Rows, Seeding, Store}
   alias TalesForge.Repo
-  alias TalesForge.Schemas
   alias TalesForge.Schemas.{GameSession, Scene, Turn}
 
   @doc "Row counts for the admin dashboard."
@@ -23,7 +23,7 @@ defmodule TalesForge.Admin do
         |> Repo.aggregate(:count, :id),
       turns: Repo.aggregate(Turn, :count, :id),
       npcs:
-        Schemas.GameCharacter
+        Characters.Schemas.GameCharacter
         |> where([c], c.controller == "gm" and fragment("?->>'source' = 'pack'", c.origin))
         |> Repo.aggregate(:count, :id),
       scenes: Repo.aggregate(Scene, :count, :id)
@@ -83,7 +83,7 @@ defmodule TalesForge.Admin do
   @doc """
   Saves an edited world state. Its `"character"` is the player character's
   sheet, so the session and the characters rows are written in one
-  transaction (`TalesForge.GameCharacter.Store.save_session/1`). The row is the only
+  transaction (`TalesForge.Characters.Store.save_session/1`). The row is the only
   copy of the sheet, so an edit without `"character"` keeps the current one.
   """
   @spec update_session_world_state(%{id: Ecto.UUID.t()}, String.t()) ::
@@ -133,7 +133,9 @@ defmodule TalesForge.Admin do
     id = Map.get(session, :id)
     slugs = Rows.slugs(id)
 
-    from(c in Schemas.GameCharacter, where: c.game_session_id == ^id and c.slug in ^slugs)
+    from(c in Characters.Schemas.GameCharacter,
+      where: c.game_session_id == ^id and c.slug in ^slugs
+    )
     |> Repo.delete_all()
 
     # For seed/refresh we need the Ecto struct or world_state; fetch fresh
@@ -149,7 +151,7 @@ defmodule TalesForge.Admin do
   @doc """
   Saves `json_string` (a JSON object) as the NPC's runtime state: its place,
   mood and stock go to their columns, the rest to `runtime`
-  (`TalesForge.GameCharacter.Person.attrs/2`). The relationship score is
+  (`TalesForge.Characters.Person.attrs/2`). The relationship score is
   a fact, not part of the row: an edit of it is not saved. `npc` is the copy the admin page
   edited: when its row changed after that copy was read (a turn played, a
   trade), nothing is saved and the result is `{:error, :stale}`.

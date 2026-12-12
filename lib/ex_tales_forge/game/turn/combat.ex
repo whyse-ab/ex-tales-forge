@@ -17,11 +17,11 @@ defmodule TalesForge.Game.Turn.Combat do
   tests, otherwise from `:rand`.
   """
 
+  alias TalesForge.Characters.Defaults
+  alias TalesForge.Characters.GameCharacter
   alias TalesForge.Game.Combat
   alias TalesForge.Game.Schemas.{HandlerResult, PlayerAction}
   alias TalesForge.Game.Turn
-  alias TalesForge.GameCharacter
-  alias TalesForge.GameCharacter.Defaults
 
   defmodule Fight do
     @moduledoc """
@@ -31,7 +31,10 @@ defmodule TalesForge.Game.Turn.Combat do
     defstruct [:exchange, :foe]
 
     @typedoc "An exchange and the minor foe the server made, if any."
-    @type t :: %__MODULE__{exchange: map() | nil, foe: TalesForge.GameCharacter.t() | nil}
+    @type t :: %__MODULE__{
+            exchange: map() | nil,
+            foe: TalesForge.Characters.GameCharacter.t() | nil
+          }
   end
 
   @doc """

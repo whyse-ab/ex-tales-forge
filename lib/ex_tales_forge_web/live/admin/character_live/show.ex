@@ -11,7 +11,7 @@ defmodule TalesForgeWeb.AdminLive.CharacterLive.Show do
   use TalesForgeWeb, :live_view
 
   import TalesForgeWeb.AdminComponents
-  alias TalesForge.GameCharacter.Rows
+  alias TalesForge.Characters.Rows
 
   alias TalesForge.Admin
 

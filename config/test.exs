@@ -96,7 +96,7 @@ config :ex_tales_forge, :canon_classifier, TalesForge.Canon.ClassifierStub
 config :ex_tales_forge, :workflow_client_req_options,
   plug: {Req.Test, TalesForge.WorkflowClient.Http}
 
-# Character memory compression (TalesForge.GameCharacter.Compression) runs inline.
+# Character memory compression (TalesForge.Characters.Memory.Compression) runs inline.
 config :ex_tales_forge, :character_memory_compress, :sync
 
 # The creation GM in tests is the canned stub: no model call, whatever keys are set.

@@ -15,9 +15,9 @@ defmodule TalesForgeWeb.CreationPartsTest do
   alias TalesForge.Characters.Creation.{Parts, Turn}
   alias TalesForge.Characters.Creation.Parts.Part
   alias TalesForge.Characters.Drafts
+  alias TalesForge.Characters.Schemas.GameCharacter
   alias TalesForge.CreationGmStub
   alias TalesForge.Repo
-  alias TalesForge.Schemas.GameCharacter
 
   setup %{conn: conn}, do: {:ok, conn: log_in_admin(conn)}
 

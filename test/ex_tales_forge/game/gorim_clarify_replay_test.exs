@@ -206,14 +206,14 @@ defmodule TalesForge.Game.GorimClarifyReplayTest do
   defp memories(session_id, npc_id),
     do:
       session_id
-      |> TalesForge.GameCharacter.Rows.get(npc_id)
+      |> TalesForge.Characters.Rows.get(npc_id)
       |> Map.fetch!(:runtime_state)
       |> Map.get("memories", [])
 
   defp relationship(session_id, npc_id),
     do:
       session_id
-      |> TalesForge.GameCharacter.Rows.get(npc_id)
+      |> TalesForge.Characters.Rows.get(npc_id)
       |> Map.fetch!(:runtime_state)
       |> Map.get("relationship_score", 0.0)
 
@@ -260,7 +260,7 @@ defmodule TalesForge.Game.GorimClarifyReplayTest do
 
     traders =
       Repo.all(
-        from(c in TalesForge.Schemas.GameCharacter,
+        from(c in TalesForge.Characters.Schemas.GameCharacter,
           where: c.game_session_id == ^session_id,
           select: {c.slug, c.coins, c.inventory},
           order_by: c.slug

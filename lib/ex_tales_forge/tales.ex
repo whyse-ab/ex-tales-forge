@@ -16,8 +16,8 @@ defmodule TalesForge.Tales do
 
   alias TalesForge.Characters.Creation.Parts
   alias TalesForge.Characters.Drafts.Listing
+  alias TalesForge.Characters.Store
   alias TalesForge.Game.Adventures
-  alias TalesForge.GameCharacter.Store
   alias TalesForge.GameSessions
   alias TalesForge.Repo
   alias TalesForge.Schemas.GameSession

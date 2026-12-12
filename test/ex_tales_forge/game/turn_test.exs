@@ -175,7 +175,7 @@ defmodule TalesForge.Game.TurnTest do
 
       cast =
         session.id
-        |> TalesForge.GameCharacter.Store.cast()
+        |> TalesForge.Characters.Store.cast()
         |> update_in(["innkeep"], &%{&1 | runtime: %{"reaction" => %{"emotion" => "wary"}}})
 
       t =

@@ -16,9 +16,10 @@ defmodule TalesForge.Players do
   import Ecto.Query, only: [from: 2, order_by: 2]
 
   alias TalesForge.Characters.Drafts.StoredDraft
+  alias TalesForge.Characters.Schemas.GameCharacter
   alias TalesForge.Players.{AdmitRule, Player, Profile}
   alias TalesForge.Repo
-  alias TalesForge.Schemas.{AICall, GameCharacter, GameSession}
+  alias TalesForge.Schemas.{AICall, GameSession}
 
   @doc "Stores the player of `profile` and admits or waitlists a new or waitlisted player. A revoked player gets `{:error, :revoked}`."
   @spec sign_in(Profile.t()) :: {:ok, Player.t()} | {:error, :revoked | Ecto.Changeset.t()}

@@ -5,7 +5,7 @@ defmodule TalesForge.Game.InnWorldTest do
   Tin Valley session (and not for a session made before the feature existed).
   """
   use TalesForge.DataCase, async: false
-  alias TalesForge.GameCharacter.Rows
+  alias TalesForge.Characters.Rows
 
   alias TalesForge.Game.{Features, Pack}
   alias TalesForge.GameSessions

@@ -1,9 +1,9 @@
 defmodule TalesForge.Game.OfferTest do
   use ExUnit.Case, async: true
 
+  alias TalesForge.Characters.GameCharacter
   alias TalesForge.Game.{Offer, Trade}
   alias TalesForge.Game.Schemas.{PlayerAction, SingleAction}
-  alias TalesForge.GameCharacter
 
   doctest Offer
 

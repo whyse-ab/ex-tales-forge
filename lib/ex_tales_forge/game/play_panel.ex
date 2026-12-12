@@ -20,7 +20,7 @@ defmodule TalesForge.Game.PlayPanel do
     Enum.map(living ++ others, &person(&1, cast[&1]))
   end
 
-  defp person(npc_id, nil), do: person(npc_id, %TalesForge.GameCharacter{slug: npc_id})
+  defp person(npc_id, nil), do: person(npc_id, %TalesForge.Characters.GameCharacter{slug: npc_id})
 
   defp person(npc_id, member) do
     detail = Cast.details(member)

@@ -1,14 +1,14 @@
 defmodule TalesForgeWeb.PlayLive.BookmarkEvents do
   @moduledoc """
   The play page's bookmark events (Living Manuscript slice 6). What may be
-  marked is decided by `TalesForge.GameCharacter.Bookmarks`, including
+  marked is decided by `TalesForge.Characters.Bookmarks`, including
   ownership of the turn's session.
   """
 
   import Phoenix.LiveView, only: [push_event: 3, stream_insert: 3]
   import Phoenix.Component, only: [assign: 3]
 
-  alias TalesForge.GameCharacter.Bookmarks
+  alias TalesForge.Characters.Bookmarks
   alias TalesForge.GameSessions
 
   @doc "The assigns of a page: the character and its bookmarks."

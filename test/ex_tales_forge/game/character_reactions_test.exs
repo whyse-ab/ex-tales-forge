@@ -8,7 +8,7 @@ defmodule TalesForge.Game.CharacterReactionsTest do
 
   import ExUnit.CaptureLog
   import Ecto.Query
-  alias TalesForge.GameCharacter.Rows
+  alias TalesForge.Characters.Rows
 
   alias TalesForge.AI.Prompt.Assemble
   alias TalesForge.AI.Prompt.Files
@@ -144,7 +144,7 @@ defmodule TalesForge.Game.CharacterReactionsTest do
     end)
 
     world = session.world_state
-    cast = TalesForge.GameCharacter.Store.cast(session.id)
+    cast = TalesForge.Characters.Store.cast(session.id)
     assert "innkeep" in world["present_npcs"]
 
     [r] =
@@ -196,7 +196,7 @@ defmodule TalesForge.Game.CharacterReactionsTest do
 
     cast =
       session.id
-      |> TalesForge.GameCharacter.Store.cast()
+      |> TalesForge.Characters.Store.cast()
       |> update_in(["innkeep"], &%{&1 | runtime: %{"reaction" => %{"emotion" => "calm"}}})
 
     Req.Test.stub(Jev.HTTP, &Jev.Test.error(&1, 500, "boom"))
@@ -306,7 +306,7 @@ defmodule TalesForge.Game.CharacterReactionsTest do
 
     refute Map.has_key?(GameSessions.get_session!(session.id).world_state, "npc_moods")
 
-    assert TalesForge.GameCharacter.Store.cast(session.id)["innkeep"].runtime["reaction"][
+    assert TalesForge.Characters.Store.cast(session.id)["innkeep"].runtime["reaction"][
              "stance"
            ] ==
              "cool"
@@ -335,7 +335,7 @@ defmodule TalesForge.Game.CharacterReactionsTest do
     assert {:ok, _} =
              TurnProcessor.run(session.id, {"ask Brenna for a room", PlayerAction.encode(action)})
 
-    assert TalesForge.GameCharacter.Store.cast(session.id)["innkeep"].runtime["reaction"] == nil
+    assert TalesForge.Characters.Store.cast(session.id)["innkeep"].runtime["reaction"] == nil
     assert Repo.all(from c in AICall, where: c.purpose == "npc_reaction") == []
   end
 

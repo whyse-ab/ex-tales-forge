@@ -8,8 +8,8 @@ defmodule TalesForge.Intention do
       `PlayerAction`. The persona runner (`bot`) comes in this way too.
     * `by: :gm` — the GM's updates (not yet an Intention).
     * `by: :system` — the rules: an NPC's gut reaction (`CharacterReactions`), a
-      concern that waits (`GameCharacter.Actions.ReactToTime`), how an NPC warms
-      to a speaker (`GameCharacter.Actions.OnPlayerTalked`) and its
+      concern that waits (`Characters.Actions.ReactToTime`), how an NPC warms
+      to a speaker (`Characters.Actions.OnPlayerTalked`) and its
       initiative (`Initiative`).
 
   The turn applies them (`TalesForge.Game.Turn.Intentions`); nothing that

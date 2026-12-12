@@ -9,10 +9,11 @@ defmodule TalesForge.GameSessions do
 
   require Logger
 
-  alias TalesForge.GameCharacter
+  alias TalesForge.Characters
 
   alias TalesForge.AI.Calls.{Steps, Tags}
   alias TalesForge.AI.Jev
+  alias TalesForge.Characters.{Roster, Seeding}
   alias TalesForge.Config
   alias TalesForge.Fronts
   alias TalesForge.Game.Adventures
@@ -25,7 +26,6 @@ defmodule TalesForge.GameSessions do
   alias TalesForge.Game.Schemas.PlayerAction
   alias TalesForge.Game.Turn.Store
   alias TalesForge.Game.World
-  alias TalesForge.GameCharacter.{Roster, Seeding}
   alias TalesForge.GameSessions.TurnRequest
   alias TalesForge.PubSub.GameSession, as: SessionPubSub
   alias TalesForge.Repo
@@ -40,15 +40,15 @@ defmodule TalesForge.GameSessions do
 
   @doc """
   The session with its player character in `world_state["character"]`, read
-  from the character's row (`TalesForge.GameCharacter.Store.put_sheet/1`).
+  from the character's row (`TalesForge.Characters.Store.put_sheet/1`).
   """
   @spec get_session!(Ecto.UUID.t()) :: GameSession.t()
-  def get_session!(id), do: GameSession |> Repo.get!(id) |> GameCharacter.Store.put_sheet()
+  def get_session!(id), do: GameSession |> Repo.get!(id) |> Characters.Store.put_sheet()
 
   defp get_session(id) do
     case Repo.get(GameSession, id) do
       nil -> {:error, :not_found}
-      session -> {:ok, GameCharacter.Store.put_sheet(session)}
+      session -> {:ok, Characters.Store.put_sheet(session)}
     end
   end
 
@@ -59,7 +59,7 @@ defmodule TalesForge.GameSessions do
 
   Besides the session fields, `attrs` takes `:adventure_id` and the player
   character options `:controller` (`"player"` or `"bot"`), `:controller_ref`
-  and `:owner_player_id` (see `TalesForge.GameCharacter.Store.seed_session/2`).
+  and `:owner_player_id` (see `TalesForge.Characters.Store.seed_session/2`).
 
   `:character` is a created player character in the shape of a pack character
   file (`TalesForge.Characters.Creation.finalize/1`). It replaces the pack's
@@ -94,7 +94,7 @@ defmodule TalesForge.GameSessions do
          :ok <- Seeding.seed_session(session),
          :ok <- Fronts.seed_session(session),
          {:ok, session} <- Roster.refresh_session_world_state(session),
-         :ok <- GameCharacter.Store.seed_session(session, character_opts),
+         :ok <- Characters.Store.seed_session(session, character_opts),
          {:ok, _} <- ensure_scene(session) do
       {:ok, Repo.preload(session, [:front_instances])}
     end
@@ -283,7 +283,7 @@ defmodule TalesForge.GameSessions do
 
   # Board card 845b6b15: a stored thought follows its GM entry (flag on only).
   defp thought_rows(%{thought: %{"text" => text} = thought} = turn) when is_binary(text),
-    do: [{turn.inserted_at, TalesForge.GameCharacter.Thought.entry(turn.id, thought)}]
+    do: [{turn.inserted_at, TalesForge.Characters.Thought.entry(turn.id, thought)}]
 
   defp thought_rows(_turn), do: []
 

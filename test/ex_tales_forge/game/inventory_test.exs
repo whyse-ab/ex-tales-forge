@@ -1,11 +1,11 @@
 defmodule TalesForge.Game.InventoryTest do
   use TalesForge.DataCase, async: false
 
+  alias TalesForge.Characters.GameCharacter
+  alias TalesForge.Characters.Roster
   alias TalesForge.Game.Inventory
   alias TalesForge.Game.Schemas.SingleAction
   alias TalesForge.Game.World
-  alias TalesForge.GameCharacter
-  alias TalesForge.GameCharacter.Roster
   alias TalesForge.GameSessions
   alias TalesForge.Repo
   alias TalesForge.Schemas.Turn

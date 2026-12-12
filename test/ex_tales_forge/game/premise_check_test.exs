@@ -286,7 +286,9 @@ defmodule TalesForge.Game.PremiseCheckTest do
         }
       }
 
-      cast = %{"cobb" => %TalesForge.GameCharacter{slug: "cobb", name: "Cobb", role: "brute"}}
+      cast = %{
+        "cobb" => %TalesForge.Characters.GameCharacter{slug: "cobb", name: "Cobb", role: "brute"}
+      }
 
       fronts = [%{front_id: "orc_nest", status: "live", definition: %{"name" => "Orc nest"}}]
 
