@@ -7,6 +7,9 @@ defmodule TalesForge.Game.Turn.Outcome do
       `turn.prose_mismatch` event. There is no GM re-run.
     * On an unclear turn (`TalesForge.Game.Clarify`), where nothing moves,
       it also runs for `:paid` and `:item`, with no flag.
+    * On a turn with no trade and no gift (no coin change and no item
+      gained), it also runs for `:item`, with no flag: goods the prose
+      hands over are logged with the turn number (#847). Log only.
     * Always: the post-check also runs for the `:wound` kind
       alone. Each hit or blood in the prose that the exchange does not have
       is logged and stored as a `turn.prose_mismatch` event.
@@ -103,9 +106,8 @@ defmodule TalesForge.Game.Turn.Outcome do
     state? =
       Turn.flag?(turn, :turn_state_from_mechanics) or Turn.flag?(turn, :turn_apply_outcomes)
 
-    # An unclear turn moves nothing, so coins handed over and items count
-    # there with no flag (a price the question quotes does not).
-    kinds = if is_map(turn.intent.clarify), do: [:wound, :paid, :item], else: [:wound]
+    # The kinds that count with no flag: an unclear turn, or no trade and no gift.
+    kinds = ProseCheck.unflagged(turn.intent.clarify, record)
 
     if record do
       mismatches =
@@ -116,8 +118,8 @@ defmodule TalesForge.Game.Turn.Outcome do
       if mismatches != [],
         do:
           Logger.warning(
-            "prose mismatch session=#{turn.session.id} turn=#{turn.number} " <>
-              "count=#{length(mismatches)} kinds=#{inspect(Enum.map(mismatches, & &1.kind))}"
+            "prose mismatch session=#{turn.session.id} turn=#{turn.number} count=#{length(mismatches)} " <>
+              "kinds=#{inspect(Enum.map(mismatches, & &1.kind))} details=#{inspect(Enum.map(mismatches, & &1.detail))}"
           )
 
       ProseCheck.event(mismatches, record)

@@ -239,7 +239,8 @@ defmodule TalesForge.TurnPipeline.Replay do
     |> Repo.all()
   end
 
-  # The stub intent: the first expected action, with an item id for a buy.
+  # The stub intent: the first expected action, with its recorded Jev
+  # `parameters` when the fixture has them, else an item id for a buy.
   defp player_action(text, expect, context) do
     first = expect |> get_in(["intent", "actions"]) |> List.first() || %{"action" => "other"}
 
@@ -248,7 +249,8 @@ defmodule TalesForge.TurnPipeline.Replay do
       "action" => %{
         "action_type" => first["action"],
         "target" => first["target"],
-        "parameters" => params(first["action"], text, first["target"], context)
+        "parameters" =>
+          first["parameters"] || params(first["action"], text, first["target"], context)
       },
       "deferred_actions" => [],
       "confidence" => 0.9

@@ -41,6 +41,7 @@ defmodule TalesForge.Game.Turn.Board do
   alias TalesForge.Game.Reflection
 
   alias TalesForge.Game.Schemas.{HandlerResult, PlayerAction, SingleAction}
+  alias TalesForge.Game.Served
 
   alias TalesForge.Game.Train
   alias TalesForge.Game.TurnApply
@@ -441,9 +442,16 @@ defmodule TalesForge.Game.Turn.Board do
 
     asked? = Inventory.asked?(action, traders, pa.overall_intent) and pa.offer_answer != :accept
 
-    if asked? or Inventory.unclear?(action),
-      do: Inventory.offer(world_state, traders, action),
-      else: Inventory.apply_transaction(world_state, traders, action)
+    cond do
+      asked? or Inventory.unclear?(action) ->
+        Inventory.offer(world_state, traders, action)
+
+      reason = Served.refusal(world_state, pa, action) ->
+        {:error, reason}
+
+      true ->
+        Inventory.apply_transaction(world_state, traders, action)
+    end
   end
 
   defp decide_inventory(world_state, traders, %{action: action}),
@@ -480,27 +488,8 @@ defmodule TalesForge.Game.Turn.Board do
     end
   end
 
-  defp trader_id(world, session_id, action) do
-    present = List.wrap(world["present_npcs"])
-    item_id = (action.parameters || %{})["item_id"]
-
-    cond do
-      action.target in present ->
-        action.target
-
-      action.action_type == :buy and is_binary(item_id) ->
-        session_id
-        |> Roster.traders(present)
-        |> Enum.find_value(&seller(&1, item_id))
-
-      true ->
-        nil
-    end
-  end
-
-  defp seller({npc_id, %GameCharacter{inventory: stock}}, item_id) do
-    if Enum.any?(stock, &(&1["id"] == item_id)), do: npc_id
-  end
+  defp trader_id(world, session_id, action),
+    do: Inventory.seller(action, Roster.traders(session_id, List.wrap(world["present_npcs"])))
 
   # `board` with the haggled price on its action, when the words ask for a
   # haggle and the trade has a price.

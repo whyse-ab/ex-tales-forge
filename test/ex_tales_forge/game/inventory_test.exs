@@ -274,6 +274,65 @@ defmodule TalesForge.Game.InventoryTest do
     end
   end
 
+  # Issue #847, session c1b90ed0 turn 2: Jev put the item in the target.
+  describe "buy with the item id in the target" do
+    setup do
+      {:ok, session} =
+        GameSessions.create_session(%{name: "Tin Valley Stew", adventure_id: "tin_valley"})
+
+      world = session.world_state
+      {:ok, world: world, traders: Roster.traders(session.id, world["present_npcs"] || [])}
+    end
+
+    test "the target is the item, and its present seller is the trader",
+         %{world: world, traders: traders} do
+      action = %SingleAction{
+        action_type: :buy,
+        target: "stew_bowl",
+        parameters: %{"price_copper" => 5}
+      }
+
+      assert Inventory.seller(action, traders) == "innkeep"
+      assert Inventory.seller(%{action | target: "innkeep"}, traders) == "innkeep"
+      before = Inventory.coin_total_copper(get_in(world, ["character", "coins"]))
+      stew = Inventory.item_quantity(traders["innkeep"].inventory, "stew_bowl")
+
+      assert {:ok, updated, %{applied: ["bought 1x stew_bowl for 5c"]}, [trader]} =
+               Inventory.apply_transaction(world, traders, action)
+
+      assert Inventory.coin_total_copper(get_in(updated, ["character", "coins"])) == before - 5
+      assert %GameCharacter{slug: "innkeep"} = trader
+      assert Inventory.item_quantity(trader.inventory, "stew_bowl") == stew - 1
+    end
+
+    test "a target that is not sold here is refused, and nothing moves",
+         %{world: world, traders: traders} do
+      action = %SingleAction{action_type: :buy, target: "roast_pheasant", parameters: %{}}
+
+      assert Inventory.seller(action, traders) == nil
+
+      assert {:error, "That is not sold here. For sale: " <> _} =
+               Inventory.apply_transaction(world, traders, action)
+    end
+  end
+
+  # Review of #849: `Board.trader_id/3` uses `Inventory.seller/2`. A sale
+  # goes to a present NPC with no stock too, and to no NPC that is absent.
+  describe "seller/2 for a sale" do
+    test "a present NPC with no stock is the trader; an absent NPC is not" do
+      traders = %{"farmer" => %GameCharacter{slug: "farmer", inventory: []}}
+
+      sell = %SingleAction{
+        action_type: :sell,
+        target: "farmer",
+        parameters: %{"item_id" => "hunting_knife"}
+      }
+
+      assert Inventory.seller(sell, traders) == "farmer"
+      assert Inventory.seller(%{sell | target: "innkeep"}, traders) == nil
+    end
+  end
+
   describe "trades between two GameCharacters" do
     setup do
       trader = %GameCharacter{

@@ -142,6 +142,43 @@ defmodule TalesForge.Game.TradeTest do
       {:ok, session: session}
     end
 
+    # Issue #847, session c1b90ed0 turn 2: Jev put the item in the target.
+    test "#847: the item in the target is bought from its seller on the first request",
+         %{session: session} do
+      before = wealth(session, "innkeep")
+
+      action = %{
+        "action_type" => "buy",
+        "target" => "stew_bowl",
+        "parameters" => %{"price_copper" => 5}
+      }
+
+      {prompt, saved} =
+        play(session, "that stew sounds nice, I'll have some of that please", action, "innkeep")
+
+      assert prompt =~ "The server made this trade: bought 1x stew_bowl for 5c."
+      assert copper(saved.player) == copper(before.player) - 5
+      assert copper(saved.trader) == copper(before.trader) + 5
+
+      assert Inventory.item_quantity(saved.trader.inventory, "stew_bowl") ==
+               Inventory.item_quantity(before.trader.inventory, "stew_bowl") - 1
+    end
+
+    test "#847: a refused buy moves nothing, and the GM is told no trade and no handover",
+         %{session: session} do
+      before = wealth(session, "innkeep")
+      action = %{"action_type" => "buy", "target" => "roast_pheasant", "parameters" => %{}}
+
+      {prompt, saved} = play(session, "I'll have the roast pheasant, please.", action, "innkeep")
+
+      assert saved.player["coins"] == before.player["coins"]
+      assert saved.player["inventory"] == before.player["inventory"]
+      assert saved.trader.inventory == before.trader.inventory
+      assert saved.trader.coins == before.trader.coins
+      assert prompt =~ "The server refused this trade: That is not sold here."
+      assert prompt =~ "No item and no coins changed hands; narrate no payment and no handover"
+    end
+
     test "T7: a serving of ale is drunk there: Brenna is paid and her cask goes down",
          %{session: session} do
       before = wealth(session, "innkeep")

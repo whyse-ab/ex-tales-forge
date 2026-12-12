@@ -45,6 +45,7 @@ defmodule TalesForge.Game.Inventory do
   alias TalesForge.Game.Offer
   alias TalesForge.Game.QuotedOrder
   alias TalesForge.Game.Schemas.SingleAction
+  alias TalesForge.Game.Served
   alias TalesForge.Game.Trade
   alias TalesForge.Game.World
   alias TalesForge.GameCharacter
@@ -142,12 +143,8 @@ defmodule TalesForge.Game.Inventory do
     text |> QuotedOrder.words(find) |> find.()
   end
 
-  defp seller_stock(traders, npc_id) do
-    case Map.fetch(traders, npc_id) do
-      {:ok, trader} -> normalize_stock(trader.inventory)
-      :error -> traders |> Map.values() |> Enum.flat_map(&normalize_stock(&1.inventory))
-    end
-  end
+  defp seller_stock(traders, npc_id),
+    do: stock_of(if traders[npc_id], do: Map.take(traders, [npc_id]), else: traders)
 
   defp transaction(world_state, traders, action) when is_map(traders) do
     character = GameCharacter.from_sheet(Map.get(world_state, "character", %{}))
@@ -306,8 +303,10 @@ defmodule TalesForge.Game.Inventory do
   defp offer(%{"name" => name, "price_copper" => price}), do: "#{name} (#{price}c)"
 
   # The transaction after the trade `done` with the trader `npc_id`.
-  defp traded(:buy, t, {npc_id, %Trade{giver: trader, receiver: character} = done}),
-    do: put_trade(t, {npc_id, trader, character}, applied("bought", done))
+  defp traded(:buy, t, {npc_id, %Trade{giver: trader, receiver: character, item: item} = done}) do
+    t = put_trade(t, {npc_id, trader, character}, applied("bought", done))
+    %{t | world_state: Served.put(t.world_state, item["id"])}
+  end
 
   defp traded(:sell, t, {npc_id, %Trade{giver: character, receiver: trader} = done}),
     do: put_trade(t, {npc_id, trader, character}, applied("sold", done))
@@ -632,13 +631,13 @@ defmodule TalesForge.Game.Inventory do
   defp resolve_params(:pickup, params, %Transaction{action: action, ground_items: ground_items}),
     do: put_item_id(params, action, ground_items)
 
-  defp resolve_params(:buy, params, %Transaction{action: action} = t) do
-    named_npc = npc_ref(action, "")
-    item_id = item_id_in(params, action, buy_stock(t, named_npc))
+  defp resolve_params(:buy, params, %Transaction{action: action, traders: traders} = t) do
+    npc_id = seller(action, traders) || npc_ref(action, "")
+    item_id = item_id_in(params, action, stock(t, npc_id))
 
     params
     |> Map.put("item_id", item_id || "")
-    |> Map.put("npc_id", buy_npc(t, named_npc, item_id))
+    |> Map.put("npc_id", npc_id)
   end
 
   defp resolve_params(_type, params, _t), do: params
@@ -648,13 +647,6 @@ defmodule TalesForge.Game.Inventory do
 
   defp item_id_in(params, action, items),
     do: Map.get(params, "item_id") || resolve_item_id(to_string(action.target || ""), items)
-
-  # The stock to buy from: the named trader's, or every present trader's.
-  defp buy_stock(t, ""), do: all_stock(t)
-  defp buy_stock(t, named_npc), do: stock(t, named_npc)
-
-  defp buy_npc(t, "", item_id), do: seller_for_item(t, item_id || "") || ""
-  defp buy_npc(_t, named_npc, _item_id), do: named_npc
 
   defp resolved_target(%SingleAction{action_type: type} = action, params)
        when type in [:drop, :pickup],
@@ -682,15 +674,32 @@ defmodule TalesForge.Game.Inventory do
   defp ref(%SingleAction{} = action, key, default),
     do: String.trim("#{Map.get(params(action), key) || action.target || default}")
 
-  defp seller_for_item(_t, ""), do: nil
+  @doc false
+  # The one rule for the trader of the buy or sale `action`, for the buy
+  # step and for `TalesForge.Game.Turn.Board`: its `npc_id` or target when
+  # that is one of the present `traders`, else for a buy the present trader
+  # with its item in stock. A buy target that is an item id names the item,
+  # not the trader (session c1b90ed0, turn 2: Jev put "stew_bowl" in the
+  # target). Nil when no trader fits.
+  @spec seller(SingleAction.t(), %{String.t() => GameCharacter.t()}) :: String.t() | nil
+  def seller(%SingleAction{action_type: type} = action, traders) do
+    named = npc_ref(action, "")
 
-  defp seller_for_item(%Transaction{traders: traders}, item_id) when is_binary(item_id) do
-    Enum.find_value(traders, fn {npc_id, trader} ->
-      if item_quantity(trader.inventory, item_id) > 0, do: to_string(npc_id)
-    end)
+    cond do
+      Map.has_key?(traders, named) -> named
+      type == :buy -> seller_of(traders, item_id_in(params(action), action, stock_of(traders)))
+      true -> nil
+    end
   end
 
-  defp seller_for_item(_, _), do: nil
+  defp seller_of(traders, item_id),
+    do:
+      Enum.find_value(traders, fn {id, gc} ->
+        if item_quantity(normalize_stock(gc.inventory), item_id) > 0, do: id
+      end)
+
+  defp stock_of(traders),
+    do: traders |> Map.values() |> Enum.flat_map(&normalize_stock(&1.inventory))
 
   defp action_quantity(params) do
     max(1, int_field(params, ["quantity"], 1))
