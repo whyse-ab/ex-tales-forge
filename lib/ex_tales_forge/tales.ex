@@ -14,9 +14,9 @@ defmodule TalesForge.Tales do
 
   import Ecto.Query, only: [limit: 2, order_by: 2, where: 3]
 
+  alias TalesForge.Characters
   alias TalesForge.Characters.Creation.Parts
   alias TalesForge.Characters.Drafts.Listing
-  alias TalesForge.Characters.Store
   alias TalesForge.Game.Adventures
   alias TalesForge.GameSessions
   alias TalesForge.Repo
@@ -77,7 +77,7 @@ defmodule TalesForge.Tales do
     |> order_by(desc: :updated_at, desc: :id)
     |> limit(@max)
     |> Repo.all()
-    |> Store.put_sheets()
+    |> Characters.put_sheets()
     |> Enum.map(&session_tale(&1, titles))
   end
 

@@ -4,8 +4,8 @@ defmodule TalesForge.Game.Turn.Store do
   Multi with the session, the turn row, its events (each with the turn
   number), the GM reasoning, the
   fronts and NPC ticks, the work-log push, the GM's NPC updates, the
-  characters (`TalesForge.Characters.Store.write_multi/2`), the NPC Intentions
-  of the turn (`TalesForge.Characters.Signals.intentions/1`, applied by
+  characters (`TalesForge.Characters.persist_turn/2`), the NPC Intentions
+  of the turn (`TalesForge.Characters.intentions/1`, applied by
   `TalesForge.Game.Turn.Intentions.apply_all/2`) and the turn record (the GM
   prompt and the purses, `TalesForge.TurnRecords`); then character memory
   and the thought. The NPC initiatives go back in the payload
@@ -23,18 +23,16 @@ defmodule TalesForge.Game.Turn.Store do
   characters after the turn,
   `TalesForge.Game.Cast`; without it the store loads the cast). The cast
   goes to the `characters` rows, and the rows that live for a scene go
-  when the turn ends that scene (`TalesForge.Characters.Store.end_scene_multi/2`).
+  when the turn ends that scene (`TalesForge.Characters.persist_turn/2`).
   """
 
   require Logger
 
   import Ecto.Query, only: [where: 3, select: 3]
 
-  alias TalesForge.Characters
-
   alias TalesForge.AI.GMReasoning
   alias TalesForge.AI.LLM
-  alias TalesForge.Characters.{Agency, Moment, Roster, Signals, Store, Thought}
+  alias TalesForge.Characters
   alias TalesForge.Fronts
   alias TalesForge.Game.Mechanics
   alias TalesForge.Game.RollLine
@@ -79,7 +77,7 @@ defmodule TalesForge.Game.Turn.Store do
   # The saved turn as character memory and the thought see it; `actor` is
   # the character whose Intention the turn played.
   defp moment(%__MODULE__{session: session, world: world, ctx: ctx}, turn) do
-    %Moment{
+    %{
       session_id: session.id,
       turn_number: turn.turn_number,
       actor: ctx.intention.character_id,
@@ -88,11 +86,13 @@ defmodule TalesForge.Game.Turn.Store do
     }
   end
 
-  defp after_commit(%Moment{} = moment, session) do
+  defp after_commit(moment, session) do
     # Character memory (board card fc3c9371): scene end moves working
     # memory to short-term; never fails the turn.
-    with :ok <- TalesForge.Characters.Memory.Log.on_turn(moment) do
+    with :ok <- Characters.after_turn(moment) do
       # PR 2 (board card 845b6b15): Jev compression in a task, after commit.
+      # This call stays here: through Characters it closes an xref cycle
+      # (memory compression -> AI.Jev -> the game modules -> Characters).
       TalesForge.Characters.Memory.Compression.after_turn(session.id, moment.events,
         now: Map.get(moment.world, "world_tick")
       )
@@ -129,7 +129,7 @@ defmodule TalesForge.Game.Turn.Store do
       if saved.status == "dead" or Mechanics.dead?(world) do
         {:ok, []}
       else
-        {:ok, Intentions.apply_all(saved.id, Signals.intentions(heard(store, saved)))}
+        {:ok, Intentions.apply_all(saved.id, Characters.intentions(heard(store, saved)))}
       end
     end)
   end
@@ -139,7 +139,7 @@ defmodule TalesForge.Game.Turn.Store do
   # Multi saved, already the world after) gave 0, so no concern built and no
   # NPC spoke up on its own.
   defp heard(%__MODULE__{session: before, world: world, ctx: ctx} = store, saved) do
-    %Signals.Turn{
+    %{
       session_id: saved.id,
       world_state: world,
       handler: ctx.handler,
@@ -179,10 +179,7 @@ defmodule TalesForge.Game.Turn.Store do
     multi
     |> insert_events(store)
     |> Fronts.persist_tick_multi(session.id, ctx.sim)
-    |> Agency.persist_tick_multi(session.id, ctx.sim)
-    |> Store.write_multi(Map.get_lazy(ctx, :cast, fn -> Store.cast(session.id) end))
-    |> traders(session.id, Map.get(ctx, :traders, []))
-    |> Store.end_scene_multi(Characters.Memory.Log.scene_end(ctx.events))
+    |> Characters.persist_turn(character_steps(session, ctx))
     |> npc_intentions(store)
     |> TurnRecords.multi_upsert(store)
   end
@@ -200,16 +197,12 @@ defmodule TalesForge.Game.Turn.Store do
     end)
   end
 
-  # The NPCs a buy or a sale changed (`TalesForge.Game.Turn.Board`): their
-  # stock and coins, in the transaction that saves the character's, so the
-  # item and the coins change hands together or not at all.
-  defp traders(multi, _session_id, []), do: multi
-
-  defp traders(multi, session_id, traders) do
-    Ecto.Multi.run(multi, :traders, fn _repo, _changes ->
-      {:ok, Roster.put_inventories(session_id, traders)}
-    end)
-  end
+  # What the character steps of the turn need. `:traders` are the NPCs a buy
+  # or a sale changed (`TalesForge.Game.Turn.Board`): their stock and coins
+  # go in the transaction that saves the character's, so the item and the
+  # coins change hands together or not at all.
+  defp character_steps(session, ctx),
+    do: ctx |> Map.take([:sim, :events, :traders, :cast]) |> Map.put(:session_id, session.id)
 
   defp turn_changeset(%__MODULE__{session: session, ctx: ctx} = store) do
     TurnRow.changeset(%TurnRow{}, %{
@@ -258,8 +251,8 @@ defmodule TalesForge.Game.Turn.Store do
 
   # Board card 845b6b15, PR 3: the player character's thought, stored on the
   # turn and shown in the play stream.
-  defp store_thought(%Moment{} = moment, turn) do
-    case Thought.for_turn(moment) do
+  defp store_thought(moment, turn) do
+    case Characters.thought(moment) do
       nil ->
         nil
 
@@ -275,8 +268,7 @@ defmodule TalesForge.Game.Turn.Store do
 
   defp thought_entries(_turn_id, nil), do: []
 
-  defp thought_entries(turn_id, thought),
-    do: [TalesForge.Characters.Thought.entry(turn_id, thought)]
+  defp thought_entries(turn_id, thought), do: [Characters.thought_entry(turn_id, thought)]
 
   defp build_entries(%__MODULE__{raw_action: raw_action, ctx: ctx}, turn_id, mechanical) do
     [

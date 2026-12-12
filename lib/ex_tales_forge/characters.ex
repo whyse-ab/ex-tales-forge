@@ -1,0 +1,286 @@
+defmodule TalesForge.Characters do
+  @moduledoc """
+  The one public module of the Characters area (decision 0012). Other areas
+  call this module, not the modules under `TalesForge.Characters.*`. Memory
+  is part of a character (decision 0011), so this module is also the door to
+  `TalesForge.Characters.Memory`.
+
+  Each function delegates to the internal modules at run time. This module
+  adds no compile-time dependency.
+
+  ## Types
+
+  These modules are data, not logic. Other areas can name them and match
+  on them:
+
+    * `TalesForge.Characters.GameCharacter`: the character struct and its pure
+      functions `from_sheet/1`, `put/3`, `sheet_value/2`, `to_sheet/1`,
+      `from_schema/1` and the type `t/0`.
+    * `TalesForge.Characters.Schemas.GameCharacter`: the `characters` row.
+    * `TalesForge.Characters.Memory.Entry`: one memory row.
+    * `TalesForge.Characters.Drafts.StoredDraft`: a stored creation draft.
+    * `TalesForge.Characters.Creation.Draft`: a creation draft.
+
+  The creation page calls `TalesForge.Characters.Creation` and
+  `TalesForge.Characters.Drafts` directly. That door is a follow-up.
+  """
+
+  alias TalesForge.Characters.{
+    Agency,
+    Bookmarks,
+    Defaults,
+    GameCharacter,
+    Initiative,
+    Moment,
+    Person,
+    Roster,
+    Rows,
+    Seeding,
+    Signals,
+    Store,
+    Thought
+  }
+
+  alias TalesForge.Characters.Memory.{Log, Relationships}
+
+  @typedoc "One pack NPC of a session, read from its character row."
+  @type person :: Person.t()
+
+  @typedoc "The character rules of an adventure (`rules/1`)."
+  @type rules :: Defaults.rules()
+
+  # -- Sessions and sheets ---------------------------------------------------
+
+  @doc """
+  Seeds the characters of a new session: the NPCs from the pack, then the
+  NPCs at the session's place into its world, then the player character
+  (`opts` are the player character options). With `npcs_only: true`, the
+  player character step does not run. Returns the session with its world.
+  """
+  @spec seed_session(TalesForge.Schemas.GameSession.t(), map() | keyword()) ::
+          {:ok, TalesForge.Schemas.GameSession.t()} | {:error, term()}
+  def seed_session(session, opts) do
+    with :ok <- Seeding.seed_session(session),
+         {:ok, session} <- Roster.refresh_session_world_state(session) do
+      seed_player(session, opts)
+    end
+  end
+
+  defp seed_player(session, npcs_only: true), do: {:ok, session}
+
+  defp seed_player(session, opts) do
+    with :ok <- Store.seed_session(session, opts), do: {:ok, session}
+  end
+
+  @doc "The session's GM characters, read from their rows."
+  @spec cast(Ecto.UUID.t() | nil) :: TalesForge.Game.Cast.t()
+  defdelegate cast(session_id), to: Store
+
+  @doc """
+  Puts the player character's sheet from its row into the world of one
+  session, or of each session in a list.
+  """
+  @spec put_sheets(session) :: session
+        when session: TalesForge.Schemas.GameSession.t() | [TalesForge.Schemas.GameSession.t()]
+  def put_sheets(sessions),
+    do: if(is_list(sessions), do: Store.put_sheets(sessions), else: Store.put_sheet(sessions))
+
+  @doc "Saves an admin's session edit and the player character row together."
+  @spec save_session(Ecto.Changeset.t()) ::
+          {:ok, TalesForge.Schemas.GameSession.t()} | {:error, term()}
+  defdelegate save_session(changeset), to: Store
+
+  @doc "The player character sheet of each session, by session id."
+  @spec player_sheets([Ecto.UUID.t()]) :: %{Ecto.UUID.t() => map()}
+  defdelegate player_sheets(session_ids), to: Store
+
+  @doc "Puts `sheet` into `world` as its player character when it has none."
+  @spec put_world_sheet(map() | nil, map() | nil) :: map() | nil
+  defdelegate put_world_sheet(world, sheet), to: Store
+
+  @doc "Writes a row for each character that has none. Safe to run again."
+  @spec backfill() :: map()
+  defdelegate backfill(), to: Store
+
+  # -- Reading rows ----------------------------------------------------------
+
+  @doc """
+  The pack NPCs of one session, by slug, or of a list of sessions, by
+  session and slug. With `all: true`, all the characters of one session
+  (the player character too), by slug, as `TalesForge.Characters.GameCharacter`s.
+  """
+  @spec list(Ecto.UUID.t() | [Ecto.UUID.t()], keyword()) :: [person()] | [GameCharacter.t()]
+  def list(session_id_or_ids, opts \\ []), do: rows(session_id_or_ids, opts)
+
+  defp rows(session_id, all: true),
+    do: session_id |> Store.list_for_session() |> Enum.map(&GameCharacter.from_schema/1)
+
+  defp rows(session_id_or_ids, []), do: Rows.list(session_id_or_ids)
+
+  @doc "One pack NPC of the session, or nil."
+  @spec get(Ecto.UUID.t(), String.t() | nil) :: person() | nil
+  defdelegate get(session_id, npc_id), to: Rows
+
+  @doc "The changeset of an admin's edit of the NPC's whole state."
+  @spec change(person(), map()) :: Ecto.Changeset.t()
+  defdelegate change(person, runtime_state), to: Rows, as: :edit_changeset
+
+  @doc "The NPC of a saved character `row`, with its relationship `score`."
+  @spec person(TalesForge.Characters.Schemas.GameCharacter.t(), number()) :: person()
+  def person(row, score), do: Person.from_row(row, [], score)
+
+  # -- Roster and traders ----------------------------------------------------
+
+  @doc "The NPCs `npc_ids` as traders, by id."
+  @spec traders(Ecto.UUID.t(), [String.t()]) :: %{String.t() => GameCharacter.t()}
+  defdelegate traders(session_id, npc_ids), to: Roster
+
+  @doc "The ids of the NPCs at `location_id`."
+  @spec sync_present(Ecto.UUID.t(), String.t()) :: [String.t()]
+  defdelegate sync_present(session_id, location_id), to: Roster, as: :sync_present_npcs
+
+  @doc "Puts the NPCs at the session's place into its world and saves the session."
+  @spec refresh_world(TalesForge.Schemas.GameSession.t()) ::
+          {:ok, TalesForge.Schemas.GameSession.t()} | {:error, Ecto.Changeset.t()}
+  defdelegate refresh_world(session), to: Roster, as: :refresh_session_world_state
+
+  @doc "The present NPCs as the GM prompt sees them."
+  @spec notice_profiles(String.t(), [String.t()]) :: [map()]
+  defdelegate notice_profiles(session_id, npc_ids), to: Roster
+
+  @doc "The NPC as a fighter, or nil."
+  @spec combat_profile(String.t(), String.t()) :: map() | nil
+  defdelegate combat_profile(session_id, npc_id), to: Roster
+
+  @doc "The GM prompt sections of the present NPCs."
+  @spec gm_sections(Ecto.UUID.t(), [String.t()], keyword()) :: String.t()
+  defdelegate gm_sections(session_id, npc_ids, opts), to: Roster, as: :format_gm_sections
+
+  # -- The turn --------------------------------------------------------------
+
+  @doc """
+  Adds the character steps of a turn to `multi`, in this order: the NPC
+  ticks, the characters (`turn.cast`, or the cast read from the rows), the
+  goods of `turn.traders`, and the end of the scene from `turn.events`.
+  `turn` has `:session_id`, `:sim` and `:events`.
+  """
+  @spec persist_turn(Ecto.Multi.t(), map()) :: Ecto.Multi.t()
+  def persist_turn(multi, %{session_id: id} = turn) do
+    multi
+    |> Agency.persist_tick_multi(id, turn.sim)
+    |> Store.write_multi(Map.get_lazy(turn, :cast, fn -> Store.cast(id) end))
+    |> put_traders(id, Map.get(turn, :traders, []))
+    |> Store.end_scene_multi(Log.scene_end(turn.events))
+  end
+
+  defp put_traders(multi, _session_id, []), do: multi
+
+  defp put_traders(multi, session_id, traders) do
+    Ecto.Multi.run(multi, :traders, fn _repo, _changes ->
+      {:ok, Roster.put_inventories(session_id, traders)}
+    end)
+  end
+
+  @doc """
+  The NPC Intentions of a finished turn. `heard` has `:session_id`,
+  `:world_state`, `:handler`, `:raw_action` and `:world_before`.
+  """
+  @spec intentions(map()) :: [TalesForge.Intention.t()]
+  def intentions(heard), do: Signals.intentions(struct!(Signals.Turn, heard))
+
+  @doc """
+  Character memory after a saved turn. `moment` has `:session_id`,
+  `:turn_number`, `:actor`, `:events` and `:world`.
+  """
+  @spec after_turn(map()) :: :ok
+  def after_turn(moment), do: Log.on_turn(struct!(Moment, moment))
+
+  @doc "The player character's thought about a saved turn (`after_turn/1`), or nil."
+  @spec thought(map()) :: map() | nil
+  def thought(moment), do: Thought.for_turn(struct!(Moment, moment))
+
+  @doc "The play stream entry of a turn's thought."
+  @spec thought_entry(String.t(), map()) :: map()
+  defdelegate thought_entry(turn_id, thought), to: Thought, as: :entry
+
+  @doc "The NPCs as the world tick sees them."
+  @spec sim_people(Ecto.UUID.t()) :: [map()]
+  defdelegate sim_people(session_id), to: Agency
+
+  @doc "Moves the NPC's concern on by `delta_ticks`."
+  @spec adjust_concern(Ecto.UUID.t(), String.t(), integer()) :: :ok | {:ok, map()}
+  defdelegate adjust_concern(session_id, npc_id, delta_ticks), to: Agency
+
+  @doc "Changes the NPC's relationship score toward the player character by `delta`."
+  @spec bump_relationship(Ecto.UUID.t(), String.t(), number()) :: {:ok, number()}
+  defdelegate bump_relationship(session_id, npc_id, delta), to: Relationships, as: :bump
+
+  @doc "Marks the NPC's initiative as spoken and returns its payload, or `:none`."
+  @spec speak_up(Ecto.UUID.t(), String.t(), integer() | nil) ::
+          {:ok, Initiative.payload()} | :none
+  defdelegate speak_up(session_id, npc_id, world_tick), to: Initiative
+
+  @doc "Sends an initiative payload to the session's play page."
+  @spec broadcast_initiative(Ecto.UUID.t(), Initiative.payload()) :: :ok
+  defdelegate broadcast_initiative(session_id, payload), to: Initiative, as: :broadcast
+
+  # -- Memory ----------------------------------------------------------------
+
+  @doc """
+  The prompt section of what the `present` NPCs recall about the scene in
+  `world`, or nil when no one is present or no one recalls anything.
+  """
+  @spec recall_for_prompt(Ecto.UUID.t(), map(), [String.t()]) :: String.t() | nil
+  def recall_for_prompt(session_id, world, present), do: recall(session_id, world, present)
+
+  defp recall(_session_id, _world, []), do: nil
+
+  defp recall(session_id, world, present),
+    do: session_id |> Log.recall_for_scene(present, Log.scene_about(world)) |> Log.section()
+
+  @doc "Per character: interests and row count per memory tier."
+  @spec memory_overview(Ecto.UUID.t()) :: [map()]
+  defdelegate memory_overview(session_id), to: Log, as: :overview
+
+  # -- Rules and defaults ----------------------------------------------------
+
+  @doc "The character rules of the adventure."
+  @spec rules(String.t() | nil) :: rules()
+  defdelegate rules(adventure_id), to: Defaults
+
+  @doc "The defaults (skills, stats, OCEAN) that `inputs` give under `rules`."
+  @spec derive_defaults(Defaults.inputs(), rules(), integer()) :: map()
+  defdelegate derive_defaults(inputs, rules, seed), to: Defaults, as: :derive
+
+  @doc "The seed of a character's defaults in a session."
+  @spec seed_defaults(String.t() | nil, String.t()) :: non_neg_integer()
+  defdelegate seed_defaults(session_id, character_key), to: Defaults, as: :seed
+
+  # -- Bookmarks -------------------------------------------------------------
+
+  @doc """
+  The session's player character id, the ids of its marked turns and its
+  bookmarks. No character gives `{nil, MapSet.new(), []}`.
+  """
+  @spec bookmarks(Ecto.UUID.t()) :: {Ecto.UUID.t() | nil, MapSet.t(String.t()), [map()]}
+  def bookmarks(session_id), do: session_id |> Bookmarks.character_id() |> marks()
+
+  defp marks(nil), do: {nil, MapSet.new(), []}
+  defp marks(id), do: {id, Bookmarks.marked_ids(id), Bookmarks.list(id)}
+
+  @doc """
+  Marks the GM passage of `turn_id`, or unmarks it, and returns the
+  character's bookmarks after the change.
+  """
+  @spec toggle_bookmark(Ecto.UUID.t(), String.t()) ::
+          {:ok, :added | :removed, TalesForge.Schemas.Turn.t(), [map()]} | {:error, :not_found}
+  def toggle_bookmark(character_id, turn_id) do
+    with {:ok, state, turn} <- Bookmarks.toggle(character_id, turn_id),
+         do: {:ok, state, turn, Bookmarks.list(character_id)}
+  end
+
+  @doc "The marked turn `turn_id` of the character."
+  @spec bookmark(Ecto.UUID.t(), String.t()) ::
+          {:ok, TalesForge.Schemas.Turn.t()} | {:error, :not_found}
+  defdelegate bookmark(character_id, turn_id), to: Bookmarks, as: :fetch_marked
+end

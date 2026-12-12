@@ -9,7 +9,7 @@ defmodule TalesForge.Game.SceneProcessor do
 
   alias TalesForge.AI.LLM
   alias TalesForge.AI.Prompt.Assemble
-  alias TalesForge.Characters.{Roster, Store}
+  alias TalesForge.Characters
   alias TalesForge.Game.Context
   alias TalesForge.Game.Mechanics
   alias TalesForge.Game.World
@@ -40,7 +40,7 @@ defmodule TalesForge.Game.SceneProcessor do
     started = System.monotonic_time(:millisecond)
 
     with %GameSession{} = stored <- Repo.get(GameSession, session_id),
-         session = Store.put_sheet(stored),
+         session = Characters.put_sheets(stored),
          true <- needs_scene?(session.world_state),
          {:ok, payload} <- describe_scene(session) do
       elapsed = System.monotonic_time(:millisecond) - started
@@ -118,7 +118,7 @@ defmodule TalesForge.Game.SceneProcessor do
   end
 
   defp finalize_scene(%GameSession{id: session_id}, %Scene{} = scene, llm_source) do
-    session = GameSession |> Repo.get!(session_id) |> Store.put_sheet()
+    session = GameSession |> Repo.get!(session_id) |> Characters.put_sheets()
 
     world_state =
       session.world_state
@@ -126,7 +126,7 @@ defmodule TalesForge.Game.SceneProcessor do
       |> Map.put("location_name", scene.location_name)
 
     with {:ok, session} <- persist_world_state(session, world_state),
-         {:ok, session} <- Roster.refresh_session_world_state(session) do
+         {:ok, session} <- Characters.refresh_world(session) do
       payload = %{
         session_id: session.id,
         location_id: scene.location_id,

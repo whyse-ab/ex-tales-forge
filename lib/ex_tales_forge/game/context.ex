@@ -12,13 +12,13 @@ defmodule TalesForge.Game.Context do
     messages.
 
   The people come from the session's cast (`TalesForge.Game.Cast`): pass
-  the turn's cast, or the functions load it (`TalesForge.Characters.Store.cast/1`).
+  the turn's cast, or the functions load it (`TalesForge.Characters.cast/1`).
   """
 
   # NON-NEGOTIABLE: Core runtime. Pure Ecto + game logic only.
   # Rules come from AI.Prompt.Files (which may be pack-aware), but state is Ecto.
 
-  alias TalesForge.Characters.{Roster, Store}
+  alias TalesForge.Characters
   alias TalesForge.Game.Arrivals
   alias TalesForge.Game.Cast
   alias TalesForge.Game.Gestures
@@ -45,7 +45,7 @@ defmodule TalesForge.Game.Context do
   """
   @spec build_intent_context(GameSession.t(), Cast.t() | nil) :: map()
   def build_intent_context(%GameSession{} = session, cast \\ nil) do
-    cast = cast || Store.cast(session.id)
+    cast = cast || Characters.cast(session.id)
     world = session.world_state || %{}
     location_id = Map.get(world, "location_id", "weary_pilgrim")
     location = World.runtime_location(world, location_id)
@@ -111,10 +111,10 @@ defmodule TalesForge.Game.Context do
       else: Map.get(location, "exits", [])
   end
 
-  # What each present NPC sells: its inventory as a trader (TalesForge.Characters.Roster.traders/2).
+  # What each present NPC sells: its inventory as a trader (`TalesForge.Characters.traders/2`).
   defp npc_stock(session_id, present_npcs) do
     session_id
-    |> Roster.traders(present_npcs)
+    |> Characters.traders(present_npcs)
     |> Map.new(fn {npc_id, trader} -> {npc_id, trader.inventory} end)
   end
 
@@ -182,7 +182,7 @@ defmodule TalesForge.Game.Context do
   """
   @spec build_gm_context(GameSession.t(), Cast.t() | nil) :: map()
   def build_gm_context(%GameSession{} = session, cast \\ nil) do
-    cast = cast || Store.cast(session.id)
+    cast = cast || Characters.cast(session.id)
     intent = build_intent_context(session, cast)
     world = session.world_state || %{}
     adventure_id = Map.get(world, "adventure_id")

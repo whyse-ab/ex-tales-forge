@@ -5,7 +5,7 @@ defmodule TalesForge.Game.Absent do
   case: the knife sold to Hilde at the inn while she was at her forge).
   """
 
-  alias TalesForge.Characters.Roster
+  alias TalesForge.Characters
   alias TalesForge.Game.Inventory
 
   @doc ~s(The reason "<name> isn't here." when `action` names a person of `session` not in `world`'s `"present_npcs"`, or nil.)
@@ -17,7 +17,7 @@ defmodule TalesForge.Game.Absent do
   def reason(%{id: session_id}, action, world) do
     id = Inventory.named_trader(action)
 
-    case id not in ["" | List.wrap(world["present_npcs"])] && Roster.traders(session_id, [id]) do
+    case id not in ["" | List.wrap(world["present_npcs"])] && Characters.traders(session_id, [id]) do
       %{^id => %{name: name}} -> "#{name} isn't here."
       _present_or_nobody -> nil
     end

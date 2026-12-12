@@ -17,7 +17,7 @@ defmodule TalesForge.Game.Turn.Combat do
   tests, otherwise from `:rand`.
   """
 
-  alias TalesForge.Characters.Defaults
+  alias TalesForge.Characters
   alias TalesForge.Characters.GameCharacter
   alias TalesForge.Game.Combat
   alias TalesForge.Game.Schemas.{HandlerResult, PlayerAction}
@@ -145,7 +145,7 @@ defmodule TalesForge.Game.Turn.Combat do
 
   defp new_foe(turn, id, name) do
     rules = turn.adapters.character_rules.(Turn.world_before(turn)["adventure_id"])
-    foe = Combat.minor_foe({id, name}, rules, Defaults.seed(turn.session.id, id))
+    foe = Combat.minor_foe({id, name}, rules, Characters.seed_defaults(turn.session.id, id))
     {foe, foe}
   end
 

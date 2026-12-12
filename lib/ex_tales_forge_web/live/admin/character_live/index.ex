@@ -4,14 +4,14 @@ defmodule TalesForgeWeb.AdminLive.CharacterLive.Index do
   """
 
   use TalesForgeWeb, :live_view
-  alias TalesForge.Characters.Rows
+  alias TalesForge.Characters
 
   alias TalesForge.Admin
 
   @impl true
   def mount(%{"id" => session_id}, _session, socket) do
     session = Admin.get_session!(session_id)
-    npcs = Rows.list(session_id)
+    npcs = Characters.list(session_id)
 
     {:ok,
      socket

@@ -11,8 +11,8 @@ defmodule TalesForge.Playtest.CharacterChanges do
 
     * **NPC start**: the authored definition copied into the NPC's row,
       `characters.definition` (mood, home location, current concern), and
-      the seed defaults of `TalesForge.Characters.Roster` (relationship 0.0, no memories).
-    * **NPC end**: the NPC's row as `TalesForge.Characters.Rows` reads it (mood,
+      the seed defaults of `TalesForge.Characters` (relationship 0.0, no memories).
+    * **NPC end**: the NPC's row as `TalesForge.Characters.list/2` reads it (mood,
       location, relationship score, current concern, the newest 20
       memories) and its latest Jev reaction, `characters.runtime["reaction"]`.
     * **Memories**: the row's memory list joined with `character_memories`
@@ -22,7 +22,7 @@ defmodule TalesForge.Playtest.CharacterChanges do
       from its text.
     * **Player character**: the sheet copied into `characters.definition` at
       creation (start) and the character's row (end,
-      `TalesForge.Characters.Store.player_sheets/1`); travel from
+      `TalesForge.Characters.player_sheets/1`); travel from
       `player.travel` session events; learning points and improvement rolls
       from each turn's `mechanical_resolution`.
     * **Levers**: OCEAN, Maslow level and concerns from the `characters` rows.
@@ -44,7 +44,6 @@ defmodule TalesForge.Playtest.CharacterChanges do
   import Ecto.Query
 
   alias TalesForge.Characters
-  alias TalesForge.Characters.Store
   alias TalesForge.Game.Pack
 
   alias TalesForge.Playtest.CharacterChanges.{
@@ -154,9 +153,9 @@ defmodule TalesForge.Playtest.CharacterChanges do
   end
 
   # The world keys `build/1` reads, with the player character from its row
-  # (`TalesForge.Characters.Store.put_world_sheet/2`).
+  # (`TalesForge.Characters.put_world_sheet/2`).
   defp load_worlds(ids) do
-    sheets = Store.player_sheets(ids)
+    sheets = Characters.player_sheets(ids)
 
     from(g in GameSession,
       where: g.id in ^ids,
@@ -168,12 +167,12 @@ defmodule TalesForge.Playtest.CharacterChanges do
          }}
     )
     |> Repo.all()
-    |> Map.new(fn {id, world} -> {id, Store.put_world_sheet(world, sheets[id])} end)
+    |> Map.new(fn {id, world} -> {id, Characters.put_world_sheet(world, sheets[id])} end)
   end
 
   defp load_npcs(ids) do
     ids
-    |> TalesForge.Characters.Rows.list_many()
+    |> TalesForge.Characters.list()
     |> Enum.map(fn %{personality: definition} = npc ->
       %{
         session_id: npc.row.game_session_id,

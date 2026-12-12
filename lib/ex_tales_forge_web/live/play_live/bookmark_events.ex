@@ -1,22 +1,20 @@
 defmodule TalesForgeWeb.PlayLive.BookmarkEvents do
   @moduledoc """
   The play page's bookmark events (Living Manuscript slice 6). What may be
-  marked is decided by `TalesForge.Characters.Bookmarks`, including
+  marked is decided by `TalesForge.Characters`, including
   ownership of the turn's session.
   """
 
   import Phoenix.LiveView, only: [push_event: 3, stream_insert: 3]
   import Phoenix.Component, only: [assign: 3]
 
-  alias TalesForge.Characters.Bookmarks
+  alias TalesForge.Characters
   alias TalesForge.GameSessions
 
   @doc "The assigns of a page: the character and its bookmarks."
   @spec init(Ecto.UUID.t()) :: map()
   def init(session_id) do
-    character_id = Bookmarks.character_id(session_id)
-    marked = if character_id, do: Bookmarks.marked_ids(character_id), else: MapSet.new()
-    list = if character_id, do: Bookmarks.list(character_id), else: []
+    {character_id, marked, list} = Characters.bookmarks(session_id)
     %{character_id: character_id, marked: marked, bookmarks: list}
   end
 
@@ -34,10 +32,10 @@ defmodule TalesForgeWeb.PlayLive.BookmarkEvents do
   @doc "Marks the GM passage of `turn_id`, or unmarks it, and refreshes the list."
   @spec toggle(Phoenix.LiveView.Socket.t(), term()) :: Phoenix.LiveView.Socket.t()
   def toggle(%{assigns: %{character_id: id}} = socket, turn_id) when is_binary(id) do
-    case Bookmarks.toggle(id, turn_id) do
-      {:ok, state, turn} ->
+    case Characters.toggle_bookmark(id, turn_id) do
+      {:ok, state, turn, list} ->
         socket
-        |> assign(:bookmarks, Bookmarks.list(id))
+        |> assign(:bookmarks, list)
         |> stream_insert(:entries, entry(turn, state == :added))
 
       {:error, :not_found} ->
@@ -54,7 +52,7 @@ defmodule TalesForgeWeb.PlayLive.BookmarkEvents do
   """
   @spec jump(Phoenix.LiveView.Socket.t(), term()) :: Phoenix.LiveView.Socket.t()
   def jump(%{assigns: %{character_id: id}} = socket, turn_id) when is_binary(id) do
-    case Bookmarks.fetch_marked(id, turn_id) do
+    case Characters.bookmark(id, turn_id) do
       {:ok, turn} ->
         entry = entry(turn, true)
 
