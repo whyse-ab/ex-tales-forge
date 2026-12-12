@@ -37,7 +37,6 @@ defmodule TalesForge.Game.Turn.Board do
   alias TalesForge.Game.Mechanics
   alias TalesForge.Game.Offer
   alias TalesForge.Game.OutcomeRecord
-  alias TalesForge.Game.Perception
   alias TalesForge.Game.Progression
   alias TalesForge.Game.Reflection
 
@@ -51,6 +50,7 @@ defmodule TalesForge.Game.Turn.Board do
   alias TalesForge.Game.WorldClock
   alias TalesForge.Game.WorldSim
   alias TalesForge.Schemas.GameSession
+  alias TalesForge.World.Perception
 
   @enforce_keys [:session, :handler, :player_action, :mechanical]
   defstruct [:session, :character, :handler, :player_action, :mechanical, opts: []]

@@ -1,4 +1,55 @@
-defmodule TalesForge.Social.Hearing do
+defmodule TalesForge.World.Perception.Clarity do
+  @moduledoc """
+  How well one listener heard an utterance (`docs/design-social-layer.md`
+  §2.3): the `level` (`:clear`, `:partial` or `:none`), the signal-to-noise
+  ratio at her ear (`snr_db`, nil without speech) and `keep`, the share of
+  words heard (1.0 clear, 0.3..0.9 partial, 0.0 none).
+  """
+
+  defstruct level: :none, snr_db: nil, keep: 0.0
+
+  @type level :: :clear | :partial | :none
+  @type t :: %__MODULE__{level: level(), snr_db: float() | nil, keep: float()}
+end
+
+defmodule TalesForge.World.Perception.Listener do
+  @moduledoc """
+  A character who may hear an utterance (`docs/design-social-layer.md`
+  §2.1): its id, its distance to the speaker in metres (default 3 m, the
+  decided distance of everyone but the addressee) and its hearing modifier
+  in dB (`TalesForge.World.Perception.Hearing.modifier/1`).
+  """
+
+  @enforce_keys [:character_id]
+  defstruct [:character_id, distance_m: 3.0, hearing_db: 0]
+
+  @type t :: %__MODULE__{character_id: String.t(), distance_m: number(), hearing_db: integer()}
+end
+
+defmodule TalesForge.World.Perception.Utterance do
+  @moduledoc """
+  One line spoken in a place (`docs/design-social-layer.md` §2.1): the
+  speaker, the `voice` (`:whisper`, `:talk`, `:shout` or `:none` for no
+  speech), the words, the room's noise (`ambient_db`, default 50 dB), the
+  addressee and the turn.
+  """
+
+  @enforce_keys [:speaker_id, :voice]
+  defstruct [:speaker_id, :voice, text: "", ambient_db: 50, addressee_id: nil, turn_number: 0]
+
+  @type voice :: :whisper | :talk | :shout | :none
+
+  @type t :: %__MODULE__{
+          speaker_id: String.t(),
+          voice: voice(),
+          text: String.t(),
+          ambient_db: number(),
+          addressee_id: String.t() | nil,
+          turn_number: non_neg_integer()
+        }
+end
+
+defmodule TalesForge.World.Perception.Hearing do
   @moduledoc """
   Who hears what, computed in game code (`docs/design-social-layer.md` §2).
   Pure: no LLM, no Repo, not wired into the turn yet.
@@ -18,7 +69,7 @@ defmodule TalesForge.Social.Hearing do
   """
 
   alias TalesForge.Characters.GameCharacter
-  alias TalesForge.Social.{Clarity, Listener, Utterance}
+  alias TalesForge.World.Perception.{Clarity, Listener, Utterance}
 
   @whisper_db 40
   @talk_db 60
@@ -36,9 +87,9 @@ defmodule TalesForge.Social.Hearing do
   @doc """
   The clarity of `utterance` for `listener`.
 
-      iex> alias TalesForge.Social.{Hearing, Listener, Utterance}
+      iex> alias TalesForge.World.Perception.{Hearing, Listener, Utterance}
       iex> Hearing.clarity(%Utterance{speaker_id: "pc", voice: :talk}, %Listener{character_id: "innkeep", distance_m: 1.0})
-      %TalesForge.Social.Clarity{level: :clear, snr_db: 10.0, keep: 1.0}
+      %TalesForge.World.Perception.Clarity{level: :clear, snr_db: 10.0, keep: 1.0}
   """
   @spec clarity(Utterance.t(), Listener.t()) :: Clarity.t()
   def clarity(%Utterance{voice: :none}, %Listener{}), do: %Clarity{}
@@ -53,7 +104,7 @@ defmodule TalesForge.Social.Hearing do
   `min(max(60, ambient + 8), 75)`, shout `min(max(85, ambient + 15), 90)`,
   a whisper stays at 40.
 
-      iex> TalesForge.Social.Hearing.voice_db(:talk, 70)
+      iex> TalesForge.World.Perception.Hearing.voice_db(:talk, 70)
       75
   """
   @spec voice_db(Utterance.voice(), number()) :: number()
@@ -83,7 +134,7 @@ defmodule TalesForge.Social.Hearing do
   the `perception` skill level / 25 rounded down (0..+4). No branch on PC or
   NPC; without the `perception` skill (skill list v1) it adds 0.
 
-      iex> TalesForge.Social.Hearing.modifier(%TalesForge.Characters.GameCharacter{race: "elf", skills: %{"perception" => 30}})
+      iex> TalesForge.World.Perception.Hearing.modifier(%TalesForge.Characters.GameCharacter{race: "elf", skills: %{"perception" => 30}})
       4
   """
   @spec modifier(GameCharacter.t()) :: integer()
@@ -101,7 +152,7 @@ defmodule TalesForge.Social.Hearing do
   when a draw seeded by `seed` is below `keep`, and a run of dropped words
   becomes one "…". The same seed gives the same fragment.
 
-      iex> alias TalesForge.Social.{Clarity, Hearing}
+      iex> alias TalesForge.World.Perception.{Clarity, Hearing}
       iex> Hearing.fragment("I take the ale", %Clarity{level: :clear, keep: 1.0}, 7)
       "I take the ale"
   """

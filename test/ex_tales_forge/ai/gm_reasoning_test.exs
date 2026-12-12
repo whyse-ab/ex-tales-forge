@@ -8,11 +8,12 @@ defmodule TalesForge.AI.GMReasoningTest do
   alias Ecto.Adapters.SQL.Sandbox
   alias TalesForge.AI.GMReasoning
   alias TalesForge.AI.Prompt.Assemble
-  alias TalesForge.Game.{Context, Intent, Perception, TurnProcessor}
+  alias TalesForge.Game.{Context, Intent, TurnProcessor}
   alias TalesForge.Game.Schemas.{GMStructuredResponse, PlayerAction}
   alias TalesForge.GameSessions
   alias TalesForge.Repo
   alias TalesForge.Schemas.{GameSession, SessionEvent, Turn}
+  alias TalesForge.World.Perception
 
   # A key the schema does not ask for: it stays in the raw reply only.
   @aside "Withholding the smuggler's mark."
