@@ -67,4 +67,4 @@ flowchart TB
 - Long actions need no special handling in the outer rings, because they compute from elapsed time.
 
 - **Alternatives rejected:** Store arrival times for moving threats (derived data, stale once speed or direction changes). Give ring 3 its own clock that ticks every fixed number of turns. Choose rings by distance alone, without relevance.
-- **Link to issue/PR:** none yet (this PR)
+- **Link to issue/PR:** [#846](https://github.com/whyse-ab/ex-tales-forge/pull/846)
