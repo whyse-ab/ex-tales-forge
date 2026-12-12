@@ -3,8 +3,8 @@
 #
 #   elixir .github/scripts/dep_warnings.exs deps-compile.log .github/dep-warnings-known.txt
 #
-# The logic is in TalesForge.DepWarnings (lib/), where Credo, Dialyzer and the
+# The logic is in TalesForge.Ops.Deploy.DepWarnings (lib/), where Credo, Dialyzer and the
 # tests cover it.
 root = Path.expand("../..", __DIR__)
-Code.require_file("lib/ex_tales_forge/dep_warnings.ex", root)
-TalesForge.DepWarnings.main(System.argv())
+Code.require_file("lib/ex_tales_forge/ops/deploy/dep_warnings.ex", root)
+TalesForge.Ops.Deploy.DepWarnings.main(System.argv())

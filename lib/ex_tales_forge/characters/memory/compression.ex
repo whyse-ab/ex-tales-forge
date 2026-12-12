@@ -161,7 +161,7 @@ defmodule TalesForge.Characters.Memory.Compression do
 
       case Application.get_env(:ex_tales_forge, :character_memory_compress, :async) do
         :sync -> fun.()
-        _ -> Task.Supervisor.start_child(TalesForge.Playtest.Supervisor, fun)
+        _ -> Task.Supervisor.start_child(TalesForge.Ops.Playtest.Supervisor, fun)
       end
     end
 

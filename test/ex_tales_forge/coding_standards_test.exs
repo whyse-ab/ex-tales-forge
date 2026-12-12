@@ -33,15 +33,15 @@ defmodule TalesForge.CodingStandardsTest do
     TalesForge.Game.Features,
     TalesForgeWeb.TimeAgo,
     TalesForge.AppRole,
-    TalesForge.DeployLanes,
-    TalesForge.DeployLanes.CLI,
+    TalesForge.Ops.Deploy.Lanes,
+    TalesForge.Ops.Deploy.Lanes.CLI,
     Mix.Tasks.Deploy.CheckBoundaries,
     TalesForge.Characters.Roster,
     TalesForge.Characters.Seeding,
     TalesForge.Characters.Agency,
     TalesForge.Characters.Rows,
     TalesForge.Characters.Memory.Rows,
-    TalesForge.Admin,
+    TalesForge.Ops.Admin,
     TalesForge.Coerce
   ]
 

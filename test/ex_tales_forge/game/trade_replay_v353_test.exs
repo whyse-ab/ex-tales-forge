@@ -10,11 +10,11 @@ defmodule TalesForge.Game.TradeReplayV353Test do
 
   import TalesForge.PlaytestHelpers, only: [stub_llm: 1]
 
-  alias TalesForge.Admin
   alias TalesForge.AI.Jev.Reading
   alias TalesForge.Characters
   alias TalesForge.Game.Inventory
   alias TalesForge.GameSessions
+  alias TalesForge.Ops.Admin
   alias TalesForge.Repo
   @servings ~w(ale_mug stew_bowl bread_cheese)
   @prices %{"ale_mug" => 2, "stew_bowl" => 5, "bread_cheese" => 2}

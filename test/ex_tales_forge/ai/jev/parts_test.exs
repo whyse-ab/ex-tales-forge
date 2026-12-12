@@ -5,8 +5,8 @@ defmodule TalesForge.AI.Jev.PartsTest do
   alias TalesForge.AI.Jev.Reading
   alias TalesForge.Game.{IntentCalibration, PlayerQuote}
   alias TalesForge.Game.Schemas.{PlayerAction, SingleAction}
-  alias TalesForge.IntentEval.{Calibration, Readers}
-  alias TalesForge.Playtest.RunMeta
+  alias TalesForge.Ops.Eval.{Calibration, Readers}
+  alias TalesForge.Ops.Playtest.RunMeta
 
   doctest PlayerQuote
   doctest IntentCalibration

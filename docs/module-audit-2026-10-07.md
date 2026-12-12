@@ -55,15 +55,15 @@ LOC is total lines (`wc -l`) in `lib/**/*.ex`. Modules nested in one file (e.g. 
 | `TalesForge.Actions.NPC.OnPlayerTalked` | `lib/ex_tales_forge/actions/npc/on_player_talked.ex` | 37 | called by agents/npc_agent |
 | `TalesForge.Actions.NPC.ReactToTime` | `lib/ex_tales_forge/actions/npc/react_to_time.ex` | 34 | called by agents/npc_agent |
 | `TalesForge.Actions.NPC.UpdateMemory` | `lib/ex_tales_forge/actions/npc/update_memory.ex` | 19 | called by actions/npc/on_overheard, actions/npc/on_player_talked |
-| `TalesForge.Admin` | `lib/ex_tales_forge/admin.ex` | 379 | called by W/live/admin/dashboard_live, W/live/admin/npc_definition_live/index, W/live/admin/npc_definition_live/show, W/live/admin/npc_live/index +4 more |
+| `TalesForge.Ops.Admin` | `lib/ex_tales_forge/admin.ex` | 379 | called by W/live/admin/dashboard_live, W/live/admin/npc_definition_live/index, W/live/admin/npc_definition_live/show, W/live/admin/npc_live/index +4 more |
 | `TalesForge.AdminAuth` | `lib/ex_tales_forge/admin_auth.ex` | 165 | called by W/controllers/admin_github_auth_controller, W/controllers/admin_session_controller, W/live/admin/hooks, W/plugs/admin_auth +2 more |
 | `TalesForge.AdminAuth.GitHub` | `lib/ex_tales_forge/admin_auth/github.ex` | 206 | called by W/controllers/admin_github_auth_controller, W/live/admin/login_live, admin_auth |
 | `TalesForge.AdminAuth.MembershipCache` | `lib/ex_tales_forge/admin_auth/membership_cache.ex` | 47 | Application child: GitHub team membership cache |
 | `TalesForge.AdminResources` | `lib/ex_tales_forge/admin_domain.ex` | 29 | Ash domain (config `ash_domains`) for AshPhoenix edit forms on runtime tables |
 | `TalesForge.AdminResources.GameSession` | `lib/ex_tales_forge/admin_resources/game_session.ex` | 87 | AshPhoenix form on `/admin/sessions/:id` |
 | `TalesForge.AdminResources.NpcInstance` | `lib/ex_tales_forge/admin_resources/npc_instance.ex` | 64 | AshPhoenix form on `/admin/sessions/:id/npcs/:npc_id` |
-| `TalesForge.AdminResources.Scene` | `lib/ex_tales_forge/admin_resources/scene.ex` | 56 | Admin scene edits via `TalesForge.Admin` |
-| `TalesForge.AdminResources.Turn` | `lib/ex_tales_forge/admin_resources/turn.ex` | 57 | Admin turn edits via `TalesForge.Admin` |
+| `TalesForge.AdminResources.Scene` | `lib/ex_tales_forge/admin_resources/scene.ex` | 56 | Admin scene edits via `TalesForge.Ops.Admin` |
+| `TalesForge.AdminResources.Turn` | `lib/ex_tales_forge/admin_resources/turn.ex` | 57 | Admin turn edits via `TalesForge.Ops.Admin` |
 | `TalesForge.Agents.NPCAgent` | `lib/ex_tales_forge/agents/npc_agent.ex` | 28 | Jido NPC agent (NPCRegistry) |
 | `TalesForge.Agents.PlayerSessionAgent` | `lib/ex_tales_forge/agents/player_session_agent.ex` | 16 | Jido agent per player session (GameSessions) |
 | `TalesForge.Collab` | `lib/ex_tales_forge/collab.ex` | 178 | Admin decisions/docs pages + `mix tales.sync_docs` (12 decisions, 13 docs on prod) |
@@ -114,13 +114,13 @@ LOC is total lines (`wc -l`) in `lib/**/*.ex`. Modules nested in one file (e.g. 
 | `TalesForge.NPCRecovery` | `lib/ex_tales_forge/npc_recovery.ex` | 61 | Application child: restarts NPC agents on boot |
 | `TalesForge.NPCRegistry` | `lib/ex_tales_forge/npc_registry.ex` | 120 | called by game/turn_processor, game_sessions, npc_recovery, npc_signals |
 | `TalesForge.NPCSignals` | `lib/ex_tales_forge/npc_signals.ex` | 124 | called by game/turn_processor |
-| `TalesForge.Playtest.AffectLevels` | `lib/ex_tales_forge/playtest/affect_levels.ex` | 63 | **flag-gated** Persona runner: Jev affect levels per persona. |
-| `TalesForge.Playtest.JevScorer` | `lib/ex_tales_forge/playtest/jev_scorer.ex` | 233 | **flag-gated** Persona runner: Jev affect scoring for runs. |
-| `TalesForge.Playtest.Personas` | `lib/ex_tales_forge/playtest/personas.ex` | 79 | **flag-gated** Persona runner (playtest only); admin playtest page. |
-| `TalesForge.Playtest.PlayerView` | `lib/ex_tales_forge/playtest/player_view.ex` | 90 | **flag-gated** Persona runner: what the bot player sees. |
-| `TalesForge.Playtest.Reports` | `lib/ex_tales_forge/playtest/reports.ex` | 193 | **flag-gated** Persona runner reports; admin playtest pages. |
-| `TalesForge.Playtest.Runner` | `lib/ex_tales_forge/playtest/runner.ex` | 483 | **flag-gated** Persona runner. Flag `PLAYTEST_RUNNER_ENABLED` (config/runtime.exs): 16 runs on playtest, 0 on prod. Admin `/admin/playtest`, `mix playtest.run`. |
-| `TalesForge.Playtest.Scorer` | `lib/ex_tales_forge/playtest/scorer.ex` | 158 | **flag-gated** Persona runner: scorer bot (admin playtest show). |
+| `TalesForge.Ops.Playtest.AffectLevels` | `lib/ex_tales_forge/playtest/affect_levels.ex` | 63 | **flag-gated** Persona runner: Jev affect levels per persona. |
+| `TalesForge.Ops.Playtest.JevScorer` | `lib/ex_tales_forge/playtest/jev_scorer.ex` | 233 | **flag-gated** Persona runner: Jev affect scoring for runs. |
+| `TalesForge.Ops.Playtest.Personas` | `lib/ex_tales_forge/playtest/personas.ex` | 79 | **flag-gated** Persona runner (playtest only); admin playtest page. |
+| `TalesForge.Ops.Playtest.PlayerView` | `lib/ex_tales_forge/playtest/player_view.ex` | 90 | **flag-gated** Persona runner: what the bot player sees. |
+| `TalesForge.Ops.Playtest.Reports` | `lib/ex_tales_forge/playtest/reports.ex` | 193 | **flag-gated** Persona runner reports; admin playtest pages. |
+| `TalesForge.Ops.Playtest.Runner` | `lib/ex_tales_forge/playtest/runner.ex` | 483 | **flag-gated** Persona runner. Flag `PLAYTEST_RUNNER_ENABLED` (config/runtime.exs): 16 runs on playtest, 0 on prod. Admin `/admin/playtest`, `mix playtest.run`. |
+| `TalesForge.Ops.Playtest.Scorer` | `lib/ex_tales_forge/playtest/scorer.ex` | 158 | **flag-gated** Persona runner: scorer bot (admin playtest show). |
 | `TalesForge.PubSub.GameSession` | `lib/ex_tales_forge/pubsub/game_session.ex` | 21 | called by W/live/play_live, game/scene_processor, game/turn_processor, game_sessions +2 more |
 | `TalesForge.Schemas.AICall` | `lib/ex_tales_forge/schemas/ai_call.ex` | 78 | called by ai_calls, ai_calls/metrics, playtest/reports |
 | `TalesForge.Schemas.FrontInstance` | `lib/ex_tales_forge/schemas/front_instance.ex` | 33 | Fronts table (15 rows prod) |

@@ -135,7 +135,7 @@ defmodule TalesForge.MixProject do
         Game: ~r/^TalesForge\.Game\./,
         "World agents": [TalesForge.World, ~r/^TalesForge\.World\./],
         "LLM and AI calls": [TalesForge.AI.LLM, ~r/^TalesForge\.AI\.Calls/],
-        Playtest: ~r/^TalesForge\.Playtest/,
+        Playtest: ~r/^TalesForge\.Ops\.Playtest/,
         Web: ~r/^TalesForgeWeb/
       ]
     ]

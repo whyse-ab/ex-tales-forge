@@ -368,7 +368,7 @@ Steps 1 and 2 are worth doing first on their own: they make any character, even 
 
 The [playtest loop](design-playtest-loop.md) has a section, *Scenario: character creation* (open PR #10 in this repo), that lists what each persona does and what gets scored. This is how the port could support it:
 
-- **Same paths as a player.** The runner (`TalesForge.Playtest.Runner`) calls the `TalesForge.Characters.Creation` functions behind the screen, then `create_session` with the result. It then waits for the GM's opening, as today. A creation-only test stops there; a full test goes on to play.
+- **Same paths as a player.** The runner (`TalesForge.Ops.Playtest.Runner`) calls the `TalesForge.Characters.Creation` functions behind the screen, then `create_session` with the result. It then waits for the GM's opening, as today. A creation-only test stops there; a full test goes on to play.
 - **What the bot sees.** `PlayerView` gets a creation view: each choice as a question with options and descriptions, the concept field, and the generated sheet. That matches the persona reply the runner already uses for GM questions (`action` plus `option_id`). The bot picks an option or writes text, such as Paul's prose concept, Lotta's own name and details, or Ronny's attempts to get 20 STR.
 - **Automatic checks** reuse the step 6 validator: race, archetype and skills exist in the world data, stats and skill points are within limits, coins and gear match the social class, and the name fits the naming lists.
 - **What gets recorded:** time and steps from start to finished character, the number of regenerations, and creation `ai_calls` under their own purpose so creation cost can be told apart from play. The judge reads what the bot saw and the sheet it ended up with.

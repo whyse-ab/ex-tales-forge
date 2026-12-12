@@ -1,7 +1,7 @@
 defmodule TalesForgeWeb.AdminLive.PlaytestLive.Show do
   @moduledoc """
   Admin: one playtest run, with its turns, scores, costs and timings, and how the
-  characters changed over it (`TalesForge.Playtest.CharacterChanges`); refreshes
+  characters changed over it (`TalesForge.Ops.Playtest.CharacterChanges`); refreshes
   while the run is going.
   """
 
@@ -11,7 +11,7 @@ defmodule TalesForgeWeb.AdminLive.PlaytestLive.Show do
   import TalesForgeWeb.CharacterChangesComponents
 
   alias TalesForge.Config
-  alias TalesForge.Playtest.{CharacterChanges, JevHeadline, Reports, RunMeta, Scorer}
+  alias TalesForge.Ops.Playtest.{CharacterChanges, JevHeadline, Reports, RunMeta, Scorer}
   alias TalesForgeWeb.TimeAgo
 
   @refresh_ms 3_000

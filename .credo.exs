@@ -120,18 +120,14 @@
                  "lib/ex_tales_forge_web/time_ago.ex",
                  "lib/ex_tales_forge/app_role.ex",
                  "lib/ex_tales_forge_web/plugs/home_app.ex",
-                 "lib/ex_tales_forge/deploy_lanes.ex",
-                 "lib/ex_tales_forge/deploy_lanes/",
+                 "lib/ex_tales_forge/ops/deploy/",
                  "lib/mix/tasks/deploy.check_boundaries.ex",
                  "lib/ex_tales_forge_web/controllers/costs_peer_controller.ex",
-                 "lib/ex_tales_forge/code_heat.ex",
-                 "lib/ex_tales_forge/code_heat/",
                  "lib/mix/tasks/code_heat.overhead.ex",
-                 "lib/ex_tales_forge/dep_warnings.ex",
                  "lib/ex_tales_forge/npc.ex",
                  "lib/ex_tales_forge/npc/rows.ex",
                  "lib/ex_tales_forge/npc/memories.ex",
-                 "lib/ex_tales_forge/admin.ex"
+                 "lib/ex_tales_forge/ops/admin/admin.ex"
                ],
                # Moved into world/ by issue 871 without specs yet (not backfilled
                # before the move): Fronts, Canon.Decision and the Position encoder.

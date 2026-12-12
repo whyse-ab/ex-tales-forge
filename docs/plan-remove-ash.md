@@ -36,7 +36,7 @@ Only two forms use `AshPhoenix.Form`. Neither edits authoring data: both edit **
 | `/admin/sessions/:id` (`SessionLive.Show`) | `name`, `status`, `world_state`, `world_clock` | `game_sessions` | `Schemas.GameSession.changeset/2` (already casts these four fields and validates status) via `to_form/1`; save with `Repo.update/1` |
 | `/admin/sessions/:id/npcs/:npc_id` (`NpcLive.Show`) | `personality`, `runtime_state`, `disposition` | `npc_instances` | `Schemas.NpcInstance.changeset/2` (already casts these) or a narrower `admin_changeset/2` that casts only those three |
 
-The other admin uses of `AdminResources` move to `Repo` calls in `TalesForge.Admin`:
+The other admin uses of `AdminResources` move to `Repo` calls in `TalesForge.Ops.Admin`:
 - dashboard counts: `Repo.aggregate(:count)` instead of `length(Ash.read!(...))`, which is also cheaper;
 - session list, sorted by `inserted_at`;
 - NPC instance lookup by session and NPC id;

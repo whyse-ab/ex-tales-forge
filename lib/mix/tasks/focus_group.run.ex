@@ -13,12 +13,12 @@ defmodule Mix.Tasks.FocusGroup.Run do
   no AI call. It also works with the flag off.
 
   The task prints the short digest for the idea board card at the end. On a
-  release, call `TalesForge.Playtest.FocusGroup.run/1` over rpc instead.
+  release, call `TalesForge.Ops.Playtest.FocusGroup.run/1` over rpc instead.
   """
   use Mix.Task
 
-  alias TalesForge.Playtest.{FocusGroup, Personas}
-  alias TalesForge.Playtest.FocusGroup.{Brief, Report}
+  alias TalesForge.Ops.Playtest.{FocusGroup, Personas}
+  alias TalesForge.Ops.Playtest.FocusGroup.{Brief, Report}
 
   @shortdoc "Interview the playtest personas about the game"
 

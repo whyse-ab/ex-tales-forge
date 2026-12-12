@@ -8,7 +8,7 @@
 # security-lane.yml merges a qualifying security-fix PR at night.
 # deploy-lanes.yml picks the lane after CI and calls this workflow
 # (workflow_call) with that sha:
-#   1. guard: TalesForge.DeployLanes.SecurityFix from main's checkout
+#   1. guard: TalesForge.Ops.Deploy.Lanes.SecurityFix from main's checkout
 #      (.github/scripts/security_fix.exs deploy), diffing production
 #      (deployed/production) against the sha: main only and the tip of main,
 #      Test and Dialyzer green on the sha, every merge since production is a
@@ -107,7 +107,7 @@ jobs:
           echo "sha=$SHA" >> "$GITHUB_OUTPUT"
           echo "production=$production" >> "$GITHUB_OUTPUT"
 
-      - name: Guard (TalesForge.DeployLanes.SecurityFix, from main)
+      - name: Guard (TalesForge.Ops.Deploy.Lanes.SecurityFix, from main)
         id: check
         env:
           SHA: ${{ steps.facts.outputs.sha }}

@@ -1,7 +1,7 @@
 # Deploy lanes: the one place that says which files are admin work.
 #
 # Decision 2026-10-09 (Fredrik, ex-tales-forge docs/decisions.md "A fast
-# deploy lane for admin work"). Read by TalesForge.DeployLanes:
+# deploy lane for admin work"). Read by TalesForge.Ops.Deploy.Lanes:
 #   - .github/workflows/deploy-lanes.yml picks the lane of each merge to main
 #     (.github/scripts/deploy_lane.exs) and sends admin and security merges
 #     straight to production (hobby mode; playtest.yml is manual only),
@@ -14,7 +14,7 @@
 #           gate, no prod OK). Production still goes through deploy-production.yml's
 #           "Verify commit" job and the tip-of-main guard.
 #   security  A dependency bump that fixes a published advisory (decision
-#           2026-10-11 "Security-bump lane"; TalesForge.DeployLanes.Security,
+#           2026-10-11 "Security-bump lane"; TalesForge.Ops.Deploy.Lanes.Security,
 #           .github/scripts/security_lane.exs). The PR changes only mix.lock (and
 #           version pins in mix.exs) of existing Hex packages (major bumps
 #           allowed; adding or removing a package, or a git ref, is not this
@@ -29,14 +29,14 @@
 #           production by itself through production-security (on purpose), then
 #           the production smoke check, then a rollback on failure, when there
 #           is code to ship and the package guard passes
-#           (TalesForge.DeployLanes.Normal, .github/scripts/normal_lane.exs).
+#           (TalesForge.Ops.Deploy.Lanes.Normal, .github/scripts/normal_lane.exs).
 #           An added or removed package, or a git or other non-hex ref, or an
 #           unknown production commit: no automatic deploy; a founder starts it.
 #
 # Merging (docs/design-auto-merge.md): a pull request on [founder] below always
 # waits for a founder to review and merge it. Without one, a docs-only or
 # health-history PR whose checks all passed is merged by the bot
-# (security-lane.yml, "auto" lane; TalesForge.DeployLanes.Auto). [founder] says
+# (security-lane.yml, "auto" lane; TalesForge.Ops.Deploy.Lanes.Auto). [founder] says
 # nothing about deploy lanes, and `mix deploy.check_boundaries` does not require
 # its patterns to match a file (they guard against future files too).
 #
@@ -69,13 +69,12 @@ test/ex_tales_forge_web/admin/costs_live_test.exs
 # persona runner, scorers, personas and reports read side drive the bot batch,
 # so they stay in the normal lane)
 lib/ex_tales_forge_web/live/admin/playtest_live/
-lib/ex_tales_forge/playtest/summary.ex
-lib/ex_tales_forge/playtest/character_changes.ex
-lib/ex_tales_forge/playtest/character_changes/
+lib/ex_tales_forge/ops/playtest/summary.ex
+lib/ex_tales_forge/ops/playtest/character_changes.ex
 lib/ex_tales_forge_web/components/character_changes_components.ex
 priv/playtest/summary/
-test/ex_tales_forge/playtest/summary_test.exs
-test/ex_tales_forge/playtest/character_changes_test.exs
+test/ex_tales_forge/ops/playtest/summary_test.exs
+test/ex_tales_forge/ops/playtest/character_changes_test.exs
 test/ex_tales_forge_web/admin/playtest_live_test.exs
 
 # Founders' pages: /team, /team/presentation and the live PR feed (the routes

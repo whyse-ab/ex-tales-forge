@@ -18,7 +18,7 @@ defmodule TalesForge.Game.TurnSelfCheckTest do
   alias TalesForge.Game.Turn.Adapters
   alias TalesForge.Game.Turn.SelfCheck, as: TurnSelfCheck
   alias TalesForge.GameSessions
-  alias TalesForge.IntentEval
+  alias TalesForge.Ops.Eval
 
   @h_qa13 "What did I order earlier and what does my pack contain?"
   @h_qa16 "I check: how many coins do I have exactly, and did I just sell anything?"
@@ -195,7 +195,7 @@ defmodule TalesForge.Game.TurnSelfCheckTest do
       end)
 
       {_report, results} =
-        IntentEval.run(split: "tune", readers: [:jev], limit: 5, jev: [api_key: "test-key"])
+        Eval.run(split: "tune", readers: [:jev], limit: 5, jev: [api_key: "test-key"])
 
       assert results.metrics[:jev].self_check.read == 5
     end

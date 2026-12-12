@@ -74,8 +74,8 @@ config :jev,
   model: "jev-1.13.0",
   req_options: [plug: {Req.Test, Jev.HTTP}, retry_delay: 0]
 
-# The code heat map (TalesForge.CodeHeat) does not sample in tests.
-config :ex_tales_forge, TalesForge.CodeHeat, enabled: false
+# The code heat map (TalesForge.Ops.Deploy.CodeHeat) does not sample in tests.
+config :ex_tales_forge, TalesForge.Ops.Deploy.CodeHeat, enabled: false
 
 # Jev intent (TalesForge.AI.Jev.Intent): the named :intent endpoint without a key, so
 # no test reaches TypeSafe; a test that needs it puts a key with

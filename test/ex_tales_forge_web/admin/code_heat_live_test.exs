@@ -3,7 +3,7 @@ defmodule TalesForgeWeb.AdminLive.CodeHeatLiveTest do
 
   import Phoenix.LiveViewTest
 
-  alias TalesForge.CodeHeat
+  alias TalesForge.Ops.Deploy.CodeHeat
   alias TalesForge.Repo
   alias TalesForge.Schemas.AICall
   alias TalesForgeWeb.AdminLive.CodeHeatLive

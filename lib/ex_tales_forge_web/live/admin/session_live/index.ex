@@ -5,7 +5,7 @@ defmodule TalesForgeWeb.AdminLive.SessionLive.Index do
 
   use TalesForgeWeb, :live_view
 
-  alias TalesForge.Admin
+  alias TalesForge.Ops.Admin
 
   @impl true
   def mount(_params, _session, socket) do

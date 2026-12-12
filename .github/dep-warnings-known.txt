@@ -1,5 +1,5 @@
 # Known dependency compile warnings, for CI's "Dependency warnings" job
-# (TalesForge.DepWarnings, .github/scripts/dep_warnings.exs).
+# (TalesForge.Ops.Deploy.DepWarnings, .github/scripts/dep_warnings.exs).
 #
 # One entry per line: package | pattern | reason (a space on both sides of each
 # separating |, so a pattern can use | without spaces)

@@ -42,7 +42,7 @@
 #    carve-out, docs/environments.md "Off-hours security fixes").
 #    deploy-lanes.yml calls security-fix-deploy.yml after a green CI run on
 #    main, and that workflow calls this one after the security-fix guard
-#    (TalesForge.DeployLanes.SecurityFix) passed for the sha.
+#    (TalesForge.Ops.Deploy.Lanes.SecurityFix) passed for the sha.
 #
 # 6. Normal lane, automatically (Fredrik, 2026-12-02: "my merge is the
 #    approval"; lane=normal, workflow_call only). deploy-lanes.yml calls this

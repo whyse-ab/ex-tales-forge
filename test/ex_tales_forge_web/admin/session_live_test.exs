@@ -3,8 +3,8 @@ defmodule TalesForgeWeb.AdminLive.SessionLiveTest do
 
   import Phoenix.LiveViewTest
 
-  alias TalesForge.Admin
   alias TalesForge.GameSessions
+  alias TalesForge.Ops.Admin
 
   setup %{conn: conn} do
     {:ok, conn: log_in_admin(conn)}

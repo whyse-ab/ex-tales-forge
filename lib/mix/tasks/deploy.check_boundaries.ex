@@ -22,7 +22,7 @@ defmodule Mix.Tasks.Deploy.CheckBoundaries do
 
   use Mix.Task
 
-  alias TalesForge.DeployLanes
+  alias TalesForge.Ops.Deploy.Lanes
 
   @shortdoc "Checks that game and shared code never depend on admin code"
 
@@ -30,14 +30,14 @@ defmodule Mix.Tasks.Deploy.CheckBoundaries do
   @spec run([String.t()]) :: :ok
   def run(args) do
     {opts, _, _} = OptionParser.parse(args, strict: [lanes: :string])
-    lanes_path = opts[:lanes] || DeployLanes.default_path()
-    lanes = DeployLanes.load(lanes_path)
+    lanes_path = opts[:lanes] || Lanes.default_path()
+    lanes = Lanes.load(lanes_path)
 
     Mix.Task.run("compile")
     edges = xref_edges()
 
     stale = stale_patterns(lanes)
-    violations = DeployLanes.boundary_violations(lanes, edges)
+    violations = Lanes.boundary_violations(lanes, edges)
 
     case {violations, stale} do
       {[], []} ->
@@ -61,7 +61,7 @@ defmodule Mix.Tasks.Deploy.CheckBoundaries do
       # Quiet: xref would print how to render the graph as a PNG.
       Mix.shell(Mix.Shell.Quiet)
       Mix.Task.rerun("xref", ["graph", "--format", "dot", "--output", path])
-      path |> File.read!() |> DeployLanes.parse_xref_dot()
+      path |> File.read!() |> Lanes.parse_xref_dot()
     after
       Mix.shell(shell)
       File.rm(path)
@@ -73,7 +73,7 @@ defmodule Mix.Tasks.Deploy.CheckBoundaries do
     files = String.split(out, "\n", trim: true)
 
     for key <- [:admin, :game, :wiring],
-        source <- DeployLanes.unused_patterns(lanes, key, files) do
+        source <- Lanes.unused_patterns(lanes, key, files) do
       "[#{key}] #{source}"
     end
   end

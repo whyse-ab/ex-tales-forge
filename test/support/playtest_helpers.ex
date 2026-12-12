@@ -3,7 +3,7 @@ defmodule TalesForge.PlaytestHelpers do
 
   import ExUnit.Assertions
 
-  alias TalesForge.Playtest.Runner
+  alias TalesForge.Ops.Playtest.Runner
 
   @gm_reply %{
     "narrative" => "The lamp gutters as the innkeeper eyes you.",
@@ -35,7 +35,7 @@ defmodule TalesForge.PlaytestHelpers do
 
   def await(run_id) do
     result = Runner.await(run_id, 10_000, 20)
-    wait_until(fn -> Task.Supervisor.children(TalesForge.Playtest.Supervisor) == [] end)
+    wait_until(fn -> Task.Supervisor.children(TalesForge.Ops.Playtest.Supervisor) == [] end)
     result
   end
 

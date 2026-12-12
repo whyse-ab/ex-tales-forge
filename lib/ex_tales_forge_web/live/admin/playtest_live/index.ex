@@ -1,9 +1,9 @@
 defmodule TalesForgeWeb.AdminLive.PlaytestLive.Index do
   @moduledoc """
   Admin: playtest runs, a form to start a new run with a persona, and the
-  character changes per batch (`TalesForge.Playtest.CharacterChanges.batches/1`).
+  character changes per batch (`TalesForge.Ops.Playtest.CharacterChanges.batches/1`).
 
-  On top, a founder-readable summary (`TalesForge.Playtest.Summary`): what we
+  On top, a founder-readable summary (`TalesForge.Ops.Playtest.Summary`): what we
   test and how, every batch of runs with its headline numbers per persona and
   links to its best and worst runs, and the main findings. The detailed run
   list follows below it.
@@ -17,7 +17,7 @@ defmodule TalesForgeWeb.AdminLive.PlaytestLive.Index do
   alias TalesForge.Config
   alias TalesForge.Markdown
 
-  alias TalesForge.Playtest.{
+  alias TalesForge.Ops.Playtest.{
     CharacterChanges,
     JevHeadline,
     Personas,

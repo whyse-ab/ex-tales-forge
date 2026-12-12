@@ -1,7 +1,7 @@
 # Focus group: product gaps
 
 The fixed product-gap list for the persona focus group
-(`TalesForge.Playtest.FocusGroup`). Sources: the playtest summary
+(`TalesForge.Ops.Playtest.FocusGroup`). Sources: the playtest summary
 (`priv/playtest/summary/summary.md`) and the forum research
 (`docs/research/2026-10-15-persona-forum-research.md`, PR #304).
 

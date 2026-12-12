@@ -3,8 +3,9 @@
 #
 #   elixir .github/scripts/hex_audit.exs hex-audit.out hex-audit.err
 #
-# The parsing is in TalesForge.DeployLanes.HexAudit (lib/), where Credo,
+# The parsing is in TalesForge.Ops.Deploy.Lanes.HexAudit (lib/), where Credo,
 # Dialyzer and the tests cover it.
 root = Path.expand("../..", __DIR__)
-Code.require_file("lib/ex_tales_forge/deploy_lanes/hex_audit.ex", root)
-TalesForge.DeployLanes.HexAudit.main(System.argv())
+Code.require_file("lib/ex_tales_forge/ops/deploy/lanes.ex", root)
+Code.require_file("lib/ex_tales_forge/ops/deploy/security.ex", root)
+TalesForge.Ops.Deploy.Lanes.HexAudit.main(System.argv())

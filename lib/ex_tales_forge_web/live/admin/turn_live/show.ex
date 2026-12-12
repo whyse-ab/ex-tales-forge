@@ -5,12 +5,12 @@ defmodule TalesForgeWeb.AdminLive.TurnLive.Show do
 
   It shows what the player wrote, how Jev read it, the roll, what moved, the
   rules that fired, the full GM prompt and the GM reply, with the place and
-  the characters present. It reads stored data only (`TalesForge.Admin.TurnView`)
+  the characters present. It reads stored data only (`TalesForge.Ops.Admin.TurnView`)
   and has no form and no event that writes.
 
   Since A1b-UI (#829) the header has previous and next links ("Turn n of m").
   The left and right arrow keys follow them in the browser. Each section shows
-  its line diff against the previous turn (`TalesForge.Admin.TurnDiff`). One
+  its line diff against the previous turn (`TalesForge.Ops.Admin.TurnDiff`). One
   page-level link pair, "Changes / Full", sets `?view=full`
   (`docs/decisions/0006-turn-view-diff.md`). Links only, so the page stays
   read-only.
@@ -25,9 +25,9 @@ defmodule TalesForgeWeb.AdminLive.TurnLive.Show do
   import TalesForgeWeb.AdminComponents
   import TalesForgeWeb.AdminLive.TurnLive.Changes
 
-  alias TalesForge.Admin
-  alias TalesForge.Admin.TurnView
   alias TalesForge.Game.{PlayPanel, RollLine}
+  alias TalesForge.Ops.Admin
+  alias TalesForge.Ops.Admin.TurnView
   alias TalesForgeWeb.AdminLive.TurnLive.Changes
 
   @impl true

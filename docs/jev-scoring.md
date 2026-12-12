@@ -34,7 +34,7 @@ See also [Design: playtest loop](design-playtest-loop.md) (step 6 / Cost control
 
 - Hex [`jev`](https://hex.pm/packages/jev) `~> 0.2`, model pinned to `jev-1.13.0`.
 - `TYPESAFE_API_KEY` set on `tales-forge-playtest` (2026-10-07); not on production yet.
-- Levels live in `TalesForge.Playtest.AffectLevels` (editable copy per persona). Editing a persona's levels changes its rubric hash and so its `rubric_version`; see the stricter top below.
+- Levels live in `TalesForge.Ops.Playtest.AffectLevels` (editable copy per persona). Editing a persona's levels changes its rubric hash and so its `rubric_version`; see the stricter top below.
 - Scale stored as **1–5** (`jev_fractional + 1`); confidence and probabilities on the row.
 - `playtest_scores` extended with `source`, `kind`, `turn_number`, `confidence`, `probabilities`.
 - Req was bumped to `~> 0.7` (`override: true`) so Hex jev can resolve beside `jido_action`.
@@ -73,7 +73,7 @@ In the 65-run baseline, Paul's most likely turn level was 5 on 124 of 130 turns 
 
 ## Sharper borders for Paul (4 vs 5) and Lotta (3 vs 4) (2026-10-08)
 
-Decision: [Sharper Jev borders for Paul (4 vs 5) and Lotta (3 vs 4)](decisions.md#2026-10-08-sharper-jev-borders-for-paul-4-vs-5-and-lotta-3-vs-4). PR: [ex-tales-forge #80](https://github.com/whyse-ab/ex-tales-forge/pull/80), **not merged**: production and playtest still score with `fd84ebb` / `ce84a1a`. The source text lives in `TalesForge.Playtest.AffectLevels`, not in `personas.md`.
+Decision: [Sharper Jev borders for Paul (4 vs 5) and Lotta (3 vs 4)](decisions.md#2026-10-08-sharper-jev-borders-for-paul-4-vs-5-and-lotta-3-vs-4). PR: [ex-tales-forge #80](https://github.com/whyse-ab/ex-tales-forge/pull/80), **not merged**: production and playtest still score with `fd84ebb` / `ce84a1a`. The source text lives in `TalesForge.Ops.Playtest.AffectLevels`, not in `personas.md`.
 
 On the stricter rubric above, Jev was unsure (confidence < 0.7) on 51% of Paul's and 75% of Lotta's baseline turns. The splits sat exactly on these borders. Each border now names what to look for in the turn, with an example from a real turn:
 

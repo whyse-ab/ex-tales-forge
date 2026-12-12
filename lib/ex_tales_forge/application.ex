@@ -20,13 +20,13 @@ defmodule TalesForge.Application do
       {Phoenix.PubSub, name: TalesForge.PubSub},
       TalesForge.Presence,
       TalesForge.Online.Peer,
-      {Task.Supervisor, name: TalesForge.Playtest.Supervisor},
-      {Task.Supervisor, name: TalesForge.Playtest.SeriesSupervisor},
+      {Task.Supervisor, name: TalesForge.Ops.Playtest.Supervisor},
+      {Task.Supervisor, name: TalesForge.Ops.Playtest.SeriesSupervisor},
       {Task.Supervisor, name: TalesForge.AI.Jev.Supervisor},
       TalesForge.AdminAuth.MembershipCache,
       TalesForgeWeb.Endpoint,
-      # Playtest only: the hourly code heat map sample (TalesForge.CodeHeat).
-      TalesForge.CodeHeat.Sampler
+      # Playtest only: the hourly code heat map sample (TalesForge.Ops.Deploy.CodeHeat).
+      TalesForge.Ops.Deploy.CodeHeat.Sampler
     ]
 
     # See https://elixir.hexdocs.pm/Supervisor.html

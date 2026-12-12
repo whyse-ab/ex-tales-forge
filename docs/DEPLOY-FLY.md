@@ -109,7 +109,7 @@ decision 2026-10-09 "A fast deploy lane for admin work" and 2026-10-11 "Security
 | **normal** | Anything else: game engine code, shared code (sign-in, Repo and migrations, config, AICalls, `mix.exs`/deps, the router, CI), docs, a mixed merge, unknown files, or an unknown production commit | Manual only | Fredrik's merge is the approval (2026-12-02): automatic after green CI through `production-security` (on purpose), then a production smoke check and a rollback on failure. Package guard: no package added or removed, no git or other non-hex ref (major bumps of existing hex packages are fine), and some code to ship (not only docs, tests or Markdown), else a founder starts it by hand (`production` reviewer gate); an unknown production commit does the same |
 
 `.github/workflows/deploy-lanes.yml` picks the lane after a green CI run on `main`
-(`elixir .github/scripts/deploy_lane.exs`, logic in `TalesForge.DeployLanes`) and writes it,
+(`elixir .github/scripts/deploy_lane.exs`, logic in `TalesForge.Ops.Deploy.Lanes`) and writes it,
 with the files that decided it, to the run summary. "Since production" is measured against the
 tag `deployed/production`, which every successful production deploy moves to its sha; without
 that tag (before the first production deploy through the workflow) every merge is normal. So an
@@ -130,7 +130,7 @@ on an `[admin]` file.
 
 ### Security lane
 
-Decision 2026-10-11 "Security-bump lane". The rules are in `TalesForge.DeployLanes.Security`
+Decision 2026-10-11 "Security-bump lane". The rules are in `TalesForge.Ops.Deploy.Lanes.Security`
 (run with `elixir .github/scripts/security_lane.exs`); the unit tests use the fixtures in
 `test/fixtures/security_lane/`.
 
@@ -186,7 +186,7 @@ under `docs/`) or the **health-history** PR, nothing it changes is on `[founder]
 `.github/deploy-lanes.txt`, it deletes nothing outside `docs/` and `test/`, it has no
 `user-visible` label, and every check run and commit status on its head sha passed.
 `.github/workflows/security-lane.yml` checks this after CI with the rules from `main`
-(`TalesForge.DeployLanes.Auto`, `elixir .github/scripts/auto_lane.exs`) and merges with
+(`TalesForge.Ops.Deploy.Lanes.Auto`, `elixir .github/scripts/auto_lane.exs`) and merges with
 `gh pr merge --squash --match-head-commit <sha>`. Everything else waits for a founder. The auto
 lane only merges: the deploy that follows is the normal lane (Fredrik's merge is the approval; it ships by itself after green CI, the smoke check and a rollback on failure).
 

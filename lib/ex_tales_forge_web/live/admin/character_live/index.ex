@@ -6,7 +6,7 @@ defmodule TalesForgeWeb.AdminLive.CharacterLive.Index do
   use TalesForgeWeb, :live_view
   alias TalesForge.Characters
 
-  alias TalesForge.Admin
+  alias TalesForge.Ops.Admin
 
   @impl true
   def mount(%{"id" => session_id}, _session, socket) do

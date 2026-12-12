@@ -2,9 +2,9 @@ defmodule TalesForge.AI.GMReasoning do
   @moduledoc """
   The GM's raw JSON reply for each turn, stored as a player-unaware
   `gm_reasoning` session event with the turn's number and world tick.
-  `TalesForge.Playtest.CharacterChanges` reads it (the GM's NPC memory
+  `TalesForge.Ops.Playtest.CharacterChanges` reads it (the GM's NPC memory
   updates, and the tick that places a memory on a turn) and
-  `TalesForge.Playtest.Reports` reads its tick to place the turn's other
+  `TalesForge.Ops.Playtest.Reports` reads its tick to place the turn's other
   session events. Never shown to the player, never fed back into a prompt.
   """
 

@@ -13,7 +13,7 @@ defmodule TalesForgeWeb.AdminLive.CharacterLive.Show do
   import TalesForgeWeb.AdminComponents
   alias TalesForge.Characters
 
-  alias TalesForge.Admin
+  alias TalesForge.Ops.Admin
 
   @stale "Not saved: this NPC changed after the page loaded (a turn was played). " <>
            "The page now shows the current state; make your edit again."
