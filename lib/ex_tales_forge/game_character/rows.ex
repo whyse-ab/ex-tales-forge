@@ -12,7 +12,7 @@ defmodule TalesForge.GameCharacter.Rows do
   import Ecto.Query
 
   alias TalesForge.GameCharacter
-  alias TalesForge.GameCharacter.{Attrs, Memories, Person, Relationships}
+  alias TalesForge.GameCharacter.{Attrs, Memories, Person}
   alias TalesForge.Repo
   alias TalesForge.Schemas
   @goods ~w(stock coins)
@@ -34,12 +34,7 @@ defmodule TalesForge.GameCharacter.Rows do
   defp people(query) do
     rows = query |> order_by([c], asc: c.slug) |> Repo.all()
     memories = Memories.old(rows)
-    scores = Relationships.toward_player(Enum.map(rows, & &1.id))
-
-    Enum.map(
-      rows,
-      &Person.from_row(&1, Map.get(memories, &1.id, []), Map.get(scores, &1.id, 0.0))
-    )
+    Enum.map(rows, &Person.from_row(&1, Map.get(memories, &1.id, [])))
   end
 
   @doc "One pack NPC of the session, or nil."

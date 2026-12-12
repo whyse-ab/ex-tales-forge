@@ -140,7 +140,8 @@ defmodule TalesForge.Playtest.CharacterChanges.RunMetrics do
       toward the player character changed;
     * `stance_changed?`: some NPC's latest kept Jev stance toward the player
       character is not the neutral it starts from;
-    * `relationship_changed?`: some NPC's `relationship_score` moved off 0.0;
+    * `relationship_changed?`: some NPC's relationship score (its fact)
+      moved off 0.0;
     * `attitude_changed?`: either of the two;
     * `reactions_tracked?`: the run has Jev NPC reactions at all
       (`NPC_REACTIONS` on), so a false `stance_changed?` means something.

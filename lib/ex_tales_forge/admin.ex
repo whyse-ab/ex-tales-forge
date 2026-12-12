@@ -165,8 +165,8 @@ defmodule TalesForge.Admin do
     end
   end
 
-  defp saved_npc({:ok, row}, npc),
-    do: {:ok, Person.from_row(row, [], npc.runtime_state["relationship_score"])}
+  defp saved_npc({:ok, row}, _npc),
+    do: {:ok, Person.from_row(row)}
 
   defp saved_npc({:error, %Ecto.Changeset{errors: errors}}, _npc) do
     if Keyword.has_key?(errors, :lock_version),

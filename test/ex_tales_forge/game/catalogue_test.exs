@@ -17,7 +17,7 @@ defmodule TalesForge.Game.CatalogueTest do
   test "refuses_gift? needs low agreeableness and no relationship" do
     assert Catalogue.refuses_gift?(%{
              "personality_traits" => %{"agreeableness" => 2},
-             "relationship_score" => 0
+             "relationship" => 0
            })
 
     refute Catalogue.refuses_gift?(%{"personality_traits" => %{"agreeableness" => 5}})

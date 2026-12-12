@@ -93,7 +93,7 @@ defmodule TalesForge.Game.CataloguePricesCharacterizationTest do
         },
         "present_npcs" => ["mara"]
       }, {:error, "Nobody by that name is here to take it."}}},
-    {"mara", "I give her the apple", %{"name" => "Mara", "relationship_score" => -5},
+    {"mara", "I give her the apple", %{"name" => "Mara", "relationship" => -5},
      {%{
         "character" => %{
           "coins" => %{"copper" => 5, "silver" => 1},

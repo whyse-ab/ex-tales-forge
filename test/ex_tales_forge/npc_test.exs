@@ -1,6 +1,6 @@
 defmodule TalesForge.NPCTest do
   use TalesForge.DataCase, async: false
-  alias TalesForge.GameCharacter.Rows
+  alias TalesForge.GameCharacter.{Relationships, Rows, Store}
 
   alias TalesForge.GameCharacter.Roster
   alias TalesForge.GameSessions
@@ -21,7 +21,7 @@ defmodule TalesForge.NPCTest do
     inst = Rows.get(session.id, "marta_kellen")
     assert inst.personality["name"] == "Marta Kellen"
     assert inst.runtime_state["location_id"] == "weary_pilgrim"
-    assert inst.runtime_state["relationship_score"] == 0.0
+    assert relationship(session.id, "marta_kellen") == 0.0
     assert "marta_kellen" in session.world_state["present_npcs"]
 
     henrik = Rows.get(session.id, "worried_merchant")
@@ -45,4 +45,12 @@ defmodule TalesForge.NPCTest do
 
     assert [] = Roster.sync_present_npcs(session.id, "weary_pilgrim")
   end
+
+  # The NPC's score toward the player character, read from its fact.
+  defp relationship(session_id, slug),
+    do:
+      Relationships.score(
+        Store.get_by_slug(session_id, slug).id,
+        Relationships.player_id(session_id)
+      )
 end
