@@ -29,7 +29,9 @@ defmodule Mix.Tasks.Health.Check.Renames do
     {"TalesForge.Game.JevSelfCheck", "TalesForge.AI.Jev.SelfCheck"},
     {"TalesForge.LLM", "TalesForge.AI.LLM"},
     {"TalesForge.Prompt", "TalesForge.AI.Prompt"},
-    {"TalesForge.Game.Prompts", "TalesForge.AI.Prompt.Files"}
+    {"TalesForge.Game.Prompts", "TalesForge.AI.Prompt.Files"},
+    {"TalesForge.CharacterCreation", "TalesForge.Characters.Creation"},
+    {"TalesForge.CharacterDrafts", "TalesForge.Characters.Drafts"}
   ]
 
   @doc "The base's function names, with modules renamed as in the list."
