@@ -136,7 +136,7 @@ defmodule TalesForge.AI.Jev.Failure do
   What a failed Jev call is and how loudly it is reported. The one place both
   Jev callers (`TalesForge.AI.Jev.Intent`, `TalesForge.CharacterCreation.Read.Jev`)
   turn an error into a type, an `ai_calls.meta`, a log line and the breaker.
-  (It replaces `TalesForge.AICalls.JevError`, which only built the meta, and
+  (It replaces `TalesForge.AI.Calls.JevError`, which only built the meta, and
   the two separate error handlers of the callers.)
 
   `classify/1` gives the type:

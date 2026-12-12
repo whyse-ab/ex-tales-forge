@@ -155,7 +155,9 @@ defmodule TalesForgeWeb.AdminLive.CodeHeatLiveTest do
   doctest CodeHeatLive, only: [tile_title: 1]
 
   test "the tooltip uses the tile format, not raw microseconds" do
-    tile = %{label: "IntentJev.read/2", calls: 40, time_us: 6_570_000, heat: 0.8912}
-    assert CodeHeatLive.tile_title(tile) == "IntentJev.read/2: 40 calls, 6.57 s total, heat 0.89"
+    tile = %{label: "AI.Jev.Intent.read/2", calls: 40, time_us: 6_570_000, heat: 0.8912}
+
+    assert CodeHeatLive.tile_title(tile) ==
+             "AI.Jev.Intent.read/2: 40 calls, 6.57 s total, heat 0.89"
   end
 end

@@ -1,4 +1,4 @@
-defmodule TalesForge.AICalls.CallTypeMigrationTest do
+defmodule TalesForge.AI.Calls.CallTypeMigrationTest do
   use TalesForge.DataCase, async: true
 
   alias TalesForge.GameSessions

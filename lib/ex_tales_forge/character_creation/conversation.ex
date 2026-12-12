@@ -11,7 +11,7 @@ defmodule TalesForge.CharacterCreation.Conversation do
     player adds clothing, personality and backstory. Only the player ends it,
     with "Begin the tale"; the GM never does.
   * There is no line cap. Spend is guarded by the draft and day caps
-    (`TalesForge.AICalls.Draft`). `player_says/2` stores a line at once
+    (`TalesForge.AI.Calls.Draft`). `player_says/2` stores a line at once
     (the caller saves the draft before it asks the GM), so a failed or slow
     answer never loses the player's last line. When a spend cap is hit the
     GM rests, the page stays editable and Begin still works.

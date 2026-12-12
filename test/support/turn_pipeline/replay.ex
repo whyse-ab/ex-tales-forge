@@ -522,7 +522,7 @@ defmodule TalesForge.TurnPipeline.Replay do
   defp stage_order_checks(nil), do: []
 
   defp stage_order_checks(stages) do
-    order = TalesForge.AICalls.Steps.purposes()
+    order = TalesForge.AI.Calls.Steps.purposes()
     positions = Enum.map(stages, &Enum.find_index(order, fn p -> p == @stages[&1] end))
 
     if positions == Enum.sort(positions) and nil not in positions,

@@ -50,7 +50,7 @@
 # Keep this list narrow. A file belongs here only if production may get its
 # changes without Gentry or the playtest batch: it must not be game engine code
 # (Game.*, intent, world, NPCs, rules, packs) or shared code (sign-in, Repo and
-# migrations, config, AICalls, mix.exs/deps, the router, CI, this file).
+# migrations, config, AI.Calls, mix.exs/deps, the router, CI, this file).
 
 [admin]
 # The founders' idea board (production only; design-idea-board.md). The shared
@@ -99,7 +99,7 @@ lib/ex_tales_forge/game_character.ex
 lib/ex_tales_forge/game_character/
 lib/ex_tales_forge/intention.ex
 lib/ex_tales_forge/ai/jev/
-lib/ex_tales_forge/gm_reasoning.ex
+lib/ex_tales_forge/ai/gm_reasoning.ex
 lib/ex_tales_forge/fronts.ex
 lib/ex_tales_forge/game_sessions.ex
 lib/ex_tales_forge/game_sessions/

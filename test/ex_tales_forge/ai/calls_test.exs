@@ -1,9 +1,9 @@
-defmodule TalesForge.AICallsTest do
+defmodule TalesForge.AI.CallsTest do
   use TalesForge.DataCase, async: false
 
   import ExUnit.CaptureLog
 
-  alias TalesForge.AICalls
+  alias TalesForge.AI.Calls
   alias TalesForge.Game.{Context, Intent, TurnProcessor}
   alias TalesForge.Game.Schemas.PlayerAction
   alias TalesForge.GameSessions
@@ -65,37 +65,37 @@ defmodule TalesForge.AICallsTest do
       usage = %{input_tokens: 2104, cached_tokens: 1536, output_tokens: 187, reasoning_tokens: 40}
 
       # 568 * 1.25 + 1536 * 0.20 + 227 * 2.50 = 710 + 307.2 + 567.5
-      assert AICalls.price_table_cost("xai/grok-4.20-0309-non-reasoning", usage) == 1585
+      assert Calls.price_table_cost("xai/grok-4.20-0309-non-reasoning", usage) == 1585
     end
 
     test "uses long-context rates once the prompt reaches the threshold" do
       usage = %{input_tokens: 200_000, cached_tokens: 0, output_tokens: 1000}
 
-      assert AICalls.price_table_cost("grok-4.20-0309-non-reasoning", usage) == 505_000
+      assert Calls.price_table_cost("grok-4.20-0309-non-reasoning", usage) == 505_000
     end
 
     test "unknown model costs nil and warns" do
       log =
         capture_log(fn ->
-          assert AICalls.price_table_cost("xai/grok-nope", %{input_tokens: 10}) == nil
+          assert Calls.price_table_cost("xai/grok-nope", %{input_tokens: 10}) == nil
         end)
 
       assert log =~ "no LLM price for model=xai/grok-nope"
     end
 
     test "provider-billed ticks win over the price table" do
-      assert AICalls.cost("grok-nope", %{input_tokens: 1, cost_ticks: 14_847_000}) ==
+      assert Calls.cost("grok-nope", %{input_tokens: 1, cost_ticks: 14_847_000}) ==
                {1485, "provider"}
 
-      assert AICalls.cost("grok-4.3", %{input_tokens: 1000, output_tokens: 100}) ==
+      assert Calls.cost("grok-4.3", %{input_tokens: 1000, output_tokens: 100}) ==
                {1500, "price_table"}
 
-      assert AICalls.cost("grok-4.3", %{}) == {nil, nil}
+      assert Calls.cost("grok-4.3", %{}) == {nil, nil}
     end
   end
 
   test "usage parses an xAI chat completion body" do
-    assert AICalls.usage(@xai_body) == %{
+    assert Calls.usage(@xai_body) == %{
              input_tokens: 2104,
              output_tokens: 187,
              cached_tokens: 1536,
@@ -103,7 +103,7 @@ defmodule TalesForge.AICallsTest do
              cost_ticks: 14_847_000
            }
 
-    assert AICalls.usage(%{"choices" => []}) == %{}
+    assert Calls.usage(%{"choices" => []}) == %{}
   end
 
   test "records outside any transaction, as in production" do
@@ -114,7 +114,7 @@ defmodule TalesForge.AICallsTest do
       with_log(fn ->
         Ecto.Adapters.SQL.Sandbox.unboxed_run(Repo, fn ->
           try do
-            :ok = AICalls.record(%{call_attrs(nil, %{cost_ticks: 10_000}) | purpose: "unboxed"})
+            :ok = Calls.record(%{call_attrs(nil, %{cost_ticks: 10_000}) | purpose: "unboxed"})
             Repo.all(unboxed)
           after
             Repo.delete_all(unboxed)
@@ -136,13 +136,13 @@ defmodule TalesForge.AICallsTest do
           {other.id, 1_000_000},
           {nil, 20_000}
         ] do
-      :ok = AICalls.record(call_attrs(session_id, %{input_tokens: 1, cost_ticks: ticks}))
+      :ok = Calls.record(call_attrs(session_id, %{input_tokens: 1, cost_ticks: ticks}))
     end
 
-    assert AICalls.total_cost_for_session(session.id) == 1500
-    assert AICalls.total_cost_for_session(other.id) == 100
-    assert AICalls.total_cost_since(DateTime.add(DateTime.utc_now(), -60)) == 1602
-    assert AICalls.total_cost_since(DateTime.add(DateTime.utc_now(), 60)) == 0
+    assert Calls.total_cost_for_session(session.id) == 1500
+    assert Calls.total_cost_for_session(other.id) == 100
+    assert Calls.total_cost_since(DateTime.add(DateTime.utc_now(), -60)) == 1602
+    assert Calls.total_cost_since(DateTime.add(DateTime.utc_now(), 60)) == 0
   end
 
   test "a GM turn records an ai_call linked to the session and turn" do
@@ -227,94 +227,94 @@ defmodule TalesForge.AICallsTest do
   describe "spend caps" do
     test "are off when unset" do
       {:ok, session} = GameSessions.create_session(%{name: "Uncapped"})
-      :ok = AICalls.record(call_attrs(session.id, %{cost_ticks: 10_000_000_000}))
+      :ok = Calls.record(call_attrs(session.id, %{cost_ticks: 10_000_000_000}))
 
-      assert AICalls.check_spend_caps(session.id) == :ok
+      assert Calls.check_spend_caps(session.id) == :ok
       put_caps(session_micro_usd: nil, day_micro_usd: nil)
-      assert AICalls.check_spend_caps(session.id) == :ok
+      assert Calls.check_spend_caps(session.id) == :ok
     end
 
     test "session cap blocks that session only; calls without a session skip it" do
       {:ok, session} = player_session(%{name: "Session Cap"})
       {:ok, other} = player_session(%{name: "Session Cap Other"})
-      :ok = AICalls.record(call_attrs(session.id, %{cost_ticks: 15_000_000}))
+      :ok = Calls.record(call_attrs(session.id, %{cost_ticks: 15_000_000}))
       put_caps(session_micro_usd: 1500)
 
-      assert AICalls.check_spend_caps(session.id) == {:error, {:session, 1500, 1500}}
-      assert AICalls.check_spend_caps(other.id) == :ok
-      assert AICalls.check_spend_caps(nil) == :ok
+      assert Calls.check_spend_caps(session.id) == {:error, {:session, 1500, 1500}}
+      assert Calls.check_spend_caps(other.id) == :ok
+      assert Calls.check_spend_caps(nil) == :ok
     end
 
     test "day cap blocks every call, with or without a session" do
       {:ok, session} = GameSessions.create_session(%{name: "Day Cap"})
-      :ok = AICalls.record(call_attrs(nil, %{cost_ticks: 10_000_000}))
+      :ok = Calls.record(call_attrs(nil, %{cost_ticks: 10_000_000}))
       put_caps(day_micro_usd: 1000)
 
-      assert AICalls.check_spend_caps(nil) == {:error, {:day, 1000, 1000}}
-      assert AICalls.check_spend_caps(session.id) == {:error, {:day, 1000, 1000}}
+      assert Calls.check_spend_caps(nil) == {:error, {:day, 1000, 1000}}
+      assert Calls.check_spend_caps(session.id) == {:error, {:day, 1000, 1000}}
     end
 
     test "bot calls (persona, scorer) are outside the session cap and game cost, inside the day cap" do
       {:ok, session} = player_session(%{name: "Bot Spend"})
-      :ok = AICalls.record(call_attrs(session.id, %{cost_ticks: 10_000_000}))
+      :ok = Calls.record(call_attrs(session.id, %{cost_ticks: 10_000_000}))
 
       for purpose <- ~w(persona scorer) do
         :ok =
-          AICalls.record(%{call_attrs(session.id, %{cost_ticks: 50_000_000}) | purpose: purpose})
+          Calls.record(%{call_attrs(session.id, %{cost_ticks: 50_000_000}) | purpose: purpose})
       end
 
-      assert AICalls.total_cost_for_session(session.id) == 1000
+      assert Calls.total_cost_for_session(session.id) == 1000
       put_caps(session_micro_usd: 1000)
 
-      assert AICalls.check_spend_caps(session.id, "gm") == {:error, {:session, 1000, 1000}}
-      assert AICalls.check_spend_caps(session.id, "persona") == :ok
-      assert AICalls.check_spend_caps(session.id, "scorer") == :ok
+      assert Calls.check_spend_caps(session.id, "gm") == {:error, {:session, 1000, 1000}}
+      assert Calls.check_spend_caps(session.id, "persona") == :ok
+      assert Calls.check_spend_caps(session.id, "scorer") == :ok
 
       put_caps(day_micro_usd: 11_000)
-      assert AICalls.check_spend_caps(session.id, "persona") == {:error, {:day, 11_000, 11_000}}
-      assert AICalls.check_spend_caps(session.id, "scorer") == {:error, {:day, 11_000, 11_000}}
+      assert Calls.check_spend_caps(session.id, "persona") == {:error, {:day, 11_000, 11_000}}
+      assert Calls.check_spend_caps(session.id, "scorer") == {:error, {:day, 11_000, 11_000}}
     end
 
     test "persona calls have a per-run cap that defaults to 0.50 USD" do
       {:ok, session} = GameSessions.create_session(%{name: "Persona Cap"})
 
       :ok =
-        AICalls.record(%{
+        Calls.record(%{
           call_attrs(session.id, %{cost_ticks: 4_999_990_000})
           | purpose: "persona"
         })
 
-      assert AICalls.check_spend_caps(session.id, "persona") == :ok
+      assert Calls.check_spend_caps(session.id, "persona") == :ok
 
-      :ok = AICalls.record(%{call_attrs(session.id, %{cost_ticks: 10_000}) | purpose: "persona"})
+      :ok = Calls.record(%{call_attrs(session.id, %{cost_ticks: 10_000}) | purpose: "persona"})
 
-      assert AICalls.check_spend_caps(session.id, "persona") ==
+      assert Calls.check_spend_caps(session.id, "persona") ==
                {:error, {:persona_run, 500_000, 500_000}}
 
-      assert AICalls.check_spend_caps(session.id, "gm") == :ok
+      assert Calls.check_spend_caps(session.id, "gm") == :ok
       put_caps(persona_run_micro_usd: 600_000)
-      assert AICalls.check_spend_caps(session.id, "persona") == :ok
+      assert Calls.check_spend_caps(session.id, "persona") == :ok
     end
 
     test "the day starts at midnight Europe/Stockholm" do
-      assert AICalls.day_start(~U[2026-10-06 21:59:59Z]) == ~U[2026-10-05 22:00:00Z]
-      assert AICalls.day_start(~U[2026-10-06 22:00:00Z]) == ~U[2026-10-06 22:00:00Z]
-      assert AICalls.day_start(~U[2026-10-25 12:00:00Z]) == ~U[2026-10-24 22:00:00Z]
-      assert AICalls.day_start(~U[2026-12-01 10:00:00Z]) == ~U[2026-11-30 23:00:00Z]
+      assert Calls.day_start(~U[2026-10-06 21:59:59Z]) == ~U[2026-10-05 22:00:00Z]
+      assert Calls.day_start(~U[2026-10-06 22:00:00Z]) == ~U[2026-10-06 22:00:00Z]
+      assert Calls.day_start(~U[2026-10-25 12:00:00Z]) == ~U[2026-10-24 22:00:00Z]
+      assert Calls.day_start(~U[2026-12-01 10:00:00Z]) == ~U[2026-11-30 23:00:00Z]
 
       insert_cost!(5000, ~U[2026-10-05 21:59:59Z])
       insert_cost!(1000, ~U[2026-10-05 22:00:00Z])
       put_caps(day_micro_usd: 1000)
 
-      assert AICalls.check_spend_caps(nil, "gm", ~U[2026-10-06 21:30:00Z]) ==
+      assert Calls.check_spend_caps(nil, "gm", ~U[2026-10-06 21:30:00Z]) ==
                {:error, {:day, 1000, 1000}}
 
-      assert AICalls.check_spend_caps(nil, "gm", ~U[2026-10-06 22:00:00Z]) == :ok
+      assert Calls.check_spend_caps(nil, "gm", ~U[2026-10-06 22:00:00Z]) == :ok
     end
 
     test "a capped GM turn sends no request, writes a capped row and tells the player" do
       {session, player_action} = session_with_action()
-      :ok = AICalls.record(call_attrs(session.id, %{cost_ticks: 15_000_000}))
+      :ok = Calls.record(call_attrs(session.id, %{cost_ticks: 15_000_000}))
       put_caps(session_micro_usd: 1000)
       SessionPubSub.subscribe(session.id)
       test_pid = self()

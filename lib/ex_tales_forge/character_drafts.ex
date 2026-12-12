@@ -11,7 +11,7 @@ defmodule TalesForge.CharacterDrafts do
 
   Every read or write takes the `owner` as well as the id, so a player can
   never reach another player's draft. The id is also the key of the creation
-  GM's spend cap (`TalesForge.AICalls.Draft`).
+  GM's spend cap (`TalesForge.AI.Calls.Draft`).
 
   `owner` is the signed-in player (the GitHub login, or the email). The
   queries are in `TalesForge.CharacterDrafts.Store`; the creation page saves

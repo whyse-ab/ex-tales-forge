@@ -250,7 +250,7 @@ defmodule TalesForgeWeb.AdminComponents do
   @section_labels %{"game" => "Game", "persona" => "Persona (bot)", "scorer" => "Scorer (bot)"}
 
   @doc """
-  Table of `TalesForge.AICalls.Metrics` breakdown rows: one block per section
+  Table of `TalesForge.AI.Calls.Metrics` breakdown rows: one block per section
   (game, then the persona and scorer bots, never summed together), one row per
   call_type and purpose with count, total and average cost, per-session and
   per-turn cost (when the rows carry them) and p50/p90 latency.

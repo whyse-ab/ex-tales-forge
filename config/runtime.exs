@@ -299,7 +299,7 @@ end
 # defaults to 0.50; "0" stops those calls. In production the session cap
 # defaults to $1 and the day cap to $10 (the terms page promises both), so they
 # hold without a secret; the variables still override them. Read by
-# TalesForge.AICalls.check_spend_caps/3.
+# TalesForge.AI.Calls.check_spend_caps/3.
 if config_env() != :test do
   usd_cap = fn name ->
     case String.trim(System.get_env(name, "")) do

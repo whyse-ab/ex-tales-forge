@@ -23,9 +23,9 @@ defmodule TalesForgeWeb.AdminLive.CostsLive do
   import TalesForgeWeb.AdminComponents,
     only: [section_card: 1, call_breakdown: 1, format_latency: 1, format_pct: 1, format_usd: 1]
 
-  alias TalesForge.AICalls
-  alias TalesForge.AICalls.JevHealth
-  alias TalesForge.AICalls.Metrics
+  alias TalesForge.AI.Calls
+  alias TalesForge.AI.Calls.JevHealth
+  alias TalesForge.AI.Calls.Metrics
   alias TalesForge.AppRole
   alias TalesForge.Costs
   alias TalesForge.Costs.Peer
@@ -80,7 +80,7 @@ defmodule TalesForgeWeb.AdminLive.CostsLive do
     socket
     |> assign(:role, role)
     |> assign(:local, local)
-    |> assign(:metrics, Metrics.period(AICalls.month_start(now), now))
+    |> assign(:metrics, Metrics.period(Calls.month_start(now), now))
     |> assign_playtest(playtest)
   end
 
@@ -683,7 +683,7 @@ defmodule TalesForgeWeb.AdminLive.CostsLive do
         </thead>
         <tbody class="divide-y divide-[var(--paper-rule)]">
           <tr
-            :for={name <- TalesForge.AICalls.buckets()}
+            :for={name <- TalesForge.AI.Calls.buckets()}
             id={"#{@id}-#{name}"}
           >
             <td class="py-1 pr-2">{name}</td>

@@ -34,7 +34,7 @@ defmodule TalesForge.Game.CharacterReactions do
   import Ecto.Query
   alias TalesForge.GameCharacter.Rows
 
-  alias TalesForge.AICalls
+  alias TalesForge.AI.Calls
   alias TalesForge.Config
   alias TalesForge.Game.Cast
   alias TalesForge.Intention
@@ -403,7 +403,7 @@ defmodule TalesForge.Game.CharacterReactions do
         _ -> round(input * 0.042)
       end
 
-    AICalls.record(%{
+    Calls.record(%{
       purpose: @purpose,
       call_type: "jev",
       model: Map.get(reply, :model) || @model,

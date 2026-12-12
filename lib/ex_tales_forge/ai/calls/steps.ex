@@ -1,4 +1,4 @@
-defmodule TalesForge.AICalls.Steps do
+defmodule TalesForge.AI.Calls.Steps do
   @moduledoc """
   Timings of the main Elixir steps of a turn, recorded in `ai_calls` as
   `call_type` `"function"` at zero cost (docs/call-types.md: an Elixir function
@@ -13,7 +13,7 @@ defmodule TalesForge.AICalls.Steps do
   steps are few, so a process-local list is enough.
   """
 
-  alias TalesForge.AICalls
+  alias TalesForge.AI.Calls
 
   @key {__MODULE__, :steps}
   @model "elixir"
@@ -98,7 +98,7 @@ defmodule TalesForge.AICalls.Steps do
 
   @doc """
   Writes the steps of turn `{session_id, turn_number}` as function rows, with
-  `tags`. Never raises (see `AICalls.record/1`).
+  `tags`. Never raises (see `Calls.record/1`).
   """
   def record(steps, {session_id, turn_number}, tags) do
     Enum.each(steps, fn step ->
@@ -120,7 +120,7 @@ defmodule TalesForge.AICalls.Steps do
       cost_source: "free",
       usage: %{}
     })
-    |> AICalls.record()
+    |> Calls.record()
   end
 
   defp status({:error, _}), do: "error"

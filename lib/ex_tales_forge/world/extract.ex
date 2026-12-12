@@ -20,8 +20,8 @@ defmodule TalesForge.World.Extract do
 
   require Logger
 
+  alias TalesForge.AI.Calls.Steps
   alias TalesForge.AI.LLM
-  alias TalesForge.AICalls.Steps
   alias TalesForge.World
 
   @narration_chars 3_000
@@ -30,7 +30,7 @@ defmodule TalesForge.World.Extract do
     @moduledoc """
     One extraction: the session and turn, what the player character did
     (`raw_action`), the GM `narrative`, the turn's world `agents` and the
-    step `tags` of `TalesForge.AICalls.Steps`.
+    step `tags` of `TalesForge.AI.Calls.Steps`.
     """
     defstruct [:session_id, :turn_number, :raw_action, :narrative, agents: [], tags: %{}]
 

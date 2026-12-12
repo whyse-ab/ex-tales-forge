@@ -1,8 +1,8 @@
-defmodule TalesForge.AICalls.DraftTest do
+defmodule TalesForge.AI.Calls.DraftTest do
   use TalesForge.DataCase, async: false
 
-  alias TalesForge.AICalls
-  alias TalesForge.AICalls.Draft
+  alias TalesForge.AI.Calls
+  alias TalesForge.AI.Calls.Draft
 
   setup do
     on_exit(fn -> Application.delete_env(:ex_tales_forge, :ai_spend_caps) end)
@@ -13,7 +13,7 @@ defmodule TalesForge.AICalls.DraftTest do
   # A creation GM row: no session, tagged with the draft; 10_000 ticks = 1 micro-USD.
   defp record(draft_id, micro_usd) do
     :ok =
-      AICalls.record(%{
+      Calls.record(%{
         draft_id: draft_id,
         purpose: "creation_gm",
         model: "grok-4.3",
@@ -38,8 +38,8 @@ defmodule TalesForge.AICalls.DraftTest do
     draft = Ecto.UUID.generate()
     record(draft, 1000)
 
-    assert AICalls.total_cost_for_session(draft) == 0
-    assert AICalls.check_spend_caps(nil) == :ok
+    assert Calls.total_cost_for_session(draft) == 0
+    assert Calls.check_spend_caps(nil) == :ok
   end
 
   describe "the draft cap" do

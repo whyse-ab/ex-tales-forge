@@ -1,11 +1,11 @@
-defmodule TalesForge.AICalls.TagsTest do
+defmodule TalesForge.AI.Calls.TagsTest do
   use TalesForge.DataCase, async: false
 
   import ExUnit.CaptureLog
 
+  alias TalesForge.AI.Calls
+  alias TalesForge.AI.Calls.{Steps, Tags}
   alias TalesForge.AI.LLM
-  alias TalesForge.AICalls
-  alias TalesForge.AICalls.{Steps, Tags}
   alias TalesForge.GameSessions
   alias TalesForge.Schemas.{AICall, GameSession}
 
@@ -44,12 +44,12 @@ defmodule TalesForge.AICalls.TagsTest do
     end
   end
 
-  describe "AICalls.record" do
+  describe "AI.Calls.record" do
     test "defaults to call_type llm and tags the row from its session" do
       {:ok, session} = GameSessions.create_session(%{name: "Rec", adventure_id: "tin_valley"})
 
       :ok =
-        AICalls.record(%{
+        Calls.record(%{
           game_session_id: session.id,
           purpose: "gm",
           model: "grok-4.3",
@@ -63,12 +63,12 @@ defmodule TalesForge.AICalls.TagsTest do
     end
 
     test "call_type follows the model when not given" do
-      assert AICalls.call_type("jev-1.13.0") == "jev"
-      assert AICalls.call_type("elixir") == "function"
-      assert AICalls.call_type("xai/grok-4.20-0309-non-reasoning") == "llm"
+      assert Calls.call_type("jev-1.13.0") == "jev"
+      assert Calls.call_type("elixir") == "function"
+      assert Calls.call_type("xai/grok-4.20-0309-non-reasoning") == "llm"
 
       :ok =
-        AICalls.record(%{
+        Calls.record(%{
           purpose: "jev_npc",
           model: "jev-1.13.0",
           status: "ok",
@@ -82,7 +82,7 @@ defmodule TalesForge.AICalls.TagsTest do
 
     test "explicit tags are kept as given" do
       :ok =
-        AICalls.record(%{
+        Calls.record(%{
           purpose: "intent",
           model: "grok-4.3",
           status: "ok",
@@ -112,7 +112,7 @@ defmodule TalesForge.AICalls.TagsTest do
     test "an unknown call_type is rejected (logged, never raised)" do
       log =
         capture_log(fn ->
-          AICalls.record(%{
+          Calls.record(%{
             purpose: "x",
             model: "m",
             status: "ok",
@@ -130,7 +130,7 @@ defmodule TalesForge.AICalls.TagsTest do
       Steps.record_one(%{purpose: "turn.persist", latency_ms: 2})
 
       :ok =
-        AICalls.record(%{
+        Calls.record(%{
           purpose: "gm",
           model: "grok-4.3",
           status: "ok",
@@ -138,7 +138,7 @@ defmodule TalesForge.AICalls.TagsTest do
           usage: %{input_tokens: 1000, output_tokens: 100}
         })
 
-      buckets = AICalls.spend_by_bucket(DateTime.add(now, -60), DateTime.add(now, 60))
+      buckets = Calls.spend_by_bucket(DateTime.add(now, -60), DateTime.add(now, 60))
       assert buckets["game"].calls == 1
       assert buckets["game"].cost_micro_usd == 1500
     end

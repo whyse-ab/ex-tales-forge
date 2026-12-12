@@ -1,7 +1,7 @@
-defmodule TalesForge.AICalls.MetricsTest do
+defmodule TalesForge.AI.Calls.MetricsTest do
   use TalesForge.DataCase, async: true
 
-  alias TalesForge.AICalls.Metrics
+  alias TalesForge.AI.Calls.Metrics
   alias TalesForge.GameSessions
   alias TalesForge.Schemas.AICall
 

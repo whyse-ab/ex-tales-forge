@@ -6,8 +6,8 @@ defmodule TalesForge.Game.Turn.Gm do
   `{:error, reason}`.
   """
 
+  alias TalesForge.AI.Calls.Steps
   alias TalesForge.AI.LLM.GmTurn
-  alias TalesForge.AICalls.Steps
   alias TalesForge.Game.Turn
 
   @doc "Writes `narration`."

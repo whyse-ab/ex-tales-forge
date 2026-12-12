@@ -7,10 +7,10 @@ defmodule TalesForge.Playtest.Reports do
 
   import Ecto.Query
 
-  alias TalesForge.AICalls
-  alias TalesForge.AICalls.Metrics
+  alias TalesForge.AI.Calls
+  alias TalesForge.AI.Calls.Metrics
+  alias TalesForge.AI.GMReasoning
   alias TalesForge.Game.OutcomeRecord
-  alias TalesForge.GMReasoning
   alias TalesForge.Playtest.JevHeadline
   alias TalesForge.Repo
   alias TalesForge.Schemas.{AICall, PlaytestRun, PlaytestScore, SessionEvent, Turn}
@@ -192,7 +192,7 @@ defmodule TalesForge.Playtest.Reports do
   end
 
   @doc """
-  Call-type metrics for a run's session (`TalesForge.AICalls.Metrics.session_report/1`):
+  Call-type metrics for a run's session (`TalesForge.AI.Calls.Metrics.session_report/1`):
   breakdown by call_type and purpose with p50/p90 latency, per-turn rows, cache
   hit rate and GM idle gaps. Persona and scorer are their own sections.
   """
@@ -256,7 +256,7 @@ defmodule TalesForge.Playtest.Reports do
 
   def session_costs(session_ids) do
     AICall
-    |> where([c], c.game_session_id in ^session_ids and c.purpose not in ^AICalls.bot_purposes())
+    |> where([c], c.game_session_id in ^session_ids and c.purpose not in ^Calls.bot_purposes())
     |> group_by([c], c.game_session_id)
     |> select([c], {c.game_session_id, type(coalesce(sum(c.cost_micro_usd), 0), :integer)})
     |> Repo.all()

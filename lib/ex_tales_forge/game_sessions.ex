@@ -11,8 +11,8 @@ defmodule TalesForge.GameSessions do
 
   alias TalesForge.GameCharacter
 
+  alias TalesForge.AI.Calls.{Steps, Tags}
   alias TalesForge.AI.Jev
-  alias TalesForge.AICalls.{Steps, Tags}
   alias TalesForge.Config
   alias TalesForge.Fronts
   alias TalesForge.Game.Adventures

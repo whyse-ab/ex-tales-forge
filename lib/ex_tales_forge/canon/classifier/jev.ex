@@ -10,7 +10,7 @@ defmodule TalesForge.Canon.Classifier.Jev do
 
   require Logger
 
-  alias TalesForge.AICalls
+  alias TalesForge.AI.Calls
   alias TalesForge.Canon.Difference
 
   @model "jev-1.13.0"
@@ -75,7 +75,7 @@ defmodule TalesForge.Canon.Classifier.Jev do
   defp record(session_id, {status, latency_ms}, reply) do
     input = get_in(reply, [:usage, :input_tokens]) || 0
 
-    AICalls.record(%{
+    Calls.record(%{
       purpose: @purpose,
       call_type: "jev",
       model: Map.get(reply, :model) || @model,

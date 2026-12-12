@@ -6,7 +6,7 @@ defmodule TalesForge.SpendCapDefaultsTest do
   """
   use TalesForge.DataCase, async: false
 
-  alias TalesForge.AICalls
+  alias TalesForge.AI.Calls
   alias TalesForge.GameSessions
   alias TalesForge.Schemas.AICall
 
@@ -87,35 +87,35 @@ defmodule TalesForge.SpendCapDefaultsTest do
       {:ok, other} = session!(Ecto.UUID.generate())
 
       spend!(session.id, 999_999)
-      assert AICalls.check_spend_caps(session.id) == :ok
+      assert Calls.check_spend_caps(session.id) == :ok
       spend!(session.id, 1)
-      assert AICalls.check_spend_caps(session.id) == {:error, {:session, 1_000_000, 1_000_000}}
-      assert AICalls.check_spend_caps(other.id) == :ok
+      assert Calls.check_spend_caps(session.id) == {:error, {:session, 1_000_000, 1_000_000}}
+      assert Calls.check_spend_caps(other.id) == :ok
     end
 
     test "a reviewer session stops at $1" do
       {:ok, session} = session!("reviewer:" <> Ecto.UUID.generate())
       spend!(session.id, 1_000_000)
-      assert AICalls.check_spend_caps(session.id) == {:error, {:session, 1_000_000, 1_000_000}}
+      assert Calls.check_spend_caps(session.id) == {:error, {:session, 1_000_000, 1_000_000}}
     end
 
     test "a team session passes $1 and still stops at the day pool" do
       {:ok, session} = session!("fpahlen")
       spend!(session.id, 1_000_000)
-      assert AICalls.check_spend_caps(session.id) == :ok
+      assert Calls.check_spend_caps(session.id) == :ok
 
       spend!(session.id, 9_000_000)
-      assert AICalls.check_spend_caps(session.id) == {:error, {:day, 10_000_000, 10_000_000}}
+      assert Calls.check_spend_caps(session.id) == {:error, {:day, 10_000_000, 10_000_000}}
     end
 
     test "a nil-owner session passes $1 and still stops at the day pool" do
       {:ok, session} = GameSessions.create_session(%{adventure_id: "tin_valley"})
       assert session.owner == nil
       spend!(session.id, 1_000_000)
-      assert AICalls.check_spend_caps(session.id) == :ok
+      assert Calls.check_spend_caps(session.id) == :ok
 
       spend!(session.id, 9_000_000)
-      assert AICalls.check_spend_caps(session.id) == {:error, {:day, 10_000_000, 10_000_000}}
+      assert Calls.check_spend_caps(session.id) == {:error, {:day, 10_000_000, 10_000_000}}
     end
 
     test "a nil-owner bot session still stops at $1" do
@@ -124,7 +124,7 @@ defmodule TalesForge.SpendCapDefaultsTest do
 
       assert session.owner == nil
       spend!(session.id, 1_000_000)
-      assert AICalls.check_spend_caps(session.id) == {:error, {:session, 1_000_000, 1_000_000}}
+      assert Calls.check_spend_caps(session.id) == {:error, {:session, 1_000_000, 1_000_000}}
     end
   end
 end

@@ -7,7 +7,7 @@ defmodule TalesForge.CreationFillLLMTest do
 
   import ExUnit.CaptureLog
 
-  alias TalesForge.AICalls
+  alias TalesForge.AI.Calls
   alias TalesForge.CharacterCreation, as: CC
   alias TalesForge.CharacterCreation.{Conversation, Draft, Fill}
   alias TalesForge.CharacterCreation.Fill.{LLMAdapter, Prompt}
@@ -106,7 +106,7 @@ defmodule TalesForge.CreationFillLLMTest do
     assert row.game_session_id == nil and row.draft_id == id
     # 1000 input tokens at 1.25 + 200 output tokens at 2.50 USD per 1M (config :llm_prices).
     assert row.cost_micro_usd == 1_750 and row.cost_source == "price_table"
-    assert AICalls.Draft.total_cost(id) == 1_750
+    assert Calls.Draft.total_cost(id) == 1_750
   end
 
   test "an unusable reply is not asked again", %{id: id} do
@@ -161,7 +161,7 @@ defmodule TalesForge.CreationFillLLMTest do
       Application.put_env(:ex_tales_forge, :ai_spend_caps, day_micro_usd: 1)
 
       :ok =
-        AICalls.record(%{
+        Calls.record(%{
           purpose: "gm",
           model: "grok-4.3",
           status: "ok",

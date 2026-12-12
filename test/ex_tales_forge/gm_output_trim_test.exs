@@ -11,13 +11,13 @@ defmodule TalesForge.GMOutputTrimTest do
   use TalesForge.DataCase, async: false
   alias TalesForge.GameCharacter.Rows
 
+  alias TalesForge.AI.GMReasoning
   alias TalesForge.AI.LLM
   alias TalesForge.AI.Prompt.Assemble
   alias TalesForge.AI.Prompt.Files
   alias TalesForge.Game.{Context, Intent, TurnProcessor}
   alias TalesForge.Game.Schemas.{GMStructuredResponse, PlayerAction}
   alias TalesForge.GameSessions
-  alias TalesForge.GMReasoning
 
   @removed_fields ~w(context_summary npc_memory_updates)
 

@@ -13,7 +13,7 @@ defmodule TalesForge.Game.Turn.Mechanics do
 
   require Logger
 
-  alias TalesForge.AICalls.Steps
+  alias TalesForge.AI.Calls.Steps
   alias TalesForge.Game.ActionHandler
   alias TalesForge.Game.Combat
   alias TalesForge.Game.Rest

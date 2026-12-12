@@ -1,4 +1,4 @@
-defmodule TalesForge.GMReasoning do
+defmodule TalesForge.AI.GMReasoning do
   @moduledoc """
   The GM's raw JSON reply for each turn, stored as a player-unaware
   `gm_reasoning` session event with the turn's number and world tick.

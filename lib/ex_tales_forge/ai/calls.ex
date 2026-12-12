@@ -1,4 +1,4 @@
-defmodule TalesForge.AICalls do
+defmodule TalesForge.AI.Calls do
   @moduledoc """
   Records the cost of every LLM call and sums it per session or since a point in time.
 
@@ -13,11 +13,11 @@ defmodule TalesForge.AICalls do
   still applies to everyone, team included. The day starts at midnight
   Europe/Stockholm.
   The creation GM has no session: its rows carry a character draft's id and
-  `TalesForge.AICalls.Draft` caps them per draft.
+  `TalesForge.AI.Calls.Draft` caps them per draft.
 
   Every row has a `call_type` (`llm`, `jev` or `function`, see docs/call-types.md)
-  and the session's world/module and game-system tags (`TalesForge.AICalls.Tags`).
-  Function rows (timed Elixir turn steps, `TalesForge.AICalls.Steps`) cost 0 and
+  and the session's world/module and game-system tags (`TalesForge.AI.Calls.Tags`).
+  Function rows (timed Elixir turn steps, `TalesForge.AI.Calls.Steps`) cost 0 and
   are left out of call counts; cost sums are unaffected by them.
   """
 
@@ -25,8 +25,8 @@ defmodule TalesForge.AICalls do
 
   import Ecto.Query
 
-  alias TalesForge.AICalls.Tags
-  alias TalesForge.AICalls.TeamSession
+  alias TalesForge.AI.Calls.Tags
+  alias TalesForge.AI.Calls.TeamSession
   alias TalesForge.Repo
   alias TalesForge.Schemas.AICall
 
@@ -295,4 +295,168 @@ defmodule TalesForge.AICalls do
     do: long
 
   defp rates_for(prices, _input), do: prices
+end
+
+defmodule TalesForge.AI.Calls.Tags do
+  @moduledoc """
+  World/module and game-system tags for `ai_calls` rows.
+
+  - `adventure_id`: the adventure pack the session plays (`world_state["adventure_id"]`,
+    e.g. `tin_valley`), the "module" layer.
+  - `game_system`: the rules system. Every pack uses the built-in 1d100
+    roll-under skill system today (`#{inspect("skill_d100")}`, see
+    `TalesForge.Game.DiceSystem`); a session whose world_state carries
+    `"game_system"` overrides it.
+
+  Calls without a session (or with an unknown one) get nil tags.
+  """
+
+  import Ecto.Query
+
+  alias TalesForge.Repo
+  alias TalesForge.Schemas.GameSession
+
+  @default_game_system TalesForge.Game.DiceSystem.default()
+
+  @empty %{adventure_id: nil, game_system: nil}
+
+  def default_game_system, do: @default_game_system
+
+  @doc "Tags from a session's world_state map."
+  def for_world(%{} = world) do
+    case world["adventure_id"] do
+      id when is_binary(id) and id != "" ->
+        %{adventure_id: id, game_system: world["game_system"] || @default_game_system}
+
+      _ ->
+        @empty
+    end
+  end
+
+  def for_world(_world), do: @empty
+
+  @doc "Tags for a session id: one primary-key read of two world_state keys."
+  def for_session(session_id) when is_binary(session_id) do
+    with {:ok, id} <- Ecto.UUID.cast(session_id),
+         {adventure_id, game_system} <-
+           Repo.one(
+             from s in GameSession,
+               where: s.id == ^id,
+               select:
+                 {fragment("?->>'adventure_id'", s.world_state),
+                  fragment("?->>'game_system'", s.world_state)}
+           ) do
+      for_world(%{"adventure_id" => adventure_id, "game_system" => game_system})
+    else
+      _ -> @empty
+    end
+  end
+
+  def for_session(_session_id), do: @empty
+end
+
+defmodule TalesForge.AI.Calls.TeamSession do
+  @moduledoc """
+  The $1 session cap skips GitHub team sessions, including older sessions
+  with no owner (every prod tale created before X sign-in). Playtest bot
+  sessions still face the session cap. The day pool still applies to
+  everyone, team included.
+  """
+
+  import Ecto.Query, only: [where: 3]
+
+  alias TalesForge.Repo
+  alias TalesForge.Schemas.GameCharacter
+  alias TalesForge.Schemas.GameSession
+
+  @bot_purposes ~w(persona scorer persona_interview)
+
+  @doc "The session cap for this call, or nil when it does not apply."
+  @spec session_limit(Ecto.UUID.t() | nil, String.t(), keyword()) :: integer() | nil
+  def session_limit(_session_id, purpose, _caps) when purpose in @bot_purposes, do: nil
+
+  def session_limit(session_id, _purpose, caps) do
+    case caps[:session_micro_usd] do
+      nil -> nil
+      limit -> if team?(session_id), do: nil, else: limit
+    end
+  end
+
+  defp team?(nil), do: false
+
+  defp team?(session_id) do
+    case Repo.get(GameSession, session_id) do
+      %GameSession{owner: owner} -> not bot_session?(session_id) and team_owner?(owner)
+      _ -> false
+    end
+  end
+
+  # Playtest runs create a bot-controlled character and no owner; they still
+  # face the session cap. Human tales with no owner are pre-#776 team sessions.
+  defp bot_session?(session_id) do
+    GameCharacter
+    |> where([c], c.game_session_id == ^session_id and c.controller == "bot")
+    |> Repo.exists?()
+  end
+
+  defp team_owner?(nil), do: true
+  defp team_owner?("reviewer:" <> _), do: false
+
+  defp team_owner?(owner) do
+    # Player ids are UUIDs. Team owners are GitHub logins (or email).
+    match?(:error, Ecto.UUID.cast(owner))
+  end
+end
+
+defmodule TalesForge.AI.Calls.Draft do
+  @moduledoc """
+  The creation GM's calls (purpose `creation_gm`) have no game session: their
+  `ai_calls` rows carry the id of the player's stored character draft
+  (`character_drafts.id`, column `draft_id`), and this module caps the spend
+  per draft. `TalesForge.AI.Calls.check_spend_caps/3` takes a session id only,
+  so a draft id needs its own check; a session id is never faked for it.
+
+  The draft cap uses the session limit (`AI_CAP_SESSION_USD`, config
+  `:ai_spend_caps` `:session_micro_usd`), so a draft may spend what a session
+  may. Both are off when the limit is unset. The day cap
+  (`AI_CAP_DAY_USD`) applies to every call, as for any other.
+
+  The draft row is deleted when the tale begins; its rows keep their tag
+  (there is no foreign key), so the cost stays attributable.
+  """
+
+  import Ecto.Query
+
+  alias TalesForge.AI.Calls
+  alias TalesForge.Repo
+  alias TalesForge.Schemas.AICall
+
+  @doc "Micro-USD spent by the creation GM on one draft (the rows tagged with `draft_id`)."
+  @spec total_cost(Ecto.UUID.t()) :: non_neg_integer()
+  def total_cost(draft_id) do
+    AICall
+    |> where([c], c.draft_id == ^draft_id)
+    |> select([c], type(coalesce(sum(c.cost_micro_usd), 0), :integer))
+    |> Repo.one()
+  end
+
+  @doc """
+  `:ok`, or `{:error, {:draft | :day, limit, spent}}` (micro-USD) when the
+  draft's spend has reached the session limit, or the day's spend the day
+  limit. A call without a draft id only faces the day cap.
+  """
+  @spec check_spend_caps(Ecto.UUID.t() | nil, DateTime.t()) ::
+          :ok | {:error, {:draft | :day, integer(), integer()}}
+  def check_spend_caps(draft_id, now \\ DateTime.utc_now()) do
+    caps = Application.get_env(:ex_tales_forge, :ai_spend_caps, [])
+
+    with :ok <- check(:draft, caps[:session_micro_usd], draft_id && total_cost(draft_id)) do
+      check(:day, caps[:day_micro_usd], Calls.total_cost_since(Calls.day_start(now)))
+    end
+  end
+
+  defp check(kind, limit, spent) when is_integer(limit) and is_integer(spent) and spent >= limit,
+    do: {:error, {kind, limit, spent}}
+
+  defp check(_kind, _limit, _spent), do: :ok
 end

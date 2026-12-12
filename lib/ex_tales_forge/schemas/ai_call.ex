@@ -17,7 +17,7 @@ defmodule TalesForge.Schemas.AICall do
 
   `draft_id` tags the calls of the creation GM (purpose `creation_gm`): the id of
   the player's stored character draft, which has no game session yet. The draft
-  spend cap sums by it (`TalesForge.AICalls.Draft.check_spend_caps/2`). It is
+  spend cap sums by it (`TalesForge.AI.Calls.Draft.check_spend_caps/2`). It is
   not a foreign key, because the draft row is deleted when the tale begins.
 
   `latency_ms` is the total time of one request. For a streamed call,

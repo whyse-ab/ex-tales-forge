@@ -33,7 +33,7 @@ defmodule TalesForge.AI.Jev.Path do
       `no_key`, `circuit_open`, `timeout`, `server_error`, `http_error`,
       `crashed`, `error`).
 
-  The costs page counts them (`TalesForge.AICalls.JevHealth`).
+  The costs page counts them (`TalesForge.AI.Calls.JevHealth`).
   """
 
   @doc ~S"""
@@ -121,7 +121,7 @@ defmodule TalesForge.AI.Jev.Intent do
 
   require Logger
 
-  alias TalesForge.AICalls
+  alias TalesForge.AI.Calls
   alias TalesForge.Config
 
   alias TalesForge.Game.{
@@ -271,7 +271,7 @@ defmodule TalesForge.AI.Jev.Intent do
         _ -> round(input * 0.042)
       end
 
-    AICalls.record(%{
+    Calls.record(%{
       purpose: call.purpose,
       call_type: "jev",
       model: Map.get(reply, :model) || @model,

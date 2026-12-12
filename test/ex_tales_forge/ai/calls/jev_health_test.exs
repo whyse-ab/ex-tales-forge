@@ -1,7 +1,7 @@
-defmodule TalesForge.AICalls.JevHealthTest do
+defmodule TalesForge.AI.Calls.JevHealthTest do
   use TalesForge.DataCase, async: false
 
-  alias TalesForge.AICalls.JevHealth
+  alias TalesForge.AI.Calls.JevHealth
   alias TalesForge.Schemas.AICall
 
   @now ~U[2026-12-04 12:00:00Z]

@@ -5,9 +5,9 @@ defmodule TalesForge.AI.LLM do
 
   require Logger
 
+  alias TalesForge.AI.Calls
   alias TalesForge.AI.LLM.{Endpoint, GmTurn, Request}
   alias TalesForge.AI.LLM.Stream, as: SSE
-  alias TalesForge.AICalls
   alias TalesForge.AppRole
   alias TalesForge.Config
 
@@ -368,7 +368,7 @@ defmodule TalesForge.AI.LLM do
   `messages` and the strict `schema` come from the adapter. Tier 2 model,
   purpose `creation_gm`, xAI `json_schema` (name `creation_gm`), one retry on
   unparseable JSON. There is no game session: `:draft_id` tags the ai_calls row
-  and the spend cap is checked per draft (`TalesForge.AICalls.Draft.check_spend_caps/2`).
+  and the spend cap is checked per draft (`TalesForge.AI.Calls.Draft.check_spend_caps/2`).
   A capped call returns `{:error, {:spend_cap, kind}}`; with no model configured
   (mock) it returns `{:error, :mock_model}` and writes no row.
   """
@@ -455,7 +455,7 @@ defmodule TalesForge.AI.LLM do
     model = tier1_model()
 
     if mock?(model) do
-      AICalls.record(%{
+      Calls.record(%{
         purpose: "thought",
         model: "mock",
         status: "ok",
@@ -655,8 +655,8 @@ defmodule TalesForge.AI.LLM do
   # A call with a draft id (the creation GM) is capped per draft, else per session.
   defp check_spend_caps(opts) do
     case opts[:draft_id] do
-      nil -> AICalls.check_spend_caps(opts[:session_id], purpose(Keyword.get(opts, :tier)))
-      draft_id -> AICalls.Draft.check_spend_caps(draft_id)
+      nil -> Calls.check_spend_caps(opts[:session_id], purpose(Keyword.get(opts, :tier)))
+      draft_id -> Calls.Draft.check_spend_caps(draft_id)
     end
   end
 
@@ -744,7 +744,7 @@ defmodule TalesForge.AI.LLM do
         _error -> {"error", %{}}
       end
 
-    AICalls.record(%{
+    Calls.record(%{
       game_session_id: opts[:session_id],
       draft_id: opts[:draft_id],
       turn_number: opts[:turn_number],
@@ -846,7 +846,7 @@ defmodule TalesForge.AI.LLM do
          status: 200,
          body: %{"choices" => [%{"message" => %{"content" => content}} | _]} = body
        }} ->
-        {:ok, content || "{}", AICalls.usage(body)}
+        {:ok, content || "{}", Calls.usage(body)}
 
       {:ok, %{status: status, body: body}} ->
         {:error, {:api_error, status, body}}
@@ -958,7 +958,7 @@ defmodule TalesForge.AI.LLM do
   defp finish_stream(state, true) do
     state = maybe_emit(state, true)
     content = IO.iodata_to_binary(state.content)
-    usage = state.usage |> then(&AICalls.usage(%{"usage" => &1 || %{}}))
+    usage = state.usage |> then(&Calls.usage(%{"usage" => &1 || %{}}))
     {:ok, if(content == "", do: "{}", else: content), Map.put(usage, :ttft_ms, state.ttft_ms)}
   end
 
@@ -969,7 +969,7 @@ defmodule TalesForge.AI.LLM do
 
         state = %{state | content: [content], ttft_ms: elapsed_ms(state)}
         maybe_emit(state, true)
-        {:ok, content, Map.put(AICalls.usage(body), :ttft_ms, state.ttft_ms)}
+        {:ok, content, Map.put(Calls.usage(body), :ttft_ms, state.ttft_ms)}
 
       body ->
         {:error, {:api_error, 200, body}}

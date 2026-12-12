@@ -5,9 +5,9 @@ defmodule TalesForge.Game.Turn.Prompt do
   Writes `prompt`: `context` and `messages`.
   """
 
+  alias TalesForge.AI.Calls.Steps
   alias TalesForge.AI.Prompt.Assemble
   alias TalesForge.AI.Prompt.Files
-  alias TalesForge.AICalls.Steps
   alias TalesForge.Game.ActionHandler
   alias TalesForge.Game.Context
   alias TalesForge.Game.Progression

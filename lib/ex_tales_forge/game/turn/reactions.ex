@@ -12,7 +12,7 @@ defmodule TalesForge.Game.Turn.Reactions do
   `premise.findings`.
   """
 
-  alias TalesForge.AICalls.Steps
+  alias TalesForge.AI.Calls.Steps
   alias TalesForge.Game.CharacterReactions
   alias TalesForge.Game.Turn
   alias TalesForge.Game.Turn.Intentions

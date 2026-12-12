@@ -1,4 +1,4 @@
-defmodule TalesForge.GMReasoningTest do
+defmodule TalesForge.AI.GMReasoningTest do
   use TalesForgeWeb.ConnCase, async: false
 
   import Ecto.Query
@@ -6,11 +6,11 @@ defmodule TalesForge.GMReasoningTest do
   import Phoenix.LiveViewTest
 
   alias Ecto.Adapters.SQL.Sandbox
+  alias TalesForge.AI.GMReasoning
   alias TalesForge.AI.Prompt.Assemble
   alias TalesForge.Game.{Context, Intent, Perception, TurnProcessor}
   alias TalesForge.Game.Schemas.{GMStructuredResponse, PlayerAction}
   alias TalesForge.GameSessions
-  alias TalesForge.GMReasoning
   alias TalesForge.Repo
   alias TalesForge.Schemas.{GameSession, SessionEvent, Turn}
 

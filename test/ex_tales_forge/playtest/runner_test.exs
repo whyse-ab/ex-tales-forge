@@ -5,8 +5,8 @@ defmodule TalesForge.Playtest.RunnerTest do
   import ExUnit.CaptureLog
   import TalesForge.PlaytestHelpers
 
+  alias TalesForge.AI.GMReasoning
   alias TalesForge.GameSessions
-  alias TalesForge.GMReasoning
   alias TalesForge.Playtest.Runner
   alias TalesForge.Schemas.{AICall, GameSession, Scene, SessionEvent, Turn}
 

@@ -1,10 +1,10 @@
-defmodule TalesForge.AICalls.Metrics do
+defmodule TalesForge.AI.Calls.Metrics do
   @moduledoc """
   Derived metrics over `ai_calls`, for `/admin/costs` and playtest run reports.
 
   - **Breakdown:** count, total and average cost, p50/p90 latency per
     `call_type` and `purpose`, in sections: `"game"`, then the playtest bots
-    `"persona"` and `"scorer"` (`TalesForge.AICalls.bucket/1`). Bot cost is never
+    `"persona"` and `"scorer"` (`TalesForge.AI.Calls.bucket/1`). Bot cost is never
     added to game cost.
   - **Cache:** for LLM calls, `hit_rate` = cached tokens / input tokens, and
     `hit_share` = share of calls with more than 128 cached tokens. xAI reports
@@ -21,7 +21,7 @@ defmodule TalesForge.AICalls.Metrics do
 
   import Ecto.Query
 
-  alias TalesForge.AICalls
+  alias TalesForge.AI.Calls
   alias TalesForge.Repo
   alias TalesForge.Schemas.AICall
 
@@ -156,7 +156,7 @@ defmodule TalesForge.AICalls.Metrics do
   end
 
   @doc ~s[Spend section of a row: "game", or the bot purpose ("persona", "scorer").]
-  def section(%{purpose: purpose}), do: AICalls.bucket(purpose)
+  def section(%{purpose: purpose}), do: Calls.bucket(purpose)
 
   @doc "`summarize/1` per `{section, call_type, purpose}`, sorted game → persona → scorer."
   def breakdown(rows) do
@@ -317,7 +317,7 @@ defmodule TalesForge.AICalls.Metrics do
       cache: %{
         gm: period_cache(where(base, [c], c.purpose == "gm")),
         gm_later: period_cache(where(base, [c], c.purpose == "gm" and c.turn_number >= 2)),
-        game: period_cache(where(base, [c], c.purpose not in ^AICalls.bot_purposes()))
+        game: period_cache(where(base, [c], c.purpose not in ^Calls.bot_purposes()))
       },
       idle_gap: period_idle_gap(from, to),
       sessions: recent_sessions(base)
@@ -325,7 +325,7 @@ defmodule TalesForge.AICalls.Metrics do
   end
 
   defp period_row(row, counts) do
-    section = AICalls.bucket(row.purpose)
+    section = Calls.bucket(row.purpose)
     %{sessions: sessions, turns: turns} = Map.fetch!(counts, section)
 
     Map.merge(row, %{
@@ -357,7 +357,7 @@ defmodule TalesForge.AICalls.Metrics do
 
     game_sessions =
       base
-      |> where([c], c.purpose not in ^AICalls.bot_purposes() and c.call_type != "function")
+      |> where([c], c.purpose not in ^Calls.bot_purposes() and c.call_type != "function")
       |> count_pairs.()
 
     game_turns = base |> where([c], c.purpose == "gm" and c.call_type == "llm") |> count_pairs.()
@@ -419,7 +419,7 @@ defmodule TalesForge.AICalls.Metrics do
   end
 
   defp recent_sessions(base) do
-    bots = AICalls.bot_purposes()
+    bots = Calls.bot_purposes()
 
     base
     |> where([c], not is_nil(c.game_session_id))
@@ -466,4 +466,79 @@ defmodule TalesForge.AICalls.Metrics do
   defp ratio(_num, 0), do: nil
   defp ratio(_num, nil), do: nil
   defp ratio(num, den), do: num / den
+end
+
+defmodule TalesForge.AI.Calls.JevHealth do
+  @moduledoc """
+  How the play turns of the last 24 hours were read, for the admin costs page,
+  from the `path` and `reason` of their `turn.intent` rows
+  (`TalesForge.AI.Jev.Path`): `:jev` (Jev answered), `:alias` (the
+  Elixir reader, no Jev call by design) and `:fallback` (Jev was meant to read
+  and failed).
+
+  `:fallback_rate` is fallbacks over `:jev` plus `:fallback`, and nil under
+  #{5} such turns. `:auth_errors` counts the setup faults (a rejected or
+  missing key, an open circuit) in `ai_calls` over the same window.
+
+  `:alert?` is true on an unrecognised `INTENT_JEV` value (a typo is treated
+  as off, and must not be silent), on any auth error, or on a fallback rate
+  over #{20}% with at least #{5} `:jev` plus `:fallback` turns: the red banner.
+  """
+
+  import Ecto.Query
+
+  alias TalesForge.Config
+  alias TalesForge.Repo
+  alias TalesForge.Schemas.AICall
+
+  @window_hours 24
+  @max_rate 0.20
+  @min_turns 5
+
+  @doc "The summary for the window ending at `now`."
+  @spec summary(DateTime.t()) :: map()
+  def summary(%DateTime{} = now) do
+    since = DateTime.add(now, -@window_hours * 3600, :second)
+    paths = path_counts(since)
+    auth_errors = auth_errors(since)
+    jev = Map.get(paths, "jev", 0)
+    fallback = Map.get(paths, "fallback", 0)
+    rate = if jev + fallback >= @min_turns, do: fallback / (jev + fallback)
+    invalid = Config.intent_jev_invalid()
+
+    %{
+      window_hours: @window_hours,
+      jev: jev,
+      alias: Map.get(paths, "alias", 0),
+      fallback: fallback,
+      auth_errors: auth_errors,
+      fallback_rate: rate,
+      max_fallback_rate: @max_rate,
+      min_turns: @min_turns,
+      invalid_intent_jev: invalid,
+      alert?: is_binary(invalid) or auth_errors > 0 or (rate != nil and rate > @max_rate)
+    }
+  end
+
+  defp path_counts(since) do
+    AICall
+    |> where([c], c.purpose == "turn.intent" and c.inserted_at >= ^since)
+    |> group_by([c], fragment("?->>'path'", c.meta))
+    |> select([c], {fragment("?->>'path'", c.meta), count(c.id)})
+    |> Repo.all()
+    |> Map.new()
+  end
+
+  defp auth_errors(since) do
+    AICall
+    |> where([c], c.inserted_at >= ^since)
+    |> where(
+      [c],
+      (c.call_type == "jev" and fragment("?->>'error_type'", c.meta) == "auth") or
+        (c.purpose == "turn.intent" and
+           fragment("?->>'reason'", c.meta) in ["auth", "no_key", "circuit_open"])
+    )
+    |> select([c], count(c.id))
+    |> Repo.one()
+  end
 end
