@@ -52,24 +52,26 @@ defmodule TalesForge.Characters do
   # -- Sessions and sheets ---------------------------------------------------
 
   @doc """
-  Seeds the characters of a new session: the NPCs from the pack, then the
-  NPCs at the session's place into its world, then the player character
-  (`opts` are the player character options). With `npcs_only: true`, the
-  player character step does not run. Returns the session with its world.
+  Seeds a new session in the order the session start used before this
+  module: the NPCs from the pack, then the session's fronts
+  (`TalesForge.Fronts.seed_session/1`), then the NPCs at the session's place
+  into its world, then the player character (`opts` are the player character
+  options). With `npcs_only: true`, only the NPC steps run (no fronts, no
+  player character). Returns the session with its world.
   """
   @spec seed_session(TalesForge.Schemas.GameSession.t(), map() | keyword()) ::
           {:ok, TalesForge.Schemas.GameSession.t()} | {:error, term()}
-  def seed_session(session, opts) do
-    with :ok <- Seeding.seed_session(session),
-         {:ok, session} <- Roster.refresh_session_world_state(session) do
-      seed_player(session, opts)
-    end
+  def seed_session(session, npcs_only: true) do
+    with :ok <- Seeding.seed_session(session), do: Roster.refresh_session_world_state(session)
   end
 
-  defp seed_player(session, npcs_only: true), do: {:ok, session}
-
-  defp seed_player(session, opts) do
-    with :ok <- Store.seed_session(session, opts), do: {:ok, session}
+  def seed_session(session, opts) do
+    with :ok <- Seeding.seed_session(session),
+         :ok <- TalesForge.Fronts.seed_session(session),
+         {:ok, session} <- Roster.refresh_session_world_state(session),
+         :ok <- Store.seed_session(session, opts) do
+      {:ok, session}
+    end
   end
 
   @doc "The session's GM characters, read from their rows."

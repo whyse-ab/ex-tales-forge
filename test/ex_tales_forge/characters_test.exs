@@ -7,6 +7,7 @@ defmodule TalesForge.CharactersTest do
 
   alias TalesForge.Characters
   alias TalesForge.Characters.{Agency, Bookmarks, Memory, Moment, Roster, Seeding, Store}
+  alias TalesForge.Fronts
   alias TalesForge.GameSessions
   alias TalesForge.Repo
   alias TalesForge.Schemas.{GameSession, SessionEvent, Turn}
@@ -28,6 +29,8 @@ defmodule TalesForge.CharactersTest do
     |> Store.list_for_session()
     |> Enum.map(&Map.take(&1, [:slug, :controller, :location_id, :mood, :origin]))
   end
+
+  defp front_ids(session_id), do: session_id |> Fronts.list_all() |> Enum.map(& &1.front_id)
 
   defp ops(multi),
     do: multi |> Ecto.Multi.to_list() |> Enum.map(fn {k, op} -> {k, elem(op, 0)} end)
@@ -54,12 +57,13 @@ defmodule TalesForge.CharactersTest do
   end
 
   describe "seed_session/2" do
-    test "seeds the NPCs, the world and the player character as the old steps did" do
+    test "seeds the NPCs, the fronts, the world and the player character as the old steps did" do
       from = session("Seed")
       old = bare(from)
       new = bare(from)
 
       :ok = Seeding.seed_session(old)
+      :ok = Fronts.seed_session(old)
       {:ok, old} = Roster.refresh_session_world_state(old)
       :ok = Store.seed_session(old, %{})
 
@@ -67,6 +71,8 @@ defmodule TalesForge.CharactersTest do
       assert new.world_state["present_npcs"] == old.world_state["present_npcs"]
       assert rows(new.id) == rows(old.id)
       assert Enum.any?(rows(new.id), &(&1.controller == "player"))
+      assert front_ids(new.id) == front_ids(old.id)
+      assert front_ids(new.id) != []
     end
 
     test "with npcs_only, seeds the NPCs and the world, and no player character" do
@@ -81,6 +87,7 @@ defmodule TalesForge.CharactersTest do
       assert new.world_state["present_npcs"] == old.world_state["present_npcs"]
       assert rows(new.id) == rows(old.id)
       refute Enum.any?(rows(new.id), &(&1.controller == "player"))
+      assert front_ids(new.id) == []
     end
   end
 

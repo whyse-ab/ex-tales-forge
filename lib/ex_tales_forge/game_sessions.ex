@@ -14,7 +14,6 @@ defmodule TalesForge.GameSessions do
   alias TalesForge.AI.Calls.{Steps, Tags}
   alias TalesForge.AI.Jev
   alias TalesForge.Config
-  alias TalesForge.Fronts
   alias TalesForge.Game.Adventures
   alias TalesForge.Game.Context
   alias TalesForge.Game.Features
@@ -90,7 +89,6 @@ defmodule TalesForge.GameSessions do
            %GameSession{}
            |> GameSession.changeset(session_attrs(attrs, world, character_opts))
            |> Repo.insert(),
-         :ok <- Fronts.seed_session(session),
          {:ok, session} <- Characters.seed_session(session, character_opts),
          {:ok, _} <- ensure_scene(session) do
       {:ok, Repo.preload(session, [:front_instances])}
