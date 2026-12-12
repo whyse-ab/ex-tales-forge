@@ -8,11 +8,11 @@ defmodule TalesForgeWeb.CreationFlowTest do
 
   import Phoenix.LiveViewTest
 
-  alias TalesForge.CharacterCreation, as: CC
-  alias TalesForge.CharacterCreation.Adjustments.Net
-  alias TalesForge.CharacterCreation.Draft
-  alias TalesForge.CharacterDrafts
-  alias TalesForge.CharacterDrafts.StoredDraft
+  alias TalesForge.Characters.Creation, as: CC
+  alias TalesForge.Characters.Creation.Adjustments.Net
+  alias TalesForge.Characters.Creation.Draft
+  alias TalesForge.Characters.Drafts
+  alias TalesForge.Characters.Drafts.StoredDraft
   alias TalesForge.CreationGmStub
   alias TalesForge.GameSessions
   alias TalesForge.Repo
@@ -56,7 +56,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
     # 4. Begin the tale: a session, a legal character, the draft gone, the game opens.
     path = begin_tale(view)
     assert "/play/" <> id = path
-    refute CharacterDrafts.latest("tf-tester", "tin_valley")
+    refute Drafts.latest("tf-tester", "tin_valley")
     assert Repo.aggregate(StoredDraft, :count) == 0
 
     session = GameSessions.get_session!(id)
@@ -165,7 +165,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
     character |> Ecto.Changeset.change(definition: legacy) |> Repo.update!()
 
     reloaded = Repo.get!(GameCharacter, character.id)
-    assert TalesForge.CharacterCreation.Sex.of_definition(reloaded.definition) == nil
+    assert TalesForge.Characters.Creation.Sex.of_definition(reloaded.definition) == nil
 
     {:ok, play, html} = live(conn, path)
     assert html =~ "Senn"
@@ -190,7 +190,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
 
     refute_redirected(old)
     assert Repo.aggregate(GameSession, :count) == 0
-    assert {:ok, row} = CharacterDrafts.fetch("tf-tester", id, "tin_valley")
+    assert {:ok, row} = Drafts.fetch("tf-tester", id, "tin_valley")
     assert CC.Parts.value(row.parts, "name") == "Brin"
     assert has_element?(old, "#part-name-value", "Brin")
     assert render(old) =~ ~r/the tale has not begun|the page shows the latest/
@@ -202,7 +202,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
   end
 
   test "Begin deletes only the begun draft; the player's other drafts stay", %{conn: conn} do
-    {:ok, other} = CharacterDrafts.create("tf-tester", CC.new("tin_valley", seed_key: "other"))
+    {:ok, other} = Drafts.create("tf-tester", CC.new("tin_valley", seed_key: "other"))
 
     CreationGmStub.install([CreationGmStub.fill()])
 
@@ -214,8 +214,8 @@ defmodule TalesForgeWeb.CreationFlowTest do
     path = begin_the_tale(view)
     assert String.starts_with?(path, "/play/")
 
-    assert CharacterDrafts.fetch("tf-tester", begun, "tin_valley") == :error
-    assert {:ok, _} = CharacterDrafts.fetch("tf-tester", other, "tin_valley")
+    assert Drafts.fetch("tf-tester", begun, "tin_valley") == :error
+    assert {:ok, _} = Drafts.fetch("tf-tester", other, "tin_valley")
     assert Repo.aggregate(StoredDraft, :count) == 1
   end
 
@@ -225,7 +225,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
     {:ok, view, _html} = live(conn, "/new/tin_valley")
     view |> element("#creation-prologue button") |> render_click()
     say(view, "line 1")
-    {first_id, _} = CharacterDrafts.latest("tf-tester", "tin_valley")
+    {first_id, _} = Drafts.latest("tf-tester", "tin_valley")
     for i <- 2..25, do: say(view, "line #{i}")
 
     refute has_element?(view, "#creation-again")
@@ -233,7 +233,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
     refute has_element?(view, "#creation-full")
     refute has_element?(view, "#creation-line[disabled]")
     assert has_element?(view, ~s([data-turn="player"]), "line 25")
-    assert {^first_id, _} = CharacterDrafts.latest("tf-tester", "tin_valley")
+    assert {^first_id, _} = Drafts.latest("tf-tester", "tin_valley")
     assert Repo.aggregate(StoredDraft, :count) == 1
   end
 
@@ -302,10 +302,10 @@ defmodule TalesForgeWeb.CreationFlowTest do
       assert has_element?(view, ~s([data-turn="gm"]), "A scar, then.")
 
       # The talk is saved with the draft, cues and all.
-      assert {_id, %{parts: parts}} = CharacterDrafts.latest("tf-tester", "tin_valley")
+      assert {_id, %{parts: parts}} = Drafts.latest("tf-tester", "tin_valley")
 
-      assert TalesForge.CharacterCreation.Parts.value(parts, "look") == "A patched green cloak."
-      assert TalesForge.CharacterCreation.Parts.value(parts, "people") == "human"
+      assert TalesForge.Characters.Creation.Parts.value(parts, "look") == "A patched green cloak."
+      assert TalesForge.Characters.Creation.Parts.value(parts, "people") == "human"
 
       # Only the player ends it: Begin makes the character, with the cues on it.
       "/play/" <> id = begin_tale(view)
@@ -424,8 +424,8 @@ defmodule TalesForgeWeb.CreationFlowTest do
         "I am Senn, a strong human man, a warrior miner, no scholar, curious about everything."
       )
 
-      {_id, draft} = CharacterDrafts.latest("tf-tester", "tin_valley")
-      sheet = TalesForge.CharacterCreation.LiveSheet.sheet(draft)
+      {_id, draft} = Drafts.latest("tf-tester", "tin_valley")
+      sheet = TalesForge.Characters.Creation.LiveSheet.sheet(draft)
       assert shown_stats(view) == Map.new(sheet["stats"], fn {k, v} -> {k, to_string(v)} end)
       assert has_element?(view, ".ms-slider-thumb")
       refute has_element?(view, "#part-sheet-empty")
@@ -479,8 +479,8 @@ defmodule TalesForgeWeb.CreationFlowTest do
         assert carriage =~ word
       end
 
-      {_id, draft} = CharacterDrafts.latest("tf-tester", "tin_valley")
-      ocean = TalesForge.CharacterCreation.LiveSheet.sheet(draft)["ocean"]
+      {_id, draft} = Drafts.latest("tf-tester", "tin_valley")
+      ocean = TalesForge.Characters.Creation.LiveSheet.sheet(draft)["ocean"]
 
       # 1..10: three or less leans to the low word, eight or more to the high word.
       poles = %{
@@ -580,7 +580,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
       render_hook(view, "slider_to", %{"kind" => "stat", "id" => "STR", "value" => 18})
 
       assert {_id, %{adjustments: %{stats: %{}, ocean: %{}}}} =
-               CharacterDrafts.latest("tf-tester", "tin_valley")
+               Drafts.latest("tf-tester", "tin_valley")
     end
 
     test "the sheet shows the points left and the one static hint, whatever has been done", %{
@@ -616,7 +616,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
       assert total(view) == before.total
 
       assert {_id, %{adjustments: %{stats: %{"CHA" => -1, "STR" => 1}}}} =
-               CharacterDrafts.latest("tf-tester", "tin_valley")
+               Drafts.latest("tf-tester", "tin_valley")
 
       "/play/" <> id = begin_tale(view)
       character = Repo.get_by!(GameCharacter, game_session_id: id, controller: "player")
@@ -632,7 +632,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
       step(view, "CHA", "up")
 
       assert {_id, %{adjustments: %{stats: %{}}}} =
-               CharacterDrafts.latest("tf-tester", "tin_valley")
+               Drafts.latest("tf-tester", "tin_valley")
     end
 
     test "+ is blocked with no points left and above 18; − is blocked below 3", %{conn: conn} do
@@ -676,7 +676,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
       render_click(view, "stat_step", %{"stat" => "STR", "dir" => "up"})
       assert stat_of(view, "STR") == 18
 
-      {_id, draft} = CharacterDrafts.latest("tf-tester", "tin_valley")
+      {_id, draft} = Drafts.latest("tf-tester", "tin_valley")
 
       assert draft.adjustments.stats["STR"] == 18 - str
     end
@@ -708,26 +708,28 @@ defmodule TalesForgeWeb.CreationFlowTest do
       assert stat_of(view, "DEX") in 3..18
 
       # Forged names and kinds do nothing.
-      before = CharacterDrafts.latest("tf-tester", "tin_valley")
+      before = Drafts.latest("tf-tester", "tin_valley")
       render_hook(view, "slider_to", %{"kind" => "stat", "id" => "XXX", "value" => 9})
       render_hook(view, "slider_key", %{"kind" => "stat", "id" => "XXX", "key" => "End"})
       render_hook(view, "slider_key", %{"kind" => "nope", "id" => "DEX", "key" => "End"})
-      assert CharacterDrafts.latest("tf-tester", "tin_valley") == before
+      assert Drafts.latest("tf-tester", "tin_valley") == before
     end
 
     test "a nudge moves the marker one step and is kept; at an end the nudge is blocked",
          %{conn: conn} do
       view = ready_view(conn)
-      {_id, draft} = CharacterDrafts.latest("tf-tester", "tin_valley")
-      start = TalesForge.CharacterCreation.LiveSheet.sheet(draft)["ocean"]["openness"]
+      {_id, draft} = Drafts.latest("tf-tester", "tin_valley")
+      start = TalesForge.Characters.Creation.LiveSheet.sheet(draft)["ocean"]["openness"]
 
       view
       |> element(~s(#sheet-ocean-openness button[aria-label="Toward curious"]))
       |> render_click()
 
-      {_id, draft} = CharacterDrafts.latest("tf-tester", "tin_valley")
+      {_id, draft} = Drafts.latest("tf-tester", "tin_valley")
       assert draft.adjustments == %Net{stats: %{}, ocean: %{"openness" => 1}}
-      assert TalesForge.CharacterCreation.LiveSheet.sheet(draft)["ocean"]["openness"] == start + 1
+
+      assert TalesForge.Characters.Creation.LiveSheet.sheet(draft)["ocean"]["openness"] ==
+               start + 1
 
       down = ~s(#sheet-ocean-openness .ms-scale-nudge-down)
 
@@ -736,8 +738,8 @@ defmodule TalesForgeWeb.CreationFlowTest do
       end
 
       assert has_element?(view, down <> ~s([aria-disabled="true"]))
-      {_id, draft} = CharacterDrafts.latest("tf-tester", "tin_valley")
-      assert TalesForge.CharacterCreation.LiveSheet.sheet(draft)["ocean"]["openness"] == 1
+      {_id, draft} = Drafts.latest("tf-tester", "tin_valley")
+      assert TalesForge.Characters.Creation.LiveSheet.sheet(draft)["ocean"]["openness"] == 1
       assert has_element?(view, "#sheet-ocean-openness .ms-slider-thumb", "1")
 
       assert has_element?(
@@ -772,7 +774,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
       assert has_element?(view, "#sheet-parked-0", "STR would go above 18")
 
       # Nothing is deleted: the net tweaks are all still on the draft.
-      {_id, draft} = CharacterDrafts.latest("tf-tester", "tin_valley")
+      {_id, draft} = Drafts.latest("tf-tester", "tin_valley")
 
       assert draft.adjustments == %Net{
                stats: %{"CHA" => -room, "STR" => room},
@@ -781,7 +783,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
 
       # Discard lets one parked step go, for good.
       view |> element("#sheet-parked-0 button", "Discard") |> render_click()
-      {_id, draft} = CharacterDrafts.latest("tf-tester", "tin_valley")
+      {_id, draft} = Drafts.latest("tf-tester", "tin_valley")
       assert draft.adjustments.stats == %{"CHA" => -room, "STR" => room - 1}
       assert has_element?(view, "#sheet-parked-0") == parked > 1
       refute has_element?(view, "#sheet-parked-0", "(×#{parked})")
@@ -789,7 +791,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
 
       # A forged discard of a step that is not parked does nothing.
       render_click(view, "tweak_discard", %{"kind" => "nudge", "a" => "openness", "b" => "up"})
-      {_id, draft} = CharacterDrafts.latest("tf-tester", "tin_valley")
+      {_id, draft} = Drafts.latest("tf-tester", "tin_valley")
       assert draft.adjustments.ocean == %{"openness" => 1}
     end
 
@@ -805,7 +807,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
 
       say(old, "I am very strong, with broad shoulders.")
       assert has_element?(old, "#sheet-parked-0", "STR would go above 18")
-      {id, _draft} = CharacterDrafts.latest("tf-tester", "tin_valley")
+      {id, _draft} = Drafts.latest("tf-tester", "tin_valley")
 
       # Another window lets every parked step go; the old page still shows them.
       {:ok, new, _html} = live(conn, "/new/tin_valley/#{id}")
@@ -814,12 +816,12 @@ defmodule TalesForgeWeb.CreationFlowTest do
           do: new |> element("#sheet-parked-0 button", "Discard") |> render_click()
 
       refute has_element?(new, "#sheet-parked")
-      {_id, left} = CharacterDrafts.latest("tf-tester", "tin_valley")
+      {_id, left} = Drafts.latest("tf-tester", "tin_valley")
 
       old |> element("#sheet-parked-0 button", "Discard") |> render_click()
 
       # Nothing was undone a second time, and the page says so.
-      {_id, after_discard} = CharacterDrafts.latest("tf-tester", "tin_valley")
+      {_id, after_discard} = Drafts.latest("tf-tester", "tin_valley")
       assert after_discard.adjustments == left.adjustments
       assert render(old) =~ "Not saved"
       refute has_element?(old, "#sheet-parked")
@@ -844,16 +846,16 @@ defmodule TalesForgeWeb.CreationFlowTest do
       render_async(view)
 
       assert stat_of(view, "STR") == before + 1
-      {_id, draft} = CharacterDrafts.latest("tf-tester", "tin_valley")
+      {_id, draft} = Drafts.latest("tf-tester", "tin_valley")
       assert draft.adjustments.stats == %{"CHA" => -1, "STR" => 1}
-      assert TalesForge.CharacterCreation.Parts.value(draft.parts, "look") == "Broad shoulders."
+      assert TalesForge.Characters.Creation.Parts.value(draft.parts, "look") == "Broad shoulders."
     end
 
     test "a draft saved with an old swap shows the same numbers as a lower and a raise", %{
       conn: conn
     } do
       view = ready_view(conn)
-      {id, draft} = CharacterDrafts.latest("tf-tester", "tin_valley")
+      {id, draft} = Drafts.latest("tf-tester", "tin_valley")
       step(view, "CHA", "down")
       step(view, "STR", "up")
       expected = for s <- ~w(STR CHA), do: stat_of(view, s)

@@ -10,9 +10,9 @@ defmodule TalesForge.CreationGmLLMTest do
   import ExUnit.CaptureLog
 
   alias TalesForge.AI.Calls
-  alias TalesForge.CharacterCreation.Conversation
-  alias TalesForge.CharacterCreation.Conversation.{LLMAdapter, StubAdapter}
-  alias TalesForge.CharacterCreation.{Parts, Proposal, Turn}
+  alias TalesForge.Characters.Creation.Conversation
+  alias TalesForge.Characters.Creation.Conversation.{LLMAdapter, StubAdapter}
+  alias TalesForge.Characters.Creation.{Parts, Proposal, Turn}
   alias TalesForge.Game.Adventures
   alias TalesForge.Game.WorldCanon
   alias TalesForge.Schemas.AICall
@@ -272,7 +272,7 @@ defmodule TalesForge.CreationGmLLMTest do
   end
 
   describe "the prompt" do
-    alias TalesForge.CharacterCreation.Conversation.Prompt
+    alias TalesForge.Characters.Creation.Conversation.Prompt
 
     defp system_text do
       File.read!(Path.join(:code.priv_dir(:ex_tales_forge), "prompts/creation_gm/system.txt"))
@@ -482,7 +482,7 @@ defmodule TalesForge.CreationGmLLMTest do
     long = String.duplicate("a patched green cloak, ", 30)
     stub_replies([reply(%{"appearance" => long, "personality" => "Wary."})])
 
-    d = %{TalesForge.CharacterCreation.new("tin_valley") | conversation: conversation()}
+    d = %{TalesForge.Characters.Creation.new("tin_valley") | conversation: conversation()}
     d = Turn.answer(d, adapter: LLMAdapter, draft_id: draft)
 
     assert String.length(Parts.value(d.parts, "look")) <= 300
@@ -493,7 +493,7 @@ defmodule TalesForge.CreationGmLLMTest do
     stub_replies([reply(%{}), reply(%{"appearance" => "A green cloak."})])
 
     {:ok, d} =
-      Turn.said(TalesForge.CharacterCreation.new("tin_valley"), "A dwarf miner. Call me Senn.")
+      Turn.said(TalesForge.Characters.Creation.new("tin_valley"), "A dwarf miner. Call me Senn.")
 
     d = Turn.answer(d, adapter: LLMAdapter, draft_id: draft)
     {:ok, d} = Turn.said(d, "I wear a green cloak.")

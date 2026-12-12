@@ -7,7 +7,7 @@ defmodule TalesForgeWeb.CreationPage.Picks do
   picker's kind. Sex and people are words in a line; calling and past are
   ruled rows with a help line.
   """
-  alias TalesForge.CharacterCreation.Sex
+  alias TalesForge.Characters.Creation.Sex
 
   @picks [
     %{key: "sex", label: "Sex", from: :sexes, kind: :words, help: nil},

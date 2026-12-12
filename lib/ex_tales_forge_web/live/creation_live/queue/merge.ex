@@ -10,7 +10,7 @@ defmodule TalesForgeWeb.CreationLive.Queue.Merge do
   the player's.
   """
 
-  alias TalesForge.CharacterCreation.{Declined, Draft, Parts}
+  alias TalesForge.Characters.Creation.{Declined, Draft, Parts}
 
   @type opts :: %{
           required(:answered) => Draft.t(),

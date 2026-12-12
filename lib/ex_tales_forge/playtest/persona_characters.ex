@@ -7,12 +7,12 @@ defmodule TalesForge.Playtest.PersonaCharacters do
   levels and a one-line concept)
   are data in `priv/playtest/characters.json`, derived from the persona notes.
   The reasoning is in `docs/playtest-persona-characters.md` in `docs/`.
-  They are built through `TalesForge.CharacterCreation`, the same functions the
+  They are built through `TalesForge.Characters.Creation`, the same functions the
   creation screen uses, with a fixed seed per persona, so every run of a persona
   plays the same character (same derived OCEAN, Maslow level, concerns and coins).
   """
 
-  alias TalesForge.CharacterCreation
+  alias TalesForge.Characters.Creation
 
   @typedoc "One persona's pick, as in `characters.json`."
   @type pick :: %{required(String.t()) => term()}
@@ -32,7 +32,7 @@ defmodule TalesForge.Playtest.PersonaCharacters do
 
   @doc """
   Creates `persona_id`'s character for `adventure_id` with
-  `TalesForge.CharacterCreation` and returns it in the shape of a pack
+  `TalesForge.Characters.Creation` and returns it in the shape of a pack
   character file, ready for `TalesForge.GameSessions.create_session/1`.
 
   `{:error, :no_pick}` if the persona has no pick; a pick the creation rules
@@ -40,7 +40,7 @@ defmodule TalesForge.Playtest.PersonaCharacters do
   """
   @spec build(String.t(), String.t()) ::
           {:ok, map()}
-          | {:error, :no_pick | CharacterCreation.error() | [CharacterCreation.error()]}
+          | {:error, :no_pick | Creation.error() | [Creation.error()]}
   def build(persona_id, adventure_id) do
     case pick(persona_id) do
       nil -> {:error, :no_pick}
@@ -72,22 +72,22 @@ defmodule TalesForge.Playtest.PersonaCharacters do
   end
 
   defp create(pick, persona_id, adventure_id) do
-    draft = CharacterCreation.new(adventure_id, seed_key: "playtest-" <> persona_id)
+    draft = Creation.new(adventure_id, seed_key: "playtest-" <> persona_id)
 
-    with {:ok, draft} <- CharacterCreation.choose_race(draft, pick["race"]),
-         {:ok, draft} <- CharacterCreation.choose_class(draft, pick["class"]),
+    with {:ok, draft} <- Creation.choose_race(draft, pick["race"]),
+         {:ok, draft} <- Creation.choose_class(draft, pick["class"]),
          {:ok, draft} <- occupation(draft, pick["occupation"]),
          {:ok, draft} <- set_stats(draft, pick["base_stats"]),
          {:ok, draft} <- race_bonus(draft, pick["race_bonus"]),
          {:ok, draft} <- skills(draft, pick["skills"]),
-         {:ok, draft} <- CharacterCreation.set_name(draft, pick["name"]) do
-      CharacterCreation.finalize(draft)
+         {:ok, draft} <- Creation.set_name(draft, pick["name"]) do
+      Creation.finalize(draft)
     end
   end
 
   defp set_stats(draft, stats) do
     Enum.reduce_while(stats, {:ok, draft}, fn {stat, value}, {:ok, draft} ->
-      case CharacterCreation.set_stat(draft, stat, value) do
+      case Creation.set_stat(draft, stat, value) do
         {:ok, draft} -> {:cont, {:ok, draft}}
         error -> {:halt, error}
       end
@@ -95,12 +95,12 @@ defmodule TalesForge.Playtest.PersonaCharacters do
   end
 
   defp occupation(draft, nil), do: {:ok, draft}
-  defp occupation(draft, occupation), do: CharacterCreation.choose_occupation(draft, occupation)
+  defp occupation(draft, occupation), do: Creation.choose_occupation(draft, occupation)
 
   # Without skills the suggested spread for the final stats is used.
-  defp skills(draft, nil), do: {:ok, CharacterCreation.suggest_skills(draft)}
-  defp skills(draft, levels), do: CharacterCreation.set_skills(draft, levels)
+  defp skills(draft, nil), do: {:ok, Creation.suggest_skills(draft)}
+  defp skills(draft, levels), do: Creation.set_skills(draft, levels)
 
   defp race_bonus(draft, nil), do: {:ok, draft}
-  defp race_bonus(draft, picks), do: CharacterCreation.pick_race_bonus(draft, picks)
+  defp race_bonus(draft, picks), do: Creation.pick_race_bonus(draft, picks)
 end

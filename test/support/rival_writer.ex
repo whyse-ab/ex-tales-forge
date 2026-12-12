@@ -1,7 +1,7 @@
 defmodule TalesForge.RivalWriter do
   @moduledoc """
   A second window that changes a draft at the worst moment, for the tests and the
-  WebKit check of the creation page (`TalesForge.CharacterDrafts.Guarded`).
+  WebKit check of the creation page (`TalesForge.Characters.Drafts.Guarded`).
 
   After each read of the `character_drafts` table (the page re-reads the row
   when a save was stale), `start/1` makes the row newer, so the page's next

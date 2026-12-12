@@ -6,10 +6,10 @@ defmodule TalesForgeWeb.CreationLive do
   layout (`Layouts.play/1`).
 
   The page is the character, part by part (`TalesForgeWeb.CreationPage`,
-  `TalesForge.CharacterCreation.Parts`). The talk with the GM, the quill and
+  `TalesForge.Characters.Creation.Parts`). The talk with the GM, the quill and
   "Begin the tale" are `TalesForgeWeb.CreationMargin` and
   `TalesForgeWeb.CreationFoot`. Each line first writes
-  what it sets (`TalesForge.CharacterCreation.Turn`) as the player's parts,
+  what it sets (`TalesForge.Characters.Creation.Turn`) as the player's parts,
   then the GM answers in `start_async/3` and may fill parts that are still
   empty. The player can also change any part in place
   (`TalesForgeWeb.CreationLive.Edits`) and tweak the stats and scales
@@ -21,16 +21,16 @@ defmodule TalesForgeWeb.CreationLive do
   Only "Begin the tale" ends the talk, once the parts are ready. Its first click
   fills the text parts still blank, once, and shows them as the GM's
   suggestions (`TalesForgeWeb.CreationLive.FillOnBegin`); the next click makes
-  the character with `TalesForge.CharacterCreation.Derive` and opens the game
-  (`TalesForge.CharacterCreation.Begin`). There is no line cap: spend is
+  the character with `TalesForge.Characters.Creation.Derive` and opens the game
+  (`TalesForge.Characters.Creation.Begin`). There is no line cap: spend is
   guarded by the draft and day caps, and when a cap is hit the GM rests, the
   page stays editable and Begin still works.
 
   The GM is the adapter in config `:creation_gm_adapter` (default: the live
-  `TalesForge.CharacterCreation.Conversation.LLMAdapter`; tests use the canned
+  `TalesForge.Characters.Creation.Conversation.LLMAdapter`; tests use the canned
   stub). `/new/:adventure` always starts a new, empty draft; when the player
   has an unfinished one it also shows "Continue where you left off". The draft
-  (`TalesForge.CharacterDrafts`) is created when the first line or edit is
+  (`TalesForge.Characters.Drafts`) is created when the first line or edit is
   stored, and the page moves to its id URL with `push_patch`. A draft that is
   missing, or another player's, is a 404.
   """

@@ -4,7 +4,7 @@ defmodule TalesForgeWeb.HomeLiveTest do
   import Ecto.Query, only: [from: 2]
   import Phoenix.LiveViewTest
 
-  alias TalesForge.CharacterCreation, as: CC
+  alias TalesForge.Characters.Creation, as: CC
   alias TalesForge.GameSessions
 
   test "GET / renders the home live view for a team member", %{conn: conn} do
@@ -131,8 +131,8 @@ defmodule TalesForgeWeb.HomeLiveTest do
     test "an unfinished character resumes its draft, and only the owner's is listed", %{
       conn: conn
     } do
-      {:ok, mine} = TalesForge.CharacterDrafts.create("tf-tester", CC.new("tin_valley"))
-      {:ok, _theirs} = TalesForge.CharacterDrafts.create("someone-else", CC.new("tin_valley"))
+      {:ok, mine} = TalesForge.Characters.Drafts.create("tf-tester", CC.new("tin_valley"))
+      {:ok, _theirs} = TalesForge.Characters.Drafts.create("someone-else", CC.new("tin_valley"))
 
       {:ok, view, html} = conn |> log_in_admin() |> live(~p"/")
 

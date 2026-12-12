@@ -6,14 +6,14 @@ defmodule TalesForge.Game.WorldCanon do
       {"peoples": [{"id": "human", "label": "Human", "blurb": "..."}],
        "classes": [...], "origins": [...]}
 
-  An `id` is a label of the character rules (`TalesForge.CharacterCreation.rules/1`):
+  An `id` is a label of the character rules (`TalesForge.Characters.Creation.rules/1`):
   a race, a class, and an origin from the rules' occupation choices. A blurb is
   player-facing, with no game numbers. `load/1` raises `ArgumentError` for a
   missing or malformed file, an unknown or repeated id, or an empty list; the
   test that loads every pack makes that fail in CI, not for a player.
   """
 
-  alias TalesForge.CharacterCreation
+  alias TalesForge.Characters.Creation
   alias TalesForge.Game.Adventures
   alias TalesForge.Game.WorldCanon.Entry
 
@@ -43,7 +43,7 @@ defmodule TalesForge.Game.WorldCanon do
       extra -> raise ArgumentError, "#{source}: unknown keys #{inspect(extra)}"
     end
 
-    rules = CharacterCreation.rules(adventure_id)
+    rules = Creation.rules(adventure_id)
 
     %__MODULE__{
       adventure_id: adventure_id,

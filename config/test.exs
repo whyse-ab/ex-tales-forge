@@ -102,9 +102,9 @@ config :ex_tales_forge, :character_memory_compress, :sync
 # The creation GM in tests is the canned stub: no model call, whatever keys are set.
 config :ex_tales_forge,
        :creation_gm_adapter,
-       TalesForge.CharacterCreation.Conversation.StubAdapter
+       TalesForge.Characters.Creation.Conversation.StubAdapter
 
 # The fill on Begin writes nothing in tests unless a test scripts it.
 config :ex_tales_forge,
        :creation_fill_adapter,
-       TalesForge.CharacterCreation.Fill.StubAdapter
+       TalesForge.Characters.Creation.Fill.StubAdapter

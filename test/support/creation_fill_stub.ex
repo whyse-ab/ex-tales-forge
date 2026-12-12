@@ -1,6 +1,6 @@
 defmodule TalesForge.CreationFillStub do
   @moduledoc """
-  A scripted fill on Begin for tests (`TalesForge.CharacterCreation.Fill.Adapter`).
+  A scripted fill on Begin for tests (`TalesForge.Characters.Creation.Fill.Adapter`).
   The install function takes the replies in order (decoded maps, or
   `{:error, reason}`) and makes the calling test the one that gets
   `{:creation_fill_request, request, opts}` for each call. An empty script
@@ -8,7 +8,7 @@ defmodule TalesForge.CreationFillStub do
   `{:creation_fill_held, pid}` to the test and waits for `:release` at that
   pid (or forever, to make the call time out). Not async-safe.
   """
-  @behaviour TalesForge.CharacterCreation.Fill.Adapter
+  @behaviour TalesForge.Characters.Creation.Fill.Adapter
 
   import ExUnit.Callbacks, only: [on_exit: 1]
 

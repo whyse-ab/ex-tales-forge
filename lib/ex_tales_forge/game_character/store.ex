@@ -403,7 +403,7 @@ defmodule TalesForge.GameCharacter.Store do
   Character attrs for the player character: the sheet as stored in
   `world_state["character"]` plus the levers from the adventure's pack file,
   or from `opts[:character]` for a created character
-  (`TalesForge.CharacterCreation.finalize/1`, origin `created`). Levers and
+  (`TalesForge.Characters.Creation.finalize/1`, origin `created`). Levers and
   origin are written only when the row is inserted, so the per-turn mirror,
   which passes no character, never replaces a created character's levers.
   """

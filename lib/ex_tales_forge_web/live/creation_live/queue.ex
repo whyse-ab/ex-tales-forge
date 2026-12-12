@@ -11,7 +11,7 @@ defmodule TalesForgeWeb.CreationLive.Queue do
     is true once per player turn: the draft keeps that turn in `reasked`, so a
     GM that keeps failing cannot loop on reconnects. That GM call is an
     ordinary one, tagged with the draft and counted against its cap.
-  * A line that is not stored (`TalesForge.CharacterCreation.Turn.said/2`
+  * A line that is not stored (`TalesForge.Characters.Creation.Turn.said/2`
     refused it) is logged and the player is told; it stays in the box.
 
   Every line is logged with its length, never its words.
@@ -21,7 +21,7 @@ defmodule TalesForgeWeb.CreationLive.Queue do
   import Phoenix.LiveView, only: [put_flash: 3]
 
   alias Phoenix.LiveView.Socket
-  alias TalesForge.CharacterCreation.{Conversation, Draft}
+  alias TalesForge.Characters.Creation.{Conversation, Draft}
   alias TalesForgeWeb.CreationLive.Queue.Merge
 
   @doc """

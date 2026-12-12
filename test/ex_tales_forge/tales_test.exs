@@ -3,8 +3,8 @@ defmodule TalesForge.TalesTest do
 
   import Ecto.Query, only: [from: 2]
 
-  alias TalesForge.CharacterCreation, as: CC
-  alias TalesForge.CharacterDrafts
+  alias TalesForge.Characters.Creation, as: CC
+  alias TalesForge.Characters.Drafts
   alias TalesForge.GameSessions
   alias TalesForge.Repo
   alias TalesForge.Schemas
@@ -47,9 +47,9 @@ defmodule TalesForge.TalesTest do
   end
 
   defp draft!(owner, updated_at) do
-    {:ok, id} = CharacterDrafts.create(owner, CC.new("tin_valley", seed_key: owner))
+    {:ok, id} = Drafts.create(owner, CC.new("tin_valley", seed_key: owner))
 
-    from(d in TalesForge.CharacterDrafts.StoredDraft, where: d.id == ^id)
+    from(d in TalesForge.Characters.Drafts.StoredDraft, where: d.id == ^id)
     |> Repo.update_all(set: [updated_at: updated_at])
 
     id

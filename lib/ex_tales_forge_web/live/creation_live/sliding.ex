@@ -13,7 +13,7 @@ defmodule TalesForgeWeb.CreationLive.Sliding do
   makes them again on the fresh row.
   """
   alias Phoenix.LiveView.Socket
-  alias TalesForge.CharacterCreation.Tap.Many
+  alias TalesForge.Characters.Creation.Tap.Many
   alias TalesForgeWeb.CreationLive.Change
 
   @dirs %{"up" => :up, "down" => :down}

@@ -13,7 +13,7 @@ defmodule TalesForgeWeb.CreationLive.FillOnBegin.Remember do
   import Phoenix.LiveView, only: [put_flash: 3]
 
   alias Phoenix.LiveView.Socket
-  alias TalesForge.CharacterCreation.Fill
+  alias TalesForge.Characters.Creation.Fill
   alias TalesForgeWeb.CreationLive.{BeginTale, Keep}
 
   @dropped "The page changed while the GM was filling it in, so nothing was added. The page shows the latest; begin again when it is right."

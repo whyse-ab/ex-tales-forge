@@ -14,8 +14,8 @@ defmodule TalesForge.Tales do
 
   import Ecto.Query, only: [limit: 2, order_by: 2, where: 3]
 
-  alias TalesForge.CharacterCreation.Parts
-  alias TalesForge.CharacterDrafts.Listing
+  alias TalesForge.Characters.Creation.Parts
+  alias TalesForge.Characters.Drafts.Listing
   alias TalesForge.Game.Adventures
   alias TalesForge.GameCharacter.Store
   alias TalesForge.GameSessions

@@ -8,7 +8,7 @@ defmodule TalesForgeWeb.CreationFoot.Note do
   (`TalesForgeWeb.CreationLive.FillOnBegin`) what it did: the parts it wrote,
   or that it could not and the page shows the defaults.
   """
-  alias TalesForge.CharacterCreation.Parts
+  alias TalesForge.Characters.Creation.Parts
 
   @needed [
     {"name", "part-name", "a name"},

@@ -7,16 +7,16 @@ defmodule TalesForgeWeb.CreationSaveTest do
 
   import ExUnit.CaptureLog
 
-  alias TalesForge.CharacterCreation, as: CC
-  alias TalesForge.CharacterDrafts
+  alias TalesForge.Characters.Creation, as: CC
+  alias TalesForge.Characters.Drafts
   alias TalesForgeWeb.CreationLive.Save
 
   defp draft(seed), do: CC.new("tin_valley", seed_key: seed)
 
   # A page that saw the first version of the row; another window has since saved "newer".
   defp behind do
-    {:ok, id, seen} = CharacterDrafts.put({"wren", nil}, draft("first"), nil)
-    {:ok, ^id, _newer} = CharacterDrafts.put({"wren", id}, draft("newer"), seen)
+    {:ok, id, seen} = Drafts.put({"wren", nil}, draft("first"), nil)
+    {:ok, ^id, _newer} = Drafts.put({"wren", id}, draft("newer"), seen)
     %{owner: "wren", draft_id: id, saved_at: seen, conversation: nil}
   end
 
@@ -30,7 +30,7 @@ defmodule TalesForgeWeb.CreationSaveTest do
     assert log =~ "creation save stale draft=#{page.draft_id} redo=true"
 
     assert {:ok, %{seed_key: "newer"}} =
-             CharacterDrafts.fetch("wren", page.draft_id, "tin_valley")
+             Drafts.fetch("wren", page.draft_id, "tin_valley")
   end
 
   test "a change is made again on the fresh row and saved over its stamp" do
@@ -43,7 +43,7 @@ defmodule TalesForgeWeb.CreationSaveTest do
     assert shown[:draft].seed_key == "newer+mine"
 
     assert {:ok, %{seed_key: "newer+mine"}} =
-             CharacterDrafts.fetch("wren", page.draft_id, "tin_valley")
+             Drafts.fetch("wren", page.draft_id, "tin_valley")
   end
 
   test "a late GM answer (no redo) is dropped for the fresh row" do

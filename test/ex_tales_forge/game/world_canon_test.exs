@@ -2,7 +2,7 @@ defmodule TalesForge.Game.WorldCanonTest do
   # Writes throwaway packs into priv/adventures, so not async.
   use ExUnit.Case, async: false
 
-  alias TalesForge.CharacterCreation, as: CC
+  alias TalesForge.Characters.Creation, as: CC
   alias TalesForge.Game.{Adventures, WorldCanon}
 
   # A throwaway adventure whose canon.json is `canon` (a map, or a string as written).

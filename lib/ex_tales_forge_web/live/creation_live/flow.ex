@@ -16,8 +16,8 @@ defmodule TalesForgeWeb.CreationLive.Flow do
   import Phoenix.LiveView, only: [start_async: 3]
 
   alias Phoenix.LiveView.Socket
-  alias TalesForge.CharacterCreation.Conversation.LLMAdapter
-  alias TalesForge.CharacterCreation.Turn
+  alias TalesForge.Characters.Creation.Conversation.LLMAdapter
+  alias TalesForge.Characters.Creation.Turn
 
   @doc "Asks the GM about the draft's talk, in the background (`:asked` is its turn count)."
   @spec ask(Socket.t()) :: Socket.t()
