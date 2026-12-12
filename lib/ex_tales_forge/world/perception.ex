@@ -23,11 +23,11 @@ defmodule TalesForge.World.Perception do
   defdelegate visible_world(session), to: Vision
 
   @doc "The location, public facts and player-aware events in `world_state` (`Vision.visible_world/3`)."
-  @spec visible_world(map(), [map() | struct()], [map() | struct()]) :: map()
+  @spec visible_world(map(), [map()], [map()]) :: map()
   defdelegate visible_world(world_state, fronts, events), to: Vision
 
   @doc "`world_state` with the public facts seen at its location (`Vision.snapshot_public_facts/2`)."
-  @spec snapshot_public_facts(map(), [map() | struct()]) :: map()
+  @spec snapshot_public_facts(map(), [map()]) :: map()
   defdelegate snapshot_public_facts(world_state, fronts), to: Vision
 
   @doc "`world` without the situation lines that tell hidden events (`Vision.scrub_situation_lines/2`)."

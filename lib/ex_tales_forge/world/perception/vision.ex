@@ -12,6 +12,7 @@ defmodule TalesForge.World.Perception.Vision do
 
   import Ecto.Query
 
+  @spec visible_world(GameSession.t()) :: map()
   def visible_world(%GameSession{} = session) do
     world = session.world_state || %{}
     fronts = Fronts.list_all(session.id)
@@ -20,6 +21,7 @@ defmodule TalesForge.World.Perception.Vision do
     visible_world(world, fronts ++ people, events)
   end
 
+  @spec visible_world(map(), [map()], [map()]) :: map()
   def visible_world(world_state, fronts, events) when is_map(world_state) do
     loc = world_state["location_id"]
 
@@ -40,6 +42,7 @@ defmodule TalesForge.World.Perception.Vision do
     }
   end
 
+  @spec snapshot_public_facts(map(), [map()]) :: map()
   def snapshot_public_facts(world_state, fronts) do
     loc = world_state["location_id"]
 
@@ -51,6 +54,7 @@ defmodule TalesForge.World.Perception.Vision do
     Map.put(world_state, "public_facts", facts)
   end
 
+  @spec scrub_situation_lines(map(), [map()]) :: map()
   def scrub_situation_lines(world, hidden_events) do
     tokens = hidden_tokens(hidden_events)
 
@@ -62,6 +66,7 @@ defmodule TalesForge.World.Perception.Vision do
     Map.put(world, "situation_lines", lines)
   end
 
+  @spec format_facts_section(map()) :: String.t()
   def format_facts_section(visible) do
     facts = visible["public_facts"] || []
 
