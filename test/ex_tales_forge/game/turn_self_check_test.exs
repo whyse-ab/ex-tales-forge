@@ -10,8 +10,8 @@ defmodule TalesForge.Game.TurnSelfCheckTest do
 
   doctest TalesForge.Game.Turn.SelfCheck
 
+  alias TalesForge.AI.Jev, as: AIJev
   alias TalesForge.AI.Jev.Reading
-  alias TalesForge.AI.Jev.SelfCheck
   alias TalesForge.Game.Schemas.{GMStructuredResponse, PlayerAction, SingleAction}
   alias TalesForge.Game.{SelfCheck, StateFacts, TurnProcessor}
   alias TalesForge.Game.Turn
@@ -35,7 +35,7 @@ defmodule TalesForge.Game.TurnSelfCheckTest do
     test "flag on: asked right after the manner (v2) or the action (v1)" do
       for catalogue <- [:v1, :v2] do
         questions = Reading.questions(Reading.candidates(@context), catalogue)
-        asked = SelfCheck.ask(questions, true)
+        asked = AIJev.SelfCheck.ask(questions, true)
         keys = Keyword.keys(asked)
         before = if catalogue == :v2, do: :manner, else: :action
 
@@ -47,7 +47,7 @@ defmodule TalesForge.Game.TurnSelfCheckTest do
 
     test "flag off: the questions do not change" do
       questions = Reading.questions(Reading.candidates(@context), :v2)
-      assert SelfCheck.ask(questions, false) == questions
+      assert AIJev.SelfCheck.ask(questions, false) == questions
     end
   end
 

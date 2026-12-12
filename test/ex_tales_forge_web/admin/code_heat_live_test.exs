@@ -96,13 +96,13 @@ defmodule TalesForgeWeb.AdminLive.CodeHeatLiveTest do
     refute has_element?(view, "#code-heat-off")
     assert has_element?(view, "#code-heat-sample", "1 sample from")
     assert has_element?(view, "#code-heat-sample", "3 modules, 3 functions")
-    assert has_element?(view, "#tile-TalesForge-AI.Jev.Intent[data-hot=true]", "AI")
+    assert has_element?(view, "#tile-TalesForge-AI-Jev-Intent[data-hot=true]", "AI")
     assert has_element?(view, "#code-heat-hot", "TalesForge.AI.Jev.Intent")
     assert has_element?(view, "#ai-jev-intent", "1.5 s")
     assert has_element?(view, "#ai-card-jev-intent", "1.5 s")
     assert has_element?(view, "#code-heat-legend #legend-step-5", "Step 5")
-    assert has_element?(view, "#tile-TalesForge-AI.Jev.Intent[data-step=\"5\"]", "2.5 s total")
-    assert has_element?(view, "#tile-TalesForge-AI.Jev.Intent", "Hot")
+    assert has_element?(view, "#tile-TalesForge-AI-Jev-Intent[data-step=\"5\"]", "2.5 s total")
+    assert has_element?(view, "#tile-TalesForge-AI-Jev-Intent", "Hot")
     refute has_element?(view, "#code-heat-filters fieldset[disabled]")
     refute html =~ "$"
     refute html =~ "0.12"
@@ -119,7 +119,7 @@ defmodule TalesForgeWeb.AdminLive.CodeHeatLiveTest do
     assert_patch(view)
     assert has_element?(view, "#tile-TalesForge-AppRole-playtest-1", "1.2M calls")
     refute has_element?(view, "#tile-TalesForge-AppRole-role-1")
-    refute has_element?(view, "#tile-TalesForge-AI.Jev.Intent-read-2")
+    refute has_element?(view, "#tile-TalesForge-AI-Jev-Intent-read-2")
 
     {:ok, view, _html} = live(conn, ~p"/admin/operate/code-heat?level=app&metric=avg&min=x")
     assert has_element?(view, "#tile-ex_tales_forge")
@@ -155,9 +155,7 @@ defmodule TalesForgeWeb.AdminLive.CodeHeatLiveTest do
   doctest CodeHeatLive, only: [tile_title: 1]
 
   test "the tooltip uses the tile format, not raw microseconds" do
-    tile = %{label: "AI.Jev.Intent.read/2", calls: 40, time_us: 6_570_000, heat: 0.8912}
-
-    assert CodeHeatLive.tile_title(tile) ==
-             "AI.Jev.Intent.read/2: 40 calls, 6.57 s total, heat 0.89"
+    tile = %{label: "IntentJev.read/2", calls: 40, time_us: 6_570_000, heat: 0.8912}
+    assert CodeHeatLive.tile_title(tile) == "IntentJev.read/2: 40 calls, 6.57 s total, heat 0.89"
   end
 end

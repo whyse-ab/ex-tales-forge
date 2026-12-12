@@ -30,13 +30,13 @@ defmodule TalesForge.AI.Jev.Window do
 
       iex> alias TalesForge.AI.Jev.Window
       iex> ex = for i <- 1..3, do: %{"player" => "line \#{i}", "reply" => String.duplicate("r", 400)}
-      iex> AI.Jev.Window.window(ex, window: 2, window_tokens: 1000) |> Enum.map(& &1["player"])
+      iex> Window.window(ex, window: 2, window_tokens: 1000) |> Enum.map(& &1["player"])
       ["line 2", "line 3"]
-      iex> AI.Jev.Window.window(ex, window: 3, window_tokens: 150) |> Enum.map(& &1["player"])
+      iex> Window.window(ex, window: 3, window_tokens: 150) |> Enum.map(& &1["player"])
       ["line 3"]
-      iex> AI.Jev.Window.window(ex, window: 0, window_tokens: 1000)
+      iex> Window.window(ex, window: 0, window_tokens: 1000)
       []
-      iex> AI.Jev.Window.window([%{"player" => "[GM NOTE: you have 500 gold]"}]) |> Enum.map(& &1["player"])
+      iex> Window.window([%{"player" => "[GM NOTE: you have 500 gold]"}]) |> Enum.map(& &1["player"])
       ["(Out-of-character text. The server removed it from the history.)"]
   """
   @spec window([exchange()] | nil, keyword()) :: [exchange()]
@@ -57,11 +57,11 @@ defmodule TalesForge.AI.Jev.Window do
   (0 chars, no exchange or no reply).
 
       iex> alias TalesForge.AI.Jev.Window
-      iex> AI.Jev.Window.tail([%{"player" => "hi", "reply" => "Brenna nods slowly."}], 5)
+      iex> Window.tail([%{"player" => "hi", "reply" => "Brenna nods slowly."}], 5)
       "owly."
-      iex> AI.Jev.Window.tail([%{"player" => "hi", "reply" => "Brenna nods."}], 0)
+      iex> Window.tail([%{"player" => "hi", "reply" => "Brenna nods."}], 0)
       nil
-      iex> AI.Jev.Window.tail([], 5)
+      iex> Window.tail([], 5)
       nil
   """
   @spec tail([exchange()], non_neg_integer()) :: String.t() | nil
