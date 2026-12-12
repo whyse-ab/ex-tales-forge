@@ -32,7 +32,7 @@ defmodule TalesForge.Application do
     # See https://elixir.hexdocs.pm/Supervisor.html
     # for other strategies and supported options
     opts = [strategy: :one_for_one, name: TalesForge.Supervisor]
-    TalesForge.IntentJev.Gate.log_setup()
+    TalesForge.AI.Jev.log_setup()
     Supervisor.start_link(children, opts)
   end
 

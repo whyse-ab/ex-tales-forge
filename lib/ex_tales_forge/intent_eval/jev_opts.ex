@@ -24,7 +24,7 @@ defmodule TalesForge.IntentEval.JevOpts do
           player_chars: pos_integer(),
           window: non_neg_integer() | nil,
           window_tokens: pos_integer() | nil,
-          window_pad: [TalesForge.Game.JevWindow.exchange()],
+          window_pad: [TalesForge.AI.Jev.exchange()],
           clarify_v2: boolean(),
           runner_up: float() | nil
         }

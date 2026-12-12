@@ -224,7 +224,7 @@ defmodule TalesForge.Game.CharacterReactions do
     started = System.monotonic_time(:millisecond)
 
     result =
-      Jev.HTTP.post(
+      TalesForge.AI.Jev.post(
         state(inst, Map.get(moment.moods, inst.npc_id), moment.scene),
         questions(inst),
         model: @model,

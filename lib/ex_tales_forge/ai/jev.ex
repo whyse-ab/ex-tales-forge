@@ -1,0 +1,112 @@
+defmodule TalesForge.AI.Jev do
+  @moduledoc """
+  The one public module for Jev calls (decision 0012, code areas). Other
+  areas call Jev only through this module.
+
+  Each function delegates to the Jev runtime modules of today
+  (`TalesForge.IntentJev` and its submodules, `TalesForge.Game.JevIntent`,
+  `TalesForge.Game.JevSelfCheck` and `TalesForge.Game.JevWindow`). This
+  module has no logic of its own. `post/3` is the only door to the supplier
+  client `Jev.HTTP`.
+  """
+
+  alias TalesForge.Game.{JevIntent, JevSelfCheck, JevWindow}
+  alias TalesForge.IntentJev
+  alias TalesForge.IntentJev.{Failure, Gate, Path}
+
+  @typedoc "One candidate of the intent read (`TalesForge.Game.JevIntent`)."
+  @type candidate :: JevIntent.candidate()
+
+  @typedoc "The decoded reading of one intent call (`TalesForge.Game.JevIntent`)."
+  @type reading :: JevIntent.reading()
+
+  @typedoc "One exchange of the history window (`TalesForge.Game.JevWindow`)."
+  @type exchange :: JevWindow.exchange()
+
+  @typedoc "The result of the intent read that drives a turn (`TalesForge.IntentJev`)."
+  @type outcome :: IntentJev.outcome()
+
+  # --- the supplier client -----------------------------------------------------
+
+  @doc """
+  Posts one Jev call with the supplier client `Jev.HTTP.post/3`. The `opts`
+  go through unchanged: the caller sets the model, endpoint, retries and
+  timeout.
+  """
+  @spec post(
+          Jev.entry(),
+          keyword(Jev.shorthand()) | %{atom() => Jev.shorthand()},
+          [Jev.HTTP.option()]
+        ) :: {:ok, Jev.reply()} | {:error, Jev.Error.t() | JSONCodec.Error.t() | Exception.t()}
+  defdelegate post(state, questions, opts \\ []), to: Jev.HTTP
+
+  # --- gate, failure and boot log ---------------------------------------------
+
+  @doc "True when the `:intent` Jev endpoint has a TypeSafe key (`TalesForge.IntentJev.Gate`)."
+  @spec configured?() :: boolean()
+  defdelegate configured?, to: Gate
+
+  @doc "`:ok` when a call may be made; else the reported reason (`TalesForge.IntentJev.Gate.check/1`)."
+  @spec check(String.t()) :: :ok | {:error, :no_key | :circuit_open}
+  defdelegate check(where), to: Gate
+
+  @doc "Reports a failed Jev call and returns `{type, meta}` (`TalesForge.IntentJev.Failure.report/2`)."
+  @spec report(term(), String.t()) :: {Failure.type(), %{String.t() => String.t()}}
+  defdelegate report(reason, where), to: Failure
+
+  @doc "Writes the one boot log line of the Jev setup (`TalesForge.IntentJev.Gate.log_setup/0`)."
+  @spec log_setup() :: :ok
+  defdelegate log_setup, to: Gate
+
+  # --- the intent read that drives a turn -------------------------------------
+
+  @doc "Reads the player's action and decides the turn (`TalesForge.IntentJev.resolve/3`)."
+  @spec resolve(map(), String.t(), keyword()) :: outcome()
+  defdelegate resolve(context, raw_action, opts \\ []), to: IntentJev
+
+  @doc "Resolves the option that the player picked (`TalesForge.IntentJev.resolve_option/3`)."
+  @spec resolve_option(map(), map(), map()) :: outcome()
+  defdelegate resolve_option(pending, option, context), to: IntentJev
+
+  @doc "The `path` and `reason` of the intent step (`TalesForge.IntentJev.Path.meta/2`)."
+  @spec path_meta(:jev | :alias | :fallback, atom() | String.t()) :: %{String.t() => String.t()}
+  defdelegate path_meta(path, reason), to: Path, as: :meta
+
+  # --- pure request and reply helpers -----------------------------------------
+
+  @doc "The candidates of the intent read (`TalesForge.Game.JevIntent.candidates/1`)."
+  @spec intent_candidates(map()) :: [candidate()]
+  defdelegate intent_candidates(context), to: JevIntent, as: :candidates
+
+  @doc "The intent questions (`TalesForge.Game.JevIntent.questions/3`)."
+  @spec intent_questions([candidate()], :v1 | :v2, boolean()) :: keyword()
+  defdelegate intent_questions(candidates, catalogue, skill_split), to: JevIntent, as: :questions
+
+  @doc "The catalogue that the intent questions use, `:v1` or `:v2` (`TalesForge.Game.JevIntent.catalogue/0`)."
+  @spec intent_catalogue() :: :v1 | :v2
+  defdelegate intent_catalogue, to: JevIntent, as: :catalogue
+
+  @doc "The questions with the self-check question added when it is on (`TalesForge.Game.JevSelfCheck.ask/1`)."
+  @spec self_check(keyword()) :: keyword()
+  defdelegate self_check(questions), to: JevSelfCheck, as: :ask
+
+  @doc "The `state` of the intent read (`TalesForge.Game.JevIntent.state/2`)."
+  @spec intent_state(map(), String.t()) :: map()
+  defdelegate intent_state(context, text), to: JevIntent, as: :state
+
+  @doc "The `state` with the window as its exchanges (`TalesForge.Game.JevIntent.put_exchanges/2`)."
+  @spec put_exchanges(map(), [exchange()]) :: map()
+  defdelegate put_exchanges(state, window), to: JevIntent
+
+  @doc "The history window of `exchanges` (`TalesForge.Game.JevWindow.window/2`)."
+  @spec window([exchange()] | nil, keyword()) :: [exchange()]
+  defdelegate window(exchanges, opts \\ []), to: JevWindow
+
+  @doc "Decodes the reply of an intent call (`TalesForge.Game.JevIntent.decode/3`)."
+  @spec decode_intent(map(), [candidate()], keyword()) :: reading()
+  defdelegate decode_intent(reply, candidates, opts \\ []), to: JevIntent, as: :decode
+
+  @doc "The v1 actions that one action counts as (`TalesForge.Game.JevIntent.v1_actions/1`)."
+  @spec v1_actions(atom()) :: [atom()]
+  defdelegate v1_actions(action), to: JevIntent
+end

@@ -108,7 +108,7 @@ defmodule TalesForge.IntentEval.Metrics do
   def action_correct?(item, r) do
     not is_nil(r.action) and
       Enum.any?(
-        TalesForge.Game.JevIntent.v1_actions(r.action),
+        TalesForge.AI.Jev.v1_actions(r.action),
         &(to_string(&1) in acceptable(item, "action", "acceptable_actions"))
       )
   end

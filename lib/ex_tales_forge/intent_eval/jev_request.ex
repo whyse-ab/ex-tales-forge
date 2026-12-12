@@ -3,12 +3,12 @@ defmodule TalesForge.IntentEval.JevRequest do
   Builds the Jev request the eval reader posts: candidates, state and
   questions, honouring `t:TalesForge.IntentEval.JevOpts.t/0`.
 
-  With default switches this is the same request as `JevIntent.state/2`,
-  `JevIntent.questions/1` and `JevSelfCheck.ask/1`. The live path does not
+  With default switches this is the same request as `AIJev.intent_state/2`,
+  `AIJev.intent_questions/3` and `AIJev.self_check/1`. The live path does not
   call this module.
   """
 
-  alias TalesForge.Game.{JevIntent, JevSelfCheck, JevWindow}
+  alias TalesForge.AI.Jev, as: AIJev
   alias TalesForge.IntentEval.JevOpts
 
   @player_chars 600
@@ -17,7 +17,7 @@ defmodule TalesForge.IntentEval.JevRequest do
   The Jev request for an eval item: candidates, state and questions.
   """
   @spec request(map(), String.t(), JevOpts.t() | keyword()) :: %{
-          candidates: [JevIntent.candidate()],
+          candidates: [AIJev.candidate()],
           state: map(),
           questions: keyword()
         }
@@ -28,12 +28,12 @@ defmodule TalesForge.IntentEval.JevRequest do
   end
 
   def request(context, text, %JevOpts{} = switches) do
-    candidates = JevIntent.candidates(context)
+    candidates = AIJev.intent_candidates(context)
 
     questions =
       candidates
-      |> JevIntent.questions(JevIntent.catalogue(), switches.skill_split)
-      |> JevSelfCheck.ask()
+      |> AIJev.intent_questions(AIJev.intent_catalogue(), switches.skill_split)
+      |> AIJev.self_check()
 
     %{candidates: candidates, state: state(context, text, switches), questions: questions}
   end
@@ -54,7 +54,7 @@ defmodule TalesForge.IntentEval.JevRequest do
   @spec cached_post(%{state: map(), questions: keyword()}, keyword(), String.t() | nil) ::
           {:ok, map(), boolean()} | {:error, term()}
   def cached_post(%{state: state, questions: questions}, post_opts, nil) do
-    with {:ok, reply} <- Jev.HTTP.post(state, questions, post_opts), do: {:ok, reply, false}
+    with {:ok, reply} <- AIJev.post(state, questions, post_opts), do: {:ok, reply, false}
   end
 
   def cached_post(%{state: state, questions: questions}, post_opts, dir) do
@@ -65,7 +65,7 @@ defmodule TalesForge.IntentEval.JevRequest do
         {:ok, :erlang.binary_to_term(binary), true}
 
       {:error, _} ->
-        with {:ok, reply} <- Jev.HTTP.post(state, questions, post_opts) do
+        with {:ok, reply} <- AIJev.post(state, questions, post_opts) do
           File.mkdir_p!(dir)
           File.write!(path, :erlang.term_to_binary(reply))
           {:ok, reply, false}
@@ -82,11 +82,11 @@ defmodule TalesForge.IntentEval.JevRequest do
 
   defp state(context, text, switches) do
     opts = [window: switches.window, window_tokens: switches.window_tokens]
-    window = context |> padded(switches) |> Map.get("exchanges") |> JevWindow.window(opts)
+    window = context |> padded(switches) |> Map.get("exchanges") |> AIJev.window(opts)
 
     context
-    |> JevIntent.state(text)
-    |> JevIntent.put_exchanges(window)
+    |> AIJev.intent_state(text)
+    |> AIJev.put_exchanges(window)
     |> Map.put("player_text", player_text(text, switches.player_chars))
   end
 

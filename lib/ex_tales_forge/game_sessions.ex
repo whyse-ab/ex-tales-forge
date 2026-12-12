@@ -11,6 +11,7 @@ defmodule TalesForge.GameSessions do
 
   alias TalesForge.GameCharacter
 
+  alias TalesForge.AI.Jev
   alias TalesForge.AICalls.{Steps, Tags}
   alias TalesForge.Config
   alias TalesForge.Fronts
@@ -26,8 +27,6 @@ defmodule TalesForge.GameSessions do
   alias TalesForge.Game.World
   alias TalesForge.GameCharacter.{Roster, Seeding}
   alias TalesForge.GameSessions.TurnRequest
-  alias TalesForge.IntentJev
-  alias TalesForge.IntentJev.Path
   alias TalesForge.PubSub.GameSession, as: SessionPubSub
   alias TalesForge.Repo
   alias TalesForge.Schemas.GameSession
@@ -69,7 +68,7 @@ defmodule TalesForge.GameSessions do
   `{:error, {:invalid_character, message}}` and creates nothing.
 
   A session carries no Jev setting: `INTENT_JEV` is one global switch read on
-  every turn (`TalesForge.IntentJev`).
+  every turn (`TalesForge.AI.Jev`).
   """
   def create_session(attrs \\ %{}) do
     adventure_id = adventure_id_from(attrs)
@@ -341,7 +340,7 @@ defmodule TalesForge.GameSessions do
     {:ok, %{status: :clarification, clarification: clarification}}
   end
 
-  # INTENT_JEV=on: the Jev read drives the turn (TalesForge.IntentJev). The
+  # INTENT_JEV=on: the Jev read drives the turn (TalesForge.AI.Jev). The
   # heuristic reads only when Jev fails or times out.
   defp resolve_and_enqueue_jev(%TurnRequest{session: session} = req) do
     req = %{req | context: jev_context(session)}
@@ -400,10 +399,10 @@ defmodule TalesForge.GameSessions do
       {:answer, clarification_id} ->
         pending = get_pending(req.session, clarification_id)
         enriched = (pending["raw_action"] || "") <> "\nClarification: " <> req.raw_action
-        IntentJev.resolve(req.context, enriched, never_ask: true)
+        Jev.resolve(req.context, enriched, never_ask: true)
 
       :message ->
-        IntentJev.resolve(req.context, req.raw_action)
+        Jev.resolve(req.context, req.raw_action)
     end
   end
 
@@ -411,14 +410,14 @@ defmodule TalesForge.GameSessions do
     pending = get_pending(req.session, clarification_id)
     option = Enum.find(pending["options"] || [], &(&1["id"] == option_id))
     if is_nil(option), do: raise(ArgumentError, "invalid clarification option")
-    IntentJev.resolve_option(pending, option, req.context)
+    Jev.resolve_option(pending, option, req.context)
   end
 
   # Intent extraction + validation (the heuristic or the Jev
   # call, which have their own rows): the Elixir step before the turn job, on
   # the player's clock. `timing` has `:started_at`, `:elapsed_ms` and, in
   # INTENT_JEV=on, `:meta` (the Jev decision); on every path `:meta` has the
-  # turn's `path` and `reason` (`TalesForge.IntentJev.Path`).
+  # turn's `path` and `reason` (`TalesForge.AI.Jev.path_meta/2`).
   defp record_intent_step(session, timing) do
     %{
       purpose: "turn.intent",
@@ -434,7 +433,7 @@ defmodule TalesForge.GameSessions do
 
   # The Elixir reader read the turn, because INTENT_JEV is off.
   defp record_alias_step(session, timing) do
-    meta = Path.meta(:alias, :switch_off)
+    meta = Jev.path_meta(:alias, :switch_off)
     record_intent_step(session, Map.put(timing, :meta, meta))
   end
 
