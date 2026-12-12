@@ -1,15 +1,15 @@
 defmodule TalesForgeWeb.AdminLive.TurnLive.Changes do
   @moduledoc """
   Admin turn view (A1b-UI, #829): the previous and next links and the diff of
-  each section against the previous turn (`TalesForge.Admin.TurnDiff`).
+  each section against the previous turn (`TalesForge.Ops.Admin.TurnDiff`).
   Read-only: links and text only.
   """
 
   use TalesForgeWeb, :html
 
-  alias TalesForge.Admin
-  alias TalesForge.Admin.{TurnDiff, TurnView}
-  alias TalesForge.Admin.TurnDiff.Hunks
+  alias TalesForge.Ops.Admin
+  alias TalesForge.Ops.Admin.{TurnDiff, TurnView}
+  alias TalesForge.Ops.Admin.TurnDiff.Hunks
 
   @sections ~w(turn-player-text turn-jev-read turn-roll turn-what-moved turn-rules-fired
                 turn-npc-purses turn-place turn-gm-prompt turn-gm-reply)

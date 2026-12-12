@@ -321,7 +321,7 @@ if config_env() != :test do
     day_micro_usd: usd_cap.("AI_CAP_DAY_USD") || if(prod?, do: 10_000_000),
     persona_run_micro_usd: usd_cap.("AI_CAP_PERSONA_RUN_USD")
 
-  # Persona bot runner (TalesForge.Playtest.Runner). Only "true" enables it;
+  # Persona bot runner (TalesForge.Ops.Playtest.Runner). Only "true" enables it;
   # set on playtest only, never in production.
   config :ex_tales_forge,
          :playtest_runner_enabled,

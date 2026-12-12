@@ -2,8 +2,8 @@ defmodule TalesForgeWeb.AdminLive.CodeHeatLive do
   @moduledoc """
   The code heat map page (`/admin/operate/code-heat`), read-only.
 
-  The page merges the hourly samples of `TalesForge.CodeHeat` of the last
-  24 hours (`TalesForge.CodeHeat.window/1`) and shows them as a heat map. One tile is one app, one module or one function. The color shows the
+  The page merges the hourly samples of `TalesForge.Ops.Deploy.CodeHeat` of the last
+  24 hours (`TalesForge.Ops.Deploy.CodeHeat.window/1`) and shows them as a heat map. One tile is one app, one module or one function. The color shows the
   number of calls, the total time or the average time. The filters are a
   part of the module name and a minimum value. The highest tiles are hot
   spots. Modules that make AI calls have an "AI" mark. Below the map, the AI
@@ -23,7 +23,7 @@ defmodule TalesForgeWeb.AdminLive.CodeHeatLive do
 
   import TalesForgeWeb.AdminComponents, only: [section_card: 1]
 
-  alias TalesForge.CodeHeat
+  alias TalesForge.Ops.Deploy.CodeHeat
 
   @levels %{"app" => :app, "module" => :module, "function" => :function}
   @metrics %{"calls" => :calls, "total" => :total, "avg" => :avg}

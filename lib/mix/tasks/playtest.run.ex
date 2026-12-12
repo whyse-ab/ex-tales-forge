@@ -6,11 +6,11 @@ defmodule Mix.Tasks.Playtest.Run do
       mix playtest.run paul tin_valley
       mix playtest.run ronny crossroads_ledger --turns 5 --notes "red team"
 
-  On a release, call `TalesForge.Playtest.Runner` over rpc instead.
+  On a release, call `TalesForge.Ops.Playtest.Runner` over rpc instead.
   """
   use Mix.Task
 
-  alias TalesForge.Playtest.Runner
+  alias TalesForge.Ops.Playtest.Runner
 
   @shortdoc "Play a session as a persona bot"
 

@@ -14,7 +14,7 @@ defmodule TalesForgeWeb.AdminLive.CanonReviewLive.Show do
 
   import TalesForgeWeb.AdminComponents
 
-  alias TalesForge.Admin
+  alias TalesForge.Ops.Admin
   alias TalesForge.World.Canon
   alias TalesForge.World.Canon.Ruling
 

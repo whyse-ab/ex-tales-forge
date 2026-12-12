@@ -17,7 +17,7 @@ defmodule TalesForgeWeb.AppComponents do
   use Phoenix.Component
 
   alias TalesForge.AppRole
-  alias TalesForge.Playtest.RunMeta
+  alias TalesForge.Ops.Playtest.RunMeta
 
   @doc """
   The environment badge. `role` defaults to this app's role; `sha` to the

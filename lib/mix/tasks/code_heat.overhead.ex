@@ -2,12 +2,12 @@ defmodule Mix.Tasks.CodeHeat.Overhead do
   @shortdoc "Measures the overhead of the code heat map's call-time tracing"
 
   @moduledoc """
-  Measures the overhead of `TalesForge.CodeHeat.Tracer`.
+  Measures the overhead of `TalesForge.Ops.Deploy.CodeHeat.Tracer`.
 
       mix code_heat.overhead [--runs 200000]
 
   The task runs two workloads without tracing and with tracing of all the
-  app's modules (`TalesForge.CodeHeat.traced_modules/0`):
+  app's modules (`TalesForge.Ops.Deploy.CodeHeat.traced_modules/0`):
 
   - `small`: one call of a small app function (the worst case for each call).
   - `page`: `TalesForgeWeb.AdminSections.breadcrumbs/2`, which calls more
@@ -18,8 +18,8 @@ defmodule Mix.Tasks.CodeHeat.Overhead do
   """
   use Mix.Task
 
-  alias TalesForge.CodeHeat
-  alias TalesForge.CodeHeat.Tracer
+  alias TalesForge.Ops.Deploy.CodeHeat
+  alias TalesForge.Ops.Deploy.CodeHeat.Tracer
 
   @impl Mix.Task
   @spec run([String.t()]) :: :ok

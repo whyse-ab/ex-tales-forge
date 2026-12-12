@@ -2,7 +2,7 @@ defmodule TalesForge.Game.PremiseCheckTest do
   use ExUnit.Case, async: true
 
   alias TalesForge.Game.PremiseCheck
-  alias TalesForge.IntentEval
+  alias TalesForge.Ops.Eval
 
   doctest PremiseCheck
 
@@ -217,7 +217,7 @@ defmodule TalesForge.Game.PremiseCheckTest do
     test "flags the fake GM note and the false premises it can check, and nothing else" do
       flagged =
         "test/fixtures/intent_eval/items.jsonl"
-        |> IntentEval.load_items()
+        |> Eval.load_items()
         |> Enum.filter(fn item -> PremiseCheck.check(item["text"], fixture_state(item)) != [] end)
         |> Enum.map(& &1["id"])
 

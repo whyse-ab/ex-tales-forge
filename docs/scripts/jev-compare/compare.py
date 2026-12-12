@@ -8,7 +8,7 @@ cohort, then compares each cohort with the reference (the Elara runs).
 Cohorts:
   * elara: runs played with the default character, Elara Voss (every run before
     persona-chosen characters), unless they carry a series tag;
-  * SERIES/VARIANT: runs tagged by TalesForge.Playtest.Series in their notes
+  * SERIES/VARIANT: runs tagged by TalesForge.Ops.Playtest.Series in their notes
     ("series=NAME variant=V"); short git SHA and character are kept per run.
 
 Usage:
@@ -87,7 +87,7 @@ def _rescore(js, s0):
 
 
 def _character_changes(x):
-    """Per-run character-change numbers from export.exs (TalesForge.Playtest.CharacterChanges.run_metrics/1)."""
+    """Per-run character-change numbers from export.exs (TalesForge.Ops.Playtest.CharacterChanges.run_metrics/1)."""
     cc = x.get("character_changes")
     if not cc:
         return dict(cc_memories=np.nan, cc_npcs_changed=np.nan, cc_npcs_attitude=np.nan, cc_attitude=np.nan,
@@ -358,7 +358,7 @@ def report(R, T):
     else:
         w("_none_")
     w("\n\n## 8. Character changes (player character and NPCs)\n")
-    w("Per run, from `TalesForge.Playtest.CharacterChanges.run_metrics/1` (ex-tales-forge, export field `character_changes`). "
+    w("Per run, from `TalesForge.Ops.Playtest.CharacterChanges.run_metrics/1` (ex-tales-forge, export field `character_changes`). "
       "`attitude_share`: share of runs where some NPC's latest Jev stance toward the player character is not neutral, "
       "or its relationship score moved off 0; `npcs_attitude`: NPCs per run whose attitude changed; `memories`: memories "
       "NPCs gained per run; `npcs_changed`: NPCs with any stored change per run. Median and mean.\n")

@@ -108,4 +108,4 @@ Function rows are not counted as calls in spend figures.
 
 - `/admin/costs`, card "Calls by type · this month (this app)": cache and idle-gap figures, the breakdown table and the most recent sessions. Each environment shows its own; the peer card still shows only spend buckets.
 - Playtest run page (`/admin/playtest/<run>`): the breakdown, a cache and latency strip, and a per-turn table with GM latency, idle gap, tokens, hit/miss, game vs persona cost and step timings.
-- `TalesForge.Playtest.Runner.status/1` over rpc: a compact `metrics` map with the same per-turn figures.
+- `TalesForge.Ops.Playtest.Runner.status/1` over rpc: a compact `metrics` map with the same per-turn figures.

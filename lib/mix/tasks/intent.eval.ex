@@ -2,7 +2,7 @@ defmodule Mix.Tasks.Intent.Eval do
   @shortdoc "Scores intent readers against the labelled fixture"
 
   @moduledoc """
-  Runs the offline intent evaluation (`TalesForge.IntentEval`) and prints a
+  Runs the offline intent evaluation (`TalesForge.Ops.Eval`) and prints a
   Markdown report.
 
       mix intent.eval                       # tune split, all readers
@@ -40,14 +40,14 @@ defmodule Mix.Tasks.Intent.Eval do
       `--fixture test/fixtures/intent_eval/history/items.jsonl --split history`.
     * `--jev-model` — Jev model (default `jev-1.13.0`).
     * `--cache` — a directory for Jev replies, keyed by the SHA-256 of each exact
-      request (`TalesForge.IntentEval.Readers.request_key/3`). Unchanged requests
+      request (`TalesForge.Ops.Eval.Readers.request_key/3`). Unchanged requests
       are read from it instead of the network, so tuning post-processing or the
       calibration map costs nothing; any change to a request calls Jev again.
     * `--dump` — also write one JSON line per item (gold and every reading) to
       this path, for offline analysis.
     * `--out` — also write the report to this path.
     * `--fit-calibration` — fit the Jev confidence map
-      (`TalesForge.IntentEval.Calibration.fit_scored/2`) on this run's Jev
+      (`TalesForge.Ops.Eval.Calibration.fit_scored/2`) on this run's Jev
       readings and write it to this path (normally
       `priv/intent/calibration.json`), with `--calibration-version`. Tune split
       only; prints the raw, in-sample and 5-fold cross-validated ECE.
@@ -69,8 +69,8 @@ defmodule Mix.Tasks.Intent.Eval do
 
   use Mix.Task
 
-  alias TalesForge.IntentEval
-  alias TalesForge.IntentEval.JevOpts
+  alias TalesForge.Ops.Eval
+  alias TalesForge.Ops.Eval.JevOpts
 
   @switches [
     split: :string,
@@ -120,7 +120,7 @@ defmodule Mix.Tasks.Intent.Eval do
     {key, source} = api_key(opts)
     Mix.shell().info("Jev key: #{source}")
 
-    print_and_save(opts, IntentEval.run(build_opts(opts, split, key)))
+    print_and_save(opts, Eval.run(build_opts(opts, split, key)))
   end
 
   defp check_split!(opts) do
@@ -249,7 +249,7 @@ defmodule Mix.Tasks.Intent.Eval do
   defp maybe_fit(nil, _version, _results), do: :ok
 
   defp maybe_fit(path, version, %{scored: scored}) do
-    {map, stats} = IntentEval.Calibration.fit_scored(scored, version: version)
+    {map, stats} = Eval.Calibration.fit_scored(scored, version: version)
     File.mkdir_p!(Path.dirname(path))
 
     File.write!(

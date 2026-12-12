@@ -73,7 +73,7 @@ Fredrik, 2026-12-02 (plan): "Yes, my merge is the approval. Ship game PRs automa
 
 The flow, after every green CI run on `main` (`deploy-lanes.yml`, lane `normal`):
 
-1. **Guards before the deploy:** the commit is still the tip of `main`; production's commit (`deployed/production`) is known and an ancestor of it; and `.github/scripts/normal_lane.exs` ([`TalesForge.DeployLanes.Normal`](../lib/ex_tales_forge/deploy_lanes/normal.ex)) says *ship*, on everything production would get:
+1. **Guards before the deploy:** the commit is still the tip of `main`; production's commit (`deployed/production`) is known and an ancestor of it; and `.github/scripts/normal_lane.exs` ([`TalesForge.Ops.Deploy.Lanes.Normal`](../lib/ex_tales_forge/ops/deploy/auto.ex)) says *ship*, on everything production would get:
    - **Something to ship:** at least one changed file is not under `docs/` or `test/` and is not Markdown. A docs-only merge, and the rolling code-health PR, do not start a deploy.
    - **Package guard (Fredrik, 2026-11-23):** `mix.lock` only has version changes of existing Hex packages (majors included); no package added or removed, no git or other non-hex ref; `mix.exs` adds or removes no dep and adds no `git:`, `github:`, `path:` or `repo:` line. A reason is in the run summary.
 2. **Deploy** through `deploy-production.yml` (lane `normal`, environment `production-security`), which checks again that the sha is on `main` with `Test` and `Dialyzer` green, that it is the tip of `main` and that production did not move since the lane was picked.
@@ -86,7 +86,7 @@ When a guard fails, there is no automatic deploy and the run summary says why; a
 
 Decision 2026-10-11 ([decision log](decisions.md#2026-10-11-security-bump-lane)), built in [ex-tales-forge #171](https://github.com/whyse-ab/ex-tales-forge/pull/171) (open). Details: `docs/DEPLOY-FLY.md` in ex-tales-forge, section "Security lane".
 
-A PR takes the security lane when all four rules pass (`TalesForge.DeployLanes.Security`):
+A PR takes the security lane when all four rules pass (`TalesForge.Ops.Deploy.Lanes.Security`):
 
 1. It changes only `mix.lock`, and optionally the version requirements of deps in `mix.exs`.
 2. Every lock change is a version bump of an existing hex package (majors included). An added or removed package, or a git or other non-hex ref, needs a founder's Approve.
@@ -105,7 +105,7 @@ When a rule fails, the PR takes the normal lane. The run summary shows PASS or F
 
 Fredrik, 2026-10-27 and 2026-11-23: outside working hours (Mon-Fri 08:00-18:00 Europe/Stockholm) bots may merge security-fix PRs, in this lane only (AGENTS.md rule 2 carve-out). After a green CI run, `deploy-lanes.yml` starts the deploy at any hour without a founder's approval, through `production-security`. Only a dependency advisory with an OSV id qualifies; a flaw in our own code gets containment only and waits for the founders.
 
-- **Guard** (`TalesForge.DeployLanes.SecurityFix`, always run from `main`'s code, never the PR's): `main` only, `Test` and `Dialyzer` green on the exact sha, at most 10 files and 300 changed lines, no `[founder]` path from `.github/deploy-lanes.txt` except `mix.exs`/`mix.lock`, and a high or critical advisory (hex.pm, the data `mix hex.audit` reads, confirmed by its OSV record) on a changed package at the base version that is gone at the head version. Merge also requires outside working hours. Deploy does not; it may run at any hour.
+- **Guard** (`TalesForge.Ops.Deploy.Lanes.SecurityFix`, always run from `main`'s code, never the PR's): `main` only, `Test` and `Dialyzer` green on the exact sha, at most 10 files and 300 changed lines, no `[founder]` path from `.github/deploy-lanes.txt` except `mix.exs`/`mix.lock`, and a high or critical advisory (hex.pm, the data `mix hex.audit` reads, confirmed by its OSV record) on a changed package at the base version that is gone at the head version. Merge also requires outside working hours. Deploy does not; it may run at any hour.
 - **Merge:** "Security lane" (`security-lane.yml`) checks the guard plus the label `security-fix` and squash-merges the PR's head sha.
 - **Playtest:** playtest is no longer deployed automatically (hobby mode). A manual `playtest.yml` run does not start this lane.
 - **Deploy:** after a green CI run on `main`, "Deploy lanes" (`deploy-lanes.yml`) calls "Security-fix deploy" (`security-fix-deploy.yml`) when the merged PR has the label `security-fix`. It re-checks the guard against production (`deployed/production`) at deploy time, plus that every merge since production is a `security-fix` PR, then deploys with lane `security-fix` (environment `production-security` at all hours, no reviewer). There is no Gentry GO.

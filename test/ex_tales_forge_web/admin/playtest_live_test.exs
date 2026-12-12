@@ -26,8 +26,8 @@ defmodule TalesForgeWeb.AdminLive.PlaytestLiveTest do
     Application.put_env(:jev, :api_key, nil)
 
     on_exit(fn ->
-      for pid <- Task.Supervisor.children(TalesForge.Playtest.Supervisor),
-          do: Task.Supervisor.terminate_child(TalesForge.Playtest.Supervisor, pid)
+      for pid <- Task.Supervisor.children(TalesForge.Ops.Playtest.Supervisor),
+          do: Task.Supervisor.terminate_child(TalesForge.Ops.Playtest.Supervisor, pid)
 
       Application.delete_env(:ex_tales_forge, :playtest_runner_enabled)
     end)

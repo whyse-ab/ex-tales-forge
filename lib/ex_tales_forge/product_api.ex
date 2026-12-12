@@ -19,7 +19,7 @@ defmodule TalesForge.ProductApi do
 
   alias TalesForge.BearerToken
   alias TalesForge.Online
-  alias TalesForge.Playtest.RunMeta
+  alias TalesForge.Ops.Playtest.RunMeta
   alias TalesForge.ProductApi.{Costs, PersonaScores, RunningCommits}
 
   @doc """

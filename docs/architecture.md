@@ -58,7 +58,7 @@ TalesForge.Supervisor
   ├── Task.Supervisors                 # Playtest, Playtest series, IntentJev runs
   ├── AdminAuth.MembershipCache, Survey.Cache
   ├── TalesForgeWeb.Endpoint
-  └── TalesForge.CodeHeat.Sampler      # playtest only
+  └── TalesForge.Ops.Deploy.CodeHeat.Sampler      # playtest only
 ```
 
 The three `World.*` children start before Oban, so they stop after it: a turn job still running in its shutdown grace period keeps its `World.Instance` and Task.
@@ -275,7 +275,7 @@ The shape is right (Intentions, rule-based concern, persist then notify). The sc
 |-------|-------|----------|
 | Human-readable authored | `priv/rules/*.md`, `priv/prompts/*.txt`, `priv/adventures/**`, `priv/npcs/*.json` | Crossroads Ledger, Marta JSON |
 | Live play | Ecto `GameSession`, `Turn`, `NpcInstance`, `Scene` | `world_state` JSON + instance rows |
-| Admin surfaces | `TalesForge.Admin` (Ecto changesets) over the same tables | `/admin` forms and JSON editors; NPC definitions read-only |
+| Admin surfaces | `TalesForge.Ops.Admin` (Ecto changesets) over the same tables | `/admin` forms and JSON editors; NPC definitions read-only |
 
 Do not merge these layers. Authored files are copied into instance rows at session creation; play never writes them. Fronts follow the same split: pack JSON/markdown → Ecto `FrontInstance`.
 
@@ -1179,7 +1179,7 @@ The game loads the JSON via `Game.Pack.load/1`; there is no database import step
 
 **Rejected: fronts only inside `world_state` JSON.** `world_state` is already a coordination snapshot (character, locations, present_npcs, situation_lines). Stuffing clocks/memories there repeats the NPC mistake we already escaped by adding `npc_instances`. Concurrent chronicler vs next turn would copy-overwrite JSON. Memories would not be queryable.
 
-**Rejected: Ash resource as runtime.** `AGENTS.md` non-negotiable 1 (and Ash is gone since 2026-10-07). Admin may later show `FrontInstance` rows through `TalesForge.Admin`, same as NPC instances.
+**Rejected: Ash resource as runtime.** `AGENTS.md` non-negotiable 1 (and Ash is gone since 2026-10-07). Admin may later show `FrontInstance` rows through `TalesForge.Ops.Admin`, same as NPC instances.
 
 **Seed copy (`Fronts.seed_session/1`, NpcInstance pattern):** `definition` is the full authored JSON (immutable copy). Mutable clocks/resources/beliefs/public_facts/memories live in `runtime_state`. Do not mutate `definition` at runtime.
 
@@ -1604,7 +1604,7 @@ PR-1 doc
               └── PR-7 extras (depends on PR-3, not PR-6)
 ```
 
-Admin clock visibility can be a small PR after PR-2 (front instances in `TalesForge.Admin` + session show panel). Image work stays on its own branch.
+Admin clock visibility can be a small PR after PR-2 (front instances in `TalesForge.Ops.Admin` + session show panel). Image work stays on its own branch.
 
 ---
 

@@ -25,7 +25,7 @@ defmodule TalesForge.Game.TurnHangTest do
   alias TalesForge.Game.{Context, Intent, TurnProcessor}
   alias TalesForge.Game.Schemas.{IntentExtraction, PlayerAction, SingleAction}
   alias TalesForge.GameSessions
-  alias TalesForge.Playtest.Runner
+  alias TalesForge.Ops.Playtest.Runner
   alias TalesForge.PubSub.GameSession, as: SessionPubSub
   alias TalesForge.Repo
   alias TalesForge.Schemas.{AICall, PlaytestRun, Turn}
@@ -94,8 +94,8 @@ defmodule TalesForge.Game.TurnHangTest do
     Application.put_env(:ex_tales_forge, :playtest_runner_enabled, true)
 
     on_exit(fn ->
-      for pid <- Task.Supervisor.children(TalesForge.Playtest.Supervisor),
-          do: Task.Supervisor.terminate_child(TalesForge.Playtest.Supervisor, pid)
+      for pid <- Task.Supervisor.children(TalesForge.Ops.Playtest.Supervisor),
+          do: Task.Supervisor.terminate_child(TalesForge.Ops.Playtest.Supervisor, pid)
 
       Enum.each(saved, fn
         {key, nil} -> System.delete_env(key)

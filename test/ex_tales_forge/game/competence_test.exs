@@ -9,7 +9,7 @@ defmodule TalesForge.Game.CompetenceTest do
   alias TalesForge.Game.Turn.Board
   alias TalesForge.Game.TurnProcessor
   alias TalesForge.GameSessions
-  alias TalesForge.Playtest.Growth
+  alias TalesForge.Ops.Playtest.Growth
   alias TalesForge.Repo
   alias TalesForge.Schemas.{GameSession, SessionEvent, Turn}
 

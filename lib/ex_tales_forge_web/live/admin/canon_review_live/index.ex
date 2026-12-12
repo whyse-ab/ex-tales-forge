@@ -9,7 +9,7 @@ defmodule TalesForgeWeb.AdminLive.CanonReviewLive.Index do
 
   import TalesForgeWeb.AdminComponents
 
-  alias TalesForge.Admin
+  alias TalesForge.Ops.Admin
 
   @impl true
   def mount(_params, _session, socket) do

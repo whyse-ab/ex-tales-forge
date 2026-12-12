@@ -47,7 +47,7 @@
 #           production-security ON PURPOSE (Fredrik, 2026-12-02); the
 #           `production` reviewer gate is for deploys started by hand and the
 #           admin lane. Two checks decide (.github/scripts/normal_lane.exs,
-#           TalesForge.DeployLanes.Normal), on everything production would get:
+#           TalesForge.Ops.Deploy.Lanes.Normal), on everything production would get:
 #           there is code to ship (not only docs, tests or Markdown), and the
 #           package guard (Fredrik, 2026-11-23): no package added or removed
 #           and no git or other non-hex ref; major bumps of existing hex

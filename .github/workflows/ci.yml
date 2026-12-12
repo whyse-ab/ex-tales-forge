@@ -382,7 +382,7 @@ jobs:
           if-no-files-found: ignore
 
   # A report, not a gate: compiles every dep again (--force) so that each
-  # warning is printed, then TalesForge.DepWarnings
+  # warning is printed, then TalesForge.Ops.Deploy.DepWarnings
   # (.github/scripts/dep_warnings.exs) lists them in the job summary. A warning
   # not in .github/dep-warnings-known.txt gets a warning annotation. The job
   # does not fail on warnings.

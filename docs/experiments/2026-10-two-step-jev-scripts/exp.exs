@@ -3,7 +3,7 @@
 {:ok, _} = Application.ensure_all_started([:req, :jason])
 Application.ensure_all_started(:jev)
 alias TalesForge.Game.JevIntent
-alias TalesForge.IntentEval
+alias TalesForge.Ops.Eval
 
 key = System.get_env("TYPESAFE_INTENT_PLAYTEST_API_KEY")
 if is_nil(key) or key == "", do: raise("no playtest key")
@@ -12,8 +12,8 @@ opts = [model: "jev-1.13.0", max_retries: 1, receive_timeout: 15_000, api_key: k
 %{"lines" => lines, "npcs" => npcs} = Jason.decode!(File.read!("/workspace/bobby/exp-two-step-jev/lines.json"))
 
 # --- the current single call (main), as in offerfix-measure ------------------
-items = IntentEval.load_items("test/fixtures/intent_eval/items.jsonl")
-worlds = IntentEval.load_worlds("test/fixtures/intent_eval/worlds.json")
+items = Eval.load_items("test/fixtures/intent_eval/items.jsonl")
+worlds = Eval.load_worlds("test/fixtures/intent_eval/worlds.json")
 base = Enum.find(items, &(&1["id"] == "r084"))
 stock = %{"innkeep" => [
   %{"id" => "ale_mug", "name" => "Ale", "price_copper" => 2, "quantity" => 72},
@@ -24,7 +24,7 @@ ale_offer = %{"giver" => "innkeep", "giver_name" => "Brenna Holt", "item" => %{"
 
 single = fn line ->
   item = base |> put_in(["context", "stock"], stock) |> put_in(["context", "last_narration"], line["prev"]) |> Map.put("text", line["text"])
-  context = IntentEval.build_context(item, worlds)
+  context = Eval.build_context(item, worlds)
   offer = if line["offer"], do: ale_offer
   context = if offer, do: Map.put(context, "open_offer", offer), else: context
   cands = JevIntent.candidates(context)

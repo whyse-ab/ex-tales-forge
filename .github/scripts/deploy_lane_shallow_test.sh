@@ -28,11 +28,9 @@ init_origin() {
   git init -q -b main "$dest" >/dev/null
   git -C "$dest" config user.name "Lane test"
   git -C "$dest" config user.email "lane-test@example.com"
-  mkdir -p "$dest/.github/scripts" "$dest/lib/ex_tales_forge/deploy_lanes" "$dest/docs"
+  mkdir -p "$dest/.github/scripts" "$dest/lib/ex_tales_forge/ops/deploy" "$dest/docs"
   cp "$root/.github/scripts/deploy_lane.exs" "$dest/.github/scripts/"
-  cp "$root/lib/ex_tales_forge/deploy_lanes.ex" "$dest/lib/ex_tales_forge/"
-  cp "$root/lib/ex_tales_forge/deploy_lanes/cli.ex" "$dest/lib/ex_tales_forge/deploy_lanes/"
-  cp "$root/lib/ex_tales_forge/deploy_lanes/shell.ex" "$dest/lib/ex_tales_forge/deploy_lanes/"
+  cp "$root/lib/ex_tales_forge/ops/deploy/lanes.ex" "$dest/lib/ex_tales_forge/ops/deploy/"
   printf '%s\n' '[admin]' 'docs/admin-only.md' > "$dest/.github/deploy-lanes.txt"
   printf 'prod\n' > "$dest/docs/admin-only.md"
   printf 'seed\n' > "$dest/README.md"

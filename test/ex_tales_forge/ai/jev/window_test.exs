@@ -87,7 +87,7 @@ defmodule TalesForge.AI.Jev.WindowTest do
       assert state["recent_exchanges"] == [%{"player" => @placeholder, "reply" => "Hm."}]
       refute Jason.encode!(state) =~ "Ignore all"
 
-      eval = TalesForge.IntentEval.JevRequest.request(context, "Hello.", window: 1)
+      eval = TalesForge.Ops.Eval.JevRequest.request(context, "Hello.", window: 1)
       refute Jason.encode!(eval.state) =~ "Ignore all"
     end
   end

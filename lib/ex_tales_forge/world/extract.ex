@@ -52,7 +52,7 @@ defmodule TalesForge.World.Extract do
 
     case Application.get_env(:ex_tales_forge, :world_extract_mode, :async) do
       :sync -> fun.()
-      _ -> Task.Supervisor.start_child(TalesForge.Playtest.Supervisor, fun)
+      _ -> Task.Supervisor.start_child(TalesForge.Ops.Playtest.Supervisor, fun)
     end
 
     :ok

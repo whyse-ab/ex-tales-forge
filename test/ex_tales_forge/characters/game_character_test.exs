@@ -260,7 +260,7 @@ defmodule TalesForge.Characters.GameCharacterTest do
     edited = put_in(world, ["character", "coins"], %{"silver" => 9})
 
     assert {:ok, updated} =
-             TalesForge.Admin.update_session_world_state(session, Jason.encode!(edited))
+             TalesForge.Ops.Admin.update_session_world_state(session, Jason.encode!(edited))
 
     assert updated.world_state["character"]["coins"] == %{"silver" => 9}
     assert row_sheet(session.id)["coins"] == %{"silver" => 9}

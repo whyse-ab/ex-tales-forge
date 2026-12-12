@@ -61,12 +61,12 @@ out =
       events: events,
       fronts: fronts,
       # Per-run character-change numbers (memories added, NPCs changed, NPC attitude toward the
-      # player character), once TalesForge.Playtest.CharacterChanges is deployed (read-only).
+      # player character), once TalesForge.Ops.Playtest.CharacterChanges is deployed (read-only).
       character_changes:
-        if Code.ensure_loaded?(TalesForge.Playtest.CharacterChanges) do
+        if Code.ensure_loaded?(TalesForge.Ops.Playtest.CharacterChanges) do
           gs
-          |> TalesForge.Playtest.CharacterChanges.for_session()
-          |> TalesForge.Playtest.CharacterChanges.run_metrics()
+          |> TalesForge.Ops.Playtest.CharacterChanges.for_session()
+          |> TalesForge.Ops.Playtest.CharacterChanges.run_metrics()
           |> Map.from_struct()
         end
     }

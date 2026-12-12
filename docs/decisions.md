@@ -932,7 +932,7 @@ Recommended order: 1, 2, 3, 4, 5. Cards 1 and 2 are the base for the other cards
   - **Shown:** NPC location, mood, stance toward the player and the latest Jev feeling, relationship score, current concern, and the memories added (per turn, with who wrote them). For the player character: location, wounds, coins, learning points and skill improvements.
   - **Not tracked yet:** NPC feelings toward other NPCs, Maslow level and concerns (written once, never updated), OCEAN-filtered memory (no personality filter exists yet), the player character's memories and mood, and per-turn Jev reaction values (only the latest reaction is kept).
   - **Batch metrics:** share of runs where an NPC's attitude to the player changed, NPCs whose attitude changed per run, memories added per run, and NPCs with any change per run (median and mean). The [Jev compare scripts](scripts/jev-compare/compare.py) export the same numbers.
-- **Why:** to judge whether play leaves a mark on the characters, we need to see it per run and per batch. Today that state is scattered (npc_instances, characters, world_state, session events, turns, ai_calls). One read-only module (`TalesForge.Playtest.CharacterChanges`) gathers it now and will switch to the world event log once [WORLD_STATE](design-stateful-world.md) lands. That is also where the "not tracked yet" gaps get filled.
+- **Why:** to judge whether play leaves a mark on the characters, we need to see it per run and per batch. Today that state is scattered (npc_instances, characters, world_state, session events, turns, ai_calls). One read-only module (`TalesForge.Ops.Playtest.CharacterChanges`) gathers it now and will switch to the world event log once [WORLD_STATE](design-stateful-world.md) lands. That is also where the "not tracked yet" gaps get filled.
 - **Status:** live. [ex-tales-forge #83](https://github.com/whyse-ab/ex-tales-forge/pull/83) merged 2026-10-08 with Fredrik's OK (main `c98b482`, prod v80, playtest v70). Reads today's scattered state; switches to the world event log once WORLD_STATE lands.
 - **First numbers (2026-10-08 batches):** the attitude share is 100% in all three series, so NPCs whose attitude changed per run is what separates them (median 3 with intent off, 2 with intent on, 2 after the rework). Memories per run (median): 31, 24 and 21.
 
@@ -1716,7 +1716,7 @@ None right now. (Prose-only GM vs structured reply format: decided on 2026-10-08
 - **Decision:** the five playtest personas (Hawk, Paul, Lotta, Lars, and Ronny as the red team) answer a fixed question bank about the game. A founder runs `mix focus_group.run` after a playtest batch. `FOCUS_GROUP_ENABLED` is off by default.
 - The brief is the fixed product-gap list (`priv/playtest/focus_group/gaps.md`, from the playtest summary and the forum research) plus a summary of each persona's last finished run. The brief has a hard cap of 1,200 tokens.
 - Each persona gets one LLM call with purpose `persona_interview` and a typed reply. Its cost goes to its own bot spend bucket. Elixir checks the reply, groups the improvements by product gap and writes the report to `docs/research/`. A short digest goes on the idea card.
-- The persona text comes from `TalesForge.Playtest.Personas` only. A shared Personality API for NPCs and interview speakers is a later, separate card.
+- The persona text comes from `TalesForge.Ops.Playtest.Personas` only. A shared Personality API for NPCs and interview speakers is a later, separate card.
 - **Why:** the personas give structured feedback on the game for little cost. The answers are synthetic, so we read them next to real playtest and forum evidence.
 
 ## 2026-10-16: Character memory PR 1: tiers, interests, scene end, recall (card fc3c9371)
@@ -1749,6 +1749,6 @@ None right now. (Prose-only GM vs structured reply format: decided on 2026-10-08
 ## 2026-10-18: Drop gm_notes from every GM reply
 
 - **Decision (Fredrik, via Case):** the GM reply has no `gm_notes` field in any role, also not in playtest's `:full` variant. The prompt fragment, the schema field, the decode cap and the +100 output-token budget are gone.
-- Playtest QA reads what happened in each turn from the code layer instead: the session events the turn wrote (state changes, travel, notices, combat, the outcome record, the prose and premise checks) and the server's roll. The playtest run page and the rubric judge show them per turn (`TalesForge.Playtest.Reports.turn_records/1`).
-- The `gm_reasoning` event stays, with the raw reply, the turn number and the tick: `TalesForge.Playtest.CharacterChanges` reads it.
+- Playtest QA reads what happened in each turn from the code layer instead: the session events the turn wrote (state changes, travel, notices, combat, the outcome record, the prose and premise checks) and the server's roll. The playtest run page and the rubric judge show them per turn (`TalesForge.Ops.Playtest.Reports.turn_records/1`).
+- The `gm_reasoning` event stays, with the raw reply, the turn number and the tick: `TalesForge.Ops.Playtest.CharacterChanges` reads it.
 - **Why:** the notes were the GM's own account of the turn, not what the code did, and they took output tokens and time on every playtest turn. Production is unchanged (`:lean` never had them; [#468](https://github.com/whyse-ab/ex-tales-forge/pull/468)).
