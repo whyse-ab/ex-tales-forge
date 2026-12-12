@@ -1,10 +1,10 @@
-defmodule TalesForge.Ops.Deploy.CodeHeat do
+defmodule TalesForge.Ops.Maintenance.CodeHeat do
   @moduledoc """
   The code heat map: call counts and call time of the app's functions, one
   sample each hour.
 
-  `TalesForge.Ops.Deploy.CodeHeat.Sampler` traces the app's modules with BEAM call-time
-  tracing (`TalesForge.Ops.Deploy.CodeHeat.Tracer`). Each hour it writes one sample with
+  `TalesForge.Ops.Maintenance.CodeHeat.Sampler` traces the app's modules with BEAM call-time
+  tracing (`TalesForge.Ops.Maintenance.CodeHeat.Tracer`). Each hour it writes one sample with
   the counts of that hour (`TalesForge.Schemas.CodeHeatSnapshot`). It also
   writes one sample when it stops. The admin page `/admin/operate/code-heat`
   (`TalesForgeWeb.AdminLive.CodeHeatLive`) merges the samples of the last
@@ -14,7 +14,7 @@ defmodule TalesForge.Ops.Deploy.CodeHeat do
   The heat map always runs, on every app including production (`config/config.exs`
   sets `:enabled`; `config/test.exs` turns it off). `config(:enabled)` says whether it runs.
 
-  Config `config :ex_tales_forge, TalesForge.Ops.Deploy.CodeHeat`:
+  Config `config :ex_tales_forge, TalesForge.Ops.Maintenance.CodeHeat`:
 
   - `:enabled`: true in `config/config.exs`, false in `config/test.exs`.
   - `:read_every_ms`: the sampler writes one sample and starts a new session
@@ -123,7 +123,7 @@ defmodule TalesForge.Ops.Deploy.CodeHeat do
   defp skip?(module) do
     name = Atom.to_string(module)
 
-    String.starts_with?(name, ["Elixir.TalesForge.Ops.Deploy.CodeHeat", "Elixir.Mix.Tasks."])
+    String.starts_with?(name, ["Elixir.TalesForge.Ops.Maintenance.CodeHeat", "Elixir.Mix.Tasks."])
   end
 
   @doc """
@@ -231,10 +231,10 @@ defmodule TalesForge.Ops.Deploy.CodeHeat do
       ...>   %{started_at: at.(1), ended_at: at.(2), modules: 3, rows: [row.(2)]},
       ...>   %{started_at: at.(30), ended_at: at.(31), modules: 3, rows: [row.(9)]}
       ...> ]
-      iex> merged = TalesForge.Ops.Deploy.CodeHeat.merge(samples, at.(0), at.(24))
+      iex> merged = TalesForge.Ops.Maintenance.CodeHeat.merge(samples, at.(0), at.(24))
       iex> {merged.samples, merged.modules, merged.rows}
       {2, 3, [%{"app" => "a", "module" => "M", "function" => "f/1", "calls" => 3, "time_us" => 3}]}
-      iex> TalesForge.Ops.Deploy.CodeHeat.merge([], at.(0), at.(24)).rows
+      iex> TalesForge.Ops.Maintenance.CodeHeat.merge([], at.(0), at.(24)).rows
       []
   """
   @spec merge([map()], DateTime.t(), DateTime.t()) :: merged()
@@ -280,11 +280,11 @@ defmodule TalesForge.Ops.Deploy.CodeHeat do
       ...>   %{"app" => "a", "module" => "M", "function" => "f/1", "calls" => 10, "time_us" => 50},
       ...>   %{"app" => "a", "module" => "N", "function" => "g/0", "calls" => 1, "time_us" => 5}
       ...> ]
-      iex> TalesForge.Ops.Deploy.CodeHeat.tiles(rows, level: :module, metric: :calls) |> Enum.map(&{&1.label, &1.value})
+      iex> TalesForge.Ops.Maintenance.CodeHeat.tiles(rows, level: :module, metric: :calls) |> Enum.map(&{&1.label, &1.value})
       [{"M", 10}, {"N", 1}]
-      iex> TalesForge.Ops.Deploy.CodeHeat.tiles(rows, level: :app, metric: :total) |> Enum.map(&{&1.label, &1.value})
+      iex> TalesForge.Ops.Maintenance.CodeHeat.tiles(rows, level: :app, metric: :total) |> Enum.map(&{&1.label, &1.value})
       [{"a", 55}]
-      iex> TalesForge.Ops.Deploy.CodeHeat.tiles(rows, level: :function, metric: :calls, module: "n") |> Enum.map(& &1.label)
+      iex> TalesForge.Ops.Maintenance.CodeHeat.tiles(rows, level: :function, metric: :calls, module: "n") |> Enum.map(& &1.label)
       ["N.g/0"]
   """
   @spec tiles([map()], keyword()) :: [tile()]
@@ -348,9 +348,9 @@ defmodule TalesForge.Ops.Deploy.CodeHeat do
   @doc """
   Returns the heat of `value` from 0 to 1 on a log scale, where `max` is 1.
 
-      iex> TalesForge.Ops.Deploy.CodeHeat.heat(0, 100)
+      iex> TalesForge.Ops.Maintenance.CodeHeat.heat(0, 100)
       0.0
-      iex> TalesForge.Ops.Deploy.CodeHeat.heat(100, 100)
+      iex> TalesForge.Ops.Maintenance.CodeHeat.heat(100, 100)
       1.0
   """
   @spec heat(number(), number()) :: float()
@@ -387,14 +387,14 @@ defmodule TalesForge.Ops.Deploy.CodeHeat do
   end
 end
 
-defmodule TalesForge.Ops.Deploy.CodeHeat.Sampler do
+defmodule TalesForge.Ops.Maintenance.CodeHeat.Sampler do
   @moduledoc """
-  The hourly task of the code heat map (`TalesForge.Ops.Deploy.CodeHeat`).
+  The hourly task of the code heat map (`TalesForge.Ops.Maintenance.CodeHeat`).
 
-  When the heat map is on (`TalesForge.Ops.Deploy.CodeHeat.config(:enabled)`), the sampler
-  starts call-time tracing of the app's modules (`TalesForge.Ops.Deploy.CodeHeat.Tracer`).
+  When the heat map is on (`TalesForge.Ops.Maintenance.CodeHeat.config(:enabled)`), the sampler
+  starts call-time tracing of the app's modules (`TalesForge.Ops.Maintenance.CodeHeat.Tracer`).
   At each `:read_every_ms` (1 hour) it reads the counters, writes one sample
-  with the counts of that hour (`TalesForge.Ops.Deploy.CodeHeat.save/2`) and starts a
+  with the counts of that hour (`TalesForge.Ops.Maintenance.CodeHeat.save/2`) and starts a
   new trace session from zero. When the heat map is off, the sampler does
   not start.
 
@@ -407,13 +407,13 @@ defmodule TalesForge.Ops.Deploy.CodeHeat.Sampler do
 
   require Logger
 
-  alias TalesForge.Ops.Deploy.CodeHeat
-  alias TalesForge.Ops.Deploy.CodeHeat.Tracer
+  alias TalesForge.Ops.Maintenance.CodeHeat
+  alias TalesForge.Ops.Maintenance.CodeHeat.Tracer
 
   @doc """
   Starts the sampler. Returns `:ignore` when the heat map is off on this app.
   Options: `:name` (default `#{inspect(__MODULE__)}`), `:modules` (default
-  `TalesForge.Ops.Deploy.CodeHeat.traced_modules/0`) and `:force` (start also when the
+  `TalesForge.Ops.Maintenance.CodeHeat.traced_modules/0`) and `:force` (start also when the
   heat map is off, for tests).
   """
   @spec start_link(keyword()) :: GenServer.on_start()
@@ -427,7 +427,7 @@ defmodule TalesForge.Ops.Deploy.CodeHeat.Sampler do
 
   @doc """
   Writes one sample now with the counts since the last sample and starts
-  again from zero. Returns the result of `TalesForge.Ops.Deploy.CodeHeat.save/2`.
+  again from zero. Returns the result of `TalesForge.Ops.Maintenance.CodeHeat.save/2`.
   """
   @spec sample_now(GenServer.server()) :: {:ok, struct()} | {:error, Ecto.Changeset.t()}
   def sample_now(server \\ __MODULE__), do: GenServer.call(server, :sample, 30_000)
@@ -507,7 +507,7 @@ defmodule TalesForge.Ops.Deploy.CodeHeat.Sampler do
     }
 end
 
-defmodule TalesForge.Ops.Deploy.CodeHeat.Tracer do
+defmodule TalesForge.Ops.Maintenance.CodeHeat.Tracer do
   @moduledoc """
   Call-time tracing of the app's own modules with the BEAM's built-in tracer.
 
@@ -521,7 +521,7 @@ defmodule TalesForge.Ops.Deploy.CodeHeat.Tracer do
 
   - Only the modules in the list get a pattern. Library and OTP code stays
     untraced.
-  - The caller limits the list (`:max_modules` in `TalesForge.Ops.Deploy.CodeHeat`).
+  - The caller limits the list (`:max_modules` in `TalesForge.Ops.Maintenance.CodeHeat`).
   - `read/2` reads the counters. Then `stop/1` destroys the session and the
     BEAM removes all patterns and counters.
 

@@ -33,7 +33,8 @@ defmodule Mix.Tasks.Health.Check.Renames do
     {"TalesForge.CharacterCreation", "TalesForge.Characters.Creation"},
     {"TalesForge.CharacterDrafts", "TalesForge.Characters.Drafts"},
     {"TalesForge.Game.Perception", "TalesForge.World.Perception.Vision"},
-    {"TalesForge.Social", "TalesForge.World.Perception"}
+    {"TalesForge.Social", "TalesForge.World.Perception"},
+    {"TalesForge.Ops.Deploy.CodeHeat", "TalesForge.Ops.Maintenance.CodeHeat"}
   ]
 
   @doc "The base's function names, with modules renamed as in the list."

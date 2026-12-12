@@ -121,6 +121,7 @@
                  "lib/ex_tales_forge/app_role.ex",
                  "lib/ex_tales_forge_web/plugs/home_app.ex",
                  "lib/ex_tales_forge/ops/deploy/",
+                 "lib/ex_tales_forge/ops/maintenance/",
                  "lib/mix/tasks/deploy.check_boundaries.ex",
                  "lib/ex_tales_forge_web/controllers/costs_peer_controller.ex",
                  "lib/mix/tasks/code_heat.overhead.ex",
