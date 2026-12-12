@@ -77,7 +77,7 @@ LOC is total lines (`wc -l`) in `lib/**/*.ex`. Modules nested in one file (e.g. 
 | `TalesForge.Config` | `lib/ex_tales_forge/config.ex` | 74 | Env config incl. flags (`NPC_REACTIONS`, `WORLD_AGENTS`); also config/runtime.exs |
 | `TalesForge.Costs` | `lib/ex_tales_forge/costs.ex` | 271 | Costs page + peer endpoint; config key `TalesForge.Costs` |
 | `TalesForge.Costs.Peer` | `lib/ex_tales_forge/costs/peer.ex` | 79 | called by W/controllers/costs_peer_controller, W/live/admin/costs_live |
-| `TalesForge.Fronts` | `lib/ex_tales_forge/fronts.ex` | 110 | Front persistence (15 rows prod, 54 playtest) |
+| `TalesForge.World.Fronts` | `lib/ex_tales_forge/fronts.ex` | 110 | Front persistence (15 rows prod, 54 playtest) |
 | `TalesForge.GMReasoning` | `lib/ex_tales_forge/gm_reasoning.ex` | 68 | called by game/turn_processor, playtest/reports |
 | `TalesForge.Game.ActionHandler` | `lib/ex_tales_forge/game/action_handler.ex` | 105 | called by game/turn_processor, npc_signals |
 | `TalesForge.Game.Context` | `lib/ex_tales_forge/game/context.ex` | 316 | called by game/intent, game/prompts, game/scene_processor, game/turn_processor +1 more |
