@@ -2,8 +2,8 @@ defmodule TalesForgeWeb.AdminLive.CodeHeatLive do
   @moduledoc """
   The code heat map page (`/admin/operate/code-heat`), read-only.
 
-  The page merges the hourly code heat samples (`TalesForge.Ops.Deploy`) of the last
-  24 hours (`TalesForge.Ops.Deploy.code_heat_window/1`) and shows them as a heat map. One tile is one app, one module or one function. The color shows the
+  The page merges the hourly code heat samples (`TalesForge.Ops.Maintenance`) of the last
+  24 hours (`TalesForge.Ops.Maintenance.code_heat_window/1`) and shows them as a heat map. One tile is one app, one module or one function. The color shows the
   number of calls, the total time or the average time. The filters are a
   part of the module name and a minimum value. The highest tiles are hot
   spots. Modules that make AI calls have an "AI" mark. Below the map, the AI
@@ -23,7 +23,7 @@ defmodule TalesForgeWeb.AdminLive.CodeHeatLive do
 
   import TalesForgeWeb.AdminComponents, only: [section_card: 1]
 
-  alias TalesForge.Ops.Deploy
+  alias TalesForge.Ops.Maintenance
 
   @levels %{"app" => :app, "module" => :module, "function" => :function}
   @metrics %{"calls" => :calls, "total" => :total, "avg" => :avg}
@@ -38,9 +38,9 @@ defmodule TalesForgeWeb.AdminLive.CodeHeatLive do
     {:ok,
      socket
      |> assign(:page_title, "Code heat map")
-     |> assign(:enabled, Deploy.code_heat_config(:enabled))
-     |> assign(:snapshot, snapshot(Deploy.code_heat_window(24)))
-     |> assign(:ai_calls, Deploy.code_heat_ai_calls(DateTime.add(now, -24, :hour)))}
+     |> assign(:enabled, Maintenance.code_heat_config(:enabled))
+     |> assign(:snapshot, snapshot(Maintenance.code_heat_window(24)))
+     |> assign(:ai_calls, Maintenance.code_heat_ai_calls(DateTime.add(now, -24, :hour)))}
   end
 
   @impl true
@@ -52,7 +52,9 @@ defmodule TalesForgeWeb.AdminLive.CodeHeatLive do
     module = params |> Map.get("module", "") |> String.slice(0, 100)
     min = parse_min(params["min"])
     rows = if socket.assigns.snapshot, do: socket.assigns.snapshot.rows, else: []
-    tiles = Deploy.code_heat_tiles(rows, level: level, metric: metric, module: module, min: min)
+
+    tiles =
+      Maintenance.code_heat_tiles(rows, level: level, metric: metric, module: module, min: min)
 
     {:noreply,
      socket

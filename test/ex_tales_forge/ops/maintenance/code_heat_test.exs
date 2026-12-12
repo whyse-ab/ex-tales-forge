@@ -1,12 +1,12 @@
-defmodule TalesForge.Ops.Deploy.CodeHeatTest do
+defmodule TalesForge.Ops.Maintenance.CodeHeatTest do
   use TalesForge.DataCase, async: false
 
-  alias TalesForge.Ops.Deploy.CodeHeat
+  alias TalesForge.Ops.Maintenance.CodeHeat
   alias TalesForge.Repo
   alias TalesForge.Schemas.AICall
   alias TalesForge.Schemas.CodeHeatSnapshot
 
-  doctest TalesForge.Ops.Deploy.CodeHeat
+  doctest TalesForge.Ops.Maintenance.CodeHeat
 
   setup do
     on_exit(fn -> Application.delete_env(:ex_tales_forge, CodeHeat) end)

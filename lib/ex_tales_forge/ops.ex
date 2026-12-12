@@ -1,12 +1,13 @@
 defmodule TalesForge.Ops do
   @moduledoc """
   The one public module of the Ops area (decision 0012): the tooling that is
-  not the game. Ops has four sub-areas, and each has its own public module:
+  not the game. Ops has five sub-areas, and each has its own public module:
 
     * `TalesForge.Ops.Playtest`: persona bot runs, their reports and the
       focus group.
     * `TalesForge.Ops.Eval`: the offline intent evaluation.
-    * `TalesForge.Ops.Deploy`: the deploy lanes and the code heat map.
+    * `TalesForge.Ops.Deploy`: the deploy lanes.
+    * `TalesForge.Ops.Maintenance`: the code heat map.
     * `TalesForge.Ops.Admin`: the admin context for sessions and turns.
 
   Other areas call these modules, not the Ops internals. This module is the

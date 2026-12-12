@@ -20,8 +20,8 @@ config :ex_tales_forge, :skill_split,
   triple: 150,
   min_uneven_part: 25
 
-# The code heat map (TalesForge.Ops.Deploy.CodeHeat) always runs; config/test.exs turns it off.
-config :ex_tales_forge, TalesForge.Ops.Deploy.CodeHeat, enabled: true
+# The code heat map (TalesForge.Ops.Maintenance.CodeHeat) always runs; config/test.exs turns it off.
+config :ex_tales_forge, TalesForge.Ops.Maintenance.CodeHeat, enabled: true
 
 config :ex_tales_forge, Oban,
   repo: TalesForge.Repo,

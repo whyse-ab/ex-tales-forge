@@ -1,11 +1,11 @@
-defmodule TalesForge.Ops.Deploy.CodeHeat.SamplerTest do
+defmodule TalesForge.Ops.Maintenance.CodeHeat.SamplerTest do
   use TalesForge.DataCase, async: false
 
   import Ecto.Query
 
-  alias TalesForge.Ops.Deploy.CodeHeat
-  alias TalesForge.Ops.Deploy.CodeHeat.Sampler
-  alias TalesForge.Ops.Deploy.CodeHeat.Tracer
+  alias TalesForge.Ops.Maintenance.CodeHeat
+  alias TalesForge.Ops.Maintenance.CodeHeat.Sampler
+  alias TalesForge.Ops.Maintenance.CodeHeat.Tracer
   alias TalesForge.Schemas.CodeHeatSnapshot
 
   defmodule Target do

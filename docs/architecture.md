@@ -58,7 +58,7 @@ TalesForge.Supervisor
   ├── Task.Supervisors                 # Playtest, Playtest series, IntentJev runs
   ├── AdminAuth.MembershipCache, Survey.Cache
   ├── TalesForgeWeb.Endpoint
-  └── TalesForge.Ops.Deploy.CodeHeat.Sampler      # playtest only
+  └── TalesForge.Ops.Maintenance.CodeHeat.Sampler      # playtest only
 ```
 
 The three `World.*` children start before Oban, so they stop after it: a turn job still running in its shutdown grace period keeps its `World.Instance` and Task.
