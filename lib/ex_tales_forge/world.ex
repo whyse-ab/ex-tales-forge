@@ -93,6 +93,25 @@ end
 
 defmodule TalesForge.World do
   @moduledoc """
+  The one public module of the World area (decision 0012). Other areas call
+  this module, not the World internals. The public functions delegate at run
+  time and are grouped by what callers need: places and moves, positions,
+  what the character sees, prices, fronts and scenes. Perception stays in
+  its own public module, `TalesForge.World.Perception`.
+
+  No function gives the map grid to prompt code. Prompt code gets
+  `surroundings/1`, which is what the character sees (decision 0010). Only
+  the turn engine gets a grid, for the walk in the room.
+
+  Types: the data that callers get back or pattern-match on.
+
+    * `TalesForge.World.Locations.Position`: a character's grid position.
+    * `TalesForge.World.Locations.Grid`: one grid of a place (World only).
+    * `TalesForge.World.Locations.Seen`: what a character sees.
+    * `TalesForge.World.Locations.Destination.t()`: where words send a character.
+    * `TalesForge.World.Prices.Turn`: the fields of `prices/3`.
+    * `t:agent/0` and `t:fact/0`: a world agent and one of its facts.
+
   World agents prototype (`WORLD_AGENTS=on`, default off; design sketch in
   `docs/design-world-agents.md`).
 
@@ -144,10 +163,13 @@ defmodule TalesForge.World do
   alias TalesForge.Characters
 
   alias TalesForge.Config
+  alias TalesForge.Game.Schemas.SingleAction
   alias TalesForge.Game.World, as: GameWorld
   alias TalesForge.Repo
   alias TalesForge.Schemas.SessionEvent
   alias TalesForge.World.{Agent, AgentSpec, Budget}
+
+  alias TalesForge.World.{Fronts, Locations, Prices, Scenes}
 
   import Ecto.Query
 
@@ -179,10 +201,6 @@ defmodule TalesForge.World do
   @doc "True when `WORLD_AGENTS` is on."
   @spec enabled?() :: boolean()
   def enabled?, do: Config.world_agents?()
-
-  @doc "The fact kinds an agent can hold."
-  @spec kinds() :: [String.t()]
-  def kinds, do: @kinds
 
   @doc "Pack definitions for an adventure: `%{locations: %{id => def}, persons: ..., items: ...}`."
   @spec definitions(String.t() | nil) :: %{locations: map(), persons: map(), items: map()}
@@ -576,4 +594,109 @@ defmodule TalesForge.World do
   catch
     :exit, _ -> :ok
   end
+
+  # --- Public API for other areas (decision 0012) -----------------------------------
+  #
+  # Each function below delegates to a World internal at run time. No body of
+  # an internal changes. Other areas call these functions, not the internals.
+
+  # Places and moves
+
+  @doc "Where the words `text` send the character (`TalesForge.World.Locations.Destination.of/3`)."
+  @spec destination(map(), map(), String.t()) :: Locations.Destination.t()
+  defdelegate destination(world, context, text), to: Locations.Destination, as: :of
+
+  @doc "A move to something that is no place: a walk in the room, or no move (`TalesForge.World.Locations.Exits.no_place/2`)."
+  @spec no_place(SingleAction.t(), map()) :: SingleAction.t()
+  defdelegate no_place(action, context), to: Locations.Exits
+
+  @doc "A move refused because there is no such place (`TalesForge.World.Locations.NoMove.place/2`)."
+  @spec no_move(SingleAction.t(), map()) :: SingleAction.t()
+  defdelegate no_move(action, world), to: Locations.NoMove, as: :place
+
+  @doc "True when `text` names a place or a spot of the room (`TalesForge.World.Locations.Named.place_or_spot?/2`)."
+  @spec place_or_spot?(map(), String.t()) :: boolean()
+  defdelegate place_or_spot?(context, text), to: Locations.Named
+
+  @doc "True when `words` name a spot of the room (`TalesForge.World.Locations.Named.spot?/2`)."
+  @spec spot?(map(), String.t()) :: boolean()
+  defdelegate spot?(context, words), to: Locations.Named
+
+  # Positions
+
+  @doc """
+  The grids of the pack of `adventure_id`, by location id
+  (`TalesForge.World.Locations.Pack.grids/1`). For the turn engine only;
+  prompt code gets `surroundings/1`.
+  """
+  @spec grids(String.t()) :: %{String.t() => [Locations.Grid.t()]}
+  defdelegate grids(adventure_id), to: Locations.Pack
+
+  @doc """
+  The world with a grid position for one character. `placed` is the
+  character id and its location id (`TalesForge.World.Locations.Positions.settle/3`).
+  """
+  @spec settle_position(
+          map(),
+          %{String.t() => [Locations.Grid.t()]},
+          {String.t(), String.t() | nil}
+        ) ::
+          map()
+  defdelegate settle_position(world, grids, placed), to: Locations.Positions, as: :settle
+
+  @doc """
+  The grid that character `id` stands in and its position there, or nil
+  (`TalesForge.World.Locations.View.of/2`). For the walk in the room only;
+  prompt code gets `surroundings/1`.
+  """
+  @spec grid_position(map(), String.t() | nil) ::
+          {Locations.Grid.t(), Locations.Position.t()} | nil
+  defdelegate grid_position(world, id), to: Locations.View, as: :of
+
+  @doc """
+  Where a walk from `position` toward `words` ends in `grid`: `{:moved, position}`
+  or `{:no_move, words}` (`TalesForge.World.Locations.Walk.resolve/3`).
+  """
+  @spec walk_to(Locations.Grid.t(), Locations.Position.t(), String.t()) ::
+          {:moved, Locations.Position.t()} | {:no_move, String.t()}
+  defdelegate walk_to(grid, position, words), to: Locations.Walk, as: :resolve
+
+  @doc "The world with character `id` at `position`, or without a position (nil)."
+  @spec put_position(map(), String.t(), Locations.Position.t() | nil) :: map()
+  defdelegate put_position(world, id, position), to: Locations.Positions, as: :put
+
+  # What the character sees
+
+  @doc "The context with `\"spots\"` when the player character stands in a grid."
+  @spec put_spots(map(), map()) :: map()
+  defdelegate put_spots(context, world), to: Locations.Spots, as: :put
+
+  @doc "What the player character sees, as prompt lines; nil when it has no position. Never the grid."
+  @spec surroundings(map()) :: String.t() | nil
+  defdelegate surroundings(world), to: Locations.Prompt
+
+  # Prices
+
+  @doc """
+  This turn's server prices (`TalesForge.World.Prices.resolve/3`). `turn` has
+  `:world_before`, `:raw_action` and `:player_action`. Returns `{world, lines}`.
+  """
+  @spec prices([agent()], map(), map() | keyword()) :: {map(), [String.t()]}
+  def prices(agents, world, turn), do: Prices.resolve(agents, world, struct!(Prices.Turn, turn))
+
+  # Fronts
+
+  @doc "The session's fronts for the world simulation (`TalesForge.World.Fronts.sim_fronts/1`)."
+  @spec sim_fronts(String.t()) :: [map()]
+  defdelegate sim_fronts(session_id), to: Fronts
+
+  @doc "Adds the fronts' tick to the turn's `multi` (`TalesForge.World.Fronts.persist_tick_multi/3`)."
+  @spec persist_fronts(Ecto.Multi.t(), String.t(), map()) :: Ecto.Multi.t()
+  defdelegate persist_fronts(multi, session_id, sim), to: Fronts, as: :persist_tick_multi
+
+  # Scenes
+
+  @doc "The session's opening scene, or nil (`TalesForge.World.Scenes.opening/1`)."
+  @spec opening_scene(String.t()) :: TalesForge.Schemas.Scene.t() | nil
+  defdelegate opening_scene(session_id), to: Scenes, as: :opening
 end

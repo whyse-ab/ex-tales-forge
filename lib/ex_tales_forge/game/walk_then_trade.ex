@@ -10,7 +10,7 @@ defmodule TalesForge.Game.WalkThenTrade do
 
   alias TalesForge.Game.{Movement, Travel}
   alias TalesForge.Game.Schemas.SingleAction
-  alias TalesForge.World.Locations.Destination
+  alias TalesForge.World
 
   @doc """
   A trade `action` with `"move_to"` when the words (`"overall_intent"` of the intent
@@ -32,7 +32,7 @@ defmodule TalesForge.Game.WalkThenTrade do
       when type in [:buy, :sell, :trade] do
     world = %{"locations" => context["places"] || %{}}
 
-    with {:place, id} <- Destination.of(world, context, context["overall_intent"]),
+    with {:place, id} <- World.destination(world, context, context["overall_intent"]),
          {:ok, ^id} <- Movement.route(world, context["location_id"], id),
          do: %{action | parameters: Map.put(action.parameters || %{}, "move_to", id)},
          else: (_ -> action)

@@ -17,7 +17,7 @@ defmodule TalesForge.Game.Turn.Premise do
   alias TalesForge.Game.Turn
   alias TalesForge.Repo
   alias TalesForge.Schemas.Turn, as: TurnRow
-  alias TalesForge.World.Fronts
+  alias TalesForge.World
 
   @doc "Writes `premise.first`: the findings against the state before the turn."
   @spec check(Turn.t()) :: Turn.t()
@@ -33,7 +33,7 @@ defmodule TalesForge.Game.Turn.Premise do
         %Input{
           world_before: world,
           world_after: world,
-          fronts: Fronts.sim_fronts(turn.session.id),
+          fronts: World.sim_fronts(turn.session.id),
           won_fights: fights(turn)
         }
         |> PremiseCheck.state()

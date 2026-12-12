@@ -16,7 +16,7 @@ defmodule TalesForge.Game.TurnApply do
       that item, and the seller is the person here who has it in stock.
     * `deferred_move/3` — a talk that sets out for a place the world does
       not have keeps the character here. Moves themselves are settled by
-      the intent step (`TalesForge.World.Locations.Destination`).
+      the intent step (`TalesForge.World.destination/3`).
 
   The rules that tell a person's words from a place's take the scene as
   `{world, cast}`: the world state and the session's GM characters
@@ -380,7 +380,7 @@ defmodule TalesForge.Game.TurnApply do
   for a place that the world does not have ("I ask Marta about the old mill
   and say I'm heading out there now"). The handler stays (the character
   still talks), and it gets the reason in the words of a refused move
-  ("There's no old mill you know of.", `TalesForge.World.Locations.NoMove`) and a
+  ("There's no old mill you know of.", `TalesForge.World.no_move/2`) and a
   note: the character stays here, and the GM narrates no walk. A refused move
   (`"no_action"`) has its note already. Other handlers do not change.
 

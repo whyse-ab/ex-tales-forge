@@ -1,7 +1,7 @@
 defmodule TalesForge.Game.Turn.Place do
   @moduledoc """
   The turn stage after the mechanics: every character in the turn's world
-  gets its grid position (`TalesForge.World.Locations.Positions.settle/3`), so a new
+  gets its grid position (`TalesForge.World.settle_position/3`), so a new
   session starts on the main door, facing in, and the position persists across
   turns. Then the player character walks inside the room when the intent asks
   for it (`TalesForge.Game.Turn.Walk`), and the note for a move to no known
@@ -12,8 +12,7 @@ defmodule TalesForge.Game.Turn.Place do
   alias TalesForge.Characters.GameCharacter
   alias TalesForge.Game.Context
   alias TalesForge.Game.Turn
-  alias TalesForge.World.Locations.Pack
-  alias TalesForge.World.Locations.Positions
+  alias TalesForge.World
 
   @doc "Settles the positions on `outcome.board.world`."
   @spec settle(Turn.t()) :: Turn.t()
@@ -21,8 +20,8 @@ defmodule TalesForge.Game.Turn.Place do
 
   defp on_grid(%Turn{outcome: %{board: board} = outcome} = turn) do
     world = board.world
-    grids = world |> Context.adventure_id() |> Pack.grids()
-    settled = Enum.reduce(placed(world, board), world, &Positions.settle(&2, grids, &1))
+    grids = world |> Context.adventure_id() |> World.grids()
+    settled = Enum.reduce(placed(world, board), world, &World.settle_position(&2, grids, &1))
     Turn.Walk.walk(%{turn | outcome: %{outcome | board: %{board | world: settled}}})
   end
 

@@ -27,7 +27,6 @@ defmodule TalesForge.Game.Turn.Mechanics do
   alias TalesForge.Game.TurnApply
   alias TalesForge.Game.TurnRules
   alias TalesForge.World, as: WorldAgents
-  alias TalesForge.World.Prices
 
   @doc "Writes `outcome`."
   @spec apply(Turn.t()) :: Turn.t()
@@ -248,7 +247,7 @@ defmodule TalesForge.Game.Turn.Mechanics do
   # TURN_APPLY_OUTCOMES=on: a purchase of a service is a payment, a payment
   # gets its amount, and a talk that sets out for an unknown place keeps the
   # character here (TalesForge.Game.TurnApply). Moves are settled by the intent
-  # step (TalesForge.World.Locations.Destination).
+  # step (TalesForge.World.destination/3).
   # Takes the {handler, action} pair of premise_block/3. Returns {action, handler}.
   defp apply_outcomes({handler, played}, _scene, false), do: {played, handler}
 
@@ -314,7 +313,7 @@ defmodule TalesForge.Game.Turn.Mechanics do
   defp prices(turn, agents, board) do
     Steps.time(:prices, fn ->
       {world, lines} =
-        Prices.resolve(agents, board.world, %Prices.Turn{
+        WorldAgents.prices(agents, board.world, %{
           world_before: turn.session.world_state,
           raw_action: turn.raw_action,
           player_action: turn.intent

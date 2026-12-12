@@ -25,7 +25,7 @@ defmodule TalesForge.Game.PremiseCheck do
   The rules are conservative, because a false alarm puts a wrong note in front
   of the GM:
 
-    * only gear nouns count as items (`item_nouns/0`), so "my hand" or "my
+    * only gear nouns count as items (`@item_nouns`), so "my hand" or "my
       mug" never match; an item counts as owned when any carried item shares
       its noun ("my old sword" with a "rusty sword" carried is fine);
     * a plain weapon of a fighting skill the character has ("my bow" for a
@@ -163,10 +163,6 @@ defmodule TalesForge.Game.PremiseCheck do
 
   @numbers @number_words |> Map.keys() |> Enum.sort_by(&(-byte_size(&1))) |> Enum.join("|")
 
-  @doc "The gear nouns that count as items in a claim."
-  @spec item_nouns() :: [String.t()]
-  def item_nouns, do: @item_nouns
-
   @doc """
   The claims about the character's own state in `text`, in order.
 
@@ -210,7 +206,7 @@ defmodule TalesForge.Game.PremiseCheck do
   @doc """
   The state to check claims against, from the session's `world_state` before
   and after this turn's rules (`world_before`, `world_after`), the session's
-  fronts (`TalesForge.World.Fronts.sim_fronts/1`) and the fights the character has
+  fronts (`TalesForge.World.sim_fronts/1`) and the fights the character has
   won this session (`combat_win?/1` over the session's turns): either each won
   fight's player text and narration, which lets a kill claim be checked
   against what was fought, or just their number.

@@ -20,7 +20,7 @@ defmodule TalesForge.Playtest.JevScorer do
   alias TalesForge.AI.Calls
   alias TalesForge.Config
   alias TalesForge.Playtest.{AffectLevels, JevScoring, Personas, Reports}
-  alias TalesForge.World.Scenes
+  alias TalesForge.World
 
   @model "jev-1.13.0"
   @scoreable ~w(finished stopped)
@@ -86,7 +86,7 @@ defmodule TalesForge.Playtest.JevScorer do
 
   @doc false
   def build_state(run) do
-    opening = Scenes.opening(run.game_session_id)
+    opening = World.opening_scene(run.game_session_id)
     turns = Reports.turn_records(run.game_session_id)
 
     opening_block =
