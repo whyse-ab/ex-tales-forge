@@ -1,10 +1,10 @@
 defmodule TalesForge.Schemas.PlaytestRun do
   @moduledoc """
-  One persona bot run (`TalesForge.Ops.Playtest.Runner`). Its session is a bot session.
+  One persona bot run (`TalesForge.Ops.Playtest.start/3`). Its session is a bot session.
 
   `build` is the app version and Fly image id; `git_sha` is the release's git
   commit and `flags` the switches, variant and models in force when the run
-  started (`TalesForge.Ops.Playtest.RunMeta`).
+  started (`TalesForge.Ops.Playtest`).
 
   `game_ms` is the game's time (action submitted to turn done, plus scene waits);
   the persona_* totals are the bot's own calls, kept apart from the game's cost.

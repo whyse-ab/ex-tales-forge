@@ -1,6 +1,19 @@
 defmodule TalesForge.Ops.Admin do
   @moduledoc """
   Admin context for sessions, their NPCs, turns, and NPC definition files.
+
+  This is the public module of the Admin sub-area of Ops (decision 0012).
+  Other areas call this module, not the Admin internals. The turn view and
+  turn diff functions at the end delegate at run time to
+  `TalesForge.Ops.Admin.TurnView`, `TalesForge.Ops.Admin.TurnDiff` and
+  `TalesForge.Ops.Admin.TurnDiff.Hunks`.
+
+  Types: the data that callers get back or pattern-match on.
+
+    * `t:TalesForge.Ops.Admin.TurnView.t/0`: one stored turn, as the admin
+      turn page shows it (`turn_view/2`).
+    * `t:TalesForge.Ops.Admin.TurnDiff.t/0`: the line diff of one section
+      (`turn_diff/2`).
   """
 
   import Ecto.Query
@@ -8,6 +21,8 @@ defmodule TalesForge.Ops.Admin do
   require Logger
 
   alias TalesForge.Characters
+  alias TalesForge.Ops.Admin.{TurnDiff, TurnView}
+  alias TalesForge.Ops.Admin.TurnDiff.Hunks
   alias TalesForge.Repo
   alias TalesForge.Schemas.{GameSession, Scene, Turn}
 
@@ -215,6 +230,24 @@ defmodule TalesForge.Ops.Admin do
     world_state = session.world_state || %{}
     get_in(world_state, ["character", "name"]) || "—"
   end
+
+  # Turn view and turn diff
+
+  @doc "One stored turn of a session, or nil (`TalesForge.Ops.Admin.TurnView.load/2`)."
+  @spec turn_view(GameSession.t(), pos_integer()) :: TurnView.t() | nil
+  defdelegate turn_view(session, number), to: TurnView, as: :load
+
+  @doc "The number of the last turn of a session (`TalesForge.Ops.Admin.TurnView.last_number/1`)."
+  @spec last_turn_number(GameSession.t()) :: non_neg_integer()
+  defdelegate last_turn_number(session), to: TurnView, as: :last_number
+
+  @doc "The line diff of two section texts (`TalesForge.Ops.Admin.TurnDiff.compare/2`)."
+  @spec turn_diff(String.t() | nil | :no_turn, String.t() | nil) :: TurnDiff.t()
+  defdelegate turn_diff(previous, current), to: TurnDiff, as: :compare
+
+  @doc "The hunks of diff lines, or `:unchanged` (`TalesForge.Ops.Admin.TurnDiff.Hunks.build/1`)."
+  @spec diff_hunks([TurnDiff.line()]) :: [Hunks.chunk()] | :unchanged
+  defdelegate diff_hunks(lines), to: Hunks, as: :build
 end
 
 defmodule TalesForge.Ops.Admin.TurnView do

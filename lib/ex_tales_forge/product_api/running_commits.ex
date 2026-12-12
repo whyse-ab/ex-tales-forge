@@ -4,7 +4,7 @@ defmodule TalesForge.ProductApi.RunningCommits do
   shows it as "on playtest" / "on prod" in the live PR feed.
 
   - This app: its own `GIT_SHA` (baked into the image by the deploy workflows,
-    `TalesForge.Ops.Playtest.RunMeta.git_sha/0`).
+    `TalesForge.Ops.git_sha/0`).
   - The other app (both apps when local): its `GET /internal/version`
     (`TalesForgeWeb.VersionPeerController`), at the base URL from
     `TalesForge.AppRole.base_url/1`, with the shared `COSTS_PEER_TOKEN` as the
@@ -14,7 +14,7 @@ defmodule TalesForge.ProductApi.RunningCommits do
   """
 
   alias TalesForge.AppRole
-  alias TalesForge.Ops.Playtest.RunMeta
+  alias TalesForge.Ops
 
   @path "/internal/version"
   @timeout_ms 2_000
@@ -29,7 +29,7 @@ defmodule TalesForge.ProductApi.RunningCommits do
     %{production: sha(:production, role), playtest: sha(:playtest, role)}
   end
 
-  defp sha(app, app), do: RunMeta.git_sha()
+  defp sha(app, app), do: Ops.git_sha()
   defp sha(app, _role), do: fetch(app)
 
   @doc "The commit `app` reports at its `#{@path}`, or nil."
