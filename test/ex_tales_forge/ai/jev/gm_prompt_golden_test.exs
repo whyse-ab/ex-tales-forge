@@ -17,7 +17,7 @@ defmodule TalesForge.AI.Jev.GmPromptGoldenTest do
 
   alias TalesForge.GameSessions
 
-  @dir Path.expand("../../fixtures/prompts/gm_turn", __DIR__)
+  @dir Path.expand("../../../fixtures/prompts/gm_turn", __DIR__)
   @text "I ask the innkeeper about the road north"
 
   setup do
