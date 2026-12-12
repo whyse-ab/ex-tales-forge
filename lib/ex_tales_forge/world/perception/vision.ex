@@ -1,7 +1,8 @@
-defmodule TalesForge.Game.Perception do
+defmodule TalesForge.World.Perception.Vision do
   @moduledoc """
-  What the table GM and scene prompts may see. Single implementation
-  for Context and SceneProcessor.
+  Vision, one sense of `TalesForge.World.Perception`: what the table GM and
+  scene prompts may see. Single implementation for Context and
+  SceneProcessor.
   """
   alias TalesForge.Characters.Rows
 

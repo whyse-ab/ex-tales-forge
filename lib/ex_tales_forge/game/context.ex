@@ -23,13 +23,13 @@ defmodule TalesForge.Game.Context do
   alias TalesForge.Game.Cast
   alias TalesForge.Game.Gestures
   alias TalesForge.Game.Mechanics
-  alias TalesForge.Game.Perception
   alias TalesForge.Game.Schemas.MechanicalResolution
   alias TalesForge.Game.Turn.NarratedArrival
   alias TalesForge.Game.World
   alias TalesForge.Repo
   alias TalesForge.Scenes
   alias TalesForge.Schemas.{GameSession, Scene, Turn}
+  alias TalesForge.World.Perception
 
   @doc ~s(The session's adventure id; `"crossroads_ledger"` when the world state has none.)
   @spec adventure_id(map() | nil) :: String.t()

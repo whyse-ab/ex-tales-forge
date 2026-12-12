@@ -682,7 +682,7 @@ If output contains a new `front_id` → drop. If a `hire` step is legal, extras 
 
 ### Perception filter (what the table GM is allowed to see)
 
-Single module `TalesForge.Game.Perception`. **Context and SceneProcessor both call this — no second implementation.** If we write it twice we will leak.
+Single module `TalesForge.World.Perception`. **Context and SceneProcessor both call this — no second implementation.** If we write it twice we will leak.
 
 ```elixir
 # Session entry used by Assemble.format_gm_prompt/1 and SceneProcessor.generate_scene/2.
@@ -885,11 +885,11 @@ Both stay inside `TalesForge.LLM`. No ad-hoc `Req.post` in workers. One client.
 TalesForge.Game.Events.from_turn(player_action, handler, mechanical, world_before, world_after)
   :: [event()]
 
-# lib/ex_tales_forge/game/perception.ex
-TalesForge.Game.Perception.visible_world(session) :: map()
-TalesForge.Game.Perception.visible_world(world_state, fronts, events) :: map()
-TalesForge.Game.Perception.scrub_situation_lines(world_state, hidden_events) :: world_state()
-TalesForge.Game.Perception.npc_prompt_view(npc_instance) :: map()  # allow-list
+# lib/ex_tales_forge/world/perception.ex
+TalesForge.World.Perception.visible_world(session) :: map()
+TalesForge.World.Perception.visible_world(world_state, fronts, events) :: map()
+TalesForge.World.Perception.scrub_situation_lines(world_state, hidden_events) :: world_state()
+TalesForge.World.Perception.npc_prompt_view(npc_instance) :: map()  # allow-list
 
 # lib/ex_tales_forge/game/fronts.ex          # pack parse/validate (pure)
 # lib/ex_tales_forge/game/fronts/rules.ex    # match events → moves (pure)
@@ -1506,11 +1506,11 @@ Each PR is independently reviewable and mergeable on a feature branch. The trace
   - `lib/ex_tales_forge/game/fronts/moves.ex` — `raise_alert` **writes** `public_facts`; `hire_extra` coin==0 unit-tested only
   - `lib/ex_tales_forge/game/world_sim.ex` — pure `tick/1`
   - `lib/ex_tales_forge/fronts.ex` — `persist_tick/2`
-  - `lib/ex_tales_forge/game/perception.ex` — **minimal:** `public_facts` filtered by location; hide `player_aware: false`; NPC **allow-list**; `scrub_situation_lines`
+  - `lib/ex_tales_forge/world/perception/vision.ex` — **minimal:** `public_facts` filtered by location; hide `player_aware: false`; NPC **allow-list**; `scrub_situation_lines`
   - `lib/ex_tales_forge/game/turn_processor.ex` — capture `world_before`; Events → tick → **one Multi** (session, turn, events, fronts) → then sync/signals/broadcast
   - `lib/ex_tales_forge/game/context.ex` / `npc.ex` — Perceived world + allow-list (no full `runtime_state`)
   - `test/ex_tales_forge/game/world_sim_tracer_test.exs` — proofs 1–2 against **persisted** session at `orc_approach` and `orc_nest` via `format_gm_prompt` **and** `build_scene_user`
-  - `test/ex_tales_forge/game/perception_test.exs` — Crossroads Marta focus+stock fixture; no `initiative_emitted`; no chronicler telemetry
+  - `test/ex_tales_forge/world/perception/vision_test.exs` — Crossroads Marta focus+stock fixture; no `initiative_emitted`; no chronicler telemetry
 - **Depends on:** PR-2 (materialized pack + tables)
 - **Changes:** Rules-only sim. No chronicler, no SessionSupervisor, no extras spawn, no dice-order change, **no prompt-file rewrites** (`gm_system.txt` stays PR-4). Playable: IEx/test `create_session(%{name: "Tin Valley", adventure_id: "tin_valley"})` then travel the pack graph.  
   **Merge bar:** tests fail if the player is told about missed scouts on the **approach scene/prompt**, or if the nest scene is unprepared after a miss.

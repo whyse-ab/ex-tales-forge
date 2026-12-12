@@ -1,8 +1,8 @@
-defmodule TalesForge.Social.HearingTest do
+defmodule TalesForge.World.Perception.HearingTest do
   use ExUnit.Case, async: true
 
   alias TalesForge.Characters.GameCharacter
-  alias TalesForge.Social.{Clarity, Hearing, Listener, Utterance}
+  alias TalesForge.World.Perception.{Clarity, Hearing, Listener, Utterance}
 
   doctest Hearing
 

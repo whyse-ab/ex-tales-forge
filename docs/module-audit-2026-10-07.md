@@ -91,7 +91,7 @@ LOC is total lines (`wc -l`) in `lib/**/*.ex`. Modules nested in one file (e.g. 
 | `TalesForge.Game.Mechanics` | `lib/ex_tales_forge/game/mechanics.ex` | 398 | called by game/action_handler, game/context, game/events, game/intent +4 more |
 | `TalesForge.Game.NpcReactions` | `lib/ex_tales_forge/game/npc_reactions.ex` | 379 | **flag-gated** Flag `NPC_REACTIONS` (or `WORLD_AGENTS`): on in playtest, off in prod. Called by TurnProcessor/Context. |
 | `TalesForge.Game.Pack` | `lib/ex_tales_forge/game/pack.ex` | 363 | called by fronts, game_sessions, npc |
-| `TalesForge.Game.Perception` | `lib/ex_tales_forge/game/perception.ex` | 126 | called by game/context, game/turn_processor |
+| `TalesForge.World.Perception.Vision` | `lib/ex_tales_forge/world/perception/vision.ex` | 126 | called by game/context, game/turn_processor |
 | `TalesForge.Game.Prompts` | `lib/ex_tales_forge/game/prompts.ex` | 152 | called by game/context, game/intent, game/scene_processor, game/turn_processor |
 | `TalesForge.Game.SceneProcessor` | `lib/ex_tales_forge/game/scene_processor.ex` | 173 | GM pipeline: scene narration (ProcessScene worker, runner) |
 | `TalesForge.Game.Schemas` | `lib/ex_tales_forge/game/schemas.ex` | 30 | Shared types for the schema structs below |
