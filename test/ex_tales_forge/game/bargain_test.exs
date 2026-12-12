@@ -87,4 +87,29 @@ defmodule TalesForge.Game.BargainTest do
     assert copper(board) == Inventory.coin_total_copper(session.world_state["character"]["coins"])
     assert %Person{} = Rows.get(session.id, "innkeep")
   end
+
+  # Issue 856: the haggle starts at the asking price for the buyer. Board
+  # gives the buyer by the same key as Inventory (the slug of the sheet). A
+  # change of the fact alone moves the start price. A failed haggle pays the
+  # start price.
+  test "a change of the fact alone moves the haggle start price", %{session: session} do
+    put_stock(session.id, [
+      %{"id" => "rope", "name" => "Rope", "price_copper" => 25, "quantity" => 3}
+    ])
+
+    before = Inventory.coin_total_copper(session.world_state["character"]["coins"])
+
+    haggle = fn ->
+      buy(session, "I buy the rope, but I haggle",
+        catalogue_v2: true,
+        haggle_rolls: %{"persuasion" => 60}
+      )
+    end
+
+    assert before - copper(haggle.()) == 25
+
+    {:ok, _} = Relationships.put(session.id, "innkeep", 0.5)
+
+    assert before - copper(haggle.()) == 23
+  end
 end
