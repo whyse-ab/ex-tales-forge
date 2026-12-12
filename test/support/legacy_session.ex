@@ -29,7 +29,7 @@ defmodule TalesForge.LegacySession do
       |> Repo.insert()
 
     :ok = Characters.Seeding.seed_session(session)
-    :ok = TalesForge.Fronts.seed_session(session)
+    :ok = TalesForge.World.Fronts.seed_session(session)
     {:ok, session} = Characters.Roster.refresh_session_world_state(session)
     :ok = Characters.Store.seed_session(session, %{})
     {:ok, _} = GameSessions.ensure_scene(session)

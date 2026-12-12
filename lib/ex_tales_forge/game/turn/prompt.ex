@@ -14,7 +14,7 @@ defmodule TalesForge.Game.Turn.Prompt do
   alias TalesForge.Game.Schemas.PlayerAction
   alias TalesForge.Game.Turn
   alias TalesForge.Game.Turn.NarratedArrival
-  alias TalesForge.Locations
+  alias TalesForge.World.Locations
 
   @doc "Writes `prompt`."
   @spec build(Turn.t()) :: Turn.t()

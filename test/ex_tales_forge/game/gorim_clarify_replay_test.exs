@@ -196,7 +196,7 @@ defmodule TalesForge.Game.GorimClarifyReplayTest do
   defp front_clocks(session_id) do
     clock = fn front_id, name ->
       session_id
-      |> TalesForge.Fronts.get_instance(front_id)
+      |> TalesForge.World.Fronts.get_instance(front_id)
       |> get_in([Access.key(:runtime_state), "clocks", name, "value"])
     end
 

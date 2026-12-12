@@ -3,7 +3,6 @@ defmodule TalesForge.Game.PeopleAgencyTest do
   alias TalesForge.Characters.Rows
 
   alias TalesForge.AI.Prompt.Assemble
-  alias TalesForge.Fronts
   alias TalesForge.Game.ActionHandler
   alias TalesForge.Game.Context
   alias TalesForge.Game.Events
@@ -16,6 +15,7 @@ defmodule TalesForge.Game.PeopleAgencyTest do
   alias TalesForge.GameSessions
   alias TalesForge.Repo
   alias TalesForge.Schemas.SessionEvent
+  alias TalesForge.World.Fronts
 
   @hiring "The Miners Guild is hiring steel in the square — retainers with new spears, paid in advance."
   @blades "Osric Vane's hired blades watch the square — his own steel, not Guild retainers."

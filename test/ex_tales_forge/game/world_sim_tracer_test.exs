@@ -2,7 +2,6 @@ defmodule TalesForge.Game.WorldSimTracerTest do
   use TalesForge.DataCase, async: false
 
   alias TalesForge.AI.Prompt.Assemble
-  alias TalesForge.Fronts
   alias TalesForge.Game.ActionHandler
   alias TalesForge.Game.Context
   alias TalesForge.Game.Fronts.{Move, Moves}
@@ -15,6 +14,7 @@ defmodule TalesForge.Game.WorldSimTracerTest do
   alias TalesForge.GameSessions
   alias TalesForge.Repo
   alias TalesForge.Schemas.{FrontInstance, SessionEvent}
+  alias TalesForge.World.Fronts
 
   @arms "The camp is standing to arms — sentries doubled, fires banked, blades out."
   @hiring "The Miners Guild is hiring steel in the square — retainers with new spears, paid in advance."

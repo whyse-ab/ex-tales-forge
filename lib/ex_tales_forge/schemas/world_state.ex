@@ -22,13 +22,13 @@ defmodule TalesForge.Schemas.WorldState do
   10f PR 4 may still hold `"npc_state"` and `"npc_moods"`: `load/1` drops
   them, so nothing reads them, and `dump/1` never writes them.
 
-  `"positions"` (`TalesForge.Locations.Positions.Json`) is parsed here into
+  `"positions"` (`TalesForge.World.Locations.Positions.Json`) is parsed here into
   `%Position{}` structs on load and written back as JSON on dump.
   """
 
   use Ecto.Type
 
-  alias TalesForge.Locations.Positions.Json
+  alias TalesForge.World.Locations.Positions.Json
 
   @retired ~w(npc_state npc_moods)
 

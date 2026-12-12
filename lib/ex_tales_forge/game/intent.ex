@@ -32,9 +32,9 @@ defmodule TalesForge.Game.Intent do
   alias TalesForge.Game.Schemas.{IntentExtraction, PlayerAction, SingleAction}
   alias TalesForge.Game.WalkThenTrade
   alias TalesForge.Game.WorldClock
-  alias TalesForge.Locations.Destination
-  alias TalesForge.Locations.Exits
-  alias TalesForge.Locations.NoMove
+  alias TalesForge.World.Locations.Destination
+  alias TalesForge.World.Locations.Exits
+  alias TalesForge.World.Locations.NoMove
 
   @no_skill_types ~w(move wait train pickup drop buy sell trade spend)a
   # Scene-change fix, 2026-10-07: more ways to say "I go
@@ -202,7 +202,7 @@ defmodule TalesForge.Game.Intent do
   # A move target in any form becomes a location id;
   # a target that is no reachable place stops being a move (the character
   # stays, and the GM is told so by the scene block).
-  # The words win over the reading's guess (`TalesForge.Locations.Destination`):
+  # The words win over the reading's guess (`TalesForge.World.Locations.Destination`):
   # a place they name, routed from here; a spot of the room; or a phrase for
   # nothing known, which gives no move.
   defp normalize_move(%SingleAction{action_type: :move} = action, context) do
@@ -273,8 +273,8 @@ defmodule TalesForge.Game.Intent do
 
   # A move to no place stops being a move; with a grid (`"spots"`)
   # it leaves through the door or walks in the room
-  # (`TalesForge.Locations.Exits.no_place/2`); without, the GM is told there is no
-  # such place (`TalesForge.Locations.NoMove.place/2`).
+  # (`TalesForge.World.Locations.Exits.no_place/2`); without, the GM is told there is no
+  # such place (`TalesForge.World.Locations.NoMove.place/2`).
   defp not_a_place(action, %{"spots" => _spots} = context), do: Exits.no_place(action, context)
 
   defp not_a_place(action, context), do: NoMove.place(action, movement_world(context))

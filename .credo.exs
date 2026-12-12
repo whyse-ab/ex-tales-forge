@@ -132,6 +132,13 @@
                  "lib/ex_tales_forge/npc/rows.ex",
                  "lib/ex_tales_forge/npc/memories.ex",
                  "lib/ex_tales_forge/admin.ex"
+               ],
+               # Moved into world/ by issue 871 without specs yet (not backfilled
+               # before the move): Fronts, Canon.Decision and the Position encoder.
+               excluded: [
+                 "lib/ex_tales_forge/world/fronts.ex",
+                 "lib/ex_tales_forge/world/canon/ruling.ex",
+                 "lib/ex_tales_forge/world/locations/positions.ex"
                ]
              }
            ]}

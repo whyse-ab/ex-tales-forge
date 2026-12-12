@@ -4,13 +4,13 @@ defmodule TalesForge.Game.PackTest do
   alias TalesForge.Characters.Rows
 
   alias TalesForge.Characters.Roster
-  alias TalesForge.Fronts
   alias TalesForge.Game.Fronts, as: FrontDefs
   alias TalesForge.Game.Pack
   alias TalesForge.Game.World
   alias TalesForge.GameSessions
   alias TalesForge.Repo
   alias TalesForge.Schemas.FrontInstance
+  alias TalesForge.World.Fronts
 
   defp create_tin_valley_session do
     GameSessions.create_session(%{name: "Tin Valley", adventure_id: "tin_valley"})

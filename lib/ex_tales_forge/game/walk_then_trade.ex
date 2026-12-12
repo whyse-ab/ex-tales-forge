@@ -10,7 +10,7 @@ defmodule TalesForge.Game.WalkThenTrade do
 
   alias TalesForge.Game.{Movement, Travel}
   alias TalesForge.Game.Schemas.SingleAction
-  alias TalesForge.Locations.Destination
+  alias TalesForge.World.Locations.Destination
 
   @doc """
   A trade `action` with `"move_to"` when the words (`"overall_intent"` of the intent

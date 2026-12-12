@@ -1,12 +1,12 @@
-defmodule TalesForge.Canon.ClassifierStub do
+defmodule TalesForge.World.Canon.ClassifierStub do
   @moduledoc """
-  Test adapter of `TalesForge.Canon.Classifier`. It sends
+  Test adapter of `TalesForge.World.Canon.Classifier`. It sends
   `{:canon_classify, items}` to the pid in the `:canon_stub_pid` app env and
   returns the reply in `:canon_stub_reply`: a function of the items, or
   `{:error, reason}`. The default gives every item the label `"other"`.
   """
 
-  @behaviour TalesForge.Canon.Classifier.Adapter
+  @behaviour TalesForge.World.Canon.Classifier.Adapter
 
   @impl true
   def classify(items, _session_id) do

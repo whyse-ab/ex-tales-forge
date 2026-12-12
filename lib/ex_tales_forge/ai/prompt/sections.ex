@@ -523,7 +523,7 @@ end
 defmodule TalesForge.AI.Prompt.Sections.Surroundings do
   @moduledoc """
   What the character sees around it, from the location grid
-  (`data[:surroundings]`, `TalesForge.Locations.Prompt`).
+  (`data[:surroundings]`, `TalesForge.World.Locations.Prompt`).
 
       iex> TalesForge.AI.Prompt.Sections.Surroundings.text(nil)
       nil

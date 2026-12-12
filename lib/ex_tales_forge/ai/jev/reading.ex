@@ -90,7 +90,7 @@ defmodule TalesForge.AI.Jev.Reading do
   alias TalesForge.Game.Schemas.{IntentExtraction, SingleAction}
   alias TalesForge.Game.SelfCheck
   alias TalesForge.Game.WorldClock
-  alias TalesForge.Locations.Named
+  alias TalesForge.World.Locations.Named
 
   @action_chars 600
   @max_candidates 48
@@ -430,7 +430,7 @@ defmodule TalesForge.AI.Jev.Reading do
   end
 
   # The things in the room the character can walk to
-  # (`TalesForge.Locations.Spots`), as move targets.
+  # (`TalesForge.World.Locations.Spots`), as move targets.
   defp spot_candidates(context) do
     for spot <- Map.get(context, "spots", []),
         do: %{kind: :spot, id: spot, text: "#{spot} (in this room, walk there)"}

@@ -9,12 +9,12 @@ defmodule TalesForge.Game.TinjacksTest do
   use TalesForge.DataCase, async: false
   alias TalesForge.Characters.Rows
 
-  alias TalesForge.Fronts
   alias TalesForge.Game.{Events, Pack, WorldSim}
   alias TalesForge.Game.Schemas.{MechanicalResolution, PlayerAction, SingleAction}
   alias TalesForge.GameSessions
   alias TalesForge.Repo
   alias TalesForge.Schemas.SessionEvent
+  alias TalesForge.World.Fronts
 
   import Ecto.Query
   import TalesForge.PlaytestHelpers, only: [stub_llm: 1]

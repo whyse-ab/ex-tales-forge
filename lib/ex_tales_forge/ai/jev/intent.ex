@@ -138,7 +138,7 @@ defmodule TalesForge.AI.Jev.Intent do
   alias TalesForge.Characters.GameCharacter
   alias TalesForge.Game.{PlayerQuote, Rest}
   alias TalesForge.Game.Schemas.{PlayerAction, SingleAction}
-  alias TalesForge.Locations.Named
+  alias TalesForge.World.Locations.Named
 
   @model "jev-1.13.0"
   # Headroom over the receive timeout for the hard deadline in post_within/3.
