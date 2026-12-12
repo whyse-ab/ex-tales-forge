@@ -12,8 +12,8 @@ defmodule TalesForgeWeb.CreationUnsavedTest do
 
   import Phoenix.LiveViewTest
 
-  alias TalesForge.CharacterCreation.Parts
-  alias TalesForge.CharacterDrafts
+  alias TalesForge.Characters.Creation.Parts
+  alias TalesForge.Characters.Drafts
   alias TalesForge.CreationGmStub
   alias TalesForge.Repo
   alias TalesForge.RivalWriter
@@ -37,7 +37,7 @@ defmodule TalesForgeWeb.CreationUnsavedTest do
     do: view |> form("#creation-form", %{"line" => text}) |> render_submit()
 
   defp stored(id) do
-    {:ok, draft} = CharacterDrafts.fetch("tf-tester", id, "tin_valley")
+    {:ok, draft} = Drafts.fetch("tf-tester", id, "tin_valley")
     draft
   end
 
@@ -146,7 +146,7 @@ defmodule TalesForgeWeb.CreationUnsavedTest do
 
     bumps = RivalWriter.start(:test)
     # Another window reads the row (and the rival saves it after every read).
-    {:ok, _draft} = CharacterDrafts.fetch("tf-tester", id, "tin_valley")
+    {:ok, _draft} = Drafts.fetch("tf-tester", id, "tin_valley")
 
     # Begin asks the (stub) fill first, in a task: wait for it before the next click.
     for _ <- 1..2 do
@@ -158,7 +158,7 @@ defmodule TalesForgeWeb.CreationUnsavedTest do
     RivalWriter.stop(:test)
     assert RivalWriter.bumps(bumps) >= 3
     assert Repo.aggregate(GameSession, :count) == 0
-    assert {:ok, _row} = CharacterDrafts.fetch("tf-tester", id, "tin_valley")
+    assert {:ok, _row} = Drafts.fetch("tf-tester", id, "tin_valley")
     assert render(view) =~ ~r/the tale has not begun|the page shows the latest/
 
     # The page last read the row before the rival's final save; that Begin
@@ -169,6 +169,6 @@ defmodule TalesForgeWeb.CreationUnsavedTest do
     view |> element("#creation-begin") |> render_click()
     assert "/play/" <> _ = elem(await_play(view), 0)
     assert Repo.aggregate(GameSession, :count) == 1
-    assert CharacterDrafts.fetch("tf-tester", id, "tin_valley") == :error
+    assert Drafts.fetch("tf-tester", id, "tin_valley") == :error
   end
 end

@@ -3,7 +3,7 @@ defmodule TalesForge.GameCharacter.PackRules do
   How a pack's `character_defaults.json` extends the base character rules:
   new labels only, more concern focuses, `class_defaults`, the default
   past occupation of a class (one it adds, or a base class it overrides), and
-  `starting_kit` (`TalesForge.CharacterCreation.Kit.with_pack!/2`).
+  `starting_kit` (`TalesForge.Characters.Creation.Kit.with_pack!/2`).
   """
 
   @tables ~w(seniority races classes standings occupations)

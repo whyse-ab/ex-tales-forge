@@ -1,7 +1,7 @@
 defmodule TalesForge.Playtest.PersonaCharactersTest do
   use ExUnit.Case, async: true
 
-  alias TalesForge.CharacterCreation
+  alias TalesForge.Characters.Creation
   alias TalesForge.Playtest.{PersonaCharacters, Personas}
 
   doctest PersonaCharacters
@@ -27,7 +27,7 @@ defmodule TalesForge.Playtest.PersonaCharactersTest do
     {:ok, first} = PersonaCharacters.build("paul", "tin_valley")
     {:ok, again} = PersonaCharacters.build("paul", "tin_valley")
     assert first == again
-    assert first["id"] == CharacterCreation.slug("Corvin Ashdown")
+    assert first["id"] == Creation.slug("Corvin Ashdown")
   end
 
   test "the picks follow the personas" do

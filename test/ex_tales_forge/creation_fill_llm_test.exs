@@ -8,10 +8,10 @@ defmodule TalesForge.CreationFillLLMTest do
   import ExUnit.CaptureLog
 
   alias TalesForge.AI.Calls
-  alias TalesForge.CharacterCreation, as: CC
-  alias TalesForge.CharacterCreation.{Conversation, Draft, Fill}
-  alias TalesForge.CharacterCreation.Fill.{LLMAdapter, Prompt}
-  alias TalesForge.CharacterCreation.Parts.Part
+  alias TalesForge.Characters.Creation, as: CC
+  alias TalesForge.Characters.Creation.{Conversation, Draft, Fill}
+  alias TalesForge.Characters.Creation.Fill.{LLMAdapter, Prompt}
+  alias TalesForge.Characters.Creation.Parts.Part
   alias TalesForge.Schemas.AICall
 
   setup do

@@ -4,7 +4,7 @@ defmodule TalesForgeWeb.CreationLive.Tweaks do
   `TalesForgeWeb.CreationLive`: the slider steps (`TalesForgeWeb.CreationLive.Sliding`:
   a − or + on a stat or an OCEAN scale, a key, a drag) and `tweak_discard`, which
   lets a parked tweak go. The draft keeps the net tweaks
-  (`TalesForge.CharacterCreation.Adjustments`), saved with it
+  (`TalesForge.Characters.Creation.Adjustments`), saved with it
   (`TalesForgeWeb.CreationLive.Keep.store/3`), so a reload and Begin keep them.
 
   Tweaks work while the GM is thinking: its answer keeps them
@@ -13,7 +13,7 @@ defmodule TalesForgeWeb.CreationLive.Tweaks do
   import Phoenix.Component, only: [assign: 3]
 
   alias Phoenix.LiveView.Socket
-  alias TalesForge.CharacterCreation.{Draft, Points, Tap, Tweaked}
+  alias TalesForge.Characters.Creation.{Draft, Points, Tap, Tweaked}
   alias TalesForgeWeb.CreationLive.{Change, Sliding}
 
   @doc "Handles `tweak_discard` and the slider events. Any other event leaves the socket as it is."

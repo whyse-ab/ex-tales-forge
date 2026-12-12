@@ -6,11 +6,11 @@ defmodule TalesForge.GameCharacter.ClassTest do
   """
   use ExUnit.Case, async: true
 
-  alias TalesForge.CharacterCreation, as: CC
-  alias TalesForge.CharacterCreation.{Begin, Conversation, Parts}
-  alias TalesForge.CharacterCreation.Parts.Part
-  alias TalesForge.CharacterCreation.Read.Aliases
-  alias TalesForge.CharacterDrafts.Term
+  alias TalesForge.Characters.Creation, as: CC
+  alias TalesForge.Characters.Creation.{Begin, Conversation, Parts}
+  alias TalesForge.Characters.Creation.Parts.Part
+  alias TalesForge.Characters.Creation.Read.Aliases
+  alias TalesForge.Characters.Drafts.Term
   alias TalesForge.Game.WorldCanon
   alias TalesForge.GameCharacter
   alias TalesForge.GameCharacter.Defaults

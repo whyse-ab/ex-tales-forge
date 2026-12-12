@@ -4,7 +4,7 @@ defmodule TalesForgeWeb.CreationPage do
   (docs/ui-suggestions/2026-12-03-character-creation-v2), in the skin of
   Slick's creation mock: one parchment page with nine parts in a fixed order,
   Name, Sex, People, Calling, Past, The sheet, Bearing (or How <name> carries
-  himself / herself), Look and Story (`TalesForge.CharacterCreation.Parts`),
+  himself / herself), Look and Story (`TalesForge.Characters.Creation.Parts`),
   then the checklist (`TalesForgeWeb.CreationChecklist`).
 
   Each part says whose it is: "✒ your words" (with the player's words when
@@ -23,7 +23,7 @@ defmodule TalesForgeWeb.CreationPage do
   """
   use TalesForgeWeb, :html
 
-  alias TalesForge.CharacterCreation.{Parts, Sex}
+  alias TalesForge.Characters.Creation.{Parts, Sex}
   alias TalesForgeWeb.CreationPage.{Part, Picks}
 
   alias TalesForgeWeb.{
@@ -36,7 +36,7 @@ defmodule TalesForgeWeb.CreationPage do
   attr :parts, :map, required: true
   attr :struck, :map, default: %{}, doc: "part key to the value struck through"
   attr :canon, :map, required: true, doc: "the adventure's `TalesForge.Game.WorldCanon`"
-  attr :talk, :map, required: true, doc: "the `TalesForge.CharacterCreation.Conversation`"
+  attr :talk, :map, required: true, doc: "the `TalesForge.Characters.Creation.Conversation`"
   attr :editing, :string, default: nil, doc: "the part being edited in place, or nil"
 
   attr :edit_text, :string,
@@ -45,7 +45,7 @@ defmodule TalesForgeWeb.CreationPage do
 
   attr :locked, :boolean, default: false, doc: "the tale is beginning"
   attr :sheet, :map, default: nil
-  attr :budget, :map, default: nil, doc: "`TalesForge.CharacterCreation.Derive.budget/2`"
+  attr :budget, :map, default: nil, doc: "`TalesForge.Characters.Creation.Derive.budget/2`"
   attr :parked, :list, default: [], doc: "the parked tweak steps (`Adjustments.parked()`)"
   attr :range, :any, default: {3, 18}
   attr :fill, :map, default: nil, doc: "the fill in flight, or nil"

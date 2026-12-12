@@ -1,7 +1,7 @@
 defmodule TalesForge.AI.Jev.Gate do
   @moduledoc """
   Whether a Jev call can be made right now, for both Jev callers
-  (`TalesForge.AI.Jev.Intent`, `TalesForge.CharacterCreation.Read.Jev`).
+  (`TalesForge.AI.Jev.Intent`, `TalesForge.Characters.Creation.Read.Jev`).
 
   `check/1` is `:ok`, or `{:error, :no_key}` (no `TYPESAFE_INTENT_API_KEY`) or
   `{:error, :circuit_open}` (`TalesForge.AI.Jev.Breaker` is open after a
@@ -134,7 +134,7 @@ end
 defmodule TalesForge.AI.Jev.Failure do
   @moduledoc """
   What a failed Jev call is and how loudly it is reported. The one place both
-  Jev callers (`TalesForge.AI.Jev.Intent`, `TalesForge.CharacterCreation.Read.Jev`)
+  Jev callers (`TalesForge.AI.Jev.Intent`, `TalesForge.Characters.Creation.Read.Jev`)
   turn an error into a type, an `ai_calls.meta`, a log line and the breaker.
   (It replaces `TalesForge.AI.Calls.JevError`, which only built the meta, and
   the two separate error handlers of the callers.)

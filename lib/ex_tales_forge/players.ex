@@ -15,7 +15,7 @@ defmodule TalesForge.Players do
 
   import Ecto.Query, only: [from: 2, order_by: 2]
 
-  alias TalesForge.CharacterDrafts.StoredDraft
+  alias TalesForge.Characters.Drafts.StoredDraft
   alias TalesForge.Players.{AdmitRule, Player, Profile}
   alias TalesForge.Repo
   alias TalesForge.Schemas.{AICall, GameCharacter, GameSession}

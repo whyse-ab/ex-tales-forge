@@ -102,8 +102,8 @@ defmodule TalesForge.PlayersTest do
   end
 
   describe "delete/1" do
-    alias TalesForge.CharacterDrafts
-    alias TalesForge.CharacterDrafts.StoredDraft
+    alias TalesForge.Characters.Drafts
+    alias TalesForge.Characters.Drafts.StoredDraft
     alias TalesForge.Schemas.{GameCharacter, GameSession, Turn}
 
     # A player with a session (turn, character, AI call, queued job) and a draft.
@@ -122,7 +122,7 @@ defmodule TalesForge.PlayersTest do
       spend!(session.id, 5)
 
       {:ok, draft_id} =
-        CharacterDrafts.create(player.id, TalesForge.CharacterCreation.new("tin_valley"))
+        Drafts.create(player.id, TalesForge.Characters.Creation.new("tin_valley"))
 
       Repo.insert!(%AICall{
         draft_id: draft_id,

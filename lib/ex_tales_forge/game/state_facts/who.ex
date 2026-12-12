@@ -7,7 +7,7 @@ defmodule TalesForge.Game.StateFacts.Who do
   no line (that cannot happen after Begin).
   """
 
-  alias TalesForge.CharacterCreation.Sex
+  alias TalesForge.Characters.Creation.Sex
 
   @doc """
   The fact line for a world-state character map, or `nil` when there is no name.

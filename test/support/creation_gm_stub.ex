@@ -1,6 +1,6 @@
 defmodule TalesForge.CreationGmStub do
   @moduledoc """
-  A scripted creation GM for tests (`TalesForge.CharacterCreation.Conversation.Adapter`).
+  A scripted creation GM for tests (`TalesForge.Characters.Creation.Conversation.Adapter`).
   The install function takes the replies in order (decoded maps or `{:error, reason}`)
   and makes the calling test the one that gets `{:creation_gm_request, request}` for
   each call. An empty script answers `{:error, :script_ended}`. A reply
@@ -8,7 +8,7 @@ defmodule TalesForge.CreationGmStub do
   `:release` at that pid, so the test can act while the GM thinks. Not
   async-safe.
   """
-  @behaviour TalesForge.CharacterCreation.Conversation.Adapter
+  @behaviour TalesForge.Characters.Creation.Conversation.Adapter
 
   import ExUnit.Callbacks, only: [on_exit: 1]
 

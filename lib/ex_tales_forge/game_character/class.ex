@@ -5,12 +5,12 @@ defmodule TalesForge.GameCharacter.Class do
 
   A stored character or draft keeps its old id until its next save. Each read
   edge calls `upgrade/1` (`TalesForge.GameCharacter.from_schema/1`,
-  `TalesForge.CharacterCreation.Parts.Stored.upgrade/1`,
-  `TalesForge.CharacterCreation.choose_class/2`), so the rules and the derive
+  `TalesForge.Characters.Creation.Parts.Stored.upgrade/1`,
+  `TalesForge.Characters.Creation.choose_class/2`), so the rules and the derive
   see only the new ids. There is no database rewrite.
 
   `words/0` gives the old names as words a player may still use for a class
-  (`TalesForge.CharacterCreation.Read.Aliases`).
+  (`TalesForge.Characters.Creation.Read.Aliases`).
   """
 
   @renamed %{"cleric" => "priest", "wizard" => "scholar", "druid" => "herbalist"}

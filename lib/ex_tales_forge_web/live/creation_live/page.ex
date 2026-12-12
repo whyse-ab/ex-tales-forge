@@ -11,9 +11,9 @@ defmodule TalesForgeWeb.CreationLive.Page do
   import Phoenix.Component, only: [assign: 3]
 
   alias Phoenix.LiveView.Socket
-  alias TalesForge.CharacterCreation, as: CC
-  alias TalesForge.CharacterCreation.Conversation
-  alias TalesForge.CharacterDrafts
+  alias TalesForge.Characters.Creation, as: CC
+  alias TalesForge.Characters.Creation.Conversation
+  alias TalesForge.Characters.Drafts
   alias TalesForge.Game.Adventures
   alias TalesForge.Game.Prologue
   alias TalesForge.Game.WorldCanon
@@ -37,14 +37,14 @@ defmodule TalesForgeWeb.CreationLive.Page do
   end
 
   defp load(owner, adventure, nil) do
-    resume = owner && CharacterDrafts.latest(owner, adventure)
+    resume = owner && Drafts.latest(owner, adventure)
     {:ok, nil, {CC.new(adventure), nil}, resume && elem(resume, 0)}
   end
 
   defp load(nil, _adventure, _draft_id), do: :error
 
   defp load(owner, adventure, draft_id) do
-    with {:ok, draft, at} <- CharacterDrafts.fetch_stamped(owner, draft_id, adventure),
+    with {:ok, draft, at} <- Drafts.fetch_stamped(owner, draft_id, adventure),
          do: {:ok, draft_id, {draft, at}, nil}
   end
 

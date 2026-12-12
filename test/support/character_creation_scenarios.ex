@@ -5,7 +5,7 @@ defmodule TalesForge.CharacterCreationScenarios do
   What the public functions return for them, `outputs/0`, is captured into
   `test/support/fixtures/cc_golden.exs`; the golden test compares against it.
   """
-  alias TalesForge.CharacterCreation, as: CC
+  alias TalesForge.Characters.Creation, as: CC
   alias TalesForge.GameCharacter.Defaults
 
   @adventure "tin_valley"

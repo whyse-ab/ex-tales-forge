@@ -62,7 +62,7 @@ defmodule TalesForge.GameSessions do
   and `:owner_player_id` (see `TalesForge.GameCharacter.Store.seed_session/2`).
 
   `:character` is a created player character in the shape of a pack character
-  file (`TalesForge.CharacterCreation.finalize/1`). It replaces the pack's
+  file (`TalesForge.Characters.Creation.finalize/1`). It replaces the pack's
   default character (Elara) in `world_state["character"]` and gives the
   `characters` row its levers. An invalid one returns
   `{:error, {:invalid_character, message}}` and creates nothing.

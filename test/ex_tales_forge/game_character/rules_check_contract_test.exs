@@ -1,7 +1,7 @@
 defmodule TalesForge.GameCharacter.RulesCheckContractTest do
   @moduledoc """
   Characterization tests: every rule the two rule validators apply today
-  (`Defaults` on the label tables, `CharacterCreation` on `creation.json`),
+  (`Defaults` on the label tables, `Characters.Creation` on `creation.json`),
   each with its exact error message. A refactor of the validators must keep
   these passing unchanged.
   """
@@ -99,7 +99,7 @@ defmodule TalesForge.GameCharacter.RulesCheckContractTest do
     end
   end
 
-  describe "creation.json against the labels (CharacterCreation)" do
+  describe "creation.json against the labels (Characters.Creation)" do
     test "the shipped creation.json passes, also against the Tin Valley labels" do
       assert RulesCheck.creation!(@labels, @creation) == :ok
       assert RulesCheck.creation!(Defaults.rules("tin_valley"), @creation) == :ok

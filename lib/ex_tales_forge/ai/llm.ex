@@ -364,7 +364,7 @@ defmodule TalesForge.AI.LLM do
   @creation_gm_max_tokens 600
 
   @doc """
-  One turn of the creation GM (`TalesForge.CharacterCreation.Conversation.LLMAdapter`):
+  One turn of the creation GM (`TalesForge.Characters.Creation.Conversation.LLMAdapter`):
   `messages` and the strict `schema` come from the adapter. Tier 2 model,
   purpose `creation_gm`, xAI `json_schema` (name `creation_gm`), one retry on
   unparseable JSON. There is no game session: `:draft_id` tags the ai_calls row
@@ -399,9 +399,9 @@ defmodule TalesForge.AI.LLM do
   @creation_fill_max_tokens 400
 
   @doc """
-  The fill on "Begin the tale" (`TalesForge.CharacterCreation.Fill`): one call
+  The fill on "Begin the tale" (`TalesForge.Characters.Creation.Fill`): one call
   for the text parts still blank. `messages` and the strict `schema` come from
-  `TalesForge.CharacterCreation.Fill.LLMAdapter`. Tier 2 model, purpose
+  `TalesForge.Characters.Creation.Fill.LLMAdapter`. Tier 2 model, purpose
   `creation_fill`, xAI `json_schema` (name `creation_fill`), at most
   #{@creation_fill_max_tokens} output tokens and no retry on an unusable reply.
   Options: `:draft_id` (tags the ai_calls row; the draft and day caps are

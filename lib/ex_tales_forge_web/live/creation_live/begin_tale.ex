@@ -4,7 +4,7 @@ defmodule TalesForgeWeb.CreationLive.BeginTale do
   page, or a note.
 
   The draft's row is taken only while it still has the stamp the page last saw
-  (`TalesForge.CharacterCreation.Begin.run/3`): when another window saved
+  (`TalesForge.Characters.Creation.Begin.run/3`): when another window saved
   meanwhile, no session is made, and the page shows that newer row and says so,
   so the player begins from what is there now. It runs after the fill of the
   blank text parts (`TalesForgeWeb.CreationLive.FillOnBegin`), which is the
@@ -16,7 +16,7 @@ defmodule TalesForgeWeb.CreationLive.BeginTale do
   import Phoenix.LiveView, only: [push_navigate: 2, put_flash: 3]
 
   alias Phoenix.LiveView.Socket
-  alias TalesForge.CharacterCreation.Begin
+  alias TalesForge.Characters.Creation.Begin
   alias TalesForgeWeb.CreationLive.Shown
 
   @changed "This draft changed in another window, so the tale has not begun. The page shows the latest; begin again when it is right."

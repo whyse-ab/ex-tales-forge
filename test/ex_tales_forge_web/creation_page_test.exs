@@ -11,9 +11,9 @@ defmodule TalesForgeWeb.CreationPageTest do
 
   import Phoenix.LiveViewTest
 
-  alias TalesForge.CharacterCreation.Parts
-  alias TalesForge.CharacterCreation.Parts.Part
-  alias TalesForge.CharacterDrafts
+  alias TalesForge.Characters.Creation.Parts
+  alias TalesForge.Characters.Creation.Parts.Part
+  alias TalesForge.Characters.Drafts
   alias TalesForge.CreationGmStub
   alias TalesForge.Repo
   alias TalesForge.Schemas.GameCharacter
@@ -132,7 +132,7 @@ defmodule TalesForgeWeb.CreationPageTest do
       say(view, "I hum while I work.")
       assert has_element?(view, "#part-look-value", "Tall, with a scar.")
 
-      {id, draft} = CharacterDrafts.latest("tf-tester", "tin_valley")
+      {id, draft} = Drafts.latest("tf-tester", "tin_valley")
       assert %Part{value: "Tall, with a scar.", set_by: :player} = draft.parts["look"]
 
       # A reload shows the same page.
@@ -144,7 +144,7 @@ defmodule TalesForgeWeb.CreationPageTest do
       view = talk(conn)
       edit(view, "part-look", String.duplicate("a", 400))
 
-      {_id, draft} = CharacterDrafts.latest("tf-tester", "tin_valley")
+      {_id, draft} = Drafts.latest("tf-tester", "tin_valley")
       assert String.length(Parts.value(draft.parts, "look")) == 300
     end
 
@@ -212,7 +212,7 @@ defmodule TalesForgeWeb.CreationPageTest do
       refute has_element?(view, "#part-look-by")
       assert has_element?(view, "#part-carry-value", "Wary.")
 
-      {_id, draft} = CharacterDrafts.latest("tf-tester", "tin_valley")
+      {_id, draft} = Drafts.latest("tf-tester", "tin_valley")
       assert %Part{value: "Tall, with a scar.", set_by: :player} = draft.parts["look"]
       assert Parts.value(draft.parts, "carry") == "Wary."
       assert draft.declined == %{"look" => ["A green cloak."]}
@@ -244,7 +244,7 @@ defmodule TalesForgeWeb.CreationPageTest do
       refute has_element?(view, "#part-look-by")
       assert has_element?(view, "#part-carry-value", "Wary.")
 
-      {_id, draft} = CharacterDrafts.latest("tf-tester", "tin_valley")
+      {_id, draft} = Drafts.latest("tf-tester", "tin_valley")
       refute Map.has_key?(draft.parts, "look")
       assert Parts.value(draft.parts, "carry") == "Wary."
       assert draft.declined == %{"look" => ["A green cloak."]}
@@ -290,7 +290,7 @@ defmodule TalesForgeWeb.CreationPageTest do
       refute has_element?(view, "#part-origin-by")
       assert has_element?(view, "#creation-begin:not([disabled])")
 
-      {_id, draft} = CharacterDrafts.latest("tf-tester", "tin_valley")
+      {_id, draft} = Drafts.latest("tf-tester", "tin_valley")
       assert %Part{value: "none", set_by: :player} = draft.parts["class"]
     end
 
@@ -356,7 +356,7 @@ defmodule TalesForgeWeb.CreationPageTest do
       assert has_element?(view, "#part-look-value", "Not yet set")
       assert has_element?(view, "#part-carry-value", "Wary.")
 
-      {_id, draft} = CharacterDrafts.latest("tf-tester", "tin_valley")
+      {_id, draft} = Drafts.latest("tf-tester", "tin_valley")
       refute Map.has_key?(draft.parts, "look") or Map.has_key?(draft.parts, "origin")
       assert draft.declined == %{"look" => ["A green cloak."]}
     end

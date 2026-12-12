@@ -16,7 +16,7 @@ defmodule TalesForgeWeb.CreationFoot do
   (LiveView's form recovery sends it back as `line` after a rejoin).
 
   "Begin the tale" appears only once the parts hold a name, a sex, a people,
-  a calling and a past (`TalesForge.CharacterCreation.Parts.ready?/1`); what
+  a calling and a past (`TalesForge.Characters.Creation.Parts.ready?/1`); what
   is still needed is the checklist at the end of the page
   (`TalesForgeWeb.CreationChecklist`). The look, the bearing and the story
   may stay blank: the first press has the GM write them
@@ -27,7 +27,7 @@ defmodule TalesForgeWeb.CreationFoot do
   """
   use TalesForgeWeb, :html
 
-  alias TalesForge.CharacterCreation.Parts
+  alias TalesForge.Characters.Creation.Parts
   alias TalesForgeWeb.CreationFoot.Note
 
   attr :turns, :list, required: true
