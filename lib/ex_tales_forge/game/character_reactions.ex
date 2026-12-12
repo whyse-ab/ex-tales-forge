@@ -32,7 +32,7 @@ defmodule TalesForge.Game.CharacterReactions do
   require Logger
 
   import Ecto.Query
-  alias TalesForge.Characters.Rows
+  alias TalesForge.Characters
 
   alias TalesForge.AI.Calls
   alias TalesForge.Config
@@ -165,7 +165,7 @@ defmodule TalesForge.Game.CharacterReactions do
 
     if enabled?() and present != [] do
       session_id
-      |> Rows.list()
+      |> Characters.list()
       |> Enum.filter(&(&1.npc_id in present))
       |> Enum.take(@max_npcs)
     else

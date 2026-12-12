@@ -20,7 +20,7 @@ defmodule TalesForge.World.Instance do
 
   Once a turn has committed, the instance broadcasts the NPCs that spoke up
   in it (`:npc_initiatives` in the turn's payload,
-  `TalesForge.Characters.Initiative.broadcast/2`), after the turn's own
+  `TalesForge.Characters.broadcast_initiative/2`), after the turn's own
   `{:turn_completed, _}`.
 
   Its state is a cache, never the truth: the world tick and the session's
@@ -32,8 +32,7 @@ defmodule TalesForge.World.Instance do
 
   require Logger
 
-  alias TalesForge.Characters.GameCharacter
-  alias TalesForge.Characters.{Initiative, Store}
+  alias TalesForge.Characters
   alias TalesForge.Game.TurnProcessor
   alias TalesForge.Repo
   alias TalesForge.Schemas.GameSession
@@ -184,7 +183,7 @@ defmodule TalesForge.World.Instance do
 
   # The NPCs that spoke up in a committed turn.
   defp announce(session_id, {:played, {:ok, %{npc_initiatives: initiatives}}, _rand}),
-    do: Enum.each(initiatives, &Initiative.broadcast(session_id, &1))
+    do: Enum.each(initiatives, &Characters.broadcast_initiative(session_id, &1))
 
   defp announce(_session_id, _result), do: :ok
 
@@ -192,7 +191,7 @@ defmodule TalesForge.World.Instance do
     case Repo.get(GameSession, session_id) do
       %GameSession{world_state: world} ->
         characters =
-          session_id |> Store.list_for_session() |> Enum.map(&GameCharacter.from_schema/1)
+          session_id |> Characters.list(all: true)
 
         %{state | world_tick: Map.get(world || %{}, "world_tick"), characters: characters}
 

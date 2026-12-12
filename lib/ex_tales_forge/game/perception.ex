@@ -3,7 +3,7 @@ defmodule TalesForge.Game.Perception do
   What the table GM and scene prompts may see. Single implementation
   for Context and SceneProcessor.
   """
-  alias TalesForge.Characters.Rows
+  alias TalesForge.Characters
 
   alias TalesForge.Fronts
   alias TalesForge.Repo
@@ -14,7 +14,7 @@ defmodule TalesForge.Game.Perception do
   def visible_world(%GameSession{} = session) do
     world = session.world_state || %{}
     fronts = Fronts.list_all(session.id)
-    people = Rows.list(session.id)
+    people = Characters.list(session.id)
     events = list_event_maps(session.id)
     visible_world(world, fronts ++ people, events)
   end

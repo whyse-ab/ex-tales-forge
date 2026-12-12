@@ -46,7 +46,7 @@ defmodule TalesForge.Game.Combat do
           }
   end
 
-  alias TalesForge.Characters.Defaults
+  alias TalesForge.Characters
   alias TalesForge.Characters.GameCharacter
   alias TalesForge.Coerce
   alias TalesForge.Game.Cast
@@ -528,18 +528,22 @@ defmodule TalesForge.Game.Combat do
 
   @doc """
   A minor foe for the scene, as a `%GameCharacter{}` with `lifetime:
-  :scene`: stats from `Defaults.derive/3` (the occupation of the person
+  :scene`: stats from `TalesForge.Characters.derive_defaults/3` (the occupation of the person
   word, or laborer), no skills (the untrained floor) and 1 wound. `book/3`
   puts it in the cast at the place of the fight, and its row is removed
-  when that scene ends (`TalesForge.Characters.Store.end_scene_multi/2`).
+  when that scene ends (`TalesForge.Characters.persist_turn/2`).
   """
-  @spec minor_foe({String.t(), String.t()}, Defaults.rules(), integer()) :: fighter()
+  @spec minor_foe({String.t(), String.t()}, Characters.rules(), integer()) :: fighter()
   def minor_foe({id, name}, rules, seed) do
     noun = String.replace_prefix(id, "foe_", "")
     occupation = if Map.has_key?(rules["occupations"] || %{}, noun), do: noun, else: "laborer"
 
     derived =
-      Defaults.derive(%{"occupation" => occupation, "seniority" => "apprentice"}, rules, seed)
+      Characters.derive_defaults(
+        %{"occupation" => occupation, "seniority" => "apprentice"},
+        rules,
+        seed
+      )
 
     derived
     |> Map.take(~w(stats ocean maslow concerns))
