@@ -27,9 +27,9 @@ defmodule TalesForge.Game.Context do
   alias TalesForge.Game.Turn.NarratedArrival
   alias TalesForge.Game.World
   alias TalesForge.Repo
-  alias TalesForge.Scenes
   alias TalesForge.Schemas.{GameSession, Scene, Turn}
   alias TalesForge.World.Perception
+  alias TalesForge.World.Scenes
 
   @doc ~s(The session's adventure id; `"crossroads_ledger"` when the world state has none.)
   @spec adventure_id(map() | nil) :: String.t()
@@ -69,7 +69,7 @@ defmodule TalesForge.Game.Context do
     })
     |> put_features(world)
     |> put_offer(world)
-    |> TalesForge.Locations.Spots.put(world)
+    |> TalesForge.World.Locations.Spots.put(world)
   end
 
   defp valid_skills, do: Mechanics.skill_stat_map() |> Map.keys() |> Enum.sort()

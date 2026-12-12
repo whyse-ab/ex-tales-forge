@@ -114,7 +114,6 @@ lib/ex_tales_forge/characters/thought.ex
 lib/ex_tales_forge/intention.ex
 lib/ex_tales_forge/ai/jev/
 lib/ex_tales_forge/ai/gm_reasoning.ex
-lib/ex_tales_forge/fronts.ex
 lib/ex_tales_forge/game_sessions.ex
 lib/ex_tales_forge/game_sessions/
 lib/ex_tales_forge/characters/creation.ex

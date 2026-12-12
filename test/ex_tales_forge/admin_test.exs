@@ -55,8 +55,8 @@ defmodule TalesForge.AdminTest do
 
   test "update_session_world_state keeps the stored positions when the edited JSON carries them" do
     {:ok, session} = GameSessions.create_session(%{name: "Pos Test", adventure_id: "tin_valley"})
-    pos = %TalesForge.Locations.Position{grid_id: "valley_inn", cell: {9, 0, 0}, facing: :s}
-    world = TalesForge.Locations.Positions.put(session.world_state, "pc", pos)
+    pos = %TalesForge.World.Locations.Position{grid_id: "valley_inn", cell: {9, 0, 0}, facing: :s}
+    world = TalesForge.World.Locations.Positions.put(session.world_state, "pc", pos)
 
     stored =
       session
@@ -68,7 +68,7 @@ defmodule TalesForge.AdminTest do
     assert {:ok, _} = Admin.update_session_world_state(stored, edited)
     reloaded = Repo.get!(TalesForge.Schemas.GameSession, session.id)
     assert reloaded.world_state["location_id"] == "inn_yard"
-    assert TalesForge.Locations.Positions.get(reloaded.world_state, "pc") == pos
+    assert TalesForge.World.Locations.Positions.get(reloaded.world_state, "pc") == pos
 
     assert_raise ArgumentError, ~r/bad stored position/, fn ->
       Admin.update_session_world_state(stored, ~s({"positions": {"pc": {}}}))

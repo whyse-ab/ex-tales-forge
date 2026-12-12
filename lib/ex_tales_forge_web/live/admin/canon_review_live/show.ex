@@ -3,9 +3,9 @@ defmodule TalesForgeWeb.AdminLive.CanonReviewLive.Show do
   Founder tools: the session-versus-canon review of one session.
 
   The page does no review on mount. A founder clicks "Start the review",
-  and the page then calls `TalesForge.Canon.review/1`. Each row has three
+  and the page then calls `TalesForge.World.Canon.review/1`. Each row has three
   actions: "Keep as session-only", "Add to canon" and "Mark as error".
-  `TalesForge.Canon.decide/1` stores the decision with the founder email.
+  `TalesForge.World.Canon.decide/1` stores the decision with the founder email.
   No action changes the session or the seed files. "Add to canon" shows the
   proposed seed patch for a pull request.
   """
@@ -15,8 +15,8 @@ defmodule TalesForgeWeb.AdminLive.CanonReviewLive.Show do
   import TalesForgeWeb.AdminComponents
 
   alias TalesForge.Admin
-  alias TalesForge.Canon
-  alias TalesForge.Canon.Ruling
+  alias TalesForge.World.Canon
+  alias TalesForge.World.Canon.Ruling
 
   @action_labels %{
     "session_only" => "Kept as session-only",

@@ -3,9 +3,9 @@ defmodule TalesForgeWeb.AdminLive.CanonReviewLiveTest do
 
   import Phoenix.LiveViewTest
 
-  alias TalesForge.Canon
   alias TalesForge.GameSessions
   alias TalesForge.World
+  alias TalesForge.World.Canon
 
   setup %{conn: conn} do
     Application.put_env(:ex_tales_forge, :canon_stub_pid, self())

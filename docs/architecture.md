@@ -627,7 +627,7 @@ Implementation: `TalesForge.Game.Fronts.Moves.apply/1` with multiclause heads + 
 def apply(runtime_state, move, pack_def)
 ```
 
-Fail fast on unknown move tags (`raise ArgumentError` — programmer/contract bug if rules emit garbage; `{:error, :unknown_move}` if the LLM emitted it). Pure; `TalesForge.Fronts` persists.
+Fail fast on unknown move tags (`raise ArgumentError` — programmer/contract bug if rules emit garbage; `{:error, :unknown_move}` if the LLM emitted it). Pure; `TalesForge.World.Fronts` persists.
 
 ### Authored rules vs chronicler
 
@@ -651,7 +651,7 @@ def tick(%{fronts: fronts, events: events}) do
 end
 ```
 
-`TalesForge.Fronts.persist_tick(session, sim)` writes `FrontInstance` rows. Live fronts are the `status == "live"` rows from `list_all/1` (`thing_below` starts `dormant` and is excluded until a portent); the planned `list_live/1` helper was removed on 2026-10-07 as unused.
+`TalesForge.World.Fronts.persist_tick(session, sim)` writes `FrontInstance` rows. Live fronts are the `status == "live"` rows from `list_all/1` (`thing_below` starts `dormant` and is excluded until a portent); the planned `list_live/1` helper was removed on 2026-10-07 as unused.
 
 Rules are a **tiny predicate table** for PR-3 (hardcoding the two proofs with a comment "compiler in a follow-up" is acceptable if the pack JSON still documents them):
 
@@ -837,7 +837,7 @@ The real limiter is Oban `:llm` concurrency **5**, not process count.
 
 Session DynamicSupervisor should use `:one_for_one`. WorldSim crash: log, restart, reload from Ecto; do not replay the in-flight turn.
 
-Boot: extend `NPCRecovery` into `SessionRecovery` — for each `status == "active"` session, start the session domain, sync NPCs, sync live fronts. Until PR-5, keep `NPCRecovery` and load fronts from Ecto in `TalesForge.Fronts` (WorldSim stays a stateless module).
+Boot: extend `NPCRecovery` into `SessionRecovery` — for each `status == "active"` session, start the session domain, sync NPCs, sync live fronts. Until PR-5, keep `NPCRecovery` and load fronts from Ecto in `TalesForge.World.Fronts` (WorldSim stays a stateless module).
 
 ---
 
@@ -896,17 +896,17 @@ TalesForge.World.Perception.scrub_situation_lines(world_state, hidden_events) ::
 # lib/ex_tales_forge/game/world_sim.ex       # tick/1 orchestration (pure)
 ```
 
-**Ownership:** `TalesForge.Game.*` is pure (no `Repo`). `TalesForge.Fronts` (context, parallel to `TalesForge.NPC`) persists. `WorldSim.tick/1` **must not** call LLM, Repo, or `Pack.load/1`. It returns `{:ok, %{fronts, applied, unmatched, portents_fired, status_changes}}`. Pack rules live on `front.definition`.
+**Ownership:** `TalesForge.Game.*` is pure (no `Repo`). `TalesForge.World.Fronts` (context, parallel to `TalesForge.NPC`) persists. `WorldSim.tick/1` **must not** call LLM, Repo, or `Pack.load/1`. It returns `{:ok, %{fronts, applied, unmatched, portents_fired, status_changes}}`. Pack rules live on `front.definition`.
 
 ### Persistence context (Ecto, like `TalesForge.NPC`)
 
 ```elixir
-# lib/ex_tales_forge/fronts.ex
-TalesForge.Fronts.seed_session(session) :: :ok
-TalesForge.Fronts.list_all(session_id) :: [%FrontInstance{}]    # includes dormant
-TalesForge.Fronts.get_instance(session_id, front_id)
-TalesForge.Fronts.persist_tick(session, sim_result) :: {:ok, session} | {:error, term()}
-TalesForge.Fronts.record_memory(session_id, front_id, memory)
+# lib/ex_tales_forge/world/fronts.ex
+TalesForge.World.Fronts.seed_session(session) :: :ok
+TalesForge.World.Fronts.list_all(session_id) :: [%FrontInstance{}]    # includes dormant
+TalesForge.World.Fronts.get_instance(session_id, front_id)
+TalesForge.World.Fronts.persist_tick(session, sim_result) :: {:ok, session} | {:error, term()}
+TalesForge.World.Fronts.record_memory(session_id, front_id, memory)
 ```
 
 Pack load is files (`Game.Pack`); front definitions are never read from the database.

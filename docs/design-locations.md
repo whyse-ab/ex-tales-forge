@@ -137,11 +137,11 @@ into region cells. Not now.
   and `items` (`char => {item, blocks, opaque, link}`). `blocks` stops
   walking, `opaque` stops sight (a window blocks walking, not sight); both
   default false. `link: {dz: ±1}` marks stairs.
-- `TalesForge.Locations.Pack.grids/1` loads them by location id.
-- `TalesForge.Locations.Legend`, `Grid` and `Cell` parse them (pure).
+- `TalesForge.World.Locations.Pack.grids/1` loads them by location id.
+- `TalesForge.World.Locations.Legend`, `Grid` and `Cell` parse them (pure).
 - Always on (its flag was retired on 3 Dec 2026): when the place
   (`location_id`) has a grid, the GM prompt gets "Around the character (from
-  the map)" from `TalesForge.Locations.Prompt`. Step 1 keeps no position in
+  the map)" from `TalesForge.World.Locations.Prompt`. Step 1 keeps no position in
   the game state: the character stands on the main door facing in, until a
   later step maps the player's words to `Move.approach/3` and stores it.
 

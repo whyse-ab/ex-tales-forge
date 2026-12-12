@@ -88,8 +88,8 @@ config :jev,
 # so it is off here; its own test turns it on.
 config :ex_tales_forge, :jev_breaker, false
 
-# Session versus canon: tests stub the Jev labeller (TalesForge.Canon.Classifier).
-config :ex_tales_forge, :canon_classifier, TalesForge.Canon.ClassifierStub
+# Session versus canon: tests stub the Jev labeller (TalesForge.World.Canon.Classifier).
+config :ex_tales_forge, :canon_classifier, TalesForge.World.Canon.ClassifierStub
 
 # The Workflow client (TalesForge.WorkflowClient.Http) calls Req.Test stubs.
 

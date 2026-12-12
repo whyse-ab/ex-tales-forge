@@ -33,7 +33,6 @@ defmodule TalesForge.Game.Turn.Store do
   alias TalesForge.AI.GMReasoning
   alias TalesForge.AI.LLM
   alias TalesForge.Characters
-  alias TalesForge.Fronts
   alias TalesForge.Game.Mechanics
   alias TalesForge.Game.RollLine
   alias TalesForge.Game.SceneProcessor
@@ -44,6 +43,7 @@ defmodule TalesForge.Game.Turn.Store do
   alias TalesForge.Schemas.Turn, as: TurnRow
   alias TalesForge.TurnRecords
   alias TalesForge.Workers.PushWorkLogTurn
+  alias TalesForge.World.Fronts
 
   @enforce_keys [:session, :world, :number, :raw_action, :ctx]
   defstruct [:session, :world, :number, :raw_action, :ctx]

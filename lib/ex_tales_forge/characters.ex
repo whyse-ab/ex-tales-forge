@@ -54,7 +54,7 @@ defmodule TalesForge.Characters do
   @doc """
   Seeds a new session in the order the session start used before this
   module: the NPCs from the pack, then the session's fronts
-  (`TalesForge.Fronts.seed_session/1`), then the NPCs at the session's place
+  (`TalesForge.World.Fronts.seed_session/1`), then the NPCs at the session's place
   into its world, then the player character (`opts` are the player character
   options). With `npcs_only: true`, only the NPC steps run (no fronts, no
   player character). Returns the session with its world.
@@ -67,7 +67,7 @@ defmodule TalesForge.Characters do
 
   def seed_session(session, opts) do
     with :ok <- Seeding.seed_session(session),
-         :ok <- TalesForge.Fronts.seed_session(session),
+         :ok <- TalesForge.World.Fronts.seed_session(session),
          {:ok, session} <- Roster.refresh_session_world_state(session),
          :ok <- Store.seed_session(session, opts) do
       {:ok, session}

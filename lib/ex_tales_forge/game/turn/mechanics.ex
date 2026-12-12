@@ -248,7 +248,7 @@ defmodule TalesForge.Game.Turn.Mechanics do
   # TURN_APPLY_OUTCOMES=on: a purchase of a service is a payment, a payment
   # gets its amount, and a talk that sets out for an unknown place keeps the
   # character here (TalesForge.Game.TurnApply). Moves are settled by the intent
-  # step (TalesForge.Locations.Destination).
+  # step (TalesForge.World.Locations.Destination).
   # Takes the {handler, action} pair of premise_block/3. Returns {action, handler}.
   defp apply_outcomes({handler, played}, _scene, false), do: {played, handler}
 

@@ -210,7 +210,7 @@ defmodule TalesForge.Game.PremiseCheck do
   @doc """
   The state to check claims against, from the session's `world_state` before
   and after this turn's rules (`world_before`, `world_after`), the session's
-  fronts (`TalesForge.Fronts.sim_fronts/1`) and the fights the character has
+  fronts (`TalesForge.World.Fronts.sim_fronts/1`) and the fights the character has
   won this session (`combat_win?/1` over the session's turns): either each won
   fight's player text and narration, which lets a kill claim be checked
   against what was fought, or just their number.

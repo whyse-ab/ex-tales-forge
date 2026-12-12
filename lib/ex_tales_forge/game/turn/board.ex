@@ -25,7 +25,6 @@ defmodule TalesForge.Game.Turn.Board do
   require Logger
   alias TalesForge.Characters
 
-  alias TalesForge.Fronts
   alias TalesForge.Game.Absent
   alias TalesForge.Game.ActionHandler
   alias TalesForge.Game.Arrivals
@@ -39,6 +38,7 @@ defmodule TalesForge.Game.Turn.Board do
   alias TalesForge.Game.OutcomeRecord
   alias TalesForge.Game.Progression
   alias TalesForge.Game.Reflection
+  alias TalesForge.World.Fronts
 
   alias TalesForge.Game.Schemas.{HandlerResult, PlayerAction, SingleAction}
 

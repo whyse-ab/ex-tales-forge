@@ -12,12 +12,12 @@ defmodule TalesForge.Game.Turn.Premise do
   import Ecto.Query
 
   alias TalesForge.AI.Calls.Steps
-  alias TalesForge.Fronts
   alias TalesForge.Game.PremiseCheck
   alias TalesForge.Game.PremiseCheck.Input
   alias TalesForge.Game.Turn
   alias TalesForge.Repo
   alias TalesForge.Schemas.Turn, as: TurnRow
+  alias TalesForge.World.Fronts
 
   @doc "Writes `premise.first`: the findings against the state before the turn."
   @spec check(Turn.t()) :: Turn.t()

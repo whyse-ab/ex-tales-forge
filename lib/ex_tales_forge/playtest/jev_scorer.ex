@@ -20,7 +20,7 @@ defmodule TalesForge.Playtest.JevScorer do
   alias TalesForge.AI.Calls
   alias TalesForge.Config
   alias TalesForge.Playtest.{AffectLevels, JevScoring, Personas, Reports}
-  alias TalesForge.Scenes
+  alias TalesForge.World.Scenes
 
   @model "jev-1.13.0"
   @scoreable ~w(finished stopped)

@@ -1,0 +1,171 @@
+defmodule TalesForge.World.Locations.Move.Search do
+  @moduledoc """
+  The state of `TalesForge.World.Locations.Move.approach/3`'s breadth-first
+  search: the cells still to visit, the cells seen and the next layer.
+  """
+
+  alias TalesForge.World.Locations.Grid
+  alias TalesForge.World.Locations.Position
+
+  defstruct grid: nil, targets: MapSet.new(), queue: [], seen: MapSet.new(), next: []
+
+  @type t :: %__MODULE__{}
+
+  @doc "Lines up the free, unseen neighbours of `cell`, `steps` away, and marks them seen."
+  @spec expand(t(), Grid.coord(), [Position.facing()]) :: t()
+  def expand(%__MODULE__{} = search, cell, steps) do
+    found =
+      Enum.filter(
+        Enum.map(Position.compass(), &{Position.neighbour(cell, &1), &1}),
+        &open?(search, &1)
+      )
+
+    seen = Enum.reduce(found, search.seen, fn {to, _facing}, acc -> MapSet.put(acc, to) end)
+    %__MODULE__{search | seen: seen, next: Enum.map(found, fn {to, f} -> {to, steps ++ [f]} end)}
+  end
+
+  @doc "Appends the lined-up layer to the queue."
+  @spec push(t()) :: t()
+  def push(%__MODULE__{} = search),
+    do: %__MODULE__{search | queue: search.queue ++ search.next, next: []}
+
+  defp open?(search, {to, _facing}),
+    do: not MapSet.member?(search.seen, to) and free?(Grid.at(search.grid, to))
+
+  defp free?(%{blocks: false}), do: true
+  defp free?(_cell), do: false
+end
+
+defmodule TalesForge.World.Locations.Move do
+  @moduledoc """
+  Neighbour steps inside one grid (docs/design-locations.md §5). Pure.
+
+  A step goes one cell ahead, back, left or right of the facing and turns
+  the character that way. Cells whose legend item `blocks` (walls, tables,
+  the hearth) can't be entered; chairs, doors and stairs can.
+  """
+
+  alias TalesForge.World.Locations.Grid
+  alias TalesForge.World.Locations.Move.Search
+  alias TalesForge.World.Locations.Position
+
+  @type dir :: :ahead | :back | :left | :right
+
+  @turns %{ahead: 0, right: 1, back: 2, left: 3}
+
+  @doc "One step toward `dir`; `{:blocked, item}` into a blocking cell or off the grid (`\"edge\"`)."
+  @spec step(Grid.t(), Position.t(), dir()) :: {:ok, Position.t()} | {:blocked, String.t()}
+  def step(%Grid{} = grid, %Position{} = pos, dir) do
+    facing = rotate(pos.facing, Map.fetch!(@turns, dir))
+    to = Position.neighbour(pos.cell, facing)
+
+    case Grid.at(grid, to) do
+      nil -> {:blocked, "edge"}
+      %{blocks: true} = cell -> {:blocked, cell.item}
+      _cell -> {:ok, %Position{pos | cell: to, facing: facing}}
+    end
+  end
+
+  @doc "Turns in place."
+  @spec turn(Position.t(), :left | :right | :around) :: Position.t()
+  def turn(%Position{} = pos, :left), do: %Position{pos | facing: rotate(pos.facing, 3)}
+  def turn(%Position{} = pos, :right), do: %Position{pos | facing: rotate(pos.facing, 1)}
+  def turn(%Position{} = pos, :around), do: %Position{pos | facing: rotate(pos.facing, 2)}
+
+  @doc """
+  Walks the shortest way to the nearest free cell next to `item` and faces
+  it. Returns the end position and the compass steps taken, or
+  `:unreachable`.
+  """
+  @spec approach(Grid.t(), Position.t(), String.t()) ::
+          {:ok, Position.t(), [Position.facing()]} | :unreachable
+  def approach(%Grid{} = grid, %Position{} = pos, item) do
+    targets = MapSet.new(Grid.find(grid, item))
+
+    search = %Search{
+      grid: grid,
+      targets: targets,
+      queue: [{pos.cell, []}],
+      seen: MapSet.new([pos.cell])
+    }
+
+    case search(search) do
+      {cell, steps, facing} -> {:ok, %Position{pos | cell: cell, facing: facing}, steps}
+      nil -> :unreachable
+    end
+  end
+
+  # Breadth-first over free cells; the first cell with a target next to it wins.
+  defp search(%Search{queue: []}), do: nil
+
+  defp search(%Search{queue: [{cell, steps} | queue]} = search) do
+    case Enum.find(Position.compass(), &(Position.neighbour(cell, &1) in search.targets)) do
+      nil ->
+        search
+        |> Search.expand(cell, steps)
+        |> Map.put(:queue, queue)
+        |> Search.push()
+        |> search()
+
+      facing ->
+        {cell, steps, facing}
+    end
+  end
+
+  defp rotate(facing, quarter_turns) do
+    compass = Position.compass()
+    index = Enum.find_index(compass, &(&1 == facing))
+    Enum.at(compass, rem(index + quarter_turns, 4))
+  end
+end
+
+defmodule TalesForge.World.Locations.Walk do
+  @moduledoc """
+  A walk inside one grid (docs/design-locations.md, step 2). Pure.
+
+  The target words resolve to an item on the grid
+  (`TalesForge.World.Locations.Target`, the legend aliases); the character walks
+  the shortest way next to it and ends facing it (`Move.approach/3`). Words
+  for nothing on the grid, or an item it cannot reach, move nothing.
+  """
+
+  alias TalesForge.World.Locations.Grid
+  alias TalesForge.World.Locations.Move
+  alias TalesForge.World.Locations.Position
+  alias TalesForge.World.Locations.Target
+
+  @lead_in ~r/\b(?:over to|up to|across to|back to|to|toward|towards|into|by|near)\s+(.+)$/iu
+  @articles ~r/^(?:the|a|an|that|this|my)\s+/iu
+
+  @doc "Where a walk toward `words` ends: `{:moved, pos}`, or `{:no_move, words}`."
+  @spec resolve(Grid.t(), Position.t(), String.t()) ::
+          {:moved, Position.t()} | {:no_move, String.t()}
+  def resolve(%Grid{} = grid, %Position{} = pos, words) do
+    with {:ok, item} <- Target.resolve(grid, words),
+         {:ok, to, _steps} <- Move.approach(grid, pos, item) do
+      {:moved, to}
+    else
+      _none -> {:no_move, phrase(words)}
+    end
+  end
+
+  @doc """
+  The words of `text` that name where the character goes, for the note
+  when there is no such thing here.
+
+      iex> TalesForge.World.Locations.Walk.phrase("I walk over to the dragon.")
+      "dragon"
+      iex> TalesForge.World.Locations.Walk.phrase("dragon")
+      "dragon"
+  """
+  @spec phrase(String.t()) :: String.t()
+  def phrase(text) do
+    words =
+      case Regex.run(@lead_in, text, capture: :all_but_first) do
+        [rest] -> rest
+        nil -> text
+      end
+
+    words |> String.trim() |> String.trim_trailing(".") |> String.replace(@articles, "")
+  end
+end

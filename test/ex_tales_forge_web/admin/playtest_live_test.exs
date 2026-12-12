@@ -356,7 +356,7 @@ defmodule TalesForgeWeb.AdminLive.PlaytestLiveTest do
     run = seed_run(score: true, events: true)
 
     opening =
-      TalesForge.Scenes.opening(run.game_session_id) ||
+      TalesForge.World.Scenes.opening(run.game_session_id) ||
         Repo.insert!(%Scene{
           game_session_id: run.game_session_id,
           location_id: "valley_inn",
