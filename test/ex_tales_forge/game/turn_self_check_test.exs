@@ -10,8 +10,10 @@ defmodule TalesForge.Game.TurnSelfCheckTest do
 
   doctest TalesForge.Game.Turn.SelfCheck
 
-  alias TalesForge.Game.{JevIntent, JevSelfCheck, SelfCheck, StateFacts, TurnProcessor}
+  alias TalesForge.AI.Jev.Reading
+  alias TalesForge.AI.Jev.SelfCheck
   alias TalesForge.Game.Schemas.{GMStructuredResponse, PlayerAction, SingleAction}
+  alias TalesForge.Game.{SelfCheck, StateFacts, TurnProcessor}
   alias TalesForge.Game.Turn
   alias TalesForge.Game.Turn.Adapters
   alias TalesForge.Game.Turn.SelfCheck, as: TurnSelfCheck
@@ -32,8 +34,8 @@ defmodule TalesForge.Game.TurnSelfCheckTest do
   describe "the Jev question" do
     test "flag on: asked right after the manner (v2) or the action (v1)" do
       for catalogue <- [:v1, :v2] do
-        questions = JevIntent.questions(JevIntent.candidates(@context), catalogue)
-        asked = JevSelfCheck.ask(questions, true)
+        questions = Reading.questions(Reading.candidates(@context), catalogue)
+        asked = SelfCheck.ask(questions, true)
         keys = Keyword.keys(asked)
         before = if catalogue == :v2, do: :manner, else: :action
 
@@ -44,8 +46,8 @@ defmodule TalesForge.Game.TurnSelfCheckTest do
     end
 
     test "flag off: the questions do not change" do
-      questions = JevIntent.questions(JevIntent.candidates(@context), :v2)
-      assert JevSelfCheck.ask(questions, false) == questions
+      questions = Reading.questions(Reading.candidates(@context), :v2)
+      assert SelfCheck.ask(questions, false) == questions
     end
   end
 
@@ -56,14 +58,14 @@ defmodule TalesForge.Game.TurnSelfCheckTest do
             {:coins, [:coins], ["coins"]},
             {:none, [], []}
           ] do
-        reading = JevIntent.decode(%{action: :other, self_check: label}, [], text: @h_qa16)
+        reading = Reading.decode(%{action: :other, self_check: label}, [], text: @h_qa16)
         assert reading.self_check == asks
         assert hd(reading.extraction.actions).parameters["self_check"] == names
       end
     end
 
     test "no answer (flag off): no reading and no parameter" do
-      reading = JevIntent.decode(%{action: :other}, [], text: @h_qa16)
+      reading = Reading.decode(%{action: :other}, [], text: @h_qa16)
       assert reading.self_check == nil
       refute Map.has_key?(hd(reading.extraction.actions).parameters, "self_check")
     end

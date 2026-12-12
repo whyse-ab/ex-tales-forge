@@ -42,7 +42,7 @@ defmodule TalesForge.Config do
   The one global Jev intent switch (`INTENT_JEV`, read in `config/runtime.exs`),
   read on every turn so a change reaches every game, running ones included:
   `:on` (the Jev read drives the turn) or `:off` (the Elixir reader reads every
-  turn). Default `:off` here, `:on` in a release. See `TalesForge.IntentJev`.
+  turn). Default `:off` here, `:on` in a release. See `TalesForge.AI.Jev.Intent`.
   """
   @spec intent_jev_mode() :: :off | :on
   def intent_jev_mode, do: Application.get_env(:ex_tales_forge, :intent_jev, :off)
@@ -50,7 +50,7 @@ defmodule TalesForge.Config do
   @doc """
   The raw `INTENT_JEV` value when it was not `on` or `off` (capped at 40
   characters), or nil. An unknown value, including the old `shadow`, is treated
-  as `:off` (`TalesForge.IntentJev.Switch.parse/1`); this is what the boot log
+  as `:off` (`TalesForge.AI.Jev.Switch.parse/1`); this is what the boot log
   and the costs banner show, so a typo cannot be a silent off.
   """
   @spec intent_jev_invalid() :: String.t() | nil
@@ -131,7 +131,7 @@ defmodule TalesForge.Config do
 
   @doc """
   Turn pipeline step 5: the Jev intent read uses catalogue v2
-  (`TalesForge.Game.JevIntent`): `rest`, `work`, `equip`, `give` and
+  (`TalesForge.AI.Jev.Reading`): `rest`, `work`, `equip`, `give` and
   `none_fits`, up to 3 ordered actions this turn, and the manner.
   JEV_CATALOGUE_V2=on. Default off.
   """

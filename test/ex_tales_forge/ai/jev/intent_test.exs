@@ -1,4 +1,4 @@
-defmodule TalesForge.IntentJevTest do
+defmodule TalesForge.AI.Jev.IntentTest do
   @moduledoc "INTENT_JEV (the one global switch) through real turns, with Jev and the LLM stubbed (no network)."
   use TalesForge.DataCase, async: false
 
@@ -6,16 +6,17 @@ defmodule TalesForge.IntentJevTest do
   import ExUnit.CaptureLog
   import TalesForge.PlaytestHelpers, only: [stub_llm: 1]
 
-  alias TalesForge.Game.{HistoryStrip, IntentClarification, JevIntent}
+  alias TalesForge.AI.Jev.Intent
+  alias TalesForge.AI.Jev.Read
+  alias TalesForge.AI.Jev.Reading
+  alias TalesForge.Game.{HistoryStrip, IntentClarification}
   alias TalesForge.Game.Schemas.{PlayerAction, SingleAction}
   alias TalesForge.GameSessions
-  alias TalesForge.IntentJev
-  alias TalesForge.IntentJev.Read
   alias TalesForge.Repo
   alias TalesForge.Schemas.{AICall, Turn}
 
-  doctest IntentJev
-  doctest TalesForge.IntentJev.Switch
+  doctest Intent
+  doctest TalesForge.AI.Jev.Switch
 
   @key "ts-live-SECRET-0123456789abcdef"
   @benign [
@@ -96,9 +97,9 @@ defmodule TalesForge.IntentJevTest do
     end
 
     test "configured? needs a key on the :intent endpoint" do
-      refute IntentJev.configured?()
+      refute Intent.configured?()
       with_key()
-      assert IntentJev.configured?()
+      assert Intent.configured?()
     end
   end
 
@@ -418,12 +419,12 @@ defmodule TalesForge.IntentJevTest do
 
     test "fallback: after a 401 the circuit is open: no call, reason circuit_open, then it closes" do
       Application.put_env(:ex_tales_forge, :jev_breaker, true)
-      TalesForge.IntentJev.Breaker.reset()
+      TalesForge.AI.Jev.Breaker.reset()
 
       on_exit(fn ->
         Application.put_env(:ex_tales_forge, :jev_breaker, false)
         Application.delete_env(:ex_tales_forge, :jev_breaker_cooldown_ms)
-        TalesForge.IntentJev.Breaker.reset()
+        TalesForge.AI.Jev.Breaker.reset()
       end)
 
       with_key()
@@ -459,17 +460,17 @@ defmodule TalesForge.IntentJevTest do
   describe "an unknown INTENT_JEV value" do
     test "runtime.exs never raises; an unknown value, including shadow, is off" do
       runtime = File.read!("config/runtime.exs")
-      assert runtime =~ "TalesForge.IntentJev.Switch.parse"
+      assert runtime =~ "TalesForge.AI.Jev.Switch.parse"
       refute runtime =~ "INTENT_JEV must be"
 
-      assert {:ok, :on} = TalesForge.IntentJev.Switch.parse(nil)
-      assert {:ok, :on} = TalesForge.IntentJev.Switch.parse("on")
-      assert {:ok, :off} = TalesForge.IntentJev.Switch.parse("OFF")
-      assert {:invalid, :off, "shadow"} = TalesForge.IntentJev.Switch.parse("shadow")
-      assert {:invalid, :off, "Onn"} = TalesForge.IntentJev.Switch.parse("Onn")
+      assert {:ok, :on} = TalesForge.AI.Jev.Switch.parse(nil)
+      assert {:ok, :on} = TalesForge.AI.Jev.Switch.parse("on")
+      assert {:ok, :off} = TalesForge.AI.Jev.Switch.parse("OFF")
+      assert {:invalid, :off, "shadow"} = TalesForge.AI.Jev.Switch.parse("shadow")
+      assert {:invalid, :off, "Onn"} = TalesForge.AI.Jev.Switch.parse("Onn")
 
       long = String.duplicate("x", 80)
-      assert {:invalid, :off, raw} = TalesForge.IntentJev.Switch.parse(long)
+      assert {:invalid, :off, raw} = TalesForge.AI.Jev.Switch.parse(long)
       assert raw == String.slice(long, 0, 40)
     end
 
@@ -485,7 +486,7 @@ defmodule TalesForge.IntentJevTest do
       assert %{"path" => "alias", "reason" => "switch_off"} = intent_row(session.id).meta
       assert jev_rows(session.id) == []
 
-      log = capture_log(fn -> TalesForge.IntentJev.Gate.log_setup() end)
+      log = capture_log(fn -> TalesForge.AI.Jev.Gate.log_setup() end)
       assert log =~ "[error]"
       assert log =~ "mode=off"
       assert log =~ "invalid_intent_jev=shadow"
@@ -496,7 +497,7 @@ defmodule TalesForge.IntentJevTest do
       Application.put_env(:ex_tales_forge, :intent_jev, :off)
       Application.put_env(:ex_tales_forge, :intent_jev_invalid, String.slice(raw, 0, 40))
 
-      log = capture_log(fn -> TalesForge.IntentJev.Gate.log_setup() end)
+      log = capture_log(fn -> TalesForge.AI.Jev.Gate.log_setup() end)
       assert log =~ "[error]"
       assert log =~ "invalid_intent_jev=" <> String.slice(raw, 0, 40)
       refute log =~ String.duplicate("z", 41)
@@ -511,19 +512,19 @@ defmodule TalesForge.IntentJevTest do
         intent: [base_url: "https://api.typesafe.ai", api_key: nil]
       )
 
-      log = capture_log(fn -> TalesForge.IntentJev.Gate.log_setup() end)
+      log = capture_log(fn -> TalesForge.AI.Jev.Gate.log_setup() end)
       assert log =~ "[error]"
       assert log =~ "jev intent setup configured=false mode=on"
 
       with_key(@key)
-      assert capture_log(fn -> TalesForge.IntentJev.Gate.log_setup() end) == ""
+      assert capture_log(fn -> TalesForge.AI.Jev.Gate.log_setup() end) == ""
       refute log =~ @key
     end
   end
 
   describe "on: asking" do
     defp unsure_reading(context, opts \\ []) do
-      candidates = JevIntent.candidates(context)
+      candidates = Reading.candidates(context)
       innkeep = Enum.find(candidates, &(&1.kind == :npc))
       place = Enum.find(candidates, &(&1.kind == :place))
 
@@ -540,7 +541,7 @@ defmodule TalesForge.IntentJevTest do
         }
       }
 
-      {JevIntent.decode(reply, candidates, text: "Brenna, the square", context: context),
+      {Reading.decode(reply, candidates, text: "Brenna, the square", context: context),
        candidates}
     end
 
@@ -556,7 +557,7 @@ defmodule TalesForge.IntentJevTest do
 
       assert {:clarify, %PlayerAction{action: %SingleAction{action_type: :speak}} = action, _gm,
               meta} =
-               IntentJev.decide(%Read{
+               Intent.decide(%Read{
                  reading: reading,
                  candidates: candidates,
                  context: context,
@@ -571,7 +572,7 @@ defmodule TalesForge.IntentJevTest do
 
     test "room and sleep (session 141e1b85 turn 5, wait 0.83 / spend 0.10) plays with no question" do
       context = intent_context()
-      candidates = JevIntent.candidates(context)
+      candidates = Reading.candidates(context)
       text = "I pay for a room and go to sleep"
 
       reply = %{
@@ -584,10 +585,10 @@ defmodule TalesForge.IntentJevTest do
         probabilities: %{action: %{wait: 0.83, spend: 0.10, speak: 0.07}}
       }
 
-      reading = JevIntent.decode(reply, candidates, text: text, context: context)
+      reading = Reading.decode(reply, candidates, text: text, context: context)
 
       assert {:act, %PlayerAction{action: %SingleAction{action_type: :spend}}, _gm, meta} =
-               IntentJev.decide(%Read{
+               Intent.decide(%Read{
                  reading: reading,
                  candidates: candidates,
                  context: context,
@@ -603,7 +604,7 @@ defmodule TalesForge.IntentJevTest do
       {reading, candidates} = unsure_reading(context)
 
       assert {:act, %PlayerAction{}, _gm, meta} =
-               IntentJev.decide(%Read{
+               Intent.decide(%Read{
                  reading: reading,
                  candidates: candidates,
                  context: context,
@@ -618,7 +619,7 @@ defmodule TalesForge.IntentJevTest do
     # #281 item 6 (QA 2026-10-14 21:15): Jev fills the only person present as
     # the target of a bare "I attack"; the game asks whom instead.
     defp combat_reading(context, text) do
-      candidates = JevIntent.candidates(context)
+      candidates = Reading.candidates(context)
       npc = Enum.find(candidates, &(&1.kind == :npc))
 
       reply = %{
@@ -631,7 +632,7 @@ defmodule TalesForge.IntentJevTest do
         probabilities: %{action: %{combat: 1.0}}
       }
 
-      {JevIntent.decode(reply, candidates, text: text, context: context), candidates, npc}
+      {Reading.decode(reply, candidates, text: text, context: context), candidates, npc}
     end
 
     test "a bare attack asks whom, and the picked person is the target" do
@@ -639,7 +640,7 @@ defmodule TalesForge.IntentJevTest do
       {reading, candidates, npc} = combat_reading(context, "I attack")
 
       assert {:ask, clarification, meta} =
-               IntentJev.decide(%Read{
+               Intent.decide(%Read{
                  reading: reading,
                  candidates: candidates,
                  context: context,
@@ -656,7 +657,7 @@ defmodule TalesForge.IntentJevTest do
       option = Enum.at(clarification["options"], idx)
 
       assert {:act, %PlayerAction{action: action}, _gm, _meta} =
-               IntentJev.resolve_option(clarification, option, context)
+               Intent.resolve_option(clarification, option, context)
 
       assert action.action_type == :combat
       assert action.target == npc.id
@@ -664,7 +665,7 @@ defmodule TalesForge.IntentJevTest do
       assert action.parameters["skill"] == "melee_combat"
 
       # A clicked option plays with no read: the Elixir path, reason option.
-      assert {:act, _action, _gm, meta} = IntentJev.resolve_option(clarification, option, context)
+      assert {:act, _action, _gm, meta} = Intent.resolve_option(clarification, option, context)
       assert %{"path" => "alias", "reason" => "option"} = meta
     end
 
@@ -675,7 +676,7 @@ defmodule TalesForge.IntentJevTest do
       {reading, candidates, _npc} = combat_reading(context, text)
 
       assert {:act, %PlayerAction{action: %SingleAction{action_type: :combat}}, _gm, meta} =
-               IntentJev.decide(%Read{
+               Intent.decide(%Read{
                  reading: reading,
                  candidates: candidates,
                  context: context,
@@ -691,7 +692,7 @@ defmodule TalesForge.IntentJevTest do
       {reading, candidates, _npc} = combat_reading(context, "I attack")
 
       assert {:act, %PlayerAction{}, _gm, _meta} =
-               IntentJev.decide(%Read{
+               Intent.decide(%Read{
                  reading: reading,
                  candidates: candidates,
                  context: context,
@@ -703,7 +704,7 @@ defmodule TalesForge.IntentJevTest do
 
     test "Jev with no skill: the player's words name the check (QA 2026-10-14 21:15)" do
       context = intent_context()
-      candidates = JevIntent.candidates(context)
+      candidates = Reading.candidates(context)
 
       read = fn action, text ->
         reply = %{
@@ -716,7 +717,7 @@ defmodule TalesForge.IntentJevTest do
           probabilities: %{action: %{action => 1.0}}
         }
 
-        JevIntent.decode(reply, candidates, text: text, context: context)
+        Reading.decode(reply, candidates, text: text, context: context)
       end
 
       sneak = read.(:move, "I try to sneak toward the cellar stairs while Marta is busy.")

@@ -1,4 +1,4 @@
-defmodule TalesForge.IntentJev.GmPromptGoldenTest do
+defmodule TalesForge.AI.Jev.GmPromptGoldenTest do
   @moduledoc """
   The GM prompt of a whole turn (player text in, GM request out) is byte-identical
   whether `INTENT_JEV` is off or shadow.

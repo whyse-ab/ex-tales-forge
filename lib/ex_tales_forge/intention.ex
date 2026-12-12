@@ -4,7 +4,7 @@ defmodule TalesForge.Intention do
   where a player character and an NPC differ (refactor plan step 10,
   `docs/plan-tf-refactor-2026-10-17.md`).
 
-    * `by: :human` — the player's words, read by `Intent`/`JevIntent` into a
+    * `by: :human` — the player's words, read by `Intent`/`AI.Jev.Reading` into a
       `PlayerAction`. The persona runner (`bot`) comes in this way too.
     * `by: :gm` — the GM's updates (not yet an Intention).
     * `by: :system` — the rules: an NPC's gut reaction (`CharacterReactions`), a

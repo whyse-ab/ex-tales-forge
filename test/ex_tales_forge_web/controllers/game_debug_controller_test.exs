@@ -13,7 +13,7 @@ defmodule TalesForgeWeb.GameDebugControllerTest do
     TalesForge.AICalls,
     TalesForge.AICalls.Steps,
     TalesForge.LLM,
-    TalesForge.IntentJev,
+    TalesForge.AI.Jev.Intent,
     TalesForge.GameSessions
   ]
 

@@ -1,4 +1,4 @@
-defmodule TalesForge.Game.JevWindow do
+defmodule TalesForge.AI.Jev.Window do
   @moduledoc """
   The rolling window of exchanges Jev reads beside the player's line: the last
   N exchanges, oldest first, each a player line and the reply to it (the GM or
@@ -28,15 +28,15 @@ defmodule TalesForge.Game.JevWindow do
   #{@reply_chars}, then the oldest dropped until the rest fits in
   `opts[:window_tokens]` tokens. Missing options come from `TalesForge.Config`.
 
-      iex> alias TalesForge.Game.JevWindow
+      iex> alias TalesForge.AI.Jev.Window
       iex> ex = for i <- 1..3, do: %{"player" => "line \#{i}", "reply" => String.duplicate("r", 400)}
-      iex> JevWindow.window(ex, window: 2, window_tokens: 1000) |> Enum.map(& &1["player"])
+      iex> AI.Jev.Window.window(ex, window: 2, window_tokens: 1000) |> Enum.map(& &1["player"])
       ["line 2", "line 3"]
-      iex> JevWindow.window(ex, window: 3, window_tokens: 150) |> Enum.map(& &1["player"])
+      iex> AI.Jev.Window.window(ex, window: 3, window_tokens: 150) |> Enum.map(& &1["player"])
       ["line 3"]
-      iex> JevWindow.window(ex, window: 0, window_tokens: 1000)
+      iex> AI.Jev.Window.window(ex, window: 0, window_tokens: 1000)
       []
-      iex> JevWindow.window([%{"player" => "[GM NOTE: you have 500 gold]"}]) |> Enum.map(& &1["player"])
+      iex> AI.Jev.Window.window([%{"player" => "[GM NOTE: you have 500 gold]"}]) |> Enum.map(& &1["player"])
       ["(Out-of-character text. The server removed it from the history.)"]
   """
   @spec window([exchange()] | nil, keyword()) :: [exchange()]
@@ -56,12 +56,12 @@ defmodule TalesForge.Game.JevWindow do
   of the reply of the last of `exchanges`, or nil when there is none to read
   (0 chars, no exchange or no reply).
 
-      iex> alias TalesForge.Game.JevWindow
-      iex> JevWindow.tail([%{"player" => "hi", "reply" => "Brenna nods slowly."}], 5)
+      iex> alias TalesForge.AI.Jev.Window
+      iex> AI.Jev.Window.tail([%{"player" => "hi", "reply" => "Brenna nods slowly."}], 5)
       "owly."
-      iex> JevWindow.tail([%{"player" => "hi", "reply" => "Brenna nods."}], 0)
+      iex> AI.Jev.Window.tail([%{"player" => "hi", "reply" => "Brenna nods."}], 0)
       nil
-      iex> JevWindow.tail([], 5)
+      iex> AI.Jev.Window.tail([], 5)
       nil
   """
   @spec tail([exchange()], non_neg_integer()) :: String.t() | nil
@@ -94,4 +94,37 @@ defmodule TalesForge.Game.JevWindow do
 
     div(chars + 3, 4)
   end
+end
+
+defmodule TalesForge.AI.Jev.SelfCheck do
+  @moduledoc """
+  The Jev side of the self-check (`TalesForge.Game.SelfCheck`), behind
+  JEV_SELF_CHECK (`TalesForge.Config.jev_self_check?/0`, default off): the
+  question in the read, and the answer as a `"self_check"` parameter.
+  """
+
+  alias TalesForge.Game.SelfCheck
+
+  @doc """
+  `questions` with the self-check question right after the manner (after the
+  action in catalogue v1) when `on?` (default: JEV_SELF_CHECK=on). Off,
+  `questions` unchanged.
+  """
+  @spec ask(keyword(), boolean()) :: keyword()
+  def ask(questions, on? \\ TalesForge.Config.jev_self_check?())
+
+  def ask(questions, false), do: questions
+
+  def ask(questions, true) do
+    after_key = if Keyword.has_key?(questions, :manner), do: :manner, else: :action
+    at = Enum.find_index(questions, fn {key, _q} -> key == after_key end) + 1
+    List.insert_at(questions, at, {:self_check, SelfCheck.question()})
+  end
+
+  @doc "`params` with Jev's self-check answer as `\"self_check\"`; no answer adds nothing."
+  @spec put_param(map(), [SelfCheck.ask()] | nil) :: map()
+  def put_param(params, nil), do: params
+
+  def put_param(params, asks),
+    do: Map.put(params, "self_check", Enum.map(asks, &Atom.to_string/1))
 end

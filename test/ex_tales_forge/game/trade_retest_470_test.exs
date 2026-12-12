@@ -13,7 +13,8 @@ defmodule TalesForge.Game.TradeRetest470Test do
 
   import TalesForge.PlaytestHelpers, only: [stub_llm: 1]
 
-  alias TalesForge.Game.{Inventory, JevIntent}
+  alias TalesForge.AI.Jev.Reading
+  alias TalesForge.Game.Inventory
   alias TalesForge.GameSessions
   alias TalesForge.Repo
   alias TalesForge.Schemas
@@ -132,7 +133,7 @@ defmodule TalesForge.Game.TradeRetest470Test do
 
   defp play(session_id, {text, action, target_id, narrative, answers}) do
     context = TalesForge.Game.Context.build_intent_context(GameSessions.get_session!(session_id))
-    candidates = JevIntent.candidates(context)
+    candidates = Reading.candidates(context)
     target = Enum.find_value(candidates, :none, &(&1.id == target_id && &1.label))
 
     Req.Test.stub(Jev.HTTP, fn conn ->

@@ -11,7 +11,8 @@ defmodule TalesForge.Game.TradeReplayV353Test do
   import TalesForge.PlaytestHelpers, only: [stub_llm: 1]
 
   alias TalesForge.Admin
-  alias TalesForge.Game.{Inventory, JevIntent}
+  alias TalesForge.AI.Jev.Reading
+  alias TalesForge.Game.Inventory
   alias TalesForge.GameSessions
   alias TalesForge.Repo
   alias TalesForge.Schemas
@@ -144,7 +145,7 @@ defmodule TalesForge.Game.TradeReplayV353Test do
 
   defp play(session_id, %{"text" => text, "jev" => jev, "gm" => gm}) do
     context = TalesForge.Game.Context.build_intent_context(GameSessions.get_session!(session_id))
-    labels = Map.new(JevIntent.candidates(context), &{&1.id, &1.label})
+    labels = Map.new(Reading.candidates(context), &{&1.id, &1.label})
     target = Map.get(labels, jev["target"], :none)
     action = String.to_existing_atom(jev["action"])
     raw = jev["raw_confidence"]

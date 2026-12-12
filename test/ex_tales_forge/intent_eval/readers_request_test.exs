@@ -1,7 +1,8 @@
 defmodule TalesForge.IntentEval.ReadersRequestTest do
   use ExUnit.Case, async: true
 
-  alias TalesForge.Game.{JevIntent, JevSelfCheck}
+  alias TalesForge.AI.Jev.Reading
+  alias TalesForge.AI.Jev.SelfCheck
   alias TalesForge.IntentEval
   alias TalesForge.IntentEval.{JevOpts, Readers}
 
@@ -9,9 +10,9 @@ defmodule TalesForge.IntentEval.ReadersRequestTest do
   @fixture "test/fixtures/intent_eval/items.jsonl"
 
   defp today(context, text) do
-    candidates = JevIntent.candidates(context)
-    questions = JevSelfCheck.ask(JevIntent.questions(candidates))
-    state = JevIntent.state(context, text)
+    candidates = Reading.candidates(context)
+    questions = SelfCheck.ask(Reading.questions(candidates))
+    state = Reading.state(context, text)
     %{candidates: candidates, state: state, questions: questions}
   end
 

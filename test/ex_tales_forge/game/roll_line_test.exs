@@ -6,7 +6,7 @@ defmodule TalesForge.Game.RollLineTest do
 
   doctest RollLine
   doctest TalesForge.Game.Inventory, only: [normalize_coins: 1]
-  doctest TalesForge.Game.JevIntent, only: [text_skill: 2]
+  doctest TalesForge.AI.Jev.Reading, only: [text_skill: 2]
 
   test "a combat turn shows the exchange with its band and the improvement" do
     mechanical = %{

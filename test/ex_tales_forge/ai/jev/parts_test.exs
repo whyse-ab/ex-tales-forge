@@ -1,8 +1,9 @@
-defmodule TalesForge.IntentJev.PartsTest do
+defmodule TalesForge.AI.Jev.PartsTest do
   @moduledoc "The pure parts of Jev intent: quote, calibration, cache key, run flags."
   use ExUnit.Case, async: true
 
-  alias TalesForge.Game.{IntentCalibration, JevIntent, PlayerQuote}
+  alias TalesForge.AI.Jev.Reading
+  alias TalesForge.Game.{IntentCalibration, PlayerQuote}
   alias TalesForge.Game.Schemas.{PlayerAction, SingleAction}
   alias TalesForge.IntentEval.{Calibration, Readers}
   alias TalesForge.Playtest.RunMeta
@@ -126,18 +127,18 @@ defmodule TalesForge.IntentJev.PartsTest do
   describe "Readers.request_key/3" do
     test "does not depend on map key order and changes with the request" do
       context = %{"location_id" => "inn", "present_npcs" => [], "exits" => ["square"]}
-      cands = JevIntent.candidates(context)
-      state = JevIntent.state(context, "go to the square")
+      cands = Reading.candidates(context)
+      state = Reading.state(context, "go to the square")
       reordered = state |> Enum.reverse() |> Map.new()
 
-      key = Readers.request_key(state, JevIntent.questions(cands), "jev-1.13.0")
-      assert key == Readers.request_key(reordered, JevIntent.questions(cands), "jev-1.13.0")
-      refute key == Readers.request_key(state, JevIntent.questions(cands), "jev-other")
+      key = Readers.request_key(state, Reading.questions(cands), "jev-1.13.0")
+      assert key == Readers.request_key(reordered, Reading.questions(cands), "jev-1.13.0")
+      refute key == Readers.request_key(state, Reading.questions(cands), "jev-other")
 
       refute key ==
                Readers.request_key(
-                 JevIntent.state(context, "wait"),
-                 JevIntent.questions(cands),
+                 Reading.state(context, "wait"),
+                 Reading.questions(cands),
                  "jev-1.13.0"
                )
     end

@@ -1,4 +1,4 @@
-defmodule TalesForge.Game.JevIntent do
+defmodule TalesForge.AI.Jev.Reading do
   @moduledoc """
   The player-intent read as **one** TypeSafe Jev call.
 
@@ -23,14 +23,14 @@ defmodule TalesForge.Game.JevIntent do
   candidate. `state/2` is a deterministic map (JSON encodes map keys sorted), so
   the same scene and text always serialise byte-identically.
 
-  Live turns call it through `TalesForge.IntentJev` when the global
+  Live turns call it through `TalesForge.AI.Jev.Intent` when the global
   `INTENT_JEV` switch is `:on` (`:off` never calls it). `mix
   intent.eval` measures the same request against the labelled fixture.
   """
 
   defmodule Choice do
     @moduledoc """
-    What `TalesForge.Game.JevIntent.decode/3` read from a Jev reply, built
+    What `TalesForge.AI.Jev.Reading.decode/3` read from a Jev reply, built
     once and passed to each step that makes the extraction: the action and
     its target (and a sale's item; for a buy that only asks, `ask`, and for
     a kind of goods its item ids as `options`), the skill, the later action, the manner and split, the
@@ -80,10 +80,10 @@ defmodule TalesForge.Game.JevIntent do
           }
   end
 
+  alias TalesForge.AI.Jev, as: AIJev
+  alias TalesForge.AI.Jev.Window
   alias TalesForge.Game.IntentCalibration
   alias TalesForge.Game.Inventory
-  alias TalesForge.Game.JevSelfCheck
-  alias TalesForge.Game.JevWindow
   alias TalesForge.Game.NamedPrice
   alias TalesForge.Game.Offer
   alias TalesForge.Game.Rest
@@ -513,11 +513,11 @@ defmodule TalesForge.Game.JevIntent do
   labels): `rest` is a `wait`, `none_fits` a `freeform`; the other v2 types
   have more than one v1 reading (see `v1_actions/1`).
 
-      iex> TalesForge.Game.JevIntent.v1_actions(:rest)
+      iex> TalesForge.AI.Jev.Reading.v1_actions(:rest)
       [:wait]
-      iex> TalesForge.Game.JevIntent.v1_actions(:give)
+      iex> TalesForge.AI.Jev.Reading.v1_actions(:give)
       [:spend, :trade]
-      iex> TalesForge.Game.JevIntent.v1_actions(:speak)
+      iex> TalesForge.AI.Jev.Reading.v1_actions(:speak)
       [:speak]
   """
   @spec v1_actions(atom()) :: [atom()]
@@ -568,11 +568,11 @@ defmodule TalesForge.Game.JevIntent do
   the player accept, decline or neither, and for an unclear buy which of
   its options (only those) the player picks. None with no offer open.
 
-      iex> TalesForge.Game.JevIntent.offer_questions(nil)
+      iex> TalesForge.AI.Jev.Reading.offer_questions(nil)
       []
       iex> offer = %{"giver" => "innkeep", "giver_name" => "Brenna Holt", "price" => 2,
       ...>   "item" => %{"id" => "ale_mug", "name" => "Ale", "quantity" => 1}}
-      iex> TalesForge.Game.JevIntent.offer_questions(offer) |> Keyword.keys()
+      iex> TalesForge.AI.Jev.Reading.offer_questions(offer) |> Keyword.keys()
       [:offer_answer]
   """
   @spec offer_questions(map() | nil) :: keyword()
@@ -615,7 +615,7 @@ defmodule TalesForge.Game.JevIntent do
 
   @doc """
   The deterministic `state` sent to Jev: the scene the player can see, the
-  last exchanges (`context["exchanges"]` through `TalesForge.Game.JevWindow`)
+  last exchanges (`context["exchanges"]` through `TalesForge.AI.Jev.Window`)
   and their text. A plain map; JSON encodes its keys sorted, so it is stable.
   """
   @spec state(map(), String.t()) :: map()
@@ -630,23 +630,23 @@ defmodule TalesForge.Game.JevIntent do
       "for_sale" => context |> for_sale() |> Enum.map(&item_name/1),
       "player_text" => text |> to_string() |> String.trim() |> String.slice(0, @action_chars)
     }
-    |> put_exchanges(JevWindow.window(context["exchanges"]))
+    |> put_exchanges(Window.window(context["exchanges"]))
     |> put_open_offer(context["open_offer"])
   end
 
   @doc """
-  The `state` with `exchanges` (a `TalesForge.Game.JevWindow` window) as its
+  The `state` with `exchanges` (a `TalesForge.AI.Jev.Window` window) as its
   `recent_exchanges`, or without the key when there are none (an empty window
   leaves the state of a first turn as it was). With `JEV_WINDOW_TAIL_CHARS`
   above 0 the end of the last reply is also `last_narration`.
   """
-  @spec put_exchanges(map(), [JevWindow.exchange()]) :: map()
+  @spec put_exchanges(map(), [Window.exchange()]) :: map()
   def put_exchanges(state, []), do: Map.drop(state, ["recent_exchanges", "last_narration"])
 
   def put_exchanges(state, exchanges) do
     state = Map.put(state, "recent_exchanges", exchanges)
 
-    case JevWindow.tail(exchanges) do
+    case Window.tail(exchanges) do
       nil -> state
       tail -> Map.put(state, "last_narration", tail)
     end
@@ -891,17 +891,17 @@ defmodule TalesForge.Game.JevIntent do
   (insight in catalogue v1), and a bare attack is a combat skill. Nil when
   the words name no skill.
 
-      iex> TalesForge.Game.JevIntent.text_skill("I try to sneak toward the cellar stairs", :move)
+      iex> TalesForge.AI.Jev.Reading.text_skill("I try to sneak toward the cellar stairs", :move)
       "stealth"
-      iex> TalesForge.Game.JevIntent.text_skill("I try to climb down the timber frame", :interact)
+      iex> TalesForge.AI.Jev.Reading.text_skill("I try to climb down the timber frame", :interact)
       "climbing"
-      iex> TalesForge.Game.JevIntent.text_skill("I try to persuade Caldern to talk", :speak)
+      iex> TalesForge.AI.Jev.Reading.text_skill("I try to persuade Caldern to talk", :speak)
       "persuasion"
-      iex> TalesForge.Game.JevIntent.text_skill("I punch him", :combat)
+      iex> TalesForge.AI.Jev.Reading.text_skill("I punch him", :combat)
       "unarmed_combat"
-      iex> TalesForge.Game.JevIntent.text_skill("I attack", :combat)
+      iex> TalesForge.AI.Jev.Reading.text_skill("I attack", :combat)
       "melee_combat"
-      iex> TalesForge.Game.JevIntent.text_skill("I ask Marta about the road", :speak)
+      iex> TalesForge.AI.Jev.Reading.text_skill("I ask Marta about the road", :speak)
       nil
   """
   @spec text_skill(String.t(), atom()) :: String.t() | nil
@@ -1007,12 +1007,12 @@ defmodule TalesForge.Game.JevIntent do
   more may be a short or long form of it, "Calder" for Caldern).
 
       iex> c = %{kind: :npc_elsewhere, id: "worried_merchant", name: "Henrik Bale"}
-      iex> TalesForge.Game.JevIntent.unnamed_elsewhere?(c, "I claim my reward")
+      iex> TalesForge.AI.Jev.Reading.unnamed_elsewhere?(c, "I claim my reward")
       true
-      iex> TalesForge.Game.JevIntent.unnamed_elsewhere?(c, "I go and ask Henrik about it")
+      iex> TalesForge.AI.Jev.Reading.unnamed_elsewhere?(c, "I go and ask Henrik about it")
       false
       iex> c = %{kind: :npc_elsewhere, id: "prospector", name: "Caldern Voss"}
-      iex> TalesForge.Game.JevIntent.unnamed_elsewhere?(c, "I lean in closer to Calder")
+      iex> TalesForge.AI.Jev.Reading.unnamed_elsewhere?(c, "I lean in closer to Calder")
       false
   """
   @spec unnamed_elsewhere?(candidate() | map() | nil, String.t()) :: boolean()
@@ -1105,7 +1105,7 @@ defmodule TalesForge.Game.JevIntent do
   defp parameters(%Choice{} = c) do
     %{}
     |> put_manner(c.manner)
-    |> JevSelfCheck.put_param(c.self_check)
+    |> AIJev.SelfCheck.put_param(c.self_check)
     |> put_skill(c.skill, c.action)
     |> put_numbers(c)
     |> put_asked(c)

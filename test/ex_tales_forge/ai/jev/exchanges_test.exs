@@ -1,10 +1,10 @@
-defmodule TalesForge.IntentJev.ExchangesTest do
+defmodule TalesForge.AI.Jev.ExchangesTest do
   use TalesForge.DataCase, async: false
 
   import Ecto.Query
 
+  alias TalesForge.AI.Jev.Exchanges
   alias TalesForge.GameSessions
-  alias TalesForge.IntentJev.Exchanges
   alias TalesForge.Repo
   alias TalesForge.Schemas.{Scene, Turn}
 

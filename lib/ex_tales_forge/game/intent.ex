@@ -4,7 +4,7 @@ defmodule TalesForge.Game.Intent do
 
   The heuristic reads the text (action type, target place, person or fixture,
   skill). `validate_player_action/2` normalises the primary action. With
-  `INTENT_JEV=on` (`TalesForge.IntentJev`), Jev reads the turn first and the
+  `INTENT_JEV=on` (`TalesForge.AI.Jev.Intent`), Jev reads the turn first and the
   heuristic is the fallback.
 
   A move's target is resolved to a real place

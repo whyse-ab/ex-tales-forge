@@ -16,7 +16,8 @@ defmodule TalesForge.Game.TradeOffersTest do
 
   import TalesForge.PlaytestHelpers, only: [stub_llm: 1]
 
-  alias TalesForge.Game.{Inventory, JevIntent}
+  alias TalesForge.AI.Jev.Reading
+  alias TalesForge.Game.Inventory
   alias TalesForge.GameCharacter.Roster
   alias TalesForge.GameSessions
   alias TalesForge.Repo
@@ -590,7 +591,7 @@ defmodule TalesForge.Game.TradeOffersTest do
     target_id = Keyword.get(opts, :target, "innkeep")
 
     target =
-      Enum.find_value(JevIntent.candidates(context), :none, &(&1.id == target_id && &1.label))
+      Enum.find_value(Reading.candidates(context), :none, &(&1.id == target_id && &1.label))
 
     answers =
       opts

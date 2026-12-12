@@ -2,7 +2,7 @@ defmodule TalesForge.AICalls.JevHealth do
   @moduledoc """
   How the play turns of the last 24 hours were read, for the admin costs page,
   from the `path` and `reason` of their `turn.intent` rows
-  (`TalesForge.IntentJev.Path`): `:jev` (Jev answered), `:alias` (the
+  (`TalesForge.AI.Jev.Path`): `:jev` (Jev answered), `:alias` (the
   Elixir reader, no Jev call by design) and `:fallback` (Jev was meant to read
   and failed).
 

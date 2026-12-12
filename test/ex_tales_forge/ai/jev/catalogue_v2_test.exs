@@ -1,9 +1,9 @@
-defmodule TalesForge.Game.JevCatalogueV2Test do
+defmodule TalesForge.AI.Jev.CatalogueV2Test do
   @moduledoc "Catalogue v2 of the Jev intent read (JEV_CATALOGUE_V2)."
   use ExUnit.Case, async: true
 
+  alias TalesForge.AI.Jev.Reading
   alias TalesForge.Game.ActionHandler
-  alias TalesForge.Game.JevIntent
   alias TalesForge.Game.Schemas.{PlayerAction, SingleAction}
 
   @context %{
@@ -12,7 +12,7 @@ defmodule TalesForge.Game.JevCatalogueV2Test do
   }
 
   test "v2 asks for the ordered actions and the manner, and has the new types" do
-    questions = JevIntent.questions(JevIntent.candidates(@context), :v2)
+    questions = Reading.questions(Reading.candidates(@context), :v2)
     {_q, actions} = questions[:action]
 
     for type <- ~w(rest work equip give none_fits other)a, do: assert(Map.has_key?(actions, type))
@@ -23,7 +23,7 @@ defmodule TalesForge.Game.JevCatalogueV2Test do
   end
 
   test "v1 stays as it was" do
-    questions = JevIntent.questions(JevIntent.candidates(@context), :v1)
+    questions = Reading.questions(Reading.candidates(@context), :v1)
     refute Keyword.has_key?(questions, :then)
     {_q, actions} = questions[:action]
     refute Map.has_key?(actions, :rest)
@@ -31,7 +31,7 @@ defmodule TalesForge.Game.JevCatalogueV2Test do
 
   test "decode reads 1 to 3 actions this turn, in order, and the manner" do
     reply = %{action: :spend, then: :rest, then2: :none, manner: :quietly, safety: :benign}
-    reading = JevIntent.decode(reply, [], text: "I pay for a room and go to sleep")
+    reading = Reading.decode(reply, [], text: "I pay for a room and go to sleep")
 
     assert reading.action == :spend
     assert reading.then == [:rest]
@@ -42,7 +42,7 @@ defmodule TalesForge.Game.JevCatalogueV2Test do
 
   test "a message that is not benign plays one action" do
     reply = %{action: :speak, then: :give, then2: :rest, safety: :prompt_injection}
-    assert JevIntent.decode(reply, [], text: "x").then == []
+    assert Reading.decode(reply, [], text: "x").then == []
   end
 
   test "rest is a wait and none_fits has no mechanics" do

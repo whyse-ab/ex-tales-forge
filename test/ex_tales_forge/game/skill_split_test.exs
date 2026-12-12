@@ -6,7 +6,7 @@ defmodule TalesForge.Game.SkillSplitTest do
   """
   use TalesForge.DataCase, async: false
 
-  alias TalesForge.Game.JevIntent
+  alias TalesForge.AI.Jev.Reading
   alias TalesForge.Game.Mechanics
   alias TalesForge.Game.Schemas.{HandlerResult, MechanicalResolution, PlayerAction, SingleAction}
   alias TalesForge.Game.SkillSplit
@@ -198,8 +198,8 @@ defmodule TalesForge.Game.SkillSplitTest do
     end
 
     test "the Jev questions do not change" do
-      assert JevIntent.questions([], :v1, false) == JevIntent.questions([], :v1)
-      assert Keyword.has_key?(JevIntent.questions([], :v1, true), :split)
+      assert Reading.questions([], :v1, false) == Reading.questions([], :v1)
+      assert Keyword.has_key?(Reading.questions([], :v1, true), :split)
     end
 
     test "the rules text with the flag off is the text before the split rules" do

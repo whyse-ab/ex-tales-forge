@@ -1,4 +1,97 @@
-defmodule TalesForge.IntentJev do
+defmodule TalesForge.AI.Jev.Read do
+  @moduledoc """
+  One player message read by Jev in `TalesForge.AI.Jev.Intent`: what was read
+  (`context`, `raw_action`, the decision `opts`) and Jev's answer
+  (`reading`, `candidates`, `latency_ms`).
+  """
+
+  @enforce_keys [:context, :raw_action]
+  defstruct [:context, :raw_action, :reading, opts: [], candidates: [], latency_ms: 0]
+
+  @type t :: %__MODULE__{
+          context: map(),
+          raw_action: String.t(),
+          opts: keyword(),
+          reading: TalesForge.AI.Jev.Reading.reading() | nil,
+          candidates: [TalesForge.AI.Jev.Reading.candidate()],
+          latency_ms: non_neg_integer()
+        }
+end
+
+defmodule TalesForge.AI.Jev.Path do
+  @moduledoc """
+  The `path` and `reason` every play turn's `turn.intent` row carries in its
+  `meta`: `path` is how the turn was read, `reason` why. It does not depend on
+  any per-session setting.
+
+    * `jev` (`ok`): Jev answered.
+    * `alias`: the Elixir reader, no Jev call, because of `reason`: `option`
+      (the player clicked an option, no read needed) or `switch_off`
+      (`INTENT_JEV=off`).
+    * `fallback`: Jev was meant to read the turn and the Elixir heuristic did,
+      because of `reason`, a `TalesForge.AI.Jev.Failure` type (`auth`,
+      `no_key`, `circuit_open`, `timeout`, `server_error`, `http_error`,
+      `crashed`, `error`).
+
+  The costs page counts them (`TalesForge.AICalls.JevHealth`).
+  """
+
+  @doc ~S"""
+  The meta for a `path` and `reason`.
+
+      iex> TalesForge.AI.Jev.Path.meta(:fallback, :timeout)
+      %{"path" => "fallback", "reason" => "timeout"}
+  """
+  @spec meta(:jev | :alias | :fallback, atom() | String.t()) :: %{String.t() => String.t()}
+  def meta(path, reason), do: %{"path" => to_string(path), "reason" => to_string(reason)}
+end
+
+defmodule TalesForge.AI.Jev.Exchanges do
+  @moduledoc """
+  The exchanges of a live session for `TalesForge.AI.Jev.Window`: its last
+  turns (the player's line and the GM narration) and its latest scene (an
+  opening or arrival, with no player line), oldest first.
+  """
+
+  import Ecto.Query
+
+  alias TalesForge.Repo
+  alias TalesForge.Schemas.{Scene, Turn}
+
+  @doc "The last `n` exchanges of the session, oldest first; none for n = 0 or no session."
+  @spec load(String.t() | nil, non_neg_integer()) :: [TalesForge.AI.Jev.Window.exchange()]
+  def load(nil, _n), do: []
+  def load(_session_id, 0), do: []
+
+  def load(session_id, n) do
+    turns =
+      Repo.all(
+        from t in Turn,
+          where: t.game_session_id == ^session_id,
+          order_by: [desc: t.turn_number],
+          limit: ^n,
+          select: {t.inserted_at, %{"player" => t.player_action, "reply" => t.narrative}}
+      )
+
+    scenes =
+      Repo.all(
+        from s in Scene,
+          where: s.game_session_id == ^session_id,
+          order_by: [desc: s.inserted_at],
+          limit: 1,
+          select: {s.inserted_at, %{"player" => nil, "reply" => s.narrative}}
+      )
+
+    # Times have a one-second grain: the sort is stable, so a scene comes
+    # before the turns of its second, and turns keep their order.
+    (scenes ++ Enum.reverse(turns))
+    |> Enum.sort_by(&elem(&1, 0), DateTime)
+    |> Enum.map(&elem(&1, 1))
+    |> Enum.take(-n)
+  end
+end
+
+defmodule TalesForge.AI.Jev.Intent do
   @moduledoc """
   The player-intent read as one TypeSafe Jev call, wired into live turns behind
   `INTENT_JEV` (`docs/design-jev-intent.md`).
@@ -23,7 +116,7 @@ defmodule TalesForge.IntentJev do
   The call uses the named Jev endpoint `:intent` (`TYPESAFE_INTENT_API_KEY`,
   `config/runtime.exs`), no retries, and is recorded in `ai_calls` (call type
   `jev`, purpose `intent`). The `turn.intent` step row's `meta` holds the
-  decision, its `path` and its `reason` (`TalesForge.IntentJev.Path`).
+  decision, its `path` and its `reason` (`TalesForge.AI.Jev.Path`).
   """
 
   require Logger
@@ -39,10 +132,12 @@ defmodule TalesForge.IntentJev do
     IntentClarification
   }
 
-  alias TalesForge.Game.{JevIntent, JevSelfCheck, PlayerQuote, Rest}
+  alias TalesForge.AI.Jev.{Exchanges, Failure, Gate, Path, Read}
+  alias TalesForge.AI.Jev.Reading
+  alias TalesForge.AI.Jev.SelfCheck
+  alias TalesForge.Game.{PlayerQuote, Rest}
   alias TalesForge.Game.Schemas.{PlayerAction, SingleAction}
   alias TalesForge.GameCharacter
-  alias TalesForge.IntentJev.{Exchanges, Failure, Gate, Path, Read}
   alias TalesForge.Locations.Named
 
   @model "jev-1.13.0"
@@ -71,11 +166,11 @@ defmodule TalesForge.IntentJev do
   One Jev intent read of `text` over the live intent `context`, recorded in
   `ai_calls` (purpose `opts[:purpose]`, default `"intent"`). Adds the last GM
   narration to the context when it has none. Returns `{:ok, reading,
-  candidates, latency_ms}` or `{:error, type}` (a `TalesForge.IntentJev.Failure`
+  candidates, latency_ms}` or `{:error, type}` (a `TalesForge.AI.Jev.Failure`
   type: `:no_key` and `:circuit_open` make no call); never raises.
   """
   @spec read(map(), String.t(), keyword()) ::
-          {:ok, JevIntent.reading(), [JevIntent.candidate()], non_neg_integer()}
+          {:ok, Reading.reading(), [Reading.candidate()], non_neg_integer()}
           | {:error, atom()}
   def read(context, text, opts \\ []) do
     with :ok <- Gate.check("intent session=#{context["session_id"]}"),
@@ -86,12 +181,12 @@ defmodule TalesForge.IntentJev do
     purpose = Keyword.get(opts, :purpose, "intent")
 
     context = with_exchanges(context)
-    candidates = JevIntent.candidates(context)
+    candidates = Reading.candidates(context)
     started_at = DateTime.utc_now()
     started = System.monotonic_time(:millisecond)
 
     timeout = Keyword.get(opts, :timeout_ms) || Config.intent_jev_timeout_ms()
-    state = JevIntent.state(context, text)
+    state = Reading.state(context, text)
 
     result = post_within(state, questions(candidates, context), timeout)
 
@@ -100,7 +195,7 @@ defmodule TalesForge.IntentJev do
 
     case result do
       {:ok, reply} ->
-        reading = JevIntent.decode(reply, candidates, text: text, context: context)
+        reading = Reading.decode(reply, candidates, text: text, context: context)
         record_call(context, reply, Map.put(meta, :status, "ok"))
         {:ok, reading, candidates, elapsed}
 
@@ -119,10 +214,10 @@ defmodule TalesForge.IntentJev do
 
   # The questions of the read, with the open offer's while one is open.
   defp questions(candidates, context) do
-    questions = JevIntent.questions(candidates, JevIntent.catalogue(), Config.skill_split?())
+    questions = Reading.questions(candidates, Reading.catalogue(), Config.skill_split?())
 
-    JevSelfCheck.ask(questions) ++
-      JevIntent.offer_questions(context["open_offer"])
+    SelfCheck.ask(questions) ++
+      Reading.offer_questions(context["open_offer"])
   end
 
   # A failed call: the ai_calls row (type and reason in its meta) and the log
@@ -142,7 +237,7 @@ defmodule TalesForge.IntentJev do
   # the whole call also runs under a hard deadline on the player's clock.
   defp post_within(state, questions, timeout) do
     task =
-      Task.Supervisor.async_nolink(TalesForge.IntentJev.Supervisor, fn ->
+      Task.Supervisor.async_nolink(TalesForge.AI.Jev.Supervisor, fn ->
         Jev.HTTP.post(state, questions,
           endpoint: :intent,
           model: @model,
@@ -233,7 +328,7 @@ defmodule TalesForge.IntentJev do
     do: {:ask, clarification, Map.merge(meta, extra)}
 
   # "I pay for a room and go to sleep" is clear: the payment now and the sleep
-  # later (JevIntent.decode/3 reads it so). The game plays it with no
+  # later (Reading.decode/3 reads it so). The game plays it with no
   # question. Gentry's playtest session 141e1b85 on 2026-10-13: Jev read it
   # as wait 0.83, spend 0.10, and the game asked "wait, or pay?".
   defp clear_lodging(:clarify, %{action: action}, raw_action) when action in [:spend, :buy] do
@@ -551,7 +646,7 @@ defmodule TalesForge.IntentJev do
   calibrated confidence, the top action probabilities, the band, the safety
   label and the calibration version.
   """
-  @spec reading_meta(JevIntent.reading(), IntentClarification.decision(), non_neg_integer()) ::
+  @spec reading_meta(Reading.reading(), IntentClarification.decision(), non_neg_integer()) ::
           map()
   def reading_meta(reading, band, latency_ms) do
     %{
