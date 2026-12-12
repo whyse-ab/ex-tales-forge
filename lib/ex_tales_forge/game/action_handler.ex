@@ -53,7 +53,7 @@ defmodule TalesForge.Game.ActionHandler do
   defp scale_hint_ticks(hints, _mods), do: hints
 
   # A move the intent step refused (`parameters["no_move"]`,
-  # `TalesForge.World.Locations.NoMove`):
+  # `TalesForge.World.no_move/2`):
   # nothing happens, so the turn costs no game time (`tick_delta/1`).
   defp resolve_type(%PlayerAction{action: %{parameters: %{"no_move" => true}}}) do
     %HandlerResult{

@@ -32,9 +32,7 @@ defmodule TalesForge.Game.Intent do
   alias TalesForge.Game.Schemas.{IntentExtraction, PlayerAction, SingleAction}
   alias TalesForge.Game.WalkThenTrade
   alias TalesForge.Game.WorldClock
-  alias TalesForge.World.Locations.Destination
-  alias TalesForge.World.Locations.Exits
-  alias TalesForge.World.Locations.NoMove
+  alias TalesForge.World
 
   @no_skill_types ~w(move wait train pickup drop buy sell trade spend)a
   # Scene-change fix, 2026-10-07: more ways to say "I go
@@ -202,7 +200,7 @@ defmodule TalesForge.Game.Intent do
   # A move target in any form becomes a location id;
   # a target that is no reachable place stops being a move (the character
   # stays, and the GM is told so by the scene block).
-  # The words win over the reading's guess (`TalesForge.World.Locations.Destination`):
+  # The words win over the reading's guess (`TalesForge.World.destination/3`):
   # a place they name, routed from here; a spot of the room; or a phrase for
   # nothing known, which gives no move.
   defp normalize_move(%SingleAction{action_type: :move} = action, context) do
@@ -210,7 +208,7 @@ defmodule TalesForge.Game.Intent do
 
     if Movement.places(world) == %{},
       do: action,
-      else: move_to(Destination.of(world, context, context["overall_intent"]), action, context)
+      else: move_to(World.destination(world, context, context["overall_intent"]), action, context)
   end
 
   # Speaking to a person who is not here but is reachable (a speak with
@@ -244,7 +242,7 @@ defmodule TalesForge.Game.Intent do
 
     case Movement.route(world, context["location_id"], id) do
       {:ok, stop} -> %SingleAction{action | target: stop}
-      :error -> NoMove.place(%SingleAction{action | target: id}, world)
+      :error -> World.no_move(%SingleAction{action | target: id}, world)
     end
   end
 
@@ -259,7 +257,7 @@ defmodule TalesForge.Game.Intent do
     refused = %SingleAction{action | target: phrase}
 
     case resolve_move_target(action.target, context) do
-      {:ok, _place} -> NoMove.place(refused, movement_world(context))
+      {:ok, _place} -> World.no_move(refused, movement_world(context))
       :error -> not_a_place(refused, context)
     end
   end
@@ -273,11 +271,11 @@ defmodule TalesForge.Game.Intent do
 
   # A move to no place stops being a move; with a grid (`"spots"`)
   # it leaves through the door or walks in the room
-  # (`TalesForge.World.Locations.Exits.no_place/2`); without, the GM is told there is no
-  # such place (`TalesForge.World.Locations.NoMove.place/2`).
-  defp not_a_place(action, %{"spots" => _spots} = context), do: Exits.no_place(action, context)
+  # (`TalesForge.World.no_place/2`); without, the GM is told there is no
+  # such place (`TalesForge.World.no_move/2`).
+  defp not_a_place(action, %{"spots" => _spots} = context), do: World.no_place(action, context)
 
-  defp not_a_place(action, context), do: NoMove.place(action, movement_world(context))
+  defp not_a_place(action, context), do: World.no_move(action, movement_world(context))
 
   defp movement_world(context) do
     %{"locations" => Map.get(context, "places") || %{}}

@@ -3,15 +3,13 @@ defmodule TalesForge.Game.Turn.Walk do
   The walk inside the room (docs/design-locations.md, step 2). The intent step marks a move to something that is no place as a
   walk (`parameters["walk_to"]`, `TalesForge.Game.Intent`); here the player
   character walks next to that spot and faces it
-  (`TalesForge.World.Locations.Walk`), and the new position goes to the board's
+  (`TalesForge.World.walk_to/3`), and the new position goes to the board's
   world. Words for nothing in the room move nothing: the GM is told "You
   can't see a X here." as a premise finding.
   """
 
   alias TalesForge.Game.Turn
-  alias TalesForge.World.Locations.Positions
-  alias TalesForge.World.Locations.View
-  alias TalesForge.World.Locations.Walk
+  alias TalesForge.World
 
   @doc "Walks the player character, or notes that there is no such spot."
   @spec walk(Turn.t()) :: Turn.t()
@@ -19,8 +17,8 @@ defmodule TalesForge.Game.Turn.Walk do
     id = get_in(world, ["character", "id"])
 
     with %{"walk_to" => words} <- walk_to(turn),
-         {grid, pos} <- View.of(world, id) do
-      grid |> Walk.resolve(pos, words(words, turn.raw_action)) |> apply_to(turn, id)
+         {grid, pos} <- World.grid_position(world, id) do
+      grid |> World.walk_to(pos, words(words, turn.raw_action)) |> apply_to(turn, id)
     else
       _none -> turn
     end
@@ -29,7 +27,7 @@ defmodule TalesForge.Game.Turn.Walk do
   def walk(%Turn{} = turn), do: turn
 
   defp apply_to({:moved, to}, %Turn{outcome: outcome} = turn, id),
-    do: put_world(turn, Positions.put(outcome.board.world, id, to))
+    do: put_world(turn, World.put_position(outcome.board.world, id, to))
 
   defp apply_to({:no_move, what}, turn, _id), do: note(turn, what)
 

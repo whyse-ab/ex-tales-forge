@@ -138,7 +138,7 @@ defmodule TalesForge.AI.Jev.Intent do
   alias TalesForge.Characters.GameCharacter
   alias TalesForge.Game.{PlayerQuote, Rest}
   alias TalesForge.Game.Schemas.{PlayerAction, SingleAction}
-  alias TalesForge.World.Locations.Named
+  alias TalesForge.World
 
   @model "jev-1.13.0"
   # Headroom over the receive timeout for the hard deadline in post_within/3.
@@ -379,7 +379,7 @@ defmodule TalesForge.AI.Jev.Intent do
   # the inn", "to the bar") is clear: the words settle it, so nothing is asked
   # (playtest session 39fcbc9d, 2026-10-21: both were asked and did not move).
   defp named_move(:clarify, %Read{reading: %{action: :move}} = read),
-    do: if(Named.place_or_spot?(read.context, read.raw_action), do: :act, else: :clarify)
+    do: if(World.place_or_spot?(read.context, read.raw_action), do: :act, else: :clarify)
 
   defp named_move(band, _read), do: band
 

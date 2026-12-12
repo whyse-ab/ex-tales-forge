@@ -14,7 +14,7 @@ defmodule TalesForge.Game.Turn.Prompt do
   alias TalesForge.Game.Schemas.PlayerAction
   alias TalesForge.Game.Turn
   alias TalesForge.Game.Turn.NarratedArrival
-  alias TalesForge.World.Locations
+  alias TalesForge.World
 
   @doc "Writes `prompt`."
   @spec build(Turn.t()) :: Turn.t()
@@ -49,7 +49,7 @@ defmodule TalesForge.Game.Turn.Prompt do
       rest_growth: rest_growth(outcome),
       noticed: turn.notice,
       combat: Map.get(outcome, :combat),
-      surroundings: Locations.Prompt.surroundings(outcome.board.world)
+      surroundings: World.surroundings(outcome.board.world)
     }
   end
 

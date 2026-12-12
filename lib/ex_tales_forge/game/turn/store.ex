@@ -43,7 +43,7 @@ defmodule TalesForge.Game.Turn.Store do
   alias TalesForge.Schemas.Turn, as: TurnRow
   alias TalesForge.TurnRecords
   alias TalesForge.Workers.PushWorkLogTurn
-  alias TalesForge.World.Fronts
+  alias TalesForge.World
 
   @enforce_keys [:session, :world, :number, :raw_action, :ctx]
   defstruct [:session, :world, :number, :raw_action, :ctx]
@@ -178,7 +178,7 @@ defmodule TalesForge.Game.Turn.Store do
   defp world_rows(multi, %__MODULE__{session: session, ctx: ctx} = store) do
     multi
     |> insert_events(store)
-    |> Fronts.persist_tick_multi(session.id, ctx.sim)
+    |> World.persist_fronts(session.id, ctx.sim)
     |> Characters.persist_turn(character_steps(session, ctx))
     |> npc_intentions(store)
     |> TurnRecords.multi_upsert(store)

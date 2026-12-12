@@ -115,7 +115,7 @@ end
 
 defmodule TalesForge.AI.Prompt.Sections.Prices do
   @moduledoc """
-  The server prices for this turn (`TalesForge.World.Prices`).
+  The server prices for this turn (`TalesForge.World.prices/3`).
 
       iex> TalesForge.AI.Prompt.Sections.Prices.text([])
       nil
@@ -523,7 +523,7 @@ end
 defmodule TalesForge.AI.Prompt.Sections.Surroundings do
   @moduledoc """
   What the character sees around it, from the location grid
-  (`data[:surroundings]`, `TalesForge.World.Locations.Prompt`).
+  (`data[:surroundings]`, `TalesForge.World.surroundings/1`).
 
       iex> TalesForge.AI.Prompt.Sections.Surroundings.text(nil)
       nil

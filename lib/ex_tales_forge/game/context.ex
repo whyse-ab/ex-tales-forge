@@ -29,7 +29,6 @@ defmodule TalesForge.Game.Context do
   alias TalesForge.Repo
   alias TalesForge.Schemas.{GameSession, Scene, Turn}
   alias TalesForge.World.Perception
-  alias TalesForge.World.Scenes
 
   @doc ~s(The session's adventure id; `"crossroads_ledger"` when the world state has none.)
   @spec adventure_id(map() | nil) :: String.t()
@@ -69,7 +68,7 @@ defmodule TalesForge.Game.Context do
     })
     |> put_features(world)
     |> put_offer(world)
-    |> TalesForge.World.Locations.Spots.put(world)
+    |> TalesForge.World.put_spots(world)
   end
 
   defp valid_skills, do: Mechanics.skill_stat_map() |> Map.keys() |> Enum.sort()
@@ -186,7 +185,7 @@ defmodule TalesForge.Game.Context do
     intent = build_intent_context(session, cast)
     world = session.world_state || %{}
     adventure_id = Map.get(world, "adventure_id")
-    opening = Scenes.opening(session.id)
+    opening = TalesForge.World.opening_scene(session.id)
 
     %{
       session_id: session.id,

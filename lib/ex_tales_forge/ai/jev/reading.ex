@@ -90,7 +90,7 @@ defmodule TalesForge.AI.Jev.Reading do
   alias TalesForge.Game.Schemas.{IntentExtraction, SingleAction}
   alias TalesForge.Game.SelfCheck
   alias TalesForge.Game.WorldClock
-  alias TalesForge.World.Locations.Named
+  alias TalesForge.World
 
   @action_chars 600
   @max_candidates 48
@@ -425,12 +425,12 @@ defmodule TalesForge.AI.Jev.Reading do
     |> list("fixtures")
     |> Enum.filter(&(is_binary(&1) and &1 != ""))
     # A fixture that is a spot ("bar counter", the bar desk) is offered once.
-    |> Enum.reject(&Named.spot?(context, &1))
+    |> Enum.reject(&World.spot?(context, &1))
     |> Enum.map(fn fixture -> %{kind: :fixture, id: fixture, text: "#{fixture} (fixture)"} end)
   end
 
   # The things in the room the character can walk to
-  # (`TalesForge.World.Locations.Spots`), as move targets.
+  # (`TalesForge.World.put_spots/2`), as move targets.
   defp spot_candidates(context) do
     for spot <- Map.get(context, "spots", []),
         do: %{kind: :spot, id: spot, text: "#{spot} (in this room, walk there)"}

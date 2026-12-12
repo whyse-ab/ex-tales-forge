@@ -38,7 +38,6 @@ defmodule TalesForge.Game.Turn.Board do
   alias TalesForge.Game.OutcomeRecord
   alias TalesForge.Game.Progression
   alias TalesForge.Game.Reflection
-  alias TalesForge.World.Fronts
 
   alias TalesForge.Game.Schemas.{HandlerResult, PlayerAction, SingleAction}
 
@@ -225,7 +224,7 @@ defmodule TalesForge.Game.Turn.Board do
   # The turn's events with the session's fronts and people, then one
   # world-sim tick of them.
   defp simulate_world(%Events.Turn{} = turn, session_id) do
-    fronts = Fronts.sim_fronts(session_id)
+    fronts = TalesForge.World.sim_fronts(session_id)
     people = Characters.sim_people(session_id)
     events = Events.from_turn(%{turn | fronts: fronts, people: people})
     {:ok, sim} = WorldSim.tick(%{fronts: fronts, people: people, events: events})
