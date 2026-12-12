@@ -10,12 +10,12 @@ defmodule TalesForge.Game.PromptPrefixTest do
   """
   use TalesForge.DataCase, async: false
 
+  alias TalesForge.AI.LLM
+  alias TalesForge.AI.Prompt.Assemble
+  alias TalesForge.AI.Prompt.Files
   alias TalesForge.Game.Context
-  alias TalesForge.Game.Prompts
   alias TalesForge.Game.Schemas.{HandlerResult, MechanicalResolution, PlayerAction, SingleAction}
   alias TalesForge.GameSessions
-  alias TalesForge.LLM
-  alias TalesForge.Prompt.Assemble
 
   @per_turn_markers [
     "Validated player action (turn",
@@ -128,7 +128,7 @@ defmodule TalesForge.Game.PromptPrefixTest do
   end
 
   defp rules_text(adventure_id),
-    do: adventure_id |> Prompts.load_rules() |> TalesForge.Game.SkillSplit.rules_text(false)
+    do: adventure_id |> Files.load_rules() |> TalesForge.Game.SkillSplit.rules_text(false)
 
   test "narrator text is the same across adventures; the adventure's rules follow it", %{a: a} do
     {:ok, tin} = GameSessions.create_session(%{name: "Prefix Tin", adventure_id: "tin_valley"})
@@ -137,7 +137,7 @@ defmodule TalesForge.Game.PromptPrefixTest do
     [narrator_t, rules_t | _] = gm_messages(tin, 1, "look around")
 
     assert narrator_a == narrator_t
-    assert narrator_a.content == Prompts.narrator_system()
+    assert narrator_a.content == Files.narrator_system()
     # The rules files hold the SKILL_SPLIT blocks; the flag is off here.
     assert rules_a.content == rules_text(a.world_state["adventure_id"])
     assert rules_t.content == rules_text("tin_valley")
@@ -155,7 +155,7 @@ defmodule TalesForge.Game.PromptPrefixTest do
 
       test_pid = self()
 
-      Req.Test.stub(TalesForge.LLM, fn conn ->
+      Req.Test.stub(TalesForge.AI.LLM, fn conn ->
         {:ok, body, conn} = Plug.Conn.read_body(conn)
         [conv_id] = Plug.Conn.get_req_header(conn, "x-grok-conv-id")
         send(test_pid, {:request, conv_id, Jason.decode!(body)})
@@ -294,7 +294,7 @@ defmodule TalesForge.Game.PromptPrefixTest do
     |> Map.put(:world_facts, @world_facts)
     |> Map.put(:price_lines, ["Purchase: Bowl of stew, 5 copper, paid (server)"])
     |> Assemble.gm_messages(
-      %Prompts.GmTurn{
+      %Files.GmTurn{
         mechanical: %MechanicalResolution{skill: "insight", roll: 14, outcome: "success"},
         player_action: player_action,
         handler: handler,

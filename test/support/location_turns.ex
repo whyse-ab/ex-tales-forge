@@ -25,7 +25,7 @@ defmodule TalesForge.LocationTurns do
     action = Intent.validate_player_action(extraction, Context.build_intent_context(session))
 
     adapters = %Turn.Adapters{
-      gm: fn %TalesForge.LLM.GmTurn{messages: messages} ->
+      gm: fn %TalesForge.AI.LLM.GmTurn{messages: messages} ->
         send(me, {:gm_prompt, Enum.map_join(messages, "\n", & &1.content)})
         {:ok, %GMStructuredResponse{narrative: "You go."}}
       end,

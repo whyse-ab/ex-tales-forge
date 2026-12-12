@@ -7,12 +7,12 @@ defmodule TalesForge.Game.SceneProcessor do
 
   import Ecto.Query
 
+  alias TalesForge.AI.LLM
+  alias TalesForge.AI.Prompt.Assemble
   alias TalesForge.Game.Context
   alias TalesForge.Game.Mechanics
   alias TalesForge.Game.World
   alias TalesForge.GameCharacter.{Roster, Store}
-  alias TalesForge.LLM
-  alias TalesForge.Prompt.Assemble
   alias TalesForge.PubSub.GameSession, as: SessionPubSub
   alias TalesForge.Repo
   alias TalesForge.Schemas.{GameSession, Scene}

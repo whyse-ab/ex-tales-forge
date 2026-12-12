@@ -6,7 +6,8 @@ defmodule TalesForge.Game.BrennaReworkTest do
   """
   use TalesForge.DataCase, async: false
 
-  alias TalesForge.Game.{Pack, Prompts}
+  alias TalesForge.AI.Prompt.Files
+  alias TalesForge.Game.Pack
   alias TalesForge.GameCharacter.Roster
   alias TalesForge.GameSessions
 
@@ -41,7 +42,7 @@ defmodule TalesForge.Game.BrennaReworkTest do
   end
 
   test "the GM prompt asks for a lead by turn 2 and clean, second-person prose" do
-    gm = Prompts.gm_system()
+    gm = Files.gm_system()
 
     assert gm =~ "second turn at the latest"
     assert gm =~ ~s(An NPC's "hooks" are ready-made leads)
@@ -51,7 +52,7 @@ defmodule TalesForge.Game.BrennaReworkTest do
     assert gm =~ "React, do not restate"
     assert gm =~ "Gestures and stock lines wear out"
 
-    scene = Prompts.scene_system()
+    scene = Files.scene_system()
     assert scene =~ "a host greets a newcomer warmly"
   end
 end

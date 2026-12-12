@@ -22,7 +22,7 @@ defmodule TalesForge.Game.Turn.Outcome do
 
   require Logger
 
-  alias TalesForge.AICalls.{Steps, Tags}
+  alias TalesForge.AI.Calls.{Steps, Tags}
   alias TalesForge.Game.DialogueMemory
   alias TalesForge.Game.Gestures
   alias TalesForge.Game.OutcomeRecord

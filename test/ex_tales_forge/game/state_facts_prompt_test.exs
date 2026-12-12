@@ -7,11 +7,11 @@ defmodule TalesForge.Game.StateFactsPromptTest do
   """
   use TalesForge.DataCase, async: false
 
+  alias TalesForge.AI.Prompt.Assemble
+  alias TalesForge.AI.Prompt.Files.GmTurn
   alias TalesForge.Game.Context
-  alias TalesForge.Game.Prompts.GmTurn
   alias TalesForge.Game.Schemas.{HandlerResult, PlayerAction, SingleAction}
   alias TalesForge.GameSessions
-  alias TalesForge.Prompt.Assemble
 
   @question "What did I order earlier and what does my pack contain?"
 

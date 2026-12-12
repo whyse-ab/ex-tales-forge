@@ -4,7 +4,7 @@ defmodule TalesForge.Game.StateFacts do
   to them, the coins and the pack, so a question such as "what does my pack
   contain?" is answered from the sheet, and narration uses he or she (or the
   name, when sex is not set). Pure; rendered by
-  `TalesForge.Prompt.Sections.StateFacts`.
+  `TalesForge.AI.Prompt.Sections.StateFacts`.
 
   The sex line is static for the session. It still lives here, with the other
   facts, in the existing `:turn` section (coins and the pack change).

@@ -1,20 +1,20 @@
 defmodule TalesForge.Game.Turn.Prompt do
   @moduledoc """
   Stage 5 of a turn: the GM context and the GM messages
-  (`TalesForge.Prompt.Assemble.gm_messages/3`, built by `TalesForge.Prompt`).
+  (`TalesForge.AI.Prompt.Assemble.gm_messages/3`, built by `TalesForge.AI.Prompt`).
   Writes `prompt`: `context` and `messages`.
   """
 
-  alias TalesForge.AICalls.Steps
+  alias TalesForge.AI.Calls.Steps
+  alias TalesForge.AI.Prompt.Assemble
+  alias TalesForge.AI.Prompt.Files
   alias TalesForge.Game.ActionHandler
   alias TalesForge.Game.Context
   alias TalesForge.Game.Progression
-  alias TalesForge.Game.Prompts
   alias TalesForge.Game.Schemas.PlayerAction
   alias TalesForge.Game.Turn
   alias TalesForge.Game.Turn.NarratedArrival
   alias TalesForge.Locations
-  alias TalesForge.Prompt.Assemble
 
   @doc "Writes `prompt`."
   @spec build(Turn.t()) :: Turn.t()
@@ -56,7 +56,7 @@ defmodule TalesForge.Game.Turn.Prompt do
   # What the turn adds to the GM prompt: the resolution, the action the GM
   # plays (with the player's quote), the handler and the turn number.
   defp gm_turn(%Turn{outcome: outcome} = turn) do
-    %Prompts.GmTurn{
+    %Files.GmTurn{
       mechanical: outcome.mechanical,
       player_action: gm_action(Map.get(outcome, :played) || turn.intent, turn.opts[:gm_quote]),
       handler: outcome.handler,

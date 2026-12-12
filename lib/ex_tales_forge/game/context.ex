@@ -8,7 +8,7 @@ defmodule TalesForge.Game.Context do
   - `build_gm_context/2`: the GM/scene context (rules, intent context, world
     state, the session's cast, opening scene, and the gestures of recent
     turns, `TalesForge.Game.Gestures`). The turn adds `:npc_reactions`, `:world_facts`
-    and `:price_lines` before `TalesForge.Prompt.Assemble` turns it into
+    and `:price_lines` before `TalesForge.AI.Prompt.Assemble` turns it into
     messages.
 
   The people come from the session's cast (`TalesForge.Game.Cast`): pass
@@ -16,7 +16,7 @@ defmodule TalesForge.Game.Context do
   """
 
   # NON-NEGOTIABLE: Core runtime. Pure Ecto + game logic only.
-  # Rules come from Prompts (which may be pack-aware), but state is Ecto.
+  # Rules come from AI.Prompt.Files (which may be pack-aware), but state is Ecto.
 
   alias TalesForge.Game.Arrivals
   alias TalesForge.Game.Cast
@@ -190,7 +190,7 @@ defmodule TalesForge.Game.Context do
 
     %{
       session_id: session.id,
-      rules: TalesForge.Game.Prompts.load_rules(adventure_id),
+      rules: TalesForge.AI.Prompt.Files.load_rules(adventure_id),
       intent_context: intent,
       formatted_intent: intent |> drop_told_blurb(opening) |> format_intent_context(),
       world_state: world,

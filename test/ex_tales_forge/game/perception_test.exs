@@ -1,10 +1,10 @@
 defmodule TalesForge.Game.PerceptionTest do
   use TalesForge.DataCase, async: false
 
+  alias TalesForge.AI.Prompt.Assemble
   alias TalesForge.Game.Context
   alias TalesForge.Game.Perception
   alias TalesForge.GameSessions
-  alias TalesForge.Prompt.Assemble
 
   test "Crossroads GM prompt keeps Marta focus and stock, drops initiative internals" do
     {:ok, session} = GameSessions.create_session(%{name: "Perception Crossroads"})

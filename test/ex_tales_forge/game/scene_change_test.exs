@@ -17,11 +17,12 @@ defmodule TalesForge.Game.SceneChangeTest do
   doctest TalesForge.Game.Movement
   doctest TalesForge.Game.Intent, only: [resolve_move_target: 2]
 
-  alias TalesForge.Game.{ActionHandler, Context, Intent, Movement, Prompts, TurnProcessor}
+  alias TalesForge.AI.Prompt.Assemble
+  alias TalesForge.AI.Prompt.Files
+  alias TalesForge.Game.{ActionHandler, Context, Intent, Movement, TurnProcessor}
   alias TalesForge.Game.Schemas.{IntentExtraction, PlayerAction, SingleAction}
   alias TalesForge.Game.Turn.Board
   alias TalesForge.GameSessions
-  alias TalesForge.Prompt.Assemble
   alias TalesForge.Schemas.GameSession
 
   @paul_t6 "Mistress Brenna, your bread and your blessing both warm a traveler more than any fire could. " <>
@@ -207,7 +208,7 @@ defmodule TalesForge.Game.SceneChangeTest do
       System.put_env("LLM_PROVIDER", "xai")
       System.put_env("XAI_API_KEY", "test-key")
 
-      Req.Test.stub(TalesForge.LLM, fn conn ->
+      Req.Test.stub(TalesForge.AI.LLM, fn conn ->
         {:ok, body, conn} = Plug.Conn.read_body(conn)
         send(test_pid, {:gm, Jason.decode!(body)})
         content = Jason.encode!(%{"narrative" => "You cross the lane to the square."})
@@ -244,7 +245,7 @@ defmodule TalesForge.Game.SceneChangeTest do
       t7 = heuristic(@paul_t7, context.intent_context)
 
       messages =
-        Assemble.gm_messages(context, %Prompts.GmTurn{
+        Assemble.gm_messages(context, %Files.GmTurn{
           mechanical: nil,
           player_action: t7,
           handler: ActionHandler.resolve(t7),

@@ -9,10 +9,10 @@ defmodule TalesForge.Game.ForgeCottageHooksTest do
   """
   use TalesForge.DataCase, async: false
 
+  alias TalesForge.AI.Prompt.Assemble
   alias TalesForge.Game.{Context, Pack, Perception}
   alias TalesForge.GameCharacter.Roster
   alias TalesForge.GameSessions
-  alias TalesForge.Prompt.Assemble
   alias TalesForge.Repo
   alias TalesForge.Schemas.GameSession
 

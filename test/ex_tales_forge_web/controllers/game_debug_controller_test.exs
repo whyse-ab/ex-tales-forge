@@ -10,10 +10,10 @@ defmodule TalesForgeWeb.GameDebugControllerTest do
   @tables [GameSession, Turn, AICall, GameCharacter, SessionEvent, Oban.Job]
   # Modules that spend money or record an AI call. None may run in a read.
   @forbidden [
-    TalesForge.AICalls,
-    TalesForge.AICalls.Steps,
-    TalesForge.LLM,
-    TalesForge.IntentJev,
+    TalesForge.AI.Calls,
+    TalesForge.AI.Calls.Steps,
+    TalesForge.AI.LLM,
+    TalesForge.AI.Jev.Intent,
     TalesForge.GameSessions
   ]
 

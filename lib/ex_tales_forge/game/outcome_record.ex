@@ -120,7 +120,7 @@ defmodule TalesForge.Game.OutcomeRecord do
   def rejected(_record), do: []
 
   @doc """
-  The lines of the record for the GM prompt (`TalesForge.Prompt.Sections.OutcomeRecord`):
+  The lines of the record for the GM prompt (`TalesForge.AI.Prompt.Sections.OutcomeRecord`):
   one line per action, then the coins, items, clock and location lines.
   """
   @spec prompt_lines(t()) :: [String.t()]

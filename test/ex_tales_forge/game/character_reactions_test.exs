@@ -10,12 +10,13 @@ defmodule TalesForge.Game.CharacterReactionsTest do
   import Ecto.Query
   alias TalesForge.GameCharacter.Rows
 
+  alias TalesForge.AI.Prompt.Assemble
+  alias TalesForge.AI.Prompt.Files
   alias TalesForge.Config
-  alias TalesForge.Game.{CharacterReactions, Context, Intent, Prompts, TurnProcessor}
+  alias TalesForge.Game.{CharacterReactions, Context, Intent, TurnProcessor}
   alias TalesForge.Game.Schemas.{MechanicalResolution, PlayerAction}
   alias TalesForge.Game.Turn.Intentions
   alias TalesForge.GameSessions
-  alias TalesForge.Prompt.Assemble
   alias TalesForge.Schemas.AICall
 
   @xai_body %{
@@ -249,7 +250,7 @@ defmodule TalesForge.Game.CharacterReactionsTest do
       "confidence" => 0.8
     }
 
-    turn = %Prompts.GmTurn{
+    turn = %Files.GmTurn{
       mechanical: mech,
       player_action: action,
       handler: handler,
@@ -270,8 +271,8 @@ defmodule TalesForge.Game.CharacterReactionsTest do
              "## NPC reactions (this moment)\n- Brenna Holt — wary (0.7), stance cool, confidence 0.8"
 
     refute List.last(plain).content =~ "NPC reactions"
-    assert Prompts.gm_system() =~ "NPC reactions (this moment)"
-    assert TalesForge.Prompt.Sections.CharacterReactions.text([]) == nil
+    assert Files.gm_system() =~ "NPC reactions (this moment)"
+    assert TalesForge.AI.Prompt.Sections.CharacterReactions.text([]) == nil
   end
 
   test "a turn with the flag on calls Jev before the GM and persists the mood", %{
@@ -287,7 +288,7 @@ defmodule TalesForge.Game.CharacterReactionsTest do
       Jev.Test.respond(conn, @wary)
     end)
 
-    Req.Test.stub(TalesForge.LLM, fn conn ->
+    Req.Test.stub(TalesForge.AI.LLM, fn conn ->
       {:ok, body, conn} = Plug.Conn.read_body(conn)
       send(test_pid, {:at, :gm, System.monotonic_time(), Jason.decode!(body)})
       Req.Test.json(conn, @xai_body)
@@ -327,7 +328,7 @@ defmodule TalesForge.Game.CharacterReactionsTest do
     System.put_env("LLM_PROVIDER", "xai")
     System.put_env("XAI_API_KEY", "test-key")
     Req.Test.stub(Jev.HTTP, fn _conn -> flunk("Jev called with NPC_REACTIONS off") end)
-    Req.Test.stub(TalesForge.LLM, &Req.Test.json(&1, @xai_body))
+    Req.Test.stub(TalesForge.AI.LLM, &Req.Test.json(&1, @xai_body))
 
     {action, _handler} = action(Context.build_gm_context(session), "ask Brenna for a room")
 

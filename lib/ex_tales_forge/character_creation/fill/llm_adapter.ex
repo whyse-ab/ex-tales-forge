@@ -1,7 +1,7 @@
 defmodule TalesForge.CharacterCreation.Fill.LLMAdapter do
   @moduledoc """
   The live fill (`TalesForge.CharacterCreation.Fill.Adapter`): one call of
-  `TalesForge.LLM.complete_creation_fill/3`, purpose `creation_fill`, with the
+  `TalesForge.AI.LLM.complete_creation_fill/3`, purpose `creation_fill`, with the
   messages of `TalesForge.CharacterCreation.Fill.Prompt` and the schema of the
   blank parts. The call gives up after `TalesForge.CharacterCreation.Fill.timeout_ms/0`
   and is not retried. With no model configured (mock) it answers like
@@ -9,9 +9,9 @@ defmodule TalesForge.CharacterCreation.Fill.LLMAdapter do
   """
   @behaviour TalesForge.CharacterCreation.Fill.Adapter
 
+  alias TalesForge.AI.LLM
   alias TalesForge.CharacterCreation.Fill
   alias TalesForge.CharacterCreation.Fill.{Prompt, StubAdapter}
-  alias TalesForge.LLM
 
   @impl true
   def fill(request, opts) do

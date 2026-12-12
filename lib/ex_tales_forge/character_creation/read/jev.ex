@@ -19,7 +19,7 @@ defmodule TalesForge.CharacterCreation.Read.Jev do
   breaker, a spend cap reached, or an error, it reads nothing and the turn goes on.
   """
 
-  alias TalesForge.AICalls
+  alias TalesForge.AI.Calls
   alias TalesForge.CharacterCreation.Read.Jev.Writes
   alias TalesForge.Game.WorldCanon
 
@@ -44,7 +44,7 @@ defmodule TalesForge.CharacterCreation.Read.Jev do
     draft_id = opts[:draft_id]
 
     with :ok <- TalesForge.AI.Jev.check("creation_read draft=#{draft_id || "none"}"),
-         :ok <- AICalls.Draft.check_spend_caps(draft_id) do
+         :ok <- Calls.Draft.check_spend_caps(draft_id) do
       call(ask, draft_id)
     else
       _ -> []
@@ -120,7 +120,7 @@ defmodule TalesForge.CharacterCreation.Read.Jev do
         _ -> round(input * 0.042)
       end
 
-    AICalls.record(%{
+    Calls.record(%{
       purpose: "creation_read",
       call_type: "jev",
       model: Map.get(reply, :model) || @model,

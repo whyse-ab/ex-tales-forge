@@ -3,7 +3,7 @@ defmodule TalesForge.PlayersTest do
 
   import Ecto.Query
 
-  alias TalesForge.AICalls
+  alias TalesForge.AI.Calls
   alias TalesForge.GameSessions
   alias TalesForge.Players
   alias TalesForge.Players.{AdmitRule, Player, Profile}
@@ -213,11 +213,11 @@ defmodule TalesForge.PlayersTest do
       {:ok, two} = GameSessions.create_session(%{adventure_id: "tin_valley", owner: player.id})
 
       spend!(one.id, 1_000_000)
-      assert AICalls.check_spend_caps(one.id) == {:error, {:session, 1_000_000, 1_000_000}}
-      assert AICalls.check_spend_caps(two.id) == :ok
+      assert Calls.check_spend_caps(one.id) == {:error, {:session, 1_000_000, 1_000_000}}
+      assert Calls.check_spend_caps(two.id) == :ok
 
       spend!(nil, 9_000_000)
-      assert AICalls.check_spend_caps(two.id) == {:error, {:day, 10_000_000, 10_000_000}}
+      assert Calls.check_spend_caps(two.id) == {:error, {:day, 10_000_000, 10_000_000}}
     end
   end
 end

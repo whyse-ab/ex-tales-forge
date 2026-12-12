@@ -57,7 +57,7 @@ defmodule TalesForge.PlaytestHelpers do
   # (or `reply.(kind, user, system)`) returns the JSON for that call, or :default,
   # or `{:transport_error, reason}` for a dropped connection.
   def stub_llm(reply) do
-    Req.Test.stub(TalesForge.LLM, fn conn ->
+    Req.Test.stub(TalesForge.AI.LLM, fn conn ->
       {:ok, body, conn} = Plug.Conn.read_body(conn)
 
       %{"messages" => messages} = request = Jason.decode!(body)

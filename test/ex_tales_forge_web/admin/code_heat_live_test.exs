@@ -23,7 +23,7 @@ defmodule TalesForgeWeb.AdminLive.CodeHeatLiveTest do
     {:ok, _} =
       CodeHeat.save(
         %{
-          {TalesForge.IntentJev, :read, 2} => {40, 2_500_000},
+          {TalesForge.AI.Jev.Intent, :read, 2} => {40, 2_500_000},
           {TalesForge.AppRole, :role, 1} => {90_000, 45_000},
           {TalesForge.AppRole, :playtest?, 1} => {1_200_000, 30_000}
         },
@@ -96,13 +96,13 @@ defmodule TalesForgeWeb.AdminLive.CodeHeatLiveTest do
     refute has_element?(view, "#code-heat-off")
     assert has_element?(view, "#code-heat-sample", "1 sample from")
     assert has_element?(view, "#code-heat-sample", "3 modules, 3 functions")
-    assert has_element?(view, "#tile-TalesForge-IntentJev[data-hot=true]", "AI")
-    assert has_element?(view, "#code-heat-hot", "TalesForge.IntentJev")
+    assert has_element?(view, "#tile-TalesForge-AI-Jev-Intent[data-hot=true]", "AI")
+    assert has_element?(view, "#code-heat-hot", "TalesForge.AI.Jev.Intent")
     assert has_element?(view, "#ai-jev-intent", "1.5 s")
     assert has_element?(view, "#ai-card-jev-intent", "1.5 s")
     assert has_element?(view, "#code-heat-legend #legend-step-5", "Step 5")
-    assert has_element?(view, "#tile-TalesForge-IntentJev[data-step=\"5\"]", "2.5 s total")
-    assert has_element?(view, "#tile-TalesForge-IntentJev", "Hot")
+    assert has_element?(view, "#tile-TalesForge-AI-Jev-Intent[data-step=\"5\"]", "2.5 s total")
+    assert has_element?(view, "#tile-TalesForge-AI-Jev-Intent", "Hot")
     refute has_element?(view, "#code-heat-filters fieldset[disabled]")
     refute html =~ "$"
     refute html =~ "0.12"
@@ -119,7 +119,7 @@ defmodule TalesForgeWeb.AdminLive.CodeHeatLiveTest do
     assert_patch(view)
     assert has_element?(view, "#tile-TalesForge-AppRole-playtest-1", "1.2M calls")
     refute has_element?(view, "#tile-TalesForge-AppRole-role-1")
-    refute has_element?(view, "#tile-TalesForge-IntentJev-read-2")
+    refute has_element?(view, "#tile-TalesForge-AI-Jev-Intent-read-2")
 
     {:ok, view, _html} = live(conn, ~p"/admin/operate/code-heat?level=app&metric=avg&min=x")
     assert has_element?(view, "#tile-ex_tales_forge")

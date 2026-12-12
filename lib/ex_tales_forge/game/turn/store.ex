@@ -32,6 +32,8 @@ defmodule TalesForge.Game.Turn.Store do
 
   alias TalesForge.GameCharacter
 
+  alias TalesForge.AI.GMReasoning
+  alias TalesForge.AI.LLM
   alias TalesForge.Fronts
   alias TalesForge.Game.Mechanics
   alias TalesForge.Game.RollLine
@@ -39,8 +41,6 @@ defmodule TalesForge.Game.Turn.Store do
   alias TalesForge.Game.Schemas.MechanicalResolution
   alias TalesForge.Game.Turn.Intentions
   alias TalesForge.GameCharacter.{Agency, Moment, Roster, Signals, Store, Thought}
-  alias TalesForge.GMReasoning
-  alias TalesForge.LLM
   alias TalesForge.Repo
   alias TalesForge.Schemas.{GameSession, SessionEvent}
   alias TalesForge.Schemas.Turn, as: TurnRow

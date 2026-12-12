@@ -18,7 +18,7 @@ defmodule TalesForge.Game.PlayerQuote do
 
   A safety label never asks the player and never changes the rules. Only
   `nefarious` changes the turn (`decline?/1`): the GM declines in character.
-  Used only when `INTENT_JEV=on` (`TalesForge.IntentJev`); the quote reaches the
+  Used only when `INTENT_JEV=on` (`TalesForge.AI.Jev.Intent`); the quote reaches the
   GM prompt through the turn job's `gm_quote`, so the rules still read the
   `PlayerAction` itself.
   """

@@ -4,6 +4,7 @@ defmodule TalesForge.CharacterCreation.Read.JevTest do
   import Ecto.Query
   import ExUnit.CaptureLog
 
+  alias TalesForge.AI.Jev.Breaker
   alias TalesForge.CharacterCreation, as: CC
   alias TalesForge.CharacterCreation.{Parts, Turn}
   alias TalesForge.CharacterCreation.Read.Jev, as: ReadJev
@@ -11,14 +12,13 @@ defmodule TalesForge.CharacterCreation.Read.JevTest do
   alias TalesForge.CharacterCreation.Read.PastCue
   alias TalesForge.CreationGmStub
   alias TalesForge.Game.WorldCanon
-  alias TalesForge.IntentJev.Breaker
   alias TalesForge.Repo
   alias TalesForge.Schemas.AICall
 
   doctest ReadJev
   doctest Writes
   doctest PastCue
-  doctest TalesForge.IntentJev.Failure
+  doctest TalesForge.AI.Jev.Failure
 
   setup do
     endpoints = Application.get_env(:jev, :endpoints)

@@ -269,7 +269,7 @@ defmodule TalesForge.World do
 
   @doc """
   The prompt lines for the collected agents, within the fact and character
-  budget (`TalesForge.Prompt.Sections.WorldFacts`).
+  budget (`TalesForge.AI.Prompt.Sections.WorldFacts`).
   """
   @spec prompt_lines([agent()]) :: [String.t()]
   def prompt_lines(agents) when is_list(agents) do

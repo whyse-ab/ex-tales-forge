@@ -8,7 +8,7 @@ defmodule TalesForge.Game.GmProseRulesTest do
   """
   use ExUnit.Case, async: true
 
-  alias TalesForge.Game.Prompts
+  alias TalesForge.AI.Prompt.Files
 
   @banned [
     "tilts her head",
@@ -19,7 +19,7 @@ defmodule TalesForge.Game.GmProseRulesTest do
   ]
 
   test "the default GM prompt forbids restating the player's line" do
-    gm = Prompts.gm_system()
+    gm = Files.gm_system()
 
     assert gm =~ "React, do not restate"
     assert gm =~ "Never open by echoing, quoting or paraphrasing"
@@ -28,13 +28,13 @@ defmodule TalesForge.Game.GmProseRulesTest do
   end
 
   test "the default GM prompt rules out default generosity" do
-    assert Prompts.gm_system() =~ ~s(nothing is "on the house" by default)
+    assert Files.gm_system() =~ ~s(nothing is "on the house" by default)
   end
 
   # Decision 2026-10-08 "GM tics: track recent gestures as off-limits; drop
   # phrase-by-phrase bans" (TalesForge.Game.Gestures).
   test "the default GM prompt spends recent gestures instead of banning phrases" do
-    gm = Prompts.gm_system()
+    gm = Files.gm_system()
 
     refute gm =~ "Banned stock phrases"
     for phrase <- @banned -- ["on the house"], do: refute(gm =~ ~s("#{phrase}"))

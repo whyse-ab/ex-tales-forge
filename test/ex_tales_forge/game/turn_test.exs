@@ -74,7 +74,7 @@ defmodule TalesForge.Game.TurnTest do
     me = self()
 
     adapters = %Adapters{
-      gm: fn %TalesForge.LLM.GmTurn{messages: messages} ->
+      gm: fn %TalesForge.AI.LLM.GmTurn{messages: messages} ->
         send(me, {:gm, Enum.map_join(messages, "\n", & &1.content)})
         {:ok, %GMStructuredResponse{narrative: "Elara pats her cloak and finds no key."}}
       end,
@@ -118,7 +118,7 @@ defmodule TalesForge.Game.TurnTest do
         send(me, :npc)
         [reaction]
       end,
-      gm: fn %TalesForge.LLM.GmTurn{messages: messages, opts: opts} ->
+      gm: fn %TalesForge.AI.LLM.GmTurn{messages: messages, opts: opts} ->
         send(me, {:gm, List.last(messages).content})
         opts[:on_text].("Brenna ")
         {:ok, %GMStructuredResponse{narrative: "Brenna looks up."}}
@@ -145,7 +145,7 @@ defmodule TalesForge.Game.TurnTest do
 
   test "a failed GM call is data; persist passes the turn through", %{session: session} do
     adapters = %Adapters{
-      gm: fn %TalesForge.LLM.GmTurn{} -> {:error, :timeout} end,
+      gm: fn %TalesForge.AI.LLM.GmTurn{} -> {:error, :timeout} end,
       store: fn _store -> flunk("the store must not run") end
     }
 

@@ -18,11 +18,11 @@ defmodule TalesForge.Playtest.Runner do
 
   import Ecto.Query
 
-  alias TalesForge.AICalls
+  alias TalesForge.AI.Calls
+  alias TalesForge.AI.LLM
   alias TalesForge.Config
   alias TalesForge.Game.SceneProcessor
   alias TalesForge.GameSessions
-  alias TalesForge.LLM
 
   alias TalesForge.Playtest.{
     Growth,
@@ -116,7 +116,7 @@ defmodule TalesForge.Playtest.Runner do
        |> Map.put(:growth, live_growth(run))
        |> Map.put(
          :game_cost_usd,
-         AICalls.total_cost_for_session(run.game_session_id) / 1_000_000
+         Calls.total_cost_for_session(run.game_session_id) / 1_000_000
        )
        |> Map.put(:metrics, Reports.metrics_summary(run.game_session_id))}
     else
@@ -538,7 +538,7 @@ defmodule TalesForge.Playtest.Runner do
   end
 
   defp persona_totals(run) do
-    totals = AICalls.persona_totals(run.game_session_id)
+    totals = Calls.persona_totals(run.game_session_id)
 
     %{
       persona_calls: totals.calls,

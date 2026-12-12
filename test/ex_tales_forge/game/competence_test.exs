@@ -1,13 +1,13 @@
 defmodule TalesForge.Game.CompetenceTest do
   use TalesForge.DataCase, async: false
 
+  alias TalesForge.AI.Prompt.Files
   alias TalesForge.Game.ActionHandler
   alias TalesForge.Game.Context
   alias TalesForge.Game.Intent
-  alias TalesForge.Game.Prompts
   alias TalesForge.Game.Schemas.{MechanicalResolution, PlayerAction}
-  alias TalesForge.Game.TurnProcessor
   alias TalesForge.Game.Turn.Board
+  alias TalesForge.Game.TurnProcessor
   alias TalesForge.GameSessions
   alias TalesForge.Playtest.Growth
   alias TalesForge.Repo
@@ -243,7 +243,7 @@ defmodule TalesForge.Game.CompetenceTest do
   end
 
   test "gm_system forbids skill patches and learned/XP/level narration" do
-    gm = Prompts.gm_system()
+    gm = Files.gm_system()
     assert gm =~ "skills"
     assert gm =~ "learning_failures"
     assert gm =~ "you learned"

@@ -11,12 +11,13 @@ defmodule TalesForge.GMOutputTrimTest do
   use TalesForge.DataCase, async: false
   alias TalesForge.GameCharacter.Rows
 
-  alias TalesForge.Game.{Context, Intent, Prompts, TurnProcessor}
+  alias TalesForge.AI.GMReasoning
+  alias TalesForge.AI.LLM
+  alias TalesForge.AI.Prompt.Assemble
+  alias TalesForge.AI.Prompt.Files
+  alias TalesForge.Game.{Context, Intent, TurnProcessor}
   alias TalesForge.Game.Schemas.{GMStructuredResponse, PlayerAction}
   alias TalesForge.GameSessions
-  alias TalesForge.GMReasoning
-  alias TalesForge.LLM
-  alias TalesForge.Prompt.Assemble
 
   @removed_fields ~w(context_summary npc_memory_updates)
 
@@ -53,7 +54,7 @@ defmodule TalesForge.GMOutputTrimTest do
 
   test "the GM prompt asks for no bookkeeping fields" do
     for role <- [:local, :playtest, :production], field <- @removed_fields do
-      refute Prompts.gm_system(role) =~ field
+      refute Files.gm_system(role) =~ field
     end
   end
 
@@ -100,7 +101,7 @@ defmodule TalesForge.GMOutputTrimTest do
       "context_summary" => "- Weary Pilgrim, evening\n- Marta is wary of the door"
     }
 
-    Req.Test.stub(TalesForge.LLM, fn conn ->
+    Req.Test.stub(TalesForge.AI.LLM, fn conn ->
       Req.Test.json(conn, %{
         "choices" => [%{"message" => %{"role" => "assistant", "content" => Jason.encode!(reply)}}],
         "usage" => %{"prompt_tokens" => 100, "completion_tokens" => 40}

@@ -12,8 +12,8 @@ defmodule Mix.Tasks.E2e.Smoke do
   import Ecto.Query
   alias TalesForge.GameCharacter.Rows
 
+  alias TalesForge.AI.LLM
   alias TalesForge.GameSessions
-  alias TalesForge.LLM
   alias TalesForge.Repo
   alias TalesForge.Schemas.{Scene, Turn}
 

@@ -124,7 +124,7 @@ defmodule TalesForge.DeployLanesTest do
             "lib/ex_tales_forge/repo.ex",
             "priv/repo/migrations/20261009000000_add.exs",
             "config/runtime.exs",
-            "lib/ex_tales_forge/ai_calls.ex",
+            "lib/ex_tales_forge/ai/calls.ex",
             "mix.exs",
             "mix.lock",
             ".github/workflows/ci.yml",

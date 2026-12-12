@@ -60,7 +60,7 @@ defmodule Mix.Tasks.FocusGroup.Run do
 
         File.write!(
           path,
-          Report.markdown(interviews, failures, model: TalesForge.LLM.tier2_model())
+          Report.markdown(interviews, failures, model: TalesForge.AI.LLM.tier2_model())
         )
 
         Mix.shell().info("Report written to #{path}")

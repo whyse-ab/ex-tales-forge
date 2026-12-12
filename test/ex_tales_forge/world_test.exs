@@ -12,15 +12,16 @@ defmodule TalesForge.WorldTest do
 
   import Ecto.Query
 
+  alias TalesForge.AI.LLM
+  alias TalesForge.AI.Prompt.Assemble
+  alias TalesForge.AI.Prompt.Files
   alias TalesForge.Config
-  alias TalesForge.Game.{Context, Intent, Prompts, TurnProcessor}
+  alias TalesForge.Game.{Context, Intent, TurnProcessor}
   alias TalesForge.Game.Schemas.{MechanicalResolution, PlayerAction}
   alias TalesForge.GameSessions
-  alias TalesForge.LLM
-  alias TalesForge.Prompt.Assemble
   alias TalesForge.Schemas.AICall
-  alias TalesForge.World
   alias TalesForge.Schemas.SessionEvent
+  alias TalesForge.World
   alias TalesForge.World.{Agent, Extract, Prices}
 
   setup do
@@ -60,14 +61,14 @@ defmodule TalesForge.WorldTest do
 
     assert is_pid(Agent.whereis(session.id, "valley_inn"))
 
-    section = TalesForge.Prompt.Sections.WorldFacts.text(agents)
+    section = TalesForge.AI.Prompt.Sections.WorldFacts.text(agents)
     assert section =~ "## World facts (true in this world; keep to them)"
     assert section =~ "- Valley Inn [valley_inn] (here): Mug of ale: 2 copper;"
     assert section =~ "Private room: 3 silver a night, paid up front"
     assert section =~ "- Brenna Holt [innkeep] (present):"
     assert section =~ "orc nest"
     assert String.length(section) < 1_500
-    assert TalesForge.Prompt.Sections.WorldFacts.text([]) == nil
+    assert TalesForge.AI.Prompt.Sections.WorldFacts.text([]) == nil
   end
 
   test "validate_facts checks new facts; stored ones reach the agents and survive a restart", %{
@@ -126,10 +127,10 @@ defmodule TalesForge.WorldTest do
     GenServer.stop(Agent.whereis(session.id, "valley_inn"))
     agents = World.collect(session.id, world)
 
-    assert TalesForge.Prompt.Sections.WorldFacts.text(agents) =~
+    assert TalesForge.AI.Prompt.Sections.WorldFacts.text(agents) =~
              "promised: Keep the back room for Lotta until dusk (turn 2)"
 
-    assert TalesForge.Prompt.Sections.WorldFacts.text(agents) =~
+    assert TalesForge.AI.Prompt.Sections.WorldFacts.text(agents) =~
              "Stabling: 4 copper a night (turn 2)"
   end
 
@@ -247,7 +248,7 @@ defmodule TalesForge.WorldTest do
                  raw_action: "I look around the common room."
                })
 
-      assert TalesForge.Prompt.Sections.Prices.text([]) == nil
+      assert TalesForge.AI.Prompt.Sections.Prices.text([]) == nil
       assert Prices.money(30) == "3 silver"
       assert Prices.money(535) == "1 gold 3 silver 5 copper"
     end
@@ -268,7 +269,7 @@ defmodule TalesForge.WorldTest do
     {action, handler} = action(context, "ask Brenna for a room")
     mech = %MechanicalResolution{}
 
-    turn = %Prompts.GmTurn{
+    turn = %Files.GmTurn{
       mechanical: mech,
       player_action: action,
       handler: handler,
@@ -305,7 +306,7 @@ defmodule TalesForge.WorldTest do
         ]
       })
 
-    Req.Test.stub(TalesForge.LLM, fn conn ->
+    Req.Test.stub(TalesForge.AI.LLM, fn conn ->
       {:ok, body, conn} = Plug.Conn.read_body(conn)
       [conv] = Plug.Conn.get_req_header(conn, "x-grok-conv-id")
       body = Jason.decode!(body)

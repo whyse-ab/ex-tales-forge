@@ -17,7 +17,7 @@ defmodule TalesForge.Playtest.JevScorer do
 
   require Logger
 
-  alias TalesForge.AICalls
+  alias TalesForge.AI.Calls
   alias TalesForge.Config
   alias TalesForge.Playtest.{AffectLevels, JevScoring, Personas, Reports}
   alias TalesForge.Scenes
@@ -151,7 +151,7 @@ defmodule TalesForge.Playtest.JevScorer do
         _ -> round(input / 1_000_000 * 0.042 * 1_000_000)
       end
 
-    AICalls.record(%{
+    Calls.record(%{
       purpose: "scorer",
       call_type: "jev",
       model: Map.get(reply, :model) || @model,

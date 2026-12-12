@@ -18,12 +18,12 @@ defmodule TalesForge.Game.PromptGoldenTest do
   """
   use TalesForge.DataCase, async: false
 
+  alias TalesForge.AI.Prompt.Assemble
+  alias TalesForge.AI.Prompt.Files
   alias TalesForge.Game.Context
-  alias TalesForge.Game.Prompts
   alias TalesForge.Game.Schemas.{HandlerResult, MechanicalResolution, PlayerAction, SingleAction}
   alias TalesForge.GameCharacter.Roster
   alias TalesForge.GameSessions
-  alias TalesForge.Prompt.Assemble
 
   @dir Path.expand("../../fixtures/prompts", __DIR__)
 
@@ -39,7 +39,7 @@ defmodule TalesForge.Game.PromptGoldenTest do
     end
   end
 
-  # One golden per prompt flag (`TalesForge.Prompt.Ctx.read_flags/0`). The
+  # One golden per prompt flag (`TalesForge.AI.Prompt.Ctx.read_flags/0`). The
   # context holds the data of every flag section; only the flag that is on
   # adds its section. "off" has every flag off.
   for flag <-
@@ -116,7 +116,7 @@ defmodule TalesForge.Game.PromptGoldenTest do
     {:ok, session} = GameSessions.create_session(%{name: "Golden", adventure_id: "tin_valley"})
     context = Context.build_gm_context(session)
     variant = if role == :production, do: :lean, else: :full
-    schema = TalesForge.LLM.narration_schema(variant)["properties"]
+    schema = TalesForge.AI.LLM.narration_schema(variant)["properties"]
 
     actual =
       ("===== reply fields =====\n" <>
@@ -181,7 +181,7 @@ defmodule TalesForge.Game.PromptGoldenTest do
 
     Assemble.gm_messages(
       context,
-      %Prompts.GmTurn{
+      %Files.GmTurn{
         mechanical: %MechanicalResolution{skill: "insight", roll: 14, outcome: "success"},
         player_action: player_action,
         handler: %HandlerResult{handler: "observe", skill: "insight"},

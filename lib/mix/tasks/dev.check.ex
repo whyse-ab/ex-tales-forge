@@ -55,12 +55,12 @@ defmodule Mix.Tasks.Dev.Check do
     end
 
     Mix.shell().info("      LLM provider: #{provider}")
-    Mix.shell().info("      Tier 1 model: #{TalesForge.LLM.tier1_model()}")
-    Mix.shell().info("      Tier 2 model: #{TalesForge.LLM.tier2_model()}")
+    Mix.shell().info("      Tier 1 model: #{TalesForge.AI.LLM.tier1_model()}")
+    Mix.shell().info("      Tier 2 model: #{TalesForge.AI.LLM.tier2_model()}")
 
-    model = TalesForge.LLM.effective_xai_model()
+    model = TalesForge.AI.LLM.effective_xai_model()
 
-    if key_present?(key) and TalesForge.LLM.reasoning_model?(model) do
+    if key_present?(key) and TalesForge.AI.LLM.reasoning_model?(model) do
       Mix.shell().error(
         "[warning] XAI_MODEL looks like a reasoning model — use grok-4.20-0309-non-reasoning for fast turns"
       )

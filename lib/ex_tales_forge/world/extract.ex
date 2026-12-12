@@ -3,7 +3,7 @@ defmodule TalesForge.World.Extract do
   World agents round 2: new facts and NPC promises read from the finished GM
   narration, after the turn and off its critical path.
 
-  One small LLM call (`TalesForge.LLM.complete_fact_extract/3`: purpose
+  One small LLM call (`TalesForge.AI.LLM.complete_fact_extract/3`: purpose
   `fact_extract`, call_type llm, conv id `<session>:facts`) gets the turn's
   entities, their known facts, what the player character did and the
   narration, and returns typed facts (`fact`, `price`, `promise`). Elixir
@@ -20,8 +20,8 @@ defmodule TalesForge.World.Extract do
 
   require Logger
 
-  alias TalesForge.AICalls.Steps
-  alias TalesForge.LLM
+  alias TalesForge.AI.Calls.Steps
+  alias TalesForge.AI.LLM
   alias TalesForge.World
 
   @narration_chars 3_000
@@ -30,7 +30,7 @@ defmodule TalesForge.World.Extract do
     @moduledoc """
     One extraction: the session and turn, what the player character did
     (`raw_action`), the GM `narrative`, the turn's world `agents` and the
-    step `tags` of `TalesForge.AICalls.Steps`.
+    step `tags` of `TalesForge.AI.Calls.Steps`.
     """
     defstruct [:session_id, :turn_number, :raw_action, :narrative, agents: [], tags: %{}]
 

@@ -17,14 +17,14 @@ defmodule TalesForge.Game.TurnProcessor do
 
   alias TalesForge.GameCharacter
 
-  alias TalesForge.AICalls.{Steps, Tags}
+  alias TalesForge.AI.Calls.{Steps, Tags}
 
   alias TalesForge.Game.Schemas.{GMStructuredResponse, PlayerAction}
 
+  alias TalesForge.AI.LLM
   alias TalesForge.Game.Turn
   alias TalesForge.Game.Turn.{Board, Store}
   alias TalesForge.Intention
-  alias TalesForge.LLM
   alias TalesForge.PubSub.GameSession, as: SessionPubSub
   alias TalesForge.Repo
   alias TalesForge.Schemas.GameSession
@@ -32,7 +32,7 @@ defmodule TalesForge.Game.TurnProcessor do
   @doc """
   Runs one turn. The main steps (rules, prompt build, GM call, persistence)
   are timed and recorded in `ai_calls` as `call_type` `function` rows
-  (`TalesForge.AICalls.Steps`), whether the turn succeeds or fails.
+  (`TalesForge.AI.Calls.Steps`), whether the turn succeeds or fails.
 
   `player_action_map` is the encoded `PlayerAction` from the intent step.
   Returns `{:ok, payload}` once the turn is persisted and broadcast, or

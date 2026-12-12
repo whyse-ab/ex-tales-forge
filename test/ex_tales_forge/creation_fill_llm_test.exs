@@ -7,7 +7,7 @@ defmodule TalesForge.CreationFillLLMTest do
 
   import ExUnit.CaptureLog
 
-  alias TalesForge.AICalls
+  alias TalesForge.AI.Calls
   alias TalesForge.CharacterCreation, as: CC
   alias TalesForge.CharacterCreation.{Conversation, Draft, Fill}
   alias TalesForge.CharacterCreation.Fill.{LLMAdapter, Prompt}
@@ -52,7 +52,7 @@ defmodule TalesForge.CreationFillLLMTest do
     test_pid = self()
     {:ok, agent} = Agent.start_link(fn -> contents end)
 
-    Req.Test.stub(TalesForge.LLM, fn conn ->
+    Req.Test.stub(TalesForge.AI.LLM, fn conn ->
       {:ok, body, conn} = Plug.Conn.read_body(conn)
       send(test_pid, {:request, Jason.decode!(body)})
 
@@ -106,7 +106,7 @@ defmodule TalesForge.CreationFillLLMTest do
     assert row.game_session_id == nil and row.draft_id == id
     # 1000 input tokens at 1.25 + 200 output tokens at 2.50 USD per 1M (config :llm_prices).
     assert row.cost_micro_usd == 1_750 and row.cost_source == "price_table"
-    assert AICalls.Draft.total_cost(id) == 1_750
+    assert Calls.Draft.total_cost(id) == 1_750
   end
 
   test "an unusable reply is not asked again", %{id: id} do
@@ -131,7 +131,7 @@ defmodule TalesForge.CreationFillLLMTest do
   end
 
   test "an HTTP error gives its status and never the body into the type", %{id: id} do
-    Req.Test.stub(TalesForge.LLM, fn conn ->
+    Req.Test.stub(TalesForge.AI.LLM, fn conn ->
       conn |> Plug.Conn.put_status(503) |> Req.Test.json(%{"error" => "PLAYER WORDS HERE"})
     end)
 
@@ -161,7 +161,7 @@ defmodule TalesForge.CreationFillLLMTest do
       Application.put_env(:ex_tales_forge, :ai_spend_caps, day_micro_usd: 1)
 
       :ok =
-        AICalls.record(%{
+        Calls.record(%{
           purpose: "gm",
           model: "grok-4.3",
           status: "ok",

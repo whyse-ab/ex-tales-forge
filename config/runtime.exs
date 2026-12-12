@@ -212,7 +212,7 @@ if config_env() != :test do
   config :jev, api_key: System.get_env("TYPESAFE_API_KEY")
 end
 
-# Player intent as one Jev call (TalesForge.IntentJev). Config, not secrets.
+# Player intent as one Jev call (TalesForge.AI.Jev.Intent). Config, not secrets.
 # INTENT_JEV: on (default) | off, one global switch read on every turn.
 # The key is TYPESAFE_INTENT_API_KEY (a secret; each Fly app has its own), on the
 # named Jev endpoint :intent, which inherits neither the TypeSafe key nor the
@@ -234,7 +234,7 @@ if config_env() != :test do
   # Never raise on INTENT_JEV: an unknown value (including the old "shadow")
   # is :off, and the raw value is kept for the boot log and the costs banner.
   {intent_jev, intent_jev_invalid} =
-    case TalesForge.IntentJev.Switch.parse(System.get_env("INTENT_JEV")) do
+    case TalesForge.AI.Jev.Switch.parse(System.get_env("INTENT_JEV")) do
       {:ok, mode} -> {mode, nil}
       {:invalid, :off, raw} -> {:off, raw}
     end
@@ -299,7 +299,7 @@ end
 # defaults to 0.50; "0" stops those calls. In production the session cap
 # defaults to $1 and the day cap to $10 (the terms page promises both), so they
 # hold without a secret; the variables still override them. Read by
-# TalesForge.AICalls.check_spend_caps/3.
+# TalesForge.AI.Calls.check_spend_caps/3.
 if config_env() != :test do
   usd_cap = fn name ->
     case String.trim(System.get_env(name, "")) do

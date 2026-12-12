@@ -2,7 +2,7 @@ defmodule TalesForge.Locations.MoveTurnsTest do
   @moduledoc """
   Moves through the real turn path (`TalesForge.Game.TurnProcessor.run/3`)
   with TURN_APPLY_OUTCOMES on: the intent is Jev's reading
-  through `TalesForge.IntentJev.decide/1` (band, clarify step and validation
+  through `TalesForge.AI.Jev.Intent.decide/1` (band, clarify step and validation
   against the session's intent context), as in `TalesForge.GameSessions`.
   Playtest sessions 9747d773 and 39fcbc9d (2026-10-21).
   """
@@ -12,12 +12,13 @@ defmodule TalesForge.Locations.MoveTurnsTest do
   import Ecto.Query
   import TalesForge.PlaytestHelpers, only: [stub_llm: 1]
 
-  alias TalesForge.Game.{Context, JevIntent}
-  alias TalesForge.Game.Schemas.PlayerAction
+  alias TalesForge.AI.Jev.Intent
+  alias TalesForge.AI.Jev.Read
+  alias TalesForge.AI.Jev.Reading
+  alias TalesForge.Game.Context
   alias TalesForge.Game.{SceneProcessor, TurnProcessor}
+  alias TalesForge.Game.Schemas.PlayerAction
   alias TalesForge.GameSessions
-  alias TalesForge.IntentJev
-  alias TalesForge.IntentJev.Read
   alias TalesForge.Locations.{Grid, Pack, Position, Positions}
   alias TalesForge.Schemas.{GameSession, Scene, SessionEvent}
 
@@ -118,7 +119,7 @@ defmodule TalesForge.Locations.MoveTurnsTest do
   defp play(id, {text, type, target}, recorded) do
     session = GameSessions.get_session!(id)
     context = Context.build_intent_context(session)
-    candidates = JevIntent.candidates(context)
+    candidates = Reading.candidates(context)
     cand = Enum.find(candidates, &(&1.id == target))
 
     reply = %{
@@ -131,10 +132,10 @@ defmodule TalesForge.Locations.MoveTurnsTest do
       probabilities: %{action: recorded[:actions] || %{type => 1.0}}
     }
 
-    reading = JevIntent.decode(reply, candidates, text: text, context: context)
+    reading = Reading.decode(reply, candidates, text: text, context: context)
 
     {band, action, _gm, _meta} =
-      IntentJev.decide(%Read{
+      Intent.decide(%Read{
         reading: reading,
         candidates: candidates,
         context: context,
@@ -150,7 +151,7 @@ defmodule TalesForge.Locations.MoveTurnsTest do
        %{id: id, pc: pc} do
     # The bar is offered once, as the spot (no "bar counter" fixture beside it).
     context = Context.build_intent_context(GameSessions.get_session!(id))
-    refute Enum.any?(JevIntent.candidates(context), &(&1.kind == :fixture and &1.id =~ "bar"))
+    refute Enum.any?(Reading.candidates(context), &(&1.kind == :fixture and &1.id =~ "bar"))
 
     assert play(id, {"I go to the bar.", :move, "bar desk"}, @t2) == :act
 

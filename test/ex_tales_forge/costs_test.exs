@@ -1,7 +1,7 @@
 defmodule TalesForge.CostsTest do
   use TalesForge.DataCase, async: false
 
-  alias TalesForge.AICalls
+  alias TalesForge.AI.Calls
   alias TalesForge.Costs
   alias TalesForge.Costs.Peer
   alias TalesForge.Costs.PlaytestRuns
@@ -23,13 +23,13 @@ defmodule TalesForge.CostsTest do
 
   describe "buckets" do
     test "game is every purpose that isn't a bot purpose" do
-      assert AICalls.buckets() == ["game", "persona", "scorer", "persona_interview"]
-      assert AICalls.bucket("gm") == "game"
-      assert AICalls.bucket("intent") == "game"
-      assert AICalls.bucket("scene") == "game"
-      assert AICalls.bucket("persona") == "persona"
-      assert AICalls.bucket("scorer") == "scorer"
-      assert AICalls.bucket("persona_interview") == "persona_interview"
+      assert Calls.buckets() == ["game", "persona", "scorer", "persona_interview"]
+      assert Calls.bucket("gm") == "game"
+      assert Calls.bucket("intent") == "game"
+      assert Calls.bucket("scene") == "game"
+      assert Calls.bucket("persona") == "persona"
+      assert Calls.bucket("scorer") == "scorer"
+      assert Calls.bucket("persona_interview") == "persona_interview"
     end
 
     test "spend_by_bucket sums calls, cost, capped and errors per bucket" do
@@ -41,7 +41,7 @@ defmodule TalesForge.CostsTest do
       insert!("persona", 0, ~U[2026-10-15 09:00:00Z], status: "capped")
       insert!("persona_interview", 70, ~U[2026-10-15 09:00:00Z])
 
-      assert AICalls.spend_by_bucket(~U[2026-10-15 00:00:00Z], @now) == %{
+      assert Calls.spend_by_bucket(~U[2026-10-15 00:00:00Z], @now) == %{
                "game" => %{calls: 4, cost_micro_usd: 1_500, capped: 1, errors: 1},
                "persona" => %{calls: 2, cost_micro_usd: 50, capped: 1, errors: 0},
                "scorer" => %{calls: 0, cost_micro_usd: 0, capped: 0, errors: 0},
@@ -52,11 +52,11 @@ defmodule TalesForge.CostsTest do
 
   describe "time windows (Europe/Stockholm)" do
     test "month_start is the Stockholm calendar month, across DST" do
-      assert AICalls.month_start(@now) == ~U[2026-09-30 22:00:00Z]
-      assert AICalls.month_start(~U[2026-09-30 21:59:59Z]) == ~U[2026-08-31 22:00:00Z]
-      assert AICalls.month_start(~U[2026-09-30 22:00:00Z]) == ~U[2026-09-30 22:00:00Z]
+      assert Calls.month_start(@now) == ~U[2026-09-30 22:00:00Z]
+      assert Calls.month_start(~U[2026-09-30 21:59:59Z]) == ~U[2026-08-31 22:00:00Z]
+      assert Calls.month_start(~U[2026-09-30 22:00:00Z]) == ~U[2026-09-30 22:00:00Z]
       # November starts in CET (UTC+1)
-      assert AICalls.month_start(~U[2026-11-10 12:00:00Z]) == ~U[2026-10-31 23:00:00Z]
+      assert Calls.month_start(~U[2026-11-10 12:00:00Z]) == ~U[2026-10-31 23:00:00Z]
     end
 
     test "today starts at Stockholm midnight and the month at the 1st, Stockholm time" do

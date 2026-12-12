@@ -94,7 +94,7 @@ defmodule TalesForge.Game.Inventory do
   # The buy `action` with the item its words `text` name from its seller's
   # stock (every trader's when it names no seller), when it has none. An
   # unclear buy ("I order a meal") already has its `"options"` from Jev's
-  # kind target (`goods:<kind>`, `TalesForge.Game.JevIntent`).
+  # kind target (`goods:<kind>`, `TalesForge.AI.Jev.Reading`).
   # Playtest session 8a9dbde9 (#470 retest): "I buy a mug of ale from
   # Brenna" had no item, and it became a 2c payment nobody received.
   @spec named_item(SingleAction.t(), %{String.t() => GameCharacter.t()}, String.t() | nil) ::

@@ -13,16 +13,16 @@ defmodule TalesForge.Schemas.AICall do
   split per adventure and rules system. `started_at` (microseconds) is when the
   request or step began; `inserted_at` is when it was recorded. `meta` holds
   call details that are not tokens or cost, e.g. the Jev intent read, its band,
-  safety label and quote decision, or the shadow diff (`TalesForge.IntentJev`).
+  safety label and quote decision, or the shadow diff (`TalesForge.AI.Jev.Intent`).
 
   `draft_id` tags the calls of the creation GM (purpose `creation_gm`): the id of
   the player's stored character draft, which has no game session yet. The draft
-  spend cap sums by it (`TalesForge.AICalls.Draft.check_spend_caps/2`). It is
+  spend cap sums by it (`TalesForge.AI.Calls.Draft.check_spend_caps/2`). It is
   not a foreign key, because the draft row is deleted when the tale begins.
 
   `latency_ms` is the total time of one request. For a streamed call,
   `ttft_ms` is the time to the first token. `narration_variant` is the GM
-  reply variant (`"full"` or `"lean"`, `TalesForge.LLM.gm_variant/1`).
+  reply variant (`"full"` or `"lean"`, `TalesForge.AI.LLM.gm_variant/1`).
   """
   use Ecto.Schema
   import Ecto.Changeset

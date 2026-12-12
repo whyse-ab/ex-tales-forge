@@ -55,7 +55,7 @@ config :ex_tales_forge, :reviewer_access, code: nil, until: nil
 config :ex_tales_forge, :reviewer_failure_delay_ms, 0
 
 # LLM HTTP goes to Req.Test stubs (tests that switch LLM_PROVIDER away from mock).
-config :ex_tales_forge, :llm_req_options, plug: {Req.Test, TalesForge.LLM}
+config :ex_tales_forge, :llm_req_options, plug: {Req.Test, TalesForge.AI.LLM}
 
 # Admin costs page peer HTTP goes to Req.Test stubs; the peer URL/token are
 # unset unless a test puts them.
@@ -77,14 +77,14 @@ config :jev,
 # The code heat map (TalesForge.CodeHeat) does not sample in tests.
 config :ex_tales_forge, TalesForge.CodeHeat, enabled: false
 
-# Jev intent (TalesForge.IntentJev): the named :intent endpoint without a key, so
+# Jev intent (TalesForge.AI.Jev.Intent): the named :intent endpoint without a key, so
 # no test reaches TypeSafe; a test that needs it puts a key with
 # Application.put_env/3 and stubs Jev.HTTP with Req.Test. INTENT_JEV is off
 # unless a test sets :intent_jev (the global switch).
 config :jev,
   endpoints: [intent: [base_url: "https://api.typesafe.ai", api_key: nil, model: "jev-1.13.0"]]
 
-# The Jev breaker (TalesForge.IntentJev.Breaker) is one VM-wide :persistent_term,
+# The Jev breaker (TalesForge.AI.Jev.Breaker) is one VM-wide :persistent_term,
 # so it is off here; its own test turns it on.
 config :ex_tales_forge, :jev_breaker, false
 

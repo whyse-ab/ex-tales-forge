@@ -11,7 +11,7 @@ defmodule TalesForge.Game.Turn.Premise do
   require Logger
   import Ecto.Query
 
-  alias TalesForge.AICalls.Steps
+  alias TalesForge.AI.Calls.Steps
   alias TalesForge.Fronts
   alias TalesForge.Game.PremiseCheck
   alias TalesForge.Game.PremiseCheck.Input

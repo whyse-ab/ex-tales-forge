@@ -2,6 +2,7 @@ defmodule TalesForge.Game.PeopleAgencyTest do
   use TalesForge.DataCase, async: false
   alias TalesForge.GameCharacter.Rows
 
+  alias TalesForge.AI.Prompt.Assemble
   alias TalesForge.Fronts
   alias TalesForge.Game.ActionHandler
   alias TalesForge.Game.Context
@@ -13,7 +14,6 @@ defmodule TalesForge.Game.PeopleAgencyTest do
   alias TalesForge.Game.TurnProcessor
   alias TalesForge.Game.WorldSim
   alias TalesForge.GameSessions
-  alias TalesForge.Prompt.Assemble
   alias TalesForge.Repo
   alias TalesForge.Schemas.SessionEvent
 

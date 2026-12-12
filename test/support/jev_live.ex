@@ -34,7 +34,7 @@ defmodule TalesForge.JevLive do
   The recorded read as `TalesForge.Game.TradeOffersTest`-style stub
   options: `:action` (Jev's top action label), `:target` (a candidate id or
   nil), `:confidence` (the raw confidence as action and target confidence,
-  which `TalesForge.Game.JevIntent` turns back into that raw confidence),
+  which `TalesForge.AI.Jev.Reading` turns back into that raw confidence),
   `:probabilities` and, when the turn answered an open offer, `:offer_answer`.
   """
   @spec read(turn()) :: keyword()

@@ -1,7 +1,7 @@
 defmodule TalesForgeWeb.JevHealthCard do
   @moduledoc """
   The Jev health block of the admin costs page: how the play turns of the last
-  24 hours were read (`TalesForge.AICalls.JevHealth`), with a red banner on an
+  24 hours were read (`TalesForge.AI.Calls.JevHealth`), with a red banner on an
   unrecognised `INTENT_JEV` value, any auth error, or a fallback rate over the
   limit.
   """

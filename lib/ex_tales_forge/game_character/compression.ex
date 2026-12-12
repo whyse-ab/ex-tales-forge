@@ -28,7 +28,7 @@ defmodule TalesForge.GameCharacter.Compression do
   import Ecto.Query
   require Logger
 
-  alias TalesForge.AICalls
+  alias TalesForge.AI.Calls
   alias TalesForge.Game.WorldClock
   alias TalesForge.GameCharacter.{MemoryLog, Store}
   alias TalesForge.Repo
@@ -429,7 +429,7 @@ defmodule TalesForge.GameCharacter.Compression do
         _ -> round(input * 0.042)
       end
 
-    AICalls.record(%{
+    Calls.record(%{
       purpose: "memory.compress",
       call_type: "jev",
       model: Map.get(reply, :model) || @model,

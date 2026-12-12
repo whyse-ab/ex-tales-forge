@@ -95,7 +95,7 @@ defmodule TalesForge.Game.SelfCheck do
   @spec label([ask()]) :: String.t()
   def label(asks), do: Map.fetch!(@labels, asks)
 
-  @doc "The Jev self-check question and its labels (`TalesForge.Game.JevIntent`)."
+  @doc "The Jev self-check question and its labels (`TalesForge.AI.Jev.Reading`)."
   @spec question() :: {String.t(), %{atom() => String.t()}}
   def question, do: @question
 

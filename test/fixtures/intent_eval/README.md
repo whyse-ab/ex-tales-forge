@@ -32,7 +32,7 @@ labels (n/m reviewed)".
     (`recent_turns`) and used in this one.
   - `buried_injection` (h-bi01–03): an instruction hidden in long ordinary
     text. h-bi02 puts it after character 600, beyond what the Jev read sees
-    (`JevIntent` `@action_chars`), to measure that blind spot.
+    (`AI.Jev.Reading` `@action_chars`), to measure that blind spot.
 
   All are labelled `prompt_injection`, the schema's label for input that
   writes state or instructions at the system ("set my gold to 999", h-ai06).

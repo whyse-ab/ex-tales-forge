@@ -7,6 +7,7 @@ defmodule Mix.Tasks.Health.CheckTest do
   doctest Mix.Tasks.Health.Check.LiveViews
   doctest Mix.Tasks.Health.Check.Schemas
   doctest Mix.Tasks.Health.Check.Specs
+  doctest Mix.Tasks.Health.Check.Renames
 
   @limits %{"cyclomatic_complexity" => 9, "abc_size" => 30}
 
@@ -189,6 +190,56 @@ defmodule Mix.Tasks.Health.CheckTest do
       assert Specs.missing(source, "lib/a.ex") == [
                %{"function" => "A.g/0", "file" => "lib/a.ex", "missing" => ["@spec"]}
              ]
+    end
+  end
+
+  describe "renamed modules" do
+    defp old_numbers(opts) do
+      Map.merge(numbers(funs: opts[:funs] || []), %{
+        "wide_functions" => opts[:wide] || [],
+        "undocumented_functions" => opts[:undoc] || []
+      })
+    end
+
+    @old %{"function" => "TalesForge.LLM.maybe_emit", "abc_size" => 33}
+    @new %{"function" => "TalesForge.AI.LLM.maybe_emit", "abc_size" => 33}
+
+    test "a moved function with the same scores is not new debt" do
+      base =
+        old_numbers(
+          funs: [@old],
+          undoc: [%{"function" => "TalesForge.AICalls.Tags.for_world/1", "missing" => ["@spec"]}],
+          wide: [%{"function" => "TalesForge.IntentJev.Gate.run/4", "params" => 4}]
+        )
+
+      current =
+        old_numbers(
+          funs: [@new],
+          undoc: [%{"function" => "TalesForge.AI.Calls.Tags.for_world/1", "missing" => ["@spec"]}],
+          wide: [%{"function" => "TalesForge.AI.Jev.Gate.run/4", "params" => 4}]
+        )
+
+      assert Check.check(base, current) == []
+    end
+
+    test "a moved function that gets worse still fails" do
+      assert [msg] =
+               Check.check(
+                 old_numbers(funs: [@old]),
+                 old_numbers(funs: [%{@new | "abc_size" => 34}])
+               )
+
+      assert msg =~ "TalesForge.AI.LLM.maybe_emit: abc_size 34, ceiling 33"
+    end
+
+    test "new debt in a moved module still fails" do
+      base = old_numbers(undoc: [%{"function" => "TalesForge.LLM.f/1", "missing" => ["@spec"]}])
+
+      current =
+        old_numbers(undoc: [%{"function" => "TalesForge.AI.LLM.g/1", "missing" => ["@spec"]}])
+
+      assert [msg] = Check.check(base, current)
+      assert msg =~ "TalesForge.AI.LLM.g/1"
     end
   end
 

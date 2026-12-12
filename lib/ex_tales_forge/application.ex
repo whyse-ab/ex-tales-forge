@@ -22,7 +22,7 @@ defmodule TalesForge.Application do
       TalesForge.Online.Peer,
       {Task.Supervisor, name: TalesForge.Playtest.Supervisor},
       {Task.Supervisor, name: TalesForge.Playtest.SeriesSupervisor},
-      {Task.Supervisor, name: TalesForge.IntentJev.Supervisor},
+      {Task.Supervisor, name: TalesForge.AI.Jev.Supervisor},
       TalesForge.AdminAuth.MembershipCache,
       TalesForgeWeb.Endpoint,
       # Playtest only: the hourly code heat map sample (TalesForge.CodeHeat).

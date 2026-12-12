@@ -5,7 +5,7 @@ defmodule TalesForge.Game.Turn.Adapters do
 
     * `npc` — the NPC reactions (`TalesForge.Game.CharacterReactions.react/1`; the
       Jev call with its timeout, `NPC_REACTIONS_TIMEOUT_MS`, default 600 ms);
-    * `gm` — the GM call (`TalesForge.LLM.complete_turn/1`);
+    * `gm` — the GM call (`TalesForge.AI.LLM.complete_turn/1`);
     * `stream` — gets each GM text chunk (`{:turn_stream, chunk}` on the
       session topic);
     * `profiles` — the present NPCs for the noticed details
@@ -19,7 +19,7 @@ defmodule TalesForge.Game.Turn.Adapters do
   """
 
   defstruct npc: &TalesForge.Game.CharacterReactions.react/1,
-            gm: &TalesForge.LLM.complete_turn/1,
+            gm: &TalesForge.AI.LLM.complete_turn/1,
             stream: &__MODULE__.broadcast/2,
             profiles: &TalesForge.GameCharacter.Roster.notice_profiles/2,
             store: &TalesForge.Game.Turn.Store.persist/1,

@@ -9,10 +9,10 @@ defmodule TalesForge.CreationGmLLMTest do
 
   import ExUnit.CaptureLog
 
-  alias TalesForge.AICalls
+  alias TalesForge.AI.Calls
   alias TalesForge.CharacterCreation.Conversation
-  alias TalesForge.CharacterCreation.{Parts, Proposal, Turn}
   alias TalesForge.CharacterCreation.Conversation.{LLMAdapter, StubAdapter}
+  alias TalesForge.CharacterCreation.{Parts, Proposal, Turn}
   alias TalesForge.Game.Adventures
   alias TalesForge.Game.WorldCanon
   alias TalesForge.Schemas.AICall
@@ -35,7 +35,7 @@ defmodule TalesForge.CreationGmLLMTest do
     test_pid = self()
     {:ok, agent} = Agent.start_link(fn -> contents end)
 
-    Req.Test.stub(TalesForge.LLM, fn conn ->
+    Req.Test.stub(TalesForge.AI.LLM, fn conn ->
       {:ok, body, conn} = Plug.Conn.read_body(conn)
       send(test_pid, {:request, Jason.decode!(body)})
       content = Agent.get_and_update(agent, fn [c | rest] -> {c, rest} end)
@@ -144,7 +144,7 @@ defmodule TalesForge.CreationGmLLMTest do
     assert row.conv_id == "tales-forge-creation_gm"
     # 100 input tokens at 1.25 + 20 output tokens at 2.50 USD per 1M (config :llm_prices).
     assert row.cost_micro_usd == 175 and row.cost_source == "price_table"
-    assert AICalls.Draft.total_cost(draft) == 175
+    assert Calls.Draft.total_cost(draft) == 175
   end
 
   test "a reply with a number is rejected, logged, and asked again once", %{draft: draft} do
@@ -219,7 +219,7 @@ defmodule TalesForge.CreationGmLLMTest do
       fresh = Ecto.UUID.generate()
       c = Conversation.answer(conversation(), adapter: LLMAdapter, draft_id: fresh)
       assert {:gm, "Then it is written." <> _} = List.last(c.turns)
-      assert AICalls.Draft.total_cost(fresh) == 175
+      assert Calls.Draft.total_cost(fresh) == 175
     end
 
     test "the day cap stops the call too", %{draft: draft} do
@@ -227,7 +227,7 @@ defmodule TalesForge.CreationGmLLMTest do
       Application.put_env(:ex_tales_forge, :ai_spend_caps, day_micro_usd: 1)
 
       :ok =
-        AICalls.record(%{
+        Calls.record(%{
           purpose: "gm",
           model: "grok-4.3",
           status: "ok",
