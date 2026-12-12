@@ -22,7 +22,7 @@ defmodule TalesForge.Playtest.FocusGroup do
   playtest and forum evidence, not as customer research.
   """
 
-  alias TalesForge.LLM
+  alias TalesForge.AI.LLM
   alias TalesForge.Playtest.FocusGroup.{Brief, Questions}
   alias TalesForge.Playtest.Personas
 

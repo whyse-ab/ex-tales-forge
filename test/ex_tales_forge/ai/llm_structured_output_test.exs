@@ -1,9 +1,9 @@
-defmodule TalesForge.LLMStructuredOutputTest do
+defmodule TalesForge.AI.LLMStructuredOutputTest do
   use TalesForge.DataCase, async: false
 
+  alias TalesForge.AI.LLM
   alias TalesForge.Game.Schemas.{GMStructuredResponse, HandlerResult, PlayerAction, SingleAction}
   alias TalesForge.GameSessions
-  alias TalesForge.LLM
 
   @system "GM SYSTEM"
   @user "RULES AND STATE"
@@ -27,7 +27,7 @@ defmodule TalesForge.LLMStructuredOutputTest do
     test_pid = self()
     {:ok, agent} = Agent.start_link(fn -> contents end)
 
-    Req.Test.stub(TalesForge.LLM, fn conn ->
+    Req.Test.stub(TalesForge.AI.LLM, fn conn ->
       {:ok, body, conn} = Plug.Conn.read_body(conn)
       send(test_pid, {:request, body})
       content = Agent.get_and_update(agent, fn [c | rest] -> {c, rest} end)

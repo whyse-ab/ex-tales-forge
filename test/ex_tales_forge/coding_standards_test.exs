@@ -12,7 +12,7 @@ defmodule TalesForge.CodingStandardsTest do
   use ExUnit.Case, async: true
 
   @documented [
-    TalesForge.LLM,
+    TalesForge.AI.LLM,
     Mix.Tasks.Docs.CheckLinks,
     TalesForge.Game.TurnProcessor,
     TalesForge.Game.Context,

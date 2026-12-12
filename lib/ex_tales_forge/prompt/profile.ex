@@ -19,7 +19,7 @@ defmodule TalesForge.Prompt.Profile do
     * `SKILL_DETAIL_LEVEL` adds the noticed details;
     * the production role gets the lean GM task (`gm_task_fragments/1`);
       its lean reply (no `location_name`) is the `:lean`
-      variant of `TalesForge.LLM.gm_variant/1`.
+      variant of `TalesForge.AI.LLM.gm_variant/1`.
   """
 
   alias TalesForge.Prompt.Ctx

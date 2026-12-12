@@ -36,7 +36,7 @@ defmodule TalesForge.Game.IntentTest do
   test "a live game reads a low-confidence action with the heuristic, without an LLM call" do
     test_pid = self()
 
-    Req.Test.stub(TalesForge.LLM, fn conn ->
+    Req.Test.stub(TalesForge.AI.LLM, fn conn ->
       send(test_pid, :llm_called)
       Req.Test.json(conn, %{})
     end)

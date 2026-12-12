@@ -1,9 +1,9 @@
-defmodule TalesForge.LLMTest do
+defmodule TalesForge.AI.LLMTest do
   use ExUnit.Case, async: false
 
-  doctest TalesForge.LLM
+  doctest TalesForge.AI.LLM
 
-  alias TalesForge.LLM
+  alias TalesForge.AI.LLM
 
   setup do
     on_exit(fn ->

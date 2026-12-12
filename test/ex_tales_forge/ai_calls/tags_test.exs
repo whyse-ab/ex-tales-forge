@@ -3,10 +3,10 @@ defmodule TalesForge.AICalls.TagsTest do
 
   import ExUnit.CaptureLog
 
+  alias TalesForge.AI.LLM
   alias TalesForge.AICalls
   alias TalesForge.AICalls.{Steps, Tags}
   alias TalesForge.GameSessions
-  alias TalesForge.LLM
   alias TalesForge.Schemas.{AICall, GameSession}
 
   setup do
@@ -151,7 +151,7 @@ defmodule TalesForge.AICalls.TagsTest do
       System.put_env("XAI_API_KEY", "test-key")
       parent = self()
 
-      Req.Test.stub(TalesForge.LLM, fn conn ->
+      Req.Test.stub(TalesForge.AI.LLM, fn conn ->
         send(parent, {:conv, Plug.Conn.get_req_header(conn, "x-grok-conv-id")})
 
         Req.Test.json(conn, %{

@@ -52,7 +52,7 @@ defmodule TalesForge.CreationFillLLMTest do
     test_pid = self()
     {:ok, agent} = Agent.start_link(fn -> contents end)
 
-    Req.Test.stub(TalesForge.LLM, fn conn ->
+    Req.Test.stub(TalesForge.AI.LLM, fn conn ->
       {:ok, body, conn} = Plug.Conn.read_body(conn)
       send(test_pid, {:request, Jason.decode!(body)})
 
@@ -131,7 +131,7 @@ defmodule TalesForge.CreationFillLLMTest do
   end
 
   test "an HTTP error gives its status and never the body into the type", %{id: id} do
-    Req.Test.stub(TalesForge.LLM, fn conn ->
+    Req.Test.stub(TalesForge.AI.LLM, fn conn ->
       conn |> Plug.Conn.put_status(503) |> Req.Test.json(%{"error" => "PLAYER WORDS HERE"})
     end)
 

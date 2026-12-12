@@ -78,7 +78,7 @@ defmodule TalesForge.Locations.PromptTest do
     me = self()
 
     adapters = %Turn.Adapters{
-      gm: fn %TalesForge.LLM.GmTurn{messages: messages} ->
+      gm: fn %TalesForge.AI.LLM.GmTurn{messages: messages} ->
         send(me, {:gm, Enum.map_join(messages, "\n", & &1.content)})
         {:ok, %TalesForge.Game.Schemas.GMStructuredResponse{narrative: "The fire crackles."}}
       end,

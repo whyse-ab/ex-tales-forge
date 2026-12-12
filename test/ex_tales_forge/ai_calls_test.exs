@@ -147,7 +147,7 @@ defmodule TalesForge.AICallsTest do
 
   test "a GM turn records an ai_call linked to the session and turn" do
     {session, player_action} = session_with_action()
-    Req.Test.stub(TalesForge.LLM, &Req.Test.json(&1, @xai_body))
+    Req.Test.stub(TalesForge.AI.LLM, &Req.Test.json(&1, @xai_body))
 
     assert {:ok, %{turn_count: 1}} =
              TurnProcessor.run(session.id, {"look around the tavern", player_action})
@@ -185,7 +185,7 @@ defmodule TalesForge.AICallsTest do
 
   test "a failed GM call still records the steps that ran, the GM step as an error" do
     {session, player_action} = session_with_action()
-    Req.Test.stub(TalesForge.LLM, &Plug.Conn.send_resp(&1, 500, "boom"))
+    Req.Test.stub(TalesForge.AI.LLM, &Plug.Conn.send_resp(&1, 500, "boom"))
 
     capture_log(fn ->
       assert {:error, _} =
@@ -210,7 +210,7 @@ defmodule TalesForge.AICallsTest do
 
   test "a failed ai_call insert does not break the turn" do
     {session, player_action} = session_with_action()
-    Req.Test.stub(TalesForge.LLM, &Req.Test.json(&1, @xai_body))
+    Req.Test.stub(TalesForge.AI.LLM, &Req.Test.json(&1, @xai_body))
     Repo.query!("ALTER TABLE ai_calls ADD CONSTRAINT ai_calls_reject CHECK (false)")
 
     log =
@@ -319,7 +319,7 @@ defmodule TalesForge.AICallsTest do
       SessionPubSub.subscribe(session.id)
       test_pid = self()
 
-      Req.Test.stub(TalesForge.LLM, fn conn ->
+      Req.Test.stub(TalesForge.AI.LLM, fn conn ->
         send(test_pid, :llm_request)
         Req.Test.json(conn, @xai_body)
       end)

@@ -35,7 +35,7 @@ defmodule TalesForge.CreationGmLLMTest do
     test_pid = self()
     {:ok, agent} = Agent.start_link(fn -> contents end)
 
-    Req.Test.stub(TalesForge.LLM, fn conn ->
+    Req.Test.stub(TalesForge.AI.LLM, fn conn ->
       {:ok, body, conn} = Plug.Conn.read_body(conn)
       send(test_pid, {:request, Jason.decode!(body)})
       content = Agent.get_and_update(agent, fn [c | rest] -> {c, rest} end)

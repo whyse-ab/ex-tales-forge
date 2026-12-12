@@ -320,7 +320,7 @@ defmodule TalesForge.Game.TurnSelfCheckTest do
     adapters = %Adapters{
       npc: fn _moment -> [] end,
       stream: fn _id, _chunk -> :ok end,
-      gm: fn %TalesForge.LLM.GmTurn{messages: messages} ->
+      gm: fn %TalesForge.AI.LLM.GmTurn{messages: messages} ->
         send(me, {:gm_prompt, List.last(messages).content})
         {:ok, %GMStructuredResponse{narrative: "You look."}}
       end

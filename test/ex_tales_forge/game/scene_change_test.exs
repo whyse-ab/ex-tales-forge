@@ -207,7 +207,7 @@ defmodule TalesForge.Game.SceneChangeTest do
       System.put_env("LLM_PROVIDER", "xai")
       System.put_env("XAI_API_KEY", "test-key")
 
-      Req.Test.stub(TalesForge.LLM, fn conn ->
+      Req.Test.stub(TalesForge.AI.LLM, fn conn ->
         {:ok, body, conn} = Plug.Conn.read_body(conn)
         send(test_pid, {:gm, Jason.decode!(body)})
         content = Jason.encode!(%{"narrative" => "You cross the lane to the square."})

@@ -22,7 +22,7 @@ defmodule TalesForge.Schemas.AICall do
 
   `latency_ms` is the total time of one request. For a streamed call,
   `ttft_ms` is the time to the first token. `narration_variant` is the GM
-  reply variant (`"full"` or `"lean"`, `TalesForge.LLM.gm_variant/1`).
+  reply variant (`"full"` or `"lean"`, `TalesForge.AI.LLM.gm_variant/1`).
   """
   use Ecto.Schema
   import Ecto.Changeset

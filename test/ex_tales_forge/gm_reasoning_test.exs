@@ -170,7 +170,7 @@ defmodule TalesForge.GMReasoningTest do
   end
 
   defp stub_gm(reply) do
-    Req.Test.stub(TalesForge.LLM, fn conn ->
+    Req.Test.stub(TalesForge.AI.LLM, fn conn ->
       Req.Test.json(conn, %{
         "choices" => [%{"message" => %{"role" => "assistant", "content" => Jason.encode!(reply)}}],
         "usage" => %{"prompt_tokens" => 8600, "completion_tokens" => 330}

@@ -1,8 +1,8 @@
-defmodule TalesForge.LLM.StreamReadTest do
+defmodule TalesForge.AI.LLM.StreamReadTest do
   @moduledoc "partial_narrative/1 takes plain text in one split and keeps the escape rules."
   use ExUnit.Case, async: true
 
-  alias TalesForge.LLM.Stream
+  alias TalesForge.AI.LLM.Stream
 
   defp narrative(json), do: Stream.partial_narrative(~s({"narrative":") <> json)
 

@@ -1,12 +1,12 @@
-defmodule TalesForge.LLMConvIdTest do
+defmodule TalesForge.AI.LLMConvIdTest do
   use TalesForge.DataCase, async: false
 
+  alias TalesForge.AI.LLM
   alias TalesForge.Game.Context
   alias TalesForge.Game.Intent
   alias TalesForge.Game.Schemas.PlayerAction
   alias TalesForge.Game.TurnProcessor
   alias TalesForge.GameSessions
-  alias TalesForge.LLM
   alias TalesForge.Prompt.Assemble
 
   @reply %{
@@ -32,7 +32,7 @@ defmodule TalesForge.LLMConvIdTest do
 
     test_pid = self()
 
-    Req.Test.stub(TalesForge.LLM, fn conn ->
+    Req.Test.stub(TalesForge.AI.LLM, fn conn ->
       send(test_pid, {:conv_id, Plug.Conn.get_req_header(conn, "x-grok-conv-id")})
       Req.Test.json(conn, @reply)
     end)

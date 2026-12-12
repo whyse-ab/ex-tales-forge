@@ -20,7 +20,7 @@ defmodule TalesForge.CharacterCreation.Fill do
     player declined. The page then shows these as "GM's suggestion", and a
     clear or a replace goes the declined way, as for any GM line.
   * **Limits:** 10 seconds (`timeout_ms/0`), no retry, at most 400 output
-    tokens (`TalesForge.LLM.complete_creation_fill/3`).
+    tokens (`TalesForge.AI.LLM.complete_creation_fill/3`).
   """
 
   alias TalesForge.CharacterCreation.Conversation.Prompt.Recent

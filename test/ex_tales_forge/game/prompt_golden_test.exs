@@ -116,7 +116,7 @@ defmodule TalesForge.Game.PromptGoldenTest do
     {:ok, session} = GameSessions.create_session(%{name: "Golden", adventure_id: "tin_valley"})
     context = Context.build_gm_context(session)
     variant = if role == :production, do: :lean, else: :full
-    schema = TalesForge.LLM.narration_schema(variant)["properties"]
+    schema = TalesForge.AI.LLM.narration_schema(variant)["properties"]
 
     actual =
       ("===== reply fields =====\n" <>

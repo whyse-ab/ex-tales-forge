@@ -106,8 +106,8 @@ lib/ex_tales_forge/game_sessions/
 lib/ex_tales_forge/character_creation.ex
 lib/ex_tales_forge/character_creation/
 lib/ex_tales_forge/workers/
-lib/ex_tales_forge/llm.ex
-lib/ex_tales_forge/llm/
+lib/ex_tales_forge/ai/llm.ex
+lib/ex_tales_forge/ai/llm/
 lib/ex_tales_forge_web/live/play_live.ex
 lib/ex_tales_forge_web/components/play_components.ex
 

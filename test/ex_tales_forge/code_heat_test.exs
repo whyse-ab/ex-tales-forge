@@ -41,7 +41,7 @@ defmodule TalesForge.CodeHeatTest do
       totals = %{
         {TalesForge.AppRole, :role, 1} => {10, 300},
         {TalesForge.AppRole, :playtest?, 1} => {50, 100},
-        {TalesForge.LLM, :chat, 2} => {2, 900}
+        {TalesForge.AI.LLM, :chat, 2} => {2, 900}
       }
 
       for i <- 1..3 do
@@ -58,7 +58,11 @@ defmodule TalesForge.CodeHeatTest do
       assert latest.modules == 7
 
       assert [
-               %{"module" => "TalesForge.LLM", "function" => "chat/2", "app" => "ex_tales_forge"},
+               %{
+                 "module" => "TalesForge.AI.LLM",
+                 "function" => "chat/2",
+                 "app" => "ex_tales_forge"
+               },
                _
              ] =
                latest.rows
@@ -129,7 +133,7 @@ defmodule TalesForge.CodeHeatTest do
     @rows [
       %{
         "app" => "a",
-        "module" => "TalesForge.LLM",
+        "module" => "TalesForge.AI.LLM",
         "function" => "chat/2",
         "calls" => 4,
         "time_us" => 4000
@@ -141,7 +145,7 @@ defmodule TalesForge.CodeHeatTest do
 
     test "colors by average time and marks AI modules and hot spots" do
       [first | _] = tiles = CodeHeat.tiles(@rows, level: :module, metric: :avg)
-      assert first.label == "TalesForge.LLM"
+      assert first.label == "TalesForge.AI.LLM"
       assert first.value == 1000.0
       assert first.ai
       assert first.hot

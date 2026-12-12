@@ -12,7 +12,7 @@ defmodule TalesForgeWeb.GameDebugControllerTest do
   @forbidden [
     TalesForge.AICalls,
     TalesForge.AICalls.Steps,
-    TalesForge.LLM,
+    TalesForge.AI.LLM,
     TalesForge.AI.Jev.Intent,
     TalesForge.GameSessions
   ]

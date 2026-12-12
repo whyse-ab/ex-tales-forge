@@ -1,15 +1,15 @@
-defmodule TalesForge.LLM do
+defmodule TalesForge.AI.LLM do
   @moduledoc """
   Two-tier LLM client with mock fallback and JSON validation retry.
   """
 
   require Logger
 
+  alias TalesForge.AI.LLM.{Endpoint, GmTurn, Request}
+  alias TalesForge.AI.LLM.Stream, as: SSE
   alias TalesForge.AICalls
   alias TalesForge.AppRole
   alias TalesForge.Config
-  alias TalesForge.LLM.{Endpoint, GmTurn, Request}
-  alias TalesForge.LLM.Stream, as: SSE
 
   alias TalesForge.Game.Schemas.{
     GMStructuredResponse,
@@ -100,9 +100,9 @@ defmodule TalesForge.LLM do
   @doc """
   The GM reply variant for an app role: `:lean` on production, else `:full`.
 
-      iex> TalesForge.LLM.gm_variant(:production)
+      iex> TalesForge.AI.LLM.gm_variant(:production)
       :lean
-      iex> TalesForge.LLM.gm_variant(:playtest)
+      iex> TalesForge.AI.LLM.gm_variant(:playtest)
       :full
   """
   @spec gm_variant(AppRole.role()) :: gm_variant()
@@ -1086,9 +1086,9 @@ defmodule TalesForge.LLM do
   @doc """
   True for reasoning models.
 
-      iex> TalesForge.LLM.reasoning_model?("grok-4-fast-reasoning")
+      iex> TalesForge.AI.LLM.reasoning_model?("grok-4-fast-reasoning")
       true
-      iex> TalesForge.LLM.reasoning_model?("grok-4-fast-non-reasoning")
+      iex> TalesForge.AI.LLM.reasoning_model?("grok-4-fast-non-reasoning")
       false
   """
   @spec reasoning_model?(String.t()) :: boolean()

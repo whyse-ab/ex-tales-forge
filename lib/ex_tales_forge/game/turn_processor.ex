@@ -21,10 +21,10 @@ defmodule TalesForge.Game.TurnProcessor do
 
   alias TalesForge.Game.Schemas.{GMStructuredResponse, PlayerAction}
 
+  alias TalesForge.AI.LLM
   alias TalesForge.Game.Turn
   alias TalesForge.Game.Turn.{Board, Store}
   alias TalesForge.Intention
-  alias TalesForge.LLM
   alias TalesForge.PubSub.GameSession, as: SessionPubSub
   alias TalesForge.Repo
   alias TalesForge.Schemas.GameSession

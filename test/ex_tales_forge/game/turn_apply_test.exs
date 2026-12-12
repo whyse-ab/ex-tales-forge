@@ -35,7 +35,7 @@ defmodule TalesForge.Game.TurnApplyTest do
 
     adapters = %Adapters{
       npc: fn _moment -> [] end,
-      gm: fn %TalesForge.LLM.GmTurn{messages: messages} ->
+      gm: fn %TalesForge.AI.LLM.GmTurn{messages: messages} ->
         send(me, {:gm_prompt, messages |> Enum.map_join("\n", &to_string(&1.content))})
 
         {:ok, %GMStructuredResponse{narrative: "The night passes."}}

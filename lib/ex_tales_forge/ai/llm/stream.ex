@@ -1,4 +1,4 @@
-defmodule TalesForge.LLM.Stream do
+defmodule TalesForge.AI.LLM.Stream do
   @moduledoc """
   Reads a streamed chat completion (`stream: true`, server-sent events).
 
@@ -15,7 +15,7 @@ defmodule TalesForge.LLM.Stream do
   @doc """
   Splits `buffer` into complete SSE `data:` payloads and the rest.
 
-      iex> TalesForge.LLM.Stream.events("data: {\\"a\\":1}\\n\\ndata: [DONE]\\n\\ndata: {")
+      iex> TalesForge.AI.LLM.Stream.events("data: {\\"a\\":1}\\n\\ndata: [DONE]\\n\\ndata: {")
       {[~s({"a":1}), "[DONE]"], "data: {"}
   """
   @spec events(binary()) :: {[binary()], binary()}
@@ -63,13 +63,13 @@ defmodule TalesForge.LLM.Stream do
   The `narrative` text so far in a partial JSON reply, or nil when the reply
   does not start with the `narrative` key yet.
 
-      iex> TalesForge.LLM.Stream.partial_narrative(~s({"narrative":"The lamp \\"gut))
+      iex> TalesForge.AI.LLM.Stream.partial_narrative(~s({"narrative":"The lamp \\"gut))
       ~s(The lamp "gut)
-      iex> TalesForge.LLM.Stream.partial_narrative(~s({"narrative":"Line\\nNext","gm))
+      iex> TalesForge.AI.LLM.Stream.partial_narrative(~s({"narrative":"Line\\nNext","gm))
       "Line\nNext"
-      iex> TalesForge.LLM.Stream.partial_narrative(~s({"narrative":"caf\\u00e))
+      iex> TalesForge.AI.LLM.Stream.partial_narrative(~s({"narrative":"caf\\u00e))
       "caf"
-      iex> TalesForge.LLM.Stream.partial_narrative(~s({"narr))
+      iex> TalesForge.AI.LLM.Stream.partial_narrative(~s({"narr))
       nil
   """
   @spec partial_narrative(binary()) :: String.t() | nil

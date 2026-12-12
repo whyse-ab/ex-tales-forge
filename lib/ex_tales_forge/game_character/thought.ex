@@ -12,7 +12,7 @@ defmodule TalesForge.GameCharacter.Thought do
   A person trigger beats a sleep trigger.
 
   Jev gives typed labels, not prose, so the text comes from one small typed
-  LLM call per trigger (`TalesForge.LLM.complete_thought/3`, ai_calls purpose
+  LLM call per trigger (`TalesForge.AI.LLM.complete_thought/3`, ai_calls purpose
   `thought`). The text is feelings only: at most about 220 characters, and a
   reply with a digit is dropped.
 
@@ -27,8 +27,8 @@ defmodule TalesForge.GameCharacter.Thought do
   import Ecto.Query
   require Logger
 
+  alias TalesForge.AI.LLM
   alias TalesForge.GameCharacter.{MemoryLog, Moment, Store}
-  alias TalesForge.LLM
   alias TalesForge.Repo
   alias TalesForge.Schemas
   alias TalesForge.Schemas.{CharacterMemory, SessionEvent, Turn}

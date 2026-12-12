@@ -1,14 +1,14 @@
-defmodule TalesForge.LLMStreamTest do
+defmodule TalesForge.AI.LLM.StreamTest do
   use TalesForge.DataCase, async: false
 
-  alias TalesForge.Schemas.AICall
+  alias TalesForge.AI.LLM
+  alias TalesForge.AI.LLM.Stream, as: SSE
   alias TalesForge.Game.Prompts
   alias TalesForge.Game.Schemas.{GMStructuredResponse, HandlerResult, PlayerAction, SingleAction}
   alias TalesForge.GameSessions
-  alias TalesForge.LLM
-  alias TalesForge.LLM.Stream, as: SSE
+  alias TalesForge.Schemas.AICall
 
-  doctest TalesForge.LLM.Stream
+  doctest TalesForge.AI.LLM.Stream
 
   # A fake xAI server. Each request takes the next script from the agent and
   # sends its chunks as server-sent events, with a short pause between chunks.

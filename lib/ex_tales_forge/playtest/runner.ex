@@ -18,11 +18,11 @@ defmodule TalesForge.Playtest.Runner do
 
   import Ecto.Query
 
+  alias TalesForge.AI.LLM
   alias TalesForge.AICalls
   alias TalesForge.Config
   alias TalesForge.Game.SceneProcessor
   alias TalesForge.GameSessions
-  alias TalesForge.LLM
 
   alias TalesForge.Playtest.{
     Growth,

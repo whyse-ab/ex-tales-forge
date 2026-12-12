@@ -1,6 +1,6 @@
 defmodule TalesForge.CharacterCreation.Conversation.LLMAdapter do
   @moduledoc """
-  The live creation GM: one `TalesForge.LLM.complete_creation_gm/3` call per
+  The live creation GM: one `TalesForge.AI.LLM.complete_creation_gm/3` call per
   attempt (tier 2, purpose `creation_gm`, strict `json_schema`). It writes the
   ai_calls row, tagged with the draft id, and the draft spend cap is checked
   inside that call. The reply goes to `TalesForge.CharacterCreation.Proposal`,
@@ -24,9 +24,9 @@ defmodule TalesForge.CharacterCreation.Conversation.LLMAdapter do
   """
   @behaviour TalesForge.CharacterCreation.Conversation.Adapter
 
+  alias TalesForge.AI.LLM
   alias TalesForge.CharacterCreation.Conversation.{Prompt, StubAdapter}
   alias TalesForge.CharacterCreation.Leanings
-  alias TalesForge.LLM
 
   @impl true
   def propose(request) do

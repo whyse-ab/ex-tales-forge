@@ -12,15 +12,15 @@ defmodule TalesForge.WorldTest do
 
   import Ecto.Query
 
+  alias TalesForge.AI.LLM
   alias TalesForge.Config
   alias TalesForge.Game.{Context, Intent, Prompts, TurnProcessor}
   alias TalesForge.Game.Schemas.{MechanicalResolution, PlayerAction}
   alias TalesForge.GameSessions
-  alias TalesForge.LLM
   alias TalesForge.Prompt.Assemble
   alias TalesForge.Schemas.AICall
-  alias TalesForge.World
   alias TalesForge.Schemas.SessionEvent
+  alias TalesForge.World
   alias TalesForge.World.{Agent, Extract, Prices}
 
   setup do
@@ -305,7 +305,7 @@ defmodule TalesForge.WorldTest do
         ]
       })
 
-    Req.Test.stub(TalesForge.LLM, fn conn ->
+    Req.Test.stub(TalesForge.AI.LLM, fn conn ->
       {:ok, body, conn} = Plug.Conn.read_body(conn)
       [conv] = Plug.Conn.get_req_header(conn, "x-grok-conv-id")
       body = Jason.decode!(body)

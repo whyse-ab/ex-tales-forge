@@ -94,7 +94,7 @@
            [
              files: %{
                included: [
-                 "lib/ex_tales_forge/llm.ex",
+                 "lib/ex_tales_forge/ai/llm.ex",
                  "lib/ex_tales_forge/coerce.ex",
                  "lib/ex_tales_forge/collab/links.ex",
                  "lib/ex_tales_forge/collab/files.ex",
