@@ -48,7 +48,7 @@ defmodule TalesForge.Game.Progression do
   Every roll is one entry in the turn's `mechanical_resolution["improvements"]`
   (`skill`, `roll`, `raw_skill`, `improved`, `lp_spent`, plus `lp_cleared` on
   the last roll of a skill and `bonus` for a trainer), which
-  `TalesForge.Ops.Playtest.Growth` counts per run.
+  the playtest runner (`TalesForge.Ops.Playtest`) counts per run.
   """
 
   alias TalesForge.Coerce

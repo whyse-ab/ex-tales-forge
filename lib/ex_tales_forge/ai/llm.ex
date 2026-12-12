@@ -244,7 +244,7 @@ defmodule TalesForge.AI.LLM do
   @persona_interview_max_tokens 900
 
   @doc """
-  One persona's focus-group interview (`TalesForge.Ops.Playtest.FocusGroup`):
+  One persona's focus-group interview (`TalesForge.Ops.Playtest.run_focus_group/1`):
   `answers` (`q_id`, `text`), `top_improvements` and `quit_risks`. Purpose
   `persona_interview`, a bot spend bucket. The mock reply answers the bank
   questions with a fixed text.

@@ -7,7 +7,7 @@ defmodule TalesForge.Game.IntentCalibration do
   (`Jev.confidence/2`); over 16 action labels that reads low, so the raw value
   is under-confident. The map is a monotonic, piecewise-linear curve fitted
   on the eval set's **tune split** (isotonic regression, pool-adjacent-violators,
-  `TalesForge.Ops.Eval.Calibration.fit/2`) and stored as data in
+  `TalesForge.Ops.Eval.fit_calibration/2`) and stored as data in
   `priv/intent/calibration.json` with a version. A monotonic map never changes
   which reading is on top; it only moves the confidence the act / ask bands
   (`TalesForge.Game.IntentClarification`) compare against.

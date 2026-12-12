@@ -19,7 +19,7 @@ defmodule TalesForge.ProductApi do
 
   alias TalesForge.BearerToken
   alias TalesForge.Online
-  alias TalesForge.Ops.Playtest.RunMeta
+  alias TalesForge.Ops
   alias TalesForge.ProductApi.{Costs, PersonaScores, RunningCommits}
 
   @doc """
@@ -45,7 +45,7 @@ defmodule TalesForge.ProductApi do
     running = RunningCommits.running()
 
     %{
-      "current" => RunMeta.git_sha(),
+      "current" => Ops.git_sha(),
       "production" => running.production,
       "playtest" => running.playtest
     }

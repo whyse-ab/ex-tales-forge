@@ -5,12 +5,12 @@ defmodule TalesForgeWeb.AdminLive.TurnLive.Show do
 
   It shows what the player wrote, how Jev read it, the roll, what moved, the
   rules that fired, the full GM prompt and the GM reply, with the place and
-  the characters present. It reads stored data only (`TalesForge.Ops.Admin.TurnView`)
+  the characters present. It reads stored data only (`TalesForge.Ops.Admin.turn_view/2`)
   and has no form and no event that writes.
 
   Since A1b-UI (#829) the header has previous and next links ("Turn n of m").
   The left and right arrow keys follow them in the browser. Each section shows
-  its line diff against the previous turn (`TalesForge.Ops.Admin.TurnDiff`). One
+  its line diff against the previous turn (`TalesForge.Ops.Admin.turn_diff/2`). One
   page-level link pair, "Changes / Full", sets `?view=full`
   (`docs/decisions/0006-turn-view-diff.md`). Links only, so the page stays
   read-only.
@@ -27,7 +27,6 @@ defmodule TalesForgeWeb.AdminLive.TurnLive.Show do
 
   alias TalesForge.Game.{PlayPanel, RollLine}
   alias TalesForge.Ops.Admin
-  alias TalesForge.Ops.Admin.TurnView
   alias TalesForgeWeb.AdminLive.TurnLive.Changes
 
   @impl true
@@ -39,8 +38,8 @@ defmodule TalesForgeWeb.AdminLive.TurnLive.Show do
   def handle_params(%{"n" => n} = params, _uri, socket) do
     session = socket.assigns.session
     number = parse_number(n)
-    view = number && TurnView.load(session, number)
-    previous = if view && number > 1, do: TurnView.load(session, number - 1)
+    view = number && Admin.turn_view(session, number)
+    previous = if view && number > 1, do: Admin.turn_view(session, number - 1)
     full = params["view"] == "full"
 
     {:noreply,
@@ -48,7 +47,7 @@ defmodule TalesForgeWeb.AdminLive.TurnLive.Show do
        page_title: "Turn #{n}",
        number: n,
        at: number,
-       last: TurnView.last_number(session),
+       last: Admin.last_turn_number(session),
        full: full,
        view: view,
        diffs: Changes.diffs(view, previous, full)

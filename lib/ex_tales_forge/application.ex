@@ -25,8 +25,8 @@ defmodule TalesForge.Application do
       {Task.Supervisor, name: TalesForge.AI.Jev.Supervisor},
       TalesForge.AdminAuth.MembershipCache,
       TalesForgeWeb.Endpoint,
-      # Playtest only: the hourly code heat map sample (TalesForge.Ops.Deploy.CodeHeat).
-      TalesForge.Ops.Deploy.CodeHeat.Sampler
+      # Playtest only: the hourly code heat map sample (TalesForge.Ops.Deploy).
+      TalesForge.Ops.Deploy
     ]
 
     # See https://elixir.hexdocs.pm/Supervisor.html

@@ -15,7 +15,7 @@ defmodule Mix.Tasks.Health.Check.Specs do
   """
 
   alias Mix.Tasks.Health.Check.Params
-  alias TalesForge.Ops.Deploy.Lanes
+  alias TalesForge.Ops.Deploy
 
   @typedoc "One function that lacks a spec, a doc or both."
   @type entry :: %{String.t() => String.t() | [String.t()]}
@@ -23,11 +23,11 @@ defmodule Mix.Tasks.Health.Check.Specs do
   @doc "Each public function of the non-admin `.ex` files under `dir` that lacks a spec or a doc, sorted."
   @spec collect(Path.t()) :: [entry()]
   def collect(dir \\ "lib") do
-    lanes = Lanes.load()
+    lanes = Deploy.lanes()
 
     "#{dir}/**/*.ex"
     |> Path.wildcard()
-    |> Enum.reject(&Lanes.admin?(lanes, &1))
+    |> Enum.reject(&Deploy.admin_file?(lanes, &1))
     |> Enum.flat_map(fn file -> file |> File.read!() |> missing(file) end)
     |> Enum.sort_by(& &1["function"])
   end
