@@ -30,7 +30,7 @@ defmodule TalesForge.GameCharacter do
 
   # Sheet keys a sheet may lack: `to_sheet/1` gives them only when not nil.
   @optional ~w(class creation reflecting improved_since_rest)
-  @maps ~w(skills coins learning_points learning_failures relationships)a
+  @maps ~w(skills coins learning_points learning_failures)a
 
   defstruct id: nil,
             slug: nil,
@@ -55,7 +55,6 @@ defmodule TalesForge.GameCharacter do
             reflecting: nil,
             improved_since_rest: nil,
             mood: nil,
-            relationships: %{},
             runtime: %{},
             minor: false,
             lifetime: :persistent,

@@ -12,7 +12,7 @@ defmodule TalesForge.GameCharacter.Rows do
   import Ecto.Query
 
   alias TalesForge.GameCharacter
-  alias TalesForge.GameCharacter.{Attrs, Memories, Person}
+  alias TalesForge.GameCharacter.{Attrs, Memories, Person, Relationships}
   alias TalesForge.Repo
   alias TalesForge.Schemas
   @goods ~w(stock coins)
@@ -34,7 +34,12 @@ defmodule TalesForge.GameCharacter.Rows do
   defp people(query) do
     rows = query |> order_by([c], asc: c.slug) |> Repo.all()
     memories = Memories.old(rows)
-    Enum.map(rows, &Person.from_row(&1, Map.get(memories, &1.id, [])))
+    scores = Relationships.toward_player(Enum.map(rows, & &1.id))
+
+    Enum.map(
+      rows,
+      &Person.from_row(&1, Map.get(memories, &1.id, []), Map.get(scores, &1.id, 0.0))
+    )
   end
 
   @doc "One pack NPC of the session, or nil."
@@ -50,10 +55,10 @@ defmodule TalesForge.GameCharacter.Rows do
     do: session_id |> query() |> select([c], c.slug) |> order_by([c], asc: c.slug) |> Repo.all()
 
   @doc """
-  Saves `runtime_state` as the NPC's state (`TalesForge.GameCharacter.Person.attrs/3`),
+  Saves `runtime_state` as the NPC's state (`TalesForge.GameCharacter.Person.attrs/2`),
   except its goods: the stock and the coins stay as the row has them, since
-  only a trade moves them (`put_goods!/2`). A row without a relationship yet
-  gets it to the session's player character.
+  only a trade moves them (`put_goods!/2`). The relationship score is not
+  saved here (`TalesForge.GameCharacter.Relationships`).
   """
   @spec update!(Person.t(), map()) :: Person.t()
   def update!(%Person{} = person, runtime_state) do
@@ -64,7 +69,7 @@ defmodule TalesForge.GameCharacter.Rows do
   @doc "The changeset of `update!/2` (the state without the goods), for a Multi."
   @spec changeset(Person.t(), map()) :: Ecto.Changeset.t()
   def changeset(%Person{row: row} = person, runtime_state) do
-    attrs = Person.attrs(row, keep_goods(runtime_state, person), pc_slug(row))
+    attrs = Person.attrs(row, keep_goods(runtime_state, person))
     Schemas.GameCharacter.changeset(row, Map.drop(attrs, [:inventory, :coins]))
   end
 
@@ -92,7 +97,7 @@ defmodule TalesForge.GameCharacter.Rows do
   """
   @spec edit_changeset(Person.t(), map()) :: Ecto.Changeset.t()
   def edit_changeset(%Person{row: row}, runtime_state),
-    do: Schemas.GameCharacter.changeset(row, Person.attrs(row, runtime_state, pc_slug(row)))
+    do: Schemas.GameCharacter.changeset(row, Person.attrs(row, runtime_state))
 
   defp keep_goods(runtime_state, %Person{runtime_state: read}),
     do: Map.merge(runtime_state, Map.take(read, @goods))
@@ -102,17 +107,4 @@ defmodule TalesForge.GameCharacter.Rows do
 
   defp pack(query),
     do: where(query, [c], c.controller == "gm" and fragment("?->>'source' = 'pack'", c.origin))
-
-  # The player character's slug, for a row that has no relationship yet.
-  defp pc_slug(%Schemas.GameCharacter{relationships: rel}) when is_map(rel) and map_size(rel) > 0,
-    do: nil
-
-  defp pc_slug(%Schemas.GameCharacter{game_session_id: session_id}) do
-    Schemas.GameCharacter
-    |> where([c], c.game_session_id == ^session_id and c.controller in ~w(player bot))
-    |> select([c], c.slug)
-    |> order_by([c], asc: c.slug)
-    |> limit(1)
-    |> Repo.one()
-  end
 end

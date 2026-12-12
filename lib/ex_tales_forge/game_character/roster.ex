@@ -114,24 +114,6 @@ defmodule TalesForge.GameCharacter.Roster do
     end
   end
 
-  @doc """
-  Moves the NPC's relationship score to the player character by `delta`
-  and returns the new score (0.0 when the session has no such NPC).
-  """
-  @spec bump_relationship(Ecto.UUID.t(), String.t(), number()) :: {:ok, number()}
-  def bump_relationship(session_id, npc_id, delta) when is_number(delta) do
-    case Rows.get(session_id, npc_id) do
-      %Person{} = inst ->
-        score = Map.get(inst.runtime_state, "relationship_score", 0.0) + delta
-        runtime = Map.put(inst.runtime_state, "relationship_score", score)
-        Rows.update!(inst, runtime)
-        {:ok, score}
-
-      nil ->
-        {:ok, 0.0}
-    end
-  end
-
   @doc "The ids of the session's NPCs at `location_id`, sorted."
   @spec sync_present_npcs(Ecto.UUID.t(), String.t()) :: [String.t()]
   def sync_present_npcs(session_id, location_id) do
@@ -177,6 +159,7 @@ defmodule TalesForge.GameCharacter.Roster do
         definition
         |> Map.take(["buys", "lends", "serves"])
         |> Map.put("catalogue", definition_stock(inst))
+        |> Map.put("relationship_score", inst.runtime_state["relationship_score"])
     }
   end
 

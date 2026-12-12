@@ -224,7 +224,7 @@ defmodule TalesForge.Playtest.CharacterChanges do
     from(m in CharacterMemory,
       join: c in Schemas.GameCharacter,
       on: c.id == m.character_id,
-      where: c.game_session_id in ^ids,
+      where: c.game_session_id in ^ids and m.kind != "relationship",
       order_by: [m.tick, m.inserted_at],
       select: %{
         session_id: c.game_session_id,
@@ -562,7 +562,7 @@ defmodule TalesForge.Playtest.CharacterChanges do
         start_value: "0.00",
         end_value: fmt_number(score),
         status: if(abs(score) > 1.0e-9, do: :changed, else: :unchanged),
-        source: "characters relationships (NPC agent, when spoken to)"
+        source: "character_memories relationship fact (when spoken to)"
       }
     end
   end

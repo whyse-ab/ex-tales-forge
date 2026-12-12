@@ -6,7 +6,7 @@ defmodule TalesForgeWeb.AdminLive.PlaytestLiveTest do
 
   import Ecto.Query
 
-  alias TalesForge.GameCharacter.Roster
+  alias TalesForge.GameCharacter.{Relationships, Roster}
   alias TalesForge.GameSessions
   alias TalesForge.Repo
 
@@ -523,7 +523,7 @@ defmodule TalesForgeWeb.AdminLive.PlaytestLiveTest do
         tick: tick
       })
 
-    {:ok, _} = Roster.bump_relationship(session.id, "innkeep", 0.05)
+    {:ok, _} = Relationships.bump(session.id, "innkeep", 0.05)
 
     reaction = %{"emotion" => "wary", "intensity" => 0.6, "stance" => "cool", "turn_number" => 1}
 

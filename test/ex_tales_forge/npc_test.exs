@@ -16,12 +16,12 @@ defmodule TalesForge.NPCTest do
     assert row.controller == "gm"
     assert row.origin == %{"source" => "pack", "definition_id" => "marta_kellen"}
     assert row.location_id == "weary_pilgrim"
-    assert row.relationships == %{"elara_voss" => 0.0}
     assert row.runtime["memories"] == []
 
     inst = Rows.get(session.id, "marta_kellen")
     assert inst.personality["name"] == "Marta Kellen"
     assert inst.runtime_state["location_id"] == "weary_pilgrim"
+    assert inst.runtime_state["relationship_score"] == 0.0
     assert "marta_kellen" in session.world_state["present_npcs"]
 
     henrik = Rows.get(session.id, "worried_merchant")

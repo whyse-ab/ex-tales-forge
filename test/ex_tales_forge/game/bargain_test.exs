@@ -5,7 +5,7 @@ defmodule TalesForge.Game.BargainTest do
   alias TalesForge.Game.{ActionHandler, Inventory}
   alias TalesForge.Game.Schemas.{MechanicalResolution, PlayerAction, SingleAction}
   alias TalesForge.Game.Turn.Board
-  alias TalesForge.GameCharacter.Roster
+  alias TalesForge.GameCharacter.{Relationships, Roster}
   alias TalesForge.GameSessions
 
   doctest TalesForge.Game.Bargain
@@ -19,12 +19,6 @@ defmodule TalesForge.Game.BargainTest do
     ])
 
     {:ok, session: GameSessions.get_session!(session.id)}
-  end
-
-  defp set_runtime(session_id, changes) do
-    inst = Rows.get(session_id, "innkeep")
-
-    Rows.update!(inst, Map.merge(inst.runtime_state, changes))
   end
 
   # Brenna's stock, written the way a trade writes it (only a trade moves goods).
@@ -87,7 +81,7 @@ defmodule TalesForge.Game.BargainTest do
   end
 
   test "a hostile trader refuses the trade", %{session: session} do
-    set_runtime(session.id, %{"relationship_score" => -4.0})
+    Relationships.put(session.id, "innkeep", -4.0)
     board = buy(session, "I buy the rope", catalogue_v2: true)
     assert [%{"status" => "rejected", "code" => "npc_refused"}] = board.outcome["actions"]
     assert copper(board) == Inventory.coin_total_copper(session.world_state["character"]["coins"])

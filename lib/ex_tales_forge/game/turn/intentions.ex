@@ -15,7 +15,7 @@ defmodule TalesForge.Game.Turn.Intentions do
   """
 
   alias TalesForge.Game.Cast
-  alias TalesForge.GameCharacter.{Agency, Initiative, Roster}
+  alias TalesForge.GameCharacter.{Agency, Initiative, Relationships}
   alias TalesForge.Intention
 
   @doc """
@@ -71,7 +71,7 @@ defmodule TalesForge.Game.Turn.Intentions do
   end
 
   defp apply_one(session_id, %Intention{character_id: id, action: {:warm, delta}}, acc) do
-    {:ok, _score} = Roster.bump_relationship(session_id, id, delta)
+    {:ok, _score} = Relationships.bump(session_id, id, delta)
     acc
   end
 end

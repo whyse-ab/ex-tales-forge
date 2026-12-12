@@ -59,7 +59,6 @@ defmodule TalesForge.Schemas.GameCharacter do
     field :improved_since_rest, {:array, :string}
 
     field :mood, :string
-    field :relationships, :map, default: %{}
     field :runtime, :map, default: %{}
     # Board card 845b6b15: the world tick of the last memory compression.
     # Written only by `TalesForge.GameCharacter.Compression`, never mirrored.
@@ -81,7 +80,7 @@ defmodule TalesForge.Schemas.GameCharacter do
   @fields ~w(game_session_id slug controller controller_ref owner_player_id origin definition
              name race role location_id skills maslow_level maslow_since_tick coins wounds
              wound_max vitality learning_points learning_failures class creation reflecting
-             improved_since_rest mood relationships runtime lifetime)a
+             improved_since_rest mood runtime lifetime)a
 
   def changeset(character, attrs) do
     character
