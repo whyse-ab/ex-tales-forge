@@ -39,7 +39,6 @@ defmodule TalesForge.Playtest.CharacterChangesTest do
             runtime: %{
               "location_id" => "valley_inn",
               "mood" => "cheerful",
-              "relationship_score" => 0.15,
               "current_concern" => %{"focus" => "guests", "priority" => 8},
               "memories" => [
                 %{
@@ -50,7 +49,8 @@ defmodule TalesForge.Playtest.CharacterChangesTest do
                 %{"summary" => "Player spoke to me: Evening!", "tick" => 37},
                 %{"summary" => "Overheard player: Hello there", "tick" => 38}
               ]
-            }
+            },
+            relationship: 0.15
           },
           %{
             npc_id: "smith",
@@ -58,7 +58,8 @@ defmodule TalesForge.Playtest.CharacterChangesTest do
             default_location_id: "smithy",
             start_mood: "uneasy",
             start_concern: nil,
-            runtime: %{"location_id" => "smithy", "mood" => "uneasy", "relationship_score" => 0.0}
+            runtime: %{"location_id" => "smithy", "mood" => "uneasy"},
+            relationship: 0.0
           }
         ],
         characters: [

@@ -8,7 +8,7 @@ defmodule TalesForge.GameCharacter.InitiativeTest do
 
   alias TalesForge.Game.FirstMeeting
   alias TalesForge.Game.Turn.Intentions
-  alias TalesForge.GameCharacter.{Agency, Initiative, Roster, Signals}
+  alias TalesForge.GameCharacter.{Agency, Initiative, Relationships, Roster, Signals, Store}
   alias TalesForge.Schemas.CharacterMemory
   alias TalesForge.GameSessions
   alias TalesForge.Intention
@@ -87,7 +87,7 @@ defmodule TalesForge.GameCharacter.InitiativeTest do
     assert [] = play(session, turn(session, speak("marta_kellen"), words))
 
     assert_no_copy(session, words)
-    assert Rows.get(session.id, "marta_kellen").runtime_state["relationship_score"] == 0.05
+    assert relationship(session.id, "marta_kellen") == 0.05
   end
 
   test "freeform words leave no memory in the present NPCs" do
@@ -203,8 +203,9 @@ defmodule TalesForge.GameCharacter.InitiativeTest do
 
     assert_no_copy(session, "Hello, Marta.")
     marta = Rows.get(session.id, "marta_kellen")
-    assert marta.runtime_state["relationship_score"] == 0.05
-    assert FirstMeeting.status(marta.runtime_state, [], nil) == :has_met
+    score = relationship(session.id, "marta_kellen")
+    assert score == 0.05
+    assert FirstMeeting.status({marta, score}, [], nil) == :has_met
   end
 
   # Before this fix the turn compared the saved session with itself, so no
@@ -266,4 +267,12 @@ defmodule TalesForge.GameCharacter.InitiativeTest do
 
     assert TalesForge.Game.Cast.details(marta)["concern_priority"] == 9
   end
+
+  # The NPC's score toward the player character, read from its fact.
+  defp relationship(session_id, slug),
+    do:
+      Relationships.score(
+        Store.get_by_slug(session_id, slug).id,
+        Relationships.player_id(session_id)
+      )
 end

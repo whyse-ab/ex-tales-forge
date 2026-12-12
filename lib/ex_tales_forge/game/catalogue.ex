@@ -87,9 +87,11 @@ defmodule TalesForge.Game.Catalogue do
   @doc """
   True when the NPC refuses a gift (PROVISIONAL rule, decision 2026-10-12
   rule 1): a disagreeable NPC (agreeableness 3 or lower) who does not like the
-  character yet (relationship 0 or lower).
+  character yet (relationship 0 or lower). `npc` is the NPC's profile
+  (`TalesForge.GameCharacter.Roster.notice_profiles/2`): its `"relationship"`
+  is read from the NPC's fact when the profile is built.
 
-      iex> TalesForge.Game.Catalogue.refuses_gift?(%{"personality_traits" => %{"agreeableness" => 2}, "relationship_score" => 0.0})
+      iex> TalesForge.Game.Catalogue.refuses_gift?(%{"personality_traits" => %{"agreeableness" => 2}, "relationship" => 0.0})
       true
       iex> TalesForge.Game.Catalogue.refuses_gift?(%{"personality_traits" => %{"agreeableness" => 8}})
       false
@@ -97,7 +99,7 @@ defmodule TalesForge.Game.Catalogue do
   @spec refuses_gift?(map() | nil) :: boolean()
   def refuses_gift?(%{} = npc) do
     agreeableness = get_in(npc, ["personality_traits", "agreeableness"])
-    relationship = npc["relationship_score"] || 0
+    relationship = npc["relationship"] || 0
 
     is_number(agreeableness) and agreeableness <= 3 and relationship <= 0
   end
@@ -107,19 +109,20 @@ defmodule TalesForge.Game.Catalogue do
   @doc """
   True when an NPC refuses to trade with the character (decision 2026-10-12,
   item 1). **PROVISIONAL:** a relationship of -3 or lower, or an
-  agreeableness of 2 or lower with a relationship below 0.
+  agreeableness of 2 or lower with a relationship below 0. `npc` is the
+  NPC's profile, as for `refuses_gift?/1`.
 
-      iex> TalesForge.Game.Catalogue.refuses_trade?(%{"relationship_score" => -3.0})
+      iex> TalesForge.Game.Catalogue.refuses_trade?(%{"relationship" => -3.0})
       true
-      iex> TalesForge.Game.Catalogue.refuses_trade?(%{"personality_traits" => %{"agreeableness" => 2}, "relationship_score" => -0.5})
+      iex> TalesForge.Game.Catalogue.refuses_trade?(%{"personality_traits" => %{"agreeableness" => 2}, "relationship" => -0.5})
       true
-      iex> TalesForge.Game.Catalogue.refuses_trade?(%{"personality_traits" => %{"agreeableness" => 2}, "relationship_score" => 0.0})
+      iex> TalesForge.Game.Catalogue.refuses_trade?(%{"personality_traits" => %{"agreeableness" => 2}, "relationship" => 0.0})
       false
   """
   @spec refuses_trade?(map() | nil) :: boolean()
   def refuses_trade?(%{} = npc) do
     agreeableness = get_in(npc, ["personality_traits", "agreeableness"])
-    relationship = npc["relationship_score"] || 0
+    relationship = npc["relationship"] || 0
 
     relationship <= -3 or (is_number(agreeableness) and agreeableness <= 2 and relationship < 0)
   end

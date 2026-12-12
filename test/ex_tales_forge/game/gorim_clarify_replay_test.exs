@@ -212,10 +212,10 @@ defmodule TalesForge.Game.GorimClarifyReplayTest do
 
   defp relationship(session_id, npc_id),
     do:
-      session_id
-      |> TalesForge.GameCharacter.Rows.get(npc_id)
-      |> Map.fetch!(:runtime_state)
-      |> Map.get("relationship_score", 0.0)
+      TalesForge.GameCharacter.Relationships.score(
+        TalesForge.GameCharacter.Store.get_by_slug(session_id, npc_id).id,
+        TalesForge.GameCharacter.Relationships.player_id(session_id)
+      )
 
   defp stub_gm(narrative) do
     test_pid = self()

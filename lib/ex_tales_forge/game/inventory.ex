@@ -201,22 +201,22 @@ defmodule TalesForge.Game.Inventory do
   defp to_trade(:sell, t), do: sale_trade(t)
 
   # A purchase: the trader offers the stock item for its asking price
-  # (`AskingPrice.of/2`). The trader's stock keeps the listed price.
+  # for the buyer (`AskingPrice.asked/3`). The trader's stock keeps the
+  # listed price.
   defp purchase_offer(%Transaction{action: action} = t) do
     params = params(action)
     npc_id = npc_ref(action, "")
     trader = Map.get(t.traders, npc_id)
 
-    case stock_offer(trader, asked(trader, stock(t, npc_id)), params) do
+    case stock_offer(
+           trader,
+           AskingPrice.asked(stock(t, npc_id), trader, t.character.slug),
+           params
+         ) do
       {:ok, offer} -> {:ok, npc_id, offer}
       :error -> {:error, not_for_sale(t, param_item_id(params))}
     end
   end
-
-  defp asked(%GameCharacter{} = trader, stock),
-    do: Enum.map(stock, &Map.update!(&1, "price_copper", fn p -> AskingPrice.of(trader, p) end))
-
-  defp asked(nil, stock), do: stock
 
   defp stock_offer(%GameCharacter{} = trader, stock, %{"items" => ids}) do
     with {:ok, fields} <- Bundle.offer_fields(stock, ids),

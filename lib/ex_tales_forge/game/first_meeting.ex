@@ -15,7 +15,8 @@ defmodule TalesForge.Game.FirstMeeting do
       other memory counts;
     * the NPC's dialogue lines (`world_state["npc_memory"]`,
       `TalesForge.Game.DialogueMemory`);
-    * a relationship score that is not 0.
+    * a relationship score that is not 0 (the caller reads it from its
+      fact, `TalesForge.GameCharacter.Relationships.score/2`).
 
   Any of these means `:has_met`. Old sessions are not migrated: an NPC with
   no memory there is a first meeting.
@@ -27,30 +28,33 @@ defmodule TalesForge.Game.FirstMeeting do
   @type status :: :first_meeting | :has_met
 
   @doc """
-  The status of an NPC from its runtime state, its dialogue lines and the
-  character's name.
+  The status of an NPC from `{npc, score}` (the NPC, a
+  `TalesForge.GameCharacter.Person` or a map with its `runtime_state`, and
+  its relationship score), its dialogue lines and the character's name.
 
-      iex> TalesForge.Game.FirstMeeting.status(%{"memories" => [], "relationship_score" => 0.0}, [], "Ezzor")
+      iex> alias TalesForge.Game.FirstMeeting
+      iex> npc = fn memories -> %{runtime_state: %{"memories" => memories}} end
+      iex> FirstMeeting.status({npc.([]), 0.0}, [], "Ezzor")
       :first_meeting
-      iex> TalesForge.Game.FirstMeeting.status(%{"memories" => [%{"summary" => "Sold Ezzor rope."}]}, [], "Ezzor")
+      iex> FirstMeeting.status({npc.([%{"summary" => "Sold Ezzor rope."}]), 0.0}, [], "Ezzor")
       :has_met
-      iex> TalesForge.Game.FirstMeeting.status(%{"memories" => [%{"summary" => "Sold Tam rope."}]}, [], "Ezzor")
+      iex> FirstMeeting.status({npc.([%{"summary" => "Sold Tam rope."}]), 0.0}, [], "Ezzor")
       :first_meeting
-      iex> TalesForge.Game.FirstMeeting.status(%{"memories" => [%{"summary" => "Overheard player: Ezzor here."}]}, [], "Ezzor")
+      iex> FirstMeeting.status({npc.([%{"summary" => "Overheard player: Ezzor here."}]), 0.0}, [], "Ezzor")
       :first_meeting
-      iex> TalesForge.Game.FirstMeeting.status(%{"relationship_score" => 0.5}, [], "Ezzor")
+      iex> FirstMeeting.status({npc.([]), 0.5}, [], "Ezzor")
       :has_met
-      iex> TalesForge.Game.FirstMeeting.status(%{}, ["Two silver, no less."], "Ezzor")
+      iex> FirstMeeting.status({npc.([]), 0.0}, ["Two silver, no less."], "Ezzor")
       :has_met
-      iex> TalesForge.Game.FirstMeeting.status(%{"memories" => [%{"summary" => "x", "secret" => true}]}, nil, nil)
+      iex> FirstMeeting.status({npc.([%{"summary" => "x", "secret" => true}]), 0.0}, nil, nil)
       :first_meeting
   """
-  @spec status(map() | nil, [String.t()] | nil, String.t() | nil) :: status()
-  def status(runtime_state, dialogue_lines, character_name) do
+  @spec status({map(), number()}, [String.t()] | nil, String.t() | nil) :: status()
+  def status({%{runtime_state: runtime_state}, score}, dialogue_lines, character_name) do
     runtime = runtime_state || %{}
 
     if memories?(runtime["memories"], names(character_name)) or List.wrap(dialogue_lines) != [] or
-         score?(runtime["relationship_score"]),
+         score != 0,
        do: :has_met,
        else: :first_meeting
   end
@@ -80,21 +84,20 @@ defmodule TalesForge.Game.FirstMeeting do
 
   defp names(_name), do: []
 
-  defp score?(score) when is_number(score), do: score != 0
-  defp score?(_score), do: false
-
   @doc """
-  The status of each NPC, by id. `npcs` are `{npc_id, runtime_state}` pairs;
-  `dialogue_memory` is `world_state["npc_memory"]`.
+  The status of each NPC, by id. `npcs` are `{npc, score}`: the NPC
+  (a `TalesForge.GameCharacter.Person` or a map with its `npc_id` and
+  `runtime_state`) and its relationship score; `dialogue_memory` is
+  `world_state["npc_memory"]`.
 
-      iex> TalesForge.Game.FirstMeeting.mark([{"drover", %{}}, {"innkeep", %{"relationship_score" => 1}}], %{}, "Ezzor")
+      iex> TalesForge.Game.FirstMeeting.mark([{%{npc_id: "drover", runtime_state: %{}}, 0.0},
+      ...>   {%{npc_id: "innkeep", runtime_state: %{}}, 1.0}], %{}, "Ezzor")
       %{"drover" => :first_meeting, "innkeep" => :has_met}
   """
-  @spec mark([{String.t(), map() | nil}], map() | nil, String.t() | nil) ::
-          %{String.t() => status()}
+  @spec mark([{map(), number()}], map() | nil, String.t() | nil) :: %{String.t() => status()}
   def mark(npcs, dialogue_memory, character_name) do
-    Map.new(npcs, fn {id, runtime} ->
-      {id, status(runtime, Map.get(dialogue_memory || %{}, id), character_name)}
+    Map.new(npcs, fn {%{npc_id: id}, _score} = npc ->
+      {id, status(npc, Map.get(dialogue_memory || %{}, id), character_name)}
     end)
   end
 

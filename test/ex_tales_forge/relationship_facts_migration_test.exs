@@ -42,13 +42,14 @@ defmodule TalesForge.RelationshipFactsMigrationTest do
     assert Repo.aggregate(from(m in CharacterMemory, where: m.kind == "relationship"), :count) ==
              length(npcs)
 
-    scores = Map.new(Rows.list(session.id), &{&1.npc_id, &1.runtime_state["relationship_score"]})
+    elara = Store.get_by_slug(session.id, "elara_voss")
+
+    scores =
+      Map.new(Rows.list(session.id), &{&1.npc_id, Relationships.score(&1.row.id, elara.id)})
+
     assert scores["innkeep"] == 0.7
     assert scores["smith"] == 0.3
     assert scores["cobb"] == 0.0
-
-    elara = Store.get_by_slug(session.id, "elara_voss")
-    assert Relationships.score(Store.get_by_slug(session.id, "innkeep").id, elara.id) == 0.7
     refute Map.has_key?(Store.get_by_slug(session.id, "smith").runtime, "relationship_score")
   end
 end

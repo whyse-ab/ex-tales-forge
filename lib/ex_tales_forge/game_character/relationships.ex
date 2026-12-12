@@ -22,9 +22,11 @@ defmodule TalesForge.GameCharacter.Relationships do
 
   @doc """
   The score of the holder `holder_id` toward the target `target_id`, 0.0
-  when there is no fact.
+  when there is no fact or no holder or target.
   """
-  @spec score(Ecto.UUID.t(), Ecto.UUID.t()) :: float()
+  @spec score(Ecto.UUID.t() | nil, Ecto.UUID.t() | nil) :: float()
+  def score(holder_id, target_id) when is_nil(holder_id) or is_nil(target_id), do: 0.0
+
   def score(holder_id, target_id) do
     CharacterMemory
     |> where([m], m.kind == @kind)
@@ -34,20 +36,31 @@ defmodule TalesForge.GameCharacter.Relationships do
     |> Kernel.||(0.0)
   end
 
-  @doc """
-  The score of each holder in `holder_ids` toward the player character of
-  its session, by holder id. A holder with no fact is left out.
-  """
-  @spec toward_player([Ecto.UUID.t()]) :: %{Ecto.UUID.t() => float()}
-  def toward_player(holder_ids) do
-    CharacterMemory
-    |> join(:inner, [m], t in GameCharacter, on: t.id == m.target_character_id)
-    |> where([m, t], m.kind == @kind and m.character_id in ^holder_ids)
-    |> where([_m, t], t.controller in @players)
-    |> select([m], {m.character_id, m.score})
-    |> Repo.all()
-    |> Map.new()
+  @doc "The id of the player character of the session `session_id`, or nil."
+  @spec player_id(Ecto.UUID.t()) :: Ecto.UUID.t() | nil
+  def player_id(session_id) do
+    GameCharacter
+    |> where([c], c.game_session_id == ^session_id and c.controller in @players)
+    |> order_by([c], asc: c.slug)
+    |> limit(1)
+    |> select([c], c.id)
+    |> Repo.one()
   end
+
+  @doc """
+  The id of the character `slug` in the session of the character
+  `character_id`, or nil. A trade names its buyer by slug.
+  """
+  @spec peer_id(Ecto.UUID.t() | nil, String.t() | nil) :: Ecto.UUID.t() | nil
+  def peer_id(character_id, slug) when is_binary(character_id) and is_binary(slug) do
+    GameCharacter
+    |> join(:inner, [c], h in GameCharacter, on: h.game_session_id == c.game_session_id)
+    |> where([c, h], h.id == ^character_id and c.slug == ^slug)
+    |> select([c], c.id)
+    |> Repo.one()
+  end
+
+  def peer_id(_character_id, _slug), do: nil
 
   @doc """
   Moves the score of the pack NPC `npc_id` toward the player character of
@@ -66,8 +79,9 @@ defmodule TalesForge.GameCharacter.Relationships do
   # `change` is `{:inc, delta}` or `{:set, score}`: the first fact starts at
   # that number, and an existing fact takes the same change.
   defp write(session_id, npc_id, {op, number}) do
-    with %GameCharacter{id: holder_id} <- holder(session_id, npc_id),
-         %GameCharacter{id: target_id} <- player(session_id) do
+    with %GameCharacter{id: holder_id} <-
+           Repo.get_by(GameCharacter, game_session_id: session_id, slug: npc_id, controller: "gm"),
+         target_id when is_binary(target_id) <- player_id(session_id) do
       fact =
         %CharacterMemory{}
         |> CharacterMemory.changeset(%{
@@ -88,17 +102,5 @@ defmodule TalesForge.GameCharacter.Relationships do
     else
       nil -> {:ok, 0.0}
     end
-  end
-
-  defp player(session_id) do
-    GameCharacter
-    |> where([c], c.game_session_id == ^session_id and c.controller in @players)
-    |> order_by([c], asc: c.slug)
-    |> limit(1)
-    |> Repo.one()
-  end
-
-  defp holder(session_id, slug) do
-    Repo.get_by(GameCharacter, game_session_id: session_id, slug: slug, controller: "gm")
   end
 end

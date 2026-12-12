@@ -14,7 +14,7 @@ defmodule TalesForge.GameCharacter.Roster do
 
   alias TalesForge.Game.FirstMeeting
   alias TalesForge.GameCharacter
-  alias TalesForge.GameCharacter.{Memories, Person, Rows}
+  alias TalesForge.GameCharacter.{Memories, Person, Relationships, Rows}
   alias TalesForge.Repo
   alias TalesForge.Schemas.GameSession
 
@@ -54,14 +54,24 @@ defmodule TalesForge.GameCharacter.Roster do
 
   @doc """
   The present NPCs as the GM prompt sees them (name, personality traits,
-  concern focus, mood), for `TalesForge.Game.Notice.details/3`.
+  concern focus, mood, relationship), for `TalesForge.Game.Notice.details/3`.
   """
   @spec notice_profiles(String.t(), [String.t()]) :: [map()]
   def notice_profiles(session_id, present_npc_ids) do
     session_id
-    |> Rows.list()
-    |> Enum.filter(&(&1.npc_id in present_npc_ids))
-    |> Enum.map(&prompt_npc_context/1)
+    |> present(present_npc_ids)
+    |> Enum.map(fn {inst, score} -> prompt_npc_context(inst, score) end)
+  end
+
+  # The present NPCs, each with its score toward the player character. The
+  # score is read from its fact when the prompt is built
+  # (`Relationships.score/2`).
+  defp present(session_id, present_npc_ids) do
+    player = Relationships.player_id(session_id)
+
+    for %Person{npc_id: id, row: row} = inst <- Rows.list(session_id),
+        id in present_npc_ids,
+        do: {inst, Relationships.score(row.id, player)}
   end
 
   @doc """
@@ -148,6 +158,7 @@ defmodule TalesForge.GameCharacter.Roster do
 
   defp trader(%Person{npc_id: npc_id, personality: definition} = inst) do
     %GameCharacter{
+      id: inst.row.id,
       slug: npc_id,
       name: definition["name"] || npc_id,
       coins: Map.get(inst.runtime_state, "coins") || %{},
@@ -159,7 +170,6 @@ defmodule TalesForge.GameCharacter.Roster do
         definition
         |> Map.take(["buys", "lends", "serves"])
         |> Map.put("catalogue", definition_stock(inst))
-        |> Map.put("relationship_score", inst.runtime_state["relationship_score"])
     }
   end
 
@@ -217,19 +227,13 @@ defmodule TalesForge.GameCharacter.Roster do
   """
   @spec format_gm_sections(Ecto.UUID.t(), [String.t()], keyword()) :: String.t()
   def format_gm_sections(session_id, present_npc_ids, opts \\ []) do
-    present =
-      session_id
-      |> Rows.list()
-      |> Enum.filter(&(&1.npc_id in present_npc_ids))
+    present = present(session_id, present_npc_ids)
 
-    meeting =
-      present
-      |> Enum.map(&{&1.npc_id, &1.runtime_state})
-      |> FirstMeeting.mark(opts[:dialogue_memory] || %{}, opts[:character])
+    meeting = FirstMeeting.mark(present, opts[:dialogue_memory] || %{}, opts[:character])
 
     contexts =
-      Enum.map(present, fn inst ->
-        context = prompt_npc_context(inst)
+      Enum.map(present, fn {inst, score} ->
+        context = prompt_npc_context(inst, score)
 
         if opts[:first_meeting],
           do: Map.put(context, "meeting", to_string(meeting[inst.npc_id])),
@@ -273,7 +277,7 @@ defmodule TalesForge.GameCharacter.Roster do
     Memories.add!(row, entry, about)
   end
 
-  defp prompt_npc_context(%Person{} = inst) do
+  defp prompt_npc_context(%Person{} = inst, score) do
     definition = inst.personality
     runtime = inst.runtime_state
     concern = runtime["current_concern"] || %{}
@@ -287,7 +291,7 @@ defmodule TalesForge.GameCharacter.Roster do
       "personality" => Map.get(definition, "personality"),
       "personality_traits" => motivations["personality_traits"],
       "mood" => runtime["mood"],
-      "relationship_score" => Map.get(runtime, "relationship_score", 0.0),
+      "relationship" => score,
       "stock" => visible_stock(runtime["stock"] || definition["stock"]),
       "concern_focus" => concern["focus"]
     }

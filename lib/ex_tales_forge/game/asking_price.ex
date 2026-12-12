@@ -9,13 +9,29 @@ defmodule TalesForge.Game.AskingPrice do
   """
 
   alias TalesForge.GameCharacter
+  alias TalesForge.GameCharacter.Relationships
 
   @friendly 0.5
   @hostile -0.5
 
   @doc """
-  The price in copper that `seller` asks for an item listed at `listed`
-  copper. The score is `seller.runtime["relationship_score"]`.
+  The `stock` of `seller` with each item at the price that `seller` asks
+  the buyer with the slug `buyer` (the character of the sheet). The score is
+  read from the seller's fact (`Relationships.score/2`). A seller with no id
+  (not read from a row) has the score 0.0; with no seller, the stock keeps
+  its prices.
+  """
+  @spec asked([map()], GameCharacter.t() | nil, String.t() | nil) :: [map()]
+  def asked(stock, %GameCharacter{id: seller_id}, buyer) do
+    score = Relationships.score(seller_id, Relationships.peer_id(seller_id, buyer))
+    Enum.map(stock, &Map.update!(&1, "price_copper", fn p -> of(score, p) end))
+  end
+
+  def asked(stock, nil, _buyer), do: stock
+
+  @doc """
+  The price in copper that a seller with the score `score` toward the
+  buyer asks for an item listed at `listed` copper.
 
     * score +0.5 or more: 10% off, rounded down to whole copper, and at
       least 1c off when the price is above 1c;
@@ -23,22 +39,17 @@ defmodule TalesForge.Game.AskingPrice do
     * else the listed price.
 
       iex> alias TalesForge.Game.AskingPrice
-      iex> seller = fn score -> %TalesForge.GameCharacter{runtime: %{"relationship_score" => score}} end
-      iex> Enum.map([0.5, 0.0, -0.5], &AskingPrice.of(seller.(&1), 25))
+      iex> Enum.map([0.5, 0.0, -0.5], &AskingPrice.of(&1, 25))
       [23, 25, 28]
-      iex> Enum.map([0.5, 0.0, -0.5], &AskingPrice.of(seller.(&1), 5))
+      iex> Enum.map([0.5, 0.0, -0.5], &AskingPrice.of(&1, 5))
       [4, 5, 6]
-      iex> Enum.map([0.5, -0.5], &AskingPrice.of(seller.(&1), 1))
+      iex> Enum.map([0.5, -0.5], &AskingPrice.of(&1, 1))
       [1, 2]
   """
-  @spec of(GameCharacter.t(), integer()) :: integer()
-  def of(%GameCharacter{runtime: runtime}, listed) when is_integer(listed) do
-    score = (runtime || %{})["relationship_score"] || 0
+  @spec of(number(), integer()) :: integer()
+  def of(score, listed) when score >= @friendly and listed > 1,
+    do: listed - max(div(listed, 10), 1)
 
-    cond do
-      score >= @friendly and listed > 1 -> listed - max(div(listed, 10), 1)
-      score <= @hostile -> listed + div(listed + 9, 10)
-      true -> listed
-    end
-  end
+  def of(score, listed) when score <= @hostile, do: listed + div(listed + 9, 10)
+  def of(_score, listed), do: listed
 end

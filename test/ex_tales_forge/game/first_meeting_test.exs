@@ -1,6 +1,6 @@
 defmodule TalesForge.Game.FirstMeetingTest do
   use TalesForge.DataCase, async: false
-  alias TalesForge.GameCharacter.Rows
+  alias TalesForge.GameCharacter.{Relationships, Rows}
 
   alias TalesForge.Game.FirstMeeting
   alias TalesForge.GameCharacter.Roster
@@ -12,20 +12,20 @@ defmodule TalesForge.Game.FirstMeetingTest do
 
   @fixture "test/fixtures/first_meeting/ezzor_turn_19.json" |> File.read!() |> Jason.decode!()
 
-  describe "status/2 and mark/2" do
-    test "empty memory and a zero score is a first meeting" do
-      assert FirstMeeting.status(%{"memories" => [], "relationship_score" => 0.0}, [], "Ezzor") ==
-               :first_meeting
+  defp npc(memories), do: %{runtime_state: %{"memories" => memories}}
 
-      assert FirstMeeting.status(nil, nil, nil) == :first_meeting
+  describe "status/3 and mark/3" do
+    test "empty memory and a zero score is a first meeting" do
+      assert FirstMeeting.status({npc([]), 0.0}, [], "Ezzor") == :first_meeting
+      assert FirstMeeting.status({%{runtime_state: nil}, 0.0}, nil, nil) == :first_meeting
     end
 
     test "a memory, a dialogue line or a relationship score means has met" do
-      assert FirstMeeting.status(%{"memories" => [%{"summary" => "Paid Ezzor."}]}, [], "Ezzor") ==
+      assert FirstMeeting.status({npc([%{"summary" => "Paid Ezzor."}]), 0.0}, [], "Ezzor") ==
                :has_met
 
-      assert FirstMeeting.status(%{"relationship_score" => -0.2}, [], "Ezzor") == :has_met
-      assert FirstMeeting.status(%{}, ["Back on the road."], "Ezzor") == :has_met
+      assert FirstMeeting.status({npc([]), -0.2}, [], "Ezzor") == :has_met
+      assert FirstMeeting.status({npc([]), 0.0}, ["Back on the road."], "Ezzor") == :has_met
     end
 
     test "the rule names only the first-meeting NPCs and says hooks are offers made now" do
@@ -57,9 +57,12 @@ defmodule TalesForge.Game.FirstMeetingTest do
       present = Enum.sort(world["present_npcs"])
       assert present == @fixture["present_npcs"]
 
+      player = Relationships.player_id(session.id)
+
       marks =
         present
-        |> Enum.map(&{&1, Rows.get(session.id, &1).runtime_state})
+        |> Enum.map(&Rows.get(session.id, &1))
+        |> Enum.map(&{&1, Relationships.score(&1.row.id, player)})
         |> FirstMeeting.mark(@fixture["npc_memory"], @fixture["character"])
 
       for {id, want} <- @fixture["expect"], do: assert(to_string(marks[id]) == want)

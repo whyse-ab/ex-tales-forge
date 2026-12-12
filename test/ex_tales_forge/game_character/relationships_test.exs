@@ -40,8 +40,8 @@ defmodule TalesForge.GameCharacter.RelationshipsTest do
 
     assert Relationships.score(brenna.id, elara.id) == 0.6
     assert Relationships.score(elara.id, brenna.id) == -0.4
-    assert Rows.get(session.id, "innkeep").runtime_state["relationship_score"] == 0.6
-    assert Relationships.toward_player([brenna.id, elara.id]) == %{brenna.id => 0.6}
+    assert Relationships.player_id(session.id) == elara.id
+    refute Map.has_key?(Rows.get(session.id, "innkeep").runtime_state, "relationship")
   end
 
   test "a pair with no fact scores 0.0", %{session: session} do
@@ -49,7 +49,7 @@ defmodule TalesForge.GameCharacter.RelationshipsTest do
     elara = Store.get_by_slug(session.id, "elara_voss")
 
     assert Relationships.score(brenna.id, elara.id) == 0.0
-    assert Rows.get(session.id, "innkeep").runtime_state["relationship_score"] == 0.0
+    assert Relationships.score(brenna.id, nil) == 0.0
   end
 
   test "bump adds to one fact per pair", %{session: session} do
