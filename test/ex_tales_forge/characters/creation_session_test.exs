@@ -1,11 +1,11 @@
 defmodule TalesForge.CharacterCreationSessionTest do
   use TalesForge.DataCase, async: false
 
+  alias TalesForge.Characters
   alias TalesForge.Characters.Creation, as: CC
-  alias TalesForge.GameCharacter.Store
+  alias TalesForge.Characters.Store
   alias TalesForge.GameSessions
   alias TalesForge.Repo
-  alias TalesForge.Schemas
   alias TalesForge.Schemas.GameSession
 
   defp created(adventure) do
@@ -18,7 +18,10 @@ defmodule TalesForge.CharacterCreationSessionTest do
 
   defp pc_row(session),
     do:
-      Repo.get_by!(Schemas.GameCharacter, game_session_id: session.id, slug: "pc_pip_thistledown")
+      Repo.get_by!(Characters.Schemas.GameCharacter,
+        game_session_id: session.id,
+        slug: "pc_pip_thistledown"
+      )
 
   for adventure <- ["tin_valley", "crossroads_ledger"] do
     test "a created character replaces Elara in #{adventure}" do
@@ -52,7 +55,11 @@ defmodule TalesForge.CharacterCreationSessionTest do
       # a former thief: the levers follow the occupation
       assert Enum.map(row.concerns, & &1.focus) == ["freedom"]
       assert row.maslow_level == "safety"
-      refute Repo.get_by(Schemas.GameCharacter, game_session_id: session.id, slug: "elara_voss")
+
+      refute Repo.get_by(Characters.Schemas.GameCharacter,
+               game_session_id: session.id,
+               slug: "elara_voss"
+             )
     end
   end
 

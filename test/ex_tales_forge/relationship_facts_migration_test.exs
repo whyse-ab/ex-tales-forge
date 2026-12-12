@@ -3,10 +3,11 @@ defmodule TalesForge.RelationshipFactsMigrationTest do
 
   import Ecto.Query
 
-  alias TalesForge.GameCharacter.{Relationships, Rows, Store}
+  alias TalesForge.Characters.Memory
+  alias TalesForge.Characters.Memory.Relationships
+  alias TalesForge.Characters.{Rows, Store}
   alias TalesForge.GameSessions
   alias TalesForge.Repo
-  alias TalesForge.Schemas.CharacterMemory
 
   @migration "priv/repo/migrations/20261212120000_relationship_facts.exs"
 
@@ -27,7 +28,7 @@ defmodule TalesForge.RelationshipFactsMigrationTest do
 
   test "the backfill makes one fact per NPC from the old stores", %{mod: mod} do
     {:ok, session} = GameSessions.create_session(%{name: "Backfill", adventure_id: "tin_valley"})
-    Repo.delete_all(from m in CharacterMemory, where: m.kind == "relationship")
+    Repo.delete_all(from m in Memory.Entry, where: m.kind == "relationship")
 
     set_old(session.id, "innkeep", %{"elara_voss" => 0.7}, %{"relationship_score" => 0.1})
     set_old(session.id, "smith", %{}, %{"relationship_score" => 0.3})
@@ -39,7 +40,7 @@ defmodule TalesForge.RelationshipFactsMigrationTest do
 
     npcs = Rows.slugs(session.id)
 
-    assert Repo.aggregate(from(m in CharacterMemory, where: m.kind == "relationship"), :count) ==
+    assert Repo.aggregate(from(m in Memory.Entry, where: m.kind == "relationship"), :count) ==
              length(npcs)
 
     scores = Map.new(Rows.list(session.id), &{&1.npc_id, &1.runtime_state["relationship_score"]})

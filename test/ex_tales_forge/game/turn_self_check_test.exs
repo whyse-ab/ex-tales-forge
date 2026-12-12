@@ -89,7 +89,10 @@ defmodule TalesForge.Game.TurnSelfCheckTest do
 
   describe "Turn.SelfCheck.unaddressed/3" do
     @cast %{
-      "marta_kellen" => %TalesForge.GameCharacter{slug: "marta_kellen", name: "Marta Kellen"}
+      "marta_kellen" => %TalesForge.Characters.GameCharacter{
+        slug: "marta_kellen",
+        name: "Marta Kellen"
+      }
     }
 
     test "a speak to an NPC the text does not name loses its target" do

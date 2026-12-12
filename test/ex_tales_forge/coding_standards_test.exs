@@ -36,11 +36,11 @@ defmodule TalesForge.CodingStandardsTest do
     TalesForge.DeployLanes,
     TalesForge.DeployLanes.CLI,
     Mix.Tasks.Deploy.CheckBoundaries,
-    TalesForge.GameCharacter.Roster,
-    TalesForge.GameCharacter.Seeding,
-    TalesForge.GameCharacter.Agency,
-    TalesForge.GameCharacter.Rows,
-    TalesForge.GameCharacter.Memories,
+    TalesForge.Characters.Roster,
+    TalesForge.Characters.Seeding,
+    TalesForge.Characters.Agency,
+    TalesForge.Characters.Rows,
+    TalesForge.Characters.Memory.Rows,
     TalesForge.Admin,
     TalesForge.Coerce
   ]

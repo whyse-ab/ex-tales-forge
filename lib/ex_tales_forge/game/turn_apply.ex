@@ -161,7 +161,7 @@ defmodule TalesForge.Game.TurnApply do
       iex> pa = %PlayerAction{overall_intent: "I buy an ale",
       ...>   action: %SingleAction{action_type: :buy, target: "ale_mug", parameters: %{}}}
       iex> h = %HandlerResult{handler: "inventory", target: "ale_mug", state_hints: %{}}
-      iex> cast = %{"marta_kellen" => %TalesForge.GameCharacter{slug: "marta_kellen"}}
+      iex> cast = %{"marta_kellen" => %TalesForge.Characters.GameCharacter{slug: "marta_kellen"}}
       iex> {listed, _h} = TalesForge.Game.TurnApply.item_buy(pa, h, cast)
       iex> {listed.action.target, listed.action.parameters["item_id"]}
       {nil, "ale_mug"}

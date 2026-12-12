@@ -9,13 +9,14 @@ defmodule TalesForge.Game.Turn.Intentions do
       (`runtime["reaction"]`), and so to their `characters` rows.
     * `apply_all/2`, in the turn transaction (`TalesForge.Game.Turn.Store`):
       how the NPCs warm to a speaker and how long their concerns waited
-      (`TalesForge.GameCharacter.Signals.intentions/1`), on their character rows. It
+      (`TalesForge.Characters.Signals.intentions/1`), on their character rows. It
       returns the initiative payloads, which the store broadcasts after the
       commit.
   """
 
+  alias TalesForge.Characters.{Agency, Initiative}
+  alias TalesForge.Characters.Memory.Relationships
   alias TalesForge.Game.Cast
-  alias TalesForge.GameCharacter.{Agency, Initiative, Relationships}
   alias TalesForge.Intention
 
   @doc """
@@ -23,7 +24,7 @@ defmodule TalesForge.Game.Turn.Intentions do
   each character's gut reaction, `runtime["reaction"]`. A character that is
   not in the cast is left out.
 
-      iex> cast = %{"innkeep" => %TalesForge.GameCharacter{slug: "innkeep"}}
+      iex> cast = %{"innkeep" => %TalesForge.Characters.GameCharacter{slug: "innkeep"}}
       iex> feel = TalesForge.Intention.system("innkeep", {:feel, %{"emotion" => "wary"}}, nil)
       iex> TalesForge.Game.Turn.Intentions.feel(cast, [feel])["innkeep"].runtime
       %{"reaction" => %{"emotion" => "wary"}}

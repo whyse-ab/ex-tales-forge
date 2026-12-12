@@ -32,7 +32,7 @@ defmodule TalesForge.Game.CharacterReactions do
   require Logger
 
   import Ecto.Query
-  alias TalesForge.GameCharacter.Rows
+  alias TalesForge.Characters.Rows
 
   alias TalesForge.AI.Calls
   alias TalesForge.Config

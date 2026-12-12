@@ -9,10 +9,10 @@ defmodule TalesForge.Game.SceneProcessor do
 
   alias TalesForge.AI.LLM
   alias TalesForge.AI.Prompt.Assemble
+  alias TalesForge.Characters.{Roster, Store}
   alias TalesForge.Game.Context
   alias TalesForge.Game.Mechanics
   alias TalesForge.Game.World
-  alias TalesForge.GameCharacter.{Roster, Store}
   alias TalesForge.PubSub.GameSession, as: SessionPubSub
   alias TalesForge.Repo
   alias TalesForge.Schemas.{GameSession, Scene}

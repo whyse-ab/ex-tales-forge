@@ -36,9 +36,9 @@ defmodule TalesForge.Game.Mechanics do
     @type t :: %__MODULE__{}
   end
 
+  alias TalesForge.Characters.GameCharacter
   alias TalesForge.Coerce
   alias TalesForge.Game.Schemas.{HandlerResult, MechanicalResolution, PlayerAction}
-  alias TalesForge.GameCharacter
 
   @skill_stat %{
     "melee_combat" => "STR",

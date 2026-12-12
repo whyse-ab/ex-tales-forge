@@ -4,7 +4,7 @@ defmodule TalesForge.Game.Trade do
   `giver` hands over `item` and the `receiver` pays `price` (copper, for
   the whole quantity) for it. A sale is item for coins, and a purchase is
   the same trade seen from the other side; a player character and an NPC
-  are both `TalesForge.GameCharacter`s, so either can be either side.
+  are both `TalesForge.Characters.GameCharacter`s, so either can be either side.
 
   `execute/1` is the one decision: both sides accept, the giver has the
   item and the receiver the coins, or it is `{:error, reason}` and nothing
@@ -20,10 +20,10 @@ defmodule TalesForge.Game.Trade do
   away. A character without them accepts any trade it can make.
 
       iex> alias TalesForge.Game.Trade
-      iex> brenna = %TalesForge.GameCharacter{name: "Brenna Holt", coins: %{"gold" => 2},
+      iex> brenna = %TalesForge.Characters.GameCharacter{name: "Brenna Holt", coins: %{"gold" => 2},
       ...>   inventory: [%{"id" => "ale_mug", "name" => "Ale", "price_copper" => 2, "quantity" => 72}],
       ...>   runtime: %{"serves" => ["ale_mug"], "lends" => ["mug"], "buys" => []}}
-      iex> aric = %TalesForge.GameCharacter{name: "Aric", coins: %{"silver" => 1}, inventory: []}
+      iex> aric = %TalesForge.Characters.GameCharacter{name: "Aric", coins: %{"silver" => 1}, inventory: []}
       iex> {:ok, trade} = Trade.execute(%Trade{giver: brenna, receiver: aric, price: 2,
       ...>   item: %{"id" => "ale_mug", "name" => "Ale", "quantity" => 1}})
       iex> {trade.giver.coins, hd(trade.giver.inventory)["quantity"], trade.receiver.coins, trade.receiver.inventory}
@@ -33,8 +33,8 @@ defmodule TalesForge.Game.Trade do
       {:error, "The mug is Brenna Holt's, lent with the drink; it is not for sale."}
   """
 
+  alias TalesForge.Characters.GameCharacter
   alias TalesForge.Game.Goods
-  alias TalesForge.GameCharacter
 
   @enforce_keys [:giver, :receiver, :item, :price]
   defstruct @enforce_keys

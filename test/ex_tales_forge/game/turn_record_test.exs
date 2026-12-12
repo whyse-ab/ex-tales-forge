@@ -12,10 +12,12 @@ defmodule TalesForge.Game.TurnRecordTest do
   import Ecto.Query
   import TalesForge.PlaytestHelpers, only: [stub_llm: 1]
 
+  alias TalesForge.Characters.Memory
+  alias TalesForge.Characters.Schemas.GameCharacter
   alias TalesForge.Game.TurnProcessor
   alias TalesForge.GameSessions
   alias TalesForge.Repo
-  alias TalesForge.Schemas.{CharacterMemory, GameCharacter, GameSession, SessionEvent, TurnRecord}
+  alias TalesForge.Schemas.{GameSession, SessionEvent, TurnRecord}
   alias TalesForge.TurnRecords
 
   @fixture Path.expand("../../fixtures/turn_replay/gorim_c716026a.json", __DIR__)
@@ -92,7 +94,7 @@ defmodule TalesForge.Game.TurnRecordTest do
 
     kinds =
       Repo.all(
-        from(m in CharacterMemory,
+        from(m in Memory.Entry,
           join: e in SessionEvent,
           on: e.id == m.session_event_id,
           join: c in assoc(m, :character),
@@ -203,7 +205,7 @@ defmodule TalesForge.Game.TurnRecordTest do
     end)
   end
 
-  # `MemoryLog.recall/3` sorts by weight and tick only, so memories that tie come
+  # `Memory.Log.recall/3` sorts by weight and tick only, so memories that tie come
   # back in any order, with or without recording. Sort each run of them.
   defp same_order({system, user}),
     do: {system, user |> String.split("\n") |> sort_runs() |> Enum.join("\n")}

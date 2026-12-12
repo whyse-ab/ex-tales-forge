@@ -1,17 +1,17 @@
 defmodule TalesForge.Game.Cast do
   @moduledoc """
-  The session's GM characters as one map, slug to `%TalesForge.GameCharacter{}`:
+  The session's GM characters as one map, slug to `%TalesForge.Characters.GameCharacter{}`:
   the NPCs and the minor foes (refactor step 10f PR 4). It replaces
   `world_state["npc_state"]` and `"npc_moods"`, which are no longer read or
-  written. `TalesForge.GameCharacter.Store.cast/1` loads it from the `characters`
+  written. `TalesForge.Characters.Store.cast/1` loads it from the `characters`
   rows (a pack NPC's state is its row since step 10f PR 5); the turn changes it (a wound, a new minor foe, a gut
-  reaction) and `TalesForge.GameCharacter.Store.write_multi/2` saves it on the rows.
+  reaction) and `TalesForge.Characters.Store.write_multi/2` saves it on the rows.
 
   A leaf module of pure helpers: a minor foe is a character like any other
   here, and nothing reads its `lifetime`.
   """
 
-  alias TalesForge.GameCharacter
+  alias TalesForge.Characters.GameCharacter
 
   @typedoc "The GM characters of a session by slug."
   @type t :: %{String.t() => GameCharacter.t()}
@@ -19,7 +19,7 @@ defmodule TalesForge.Game.Cast do
   @doc """
   True when the character `id` is dead.
 
-      iex> cast = %{"marta_kellen" => %TalesForge.GameCharacter{slug: "marta_kellen", vitality: "dead"}}
+      iex> cast = %{"marta_kellen" => %TalesForge.Characters.GameCharacter{slug: "marta_kellen", vitality: "dead"}}
       iex> {TalesForge.Game.Cast.dead?(cast, "marta_kellen"), TalesForge.Game.Cast.dead?(cast, "osric")}
       {true, false}
   """
@@ -45,9 +45,9 @@ defmodule TalesForge.Game.Cast do
   `present_npcs` does not list, such as a minor foe.
 
       iex> cast = %{
-      ...>   "foe_thug" => %TalesForge.GameCharacter{slug: "foe_thug", location_id: "yard"},
-      ...>   "foe_guard" => %TalesForge.GameCharacter{slug: "foe_guard", location_id: "yard", vitality: "dead"},
-      ...>   "innkeep" => %TalesForge.GameCharacter{slug: "innkeep", location_id: "yard"}}
+      ...>   "foe_thug" => %TalesForge.Characters.GameCharacter{slug: "foe_thug", location_id: "yard"},
+      ...>   "foe_guard" => %TalesForge.Characters.GameCharacter{slug: "foe_guard", location_id: "yard", vitality: "dead"},
+      ...>   "innkeep" => %TalesForge.Characters.GameCharacter{slug: "innkeep", location_id: "yard"}}
       iex> TalesForge.Game.Cast.others_here(cast, "yard", ["innkeep"])
       ["foe_thug"]
   """
@@ -63,8 +63,8 @@ defmodule TalesForge.Game.Cast do
   The gut reaction (the latest `{:feel, mood}` Intention) of each character
   that has one.
 
-      iex> cast = %{"innkeep" => %TalesForge.GameCharacter{runtime: %{"reaction" => %{"emotion" => "wary"}}},
-      ...>   "smith" => %TalesForge.GameCharacter{}}
+      iex> cast = %{"innkeep" => %TalesForge.Characters.GameCharacter{runtime: %{"reaction" => %{"emotion" => "wary"}}},
+      ...>   "smith" => %TalesForge.Characters.GameCharacter{}}
       iex> TalesForge.Game.Cast.reactions(cast)
       %{"innkeep" => %{"emotion" => "wary"}}
   """
@@ -85,7 +85,7 @@ defmodule TalesForge.Game.Cast do
   it works to understand an unclear player, `TalesForge.Game.Clarify.patience/1`),
   concern priority, portrait and place.
 
-      iex> TalesForge.Game.Cast.details(%TalesForge.GameCharacter{slug: "innkeep", name: "Brenna Holt",
+      iex> TalesForge.Game.Cast.details(%TalesForge.Characters.GameCharacter{slug: "innkeep", name: "Brenna Holt",
       ...>   role: "innkeeper", mood: "warm", location_id: "valley_inn",
       ...>   runtime: %{"current_concern" => %{"priority" => 6}}})
       %{"id" => "innkeep", "name" => "Brenna Holt", "role" => "innkeeper", "disposition" => "warm",

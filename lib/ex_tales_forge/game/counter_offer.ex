@@ -5,7 +5,7 @@ defmodule TalesForge.Game.CounterOffer do
   it sells the item to her at her price (`TalesForge.Game.Offer.answered/2`).
   """
 
-  alias TalesForge.GameCharacter
+  alias TalesForge.Characters.GameCharacter
 
   @doc "The trader of a stored offer: the buyer of a counter-offer on a sale, else the giver."
   @spec trader(map()) :: String.t() | nil

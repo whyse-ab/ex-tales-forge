@@ -20,8 +20,9 @@ defmodule TalesForge.GameDebug do
   import Ecto.Query
 
   alias TalesForge.BearerToken
+  alias TalesForge.Characters.Schemas.GameCharacter
   alias TalesForge.Repo
-  alias TalesForge.Schemas.{AICall, GameCharacter, GameSession, Turn}
+  alias TalesForge.Schemas.{AICall, GameSession, Turn}
 
   @find_default 20
   @find_max 50

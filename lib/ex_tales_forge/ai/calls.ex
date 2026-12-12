@@ -365,8 +365,8 @@ defmodule TalesForge.AI.Calls.TeamSession do
 
   import Ecto.Query, only: [where: 3]
 
+  alias TalesForge.Characters.Schemas.GameCharacter
   alias TalesForge.Repo
-  alias TalesForge.Schemas.GameCharacter
   alias TalesForge.Schemas.GameSession
 
   @bot_purposes ~w(persona scorer persona_interview)

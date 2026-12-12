@@ -1,9 +1,9 @@
 defmodule TalesForge.Game.FirstMeetingTest do
   use TalesForge.DataCase, async: false
-  alias TalesForge.GameCharacter.Rows
+  alias TalesForge.Characters.Rows
 
+  alias TalesForge.Characters.Roster
   alias TalesForge.Game.FirstMeeting
-  alias TalesForge.GameCharacter.Roster
   alias TalesForge.GameSessions
   alias TalesForge.Repo
   alias TalesForge.Schemas.GameSession

@@ -13,10 +13,11 @@ defmodule TalesForgeWeb.CreationFlowTest do
   alias TalesForge.Characters.Creation.Draft
   alias TalesForge.Characters.Drafts
   alias TalesForge.Characters.Drafts.StoredDraft
+  alias TalesForge.Characters.Schemas.GameCharacter
   alias TalesForge.CreationGmStub
   alias TalesForge.GameSessions
   alias TalesForge.Repo
-  alias TalesForge.Schemas.{GameCharacter, GameSession}
+  alias TalesForge.Schemas.GameSession
 
   setup %{conn: conn}, do: {:ok, conn: log_in_admin(conn)}
 

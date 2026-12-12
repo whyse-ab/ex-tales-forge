@@ -10,7 +10,7 @@ defmodule TalesForge.Game.PromptOnePlaceTest do
 
   import TalesForge.PlaytestHelpers, only: [stub_llm: 1]
 
-  alias TalesForge.GameCharacter.Store
+  alias TalesForge.Characters.Store
   alias TalesForge.GameSessions
 
   @blurb "A timber inn at the foot of the tin road. Miners drink here. The valley road runs east toward the cut."

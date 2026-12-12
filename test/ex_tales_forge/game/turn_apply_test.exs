@@ -15,11 +15,11 @@ defmodule TalesForge.Game.TurnApplyTest do
     SingleAction
   }
 
+  alias TalesForge.Characters.Schemas.GameCharacter
   alias TalesForge.Game.Turn
   alias TalesForge.Game.Turn.{Adapters, Store}
   alias TalesForge.GameSessions
   alias TalesForge.Repo
-  alias TalesForge.Schemas.GameCharacter
 
   alias TalesForge.Game.WorldClock
 

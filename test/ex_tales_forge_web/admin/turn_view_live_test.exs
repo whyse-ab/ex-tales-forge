@@ -6,7 +6,7 @@ defmodule TalesForgeWeb.AdminLive.TurnViewLiveTest do
 
   import Phoenix.LiveViewTest
 
-  alias TalesForge.GameCharacter.Rows
+  alias TalesForge.Characters.Rows
   alias TalesForge.GameSessions
   alias TalesForge.Repo
   alias TalesForge.Schemas.{AICall, SessionEvent, Turn, TurnRecord}

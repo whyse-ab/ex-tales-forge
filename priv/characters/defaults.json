@@ -1,5 +1,5 @@
 {
-  "_doc": "Global base labels and tables for TalesForge.GameCharacter.Defaults. World packs extend this with priv/adventures/<id>/character_defaults.json (new labels only; a pack cannot redefine or remove a base label). Gnome is folklore, not a people (docs/decisions.md, 2026-12-05): no canon offers it, and its row stays only so a stored gnome character or draft keeps loading.",
+  "_doc": "Global base labels and tables for TalesForge.Characters.Defaults. World packs extend this with priv/adventures/<id>/character_defaults.json (new labels only; a pack cannot redefine or remove a base label). Gnome is folklore, not a people (docs/decisions.md, 2026-12-05): no canon offers it, and its row stays only so a stored gnome character or draft keeps loading.",
   "seniority": {
     "apprentice": 20,
     "journeyman": 40,

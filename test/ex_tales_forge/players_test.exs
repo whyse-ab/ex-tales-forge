@@ -104,7 +104,8 @@ defmodule TalesForge.PlayersTest do
   describe "delete/1" do
     alias TalesForge.Characters.Drafts
     alias TalesForge.Characters.Drafts.StoredDraft
-    alias TalesForge.Schemas.{GameCharacter, GameSession, Turn}
+    alias TalesForge.Characters.Schemas.GameCharacter
+    alias TalesForge.Schemas.{GameSession, Turn}
 
     # A player with a session (turn, character, AI call, queued job) and a draft.
     defp populate!(x_id) do

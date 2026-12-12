@@ -20,9 +20,9 @@ defmodule TalesForge.Game.PromptGoldenTest do
 
   alias TalesForge.AI.Prompt.Assemble
   alias TalesForge.AI.Prompt.Files
+  alias TalesForge.Characters.Roster
   alias TalesForge.Game.Context
   alias TalesForge.Game.Schemas.{HandlerResult, MechanicalResolution, PlayerAction, SingleAction}
-  alias TalesForge.GameCharacter.Roster
   alias TalesForge.GameSessions
 
   @dir Path.expand("../../fixtures/prompts", __DIR__)

@@ -5,8 +5,9 @@ defmodule TalesForge.Game.TradePriceTest do
 
   doctest TalesForge.Game.AskingPrice
 
+  alias TalesForge.Characters.Memory.Relationships
+  alias TalesForge.Characters.Roster
   alias TalesForge.Game.Schemas.SingleAction
-  alias TalesForge.GameCharacter.{Relationships, Roster}
   alias TalesForge.GameSessions
 
   setup do

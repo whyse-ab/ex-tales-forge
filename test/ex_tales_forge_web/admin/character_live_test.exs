@@ -2,7 +2,7 @@ defmodule TalesForgeWeb.AdminLive.CharacterLiveTest do
   use TalesForgeWeb.ConnCase, async: false
 
   import Phoenix.LiveViewTest
-  alias TalesForge.GameCharacter.Rows
+  alias TalesForge.Characters.Rows
 
   alias TalesForge.GameSessions
 

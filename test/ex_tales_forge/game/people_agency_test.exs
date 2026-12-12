@@ -1,6 +1,6 @@
 defmodule TalesForge.Game.PeopleAgencyTest do
   use TalesForge.DataCase, async: false
-  alias TalesForge.GameCharacter.Rows
+  alias TalesForge.Characters.Rows
 
   alias TalesForge.AI.Prompt.Assemble
   alias TalesForge.Fronts

@@ -1,13 +1,13 @@
 defmodule TalesForge.Game.PackTest do
   use TalesForge.DataCase, async: false
 
-  alias TalesForge.GameCharacter.Rows
+  alias TalesForge.Characters.Rows
 
+  alias TalesForge.Characters.Roster
   alias TalesForge.Fronts
   alias TalesForge.Game.Fronts, as: FrontDefs
   alias TalesForge.Game.Pack
   alias TalesForge.Game.World
-  alias TalesForge.GameCharacter.Roster
   alias TalesForge.GameSessions
   alias TalesForge.Repo
   alias TalesForge.Schemas.FrontInstance
@@ -72,7 +72,7 @@ defmodule TalesForge.Game.PackTest do
         |> Enum.find(&(&1["id"] == "ale_mug"))
 
       assert ale["price_copper"] == 2
-      # Skills are derived at seeding (GameCharacter.Defaults); the pack holds the
+      # Skills are derived at seeding (Characters.Defaults); the pack holds the
       # derive inputs plus the authored overrides only.
       assert by_npc["innkeep"]["derive"]["occupation"] == "innkeep"
       refute Map.has_key?(by_npc["innkeep"], "skills")

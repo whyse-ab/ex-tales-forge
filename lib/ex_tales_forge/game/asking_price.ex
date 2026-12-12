@@ -8,7 +8,7 @@ defmodule TalesForge.Game.AskingPrice do
   **PROVISIONAL:** the thresholds and the 10% live here and nowhere else.
   """
 
-  alias TalesForge.GameCharacter
+  alias TalesForge.Characters.GameCharacter
 
   @friendly 0.5
   @hostile -0.5
@@ -23,7 +23,7 @@ defmodule TalesForge.Game.AskingPrice do
     * else the listed price.
 
       iex> alias TalesForge.Game.AskingPrice
-      iex> seller = fn score -> %TalesForge.GameCharacter{runtime: %{"relationship_score" => score}} end
+      iex> seller = fn score -> %TalesForge.Characters.GameCharacter{runtime: %{"relationship_score" => score}} end
       iex> Enum.map([0.5, 0.0, -0.5], &AskingPrice.of(seller.(&1), 25))
       [23, 25, 28]
       iex> Enum.map([0.5, 0.0, -0.5], &AskingPrice.of(seller.(&1), 5))

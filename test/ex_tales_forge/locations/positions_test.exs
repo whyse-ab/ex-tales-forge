@@ -93,7 +93,7 @@ defmodule TalesForge.Locations.PositionsTest do
       action: %SingleAction{action_type: :observe, target: nil}
     }
 
-    {TalesForge.GameCharacter.Store.put_sheet(session), number}
+    {TalesForge.Characters.Store.put_sheet(session), number}
     |> Turn.new({"look around", action}, role: :playtest, adapters: adapters)
     |> Turn.Premise.check()
     |> Turn.Mechanics.apply()

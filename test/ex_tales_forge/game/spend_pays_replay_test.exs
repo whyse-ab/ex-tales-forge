@@ -95,7 +95,7 @@ defmodule TalesForge.Game.SpendPaysReplayTest do
 
   defp purse_and_stock(session_id, slug) do
     Repo.one!(
-      from(c in TalesForge.Schemas.GameCharacter,
+      from(c in TalesForge.Characters.Schemas.GameCharacter,
         where: c.game_session_id == ^session_id and c.slug == ^slug,
         select: {c.coins, c.inventory}
       )
@@ -104,7 +104,7 @@ defmodule TalesForge.Game.SpendPaysReplayTest do
 
   defp purses(session_id) do
     Repo.all(
-      from(c in TalesForge.Schemas.GameCharacter,
+      from(c in TalesForge.Characters.Schemas.GameCharacter,
         where: c.game_session_id == ^session_id,
         select: {c.slug, c.coins},
         order_by: c.slug

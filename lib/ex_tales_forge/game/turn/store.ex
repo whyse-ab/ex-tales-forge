@@ -4,8 +4,8 @@ defmodule TalesForge.Game.Turn.Store do
   Multi with the session, the turn row, its events (each with the turn
   number), the GM reasoning, the
   fronts and NPC ticks, the work-log push, the GM's NPC updates, the
-  characters (`TalesForge.GameCharacter.Store.write_multi/2`), the NPC Intentions
-  of the turn (`TalesForge.GameCharacter.Signals.intentions/1`, applied by
+  characters (`TalesForge.Characters.Store.write_multi/2`), the NPC Intentions
+  of the turn (`TalesForge.Characters.Signals.intentions/1`, applied by
   `TalesForge.Game.Turn.Intentions.apply_all/2`) and the turn record (the GM
   prompt and the purses, `TalesForge.TurnRecords`); then character memory
   and the thought. The NPC initiatives go back in the payload
@@ -23,24 +23,24 @@ defmodule TalesForge.Game.Turn.Store do
   characters after the turn,
   `TalesForge.Game.Cast`; without it the store loads the cast). The cast
   goes to the `characters` rows, and the rows that live for a scene go
-  when the turn ends that scene (`TalesForge.GameCharacter.Store.end_scene_multi/2`).
+  when the turn ends that scene (`TalesForge.Characters.Store.end_scene_multi/2`).
   """
 
   require Logger
 
   import Ecto.Query, only: [where: 3, select: 3]
 
-  alias TalesForge.GameCharacter
+  alias TalesForge.Characters
 
   alias TalesForge.AI.GMReasoning
   alias TalesForge.AI.LLM
+  alias TalesForge.Characters.{Agency, Moment, Roster, Signals, Store, Thought}
   alias TalesForge.Fronts
   alias TalesForge.Game.Mechanics
   alias TalesForge.Game.RollLine
   alias TalesForge.Game.SceneProcessor
   alias TalesForge.Game.Schemas.MechanicalResolution
   alias TalesForge.Game.Turn.Intentions
-  alias TalesForge.GameCharacter.{Agency, Moment, Roster, Signals, Store, Thought}
   alias TalesForge.Repo
   alias TalesForge.Schemas.{GameSession, SessionEvent}
   alias TalesForge.Schemas.Turn, as: TurnRow
@@ -91,9 +91,9 @@ defmodule TalesForge.Game.Turn.Store do
   defp after_commit(%Moment{} = moment, session) do
     # Character memory (board card fc3c9371): scene end moves working
     # memory to short-term; never fails the turn.
-    with :ok <- TalesForge.GameCharacter.MemoryLog.on_turn(moment) do
+    with :ok <- TalesForge.Characters.Memory.Log.on_turn(moment) do
       # PR 2 (board card 845b6b15): Jev compression in a task, after commit.
-      TalesForge.GameCharacter.Compression.after_turn(session.id, moment.events,
+      TalesForge.Characters.Memory.Compression.after_turn(session.id, moment.events,
         now: Map.get(moment.world, "world_tick")
       )
     end
@@ -182,7 +182,7 @@ defmodule TalesForge.Game.Turn.Store do
     |> Agency.persist_tick_multi(session.id, ctx.sim)
     |> Store.write_multi(Map.get_lazy(ctx, :cast, fn -> Store.cast(session.id) end))
     |> traders(session.id, Map.get(ctx, :traders, []))
-    |> Store.end_scene_multi(GameCharacter.MemoryLog.scene_end(ctx.events))
+    |> Store.end_scene_multi(Characters.Memory.Log.scene_end(ctx.events))
     |> npc_intentions(store)
     |> TurnRecords.multi_upsert(store)
   end
@@ -276,7 +276,7 @@ defmodule TalesForge.Game.Turn.Store do
   defp thought_entries(_turn_id, nil), do: []
 
   defp thought_entries(turn_id, thought),
-    do: [TalesForge.GameCharacter.Thought.entry(turn_id, thought)]
+    do: [TalesForge.Characters.Thought.entry(turn_id, thought)]
 
   defp build_entries(%__MODULE__{raw_action: raw_action, ctx: ctx}, turn_id, mechanical) do
     [

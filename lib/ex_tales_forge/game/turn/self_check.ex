@@ -88,7 +88,7 @@ defmodule TalesForge.Game.Turn.SelfCheck do
   starts with it). Playtest e7b76e5: Jev read h-qa19 and h-qa23, which name
   no one, as a speak to Marta Kellen. Any other action is unchanged.
 
-      iex> cast = %{"marta_kellen" => %TalesForge.GameCharacter{name: "Marta Kellen"}}
+      iex> cast = %{"marta_kellen" => %TalesForge.Characters.GameCharacter{name: "Marta Kellen"}}
       iex> speak = %TalesForge.Game.Schemas.PlayerAction{
       ...>   action: %TalesForge.Game.Schemas.SingleAction{action_type: :speak, target: "marta_kellen"}
       ...> }

@@ -9,9 +9,9 @@ defmodule TalesForge.Game.Turn.Place do
   "no such spot" note joins the premise findings.
   """
 
+  alias TalesForge.Characters.GameCharacter
   alias TalesForge.Game.Context
   alias TalesForge.Game.Turn
-  alias TalesForge.GameCharacter
   alias TalesForge.Locations.Pack
   alias TalesForge.Locations.Positions
 

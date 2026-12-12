@@ -80,12 +80,12 @@ end
 defmodule TalesForge.Characters.Creation.Parts.OldClass do
   @moduledoc """
   A draft stored with an old class id (`"wizard"`, `"cleric"`, `"druid"`)
-  brought up to the new one (`TalesForge.GameCharacter.Class.upgrade/1`, no
+  brought up to the new one (`TalesForge.Characters.Class.upgrade/1`, no
   migration), in the draft's class and in its class part. Who set the part
   does not change.
   """
 
-  alias TalesForge.GameCharacter.Class
+  alias TalesForge.Characters.Class
 
   @doc "`draft` with its class and class part renamed."
   @spec upgrade(map()) :: map()

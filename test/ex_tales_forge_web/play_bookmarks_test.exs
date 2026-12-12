@@ -8,9 +8,10 @@ defmodule TalesForgeWeb.PlayBookmarksTest do
 
   import Phoenix.LiveViewTest
 
-  alias TalesForge.GameCharacter.Bookmarks
+  alias TalesForge.Characters.Bookmarks
+  alias TalesForge.Characters.Bookmarks.Bookmark
   alias TalesForge.{GameSessions, Repo}
-  alias TalesForge.Schemas.{CharacterBookmark, Turn}
+  alias TalesForge.Schemas.Turn
 
   setup do
     {:ok, session} =
@@ -93,7 +94,7 @@ defmodule TalesForgeWeb.PlayBookmarksTest do
 
       assert has_element?(view, ~s(#entries-#{t1.id}-gm button[aria-pressed="false"]))
       assert has_element?(view, "#bookmarks-empty")
-      assert Repo.aggregate(CharacterBookmark, :count) == 0
+      assert Repo.aggregate(Bookmark, :count) == 0
     end
 
     test "a reload shows the mark and the list again", %{
@@ -138,7 +139,7 @@ defmodule TalesForgeWeb.PlayBookmarksTest do
         render_hook(view, "jump_bookmark", %{"turn_id" => id})
       end
 
-      assert Repo.aggregate(CharacterBookmark, :count) == 0
+      assert Repo.aggregate(Bookmark, :count) == 0
       refute render(view) =~ "Somebody else"
     end
 

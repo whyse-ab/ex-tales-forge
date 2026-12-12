@@ -15,7 +15,7 @@ defmodule TalesForge.Game.TurnProcessor do
 
   require Logger
 
-  alias TalesForge.GameCharacter
+  alias TalesForge.Characters
 
   alias TalesForge.AI.Calls.{Steps, Tags}
 
@@ -67,7 +67,7 @@ defmodule TalesForge.Game.TurnProcessor do
         {:error, :not_found}
 
       %GameSession{} = stored ->
-        session = GameCharacter.Store.put_sheet(stored)
+        session = Characters.Store.put_sheet(stored)
         turn_number = Store.next_turn_number(session_id)
 
         {result, steps} =

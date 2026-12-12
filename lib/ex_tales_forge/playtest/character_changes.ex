@@ -11,8 +11,8 @@ defmodule TalesForge.Playtest.CharacterChanges do
 
     * **NPC start**: the authored definition copied into the NPC's row,
       `characters.definition` (mood, home location, current concern), and
-      the seed defaults of `TalesForge.GameCharacter.Roster` (relationship 0.0, no memories).
-    * **NPC end**: the NPC's row as `TalesForge.GameCharacter.Rows` reads it (mood,
+      the seed defaults of `TalesForge.Characters.Roster` (relationship 0.0, no memories).
+    * **NPC end**: the NPC's row as `TalesForge.Characters.Rows` reads it (mood,
       location, relationship score, current concern, the newest 20
       memories) and its latest Jev reaction, `characters.runtime["reaction"]`.
     * **Memories**: the row's memory list joined with `character_memories`
@@ -22,7 +22,7 @@ defmodule TalesForge.Playtest.CharacterChanges do
       from its text.
     * **Player character**: the sheet copied into `characters.definition` at
       creation (start) and the character's row (end,
-      `TalesForge.GameCharacter.Store.player_sheets/1`); travel from
+      `TalesForge.Characters.Store.player_sheets/1`); travel from
       `player.travel` session events; learning points and improvement rolls
       from each turn's `mechanical_resolution`.
     * **Levers**: OCEAN, Maslow level and concerns from the `characters` rows.
@@ -43,8 +43,9 @@ defmodule TalesForge.Playtest.CharacterChanges do
 
   import Ecto.Query
 
+  alias TalesForge.Characters
+  alias TalesForge.Characters.Store
   alias TalesForge.Game.Pack
-  alias TalesForge.GameCharacter.Store
 
   alias TalesForge.Playtest.CharacterChanges.{
     Change,
@@ -58,16 +59,7 @@ defmodule TalesForge.Playtest.CharacterChanges do
 
   alias TalesForge.Repo
 
-  alias TalesForge.Schemas.{
-    AICall,
-    CharacterMemory,
-    GameSession,
-    PlaytestRun,
-    SessionEvent,
-    Turn
-  }
-
-  alias TalesForge.Schemas
+  alias TalesForge.Schemas.{AICall, GameSession, PlaytestRun, SessionEvent, Turn}
 
   @typedoc """
   A run's character changes: the characters (player character first) with
@@ -162,7 +154,7 @@ defmodule TalesForge.Playtest.CharacterChanges do
   end
 
   # The world keys `build/1` reads, with the player character from its row
-  # (`TalesForge.GameCharacter.Store.put_world_sheet/2`).
+  # (`TalesForge.Characters.Store.put_world_sheet/2`).
   defp load_worlds(ids) do
     sheets = Store.player_sheets(ids)
 
@@ -181,7 +173,7 @@ defmodule TalesForge.Playtest.CharacterChanges do
 
   defp load_npcs(ids) do
     ids
-    |> TalesForge.GameCharacter.Rows.list_many()
+    |> TalesForge.Characters.Rows.list_many()
     |> Enum.map(fn %{personality: definition} = npc ->
       %{
         session_id: npc.row.game_session_id,
@@ -196,7 +188,7 @@ defmodule TalesForge.Playtest.CharacterChanges do
   end
 
   defp load_characters(ids) do
-    from(c in Schemas.GameCharacter,
+    from(c in Characters.Schemas.GameCharacter,
       where: c.game_session_id in ^ids,
       select: %{
         session_id: c.game_session_id,
@@ -221,8 +213,8 @@ defmodule TalesForge.Playtest.CharacterChanges do
   end
 
   defp load_memories(ids) do
-    from(m in CharacterMemory,
-      join: c in Schemas.GameCharacter,
+    from(m in Characters.Memory.Entry,
+      join: c in Characters.Schemas.GameCharacter,
       on: c.id == m.character_id,
       where: c.game_session_id in ^ids and m.kind != "relationship",
       order_by: [m.tick, m.inserted_at],

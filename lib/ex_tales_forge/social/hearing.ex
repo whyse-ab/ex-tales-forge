@@ -17,7 +17,7 @@ defmodule TalesForge.Social.Hearing do
   playtest.
   """
 
-  alias TalesForge.GameCharacter
+  alias TalesForge.Characters.GameCharacter
   alias TalesForge.Social.{Clarity, Listener, Utterance}
 
   @whisper_db 40
@@ -83,7 +83,7 @@ defmodule TalesForge.Social.Hearing do
   the `perception` skill level / 25 rounded down (0..+4). No branch on PC or
   NPC; without the `perception` skill (skill list v1) it adds 0.
 
-      iex> TalesForge.Social.Hearing.modifier(%TalesForge.GameCharacter{race: "elf", skills: %{"perception" => 30}})
+      iex> TalesForge.Social.Hearing.modifier(%TalesForge.Characters.GameCharacter{race: "elf", skills: %{"perception" => 30}})
       4
   """
   @spec modifier(GameCharacter.t()) :: integer()

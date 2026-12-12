@@ -12,12 +12,13 @@ defmodule TalesForge.Game.Context do
     messages.
 
   The people come from the session's cast (`TalesForge.Game.Cast`): pass
-  the turn's cast, or the functions load it (`TalesForge.GameCharacter.Store.cast/1`).
+  the turn's cast, or the functions load it (`TalesForge.Characters.Store.cast/1`).
   """
 
   # NON-NEGOTIABLE: Core runtime. Pure Ecto + game logic only.
   # Rules come from AI.Prompt.Files (which may be pack-aware), but state is Ecto.
 
+  alias TalesForge.Characters.{Roster, Store}
   alias TalesForge.Game.Arrivals
   alias TalesForge.Game.Cast
   alias TalesForge.Game.Gestures
@@ -26,7 +27,6 @@ defmodule TalesForge.Game.Context do
   alias TalesForge.Game.Schemas.MechanicalResolution
   alias TalesForge.Game.Turn.NarratedArrival
   alias TalesForge.Game.World
-  alias TalesForge.GameCharacter.{Roster, Store}
   alias TalesForge.Repo
   alias TalesForge.Scenes
   alias TalesForge.Schemas.{GameSession, Scene, Turn}
@@ -111,7 +111,7 @@ defmodule TalesForge.Game.Context do
       else: Map.get(location, "exits", [])
   end
 
-  # What each present NPC sells: its inventory as a trader (TalesForge.GameCharacter.Roster.traders/2).
+  # What each present NPC sells: its inventory as a trader (TalesForge.Characters.Roster.traders/2).
   defp npc_stock(session_id, present_npcs) do
     session_id
     |> Roster.traders(present_npcs)

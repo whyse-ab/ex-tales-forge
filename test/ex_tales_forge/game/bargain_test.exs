@@ -1,11 +1,12 @@
 defmodule TalesForge.Game.BargainTest do
   use TalesForge.DataCase, async: false
-  alias TalesForge.GameCharacter.{Person, Rows}
+  alias TalesForge.Characters.{Person, Rows}
 
+  alias TalesForge.Characters.Memory.Relationships
+  alias TalesForge.Characters.Roster
   alias TalesForge.Game.{ActionHandler, Inventory}
   alias TalesForge.Game.Schemas.{MechanicalResolution, PlayerAction, SingleAction}
   alias TalesForge.Game.Turn.Board
-  alias TalesForge.GameCharacter.{Relationships, Roster}
   alias TalesForge.GameSessions
 
   doctest TalesForge.Game.Bargain

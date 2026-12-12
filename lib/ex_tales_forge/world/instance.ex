@@ -20,7 +20,7 @@ defmodule TalesForge.World.Instance do
 
   Once a turn has committed, the instance broadcasts the NPCs that spoke up
   in it (`:npc_initiatives` in the turn's payload,
-  `TalesForge.GameCharacter.Initiative.broadcast/2`), after the turn's own
+  `TalesForge.Characters.Initiative.broadcast/2`), after the turn's own
   `{:turn_completed, _}`.
 
   Its state is a cache, never the truth: the world tick and the session's
@@ -32,9 +32,9 @@ defmodule TalesForge.World.Instance do
 
   require Logger
 
+  alias TalesForge.Characters.GameCharacter
+  alias TalesForge.Characters.{Initiative, Store}
   alias TalesForge.Game.TurnProcessor
-  alias TalesForge.GameCharacter
-  alias TalesForge.GameCharacter.{Initiative, Store}
   alias TalesForge.Repo
   alias TalesForge.Schemas.GameSession
   alias TalesForge.World.TurnRequest

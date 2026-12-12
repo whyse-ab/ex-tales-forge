@@ -58,7 +58,7 @@ defmodule TalesForge.Game.SceneChangeTest do
       |> GameSession.changeset(%{world_state: Map.put(world, "location_id", location_id)})
       |> save_session!()
 
-    {:ok, session} = TalesForge.GameCharacter.Roster.refresh_session_world_state(session)
+    {:ok, session} = TalesForge.Characters.Roster.refresh_session_world_state(session)
     session
   end
 
