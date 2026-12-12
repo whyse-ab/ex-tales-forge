@@ -23,7 +23,7 @@ defmodule TalesForge.Game.Turn.Board do
   """
 
   require Logger
-  alias TalesForge.Characters.Rows
+  alias TalesForge.Characters
 
   alias TalesForge.Fronts
   alias TalesForge.Game.Absent
@@ -42,7 +42,6 @@ defmodule TalesForge.Game.Turn.Board do
 
   alias TalesForge.Game.Schemas.{HandlerResult, PlayerAction, SingleAction}
 
-  alias TalesForge.Characters.{Agency, Roster}
   alias TalesForge.Characters.GameCharacter
   alias TalesForge.Game.Train
   alias TalesForge.Game.TurnApply
@@ -227,7 +226,7 @@ defmodule TalesForge.Game.Turn.Board do
   # world-sim tick of them.
   defp simulate_world(%Events.Turn{} = turn, session_id) do
     fronts = Fronts.sim_fronts(session_id)
-    people = Agency.sim_people(session_id)
+    people = Characters.sim_people(session_id)
     events = Events.from_turn(%{turn | fronts: fronts, people: people})
     {:ok, sim} = WorldSim.tick(%{fronts: fronts, people: people, events: events})
     Arrivals.after_tick({events, sim}, people, turn.world_after)
@@ -336,7 +335,7 @@ defmodule TalesForge.Game.Turn.Board do
   end
 
   defp trainer_personality(session_id, npc_id) when is_binary(npc_id) and npc_id != "" do
-    case Rows.get(session_id, npc_id) do
+    case Characters.get(session_id, npc_id) do
       %{personality: personality} when is_map(personality) -> personality
       _ -> %{}
     end
@@ -361,7 +360,7 @@ defmodule TalesForge.Game.Turn.Board do
       "location_name",
       Map.get(location, "name", Map.get(world_state, "location_name"))
     )
-    |> Map.put("present_npcs", Roster.sync_present_npcs(session.id, location_id))
+    |> Map.put("present_npcs", Characters.sync_present(session.id, location_id))
   end
 
   defp maybe_move(world_state, %{handler: "move", state_hints: %{"location_id" => location_id}})
@@ -411,7 +410,7 @@ defmodule TalesForge.Game.Turn.Board do
   defp apply_inventory(world_state, %__MODULE__{session: session} = board, refusals) do
     action = board.player_action.action
     ids = Inventory.trader_ids(action, Map.get(world_state, "present_npcs", []))
-    traders = session.id |> Roster.traders(ids) |> refuse(refusals)
+    traders = session.id |> Characters.traders(ids) |> refuse(refusals)
 
     case decide_inventory(world_state, traders, board.player_action) do
       {:ok, %Offer{} = offer} ->
@@ -466,7 +465,7 @@ defmodule TalesForge.Game.Turn.Board do
     if board.opts[:catalogue_v2] && board.handler.handler == "inventory" &&
          action.action_type in [:buy, :sell] do
       trader = trader_id(world, session.id, action)
-      profile = trader && session.id |> Roster.notice_profiles([trader]) |> List.first()
+      profile = trader && session.id |> Characters.notice_profiles([trader]) |> List.first()
 
       if Catalogue.refuses_trade?(profile) do
         Logger.info("trade refused session=#{session.id} npc=#{trader}")
@@ -491,7 +490,7 @@ defmodule TalesForge.Game.Turn.Board do
 
       action.action_type == :buy and is_binary(item_id) ->
         session_id
-        |> Roster.traders(present)
+        |> Characters.traders(present)
         |> Enum.find_value(&seller(&1, item_id))
 
       true ->
@@ -544,7 +543,7 @@ defmodule TalesForge.Game.Turn.Board do
     item_id = (action.parameters || %{})["item_id"]
 
     with %GameCharacter{inventory: stock} = seller <-
-           Roster.traders(board.session.id, [trader])[trader],
+           Characters.traders(board.session.id, [trader])[trader],
          do:
            Enum.find_value(
              stock,
@@ -605,7 +604,7 @@ defmodule TalesForge.Game.Turn.Board do
   defp gift_npc(_session, nil), do: nil
 
   defp gift_npc(session, npc_id),
-    do: session.id |> Roster.notice_profiles([npc_id]) |> List.first()
+    do: session.id |> Characters.notice_profiles([npc_id]) |> List.first()
 
   defp premise_result(%{state_hints: %{"premise_rejected" => true, "reason" => reason}}, _result),
     do: {:error, "Premise check: " <> reason}

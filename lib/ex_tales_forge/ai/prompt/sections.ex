@@ -80,7 +80,7 @@ defmodule TalesForge.AI.Prompt.Sections.Characters do
   @impl true
   def render(ctx),
     do:
-      TalesForge.Characters.Roster.format_gm_sections(
+      TalesForge.Characters.gm_sections(
         ctx.data.session_id,
         Map.get(ctx.data.intent_context, "present_npcs", []),
         dialogue_memory: get_in(ctx.data, [:world_state, "npc_memory"]),
@@ -481,25 +481,18 @@ end
 defmodule TalesForge.AI.Prompt.Sections.CharacterMemory do
   @moduledoc """
   What the present NPCs recall from earlier scenes, by association
-  (`TalesForge.Characters.Memory.Log`, board card fc3c9371). Renders
+  (`TalesForge.Characters.recall_for_prompt/3`, board card fc3c9371). Renders
   nothing when no one present recalls anything.
   """
   use TalesForge.AI.Prompt.Section, id: :character_memory, slot: :turn
 
   @impl true
   def render(ctx) do
-    present = Map.get(ctx.data.intent_context, "present_npcs", [])
-
-    if present == [] do
-      nil
-    else
-      about =
-        TalesForge.Characters.Memory.Log.scene_about(Map.get(ctx.data, :world_state) || %{})
-
-      ctx.data.session_id
-      |> TalesForge.Characters.Memory.Log.recall_for_scene(present, about)
-      |> TalesForge.Characters.Memory.Log.section()
-    end
+    TalesForge.Characters.recall_for_prompt(
+      ctx.data.session_id,
+      Map.get(ctx.data, :world_state) || %{},
+      Map.get(ctx.data.intent_context, "present_npcs", [])
+    )
   end
 end
 

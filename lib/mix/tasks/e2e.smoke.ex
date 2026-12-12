@@ -10,7 +10,7 @@ defmodule Mix.Tasks.E2e.Smoke do
   use Mix.Task
 
   import Ecto.Query
-  alias TalesForge.Characters.Rows
+  alias TalesForge.Characters
 
   alias TalesForge.AI.LLM
   alias TalesForge.GameSessions
@@ -329,7 +329,7 @@ defmodule Mix.Tasks.E2e.Smoke do
   end
 
   defp evaluate_npc_expect(session_id, :marta_memory) do
-    case Rows.get(session_id, "marta_kellen") do
+    case Characters.get(session_id, "marta_kellen") do
       nil ->
         {["marta_kellen missing"], %{}}
 

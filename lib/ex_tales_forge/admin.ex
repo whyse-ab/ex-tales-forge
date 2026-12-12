@@ -8,7 +8,6 @@ defmodule TalesForge.Admin do
   require Logger
 
   alias TalesForge.Characters
-  alias TalesForge.Characters.{Person, Roster, Rows, Seeding, Store}
   alias TalesForge.Repo
   alias TalesForge.Schemas.{GameSession, Scene, Turn}
 
@@ -37,7 +36,7 @@ defmodule TalesForge.Admin do
       GameSession
       |> order_by([s], desc: s.inserted_at)
       |> Repo.all()
-      |> Store.put_sheets()
+      |> Characters.put_sheets()
 
     counts = turn_counts(Enum.map(sessions, & &1.id))
 
@@ -61,7 +60,7 @@ defmodule TalesForge.Admin do
 
     GameSession
     |> Repo.get!(id)
-    |> Store.put_sheet()
+    |> Characters.put_sheets()
     |> Repo.preload(preloads)
   end
 
@@ -83,7 +82,7 @@ defmodule TalesForge.Admin do
   @doc """
   Saves an edited world state. Its `"character"` is the player character's
   sheet, so the session and the characters rows are written in one
-  transaction (`TalesForge.Characters.Store.save_session/1`). The row is the only
+  transaction (`TalesForge.Characters.save_session/1`). The row is the only
   copy of the sheet, so an edit without `"character"` keeps the current one.
   """
   @spec update_session_world_state(%{id: Ecto.UUID.t()}, String.t()) ::
@@ -95,7 +94,7 @@ defmodule TalesForge.Admin do
 
       current
       |> GameSession.changeset(%{world_state: keep_character(world_state, current.world_state)})
-      |> Store.save_session()
+      |> Characters.save_session()
     end
   end
 
@@ -131,7 +130,7 @@ defmodule TalesForge.Admin do
   @spec reset_session_npcs(map()) :: {:ok, GameSession.t()} | {:error, Ecto.Changeset.t()}
   def reset_session_npcs(session) do
     id = Map.get(session, :id)
-    slugs = Rows.slugs(id)
+    slugs = id |> Characters.list() |> Enum.map(& &1.npc_id)
 
     from(c in Characters.Schemas.GameCharacter,
       where: c.game_session_id == ^id and c.slug in ^slugs
@@ -140,35 +139,30 @@ defmodule TalesForge.Admin do
 
     # For seed/refresh we need the Ecto struct or world_state; fetch fresh
     ecto_session = get_session!(id)
-    :ok = Seeding.seed_session(ecto_session)
-
-    case Roster.refresh_session_world_state(ecto_session) do
-      {:ok, refreshed} -> {:ok, refreshed}
-      error -> error
-    end
+    Characters.seed_session(ecto_session, npcs_only: true)
   end
 
   @doc """
   Saves `json_string` (a JSON object) as the NPC's runtime state: its place,
   mood and stock go to their columns, the rest to `runtime`
-  (`TalesForge.Characters.Person.attrs/2`). The relationship score is
+  (`TalesForge.Characters.change/2`). The relationship score is
   a fact, not part of the row: an edit of it is not saved. `npc` is the copy the admin page
   edited: when its row changed after that copy was read (a turn played, a
   trade), nothing is saved and the result is `{:error, :stale}`.
   """
-  @spec update_npc_runtime_state(Person.t(), String.t()) ::
-          {:ok, Person.t()} | {:error, :stale | String.t()}
-  def update_npc_runtime_state(%Person{} = npc, json_string) when is_binary(json_string) do
+  @spec update_npc_runtime_state(Characters.person(), String.t()) ::
+          {:ok, Characters.person()} | {:error, :stale | String.t()}
+  def update_npc_runtime_state(npc, json_string) when is_binary(json_string) do
     with {:ok, runtime_state} <- decode_json_map(json_string) do
       npc
-      |> Rows.edit_changeset(runtime_state)
+      |> Characters.change(runtime_state)
       |> Repo.update(stale_error_field: :lock_version)
       |> saved_npc(npc)
     end
   end
 
   defp saved_npc({:ok, row}, npc),
-    do: {:ok, Person.from_row(row, [], npc.runtime_state["relationship_score"])}
+    do: {:ok, Characters.person(row, npc.runtime_state["relationship_score"])}
 
   defp saved_npc({:error, %Ecto.Changeset{errors: errors}}, _npc) do
     if Keyword.has_key?(errors, :lock_version),

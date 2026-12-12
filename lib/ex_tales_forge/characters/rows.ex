@@ -137,19 +137,20 @@ defmodule TalesForge.Characters.Rows do
   alias TalesForge.Repo
   @goods ~w(stock coins)
 
-  @doc "The session's pack NPCs, by slug."
-  @spec list(Ecto.UUID.t()) :: [Person.t()]
-  def list(session_id), do: session_id |> query() |> people()
-
-  @doc "The pack NPCs of the sessions `session_ids`, by session and slug."
-  @spec list_many([Ecto.UUID.t()]) :: [Person.t()]
-  def list_many(session_ids) when is_list(session_ids) do
+  @doc """
+  The session's pack NPCs, by slug, or the pack NPCs of the sessions in a
+  list, by session and slug.
+  """
+  @spec list(Ecto.UUID.t() | [Ecto.UUID.t()]) :: [Person.t()]
+  def list(session_ids) when is_list(session_ids) do
     Characters.Schemas.GameCharacter
     |> where([c], c.game_session_id in ^session_ids)
     |> pack()
     |> order_by([c], asc: c.game_session_id)
     |> people()
   end
+
+  def list(session_id), do: session_id |> query() |> people()
 
   defp people(query) do
     rows = query |> order_by([c], asc: c.slug) |> Repo.all()

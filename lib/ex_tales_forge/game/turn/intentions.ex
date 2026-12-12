@@ -9,13 +9,12 @@ defmodule TalesForge.Game.Turn.Intentions do
       (`runtime["reaction"]`), and so to their `characters` rows.
     * `apply_all/2`, in the turn transaction (`TalesForge.Game.Turn.Store`):
       how the NPCs warm to a speaker and how long their concerns waited
-      (`TalesForge.Characters.Signals.intentions/1`), on their character rows. It
+      (`TalesForge.Characters.intentions/1`), on their character rows. It
       returns the initiative payloads, which the store broadcasts after the
       commit.
   """
 
-  alias TalesForge.Characters.{Agency, Initiative}
-  alias TalesForge.Characters.Memory.Relationships
+  alias TalesForge.Characters
   alias TalesForge.Game.Cast
   alias TalesForge.Intention
 
@@ -56,7 +55,7 @@ defmodule TalesForge.Game.Turn.Intentions do
   end
 
   defp apply_one(session_id, %Intention{character_id: id, action: {:wait, delta}}, {out, ready}) do
-    case Agency.adjust_concern(session_id, id, delta) do
+    case Characters.adjust_concern(session_id, id, delta) do
       {:ok, %{initiative_pending: true}} -> {out, MapSet.put(ready, id)}
       _ -> {out, MapSet.delete(ready, id)}
     end
@@ -64,7 +63,7 @@ defmodule TalesForge.Game.Turn.Intentions do
 
   defp apply_one(session_id, %Intention{character_id: id, action: :speak_up} = i, {out, ready}) do
     with true <- MapSet.member?(ready, id),
-         {:ok, payload} <- Initiative.speak_up(session_id, id, i.tick) do
+         {:ok, payload} <- Characters.speak_up(session_id, id, i.tick) do
       {[payload | out], ready}
     else
       _ -> {out, ready}
@@ -72,7 +71,7 @@ defmodule TalesForge.Game.Turn.Intentions do
   end
 
   defp apply_one(session_id, %Intention{character_id: id, action: {:warm, delta}}, acc) do
-    {:ok, _score} = Relationships.bump(session_id, id, delta)
+    {:ok, _score} = Characters.bump_relationship(session_id, id, delta)
     acc
   end
 end

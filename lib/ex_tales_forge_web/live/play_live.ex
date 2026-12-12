@@ -13,7 +13,7 @@ defmodule TalesForgeWeb.PlayLive do
   import TalesForgeWeb.PlayComponents
   import TalesForgeWeb.PlaySheet
 
-  alias TalesForge.Characters.Store
+  alias TalesForge.Characters
   alias TalesForge.GameSessions
   alias TalesForge.PubSub.GameSession, as: SessionPubSub
   alias TalesForge.Repo
@@ -43,7 +43,7 @@ defmodule TalesForgeWeb.PlayLive do
      |> assign(
        page_title: session.name,
        session: session,
-       cast: Store.cast(session.id),
+       cast: Characters.cast(session.id),
        connected: connected?(socket),
        thinking: false,
        gm_reveal: GmReveal.from_config(),
@@ -95,7 +95,7 @@ defmodule TalesForgeWeb.PlayLive do
      socket
      |> assign(:scene_loading, false)
      |> assign(:session, session)
-     |> assign(:cast, Store.cast(session.id))
+     |> assign(:cast, Characters.cast(session.id))
      |> assign(:scene_image_url, payload.image_url)
      |> append_entries(payload.entries)}
   end
@@ -150,7 +150,7 @@ defmodule TalesForgeWeb.PlayLive do
       |> drop_pending_action()
       |> assign(:clarification, nil)
       |> assign(:session, session)
-      |> assign(:cast, Store.cast(session.id))
+      |> assign(:cast, Characters.cast(session.id))
       |> append_entries(payload.entries)
       |> maybe_start_scene_after_travel(payload, session)
 

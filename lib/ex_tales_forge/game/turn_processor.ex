@@ -67,7 +67,7 @@ defmodule TalesForge.Game.TurnProcessor do
         {:error, :not_found}
 
       %GameSession{} = stored ->
-        session = Characters.Store.put_sheet(stored)
+        session = Characters.put_sheets(stored)
         turn_number = Store.next_turn_number(session_id)
 
         {result, steps} =

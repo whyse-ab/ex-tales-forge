@@ -3,9 +3,9 @@ defmodule TalesForge.Game.Cast do
   The session's GM characters as one map, slug to `%TalesForge.Characters.GameCharacter{}`:
   the NPCs and the minor foes (refactor step 10f PR 4). It replaces
   `world_state["npc_state"]` and `"npc_moods"`, which are no longer read or
-  written. `TalesForge.Characters.Store.cast/1` loads it from the `characters`
+  written. `TalesForge.Characters.cast/1` loads it from the `characters`
   rows (a pack NPC's state is its row since step 10f PR 5); the turn changes it (a wound, a new minor foe, a gut
-  reaction) and `TalesForge.Characters.Store.write_multi/2` saves it on the rows.
+  reaction) and `TalesForge.Characters.persist_turn/2` saves it on the rows.
 
   A leaf module of pure helpers: a minor foe is a character like any other
   here, and nothing reads its `lifetime`.
