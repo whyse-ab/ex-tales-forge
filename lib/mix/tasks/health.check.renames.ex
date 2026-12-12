@@ -56,8 +56,8 @@ defmodule Mix.Tasks.Health.Check.Renames do
   @spec rename(String.t(), [{String.t(), String.t()}]) :: String.t()
   def rename(name, renames) do
     [mod_fun | arity] = String.split(name, "/", parts: 2)
-    {mod, fun} = mod_fun |> String.split(".") |> Enum.split(-1)
-    mod = Enum.join(mod, ".")
+    {path, fun} = mod_fun |> String.split(".") |> Enum.split(-1)
+    mod = Enum.join(path, ".")
     renamed = renames |> Enum.filter(&matches?(mod, elem(&1, 0))) |> longest()
     Enum.join([swap(mod, renamed), hd(fun)], ".") <> Enum.map_join(arity, &("/" <> &1))
   end
