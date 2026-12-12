@@ -63,7 +63,9 @@ defmodule Mix.Tasks.Health.Check.Renames do
     {"TalesForge.Schemas.GameCharacter.Ocean", "TalesForge.Characters.Schemas.Ocean"},
     {"TalesForge.Schemas.GameCharacter.Stats", "TalesForge.Characters.Schemas.Stats"},
     {"TalesForge.Schemas.GameCharacter.InventoryItem",
-     "TalesForge.Schemas.GameCharacter.InventoryItem"}
+     "TalesForge.Schemas.GameCharacter.InventoryItem"},
+    {"TalesForge.Game.Perception", "TalesForge.World.Perception.Vision"},
+    {"TalesForge.Social", "TalesForge.World.Perception"}
   ]
 
   @doc "The base's function names, with modules renamed as in the list."
