@@ -11,7 +11,8 @@ defmodule TalesForgeWeb.AdminLive.PlaytestLive.Show do
   import TalesForgeWeb.CharacterChangesComponents
 
   alias TalesForge.Config
-  alias TalesForge.Ops.Playtest.{CharacterChanges, JevHeadline, Reports, RunMeta, Scorer}
+  alias TalesForge.Ops.Playtest
+  alias TalesForge.Ops.Playtest.CharacterChanges
   alias TalesForgeWeb.TimeAgo
 
   @refresh_ms 3_000
@@ -20,7 +21,7 @@ defmodule TalesForgeWeb.AdminLive.PlaytestLive.Show do
 
   @impl true
   def mount(%{"id" => id} = params, _session, socket) do
-    case Reports.get_run(id) do
+    case Playtest.get_run(id) do
       {:ok, run} ->
         if connected?(socket), do: :timer.send_interval(@tick_ms, :tick)
 
@@ -43,7 +44,7 @@ defmodule TalesForgeWeb.AdminLive.PlaytestLive.Show do
   def handle_info(:tick, socket), do: {:noreply, assign(socket, :now, DateTime.utc_now())}
 
   def handle_info(:refresh, socket) do
-    {:ok, run} = Reports.get_run(socket.assigns.run.id)
+    {:ok, run} = Playtest.get_run(socket.assigns.run.id)
     {:noreply, load(socket, run)}
   end
 
@@ -54,7 +55,7 @@ defmodule TalesForgeWeb.AdminLive.PlaytestLive.Show do
     {:noreply,
      socket
      |> assign(:scoring, true)
-     |> start_async(:score, fn -> Scorer.score(run_id) end)}
+     |> start_async(:score, fn -> Playtest.score(run_id) end)}
   end
 
   @impl true
@@ -80,19 +81,19 @@ defmodule TalesForgeWeb.AdminLive.PlaytestLive.Show do
     socket
     |> assign(:now, DateTime.utc_now())
     |> assign(:run, run)
-    |> assign(:opening, Reports.opening(run.game_session_id))
-    |> assign(:turns, Reports.turn_records(run.game_session_id))
-    |> assign(:metrics, Reports.metrics(run.game_session_id))
-    |> assign(:score, Reports.latest_score(run.id))
+    |> assign(:opening, Playtest.opening(run.game_session_id))
+    |> assign(:turns, Playtest.turn_records(run.game_session_id))
+    |> assign(:metrics, Playtest.metrics(run.game_session_id))
+    |> assign(:score, Playtest.latest_score(run.id))
     |> assign(:character_changes, CharacterChanges.for_session(run.game_session_id))
     |> assign(:memory_tiers, TalesForge.Characters.memory_overview(run.game_session_id))
-    |> assign_turn_affects(Reports.turn_affect_scores(run.id))
+    |> assign_turn_affects(Playtest.turn_affect_scores(run.id))
   end
 
   defp assign_turn_affects(socket, turn_affects) do
     socket
     |> assign(:turn_affects, turn_affects)
-    |> assign(:jev, Reports.jev_headline(turn_affects))
+    |> assign(:jev, Playtest.jev_headline(turn_affects))
   end
 
   @impl true
@@ -117,10 +118,10 @@ defmodule TalesForgeWeb.AdminLive.PlaytestLive.Show do
           Commit
           <.link
             :if={@run.git_sha}
-            href={RunMeta.commit_url(@run.git_sha)}
+            href={Playtest.commit_url(@run.git_sha)}
             title={@run.git_sha}
             class="font-mono text-[var(--paper-accent)]"
-          >{RunMeta.short_sha(@run.git_sha)}</.link>
+          >{Playtest.short_sha(@run.git_sha)}</.link>
           <span :if={is_nil(@run.git_sha)}>unknown</span>
         </p>
         <ul
@@ -151,15 +152,15 @@ defmodule TalesForgeWeb.AdminLive.PlaytestLive.Show do
         <%= if @score do %>
           <div :if={@score.source == "jev" and @jev} id="jev-headline" class="space-y-1">
             <p class="font-serif text-xl font-semibold text-[var(--paper-ink)]">
-              {JevHeadline.format(@jev)}
+              {Playtest.format_headline(@jev)}
               <span class="text-sm font-normal text-[var(--paper-muted)]">
                 confidence-weighted over {@jev.turns} turns
               </span>
             </p>
             <p id="jev-breakdown" class="text-sm text-[var(--paper-ink)]">
-              {JevHeadline.breakdown(@jev)}
+              {Playtest.headline_breakdown(@jev)}
               <span class="text-xs text-[var(--paper-muted)]">
-                (confident = confidence ≥ {JevHeadline.unsure_below()}; high ≥ 3.5, low ≤ 2.5)
+                (confident = confidence ≥ {Playtest.confident_from()}; high ≥ 3.5, low ≤ 2.5)
               </span>
             </p>
           </div>

@@ -17,15 +17,8 @@ defmodule TalesForgeWeb.AdminLive.PlaytestLive.Index do
   alias TalesForge.Config
   alias TalesForge.Markdown
 
-  alias TalesForge.Ops.Playtest.{
-    CharacterChanges,
-    JevHeadline,
-    Personas,
-    Reports,
-    RunMeta,
-    Runner,
-    Summary
-  }
+  alias TalesForge.Ops.Playtest
+  alias TalesForge.Ops.Playtest.{CharacterChanges, Summary}
 
   alias TalesForgeWeb.TimeAgo
 
@@ -40,8 +33,8 @@ defmodule TalesForgeWeb.AdminLive.PlaytestLive.Index do
      socket
      |> assign(:page_title, "Playtest runs")
      |> assign(:enabled, Config.playtest_runner?())
-     |> assign(:personas, Enum.map(Personas.list(), &{"#{&1.name} (#{&1.style})", &1.id}))
-     |> assign(:modules, Runner.modules())
+     |> assign(:personas, Enum.map(Playtest.personas(), &{"#{&1.name} (#{&1.style})", &1.id}))
+     |> assign(:modules, Playtest.modules())
      |> assign(
        :form,
        to_form(%{
@@ -51,7 +44,7 @@ defmodule TalesForgeWeb.AdminLive.PlaytestLive.Index do
        })
      )
      |> assign_summary()
-     |> assign_rows(Reports.list_runs())
+     |> assign_rows(Playtest.list_runs())
      |> assign(:now, DateTime.utc_now())}
   end
 
@@ -74,7 +67,7 @@ defmodule TalesForgeWeb.AdminLive.PlaytestLive.Index do
 
     opts = [turn_limit: turn_limit, notes: "started from admin"]
 
-    case Runner.start(persona, module, opts) do
+    case Playtest.start(persona, module, opts) do
       {:ok, run_id} ->
         {:noreply, push_navigate(socket, to: ~p"/admin/play/runs/#{run_id}")}
 
@@ -104,7 +97,7 @@ defmodule TalesForgeWeb.AdminLive.PlaytestLive.Index do
         <p class="text-sm text-[var(--paper-muted)]">
           Persona bot sessions and their judge scores. Game cost and time leave out the bot's own calls.
           The Jev score is the confidence-weighted turn average. Next to it is the share of
-          confident turns (confidence {JevHeadline.unsure_below()} or more).
+          confident turns (confidence {Playtest.confident_from()} or more).
         </p>
       </header>
 
@@ -169,7 +162,7 @@ defmodule TalesForgeWeb.AdminLive.PlaytestLive.Index do
               </td>
               <td class="hidden px-3 py-2 sm:table-cell">{row.run.module}</td>
               <td class="hidden max-w-[12rem] px-3 py-2 text-xs md:table-cell" title={row.run.build}>
-                <span class="font-mono">{RunMeta.short_sha(row.run.git_sha) || "—"}</span>
+                <span class="font-mono">{Playtest.short_sha(row.run.git_sha) || "—"}</span>
                 <div :if={row.run.flags not in [nil, %{}]} class="text-[var(--paper-muted)]">
                   {flags_line(row.run.flags)}
                 </div>
@@ -195,10 +188,10 @@ defmodule TalesForgeWeb.AdminLive.PlaytestLive.Index do
               <td class="px-3 py-2">
                 <%= if row.jev do %>
                   <span id={"run-#{row.run.id}-jev"} class="tabular-nums sm:whitespace-nowrap">
-                    {JevHeadline.format(row.jev)}
+                    {Playtest.format_headline(row.jev)}
                   </span>
                   <div class="text-xs text-[var(--paper-muted)] sm:whitespace-nowrap">
-                    {JevHeadline.breakdown(row.jev)}
+                    {Playtest.headline_breakdown(row.jev)}
                   </div>
                   <div :if={row.score} class="text-xs text-[var(--paper-muted)]">
                     session {overall(row.score)}
@@ -293,9 +286,9 @@ defmodule TalesForgeWeb.AdminLive.PlaytestLive.Index do
           <%= if @batch.commit do %>
             commit
             <a
-              href={RunMeta.commit_url(@batch.commit)}
+              href={Playtest.commit_url(@batch.commit)}
               class="font-mono text-[var(--paper-accent)]"
-            >{RunMeta.short_sha(@batch.commit)}</a>
+            >{Playtest.short_sha(@batch.commit)}</a>
           <% else %>
             {@batch.commit_note || "commit unknown"}
           <% end %>

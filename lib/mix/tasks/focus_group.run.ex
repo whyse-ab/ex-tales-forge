@@ -13,12 +13,11 @@ defmodule Mix.Tasks.FocusGroup.Run do
   no AI call. It also works with the flag off.
 
   The task prints the short digest for the idea board card at the end. On a
-  release, call `TalesForge.Ops.Playtest.FocusGroup.run/1` over rpc instead.
+  release, call `TalesForge.Ops.Playtest.run_focus_group/1` over rpc instead.
   """
   use Mix.Task
 
-  alias TalesForge.Ops.Playtest.{FocusGroup, Personas}
-  alias TalesForge.Ops.Playtest.FocusGroup.{Brief, Report}
+  alias TalesForge.Ops.Playtest
 
   @shortdoc "Interview the playtest personas about the game"
 
@@ -29,7 +28,7 @@ defmodule Mix.Tasks.FocusGroup.Run do
 
     ids =
       case opts[:personas] do
-        nil -> FocusGroup.persona_ids()
+        nil -> Playtest.focus_group_personas()
         list -> list |> String.split(",", trim: true) |> Enum.map(&String.trim/1)
       end
 
@@ -40,31 +39,33 @@ defmodule Mix.Tasks.FocusGroup.Run do
 
   defp dry_run(ids) do
     for id <- ids do
-      {:ok, persona} = Personas.fetch(id)
-      p = FocusGroup.prompts(persona)
+      {:ok, persona} = Playtest.persona(id)
+      p = Playtest.focus_group_prompts(persona)
 
       Mix.shell().info(
-        "== #{persona.name}: brief #{Brief.tokens(p.brief)} tokens (cap #{Brief.max_tokens()})\n#{p.user}"
+        "== #{persona.name}: brief #{Playtest.focus_group_brief_tokens(p.brief)} tokens (cap #{Playtest.focus_group_brief_cap()})\n#{p.user}"
       )
     end
   end
 
   defp live(ids, opts) do
-    case FocusGroup.run(personas: ids) do
+    case Playtest.run_focus_group(personas: ids) do
       {:error, :disabled} ->
         Mix.raise("The focus group is off. Set FOCUS_GROUP_ENABLED=true to run it.")
 
       {:ok, interviews, failures} ->
-        path = opts[:out] || Report.default_path()
+        path = opts[:out] || Playtest.focus_group_path()
         File.mkdir_p!(Path.dirname(path))
 
         File.write!(
           path,
-          Report.markdown(interviews, failures, model: TalesForge.AI.LLM.tier2_model())
+          Playtest.focus_group_markdown(interviews, failures,
+            model: TalesForge.AI.LLM.tier2_model()
+          )
         )
 
         Mix.shell().info("Report written to #{path}")
-        Mix.shell().info(Report.digest(interviews, failures, path))
+        Mix.shell().info(Playtest.focus_group_digest(interviews, failures, path))
     end
   end
 end

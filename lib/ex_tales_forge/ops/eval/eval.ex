@@ -12,10 +12,17 @@ defmodule TalesForge.Ops.Eval do
   Nothing here is wired into live turns. The fixture labels are agent drafts
   reviewed by Case (`reviewed: true`), pending Fredrik's spot-check; see the
   fixture README before trusting a number.
+
+  This is the public module of the Eval sub-area of Ops (decision 0012).
+  Other areas call this module, not the Eval internals. `jev_switches/1` and
+  `fit_calibration/2` delegate at run time.
+
+  Types: `t:TalesForge.Ops.Eval.JevOpts.t/0`, the eval-only Jev switches
+  (`jev_switches/1`, the `:switches` option of `run/1`).
   """
 
   alias TalesForge.Game.Mechanics
-  alias TalesForge.Ops.Eval.{Exchanges, Metrics, Readers, Report, Run}
+  alias TalesForge.Ops.Eval.{Calibration, Exchanges, JevOpts, Metrics, Readers, Report, Run}
 
   @default_fixture "test/fixtures/intent_eval/items.jsonl"
   @default_worlds "test/fixtures/intent_eval/worlds.json"
@@ -65,6 +72,17 @@ defmodule TalesForge.Ops.Eval do
 
     {Report.render(run), %{items: items, scored: run.scored, metrics: run.metrics}}
   end
+
+  @doc "The eval-only Jev switches from task flags (`TalesForge.Ops.Eval.JevOpts.from_flags/1`)."
+  @spec jev_switches(keyword()) :: JevOpts.t()
+  defdelegate jev_switches(opts), to: JevOpts, as: :from_flags
+
+  @doc """
+  Fits a calibration map on scored eval items and measures it
+  (`TalesForge.Ops.Eval.Calibration.fit_scored/2`).
+  """
+  @spec fit_calibration([map()], keyword()) :: {TalesForge.Game.IntentCalibration.t(), map()}
+  defdelegate fit_calibration(scored, opts), to: Calibration, as: :fit_scored
 
   @doc "Reads the JSONL fixture into a list of string-keyed item maps."
   @spec load_items(String.t()) :: [item()]

@@ -4,7 +4,7 @@ defmodule TalesForge.ProductApi.PersonaScores do
   (`TalesForge.ProductApi`). The scores are the Jev turn scores
   (`playtest_scores` kind `"turn_affect"`) of the playtest runs that started
   on this app since 2026-10-07. Each persona gets the confidence-weighted
-  score (`TalesForge.Ops.Playtest.JevHeadline`), the low-confidence share and the
+  score (`TalesForge.Ops.Playtest.jev_headline/1`), the low-confidence share and the
   number of scored turns.
 
   `scores/0` returns nil when there is no scored turn or the database does
@@ -13,7 +13,7 @@ defmodule TalesForge.ProductApi.PersonaScores do
 
   import Ecto.Query
 
-  alias TalesForge.Ops.Playtest.JevHeadline
+  alias TalesForge.Ops.Playtest
   alias TalesForge.Repo
   alias TalesForge.Schemas.{PlaytestRun, PlaytestScore}
 
@@ -58,7 +58,7 @@ defmodule TalesForge.ProductApi.PersonaScores do
       |> Enum.group_by(& &1.persona)
       |> Map.new(fn {persona, turns} ->
         h =
-          JevHeadline.summarize(
+          Playtest.jev_headline(
             Enum.map(turns, &%{overall: &1.overall, confidence: &1.confidence || 0.0})
           )
 

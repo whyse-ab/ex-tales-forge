@@ -1,6 +1,6 @@
 defmodule TalesForge.Schemas.CodeHeatSnapshot do
   @moduledoc """
-  One sample of the code heat map (`TalesForge.Ops.Deploy.CodeHeat`): the call counts
+  One sample of the code heat map (`TalesForge.Ops.Deploy`): the call counts
   and the call time of the app's functions from `started_at` to `ended_at`.
 
   Each item in `rows` is one function: `"app"`, `"module"`, `"function"`

@@ -17,7 +17,7 @@ defmodule TalesForgeWeb.AppComponents do
   use Phoenix.Component
 
   alias TalesForge.AppRole
-  alias TalesForge.Ops.Playtest.RunMeta
+  alias TalesForge.Ops
 
   @doc """
   The environment badge. `role` defaults to this app's role; `sha` to the
@@ -42,7 +42,7 @@ defmodule TalesForgeWeb.AppComponents do
   @spec env_badge(map()) :: Phoenix.LiveView.Rendered.t()
   def env_badge(assigns) do
     role = assigns.role || AppRole.role()
-    short = short_sha(assigns.sha || RunMeta.git_sha())
+    short = short_sha(assigns.sha || Ops.git_sha())
 
     assigns =
       assign(assigns,

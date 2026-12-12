@@ -6,11 +6,11 @@ defmodule Mix.Tasks.Playtest.Run do
       mix playtest.run paul tin_valley
       mix playtest.run ronny crossroads_ledger --turns 5 --notes "red team"
 
-  On a release, call `TalesForge.Ops.Playtest.Runner` over rpc instead.
+  On a release, call `TalesForge.Ops.Playtest.start/3` over rpc instead.
   """
   use Mix.Task
 
-  alias TalesForge.Ops.Playtest.Runner
+  alias TalesForge.Ops.Playtest
 
   @shortdoc "Play a session as a persona bot"
 
@@ -37,10 +37,10 @@ defmodule Mix.Tasks.Playtest.Run do
       ]
       |> Enum.reject(fn {_key, value} -> is_nil(value) end)
 
-    case Runner.start(persona, module, runner_opts) do
+    case Playtest.start(persona, module, runner_opts) do
       {:ok, run_id} ->
         Mix.shell().info("Run #{run_id} started")
-        Mix.shell().info(inspect(Runner.await(run_id, :timer.hours(2)), pretty: true))
+        Mix.shell().info(inspect(Playtest.await(run_id, :timer.hours(2)), pretty: true))
 
       {:error, reason} ->
         Mix.raise("Could not start run: #{inspect(reason)}")

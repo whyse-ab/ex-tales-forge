@@ -127,7 +127,9 @@
                  "lib/ex_tales_forge/npc.ex",
                  "lib/ex_tales_forge/npc/rows.ex",
                  "lib/ex_tales_forge/npc/memories.ex",
-                 "lib/ex_tales_forge/ops/admin/admin.ex"
+                 "lib/ex_tales_forge/ops/admin/admin.ex",
+                 "lib/ex_tales_forge/ops.ex",
+                 "lib/ex_tales_forge/ops/playtest/playtest.ex"
                ],
                # Moved into world/ by issue 871 without specs yet (not backfilled
                # before the move): Fronts, Canon.Decision and the Position encoder.

@@ -1,7 +1,7 @@
 defmodule TalesForgeWeb.AdminLive.TurnLive.Changes do
   @moduledoc """
   Admin turn view (A1b-UI, #829): the previous and next links and the diff of
-  each section against the previous turn (`TalesForge.Ops.Admin.TurnDiff`).
+  each section against the previous turn (`TalesForge.Ops.Admin.turn_diff/2`).
   Read-only: links and text only.
   """
 
@@ -9,7 +9,6 @@ defmodule TalesForgeWeb.AdminLive.TurnLive.Changes do
 
   alias TalesForge.Ops.Admin
   alias TalesForge.Ops.Admin.{TurnDiff, TurnView}
-  alias TalesForge.Ops.Admin.TurnDiff.Hunks
 
   @sections ~w(turn-player-text turn-jev-read turn-roll turn-what-moved turn-rules-fired
                 turn-npc-purses turn-place turn-gm-prompt turn-gm-reply)
@@ -64,7 +63,7 @@ defmodule TalesForgeWeb.AdminLive.TurnLive.Changes do
   """
   @spec changes(map()) :: Phoenix.LiveView.Rendered.t()
   def changes(%{diff: {:diff, lines}} = assigns) do
-    assigns = assign(assigns, :hunks, Hunks.build(lines))
+    assigns = assign(assigns, :hunks, Admin.diff_hunks(lines))
 
     ~H"""
     <p :if={@hunks == :unchanged} data-diff-unchanged class="text-xs text-[var(--paper-muted)]">
@@ -135,7 +134,7 @@ defmodule TalesForgeWeb.AdminLive.TurnLive.Changes do
   def diffs(view, previous, false) do
     Map.new(@sections, fn id ->
       before = if previous, do: section_text(id, previous), else: :no_turn
-      {id, TurnDiff.compare(before, section_text(id, view))}
+      {id, Admin.turn_diff(before, section_text(id, view))}
     end)
   end
 

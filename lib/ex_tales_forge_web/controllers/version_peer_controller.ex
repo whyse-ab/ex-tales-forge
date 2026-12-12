@@ -13,7 +13,7 @@ defmodule TalesForgeWeb.VersionPeerController do
   use TalesForgeWeb, :controller
 
   alias TalesForge.AppRole
-  alias TalesForge.Ops.Playtest.RunMeta
+  alias TalesForge.Ops
   alias TalesForgeWeb.PeerToken
 
   @doc "This app's role and running commit for a caller with the shared token."
@@ -27,7 +27,7 @@ defmodule TalesForgeWeb.VersionPeerController do
         if PeerToken.authorized?(conn, expected) do
           conn
           |> put_resp_header("cache-control", "no-store")
-          |> json(%{app: Atom.to_string(AppRole.role()), git_sha: RunMeta.git_sha()})
+          |> json(%{app: Atom.to_string(AppRole.role()), git_sha: Ops.git_sha()})
         else
           PeerToken.unauthorized(conn)
         end

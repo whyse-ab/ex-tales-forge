@@ -2,8 +2,8 @@ defmodule TalesForge.Game.PlayPanel do
   @moduledoc """
   Pure read models of the play screen panels: the people present, the
   character quick stats and the coin line. TalesForgeWeb.PlayComponents
-  delegates here (and keeps the doctests), and `TalesForge.Ops.Playtest.PlayerView`
-  calls this module so the domain layer does not reference the web layer.
+  delegates here (and keeps the doctests), and the persona bot's view of the
+  play screen (`TalesForge.Ops.Playtest`) calls this module so the domain layer does not reference the web layer.
   """
 
   alias TalesForge.Game.Cast
