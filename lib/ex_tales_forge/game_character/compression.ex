@@ -212,14 +212,14 @@ defmodule TalesForge.GameCharacter.Compression do
 
   @doc """
   Compresses one character's rows with one Jev call, on the same `:intent`
-  endpoint and key as `TalesForge.IntentJev`. Without that key nothing changes. Rows about no one else (no associations) make no call:
+  endpoint and key as `TalesForge.AI.Jev`. Without that key nothing changes. Rows about no one else (no associations) make no call:
   there is nothing to ask, so they fade with no long-term row, which is what
   a call would give. Returns `:ok` or `{:error, reason}`.
   """
   @spec compress(Schemas.GameCharacter.t(), [CharacterMemory.t()], integer()) ::
           :ok | {:error, term()}
   def compress(%Schemas.GameCharacter{} = c, rows, now) do
-    with true <- configured?() || {:error, :jev_not_configured},
+    with true <- TalesForge.AI.Jev.configured?() || {:error, :jev_not_configured},
          {:ok, long} <- long_term(c, associations(rows, c.slug), now) do
       write(c, %Outcome{rows: rows, long: long, now: now})
     end
@@ -405,13 +405,11 @@ defmodule TalesForge.GameCharacter.Compression do
 
   # -- Jev -------------------------------------------------------------------
 
-  defp configured?, do: TalesForge.IntentJev.configured?()
-
   defp call_jev(state, questions) do
     started_at = DateTime.utc_now()
     t0 = System.monotonic_time(:millisecond)
 
-    case Jev.HTTP.post(state, questions, endpoint: :intent) do
+    case TalesForge.AI.Jev.post(state, questions, endpoint: :intent) do
       {:ok, reply} ->
         {:ok, reply,
          %{started_at: started_at, latency_ms: System.monotonic_time(:millisecond) - t0}}

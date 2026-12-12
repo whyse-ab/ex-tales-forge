@@ -25,7 +25,7 @@ defmodule TalesForge.Canon.Classifier.Jev do
     started = System.monotonic_time(:millisecond)
 
     result =
-      Jev.HTTP.post(state(items), questions(items),
+      TalesForge.AI.Jev.post(state(items), questions(items),
         model: @model,
         max_retries: 0,
         receive_timeout: @timeout_ms

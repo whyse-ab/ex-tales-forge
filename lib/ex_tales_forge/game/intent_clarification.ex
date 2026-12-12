@@ -25,7 +25,7 @@ defmodule TalesForge.Game.IntentClarification do
   "Do you want to …?" prompt. See `docs/design-trade-offers.md`.
   """
 
-  alias TalesForge.Game.JevIntent
+  alias TalesForge.AI.Jev
   alias TalesForge.Game.Schemas.SingleAction
 
   @default_act_min 0.70
@@ -123,7 +123,7 @@ defmodule TalesForge.Game.IntentClarification do
   def class(action), do: Map.get(@classes, action, :talk)
 
   @doc """
-  The decision for a `t:TalesForge.Game.JevIntent.reading/0`.
+  The decision for a `t:TalesForge.AI.Jev.reading/0`.
 
   `opts` may set `:act_min` (default #{@default_act_min}), `:ask_below`
   (default #{@default_ask_below}), `:ask_below_raw` (default
@@ -145,7 +145,7 @@ defmodule TalesForge.Game.IntentClarification do
       iex> C.band(%{action: :speak, confidence: 0.9, top2: [:speak, :buy], action_probabilities: %{speak: 0.6, buy: 0.3}})
       :clarify
   """
-  @spec band(JevIntent.reading() | map(), keyword()) :: decision()
+  @spec band(Jev.reading() | map(), keyword()) :: decision()
   def band(reading, opts \\ []) do
     act_min = Keyword.get(opts, :act_min, @default_act_min)
     ask_below = Keyword.get(opts, :ask_below, @default_ask_below)
@@ -224,7 +224,7 @@ defmodule TalesForge.Game.IntentClarification do
   reading with its target, and the runner-up ("buy Mug of Ale", "talk to
   Brenna Holt").
   """
-  @spec candidates(JevIntent.reading(), [JevIntent.candidate()]) :: [String.t()]
+  @spec candidates(Jev.reading(), [Jev.candidate()]) :: [String.t()]
   def candidates(reading, candidates) do
     reading |> readings(candidates) |> Enum.map(&phrase(&1, candidates)) |> Enum.uniq()
   end

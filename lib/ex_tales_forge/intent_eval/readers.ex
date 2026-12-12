@@ -3,17 +3,18 @@ defmodule TalesForge.IntentEval.Readers do
   The intent readers the evaluation compares, each normalised to one shape so
   `TalesForge.IntentEval.Metrics` can score them side by side:
 
-    * `:jev` — the proposed one-call TypeSafe read (`TalesForge.Game.JevIntent`);
+    * `:jev` — the proposed one-call TypeSafe read (`TalesForge.AI.Jev`);
     * `:heuristic` — the rule-based fallback (`TalesForge.Game.Intent.heuristic_intent/2`).
 
   The `:jev` reader is the only one that calls the network, through
-  `Jev.HTTP.post/3`; in tests `Req.Test` stubs it. The `:heuristic` reader is
+  `TalesForge.AI.Jev.post/3`; in tests `Req.Test` stubs it. The `:heuristic` reader is
   pure.
   """
 
   require Logger
 
-  alias TalesForge.Game.{Intent, JevIntent, SelfCheck}
+  alias TalesForge.AI.Jev, as: AIJev
+  alias TalesForge.Game.{Intent, SelfCheck}
   alias TalesForge.Game.Schemas.{IntentExtraction, SingleAction}
   alias TalesForge.IntentEval.{JevCall, JevRequest}
 
@@ -78,7 +79,7 @@ defmodule TalesForge.IntentEval.Readers do
 
     case JevCall.post(request, jev_opts) do
       {:ok, reply, usage} ->
-        reading = JevIntent.decode(reply, candidates, text: item["text"], context: context)
+        reading = AIJev.decode_intent(reply, candidates, text: item["text"], context: context)
 
         reading |> from_jev() |> Map.merge(usage)
 

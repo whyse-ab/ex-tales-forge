@@ -131,7 +131,7 @@ defmodule TalesForge.Playtest.JevScorer do
     started_at = DateTime.utc_now()
     t0 = System.monotonic_time(:millisecond)
 
-    case Jev.HTTP.post(state, questions, model: @model) do
+    case TalesForge.AI.Jev.post(state, questions, model: @model) do
       {:ok, reply} ->
         latency_ms = System.monotonic_time(:millisecond) - t0
         {:ok, reply, %{started_at: started_at, latency_ms: latency_ms}}

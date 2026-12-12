@@ -1,7 +1,7 @@
 defmodule TalesForge.IntentEval.Exchanges do
   @moduledoc """
   The exchanges an eval item holds, as the live window would have them
-  (`TalesForge.Game.JevWindow`). An item keeps the player's last lines
+  (`TalesForge.AI.Jev.window/2`). An item keeps the player's last lines
   (`recent_turns`) and `last_narration`: the reply to the last line.
   """
 
@@ -33,7 +33,7 @@ defmodule TalesForge.IntentEval.Exchanges do
       iex> Exchanges.of([], nil)
       []
   """
-  @spec of([map()], String.t() | nil) :: [TalesForge.Game.JevWindow.exchange()]
+  @spec of([map()], String.t() | nil) :: [TalesForge.AI.Jev.exchange()]
   def of([], nil), do: []
   def of([], scene), do: [%{"player" => nil, "reply" => scene}]
 

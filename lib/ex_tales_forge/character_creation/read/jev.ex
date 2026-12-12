@@ -14,15 +14,14 @@ defmodule TalesForge.CharacterCreation.Read.Jev do
   (`TYPESAFE_INTENT_API_KEY`), no retries, and is recorded in `ai_calls`
   (call type `jev`, purpose `creation_read`, tagged with the draft id; a failed
   call keeps its error type and status in `meta`,
-  `TalesForge.IntentJev.Failure`, which also logs it and, for a rejected key,
-  opens the breaker `TalesForge.IntentJev.Breaker`). With no key, an open
+  `TalesForge.AI.Jev.report/2`, which also logs it and, for a rejected key,
+  opens the breaker). With no key, an open
   breaker, a spend cap reached, or an error, it reads nothing and the turn goes on.
   """
 
   alias TalesForge.AICalls
   alias TalesForge.CharacterCreation.Read.Jev.Writes
   alias TalesForge.Game.WorldCanon
-  alias TalesForge.IntentJev.{Failure, Gate}
 
   @model "jev-1.13.0"
   @labels for i <- 0..31, do: :"c#{i}"
@@ -44,7 +43,7 @@ defmodule TalesForge.CharacterCreation.Read.Jev do
   def read(%{canon: %WorldCanon{}} = ask, opts) do
     draft_id = opts[:draft_id]
 
-    with :ok <- Gate.check("creation_read draft=#{draft_id || "none"}"),
+    with :ok <- TalesForge.AI.Jev.check("creation_read draft=#{draft_id || "none"}"),
          :ok <- AICalls.Draft.check_spend_caps(draft_id) do
       call(ask, draft_id)
     else
@@ -75,7 +74,7 @@ defmodule TalesForge.CharacterCreation.Read.Jev do
 
   # A raise in the client reads nothing, like an error: the GM call still runs.
   defp post(line, entries) do
-    Jev.HTTP.post(%{line: line}, questions(entries),
+    TalesForge.AI.Jev.post(%{line: line}, questions(entries),
       endpoint: :intent,
       model: @model,
       max_retries: 0,
@@ -104,7 +103,9 @@ defmodule TalesForge.CharacterCreation.Read.Jev do
   end
 
   defp decode({:error, reason}, _read, call) do
-    {_type, meta} = Failure.report(reason, "creation_read draft=#{call.draft_id || "none"}")
+    {_type, meta} =
+      TalesForge.AI.Jev.report(reason, "creation_read draft=#{call.draft_id || "none"}")
+
     record(%{}, Map.merge(call, %{status: "error", meta: meta}))
     []
   end
