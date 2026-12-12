@@ -889,7 +889,6 @@ TalesForge.Game.Events.from_turn(player_action, handler, mechanical, world_befor
 TalesForge.World.Perception.visible_world(session) :: map()
 TalesForge.World.Perception.visible_world(world_state, fronts, events) :: map()
 TalesForge.World.Perception.scrub_situation_lines(world_state, hidden_events) :: world_state()
-TalesForge.World.Perception.npc_prompt_view(npc_instance) :: map()  # allow-list
 
 # lib/ex_tales_forge/game/fronts.ex          # pack parse/validate (pure)
 # lib/ex_tales_forge/game/fronts/rules.ex    # match events → moves (pure)
