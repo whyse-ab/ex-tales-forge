@@ -128,7 +128,7 @@ defmodule TalesForge.Game.Turn do
   @doc "The feature flags of a turn, read from `TalesForge.Config`."
   @spec read_flags() :: %{atom() => boolean()}
   def read_flags do
-    Map.merge(TalesForge.Prompt.Ctx.read_flags(), %{
+    Map.merge(TalesForge.AI.Prompt.Ctx.read_flags(), %{
       turn_state_from_mechanics: Config.turn_state_from_mechanics?(),
       turn_apply_outcomes: Config.turn_apply_outcomes?(),
       history_strip_injection: Config.history_strip_injection?(),

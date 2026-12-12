@@ -6,7 +6,8 @@ defmodule TalesForge.Game.RollRulesTest do
   """
   use TalesForge.DataCase, async: false
 
-  alias TalesForge.Game.{ActionHandler, CharacterReactions, Context, Intent, Mechanics, Prompts}
+  alias TalesForge.AI.Prompt.Files
+  alias TalesForge.Game.{ActionHandler, CharacterReactions, Context, Intent, Mechanics}
   alias TalesForge.Game.Schemas.{IntentExtraction, MechanicalResolution, SingleAction}
   alias TalesForge.GameSessions
 
@@ -110,12 +111,12 @@ defmodule TalesForge.Game.RollRulesTest do
   end
 
   test "the GM prompt says a failed check means learning nothing extra, not a colder NPC" do
-    gm = Prompts.gm_system()
+    gm = Files.gm_system()
     assert gm =~ "learns nothing extra"
     assert gm =~ "never makes an NPC colder"
     assert gm =~ "Outcome none means no check was needed"
 
-    intent = Prompts.intent_system()
+    intent = Files.intent_system()
     assert intent =~ "Ordinary talk and everyday actions get no skill"
   end
 

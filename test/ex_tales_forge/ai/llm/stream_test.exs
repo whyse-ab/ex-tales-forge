@@ -3,7 +3,7 @@ defmodule TalesForge.AI.LLM.StreamTest do
 
   alias TalesForge.AI.LLM
   alias TalesForge.AI.LLM.Stream, as: SSE
-  alias TalesForge.Game.Prompts
+  alias TalesForge.AI.Prompt.Files
   alias TalesForge.Game.Schemas.{GMStructuredResponse, HandlerResult, PlayerAction, SingleAction}
   alias TalesForge.GameSessions
   alias TalesForge.Schemas.AICall
@@ -100,7 +100,7 @@ defmodule TalesForge.AI.LLM.StreamTest do
 
     LLM.complete_turn(%LLM.GmTurn{
       messages: [
-        %{role: "system", content: Prompts.gm_system(role(opts[:variant]))},
+        %{role: "system", content: Files.gm_system(role(opts[:variant]))},
         %{role: "user", content: "RULES AND STATE"}
       ],
       player_action: %PlayerAction{
@@ -207,12 +207,12 @@ defmodule TalesForge.AI.LLM.StreamTest do
         &File.read!(Path.join([root, "gm_system", "#{&1}.txt"]))
       )
 
-    assert Prompts.gm_system(:playtest) == files
+    assert Files.gm_system(:playtest) == files
   end
 
   test "the production GM prompt leaves out location_name; no role asks for gm_notes" do
-    full = Prompts.gm_system(:playtest)
-    lean = Prompts.gm_system(:production)
+    full = Files.gm_system(:playtest)
+    lean = Files.gm_system(:production)
     refute full =~ "gm_notes"
     assert full =~ " Leave location_name out."
     refute lean =~ "gm_notes"

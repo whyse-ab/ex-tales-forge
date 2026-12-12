@@ -1,14 +1,14 @@
 defmodule TalesForge.Locations.PromptTest do
   use TalesForge.DataCase, async: false
 
+  alias TalesForge.AI.Prompt.Sections.Surroundings
   alias TalesForge.Game.Turn
   alias TalesForge.GameSessions
   alias TalesForge.Locations
   alias TalesForge.Locations.Position
   alias TalesForge.Locations.Positions
-  alias TalesForge.Prompt.Sections.Surroundings
 
-  doctest TalesForge.Prompt.Sections.Surroundings
+  doctest TalesForge.AI.Prompt.Sections.Surroundings
 
   @door %Position{grid_id: "valley_inn", cell: {9, 0, 0}, facing: :s}
 
@@ -35,12 +35,12 @@ defmodule TalesForge.Locations.PromptTest do
   end
 
   test "the section renders the surroundings, and nothing without them" do
-    ctx = %TalesForge.Prompt.Ctx{
+    ctx = %TalesForge.AI.Prompt.Ctx{
       flags: %{},
       data: %{surroundings: "ahead: open hearth 6 m"}
     }
 
-    assert :surroundings in TalesForge.Prompt.Profile.ids(%{ctx | call: :gm})
+    assert :surroundings in TalesForge.AI.Prompt.Profile.ids(%{ctx | call: :gm})
     assert Surroundings.render(ctx) =~ "## Around the character (from the map)\n"
     assert Surroundings.render(%{ctx | data: %{surroundings: nil}}) == nil
   end

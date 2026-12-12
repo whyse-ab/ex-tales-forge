@@ -11,9 +11,10 @@ defmodule TalesForge.Game.CurrentTurnPromptTest do
   """
   use ExUnit.Case, async: true
 
-  alias TalesForge.Game.{Context, PlayerQuote, Prompts}
+  alias TalesForge.AI.Prompt.Files
+  alias TalesForge.AI.Prompt.Sections.GmTurnAction
+  alias TalesForge.Game.{Context, PlayerQuote}
   alias TalesForge.Game.Schemas.{HandlerResult, PlayerAction, SingleAction}
-  alias TalesForge.Prompt.Sections.GmTurnAction
 
   # The three lag reports: the question asked, and the earlier turns before it.
   @lag_turns [
@@ -117,7 +118,7 @@ defmodule TalesForge.Game.CurrentTurnPromptTest do
       "present_npcs" => []
     }
 
-    turn = %Prompts.GmTurn{
+    turn = %Files.GmTurn{
       mechanical: nil,
       player_action: %{action | overall_intent: quote},
       handler: %HandlerResult{handler: "other"},

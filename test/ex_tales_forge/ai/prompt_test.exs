@@ -1,9 +1,9 @@
-defmodule TalesForge.PromptTest do
-  @moduledoc "The prompt pipeline (`TalesForge.Prompt`) and the narration profile."
+defmodule TalesForge.AI.PromptTest do
+  @moduledoc "The prompt pipeline (`TalesForge.AI.Prompt`) and the narration profile."
   use ExUnit.Case, async: true
 
-  alias TalesForge.Prompt
-  alias TalesForge.Prompt.{Ctx, Profile, Sections}
+  alias TalesForge.AI.Prompt
+  alias TalesForge.AI.Prompt.{Ctx, Profile, Sections}
 
   doctest Sections.WorldFacts
   doctest Sections.Prices
@@ -15,28 +15,28 @@ defmodule TalesForge.PromptTest do
 
   defmodule StaticA do
     @moduledoc false
-    use TalesForge.Prompt.Section, id: :static_a, slot: :static
+    use TalesForge.AI.Prompt.Section, id: :static_a, slot: :static
     @impl true
     def render(_ctx), do: "A"
   end
 
   defmodule SessionB do
     @moduledoc false
-    use TalesForge.Prompt.Section, id: :session_b, slot: :session
+    use TalesForge.AI.Prompt.Section, id: :session_b, slot: :session
     @impl true
     def render(_ctx), do: "B"
   end
 
   defmodule TurnC do
     @moduledoc false
-    use TalesForge.Prompt.Section, id: :turn_c, slot: :turn
+    use TalesForge.AI.Prompt.Section, id: :turn_c, slot: :turn
     @impl true
     def render(%{data: data}), do: data[:c]
   end
 
   defmodule TurnTail do
     @moduledoc false
-    use TalesForge.Prompt.Section, id: :turn_tail, slot: :turn
+    use TalesForge.AI.Prompt.Section, id: :turn_tail, slot: :turn
     @impl true
     def glue, do: ""
     @impl true
@@ -45,7 +45,7 @@ defmodule TalesForge.PromptTest do
 
   defmodule Never do
     @moduledoc false
-    use TalesForge.Prompt.Section, id: :never, slot: :turn
+    use TalesForge.AI.Prompt.Section, id: :never, slot: :turn
     @impl true
     def applies?(_ctx), do: false
     @impl true

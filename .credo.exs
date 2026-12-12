@@ -104,7 +104,7 @@
                  "lib/ex_tales_forge/game/context.ex",
                  "lib/ex_tales_forge/game/intent.ex",
                  "lib/ex_tales_forge/game/movement.ex",
-                 "lib/ex_tales_forge/game/prompts.ex",
+                 "lib/ex_tales_forge/ai/prompt/assemble.ex",
                  "lib/ex_tales_forge/game/npc_reactions.ex",
                  "lib/ex_tales_forge/game/gestures.ex",
                  "lib/ex_tales_forge/game/gestures/",

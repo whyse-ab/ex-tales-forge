@@ -1,4 +1,4 @@
-defmodule TalesForge.Prompt do
+defmodule TalesForge.AI.Prompt do
   @moduledoc """
   A prompt as a composable pipeline of sections.
 
@@ -9,7 +9,7 @@ defmodule TalesForge.Prompt do
       |> Prompt.add_all(Profile.turn_sections(ctx))
       |> Prompt.to_messages()
 
-  Each section (`TalesForge.Prompt.Section`) has a slot: `:static`,
+  Each section (`TalesForge.AI.Prompt.Section`) has a slot: `:static`,
   `:session` or `:turn`. `to_messages/1` keeps the cache order
   static < session < turn, whatever the order of the `add` calls:
 
@@ -18,12 +18,12 @@ defmodule TalesForge.Prompt do
     * the `:turn` sections are one user message, always last.
 
   A section that does not apply (`applies?/1`) or renders nil or `""` is left
-  out. Sections in one user message are joined with `TalesForge.Prompt.Section.separator/0`, unless the
-  section sets its own glue (`TalesForge.Prompt.Section.glue/1`).
+  out. Sections in one user message are joined with `TalesForge.AI.Prompt.Section.separator/0`, unless the
+  section sets its own glue (`TalesForge.AI.Prompt.Section.glue/1`).
   """
 
-  alias TalesForge.Prompt.Ctx
-  alias TalesForge.Prompt.Section
+  alias TalesForge.AI.Prompt.Ctx
+  alias TalesForge.AI.Prompt.Section
 
   defstruct ctx: nil, sections: []
 
@@ -98,5 +98,66 @@ defmodule TalesForge.Prompt do
     Enum.reduce(rest, text, fn {section, next}, acc ->
       acc <> Section.glue(section) <> next
     end)
+  end
+end
+
+defmodule TalesForge.AI.Prompt.Section do
+  @moduledoc """
+  One part of a prompt (`TalesForge.AI.Prompt`).
+
+    * `id/0` — a stable atom, for tests and logs;
+    * `slot/0` — `:static` (a system message), `:session` (stable for the
+      session) or `:turn` (changes each turn);
+    * `applies?/1` — false leaves the section out;
+    * `render/1` — the text, or nil.
+
+  The optional `glue/0` is the text before the section when it follows
+  another section in the same message (default `separator/0`).
+  """
+
+  alias TalesForge.AI.Prompt.Ctx
+
+  @type slot :: :static | :session | :turn
+
+  @callback id() :: atom()
+  @callback slot() :: slot()
+  @callback applies?(Ctx.t()) :: boolean()
+  @callback render(Ctx.t()) :: String.t() | nil
+  @callback glue() :: String.t()
+  @optional_callbacks glue: 0
+
+  @separator "\n\n---\n\n"
+
+  @doc "The separator between two sections of one user message."
+  @spec separator() :: String.t()
+  def separator, do: @separator
+
+  @doc "The glue before `section`."
+  @spec glue(module()) :: String.t()
+  def glue(section) do
+    if function_exported?(section, :glue, 0),
+      do: section.glue(),
+      else: @separator
+  end
+
+  @doc false
+  defmacro __using__(opts) do
+    id = Keyword.fetch!(opts, :id)
+    slot = Keyword.fetch!(opts, :slot)
+
+    quote do
+      @behaviour TalesForge.AI.Prompt.Section
+
+      @impl true
+      def id, do: unquote(id)
+
+      @impl true
+      def slot, do: unquote(slot)
+
+      @impl true
+      def applies?(_ctx), do: true
+
+      defoverridable applies?: 1
+    end
   end
 end

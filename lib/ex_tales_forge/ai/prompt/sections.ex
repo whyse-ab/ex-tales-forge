@@ -1,81 +1,81 @@
-defmodule TalesForge.Prompt.Sections do
+defmodule TalesForge.AI.Prompt.Sections do
   @moduledoc """
   The sections of the narration prompts (GM turn and scene). Each module is
-  one `TalesForge.Prompt.Section`; `TalesForge.Prompt.Profile` lists them
+  one `TalesForge.AI.Prompt.Section`; `TalesForge.AI.Prompt.Profile` lists them
   per call type, in prompt order.
   """
 end
 
-defmodule TalesForge.Prompt.Sections.Narrator do
+defmodule TalesForge.AI.Prompt.Sections.Narrator do
   @moduledoc false
-  use TalesForge.Prompt.Section, id: :narrator, slot: :static
+  use TalesForge.AI.Prompt.Section, id: :narrator, slot: :static
 
   @impl true
-  def render(_ctx), do: TalesForge.Game.Prompts.narrator_system()
+  def render(_ctx), do: TalesForge.AI.Prompt.Files.narrator_system()
 end
 
-defmodule TalesForge.Prompt.Sections.Rules do
+defmodule TalesForge.AI.Prompt.Sections.Rules do
   @moduledoc false
-  use TalesForge.Prompt.Section, id: :rules, slot: :static
+  use TalesForge.AI.Prompt.Section, id: :rules, slot: :static
 
   @impl true
   def render(ctx),
     do:
       TalesForge.Game.SkillSplit.rules_text(
         ctx.data.rules,
-        TalesForge.Prompt.Ctx.flag?(ctx, :skill_split)
+        TalesForge.AI.Prompt.Ctx.flag?(ctx, :skill_split)
       )
 end
 
-defmodule TalesForge.Prompt.Sections.Task do
+defmodule TalesForge.AI.Prompt.Sections.Task do
   @moduledoc false
-  use TalesForge.Prompt.Section, id: :task, slot: :static
+  use TalesForge.AI.Prompt.Section, id: :task, slot: :static
 
   @impl true
   def render(ctx),
     do:
       if(ctx.call == :scene,
-        do: TalesForge.Game.Prompts.scene_system(),
-        else: TalesForge.Game.Prompts.gm_system(ctx.role)
+        do: TalesForge.AI.Prompt.Files.scene_system(),
+        else: TalesForge.AI.Prompt.Files.gm_system(ctx.role)
       )
 end
 
-defmodule TalesForge.Prompt.Sections.CharacterSheet do
+defmodule TalesForge.AI.Prompt.Sections.CharacterSheet do
   @moduledoc false
-  use TalesForge.Prompt.Section, id: :character_sheet, slot: :session
+  use TalesForge.AI.Prompt.Section, id: :character_sheet, slot: :session
 
   @impl true
   def render(ctx), do: TalesForge.Game.Context.character_sheet(ctx.data.world_state)
 end
 
-defmodule TalesForge.Prompt.Sections.Opening do
+defmodule TalesForge.AI.Prompt.Sections.Opening do
   @moduledoc false
-  use TalesForge.Prompt.Section, id: :opening, slot: :session
+  use TalesForge.AI.Prompt.Section, id: :opening, slot: :session
 
   @impl true
   def render(ctx),
     do: TalesForge.Game.Context.opening_section(Map.get(ctx.data, :opening_scene))
 end
 
-defmodule TalesForge.Prompt.Sections.PerceivedFacts do
+defmodule TalesForge.AI.Prompt.Sections.PerceivedFacts do
   @moduledoc false
-  use TalesForge.Prompt.Section, id: :perceived_facts, slot: :turn
+  use TalesForge.AI.Prompt.Section, id: :perceived_facts, slot: :turn
 
   @impl true
   def render(ctx), do: TalesForge.Game.Context.perceived_facts_section(ctx.data)
 end
 
-defmodule TalesForge.Prompt.Sections.IntentContext do
+defmodule TalesForge.AI.Prompt.Sections.IntentContext do
   @moduledoc false
-  use TalesForge.Prompt.Section, id: :intent_context, slot: :turn
+  use TalesForge.AI.Prompt.Section, id: :intent_context, slot: :turn
 
   @impl true
   def render(ctx), do: ctx.data.formatted_intent
 end
 
-defmodule TalesForge.Prompt.Sections.Characters do
+defmodule TalesForge.AI.Prompt.Sections.Characters do
   @moduledoc false
-  use TalesForge.Prompt.Section, id: :npcs, slot: :turn
+  use TalesForge.AI.Prompt.Section, id: :npcs, slot: :turn
 
   @impl true
   def render(ctx),
@@ -85,18 +85,18 @@ defmodule TalesForge.Prompt.Sections.Characters do
         Map.get(ctx.data.intent_context, "present_npcs", []),
         dialogue_memory: get_in(ctx.data, [:world_state, "npc_memory"]),
         character: get_in(ctx.data, [:world_state, "character", "name"]),
-        first_meeting: TalesForge.Prompt.Ctx.flag?(ctx, :npc_first_meeting)
+        first_meeting: TalesForge.AI.Prompt.Ctx.flag?(ctx, :npc_first_meeting)
       )
 end
 
-defmodule TalesForge.Prompt.Sections.WorldFacts do
+defmodule TalesForge.AI.Prompt.Sections.WorldFacts do
   @moduledoc """
   The facts of the world agents for this turn (`TalesForge.World`).
 
-      iex> TalesForge.Prompt.Sections.WorldFacts.text([])
+      iex> TalesForge.AI.Prompt.Sections.WorldFacts.text([])
       nil
   """
-  use TalesForge.Prompt.Section, id: :world_facts, slot: :turn
+  use TalesForge.AI.Prompt.Section, id: :world_facts, slot: :turn
 
   @impl true
   def render(ctx), do: text(Map.get(ctx.data, :world_facts))
@@ -113,14 +113,14 @@ defmodule TalesForge.Prompt.Sections.WorldFacts do
   end
 end
 
-defmodule TalesForge.Prompt.Sections.Prices do
+defmodule TalesForge.AI.Prompt.Sections.Prices do
   @moduledoc """
   The server prices for this turn (`TalesForge.World.Prices`).
 
-      iex> TalesForge.Prompt.Sections.Prices.text([])
+      iex> TalesForge.AI.Prompt.Sections.Prices.text([])
       nil
   """
-  use TalesForge.Prompt.Section, id: :prices, slot: :turn
+  use TalesForge.AI.Prompt.Section, id: :prices, slot: :turn
 
   @impl true
   def render(ctx), do: text(Map.get(ctx.data, :price_lines))
@@ -141,15 +141,15 @@ defmodule TalesForge.Prompt.Sections.Prices do
       )
 end
 
-defmodule TalesForge.Prompt.Sections.CharacterReactions do
+defmodule TalesForge.AI.Prompt.Sections.CharacterReactions do
   @moduledoc """
   The NPC reactions of this turn (`TalesForge.Game.CharacterReactions`). One short
   typed line per NPC, e.g. `- Brenna Holt — wary (0.7), stance cool, confidence 0.8`.
 
-      iex> TalesForge.Prompt.Sections.CharacterReactions.text([])
+      iex> TalesForge.AI.Prompt.Sections.CharacterReactions.text([])
       nil
   """
-  use TalesForge.Prompt.Section, id: :npc_reactions, slot: :turn
+  use TalesForge.AI.Prompt.Section, id: :npc_reactions, slot: :turn
 
   @impl true
   def render(ctx), do: text(Map.get(ctx.data, :npc_reactions))
@@ -173,12 +173,12 @@ defmodule TalesForge.Prompt.Sections.CharacterReactions do
   defp fmt(x), do: to_string(x)
 end
 
-defmodule TalesForge.Prompt.Sections.DialogueMemory do
+defmodule TalesForge.AI.Prompt.Sections.DialogueMemory do
   @moduledoc """
   The memory of the present NPCs (`TalesForge.Game.DialogueMemory`): the last
   lines each NPC spoke.
   """
-  use TalesForge.Prompt.Section, id: :npc_memory, slot: :turn
+  use TalesForge.AI.Prompt.Section, id: :npc_memory, slot: :turn
 
   alias TalesForge.Game.DialogueMemory
 
@@ -205,14 +205,14 @@ defmodule TalesForge.Prompt.Sections.DialogueMemory do
   end
 end
 
-defmodule TalesForge.Prompt.Sections.Gestures do
+defmodule TalesForge.AI.Prompt.Sections.Gestures do
   @moduledoc """
   The gestures the GM used in recent turns (`TalesForge.Game.Gestures`).
 
-      iex> TalesForge.Prompt.Sections.Gestures.text([])
+      iex> TalesForge.AI.Prompt.Sections.Gestures.text([])
       nil
   """
-  use TalesForge.Prompt.Section, id: :gestures, slot: :turn
+  use TalesForge.AI.Prompt.Section, id: :gestures, slot: :turn
 
   @impl true
   def render(ctx), do: text(Map.get(ctx.data, :recent_gestures))
@@ -231,24 +231,24 @@ defmodule TalesForge.Prompt.Sections.Gestures do
   end
 end
 
-defmodule TalesForge.Prompt.Sections.SceneNow do
+defmodule TalesForge.AI.Prompt.Sections.SceneNow do
   @moduledoc false
-  use TalesForge.Prompt.Section, id: :scene_now, slot: :turn
+  use TalesForge.AI.Prompt.Section, id: :scene_now, slot: :turn
 
   @impl true
   def render(ctx), do: TalesForge.Game.Context.scene_now_section(ctx.data)
 end
 
-defmodule TalesForge.Prompt.Sections.OutcomeRecord do
+defmodule TalesForge.AI.Prompt.Sections.OutcomeRecord do
   @moduledoc """
   The outcome record of the turn (`TalesForge.Game.OutcomeRecord`). The GM
   narrates each accepted and each rejected action, and states no coin or item
   change that the record does not contain.
 
-      iex> TalesForge.Prompt.Sections.OutcomeRecord.text(nil)
+      iex> TalesForge.AI.Prompt.Sections.OutcomeRecord.text(nil)
       nil
   """
-  use TalesForge.Prompt.Section, id: :outcome_record, slot: :turn
+  use TalesForge.AI.Prompt.Section, id: :outcome_record, slot: :turn
 
   alias TalesForge.Game.OutcomeRecord
 
@@ -268,16 +268,16 @@ defmodule TalesForge.Prompt.Sections.OutcomeRecord do
   end
 end
 
-defmodule TalesForge.Prompt.Sections.Premise do
+defmodule TalesForge.AI.Prompt.Sections.Premise do
   @moduledoc """
   The claims in the player's words that the session state contradicts
   (`data[:premise_findings]`, from `TalesForge.Game.PremiseCheck`), with a
   short correction each.
 
-      iex> TalesForge.Prompt.Sections.Premise.text([])
+      iex> TalesForge.AI.Prompt.Sections.Premise.text([])
       nil
   """
-  use TalesForge.Prompt.Section, id: :premise, slot: :turn
+  use TalesForge.AI.Prompt.Section, id: :premise, slot: :turn
 
   @impl true
   def render(ctx), do: text(Map.get(ctx.data, :premise_findings))
@@ -298,37 +298,37 @@ defmodule TalesForge.Prompt.Sections.Premise do
   end
 end
 
-defmodule TalesForge.Prompt.Sections.SkillSplit do
+defmodule TalesForge.AI.Prompt.Sections.SkillSplit do
   @moduledoc """
   The parts of a skill split, with the level, the roll and the result of
   each part (`TalesForge.Game.SkillSplit.prompt_section/1`). Only with
   `SKILL_SPLIT=on`.
   """
-  use TalesForge.Prompt.Section, id: :skill_split, slot: :turn
+  use TalesForge.AI.Prompt.Section, id: :skill_split, slot: :turn
 
   @impl true
   def render(ctx), do: TalesForge.Game.SkillSplit.prompt_section(Map.get(ctx.data, :mechanical))
 end
 
-defmodule TalesForge.Prompt.Sections.Combat do
+defmodule TalesForge.AI.Prompt.Sections.Combat do
   @moduledoc """
   The combat exchange that the server rolled: who attacked whom, both rolls,
   both results and the wounds (`TalesForge.Game.Combat.prompt_section/1`).
   Renders nothing on a turn without an exchange.
   """
-  use TalesForge.Prompt.Section, id: :combat, slot: :turn
+  use TalesForge.AI.Prompt.Section, id: :combat, slot: :turn
 
   @impl true
   def render(ctx), do: TalesForge.Game.Combat.prompt_section(Map.get(ctx.data, :combat))
 end
 
-defmodule TalesForge.Prompt.Sections.Fallen do
+defmodule TalesForge.AI.Prompt.Sections.Fallen do
   @moduledoc """
   The dead and the downed people of the session's cast
   (`TalesForge.Game.Combat.fallen_section/2`). Empty when nobody is dead or
   down.
   """
-  use TalesForge.Prompt.Section, id: :fallen, slot: :turn
+  use TalesForge.AI.Prompt.Section, id: :fallen, slot: :turn
 
   @impl true
   def render(ctx),
@@ -339,27 +339,27 @@ defmodule TalesForge.Prompt.Sections.Fallen do
       )
 end
 
-defmodule TalesForge.Prompt.Sections.RestGrowth do
+defmodule TalesForge.AI.Prompt.Sections.RestGrowth do
   @moduledoc false
-  use TalesForge.Prompt.Section, id: :rest_growth, slot: :turn
+  use TalesForge.AI.Prompt.Section, id: :rest_growth, slot: :turn
 
   @impl true
   def render(ctx), do: TalesForge.Game.Context.rest_growth_section(ctx.data)
 end
 
-defmodule TalesForge.Prompt.Sections.PlayerRequest do
+defmodule TalesForge.AI.Prompt.Sections.PlayerRequest do
   @moduledoc false
-  use TalesForge.Prompt.Section, id: :player_request, slot: :turn
+  use TalesForge.AI.Prompt.Section, id: :player_request, slot: :turn
 
   @impl true
   def render(ctx), do: TalesForge.Game.Context.player_request_section(ctx.data)
 end
 
-defmodule TalesForge.Prompt.Sections.GmTurnAction do
+defmodule TalesForge.AI.Prompt.Sections.GmTurnAction do
   @moduledoc false
   # The tail of a GM turn: the server bounds, the validated player action and
   # the handler result. It follows the turn sections with no separator.
-  use TalesForge.Prompt.Section, id: :gm_turn_action, slot: :turn
+  use TalesForge.AI.Prompt.Section, id: :gm_turn_action, slot: :turn
 
   alias TalesForge.Game.Context
   alias TalesForge.Game.Schemas.{HandlerResult, PlayerAction}
@@ -438,17 +438,17 @@ defmodule TalesForge.Prompt.Sections.GmTurnAction do
   defp trade_line(_trade), do: nil
 end
 
-defmodule TalesForge.Prompt.Sections.NoticedDetails do
+defmodule TalesForge.AI.Prompt.Sections.NoticedDetails do
   @moduledoc """
   What the character notices this turn (`TalesForge.Game.Notice`,
   `SKILL_DETAIL_LEVEL=on`). At most 3 lines.
 
-      iex> TalesForge.Prompt.Sections.NoticedDetails.text(nil)
+      iex> TalesForge.AI.Prompt.Sections.NoticedDetails.text(nil)
       nil
-      iex> TalesForge.Prompt.Sections.NoticedDetails.text(%{level: :low, details: []}) =~ "Tunnel vision"
+      iex> TalesForge.AI.Prompt.Sections.NoticedDetails.text(%{level: :low, details: []}) =~ "Tunnel vision"
       true
   """
-  use TalesForge.Prompt.Section, id: :noticed_details, slot: :turn
+  use TalesForge.AI.Prompt.Section, id: :noticed_details, slot: :turn
 
   @impl true
   def render(ctx), do: text(Map.get(ctx.data, :noticed))
@@ -478,13 +478,13 @@ defmodule TalesForge.Prompt.Sections.NoticedDetails do
   end
 end
 
-defmodule TalesForge.Prompt.Sections.CharacterMemory do
+defmodule TalesForge.AI.Prompt.Sections.CharacterMemory do
   @moduledoc """
   What the present NPCs recall from earlier scenes, by association
   (`TalesForge.GameCharacter.MemoryLog`, board card fc3c9371). Renders
   nothing when no one present recalls anything.
   """
-  use TalesForge.Prompt.Section, id: :character_memory, slot: :turn
+  use TalesForge.AI.Prompt.Section, id: :character_memory, slot: :turn
 
   @impl true
   def render(ctx) do
@@ -501,4 +501,54 @@ defmodule TalesForge.Prompt.Sections.CharacterMemory do
       |> TalesForge.GameCharacter.MemoryLog.section()
     end
   end
+end
+
+defmodule TalesForge.AI.Prompt.Sections.StateFacts do
+  @moduledoc """
+  The character's coins and pack (`TalesForge.Game.StateFacts`), with the rule
+  to answer the player's questions about them from these facts.
+  """
+  use TalesForge.AI.Prompt.Section, id: :state_facts, slot: :turn
+
+  alias TalesForge.Game.StateFacts
+
+  @impl true
+  def render(ctx) do
+    facts = StateFacts.build(get_in(ctx.data, [:world_state, "character"]) || %{})
+
+    Enum.join(
+      [
+        "## Your character now (from the server; when the player asks about their " <>
+          "own coins or pack, answer from these facts and do not invent)"
+        | Enum.map(StateFacts.lines(facts), &("- " <> &1))
+      ],
+      "\n"
+    ) <> "\n"
+  end
+end
+
+defmodule TalesForge.AI.Prompt.Sections.Surroundings do
+  @moduledoc """
+  What the character sees around it, from the location grid
+  (`data[:surroundings]`, `TalesForge.Locations.Prompt`).
+
+      iex> TalesForge.AI.Prompt.Sections.Surroundings.text(nil)
+      nil
+  """
+  use TalesForge.AI.Prompt.Section, id: :surroundings, slot: :turn
+
+  @impl true
+  def render(ctx), do: text(Map.get(ctx.data, :surroundings))
+
+  @doc "The GM note for the surroundings lines, or nil when there are none."
+  @spec text(String.t() | nil) :: String.t() | nil
+  def text(lines) when is_binary(lines) and lines != "" do
+    """
+    ## Around the character (from the map)
+    Where things are, relative to the way the character faces, in metres. Narrate from it; don't move or invent fixtures.
+    #{lines}
+    """
+  end
+
+  def text(_lines), do: nil
 end

@@ -2,12 +2,12 @@ defmodule TalesForge.AI.LLMConvIdTest do
   use TalesForge.DataCase, async: false
 
   alias TalesForge.AI.LLM
+  alias TalesForge.AI.Prompt.Assemble
   alias TalesForge.Game.Context
   alias TalesForge.Game.Intent
   alias TalesForge.Game.Schemas.PlayerAction
   alias TalesForge.Game.TurnProcessor
   alias TalesForge.GameSessions
-  alias TalesForge.Prompt.Assemble
 
   @reply %{
     "choices" => [

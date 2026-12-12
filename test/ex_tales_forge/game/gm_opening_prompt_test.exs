@@ -1,9 +1,9 @@
 defmodule TalesForge.Game.GMOpeningPromptTest do
   use TalesForge.DataCase, async: false
 
+  alias TalesForge.AI.Prompt.Assemble
   alias TalesForge.Game.Context
   alias TalesForge.GameSessions
-  alias TalesForge.Prompt.Assemble
   alias TalesForge.Repo
   alias TalesForge.Schemas.Scene
 

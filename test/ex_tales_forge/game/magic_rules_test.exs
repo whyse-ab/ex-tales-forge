@@ -6,7 +6,7 @@ defmodule TalesForge.Game.MagicRulesTest do
   """
   use ExUnit.Case, async: true
 
-  alias TalesForge.Game.Prompts
+  alias TalesForge.AI.Prompt.Files
 
   @doc_path Path.expand("../../../docs/worlds/merovingia/magic.md", __DIR__)
 
@@ -17,6 +17,6 @@ defmodule TalesForge.Game.MagicRulesTest do
       )
 
     assert block =~ "A scholar studies the arcane."
-    assert Prompts.load_rules("tin_valley") =~ block
+    assert Files.load_rules("tin_valley") =~ block
   end
 end

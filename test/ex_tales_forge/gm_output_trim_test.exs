@@ -12,11 +12,12 @@ defmodule TalesForge.GMOutputTrimTest do
   alias TalesForge.GameCharacter.Rows
 
   alias TalesForge.AI.LLM
-  alias TalesForge.Game.{Context, Intent, Prompts, TurnProcessor}
+  alias TalesForge.AI.Prompt.Assemble
+  alias TalesForge.AI.Prompt.Files
+  alias TalesForge.Game.{Context, Intent, TurnProcessor}
   alias TalesForge.Game.Schemas.{GMStructuredResponse, PlayerAction}
   alias TalesForge.GameSessions
   alias TalesForge.GMReasoning
-  alias TalesForge.Prompt.Assemble
 
   @removed_fields ~w(context_summary npc_memory_updates)
 
@@ -53,7 +54,7 @@ defmodule TalesForge.GMOutputTrimTest do
 
   test "the GM prompt asks for no bookkeeping fields" do
     for role <- [:local, :playtest, :production], field <- @removed_fields do
-      refute Prompts.gm_system(role) =~ field
+      refute Files.gm_system(role) =~ field
     end
   end
 

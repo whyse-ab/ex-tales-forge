@@ -1,13 +1,13 @@
 defmodule TalesForge.Game.VitalityTest do
   use TalesForge.DataCase, async: false
 
+  alias TalesForge.AI.Prompt.Files
   alias TalesForge.Game.ActionHandler
   alias TalesForge.Game.Fronts.{Move, Moves}
   alias TalesForge.Game.Mechanics
-  alias TalesForge.Game.Prompts
   alias TalesForge.Game.Schemas.{MechanicalResolution, PlayerAction}
-  alias TalesForge.Game.TurnProcessor
   alias TalesForge.Game.Turn.Board
+  alias TalesForge.Game.TurnProcessor
   alias TalesForge.GameSessions
   alias TalesForge.Repo
   alias TalesForge.Schemas.GameSession
@@ -174,7 +174,7 @@ defmodule TalesForge.Game.VitalityTest do
   end
 
   test "gm_system forbids wound patches and treats dead as a death" do
-    gm = Prompts.gm_system()
+    gm = Files.gm_system()
     refute gm =~ "You may patch wounds"
     assert gm =~ "Do NOT patch wounds"
     assert gm =~ "dead"

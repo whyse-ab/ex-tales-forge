@@ -32,7 +32,7 @@ end
 defmodule TalesForge.AI.LLM.GmTurn do
   @moduledoc """
   One GM call (`TalesForge.AI.LLM.complete_turn/1`): the prompt `messages`
-  (from `TalesForge.Prompt.Assemble.gm_messages/3`), the `player_action`, the
+  (from `TalesForge.AI.Prompt.Assemble.gm_messages/3`), the `player_action`, the
   resolved `handler`, the `turn_number` and the call `opts` (`:session_id`,
   `:on_text`, `:variant`).
   """

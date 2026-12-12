@@ -203,7 +203,7 @@ defmodule TalesForge.Game.SkillSplitTest do
     end
 
     test "the rules text with the flag off is the text before the split rules" do
-      rules = TalesForge.Game.Prompts.load_rules("tin_valley")
+      rules = TalesForge.AI.Prompt.Files.load_rules("tin_valley")
       off = SkillSplit.rules_text(rules, false)
       on = SkillSplit.rules_text(rules, true)
 
