@@ -24,8 +24,8 @@ defmodule TalesForge.GameCharacter.Seed do
   definition and first runtime state (`TalesForge.GameCharacter.Seeding.seed_session/1`).
   Stats default to 10 and OCEAN to 5 when the definition has none; without
   `maslow` the Maslow level is read from `motivations.primary_need`, else
-  `"safety"`. The relationship to the player character is set when its row
-  is written (`TalesForge.GameCharacter.Store.seed_session/2`).
+  `"safety"`. The relationship to the player character starts as no fact,
+  which reads as 0.0 (`TalesForge.GameCharacter.Relationships`).
   """
   @spec attrs(Person.t(), integer()) :: map()
   def attrs(%Person{} = inst, tick) do
@@ -45,7 +45,6 @@ defmodule TalesForge.GameCharacter.Seed do
       inventory: Attrs.inventory(runtime["stock"]),
       coins: definition["coins"] || %{},
       mood: runtime["mood"],
-      relationships: %{},
       runtime: Map.drop(runtime, Person.columns())
     })
   end

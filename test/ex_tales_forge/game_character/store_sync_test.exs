@@ -8,7 +8,7 @@ defmodule TalesForge.GameCharacter.StoreSyncTest do
   alias TalesForge.Game.{ActionHandler, Intent, TurnProcessor}
   alias TalesForge.Game.Schemas.MechanicalResolution
   alias TalesForge.Game.Turn.Board
-  alias TalesForge.GameCharacter.{Roster, Store}
+  alias TalesForge.GameCharacter.{Relationships, Roster, Store}
   alias TalesForge.GameSessions
   alias TalesForge.Repo
   alias TalesForge.Schemas
@@ -64,7 +64,7 @@ defmodule TalesForge.GameCharacter.StoreSyncTest do
         tick: 30
       })
 
-      Roster.bump_relationship(session.id, "innkeep", 0.4)
+      Relationships.bump(session.id, "innkeep", 0.4)
 
       session = wait_turn(session, %{"climbing" => {51, 5}})
       assert get_in(session.world_state, ["character", "skills", "climbing"]) == 20
@@ -77,7 +77,7 @@ defmodule TalesForge.GameCharacter.StoreSyncTest do
       assert elara.controller == "player"
 
       innkeep = Store.get_by_slug(session.id, "innkeep")
-      assert_in_delta innkeep.relationships["elara_voss"], 0.4, 0.001
+      assert_in_delta Relationships.score(innkeep.id, elara.id), 0.4, 0.001
 
       # The sleep ends the scene, so character memory also writes its own rows;
       # the noted memory is the one under test.
@@ -160,12 +160,10 @@ defmodule TalesForge.GameCharacter.StoreSyncTest do
       assert [%{text: "The stranger paid in silver", tick: 30, kind: "memory", about: []}] =
                Store.list_memories(innkeep)
 
-      {:ok, score} = Roster.bump_relationship(session.id, "innkeep", 0.25)
+      {:ok, score} = Relationships.bump(session.id, "innkeep", 0.25)
       assert score == 0.25
 
-      assert Store.get_by_slug(session.id, "innkeep").relationships == %{
-               "elara_voss" => 0.25
-             }
+      assert Rows.get(session.id, "innkeep").runtime_state["relationship_score"] == 0.25
     end
 
     test "a row from before PR 5 reads its memories from its memory rows", %{session: session} do
@@ -203,12 +201,12 @@ defmodule TalesForge.GameCharacter.StoreSyncTest do
       assert {:error, :boom, :failed, _} =
                Ecto.Multi.new()
                |> Ecto.Multi.run(:npc, fn _repo, _ ->
-                 Roster.bump_relationship(session.id, "innkeep", 1.0)
+                 Relationships.bump(session.id, "innkeep", 1.0)
                end)
                |> Ecto.Multi.run(:boom, fn _repo, _ -> {:error, :failed} end)
                |> Repo.transaction()
 
-      assert Store.get_by_slug(session.id, "innkeep").relationships == %{"elara_voss" => 0.0}
+      assert Rows.get(session.id, "innkeep").runtime_state["relationship_score"] == 0.0
     end
 
     test "the characters step keeps the NPC updates before it and adds the reaction",
@@ -257,11 +255,6 @@ defmodule TalesForge.GameCharacter.StoreSyncTest do
           where: c.game_session_id == ^session.id and c.controller == "player"
       )
 
-      from(c in Schemas.GameCharacter,
-        where: c.game_session_id == ^session.id and c.controller == "gm"
-      )
-      |> Repo.update_all(set: [relationships: %{}])
-
       put_stored_world!(
         session.id,
         "character",
@@ -289,10 +282,6 @@ defmodule TalesForge.GameCharacter.StoreSyncTest do
       elara = Store.get_by_slug(session.id, "elara_voss")
       assert {elara.controller, elara.controller_ref} == {"bot", "ronny"}
       assert [%{id: "rope_coil", name: "Rope Coil", quantity: 2}] = elara.inventory
-
-      assert Store.get_by_slug(session.id, "prospector").relationships == %{
-               "elara_voss" => 0.0
-             }
 
       second = Store.backfill()
       assert second.failed == []

@@ -130,13 +130,15 @@ defmodule TalesForge.Game.TradeTest do
       assert Map.delete(brenna.runtime, "catalogue") == %{
                "buys" => [],
                "lends" => ["mug"],
+               "relationship_score" => 0.0,
                "serves" => ["ale_mug", "stew_bowl", "bread_cheese"]
              }
 
       assert copper(hilde) == 500
 
       assert Map.delete(hilde.runtime, "catalogue") == %{
-               "buys" => ["hunting_knife", "spearhead", "short_sword"]
+               "buys" => ["hunting_knife", "spearhead", "short_sword"],
+               "relationship_score" => 0.0
              }
 
       {:ok, session: session}

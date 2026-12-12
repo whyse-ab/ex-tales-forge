@@ -148,8 +148,9 @@ defmodule TalesForge.Admin do
 
   @doc """
   Saves `json_string` (a JSON object) as the NPC's runtime state: its place,
-  mood, stock and relationship go to their columns, the rest to `runtime`
-  (`TalesForge.GameCharacter.Person.attrs/3`). `npc` is the copy the admin page
+  mood and stock go to their columns, the rest to `runtime`
+  (`TalesForge.GameCharacter.Person.attrs/2`). The relationship score is
+  a fact, not part of the row: an edit of it is not saved. `npc` is the copy the admin page
   edited: when its row changed after that copy was read (a turn played, a
   trade), nothing is saved and the result is `{:error, :stale}`.
   """
@@ -160,13 +161,14 @@ defmodule TalesForge.Admin do
       npc
       |> Rows.edit_changeset(runtime_state)
       |> Repo.update(stale_error_field: :lock_version)
-      |> saved_npc()
+      |> saved_npc(npc)
     end
   end
 
-  defp saved_npc({:ok, row}), do: {:ok, Person.from_row(row)}
+  defp saved_npc({:ok, row}, npc),
+    do: {:ok, Person.from_row(row, [], npc.runtime_state["relationship_score"])}
 
-  defp saved_npc({:error, %Ecto.Changeset{errors: errors}}) do
+  defp saved_npc({:error, %Ecto.Changeset{errors: errors}}, _npc) do
     if Keyword.has_key?(errors, :lock_version),
       do: {:error, :stale},
       else: {:error, "Invalid runtime state: #{inspect(errors)}"}

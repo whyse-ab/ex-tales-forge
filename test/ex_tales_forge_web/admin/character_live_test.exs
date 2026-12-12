@@ -51,7 +51,7 @@ defmodule TalesForgeWeb.AdminLive.CharacterLiveTest do
       live(conn, ~p"/admin/play/sessions/#{session.id}/characters/#{npc.npc_id}")
 
     # A turn is played while the page is open.
-    {:ok, _} = TalesForge.GameCharacter.Roster.bump_relationship(session.id, npc.npc_id, 0.3)
+    Rows.update!(npc, Map.put(npc.runtime_state, "note", "turn played"))
 
     html =
       view
@@ -61,7 +61,7 @@ defmodule TalesForgeWeb.AdminLive.CharacterLiveTest do
     assert html =~ "Not saved"
     current = Rows.get(session.id, npc.npc_id)
     assert current.runtime_state["mood"] == npc.runtime_state["mood"]
-    assert view |> element("textarea#runtime_json") |> render() =~ ~r/relationship_score\S*: 0\.3/
+    assert view |> element("textarea#runtime_json") |> render() =~ "turn played"
 
     view
     |> form("form[phx-submit=save_runtime]", %{runtime_json: ~s({"mood": "wary"})})

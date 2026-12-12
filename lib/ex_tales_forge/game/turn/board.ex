@@ -29,6 +29,7 @@ defmodule TalesForge.Game.Turn.Board do
   alias TalesForge.Game.Absent
   alias TalesForge.Game.ActionHandler
   alias TalesForge.Game.Arrivals
+  alias TalesForge.Game.AskingPrice
   alias TalesForge.Game.Bargain
   alias TalesForge.Game.Catalogue
   alias TalesForge.Game.Events
@@ -542,8 +543,13 @@ defmodule TalesForge.Game.Turn.Board do
        when is_binary(trader) do
     item_id = (action.parameters || %{})["item_id"]
 
-    with %GameCharacter{inventory: stock} <- Roster.traders(board.session.id, [trader])[trader],
-         do: Enum.find_value(stock, &if(&1["id"] == item_id, do: &1["price_copper"]))
+    with %GameCharacter{inventory: stock} = seller <-
+           Roster.traders(board.session.id, [trader])[trader],
+         do:
+           Enum.find_value(
+             stock,
+             &if(&1["id"] == item_id, do: AskingPrice.of(seller, &1["price_copper"]))
+           )
   end
 
   defp trade_price(

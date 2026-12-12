@@ -55,7 +55,6 @@ defmodule TalesForge.GameCharacter.StoreTest do
       assert steward.maslow_level == "esteem"
       assert length(steward.concerns) == 2
       assert hd(steward.concerns).since_tick == session.world_state["world_tick"]
-      assert steward.relationships == %{"elara_voss" => 0.0}
       assert steward.runtime["resources"] == %{"coin" => 12}
 
       innkeep = Store.get_by_slug(session.id, "innkeep")

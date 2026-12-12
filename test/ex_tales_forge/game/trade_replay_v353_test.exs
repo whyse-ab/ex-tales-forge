@@ -114,7 +114,6 @@ defmodule TalesForge.Game.TradeReplayV353Test do
         "inventory" => Enum.map(c.inventory || [], &Map.drop(Map.from_struct(&1), [:id_hash])),
         "location_id" => c.location_id,
         "mood" => c.mood,
-        "relationships" => Map.new(c.relationships || %{}, fn {k, v} -> {anon(k), v} end),
         "wounds" => c.wounds,
         "vitality" => c.vitality,
         "runtime" => scrub(c.runtime)
@@ -124,9 +123,7 @@ defmodule TalesForge.Game.TradeReplayV353Test do
     end)
   end
 
-  # The player's slug carries the character's name; memories carry the clock.
-  defp anon(slug), do: if(String.starts_with?(slug, "pc"), do: "player", else: slug)
-
+  # Memories carry the clock.
   defp scrub(map) when is_map(map),
     do:
       map

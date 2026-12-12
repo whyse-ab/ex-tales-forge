@@ -13,16 +13,15 @@ defmodule TalesForge.GameCharacter.Store do
   `TalesForge.Game.Cast`; refactor step 10f PR 4): their wounds, vitality
   and gut reaction live on their rows only, and a minor foe is a row of its
   own. A pack NPC's row is its only store (step 10f PR 5): `TalesForge.GameCharacter.Roster`
-  writes its place, mood, stock, relationship, runtime and memories onto
+  writes its place, mood, stock, runtime and memories onto
   the row (`TalesForge.GameCharacter.Rows`), in the transaction of its caller.
 
     * `seed_session/2` writes the player character's row when a session is
       created, after `TalesForge.GameCharacter.Seeding.seed_session/1` has written the NPCs'.
     * `write_multi/2` is the characters step of the turn Multi (and of the
       admin world-state edit): it writes the player character and the cast
-      (wounds, reactions, minor foes) onto the rows, and each NPC's
-      relationship to the player character, in the same transaction as the
-      session.
+      (wounds, reactions, minor foes) onto the rows, in the same transaction
+      as the session.
     * `end_scene_multi/2` removes the rows that live for a scene
       (`lifetime: :scene`, a minor foe) when the turn ends their scene.
     * `backfill/0` does the same for every existing session. Idempotent and
@@ -50,12 +49,11 @@ defmodule TalesForge.GameCharacter.Store do
   # once, when the row is first written.
   @mirrored ~w(name race role location_id stats skills inventory coins wounds wound_max
                vitality learning_points learning_failures class creation reflecting
-               improved_since_rest mood relationships runtime)a
+               improved_since_rest mood runtime)a
 
   @doc """
   Writes the session's characters at session create: the player character
-  (from `world_state["character"]` plus the pack file's levers), and each
-  NPC row's relationship to it. Re-running it updates the mirrored fields
+  (from `world_state["character"]` plus the pack file's levers). Re-running it updates the mirrored fields
   (`sync_session/2`).
 
   Options (atom or string keys):
@@ -87,8 +85,8 @@ defmodule TalesForge.GameCharacter.Store do
   the player character (`TalesForge.Schemas.WorldState`), and from `cast`,
   the GM characters as the turn left them (`TalesForge.Game.Cast`). An
   NPC's row is read in the step, so the NPC updates before it (world sim,
-  GM memories) stay; only its wounds, vitality, gut reaction and
-  relationship key are written. The admin world-state edit runs it after
+  GM memories) stay; only its wounds, vitality and gut reaction
+  are written. The admin world-state edit runs it after
   the session, with the cast as stored.
 
   A row that doesn't validate (a broken sheet) skips the write with a
@@ -184,8 +182,7 @@ defmodule TalesForge.GameCharacter.Store do
   end
 
   # The player character and the other GM characters of the cast (the minor
-  # foes) to upsert, and the pack NPCs, whose rows get their cast state and
-  # their relationship keyed by the player character.
+  # foes) to upsert, and the pack NPCs, whose rows get their cast state.
   defp rows(%GameSession{} = session, cast, opts) do
     tick = Map.get(session.world_state, "world_tick", WorldClock.default_start_tick())
     pc = player_character_attrs(session, opts, tick)
@@ -196,7 +193,7 @@ defmodule TalesForge.GameCharacter.Store do
           not MapSet.member?(npc_ids, slug),
           do: from_cast_member(member, tick)
 
-    {[pc | others], %{pc_slug: pc.slug, slugs: MapSet.to_list(npc_ids), cast: cast}}
+    {[pc | others], %{slugs: MapSet.to_list(npc_ids), cast: cast}}
   end
 
   # What only the cast holds of an NPC: its wounds, vitality and gut reaction.
@@ -247,7 +244,6 @@ defmodule TalesForge.GameCharacter.Store do
       wound_max: member.wound_max,
       vitality: member.vitality,
       mood: member.mood,
-      relationships: %{},
       runtime: Map.take(member.runtime, ["reaction"]),
       lifetime: member.lifetime
     }
@@ -258,15 +254,10 @@ defmodule TalesForge.GameCharacter.Store do
     Enum.each(npcs.slugs, &write_npc!(session_id, &1, npcs))
   end
 
-  # An NPC row, read in the transaction: its cast state and its relationship
-  # keyed by the player character (whose slug a re-seed can change).
-  defp write_npc!(session_id, slug, %{pc_slug: pc_slug, cast: cast}) do
+  # An NPC row, read in the transaction: its cast state.
+  defp write_npc!(session_id, slug, %{cast: cast}) do
     %Schemas.GameCharacter{} = row = get_by_slug(session_id, slug)
-
-    attrs =
-      row
-      |> cast_state(cast[slug], Cast.reaction(cast, slug))
-      |> Map.put(:relationships, %{pc_slug => Person.relationship_score(row.relationships)})
+    attrs = cast_state(row, cast[slug], Cast.reaction(cast, slug))
 
     case row |> Schemas.GameCharacter.changeset(attrs) |> Repo.update() do
       {:ok, _} -> :ok
@@ -403,7 +394,7 @@ defmodule TalesForge.GameCharacter.Store do
   @doc "A character's memories, oldest first."
   def list_memories(%Schemas.GameCharacter{id: id}) do
     CharacterMemory
-    |> where([m], m.character_id == ^id)
+    |> where([m], m.character_id == ^id and m.kind != "relationship")
     |> order_by([m], asc: m.tick, asc: m.inserted_at)
     |> Repo.all()
   end
@@ -437,7 +428,6 @@ defmodule TalesForge.GameCharacter.Store do
       maslow_since_tick: tick,
       concerns: Attrs.concerns(file["concerns"], tick),
       mood: nil,
-      relationships: %{},
       runtime: %{}
     }
     |> Map.merge(sheet_attrs(sheet, world_state))

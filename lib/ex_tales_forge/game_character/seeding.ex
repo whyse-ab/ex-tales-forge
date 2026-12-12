@@ -66,8 +66,7 @@ defmodule TalesForge.GameCharacter.Seeding do
   defp validate_derive!(_definition, _rules, _source), do: :ok
 
   # `seed` has the session id and the world tick the session starts at. The
-  # player character's relationship is set when its row is written
-  # (`GameCharacter.Store.seed_session/2`).
+  # player character's relationship has no fact yet and reads as 0.0.
   defp insert_row!(%{session_id: session_id, world_tick: world_tick}, npc_id, definition) do
     location_id = Map.get(definition, "default_location_id", "weary_pilgrim")
 
@@ -75,7 +74,6 @@ defmodule TalesForge.GameCharacter.Seeding do
       %{
         "location_id" => location_id,
         "mood" => get_in(definition, ["motivations", "mood"]) || "neutral",
-        "relationship_score" => 0.0,
         "memories" => [],
         "since_tick" => world_tick,
         "stock" => seed_stock(definition),
