@@ -8,7 +8,7 @@ defmodule TalesForge.Game.Intent do
   heuristic is the fallback.
 
   A move's target is resolved to a real place
-  (`TalesForge.Game.Movement`): an exit, a place further along the exits (the
+  (`TalesForge.Turn.Rules.Movement`): an exit, a place further along the exits (the
   route stops at the first checkpoint), or the place of a person who is
   elsewhere. A target that names no place is not a move.
   """
@@ -24,13 +24,13 @@ defmodule TalesForge.Game.Intent do
   require Logger
 
   alias TalesForge.Config
-  alias TalesForge.Game.Inventory
-  alias TalesForge.Game.Mechanics
-  alias TalesForge.Game.Movement
   alias TalesForge.Game.Quoted
-  alias TalesForge.Game.Rest
   alias TalesForge.Game.Schemas.{IntentExtraction, PlayerAction, SingleAction}
-  alias TalesForge.Game.WalkThenTrade
+  alias TalesForge.Turn.Rules.Mechanics
+  alias TalesForge.Turn.Rules.Movement
+  alias TalesForge.Turn.Rules.Rest
+  alias TalesForge.Turn.Rules.WalkThenTrade
+  alias TalesForge.Turn.Trade.Inventory
   alias TalesForge.World
   alias TalesForge.World.Clock
 
@@ -41,7 +41,7 @@ defmodule TalesForge.Game.Intent do
   @move_verbs ~r/\b(go|goes|going|head|heads|heading|walk|walks|walking|travel|move|moving|enter|enters|leave|leaves|leaving|step|steps|stepping|run|runs|proceed|return|returns|returning|set off|set out|make (?:my|our) way|lead the way|follow|climb|climbs|descend|hike|hurry|stride|strides|cross|seek|find|join|visit|approach|approaches|press on|push on|continue|slip out|duck out)\b/iu
   @way_out ~r/\b(?:leave|leaves|leaving|exit|exits|quit) (?:the )?(?:inn|tavern|common room|place|building|bar)\b|\b(?:take my leave|step(?:s|ping)? out(?:side)?|head(?:s|ing)? out(?:side)?|go(?:es|ing)? out(?:side)?|walk(?:s|ing)? out(?:side)?|slip(?:s|ping)? out|duck(?:s|ing)? out|out of the inn|push(?:es|ing)? (?:open )?the (?:inn )?door)\b/iu
   # "go in", "step inside": into a child place (hierarchical locations,
-  # `TalesForge.Game.Movement.way_in/3`).
+  # `TalesForge.Turn.Rules.Movement.way_in/3`).
   @way_in ~r/\b(?:go(?:es|ing)?|step(?:s|ping)?|head(?:s|ing)?|walk(?:s|ing)?|duck(?:s|ing)?|slip(?:s|ping)?|come(?:s)?) (?:back )?in(?:side|doors)?\b/iu
   # "for the door", "outside": the way out only right after a verb of motion.
   @way_out_after_verb ~r/\b(?:outside|out the door|for the door|through the door|out into|out the back)\b/iu
@@ -162,7 +162,7 @@ defmodule TalesForge.Game.Intent do
   The location a move target means, from where the character
   is now: an exit id, a place further on (by id, name or alias), or the
   npc_id of a person elsewhere (the character goes to them). Travel stops at
-  the first checkpoint on the way (`TalesForge.Game.Movement.route/3`).
+  the first checkpoint on the way (`TalesForge.Turn.Rules.Movement.route/3`).
   `:error` when the target is no reachable place or person.
 
       iex> context = %{"location_id" => "inn", "places" => %{
@@ -215,7 +215,7 @@ defmodule TalesForge.Game.Intent do
   # an absent npc_id): the character goes to them.
   # A persuasion, deception or intimidation at a person elsewhere stays a
   # speak: the turn tells the player where the person is and rolls nothing
-  # (TalesForge.Game.TargetCheck; QA 2026-10-15, Henrik). Before, the game
+  # (TalesForge.Turn.Rules.TargetCheck; QA 2026-10-15, Henrik). Before, the game
   # moved the character to them with no roll.
   defp normalize_move(
          %SingleAction{action_type: :speak, parameters: %{"skill" => skill}} = action,
@@ -234,7 +234,7 @@ defmodule TalesForge.Game.Intent do
     end
   end
 
-  # A trade whose words walk somewhere first (TalesForge.Game.WalkThenTrade).
+  # A trade whose words walk somewhere first (TalesForge.Turn.Rules.WalkThenTrade).
   defp normalize_move(action, context), do: WalkThenTrade.walk(action, context)
 
   defp move_to({:place, id}, action, context) do
@@ -694,7 +694,7 @@ defmodule TalesForge.Game.Intent do
   # SKILL_SPLIT=on: the Elixir backup of the Jev split field ("twice",
   # "two attacks"). The split needs a skill to split.
   defp maybe_put_split(%{"skill" => _} = params, raw_action, true) do
-    case TalesForge.Game.SkillSplit.count_from_text(raw_action) do
+    case TalesForge.Turn.Rules.SkillSplit.count_from_text(raw_action) do
       1 -> params
       count -> Map.put(params, "split", count)
     end

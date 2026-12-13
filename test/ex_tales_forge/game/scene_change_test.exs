@@ -14,16 +14,17 @@ defmodule TalesForge.Game.SceneChangeTest do
   """
   use TalesForge.DataCase, async: false
 
-  doctest TalesForge.Game.Movement
+  doctest TalesForge.Turn.Rules.Movement
   doctest TalesForge.Game.Intent, only: [resolve_move_target: 2]
 
   alias TalesForge.AI.Prompt.Assemble
   alias TalesForge.AI.Prompt.Files
-  alias TalesForge.Game.{ActionHandler, Context, Intent, Movement, TurnProcessor}
+  alias TalesForge.Game.{ActionHandler, Context, Intent, TurnProcessor}
   alias TalesForge.Game.Schemas.{IntentExtraction, PlayerAction, SingleAction}
   alias TalesForge.Game.Turn.Board
   alias TalesForge.GameSessions
   alias TalesForge.Schemas.GameSession
+  alias TalesForge.Turn.Rules.Movement
 
   @paul_t6 "Mistress Brenna, your bread and your blessing both warm a traveler more than any fire could. " <>
              "I shall carry your words to Osric as faithfully as I carry this gift. With your leave, " <>

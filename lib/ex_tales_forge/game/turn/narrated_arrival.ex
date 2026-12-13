@@ -14,7 +14,7 @@ defmodule TalesForge.Game.Turn.NarratedArrival do
       %{"location_id" => "smithy"}
   """
 
-  alias TalesForge.Game.Movement
+  alias TalesForge.Turn.Rules.Movement
 
   @doc "`world_after` with its place described when the turn moved there from `world_before`'s."
   @spec mark(map(), map() | nil) :: map()

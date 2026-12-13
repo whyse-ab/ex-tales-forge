@@ -21,8 +21,8 @@ defmodule TalesForge.Ops.Eval do
   (`jev_switches/1`, the `:switches` option of `run/1`).
   """
 
-  alias TalesForge.Game.Mechanics
   alias TalesForge.Ops.Eval.{Calibration, Exchanges, JevOpts, Metrics, Readers, Report, Run}
+  alias TalesForge.Turn.Rules.Mechanics
 
   @default_fixture "test/fixtures/intent_eval/items.jsonl"
   @default_worlds "test/fixtures/intent_eval/worlds.json"

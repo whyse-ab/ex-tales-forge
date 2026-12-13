@@ -20,13 +20,13 @@ defmodule TalesForge.Game.Context do
 
   alias TalesForge.Characters
   alias TalesForge.Characters.Cast
-  alias TalesForge.Game.Arrivals
   alias TalesForge.Game.Gestures
-  alias TalesForge.Game.Mechanics
   alias TalesForge.Game.Schemas.MechanicalResolution
   alias TalesForge.Game.Turn.NarratedArrival
   alias TalesForge.Repo
   alias TalesForge.Schemas.{GameSession, Turn}
+  alias TalesForge.Turn.Rules.Arrivals
+  alias TalesForge.Turn.Rules.Mechanics
   alias TalesForge.World.Crossroads
   alias TalesForge.World.Perception
   alias TalesForge.World.Schemas.Scene
@@ -74,7 +74,7 @@ defmodule TalesForge.Game.Context do
 
   defp valid_skills, do: Mechanics.skill_stat_map() |> Map.keys() |> Enum.sort()
 
-  # The open trade offer the player may answer (TalesForge.Game.Offer).
+  # The open trade offer the player may answer (TalesForge.Turn.Trade.Offer).
   defp put_offer(context, %{"open_offer" => %{} = offer}),
     do: Map.put(context, "open_offer", offer)
 
@@ -82,7 +82,7 @@ defmodule TalesForge.Game.Context do
 
   # The people: who is here, what they sell and their details, and (for
   # movement, not printed in the prompt) where the people who are not here
-  # are (TalesForge.Game.Movement).
+  # are (TalesForge.Turn.Rules.Movement).
   defp people_fields(session_id, present_npcs, cast) do
     %{
       "present_npcs" => present_npcs,
@@ -104,10 +104,10 @@ defmodule TalesForge.Game.Context do
   end
 
   # With hierarchical locations the exits include the parent and the
-  # children (TalesForge.Game.Movement.exits/2).
+  # children (TalesForge.Turn.Rules.Movement.exits/2).
   defp exits(world, location_id, location) do
-    if TalesForge.Game.Movement.tree?(world),
-      do: TalesForge.Game.Movement.exits(world, location_id),
+    if TalesForge.Turn.Rules.Movement.tree?(world),
+      do: TalesForge.Turn.Rules.Movement.exits(world, location_id),
       else: Map.get(location, "exits", [])
   end
 

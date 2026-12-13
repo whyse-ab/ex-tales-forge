@@ -338,7 +338,7 @@ The inn crowd in the narration (miners, drovers) is prose, not characters.
 | Need | Exists | Where | Missing |
 |---|---|---|---|
 | Place positions | `at: [x, y]` in the parent's grid, plus `parent` and `scale` | location front matter, e.g. `priv/adventures/tin_valley/world/valley_inn.md`; `TalesForge.World.Pack.validate_positions!/1` | — |
-| Distances between places | grid distance × `cell_m` (building 2 m, settlement 20 m, region 200 m) | `TalesForge.Game.Travel` (`cell_m/2`, private `distance/2`) | a public helper |
+| Distances between places | grid distance × `cell_m` (building 2 m, settlement 20 m, region 200 m) | `TalesForge.Turn.Rules.Travel` (`cell_m/2`, private `distance/2`) | a public helper |
 | Character positions inside a place | no; only `characters.location_id` and `world_state["present_npcs"]` | `lib/ex_tales_forge/schemas/character.ex` | sub-place or cell positions (bar, hearth table, door) |
 | Walls and doors | no; `exits` lists neighbours only | location front matter | the wall or door type per exit, and door state |
 | Ambient noise | no; `world_clock` (time of day) and `situation_lines` exist and could feed a derivation | `world_state` | a per-place base level plus a time-of-day curve |

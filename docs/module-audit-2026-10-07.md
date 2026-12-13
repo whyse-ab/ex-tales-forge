@@ -87,8 +87,8 @@ LOC is total lines (`wc -l`) in `lib/**/*.ex`. Modules nested in one file (e.g. 
 | `TalesForge.World.Fronts.Play.Rules` | `lib/ex_tales_forge/game/fronts/rules.ex` | 86 | called by game/world_sim |
 | `TalesForge.Game.Intent` | `lib/ex_tales_forge/game/intent.ex` | 476 | called by game_sessions |
 | `TalesForge.Game.Intent.ClarificationNeeded` | `lib/ex_tales_forge/game/intent.ex` | 11 | Exception raised/rescued in `GameSessions` intent flow |
-| `TalesForge.Game.Inventory` | `lib/ex_tales_forge/game/inventory.ex` | 743 | called by game/intent, game/train, game/turn_processor, npc +1 more |
-| `TalesForge.Game.Mechanics` | `lib/ex_tales_forge/game/mechanics.ex` | 398 | called by game/action_handler, game/context, game/events, game/intent +4 more |
+| `TalesForge.Turn.Trade.Inventory` | `lib/ex_tales_forge/game/inventory.ex` | 743 | called by game/intent, game/train, game/turn_processor, npc +1 more |
+| `TalesForge.Turn.Rules.Mechanics` | `lib/ex_tales_forge/game/mechanics.ex` | 398 | called by game/action_handler, game/context, game/events, game/intent +4 more |
 | `TalesForge.Game.NpcReactions` | `lib/ex_tales_forge/game/npc_reactions.ex` | 379 | **flag-gated** Flag `NPC_REACTIONS` (or `WORLD_AGENTS`): on in playtest, off in prod. Called by TurnProcessor/Context. |
 | `TalesForge.World.Pack` | `lib/ex_tales_forge/game/pack.ex` | 363 | called by fronts, game_sessions, npc |
 | `TalesForge.World.Perception.Vision` | `lib/ex_tales_forge/world/perception/vision.ex` | 126 | called by game/context, game/turn_processor |
@@ -102,7 +102,7 @@ LOC is total lines (`wc -l`) in `lib/**/*.ex`. Modules nested in one file (e.g. 
 | `TalesForge.Game.Schemas.MechanicalResolution` | `lib/ex_tales_forge/game/schemas.ex` | 43 | called by game/context, game/mechanics, game/turn_processor |
 | `TalesForge.Game.Schemas.PlayerAction` | `lib/ex_tales_forge/game/schemas.ex` | 27 | called by game/action_handler, game/intent, game/mechanics, game/prompts +3 more |
 | `TalesForge.Game.Schemas.SingleAction` | `lib/ex_tales_forge/game/schemas.ex` | 52 | called by game/intent, game/inventory, game_sessions |
-| `TalesForge.Game.Train` | `lib/ex_tales_forge/game/train.ex` | 84 | GM pipeline: the "train" action (TurnProcessor) |
+| `TalesForge.Turn.Rules.Train` | `lib/ex_tales_forge/game/train.ex` | 84 | GM pipeline: the "train" action (TurnProcessor) |
 | `TalesForge.Game.TurnProcessor` | `lib/ex_tales_forge/game/turn_processor.ex` | 522 | GM pipeline: runs one turn (ProcessTurn worker) |
 | `TalesForge.World.Crossroads` | `lib/ex_tales_forge/game/world.ex` | 111 | called by game/context, game/inventory, game/pack, game/scene_processor +3 more |
 | `TalesForge.World.Clock` | `lib/ex_tales_forge/game/world_clock.ex` | 122 | called by fronts, game/action_handler, game/intent, game/pack +4 more |

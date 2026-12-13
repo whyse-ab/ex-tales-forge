@@ -8,9 +8,10 @@ defmodule TalesForge.Game.RollRulesTest do
 
   alias TalesForge.AI.Prompt.Files
   alias TalesForge.Characters.Reactions
-  alias TalesForge.Game.{ActionHandler, Context, Intent, Mechanics}
+  alias TalesForge.Game.{ActionHandler, Context, Intent}
   alias TalesForge.Game.Schemas.{IntentExtraction, MechanicalResolution, SingleAction}
   alias TalesForge.GameSessions
+  alias TalesForge.Turn.Rules.Mechanics
 
   doctest Mechanics, only: [infer_check_skill: 1, untrained_floor: 1]
 

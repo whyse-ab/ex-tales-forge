@@ -125,20 +125,16 @@ defmodule TalesForge.AI.Jev.Intent do
   alias TalesForge.AI.Calls
   alias TalesForge.Config
 
-  alias TalesForge.Game.{
-    Clarify,
-    Combat,
-    Intent,
-    IntentBands,
-    IntentClarification
-  }
+  alias TalesForge.Game.{Clarify, Intent, IntentBands, IntentClarification}
+  alias TalesForge.Turn.Rules.Combat
 
   alias TalesForge.AI.Jev.{Exchanges, Failure, Gate, Path, Read}
   alias TalesForge.AI.Jev.Reading
   alias TalesForge.AI.Jev.SelfCheck
   alias TalesForge.Characters.GameCharacter
-  alias TalesForge.Game.{PlayerQuote, Rest}
+  alias TalesForge.Game.PlayerQuote
   alias TalesForge.Game.Schemas.{PlayerAction, SingleAction}
+  alias TalesForge.Turn.Rules.Rest
   alias TalesForge.World
 
   @model "jev-1.13.0"

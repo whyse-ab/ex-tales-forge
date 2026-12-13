@@ -57,7 +57,7 @@ defmodule TalesForge.Characters.Creation.Options do
     SkillOption
   }
 
-  alias TalesForge.Game.Mechanics
+  alias TalesForge.Turn.Rules.Mechanics
 
   defstruct races: [],
             classes: [],

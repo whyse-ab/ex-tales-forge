@@ -155,7 +155,7 @@ defmodule TalesForge.Config do
   def skill_detail_level?, do: on?("SKILL_DETAIL_LEVEL")
 
   @doc """
-  Skill split (`TalesForge.Game.SkillSplit`): a player splits one skill action
+  Skill split (`TalesForge.Turn.Rules.SkillSplit`): a player splits one skill action
   into two or three parts, and the server rolls each part. SKILL_SPLIT=on.
   Default off. With the flag off, the prompts and the rolls do not change.
   """
@@ -248,7 +248,7 @@ defmodule TalesForge.Config do
   (`TalesForge.Game.TurnApply`): a payment with no amount uses the coin
   amount in the text or the service price, "pay for a room and go to sleep"
   also plays the sleep, and a move to an unknown place is rejected. It also
-  turns on the room-payment rule of `TalesForge.Game.TurnRules`:
+  turns on the room-payment rule of `TalesForge.Turn.Rules.TurnRules`:
   TURN_APPLY_OUTCOMES=on. Default off.
   """
   @spec turn_apply_outcomes?() :: boolean()
@@ -261,7 +261,7 @@ defmodule TalesForge.Config do
   @doc """
   Hierarchical locations (board card 7aba0394): each place can name its
   `parent`, and "go in", "go out", "leave" and travel use the tree
-  (`TalesForge.Game.Movement`). A session feature, read when a session is
+  (`TalesForge.Turn.Rules.Movement`). A session feature, read when a session is
   created. Default on, in every app (founder approval 16 Oct, after the
   playtest pass). HIERARCHICAL_LOCATIONS=off turns it off.
   """

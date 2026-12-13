@@ -2,8 +2,9 @@ defmodule TalesForge.AI.Jev.ReadingTest do
   use ExUnit.Case, async: true
 
   alias TalesForge.AI.Jev.Reading
-  alias TalesForge.Game.{IntentCalibration, Mechanics}
+  alias TalesForge.Game.IntentCalibration
   alias TalesForge.Game.Schemas.IntentExtraction
+  alias TalesForge.Turn.Rules.Mechanics
 
   doctest TalesForge.AI.Jev.Reading, only: [unnamed_elsewhere?: 2, v1_actions: 1]
 
@@ -477,7 +478,7 @@ defmodule TalesForge.AI.Jev.ReadingTest do
   end
 
   # Gentry a1c02a9, session 89bfac5d T9: the price the player names goes to
-  # the board as "named_price" (TalesForge.Game.NamedPrice).
+  # the board as "named_price" (TalesForge.Turn.Trade.NamedPrice).
   test "a sale or a buy that names a price carries it as named_price" do
     context = context()
     cands = Reading.candidates(context)

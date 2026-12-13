@@ -217,7 +217,7 @@ defmodule TalesForge.Characters.Store do
 
   @doc """
   Character attrs for a GM character of the cast that is not a pack NPC,
-  such as a minor foe (`TalesForge.Game.Combat.minor_foe/3`): its sheet
+  such as a minor foe (`TalesForge.Turn.Rules.Combat.minor_foe/3`): its sheet
   becomes the row's `definition`, written once, and its wounds, place and
   lifetime are mirrored.
   """

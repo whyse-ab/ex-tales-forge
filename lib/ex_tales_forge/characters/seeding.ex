@@ -105,7 +105,7 @@ defmodule TalesForge.Characters.Seeding do
   defp seed_stock(definition) do
     definition
     |> Map.get("stock", [])
-    |> TalesForge.Game.Inventory.normalize_stock()
+    |> TalesForge.Turn.Trade.Inventory.normalize_stock()
   end
 
   defp load_definition_file(file) do

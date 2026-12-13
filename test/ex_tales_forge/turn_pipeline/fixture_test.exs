@@ -3,7 +3,7 @@ defmodule TalesForge.TurnPipeline.FixtureTest do
   # now. The replay itself is in replay_test.exs and has the :pending tag.
   use ExUnit.Case, async: true
 
-  alias TalesForge.Game.Mechanics
+  alias TalesForge.Turn.Rules.Mechanics
 
   @path "test/fixtures/turn_pipeline/items.jsonl"
   @items @path

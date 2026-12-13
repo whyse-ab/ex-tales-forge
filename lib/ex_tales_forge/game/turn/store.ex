@@ -33,14 +33,14 @@ defmodule TalesForge.Game.Turn.Store do
   alias TalesForge.AI.GMReasoning
   alias TalesForge.AI.LLM
   alias TalesForge.Characters
-  alias TalesForge.Game.Mechanics
-  alias TalesForge.Game.RollLine
   alias TalesForge.Game.SceneProcessor
   alias TalesForge.Game.Schemas.MechanicalResolution
   alias TalesForge.Game.Turn.Intentions
   alias TalesForge.Repo
   alias TalesForge.Schemas.{GameSession, SessionEvent}
   alias TalesForge.Schemas.Turn, as: TurnRow
+  alias TalesForge.Turn.Rules.Mechanics
+  alias TalesForge.Turn.Rules.RollLine
   alias TalesForge.TurnRecords
   alias TalesForge.Workers.PushWorkLogTurn
   alias TalesForge.World

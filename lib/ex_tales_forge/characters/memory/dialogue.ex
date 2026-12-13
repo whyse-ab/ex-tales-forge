@@ -13,14 +13,14 @@ defmodule TalesForge.Characters.Memory.Dialogue do
   repeat these lines" (design §5, rule 4). The repetition guard compares each
   new line with the memory. A line is a repeat when it is an exact match after
   the server lowers the case and collapses the whitespace
-  (`TalesForge.Game.TurnRules.same_line?/2`, provisional). The guard logs each
+  (`TalesForge.Turn.Rules.TurnRules.same_line?/2`, provisional). The guard logs each
   repeat and stores it as a `turn.npc_repeat` event. A repeat does not go into
   the memory a second time.
 
   Pure: no Repo, no LLM.
   """
 
-  alias TalesForge.Game.TurnRules
+  alias TalesForge.Turn.Rules.TurnRules
 
   @max_lines 3
   @quote_re ~r/[“"]([^”"]{2,400})[”"]/u

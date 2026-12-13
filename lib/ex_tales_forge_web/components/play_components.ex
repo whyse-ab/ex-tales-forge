@@ -2,8 +2,8 @@ defmodule TalesForgeWeb.PlayComponents do
   @moduledoc false
   use TalesForgeWeb, :html
 
-  alias TalesForge.Game.Mechanics
   alias TalesForge.Game.PlayPanel
+  alias TalesForge.Turn.Rules.Mechanics
   alias TalesForgeWeb.PlayLive.GmReveal
   alias TalesForgeWeb.PlayPeople
   import TalesForgeWeb.PlayBookmarks, only: [mark_button: 1]
@@ -660,7 +660,7 @@ defmodule TalesForgeWeb.PlayComponents do
   @doc """
   The trained skills of `character` for the character panel, by name: the
   trained level (`raw`) and the level that rolls use (`effective`, with the
-  stat bonus; `TalesForge.Game.Mechanics.effective_level/2`).
+  stat bonus; `TalesForge.Turn.Rules.Mechanics.effective_level/2`).
 
       iex> TalesForgeWeb.PlayComponents.skill_rows(%{"stats" => %{"DEX" => 10}, "skills" => %{"stealth" => 25, "melee_combat" => 0}})
       [%{skill: "stealth", label: "Stealth", raw: 25, effective: 25}]
@@ -696,7 +696,7 @@ defmodule TalesForgeWeb.PlayComponents do
   @doc """
   The coins as gold, silver and copper, converted up first (QA 2026-10-14
   21:15: a commoner start showed "0g 20s 300c"). 10 copper is 1 silver and
-  500 copper is 1 gold (`TalesForge.Game.Inventory`).
+  500 copper is 1 gold (`TalesForge.Turn.Trade.Inventory`).
 
       iex> TalesForgeWeb.PlayComponents.format_coins(%{"gold" => 0, "silver" => 20, "copper" => 300})
       "1g 0s 0c"

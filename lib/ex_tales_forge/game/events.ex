@@ -12,7 +12,7 @@ defmodule TalesForge.Game.Events do
   succeeds.
   """
 
-  alias TalesForge.Game.Mechanics
+  alias TalesForge.Turn.Rules.Mechanics
 
   defmodule Turn do
     @moduledoc """

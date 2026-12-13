@@ -16,7 +16,6 @@ defmodule TalesForge.GameSessions do
   alias TalesForge.Config
   alias TalesForge.Game.Context
   alias TalesForge.Game.Intent
-  alias TalesForge.Game.Mechanics
   alias TalesForge.Game.SceneProcessor
   alias TalesForge.Game.Schemas.PlayerAction
   alias TalesForge.Game.Turn.Store
@@ -24,6 +23,7 @@ defmodule TalesForge.GameSessions do
   alias TalesForge.PubSub.GameSession, as: SessionPubSub
   alias TalesForge.Repo
   alias TalesForge.Schemas.GameSession
+  alias TalesForge.Turn.Rules.Mechanics
   alias TalesForge.Workers.{ProcessScene, ProcessTurn}
   alias TalesForge.World.Adventures
   alias TalesForge.World.Crossroads
@@ -78,7 +78,7 @@ defmodule TalesForge.GameSessions do
          world =
            adventure_id
            |> materialize_world()
-           |> Map.put("game_system", TalesForge.Game.DiceSystem.default())
+           |> Map.put("game_system", TalesForge.Turn.Rules.DiceSystem.default())
            |> put_character(character) do
       insert_session(attrs, world, character_opts)
     end
@@ -272,7 +272,7 @@ defmodule TalesForge.GameSessions do
       id: "#{turn.id}-gm",
       role: "gm",
       text: turn.narrative || "",
-      roll: TalesForge.Game.RollLine.text(turn.mechanical_resolution)
+      roll: TalesForge.Turn.Rules.RollLine.text(turn.mechanical_resolution)
     }
   end
 

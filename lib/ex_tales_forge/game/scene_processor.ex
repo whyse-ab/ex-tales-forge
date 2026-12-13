@@ -11,10 +11,10 @@ defmodule TalesForge.Game.SceneProcessor do
   alias TalesForge.AI.Prompt.Assemble
   alias TalesForge.Characters
   alias TalesForge.Game.Context
-  alias TalesForge.Game.Mechanics
   alias TalesForge.PubSub.GameSession, as: SessionPubSub
   alias TalesForge.Repo
   alias TalesForge.Schemas.GameSession
+  alias TalesForge.Turn.Rules.Mechanics
   alias TalesForge.World.Crossroads
   alias TalesForge.World.Schemas.Scene
 

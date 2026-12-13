@@ -2,11 +2,13 @@ defmodule TalesForge.Game.QaD100Qa2Test do
   @moduledoc "QA 2026-10-15 (Gentry, sessions 99817343 and e2c7878d)."
   use TalesForge.DataCase, async: true
 
-  alias TalesForge.Game.{Combat, Context, TargetCheck}
+  alias TalesForge.Game.Context
   alias TalesForge.Game.Schemas.SingleAction
   alias TalesForge.Game.Turn
   alias TalesForge.Game.Turn.Combat, as: TurnCombat
   alias TalesForge.Schemas.GameSession
+  alias TalesForge.Turn.Rules.Combat
+  alias TalesForge.Turn.Rules.TargetCheck
 
   @dead_marta %TalesForge.Characters.GameCharacter{
     slug: "marta_kellen",

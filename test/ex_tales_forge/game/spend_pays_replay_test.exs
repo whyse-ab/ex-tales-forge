@@ -11,10 +11,11 @@ defmodule TalesForge.Game.SpendPaysReplayTest do
   import Ecto.Query
   import TalesForge.PlaytestHelpers, only: [stub_llm: 1]
 
-  alias TalesForge.Game.{Inventory, TurnProcessor}
+  alias TalesForge.Game.TurnProcessor
   alias TalesForge.GameSessions
   alias TalesForge.Repo
   alias TalesForge.Schemas.GameSession
+  alias TalesForge.Turn.Trade.Inventory
 
   @fixture Path.expand("../../fixtures/turn_replay/gorim_c716026a.json", __DIR__)
 

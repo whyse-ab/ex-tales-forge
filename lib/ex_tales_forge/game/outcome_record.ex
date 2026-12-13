@@ -17,9 +17,9 @@ defmodule TalesForge.Game.OutcomeRecord do
   decision 1).
   """
 
-  alias TalesForge.Game.Inventory
   alias TalesForge.Game.OutcomeRecord.Input
   alias TalesForge.Game.Schemas.SingleAction
+  alias TalesForge.Turn.Trade.Inventory
 
   # The fixed rejection phrasing of the GM prompt (design §4, #180 "premise
   # phrasing"). Every prompt with a record carries this exact sentence.

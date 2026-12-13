@@ -13,7 +13,8 @@ defmodule TalesForge.Game.SelfCheck.Words do
       "no coins"
   """
 
-  alias TalesForge.Game.{Inventory, StateFacts}
+  alias TalesForge.Game.StateFacts
+  alias TalesForge.Turn.Trade.Inventory
 
   @doc "The fact `ask` of `facts` as text."
   @spec fact(StateFacts.t(), :coins | :pack) :: String.t()

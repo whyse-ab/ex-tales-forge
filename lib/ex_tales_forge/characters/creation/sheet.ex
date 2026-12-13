@@ -6,7 +6,7 @@ defmodule TalesForge.Characters.Creation.Sheet do
   """
   alias TalesForge.Characters.Creation.{Context, Kit}
   alias TalesForge.Characters.Defaults
-  alias TalesForge.Game.Mechanics
+  alias TalesForge.Turn.Rules.Mechanics
 
   @doc "The character map for the draft in `ctx`, with id `slug`."
   @spec build(Context.t(), String.t()) :: map()

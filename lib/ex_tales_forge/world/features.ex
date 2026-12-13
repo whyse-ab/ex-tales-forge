@@ -10,7 +10,7 @@ defmodule TalesForge.World.Features do
     Tinjacks, from `extensions/antagonist/`.
   - `"hierarchical_locations"` (default on; `HIERARCHICAL_LOCATIONS=off`
     turns it off): movement uses
-    the place tree (`parent`), see `TalesForge.Game.Movement`.
+    the place tree (`parent`), see `TalesForge.Turn.Rules.Movement`.
 
   Design: ex-tales-forge
   `docs/design-tin-valley-world.md`.

@@ -169,7 +169,9 @@ defmodule TalesForge.WorldTest do
         })
 
       assert lines == ["Purchase: Bowl of stew, 5 copper, paid (server)"]
-      assert TalesForge.Game.Inventory.coin_total_copper(after_pay["character"]["coins"]) == 5
+
+      assert TalesForge.Turn.Trade.Inventory.coin_total_copper(after_pay["character"]["coins"]) ==
+               5
     end
 
     test "paying is a statement; a question only asks" do
@@ -196,7 +198,10 @@ defmodule TalesForge.WorldTest do
         Prices.resolve(agents, world, %Prices.Turn{world_before: world, raw_action: text})
 
       assert lines == ["Purchase: Bowl of stew, 5 copper, paid (server)"]
-      assert TalesForge.Game.Inventory.coin_total_copper(after_pay["character"]["coins"]) == 1095
+
+      assert TalesForge.Turn.Trade.Inventory.coin_total_copper(after_pay["character"]["coins"]) ==
+               1095
+
       assert Prices.amount("three silver and five copper") == 35
 
       text = "I count out three silver and five copper and slide them over, taking the bowl."

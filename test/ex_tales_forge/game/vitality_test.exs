@@ -3,13 +3,13 @@ defmodule TalesForge.Game.VitalityTest do
 
   alias TalesForge.AI.Prompt.Files
   alias TalesForge.Game.ActionHandler
-  alias TalesForge.Game.Mechanics
   alias TalesForge.Game.Schemas.{MechanicalResolution, PlayerAction}
   alias TalesForge.Game.Turn.Board
   alias TalesForge.Game.TurnProcessor
   alias TalesForge.GameSessions
   alias TalesForge.Repo
   alias TalesForge.Schemas.GameSession
+  alias TalesForge.Turn.Rules.Mechanics
   alias TalesForge.World.Fronts.Play.{Move, Moves}
 
   @character %{

@@ -7,7 +7,7 @@ defmodule TalesForge.Game.PlayPanel do
   """
 
   alias TalesForge.Characters.Cast
-  alias TalesForge.Game.Inventory
+  alias TalesForge.Turn.Trade.Inventory
 
   @doc """
   The people of the Present panel, from the world and the session's cast

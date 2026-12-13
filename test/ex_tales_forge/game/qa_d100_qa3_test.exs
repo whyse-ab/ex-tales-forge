@@ -2,10 +2,14 @@ defmodule TalesForge.Game.QaD100Qa3Test do
   @moduledoc "QA 2026-10-15 retest (Gentry, session 9a1ff8c2, playtest e7cf184)."
   use TalesForge.DataCase, async: false
 
-  alias TalesForge.Game.{Combat, Context, Intent, Mechanics, RollLine, TargetCheck}
+  alias TalesForge.Game.{Context, Intent}
   alias TalesForge.Game.Schemas.{HandlerResult, IntentExtraction, PlayerAction, SingleAction}
   alias TalesForge.Game.Turn
   alias TalesForge.GameSessions
+  alias TalesForge.Turn.Rules.Combat
+  alias TalesForge.Turn.Rules.Mechanics
+  alias TalesForge.Turn.Rules.RollLine
+  alias TalesForge.Turn.Rules.TargetCheck
   alias TalesForgeWeb.PlayComponents
 
   @flags %{

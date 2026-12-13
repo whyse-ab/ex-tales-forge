@@ -128,7 +128,7 @@ defmodule TalesForge.Game.PromptPrefixTest do
   end
 
   defp rules_text(adventure_id),
-    do: adventure_id |> Files.load_rules() |> TalesForge.Game.SkillSplit.rules_text(false)
+    do: adventure_id |> Files.load_rules() |> TalesForge.Turn.Rules.SkillSplit.rules_text(false)
 
   test "narrator text is the same across adventures; the adventure's rules follow it", %{a: a} do
     {:ok, tin} = GameSessions.create_session(%{name: "Prefix Tin", adventure_id: "tin_valley"})

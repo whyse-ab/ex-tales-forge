@@ -27,8 +27,8 @@ defmodule TalesForge.Game.TurnApply do
   """
 
   alias TalesForge.Characters.Cast
-  alias TalesForge.Game.Rest
   alias TalesForge.Game.Schemas.{HandlerResult, PlayerAction}
+  alias TalesForge.Turn.Rules.Rest
   alias TalesForge.World.Clock
   alias TalesForge.World.Crossroads
 
@@ -90,7 +90,7 @@ defmodule TalesForge.Game.TurnApply do
   end
 
   # Only a room has a price with no seller's stock (`@service_names`); an
-  # ale or a meal is bought from the seller's stock (`TalesForge.Game.Trade`).
+  # ale or a meal is bought from the seller's stock (`TalesForge.Turn.Trade.Trade`).
   defp service_price(text) do
     {words, _name, price} = hd(@service_names)
     if Regex.match?(words, text), do: price, else: 0
@@ -124,7 +124,7 @@ defmodule TalesForge.Game.TurnApply do
   `cast` whose role is `"innkeep"` and who is in the world's `"present_npcs"`.
   If none is present, the target stays unset and the spend is refused
   (`TalesForge.Game.TurnApply.unpaid_sleep/1` then covers the short sleep).
-  `TalesForge.Game.TurnRules.lodging_seller?/2` only tells whether the place
+  `TalesForge.Turn.Rules.TurnRules.lodging_seller?/2` only tells whether the place
   is a rest place with anyone present; it does not name a host. Other
   actions do not change.
   """
@@ -482,7 +482,7 @@ defmodule TalesForge.Game.TurnApply do
   QA 2026-10-14 08:57: the GM quoted a room at "eight silver", the server
   charged 30c, and later the GM said "three silver". The server prices of the
   services (`spend_copper/1`) were not in the turn data. At a rest place
-  (`TalesForge.Game.Rest.rest_place?/2`), a text that names a service adds
+  (`TalesForge.Turn.Rules.Rest.rest_place?/2`), a text that names a service adds
   the server price to the handler notes, so the GM quotes that price.
 
       iex> h = %TalesForge.Game.Schemas.HandlerResult{handler: "narrate", notes: "No check."}

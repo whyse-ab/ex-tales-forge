@@ -10,10 +10,10 @@ defmodule TalesForge.Game.Turn.Prompt do
   alias TalesForge.AI.Prompt.Files
   alias TalesForge.Game.ActionHandler
   alias TalesForge.Game.Context
-  alias TalesForge.Game.Progression
   alias TalesForge.Game.Schemas.PlayerAction
   alias TalesForge.Game.Turn
   alias TalesForge.Game.Turn.NarratedArrival
+  alias TalesForge.Turn.Rules.Progression
   alias TalesForge.World
 
   @doc "Writes `prompt`."

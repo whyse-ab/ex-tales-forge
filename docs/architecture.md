@@ -247,7 +247,7 @@ Raw player text never reaches Tier 2 (`Intent.sanitize_summary/1` strips instruc
 
 ### Server dice (kept, later bounded)
 
-`TalesForge.Game.Mechanics.apply_server_mechanics/3` rolls 1d20 vs effective skill (base + stat bonus). Outcomes: success / partial_success / failure. LP written onto `character.learning_points`. The GM is told not to invent rolls (`priv/prompts/gm_system.txt`) and not to patch LP or inventory. Skill is skipped for `move` and `inventory` handlers.
+`TalesForge.Turn.Rules.Mechanics.apply_server_mechanics/3` rolls 1d20 vs effective skill (base + stat bonus). Outcomes: success / partial_success / failure. LP written onto `character.learning_points`. The GM is told not to invent rolls (`priv/prompts/gm_system.txt`) and not to patch LP or inventory. Skill is skipped for `move` and `inventory` handlers.
 
 The hole: there is no `outcome_bounds` structure. Social skills (intimidation, persuasion, deception) use the same numeric curve as climbing. Personality and relative power are prompt flavor, not a contract.
 

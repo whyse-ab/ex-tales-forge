@@ -80,7 +80,7 @@ Size: S = small, M = medium, L = large.
   - The intent context is a 22-key string-keyed map built in two places (`Context.build_intent_context`, `IntentEval.build_context`) and enriched in a third.
 - **Fix:** a typed `IntentContext`/`TurnInput` struct loaded once at the edge, with `Game.*` reduced to data in, data out.
 
-### 7. `Game.Inventory`, the money and items rules, is a blind spot (M)
+### 7. `Turn.Trade.Inventory`, the money and items rules, is a blind spot (M)
 
 - **What's wrong:**
   - 743 LOC marked `@moduledoc false`, yet it exposes 15 public functions with 0 `@spec`.

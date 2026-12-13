@@ -111,7 +111,7 @@ After the character call, the server fixes gear prices that are too low and adds
 - **Elara Voss** is defined in `TalesForge.World.Crossroads.default_world_state/0` (`lib/ex_tales_forge/game/world.ex`). Crossroads uses that state directly. Tin Valley gets her through `TalesForge.World.Pack.materialize/1` (`lib/ex_tales_forge/game/pack.ex`), which copies `World.default_world_state()["character"]` and only changes `location_id`.
 - **The character has no table of its own.** It is the `"character"` map inside `game_sessions.world_state` (`lib/ex_tales_forge/schemas/game_session.ex`: `name`, `status`, `world_state`, `world_clock`). The map holds `id`, `name`, `race`, `location_id`, `stats` (`"STR"` … `"CHA"`), `skills` (snake_case name to level), `learning_points`, `learning_failures`, `wounds`, `wound_max`, `vitality`, `coins` (`gold`, `silver`, `copper`) and `inventory` (`[%{"id", "name", "quantity"}]`).
 - **Starting a session:** `HomeLive` has a button for Tin Valley and one for Crossroads, and each calls `GameSessions.create_session/1`. That builds the world, seeds NPCs and fronts, starts the session agent and enqueues the opening scene straight away (`ensure_scene/1` and the `ProcessScene` job). Players can't act until the scene exists (`submit_message/3` returns `{:error, :needs_scene}`), so the GM always opens.
-- **What the GM sees of the character:** `Context.character_summary/1` (`lib/ex_tales_forge/game/context.ex`), which has only the name, vitality, wounds, coins, inventory and location. Race, stats, skills and anything about who the character is never reach the scene or GM prompts. Stats and skills are only used on the server, by `TalesForge.Game.Mechanics`.
+- **What the GM sees of the character:** `Context.character_summary/1` (`lib/ex_tales_forge/game/context.ex`), which has only the name, vitality, wounds, coins, inventory and location. Race, stats, skills and anything about who the character is never reach the scene or GM prompts. Stats and skills are only used on the server, by `TalesForge.Turn.Rules.Mechanics`.
 - **Skills:** `Mechanics` has a hardcoded list of 17 skills, each tied to a stat (`@skill_stat`). The intent step offers only these. Merovingia has 38 skills, with different spelling ("Melee Combat" against `melee_combat`).
 - **Rules:** the Tin Valley and Crossroads packs (`priv/adventures/*/rules/`) are prose markdown fed to the GM. They have the point buy, races and the wealth budget table, but no structured data the code could build a form from.
 - **AI:** `TalesForge.LLM` does JSON-schema calls on `TIER1_MODEL` and `TIER2_MODEL`. Each call is recorded in `ai_calls` (`game_session_id` can be empty) and checked against the spending caps. Image generation is a stub (`lib/ex_tales_forge/images.ex`).
@@ -253,7 +253,7 @@ On Fredrik's instruction, the old game's written skill rules are ported, so a so
 - `skill_domains.md`
 - `modules/merovingia/game-system.json` (`variants`, `progression`)
 
-The rules live in `priv/characters/creation.json` (`skills`, `occupation`) and `TalesForge.Game.Mechanics`. [Decision 2026-10-07](decisions.md#2026-10-07-skill-rules-ported-from-the-old-game-signature-skills-up-to-7-growth-no-longer-stalls).
+The rules live in `priv/characters/creation.json` (`skills`, `occupation`) and `TalesForge.Turn.Rules.Mechanics`. [Decision 2026-10-07](decisions.md#2026-10-07-skill-rules-ported-from-the-old-game-signature-skills-up-to-7-growth-no-longer-stalls).
 
 | PR | Scope | Size | Base |
 |---|---|---|---|
@@ -310,7 +310,7 @@ The rules live in `priv/characters/creation.json` (`skills`, `occupation`) and `
 
 ### Growth rule replaced 2026-10-07: 1 LP = one improvement attempt
 
-The [Jev baseline](analysis-jev-baseline-2026-10-07.md#6-skill-growth-lp-from-playtest_runsgrowth-ex-tales-forge-66) found about 1.0 LP per run and **0 improvement attempts in 65 runs**: the #64 rule needed the tier's LP, a failure and a rest of an hour, and almost no run had all three. Fredrik replaced it ([decision](decisions.md#2026-10-07-skill-growth-spend-1-lp-for-one-improvement-attempt-supersedes-the-tiered-thresholds)). The code is in [ex-tales-forge #67](https://github.com/whyse-ab/ex-tales-forge/pull/67) (`TalesForge.Game.Progression`); it is open and waits for Fredrik's approval.
+The [Jev baseline](analysis-jev-baseline-2026-10-07.md#6-skill-growth-lp-from-playtest_runsgrowth-ex-tales-forge-66) found about 1.0 LP per run and **0 improvement attempts in 65 runs**: the #64 rule needed the tier's LP, a failure and a rest of an hour, and almost no run had all three. Fredrik replaced it ([decision](decisions.md#2026-10-07-skill-growth-spend-1-lp-for-one-improvement-attempt-supersedes-the-tiered-thresholds)). The code is in [ex-tales-forge #67](https://github.com/whyse-ab/ex-tales-forge/pull/67) (`TalesForge.Turn.Rules.Progression`); it is open and waits for Fredrik's approval.
 
 - **The rule:** 1 LP buys one attempt on the skill that earned it. Roll d20; if the result is **≥ the current level**, the skill gets +1. The chance is **(21 − L)/20**. More LP means more attempts. LP are earned per roll as before, including the stat bonus.
 - **When (chosen in #67):** at the **end of every turn**, every whole LP a skill holds is spent at once. Fractions wait for the next roll, and the dead learn nothing.
