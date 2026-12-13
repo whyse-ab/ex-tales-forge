@@ -12,10 +12,11 @@ defmodule TalesForge.Game.SceneProcessor do
   alias TalesForge.Characters
   alias TalesForge.Game.Context
   alias TalesForge.Game.Mechanics
-  alias TalesForge.Game.World
   alias TalesForge.PubSub.GameSession, as: SessionPubSub
   alias TalesForge.Repo
-  alias TalesForge.Schemas.{GameSession, Scene}
+  alias TalesForge.Schemas.GameSession
+  alias TalesForge.World.Crossroads
+  alias TalesForge.World.Schemas.Scene
 
   def needs_scene?(world_state) when is_map(world_state) do
     location_id = Map.get(world_state, "location_id")
@@ -98,7 +99,7 @@ defmodule TalesForge.Game.SceneProcessor do
            session_id: session.id
          ) do
       {:ok, %{location_name: location_name, narrative: narrative}} ->
-        image_url = World.scene_image_url(location_id)
+        image_url = Crossroads.scene_image_url(location_id)
 
         attrs = %{
           game_session_id: session.id,

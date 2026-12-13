@@ -11,7 +11,7 @@ defmodule TalesForge.Characters.Creation.Derive do
       #=> {:ok, %{"id" => "pc_senn", "stats" => ..., "skills" => ..., "ocean" => ..., ...}}
 
   `people` is a race id, `class` a class id and `origin` a past occupation id
-  of the adventure's rules (the same ids as `TalesForge.Game.WorldCanon`).
+  of the adventure's rules (the same ids as `TalesForge.World.Adventures.Canon`).
 
   * **Stats.** The class's leanings on the suggested base, then the GM's
     `TalesForge.Characters.Creation.Leanings` (`strong` / `weak`), kept within

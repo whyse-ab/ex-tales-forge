@@ -26,14 +26,14 @@ defmodule TalesForge.Game.Turn do
   stages after it pass the turn through.
 
   `cast` is the session's GM characters as the turn loaded them
-  (`TalesForge.Game.Cast`, from their rows); the board carries them on
+  (`TalesForge.Characters.Cast`, from their rows); the board carries them on
   through the turn (`board.cast`: a wound, a new minor foe, a gut reaction)
   to the store.
   """
 
   alias TalesForge.Characters
+  alias TalesForge.Characters.Cast
   alias TalesForge.Config
-  alias TalesForge.Game.Cast
   alias TalesForge.Game.HistoryStrip
   alias TalesForge.Game.Offer
   alias TalesForge.Game.Schemas.PlayerAction

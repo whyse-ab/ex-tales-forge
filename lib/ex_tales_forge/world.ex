@@ -24,7 +24,7 @@ defmodule TalesForge.World.Agent do
 
   The agent never touches the database. It starts from the pack definition
   plus the session's stored facts (`world_fact` session events) and mood
-  (the gut reaction on its character, `TalesForge.Game.Cast.reactions/1`), and `TalesForge.World.commit/3` adds facts
+  (the gut reaction on its character, `TalesForge.Characters.Cast.reactions/1`), and `TalesForge.World.commit/3` adds facts
   only after they are persisted, so a restarted agent rehydrates the same state.
   """
   use GenServer, restart: :transient
@@ -164,10 +164,10 @@ defmodule TalesForge.World do
 
   alias TalesForge.Config
   alias TalesForge.Game.Schemas.SingleAction
-  alias TalesForge.Game.World, as: GameWorld
   alias TalesForge.Repo
   alias TalesForge.Schemas.SessionEvent
   alias TalesForge.World.{Agent, AgentSpec, Budget}
+  alias TalesForge.World.Crossroads, as: GameWorld
 
   alias TalesForge.World.{Fronts, Locations, Prices, Scenes}
 
@@ -243,7 +243,7 @@ defmodule TalesForge.World do
   # The place files are the one source of the tree (board card 7aba0394):
   # `parent` comes from the pack, the facts from world_agents.json.
   defp pack_parents(adventure_id) do
-    TalesForge.Game.Pack.parents(adventure_id)
+    TalesForge.World.Pack.parents(adventure_id)
   rescue
     ArgumentError -> %{}
   end
@@ -303,7 +303,7 @@ defmodule TalesForge.World do
       session_id: session_id,
       defs: definitions(world["adventure_id"]),
       stored: stored_facts(session_id),
-      moods: session_id |> TalesForge.Characters.cast() |> TalesForge.Game.Cast.reactions(),
+      moods: session_id |> TalesForge.Characters.cast() |> TalesForge.Characters.Cast.reactions(),
       names: if(List.wrap(world["present_npcs"]) == [], do: %{}, else: person_names(session_id)),
       world: world
     }
@@ -697,6 +697,6 @@ defmodule TalesForge.World do
   # Scenes
 
   @doc "The session's opening scene, or nil (`TalesForge.World.Scenes.opening/1`)."
-  @spec opening_scene(String.t()) :: TalesForge.Schemas.Scene.t() | nil
+  @spec opening_scene(String.t()) :: TalesForge.World.Schemas.Scene.t() | nil
   defdelegate opening_scene(session_id), to: Scenes, as: :opening
 end

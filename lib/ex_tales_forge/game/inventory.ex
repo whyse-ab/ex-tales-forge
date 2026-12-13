@@ -36,19 +36,19 @@ defmodule TalesForge.Game.Inventory do
           }
   end
 
-  import TalesForge.Game.Goods, only: [find_item_index: 2, int_field: 3]
+  import TalesForge.Items.Goods, only: [find_item_index: 2, int_field: 3]
 
   alias TalesForge.Characters.GameCharacter
   alias TalesForge.Game.AskingPrice
   alias TalesForge.Game.Bundle
-  alias TalesForge.Game.Goods
-  alias TalesForge.Game.ItemWords
   alias TalesForge.Game.NamedPrice
   alias TalesForge.Game.Offer
   alias TalesForge.Game.QuotedOrder
   alias TalesForge.Game.Schemas.SingleAction
   alias TalesForge.Game.Trade
-  alias TalesForge.Game.World
+  alias TalesForge.Items.Goods
+  alias TalesForge.Items.Goods.Words
+  alias TalesForge.World.Crossroads
 
   @verbs %{drop: "Drop", pickup: "Pickup"}
 
@@ -458,7 +458,7 @@ defmodule TalesForge.Game.Inventory do
     }
   end
 
-  defdelegate resolve_item_id(hint, items), to: ItemWords
+  defdelegate resolve_item_id(hint, items), to: Words
 
   @doc """
   The sale of a carried item, as a purchase takes its item and price from
@@ -672,13 +672,13 @@ defmodule TalesForge.Game.Inventory do
 
   defp ground_items_for(world_state, location_id) do
     world_state
-    |> World.runtime_location(location_id)
+    |> Crossroads.runtime_location(location_id)
     |> Map.get("ground_items", [])
     |> normalize_items()
   end
 
   defp put_ground_items(world_state, location_id, ground_items) do
-    location = World.runtime_location(world_state, location_id)
+    location = Crossroads.runtime_location(world_state, location_id)
     updated = Map.put(location, "ground_items", ground_items)
     put_in(world_state, ["locations", location_id], updated)
   end

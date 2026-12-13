@@ -7,8 +7,8 @@ defmodule TalesForge.Characters.InitiativeTest do
   alias TalesForge.Characters.Rows
 
   alias TalesForge.Characters.{Agency, Initiative, Roster, Signals}
+  alias TalesForge.Characters.Cast.FirstMeeting
   alias TalesForge.Characters.Memory
-  alias TalesForge.Game.FirstMeeting
   alias TalesForge.Game.Turn.Intentions
   alias TalesForge.GameSessions
   alias TalesForge.Intention
@@ -264,6 +264,6 @@ defmodule TalesForge.Characters.InitiativeTest do
 
     marta = TalesForge.Characters.Store.cast(session.id)["marta_kellen"]
 
-    assert TalesForge.Game.Cast.details(marta)["concern_priority"] == 9
+    assert TalesForge.Characters.Cast.details(marta)["concern_priority"] == 9
   end
 end

@@ -8,7 +8,8 @@ defmodule TalesForge.Ops.Playtest.RunnerTest do
   alias TalesForge.AI.GMReasoning
   alias TalesForge.GameSessions
   alias TalesForge.Ops.Playtest.Runner
-  alias TalesForge.Schemas.{AICall, GameSession, Scene, SessionEvent, Turn}
+  alias TalesForge.Schemas.{AICall, GameSession, SessionEvent, Turn}
+  alias TalesForge.World.Schemas.Scene
 
   setup do
     Application.put_env(:ex_tales_forge, :playtest_runner_enabled, true)

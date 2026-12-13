@@ -11,9 +11,9 @@ defmodule TalesForge.Characters.Creation.Read.JevTest do
   alias TalesForge.Characters.Creation.Read.Jev.Writes
   alias TalesForge.Characters.Creation.Read.PastCue
   alias TalesForge.CreationGmStub
-  alias TalesForge.Game.WorldCanon
   alias TalesForge.Repo
   alias TalesForge.Schemas.AICall
+  alias TalesForge.World.Adventures.Canon
 
   doctest ReadJev
   doctest Writes
@@ -23,7 +23,7 @@ defmodule TalesForge.Characters.Creation.Read.JevTest do
   setup do
     endpoints = Application.get_env(:jev, :endpoints)
     on_exit(fn -> Application.put_env(:jev, :endpoints, endpoints) end)
-    %{canon: WorldCanon.load("tin_valley")}
+    %{canon: Canon.load("tin_valley")}
   end
 
   defp with_key do

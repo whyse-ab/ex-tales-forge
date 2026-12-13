@@ -19,8 +19,9 @@ defmodule TalesForge.World.Locations.MoveTurnsTest do
   alias TalesForge.Game.{SceneProcessor, TurnProcessor}
   alias TalesForge.Game.Schemas.PlayerAction
   alias TalesForge.GameSessions
-  alias TalesForge.Schemas.{GameSession, Scene, SessionEvent}
+  alias TalesForge.Schemas.{GameSession, SessionEvent}
   alias TalesForge.World.Locations.{Grid, Pack, Position, Positions}
+  alias TalesForge.World.Schemas.Scene
 
   doctest TalesForge.World.Locations.Destination
   doctest TalesForge.World.Locations.NoMove

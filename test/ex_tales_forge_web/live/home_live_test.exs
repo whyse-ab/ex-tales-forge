@@ -92,7 +92,7 @@ defmodule TalesForgeWeb.HomeLiveTest do
   end
 
   test "every offered adventure has its map on the card" do
-    for adventure <- TalesForge.Game.Adventures.offered() do
+    for adventure <- TalesForge.World.Adventures.offered() do
       assert File.exists?("priv/static/images/adventures/#{adventure.id}.jpg")
     end
   end
@@ -219,7 +219,7 @@ defmodule TalesForgeWeb.HomeLiveTest do
         render_component(&TalesForgeWeb.HomeComponents.home_page/1,
           flash: %{},
           player: "tove",
-          adventures: TalesForge.Game.Adventures.offered(),
+          adventures: TalesForge.World.Adventures.offered(),
           tales: []
         )
 

@@ -15,11 +15,11 @@ defmodule TalesForge.Game.Turn.Intentions do
   """
 
   alias TalesForge.Characters
-  alias TalesForge.Game.Cast
+  alias TalesForge.Characters.Cast
   alias TalesForge.Intention
 
   @doc """
-  The cast (`TalesForge.Game.Cast`) with the `{:feel, mood}` Intentions as
+  The cast (`TalesForge.Characters.Cast`) with the `{:feel, mood}` Intentions as
   each character's gut reaction, `runtime["reaction"]`. A character that is
   not in the cast is left out.
 

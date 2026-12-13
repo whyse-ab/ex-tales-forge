@@ -13,7 +13,7 @@ defmodule TalesForge.Characters.Creation.Turn do
   """
 
   alias TalesForge.Characters.Creation.{Conversation, Declined, Draft, Parts, Read}
-  alias TalesForge.Game.WorldCanon
+  alias TalesForge.World.Adventures.Canon
 
   @doc "The draft with the player's `line` stored and its parts written, or the reason it was not."
   @spec said(Draft.t(), String.t()) :: {:ok, Draft.t()} | {:error, :empty}
@@ -21,7 +21,7 @@ defmodule TalesForge.Characters.Creation.Turn do
     talk = draft.conversation || Conversation.new(draft.adventure_id)
 
     with {:ok, talk} <- Conversation.player_says(talk, line) do
-      canon = WorldCanon.load(draft.adventure_id)
+      canon = Canon.load(draft.adventure_id)
       writes = Read.aliases(last_line(talk), canon)
       {:ok, write(%{draft | conversation: talk}, writes, :player)}
     end
@@ -30,7 +30,7 @@ defmodule TalesForge.Characters.Creation.Turn do
   @doc "The draft after the GM's answer to the last line. Options as `Conversation.reply/2`."
   @spec answer(Draft.t(), keyword()) :: Draft.t()
   def answer(draft, opts) do
-    canon = WorldCanon.load(draft.adventure_id)
+    canon = Canon.load(draft.adventure_id)
     talk = draft.conversation
     ask = %{line: last_line(talk), canon: canon, missing: Parts.missing_core(draft.parts)}
     draft = write(draft, Read.jev(ask, opts), :player)

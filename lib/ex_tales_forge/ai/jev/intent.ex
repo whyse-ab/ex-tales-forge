@@ -56,7 +56,8 @@ defmodule TalesForge.AI.Jev.Exchanges do
   import Ecto.Query
 
   alias TalesForge.Repo
-  alias TalesForge.Schemas.{Scene, Turn}
+  alias TalesForge.Schemas.Turn
+  alias TalesForge.World.Schemas.Scene
 
   @doc "The last `n` exchanges of the session, oldest first; none for n = 0 or no session."
   @spec load(String.t() | nil, non_neg_integer()) :: [TalesForge.AI.Jev.Window.exchange()]

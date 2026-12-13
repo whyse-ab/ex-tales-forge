@@ -4,7 +4,7 @@ defmodule TalesForge.World.Locations.Pack do
 
   A grid file is `world/grids/<scale>/<location_id>_z<z>.txt`, read through
   `world/legends/<scale>.json`. The location id ties it to the place tree
-  (`TalesForge.Game.Pack`); a pack with no `world/grids/` has no grids.
+  (`TalesForge.World.Pack`); a pack with no `world/grids/` has no grids.
   """
 
   alias TalesForge.World.Locations.Grid

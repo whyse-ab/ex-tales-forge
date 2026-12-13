@@ -124,7 +124,7 @@ defmodule TalesForgeWeb.CreationPartsTest do
       intent: [base_url: "https://api.typesafe.ai", api_key: "test-key", model: "jev-1.13.0"]
     )
 
-    canon = TalesForge.Game.WorldCanon.load("tin_valley")
+    canon = TalesForge.World.Adventures.Canon.load("tin_valley")
     laborer = :"c#{Enum.find_index(canon.origins, &(&1.id == "laborer"))}"
     Req.Test.stub(Jev.HTTP, &Jev.Test.respond(&1, origin: laborer, confidence: %{origin: 0.9}))
     CreationGmStub.install([CreationGmStub.say("And his name?")])

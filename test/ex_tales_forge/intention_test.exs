@@ -3,5 +3,5 @@ defmodule TalesForge.IntentionTest do
 
   doctest TalesForge.Intention
   doctest TalesForge.Game.Turn.Intentions
-  doctest TalesForge.Game.CharacterReactions
+  doctest TalesForge.Characters.Reactions
 end

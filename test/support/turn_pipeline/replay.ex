@@ -37,10 +37,10 @@ defmodule TalesForge.TurnPipeline.Replay do
   alias TalesForge.Game.Inventory
   alias TalesForge.Game.OutcomeRecord
   alias TalesForge.Game.TurnProcessor
-  alias TalesForge.Game.WorldClock
   alias TalesForge.GameSessions
   alias TalesForge.Repo
   alias TalesForge.Schemas.{GameSession, SessionEvent, Turn}
+  alias TalesForge.World.Clock
 
   import Ecto.Query
 
@@ -124,14 +124,14 @@ defmodule TalesForge.TurnPipeline.Replay do
       |> Map.put("location_id", location)
       |> put_skills(context["skills"])
 
-    tick = div(context["clock_minute"] || 0, WorldClock.minutes_per_tick())
+    tick = div(context["clock_minute"] || 0, Clock.minutes_per_tick())
 
     world =
       session.world_state
       |> Map.put("character", character)
       |> Map.put("location_id", location)
       |> Map.put("world_tick", tick)
-      |> Map.put("world_clock", WorldClock.format(tick))
+      |> Map.put("world_clock", Clock.format(tick))
 
     session =
       session
@@ -456,7 +456,10 @@ defmodule TalesForge.TurnPipeline.Replay do
     npcs = [%{id: npc_id, names: Enum.uniq([name, name |> String.split() |> hd()])}]
 
     lines =
-      for({^npc_id, line} <- TalesForge.Game.DialogueMemory.lines(turn.prose, npcs), do: line) ++
+      for(
+        {^npc_id, line} <- TalesForge.Characters.Memory.Dialogue.lines(turn.prose, npcs),
+        do: line
+      ) ++
         (get_in(turn.after, ["npc_memory", npc_id]) || [])
 
     for word <- words, line <- lines, contains?(line, word), do: "line has #{inspect(word)}"

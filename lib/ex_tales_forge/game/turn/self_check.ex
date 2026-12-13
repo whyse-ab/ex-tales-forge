@@ -12,7 +12,7 @@ defmodule TalesForge.Game.Turn.SelfCheck do
   (`hint/3`). With the flag off nothing here changes a turn.
   """
 
-  alias TalesForge.Game.Cast
+  alias TalesForge.Characters.Cast
   alias TalesForge.Game.Schemas.{HandlerResult, PlayerAction, SingleAction}
   alias TalesForge.Game.SelfCheck
   alias TalesForge.Game.StateFacts

@@ -5,14 +5,14 @@ defmodule TalesForge.World.Canon.Seed do
 
   This module is the only canon reader of the session review
   (`TalesForge.World.Canon`). It reads the places and NPCs of the pack through
-  `TalesForge.Game.Pack` and the typed facts of `world_agents.json` through
+  `TalesForge.World.Pack` and the typed facts of `world_agents.json` through
   `TalesForge.World.definitions/1`. A later seed format can replace this
   module and keep the struct.
   """
 
-  alias TalesForge.Game.Pack
-  alias TalesForge.Game.World, as: GameWorld
   alias TalesForge.World
+  alias TalesForge.World.Crossroads, as: GameWorld
+  alias TalesForge.World.Pack
 
   @typedoc "A place of the seed: its name and its sorted exits."
   @type place :: %{name: String.t() | nil, exits: [String.t()]}

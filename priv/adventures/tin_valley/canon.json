@@ -1,5 +1,5 @@
 {
-  "_doc": "Who a player may be in this adventure: the peoples, classes and past occupations (origins) the world allows. Ids are the labels in priv/characters/defaults.json (and this pack's character_defaults.json); a bad id fails TalesForge.Game.WorldCanon.load/1. Blurbs are player-facing, with no game numbers.",
+  "_doc": "Who a player may be in this adventure: the peoples, classes and past occupations (origins) the world allows. Ids are the labels in priv/characters/defaults.json (and this pack's character_defaults.json); a bad id fails TalesForge.World.Adventures.Canon.load/1. Blurbs are player-facing, with no game numbers.",
   "peoples": [
     {
       "id": "human",

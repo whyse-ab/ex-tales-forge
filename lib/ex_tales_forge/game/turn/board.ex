@@ -8,7 +8,7 @@ defmodule TalesForge.Game.Turn.Board do
   (`apply_mechanics/3`).
 
   `resolve/1` runs the step: PlayerAction → handler → server mechanics → inventory → clock+move →
-  events → WorldSim → Perception → vitality → banked LP spent on improvement
+  events → World.Sim → Perception → vitality → banked LP spent on improvement
   attempts on a long rest (`TalesForge.Game.Progression`) → premise check.
   The steps of `TalesForge.Game.TurnProcessor` call this module; it calls
   none of them.
@@ -45,11 +45,11 @@ defmodule TalesForge.Game.Turn.Board do
   alias TalesForge.Game.Train
   alias TalesForge.Game.TurnApply
   alias TalesForge.Game.WalkThenTrade
-  alias TalesForge.Game.World
-  alias TalesForge.Game.WorldClock
-  alias TalesForge.Game.WorldSim
   alias TalesForge.Schemas.GameSession
+  alias TalesForge.World.Clock
+  alias TalesForge.World.Crossroads
   alias TalesForge.World.Perception
+  alias TalesForge.World.Sim
 
   @enforce_keys [:session, :handler, :player_action, :mechanical]
   defstruct [:session, :character, :handler, :player_action, :mechanical, opts: []]
@@ -64,7 +64,7 @@ defmodule TalesForge.Game.Turn.Board do
         }
 
   @doc """
-  The board step: trade, catalogue, clock and move, events, WorldSim,
+  The board step: trade, catalogue, clock and move, events, World.Sim,
   perception, reflection and learning points, then the outcome record.
   """
   @spec resolve(t()) :: map()
@@ -227,7 +227,7 @@ defmodule TalesForge.Game.Turn.Board do
     fronts = TalesForge.World.sim_fronts(session_id)
     people = Characters.sim_people(session_id)
     events = Events.from_turn(%{turn | fronts: fronts, people: people})
-    {:ok, sim} = WorldSim.tick(%{fronts: fronts, people: people, events: events})
+    {:ok, sim} = Sim.tick(%{fronts: fronts, people: people, events: events})
     Arrivals.after_tick({events, sim}, people, turn.world_after)
   end
 
@@ -235,7 +235,7 @@ defmodule TalesForge.Game.Turn.Board do
     do: apply_training(world, board)
 
   defp apply_pause_or_train(world, %__MODULE__{handler: handler, opts: opts}),
-    do: {WorldClock.advance(world, ticks(world, handler, opts[:moved_from])), [], nil}
+    do: {Clock.advance(world, ticks(world, handler, opts[:moved_from])), [], nil}
 
   # Hierarchical locations (board card 7aba0394, PR 2): a move costs the walk
   # time from the place tree (TalesForge.Game.Travel), when the places have
@@ -328,7 +328,7 @@ defmodule TalesForge.Game.Turn.Board do
     world =
       world
       |> put_in(["character"], taught)
-      |> WorldClock.advance(ticks)
+      |> Clock.advance(ticks)
 
     {world, improvements, training}
   end
@@ -351,7 +351,7 @@ defmodule TalesForge.Game.Turn.Board do
 
   defp apply_location_presence(world_state, %GameSession{} = session) do
     location_id = get_in(world_state, ["character", "location_id"])
-    location = World.runtime_location(world_state, location_id)
+    location = Crossroads.runtime_location(world_state, location_id)
 
     world_state
     |> Map.put("location_id", location_id)
@@ -376,7 +376,7 @@ defmodule TalesForge.Game.Turn.Board do
   # Only to a place that exists (the intent step resolves names and routes;
   # this guards a stale or invented id).
   defp move_to(world_state, location_id) do
-    if World.runtime_location(world_state, location_id) != %{} do
+    if Crossroads.runtime_location(world_state, location_id) != %{} do
       put_in(world_state, ["character", "location_id"], location_id)
     else
       Logger.warning("move ignored: unknown location_id=#{inspect(location_id)}")

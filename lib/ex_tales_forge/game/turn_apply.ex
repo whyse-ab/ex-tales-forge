@@ -20,17 +20,17 @@ defmodule TalesForge.Game.TurnApply do
 
   The rules that tell a person's words from a place's take the scene as
   `{world, cast}`: the world state and the session's GM characters
-  (`TalesForge.Game.Cast`).
+  (`TalesForge.Characters.Cast`).
 
   The service prices come from `priv/rules/economy.md` ("Ale 2c", "Common
   meal 5c", "Private room 3s/night"). They are provisional values.
   """
 
-  alias TalesForge.Game.Cast
+  alias TalesForge.Characters.Cast
   alias TalesForge.Game.Rest
   alias TalesForge.Game.Schemas.{HandlerResult, PlayerAction}
-  alias TalesForge.Game.World
-  alias TalesForge.Game.WorldClock
+  alias TalesForge.World.Clock
+  alias TalesForge.World.Crossroads
 
   @copper_per %{"c" => 1, "copper" => 1, "s" => 10, "silver" => 10, "g" => 500, "gold" => 500}
   @numbers %{
@@ -200,7 +200,7 @@ defmodule TalesForge.Game.TurnApply do
   @doc """
   Adds the sleep of "I pay for a room and go to sleep" to the handler as
   `"sleep_ticks"`: until the next morning at a rest place
-  (`WorldClock.ticks_to_morning/1`), one hour elsewhere. A
+  (`Clock.ticks_to_morning/1`), one hour elsewhere. A
   rejected payment also gets one hour, because the character sleeps without
   a bed. Other actions do not change.
 
@@ -217,13 +217,13 @@ defmodule TalesForge.Game.TurnApply do
   @spec sleep_after_lodging(HandlerResult.t(), map(), String.t() | nil) :: HandlerResult.t()
   def sleep_after_lodging(%HandlerResult{} = handler, world, text) do
     if Rest.lodging_then_sleep?(text) do
-      now = world["world_tick"] || WorldClock.default_start_tick()
+      now = world["world_tick"] || Clock.default_start_tick()
 
       ticks =
         if Rest.rest_place?(world, world["location_id"]) and
              handler.state_hints["rejected"] != true,
-           do: WorldClock.ticks_to_morning(now),
-           else: WorldClock.ticks_per_hour()
+           do: Clock.ticks_to_morning(now),
+           else: Clock.ticks_per_hour()
 
       %{
         handler
@@ -239,8 +239,7 @@ defmodule TalesForge.Game.TurnApply do
   # of the sheet. Gentry's playtest session 11f60fb5 on 2026-10-13: the prose
   # said dawn and the clock said witching hour.
   defp wake_note(tick),
-    do:
-      " The character wakes at #{WorldClock.format(tick)}. Narrate this time of day, not another."
+    do: " The character wakes at #{Clock.format(tick)}. Narrate this time of day, not another."
 
   @doc """
   The sleep after a failed payment: one hour, with no paid bed. A handler
@@ -248,7 +247,7 @@ defmodule TalesForge.Game.TurnApply do
   """
   @spec unpaid_sleep(HandlerResult.t()) :: HandlerResult.t()
   def unpaid_sleep(%HandlerResult{state_hints: %{"sleep_ticks" => _} = hints} = handler) do
-    short = WorldClock.ticks_per_hour()
+    short = Clock.ticks_per_hour()
 
     %{
       handler
@@ -260,7 +259,7 @@ defmodule TalesForge.Game.TurnApply do
   def unpaid_sleep(handler), do: handler
 
   defp sleep_note(ticks) do
-    if ticks > WorldClock.ticks_per_hour(),
+    if ticks > Clock.ticks_per_hour(),
       do: "Then the character sleeps in the paid bed until the morning.",
       else: "The character has no paid bed. Narrate a short rest of about one hour."
   end
@@ -299,8 +298,8 @@ defmodule TalesForge.Game.TurnApply do
   defp names_target?(_text, _world, {_here, target}) when not is_binary(target), do: false
 
   defp names_target?(text, world, {here, target}) do
-    own = place_words(here, World.runtime_location(world, here))
-    other = place_words(target, World.runtime_location(world, target)) -- own
+    own = place_words(here, Crossroads.runtime_location(world, here))
+    other = place_words(target, Crossroads.runtime_location(world, target)) -- own
     overlap(words(text), other) > 0
   end
 
@@ -308,7 +307,8 @@ defmodule TalesForge.Game.TurnApply do
   # Pilgrim inn" in the inn). The character stays, and the GM narrates no
   # walk. Gentry's playtest session 141e1b85 on 2026-10-13.
   defp stay(world, here_id) do
-    name = World.runtime_location(world, here_id)["name"] || String.replace(here_id, "_", " ")
+    name =
+      Crossroads.runtime_location(world, here_id)["name"] || String.replace(here_id, "_", " ")
 
     %HandlerResult{
       handler: "narrate",
@@ -449,7 +449,7 @@ defmodule TalesForge.Game.TurnApply do
 
   @doc """
   QA 2026-10-14 08:57: "I wait until dusk" waits to the named time of day
-  (`TalesForge.Game.WorldClock.ticks_until/2`), not the default hour. The
+  (`TalesForge.World.Clock.ticks_until/2`), not the default hour. The
   wait handler gets those ticks and a note with the new clock.
 
       iex> h = %TalesForge.Game.Schemas.HandlerResult{handler: "wait", state_hints: %{"ticks" => 4}}
@@ -458,19 +458,19 @@ defmodule TalesForge.Game.TurnApply do
   """
   @spec wait_until(HandlerResult.t(), map(), String.t() | nil) :: HandlerResult.t()
   def wait_until(%HandlerResult{handler: "wait"} = handler, world, text) when is_binary(text) do
-    tick = Map.get(world, "world_tick", WorldClock.default_start_tick())
+    tick = Map.get(world, "world_tick", Clock.default_start_tick())
 
-    case WorldClock.ticks_until(text, tick) do
+    case Clock.ticks_until(text, tick) do
       nil ->
         handler
 
       ticks ->
-        ticks = WorldClock.clamp_wait(ticks)
+        ticks = Clock.clamp_wait(ticks)
 
         %{
           handler
           | notes:
-              "Wait #{ticks} ticks, until #{WorldClock.format(tick + ticks)}. Narrate that time of day.",
+              "Wait #{ticks} ticks, until #{Clock.format(tick + ticks)}. Narrate that time of day.",
             state_hints: Map.put(handler.state_hints || %{}, "ticks", ticks)
         }
     end

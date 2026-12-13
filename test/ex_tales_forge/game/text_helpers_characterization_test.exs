@@ -1,14 +1,15 @@
 defmodule TalesForge.Game.TextHelpersCharacterizationTest do
   @moduledoc """
-  Characterization of `Gestures.Forms.verb/1`, `DialogueMemory.lines/2` and
+  Characterization of `Gestures.Forms.verb/1`, `Dialogue.lines/2` and
   `Rest.rest_place?/2` before round 2 PR 10: exact outputs from main,
   except that "ee" verbs now keep the "ee" before -ing ("seeing", not the
   old "seing"). Pure, no LLM calls.
   """
   use ExUnit.Case, async: true
 
-  alias TalesForge.Game.{DialogueMemory, Rest}
+  alias TalesForge.Characters.Memory.Dialogue
   alias TalesForge.Game.Gestures.Forms
+  alias TalesForge.Game.Rest
 
   @verbs [
     {"beg", ["beg", "begs", "begging", "begged"]},
@@ -68,7 +69,7 @@ defmodule TalesForge.Game.TextHelpersCharacterizationTest do
 
   test "quoted lines and their speakers, in order" do
     for {prose, npcs, expected} <- @lines,
-        do: assert(DialogueMemory.lines(prose, npcs) == expected, inspect(prose))
+        do: assert(Dialogue.lines(prose, npcs) == expected, inspect(prose))
   end
 
   @world %{

@@ -2,9 +2,11 @@ defmodule TalesForge.Game.HierarchicalLocationsTest do
   @moduledoc "Hierarchical locations (board card 7aba0394): the place tree, movement and pack checks."
   use ExUnit.Case, async: true
 
-  alias TalesForge.Game.{Features, Movement, Pack}
+  alias TalesForge.Game.Movement
+  alias TalesForge.World.Features
+  alias TalesForge.World.Pack
 
-  doctest TalesForge.Game.Pack, only: [validate_tree!: 1]
+  doctest TalesForge.World.Pack, only: [validate_tree!: 1]
 
   @tree "hierarchical_locations"
 

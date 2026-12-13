@@ -2,11 +2,11 @@ defmodule TalesForge.Characters.Creation.Read.AliasesTest do
   use ExUnit.Case, async: true
 
   alias TalesForge.Characters.Creation.Read.Aliases
-  alias TalesForge.Game.WorldCanon
+  alias TalesForge.World.Adventures.Canon
 
   doctest Aliases
 
-  setup_all do: %{canon: WorldCanon.load("tin_valley")}
+  setup_all do: %{canon: Canon.load("tin_valley")}
 
   test "Fredrik's first line: the people, the class and the smith past, with the words that named them",
        %{canon: canon} do

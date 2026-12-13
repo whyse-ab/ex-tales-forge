@@ -11,15 +11,8 @@ defmodule TalesForgeWeb.AdminLive.PlaytestLiveTest do
   alias TalesForge.GameSessions
   alias TalesForge.Repo
 
-  alias TalesForge.Schemas.{
-    AICall,
-    GameSession,
-    PlaytestRun,
-    PlaytestScore,
-    Scene,
-    SessionEvent,
-    Turn
-  }
+  alias TalesForge.Schemas.{AICall, GameSession, PlaytestRun, PlaytestScore, SessionEvent, Turn}
+  alias TalesForge.World.Schemas.Scene
 
   setup %{conn: conn} do
     # Scoring here is the LLM rubric path: no TypeSafe key, whatever the shell exports.

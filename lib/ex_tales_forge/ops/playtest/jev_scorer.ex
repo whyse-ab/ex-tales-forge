@@ -481,8 +481,8 @@ defmodule TalesForge.Ops.Playtest.RunMeta do
   """
 
   alias TalesForge.Config
-  alias TalesForge.Game.Features
   alias TalesForge.Ops.Playtest.JevScorer
+  alias TalesForge.World.Features
 
   @doc """
   The git commit of the running release, or nil when unknown (local runs,
@@ -511,7 +511,7 @@ defmodule TalesForge.Ops.Playtest.RunMeta do
 
   - `npc_reactions`, `world_agents`: `"on"` / `"off"` (the env switches);
   - `inn_world`, `world_antagonist`: `"on"` / `"off"`, the session's world
-    features (`TalesForge.Game.Features`).
+    features (`TalesForge.World.Features`).
     Taken from the session, not the env, because they are fixed when the
     session is created;
   - `intent_jev`: the global Jev switch (`INTENT_JEV`), `"on"` / `"off"`;

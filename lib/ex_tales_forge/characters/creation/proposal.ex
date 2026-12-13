@@ -30,7 +30,7 @@ defmodule TalesForge.Characters.Creation.Proposal do
 
   alias TalesForge.Characters.Creation.Conversation.Prompt.Recent
   alias TalesForge.Characters.Creation.{Cues, Leanings}
-  alias TalesForge.Game.WorldCanon
+  alias TalesForge.World.Adventures.Canon
 
   @keys ~w(say name paragraph appearance personality) ++ Leanings.keys()
   @stray ~w(people class origin sex pronouns)
@@ -61,8 +61,8 @@ defmodule TalesForge.Characters.Creation.Proposal do
         }
 
   @doc "Checks a decoded GM reply against the canon."
-  @spec parse(term(), WorldCanon.t()) :: {:ok, t()} | {:error, reason()}
-  def parse(raw, %WorldCanon{}) when is_map(raw) do
+  @spec parse(term(), Canon.t()) :: {:ok, t()} | {:error, reason()}
+  def parse(raw, %Canon{}) when is_map(raw) do
     raw = drop_stray(raw)
 
     with :ok <- keys(raw),
@@ -73,7 +73,7 @@ defmodule TalesForge.Characters.Creation.Proposal do
     end
   end
 
-  def parse(_raw, %WorldCanon{}), do: {:error, :not_a_map}
+  def parse(_raw, %Canon{}), do: {:error, :not_a_map}
 
   @doc "A short, log-friendly name for a rejection reason."
   @spec reason_tag(term()) :: String.t()

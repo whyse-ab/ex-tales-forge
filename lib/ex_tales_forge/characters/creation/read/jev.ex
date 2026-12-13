@@ -21,7 +21,7 @@ defmodule TalesForge.Characters.Creation.Read.Jev do
 
   alias TalesForge.AI.Calls
   alias TalesForge.Characters.Creation.Read.Jev.Writes
-  alias TalesForge.Game.WorldCanon
+  alias TalesForge.World.Adventures.Canon
 
   @model "jev-1.13.0"
   @labels for i <- 0..31, do: :"c#{i}"
@@ -34,13 +34,13 @@ defmodule TalesForge.Characters.Creation.Read.Jev do
   }
 
   @typedoc "What to read: the player's `line`, the `canon` and the `missing` kinds."
-  @type ask :: %{line: String.t(), canon: WorldCanon.t(), missing: [String.t()]}
+  @type ask :: %{line: String.t(), canon: Canon.t(), missing: [String.t()]}
 
   @doc "The writes for the missing kinds that Jev reads in the line (`[]` when it cannot read)."
   @spec read(ask(), keyword()) :: [{String.t(), String.t(), String.t()}]
   def read(%{missing: []}, _opts), do: []
 
-  def read(%{canon: %WorldCanon{}} = ask, opts) do
+  def read(%{canon: %Canon{}} = ask, opts) do
     draft_id = opts[:draft_id]
 
     with :ok <- TalesForge.AI.Jev.check("creation_read draft=#{draft_id || "none"}"),
@@ -149,7 +149,7 @@ defmodule TalesForge.Characters.Creation.Read.Jev.Writes do
 
   alias TalesForge.Characters.Creation.Read.Aliases
   alias TalesForge.Characters.Creation.Read.PastCue
-  alias TalesForge.Game.WorldCanon
+  alias TalesForge.World.Adventures.Canon
 
   @min_confidence 0.7
   @labels for i <- 0..31, do: :"c#{i}"
@@ -157,9 +157,9 @@ defmodule TalesForge.Characters.Creation.Read.Jev.Writes do
 
   @doc "The kept writes for each asked kind in `reply`."
   @spec from_reply(map(), %{
-          entries: %{String.t() => [WorldCanon.Entry.t()]},
+          entries: %{String.t() => [Canon.Entry.t()]},
           line: String.t(),
-          canon: WorldCanon.t()
+          canon: Canon.t()
         }) :: [{String.t(), String.t(), String.t()}]
   def from_reply(reply, %{entries: entries, line: line, canon: canon}) do
     Enum.flat_map(entries, fn {kind, list} ->

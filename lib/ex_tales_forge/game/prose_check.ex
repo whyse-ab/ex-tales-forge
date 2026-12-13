@@ -28,7 +28,7 @@ defmodule TalesForge.Game.ProseCheck do
   Pure: no Repo, no LLM.
   """
 
-  alias TalesForge.Game.WorldClock
+  alias TalesForge.World.Clock
 
   @type mismatch :: %{
           kind: :coins | :paid | :item | :location | :clock | :wound,
@@ -207,7 +207,7 @@ defmodule TalesForge.Game.ProseCheck do
   defp clock(prose, record) do
     before = get_in(record, ["clock", "tick_before"]) || 0
     after_turn = get_in(record, ["clock", "tick_after"]) || before
-    minutes = (after_turn - before) * WorldClock.minutes_per_tick()
+    minutes = (after_turn - before) * Clock.minutes_per_tick()
 
     case Regex.run(@skip_re, prose) do
       [words] when minutes < @night_ticks -> [%{kind: :clock, detail: words}]

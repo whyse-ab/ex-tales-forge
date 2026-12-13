@@ -14,21 +14,21 @@ defmodule TalesForge.GameSessions do
   alias TalesForge.AI.Calls.{Steps, Tags}
   alias TalesForge.AI.Jev
   alias TalesForge.Config
-  alias TalesForge.Game.Adventures
   alias TalesForge.Game.Context
-  alias TalesForge.Game.Features
   alias TalesForge.Game.Intent
   alias TalesForge.Game.Mechanics
-  alias TalesForge.Game.Pack
   alias TalesForge.Game.SceneProcessor
   alias TalesForge.Game.Schemas.PlayerAction
   alias TalesForge.Game.Turn.Store
-  alias TalesForge.Game.World
   alias TalesForge.GameSessions.TurnRequest
   alias TalesForge.PubSub.GameSession, as: SessionPubSub
   alias TalesForge.Repo
   alias TalesForge.Schemas.GameSession
   alias TalesForge.Workers.{ProcessScene, ProcessTurn}
+  alias TalesForge.World.Adventures
+  alias TalesForge.World.Crossroads
+  alias TalesForge.World.Features
+  alias TalesForge.World.Pack
 
   def list_sessions do
     GameSession
@@ -142,7 +142,7 @@ defmodule TalesForge.GameSessions do
   defp materialize_world("tin_valley"),
     do: Pack.materialize("tin_valley", Features.for_new_session())
 
-  defp materialize_world(_adventure_id), do: World.default_world_state()
+  defp materialize_world(_adventure_id), do: Crossroads.default_world_state()
 
   def scene_status(session_id) do
     session_id

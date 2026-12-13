@@ -17,7 +17,7 @@ defmodule TalesForge.Characters.Creation.Conversation.Prompt do
   alias TalesForge.Characters.Creation.Conversation.{PageText, PartsNote}
   alias TalesForge.Characters.Creation.Conversation.Prompt.Recent
   alias TalesForge.Characters.Creation.{Leanings, Parts}
-  alias TalesForge.Game.Adventures
+  alias TalesForge.World.Adventures
 
   @doc "The system message for `canon`."
   @spec system(map()) :: String.t()

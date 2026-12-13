@@ -6,10 +6,10 @@ defmodule TalesForge.Characters.StoreTest do
 
   alias TalesForge.Characters.Memory
   alias TalesForge.Characters.Store
-  alias TalesForge.Game.Pack
   alias TalesForge.GameSessions
   alias TalesForge.Repo
   alias TalesForge.Schemas.{GameSession, SessionEvent}
+  alias TalesForge.World.Pack
 
   defp create(attrs) do
     {:ok, session} = GameSessions.create_session(Map.merge(%{name: "Characters"}, attrs))

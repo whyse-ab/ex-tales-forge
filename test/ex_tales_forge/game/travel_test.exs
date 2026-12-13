@@ -2,13 +2,14 @@ defmodule TalesForge.Game.TravelTest do
   @moduledoc "Travel time from the place tree (board card 7aba0394, PR 2)."
   use TalesForge.DataCase, async: false
 
-  alias TalesForge.Game.{Pack, Travel}
+  alias TalesForge.Game.Travel
   alias TalesForge.GameSessions
   alias TalesForge.Repo
   alias TalesForge.Schemas.GameSession
+  alias TalesForge.World.Pack
 
   doctest TalesForge.Game.Travel
-  doctest TalesForge.Game.Pack, only: [validate_positions!: 1]
+  doctest TalesForge.World.Pack, only: [validate_positions!: 1]
 
   @tree ["inn_world", "hierarchical_locations"]
 

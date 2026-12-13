@@ -7,10 +7,11 @@ defmodule TalesForge.Game.Qa0857Test do
   use TalesForge.DataCase, async: false
 
   alias TalesForge.Characters.Defaults
-  alias TalesForge.Game.{Combat, PremiseCheck, TurnApply, WorldClock}
+  alias TalesForge.Game.{Combat, PremiseCheck, TurnApply}
   alias TalesForge.Game.Schemas.{HandlerResult, MechanicalResolution, PlayerAction, SingleAction}
   alias TalesForge.Game.Turn
   alias TalesForge.GameSessions
+  alias TalesForge.World.Clock
   alias TalesForgeWeb.PlayComponents
 
   @fixture "test/fixtures/qa/gentry_0857.json" |> File.read!() |> Jason.decode!()
@@ -166,7 +167,7 @@ defmodule TalesForge.Game.Qa0857Test do
 
       waited = TurnApply.wait_until(handler, world, text)
 
-      assert WorldClock.period(104 + waited.state_hints["ticks"]) == "dusk"
+      assert Clock.period(104 + waited.state_hints["ticks"]) == "dusk"
       assert waited.notes =~ "until Day 2 · dusk"
     end
 

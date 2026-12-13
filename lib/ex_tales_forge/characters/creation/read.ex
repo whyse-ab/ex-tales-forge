@@ -17,7 +17,7 @@ defmodule TalesForge.Characters.Creation.Read do
   alias TalesForge.Characters.Creation.Read.{Aliases, Jev}
 
   @doc "The writes the aliases find in `line`, and the sex the line says of the player (`Sex.Line.read/1`)."
-  @spec aliases(String.t(), TalesForge.Game.WorldCanon.t()) :: [Parts.write()]
+  @spec aliases(String.t(), TalesForge.World.Adventures.Canon.t()) :: [Parts.write()]
   def aliases(line, canon), do: Aliases.read(line, canon) ++ Sex.Line.read(line)
 
   @doc "The writes Jev reads in the ask's line for its `missing` kinds (`Read.Jev.read/2`)."

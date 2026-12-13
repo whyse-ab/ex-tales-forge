@@ -5,10 +5,10 @@ defmodule TalesForge.Game.Turn.Notice do
   (`TalesForge.Game.Notice`). Writes `notice` (`level` and `details`) and adds
   it to the outcome record, so the turn log shows it. With the flag off the
   stage passes the turn through. Each NPC profile gets the NPC's gut
-  reaction from the turn's cast (`TalesForge.Game.Cast.reactions/1`).
+  reaction from the turn's cast (`TalesForge.Characters.Cast.reactions/1`).
   """
 
-  alias TalesForge.Game.Cast
+  alias TalesForge.Characters.Cast
   alias TalesForge.Game.Notice
   alias TalesForge.Game.Turn
 

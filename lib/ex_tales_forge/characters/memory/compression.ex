@@ -32,9 +32,9 @@ defmodule TalesForge.Characters.Memory.Compression do
   alias TalesForge.Characters
   alias TalesForge.Characters.{Memory, Store}
   alias TalesForge.Characters.Memory
-  alias TalesForge.Game.WorldClock
   alias TalesForge.Repo
   alias TalesForge.Schemas.SessionEvent
+  alias TalesForge.World.Clock
 
   @model "jev-1.13.0"
   @dawn_slot 4
@@ -117,7 +117,7 @@ defmodule TalesForge.Characters.Memory.Compression do
   def dawn_between?(from, to) when to <= from, do: false
 
   def dawn_between?(from, to) do
-    day = WorldClock.ticks_per_day()
+    day = Clock.ticks_per_day()
     same_day = div(from, day) * day + @dawn_slot
     next_dawn = if same_day <= from, do: same_day + day, else: same_day
     next_dawn <= to
@@ -133,7 +133,7 @@ defmodule TalesForge.Characters.Memory.Compression do
   def due?(%Trigger{}, nil), do: false
 
   def due?(%Trigger{now: now}, since),
-    do: now - since >= WorldClock.ticks_per_day() and dawn_between?(since, now)
+    do: now - since >= Clock.ticks_per_day() and dawn_between?(since, now)
 
   @doc """
   After the turn commits: compresses every due character of the session in a

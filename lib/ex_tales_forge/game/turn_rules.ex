@@ -20,7 +20,7 @@ defmodule TalesForge.Game.TurnRules do
   """
 
   alias TalesForge.Game.Rest
-  alias TalesForge.Game.WorldClock
+  alias TalesForge.World.Clock
 
   # Existing clock costs: one tick for a plain action; wait and train use
   # their own ticks. Placeholders for the catalogue v2 actions (provisional).
@@ -48,7 +48,7 @@ defmodule TalesForge.Game.TurnRules do
   """
   @spec minutes(String.t()) :: non_neg_integer()
   def minutes(action),
-    do: Map.get(@placeholder_minutes, action, WorldClock.minutes_per_tick())
+    do: Map.get(@placeholder_minutes, action, Clock.minutes_per_tick())
 
   @doc """
   Keeps the first 3 actions. Returns the kept actions and a GM note, or nil

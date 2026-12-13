@@ -8,7 +8,7 @@ defmodule TalesForge.Characters.Creation.Conversation.Adapter do
 
   `request` is a map with `:adventure_id`, `:draft_id` (the id of the stored
   draft row, for tagging the LLM rows and for the spend cap; `nil` when the
-  player has no stored draft), `:canon` (`TalesForge.Game.WorldCanon`),
+  player has no stored draft), `:canon` (`TalesForge.World.Adventures.Canon`),
   `:turns` (`[{:gm | :player, text}]`, the player's text is data and never an
   instruction) and `:parts` (`TalesForge.Characters.Creation.Parts`). The reply is the decoded map that
   `TalesForge.Characters.Creation.Proposal.parse/2` checks.
@@ -45,7 +45,7 @@ defmodule TalesForge.Characters.Creation.Conversation do
   require Logger
 
   alias TalesForge.Characters.Creation.Proposal
-  alias TalesForge.Game.WorldCanon
+  alias TalesForge.World.Adventures.Canon
 
   @opening "Here begins a tale. Who will you be?"
   @apology "The thread slipped from my fingers. Say that once more, in your own words?"
@@ -94,7 +94,7 @@ defmodule TalesForge.Characters.Creation.Conversation do
   """
   @spec reply(t(), keyword()) :: {t(), Proposal.t() | nil}
   def reply(%__MODULE__{} = conversation, opts) do
-    canon = WorldCanon.load(conversation.adventure_id)
+    canon = Canon.load(conversation.adventure_id)
 
     request = %{
       adventure_id: conversation.adventure_id,
@@ -160,7 +160,7 @@ defmodule TalesForge.Characters.Creation.Conversation.LLMAdapter do
   which checks it; `Conversation` retries once and logs each rejection.
 
   The prompt (`Conversation.Prompt`) is `priv/prompts/creation_gm/system.txt`
-  plus the adventure's canon (`TalesForge.Game.WorldCanon`: ids, labels and
+  plus the adventure's canon (`TalesForge.World.Adventures.Canon`: ids, labels and
   blurbs, no numbers) as one system message, then only the last lines of the
   talk as separate `assistant` and `user` messages, one line each
   (`Conversation.Prompt.Recent`), then a table note (`user`) with the parts

@@ -10,7 +10,7 @@ defmodule TalesForge.Characters.Store do
   session is loaded.
 
   The GM's characters are the session's cast (`cast/1`,
-  `TalesForge.Game.Cast`; refactor step 10f PR 4): their wounds, vitality
+  `TalesForge.Characters.Cast`; refactor step 10f PR 4): their wounds, vitality
   and gut reaction live on their rows only, and a minor foe is a row of its
   own. A pack NPC's row is its only store (step 10f PR 5): `TalesForge.Characters.Roster`
   writes its place, mood, stock, runtime and memories onto
@@ -39,12 +39,13 @@ defmodule TalesForge.Characters.Store do
 
   alias TalesForge.Characters
   alias TalesForge.Characters.{Attrs, Levers, Person, Roster}
+  alias TalesForge.Characters.Cast
   alias TalesForge.Characters.GameCharacter
   alias TalesForge.Characters.Memory
-  alias TalesForge.Game.{Cast, Pack}
-  alias TalesForge.Game.WorldClock
   alias TalesForge.Repo
   alias TalesForge.Schemas.{GameSession, PlaytestRun}
+  alias TalesForge.World.Clock
+  alias TalesForge.World.Pack
 
   # Columns copied from the game state on every sync. Everything else is set
   # once, when the row is first written.
@@ -84,7 +85,7 @@ defmodule TalesForge.Characters.Store do
   The characters write, as a step of a Multi after its `:session` step: the
   rows from the session that step saved, whose in-memory world still holds
   the player character (`TalesForge.Schemas.WorldState`), and from `cast`,
-  the GM characters as the turn left them (`TalesForge.Game.Cast`). An
+  the GM characters as the turn left them (`TalesForge.Characters.Cast`). An
   NPC's row is read in the step, so the NPC updates before it (world sim,
   GM memories) stay; only its wounds, vitality and gut reaction
   are written. The admin world-state edit runs it after
@@ -123,7 +124,7 @@ defmodule TalesForge.Characters.Store do
   end
 
   @doc """
-  The session's cast (`TalesForge.Game.Cast`): every GM character from its
+  The session's cast (`TalesForge.Characters.Cast`): every GM character from its
   row (controller `gm`), a pack NPC as `TalesForge.Characters.Roster.cast_member/2` has
   it (name and role from its definition, mood `"neutral"` when unset, its
   current concern). A minor foe is a row of its own.
@@ -185,7 +186,7 @@ defmodule TalesForge.Characters.Store do
   # The player character and the other GM characters of the cast (the minor
   # foes) to upsert, and the pack NPCs, whose rows get their cast state.
   defp rows(%GameSession{} = session, cast, opts) do
-    tick = Map.get(session.world_state, "world_tick", WorldClock.default_start_tick())
+    tick = Map.get(session.world_state, "world_tick", Clock.default_start_tick())
     pc = player_character_attrs(session, opts, tick)
     npc_ids = session.id |> Characters.Rows.slugs() |> MapSet.new()
 

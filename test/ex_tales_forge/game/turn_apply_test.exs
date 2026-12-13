@@ -21,12 +21,12 @@ defmodule TalesForge.Game.TurnApplyTest do
   alias TalesForge.GameSessions
   alias TalesForge.Repo
 
-  alias TalesForge.Game.WorldClock
+  alias TalesForge.World.Clock
 
   import Ecto.Query
 
   doctest TalesForge.Game.TurnApply
-  doctest TalesForge.Game.WorldClock, only: [ticks_to_morning: 1]
+  doctest TalesForge.World.Clock, only: [ticks_to_morning: 1]
 
   @room_copper 30
 
@@ -136,7 +136,7 @@ defmodule TalesForge.Game.TurnApplyTest do
       assert copper(brenna_after.coins) == copper(brenna) + @room_copper
       refute Enum.any?(traders, &(&1.slug == "cobb"))
       assert purse(s.id, "cobb") == cobb
-      assert world["world_tick"] == tick + WorldClock.ticks_to_morning(tick)
+      assert world["world_tick"] == tick + Clock.ticks_to_morning(tick)
     end
 
     test "in the square: the payment is rejected and the clock moves 1 hour" do
@@ -282,7 +282,7 @@ defmodule TalesForge.Game.TurnApplyTest do
       assert copper(world["character"]["coins"]) ==
                copper(s.world_state["character"]["coins"]) - @room_copper
 
-      assert world["world_tick"] == tick + WorldClock.ticks_to_morning(tick)
+      assert world["world_tick"] == tick + Clock.ticks_to_morning(tick)
     end
   end
 
@@ -376,7 +376,7 @@ defmodule TalesForge.Game.TurnApplyTest do
       | world_state:
           s.world_state
           |> Map.put("world_tick", 41)
-          |> Map.put("world_clock", WorldClock.format(41))
+          |> Map.put("world_clock", Clock.format(41))
     }
 
     pay = %SingleAction{action_type: :spend, target: "marta_kellen", parameters: %{}}

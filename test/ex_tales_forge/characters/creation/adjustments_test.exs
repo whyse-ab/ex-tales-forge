@@ -4,7 +4,7 @@ defmodule TalesForge.Characters.Creation.AdjustmentsTest do
   alias TalesForge.Characters.Creation.{Adjustments, Derive}
   alias TalesForge.Characters.Creation.Adjustments.Net
   alias TalesForge.Characters.Creation.Derive.Leaned
-  alias TalesForge.Game.WorldCanon
+  alias TalesForge.World.Adventures.Canon
 
   defp picks(extra) do
     Map.merge(
@@ -201,7 +201,7 @@ defmodule TalesForge.Characters.Creation.AdjustmentsTest do
     end
 
     test "the limits always hold, however many raises, lowers and nudges the player makes" do
-      canon = WorldCanon.load("tin_valley")
+      canon = Canon.load("tin_valley")
       {olo, ohi} = Leaned.range()
 
       many =

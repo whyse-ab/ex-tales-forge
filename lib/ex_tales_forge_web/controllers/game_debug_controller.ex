@@ -1,6 +1,6 @@
 defmodule TalesForgeWeb.GameDebugController do
   @moduledoc """
-  The bots' read-only view of played games (`TalesForge.GameDebug`).
+  The bots' read-only view of played games (`TalesForge.Ops.Admin.Debug`).
 
   - `GET /internal/debug/sessions?character=<text>&limit=<n>`: games whose
     player character name contains the text (400 without it).
@@ -16,7 +16,7 @@ defmodule TalesForgeWeb.GameDebugController do
 
   use TalesForgeWeb, :controller
 
-  alias TalesForge.GameDebug
+  alias TalesForge.Ops.Admin.Debug
   alias TalesForgeWeb.PeerToken
 
   @doc "Finds games by character name."
@@ -25,7 +25,7 @@ defmodule TalesForgeWeb.GameDebugController do
     guarded(conn, fn conn ->
       case String.trim(to_string(params["character"])) do
         "" -> conn |> put_status(400) |> json(%{"error" => "character is required"})
-        text -> json(conn, GameDebug.find(text, params["limit"]))
+        text -> json(conn, Debug.find(text, params["limit"]))
       end
     end)
   end
@@ -34,7 +34,7 @@ defmodule TalesForgeWeb.GameDebugController do
   @spec show(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def show(conn, %{"id" => id} = params) do
     guarded(conn, fn conn ->
-      case GameDebug.show(id, params["limit"]) do
+      case Debug.show(id, params["limit"]) do
         {:ok, body} -> json(conn, body)
         :error -> conn |> put_status(404) |> json(%{"error" => "not found"})
       end
@@ -42,7 +42,7 @@ defmodule TalesForgeWeb.GameDebugController do
   end
 
   defp guarded(conn, respond) do
-    case GameDebug.token() do
+    case Debug.token() do
       nil ->
         PeerToken.not_found(conn)
 

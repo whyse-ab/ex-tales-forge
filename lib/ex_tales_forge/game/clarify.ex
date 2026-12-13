@@ -160,7 +160,7 @@ defmodule TalesForge.Game.Clarify do
 
   @doc """
   A person's patience with an unclear player, from data she already has
-  (her details in the intent context, `TalesForge.Game.Cast.details/1`):
+  (her details in the intent context, `TalesForge.Characters.Cast.details/1`):
 
       #{@agreeableness_weight} × agreeableness + #{@conscientiousness_weight} × conscientiousness
         + Maslow shift (physiological −4, safety −2, belonging 0, esteem +0.5, self-actualisation +1)

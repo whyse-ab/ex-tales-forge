@@ -25,8 +25,8 @@ defmodule TalesForge.Schemas.GameSession do
     field :owner, :string
 
     has_many :turns, TalesForge.Schemas.Turn
-    has_many :scenes, TalesForge.Schemas.Scene
-    has_many :front_instances, TalesForge.Schemas.FrontInstance
+    has_many :scenes, TalesForge.World.Schemas.Scene
+    has_many :front_instances, TalesForge.World.Schemas.FrontInstance
     has_many :session_events, TalesForge.Schemas.SessionEvent
     has_many :characters, TalesForge.Characters.Schemas.GameCharacter
 

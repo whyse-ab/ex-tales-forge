@@ -23,7 +23,7 @@ defmodule TalesForge.Game.Turn.Outcome do
   require Logger
 
   alias TalesForge.AI.Calls.{Steps, Tags}
-  alias TalesForge.Game.DialogueMemory
+  alias TalesForge.Characters.Memory.Dialogue
   alias TalesForge.Game.Gestures
   alias TalesForge.Game.OutcomeRecord
   alias TalesForge.Game.ProseCheck
@@ -126,12 +126,12 @@ defmodule TalesForge.Game.Turn.Outcome do
 
   defp npc_memory(turn, board, narrative) do
     if Turn.flag?(turn, :npc_dialogue_memory) do
-      npcs = DialogueMemory.present_npcs(turn.prompt.context.intent_context)
+      npcs = Dialogue.present_npcs(turn.prompt.context.intent_context)
 
       {memory, repeats} =
-        DialogueMemory.put(
+        Dialogue.put(
           board.world["npc_memory"] || %{},
-          DialogueMemory.lines(narrative, npcs)
+          Dialogue.lines(narrative, npcs)
         )
 
       if repeats != [],
@@ -144,7 +144,7 @@ defmodule TalesForge.Game.Turn.Outcome do
       world = Map.put(board.world, "npc_memory", memory)
 
       {%{board | world: world},
-       DialogueMemory.event(repeats, world["world_tick"] || 0, world["location_id"])}
+       Dialogue.event(repeats, world["world_tick"] || 0, world["location_id"])}
     else
       {board, nil}
     end

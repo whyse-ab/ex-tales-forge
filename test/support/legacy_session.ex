@@ -8,10 +8,10 @@ defmodule TalesForge.LegacySession do
   """
 
   alias TalesForge.Characters
-  alias TalesForge.Game.Pack
   alias TalesForge.GameSessions
   alias TalesForge.Repo
   alias TalesForge.Schemas.GameSession
+  alias TalesForge.World.Pack
 
   @doc "Creates and seeds a Tin Valley session with `features`."
   @spec create([String.t()]) :: GameSession.t()

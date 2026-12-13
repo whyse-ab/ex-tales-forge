@@ -214,7 +214,7 @@ defmodule TalesForge.Config do
 
   @doc """
   Turn pipeline step 4: NPC dialogue memory and the repetition guard
-  (`TalesForge.Game.DialogueMemory`). The premise check runs before the NPC
+  (`TalesForge.Characters.Memory.Dialogue`). The premise check runs before the NPC
   reactions, and the NPCs get its findings: NPC_DIALOGUE_MEMORY=on.
   Default off.
   """
@@ -224,7 +224,7 @@ defmodule TalesForge.Config do
 
   @doc """
   NPCs know a first meeting (board card 84e11f16): each present NPC in the GM
-  prompt is marked first meeting or has met (`TalesForge.Game.FirstMeeting`),
+  prompt is marked first meeting or has met (`TalesForge.Characters.Cast.FirstMeeting`),
   and the GM gets the first-meeting rule. Default on, in every app (founder
   approval 16 Oct, after the playtest pass). NPC_FIRST_MEETING=off turns it
   off.

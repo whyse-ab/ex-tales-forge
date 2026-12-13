@@ -74,7 +74,7 @@ defmodule TalesForge.Game.Bundle do
   What the traders (`TalesForge.Characters.GameCharacter`) list for sale: the stock of
   `npc_id`, or of all when it names none. A trader lists what its pack lists
   (`runtime["catalogue"]`) and what it has: an item sold out is gone from its
-  inventory (`TalesForge.Game.Goods.remove_item/3`), not at 0.
+  inventory (`TalesForge.Items.Goods.remove_item/3`), not at 0.
   """
   @spec listed(%{String.t() => struct()}, String.t()) :: [map()]
   def listed(traders, npc_id) do

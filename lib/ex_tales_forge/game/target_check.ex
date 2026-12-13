@@ -20,15 +20,15 @@ defmodule TalesForge.Game.TargetCheck do
   comes from the action or from the verb in the text, so the intent
   classifier and the fallback reading get the same result.
 
-  The people are the session's GM characters (`TalesForge.Game.Cast`), so
+  The people are the session's GM characters (`TalesForge.Characters.Cast`), so
   the check takes the scene as `{world, cast}`.
   """
 
+  alias TalesForge.Characters.Cast
   alias TalesForge.Characters.GameCharacter
-  alias TalesForge.Game.Cast
   alias TalesForge.Game.Mechanics
   alias TalesForge.Game.Schemas.SingleAction
-  alias TalesForge.Game.World
+  alias TalesForge.World.Crossroads
 
   @person_actions ~w(speak combat give trade buy sell train spend)a
   @social_skills ~w(persuasion deception intimidation)
@@ -133,6 +133,9 @@ defmodule TalesForge.Game.TargetCheck do
 
   defp place(world, npc) do
     id = npc.location_id
-    if is_binary(id), do: World.runtime_location(world, id)["name"] || id, else: "another place"
+
+    if is_binary(id),
+      do: Crossroads.runtime_location(world, id)["name"] || id,
+      else: "another place"
   end
 end

@@ -2,7 +2,7 @@ defmodule TalesForge.Game.EconomyTest do
   use ExUnit.Case, async: true
 
   alias TalesForge.Game.Economy
-  alias TalesForge.Game.Pack
+  alias TalesForge.World.Pack
 
   doctest TalesForge.Game.Economy
 

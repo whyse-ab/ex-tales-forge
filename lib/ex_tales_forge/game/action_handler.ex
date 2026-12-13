@@ -12,7 +12,7 @@ defmodule TalesForge.Game.ActionHandler do
   alias TalesForge.Game.Catalogue
   alias TalesForge.Game.Mechanics
   alias TalesForge.Game.Schemas.{HandlerResult, PlayerAction}
-  alias TalesForge.Game.WorldClock
+  alias TalesForge.World.Clock
 
   @stub_actions ~w(use_item)a
   @inventory_actions ~w(pickup drop buy sell trade spend)a
@@ -158,11 +158,11 @@ defmodule TalesForge.Game.ActionHandler do
 
   # TURN_APPLY_OUTCOMES=on: a room payment that also plays the sleep
   # (TalesForge.Game.TurnApply.sleep_after_lodging/3).
-  def tick_delta(%{state_hints: %{"sleep_ticks" => ticks}}), do: WorldClock.clamp_wait(ticks)
+  def tick_delta(%{state_hints: %{"sleep_ticks" => ticks}}), do: Clock.clamp_wait(ticks)
 
   def tick_delta(%{handler: handler, state_hints: %{"ticks" => ticks}})
       when handler in ["wait", "train", "work"] do
-    WorldClock.clamp_wait(ticks)
+    Clock.clamp_wait(ticks)
   end
 
   # A rejected action (a premise check or an outcome record) costs no game time (turn
@@ -175,8 +175,8 @@ defmodule TalesForge.Game.ActionHandler do
   def tick_delta(_), do: 1
 
   defp wait_ticks(%PlayerAction{action: %{parameters: %{"ticks" => ticks}}}),
-    do: WorldClock.clamp_wait(ticks)
+    do: Clock.clamp_wait(ticks)
 
   defp wait_ticks(%PlayerAction{} = player_action),
-    do: WorldClock.parse_duration(player_action.overall_intent || "")
+    do: Clock.parse_duration(player_action.overall_intent || "")
 end

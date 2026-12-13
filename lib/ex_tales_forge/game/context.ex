@@ -11,7 +11,7 @@ defmodule TalesForge.Game.Context do
     and `:price_lines` before `TalesForge.AI.Prompt.Assemble` turns it into
     messages.
 
-  The people come from the session's cast (`TalesForge.Game.Cast`): pass
+  The people come from the session's cast (`TalesForge.Characters.Cast`): pass
   the turn's cast, or the functions load it (`TalesForge.Characters.cast/1`).
   """
 
@@ -19,16 +19,17 @@ defmodule TalesForge.Game.Context do
   # Rules come from AI.Prompt.Files (which may be pack-aware), but state is Ecto.
 
   alias TalesForge.Characters
+  alias TalesForge.Characters.Cast
   alias TalesForge.Game.Arrivals
-  alias TalesForge.Game.Cast
   alias TalesForge.Game.Gestures
   alias TalesForge.Game.Mechanics
   alias TalesForge.Game.Schemas.MechanicalResolution
   alias TalesForge.Game.Turn.NarratedArrival
-  alias TalesForge.Game.World
   alias TalesForge.Repo
-  alias TalesForge.Schemas.{GameSession, Scene, Turn}
+  alias TalesForge.Schemas.{GameSession, Turn}
+  alias TalesForge.World.Crossroads
   alias TalesForge.World.Perception
+  alias TalesForge.World.Schemas.Scene
 
   @doc ~s(The session's adventure id; `"crossroads_ledger"` when the world state has none.)
   @spec adventure_id(map() | nil) :: String.t()
@@ -47,7 +48,7 @@ defmodule TalesForge.Game.Context do
     cast = cast || Characters.cast(session.id)
     world = session.world_state || %{}
     location_id = Map.get(world, "location_id", "weary_pilgrim")
-    location = World.runtime_location(world, location_id)
+    location = Crossroads.runtime_location(world, location_id)
     character = Map.get(world, "character", %{})
     exits = exits(world, location_id, location)
 
@@ -64,7 +65,7 @@ defmodule TalesForge.Game.Context do
       "recent_turns" => recent_turns(session.id),
       "valid_skills" => valid_skills(),
       # For movement (not printed in the prompt): every place.
-      "places" => Map.get(world, "locations") || World.locations()
+      "places" => Map.get(world, "locations") || Crossroads.locations()
     })
     |> put_features(world)
     |> put_offer(world)
@@ -501,7 +502,7 @@ defmodule TalesForge.Game.Context do
     Enum.into(exits, %{}, fn exit_id ->
       name =
         world
-        |> World.runtime_location(exit_id)
+        |> Crossroads.runtime_location(exit_id)
         |> Map.get("name")
         |> Kernel.||(place_name(exit_id))
 
@@ -512,7 +513,7 @@ defmodule TalesForge.Game.Context do
   # A session with no cast (an old session with no NPCs) falls back
   # to the default NPCs of the world.
   defp npc_details(npc_ids, cast) when cast == %{},
-    do: Map.new(npc_ids, &{&1, Map.get(World.npcs(), &1, %{})})
+    do: Map.new(npc_ids, &{&1, Map.get(Crossroads.npcs(), &1, %{})})
 
   defp npc_details(npc_ids, cast) do
     Map.new(npc_ids, fn npc_id ->

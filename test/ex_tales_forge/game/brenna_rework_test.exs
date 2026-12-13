@@ -8,8 +8,8 @@ defmodule TalesForge.Game.BrennaReworkTest do
 
   alias TalesForge.AI.Prompt.Files
   alias TalesForge.Characters.Roster
-  alias TalesForge.Game.Pack
   alias TalesForge.GameSessions
+  alias TalesForge.World.Pack
 
   defp brenna do
     "tin_valley" |> Pack.load() |> Map.fetch!(:npcs) |> Enum.find(&(&1["id"] == "innkeep"))

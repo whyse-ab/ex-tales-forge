@@ -139,7 +139,11 @@ defmodule TalesForge.Characters.Creation.ConversationTest do
         |> say!("Hi")
         |> say!("An elf, a scholar. Call me Sela.")
 
-      request = %{turns: c.turns, canon: TalesForge.Game.WorldCanon.load("crossroads_ledger")}
+      request = %{
+        turns: c.turns,
+        canon: TalesForge.World.Adventures.Canon.load("crossroads_ledger")
+      }
+
       assert StubAdapter.propose(request) == StubAdapter.propose(request)
 
       assert {:ok, %{"name" => "Sela"} = reply} = StubAdapter.propose(request)
@@ -148,7 +152,7 @@ defmodule TalesForge.Characters.Creation.ConversationTest do
 
     test "the stub asks for a name instead of filling the parts without one" do
       c = Conversation.new("tin_valley") |> say!("Hi") |> say!("An elf, a scholar.")
-      request = %{turns: c.turns, canon: TalesForge.Game.WorldCanon.load("tin_valley")}
+      request = %{turns: c.turns, canon: TalesForge.World.Adventures.Canon.load("tin_valley")}
 
       assert {:ok, %{"say" => "What name shall I write" <> _} = reply} =
                StubAdapter.propose(request)

@@ -6,8 +6,9 @@ defmodule TalesForge.SceneProcessorTest do
   alias TalesForge.Game.SceneProcessor
   alias TalesForge.GameSessions
   alias TalesForge.Repo
-  alias TalesForge.Schemas.{Scene, Turn}
+  alias TalesForge.Schemas.Turn
   alias TalesForge.Workers.ProcessScene
+  alias TalesForge.World.Schemas.Scene
 
   test "create_session opens with a scene before player can act" do
     assert {:ok, session} = GameSessions.create_session(%{name: "Scene Test"})

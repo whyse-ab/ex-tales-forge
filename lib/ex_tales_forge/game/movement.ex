@@ -57,7 +57,7 @@ defmodule TalesForge.Game.Movement do
 
   @doc "True when the world (a world_state or a movement world) has hierarchical locations."
   @spec tree?(map() | nil) :: boolean()
-  def tree?(world), do: TalesForge.Game.Features.on?(world, "hierarchical_locations")
+  def tree?(world), do: TalesForge.World.Features.on?(world, "hierarchical_locations")
 
   @doc """
   The ids a character can go to from `id` in one step: the hand-written

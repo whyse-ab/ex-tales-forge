@@ -5,7 +5,7 @@ defmodule TalesForge.Game.GMOpeningPromptTest do
   alias TalesForge.Game.Context
   alias TalesForge.GameSessions
   alias TalesForge.Repo
-  alias TalesForge.Schemas.Scene
+  alias TalesForge.World.Schemas.Scene
 
   test "GM turn prompt includes the opening scene, clearly labelled" do
     {:ok, session} = GameSessions.create_session(%{name: "GM Opening Prompt"})

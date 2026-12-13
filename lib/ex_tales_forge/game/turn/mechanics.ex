@@ -8,7 +8,7 @@ defmodule TalesForge.Game.Turn.Mechanics do
   Writes `outcome`: `handler`, `mechanical`, `board`, `agents` and
   `price_lines`, and `combat` (the exchange). A blocked action is data: the handler is a `narrate` handler
   with `"rejected" => true` and the reason. The board carries the turn's
-  cast (`board.cast`, `TalesForge.Game.Cast`), with the fight booked on it.
+  cast (`board.cast`, `TalesForge.Characters.Cast`), with the fight booked on it.
   """
 
   require Logger
