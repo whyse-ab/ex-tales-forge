@@ -3,7 +3,6 @@ defmodule TalesForge.CharacterCreationSessionTest do
 
   alias TalesForge.Characters
   alias TalesForge.Characters.Creation, as: CC
-  alias TalesForge.Characters.Store
   alias TalesForge.Turn.Sessions
   alias TalesForge.Repo
   alias TalesForge.Turn.Schemas.GameSession
@@ -75,8 +74,6 @@ defmodule TalesForge.CharacterCreationSessionTest do
     ws = put_in(session.world_state, ["character", "skills", "stealth"], 4)
 
     session |> GameSession.changeset(%{world_state: ws}) |> save_session!()
-
-    assert Store.backfill().failed == []
 
     after_ = pc_row(session)
     assert after_.skills["stealth"] == 4

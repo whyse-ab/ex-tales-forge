@@ -101,10 +101,6 @@ defmodule TalesForge.Characters do
   @spec put_world_sheet(map() | nil, map() | nil) :: map() | nil
   defdelegate put_world_sheet(world, sheet), to: Store
 
-  @doc "Writes a row for each character that has none. Safe to run again."
-  @spec backfill() :: map()
-  defdelegate backfill(), to: Store
-
   # -- Reading rows ----------------------------------------------------------
 
   @doc """
