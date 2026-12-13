@@ -119,7 +119,8 @@
                  "lib/mix/tasks/code_heat.overhead.ex",
                  "lib/ex_tales_forge/ops/admin/admin.ex",
                  "lib/ex_tales_forge/ops.ex",
-                 "lib/ex_tales_forge/ops/playtest/playtest.ex"
+                 "lib/ex_tales_forge/ops/playtest/playtest.ex",
+                 "lib/ex_tales_forge/turn.ex"
                ],
                # Moved into world/ by issue 871 without specs yet (not backfilled
                # before the move): Fronts, Canon.Decision and the Position encoder.

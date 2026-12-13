@@ -21,8 +21,6 @@ defmodule TalesForge.Ops.Playtest.Runner do
   alias TalesForge.AI.Calls
   alias TalesForge.AI.LLM
   alias TalesForge.Config
-  alias TalesForge.Turn.Processor.Scene
-  alias TalesForge.Turn.Sessions
 
   alias TalesForge.Ops.Playtest.{
     Growth,
@@ -37,7 +35,6 @@ defmodule TalesForge.Ops.Playtest.Runner do
   alias TalesForge.Repo
   alias TalesForge.Schemas.PlaytestRun
   alias TalesForge.Turn.Schemas.Turn
-  alias TalesForge.Turn.Sessions.PubSub, as: SessionPubSub
 
   @supervisor TalesForge.Ops.Playtest.Supervisor
   @default_turn_limit 15
@@ -174,7 +171,7 @@ defmodule TalesForge.Ops.Playtest.Runner do
              controller_ref: persona.id
            }
            |> put_character(character)
-           |> Sessions.create_session(),
+           |> TalesForge.Turn.create_session(),
          {:ok, run} <- insert_run(session, run_attrs(persona, module, opts)),
          play_opts = Keyword.put(opts, :character_description, description),
          {:ok, _pid} <-
@@ -235,7 +232,7 @@ defmodule TalesForge.Ops.Playtest.Runner do
   end
 
   defp play(run, persona, opts) do
-    SessionPubSub.subscribe(run.game_session_id)
+    TalesForge.Turn.subscribe(run.game_session_id)
 
     state = %{
       run: run,
@@ -267,7 +264,7 @@ defmodule TalesForge.Ops.Playtest.Runner do
   end
 
   defp ready_scene(state) do
-    session = Sessions.get_session!(state.run.game_session_id)
+    session = TalesForge.Turn.get_session!(state.run.game_session_id)
 
     cond do
       session.status == "dead" ->
@@ -276,7 +273,7 @@ defmodule TalesForge.Ops.Playtest.Runner do
       session.status == "completed" ->
         :ended
 
-      Scene.needs_scene?(session.world_state) ->
+      TalesForge.Turn.needs_scene?(session.world_state) ->
         timed(state, fn -> describe_scene(state, session) end)
 
       true ->
@@ -285,7 +282,7 @@ defmodule TalesForge.Ops.Playtest.Runner do
   end
 
   defp describe_scene(state, session) do
-    with {:ok, _} <- Sessions.ensure_scene(session), do: await_event(state, :scene)
+    with {:ok, _} <- TalesForge.Turn.ensure_scene(session), do: await_event(state, :scene)
   end
 
   defp play_turn(state) do
@@ -307,7 +304,9 @@ defmodule TalesForge.Ops.Playtest.Runner do
   defp submit(state, %Message{text: text, opts: opts, clarifications: clarifications} = message) do
     turns_before = turn_count(state)
 
-    case timed(state, fn -> Sessions.submit_message(state.run.game_session_id, text, opts) end) do
+    case timed(state, fn ->
+           TalesForge.Turn.submit_message(state.run.game_session_id, text, opts)
+         end) do
       {:ok, %{status: :processing}} ->
         state
         |> timed(fn -> await_event(state, {:turn, turns_before}) end)
@@ -462,13 +461,13 @@ defmodule TalesForge.Ops.Playtest.Runner do
     do: wait_for(state, %{wait | failures: wait.failures + 1})
 
   defp settled(state, :scene) do
-    session = Sessions.get_session!(state.run.game_session_id)
-    if not Scene.needs_scene?(session.world_state), do: :ok
+    session = TalesForge.Turn.get_session!(state.run.game_session_id)
+    if not TalesForge.Turn.needs_scene?(session.world_state), do: :ok
   end
 
   defp settled(state, {:turn, turns_before}) do
     if turn_count(state) > turns_before do
-      session = Sessions.get_session!(state.run.game_session_id)
+      session = TalesForge.Turn.get_session!(state.run.game_session_id)
       {:completed, %{session_status: session.status}}
     end
   end
@@ -564,7 +563,7 @@ defmodule TalesForge.Ops.Playtest.Growth do
   @moduledoc """
   How fast the character grew in a playtest run: per skill, the rolls, the
   Learning Points gained, the improvement attempts and the improvements made
-  (LP spent on attempts, `TalesForge.Turn.Rules.Progression`, and training; for the
+  (LP spent on attempts and training; for the
   baseline variant, rest rolls), from the session's turns. The runner stores it on the run's
   `growth` when the run ends, so the Jev baseline shows the growth pace.
   """
@@ -616,7 +615,7 @@ defmodule TalesForge.Ops.Playtest.Growth do
 
     totals =
       for key <- ~w(rolls lp_gained attempts improvements), into: %{} do
-        {key, skills |> Map.values() |> Enum.map(& &1[key]) |> Enum.sum() |> round_lp(key)}
+        {key, skills |> Map.values() |> Enum.sum_by(& &1[key]) |> round_lp(key)}
       end
 
     Map.put(totals, "skills", skills)
@@ -694,7 +693,7 @@ defmodule TalesForge.Ops.Playtest.PersonaCharacters do
   @doc """
   Creates `persona_id`'s character for `adventure_id` with
   `TalesForge.Characters.Creation` and returns it in the shape of a pack
-  character file, ready for `TalesForge.Turn.Sessions.create_session/1`.
+  character file, ready for `TalesForge.Turn.create_session/1`.
 
   `{:error, :no_pick}` if the persona has no pick; a pick the creation rules
   reject returns their error.
@@ -778,9 +777,7 @@ defmodule TalesForge.Ops.Playtest.PlayerView do
   """
 
   alias TalesForge.Repo
-  alias TalesForge.Turn.PlayPanel
-  alias TalesForge.Turn.Processor.Scene
-  alias TalesForge.Turn.Sessions
+  alias TalesForge.Turn
 
   @transcript_entries 12
 
@@ -789,7 +786,7 @@ defmodule TalesForge.Ops.Playtest.PlayerView do
   the open clarification card if there is one.
   """
   def render(session_id, clarification, {turn, turn_limit}) do
-    session = session_id |> Sessions.get_session!() |> Repo.preload([:turns, :scenes])
+    session = session_id |> Turn.get_session!() |> Repo.preload([:turns, :scenes])
     world = session.world_state || %{}
     character = Map.get(world, "character", %{})
     opening = TalesForge.World.opening_scene(session.id)
@@ -798,7 +795,7 @@ defmodule TalesForge.Ops.Playtest.PlayerView do
       opening(opening),
       "Turn #{turn} of #{turn_limit}.",
       "Where: #{Map.get(world, "location_name", "Unknown")} · Time: #{Map.get(world, "world_clock", "—")}",
-      "Character: #{Map.get(character, "name", "—")} · #{PlayPanel.quick_stats(character)}",
+      "Character: #{Map.get(character, "name", "—")} · #{Turn.quick_stats(character)}",
       "Inventory: #{inventory(character)}",
       "Here: #{npcs(world, TalesForge.Characters.cast(session.id))}",
       "Story since the opening (latest last):\n" <> transcript(session, opening),
@@ -825,17 +822,17 @@ defmodule TalesForge.Ops.Playtest.PlayerView do
   end
 
   defp npcs(world, cast) do
-    case PlayPanel.present_npcs(world, cast) do
+    case Turn.present_npcs(world, cast) do
       [] -> "nobody"
       npcs -> Enum.map_join(npcs, ", ", &"#{&1.name} (#{&1.role})")
     end
   end
 
   defp transcript(session, opening) do
-    opening_id = opening && Scene.build_entry(opening).id
+    opening_id = opening && Turn.scene_entry(opening).id
 
     session
-    |> Sessions.transcript()
+    |> Turn.transcript()
     |> Enum.reject(&(&1.id == opening_id))
     |> Enum.take(-@transcript_entries)
     |> case do

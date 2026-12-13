@@ -15,7 +15,6 @@ defmodule Mix.Tasks.E2e.Smoke do
   alias TalesForge.AI.LLM
   alias TalesForge.Repo
   alias TalesForge.Turn.Schemas.Turn
-  alias TalesForge.Turn.Sessions
   alias TalesForge.World.Schemas.Scene
 
   @shortdoc "Run live E2E smoke test (requires mix phx.server + XAI_API_KEY)"
@@ -52,7 +51,7 @@ defmodule Mix.Tasks.E2e.Smoke do
 
     Mix.shell().info("E2E smoke: starting tavern scenario (#{length(@scenario)} turns)")
 
-    {:ok, session} = Sessions.create_session(%{name: "E2E Smoke #{started_at}"})
+    {:ok, session} = TalesForge.Turn.create_session(%{name: "E2E Smoke #{started_at}"})
 
     case wait_for_opening_scene(session.id) do
       {:ok, scene, latency_ms} ->
@@ -208,7 +207,7 @@ defmodule Mix.Tasks.E2e.Smoke do
   end
 
   defp submit_with_clarification(session_id, action, opts \\ []) do
-    case Sessions.submit_message(session_id, action, opts) do
+    case TalesForge.Turn.submit_message(session_id, action, opts) do
       {:ok, %{status: :processing}} ->
         {:ok, :processing}
 
@@ -312,7 +311,7 @@ defmodule Mix.Tasks.E2e.Smoke do
   end
 
   defp evaluate_npc_expect(session_id, :tavern_present) do
-    session = Sessions.get_session!(session_id)
+    session = TalesForge.Turn.get_session!(session_id)
     present = Map.get(session.world_state, "present_npcs", [])
 
     issues =
@@ -342,7 +341,7 @@ defmodule Mix.Tasks.E2e.Smoke do
   end
 
   defp evaluate_npc_expect(session_id, :square_present) do
-    session = Sessions.get_session!(session_id)
+    session = TalesForge.Turn.get_session!(session_id)
     present = Map.get(session.world_state, "present_npcs", [])
     location = Map.get(session.world_state, "location_id")
 

@@ -57,7 +57,7 @@ defmodule TalesForge.Turn.Rules.Progression do
   Every roll is one entry in the turn's `mechanical_resolution["improvements"]`
   (`skill`, `roll`, `raw_skill`, `improved`, `lp_spent`, plus `lp_cleared` on
   the last roll of a skill and `bonus` for a trainer), which
-  the playtest runner (`TalesForge.Ops.Playtest`) counts per run.
+  the playtest runner counts per run.
   """
 
   alias TalesForge.Coerce
@@ -315,11 +315,11 @@ defmodule TalesForge.Turn.Rules.Progression do
   """
   @spec banked(character()) :: %{String.t() => pos_integer()}
   def banked(character) when is_map(character) do
-    character
-    |> Map.get("learning_points", %{})
-    |> Enum.map(fn {skill, lp} -> {skill, lp |> to_float() |> trunc()} end)
-    |> Enum.filter(fn {_skill, n} -> n > 0 end)
-    |> Map.new()
+    for {skill, lp} <- Map.get(character, "learning_points", %{}),
+        n = lp |> to_float() |> trunc(),
+        n > 0,
+        into: %{},
+        do: {skill, n}
   end
 
   @doc """

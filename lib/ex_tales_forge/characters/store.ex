@@ -24,10 +24,8 @@ defmodule TalesForge.Characters.Store do
       as the session.
     * `end_scene_multi/2` removes the rows that live for a scene
       (`lifetime: :scene`, a minor foe) when the turn ends their scene.
-    * `backfill/0` does the same for every existing session. Idempotent and
-      re-runnable.
 
-  All three build the rows the same way: insert missing rows, update the
+  Both build the rows the same way: insert missing rows, update the
   mirrored fields of existing ones (of an NPC's, only its cast state). Levers
   (OCEAN, Maslow, concerns), controller, owner, origin and definition are set
   when a row is first written and are not overwritten by later syncs.
@@ -43,7 +41,6 @@ defmodule TalesForge.Characters.Store do
   alias TalesForge.Characters.GameCharacter
   alias TalesForge.Characters.Memory
   alias TalesForge.Repo
-  alias TalesForge.Schemas.PlaytestRun
   alias TalesForge.Turn.Schemas.GameSession
   alias TalesForge.World.Clock
   alias TalesForge.World.Pack
@@ -268,47 +265,6 @@ defmodule TalesForge.Characters.Store do
     end
   end
 
-  @doc """
-  Writes or refreshes the characters of every existing session. Sessions that
-  ran under the persona runner get the player character as `bot` with the
-  persona as `controller_ref`. The player character comes from
-  `put_sheets/1`: a sheet still stored in `world_state` (a session not
-  saved since 10b-2) is copied to the row, else the row is written again as
-  it is. Idempotent and safe to re-run.
-
-  Returns `%{sessions: n, inserted: n, characters: n, memories: n, failed: [{session_id, reason}]}`.
-  """
-  @spec backfill() :: map()
-  def backfill do
-    before = Repo.aggregate(Characters.Schemas.GameCharacter, :count)
-    personas = Map.new(Repo.all(from r in PlaytestRun, select: {r.game_session_id, r.persona}))
-
-    failed =
-      GameSession
-      |> order_by([g], asc: g.inserted_at)
-      |> Repo.all()
-      |> put_sheets()
-      |> Enum.flat_map(fn session ->
-        case sync_session(session, backfill_opts(personas[session.id])) do
-          :ok -> []
-          {:error, reason} -> [{session.id, reason}]
-        end
-      end)
-
-    total = Repo.aggregate(Characters.Schemas.GameCharacter, :count)
-
-    %{
-      sessions: Repo.aggregate(GameSession, :count),
-      inserted: total - before,
-      characters: total,
-      memories: Repo.aggregate(Memory.Entry, :count),
-      failed: failed
-    }
-  end
-
-  defp backfill_opts(nil), do: %{}
-  defp backfill_opts(persona), do: %{controller: "bot", controller_ref: persona}
-
   defp upsert_or_rollback!(attrs, session_id) do
     changeset =
       Characters.Schemas.GameCharacter.changeset(
@@ -330,8 +286,8 @@ defmodule TalesForge.Characters.Store do
   sheet the turn and every page read: `GameCharacter.to_sheet/1` of the
   character's row. A sheet still stored in the column (a session not saved
   since 10b-2) comes first, as it did before; the next turn writes it to
-  the row and saves the session without it (`backfill/0` copies it for
-  every session). A session with neither is returned as it is.
+  the row and saves the session without it. A session with neither is
+  returned as it is.
   """
   @spec put_sheet(GameSession.t()) :: GameSession.t()
   def put_sheet(%GameSession{} = session), do: hd(put_sheets([session]))

@@ -2,6 +2,7 @@
 
 - **Date:** 2026-12-12, agreed by Fredrik
 - **Status:** accepted
+- **Turn done:** 2026-12-13, in five parts: #881, #882, #883, #884, #885. `TalesForge.Turn` is the public module.
 - **Builds on:** [0011, Core objects](0011-core-objects.md)
 
 ## Context

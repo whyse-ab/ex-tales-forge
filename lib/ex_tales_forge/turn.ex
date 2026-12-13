@@ -1,0 +1,170 @@
+defmodule TalesForge.Turn do
+  @moduledoc """
+  The public module of the Turn area (decision 0012). Other areas call this
+  module, not the Turn internals. Each function delegates at run time to the
+  internal module that does the work. The functions are grouped by what
+  callers need: sessions, the play page, rules, records and the intent read
+  for the eval.
+
+  Files inside `lib/ex_tales_forge/turn/` and `lib/ex_tales_forge/workers/`
+  call their siblings, never this module. A call from inside the area to
+  this module closes a cycle in the file graph.
+
+  The turn engine calls AI, Characters and World, so a file in those areas
+  that calls this module also closes a cycle. These files still call Turn
+  internals directly until the area edges change (see the Turn issues
+  #881 to #885).
+
+  Types: the data that callers get back or pattern-match on.
+
+    * `TalesForge.Turn.Schemas.GameSession`, `TalesForge.Turn.Schemas.Turn`,
+      `TalesForge.Turn.Schemas.TurnRecord` and
+      `TalesForge.Turn.Schemas.SessionEvent`: the Ecto schemas of a session,
+      its turns, its turn records and its events.
+    * `TalesForge.Turn.Structs.SingleAction`,
+      `TalesForge.Turn.Structs.PlayerAction`,
+      `TalesForge.Turn.Structs.IntentExtraction`,
+      `TalesForge.Turn.Structs.HandlerResult` and
+      `TalesForge.Turn.Structs.GMStructuredResponse`: the typed shapes of the
+      intent read, the action and the GM reply.
+    * `TalesForge.Turn.Intent.Clarify.Input`: the input of the clarify step.
+    * `TalesForge.Turn.Intent.Calibration.t()`: the confidence map of
+      `calibrate/2`.
+    * `TalesForge.Turn.Checks.SelfCheck.ask()`: one ask of the self-check.
+
+  """
+
+  alias TalesForge.Turn.Checks.SelfCheck
+  alias TalesForge.Turn.Intent
+  alias TalesForge.Turn.Intent.Bands
+  alias TalesForge.Turn.Intent.Calibration
+  alias TalesForge.Turn.Intent.Clarification
+  alias TalesForge.Turn.OutcomeRecord
+  alias TalesForge.Turn.PlayPanel
+  alias TalesForge.Turn.Processor.Scene
+  alias TalesForge.Turn.Records
+  alias TalesForge.Turn.Rules.Mechanics
+  alias TalesForge.Turn.Rules.RollLine
+  alias TalesForge.Turn.Schemas.GameSession
+  alias TalesForge.Turn.Schemas.TurnRecord
+  alias TalesForge.Turn.Sessions
+  alias TalesForge.Turn.Structs.IntentExtraction
+
+  # Sessions
+
+  @doc "Creates a session with its world and player character (`TalesForge.Turn.Sessions.create_session/1`)."
+  @spec create_session(map()) :: {:ok, GameSession.t()} | {:error, term()}
+  defdelegate create_session(attrs \\ %{}), to: Sessions
+
+  @doc "The session with its player character (`TalesForge.Turn.Sessions.get_session!/1`)."
+  @spec get_session!(Ecto.UUID.t()) :: GameSession.t()
+  defdelegate get_session!(id), to: Sessions
+
+  @doc "Sends the player's words to the next turn (`TalesForge.Turn.Sessions.submit_message/3`)."
+  @spec submit_message(String.t(), String.t(), keyword()) :: {:ok, map()} | {:error, term()}
+  defdelegate submit_message(session_id, text, opts \\ []), to: Sessions
+
+  @doc "The story so far of a session (`TalesForge.Turn.Sessions.transcript/1`)."
+  @spec transcript(GameSession.t()) :: [map()]
+  defdelegate transcript(session), to: Sessions
+
+  @doc "The story entry of a turn's GM narrative (`TalesForge.Turn.Sessions.gm_entry/1`)."
+  @spec gm_entry(TalesForge.Turn.Schemas.Turn.t()) :: map()
+  defdelegate gm_entry(turn), to: Sessions
+
+  @doc "The clarification question that waits for an answer (`TalesForge.Turn.Sessions.pending_clarification/1`)."
+  @spec pending_clarification(map() | nil) :: map() | nil
+  defdelegate pending_clarification(world_state), to: Sessions
+
+  @doc "Starts the scene job when the place has no scene yet (`TalesForge.Turn.Sessions.ensure_scene/1`)."
+  @spec ensure_scene(GameSession.t() | String.t()) :: {:ok, term()} | {:error, term()}
+  defdelegate ensure_scene(session), to: Sessions
+
+  @doc "The scene state of a session (`TalesForge.Turn.Sessions.scene_status/1`)."
+  @spec scene_status(String.t()) :: map()
+  defdelegate scene_status(session_id), to: Sessions
+
+  @doc "True when the place of the world needs a scene (`TalesForge.Turn.Processor.Scene.needs_scene?/1`)."
+  @spec needs_scene?(map() | nil) :: boolean()
+  defdelegate needs_scene?(world_state), to: Scene
+
+  @doc "The story entry of a scene (`TalesForge.Turn.Processor.Scene.build_entry/1`)."
+  @spec scene_entry(struct()) :: map()
+  defdelegate scene_entry(scene), to: Scene, as: :build_entry
+
+  @doc "Subscribes the caller to the session's events (`TalesForge.Turn.Sessions.PubSub.subscribe/1`)."
+  @spec subscribe(String.t()) :: :ok | {:error, term()}
+  defdelegate subscribe(session_id), to: Sessions.PubSub
+
+  # The play page
+
+  @doc "The people of the Present panel (`TalesForge.Turn.PlayPanel.present_npcs/2`)."
+  @spec present_npcs(map(), map()) :: [map()]
+  defdelegate present_npcs(world_state, cast), to: PlayPanel
+
+  @doc "The wounds, vitality and coins line (`TalesForge.Turn.PlayPanel.quick_stats/1`)."
+  @spec quick_stats(map()) :: String.t()
+  defdelegate quick_stats(character), to: PlayPanel
+
+  @doc "The coins as gold, silver and copper (`TalesForge.Turn.PlayPanel.format_coins/1`)."
+  @spec format_coins(term()) :: String.t()
+  defdelegate format_coins(coins), to: PlayPanel
+
+  # Rules
+
+  @doc "The skill level with its modifiers (`TalesForge.Turn.Rules.Mechanics.effective_level/2`)."
+  @spec effective_level(map(), String.t()) :: non_neg_integer()
+  defdelegate effective_level(character, skill), to: Mechanics
+
+  @doc "The stat of each skill (`TalesForge.Turn.Rules.Mechanics.skill_stat_map/0`)."
+  @spec skill_stat_map() :: %{String.t() => String.t()}
+  defdelegate skill_stat_map, to: Mechanics
+
+  @doc "The roll line of a turn (`TalesForge.Turn.Rules.RollLine.text/1`)."
+  @spec roll_line(map() | nil) :: String.t() | nil
+  defdelegate roll_line(mechanical), to: RollLine, as: :text
+
+  # Records
+
+  @doc "The changeset of a session (`TalesForge.Turn.Schemas.GameSession.changeset/2`)."
+  @spec session_changeset(GameSession.t(), map()) :: Ecto.Changeset.t()
+  defdelegate session_changeset(session, attrs), to: GameSession, as: :changeset
+
+  @doc "The record of one turn (`TalesForge.Turn.Records.get/2`)."
+  @spec turn_record(Ecto.UUID.t(), pos_integer()) :: TurnRecord.t() | nil
+  defdelegate turn_record(session_id, turn_number), to: Records, as: :get
+
+  @doc "The outcome lines of a turn record (`TalesForge.Turn.OutcomeRecord.prompt_lines/1`)."
+  @spec outcome_lines(OutcomeRecord.t()) :: [String.t()]
+  defdelegate outcome_lines(record), to: OutcomeRecord, as: :prompt_lines
+
+  # The intent read, for the eval
+
+  @doc "The rule-based intent read (`TalesForge.Turn.Intent.heuristic_intent/2`)."
+  @spec heuristic_intent(String.t(), map()) :: IntentExtraction.t()
+  defdelegate heuristic_intent(raw_action, context), to: Intent
+
+  @doc "The clarify band options (`TalesForge.Turn.Intent.Bands.opts/2`)."
+  @spec band_opts(:v1 | :v2, keyword()) :: keyword(float())
+  defdelegate band_opts(version, overrides), to: Bands, as: :opts
+
+  @doc "The clarify band of a read (`TalesForge.Turn.Intent.Clarification.band/2`)."
+  @spec band(map(), keyword()) :: Clarification.decision()
+  defdelegate band(reading, opts), to: Clarification
+
+  @doc "The action class of an action (`TalesForge.Turn.Intent.Clarification.class/1`)."
+  @spec action_class(atom()) :: atom()
+  defdelegate action_class(action), to: Clarification, as: :class
+
+  @doc "The calibrated confidence of a raw score (`TalesForge.Turn.Intent.Calibration.apply/2`)."
+  @spec calibrate(number() | nil, Calibration.t()) :: float() | nil
+  defdelegate calibrate(raw, map), to: Calibration, as: :apply
+
+  @doc "What the player asks to see in the self-check (`TalesForge.Turn.Checks.SelfCheck.asks/1`)."
+  @spec self_check_asks(String.t() | nil) :: [SelfCheck.ask()]
+  defdelegate self_check_asks(text), to: SelfCheck, as: :asks
+
+  @doc "The label of the self-check asks (`TalesForge.Turn.Checks.SelfCheck.label/1`)."
+  @spec self_check_label([SelfCheck.ask()]) :: String.t()
+  defdelegate self_check_label(asks), to: SelfCheck, as: :label
+end

@@ -9,7 +9,7 @@ defmodule TalesForgeWeb.PlayLive.BookmarkEvents do
   import Phoenix.Component, only: [assign: 3]
 
   alias TalesForge.Characters
-  alias TalesForge.Turn.Sessions
+  alias TalesForge.Turn
 
   @doc "The assigns of a page: the character and its bookmarks."
   @spec init(Ecto.UUID.t()) :: map()
@@ -67,5 +67,5 @@ defmodule TalesForgeWeb.PlayLive.BookmarkEvents do
 
   def jump(socket, _turn_id), do: socket
 
-  defp entry(turn, marked?), do: turn |> Sessions.gm_entry() |> Map.put(:marked, marked?)
+  defp entry(turn, marked?), do: turn |> Turn.gm_entry() |> Map.put(:marked, marked?)
 end

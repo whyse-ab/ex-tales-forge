@@ -11,7 +11,7 @@ defmodule TalesForge.Characters.Creation.Begin do
   Story part (`backstory`), the transcript and, when they are set, the Look
   (`appearance`), Carry (`personality`) and Sex parts go into the character
   map next to the sheet (docs/ui-suggestions/2026-12-03-character-creation,
-  "Data"). The session is made with `TalesForge.Turn.Sessions.create_session/1`
+  "Data"). The session is made with `TalesForge.Turn.create_session/1`
   and the stored draft that began it (only that row, by id, and only while it is
   the version the page saw) is deleted with it; the player's other drafts stay.
   """
@@ -89,15 +89,15 @@ defmodule TalesForge.Characters.Creation.Begin.Session do
   """
   alias TalesForge.Characters.Drafts
   alias TalesForge.Repo
-  alias TalesForge.Turn.Sessions
+  alias TalesForge.Turn
 
-  @doc "Takes the row `{owner, id, seen}` and creates the session from `attrs` (`Sessions.create_session/1`)."
+  @doc "Takes the row `{owner, id, seen}` and creates the session from `attrs` (`TalesForge.Turn.create_session/1`)."
   @spec create({String.t() | nil, Ecto.UUID.t() | nil, DateTime.t() | nil}, map()) ::
           {:ok, struct()} | {:error, term()}
   def create({owner, id, seen}, attrs) do
     Repo.transaction(fn ->
       with :ok <- Drafts.claim({owner, id}, seen),
-           {:ok, session} <- Sessions.create_session(attrs) do
+           {:ok, session} <- Turn.create_session(attrs) do
         session
       else
         :stale -> Repo.rollback(:stale)

@@ -1,7 +1,6 @@
 defmodule TalesForge.Characters.StoreSyncTest do
   use TalesForge.DataCase, async: false
 
-  import Ecto.Query
   import ExUnit.CaptureLog
   alias TalesForge.Characters
   alias TalesForge.Characters.Rows
@@ -9,7 +8,6 @@ defmodule TalesForge.Characters.StoreSyncTest do
   alias TalesForge.Characters.Memory.Relationships
   alias TalesForge.Characters.{Roster, Store}
   alias TalesForge.Repo
-  alias TalesForge.Schemas.PlaytestRun
   alias TalesForge.Turn.ActionHandler
   alias TalesForge.Turn.Board
   alias TalesForge.Turn.Intent
@@ -249,82 +247,6 @@ defmodule TalesForge.Characters.StoreSyncTest do
       |> Repo.update!()
 
       assert Roster.combat_profile(session.id, "innkeep")["skills"] == %{"brawling" => 77}
-    end
-  end
-
-  describe "backfill/0" do
-    test "writes the player character's row from a stored sheet, idempotently",
-         %{session: session} do
-      # A session as it looked before 10b-2: no player character row, the sheet in world_state.
-      Repo.delete_all(
-        from c in Characters.Schemas.GameCharacter,
-          where: c.game_session_id == ^session.id and c.controller == "player"
-      )
-
-      put_stored_world!(
-        session.id,
-        "character",
-        Map.put(session.world_state["character"], "inventory", [
-          %{"name" => "Rope Coil", "quantity" => "2"},
-          %{"id" => "nameless"}
-        ])
-      )
-
-      Repo.insert!(
-        PlaytestRun.changeset(%PlaytestRun{}, %{
-          game_session_id: session.id,
-          persona: "ronny",
-          module: "tin_valley",
-          turn_limit: 5,
-          status: "finished",
-          started_at: DateTime.utc_now(:second)
-        })
-      )
-
-      first = Store.backfill()
-      assert first.failed == []
-      assert first.inserted == 1
-
-      elara = Store.get_by_slug(session.id, "elara_voss")
-      assert {elara.controller, elara.controller_ref} == {"bot", "ronny"}
-      assert [%{id: "rope_coil", name: "Rope Coil", quantity: 2}] = elara.inventory
-
-      second = Store.backfill()
-      assert second.failed == []
-      assert second.inserted == 0
-      assert second.characters == first.characters
-      assert second.memories == first.memories
-    end
-
-    test "seeding and backfill agree on a fresh session", %{session: session} do
-      before =
-        Store.list_for_session(session.id)
-        |> Enum.map(&Map.take(&1, [:slug, :controller, :skills, :maslow_level]))
-
-      assert Store.backfill().failed == []
-
-      after_ =
-        Store.list_for_session(session.id)
-        |> Enum.map(&Map.take(&1, [:slug, :controller, :skills, :maslow_level]))
-
-      assert before == after_
-    end
-
-    test "mix characters.backfill prints the counts", %{session: session} do
-      Mix.shell(Mix.Shell.Process)
-      on_exit(fn -> Mix.shell(Mix.Shell.IO) end)
-
-      Mix.Tasks.Characters.Backfill.run([])
-
-      assert_received {:mix_shell, :info, [output]}
-      assert output =~ "inserted: 0"
-      assert output =~ "failed: []"
-
-      assert Repo.aggregate(
-               where(Characters.Schemas.GameCharacter, game_session_id: ^session.id),
-               :count
-             ) ==
-               11
     end
   end
 end
