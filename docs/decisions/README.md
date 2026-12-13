@@ -11,3 +11,25 @@ Each file has:
 - **Link to issue/PR:**
 
 `docs/decisions.md` is the archive up to 2026-12-09. We do not update it anymore. New decisions go here.
+
+## Index
+
+- [0001, Agendas not main arc](0001-agendas-not-main-arc.md)
+- [0002, World moves only while playing](0002-world-moves-only-while-playing.md)
+- [0003, Retellings drift, records do not](0003-retellings-drift-records-dont.md)
+- [0004, NPCs broker claims](0004-npcs-broker-claims.md)
+- [0005, Turn view columns](0005-turn-view-columns.md)
+- [0006, Turn view diff](0006-turn-view-diff.md)
+- [0007, Quoted orders count](0007-quoted-orders-count.md)
+- [0008, Turn diff shows hunks only](0008-turn-diff-hunks.md)
+- [0009, The engine decides, the AIs speak: three rings](0009-engine-decides-ais-speak.md)
+- [0010, Three rings in detail: distance, time and the wider world](0010-three-rings-detail.md)
+- [0011, Core objects: Characters, Locations, Items and Overlays](0011-core-objects.md)
+- [0012, Code areas: lib follows the core objects](0012-code-areas.md)
+- [0012, Relationship facts: one row per holder and target](0012-relationship-facts.md)
+- [0013, Fewer files: small modules join their siblings](0013-fewer-files.md)
+- [0014, Health check follows module renames](0014-health-check-renames.md)
+- [0015, Perception is part of World](0015-perception-in-world.md)
+- [0016, The code heat map is part of Ops.Maintenance](0016-code-heat-in-maintenance.md)
+- [0017, AI is a dispatcher: the game owns prompts and meaning](0017-ai-is-a-dispatcher.md)
+- [0018, The Kaizen net rule skips docs-only files](0018-net-rule-skips-docs-only-files.md)

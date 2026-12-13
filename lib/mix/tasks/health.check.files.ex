@@ -9,6 +9,9 @@ defmodule Mix.Tasks.Health.Check.Files do
       on the PR, so it helps. A new file is left out of the net: it only has
       to keep to the per-function limits that `Mix.Tasks.Health.Check`
       checks for all code (complexity, ABC size, 4+ parameters).
+    * Docs only: a file whose code is the same at the base and on the PR
+      when `@moduledoc` and `@doc` are removed is left out of the net and
+      the cap (decision 0018).
     * Cap: no file that exists at the base may score more than 10% above
       its base score, or 3 above it when that is more (so a file at 0 can
       still grow). Split it instead.
@@ -64,8 +67,8 @@ defmodule Mix.Tasks.Health.Check.Files do
 
   @doc """
   `{base, pr}`: the ABC score of each `lib/` file that changed since the
-  merge base with `ref`, at the merge base and in the working tree. A file
-  is missing from a side where it does not exist.
+  merge base with `ref` (less the docs-only changes), at the merge base and
+  in the working tree. A file is missing from a side where it does not exist.
   """
   @spec scores(String.t()) :: {map(), map()}
   def scores(ref) do
@@ -74,60 +77,74 @@ defmodule Mix.Tasks.Health.Check.Files do
     dir = Path.join(System.tmp_dir!(), "health-files-#{System.unique_integer([:positive])}")
 
     try do
-      files = write(dir, "base", base_sources(base, paths)) ++ write(dir, "pr", sources(paths))
-      sums = abc_sums(files)
-      {side(sums, dir, "base"), side(sums, dir, "pr")}
+      {abc_sums(write(dir, base, paths), dir), abc_sums(Enum.filter(paths, &File.exists?/1), dir)}
     after
       File.rm_rf(dir)
     end
   end
 
   defp merge_base(ref) do
-    {out, 0} = git(["merge-base", ref, "HEAD"])
+    {:ok, out} = git(["merge-base", ref, "HEAD"])
     String.trim(out)
   end
 
+  # The `.ex` files under `lib/` that changed since `base`, less the docs-only changes.
   defp touched(base) do
-    {names, 0} = git(["diff", "--name-only", "--no-renames", base, "--", "lib/"])
-    names |> String.split("\n", trim: true) |> Enum.filter(&String.ends_with?(&1, ".ex"))
+    {:ok, names} = git(["diff", "--name-only", "--no-renames", base, "--", "lib/*.ex"])
+    names |> String.split("\n", trim: true) |> Enum.reject(&docs_only?(base, &1))
   end
 
-  defp base_sources(base, paths),
-    do: for(path <- paths, {src, 0} <- [git(["show", "#{base}:#{path}"])], do: {path, src})
+  defp docs_only?(base, path), do: code(show(base, path)) == code(File.read(path))
 
-  defp sources(paths), do: for(path <- paths, {:ok, src} <- [File.read(path)], do: {path, src})
+  defp show(base, path), do: git(["show", "#{base}:#{path}"])
 
-  # Writes each `{path, source}` under `dir/side` and returns the files.
-  defp write(dir, side, sources) do
-    for {path, src} <- sources do
-      file = Path.join([dir, side, path])
+  @doc ~S"""
+  The code in a `File.read/1` result: its AST without `@moduledoc`,
+  `@doc`, line numbers, whitespace and comments. A missing file gives `:error`.
+
+      iex> alias Mix.Tasks.Health.Check.Files
+      iex> Files.code({:ok, ~s(@doc "A"\ndef f, do: 1)}) == Files.code({:ok, "def f, do: 1"})
+      true
+  """
+  @spec code({:ok, String.t()} | {:error, term()} | :error) :: Macro.t() | :error
+  def code({:ok, src}), do: src |> Code.string_to_quoted!() |> Macro.postwalk(&drop_doc/1)
+  def code(_missing), do: :error
+
+  defp drop_doc({:@, _, [{name, _, _}]}) when name in [:moduledoc, :doc], do: nil
+  defp drop_doc({:__block__, _, exprs}), do: exprs |> Enum.reject(&is_nil/1) |> block()
+  defp drop_doc(node), do: Macro.update_meta(node, fn _meta -> [] end)
+
+  defp block([expr]), do: expr
+  defp block(exprs), do: {:__block__, [], exprs}
+
+  # Writes each of `paths` that exists at `base` under `dir`, and returns the files.
+  defp write(dir, base, paths) do
+    for path <- paths, {:ok, src} <- [show(base, path)] do
+      file = Path.join(dir, path)
       File.mkdir_p!(Path.dirname(file))
       File.write!(file, src)
       file
     end
   end
 
-  # file => the sum of its functions' ABC sizes.
-  defp abc_sums([]), do: %{}
+  # file => the sum of its functions' ABC sizes, by its path relative to `dir`.
+  defp abc_sums([], _dir), do: %{}
 
-  defp abc_sums(files) do
-    [{Credo.Check.Refactor.ABCSize, [max_size: 0]}]
-    |> credo(files)
-    |> Enum.reduce(Map.new(files, &{&1, 0}), fn issue, sums ->
-      Map.update!(sums, issue["filename"], &(&1 + score(issue)))
+  defp abc_sums(files, dir) do
+    issues = credo([{Credo.Check.Refactor.ABCSize, [max_size: 0]}], files)
+
+    Map.new(files, fn file ->
+      {Path.relative_to(file, dir),
+       Enum.sum(for %{"filename" => ^file} = issue <- issues, do: score(issue))}
     end)
   end
 
-  # The sums of the files under `dir/side`, by their path in the repo.
-  defp side(sums, dir, side) do
-    root = Path.join(dir, side)
-
-    for {file, sum} <- sums, String.starts_with?(file, root <> "/"), into: %{} do
-      {Path.relative_to(file, root), sum}
+  defp git(args) do
+    case System.cmd("git", args, stderr_to_stdout: true) do
+      {out, 0} -> {:ok, out}
+      _failed -> :error
     end
   end
-
-  defp git(args), do: System.cmd("git", args, stderr_to_stdout: true)
 
   @doc """
   Problems with the touched files' scores, `base` and `pr` being file =>
