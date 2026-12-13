@@ -69,7 +69,7 @@ defmodule TalesForge.Characters.Creation.Read.Aliases do
   """
 
   alias TalesForge.Characters.Creation.Read.PastCue
-  alias TalesForge.Game.WorldCanon
+  alias TalesForge.World.Adventures.Canon
 
   @forms Map.merge(TalesForge.Characters.Class.words(), %{
            "dwarf" => ["dwarven", "dwarvish", "dwarves"],
@@ -87,12 +87,12 @@ defmodule TalesForge.Characters.Creation.Read.Aliases do
   The writes the line names: `{key, id, words}` for `"people"`, `"class"`,
   `"origin"` and `"name"`.
 
-      iex> canon = TalesForge.Game.WorldCanon.load("tin_valley")
+      iex> canon = TalesForge.World.Adventures.Canon.load("tin_valley")
       iex> TalesForge.Characters.Creation.Read.Aliases.read("I think he should be an ex-miner", canon)
       [{"origin", "miner", "ex-miner"}]
   """
-  @spec read(String.t(), WorldCanon.t()) :: [{String.t(), String.t(), String.t()}]
-  def read(line, %WorldCanon{} = canon) do
+  @spec read(String.t(), Canon.t()) :: [{String.t(), String.t(), String.t()}]
+  def read(line, %Canon{} = canon) do
     hits = hits(line, canon)
 
     Enum.flat_map(~w(people class origin), fn kind ->

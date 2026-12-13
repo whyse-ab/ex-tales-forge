@@ -19,7 +19,7 @@ defmodule TalesForge.Game.Combat do
   `GameCharacter.from_sheet/1` makes one from a sheet or an NPC profile.
 
   The defender's wounds go on its character in the session's cast
-  (`book/3`, `TalesForge.Game.Cast`), and so to its `characters` row. An NPC
+  (`book/3`, `TalesForge.Characters.Cast`), and so to its `characters` row. An NPC
   at the wound cap is down. A hit on an NPC that is down makes the death
   roll of `combat.md`: a d100 greater than CON × 2.5 kills it. The death
   stays in the session. A minor foe (`minor_foe/3`) has 1 wound and the
@@ -47,9 +47,9 @@ defmodule TalesForge.Game.Combat do
   end
 
   alias TalesForge.Characters
+  alias TalesForge.Characters.Cast
   alias TalesForge.Characters.GameCharacter
   alias TalesForge.Coerce
-  alias TalesForge.Game.Cast
   alias TalesForge.Game.Mechanics
 
   @combat_skills ~w(melee_combat ranged_combat unarmed_combat)
@@ -386,7 +386,7 @@ defmodule TalesForge.Game.Combat do
   @doc """
   The target of an attack. `action_target` is the Jev target (a world id or
   a name). The scene is `{world, cast}`: the world state and the session's
-  GM characters (`TalesForge.Game.Cast`). The target must be a person in
+  GM characters (`TalesForge.Characters.Cast`). The target must be a person in
   the scene (`present_npcs`, or another living character of the cast here,
   such as a minor foe):
 
@@ -562,7 +562,7 @@ defmodule TalesForge.Game.Combat do
 
   @doc """
   Writes the defender's wounds of `exchange` to its character in `cast`
-  (`TalesForge.Game.Cast`). A new minor foe (`foe`, the fighter the server
+  (`TalesForge.Characters.Cast`). A new minor foe (`foe`, the fighter the server
   made) joins the cast at the place of the fight. Returns `{cast, events}`;
   the events are `npc.down` or `npc.dead` when the defender went down or
   died in this exchange. `world` gives the place and the tick.
@@ -759,7 +759,7 @@ defmodule TalesForge.Game.Combat do
   # The GM gets the place name, not the world id (QA 2026-10-15: a raw id
   # came out in the prose).
   defp body_place(world, id) when is_binary(id) do
-    TalesForge.Game.World.runtime_location(world, id)["name"] ||
+    TalesForge.World.Crossroads.runtime_location(world, id)["name"] ||
       TalesForge.Game.Context.place_name(id)
   end
 

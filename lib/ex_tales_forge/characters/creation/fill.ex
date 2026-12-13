@@ -42,7 +42,7 @@ defmodule TalesForge.Characters.Creation.Fill do
   alias TalesForge.Characters.Creation.Conversation.Prompt.Recent
   alias TalesForge.Characters.Creation.{Cues, Declined, Draft, Parts, Proposal}
   alias TalesForge.Characters.Creation.Fill.Blanks
-  alias TalesForge.Game.WorldCanon
+  alias TalesForge.World.Adventures.Canon
 
   @keys ~w(look carry paragraph)
   @reply %{
@@ -82,7 +82,7 @@ defmodule TalesForge.Characters.Creation.Fill do
   def request(%Draft{} = draft) do
     %{
       adventure_id: draft.adventure_id,
-      canon: WorldCanon.load(draft.adventure_id),
+      canon: Canon.load(draft.adventure_id),
       turns: recent(draft),
       parts: draft.parts,
       declined: draft.declined || %{},
@@ -215,7 +215,7 @@ defmodule TalesForge.Characters.Creation.Fill.Prompt do
 
   alias TalesForge.Characters.Creation.Conversation.{PageText, PartsNote}
   alias TalesForge.Characters.Creation.Conversation.Prompt.Recent
-  alias TalesForge.Game.Adventures
+  alias TalesForge.World.Adventures
 
   @doc "The chat messages of one fill call."
   @spec messages(map()) :: [%{role: String.t(), content: String.t()}]

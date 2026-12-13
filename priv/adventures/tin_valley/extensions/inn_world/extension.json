@@ -1,5 +1,5 @@
 {
-  "_doc": "INN_WORLD (feature inn_world): places and people around the Valley Inn. Design: docs/design-tin-valley-world.md. New places list their exits; the way back from base places is added by TalesForge.Game.Pack.",
+  "_doc": "INN_WORLD (feature inn_world): places and people around the Valley Inn. Design: docs/design-tin-valley-world.md. New places list their exits; the way back from base places is added by TalesForge.World.Pack.",
   "npc_hooks": {
     "innkeep": [
       "Anyone carrying steel or asking for work, Brenna sends to Hilde Brask's forge off the Market Square: Hilde puts an honest edge on a blade for 2 copper, pays a strong arm at the bellows, and reads the stamps on any tin or tool.",

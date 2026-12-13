@@ -7,11 +7,11 @@ defmodule TalesForge.Characters.Seeding do
 
   alias TalesForge.Characters
   alias TalesForge.Characters.{Defaults, Levers, Person, Seed}
-  alias TalesForge.Game.Features
-  alias TalesForge.Game.Pack
-  alias TalesForge.Game.WorldClock
   alias TalesForge.Repo
   alias TalesForge.Schemas.GameSession
+  alias TalesForge.World.Clock
+  alias TalesForge.World.Features
+  alias TalesForge.World.Pack
 
   @doc """
   Seeds the session's NPCs (their character rows) from the pack (tin_valley) or the
@@ -22,7 +22,7 @@ defmodule TalesForge.Characters.Seeding do
   @spec seed_session(GameSession.t()) :: :ok
   def seed_session(%{id: session_id, world_state: world_state}) do
     adventure_id = Map.get(world_state, "adventure_id")
-    world_tick = Map.get(world_state, "world_tick", WorldClock.default_start_tick())
+    world_tick = Map.get(world_state, "world_tick", Clock.default_start_tick())
     rules = Defaults.rules(adventure_id)
 
     definitions =

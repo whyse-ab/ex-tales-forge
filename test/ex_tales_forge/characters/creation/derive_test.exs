@@ -3,7 +3,7 @@ defmodule TalesForge.Characters.Creation.DeriveTest do
 
   alias TalesForge.Characters.Creation, as: CC
   alias TalesForge.Characters.Creation.{Derive, Draft}
-  alias TalesForge.Game.WorldCanon
+  alias TalesForge.World.Adventures.Canon
 
   @stats ~w(STR DEX CON INT WIS CHA)
 
@@ -37,7 +37,7 @@ defmodule TalesForge.Characters.Creation.DeriveTest do
   for adventure <- ~w(tin_valley crossroads_ledger) do
     describe "every canon combination of #{adventure}" do
       test "is a legal character by the old rules" do
-        canon = WorldCanon.load(unquote(adventure))
+        canon = Canon.load(unquote(adventure))
 
         for people <- canon.peoples, class <- canon.classes, origin <- canon.origins do
           assert {:ok, character} =

@@ -21,7 +21,7 @@ defmodule TalesForge.Game.Turn.Store do
   the messages the GM got (`[]` when none), `:traders`,
   the NPCs a buy or a sale changed, and `:cast`, the session's GM
   characters after the turn,
-  `TalesForge.Game.Cast`; without it the store loads the cast). The cast
+  `TalesForge.Characters.Cast`; without it the store loads the cast). The cast
   goes to the `characters` rows, and the rows that live for a scene go
   when the turn ends that scene (`TalesForge.Characters.persist_turn/2`).
   """

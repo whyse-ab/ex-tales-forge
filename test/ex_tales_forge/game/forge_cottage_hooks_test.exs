@@ -11,10 +11,11 @@ defmodule TalesForge.Game.ForgeCottageHooksTest do
 
   alias TalesForge.AI.Prompt.Assemble
   alias TalesForge.Characters.Roster
-  alias TalesForge.Game.{Context, Pack}
+  alias TalesForge.Game.Context
   alias TalesForge.GameSessions
   alias TalesForge.Repo
   alias TalesForge.Schemas.GameSession
+  alias TalesForge.World.Pack
   alias TalesForge.World.Perception
 
   @rumours ~w(maude_west_road_news smith_night_work)

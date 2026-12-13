@@ -75,7 +75,7 @@ defmodule TalesForge.Characters do
   end
 
   @doc "The session's GM characters, read from their rows."
-  @spec cast(Ecto.UUID.t() | nil) :: TalesForge.Game.Cast.t()
+  @spec cast(Ecto.UUID.t() | nil) :: TalesForge.Characters.Cast.t()
   defdelegate cast(session_id), to: Store
 
   @doc """

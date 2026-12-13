@@ -9,12 +9,14 @@ defmodule TalesForge.Game.TinjacksTest do
   use TalesForge.DataCase, async: false
   alias TalesForge.Characters.Rows
 
-  alias TalesForge.Game.{Events, Pack, WorldSim}
+  alias TalesForge.Game.Events
   alias TalesForge.Game.Schemas.{MechanicalResolution, PlayerAction, SingleAction}
   alias TalesForge.GameSessions
   alias TalesForge.Repo
   alias TalesForge.Schemas.SessionEvent
   alias TalesForge.World.Fronts
+  alias TalesForge.World.Pack
+  alias TalesForge.World.Sim
 
   import Ecto.Query
   import TalesForge.PlaytestHelpers, only: [stub_llm: 1]
@@ -77,7 +79,7 @@ defmodule TalesForge.Game.TinjacksTest do
   end
 
   defp tick(fronts, people, events) do
-    {:ok, sim} = WorldSim.tick(%{fronts: fronts, people: people, events: events})
+    {:ok, sim} = Sim.tick(%{fronts: fronts, people: people, events: events})
     {hd(sim.fronts), sim.people}
   end
 

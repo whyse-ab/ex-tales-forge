@@ -3,7 +3,6 @@ defmodule TalesForge.Game.VitalityTest do
 
   alias TalesForge.AI.Prompt.Files
   alias TalesForge.Game.ActionHandler
-  alias TalesForge.Game.Fronts.{Move, Moves}
   alias TalesForge.Game.Mechanics
   alias TalesForge.Game.Schemas.{MechanicalResolution, PlayerAction}
   alias TalesForge.Game.Turn.Board
@@ -11,6 +10,7 @@ defmodule TalesForge.Game.VitalityTest do
   alias TalesForge.GameSessions
   alias TalesForge.Repo
   alias TalesForge.Schemas.GameSession
+  alias TalesForge.World.Fronts.Play.{Move, Moves}
 
   @character %{
     "stats" => %{"CON" => 10, "STR" => 12},

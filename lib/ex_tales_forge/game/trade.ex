@@ -34,7 +34,7 @@ defmodule TalesForge.Game.Trade do
   """
 
   alias TalesForge.Characters.GameCharacter
-  alias TalesForge.Game.Goods
+  alias TalesForge.Items.Goods
 
   @enforce_keys [:giver, :receiver, :item, :price]
   defstruct @enforce_keys

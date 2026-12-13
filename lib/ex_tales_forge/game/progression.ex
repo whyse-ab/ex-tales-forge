@@ -54,7 +54,7 @@ defmodule TalesForge.Game.Progression do
   alias TalesForge.Coerce
   alias TalesForge.Game.Mechanics
   alias TalesForge.Game.Progression.RestAcc
-  alias TalesForge.Game.WorldClock
+  alias TalesForge.World.Clock
 
   @trainer_bonus 25
 
@@ -192,7 +192,7 @@ defmodule TalesForge.Game.Progression do
   """
   @spec long_rest?(integer()) :: boolean()
   def long_rest?(ticks) when is_integer(ticks),
-    do: ticks >= setting(:long_rest_hours) * WorldClock.ticks_per_hour()
+    do: ticks >= setting(:long_rest_hours) * Clock.ticks_per_hour()
 
   @doc """
   The skills resolved at the end of the turn of the failure instead of on a

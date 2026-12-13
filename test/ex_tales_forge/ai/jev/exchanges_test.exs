@@ -6,7 +6,8 @@ defmodule TalesForge.AI.Jev.ExchangesTest do
   alias TalesForge.AI.Jev.Exchanges
   alias TalesForge.GameSessions
   alias TalesForge.Repo
-  alias TalesForge.Schemas.{Scene, Turn}
+  alias TalesForge.Schemas.Turn
+  alias TalesForge.World.Schemas.Scene
 
   defp turn(session, n) do
     %Turn{}

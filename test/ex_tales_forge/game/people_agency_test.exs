@@ -6,16 +6,16 @@ defmodule TalesForge.Game.PeopleAgencyTest do
   alias TalesForge.Game.ActionHandler
   alias TalesForge.Game.Context
   alias TalesForge.Game.Events
-  alias TalesForge.Game.Fronts.{Move, Moves}
   alias TalesForge.Game.Intent
   alias TalesForge.Game.Schemas.{MechanicalResolution, PlayerAction}
   alias TalesForge.Game.Turn.Board
   alias TalesForge.Game.TurnProcessor
-  alias TalesForge.Game.WorldSim
   alias TalesForge.GameSessions
   alias TalesForge.Repo
   alias TalesForge.Schemas.SessionEvent
   alias TalesForge.World.Fronts
+  alias TalesForge.World.Fronts.Play.{Move, Moves}
+  alias TalesForge.World.Sim
 
   @hiring "The Miners Guild is hiring steel in the square — retainers with new spears, paid in advance."
   @blades "Osric Vane's hired blades watch the square — his own steel, not Guild retainers."
@@ -177,7 +177,7 @@ defmodule TalesForge.Game.PeopleAgencyTest do
     caldern = person("caldern", slight_hire_def())
 
     {:ok, sim} =
-      WorldSim.tick(%{
+      Sim.tick(%{
         fronts: [],
         people: [osric, caldern],
         events: [%{"kind" => "npc.slighted", "actor" => "osric"}]
@@ -200,7 +200,7 @@ defmodule TalesForge.Game.PeopleAgencyTest do
     caldern = person("caldern", slight_hire_def())
 
     {:ok, sim} =
-      WorldSim.tick(%{
+      Sim.tick(%{
         fronts: [],
         people: [caldern],
         events: [%{"kind" => "npc.slighted", "actor" => nil}]

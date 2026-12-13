@@ -262,7 +262,7 @@ defmodule TalesForge.Ops.Playtest.CharacterChanges do
   import Ecto.Query
 
   alias TalesForge.Characters
-  alias TalesForge.Game.Pack
+  alias TalesForge.World.Pack
 
   alias TalesForge.Ops.Playtest.CharacterChanges.{
     Change,

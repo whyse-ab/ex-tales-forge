@@ -5,8 +5,8 @@ defmodule TalesForge.Game.WaitTest do
   alias TalesForge.Game.Events
   alias TalesForge.Game.Intent
   alias TalesForge.Game.Schemas.{MechanicalResolution, PlayerAction}
-  alias TalesForge.Game.WorldClock
-  alias TalesForge.Game.WorldSim
+  alias TalesForge.World.Clock
+  alias TalesForge.World.Sim
 
   @context %{
     "exits" => ["market_square"],
@@ -55,7 +55,7 @@ defmodule TalesForge.Game.WaitTest do
       "world_tick" => 36
     }
 
-    after_world = WorldClock.advance(world, ActionHandler.tick_delta(handler))
+    after_world = Clock.advance(world, ActionHandler.tick_delta(handler))
     fronts = [guild_front()]
 
     events =
@@ -81,7 +81,7 @@ defmodule TalesForge.Game.WaitTest do
     delta = ActionHandler.tick_delta(handler)
 
     {:ok, sim} =
-      WorldSim.tick(%{
+      Sim.tick(%{
         fronts: [guild_front()],
         events: [
           %{
@@ -111,7 +111,7 @@ defmodule TalesForge.Game.WaitTest do
         handler: handler,
         mechanical: %MechanicalResolution{outcome: "none"},
         world_before: world,
-        world_after: WorldClock.advance(world, 288),
+        world_after: Clock.advance(world, 288),
         fronts: [guild_front()]
       })
 

@@ -10,7 +10,7 @@ defmodule TalesForge.Characters.Agency do
 
   @doc """
   The session's NPCs as the world-sim tick takes them
-  (`TalesForge.Game.WorldSim.tick/1`): id, definition and runtime state.
+  (`TalesForge.World.Sim.tick/1`): id, definition and runtime state.
   """
   @spec sim_people(Ecto.UUID.t()) :: [map()]
   def sim_people(session_id) when is_binary(session_id) do

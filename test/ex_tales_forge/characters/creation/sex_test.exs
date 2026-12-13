@@ -6,7 +6,7 @@ defmodule TalesForge.Characters.Creation.SexTest do
   alias TalesForge.Characters.Creation.Parts.Part
   alias TalesForge.Characters.Creation.Sex.Line
   alias TalesForge.Characters.Drafts.Term
-  alias TalesForge.Game.WorldCanon
+  alias TalesForge.World.Adventures.Canon
 
   doctest Sex
   doctest Sex.Heading
@@ -138,7 +138,7 @@ defmodule TalesForge.Characters.Creation.SexTest do
     end
 
     test "Read.aliases carries it next to the canon reads" do
-      canon = WorldCanon.load("tin_valley")
+      canon = Canon.load("tin_valley")
       writes = Read.aliases("My name is Brin, a dwarven woman and a miner", canon)
 
       assert {"sex", "female", "woman"} in writes

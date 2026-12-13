@@ -12,7 +12,7 @@ defmodule TalesForgeWeb.CreationPrologue do
   """
   use TalesForgeWeb, :html
 
-  alias TalesForge.Game.Prologue
+  alias TalesForge.World.Adventures.Prologue
 
   attr :prologue, Prologue, required: true
   attr :id, :string, default: "creation-prologue"

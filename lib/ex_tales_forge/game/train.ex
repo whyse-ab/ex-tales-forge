@@ -16,7 +16,7 @@ defmodule TalesForge.Game.Train do
   alias TalesForge.Game.Inventory
   alias TalesForge.Game.Mechanics
   alias TalesForge.Game.Progression
-  alias TalesForge.Game.WorldClock
+  alias TalesForge.World.Clock
 
   defmodule Session do
     @moduledoc """
@@ -44,7 +44,7 @@ defmodule TalesForge.Game.Train do
   def apply(%Session{character: character} = session, action, opts \\ []) do
     params = action.parameters || %{}
     skill = Mechanics.normalize_skill_name(Map.get(params, "skill"))
-    ticks = WorldClock.clamp_wait(Map.get(params, "ticks"))
+    ticks = Clock.clamp_wait(Map.get(params, "ticks"))
     npc_id = action.target
 
     case qualify(session, skill, ticks) do
@@ -129,7 +129,7 @@ defmodule TalesForge.Game.Train do
   """
   @spec session_fee(pos_integer(), integer()) :: pos_integer()
   def session_fee(fee_copper, ticks) when is_integer(fee_copper) and fee_copper > 0 do
-    days = max(1, ceil(ticks / WorldClock.ticks_per_day()))
+    days = max(1, ceil(ticks / Clock.ticks_per_day()))
     fee_copper * days
   end
 

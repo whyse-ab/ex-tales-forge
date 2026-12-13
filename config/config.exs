@@ -97,7 +97,7 @@ config :ex_tales_forge, TalesForge.Game.Progression,
 
 # The adventures the picker offers for a new tale. Other packs stay in code and
 # data, and sessions already in them keep playing. Add an id here to offer it.
-config :ex_tales_forge, TalesForge.Game.Adventures, offered: ["tin_valley"]
+config :ex_tales_forge, TalesForge.World.Adventures, offered: ["tin_valley"]
 
 # Each thing lives in one place (TalesForge.AppRole): playtest runs only on
 # playtest; each app redirects and links to the other. The role comes from

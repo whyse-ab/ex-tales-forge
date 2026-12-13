@@ -8,11 +8,12 @@ defmodule TalesForge.World.Fronts do
 
   import Ecto.Query
 
-  alias TalesForge.Game.Features
-  alias TalesForge.Game.Pack
-  alias TalesForge.Game.WorldClock
   alias TalesForge.Repo
-  alias TalesForge.Schemas.{FrontInstance, GameSession}
+  alias TalesForge.Schemas.GameSession
+  alias TalesForge.World.Clock
+  alias TalesForge.World.Features
+  alias TalesForge.World.Pack
+  alias TalesForge.World.Schemas.FrontInstance
 
   def seed_session(%GameSession{} = session) do
     case Map.get(session.world_state || %{}, "adventure_id") do
@@ -75,7 +76,7 @@ defmodule TalesForge.World.Fronts do
   defp status(%{status: status}), do: status
 
   defp seed_from_pack(%GameSession{id: session_id, world_state: world}, fronts) do
-    world_tick = Map.get(world, "world_tick", WorldClock.default_start_tick())
+    world_tick = Map.get(world, "world_tick", Clock.default_start_tick())
 
     Enum.each(fronts, fn defn ->
       front_id = defn["id"]

@@ -82,15 +82,15 @@ LOC is total lines (`wc -l`) in `lib/**/*.ex`. Modules nested in one file (e.g. 
 | `TalesForge.Game.ActionHandler` | `lib/ex_tales_forge/game/action_handler.ex` | 105 | called by game/turn_processor, npc_signals |
 | `TalesForge.Game.Context` | `lib/ex_tales_forge/game/context.ex` | 316 | called by game/intent, game/prompts, game/scene_processor, game/turn_processor +1 more |
 | `TalesForge.Game.Events` | `lib/ex_tales_forge/game/events.ex` | 166 | called by game/turn_processor |
-| `TalesForge.Game.Fronts` | `lib/ex_tales_forge/game/fronts.ex` | 66 | called by game/pack |
-| `TalesForge.Game.Fronts.Moves` | `lib/ex_tales_forge/game/fronts/moves.ex` | 111 | called by game/world_sim |
-| `TalesForge.Game.Fronts.Rules` | `lib/ex_tales_forge/game/fronts/rules.ex` | 86 | called by game/world_sim |
+| `TalesForge.World.Fronts.Play` | `lib/ex_tales_forge/game/fronts.ex` | 66 | called by game/pack |
+| `TalesForge.World.Fronts.Play.Moves` | `lib/ex_tales_forge/game/fronts/moves.ex` | 111 | called by game/world_sim |
+| `TalesForge.World.Fronts.Play.Rules` | `lib/ex_tales_forge/game/fronts/rules.ex` | 86 | called by game/world_sim |
 | `TalesForge.Game.Intent` | `lib/ex_tales_forge/game/intent.ex` | 476 | called by game_sessions |
 | `TalesForge.Game.Intent.ClarificationNeeded` | `lib/ex_tales_forge/game/intent.ex` | 11 | Exception raised/rescued in `GameSessions` intent flow |
 | `TalesForge.Game.Inventory` | `lib/ex_tales_forge/game/inventory.ex` | 743 | called by game/intent, game/train, game/turn_processor, npc +1 more |
 | `TalesForge.Game.Mechanics` | `lib/ex_tales_forge/game/mechanics.ex` | 398 | called by game/action_handler, game/context, game/events, game/intent +4 more |
 | `TalesForge.Game.NpcReactions` | `lib/ex_tales_forge/game/npc_reactions.ex` | 379 | **flag-gated** Flag `NPC_REACTIONS` (or `WORLD_AGENTS`): on in playtest, off in prod. Called by TurnProcessor/Context. |
-| `TalesForge.Game.Pack` | `lib/ex_tales_forge/game/pack.ex` | 363 | called by fronts, game_sessions, npc |
+| `TalesForge.World.Pack` | `lib/ex_tales_forge/game/pack.ex` | 363 | called by fronts, game_sessions, npc |
 | `TalesForge.World.Perception.Vision` | `lib/ex_tales_forge/world/perception/vision.ex` | 126 | called by game/context, game/turn_processor |
 | `TalesForge.Game.Prompts` | `lib/ex_tales_forge/game/prompts.ex` | 152 | called by game/context, game/intent, game/scene_processor, game/turn_processor |
 | `TalesForge.Game.SceneProcessor` | `lib/ex_tales_forge/game/scene_processor.ex` | 173 | GM pipeline: scene narration (ProcessScene worker, runner) |
@@ -104,9 +104,9 @@ LOC is total lines (`wc -l`) in `lib/**/*.ex`. Modules nested in one file (e.g. 
 | `TalesForge.Game.Schemas.SingleAction` | `lib/ex_tales_forge/game/schemas.ex` | 52 | called by game/intent, game/inventory, game_sessions |
 | `TalesForge.Game.Train` | `lib/ex_tales_forge/game/train.ex` | 84 | GM pipeline: the "train" action (TurnProcessor) |
 | `TalesForge.Game.TurnProcessor` | `lib/ex_tales_forge/game/turn_processor.ex` | 522 | GM pipeline: runs one turn (ProcessTurn worker) |
-| `TalesForge.Game.World` | `lib/ex_tales_forge/game/world.ex` | 111 | called by game/context, game/inventory, game/pack, game/scene_processor +3 more |
-| `TalesForge.Game.WorldClock` | `lib/ex_tales_forge/game/world_clock.ex` | 122 | called by fronts, game/action_handler, game/intent, game/pack +4 more |
-| `TalesForge.Game.WorldSim` | `lib/ex_tales_forge/game/world_sim.ex` | 173 | called by game/turn_processor |
+| `TalesForge.World.Crossroads` | `lib/ex_tales_forge/game/world.ex` | 111 | called by game/context, game/inventory, game/pack, game/scene_processor +3 more |
+| `TalesForge.World.Clock` | `lib/ex_tales_forge/game/world_clock.ex` | 122 | called by fronts, game/action_handler, game/intent, game/pack +4 more |
+| `TalesForge.World.Sim` | `lib/ex_tales_forge/game/world_sim.ex` | 173 | called by game/turn_processor |
 | `TalesForge.GameSessions` | `lib/ex_tales_forge/game_sessions.ex` | 448 | called by W/live/home_live, W/live/play_live, game/context, playtest/jev_scorer +5 more |
 | `TalesForge.LLM` | `lib/ex_tales_forge/llm.ex` | 718 | called by game/intent, game/scene_processor, game/turn_processor, playtest/runner +4 more |
 | `TalesForge.NPC` | `lib/ex_tales_forge/npc.ex` | 585 | called by actions/npc/adjust_concern, actions/npc/on_player_talked, actions/npc/update_memory, admin +11 more |
@@ -123,12 +123,12 @@ LOC is total lines (`wc -l`) in `lib/**/*.ex`. Modules nested in one file (e.g. 
 | `TalesForge.Ops.Playtest.Scorer` | `lib/ex_tales_forge/playtest/scorer.ex` | 158 | **flag-gated** Persona runner: scorer bot (admin playtest show). |
 | `TalesForge.PubSub.GameSession` | `lib/ex_tales_forge/pubsub/game_session.ex` | 21 | called by W/live/play_live, game/scene_processor, game/turn_processor, game_sessions +2 more |
 | `TalesForge.Schemas.AICall` | `lib/ex_tales_forge/schemas/ai_call.ex` | 78 | called by ai_calls, ai_calls/metrics, playtest/reports |
-| `TalesForge.Schemas.FrontInstance` | `lib/ex_tales_forge/schemas/front_instance.ex` | 33 | Fronts table (15 rows prod) |
+| `TalesForge.World.Schemas.FrontInstance` | `lib/ex_tales_forge/schemas/front_instance.ex` | 33 | Fronts table (15 rows prod) |
 | `TalesForge.Schemas.GameSession` | `lib/ex_tales_forge/schemas/game_session.ex` | 35 | called by admin, ai_calls/tags, fronts, game/context +15 more |
 | `TalesForge.Schemas.NpcInstance` | `lib/ex_tales_forge/schemas/npc_instance.ex` | 29 | called by admin, npc, npc_initiative, schemas/game_session |
 | `TalesForge.Schemas.PlaytestRun` | `lib/ex_tales_forge/schemas/playtest_run.ex` | 68 | called by playtest/reports, playtest/runner, schemas/playtest_score |
 | `TalesForge.Schemas.PlaytestScore` | `lib/ex_tales_forge/schemas/playtest_score.ex` | 58 | called by playtest/jev_scorer, playtest/reports, playtest/scorer |
-| `TalesForge.Schemas.Scene` | `lib/ex_tales_forge/schemas/scene.ex` | 29 | called by admin, game/context, game/npc_reactions, game/scene_processor +3 more |
+| `TalesForge.World.Schemas.Scene` | `lib/ex_tales_forge/schemas/scene.ex` | 29 | called by admin, game/context, game/npc_reactions, game/scene_processor +3 more |
 | `TalesForge.Schemas.SessionEvent` | `lib/ex_tales_forge/schemas/session_event.ex` | 30 | called by game/perception, game/turn_processor, gm_reasoning, schemas/game_session +1 more |
 | `TalesForge.Schemas.Turn` | `lib/ex_tales_forge/schemas/turn.ex` | 35 | called by admin, game/context, game/npc_reactions, game/turn_processor +4 more |
 | `TalesForge.Workers.ProcessScene` | `lib/ex_tales_forge/workers/process_scene.ex` | 22 | Oban worker, enqueued by `GameSessions` (5 jobs prod, 19 playtest) |
@@ -252,7 +252,7 @@ Name-based scan (excluding callbacks and Ash/Jido generated functions):
 | `Game.TurnProcessor.simulate!/5,6` | 23 | 5 test files | Test harness in lib. Move to `test/support`, don't delete |
 | `Game.Prompts.build_scene_user/1` | 3 | yes | Test-only |
 | `NPCRecovery.recover_now/0` | 3 | yes | Test-only |
-| `AICalls.Steps.purposes/0`, `Playtest.AffectLevels.persona_ids/0`, `Game.WorldSim.accept_chronicler_move/2`, `AdminAuth.MembershipCache.clear/0` | 1 each | yes | Test-only helpers |
+| `AICalls.Steps.purposes/0`, `Playtest.AffectLevels.persona_ids/0`, `World.Sim.accept_chronicler_move/2`, `AdminAuth.MembershipCache.clear/0` | 1 each | yes | Test-only helpers |
 
 No module is used **only** by tests. `TalesForgeWeb.PageController`'s test (`page_controller_test.exs`) doesn't touch PageController at all: it tests HomeLive at `/`.
 

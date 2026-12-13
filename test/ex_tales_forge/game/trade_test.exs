@@ -15,13 +15,14 @@ defmodule TalesForge.Game.TradeTest do
   alias TalesForge.Characters
   alias TalesForge.Characters.GameCharacter
   alias TalesForge.Characters.Roster
-  alias TalesForge.Game.{Context, Intent, Inventory, Trade, TurnProcessor, World}
+  alias TalesForge.Game.{Context, Intent, Inventory, Trade, TurnProcessor}
   alias TalesForge.Game.Schemas.{GMStructuredResponse, HandlerResult, IntentExtraction}
   alias TalesForge.Game.Schemas.{PlayerAction, SingleAction}
   alias TalesForge.Game.Turn.{Adapters, Board}
   alias TalesForge.GameSessions
   alias TalesForge.Repo
   alias TalesForge.Schemas.GameSession
+  alias TalesForge.World.Crossroads
 
   doctest TalesForge.Game.Trade
   doctest TalesForge.Game.Turn.Board, only: [trade_outcome: 2]
@@ -93,7 +94,7 @@ defmodule TalesForge.Game.TradeTest do
 
   describe "the inventory step" do
     test "a buy names what is for sale when the item is not" do
-      world = World.default_world_state()
+      world = Crossroads.default_world_state()
 
       brenna = %GameCharacter{
         slug: "innkeep",

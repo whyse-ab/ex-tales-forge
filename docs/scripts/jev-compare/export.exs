@@ -4,7 +4,9 @@
 # Writes /tmp/jev_export.json. No writes to the database, no AI calls.
 import Ecto.Query
 alias TalesForge.Repo
-alias TalesForge.Schemas.{AICall, FrontInstance, GameSession, PlaytestRun, PlaytestScore, Scene, SessionEvent, Turn}
+alias TalesForge.Schemas.{AICall, GameSession, PlaytestRun, PlaytestScore, SessionEvent, Turn}
+alias TalesForge.World.Schemas.FrontInstance
+alias TalesForge.World.Schemas.Scene
 
 runs = Repo.all(from r in PlaytestRun, order_by: r.started_at)
 

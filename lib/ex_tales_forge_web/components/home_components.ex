@@ -5,8 +5,8 @@ defmodule TalesForgeWeb.HomeComponents do
   """
   use TalesForgeWeb, :html
 
-  alias TalesForge.Game.Adventures
   alias TalesForge.Tales.Tale
+  alias TalesForge.World.Adventures
   alias TalesForgeWeb.LastPlayed
 
   attr :flash, :map, required: true

@@ -10,7 +10,7 @@ defmodule TalesForge.Characters.Creation.Edit do
     characters. The text is the part and its words.
   * The sex takes `male` or `female` (`TalesForge.Characters.Creation.Sex`), any case.
   * The people, class and origin take a canon id from the adventure's lists
-    (`TalesForge.Game.WorldCanon`); the words are its label.
+    (`TalesForge.World.Adventures.Canon`); the words are its label.
   * Blank text clears the part, so the GM may fill it again (`Parts.put/3`).
   * A GM value the player replaces or clears is declined
     (`TalesForge.Characters.Creation.Declined`).
@@ -18,7 +18,7 @@ defmodule TalesForge.Characters.Creation.Edit do
 
   alias TalesForge.Characters.Creation.Conversation.Prompt.Recent
   alias TalesForge.Characters.Creation.{Declined, Draft, Sex}
-  alias TalesForge.Game.WorldCanon
+  alias TalesForge.World.Adventures.Canon
 
   @texts %{"name" => 40, "look" => 300, "carry" => 300, "paragraph" => 1200}
   @ids %{"people" => :peoples, "class" => :classes, "origin" => :origins}
@@ -48,7 +48,7 @@ defmodule TalesForge.Characters.Creation.Edit do
   end
 
   defp write(key, text, adventure) when is_map_key(@ids, key) do
-    entries = Map.fetch!(WorldCanon.load(adventure), Map.fetch!(@ids, key))
+    entries = Map.fetch!(Canon.load(adventure), Map.fetch!(@ids, key))
 
     case Enum.find(entries, &(&1.id == text)) do
       nil -> {:error, :unknown_id}

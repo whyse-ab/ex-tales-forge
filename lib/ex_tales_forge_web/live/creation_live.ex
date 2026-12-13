@@ -39,7 +39,7 @@ defmodule TalesForgeWeb.CreationLive do
   # A team member, an admitted X player or a reviewer (TalesForgeWeb.PlayerGate).
   on_mount {TalesForgeWeb.AdminLive.Hooks, :require_player}
 
-  alias TalesForge.Game.Adventures
+  alias TalesForge.World.Adventures
   alias TalesForgeWeb.CreationFoot
   alias TalesForgeWeb.CreationLive.{Beginning, Edits, FillOnBegin, Page, Struck, Talk, Tweaks}
   alias TalesForgeWeb.{CreationMargin, CreationPage}

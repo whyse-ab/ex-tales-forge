@@ -6,12 +6,12 @@ defmodule TalesForge.Game.PlayPanel do
   play screen (`TalesForge.Ops.Playtest`) calls this module so the domain layer does not reference the web layer.
   """
 
-  alias TalesForge.Game.Cast
+  alias TalesForge.Characters.Cast
   alias TalesForge.Game.Inventory
 
   @doc """
   The people of the Present panel, from the world and the session's cast
-  (`TalesForge.Game.Cast`). See TalesForgeWeb.PlayComponents.present_npcs/2.
+  (`TalesForge.Characters.Cast`). See TalesForgeWeb.PlayComponents.present_npcs/2.
   """
   def present_npcs(world_state, cast) when is_map(world_state) and is_map(cast) do
     listed = world_state |> Map.get("present_npcs", []) |> List.wrap()

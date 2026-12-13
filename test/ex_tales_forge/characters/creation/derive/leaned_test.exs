@@ -4,7 +4,7 @@ defmodule TalesForge.Characters.Creation.Derive.LeanedTest do
   alias TalesForge.Characters.Creation, as: CC
   alias TalesForge.Characters.Creation.Derive
   alias TalesForge.Characters.Creation.Derive.Leaned
-  alias TalesForge.Game.WorldCanon
+  alias TalesForge.World.Adventures.Canon
 
   @stats ~w(STR DEX CON INT WIS CHA)
   @traits ~w(openness conscientiousness extraversion agreeableness neuroticism)
@@ -46,7 +46,7 @@ defmodule TalesForge.Characters.Creation.Derive.LeanedTest do
   end
 
   test "the limits always hold, for every people and class and each set of leanings" do
-    canon = WorldCanon.load("tin_valley")
+    canon = Canon.load("tin_valley")
     rules = CC.rules("tin_valley")
     %{"budget" => budget, "min" => lo, "max" => hi} = rules["creation"]["point_buy"]
     {olo, ohi} = Leaned.range()

@@ -2,7 +2,7 @@ defmodule TalesForge.Characters.LeversTest do
   use ExUnit.Case, async: true
 
   alias TalesForge.Characters.Levers
-  alias TalesForge.Game.Pack
+  alias TalesForge.World.Pack
 
   @valid %{"maslow" => "safety", "concerns" => [%{"text" => "Keep the inn", "priority" => 5}]}
 

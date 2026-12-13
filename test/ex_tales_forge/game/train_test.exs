@@ -7,12 +7,12 @@ defmodule TalesForge.Game.TrainTest do
   alias TalesForge.Game.Inventory
   alias TalesForge.Game.Schemas.{MechanicalResolution, PlayerAction, SingleAction}
   alias TalesForge.Game.Train
-  alias TalesForge.Game.TurnProcessor
   alias TalesForge.Game.Turn.Board
-  alias TalesForge.Game.WorldClock
+  alias TalesForge.Game.TurnProcessor
   alias TalesForge.GameSessions
   alias TalesForge.Repo
   alias TalesForge.Schemas.{GameSession, SessionEvent, Turn}
+  alias TalesForge.World.Clock
 
   @inn_context %{
     "exits" => ["market_square"],
@@ -251,7 +251,7 @@ defmodule TalesForge.Game.TrainTest do
     assert Train.session_fee(50, 4) == 50
     assert Train.session_fee(50, 96) == 50
     assert Train.session_fee(50, 288) == 150
-    assert Train.session_fee(80, WorldClock.ticks_per_day() * 2) == 160
+    assert Train.session_fee(80, Clock.ticks_per_day() * 2) == 160
   end
 
   # 0.0 LP leave nothing to spend at the end of the turn.

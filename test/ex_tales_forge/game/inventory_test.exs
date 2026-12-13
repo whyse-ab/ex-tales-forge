@@ -5,10 +5,10 @@ defmodule TalesForge.Game.InventoryTest do
   alias TalesForge.Characters.Roster
   alias TalesForge.Game.Inventory
   alias TalesForge.Game.Schemas.SingleAction
-  alias TalesForge.Game.World
   alias TalesForge.GameSessions
   alias TalesForge.Repo
   alias TalesForge.Schemas.Turn
+  alias TalesForge.World.Crossroads
 
   describe "coin and item primitives" do
     test "coin math" do
@@ -438,7 +438,7 @@ defmodule TalesForge.Game.InventoryTest do
     }
 
   defp sample_world do
-    World.default_world_state()
+    Crossroads.default_world_state()
     |> put_in(
       ["character", "inventory"],
       [

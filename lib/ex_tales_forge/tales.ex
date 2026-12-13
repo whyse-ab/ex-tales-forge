@@ -17,11 +17,11 @@ defmodule TalesForge.Tales do
   alias TalesForge.Characters
   alias TalesForge.Characters.Creation.Parts
   alias TalesForge.Characters.Drafts.Listing
-  alias TalesForge.Game.Adventures
   alias TalesForge.GameSessions
   alias TalesForge.Repo
   alias TalesForge.Schemas.GameSession
   alias TalesForge.Tales.Tale
+  alias TalesForge.World.Adventures
 
   # More than the home page shows; "Show older tales" reveals the rest.
   @max 50

@@ -35,7 +35,7 @@ defmodule TalesForgeWeb.CreationPage do
 
   attr :parts, :map, required: true
   attr :struck, :map, default: %{}, doc: "part key to the value struck through"
-  attr :canon, :map, required: true, doc: "the adventure's `TalesForge.Game.WorldCanon`"
+  attr :canon, :map, required: true, doc: "the adventure's `TalesForge.World.Adventures.Canon`"
   attr :talk, :map, required: true, doc: "the `TalesForge.Characters.Creation.Conversation`"
   attr :editing, :string, default: nil, doc: "the part being edited in place, or nil"
 

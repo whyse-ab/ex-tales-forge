@@ -34,7 +34,25 @@ defmodule Mix.Tasks.Health.Check.Renames do
     {"TalesForge.CharacterDrafts", "TalesForge.Characters.Drafts"},
     {"TalesForge.Game.Perception", "TalesForge.World.Perception.Vision"},
     {"TalesForge.Social", "TalesForge.World.Perception"},
-    {"TalesForge.Ops.Deploy.CodeHeat", "TalesForge.Ops.Maintenance.CodeHeat"}
+    {"TalesForge.Ops.Deploy.CodeHeat", "TalesForge.Ops.Maintenance.CodeHeat"},
+    {"TalesForge.Game.Fronts", "TalesForge.World.Fronts.Play"},
+    {"TalesForge.Game.WorldSim", "TalesForge.World.Sim"},
+    {"TalesForge.Game.WorldClock", "TalesForge.World.Clock"},
+    {"TalesForge.Game.Features", "TalesForge.World.Features"},
+    {"TalesForge.Game.Pack", "TalesForge.World.Pack"},
+    {"TalesForge.Game.Adventures", "TalesForge.World.Adventures"},
+    {"TalesForge.Game.Prologue", "TalesForge.World.Adventures.Prologue"},
+    {"TalesForge.Game.WorldCanon", "TalesForge.World.Adventures.Canon"},
+    {"TalesForge.Game.World", "TalesForge.World.Crossroads"},
+    {"TalesForge.Schemas.FrontInstance", "TalesForge.World.Schemas.FrontInstance"},
+    {"TalesForge.Schemas.Scene", "TalesForge.World.Schemas.Scene"},
+    {"TalesForge.Game.Cast", "TalesForge.Characters.Cast"},
+    {"TalesForge.Game.FirstMeeting", "TalesForge.Characters.Cast.FirstMeeting"},
+    {"TalesForge.Game.CharacterReactions", "TalesForge.Characters.Reactions"},
+    {"TalesForge.Game.DialogueMemory", "TalesForge.Characters.Memory.Dialogue"},
+    {"TalesForge.Game.Goods", "TalesForge.Items.Goods"},
+    {"TalesForge.Game.ItemWords", "TalesForge.Items.Goods.Words"},
+    {"TalesForge.GameDebug", "TalesForge.Ops.Admin.Debug"}
   ]
 
   @doc "The base's function names, with modules renamed as in the list."

@@ -7,12 +7,13 @@ defmodule TalesForge.Game.InnWorldTest do
   use TalesForge.DataCase, async: false
   alias TalesForge.Characters.Rows
 
-  alias TalesForge.Game.{Features, Pack}
   alias TalesForge.GameSessions
   alias TalesForge.Repo
   alias TalesForge.Schemas.GameSession
+  alias TalesForge.World.Features
+  alias TalesForge.World.Pack
 
-  doctest TalesForge.Game.Features
+  doctest TalesForge.World.Features
 
   @new_places ~w(herb_cottage inn_yard old_adit smithy west_road)
   @new_people ~w(drover herb_wife smith stable_lad)

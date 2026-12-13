@@ -12,9 +12,9 @@ defmodule TalesForge.Characters.Roster do
   transaction, so the turn's NPC updates commit with the turn.
   """
 
+  alias TalesForge.Characters.Cast.FirstMeeting
   alias TalesForge.Characters.GameCharacter
   alias TalesForge.Characters.{Memory, Person, Rows}
-  alias TalesForge.Game.FirstMeeting
   alias TalesForge.Repo
   alias TalesForge.Schemas.GameSession
 
@@ -179,7 +179,7 @@ defmodule TalesForge.Characters.Roster do
 
   @doc """
   The NPC `inst` as a member of the session's cast
-  (`TalesForge.Game.Cast`, `TalesForge.Characters.Store.cast/1`): `row` (its
+  (`TalesForge.Characters.Cast`, `TalesForge.Characters.Store.cast/1`): `row` (its
   character row as a `GameCharacter`) with the name, role and portrait of
   its definition, its place and mood (`"neutral"` when unset) and its
   current concern.
@@ -211,7 +211,7 @@ defmodule TalesForge.Characters.Roster do
   @doc """
   The GM prompt sections for the present NPCs. With the option
   `first_meeting: true` (flag NPC_FIRST_MEETING), each NPC gets `"meeting"`
-  (`TalesForge.Game.FirstMeeting`) and the GM gets the first-meeting rule;
+  (`TalesForge.Characters.Cast.FirstMeeting`) and the GM gets the first-meeting rule;
   then `:dialogue_memory` (`world_state["npc_memory"]`) and `:character`
   (the character's name) are read.
   """

@@ -89,8 +89,8 @@ defmodule TalesForge.AI.Jev.Reading do
   alias TalesForge.Game.Rest
   alias TalesForge.Game.Schemas.{IntentExtraction, SingleAction}
   alias TalesForge.Game.SelfCheck
-  alias TalesForge.Game.WorldClock
   alias TalesForge.World
+  alias TalesForge.World.Clock
 
   @action_chars 600
   @max_candidates 48
@@ -1150,7 +1150,7 @@ defmodule TalesForge.AI.Jev.Reading do
 
   defp put_numbers(params, %Choice{action: action, text: text})
        when action in [:work, :rest, :wait, :train],
-       do: Map.put(params, "ticks", WorldClock.parse_duration(text))
+       do: Map.put(params, "ticks", Clock.parse_duration(text))
 
   defp put_numbers(params, %Choice{action: :spend, text: text}),
     do: Map.put(params, "amount_copper", Inventory.parse_copper_hint(text))

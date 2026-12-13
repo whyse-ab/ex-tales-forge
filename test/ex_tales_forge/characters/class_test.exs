@@ -14,7 +14,7 @@ defmodule TalesForge.Characters.ClassTest do
   alias TalesForge.Characters.Defaults
   alias TalesForge.Characters.Drafts.Term
   alias TalesForge.Characters.GameCharacter
-  alias TalesForge.Game.WorldCanon
+  alias TalesForge.World.Adventures.Canon
 
   @adventure "tin_valley"
 
@@ -93,15 +93,15 @@ defmodule TalesForge.Characters.ClassTest do
 
   test "no canon offers gnome; a player who names one gets no people" do
     for adventure <- ~w(tin_valley crossroads_ledger) do
-      refute "gnome" in Enum.map(WorldCanon.load(adventure).peoples, & &1.id)
+      refute "gnome" in Enum.map(Canon.load(adventure).peoples, & &1.id)
     end
 
     refute "gnome" in Enum.map(CC.options(@adventure).races, & &1.id)
-    assert Aliases.read("I want to play a gnome", WorldCanon.load(@adventure)) == []
+    assert Aliases.read("I want to play a gnome", Canon.load(@adventure)) == []
   end
 
   test "old class words name the new class; a past cue names the origin" do
-    canon = WorldCanon.load(@adventure)
+    canon = Canon.load(@adventure)
 
     for {words, id} <- [
           {"wizard", "scholar"},

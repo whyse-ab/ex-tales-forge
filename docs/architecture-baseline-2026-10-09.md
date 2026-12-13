@@ -65,7 +65,7 @@ Size: S = small, M = medium, L = large.
 ### 5. Adventure content is hard-coded in Elixir (M)
 
 - **What's wrong:**
-  - The Crossroads world is an Elixir map in `Game.World`. Its places also exist as `priv/adventures/crossroads_ledger/world/*.md`.
+  - The Crossroads world is an Elixir map in `World.Crossroads`. Its places also exist as `priv/adventures/crossroads_ledger/world/*.md`.
   - Its NPCs exist both in `priv/npcs/*.json` and in the pack's `npcs/marta_kellen.md`.
   - `"tin_valley"` gets special `case` branches in `NPC.seed_session`, `Fronts`, `GameSessions`, `Context`, `HomeLive` and `CreateCharacterLive`.
   - `"weary_pilgrim"`, `"crossroads_ledger"` and `["marta_kellen"]` are used as fallbacks in about 8 places. `Inventory` falls back to `weary_pilgrim` even in Tin Valley.
@@ -117,7 +117,7 @@ No remaining code syncs with the old app. The only sync left is `mix tales.sync_
 
 ## 3. Test gaps
 
-- No test names the 6 Jido NPC action modules, `Game.Fronts.Rules`, `Playtest.Reports`, `Playtest.PlayerView` or `AICalls.Steps`.
+- No test names the 6 Jido NPC action modules, `World.Fronts.Play.Rules`, `Playtest.Reports`, `Playtest.PlayerView` or `AICalls.Steps`.
 - `Inventory` is thin (finding 7).
 - `JevIntent`, `Intent` and `TurnProcessor` are reasonably covered.
 

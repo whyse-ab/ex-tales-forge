@@ -5,10 +5,10 @@ defmodule TalesForge.Characters.Creation.ProposalTest do
 
   alias TalesForge.Characters.Creation.{Parts, Proposal}
   alias TalesForge.CreationGmStub
-  alias TalesForge.Game.WorldCanon
+  alias TalesForge.World.Adventures.Canon
 
   setup_all do
-    %{canon: WorldCanon.load("tin_valley")}
+    %{canon: Canon.load("tin_valley")}
   end
 
   test "a reply that fills the name and story is returned with them", %{canon: canon} do
@@ -181,7 +181,7 @@ defmodule TalesForge.Characters.Creation.ProposalTest do
 
   test "every shipped pack's canon takes the stub's fill" do
     for id <- ["tin_valley", "crossroads_ledger"] do
-      assert {:ok, %Proposal{}} = Proposal.parse(CreationGmStub.fill(), WorldCanon.load(id))
+      assert {:ok, %Proposal{}} = Proposal.parse(CreationGmStub.fill(), Canon.load(id))
     end
   end
 

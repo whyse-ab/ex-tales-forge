@@ -72,7 +72,7 @@ One `GameSession` (`lib/ex_tales_forge/schemas/game_session.ex`) is one instance
 | `game_sessions` | Instance: `name`, `status`, `world_state` (stored without `"character"`: `TalesForge.Schemas.WorldState`), unused `world_clock` UTC column |
 | `turns` | Auditable history: `player_action`, `narrative`, `mechanical_resolution` |
 | `scenes` | Per `(session, location_id)` exposition + optional `image_url` |
-| `characters` | One row per character, player or NPC (`controller` `player` \| `gm` \| `bot`), with OCEAN, Maslow level and concerns. Written at session create and in each turn's Multi (`TalesForge.Characters.Store.write_multi/2`), and backfilled for older sessions with `TalesForge.Characters.Store.backfill/0`. The player character's row is its only stored copy (refactor step 10b-2): a loaded session gets `world_state["character"]` from it (`TalesForge.Characters.Store.put_sheet/1`). A pack NPC's row is its only store (10f PR 5): `TalesForge.Characters.Roster` reads and writes it through `TalesForge.Characters.Rows` as a `TalesForge.Characters.Person` (place, mood, stock in `inventory`, and `runtime` with the memories, concern wait and initiative flags; its relationship score toward the player character is a `character_memories` fact of kind `relationship`, `TalesForge.Characters.Memory.Relationships`), in the caller's transaction, and gives each memory its `character_memories` row when it is recorded. The GM characters' rows, read as the session's cast (`TalesForge.Characters.Store.cast/1`, `TalesForge.Game.Cast`), hold the NPCs' wounds and vitality, their gut reaction (`runtime["reaction"]`) and the minor foes (10f PR 4). `lifetime` (`persistent` by default, `scene` for a minor foe) says when a row goes: `TalesForge.Characters.Store.end_scene_multi/2` removes the `scene` rows of a place when the player leaves it or takes a long rest there, and nothing else reads the column |
+| `characters` | One row per character, player or NPC (`controller` `player` \| `gm` \| `bot`), with OCEAN, Maslow level and concerns. Written at session create and in each turn's Multi (`TalesForge.Characters.Store.write_multi/2`), and backfilled for older sessions with `TalesForge.Characters.Store.backfill/0`. The player character's row is its only stored copy (refactor step 10b-2): a loaded session gets `world_state["character"]` from it (`TalesForge.Characters.Store.put_sheet/1`). A pack NPC's row is its only store (10f PR 5): `TalesForge.Characters.Roster` reads and writes it through `TalesForge.Characters.Rows` as a `TalesForge.Characters.Person` (place, mood, stock in `inventory`, and `runtime` with the memories, concern wait and initiative flags; its relationship score toward the player character is a `character_memories` fact of kind `relationship`, `TalesForge.Characters.Memory.Relationships`), in the caller's transaction, and gives each memory its `character_memories` row when it is recorded. The GM characters' rows, read as the session's cast (`TalesForge.Characters.Store.cast/1`, `TalesForge.Characters.Cast`), hold the NPCs' wounds and vitality, their gut reaction (`runtime["reaction"]`) and the minor foes (10f PR 4). `lifetime` (`persistent` by default, `scene` for a minor foe) says when a row goes: `TalesForge.Characters.Store.end_scene_multi/2` removes the `scene` rows of a place when the player leaves it or takes a long rest there, and nothing else reads the column |
 | `character_memories` | One character's own view (felt, salience, secret) of an event in `session_events`. Mirrored from each NPC's `runtime_state["memories"]` (matched on tick + text, never duplicated); nothing reads it yet |
 
 NPC skills, stats and OCEAN defaults come from `TalesForge.Characters.Defaults`: pure Elixir from race, class, standing, occupation and seniority. The global labels are in `priv/characters/defaults.json`, and each pack can add its own in `character_defaults.json`. An NPC file's `derive` block holds the inputs, and its authored keys are overrides. NPC skills are on the PC scale (journeyman 8, master 12) and are used only by `Train`. The GM prompt never shows them.
@@ -81,7 +81,7 @@ Player character creation lives in `TalesForge.Characters.Creation`, which is pu
 
 The creation screen is `TalesForgeWeb.CreationLive` at `/new/:adventure` (and `/new/:adventure/:draft_id` for a saved draft): a talk with the creation GM fills the parts of a draft, the player can edit every part, tweak the stats and OCEAN, and "Begin the tale" fills what is still blank, then creates the session and opens `/play/:id`. See `docs/character-creation-v2-tech-note.md`. The old step-by-step form (`CreateCharacterLive`, a dev and test route only) was deleted in creation slice 7. The route sits behind the default sign-in like every page.
 
-`world_state` today (seeded by `TalesForge.Game.World.default_world_state/0`) holds `adventure_id`, `location_id` / `location_name`, `present_npcs`, `world_tick` / `world_clock` label, `last_scene_location`, `situation_lines`, `character`, and `locations`. The `npc_state` and `npc_moods` copies are gone (10f PR 4): an older stored world that still holds them is read without them and saved without them (`TalesForge.Schemas.WorldState`). Time is discrete: `TalesForge.Game.WorldClock.advance/2` adds **+1 tick per player turn** (1 tick ≈ 15 in-game minutes; 4 ≈ 1 hour; 96 ≈ 1 day). There is **no wall-clock while idle**. Off-screen actors currently do almost nothing.
+`world_state` today (seeded by `TalesForge.World.Crossroads.default_world_state/0`) holds `adventure_id`, `location_id` / `location_name`, `present_npcs`, `world_tick` / `world_clock` label, `last_scene_location`, `situation_lines`, `character`, and `locations`. The `npc_state` and `npc_moods` copies are gone (10f PR 4): an older stored world that still holds them is read without them and saved without them (`TalesForge.Schemas.WorldState`). Time is discrete: `TalesForge.World.Clock.advance/2` adds **+1 tick per player turn** (1 tick ≈ 15 in-game minutes; 4 ≈ 1 hour; 96 ≈ 1 day). There is **no wall-clock while idle**. Off-screen actors currently do almost nothing.
 
 Play pipeline (`AGENTS.md` + `GameSessions` + workers):
 
@@ -207,7 +207,7 @@ Marta remains a **person with a concern**, not a front. The thing under the mine
 
 14. **Image generation is adjacent, not this design.**
 
-15. **Session create is a dual path, keyed by `adventure_id`.** `adventure_id` is not a `GameSession` column (`changeset` casts `name | status | world_state | world_clock`). **tin_valley** (and later complete packs) uses `TalesForge.Game.Pack.load/1` fail-fast: connected `exits`, pack NPCs only, pack fronts. **crossroads_ledger** (default, HomeLive, `mix e2e.smoke`) keeps **today’s seed**: `World.default_world_state/0` and/or existing `resolve_adventure_world_state/1`, `priv/npcs/*.json` including Henrik, dangling `kings_road` allowed, **zero** fronts. Do **not** run Crossroads through tin_valley’s fail-fast loader. Tracer sessions: `create_session(%{name: "Tin Valley", adventure_id: "tin_valley"})` from tests/IEx.
+15. **Session create is a dual path, keyed by `adventure_id`.** `adventure_id` is not a `GameSession` column (`changeset` casts `name | status | world_state | world_clock`). **tin_valley** (and later complete packs) uses `TalesForge.World.Pack.load/1` fail-fast: connected `exits`, pack NPCs only, pack fronts. **crossroads_ledger** (default, HomeLive, `mix e2e.smoke`) keeps **today’s seed**: `World.default_world_state/0` and/or existing `resolve_adventure_world_state/1`, `priv/npcs/*.json` including Henrik, dangling `kings_road` allowed, **zero** fronts. Do **not** run Crossroads through tin_valley’s fail-fast loader. Tracer sessions: `create_session(%{name: "Tin Valley", adventure_id: "tin_valley"})` from tests/IEx.
 
 16. **One DB transaction per player turn for session, turn, events, and front patches.** `TurnProcessor` persists those four together (`Ecto.Multi`) **after** WorldSim and **before** `NPCRegistry.sync` / signals / `{:turn_completed, payload}`. Scene jobs reload from Postgres; if the Multi is missing, the approach/nest scene sees stale clocks. A failed tick must not leave a `Turn` row without matching `session_events` / `FrontInstance` updates.
 
@@ -295,7 +295,7 @@ Do not merge these layers. Authored files are copied into instance rows at sessi
 | Opening lines | Pack `situation_lines` | Unchanged Marta / tavern door |
 | HomeLive / e2e | Not used | Must stay green |
 
-**Loader (tin_valley only at create time):** `TalesForge.Game.Pack.load(adventure_id)` reads `priv/adventures/<adventure_id>/` and returns:
+**Loader (tin_valley only at create time):** `TalesForge.World.Pack.load(adventure_id)` reads `priv/adventures/<adventure_id>/` and returns:
 
 ```elixir
 %{
@@ -443,7 +443,7 @@ The persisted `session_events` row uses the table `binary_id` primary key as the
 | Layer | Module | Reads pack keys | Writes |
 |-------|--------|-----------------|--------|
 | **Triggers** | `TalesForge.Game.Events.from_turn/1` | Location/front `triggers[]`: `on`, `location_id`, `player_in`, `unless_skill`, `min_outcome`, `event`, `player_aware_on_notice` | `[event]` maps |
-| **Rules** | `TalesForge.Game.Fronts.Rules.match/2` | Front `rules[]`: `on_event`, `move` or `public_fact` / clock deltas | palette moves or fact writes |
+| **Rules** | `TalesForge.World.Fronts.Play.Rules.match/2` | Front `rules[]`: `on_event`, `move` or `public_fact` / clock deltas | palette moves or fact writes |
 
 `Events.from_turn(player_action, handler, mechanical, world_before, world_after)` (pure, no Repo) derives:
 
@@ -620,7 +620,7 @@ state
 
 Text and `visibility` come from the pack (`moves.raise_alert.public_fact`), not hardcoded in Elixir.
 
-Implementation: `TalesForge.Game.Fronts.Moves.apply/1` with multiclause heads + guards.
+Implementation: `TalesForge.World.Fronts.Play.Moves.apply/1` with multiclause heads + guards.
 
 ```elixir
 @spec apply(map(), String.t(), map()) :: {:ok, map()} | {:error, term()}
@@ -909,7 +909,7 @@ TalesForge.World.Fronts.persist_tick(session, sim_result) :: {:ok, session} | {:
 TalesForge.World.Fronts.record_memory(session_id, front_id, memory)
 ```
 
-Pack load is files (`Game.Pack`); front definitions are never read from the database.
+Pack load is files (`World.Pack`); front definitions are never read from the database.
 
 ### LLM
 
@@ -1006,15 +1006,15 @@ Add a "Perceived world" section (a level-2 heading in the prompt) from `Percepti
 
 ### Pack format (authored, human-readable)
 
-New adventure `priv/adventures/tin_valley/` (tracer). Conventional containers (`world/`, `npcs/`, `rules/`), read by `Game.Pack`. Add `fronts/` (JSON — clocks and predicates are data) and `portents/` (markdown prose).
+New adventure `priv/adventures/tin_valley/` (tracer). Conventional containers (`world/`, `npcs/`, `rules/`), read by `World.Pack`. Add `fronts/` (JSON — clocks and predicates are data) and `portents/` (markdown prose).
 
 ```
 priv/adventures/tin_valley/
   adventure.md                 # adventure_id: tin_valley, starting_location_id: valley_inn
                                # initial_present_npc_ids: [innkeep]
-                               # title, blurb, home_order: how Game.Adventures lists it
-  canon.json                   # peoples, classes, origins the world allows (Game.WorldCanon)
-  prologue.md                  # narrator prologue, shown only if player_safe: true (Game.Prologue)
+                               # title, blurb, home_order: how World.Adventures lists it
+  canon.json                   # peoples, classes, origins the world allows (World.Adventures.Canon)
+  prologue.md                  # narrator prologue, shown only if player_safe: true (World.Adventures.Prologue)
   rules/                       # copy from crossroads_ledger/rules (Importer.copy_rules/2)
   world/
     valley_inn.md              # exits: [market_square]
@@ -1164,7 +1164,7 @@ Example `fronts/miners_guild.json` (clocks only, tracer):
 }
 ```
 
-The game loads the JSON via `Game.Pack.load/1`; there is no database import step.
+The game loads the JSON via `World.Pack.load/1`; there is no database import step.
 
 ### Runtime Ecto (play loop)
 

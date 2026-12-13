@@ -8,7 +8,8 @@ defmodule TalesForge.Ops.AdminTest do
   alias TalesForge.GameSessions
   alias TalesForge.Ops.Admin
   alias TalesForge.Repo
-  alias TalesForge.Schemas.{AICall, FrontInstance, GameSession, SessionEvent}
+  alias TalesForge.Schemas.{AICall, GameSession, SessionEvent}
+  alias TalesForge.World.Schemas.FrontInstance
 
   test "stats returns counts" do
     before = Admin.stats()

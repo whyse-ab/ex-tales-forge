@@ -4,7 +4,7 @@ defmodule TalesForgeWeb.CreationPrologueTest do
 
   import Phoenix.LiveViewTest
 
-  alias TalesForge.Game.Prologue
+  alias TalesForge.World.Adventures.Prologue
   alias TalesForgeWeb.CreationPrologue
 
   defp html(adventure_id) do

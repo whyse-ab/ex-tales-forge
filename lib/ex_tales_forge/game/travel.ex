@@ -17,13 +17,14 @@ defmodule TalesForge.Game.Travel do
   (child and parent) has distance 0. The walk speed is #{80} m a minute.
 
   The game time is the walk time rounded to the nearest 15-minute tick
-  (`TalesForge.Game.WorldClock`). Thus a step inside a building or a village
+  (`TalesForge.World.Clock`). Thus a step inside a building or a village
   costs no tick, and travel at region scale costs ticks by distance.
 
   Pure: no Repo, no LLM.
   """
 
-  alias TalesForge.Game.{Movement, WorldClock}
+  alias TalesForge.Game.Movement
+  alias TalesForge.World.Clock
 
   @cell_m %{"building" => 2, "settlement" => 20, "region" => 200}
   @walk_m_per_minute 80
@@ -72,7 +73,7 @@ defmodule TalesForge.Game.Travel do
   def ticks(world, from, to) do
     with true <- Movement.tree?(world),
          minutes when is_integer(minutes) <- minutes(world, from, to) do
-      round(minutes / WorldClock.minutes_per_tick())
+      round(minutes / Clock.minutes_per_tick())
     else
       _ -> nil
     end

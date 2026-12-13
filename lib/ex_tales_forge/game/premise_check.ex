@@ -54,7 +54,7 @@ defmodule TalesForge.Game.PremiseCheck do
 
   alias TalesForge.Game.Inventory
   alias TalesForge.Game.PremiseCheck.Input
-  alias TalesForge.Game.WorldClock
+  alias TalesForge.World.Clock
 
   @typedoc "One claim found in the player's words."
   @type claim ::
@@ -219,16 +219,16 @@ defmodule TalesForge.Game.PremiseCheck do
 
   @doc """
   The known persons of a state (`:people`): the session's cast
-  (`TalesForge.Game.Cast`) as `%{id: _, name: _, role: _}`, by id.
+  (`TalesForge.Characters.Cast`) as `%{id: _, name: _, role: _}`, by id.
 
       iex> TalesForge.Game.PremiseCheck.people(%{"innkeep" =>
       ...>   %TalesForge.Characters.GameCharacter{slug: "innkeep", name: "Brenna Holt", role: "innkeeper"}})
       [%{id: "innkeep", name: "Brenna Holt", role: "innkeeper"}]
   """
-  @spec people(TalesForge.Game.Cast.t()) :: [map()]
+  @spec people(TalesForge.Characters.Cast.t()) :: [map()]
   def people(cast) do
     cast
-    |> TalesForge.Game.Cast.sorted()
+    |> TalesForge.Characters.Cast.sorted()
     |> Enum.map(&%{id: &1.slug, name: &1.name, role: &1.role})
   end
 
@@ -563,7 +563,7 @@ defmodule TalesForge.Game.PremiseCheck do
         finding(
           :time,
           "it is #{claimed}",
-          "Player claims it is #{claimed}; the clock says #{WorldClock.format(tick)}. Narrate the #{period}."
+          "Player claims it is #{claimed}; the clock says #{Clock.format(tick)}. Narrate the #{period}."
         )
       ]
     end

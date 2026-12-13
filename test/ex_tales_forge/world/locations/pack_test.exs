@@ -8,7 +8,7 @@ defmodule TalesForge.World.Locations.PackTest do
     assert [%{id: "valley_inn", z: 0, scale: "room"}] = grids["valley_inn"]
     assert Pack.grid(grids, "valley_inn", 0).cells[{9, 0, 0}].item == "main door"
     assert Pack.grid(grids, "valley_inn", 1) == nil
-    assert Map.has_key?(TalesForge.Game.Pack.load("tin_valley").locations, "valley_inn")
+    assert Map.has_key?(TalesForge.World.Pack.load("tin_valley").locations, "valley_inn")
   end
 
   @tag :tmp_dir

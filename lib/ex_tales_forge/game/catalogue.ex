@@ -17,7 +17,7 @@ defmodule TalesForge.Game.Catalogue do
   alias TalesForge.Game.Catalogue.Act
   alias TalesForge.Game.Economy
   alias TalesForge.Game.Inventory
-  alias TalesForge.Game.WorldClock
+  alias TalesForge.World.Clock
 
   @manners %{
     "quickly" => %{time: 0.5, roll: -2, stealth: false},
@@ -80,7 +80,7 @@ defmodule TalesForge.Game.Catalogue do
   """
   @spec wage(map(), non_neg_integer()) :: pos_integer()
   def wage(world, ticks) do
-    hours = max(1, div(ticks, WorldClock.ticks_per_hour()))
+    hours = max(1, div(ticks, Clock.ticks_per_hour()))
     Economy.unskilled_wage(world) * hours
   end
 
@@ -134,7 +134,7 @@ defmodule TalesForge.Game.Catalogue do
   """
   @spec apply(map(), Act.t()) :: {map(), {:ok, map()} | {:error, String.t()} | nil}
   def apply(world, %Act{handler: %{handler: "work", state_hints: hints}}) do
-    pay = wage(world, hints["ticks"] || WorldClock.ticks_per_hour())
+    pay = wage(world, hints["ticks"] || Clock.ticks_per_hour())
     {update_coins(world, pay), {:ok, %{applied: [%{"kind" => "wage", "copper" => pay}]}}}
   end
 

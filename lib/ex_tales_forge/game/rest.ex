@@ -2,7 +2,7 @@ defmodule TalesForge.Game.Rest do
   @moduledoc """
   Where a character can sleep, and what a sleep request does elsewhere.
 
-  A long sleep (eight hours, `TalesForge.Game.WorldClock.parse_duration/1`)
+  A long sleep (eight hours, `TalesForge.World.Clock.parse_duration/1`)
   happens only at a rest place. A rest place is a location whose world data
   says that it gives beds: an inn, a tavern or a lodging house (by its id,
   name, aliases or the first words of its blurb), or a place with a bed, cot,
@@ -18,8 +18,8 @@ defmodule TalesForge.Game.Rest do
   """
 
   alias TalesForge.Game.Schemas.HandlerResult
-  alias TalesForge.Game.World
-  alias TalesForge.Game.WorldClock
+  alias TalesForge.World.Clock
+  alias TalesForge.World.Crossroads
 
   @lodging_word ~r/\b(inn|tavern|alehouse|lodge|lodging|lodging house|hostel|hostelry|guesthouse|guest house|boarding house|bunkhouse|barracks|dormitory|bedroom|inn room)\b/iu
   @blurb_lodging ~r/^\s*(?:an?|the)\s+(?:[\w'-]+[\s,]+){0,4}(?:inn|tavern|alehouse|lodge|lodging house|hostel|hostelry|guesthouse|boarding house|bunkhouse)\b/iu
@@ -47,7 +47,8 @@ defmodule TalesForge.Game.Rest do
   """
   @spec rest_place?(map(), String.t() | nil) :: boolean()
   def rest_place?(world, location_id) when is_map(world) and is_binary(location_id) do
-    location = get_in(world, ["locations", location_id]) || World.location(location_id) || %{}
+    location =
+      get_in(world, ["locations", location_id]) || Crossroads.location(location_id) || %{}
 
     lodging_name?([location_id, location["name"] | List.wrap(location["aliases"])]) or
       Regex.match?(@blurb_lodging, to_string(location["blurb"] || "")) or
@@ -132,9 +133,9 @@ defmodule TalesForge.Game.Rest do
       when is_integer(ticks) and is_map(world) do
     location_id = world["location_id"]
 
-    if ticks > WorldClock.ticks_per_hour() and sleep_request?(text) and
+    if ticks > Clock.ticks_per_hour() and sleep_request?(text) and
          not rest_place?(world, location_id) do
-      short = WorldClock.ticks_per_hour()
+      short = Clock.ticks_per_hour()
 
       %HandlerResult{
         result
@@ -156,6 +157,7 @@ defmodule TalesForge.Game.Rest do
 
   defp place_name(world, location_id) do
     get_in(world, ["locations", location_id || "", "name"]) ||
-      get_in(World.location(location_id || "") || %{}, ["name"]) || location_id || "this place"
+      get_in(Crossroads.location(location_id || "") || %{}, ["name"]) || location_id ||
+      "this place"
   end
 end

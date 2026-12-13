@@ -7,7 +7,8 @@ defmodule TalesForge.Game.PremiseCheck.Input do
   narration, or just their number).
   """
 
-  alias TalesForge.Game.{Inventory, WorldClock}
+  alias TalesForge.Game.Inventory
+  alias TalesForge.World.Clock
 
   defstruct world_before: nil, world_after: nil, fronts: [], won_fights: 0
 
@@ -58,7 +59,7 @@ defmodule TalesForge.Game.PremiseCheck.Input do
   end
 
   defp clock(%{"world_tick" => tick}) when is_integer(tick) and tick >= 0,
-    do: %{tick: tick, period: WorldClock.period(tick)}
+    do: %{tick: tick, period: Clock.period(tick)}
 
   defp clock(_world), do: nil
 

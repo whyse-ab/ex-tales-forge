@@ -15,7 +15,8 @@ defmodule Mix.Tasks.E2e.Smoke do
   alias TalesForge.AI.LLM
   alias TalesForge.GameSessions
   alias TalesForge.Repo
-  alias TalesForge.Schemas.{Scene, Turn}
+  alias TalesForge.Schemas.Turn
+  alias TalesForge.World.Schemas.Scene
 
   @shortdoc "Run live E2E smoke test (requires mix phx.server + XAI_API_KEY)"
 

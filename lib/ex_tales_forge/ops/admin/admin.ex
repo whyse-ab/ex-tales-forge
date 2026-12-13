@@ -24,7 +24,8 @@ defmodule TalesForge.Ops.Admin do
   alias TalesForge.Ops.Admin.{TurnDiff, TurnView}
   alias TalesForge.Ops.Admin.TurnDiff.Hunks
   alias TalesForge.Repo
-  alias TalesForge.Schemas.{GameSession, Scene, Turn}
+  alias TalesForge.Schemas.{GameSession, Turn}
+  alias TalesForge.World.Schemas.Scene
 
   @doc "Row counts for the admin dashboard."
   @spec stats() :: %{atom() => non_neg_integer()}

@@ -31,8 +31,8 @@ defmodule TalesForge.Game.Intent do
   alias TalesForge.Game.Rest
   alias TalesForge.Game.Schemas.{IntentExtraction, PlayerAction, SingleAction}
   alias TalesForge.Game.WalkThenTrade
-  alias TalesForge.Game.WorldClock
   alias TalesForge.World
+  alias TalesForge.World.Clock
 
   @no_skill_types ~w(move wait train pickup drop buy sell trade spend)a
   # Scene-change fix, 2026-10-07: more ways to say "I go
@@ -616,7 +616,7 @@ defmodule TalesForge.Game.Intent do
   end
 
   defp maybe_put_wait_ticks(params, raw_action, type) when type in [:wait, :train] do
-    Map.put(params, "ticks", WorldClock.parse_duration(raw_action))
+    Map.put(params, "ticks", Clock.parse_duration(raw_action))
   end
 
   defp maybe_put_wait_ticks(params, _, _), do: params
