@@ -1,5 +1,9 @@
 defmodule TalesForge.Ops.Eval do
   @moduledoc """
+  Owns: The offline evaluation of intent reading: fixtures, readers, metrics and reports.
+
+  Does not belong here: The live intent read (use Turn). The Jev call itself (use AI). Persona playtests (use Ops.Playtest).
+
   Offline evaluation harness for player-intent reading.
 
   Loads the labelled fixture (`test/fixtures/intent_eval/items.jsonl` and

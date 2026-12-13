@@ -1,5 +1,9 @@
 defmodule TalesForge.Turn do
   @moduledoc """
+  Owns: The turn engine: intent, rules (mechanics, combat, movement), trade, checks, sessions, turn records and the turn runner.
+
+  Does not belong here: Prose or Jev calls and their cost log (use AI). Places and perception (use World). Character data (use Characters). Playtest and eval tooling (use Ops).
+
   The public module of the Turn area (decision 0012). Other areas call this
   module, not the Turn internals. Each function delegates at run time to the
   internal module that does the work. The functions are grouped by what

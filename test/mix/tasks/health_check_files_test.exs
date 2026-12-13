@@ -64,6 +64,46 @@ defmodule Mix.Tasks.Health.Check.FilesTest do
     end
   end
 
+  describe "docs-only changes (decision 0018)" do
+    @old """
+    defmodule A do
+      def f(x), do: x + 1
+    end
+    """
+
+    test "a file whose only change is @moduledoc or @doc text has the same code, so the net skips it" do
+      new = ~S'''
+      defmodule A do
+        @moduledoc """
+        A new moduledoc.
+        """
+
+        # A comment and other whitespace.
+        @doc "Adds one."
+        def f(x),   do: x + 1
+      end
+      '''
+
+      assert Files.code({:ok, new}) == Files.code({:ok, @old})
+    end
+
+    test "a code change still counts, also next to a doc change" do
+      new = """
+      defmodule A do
+        @doc "Adds two."
+        def f(x), do: x + 2
+      end
+      """
+
+      refute Files.code({:ok, new}) == Files.code({:ok, @old})
+    end
+
+    test "a new or a deleted file is not docs-only" do
+      refute Files.code({:ok, @old}) == Files.code({:error, :enoent})
+      refute Files.code(:error) == Files.code({:ok, @old})
+    end
+  end
+
   describe "new files" do
     test "are left out of the net" do
       assert Files.errors(%{"lib/a.ex" => 100}, %{"lib/a.ex" => 99, "lib/new.ex" => 500}) == []

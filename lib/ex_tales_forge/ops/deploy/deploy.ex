@@ -1,5 +1,9 @@
 defmodule TalesForge.Ops.Deploy do
   @moduledoc """
+  Owns: The deploy lanes and the checks of deploy tooling.
+
+  Does not belong here: Game code (use the game area). The code heat map (use Ops.Maintenance). Fly secrets and scale (they are Fly writes, see `CONTRIBUTING.md`).
+
   The public module of the Deploy sub-area of Ops (decision 0012). Other
   areas call this module, not the Deploy internals. Each function delegates
   at run time to the internal module that does the work. The functions are

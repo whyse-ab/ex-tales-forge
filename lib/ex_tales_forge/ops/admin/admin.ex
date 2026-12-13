@@ -1,5 +1,9 @@
 defmodule TalesForge.Ops.Admin do
   @moduledoc """
+  Owns: Admin reads of sessions, their NPCs and turns, the turn view and the turn diff.
+
+  Does not belong here: Admin sign-in (use Accounts). Turn rules and turn records (use Turn). Playtest runs (use Ops.Playtest).
+
   Admin context for sessions, their NPCs, turns, and NPC definition files.
 
   This is the public module of the Admin sub-area of Ops (decision 0012).
