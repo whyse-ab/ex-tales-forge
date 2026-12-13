@@ -93,6 +93,10 @@ end
 
 defmodule TalesForge.World do
   @moduledoc """
+  Owns: Places, locations and grids, positions, perception, prices, canon, fronts, scenes, adventures and the world clock.
+
+  Does not belong here: Characters and Memory (use Characters). Turn rules, combat and trade (use Turn). Prompt text (use Turn). Items (use Items).
+
   The one public module of the World area (decision 0012). Other areas call
   this module, not the World internals. The public functions delegate at run
   time and are grouped by what callers need: places and moves, positions,

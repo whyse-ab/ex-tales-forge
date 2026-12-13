@@ -1,6 +1,29 @@
 # Contributing to ex-tales-forge
 
-Read `AGENTS.md` first: it has the stack, the deploy lanes and the coding rules. This file holds the writing rules for people and agents.
+Read `AGENTS.md` first: it is a short map of the code areas and the rules for how changes land. This file holds the detail of how changes land, and the writing rules for people and agents.
+
+## How changes land (detail)
+
+`AGENTS.md` has the short version. This section holds the detail.
+
+3. **Fredrik merges.** Bots do not merge, except the security lane (lock-only Hex bumps of existing packages, majors allowed; a PR that adds or removes a package, or uses a git or other non-hex ref, goes to Fredrik's list) and the security-fix lane (a high or critical advisory fix with the label `security-fix`, merged only outside Mon–Fri 08:00–18:00 Europe/Stockholm, through `security-lane.yml`).
+4. **Production deploy.** Fredrik's merge is the approval, for a game PR too (Fredrik, 2026-12-02). After green CI, `deploy-lanes.yml` deploys the tip of `main` by itself and rolls back if the production smoke check fails (hobby mode; `playtest.yml` is manual only). A change that adds or removes a package, uses a non-hex ref, or ships only docs, tests or Markdown gets no automatic deploy. For a package or non-hex ref, Fredrik's OK for that sha starts it by hand through the `production` environment and its reviewer gate: `gh workflow run deploy-production.yml -R whyse-ab/ex-tales-forge -f sha=<full 40-character sha>`.
+5. **Fly writes** (secrets, scale, stop, delete) need Fredrik's own OK in chat. Deletes are a separate ask. Secret names only, never values (`whyse-ab/team:tales-forge/docs/fly-secrets.md`).
+
+### Hobby mode
+
+Tales Forge is in hobby mode (`whyse-ab/team:tales-forge/docs/hobby-mode.md`): Fredrik builds at his
+own pace. Bobby is the only bot that works on this repo, and only when
+Fredrik asks or an on-call alert fires.
+
+Hobby mode (Fredrik, 3 Dec 2026): no flag hides work on production; new slices ship visible by default. The old playtest-only flags are on by default and are deleted one PR per flag; one that is still in the code can be set to `off` in the environment.
+
+### Standing rules
+
+- **AI cap and key changes need Fredrik's OK.** Changing a cap (`AI_CAP_SESSION_USD`, `AI_CAP_DAY_USD`, `AI_CAP_PERSONA_RUN_USD`), or adding an AI key, needs Fredrik's OK.
+- **Golden prompts** stay byte-identical unless a change is intended. Review the golden diff and say so in the PR.
+- **No Fly DNS or cert changes.** `tales-forge.ai` stays on Netlify until the Fly app replaces it. No environment gets Fly certificates or DNS changes; deploys are verified on the `fly.dev` apps.
+- **Record decisions in `docs/decisions/`**, one file for each decision.
 
 ## Language: positive framing and ASD-STE100
 

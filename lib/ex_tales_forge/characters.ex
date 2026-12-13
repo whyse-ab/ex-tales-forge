@@ -1,5 +1,9 @@
 defmodule TalesForge.Characters do
   @moduledoc """
+  Owns: Characters, one shape for players and NPCs: creation, drafts, roster and Memory.
+
+  Does not belong here: Places and perception (use World). Turn rules and sessions (use Turn). Items (use Items). Player accounts (use Accounts).
+
   The one public module of the Characters area (decision 0012). Other areas
   call this module, not the modules under `TalesForge.Characters.*`. Memory
   is part of a character (decision 0011), so this module is also the door to

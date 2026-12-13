@@ -38,4 +38,10 @@ Good design is design that is easier to change than the alternative. Every decis
 - The domain never calls the web layer. The UI is built from components first; layouts and styles come after.
 - Risky game behaviour ships behind a flag that stays off on prod until it passes on playtest.
 - Times are stored in UTC and shown in the viewer's local time. A dependency is added only if it is actively maintained or held in high standing in the community.
+- **Plain Ecto + Repo everywhere.** Don't add a second data layer without a decision.
+- **Call-type rule** (`docs/call-types.md`): structured in + structured out = Elixir; unstructured in + structured out = Jev; prose = LLM. Use the LLM last, with the smallest input possible.
+- **Intent before the GM.** One Jev call (`INTENT_JEV=on`), Elixir heuristic as fallback. The GM gets a typed `PlayerAction` plus a short quote. The raw message never goes to the GM.
+- Important authored state stays human-readable in `priv/`.
+- LLM replies use structured JSON with a strict schema.
+- Turn history is auditable: every turn is a `Turn` row.
 - Design, UX and plan docs live in docs/ on GitHub, never only on the bot box.
