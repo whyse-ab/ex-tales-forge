@@ -24,6 +24,10 @@
 - The `boundary` library: it adds a dependency and a compiler. Its allowlist (`dirty_xrefs`) exempts a target module for every caller, not one caller and module pair. So a new caller of an exempted internal module passes.
 - A big bang that fixes all violations before the check lands.
 
+## Risks
+
+- The task reads internal Mix API: `Mix.Compilers.Elixir.read_manifest/1` and its source and module records. An Elixir upgrade can break it. Then the check fails loudly, because every allowlist entry turns stale.
+
 ## Link to issue/PR
 
 Issue 894.
