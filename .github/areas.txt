@@ -1,0 +1,116 @@
+# Code areas for `mix areas.check` (issue 894, decision 0012).
+#
+# Each area calls another area only through that area's public modules and
+# public data types. The data types are the "Types" in each public module's
+# moduledoc. A file in no area is "unassigned": a call from it into an area's
+# internals is a violation, and a call into it is not.
+#
+# Format: one entry per line under an [area] section. `#` starts a comment.
+#   files <pattern>    a file of the area. Patterns are those of
+#                      .github/deploy-lanes.txt: `dir/` is everything under
+#                      dir, `*` is within one path segment, `**` is across
+#                      segments, anything else is an exact path.
+#   public <Module>    a public module of the area
+#   type <Module>      a public data type of the area
+# A pattern that matches no file fails the check.
+# Today's exceptions are in .github/areas-allowlist.txt.
+
+[characters]
+files lib/ex_tales_forge/characters.ex
+files lib/ex_tales_forge/characters/
+public TalesForge.Characters
+type TalesForge.Characters.GameCharacter
+type TalesForge.Characters.Schemas.GameCharacter
+type TalesForge.Characters.Memory.Entry
+type TalesForge.Characters.Drafts.StoredDraft
+type TalesForge.Characters.Creation.Draft
+
+[world]
+files lib/ex_tales_forge/world.ex
+files lib/ex_tales_forge/world/
+public TalesForge.World
+public TalesForge.World.Perception
+type TalesForge.World.Locations.Position
+type TalesForge.World.Locations.Grid
+type TalesForge.World.Locations.Seen
+type TalesForge.World.Locations.Destination
+type TalesForge.World.Prices.Turn
+
+[items]
+files lib/ex_tales_forge/items/
+
+[turn]
+files lib/ex_tales_forge/turn.ex
+files lib/ex_tales_forge/turn/
+files lib/ex_tales_forge/workers/
+public TalesForge.Turn
+type TalesForge.Turn.Schemas.GameSession
+type TalesForge.Turn.Schemas.Turn
+type TalesForge.Turn.Schemas.TurnRecord
+type TalesForge.Turn.Schemas.SessionEvent
+type TalesForge.Turn.Structs.SingleAction
+type TalesForge.Turn.Structs.PlayerAction
+type TalesForge.Turn.Structs.IntentExtraction
+type TalesForge.Turn.Structs.HandlerResult
+type TalesForge.Turn.Structs.GMStructuredResponse
+type TalesForge.Turn.Intent.Clarify.Input
+type TalesForge.Turn.Intent.Calibration
+type TalesForge.Turn.Checks.SelfCheck
+
+[ai]
+files lib/ex_tales_forge/ai/
+public TalesForge.AI.Jev
+
+[accounts]
+files lib/ex_tales_forge/player_auth.ex
+files lib/ex_tales_forge/player_auth/
+files lib/ex_tales_forge/players.ex
+files lib/ex_tales_forge/players/
+files lib/ex_tales_forge/admin_auth.ex
+files lib/ex_tales_forge/admin_auth/
+files lib/ex_tales_forge/reviewer_auth.ex
+files lib/ex_tales_forge/reviewer_auth/
+files lib/ex_tales_forge/bearer_token.ex
+
+[ops]
+files lib/ex_tales_forge/ops.ex
+public TalesForge.Ops
+public TalesForge.Ops.Playtest
+public TalesForge.Ops.Eval
+public TalesForge.Ops.Deploy
+public TalesForge.Ops.Admin
+public TalesForge.Ops.Maintenance
+
+[ops.playtest]
+files lib/ex_tales_forge/ops/playtest/
+public TalesForge.Ops.Playtest
+type TalesForge.Ops.Playtest.CharacterChanges
+type TalesForge.Ops.Playtest.CharacterChanges.Character
+type TalesForge.Ops.Playtest.CharacterChanges.Field
+type TalesForge.Ops.Playtest.CharacterChanges.Summary
+
+[ops.eval]
+files lib/ex_tales_forge/ops/eval/
+public TalesForge.Ops.Eval
+type TalesForge.Ops.Eval.JevOpts
+
+[ops.deploy]
+files lib/ex_tales_forge/ops/deploy/
+public TalesForge.Ops.Deploy
+type TalesForge.Ops.Deploy.Lanes
+
+[ops.admin]
+files lib/ex_tales_forge/ops/admin/
+public TalesForge.Ops.Admin
+type TalesForge.Ops.Admin.TurnView
+type TalesForge.Ops.Admin.TurnDiff
+
+[ops.maintenance]
+files lib/ex_tales_forge/ops/maintenance/
+public TalesForge.Ops.Maintenance
+type TalesForge.Ops.Maintenance.CodeHeat
+type TalesForge.Ops.Maintenance.CodeHeat.Tracer
+
+[web]
+files lib/ex_tales_forge_web.ex
+files lib/ex_tales_forge_web/
