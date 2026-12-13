@@ -14,12 +14,14 @@ defmodule TalesForge.Characters.ReactionsTest do
   alias TalesForge.AI.Prompt.Files
   alias TalesForge.Characters.Reactions
   alias TalesForge.Config
-  alias TalesForge.Game.{Context, TurnProcessor}
-  alias TalesForge.Game.Schemas.{MechanicalResolution, PlayerAction}
-  alias TalesForge.Game.Turn.Intentions
-  alias TalesForge.GameSessions
   alias TalesForge.Schemas.AICall
+  alias TalesForge.Turn.Context
   alias TalesForge.Turn.Intent
+  alias TalesForge.Turn.Intentions
+  alias TalesForge.Turn.Processor
+  alias TalesForge.Turn.Sessions
+  alias TalesForge.Turn.Structs.MechanicalResolution
+  alias TalesForge.Turn.Structs.PlayerAction
 
   @xai_body %{
     "id" => "r1",
@@ -57,7 +59,7 @@ defmodule TalesForge.Characters.ReactionsTest do
       Application.put_env(:jev, :api_key, nil)
     end)
 
-    {:ok, session} = GameSessions.create_session(%{name: "Brenna", adventure_id: "tin_valley"})
+    {:ok, session} = Sessions.create_session(%{name: "Brenna", adventure_id: "tin_valley"})
     %{session: session}
   end
 
@@ -299,14 +301,14 @@ defmodule TalesForge.Characters.ReactionsTest do
     {action, _handler} = action(Context.build_gm_context(session), "ask Brenna for a room")
 
     assert {:ok, %{turn_count: 1}} =
-             TurnProcessor.run(session.id, {"ask Brenna for a room", PlayerAction.encode(action)})
+             Processor.run(session.id, {"ask Brenna for a room", PlayerAction.encode(action)})
 
     assert_receive {:at, :jev, t_jev}
     assert_receive {:at, :gm, t_gm, body}
     assert t_jev < t_gm
     assert List.last(body["messages"])["content"] =~ "- Brenna Holt — wary (0.7), stance cool"
 
-    refute Map.has_key?(GameSessions.get_session!(session.id).world_state, "npc_moods")
+    refute Map.has_key?(Sessions.get_session!(session.id).world_state, "npc_moods")
 
     assert TalesForge.Characters.Store.cast(session.id)["innkeep"].runtime["reaction"][
              "stance"
@@ -335,7 +337,7 @@ defmodule TalesForge.Characters.ReactionsTest do
     {action, _handler} = action(Context.build_gm_context(session), "ask Brenna for a room")
 
     assert {:ok, _} =
-             TurnProcessor.run(session.id, {"ask Brenna for a room", PlayerAction.encode(action)})
+             Processor.run(session.id, {"ask Brenna for a room", PlayerAction.encode(action)})
 
     assert TalesForge.Characters.Store.cast(session.id)["innkeep"].runtime["reaction"] == nil
     assert Repo.all(from c in AICall, where: c.purpose == "npc_reaction") == []
@@ -352,6 +354,6 @@ defmodule TalesForge.Characters.ReactionsTest do
       |> Intent.heuristic_intent(context.intent_context)
       |> Intent.validate_player_action(context.intent_context)
 
-    {action, TalesForge.Game.ActionHandler.resolve(action)}
+    {action, TalesForge.Turn.ActionHandler.resolve(action)}
   end
 end

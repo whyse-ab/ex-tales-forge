@@ -3,11 +3,11 @@ defmodule TalesForge.AI.LLMConvIdTest do
 
   alias TalesForge.AI.LLM
   alias TalesForge.AI.Prompt.Assemble
-  alias TalesForge.Game.Context
-  alias TalesForge.Game.Schemas.PlayerAction
-  alias TalesForge.Game.TurnProcessor
-  alias TalesForge.GameSessions
+  alias TalesForge.Turn.Context
   alias TalesForge.Turn.Intent
+  alias TalesForge.Turn.Processor
+  alias TalesForge.Turn.Sessions
+  alias TalesForge.Turn.Structs.PlayerAction
 
   @reply %{
     "choices" => [
@@ -41,7 +41,7 @@ defmodule TalesForge.AI.LLMConvIdTest do
   end
 
   test "a GM turn sends the game session id as x-grok-conv-id" do
-    {:ok, session} = GameSessions.create_session(%{name: "Conv Id"})
+    {:ok, session} = Sessions.create_session(%{name: "Conv Id"})
     flush_conv_ids()
     context = Context.build_intent_context(session)
 
@@ -51,7 +51,7 @@ defmodule TalesForge.AI.LLMConvIdTest do
       |> Intent.validate_player_action(context)
       |> PlayerAction.encode()
 
-    assert {:ok, _} = TurnProcessor.run(session.id, {"look around the tavern", player_action})
+    assert {:ok, _} = Processor.run(session.id, {"look around the tavern", player_action})
 
     session_id = session.id
     assert_received {:conv_id, [^session_id]}
@@ -59,7 +59,7 @@ defmodule TalesForge.AI.LLMConvIdTest do
   end
 
   test "persona and scorer calls for a session get their own conv id, not the session's" do
-    {:ok, session} = GameSessions.create_session(%{name: "Conv Id Persona"})
+    {:ok, session} = Sessions.create_session(%{name: "Conv Id Persona"})
     flush_conv_ids()
     session_id = session.id
     persona_id = session_id <> ":persona"
@@ -73,7 +73,7 @@ defmodule TalesForge.AI.LLMConvIdTest do
   end
 
   test "scene and GM calls of a session share the bare session id" do
-    {:ok, session} = GameSessions.create_session(%{name: "Conv Id Scene"})
+    {:ok, session} = Sessions.create_session(%{name: "Conv Id Scene"})
     session_id = session.id
 
     # The opening scene was written by the mock provider at create time; call

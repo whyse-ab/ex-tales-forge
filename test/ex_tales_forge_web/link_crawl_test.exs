@@ -12,9 +12,10 @@ defmodule TalesForgeWeb.LinkCrawlTest do
   """
   use TalesForgeWeb.ConnCase, async: false
 
-  alias TalesForge.GameSessions
+  alias TalesForge.Turn.Sessions
   alias TalesForge.Repo
-  alias TalesForge.Schemas.{PlaytestRun, PlaytestScore, Turn}
+  alias TalesForge.Schemas.{PlaytestRun, PlaytestScore}
+  alias TalesForge.Turn.Schemas.Turn
 
   @per_route 2
 
@@ -49,7 +50,7 @@ defmodule TalesForgeWeb.LinkCrawlTest do
   end
 
   defp seed do
-    {:ok, session} = GameSessions.create_session(%{name: "Crawl", adventure_id: "tin_valley"})
+    {:ok, session} = Sessions.create_session(%{name: "Crawl", adventure_id: "tin_valley"})
 
     run =
       Repo.insert!(%PlaytestRun{

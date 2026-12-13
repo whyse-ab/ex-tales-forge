@@ -91,7 +91,6 @@ test/ex_tales_forge_web/admin/playtest_live_test.exs
 [game]
 # Game engine code. Used only by `mix deploy.check_boundaries` (game code must
 # never depend on [admin] files); for lanes, everything off [admin] is normal.
-lib/ex_tales_forge/game/
 lib/ex_tales_forge/turn/
 lib/ex_tales_forge/world.ex
 lib/ex_tales_forge/world/
@@ -114,11 +113,8 @@ lib/ex_tales_forge/characters/thought.ex
 lib/ex_tales_forge/characters/cast.ex
 lib/ex_tales_forge/characters/reactions.ex
 lib/ex_tales_forge/items/
-lib/ex_tales_forge/intention.ex
 lib/ex_tales_forge/ai/jev/
 lib/ex_tales_forge/ai/gm_reasoning.ex
-lib/ex_tales_forge/game_sessions.ex
-lib/ex_tales_forge/game_sessions/
 lib/ex_tales_forge/characters/creation.ex
 lib/ex_tales_forge/characters/creation/
 lib/ex_tales_forge/workers/

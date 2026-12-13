@@ -33,7 +33,7 @@ defmodule TalesForge.Characters.Creation.Derive do
     (`sheet/2` says which, and why).
 
   The result is the shape of a pack character file, ready for
-  `TalesForge.GameSessions.create_session/1`. Before it returns, it passes the
+  `TalesForge.Turn.Sessions.create_session/1`. Before it returns, it passes the
   checks of `TalesForge.Characters.Creation.Checks` (point-buy budget, stat
   range, race picks, skill budget, signature skills, at least 5 skills and a
   name), so a character that is not legal comes back as `{:error, errors}`.

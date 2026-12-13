@@ -1,7 +1,7 @@
 defmodule TalesForge.Turn.Trade.TradeReplayV353Test do
   @moduledoc """
   Replays Gentry's v353 playtest (Tin Valley 169f4dcb, Crossroads f9467718,
-  2026-10-19) through `GameSessions.submit_message/3`: her words, the Jev
+  2026-10-19) through `Sessions.submit_message/3`: her words, the Jev
   intent read stored for each turn (`test/fixtures/replay/gentry_v353.json`)
   and the GM reply stored for each turn. After every turn, the coins and the
   goods of the player and the NPCs are conserved (Fredrik's trade rules).
@@ -12,7 +12,7 @@ defmodule TalesForge.Turn.Trade.TradeReplayV353Test do
 
   alias TalesForge.AI.Jev.Reading
   alias TalesForge.Characters
-  alias TalesForge.GameSessions
+  alias TalesForge.Turn.Sessions
   alias TalesForge.Ops.Admin
   alias TalesForge.Repo
   alias TalesForge.Turn.Trade.Inventory
@@ -56,12 +56,12 @@ defmodule TalesForge.Turn.Trade.TradeReplayV353Test do
     @recorded recorded
     test "#{adventure}: every turn conserves coins and goods" do
       {:ok, session} =
-        GameSessions.create_session(%{
+        Sessions.create_session(%{
           name: "Replay v353",
           adventure_id: @recorded["adventure_id"]
         })
 
-      {:ok, _} = GameSessions.ensure_scene(session.id)
+      {:ok, _} = Sessions.ensure_scene(session.id)
       start = snapshot(session.id)
 
       @recorded["turns"]
@@ -136,7 +136,7 @@ defmodule TalesForge.Turn.Trade.TradeReplayV353Test do
 
   # Gentry's admin edit before Tin Valley turn 24: the player's coins to 1c.
   defp maybe_admin_edit(session_id, "tin_valley", 24) do
-    session = GameSessions.get_session!(session_id)
+    session = Sessions.get_session!(session_id)
     world = put_in(session.world_state, ["character", "coins"], %{"copper" => 1})
     {:ok, _} = Admin.update_session_world_state(session, Jason.encode!(world))
   end
@@ -144,7 +144,7 @@ defmodule TalesForge.Turn.Trade.TradeReplayV353Test do
   defp maybe_admin_edit(_session_id, _adventure, _turn), do: :ok
 
   defp play(session_id, %{"text" => text, "jev" => jev, "gm" => gm}) do
-    context = TalesForge.Game.Context.build_intent_context(GameSessions.get_session!(session_id))
+    context = TalesForge.Turn.Context.build_intent_context(Sessions.get_session!(session_id))
     labels = Map.new(Reading.candidates(context), &{&1.id, &1.label})
     target = Map.get(labels, jev["target"], :none)
     action = String.to_existing_atom(jev["action"])
@@ -169,8 +169,8 @@ defmodule TalesForge.Turn.Trade.TradeReplayV353Test do
       _kind, _user, _system -> :default
     end)
 
-    {:ok, _} = GameSessions.submit_message(session_id, text)
-    {:ok, _} = GameSessions.ensure_scene(session_id)
+    {:ok, _} = Sessions.submit_message(session_id, text)
+    {:ok, _} = Sessions.ensure_scene(session_id)
     snapshot(session_id)
   end
 

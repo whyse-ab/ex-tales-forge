@@ -2,9 +2,9 @@ defmodule TalesForge.Turn.Rules.TravelTest do
   @moduledoc "Travel time from the place tree (board card 7aba0394, PR 2)."
   use TalesForge.DataCase, async: false
 
-  alias TalesForge.GameSessions
+  alias TalesForge.Turn.Sessions
   alias TalesForge.Repo
-  alias TalesForge.Schemas.GameSession
+  alias TalesForge.Turn.Schemas.GameSession
   alias TalesForge.Turn.Rules.Travel
   alias TalesForge.World.Pack
 
@@ -81,9 +81,9 @@ defmodule TalesForge.Turn.Rules.TravelTest do
 
     defp walk(env) do
       System.put_env("HIERARCHICAL_LOCATIONS", env)
-      {:ok, session} = GameSessions.create_session(%{adventure_id: "tin_valley"})
+      {:ok, session} = Sessions.create_session(%{adventure_id: "tin_valley"})
       before = session.world_state["world_tick"]
-      {:ok, _} = GameSessions.submit_message(session.id, "I walk out to the market square.")
+      {:ok, _} = Sessions.submit_message(session.id, "I walk out to the market square.")
       world = Repo.get!(GameSession, session.id).world_state
       {world["location_id"], world["world_tick"] - before}
     end

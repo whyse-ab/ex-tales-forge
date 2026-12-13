@@ -6,7 +6,10 @@ defmodule TalesForge.Turn.Rules.ProgressionSplitCharacterizationTest do
   """
   use ExUnit.Case, async: true
 
-  alias TalesForge.Game.Schemas.{HandlerResult, MechanicalResolution, PlayerAction, SingleAction}
+  alias TalesForge.Turn.Structs.HandlerResult
+  alias TalesForge.Turn.Structs.MechanicalResolution
+  alias TalesForge.Turn.Structs.PlayerAction
+  alias TalesForge.Turn.Structs.SingleAction
   alias TalesForge.Turn.Rules.Progression
   alias TalesForge.Turn.Rules.SkillSplit
 

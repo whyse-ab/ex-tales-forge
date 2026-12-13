@@ -8,7 +8,7 @@ defmodule TalesForge.Characters.Seeding do
   alias TalesForge.Characters
   alias TalesForge.Characters.{Defaults, Levers, Person, Seed}
   alias TalesForge.Repo
-  alias TalesForge.Schemas.GameSession
+  alias TalesForge.Turn.Schemas.GameSession
   alias TalesForge.World.Clock
   alias TalesForge.World.Features
   alias TalesForge.World.Pack

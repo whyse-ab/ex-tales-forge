@@ -7,14 +7,14 @@ defmodule TalesForge.Characters.BookmarksTest do
 
   alias TalesForge.Characters.Bookmarks
   alias TalesForge.Characters.Bookmarks.Bookmark
-  alias TalesForge.GameSessions
+  alias TalesForge.Turn.Sessions
   alias TalesForge.Repo
-  alias TalesForge.Schemas.Turn
+  alias TalesForge.Turn.Schemas.Turn
 
   doctest TalesForge.Characters.Bookmarks
 
   defp session(name) do
-    {:ok, session} = GameSessions.create_session(%{name: name, adventure_id: "tin_valley"})
+    {:ok, session} = Sessions.create_session(%{name: name, adventure_id: "tin_valley"})
     session
   end
 

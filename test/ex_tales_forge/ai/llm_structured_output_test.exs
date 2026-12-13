@@ -2,15 +2,18 @@ defmodule TalesForge.AI.LLMStructuredOutputTest do
   use TalesForge.DataCase, async: false
 
   alias TalesForge.AI.LLM
-  alias TalesForge.Game.Schemas.{GMStructuredResponse, HandlerResult, PlayerAction, SingleAction}
-  alias TalesForge.GameSessions
+  alias TalesForge.Turn.Structs.GMStructuredResponse
+  alias TalesForge.Turn.Structs.HandlerResult
+  alias TalesForge.Turn.Structs.PlayerAction
+  alias TalesForge.Turn.Structs.SingleAction
+  alias TalesForge.Turn.Sessions
 
   @system "GM SYSTEM"
   @user "RULES AND STATE"
 
   setup do
     # Created on the mock provider, so the opening scene makes no request.
-    {:ok, session} = GameSessions.create_session(%{name: "Structured GM"})
+    {:ok, session} = Sessions.create_session(%{name: "Structured GM"})
     System.put_env("LLM_PROVIDER", "xai")
     System.put_env("XAI_API_KEY", "test-key")
 

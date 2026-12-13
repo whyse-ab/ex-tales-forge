@@ -17,7 +17,7 @@ defmodule TalesForge.Turn.Rules.Rest do
   stays as it is.
   """
 
-  alias TalesForge.Game.Schemas.HandlerResult
+  alias TalesForge.Turn.Structs.HandlerResult
   alias TalesForge.World.Clock
   alias TalesForge.World.Crossroads
 
@@ -112,7 +112,7 @@ defmodule TalesForge.Turn.Rules.Rest do
 
   ## Examples
 
-      iex> alias TalesForge.Game.Schemas.HandlerResult
+      iex> alias TalesForge.Turn.Structs.HandlerResult
       iex> world = %{"location_id" => "crossroads_square",
       ...>   "locations" => %{"crossroads_square" => %{"name" => "Crossroads Square"}}}
       iex> result = %HandlerResult{handler: "wait", notes: "Wait 32 ticks.", state_hints: %{"ticks" => 32}}
@@ -265,13 +265,13 @@ defmodule TalesForge.Turn.Rules.WalkThenTrade do
   Hilde" (Gentry, playtest v392, session 63094001 T8). The intent step
   (`TalesForge.Turn.Intent`) gives the trade a `"move_to"` when the words name
   a place the character can reach in one walk (no checkpoint on the way);
-  the board step (`TalesForge.Game.Turn.Board`) walks there, then trades
+  the board step (`TalesForge.Turn.Board`) walks there, then trades
   there. The turn costs the walk, then the trade. Pure.
   """
 
-  alias TalesForge.Game.Schemas.SingleAction
   alias TalesForge.Turn.Rules.Movement
   alias TalesForge.Turn.Rules.Travel
+  alias TalesForge.Turn.Structs.SingleAction
   alias TalesForge.World
 
   @doc """
@@ -283,7 +283,7 @@ defmodule TalesForge.Turn.Rules.WalkThenTrade do
       ...>   "inn" => %{"name" => "The Inn", "exits" => ["smithy"]},
       ...>   "smithy" => %{"name" => "Smithy", "exits" => ["inn"]}}
       iex> at = %{"location_id" => "inn", "places" => places}
-      iex> sell = %TalesForge.Game.Schemas.SingleAction{action_type: :sell, target: "smith", parameters: %{}}
+      iex> sell = %TalesForge.Turn.Structs.SingleAction{action_type: :sell, target: "smith", parameters: %{}}
       iex> TalesForge.Turn.Rules.WalkThenTrade.walk(sell, Map.put(at, "overall_intent", "I walk to the smithy and sell my knife.")).parameters
       %{"move_to" => "smithy"}
       iex> TalesForge.Turn.Rules.WalkThenTrade.walk(sell, Map.put(at, "overall_intent", "I sell my knife.")) == sell

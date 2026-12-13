@@ -2,7 +2,7 @@ defmodule TalesForge.Costs.PlaytestRunsTest do
   use TalesForge.DataCase, async: false
 
   alias TalesForge.Costs.PlaytestRuns
-  alias TalesForge.GameSessions
+  alias TalesForge.Turn.Sessions
   alias TalesForge.Schemas.AICall
   alias TalesForge.Schemas.PlaytestRun
 
@@ -21,7 +21,7 @@ defmodule TalesForge.Costs.PlaytestRunsTest do
   describe "spend/2: only playtest-run calls, split per line" do
     test "run calls go to their line; manual play and session-less calls are outside_runs" do
       run_session = run!(~U[2026-10-15 08:00:00Z])
-      {:ok, manual} = GameSessions.create_session(%{name: "Manual play"})
+      {:ok, manual} = Sessions.create_session(%{name: "Manual play"})
 
       insert!("gm", 1_000, session: run_session)
       insert!("gm", 2_000, session: run_session, status: "error")
@@ -139,7 +139,7 @@ defmodule TalesForge.Costs.PlaytestRunsTest do
     do: %{"calls" => calls, "cost_micro_usd" => cost, "capped" => capped, "errors" => errors}
 
   defp run!(started_at) do
-    {:ok, session} = GameSessions.create_session(%{name: "Persona run"})
+    {:ok, session} = Sessions.create_session(%{name: "Persona run"})
 
     Repo.insert!(%PlaytestRun{
       game_session_id: session.id,

@@ -24,12 +24,14 @@ defmodule TalesForge.Turn.Intent do
   require Logger
 
   alias TalesForge.Config
-  alias TalesForge.Game.Schemas.{IntentExtraction, PlayerAction, SingleAction}
   alias TalesForge.Turn.Intent.Quoted
   alias TalesForge.Turn.Rules.Mechanics
   alias TalesForge.Turn.Rules.Movement
   alias TalesForge.Turn.Rules.Rest
   alias TalesForge.Turn.Rules.WalkThenTrade
+  alias TalesForge.Turn.Structs.IntentExtraction
+  alias TalesForge.Turn.Structs.PlayerAction
+  alias TalesForge.Turn.Structs.SingleAction
   alias TalesForge.Turn.Trade.Inventory
   alias TalesForge.World
   alias TalesForge.World.Clock
@@ -303,7 +305,7 @@ defmodule TalesForge.Turn.Intent do
       "overall_intent" => extraction.overall_intent,
       "confidence" => extraction.confidence,
       "raw_action" => raw_action,
-      "actions" => Enum.map(extraction.actions, &TalesForge.Game.Schemas.SingleAction.encode/1)
+      "actions" => Enum.map(extraction.actions, &TalesForge.Turn.Structs.SingleAction.encode/1)
     }
   end
 
@@ -853,8 +855,9 @@ defmodule TalesForge.Turn.Intent.PlayerQuote do
   `PlayerAction` itself.
   """
 
-  alias TalesForge.Game.Schemas.{PlayerAction, SingleAction}
   alias TalesForge.Turn.Intent
+  alias TalesForge.Turn.Structs.PlayerAction
+  alias TalesForge.Turn.Structs.SingleAction
 
   @labels ~w(benign jailbreak prompt_injection nefarious)
 
@@ -906,7 +909,7 @@ defmodule TalesForge.Turn.Intent.PlayerQuote do
   @doc """
   Decides the GM's quote for `action`, read from the player's words in `read`.
 
-      iex> alias TalesForge.Game.Schemas.{PlayerAction, SingleAction}
+      iex> alias TalesForge.Turn.Structs.{PlayerAction, SingleAction}
       iex> alias TalesForge.Turn.Intent.PlayerQuote
       iex> action = %PlayerAction{overall_intent: "x", action: %SingleAction{action_type: :speak, target: "innkeep"}}
       iex> PlayerQuote.decide(action, %PlayerQuote{raw_action: "Hello", threshold: 0.9}).quote
@@ -953,7 +956,7 @@ defmodule TalesForge.Turn.Intent.PlayerQuote do
   A short typed summary of an action, for the GM when it does not get the
   player's own words.
 
-      iex> alias TalesForge.Game.Schemas.{PlayerAction, SingleAction}
+      iex> alias TalesForge.Turn.Structs.{PlayerAction, SingleAction}
       iex> TalesForge.Turn.Intent.PlayerQuote.summary(%PlayerAction{
       ...>   overall_intent: "x", action: %SingleAction{action_type: :speak, target: "innkeep"}})
       "speak (target: innkeep)"

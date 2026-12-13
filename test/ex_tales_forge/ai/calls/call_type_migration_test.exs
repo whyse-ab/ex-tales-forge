@@ -1,7 +1,7 @@
 defmodule TalesForge.AI.Calls.CallTypeMigrationTest do
   use TalesForge.DataCase, async: true
 
-  alias TalesForge.GameSessions
+  alias TalesForge.Turn.Sessions
   alias TalesForge.Schemas.AICall
 
   @migration "priv/repo/migrations/20261007100000_add_call_type_and_tags_to_ai_calls.exs"
@@ -34,7 +34,7 @@ defmodule TalesForge.AI.Calls.CallTypeMigrationTest do
   end
 
   test "backfill: Jev rows become jev, the rest stay llm, tags come from the session" do
-    {:ok, tin} = GameSessions.create_session(%{name: "Tin", adventure_id: "tin_valley"})
+    {:ok, tin} = Sessions.create_session(%{name: "Tin", adventure_id: "tin_valley"})
 
     # Rows as an older release wrote them: no call_type (column default), no tags.
     insert_old = fn session_id, purpose, model ->

@@ -1,9 +1,9 @@
 defmodule TalesForge.World.CanonTest do
   use TalesForge.DataCase, async: false
 
-  alias TalesForge.GameSessions
+  alias TalesForge.Turn.Sessions
   alias TalesForge.Repo
-  alias TalesForge.Schemas.GameSession
+  alias TalesForge.Turn.Schemas.GameSession
   alias TalesForge.World
   alias TalesForge.World.Canon
   alias TalesForge.World.Canon.Ruling
@@ -17,7 +17,7 @@ defmodule TalesForge.World.CanonTest do
     end)
 
     {:ok, session} =
-      GameSessions.create_session(%{name: "Canon", adventure_id: "tin_valley"})
+      Sessions.create_session(%{name: "Canon", adventure_id: "tin_valley"})
 
     World.store_facts(
       session.id,

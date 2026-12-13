@@ -4,7 +4,7 @@ defmodule TalesForge.TurnPipeline.Replay do
   (`test/fixtures/turn_pipeline/README.md`, "Harness spec").
 
   `run/1` builds a session from the fixture context, plays each turn through
-  `TalesForge.Game.TurnProcessor` with the mock GM, and compares the outcome
+  `TalesForge.Turn.Processor` with the mock GM, and compares the outcome
   record, the books and the GM prompt with `expect`. Call it from a test
   process that owns a database sandbox.
 
@@ -34,11 +34,13 @@ defmodule TalesForge.TurnPipeline.Replay do
   import TalesForge.PlaytestHelpers, only: [stub_llm: 1]
 
   alias TalesForge.Characters.Roster
-  alias TalesForge.Game.OutcomeRecord
-  alias TalesForge.Game.TurnProcessor
-  alias TalesForge.GameSessions
+  alias TalesForge.Turn.OutcomeRecord
+  alias TalesForge.Turn.Processor
+  alias TalesForge.Turn.Sessions
   alias TalesForge.Repo
-  alias TalesForge.Schemas.{GameSession, SessionEvent, Turn}
+  alias TalesForge.Turn.Schemas.GameSession
+  alias TalesForge.Turn.Schemas.SessionEvent
+  alias TalesForge.Turn.Schemas.Turn
   alias TalesForge.Turn.Trade.Inventory
   alias TalesForge.World.Clock
 
@@ -113,8 +115,8 @@ defmodule TalesForge.TurnPipeline.Replay do
 
   defp session(context) do
     adventure = Map.fetch!(@worlds, context["world"])
-    {:ok, session} = GameSessions.create_session(%{name: "Replay", adventure_id: adventure})
-    session = GameSessions.get_session!(session.id)
+    {:ok, session} = Sessions.create_session(%{name: "Replay", adventure_id: adventure})
+    session = Sessions.get_session!(session.id)
     location = context["location_id"]
 
     character =
@@ -162,13 +164,13 @@ defmodule TalesForge.TurnPipeline.Replay do
       [] ->
         prose = turn["gm_mock_prose"] || @default_prose
         stub_gm(prose)
-        before = GameSessions.get_session!(session_id).world_state
+        before = Sessions.get_session!(session_id).world_state
         events_before = events(session_id)
         action = player_action(turn["text"], expect, context)
-        {:ok, _payload} = TurnProcessor.run(session_id, {turn["text"], action})
+        {:ok, _payload} = Processor.run(session_id, {turn["text"], action})
         assert_received {:replay_gm_prompt, prompt}
         npc_inputs = npc_inputs([])
-        after_turn = GameSessions.get_session!(session_id).world_state
+        after_turn = Sessions.get_session!(session_id).world_state
         new_events = events(session_id) -- events_before
 
         check(expect, %{

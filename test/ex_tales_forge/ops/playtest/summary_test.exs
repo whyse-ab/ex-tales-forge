@@ -1,7 +1,7 @@
 defmodule TalesForge.Ops.Playtest.SummaryTest do
   use TalesForge.DataCase, async: true
 
-  alias TalesForge.GameSessions
+  alias TalesForge.Turn.Sessions
   alias TalesForge.Ops.Playtest.Summary
   alias TalesForge.Schemas.{AICall, PlaytestRun, PlaytestScore}
 
@@ -291,7 +291,7 @@ defmodule TalesForge.Ops.Playtest.SummaryTest do
   end
 
   defp seed(series, variant, persona, opts) do
-    {:ok, session} = GameSessions.create_session(%{name: "Seeded", adventure_id: "tin_valley"})
+    {:ok, session} = Sessions.create_session(%{name: "Seeded", adventure_id: "tin_valley"})
     started_at = ~U[2026-10-07 17:30:00Z]
 
     run =

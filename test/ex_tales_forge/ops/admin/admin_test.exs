@@ -5,17 +5,19 @@ defmodule TalesForge.Ops.AdminTest do
   alias TalesForge.Characters
   alias TalesForge.Characters.Rows
 
-  alias TalesForge.GameSessions
+  alias TalesForge.Turn.Sessions
   alias TalesForge.Ops.Admin
   alias TalesForge.Repo
-  alias TalesForge.Schemas.{AICall, GameSession, SessionEvent}
+  alias TalesForge.Schemas.AICall
+  alias TalesForge.Turn.Schemas.GameSession
+  alias TalesForge.Turn.Schemas.SessionEvent
   alias TalesForge.World.Schemas.FrontInstance
 
   test "stats returns counts" do
     before = Admin.stats()
-    {:ok, session} = GameSessions.create_session(%{name: "Stats Test"})
+    {:ok, session} = Sessions.create_session(%{name: "Stats Test"})
     {:ok, _} = Admin.update_session(session, %{status: "paused"})
-    {:ok, _} = GameSessions.create_session(%{name: "Stats Test 2"})
+    {:ok, _} = Sessions.create_session(%{name: "Stats Test 2"})
     stats = Admin.stats()
 
     assert stats.sessions == before.sessions + 2
@@ -26,20 +28,20 @@ defmodule TalesForge.Ops.AdminTest do
   end
 
   test "list_sessions is newest first" do
-    {:ok, older} = GameSessions.create_session(%{name: "Older"})
+    {:ok, older} = Sessions.create_session(%{name: "Older"})
 
     Repo.update_all(from(s in GameSession, where: s.id == ^older.id),
       set: [inserted_at: ~U[2020-01-01 00:00:00Z]]
     )
 
-    {:ok, newer} = GameSessions.create_session(%{name: "Newer"})
+    {:ok, newer} = Sessions.create_session(%{name: "Newer"})
 
     ids = Enum.map(Admin.list_sessions(), & &1.session.id)
     assert Enum.find_index(ids, &(&1 == newer.id)) < Enum.find_index(ids, &(&1 == older.id))
   end
 
   test "list_sessions includes turn count" do
-    {:ok, session} = GameSessions.create_session(%{name: "List Test"})
+    {:ok, session} = Sessions.create_session(%{name: "List Test"})
 
     assert [%{session: %{id: id}, turn_count: 0}] =
              Enum.filter(Admin.list_sessions(), &(&1.session.id == session.id))
@@ -48,26 +50,26 @@ defmodule TalesForge.Ops.AdminTest do
   end
 
   test "update_session_world_state validates json" do
-    {:ok, session} = GameSessions.create_session(%{name: "JSON Test"})
+    {:ok, session} = Sessions.create_session(%{name: "JSON Test"})
     assert {:error, _} = Admin.update_session_world_state(session, "not json")
     assert {:ok, updated} = Admin.update_session_world_state(session, ~s({"location_id": "test"}))
     assert updated.world_state["location_id"] == "test"
   end
 
   test "update_session_world_state keeps the stored positions when the edited JSON carries them" do
-    {:ok, session} = GameSessions.create_session(%{name: "Pos Test", adventure_id: "tin_valley"})
+    {:ok, session} = Sessions.create_session(%{name: "Pos Test", adventure_id: "tin_valley"})
     pos = %TalesForge.World.Locations.Position{grid_id: "valley_inn", cell: {9, 0, 0}, facing: :s}
     world = TalesForge.World.Locations.Positions.put(session.world_state, "pc", pos)
 
     stored =
       session
-      |> TalesForge.Schemas.GameSession.changeset(%{world_state: world})
+      |> TalesForge.Turn.Schemas.GameSession.changeset(%{world_state: world})
       |> Repo.update!()
 
     edited = Jason.encode!(%{stored.world_state | "location_id" => "inn_yard"})
 
     assert {:ok, _} = Admin.update_session_world_state(stored, edited)
-    reloaded = Repo.get!(TalesForge.Schemas.GameSession, session.id)
+    reloaded = Repo.get!(TalesForge.Turn.Schemas.GameSession, session.id)
     assert reloaded.world_state["location_id"] == "inn_yard"
     assert TalesForge.World.Locations.Positions.get(reloaded.world_state, "pc") == pos
 
@@ -77,16 +79,16 @@ defmodule TalesForge.Ops.AdminTest do
   end
 
   test "delete_session cascades turns and NPCs" do
-    {:ok, session} = GameSessions.create_session(%{name: "Delete Test"})
+    {:ok, session} = Sessions.create_session(%{name: "Delete Test"})
     assert length(Rows.list(session.id)) > 0
     assert :ok = Admin.delete_session(session)
-    refute Repo.get(TalesForge.Schemas.GameSession, session.id)
+    refute Repo.get(TalesForge.Turn.Schemas.GameSession, session.id)
     assert Admin.list_turns(session.id) == []
     assert Rows.list(session.id) == []
   end
 
   test "delete_session removes child rows and keeps ai_calls with a NULL session" do
-    {:ok, session} = GameSessions.create_session(%{name: "Cascade Test"})
+    {:ok, session} = Sessions.create_session(%{name: "Cascade Test"})
 
     Repo.insert!(
       SessionEvent.changeset(%SessionEvent{}, %{
@@ -118,13 +120,13 @@ defmodule TalesForge.Ops.AdminTest do
   end
 
   test "delete_session on an already deleted session is a no-op" do
-    {:ok, session} = GameSessions.create_session(%{name: "Gone Test"})
+    {:ok, session} = Sessions.create_session(%{name: "Gone Test"})
     assert :ok = Admin.delete_session(session)
     assert :ok = Admin.delete_session(session)
   end
 
   test "the admin runtime save writes the NPC's columns and runtime, nothing else" do
-    {:ok, session} = GameSessions.create_session(%{name: "NPC Form Test"})
+    {:ok, session} = Sessions.create_session(%{name: "NPC Form Test"})
     [npc | _] = Rows.list(session.id)
     json = Jason.encode!(Map.merge(npc.runtime_state, %{"mood" => "wary", "note" => "admin"}))
 
@@ -140,7 +142,7 @@ defmodule TalesForge.Ops.AdminTest do
   end
 
   test "update_npc_runtime_state refuses a copy read before the row changed" do
-    {:ok, session} = GameSessions.create_session(%{name: "Stale NPC Edit"})
+    {:ok, session} = Sessions.create_session(%{name: "Stale NPC Edit"})
     [npc | _] = Rows.list(session.id)
 
     # A turn changes the row after the admin page read it.
@@ -160,14 +162,14 @@ defmodule TalesForge.Ops.AdminTest do
   end
 
   test "get_npc returns nil for an unknown slug" do
-    {:ok, session} = GameSessions.create_session(%{name: "NPC Lookup Test"})
+    {:ok, session} = Sessions.create_session(%{name: "NPC Lookup Test"})
     [npc | _] = Rows.list(session.id)
     assert Rows.get(session.id, npc.npc_id).row.id == npc.row.id
     assert Rows.get(session.id, "no_such_npc") == nil
   end
 
   test "reset_session_npcs reseeds the NPC rows" do
-    {:ok, session} = GameSessions.create_session(%{name: "Reseed Test"})
+    {:ok, session} = Sessions.create_session(%{name: "Reseed Test"})
     [npc | _] = Rows.list(session.id)
     Rows.update!(npc, Map.put(npc.runtime_state, "mood", "broken"))
 

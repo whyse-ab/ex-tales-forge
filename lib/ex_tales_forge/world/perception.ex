@@ -15,7 +15,7 @@ defmodule TalesForge.World.Perception do
   """
 
   alias TalesForge.Characters.GameCharacter
-  alias TalesForge.Schemas.GameSession
+  alias TalesForge.Turn.Schemas.GameSession
   alias TalesForge.World.Perception.{Clarity, Hearing, Listener, Utterance, Vision}
 
   @doc "The world that the session's player can see (`Vision.visible_world/1`)."

@@ -2,7 +2,8 @@ defmodule TalesForge.Turn.Trade.OfferTest do
   use ExUnit.Case, async: true
 
   alias TalesForge.Characters.GameCharacter
-  alias TalesForge.Game.Schemas.{PlayerAction, SingleAction}
+  alias TalesForge.Turn.Structs.PlayerAction
+  alias TalesForge.Turn.Structs.SingleAction
   alias TalesForge.Turn.Trade.Offer
   alias TalesForge.Turn.Trade.Trade
 

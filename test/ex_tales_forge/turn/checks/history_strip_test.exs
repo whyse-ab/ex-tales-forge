@@ -8,11 +8,12 @@ defmodule TalesForge.Turn.Checks.HistoryStripTest do
 
   import TalesForge.PlaytestHelpers, only: [stub_llm: 1]
 
-  alias TalesForge.Game.TurnProcessor
-  alias TalesForge.GameSessions
   alias TalesForge.Repo
-  alias TalesForge.Schemas.{GameSession, Turn}
   alias TalesForge.Turn.Checks.HistoryStrip
+  alias TalesForge.Turn.Processor
+  alias TalesForge.Turn.Schemas.GameSession
+  alias TalesForge.Turn.Schemas.Turn
+  alias TalesForge.Turn.Sessions
 
   doctest TalesForge.Turn.Checks.HistoryStrip
 
@@ -42,7 +43,7 @@ defmodule TalesForge.Turn.Checks.HistoryStripTest do
   end
 
   defp play do
-    {:ok, session} = GameSessions.create_session(%{name: "Strip", adventure_id: "tin_valley"})
+    {:ok, session} = Sessions.create_session(%{name: "Strip", adventure_id: "tin_valley"})
     before = Repo.get!(GameSession, session.id).world_state
 
     action = %{
@@ -52,7 +53,7 @@ defmodule TalesForge.Turn.Checks.HistoryStripTest do
       "confidence" => 0.9
     }
 
-    {:ok, _} = TurnProcessor.run(session.id, {@text, action})
+    {:ok, _} = Processor.run(session.id, {@text, action})
 
     {before, Repo.get!(GameSession, session.id).world_state,
      Repo.get_by!(Turn, game_session_id: session.id)}

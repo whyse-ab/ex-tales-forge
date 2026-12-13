@@ -4,23 +4,25 @@ defmodule TalesForge.Turn.Trade.BargainTest do
 
   alias TalesForge.Characters.Memory.Relationships
   alias TalesForge.Characters.Roster
-  alias TalesForge.Game.ActionHandler
-  alias TalesForge.Game.Schemas.{MechanicalResolution, PlayerAction, SingleAction}
-  alias TalesForge.Game.Turn.Board
-  alias TalesForge.GameSessions
+  alias TalesForge.Turn.ActionHandler
+  alias TalesForge.Turn.Structs.MechanicalResolution
+  alias TalesForge.Turn.Structs.PlayerAction
+  alias TalesForge.Turn.Structs.SingleAction
+  alias TalesForge.Turn.Board
+  alias TalesForge.Turn.Sessions
   alias TalesForge.Turn.Trade.Inventory
 
   doctest TalesForge.Turn.Trade.Bargain
 
   setup do
-    {:ok, session} = GameSessions.create_session(%{name: "Bargain", adventure_id: "tin_valley"})
-    session = GameSessions.get_session!(session.id)
+    {:ok, session} = Sessions.create_session(%{name: "Bargain", adventure_id: "tin_valley"})
+    session = Sessions.get_session!(session.id)
 
     put_stock(session.id, [
       %{"id" => "rope", "name" => "Rope", "price_copper" => 110, "quantity" => 3}
     ])
 
-    {:ok, session: GameSessions.get_session!(session.id)}
+    {:ok, session: Sessions.get_session!(session.id)}
   end
 
   # Brenna's stock, written the way a trade writes it (only a trade moves goods).

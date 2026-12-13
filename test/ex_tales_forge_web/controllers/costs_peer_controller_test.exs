@@ -1,7 +1,7 @@
 defmodule TalesForgeWeb.CostsPeerControllerTest do
   use TalesForgeWeb.ConnCase, async: false
 
-  alias TalesForge.GameSessions
+  alias TalesForge.Turn.Sessions
   alias TalesForge.Repo
   alias TalesForge.Schemas.AICall
   alias TalesForge.Schemas.PlaytestRun
@@ -67,7 +67,7 @@ defmodule TalesForgeWeb.CostsPeerControllerTest do
     end
 
     test "the right token gets playtest-run aggregates only" do
-      {:ok, session} = GameSessions.create_session(%{name: "Persona run"})
+      {:ok, session} = Sessions.create_session(%{name: "Persona run"})
 
       Repo.insert!(%PlaytestRun{
         game_session_id: session.id,

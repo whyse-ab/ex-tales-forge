@@ -16,9 +16,9 @@ defmodule TalesForge.PlaytestHelpers do
   question that the player sees.
   """
   def put_pending_clarification(session_id, extraction, player_text) do
-    alias TalesForge.Game.Schemas.IntentExtraction
-    alias TalesForge.Schemas.GameSession
     alias TalesForge.Turn.Intent
+    alias TalesForge.Turn.Schemas.GameSession
+    alias TalesForge.Turn.Structs.IntentExtraction
 
     session = TalesForge.Repo.get!(GameSession, session_id)
     question = Intent.build_clarification(IntentExtraction.decode(extraction), player_text)

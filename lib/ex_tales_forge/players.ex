@@ -19,7 +19,8 @@ defmodule TalesForge.Players do
   alias TalesForge.Characters.Schemas.GameCharacter
   alias TalesForge.Players.{AdmitRule, Player, Profile}
   alias TalesForge.Repo
-  alias TalesForge.Schemas.{AICall, GameSession}
+  alias TalesForge.Schemas.AICall
+  alias TalesForge.Turn.Schemas.GameSession
 
   @doc "Stores the player of `profile` and admits or waitlists a new or waitlisted player. A revoked player gets `{:error, :revoked}`."
   @spec sign_in(Profile.t()) :: {:ok, Player.t()} | {:error, :revoked | Ecto.Changeset.t()}

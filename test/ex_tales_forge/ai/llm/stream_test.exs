@@ -4,8 +4,11 @@ defmodule TalesForge.AI.LLM.StreamTest do
   alias TalesForge.AI.LLM
   alias TalesForge.AI.LLM.Stream, as: SSE
   alias TalesForge.AI.Prompt.Files
-  alias TalesForge.Game.Schemas.{GMStructuredResponse, HandlerResult, PlayerAction, SingleAction}
-  alias TalesForge.GameSessions
+  alias TalesForge.Turn.Structs.GMStructuredResponse
+  alias TalesForge.Turn.Structs.HandlerResult
+  alias TalesForge.Turn.Structs.PlayerAction
+  alias TalesForge.Turn.Structs.SingleAction
+  alias TalesForge.Turn.Sessions
   alias TalesForge.Schemas.AICall
 
   doctest TalesForge.AI.LLM.Stream
@@ -41,7 +44,7 @@ defmodule TalesForge.AI.LLM.StreamTest do
   end
 
   setup do
-    {:ok, session} = GameSessions.create_session(%{name: "Stream GM"})
+    {:ok, session} = Sessions.create_session(%{name: "Stream GM"})
     System.put_env("LLM_PROVIDER", "xai")
     System.put_env("XAI_API_KEY", "test-key")
 

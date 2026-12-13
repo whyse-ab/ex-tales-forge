@@ -17,7 +17,7 @@ defmodule TalesForgeWeb.CreationFillTest do
   alias TalesForge.CreationFillStub, as: FillStub
   alias TalesForge.CreationGmStub
   alias TalesForge.Repo
-  alias TalesForge.Schemas.GameSession
+  alias TalesForge.Turn.Schemas.GameSession
 
   @line "Senn, a human man, a warrior, a miner."
 

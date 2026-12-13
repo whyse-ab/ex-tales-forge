@@ -6,10 +6,10 @@ defmodule TalesForge.Turn.Rules.CombatRollsTest do
   """
   use ExUnit.Case, async: true
 
-  alias TalesForge.Game.ActionHandler
-  alias TalesForge.Game.Schemas.SingleAction
+  alias TalesForge.Turn.ActionHandler
   alias TalesForge.Turn.Intent
   alias TalesForge.Turn.Rules.Mechanics
+  alias TalesForge.Turn.Structs.SingleAction
 
   doctest TalesForge.Turn.Rules.Mechanics, only: [first_combat_skill: 1]
 

@@ -4,9 +4,9 @@ defmodule TalesForge.AI.Jev.ExchangesTest do
   import Ecto.Query
 
   alias TalesForge.AI.Jev.Exchanges
-  alias TalesForge.GameSessions
+  alias TalesForge.Turn.Sessions
   alias TalesForge.Repo
-  alias TalesForge.Schemas.Turn
+  alias TalesForge.Turn.Schemas.Turn
   alias TalesForge.World.Schemas.Scene
 
   defp turn(session, n) do
@@ -24,7 +24,7 @@ defmodule TalesForge.AI.Jev.ExchangesTest do
     do: Repo.one!(from s in Scene, where: s.game_session_id == ^session.id, select: s.narrative)
 
   setup do
-    {:ok, session} = GameSessions.create_session(%{name: "Gorim", adventure_id: "tin_valley"})
+    {:ok, session} = Sessions.create_session(%{name: "Gorim", adventure_id: "tin_valley"})
     for n <- 1..3, do: turn(session, n)
     {:ok, session: session}
   end
@@ -42,7 +42,7 @@ defmodule TalesForge.AI.Jev.ExchangesTest do
   end
 
   test "a session with no turns has its opening scene as the exchange" do
-    {:ok, s} = GameSessions.create_session(%{name: "New", adventure_id: "tin_valley"})
+    {:ok, s} = Sessions.create_session(%{name: "New", adventure_id: "tin_valley"})
     assert Exchanges.load(s.id, 1) == [%{"player" => nil, "reply" => opening(s)}]
   end
 end

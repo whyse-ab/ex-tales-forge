@@ -10,10 +10,11 @@ defmodule TalesForge.Turn.Rules.TurnRulesTest do
 
   import TalesForge.PlaytestHelpers, only: [stub_llm: 1]
 
-  alias TalesForge.Game.TurnProcessor
-  alias TalesForge.GameSessions
+  alias TalesForge.Turn.Processor
+  alias TalesForge.Turn.Sessions
   alias TalesForge.Repo
-  alias TalesForge.Schemas.{GameSession, SessionEvent}
+  alias TalesForge.Turn.Schemas.GameSession
+  alias TalesForge.Turn.Schemas.SessionEvent
 
   import Ecto.Query
 
@@ -46,9 +47,9 @@ defmodule TalesForge.Turn.Rules.TurnRulesTest do
 
   defp play_room_payment do
     {:ok, session} =
-      GameSessions.create_session(%{name: "Room", adventure_id: "crossroads_ledger"})
+      Sessions.create_session(%{name: "Room", adventure_id: "crossroads_ledger"})
 
-    session = GameSessions.get_session!(session.id)
+    session = Sessions.get_session!(session.id)
 
     world =
       session.world_state
@@ -68,7 +69,7 @@ defmodule TalesForge.Turn.Rules.TurnRulesTest do
       "confidence" => 0.9
     }
 
-    {:ok, _} = TurnProcessor.run(session.id, {"I pay for a room and go to sleep.", action})
+    {:ok, _} = Processor.run(session.id, {"I pay for a room and go to sleep.", action})
 
     SessionEvent
     |> where([e], e.game_session_id == ^session.id and e.kind == "turn.outcome")

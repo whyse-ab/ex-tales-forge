@@ -10,10 +10,12 @@ defmodule TalesForge.Ops.Playtest.Reports do
   alias TalesForge.AI.Calls
   alias TalesForge.AI.Calls.Metrics
   alias TalesForge.AI.GMReasoning
-  alias TalesForge.Game.OutcomeRecord
   alias TalesForge.Ops.Playtest.JevHeadline
   alias TalesForge.Repo
-  alias TalesForge.Schemas.{AICall, PlaytestRun, PlaytestScore, SessionEvent, Turn}
+  alias TalesForge.Schemas.{AICall, PlaytestRun, PlaytestScore}
+  alias TalesForge.Turn.OutcomeRecord
+  alias TalesForge.Turn.Schemas.SessionEvent
+  alias TalesForge.Turn.Schemas.Turn
 
   @runs_shown 100
 
@@ -111,7 +113,7 @@ defmodule TalesForge.Ops.Playtest.Reports do
   @doc """
   One short line for a session event of a turn: the kind, then the payload's
   plain values. A `turn.outcome` record reads as in the GM prompt
-  (`TalesForge.Game.OutcomeRecord.prompt_lines/1`). A hidden event
+  (`TalesForge.Turn.OutcomeRecord.prompt_lines/1`). A hidden event
   (`player_aware: false`) is marked.
 
       iex> TalesForge.Ops.Playtest.Reports.event_line(%{kind: "player.travel", player_aware: true,

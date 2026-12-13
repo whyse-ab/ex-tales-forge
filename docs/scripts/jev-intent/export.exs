@@ -1,6 +1,6 @@
 # Read-only export for the Jev intent design note (2026-10-08). No writes.
 import Ecto.Query
-alias TalesForge.Game.Context
+alias TalesForge.Turn.Context
 alias TalesForge.Repo
 alias TalesForge.Schemas.{AICall, Turn, PlaytestRun}
 alias TalesForge.Turn.Intent

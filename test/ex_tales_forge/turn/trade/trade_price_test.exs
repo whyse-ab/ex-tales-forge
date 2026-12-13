@@ -8,12 +8,12 @@ defmodule TalesForge.Turn.Trade.TradePriceTest do
 
   alias TalesForge.Characters.Memory.Relationships
   alias TalesForge.Characters.Roster
-  alias TalesForge.Game.Schemas.SingleAction
-  alias TalesForge.GameSessions
+  alias TalesForge.Turn.Structs.SingleAction
+  alias TalesForge.Turn.Sessions
 
   setup do
-    {:ok, session} = GameSessions.create_session(%{name: "Price", adventure_id: "tin_valley"})
-    session = GameSessions.get_session!(session.id)
+    {:ok, session} = Sessions.create_session(%{name: "Price", adventure_id: "tin_valley"})
+    session = Sessions.get_session!(session.id)
 
     %{"innkeep" => brenna} = Roster.traders(session.id, ["innkeep"])
     stock = [%{"id" => "rope", "name" => "Rope", "price_copper" => 25, "quantity" => 3}]

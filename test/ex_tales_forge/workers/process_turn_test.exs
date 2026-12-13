@@ -7,10 +7,10 @@ defmodule TalesForge.Workers.ProcessTurnTest do
   import Ecto.Query
   import TalesForge.PlaytestHelpers, only: [stub_llm: 1]
 
-  alias TalesForge.GameSessions
-  alias TalesForge.PubSub.GameSession, as: SessionPubSub
+  alias TalesForge.Turn.Sessions
+  alias TalesForge.Turn.Sessions.PubSub, as: SessionPubSub
   alias TalesForge.Repo
-  alias TalesForge.Schemas.Turn
+  alias TalesForge.Turn.Schemas.Turn
   alias TalesForge.Workers.ProcessTurn
 
   setup do
@@ -33,7 +33,7 @@ defmodule TalesForge.Workers.ProcessTurnTest do
         :default
     end)
 
-    {:ok, session} = GameSessions.create_session(%{name: "GM drop"})
+    {:ok, session} = Sessions.create_session(%{name: "GM drop"})
     SessionPubSub.subscribe(session.id)
 
     args = %{

@@ -9,14 +9,14 @@ defmodule TalesForge.Characters.MinorFoeTest do
   alias TalesForge.Characters
 
   alias TalesForge.Characters.{Defaults, Store}
-  alias TalesForge.Game.Context
-  alias TalesForge.Game.TurnProcessor
-  alias TalesForge.GameSessions
-  alias TalesForge.Schemas.GameSession
+  alias TalesForge.Turn.Context
+  alias TalesForge.Turn.Processor
+  alias TalesForge.Turn.Sessions
+  alias TalesForge.Turn.Schemas.GameSession
   alias TalesForge.Turn.Rules.Combat
 
   setup do
-    {:ok, session} = GameSessions.create_session(%{name: "Foes", adventure_id: "tin_valley"})
+    {:ok, session} = Sessions.create_session(%{name: "Foes", adventure_id: "tin_valley"})
     %{session: session}
   end
 
@@ -36,7 +36,7 @@ defmodule TalesForge.Characters.MinorFoeTest do
   defp attack(session) do
     text = "I attack the miner"
     a = action(text, :combat, nil, %{"skill" => "melee_combat"})
-    {:ok, _} = TurnProcessor.run(session.id, {text, a}, combat_rolls: %{attack: 1})
+    {:ok, _} = Processor.run(session.id, {text, a}, combat_rolls: %{attack: 1})
   end
 
   defp rows(session_id) do
@@ -81,9 +81,9 @@ defmodule TalesForge.Characters.MinorFoeTest do
     before = session.id |> rows() |> Enum.map(& &1.slug)
     assert "foe_miner" in before
 
-    [exit | _] = Context.build_intent_context(GameSessions.get_session!(session.id))["exits"]
+    [exit | _] = Context.build_intent_context(Sessions.get_session!(session.id))["exits"]
     text = "I walk to #{exit}"
-    {:ok, _} = TurnProcessor.run(session.id, {text, action(text, :move, exit, %{})})
+    {:ok, _} = Processor.run(session.id, {text, action(text, :move, exit, %{})})
 
     refute world(session.id)["location_id"] == here
     assert session.id |> rows() |> Enum.map(& &1.slug) == before -- ["foe_miner"]

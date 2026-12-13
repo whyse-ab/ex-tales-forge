@@ -10,9 +10,9 @@ defmodule TalesForge.Turn.Rules.RestGrowthTest do
 
   import TalesForge.PlaytestHelpers, only: [stub_llm: 1]
 
-  alias TalesForge.Game.Context
-  alias TalesForge.GameSessions
-  alias TalesForge.Schemas.GameSession
+  alias TalesForge.Turn.Context
+  alias TalesForge.Turn.Sessions
+  alias TalesForge.Turn.Schemas.GameSession
   alias TalesForge.Turn.Rules.Mechanics
   alias TalesForge.Turn.Rules.Reflection
 
@@ -52,10 +52,10 @@ defmodule TalesForge.Turn.Rules.RestGrowthTest do
   # so at least one improves (all twenty failing is about 1 in a million).
   defp play(text, level \\ 0, skill \\ "stealth") do
     {:ok, session} =
-      GameSessions.create_session(%{adventure_id: "tin_valley"})
+      Sessions.create_session(%{adventure_id: "tin_valley"})
 
     # Reload: the opening scene has been written since create_session returned.
-    session = GameSessions.get_session!(session.id)
+    session = Sessions.get_session!(session.id)
 
     world =
       Map.update!(session.world_state, "character", fn character ->
@@ -67,9 +67,9 @@ defmodule TalesForge.Turn.Rules.RestGrowthTest do
 
     session |> GameSession.changeset(%{world_state: world}) |> save_session!()
 
-    assert {:ok, _} = GameSessions.submit_message(session.id, text)
+    assert {:ok, _} = Sessions.submit_message(session.id, text)
     assert_received {:gm_prompt, user}
-    {user, GameSessions.get_session!(session.id)}
+    {user, Sessions.get_session!(session.id)}
   end
 
   test "default: sleep resolves the banked chances and tells the GM, without numbers" do

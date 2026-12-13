@@ -10,10 +10,10 @@ defmodule TalesForge.Turn.Trade.BundleOfferReplayTest do
   import Ecto.Query
   import TalesForge.PlaytestHelpers, only: [stub_llm: 1]
 
-  alias TalesForge.Game.TurnProcessor
-  alias TalesForge.GameSessions
+  alias TalesForge.Turn.Processor
+  alias TalesForge.Turn.Sessions
   alias TalesForge.Repo
-  alias TalesForge.Schemas.GameSession
+  alias TalesForge.Turn.Schemas.GameSession
   alias TalesForge.Turn.Trade.Inventory
 
   @t2 "how about both the stew and the bread? I smile - my stomach says there is room for both"
@@ -32,7 +32,7 @@ defmodule TalesForge.Turn.Trade.BundleOfferReplayTest do
       {gorim(session.id)["coins"], purse_and_stock(session.id, "innkeep"), tick(session.id)}
 
     assert {:ok, _} =
-             TurnProcessor.run(
+             Processor.run(
                session.id,
                {@t2, buy(@t2)}
              )
@@ -46,7 +46,7 @@ defmodule TalesForge.Turn.Trade.BundleOfferReplayTest do
     words = "fair enough - here's the 7 coppers with my thanks."
 
     assert {:ok, _} =
-             TurnProcessor.run(session.id, {words, Map.put(buy(words), "offer_answer", "accept")})
+             Processor.run(session.id, {words, Map.put(buy(words), "offer_answer", "accept")})
 
     assert Inventory.coin_total_copper(gorim(session.id)["coins"]) == 493
     assert gorim(session.id)["coins"] == %{"silver" => 49, "copper" => 3}
@@ -70,15 +70,15 @@ defmodule TalesForge.Turn.Trade.BundleOfferReplayTest do
   end
 
   defp quantities(stock, id), do: stock |> Enum.find(&(&1.id == id)) |> Map.fetch!(:quantity)
-  defp open_offer(session_id), do: GameSessions.get_session!(session_id).world_state["open_offer"]
+  defp open_offer(session_id), do: Sessions.get_session!(session_id).world_state["open_offer"]
 
   defp gorim_session do
     fixture = @fixture |> File.read!() |> Jason.decode!()
 
     {:ok, created} =
-      GameSessions.create_session(%{name: "Gorim spend", adventure_id: fixture["adventure_id"]})
+      Sessions.create_session(%{name: "Gorim spend", adventure_id: fixture["adventure_id"]})
 
-    session = GameSessions.get_session!(created.id)
+    session = Sessions.get_session!(created.id)
     start = fixture["start"]
 
     character =
@@ -97,8 +97,8 @@ defmodule TalesForge.Turn.Trade.BundleOfferReplayTest do
     session |> GameSession.changeset(%{world_state: world}) |> save_session!()
   end
 
-  defp gorim(session_id), do: GameSessions.get_session!(session_id).world_state["character"]
-  defp tick(session_id), do: GameSessions.get_session!(session_id).world_state["world_tick"]
+  defp gorim(session_id), do: Sessions.get_session!(session_id).world_state["character"]
+  defp tick(session_id), do: Sessions.get_session!(session_id).world_state["world_tick"]
 
   defp purse_and_stock(session_id, slug) do
     Repo.one!(

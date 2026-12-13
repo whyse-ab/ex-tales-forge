@@ -397,7 +397,7 @@ defmodule TalesForge.Turn.Intent.Clarification do
   """
 
   alias TalesForge.AI.Jev
-  alias TalesForge.Game.Schemas.SingleAction
+  alias TalesForge.Turn.Structs.SingleAction
 
   @default_act_min 0.70
   @default_ask_below 0.45
@@ -695,7 +695,7 @@ defmodule TalesForge.Turn.Intent.Clarification do
   2026-10-14 21:15): "Whom do you attack?", one option for each person here
   (`people` is `[{id, name}]`). Each option attacks that person; the option
   action carries `"target_chosen"` so the combat step takes the target as
-  chosen (`TalesForge.Game.Turn.Combat.target/3`).
+  chosen (`TalesForge.Turn.Combat.target/3`).
   """
   @spec combat_target(map(), [{String.t(), String.t()}], String.t()) :: map()
   def combat_target(reading, people, raw_action) do

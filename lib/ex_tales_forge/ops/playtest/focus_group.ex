@@ -233,9 +233,9 @@ defmodule TalesForge.Ops.Playtest.FocusGroup.Brief do
 
   import Ecto.Query
 
-  alias TalesForge.GameSessions
   alias TalesForge.Repo
   alias TalesForge.Schemas.{PlaytestRun, PlaytestScore}
+  alias TalesForge.Turn.Sessions
 
   @max_tokens 1_200
   @chars_per_token 4
@@ -354,9 +354,9 @@ defmodule TalesForge.Ops.Playtest.FocusGroup.Brief do
 
   defp tail(session_id) do
     session_id
-    |> GameSessions.get_session!()
+    |> Sessions.get_session!()
     |> Repo.preload([:turns, :scenes])
-    |> GameSessions.transcript()
+    |> Sessions.transcript()
     |> Enum.take(-@tail_lines)
     |> Enum.map_join("\n", fn %{role: role, text: text} ->
       "[#{role}] #{text |> to_string() |> String.replace("\n", " ") |> cap(@line_chars)}"

@@ -2,10 +2,10 @@ defmodule TalesForge.Turn.Rules.RestTest do
   use ExUnit.Case, async: true
 
   alias TalesForge.AI.Jev.Reading
-  alias TalesForge.Game.ActionHandler
-  alias TalesForge.Game.Schemas.PlayerAction
+  alias TalesForge.Turn.ActionHandler
   alias TalesForge.Turn.Intent
   alias TalesForge.Turn.Rules.Rest
+  alias TalesForge.Turn.Structs.PlayerAction
 
   doctest TalesForge.Turn.Rules.Rest
 
@@ -29,7 +29,7 @@ defmodule TalesForge.Turn.Rules.RestTest do
   defp sleep_handler(text) do
     %PlayerAction{
       overall_intent: text,
-      action: %TalesForge.Game.Schemas.SingleAction{action_type: :wait, parameters: %{}}
+      action: %TalesForge.Turn.Structs.SingleAction{action_type: :wait, parameters: %{}}
     }
     |> ActionHandler.resolve()
     |> Rest.apply(@square_world, text)
@@ -71,7 +71,7 @@ defmodule TalesForge.Turn.Rules.RestTest do
       handler =
         %PlayerAction{
           overall_intent: "I go to sleep",
-          action: %TalesForge.Game.Schemas.SingleAction{action_type: :wait, parameters: %{}}
+          action: %TalesForge.Turn.Structs.SingleAction{action_type: :wait, parameters: %{}}
         }
         |> ActionHandler.resolve()
         |> Rest.apply(world, "I go to sleep")

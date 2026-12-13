@@ -21,8 +21,8 @@ defmodule TalesForge.Ops.Playtest.Runner do
   alias TalesForge.AI.Calls
   alias TalesForge.AI.LLM
   alias TalesForge.Config
-  alias TalesForge.Game.SceneProcessor
-  alias TalesForge.GameSessions
+  alias TalesForge.Turn.Processor.Scene
+  alias TalesForge.Turn.Sessions
 
   alias TalesForge.Ops.Playtest.{
     Growth,
@@ -34,9 +34,10 @@ defmodule TalesForge.Ops.Playtest.Runner do
     Scorer
   }
 
-  alias TalesForge.PubSub.GameSession, as: SessionPubSub
   alias TalesForge.Repo
-  alias TalesForge.Schemas.{PlaytestRun, Turn}
+  alias TalesForge.Schemas.PlaytestRun
+  alias TalesForge.Turn.Schemas.Turn
+  alias TalesForge.Turn.Sessions.PubSub, as: SessionPubSub
 
   @supervisor TalesForge.Ops.Playtest.Supervisor
   @default_turn_limit 15
@@ -173,7 +174,7 @@ defmodule TalesForge.Ops.Playtest.Runner do
              controller_ref: persona.id
            }
            |> put_character(character)
-           |> GameSessions.create_session(),
+           |> Sessions.create_session(),
          {:ok, run} <- insert_run(session, run_attrs(persona, module, opts)),
          play_opts = Keyword.put(opts, :character_description, description),
          {:ok, _pid} <-
@@ -266,7 +267,7 @@ defmodule TalesForge.Ops.Playtest.Runner do
   end
 
   defp ready_scene(state) do
-    session = GameSessions.get_session!(state.run.game_session_id)
+    session = Sessions.get_session!(state.run.game_session_id)
 
     cond do
       session.status == "dead" ->
@@ -275,7 +276,7 @@ defmodule TalesForge.Ops.Playtest.Runner do
       session.status == "completed" ->
         :ended
 
-      SceneProcessor.needs_scene?(session.world_state) ->
+      Scene.needs_scene?(session.world_state) ->
         timed(state, fn -> describe_scene(state, session) end)
 
       true ->
@@ -284,7 +285,7 @@ defmodule TalesForge.Ops.Playtest.Runner do
   end
 
   defp describe_scene(state, session) do
-    with {:ok, _} <- GameSessions.ensure_scene(session), do: await_event(state, :scene)
+    with {:ok, _} <- Sessions.ensure_scene(session), do: await_event(state, :scene)
   end
 
   defp play_turn(state) do
@@ -306,7 +307,7 @@ defmodule TalesForge.Ops.Playtest.Runner do
   defp submit(state, %Message{text: text, opts: opts, clarifications: clarifications} = message) do
     turns_before = turn_count(state)
 
-    case timed(state, fn -> GameSessions.submit_message(state.run.game_session_id, text, opts) end) do
+    case timed(state, fn -> Sessions.submit_message(state.run.game_session_id, text, opts) end) do
       {:ok, %{status: :processing}} ->
         state
         |> timed(fn -> await_event(state, {:turn, turns_before}) end)
@@ -461,13 +462,13 @@ defmodule TalesForge.Ops.Playtest.Runner do
     do: wait_for(state, %{wait | failures: wait.failures + 1})
 
   defp settled(state, :scene) do
-    session = GameSessions.get_session!(state.run.game_session_id)
-    if not SceneProcessor.needs_scene?(session.world_state), do: :ok
+    session = Sessions.get_session!(state.run.game_session_id)
+    if not Scene.needs_scene?(session.world_state), do: :ok
   end
 
   defp settled(state, {:turn, turns_before}) do
     if turn_count(state) > turns_before do
-      session = GameSessions.get_session!(state.run.game_session_id)
+      session = Sessions.get_session!(state.run.game_session_id)
       {:completed, %{session_status: session.status}}
     end
   end
@@ -571,7 +572,7 @@ defmodule TalesForge.Ops.Playtest.Growth do
   import Ecto.Query
 
   alias TalesForge.Repo
-  alias TalesForge.Schemas.Turn
+  alias TalesForge.Turn.Schemas.Turn
 
   @typedoc "Growth of one run: `skills` per skill plus totals."
   @type t :: %{required(String.t()) => term()}
@@ -693,7 +694,7 @@ defmodule TalesForge.Ops.Playtest.PersonaCharacters do
   @doc """
   Creates `persona_id`'s character for `adventure_id` with
   `TalesForge.Characters.Creation` and returns it in the shape of a pack
-  character file, ready for `TalesForge.GameSessions.create_session/1`.
+  character file, ready for `TalesForge.Turn.Sessions.create_session/1`.
 
   `{:error, :no_pick}` if the persona has no pick; a pick the creation rules
   reject returns their error.
@@ -776,10 +777,10 @@ defmodule TalesForge.Ops.Playtest.PlayerView do
   persona responds to it rather than making the first move.
   """
 
-  alias TalesForge.Game.PlayPanel
-  alias TalesForge.Game.SceneProcessor
-  alias TalesForge.GameSessions
   alias TalesForge.Repo
+  alias TalesForge.Turn.PlayPanel
+  alias TalesForge.Turn.Processor.Scene
+  alias TalesForge.Turn.Sessions
 
   @transcript_entries 12
 
@@ -788,7 +789,7 @@ defmodule TalesForge.Ops.Playtest.PlayerView do
   the open clarification card if there is one.
   """
   def render(session_id, clarification, {turn, turn_limit}) do
-    session = session_id |> GameSessions.get_session!() |> Repo.preload([:turns, :scenes])
+    session = session_id |> Sessions.get_session!() |> Repo.preload([:turns, :scenes])
     world = session.world_state || %{}
     character = Map.get(world, "character", %{})
     opening = TalesForge.World.opening_scene(session.id)
@@ -831,10 +832,10 @@ defmodule TalesForge.Ops.Playtest.PlayerView do
   end
 
   defp transcript(session, opening) do
-    opening_id = opening && SceneProcessor.build_entry(opening).id
+    opening_id = opening && Scene.build_entry(opening).id
 
     session
-    |> GameSessions.transcript()
+    |> Sessions.transcript()
     |> Enum.reject(&(&1.id == opening_id))
     |> Enum.take(-@transcript_entries)
     |> case do

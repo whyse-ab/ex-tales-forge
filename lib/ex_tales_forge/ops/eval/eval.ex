@@ -4,7 +4,7 @@ defmodule TalesForge.Ops.Eval do
 
   Loads the labelled fixture (`test/fixtures/intent_eval/items.jsonl` and
   `worlds.json`), turns each item into the same intent context the live game
-  builds (`TalesForge.Game.Context`), runs one or more readers over it
+  builds (`TalesForge.Turn.Context`), runs one or more readers over it
   (`TalesForge.Ops.Eval.Readers`) and scores them against the gold labels
   (`TalesForge.Ops.Eval.Metrics`). `TalesForge.Ops.Eval.Report` renders the
   result as Markdown; `mix intent.eval` is the entry point.
@@ -152,7 +152,7 @@ defmodule TalesForge.Ops.Eval do
   defp check(errors, false, message), do: errors ++ [message]
 
   @doc """
-  Builds the live-game intent context (`TalesForge.Game.Context` shape) for a
+  Builds the live-game intent context (`TalesForge.Turn.Context` shape) for a
   fixture item, resolving its world from `worlds`.
   """
   @spec build_context(item(), map()) :: map()

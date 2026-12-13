@@ -3,10 +3,13 @@ defmodule TalesForge.Ops.Playtest.CharacterChangesTest do
 
   alias TalesForge.Characters.Memory.Relationships
   alias TalesForge.Characters.{Roster, Store}
-  alias TalesForge.GameSessions
+  alias TalesForge.Turn.Sessions
   alias TalesForge.Ops.Playtest.CharacterChanges
   alias TalesForge.Ops.Playtest.CharacterChanges.{Character, Field, RunMetrics, Summary}
-  alias TalesForge.Schemas.{AICall, GameSession, PlaytestRun, SessionEvent, Turn}
+  alias TalesForge.Schemas.{AICall, PlaytestRun}
+  alias TalesForge.Turn.Schemas.GameSession
+  alias TalesForge.Turn.Schemas.SessionEvent
+  alias TalesForge.Turn.Schemas.Turn
 
   doctest CharacterChanges
 
@@ -331,7 +334,7 @@ defmodule TalesForge.Ops.Playtest.CharacterChangesTest do
 
   describe "for_session/1 and batches/1 (database)" do
     setup do
-      {:ok, session} = GameSessions.create_session(%{name: "cc", adventure_id: "tin_valley"})
+      {:ok, session} = Sessions.create_session(%{name: "cc", adventure_id: "tin_valley"})
       %{session: session}
     end
 
@@ -371,7 +374,7 @@ defmodule TalesForge.Ops.Playtest.CharacterChangesTest do
 
     test "batches group runs by series tag; series_summary per variant", %{session: session} do
       seed_played_turn(session)
-      {:ok, other} = GameSessions.create_session(%{name: "cc2", adventure_id: "tin_valley"})
+      {:ok, other} = Sessions.create_session(%{name: "cc2", adventure_id: "tin_valley"})
 
       a = insert_run(session.id, "series=ab-1 variant=default", 1, "finished")
       b = insert_run(other.id, "series=ab-1 variant=baseline", 1, "stopped")

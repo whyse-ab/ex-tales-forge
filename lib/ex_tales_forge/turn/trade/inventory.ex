@@ -27,7 +27,7 @@ defmodule TalesForge.Turn.Trade.Inventory do
     @type t :: %__MODULE__{
             world_state: map(),
             location_id: String.t(),
-            action: TalesForge.Game.Schemas.SingleAction.t(),
+            action: TalesForge.Turn.Structs.SingleAction.t(),
             character: TalesForge.Characters.GameCharacter.t(),
             ground_items: [map()],
             traders: %{String.t() => TalesForge.Characters.GameCharacter.t()},
@@ -39,10 +39,10 @@ defmodule TalesForge.Turn.Trade.Inventory do
   import TalesForge.Items.Goods, only: [find_item_index: 2, int_field: 3]
 
   alias TalesForge.Characters.GameCharacter
-  alias TalesForge.Game.Schemas.SingleAction
   alias TalesForge.Items.Goods
   alias TalesForge.Items.Goods.Words
   alias TalesForge.Turn.Intent.QuotedOrder
+  alias TalesForge.Turn.Structs.SingleAction
   alias TalesForge.Turn.Trade.AskingPrice
   alias TalesForge.Turn.Trade.Bundle
   alias TalesForge.Turn.Trade.NamedPrice

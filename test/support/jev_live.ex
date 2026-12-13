@@ -31,7 +31,7 @@ defmodule TalesForge.JevLive do
   def text(turn), do: Map.fetch!(@turns, turn)["text"]
 
   @doc """
-  The recorded read as `TalesForge.Game.TradeOffersTest`-style stub
+  The recorded read as `TradeOffersTest`-style stub
   options: `:action` (Jev's top action label), `:target` (a candidate id or
   nil), `:confidence` (the raw confidence as action and target confidence,
   which `TalesForge.AI.Jev.Reading` turns back into that raw confidence),

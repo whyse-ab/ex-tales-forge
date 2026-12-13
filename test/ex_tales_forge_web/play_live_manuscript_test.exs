@@ -8,15 +8,16 @@ defmodule TalesForgeWeb.PlayLiveManuscriptTest do
   import Phoenix.Component, only: [sigil_H: 2]
   import Phoenix.LiveViewTest
 
-  alias TalesForge.{GameSessions, Repo}
-  alias TalesForge.Schemas.Turn
+  alias TalesForge.Repo
+  alias TalesForge.Turn.Sessions
+  alias TalesForge.Turn.Schemas.Turn
   alias TalesForgeWeb.Layouts
 
   @shell "play-shell flex h-dvh flex-col overflow-y-auto lg:overflow-hidden"
 
   setup do
     {:ok, session} =
-      GameSessions.create_session(%{name: "Manuscript Valley", adventure_id: "tin_valley"})
+      Sessions.create_session(%{name: "Manuscript Valley", adventure_id: "tin_valley"})
 
     {:ok, session: session}
   end
@@ -50,7 +51,7 @@ defmodule TalesForgeWeb.PlayLiveManuscriptTest do
 
   describe "the story column" do
     setup %{session: session} do
-      {:ok, _scene} = GameSessions.ensure_scene(session)
+      {:ok, _scene} = Sessions.ensure_scene(session)
 
       for n <- 1..2 do
         %Turn{}

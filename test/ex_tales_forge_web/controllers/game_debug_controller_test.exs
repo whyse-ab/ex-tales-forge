@@ -2,9 +2,12 @@ defmodule TalesForgeWeb.GameDebugControllerTest do
   use TalesForgeWeb.ConnCase, async: false
 
   alias TalesForge.Characters.Schemas.GameCharacter
-  alias TalesForge.GameSessions
+  alias TalesForge.Turn.Sessions
   alias TalesForge.Repo
-  alias TalesForge.Schemas.{AICall, GameSession, SessionEvent, Turn}
+  alias TalesForge.Schemas.AICall
+  alias TalesForge.Turn.Schemas.GameSession
+  alias TalesForge.Turn.Schemas.SessionEvent
+  alias TalesForge.Turn.Schemas.Turn
 
   @token "right-debug-token"
   @secrets ["fredrik@whyse.se", "reviewer:secret-owner", "x-player-480345779", "sk-secret-token"]
@@ -15,7 +18,7 @@ defmodule TalesForgeWeb.GameDebugControllerTest do
     TalesForge.AI.Calls.Steps,
     TalesForge.AI.LLM,
     TalesForge.AI.Jev.Intent,
-    TalesForge.GameSessions
+    TalesForge.Turn.Sessions
   ]
 
   setup do
@@ -34,7 +37,7 @@ defmodule TalesForgeWeb.GameDebugControllerTest do
   # A session whose player character is "Gorim Stonehand", with five turns and
   # private fields set, so the tests can prove they never come out.
   defp game(turns \\ 5) do
-    {:ok, session} = GameSessions.create_session(%{adventure_id: "tin_valley"})
+    {:ok, session} = Sessions.create_session(%{adventure_id: "tin_valley"})
 
     session
     |> GameSession.changeset(%{owner: "reviewer:secret-owner"})

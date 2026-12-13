@@ -15,10 +15,12 @@ defmodule TalesForge.GMOutputTrimTest do
   alias TalesForge.AI.LLM
   alias TalesForge.AI.Prompt.Assemble
   alias TalesForge.AI.Prompt.Files
-  alias TalesForge.Game.{Context, TurnProcessor}
-  alias TalesForge.Game.Schemas.{GMStructuredResponse, PlayerAction}
-  alias TalesForge.GameSessions
+  alias TalesForge.Turn.Context
   alias TalesForge.Turn.Intent
+  alias TalesForge.Turn.Processor
+  alias TalesForge.Turn.Sessions
+  alias TalesForge.Turn.Structs.GMStructuredResponse
+  alias TalesForge.Turn.Structs.PlayerAction
 
   @removed_fields ~w(context_summary npc_memory_updates)
 
@@ -80,7 +82,7 @@ defmodule TalesForge.GMOutputTrimTest do
   end
 
   test "a GM reply with context_summary and npc_memory_updates changes no state" do
-    {:ok, session} = GameSessions.create_session(%{name: "Trimmed GM"})
+    {:ok, session} = Sessions.create_session(%{name: "Trimmed GM"})
     pack_lines = session.world_state["situation_lines"]
     assert pack_lines != []
     context = Context.build_intent_context(session)
@@ -110,9 +112,9 @@ defmodule TalesForge.GMOutputTrimTest do
     end)
 
     assert {:ok, %{turn_count: 1}} =
-             TurnProcessor.run(session.id, {"look around the tavern", player_action})
+             Processor.run(session.id, {"look around the tavern", player_action})
 
-    session = GameSessions.get_session!(session.id)
+    session = Sessions.get_session!(session.id)
 
     assert session.world_state["situation_lines"] == pack_lines
 

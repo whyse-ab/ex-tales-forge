@@ -1,12 +1,21 @@
 defmodule TalesForge.World.Locations.PositionsTest do
   use TalesForge.DataCase, async: false
 
-  alias TalesForge.Game.Schemas.{GMStructuredResponse, PlayerAction, SingleAction}
-  alias TalesForge.Game.Turn
-  alias TalesForge.GameSessions
-  alias TalesForge.Schemas.GameSession
-  alias TalesForge.Schemas.WorldState
+  alias TalesForge.Turn.Adapters
   alias TalesForge.Turn.Checks.PremiseCheck
+  alias TalesForge.Turn.Gm
+  alias TalesForge.Turn.Mechanics
+  alias TalesForge.Turn.Outcome
+  alias TalesForge.Turn.Place
+  alias TalesForge.Turn.Prompt
+  alias TalesForge.Turn.Reactions
+  alias TalesForge.Turn.Run
+  alias TalesForge.Turn.Schemas.GameSession
+  alias TalesForge.Turn.Schemas.WorldState
+  alias TalesForge.Turn.Sessions
+  alias TalesForge.Turn.Structs.GMStructuredResponse
+  alias TalesForge.Turn.Structs.PlayerAction
+  alias TalesForge.Turn.Structs.SingleAction
   alias TalesForge.World.Locations.Pack
   alias TalesForge.World.Locations.Position
   alias TalesForge.World.Locations.Positions
@@ -66,7 +75,7 @@ defmodule TalesForge.World.Locations.PositionsTest do
 
   describe "a turn" do
     test "a new session starts on the main door and the position persists across turns" do
-      {:ok, session} = GameSessions.create_session(%{name: "Grid", adventure_id: "tin_valley"})
+      {:ok, session} = Sessions.create_session(%{name: "Grid", adventure_id: "tin_valley"})
       id = session.world_state["character"]["id"]
 
       play(session, 1)
@@ -84,7 +93,7 @@ defmodule TalesForge.World.Locations.PositionsTest do
   end
 
   defp play(session, number) do
-    adapters = %Turn.Adapters{
+    adapters = %Adapters{
       gm: fn _call -> {:ok, %GMStructuredResponse{narrative: "The fire crackles."}} end,
       stream: fn _id, _chunk -> :ok end
     }
@@ -95,13 +104,13 @@ defmodule TalesForge.World.Locations.PositionsTest do
     }
 
     {TalesForge.Characters.Store.put_sheet(session), number}
-    |> Turn.new({"look around", action}, role: :playtest, adapters: adapters)
+    |> Run.new({"look around", action}, role: :playtest, adapters: adapters)
     |> PremiseCheck.Step.check()
-    |> Turn.Mechanics.apply()
-    |> Turn.Reactions.react()
-    |> Turn.Place.settle()
-    |> Turn.Prompt.build()
-    |> Turn.Gm.narrate()
-    |> Turn.Outcome.persist()
+    |> Mechanics.apply()
+    |> Reactions.react()
+    |> Place.settle()
+    |> Prompt.build()
+    |> Gm.narrate()
+    |> Outcome.persist()
   end
 end

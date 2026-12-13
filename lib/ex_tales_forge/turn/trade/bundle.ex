@@ -14,8 +14,8 @@ defmodule TalesForge.Turn.Trade.Bundle do
 
   require Logger
 
-  alias TalesForge.Game.Schemas.SingleAction
   alias TalesForge.Turn.Intent.QuotedOrder
+  alias TalesForge.Turn.Structs.SingleAction
 
   @own ~w(item_id price_copper quantity options)
   @filler ~w(of and the a an with or)

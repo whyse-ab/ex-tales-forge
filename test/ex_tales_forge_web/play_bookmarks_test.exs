@@ -10,14 +10,15 @@ defmodule TalesForgeWeb.PlayBookmarksTest do
 
   alias TalesForge.Characters.Bookmarks
   alias TalesForge.Characters.Bookmarks.Bookmark
-  alias TalesForge.{GameSessions, Repo}
-  alias TalesForge.Schemas.Turn
+  alias TalesForge.Repo
+  alias TalesForge.Turn.Sessions
+  alias TalesForge.Turn.Schemas.Turn
 
   setup do
     {:ok, session} =
-      GameSessions.create_session(%{name: "Marked Valley", adventure_id: "tin_valley"})
+      Sessions.create_session(%{name: "Marked Valley", adventure_id: "tin_valley"})
 
-    {:ok, _scene} = GameSessions.ensure_scene(session)
+    {:ok, _scene} = Sessions.ensure_scene(session)
     turns = for n <- 1..2, do: turn(session, n, "The door #{n} opens onto a long hall.")
     {:ok, session: session, turns: turns, cid: Bookmarks.character_id(session.id)}
   end
@@ -130,7 +131,7 @@ defmodule TalesForgeWeb.PlayBookmarksTest do
       conn: conn,
       session: session
     } do
-      {:ok, other} = GameSessions.create_session(%{name: "Other", adventure_id: "tin_valley"})
+      {:ok, other} = Sessions.create_session(%{name: "Other", adventure_id: "tin_valley"})
       foreign = turn(other, 1, "Somebody else's passage.")
       {:ok, view, _html} = open(conn, session)
 

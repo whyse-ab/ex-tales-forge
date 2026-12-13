@@ -7,9 +7,14 @@ defmodule TalesForge.Turn.Rules.SkillSplitTest do
   use TalesForge.DataCase, async: false
 
   alias TalesForge.AI.Jev.Reading
-  alias TalesForge.Game.Schemas.{HandlerResult, MechanicalResolution, PlayerAction, SingleAction}
-  alias TalesForge.Game.Turn
-  alias TalesForge.GameSessions
+  alias TalesForge.Turn.Structs.HandlerResult
+  alias TalesForge.Turn.Structs.MechanicalResolution
+  alias TalesForge.Turn.Structs.PlayerAction
+  alias TalesForge.Turn.Structs.SingleAction
+  alias TalesForge.Turn.Run
+  alias TalesForge.Turn.Prompt
+  alias TalesForge.Turn.Mechanics, as: TurnMechanics
+  alias TalesForge.Turn.Sessions
   alias TalesForge.Turn.Rules.Mechanics
   alias TalesForge.Turn.Rules.SkillSplit
 
@@ -28,7 +33,7 @@ defmodule TalesForge.Turn.Rules.SkillSplitTest do
   }
 
   setup do
-    {:ok, session} = GameSessions.create_session(%{name: "Split", adventure_id: "tin_valley"})
+    {:ok, session} = Sessions.create_session(%{name: "Split", adventure_id: "tin_valley"})
     %{session: session}
   end
 
@@ -52,7 +57,7 @@ defmodule TalesForge.Turn.Rules.SkillSplitTest do
   end
 
   defp turn(session, text, flags, rolls) do
-    Turn.new({session, 1}, {text, action(text)},
+    Run.new({session, 1}, {text, action(text)},
       flags: Map.merge(@off, flags),
       role: :playtest,
       rolls: rolls
@@ -62,8 +67,8 @@ defmodule TalesForge.Turn.Rules.SkillSplitTest do
   defp played(session, text, flags, rolls) do
     session
     |> turn(text, flags, rolls)
-    |> Turn.Mechanics.apply()
-    |> Turn.Prompt.build()
+    |> TurnMechanics.apply()
+    |> Prompt.build()
   end
 
   defp per_turn(t), do: List.last(t.prompt.messages).content
@@ -172,7 +177,7 @@ defmodule TalesForge.Turn.Rules.SkillSplitTest do
       off = played(session, "I attack twice", %{}, [12, 20])
 
       unset =
-        Turn.new({session, 1}, {"I attack twice", action("I attack twice")},
+        Run.new({session, 1}, {"I attack twice", action("I attack twice")},
           flags: Map.delete(@off, :skill_split),
           role: :playtest
         )
@@ -191,7 +196,7 @@ defmodule TalesForge.Turn.Rules.SkillSplitTest do
       unset_text =
         unset
         |> Map.put(:outcome, off.outcome)
-        |> Turn.Prompt.build()
+        |> Prompt.build()
         |> all_text()
 
       assert unset_text == text

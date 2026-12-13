@@ -4,7 +4,7 @@ defmodule TalesForgeWeb.XSignInTest do
   import ExUnit.CaptureLog
   import Phoenix.LiveViewTest
 
-  alias TalesForge.GameSessions
+  alias TalesForge.Turn.Sessions
   alias TalesForge.PlayerAuth
   alias TalesForge.Players
   alias TalesForge.Players.{Player, Profile}
@@ -257,9 +257,9 @@ defmodule TalesForgeWeb.XSignInTest do
     end
 
     test "the home lists only the player's own tales", %{conn: conn, player: player} do
-      {:ok, mine} = GameSessions.create_session(%{adventure_id: "tin_valley", owner: player.id})
-      {:ok, team} = GameSessions.create_session(%{adventure_id: "tin_valley"})
-      {:ok, other} = GameSessions.create_session(%{adventure_id: "tin_valley", owner: "someone"})
+      {:ok, mine} = Sessions.create_session(%{adventure_id: "tin_valley", owner: player.id})
+      {:ok, team} = Sessions.create_session(%{adventure_id: "tin_valley"})
+      {:ok, other} = Sessions.create_session(%{adventure_id: "tin_valley", owner: "someone"})
 
       {:ok, view, html} = live(conn, ~p"/")
       assert html =~ "@p801"
@@ -273,8 +273,8 @@ defmodule TalesForgeWeb.XSignInTest do
       conn: conn,
       player: player
     } do
-      {:ok, mine} = GameSessions.create_session(%{adventure_id: "tin_valley", owner: player.id})
-      {:ok, team} = GameSessions.create_session(%{adventure_id: "tin_valley"})
+      {:ok, mine} = Sessions.create_session(%{adventure_id: "tin_valley", owner: player.id})
+      {:ok, team} = Sessions.create_session(%{adventure_id: "tin_valley"})
 
       assert {:ok, _view, _html} = live(conn, ~p"/play/#{mine.id}")
       assert_error_sent 404, fn -> get(conn, ~p"/play/#{team.id}") end
@@ -289,7 +289,7 @@ defmodule TalesForgeWeb.XSignInTest do
     test "a quick start belongs to the player", %{conn: conn, player: player} do
       {:ok, view, _html} = live(conn, ~p"/")
       render_hook(view, "new_session", %{"adventure" => "tin_valley"})
-      assert Repo.get_by!(TalesForge.Schemas.GameSession, owner: player.id)
+      assert Repo.get_by!(TalesForge.Turn.Schemas.GameSession, owner: player.id)
     end
 
     test "a revoke ends the session at the next request", %{conn: conn, player: player} do
@@ -299,7 +299,7 @@ defmodule TalesForgeWeb.XSignInTest do
   end
 
   test "a team member opens every session" do
-    {:ok, session} = GameSessions.create_session(%{adventure_id: "tin_valley", owner: "someone"})
+    {:ok, session} = Sessions.create_session(%{adventure_id: "tin_valley", owner: "someone"})
     assert {:ok, _view, _html} = live(log_in_admin(build_conn()), ~p"/play/#{session.id}")
   end
 
@@ -316,13 +316,13 @@ defmodule TalesForgeWeb.XSignInTest do
 
   test "the admin deletes a player and everything tied to the player" do
     player = player!("902", "admitted")
-    {:ok, session} = GameSessions.create_session(%{adventure_id: "tin_valley", owner: player.id})
+    {:ok, session} = Sessions.create_session(%{adventure_id: "tin_valley", owner: player.id})
     {:ok, view, _html} = live(log_in_admin(build_conn()), ~p"/admin/play/players")
 
     view |> element("#delete-#{player.id}") |> render_click()
 
     assert Players.get(player.id) == nil
-    assert Repo.get(TalesForge.Schemas.GameSession, session.id) == nil
+    assert Repo.get(TalesForge.Turn.Schemas.GameSession, session.id) == nil
     refute has_element?(view, "#player-#{player.id}")
   end
 
@@ -355,7 +355,7 @@ defmodule TalesForgeWeb.XSignInTest do
       assert String.starts_with?(owner1, "reviewer:")
       assert String.starts_with?(owner2, "reviewer:")
 
-      {:ok, tale} = GameSessions.create_session(%{adventure_id: "tin_valley", owner: owner1})
+      {:ok, tale} = Sessions.create_session(%{adventure_id: "tin_valley", owner: owner1})
 
       {:ok, view, _html} = live(recycle(conn1), ~p"/")
       assert has_element?(view, "#tale-#{tale.id}")

@@ -14,10 +14,11 @@ defmodule TalesForge.Ops.Eval.Readers do
   require Logger
 
   alias TalesForge.AI.Jev, as: AIJev
-  alias TalesForge.Game.Schemas.{IntentExtraction, SingleAction}
   alias TalesForge.Ops.Eval.{JevCall, JevRequest}
   alias TalesForge.Turn.Checks.SelfCheck
   alias TalesForge.Turn.Intent
+  alias TalesForge.Turn.Structs.IntentExtraction
+  alias TalesForge.Turn.Structs.SingleAction
 
   defmodule Input do
     @moduledoc """

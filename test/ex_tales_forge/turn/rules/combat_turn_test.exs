@@ -2,9 +2,14 @@ defmodule TalesForge.Turn.Rules.CombatTurnTest do
   @moduledoc "The opposed combat steps in the turn pipe."
   use TalesForge.DataCase, async: false
 
-  alias TalesForge.Game.Schemas.{PlayerAction, SingleAction}
-  alias TalesForge.Game.Turn
-  alias TalesForge.GameSessions
+  alias TalesForge.Turn.Structs.PlayerAction
+  alias TalesForge.Turn.Structs.SingleAction
+  alias TalesForge.Turn.Run
+  alias TalesForge.Turn.Notice
+  alias TalesForge.Turn.Prompt
+  alias TalesForge.Turn.Reactions
+  alias TalesForge.Turn.Mechanics
+  alias TalesForge.Turn.Sessions
 
   @flags %{
     turn_outcome_in_prompt: true,
@@ -17,7 +22,7 @@ defmodule TalesForge.Turn.Rules.CombatTurnTest do
   }
 
   setup do
-    {:ok, session} = GameSessions.create_session(%{name: "Fight", adventure_id: "tin_valley"})
+    {:ok, session} = Sessions.create_session(%{name: "Fight", adventure_id: "tin_valley"})
     %{session: session}
   end
 
@@ -34,8 +39,8 @@ defmodule TalesForge.Turn.Rules.CombatTurnTest do
     flags = Map.merge(@flags, Keyword.get(opts, :flags, %{}))
 
     {session, 1}
-    |> Turn.new({text, action}, Keyword.merge(opts, flags: flags, role: :playtest))
-    |> Turn.Mechanics.apply()
+    |> Run.new({text, action}, Keyword.merge(opts, flags: flags, role: :playtest))
+    |> Mechanics.apply()
   end
 
   test "an unclear target rolls nothing and the turn asks the player", %{session: session} do
@@ -46,7 +51,7 @@ defmodule TalesForge.Turn.Rules.CombatTurnTest do
     assert t.outcome.mechanical.roll == nil
     assert %{"target_unclear" => _names} = t.outcome.combat
 
-    prompt = t |> Turn.Reactions.react() |> Turn.Notice.select() |> Turn.Prompt.build()
+    prompt = t |> Reactions.react() |> Notice.select() |> Prompt.build()
     text = prompt.prompt.messages |> Enum.map_join("\n", & &1.content)
     assert text =~ "Ask the player whom the character attacks"
   end
@@ -68,7 +73,7 @@ defmodule TalesForge.Turn.Rules.CombatTurnTest do
     assert t.outcome.board.outcome["combat"]["defender_id"] == "foe_miner"
     assert world["character"]["wounds"] in [0, nil]
 
-    prompt = t |> Turn.Reactions.react() |> Turn.Notice.select() |> Turn.Prompt.build()
+    prompt = t |> Reactions.react() |> Notice.select() |> Prompt.build()
     text = prompt.prompt.messages |> Enum.map_join("\n", & &1.content)
     assert text =~ "## Combat exchange (rolled by the server)"
     assert text =~ "The target is a miner."

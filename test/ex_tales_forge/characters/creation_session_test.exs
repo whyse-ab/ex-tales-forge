@@ -4,9 +4,9 @@ defmodule TalesForge.CharacterCreationSessionTest do
   alias TalesForge.Characters
   alias TalesForge.Characters.Creation, as: CC
   alias TalesForge.Characters.Store
-  alias TalesForge.GameSessions
+  alias TalesForge.Turn.Sessions
   alias TalesForge.Repo
-  alias TalesForge.Schemas.GameSession
+  alias TalesForge.Turn.Schemas.GameSession
 
   defp created(adventure) do
     {:ok, d} = CC.new(adventure, seed_key: "s1") |> CC.choose_class("thief")
@@ -28,7 +28,7 @@ defmodule TalesForge.CharacterCreationSessionTest do
       character = created(unquote(adventure))
 
       assert {:ok, session} =
-               GameSessions.create_session(%{
+               Sessions.create_session(%{
                  adventure_id: unquote(adventure),
                  character: character
                })
@@ -67,11 +67,11 @@ defmodule TalesForge.CharacterCreationSessionTest do
     character = created("tin_valley")
 
     {:ok, session} =
-      GameSessions.create_session(%{adventure_id: "tin_valley", character: character})
+      Sessions.create_session(%{adventure_id: "tin_valley", character: character})
 
     before = pc_row(session)
 
-    session = GameSessions.get_session!(session.id)
+    session = Sessions.get_session!(session.id)
     ws = put_in(session.world_state, ["character", "skills", "stealth"], 4)
 
     session |> GameSession.changeset(%{world_state: ws}) |> save_session!()
@@ -87,7 +87,7 @@ defmodule TalesForge.CharacterCreationSessionTest do
 
   test "a bot can play a created character" do
     {:ok, session} =
-      GameSessions.create_session(%{
+      Sessions.create_session(%{
         adventure_id: "tin_valley",
         character: created("tin_valley"),
         controller: "bot",
@@ -102,15 +102,15 @@ defmodule TalesForge.CharacterCreationSessionTest do
     bad = Map.delete(created("tin_valley"), "stats")
 
     assert {:error, {:invalid_character, msg}} =
-             GameSessions.create_session(%{adventure_id: "tin_valley", character: bad})
+             Sessions.create_session(%{adventure_id: "tin_valley", character: bad})
 
     assert msg =~ "needs \"stats\""
 
     assert {:error, {:invalid_character, _}} =
-             GameSessions.create_session(%{adventure_id: "tin_valley", character: "Pip"})
+             Sessions.create_session(%{adventure_id: "tin_valley", character: "Pip"})
 
     assert {:error, {:invalid_character, _}} =
-             GameSessions.create_session(%{
+             Sessions.create_session(%{
                adventure_id: "tin_valley",
                character: Map.put(created("tin_valley"), "maslow", "greed")
              })

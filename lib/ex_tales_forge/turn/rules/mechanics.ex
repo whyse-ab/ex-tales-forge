@@ -38,7 +38,9 @@ defmodule TalesForge.Turn.Rules.Mechanics do
 
   alias TalesForge.Characters.GameCharacter
   alias TalesForge.Coerce
-  alias TalesForge.Game.Schemas.{HandlerResult, MechanicalResolution, PlayerAction}
+  alias TalesForge.Turn.Structs.HandlerResult
+  alias TalesForge.Turn.Structs.MechanicalResolution
+  alias TalesForge.Turn.Structs.PlayerAction
 
   @skill_stat %{
     "melee_combat" => "STR",
@@ -822,7 +824,7 @@ defmodule TalesForge.Turn.Rules.TargetCheck do
       Henrik with no roll; now the player is told where the person is.
 
   A blocked action rolls nothing and costs no game time
-  (`TalesForge.Game.Turn.Mechanics`).
+  (`TalesForge.Turn.Mechanics`).
 
   The check finds the person from the action target (a world id or a
   name). When the target names nobody, the check reads the player's text
@@ -838,8 +840,8 @@ defmodule TalesForge.Turn.Rules.TargetCheck do
 
   alias TalesForge.Characters.Cast
   alias TalesForge.Characters.GameCharacter
-  alias TalesForge.Game.Schemas.SingleAction
   alias TalesForge.Turn.Rules.Mechanics
+  alias TalesForge.Turn.Structs.SingleAction
   alias TalesForge.World.Crossroads
 
   @person_actions ~w(speak combat give trade buy sell train spend)a
@@ -855,7 +857,7 @@ defmodule TalesForge.Turn.Rules.TargetCheck do
       iex> world = %{"present_npcs" => ["marta_kellen"]}
       iex> cast = %{"marta_kellen" => %TalesForge.Characters.GameCharacter{slug: "marta_kellen",
       ...>   name: "Marta Kellen", vitality: "dead", location_id: "weary_pilgrim"}}
-      iex> action = %TalesForge.Game.Schemas.SingleAction{action_type: :speak, target: "marta_kellen"}
+      iex> action = %TalesForge.Turn.Structs.SingleAction{action_type: :speak, target: "marta_kellen"}
       iex> TalesForge.Turn.Rules.TargetCheck.reason({world, cast}, action)
       "Marta Kellen is dead. The dead do not talk, fight, trade or listen."
       iex> TalesForge.Turn.Rules.TargetCheck.reason({world, cast}, %{action | action_type: :observe})

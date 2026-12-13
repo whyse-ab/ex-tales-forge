@@ -3,10 +3,10 @@ defmodule TalesForge.Turn.Trade.InventoryTest do
 
   alias TalesForge.Characters.GameCharacter
   alias TalesForge.Characters.Roster
-  alias TalesForge.Game.Schemas.SingleAction
-  alias TalesForge.GameSessions
+  alias TalesForge.Turn.Structs.SingleAction
+  alias TalesForge.Turn.Sessions
   alias TalesForge.Repo
-  alias TalesForge.Schemas.Turn
+  alias TalesForge.Turn.Schemas.Turn
   alias TalesForge.Turn.Trade.Inventory
   alias TalesForge.World.Crossroads
 
@@ -101,7 +101,7 @@ defmodule TalesForge.Turn.Trade.InventoryTest do
     end
 
     test "spend moves the coins to the person paid: none are lost" do
-      {:ok, session} = GameSessions.create_session(%{name: "Pay Marta"})
+      {:ok, session} = Sessions.create_session(%{name: "Pay Marta"})
       world = session.world_state
       action = spend("marta_kellen", 2)
       traders = Roster.traders(session.id, Inventory.trader_ids(action, ["marta_kellen"]))
@@ -118,7 +118,7 @@ defmodule TalesForge.Turn.Trade.InventoryTest do
     end
 
     test "a person without a stock can be paid too (a miner, a guard)" do
-      {:ok, session} = GameSessions.create_session(%{name: "Tip", adventure_id: "tin_valley"})
+      {:ok, session} = Sessions.create_session(%{name: "Tip", adventure_id: "tin_valley"})
       world = session.world_state
       action = spend("prospector", 5)
       traders = Roster.traders(session.id, Inventory.trader_ids(action, ["prospector"]))
@@ -135,7 +135,7 @@ defmodule TalesForge.Turn.Trade.InventoryTest do
     end
 
     test "spend with no one to pay is refused" do
-      {:ok, session} = GameSessions.create_session(%{name: "Pay nobody"})
+      {:ok, session} = Sessions.create_session(%{name: "Pay nobody"})
 
       for target <- [nil, "", "nobody_here"] do
         action = spend(target, 2)
@@ -202,7 +202,7 @@ defmodule TalesForge.Turn.Trade.InventoryTest do
   describe "buy with NPC stock" do
     # Marta serves her ale over the counter (#470 retest); her wine is carried away.
     test "buy deducts coins and adds item" do
-      {:ok, session} = GameSessions.create_session(%{name: "Inventory Buy"})
+      {:ok, session} = Sessions.create_session(%{name: "Inventory Buy"})
       world = session.world_state
 
       action = %SingleAction{
@@ -238,7 +238,7 @@ defmodule TalesForge.Turn.Trade.InventoryTest do
 
     test "a serving of ale from the innkeep costs 2c and is drunk there" do
       {:ok, session} =
-        GameSessions.create_session(%{name: "Tin Valley Mug", adventure_id: "tin_valley"})
+        Sessions.create_session(%{name: "Tin Valley Mug", adventure_id: "tin_valley"})
 
       world = session.world_state
 
@@ -387,7 +387,7 @@ defmodule TalesForge.Turn.Trade.InventoryTest do
   describe "NPC traders" do
     test "an NPC's stock is its inventory, and put_inventories/2 saves it" do
       {:ok, session} =
-        GameSessions.create_session(%{name: "Tin Valley Trader", adventure_id: "tin_valley"})
+        Sessions.create_session(%{name: "Tin Valley Trader", adventure_id: "tin_valley"})
 
       assert %{"innkeep" => %GameCharacter{slug: "innkeep"} = innkeep} =
                Roster.traders(session.id, ["innkeep", "nobody"])
@@ -408,12 +408,12 @@ defmodule TalesForge.Turn.Trade.InventoryTest do
 
   describe "turn integration" do
     test "submit drop action updates ground items in persisted world state" do
-      {:ok, session} = GameSessions.create_session(%{name: "Inventory Drop"})
+      {:ok, session} = Sessions.create_session(%{name: "Inventory Drop"})
 
       assert {:ok, %{status: :processing}} =
-               GameSessions.submit_message(session.id, "drop my hunting knife")
+               Sessions.submit_message(session.id, "drop my hunting knife")
 
-      session = GameSessions.get_session!(session.id)
+      session = Sessions.get_session!(session.id)
 
       inventory =
         get_in(session.world_state, ["character", "inventory"]) |> Inventory.normalize_items()

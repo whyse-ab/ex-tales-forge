@@ -11,11 +11,11 @@ defmodule TalesForge.NPCGoodsTest do
 
   alias TalesForge.Characters.{Agency, Roster}
   alias TalesForge.Characters.Memory.Relationships
-  alias TalesForge.GameSessions
+  alias TalesForge.Turn.Sessions
   alias TalesForge.Turn.Trade.Inventory
 
   setup do
-    {:ok, session} = GameSessions.create_session(%{name: "Goods", adventure_id: "tin_valley"})
+    {:ok, session} = Sessions.create_session(%{name: "Goods", adventure_id: "tin_valley"})
     {:ok, session: session}
   end
 

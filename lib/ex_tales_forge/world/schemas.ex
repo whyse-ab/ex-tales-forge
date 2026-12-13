@@ -17,7 +17,7 @@ defmodule TalesForge.World.Schemas.FrontInstance do
     field :runtime_state, :map, default: %{}
     field :lock_version, :integer, default: 1
 
-    belongs_to :game_session, TalesForge.Schemas.GameSession
+    belongs_to :game_session, TalesForge.Turn.Schemas.GameSession
 
     timestamps(type: :utc_datetime)
   end
@@ -52,7 +52,7 @@ defmodule TalesForge.World.Schemas.Scene do
     field :narrative, :string
     field :image_url, :string
 
-    belongs_to :game_session, TalesForge.Schemas.GameSession
+    belongs_to :game_session, TalesForge.Turn.Schemas.GameSession
 
     timestamps(type: :utc_datetime, updated_at: false)
   end

@@ -8,10 +8,13 @@ defmodule TalesForgeWeb.AdminLive.PlaytestLiveTest do
 
   alias TalesForge.Characters.Memory.Relationships
   alias TalesForge.Characters.Roster
-  alias TalesForge.GameSessions
+  alias TalesForge.Turn.Sessions
   alias TalesForge.Repo
 
-  alias TalesForge.Schemas.{AICall, GameSession, PlaytestRun, PlaytestScore, SessionEvent, Turn}
+  alias TalesForge.Schemas.{AICall, PlaytestRun, PlaytestScore}
+  alias TalesForge.Turn.Schemas.GameSession
+  alias TalesForge.Turn.Schemas.SessionEvent
+  alias TalesForge.Turn.Schemas.Turn
   alias TalesForge.World.Schemas.Scene
 
   setup %{conn: conn} do
@@ -585,7 +588,7 @@ defmodule TalesForgeWeb.AdminLive.PlaytestLiveTest do
 
   defp seed_run(opts \\ []) do
     started_at = Keyword.get(opts, :started_at, ~U[2026-10-06 15:00:00Z])
-    {:ok, session} = GameSessions.create_session(%{name: "Seeded", adventure_id: "tin_valley"})
+    {:ok, session} = Sessions.create_session(%{name: "Seeded", adventure_id: "tin_valley"})
 
     run =
       Repo.insert!(%PlaytestRun{

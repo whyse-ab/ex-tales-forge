@@ -45,7 +45,7 @@ defmodule TalesForge.AI.Prompt.Sections.CharacterSheet do
   use TalesForge.AI.Prompt.Section, id: :character_sheet, slot: :session
 
   @impl true
-  def render(ctx), do: TalesForge.Game.Context.character_sheet(ctx.data.world_state)
+  def render(ctx), do: TalesForge.Turn.Context.character_sheet(ctx.data.world_state)
 end
 
 defmodule TalesForge.AI.Prompt.Sections.Opening do
@@ -54,7 +54,7 @@ defmodule TalesForge.AI.Prompt.Sections.Opening do
 
   @impl true
   def render(ctx),
-    do: TalesForge.Game.Context.opening_section(Map.get(ctx.data, :opening_scene))
+    do: TalesForge.Turn.Context.opening_section(Map.get(ctx.data, :opening_scene))
 end
 
 defmodule TalesForge.AI.Prompt.Sections.PerceivedFacts do
@@ -62,7 +62,7 @@ defmodule TalesForge.AI.Prompt.Sections.PerceivedFacts do
   use TalesForge.AI.Prompt.Section, id: :perceived_facts, slot: :turn
 
   @impl true
-  def render(ctx), do: TalesForge.Game.Context.perceived_facts_section(ctx.data)
+  def render(ctx), do: TalesForge.Turn.Context.perceived_facts_section(ctx.data)
 end
 
 defmodule TalesForge.AI.Prompt.Sections.IntentContext do
@@ -236,12 +236,12 @@ defmodule TalesForge.AI.Prompt.Sections.SceneNow do
   use TalesForge.AI.Prompt.Section, id: :scene_now, slot: :turn
 
   @impl true
-  def render(ctx), do: TalesForge.Game.Context.scene_now_section(ctx.data)
+  def render(ctx), do: TalesForge.Turn.Context.scene_now_section(ctx.data)
 end
 
 defmodule TalesForge.AI.Prompt.Sections.OutcomeRecord do
   @moduledoc """
-  The outcome record of the turn (`TalesForge.Game.OutcomeRecord`). The GM
+  The outcome record of the turn (`TalesForge.Turn.OutcomeRecord`). The GM
   narrates each accepted and each rejected action, and states no coin or item
   change that the record does not contain.
 
@@ -250,7 +250,7 @@ defmodule TalesForge.AI.Prompt.Sections.OutcomeRecord do
   """
   use TalesForge.AI.Prompt.Section, id: :outcome_record, slot: :turn
 
-  alias TalesForge.Game.OutcomeRecord
+  alias TalesForge.Turn.OutcomeRecord
 
   @impl true
   def render(ctx), do: text(Map.get(ctx.data, :outcome_record))
@@ -345,7 +345,7 @@ defmodule TalesForge.AI.Prompt.Sections.RestGrowth do
   use TalesForge.AI.Prompt.Section, id: :rest_growth, slot: :turn
 
   @impl true
-  def render(ctx), do: TalesForge.Game.Context.rest_growth_section(ctx.data)
+  def render(ctx), do: TalesForge.Turn.Context.rest_growth_section(ctx.data)
 end
 
 defmodule TalesForge.AI.Prompt.Sections.PlayerRequest do
@@ -353,7 +353,7 @@ defmodule TalesForge.AI.Prompt.Sections.PlayerRequest do
   use TalesForge.AI.Prompt.Section, id: :player_request, slot: :turn
 
   @impl true
-  def render(ctx), do: TalesForge.Game.Context.player_request_section(ctx.data)
+  def render(ctx), do: TalesForge.Turn.Context.player_request_section(ctx.data)
 end
 
 defmodule TalesForge.AI.Prompt.Sections.GmTurnAction do
@@ -362,8 +362,9 @@ defmodule TalesForge.AI.Prompt.Sections.GmTurnAction do
   # the handler result. It follows the turn sections with no separator.
   use TalesForge.AI.Prompt.Section, id: :gm_turn_action, slot: :turn
 
-  alias TalesForge.Game.Context
-  alias TalesForge.Game.Schemas.{HandlerResult, PlayerAction}
+  alias TalesForge.Turn.Context
+  alias TalesForge.Turn.Structs.HandlerResult
+  alias TalesForge.Turn.Structs.PlayerAction
 
   @impl true
   def glue, do: ""
@@ -402,7 +403,7 @@ defmodule TalesForge.AI.Prompt.Sections.GmTurnAction do
     })
   end
 
-  # The board's decision on a buy or a sale (`TalesForge.Game.Turn.Board.trade_outcome/2`):
+  # The board's decision on a buy or a sale (`TalesForge.Turn.Board.trade_outcome/2`):
   # the GM narrates that outcome and no other.
   defp trade_line(%{"status" => "done", "detail" => detail}),
     do:
@@ -441,7 +442,7 @@ end
 
 defmodule TalesForge.AI.Prompt.Sections.NoticedDetails do
   @moduledoc """
-  What the character notices this turn (`TalesForge.Game.Notice`,
+  What the character notices this turn (`TalesForge.Turn.Notice.Detail`,
   `SKILL_DETAIL_LEVEL=on`). At most 3 lines.
 
       iex> TalesForge.AI.Prompt.Sections.NoticedDetails.text(nil)

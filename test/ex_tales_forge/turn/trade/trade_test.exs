@@ -15,20 +15,25 @@ defmodule TalesForge.Turn.Trade.TradeTest do
   alias TalesForge.Characters
   alias TalesForge.Characters.GameCharacter
   alias TalesForge.Characters.Roster
-  alias TalesForge.Game.{Context, TurnProcessor}
-  alias TalesForge.Game.Schemas.{GMStructuredResponse, HandlerResult, IntentExtraction}
-  alias TalesForge.Game.Schemas.{PlayerAction, SingleAction}
-  alias TalesForge.Game.Turn.{Adapters, Board}
-  alias TalesForge.GameSessions
   alias TalesForge.Repo
-  alias TalesForge.Schemas.GameSession
+  alias TalesForge.Turn.Adapters
+  alias TalesForge.Turn.Board
+  alias TalesForge.Turn.Context
   alias TalesForge.Turn.Intent
+  alias TalesForge.Turn.Processor
+  alias TalesForge.Turn.Schemas.GameSession
+  alias TalesForge.Turn.Sessions
+  alias TalesForge.Turn.Structs.GMStructuredResponse
+  alias TalesForge.Turn.Structs.HandlerResult
+  alias TalesForge.Turn.Structs.IntentExtraction
+  alias TalesForge.Turn.Structs.PlayerAction
+  alias TalesForge.Turn.Structs.SingleAction
   alias TalesForge.Turn.Trade.Inventory
   alias TalesForge.Turn.Trade.Trade
   alias TalesForge.World.Crossroads
 
   doctest TalesForge.Turn.Trade.Trade
-  doctest TalesForge.Game.Turn.Board, only: [trade_outcome: 2]
+  doctest TalesForge.Turn.Board, only: [trade_outcome: 2]
 
   @cloak %{"id" => "travel_cloak", "name" => "Travel Cloak", "quantity" => 1}
   @ale %{"id" => "ale_mug", "name" => "Mug of Ale", "quantity" => 1}
@@ -116,7 +121,7 @@ defmodule TalesForge.Turn.Trade.TradeTest do
     end
   end
 
-  # The whole turn (TurnProcessor.run/3: intent → rules → board → prompt →
+  # The whole turn (Processor.run/3: intent → rules → board → prompt →
   # GM → store) with a stubbed GM, against the traders as the Tin Valley
   # pack seeds them: Brenna Holt with a cask of 72 servings of Ale at 2c,
   # served in a mug she lends, a purse of 2 gold (1000c) and `buys: []`;
@@ -124,8 +129,8 @@ defmodule TalesForge.Turn.Trade.TradeTest do
   # of 1 gold (500c).
   describe "a trade in a whole turn" do
     setup do
-      {:ok, session} = GameSessions.create_session(%{name: "Trade", adventure_id: "tin_valley"})
-      session = GameSessions.get_session!(session.id)
+      {:ok, session} = Sessions.create_session(%{name: "Trade", adventure_id: "tin_valley"})
+      session = Sessions.get_session!(session.id)
       %{"innkeep" => brenna, "smith" => hilde} = Roster.traders(session.id, ["innkeep", "smith"])
 
       assert Inventory.item_quantity(brenna.inventory, "ale_mug") == 72
@@ -172,7 +177,7 @@ defmodule TalesForge.Turn.Trade.TradeTest do
       test "T8: selling #{what} back to Brenna is refused, nothing changes, and the GM is told",
            %{session: session} do
         bought(session)
-        before = session.id |> GameSessions.get_session!() |> wealth("innkeep")
+        before = session.id |> Sessions.get_session!() |> wealth("innkeep")
         row = npc_row(session, "innkeep")
 
         {prompt, saved} =
@@ -295,7 +300,7 @@ defmodule TalesForge.Turn.Trade.TradeTest do
         assert unquote(what) == "a swap" or
                  prompt =~ "The server refused this trade: Hilde Brask isn't here."
 
-        assert GameSessions.get_session!(session.id).world_state["world_tick"] == tick
+        assert Sessions.get_session!(session.id).world_state["world_tick"] == tick
       end
     end
 
@@ -320,7 +325,7 @@ defmodule TalesForge.Turn.Trade.TradeTest do
           "smith"
         )
 
-      world = GameSessions.get_session!(session.id).world_state
+      world = Sessions.get_session!(session.id).world_state
       assert world["location_id"] == "smithy"
       assert Inventory.item_quantity(saved.player["inventory"], "hunting_knife") == 0
       assert copper(saved.player) == copper(before.player) + 15
@@ -346,7 +351,7 @@ defmodule TalesForge.Turn.Trade.TradeTest do
           "smith"
         )
 
-      world = GameSessions.get_session!(session.id).world_state
+      world = Sessions.get_session!(session.id).world_state
       assert world["location_id"] == session.world_state["location_id"]
       assert totals(saved) == totals(before)
     end
@@ -359,7 +364,7 @@ defmodule TalesForge.Turn.Trade.TradeTest do
 
       assert saved == before
       assert prompt =~ "The server refused this trade"
-      world = GameSessions.get_session!(session.id).world_state
+      world = Sessions.get_session!(session.id).world_state
       assert world["world_tick"] == session.world_state["world_tick"]
     end
 
@@ -420,7 +425,7 @@ defmodule TalesForge.Turn.Trade.TradeTest do
         )
 
       assert saved == before
-      world = GameSessions.get_session!(session.id).world_state
+      world = Sessions.get_session!(session.id).world_state
       assert world["world_tick"] == tick
       assert %{"receiver" => "smith", "price" => 15} = world["open_offer"]
       assert prompt =~ "the trader's price stands: Hilde Brask buys hunting knife for 15c."
@@ -435,7 +440,7 @@ defmodule TalesForge.Turn.Trade.TradeTest do
       assert copper(saved.player) == copper(before.player) + 15
       assert totals(saved) == totals(before)
       assert prompt =~ "sold 1x hunting_knife for 15c"
-      refute GameSessions.get_session!(session.id).world_state["open_offer"]
+      refute Sessions.get_session!(session.id).world_state["open_offer"]
     end
 
     test "a buy at or above her price is made at it; below, her price is quoted and nothing moves",
@@ -458,7 +463,7 @@ defmodule TalesForge.Turn.Trade.TradeTest do
 
       {prompt, saved} = play(session, "I buy a spearhead for 15 copper.", spear.(15), "smith")
       assert saved == before
-      assert GameSessions.get_session!(session.id).world_state["world_tick"] == tick
+      assert Sessions.get_session!(session.id).world_state["world_tick"] == tick
       assert prompt =~ "the trader's price stands: Hilde Brask sells Spearhead for 20c."
 
       {prompt, saved} = play(session, "I buy a spearhead for 25 copper.", spear.(25), "smith")
@@ -514,7 +519,7 @@ defmodule TalesForge.Turn.Trade.TradeTest do
     refute Map.has_key?(hints, "reason")
   end
 
-  # One turn through TurnProcessor.run/3 with the GM stubbed: the per-turn
+  # One turn through Processor.run/3 with the GM stubbed: the per-turn
   # GM prompt, and the player and the trader `npc_id` as saved.
   defp play(%GameSession{id: id}, text, action, npc_id) do
     me = self()
@@ -535,14 +540,14 @@ defmodule TalesForge.Turn.Trade.TradeTest do
       end
 
     assert {:ok, _payload} =
-             TurnProcessor.run(id, {text, player_action},
+             Processor.run(id, {text, player_action},
                adapters: adapters,
                flags: %{},
                role: :playtest
              )
 
     assert_received {:gm_prompt, prompt}
-    {prompt, id |> GameSessions.get_session!() |> wealth(npc_id)}
+    {prompt, id |> Sessions.get_session!() |> wealth(npc_id)}
   end
 
   # T7, the mug of ale bought from Brenna.
@@ -574,18 +579,18 @@ defmodule TalesForge.Turn.Trade.TradeTest do
       |> put_in(["character", "location_id"], "smithy")
 
     session |> GameSession.changeset(%{world_state: world}) |> save_session!()
-    GameSessions.get_session!(session.id)
+    Sessions.get_session!(session.id)
   end
 
   defp move(to), do: %{"action_type" => "move", "target" => to, "parameters" => %{}}
 
   # The ticks a turn of `action` costs, played on a copy of `session`'s start.
   defp ticks_of(session, text, action) do
-    {:ok, other} = GameSessions.create_session(%{name: "Walk", adventure_id: "tin_valley"})
-    other = GameSessions.get_session!(other.id)
+    {:ok, other} = Sessions.create_session(%{name: "Walk", adventure_id: "tin_valley"})
+    other = Sessions.get_session!(other.id)
     play(other, text, action, "smith")
 
-    GameSessions.get_session!(other.id).world_state["world_tick"] -
+    Sessions.get_session!(other.id).world_state["world_tick"] -
       session.world_state["world_tick"]
   end
 
@@ -644,7 +649,7 @@ defmodule TalesForge.Turn.Trade.TradeTest do
       end)
 
     session |> GameSession.changeset(%{world_state: world}) |> save_session!()
-    GameSessions.get_session!(session.id)
+    Sessions.get_session!(session.id)
   end
 
   # The character at Hilde's forge, with her there.
@@ -655,7 +660,7 @@ defmodule TalesForge.Turn.Trade.TradeTest do
       |> put_in(["character", "location_id"], "smithy")
 
     session |> GameSession.changeset(%{world_state: world}) |> save_session!()
-    GameSessions.get_session!(session.id)
+    Sessions.get_session!(session.id)
   end
 
   defp carried(%{"inventory" => inventory}),

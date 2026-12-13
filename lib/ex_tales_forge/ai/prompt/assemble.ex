@@ -6,14 +6,15 @@ defmodule TalesForge.AI.Prompt.Assemble do
 
   The message order and the prompt-cache rules are in
   `TalesForge.AI.Prompt.Files`; the context comes from
-  `TalesForge.Game.Context`. Neither calls back here.
+  `TalesForge.Turn.Context`. Neither calls back here.
   """
 
   alias TalesForge.AI.Prompt
   alias TalesForge.AI.Prompt.{Ctx, Profile}
   alias TalesForge.AI.Prompt.Files.GmTurn
-  alias TalesForge.Game.Context
-  alias TalesForge.Game.Schemas.{HandlerResult, PlayerAction}
+  alias TalesForge.Turn.Context
+  alias TalesForge.Turn.Structs.HandlerResult
+  alias TalesForge.Turn.Structs.PlayerAction
 
   @doc "Messages for the opening/arrival scene call."
   @spec scene_messages(map()) :: [%{role: String.t(), content: String.t()}]
@@ -44,8 +45,8 @@ defmodule TalesForge.AI.Prompt.Assemble do
   end
 
   @doc "The whole scene context of a session as one flat string (for tests and debugging)."
-  @spec build_scene_user(TalesForge.Schemas.GameSession.t()) :: String.t()
-  def build_scene_user(%TalesForge.Schemas.GameSession{} = session) do
+  @spec build_scene_user(TalesForge.Turn.Schemas.GameSession.t()) :: String.t()
+  def build_scene_user(%TalesForge.Turn.Schemas.GameSession{} = session) do
     session |> Context.build_gm_context() |> format_gm_prompt()
   end
 
