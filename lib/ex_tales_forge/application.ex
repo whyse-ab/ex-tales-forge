@@ -11,7 +11,7 @@ defmodule TalesForge.Application do
       TalesForgeWeb.Telemetry,
       TalesForge.Repo,
       # Before Oban, so they stop after it: a turn job still running in its
-      # shutdown grace period keeps its World.Instance and Task.
+      # shutdown grace period keeps its Turn.Instance and Task.
       {Registry, keys: :unique, name: TalesForge.World.Registry},
       {DynamicSupervisor, name: TalesForge.World.Supervisor, strategy: :one_for_one},
       {Task.Supervisor, name: TalesForge.World.TaskSupervisor},

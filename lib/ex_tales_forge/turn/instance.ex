@@ -225,7 +225,7 @@ defmodule TalesForge.Turn.Instance do
 
   defp next(state), do: state
 
-  # The turn, as if it ran in the asking process (`TurnRequest`).
+  # The turn, as if it ran in the asking process (`Request`).
   defp play(%Request{} = request) do
     Process.put(:"$callers", request.callers)
     Logger.metadata(request.logger)

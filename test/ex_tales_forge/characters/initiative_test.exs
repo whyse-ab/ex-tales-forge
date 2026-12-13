@@ -231,7 +231,7 @@ defmodule TalesForge.Characters.InitiativeTest do
     }
 
     # Through the turn job, as the play page submits it: the broadcast comes
-    # from wherever the turn commits (World.Instance from refactor 10f PR 2).
+    # from wherever the turn commits (Turn.Instance from refactor 10f PR 2).
     assert :ok =
              TalesForge.Workers.ProcessTurn.perform(%Oban.Job{
                args: %{

@@ -63,13 +63,13 @@ TalesForge.Supervisor
 
 The three `World.*` children start before Oban, so they stop after it: a turn job still running in its shutdown grace period keeps its `World.Instance` and Task.
 
-The only long-lived process per session is `TalesForge.World.Instance` (`lib/ex_tales_forge/world/instance.ex`, [design](https://github.com/whyse-ab/ex-tales-forge/blob/main/docs/design-gc-10f-one-process.md)). `Workers.ProcessTurn` asks it to run the turn; it runs one turn at a time in a Task and stops after 15 minutes idle. Its state is a cache rebuilt from Postgres. NPCs have no process of their own (refactor step 10f PR 2 retired the NPC agents, `NPCRegistry` and `NPCRecovery`): what a turn means for them comes in as Intentions applied in the turn's transaction. 10f PR 3 retired `PlayerSessionAgent` (nothing read it) and removed the `jido` dependency.
+The only long-lived process per session is `TalesForge.Turn.Instance` (`lib/ex_tales_forge/turn/instance.ex`, [design](https://github.com/whyse-ab/ex-tales-forge/blob/main/docs/design-gc-10f-one-process.md)). `Workers.ProcessTurn` asks it to run the turn; it runs one turn at a time in a Task and stops after 15 minutes idle. Its state is a cache rebuilt from Postgres. NPCs have no process of their own (refactor step 10f PR 2 retired the NPC agents, `NPCRegistry` and `NPCRecovery`): what a turn means for them comes in as Intentions applied in the turn's transaction. 10f PR 3 retired `PlayerSessionAgent` (nothing read it) and removed the `jido` dependency.
 
 One `GameSession` (`lib/ex_tales_forge/schemas/game_session.ex`) is one instance. Mutable world is a JSON map (`world_state`) plus related rows:
 
 | Table / schema | Role |
 |----------------|------|
-| `game_sessions` | Instance: `name`, `status`, `world_state` (stored without `"character"`: `TalesForge.Schemas.WorldState`), unused `world_clock` UTC column |
+| `game_sessions` | Instance: `name`, `status`, `world_state` (stored without `"character"`: `TalesForge.Turn.Schemas.WorldState`), unused `world_clock` UTC column |
 | `turns` | Auditable history: `player_action`, `narrative`, `mechanical_resolution` |
 | `scenes` | Per `(session, location_id)` exposition + optional `image_url` |
 | `characters` | One row per character, player or NPC (`controller` `player` \| `gm` \| `bot`), with OCEAN, Maslow level and concerns. Written at session create and in each turn's Multi (`TalesForge.Characters.Store.write_multi/2`), and backfilled for older sessions with `TalesForge.Characters.Store.backfill/0`. The player character's row is its only stored copy (refactor step 10b-2): a loaded session gets `world_state["character"]` from it (`TalesForge.Characters.Store.put_sheet/1`). A pack NPC's row is its only store (10f PR 5): `TalesForge.Characters.Roster` reads and writes it through `TalesForge.Characters.Rows` as a `TalesForge.Characters.Person` (place, mood, stock in `inventory`, and `runtime` with the memories, concern wait and initiative flags; its relationship score toward the player character is a `character_memories` fact of kind `relationship`, `TalesForge.Characters.Memory.Relationships`), in the caller's transaction, and gives each memory its `character_memories` row when it is recorded. The GM characters' rows, read as the session's cast (`TalesForge.Characters.Store.cast/1`, `TalesForge.Characters.Cast`), hold the NPCs' wounds and vitality, their gut reaction (`runtime["reaction"]`) and the minor foes (10f PR 4). `lifetime` (`persistent` by default, `scene` for a minor foe) says when a row goes: `TalesForge.Characters.Store.end_scene_multi/2` removes the `scene` rows of a place when the player leaves it or takes a long rest there, and nothing else reads the column |
@@ -81,7 +81,7 @@ Player character creation lives in `TalesForge.Characters.Creation`, which is pu
 
 The creation screen is `TalesForgeWeb.CreationLive` at `/new/:adventure` (and `/new/:adventure/:draft_id` for a saved draft): a talk with the creation GM fills the parts of a draft, the player can edit every part, tweak the stats and OCEAN, and "Begin the tale" fills what is still blank, then creates the session and opens `/play/:id`. See `docs/character-creation-v2-tech-note.md`. The old step-by-step form (`CreateCharacterLive`, a dev and test route only) was deleted in creation slice 7. The route sits behind the default sign-in like every page.
 
-`world_state` today (seeded by `TalesForge.World.Crossroads.default_world_state/0`) holds `adventure_id`, `location_id` / `location_name`, `present_npcs`, `world_tick` / `world_clock` label, `last_scene_location`, `situation_lines`, `character`, and `locations`. The `npc_state` and `npc_moods` copies are gone (10f PR 4): an older stored world that still holds them is read without them and saved without them (`TalesForge.Schemas.WorldState`). Time is discrete: `TalesForge.World.Clock.advance/2` adds **+1 tick per player turn** (1 tick ≈ 15 in-game minutes; 4 ≈ 1 hour; 96 ≈ 1 day). There is **no wall-clock while idle**. Off-screen actors currently do almost nothing.
+`world_state` today (seeded by `TalesForge.World.Crossroads.default_world_state/0`) holds `adventure_id`, `location_id` / `location_name`, `present_npcs`, `world_tick` / `world_clock` label, `last_scene_location`, `situation_lines`, `character`, and `locations`. The `npc_state` and `npc_moods` copies are gone (10f PR 4): an older stored world that still holds them is read without them and saved without them (`TalesForge.Turn.Schemas.WorldState`). Time is discrete: `TalesForge.World.Clock.advance/2` adds **+1 tick per player turn** (1 tick ≈ 15 in-game minutes; 4 ≈ 1 hour; 96 ≈ 1 day). There is **no wall-clock while idle**. Off-screen actors currently do almost nothing.
 
 Play pipeline (`AGENTS.md` + `GameSessions` + workers):
 
@@ -110,7 +110,7 @@ submit_message
 
 NPC agency today is **present-only**:
 
-Each turn gives every present NPC `TalesForge.Intention`s (`by: :system`), which the turn applies in its transaction (`Turn.Intentions`); nothing that makes an Intention writes state:
+Each turn gives every present NPC `TalesForge.Turn.Intention`s (`by: :system`), which the turn applies in its transaction (`Turn.Intentions`); nothing that makes an Intention writes state:
 
 - `ReactToTime` → `{:wait, delta}` (`NPC.adjust_concern`: priority +1 every 4 wait ticks) then `:speak_up` (`Initiative.speak_up`) if priority ≥ 8 and wait ≥ 4.
 - `OnPlayerTalked` (the speak target) → `{:remember, _}` + `{:warm, 0.05}`.
@@ -217,7 +217,7 @@ Marta remains a **person with a concern**, not a front. The thing under the mine
 
 ### Session lifecycle
 
-`TalesForge.GameSessions.create_session/1` **today**:
+`TalesForge.Turn.Sessions.create_session/1` **today**:
 
 1. Reads `adventure_id` from attrs (or defaults to `"crossroads_ledger"`). That key is **not** a `GameSession` field — `GameSession.changeset/2` casts only `name | status | world_state | world_clock`, so extra keys are dropped at insert.
 2. `tin_valley` materializes from its pack (`Pack.materialize/1`); every other id uses `World.default_world_state/0` (`adventure_id: "crossroads_ledger"`, start `weary_pilgrim`, tick 36 = "Day 1 · late afternoon"). (Until 2026-10-07 an Ash `Authoring.Adventure` row could overlay this; that path is gone.)
@@ -243,7 +243,7 @@ Player input is blocked in `PlayLive` while `scene_loading` or `thinking` (`inpu
 
 Raw player text never reaches Tier 2 (`Intent.sanitize_summary/1` strips instruction-injection phrases; `gm_system.txt` restates this). `TalesForge.LLM` is the only LLM client. Config lives in `TalesForge.Config`. Target: full turn < 3s (`mix e2e.smoke`).
 
-**Narration prompt layout (prompt caching).** Scene and GM calls send five messages in a fixed order (`TalesForge.Game.Prompts`): system `narrator_system.txt` (shared voice) → system adventure rules → system task (`scene_system.txt` / `gm_system.txt`) → user session-stable (character sheet, adventure, opening scene) → user per-turn state (facts, location, inventory, NPCs, recent turns, server resolution, PlayerAction, handler). The first two are byte-identical across the scene call and every GM turn, and both calls use one strict `narration` `json_schema` (xAI caches `response_format` ahead of the messages), so with `x-grok-conv-id` = session id (scene and GM only; persona, scorer and intent use `<session id>:<purpose>` so they never land between GM turns on that id) the cache covers narrator + rules from the scene onwards, and narrator → session-stable on later turns. Keep `maxLength` / `maxItems` out of that schema: with them xAI reuses no cache at all (every GM call measured cached_tokens 128); the bookkeeping caps live in `GMStructuredResponse.decode/1`. Never put per-turn values in messages 1–4; `test/ex_tales_forge/game/prompt_prefix_test.exs` guards the order. A JSON retry re-sends the same messages with a short correction appended.
+**Narration prompt layout (prompt caching).** Scene and GM calls send five messages in a fixed order (`TalesForge.Game.Prompts`): system `narrator_system.txt` (shared voice) → system adventure rules → system task (`scene_system.txt` / `gm_system.txt`) → user session-stable (character sheet, adventure, opening scene) → user per-turn state (facts, location, inventory, NPCs, recent turns, server resolution, PlayerAction, handler). The first two are byte-identical across the scene call and every GM turn, and both calls use one strict `narration` `json_schema` (xAI caches `response_format` ahead of the messages), so with `x-grok-conv-id` = session id (scene and GM only; persona, scorer and intent use `<session id>:<purpose>` so they never land between GM turns on that id) the cache covers narrator + rules from the scene onwards, and narrator → session-stable on later turns. Keep `maxLength` / `maxItems` out of that schema: with them xAI reuses no cache at all (every GM call measured cached_tokens 128); the bookkeeping caps live in `GMStructuredResponse.decode/1`. Never put per-turn values in messages 1–4; `test/ex_tales_forge/turn/prompt_prefix_test.exs` guards the order. A JSON retry re-sends the same messages with a short correction appended.
 
 ### Server dice (kept, later bounded)
 
@@ -442,7 +442,7 @@ The persisted `session_events` row uses the table `binary_id` primary key as the
 
 | Layer | Module | Reads pack keys | Writes |
 |-------|--------|-----------------|--------|
-| **Triggers** | `TalesForge.Game.Events.from_turn/1` | Location/front `triggers[]`: `on`, `location_id`, `player_in`, `unless_skill`, `min_outcome`, `event`, `player_aware_on_notice` | `[event]` maps |
+| **Triggers** | `TalesForge.Turn.Events.from_turn/1` | Location/front `triggers[]`: `on`, `location_id`, `player_in`, `unless_skill`, `min_outcome`, `event`, `player_aware_on_notice` | `[event]` maps |
 | **Rules** | `TalesForge.World.Fronts.Play.Rules.match/2` | Front `rules[]`: `on_event`, `move` or `public_fact` / clock deltas | palette moves or fact writes |
 
 `Events.from_turn(player_action, handler, mechanical, world_before, world_after)` (pure, no Repo) derives:
@@ -881,8 +881,8 @@ Both stay inside `TalesForge.LLM`. No ad-hoc `Req.post` in workers. One client.
 ```elixir
 # lib/ex_tales_forge/game/pack.ex           # fail-fast file loader for complete packs (tin_valley)
                                            # NOT called for crossroads_ledger create/tick
-# lib/ex_tales_forge/game/events.ex
-TalesForge.Game.Events.from_turn(player_action, handler, mechanical, world_before, world_after)
+# lib/ex_tales_forge/turn/events.ex
+TalesForge.Turn.Events.from_turn(player_action, handler, mechanical, world_before, world_after)
   :: [event()]
 
 # lib/ex_tales_forge/world/perception.ex
@@ -1444,16 +1444,16 @@ Not open: instancing, turn ticks, no invented major fronts, Ecto runtime, table 
 - `AGENTS.md` — non-negotiables (plain Ecto, two-tier LLM, server dice, prompts as source of truth).
 - `lib/ex_tales_forge/application.ex` — current OTP tree.
 - `lib/ex_tales_forge/game_sessions.ex` — session create, intent, Oban enqueue.
-- `lib/ex_tales_forge/game/turn_processor.ex` — Tier 2 + mechanics + persist + NPC signals.
-- `lib/ex_tales_forge/game/scene_processor.ex` — scene before play / after travel.
+- `lib/ex_tales_forge/turn/processor.ex` — Tier 2 + mechanics + persist + NPC signals.
+- `lib/ex_tales_forge/turn/processor.ex` — scene before play / after travel.
 - `lib/ex_tales_forge/game/world_clock.ex` — tick constants and `advance/2`.
-- `lib/ex_tales_forge/game/context.ex` — GM/intent prompt assembly (NPC `runtime_state` leak; Marta empty-present fallback).
+- `lib/ex_tales_forge/turn/context.ex` — GM/intent prompt assembly (NPC `runtime_state` leak; Marta empty-present fallback).
 - `lib/ex_tales_forge/game/world.ex` — hardcoded Crossroads `location/1`; play path must use `runtime_location/2`.
 - `lib/ex_tales_forge_web/live/home_live.ex` — hardcodes Crossroads `create_session`.
 - `lib/ex_tales_forge_web/live/play_live.ex` — `maybe_start_scene_after_travel/3` enqueues scene after `turn_completed`.
 - `lib/ex_tales_forge/game/mechanics.ex` — 1d20 + LP; social unbounded.
 - `lib/ex_tales_forge/npc.ex`, `npc_signals.ex` — present-NPC agency.
-- `lib/ex_tales_forge/world/instance.ex` — the one process per active session.
+- `lib/ex_tales_forge/turn/instance.ex` — the one process per active session.
 - `lib/ex_tales_forge/schemas/*` — `GameSession`, `Turn`, `Scene`.
 - `priv/adventures/crossroads_ledger/` — hook without an opposing plan.
 - `priv/npcs/marta_kellen.json` — `current_concern`, OCEAN, `agency_tier` (person, not a front).
@@ -1489,8 +1489,8 @@ Each PR is independently reviewable and mergeable on a feature branch. The trace
   - `lib/ex_tales_forge/game/fronts.ex` — parse/validate (fail if portent `spawns_front` missing)
   - `lib/ex_tales_forge/game_sessions.ex` — **dual path**: `tin_valley` → `Pack.materialize/1`; `crossroads_ledger` → existing `World.default_world_state/0` / `resolve_adventure_world_state/1`. Strip non-schema attrs. `Fronts.seed_session/1` (no-op on Crossroads)
   - `lib/ex_tales_forge/npc.ex` — `seed_from_pack/2` only when `adventure_id == "tin_valley"`; **legacy seed unchanged** for Crossroads (Marta + Henrik)
-  - `lib/ex_tales_forge/game/context.ex` — gate Marta empty-present fallback on Crossroads only
-  - `lib/ex_tales_forge/game/turn_processor.ex` — `World.runtime_location/2` in `apply_location_updates/1` (tin_valley names; Crossroads still has locations in world_state)
+  - `lib/ex_tales_forge/turn/context.ex` — gate Marta empty-present fallback on Crossroads only
+  - `lib/ex_tales_forge/turn/processor.ex` — `World.runtime_location/2` in `apply_location_updates/1` (tin_valley names; Crossroads still has locations in world_state)
   - `priv/adventures/tin_valley/**` with **exits** on every place, `thing_below.json`, dormant `scout_due`
   - Tests: **both** adventures — tin_valley start `valley_inn` / Elara from `World.default_world_state()["character"]` with overwritten `location_id` / connected exits / two live FrontInstance + one dormant / no Marta no Henrik; Crossroads `create_session(%{})` does not raise on `kings_road`, Henrik present, zero fronts; unique constraint; missing `thing_below` raises **only** on `Pack.load("tin_valley")`
 - **Depends on:** PR-1
@@ -1500,14 +1500,14 @@ Each PR is independently reviewable and mergeable on a feature branch. The trace
 
 - **Title:** `feat: WorldSim tracer — missed scouts prepare the nest; dawdle writes guild hiring_steel`
 - **Files/components:**
-  - `lib/ex_tales_forge/game/events.ex` — triggers emit events (plain move onto `orc_approach` ⇒ `failed_notice`)
+  - `lib/ex_tales_forge/turn/events.ex` — triggers emit events (plain move onto `orc_approach` ⇒ `failed_notice`)
   - `lib/ex_tales_forge/game/fronts/rules.ex`
   - `lib/ex_tales_forge/game/fronts/moves.ex` — `raise_alert` **writes** `public_facts`; `hire_extra` coin==0 unit-tested only
   - `lib/ex_tales_forge/game/world_sim.ex` — pure `tick/1`
   - `lib/ex_tales_forge/fronts.ex` — `persist_tick/2`
   - `lib/ex_tales_forge/world/perception/vision.ex` — **minimal:** `public_facts` filtered by location; hide `player_aware: false`; NPC **allow-list**; `scrub_situation_lines`
-  - `lib/ex_tales_forge/game/turn_processor.ex` — capture `world_before`; Events → tick → **one Multi** (session, turn, events, fronts) → then sync/signals/broadcast
-  - `lib/ex_tales_forge/game/context.ex` / `npc.ex` — Perceived world + allow-list (no full `runtime_state`)
+  - `lib/ex_tales_forge/turn/processor.ex` — capture `world_before`; Events → tick → **one Multi** (session, turn, events, fronts) → then sync/signals/broadcast
+  - `lib/ex_tales_forge/turn/context.ex` / `npc.ex` — Perceived world + allow-list (no full `runtime_state`)
   - `test/ex_tales_forge/game/world_sim_tracer_test.exs` — proofs 1–2 against **persisted** session at `orc_approach` and `orc_nest` via `format_gm_prompt` **and** `build_scene_user`
   - `test/ex_tales_forge/world/perception/vision_test.exs` — Crossroads Marta focus+stock fixture; no `initiative_emitted`; no chronicler telemetry
 - **Depends on:** PR-2 (materialized pack + tables)
