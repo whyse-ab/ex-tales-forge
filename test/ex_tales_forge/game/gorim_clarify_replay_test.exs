@@ -1,6 +1,6 @@
 defmodule TalesForge.Game.GorimClarifyReplayTest do
   @moduledoc """
-  Card A, PR A1: an unclear turn (`TalesForge.Game.Clarify`) moves nothing,
+  Card A, PR A1: an unclear turn (`TalesForge.Turn.Intent.Clarify`) moves nothing,
   and the GM prompt carries only the question. Replays the clarify turns 1, 3
   and 4 of Fredrik's prod game as Gorim Stonehand
   (`test/fixtures/turn_replay/gorim_c716026a.json`), with the GM stubbed to

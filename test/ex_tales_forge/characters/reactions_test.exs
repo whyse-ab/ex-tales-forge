@@ -14,11 +14,12 @@ defmodule TalesForge.Characters.ReactionsTest do
   alias TalesForge.AI.Prompt.Files
   alias TalesForge.Characters.Reactions
   alias TalesForge.Config
-  alias TalesForge.Game.{Context, Intent, TurnProcessor}
+  alias TalesForge.Game.{Context, TurnProcessor}
   alias TalesForge.Game.Schemas.{MechanicalResolution, PlayerAction}
   alias TalesForge.Game.Turn.Intentions
   alias TalesForge.GameSessions
   alias TalesForge.Schemas.AICall
+  alias TalesForge.Turn.Intent
 
   @xai_body %{
     "id" => "r1",

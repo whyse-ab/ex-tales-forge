@@ -16,11 +16,12 @@ defmodule TalesForge.WorldTest do
   alias TalesForge.AI.Prompt.Assemble
   alias TalesForge.AI.Prompt.Files
   alias TalesForge.Config
-  alias TalesForge.Game.{Context, Intent, TurnProcessor}
+  alias TalesForge.Game.{Context, TurnProcessor}
   alias TalesForge.Game.Schemas.{MechanicalResolution, PlayerAction}
   alias TalesForge.GameSessions
   alias TalesForge.Schemas.AICall
   alias TalesForge.Schemas.SessionEvent
+  alias TalesForge.Turn.Intent
   alias TalesForge.World
   alias TalesForge.World.{Agent, Extract, Prices}
 

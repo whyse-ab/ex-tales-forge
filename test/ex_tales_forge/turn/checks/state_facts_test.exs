@@ -1,7 +1,7 @@
-defmodule TalesForge.Game.StateFactsTest do
+defmodule TalesForge.Turn.Checks.StateFactsTest do
   use ExUnit.Case, async: true
 
-  alias TalesForge.Game.StateFacts
+  alias TalesForge.Turn.Checks.StateFacts
 
   doctest StateFacts
   doctest StateFacts.Who

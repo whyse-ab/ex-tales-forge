@@ -81,7 +81,7 @@ defmodule TalesForge.Ops.Eval do
   Fits a calibration map on scored eval items and measures it
   (`TalesForge.Ops.Eval.Calibration.fit_scored/2`).
   """
-  @spec fit_calibration([map()], keyword()) :: {TalesForge.Game.IntentCalibration.t(), map()}
+  @spec fit_calibration([map()], keyword()) :: {TalesForge.Turn.Intent.Calibration.t(), map()}
   defdelegate fit_calibration(scored, opts), to: Calibration, as: :fit_scored
 
   @doc "Reads the JSONL fixture into a list of string-keyed item maps."

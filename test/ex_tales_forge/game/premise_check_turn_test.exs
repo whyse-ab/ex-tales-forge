@@ -3,22 +3,22 @@ defmodule TalesForge.Game.PremiseCheckTurnTest do
   Characterization of the premise check's kill subjects and claim order
   before round 2 PR 4. The turn cases run the player text through the public
   turn path with the premise check first and no LLM calls (`Turn.new/3`,
-  `Turn.Premise.check/1`) in a fresh tin_valley session, and pin every
+  `PremiseCheck.Step.check/1`) in a fresh tin_valley session, and pin every
   finding's claim and correction.
   """
   use TalesForge.DataCase, async: false
 
-  alias TalesForge.Game.PremiseCheck
   alias TalesForge.Game.Schemas.{PlayerAction, SingleAction}
   alias TalesForge.Game.Turn
   alias TalesForge.GameSessions
+  alias TalesForge.Turn.Checks.PremiseCheck
 
   defp findings(session, text) do
     action = %PlayerAction{overall_intent: text, action: %SingleAction{action_type: :other}}
 
     {session, 1}
     |> Turn.new({text, action}, role: :playtest)
-    |> Turn.Premise.check()
+    |> PremiseCheck.Step.check()
     |> then(& &1.premise.first)
     |> Enum.map(&{&1.kind, &1.claim, &1.correction})
   end

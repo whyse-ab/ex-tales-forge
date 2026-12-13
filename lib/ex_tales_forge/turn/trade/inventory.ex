@@ -39,10 +39,10 @@ defmodule TalesForge.Turn.Trade.Inventory do
   import TalesForge.Items.Goods, only: [find_item_index: 2, int_field: 3]
 
   alias TalesForge.Characters.GameCharacter
-  alias TalesForge.Game.QuotedOrder
   alias TalesForge.Game.Schemas.SingleAction
   alias TalesForge.Items.Goods
   alias TalesForge.Items.Goods.Words
+  alias TalesForge.Turn.Intent.QuotedOrder
   alias TalesForge.Turn.Trade.AskingPrice
   alias TalesForge.Turn.Trade.Bundle
   alias TalesForge.Turn.Trade.NamedPrice

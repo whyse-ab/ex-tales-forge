@@ -1,7 +1,7 @@
-defmodule TalesForge.Game.IntentTest do
+defmodule TalesForge.Turn.Intent.IntentTest do
   use ExUnit.Case, async: false
 
-  alias TalesForge.Game.Intent
+  alias TalesForge.Turn.Intent
 
   @context %{
     "exits" => ["crossroads_square", "pilgrim_cellar"],

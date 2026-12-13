@@ -51,7 +51,7 @@ defmodule TalesForge.JevLive do
     |> put_offer(jev["offer_answer"])
   end
 
-  @doc "The recorded read as a `TalesForge.Game.Clarify` reading (top two, probabilities, confidence)."
+  @doc "The recorded read as a `TalesForge.Turn.Intent.Clarify` reading (top two, probabilities, confidence)."
   @spec reading(turn()) :: map()
   def reading(turn) do
     jev = Map.fetch!(@turns, turn)["jev"]

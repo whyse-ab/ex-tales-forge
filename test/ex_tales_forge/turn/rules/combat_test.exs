@@ -4,8 +4,8 @@ defmodule TalesForge.Turn.Rules.CombatTest do
 
   alias TalesForge.Characters.Defaults
   alias TalesForge.Characters.GameCharacter
-  alias TalesForge.Game.ProseCheck
   alias TalesForge.Game.Schemas.MechanicalResolution
+  alias TalesForge.Turn.Checks.ProseCheck
   alias TalesForge.Turn.Rules.Combat
   alias TalesForge.Turn.Rules.Mechanics
 

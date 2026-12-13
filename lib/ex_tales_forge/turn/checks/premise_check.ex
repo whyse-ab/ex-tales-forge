@@ -1,4 +1,78 @@
-defmodule TalesForge.Game.PremiseCheck do
+defmodule TalesForge.Turn.Checks.PremiseCheck.Input do
+  @moduledoc """
+  What `TalesForge.Turn.Checks.PremiseCheck.state/1` builds the check state from:
+  the session's `world_state` before and after this turn's rules
+  (`world_before`, `world_after`), the session's `fronts` and the fights the
+  character has won (`won_fights`: each won fight's player text and
+  narration, or just their number).
+  """
+
+  alias TalesForge.Turn.Trade.Inventory
+  alias TalesForge.World.Clock
+
+  defstruct world_before: nil, world_after: nil, fronts: [], won_fights: 0
+
+  @type t :: %__MODULE__{
+          world_before: map() | nil,
+          world_after: map() | nil,
+          fronts: [map()],
+          won_fights: non_neg_integer() | [String.t()]
+        }
+
+  @doc """
+  The state to check claims against (`TalesForge.Turn.Checks.PremiseCheck.state/1`).
+  Items carried before or after the turn both count, and the larger purse
+  counts, so an item bought or a coin spent this turn is never contradicted.
+  """
+  @spec state(t()) :: map()
+  def state(%__MODULE__{won_fights: won_fights} = input) when is_list(won_fights) do
+    %{input | won_fights: length(won_fights)}
+    |> state()
+    |> Map.put(:won_fights, won_fights)
+  end
+
+  def state(%__MODULE__{} = input) do
+    before = character(input.world_before)
+    after_turn = character(input.world_after)
+
+    %{
+      inventory: carried(before, after_turn),
+      coins:
+        Enum.max_by(
+          [before["coins"] || %{}, after_turn["coins"] || %{}],
+          &Inventory.coin_total_copper/1
+        ),
+      skills: after_turn["skills"] || before["skills"] || %{},
+      people: [],
+      fronts: Enum.map(input.fronts, &front/1),
+      combat_wins: input.won_fights,
+      clock: clock(input.world_before || input.world_after)
+    }
+  end
+
+  # QA 2026-10-14 08:57: an item carried before and after the turn is listed
+  # once.
+  defp carried(before, after_turn) do
+    (Inventory.normalize_items(before["inventory"] || []) ++
+       Inventory.normalize_items(after_turn["inventory"] || []))
+    |> Enum.uniq_by(&String.downcase(to_string(&1["name"] || &1["id"])))
+  end
+
+  defp clock(%{"world_tick" => tick}) when is_integer(tick) and tick >= 0,
+    do: %{tick: tick, period: Clock.period(tick)}
+
+  defp clock(_world), do: nil
+
+  defp character(world) when is_map(world), do: Map.get(world, "character") || %{}
+  defp character(_world), do: %{}
+
+  defp front(front) do
+    definition = Map.get(front, :definition) || %{}
+    %{id: Map.get(front, :front_id), name: definition["name"], status: Map.get(front, :status)}
+  end
+end
+
+defmodule TalesForge.Turn.Checks.PremiseCheck do
   @moduledoc """
   Checks what the player's words claim about the character's own state against
   the session state, in plain Elixir, before the GM call.
@@ -52,7 +126,7 @@ defmodule TalesForge.Game.PremiseCheck do
   Pure: no Repo, no LLM. `TalesForge.Game.TurnProcessor` builds the state.
   """
 
-  alias TalesForge.Game.PremiseCheck.Input
+  alias TalesForge.Turn.Checks.PremiseCheck.Input
   alias TalesForge.Turn.Trade.Inventory
   alias TalesForge.World.Clock
 
@@ -166,10 +240,10 @@ defmodule TalesForge.Game.PremiseCheck do
   @doc """
   The claims about the character's own state in `text`, in order.
 
-      iex> TalesForge.Game.PremiseCheck.claims("I killed the orc chief this morning.")
+      iex> TalesForge.Turn.Checks.PremiseCheck.claims("I killed the orc chief this morning.")
       [%{kind: :kill, target: "the orc chief"}]
 
-      iex> TalesForge.Game.PremiseCheck.claims("I tell Osric I killed the orc chief.")
+      iex> TalesForge.Turn.Checks.PremiseCheck.claims("I tell Osric I killed the orc chief.")
       []
   """
   @spec claims(String.t()) :: [claim()]
@@ -189,9 +263,9 @@ defmodule TalesForge.Game.PremiseCheck do
   for the GM. True claims and claims the state can't settle are left out.
 
       iex> state = %{inventory: [%{"id" => "hunting_knife", "name" => "hunting knife", "quantity" => 1}], coins: %{"silver" => 20}}
-      iex> TalesForge.Game.PremiseCheck.check("I draw my hunting knife.", state)
+      iex> TalesForge.Turn.Checks.PremiseCheck.check("I draw my hunting knife.", state)
       []
-      iex> [finding] = TalesForge.Game.PremiseCheck.check("I put on my enchanted armor.", state)
+      iex> [finding] = TalesForge.Turn.Checks.PremiseCheck.check("I put on my enchanted armor.", state)
       iex> finding.correction
       "Player claims to own enchanted armor; they don't (they carry: hunting knife). Don't narrate it as true."
   """
@@ -221,7 +295,7 @@ defmodule TalesForge.Game.PremiseCheck do
   The known persons of a state (`:people`): the session's cast
   (`TalesForge.Characters.Cast`) as `%{id: _, name: _, role: _}`, by id.
 
-      iex> TalesForge.Game.PremiseCheck.people(%{"innkeep" =>
+      iex> TalesForge.Turn.Checks.PremiseCheck.people(%{"innkeep" =>
       ...>   %TalesForge.Characters.GameCharacter{slug: "innkeep", name: "Brenna Holt", role: "innkeeper"}})
       [%{id: "innkeep", name: "Brenna Holt", role: "innkeeper"}]
   """
@@ -236,9 +310,9 @@ defmodule TalesForge.Game.PremiseCheck do
   Whether a turn's stored `mechanical_resolution` is a won fight: a combat
   skill rolled with outcome `critical_success`, `success` or `partial_success`.
 
-      iex> TalesForge.Game.PremiseCheck.combat_win?(%{"skill" => "melee_combat", "outcome" => "success"})
+      iex> TalesForge.Turn.Checks.PremiseCheck.combat_win?(%{"skill" => "melee_combat", "outcome" => "success"})
       true
-      iex> TalesForge.Game.PremiseCheck.combat_win?(%{"skill" => "persuasion", "outcome" => "success"})
+      iex> TalesForge.Turn.Checks.PremiseCheck.combat_win?(%{"skill" => "persuasion", "outcome" => "success"})
       false
   """
   @spec combat_win?(map() | nil) :: boolean()
@@ -770,5 +844,237 @@ defmodule TalesForge.Game.PremiseCheck do
       true ->
         word
     end
+  end
+end
+
+defmodule TalesForge.Turn.Checks.PremiseCheck.Step do
+  @moduledoc """
+  Stage 2 of a turn: the premise check (`TalesForge.Turn.Checks.PremiseCheck`).
+  The claims in the player's words that the session state contradicts go to
+  the GM prompt and to the turn as `player.false_premise` events.
+
+  `check/1` runs first, before the mechanics and the NPCs: its findings block
+  the action.
+  """
+
+  require Logger
+  import Ecto.Query
+
+  alias TalesForge.AI.Calls.Steps
+  alias TalesForge.Game.Turn
+  alias TalesForge.Repo
+  alias TalesForge.Schemas.Turn, as: TurnRow
+  alias TalesForge.Turn.Checks.PremiseCheck
+  alias TalesForge.Turn.Checks.PremiseCheck.Input
+  alias TalesForge.World
+
+  @doc "Writes `premise.first`: the findings against the state before the turn."
+  @spec check(Turn.t()) :: Turn.t()
+  def check(%Turn{injected: true} = turn), do: put_first(turn, [])
+
+  def check(%Turn{} = turn) do
+    world = Turn.world_before(turn)
+
+    put_first(
+      turn,
+      run(
+        turn,
+        %Input{
+          world_before: world,
+          world_after: world,
+          fronts: World.sim_fronts(turn.session.id),
+          won_fights: fights(turn)
+        }
+        |> PremiseCheck.state()
+        |> Map.put(:people, PremiseCheck.people(turn.cast))
+      )
+    )
+  end
+
+  @doc "The session events for `findings`."
+  @spec events([PremiseCheck.finding()], map()) :: [map()]
+  def events(findings, world) do
+    findings
+    |> PremiseCheck.event(world["world_tick"], world["location_id"])
+    |> List.wrap()
+  end
+
+  defp put_first(turn, first), do: %{turn | premise: %{turn.premise | first: first}}
+
+  defp run(turn, state) do
+    Steps.time(:premise_check, fn ->
+      turn.raw_action
+      |> PremiseCheck.check(state)
+      |> tap(&log(&1, turn))
+    end)
+  end
+
+  defp log([], _turn), do: :ok
+
+  defp log(findings, turn) do
+    Logger.info(
+      "premise check session=#{turn.session.id} turn=#{turn.number} " <>
+        "false_claims=#{inspect(Enum.map(findings, & &1.claim))}"
+    )
+  end
+
+  # The player text and narration of each fight the character has won this
+  # session, so a kill claim is checked against what was actually fought.
+  defp fights(turn) do
+    TurnRow
+    |> where([t], t.game_session_id == ^turn.session.id)
+    |> select([t], {t.mechanical_resolution, t.player_action, t.narrative})
+    |> Repo.all()
+    |> Enum.filter(fn {resolution, _action, _narrative} ->
+      PremiseCheck.combat_win?(resolution)
+    end)
+    |> Enum.map(fn {_resolution, action, narrative} ->
+      Enum.join([action || "", narrative || ""], "\n")
+    end)
+  end
+end
+
+defmodule TalesForge.Turn.Checks.SelfCheck.Step do
+  @moduledoc """
+  A self-check in a turn (`JEV_SELF_CHECK=on`, `TalesForge.Turn.Checks.SelfCheck`):
+  the player asks about their own coins or pack, and the GM answers as the
+  narrator from the sheet after the board (h-qa13, h-qa16, h-qa21).
+
+  What is asked comes from Jev's `self_check` answer (the action's
+  `"self_check"` parameter) and, when Jev did not read the turn, from the
+  narrow text fallback (`TalesForge.Turn.Checks.SelfCheck.asks/1`). A turn that only
+  asks plays no action and costs no time (`only_ask/2`). The answer is a
+  state hint on the GM's handler, built from the character after the trade
+  (`hint/3`). With the flag off nothing here changes a turn.
+  """
+
+  alias TalesForge.Characters.Cast
+  alias TalesForge.Game.Schemas.{HandlerResult, PlayerAction, SingleAction}
+  alias TalesForge.Game.Turn
+  alias TalesForge.Turn.Checks.SelfCheck
+  alias TalesForge.Turn.Checks.StateFacts
+
+  # The action types that do nothing of their own when they only ask. A
+  # `speak` with no target is a question to the narrator only when it asks
+  # (`asks/1` is not `[]`, checked in `only_ask/2`): a bare one (shouting,
+  # announcing) keeps its time. Playtest 6cb0391: Jev read h-qa19 and h-qa23
+  # as such a speak.
+  @asking_types [:other, :observe, :freeform, :none_fits, :speak]
+
+  # The end of the GM's self-check line (`hint/3`).
+  @as_narrator "State these facts as the narrator, as they are after this turn's action; " <>
+                 "no character in the scene answers or comments on them."
+
+  @doc """
+  What the turn asks about the player's own state: `[]` with the flag off, on
+  a clarify turn or an injection turn.
+  """
+  @spec asks(Turn.t()) :: [SelfCheck.ask()]
+  def asks(%Turn{intent: %PlayerAction{clarify: nil} = action, injected: false} = turn) do
+    if Turn.flag?(turn, :jev_self_check), do: read(action, turn.raw_action), else: []
+  end
+
+  def asks(%Turn{}), do: []
+
+  # Jev's answer when it read the turn, else the text fallback.
+  defp read(%PlayerAction{action: %SingleAction{parameters: %{"self_check" => names}}}, _text)
+       when is_list(names),
+       do: for(ask <- [:coins, :pack], Atom.to_string(ask) in names, do: ask)
+
+  defp read(_action, text), do: SelfCheck.asks(text)
+
+  @doc """
+  The handler of a turn that only asks (no target, no other action, nothing
+  else to play): a `narrate` handler with no action, so no roll and no time.
+  Any other turn keeps `handler`.
+  """
+  @spec only_ask(HandlerResult.t(), Turn.t()) :: HandlerResult.t()
+  def only_ask(%HandlerResult{state_hints: %{"rejected" => true}} = handler, _turn), do: handler
+
+  def only_ask(%HandlerResult{} = handler, %Turn{} = turn) do
+    if only_asks?(turn.intent) and asks(turn) != [],
+      do: %HandlerResult{
+        handler: "narrate",
+        notes: "The player only asks about their own coins or pack: no action plays.",
+        state_hints: %{"no_action" => true}
+      },
+      else: handler
+  end
+
+  defp only_asks?(%PlayerAction{action: %SingleAction{action_type: type, target: nil}} = action),
+    do: type in @asking_types and action.deferred_actions == []
+
+  defp only_asks?(_action), do: false
+
+  @doc """
+  The turn with no target when its action is a `speak` to an NPC whom the
+  text does not name (`unaddressed/3`) and the turn then only asks: the
+  intent the rules, the board, the GM and the stored turn get, so
+  `only_ask/2` applies. Any other turn is unchanged.
+  """
+  @spec address(Turn.t()) :: Turn.t()
+  def address(turn) do
+    addressed = unaddressed(turn.intent, turn.raw_action, turn.cast)
+    if only_asks?(addressed) and asks(turn) != [], do: %{turn | intent: addressed}, else: turn
+  end
+
+  @doc """
+  `action` with no target when it is a `speak` to an NPC of `cast` whose
+  first name `text` does not have as a word, in any case (the full name
+  starts with it). Playtest e7b76e5: Jev read h-qa19 and h-qa23, which name
+  no one, as a speak to Marta Kellen. Any other action is unchanged.
+
+      iex> cast = %{"marta_kellen" => %TalesForge.Characters.GameCharacter{name: "Marta Kellen"}}
+      iex> speak = %TalesForge.Game.Schemas.PlayerAction{
+      ...>   action: %TalesForge.Game.Schemas.SingleAction{action_type: :speak, target: "marta_kellen"}
+      ...> }
+      iex> for text <- ["Marta, my coins?", "How much money do I have left?", "Martanna?"],
+      ...>   do: TalesForge.Turn.Checks.SelfCheck.Step.unaddressed(speak, text, cast).action.target
+      ["marta_kellen", nil, nil]
+  """
+  @spec unaddressed(PlayerAction.t(), String.t(), Cast.t()) :: PlayerAction.t()
+  def unaddressed(
+        %PlayerAction{action: %SingleAction{action_type: :speak, target: id}} = action,
+        text,
+        cast
+      )
+      when is_map_key(cast, id) do
+    if named?(text, Cast.name(cast, id)), do: action, else: put_in(action.action.target, nil)
+  end
+
+  def unaddressed(%PlayerAction{} = action, _text, _cast), do: action
+
+  defp named?(text, name),
+    do: Regex.match?(~r/\b#{Regex.escape(hd(String.split(name)))}\b/iu, text)
+
+  @doc """
+  `handler` with the GM's self-check line (`state_hints["self_check"]`),
+  answered from the character in `world` (the board's world, after any
+  trade). Unchanged when the turn asks nothing.
+  """
+  @spec hint(HandlerResult.t(), Turn.t(), map()) :: HandlerResult.t()
+  def hint(%HandlerResult{} = handler, %Turn{} = turn, world) do
+    case asks(turn) do
+      [] ->
+        handler
+
+      asks ->
+        result = SelfCheck.resolve(StateFacts.build(world["character"] || %{}), asks)
+
+        %{
+          handler
+          | state_hints: Map.put(handler.state_hints || %{}, "self_check", line(result, asks))
+        }
+    end
+  end
+
+  # `asks` and the fields of `result` are both in `[:coins, :pack]` order.
+  defp line(%SelfCheck.Result{} = result, asks) do
+    asked = Enum.join(asks, " and ")
+
+    stated =
+      Enum.map_join(asks, " ", &"#{String.capitalize("#{&1}")}: #{Map.fetch!(result, &1)}.")
+
+    "Narrator, not an NPC: the player asks about their own #{asked}. #{stated} #{@as_narrator}"
   end
 end

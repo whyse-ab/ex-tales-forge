@@ -5,7 +5,7 @@ defmodule TalesForge.Game.Turn.Outcome do
     * `TURN_STATE_FROM_MECHANICS=on` or `TURN_APPLY_OUTCOMES=on`: the prose post-check. Each mismatch
       between the GM prose and the outcome record is logged and stored as a
       `turn.prose_mismatch` event. There is no GM re-run.
-    * On an unclear turn (`TalesForge.Game.Clarify`), where nothing moves,
+    * On an unclear turn (`TalesForge.Turn.Intent.Clarify`), where nothing moves,
       it also runs for `:paid` and `:item`, with no flag.
     * Always: the post-check also runs for the `:wound` kind
       alone. Each hit or blood in the prose that the exchange does not have
@@ -24,11 +24,12 @@ defmodule TalesForge.Game.Turn.Outcome do
 
   alias TalesForge.AI.Calls.{Steps, Tags}
   alias TalesForge.Characters.Memory.Dialogue
-  alias TalesForge.Game.Gestures
   alias TalesForge.Game.OutcomeRecord
-  alias TalesForge.Game.ProseCheck
   alias TalesForge.Game.Turn
-  alias TalesForge.Game.Turn.{NarratedArrival, Premise, Store}
+  alias TalesForge.Game.Turn.{NarratedArrival, Store}
+  alias TalesForge.Turn.Checks.Gestures
+  alias TalesForge.Turn.Checks.PremiseCheck
+  alias TalesForge.Turn.Checks.ProseCheck
   alias TalesForge.World, as: WorldAgents
   alias TalesForge.World.Extract
 
@@ -75,7 +76,7 @@ defmodule TalesForge.Game.Turn.Outcome do
   # record's and the prose and repeat checks.
   defp turn_events(turn, board, checks) do
     board.events ++
-      Premise.events(turn.premise.findings, board.world) ++
+      PremiseCheck.Step.events(turn.premise.findings, board.world) ++
       Enum.map(List.wrap(board[:outcome]), &OutcomeRecord.event/1) ++ checks
   end
 

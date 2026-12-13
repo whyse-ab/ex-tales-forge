@@ -6,7 +6,7 @@ defmodule TalesForge.Turn.Trade.Bundle do
 
   The game finds the items only by the names (or last name words) of the stock
   of one present trader in the player's words, outside quotes (quoted words
-  when those name none, `TalesForge.Game.QuotedOrder`), and logs each
+  when those name none, `TalesForge.Turn.Intent.QuotedOrder`), and logs each
   match. A last word that two items share names none of them. Once one item is
   named, any other word of a name that only one item has names that item too.
   Two matches or more make a bundle; one match is the single-item buy.
@@ -14,8 +14,8 @@ defmodule TalesForge.Turn.Trade.Bundle do
 
   require Logger
 
-  alias TalesForge.Game.QuotedOrder
   alias TalesForge.Game.Schemas.SingleAction
+  alias TalesForge.Turn.Intent.QuotedOrder
 
   @own ~w(item_id price_copper quantity options)
   @filler ~w(of and the a an with or)

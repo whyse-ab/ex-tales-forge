@@ -85,8 +85,8 @@ LOC is total lines (`wc -l`) in `lib/**/*.ex`. Modules nested in one file (e.g. 
 | `TalesForge.World.Fronts.Play` | `lib/ex_tales_forge/game/fronts.ex` | 66 | called by game/pack |
 | `TalesForge.World.Fronts.Play.Moves` | `lib/ex_tales_forge/game/fronts/moves.ex` | 111 | called by game/world_sim |
 | `TalesForge.World.Fronts.Play.Rules` | `lib/ex_tales_forge/game/fronts/rules.ex` | 86 | called by game/world_sim |
-| `TalesForge.Game.Intent` | `lib/ex_tales_forge/game/intent.ex` | 476 | called by game_sessions |
-| `TalesForge.Game.Intent.ClarificationNeeded` | `lib/ex_tales_forge/game/intent.ex` | 11 | Exception raised/rescued in `GameSessions` intent flow |
+| `TalesForge.Turn.Intent` | `lib/ex_tales_forge/game/intent.ex` | 476 | called by game_sessions |
+| `TalesForge.Turn.Intent.ClarificationNeeded` | `lib/ex_tales_forge/game/intent.ex` | 11 | Exception raised/rescued in `GameSessions` intent flow |
 | `TalesForge.Turn.Trade.Inventory` | `lib/ex_tales_forge/game/inventory.ex` | 743 | called by game/intent, game/train, game/turn_processor, npc +1 more |
 | `TalesForge.Turn.Rules.Mechanics` | `lib/ex_tales_forge/game/mechanics.ex` | 398 | called by game/action_handler, game/context, game/events, game/intent +4 more |
 | `TalesForge.Game.NpcReactions` | `lib/ex_tales_forge/game/npc_reactions.ex` | 379 | **flag-gated** Flag `NPC_REACTIONS` (or `WORLD_AGENTS`): on in playtest, off in prod. Called by TurnProcessor/Context. |

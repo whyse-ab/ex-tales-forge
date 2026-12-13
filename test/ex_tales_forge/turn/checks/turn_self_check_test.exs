@@ -1,6 +1,6 @@
-defmodule TalesForge.Game.TurnSelfCheckTest do
+defmodule TalesForge.Turn.Checks.TurnSelfCheckTest do
   @moduledoc """
-  The self-check in a turn (`JEV_SELF_CHECK`, `TalesForge.Game.Turn.SelfCheck`):
+  The self-check in a turn (`JEV_SELF_CHECK`, `TalesForge.Turn.Checks.SelfCheck.Step`):
   Jev's question next to the manner, its answer in the action's parameters,
   the narrow text fallback, a turn that only asks plays no action and costs
   no time, and the GM answers as the narrator from the sheet after the trade
@@ -8,17 +8,19 @@ defmodule TalesForge.Game.TurnSelfCheckTest do
   """
   use TalesForge.DataCase, async: false
 
-  doctest TalesForge.Game.Turn.SelfCheck
+  doctest TalesForge.Turn.Checks.SelfCheck.Step
 
   alias TalesForge.AI.Jev, as: AIJev
   alias TalesForge.AI.Jev.Reading
   alias TalesForge.Game.Schemas.{GMStructuredResponse, PlayerAction, SingleAction}
-  alias TalesForge.Game.{SelfCheck, StateFacts, TurnProcessor}
   alias TalesForge.Game.Turn
   alias TalesForge.Game.Turn.Adapters
-  alias TalesForge.Game.Turn.SelfCheck, as: TurnSelfCheck
+  alias TalesForge.Game.TurnProcessor
   alias TalesForge.GameSessions
   alias TalesForge.Ops.Eval
+  alias TalesForge.Turn.Checks.SelfCheck
+  alias TalesForge.Turn.Checks.SelfCheck.Step, as: TurnSelfCheck
+  alias TalesForge.Turn.Checks.StateFacts
 
   @h_qa13 "What did I order earlier and what does my pack contain?"
   @h_qa16 "I check: how many coins do I have exactly, and did I just sell anything?"

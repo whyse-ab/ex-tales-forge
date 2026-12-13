@@ -3,8 +3,8 @@ defmodule TalesForge.Game.WaitTest do
 
   alias TalesForge.Game.ActionHandler
   alias TalesForge.Game.Events
-  alias TalesForge.Game.Intent
   alias TalesForge.Game.Schemas.{MechanicalResolution, PlayerAction}
+  alias TalesForge.Turn.Intent
   alias TalesForge.World.Clock
   alias TalesForge.World.Sim
 

@@ -8,12 +8,13 @@ defmodule TalesForge.Characters.StoreSyncTest do
 
   alias TalesForge.Characters.Memory.Relationships
   alias TalesForge.Characters.{Roster, Store}
-  alias TalesForge.Game.{ActionHandler, Intent, TurnProcessor}
+  alias TalesForge.Game.{ActionHandler, TurnProcessor}
   alias TalesForge.Game.Schemas.MechanicalResolution
   alias TalesForge.Game.Turn.Board
   alias TalesForge.GameSessions
   alias TalesForge.Repo
   alias TalesForge.Schemas.{GameSession, PlaytestRun}
+  alias TalesForge.Turn.Intent
 
   setup do
     {:ok, session} = GameSessions.create_session(%{name: "Sync", adventure_id: "tin_valley"})

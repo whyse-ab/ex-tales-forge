@@ -1,25 +1,25 @@
-defmodule TalesForge.Game.SelfCheck do
+defmodule TalesForge.Turn.Checks.SelfCheck do
   @moduledoc """
   A question about the player's own state ("how many coins do I have?",
   "what does my pack contain?") and its answer from the sheet facts
-  (`TalesForge.Game.StateFacts`), so the GM states it as the narrator
+  (`TalesForge.Turn.Checks.StateFacts`), so the GM states it as the narrator
   (h-qa13, h-qa16).
 
   Only coins and the pack for now. `asks/1` is the narrow text fallback: it
   matches a few first-person phrasings and misses rather than misfires, so a
   question about an NPC's stock or a debt is left to the GM.
 
-      iex> TalesForge.Game.SelfCheck.asks("What does my pack contain?")
+      iex> TalesForge.Turn.Checks.SelfCheck.asks("What does my pack contain?")
       [:pack]
-      iex> TalesForge.Game.SelfCheck.asks("Marta, what's in your stock?")
+      iex> TalesForge.Turn.Checks.SelfCheck.asks("Marta, what's in your stock?")
       []
-      iex> facts = TalesForge.Game.StateFacts.build(%{"coins" => %{"copper" => 12}})
-      iex> TalesForge.Game.SelfCheck.resolve(facts, [:coins])
-      %TalesForge.Game.SelfCheck.Result{coins: "no gold, 1 silver, 2 copper", pack: nil}
+      iex> facts = TalesForge.Turn.Checks.StateFacts.build(%{"coins" => %{"copper" => 12}})
+      iex> TalesForge.Turn.Checks.SelfCheck.resolve(facts, [:coins])
+      %TalesForge.Turn.Checks.SelfCheck.Result{coins: "no gold, 1 silver, 2 copper", pack: nil}
   """
 
-  alias TalesForge.Game.SelfCheck.Words
-  alias TalesForge.Game.StateFacts
+  alias TalesForge.Turn.Checks.SelfCheck.Words
+  alias TalesForge.Turn.Checks.StateFacts
 
   defmodule Result do
     @moduledoc "The answer to a self-check: the text of each fact asked, `nil` when not asked."
@@ -82,7 +82,7 @@ defmodule TalesForge.Game.SelfCheck do
 
   @doc """
   The answer to `asks` from the sheet `facts`, in words for the GM
-  (`TalesForge.Game.SelfCheck.Words`).
+  (`TalesForge.Turn.Checks.SelfCheck.Words`).
   """
   @spec resolve(StateFacts.t(), [ask()]) :: Result.t()
   def resolve(%StateFacts{} = facts, asks) do
@@ -106,4 +106,36 @@ defmodule TalesForge.Game.SelfCheck do
   @doc "Every eval label."
   @spec labels() :: [String.t()]
   def labels, do: ~w(none coins pack both)
+end
+
+defmodule TalesForge.Turn.Checks.SelfCheck.Words do
+  @moduledoc """
+  A self-check fact in words for the GM (`TalesForge.Turn.Checks.SelfCheck`). The
+  coins name a zero amount in words (`2 gold, 10 silver, no copper`, or
+  `no coins`), not as `0c`: on playtest 6cb0391 the GM read `2g 10s 0c` as
+  "a handful of copper" (h-qa16, h-qa19). The pack is the sheet's text
+  (`TalesForge.Turn.Checks.StateFacts.fact/2`).
+
+      iex> facts = TalesForge.Turn.Checks.StateFacts.build(%{"coins" => %{"gold" => 2, "silver" => 10}})
+      iex> TalesForge.Turn.Checks.SelfCheck.Words.fact(facts, :coins)
+      "2 gold, 10 silver, no copper"
+      iex> TalesForge.Turn.Checks.SelfCheck.Words.fact(TalesForge.Turn.Checks.StateFacts.build(%{}), :coins)
+      "no coins"
+  """
+
+  alias TalesForge.Turn.Checks.StateFacts
+  alias TalesForge.Turn.Trade.Inventory
+
+  @doc "The fact `ask` of `facts` as text."
+  @spec fact(StateFacts.t(), :coins | :pack) :: String.t()
+  def fact(%StateFacts{coins: coins}, :coins), do: coins |> Inventory.normalize_coins() |> coins()
+  def fact(facts, :pack), do: StateFacts.fact(facts, :pack)
+
+  defp coins(%{"gold" => 0, "silver" => 0, "copper" => 0}), do: "no coins"
+
+  defp coins(%{"gold" => gold, "silver" => silver, "copper" => copper}),
+    do: Enum.map_join([gold: gold, silver: silver, copper: copper], ", ", &amount/1)
+
+  defp amount({unit, 0}), do: "no #{unit}"
+  defp amount({unit, n}), do: "#{n} #{unit}"
 end

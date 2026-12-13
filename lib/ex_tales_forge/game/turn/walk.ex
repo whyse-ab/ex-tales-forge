@@ -1,7 +1,7 @@
 defmodule TalesForge.Game.Turn.Walk do
   @moduledoc """
   The walk inside the room (docs/design-locations.md, step 2). The intent step marks a move to something that is no place as a
-  walk (`parameters["walk_to"]`, `TalesForge.Game.Intent`); here the player
+  walk (`parameters["walk_to"]`, `TalesForge.Turn.Intent`); here the player
   character walks next to that spot and faces it
   (`TalesForge.World.walk_to/3`), and the new position goes to the board's
   world. Words for nothing in the room move nothing: the GM is told "You

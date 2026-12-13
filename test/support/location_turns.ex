@@ -6,10 +6,11 @@ defmodule TalesForge.LocationTurns do
   """
 
   alias TalesForge.Game.Context
-  alias TalesForge.Game.Intent
   alias TalesForge.Game.Schemas.{GMStructuredResponse, IntentExtraction, SingleAction}
   alias TalesForge.Game.Turn
   alias TalesForge.GameSessions
+  alias TalesForge.Turn.Checks.PremiseCheck
+  alias TalesForge.Turn.Intent
 
   @doc "Plays one turn of `session_id` and returns `{turn, gm_prompt}`."
   @spec play(String.t(), {String.t(), atom(), String.t() | nil}) :: {Turn.t(), String.t()}
@@ -35,7 +36,7 @@ defmodule TalesForge.LocationTurns do
     turn =
       {session, TalesForge.Game.Turn.Store.next_turn_number(session_id)}
       |> Turn.new({text, action}, role: :playtest, adapters: adapters)
-      |> Turn.Premise.check()
+      |> PremiseCheck.Step.check()
       |> Turn.Mechanics.apply()
       |> Turn.Reactions.react()
       |> Turn.Place.settle()

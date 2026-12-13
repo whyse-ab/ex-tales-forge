@@ -94,7 +94,7 @@ defmodule TalesForge.Game.Turn.Prompt do
   defp put_player_request(context, note) when is_binary(note),
     do: Map.put(context, :player_request, note)
 
-  # An unclear turn: the question the GM voices (`TalesForge.Game.Clarify`).
+  # An unclear turn: the question the GM voices (`TalesForge.Turn.Intent.Clarify`).
   defp put_clarify(context, %{} = clarify), do: Map.put(context, :clarify, clarify)
   defp put_clarify(context, _none), do: context
 

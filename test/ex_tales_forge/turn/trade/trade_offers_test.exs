@@ -469,7 +469,7 @@ defmodule TalesForge.Turn.Trade.TradeOffersTest do
     end
 
     # The clarify style comes from the asker's own data (OCEAN, Maslow, mood:
-    # TalesForge.Game.Clarify.patience/1), as the packs author it: Brenna
+    # TalesForge.Turn.Intent.Clarify.patience/1), as the packs author it: Brenna
     # (A 8, C 7, belonging, cheerful) is 8.6, helpful; Hilde (A 4, C 8,
     # safety, uneasy) is 2.6, a brush-off.
     test "Brenna (patient) echoes the words and offers options; nothing moves",

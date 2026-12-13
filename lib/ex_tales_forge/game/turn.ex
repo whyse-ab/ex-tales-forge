@@ -5,7 +5,7 @@ defmodule TalesForge.Game.Turn do
 
       {session, number}
       |> Turn.new({raw_action, intent}, opts)
-      |> Turn.Premise.check()
+      |> PremiseCheck.Step.check()
       |> Turn.Mechanics.apply()
       |> Turn.Reactions.react()
       |> Turn.Place.settle()
@@ -34,11 +34,11 @@ defmodule TalesForge.Game.Turn do
   alias TalesForge.Characters
   alias TalesForge.Characters.Cast
   alias TalesForge.Config
-  alias TalesForge.Game.HistoryStrip
   alias TalesForge.Game.Schemas.PlayerAction
   alias TalesForge.Game.Turn.Adapters
   alias TalesForge.Intention
   alias TalesForge.Schemas.GameSession
+  alias TalesForge.Turn.Checks.HistoryStrip
   alias TalesForge.Turn.Trade.Offer
 
   defstruct [

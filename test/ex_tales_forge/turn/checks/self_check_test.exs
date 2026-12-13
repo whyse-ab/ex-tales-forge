@@ -1,8 +1,9 @@
-defmodule TalesForge.Game.SelfCheckTest do
+defmodule TalesForge.Turn.Checks.SelfCheckTest do
   use ExUnit.Case, async: true
 
-  alias TalesForge.Game.{SelfCheck, StateFacts}
-  alias TalesForge.Game.SelfCheck.Result
+  alias TalesForge.Turn.Checks.SelfCheck
+  alias TalesForge.Turn.Checks.SelfCheck.Result
+  alias TalesForge.Turn.Checks.StateFacts
 
   doctest SelfCheck
 

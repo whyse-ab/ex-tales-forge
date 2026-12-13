@@ -4,14 +4,15 @@ defmodule TalesForge.Game.IntentInventoryTargetTest do
   actions (`Intent.inventory_target/3`), before round 2 PR 2. Each case
   plays the text through the public turn path with no LLM calls:
   `Intent.heuristic_intent/2`, `Intent.validate_player_action/2`, then
-  `Turn.new/3`, `Turn.Premise.check/1` and `Turn.Mechanics.apply/1`.
+  `Turn.new/3`, `PremiseCheck.Step.check/1` and `Turn.Mechanics.apply/1`.
   """
   use TalesForge.DataCase, async: false
 
   alias TalesForge.Game.Context
-  alias TalesForge.Game.Intent
   alias TalesForge.Game.Turn
   alias TalesForge.GameSessions
+  alias TalesForge.Turn.Checks.PremiseCheck
+  alias TalesForge.Turn.Intent
 
   setup do
     {:ok, session} = GameSessions.create_session(%{name: "Target", adventure_id: "tin_valley"})
@@ -26,7 +27,7 @@ defmodule TalesForge.Game.IntentInventoryTargetTest do
     turn =
       {session, 1}
       |> Turn.new({text, action}, flags: Turn.read_flags(), role: :playtest)
-      |> Turn.Premise.check()
+      |> PremiseCheck.Step.check()
       |> Turn.Mechanics.apply()
 
     [raw | _] = extraction.actions

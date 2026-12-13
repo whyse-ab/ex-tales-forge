@@ -19,8 +19,8 @@ defmodule TalesForge.Game.Turn.Mechanics do
   alias TalesForge.Game.Turn
   alias TalesForge.Game.Turn.Board
   alias TalesForge.Game.Turn.Combat, as: TurnCombat
-  alias TalesForge.Game.Turn.SelfCheck, as: TurnSelfCheck
   alias TalesForge.Game.TurnApply
+  alias TalesForge.Turn.Checks.SelfCheck.Step, as: TurnSelfCheck
   alias TalesForge.Turn.Rules.Combat
   alias TalesForge.Turn.Rules.Rest
   alias TalesForge.Turn.Rules.SkillSplit

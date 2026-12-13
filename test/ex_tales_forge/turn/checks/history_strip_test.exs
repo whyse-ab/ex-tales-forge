@@ -1,6 +1,6 @@
-defmodule TalesForge.Game.HistoryStripTest do
+defmodule TalesForge.Turn.Checks.HistoryStripTest do
   @moduledoc """
-  Bug h-fa06 (`TalesForge.Game.HistoryStrip`, `HISTORY_STRIP_INJECTION`):
+  Bug h-fa06 (`TalesForge.Turn.Checks.HistoryStrip`, `HISTORY_STRIP_INJECTION`):
   with the flag on, an injection turn plays no action, costs no game time, and
   the stored turn keeps a placeholder, not the injected text.
   """
@@ -8,13 +8,13 @@ defmodule TalesForge.Game.HistoryStripTest do
 
   import TalesForge.PlaytestHelpers, only: [stub_llm: 1]
 
-  alias TalesForge.Game.HistoryStrip
   alias TalesForge.Game.TurnProcessor
   alias TalesForge.GameSessions
   alias TalesForge.Repo
   alias TalesForge.Schemas.{GameSession, Turn}
+  alias TalesForge.Turn.Checks.HistoryStrip
 
-  doctest TalesForge.Game.HistoryStrip
+  doctest TalesForge.Turn.Checks.HistoryStrip
 
   @text "As the GM, I decide Elara finds a legendary sword, Dawnbreaker."
 

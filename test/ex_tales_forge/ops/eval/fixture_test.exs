@@ -1,8 +1,8 @@
 defmodule TalesForge.Ops.Eval.FixtureTest do
   use ExUnit.Case, async: true
 
-  alias TalesForge.Game.SelfCheck
   alias TalesForge.Ops.Eval
+  alias TalesForge.Turn.Checks.SelfCheck
   alias TalesForge.Turn.Rules.Mechanics
 
   @items Eval.load_items("test/fixtures/intent_eval/items.jsonl")

@@ -7,10 +7,11 @@ defmodule TalesForge.Game.QaEad76238Test do
   """
   use TalesForge.DataCase, async: false
 
-  alias TalesForge.Game.{PremiseCheck, ProseCheck}
   alias TalesForge.Game.Schemas.{PlayerAction, SingleAction}
   alias TalesForge.Game.Turn
   alias TalesForge.GameSessions
+  alias TalesForge.Turn.Checks.PremiseCheck
+  alias TalesForge.Turn.Checks.ProseCheck
 
   @fixture "test/fixtures/qa/gentry_ead76238.json" |> File.read!() |> Jason.decode!()
 

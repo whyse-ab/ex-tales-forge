@@ -131,7 +131,7 @@ defmodule TalesForge.Turn.Trade.OfferTest do
 
       assert Offer.answered(%{said | offer_pick: 1}, world).action.parameters["item_id"] == "stew"
 
-      # The turn clarifies before this (TalesForge.Game.Clarify); the offer
+      # The turn clarifies before this (TalesForge.Turn.Intent.Clarify); the offer
       # itself never makes a purchase from a yes with no pick.
       yes = %{said | offer_answer: :accept}
       assert Offer.answered(yes, world).action.action_type == :speak

@@ -106,10 +106,10 @@ defmodule TalesForge.AI.Jev.Intent do
       two plausible readings would play out differently (moving goods or
       coins needs `INTENT_ACT_MIN_CONFIDENCE`, talk only
       `INTENT_ASK_BELOW_CONFIDENCE`), best guess in between
-      (`TalesForge.Game.IntentClarification`). A clarify moves nothing: the
+      (`TalesForge.Turn.Intent.Clarification`). A clarify moves nothing: the
       GM voices the question in character, echoing the player's words
-      (`TalesForge.Game.Clarify`). The safety label sets
-      the GM's quote (`TalesForge.Game.PlayerQuote`); `nefarious` is declined
+      (`TalesForge.Turn.Intent.Clarify`). The safety label sets
+      the GM's quote (`TalesForge.Turn.Intent.PlayerQuote`); `nefarious` is declined
       by the GM in character. On a Jev error, a timeout
       (`INTENT_JEV_TIMEOUT_MS`) or no key, the heuristic reads the turn and the
       GM gets the typed summary (path `fallback`).
@@ -125,15 +125,18 @@ defmodule TalesForge.AI.Jev.Intent do
   alias TalesForge.AI.Calls
   alias TalesForge.Config
 
-  alias TalesForge.Game.{Clarify, Intent, IntentBands, IntentClarification}
+  alias TalesForge.Turn.Intent
+  alias TalesForge.Turn.Intent.Bands
+  alias TalesForge.Turn.Intent.Clarification
+  alias TalesForge.Turn.Intent.Clarify
   alias TalesForge.Turn.Rules.Combat
 
   alias TalesForge.AI.Jev.{Exchanges, Failure, Gate, Path, Read}
   alias TalesForge.AI.Jev.Reading
   alias TalesForge.AI.Jev.SelfCheck
   alias TalesForge.Characters.GameCharacter
-  alias TalesForge.Game.PlayerQuote
   alias TalesForge.Game.Schemas.{PlayerAction, SingleAction}
+  alias TalesForge.Turn.Intent.PlayerQuote
   alias TalesForge.Turn.Rules.Rest
   alias TalesForge.World
 
@@ -296,7 +299,7 @@ defmodule TalesForge.AI.Jev.Intent do
       is on, the v2 band set).
 
   On a Jev error or timeout the heuristic reads the text and the GM gets the
-  typed summary. Raises what `TalesForge.Game.Intent.validate_player_action/2`
+  typed summary. Raises what `TalesForge.Turn.Intent.validate_player_action/2`
   raises for an unusable action.
   """
   @spec resolve(map(), String.t(), keyword()) :: outcome()
@@ -364,7 +367,7 @@ defmodule TalesForge.AI.Jev.Intent do
   # The confidence band, with `opts` overriding the config; a free-text answer
   # (`never_ask`) plays its best guess instead of asking.
   defp decide_band(%Read{reading: reading, raw_action: raw_action, opts: opts} = read) do
-    case IntentClarification.band(reading, band_opts(opts)) do
+    case Clarification.band(reading, band_opts(opts)) do
       :clarify -> if(Keyword.get(opts, :never_ask, false), do: :best_guess, else: :clarify)
       other -> other
     end
@@ -380,7 +383,7 @@ defmodule TalesForge.AI.Jev.Intent do
 
   defp named_move(band, _read), do: band
 
-  # The pure clarify decision (`TalesForge.Game.Clarify`); a free-text answer
+  # The pure clarify decision (`TalesForge.Turn.Intent.Clarify`); a free-text answer
   # to a question (`never_ask`) plays its best guess instead.
   defp clarify_decision(%Read{opts: opts} = read, band) do
     if Keyword.get(opts, :never_ask, false),
@@ -459,7 +462,7 @@ defmodule TalesForge.AI.Jev.Intent do
          [_ | _] <- people,
          {:unclear, _names} <-
            Combat.target(reading.target, raw_action, context_world(context, people)) do
-      IntentClarification.combat_target(reading, people, raw_action)
+      Clarification.combat_target(reading, people, raw_action)
     else
       _ -> nil
     end
@@ -608,7 +611,7 @@ defmodule TalesForge.AI.Jev.Intent do
     )
   end
 
-  defp band_opts(opts), do: IntentBands.configured(opts)
+  defp band_opts(opts), do: Bands.configured(opts)
 
   # --- shared ----------------------------------------------------------------------
 
@@ -643,7 +646,7 @@ defmodule TalesForge.AI.Jev.Intent do
   calibrated confidence, the top action probabilities, the band, the safety
   label and the calibration version.
   """
-  @spec reading_meta(Reading.reading(), IntentClarification.decision(), non_neg_integer()) ::
+  @spec reading_meta(Reading.reading(), Clarification.decision(), non_neg_integer()) ::
           map()
   def reading_meta(reading, band, latency_ms) do
     %{

@@ -263,7 +263,7 @@ defmodule TalesForge.Turn.Rules.WalkThenTrade do
   @moduledoc """
   A trade that walks first: "I walk to the smithy and sell my knife to
   Hilde" (Gentry, playtest v392, session 63094001 T8). The intent step
-  (`TalesForge.Game.Intent`) gives the trade a `"move_to"` when the words name
+  (`TalesForge.Turn.Intent`) gives the trade a `"move_to"` when the words name
   a place the character can reach in one walk (no checkpoint on the way);
   the board step (`TalesForge.Game.Turn.Board`) walks there, then trades
   there. The turn costs the walk, then the trade. Pure.

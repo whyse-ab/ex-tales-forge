@@ -8,7 +8,7 @@ defmodule TalesForge.Game.TextHelpersCharacterizationTest do
   use ExUnit.Case, async: true
 
   alias TalesForge.Characters.Memory.Dialogue
-  alias TalesForge.Game.Gestures.Forms
+  alias TalesForge.Turn.Checks.Gestures.Forms
   alias TalesForge.Turn.Rules.Rest
 
   @verbs [

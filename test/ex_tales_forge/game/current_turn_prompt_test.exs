@@ -4,7 +4,7 @@ defmodule TalesForge.Game.CurrentTurnPromptTest do
 
   What the GM reads of a turn: the intent context (with the earlier turns) and
   the validated action, whose `overall_intent` is the Jev quote
-  (`TalesForge.Game.PlayerQuote`). Whatever the safety read, the earlier turns
+  (`TalesForge.Turn.Intent.PlayerQuote`). Whatever the safety read, the earlier turns
   are labelled as resolved and the current turn is marked as the one to answer;
   a benign read passes the player's words (at any confidence), any other
   label keeps them out.
@@ -13,8 +13,9 @@ defmodule TalesForge.Game.CurrentTurnPromptTest do
 
   alias TalesForge.AI.Prompt.Files
   alias TalesForge.AI.Prompt.Sections.GmTurnAction
-  alias TalesForge.Game.{Context, PlayerQuote}
+  alias TalesForge.Game.Context
   alias TalesForge.Game.Schemas.{HandlerResult, PlayerAction, SingleAction}
+  alias TalesForge.Turn.Intent.PlayerQuote
 
   # The three lag reports: the question asked, and the earlier turns before it.
   @lag_turns [

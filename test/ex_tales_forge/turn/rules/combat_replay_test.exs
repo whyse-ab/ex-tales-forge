@@ -10,7 +10,7 @@ defmodule TalesForge.Turn.Rules.CombatReplayTest do
 
   alias TalesForge.Characters.Defaults
   alias TalesForge.Characters.GameCharacter
-  alias TalesForge.Game.ProseCheck
+  alias TalesForge.Turn.Checks.ProseCheck
   alias TalesForge.Turn.Rules.Combat
 
   @fixture "test/fixtures/combat/hakan_ezzor_turns_27_29.json"

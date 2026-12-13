@@ -7,7 +7,7 @@ defmodule TalesForge.Game.Context do
     the character, valid skills).
   - `build_gm_context/2`: the GM/scene context (rules, intent context, world
     state, the session's cast, opening scene, and the gestures of recent
-    turns, `TalesForge.Game.Gestures`). The turn adds `:npc_reactions`, `:world_facts`
+    turns, `TalesForge.Turn.Checks.Gestures`). The turn adds `:npc_reactions`, `:world_facts`
     and `:price_lines` before `TalesForge.AI.Prompt.Assemble` turns it into
     messages.
 
@@ -20,11 +20,11 @@ defmodule TalesForge.Game.Context do
 
   alias TalesForge.Characters
   alias TalesForge.Characters.Cast
-  alias TalesForge.Game.Gestures
   alias TalesForge.Game.Schemas.MechanicalResolution
   alias TalesForge.Game.Turn.NarratedArrival
   alias TalesForge.Repo
   alias TalesForge.Schemas.{GameSession, Turn}
+  alias TalesForge.Turn.Checks.Gestures
   alias TalesForge.Turn.Rules.Arrivals
   alias TalesForge.Turn.Rules.Mechanics
   alias TalesForge.World.Crossroads
@@ -137,7 +137,7 @@ defmodule TalesForge.Game.Context do
   @doc """
   The intent context as prompt text (fixtures, ground items, situation,
   character, earlier turns, exits, skills). The place and the people are in
-  `scene_now_section/1`. The coins and the pack are in `TalesForge.Game.StateFacts`.
+  `scene_now_section/1`. The coins and the pack are in `TalesForge.Turn.Checks.StateFacts`.
   """
   @spec format_intent_context(map()) :: String.t()
   def format_intent_context(context) do
@@ -213,7 +213,7 @@ defmodule TalesForge.Game.Context do
 
   @doc """
   Gestures and stock lines in the GM narration of the session's last
-  `TalesForge.Game.Gestures.recent_turns/0` turns, newest first, which the
+  `TalesForge.Turn.Checks.Gestures.recent_turns/0` turns, newest first, which the
   per-turn prompt lists as spent.
   """
   @spec recent_gestures(GameSession.t()) :: [Gestures.t()]
@@ -337,7 +337,7 @@ defmodule TalesForge.Game.Context do
   def player_request_section(%{clarify: %{} = clarify}), do: clarify_section(clarify)
   def player_request_section(_context), do: nil
 
-  # The player's intent was unclear (`TalesForge.Game.Clarify`): nothing
+  # The player's intent was unclear (`TalesForge.Turn.Intent.Clarify`): nothing
   # happened, and the person asks, as her patience lets her.
   defp clarify_section(%{"style" => "brusque"} = clarify) do
     """

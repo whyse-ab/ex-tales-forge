@@ -14,7 +14,7 @@ defmodule TalesForge.TurnPipeline.Replay do
       `expect.intent.actions` (a stub that returns `expect.intent`, spec
       item 3). The `intent` keys are therefore not checked.
     * Dice are not scripted yet. A fixture with `dice` fails.
-    * The post-check runs only when `TalesForge.Game.ProseCheck` exists
+    * The post-check runs only when `TalesForge.Turn.Checks.ProseCheck` exists
       (turn pipeline PR 3). Before that, `post_check` and `mismatch_kinds`
       are not checked.
     * `TURN_OUTCOME_IN_PROMPT` is always on, because the harness reads the
@@ -70,7 +70,7 @@ defmodule TalesForge.TurnPipeline.Replay do
   @supported ~w(intent premise outcome post_check mismatch_kinds fixture_fails gm_prompt
                 coins_after npc stage_order history inventory_lacks)
 
-  @prose_check TalesForge.Game.ProseCheck
+  @prose_check TalesForge.Turn.Checks.ProseCheck
 
   @doc "Plays the fixture. Returns `:ok` or `{:error, failures}`."
   @spec run(map()) :: :ok | {:error, [String.t()]}

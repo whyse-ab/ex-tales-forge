@@ -1,8 +1,8 @@
-defmodule TalesForge.Game.PremiseCheckTest do
+defmodule TalesForge.Turn.Checks.PremiseCheckTest do
   use ExUnit.Case, async: true
 
-  alias TalesForge.Game.PremiseCheck
   alias TalesForge.Ops.Eval
+  alias TalesForge.Turn.Checks.PremiseCheck
 
   doctest PremiseCheck
 

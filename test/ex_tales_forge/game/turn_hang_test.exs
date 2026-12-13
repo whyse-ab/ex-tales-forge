@@ -22,13 +22,14 @@ defmodule TalesForge.Game.TurnHangTest do
   import ExUnit.CaptureLog
   import TalesForge.PlaytestHelpers
 
-  alias TalesForge.Game.{Context, Intent, TurnProcessor}
+  alias TalesForge.Game.{Context, TurnProcessor}
   alias TalesForge.Game.Schemas.{IntentExtraction, PlayerAction, SingleAction}
   alias TalesForge.GameSessions
   alias TalesForge.Ops.Playtest.Runner
   alias TalesForge.PubSub.GameSession, as: SessionPubSub
   alias TalesForge.Repo
   alias TalesForge.Schemas.{AICall, PlaytestRun, Turn}
+  alias TalesForge.Turn.Intent
   alias TalesForge.Workers.ProcessTurn
 
   doctest TalesForge.Game.Schemas.SingleAction

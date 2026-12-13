@@ -4,7 +4,7 @@ defmodule TalesForge.Ops.Eval.Readers do
   `TalesForge.Ops.Eval.Metrics` can score them side by side:
 
     * `:jev` — the proposed one-call TypeSafe read (`TalesForge.AI.Jev`);
-    * `:heuristic` — the rule-based fallback (`TalesForge.Game.Intent.heuristic_intent/2`).
+    * `:heuristic` — the rule-based fallback (`TalesForge.Turn.Intent.heuristic_intent/2`).
 
   The `:jev` reader is the only one that calls the network, through
   `TalesForge.AI.Jev.post/3`; in tests `Req.Test` stubs it. The `:heuristic` reader is
@@ -14,9 +14,10 @@ defmodule TalesForge.Ops.Eval.Readers do
   require Logger
 
   alias TalesForge.AI.Jev, as: AIJev
-  alias TalesForge.Game.{Intent, SelfCheck}
   alias TalesForge.Game.Schemas.{IntentExtraction, SingleAction}
   alias TalesForge.Ops.Eval.{JevCall, JevRequest}
+  alias TalesForge.Turn.Checks.SelfCheck
+  alias TalesForge.Turn.Intent
 
   defmodule Input do
     @moduledoc """

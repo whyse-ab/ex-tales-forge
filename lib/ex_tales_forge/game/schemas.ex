@@ -167,7 +167,7 @@ defmodule TalesForge.Game.Schemas do
     The validated player action for a turn: overall intent, the primary `SingleAction`, confidence and any deferred actions.
     While a trade offer is open (`TalesForge.Turn.Trade.Offer`), also the player's answer to it, as Jev read it:
     `offer_answer` (`:accept`, `:decline` or `:other`) and `offer_pick` (the index of the option picked).
-    When the intent is unclear (`TalesForge.Game.Clarify`), `clarify` holds the question the GM voices
+    When the intent is unclear (`TalesForge.Turn.Intent.Clarify`), `clarify` holds the question the GM voices
     in character (`"words"`, `"candidates"`, `"npc_id"`, `"npc"`), and nothing moves.
     """
     @type t :: %__MODULE__{}
