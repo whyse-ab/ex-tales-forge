@@ -9,7 +9,7 @@ defmodule TalesForge.Game.Turn.Board do
 
   `resolve/1` runs the step: PlayerAction → handler → server mechanics → inventory → clock+move →
   events → World.Sim → Perception → vitality → banked LP spent on improvement
-  attempts on a long rest (`TalesForge.Game.Progression`) → premise check.
+  attempts on a long rest (`TalesForge.Turn.Rules.Progression`) → premise check.
   The steps of `TalesForge.Game.TurnProcessor` call this module; it calls
   none of them.
 
@@ -25,27 +25,27 @@ defmodule TalesForge.Game.Turn.Board do
   require Logger
   alias TalesForge.Characters
 
-  alias TalesForge.Game.Absent
   alias TalesForge.Game.ActionHandler
-  alias TalesForge.Game.Arrivals
-  alias TalesForge.Game.AskingPrice
-  alias TalesForge.Game.Bargain
-  alias TalesForge.Game.Catalogue
   alias TalesForge.Game.Events
-  alias TalesForge.Game.Inventory
-  alias TalesForge.Game.Mechanics
-  alias TalesForge.Game.Offer
   alias TalesForge.Game.OutcomeRecord
-  alias TalesForge.Game.Progression
-  alias TalesForge.Game.Reflection
+  alias TalesForge.Turn.Rules.Arrivals
+  alias TalesForge.Turn.Rules.Catalogue
+  alias TalesForge.Turn.Rules.Mechanics
+  alias TalesForge.Turn.Rules.Progression
+  alias TalesForge.Turn.Rules.Reflection
+  alias TalesForge.Turn.Trade.Absent
+  alias TalesForge.Turn.Trade.AskingPrice
+  alias TalesForge.Turn.Trade.Bargain
+  alias TalesForge.Turn.Trade.Inventory
+  alias TalesForge.Turn.Trade.Offer
 
   alias TalesForge.Game.Schemas.{HandlerResult, PlayerAction, SingleAction}
 
   alias TalesForge.Characters.GameCharacter
-  alias TalesForge.Game.Train
   alias TalesForge.Game.TurnApply
-  alias TalesForge.Game.WalkThenTrade
   alias TalesForge.Schemas.GameSession
+  alias TalesForge.Turn.Rules.Train
+  alias TalesForge.Turn.Rules.WalkThenTrade
   alias TalesForge.World.Clock
   alias TalesForge.World.Crossroads
   alias TalesForge.World.Perception
@@ -238,9 +238,9 @@ defmodule TalesForge.Game.Turn.Board do
     do: {Clock.advance(world, ticks(world, handler, opts[:moved_from])), [], nil}
 
   # Hierarchical locations (board card 7aba0394, PR 2): a move costs the walk
-  # time from the place tree (TalesForge.Game.Travel), when the places have
+  # time from the place tree (TalesForge.Turn.Rules.Travel), when the places have
   # positions. Other actions, and a rejected move, keep their cost.
-  # A trade that walked first (TalesForge.Game.WalkThenTrade) costs the walk,
+  # A trade that walked first (TalesForge.Turn.Rules.WalkThenTrade) costs the walk,
   # then the trade.
   defp ticks(world, handler, from) do
     delta = ActionHandler.tick_delta(handler)
@@ -283,7 +283,7 @@ defmodule TalesForge.Game.Turn.Board do
   end
 
   # Skills the player's words reflect on, practise or study
-  # (TalesForge.Game.Reflection), and a skill trained with a trainer this turn,
+  # (TalesForge.Turn.Rules.Reflection), and a skill trained with a trainer this turn,
   # are kept in the character's "reflecting" list until the next long rest. The
   # key is only written when there is something to keep.
   defp note_reflection(world, player_action, turn_attempts) do
@@ -455,9 +455,9 @@ defmodule TalesForge.Game.Turn.Board do
   end
 
   # Catalogue v2 (JEV_CATALOGUE_V2): an NPC can refuse a trade, and the words
-  # can ask for a haggle (TalesForge.Game.Bargain) before the inventory step.
+  # can ask for a haggle (TalesForge.Turn.Trade.Bargain) before the inventory step.
   # The refusal is the trader's, decided with the rest of the trade
-  # (`TalesForge.Game.Trade`).
+  # (`TalesForge.Turn.Trade.Trade`).
   defp trade(world, %__MODULE__{session: session, player_action: player_action} = board) do
     action = player_action.action
 
@@ -572,7 +572,7 @@ defmodule TalesForge.Game.Turn.Board do
   defp trade_price(_world, %__MODULE__{}, _trader), do: nil
 
   # Catalogue v2 (JEV_CATALOGUE_V2): work, equip and give
-  # (TalesForge.Game.Catalogue). Other handlers pass through.
+  # (TalesForge.Turn.Rules.Catalogue). Other handlers pass through.
   defp apply_catalogue(
          {world, traded},
          %__MODULE__{
@@ -636,7 +636,7 @@ defmodule TalesForge.Game.Turn.Board do
   defp decided_trade(handler, _result, _action), do: handler
 
   # The trader's price quoted back on a price the player named that is worse
-  # for her (`TalesForge.Game.NamedPrice.settle/3`): her counter-offer.
+  # for her (`TalesForge.Turn.Trade.NamedPrice.settle/3`): her counter-offer.
   defp countered("offered", %SingleAction{parameters: %{"named_price" => _}}), do: "counter"
   defp countered(status, _action), do: status
 

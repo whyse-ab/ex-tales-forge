@@ -9,9 +9,9 @@ defmodule TalesForge.Game.ActionHandler do
   # check. Combat always rolls (melee_combat unless named).
 
   alias TalesForge.Game.ActionHandler.HandlerSpec
-  alias TalesForge.Game.Catalogue
-  alias TalesForge.Game.Mechanics
   alias TalesForge.Game.Schemas.{HandlerResult, PlayerAction}
+  alias TalesForge.Turn.Rules.Catalogue
+  alias TalesForge.Turn.Rules.Mechanics
   alias TalesForge.World.Clock
 
   @stub_actions ~w(use_item)a
@@ -32,7 +32,7 @@ defmodule TalesForge.Game.ActionHandler do
 
   defp put_clarify_no_action(handler, nil), do: handler
 
-  # Catalogue v2: the manner adverb (PROVISIONAL table, TalesForge.Game.Catalogue)
+  # Catalogue v2: the manner adverb (PROVISIONAL table, TalesForge.Turn.Rules.Catalogue)
   # scales the time of a timed action and changes the roll.
   defp put_manner(handler, manner) when manner in ~w(quickly carefully quietly) do
     mods = Catalogue.manner(manner, handler.handler)

@@ -9,7 +9,7 @@ defmodule TalesForge.Game.TextHelpersCharacterizationTest do
 
   alias TalesForge.Characters.Memory.Dialogue
   alias TalesForge.Game.Gestures.Forms
-  alias TalesForge.Game.Rest
+  alias TalesForge.Turn.Rules.Rest
 
   @verbs [
     {"beg", ["beg", "begs", "begging", "begged"]},

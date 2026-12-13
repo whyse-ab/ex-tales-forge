@@ -21,7 +21,7 @@ defmodule TalesForge.AI.Prompt.Sections.Rules do
   @impl true
   def render(ctx),
     do:
-      TalesForge.Game.SkillSplit.rules_text(
+      TalesForge.Turn.Rules.SkillSplit.rules_text(
         ctx.data.rules,
         TalesForge.AI.Prompt.Ctx.flag?(ctx, :skill_split)
       )
@@ -301,31 +301,32 @@ end
 defmodule TalesForge.AI.Prompt.Sections.SkillSplit do
   @moduledoc """
   The parts of a skill split, with the level, the roll and the result of
-  each part (`TalesForge.Game.SkillSplit.prompt_section/1`). Only with
+  each part (`TalesForge.Turn.Rules.SkillSplit.prompt_section/1`). Only with
   `SKILL_SPLIT=on`.
   """
   use TalesForge.AI.Prompt.Section, id: :skill_split, slot: :turn
 
   @impl true
-  def render(ctx), do: TalesForge.Game.SkillSplit.prompt_section(Map.get(ctx.data, :mechanical))
+  def render(ctx),
+    do: TalesForge.Turn.Rules.SkillSplit.prompt_section(Map.get(ctx.data, :mechanical))
 end
 
 defmodule TalesForge.AI.Prompt.Sections.Combat do
   @moduledoc """
   The combat exchange that the server rolled: who attacked whom, both rolls,
-  both results and the wounds (`TalesForge.Game.Combat.prompt_section/1`).
+  both results and the wounds (`TalesForge.Turn.Rules.Combat.prompt_section/1`).
   Renders nothing on a turn without an exchange.
   """
   use TalesForge.AI.Prompt.Section, id: :combat, slot: :turn
 
   @impl true
-  def render(ctx), do: TalesForge.Game.Combat.prompt_section(Map.get(ctx.data, :combat))
+  def render(ctx), do: TalesForge.Turn.Rules.Combat.prompt_section(Map.get(ctx.data, :combat))
 end
 
 defmodule TalesForge.AI.Prompt.Sections.Fallen do
   @moduledoc """
   The dead and the downed people of the session's cast
-  (`TalesForge.Game.Combat.fallen_section/2`). Empty when nobody is dead or
+  (`TalesForge.Turn.Rules.Combat.fallen_section/2`). Empty when nobody is dead or
   down.
   """
   use TalesForge.AI.Prompt.Section, id: :fallen, slot: :turn
@@ -333,7 +334,7 @@ defmodule TalesForge.AI.Prompt.Sections.Fallen do
   @impl true
   def render(ctx),
     do:
-      TalesForge.Game.Combat.fallen_section(
+      TalesForge.Turn.Rules.Combat.fallen_section(
         Map.get(ctx.data, :world_state),
         Map.get(ctx.data, :cast)
       )

@@ -19,7 +19,7 @@ defmodule TalesForge.World.Prices do
   Pure functions: the caller puts the returned world into the turn's board.
   """
 
-  alias TalesForge.Game.Inventory
+  alias TalesForge.Turn.Trade.Inventory
 
   @max_items 3
   # Only explicit payment: "I'll take the room" or "I'll have the stew" accept

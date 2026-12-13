@@ -40,7 +40,7 @@ defmodule TalesForge.Characters.RulesCheck do
 
   alias TalesForge.Characters.Levers
   alias TalesForge.Characters.RulesCheck.Rule
-  alias TalesForge.Game.Mechanics
+  alias TalesForge.Turn.Rules.Mechanics
 
   @stats ~w(STR DEX CON INT WIS CHA)
 

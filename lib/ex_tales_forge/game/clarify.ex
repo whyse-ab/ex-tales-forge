@@ -37,7 +37,9 @@ defmodule TalesForge.Game.Clarify do
   (`TalesForge.AI.Jev.Reading`). The words only go to the GM to echo.
   """
 
-  alias TalesForge.Game.{IntentClarification, Inventory, Offer}
+  alias TalesForge.Game.IntentClarification
+  alias TalesForge.Turn.Trade.Inventory
+  alias TalesForge.Turn.Trade.Offer
 
   @plausible 0.25
   @max_candidates 4

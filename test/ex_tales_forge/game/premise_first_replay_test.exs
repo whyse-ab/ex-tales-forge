@@ -16,11 +16,11 @@ defmodule TalesForge.Game.PremiseFirstReplayTest do
   import Ecto.Query
   import TalesForge.PlaytestHelpers, only: [stub_llm: 1]
 
-  alias TalesForge.Game.Inventory
   alias TalesForge.Game.TurnProcessor
   alias TalesForge.GameSessions
   alias TalesForge.Repo
   alias TalesForge.Schemas.{AICall, GameSession, SessionEvent}
+  alias TalesForge.Turn.Trade.Inventory
 
   @fixtures Path.expand("../../fixtures/turn_replay", __DIR__)
   @env ~w(TURN_OUTCOME_IN_PROMPT)

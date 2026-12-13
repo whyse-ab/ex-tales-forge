@@ -25,9 +25,9 @@ defmodule TalesForge.Characters.Memory.Log do
   alias TalesForge.Characters
   alias TalesForge.Characters.Memory
   alias TalesForge.Characters.{Moment, Store}
-  alias TalesForge.Game.Progression
   alias TalesForge.Repo
   alias TalesForge.Schemas.SessionEvent
+  alias TalesForge.Turn.Rules.Progression
 
   # OCEAN trait at or above this level gives its interests.
   @high 7

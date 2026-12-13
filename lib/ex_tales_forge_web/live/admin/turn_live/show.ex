@@ -25,8 +25,9 @@ defmodule TalesForgeWeb.AdminLive.TurnLive.Show do
   import TalesForgeWeb.AdminComponents
   import TalesForgeWeb.AdminLive.TurnLive.Changes
 
-  alias TalesForge.Game.{PlayPanel, RollLine}
+  alias TalesForge.Game.PlayPanel
   alias TalesForge.Ops.Admin
+  alias TalesForge.Turn.Rules.RollLine
   alias TalesForgeWeb.AdminLive.TurnLive.Changes
 
   @impl true

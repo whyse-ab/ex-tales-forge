@@ -2,7 +2,7 @@ defmodule TalesForge.Characters.DefaultsTest do
   use ExUnit.Case, async: true
 
   alias TalesForge.Characters.{Defaults, Levers}
-  alias TalesForge.Game.Mechanics
+  alias TalesForge.Turn.Rules.Mechanics
   alias TalesForge.World.Pack
 
   @rules Defaults.rules()

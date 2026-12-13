@@ -10,7 +10,7 @@ defmodule TalesForge.Game.SellOwnWordsTest do
   rejected with "Sell requires parameters.item_id.", and the mug stayed.
 
   The shipped Brenna serves her ale and lends the mug, so nothing she sells
-  can be sold back (`TalesForge.Game.TradeTest`). These tests are about the
+  can be sold back (`TalesForge.Turn.Trade.TradeTest`). These tests are about the
   words, so their Brenna sells ale by the mug and buys it back.
   """
   use TalesForge.DataCase, async: false
@@ -21,7 +21,7 @@ defmodule TalesForge.Game.SellOwnWordsTest do
   alias TalesForge.Game.Context
   alias TalesForge.GameSessions
 
-  doctest TalesForge.Game.Inventory, only: [sale: 3]
+  doctest TalesForge.Turn.Trade.Inventory, only: [sale: 3]
 
   setup do
     endpoints = Application.get_env(:jev, :endpoints)
@@ -115,7 +115,8 @@ defmodule TalesForge.Game.SellOwnWordsTest do
 
   defp sheet(session), do: GameSessions.get_session!(session.id).world_state["character"]
 
-  defp coins(session), do: TalesForge.Game.Inventory.coin_total_copper(sheet(session)["coins"])
+  defp coins(session),
+    do: TalesForge.Turn.Trade.Inventory.coin_total_copper(sheet(session)["coins"])
 
   defp ale(session) do
     Enum.find_value(sheet(session)["inventory"], 0, &(&1["id"] == "ale_mug" && &1["quantity"]))

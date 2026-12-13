@@ -35,11 +35,11 @@ defmodule TalesForge.Game.Turn do
   alias TalesForge.Characters.Cast
   alias TalesForge.Config
   alias TalesForge.Game.HistoryStrip
-  alias TalesForge.Game.Offer
   alias TalesForge.Game.Schemas.PlayerAction
   alias TalesForge.Game.Turn.Adapters
   alias TalesForge.Intention
   alias TalesForge.Schemas.GameSession
+  alias TalesForge.Turn.Trade.Offer
 
   defstruct [
     :session,
@@ -96,7 +96,7 @@ defmodule TalesForge.Game.Turn do
   """
   @spec new({GameSession.t(), integer()}, {String.t(), PlayerAction.t()}, keyword()) :: t()
   def new({%GameSession{} = session, number}, {raw_action, %PlayerAction{} = answer}, opts \\ []) do
-    # An answer to the open trade offer is the purchase it accepts (TalesForge.Game.Offer).
+    # An answer to the open trade offer is the purchase it accepts (TalesForge.Turn.Trade.Offer).
     intent = Offer.answered(answer, session.world_state)
     flags = Keyword.get_lazy(opts, :flags, &read_flags/0)
     injected = flag?(flags, :history_strip_injection) and HistoryStrip.injected?(raw_action)

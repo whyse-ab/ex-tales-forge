@@ -7,7 +7,7 @@ defmodule TalesForge.Game.PremiseCheck.Input do
   narration, or just their number).
   """
 
-  alias TalesForge.Game.Inventory
+  alias TalesForge.Turn.Trade.Inventory
   alias TalesForge.World.Clock
 
   defstruct world_before: nil, world_after: nil, fronts: [], won_fights: 0

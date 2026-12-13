@@ -4,14 +4,14 @@ defmodule TalesForge.World.Locations.Exits do
 
   A move whose target is no place ("I flee out the door into the street",
   "I head out") leaves through the door: the destination comes from the
-  place tree (`TalesForge.Game.Movement.way_out/2`: the place's `door`, its
+  place tree (`TalesForge.Turn.Rules.Movement.way_out/2`: the place's `door`, its
   only exit, or its parent), so the system decides where the character goes
   and the GM narrates it. Any other move to no place stays a walk inside the
   room (`TalesForge.World.Locations.Walk`).
   """
 
-  alias TalesForge.Game.Movement
   alias TalesForge.Game.Schemas.SingleAction
+  alias TalesForge.Turn.Rules.Movement
   alias TalesForge.World.Locations.NoMove
 
   @out ~r/\b(?:out|outside|flee|flees|fleeing|escape|escapes|leave|leaves|leaving|exit|exits|through (?:the |a )?(?:\w+ )?door)\b/iu
@@ -82,8 +82,8 @@ defmodule TalesForge.World.Locations.NoMove do
   (`TalesForge.Game.Turn.NoPlace`, `TalesForge.Game.Turn.Walk`). Pure.
   """
 
-  alias TalesForge.Game.Movement
   alias TalesForge.Game.Schemas.SingleAction
+  alias TalesForge.Turn.Rules.Movement
   alias TalesForge.World.Locations.Target
 
   @doc """

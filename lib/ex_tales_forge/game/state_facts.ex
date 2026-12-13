@@ -14,8 +14,8 @@ defmodule TalesForge.Game.StateFacts do
       ["The player character Gav is a man (he/him).", "Coins: 0g 1s 2c", "Pack: rope"]
   """
 
-  alias TalesForge.Game.Inventory
   alias TalesForge.Game.StateFacts.{Pack, Who}
+  alias TalesForge.Turn.Trade.Inventory
 
   defstruct coins: %{}, inventory: [], who: nil
 

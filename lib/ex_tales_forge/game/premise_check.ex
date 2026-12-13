@@ -52,8 +52,8 @@ defmodule TalesForge.Game.PremiseCheck do
   Pure: no Repo, no LLM. `TalesForge.Game.TurnProcessor` builds the state.
   """
 
-  alias TalesForge.Game.Inventory
   alias TalesForge.Game.PremiseCheck.Input
+  alias TalesForge.Turn.Trade.Inventory
   alias TalesForge.World.Clock
 
   @typedoc "One claim found in the player's words."

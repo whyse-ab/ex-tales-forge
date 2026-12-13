@@ -1,7 +1,7 @@
 defmodule TalesForge.Game.Turn.Combat do
   @moduledoc """
   The opposed combat steps of stage 3 (`TalesForge.Game.Turn.Mechanics`).
-  The math is in `TalesForge.Game.Combat`.
+  The math is in `TalesForge.Turn.Rules.Combat`.
 
     * `target/3` — before the roll: finds the person that the attack is aimed
       at. An unclear target blocks the action, and the turn asks the player.
@@ -19,9 +19,9 @@ defmodule TalesForge.Game.Turn.Combat do
 
   alias TalesForge.Characters
   alias TalesForge.Characters.GameCharacter
-  alias TalesForge.Game.Combat
   alias TalesForge.Game.Schemas.{HandlerResult, PlayerAction}
   alias TalesForge.Game.Turn
+  alias TalesForge.Turn.Rules.Combat
 
   defmodule Fight do
     @moduledoc """

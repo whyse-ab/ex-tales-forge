@@ -34,12 +34,12 @@ defmodule TalesForge.TurnPipeline.Replay do
   import TalesForge.PlaytestHelpers, only: [stub_llm: 1]
 
   alias TalesForge.Characters.Roster
-  alias TalesForge.Game.Inventory
   alias TalesForge.Game.OutcomeRecord
   alias TalesForge.Game.TurnProcessor
   alias TalesForge.GameSessions
   alias TalesForge.Repo
   alias TalesForge.Schemas.{GameSession, SessionEvent, Turn}
+  alias TalesForge.Turn.Trade.Inventory
   alias TalesForge.World.Clock
 
   import Ecto.Query

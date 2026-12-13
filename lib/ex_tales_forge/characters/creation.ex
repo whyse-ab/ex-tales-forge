@@ -52,7 +52,7 @@ defmodule TalesForge.Characters.Creation do
   alias TalesForge.Characters.Creation.{Checks, Context, Draft, Kit, Sheet, Skills}
   alias TalesForge.Characters.Creation.Options
   alias TalesForge.Characters.Creation.Spread
-  alias TalesForge.Game.Mechanics
+  alias TalesForge.Turn.Rules.Mechanics
 
   @stats ~w(STR DEX CON INT WIS CHA)
 

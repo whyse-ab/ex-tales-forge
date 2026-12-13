@@ -23,7 +23,7 @@ defmodule TalesForge.Game.TinjacksTest do
 
   @features ["inn_world", "antagonist"]
 
-  doctest TalesForge.Game.Arrivals
+  doctest TalesForge.Turn.Rules.Arrivals
 
   setup do
     previous = System.get_env("HIERARCHICAL_LOCATIONS")

@@ -7,10 +7,11 @@ defmodule TalesForge.Game.Qa0857Test do
   use TalesForge.DataCase, async: false
 
   alias TalesForge.Characters.Defaults
-  alias TalesForge.Game.{Combat, PremiseCheck, TurnApply}
+  alias TalesForge.Game.{PremiseCheck, TurnApply}
   alias TalesForge.Game.Schemas.{HandlerResult, MechanicalResolution, PlayerAction, SingleAction}
   alias TalesForge.Game.Turn
   alias TalesForge.GameSessions
+  alias TalesForge.Turn.Rules.Combat
   alias TalesForge.World.Clock
   alias TalesForgeWeb.PlayComponents
 

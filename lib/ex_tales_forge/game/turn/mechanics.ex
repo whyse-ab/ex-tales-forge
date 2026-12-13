@@ -15,17 +15,17 @@ defmodule TalesForge.Game.Turn.Mechanics do
 
   alias TalesForge.AI.Calls.Steps
   alias TalesForge.Game.ActionHandler
-  alias TalesForge.Game.Combat
-  alias TalesForge.Game.Rest
   alias TalesForge.Game.Schemas.{HandlerResult, PlayerAction}
-  alias TalesForge.Game.SkillSplit
-  alias TalesForge.Game.TargetCheck
   alias TalesForge.Game.Turn
   alias TalesForge.Game.Turn.Board
   alias TalesForge.Game.Turn.Combat, as: TurnCombat
   alias TalesForge.Game.Turn.SelfCheck, as: TurnSelfCheck
   alias TalesForge.Game.TurnApply
-  alias TalesForge.Game.TurnRules
+  alias TalesForge.Turn.Rules.Combat
+  alias TalesForge.Turn.Rules.Rest
+  alias TalesForge.Turn.Rules.SkillSplit
+  alias TalesForge.Turn.Rules.TargetCheck
+  alias TalesForge.Turn.Rules.TurnRules
   alias TalesForge.World, as: WorldAgents
 
   @doc "Writes `outcome`."
@@ -152,7 +152,7 @@ defmodule TalesForge.Game.Turn.Mechanics do
   defp attack_outcome(_attack), do: "failure"
 
   # SKILL_SPLIT=on: the split request of the player rolls each part
-  # (TalesForge.Game.SkillSplit). Off: one roll, as before.
+  # (TalesForge.Turn.Rules.SkillSplit). Off: one roll, as before.
   defp roll(turn, played, ruled) do
     if Turn.flag?(turn, :skill_split) do
       world = turn.session.world_state || %{}
@@ -201,7 +201,7 @@ defmodule TalesForge.Game.Turn.Mechanics do
     do: {played, TurnApply.same_place(handler, world, text)}
 
   # A dead person, or a social check at a person who is elsewhere
-  # (TalesForge.Game.TargetCheck): the action is blocked with the reason.
+  # (TalesForge.Turn.Rules.TargetCheck): the action is blocked with the reason.
   defp target_block({played, %{state_hints: %{"rejected" => true}} = handler}, _scene, _text),
     do: {played, handler}
 
@@ -222,7 +222,7 @@ defmodule TalesForge.Game.Turn.Mechanics do
   end
 
   # TURN_STATE_FROM_MECHANICS=on (provisional rule): "pay for a room" with
-  # nobody here who rents rooms is rejected (TalesForge.Game.TurnRules).
+  # nobody here who rents rooms is rejected (TalesForge.Turn.Rules.TurnRules).
   defp lodging_block(%{state_hints: %{"rejected" => true}} = handler, _world, _action),
     do: handler
 

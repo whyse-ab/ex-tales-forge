@@ -83,12 +83,12 @@ defmodule TalesForge.AI.Jev.Reading do
   alias TalesForge.AI.Jev, as: AIJev
   alias TalesForge.AI.Jev.Window
   alias TalesForge.Game.IntentCalibration
-  alias TalesForge.Game.Inventory
-  alias TalesForge.Game.NamedPrice
-  alias TalesForge.Game.Offer
-  alias TalesForge.Game.Rest
   alias TalesForge.Game.Schemas.{IntentExtraction, SingleAction}
   alias TalesForge.Game.SelfCheck
+  alias TalesForge.Turn.Rules.Rest
+  alias TalesForge.Turn.Trade.Inventory
+  alias TalesForge.Turn.Trade.NamedPrice
+  alias TalesForge.Turn.Trade.Offer
   alias TalesForge.World
   alias TalesForge.World.Clock
 
@@ -222,7 +222,7 @@ defmodule TalesForge.AI.Jev.Reading do
 
   # Skill split (SKILL_SPLIT=on): how many parts the player splits the main
   # skill action into. The uneven part levels come from the player text in
-  # Elixir (TalesForge.Game.SkillSplit), not from the model.
+  # Elixir (TalesForge.Turn.Rules.SkillSplit), not from the model.
   @split_labels %{
     one: "One action. The player asks for no split.",
     two: "The player splits the main skill action into two parts, for example two attacks.",
@@ -384,9 +384,9 @@ defmodule TalesForge.AI.Jev.Reading do
   defp where(context, id, label) do
     world = %{"locations" => Map.get(context, "places", %{}), "features" => context["features"]}
 
-    with true <- TalesForge.Game.Movement.tree?(world),
-         parent when is_binary(parent) <- TalesForge.Game.Movement.parent(world, id) do
-      "#{label}, in #{TalesForge.Game.Movement.name(world, parent)}"
+    with true <- TalesForge.Turn.Rules.Movement.tree?(world),
+         parent when is_binary(parent) <- TalesForge.Turn.Rules.Movement.parent(world, id) do
+      "#{label}, in #{TalesForge.Turn.Rules.Movement.name(world, parent)}"
     else
       _ -> label
     end
@@ -564,7 +564,7 @@ defmodule TalesForge.AI.Jev.Reading do
 
   @doc """
   The questions about the session's open trade offer
-  (`TalesForge.Game.Offer.to_world/1`), asked only while one is open: does
+  (`TalesForge.Turn.Trade.Offer.to_world/1`), asked only while one is open: does
   the player accept, decline or neither, and for an unclear buy which of
   its options (only those) the player picks. None with no offer open.
 
@@ -802,7 +802,7 @@ defmodule TalesForge.AI.Jev.Reading do
   defp asked(reply), do: reply
 
   # A buy aimed at a kind of goods ("a meal") is unclear: its options are the
-  # kind's items, and it names no target (`TalesForge.Game.Offer`).
+  # kind's items, and it names no target (`TalesForge.Turn.Trade.Offer`).
   defp goods(%Choice{target: target, candidates: by_label} = c) do
     case Enum.find_value(by_label, fn {_l, cand} ->
            cand.kind == :goods and cand.id == target and cand
