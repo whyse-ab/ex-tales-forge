@@ -84,7 +84,7 @@ defmodule TalesForge.Ops.Admin do
   @doc "A changeset for the admin session form (name, status, world state, clock)."
   @spec change_session(GameSession.t(), map()) :: Ecto.Changeset.t()
   def change_session(%GameSession{} = session, attrs \\ %{}) do
-    GameSession.changeset(session, attrs)
+    TalesForge.Turn.session_changeset(session, attrs)
   end
 
   @doc "Saves the admin session form's `attrs` onto the session."
@@ -92,7 +92,7 @@ defmodule TalesForge.Ops.Admin do
           {:ok, GameSession.t()} | {:error, Ecto.Changeset.t()}
   def update_session(%GameSession{} = session, attrs) do
     session
-    |> GameSession.changeset(attrs)
+    |> TalesForge.Turn.session_changeset(attrs)
     |> Repo.update()
   end
 
@@ -110,7 +110,9 @@ defmodule TalesForge.Ops.Admin do
       current = get_session!(Map.get(session, :id))
 
       current
-      |> GameSession.changeset(%{world_state: keep_character(world_state, current.world_state)})
+      |> TalesForge.Turn.session_changeset(%{
+        world_state: keep_character(world_state, current.world_state)
+      })
       |> Characters.save_session()
     end
   end
@@ -276,7 +278,6 @@ defmodule TalesForge.Ops.Admin.TurnView do
   alias TalesForge.Characters.Schemas.GameCharacter
   alias TalesForge.Repo
   alias TalesForge.Schemas.AICall
-  alias TalesForge.Turn.Records
   alias TalesForge.Turn.Schemas.SessionEvent
   alias TalesForge.Turn.Schemas.Turn
 
@@ -338,7 +339,7 @@ defmodule TalesForge.Ops.Admin.TurnView do
 
   defp build(session, turn) do
     events = tied_events(session.id, turn.turn_number)
-    record = Records.get(session.id, turn.turn_number)
+    record = TalesForge.Turn.turn_record(session.id, turn.turn_number)
     outcome = one(events, @outcome)
     place = place(session, outcome)
 

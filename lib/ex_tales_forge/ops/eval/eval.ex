@@ -4,7 +4,7 @@ defmodule TalesForge.Ops.Eval do
 
   Loads the labelled fixture (`test/fixtures/intent_eval/items.jsonl` and
   `worlds.json`), turns each item into the same intent context the live game
-  builds (`TalesForge.Turn.Context`), runs one or more readers over it
+  builds, runs one or more readers over it
   (`TalesForge.Ops.Eval.Readers`) and scores them against the gold labels
   (`TalesForge.Ops.Eval.Metrics`). `TalesForge.Ops.Eval.Report` renders the
   result as Markdown; `mix intent.eval` is the entry point.
@@ -22,7 +22,7 @@ defmodule TalesForge.Ops.Eval do
   """
 
   alias TalesForge.Ops.Eval.{Calibration, Exchanges, JevOpts, Metrics, Readers, Report, Run}
-  alias TalesForge.Turn.Rules.Mechanics
+  alias TalesForge.Turn
 
   @default_fixture "test/fixtures/intent_eval/items.jsonl"
   @default_worlds "test/fixtures/intent_eval/worlds.json"
@@ -144,7 +144,7 @@ defmodule TalesForge.Ops.Eval do
       [get_in(item, ["gold", "skill"]) | List.wrap(get_in(item, ["gold", "acceptable_skills"]))]
       |> Enum.reject(&is_nil/1)
 
-    valid = Mechanics.skill_stat_map() |> Map.keys()
+    valid = Turn.skill_stat_map() |> Map.keys()
     Enum.all?(skills, &(&1 in valid))
   end
 
@@ -152,7 +152,7 @@ defmodule TalesForge.Ops.Eval do
   defp check(errors, false, message), do: errors ++ [message]
 
   @doc """
-  Builds the live-game intent context (`TalesForge.Turn.Context` shape) for a
+  Builds the live-game intent context (the shape the turn builds) for a
   fixture item, resolving its world from `worlds`.
   """
   @spec build_context(item(), map()) :: map()
@@ -179,7 +179,7 @@ defmodule TalesForge.Ops.Eval do
       "character" => character(ctx),
       "player_inventory" => ctx["inventory"] || [],
       "situation_lines" => [],
-      "valid_skills" => Mechanics.skill_stat_map() |> Map.keys() |> Enum.sort(),
+      "valid_skills" => Turn.skill_stat_map() |> Map.keys() |> Enum.sort(),
       "variant" => "default",
       "places" => places,
       "npc_locations" => npc_locations(ctx)

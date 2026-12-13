@@ -36,4 +36,11 @@ defmodule TalesForge.AI.LLMTest do
 
     assert log =~ "reasoning model"
   end
+
+  test "the mock persona interview answers the question ids it gets" do
+    assert {:ok, %{"answers" => answers}} =
+             LLM.complete_persona_interview("system", "user", question_ids: ["good", "quit"])
+
+    assert Enum.map(answers, & &1["q_id"]) == ["good", "quit"]
+  end
 end

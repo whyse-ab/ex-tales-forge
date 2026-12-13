@@ -13,7 +13,6 @@ defmodule TalesForge.Ops.Playtest.Reports do
   alias TalesForge.Ops.Playtest.JevHeadline
   alias TalesForge.Repo
   alias TalesForge.Schemas.{AICall, PlaytestRun, PlaytestScore}
-  alias TalesForge.Turn.OutcomeRecord
   alias TalesForge.Turn.Schemas.SessionEvent
   alias TalesForge.Turn.Schemas.Turn
 
@@ -113,7 +112,7 @@ defmodule TalesForge.Ops.Playtest.Reports do
   @doc """
   One short line for a session event of a turn: the kind, then the payload's
   plain values. A `turn.outcome` record reads as in the GM prompt
-  (`TalesForge.Turn.OutcomeRecord.prompt_lines/1`). A hidden event
+  (`TalesForge.Turn.outcome_lines/1`). A hidden event
   (`player_aware: false`) is marked.
 
       iex> TalesForge.Ops.Playtest.Reports.event_line(%{kind: "player.travel", player_aware: true,
@@ -128,7 +127,7 @@ defmodule TalesForge.Ops.Playtest.Reports do
     do: "(hidden) " <> event_line(%{event | player_aware: true})
 
   def event_line(%{kind: "turn.outcome", payload: record}),
-    do: "turn.outcome: " <> Enum.join(OutcomeRecord.prompt_lines(record), " ")
+    do: "turn.outcome: " <> Enum.join(TalesForge.Turn.outcome_lines(record), " ")
 
   def event_line(%{kind: kind, payload: payload}) do
     case payload |> Enum.sort() |> Enum.flat_map(&detail/1) do
@@ -342,7 +341,7 @@ defmodule TalesForge.Ops.Playtest.JevHeadline do
   @spec summarize([row()]) :: t()
   def summarize(rows) when is_list(rows) do
     scored = Enum.filter(rows, &is_number(&1.overall))
-    weight = scored |> Enum.map(&weight/1) |> Enum.sum()
+    weight = Enum.sum_by(scored, &weight/1)
     turns = length(scored)
     groups = Enum.frequencies_by(scored, &group/1)
 
@@ -390,7 +389,7 @@ defmodule TalesForge.Ops.Playtest.JevHeadline do
   defp weight(_row), do: 0
 
   defp weighted(scored, weight) do
-    total = scored |> Enum.map(&(&1.overall * weight(&1))) |> Enum.sum()
+    total = Enum.sum_by(scored, &(&1.overall * weight(&1)))
     total / weight
   end
 

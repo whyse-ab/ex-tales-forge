@@ -111,6 +111,15 @@ defmodule TalesForge.Ops.Playtest.FocusGroupTest do
       assert {:ok, [hawk], []} = FocusGroup.run(personas: ["hawk"], session_summary: "-")
       assert length(hawk.answers) == 5
     end
+
+    test "the mock interview answers every question of the bank" do
+      bank_ids = Enum.map(Questions.bank(), & &1.id)
+      assert {:ok, interviews, []} = FocusGroup.run(session_summary: "-")
+
+      for interview <- interviews do
+        assert Enum.map(interview.answers, & &1.q_id) == bank_ids
+      end
+    end
   end
 
   describe "decode/2" do

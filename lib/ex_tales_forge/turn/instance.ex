@@ -69,7 +69,7 @@ defmodule TalesForge.Turn.Instance do
   It serializes the session's turns: `run_turn/2` queues a
   `TalesForge.Turn.Instance.Request`, and the instance runs one request at a
   time, first in first out, each in a Task under
-  `TalesForge.World.TaskSupervisor`, so its mailbox stays free while the GM
+  `TalesForge.TaskSupervisor`, so its mailbox stays free while the GM
   call runs. The Task is linked to the instance: when the instance dies, the
   turn dies with it and its transaction rolls back, and the caller gets an
   error. The turn job does not retry it (`TalesForge.Workers.ProcessTurn`).
@@ -215,7 +215,7 @@ defmodule TalesForge.Turn.Instance do
   defp next(%__MODULE__{running: nil} = state) do
     case :queue.out(state.queue) do
       {{:value, {request, from}}, queue} ->
-        task = Task.Supervisor.async(TalesForge.World.TaskSupervisor, fn -> play(request) end)
+        task = Task.Supervisor.async(TalesForge.TaskSupervisor, fn -> play(request) end)
         %{state | queue: queue, running: {task.ref, from}}
 
       {:empty, _queue} ->

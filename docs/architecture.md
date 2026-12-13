@@ -24,7 +24,7 @@ The big calls are written down so we do not reopen them by accident.
 
 We noticed something while we were building the game: the AI was more consistent if we cleaned up what the player said *before* the storyteller saw it.
 
-Tales Forge is a text-first, instanced RPG on the BEAM. Phoenix LiveView for the table, one `World.Instance` process per active session that runs its turns, Ecto + PostgreSQL for the save, Oban for LLM work (and later simulation). Authored content is pack files under `priv/`. Persistence is 100% Ecto.
+Tales Forge is a text-first, instanced RPG on the BEAM. Phoenix LiveView for the table, one `Turn.Instance` process per active session that runs its turns, Ecto + PostgreSQL for the save, Oban for LLM work (and later simulation). Authored content is pack files under `priv/`. Persistence is 100% Ecto.
 
 Today the loop is a two-tier turn against a static location graph. NPCs have personality, OCEAN traits, and a `current_concern` that can escalate into a line of dialogue. That is a person with a worry — not an adventure. **Crossroads Ledger** is a missing-ledger hook. Nobody is looking for the ledger off-screen. No guild is hiring steel. No nest is preparing. The table waits. The world does not run.
 
@@ -48,9 +48,9 @@ The OTP root in `lib/ex_tales_forge/application.ex` is a **flat** `:one_for_one`
 TalesForge.Supervisor
   ├── TalesForgeWeb.Telemetry
   ├── TalesForge.Repo
-  ├── TalesForge.World.Registry        # Registry (unique): {:instance, session_id} → World.Instance
-  ├── TalesForge.World.Supervisor      # DynamicSupervisor: one World.Instance per active session, started lazily
-  ├── TalesForge.World.TaskSupervisor  # Task.Supervisor: the running turn's Task
+  ├── TalesForge.World.Registry        # Registry (unique): {:instance, session_id} → Turn.Instance
+  ├── TalesForge.World.Supervisor      # DynamicSupervisor: one Turn.Instance per active session, started lazily
+  ├── TalesForge.TaskSupervisor        # Task.Supervisor: the running turn's Task, fact extract, memory compression
   ├── Oban                             # queues: default:10, llm:5
   ├── DNSCluster
   ├── Phoenix.PubSub
@@ -61,7 +61,7 @@ TalesForge.Supervisor
   └── TalesForge.Ops.Maintenance.CodeHeat.Sampler      # playtest only
 ```
 
-The three `World.*` children start before Oban, so they stop after it: a turn job still running in its shutdown grace period keeps its `World.Instance` and Task.
+The `World.Registry`, `World.Supervisor` and `TaskSupervisor` children start before Oban, so they stop after it: a turn job still running in its shutdown grace period keeps its `Turn.Instance` and Task. The fact extract and memory compression tasks also run under `TalesForge.TaskSupervisor`.
 
 The only long-lived process per session is `TalesForge.Turn.Instance` (`lib/ex_tales_forge/turn/instance.ex`, [design](https://github.com/whyse-ab/ex-tales-forge/blob/main/docs/design-gc-10f-one-process.md)). `Workers.ProcessTurn` asks it to run the turn; it runs one turn at a time in a Task and stops after 15 minutes idle. Its state is a cache rebuilt from Postgres. NPCs have no process of their own (refactor step 10f PR 2 retired the NPC agents, `NPCRegistry` and `NPCRecovery`): what a turn means for them comes in as Intentions applied in the turn's transaction. 10f PR 3 retired `PlayerSessionAgent` (nothing read it) and removed the `jido` dependency.
 
@@ -93,7 +93,7 @@ submit_message
   → require scene ready
   → Tier 1 Intent (heuristic if confidence ≥ 0.85, else LLM; raw text never reaches Tier 2)
   → ProcessTurn (Oban :llm)
-     → World.Instance.run_turn (one turn at a time per session, in a Task; the commit holds an advisory lock on the session)
+     → Turn.Instance.run_turn (one turn at a time per session, in a Task; the commit holds an advisory lock on the session)
        LLM.complete_turn (table GM JSON)
        Mechanics.apply_server_mechanics (server 1d20 + LP)
        Inventory.apply_transaction (pure; a trade between the character and an NPC trader, both GameCharacters; Turn.Board loads the traders with NPC.traders/2 and saves them with NPC.put_inventories/2)
@@ -104,7 +104,7 @@ submit_message
          Characters.write_multi (the cast to the rows) and end_scene_multi (scene rows go)
          Signals.intentions → Turn.Intentions.apply_all (present NPCs only)
        PubSub {:turn_completed, payload}
-     → World.Instance, once the turn has committed:
+     → Turn.Instance, once the turn has committed:
        PubSub {:npc_initiative, payload} for any NPC that spoke up (payload.npc_initiatives)
 ```
 
@@ -128,7 +128,7 @@ The other holes we have to close:
 1. **Omniscient GM prompt.** `Assemble.format_gm_prompt/1` concatenates pack rules, formatted intent (including `situation_lines` and recent-turn **player** text slices), and `NPC.format_gm_sections/2`. It does **not** dump raw `world_state`. The leak today is `NPC.merged_npc_context/1` putting the full `runtime_state` (memories, concern wait-ticks, initiative flags) into the present-NPC JSON. Front clocks would be a second leak if injected the same way. `context_summary` → `situation_lines` can persist invented hidden facts across later turns.
 2. **GM invents mechanics.** `Mechanics` rolls 1d20 and awards LP, but social outcomes are unbounded: a nat-1 intimidation can be narrated as "he tells you everything" because `gm_system.txt` does not constrain by relative power, personality, or beliefs. (`overlay_deltas` were decoded and never applied; removed from the GM schema in Oct 2026.)
 3. **Memories are not retrieved.** Last-5 of present NPCs is not "last year's slight." If the fact never reaches the prompt, the sim does not matter.
-4. **OTP is global, not a session crash domain.** `World.Instance` isolates one session's turns, but there is no session-shaped supervisor for WorldSim / fronts / extras. Geography is not (and must not become) a supervision tree.
+4. **OTP is global, not a session crash domain.** `Turn.Instance` isolates one session's turns, but there is no session-shaped supervisor for WorldSim / fronts / extras. Geography is not (and must not become) a supervision tree.
 
 ### Adjacent work (not this design)
 
@@ -243,7 +243,7 @@ Player input is blocked in `PlayLive` while `scene_loading` or `thinking` (`inpu
 
 Raw player text never reaches Tier 2 (`Intent.sanitize_summary/1` strips instruction-injection phrases; `gm_system.txt` restates this). `TalesForge.LLM` is the only LLM client. Config lives in `TalesForge.Config`. Target: full turn < 3s (`mix e2e.smoke`).
 
-**Narration prompt layout (prompt caching).** Scene and GM calls send five messages in a fixed order (`TalesForge.Game.Prompts`): system `narrator_system.txt` (shared voice) → system adventure rules → system task (`scene_system.txt` / `gm_system.txt`) → user session-stable (character sheet, adventure, opening scene) → user per-turn state (facts, location, inventory, NPCs, recent turns, server resolution, PlayerAction, handler). The first two are byte-identical across the scene call and every GM turn, and both calls use one strict `narration` `json_schema` (xAI caches `response_format` ahead of the messages), so with `x-grok-conv-id` = session id (scene and GM only; persona, scorer and intent use `<session id>:<purpose>` so they never land between GM turns on that id) the cache covers narrator + rules from the scene onwards, and narrator → session-stable on later turns. Keep `maxLength` / `maxItems` out of that schema: with them xAI reuses no cache at all (every GM call measured cached_tokens 128); the bookkeeping caps live in `GMStructuredResponse.decode/1`. Never put per-turn values in messages 1–4; `test/ex_tales_forge/turn/prompt_prefix_test.exs` guards the order. A JSON retry re-sends the same messages with a short correction appended.
+**Narration prompt layout (prompt caching).** Scene and GM calls send five messages in a fixed order (`TalesForge.AI.Prompt.Files`): system `narrator_system.txt` (shared voice) → system adventure rules → system task (`scene_system.txt` / `gm_system.txt`) → user session-stable (character sheet, adventure, opening scene) → user per-turn state (facts, location, inventory, NPCs, recent turns, server resolution, PlayerAction, handler). The first two are byte-identical across the scene call and every GM turn, and both calls use one strict `narration` `json_schema` (xAI caches `response_format` ahead of the messages), so with `x-grok-conv-id` = session id (scene and GM only; persona, scorer and intent use `<session id>:<purpose>` so they never land between GM turns on that id) the cache covers narrator + rules from the scene onwards, and narrator → session-stable on later turns. Keep `maxLength` / `maxItems` out of that schema: with them xAI reuses no cache at all (every GM call measured cached_tokens 128); the bookkeeping caps live in `GMStructuredResponse.decode/1`. Never put per-turn values in messages 1–4; `test/ex_tales_forge/turn/prompt_prefix_test.exs` guards the order. A JSON retry re-sends the same messages with a short correction appended.
 
 ### Server dice (kept, later bounded)
 
@@ -779,7 +779,7 @@ Authored in the pack (`portents/they_dig_too_deep.md` + trigger in the guild fro
 
 ### Today (keep working until PR-5)
 
-One `World.Instance` per active session that runs its turns (refactor step 10f), and no other per-session process. NPCs have no process: the NPC agents, `NPCRegistry` and `NPCRecovery` were retired in 10f PR 2, and `PlayerSessionAgent` and the `jido` dependency in 10f PR 3, so nothing is restarted at boot. The target below predates 10f; [design-gc-10f-one-process.md](https://github.com/whyse-ab/ex-tales-forge/blob/main/docs/design-gc-10f-one-process.md) replaces its per-entity agents with one process per world.
+One `Turn.Instance` per active session that runs its turns (refactor step 10f), and no other per-session process. NPCs have no process: the NPC agents, `NPCRegistry` and `NPCRecovery` were retired in 10f PR 2, and `PlayerSessionAgent` and the `jido` dependency in 10f PR 3, so nothing is restarted at boot. The target below predates 10f; [design-gc-10f-one-process.md](https://github.com/whyse-ab/ex-tales-forge/blob/main/docs/design-gc-10f-one-process.md) replaces its per-entity agents with one process per world.
 
 ### Target (failure domains)
 
@@ -811,7 +811,7 @@ flowchart TB
 | `NPCAgent` | Present people **and** session extras currently "on stage" | `NpcInstance` via existing `NPC.build_agent_state/2` |
 | `FrontAgent` (optional) | Live front while its clocks are live | `FrontInstance`. **Not** parent of rooms or soldiers |
 
-**Lookup:** a `Registry` with `{:via, Registry, ...}` names, as `World.Registry` does for `World.Instance` (the Jido `NPCRegistry` pattern is gone), with:
+**Lookup:** a `Registry` with `{:via, Registry, ...}` names, as `World.Registry` does for `Turn.Instance` (the Jido `NPCRegistry` pattern is gone), with:
 
 - `TalesForge.FrontRegistry.agent_id(session_id, front_id)` → `front-{session_id}-{front_id}`
 - `TalesForge.SessionRegistry` → `{:via, Registry, {TalesForge.SessionRegistry, session_id}}` for the session domain.
@@ -879,7 +879,7 @@ Both stay inside `TalesForge.LLM`. No ad-hoc `Req.post` in workers. One client.
 ### New (pure game — no Repo)
 
 ```elixir
-# lib/ex_tales_forge/game/pack.ex           # fail-fast file loader for complete packs (tin_valley)
+# lib/ex_tales_forge/world/pack.ex          # fail-fast file loader for complete packs (tin_valley)
                                            # NOT called for crossroads_ledger create/tick
 # lib/ex_tales_forge/turn/events.ex
 TalesForge.Turn.Events.from_turn(player_action, handler, mechanical, world_before, world_after)
@@ -890,13 +890,12 @@ TalesForge.World.Perception.visible_world(session) :: map()
 TalesForge.World.Perception.visible_world(world_state, fronts, events) :: map()
 TalesForge.World.Perception.scrub_situation_lines(world_state, hidden_events) :: world_state()
 
-# lib/ex_tales_forge/game/fronts.ex          # pack parse/validate (pure)
-# lib/ex_tales_forge/game/fronts/rules.ex    # match events → moves (pure)
-# lib/ex_tales_forge/game/fronts/moves.ex    # apply legal move on runtime_state (pure)
-# lib/ex_tales_forge/game/world_sim.ex       # tick/1 orchestration (pure)
+# lib/ex_tales_forge/world/fronts/play.ex    # pack parse/validate, match events → moves (Rules),
+#                                            # apply legal move on runtime_state (Moves); all pure
+# lib/ex_tales_forge/world/sim.ex            # tick/1 orchestration (pure)
 ```
 
-**Ownership:** `TalesForge.Game.*` is pure (no `Repo`). `TalesForge.World.Fronts` (context, parallel to `TalesForge.NPC`) persists. `WorldSim.tick/1` **must not** call LLM, Repo, or `Pack.load/1`. It returns `{:ok, %{fronts, applied, unmatched, portents_fired, status_changes}}`. Pack rules live on `front.definition`.
+**Ownership:** `TalesForge.World.Fronts.Play` and `TalesForge.World.Sim` are pure (no `Repo`). `TalesForge.World.Fronts` persists. `TalesForge.World.Sim.tick/1` **must not** call LLM, Repo, or `Pack.load/1`. It returns `{:ok, %{fronts, applied, unmatched, portents_fired, status_changes}}`. Pack rules live on `front.definition`.
 
 ### Persistence context (Ecto, like `TalesForge.NPC`)
 
@@ -918,7 +917,7 @@ TalesForge.LLM.complete_chronicler(system, user) ::
   {:ok, %{move: String.t(), args: map()}} | {:error, term()}
 ```
 
-Planned: the schema goes in `TalesForge.Game.Prompts`, next to the intent, GM and scene schemas (not written yet).
+Planned: the schema goes in `TalesForge.AI.LLM`, next to the narration schema (`narration_schema/1`) (not written yet).
 
 ### Config (`TalesForge.Config`)
 

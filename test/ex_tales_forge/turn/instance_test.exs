@@ -1,5 +1,5 @@
 defmodule TalesForge.Turn.InstanceTest do
-  # Refactor step 10f, PR 1: one World.Instance per session runs its turns
+  # Refactor step 10f, PR 1: one Turn.Instance per session runs its turns
   # one at a time.
   use TalesForge.DataCase, async: false
 

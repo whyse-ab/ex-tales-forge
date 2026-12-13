@@ -242,17 +242,17 @@ defmodule TalesForge.AI.LLM do
   @persona_interview_max_tokens 900
 
   @doc """
-  One persona's focus-group interview (`TalesForge.Ops.Playtest.run_focus_group/1`):
+  One persona's focus-group interview (the focus group of the playtest runner):
   `answers` (`q_id`, `text`), `top_improvements` and `quit_risks`. Purpose
-  `persona_interview`, a bot spend bucket. The mock reply answers the bank
-  questions with a fixed text.
+  `persona_interview`, a bot spend bucket. The mock reply answers each id in
+  `opts[:question_ids]` with a fixed text. The playtest runner gives the ids.
   """
   @spec complete_persona_interview(String.t(), String.t(), keyword()) :: result(map())
   def complete_persona_interview(system, user, opts \\ []) do
     model = tier2_model()
 
     if mock?(model) do
-      {:ok, mock_persona_interview()}
+      {:ok, mock_persona_interview(Keyword.get(opts, :question_ids, []))}
     else
       complete_json(
         %Request{
@@ -270,13 +270,9 @@ defmodule TalesForge.AI.LLM do
     end
   end
 
-  defp mock_persona_interview do
+  defp mock_persona_interview(question_ids) do
     %{
-      "answers" =>
-        for(
-          q <- TalesForge.Ops.Playtest.FocusGroup.Questions.bank(),
-          do: %{"q_id" => q.id, "text" => "Mock answer."}
-        ),
+      "answers" => for(id <- question_ids, do: %{"q_id" => id, "text" => "Mock answer."}),
       "top_improvements" => ["Mock: more danger in the first turns."],
       "quit_risks" => []
     }
