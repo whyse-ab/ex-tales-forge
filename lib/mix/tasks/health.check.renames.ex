@@ -78,7 +78,23 @@ defmodule Mix.Tasks.Health.Check.Renames do
     {"TalesForge.Game.Rest", "TalesForge.Turn.Rules.Rest"},
     {"TalesForge.Game.TurnRules", "TalesForge.Turn.Rules.TurnRules"},
     {"TalesForge.Game.Catalogue", "TalesForge.Turn.Rules.Catalogue"},
-    {"TalesForge.Game.Economy", "TalesForge.Turn.Rules.Economy"}
+    {"TalesForge.Game.Economy", "TalesForge.Turn.Rules.Economy"},
+    {"TalesForge.Game.Intent", "TalesForge.Turn.Intent"},
+    {"TalesForge.Game.PlayerQuote", "TalesForge.Turn.Intent.PlayerQuote"},
+    {"TalesForge.Game.Quoted", "TalesForge.Turn.Intent.Quoted"},
+    {"TalesForge.Game.QuotedOrder", "TalesForge.Turn.Intent.QuotedOrder"},
+    {"TalesForge.Game.Clarify", "TalesForge.Turn.Intent.Clarify"},
+    {"TalesForge.Game.IntentClarification", "TalesForge.Turn.Intent.Clarification"},
+    {"TalesForge.Game.IntentBands", "TalesForge.Turn.Intent.Bands"},
+    {"TalesForge.Game.IntentCalibration", "TalesForge.Turn.Intent.Calibration"},
+    {"TalesForge.Game.SelfCheck", "TalesForge.Turn.Checks.SelfCheck"},
+    {"TalesForge.Game.Turn.SelfCheck", "TalesForge.Turn.Checks.SelfCheck.Step"},
+    {"TalesForge.Game.StateFacts", "TalesForge.Turn.Checks.StateFacts"},
+    {"TalesForge.Game.PremiseCheck", "TalesForge.Turn.Checks.PremiseCheck"},
+    {"TalesForge.Game.Turn.Premise", "TalesForge.Turn.Checks.PremiseCheck.Step"},
+    {"TalesForge.Game.ProseCheck", "TalesForge.Turn.Checks.ProseCheck"},
+    {"TalesForge.Game.HistoryStrip", "TalesForge.Turn.Checks.HistoryStrip"},
+    {"TalesForge.Game.Gestures", "TalesForge.Turn.Checks.Gestures"}
   ]
 
   @doc "The base's function names, with modules renamed as in the list."
