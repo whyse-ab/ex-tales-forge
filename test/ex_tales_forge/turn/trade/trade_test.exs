@@ -15,13 +15,14 @@ defmodule TalesForge.Turn.Trade.TradeTest do
   alias TalesForge.Characters
   alias TalesForge.Characters.GameCharacter
   alias TalesForge.Characters.Roster
-  alias TalesForge.Game.{Context, Intent, TurnProcessor}
+  alias TalesForge.Game.{Context, TurnProcessor}
   alias TalesForge.Game.Schemas.{GMStructuredResponse, HandlerResult, IntentExtraction}
   alias TalesForge.Game.Schemas.{PlayerAction, SingleAction}
   alias TalesForge.Game.Turn.{Adapters, Board}
   alias TalesForge.GameSessions
   alias TalesForge.Repo
   alias TalesForge.Schemas.GameSession
+  alias TalesForge.Turn.Intent
   alias TalesForge.Turn.Trade.Inventory
   alias TalesForge.Turn.Trade.Trade
   alias TalesForge.World.Crossroads

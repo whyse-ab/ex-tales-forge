@@ -2,8 +2,9 @@ defmodule TalesForge.Turn.Rules.RestTest do
   use ExUnit.Case, async: true
 
   alias TalesForge.AI.Jev.Reading
-  alias TalesForge.Game.{ActionHandler, Intent}
+  alias TalesForge.Game.ActionHandler
   alias TalesForge.Game.Schemas.PlayerAction
+  alias TalesForge.Turn.Intent
   alias TalesForge.Turn.Rules.Rest
 
   doctest TalesForge.Turn.Rules.Rest

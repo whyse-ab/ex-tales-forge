@@ -2,8 +2,8 @@ defmodule TalesForge.AI.Jev.ReadingTest do
   use ExUnit.Case, async: true
 
   alias TalesForge.AI.Jev.Reading
-  alias TalesForge.Game.IntentCalibration
   alias TalesForge.Game.Schemas.IntentExtraction
+  alias TalesForge.Turn.Intent.Calibration
   alias TalesForge.Turn.Rules.Mechanics
 
   doctest TalesForge.AI.Jev.Reading, only: [unnamed_elsewhere?: 2, v1_actions: 1]
@@ -115,8 +115,8 @@ defmodule TalesForge.AI.Jev.ReadingTest do
     assert reading.later == nil
     assert reading.safety == :benign
     assert reading.raw_confidence == 0.8
-    assert reading.confidence == IntentCalibration.apply(0.8)
-    assert reading.calibration == IntentCalibration.version()
+    assert reading.confidence == Calibration.apply(0.8)
+    assert reading.calibration == Calibration.version()
     assert reading.benign_probability == 0.98
     assert reading.top2 == [:speak, :move]
     assert %IntentExtraction{} = reading.extraction
@@ -217,7 +217,7 @@ defmodule TalesForge.AI.Jev.ReadingTest do
       reading = Reading.decode(reply, cands, text: "Ett öl", context: context())
       assert reading.top2 == [:buy, :ask_price]
 
-      assert TalesForge.Game.IntentClarification.candidates(reading, cands) ==
+      assert TalesForge.Turn.Intent.Clarification.candidates(reading, cands) ==
                ["buy Mug of Ale", "ask the price of Mug of Ale"]
     end
 

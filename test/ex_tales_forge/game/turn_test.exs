@@ -5,6 +5,8 @@ defmodule TalesForge.Game.TurnTest do
   """
   use TalesForge.DataCase, async: false
 
+  alias TalesForge.Turn.Checks.PremiseCheck
+
   alias TalesForge.Game.Schemas.{
     GMStructuredResponse,
     MechanicalResolution,
@@ -86,7 +88,7 @@ defmodule TalesForge.Game.TurnTest do
     t =
       session
       |> turn(text, adapters: adapters)
-      |> Turn.Premise.check()
+      |> PremiseCheck.Step.check()
       |> Turn.Mechanics.apply()
       |> Turn.Reactions.react()
       |> Turn.Prompt.build()
@@ -129,7 +131,7 @@ defmodule TalesForge.Game.TurnTest do
     t =
       session
       |> turn("look around", flags: %{npc_reactions: true}, adapters: adapters)
-      |> Turn.Premise.check()
+      |> PremiseCheck.Step.check()
       |> Turn.Mechanics.apply()
       |> Turn.Reactions.react()
       |> Turn.Prompt.build()
@@ -152,7 +154,7 @@ defmodule TalesForge.Game.TurnTest do
     result =
       session
       |> turn("look around", adapters: adapters)
-      |> Turn.Premise.check()
+      |> PremiseCheck.Step.check()
       |> Turn.Mechanics.apply()
       |> Turn.Reactions.react()
       |> Turn.Prompt.build()

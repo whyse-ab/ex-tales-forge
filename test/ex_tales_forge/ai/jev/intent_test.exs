@@ -9,11 +9,12 @@ defmodule TalesForge.AI.Jev.IntentTest do
   alias TalesForge.AI.Jev.Intent
   alias TalesForge.AI.Jev.Read
   alias TalesForge.AI.Jev.Reading
-  alias TalesForge.Game.{HistoryStrip, IntentClarification}
   alias TalesForge.Game.Schemas.{PlayerAction, SingleAction}
   alias TalesForge.GameSessions
   alias TalesForge.Repo
   alias TalesForge.Schemas.{AICall, Turn}
+  alias TalesForge.Turn.Checks.HistoryStrip
+  alias TalesForge.Turn.Intent.Clarification
 
   doctest Intent
   doctest TalesForge.AI.Jev.Switch
@@ -121,7 +122,7 @@ defmodule TalesForge.AI.Jev.IntentTest do
       assert meta["source"] == "jev"
       assert meta["band"] == "act"
       assert meta["quote"]["used"] == "quote"
-      assert meta["calibration"] == TalesForge.Game.IntentCalibration.version()
+      assert meta["calibration"] == TalesForge.Turn.Intent.Calibration.version()
 
       assert [%{status: "ok"}] =
                Repo.all(
@@ -553,7 +554,7 @@ defmodule TalesForge.AI.Jev.IntentTest do
     test "below the ask threshold with readings that play out differently: the NPC clarifies, nothing moves" do
       context = intent_context()
       {reading, candidates} = unsure_reading(context)
-      assert IntentClarification.band(reading, act_min: 0.7, ask_below: 0.45) == :clarify
+      assert Clarification.band(reading, act_min: 0.7, ask_below: 0.45) == :clarify
 
       assert {:clarify, %PlayerAction{action: %SingleAction{action_type: :speak}} = action, _gm,
               meta} =

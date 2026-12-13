@@ -69,7 +69,7 @@ defmodule TalesForge.AI.Jev.Reading do
             later_target: String.t() | nil,
             manner: atom() | nil,
             split: 2 | 3 | nil,
-            self_check: [TalesForge.Game.SelfCheck.ask()] | nil,
+            self_check: [TalesForge.Turn.Checks.SelfCheck.ask()] | nil,
             text: String.t(),
             context: map(),
             confidence: float() | nil,
@@ -82,9 +82,9 @@ defmodule TalesForge.AI.Jev.Reading do
 
   alias TalesForge.AI.Jev, as: AIJev
   alias TalesForge.AI.Jev.Window
-  alias TalesForge.Game.IntentCalibration
   alias TalesForge.Game.Schemas.{IntentExtraction, SingleAction}
-  alias TalesForge.Game.SelfCheck
+  alias TalesForge.Turn.Checks.SelfCheck
+  alias TalesForge.Turn.Intent.Calibration
   alias TalesForge.Turn.Rules.Rest
   alias TalesForge.Turn.Trade.Inventory
   alias TalesForge.Turn.Trade.NamedPrice
@@ -731,7 +731,7 @@ defmodule TalesForge.AI.Jev.Reading do
       safety: c.safety,
       confidence: c.confidence,
       raw_confidence: c.raw_confidence,
-      calibration: IntentCalibration.version(),
+      calibration: Calibration.version(),
       probabilities: probabilities,
       safety_confidence: get_in(reply, [:confidence, :safety]),
       benign_probability: get_in(probabilities, [:safety, :benign]),
@@ -772,7 +772,7 @@ defmodule TalesForge.AI.Jev.Reading do
         manner: manner(reply[:manner]),
         split: split(reply[:split]),
         self_check: SelfCheck.from_label(reply[:self_check]),
-        confidence: IntentCalibration.apply(raw_confidence),
+        confidence: Calibration.apply(raw_confidence),
         raw_confidence: raw_confidence
     }
     |> sale(reply)

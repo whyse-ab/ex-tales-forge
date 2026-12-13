@@ -3,14 +3,15 @@ defmodule TalesForge.AI.Jev.PartsTest do
   use ExUnit.Case, async: true
 
   alias TalesForge.AI.Jev.Reading
-  alias TalesForge.Game.{IntentCalibration, PlayerQuote}
   alias TalesForge.Game.Schemas.{PlayerAction, SingleAction}
   alias TalesForge.Ops.Eval.{Calibration, Readers}
   alias TalesForge.Ops.Playtest.RunMeta
+  alias TalesForge.Turn.Intent.Calibration, as: IntentCalibration
+  alias TalesForge.Turn.Intent.PlayerQuote
 
   doctest PlayerQuote
   doctest IntentCalibration
-  doctest TalesForge.Game.Intent, only: [sanitize_quote: 1]
+  doctest TalesForge.Turn.Intent, only: [sanitize_quote: 1]
 
   @action %PlayerAction{
     overall_intent: "x",

@@ -1,4 +1,4 @@
-defmodule TalesForge.Game.GesturesTest do
+defmodule TalesForge.Turn.Checks.GesturesTest do
   @moduledoc """
   GM gesture tracking by pattern (decision 2026-10-08 "GM tics: track recent
   gestures as off-limits; drop phrase-by-phrase bans"): the tics the
@@ -9,7 +9,7 @@ defmodule TalesForge.Game.GesturesTest do
 
   import ExUnit.CaptureLog
 
-  alias TalesForge.Game.Gestures
+  alias TalesForge.Turn.Checks.Gestures
 
   doctest Gestures
   doctest Gestures.Forms

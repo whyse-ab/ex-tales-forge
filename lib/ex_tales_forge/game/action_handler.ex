@@ -24,7 +24,7 @@ defmodule TalesForge.Game.ActionHandler do
     |> put_clarify_no_action(player_action.clarify)
   end
 
-  # An unclear turn (`TalesForge.Game.Clarify`) plays no action, so it costs
+  # An unclear turn (`TalesForge.Turn.Intent.Clarify`) plays no action, so it costs
   # no game time (`tick_delta/1`). The handler name stays, so the NPC
   # "talked to" signal (`TalesForge.Characters.intentions/1`) still fires.
   defp put_clarify_no_action(handler, %{} = _clarify),

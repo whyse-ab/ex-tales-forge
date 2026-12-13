@@ -4,7 +4,6 @@ defmodule TalesForge.Game.CompetenceTest do
   alias TalesForge.AI.Prompt.Files
   alias TalesForge.Game.ActionHandler
   alias TalesForge.Game.Context
-  alias TalesForge.Game.Intent
   alias TalesForge.Game.Schemas.{MechanicalResolution, PlayerAction}
   alias TalesForge.Game.Turn.Board
   alias TalesForge.Game.TurnProcessor
@@ -12,6 +11,7 @@ defmodule TalesForge.Game.CompetenceTest do
   alias TalesForge.Ops.Playtest.Growth
   alias TalesForge.Repo
   alias TalesForge.Schemas.{GameSession, SessionEvent, Turn}
+  alias TalesForge.Turn.Intent
 
   setup do
     {:ok, session} =

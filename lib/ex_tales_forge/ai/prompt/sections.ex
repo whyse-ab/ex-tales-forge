@@ -207,7 +207,7 @@ end
 
 defmodule TalesForge.AI.Prompt.Sections.Gestures do
   @moduledoc """
-  The gestures the GM used in recent turns (`TalesForge.Game.Gestures`).
+  The gestures the GM used in recent turns (`TalesForge.Turn.Checks.Gestures`).
 
       iex> TalesForge.AI.Prompt.Sections.Gestures.text([])
       nil
@@ -218,7 +218,7 @@ defmodule TalesForge.AI.Prompt.Sections.Gestures do
   def render(ctx), do: text(Map.get(ctx.data, :recent_gestures))
 
   @doc "The section listing spent gestures, or nil when there are none."
-  @spec text([TalesForge.Game.Gestures.t()] | nil) :: String.t() | nil
+  @spec text([TalesForge.Turn.Checks.Gestures.t()] | nil) :: String.t() | nil
   def text(nil), do: nil
   def text([]), do: nil
 
@@ -271,7 +271,7 @@ end
 defmodule TalesForge.AI.Prompt.Sections.Premise do
   @moduledoc """
   The claims in the player's words that the session state contradicts
-  (`data[:premise_findings]`, from `TalesForge.Game.PremiseCheck`), with a
+  (`data[:premise_findings]`, from `TalesForge.Turn.Checks.PremiseCheck`), with a
   short correction each.
 
       iex> TalesForge.AI.Prompt.Sections.Premise.text([])
@@ -283,7 +283,7 @@ defmodule TalesForge.AI.Prompt.Sections.Premise do
   def render(ctx), do: text(Map.get(ctx.data, :premise_findings))
 
   @doc "The GM note for `findings`, or nil when there are none."
-  @spec text([TalesForge.Game.PremiseCheck.finding()] | nil) :: String.t() | nil
+  @spec text([TalesForge.Turn.Checks.PremiseCheck.finding()] | nil) :: String.t() | nil
   def text(nil), do: nil
   def text([]), do: nil
 
@@ -371,7 +371,7 @@ defmodule TalesForge.AI.Prompt.Sections.GmTurnAction do
   @impl true
   def render(%{data: data}), do: Context.mechanical_bounds(data.mechanical) <> tail(data)
 
-  # An unclear turn (`TalesForge.Game.Clarify`): nothing happened, so the
+  # An unclear turn (`TalesForge.Turn.Intent.Clarify`): nothing happened, so the
   # tail has no action to answer and no handler result. The question in the
   # player-request section above is all the GM voices (Gorim session
   # c716026a: the action tail made the GM narrate a payment that never moved).
@@ -499,12 +499,12 @@ end
 
 defmodule TalesForge.AI.Prompt.Sections.StateFacts do
   @moduledoc """
-  The character's coins and pack (`TalesForge.Game.StateFacts`), with the rule
+  The character's coins and pack (`TalesForge.Turn.Checks.StateFacts`), with the rule
   to answer the player's questions about them from these facts.
   """
   use TalesForge.AI.Prompt.Section, id: :state_facts, slot: :turn
 
-  alias TalesForge.Game.StateFacts
+  alias TalesForge.Turn.Checks.StateFacts
 
   @impl true
   def render(ctx) do

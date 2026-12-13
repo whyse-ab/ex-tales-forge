@@ -7,8 +7,9 @@ defmodule TalesForge.Game.OutcomeProseCharacterizationTest do
   """
   use ExUnit.Case, async: true
 
-  alias TalesForge.Game.{OutcomeRecord, ProseCheck}
+  alias TalesForge.Game.OutcomeRecord
   alias TalesForge.Game.Schemas.SingleAction
+  alias TalesForge.Turn.Checks.ProseCheck
 
   defp world(inventory),
     do: %{

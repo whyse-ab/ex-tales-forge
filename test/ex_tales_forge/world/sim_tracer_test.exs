@@ -4,13 +4,13 @@ defmodule TalesForge.World.SimTracerTest do
   alias TalesForge.AI.Prompt.Assemble
   alias TalesForge.Game.ActionHandler
   alias TalesForge.Game.Context
-  alias TalesForge.Game.Intent
   alias TalesForge.Game.Schemas.{MechanicalResolution, PlayerAction}
   alias TalesForge.Game.Turn.Board
   alias TalesForge.Game.TurnProcessor
   alias TalesForge.GameSessions
   alias TalesForge.Repo
   alias TalesForge.Schemas.SessionEvent
+  alias TalesForge.Turn.Intent
   alias TalesForge.World.Clock
   alias TalesForge.World.Fronts
   alias TalesForge.World.Fronts.Play.{Move, Moves}

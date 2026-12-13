@@ -4,7 +4,7 @@ defmodule TalesForge.Game.GmProseRulesTest do
   GM plays Brenna"): no default echo of the player's line, a rare deliberate
   echo as the one exception, and no "on the house" by default. Stock gestures
   are no longer banned phrase by phrase: the gestures of recent turns are
-  listed as spent (`TalesForge.Game.Gestures`).
+  listed as spent (`TalesForge.Turn.Checks.Gestures`).
   """
   use ExUnit.Case, async: true
 
@@ -32,7 +32,7 @@ defmodule TalesForge.Game.GmProseRulesTest do
   end
 
   # Decision 2026-10-08 "GM tics: track recent gestures as off-limits; drop
-  # phrase-by-phrase bans" (TalesForge.Game.Gestures).
+  # phrase-by-phrase bans" (TalesForge.Turn.Checks.Gestures).
   test "the default GM prompt spends recent gestures instead of banning phrases" do
     gm = Files.gm_system()
 

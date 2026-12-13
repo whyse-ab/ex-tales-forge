@@ -15,7 +15,6 @@ defmodule TalesForge.GameSessions do
   alias TalesForge.AI.Jev
   alias TalesForge.Config
   alias TalesForge.Game.Context
-  alias TalesForge.Game.Intent
   alias TalesForge.Game.SceneProcessor
   alias TalesForge.Game.Schemas.PlayerAction
   alias TalesForge.Game.Turn.Store
@@ -23,6 +22,7 @@ defmodule TalesForge.GameSessions do
   alias TalesForge.PubSub.GameSession, as: SessionPubSub
   alias TalesForge.Repo
   alias TalesForge.Schemas.GameSession
+  alias TalesForge.Turn.Intent
   alias TalesForge.Turn.Rules.Mechanics
   alias TalesForge.Workers.{ProcessScene, ProcessTurn}
   alias TalesForge.World.Adventures
@@ -489,7 +489,7 @@ defmodule TalesForge.GameSessions do
   end
 
   defp heuristic_from_pending(pending, option) do
-    TalesForge.Game.Intent.heuristic_intent(
+    TalesForge.Turn.Intent.heuristic_intent(
       "#{pending["raw_action"]} (#{option["label"]})",
       %{
         "exits" => [],

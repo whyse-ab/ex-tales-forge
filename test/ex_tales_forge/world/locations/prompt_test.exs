@@ -4,6 +4,7 @@ defmodule TalesForge.World.Locations.PromptTest do
   alias TalesForge.AI.Prompt.Sections.Surroundings
   alias TalesForge.Game.Turn
   alias TalesForge.GameSessions
+  alias TalesForge.Turn.Checks.PremiseCheck
   alias TalesForge.World.Locations
   alias TalesForge.World.Locations.Position
   alias TalesForge.World.Locations.Positions
@@ -92,7 +93,7 @@ defmodule TalesForge.World.Locations.PromptTest do
 
     {session, 1}
     |> Turn.new({"look around", action}, role: :playtest, adapters: adapters)
-    |> Turn.Premise.check()
+    |> PremiseCheck.Step.check()
     |> Turn.Mechanics.apply()
     |> Turn.Reactions.react()
     |> Turn.Place.settle()

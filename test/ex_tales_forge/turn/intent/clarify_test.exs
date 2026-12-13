@@ -1,8 +1,8 @@
-defmodule TalesForge.Game.ClarifyTest do
+defmodule TalesForge.Turn.Intent.ClarifyTest do
   use ExUnit.Case, async: true
 
-  alias TalesForge.Game.Clarify
   alias TalesForge.Game.Schemas.{IntentExtraction, SingleAction}
+  alias TalesForge.Turn.Intent.Clarify
 
   doctest Clarify
 

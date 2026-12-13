@@ -1,7 +1,7 @@
 defmodule TalesForge.Turn.Rules.TurnRulesTest do
   @moduledoc """
   The provisional turn rules (`TalesForge.Turn.Rules.TurnRules`) and the prose
-  post-check (`TalesForge.Game.ProseCheck`). With
+  post-check (`TalesForge.Turn.Checks.ProseCheck`). With
   `TURN_STATE_FROM_MECHANICS=on`, "pay for a room" in Crossroads Square
   (Gentry's session 0caf, turn 10 as it happened) is rejected with the reason
   "nobody here rents rooms".
@@ -18,7 +18,7 @@ defmodule TalesForge.Turn.Rules.TurnRulesTest do
   import Ecto.Query
 
   doctest TalesForge.Turn.Rules.TurnRules
-  doctest TalesForge.Game.ProseCheck
+  doctest TalesForge.Turn.Checks.ProseCheck
 
   @env ~w(TURN_OUTCOME_IN_PROMPT TURN_STATE_FROM_MECHANICS)
 

@@ -126,7 +126,7 @@ defmodule TalesForge.Game.Turn.Board do
   # The open offer answered (design-trade-offers.md): an accept is already
   # the purchase (`Offer.answered/2`, at the turn's intention), so both an
   # accept and a decline close it; any other message ages it. An unclear
-  # turn (`TalesForge.Game.Clarify`) keeps it as it is, not aged: the
+  # turn (`TalesForge.Turn.Intent.Clarify`) keeps it as it is, not aged: the
   # person asks what the player meant (leaving, the giver gone or a new
   # offer still end it).
   defp answer_offer(world, %PlayerAction{clarify: %{}}), do: world
@@ -151,7 +151,7 @@ defmodule TalesForge.Game.Turn.Board do
 
   defp expire_offer(world), do: world
 
-  # A trade that walks first (`"move_to"`, `TalesForge.Game.Intent`): the
+  # A trade that walks first (`"move_to"`, `TalesForge.Turn.Intent`): the
   # character is at the place, with who is there, before the trade.
   defp walk_first(
          world,

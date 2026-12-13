@@ -187,7 +187,7 @@ defmodule TalesForge.Turn.Trade.Offer do
   seller's matching stock as `options` (2-3, cheapest first). The player
   picks one, and the pick is the purchase. A plain yes that picks none is
   unclear: nothing moves and the seller asks which one
-  (`TalesForge.Game.Clarify`).
+  (`TalesForge.Turn.Intent.Clarify`).
 
   An offer of several items ("the stew and the bread", `items`) has the sum
   as its `price`; accepting it buys each item at its stock price, or none.
@@ -347,7 +347,7 @@ defmodule TalesForge.Turn.Trade.Offer do
   picked option) at the offer's price. A pick or an accept counts as
   proposal plus acceptance; the trader still decides in code
   (`TalesForge.Turn.Trade.Trade`). An accept that picks none of an unclear buy's
-  options buys nothing (the turn clarifies first, `TalesForge.Game.Clarify`).
+  options buys nothing (the turn clarifies first, `TalesForge.Turn.Intent.Clarify`).
   Any other player action, or no offer open here, is unchanged.
   """
   @spec answered(PlayerAction.t(), map() | nil) :: PlayerAction.t()

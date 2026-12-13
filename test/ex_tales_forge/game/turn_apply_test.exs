@@ -6,7 +6,8 @@ defmodule TalesForge.Game.TurnApplyTest do
   use TalesForge.DataCase, async: false
 
   alias TalesForge.Game.Context
-  alias TalesForge.Game.Intent
+  alias TalesForge.Turn.Checks.PremiseCheck
+  alias TalesForge.Turn.Intent
 
   alias TalesForge.Game.Schemas.{
     GMStructuredResponse,
@@ -52,7 +53,7 @@ defmodule TalesForge.Game.TurnApplyTest do
 
     {session, 1}
     |> Turn.new({text, player_action}, adapters: adapters, flags: flags, role: :playtest)
-    |> Turn.Premise.check()
+    |> PremiseCheck.Step.check()
     |> Turn.Mechanics.apply()
     |> Turn.Reactions.react()
     |> Turn.Place.settle()
@@ -80,7 +81,7 @@ defmodule TalesForge.Game.TurnApplyTest do
         Map.get(coins, "copper", 0)
 
   # A move is validated by the intent step, as Jev's reading is
-  # (`TalesForge.Game.Intent`): the words settle where it goes.
+  # (`TalesForge.Turn.Intent`): the words settle where it goes.
   defp intent(session, text, %SingleAction{action_type: :move} = move) do
     extraction = %IntentExtraction{overall_intent: text, actions: [move]}
     Intent.validate_player_action(extraction, Context.build_intent_context(session)).action

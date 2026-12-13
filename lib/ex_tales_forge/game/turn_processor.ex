@@ -16,6 +16,7 @@ defmodule TalesForge.Game.TurnProcessor do
   require Logger
 
   alias TalesForge.Characters
+  alias TalesForge.Turn.Checks.PremiseCheck
 
   alias TalesForge.AI.Calls.{Steps, Tags}
 
@@ -49,7 +50,7 @@ defmodule TalesForge.Game.TurnProcessor do
 
     * `:gm_quote` — the text the GM gets as the action's `overall_intent`: the
       player's own words when the safety read was confidently benign, else a
-      typed summary (`TalesForge.Game.PlayerQuote`). The rules still read
+      typed summary (`TalesForge.Turn.Intent.PlayerQuote`). The rules still read
       `player_action_map`.
     * `:gm_note` — `"decline_nefarious"`: the GM declines the request in
       character (`TalesForge.Game.Context.player_request_section/1`).
@@ -74,7 +75,7 @@ defmodule TalesForge.Game.TurnProcessor do
           Steps.collect(fn ->
             {session, turn_number}
             |> Turn.new({raw_action, PlayerAction.decode(player_action_map)}, opts)
-            |> Turn.Premise.check()
+            |> PremiseCheck.Step.check()
             |> Turn.Mechanics.apply()
             |> Turn.Reactions.react()
             |> Turn.Place.settle()

@@ -24,7 +24,7 @@ Size: S = small, M = medium, L = large.
 
 ### 1. The intent pipeline has three readers and no shared interface (L)
 
-- **Where:** `Game.Intent` (heuristic plus the Tier 1 LLM), `Game.JevIntent` plus `TalesForge.IntentJev` (two near-identical names for one job), and the routing in `GameSessions.resolve_and_enqueue*/jev_outcome/build_player_action/maybe_shadow`.
+- **Where:** `Turn.Intent` (heuristic plus the Tier 1 LLM), `Game.JevIntent` plus `TalesForge.IntentJev` (two near-identical names for one job), and the routing in `GameSessions.resolve_and_enqueue*/jev_outcome/build_player_action/maybe_shadow`.
 - **What's wrong:**
   - `GameSessions` holds two parallel paths covering off/shadow/on, clarifications and shadow mode.
   - The text `"\nClarification: "` is glued onto the message in three places.

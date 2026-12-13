@@ -77,10 +77,10 @@ defmodule TalesForge.Game.HierarchicalLocationsTest do
         %{"location_id" => here, "places" => w["locations"], "features" => w["features"]}
       end
 
-      assert TalesForge.Game.Intent.resolve_move_target("the village", ctx.("valley_inn")) ==
+      assert TalesForge.Turn.Intent.resolve_move_target("the village", ctx.("valley_inn")) ==
                {:ok, "tin_valley_village"}
 
-      assert TalesForge.Game.Intent.resolve_move_target("Valley Inn", ctx.("tin_valley_region")) ==
+      assert TalesForge.Turn.Intent.resolve_move_target("Valley Inn", ctx.("tin_valley_region")) ==
                {:ok, "valley_inn"}
     end
 

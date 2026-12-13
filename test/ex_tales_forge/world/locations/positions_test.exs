@@ -6,6 +6,7 @@ defmodule TalesForge.World.Locations.PositionsTest do
   alias TalesForge.GameSessions
   alias TalesForge.Schemas.GameSession
   alias TalesForge.Schemas.WorldState
+  alias TalesForge.Turn.Checks.PremiseCheck
   alias TalesForge.World.Locations.Pack
   alias TalesForge.World.Locations.Position
   alias TalesForge.World.Locations.Positions
@@ -95,7 +96,7 @@ defmodule TalesForge.World.Locations.PositionsTest do
 
     {TalesForge.Characters.Store.put_sheet(session), number}
     |> Turn.new({"look around", action}, role: :playtest, adapters: adapters)
-    |> Turn.Premise.check()
+    |> PremiseCheck.Step.check()
     |> Turn.Mechanics.apply()
     |> Turn.Reactions.react()
     |> Turn.Place.settle()

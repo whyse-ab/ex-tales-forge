@@ -154,7 +154,7 @@ defmodule TalesForgeWeb.AdminLive.CodeHeatLive do
                 type="text"
                 name="module"
                 value={@module}
-                placeholder="for example Game.Intent"
+                placeholder="for example Turn.Intent"
                 phx-debounce="300"
                 class="input input-bordered input-sm min-h-11 w-full"
               />

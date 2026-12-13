@@ -3,13 +3,13 @@ defmodule TalesForge.Turn.Rules.TrainTest do
 
   alias TalesForge.Game.ActionHandler
   alias TalesForge.Game.Context
-  alias TalesForge.Game.Intent
   alias TalesForge.Game.Schemas.{MechanicalResolution, PlayerAction, SingleAction}
   alias TalesForge.Game.Turn.Board
   alias TalesForge.Game.TurnProcessor
   alias TalesForge.GameSessions
   alias TalesForge.Repo
   alias TalesForge.Schemas.{GameSession, SessionEvent, Turn}
+  alias TalesForge.Turn.Intent
   alias TalesForge.Turn.Rules.Train
   alias TalesForge.Turn.Trade.Inventory
   alias TalesForge.World.Clock
