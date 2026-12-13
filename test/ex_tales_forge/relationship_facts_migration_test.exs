@@ -6,7 +6,7 @@ defmodule TalesForge.RelationshipFactsMigrationTest do
   alias TalesForge.Characters.Memory
   alias TalesForge.Characters.Memory.Relationships
   alias TalesForge.Characters.{Rows, Store}
-  alias TalesForge.GameSessions
+  alias TalesForge.Turn.Sessions
   alias TalesForge.Repo
 
   @migration "priv/repo/migrations/20261212120000_relationship_facts.exs"
@@ -27,7 +27,7 @@ defmodule TalesForge.RelationshipFactsMigrationTest do
   end
 
   test "the backfill makes one fact per NPC from the old stores", %{mod: mod} do
-    {:ok, session} = GameSessions.create_session(%{name: "Backfill", adventure_id: "tin_valley"})
+    {:ok, session} = Sessions.create_session(%{name: "Backfill", adventure_id: "tin_valley"})
     Repo.delete_all(from m in Memory.Entry, where: m.kind == "relationship")
 
     set_old(session.id, "innkeep", %{"elara_voss" => 0.7}, %{"relationship_score" => 0.1})

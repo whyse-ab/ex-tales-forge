@@ -6,9 +6,9 @@ defmodule TalesForge.TalesTest do
   alias TalesForge.Characters
   alias TalesForge.Characters.Creation, as: CC
   alias TalesForge.Characters.Drafts
-  alias TalesForge.GameSessions
+  alias TalesForge.Turn.Sessions
   alias TalesForge.Repo
-  alias TalesForge.Schemas.GameSession
+  alias TalesForge.Turn.Schemas.GameSession
   alias TalesForge.Tales
   alias TalesForge.Tales.Viewer
 
@@ -16,7 +16,7 @@ defmodule TalesForge.TalesTest do
 
   defp session!(name, updated_at) do
     {:ok, session} =
-      GameSessions.create_session(%{name: name, adventure_id: "tin_valley"})
+      Sessions.create_session(%{name: name, adventure_id: "tin_valley"})
 
     from(s in GameSession, where: s.id == ^session.id)
     |> Repo.update_all(set: [updated_at: updated_at])
@@ -36,7 +36,7 @@ defmodule TalesForge.TalesTest do
 
     world =
       session.id
-      |> GameSessions.get_session!()
+      |> Sessions.get_session!()
       |> Map.fetch!(:world_state)
       |> Map.delete("character")
       |> Map.put("location_name", location)

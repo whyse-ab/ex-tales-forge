@@ -16,7 +16,7 @@ defmodule TalesForge.Characters.Roster do
   alias TalesForge.Characters.GameCharacter
   alias TalesForge.Characters.{Memory, Person, Rows}
   alias TalesForge.Repo
-  alias TalesForge.Schemas.GameSession
+  alias TalesForge.Turn.Schemas.GameSession
 
   defmodule Note do
     @moduledoc """
@@ -54,7 +54,7 @@ defmodule TalesForge.Characters.Roster do
 
   @doc """
   The present NPCs as the GM prompt sees them (name, personality traits,
-  concern focus, mood), for `TalesForge.Game.Notice.details/3`.
+  concern focus, mood), for `TalesForge.Turn.Notice.Detail.details/3`.
   """
   @spec notice_profiles(String.t(), [String.t()]) :: [map()]
   def notice_profiles(session_id, present_npc_ids) do

@@ -4,7 +4,7 @@ defmodule TalesForge.Ops.Playtest.SeriesTest do
   import ExUnit.CaptureLog
   import TalesForge.PlaytestHelpers
 
-  alias TalesForge.GameSessions
+  alias TalesForge.Turn.Sessions
   alias TalesForge.Ops.Playtest.Series
   alias TalesForge.Schemas.PlaytestRun
 
@@ -26,7 +26,7 @@ defmodule TalesForge.Ops.Playtest.SeriesTest do
   end
 
   defp seed(persona, notes, status, stop_reason) do
-    {:ok, session} = GameSessions.create_session(%{name: "Seeded", adventure_id: "tin_valley"})
+    {:ok, session} = Sessions.create_session(%{name: "Seeded", adventure_id: "tin_valley"})
 
     %PlaytestRun{}
     |> PlaytestRun.changeset(%{

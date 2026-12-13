@@ -37,7 +37,7 @@ defmodule TalesForge.Characters.Creation do
     eligible base stats), the class's past occupation and a spread skill build (`suggest_skills/1`). Parts
     the player has edited are kept.
   * **`finalize/1`** returns a character in the shape of a pack character file
-    (sheet plus levers), ready for `TalesForge.GameSessions.create_session/1`.
+    (sheet plus levers), ready for `TalesForge.Turn.Sessions.create_session/1`.
     OCEAN, Maslow level, concerns and coins come from `Defaults.derive/3` with
     the draft's race, class and past occupation (like an NPC's) and its seed.
 

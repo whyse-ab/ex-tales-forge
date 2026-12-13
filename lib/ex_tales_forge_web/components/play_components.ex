@@ -2,7 +2,7 @@ defmodule TalesForgeWeb.PlayComponents do
   @moduledoc false
   use TalesForgeWeb, :html
 
-  alias TalesForge.Game.PlayPanel
+  alias TalesForge.Turn.PlayPanel
   alias TalesForge.Turn.Rules.Mechanics
   alias TalesForgeWeb.PlayLive.GmReveal
   alias TalesForgeWeb.PlayPeople
@@ -601,7 +601,7 @@ defmodule TalesForgeWeb.PlayComponents do
   defp exchange_text(%{"text" => text}, _here) when is_binary(text), do: text
   defp exchange_text(_combat_last, _here), do: nil
 
-  @doc "See `TalesForge.Game.PlayPanel.quick_stats/1`."
+  @doc "See `TalesForge.Turn.PlayPanel.quick_stats/1`."
   defdelegate quick_stats(character), to: PlayPanel
 
   def entry_heading(%{role: "scene", location_name: name}), do: "You arrive at #{name}"

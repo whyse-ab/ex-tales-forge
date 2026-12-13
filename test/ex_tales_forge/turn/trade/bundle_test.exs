@@ -5,7 +5,7 @@ defmodule TalesForge.Turn.Trade.BundleTest do
   alias TalesForge.Turn.Trade.Inventory
 
   doctest Bundle
-  alias TalesForge.Game.Schemas.SingleAction
+  alias TalesForge.Turn.Structs.SingleAction
 
   @stock [
     %{"id" => "ale_mug", "name" => "Ale", "price_copper" => 2},

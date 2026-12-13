@@ -3,7 +3,7 @@ defmodule TalesForgeWeb.AdminLive.SessionLiveTest do
 
   import Phoenix.LiveViewTest
 
-  alias TalesForge.GameSessions
+  alias TalesForge.Turn.Sessions
   alias TalesForge.Ops.Admin
 
   setup %{conn: conn} do
@@ -17,7 +17,7 @@ defmodule TalesForgeWeb.AdminLive.SessionLiveTest do
   end
 
   test "sessions index lists session", %{conn: conn} do
-    {:ok, session} = GameSessions.create_session(%{name: "Admin Live Test"})
+    {:ok, session} = Sessions.create_session(%{name: "Admin Live Test"})
 
     {:ok, _view, html} = live(conn, ~p"/admin/play/sessions")
     assert html =~ "Admin Live Test"
@@ -25,7 +25,7 @@ defmodule TalesForgeWeb.AdminLive.SessionLiveTest do
   end
 
   test "session show and delete", %{conn: conn} do
-    {:ok, session} = GameSessions.create_session(%{name: "Delete Live Test"})
+    {:ok, session} = Sessions.create_session(%{name: "Delete Live Test"})
 
     {:ok, view, _html} = live(conn, ~p"/admin/play/sessions/#{session.id}")
     assert render(view) =~ "Delete Live Test"
@@ -35,7 +35,7 @@ defmodule TalesForgeWeb.AdminLive.SessionLiveTest do
   end
 
   test "the session form saves name and status to the database", %{conn: conn} do
-    {:ok, session} = GameSessions.create_session(%{name: "Form Before"})
+    {:ok, session} = Sessions.create_session(%{name: "Form Before"})
     {:ok, view, _html} = live(conn, ~p"/admin/play/sessions/#{session.id}")
 
     view
@@ -49,7 +49,7 @@ defmodule TalesForgeWeb.AdminLive.SessionLiveTest do
   end
 
   test "the session form shows validation errors and saves nothing", %{conn: conn} do
-    {:ok, session} = GameSessions.create_session(%{name: "Keep Me"})
+    {:ok, session} = Sessions.create_session(%{name: "Keep Me"})
     {:ok, view, _html} = live(conn, ~p"/admin/play/sessions/#{session.id}")
 
     html =
@@ -68,7 +68,7 @@ defmodule TalesForgeWeb.AdminLive.SessionLiveTest do
   end
 
   test "saving world state keeps the session form in sync", %{conn: conn} do
-    {:ok, session} = GameSessions.create_session(%{name: "World Form"})
+    {:ok, session} = Sessions.create_session(%{name: "World Form"})
     {:ok, view, _html} = live(conn, ~p"/admin/play/sessions/#{session.id}")
 
     view
@@ -96,7 +96,7 @@ defmodule TalesForgeWeb.AdminLive.SessionLiveTest do
   # Gentry, playtest a1c02a9: after "Save world state" the only feedback was a
   # toast that hid itself, and an invalid edit showed a raw Jason.DecodeError.
   test "saving world state says when, next to the button", %{conn: conn} do
-    {:ok, session} = GameSessions.create_session(%{name: "Saved At"})
+    {:ok, session} = Sessions.create_session(%{name: "Saved At"})
     {:ok, view, html} = live(conn, ~p"/admin/play/sessions/#{session.id}")
     refute html =~ "Saved at"
 
@@ -113,7 +113,7 @@ defmodule TalesForgeWeb.AdminLive.SessionLiveTest do
   end
 
   test "invalid world state JSON says where, in plain words, and saves nothing", %{conn: conn} do
-    {:ok, session} = GameSessions.create_session(%{name: "Bad JSON"})
+    {:ok, session} = Sessions.create_session(%{name: "Bad JSON"})
     before = Admin.get_session!(session.id).world_state
     {:ok, view, _html} = live(conn, ~p"/admin/play/sessions/#{session.id}")
 

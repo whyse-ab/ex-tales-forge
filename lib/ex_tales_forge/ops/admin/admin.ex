@@ -24,7 +24,8 @@ defmodule TalesForge.Ops.Admin do
   alias TalesForge.Ops.Admin.{TurnDiff, TurnView}
   alias TalesForge.Ops.Admin.TurnDiff.Hunks
   alias TalesForge.Repo
-  alias TalesForge.Schemas.{GameSession, Turn}
+  alias TalesForge.Turn.Schemas.GameSession
+  alias TalesForge.Turn.Schemas.Turn
   alias TalesForge.World.Schemas.Scene
 
   @doc "Row counts for the admin dashboard."
@@ -274,8 +275,10 @@ defmodule TalesForge.Ops.Admin.TurnView do
 
   alias TalesForge.Characters.Schemas.GameCharacter
   alias TalesForge.Repo
-  alias TalesForge.Schemas.{AICall, SessionEvent, Turn}
-  alias TalesForge.TurnRecords
+  alias TalesForge.Schemas.AICall
+  alias TalesForge.Turn.Records
+  alias TalesForge.Turn.Schemas.SessionEvent
+  alias TalesForge.Turn.Schemas.Turn
 
   @outcome "turn.outcome"
   @reasoning "gm_reasoning"
@@ -301,7 +304,7 @@ defmodule TalesForge.Ops.Admin.TurnView do
   @type t :: %{
           turn: Turn.t(),
           intent: map() | nil,
-          record: TalesForge.Schemas.TurnRecord.t() | nil,
+          record: TalesForge.Turn.Schemas.TurnRecord.t() | nil,
           gm_prompt: [map()] | nil,
           purses: map() | nil,
           gm_reply: tied() | nil,
@@ -315,7 +318,7 @@ defmodule TalesForge.Ops.Admin.TurnView do
   The stored data of turn `number` in `session`, or nil when the session has
   no such turn.
   """
-  @spec load(TalesForge.Schemas.GameSession.t(), pos_integer()) :: t() | nil
+  @spec load(TalesForge.Turn.Schemas.GameSession.t(), pos_integer()) :: t() | nil
   def load(session, number) do
     case Repo.get_by(Turn, game_session_id: session.id, turn_number: number) do
       nil -> nil
@@ -324,7 +327,7 @@ defmodule TalesForge.Ops.Admin.TurnView do
   end
 
   @doc "The highest turn number of `session`, or 0 when it has no turn."
-  @spec last_number(TalesForge.Schemas.GameSession.t()) :: non_neg_integer()
+  @spec last_number(TalesForge.Turn.Schemas.GameSession.t()) :: non_neg_integer()
   def last_number(session) do
     Turn
     |> where([t], t.game_session_id == ^session.id)
@@ -335,7 +338,7 @@ defmodule TalesForge.Ops.Admin.TurnView do
 
   defp build(session, turn) do
     events = tied_events(session.id, turn.turn_number)
-    record = TurnRecords.get(session.id, turn.turn_number)
+    record = Records.get(session.id, turn.turn_number)
     outcome = one(events, @outcome)
     place = place(session, outcome)
 

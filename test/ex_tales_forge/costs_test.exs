@@ -5,7 +5,7 @@ defmodule TalesForge.CostsTest do
   alias TalesForge.Costs
   alias TalesForge.Costs.Peer
   alias TalesForge.Costs.PlaytestRuns
-  alias TalesForge.GameSessions
+  alias TalesForge.Turn.Sessions
   alias TalesForge.Schemas.AICall
 
   # 2026-10-15 12:00 in Stockholm (CEST, UTC+2): day starts 2026-10-14 22:00Z,
@@ -90,9 +90,9 @@ defmodule TalesForge.CostsTest do
     end
 
     test "average game cost per game session this month, bots left out" do
-      {:ok, a} = GameSessions.create_session(%{name: "Costs A"})
-      {:ok, b} = GameSessions.create_session(%{name: "Costs B"})
-      {:ok, bot_only} = GameSessions.create_session(%{name: "Costs bot only"})
+      {:ok, a} = Sessions.create_session(%{name: "Costs A"})
+      {:ok, b} = Sessions.create_session(%{name: "Costs B"})
+      {:ok, bot_only} = Sessions.create_session(%{name: "Costs bot only"})
 
       insert!("gm", 3_000, ~U[2026-10-10 10:00:00Z], session: a)
       insert!("scene", 1_000, ~U[2026-10-10 10:00:00Z], session: a)

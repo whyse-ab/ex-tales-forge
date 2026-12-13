@@ -2,9 +2,9 @@ defmodule TalesForge.AI.Jev.ReadingTest do
   use ExUnit.Case, async: true
 
   alias TalesForge.AI.Jev.Reading
-  alias TalesForge.Game.Schemas.IntentExtraction
   alias TalesForge.Turn.Intent.Calibration
   alias TalesForge.Turn.Rules.Mechanics
+  alias TalesForge.Turn.Structs.IntentExtraction
 
   doctest TalesForge.AI.Jev.Reading, only: [unnamed_elsewhere?: 2, v1_actions: 1]
 

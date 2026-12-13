@@ -8,12 +8,16 @@ defmodule TalesForge.AI.GMReasoningTest do
   alias Ecto.Adapters.SQL.Sandbox
   alias TalesForge.AI.GMReasoning
   alias TalesForge.AI.Prompt.Assemble
-  alias TalesForge.Game.{Context, TurnProcessor}
-  alias TalesForge.Game.Schemas.{GMStructuredResponse, PlayerAction}
-  alias TalesForge.GameSessions
   alias TalesForge.Repo
-  alias TalesForge.Schemas.{GameSession, SessionEvent, Turn}
+  alias TalesForge.Turn.Context
   alias TalesForge.Turn.Intent
+  alias TalesForge.Turn.Processor
+  alias TalesForge.Turn.Schemas.GameSession
+  alias TalesForge.Turn.Schemas.SessionEvent
+  alias TalesForge.Turn.Schemas.Turn
+  alias TalesForge.Turn.Sessions
+  alias TalesForge.Turn.Structs.GMStructuredResponse
+  alias TalesForge.Turn.Structs.PlayerAction
   alias TalesForge.World.Perception
 
   # A key the schema does not ask for: it stays in the raw reply only.
@@ -40,7 +44,7 @@ defmodule TalesForge.AI.GMReasoningTest do
     {session, player_action} = session_with_action()
     stub_gm(@gm_reply)
 
-    assert {:ok, %{turn_count: 1}} = TurnProcessor.run(session.id, {"look around", player_action})
+    assert {:ok, %{turn_count: 1}} = Processor.run(session.id, {"look around", player_action})
 
     turn = Repo.get_by!(Turn, game_session_id: session.id, turn_number: 1)
     assert [event] = GMReasoning.list_for_session(session.id)
@@ -50,9 +54,9 @@ defmodule TalesForge.AI.GMReasoningTest do
     assert event.payload["turn_id"] == turn.id
     assert event.payload["turn_number"] == 1
     refute Map.has_key?(event.payload, "what") or Map.has_key?(event.payload, "text")
-    assert event.tick == GameSessions.get_session!(session.id).world_state["world_tick"]
+    assert event.tick == Sessions.get_session!(session.id).world_state["world_tick"]
 
-    session = GameSessions.get_session!(session.id)
+    session = Sessions.get_session!(session.id)
     refute turn.narrative =~ "smuggler"
     refute Assemble.format_gm_prompt(Context.build_gm_context(session)) =~ "smuggler"
 
@@ -68,10 +72,10 @@ defmodule TalesForge.AI.GMReasoningTest do
   end
 
   test "the mock GM stores the raw reply too, in turn order" do
-    {:ok, session} = GameSessions.create_session(%{name: "Mock Reasoning"})
+    {:ok, session} = Sessions.create_session(%{name: "Mock Reasoning"})
 
-    assert {:ok, _} = GameSessions.submit_message(session.id, "look around the tavern")
-    assert {:ok, _} = GameSessions.submit_message(session.id, "study the chalked slate")
+    assert {:ok, _} = Sessions.submit_message(session.id, "look around the tavern")
+    assert {:ok, _} = Sessions.submit_message(session.id, "study the chalked slate")
 
     assert [first, second] = GMReasoning.list_for_session(session.id)
     assert {first.payload["turn_number"], second.payload["turn_number"]} == {1, 2}
@@ -79,7 +83,7 @@ defmodule TalesForge.AI.GMReasoningTest do
   end
 
   test "the turn completes when the reasoning insert fails" do
-    {:ok, session} = GameSessions.create_session(%{name: "Reasoning Fails"})
+    {:ok, session} = Sessions.create_session(%{name: "Reasoning Fails"})
 
     Repo.query!(
       "ALTER TABLE session_events ADD CONSTRAINT no_gm_reasoning CHECK (kind <> 'gm_reasoning')"
@@ -87,7 +91,7 @@ defmodule TalesForge.AI.GMReasoningTest do
 
     log =
       capture_log(fn ->
-        assert {:ok, _} = GameSessions.submit_message(session.id, "look around the tavern")
+        assert {:ok, _} = Sessions.submit_message(session.id, "look around the tavern")
       end)
 
     assert log =~ "gm reasoning not stored session=#{session.id}"
@@ -133,7 +137,7 @@ defmodule TalesForge.AI.GMReasoningTest do
   end
 
   test "perception loads only player-aware events from the database" do
-    {:ok, session} = GameSessions.create_session(%{name: "Perception SQL"})
+    {:ok, session} = Sessions.create_session(%{name: "Perception SQL"})
 
     Repo.insert!(%SessionEvent{
       game_session_id: session.id,
@@ -153,7 +157,7 @@ defmodule TalesForge.AI.GMReasoningTest do
       nil
     )
 
-    visible = Perception.visible_world(GameSessions.get_session!(session.id))
+    visible = Perception.visible_world(Sessions.get_session!(session.id))
     :telemetry.detach(handler)
 
     refute Enum.any?(visible["player_aware_events"], &(&1["kind"] == "gm_reasoning"))
@@ -181,7 +185,7 @@ defmodule TalesForge.AI.GMReasoningTest do
   end
 
   defp session_with_action do
-    {:ok, session} = GameSessions.create_session(%{name: "GM Reasoning"})
+    {:ok, session} = Sessions.create_session(%{name: "GM Reasoning"})
     context = Context.build_intent_context(session)
 
     player_action =

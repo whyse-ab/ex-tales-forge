@@ -2,12 +2,12 @@ defmodule TalesForge.World.Perception.VisionTest do
   use TalesForge.DataCase, async: false
 
   alias TalesForge.AI.Prompt.Assemble
-  alias TalesForge.Game.Context
-  alias TalesForge.GameSessions
+  alias TalesForge.Turn.Context
+  alias TalesForge.Turn.Sessions
   alias TalesForge.World.Perception
 
   test "Crossroads GM prompt keeps Marta focus and stock, drops initiative internals" do
-    {:ok, session} = GameSessions.create_session(%{name: "Perception Crossroads"})
+    {:ok, session} = Sessions.create_session(%{name: "Perception Crossroads"})
     prompt = Assemble.format_gm_prompt(Context.build_gm_context(session))
 
     assert prompt =~ "Marta"

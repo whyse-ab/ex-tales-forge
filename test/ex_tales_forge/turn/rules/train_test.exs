@@ -1,16 +1,20 @@
 defmodule TalesForge.Turn.Rules.TrainTest do
   use TalesForge.DataCase, async: false
 
-  alias TalesForge.Game.ActionHandler
-  alias TalesForge.Game.Context
-  alias TalesForge.Game.Schemas.{MechanicalResolution, PlayerAction, SingleAction}
-  alias TalesForge.Game.Turn.Board
-  alias TalesForge.Game.TurnProcessor
-  alias TalesForge.GameSessions
   alias TalesForge.Repo
-  alias TalesForge.Schemas.{GameSession, SessionEvent, Turn}
+  alias TalesForge.Turn.ActionHandler
+  alias TalesForge.Turn.Board
+  alias TalesForge.Turn.Context
   alias TalesForge.Turn.Intent
+  alias TalesForge.Turn.Processor
   alias TalesForge.Turn.Rules.Train
+  alias TalesForge.Turn.Schemas.GameSession
+  alias TalesForge.Turn.Schemas.SessionEvent
+  alias TalesForge.Turn.Schemas.Turn
+  alias TalesForge.Turn.Sessions
+  alias TalesForge.Turn.Structs.MechanicalResolution
+  alias TalesForge.Turn.Structs.PlayerAction
+  alias TalesForge.Turn.Structs.SingleAction
   alias TalesForge.Turn.Trade.Inventory
   alias TalesForge.World.Clock
 
@@ -23,7 +27,7 @@ defmodule TalesForge.Turn.Rules.TrainTest do
 
   setup do
     {:ok, session} =
-      GameSessions.create_session(%{name: "Trainers", adventure_id: "tin_valley"})
+      Sessions.create_session(%{name: "Trainers", adventure_id: "tin_valley"})
 
     %{session: session}
   end
@@ -286,7 +290,7 @@ defmodule TalesForge.Turn.Rules.TrainTest do
     handler = ActionHandler.resolve(player_action)
 
     {:ok, payload} =
-      TurnProcessor.simulate!(
+      Processor.simulate!(
         %Board{
           session: session,
           player_action: player_action,
@@ -344,5 +348,5 @@ defmodule TalesForge.Turn.Rules.TrainTest do
     |> Repo.one!()
   end
 
-  defp reload(id), do: GameSessions.get_session!(id)
+  defp reload(id), do: Sessions.get_session!(id)
 end

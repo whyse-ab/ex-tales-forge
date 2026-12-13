@@ -2,7 +2,7 @@ defmodule TalesForge.World.Locations.WalkTest do
   use TalesForge.DataCase, async: false
 
   alias TalesForge.AI.Jev.Reading
-  alias TalesForge.GameSessions
+  alias TalesForge.Turn.Sessions
   alias TalesForge.LocationTurns
   alias TalesForge.World.Locations.Pack
   alias TalesForge.World.Locations.Position
@@ -52,7 +52,7 @@ defmodule TalesForge.World.Locations.WalkTest do
 
   describe "turns" do
     setup do
-      {:ok, session} = GameSessions.create_session(%{name: "Walk", adventure_id: "tin_valley"})
+      {:ok, session} = Sessions.create_session(%{name: "Walk", adventure_id: "tin_valley"})
       %{id: session.id, pc: session.world_state["character"]["id"]}
     end
 
@@ -61,7 +61,7 @@ defmodule TalesForge.World.Locations.WalkTest do
       at_hearth = position(id, pc)
       assert at_hearth.cell != @door.cell
       assert faces?(at_hearth, "open hearth")
-      assert GameSessions.get_session!(id).world_state["location_id"] == "valley_inn"
+      assert Sessions.get_session!(id).world_state["location_id"] == "valley_inn"
 
       {_turn, prompt} = LocationTurns.play(id, {"I go to the bar", :move, "bar desk"})
       at_bar = position(id, pc)
@@ -79,7 +79,7 @@ defmodule TalesForge.World.Locations.WalkTest do
 
     test "Jev is offered the room's spots as move targets", %{id: id} do
       LocationTurns.play(id, {"look around", :observe, nil})
-      context = TalesForge.Game.Context.build_intent_context(GameSessions.get_session!(id))
+      context = TalesForge.Turn.Context.build_intent_context(Sessions.get_session!(id))
       assert "open hearth" in context["spots"]
 
       assert Enum.any?(
@@ -89,7 +89,7 @@ defmodule TalesForge.World.Locations.WalkTest do
     end
   end
 
-  defp position(id, pc), do: Positions.get(GameSessions.get_session!(id).world_state, pc)
+  defp position(id, pc), do: Positions.get(Sessions.get_session!(id).world_state, pc)
 
   defp faces?(pos, item) do
     grid = Pack.grid(Pack.grids("tin_valley"), "valley_inn", 0)

@@ -7,12 +7,12 @@ defmodule TalesForge.WorldCollectLinesTest do
   """
   use TalesForge.DataCase, async: false
 
-  alias TalesForge.GameSessions
+  alias TalesForge.Turn.Sessions
   alias TalesForge.World
 
   describe "collect/2" do
     setup do
-      {:ok, session} = GameSessions.create_session(%{name: "Collect", adventure_id: "tin_valley"})
+      {:ok, session} = Sessions.create_session(%{name: "Collect", adventure_id: "tin_valley"})
       %{session: session, world: session.world_state}
     end
 

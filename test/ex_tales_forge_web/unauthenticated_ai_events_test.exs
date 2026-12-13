@@ -13,7 +13,8 @@ defmodule TalesForgeWeb.UnauthenticatedAIEventsTest do
   import Phoenix.LiveViewTest
 
   alias TalesForge.Repo
-  alias TalesForge.Schemas.{AICall, GameSession}
+  alias TalesForge.Schemas.AICall
+  alias TalesForge.Turn.Schemas.GameSession
 
   @fix "Require a signed-in viewer: add `on_mount {TalesForgeWeb.AdminLive.Hooks, :require_player}` " <>
          "(or `use TalesForgeWeb, :live_view`), or return early when `socket.assigns.viewer` is nil."

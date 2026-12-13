@@ -22,7 +22,9 @@ defmodule TalesForge.Ops.Admin.Debug do
   alias TalesForge.BearerToken
   alias TalesForge.Characters.Schemas.GameCharacter
   alias TalesForge.Repo
-  alias TalesForge.Schemas.{AICall, GameSession, Turn}
+  alias TalesForge.Schemas.AICall
+  alias TalesForge.Turn.Schemas.GameSession
+  alias TalesForge.Turn.Schemas.Turn
 
   @find_default 20
   @find_max 50

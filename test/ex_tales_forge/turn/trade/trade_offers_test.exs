@@ -1,8 +1,8 @@
 defmodule TalesForge.Turn.Trade.TradeOffersTest do
   @moduledoc """
   Offer, then accept (`docs/design-trade-offers.md`), played through
-  `GameSessions.submit_message/3` with INTENT_JEV on, like
-  `TalesForge.Game.TradeRetest470Test`. Jev and the GM are stubbed; the
+  `Sessions.submit_message/3` with INTENT_JEV on, like
+  `TradeRetest470Test`. Jev and the GM are stubbed; the
   Jev stub answers the open-offer questions only when the request asks
   them (`Jev.Test` raises on an answer to a question it was not asked).
   Where Gentry played the same turn in v353, the stub is what live Jev
@@ -19,7 +19,7 @@ defmodule TalesForge.Turn.Trade.TradeOffersTest do
   alias TalesForge.AI.Jev.Reading
   alias TalesForge.Characters
   alias TalesForge.Characters.Roster
-  alias TalesForge.GameSessions
+  alias TalesForge.Turn.Sessions
   alias TalesForge.Repo
   alias TalesForge.Turn.Trade.Inventory
 
@@ -46,7 +46,7 @@ defmodule TalesForge.Turn.Trade.TradeOffersTest do
     end)
 
     {:ok, session} =
-      GameSessions.create_session(%{
+      Sessions.create_session(%{
         name: "TradeOffers",
         adventure_id: "tin_valley"
       })
@@ -569,9 +569,9 @@ defmodule TalesForge.Turn.Trade.TradeOffersTest do
     }
 
     text =
-      TalesForge.Game.Context.player_request_section(%{clarify: clarify}) <>
+      TalesForge.Turn.Context.player_request_section(%{clarify: clarify}) <>
         "---\n" <>
-        TalesForge.Game.Context.player_request_section(%{
+        TalesForge.Turn.Context.player_request_section(%{
           clarify: %{clarify | "npc" => "Hilde Brask", "style" => "brusque"}
         })
 
@@ -587,7 +587,7 @@ defmodule TalesForge.Turn.Trade.TradeOffersTest do
   # and answers the offer questions in `opts`; the GM narrates a line.
   # Gives the snapshots before and after, conserved.
   defp play(session_id, text, action, opts \\ []) do
-    context = TalesForge.Game.Context.build_intent_context(GameSessions.get_session!(session_id))
+    context = TalesForge.Turn.Context.build_intent_context(Sessions.get_session!(session_id))
     target_id = Keyword.get(opts, :target, "innkeep")
 
     target =
@@ -632,8 +632,8 @@ defmodule TalesForge.Turn.Trade.TradeOffersTest do
 
     flush()
     before = snapshot(session_id)
-    assert {:ok, %{status: :processing}} = GameSessions.submit_message(session_id, text)
-    {:ok, _} = GameSessions.ensure_scene(session_id)
+    assert {:ok, %{status: :processing}} = Sessions.submit_message(session_id, text)
+    {:ok, _} = Sessions.ensure_scene(session_id)
     now = snapshot(session_id)
     assert_conserved(before, now)
     {before, now}
@@ -672,7 +672,7 @@ defmodule TalesForge.Turn.Trade.TradeOffersTest do
     end
   end
 
-  defp open_offer(session_id), do: GameSessions.get_session!(session_id).world_state["open_offer"]
+  defp open_offer(session_id), do: Sessions.get_session!(session_id).world_state["open_offer"]
 
   # Buys the item one serving at a time, as a player would, until Brenna has
   # none: `Goods.remove_item/3` then drops it from her stock.

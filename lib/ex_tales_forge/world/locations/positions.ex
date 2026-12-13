@@ -57,7 +57,7 @@ end
 defmodule TalesForge.World.Locations.Positions.Json do
   @moduledoc """
   The JSON form of `world_state["positions"]` (`TalesForge.World.Locations.Positions`),
-  used only at the world_state boundary (`TalesForge.Schemas.WorldState`
+  used only at the world_state boundary (`TalesForge.Turn.Schemas.WorldState`
   load and dump). Inside the app a position is always a `%Position{}`; a
   stored position with a missing or bad field fails loudly here.
   """

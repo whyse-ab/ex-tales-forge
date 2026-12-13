@@ -1,9 +1,9 @@
 defmodule TalesForge.World.Locations.MoveTurnsTest do
   @moduledoc """
-  Moves through the real turn path (`TalesForge.Game.TurnProcessor.run/3`)
+  Moves through the real turn path (`TalesForge.Turn.Processor.run/3`)
   with TURN_APPLY_OUTCOMES on: the intent is Jev's reading
   through `TalesForge.AI.Jev.Intent.decide/1` (band, clarify step and validation
-  against the session's intent context), as in `TalesForge.GameSessions`.
+  against the session's intent context), as in `TalesForge.Turn.Sessions`.
   Playtest sessions 9747d773 and 39fcbc9d (2026-10-21).
   """
 
@@ -15,18 +15,20 @@ defmodule TalesForge.World.Locations.MoveTurnsTest do
   alias TalesForge.AI.Jev.Intent
   alias TalesForge.AI.Jev.Read
   alias TalesForge.AI.Jev.Reading
-  alias TalesForge.Game.Context
-  alias TalesForge.Game.{SceneProcessor, TurnProcessor}
-  alias TalesForge.Game.Schemas.PlayerAction
-  alias TalesForge.GameSessions
-  alias TalesForge.Schemas.{GameSession, SessionEvent}
+  alias TalesForge.Turn.Context
+  alias TalesForge.Turn.Processor.Scene, as: SceneProcessor
+  alias TalesForge.Turn.Processor
+  alias TalesForge.Turn.Structs.PlayerAction
+  alias TalesForge.Turn.Sessions
+  alias TalesForge.Turn.Schemas.GameSession
+  alias TalesForge.Turn.Schemas.SessionEvent
   alias TalesForge.World.Locations.{Grid, Pack, Position, Positions}
   alias TalesForge.World.Schemas.Scene
 
   doctest TalesForge.World.Locations.Destination
   doctest TalesForge.World.Locations.NoMove
   doctest TalesForge.World.Locations.Named
-  doctest TalesForge.Game.Turn.NarratedArrival
+  doctest TalesForge.Turn.NarratedArrival
 
   setup do
     System.put_env("TURN_APPLY_OUTCOMES", "on")
@@ -38,7 +40,7 @@ defmodule TalesForge.World.Locations.MoveTurnsTest do
     end)
 
     stub_llm(fn _kind, _user -> :default end)
-    {:ok, session} = GameSessions.create_session(%{name: "Moves", adventure_id: "tin_valley"})
+    {:ok, session} = Sessions.create_session(%{name: "Moves", adventure_id: "tin_valley"})
     %{id: session.id, pc: session.world_state["character"]["id"]}
   end
 
@@ -116,9 +118,9 @@ defmodule TalesForge.World.Locations.MoveTurnsTest do
   defp play(id, {text, type, target}), do: play(id, {text, type, target}, %{})
 
   # Jev's reading of `text` (action `type`, target the candidate `target`),
-  # decided as in `TalesForge.GameSessions`, then played.
+  # decided as in `TalesForge.Turn.Sessions`, then played.
   defp play(id, {text, type, target}, recorded) do
-    session = GameSessions.get_session!(id)
+    session = Sessions.get_session!(id)
     context = Context.build_intent_context(session)
     candidates = Reading.candidates(context)
     cand = Enum.find(candidates, &(&1.id == target))
@@ -144,14 +146,14 @@ defmodule TalesForge.World.Locations.MoveTurnsTest do
         latency_ms: 1
       })
 
-    assert {:ok, _payload} = TurnProcessor.run(id, {text, PlayerAction.encode(action)})
+    assert {:ok, _payload} = Processor.run(id, {text, PlayerAction.encode(action)})
     band
   end
 
   test "I go to the bar (39fcbc9d turn 2): the words name the bar desk, the PC walks there",
        %{id: id, pc: pc} do
     # The bar is offered once, as the spot (no "bar counter" fixture beside it).
-    context = Context.build_intent_context(GameSessions.get_session!(id))
+    context = Context.build_intent_context(Sessions.get_session!(id))
     refute Enum.any?(Reading.candidates(context), &(&1.kind == :fixture and &1.id =~ "bar"))
 
     assert play(id, {"I go to the bar.", :move, "bar desk"}, @t2) == :act

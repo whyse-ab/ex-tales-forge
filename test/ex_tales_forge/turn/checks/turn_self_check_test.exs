@@ -12,15 +12,17 @@ defmodule TalesForge.Turn.Checks.TurnSelfCheckTest do
 
   alias TalesForge.AI.Jev, as: AIJev
   alias TalesForge.AI.Jev.Reading
-  alias TalesForge.Game.Schemas.{GMStructuredResponse, PlayerAction, SingleAction}
-  alias TalesForge.Game.Turn
-  alias TalesForge.Game.Turn.Adapters
-  alias TalesForge.Game.TurnProcessor
-  alias TalesForge.GameSessions
   alias TalesForge.Ops.Eval
+  alias TalesForge.Turn.Adapters
   alias TalesForge.Turn.Checks.SelfCheck
   alias TalesForge.Turn.Checks.SelfCheck.Step, as: TurnSelfCheck
   alias TalesForge.Turn.Checks.StateFacts
+  alias TalesForge.Turn.Processor
+  alias TalesForge.Turn.Run
+  alias TalesForge.Turn.Sessions
+  alias TalesForge.Turn.Structs.GMStructuredResponse
+  alias TalesForge.Turn.Structs.PlayerAction
+  alias TalesForge.Turn.Structs.SingleAction
 
   @h_qa13 "What did I order earlier and what does my pack contain?"
   @h_qa16 "I check: how many coins do I have exactly, and did I just sell anything?"
@@ -125,9 +127,9 @@ defmodule TalesForge.Turn.Checks.TurnSelfCheckTest do
   describe "a speak to an NPC the text does not name (crossroads_ledger)" do
     setup do
       {:ok, session} =
-        GameSessions.create_session(%{name: "Unaddressed", adventure_id: "crossroads_ledger"})
+        Sessions.create_session(%{name: "Unaddressed", adventure_id: "crossroads_ledger"})
 
-      {:ok, session: GameSessions.get_session!(session.id)}
+      {:ok, session: Sessions.get_session!(session.id)}
     end
 
     test "h-qa19 and h-qa23, read as a speak to Marta: the narrator states the coins, no time",
@@ -205,8 +207,8 @@ defmodule TalesForge.Turn.Checks.TurnSelfCheckTest do
 
   describe "a whole turn" do
     setup do
-      {:ok, session} = GameSessions.create_session(%{name: "Self", adventure_id: "tin_valley"})
-      {:ok, session: GameSessions.get_session!(session.id)}
+      {:ok, session} = Sessions.create_session(%{name: "Self", adventure_id: "tin_valley"})
+      {:ok, session: Sessions.get_session!(session.id)}
     end
 
     test "h-qa13 (text fallback): the narrator lists the pack, no action, no time",
@@ -264,11 +266,11 @@ defmodule TalesForge.Turn.Checks.TurnSelfCheckTest do
     end
 
     test "flag off: no self-check line, and the turn plays as before", %{session: session} do
-      {:ok, other} = GameSessions.create_session(%{name: "Off", adventure_id: "tin_valley"})
+      {:ok, other} = Sessions.create_session(%{name: "Off", adventure_id: "tin_valley"})
       {prompt, ticks, _world} = play(session, @h_qa13, action("other"), %{})
 
       {on_prompt, on_ticks, _} =
-        play(GameSessions.get_session!(other.id), "I look around.", action("other"), on())
+        play(Sessions.get_session!(other.id), "I look around.", action("other"), on())
 
       refute prompt =~ "Narrator, not an NPC"
       refute prompt =~ ~s("self_check")
@@ -312,7 +314,7 @@ defmodule TalesForge.Turn.Checks.TurnSelfCheckTest do
   defp target(%PlayerAction{action: %SingleAction{target: target}}), do: target
 
   defp turn(text, action),
-    do: %Turn{raw_action: text, intent: action, flags: on()}
+    do: %Run{raw_action: text, intent: action, flags: on()}
 
   defp action(type, params \\ %{}, target \\ nil),
     do: %{"action_type" => type, "target" => target, "parameters" => params}
@@ -334,14 +336,14 @@ defmodule TalesForge.Turn.Checks.TurnSelfCheckTest do
     read = %{"overall_intent" => text, "action" => action}
 
     assert {:ok, _payload} =
-             TurnProcessor.run(session.id, {text, read},
+             Processor.run(session.id, {text, read},
                adapters: adapters,
                flags: flags,
                role: :playtest
              )
 
     assert_received {:gm_prompt, prompt}
-    world = GameSessions.get_session!(session.id).world_state
+    world = Sessions.get_session!(session.id).world_state
     {prompt, world["world_tick"] - session.world_state["world_tick"], world}
   end
 end

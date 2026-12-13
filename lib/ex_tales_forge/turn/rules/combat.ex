@@ -760,7 +760,7 @@ defmodule TalesForge.Turn.Rules.Combat do
   # came out in the prose).
   defp body_place(world, id) when is_binary(id) do
     TalesForge.World.Crossroads.runtime_location(world, id)["name"] ||
-      TalesForge.Game.Context.place_name(id)
+      TalesForge.Turn.Context.place_name(id)
   end
 
   defp body_place(_world, _id), do: "the place of the fight"

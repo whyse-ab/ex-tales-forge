@@ -3,11 +3,12 @@ defmodule TalesForge.AI.Jev.PartsTest do
   use ExUnit.Case, async: true
 
   alias TalesForge.AI.Jev.Reading
-  alias TalesForge.Game.Schemas.{PlayerAction, SingleAction}
   alias TalesForge.Ops.Eval.{Calibration, Readers}
   alias TalesForge.Ops.Playtest.RunMeta
   alias TalesForge.Turn.Intent.Calibration, as: IntentCalibration
   alias TalesForge.Turn.Intent.PlayerQuote
+  alias TalesForge.Turn.Structs.PlayerAction
+  alias TalesForge.Turn.Structs.SingleAction
 
   doctest PlayerQuote
   doctest IntentCalibration

@@ -6,11 +6,11 @@ defmodule TalesForge.Characters.Memory.RelationshipsTest do
   alias TalesForge.Characters.Memory
   alias TalesForge.Characters.Memory.Relationships
   alias TalesForge.Characters.{Rows, Store}
-  alias TalesForge.GameSessions
+  alias TalesForge.Turn.Sessions
   alias TalesForge.Repo
 
   setup do
-    {:ok, session} = GameSessions.create_session(%{name: "Facts", adventure_id: "tin_valley"})
+    {:ok, session} = Sessions.create_session(%{name: "Facts", adventure_id: "tin_valley"})
     %{session: session}
   end
 

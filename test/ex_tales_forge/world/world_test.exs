@@ -16,12 +16,14 @@ defmodule TalesForge.WorldTest do
   alias TalesForge.AI.Prompt.Assemble
   alias TalesForge.AI.Prompt.Files
   alias TalesForge.Config
-  alias TalesForge.Game.{Context, TurnProcessor}
-  alias TalesForge.Game.Schemas.{MechanicalResolution, PlayerAction}
-  alias TalesForge.GameSessions
   alias TalesForge.Schemas.AICall
-  alias TalesForge.Schemas.SessionEvent
+  alias TalesForge.Turn.Context
   alias TalesForge.Turn.Intent
+  alias TalesForge.Turn.Processor
+  alias TalesForge.Turn.Schemas.SessionEvent
+  alias TalesForge.Turn.Sessions
+  alias TalesForge.Turn.Structs.MechanicalResolution
+  alias TalesForge.Turn.Structs.PlayerAction
   alias TalesForge.World
   alias TalesForge.World.{Agent, Extract, Prices}
 
@@ -32,7 +34,7 @@ defmodule TalesForge.WorldTest do
       System.put_env("LLM_PROVIDER", "mock")
     end)
 
-    {:ok, session} = GameSessions.create_session(%{name: "World", adventure_id: "tin_valley"})
+    {:ok, session} = Sessions.create_session(%{name: "World", adventure_id: "tin_valley"})
     %{session: session}
   end
 
@@ -328,7 +330,7 @@ defmodule TalesForge.WorldTest do
     text = "Is the back room free tonight?"
     {action, _} = action(Context.build_gm_context(session), text)
 
-    assert {:ok, _} = TurnProcessor.run(session.id, {text, PlayerAction.encode(action)})
+    assert {:ok, _} = Processor.run(session.id, {text, PlayerAction.encode(action)})
 
     session_id = session.id
     assert_receive {:llm, ^session_id, body}
@@ -375,6 +377,6 @@ defmodule TalesForge.WorldTest do
       |> Intent.heuristic_intent(context.intent_context)
       |> Intent.validate_player_action(context.intent_context)
 
-    {action, TalesForge.Game.ActionHandler.resolve(action)}
+    {action, TalesForge.Turn.ActionHandler.resolve(action)}
   end
 end

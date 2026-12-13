@@ -37,9 +37,9 @@ defmodule TalesForge.Characters.Reactions do
   alias TalesForge.AI.Calls
   alias TalesForge.Characters.Cast
   alias TalesForge.Config
-  alias TalesForge.Intention
   alias TalesForge.Repo
-  alias TalesForge.Schemas.Turn
+  alias TalesForge.Turn.Intention
+  alias TalesForge.Turn.Schemas.Turn
   alias TalesForge.World.Schemas.Scene
 
   defmodule Moment do

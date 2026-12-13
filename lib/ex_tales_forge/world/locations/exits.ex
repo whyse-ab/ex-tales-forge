@@ -10,8 +10,8 @@ defmodule TalesForge.World.Locations.Exits do
   room (`TalesForge.World.Locations.Walk`).
   """
 
-  alias TalesForge.Game.Schemas.SingleAction
   alias TalesForge.Turn.Rules.Movement
+  alias TalesForge.Turn.Structs.SingleAction
   alias TalesForge.World.Locations.NoMove
 
   @out ~r/\b(?:out|outside|flee|flees|fleeing|escape|escapes|leave|leaves|leaving|exit|exits|through (?:the |a )?(?:\w+ )?door)\b/iu
@@ -20,7 +20,7 @@ defmodule TalesForge.World.Locations.Exits do
   A move whose target names no place, in a room with a grid: a move to the
   way out when its words (the target and the player's `"overall_intent"`)
   ask for one, else no move, with the target kept in `"walk_to"` for the
-  walk inside the room (`TalesForge.Game.Turn.Walk`).
+  walk inside the room (`TalesForge.Turn.Walk`).
   """
   @spec no_place(SingleAction.t(), map()) :: SingleAction.t()
   def no_place(%SingleAction{} = action, context) do
@@ -78,19 +78,19 @@ defmodule TalesForge.World.Locations.NoMove do
   travels only to a place the world has and that has a route from where it
   is, and walks only to a spot in its room. A refused move becomes `:other`
   with `parameters["no_move"]`, so nothing happens and the turn costs no
-  game time (the action handler, TalesForge.Game.ActionHandler); the GM gets the note
-  (`TalesForge.Game.Turn.NoPlace`, `TalesForge.Game.Turn.Walk`). Pure.
+  game time (the action handler, TalesForge.Turn.ActionHandler); the GM gets the note
+  (`TalesForge.Turn.NoPlace`, `TalesForge.Turn.Walk`). Pure.
   """
 
-  alias TalesForge.Game.Schemas.SingleAction
   alias TalesForge.Turn.Rules.Movement
+  alias TalesForge.Turn.Structs.SingleAction
   alias TalesForge.World.Locations.Target
 
   @doc """
   No move to a place: a move that named a target carries it in
   `parameters["no_place"]` (a place's name for a place id).
 
-      iex> alias TalesForge.Game.Schemas.SingleAction
+      iex> alias TalesForge.Turn.Structs.SingleAction
       iex> move = %SingleAction{action_type: :move, target: "castle", parameters: %{}}
       iex> TalesForge.World.Locations.NoMove.place(move, %{}).parameters
       %{"no_move" => true, "no_place" => "castle"}

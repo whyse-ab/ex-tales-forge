@@ -6,9 +6,12 @@ defmodule TalesForge.Ops.Playtest.RunnerTest do
   import TalesForge.PlaytestHelpers
 
   alias TalesForge.AI.GMReasoning
-  alias TalesForge.GameSessions
+  alias TalesForge.Turn.Sessions
   alias TalesForge.Ops.Playtest.Runner
-  alias TalesForge.Schemas.{AICall, GameSession, SessionEvent, Turn}
+  alias TalesForge.Schemas.AICall
+  alias TalesForge.Turn.Schemas.GameSession
+  alias TalesForge.Turn.Schemas.SessionEvent
+  alias TalesForge.Turn.Schemas.Turn
   alias TalesForge.World.Schemas.Scene
 
   setup do
@@ -192,7 +195,7 @@ defmodule TalesForge.Ops.Playtest.RunnerTest do
     {:ok, run_id} = Runner.start("lotta", "tin_valley", turn_limit: 1)
     assert {:ok, %{status: "finished"} = run} = await(run_id)
 
-    character = GameSessions.get_session!(run.game_session_id).world_state["character"]
+    character = Sessions.get_session!(run.game_session_id).world_state["character"]
     assert %{"name" => "Hilde Stonebrook", "race" => "dwarf", "class" => "herbalist"} = character
     assert character["stats"]["WIS"] == 15
 
@@ -218,7 +221,7 @@ defmodule TalesForge.Ops.Playtest.RunnerTest do
     assert {:ok, %{status: "finished"} = run} = await(run_id)
 
     assert %{"name" => "Elara Voss"} =
-             GameSessions.get_session!(run.game_session_id).world_state["character"]
+             Sessions.get_session!(run.game_session_id).world_state["character"]
 
     assert_received {:persona_system, system}
     refute system =~ "You created this character"
@@ -355,7 +358,7 @@ defmodule TalesForge.Ops.Playtest.RunnerTest do
     # completion made the persona move again with turn 2 still running, so
     # turn 2 was narrated twice (one copy failed on the unique turn number).
     setup do
-      {:ok, session} = GameSessions.create_session(%{name: "Stale", adventure_id: "tin_valley"})
+      {:ok, session} = Sessions.create_session(%{name: "Stale", adventure_id: "tin_valley"})
       insert_turn(session.id, 1)
       %{state: %{run: %{game_session_id: session.id}, timeout_ms: 200}, session: session}
     end

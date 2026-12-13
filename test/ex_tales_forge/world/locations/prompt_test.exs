@@ -2,9 +2,15 @@ defmodule TalesForge.World.Locations.PromptTest do
   use TalesForge.DataCase, async: false
 
   alias TalesForge.AI.Prompt.Sections.Surroundings
-  alias TalesForge.Game.Turn
-  alias TalesForge.GameSessions
+  alias TalesForge.Turn.Adapters
   alias TalesForge.Turn.Checks.PremiseCheck
+  alias TalesForge.Turn.Gm
+  alias TalesForge.Turn.Mechanics
+  alias TalesForge.Turn.Place
+  alias TalesForge.Turn.Prompt
+  alias TalesForge.Turn.Reactions
+  alias TalesForge.Turn.Run
+  alias TalesForge.Turn.Sessions
   alias TalesForge.World.Locations
   alias TalesForge.World.Locations.Position
   alias TalesForge.World.Locations.Positions
@@ -47,7 +53,7 @@ defmodule TalesForge.World.Locations.PromptTest do
   end
 
   test "the GM prompt of a Tin Valley turn has the view" do
-    {:ok, session} = GameSessions.create_session(%{name: "Grid", adventure_id: "tin_valley"})
+    {:ok, session} = Sessions.create_session(%{name: "Grid", adventure_id: "tin_valley"})
     prompt = gm_prompt(session)
     assert prompt =~ "## Around the character (from the map)"
     assert prompt =~ "open hearth 6 m"
@@ -56,7 +62,7 @@ defmodule TalesForge.World.Locations.PromptTest do
   # The map is the server's. The GM gets the words of the view, never the
   # grid itself: not a row of any grid file, not a stored position.
   test "the GM prompt never carries the grid" do
-    {:ok, session} = GameSessions.create_session(%{name: "Grid", adventure_id: "tin_valley"})
+    {:ok, session} = Sessions.create_session(%{name: "Grid", adventure_id: "tin_valley"})
     prompt = gm_prompt(session)
 
     rows =
@@ -78,27 +84,27 @@ defmodule TalesForge.World.Locations.PromptTest do
   defp gm_prompt(session) do
     me = self()
 
-    adapters = %Turn.Adapters{
+    adapters = %Adapters{
       gm: fn %TalesForge.AI.LLM.GmTurn{messages: messages} ->
         send(me, {:gm, Enum.map_join(messages, "\n", & &1.content)})
-        {:ok, %TalesForge.Game.Schemas.GMStructuredResponse{narrative: "The fire crackles."}}
+        {:ok, %TalesForge.Turn.Structs.GMStructuredResponse{narrative: "The fire crackles."}}
       end,
       stream: fn _id, _chunk -> :ok end
     }
 
-    action = %TalesForge.Game.Schemas.PlayerAction{
+    action = %TalesForge.Turn.Structs.PlayerAction{
       overall_intent: "look around",
-      action: %TalesForge.Game.Schemas.SingleAction{action_type: :observe, target: nil}
+      action: %TalesForge.Turn.Structs.SingleAction{action_type: :observe, target: nil}
     }
 
     {session, 1}
-    |> Turn.new({"look around", action}, role: :playtest, adapters: adapters)
+    |> Run.new({"look around", action}, role: :playtest, adapters: adapters)
     |> PremiseCheck.Step.check()
-    |> Turn.Mechanics.apply()
-    |> Turn.Reactions.react()
-    |> Turn.Place.settle()
-    |> Turn.Prompt.build()
-    |> Turn.Gm.narrate()
+    |> Mechanics.apply()
+    |> Reactions.react()
+    |> Place.settle()
+    |> Prompt.build()
+    |> Gm.narrate()
 
     assert_received {:gm, text}
     text

@@ -8,20 +8,22 @@ defmodule TalesForge.Characters.StoreSyncTest do
 
   alias TalesForge.Characters.Memory.Relationships
   alias TalesForge.Characters.{Roster, Store}
-  alias TalesForge.Game.{ActionHandler, TurnProcessor}
-  alias TalesForge.Game.Schemas.MechanicalResolution
-  alias TalesForge.Game.Turn.Board
-  alias TalesForge.GameSessions
   alias TalesForge.Repo
-  alias TalesForge.Schemas.{GameSession, PlaytestRun}
+  alias TalesForge.Schemas.PlaytestRun
+  alias TalesForge.Turn.ActionHandler
+  alias TalesForge.Turn.Board
   alias TalesForge.Turn.Intent
+  alias TalesForge.Turn.Processor
+  alias TalesForge.Turn.Schemas.GameSession
+  alias TalesForge.Turn.Sessions
+  alias TalesForge.Turn.Structs.MechanicalResolution
 
   setup do
-    {:ok, session} = GameSessions.create_session(%{name: "Sync", adventure_id: "tin_valley"})
+    {:ok, session} = Sessions.create_session(%{name: "Sync", adventure_id: "tin_valley"})
     %{session: session}
   end
 
-  defp reload(id), do: GameSessions.get_session!(id)
+  defp reload(id), do: Sessions.get_session!(id)
 
   defp wait_turn(session, rolls) do
     {bundle, _} =
@@ -30,7 +32,7 @@ defmodule TalesForge.Characters.StoreSyncTest do
     action = Intent.validate_player_action(bundle, %{})
 
     {:ok, _} =
-      TurnProcessor.simulate!(
+      Processor.simulate!(
         %Board{
           session: session,
           player_action: action,

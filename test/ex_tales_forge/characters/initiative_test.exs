@@ -1,7 +1,7 @@
 defmodule TalesForge.Characters.InitiativeTest do
   # Refactor 10e: what a turn means for the present NPCs comes in as
   # Intentions (TalesForge.Characters.Signals.intentions/1) that the turn applies
-  # (TalesForge.Game.Turn.Intentions.apply_all/2). Before 10e these were
+  # (TalesForge.Turn.Intentions.apply_all/2). Before 10e these were
   # Jido signals to the NPC agents.
   use TalesForge.DataCase, async: false
   alias TalesForge.Characters.Rows
@@ -9,10 +9,10 @@ defmodule TalesForge.Characters.InitiativeTest do
   alias TalesForge.Characters.{Agency, Initiative, Roster, Signals}
   alias TalesForge.Characters.Cast.FirstMeeting
   alias TalesForge.Characters.Memory
-  alias TalesForge.Game.Turn.Intentions
-  alias TalesForge.GameSessions
-  alias TalesForge.Intention
-  alias TalesForge.PubSub.GameSession, as: SessionPubSub
+  alias TalesForge.Turn.Intentions
+  alias TalesForge.Turn.Sessions
+  alias TalesForge.Turn.Intention
+  alias TalesForge.Turn.Sessions.PubSub, as: SessionPubSub
 
   # A finished turn of `session` in which `delta` ticks passed.
   defp turn(session, handler, raw_action, delta \\ 0) do
@@ -63,7 +63,7 @@ defmodule TalesForge.Characters.InitiativeTest do
   defp freeform, do: %{handler: "freeform", target: nil, skill: nil, notes: "test"}
 
   test "a turn gives each present NPC a wait and a speak-up, then warms the one spoken to" do
-    {:ok, session} = GameSessions.create_session(%{name: "NPC Intentions"})
+    {:ok, session} = Sessions.create_session(%{name: "NPC Intentions"})
     tick = Map.get(session.world_state, "world_tick")
     present = session.world_state["present_npcs"]
     assert "marta_kellen" in present
@@ -81,7 +81,7 @@ defmodule TalesForge.Characters.InitiativeTest do
   # Issue #840, decision 0009: NPC memories are short facts from engine
   # events, not copies of what the player said.
   test "speaking to an NPC warms it and keeps no copy of the words" do
-    {:ok, session} = GameSessions.create_session(%{name: "NPC Speak Only"})
+    {:ok, session} = Sessions.create_session(%{name: "NPC Speak Only"})
     words = "Marta, tell me about the ledger"
 
     assert [] = play(session, turn(session, speak("marta_kellen"), words))
@@ -91,7 +91,7 @@ defmodule TalesForge.Characters.InitiativeTest do
   end
 
   test "freeform words leave no memory in the present NPCs" do
-    {:ok, session} = GameSessions.create_session(%{name: "NPC Overhear"})
+    {:ok, session} = Sessions.create_session(%{name: "NPC Overhear"})
     words = "I study the chalk marks on the slate"
 
     play(session, turn(session, freeform(), words))
@@ -100,7 +100,7 @@ defmodule TalesForge.Characters.InitiativeTest do
   end
 
   test "the NPC sections of the GM prompt leave out the runtime memories" do
-    {:ok, session} = GameSessions.create_session(%{name: "NPC Old Copies"})
+    {:ok, session} = Sessions.create_session(%{name: "NPC Old Copies"})
     marta = Rows.get(session.id, "marta_kellen")
 
     old = [
@@ -119,20 +119,20 @@ defmodule TalesForge.Characters.InitiativeTest do
   end
 
   test "an NPC that is not present hears nothing" do
-    {:ok, session} = GameSessions.create_session(%{name: "NPC Absent"})
+    {:ok, session} = Sessions.create_session(%{name: "NPC Absent"})
 
     intentions = Signals.intentions(turn(session, speak("ghost"), "hello?"))
     refute Enum.any?(intentions, &(&1.character_id == "ghost"))
   end
 
   test "a concern escalates after four ticks of waiting, and 288 ticks at once" do
-    {:ok, session} = GameSessions.create_session(%{name: "NPC Time"})
+    {:ok, session} = Sessions.create_session(%{name: "NPC Time"})
     for _ <- 1..4, do: play(session, turn(session, freeform(), "", 1))
 
     concern = Rows.get(session.id, "marta_kellen").runtime_state["current_concern"]
     assert concern["priority"] >= 9
 
-    {:ok, other} = GameSessions.create_session(%{name: "NPC Wait Concern"})
+    {:ok, other} = Sessions.create_session(%{name: "NPC Wait Concern"})
     play(other, turn(other, freeform(), "", 288))
 
     assert get_in(Rows.get(other.id, "marta_kellen").runtime_state, [
@@ -143,7 +143,7 @@ defmodule TalesForge.Characters.InitiativeTest do
 
   test "three-day wait escalates pack NPC concern" do
     {:ok, session} =
-      GameSessions.create_session(%{name: "Tin Valley Wait", adventure_id: "tin_valley"})
+      Sessions.create_session(%{name: "Tin Valley Wait", adventure_id: "tin_valley"})
 
     before = Rows.get(session.id, "innkeep")
     assert get_in(before.runtime_state, ["current_concern", "focus"]) =~ "hills are restless"
@@ -158,7 +158,7 @@ defmodule TalesForge.Characters.InitiativeTest do
   end
 
   test "marta speaks up once after four ticks of worry, and the payload broadcasts" do
-    {:ok, session} = GameSessions.create_session(%{name: "NPC Initiative"})
+    {:ok, session} = Sessions.create_session(%{name: "NPC Initiative"})
     SessionPubSub.subscribe(session.id)
 
     payloads = Enum.flat_map(1..5, fn _ -> play(session, turn(session, freeform(), "", 1)) end)
@@ -178,7 +178,7 @@ defmodule TalesForge.Characters.InitiativeTest do
   # fallback was a stage direction with no speech.
   test "a pack NPC with no line written speaks up with nothing, not an empty line" do
     {:ok, session} =
-      GameSessions.create_session(%{name: "Tin Valley Speak Up", adventure_id: "tin_valley"})
+      Sessions.create_session(%{name: "Tin Valley Speak Up", adventure_id: "tin_valley"})
 
     payloads =
       Enum.flat_map([288, 1, 1, 1, 1, 1], &play(session, turn(session, freeform(), "", &1)))
@@ -190,7 +190,7 @@ defmodule TalesForge.Characters.InitiativeTest do
   end
 
   test "a turn applies its NPC Intentions in its own transaction" do
-    {:ok, session} = GameSessions.create_session(%{name: "NPC Turn"})
+    {:ok, session} = Sessions.create_session(%{name: "NPC Turn"})
 
     action = %{
       "overall_intent" => "greet Marta",
@@ -199,7 +199,7 @@ defmodule TalesForge.Characters.InitiativeTest do
       "confidence" => 0.9
     }
 
-    assert {:ok, _} = TalesForge.Game.TurnProcessor.run(session.id, {"Hello, Marta.", action})
+    assert {:ok, _} = TalesForge.Turn.Processor.run(session.id, {"Hello, Marta.", action})
 
     assert_no_copy(session, "Hello, Marta.")
     marta = Rows.get(session.id, "marta_kellen")
@@ -211,7 +211,7 @@ defmodule TalesForge.Characters.InitiativeTest do
   # time ever passed for the NPCs: concern_wait_ticks stayed 0 and no NPC
   # spoke up on its own (seen in the 10e golden of Gentry's 38-turn script).
   test "time passing in a real turn builds Marta's concern and she speaks up" do
-    {:ok, session} = GameSessions.create_session(%{name: "NPC Turn Time"})
+    {:ok, session} = Sessions.create_session(%{name: "NPC Turn Time"})
     SessionPubSub.subscribe(session.id)
 
     priority = fn ->
@@ -241,7 +241,7 @@ defmodule TalesForge.Characters.InitiativeTest do
                }
              })
 
-    assert GameSessions.get_session!(session.id).world_state["world_tick"] ==
+    assert Sessions.get_session!(session.id).world_state["world_tick"] ==
              session.world_state["world_tick"] + 4
 
     # Four ticks of worry: the concern escalates and Marta speaks up.
@@ -251,7 +251,7 @@ defmodule TalesForge.Characters.InitiativeTest do
   end
 
   test "concern priority surfaces in the session's cast" do
-    assert {:ok, session} = GameSessions.create_session(%{name: "NPC Concern UI"})
+    assert {:ok, session} = Sessions.create_session(%{name: "NPC Concern UI"})
 
     inst = Rows.get(session.id, "marta_kellen")
 

@@ -1,10 +1,11 @@
 defmodule TalesForge.Ops.Playtest.ReportsTest do
   use TalesForge.DataCase, async: true
 
-  alias TalesForge.GameSessions
+  alias TalesForge.Turn.Sessions
   alias TalesForge.Ops.Playtest.Reports
   alias TalesForge.Repo
-  alias TalesForge.Schemas.{SessionEvent, Turn}
+  alias TalesForge.Turn.Schemas.SessionEvent
+  alias TalesForge.Turn.Schemas.Turn
 
   doctest Reports
 
@@ -12,7 +13,7 @@ defmodule TalesForge.Ops.Playtest.ReportsTest do
 
   describe "turn_records/1" do
     test "lists each turn's code-layer events, placed by tick and by when they were written" do
-      {:ok, session} = GameSessions.create_session(%{name: "Report events"})
+      {:ok, session} = Sessions.create_session(%{name: "Report events"})
 
       # Turns 1 and 2 share tick 5 (turn 2 cost no game time); turn 3 is at tick 7.
       for {n, tick, at} <- [{1, 5, 0}, {2, 5, 10}, {3, 7, 20}] do
@@ -45,7 +46,7 @@ defmodule TalesForge.Ops.Playtest.ReportsTest do
     end
 
     test "a turn without events has an empty list" do
-      {:ok, session} = GameSessions.create_session(%{name: "Report no events"})
+      {:ok, session} = Sessions.create_session(%{name: "Report no events"})
       turn(session.id, 1, 0)
 
       assert [%{turn_number: 1, events: []}] = Reports.turn_records(session.id)

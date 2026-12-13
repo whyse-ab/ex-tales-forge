@@ -163,9 +163,9 @@ defmodule TalesForge.World do
   alias TalesForge.Characters
 
   alias TalesForge.Config
-  alias TalesForge.Game.Schemas.SingleAction
   alias TalesForge.Repo
-  alias TalesForge.Schemas.SessionEvent
+  alias TalesForge.Turn.Schemas.SessionEvent
+  alias TalesForge.Turn.Structs.SingleAction
   alias TalesForge.World.{Agent, AgentSpec, Budget}
   alias TalesForge.World.Crossroads, as: GameWorld
 

@@ -6,8 +6,9 @@ defmodule TalesForge.AI.Calls.TagsTest do
   alias TalesForge.AI.Calls
   alias TalesForge.AI.Calls.{Steps, Tags}
   alias TalesForge.AI.LLM
-  alias TalesForge.GameSessions
-  alias TalesForge.Schemas.{AICall, GameSession}
+  alias TalesForge.Turn.Sessions
+  alias TalesForge.Schemas.AICall
+  alias TalesForge.Turn.Schemas.GameSession
 
   setup do
     on_exit(fn ->
@@ -31,7 +32,7 @@ defmodule TalesForge.AI.Calls.TagsTest do
     end
 
     test "for_session reads the session; unknown or malformed ids give nil tags" do
-      {:ok, session} = GameSessions.create_session(%{name: "Tags", adventure_id: "tin_valley"})
+      {:ok, session} = Sessions.create_session(%{name: "Tags", adventure_id: "tin_valley"})
 
       assert Tags.for_session(session.id) == %{
                adventure_id: "tin_valley",
@@ -46,7 +47,7 @@ defmodule TalesForge.AI.Calls.TagsTest do
 
   describe "AI.Calls.record" do
     test "defaults to call_type llm and tags the row from its session" do
-      {:ok, session} = GameSessions.create_session(%{name: "Rec", adventure_id: "tin_valley"})
+      {:ok, session} = Sessions.create_session(%{name: "Rec", adventure_id: "tin_valley"})
 
       :ok =
         Calls.record(%{
@@ -146,7 +147,7 @@ defmodule TalesForge.AI.Calls.TagsTest do
 
   describe "LLM rows" do
     test "store the x-grok-conv-id they were sent with and their start time" do
-      {:ok, session} = GameSessions.create_session(%{name: "Conv", adventure_id: "tin_valley"})
+      {:ok, session} = Sessions.create_session(%{name: "Conv", adventure_id: "tin_valley"})
       System.put_env("LLM_PROVIDER", "xai")
       System.put_env("XAI_API_KEY", "test-key")
       parent = self()
@@ -203,8 +204,8 @@ defmodule TalesForge.AI.Calls.TagsTest do
     end
 
     test "submitting an action records the intent step for the coming turn" do
-      {:ok, session} = GameSessions.create_session(%{name: "Intent", adventure_id: "tin_valley"})
-      assert {:ok, _} = GameSessions.submit_message(session.id, "look around")
+      {:ok, session} = Sessions.create_session(%{name: "Intent", adventure_id: "tin_valley"})
+      assert {:ok, _} = Sessions.submit_message(session.id, "look around")
 
       assert %AICall{call_type: "function", turn_number: 1, status: "ok"} =
                row =

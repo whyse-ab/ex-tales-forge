@@ -10,8 +10,8 @@ defmodule TalesForge.Turn.Trade.Absent do
 
   @doc ~s(The reason "<name> isn't here." when `action` names a person of `session` not in `world`'s `"present_npcs"`, or nil.)
   @spec reason(
-          TalesForge.Schemas.GameSession.t(),
-          TalesForge.Game.Schemas.SingleAction.t(),
+          TalesForge.Turn.Schemas.GameSession.t(),
+          TalesForge.Turn.Structs.SingleAction.t(),
           map()
         ) :: String.t() | nil
   def reason(%{id: session_id}, action, world) do

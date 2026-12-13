@@ -15,9 +15,9 @@ defmodule TalesForgeWeb.CreationFlowTest do
   alias TalesForge.Characters.Drafts.StoredDraft
   alias TalesForge.Characters.Schemas.GameCharacter
   alias TalesForge.CreationGmStub
-  alias TalesForge.GameSessions
+  alias TalesForge.Turn.Sessions
   alias TalesForge.Repo
-  alias TalesForge.Schemas.GameSession
+  alias TalesForge.Turn.Schemas.GameSession
 
   setup %{conn: conn}, do: {:ok, conn: log_in_admin(conn)}
 
@@ -60,7 +60,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
     refute Drafts.latest("tf-tester", "tin_valley")
     assert Repo.aggregate(StoredDraft, :count) == 0
 
-    session = GameSessions.get_session!(id)
+    session = Sessions.get_session!(id)
     assert session.name == "Tin Valley · Senn"
     assert session.world_state["adventure_id"] == "tin_valley"
     sheet = session.world_state["character"]

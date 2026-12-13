@@ -4,7 +4,7 @@ defmodule TalesForge.Characters.Memory.CompressionTest do
   alias TalesForge.Characters.Memory
   alias TalesForge.Characters.Memory.Compression
   alias TalesForge.Characters.Store
-  alias TalesForge.GameSessions
+  alias TalesForge.Turn.Sessions
   alias TalesForge.Repo
   alias TalesForge.Schemas.AICall
 
@@ -23,7 +23,7 @@ defmodule TalesForge.Characters.Memory.CompressionTest do
       Application.put_env(:jev, :api_key, api_key)
     end)
 
-    {:ok, session} = GameSessions.create_session(%{name: "Comp", adventure_id: "tin_valley"})
+    {:ok, session} = Sessions.create_session(%{name: "Comp", adventure_id: "tin_valley"})
     [pc | _] = Enum.filter(Store.list_for_session(session.id), &(&1.controller != "gm"))
     %{session: session, pc: pc}
   end

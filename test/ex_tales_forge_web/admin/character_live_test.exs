@@ -4,10 +4,10 @@ defmodule TalesForgeWeb.AdminLive.CharacterLiveTest do
   import Phoenix.LiveViewTest
   alias TalesForge.Characters.Rows
 
-  alias TalesForge.GameSessions
+  alias TalesForge.Turn.Sessions
 
   setup %{conn: conn} do
-    {:ok, session} = GameSessions.create_session(%{name: "NPC Live Test"})
+    {:ok, session} = Sessions.create_session(%{name: "NPC Live Test"})
     [npc | _] = Rows.list(session.id)
 
     {:ok, conn: log_in_admin(conn), session: session, npc: npc}
@@ -71,7 +71,7 @@ defmodule TalesForgeWeb.AdminLive.CharacterLiveTest do
   end
 
   test "an NPC from another session redirects instead of crashing", %{conn: conn, npc: npc} do
-    {:ok, other} = GameSessions.create_session(%{name: "Other session"})
+    {:ok, other} = Sessions.create_session(%{name: "Other session"})
     # Make sure the other session really has no NPC with this slug.
     for n <- Rows.list(other.id), n.npc_id == npc.npc_id do
       TalesForge.Repo.delete!(n.row)

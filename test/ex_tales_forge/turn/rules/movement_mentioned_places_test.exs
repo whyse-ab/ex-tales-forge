@@ -3,17 +3,18 @@ defmodule TalesForge.Turn.Rules.MovementMentionedPlacesTest do
   Characterization of `Movement.mentioned_places/3` before round 2 PR 3.
   The turn cases play the text through the public turn path with no LLM
   calls (`Intent.heuristic_intent/2`, `Intent.validate_player_action/2`,
-  `Turn.new/3`, `PremiseCheck.Step.check/1`, `Turn.Mechanics.apply/1`) from the
+  `Run.new/3`, `PremiseCheck.Step.check/1`, `Turn.Mechanics.apply/1`) from the
   Valley Inn in tin_valley.
   """
   use TalesForge.DataCase, async: false
 
-  alias TalesForge.Game.Context
-  alias TalesForge.Game.Turn
-  alias TalesForge.GameSessions
   alias TalesForge.Turn.Checks.PremiseCheck
+  alias TalesForge.Turn.Context
   alias TalesForge.Turn.Intent
+  alias TalesForge.Turn.Mechanics
   alias TalesForge.Turn.Rules.Movement
+  alias TalesForge.Turn.Run
+  alias TalesForge.Turn.Sessions
 
   defp play(session, text) do
     context = Context.build_intent_context(session)
@@ -22,9 +23,9 @@ defmodule TalesForge.Turn.Rules.MovementMentionedPlacesTest do
 
     turn =
       {session, 1}
-      |> Turn.new({text, action}, flags: Turn.read_flags(), role: :playtest)
+      |> Run.new({text, action}, flags: Run.read_flags(), role: :playtest)
       |> PremiseCheck.Step.check()
-      |> Turn.Mechanics.apply()
+      |> Mechanics.apply()
 
     [raw | _] = extraction.actions
     {raw, turn.outcome.handler}
@@ -32,7 +33,7 @@ defmodule TalesForge.Turn.Rules.MovementMentionedPlacesTest do
 
   describe "through the turn" do
     setup do
-      {:ok, session} = GameSessions.create_session(%{name: "Places", adventure_id: "tin_valley"})
+      {:ok, session} = Sessions.create_session(%{name: "Places", adventure_id: "tin_valley"})
       %{session: session}
     end
 

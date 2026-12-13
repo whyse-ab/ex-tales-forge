@@ -14,10 +14,10 @@ defmodule TalesForgeWeb.PlayLive do
   import TalesForgeWeb.PlaySheet
 
   alias TalesForge.Characters
-  alias TalesForge.GameSessions
-  alias TalesForge.PubSub.GameSession, as: SessionPubSub
   alias TalesForge.Repo
   alias TalesForge.Tales
+  alias TalesForge.Turn.Sessions
+  alias TalesForge.Turn.Sessions.PubSub, as: SessionPubSub
   alias TalesForgeWeb.PlayLive.{BookmarkEvents, GmReveal, SceneImage}
 
   @impl true
@@ -31,11 +31,11 @@ defmodule TalesForgeWeb.PlayLive do
       |> Tales.open!(socket.assigns.viewer)
       |> Repo.preload([:turns, :scenes])
 
-    {:ok, _} = GameSessions.ensure_scene(session)
+    {:ok, _} = Sessions.ensure_scene(session)
 
-    status = GameSessions.scene_status(id)
+    status = Sessions.scene_status(id)
     marks = BookmarkEvents.init(session.id)
-    entries = session |> GameSessions.transcript() |> BookmarkEvents.mark_entries(marks.marked)
+    entries = session |> Sessions.transcript() |> BookmarkEvents.mark_entries(marks.marked)
 
     {:ok,
      socket
@@ -49,7 +49,7 @@ defmodule TalesForgeWeb.PlayLive do
        gm_reveal: GmReveal.from_config(),
        scene_loading: status.needs_scene,
        scene_image_url: SceneImage.current(session),
-       clarification: GameSessions.pending_clarification(session.world_state)
+       clarification: Sessions.pending_clarification(session.world_state)
      )
      |> stream(:entries, entries, reset: true)}
   end
@@ -266,7 +266,7 @@ defmodule TalesForgeWeb.PlayLive do
   end
 
   defp maybe_start_scene_after_travel(socket, %{needs_scene: true}, session) do
-    {:ok, _} = GameSessions.ensure_scene(session.id)
+    {:ok, _} = Sessions.ensure_scene(session.id)
     assign(socket, :scene_loading, true)
   end
 
@@ -286,7 +286,7 @@ defmodule TalesForgeWeb.PlayLive do
 
     opts = Keyword.put(opts, :founder, socket.assigns[:admin_email])
 
-    case GameSessions.submit_message(session_id, message, opts) do
+    case Sessions.submit_message(session_id, message, opts) do
       {:ok, %{status: :processing}} ->
         {:noreply, show_pending_action(socket, pending_action_text(socket, message, opts))}
 
@@ -352,7 +352,7 @@ defmodule TalesForgeWeb.PlayLive do
   defp refresh_scenes(%{id: id} = session) do
     scenes =
       id
-      |> GameSessions.get_session!()
+      |> Sessions.get_session!()
       |> Repo.preload(:scenes)
       |> Map.get(:scenes)
 

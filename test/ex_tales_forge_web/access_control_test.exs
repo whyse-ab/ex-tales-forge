@@ -11,7 +11,7 @@ defmodule TalesForgeWeb.AccessControlTest do
   import Phoenix.LiveViewTest
 
   alias Phoenix.LiveView.Socket
-  alias TalesForge.GameSessions
+  alias TalesForge.Turn.Sessions
   alias TalesForge.Repo
   alias TalesForgeWeb.AdminLive.Hooks
 
@@ -139,9 +139,9 @@ defmodule TalesForgeWeb.AccessControlTest do
 
     test "/ is the front door: 200, the pitch, no session names, nothing written" do
       {:ok, _session} =
-        GameSessions.create_session(%{name: "Secret Gate", adventure_id: "tin_valley"})
+        Sessions.create_session(%{name: "Secret Gate", adventure_id: "tin_valley"})
 
-      sessions = Repo.aggregate(TalesForge.Schemas.GameSession, :count)
+      sessions = Repo.aggregate(TalesForge.Turn.Schemas.GameSession, :count)
       jobs = Repo.aggregate(Oban.Job, :count)
 
       html = build_conn() |> get(~p"/") |> html_response(200)
@@ -164,7 +164,7 @@ defmodule TalesForgeWeb.AccessControlTest do
       # The quick start event does nothing for a visitor.
       render_hook(view, "new_session", %{"adventure" => "tin_valley"})
 
-      assert Repo.aggregate(TalesForge.Schemas.GameSession, :count) == sessions
+      assert Repo.aggregate(TalesForge.Turn.Schemas.GameSession, :count) == sessions
       assert Repo.aggregate(Oban.Job, :count) == jobs
     end
 
@@ -196,7 +196,7 @@ defmodule TalesForgeWeb.AccessControlTest do
 
     test "opening a game doesn't queue its opening scene (no AI call)" do
       Oban.Testing.with_testing_mode(:manual, fn ->
-        {:ok, session} = GameSessions.create_session(%{name: "Gate", adventure_id: "tin_valley"})
+        {:ok, session} = Sessions.create_session(%{name: "Gate", adventure_id: "tin_valley"})
         jobs_before = Repo.aggregate(Oban.Job, :count)
 
         assert build_conn() |> get(~p"/play/#{session.id}") |> redirected_to() =~

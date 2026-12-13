@@ -7,13 +7,15 @@ defmodule TalesForge.CharactersTest do
 
   alias TalesForge.Characters
   alias TalesForge.Characters.{Agency, Bookmarks, Memory, Moment, Roster, Seeding, Store}
-  alias TalesForge.GameSessions
+  alias TalesForge.Turn.Sessions
   alias TalesForge.Repo
-  alias TalesForge.Schemas.{GameSession, SessionEvent, Turn}
+  alias TalesForge.Turn.Schemas.GameSession
+  alias TalesForge.Turn.Schemas.SessionEvent
+  alias TalesForge.Turn.Schemas.Turn
   alias TalesForge.World.Fronts
 
   defp session(name) do
-    {:ok, session} = GameSessions.create_session(%{name: name, adventure_id: "tin_valley"})
+    {:ok, session} = Sessions.create_session(%{name: name, adventure_id: "tin_valley"})
     session
   end
 

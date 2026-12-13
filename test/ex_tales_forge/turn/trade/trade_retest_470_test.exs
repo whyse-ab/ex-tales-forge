@@ -2,7 +2,7 @@ defmodule TalesForge.Turn.Trade.TradeRetest470Test do
   @moduledoc """
   Gentry's QA retest of #470 (playtest session
   8a9dbde9-5971-47eb-b4a6-d0d852869014, 2026-10-18, NO-GO), replayed turn
-  by turn through `GameSessions.submit_message/3`, the play page's entry
+  by turn through `Sessions.submit_message/3`, the play page's entry
   point, with INTENT_JEV on. Jev and the GM reply what that session got
   (its `ai_calls` `turn.intent` meta and its `gm_reasoning` events).
 
@@ -15,7 +15,7 @@ defmodule TalesForge.Turn.Trade.TradeRetest470Test do
 
   alias TalesForge.AI.Jev.Reading
   alias TalesForge.Characters
-  alias TalesForge.GameSessions
+  alias TalesForge.Turn.Sessions
   alias TalesForge.Repo
   alias TalesForge.Turn.Trade.Inventory
   # {player text, Jev action, Jev target id, GM narrative (shortened)}, and
@@ -65,7 +65,7 @@ defmodule TalesForge.Turn.Trade.TradeRetest470Test do
     end)
 
     {:ok, session} =
-      GameSessions.create_session(%{
+      Sessions.create_session(%{
         name: "QaRetest470",
         adventure_id: "tin_valley"
       })
@@ -132,7 +132,7 @@ defmodule TalesForge.Turn.Trade.TradeRetest470Test do
     do: play(session_id, {text, action, target_id, narrative, []})
 
   defp play(session_id, {text, action, target_id, narrative, answers}) do
-    context = TalesForge.Game.Context.build_intent_context(GameSessions.get_session!(session_id))
+    context = TalesForge.Turn.Context.build_intent_context(Sessions.get_session!(session_id))
     candidates = Reading.candidates(context)
     target = Enum.find_value(candidates, :none, &(&1.id == target_id && &1.label))
 
@@ -163,9 +163,9 @@ defmodule TalesForge.Turn.Trade.TradeRetest470Test do
         :default
     end)
 
-    assert {:ok, %{status: :processing}} = GameSessions.submit_message(session_id, text)
+    assert {:ok, %{status: :processing}} = Sessions.submit_message(session_id, text)
     # The play page asks for the scene after a walk.
-    {:ok, _} = GameSessions.ensure_scene(session_id)
+    {:ok, _} = Sessions.ensure_scene(session_id)
   end
 
   # The player's and every NPC's coins (copper) and items, as their rows hold them.

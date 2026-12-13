@@ -140,14 +140,14 @@ defmodule TalesForge.Config do
 
   @doc """
   The outcome record of each turn goes to the per-turn GM prompt
-  (`TalesForge.Game.OutcomeRecord`): TURN_OUTCOME_IN_PROMPT=on. Default off.
+  (`TalesForge.Turn.OutcomeRecord`): TURN_OUTCOME_IN_PROMPT=on. Default off.
   The record goes to the turn as a `turn.outcome` event with no flag.
   """
   @spec turn_outcome_in_prompt?() :: boolean()
   def turn_outcome_in_prompt?, do: on?("TURN_OUTCOME_IN_PROMPT")
 
   @doc """
-  The skill sets how much the character notices (`TalesForge.Game.Notice`):
+  The skill sets how much the character notices (`TalesForge.Turn.Notice.Detail`):
   the GM prompt gets the detail level and 0-2 true details from the world
   state. SKILL_DETAIL_LEVEL=on. Default off.
   """
@@ -245,7 +245,7 @@ defmodule TalesForge.Config do
 
   @doc """
   Stage 3 applies the outcome of sleep, pay and move to the state
-  (`TalesForge.Game.TurnApply`): a payment with no amount uses the coin
+  (`TalesForge.Turn.Apply`): a payment with no amount uses the coin
   amount in the text or the service price, "pay for a room and go to sleep"
   also plays the sleep, and a move to an unknown place is rejected. It also
   turns on the room-payment rule of `TalesForge.Turn.Rules.TurnRules`:

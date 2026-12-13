@@ -1206,7 +1206,7 @@ schema "front_instances" do
   field :definition, :map, default: %{}
   field :runtime_state, :map, default: %{}
   field :lock_version, :integer, default: 1  # optional; required if PR-6 ships without tick-drop
-  belongs_to :game_session, TalesForge.Schemas.GameSession
+  belongs_to :game_session, TalesForge.Turn.Schemas.GameSession
   timestamps(type: :utc_datetime)
 end
 
@@ -1227,7 +1227,7 @@ schema "session_events" do
   field :tick, :integer
   field :location_id, :string
   field :payload, :map, default: %{}
-  belongs_to :game_session, TalesForge.Schemas.GameSession
+  belongs_to :game_session, TalesForge.Turn.Schemas.GameSession
   timestamps(type: :utc_datetime, updated_at: false)
 end
 

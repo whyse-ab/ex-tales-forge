@@ -4,7 +4,7 @@ defmodule TalesForge.World.PackTest do
   alias TalesForge.Characters.Rows
 
   alias TalesForge.Characters.Roster
-  alias TalesForge.GameSessions
+  alias TalesForge.Turn.Sessions
   alias TalesForge.Repo
   alias TalesForge.World.Crossroads
   alias TalesForge.World.Fronts
@@ -13,7 +13,7 @@ defmodule TalesForge.World.PackTest do
   alias TalesForge.World.Schemas.FrontInstance
 
   defp create_tin_valley_session do
-    GameSessions.create_session(%{name: "Tin Valley", adventure_id: "tin_valley"})
+    Sessions.create_session(%{name: "Tin Valley", adventure_id: "tin_valley"})
   end
 
   describe "Pack.load/1 tin_valley" do
@@ -243,7 +243,7 @@ defmodule TalesForge.World.PackTest do
 
   describe "create_session crossroads_ledger" do
     test "does not raise on dangling kings_road and seeds Marta and Henrik" do
-      assert {:ok, session} = GameSessions.create_session(%{})
+      assert {:ok, session} = Sessions.create_session(%{})
 
       assert session.world_state["adventure_id"] == "crossroads_ledger"
       square = session.world_state["locations"]["crossroads_square"]

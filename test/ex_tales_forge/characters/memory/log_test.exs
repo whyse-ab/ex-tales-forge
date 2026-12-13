@@ -3,9 +3,9 @@ defmodule TalesForge.Characters.Memory.LogTest do
 
   alias TalesForge.Characters
   alias TalesForge.Characters.{Memory, Moment, Store}
-  alias TalesForge.GameSessions
+  alias TalesForge.Turn.Sessions
   alias TalesForge.Repo
-  alias TalesForge.Schemas.SessionEvent
+  alias TalesForge.Turn.Schemas.SessionEvent
 
   doctest Memory.Log
 
@@ -30,7 +30,7 @@ defmodule TalesForge.Characters.Memory.LogTest do
   end
 
   test "scene end writes short-term rows once, and recall finds them by association" do
-    {:ok, session} = GameSessions.create_session(%{name: "Mem", adventure_id: "tin_valley"})
+    {:ok, session} = Sessions.create_session(%{name: "Mem", adventure_id: "tin_valley"})
     [pc | _] = Store.list_for_session(session.id) |> Enum.filter(&(&1.controller != "gm"))
 
     Repo.insert!(%SessionEvent{
@@ -60,7 +60,7 @@ defmodule TalesForge.Characters.Memory.LogTest do
   # Refactor 10e: who remembers comes from the turn's actor and the place,
   # never from who controls a character.
   test "the actor remembers what it saw wherever it went; the people there remember everything" do
-    {:ok, session} = GameSessions.create_session(%{name: "Mem actor", adventure_id: "tin_valley"})
+    {:ok, session} = Sessions.create_session(%{name: "Mem actor", adventure_id: "tin_valley"})
     chars = Store.list_for_session(session.id)
     actor = Enum.find(chars, &(&1.slug == get_in(session.world_state, ["character", "id"])))
     [here, away | _] = Enum.reject(chars, &(&1.slug == actor.slug))

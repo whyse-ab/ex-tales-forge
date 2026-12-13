@@ -6,7 +6,7 @@ defmodule TalesForgeWeb.AppComponentsTest do
 
   import Phoenix.LiveViewTest
 
-  alias TalesForge.GameSessions
+  alias TalesForge.Turn.Sessions
   alias TalesForgeWeb.AppComponents
 
   doctest TalesForgeWeb.AppComponents
@@ -150,7 +150,7 @@ defmodule TalesForgeWeb.AppComponentsTest do
       conn: conn
     } do
       {:ok, session} =
-        GameSessions.create_session(%{name: "Switch test", adventure_id: "tin_valley"})
+        Sessions.create_session(%{name: "Switch test", adventure_id: "tin_valley"})
 
       # Production would previously put a playtest href on these pages.
       Application.put_env(:ex_tales_forge, :app_name, "tales-forge")

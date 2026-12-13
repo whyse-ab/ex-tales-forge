@@ -15,7 +15,7 @@ defmodule TalesForge.AI.Jev.GmPromptGoldenTest do
 
   import TalesForge.PlaytestHelpers, only: [stub_llm: 1]
 
-  alias TalesForge.GameSessions
+  alias TalesForge.Turn.Sessions
 
   @dir Path.expand("../../../fixtures/prompts/gm_turn", __DIR__)
   @text "I ask the innkeeper about the road north"
@@ -76,10 +76,10 @@ defmodule TalesForge.AI.Jev.GmPromptGoldenTest do
 
   defp gm_prompt(adventure) do
     {:ok, session} =
-      GameSessions.create_session(%{name: "GM turn golden", adventure_id: adventure})
+      Sessions.create_session(%{name: "GM turn golden", adventure_id: adventure})
 
     :rand.seed(:exsss, {7, 11, 13})
-    assert {:ok, %{status: :processing}} = GameSessions.submit_message(session.id, @text)
+    assert {:ok, %{status: :processing}} = Sessions.submit_message(session.id, @text)
     assert_received {:gm_prompt, prompt}
     normalise(prompt, session.id)
   end

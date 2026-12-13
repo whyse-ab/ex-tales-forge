@@ -4,12 +4,14 @@ defmodule TalesForge.AI.CallsTest do
   import ExUnit.CaptureLog
 
   alias TalesForge.AI.Calls
-  alias TalesForge.Game.{Context, TurnProcessor}
-  alias TalesForge.Game.Schemas.PlayerAction
-  alias TalesForge.GameSessions
-  alias TalesForge.PubSub.GameSession, as: SessionPubSub
-  alias TalesForge.Schemas.{AICall, Turn}
+  alias TalesForge.Schemas.AICall
+  alias TalesForge.Turn.Context
   alias TalesForge.Turn.Intent
+  alias TalesForge.Turn.Processor
+  alias TalesForge.Turn.Schemas.Turn
+  alias TalesForge.Turn.Sessions
+  alias TalesForge.Turn.Sessions.PubSub, as: SessionPubSub
+  alias TalesForge.Turn.Structs.PlayerAction
   alias TalesForge.Workers.ProcessTurn
 
   # Shape of an xAI /v1/chat/completions response (docs.x.ai chat-completions reference).
@@ -128,8 +130,8 @@ defmodule TalesForge.AI.CallsTest do
   end
 
   test "totals sum cost per session and since a time" do
-    {:ok, session} = GameSessions.create_session(%{name: "Cost Totals"})
-    {:ok, other} = GameSessions.create_session(%{name: "Other Totals"})
+    {:ok, session} = Sessions.create_session(%{name: "Cost Totals"})
+    {:ok, other} = Sessions.create_session(%{name: "Other Totals"})
 
     for {session_id, ticks} <- [
           {session.id, 10_000_000},
@@ -151,7 +153,7 @@ defmodule TalesForge.AI.CallsTest do
     Req.Test.stub(TalesForge.AI.LLM, &Req.Test.json(&1, @xai_body))
 
     assert {:ok, %{turn_count: 1}} =
-             TurnProcessor.run(session.id, {"look around the tavern", player_action})
+             Processor.run(session.id, {"look around the tavern", player_action})
 
     assert [call] = Repo.all(from c in AICall, where: c.call_type == "llm")
     assert call.game_session_id == session.id
@@ -190,7 +192,7 @@ defmodule TalesForge.AI.CallsTest do
 
     capture_log(fn ->
       assert {:error, _} =
-               TurnProcessor.run(session.id, {"look around the tavern", player_action})
+               Processor.run(session.id, {"look around the tavern", player_action})
     end)
 
     steps =
@@ -217,7 +219,7 @@ defmodule TalesForge.AI.CallsTest do
     log =
       capture_log(fn ->
         assert {:ok, %{turn_count: 1}} =
-                 TurnProcessor.run(session.id, {"look around the tavern", player_action})
+                 Processor.run(session.id, {"look around the tavern", player_action})
       end)
 
     assert log =~ "ai_call not recorded"
@@ -227,7 +229,7 @@ defmodule TalesForge.AI.CallsTest do
 
   describe "spend caps" do
     test "are off when unset" do
-      {:ok, session} = GameSessions.create_session(%{name: "Uncapped"})
+      {:ok, session} = Sessions.create_session(%{name: "Uncapped"})
       :ok = Calls.record(call_attrs(session.id, %{cost_ticks: 10_000_000_000}))
 
       assert Calls.check_spend_caps(session.id) == :ok
@@ -247,7 +249,7 @@ defmodule TalesForge.AI.CallsTest do
     end
 
     test "day cap blocks every call, with or without a session" do
-      {:ok, session} = GameSessions.create_session(%{name: "Day Cap"})
+      {:ok, session} = Sessions.create_session(%{name: "Day Cap"})
       :ok = Calls.record(call_attrs(nil, %{cost_ticks: 10_000_000}))
       put_caps(day_micro_usd: 1000)
 
@@ -277,7 +279,7 @@ defmodule TalesForge.AI.CallsTest do
     end
 
     test "persona calls have a per-run cap that defaults to 0.50 USD" do
-      {:ok, session} = GameSessions.create_session(%{name: "Persona Cap"})
+      {:ok, session} = Sessions.create_session(%{name: "Persona Cap"})
 
       :ok =
         Calls.record(%{
@@ -328,7 +330,7 @@ defmodule TalesForge.AI.CallsTest do
       log =
         capture_log(fn ->
           assert {:error, {:spend_cap, :session}} =
-                   TurnProcessor.run(session.id, {"look around the tavern", player_action})
+                   Processor.run(session.id, {"look around the tavern", player_action})
         end)
 
       refute_received :llm_request
@@ -381,7 +383,7 @@ defmodule TalesForge.AI.CallsTest do
   end
 
   defp player_session(attrs) do
-    GameSessions.create_session(Map.put_new(attrs, :owner, Ecto.UUID.generate()))
+    Sessions.create_session(Map.put_new(attrs, :owner, Ecto.UUID.generate()))
   end
 
   defp put_caps(caps), do: Application.put_env(:ex_tales_forge, :ai_spend_caps, caps)

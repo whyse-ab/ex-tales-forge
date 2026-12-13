@@ -52,7 +52,7 @@ defmodule TalesForge.Schemas.AICall do
     field :narration_variant, :string
     field :draft_id, :binary_id
 
-    belongs_to :game_session, TalesForge.Schemas.GameSession
+    belongs_to :game_session, TalesForge.Turn.Schemas.GameSession
 
     timestamps(type: :utc_datetime, updated_at: false)
   end

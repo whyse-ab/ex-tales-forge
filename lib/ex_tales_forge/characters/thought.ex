@@ -32,7 +32,8 @@ defmodule TalesForge.Characters.Thought do
   alias TalesForge.Characters.{Memory, Moment, Store}
   alias TalesForge.Characters.Memory
   alias TalesForge.Repo
-  alias TalesForge.Schemas.{SessionEvent, Turn}
+  alias TalesForge.Turn.Schemas.SessionEvent
+  alias TalesForge.Turn.Schemas.Turn
 
   @max_chars 220
   @rows 5

@@ -48,7 +48,7 @@ defmodule TalesForge.Turn.Checks.StateFacts.Pack do
   The coins and pack facts on `TalesForge.Turn.Checks.StateFacts`.
   """
 
-  alias TalesForge.Game.PlayPanel
+  alias TalesForge.Turn.PlayPanel
 
   @doc "One fact as text: the coins (`0g 1s 2c`) or the pack (`rope, torch (3)` or `empty`)."
   @spec fact(TalesForge.Turn.Checks.StateFacts.t(), :coins | :pack) :: String.t()

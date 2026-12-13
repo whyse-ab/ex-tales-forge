@@ -2,14 +2,15 @@ defmodule TalesForge.Characters.ThoughtTest do
   use TalesForge.DataCase, async: false
 
   alias TalesForge.Characters.{Moment, Store, Thought}
-  alias TalesForge.GameSessions
+  alias TalesForge.Turn.Sessions
   alias TalesForge.Repo
-  alias TalesForge.Schemas.{AICall, Turn}
+  alias TalesForge.Schemas.AICall
+  alias TalesForge.Turn.Schemas.Turn
 
   doctest Thought
 
   setup do
-    {:ok, session} = GameSessions.create_session(%{name: "Thought", adventure_id: "tin_valley"})
+    {:ok, session} = Sessions.create_session(%{name: "Thought", adventure_id: "tin_valley"})
     chars = Store.list_for_session(session.id)
     pc = Enum.find(chars, &(&1.controller != "gm"))
     npc = Enum.find(chars, &(&1.controller == "gm"))
@@ -87,9 +88,9 @@ defmodule TalesForge.Characters.ThoughtTest do
       thought: %{"text" => "The day sits softly with me.", "trigger" => "sleep"}
     })
 
-    load = fn -> session.id |> GameSessions.get_session!() |> Repo.preload([:turns, :scenes]) end
+    load = fn -> session.id |> Sessions.get_session!() |> Repo.preload([:turns, :scenes]) end
 
-    roles = load.() |> GameSessions.transcript() |> Enum.map(& &1.role)
+    roles = load.() |> Sessions.transcript() |> Enum.map(& &1.role)
     assert Enum.take(roles, -3) == ["player", "gm", "thought"]
   end
 

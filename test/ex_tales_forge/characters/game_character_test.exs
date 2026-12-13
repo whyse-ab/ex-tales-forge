@@ -16,10 +16,10 @@ defmodule TalesForge.Characters.GameCharacterTest do
 
   alias TalesForge.Characters.GameCharacter
   alias TalesForge.Characters.Store
-  alias TalesForge.Game.TurnProcessor
-  alias TalesForge.GameSessions
+  alias TalesForge.Turn.Processor
+  alias TalesForge.Turn.Sessions
   alias TalesForge.Repo
-  alias TalesForge.Schemas.GameSession
+  alias TalesForge.Turn.Schemas.GameSession
 
   doctest TalesForge.Characters.GameCharacter
 
@@ -88,13 +88,13 @@ defmodule TalesForge.Characters.GameCharacterTest do
   # session id taken out.
   defp play do
     :rand.seed(:exsss, {10, 20, 30})
-    {:ok, session} = GameSessions.create_session(%{name: "Golden", adventure_id: "tin_valley"})
+    {:ok, session} = Sessions.create_session(%{name: "Golden", adventure_id: "tin_valley"})
 
     Enum.map(@script, fn {text, _, _, _} = step ->
-      {:ok, _} = TurnProcessor.run(session.id, {text, action(step)})
+      {:ok, _} = Processor.run(session.id, {text, action(step)})
       assert_received {:gm_prompt, system, user}
 
-      {system, user, stored_world(session.id), GameSessions.get_session!(session.id).world_state,
+      {system, user, stored_world(session.id), Sessions.get_session!(session.id).world_state,
        row_sheet(session.id)}
       |> :erlang.term_to_binary()
       |> :binary.replace(session.id, "SESSION", [:global])
@@ -121,8 +121,8 @@ defmodule TalesForge.Characters.GameCharacterTest do
   end
 
   test "a sheet with keys the columns lack round-trips through the row" do
-    {:ok, session} = GameSessions.create_session(%{name: "Odd", adventure_id: "tin_valley"})
-    session = GameSessions.get_session!(session.id)
+    {:ok, session} = Sessions.create_session(%{name: "Odd", adventure_id: "tin_valley"})
+    session = Sessions.get_session!(session.id)
 
     sheet =
       session.world_state["character"]
@@ -143,13 +143,13 @@ defmodule TalesForge.Characters.GameCharacterTest do
 
     save_sheet(session, sheet)
     assert row_sheet(session.id) === sheet
-    assert GameSessions.get_session!(session.id).world_state["character"] === sheet
+    assert Sessions.get_session!(session.id).world_state["character"] === sheet
   end
 
   # 10b-1.5: the keys the row kept in runtime["sheet"] are columns now.
   test "the promoted sheet keys are columns and the row keeps no runtime sheet" do
-    {:ok, session} = GameSessions.create_session(%{name: "Promoted", adventure_id: "tin_valley"})
-    session = GameSessions.get_session!(session.id)
+    {:ok, session} = Sessions.create_session(%{name: "Promoted", adventure_id: "tin_valley"})
+    session = Sessions.get_session!(session.id)
     [row] = Enum.filter(Store.list_for_session(session.id), &(&1.controller == "player"))
 
     # A row written before the promotion, with "class" in the bridge.
@@ -187,8 +187,8 @@ defmodule TalesForge.Characters.GameCharacterTest do
   end
 
   test "from_sheet/1 is lossless for sheets, NPC profiles and minor foes" do
-    {:ok, session} = GameSessions.create_session(%{name: "Sheets", adventure_id: "tin_valley"})
-    pc = GameSessions.get_session!(session.id).world_state["character"]
+    {:ok, session} = Sessions.create_session(%{name: "Sheets", adventure_id: "tin_valley"})
+    pc = Sessions.get_session!(session.id).world_state["character"]
 
     sheets = [
       pc,
@@ -227,7 +227,7 @@ defmodule TalesForge.Characters.GameCharacterTest do
   end
 
   test "a session stored before 10b-2 plays on its stored sheet, and the turn moves it to the row" do
-    {:ok, session} = GameSessions.create_session(%{name: "Legacy", adventure_id: "tin_valley"})
+    {:ok, session} = Sessions.create_session(%{name: "Legacy", adventure_id: "tin_valley"})
     row = row_sheet(session.id)
     legacy = Map.put(row, "coins", %{"silver" => 7})
 
@@ -235,18 +235,18 @@ defmodule TalesForge.Characters.GameCharacterTest do
     # row is behind it.
     put_stored_world!(session.id, "character", legacy)
 
-    assert GameSessions.get_session!(session.id).world_state["character"] === legacy
+    assert Sessions.get_session!(session.id).world_state["character"] === legacy
     assert row_sheet(session.id) === row
 
     step = {"I study the regulars", :observe, nil, %{"skill" => "insight"}}
-    {:ok, _} = TurnProcessor.run(session.id, {"I study the regulars", action(step)})
+    {:ok, _} = Processor.run(session.id, {"I study the regulars", action(step)})
 
     refute Map.has_key?(stored_world(session.id), "character")
     assert row_sheet(session.id)["coins"] == %{"silver" => 7}
   end
 
   test "a session with no row is loaded as it is stored" do
-    {:ok, session} = GameSessions.create_session(%{name: "None", adventure_id: "tin_valley"})
+    {:ok, session} = Sessions.create_session(%{name: "None", adventure_id: "tin_valley"})
     Repo.delete_all(Ecto.assoc(session, :characters))
     stored = Repo.get!(GameSession, session.id)
 
@@ -255,8 +255,8 @@ defmodule TalesForge.Characters.GameCharacterTest do
   end
 
   test "an admin edit of the sheet is written to the row in the same transaction" do
-    {:ok, session} = GameSessions.create_session(%{name: "Admin", adventure_id: "tin_valley"})
-    world = GameSessions.get_session!(session.id).world_state
+    {:ok, session} = Sessions.create_session(%{name: "Admin", adventure_id: "tin_valley"})
+    world = Sessions.get_session!(session.id).world_state
     edited = put_in(world, ["character", "coins"], %{"silver" => 9})
 
     assert {:ok, updated} =
@@ -266,7 +266,7 @@ defmodule TalesForge.Characters.GameCharacterTest do
     assert row_sheet(session.id)["coins"] == %{"silver" => 9}
     refute Map.has_key?(stored_world(session.id), "character")
 
-    assert GameSessions.get_session!(session.id).world_state["character"]["coins"] == %{
+    assert Sessions.get_session!(session.id).world_state["character"]["coins"] == %{
              "silver" => 9
            }
   end

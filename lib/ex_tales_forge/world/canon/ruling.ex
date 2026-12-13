@@ -26,7 +26,7 @@ defmodule TalesForge.World.Canon.Decision do
     field :difference, :map, default: %{}
     field :seed_patch, :string
 
-    belongs_to :game_session, TalesForge.Schemas.GameSession
+    belongs_to :game_session, TalesForge.Turn.Schemas.GameSession
 
     timestamps(type: :utc_datetime_usec)
   end
@@ -103,7 +103,7 @@ defmodule TalesForge.World.Canon.Ruling do
   `"add_to_canon"` or `"error"`) and the `founder` who decided.
   """
 
-  alias TalesForge.Schemas.GameSession
+  alias TalesForge.Turn.Schemas.GameSession
   alias TalesForge.World.Canon.{Decision, Difference, SeedPatch}
 
   @enforce_keys [:session, :difference]

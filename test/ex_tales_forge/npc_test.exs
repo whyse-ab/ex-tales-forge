@@ -4,13 +4,13 @@ defmodule TalesForge.NPCTest do
   alias TalesForge.Characters.Rows
 
   alias TalesForge.Characters.Roster
-  alias TalesForge.GameSessions
+  alias TalesForge.Turn.Sessions
   alias TalesForge.Repo
   doctest TalesForge.Characters.Person
   doctest TalesForge.Characters.Attrs
 
   test "create_session seeds the NPCs' character rows from priv/npcs" do
-    assert {:ok, session} = GameSessions.create_session(%{name: "NPC Seed"})
+    assert {:ok, session} = Sessions.create_session(%{name: "NPC Seed"})
 
     row =
       Repo.get_by(Characters.Schemas.GameCharacter,
@@ -35,7 +35,7 @@ defmodule TalesForge.NPCTest do
   end
 
   test "sync_present_npcs only lists NPCs at current location" do
-    assert {:ok, session} = GameSessions.create_session(%{name: "NPC Presence"})
+    assert {:ok, session} = Sessions.create_session(%{name: "NPC Presence"})
 
     assert ["marta_kellen"] = Roster.sync_present_npcs(session.id, "weary_pilgrim")
     assert ["worried_merchant"] = Roster.sync_present_npcs(session.id, "crossroads_square")

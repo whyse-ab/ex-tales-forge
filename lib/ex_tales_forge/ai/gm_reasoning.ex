@@ -12,9 +12,9 @@ defmodule TalesForge.AI.GMReasoning do
 
   import Ecto.Query
 
-  alias TalesForge.Game.Schemas.GMStructuredResponse
   alias TalesForge.Repo
-  alias TalesForge.Schemas.SessionEvent
+  alias TalesForge.Turn.Schemas.SessionEvent
+  alias TalesForge.Turn.Structs.GMStructuredResponse
 
   @kind "gm_reasoning"
 

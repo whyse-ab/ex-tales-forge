@@ -4,9 +4,9 @@ defmodule TalesForge.Characters.Cast.FirstMeetingTest do
 
   alias TalesForge.Characters.Cast.FirstMeeting
   alias TalesForge.Characters.Roster
-  alias TalesForge.GameSessions
+  alias TalesForge.Turn.Sessions
   alias TalesForge.Repo
-  alias TalesForge.Schemas.GameSession
+  alias TalesForge.Turn.Schemas.GameSession
 
   doctest TalesForge.Characters.Cast.FirstMeeting
 
@@ -47,8 +47,8 @@ defmodule TalesForge.Characters.Cast.FirstMeetingTest do
   # (OnOverheard), which do not name Ezzor.
   describe "Ezzor turn 19 (fixture)" do
     setup do
-      {:ok, session} = GameSessions.create_session(%{adventure_id: @fixture["adventure_id"]})
-      {:ok, _} = GameSessions.submit_message(session.id, @fixture["action"])
+      {:ok, session} = Sessions.create_session(%{adventure_id: @fixture["adventure_id"]})
+      {:ok, _} = Sessions.submit_message(session.id, @fixture["action"])
       {:ok, session: Repo.get!(GameSession, session.id)}
     end
 

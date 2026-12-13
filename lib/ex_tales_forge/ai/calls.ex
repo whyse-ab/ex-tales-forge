@@ -314,7 +314,7 @@ defmodule TalesForge.AI.Calls.Tags do
   import Ecto.Query
 
   alias TalesForge.Repo
-  alias TalesForge.Schemas.GameSession
+  alias TalesForge.Turn.Schemas.GameSession
 
   @default_game_system TalesForge.Turn.Rules.DiceSystem.default()
 
@@ -367,7 +367,7 @@ defmodule TalesForge.AI.Calls.TeamSession do
 
   alias TalesForge.Characters.Schemas.GameCharacter
   alias TalesForge.Repo
-  alias TalesForge.Schemas.GameSession
+  alias TalesForge.Turn.Schemas.GameSession
 
   @bot_purposes ~w(persona scorer persona_interview)
 

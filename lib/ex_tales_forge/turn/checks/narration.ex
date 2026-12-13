@@ -1,7 +1,7 @@
 defmodule TalesForge.Turn.Checks.ProseCheck do
   @moduledoc """
   The prose post-check of the turn pipeline (design §5): it compares the GM
-  prose with the outcome record (`TalesForge.Game.OutcomeRecord`). Each
+  prose with the outcome record (`TalesForge.Turn.OutcomeRecord`). Each
   mismatch counts as 1 bug. The check only logs; there is no GM re-run.
 
   Six kinds of mismatch, with simple pattern rules:
@@ -337,7 +337,7 @@ defmodule TalesForge.Turn.Checks.Gestures do
   `"lean:elbow"`), so "leans an elbow on the bar" and "leaning on one elbow"
   count as the same gesture, and the `phrase` as written.
 
-  `TalesForge.Game.Context` reads the narration of the last four turns
+  `TalesForge.Turn.Context` reads the narration of the last four turns
   (`recent_turns/0`), and `prompt_section/1` lists their gestures in the per-turn part of
   the GM prompt as spent. After the GM replies, `repeats/2` finds the ones it
   used anyway and `log_repeats/3` logs them. Nothing here calls a model or

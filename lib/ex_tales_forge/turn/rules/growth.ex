@@ -20,7 +20,7 @@ defmodule TalesForge.Turn.Rules.Progression do
   - **When:** banked LP are resolved on a long rest, a wait of
     `long_rest_hours` (6) hours or more such as sleep (`long_rest?/1`), not at
     the end of each turn (`resolve_rest/3`, called by
-    `TalesForge.Game.TurnProcessor`).
+    `TalesForge.Turn.Processor`).
   - **Higher levels need more failures:** one improvement roll costs
     `lp_per_roll/1` banked LP, `ceil(level / 3)` (at least 1): 1 LP up to
     level 15, 2 up to 30, 3 up to 45, 4 up to 60 and so on.
@@ -509,8 +509,9 @@ defmodule TalesForge.Turn.Rules.SkillSplit do
   earns a learning chance banks it, and the other parts bank nothing.
   """
 
-  alias TalesForge.Game.Schemas.{MechanicalResolution, PlayerAction}
   alias TalesForge.Turn.Rules.Mechanics
+  alias TalesForge.Turn.Structs.MechanicalResolution
+  alias TalesForge.Turn.Structs.PlayerAction
 
   defmodule Check do
     @moduledoc """
@@ -518,7 +519,8 @@ defmodule TalesForge.Turn.Rules.SkillSplit do
     step, the player's text and the injected d100 `rolls` (one for each part,
     for tests).
     """
-    alias TalesForge.Game.Schemas.{HandlerResult, PlayerAction}
+    alias TalesForge.Turn.Structs.HandlerResult
+    alias TalesForge.Turn.Structs.PlayerAction
 
     defstruct [:player_action, :handler, :text, rolls: []]
 
@@ -617,7 +619,7 @@ defmodule TalesForge.Turn.Rules.SkillSplit do
   `"split"` parameter (Jev or the heuristic), else the count in the text.
   Returns 1 when the player asks for no split.
 
-      iex> alias TalesForge.Game.Schemas.{PlayerAction, SingleAction}
+      iex> alias TalesForge.Turn.Structs.{PlayerAction, SingleAction}
       iex> action = %PlayerAction{action: %SingleAction{action_type: :combat, parameters: %{"split" => 2}}}
       iex> TalesForge.Turn.Rules.SkillSplit.request(action, "I strike")
       2
@@ -756,7 +758,7 @@ defmodule TalesForge.Turn.Rules.SkillSplit do
   @doc """
   The GM prompt section for a split, or nil when the turn has no split.
 
-      iex> alias TalesForge.Game.Schemas.MechanicalResolution, as: M
+      iex> alias TalesForge.Turn.Structs.MechanicalResolution, as: M
       iex> TalesForge.Turn.Rules.SkillSplit.prompt_section(%M{})
       nil
   """
@@ -814,7 +816,7 @@ defmodule TalesForge.Turn.Rules.Reflection do
   "lockpicking"). Both must be in the text; a skill name alone, or a verb with
   no skill, counts for nothing.
 
-  `TalesForge.Game.TurnProcessor` keeps the skills found, plus a skill trained
+  `TalesForge.Turn.Processor` keeps the skills found, plus a skill trained
   with a trainer, in the character's `"reflecting"` list until the next long
   rest, so reflecting the turn before sleeping counts as well.
   """

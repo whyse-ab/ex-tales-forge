@@ -2,7 +2,7 @@ defmodule TalesForge.AI.Calls.MetricsTest do
   use TalesForge.DataCase, async: true
 
   alias TalesForge.AI.Calls.Metrics
-  alias TalesForge.GameSessions
+  alias TalesForge.Turn.Sessions
   alias TalesForge.Schemas.AICall
 
   @t0 ~U[2026-10-07 07:47:10.000000Z]
@@ -230,8 +230,8 @@ defmodule TalesForge.AI.Calls.MetricsTest do
 
   describe "period/2 (SQL)" do
     test "matches the Elixir figures and adds per-session / per-turn cost" do
-      {:ok, a} = GameSessions.create_session(%{name: "A", adventure_id: "tin_valley"})
-      {:ok, b} = GameSessions.create_session(%{name: "B", adventure_id: "tin_valley"})
+      {:ok, a} = Sessions.create_session(%{name: "A", adventure_id: "tin_valley"})
+      {:ok, b} = Sessions.create_session(%{name: "B", adventure_id: "tin_valley"})
 
       rows = paul_session(a.id) ++ paul_session(b.id)
       Enum.each(rows, &Repo.insert!(%{&1 | adventure_id: "tin_valley"}))

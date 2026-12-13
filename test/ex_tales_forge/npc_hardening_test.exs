@@ -2,10 +2,10 @@ defmodule TalesForge.NPCHardeningTest do
   use TalesForge.DataCase, async: false
   alias TalesForge.Characters.Rows
 
-  alias TalesForge.GameSessions
+  alias TalesForge.Turn.Sessions
 
   test "create_session seeds multiple NPC definitions" do
-    assert {:ok, session} = GameSessions.create_session(%{name: "Multi NPC"})
+    assert {:ok, session} = Sessions.create_session(%{name: "Multi NPC"})
 
     assert Rows.get(session.id, "marta_kellen")
     assert Rows.get(session.id, "worried_merchant")

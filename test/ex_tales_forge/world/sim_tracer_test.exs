@@ -2,15 +2,16 @@ defmodule TalesForge.World.SimTracerTest do
   use TalesForge.DataCase, async: false
 
   alias TalesForge.AI.Prompt.Assemble
-  alias TalesForge.Game.ActionHandler
-  alias TalesForge.Game.Context
-  alias TalesForge.Game.Schemas.{MechanicalResolution, PlayerAction}
-  alias TalesForge.Game.Turn.Board
-  alias TalesForge.Game.TurnProcessor
-  alias TalesForge.GameSessions
   alias TalesForge.Repo
-  alias TalesForge.Schemas.SessionEvent
+  alias TalesForge.Turn.ActionHandler
+  alias TalesForge.Turn.Board
+  alias TalesForge.Turn.Context
   alias TalesForge.Turn.Intent
+  alias TalesForge.Turn.Processor
+  alias TalesForge.Turn.Schemas.SessionEvent
+  alias TalesForge.Turn.Sessions
+  alias TalesForge.Turn.Structs.MechanicalResolution
+  alias TalesForge.Turn.Structs.PlayerAction
   alias TalesForge.World.Clock
   alias TalesForge.World.Fronts
   alias TalesForge.World.Fronts.Play.{Move, Moves}
@@ -22,7 +23,7 @@ defmodule TalesForge.World.SimTracerTest do
 
   setup do
     {:ok, session} =
-      GameSessions.create_session(%{name: "Tin Valley", adventure_id: "tin_valley"})
+      Sessions.create_session(%{name: "Tin Valley", adventure_id: "tin_valley"})
 
     %{session: session}
   end
@@ -193,7 +194,7 @@ defmodule TalesForge.World.SimTracerTest do
     handler = ActionHandler.resolve(player_action)
 
     {:ok, _} =
-      TurnProcessor.simulate!(
+      Processor.simulate!(
         %Board{
           session: session,
           player_action: player_action,
@@ -295,7 +296,7 @@ defmodule TalesForge.World.SimTracerTest do
     handler = ActionHandler.resolve(player_action)
 
     {:ok, _} =
-      TurnProcessor.simulate!(
+      Processor.simulate!(
         %Board{
           session: session,
           player_action: player_action,
@@ -314,7 +315,7 @@ defmodule TalesForge.World.SimTracerTest do
     handler = ActionHandler.resolve(player_action)
 
     {:ok, _} =
-      TurnProcessor.simulate!(
+      Processor.simulate!(
         %Board{
           session: session,
           player_action: player_action,
@@ -337,7 +338,7 @@ defmodule TalesForge.World.SimTracerTest do
     handler = ActionHandler.resolve(player_action)
 
     {:ok, _} =
-      TurnProcessor.simulate!(
+      Processor.simulate!(
         %Board{
           session: session,
           player_action: player_action,
@@ -352,7 +353,7 @@ defmodule TalesForge.World.SimTracerTest do
 
   defp reload(id) do
     id
-    |> GameSessions.get_session!()
+    |> Sessions.get_session!()
     |> Repo.preload([:front_instances])
   end
 

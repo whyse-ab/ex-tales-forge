@@ -11,11 +11,9 @@ defmodule TalesForge.AI.LLM do
   alias TalesForge.AppRole
   alias TalesForge.Config
 
-  alias TalesForge.Game.Schemas.{
-    GMStructuredResponse,
-    HandlerResult,
-    PlayerAction
-  }
+  alias TalesForge.Turn.Structs.GMStructuredResponse
+  alias TalesForge.Turn.Structs.HandlerResult
+  alias TalesForge.Turn.Structs.PlayerAction
 
   @persona_schema %{
     "type" => "object",

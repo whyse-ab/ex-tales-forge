@@ -17,7 +17,7 @@ defmodule TalesForgeWeb.CreationUnsavedTest do
   alias TalesForge.CreationGmStub
   alias TalesForge.Repo
   alias TalesForge.RivalWriter
-  alias TalesForge.Schemas.GameSession
+  alias TalesForge.Turn.Schemas.GameSession
 
   setup %{conn: conn} do
     on_exit(fn -> RivalWriter.stop(:test) end)

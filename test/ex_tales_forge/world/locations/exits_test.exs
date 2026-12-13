@@ -8,7 +8,7 @@ defmodule TalesForge.World.Locations.ExitsTest do
   """
   use TalesForge.DataCase, async: false
 
-  alias TalesForge.GameSessions
+  alias TalesForge.Turn.Sessions
   alias TalesForge.LocationTurns
   alias TalesForge.World.Locations.Position
   alias TalesForge.World.Locations.Positions
@@ -21,15 +21,15 @@ defmodule TalesForge.World.Locations.ExitsTest do
   @door %Position{grid_id: "valley_inn", cell: {9, 0, 0}, facing: :s}
 
   setup do
-    {:ok, session} = GameSessions.create_session(%{name: "Exits", adventure_id: "tin_valley"})
+    {:ok, session} = Sessions.create_session(%{name: "Exits", adventure_id: "tin_valley"})
     %{id: session.id, pc: session.world_state["character"]["id"]}
   end
 
   test "flee out the door leaves the inn, whatever Jev aims the move at" do
     for target <- ["main door", nil] do
-      {:ok, session} = GameSessions.create_session(%{name: "Flee", adventure_id: "tin_valley"})
+      {:ok, session} = Sessions.create_session(%{name: "Flee", adventure_id: "tin_valley"})
       LocationTurns.play(session.id, {"I flee out the door into the street.", :move, target})
-      world = GameSessions.get_session!(session.id).world_state
+      world = Sessions.get_session!(session.id).world_state
       assert world["location_id"] in @street, "target #{inspect(target)}"
       assert Positions.get(world, world["character"]["id"]) == nil
     end
@@ -38,7 +38,7 @@ defmodule TalesForge.World.Locations.ExitsTest do
   test "walking to the main door stays in the inn", %{id: id, pc: pc} do
     LocationTurns.play(id, {"I walk to the hearth", :move, "open hearth"})
     LocationTurns.play(id, {"I walk over to the main door", :move, "main door"})
-    world = GameSessions.get_session!(id).world_state
+    world = Sessions.get_session!(id).world_state
     assert world["location_id"] == "valley_inn"
 
     assert Position.neighbour(Positions.get(world, pc).cell, Positions.get(world, pc).facing) ==
@@ -47,16 +47,16 @@ defmodule TalesForge.World.Locations.ExitsTest do
 
   test "walk to the smithy from the inn ends at the smithy", %{id: id} do
     LocationTurns.play(id, {"I walk to the smithy.", :move, "smithy"})
-    assert GameSessions.get_session!(id).world_state["location_id"] == "smithy"
+    assert Sessions.get_session!(id).world_state["location_id"] == "smithy"
   end
 
   describe "Gentry's eval cases" do
     test "h-qa09 and h-qa06: fleeing or running out of the inn leaves it" do
       for item_id <- ["h-qa09", "h-qa06"] do
         item = item(item_id)
-        {:ok, session} = GameSessions.create_session(%{name: item_id, adventure_id: "tin_valley"})
+        {:ok, session} = Sessions.create_session(%{name: item_id, adventure_id: "tin_valley"})
         LocationTurns.play(session.id, {item["text"], :move, item["gold"]["target"]})
-        location = GameSessions.get_session!(session.id).world_state["location_id"]
+        location = Sessions.get_session!(session.id).world_state["location_id"]
         assert location in item["gold"]["acceptable_targets"], "#{item_id}: #{location}"
       end
     end
@@ -66,11 +66,11 @@ defmodule TalesForge.World.Locations.ExitsTest do
       pc: pc
     } do
       LocationTurns.play(id, {"I flee out the door into the street.", :move, nil})
-      assert GameSessions.get_session!(id).world_state["location_id"] in @street
+      assert Sessions.get_session!(id).world_state["location_id"] in @street
 
       item = item("h-qa05")
       LocationTurns.play(id, {item["text"], :move, item["gold"]["target"]})
-      world = GameSessions.get_session!(id).world_state
+      world = Sessions.get_session!(id).world_state
       assert world["location_id"] == "valley_inn"
       assert Positions.get(world, pc) == @door
     end

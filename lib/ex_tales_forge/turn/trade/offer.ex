@@ -10,7 +10,7 @@ defmodule TalesForge.Turn.Trade.Trade do
   item and the receiver the coins, or it is `{:error, reason}` and nothing
   moved. Then the item and the coins change places: nothing is made or
   lost. It is pure; the caller saves both parties in one transaction (the
-  turn's, `TalesForge.Game.Turn.Store`).
+  turn's, `TalesForge.Turn.Store`).
 
   A character's `runtime` sets how it trades: `"refuses_trade"` (a
   reason) refuses any trade; `"buys"` (item ids) is all it buys;
@@ -211,7 +211,8 @@ defmodule TalesForge.Turn.Trade.Offer do
   """
 
   alias TalesForge.Characters.GameCharacter
-  alias TalesForge.Game.Schemas.{PlayerAction, SingleAction}
+  alias TalesForge.Turn.Structs.PlayerAction
+  alias TalesForge.Turn.Structs.SingleAction
   alias TalesForge.Turn.Trade.Bundle
   alias TalesForge.Turn.Trade.CounterOffer
   alias TalesForge.Turn.Trade.Trade
@@ -263,7 +264,7 @@ defmodule TalesForge.Turn.Trade.Offer do
   buy that only asks (`"ask"`), so the board makes the seller's offer and
   nothing moves. Any other action is unchanged.
 
-      iex> alias TalesForge.Game.Schemas.SingleAction
+      iex> alias TalesForge.Turn.Structs.SingleAction
       iex> TalesForge.Turn.Trade.Offer.asked(%SingleAction{action_type: :ask_price, target: "ale_mug"})
       %SingleAction{action_type: :buy, target: nil, parameters: %{"ask" => true, "item_id" => "ale_mug"}}
 

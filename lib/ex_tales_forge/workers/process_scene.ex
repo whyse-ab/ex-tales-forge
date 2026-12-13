@@ -9,11 +9,11 @@ defmodule TalesForge.Workers.ProcessScene do
     max_attempts: 3,
     unique: [period: 60, fields: [:args], keys: [:session_id], states: :incomplete]
 
-  alias TalesForge.Game.SceneProcessor
+  alias TalesForge.Turn.Processor.Scene
 
   @impl Oban.Worker
   def perform(%Oban.Job{args: %{"session_id" => session_id}}) do
-    case SceneProcessor.run(session_id) do
+    case Scene.run(session_id) do
       {:ok, _} -> :ok
       {:error, {:spend_cap, _kind} = reason} -> {:cancel, reason}
       {:error, reason} -> {:error, reason}
