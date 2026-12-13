@@ -25,7 +25,7 @@ Order: **Admin, then Gameplay, then UI.** Admin comes first because it is how Fr
 ### 2. Data behind each drill-down target
 | Target | Where it lives | Persisted? | How to fetch |
 |---|---|---|---|
-| Adventure | Pack files in `priv/adventures/<id>/` (adventure.md, world/, npcs/, fronts/, grids/); `game_sessions.world_state["adventure_id"]` | Files in the repo; the session stores only the id | `TalesForge.Game.Pack`, `Locations.Pack` |
+| Adventure | Pack files in `priv/adventures/<id>/` (adventure.md, world/, npcs/, fronts/, grids/); `game_sessions.world_state["adventure_id"]` | Files in the repo; the session stores only the id | `TalesForge.World.Pack`, `Locations.Pack` |
 | Game session | `game_sessions` (`Schemas.GameSession`): name, status, `world_state`, owner | Yes, current state only | `Admin.get_session!` |
 | Turn | `turns` (`Schemas.Turn`): `turn_number`, `player_action` (player text), `narrative` (GM reply), `mechanical_resolution` (roll, outcome, notes), `thought` | Yes | `Admin.list_turns` |
 | Outcome ("what moved") | `session_events` kind `turn.outcome`: actions (type, handler, accepted/rejected, reason), player coins before/after, items gained/lost, clock before/after, location from/to | **Only if `TURN_OUTCOME_RECORD=on` (default off).** Events carry a world tick, no turn number | Query by session and tick |
