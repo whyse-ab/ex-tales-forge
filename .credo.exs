@@ -95,7 +95,7 @@
              files: %{
                included: [
                  "lib/ex_tales_forge/ai/llm.ex",
-                 "lib/ex_tales_forge/coerce.ex",
+                 "lib/ex_tales_forge/turn/rules/coerce.ex",
                  "lib/mix/tasks/docs.check_links.ex",
                  "lib/ex_tales_forge/turn/processor.ex",
                  "lib/ex_tales_forge/turn/context.ex",
@@ -110,7 +110,7 @@
                  "lib/ex_tales_forge/world.ex",
                  "lib/ex_tales_forge/world/",
                  "lib/ex_tales_forge_web/time_ago.ex",
-                 "lib/ex_tales_forge/app_role.ex",
+                 "lib/ex_tales_forge/ops/admin/app_role.ex",
                  "lib/ex_tales_forge_web/plugs/home_app.ex",
                  "lib/ex_tales_forge/ops/deploy/",
                  "lib/ex_tales_forge/ops/maintenance/",

@@ -2,6 +2,7 @@ defmodule Mix.Tasks.Areas.CheckTest do
   use ExUnit.Case, async: true
 
   alias Mix.Tasks.Areas.Check
+  alias Mix.Tasks.Areas.Check.Moves
 
   @areas """
   [turn]
@@ -88,6 +89,54 @@ defmodule Mix.Tasks.Areas.CheckTest do
       })
 
     assert problems[:grown] == []
+  end
+
+  test "an allowlist entry whose caller file moved is not a new entry" do
+    base = [{"lib/costs.ex", "TalesForge.AI.Calls"}]
+    moved = [{"lib/ops/admin/costs.ex", "TalesForge.AI.Calls"}]
+
+    problems =
+      Check.problems(%{
+        areas: Check.parse_areas(@areas),
+        references: @references,
+        allowlist: moved,
+        files: @files,
+        base_allowlist: Moves.follow(base, %{"lib/costs.ex" => "lib/ops/admin/costs.ex"})
+      })
+
+    assert problems[:grown] == []
+  end
+
+  test "a new allowlist entry is accepted when its target was in no area on the base" do
+    added = {"lib/app.ex", "TalesForge.World.Clock"}
+
+    problems =
+      Check.problems(%{
+        areas: Check.parse_areas(@areas),
+        references: @references,
+        allowlist: @allowlist,
+        files: @files,
+        base_allowlist: @allowlist -- [added],
+        unassigned_on_base: MapSet.new(["TalesForge.World.Clock"])
+      })
+
+    assert problems[:grown] == []
+  end
+
+  test "a new allowlist entry fails when its target was already in an area on the base" do
+    added = {"lib/app.ex", "TalesForge.World.Clock"}
+
+    problems =
+      Check.problems(%{
+        areas: Check.parse_areas(@areas),
+        references: @references,
+        allowlist: @allowlist,
+        files: @files,
+        base_allowlist: @allowlist -- [added],
+        unassigned_on_base: MapSet.new(["TalesForge.World.Other"])
+      })
+
+    assert problems[:grown] == [added]
   end
 
   test "a pattern that matches no file fails" do

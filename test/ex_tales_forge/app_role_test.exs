@@ -1,7 +1,7 @@
 defmodule TalesForge.AppRoleTest do
   use ExUnit.Case, async: true
 
-  alias TalesForge.AppRole
+  alias TalesForge.Ops.Admin.AppRole
 
   doctest AppRole
 
@@ -24,5 +24,14 @@ defmodule TalesForge.AppRoleTest do
 
     assert AppRole.link(:playtest_runs, "/admin/playtest", :production) ==
              "https://tales-forge-playtest.fly.dev/admin/playtest"
+  end
+
+  test "the config key follows the module name, so the configured app URLs are read" do
+    config = Application.get_env(:ex_tales_forge, AppRole)
+
+    assert Keyword.get(config, :production_url) == "https://tales-forge.fly.dev"
+    assert Keyword.get(config, :playtest_url) == "https://tales-forge-playtest.fly.dev"
+    assert AppRole.base_url(:production) == Keyword.get(config, :production_url)
+    assert AppRole.base_url(:playtest) == Keyword.get(config, :playtest_url)
   end
 end

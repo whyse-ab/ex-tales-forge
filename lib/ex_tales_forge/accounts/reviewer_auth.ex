@@ -49,7 +49,7 @@ defmodule TalesForge.Accounts.ReviewerAuth.Boot do
   require Logger
 
   alias TalesForge.Accounts.ReviewerAuth
-  alias TalesForge.Tales.Viewer
+  alias TalesForge.Turn.Tales.Viewer
 
   @min_code_length 20
   @session_key "reviewer"

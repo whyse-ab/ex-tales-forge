@@ -32,7 +32,7 @@ defmodule TalesForge.Turn.OutcomeRecord do
   each turn.
 
   The record always goes to the turn as a `turn.outcome` session event. With
-  `TURN_OUTCOME_IN_PROMPT=on` (`TalesForge.Config.turn_outcome_in_prompt?/0`),
+  `TURN_OUTCOME_IN_PROMPT=on` (`TalesForge.Ops.Config.turn_outcome_in_prompt?/0`),
   it also goes to the per-turn GM prompt (`prompt_section/1`), and the GM
   narrates a rejected sale as rejected. With the flag off, the GM prompt is
   byte-identical to before. A rejected action costs no game time (design §11,

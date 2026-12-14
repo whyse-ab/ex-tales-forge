@@ -10,7 +10,7 @@ defmodule TalesForgeWeb.AdminRedirectController do
   use TalesForgeWeb, :controller
 
   alias TalesForge.Accounts.AdminPaths
-  alias TalesForge.AppRole
+  alias TalesForge.Ops.Admin.AppRole
 
   @doc """
   Redirects a section root (`/admin/play`, `/admin/founders`, ...) to that

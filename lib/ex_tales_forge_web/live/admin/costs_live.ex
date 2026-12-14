@@ -2,17 +2,17 @@ defmodule TalesForgeWeb.AdminLive.CostsLive do
   @moduledoc """
   Admin costs page (`/admin/operate/costs`), read-only, USD with SEK alongside at the
   configured rate. The Jev intent latency of this app's last 7 days is at the
-  bottom (`TalesForge.ProductApi.Costs.intent_latency/1`). Scope: AI calls only (xAI/Grok, TypeSafe Jev). What it shows
-  depends on the app's role (`TalesForge.AppRole`):
+  bottom (`TalesForge.Ops.Admin.ProductApi.Costs.intent_latency/1`). Scope: AI calls only (xAI/Grok, TypeSafe Jev). What it shows
+  depends on the app's role (`TalesForge.Ops.Admin.AppRole`):
 
-  - **Playtest:** only playtest-run spend (`TalesForge.Costs.PlaytestRuns`):
+  - **Playtest:** only playtest-run spend (`TalesForge.Ops.Admin.Costs.PlaytestRuns`):
     GM, Jev intent and other game calls, then the persona bot and Jev scoring
     apart from game cost. Other calls on playtest (manual play) are one
     separate line, not in the runs' total.
   - **Production (and local):** all AI spend. One grand total on top
     (production + playtest runs + playtest's other calls), production's own
     buckets and call metrics, and a Playtest section read live from playtest
-    (`TalesForge.Costs.Peer`, 2 s timeout, after the page has rendered). If
+    (`TalesForge.Ops.Admin.Costs.Peer`, 2 s timeout, after the page has rendered). If
     playtest is down the section says "playtest unavailable" and the grand total
     is production's alone; without `COSTS_PEER_TOKEN` it says "not configured".
     Fixed monthly costs are listed below, outside the grand total.
@@ -26,11 +26,11 @@ defmodule TalesForgeWeb.AdminLive.CostsLive do
   alias TalesForge.AI.Calls
   alias TalesForge.AI.Calls.JevHealth
   alias TalesForge.AI.Calls.Metrics
-  alias TalesForge.AppRole
-  alias TalesForge.Costs
-  alias TalesForge.Costs.Peer
-  alias TalesForge.Costs.PlaytestRuns
-  alias TalesForge.ProductApi
+  alias TalesForge.Ops.Admin.AppRole
+  alias TalesForge.Ops.Admin.Costs
+  alias TalesForge.Ops.Admin.Costs.Peer
+  alias TalesForge.Ops.Admin.Costs.PlaytestRuns
+  alias TalesForge.Ops.Admin.ProductApi
   alias TalesForgeWeb.JevHealthCard
 
   @line_labels %{
@@ -375,7 +375,7 @@ defmodule TalesForgeWeb.AdminLive.CostsLive do
         </div>
         <p class="text-xs text-[var(--paper-muted)]">
           Edit these figures in <code>config/config.exs</code>
-          (<code>config :ex_tales_forge, TalesForge.Costs</code>).
+          (<code>config :ex_tales_forge, TalesForge.Ops.Admin.Costs</code>).
           Items may be USD per month or SEK per year;
           SEK yearly ones are converted at the rate above and shown as yearly and as monthly share (÷ 12).
         </p>
@@ -476,7 +476,7 @@ defmodule TalesForgeWeb.AdminLive.CostsLive do
 
   attr :id, :string, required: true
   attr :title, :string, required: true
-  attr :summary, :map, required: true, doc: "a TalesForge.Costs.PlaytestRuns summary"
+  attr :summary, :map, required: true, doc: "a TalesForge.Ops.Admin.Costs.PlaytestRuns summary"
   attr :rate, :map, required: true
 
   defp runs_section(assigns) do
@@ -844,7 +844,7 @@ defmodule TalesForgeWeb.AdminLive.CostsLive do
   end
 
   # The latency card's data: :live when this app made Jev intent reads in the
-  # last 7 days (`TalesForge.ProductApi.Costs.intent_latency/1`), else :none.
+  # last 7 days (`TalesForge.Ops.Admin.ProductApi.Costs.intent_latency/1`), else :none.
   defp latency(%{"reads" => reads} = l) when is_integer(reads) and reads > 0 do
     %{
       source: :live,

@@ -1,6 +1,6 @@
 defmodule TalesForge.Workers.PushWorkLogTurn do
   @moduledoc """
-  Sends one work-log turn event to Workflow (`TalesForge.WorkflowClient`).
+  Sends one work-log turn event to Workflow (`TalesForge.Ops.WorkflowClient`).
 
   `TalesForge.Turn.Processor` queues this job in the turn transaction,
   only for a turn that a founder played. The turn makes no HTTP call. A
@@ -10,8 +10,8 @@ defmodule TalesForge.Workers.PushWorkLogTurn do
 
   use Oban.Worker, queue: :default, max_attempts: 20
 
-  alias TalesForge.AppRole
-  alias TalesForge.WorkflowClient
+  alias TalesForge.Ops.Admin.AppRole
+  alias TalesForge.Ops.WorkflowClient
 
   @doc """
   The job for the turn `turn` (a map with `id`, `founder` and

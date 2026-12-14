@@ -1,4 +1,4 @@
-defmodule TalesForge.Online do
+defmodule TalesForge.Ops.Admin.Online do
   @moduledoc """
   Who is online right now among signed-in founders on this app
   (decision 2026-10-10). The Workflow board used to show this on `/team`.
@@ -12,19 +12,19 @@ defmodule TalesForge.Online do
     that do not share PubSub. Production reads playtest's founders from
     playtest's `GET /internal/online` (`TalesForgeWeb.OnlinePeerController`,
     shared `COSTS_PEER_TOKEN`), the same pull model as the costs page. The
-    reader is `TalesForge.Online.Peer`, which keeps the last answer for
-    `TalesForge.Online.Peer.ttl_ms/0`; an older answer counts as empty.
+    reader is `TalesForge.Ops.Admin.Online.Peer`, which keeps the last answer for
+    `TalesForge.Ops.Admin.Online.Peer.ttl_ms/0`; an older answer counts as empty.
   - **Bots** do not keep a page open. The Workflow app (whyse-ab/workflow)
     shows them; this app shows the founders only.
   """
 
-  alias TalesForge.AppRole
-  alias TalesForge.Online.{Founders, Peer}
+  alias TalesForge.Ops.Admin.AppRole
+  alias TalesForge.Ops.Admin.Online.{Founders, Peer}
   alias TalesForge.Presence
 
   @topic "online"
 
-  @typedoc "One founder on one app (`t:TalesForge.Online.Founders.t/0`)."
+  @typedoc "One founder on one app (`t:TalesForge.Ops.Admin.Online.Founders.t/0`)."
   @type founder :: Founders.t()
 
   # Module names as strings, so this shared module does not depend on the
@@ -52,9 +52,9 @@ defmodule TalesForge.Online do
   The page name shown for a LiveView module; "Admin" for a module not in the
   list.
 
-      iex> TalesForge.Online.page_label(TalesForgeWeb.AdminLive.DashboardLive)
+      iex> TalesForge.Ops.Admin.Online.page_label(TalesForgeWeb.AdminLive.DashboardLive)
       "Admin"
-      iex> TalesForge.Online.page_label(SomeNewLive)
+      iex> TalesForge.Ops.Admin.Online.page_label(SomeNewLive)
       "Admin"
   """
   @spec page_label(module()) :: String.t()
@@ -132,7 +132,7 @@ defmodule TalesForge.Online do
 
   @doc """
   Every founder online on both apps: this app's Presence plus the other app's
-  last answer while it is fresh (`TalesForge.Online.Peer`): one entry per
+  last answer while it is fresh (`TalesForge.Ops.Admin.Online.Peer`): one entry per
   founder, app and page. `people/1` groups them by person.
   """
   @spec founders() :: [founder()]
@@ -157,7 +157,7 @@ defmodule TalesForge.Online do
   many tabs or apps. Sorted by key.
 
       iex> t = ~U[2026-10-10 12:00:00Z]
-      iex> TalesForge.Online.people([
+      iex> TalesForge.Ops.Admin.Online.people([
       ...>   %{email: "f@x.se", login: "fpahlen", page: "Docs", app: "production", since: t},
       ...>   %{email: "f@x.se", login: "fpahlen", page: "Playtest runs", app: "playtest", since: t},
       ...>   %{email: "f@x.se", login: "fpahlen", page: "Docs", app: "production", since: t},

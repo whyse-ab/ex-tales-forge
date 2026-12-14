@@ -1,9 +1,9 @@
 defmodule TalesForgeWeb.OnlinePeerController do
   @moduledoc """
   `GET /internal/online`, served by the playtest app only: the founders with a
-  page open on playtest right now (`TalesForge.Online.local/0`: email, page
+  page open on playtest right now (`TalesForge.Ops.Admin.Online.local/0`: email, page
   name, app, since), as JSON `{"founders": [...]}`, for "Online now" on
-  production's `/team` (`TalesForge.Online.Peer`).
+  production's `/team` (`TalesForge.Ops.Admin.Online.Peer`).
 
   Guarded like `/internal/costs` by the shared `COSTS_PEER_TOKEN` as a bearer
   token (`TalesForgeWeb.PeerToken`). On production or local, or with the token
@@ -12,8 +12,8 @@ defmodule TalesForgeWeb.OnlinePeerController do
 
   use TalesForgeWeb, :controller
 
-  alias TalesForge.AppRole
-  alias TalesForge.Online
+  alias TalesForge.Ops.Admin.AppRole
+  alias TalesForge.Ops.Admin.Online
   alias TalesForgeWeb.PeerToken
 
   @doc "Playtest's founders online, for a caller with the shared token."

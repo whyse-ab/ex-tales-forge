@@ -43,7 +43,7 @@ files lib/ex_tales_forge/items/
 [turn]
 files lib/ex_tales_forge/turn.ex
 files lib/ex_tales_forge/turn/
-files lib/ex_tales_forge/workers/
+files lib/ex_tales_forge/turn/workers/
 public TalesForge.Turn
 type TalesForge.Turn.Schemas.GameSession
 type TalesForge.Turn.Schemas.Turn
@@ -57,6 +57,14 @@ type TalesForge.Turn.Structs.GMStructuredResponse
 type TalesForge.Turn.Intent.Clarify.Input
 type TalesForge.Turn.Intent.Calibration
 type TalesForge.Turn.Checks.SelfCheck
+# `TalesForge.Turn.Tales.Viewer` (who is looking) is a struct that Accounts and
+# the web player gate read. `TalesForge.Turn.Tales.Tale` is the struct of one row
+# of "Your tales" that the home page matches (issue 897).
+type TalesForge.Turn.Tales.Viewer
+type TalesForge.Turn.Tales.Tale
+# "Your tales" for the home page and the play page. Before issue 897 the module
+# was in no area (Fredrik's decision in issue 897).
+public TalesForge.Turn.Tales
 
 [ai]
 files lib/ex_tales_forge/ai/
@@ -72,12 +80,20 @@ public TalesForge.Accounts.AdminPaths
 
 [ops]
 files lib/ex_tales_forge/ops.ex
+files lib/ex_tales_forge/ops/config.ex
+files lib/ex_tales_forge/ops/workflow_client.ex
+# Runtime configuration from environment variables, read by files in every
+# area. Before issue 897 the module was in no area.
+public TalesForge.Ops.Config
 public TalesForge.Ops
 public TalesForge.Ops.Playtest
 public TalesForge.Ops.Eval
 public TalesForge.Ops.Deploy
 public TalesForge.Ops.Admin
 public TalesForge.Ops.Maintenance
+# The client of the Workflow work log, called by a Turn worker. Before issue
+# 897 the module was in no area (Fredrik's decision in issue 897).
+public TalesForge.Ops.WorkflowClient
 
 [ops.playtest]
 files lib/ex_tales_forge/ops/playtest/
@@ -100,6 +116,15 @@ type TalesForge.Ops.Deploy.Lanes
 [ops.admin]
 files lib/ex_tales_forge/ops/admin/
 public TalesForge.Ops.Admin
+# Which app this is and which app owns which admin page, read by the router,
+# the plugs and the admin pages. Before issue 897 the module was in no area.
+public TalesForge.Ops.Admin.AppRole
+# Who is online, the cost pages and the product API, called by the web
+# controllers and pages. Before issue 897 these modules were in no area
+# (Fredrik's decision in issue 897).
+public TalesForge.Ops.Admin.Online
+public TalesForge.Ops.Admin.Costs
+public TalesForge.Ops.Admin.ProductApi
 type TalesForge.Ops.Admin.TurnView
 type TalesForge.Ops.Admin.TurnDiff
 

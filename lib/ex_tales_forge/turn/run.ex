@@ -33,7 +33,7 @@ defmodule TalesForge.Turn.Run do
 
   alias TalesForge.Characters
   alias TalesForge.Characters.Cast
-  alias TalesForge.Config
+  alias TalesForge.Ops.Config
   alias TalesForge.Turn.Adapters
   alias TalesForge.Turn.Checks.HistoryStrip
   alias TalesForge.Turn.Intention
@@ -120,12 +120,12 @@ defmodule TalesForge.Turn.Run do
   defp from_opts(opts, session_id) do
     [
       cast: Keyword.get_lazy(opts, :cast, fn -> Characters.cast(session_id) end),
-      role: Keyword.get_lazy(opts, :role, &TalesForge.AppRole.role/0),
+      role: Keyword.get_lazy(opts, :role, &TalesForge.Ops.Admin.AppRole.role/0),
       adapters: Keyword.get(opts, :adapters, %Adapters{})
     ]
   end
 
-  @doc "The feature flags of a turn, read from `TalesForge.Config`."
+  @doc "The feature flags of a turn, read from `TalesForge.Ops.Config`."
   @spec read_flags() :: %{atom() => boolean()}
   def read_flags do
     Map.merge(TalesForge.AI.Prompt.Ctx.read_flags(), %{

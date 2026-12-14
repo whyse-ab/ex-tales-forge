@@ -16,7 +16,7 @@ defmodule TalesForge.World.Features do
   `docs/design-tin-valley-world.md`.
   """
 
-  alias TalesForge.Config
+  alias TalesForge.Ops.Config
 
   @known ~w(inn_world antagonist hierarchical_locations)
   @requires %{"antagonist" => "inn_world"}

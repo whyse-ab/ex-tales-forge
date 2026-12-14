@@ -1,5 +1,5 @@
 alias TalesForge.Repo
-IO.puts("CFG model=#{TalesForge.LLM.tier2_model()} temp=#{TalesForge.Config.tier2_temperature()} max=#{TalesForge.Config.tier2_max_tokens()} role=#{TalesForge.AppRole.role()} variant=#{TalesForge.LLM.gm_variant()} base=#{Application.get_env(:ex_tales_forge, :xai_api_base, "default")}")
+IO.puts("CFG model=#{TalesForge.LLM.tier2_model()} temp=#{TalesForge.Ops.Config.tier2_temperature()} max=#{TalesForge.Ops.Config.tier2_max_tokens()} role=#{TalesForge.Ops.Admin.AppRole.role()} variant=#{TalesForge.LLM.gm_variant()} base=#{Application.get_env(:ex_tales_forge, :xai_api_base, "default")}")
 IO.puts("FLAGS " <> inspect(TalesForge.Game.Turn.read_flags() |> Enum.sort()))
 Repo.transaction(fn ->
   Repo.query!("SET TRANSACTION READ ONLY")

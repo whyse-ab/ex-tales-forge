@@ -1,7 +1,7 @@
 defmodule TalesForgeWeb.PlayLive do
   @moduledoc """
   The play page for one game session: shows the scene and turns, takes the player's action and follows turn progress over PubSub.
-  Only the session's owner or a team member opens it (`TalesForge.Tales.open!/2`); anyone else gets a 404.
+  Only the session's owner or a team member opens it (`TalesForge.Turn.Tales.open!/2`); anyone else gets a 404.
   """
 
   use TalesForgeWeb, :public_live_view
@@ -15,8 +15,8 @@ defmodule TalesForgeWeb.PlayLive do
 
   alias TalesForge.Characters
   alias TalesForge.Repo
-  alias TalesForge.Tales
   alias TalesForge.Turn
+  alias TalesForge.Turn.Tales
   alias TalesForgeWeb.PlayLive.{BookmarkEvents, GmReveal, SceneImage}
 
   @impl true

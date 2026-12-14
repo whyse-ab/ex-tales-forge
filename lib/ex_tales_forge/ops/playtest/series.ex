@@ -29,7 +29,7 @@ defmodule TalesForge.Ops.Playtest.Series do
 
   import Ecto.Query
 
-  alias TalesForge.Config
+  alias TalesForge.Ops.Config
   alias TalesForge.Ops.Playtest.Runner
   alias TalesForge.Repo
   alias TalesForge.Schemas.PlaytestRun

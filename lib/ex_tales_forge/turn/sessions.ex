@@ -32,7 +32,7 @@ defmodule TalesForge.Turn.Sessions do
 
   alias TalesForge.AI.Calls.{Steps, Tags}
   alias TalesForge.AI.Jev
-  alias TalesForge.Config
+  alias TalesForge.Ops.Config
   alias TalesForge.Repo
   alias TalesForge.Turn.Context
   alias TalesForge.Turn.Intent

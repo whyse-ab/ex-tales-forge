@@ -20,7 +20,7 @@ defmodule TalesForge.Application do
       {DNSCluster, query: Application.get_env(:ex_tales_forge, :dns_cluster_query) || :ignore},
       {Phoenix.PubSub, name: TalesForge.PubSub},
       TalesForge.Presence,
-      TalesForge.Online.Peer,
+      TalesForge.Ops.Admin.Online.Peer,
       {Task.Supervisor, name: TalesForge.Ops.Playtest.Supervisor},
       {Task.Supervisor, name: TalesForge.Ops.Playtest.SeriesSupervisor},
       {Task.Supervisor, name: TalesForge.AI.Jev.Supervisor},

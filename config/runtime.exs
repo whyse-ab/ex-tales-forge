@@ -267,7 +267,7 @@ end
 
 # Admin costs page (/admin/costs). Production's page reads playtest's
 # playtest-run AI spend live from playtest's GET /internal/costs; the URL is
-# playtest's base URL in config :ex_tales_forge, TalesForge.AppRole (config.exs).
+# playtest's base URL in config :ex_tales_forge, TalesForge.Ops.Admin.AppRole (config.exs).
 # COSTS_PEER_TOKEN (secret, same value on both apps) is the bearer token: it turns
 # on the endpoint on playtest and lets production call it. Unset = the endpoint
 # answers 404 and production's Playtest section says "not configured".
@@ -278,7 +278,7 @@ if config_env() != :test do
   # The product-app API that the Workflow app reads (GET /internal/product/*):
   # PRODUCT_APP_API_TOKEN. Unset = the route answers 404. The token that this
   # app sends to the Workflow app's POST /internal/workflow/work-log/turns
-  # (TalesForge.WorkflowClient.Http): WORKFLOW_API_TOKEN. Unset = no turn is sent.
+  # (TalesForge.Ops.WorkflowClient.Http): WORKFLOW_API_TOKEN. Unset = no turn is sent.
   # WORKFLOW_URL overrides the Workflow base URL (default in config.exs).
   config :ex_tales_forge, :product_api, token: System.get_env("PRODUCT_APP_API_TOKEN")
   config :ex_tales_forge, :workflow_api, token: System.get_env("WORKFLOW_API_TOKEN")
@@ -329,4 +329,4 @@ if config_env() != :test do
 end
 
 # Existing LLM key (also loaded elsewhere via System.get_env)
-# XAI_API_KEY is read by TalesForge.Config / LLM at runtime.
+# XAI_API_KEY is read by TalesForge.Ops.Config / LLM at runtime.

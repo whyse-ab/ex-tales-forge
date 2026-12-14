@@ -30,7 +30,13 @@ defmodule Mix.Tasks.Areas.Check do
       have. A new entry needs Fredrik's OK in the PR. When REF has no list,
       this comparison is skipped. The list at REF is read with the module
       renames of `Mix.Tasks.Health.Check.Renames`, so a renamed module is
-      not a new entry.
+      not a new entry. It also reads the caller path of each base entry at
+      its new path when the caller file moved: a file that is gone at the
+      base path is found by the modules it defined, under their new names.
+      So a moved caller file is not a new entry either (issue 897).
+      A new entry is accepted when its target module was defined on REF in a
+      file in no area: an existing call that is newly inside an area because
+      its target moved (issue 897, decision 0023).
 
   CI runs it in the Test job.
   """
@@ -39,6 +45,7 @@ defmodule Mix.Tasks.Areas.Check do
 
   import Mix.Compilers.Elixir, only: [source: 2, module: 2]
 
+  alias Mix.Tasks.Areas.Check.Moves
   alias Mix.Tasks.Health.Check.Renames
   alias TalesForge.Ops.Deploy
   alias TalesForge.Ops.Deploy.Lanes
@@ -66,7 +73,8 @@ defmodule Mix.Tasks.Areas.Check do
         references: references,
         allowlist: allowlist,
         files: String.split(out, "\n", trim: true),
-        base_allowlist: base_allowlist(opts[:base])
+        base_allowlist: base_entries(opts[:base]),
+        unassigned_on_base: Moves.unassigned_modules(opts[:base])
       })
 
     if Enum.all?(problems, fn {_, list} -> list == [] end) do
@@ -93,7 +101,9 @@ defmodule Mix.Tasks.Areas.Check do
       stale: check.allowlist |> Enum.reject(&MapSet.member?(pairs, &1)) |> Enum.sort(),
       unused: unused_patterns(check.areas, check.files),
       grown:
-        grown(check.base_allowlist, check.allowlist, Map.get(check, :renames, Renames.renames()))
+        check.base_allowlist
+        |> grown(check.allowlist, Map.get(check, :renames, Renames.renames()))
+        |> newly_inside(check)
     ]
   end
 
@@ -248,6 +258,17 @@ defmodule Mix.Tasks.Areas.Check do
     end
   end
 
+  # New entries whose target module was already inside an area on the base.
+  # An entry whose target was in no area on the base is accepted (decision 0023).
+  defp newly_inside(grown, check) do
+    unassigned = Map.get(check, :unassigned_on_base, MapSet.new())
+    Enum.reject(grown, fn {_from, mod} -> MapSet.member?(unassigned, mod) end)
+  end
+
+  defp base_entries(base) do
+    base |> base_allowlist() |> Moves.follow(Moves.moved_paths(base))
+  end
+
   defp grown(nil, _allowlist, _renames), do: []
 
   defp grown(before, allowlist, renames) do
@@ -277,7 +298,7 @@ defmodule Mix.Tasks.Areas.Check do
       end),
       section(
         problems[:grown],
-        "Allowlist entries added since the base (the list may only shrink; a new entry needs Fredrik's OK in the PR):",
+        "Allowlist entries added since the base (the list may only shrink; a new entry needs Fredrik's OK in the PR, unless its target module was in no area on the base):",
         fn {from, mod} -> "  #{from} -> #{mod}" end
       )
     ]

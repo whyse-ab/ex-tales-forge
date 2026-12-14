@@ -14,8 +14,8 @@ defmodule TalesForgeWeb.AdminLive.PlaytestLive.Index do
   import TalesForgeWeb.AdminComponents
   import TalesForgeWeb.CharacterChangesComponents
 
-  alias TalesForge.Config
-  alias TalesForge.Markdown
+  alias TalesForge.Ops.Config
+  alias TalesForgeWeb.Markdown
 
   alias TalesForge.Ops.Playtest
   alias TalesForge.Ops.Playtest.{CharacterChanges, Summary}

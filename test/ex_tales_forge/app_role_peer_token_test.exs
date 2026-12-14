@@ -1,7 +1,7 @@
 defmodule TalesForge.AppRolePeerTokenTest do
   use ExUnit.Case, async: false
 
-  alias TalesForge.AppRole
+  alias TalesForge.Ops.Admin.AppRole
 
   setup do
     previous = Application.get_env(:ex_tales_forge, :costs_peer)
@@ -11,7 +11,7 @@ defmodule TalesForge.AppRolePeerTokenTest do
   test "peer_token/0 is the trimmed shared token, nil when unset or blank" do
     Application.put_env(:ex_tales_forge, :costs_peer, token: "  s3cret \n")
     assert AppRole.peer_token() == "s3cret"
-    assert TalesForge.Costs.Peer.token() == "s3cret"
+    assert TalesForge.Ops.Admin.Costs.Peer.token() == "s3cret"
 
     Application.put_env(:ex_tales_forge, :costs_peer, token: "   ")
     assert AppRole.peer_token() == nil

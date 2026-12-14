@@ -54,7 +54,7 @@ TalesForge.Supervisor
   ├── Oban                             # queues: default:10, llm:5
   ├── DNSCluster
   ├── Phoenix.PubSub
-  ├── TalesForge.Presence, TalesForge.Online.Peer
+  ├── TalesForge.Presence, TalesForge.Ops.Admin.Online.Peer
   ├── Task.Supervisors                 # Playtest, Playtest series, IntentJev runs
   ├── AdminAuth.MembershipCache, Survey.Cache
   ├── TalesForgeWeb.Endpoint
@@ -241,7 +241,7 @@ Player input is blocked in `PlayLive` while `scene_loading` or `thinking` (`inpu
 | 2 Table GM | `TurnProcessor.run/3` inside `ProcessTurn` | `LLM.complete_turn` temp 0.7, 700 tokens | Validated `PlayerAction` + handler + rules + present NPCs | `GMStructuredResponse` (narrative first; capped npc_memory_updates, context_summary) |
 | Scene | `SceneProcessor` / `ProcessScene` | Same model as Tier 2 | Location + GM context | `{location_name, narrative}` |
 
-Raw player text never reaches Tier 2 (`Intent.sanitize_summary/1` strips instruction-injection phrases; `gm_system.txt` restates this). `TalesForge.LLM` is the only LLM client. Config lives in `TalesForge.Config`. Target: full turn < 3s (`mix e2e.smoke`).
+Raw player text never reaches Tier 2 (`Intent.sanitize_summary/1` strips instruction-injection phrases; `gm_system.txt` restates this). `TalesForge.LLM` is the only LLM client. Config lives in `TalesForge.Ops.Config`. Target: full turn < 3s (`mix e2e.smoke`).
 
 **Narration prompt layout (prompt caching).** Scene and GM calls send five messages in a fixed order (`TalesForge.AI.Prompt.Files`): system `narrator_system.txt` (shared voice) → system adventure rules → system task (`scene_system.txt` / `gm_system.txt`) → user session-stable (character sheet, adventure, opening scene) → user per-turn state (facts, location, inventory, NPCs, recent turns, server resolution, PlayerAction, handler). The first two are byte-identical across the scene call and every GM turn, and both calls use one strict `narration` `json_schema` (xAI caches `response_format` ahead of the messages), so with `x-grok-conv-id` = session id (scene and GM only; persona, scorer and intent use `<session id>:<purpose>` so they never land between GM turns on that id) the cache covers narrator + rules from the scene onwards, and narrator → session-stable on later turns. Keep `maxLength` / `maxItems` out of that schema: with them xAI reuses no cache at all (every GM call measured cached_tokens 128); the bookkeeping caps live in `GMStructuredResponse.decode/1`. Never put per-turn values in messages 1–4; `test/ex_tales_forge/turn/prompt_prefix_test.exs` guards the order. A JSON retry re-sends the same messages with a short correction appended.
 
@@ -919,7 +919,7 @@ TalesForge.LLM.complete_chronicler(system, user) ::
 
 Planned: the schema goes in `TalesForge.AI.LLM`, next to the narration schema (`narration_schema/1`) (not written yet).
 
-### Config (`TalesForge.Config`)
+### Config (`TalesForge.Ops.Config`)
 
 ```
 CHRONICLER_MAX_TOKENS=200
@@ -1547,8 +1547,8 @@ Each PR is independently reviewable and mergeable on a feature branch. The trace
   - `priv/prompts/chronicler_system.txt`
   - `lib/ex_tales_forge/game/prompts.ex` — schema + `build_chronicler_user/2`
   - `lib/ex_tales_forge/llm.ex` — `complete_chronicler/2`
-  - `lib/ex_tales_forge/config.ex` — tokens/temp
-  - `lib/ex_tales_forge/workers/process_front_moves.ex` — unique `[:session_id, :turn_number]`; args include `world_tick`; drop if tick advanced; re-check preconditions
+  - `lib/ex_tales_forge/ops/config.ex` — tokens/temp
+  - `lib/ex_tales_forge/turn/workers/process_front_moves.ex` — unique `[:session_id, :turn_number]`; args include `world_tick`; drop if tick advanced; re-check preconditions
   - `config/config.exs` — Oban queue `:sim` (do not share `:llm`)
   - Enqueue from TurnProcessor only when `sim.unmatched != []`
   - Tests: mock LLM illegal `hire_extra` with coin 0 → dropped; unknown `front_id` → dropped; player turn returns before job finishes using **`Oban.testing: :manual`** (default test config is `:inline` and would run the job inside `TurnProcessor`); tracer rules still do not enqueue

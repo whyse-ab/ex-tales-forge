@@ -7,17 +7,17 @@ defmodule TalesForgeWeb.AppComponents do
     LOCAL) and the short commit it runs. On production and playtest it is
     a link to the other app (`switch_url/2`). The admin top bar shows it.
   - `lives_on/1`: "<what> lives on production ↗", a link to a one-home page
-    (`TalesForge.AppRole` area) on the app that owns it.
+    (`TalesForge.Ops.Admin.AppRole` area) on the app that owns it.
   - `other_app_link/1`: "Same page on playtest ↗", for pages that exist on
     both apps with different data (sessions, costs, telemetry).
 
-  The role comes from `TalesForge.AppRole.role/1`; tests can pass `role`.
+  The role comes from `TalesForge.Ops.Admin.AppRole.role/1`; tests can pass `role`.
   """
 
   use Phoenix.Component
 
-  alias TalesForge.AppRole
   alias TalesForge.Ops
+  alias TalesForge.Ops.Admin.AppRole
 
   @doc """
   The environment badge. `role` defaults to this app's role; `sha` to the

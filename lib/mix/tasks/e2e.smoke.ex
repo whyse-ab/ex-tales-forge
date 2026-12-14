@@ -85,7 +85,7 @@ defmodule Mix.Tasks.E2e.Smoke do
       started_at: DateTime.to_iso8601(started_at),
       finished_at: DateTime.to_iso8601(DateTime.utc_now()),
       session_id: session.id,
-      llm_provider: TalesForge.Config.llm_provider(),
+      llm_provider: TalesForge.Ops.Config.llm_provider(),
       llm_source: LLM.llm_source(LLM.provider()),
       preflight: preflight,
       steps: steps,
@@ -108,9 +108,9 @@ defmodule Mix.Tasks.E2e.Smoke do
         {:error, reason} -> {:error, Exception.message(reason)}
       end
 
-    key = TalesForge.Config.xai_api_key()
+    key = TalesForge.Ops.Config.xai_api_key()
     key_ok = key_present?(key)
-    provider = TalesForge.Config.llm_provider()
+    provider = TalesForge.Ops.Config.llm_provider()
 
     warnings =
       []

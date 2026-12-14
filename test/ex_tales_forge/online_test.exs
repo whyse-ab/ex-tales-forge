@@ -1,11 +1,11 @@
 defmodule TalesForge.OnlineTest do
   use TalesForge.DataCase, async: false
 
-  alias TalesForge.Online
-  alias TalesForge.Online.Peer
+  alias TalesForge.Ops.Admin.Online
+  alias TalesForge.Ops.Admin.Online.Peer
 
-  doctest TalesForge.Online
-  doctest TalesForge.Online.Founders
+  doctest TalesForge.Ops.Admin.Online
+  doctest TalesForge.Ops.Admin.Online.Founders
 
   setup do
     on_exit(fn ->

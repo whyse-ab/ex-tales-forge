@@ -12,8 +12,8 @@ defmodule TalesForgeWeb.VersionPeerController do
 
   use TalesForgeWeb, :controller
 
-  alias TalesForge.AppRole
   alias TalesForge.Ops
+  alias TalesForge.Ops.Admin.AppRole
   alias TalesForgeWeb.PeerToken
 
   @doc "This app's role and running commit for a caller with the shared token."

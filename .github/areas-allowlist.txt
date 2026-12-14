@@ -96,10 +96,10 @@ lib/ex_tales_forge_web/live/creation_live/unsaved.ex -> TalesForge.Characters.Cr
 
 # Accounts has no public module yet.
 # These lines stay until Accounts has a public module.
-lib/ex_tales_forge/app_role.ex -> TalesForge.Accounts.BearerToken
+lib/ex_tales_forge/ops/admin/app_role.ex -> TalesForge.Accounts.BearerToken
 lib/ex_tales_forge/application.ex -> TalesForge.Accounts.AdminAuth.MembershipCache
 lib/ex_tales_forge/ops/admin/debug.ex -> TalesForge.Accounts.BearerToken
-lib/ex_tales_forge/product_api.ex -> TalesForge.Accounts.BearerToken
+lib/ex_tales_forge/ops/admin/product_api.ex -> TalesForge.Accounts.BearerToken
 lib/ex_tales_forge_web/components/sign_in_card.ex -> TalesForge.Accounts.AdminAuth.GitHub
 lib/ex_tales_forge_web/components/sign_in_card.ex -> TalesForge.Accounts.PlayerAuth.X
 lib/ex_tales_forge_web/components/sign_in_card.ex -> TalesForge.Accounts.ReviewerAuth
@@ -157,7 +157,7 @@ lib/ex_tales_forge/characters/store.ex -> TalesForge.World.Pack
 lib/ex_tales_forge/ops/admin/admin.ex -> TalesForge.World.Schemas.Scene
 lib/ex_tales_forge/ops/playtest/character_changes.ex -> TalesForge.World.Pack
 lib/ex_tales_forge/ops/playtest/jev_scorer.ex -> TalesForge.World.Features
-lib/ex_tales_forge/tales.ex -> TalesForge.World.Adventures
+lib/ex_tales_forge/turn/tales.ex -> TalesForge.World.Adventures
 lib/ex_tales_forge/turn/action_handler.ex -> TalesForge.World.Clock
 lib/ex_tales_forge/turn/apply.ex -> TalesForge.World.Clock
 lib/ex_tales_forge/turn/apply.ex -> TalesForge.World.Crossroads
@@ -202,8 +202,8 @@ lib/mix/tasks/e2e.smoke.ex -> TalesForge.World.Schemas.Scene
 # Not yet moved behind TalesForge.Characters.
 # To remove, call TalesForge.Characters and delete the line.
 lib/ex_tales_forge/ops/playtest/runner.ex -> TalesForge.Characters.Creation
-lib/ex_tales_forge/tales.ex -> TalesForge.Characters.Creation.Parts
-lib/ex_tales_forge/tales.ex -> TalesForge.Characters.Drafts.Listing
+lib/ex_tales_forge/turn/tales.ex -> TalesForge.Characters.Creation.Parts
+lib/ex_tales_forge/turn/tales.ex -> TalesForge.Characters.Drafts.Listing
 lib/ex_tales_forge/turn/adapters.ex -> TalesForge.Characters.Reactions
 lib/ex_tales_forge/turn/apply.ex -> TalesForge.Characters.Cast
 lib/ex_tales_forge/turn/checks/premise_check.ex -> TalesForge.Characters.Cast
@@ -232,8 +232,8 @@ lib/ex_tales_forge/characters/creation/read/jev.ex -> TalesForge.AI.Calls.Draft
 lib/ex_tales_forge/characters/memory/compression.ex -> TalesForge.AI.Calls
 lib/ex_tales_forge/characters/reactions.ex -> TalesForge.AI.Calls
 lib/ex_tales_forge/characters/thought.ex -> TalesForge.AI.LLM
-lib/ex_tales_forge/costs.ex -> TalesForge.AI.Calls
-lib/ex_tales_forge/costs/playtest_runs.ex -> TalesForge.AI.Calls
+lib/ex_tales_forge/ops/admin/costs.ex -> TalesForge.AI.Calls
+lib/ex_tales_forge/ops/admin/costs/playtest_runs.ex -> TalesForge.AI.Calls
 lib/ex_tales_forge/ops/playtest/focus_group.ex -> TalesForge.AI.LLM
 lib/ex_tales_forge/ops/playtest/jev_scorer.ex -> TalesForge.AI.Calls
 lib/ex_tales_forge/ops/playtest/reports.ex -> TalesForge.AI.Calls
@@ -273,3 +273,13 @@ lib/ex_tales_forge_web/live/admin/costs_live.ex -> TalesForge.AI.Calls.Metrics
 lib/mix/tasks/dev.check.ex -> TalesForge.AI.LLM
 lib/mix/tasks/e2e.smoke.ex -> TalesForge.AI.LLM
 lib/mix/tasks/focus_group.run.ex -> TalesForge.AI.LLM
+
+# Existing call, newly inside an area after #897.
+# Fredrik's one-off baseline for the move (issue 897). No new coupling.
+lib/ex_tales_forge/application.ex -> TalesForge.Ops.Admin.Online.Peer
+lib/ex_tales_forge/ops/admin/product_api.ex -> TalesForge.Turn.Rules.Coerce
+lib/ex_tales_forge/ops/maintenance/code_heat.ex -> TalesForge.Turn.Rules.Coerce
+lib/ex_tales_forge_web/controllers/costs_peer_controller.ex -> TalesForge.Ops.Admin.Costs.PlaytestRuns
+lib/ex_tales_forge_web/live/admin/costs_live.ex -> TalesForge.Ops.Admin.Costs.Peer
+lib/ex_tales_forge_web/live/admin/costs_live.ex -> TalesForge.Ops.Admin.Costs.PlaytestRuns
+lib/ex_tales_forge_web/live/admin/costs_live.ex -> TalesForge.Ops.Admin.ProductApi.Costs

@@ -1,7 +1,7 @@
-defmodule TalesForge.Online.Peer do
+defmodule TalesForge.Ops.Admin.Online.Peer do
   @moduledoc """
   Production's copy of the founders online on playtest, for
-  `TalesForge.Online.founders/0`.
+  `TalesForge.Ops.Admin.Online.founders/0`.
 
   On production with `COSTS_PEER_TOKEN` set, it asks playtest's
   `GET /internal/online` every 10 s (2 s timeout, no retries,
@@ -12,8 +12,8 @@ defmodule TalesForge.Online.Peer do
 
   use GenServer
 
-  alias TalesForge.AppRole
-  alias TalesForge.Online.Founders
+  alias TalesForge.Ops.Admin.AppRole
+  alias TalesForge.Ops.Admin.Online.Founders
 
   @path "/internal/online"
   @interval_ms 10_000

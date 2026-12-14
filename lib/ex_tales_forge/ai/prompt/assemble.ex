@@ -22,7 +22,7 @@ defmodule TalesForge.AI.Prompt.Assemble do
 
   @doc """
   Messages for a GM turn. Per-turn content, including the action, goes last.
-  `opts[:role]` picks the app role (default `TalesForge.AppRole.role/1`).
+  `opts[:role]` picks the app role (default `TalesForge.Ops.Admin.AppRole.role/1`).
   """
   @spec gm_messages(map(), GmTurn.t(), keyword()) :: [%{role: String.t(), content: String.t()}]
   def gm_messages(
@@ -33,7 +33,7 @@ defmodule TalesForge.AI.Prompt.Assemble do
     messages(gm_context, :gm, Keyword.put(opts, :data, Map.from_struct(turn)))
   end
 
-  # `opts`: `:role` (default `TalesForge.AppRole.role/0`), `:flags` and the
+  # `opts`: `:role` (default `TalesForge.Ops.Admin.AppRole.role/0`), `:flags` and the
   # call's `:data`.
   defp messages(gm_context, call, opts) do
     ctx = Ctx.from_gm_context(gm_context, call, opts)

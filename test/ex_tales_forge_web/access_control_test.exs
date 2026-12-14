@@ -11,8 +11,8 @@ defmodule TalesForgeWeb.AccessControlTest do
   import Phoenix.LiveViewTest
 
   alias Phoenix.LiveView.Socket
-  alias TalesForge.Turn.Sessions
   alias TalesForge.Repo
+  alias TalesForge.Turn.Sessions
   alias TalesForgeWeb.AdminLive.Hooks
 
   # {verb, path} of every route anyone may call signed out. Adding a route here
@@ -113,7 +113,7 @@ defmodule TalesForgeWeb.AccessControlTest do
         |> Phoenix.Router.routes()
         |> Enum.filter(&(&1.plug == TalesForgeWeb.WorkflowRedirectController))
 
-      assert length(routes) == 2 * length(TalesForge.AppRole.workflow_paths())
+      assert length(routes) == 2 * length(TalesForge.Ops.Admin.AppRole.workflow_paths())
 
       for %{path: path} <- routes, verb <- [:get, :post] do
         conn = dispatch(build_conn(), @endpoint, verb, concrete(path), %{})

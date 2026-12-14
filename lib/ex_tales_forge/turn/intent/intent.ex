@@ -23,7 +23,7 @@ defmodule TalesForge.Turn.Intent do
 
   require Logger
 
-  alias TalesForge.Config
+  alias TalesForge.Ops.Config
   alias TalesForge.Turn.Intent.Quoted
   alias TalesForge.Turn.Rules.Mechanics
   alias TalesForge.Turn.Rules.Movement
@@ -332,7 +332,7 @@ defmodule TalesForge.Turn.Intent do
     parameters =
       %{}
       |> maybe_put_skill(skill, action_type)
-      |> maybe_put_split(raw_action, TalesForge.Config.skill_split?())
+      |> maybe_put_split(raw_action, TalesForge.Ops.Config.skill_split?())
       |> maybe_put_wait_ticks(raw_action, action_type)
       |> maybe_put_train_skill(raw_action, action_type)
       |> Map.merge(infer_inventory_parameters(clues, action_type))

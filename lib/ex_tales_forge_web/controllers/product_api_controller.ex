@@ -1,6 +1,6 @@
 defmodule TalesForgeWeb.ProductApiController do
   @moduledoc """
-  The product-app API that Workflow reads (`TalesForge.ProductApi`,
+  The product-app API that Workflow reads (`TalesForge.Ops.Admin.ProductApi`,
   `Workflow.ProductApp.Http`). No other data.
 
   - `GET /internal/product/costs`: the AI spend of each day and the intent
@@ -16,7 +16,7 @@ defmodule TalesForgeWeb.ProductApiController do
 
   use TalesForgeWeb, :controller
 
-  alias TalesForge.ProductApi
+  alias TalesForge.Ops.Admin.ProductApi
   alias TalesForgeWeb.PeerToken
 
   @doc "The costs of the last 7 days."

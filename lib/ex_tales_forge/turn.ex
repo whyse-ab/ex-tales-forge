@@ -10,7 +10,7 @@ defmodule TalesForge.Turn do
   callers need: sessions, the play page, rules, records and the intent read
   for the eval.
 
-  Files inside `lib/ex_tales_forge/turn/` and `lib/ex_tales_forge/workers/`
+  Files inside `lib/ex_tales_forge/turn/`
   call their siblings, never this module. A call from inside the area to
   this module closes a cycle in the file graph.
 

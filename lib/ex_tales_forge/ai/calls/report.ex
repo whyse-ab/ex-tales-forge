@@ -487,7 +487,7 @@ defmodule TalesForge.AI.Calls.JevHealth do
 
   import Ecto.Query
 
-  alias TalesForge.Config
+  alias TalesForge.Ops.Config
   alias TalesForge.Repo
   alias TalesForge.Schemas.AICall
 

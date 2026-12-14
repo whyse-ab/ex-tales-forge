@@ -1,4 +1,4 @@
-defmodule TalesForge.Costs.PlaytestRuns do
+defmodule TalesForge.Ops.Admin.Costs.PlaytestRuns do
   @moduledoc """
   AI spend of playtest runs: what the playtest app's costs page shows, and what
   production's costs page reads live from playtest's `GET /internal/costs`
@@ -26,7 +26,7 @@ defmodule TalesForge.Costs.PlaytestRuns do
   import Ecto.Query
 
   alias TalesForge.AI.Calls
-  alias TalesForge.AppRole
+  alias TalesForge.Ops.Admin.AppRole
   alias TalesForge.Repo
   alias TalesForge.Schemas.AICall
   alias TalesForge.Schemas.PlaytestRun
@@ -61,13 +61,13 @@ defmodule TalesForge.Costs.PlaytestRuns do
   @doc """
   The line of a playtest-run call from its purpose and call type.
 
-      iex> TalesForge.Costs.PlaytestRuns.line("persona", "llm")
+      iex> TalesForge.Ops.Admin.Costs.PlaytestRuns.line("persona", "llm")
       "persona"
-      iex> TalesForge.Costs.PlaytestRuns.line("scorer", "jev")
+      iex> TalesForge.Ops.Admin.Costs.PlaytestRuns.line("scorer", "jev")
       "jev_scoring"
-      iex> TalesForge.Costs.PlaytestRuns.line("intent_shadow", "jev")
+      iex> TalesForge.Ops.Admin.Costs.PlaytestRuns.line("intent_shadow", "jev")
       "jev_intent"
-      iex> TalesForge.Costs.PlaytestRuns.line("intent", "llm")
+      iex> TalesForge.Ops.Admin.Costs.PlaytestRuns.line("intent", "llm")
       "other_game"
   """
   @spec line(String.t(), String.t()) :: String.t()

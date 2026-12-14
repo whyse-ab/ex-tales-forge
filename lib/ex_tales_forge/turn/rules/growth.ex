@@ -60,7 +60,7 @@ defmodule TalesForge.Turn.Rules.Progression do
   the playtest runner counts per run.
   """
 
-  alias TalesForge.Coerce
+  alias TalesForge.Turn.Rules.Coerce
   alias TalesForge.Turn.Rules.Mechanics
   alias TalesForge.Turn.Rules.Progression.RestAcc
   alias TalesForge.World.Clock
@@ -799,7 +799,7 @@ defmodule TalesForge.Turn.Rules.SkillSplit do
   defp reason_text("parts_do_not_sum"), do: "the parts must sum to the skill level."
   defp reason_text(_reason), do: "the request is not a valid split."
 
-  defp settings, do: TalesForge.Config.skill_split_settings()
+  defp settings, do: TalesForge.Ops.Config.skill_split_settings()
 end
 
 defmodule TalesForge.Turn.Rules.Reflection do
@@ -892,7 +892,7 @@ defmodule TalesForge.Turn.Rules.Train do
   No LP or failures are needed.
   """
 
-  alias TalesForge.Coerce
+  alias TalesForge.Turn.Rules.Coerce
   alias TalesForge.Turn.Rules.Mechanics
   alias TalesForge.Turn.Rules.Progression
   alias TalesForge.Turn.Trade.Inventory

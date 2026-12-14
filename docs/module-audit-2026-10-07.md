@@ -26,7 +26,7 @@ LOC is total lines (`wc -l`) in `lib/**/*.ex`. Modules nested in one file (e.g. 
 ## Method
 
 - `mix compile --force`: **0 warnings** (so no unused private functions, aliases or variables).
-- `mix xref callers <Module>` for all 155 compiled modules. `mix xref graph --format plain`, with a reachability walk from the real entry points: `application.ex` children, router/endpoint, `rel/overlays/bin/migrate` (Release), mix tasks, and modules named in config: `ash_domains`, `render_errors` (ErrorHTML/JSON), `TalesForge.Costs`, `Playtest.Runner`, `Config`, `AICalls.check_spend_caps`.
+- `mix xref callers <Module>` for all 155 compiled modules. `mix xref graph --format plain`, with a reachability walk from the real entry points: `application.ex` children, router/endpoint, `rel/overlays/bin/migrate` (Release), mix tasks, and modules named in config: `ash_domains`, `render_errors` (ErrorHTML/JSON), `TalesForge.Ops.Admin.Costs`, `Playtest.Runner`, `Config`, `AICalls.check_spend_caps`.
 - `mix xref unreachable` doesn't exist in Elixir 1.18 (removed). The compiler and xref cover what it used to do.
 - Cross-checks:
   - routes in `router.ex`;
@@ -74,9 +74,9 @@ LOC is total lines (`wc -l`) in `lib/**/*.ex`. Modules nested in one file (e.g. 
 | `TalesForge.Collab.Schemas.Doc` | `lib/ex_tales_forge/collab/schemas/doc.ex` | 24 | called by collab, collab/importer |
 | `TalesForge.Collab.Schemas.Interest` | `lib/ex_tales_forge/collab/schemas/interest.ex` | 27 | Decision interest marks (1 row on prod) |
 | `TalesForge.Collab.Schemas.MagicToken` | `lib/ex_tales_forge/collab/schemas/magic_token.ex` | 25 | Admin magic-link tokens (AdminAuth) |
-| `TalesForge.Config` | `lib/ex_tales_forge/config.ex` | 74 | Env config incl. flags (`NPC_REACTIONS`, `WORLD_AGENTS`); also config/runtime.exs |
-| `TalesForge.Costs` | `lib/ex_tales_forge/costs.ex` | 271 | Costs page + peer endpoint; config key `TalesForge.Costs` |
-| `TalesForge.Costs.Peer` | `lib/ex_tales_forge/costs/peer.ex` | 79 | called by W/controllers/costs_peer_controller, W/live/admin/costs_live |
+| `TalesForge.Ops.Config` | `lib/ex_tales_forge/ops/config.ex` | 74 | Env config incl. flags (`NPC_REACTIONS`, `WORLD_AGENTS`); also config/runtime.exs |
+| `TalesForge.Ops.Admin.Costs` | `lib/ex_tales_forge/ops/admin/costs.ex` | 271 | Costs page + peer endpoint; config key `TalesForge.Ops.Admin.Costs` |
+| `TalesForge.Ops.Admin.Costs.Peer` | `lib/ex_tales_forge/ops/admin/costs.ex` | 79 | called by W/controllers/costs_peer_controller, W/live/admin/costs_live |
 | `TalesForge.World.Fronts` | `lib/ex_tales_forge/fronts.ex` | 110 | Front persistence (15 rows prod, 54 playtest) |
 | `TalesForge.GMReasoning` | `lib/ex_tales_forge/gm_reasoning.ex` | 68 | called by game/turn_processor, playtest/reports |
 | `TalesForge.Game.ActionHandler` | `lib/ex_tales_forge/game/action_handler.ex` | 105 | called by game/turn_processor, npc_signals |
@@ -131,8 +131,8 @@ LOC is total lines (`wc -l`) in `lib/**/*.ex`. Modules nested in one file (e.g. 
 | `TalesForge.World.Schemas.Scene` | `lib/ex_tales_forge/schemas/scene.ex` | 29 | called by admin, game/context, game/npc_reactions, game/scene_processor +3 more |
 | `TalesForge.Schemas.SessionEvent` | `lib/ex_tales_forge/schemas/session_event.ex` | 30 | called by game/perception, game/turn_processor, gm_reasoning, schemas/game_session +1 more |
 | `TalesForge.Schemas.Turn` | `lib/ex_tales_forge/schemas/turn.ex` | 35 | called by admin, game/context, game/npc_reactions, game/turn_processor +4 more |
-| `TalesForge.Workers.ProcessScene` | `lib/ex_tales_forge/workers/process_scene.ex` | 22 | Oban worker, enqueued by `GameSessions` (5 jobs prod, 19 playtest) |
-| `TalesForge.Workers.ProcessTurn` | `lib/ex_tales_forge/workers/process_turn.ex` | 25 | Oban worker, enqueued by `GameSessions` (3 jobs prod, 82 playtest) |
+| `TalesForge.Workers.ProcessScene` | `lib/ex_tales_forge/turn/workers/process_scene.ex` | 22 | Oban worker, enqueued by `GameSessions` (5 jobs prod, 19 playtest) |
+| `TalesForge.Workers.ProcessTurn` | `lib/ex_tales_forge/turn/workers/process_turn.ex` | 25 | Oban worker, enqueued by `GameSessions` (3 jobs prod, 82 playtest) |
 | `TalesForgeWeb.AdminComponents` | `lib/ex_tales_forge_web/components/admin_components.ex` | 240 | called by W/components/layouts, W/live/admin/costs_live, W/live/admin/dashboard_live, W/live/admin/decision_live/index +8 more |
 | `TalesForgeWeb.AdminGithubAuthController` | `lib/ex_tales_forge_web/controllers/admin_github_auth_controller.ex` | 71 | routes `/admin/auth/github` + callback |
 | `TalesForgeWeb.AdminLive.CostsLive` | `lib/ex_tales_forge_web/live/admin/costs_live.ex` | 531 | route `live /admin/costs` |
@@ -186,7 +186,7 @@ LOC is total lines (`wc -l`) in `lib/**/*.ex`. Modules nested in one file (e.g. 
 |---|---|---:|---|
 | `TalesForge.Actions.NPC.EvaluateInitiative` | `lib/ex_tales_forge/actions/npc/evaluate_initiative.ex` | 19 | Jido action not listed in `NPCAgent` actions and never referenced; initiative is evaluated by `NPC.evaluate_initiative/2` instead. Since 2026-07-03. |
 | `TalesForge.Images` | `lib/ex_tales_forge/images.ex` | 29 | No callers anywhere (lib, test, config). "Phase 2 stub" for Tigris images; last real change 2026-07-10. |
-| `TalesForge.Workers.GenerateImage` | `lib/ex_tales_forge/workers/generate_image.ex` | 27 | Only enqueued by `TalesForge.Images` (itself unused). No-op worker; 0 jobs ever on prod or playtest. `images` Oban queue in config exists only for it. |
+| `TalesForge.Workers.GenerateImage` | `lib/ex_tales_forge/turn/workers/generate_image.ex` | 27 | Only enqueued by `TalesForge.Images` (itself unused). No-op worker; 0 jobs ever on prod or playtest. `images` Oban queue in config exists only for it. |
 | `TalesForgeWeb.PageController` | `lib/ex_tales_forge_web/controllers/page_controller.ex` | 11 | Not in router.ex (`/` is HomeLive). Phoenix scaffold from 2026-07-02. Its test (`page_controller_test.exs`) actually tests HomeLive. |
 | `TalesForgeWeb.PageHTML` | `lib/ex_tales_forge_web/controllers/page_html.ex` | 10 | Only for PageController; embeds `page_html/home.html.heex` (199 lines, the Phoenix welcome page). |
 

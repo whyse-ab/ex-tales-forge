@@ -5,7 +5,7 @@ defmodule TalesForge.Ops.Eval.JevOpts do
   They live in `opts[:jev][:switches]`. Request-switch defaults reproduce
   today's Jev request. `clarify_v2` and `runner_up` select the clarify
   band set used when scoring; the live path reads `JEV_CLARIFY_V2` from
-  `TalesForge.Config`, not this struct.
+  `TalesForge.Ops.Config`, not this struct.
   """
 
   @player_chars 600
@@ -33,10 +33,10 @@ defmodule TalesForge.Ops.Eval.JevOpts do
   Builds the switches from `mix intent.eval` flags, falling back to env vars.
 
   Flags win when set. Otherwise `SKILL_SPLIT`, `JEV_PLAYER_CHARS` and
-  `JEV_CLARIFY_V2` are read. Booleans follow `TalesForge.Config`: `on`,
+  `JEV_CLARIFY_V2` are read. Booleans follow `TalesForge.Ops.Config`: `on`,
   `true` and `1` are true. Missing values are today's defaults (split and
   clarify v2 off, 600 chars, no runner-up override, the window of
-  `TalesForge.Config`). `window` and `window_tokens` set the exchanges and
+  `TalesForge.Ops.Config`). `window` and `window_tokens` set the exchanges and
   the token budget of the window; `window_pad` is a JSON file of exchanges
   that fill a short window up to `window` (for cost and latency runs).
 

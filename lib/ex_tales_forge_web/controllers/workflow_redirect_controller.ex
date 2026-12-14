@@ -2,8 +2,8 @@ defmodule TalesForgeWeb.WorkflowRedirectController do
   @moduledoc """
   Workflow moved to its own app (whyse-workflow, board card "Workflow split
   5/5"). For 30 days, the old Workflow URLs on the product app
-  (`TalesForge.AppRole.workflow_paths/0`) redirect to the same path and query
-  on Workflow (`TalesForge.AppRole.base_url(:workflow)`).
+  (`TalesForge.Ops.Admin.AppRole.workflow_paths/0`) redirect to the same path and query
+  on Workflow (`TalesForge.Ops.Admin.AppRole.base_url(:workflow)`).
 
   The status is 307, so a POST stays a POST. Workflow does its own sign-in and
   token checks. Remove the routes after the 30 days.
@@ -11,7 +11,7 @@ defmodule TalesForgeWeb.WorkflowRedirectController do
 
   use TalesForgeWeb, :controller
 
-  alias TalesForge.AppRole
+  alias TalesForge.Ops.Admin.AppRole
 
   @doc "Redirects the request to the same path and query on Workflow."
   @spec show(Plug.Conn.t(), map()) :: Plug.Conn.t()

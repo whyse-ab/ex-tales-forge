@@ -1,10 +1,10 @@
 defmodule TalesForge.ConfigFlagsTest do
   @moduledoc """
-  `TalesForge.Config.on?/1`: a flag whose env var is unset is off.
+  `TalesForge.Ops.Config.on?/1`: a flag whose env var is unset is off.
   """
   use ExUnit.Case, async: false
 
-  alias TalesForge.Config
+  alias TalesForge.Ops.Config
 
   setup do
     previous = System.get_env("NPC_REACTIONS")

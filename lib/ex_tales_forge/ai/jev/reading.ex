@@ -507,7 +507,7 @@ defmodule TalesForge.AI.Jev.Reading do
 
   @doc "The catalogue of the Jev read: `:v2` with `JEV_CATALOGUE_V2=on`, else `:v1`."
   @spec catalogue() :: :v1 | :v2
-  def catalogue, do: if(TalesForge.Config.jev_catalogue_v2?(), do: :v2, else: :v1)
+  def catalogue, do: if(TalesForge.Ops.Config.jev_catalogue_v2?(), do: :v2, else: :v1)
 
   @doc """
   The catalogue v1 type for a v2 `action` (for the eval against v1 gold

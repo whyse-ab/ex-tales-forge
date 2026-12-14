@@ -32,7 +32,7 @@ defmodule TalesForge.CodingStandardsTest do
     TalesForge.World.Prices,
     TalesForge.World.Features,
     TalesForgeWeb.TimeAgo,
-    TalesForge.AppRole,
+    TalesForge.Ops.Admin.AppRole,
     TalesForge.Ops.Deploy.Lanes,
     TalesForge.Ops.Deploy.Lanes.CLI,
     Mix.Tasks.Deploy.CheckBoundaries,
@@ -42,7 +42,7 @@ defmodule TalesForge.CodingStandardsTest do
     TalesForge.Characters.Rows,
     TalesForge.Characters.Memory.Rows,
     TalesForge.Ops.Admin,
-    TalesForge.Coerce
+    TalesForge.Turn.Rules.Coerce
   ]
 
   for module <- @documented do

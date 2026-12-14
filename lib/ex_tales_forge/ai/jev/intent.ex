@@ -97,7 +97,7 @@ defmodule TalesForge.AI.Jev.Intent do
   The player-intent read as one TypeSafe Jev call, wired into live turns behind
   `INTENT_JEV` (`docs/design-jev-intent.md`).
 
-  `INTENT_JEV` is one global switch, read on every turn (`TalesForge.Config.intent_jev_mode/0`):
+  `INTENT_JEV` is one global switch, read on every turn (`TalesForge.Ops.Config.intent_jev_mode/0`):
 
     * `off` — the Elixir heuristic reads every turn, no Jev call (path `alias`,
       reason `switch_off`).
@@ -123,7 +123,7 @@ defmodule TalesForge.AI.Jev.Intent do
   require Logger
 
   alias TalesForge.AI.Calls
-  alias TalesForge.Config
+  alias TalesForge.Ops.Config
 
   alias TalesForge.Turn.Intent
   alias TalesForge.Turn.Intent.Bands

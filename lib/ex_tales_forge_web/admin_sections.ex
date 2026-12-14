@@ -13,12 +13,12 @@ defmodule TalesForgeWeb.AdminSections do
 
   Each item is a page or a place on a page. `nav: true` items are also in the
   nav; the home lists them all. An item with an `area` lives on one app only
-  (`TalesForge.AppRole`): on the other app its link goes there (`href/1`) and
+  (`TalesForge.Ops.Admin.AppRole`): on the other app its link goes there (`href/1`) and
   its label names that app. The decisions and the docs get their area from
-  their path (`TalesForge.AppRole.area_for_path/1`).
+  their path (`TalesForge.Ops.Admin.AppRole.area_for_path/1`).
   """
 
-  alias TalesForge.AppRole
+  alias TalesForge.Ops.Admin.AppRole
 
   @typedoc "A section's id."
   @type id :: :founders | :play | :operate | :develop | :docs
@@ -239,7 +239,7 @@ defmodule TalesForgeWeb.AdminSections do
   ]
 
   # Every item that lives on one app gets that app's area from its path
-  # (TalesForge.AppRole.area_for_path/1, the one map of path to home), so the
+  # (TalesForge.Ops.Admin.AppRole.area_for_path/1, the one map of path to home), so the
   # nav marks it by home and links there from the other app.
   @sections Enum.map(@plain_sections, fn section ->
               items =
@@ -322,7 +322,7 @@ defmodule TalesForgeWeb.AdminSections do
 
   @doc """
   The URL of `item` on this app: its path (and `#fragment`), or for a page
-  that lives on the other app the full URL there (`TalesForge.AppRole.link/3`).
+  that lives on the other app the full URL there (`TalesForge.Ops.Admin.AppRole.link/3`).
   """
   @spec href(item(), AppRole.role()) :: String.t()
   def href(item, role \\ AppRole.role()) do

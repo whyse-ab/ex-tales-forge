@@ -7,13 +7,13 @@ defmodule TalesForgeWeb.WebAppController do
   files served by the endpoint before the router.
 
   The name is a runtime value: "Tales Forge Playtest" on the playtest app
-  (`TalesForge.AppRole`), "Tales Forge" elsewhere, so the two installs can be
+  (`TalesForge.Ops.Admin.AppRole`), "Tales Forge" elsewhere, so the two installs can be
   told apart.
   """
 
   use TalesForgeWeb, :controller
 
-  alias TalesForge.AppRole
+  alias TalesForge.Ops.Admin.AppRole
 
   @theme "#1b1713"
 

@@ -3,13 +3,13 @@ defmodule TalesForgeWeb.AdminLive.CostsLiveTest do
 
   import Phoenix.LiveViewTest
 
-  alias TalesForge.Costs
-  alias TalesForge.Costs.Peer
-  alias TalesForge.Costs.PlaytestRuns
-  alias TalesForge.Turn.Sessions
+  alias TalesForge.Ops.Admin.Costs
+  alias TalesForge.Ops.Admin.Costs.Peer
+  alias TalesForge.Ops.Admin.Costs.PlaytestRuns
   alias TalesForge.Repo
   alias TalesForge.Schemas.AICall
   alias TalesForge.Schemas.PlaytestRun
+  alias TalesForge.Turn.Sessions
 
   setup %{conn: conn} do
     on_exit(fn ->

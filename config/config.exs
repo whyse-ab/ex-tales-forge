@@ -99,15 +99,15 @@ config :ex_tales_forge, TalesForge.Turn.Rules.Progression,
 # data, and sessions already in them keep playing. Add an id here to offer it.
 config :ex_tales_forge, TalesForge.World.Adventures, offered: ["tin_valley"]
 
-# Each thing lives in one place (TalesForge.AppRole): playtest runs only on
+# Each thing lives in one place (TalesForge.Ops.Admin.AppRole): playtest runs only on
 # playtest; each app redirects and links to the other. The role comes from
 # FLY_APP_NAME; these are the apps' base URLs.
-config :ex_tales_forge, TalesForge.AppRole,
+config :ex_tales_forge, TalesForge.Ops.Admin.AppRole,
   production_url: "https://tales-forge.fly.dev",
   playtest_url: "https://tales-forge-playtest.fly.dev"
 
 # The Workflow app (whyse-ab/workflow). The product app sends work-log turn
-# events to it (TalesForge.WorkflowClient.Http) and redirects the old Workflow
+# events to it (TalesForge.Ops.WorkflowClient.Http) and redirects the old Workflow
 # paths to it for 30 days (TalesForgeWeb.WorkflowRedirectController).
 config :ex_tales_forge, :workflow_client, base_url: "https://whyse-workflow.fly.dev"
 
@@ -121,7 +121,7 @@ config :ex_tales_forge, :workflow_client, base_url: "https://whyse-workflow.fly.
 # usd_sek: fixed USD->SEK rate with its date and source; update it by hand.
 # playtest_warn_usd: warn when playtest's fixed costs plus its projected AI
 #   spend for the month exceed this many USD.
-config :ex_tales_forge, TalesForge.Costs,
+config :ex_tales_forge, TalesForge.Ops.Admin.Costs,
   fixed_monthly: [
     %{
       name: "Fly app tales-forge",

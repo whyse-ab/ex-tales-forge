@@ -24,7 +24,7 @@ defmodule TalesForge.Ops.Maintenance.CodeHeatTest do
 
   test "traced_modules/0 lists the app's modules without the heat map's own modules" do
     modules = CodeHeat.traced_modules()
-    assert TalesForge.AppRole in modules
+    assert TalesForge.Ops.Admin.AppRole in modules
     refute CodeHeat in modules
     refute CodeHeat.Tracer in modules
     refute Enum.any?(modules, &String.starts_with?(Atom.to_string(&1), "Elixir.Mix.Tasks."))
@@ -39,8 +39,8 @@ defmodule TalesForge.Ops.Maintenance.CodeHeatTest do
       now = DateTime.utc_now()
 
       totals = %{
-        {TalesForge.AppRole, :role, 1} => {10, 300},
-        {TalesForge.AppRole, :playtest?, 1} => {50, 100},
+        {TalesForge.Ops.Admin.AppRole, :role, 1} => {10, 300},
+        {TalesForge.Ops.Admin.AppRole, :playtest?, 1} => {50, 100},
         {TalesForge.AI.LLM, :chat, 2} => {2, 900}
       }
 
@@ -82,7 +82,7 @@ defmodule TalesForge.Ops.Maintenance.CodeHeatTest do
 
         {:ok, _} =
           CodeHeat.save(
-            %{{TalesForge.AppRole, :role, 1} => {calls, calls * 10}},
+            %{{TalesForge.Ops.Admin.AppRole, :role, 1} => {calls, calls * 10}},
             %CodeHeat.Sample{
               started_at: DateTime.add(ended, -1, :hour),
               ended_at: ended,
@@ -97,7 +97,7 @@ defmodule TalesForge.Ops.Maintenance.CodeHeatTest do
 
       assert [
                %{
-                 "module" => "TalesForge.AppRole",
+                 "module" => "TalesForge.Ops.Admin.AppRole",
                  "function" => "role/1",
                  "calls" => 5,
                  "time_us" => 50
@@ -105,7 +105,7 @@ defmodule TalesForge.Ops.Maintenance.CodeHeatTest do
              ] =
                merged.rows
 
-      assert [%{label: "TalesForge.AppRole", calls: 5}] =
+      assert [%{label: "TalesForge.Ops.Admin.AppRole", calls: 5}] =
                CodeHeat.tiles(merged.rows, level: :module, metric: :calls)
     end
 

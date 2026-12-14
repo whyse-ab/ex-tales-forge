@@ -4,7 +4,7 @@
 
 2026-12-02. Docs only. Turns the 16 Oct concept ([player UI directions](../2026-10-16-player-ui-directions/README.md)) into slices Case can give Bobby.
 
-Fredrik asked for the player play UI to follow Direction C. Hobby mode, prod only; he merges. Merged game PRs auto-ship after the smoke check, so every slice had to be safe alone, behind the flag `ui_manuscript` (env `UI_MANUSCRIPT`, default off, same pattern as other `TalesForge.Config` flags; retired 3 Dec 2026). That was a play-page flag, not a world feature on the session.
+Fredrik asked for the player play UI to follow Direction C. Hobby mode, prod only; he merges. Merged game PRs auto-ship after the smoke check, so every slice had to be safe alone, behind the flag `ui_manuscript` (env `UI_MANUSCRIPT`, default off, same pattern as other `TalesForge.Ops.Config` flags; retired 3 Dec 2026). That was a play-page flag, not a world feature on the session.
 
 The play page today (`PlayLive`, `PlayComponents`): a story log of scene rows plus `turns.player_action` / `turns.narrative` (and a thought entry when `CHARACTER_MEMORY=on`), an action form with an Act button, a Visuals panel (location, `scenes.image_url`, people present), and a Character & gear panel below. On viewports below `lg`, the story column is `calc(100dvh - 5.5rem)` with the input at its bottom; Visuals and Character & gear follow after a scroll.
 
