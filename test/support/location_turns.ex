@@ -13,7 +13,7 @@ defmodule TalesForge.LocationTurns do
   alias TalesForge.Game.Effects
   alias TalesForge.Game.Gm
   alias TalesForge.Game.Intent
-  alias TalesForge.Game.Mechanics
+  alias TalesForge.Game.Rolls
   alias TalesForge.Game.Outcome
   alias TalesForge.Game.Place
   alias TalesForge.Game.Prompt
@@ -46,7 +46,7 @@ defmodule TalesForge.LocationTurns do
       {session, TalesForge.Game.Records.Persist.next_turn_number(session_id)}
       |> State.new({text, action}, role: :playtest, adapters: adapters)
       |> PremiseCheck.Step.check()
-      |> Mechanics.apply()
+      |> Rolls.apply()
       |> Reactions.react()
       |> Place.settle()
       |> Prompt.build()

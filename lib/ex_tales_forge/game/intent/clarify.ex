@@ -17,7 +17,7 @@ defmodule TalesForge.Game.Intent.Clarify do
        an `accept` below the goods threshold, clarify between them. A clear
        `accept` of an offer with options and no pick clarifies between the
        options. A clear `accept` (the buy) or `decline` acts.
-    2. **The action read.** The band (`TalesForge.Game.Intent.Clarification.band/2`)
+    2. **The action read.** The band (`band/2`)
        clarifies below the threshold for its class (moving goods or coins
        needs more confidence than talk) or when two plausible readings play
        out differently; the candidates are those readings.
@@ -35,10 +35,36 @@ defmodule TalesForge.Game.Intent.Clarify do
 
   The game never reads the player's words for any of this: Jev does
   (`TalesForge.AI.Jev.Reading`). The words only go to the GM to echo.
+
+  ## The band and the candidates
+
+  The act / clarify decision for a Jev intent reading, the candidate
+  readings a clarifying question offers, and the question for an attack
+  with no clear target.
+
+  The three entry points are `band/2`, `candidates/2` and `combat_target/3`.
+
+  A turn clarifies when the read is unsure or two plausible readings would
+  play out differently, acts when it is confident (`>= act_min`), and
+  otherwise plays its best guess:
+
+    * Moving goods or coins (`:coin` and `:items` classes) needs
+      `act_min`; below it the turn clarifies. Talk and the rest clarify
+      below `ask_below` (or Jev's raw confidence below `ask_below_raw`;
+      calibration lifts low raw reads a long way) only when the top two
+      readings fall in different classes, or for a move or a fight when the
+      target itself is unsure.
+    * A runner-up reading of another class with a probability of at least
+      the `runner_up` threshold (default #{0.25}) is plausible: two
+      plausible readings clarify.
+
+  The question itself is voiced by the GM, in character, echoing the
+  player's words (`decide/1`); there is no templated
+  "Do you want to …?" prompt. See `docs/design-trade-offers.md`.
   """
 
+  alias TalesForge.AI.Jev
   alias TalesForge.Game.Actions.SingleAction
-  alias TalesForge.Game.Intent.Clarification, as: IntentClarification
   alias TalesForge.Game.Trade.Inventory
   alias TalesForge.Game.Trade.Offer
 
@@ -292,7 +318,7 @@ defmodule TalesForge.Game.Intent.Clarify do
   # --- 2. and 3. the action read ----------------------------------------------------
 
   defp action_decision(%Input{band: :clarify} = input) do
-    candidates = IntentClarification.candidates(input.reading, input.candidates)
+    candidates = candidates(input.reading, input.candidates)
     {npc_id, npc} = addressed(input)
 
     {:clarify,
@@ -385,37 +411,6 @@ defmodule TalesForge.Game.Intent.Clarify do
       do: {target, name || target},
       else: {nil, nil}
   end
-end
-
-defmodule TalesForge.Game.Intent.Clarification do
-  @moduledoc """
-  The act / clarify decision for a Jev intent reading, the candidate
-  readings a clarifying question offers, and the question for an attack
-  with no clear target.
-
-  The three entry points are `band/2`, `candidates/2` and `combat_target/3`.
-
-  A turn clarifies when the read is unsure or two plausible readings would
-  play out differently, acts when it is confident (`>= act_min`), and
-  otherwise plays its best guess:
-
-    * Moving goods or coins (`:coin` and `:items` classes) needs
-      `act_min`; below it the turn clarifies. Talk and the rest clarify
-      below `ask_below` (or Jev's raw confidence below `ask_below_raw`;
-      calibration lifts low raw reads a long way) only when the top two
-      readings fall in different classes, or for a move or a fight when the
-      target itself is unsure.
-    * A runner-up reading of another class with a probability of at least
-      the `runner_up` threshold (default #{0.25}) is plausible: two
-      plausible readings clarify.
-
-  The question itself is voiced by the GM, in character, echoing the
-  player's words (`TalesForge.Game.Intent.Clarify`); there is no templated
-  "Do you want to …?" prompt. See `docs/design-trade-offers.md`.
-  """
-
-  alias TalesForge.AI.Jev
-  alias TalesForge.Game.Actions.SingleAction
 
   @default_act_min 0.70
   @default_ask_below 0.45
@@ -526,7 +521,7 @@ defmodule TalesForge.Game.Intent.Clarification do
   plausible. Otherwise it acts at a calibrated confidence `>= act_min` and
   plays its best guess in between.
 
-      iex> alias TalesForge.Game.Intent.Clarification, as: C
+      iex> alias TalesForge.Game.Intent.Clarify, as: C
       iex> C.band(%{action: :buy, confidence: 0.6, top2: [:buy, :speak], action_probabilities: %{buy: 0.9}})
       :clarify
       iex> C.band(%{action: :speak, confidence: 0.6, top2: [:speak, :observe], action_probabilities: %{speak: 0.6, observe: 0.4}})
@@ -760,20 +755,20 @@ end
 defmodule TalesForge.Game.Intent.Bands do
   @moduledoc """
   Assemble the act / clarify band opts from
-  `TalesForge.Game.Intent.Clarification.defaults/1`, the live Config values,
+  `TalesForge.Game.Intent.Clarify.defaults/1`, the live Config values,
   and caller overrides.
   """
 
-  alias TalesForge.Game.Intent.Clarification, as: IntentClarification
+  alias TalesForge.Game.Intent.Clarify
   alias TalesForge.Ops.Config
 
   @doc """
-  `IntentClarification.defaults(version)` with `overrides` applied for keys
+  `Clarify.defaults(version)` with `overrides` applied for keys
   that are present and not `nil` (including `0.0`).
   """
   @spec opts(:v1 | :v2, keyword()) :: keyword(float())
   def opts(version \\ :v1, overrides \\ []) do
-    Enum.map(IntentClarification.defaults(version), fn {key, default} ->
+    Enum.map(Clarify.defaults(version), fn {key, default} ->
       case Keyword.get(overrides, key) do
         nil -> {key, default}
         value -> {key, value}
@@ -817,7 +812,7 @@ defmodule TalesForge.Game.Intent.Calibration do
   `TalesForge.Ops.Eval.fit_calibration/2`) and stored as data in
   `priv/intent/calibration.json` with a version. A monotonic map never changes
   which reading is on top; it only moves the confidence the act / ask bands
-  (`TalesForge.Game.Intent.Clarification`) compare against.
+  (`TalesForge.Game.Intent.Clarify`) compare against.
 
   The file is read at compile time (`@external_resource`), so a new fit is a
   data change plus a rebuild. `version/0` is logged with every read.

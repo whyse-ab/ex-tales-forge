@@ -12,7 +12,7 @@ defmodule TalesForge.AI.Jev.IntentTest do
   alias TalesForge.Game.Actions.PlayerAction
   alias TalesForge.Game.Actions.SingleAction
   alias TalesForge.Game.Checks.HistoryStrip
-  alias TalesForge.Game.Intent.Clarification
+  alias TalesForge.Game.Intent.Clarify
   alias TalesForge.Game.Schemas.Turn
   alias TalesForge.Game.Sessions
   alias TalesForge.Repo
@@ -556,7 +556,7 @@ defmodule TalesForge.AI.Jev.IntentTest do
     test "below the ask threshold with readings that play out differently: the NPC clarifies, nothing moves" do
       context = intent_context()
       {reading, candidates} = unsure_reading(context)
-      assert Clarification.band(reading, act_min: 0.7, ask_below: 0.45) == :clarify
+      assert Clarify.band(reading, act_min: 0.7, ask_below: 0.45) == :clarify
 
       assert {:clarify, %PlayerAction{action: %SingleAction{action_type: :speak}} = action, _gm,
               meta} =

@@ -8,7 +8,6 @@
 lib/ex_tales_forge/ai/calls.ex -> TalesForge.Game.Rules.DiceSystem
 lib/ex_tales_forge/ai/jev/intent.ex -> TalesForge.Game.Intent
 lib/ex_tales_forge/ai/jev/intent.ex -> TalesForge.Game.Intent.Bands
-lib/ex_tales_forge/ai/jev/intent.ex -> TalesForge.Game.Intent.Clarification
 lib/ex_tales_forge/ai/jev/intent.ex -> TalesForge.Game.Intent.Clarify
 lib/ex_tales_forge/ai/jev/intent.ex -> TalesForge.Game.Intent.PlayerQuote
 lib/ex_tales_forge/ai/jev/intent.ex -> TalesForge.Game.Rules.Combat
@@ -245,7 +244,7 @@ lib/ex_tales_forge/ops/playtest/scorer.ex -> TalesForge.AI.LLM
 lib/ex_tales_forge/game/effects.ex -> TalesForge.AI.LLM
 lib/ex_tales_forge/game/checks/premise_check.ex -> TalesForge.AI.Calls.Steps
 lib/ex_tales_forge/game/context.ex -> TalesForge.AI.Prompt.Files
-lib/ex_tales_forge/game/mechanics.ex -> TalesForge.AI.Calls.Steps
+lib/ex_tales_forge/game/rolls.ex -> TalesForge.AI.Calls.Steps
 lib/ex_tales_forge/game/outcome.ex -> TalesForge.AI.Calls.Steps
 lib/ex_tales_forge/game/outcome.ex -> TalesForge.AI.Calls.Tags
 lib/ex_tales_forge/game/turn.ex -> TalesForge.AI.Calls.Steps

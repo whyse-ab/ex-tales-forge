@@ -12,7 +12,7 @@ defmodule TalesForge.Game.Intention do
       to a speaker (`Characters.Actions.OnPlayerTalked`) and its
       initiative (`Initiative`).
 
-  The turn applies them (`TalesForge.Game.Intentions`); nothing that
+  The turn applies them (`TalesForge.Game.Intention.Apply`); nothing that
   makes an Intention writes state.
 
       iex> TalesForge.Game.Intention.system("innkeep", {:warm, 0.05}, 48)

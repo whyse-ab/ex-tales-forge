@@ -13,7 +13,7 @@ defmodule TalesForge.Game.Qa0857Test do
   alias TalesForge.Game.Actions.SingleAction
   alias TalesForge.Game.Apply
   alias TalesForge.Game.Checks.PremiseCheck
-  alias TalesForge.Game.Mechanics
+  alias TalesForge.Game.Rolls
   alias TalesForge.Game.Rules.Combat
   alias TalesForge.Game.Sessions
   alias TalesForge.Game.Turn.State
@@ -48,7 +48,7 @@ defmodule TalesForge.Game.Qa0857Test do
 
     {session, 1}
     |> State.new({text, action}, Keyword.merge(opts, flags: @flags, role: :playtest))
-    |> Mechanics.apply()
+    |> Rolls.apply()
   end
 
   describe "6ab77f0f combat" do

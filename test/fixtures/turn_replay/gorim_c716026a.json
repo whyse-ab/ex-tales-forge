@@ -2,7 +2,7 @@
   "id": "gorim_c716026a",
   "source": "Fredrik's prod game as Gorim Stonehand, session c716026a-b8cb-4118-8fb3-18e365c2f001 (tin_valley, 2026-12-06), read with GET /internal/debug/sessions/:id",
   "owner": "Bobby (card A, PR A1). Case confirmed the bugs on this session.",
-  "note": "Turns 1, 3 and 4 were clarify-band Jev reads (recorded_intent). Each case replays the player action that IntentJev.clarify/3 builds for that read (the words go to the person who asks, with the question's candidates), and stubs the GM with the recorded narrative. On a clarify turn nothing moves, the GM prompt tail has no action JSON, and the prose check flags turn 3's payment prose. The candidates follow IntentClarification.candidates/2 for the recorded top 2. Gorim's start is his state on prod now; no personal data.",
+  "note": "Turns 1, 3 and 4 were clarify-band Jev reads (recorded_intent). Each case replays the player action that IntentJev.clarify/3 builds for that read (the words go to the person who asks, with the question's candidates), and stubs the GM with the recorded narrative. On a clarify turn nothing moves, the GM prompt tail has no action JSON, and the prose check flags turn 3's payment prose. The candidates follow Clarify.candidates/2 for the recorded top 2. Gorim's start is his state on prod now; no personal data.",
   "adventure_id": "tin_valley",
   "location_id": "valley_inn",
   "start": {

@@ -6,7 +6,7 @@ defmodule TalesForge.Game.Turn.State do
       {session, number}
       |> Turn.State.new({raw_action, intent}, opts)
       |> PremiseCheck.Step.check()
-      |> Game.Mechanics.apply()
+      |> Game.Rolls.apply()
       |> Game.Reactions.react()
       |> Game.Place.settle()
       |> Game.Notice.select()

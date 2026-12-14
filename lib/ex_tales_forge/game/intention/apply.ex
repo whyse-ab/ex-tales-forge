@@ -1,4 +1,4 @@
-defmodule TalesForge.Game.Intentions do
+defmodule TalesForge.Game.Intention.Apply do
   @moduledoc """
   The turn applies the rule-made Intentions of its characters
   (`TalesForge.Game.Intention`, `by: :system`); the code that makes them writes
@@ -25,9 +25,9 @@ defmodule TalesForge.Game.Intentions do
 
       iex> cast = %{"innkeep" => %TalesForge.Characters.GameCharacter{slug: "innkeep"}}
       iex> feel = TalesForge.Game.Intention.system("innkeep", {:feel, %{"emotion" => "wary"}}, nil)
-      iex> TalesForge.Game.Intentions.feel(cast, [feel])["innkeep"].runtime
+      iex> TalesForge.Game.Intention.Apply.feel(cast, [feel])["innkeep"].runtime
       %{"reaction" => %{"emotion" => "wary"}}
-      iex> TalesForge.Game.Intentions.feel(cast, []) == cast
+      iex> TalesForge.Game.Intention.Apply.feel(cast, []) == cast
       true
   """
   @spec feel(Cast.t(), [Intention.t()]) :: Cast.t()

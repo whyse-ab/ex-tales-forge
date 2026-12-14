@@ -14,7 +14,7 @@ defmodule TalesForge.Game.Reactions do
 
   alias TalesForge.AI.Calls.Steps
   alias TalesForge.Characters.Reactions, as: CharacterReactions
-  alias TalesForge.Game.Intentions
+  alias TalesForge.Game.Intention.Apply
   alias TalesForge.Game.Turn.State
 
   @doc "Writes `npcs.reactions` and `premise.findings`."
@@ -45,7 +45,7 @@ defmodule TalesForge.Game.Reactions do
             findings: findings
           })
 
-        cast = Intentions.feel(board.cast, CharacterReactions.intentions(reactions))
+        cast = Apply.feel(board.cast, CharacterReactions.intentions(reactions))
         {reactions, Map.put(board, :cast, cast)}
       end)
     else

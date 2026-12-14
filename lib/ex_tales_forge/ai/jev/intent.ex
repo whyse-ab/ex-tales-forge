@@ -106,7 +106,7 @@ defmodule TalesForge.AI.Jev.Intent do
       two plausible readings would play out differently (moving goods or
       coins needs `INTENT_ACT_MIN_CONFIDENCE`, talk only
       `INTENT_ASK_BELOW_CONFIDENCE`), best guess in between
-      (`TalesForge.Game.Intent.Clarification`). A clarify moves nothing: the
+      (`TalesForge.Game.Intent.Clarify`). A clarify moves nothing: the
       GM voices the question in character, echoing the player's words
       (`TalesForge.Game.Intent.Clarify`). The safety label sets
       the GM's quote (`TalesForge.Game.Intent.PlayerQuote`); `nefarious` is declined
@@ -127,7 +127,6 @@ defmodule TalesForge.AI.Jev.Intent do
 
   alias TalesForge.Game.Intent
   alias TalesForge.Game.Intent.Bands
-  alias TalesForge.Game.Intent.Clarification
   alias TalesForge.Game.Intent.Clarify
   alias TalesForge.Game.Rules.Combat
 
@@ -368,7 +367,7 @@ defmodule TalesForge.AI.Jev.Intent do
   # The confidence band, with `opts` overriding the config; a free-text answer
   # (`never_ask`) plays its best guess instead of asking.
   defp decide_band(%Read{reading: reading, raw_action: raw_action, opts: opts} = read) do
-    case Clarification.band(reading, band_opts(opts)) do
+    case Clarify.band(reading, band_opts(opts)) do
       :clarify -> if(Keyword.get(opts, :never_ask, false), do: :best_guess, else: :clarify)
       other -> other
     end
@@ -463,7 +462,7 @@ defmodule TalesForge.AI.Jev.Intent do
          [_ | _] <- people,
          {:unclear, _names} <-
            Combat.target(reading.target, raw_action, context_world(context, people)) do
-      Clarification.combat_target(reading, people, raw_action)
+      Clarify.combat_target(reading, people, raw_action)
     else
       _ -> nil
     end
@@ -647,7 +646,7 @@ defmodule TalesForge.AI.Jev.Intent do
   calibrated confidence, the top action probabilities, the band, the safety
   label and the calibration version.
   """
-  @spec reading_meta(Reading.reading(), Clarification.decision(), non_neg_integer()) ::
+  @spec reading_meta(Reading.reading(), Clarify.decision(), non_neg_integer()) ::
           map()
   def reading_meta(reading, band, latency_ms) do
     %{

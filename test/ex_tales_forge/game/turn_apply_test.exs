@@ -17,7 +17,7 @@ defmodule TalesForge.Game.TurnApplyTest do
   alias TalesForge.Characters.Schemas.GameCharacter
   alias TalesForge.Game.Effects
   alias TalesForge.Game.Gm
-  alias TalesForge.Game.Mechanics
+  alias TalesForge.Game.Rolls
   alias TalesForge.Game.Notice
   alias TalesForge.Game.Outcome
   alias TalesForge.Game.Place
@@ -60,7 +60,7 @@ defmodule TalesForge.Game.TurnApplyTest do
     {session, 1}
     |> State.new({text, player_action}, adapters: adapters, flags: flags, role: :playtest)
     |> PremiseCheck.Step.check()
-    |> Mechanics.apply()
+    |> Rolls.apply()
     |> Reactions.react()
     |> Place.settle()
     |> Notice.select()

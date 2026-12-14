@@ -6,7 +6,7 @@ defmodule TalesForge.Game.Records.Persist do
   fronts and NPC ticks, the work-log push, the GM's NPC updates, the
   characters (`TalesForge.Characters.persist_turn/2`), the NPC Intentions
   of the turn (`TalesForge.Characters.intentions/1`, applied by
-  `TalesForge.Game.Intentions.apply_all/2`) and the turn record (the GM
+  `TalesForge.Game.Intention.Apply.apply_all/2`) and the turn record (the GM
   prompt and the purses, `TalesForge.Game.Records`); then character memory
   and the thought. The NPC initiatives go back in the payload
   (`:npc_initiatives`), and `TalesForge.Game.Instance` broadcasts them
@@ -35,7 +35,7 @@ defmodule TalesForge.Game.Records.Persist do
   alias TalesForge.Characters
   alias TalesForge.Game.Actions.MechanicalResolution
   alias TalesForge.Game.CoinLine
-  alias TalesForge.Game.Intentions
+  alias TalesForge.Game.Intention.Apply
   alias TalesForge.Game.Processor.Scene
   alias TalesForge.Game.Records
   alias TalesForge.Game.Rules.Mechanics
@@ -123,7 +123,7 @@ defmodule TalesForge.Game.Records.Persist do
   end
 
   # What the present NPCs heard and how long their concerns waited, as
-  # Intentions applied in the transaction (`Game.Intentions.apply_all/2`),
+  # Intentions applied in the transaction (`Game.Intention.Apply.apply_all/2`),
   # after the characters write, so the rows mirror them on the next turn as
   # before. None when the character died. Returns the initiative payloads.
   defp npc_intentions(multi, %__MODULE__{world: world} = store) do
@@ -131,7 +131,7 @@ defmodule TalesForge.Game.Records.Persist do
       if saved.status == "dead" or Mechanics.dead?(world) do
         {:ok, []}
       else
-        {:ok, Intentions.apply_all(saved.id, Characters.intentions(heard(store, saved)))}
+        {:ok, Apply.apply_all(saved.id, Characters.intentions(heard(store, saved)))}
       end
     end)
   end
