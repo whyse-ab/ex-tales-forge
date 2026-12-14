@@ -377,7 +377,7 @@ defmodule TalesForge.Game.Ledger.GoodsTest do
 
         assert held_rows(rows, c.id) ==
                  for(
-                   i <- starting(c)[starting_key(c)] || [],
+                   i <- starting(c)[Ledger.Start.goods_key(starting(c))] || [],
                    (i["quantity"] || 1) > 0,
                    do: {i["id"], i["quantity"] || 1}
                  )
@@ -436,9 +436,4 @@ defmodule TalesForge.Game.Ledger.GoodsTest do
 
   # The starting goods and coins of a character are in its definition (#921).
   defp starting(c), do: c.definition || %{}
-
-  defp starting_key(%{controller: "gm", definition: %{"stock" => stock}}) when is_list(stock),
-    do: "stock"
-
-  defp starting_key(_character), do: "inventory"
 end

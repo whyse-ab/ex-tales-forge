@@ -80,7 +80,7 @@ defmodule TalesForge.Game.Ledger.Start do
 
     goods =
       definition
-      |> starting_goods(character.controller)
+      |> starting_goods()
       |> Enum.map(&goods(&1, values))
       |> Enum.filter(&(&1.quantity > 0))
 
@@ -97,10 +97,15 @@ defmodule TalesForge.Game.Ledger.Start do
       trade_facts(character, goods)
   end
 
-  # The starting goods: a pack NPC's stock, else the inventory of the
-  # character's definition (a player, or a minor foe whose definition is its sheet).
-  defp starting_goods(%{"stock" => stock}, "gm") when is_list(stock), do: stock
-  defp starting_goods(definition, _controller), do: definition["inventory"] || []
+  @doc """
+  The definition key that holds a character's starting goods: "stock" when
+  the definition has a stock list (a pack NPC), else "inventory".
+  """
+  @spec goods_key(map()) :: String.t()
+  def goods_key(%{"stock" => stock}) when is_list(stock), do: "stock"
+  def goods_key(_definition), do: "inventory"
+
+  defp starting_goods(definition), do: definition[goods_key(definition)] || []
 
   # The catalogue value of each item, for a sale of an item with no stock price.
   defp values, do: Map.new(Characters.item_catalogue(), &{&1["id"], &1["copper_value"]})

@@ -126,7 +126,7 @@ defmodule TalesForge.DataCase do
       |> TalesForge.Repo.all()
       |> Enum.flat_map(fn c ->
         own = Map.get(goods, c.id, %{})
-        items = if c.controller == "gm", do: "stock", else: "inventory"
+        items = Ledger.Start.goods_key(c.definition || %{})
 
         definition =
           (c.definition || %{})
