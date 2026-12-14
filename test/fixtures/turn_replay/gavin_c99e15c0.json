@@ -1,0 +1,59 @@
+{
+  "id": "gavin_c99e15c0",
+  "source": "Gavin's prod game, session c99e15c0 (tin_valley, 2026-12-09, 14:49-14:53 Stockholm time), turns 2 and 3, from the evidence in issue #832. The full turn records and Jev reads are not in the repo, so the player text and the reads are the ones the issue quotes; the part of turn 3 that the issue leaves out stays as the issue's ellipsis.",
+  "owner": "Bobby (#832).",
+  "note": "Turn 2: Jev read buy 0.99 aimed at Brenna, and the turn clarified (on prod the quoted words named no goods then). Since #831 the same read names the ale and the stew and acts in one step, so this replay plays turn 2 as the clarify turn prod played (words to Brenna, her priced stock as candidates) with the buy read that Clarify now carries (#832). Turn 3: Jev read buy 0.60 / speak 0.34, clarify band; with an open offer Jev also answers the offer question, and this replay takes its answer as a clear accept (0.90). Brenna's stock is hers on prod: 72 ale at 2c, 20 stew at 5c. The GM is stubbed with a short line (gm_stub), not the prod narration.",
+  "adventure_id": "tin_valley",
+  "location_id": "valley_inn",
+  "brenna_stock": [
+    {"id": "ale_mug", "name": "Ale", "price_copper": 2, "quantity": 72},
+    {"id": "stew_bowl", "name": "Bowl of Stew", "price_copper": 5, "quantity": 20}
+  ],
+  "turns": [
+    {
+      "turn": 2,
+      "text": "\"First time here, thank you. I think I will have both the ale and the stew please\"",
+      "recorded_intent": {
+        "action": "buy",
+        "target": "innkeep",
+        "band": "clarify",
+        "top2": [["buy", 0.99]]
+      },
+      "player_action": {
+        "overall_intent": "\"First time here, thank you. I think I will have both the ale and the stew please\"",
+        "action": {"action_type": "speak", "target": "innkeep", "parameters": {}},
+        "deferred_actions": [],
+        "confidence": 0.99,
+        "clarify": {
+          "words": "\"First time here, thank you. I think I will have both the ale and the stew please\"",
+          "candidates": ["Ale (2c)", "Bowl of Stew (5c)"],
+          "npc_id": "innkeep",
+          "npc": "Brenna Holt",
+          "style": "helpful",
+          "buy": {"action_type": "buy", "target": "innkeep", "parameters": {}}
+        }
+      },
+      "gm_stub": "Brenna beams. \"Both, is it? Ale's two copper and the stew's five.\""
+    },
+    {
+      "turn": 3,
+      "text": "\"Yes supper will be excellent.\" … \"Do you have change for this?\"",
+      "recorded_intent": {
+        "action": "buy",
+        "target": "innkeep",
+        "band": "clarify",
+        "top2": [["buy", 0.60], ["speak", 0.34]],
+        "offer_answer": "accept",
+        "offer_probabilities": {"accept": 0.90, "other": 0.06, "decline": 0.04}
+      },
+      "player_action": {
+        "overall_intent": "\"Yes supper will be excellent.\" … \"Do you have change for this?\"",
+        "action": {"action_type": "buy", "target": "innkeep", "parameters": {}},
+        "deferred_actions": [],
+        "confidence": 0.60,
+        "offer_answer": "accept"
+      },
+      "gm_stub": "Brenna takes the coin and counts out the change."
+    }
+  ]
+}

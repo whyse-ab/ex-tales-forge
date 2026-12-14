@@ -9,6 +9,16 @@ defmodule TalesForge.Turn.Trade.OfferTest do
 
   doctest Offer
 
+  # #832: with no offer open, a bare "yes" is a new message: it stays talk.
+  test "a bare yes with no open offer stays talk" do
+    speak = %SingleAction{action_type: :speak, target: "innkeep", parameters: %{}}
+    yes = %PlayerAction{overall_intent: "Yes.", action: speak}
+
+    for world <- [%{}, %{"open_offer" => nil}, nil] do
+      assert Offer.answered(yes, world) == yes
+    end
+  end
+
   test "an accepted offer is the trade, with nothing reworked" do
     brenna = %GameCharacter{name: "Brenna Holt", coins: %{"gold" => 2}}
     aric = %GameCharacter{name: "Aric", coins: %{"copper" => 9}}

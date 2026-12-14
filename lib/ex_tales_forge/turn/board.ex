@@ -38,6 +38,7 @@ defmodule TalesForge.Turn.Board do
   alias TalesForge.Turn.Trade.Bargain
   alias TalesForge.Turn.Trade.Inventory
   alias TalesForge.Turn.Trade.Offer
+  alias TalesForge.Turn.Trade.OpenOffer
   alias TalesForge.Turn.Trade.Served
 
   alias TalesForge.Turn.Structs.HandlerResult
@@ -110,7 +111,8 @@ defmodule TalesForge.Turn.Board do
       world_before
       |> put_in(["character"], board.character)
       |> walk_first(board)
-      |> answer_offer(board.player_action)
+      |> OpenOffer.answer(board.player_action)
+      |> OpenOffer.from_clarify(board.session.id, board.player_action)
       |> trade(board)
       |> apply_catalogue(board)
 
@@ -125,34 +127,6 @@ defmodule TalesForge.Turn.Board do
 
     {world_traded, inventory_result, %{board | handler: handler}}
   end
-
-  # The open offer answered (design-trade-offers.md): an accept is already
-  # the purchase (`Offer.answered/2`, at the turn's intention), so both an
-  # accept and a decline close it; any other message ages it. An unclear
-  # turn (`TalesForge.Turn.Intent.Clarify`) keeps it as it is, not aged: the
-  # person asks what the player meant (leaving, the giver gone or a new
-  # offer still end it).
-  defp answer_offer(world, %PlayerAction{clarify: %{}}), do: world
-
-  defp answer_offer(world, %PlayerAction{offer_answer: answer})
-       when answer in [:accept, :decline],
-       do: Map.delete(world, "open_offer")
-
-  defp answer_offer(%{"open_offer" => %{} = stored} = world, %PlayerAction{}) do
-    case Offer.aged(stored) do
-      nil -> Map.delete(world, "open_offer")
-      aged -> Map.put(world, "open_offer", aged)
-    end
-  end
-
-  defp answer_offer(world, %PlayerAction{}), do: world
-
-  # The open offer ends when the player leaves its place or its giver is gone.
-  defp expire_offer(%{"open_offer" => %{} = stored} = world) do
-    if Offer.expired?(stored, world), do: Map.delete(world, "open_offer"), else: world
-  end
-
-  defp expire_offer(world), do: world
 
   # A trade that walks first (`"move_to"`, `TalesForge.Turn.Intent`): the
   # character is at the place, with who is there, before the trade.
@@ -171,7 +145,7 @@ defmodule TalesForge.Turn.Board do
     world_traded
     |> maybe_move(board.handler)
     |> apply_location_presence(board.session)
-    |> expire_offer()
+    |> OpenOffer.expire()
     |> apply_pause_or_train(%{board | opts: Keyword.put(opts, :moved_from, moved_from)})
   end
 
@@ -416,7 +390,7 @@ defmodule TalesForge.Turn.Board do
 
     case decide_inventory(world_state, traders, board.player_action) do
       {:ok, %Offer{} = offer} ->
-        {open_offer(world_state, offer), {:ok, %{applied: [], traders: [], offer: offer}}}
+        {OpenOffer.put(world_state, offer), {:ok, %{applied: [], traders: [], offer: offer}}}
 
       {:ok, updated, details, changed} ->
         Logger.info("inventory applied session=#{session.id} changes=#{inspect(details.applied)}")
@@ -426,12 +400,6 @@ defmodule TalesForge.Turn.Board do
         Logger.warning("inventory skipped session=#{session.id} reason=#{reason}")
         {world_state, {:error, reason}}
     end
-  end
-
-  # The offer is the session's one open offer, replacing any other, made here.
-  defp open_offer(world_state, %Offer{} = offer) do
-    place = get_in(world_state, ["character", "location_id"])
-    Map.put(world_state, "open_offer", Offer.to_world(%{offer | location_id: place}))
   end
 
   # Asking a price is never a purchase (#470 retest, session 8a9dbde9; Jev's

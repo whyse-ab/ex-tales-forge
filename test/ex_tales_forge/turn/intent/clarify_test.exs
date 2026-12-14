@@ -158,4 +158,110 @@ defmodule TalesForge.Turn.Intent.ClarifyTest do
                })
     end
   end
+
+  # #832: an unclear buy carries its buy read, so the board makes its priced
+  # goods the open offer (`TalesForge.Turn.Board`). The shape (one item, a
+  # bundle, a pick-one) comes from the words, in `Inventory.named_item/3`.
+  describe "the unclear buy carries its buy (#832)" do
+    for words <- [
+          "I'll have the stew.",
+          "I will have both the ale and the stew please",
+          "The stew or the ale?"
+        ] do
+      test "band clarify on #{inspect(words)} keeps the buy, for the open offer" do
+        reading = Map.merge(buy_reading(%{}), %{confidence: 0.6, top2: [:buy, :speak]})
+
+        assert {:clarify, %Clarify{buy: %SingleAction{action_type: :buy, target: "innkeep"}} = c} =
+                 Clarify.decide(%Clarify.Input{
+                   reading: reading,
+                   band: :clarify,
+                   context: @context,
+                   words: unquote(words)
+                 })
+
+        assert %{"buy" => %{"action_type" => "buy", "target" => "innkeep"}} = Clarify.to_map(c)
+      end
+    end
+
+    test "a talk read in the clarify band carries no buy" do
+      reading = %{buy_reading(%{}) | action: :speak, top2: [:speak, :buy]}
+
+      assert {:clarify, %Clarify{buy: nil} = c} =
+               Clarify.decide(%Clarify.Input{reading: reading, band: :clarify, context: @context})
+
+      refute Map.has_key?(Clarify.to_map(c), "buy")
+    end
+
+    test "a clarify between the answers to an open offer carries no buy: the offer stays" do
+      offer = %{
+        "giver" => "innkeep",
+        "giver_name" => "Brenna Holt",
+        "item" => nil,
+        "price" => nil,
+        "options" => [
+          %{"item" => %{"id" => "ale_mug", "name" => "Ale"}, "price" => 2},
+          %{"item" => %{"id" => "stew_bowl", "name" => "Bowl of Stew"}, "price" => 5}
+        ]
+      }
+
+      reading =
+        Map.merge(buy_reading(%{}), %{offer_answer: :accept, offer_pick: nil, probabilities: %{}})
+
+      assert {:clarify, %Clarify{buy: nil, candidates: ["Ale (2c)", "Bowl of Stew (5c)"]}} =
+               Clarify.decide(%Clarify.Input{
+                 reading: reading,
+                 band: :clarify,
+                 words: "Yes.",
+                 context: %{"open_offer" => offer}
+               })
+    end
+
+    # Gavin, prod session c99e15c0, turn 3: Jev read buy 0.60 / speak 0.34,
+    # in the clarify band. With the open offer, the game checks it first and
+    # Jev's clear accept is the purchase (the two-step reply rule).
+    test "a clear accept of the open bundle acts, whatever the action band" do
+      offer = %{
+        "giver" => "innkeep",
+        "giver_name" => "Brenna Holt",
+        "item" => nil,
+        "price" => 7,
+        "options" => [],
+        "items" => [
+          %{"item" => %{"id" => "ale_mug", "name" => "Ale"}, "price" => 2},
+          %{"item" => %{"id" => "stew_bowl", "name" => "Bowl of Stew"}, "price" => 5}
+        ]
+      }
+
+      reading =
+        Map.merge(buy_reading(%{}), %{
+          confidence: 0.6,
+          top2: [:buy, :speak],
+          action_probabilities: %{buy: 0.6, speak: 0.34},
+          offer_answer: :accept,
+          offer_pick: nil,
+          probabilities: %{offer_answer: %{accept: 0.9, other: 0.06, decline: 0.04}}
+        })
+
+      assert :act =
+               Clarify.decide(%Clarify.Input{
+                 reading: reading,
+                 band: :clarify,
+                 words: ~s("Yes supper will be excellent." … "Do you have change for this?"),
+                 context: %{"open_offer" => offer}
+               })
+    end
+
+    test "a bare 'yes' with no open offer stays talk" do
+      reading = %{
+        action: :speak,
+        target: "innkeep",
+        confidence: 0.95,
+        top2: [:speak],
+        action_probabilities: %{speak: 0.95}
+      }
+
+      assert :act =
+               Clarify.decide(%Clarify.Input{reading: reading, context: @context, words: "Yes."})
+    end
+  end
 end

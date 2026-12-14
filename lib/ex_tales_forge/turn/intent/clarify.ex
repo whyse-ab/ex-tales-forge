@@ -38,6 +38,7 @@ defmodule TalesForge.Turn.Intent.Clarify do
   """
 
   alias TalesForge.Turn.Intent.Clarification, as: IntentClarification
+  alias TalesForge.Turn.Structs.SingleAction
   alias TalesForge.Turn.Trade.Inventory
   alias TalesForge.Turn.Trade.Offer
 
@@ -62,12 +63,14 @@ defmodule TalesForge.Turn.Intent.Clarify do
   # At or above this patience she helps; below it she brushes off.
   @helpful_from 5.0
 
-  defstruct words: "", candidates: [], npc_id: nil, npc: nil, style: :helpful
+  defstruct words: "", candidates: [], npc_id: nil, npc: nil, style: :helpful, buy: nil
 
   @typedoc """
   A clarifying question for the GM to voice: the player's `words`, the
   `candidates` it offers (short phrases), the person who asks (`npc_id`,
-  `npc`), when known, and how (`style`).
+  `npc`), when known, and how (`style`). For an unclear buy, `buy` is the buy
+  read: the board makes its priced goods the open offer, and nothing moves
+  (#832, `TalesForge.Turn.Board`).
   """
   @type style :: :helpful | :brusque
   @type t :: %__MODULE__{
@@ -75,7 +78,8 @@ defmodule TalesForge.Turn.Intent.Clarify do
           candidates: [String.t()],
           npc_id: String.t() | nil,
           npc: String.t() | nil,
-          style: style()
+          style: style(),
+          buy: SingleAction.t() | nil
         }
 
   defmodule Input do
@@ -126,16 +130,22 @@ defmodule TalesForge.Turn.Intent.Clarify do
     end
   end
 
-  @doc "The clarify as the player action carries it (`\"clarify\"`)."
+  @doc """
+  The clarify as the player action carries it (`\"clarify\"`), with the
+  unclear buy (`\"buy\"`) only when there is one.
+  """
   @spec to_map(t()) :: map()
-  def to_map(%__MODULE__{} = c),
-    do: %{
+  def to_map(%__MODULE__{} = c) do
+    map = %{
       "words" => c.words,
       "candidates" => c.candidates,
       "npc_id" => c.npc_id,
       "npc" => c.npc,
       "style" => Atom.to_string(c.style)
     }
+
+    if c.buy, do: Map.put(map, "buy", SingleAction.encode(c.buy)), else: map
+  end
 
   @doc """
   How the person asking works to understand: `:helpful` (echo the words,
@@ -291,7 +301,8 @@ defmodule TalesForge.Turn.Intent.Clarify do
        candidates: candidates,
        npc_id: npc_id,
        npc: npc,
-       style: style_of(input.context, npc_id)
+       style: style_of(input.context, npc_id),
+       buy: clarified_buy(input.reading)
      }}
   end
 
@@ -303,6 +314,12 @@ defmodule TalesForge.Turn.Intent.Clarify do
   end
 
   defp action_decision(%Input{}), do: :act
+
+  # The buy of an unclear buy read, for the open offer; nil for other reads.
+  defp clarified_buy(%{action: :buy, extraction: %{actions: [%SingleAction{} = buy | _]}}),
+    do: buy
+
+  defp clarified_buy(_reading), do: nil
 
   # A buy with no item, no options and no item target, whose words name
   # nothing in the seller's stock: `{seller_id, priced_stock}`, else nil.
@@ -354,7 +371,8 @@ defmodule TalesForge.Turn.Intent.Clarify do
         |> Enum.map(&"#{&1["name"] || &1["id"]} (#{&1["price_copper"]}c)"),
       npc_id: npc_id,
       npc: name,
-      style: style_of(input.context, npc_id)
+      style: style_of(input.context, npc_id),
+      buy: clarified_buy(input.reading)
     }
   end
 
