@@ -88,6 +88,11 @@ defmodule TalesForge.Game.Instance do
   Its state is a cache, never the truth: the world tick and the session's
   GameCharacters, read from Postgres when it starts and after every turn.
   Nothing reads the cache yet.
+
+  Spike #914 (decision 0025): the instance also holds the world's fact
+  ledger (`TalesForge.Game.Ledger`), loaded from Postgres when it starts.
+  `ledger/2` runs a slash command on it and lists the commands
+  a character can use now. Nothing in the live game loop calls it yet.
   """
 
   use GenServer
@@ -96,6 +101,7 @@ defmodule TalesForge.Game.Instance do
 
   alias TalesForge.Characters
   alias TalesForge.Game.Instance.Request
+  alias TalesForge.Game.Ledger
   alias TalesForge.Game.Schemas.GameSession
   alias TalesForge.Game.Turn
   alias TalesForge.Repo
@@ -110,6 +116,7 @@ defmodule TalesForge.Game.Instance do
     :running,
     :idle_timer,
     characters: [],
+    ledger: [],
     queue: :queue.new()
   ]
 
@@ -134,6 +141,15 @@ defmodule TalesForge.Game.Instance do
   @spec via(Ecto.UUID.t()) :: {:via, Registry, {module(), {:instance, Ecto.UUID.t()}}}
   def via(session_id), do: {:via, Registry, {TalesForge.World.Registry, {:instance, session_id}}}
 
+  @doc """
+  Spike #914: asks the session's fact ledger. `request` is
+  `{:command, actor, input}`, `{:seed, facts}`, `:ledger` or
+  `{:allowed, actor}`. Starts the instance when none runs.
+  """
+  @spec ledger(Ecto.UUID.t(), term()) :: term()
+  def ledger(session_id, request),
+    do: session_id |> ensure_started() |> GenServer.call({:ledger, request})
+
   @doc "The running instance of the session, or nil."
   @spec whereis(Ecto.UUID.t()) :: pid() | nil
   def whereis(session_id) do
@@ -152,20 +168,25 @@ defmodule TalesForge.Game.Instance do
   """
   @spec run_turn(Ecto.UUID.t(), Request.t()) :: {:ok, map()} | {:error, term()}
   def run_turn(session_id, %Request{session_id: session_id} = request) do
-    case session_id |> ensure_started() |> GenServer.call({:run_turn, request}, @call_timeout) do
-      {:played, result, rand} ->
-        if rand != :undefined, do: :rand.seed(rand)
-        result
-
-      {:crashed, kind, reason, stacktrace} ->
-        :erlang.raise(kind, reason, stacktrace)
-
-      {:error, _} = error ->
-        error
-    end
+    session_id
+    |> ensure_started()
+    |> GenServer.call({:run_turn, request}, @call_timeout)
+    |> played()
   catch
     :exit, reason -> {:error, {:turn_down, reason}}
   end
+
+  defp played({:played, result, :undefined}), do: result
+
+  defp played({:played, result, rand}) do
+    :rand.seed(rand)
+    result
+  end
+
+  defp played({:crashed, kind, reason, stacktrace}),
+    do: :erlang.raise(kind, reason, stacktrace)
+
+  defp played({:error, _} = error), do: error
 
   defp ensure_started(session_id) do
     case DynamicSupervisor.start_child(TalesForge.World.Supervisor, {__MODULE__, session_id}) do
@@ -184,6 +205,11 @@ defmodule TalesForge.Game.Instance do
   def handle_continue(:load, state), do: {:noreply, state |> load() |> idle()}
 
   @impl true
+  def handle_call({:ledger, request}, _from, state) do
+    {reply, ledger} = Ledger.ask(state.session_id, state.ledger, request)
+    {:reply, reply, %{state | ledger: ledger}}
+  end
+
   def handle_call({:run_turn, %Request{} = request}, from, state) do
     state = %{state | queue: :queue.in({request, from}, state.queue)}
     {:noreply, state |> cancel_idle() |> next()}
@@ -250,12 +276,15 @@ defmodule TalesForge.Game.Instance do
   defp announce(_session_id, _result), do: :ok
 
   defp load(%__MODULE__{session_id: session_id} = state) do
+    state = %{state | ledger: Ledger.load(session_id)}
+
     case Repo.get(GameSession, session_id) do
       %GameSession{world_state: world} ->
-        characters =
-          session_id |> Characters.list(all: true)
-
-        %{state | world_tick: Map.get(world || %{}, "world_tick"), characters: characters}
+        %{
+          state
+          | world_tick: Map.get(world || %{}, "world_tick"),
+            characters: Characters.list(session_id, all: true)
+        }
 
       nil ->
         state
