@@ -4,6 +4,10 @@
   "name": "Henrik Bale",
   "race": "human",
   "role": "merchant",
+  "stock": [
+    {"id": "rope_coil", "name": "Coil of rope", "price_copper": 8, "quantity": 3},
+    {"id": "lamp_oil", "name": "Flask of lamp oil", "price_copper": 3, "quantity": 6}
+  ],
   "default_location_id": "crossroads_square",
   "appearance": "Middle-aged trader in a travel-stained coat, clutching a satchel that looks too light.",
   "personality": "Anxious, quick to justify himself, watches exits when strangers approach.",

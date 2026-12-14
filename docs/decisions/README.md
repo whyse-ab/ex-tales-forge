@@ -44,3 +44,4 @@ Each file has:
 - [0027, Slash autocomplete is always on, and the player is the character](0027-slash-autocomplete-player.md)
 - [0028, Live goods play on the fact ledger only](0028-live-goods-on-the-ledger.md)
 - [0029, Starting goods come from the character definition; the word helpers are Items.Words](0029-starting-goods-from-definition.md)
+- [0030, Inventory feasibility rules are data, checked in CI before play](0030-inventory-feasibility-rules-as-data.md)

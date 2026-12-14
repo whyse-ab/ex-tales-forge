@@ -1,0 +1,8 @@
+{
+  "id": "empty_innkeep",
+  "name": "Dry Dolan",
+  "derive": {"race": "human", "standing": "commoner", "occupation": "innkeep"},
+  "stock": [
+    {"id": "torch", "name": "torch", "price_copper": 1, "quantity": 5}
+  ]
+}

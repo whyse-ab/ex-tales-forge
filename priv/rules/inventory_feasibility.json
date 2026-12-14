@@ -1,0 +1,16 @@
+{
+  "_doc": "Inventory feasibility rules (issue 834, decision 0030). Each occupation (derive.occupation of an NPC file) has a list of requirements. The stock of the NPC must meet every requirement. A requirement is {\"any_of\": [item ids]} or {\"group\": \"<name>\"}: at least one of the item ids, or at least one item of the named group. The group \"catalogue\" is every item of priv/characters/items.json. Item ids come from priv/characters/items.json. An occupation with no rule is not checked. The CI test test/ex_tales_forge/items/feasibility_test.exs checks the seed NPC files against these rules.",
+  "groups": {
+    "drink": ["ale_mug", "common_wine"],
+    "food": ["stew_bowl", "bread_cheese", "trail_rations"],
+    "smith_goods": ["miners_pick", "hunting_knife", "spearhead", "short_sword"],
+    "remedies": ["poultice", "herbal_kit"]
+  },
+  "occupations": {
+    "innkeep": [{"group": "food"}, {"group": "drink"}],
+    "barkeep": [{"group": "food"}, {"group": "drink"}],
+    "smith": [{"group": "smith_goods"}],
+    "herbalist": [{"group": "remedies"}],
+    "merchant": [{"group": "catalogue"}]
+  }
+}
