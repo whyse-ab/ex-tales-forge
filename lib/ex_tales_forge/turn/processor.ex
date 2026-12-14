@@ -5,9 +5,9 @@ defmodule TalesForge.Turn.Gm do
   `stream` adapter. Writes `narration`: `{:ok, gm_result}` or
   `{:error, reason}`.
 
-  On a turn the narration guard applies to (a clarify turn, or a turn that
-  booked no trade; #833), the GM text is buffered, and the narration guard
-  checks it before the player sees it (`TalesForge.Turn.Checks.NarrationGuard.Step`).
+  With the `narration_guard` flag on, on a clarify turn or a turn that booked
+  no trade (#833), the GM text is held back, and the narration guard checks
+  it before the player sees it (`TalesForge.Turn.Checks.NarrationGuard.Step`).
   """
 
   alias TalesForge.AI.Calls.Steps
@@ -18,18 +18,17 @@ defmodule TalesForge.Turn.Gm do
   @doc "Writes `narration`."
   @spec narrate(Run.t()) :: Run.t()
   def narrate(%Run{adapters: adapters, session: session} = turn) do
-    narration =
+    NarrationGuard.Step.narrate(turn, fn on_text ->
       Steps.time(:gm, fn ->
         adapters.gm.(%GmTurn{
           messages: turn.prompt.messages,
           player_action: turn.intent,
           handler: turn.outcome.handler,
           turn_number: turn.number,
-          opts: [session_id: session.id, on_text: NarrationGuard.Step.on_text(turn)]
+          opts: [session_id: session.id, on_text: on_text]
         })
       end)
-
-    NarrationGuard.Step.check(%{turn | narration: narration})
+    end)
   end
 end
 

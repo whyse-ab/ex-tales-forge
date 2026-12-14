@@ -172,6 +172,15 @@ defmodule TalesForge.Ops.Config do
   def jev_self_check?, do: on?("JEV_SELF_CHECK")
 
   @doc """
+  The narration guard (`TalesForge.Turn.Checks.NarrationGuard`, #833): on a
+  clarify turn or a turn with no booked trade, a server-built line replaces
+  a GM narration that names coins or goods the server did not book.
+  NARRATION_GUARD=on. Default off. On for playtest first (decision 0025).
+  """
+  @spec narration_guard?() :: boolean()
+  def narration_guard?, do: on?("NARRATION_GUARD")
+
+  @doc """
   Jev clarify bands v2 (`TalesForge.Turn.Intent.Clarification.defaults/1`):
   act_min 0.80, ask_below 0.45, raw ask_below 0.30, runner_up 0.40.
   JEV_CLARIFY_V2=on. Default off on prod and eval. With the flag off, the

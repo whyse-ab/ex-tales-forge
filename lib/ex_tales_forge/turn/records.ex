@@ -14,6 +14,7 @@ defmodule TalesForge.Turn.Records do
 
   alias TalesForge.Characters.Schemas.GameCharacter
   alias TalesForge.Repo
+  alias TalesForge.Turn.Schemas.SessionEvent
   alias TalesForge.Turn.Schemas.TurnRecord
 
   @doc """
@@ -59,6 +60,19 @@ defmodule TalesForge.Turn.Records do
   @spec get(Ecto.UUID.t(), pos_integer()) :: TurnRecord.t() | nil
   def get(session_id, turn_number),
     do: Repo.get_by(TurnRecord, game_session_id: session_id, turn_number: turn_number)
+
+  @doc """
+  The outcome records (`turn.outcome` event payloads) of a session, in one
+  query: `%{turn_number => record}`.
+  """
+  @spec outcomes(Ecto.UUID.t()) :: %{integer() => map()}
+  def outcomes(session_id) do
+    SessionEvent
+    |> where([e], e.game_session_id == ^session_id and e.kind == "turn.outcome")
+    |> select([e], {e.turn_number, e.payload})
+    |> Repo.all()
+    |> Map.new()
+  end
 
   # Each character's place and coins: `%{slug => %{"location_id" => _, "coins" => _}}`.
   defp purses(session_id) do

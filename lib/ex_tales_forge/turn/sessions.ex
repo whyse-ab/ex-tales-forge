@@ -38,6 +38,7 @@ defmodule TalesForge.Turn.Sessions do
   alias TalesForge.Turn.Context
   alias TalesForge.Turn.Intent
   alias TalesForge.Turn.Processor.Scene
+  alias TalesForge.Turn.Records
   alias TalesForge.Turn.Rules.Mechanics
   alias TalesForge.Turn.Schemas.GameSession
   alias TalesForge.Turn.Sessions.PubSub, as: SessionPubSub
@@ -228,30 +229,17 @@ defmodule TalesForge.Turn.Sessions do
 
   def pending_clarification(_world_state), do: nil
 
-  defp option_pick?(opts),
-    do:
-      not is_nil(Keyword.get(opts, :option_id)) and
-        not is_nil(Keyword.get(opts, :clarification_id))
+  defp option_pick?(opts), do: opts[:option_id] != nil and opts[:clarification_id] != nil
 
   # The text the turn plays. A picked option with no text of its own plays the
   # player's words from when the question was asked; any other answer to a
   # clarification needs that clarification to still be pending.
   defp action_text(session, text, opts) do
-    case Keyword.get(opts, :clarification_id) do
-      nil ->
-        {:ok, text}
-
-      clarification_id ->
-        case pending_clarification(session.world_state) do
-          %{"clarification_id" => ^clarification_id} = pending when text == "" ->
-            pending_text(pending)
-
-          %{"clarification_id" => ^clarification_id} ->
-            {:ok, text}
-
-          _ ->
-            {:error, :clarification_expired}
-        end
+    case {opts[:clarification_id], pending_clarification(session.world_state)} do
+      {nil, _pending} -> {:ok, text}
+      {id, %{"clarification_id" => id} = pending} when text == "" -> pending_text(pending)
+      {id, %{"clarification_id" => id}} -> {:ok, text}
+      _expired -> {:error, :clarification_expired}
     end
   end
 
@@ -269,6 +257,8 @@ defmodule TalesForge.Turn.Sessions do
         {scene.inserted_at, Scene.build_entry(scene)}
       end)
 
+    outcomes = Records.outcomes(session.id)
+
     turn_rows =
       session.turns
       |> Enum.sort_by(& &1.turn_number)
@@ -276,7 +266,7 @@ defmodule TalesForge.Turn.Sessions do
         [
           {turn.inserted_at,
            %{id: "#{turn.id}-player", role: "player", text: turn.player_action}},
-          {turn.inserted_at, gm_entry(turn)}
+          {turn.inserted_at, gm_entry(turn, outcomes[turn.turn_number])}
         ] ++ thought_rows(turn)
       end)
 
@@ -288,12 +278,17 @@ defmodule TalesForge.Turn.Sessions do
   @doc "The story entry of a turn's GM narrative (`entries-<turn_id>-gm` on the page)."
   @spec gm_entry(TalesForge.Turn.Schemas.Turn.t()) :: map()
   def gm_entry(turn) do
+    gm_entry(turn, Records.outcomes(turn.game_session_id)[turn.turn_number])
+  end
+
+  # `record` is the turn's outcome record, or nil.
+  defp gm_entry(turn, record) do
     %{
       id: "#{turn.id}-gm",
       role: "gm",
       text: turn.narrative || "",
       roll: TalesForge.Turn.Rules.RollLine.text(turn.mechanical_resolution),
-      coins: CoinLine.text(CoinLine.record_of(turn))
+      coins: CoinLine.text(record)
     }
   end
 
@@ -413,20 +408,27 @@ defmodule TalesForge.Turn.Sessions do
         jev_option(req, clarification_id, option_id)
 
       {:answer, clarification_id} ->
-        pending = get_pending(req.session, clarification_id)
-        enriched = (pending["raw_action"] || "") <> "\nClarification: " <> req.raw_action
-        Jev.resolve(req.context, enriched, never_ask: true)
+        Jev.resolve(req.context, answered_text(req, clarification_id), never_ask: true)
 
       :message ->
         Jev.resolve(req.context, req.raw_action)
     end
   end
 
+  # The pending question's words with the player's typed answer.
+  defp answered_text(%Request{} = req, clarification_id) do
+    pending = get_pending(req.session, clarification_id)
+    (pending["raw_action"] || "") <> "\nClarification: " <> req.raw_action
+  end
+
   defp jev_option(%Request{} = req, clarification_id, option_id) do
     pending = get_pending(req.session, clarification_id)
-    option = Enum.find(pending["options"] || [], &(&1["id"] == option_id))
-    if is_nil(option), do: raise(ArgumentError, "invalid clarification option")
-    Jev.resolve_option(pending, option, req.context)
+    Jev.resolve_option(pending, pending_option(pending, option_id), req.context)
+  end
+
+  defp pending_option(pending, option_id) do
+    Enum.find(pending["options"] || [], &(&1["id"] == option_id)) ||
+      raise(ArgumentError, "invalid clarification option")
   end
 
   # Intent extraction + validation (the heuristic or the Jev
@@ -462,9 +464,7 @@ defmodule TalesForge.Turn.Sessions do
         {resolve_clarification_option(req, clarification_id, option_id), :clarification}
 
       {:answer, clarification_id} ->
-        pending = get_pending(req.session, clarification_id)
-        enriched = pending["raw_action"] <> "\nClarification: " <> req.raw_action
-        {Intent.extract_intent(enriched, req.context), :llm}
+        {Intent.extract_intent(answered_text(req, clarification_id), req.context), :llm}
 
       :message ->
         resolve_message(req)
@@ -483,10 +483,7 @@ defmodule TalesForge.Turn.Sessions do
 
   defp resolve_clarification_option(%Request{} = req, clarification_id, option_id) do
     pending = get_pending(req.session, clarification_id)
-
-    option =
-      Enum.find(pending["options"], &(&1["id"] == option_id)) ||
-        raise(ArgumentError, "invalid clarification option")
+    option = pending_option(pending, option_id)
 
     extraction = %TalesForge.Turn.Structs.IntentExtraction{
       overall_intent: pending["overall_intent"],

@@ -595,6 +595,10 @@ defmodule TalesForge.World do
   @spec prices([agent()], map(), map() | keyword()) :: {map(), [String.t()]}
   def prices(agents, world, turn), do: Prices.resolve(agents, world, struct!(Prices.Turn, turn))
 
+  @doc "Copper as the price line says it, for example \"3 silver\" (`TalesForge.World.Prices.money/1`)."
+  @spec money(non_neg_integer()) :: String.t()
+  defdelegate money(copper), to: Prices
+
   # Fronts
 
   @doc "The session's fronts for the world simulation (`TalesForge.World.Fronts.sim_fronts/1`)."

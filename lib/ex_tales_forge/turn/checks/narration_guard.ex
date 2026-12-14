@@ -18,24 +18,25 @@ defmodule TalesForge.Turn.Checks.NarrationGuard do
   When the check finds a violation, the reply becomes a server-built
   in-character line from the trader: the clarify question with the priced
   candidates from real stock, said as the price line says them
-  (`TalesForge.World.Prices`), or a neutral line with no amounts and no
-  goods. Pure: no Repo, no LLM.
+  (`TalesForge.World.money/1`), or a neutral line with no amounts and no
+  goods. Pure: no Repo, no file, no LLM. The caller gives the item
+  catalogue in `facts`.
   """
-
-  alias TalesForge.Turn.CoinLine
 
   @typedoc """
   What the check reads: `:clarify` (the turn's clarify map or nil),
   `:record` (the outcome record or nil), `:balance` (the player's coins
   after the turn, in copper), `:stock` (the stock of the present traders),
-  `:trader` (the name of the trader who speaks, or nil).
+  `:trader` (the name of the trader who speaks, or nil), `:catalogue` (the
+  item catalogue, `TalesForge.Characters.item_catalogue/0`).
   """
   @type facts :: %{
           optional(:clarify) => map() | nil,
           optional(:record) => map() | nil,
           optional(:balance) => non_neg_integer(),
           optional(:stock) => [map()],
-          optional(:trader) => String.t() | nil
+          optional(:trader) => String.t() | nil,
+          optional(:catalogue) => [map()]
         }
 
   @type finding :: %{kind: :coins | :goods, detail: String.t()}
@@ -94,8 +95,8 @@ defmodule TalesForge.Turn.Checks.NarrationGuard do
   @own_re ~r/\b(?:your|you\s+(?:still\s+|now\s+)?(?:have|hold|carry|keep|got)|you've\s+got|left\s+(?:with|in\s+your))\b/
 
   # A booked payment or its change: "three copper total", "counts out",
-  # "your change", "back".
-  @payment_re ~r/\b(?:total|altogether|in\s+all|counts?|counted|counting|change|back|pays?|paid|payment|hands?\s+(?:you\s+)?over|handed)\b/
+  # "your change", "thirty copper back".
+  @payment_re ~r/\b(?:total|altogether|in\s+all|counts?\s+out|counted\s+out|your\s+change|change\s+back|(?:coppers?|silvers?|gold|coins?)\s+back|back\s+to\s+you|pays?|paid|payment|hands?\s+(?:you\s+)?over|handed)\b/
 
   # An NPC price or offer is not an amount of the player.
   @price_re ~r/\b(?:for|costs?|priced?|each|apiece|per)\b/
@@ -104,12 +105,14 @@ defmodule TalesForge.Turn.Checks.NarrationGuard do
   @handover_re ~r/\bcoins?\s+you\s+(?:slide|slid|hand|pass|give|count|lay|set|put|push)\b|\b(?:sweeps|scoops|takes|pockets|collects|accepts|tucks)\s+(?:up\s+)?(?:the|your)\s+(?:coins?|coppers|silvers?|gold)\b/
 
   # Goods offered or served.
-  @offer_re ~r/\b(?:instead|offers?|offered|offering|serve[sd]?|serving|rather|how\s+about|what\s+about|recommend)\b|\?/
+  @offer_re ~r/\b(?:instead|offers?|offered|offering|serve[sd]?|serving|rather|how\s+about|what\s+about|recommend|would\s+you\s+like|care\s+for)\b/
 
   @priced_candidate_re ~r/^(.+?)\s+\((\d+)c\)$/
 
   @neutral "waits, and asks what you mean."
   @brusque "says, \"Speak plainly.\""
+  # With no trader to speak, the narrator asks.
+  @narrator "The moment passes. What do you want to do?"
 
   @doc "True when the check applies: a clarify turn, or a turn that booked no trade."
   @spec applies?(map() | nil, map() | nil) :: boolean()
@@ -146,10 +149,11 @@ defmodule TalesForge.Turn.Checks.NarrationGuard do
   @spec replacement(facts()) :: String.t()
   def replacement(facts) do
     clarify = facts[:clarify] || %{}
-    who = facts[:trader] || clarify["npc"] || "The trader"
+    who = facts[:trader] || clarify["npc"]
     priced = priced_candidates(List.wrap(clarify["candidates"]), facts[:stock] || [])
 
     cond do
+      is_nil(who) -> @narrator
       clarify["style"] == "brusque" -> "#{who} #{@brusque}"
       priced == [] -> "#{who} #{@neutral}"
       true -> "#{who} asks, \"#{question(priced)}\""
@@ -170,7 +174,7 @@ defmodule TalesForge.Turn.Checks.NarrationGuard do
         [_, name, _price] <- [Regex.run(@priced_candidate_re, candidate) || []],
         item when not is_nil(item) <- [stock_item(stock, name)] do
       "#{String.downcase(name)} for " <>
-        CoinLine.money(item["price_copper"] || 0)
+        TalesForge.World.money(item["price_copper"] || 0)
     end
   end
 
@@ -269,7 +273,7 @@ defmodule TalesForge.Turn.Checks.NarrationGuard do
 
     text
     |> offered_or_served()
-    |> Enum.flat_map(&named_items(&1, allowed ++ catalogue()))
+    |> Enum.flat_map(&named_items(&1, allowed ++ (facts[:catalogue] || [])))
     |> Enum.uniq_by(& &1["id"])
     |> Enum.reject(&allowed?(&1, allowed))
     |> Enum.map(&%{kind: :goods, detail: String.downcase(&1["name"] || &1["id"])})
@@ -317,26 +321,22 @@ defmodule TalesForge.Turn.Checks.NarrationGuard do
     short? = length(words) > 1 and Enum.at(words, -2) == "of" and last not in @generic
     if short?, do: [name, last], else: [name]
   end
-
-  defp catalogue do
-    Path.join(:code.priv_dir(:ex_tales_forge), "characters/items.json")
-    |> File.read!()
-    |> Jason.decode!()
-    |> Map.fetch!("items")
-  end
 end
 
 defmodule TalesForge.Turn.Checks.NarrationGuard.Step do
   @moduledoc """
   The narration guard as the GM stage runs it (#833,
-  `TalesForge.Turn.Checks.NarrationGuard`).
+  `TalesForge.Turn.Checks.NarrationGuard`). The guard runs only with the
+  `narration_guard` flag on (`NARRATION_GUARD=on`, decision 0025).
 
-  On a guarded turn the GM stream is dropped while the GM writes. After the
+  On a guarded turn the GM stream is held back while the GM writes. After the
   GM reply, the check runs on the finished narration. When it finds a
   violation, the stored narration becomes the server-built trader line, the
+  turn keeps the GM's own text in `gm_text` (the prose check reads it), the
   replacement is logged (turn number, what was found) and stored as a
-  `turn.narration_replaced` event. When the GM streamed, the text the player
-  gets then goes out as one chunk, so the player never sees replaced text.
+  `turn.narration_replaced` event. When the GM streamed (`gm_streamed`), the
+  text the player gets then goes out as one chunk, so the player never sees
+  replaced text.
   """
 
   require Logger
@@ -346,52 +346,49 @@ defmodule TalesForge.Turn.Checks.NarrationGuard.Step do
   alias TalesForge.Turn.Run
   alias TalesForge.Turn.Trade.Inventory
 
-  @doc "True when the guard applies to `turn`: a clarify turn, or no booked trade."
+  @doc """
+  True when the guard applies to `turn`: the flag is on, and it is a clarify
+  turn or a turn with no booked trade.
+  """
   @spec guarded?(Run.t()) :: boolean()
-  def guarded?(%Run{} = turn), do: NarrationGuard.applies?(turn.intent.clarify, record(turn))
-
-  @doc "Remembers that the GM streamed text for `session_id`."
-  @spec streamed(String.t()) :: true
-  def streamed(session_id), do: Process.put({__MODULE__, :streamed, session_id}, true)
-
-  @doc """
-  The text the GM wrote for `session_id` and `number`: `stored`, or the GM
-  text that the guard replaced on this turn.
-  """
-  @spec gm_text(String.t(), integer(), String.t() | nil) :: String.t() | nil
-  def gm_text(session_id, number, stored),
-    do: Process.delete({__MODULE__, :gm_text, session_id, number}) || stored
+  def guarded?(%Run{} = turn) do
+    Run.flag?(turn, :narration_guard) and
+      NarrationGuard.applies?(turn.intent.clarify, record(turn))
+  end
 
   @doc """
-  The GM stream callback for `turn`: the live stream, or on a guarded turn a
-  callback that only remembers that the GM streamed.
+  Writes `narration` with `call`, which gets the GM stream callback. On a
+  guarded turn the callback holds the text back, and the check runs on the
+  finished narration.
   """
-  @spec on_text(Run.t()) :: (term() -> term())
-  def on_text(%Run{adapters: adapters, session: session} = turn) do
+  @spec narrate(Run.t(), ((term() -> term()) -> term())) :: Run.t()
+  def narrate(%Run{adapters: adapters, session: session} = turn, call) do
     if guarded?(turn) do
-      fn _chunk ->
-        streamed(session.id)
-        :ok
-      end
+      ref = make_ref()
+      me = self()
+      narration = call.(fn _chunk -> send(me, {ref, :streamed}) end)
+      check(%{turn | narration: narration, gm_streamed: streamed?(ref, false)})
     else
-      &adapters.stream.(session.id, &1)
+      %{turn | narration: call.(&adapters.stream.(session.id, &1))}
     end
   end
 
-  @doc "Checks the finished narration of a guarded turn and releases the buffered text."
-  @spec check(Run.t()) :: Run.t()
-  def check(%Run{narration: {:ok, _}} = turn) do
-    if guarded?(turn), do: checked(turn), else: turn
+  # True when the GM stream callback ran; reads all its messages.
+  defp streamed?(ref, seen) do
+    receive do
+      {^ref, :streamed} -> streamed?(ref, true)
+    after
+      0 -> seen
+    end
   end
 
-  def check(%Run{} = turn), do: turn
-
-  defp checked(%Run{} = turn) do
-    streamed? = Process.delete({__MODULE__, :streamed, turn.session.id}) == true
+  defp check(%Run{narration: {:ok, _}} = turn) do
     turn = guarded_check(turn)
-    if streamed?, do: release(turn)
+    if turn.gm_streamed, do: release(turn)
     turn
   end
+
+  defp check(%Run{} = turn), do: turn
 
   defp guarded_check(%Run{narration: {:ok, gm_result}} = turn) do
     facts = facts(turn)
@@ -406,11 +403,9 @@ defmodule TalesForge.Turn.Checks.NarrationGuard.Step do
             "found=#{inspect(Enum.map(found, &{&1.kind, &1.detail}))}"
         )
 
-        key = {__MODULE__, :gm_text, turn.session.id, turn.number}
-        Process.put(key, gm_result.narrative)
         line = NarrationGuard.replacement(facts)
         turn = %{turn | narration: {:ok, %{gm_result | narrative: line}}}
-        put_event(turn, found)
+        put_event(%{turn | gm_text: gm_result.narrative}, found)
     end
   end
 
@@ -422,25 +417,30 @@ defmodule TalesForge.Turn.Checks.NarrationGuard.Step do
 
   defp facts(%Run{} = turn) do
     board = turn.outcome.board
-    clarify = turn.intent.clarify
-    stocks = stocks(turn.session.id, List.wrap(board.world["present_npcs"]))
-    trader_id = is_map(clarify) && clarify["npc_id"]
-    stock = Map.get_lazy(stocks, trader_id, fn -> stocks |> Map.values() |> List.flatten() end)
+    clarify = if is_map(turn.intent.clarify), do: turn.intent.clarify, else: %{}
+    traders = Characters.traders(turn.session.id, List.wrap(board.world["present_npcs"]))
+    speaker = traders[clarify["npc_id"]]
 
     %{
-      clarify: clarify,
+      clarify: turn.intent.clarify,
       record: Map.get(board, :outcome),
       balance: Inventory.coin_total_copper(get_in(board.world, ["character", "coins"]) || %{}),
-      stock: stock,
-      trader: is_map(clarify) && clarify["npc"]
+      stock:
+        if(speaker,
+          do: speaker.inventory,
+          else: Enum.flat_map(Map.values(traders), & &1.inventory)
+        ),
+      trader: clarify["npc"] || trader_name(speaker, Map.values(traders)),
+      catalogue: Characters.item_catalogue()
     }
   end
 
-  defp stocks(session_id, present) do
-    session_id
-    |> Characters.traders(present)
-    |> Map.new(fn {id, trader} -> {id, trader.inventory} end)
-  end
+  # The name of the trader who speaks: the clarify trader, else the first
+  # present NPC with stock, else nil (then the narrator speaks).
+  defp trader_name(nil, traders),
+    do: Enum.find_value(traders, &(&1.inventory != [] && &1.name))
+
+  defp trader_name(speaker, _traders), do: speaker.name
 
   defp put_event(%Run{outcome: %{board: board} = outcome} = turn, found) do
     world = board.world

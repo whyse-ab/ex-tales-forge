@@ -27,7 +27,14 @@ defmodule TalesForge.Turn.Checks.NarrationGuardTest do
 
   defp facts(extra \\ %{}) do
     Map.merge(
-      %{clarify: @clarify, record: @record, balance: 500, stock: @gavin_stock, trader: nil},
+      %{
+        clarify: @clarify,
+        record: @record,
+        balance: 500,
+        stock: @gavin_stock,
+        trader: nil,
+        catalogue: TalesForge.Characters.item_catalogue()
+      },
       extra
     )
   end
@@ -118,13 +125,25 @@ defmodule TalesForge.Turn.Checks.NarrationGuardTest do
   end
 
   test "with no candidates the replacement is a neutral line with no amounts or goods" do
-    assert NarrationGuard.replacement(facts(%{clarify: nil})) ==
-             "The trader waits, and asks what you mean."
+    assert NarrationGuard.replacement(facts(%{clarify: nil, trader: "Brenna Holt"})) ==
+             "Brenna Holt waits, and asks what you mean."
 
     clarify = Map.put(@clarify, "candidates", ["buy Bowl of Stew", "pay Brenna Holt"])
     line = NarrationGuard.replacement(facts(%{clarify: clarify}))
     assert line == "Brenna Holt waits, and asks what you mean."
     refute line =~ ~r/\d|stew|ale/i
+  end
+
+  test "with no trader the narrator asks, and no line names a trader" do
+    line = NarrationGuard.replacement(facts(%{clarify: nil}))
+    assert line == "The moment passes. What do you want to do?"
+    refute line =~ ~r/trader/i
+  end
+
+  test "a question that names an item and a count of coins with no amount are not flagged" do
+    assert NarrationGuard.check(~s("Did you bring your rope?" she asks.), facts()) == []
+    text = "She counts the tables, comes back, and sets two copper on the shelf."
+    assert NarrationGuard.check(text, facts()) == []
   end
 
   test "the coin-change line is one line" do
