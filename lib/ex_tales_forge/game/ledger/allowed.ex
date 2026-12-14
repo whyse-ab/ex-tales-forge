@@ -58,7 +58,7 @@ defmodule TalesForge.Game.Ledger.Allowed do
   @spec commands([Facts.row()], String.t()) :: [String.t()]
   def commands(rows, actor) do
     items = Enum.map(Facts.items(rows), &Facts.name(rows, &1))
-    people = for {id, %{"kind" => "person"}} <- Facts.things(rows), id != actor, do: id
+    people = for id <- Facts.people(rows), id != actor, do: word(rows, id)
     answer = if open_offer(rows, actor), do: ["/accept", "/decline"], else: []
 
     [["/look"], named(items, people), trade_named(items, people), answer]
@@ -85,7 +85,7 @@ defmodule TalesForge.Game.Ledger.Allowed do
         %{id: item, name: name} <- Facts.inventory(rows, npc),
         price = Facts.price(rows, npc, item),
         price != nil and Facts.purse(rows, actor) >= price,
-        do: "#{name} from #{npc}"
+        do: "#{name} from #{word(rows, npc)}"
   end
 
   # The targets of /sell: "axe to brenna" for each carried item a perceived
@@ -96,8 +96,12 @@ defmodule TalesForge.Game.Ledger.Allowed do
         Facts.buys?(rows, npc, item),
         price = Facts.sale_price(rows, npc, item),
         is_integer(price) and price > 0 and Facts.purse(rows, npc) >= price,
-        do: "#{name} to #{npc}"
+        do: "#{name} to #{word(rows, npc)}"
   end
+
+  # A person as a command names it: the name in lower case. A live person id
+  # is a uuid, which no player types (`Facts.resolve/3` reads both).
+  defp word(rows, id), do: String.downcase(Facts.name(rows, id))
 
   @doc """
   The open offer to `listener`, or nil. An offer with no listener is open

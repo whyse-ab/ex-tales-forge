@@ -96,12 +96,13 @@ defmodule TalesForge.Characters.StoreSyncTest do
   end
 
   describe "write_multi/2" do
-    defp coins_session(session, coins) do
-      %{session | world_state: put_in(session.world_state, ["character", "coins"], coins)}
+    # Coins are on the fact ledger (#920); the wounds are a row column.
+    defp wounded_session(session, wounds) do
+      %{session | world_state: put_in(session.world_state, ["character", "wounds"], wounds)}
     end
 
     test "the rows are written in the turn's transaction", %{session: session} do
-      saved = coins_session(session, %{"silver" => 7})
+      saved = wounded_session(session, 2)
 
       assert {:error, :boom, :failed, _} =
                Ecto.Multi.new()
@@ -110,8 +111,8 @@ defmodule TalesForge.Characters.StoreSyncTest do
                |> Ecto.Multi.run(:boom, fn _repo, _ -> {:error, :failed} end)
                |> Repo.transaction()
 
-      # The turn failed, so the row kept its coins.
-      refute Store.get_by_slug(session.id, "elara_voss").coins == %{"silver" => 7}
+      # The turn failed, so the row kept its wounds.
+      refute Store.get_by_slug(session.id, "elara_voss").wounds == 2
 
       assert {:ok, %{characters: :ok}} =
                Ecto.Multi.new()
@@ -119,7 +120,7 @@ defmodule TalesForge.Characters.StoreSyncTest do
                |> Store.write_multi(Store.cast(session.id))
                |> Repo.transaction()
 
-      assert Store.get_by_slug(session.id, "elara_voss").coins == %{"silver" => 7}
+      assert Store.get_by_slug(session.id, "elara_voss").wounds == 2
     end
 
     test "a sheet that doesn't validate skips the write and never fails the turn",

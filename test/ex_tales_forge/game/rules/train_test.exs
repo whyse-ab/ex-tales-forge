@@ -276,7 +276,7 @@ defmodule TalesForge.Game.Rules.TrainTest do
 
     session
     |> GameSession.changeset(%{world_state: world})
-    |> Repo.update!()
+    |> save_session!()
   end
 
   defp train_sim(session, raw_or_action, rolls \\ %{})
@@ -326,7 +326,7 @@ defmodule TalesForge.Game.Rules.TrainTest do
       skills: character["skills"],
       lp: character["learning_points"],
       failures: character["learning_failures"],
-      coins: character["coins"],
+      coins: Coins.coin_total_copper(character["coins"]),
       tick: session.world_state["world_tick"]
     }
   end
@@ -336,7 +336,7 @@ defmodule TalesForge.Game.Rules.TrainTest do
     assert character["skills"] == before.skills
     assert character["learning_points"] == before.lp
     assert character["learning_failures"] == before.failures
-    assert character["coins"] == before.coins
+    assert Coins.coin_total_copper(character["coins"]) == before.coins
   end
 
   defp latest_turn(session_id) do

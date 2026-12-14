@@ -15,9 +15,6 @@ lib/ex_tales_forge/ai/jev/intent.ex -> TalesForge.Game.Rules.Rest
 lib/ex_tales_forge/ai/jev/intent.ex -> TalesForge.World.Schemas.Scene
 lib/ex_tales_forge/ai/jev/intent/read.ex -> TalesForge.Game.Rules.Movement
 lib/ex_tales_forge/ai/jev/intent/read.ex -> TalesForge.Game.Rules.Rest
-lib/ex_tales_forge/ai/jev/intent/read.ex -> TalesForge.Game.Trade.Inventory
-lib/ex_tales_forge/ai/jev/intent/read.ex -> TalesForge.Game.Trade.NamedPrice
-lib/ex_tales_forge/ai/jev/intent/read.ex -> TalesForge.Game.Trade.Offer
 lib/ex_tales_forge/ai/jev/intent/read.ex -> TalesForge.World.Clock
 lib/ex_tales_forge/ai/jev/window.ex -> TalesForge.Game.Checks.HistoryStrip
 lib/ex_tales_forge/ai/prompt/assemble.ex -> TalesForge.Game.Context
@@ -47,9 +44,7 @@ lib/ex_tales_forge/characters/creation/skills.ex -> TalesForge.Game.Rules.Mechan
 lib/ex_tales_forge/characters/memory.ex -> TalesForge.Game.Rules.Progression
 lib/ex_tales_forge/characters/memory/dialogue.ex -> TalesForge.Game.Rules.TurnRules
 lib/ex_tales_forge/characters/reactions.ex -> TalesForge.Game.Intention
-lib/ex_tales_forge/characters/roster.ex -> TalesForge.Game.Trade.Inventory
 lib/ex_tales_forge/characters/rules_check.ex -> TalesForge.Game.Rules.Mechanics
-lib/ex_tales_forge/characters/seeding.ex -> TalesForge.Game.Trade.Inventory
 lib/ex_tales_forge/characters/npc_intentions.ex -> TalesForge.Game.Rules.Actions
 lib/ex_tales_forge/characters/npc_intentions.ex -> TalesForge.Game.Intention
 lib/ex_tales_forge/characters/npc_intentions.ex -> TalesForge.Game.Sessions.PubSub
@@ -120,11 +115,9 @@ lib/ex_tales_forge_web/player_gate.ex -> TalesForge.Accounts.PlayerAuth
 lib/ex_tales_forge_web/plugs/require_player.ex -> TalesForge.Accounts.PlayerAuth
 lib/ex_tales_forge_web/plugs/require_team_member.ex -> TalesForge.Accounts.AdminAuth
 
-# Items has no public module yet. TalesForge.Items comes with #854.
-# These lines stay until Items has a public module.
-lib/ex_tales_forge/game/trade/inventory.ex -> TalesForge.Items.Goods
+# Goods.Words is not public (only Items.Goods is, issue 920). #921 deletes
+# the trade code and this line.
 lib/ex_tales_forge/game/trade/inventory.ex -> TalesForge.Items.Goods.Words
-lib/ex_tales_forge/game/trade/offer.ex -> TalesForge.Items.Goods
 
 # Web has no public module yet.
 # These lines stay until Web has a public module.

@@ -24,24 +24,25 @@ defmodule TalesForge.Game.CoinLineTest do
       gm: fn _gm -> {:ok, %GMReply{narrative: "Brenna sets down the stew."}} end
     }
 
+    # A spend in a turn is booked on the fact ledger (#920).
     action = %{
-      "overall_intent" => "buy a bowl of stew",
+      "overall_intent" => "pay Brenna for the stew",
       "action" => %{
-        "action_type" => "buy",
-        "target" => "stew_bowl",
-        "parameters" => %{"price_copper" => 5}
+        "action_type" => "spend",
+        "target" => "innkeep",
+        "parameters" => %{"amount_copper" => 5}
       }
     }
 
     assert {:ok, payload} =
-             Turn.run(session.id, {"I'll have the stew, please.", action},
+             Turn.run(session.id, {"I pay Brenna 5 copper for the stew.", action},
                adapters: adapters,
                flags: %{},
                role: :playtest
              )
 
     live = Enum.find(payload.entries, &(&1.role == "gm"))
-    # The stew is eaten there, so no item is gained and the line has no reason.
+    # No item is gained, so the line has no reason.
     assert live.coins == "−5 copper"
 
     loaded = session.id |> Sessions.get_session!() |> Repo.preload([:turns, :scenes])

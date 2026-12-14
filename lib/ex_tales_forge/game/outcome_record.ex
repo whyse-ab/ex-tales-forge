@@ -41,7 +41,7 @@ defmodule TalesForge.Game.OutcomeRecord do
 
   alias TalesForge.Game.Actions.SingleAction
   alias TalesForge.Game.OutcomeRecord.Input
-  alias TalesForge.Game.Trade.Inventory
+  alias TalesForge.Items.Goods
   alias TalesForge.World.Coins
 
   # The fixed rejection phrasing of the GM prompt (design §4, #180 "premise
@@ -58,6 +58,9 @@ defmodule TalesForge.Game.OutcomeRecord do
     {~r/not on the ground/, "not_here"},
     {~r/Insufficient funds/, "insufficient_funds"},
     {~r/requires/, "missing_parameter"},
+    # Goods and coin move only on the fact ledger (#920).
+    {~r/only by a command/, "no_command"},
+    {~r/names no amount/, "missing_parameter"},
     {~r/refuses/, "npc_refused"}
   ]
 
@@ -273,5 +276,5 @@ defmodule TalesForge.Game.OutcomeRecord do
 
   defp names(character), do: character |> held() |> Map.new(&{&1["id"], &1["name"]})
 
-  defp held(character), do: character |> Map.get("inventory", []) |> Inventory.normalize_items()
+  defp held(character), do: character |> Map.get("inventory", []) |> Goods.normalize_items()
 end

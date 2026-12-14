@@ -127,16 +127,6 @@ defmodule TalesForge.AI.Jev.Intent.ReadTest do
   # for an ale?" as talk, so no offer opened. Jev now has `ask_price`; the
   # words are Jev's to read, the game only plays the label.
   describe "decode: ask_price and the open offer" do
-    defp meal_context do
-      Map.put(context(), "npc_stock", %{
-        "innkeep" => [
-          %{"id" => "ale_mug", "name" => "Mug of Ale", "price_copper" => 2},
-          %{"id" => "stew_bowl", "name" => "Bowl of Stew", "price_copper" => 5},
-          %{"id" => "bread_cheese", "name" => "Bread and Cheese", "price_copper" => 2}
-        ]
-      })
-    end
-
     defp read_label(action, target_id, text, context) do
       cands = Read.candidates(context)
       target = Enum.find_value(cands, :none, &(&1.id == target_id && &1.label))
@@ -177,26 +167,6 @@ defmodule TalesForge.AI.Jev.Intent.ReadTest do
                reading.extraction.actions
     end
 
-    test "a kind of goods for sale is a target; ask_price on it lists the kind's items" do
-      context = meal_context()
-      kinds = for %{kind: :goods} = c <- Read.candidates(context), do: {c.id, c.text}
-      assert kinds == [{"goods:a meal", "a meal: Bread and Cheese or Bowl of Stew (for sale)"}]
-
-      reading = read_label(:ask_price, "goods:a meal", "Vad finns att äta?", context)
-
-      assert [
-               %{
-                 action_type: :buy,
-                 target: nil,
-                 parameters: %{
-                   "ask" => true,
-                   "options" => ["bread_cheese", "stew_bowl"],
-                   "npc_id" => "innkeep"
-                 }
-               }
-             ] = reading.extraction.actions
-    end
-
     test "unsure between buying and asking, the clarify candidates are both readings" do
       cands = Read.candidates(context())
       ale = Enum.find(cands, &(&1.id == "ale_mug"))
@@ -226,48 +196,14 @@ defmodule TalesForge.AI.Jev.Intent.ReadTest do
       assert [%{action_type: :buy, parameters: params}] = reading.extraction.actions
       refute Map.has_key?(params, "ask")
     end
-
-    test "Jev's state carries the open offer with its options while one is open, else nothing" do
-      refute Map.has_key?(Read.state(context(), "Ja."), "open_offer")
-
-      offer = %{
-        "giver" => "innkeep",
-        "giver_name" => "Brenna Holt",
-        "item" => nil,
-        "price" => nil,
-        "options" => [
-          %{"item" => %{"id" => "bread_cheese", "name" => "Bread and Cheese"}, "price" => 2},
-          %{"item" => %{"id" => "stew_bowl", "name" => "Bowl of Stew"}, "price" => 5}
-        ],
-        "location_id" => "valley_inn",
-        "age" => 0
-      }
-
-      state = Read.state(Map.put(context(), "open_offer", offer), "Ja.")
-
-      assert state["open_offer"] ==
-               "Brenna Holt has Bread and Cheese for 2c, or Bowl of Stew for 5c"
-    end
   end
 
-  describe "state: the window and the open offer" do
+  describe "state: the window" do
     @gorim_reply "Seven copper all told for the stew and the bread, then."
 
-    test "Gorim T3: the last exchange and the 7c bundle are in the state, the scene is not" do
-      bundle = %{
-        "giver" => "innkeep",
-        "giver_name" => "Brenna Holt",
-        "price" => 7,
-        "items" => [
-          %{"item" => %{"id" => "stew_bowl", "name" => "Bowl of Stew"}, "price" => 5},
-          %{"item" => %{"id" => "bread_cheese", "name" => "Bread and Cheese"}, "price" => 2}
-        ],
-        "location_id" => "valley_inn"
-      }
-
+    test "Gorim T3: the last exchange is in the state, the scene is not" do
       context =
         context()
-        |> Map.put("open_offer", bundle)
         |> Map.put("exchanges", [
           %{"player" => "how about both?", "reply" => @gorim_reply},
           %{"player" => "fair enough", "reply" => "She nods."}
@@ -279,7 +215,7 @@ defmodule TalesForge.AI.Jev.Intent.ReadTest do
         |> Read.state("here's the 7 coppers")
 
       assert state["recent_exchanges"] == [%{"player" => "fair enough", "reply" => "She nods."}]
-      assert state["open_offer"] =~ "Bowl of Stew for 5c, and Bread and Cheese for 2c, 7c in all"
+      refute Map.has_key?(state, "open_offer")
       assert state["last_narration"] == "She nods."
     end
 
@@ -479,7 +415,8 @@ defmodule TalesForge.AI.Jev.Intent.ReadTest do
 
   # Gentry a1c02a9, session 89bfac5d T9: the price the player names goes to
   # the board as "named_price" (TalesForge.Game.Trade.NamedPrice).
-  test "a sale or a buy that names a price carries it as named_price" do
+  # Named prices lose their effect with #920: the ledger books the stock price.
+  test "a sale or a buy that names a price carries no named price" do
     context = context()
     cands = Read.candidates(context)
     brenna = Enum.find(cands, &(&1.id == "innkeep"))
@@ -502,18 +439,21 @@ defmodule TalesForge.AI.Jev.Intent.ReadTest do
     assert [
              %{
                action_type: :sell,
-               parameters: %{"item_id" => "hunting_knife", "named_price" => 12} = params
+               parameters: %{"item_id" => "hunting_knife"} = params
              }
            ] =
              sale.extraction.actions
 
     refute Map.has_key?(params, "price_copper")
+    refute Map.has_key?(params, "named_price")
 
     buy =
       Read.decode(reply.(:buy, ale), cands, text: "I buy an ale for 3c", context: context)
 
-    assert [%{action_type: :buy, parameters: %{"named_price" => 3, "price_copper" => 2}}] =
+    assert [%{action_type: :buy, parameters: %{"price_copper" => 2} = bought}] =
              buy.extraction.actions
+
+    refute Map.has_key?(bought, "named_price")
 
     plain = Read.decode(reply.(:buy, ale), cands, text: "I buy an ale", context: context)
     assert [%{parameters: params}] = plain.extraction.actions

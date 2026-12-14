@@ -398,68 +398,12 @@ defmodule TalesForge.Game.Trade.Inventory do
   defdelegate add_item(items, item), to: Goods
   defdelegate remove_item(items, item_id, quantity \\ 1), to: Goods
 
-  # A sold-out entry (quantity 0) is no stock: it was read as 1, so a
-  # trader sold an item it did not have (trade offers, PR B).
-  def normalize_stock(raw) when is_list(raw) do
-    for %{} = entry <- raw,
-        item_id = entry_id(entry),
-        item_id != "",
-        quantity = int_field(entry, ["quantity"], 1),
-        quantity >= 1 do
-      %{
-        "id" => item_id,
-        "name" => default_name(entry, item_id),
-        "price_copper" => int_field(entry, ["price_copper", "copper_value"], 0),
-        "quantity" => quantity
-      }
-    end
-  end
-
-  def normalize_stock(_), do: []
-
-  def normalize_items(raw) when is_list(raw) do
-    for %{} = entry <- raw, item_id = entry_id(entry), item_id != "" do
-      %{
-        "id" => item_id,
-        "name" => default_name(entry, item_id),
-        "copper_value" => int_field(entry, ["copper_value"], 0),
-        "quantity" => max(1, int_field(entry, ["quantity"], 1))
-      }
-    end
-  end
-
-  def normalize_items(_), do: []
-
-  defp entry_id(entry), do: entry |> Map.get("id", "") |> to_string() |> String.trim()
+  defdelegate normalize_stock(raw), to: Goods
+  defdelegate normalize_items(raw), to: Goods
 
   defdelegate resolve_item_id(hint, items), to: Words
 
-  @doc """
-  The sale of a carried item, as a purchase takes its item and price from
-  the stock: `"item_id"` is the item of `inventory` whose id is `item`, else
-  the one `text` names. Empty when no carried item matches. The price is
-  the buyer's (her stock price, else the item's value, `sale_trade/1`).
-
-  Playtest v319 on 2026-10-18 (drift session 464229eb): "I sell my mug of
-  ale to Brenna" was a sale with no item.
-
-      iex> inventory = [%{"id" => "ale_mug", "name" => "Mug of Ale", "copper_value" => 2}]
-      iex> TalesForge.Game.Trade.Inventory.sale(nil, "I sell my mug of ale to Brenna", inventory)
-      %{"item_id" => "ale_mug"}
-      iex> TalesForge.Game.Trade.Inventory.sale("ale_mug", "I sell it", inventory)
-      %{"item_id" => "ale_mug"}
-      iex> TalesForge.Game.Trade.Inventory.sale(nil, "I sell my boots", inventory)
-      %{}
-  """
-  @spec sale(String.t() | nil, String.t() | nil, [map()] | nil) :: map()
-  def sale(item, text, inventory) do
-    items = normalize_items(inventory)
-
-    case resolve_item_id(item, items) || resolve_item_id(text, items) do
-      nil -> %{}
-      id -> %{"item_id" => id}
-    end
-  end
+  defdelegate sale(item, text, inventory), to: Goods
 
   defp finish(%Transaction{character: %GameCharacter{inventory: inventory, coins: coins}} = t) do
     character = GameCharacter.put(t.character, inventory: inventory, coins: coins)
@@ -691,12 +635,7 @@ defmodule TalesForge.Game.Trade.Inventory do
   defp spend_amount(%SingleAction{parameters: params}),
     do: int_field(params || %{}, ["amount_copper"], 0)
 
-  def parse_copper_hint(text) when is_binary(text) do
-    case Regex.run(~r/(\d+)\s*c(?:opper)?\b/i, text) do
-      [_, digits] -> String.to_integer(digits)
-      _ -> 0
-    end
-  end
+  defdelegate parse_copper_hint(text), to: Goods
 
   defp price_copper(params, stock_item) do
     case int_field(params, ["price_copper"], 0) do
@@ -761,11 +700,4 @@ defmodule TalesForge.Game.Trade.Inventory do
     do: String.trim("#{(action.parameters || %{})["counterparty"]}")
 
   def named_trader(action), do: npc_ref(action, "")
-
-  defp default_name(entry, item_id) do
-    case Map.get(entry, "name") do
-      name when is_binary(name) and name != "" -> name
-      _ -> item_id |> String.replace("_", " ") |> String.capitalize()
-    end
-  end
 end

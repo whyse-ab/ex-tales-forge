@@ -1,6 +1,6 @@
 defmodule TalesForge.Game.Ledger.Facts do
   @moduledoc """
-  Spike #914, #915 and #922 (decision 0025): the pure reads of the fact
+  Decision 0025 (#914, #915, #922, #920): the pure reads of the fact
   ledger rows of `TalesForge.Game.Ledger`. Inventory, purse, the game time
   tick, open offers and what a character perceives come from the facts
   here. Nothing here writes.

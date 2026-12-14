@@ -89,10 +89,11 @@ defmodule TalesForge.Game.Instance do
   GameCharacters, read from Postgres when it starts and after every turn.
   Nothing reads the cache yet.
 
-  Spike #914 (decision 0025): the instance also holds the world's fact
-  ledger (`TalesForge.Game.Ledger`), loaded from Postgres when it starts.
-  `ledger/2` runs a slash command on it and lists the commands
-  a character can use now. Nothing in the live game loop calls it yet.
+  Decision 0025: the instance serializes the requests to the world's fact
+  ledger (`TalesForge.Game.Ledger`): `ledger/2` runs a command, a spend or a
+  read on the ledger as Postgres has it, one at a time. The turn writes its
+  own ledger facts (`TalesForge.Game.Ledger.run/2`), so the instance keeps
+  no copy of the ledger that a turn could make stale.
   """
 
   use GenServer
@@ -116,7 +117,6 @@ defmodule TalesForge.Game.Instance do
     :running,
     :idle_timer,
     characters: [],
-    ledger: [],
     queue: :queue.new()
   ]
 
@@ -142,9 +142,8 @@ defmodule TalesForge.Game.Instance do
   def via(session_id), do: {:via, Registry, {TalesForge.World.Registry, {:instance, session_id}}}
 
   @doc """
-  Spike #914: asks the session's fact ledger. `request` is
-  `{:command, actor, input}`, `{:seed, facts}`, `:ledger` or
-  `{:allowed, actor}`. Starts the instance when none runs.
+  Asks the session's fact ledger (`TalesForge.Game.Ledger.ask/3` lists the
+  requests). Starts the instance when none runs.
   """
   @spec ledger(Ecto.UUID.t(), term()) :: term()
   def ledger(session_id, request),
@@ -205,11 +204,8 @@ defmodule TalesForge.Game.Instance do
   def handle_continue(:load, state), do: {:noreply, state |> load() |> idle()}
 
   @impl true
-  def handle_call({:ledger, request}, _from, state) do
-    state = start_ledger(state, request)
-    {reply, ledger} = Ledger.ask(state.session_id, state.ledger, request)
-    {:reply, reply, %{state | ledger: ledger}}
-  end
+  def handle_call({:ledger, request}, _from, state),
+    do: {:reply, Ledger.run(state.session_id, request), state}
 
   def handle_call({:run_turn, %Request{} = request}, from, state) do
     state = %{state | queue: :queue.in({request, from}, state.queue)}
@@ -252,17 +248,6 @@ defmodule TalesForge.Game.Instance do
 
   defp next(state), do: state
 
-  # Issue #922: before a ledger request other than a test seed, the ledger
-  # gets the starting facts of the session's characters, and of a character
-  # that joined later (`TalesForge.Game.Ledger.Start`).
-  defp start_ledger(state, {:seed, _facts}), do: state
-
-  defp start_ledger(%__MODULE__{session_id: session_id, ledger: ledger} = state, _request) do
-    facts = Ledger.starting(session_id, ledger)
-    {_reply, ledger} = Ledger.ask(session_id, ledger, {:start, facts})
-    %{state | ledger: ledger}
-  end
-
   # The turn, as if it ran in the asking process (`Request`).
   defp play(%Request{} = request) do
     Process.put(:"$callers", request.callers)
@@ -288,8 +273,6 @@ defmodule TalesForge.Game.Instance do
   defp announce(_session_id, _result), do: :ok
 
   defp load(%__MODULE__{session_id: session_id} = state) do
-    state = %{state | ledger: Ledger.load(session_id)}
-
     case Repo.get(GameSession, session_id) do
       %GameSession{world_state: world} ->
         %{

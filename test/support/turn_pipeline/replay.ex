@@ -146,12 +146,19 @@ defmodule TalesForge.TurnPipeline.Replay do
   defp put_skills(character, nil), do: character
   defp put_skills(character, skills), do: Map.put(character, "skills", skills)
 
-  defp put_stock(session_id, stock) do
-    # Written the way a trade writes goods (`Roster.put_inventories/2`).
-    traders = Roster.traders(session_id, Map.keys(stock))
+  # The stock is on the fact ledger (#920), with the player's goods.
+  defp put_stock(_session_id, stock) when map_size(stock) == 0, do: :ok
 
-    :ok =
-      Roster.put_inventories(session_id, for({id, t} <- traders, do: %{t | inventory: stock[id]}))
+  defp put_stock(session_id, stock) do
+    traders = Roster.traders(session_id, Map.keys(stock))
+    player = TalesForge.Game.Ledger.Cast.player(session_id)
+    sheet = Sessions.get_session!(session_id).world_state["character"] || %{}
+
+    TalesForge.DataCase.reset_ledger!(
+      session_id,
+      Map.new(traders, fn {slug, t} -> {t.id, %{"inventory" => stock[slug]}} end)
+      |> Map.put(player, Map.take(sheet, ~w(inventory coins)))
+    )
   end
 
   # --- one turn ----------------------------------------------------------------

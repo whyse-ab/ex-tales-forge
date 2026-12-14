@@ -91,7 +91,7 @@ defmodule TalesForge.Game.Apply do
   end
 
   # Only a room has a price with no seller's stock (`@service_names`); an
-  # ale or a meal is bought from the seller's stock (`TalesForge.Game.Trade.Trade`).
+  # ale or a meal is bought with /buy on the fact ledger (#920).
   defp service_price(text) do
     {words, _name, price} = hd(@service_names)
     if Regex.match?(words, text), do: price, else: 0

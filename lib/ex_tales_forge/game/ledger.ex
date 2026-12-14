@@ -1,13 +1,16 @@
 defmodule TalesForge.Game.Ledger do
   @moduledoc """
-  Spike #914 and issue #922 (decision 0025, facts first, prose after): goods
-  and coin as a typed MUD on an append-only fact ledger. The ledger itself
-  calls no LLM and no Jev: `TalesForge.Game.Ledger.Talk` (#915) puts words
-  on top of it.
+  Goods and coin as a typed MUD on an append-only fact ledger (decision 0025,
+  facts first, prose after). Since #920 the ledger is the only store of the
+  live game's inventory, stock and purses. The ledger itself calls no LLM and
+  no Jev: `TalesForge.Game.Ledger.Talk` puts words on top of it.
 
   The ledger is the session's `session_events` rows of kind `ledger.fact` and
-  `ledger.refusal`, in `seq` order. `TalesForge.Game.Instance` holds them in
-  memory and loads them from Postgres when it starts.
+  `ledger.refusal`, in `seq` order. Each request reads them from Postgres
+  (`run/2`). The starting facts are written once: when the session starts,
+  and when an NPC joins (the `:start` request at the start of each turn).
+  The play sheet's `"inventory"` and `"coins"` come from the ledger
+  (`put_goods/2`).
 
   A fact payload is one of:
 
@@ -74,11 +77,22 @@ defmodule TalesForge.Game.Ledger do
     )
   end
 
-  @doc "Appends the starting facts of the spike world, at tick 0, and returns the ledger with them."
+  @doc "Appends the facts `facts` at tick 0, and returns the ledger with them."
   @spec seed(Ecto.UUID.t(), [row()], [map()]) :: [row()]
   def seed(session_id, rows, facts),
     do:
       append(session_id, rows, Enum.map(facts, &%{kind: @fact, tick: 0, actor: nil, payload: &1}))
+
+  @doc """
+  Answers one ledger `request` of the session `session_id` on its ledger as
+  Postgres has it, and returns the reply (`ask/3`). The ledger is the only
+  store of inventory, stock and purse (#920).
+  """
+  @spec run(Ecto.UUID.t(), term()) :: term()
+  def run(session_id, request) do
+    {reply, _rows} = ask(session_id, load(session_id), request)
+    reply
+  end
 
   @doc """
   Answers one ledger `request` of `Game.Instance` on the ledger `rows`, and
@@ -91,7 +105,12 @@ defmodule TalesForge.Game.Ledger do
       with the new ledger rows of the command, for the narration.
     * `{:spend, actor, copper, payee, why}`: the engine charges `copper` to
       the purse of `actor`, paid to `payee` (a person id, or nil).
-    * `{:start, facts}`: appends the starting facts of the session at tick 0.
+    * `{:earn, actor, copper, why}`: the engine pays `copper` to `actor`, for
+      example a wage.
+    * `{:refuse, actor, input, reason}`: the engine refuses a goods action
+      that has no ledger command (#920). Nothing moves.
+    * `:start`: appends the starting facts of the session's characters that
+      the ledger does not know yet, at tick 0 (`Start.facts/2`).
     * `{:seed, facts}`: appends starting facts at tick 0 and replies the ledger.
     * `:ledger`: replies the ledger.
     * `{:allowed, actor}`: replies the commands `actor` can use now.
@@ -123,17 +142,22 @@ defmodule TalesForge.Game.Ledger do
     outcome({session_id, rows}, {actor, input}, Commands.spend(rows, {actor, copper, payee, why}))
   end
 
-  def ask(session_id, rows, {kind, facts}) when kind in [:seed, :start] do
+  def ask(session_id, rows, {:earn, actor, copper, why}),
+    do: outcome({session_id, rows}, {actor, "earn"}, Commands.earn(rows, {actor, copper, why}))
+
+  def ask(session_id, rows, {:refuse, actor, input, reason}),
+    do: outcome({session_id, rows}, {actor, input}, {:refused, reason})
+
+  def ask(session_id, rows, :start),
+    do: ask(session_id, rows, {:seed, Start.facts(session_id, rows)})
+
+  def ask(session_id, rows, {:seed, facts}) do
     rows = seed(session_id, rows, facts)
     {rows, rows}
   end
 
   def ask(_session_id, rows, :ledger), do: {rows, rows}
   def ask(_session_id, rows, {:allowed, actor}), do: {Allowed.allowed(rows, actor), rows}
-
-  @doc "The starting facts that `rows` of `session_id` still lacks (`Start.facts/2`)."
-  @spec starting(Ecto.UUID.t(), [row()]) :: [map()]
-  defdelegate starting(session_id, rows), to: Start, as: :facts
 
   @doc "The game time tick (`TalesForge.Game.Ledger.Facts.tick/1`)."
   @spec tick([row()]) :: integer()
@@ -151,20 +175,10 @@ defmodule TalesForge.Game.Ledger do
   @spec open_offer([row()], String.t()) :: Facts.offer() | nil
   defdelegate open_offer(rows, listener), to: Allowed
 
-  defp outcome({session_id, rows}, {actor, _input}, {:ok, facts, reply}) do
-    new = Enum.map(facts, &%{kind: @fact, tick: Facts.tick(rows) + 1, actor: actor, payload: &1})
-    {{:ok, reply}, append(session_id, rows, new)}
-  end
-
-  defp outcome({session_id, rows}, {actor, input}, {:refused, reason}) do
-    refusal = %{
-      kind: @refusal,
-      tick: Facts.tick(rows),
-      actor: actor,
-      payload: %{"actor" => actor, "input" => input, "reason" => reason}
-    }
-
-    {{:refused, "The engine refuses: #{reason}."}, append(session_id, rows, [refusal])}
+  # Books the result of one request (`Commands.booked/3`) and returns `{reply, rows}`.
+  defp outcome({session_id, rows}, who, result) do
+    {reply, new} = Commands.booked(rows, who, result)
+    {reply, append(session_id, rows, new)}
   end
 
   # Inserts new rows and returns the ledger with them.

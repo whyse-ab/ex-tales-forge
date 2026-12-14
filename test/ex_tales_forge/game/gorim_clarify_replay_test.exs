@@ -158,25 +158,6 @@ defmodule TalesForge.Game.GorimClarifyReplayTest do
     assert front_clocks(session.id) == before
   end
 
-  test "Gorim turn 2, a buy, advances the tinjacks and guild clocks by 1" do
-    fixture = @fixture |> File.read!() |> Jason.decode!()
-    session = session(fixture, %{})
-
-    text =
-      "how about both the stew and the bread? I smile - my stomach says there is room for both"
-
-    buy = %{
-      "overall_intent" => text,
-      "action" => %{"action_type" => "buy", "target" => "innkeep", "parameters" => %{}},
-      "deferred_actions" => [],
-      "confidence" => 0.9
-    }
-
-    assert {:ok, _} = Turn.run(session.id, {text, buy})
-
-    assert front_clocks(session.id) == %{trouble: 1, clear_orcs: 1}
-  end
-
   test "a wait advances the tinjacks and guild clocks by the ticks waited" do
     fixture = @fixture |> File.read!() |> Jason.decode!()
     session = session(fixture, %{})

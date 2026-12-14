@@ -128,8 +128,7 @@ defmodule TalesForge.Characters.People do
   import Ecto.Query
 
   alias TalesForge.Characters
-  alias TalesForge.Characters.{Attrs, Memory, Person}
-  alias TalesForge.Characters.GameCharacter
+  alias TalesForge.Characters.{Memory, Person}
   alias TalesForge.Repo
   @goods ~w(stock coins)
 
@@ -168,8 +167,8 @@ defmodule TalesForge.Characters.People do
 
   @doc """
   Saves `runtime_state` as the NPC's state (`TalesForge.Characters.Person.attrs/2`),
-  except its goods: the stock and the coins stay as the row has them, since
-  only a trade moves them (`put_goods!/2`). The relationship score is not
+  except its goods: the stock and the coins stay as the row has them (the
+  starting kit; the game keeps goods on the fact ledger, #920). The relationship score is not
   saved here (`TalesForge.Characters.Memory.Relationships`).
   """
   @spec update!(Person.t(), map()) :: Person.t()
@@ -183,25 +182,6 @@ defmodule TalesForge.Characters.People do
   def changeset(%Person{row: row} = person, runtime_state) do
     attrs = Person.attrs(row, keep_goods(runtime_state, person))
     Characters.Schemas.GameCharacter.changeset(row, Map.drop(attrs, [:inventory, :coins]))
-  end
-
-  @doc """
-  Saves the inventory and the coins of `trader` (the NPC after a trade,
-  `TalesForge.Characters.Roster.traders/2`) as the NPC's stock and purse, and nothing
-  else: the one write of an NPC's goods in a turn.
-  """
-  @spec put_goods!(Person.t(), GameCharacter.t()) :: Person.t()
-  def put_goods!(%Person{row: row} = person, %GameCharacter{inventory: inventory, coins: coins}) do
-    row =
-      row
-      |> Characters.Schemas.GameCharacter.changeset(%{
-        inventory: Attrs.inventory(inventory),
-        coins: coins
-      })
-      |> Repo.update!()
-
-    goods = %{"stock" => inventory, "coins" => coins}
-    %Person{person | row: row, runtime_state: Map.merge(person.runtime_state, goods)}
   end
 
   @doc """

@@ -32,6 +32,7 @@ defmodule TalesForge.Game.Ledger.TalkTest do
 
   setup do
     {:ok, session} = Sessions.create_session(%{name: "Talk spike"})
+    TalesForge.DataCase.clear_ledger!(session.id)
     Instance.ledger(session.id, {:seed, @world})
     Application.put_env(:ex_tales_forge, :ledger_talk_pid, self())
 
@@ -153,6 +154,7 @@ defmodule TalesForge.Game.Ledger.TalkTest do
 
   test "the narration is never parsed: other narration text changes no fact", %{id: other} do
     {:ok, session} = Sessions.create_session(%{name: "Talk spike 2"})
+    TalesForge.DataCase.clear_ledger!(session.id)
     Instance.ledger(session.id, {:seed, @world})
     on_exit(fn -> if pid = Instance.whereis(session.id), do: GenServer.stop(pid) end)
 

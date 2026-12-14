@@ -4,11 +4,9 @@ defmodule TalesForge.Game.Trade.InventoryTest do
   alias TalesForge.Characters.GameCharacter
   alias TalesForge.Characters.Roster
   alias TalesForge.Game.Actions.SingleAction
-  alias TalesForge.Game.Schemas.Turn
   alias TalesForge.Game.Sessions
   alias TalesForge.Game.Trade.Inventory
   alias TalesForge.World.Coins
-  alias TalesForge.Repo
   alias TalesForge.World.Crossroads
 
   describe "coin and item primitives" do
@@ -441,52 +439,6 @@ defmodule TalesForge.Game.Trade.InventoryTest do
 
       assert Map.drop(updated["character"], ~w(inventory coins)) ==
                Map.drop(world["character"], ~w(inventory coins))
-    end
-  end
-
-  describe "NPC traders" do
-    test "an NPC's stock is its inventory, and put_inventories/2 saves it" do
-      {:ok, session} =
-        Sessions.create_session(%{name: "Tin Valley Trader", adventure_id: "tin_valley"})
-
-      assert %{"innkeep" => %GameCharacter{slug: "innkeep"} = innkeep} =
-               Roster.traders(session.id, ["innkeep", "nobody"])
-
-      assert Enum.all?(innkeep.inventory, &is_integer(&1["price_copper"]))
-      ale = Enum.find(innkeep.inventory, &(&1["id"] == "ale_mug"))
-
-      sold = %{innkeep | inventory: Inventory.remove_item(innkeep.inventory, "ale_mug", 3)}
-      assert :ok = Roster.put_inventories(session.id, [sold])
-
-      assert %{"innkeep" => reloaded} = Roster.traders(session.id, ["innkeep"])
-      assert reloaded.inventory == sold.inventory
-
-      assert Inventory.item_quantity(reloaded.inventory, "ale_mug") ==
-               ale["quantity"] - 3
-    end
-  end
-
-  describe "turn integration" do
-    test "submit drop action updates ground items in persisted world state" do
-      {:ok, session} = Sessions.create_session(%{name: "Inventory Drop"})
-
-      assert {:ok, %{status: :processing}} =
-               Sessions.submit_message(session.id, "drop my hunting knife")
-
-      session = Sessions.get_session!(session.id)
-
-      inventory =
-        get_in(session.world_state, ["character", "inventory"]) |> Inventory.normalize_items()
-
-      ground =
-        get_in(session.world_state, ["locations", "weary_pilgrim", "ground_items"])
-        |> Inventory.normalize_items()
-
-      assert Inventory.item_quantity(inventory, "hunting_knife") == 0
-      assert Inventory.item_quantity(ground, "hunting_knife") == 1
-
-      [turn] = Turn |> Repo.all() |> Enum.filter(&(&1.game_session_id == session.id))
-      assert turn.player_action == "drop my hunting knife"
     end
   end
 

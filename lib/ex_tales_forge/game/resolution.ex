@@ -2,12 +2,18 @@ defmodule TalesForge.Game.Resolution do
   @moduledoc """
   The board step of a turn and its input: the session, the
   character, the handler, the PlayerAction, the mechanical resolution and
-  the options (`:catalogue_v2`, `:combat`, `:haggle_rolls`,
-  `:improvement_rolls`, `:death_roll`, ...). The trade step may change the
-  action (a haggled price). Also the mechanics step before it
-  (`apply_mechanics/3`).
+  the options (`:combat`, `:improvement_rolls`, `:death_roll`, ...). Also the
+  mechanics step before it (`apply_mechanics/3`).
 
-  `resolve/1` runs the step: PlayerAction → handler → server mechanics → inventory → clock+move →
+  Goods and coin move only on the fact ledger (`TalesForge.Game.Ledger`,
+  #920). A spend, a wage and a training fee are ledger writes. Another goods
+  action that reaches the turn has no ledger command (haggling, a bundle, a
+  named price): the engine refuses it, records a `ledger.refusal`, and
+  nothing moves. Words that Jev reads as a ledger command never reach the
+  turn (`TalesForge.Game.Sessions.submit_message/3`).
+
+  `resolve/1` runs the step: PlayerAction → handler → server mechanics → goods on the fact
+  ledger → clock+move →
   events → World.Tick → Perception → vitality → banked LP spent on improvement
   attempts on a long rest (`TalesForge.Game.Rules.Progression`) → premise check.
   The steps of `TalesForge.Game.Turn` call this module; it calls
@@ -33,20 +39,13 @@ defmodule TalesForge.Game.Resolution do
   alias TalesForge.Game.Rules.Mechanics
   alias TalesForge.Game.Rules.Progression
   alias TalesForge.Game.Rules.Reflection
-  alias TalesForge.Game.Trade.Absent
-  alias TalesForge.Game.Trade.AskingPrice
-  alias TalesForge.Game.Trade.Bargain
-  alias TalesForge.Game.Trade.Inventory
-  alias TalesForge.Game.Trade.Offer
-  alias TalesForge.Game.Trade.OpenOffer
-  alias TalesForge.Game.Trade.Served
 
   alias TalesForge.Game.Actions.ActionResult
   alias TalesForge.Game.Actions.PlayerAction
   alias TalesForge.Game.Actions.SingleAction
 
-  alias TalesForge.Characters.GameCharacter
   alias TalesForge.Game.Apply
+  alias TalesForge.Game.Ledger
   alias TalesForge.Game.Rules.Train
   alias TalesForge.Game.Rules.WalkThenTrade
   alias TalesForge.Game.Schemas.GameSession
@@ -54,6 +53,8 @@ defmodule TalesForge.Game.Resolution do
   alias TalesForge.World.Crossroads
   alias TalesForge.World.Perception
   alias TalesForge.World.Tick
+
+  @no_command "goods move only by a command: /buy, /sell, /give, /drop, /pick up or /offer"
 
   @enforce_keys [:session, :handler, :player_action, :mechanical]
   defstruct [:session, :character, :handler, :player_action, :mechanical, opts: []]
@@ -97,23 +98,18 @@ defmodule TalesForge.Game.Resolution do
         inventory_result: inventory_result
       })
 
-    Map.merge(result, %{outcome: outcome, traders: traders(inventory_result)})
+    Map.put(result, :outcome, outcome)
   end
 
-  defp traders({:ok, %{traders: traders}}), do: traders
-  defp traders(_inventory_result), do: []
-
-  # Trade, catalogue and the premise of the inventory. Gives the world, the
-  # inventory result and `board` with the handler marked rejected or as an
-  # unpaid sleep.
+  # Goods on the ledger, the catalogue and the premise of the goods. Gives
+  # the world, the goods result and `board` with the handler marked rejected
+  # or as an unpaid sleep.
   defp trade_step(world_before, %__MODULE__{handler: handler} = board) do
     {world_traded, traded} =
       world_before
       |> put_in(["character"], board.character)
       |> walk_first(board)
-      |> OpenOffer.answer(board.player_action)
-      |> OpenOffer.from_clarify(board.session.id, board.player_action)
-      |> trade(board)
+      |> goods(board)
       |> apply_catalogue(board)
 
     inventory_result = premise_result(handler, traded)
@@ -123,9 +119,62 @@ defmodule TalesForge.Game.Resolution do
       |> mark_rejected(inventory_result)
       |> unpaid_sleep(inventory_result)
       |> decided_trade(inventory_result, board.player_action.action)
-      |> declined(world_before["open_offer"], board.player_action)
 
     {world_traded, inventory_result, %{board | handler: handler}}
+  end
+
+  # A spend is a ledger spend to the person paid. Another goods action has
+  # no ledger command here, so the engine refuses it (#920).
+  defp goods(world, %__MODULE__{handler: %{handler: h}, player_action: pa} = board)
+       when h in ["inventory", "give"] do
+    action = pa.action
+
+    case action.action_type do
+      :spend ->
+        ledger(world, board.session.id, spend(world, board, action))
+
+      _goods ->
+        ledger(world, board.session.id, {:refuse, :actor, pa.overall_intent || "", @no_command})
+    end
+  end
+
+  defp goods(world, %__MODULE__{}), do: {world, nil}
+
+  defp spend(world, %__MODULE__{session: session, player_action: pa}, action) do
+    copper = (action.parameters || %{})["amount_copper"]
+    payee = action.target in List.wrap(world["present_npcs"]) && person(session.id, action.target)
+
+    cond do
+      not (is_integer(copper) and copper > 0) ->
+        {:refuse, :actor, pa.overall_intent || "", "the payment names no amount"}
+
+      payee in [nil, false] ->
+        {:refuse, :actor, pa.overall_intent || "", "nobody here takes that payment"}
+
+      true ->
+        {:spend, :actor, copper, payee, pa.overall_intent}
+    end
+  end
+
+  # Runs one ledger request of the acting character (`:actor` in `request`
+  # becomes its ledger id), and gives the world with
+  # its goods from the ledger and the result: the engine's reply, or its
+  # refusal.
+  defp ledger(world, session_id, request) do
+    request = put_elem(request, 1, Ledger.Cast.player(session_id))
+
+    case Ledger.run(session_id, request) do
+      {:ok, reply} -> {Ledger.Cast.put_goods(world, session_id), {:ok, %{applied: [reply]}}}
+      {:refused, reason} -> {world, {:error, reason}}
+    end
+  end
+
+  # The ledger id of the person `slug`: the row id of the character.
+  defp person(session_id, slug) do
+    case Characters.get(session_id, slug) do
+      %{row: %{id: id}} -> id
+      nil -> nil
+    end
   end
 
   # A trade that walks first (`"move_to"`, `TalesForge.Game.Intent`): the
@@ -145,7 +194,6 @@ defmodule TalesForge.Game.Resolution do
     world_traded
     |> maybe_move(board.handler)
     |> apply_location_presence(board.session)
-    |> OpenOffer.expire()
     |> apply_pause_or_train(%{board | opts: Keyword.put(opts, :moved_from, moved_from)})
   end
 
@@ -306,8 +354,22 @@ defmodule TalesForge.Game.Resolution do
       world
       |> put_in(["character"], taught)
       |> Clock.advance(ticks)
+      |> pay_fees(improvements, session.id)
 
     {world, improvements, training}
+  end
+
+  # The training fee goes from the character to the trainer on the fact
+  # ledger (#920).
+  defp pay_fees(world, improvements, session_id) do
+    Enum.reduce(improvements, world, fn
+      %{"fee_copper" => fee, "trainer_npc_id" => trainer}, world ->
+        request = {:spend, :actor, fee, person(session_id, trainer), "training"}
+        world |> ledger(session_id, request) |> elem(0)
+
+      _attempt, world ->
+        world
+    end)
   end
 
   defp trainer_personality(session_id, npc_id) when is_binary(npc_id) and npc_id != "" do
@@ -361,207 +423,30 @@ defmodule TalesForge.Game.Resolution do
     end
   end
 
-  defp maybe_apply_inventory(
-         world_state,
-         %__MODULE__{player_action: %{action: action}} = board,
-         refusals
-       ) do
-    cond do
-      not Inventory.applies?(board.handler, action) ->
-        {world_state, nil}
-
-      reason = Absent.reason(board.session, action, world_state) ->
-        {world_state, {:error, reason}}
-
-      true ->
-        apply_inventory(world_state, board, refusals)
-    end
-  end
-
-  # The inventory step is pure; the traders it reads are loaded here, with
-  # the `refusals` (trader id to reason) of the ones who will not trade, and
-  # the traders whose inventory and coins it changes go with the result
-  # (`:traders`), saved in the turn's transaction (`Game.Records.Persist`) with the
-  # character, so a trade is all or nothing.
-  defp apply_inventory(world_state, %__MODULE__{session: session} = board, refusals) do
-    action = board.player_action.action
-    ids = Inventory.trader_ids(action, Map.get(world_state, "present_npcs", []))
-    traders = session.id |> Characters.traders(ids) |> refuse(refusals)
-
-    case decide_inventory(world_state, traders, board.player_action) do
-      {:ok, %Offer{} = offer} ->
-        {OpenOffer.put(world_state, offer), {:ok, %{applied: [], traders: [], offer: offer}}}
-
-      {:ok, updated, details, changed} ->
-        Logger.info("inventory applied session=#{session.id} changes=#{inspect(details.applied)}")
-        {updated, {:ok, Map.put(details, :traders, changed)}}
-
-      {:error, reason} ->
-        Logger.warning("inventory skipped session=#{session.id} reason=#{reason}")
-        {world_state, {:error, reason}}
-    end
-  end
-
-  # Asking a price is never a purchase (#470 retest, session 8a9dbde9; Jev's
-  # `ask_price`, `Offer.asks?/1`, #476 retest session 6d938a30), and
-  # an unclear buy lists the options: the seller's offer stays open, and
-  # nothing moves. An accepted offer is the purchase.
-  defp decide_inventory(world_state, traders, %{action: %SingleAction{action_type: :buy}} = pa) do
-    action = Inventory.named_item(pa.action, traders, pa.overall_intent)
-
-    asked? = Inventory.asked?(action, traders, pa.overall_intent) and pa.offer_answer != :accept
-
-    cond do
-      asked? or Inventory.unclear?(action) ->
-        Inventory.offer(world_state, traders, action)
-
-      reason = Served.refusal(world_state, pa, action) ->
-        {:error, reason}
-
-      true ->
-        Inventory.apply_transaction(world_state, traders, action)
-    end
-  end
-
-  defp decide_inventory(world_state, traders, %{action: action}),
-    do: Inventory.apply_transaction(world_state, traders, action)
-
-  defp refuse(traders, refusals) do
-    Enum.reduce(refusals, traders, fn {id, reason}, traders ->
-      Map.replace_lazy(traders, id, &put_in(&1.runtime["refuses_trade"], reason))
-    end)
-  end
-
-  # Catalogue v2 (JEV_CATALOGUE_V2): an NPC can refuse a trade, and the words
-  # can ask for a haggle (TalesForge.Game.Trade.Bargain) before the inventory step.
-  # The refusal is the trader's, decided with the rest of the trade
-  # (`TalesForge.Game.Trade.Trade`).
-  defp trade(world, %__MODULE__{session: session, player_action: player_action} = board) do
-    action = player_action.action
-
-    if board.opts[:catalogue_v2] && board.handler.handler == "inventory" &&
-         action.action_type in [:buy, :sell] do
-      trader = trader_id(world, session.id, action)
-      profile = trader && session.id |> Characters.notice_profiles([trader]) |> List.first()
-
-      if Catalogue.refuses_trade?(profile) do
-        Logger.info("trade refused session=#{session.id} npc=#{trader}")
-        refusal = "#{profile["name"] || trader} refuses to trade with you."
-        maybe_apply_inventory(world, board, %{trader => refusal})
-      else
-        {world, board} = maybe_haggle(world, board, trader)
-        maybe_apply_inventory(world, board, %{})
-      end
-    else
-      maybe_apply_inventory(world, board, %{})
-    end
-  end
-
-  defp trader_id(world, session_id, action),
-    do: Inventory.seller(action, Characters.traders(session_id, List.wrap(world["present_npcs"])))
-
-  # `board` with the haggled price on its action, when the words ask for a
-  # haggle and the trade has a price.
-  defp haggle_opts(board, text),
-    do: [appraise: Bargain.appraise?(text), rolls: board.opts[:haggle_rolls] || %{}]
-
-  defp maybe_haggle(
-         world,
-         %__MODULE__{player_action: %{action: action} = player_action} = board,
-         trader
-       ) do
-    text = player_action.overall_intent || ""
-    price = trade_price(world, board, trader)
-
-    if Bargain.haggle?(text) and is_integer(price) and price > 0 do
-      {character, result} =
-        Bargain.haggle(
-          world["character"],
-          %Bargain.Deal{kind: action.action_type, price: price},
-          haggle_opts(board, text)
-        )
-
-      Logger.info("haggle session=#{board.session.id} result=#{inspect(result)}")
-      params = Map.put(action.parameters || %{}, "price_copper", result["price_copper"])
-      action = %{action | parameters: params}
-
-      {Map.put(world, "character", character),
-       %{board | player_action: %{player_action | action: action}}}
-    else
-      {world, board}
-    end
-  end
-
-  defp trade_price(
-         world,
-         %__MODULE__{player_action: %{action: %{action_type: :buy} = action}} = board,
-         trader
-       )
-       when is_binary(trader) do
-    item_id = (action.parameters || %{})["item_id"]
-
-    with %GameCharacter{inventory: stock} = seller <-
-           Characters.traders(board.session.id, [trader])[trader],
-         do:
-           stock
-           |> AskingPrice.asked(seller, world["character"]["id"])
-           |> Enum.find_value(&(&1["id"] == item_id && &1["price_copper"]))
-  end
-
-  defp trade_price(
-         world,
-         %__MODULE__{player_action: %{action: %{action_type: :sell} = action}},
-         _trader
-       ) do
-    params = action.parameters || %{}
-
-    case params["price_copper"] do
-      price when is_integer(price) and price > 0 ->
-        price
-
-      _ ->
-        world
-        |> get_in(["character", "inventory"])
-        |> List.wrap()
-        |> Enum.find_value(&if(&1["id"] == params["item_id"], do: &1["copper_value"]))
-    end
-  end
-
-  defp trade_price(_world, %__MODULE__{}, _trader), do: nil
-
-  # Catalogue v2 (JEV_CATALOGUE_V2): work, equip and give
-  # (TalesForge.Game.Rules.Catalogue). Other handlers pass through.
+  # Catalogue v2 (JEV_CATALOGUE_V2): work and equip
+  # (TalesForge.Game.Rules.Catalogue). A wage is a ledger earning. Other
+  # handlers pass through.
   defp apply_catalogue(
          {world, traded},
-         %__MODULE__{
-           session: session,
-           handler: %{handler: h} = handler,
-           player_action: player_action
-         }
+         %__MODULE__{session: session, handler: %{handler: h} = handler} = board
        )
-       when h in ["work", "equip", "give"] do
-    npc = if h == "give", do: gift_npc(session, handler.target)
+       when h in ["work", "equip"] do
+    act = %Catalogue.Act{handler: handler, text: board.player_action.overall_intent || ""}
 
-    case Catalogue.apply(world, %Catalogue.Act{
-           handler: handler,
-           text: player_action.overall_intent || "",
-           npc: npc
-         }) do
-      {updated, {:error, reason} = error} ->
+    case Catalogue.apply(world, act) do
+      {:error, reason} = error ->
         Logger.info("catalogue skipped session=#{session.id} reason=#{reason}")
-        {updated, error}
+        {world, error}
 
-      {updated, result} ->
-        {updated, result || traded}
+      {:ok, %{applied: [%{"kind" => "wage", "copper" => pay}]}} ->
+        ledger(world, session.id, {:earn, :actor, pay, "work"})
+
+      result ->
+        {world, result || traded}
     end
   end
 
   defp apply_catalogue(acc, %__MODULE__{}), do: acc
-
-  defp gift_npc(_session, nil), do: nil
-
-  defp gift_npc(session, npc_id),
-    do: session.id |> Characters.notice_profiles([npc_id]) |> List.first()
 
   defp premise_result(%{state_hints: %{"premise_rejected" => true, "reason" => reason}}, _result),
     do: {:error, "Premise check: " <> reason}
@@ -580,42 +465,19 @@ defmodule TalesForge.Game.Resolution do
 
   # A buy or a sale as the board step decided it, for the GM
   # (`trade_outcome/2`): done, or refused with nothing moved.
-  defp decided_trade(handler, result, %SingleAction{action_type: type} = action)
+  defp decided_trade(handler, result, %SingleAction{action_type: type})
        when type in [:buy, :sell] do
     case trade_status(result) do
-      nil ->
-        handler
-
-      {status, detail} ->
-        put_trade(handler, %{"status" => countered(status, action), "detail" => detail})
+      nil -> handler
+      {status, detail} -> put_trade(handler, %{"status" => status, "detail" => detail})
     end
   end
 
   defp decided_trade(handler, _result, _action), do: handler
 
-  # The trader's price quoted back on a price the player named that is worse
-  # for her (`TalesForge.Game.Trade.NamedPrice.settle/3`): her counter-offer.
-  defp countered("offered", %SingleAction{parameters: %{"named_price" => _}}), do: "counter"
-  defp countered(status, _action), do: status
-
   defp trade_status({:error, reason}), do: {"refused", reason}
-
-  defp trade_status({:ok, %{offer: %Offer{options: [_ | _]} = offer}}),
-    do: {"options", Offer.text(offer)}
-
-  defp trade_status({:ok, %{offer: %Offer{} = offer}}), do: {"offered", Offer.text(offer)}
   defp trade_status({:ok, %{applied: [done | _]}}), do: {"done", done}
   defp trade_status(_result), do: nil
-
-  # The player declined the open offer: nothing moves, and the GM says so.
-  defp declined(handler, %{} = stored, %PlayerAction{offer_answer: :decline}),
-    do:
-      put_trade(handler, %{
-        "status" => "declined",
-        "detail" => stored |> Offer.from_world() |> Offer.text()
-      })
-
-  defp declined(handler, _stored, _player_action), do: handler
 
   defp put_trade(handler, trade),
     do: %{handler | state_hints: Map.put(handler.state_hints || %{}, "trade", trade)}

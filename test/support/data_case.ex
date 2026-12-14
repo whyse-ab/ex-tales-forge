@@ -80,7 +80,65 @@ defmodule TalesForge.DataCase do
   """
   def save_session!(%Ecto.Changeset{} = changeset) do
     {:ok, session} = TalesForge.Characters.Store.save_session(changeset)
+
+    case Ecto.Changeset.get_change(changeset, :world_state) do
+      %{"character" => %{} = sheet}
+      when is_map_key(sheet, "inventory") or is_map_key(sheet, "coins") ->
+        player = TalesForge.Game.Ledger.Cast.player(session.id)
+
+        if player,
+          do: reset_ledger!(session.id, %{player => Map.take(sheet, ~w(inventory coins))})
+
+      _other ->
+        :ok
+    end
+
     session
+  end
+
+  @doc "Deletes the session's fact ledger, so a test can seed a ledger of its own (#920)."
+  def clear_ledger!(session_id) do
+    import Ecto.Query
+
+    TalesForge.Repo.delete_all(
+      from e in TalesForge.Game.Schemas.SessionEvent,
+        where: e.game_session_id == ^session_id and e.kind in ["ledger.fact", "ledger.refusal"]
+    )
+  end
+
+  @doc """
+  Writes the session's fact ledger again from its characters (#920): the
+  ledger is the only store of goods, so a test that sets a sheet's
+  `"inventory"` or `"coins"` (or an NPC's stock as `"inventory"`) sets the
+  starting facts. `goods` is `%{character_id => %{"inventory" => _, "coins" => _}}`;
+  a character not in it keeps the goods of its row.
+  """
+  def reset_ledger!(session_id, goods \\ %{}) do
+    import Ecto.Query
+
+    alias TalesForge.Characters.Schemas.GameCharacter
+    alias TalesForge.Game.Ledger
+
+    clear_ledger!(session_id)
+
+    facts =
+      from(c in GameCharacter, where: c.game_session_id == ^session_id, order_by: c.slug)
+      |> TalesForge.Repo.all()
+      |> Enum.flat_map(fn c ->
+        own = Map.get(goods, c.id, %{})
+
+        Ledger.Start.facts_of(%{
+          id: c.id,
+          name: c.name,
+          controller: c.controller,
+          location_id: c.location_id,
+          inventory: Map.get(own, "inventory", c.inventory),
+          coins: Map.get(own, "coins", c.coins),
+          definition: c.definition
+        })
+      end)
+
+    Ledger.seed(session_id, [], [%{"fact" => "started"} | facts])
   end
 
   @doc """

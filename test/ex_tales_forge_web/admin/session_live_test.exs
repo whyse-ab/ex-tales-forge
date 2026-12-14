@@ -69,6 +69,9 @@ defmodule TalesForgeWeb.AdminLive.SessionLiveTest do
 
   test "saving world state keeps the session form in sync", %{conn: conn} do
     {:ok, session} = Sessions.create_session(%{name: "World Form"})
+    # The player character is stored in its row and its goods on the fact
+    # ledger, so an edit without it keeps it.
+    character = Admin.get_session!(session.id).world_state["character"]
     {:ok, view, _html} = live(conn, ~p"/admin/play/sessions/#{session.id}")
 
     view
@@ -76,8 +79,6 @@ defmodule TalesForgeWeb.AdminLive.SessionLiveTest do
     |> render_submit()
 
     assert render(view) =~ "World state saved."
-    # The player character is stored in its row, so an edit without it keeps it.
-    character = session.world_state["character"]
 
     assert Admin.get_session!(session.id).world_state == %{
              "location_id" => "x",

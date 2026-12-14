@@ -7,7 +7,6 @@ defmodule TalesForge.Characters.Memory.RelationshipsTest do
   alias TalesForge.Characters.Memory
   alias TalesForge.Characters.Memory.Relationships
   alias TalesForge.Characters.Store
-  alias TalesForge.Game.Rules.Catalogue
   alias TalesForge.Game.Sessions
   alias TalesForge.Repo
 
@@ -47,8 +46,8 @@ defmodule TalesForge.Characters.Memory.RelationshipsTest do
   end
 
   # Issue 856: the fact is the only store. Changing it alone changes the
-  # profile that the refusal rules read.
-  test "the fact alone sets the profile score and the refusals", %{session: session} do
+  # profile score.
+  test "the fact alone sets the profile score", %{session: session} do
     profile = fn ->
       [npc] = Characters.notice_profiles(session.id, ["innkeep"])
       Map.put(npc, "personality_traits", %{"agreeableness" => 2})
@@ -56,13 +55,9 @@ defmodule TalesForge.Characters.Memory.RelationshipsTest do
 
     {:ok, 0.5} = Relationships.put(session.id, "innkeep", 0.5)
     assert profile.()["relationship"] == 0.5
-    refute Catalogue.refuses_gift?(profile.())
-    refute Catalogue.refuses_trade?(profile.())
 
     {:ok, -0.5} = Relationships.put(session.id, "innkeep", -0.5)
     assert profile.()["relationship"] == -0.5
-    assert Catalogue.refuses_gift?(profile.())
-    assert Catalogue.refuses_trade?(profile.())
   end
 
   test "peer_id names a character of the same session by slug", %{session: session} do

@@ -42,6 +42,9 @@ type TalesForge.World.Prices.Turn
 
 [items]
 files lib/ex_tales_forge/items/
+# Counting and naming carried goods. The goods helpers left Game.Trade for the
+# live game (issue 920). TalesForge.Items replaces this line with #854.
+public TalesForge.Items.Goods
 
 [game]
 files lib/ex_tales_forge/game.ex

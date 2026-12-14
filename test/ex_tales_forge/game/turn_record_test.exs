@@ -84,9 +84,12 @@ defmodule TalesForge.Game.TurnRecordTest do
       assert for({^kind, n, _} <- events, n in 1..4, do: n) == [1, 2, 3, 4], kind
     end
 
+    # The fact ledger writes its own rows (#920), outside the turns.
     refute Repo.exists?(
              from(e in SessionEvent,
-               where: e.game_session_id == ^session.id and is_nil(e.turn_number)
+               where:
+                 e.game_session_id == ^session.id and is_nil(e.turn_number) and
+                   e.kind not in ["ledger.fact", "ledger.refusal"]
              )
            )
   end

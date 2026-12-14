@@ -13,9 +13,11 @@ defmodule TalesForge.Game.Records do
   import Ecto.Query
 
   alias TalesForge.Characters.Schemas.GameCharacter
+  alias TalesForge.Game.Ledger
   alias TalesForge.Game.Schemas.SessionEvent
   alias TalesForge.Game.Schemas.TurnRecord
   alias TalesForge.Repo
+  alias TalesForge.World.Coins
 
   @doc """
   Adds a `:turn_record` step for a `%TalesForge.Game.Records.Persist{}` (its session,
@@ -75,13 +77,17 @@ defmodule TalesForge.Game.Records do
   end
 
   # Each character's place and coins: `%{slug => %{"location_id" => _, "coins" => _}}`.
+  # The coins are the purse on the fact ledger (#920).
   defp purses(session_id) do
+    rows = Ledger.load(session_id)
+
     GameCharacter
     |> where([c], c.game_session_id == ^session_id)
-    |> select([c], {c.slug, c.location_id, c.coins})
+    |> select([c], {c.id, c.slug, c.location_id})
     |> Repo.all()
-    |> Map.new(fn {slug, location_id, coins} ->
-      {slug, %{"location_id" => location_id, "coins" => coins}}
+    |> Map.new(fn {id, slug, location_id} ->
+      {slug,
+       %{"location_id" => location_id, "coins" => Coins.add_coins(%{}, Ledger.purse(rows, id))}}
     end)
   end
 end

@@ -45,6 +45,8 @@ defmodule TalesForge.Game do
   alias TalesForge.Game.Intent.Bands
   alias TalesForge.Game.Intent.Calibration
   alias TalesForge.Game.Intent.Clarify
+  alias TalesForge.Game.Ledger
+  alias TalesForge.Game.Ledger.Talk
   alias TalesForge.Game.OutcomeRecord
   alias TalesForge.Game.PlayPanel
   alias TalesForge.Game.Processor.Scene
@@ -100,6 +102,14 @@ defmodule TalesForge.Game do
   @doc "Subscribes the caller to the session's events (`TalesForge.Game.Sessions.PubSub.subscribe/1`)."
   @spec subscribe(String.t()) :: :ok | {:error, term()}
   defdelegate subscribe(session_id), to: Sessions.PubSub
+
+  @doc "`session` with its player's inventory and coins from the fact ledger (`TalesForge.Game.Ledger.Cast.put_goods/1`)."
+  @spec put_goods(GameSession.t()) :: GameSession.t()
+  defdelegate put_goods(session), to: Ledger.Cast
+
+  @doc "Every character's goods on the fact ledger, by character id (`TalesForge.Game.Ledger.Cast.goods/1`)."
+  @spec goods(Ecto.UUID.t()) :: %{String.t() => map()}
+  defdelegate goods(session_id), to: Ledger.Cast
 
   # The play page
 
@@ -173,21 +183,19 @@ defmodule TalesForge.Game do
   @spec self_check_label([SelfCheck.ask()]) :: String.t()
   defdelegate self_check_label(asks), to: SelfCheck, as: :label
 
-  # Slash commands (spike #916, decision 0025)
+  # Slash commands (#916, #920, decision 0025)
 
   @doc """
-  Spike #916: the slash commands that `actor` can use now in the session,
-  each with its valid targets (`TalesForge.Game.Ledger.Allowed.allowed/2`).
+  The slash commands that `actor` can use now in the session, each with its
+  valid targets (`TalesForge.Game.Ledger.Allowed.allowed/2`).
   """
   @spec slash_commands(Ecto.UUID.t(), String.t()) :: [%{verb: String.t(), targets: [String.t()]}]
   def slash_commands(session_id, actor), do: Instance.ledger(session_id, {:allowed, actor})
 
   @doc """
-  Spike #916: runs one slash command of `actor` on the session's fact ledger
-  (`TalesForge.Game.Ledger.ask/3`). The reply is `{:ok, text}`,
-  `{:refused, text}` or `{:error, text}`.
+  Plays one slash command of `actor` on the session's fact ledger and
+  narrates the resolved facts (`TalesForge.Game.Ledger.Talk.player/3`).
   """
-  @spec slash_command(Ecto.UUID.t(), String.t(), String.t()) :: {atom(), String.t()}
-  def slash_command(session_id, actor, input),
-    do: Instance.ledger(session_id, {:command, actor, input})
+  @spec slash_command(Ecto.UUID.t(), String.t(), String.t()) :: Talk.said()
+  def slash_command(session_id, actor, input), do: Talk.player(session_id, actor, input)
 end

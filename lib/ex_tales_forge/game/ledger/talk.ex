@@ -17,8 +17,8 @@ end
 
 defmodule TalesForge.Game.Ledger.Talk do
   @moduledoc """
-  Spike #915 (decision 0025, facts first, prose after): words on top of the
-  fact ledger of #914 (`TalesForge.Game.Ledger`).
+  Words on top of the fact ledger (`TalesForge.Game.Ledger`), decision 0025
+  (facts first, prose after). The live game plays goods through it (#920).
 
   Players and NPCs use the same path: words, then Jev, then a typed command,
   then the engine. Input that starts with `/` is a slash command and goes
@@ -33,11 +33,12 @@ defmodule TalesForge.Game.Ledger.Talk do
 
   The adapter (`TalesForge.Game.Ledger.Talk.Adapter`) comes from
   `config :ex_tales_forge, :ledger_talk, ...` (default
-  `TalesForge.Game.Ledger.Talk.Models`). The spike stays off until the live
-  game loop uses it (#916): nothing outside tests calls it.
+  `TalesForge.Game.Ledger.Talk.Models`). The live game calls it: free text
+  and slash commands from `TalesForge.Game.Sessions.submit_message/3` and the
+  play page, and NPC offers from the turn when the player speaks to a seller
+  (decision 0026).
   """
 
-  alias TalesForge.Game.Instance
   alias TalesForge.Game.Ledger
   alias TalesForge.Game.Ledger.Allowed
   alias TalesForge.Game.Ledger.Facts
@@ -81,7 +82,7 @@ defmodule TalesForge.Game.Ledger.Talk do
           facts: [Ledger.row()]
         }
   def npc(session_id, npc, to) do
-    rows = Instance.ledger(session_id, :ledger)
+    rows = Ledger.load(session_id)
     line(session_id, npc, {npc_prompt(rows, npc, to), @tries})
   end
 
@@ -109,7 +110,7 @@ defmodule TalesForge.Game.Ledger.Talk do
   # only while an offer to `actor` is open (`Allowed.commands/2`). Jev reads
   # "Yes." as one of them. With no open offer, "Yes." is just talk.
   defp read(session_id, actor, text) do
-    rows = Instance.ledger(session_id, :ledger)
+    rows = Ledger.load(session_id)
 
     case adapter().read(text, Allowed.commands(rows, actor), session_id: session_id) do
       {:ok, command} -> resolve(session_id, actor, command)
@@ -118,7 +119,7 @@ defmodule TalesForge.Game.Ledger.Talk do
   end
 
   defp resolve(session_id, actor, command) do
-    {outcome, facts} = Instance.ledger(session_id, {:resolve, actor, command})
+    {outcome, facts} = Ledger.run(session_id, {:resolve, actor, command})
     %{session_id: session_id, actor: actor, command: command, outcome: outcome, facts: facts}
   end
 
@@ -126,7 +127,7 @@ defmodule TalesForge.Game.Ledger.Talk do
     do: said |> Map.merge(%{narration: nil, prose: nil}) |> Map.drop([:session_id, :actor])
 
   defp narrate(%{session_id: session_id, actor: actor} = said) do
-    rows = Instance.ledger(session_id, :ledger)
+    rows = Ledger.load(session_id)
 
     narration = %{
       actor: Facts.name(rows, actor),

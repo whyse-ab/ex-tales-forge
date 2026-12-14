@@ -24,5 +24,4 @@ defmodule TalesForge.World.Scenes do
     |> limit(1)
     |> Repo.one()
   end
-
 end

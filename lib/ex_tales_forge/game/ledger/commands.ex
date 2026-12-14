@@ -11,6 +11,30 @@ defmodule TalesForge.Game.Ledger.Commands do
   alias TalesForge.World.Coins
   alias TalesForge.World.Prices
 
+  @doc """
+  The reply and the new ledger rows for `result`, the check of the input
+  `input` of `actor` on `rows`: the facts at the next tick, or one
+  `ledger.refusal` row at this tick.
+  """
+  @spec booked([Facts.row()], {String.t() | nil, String.t()}, term()) :: {term(), [Facts.row()]}
+  def booked(rows, {actor, _input}, {:ok, facts, reply}) do
+    tick = Facts.tick(rows) + 1
+
+    {{:ok, reply},
+     Enum.map(facts, &%{kind: "ledger.fact", tick: tick, actor: actor, payload: &1})}
+  end
+
+  def booked(rows, {actor, input}, {:refused, reason}) do
+    refusal = %{
+      kind: "ledger.refusal",
+      tick: Facts.tick(rows),
+      actor: actor,
+      payload: %{"actor" => actor, "input" => input, "reason" => reason}
+    }
+
+    {{:refused, "The engine refuses: #{reason}."}, [refusal]}
+  end
+
   @doc "The command of a slash input, or :error."
   @spec parse(String.t()) :: {:ok, term()} | :error
   def parse(input) do
@@ -131,10 +155,12 @@ defmodule TalesForge.Game.Ledger.Commands do
     end
   end
 
+  # A buy or an offer with no number is for one (decision 0028): a seller's
+  # stock is not the buyer's stack.
   defp buy(rows, actor, {{want, word}, npc_word}) do
     with {:ok, npc} <- person(rows, actor, npc_word),
          {:ok, item} <- stocked(rows, npc, word),
-         {:ok, n} <- stock(rows, npc, {item, want}) do
+         {:ok, n} <- stock(rows, npc, {item, one(want)}) do
       bought(rows, actor, {npc, item, n})
     end
   end
@@ -190,7 +216,7 @@ defmodule TalesForge.Game.Ledger.Commands do
 
   defp offer(rows, seller, {want, word}) do
     with {:ok, item} <- stocked(rows, seller, word),
-         {:ok, n} <- stock(rows, seller, {item, want}),
+         {:ok, n} <- stock(rows, seller, {item, one(want)}),
          price = Facts.price(rows, seller, item),
          :ok <- priced(rows, {seller, item}, price) do
       copper = price * n
@@ -242,6 +268,18 @@ defmodule TalesForge.Game.Ledger.Commands do
       "copper" => copper
     }
   end
+
+  @doc "The engine pays `copper` to `actor` from outside the ledger's purses, for example a wage."
+  @spec earn([Facts.row()], {String.t(), integer(), String.t() | nil}) ::
+          {:ok, [map()], String.t()} | {:refused, String.t()}
+  def earn(rows, {actor, copper, why}) when is_integer(copper) and copper > 0 do
+    fact = %{"fact" => "earn", "who" => actor, "copper" => copper, "why" => why}
+
+    {:ok, [fact, purse_fact(actor, change(Facts.purse(rows, actor), copper))],
+     "You earn #{Prices.money(copper)}#{if why, do: " for #{why}", else: ""}."}
+  end
+
+  def earn(_rows, _earning), do: {:refused, "the pay is not a positive amount"}
 
   @doc "The engine charges `copper` to `actor`, paid to `payee` when there is one."
   @spec spend([Facts.row()], {String.t(), integer(), String.t() | nil, String.t() | nil}) ::
@@ -315,6 +353,9 @@ defmodule TalesForge.Game.Ledger.Commands do
       true -> {:ok, want}
     end
   end
+
+  defp one(:all), do: 1
+  defp one(n), do: n
 
   defp priced(rows, {npc, item}, price) when is_nil(price) or price <= 0,
     do: {:refused, "#{Facts.name(rows, npc)} does not sell #{Facts.name(rows, item)}"}

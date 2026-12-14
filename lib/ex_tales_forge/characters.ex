@@ -133,7 +133,7 @@ defmodule TalesForge.Characters do
 
   # -- Roster and traders ----------------------------------------------------
 
-  @doc "The NPCs `npc_ids` as traders, by id."
+  @doc "The NPCs `npc_ids` as traders, by id (only the old `game/trade/` code, which #921 deletes)."
   @spec traders(Ecto.UUID.t(), [String.t()]) :: %{String.t() => GameCharacter.t()}
   defdelegate traders(session_id, npc_ids), to: Roster
 
@@ -162,8 +162,8 @@ defmodule TalesForge.Characters do
 
   @doc """
   Adds the character steps of a turn to `multi`, in this order: the NPC
-  ticks, the characters (`turn.cast`, or the cast read from the rows), the
-  goods of `turn.traders`, and the end of the scene from `turn.events`.
+  ticks, the characters (`turn.cast`, or the cast read from the rows) and
+  the end of the scene from `turn.events`.
   `turn` has `:session_id`, `:sim` and `:events`.
   """
   @spec persist_turn(Ecto.Multi.t(), map()) :: Ecto.Multi.t()
@@ -171,16 +171,7 @@ defmodule TalesForge.Characters do
     multi
     |> Initiative.persist_tick_multi(id, turn.sim)
     |> Store.write_multi(Map.get_lazy(turn, :cast, fn -> Store.cast(id) end))
-    |> put_traders(id, Map.get(turn, :traders, []))
     |> Store.end_scene_multi(Log.scene_end(turn.events))
-  end
-
-  defp put_traders(multi, _session_id, []), do: multi
-
-  defp put_traders(multi, session_id, traders) do
-    Ecto.Multi.run(multi, :traders, fn _repo, _changes ->
-      {:ok, Roster.put_inventories(session_id, traders)}
-    end)
   end
 
   @doc """

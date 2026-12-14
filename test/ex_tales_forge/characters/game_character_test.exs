@@ -12,6 +12,9 @@ defmodule TalesForge.Characters.GameCharacterTest do
   """
   use TalesForge.DataCase, async: false
 
+  # The sheet keys that the fact ledger holds (#920), not the row.
+  @goods ~w(inventory coins)
+
   import TalesForge.PlaytestHelpers, only: [stub_llm: 1]
 
   alias TalesForge.Characters.GameCharacter
@@ -106,17 +109,16 @@ defmodule TalesForge.Characters.GameCharacterTest do
     turns = play()
     assert length(turns) == length(@script)
 
+    # Goods are on the fact ledger (#920), so the loaded sheet takes them from there.
     for {_system, _user, stored, loaded, sheet} <- turns do
       refute Map.has_key?(stored, "character")
-      assert loaded === Map.put(stored, "character", sheet)
+      assert Map.delete(loaded, "character") === stored
+      assert Map.drop(loaded["character"], @goods) === Map.drop(sheet, @goods)
     end
 
-    # The script changed the sheet: coins (the ale), the equipped knife,
-    # the fight and the rest are all in the last row.
+    # The script changed the sheet: the fight and the rest are in the last row.
     {_, _, _, _, first} = hd(turns)
     {_, _, _, _, last} = List.last(turns)
-    assert first["coins"] != last["coins"]
-    assert Enum.any?(last["inventory"], &(&1["equipped"] == true))
     assert first != last
   end
 
@@ -132,18 +134,15 @@ defmodule TalesForge.Characters.GameCharacterTest do
         "reflecting" => ["climbing"],
         "improved_since_rest" => ["insight"],
         "skills" => %{"insight" => 10.0, "climbing" => 3},
-        "learning_points" => %{"climbing" => 2.5},
-        "inventory" => [
-          %{"id" => "rope", "name" => "rope", "quantity" => 1, "copper_value" => 4},
-          %{"id" => "knife", "name" => "knife", "quantity" => 1, "equipped" => true},
-          %{"name" => "Odd Stone", "quantity" => "2"}
-        ]
+        "learning_points" => %{"climbing" => 2.5}
       })
       |> Map.delete("learning_failures")
 
     save_sheet(session, sheet)
-    assert row_sheet(session.id) === sheet
-    assert Sessions.get_session!(session.id).world_state["character"] === sheet
+    assert Map.drop(row_sheet(session.id), @goods) === Map.drop(sheet, @goods)
+
+    assert Map.drop(Sessions.get_session!(session.id).world_state["character"], @goods) ===
+             Map.drop(sheet, @goods)
   end
 
   # 10b-1.5: the keys the row kept in runtime["sheet"] are columns now.
@@ -177,7 +176,9 @@ defmodule TalesForge.Characters.GameCharacterTest do
 
     assert row.skills["insight"] === 10.5
     assert row.runtime == %{}
-    assert GameCharacter.to_sheet(GameCharacter.from_schema(row)) === sheet
+
+    assert Map.drop(GameCharacter.to_sheet(GameCharacter.from_schema(row)), @goods) ===
+             Map.drop(sheet, @goods)
 
     # A sheet without the optional keys gets none of them back.
     plain = Map.drop(sheet, ~w(class creation reflecting improved_since_rest))
@@ -229,20 +230,22 @@ defmodule TalesForge.Characters.GameCharacterTest do
   test "a session stored before 10b-2 plays on its stored sheet, and the turn moves it to the row" do
     {:ok, session} = Sessions.create_session(%{name: "Legacy", adventure_id: "tin_valley"})
     row = row_sheet(session.id)
-    legacy = Map.put(row, "coins", %{"silver" => 7})
+    legacy = Map.put(row, "wounds", 1)
 
     # As a session saved before 10b-2: the sheet is in the column, and the
     # row is behind it.
     put_stored_world!(session.id, "character", legacy)
 
-    assert Sessions.get_session!(session.id).world_state["character"] === legacy
+    assert Map.drop(Sessions.get_session!(session.id).world_state["character"], @goods) ===
+             Map.drop(legacy, @goods)
+
     assert row_sheet(session.id) === row
 
     step = {"I study the regulars", :observe, nil, %{"skill" => "insight"}}
     {:ok, _} = Turn.run(session.id, {"I study the regulars", action(step)})
 
     refute Map.has_key?(stored_world(session.id), "character")
-    assert row_sheet(session.id)["coins"] == %{"silver" => 7}
+    assert row_sheet(session.id)["wounds"] == 1
   end
 
   test "a session with no row is loaded as it is stored" do
@@ -257,17 +260,14 @@ defmodule TalesForge.Characters.GameCharacterTest do
   test "an admin edit of the sheet is written to the row in the same transaction" do
     {:ok, session} = Sessions.create_session(%{name: "Admin", adventure_id: "tin_valley"})
     world = Sessions.get_session!(session.id).world_state
-    edited = put_in(world, ["character", "coins"], %{"silver" => 9})
+    edited = put_in(world, ["character", "wounds"], 2)
 
     assert {:ok, updated} =
              TalesForge.Ops.Admin.update_session_world_state(session, Jason.encode!(edited))
 
-    assert updated.world_state["character"]["coins"] == %{"silver" => 9}
-    assert row_sheet(session.id)["coins"] == %{"silver" => 9}
+    assert updated.world_state["character"]["wounds"] == 2
+    assert row_sheet(session.id)["wounds"] == 2
     refute Map.has_key?(stored_world(session.id), "character")
-
-    assert Sessions.get_session!(session.id).world_state["character"]["coins"] == %{
-             "silver" => 9
-           }
+    assert Sessions.get_session!(session.id).world_state["character"]["wounds"] == 2
   end
 end

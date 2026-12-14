@@ -165,8 +165,8 @@ defmodule TalesForge.Game.Actions do
   defmodule PlayerAction do
     @moduledoc """
     The validated player action for a turn: overall intent, the primary `SingleAction`, confidence and any deferred actions.
-    While a trade offer is open (`TalesForge.Game.Trade.Offer`), also the player's answer to it, as Jev read it:
-    `offer_answer` (`:accept`, `:decline` or `:other`) and `offer_pick` (the index of the option picked).
+    `offer_answer` and `offer_pick` are read only by the old trade code (`game/trade/`), which #921 deletes;
+    the live game answers offers on the fact ledger (#920).
     When the intent is unclear (`TalesForge.Game.Intent.Clarify`), `clarify` holds the question the GM voices
     in character (`"words"`, `"candidates"`, `"npc_id"`, `"npc"`), and nothing moves.
     """
