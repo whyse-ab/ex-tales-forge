@@ -70,7 +70,7 @@ defmodule TalesForgeWeb.PlayComponents do
 
   attr :slash, :map,
     default: nil,
-    doc: "slash autocomplete (TalesForgeWeb.PlayLive.Slash), nil when off"
+    doc: "slash autocomplete (TalesForgeWeb.PlayLive.Slash), nil with no character"
 
   @doc """
   The story column of the play page: the narrative log, the GM's streamed

@@ -8,9 +8,6 @@ defmodule TalesForgeWeb.PlayLive.Slash do
   types. A tap on a chip, or Tab or Enter on the active chip, fills the
   input. A submitted slash command goes to the fact ledger
   (`TalesForge.Game.slash_command/3`). Other text goes the usual way.
-
-  `config :ex_tales_forge, :slash_commands, true` turns it on. It is off by
-  default, so it is off on prod.
   """
 
   import Phoenix.Component, only: [assign: 3]
@@ -21,11 +18,10 @@ defmodule TalesForgeWeb.PlayLive.Slash do
   @typedoc "One chip: the text it shows and the input text it fills in."
   @type option :: %{label: String.t(), fill: String.t()}
 
-  @doc "The `:slash` assign: nil when the flag is off or the session has no character."
+  @doc "The `:slash` assign: nil when the session has no character."
   @spec init(Ecto.UUID.t(), String.t() | nil) :: map() | nil
   def init(session_id, actor) do
-    if Application.get_env(:ex_tales_forge, :slash_commands, false) and is_binary(actor),
-      do: %{session_id: session_id, actor: actor, options: [], active: 0}
+    if is_binary(actor), do: %{session_id: session_id, actor: actor, options: [], active: 0}
   end
 
   @doc "Handles one `slash_*` event of the play page."
