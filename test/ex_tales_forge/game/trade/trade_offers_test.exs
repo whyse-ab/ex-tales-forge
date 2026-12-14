@@ -20,7 +20,6 @@ defmodule TalesForge.Game.Trade.TradeOffersTest do
   alias TalesForge.Characters
   alias TalesForge.Characters.Roster
   alias TalesForge.Game.Sessions
-  alias TalesForge.Game.Trade.Inventory
   alias TalesForge.World.Prices
   alias TalesForge.Repo
 

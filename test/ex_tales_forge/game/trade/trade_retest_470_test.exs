@@ -16,7 +16,6 @@ defmodule TalesForge.Game.Trade.TradeRetest470Test do
   alias TalesForge.AI.Jev.Intent.Read
   alias TalesForge.Characters
   alias TalesForge.Game.Sessions
-  alias TalesForge.Game.Trade.Inventory
   alias TalesForge.World.Prices
   alias TalesForge.Repo
   # {player text, Jev action, Jev target id, GM narrative (shortened)}, and

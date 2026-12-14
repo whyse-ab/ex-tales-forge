@@ -13,7 +13,6 @@ defmodule TalesForge.Game.Trade.TradeReplayV353Test do
   alias TalesForge.AI.Jev.Intent.Read
   alias TalesForge.Characters
   alias TalesForge.Game.Sessions
-  alias TalesForge.Game.Trade.Inventory
   alias TalesForge.World.Prices
   alias TalesForge.Ops.Admin
   alias TalesForge.Repo

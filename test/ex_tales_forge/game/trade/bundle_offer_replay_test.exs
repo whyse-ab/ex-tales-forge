@@ -13,7 +13,6 @@ defmodule TalesForge.Game.Trade.BundleOfferReplayTest do
   alias TalesForge.Game.Turn
   alias TalesForge.Game.Schemas.GameSession
   alias TalesForge.Game.Sessions
-  alias TalesForge.Game.Trade.Inventory
   alias TalesForge.World.Prices
   alias TalesForge.Repo
 
