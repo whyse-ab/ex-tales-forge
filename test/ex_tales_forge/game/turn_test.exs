@@ -14,7 +14,7 @@ defmodule TalesForge.Game.TurnTest do
 
   alias TalesForge.Game.Effects
   alias TalesForge.Game.Gm
-  alias TalesForge.Game.Mechanics
+  alias TalesForge.Game.Rolls
   alias TalesForge.Game.Notice
   alias TalesForge.Game.Outcome
   alias TalesForge.Game.Prompt
@@ -62,7 +62,7 @@ defmodule TalesForge.Game.TurnTest do
       session
       |> turn("I draw my sword", [])
       |> Map.update!(:premise, &%{&1 | first: [finding]})
-      |> Mechanics.apply()
+      |> Rolls.apply()
 
     assert t.outcome.handler.handler == "narrate"
     assert t.outcome.handler.state_hints["rejected"]
@@ -93,7 +93,7 @@ defmodule TalesForge.Game.TurnTest do
       session
       |> turn(text, adapters: adapters)
       |> PremiseCheck.Step.check()
-      |> Mechanics.apply()
+      |> Rolls.apply()
       |> Reactions.react()
       |> Prompt.build()
       |> Gm.narrate()
@@ -136,7 +136,7 @@ defmodule TalesForge.Game.TurnTest do
       session
       |> turn("look around", flags: %{npc_reactions: true}, adapters: adapters)
       |> PremiseCheck.Step.check()
-      |> Mechanics.apply()
+      |> Rolls.apply()
       |> Reactions.react()
       |> Prompt.build()
       |> Gm.narrate()
@@ -159,7 +159,7 @@ defmodule TalesForge.Game.TurnTest do
       session
       |> turn("look around", adapters: adapters)
       |> PremiseCheck.Step.check()
-      |> Mechanics.apply()
+      |> Rolls.apply()
       |> Reactions.react()
       |> Prompt.build()
       |> Gm.narrate()
@@ -187,7 +187,7 @@ defmodule TalesForge.Game.TurnTest do
       t =
         session
         |> turn("I study Brenna's face", flags: flags, adapters: adapters, cast: cast)
-        |> Mechanics.apply()
+        |> Rolls.apply()
 
       t
       |> Map.update!(:outcome, &%{&1 | mechanical: mechanical})

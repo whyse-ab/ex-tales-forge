@@ -11,7 +11,7 @@ defmodule TalesForge.Game.Rules.SkillSplitTest do
   alias TalesForge.Game.Actions.MechanicalResolution
   alias TalesForge.Game.Actions.PlayerAction
   alias TalesForge.Game.Actions.SingleAction
-  alias TalesForge.Game.Mechanics, as: TurnMechanics
+  alias TalesForge.Game.Rolls
   alias TalesForge.Game.Prompt
   alias TalesForge.Game.Rules.Mechanics
   alias TalesForge.Game.Rules.SkillSplit
@@ -67,7 +67,7 @@ defmodule TalesForge.Game.Rules.SkillSplitTest do
   defp played(session, text, flags, rolls) do
     session
     |> turn(text, flags, rolls)
-    |> TurnMechanics.apply()
+    |> Rolls.apply()
     |> Prompt.build()
   end
 

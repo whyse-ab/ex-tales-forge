@@ -1,7 +1,7 @@
 defmodule TalesForge.Game.Rules.ActionsTurnTest do
   @moduledoc """
   Playtest-safe turns through the public turn path (`State.new/3` then
-  `PremiseCheck.Step.check/1` and `Game.Mechanics.apply/1`) for the action handler.
+  `PremiseCheck.Step.check/1` and `Game.Rolls.apply/1`) for the action handler.
   No LLM calls: the flags are read from the environment, which CI leaves off.
   """
   use TalesForge.DataCase, async: false
@@ -11,7 +11,7 @@ defmodule TalesForge.Game.Rules.ActionsTurnTest do
   alias TalesForge.Game.Checks.PremiseCheck
   alias TalesForge.Game.Context
   alias TalesForge.Game.Intent
-  alias TalesForge.Game.Mechanics
+  alias TalesForge.Game.Rolls
   alias TalesForge.Game.Sessions
   alias TalesForge.Game.Turn.State
 
@@ -31,7 +31,7 @@ defmodule TalesForge.Game.Rules.ActionsTurnTest do
     {session, 1}
     |> State.new({text, action}, flags: State.read_flags(), role: :playtest)
     |> PremiseCheck.Step.check()
-    |> Mechanics.apply()
+    |> Rolls.apply()
   end
 
   test "a move to an exit takes the move handler", %{session: session} do

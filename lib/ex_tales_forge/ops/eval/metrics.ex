@@ -39,7 +39,7 @@ defmodule TalesForge.Ops.Eval.Metrics do
   calibrated ask threshold of the band split), `:ask_below_raw` (the raw ask
   threshold; `0.0` turns the raw check off), `:act_min`, `:runner_up` and
   `:clarify_v2` (use the v2 band set). Unset thresholds take
-  `IntentClarification`'s defaults for the selected set.
+  `Game.Intent.Clarify`'s defaults for the selected set.
   """
   @spec evaluate(atom(), [map()], keyword()) :: map()
   def evaluate(reader, scored, opts \\ []) do

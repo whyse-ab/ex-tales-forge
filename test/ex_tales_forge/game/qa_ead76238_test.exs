@@ -11,7 +11,7 @@ defmodule TalesForge.Game.QaEad76238Test do
   alias TalesForge.Game.Actions.SingleAction
   alias TalesForge.Game.Checks.PremiseCheck
   alias TalesForge.Game.Checks.ProseCheck
-  alias TalesForge.Game.Mechanics
+  alias TalesForge.Game.Rolls
   alias TalesForge.Game.Sessions
   alias TalesForge.Game.Turn.State
 
@@ -70,7 +70,7 @@ defmodule TalesForge.Game.QaEad76238Test do
 
     {session, n}
     |> State.new({t["player_action"], pa}, flags: @flags, role: :playtest)
-    |> Mechanics.apply()
+    |> Rolls.apply()
   end
 
   test "turn 1: heading out to the old mill keeps the character here with the refused-move note",

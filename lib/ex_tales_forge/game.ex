@@ -43,7 +43,7 @@ defmodule TalesForge.Game do
   alias TalesForge.Game.Intent
   alias TalesForge.Game.Intent.Bands
   alias TalesForge.Game.Intent.Calibration
-  alias TalesForge.Game.Intent.Clarification
+  alias TalesForge.Game.Intent.Clarify
   alias TalesForge.Game.OutcomeRecord
   alias TalesForge.Game.PlayPanel
   alias TalesForge.Game.Processor.Scene
@@ -152,13 +152,13 @@ defmodule TalesForge.Game do
   @spec band_opts(:v1 | :v2, keyword()) :: keyword(float())
   defdelegate band_opts(version, overrides), to: Bands, as: :opts
 
-  @doc "The clarify band of a read (`TalesForge.Game.Intent.Clarification.band/2`)."
-  @spec band(map(), keyword()) :: Clarification.decision()
-  defdelegate band(reading, opts), to: Clarification
+  @doc "The clarify band of a read (`TalesForge.Game.Intent.Clarify.band/2`)."
+  @spec band(map(), keyword()) :: Clarify.decision()
+  defdelegate band(reading, opts), to: Clarify
 
-  @doc "The action class of an action (`TalesForge.Game.Intent.Clarification.class/1`)."
+  @doc "The action class of an action (`TalesForge.Game.Intent.Clarify.class/1`)."
   @spec action_class(atom()) :: atom()
-  defdelegate action_class(action), to: Clarification, as: :class
+  defdelegate action_class(action), to: Clarify, as: :class
 
   @doc "The calibrated confidence of a raw score (`TalesForge.Game.Intent.Calibration.apply/2`)."
   @spec calibrate(number() | nil, Calibration.t()) :: float() | nil

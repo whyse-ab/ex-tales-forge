@@ -217,7 +217,7 @@ defmodule TalesForge.AI.Jev.ReadingTest do
       reading = Reading.decode(reply, cands, text: "Ett öl", context: context())
       assert reading.top2 == [:buy, :ask_price]
 
-      assert TalesForge.Game.Intent.Clarification.candidates(reading, cands) ==
+      assert TalesForge.Game.Intent.Clarify.candidates(reading, cands) ==
                ["buy Mug of Ale", "ask the price of Mug of Ale"]
     end
 

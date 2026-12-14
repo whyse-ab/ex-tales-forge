@@ -59,7 +59,6 @@ defmodule TalesForge.Game.Turn do
   alias TalesForge.AI.LLM
   alias TalesForge.Game.Gm
   alias TalesForge.Game.Intention
-  alias TalesForge.Game.Mechanics
   alias TalesForge.Game.Notice
   alias TalesForge.Game.Outcome
   alias TalesForge.Game.Place
@@ -67,6 +66,7 @@ defmodule TalesForge.Game.Turn do
   alias TalesForge.Game.Reactions
   alias TalesForge.Game.Records.Persist
   alias TalesForge.Game.Resolution
+  alias TalesForge.Game.Rolls
   alias TalesForge.Game.Schemas.GameSession
   alias TalesForge.Game.Sessions.PubSub, as: SessionPubSub
   alias TalesForge.Game.Turn.State
@@ -118,7 +118,7 @@ defmodule TalesForge.Game.Turn do
             {session, turn_number}
             |> State.new({raw_action, PlayerAction.decode(player_action_map)}, opts)
             |> PremiseCheck.Step.check()
-            |> Mechanics.apply()
+            |> Rolls.apply()
             |> Reactions.react()
             |> Place.settle()
             |> Notice.select()

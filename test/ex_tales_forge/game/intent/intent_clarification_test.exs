@@ -3,7 +3,7 @@ defmodule TalesForge.Game.Intent.IntentClarificationTest do
 
   alias TalesForge.Game.Actions.IntentExtraction
   alias TalesForge.Game.Actions.SingleAction
-  alias TalesForge.Game.Intent.Clarification, as: Clar
+  alias TalesForge.Game.Intent.Clarify, as: Clar
 
   defp reading(confidence, top2, target \\ nil) do
     %{

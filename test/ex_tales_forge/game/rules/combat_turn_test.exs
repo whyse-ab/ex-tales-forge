@@ -4,7 +4,7 @@ defmodule TalesForge.Game.Rules.CombatTurnTest do
 
   alias TalesForge.Game.Actions.PlayerAction
   alias TalesForge.Game.Actions.SingleAction
-  alias TalesForge.Game.Mechanics
+  alias TalesForge.Game.Rolls
   alias TalesForge.Game.Notice
   alias TalesForge.Game.Prompt
   alias TalesForge.Game.Reactions
@@ -40,7 +40,7 @@ defmodule TalesForge.Game.Rules.CombatTurnTest do
 
     {session, 1}
     |> State.new({text, action}, Keyword.merge(opts, flags: flags, role: :playtest))
-    |> Mechanics.apply()
+    |> Rolls.apply()
   end
 
   test "an unclear target rolls nothing and the turn asks the player", %{session: session} do

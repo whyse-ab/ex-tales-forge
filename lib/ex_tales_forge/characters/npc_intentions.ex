@@ -60,7 +60,7 @@ defmodule TalesForge.Characters.NpcIntentions do
   @moduledoc """
   What a finished turn means for the present NPCs, as Intentions
   (`TalesForge.Game.Intention`, `by: :system`) for the turn to apply
-  (`TalesForge.Game.Intentions.apply_all/2`), in this order:
+  (`TalesForge.Game.Intention.Apply.apply_all/2`), in this order:
 
     1. time passed, for every present NPC (`Characters.Actions.ReactToTime`);
     2. the player spoke to a present NPC (`Characters.Actions.OnPlayerTalked`).
@@ -95,7 +95,7 @@ defmodule TalesForge.Characters.Actions.OnPlayerTalked do
   @moduledoc """
   The acting character spoke to this NPC: the NPC warms a little to the
   speaker. The turn applies it
-  (`TalesForge.Game.Intentions.apply_all/2`). The NPC keeps no copy of
+  (`TalesForge.Game.Intention.Apply.apply_all/2`). The NPC keeps no copy of
   the words: memories are short facts from engine events (decision 0009).
   """
 
@@ -115,7 +115,7 @@ defmodule TalesForge.Characters.Actions.ReactToTime do
   Time passed for a present NPC: its concern waits `delta_ticks` longer
   (`{:wait, delta}`), and it speaks up when the concern has waited long
   enough (`:speak_up`). The turn applies both
-  (`TalesForge.Game.Intentions.apply_all/2`).
+  (`TalesForge.Game.Intention.Apply.apply_all/2`).
   """
 
   alias TalesForge.Characters.NpcIntentions.Turn

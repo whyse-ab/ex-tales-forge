@@ -1,7 +1,7 @@
 defmodule TalesForge.Characters.InitiativeTest do
   # Refactor 10e: what a turn means for the present NPCs comes in as
   # Intentions (TalesForge.Characters.NpcIntentions.intentions/1) that the turn applies
-  # (TalesForge.Game.Intentions.apply_all/2). Before 10e these were
+  # (TalesForge.Game.Intention.Apply.apply_all/2). Before 10e these were
   # Jido signals to the NPC agents.
   use TalesForge.DataCase, async: false
   alias TalesForge.Characters.People
@@ -10,7 +10,7 @@ defmodule TalesForge.Characters.InitiativeTest do
   alias TalesForge.Characters.{Initiative, NpcIntentions, Roster}
   alias TalesForge.Characters.Memory
   alias TalesForge.Game.Intention
-  alias TalesForge.Game.Intentions
+  alias TalesForge.Game.Intention.Apply
   alias TalesForge.Game.Sessions
   alias TalesForge.Game.Sessions.PubSub, as: SessionPubSub
 
@@ -29,7 +29,7 @@ defmodule TalesForge.Characters.InitiativeTest do
   end
 
   defp play(session, %NpcIntentions.Turn{} = turn),
-    do: Intentions.apply_all(session.id, NpcIntentions.intentions(turn))
+    do: Apply.apply_all(session.id, NpcIntentions.intentions(turn))
 
   defp memories(session, npc_id),
     do: People.get(session.id, npc_id).runtime_state |> Map.get("memories", [])

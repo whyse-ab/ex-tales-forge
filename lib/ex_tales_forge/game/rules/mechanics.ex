@@ -824,7 +824,7 @@ defmodule TalesForge.Game.Rules.TargetCheck do
       Henrik with no roll; now the player is told where the person is.
 
   A blocked action rolls nothing and costs no game time
-  (`TalesForge.Game.Mechanics`).
+  (`TalesForge.Game.Rolls`).
 
   The check finds the person from the action target (a world id or a
   name). When the target names nobody, the check reads the player's text

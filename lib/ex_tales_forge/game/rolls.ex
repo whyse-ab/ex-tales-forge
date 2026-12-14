@@ -1,6 +1,6 @@
 defmodule TalesForge.Game.Combat do
   @moduledoc """
-  The opposed combat steps of stage 3 (`TalesForge.Game.Mechanics`).
+  The opposed combat steps of stage 3 (`TalesForge.Game.Rolls`).
   The math is in `TalesForge.Game.Rules.Combat`.
 
     * `target/3` — before the roll: finds the person that the attack is aimed
@@ -60,7 +60,7 @@ defmodule TalesForge.Game.Combat do
   end
 
   # A target the player picked from the "whom?" question
-  # (`IntentClarification.combat_target/3`) counts as named in the text.
+  # (`Intent.Clarify.combat_target/3`) counts as named in the text.
   defp target_text(%PlayerAction{action: %{parameters: %{"target_chosen" => true}} = action}, raw)
        when is_binary(action.target),
        do: "#{raw} #{String.replace(action.target, "_", " ")}"
@@ -225,7 +225,7 @@ defmodule TalesForge.Game.Combat do
   end
 end
 
-defmodule TalesForge.Game.Mechanics do
+defmodule TalesForge.Game.Rolls do
   @moduledoc """
   Stage 3 of a turn: the handler, the server mechanics and the board
   (inventory, clock, move, events, WorldSim, perception), then the world

@@ -17,7 +17,7 @@ defmodule TalesForge.Characters.ReactionsTest do
   alias TalesForge.Game.Actions.PlayerAction
   alias TalesForge.Game.Context
   alias TalesForge.Game.Intent
-  alias TalesForge.Game.Intentions
+  alias TalesForge.Game.Intention.Apply
   alias TalesForge.Game.Turn
   alias TalesForge.Game.Sessions
   alias TalesForge.Ops.Config
@@ -167,8 +167,8 @@ defmodule TalesForge.Characters.ReactionsTest do
     assert {r["emotion"], r["intensity"], r["stance"], r["confidence"]} ==
              {"wary", 0.7, "cool", 0.74}
 
-    # The turn feels the reactions (Game.Intentions.feel/2): the mood carries over.
-    cast = Intentions.feel(cast, Reactions.intentions([r]))
+    # The turn feels the reactions (Game.Intention.Apply.feel/2): the mood carries over.
+    cast = Apply.feel(cast, Reactions.intentions([r]))
     assert cast["innkeep"].runtime["reaction"]["emotion"] == "wary"
     assert_receive {:jev, request}
     assert inspect(request) =~ "Mood before this moment: neutral."
@@ -238,7 +238,7 @@ defmodule TalesForge.Characters.ReactionsTest do
              ["error", "error"]
 
     # No reaction, no Intention: the mood is kept.
-    assert Intentions.feel(cast, Reactions.intentions([])) == cast
+    assert Apply.feel(cast, Reactions.intentions([])) == cast
   end
 
   test "the reaction is a per-turn line; the cached prefix is unchanged", %{session: session} do

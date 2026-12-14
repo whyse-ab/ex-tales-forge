@@ -172,7 +172,7 @@ defmodule TalesForge.Ops.Config do
   def jev_self_check?, do: on?("JEV_SELF_CHECK")
 
   @doc """
-  Jev clarify bands v2 (`TalesForge.Game.Intent.Clarification.defaults/1`):
+  Jev clarify bands v2 (`TalesForge.Game.Intent.Clarify.defaults/1`):
   act_min 0.80, ask_below 0.45, raw ask_below 0.30, runner_up 0.40.
   JEV_CLARIFY_V2=on. Default off on prod and eval. With the flag off, the
   bands stay at today's 0.70 / 0.45 / 0.45 / 0.25. When the flag is on,

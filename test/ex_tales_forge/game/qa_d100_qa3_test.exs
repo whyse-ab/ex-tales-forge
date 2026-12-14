@@ -8,7 +8,7 @@ defmodule TalesForge.Game.QaD100Qa3Test do
   alias TalesForge.Game.Actions.SingleAction
   alias TalesForge.Game.Context
   alias TalesForge.Game.Intent
-  alias TalesForge.Game.Mechanics, as: TurnMechanics
+  alias TalesForge.Game.Rolls
   alias TalesForge.Game.Rules.Combat
   alias TalesForge.Game.Rules.Mechanics
   alias TalesForge.Game.Rules.RollLine
@@ -64,7 +64,7 @@ defmodule TalesForge.Game.QaD100Qa3Test do
 
     {session, 1}
     |> State.new({text, pa}, flags: @flags, role: :playtest, cast: cast)
-    |> TurnMechanics.apply()
+    |> Rolls.apply()
   end
 
   describe "a dead person is never present" do

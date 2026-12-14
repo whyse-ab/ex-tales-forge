@@ -7,7 +7,7 @@ defmodule TalesForge.World.Locations.PositionsTest do
   alias TalesForge.Game.Checks.PremiseCheck
   alias TalesForge.Game.Effects
   alias TalesForge.Game.Gm
-  alias TalesForge.Game.Mechanics
+  alias TalesForge.Game.Rolls
   alias TalesForge.Game.Outcome
   alias TalesForge.Game.Place
   alias TalesForge.Game.Prompt
@@ -106,7 +106,7 @@ defmodule TalesForge.World.Locations.PositionsTest do
     {TalesForge.Characters.Store.put_sheet(session), number}
     |> State.new({"look around", action}, role: :playtest, adapters: adapters)
     |> PremiseCheck.Step.check()
-    |> Mechanics.apply()
+    |> Rolls.apply()
     |> Reactions.react()
     |> Place.settle()
     |> Prompt.build()
