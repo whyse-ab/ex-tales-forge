@@ -9,12 +9,12 @@ defmodule TalesForge.AI.Jev do
 
   Each function delegates to the Jev runtime modules of today
   (`TalesForge.AI.Jev.Intent` and its submodules, `TalesForge.AI.Jev.Intent.Read`,
-  `TalesForge.AI.Jev.SelfCheck` and `TalesForge.AI.Jev.Window`). This
-  module has no logic of its own. `post/3` is the only door to the supplier
-  client `Jev.HTTP`.
+  `TalesForge.AI.Jev.SelfCheck`, `TalesForge.AI.Jev.Window` and
+  `TalesForge.AI.Jev.Pick`). This module has no logic of its own. `post/3`
+  is the only door to the supplier client `Jev.HTTP`.
   """
 
-  alias TalesForge.AI.Jev.{Failure, Gate, Intent, Path, SelfCheck, Window}
+  alias TalesForge.AI.Jev.{Failure, Gate, Intent, Path, Pick, SelfCheck, Window}
   alias TalesForge.AI.Jev.Intent.Read
 
   @typedoc "One candidate of the intent read (`TalesForge.AI.Jev.Intent.Read`)."
@@ -42,6 +42,13 @@ defmodule TalesForge.AI.Jev do
           [Jev.HTTP.option()]
         ) :: {:ok, Jev.reply()} | {:error, Jev.Error.t() | JSONCodec.Error.t() | Exception.t()}
   defdelegate post(state, questions, opts \\ []), to: Jev.HTTP
+
+  @doc """
+  Picks the option that a text asks for, or `:none`
+  (`TalesForge.AI.Jev.Pick.pick/3`).
+  """
+  @spec pick(String.t(), [String.t()], keyword()) :: {:ok, String.t()} | :none
+  defdelegate pick(text, options, opts), to: Pick
 
   # --- gate, failure and boot log ---------------------------------------------
 

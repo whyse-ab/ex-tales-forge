@@ -39,3 +39,5 @@ Each file has:
 - [0022, Reading a relationship score is a public query on Characters](0022-relationships-public-in-characters.md)
 - [0023, The areas check follows moved caller files](0023-areas-check-follows-moved-callers.md)
 - [0024, Module names say what the thing is in the game](0024-domain-names.md)
+- [0025, Facts first, prose after](0025-facts-first-prose-after.md)
+- [0026, An NPC offer is a typed command](0026-npc-offer-is-a-command.md)

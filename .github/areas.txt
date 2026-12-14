@@ -69,6 +69,9 @@ public TalesForge.Game.Tales
 [ai]
 files lib/ex_tales_forge/ai/
 public TalesForge.AI.Jev
+# The door for a plain prose call to the LLM (call-type rule: prose is the
+# LLM, a read to structured data is Jev; PR #918 review).
+public TalesForge.AI.LLM.Prose
 
 [accounts]
 files lib/ex_tales_forge/accounts.ex

@@ -1,0 +1,45 @@
+defmodule TalesForge.Game.Ledger.TalkStub do
+  @moduledoc """
+  Test adapter of `TalesForge.Game.Ledger.Talk`. It makes no model call.
+
+    * `read/3` sends `{:jev_read, text, commands}` to the pid in the
+      `:ledger_talk_pid` app env and replies the command for `text` in the
+      `:ledger_talk_reads` map, or `:none`.
+    * `speak/3` sends `{:llm_speak, system, user}` to that pid and replies
+      the next line of the `:ledger_talk_lines` list (the last line stays),
+      or `"The stub narrates."`.
+  """
+
+  @behaviour TalesForge.Game.Ledger.Talk.Adapter
+
+  @impl true
+  def read(text, commands, _opts) do
+    notify({:jev_read, text, commands})
+
+    case Map.fetch(Application.get_env(:ex_tales_forge, :ledger_talk_reads, %{}), text) do
+      {:ok, command} -> {:ok, command}
+      :error -> :none
+    end
+  end
+
+  @impl true
+  def speak(system, user, _opts) do
+    notify({:llm_speak, system, user})
+
+    case Application.get_env(:ex_tales_forge, :ledger_talk_lines, []) do
+      [] ->
+        {:ok, "The stub narrates."}
+
+      [line] ->
+        {:ok, line}
+
+      [line | rest] ->
+        Application.put_env(:ex_tales_forge, :ledger_talk_lines, rest)
+        {:ok, line}
+    end
+  end
+
+  defp notify(message) do
+    if pid = Application.get_env(:ex_tales_forge, :ledger_talk_pid), do: send(pid, message)
+  end
+end
