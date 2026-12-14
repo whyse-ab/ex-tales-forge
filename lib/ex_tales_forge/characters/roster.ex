@@ -4,17 +4,17 @@ defmodule TalesForge.Characters.Roster do
   relationship, their goods as traders, and how the GM prompt, the notice
   and the combat rules see them. Seeding is `TalesForge.Characters.Seeding`;
   the world-sim tick and speaking up about a concern are
-  `TalesForge.Characters.Agency`.
+  `TalesForge.Characters.Initiative`.
 
   An NPC's live state is its `characters` row (refactor step 10f PR 5),
   read and written as a `TalesForge.Characters.Person` through
-  `TalesForge.Characters.Rows`. Every write runs in the caller's
+  `TalesForge.Characters.People`. Every write runs in the caller's
   transaction, so the turn's NPC updates commit with the turn.
   """
 
   alias TalesForge.Characters.Cast.FirstMeeting
   alias TalesForge.Characters.GameCharacter
-  alias TalesForge.Characters.{Memory, Person, Rows}
+  alias TalesForge.Characters.{Memory, People, Person}
   alias TalesForge.Characters.Memory.Relationships
   alias TalesForge.Repo
   alias TalesForge.Turn.Schemas.GameSession
@@ -69,7 +69,7 @@ defmodule TalesForge.Characters.Roster do
   defp present(session_id, present_npc_ids) do
     player = Relationships.player_id(session_id)
 
-    for %Person{npc_id: id, row: row} = inst <- Rows.list(session_id),
+    for %Person{npc_id: id, row: row} = inst <- People.list(session_id),
         id in present_npc_ids,
         do: {inst, Relationships.score(row.id, player)}
   end
@@ -82,7 +82,7 @@ defmodule TalesForge.Characters.Roster do
   """
   @spec combat_profile(String.t(), String.t()) :: map() | nil
   def combat_profile(session_id, npc_id) do
-    case Rows.get(session_id, npc_id) do
+    case People.get(session_id, npc_id) do
       %Person{} = inst ->
         definition = inst.personality
         runtime = inst.runtime_state
@@ -117,7 +117,7 @@ defmodule TalesForge.Characters.Roster do
     if trimmed == "" do
       :ok
     else
-      case Rows.get(session_id, npc_id) do
+      case People.get(session_id, npc_id) do
         %Person{} = inst -> persist_memory(inst, %{note | summary: trimmed})
         nil -> :ok
       end
@@ -128,7 +128,7 @@ defmodule TalesForge.Characters.Roster do
   @spec sync_present_npcs(Ecto.UUID.t(), String.t()) :: [String.t()]
   def sync_present_npcs(session_id, location_id) do
     session_id
-    |> Rows.list()
+    |> People.list()
     |> Enum.filter(fn inst ->
       Map.get(inst.runtime_state, "location_id") == location_id
     end)
@@ -149,7 +149,7 @@ defmodule TalesForge.Characters.Roster do
   @spec traders(Ecto.UUID.t(), [String.t()]) :: %{String.t() => GameCharacter.t()}
   def traders(session_id, npc_ids) when is_list(npc_ids) do
     Enum.reduce(npc_ids, %{}, fn npc_id, acc ->
-      case Rows.get(session_id, npc_id) do
+      case People.get(session_id, npc_id) do
         %Person{} = inst -> Map.put(acc, npc_id, trader(inst))
         nil -> acc
       end
@@ -180,8 +180,8 @@ defmodule TalesForge.Characters.Roster do
   @spec put_inventories(Ecto.UUID.t(), [GameCharacter.t()]) :: :ok
   def put_inventories(session_id, traders) when is_list(traders) do
     Enum.each(traders, fn %GameCharacter{slug: npc_id} = trader ->
-      case Rows.get(session_id, npc_id) do
-        %Person{} = inst -> Rows.put_goods!(inst, trader)
+      case People.get(session_id, npc_id) do
+        %Person{} = inst -> People.put_goods!(inst, trader)
         nil -> :ok
       end
     end)
@@ -273,7 +273,7 @@ defmodule TalesForge.Characters.Roster do
       |> Kernel.++([entry])
       |> Enum.take(-Memory.Rows.limit())
 
-    %Person{row: row} = Rows.update!(inst, Map.put(inst.runtime_state, "memories", memories))
+    %Person{row: row} = People.update!(inst, Map.put(inst.runtime_state, "memories", memories))
     Memory.Rows.add!(row, entry, about)
   end
 

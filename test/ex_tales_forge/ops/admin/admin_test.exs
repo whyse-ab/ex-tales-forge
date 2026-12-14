@@ -3,7 +3,7 @@ defmodule TalesForge.Ops.AdminTest do
 
   import Ecto.Query
   alias TalesForge.Characters
-  alias TalesForge.Characters.Rows
+  alias TalesForge.Characters.People
 
   alias TalesForge.Turn.Sessions
   alias TalesForge.Ops.Admin
@@ -80,11 +80,11 @@ defmodule TalesForge.Ops.AdminTest do
 
   test "delete_session cascades turns and NPCs" do
     {:ok, session} = Sessions.create_session(%{name: "Delete Test"})
-    assert length(Rows.list(session.id)) > 0
+    assert length(People.list(session.id)) > 0
     assert :ok = Admin.delete_session(session)
     refute Repo.get(TalesForge.Turn.Schemas.GameSession, session.id)
     assert Admin.list_turns(session.id) == []
-    assert Rows.list(session.id) == []
+    assert People.list(session.id) == []
   end
 
   test "delete_session removes child rows and keeps ai_calls with a NULL session" do
@@ -127,7 +127,7 @@ defmodule TalesForge.Ops.AdminTest do
 
   test "the admin runtime save writes the NPC's columns and runtime, nothing else" do
     {:ok, session} = Sessions.create_session(%{name: "NPC Form Test"})
-    [npc | _] = Rows.list(session.id)
+    [npc | _] = People.list(session.id)
     json = Jason.encode!(Map.merge(npc.runtime_state, %{"mood" => "wary", "note" => "admin"}))
 
     assert {:ok, saved} = Admin.update_npc_runtime_state(npc, json)
@@ -143,38 +143,38 @@ defmodule TalesForge.Ops.AdminTest do
 
   test "update_npc_runtime_state refuses a copy read before the row changed" do
     {:ok, session} = Sessions.create_session(%{name: "Stale NPC Edit"})
-    [npc | _] = Rows.list(session.id)
+    [npc | _] = People.list(session.id)
 
     # A turn changes the row after the admin page read it.
-    Rows.update!(npc, Map.put(npc.runtime_state, "note", "turn played"))
+    People.update!(npc, Map.put(npc.runtime_state, "note", "turn played"))
 
     json =
       Jason.encode!(Map.merge(npc.runtime_state, %{"mood" => "wary", "coins" => %{"gold" => 9}}))
 
     assert {:error, :stale} = Admin.update_npc_runtime_state(npc, json)
 
-    row = Rows.get(session.id, npc.npc_id).row
+    row = People.get(session.id, npc.npc_id).row
     assert {row.mood, row.coins} == {npc.row.mood, npc.row.coins}
 
-    fresh = Rows.get(session.id, npc.npc_id)
+    fresh = People.get(session.id, npc.npc_id)
     assert {:ok, saved} = Admin.update_npc_runtime_state(fresh, json)
     assert saved.runtime_state["mood"] == "wary"
   end
 
   test "get_npc returns nil for an unknown slug" do
     {:ok, session} = Sessions.create_session(%{name: "NPC Lookup Test"})
-    [npc | _] = Rows.list(session.id)
-    assert Rows.get(session.id, npc.npc_id).row.id == npc.row.id
-    assert Rows.get(session.id, "no_such_npc") == nil
+    [npc | _] = People.list(session.id)
+    assert People.get(session.id, npc.npc_id).row.id == npc.row.id
+    assert People.get(session.id, "no_such_npc") == nil
   end
 
   test "reset_session_npcs reseeds the NPC rows" do
     {:ok, session} = Sessions.create_session(%{name: "Reseed Test"})
-    [npc | _] = Rows.list(session.id)
-    Rows.update!(npc, Map.put(npc.runtime_state, "mood", "broken"))
+    [npc | _] = People.list(session.id)
+    People.update!(npc, Map.put(npc.runtime_state, "mood", "broken"))
 
     assert {:ok, _} = Admin.reset_session_npcs(session)
-    refreshed = Rows.get(session.id, npc.npc_id)
+    refreshed = People.get(session.id, npc.npc_id)
     assert Map.get(refreshed.runtime_state, "mood") != "broken"
     assert TalesForge.Characters.Store.get_by_slug(session.id, "elara_voss")
   end

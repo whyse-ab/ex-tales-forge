@@ -3,7 +3,7 @@ defmodule TalesForge.Characters.StoreSyncTest do
 
   import ExUnit.CaptureLog
   alias TalesForge.Characters
-  alias TalesForge.Characters.Rows
+  alias TalesForge.Characters.People
 
   alias TalesForge.Characters.Memory.Relationships
   alias TalesForge.Characters.{Roster, Store}
@@ -184,7 +184,7 @@ defmodule TalesForge.Characters.StoreSyncTest do
       {:ok, _} = Store.add_memory(innkeep, %{kind: "memory", text: "Long", about: ["x"]})
 
       assert [%{"summary" => "First", "tick" => 11}, %{"summary" => "Second", "tick" => 12}] =
-               Rows.get(session.id, "innkeep").runtime_state["memories"]
+               People.get(session.id, "innkeep").runtime_state["memories"]
 
       :ok =
         Roster.record_memory(%Roster.Note{
@@ -225,8 +225,8 @@ defmodule TalesForge.Characters.StoreSyncTest do
                Ecto.Multi.new()
                |> Ecto.Multi.put(:session, session)
                |> Ecto.Multi.run(:gm, fn _repo, _ ->
-                 inst = Rows.get(session.id, "innkeep")
-                 {:ok, Rows.update!(inst, Map.put(inst.runtime_state, "mood", "tired"))}
+                 inst = People.get(session.id, "innkeep")
+                 {:ok, People.update!(inst, Map.put(inst.runtime_state, "mood", "tired"))}
                end)
                |> Store.write_multi(cast)
                |> Repo.transaction()

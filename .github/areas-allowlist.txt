@@ -52,9 +52,9 @@ lib/ex_tales_forge/characters/reactions.ex -> TalesForge.Turn.Intention
 lib/ex_tales_forge/characters/roster.ex -> TalesForge.Turn.Trade.Inventory
 lib/ex_tales_forge/characters/rules_check.ex -> TalesForge.Turn.Rules.Mechanics
 lib/ex_tales_forge/characters/seeding.ex -> TalesForge.Turn.Trade.Inventory
-lib/ex_tales_forge/characters/signals.ex -> TalesForge.Turn.ActionHandler
-lib/ex_tales_forge/characters/signals.ex -> TalesForge.Turn.Intention
-lib/ex_tales_forge/characters/signals.ex -> TalesForge.Turn.Sessions.PubSub
+lib/ex_tales_forge/characters/npc_intentions.ex -> TalesForge.Turn.ActionHandler
+lib/ex_tales_forge/characters/npc_intentions.ex -> TalesForge.Turn.Intention
+lib/ex_tales_forge/characters/npc_intentions.ex -> TalesForge.Turn.Sessions.PubSub
 lib/ex_tales_forge/world/locations/destination.ex -> TalesForge.Turn.Rules.Movement
 lib/ex_tales_forge/world/locations/exits.ex -> TalesForge.Turn.Rules.Movement
 lib/ex_tales_forge/world/prices.ex -> TalesForge.Turn.Trade.Inventory
@@ -219,9 +219,9 @@ lib/ex_tales_forge/turn/run.ex -> TalesForge.Characters.Reactions
 lib/ex_tales_forge/turn/store.ex -> TalesForge.Characters.Memory.Compression
 lib/ex_tales_forge/world.ex -> TalesForge.Characters.Cast
 lib/ex_tales_forge/world/adventures.ex -> TalesForge.Characters.Creation
-lib/ex_tales_forge/world/crossroads.ex -> TalesForge.Characters.Levers
+lib/ex_tales_forge/world/crossroads.ex -> TalesForge.Characters.Psyche
 lib/ex_tales_forge/world/pack.ex -> TalesForge.Characters.Defaults
-lib/ex_tales_forge/world/pack.ex -> TalesForge.Characters.Levers
+lib/ex_tales_forge/world/pack.ex -> TalesForge.Characters.Psyche
 
 # Not yet moved behind TalesForge.AI.Jev.
 # To remove, call TalesForge.AI.Jev and delete the line.

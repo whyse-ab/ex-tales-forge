@@ -3,7 +3,7 @@ defmodule TalesForge.CharacterCreationTest do
 
   alias TalesForge.Characters.Creation, as: CC
   alias TalesForge.Characters.Creation.{Draft, Options}
-  alias TalesForge.Characters.{Defaults, Levers}
+  alias TalesForge.Characters.{Defaults, Psyche}
   alias TalesForge.Turn.Rules.Mechanics
   alias TalesForge.World.Pack
 
@@ -487,7 +487,7 @@ defmodule TalesForge.CharacterCreationTest do
       assert c["creation"]["points_spent"] == 75
 
       assert Pack.validate_player_character!(c, "test") == c
-      assert :ok = Levers.validate!(c, "test")
+      assert :ok = Psyche.validate!(c, "test")
       # the levers follow the hunter occupation
       assert c["maslow"] == "physiological"
       assert [%{"focus" => "food"}] = c["concerns"]

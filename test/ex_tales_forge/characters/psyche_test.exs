@@ -1,18 +1,18 @@
-defmodule TalesForge.Characters.LeversTest do
+defmodule TalesForge.Characters.PsycheTest do
   use ExUnit.Case, async: true
 
-  alias TalesForge.Characters.Levers
+  alias TalesForge.Characters.Psyche
   alias TalesForge.World.Pack
 
   @valid %{"maslow" => "safety", "concerns" => [%{"text" => "Keep the inn", "priority" => 5}]}
 
   test "accepts valid levers, with OCEAN from ocean or motivations.personality_traits" do
-    assert :ok = Levers.validate!(@valid, "t")
-    assert :ok = Levers.validate!(Map.put(@valid, "ocean", %{"openness" => 0}), "t")
+    assert :ok = Psyche.validate!(@valid, "t")
+    assert :ok = Psyche.validate!(Map.put(@valid, "ocean", %{"openness" => 0}), "t")
 
     npc = Map.put(@valid, "motivations", %{"personality_traits" => %{"neuroticism" => 10}})
-    assert :ok = Levers.validate!(npc, "t")
-    assert Levers.ocean_source(npc) == %{"neuroticism" => 10}
+    assert :ok = Psyche.validate!(npc, "t")
+    assert Psyche.ocean_source(npc) == %{"neuroticism" => 10}
   end
 
   test "rejects bad levers and names the source" do
@@ -28,7 +28,7 @@ defmodule TalesForge.Characters.LeversTest do
           {Map.put(@valid, "ocean", %{"openness" => 11}), ~r/OCEAN/},
           {Map.put(@valid, "ocean", %{"charm" => 5}), ~r/OCEAN/}
         ] do
-      assert_raise ArgumentError, message, fn -> Levers.validate!(bad, "x.json") end
+      assert_raise ArgumentError, message, fn -> Psyche.validate!(bad, "x.json") end
     end
   end
 
@@ -47,7 +47,7 @@ defmodule TalesForge.Characters.LeversTest do
       dir = Path.join(:code.priv_dir(:ex_tales_forge), "npcs")
 
       for file <- Path.wildcard(Path.join(dir, "*.json")) do
-        assert :ok = file |> File.read!() |> Jason.decode!() |> Levers.validate!(file)
+        assert :ok = file |> File.read!() |> Jason.decode!() |> Psyche.validate!(file)
       end
     end
   end

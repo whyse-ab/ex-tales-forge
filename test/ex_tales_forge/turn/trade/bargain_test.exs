@@ -1,6 +1,6 @@
 defmodule TalesForge.Turn.Trade.BargainTest do
   use TalesForge.DataCase, async: false
-  alias TalesForge.Characters.{Person, Rows}
+  alias TalesForge.Characters.{People, Person}
 
   alias TalesForge.Characters.Memory.Relationships
   alias TalesForge.Characters.Roster
@@ -108,6 +108,6 @@ defmodule TalesForge.Turn.Trade.BargainTest do
     board = buy(session, "I buy the rope", catalogue_v2: true)
     assert [%{"status" => "rejected", "code" => "npc_refused"}] = board.outcome["actions"]
     assert copper(board) == Inventory.coin_total_copper(session.world_state["character"]["coins"])
-    assert %Person{} = Rows.get(session.id, "innkeep")
+    assert %Person{} = People.get(session.id, "innkeep")
   end
 end

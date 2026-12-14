@@ -7,7 +7,7 @@ defmodule TalesForge.World.Crossroads do
   character from the pack file `priv/adventures/crossroads_ledger/characters/`.
   """
 
-  alias TalesForge.Characters.Levers
+  alias TalesForge.Characters.Psyche
   alias TalesForge.World.Clock
 
   # Elara lives in the Crossroads pack (characters/elara_voss.json). Read at
@@ -20,7 +20,7 @@ defmodule TalesForge.World.Crossroads do
   @player_character @player_character_path
                     |> File.read!()
                     |> Jason.decode!()
-                    |> Map.drop(Levers.lever_keys())
+                    |> Map.drop(Psyche.lever_keys())
 
   @locations %{
     "weary_pilgrim" => %{

@@ -38,8 +38,8 @@ defmodule TalesForge.CodingStandardsTest do
     Mix.Tasks.Deploy.CheckBoundaries,
     TalesForge.Characters.Roster,
     TalesForge.Characters.Seeding,
-    TalesForge.Characters.Agency,
-    TalesForge.Characters.Rows,
+    TalesForge.Characters.Initiative,
+    TalesForge.Characters.People,
     TalesForge.Characters.Memory.Rows,
     TalesForge.Ops.Admin,
     TalesForge.Turn.Rules.Coerce

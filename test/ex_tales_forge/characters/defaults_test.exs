@@ -1,7 +1,7 @@
 defmodule TalesForge.Characters.DefaultsTest do
   use ExUnit.Case, async: true
 
-  alias TalesForge.Characters.{Defaults, Levers}
+  alias TalesForge.Characters.{Defaults, Psyche}
   alias TalesForge.Turn.Rules.Mechanics
   alias TalesForge.World.Pack
 
@@ -82,7 +82,7 @@ defmodule TalesForge.Characters.DefaultsTest do
             7
           )
 
-        assert :ok = Levers.validate!(d, "#{occ}/#{race}/#{standing}")
+        assert :ok = Psyche.validate!(d, "#{occ}/#{race}/#{standing}")
         assert Enum.all?(Map.keys(d["skills"]), &Map.has_key?(Mechanics.skill_stat_map(), &1))
       end
     end

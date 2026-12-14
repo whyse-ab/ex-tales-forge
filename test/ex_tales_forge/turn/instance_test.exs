@@ -5,7 +5,7 @@ defmodule TalesForge.Turn.InstanceTest do
 
   import Ecto.Query
   import TalesForge.PlaytestHelpers, only: [stub_llm: 1]
-  alias TalesForge.Characters.Rows
+  alias TalesForge.Characters.People
 
   alias TalesForge.Turn.Sessions
   alias TalesForge.Turn.Sessions.PubSub, as: SessionPubSub
@@ -177,10 +177,10 @@ defmodule TalesForge.Turn.InstanceTest do
     {:ok, session} = Sessions.create_session(%{name: "Initiative After Commit"})
 
     # Marta's concern has waited long enough, so she speaks up this turn.
-    marta = Rows.get(session.id, "marta_kellen")
+    marta = People.get(session.id, "marta_kellen")
     concern = Map.put(marta.runtime_state["current_concern"], "priority", 8)
 
-    Rows.update!(
+    People.update!(
       marta,
       Map.merge(marta.runtime_state, %{"current_concern" => concern, "concern_wait_ticks" => 4})
     )
@@ -193,7 +193,7 @@ defmodule TalesForge.Turn.InstanceTest do
     assert initiative.text =~ "ledger"
 
     # Committed: the speak-up is stored before anyone hears it.
-    assert Rows.get(session.id, "marta_kellen").runtime_state["initiative_emitted"]
+    assert People.get(session.id, "marta_kellen").runtime_state["initiative_emitted"]
   end
 
   # The turn's broadcasts, in the order they came.

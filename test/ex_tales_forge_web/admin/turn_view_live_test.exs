@@ -6,7 +6,7 @@ defmodule TalesForgeWeb.AdminLive.TurnViewLiveTest do
 
   import Phoenix.LiveViewTest
 
-  alias TalesForge.Characters.Rows
+  alias TalesForge.Characters.People
   alias TalesForge.Turn.Sessions
   alias TalesForge.Repo
   alias TalesForge.Schemas.AICall
@@ -16,7 +16,7 @@ defmodule TalesForgeWeb.AdminLive.TurnViewLiveTest do
 
   setup %{conn: conn} do
     {:ok, session} = Sessions.create_session(%{name: "Turn view"})
-    [npc | _] = Rows.list(session.id)
+    [npc | _] = People.list(session.id)
     {:ok, conn: log_in_admin(conn), session: session, npc: npc}
   end
 
