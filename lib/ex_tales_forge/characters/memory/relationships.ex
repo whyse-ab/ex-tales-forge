@@ -81,7 +81,7 @@ defmodule TalesForge.Characters.Memory.Relationships do
   # that number, and an existing fact takes the same change.
   defp write(session_id, npc_id, {op, number}) do
     with %GameCharacter{id: holder_id} <- holder(session_id, npc_id),
-         target_id when is_binary(target_id) <- player_id(session_id) do
+         "" <> target_id <- player_id(session_id) do
       fact =
         %Memory.Entry{}
         |> Memory.Entry.changeset(%{
