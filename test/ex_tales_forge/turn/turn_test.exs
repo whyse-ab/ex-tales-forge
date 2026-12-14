@@ -145,7 +145,7 @@ defmodule TalesForge.Turn.TurnTest do
     assert_received :npc
     assert_received {:gm, per_turn}
     assert per_turn =~ "## NPC reactions (this moment)"
-    assert_received {:chunk, "Brenna "}
+    assert_received {:chunk, {:text, "Brenna looks up."}}
     assert {:ok, %GMStructuredResponse{}} = t.narration
   end
 

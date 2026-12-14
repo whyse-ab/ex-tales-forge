@@ -326,8 +326,7 @@ end
 defmodule TalesForge.Turn.Checks.NarrationGuard.Step do
   @moduledoc """
   The narration guard as the GM stage runs it (#833,
-  `TalesForge.Turn.Checks.NarrationGuard`). The guard runs only with the
-  `narration_guard` flag on (`NARRATION_GUARD=on`, decision 0025).
+  `TalesForge.Turn.Checks.NarrationGuard`). The guard is always on.
 
   On a guarded turn the GM stream is held back while the GM writes. After the
   GM reply, the check runs on the finished narration. When it finds a
@@ -347,13 +346,12 @@ defmodule TalesForge.Turn.Checks.NarrationGuard.Step do
   alias TalesForge.Turn.Trade.Inventory
 
   @doc """
-  True when the guard applies to `turn`: the flag is on, and it is a clarify
-  turn or a turn with no booked trade.
+  True when the guard applies to `turn`: it is a clarify turn or a turn with
+  no booked trade.
   """
   @spec guarded?(Run.t()) :: boolean()
   def guarded?(%Run{} = turn) do
-    Run.flag?(turn, :narration_guard) and
-      NarrationGuard.applies?(turn.intent.clarify, record(turn))
+    NarrationGuard.applies?(turn.intent.clarify, record(turn))
   end
 
   @doc """

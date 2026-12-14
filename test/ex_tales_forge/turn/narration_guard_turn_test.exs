@@ -25,14 +25,7 @@ defmodule TalesForge.Turn.NarrationGuardTurnTest do
   @gavin2 ~s(Brenna smiles. "Both the ale and the stew? I could do bread and cheese instead, if you'd rather.")
 
   setup do
-    saved = System.get_env("NARRATION_GUARD")
-    System.put_env("NARRATION_GUARD", "on")
-
     on_exit(fn ->
-      if saved,
-        do: System.put_env("NARRATION_GUARD", saved),
-        else: System.delete_env("NARRATION_GUARD")
-
       System.put_env("LLM_PROVIDER", "mock")
       System.delete_env("XAI_API_KEY")
     end)
@@ -116,30 +109,6 @@ defmodule TalesForge.Turn.NarrationGuardTurnTest do
 
     assert Enum.find(payload.entries, &(&1.role == "gm")).text == text
     assert collect_stream() == [{:text, text}]
-  end
-
-  test "NARRATION_GUARD=off: the GM text streams live and is kept", %{
-    fixture: fixture,
-    session: session
-  } do
-    System.put_env("NARRATION_GUARD", "off")
-    [t2 | _] = fixture["turns"]
-    stub_llm(gm(@gavin2))
-    me = self()
-
-    adapters = %Adapters{
-      gm: fn %{opts: opts} = gm ->
-        opts[:on_text].({:text, "Brenna smiles."})
-        TalesForge.AI.LLM.complete_turn(gm)
-      end,
-      stream: fn _id, chunk -> send(me, {:stream, chunk}) end
-    }
-
-    assert {:ok, payload} =
-             Processor.run(session.id, {t2["text"], t2["player_action"]}, adapters: adapters)
-
-    assert Enum.find(payload.entries, &(&1.role == "gm")).text == @gavin2
-    assert collect_stream() == [{:text, "Brenna smiles."}]
   end
 
   defp collect_stream(acc \\ []) do

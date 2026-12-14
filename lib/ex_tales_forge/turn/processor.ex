@@ -5,8 +5,7 @@ defmodule TalesForge.Turn.Gm do
   `stream` adapter. Writes `narration`: `{:ok, gm_result}` or
   `{:error, reason}`.
 
-  With the `narration_guard` flag on, on a clarify turn or a turn that booked
-  no trade (#833), the GM text is held back, and the narration guard checks
+  On a clarify turn or a turn that booked no trade (#833), the GM text is held back, and the narration guard checks
   it before the player sees it (`TalesForge.Turn.Checks.NarrationGuard.Step`).
   """
 
