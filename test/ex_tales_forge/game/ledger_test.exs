@@ -4,6 +4,7 @@ defmodule TalesForge.Game.LedgerTest do
 
   alias TalesForge.Game.Instance
   alias TalesForge.Game.Ledger
+  alias TalesForge.Game.Schemas.SessionEvent
   alias TalesForge.Game.Sessions
 
   @world [
@@ -51,6 +52,11 @@ defmodule TalesForge.Game.LedgerTest do
       tries == 0 -> false
       true -> Process.sleep(10) && await_stopped(id, tries - 1)
     end
+  end
+
+  defp touch(id, kind) do
+    query = from e in SessionEvent, where: e.game_session_id == ^id and e.kind == ^kind
+    Repo.update_all(query, set: [actor: "changed"])
   end
 
   defp rows(id), do: Instance.ledger(id, :ledger)
@@ -150,5 +156,14 @@ defmodule TalesForge.Game.LedgerTest do
     assert before == {["axe"], 5}
     assert Instance.whereis(id) != pid
     assert rows(id) == Ledger.load(id)
+  end
+
+  test "the database rejects an update of a ledger fact", %{id: id} do
+    assert_raise Postgrex.Error, ~r/append-only/, fn -> touch(id, "ledger.fact") end
+  end
+
+  test "the database still updates a session event that is not in the ledger", %{id: id} do
+    Repo.insert!(%SessionEvent{game_session_id: id, kind: "world_fact", tick: 0})
+    assert {1, nil} = touch(id, "world_fact")
   end
 end
