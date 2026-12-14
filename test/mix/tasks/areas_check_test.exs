@@ -73,6 +73,23 @@ defmodule Mix.Tasks.Areas.CheckTest do
     assert problems[:new] == []
   end
 
+  test "an allowlist entry for a renamed module is not a new entry" do
+    base = [{"lib/app.ex", "TalesForge.Clock.Tick"} | @allowlist]
+    renamed = [{"lib/app.ex", "TalesForge.World.Clock.Tick"} | @allowlist]
+
+    problems =
+      Check.problems(%{
+        areas: Check.parse_areas(@areas),
+        references: @references,
+        allowlist: renamed,
+        files: @files,
+        base_allowlist: base,
+        renames: [{"TalesForge.Clock", "TalesForge.World.Clock"}]
+      })
+
+    assert problems[:grown] == []
+  end
+
   test "a pattern that matches no file fails" do
     areas = Check.parse_areas(@areas <> "files lib/missing/\n")
 

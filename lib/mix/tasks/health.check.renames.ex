@@ -8,6 +8,9 @@ defmodule Mix.Tasks.Health.Check.Renames do
   under the old name is read as debt under the new name. A nested module
   follows its parent. The longest matching old name wins.
 
+  `mix areas.check` reads the base's allowlist under the new names too, so
+  a renamed module is not a new allowlist entry (issue 896).
+
   The list is temporary (decision 0013, issue 861). Remove an entry, or the
   whole list, when the AI area follow-ups have paid down the debt under the
   new names.
@@ -86,9 +89,25 @@ defmodule Mix.Tasks.Health.Check.Renames do
   def rename(name, renames) do
     [mod_fun | arity] = String.split(name, "/", parts: 2)
     {path, fun} = mod_fun |> String.split(".") |> Enum.split(-1)
-    mod = Enum.join(path, ".")
-    renamed = renames |> Enum.filter(&matches?(mod, elem(&1, 0))) |> longest()
-    Enum.join([swap(mod, renamed), hd(fun)], ".") <> Enum.map_join(arity, &("/" <> &1))
+    mod = path |> Enum.join(".") |> rename_module(renames)
+    Enum.join([mod, hd(fun)], ".") <> Enum.map_join(arity, &("/" <> &1))
+  end
+
+  @doc "The list: `{old module, new module}` pairs."
+  @spec renames() :: [{String.t(), String.t()}]
+  def renames, do: @renames
+
+  @doc """
+  Renames a module name as in the list. `mix areas.check` uses it to read
+  the base's allowlist under the new names.
+
+      iex> alias Mix.Tasks.Health.Check.Renames
+      iex> Renames.rename_module("A.B", [{"A", "X"}])
+      "X.B"
+  """
+  @spec rename_module(String.t(), [{String.t(), String.t()}]) :: String.t()
+  def rename_module(mod, renames) do
+    swap(mod, renames |> Enum.filter(&matches?(mod, elem(&1, 0))) |> longest())
   end
 
   defp matches?(mod, old), do: mod == old or String.starts_with?(mod, old <> ".")
