@@ -50,8 +50,8 @@ defmodule TalesForge.AI.Jev.Intent.Read do
     @moduledoc """
     What `TalesForge.AI.Jev.Intent.Read.decode/3` read from a Jev reply, built
     once and passed to each step that makes the extraction: the action and
-    its target (and a sale's item; for a buy that only asks, `ask`, and for
-    a kind of goods its item ids as `options`), the skill, the later action, the manner and split, the
+    its target (and a sale's item; for a buy that only asks, `ask`), the
+    skill, the later action, the manner and split, the
     player's words, the turn context, the confidence and the candidates
     by label.
     """
@@ -73,7 +73,6 @@ defmodule TalesForge.AI.Jev.Intent.Read do
       :confidence,
       :raw_confidence,
       ask: false,
-      options: [],
       candidates: %{}
     ]
 
@@ -93,7 +92,6 @@ defmodule TalesForge.AI.Jev.Intent.Read do
             confidence: float() | nil,
             raw_confidence: float() | nil,
             ask: boolean(),
-            options: [String.t()],
             candidates: %{atom() => map()}
           }
   end
@@ -1015,13 +1013,8 @@ defmodule TalesForge.AI.Jev.Intent.Read do
     |> put_asked(c)
   end
 
-  # A buy that only asks, or one aimed at a kind of goods, names its item
-  # (the target) or its options and their seller, so the board needs none
-  # of the player's words to find them.
-  defp put_asked(params, %Choice{options: [first | _] = options, context: context}),
-    do:
-      Map.merge(params, %{"options" => options, "npc_id" => seller(context, first), "ask" => true})
-
+  # A buy that only asks names its item (the target) and its seller, so the
+  # board needs none of the player's words to find them.
   defp put_asked(params, %Choice{ask: true, target: target, context: context}) do
     case seller(context, target) do
       nil -> Map.put(params, "ask", true)
