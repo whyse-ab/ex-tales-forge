@@ -273,3 +273,13 @@ lib/ex_tales_forge_web/live/admin/costs_live.ex -> TalesForge.AI.Calls.Metrics
 lib/mix/tasks/dev.check.ex -> TalesForge.AI.LLM
 lib/mix/tasks/e2e.smoke.ex -> TalesForge.AI.LLM
 lib/mix/tasks/focus_group.run.ex -> TalesForge.AI.LLM
+
+# Existing call, newly inside an area after #897.
+# Fredrik's one-off baseline for the move (issue 897). No new coupling.
+lib/ex_tales_forge/application.ex -> TalesForge.Ops.Admin.Online.Peer
+lib/ex_tales_forge/ops/admin/product_api.ex -> TalesForge.Turn.Rules.Coerce
+lib/ex_tales_forge/ops/maintenance/code_heat.ex -> TalesForge.Turn.Rules.Coerce
+lib/ex_tales_forge_web/controllers/costs_peer_controller.ex -> TalesForge.Ops.Admin.Costs.PlaytestRuns
+lib/ex_tales_forge_web/live/admin/costs_live.ex -> TalesForge.Ops.Admin.Costs.Peer
+lib/ex_tales_forge_web/live/admin/costs_live.ex -> TalesForge.Ops.Admin.Costs.PlaytestRuns
+lib/ex_tales_forge_web/live/admin/costs_live.ex -> TalesForge.Ops.Admin.ProductApi.Costs

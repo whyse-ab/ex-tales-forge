@@ -62,6 +62,9 @@ type TalesForge.Turn.Checks.SelfCheck
 # of "Your tales" that the home page matches (issue 897).
 type TalesForge.Turn.Tales.Viewer
 type TalesForge.Turn.Tales.Tale
+# "Your tales" for the home page and the play page. Before issue 897 the module
+# was in no area (Fredrik's decision in issue 897).
+public TalesForge.Turn.Tales
 
 [ai]
 files lib/ex_tales_forge/ai/
@@ -88,6 +91,9 @@ public TalesForge.Ops.Eval
 public TalesForge.Ops.Deploy
 public TalesForge.Ops.Admin
 public TalesForge.Ops.Maintenance
+# The client of the Workflow work log, called by a Turn worker. Before issue
+# 897 the module was in no area (Fredrik's decision in issue 897).
+public TalesForge.Ops.WorkflowClient
 
 [ops.playtest]
 files lib/ex_tales_forge/ops/playtest/
@@ -113,6 +119,12 @@ public TalesForge.Ops.Admin
 # Which app this is and which app owns which admin page, read by the router,
 # the plugs and the admin pages. Before issue 897 the module was in no area.
 public TalesForge.Ops.Admin.AppRole
+# Who is online, the cost pages and the product API, called by the web
+# controllers and pages. Before issue 897 these modules were in no area
+# (Fredrik's decision in issue 897).
+public TalesForge.Ops.Admin.Online
+public TalesForge.Ops.Admin.Costs
+public TalesForge.Ops.Admin.ProductApi
 type TalesForge.Ops.Admin.TurnView
 type TalesForge.Ops.Admin.TurnDiff
 

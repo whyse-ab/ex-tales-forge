@@ -1,7 +1,7 @@
 # The areas check follows moved caller files
 
-- **Date:** 2026-12-14, proposed by Bobby in issue 897 (Fredrik's merge agrees)
-- **Status:** proposed
+- **Date:** 2026-12-14, accepted by Fredrik in issue 897
+- **Status:** accepted
 - **Builds on:** [0019, The area boundary check is a mix task with a shrink-only allowlist](0019-areas-check-mix-task.md), [0021, The areas check follows module renames](0021-areas-check-follows-renames.md)
 
 ## Decision
