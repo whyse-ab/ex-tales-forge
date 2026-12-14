@@ -38,4 +38,4 @@ Each file has:
 - [0021, The areas check follows module renames](0021-areas-check-follows-renames.md)
 - [0022, Reading a relationship score is a public query on Characters](0022-relationships-public-in-characters.md)
 - [0023, The areas check follows moved caller files](0023-areas-check-follows-moved-callers.md)
-- [0025, The narration guard ships behind NARRATION_GUARD](0025-narration-guard-flag.md)
+- [0024, Module names say what the thing is in the game](0024-domain-names.md)

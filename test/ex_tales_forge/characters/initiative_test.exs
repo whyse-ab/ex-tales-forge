@@ -1,12 +1,12 @@
 defmodule TalesForge.Characters.InitiativeTest do
   # Refactor 10e: what a turn means for the present NPCs comes in as
-  # Intentions (TalesForge.Characters.Signals.intentions/1) that the turn applies
+  # Intentions (TalesForge.Characters.NpcIntentions.intentions/1) that the turn applies
   # (TalesForge.Turn.Intentions.apply_all/2). Before 10e these were
   # Jido signals to the NPC agents.
   use TalesForge.DataCase, async: false
-  alias TalesForge.Characters.Rows
+  alias TalesForge.Characters.People
 
-  alias TalesForge.Characters.{Agency, Initiative, Roster, Signals}
+  alias TalesForge.Characters.{Initiative, NpcIntentions, Roster}
   alias TalesForge.Characters.Cast.FirstMeeting
   alias TalesForge.Characters.Memory
   alias TalesForge.Turn.Intentions
@@ -19,7 +19,7 @@ defmodule TalesForge.Characters.InitiativeTest do
     world = session.world_state
     tick = Map.get(world, "world_tick")
 
-    %Signals.Turn{
+    %NpcIntentions.Turn{
       session_id: session.id,
       world_state: world,
       handler: handler,
@@ -28,11 +28,11 @@ defmodule TalesForge.Characters.InitiativeTest do
     }
   end
 
-  defp play(session, %Signals.Turn{} = turn),
-    do: Intentions.apply_all(session.id, Signals.intentions(turn))
+  defp play(session, %NpcIntentions.Turn{} = turn),
+    do: Intentions.apply_all(session.id, NpcIntentions.intentions(turn))
 
   defp memories(session, npc_id),
-    do: Rows.get(session.id, npc_id).runtime_state |> Map.get("memories", [])
+    do: People.get(session.id, npc_id).runtime_state |> Map.get("memories", [])
 
   # No NPC memory, in the row or in `character_memories`, holds `words` or a
   # transcript prefix.
@@ -68,7 +68,7 @@ defmodule TalesForge.Characters.InitiativeTest do
     present = session.world_state["present_npcs"]
     assert "marta_kellen" in present
 
-    intentions = Signals.intentions(turn(session, speak("marta_kellen"), "hello marta", 2))
+    intentions = NpcIntentions.intentions(turn(session, speak("marta_kellen"), "hello marta", 2))
 
     assert Enum.all?(intentions, &match?(%Intention{by: :system, tick: ^tick}, &1))
 
@@ -101,7 +101,7 @@ defmodule TalesForge.Characters.InitiativeTest do
 
   test "the NPC sections of the GM prompt leave out the runtime memories" do
     {:ok, session} = Sessions.create_session(%{name: "NPC Old Copies"})
-    marta = Rows.get(session.id, "marta_kellen")
+    marta = People.get(session.id, "marta_kellen")
 
     old = [
       %{"summary" => "Player spoke to me: where is the ledger?", "tick" => 1},
@@ -109,19 +109,19 @@ defmodule TalesForge.Characters.InitiativeTest do
       %{"summary" => "The stranger paid two silver for the room.", "tick" => 3}
     ]
 
-    Rows.update!(marta, Map.put(marta.runtime_state, "memories", old))
+    People.update!(marta, Map.put(marta.runtime_state, "memories", old))
     prompt = Roster.format_gm_sections(session.id, ["marta_kellen"])
 
     refute prompt =~ "The stranger paid two silver for the room."
     refute prompt =~ "Player spoke to me:"
     refute prompt =~ "Overheard player:"
-    assert length(Rows.get(session.id, "marta_kellen").runtime_state["memories"]) == 3
+    assert length(People.get(session.id, "marta_kellen").runtime_state["memories"]) == 3
   end
 
   test "an NPC that is not present hears nothing" do
     {:ok, session} = Sessions.create_session(%{name: "NPC Absent"})
 
-    intentions = Signals.intentions(turn(session, speak("ghost"), "hello?"))
+    intentions = NpcIntentions.intentions(turn(session, speak("ghost"), "hello?"))
     refute Enum.any?(intentions, &(&1.character_id == "ghost"))
   end
 
@@ -129,13 +129,13 @@ defmodule TalesForge.Characters.InitiativeTest do
     {:ok, session} = Sessions.create_session(%{name: "NPC Time"})
     for _ <- 1..4, do: play(session, turn(session, freeform(), "", 1))
 
-    concern = Rows.get(session.id, "marta_kellen").runtime_state["current_concern"]
+    concern = People.get(session.id, "marta_kellen").runtime_state["current_concern"]
     assert concern["priority"] >= 9
 
     {:ok, other} = Sessions.create_session(%{name: "NPC Wait Concern"})
     play(other, turn(other, freeform(), "", 288))
 
-    assert get_in(Rows.get(other.id, "marta_kellen").runtime_state, [
+    assert get_in(People.get(other.id, "marta_kellen").runtime_state, [
              "current_concern",
              "priority"
            ]) == 10
@@ -145,12 +145,12 @@ defmodule TalesForge.Characters.InitiativeTest do
     {:ok, session} =
       Sessions.create_session(%{name: "Tin Valley Wait", adventure_id: "tin_valley"})
 
-    before = Rows.get(session.id, "innkeep")
+    before = People.get(session.id, "innkeep")
     assert get_in(before.runtime_state, ["current_concern", "focus"]) =~ "hills are restless"
 
     play(session, turn(session, freeform(), "", 288))
 
-    assert get_in(Rows.get(session.id, "innkeep").runtime_state, [
+    assert get_in(People.get(session.id, "innkeep").runtime_state, [
              "current_concern",
              "priority"
            ]) >
@@ -166,7 +166,7 @@ defmodule TalesForge.Characters.InitiativeTest do
     assert [payload] = Enum.filter(payloads, &(&1.npc_id == "marta_kellen"))
     assert payload.npc_name == "Marta Kellen"
     assert payload.text =~ "ledger"
-    assert Rows.get(session.id, "marta_kellen").runtime_state["initiative_emitted"]
+    assert People.get(session.id, "marta_kellen").runtime_state["initiative_emitted"]
 
     :ok = Initiative.broadcast(session.id, payload)
     assert_receive {:npc_initiative, ^payload}
@@ -183,8 +183,8 @@ defmodule TalesForge.Characters.InitiativeTest do
     payloads =
       Enum.flat_map([288, 1, 1, 1, 1, 1], &play(session, turn(session, freeform(), "", &1)))
 
-    assert Rows.get(session.id, "innkeep").runtime_state["initiative_emitted"]
-    assert Agency.initiative_text(Rows.get(session.id, "innkeep")) == nil
+    assert People.get(session.id, "innkeep").runtime_state["initiative_emitted"]
+    assert Initiative.initiative_text(People.get(session.id, "innkeep")) == nil
     refute Enum.any?(payloads, &(&1.npc_id == "innkeep"))
     refute Enum.any?(payloads, &(&1.text =~ "as if a worry has been pressing"))
   end
@@ -202,7 +202,7 @@ defmodule TalesForge.Characters.InitiativeTest do
     assert {:ok, _} = TalesForge.Turn.Processor.run(session.id, {"Hello, Marta.", action})
 
     assert_no_copy(session, "Hello, Marta.")
-    marta = Rows.get(session.id, "marta_kellen")
+    marta = People.get(session.id, "marta_kellen")
     score = npc_score(session.id, "marta_kellen")
     assert score == 0.05
     assert FirstMeeting.status({marta, score}, [], nil) == :has_met
@@ -216,7 +216,7 @@ defmodule TalesForge.Characters.InitiativeTest do
     SessionPubSub.subscribe(session.id)
 
     priority = fn ->
-      get_in(Rows.get(session.id, "marta_kellen").runtime_state, [
+      get_in(People.get(session.id, "marta_kellen").runtime_state, [
         "current_concern",
         "priority"
       ])
@@ -254,9 +254,9 @@ defmodule TalesForge.Characters.InitiativeTest do
   test "concern priority surfaces in the session's cast" do
     assert {:ok, session} = Sessions.create_session(%{name: "NPC Concern UI"})
 
-    inst = Rows.get(session.id, "marta_kellen")
+    inst = People.get(session.id, "marta_kellen")
 
-    Rows.update!(
+    People.update!(
       inst,
       inst.runtime_state
       |> Map.put("concern_wait_ticks", 4)

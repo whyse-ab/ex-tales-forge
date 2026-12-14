@@ -1,7 +1,7 @@
 defmodule TalesForge.NPCTest do
   use TalesForge.DataCase, async: false
   alias TalesForge.Characters
-  alias TalesForge.Characters.Rows
+  alias TalesForge.Characters.People
 
   alias TalesForge.Characters.Roster
   alias TalesForge.Turn.Sessions
@@ -23,14 +23,14 @@ defmodule TalesForge.NPCTest do
     assert row.location_id == "weary_pilgrim"
     assert row.runtime["memories"] == []
 
-    inst = Rows.get(session.id, "marta_kellen")
+    inst = People.get(session.id, "marta_kellen")
     assert inst.personality["name"] == "Marta Kellen"
     assert inst.runtime_state["location_id"] == "weary_pilgrim"
     refute Map.has_key?(inst.runtime_state, "relationship_score")
     assert npc_score(session.id, "marta_kellen") == 0.0
     assert "marta_kellen" in session.world_state["present_npcs"]
 
-    henrik = Rows.get(session.id, "worried_merchant")
+    henrik = People.get(session.id, "worried_merchant")
     assert henrik.personality["name"] == "Henrik Bale"
     assert henrik.runtime_state["location_id"] == "crossroads_square"
   end
@@ -41,9 +41,9 @@ defmodule TalesForge.NPCTest do
     assert ["marta_kellen"] = Roster.sync_present_npcs(session.id, "weary_pilgrim")
     assert ["worried_merchant"] = Roster.sync_present_npcs(session.id, "crossroads_square")
 
-    inst = Rows.get(session.id, "marta_kellen")
+    inst = People.get(session.id, "marta_kellen")
 
-    Rows.update!(inst, Map.put(inst.runtime_state, "location_id", "crossroads_square"))
+    People.update!(inst, Map.put(inst.runtime_state, "location_id", "crossroads_square"))
 
     assert ["marta_kellen", "worried_merchant"] =
              Roster.sync_present_npcs(session.id, "crossroads_square")

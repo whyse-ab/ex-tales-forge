@@ -2,13 +2,13 @@ defmodule TalesForgeWeb.AdminLive.CharacterLiveTest do
   use TalesForgeWeb.ConnCase, async: false
 
   import Phoenix.LiveViewTest
-  alias TalesForge.Characters.Rows
+  alias TalesForge.Characters.People
 
   alias TalesForge.Turn.Sessions
 
   setup %{conn: conn} do
     {:ok, session} = Sessions.create_session(%{name: "NPC Live Test"})
-    [npc | _] = Rows.list(session.id)
+    [npc | _] = People.list(session.id)
 
     {:ok, conn: log_in_admin(conn), session: session, npc: npc}
   end
@@ -33,7 +33,7 @@ defmodule TalesForgeWeb.AdminLive.CharacterLiveTest do
     |> render_submit()
 
     assert render(view) =~ "Runtime state saved."
-    assert Rows.get(session.id, npc.npc_id).runtime_state["mood"] == "wary"
+    assert People.get(session.id, npc.npc_id).runtime_state["mood"] == "wary"
   end
 
   test "the page names its session", %{conn: conn, session: session, npc: npc} do
@@ -51,7 +51,7 @@ defmodule TalesForgeWeb.AdminLive.CharacterLiveTest do
       live(conn, ~p"/admin/play/sessions/#{session.id}/characters/#{npc.npc_id}")
 
     # A turn is played while the page is open.
-    Rows.update!(npc, Map.put(npc.runtime_state, "note", "turn played"))
+    People.update!(npc, Map.put(npc.runtime_state, "note", "turn played"))
 
     html =
       view
@@ -59,7 +59,7 @@ defmodule TalesForgeWeb.AdminLive.CharacterLiveTest do
       |> render_submit()
 
     assert html =~ "Not saved"
-    current = Rows.get(session.id, npc.npc_id)
+    current = People.get(session.id, npc.npc_id)
     assert current.runtime_state["mood"] == npc.runtime_state["mood"]
     assert view |> element("textarea#runtime_json") |> render() =~ "turn played"
 
@@ -67,13 +67,13 @@ defmodule TalesForgeWeb.AdminLive.CharacterLiveTest do
     |> form("form[phx-submit=save_runtime]", %{runtime_json: ~s({"mood": "wary"})})
     |> render_submit()
 
-    assert Rows.get(session.id, npc.npc_id).runtime_state["mood"] == "wary"
+    assert People.get(session.id, npc.npc_id).runtime_state["mood"] == "wary"
   end
 
   test "an NPC from another session redirects instead of crashing", %{conn: conn, npc: npc} do
     {:ok, other} = Sessions.create_session(%{name: "Other session"})
     # Make sure the other session really has no NPC with this slug.
-    for n <- Rows.list(other.id), n.npc_id == npc.npc_id do
+    for n <- People.list(other.id), n.npc_id == npc.npc_id do
       TalesForge.Repo.delete!(n.row)
     end
 

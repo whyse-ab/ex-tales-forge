@@ -1,6 +1,6 @@
 defmodule TalesForge.Turn.PeopleAgencyTest do
   use TalesForge.DataCase, async: false
-  alias TalesForge.Characters.Rows
+  alias TalesForge.Characters.People
 
   alias TalesForge.AI.Prompt.Assemble
   alias TalesForge.Repo
@@ -60,7 +60,7 @@ defmodule TalesForge.Turn.PeopleAgencyTest do
     assert %SessionEvent{player_aware: true, actor: "guild_steward", location_id: "market_square"} =
              slight
 
-    osric = Rows.get(session.id, "guild_steward")
+    osric = People.get(session.id, "guild_steward")
     assert get_in(osric.runtime_state, ["resources", "coin"]) == 7
 
     assert Enum.any?(osric.runtime_state["memories"], fn mem ->
@@ -94,8 +94,8 @@ defmodule TalesForge.Turn.PeopleAgencyTest do
     refute_plan_leak(prompt)
     refute_plan_leak(scene)
 
-    brenna = Rows.get(session.id, "innkeep")
-    caldern = Rows.get(session.id, "prospector")
+    brenna = People.get(session.id, "innkeep")
+    caldern = People.get(session.id, "prospector")
 
     refute Enum.any?(
              brenna.runtime_state["public_facts"] || [],
@@ -115,7 +115,7 @@ defmodule TalesForge.Turn.PeopleAgencyTest do
     set_npc_coin!(session.id, "guild_steward", 0)
     session = session |> move("market_square") |> interact("guild post")
 
-    osric = Rows.get(session.id, "guild_steward")
+    osric = People.get(session.id, "guild_steward")
     assert get_in(osric.runtime_state, ["resources", "coin"]) == 0
 
     refute Enum.any?(
@@ -346,16 +346,16 @@ defmodule TalesForge.Turn.PeopleAgencyTest do
 
   defp npc_coin(session_id, npc_id) do
     session_id
-    |> Rows.get(npc_id)
+    |> People.get(npc_id)
     |> Map.get(:runtime_state, %{})
     |> get_in(["resources", "coin"])
   end
 
   defp set_npc_coin!(session_id, npc_id, coin) do
-    inst = Rows.get(session_id, npc_id)
+    inst = People.get(session_id, npc_id)
     runtime = put_in(inst.runtime_state, ["resources", "coin"], coin)
 
-    Rows.update!(inst, runtime)
+    People.update!(inst, runtime)
   end
 
   defp refute_plan_leak(text) do

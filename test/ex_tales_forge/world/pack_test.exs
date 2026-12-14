@@ -1,7 +1,7 @@
 defmodule TalesForge.World.PackTest do
   use TalesForge.DataCase, async: false
 
-  alias TalesForge.Characters.Rows
+  alias TalesForge.Characters.People
 
   alias TalesForge.Characters.Roster
   alias TalesForge.Turn.Sessions
@@ -153,16 +153,16 @@ defmodule TalesForge.World.PackTest do
       assert world["character"]["inventory"] == elara["inventory"]
       assert world["character"]["skills"] == elara["skills"]
 
-      npc_ids = session.id |> Rows.list() |> Enum.map(& &1.npc_id)
+      npc_ids = session.id |> People.list() |> Enum.map(& &1.npc_id)
 
       assert npc_ids ==
                ~w(cobb drover guild_steward herb_wife innkeep pip prospector rusk smith stable_lad)
 
       assert world["present_npcs"] == ["innkeep"]
 
-      brenna = Rows.get(session.id, "innkeep")
-      osric = Rows.get(session.id, "guild_steward")
-      caldern = Rows.get(session.id, "prospector")
+      brenna = People.get(session.id, "innkeep")
+      osric = People.get(session.id, "guild_steward")
+      caldern = People.get(session.id, "prospector")
 
       assert get_in(brenna.runtime_state, ["current_concern", "focus"]) =~ "hills are restless"
       assert get_in(osric.runtime_state, ["current_concern", "focus"]) =~ "nest on the cut"
@@ -211,13 +211,13 @@ defmodule TalesForge.World.PackTest do
       refute gm =~ "fee_copper"
       refute gm =~ ~s("skills")
 
-      assert Rows.get(session.id, "prospector").runtime_state["location_id"] ==
+      assert People.get(session.id, "prospector").runtime_state["location_id"] ==
                "mine_workings"
 
-      refute Rows.get(session.id, "miners_guild")
+      refute People.get(session.id, "miners_guild")
       refute Fronts.get_instance(session.id, "prospector")
-      refute Rows.get(session.id, "marta_kellen")
-      refute Rows.get(session.id, "worried_merchant")
+      refute People.get(session.id, "marta_kellen")
+      refute People.get(session.id, "worried_merchant")
 
       fronts = Fronts.list_all(session.id)
       by_id = Map.new(fronts, &{&1.front_id, &1})
@@ -251,8 +251,8 @@ defmodule TalesForge.World.PackTest do
 
       assert "kings_road" in (square["exits"] || Crossroads.location("crossroads_square")["exits"])
 
-      assert Rows.get(session.id, "marta_kellen")
-      assert Rows.get(session.id, "worried_merchant")
+      assert People.get(session.id, "marta_kellen")
+      assert People.get(session.id, "worried_merchant")
       assert Fronts.list_all(session.id) == []
     end
   end

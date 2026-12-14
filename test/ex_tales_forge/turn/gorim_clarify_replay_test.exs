@@ -207,7 +207,7 @@ defmodule TalesForge.Turn.GorimClarifyReplayTest do
   defp memories(session_id, npc_id),
     do:
       session_id
-      |> TalesForge.Characters.Rows.get(npc_id)
+      |> TalesForge.Characters.People.get(npc_id)
       |> Map.fetch!(:runtime_state)
       |> Map.get("memories", [])
 

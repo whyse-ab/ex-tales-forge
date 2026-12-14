@@ -6,7 +6,7 @@ defmodule TalesForge.Characters.Seeding do
   """
 
   alias TalesForge.Characters
-  alias TalesForge.Characters.{Defaults, Levers, Person, Seed}
+  alias TalesForge.Characters.{Defaults, Person, Psyche, Seed}
   alias TalesForge.Repo
   alias TalesForge.Turn.Schemas.GameSession
   alias TalesForge.World.Clock
@@ -54,7 +54,7 @@ defmodule TalesForge.Characters.Seeding do
     |> Enum.map(fn file ->
       source = "priv/npcs/#{file}"
       definition = load_definition_file(file)
-      Levers.validate!(definition, source)
+      Psyche.validate!(definition, source)
       validate_derive!(definition, rules, source)
       definition
     end)
@@ -127,7 +127,7 @@ defmodule TalesForge.Characters.Seed do
   """
 
   alias TalesForge.Characters
-  alias TalesForge.Characters.{Attrs, Levers, Person}
+  alias TalesForge.Characters.{Attrs, Person, Psyche}
 
   @maslow_by_need %{
     "survival" => "physiological",
@@ -159,7 +159,7 @@ defmodule TalesForge.Characters.Seed do
       location_id: runtime["location_id"] || definition["default_location_id"],
       stats: Characters.Schemas.Stats.from_sheet(definition["stats"]),
       skills: Attrs.int_map(definition["skills"]),
-      ocean: Levers.ocean_source(definition),
+      ocean: Psyche.ocean_source(definition),
       maslow_level: maslow_level(definition),
       maslow_since_tick: tick,
       concerns: npc_concerns(definition, runtime, tick),

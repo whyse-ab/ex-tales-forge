@@ -38,7 +38,7 @@ defmodule TalesForge.Characters.RulesCheck do
   `ArgumentError`.
   """
 
-  alias TalesForge.Characters.Levers
+  alias TalesForge.Characters.Psyche
   alias TalesForge.Characters.RulesCheck.Rule
   alias TalesForge.Turn.Rules.Mechanics
 
@@ -115,7 +115,7 @@ defmodule TalesForge.Characters.RulesCheck do
   defp traits_rule(map, where) do
     %Rule{
       names: Map.keys(map),
-      known: Levers.ocean_traits(),
+      known: Psyche.ocean_traits(),
       message: &defaults(where, "unknown OCEAN traits", &1)
     }
   end
@@ -123,7 +123,7 @@ defmodule TalesForge.Characters.RulesCheck do
   defp maslow_rule(level, where) do
     %Rule{
       names: [level],
-      known: Levers.maslow_levels(),
+      known: Psyche.maslow_levels(),
       message: fn [bad] -> defaults(where, "unknown Maslow level", bad) end
     }
   end

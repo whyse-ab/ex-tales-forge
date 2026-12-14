@@ -108,7 +108,7 @@ defmodule TalesForge.Characters.Defaults do
   """
 
   alias TalesForge.Characters.Defaults.{Inputs, Picked}
-  alias TalesForge.Characters.{Levers, PackRules, RulesCheck}
+  alias TalesForge.Characters.{PackRules, Psyche, RulesCheck}
 
   @stats ~w(STR DEX CON INT WIS CHA)
   @max_concerns 3
@@ -257,7 +257,7 @@ defmodule TalesForge.Characters.Defaults do
   end
 
   defp ocean(race, occupation, seed) do
-    Map.new(Levers.ocean_traits(), fn trait ->
+    Map.new(Psyche.ocean_traits(), fn trait ->
       value =
         5 + Map.get(race["ocean"], trait, 0) + Map.get(occupation["ocean"], trait, 0) +
           variation(seed, trait)
@@ -270,7 +270,7 @@ defmodule TalesForge.Characters.Defaults do
   defp maslow(level, nil), do: level
 
   defp maslow(level, floor) do
-    levels = Levers.maslow_levels()
+    levels = Psyche.maslow_levels()
     if index(levels, floor) < index(levels, level), do: floor, else: level
   end
 

@@ -6,7 +6,7 @@ defmodule TalesForge.CharactersTest do
   use TalesForge.DataCase, async: false
 
   alias TalesForge.Characters
-  alias TalesForge.Characters.{Agency, Bookmarks, Memory, Moment, Roster, Seeding, Store}
+  alias TalesForge.Characters.{Bookmarks, Initiative, Memory, Moment, Roster, Seeding, Store}
   alias TalesForge.Turn.Sessions
   alias TalesForge.Repo
   alias TalesForge.Turn.Schemas.GameSession
@@ -96,7 +96,7 @@ defmodule TalesForge.CharactersTest do
   describe "persist_turn/2" do
     test "adds the same steps as the old chain, in the same order" do
       s = session("Persist")
-      sim = %{people: Agency.sim_people(s.id)}
+      sim = %{people: Initiative.sim_people(s.id)}
       cast = Store.cast(s.id)
       events = [%{"kind" => "player.travel", "payload" => %{"from" => "inn", "to" => "square"}}]
 
@@ -105,7 +105,7 @@ defmodule TalesForge.CharactersTest do
 
       old =
         Ecto.Multi.new()
-        |> Agency.persist_tick_multi(s.id, sim)
+        |> Initiative.persist_tick_multi(s.id, sim)
         |> Store.write_multi(cast)
         |> Ecto.Multi.run(:traders, fn _, _ -> {:ok, Roster.put_inventories(s.id, [trader])} end)
         |> Store.end_scene_multi(Memory.Log.scene_end(events))

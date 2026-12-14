@@ -30,17 +30,16 @@ defmodule TalesForge.Characters do
   """
 
   alias TalesForge.Characters.{
-    Agency,
     Bookmarks,
     Defaults,
     GameCharacter,
     Initiative,
     Moment,
+    NpcIntentions,
+    People,
     Person,
     Roster,
-    Rows,
     Seeding,
-    Signals,
     Store,
     Thought
   }
@@ -118,15 +117,15 @@ defmodule TalesForge.Characters do
   defp rows(session_id, all: true),
     do: session_id |> Store.list_for_session() |> Enum.map(&GameCharacter.from_schema/1)
 
-  defp rows(session_id_or_ids, []), do: Rows.list(session_id_or_ids)
+  defp rows(session_id_or_ids, []), do: People.list(session_id_or_ids)
 
   @doc "One pack NPC of the session, or nil."
   @spec get(Ecto.UUID.t(), String.t() | nil) :: person() | nil
-  defdelegate get(session_id, npc_id), to: Rows
+  defdelegate get(session_id, npc_id), to: People
 
   @doc "The changeset of an admin's edit of the NPC's whole state."
   @spec change(person(), map()) :: Ecto.Changeset.t()
-  defdelegate change(person, runtime_state), to: Rows, as: :edit_changeset
+  defdelegate change(person, runtime_state), to: People, as: :edit_changeset
 
   @doc "The NPC of a saved character `row`."
   @spec person(TalesForge.Characters.Schemas.GameCharacter.t()) :: person()
@@ -170,7 +169,7 @@ defmodule TalesForge.Characters do
   @spec persist_turn(Ecto.Multi.t(), map()) :: Ecto.Multi.t()
   def persist_turn(multi, %{session_id: id} = turn) do
     multi
-    |> Agency.persist_tick_multi(id, turn.sim)
+    |> Initiative.persist_tick_multi(id, turn.sim)
     |> Store.write_multi(Map.get_lazy(turn, :cast, fn -> Store.cast(id) end))
     |> put_traders(id, Map.get(turn, :traders, []))
     |> Store.end_scene_multi(Log.scene_end(turn.events))
@@ -189,7 +188,7 @@ defmodule TalesForge.Characters do
   `:world_state`, `:handler`, `:raw_action` and `:world_before`.
   """
   @spec intentions(map()) :: [TalesForge.Turn.Intention.t()]
-  def intentions(heard), do: Signals.intentions(struct!(Signals.Turn, heard))
+  def intentions(heard), do: NpcIntentions.intentions(struct!(NpcIntentions.Turn, heard))
 
   @doc """
   Character memory after a saved turn. `moment` has `:session_id`,
@@ -208,11 +207,11 @@ defmodule TalesForge.Characters do
 
   @doc "The NPCs as the world tick sees them."
   @spec sim_people(Ecto.UUID.t()) :: [map()]
-  defdelegate sim_people(session_id), to: Agency
+  defdelegate sim_people(session_id), to: Initiative
 
   @doc "Moves the NPC's concern on by `delta_ticks`."
   @spec adjust_concern(Ecto.UUID.t(), String.t(), integer()) :: :ok | {:ok, map()}
-  defdelegate adjust_concern(session_id, npc_id, delta_ticks), to: Agency
+  defdelegate adjust_concern(session_id, npc_id, delta_ticks), to: Initiative
 
   @doc "Changes the NPC's relationship score toward the player character by `delta`."
   @spec bump_relationship(Ecto.UUID.t(), String.t(), number()) :: {:ok, number()}

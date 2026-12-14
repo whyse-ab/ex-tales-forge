@@ -5,7 +5,7 @@ defmodule TalesForge.Turn.InnWorldTest do
   Tin Valley session (and not for a session made before the feature existed).
   """
   use TalesForge.DataCase, async: false
-  alias TalesForge.Characters.Rows
+  alias TalesForge.Characters.People
 
   alias TalesForge.Turn.Sessions
   alias TalesForge.Repo
@@ -112,7 +112,7 @@ defmodule TalesForge.Turn.InnWorldTest do
       assert session.world_state["features"] == ["inn_world", "antagonist"]
       assert Map.has_key?(session.world_state["locations"], "inn_yard")
 
-      npc_ids = session.id |> Rows.list() |> Enum.map(& &1.npc_id) |> Enum.sort()
+      npc_ids = session.id |> People.list() |> Enum.map(& &1.npc_id) |> Enum.sort()
 
       assert npc_ids ==
                Enum.sort(~w(guild_steward innkeep prospector cobb pip rusk) ++ @new_people)
@@ -123,7 +123,7 @@ defmodule TalesForge.Turn.InnWorldTest do
 
       refute Map.has_key?(old.world_state, "features")
       assert map_size(old.world_state["locations"]) == 5
-      assert length(Rows.list(old.id)) == 3
+      assert length(People.list(old.id)) == 3
 
       assert {:ok, _} = Sessions.submit_message(old.id, "I walk out to the inn yard.")
       world = Repo.get!(GameSession, old.id).world_state

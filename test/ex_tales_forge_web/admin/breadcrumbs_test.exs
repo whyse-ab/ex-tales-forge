@@ -7,7 +7,7 @@ defmodule TalesForgeWeb.AdminBreadcrumbsTest do
   use TalesForgeWeb.ConnCase, async: false
 
   import Phoenix.LiveViewTest
-  alias TalesForge.Characters.Rows
+  alias TalesForge.Characters.People
 
   alias TalesForgeWeb.AdminSections
 
@@ -44,7 +44,7 @@ defmodule TalesForgeWeb.AdminBreadcrumbsTest do
   test "every admin LiveView with params renders the breadcrumbs", %{conn: conn} do
     conn = log_in_admin(conn)
     {:ok, session} = TalesForge.Turn.Sessions.create_session(%{name: "Crumbs"})
-    [npc | _] = Rows.list(session.id)
+    [npc | _] = People.list(session.id)
 
     run =
       TalesForge.Repo.insert!(%TalesForge.Schemas.PlaytestRun{
