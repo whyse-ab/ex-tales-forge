@@ -25,9 +25,9 @@ defmodule Mix.Tasks.Health.Check.Renames do
     {"TalesForge.IntentJev.Failure", "TalesForge.AI.Jev.Failure"},
     {"TalesForge.IntentJev.Gate", "TalesForge.AI.Jev.Gate"},
     {"TalesForge.IntentJev.Path", "TalesForge.AI.Jev.Path"},
-    {"TalesForge.IntentJev.Read", "TalesForge.AI.Jev.Intent"},
+    {"TalesForge.IntentJev.Read", "TalesForge.AI.Jev.Intent.Read"},
     {"TalesForge.IntentJev.Switch", "TalesForge.AI.Jev.Switch"},
-    {"TalesForge.Game.JevIntent", "TalesForge.AI.Jev.Intent"},
+    {"TalesForge.Game.JevIntent", "TalesForge.AI.Jev.Intent.Read"},
     {"TalesForge.Game.JevWindow", "TalesForge.AI.Jev.Window"},
     {"TalesForge.Game.JevSelfCheck", "TalesForge.AI.Jev.SelfCheck"},
     {"TalesForge.LLM", "TalesForge.AI.LLM"},
@@ -92,10 +92,10 @@ defmodule Mix.Tasks.Health.Check.Renames do
     {"TalesForge.Game.Mechanics", "TalesForge.Game.Rolls"},
     {"TalesForge.World.Agent", "TalesForge.World.Entity"},
     {"TalesForge.World.Sim", "TalesForge.World.Tick"},
-    {"TalesForge.AI.Jev.Read", "TalesForge.AI.Jev.Intent"},
-    {"TalesForge.AI.Jev.Reading", "TalesForge.AI.Jev.Intent"},
+    {"TalesForge.AI.Jev.Read", "TalesForge.AI.Jev.Intent.Read"},
+    {"TalesForge.AI.Jev.Reading", "TalesForge.AI.Jev.Intent.Read"},
     {"TalesForge.Ops.Playtest.JevScoring", "TalesForge.Ops.Playtest.JevScorer"},
-    {"TalesForge.World.Canon.Ruling", "TalesForge.World.Canon.Decision"}
+    {"TalesForge.World.Canon.Ruling", "TalesForge.World.Canon.Decision.Ruling"}
   ]
 
   @doc "The base's function names, with modules renamed as in the list."

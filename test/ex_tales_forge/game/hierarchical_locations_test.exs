@@ -93,7 +93,7 @@ defmodule TalesForge.Game.HierarchicalLocationsTest do
         "exit_names" => %{"valley_inn" => "Valley Inn"}
       }
 
-      texts = ctx |> TalesForge.AI.Jev.Intent.candidates() |> Enum.map(& &1.text)
+      texts = ctx |> TalesForge.AI.Jev.Intent.Read.candidates() |> Enum.map(& &1.text)
       assert "Valley Inn (exit, in Tin Valley village)" in texts
     end
   end

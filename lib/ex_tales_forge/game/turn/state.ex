@@ -15,7 +15,7 @@ defmodule TalesForge.Game.Turn.State do
       |> Game.Outcome.persist()
       |> Turn.State.result()
 
-  The intent step (`Jev.classify`, `TalesForge.AI.Jev.Intent`) runs before
+  The intent step (`Jev.classify`, `TalesForge.AI.Jev.Intent.Read`) runs before
   the turn job, and its result is the `intent` field.
 
   Each stage writes its own field: `premise`, `outcome`, `npcs`, `notice`, `prompt`,

@@ -23,10 +23,11 @@ defmodule TalesForge.World.Canon do
     Decision,
     Diff,
     Difference,
-    Ruling,
     Seed,
     SessionSnapshot
   }
+
+  alias TalesForge.World.Canon.Decision.Ruling
 
   alias TalesForge.Game.Schemas.GameSession
   alias TalesForge.Repo
