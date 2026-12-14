@@ -34,4 +34,4 @@ Each file has:
 - [0017, AI is a dispatcher: the game owns prompts and meaning](0017-ai-is-a-dispatcher.md)
 - [0018, The Kaizen net rule skips docs-only files](0018-net-rule-skips-docs-only-files.md)
 - [0019, The area boundary check is a mix task with a shrink-only allowlist](0019-areas-check-mix-task.md)
-- [0020, The areas check follows module renames](0020-areas-check-follows-renames.md)
+- [0021, The areas check follows module renames](0021-areas-check-follows-renames.md)
