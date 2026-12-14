@@ -1,19 +1,21 @@
 defmodule TalesForgeWeb.PlayLive.Slash do
   @moduledoc """
-  Slash command autocomplete in the play input (spike #916, decision 0025).
+  Slash command autocomplete in the play input (#916, decision 0025).
 
   When the input starts with `/`, the page shows the commands that the
   engine allows now (`TalesForge.Game.slash_commands/2`) as chips: first the
   verbs, then the targets of the chosen verb. The chips narrow as the player
   types. A tap on a chip, or Tab or Enter on the active chip, fills the
-  input. A submitted slash command goes to the fact ledger
-  (`TalesForge.Game.slash_command/3`). Other text goes the usual way.
+  input. A submitted slash command goes to the fact ledger and gets the
+  same narration as words that Jev reads as a command
+  (`TalesForge.Game.slash_command/3`, #920). Other text goes the usual way.
   """
 
   import Phoenix.Component, only: [assign: 3]
-  import Phoenix.LiveView, only: [push_event: 3, stream_insert: 3]
+  import Phoenix.LiveView, only: [push_event: 3]
 
   alias TalesForge.Game
+  alias TalesForgeWeb.PlayLive.Said
 
   @typedoc "One chip: the text it shows and the input text it fills in."
   @type option :: %{label: String.t(), fill: String.t()}
@@ -33,16 +35,13 @@ defmodule TalesForgeWeb.PlayLive.Slash do
   def event(socket, "slash_key", %{"key" => key}), do: key(socket, key)
   def event(socket, _event, _params), do: socket
 
-  @doc "Runs a submitted slash command on the ledger and shows the engine's reply in the story."
+  @doc "Runs a submitted slash command on the ledger and shows its narration in the story."
   @spec submit(Phoenix.LiveView.Socket.t(), String.t()) :: Phoenix.LiveView.Socket.t()
   def submit(%{assigns: %{slash: slash}} = socket, text) do
     text = String.trim(text)
-    {_outcome, reply} = Game.slash_command(slash.session_id, slash.actor, text)
-    id = "slash-#{System.unique_integer([:positive])}"
 
     socket
-    |> stream_insert(:entries, %{id: id <> "-player", role: "player", text: text})
-    |> stream_insert(:entries, %{id: id <> "-engine", role: "engine", text: reply})
+    |> Said.show(text, Game.slash_command(slash.session_id, slash.actor, text))
     |> fill("")
   end
 

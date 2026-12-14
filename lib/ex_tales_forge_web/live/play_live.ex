@@ -17,7 +17,7 @@ defmodule TalesForgeWeb.PlayLive do
   alias TalesForge.Game
   alias TalesForge.Game.Tales
   alias TalesForge.Repo
-  alias TalesForgeWeb.PlayLive.{BookmarkEvents, GmReveal, SceneImage, Slash}
+  alias TalesForgeWeb.PlayLive.{BookmarkEvents, GmReveal, Said, SceneImage, Slash}
 
   @impl true
   def mount(%{"id" => id}, _session, socket) do
@@ -301,6 +301,9 @@ defmodule TalesForgeWeb.PlayLive do
 
       {:ok, %{status: :clarification}} ->
         {:noreply, assign(socket, :thinking, false)}
+
+      {:ok, %{status: :ledger, said: said}} ->
+        {:noreply, socket |> assign(:thinking, false) |> Said.show(String.trim(message), said)}
 
       {:error, reason} ->
         {:noreply, submit_failed(socket, reason)}

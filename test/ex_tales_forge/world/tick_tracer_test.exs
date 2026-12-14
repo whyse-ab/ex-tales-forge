@@ -175,44 +175,6 @@ defmodule TalesForge.World.TickTracerTest do
     refute Enum.any?(guild.runtime_state["public_facts"] || [], &(&1["id"] == "hiring_steel"))
   end
 
-  test "one mug at the inn does not hire steel", %{session: session} do
-    player_action =
-      PlayerAction.decode(%{
-        "overall_intent" => "I buy a mug of ale",
-        "action" => %{
-          "action_type" => "buy",
-          "target" => "innkeep",
-          "parameters" => %{
-            "item_id" => "ale_mug",
-            "npc_id" => "innkeep",
-            "price_copper" => 2,
-            "quantity" => 1
-          }
-        }
-      })
-
-    handler = Actions.resolve(player_action)
-
-    {:ok, _} =
-      Turn.simulate!(
-        %Resolution{
-          session: session,
-          player_action: player_action,
-          handler: handler,
-          mechanical: %MechanicalResolution{outcome: "none"}
-        },
-        "I buy a mug of ale"
-      )
-
-    session = reload(session.id)
-    guild = Fronts.get_instance(session.id, "miners_guild")
-    assert get_in(guild.runtime_state, ["clocks", "clear_orcs", "value"]) == 1
-    refute Enum.any?(guild.runtime_state["public_facts"] || [], &(&1["id"] == "hiring_steel"))
-
-    prompt = Assemble.format_gm_prompt(Context.build_gm_context(session))
-    refute prompt =~ @hiring
-  end
-
   test "three days drinking at the inn hires steel in one wait", %{session: session} do
     raw = "I spend three days drinking and gambling at the inn"
     session = wait(session, raw)

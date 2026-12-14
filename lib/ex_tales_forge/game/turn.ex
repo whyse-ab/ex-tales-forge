@@ -7,17 +7,22 @@ defmodule TalesForge.Game.Gm do
 
   On a clarify turn or a turn that booked no trade (#833), the GM text is held back, and the narration guard checks
   it before the player sees it (`TalesForge.Game.Checks.NarrationGuard.Step`).
+
+  When the player speaks to a person who sells goods, that person's checked
+  offer follows the narration (decision 0026, #920).
   """
 
   alias TalesForge.AI.Calls.Steps
   alias TalesForge.AI.LLM.GmTurn
   alias TalesForge.Game.Checks.NarrationGuard
+  alias TalesForge.Game.Ledger.NpcOffer
   alias TalesForge.Game.Turn.State
 
   @doc "Writes `narration`."
   @spec narrate(State.t()) :: State.t()
   def narrate(%State{adapters: adapters, session: session} = turn) do
-    NarrationGuard.Step.narrate(turn, fn on_text ->
+    turn
+    |> NarrationGuard.Step.narrate(fn on_text ->
       Steps.time(:gm, fn ->
         adapters.gm.(%GmTurn{
           messages: turn.prompt.messages,
@@ -28,6 +33,7 @@ defmodule TalesForge.Game.Gm do
         })
       end)
     end)
+    |> NpcOffer.follow()
   end
 end
 
@@ -59,6 +65,7 @@ defmodule TalesForge.Game.Turn do
   alias TalesForge.AI.LLM
   alias TalesForge.Game.Gm
   alias TalesForge.Game.Intention
+  alias TalesForge.Game.Ledger
   alias TalesForge.Game.Notice
   alias TalesForge.Game.Outcome
   alias TalesForge.Game.Place
@@ -110,7 +117,7 @@ defmodule TalesForge.Game.Turn do
         {:error, :not_found}
 
       %GameSession{} = stored ->
-        session = Characters.put_sheets(stored)
+        session = load(stored)
         turn_number = Persist.next_turn_number(session_id)
 
         {result, steps} =
@@ -134,6 +141,13 @@ defmodule TalesForge.Game.Turn do
   end
 
   # `at` has the session id, the turn number and when the turn started.
+  # The ledger first gets the characters that joined since the last turn
+  # (#920); the sheet's goods come from the ledger.
+  defp load(%GameSession{} = stored) do
+    _started = Ledger.run(stored.id, :start)
+    stored |> Characters.put_sheets() |> Ledger.Cast.put_goods()
+  end
+
   defp finish({:ok, payload}, %{
          session_id: session_id,
          turn_number: turn_number,
@@ -191,8 +205,7 @@ defmodule TalesForge.Game.Turn do
       events: events,
       sim: sim,
       improvements: improvements,
-      training: training,
-      traders: traders
+      training: training
     } =
       Resolution.resolve(%{board | character: character})
 
@@ -207,7 +220,6 @@ defmodule TalesForge.Game.Turn do
         gm_result: gm_result,
         events: events,
         sim: sim,
-        traders: traders,
         intention: Intention.human(character["id"], nil)
       }
     })

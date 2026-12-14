@@ -134,9 +134,6 @@ defmodule TalesForge.Game.NarrationGuardTurnTest do
       Sessions.create_session(%{name: "Gavin guard", adventure_id: fixture["adventure_id"]})
 
     session = Sessions.get_session!(created.id)
-    %{"innkeep" => brenna} = Roster.traders(session.id, ["innkeep"])
-    :ok = Roster.put_inventories(session.id, [%{brenna | inventory: fixture["brenna_stock"]}])
-
     character = Map.put(session.world_state["character"], "location_id", fixture["location_id"])
 
     world =
@@ -145,6 +142,11 @@ defmodule TalesForge.Game.NarrationGuardTurnTest do
         "location_id" => fixture["location_id"]
       })
 
-    session |> GameSession.changeset(%{world_state: world}) |> save_session!()
+    session = session |> GameSession.changeset(%{world_state: world}) |> save_session!()
+
+    # Brenna's stock is on the fact ledger (#920).
+    %{"innkeep" => brenna} = Roster.traders(session.id, ["innkeep"])
+    reset_ledger!(session.id, %{brenna.id => %{"inventory" => fixture["brenna_stock"]}})
+    session
   end
 end

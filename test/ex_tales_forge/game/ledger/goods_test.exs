@@ -13,7 +13,7 @@ defmodule TalesForge.Game.Ledger.GoodsTest do
   alias TalesForge.Game.Ledger.Facts
   alias TalesForge.Game.Ledger.Talk
   alias TalesForge.Game.Sessions
-  alias TalesForge.World.Prices
+  alias TalesForge.World.Coins
 
   @world [
     %{"fact" => "thing", "id" => "gavin", "name" => "Gavin", "kind" => "person"},
@@ -43,6 +43,7 @@ defmodule TalesForge.Game.Ledger.GoodsTest do
   setup do
     {:ok, session} = Sessions.create_session(%{name: "Ledger goods"})
     id = session.id
+    TalesForge.DataCase.clear_ledger!(id)
     Instance.ledger(id, {:seed, @world})
     on_exit(fn -> if pid = Instance.whereis(id), do: GenServer.stop(pid) end)
     %{id: id}
@@ -217,11 +218,11 @@ defmodule TalesForge.Game.Ledger.GoodsTest do
   describe "coins" do
     test "a purse of gold, silver and copper is counted and shown as gold, silver and copper",
          %{id: id} do
-      assert Prices.coin_total_copper(%{"gold" => 1, "silver" => 2, "copper" => 3}) == 523
+      assert Coins.coin_total_copper(%{"gold" => 1, "silver" => 2, "copper" => 3}) == 523
       assert purse(id, "gavin") == 523
       assert Facts.coins(rows(id), "gavin") == "1 gold 2 silver 3 copper"
 
-      assert Prices.normalize_coins(%{"copper" => 523}) == %{
+      assert Coins.normalize_coins(%{"copper" => 523}) == %{
                "gold" => 1,
                "silver" => 2,
                "copper" => 3
@@ -234,8 +235,8 @@ defmodule TalesForge.Game.Ledger.GoodsTest do
       assert purse(id, "gavin") == 7
       assert Facts.coins(rows(id), "gavin") == "7 copper"
 
-      assert Prices.deduct_coins(%{"silver" => 1}, 3) == %{"copper" => 7}
-      assert Prices.add_coins(%{"copper" => 7}, 3) == %{"silver" => 1}
+      assert Coins.deduct_coins(%{"silver" => 1}, 3) == %{"copper" => 7}
+      assert Coins.add_coins(%{"copper" => 7}, 3) == %{"silver" => 1}
     end
   end
 
@@ -270,6 +271,7 @@ defmodule TalesForge.Game.Ledger.GoodsTest do
   end
 
   describe "open offers" do
+    # An offer with no number offers one (decision 0028).
     test "an offer is booked as open between seller and listener", %{id: id} do
       cmd(id, "brenna", "/offer stew")
 
@@ -277,8 +279,8 @@ defmodule TalesForge.Game.Ledger.GoodsTest do
                seller: "brenna",
                to: "gavin",
                item: "stew",
-               quantity: 3,
-               copper: 15
+               quantity: 1,
+               copper: 5
              }
 
       assert allowed(id, "gavin")["/accept"] == []
@@ -288,9 +290,9 @@ defmodule TalesForge.Game.Ledger.GoodsTest do
     test "/accept buys the offered goods through the checks of a buy", %{id: id} do
       cmd(id, "brenna", "/offer stew")
       assert {:ok, _} = cmd(id, "gavin", "/accept")
-      assert held(id, "brenna") == []
-      assert purse(id, "gavin") == 508
-      assert purse(id, "brenna") == 35
+      assert held(id, "brenna") == [{"stew", 2}]
+      assert purse(id, "gavin") == 518
+      assert purse(id, "brenna") == 25
       assert Ledger.open_offer(rows(id), "gavin") == nil
       assert tick(id) == 2
     end
@@ -346,8 +348,8 @@ defmodule TalesForge.Game.Ledger.GoodsTest do
       cmd(id, "brenna", "/offer stew")
       said = Talk.player(id, "gavin", "Yes.")
       assert said.command == "/accept"
-      assert held(id, "brenna") == []
-      assert purse(id, "gavin") == 508
+      assert held(id, "brenna") == [{"stew", 2}]
+      assert purse(id, "gavin") == 518
     end
 
     test "\"Yes.\" with no open offer is just talk and nothing moves", %{id: id} do
@@ -371,7 +373,7 @@ defmodule TalesForge.Game.Ledger.GoodsTest do
       for c <- characters do
         assert c.id in Facts.people(rows)
         assert Facts.place(rows, c.id) == c.location_id
-        assert Ledger.purse(rows, c.id) == Prices.coin_total_copper(c.coins)
+        assert Ledger.purse(rows, c.id) == Coins.coin_total_copper(c.coins)
 
         assert held_rows(rows, c.id) ==
                  for(i <- c.inventory, i.quantity > 0, do: {i.id, i.quantity}) |> Enum.sort()
@@ -413,7 +415,8 @@ defmodule TalesForge.Game.Ledger.GoodsTest do
 
       _ = template
       _ = Characters.list(id)
-      later = Instance.ledger(id, :ledger)
+      # The starting facts are written when a character joins, at the start of a turn.
+      later = Instance.ledger(id, :start)
       assert length(later) > length(rows)
       assert npc.id in Facts.people(later)
       assert Ledger.purse(later, npc.id) == 30

@@ -168,7 +168,7 @@ defmodule TalesForge.AI.Jev.Intent do
     timeout = Keyword.get(opts, :timeout_ms) || Config.intent_jev_timeout_ms()
     state = Read.state(context, text)
 
-    result = post_within(state, questions(candidates, context), timeout)
+    result = post_within(state, questions(candidates), timeout)
 
     elapsed = System.monotonic_time(:millisecond) - started
     meta = %{purpose: purpose, latency_ms: elapsed, started_at: started_at}
@@ -192,12 +192,9 @@ defmodule TalesForge.AI.Jev.Intent do
       {:error, :crashed}
   end
 
-  # The questions of the read, with the open offer's while one is open.
-  defp questions(candidates, context) do
-    questions = Read.questions(candidates, Read.catalogue(), Config.skill_split?())
-
-    SelfCheck.ask(questions) ++
-      Read.offer_questions(context["open_offer"])
+  # The questions of the read.
+  defp questions(candidates) do
+    SelfCheck.ask(Read.questions(candidates, Read.catalogue(), Config.skill_split?()))
   end
 
   # A failed call: the ai_calls row (type and reason in its meta) and the log
@@ -416,18 +413,8 @@ defmodule TalesForge.AI.Jev.Intent do
     meta = Map.merge(base_meta, %{"source" => "jev", "quote" => PlayerQuote.meta(quote)})
     log_decision(read, band, quote)
 
-    answer = %{
-      action
-      | offer_answer: offer_answer(Map.get(reading, :offer_answer)),
-        offer_pick: Map.get(reading, :offer_pick)
-    }
-
-    {:act, answer, %{gm_quote: quote.quote, gm_note: nil}, meta}
+    {:act, action, %{gm_quote: quote.quote, gm_note: nil}, meta}
   end
-
-  # Something else offered in the narration is, for the open offer, neither.
-  defp offer_answer(:other_offer), do: :other
-  defp offer_answer(answer), do: answer
 
   # #281 item 6 (QA 2026-10-14 21:15): a bare "I attack" with people here asks
   # whom, before the turn. The GM was told to ask, but it narrated the attack

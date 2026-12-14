@@ -30,6 +30,7 @@ defmodule TalesForge.Game.LedgerTest do
 
   setup do
     {:ok, session} = Sessions.create_session(%{name: "Ledger spike"})
+    TalesForge.DataCase.clear_ledger!(session.id)
     Instance.ledger(session.id, {:seed, @world})
     on_exit(fn -> stop(session.id) end)
     %{id: session.id}

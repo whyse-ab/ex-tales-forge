@@ -1,0 +1,108 @@
+defmodule TalesForge.Game.Ledger.Cast do
+  @moduledoc """
+  The session's characters on the fact ledger (`TalesForge.Game.Ledger`,
+  #920). A character's ledger id is its row id (decision 0027). Here the
+  game finds the player, a seller by slug, the stock of people by slug, and
+  the goods of the play sheet. The goods come only from the ledger, never
+  from the character row.
+  """
+
+  import Ecto.Query
+
+  alias TalesForge.Characters.Schemas.GameCharacter
+  alias TalesForge.Game.Ledger
+  alias TalesForge.Game.Ledger.Facts
+  alias TalesForge.Game.Schemas.GameSession
+  alias TalesForge.Repo
+  alias TalesForge.World.Coins
+
+  @doc """
+  `session` with the inventory and the coins of its player character from
+  the ledger (#920). The game reads goods only from here, never from the
+  character row.
+  """
+  @spec put_goods(GameSession.t()) :: GameSession.t()
+  def put_goods(%GameSession{} = session),
+    do: %{session | world_state: put_goods(session.world_state, session.id)}
+
+  @doc "`world` with the player character's goods from the ledger of `session_id`."
+  @spec put_goods(map() | nil, Ecto.UUID.t()) :: map() | nil
+  def put_goods(%{"character" => %{} = sheet} = world, session_id),
+    do: %{
+      world
+      | "character" => Map.merge(sheet, sheet(Ledger.load(session_id), player(session_id)))
+    }
+
+  def put_goods(world, _session_id), do: world
+
+  @doc """
+  The stock of the people `slugs` of the session, by slug, from the ledger
+  (with prices). A slug with no character is left out.
+  """
+  @spec stock(Ecto.UUID.t(), [String.t()]) :: %{String.t() => [map()]}
+  def stock(session_id, slugs) do
+    rows = Ledger.load(session_id)
+
+    from(c in GameCharacter,
+      where: c.game_session_id == ^session_id and c.slug in ^slugs,
+      select: {c.slug, c.id}
+    )
+    |> Repo.all()
+    |> Map.new(fn {slug, id} -> {slug, priced(rows, id)} end)
+  end
+
+  @doc "The ledger id of the person `slug` of the session when it has goods for sale, else nil."
+  @spec seller(Ecto.UUID.t(), String.t()) :: Ecto.UUID.t() | nil
+  def seller(session_id, slug) do
+    id =
+      Repo.one(
+        from c in GameCharacter,
+          where: c.game_session_id == ^session_id and c.slug == ^slug,
+          select: c.id
+      )
+
+    if id && Facts.wares(Ledger.load(session_id), id) != [], do: id
+  end
+
+  @doc "The ledger id of the session's player character: its row id, or nil."
+  @spec player(Ecto.UUID.t()) :: Ecto.UUID.t() | nil
+  def player(session_id) do
+    Repo.one(
+      from c in GameCharacter,
+        where: c.game_session_id == ^session_id and c.controller in ~w(player bot),
+        order_by: [asc: c.slug],
+        limit: 1,
+        select: c.id
+    )
+  end
+
+  @doc "The goods of every person of the session's ledger, by character id, as a sheet holds them."
+  @spec goods(Ecto.UUID.t()) :: %{String.t() => map()}
+  def goods(session_id) do
+    rows = Ledger.load(session_id)
+    Map.new(Facts.people(rows), &{&1, sheet(rows, &1)})
+  end
+
+  # The goods of `who` as a character sheet holds them: "inventory", each
+  # stack with its id, name, quantity and copper value, and "coins".
+  defp sheet(rows, who) do
+    %{
+      "inventory" => Enum.map(Facts.inventory(rows, who), &sheet_item(rows, &1)),
+      "coins" => Coins.add_coins(%{}, Facts.purse(rows, who))
+    }
+  end
+
+  # The stock of `seller` as a sheet holds it, with "price_copper" when it has one.
+  defp priced(rows, seller) do
+    for item <- sheet(rows, seller)["inventory"] do
+      if price = Facts.price(rows, seller, item["id"]),
+        do: Map.put(item, "price_copper", price),
+        else: item
+    end
+  end
+
+  defp sheet_item(rows, %{id: id, name: name, quantity: quantity}) do
+    item = %{"id" => id, "name" => name, "quantity" => quantity}
+    if value = Facts.value(rows, id), do: Map.put(item, "copper_value", value), else: item
+  end
+end

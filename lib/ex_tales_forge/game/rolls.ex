@@ -246,6 +246,7 @@ defmodule TalesForge.Game.Rolls do
   alias TalesForge.Game.Apply
   alias TalesForge.Game.Checks.SelfCheck.Step, as: TurnSelfCheck
   alias TalesForge.Game.Combat, as: TurnCombat
+  alias TalesForge.Game.Ledger
   alias TalesForge.Game.Resolution
   alias TalesForge.Game.Rules.Actions
   alias TalesForge.Game.Rules.Combat
@@ -255,6 +256,7 @@ defmodule TalesForge.Game.Rolls do
   alias TalesForge.Game.Rules.TurnRules
   alias TalesForge.Game.Turn.State
   alias TalesForge.World, as: WorldAgents
+  alias TalesForge.World.Coins
 
   @doc "Writes `outcome`."
   @spec apply(State.t()) :: State.t()
@@ -536,6 +538,21 @@ defmodule TalesForge.Game.Rolls do
       else: []
   end
 
+  # A price paid is a spend on the fact ledger (#920); the sheet reads the purse back.
+  defp pay(before, world, session_id) do
+    case Coins.coin_total_copper(get_in(before, ["character", "coins"]) || %{}) -
+           Coins.coin_total_copper(get_in(world, ["character", "coins"]) || %{}) do
+      paid when paid > 0 ->
+        _paid =
+          Ledger.run(session_id, {:spend, Ledger.Cast.player(session_id), paid, nil, "a price"})
+
+        Ledger.Cast.put_goods(world, session_id)
+
+      _none ->
+        world
+    end
+  end
+
   defp prices(_turn, [], board), do: {[], board}
 
   defp prices(turn, agents, board) do
@@ -550,7 +567,7 @@ defmodule TalesForge.Game.Rolls do
       if lines != [],
         do: Logger.info("world prices session=#{turn.session.id} lines=#{inspect(lines)}")
 
-      {lines, %{board | world: world}}
+      {lines, %{board | world: pay(board.world, world, turn.session.id)}}
     end)
   end
 end

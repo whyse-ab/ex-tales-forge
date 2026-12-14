@@ -61,7 +61,7 @@ defmodule TalesForge.Characters.Roster do
   def notice_profiles(session_id, present_npc_ids) do
     session_id
     |> present(present_npc_ids)
-    |> Enum.map(fn {inst, score} -> prompt_npc_context(inst, score) end)
+    |> Enum.map(fn {inst, score} -> prompt_npc_context(inst, score, []) end)
   end
 
   # The present NPCs, each with its score toward the player character. The
@@ -141,10 +141,11 @@ defmodule TalesForge.Characters.Roster do
   GameCharacters whose inventory is their stock, every item with a
   `price_copper`, and whose coins are their purse. A definition's `"buys"`,
   `"lends"` and `"serves"` say how the trader trades
-  (`TalesForge.Game.Trade.Trade`). An id that is not an NPC of the session is
+  (the old trade code). An id that is not an NPC of the session is
   left out. The trader's `runtime["catalogue"]` is what its pack lists for
   sale (`definition_stock/1`): an item listed there and missing from the
-  inventory is sold out.
+  inventory is sold out. Only the old trade code in `game/trade/` reads it;
+  #921 deletes both. The live game reads stock from the fact ledger (#920).
   """
   @spec traders(Ecto.UUID.t(), [String.t()]) :: %{String.t() => GameCharacter.t()}
   def traders(session_id, npc_ids) when is_list(npc_ids) do
@@ -165,26 +166,12 @@ defmodule TalesForge.Characters.Roster do
       inventory:
         inst.runtime_state
         |> Map.get("stock", definition_stock(inst))
-        |> TalesForge.Game.Trade.Inventory.normalize_stock(),
+        |> TalesForge.Items.Goods.normalize_stock(),
       runtime:
         definition
         |> Map.take(["buys", "lends", "serves"])
         |> Map.put("catalogue", definition_stock(inst))
     }
-  end
-
-  @doc """
-  Saves the inventory and the coins of each trader (`traders/2`) as its
-  NPC's stock and coins (the `inventory` and `coins` of its row).
-  """
-  @spec put_inventories(Ecto.UUID.t(), [GameCharacter.t()]) :: :ok
-  def put_inventories(session_id, traders) when is_list(traders) do
-    Enum.each(traders, fn %GameCharacter{slug: npc_id} = trader ->
-      case People.get(session_id, npc_id) do
-        %Person{} = inst -> People.put_goods!(inst, trader)
-        nil -> :ok
-      end
-    end)
   end
 
   @doc """
@@ -223,7 +210,8 @@ defmodule TalesForge.Characters.Roster do
   `first_meeting: true` (flag NPC_FIRST_MEETING), each NPC gets `"meeting"`
   (`TalesForge.Characters.Cast.FirstMeeting`) and the GM gets the first-meeting rule;
   then `:dialogue_memory` (`world_state["npc_memory"]`) and `:character`
-  (the character's name) are read.
+  (the character's name) are read. `:stock` is each NPC's stock on the
+  fact ledger, by slug (#920).
   """
   @spec format_gm_sections(Ecto.UUID.t(), [String.t()], keyword()) :: String.t()
   def format_gm_sections(session_id, present_npc_ids, opts \\ []) do
@@ -233,7 +221,7 @@ defmodule TalesForge.Characters.Roster do
 
     contexts =
       Enum.map(present, fn {inst, score} ->
-        context = prompt_npc_context(inst, score)
+        context = prompt_npc_context(inst, score, Map.get(opts[:stock] || %{}, inst.npc_id, []))
 
         if opts[:first_meeting],
           do: Map.put(context, "meeting", to_string(meeting[inst.npc_id])),
@@ -277,7 +265,8 @@ defmodule TalesForge.Characters.Roster do
     Memory.Rows.add!(row, entry, about)
   end
 
-  defp prompt_npc_context(%Person{} = inst, score) do
+  # `stock` is the NPC's stock on the fact ledger (#920).
+  defp prompt_npc_context(%Person{} = inst, score, stock) do
     definition = inst.personality
     runtime = inst.runtime_state
     concern = runtime["current_concern"] || %{}
@@ -292,7 +281,7 @@ defmodule TalesForge.Characters.Roster do
       "personality_traits" => motivations["personality_traits"],
       "mood" => runtime["mood"],
       "relationship" => score,
-      "stock" => visible_stock(runtime["stock"] || definition["stock"]),
+      "stock" => visible_stock(stock),
       "concern_focus" => concern["focus"]
     }
     |> put_hooks(definition["hooks"])
@@ -312,6 +301,6 @@ defmodule TalesForge.Characters.Roster do
   defp definition_stock(%Person{} = inst) do
     inst.personality
     |> Map.get("stock", [])
-    |> TalesForge.Game.Trade.Inventory.normalize_stock()
+    |> TalesForge.Items.Goods.normalize_stock()
   end
 end

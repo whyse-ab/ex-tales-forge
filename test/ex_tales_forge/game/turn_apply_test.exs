@@ -16,6 +16,7 @@ defmodule TalesForge.Game.TurnApplyTest do
 
   alias TalesForge.Characters.Schemas.GameCharacter
   alias TalesForge.Game.Effects
+  alias TalesForge.Game.Ledger
   alias TalesForge.Game.Gm
   alias TalesForge.Game.Rolls
   alias TalesForge.Game.Notice
@@ -50,7 +51,6 @@ defmodule TalesForge.Game.TurnApplyTest do
       stream: fn _id, _chunk -> :ok end,
       store: fn %Persist{world: world, ctx: ctx} ->
         send(me, {:stored, world, ctx.handler})
-        send(me, {:traders, Map.get(ctx, :traders, [])})
         {:ok, %{}}
       end
     }
@@ -72,13 +72,17 @@ defmodule TalesForge.Game.TurnApplyTest do
     {world, handler}
   end
 
+  # The purse on the fact ledger (#920).
   defp purse(session_id, slug) do
-    Repo.one!(
-      from(c in GameCharacter,
-        where: c.game_session_id == ^session_id and c.slug == ^slug,
-        select: c.coins
+    id =
+      Repo.one!(
+        from(c in GameCharacter,
+          where: c.game_session_id == ^session_id and c.slug == ^slug,
+          select: c.id
+        )
       )
-    )
+
+    TalesForge.World.Coins.add_coins(%{}, Ledger.purse(Ledger.load(session_id), id))
   end
 
   defp copper(coins),
@@ -118,10 +122,8 @@ defmodule TalesForge.Game.TurnApplyTest do
       marta = purse(s.id, "marta_kellen")
 
       {world, handler} = play(s, @pay_sleep, @spend, @on)
-      assert_received {:traders, traders}
 
       assert world["character"]["coins"] == s.world_state["character"]["coins"]
-      assert traders == []
       assert purse(s.id, "marta_kellen") == marta
       assert handler.notes =~ "no paid bed"
       assert world["world_tick"] == tick + 4
@@ -134,14 +136,11 @@ defmodule TalesForge.Game.TurnApplyTest do
       cobb = purse(s.id, "cobb")
 
       {world, _handler} = play(s, @pay_sleep, @spend, @on)
-      assert_received {:traders, traders}
 
       assert copper(world["character"]["coins"]) ==
                copper(s.world_state["character"]["coins"]) - @room_copper
 
-      brenna_after = Enum.find(traders, &(&1.slug == "innkeep"))
-      assert copper(brenna_after.coins) == copper(brenna) + @room_copper
-      refute Enum.any?(traders, &(&1.slug == "cobb"))
+      assert copper(purse(s.id, "innkeep")) == copper(brenna) + @room_copper
       assert purse(s.id, "cobb") == cobb
       assert world["world_tick"] == tick + Clock.ticks_to_morning(tick)
     end
@@ -257,16 +256,6 @@ defmodule TalesForge.Game.TurnApplyTest do
       assert "marta_kellen" in world["present_npcs"]
     end
 
-    test "turn 5: 'I buy an ale' read as a purchase costs 2c" do
-      s = session("crossroads_ledger", "weary_pilgrim", ["marta_kellen"])
-      buy = %SingleAction{action_type: :buy, target: nil, parameters: %{}}
-
-      {world, _handler} = play(s, "I buy an ale.", buy, @on)
-
-      assert copper(world["character"]["coins"]) ==
-               copper(s.world_state["character"]["coins"]) - 2
-    end
-
     # #470 retest (session 8a9dbde9): Marta has no meal in stock, so
     # nothing moves and the GM is told.
     test "turn 6: 'I order a meal' from Marta, who sells none: nothing moves" do
@@ -341,18 +330,6 @@ defmodule TalesForge.Game.TurnApplyTest do
       {world, _handler} = play(s, "I walk out to Crossroads Square", move, @on)
 
       assert world["location_id"] == "crossroads_square"
-    end
-
-    test "turn 3 / turn 4: 'I buy an ale' (Jev: target ale_mug) costs the stock price 2c, and the GM gets it" do
-      s = session("crossroads_ledger", "weary_pilgrim", ["marta_kellen"])
-      buy = %SingleAction{action_type: :buy, target: "ale_mug", parameters: %{}}
-
-      {world, _handler} = play(s, "I buy an ale", buy, @on)
-
-      assert copper(world["character"]["coins"]) ==
-               copper(s.world_state["character"]["coins"]) - 2
-
-      assert gm_prompt() =~ "Coins: -2 copper"
     end
 
     test "141e1b85 turn 4: 'I buy a meal' (Jev: no target) with no meal for sale moves nothing" do

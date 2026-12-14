@@ -1,0 +1,33 @@
+defmodule TalesForgeWeb.PlayLive.Said do
+  @moduledoc """
+  What the fact ledger resolved for one line of the player (#920), shown in
+  the story of the play page: a slash command, or words that Jev reads as a
+  command (`TalesForge.Game.Sessions.submit_message/3`).
+  """
+
+  import Phoenix.Component, only: [update: 3]
+  import Phoenix.LiveView, only: [stream_insert: 3]
+
+  alias TalesForge.Game
+
+  @doc """
+  Shows the player's `text` and what the ledger resolved for it (`said`) in
+  the story: the engine's reply first, then the narration when there is one
+  (decision 0025, facts first). The sheet takes its goods from the ledger.
+  """
+  @spec show(Phoenix.LiveView.Socket.t(), String.t(), map()) :: Phoenix.LiveView.Socket.t()
+  def show(socket, text, %{outcome: {_status, reply}} = said) do
+    id = "ledger-#{System.unique_integer([:positive])}"
+
+    socket
+    |> stream_insert(:entries, %{id: id <> "-player", role: "player", text: text})
+    |> stream_insert(:entries, %{id: id <> "-engine", role: "engine", text: reply})
+    |> narrate(id, said[:prose])
+    |> update(:session, &Game.put_goods/1)
+  end
+
+  defp narrate(socket, id, prose) when is_binary(prose) and prose != "",
+    do: stream_insert(socket, :entries, %{id: id <> "-gm", role: "gm", text: prose})
+
+  defp narrate(socket, _id, _prose), do: socket
+end

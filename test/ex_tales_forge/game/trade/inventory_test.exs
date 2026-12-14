@@ -4,18 +4,16 @@ defmodule TalesForge.Game.Trade.InventoryTest do
   alias TalesForge.Characters.GameCharacter
   alias TalesForge.Characters.Roster
   alias TalesForge.Game.Actions.SingleAction
-  alias TalesForge.Game.Schemas.Turn
   alias TalesForge.Game.Sessions
   alias TalesForge.Game.Trade.Inventory
-  alias TalesForge.World.Prices
-  alias TalesForge.Repo
+  alias TalesForge.World.Coins
   alias TalesForge.World.Crossroads
 
   describe "coin and item primitives" do
     test "coin math" do
-      assert Prices.coin_total_copper(%{"gold" => 1, "silver" => 1, "copper" => 1}) == 511
-      assert Prices.deduct_coins(%{"copper" => 10}, 3) == %{"copper" => 7}
-      assert Prices.coin_total_copper(Prices.add_coins(%{"copper" => 10}, 5)) == 15
+      assert Coins.coin_total_copper(%{"gold" => 1, "silver" => 1, "copper" => 1}) == 511
+      assert Coins.deduct_coins(%{"copper" => 10}, 3) == %{"copper" => 7}
+      assert Coins.coin_total_copper(Coins.add_coins(%{"copper" => 10}, 5)) == 15
     end
 
     test "stackable items merge on add and remove" do
@@ -106,15 +104,15 @@ defmodule TalesForge.Game.Trade.InventoryTest do
       world = session.world_state
       action = spend("marta_kellen", 2)
       traders = Roster.traders(session.id, Inventory.trader_ids(action, ["marta_kellen"]))
-      before = Prices.coin_total_copper(get_in(world, ["character", "coins"]))
-      purse = Prices.coin_total_copper(traders["marta_kellen"].coins)
+      before = Coins.coin_total_copper(get_in(world, ["character", "coins"]))
+      purse = Coins.coin_total_copper(traders["marta_kellen"].coins)
 
       assert {:ok, updated, %{applied: ["spent 2c, paid to " <> _]}, [payee]} =
                Inventory.apply_transaction(world, traders, action)
 
-      assert Prices.coin_total_copper(get_in(updated, ["character", "coins"])) == before - 2
+      assert Coins.coin_total_copper(get_in(updated, ["character", "coins"])) == before - 2
       assert %GameCharacter{slug: "marta_kellen"} = payee
-      assert Prices.coin_total_copper(payee.coins) == purse + 2
+      assert Coins.coin_total_copper(payee.coins) == purse + 2
       assert length(get_in(updated, ["character", "inventory"])) == 2
     end
 
@@ -124,15 +122,15 @@ defmodule TalesForge.Game.Trade.InventoryTest do
       action = spend("prospector", 5)
       traders = Roster.traders(session.id, Inventory.trader_ids(action, ["prospector"]))
 
-      purse = Prices.coin_total_copper(traders["prospector"].coins)
+      purse = Coins.coin_total_copper(traders["prospector"].coins)
 
       assert {:ok, updated, _, [%GameCharacter{slug: "prospector", coins: coins, inventory: []}]} =
                Inventory.apply_transaction(world, traders, action)
 
-      assert Prices.coin_total_copper(coins) == purse + 5
+      assert Coins.coin_total_copper(coins) == purse + 5
 
-      assert Prices.coin_total_copper(get_in(updated, ["character", "coins"])) ==
-               Prices.coin_total_copper(get_in(world, ["character", "coins"])) - 5
+      assert Coins.coin_total_copper(get_in(updated, ["character", "coins"])) ==
+               Coins.coin_total_copper(get_in(world, ["character", "coins"])) - 5
     end
 
     test "spend with no one to pay is refused" do
@@ -217,7 +215,7 @@ defmodule TalesForge.Game.Trade.InventoryTest do
         }
       }
 
-      before = Prices.coin_total_copper(get_in(world, ["character", "coins"]))
+      before = Coins.coin_total_copper(get_in(world, ["character", "coins"]))
 
       traders =
         Roster.traders(session.id, Inventory.trader_ids(action, world["present_npcs"] || []))
@@ -227,7 +225,7 @@ defmodule TalesForge.Game.Trade.InventoryTest do
 
       assert Enum.any?(applied, &String.contains?(&1, "bought"))
 
-      after_total = Prices.coin_total_copper(get_in(updated, ["character", "coins"]))
+      after_total = Coins.coin_total_copper(get_in(updated, ["character", "coins"]))
       assert after_total == before - 15
 
       inventory = get_in(updated, ["character", "inventory"]) |> Inventory.normalize_items()
@@ -254,7 +252,7 @@ defmodule TalesForge.Game.Trade.InventoryTest do
         }
       }
 
-      before = Prices.coin_total_copper(get_in(world, ["character", "coins"]))
+      before = Coins.coin_total_copper(get_in(world, ["character", "coins"]))
 
       traders =
         Roster.traders(session.id, Inventory.trader_ids(action, world["present_npcs"] || []))
@@ -264,7 +262,7 @@ defmodule TalesForge.Game.Trade.InventoryTest do
 
       assert Enum.any?(applied, &String.contains?(&1, "bought"))
 
-      after_total = Prices.coin_total_copper(get_in(updated, ["character", "coins"]))
+      after_total = Coins.coin_total_copper(get_in(updated, ["character", "coins"]))
       assert after_total == before - 2
 
       inventory = get_in(updated, ["character", "inventory"]) |> Inventory.normalize_items()
@@ -295,13 +293,13 @@ defmodule TalesForge.Game.Trade.InventoryTest do
 
       assert Inventory.seller(action, traders) == "innkeep"
       assert Inventory.seller(%{action | target: "innkeep"}, traders) == "innkeep"
-      before = Prices.coin_total_copper(get_in(world, ["character", "coins"]))
+      before = Coins.coin_total_copper(get_in(world, ["character", "coins"]))
       stew = Inventory.item_quantity(traders["innkeep"].inventory, "stew_bowl")
 
       assert {:ok, updated, %{applied: ["bought 1x stew_bowl for 5c"]}, [trader]} =
                Inventory.apply_transaction(world, traders, action)
 
-      assert Prices.coin_total_copper(get_in(updated, ["character", "coins"])) == before - 5
+      assert Coins.coin_total_copper(get_in(updated, ["character", "coins"])) == before - 5
       assert %GameCharacter{slug: "innkeep"} = trader
       assert Inventory.item_quantity(trader.inventory, "stew_bowl") == stew - 1
     end
@@ -361,7 +359,7 @@ defmodule TalesForge.Game.Trade.InventoryTest do
       assert smith.slug == "smith"
       assert Inventory.item_quantity(smith.inventory, "rope") == 1
       assert Inventory.item_quantity(smith.inventory, "lantern") == 1
-      assert Prices.coin_total_copper(updated["character"]["coins"]) == 43
+      assert Coins.coin_total_copper(updated["character"]["coins"]) == 43
 
       assert %{"id" => "rope", "copper_value" => 7, "quantity" => 1} =
                Enum.find(updated["character"]["inventory"], &(&1["id"] == "rope"))
@@ -422,8 +420,8 @@ defmodule TalesForge.Game.Trade.InventoryTest do
       assert {:ok, updated, %{applied: ["sold 1x wooden_shield for 40c"]}, [smith]} =
                Inventory.apply_transaction(world, traders, action)
 
-      assert Prices.coin_total_copper(updated["character"]["coins"]) == 90
-      assert Prices.coin_total_copper(smith.coins) == 10
+      assert Coins.coin_total_copper(updated["character"]["coins"]) == 90
+      assert Coins.coin_total_copper(smith.coins) == 10
       assert Inventory.item_quantity(smith.inventory, "wooden_shield") == 1
     end
 
@@ -441,52 +439,6 @@ defmodule TalesForge.Game.Trade.InventoryTest do
 
       assert Map.drop(updated["character"], ~w(inventory coins)) ==
                Map.drop(world["character"], ~w(inventory coins))
-    end
-  end
-
-  describe "NPC traders" do
-    test "an NPC's stock is its inventory, and put_inventories/2 saves it" do
-      {:ok, session} =
-        Sessions.create_session(%{name: "Tin Valley Trader", adventure_id: "tin_valley"})
-
-      assert %{"innkeep" => %GameCharacter{slug: "innkeep"} = innkeep} =
-               Roster.traders(session.id, ["innkeep", "nobody"])
-
-      assert Enum.all?(innkeep.inventory, &is_integer(&1["price_copper"]))
-      ale = Enum.find(innkeep.inventory, &(&1["id"] == "ale_mug"))
-
-      sold = %{innkeep | inventory: Inventory.remove_item(innkeep.inventory, "ale_mug", 3)}
-      assert :ok = Roster.put_inventories(session.id, [sold])
-
-      assert %{"innkeep" => reloaded} = Roster.traders(session.id, ["innkeep"])
-      assert reloaded.inventory == sold.inventory
-
-      assert Inventory.item_quantity(reloaded.inventory, "ale_mug") ==
-               ale["quantity"] - 3
-    end
-  end
-
-  describe "turn integration" do
-    test "submit drop action updates ground items in persisted world state" do
-      {:ok, session} = Sessions.create_session(%{name: "Inventory Drop"})
-
-      assert {:ok, %{status: :processing}} =
-               Sessions.submit_message(session.id, "drop my hunting knife")
-
-      session = Sessions.get_session!(session.id)
-
-      inventory =
-        get_in(session.world_state, ["character", "inventory"]) |> Inventory.normalize_items()
-
-      ground =
-        get_in(session.world_state, ["locations", "weary_pilgrim", "ground_items"])
-        |> Inventory.normalize_items()
-
-      assert Inventory.item_quantity(inventory, "hunting_knife") == 0
-      assert Inventory.item_quantity(ground, "hunting_knife") == 1
-
-      [turn] = Turn |> Repo.all() |> Enum.filter(&(&1.game_session_id == session.id))
-      assert turn.player_action == "drop my hunting knife"
     end
   end
 

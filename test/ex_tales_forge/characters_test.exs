@@ -100,30 +100,27 @@ defmodule TalesForge.CharactersTest do
       cast = Store.cast(s.id)
       events = [%{"kind" => "player.travel", "payload" => %{"from" => "inn", "to" => "square"}}]
 
-      [trader | _] =
-        s.id |> Roster.traders(Enum.map(Characters.list(s.id), & &1.npc_id)) |> Map.values()
-
+      # Goods are on the fact ledger (#920), so the turn writes no traders.
       old =
         Ecto.Multi.new()
         |> Initiative.persist_tick_multi(s.id, sim)
         |> Store.write_multi(cast)
-        |> Ecto.Multi.run(:traders, fn _, _ -> {:ok, Roster.put_inventories(s.id, [trader])} end)
         |> Store.end_scene_multi(Memory.Log.scene_end(events))
 
-      turn = %{session_id: s.id, sim: sim, events: events, cast: cast, traders: [trader]}
+      turn = %{session_id: s.id, sim: sim, events: events, cast: cast}
       new = Characters.persist_turn(Ecto.Multi.new(), turn)
 
       assert ops(new) == ops(old)
       assert ops(new) |> Enum.map(&elem(&1, 0)) |> Enum.member?(:scene_characters)
 
-      assert {:ok, %{characters: _, traders: :ok}} =
+      assert {:ok, %{characters: _}} =
                Ecto.Multi.new()
                |> Ecto.Multi.put(:session, s)
                |> Ecto.Multi.append(new)
                |> Repo.transaction()
     end
 
-    test "without cast or traders, reads the cast and adds no traders step" do
+    test "without cast, reads the cast" do
       s = session("Persist plain")
       turn = %{session_id: s.id, sim: %{}, events: []}
 

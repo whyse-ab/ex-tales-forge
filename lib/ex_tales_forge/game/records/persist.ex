@@ -18,8 +18,7 @@ defmodule TalesForge.Game.Records.Persist do
   it, the turn number, the raw action and `ctx` (`:handler`,
   `:mechanical`, `:gm_result`, `:events`, `:sim`, `:founder`,
   `:intention`, the acting character's `TalesForge.Game.Intention`, `:gm_prompt`,
-  the messages the GM got (`[]` when none), `:traders`,
-  the NPCs a buy or a sale changed, and `:cast`, the session's GM
+  the messages the GM got (`[]` when none), and `:cast`, the session's GM
   characters after the turn,
   `TalesForge.Characters.Cast`; without it the store loads the cast). The cast
   goes to the `characters` rows, and the rows that live for a scene go
@@ -198,12 +197,10 @@ defmodule TalesForge.Game.Records.Persist do
     end)
   end
 
-  # What the character steps of the turn need. `:traders` are the NPCs a buy
-  # or a sale changed (`TalesForge.Game.Resolution`): their stock and coins
-  # go in the transaction that saves the character's, so the item and the
-  # coins change hands together or not at all.
+  # What the character steps of the turn need. Goods and coin are not here:
+  # they move only on the fact ledger (#920).
   defp character_steps(session, ctx),
-    do: ctx |> Map.take([:sim, :events, :traders, :cast]) |> Map.put(:session_id, session.id)
+    do: ctx |> Map.take([:sim, :events, :cast]) |> Map.put(:session_id, session.id)
 
   defp turn_changeset(%__MODULE__{session: session, ctx: ctx} = store) do
     TurnRow.changeset(%TurnRow{}, %{

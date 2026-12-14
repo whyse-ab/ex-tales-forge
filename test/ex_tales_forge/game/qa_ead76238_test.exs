@@ -90,16 +90,6 @@ defmodule TalesForge.Game.QaEad76238Test do
     assert t.outcome.board.world["location_id"] == "weary_pilgrim"
   end
 
-  test "turn 5: an ordered ale is paid and drunk, and no mug stays in the inventory",
-       %{session: session} do
-    t = play(session, 5)
-    character = t.outcome.board.world["character"]
-    ids = character |> Map.get("inventory", []) |> Enum.map(& &1["id"])
-
-    refute "ale_mug" in ids
-    assert t.outcome.board.outcome["coins"]["delta_copper"] == -2
-  end
-
   test "turn 11: the false kill claim gets a correction" do
     [claim] = PremiseCheck.claims(fixture(11)["player_action"])
     assert claim.kind == :kill

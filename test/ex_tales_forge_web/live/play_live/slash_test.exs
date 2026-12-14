@@ -1,5 +1,5 @@
 defmodule TalesForgeWeb.PlayLive.SlashTest do
-  # Spike #916: slash command autocomplete in the play input, on the fact ledger of #914.
+  # Slash command autocomplete in the play input (#916), on the live fact ledger (#920).
   use TalesForgeWeb.ConnCase, async: false
 
   import Phoenix.LiveViewTest
@@ -16,6 +16,7 @@ defmodule TalesForgeWeb.PlayLive.SlashTest do
     {me, _marked, _list} = Characters.bookmarks(session.id)
     assert is_binary(me)
 
+    TalesForge.DataCase.clear_ledger!(session.id)
     Instance.ledger(session.id, {:seed, world(me)})
     on_exit(fn -> stop(session.id) end)
 
@@ -132,6 +133,7 @@ defmodule TalesForgeWeb.PlayLive.SlashTest do
     view |> form("#action-form", %{message: "/buy stew from brenna"}) |> render_submit()
 
     assert has_element?(view, "[id$='-engine']", "You buy the stew from Brenna for 5 copper.")
+    assert has_element?(view, "[id$='-gm']", "The stub narrates.")
     assert_push_event(view, "slash_fill", %{text: ""})
 
     rows = Instance.ledger(id, :ledger)

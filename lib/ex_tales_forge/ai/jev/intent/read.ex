@@ -50,8 +50,8 @@ defmodule TalesForge.AI.Jev.Intent.Read do
     @moduledoc """
     What `TalesForge.AI.Jev.Intent.Read.decode/3` read from a Jev reply, built
     once and passed to each step that makes the extraction: the action and
-    its target (and a sale's item; for a buy that only asks, `ask`, and for
-    a kind of goods its item ids as `options`), the skill, the later action, the manner and split, the
+    its target (and a sale's item; for a buy that only asks, `ask`), the
+    skill, the later action, the manner and split, the
     player's words, the turn context, the confidence and the candidates
     by label.
     """
@@ -73,7 +73,6 @@ defmodule TalesForge.AI.Jev.Intent.Read do
       :confidence,
       :raw_confidence,
       ask: false,
-      options: [],
       candidates: %{}
     ]
 
@@ -93,7 +92,6 @@ defmodule TalesForge.AI.Jev.Intent.Read do
             confidence: float() | nil,
             raw_confidence: float() | nil,
             ask: boolean(),
-            options: [String.t()],
             candidates: %{atom() => map()}
           }
   end
@@ -105,9 +103,7 @@ defmodule TalesForge.AI.Jev.Intent.Read do
   alias TalesForge.Game.Checks.SelfCheck
   alias TalesForge.Game.Intent.Calibration
   alias TalesForge.Game.Rules.Rest
-  alias TalesForge.Game.Trade.Inventory
-  alias TalesForge.Game.Trade.NamedPrice
-  alias TalesForge.Game.Trade.Offer
+  alias TalesForge.Items.Goods
   alias TalesForge.World
   alias TalesForge.World.Clock
 
@@ -270,7 +266,7 @@ defmodule TalesForge.AI.Jev.Intent.Read do
     combat: [:npc],
     spend: [:npc],
     train: [:npc],
-    buy: [:item, :goods, :npc],
+    buy: [:item, :npc],
     sell: [:item, :npc],
     trade: [:item, :npc],
     pickup: [:item],
@@ -294,7 +290,7 @@ defmodule TalesForge.AI.Jev.Intent.Read do
           optional(:name) => String.t(),
           optional(:items) => [String.t()],
           label: atom(),
-          kind: :place | :npc | :npc_elsewhere | :fixture | :item | :goods | :spot,
+          kind: :place | :npc | :npc_elsewhere | :fixture | :item | :spot,
           id: String.t(),
           text: String.t()
         }
@@ -308,8 +304,6 @@ defmodule TalesForge.AI.Jev.Intent.Read do
           later: atom() | nil,
           later_target: String.t() | nil,
           then: [atom()],
-          offer_answer: :accept | :decline | :other_offer | :other | nil,
-          offer_pick: non_neg_integer() | nil,
           manner: atom() | nil,
           self_check: [SelfCheck.ask()] | nil,
           safety: atom(),
@@ -334,7 +328,6 @@ defmodule TalesForge.AI.Jev.Intent.Read do
        place_candidates(context) ++
        absent_npc_candidates(context) ++
        item_candidates(context) ++
-       goods_candidates(context) ++
        fixture_candidates(context) ++
        spot_candidates(context))
     |> Enum.uniq_by(&{&1.kind, &1.id})
@@ -419,24 +412,6 @@ defmodule TalesForge.AI.Jev.Intent.Read do
         ],
         item <- items,
         do: %{kind: :item, id: item["id"], text: "#{item_name(item)} (#{where})"}
-  end
-
-  # The kinds of goods for sale here with more than one item ("a meal: Bread
-  # and Cheese or Bowl of Stew"), for an ask or a buy that names no item.
-  defp goods_candidates(context) do
-    context
-    |> for_sale()
-    |> Offer.kinds()
-    |> Enum.map(fn {kind, items} ->
-      names = Enum.map_join(items, " or ", &item_name/1)
-
-      %{
-        kind: :goods,
-        id: "goods:" <> kind,
-        items: Enum.map(items, & &1["id"]),
-        text: "#{kind}: #{names} (for sale)"
-      }
-    end)
   end
 
   defp fixture_candidates(context) do
@@ -570,68 +545,6 @@ defmodule TalesForge.AI.Jev.Intent.Read do
     |> Map.put(:none, "No specific target, or none of these.")
   end
 
-  @offer_answers %{
-    accept: "The player accepts the offer: yes, a deal, takes it or pays for it.",
-    decline: "The player turns the offer down: no, not now, too dear.",
-    other_offer:
-      "The player answers something else offered in the last narration (work, a favour, another deal), not this open offer.",
-    other: "Neither: the player says or does something else."
-  }
-
-  # Literal labels for an unclear buy's options (no atoms from input).
-  @option_labels ~w(o0 o1 o2)a
-
-  @doc """
-  The questions about the session's open trade offer
-  (`TalesForge.Game.Trade.Offer.to_world/1`), asked only while one is open: does
-  the player accept, decline or neither, and for an unclear buy which of
-  its options (only those) the player picks. None with no offer open.
-
-      iex> TalesForge.AI.Jev.Intent.Read.offer_questions(nil)
-      []
-      iex> offer = %{"giver" => "innkeep", "giver_name" => "Brenna Holt", "price" => 2,
-      ...>   "item" => %{"id" => "ale_mug", "name" => "Ale", "quantity" => 1}}
-      iex> TalesForge.AI.Jev.Intent.Read.offer_questions(offer) |> Keyword.keys()
-      [:offer_answer]
-  """
-  @spec offer_questions(map() | nil) :: keyword()
-  def offer_questions(%{} = stored) do
-    offer = Offer.from_world(stored)
-    text = Offer.text(offer)
-
-    answer = [
-      offer_answer:
-        {"Open offer: #{text}. Does the player's message accept it, decline it, or neither?",
-         @offer_answers}
-    ]
-
-    case offer.options do
-      [] ->
-        answer
-
-      options ->
-        answer ++
-          [
-            offer_pick:
-              {"Which of the offered options does the player pick?", option_criteria(options)}
-          ]
-    end
-  end
-
-  def offer_questions(_stored), do: []
-
-  defp option_criteria(options) do
-    @option_labels
-    |> Enum.zip(options)
-    |> Map.new(fn {label, %{"item" => item, "price" => price}} ->
-      {label, "#{item_name(item)} (#{price}c)"}
-    end)
-    |> Map.put(:none, "None of these options.")
-  end
-
-  defp offer_answer(answer) when answer in [:accept, :decline, :other_offer, :other], do: answer
-  defp offer_answer(_answer), do: nil
-
   @doc """
   The deterministic `state` sent to Jev: the scene the player can see, the
   last exchanges (`context["exchanges"]` through `TalesForge.AI.Jev.Window`)
@@ -650,7 +563,6 @@ defmodule TalesForge.AI.Jev.Intent.Read do
       "player_text" => text |> to_string() |> String.trim() |> String.slice(0, @action_chars)
     }
     |> put_exchanges(Window.window(context["exchanges"]))
-    |> put_open_offer(context["open_offer"])
   end
 
   @doc """
@@ -671,14 +583,6 @@ defmodule TalesForge.AI.Jev.Intent.Read do
     end
   end
 
-  # The open offer, with its options, while one is open (only then: the
-  # state of every other read is unchanged), so Jev reads the reply against
-  # it: accept, decline or neither, and which option.
-  defp put_open_offer(state, %{} = stored),
-    do: Map.put(state, "open_offer", stored |> Offer.from_world() |> Offer.text())
-
-  defp put_open_offer(state, _stored), do: state
-
   defp present_lines(context) do
     context
     |> list("present_npcs")
@@ -696,7 +600,7 @@ defmodule TalesForge.AI.Jev.Intent.Read do
   end
 
   # The items under `key` in the context ("player_inventory", "ground_items").
-  defp items(context, key), do: Inventory.normalize_items(Map.get(context, key, []))
+  defp items(context, key), do: Goods.normalize_items(Map.get(context, key, []))
 
   defp item_name(item), do: item["name"] || item["id"]
 
@@ -707,7 +611,7 @@ defmodule TalesForge.AI.Jev.Intent.Read do
   defp for_sale(context) do
     context
     |> Map.get("npc_stock", %{})
-    |> Enum.flat_map(fn {_npc, list} -> Inventory.normalize_stock(list) end)
+    |> Enum.flat_map(fn {_npc, list} -> Goods.normalize_stock(list) end)
   end
 
   @doc """
@@ -759,20 +663,11 @@ defmodule TalesForge.AI.Jev.Intent.Read do
       target_ranking: target_ranking(reply, by_label)
     }
     |> Map.merge(spend(reply))
-    |> Map.merge(offer_reply(reply))
   end
 
   defp spend(reply) do
     usage = Map.get(reply, :usage, %{})
     %{usage: usage, cost: Map.get(usage, :cost, 0.0), model: Map.get(reply, :model)}
-  end
-
-  # The answer to the open offer's questions (`offer_questions/1`).
-  defp offer_reply(reply) do
-    %{
-      offer_answer: offer_answer(reply[:offer_answer]),
-      offer_pick: Enum.find_index(@option_labels, &(&1 == reply[:offer_pick]))
-    }
   end
 
   # The rest of the reply read against the candidates into the %Choice{}
@@ -795,7 +690,6 @@ defmodule TalesForge.AI.Jev.Intent.Read do
         raw_confidence: raw_confidence
     }
     |> sale(reply)
-    |> goods()
   end
 
   # The reply's answer to a target `question`: its probabilities by label and
@@ -819,17 +713,6 @@ defmodule TalesForge.AI.Jev.Intent.Read do
     do: Map.merge(reply, %{action: :buy, ask_price: true})
 
   defp asked(reply), do: reply
-
-  # A buy aimed at a kind of goods ("a meal") is unclear: its options are the
-  # kind's items, and it names no target (`TalesForge.Game.Trade.Offer`).
-  defp goods(%Choice{target: target, candidates: by_label} = c) do
-    case Enum.find_value(by_label, fn {_l, cand} ->
-           cand.kind == :goods and cand.id == target and cand
-         end) do
-      %{items: items} -> %{c | target: nil, options: items}
-      nil -> c
-    end
-  end
 
   # Post-processing (a fact about the game, fitted on nothing): "I pay for a
   # room and go to sleep" is the payment now and the sleep later
@@ -1130,13 +1013,8 @@ defmodule TalesForge.AI.Jev.Intent.Read do
     |> put_asked(c)
   end
 
-  # A buy that only asks, or one aimed at a kind of goods, names its item
-  # (the target) or its options and their seller, so the board needs none
-  # of the player's words to find them.
-  defp put_asked(params, %Choice{options: [first | _] = options, context: context}),
-    do:
-      Map.merge(params, %{"options" => options, "npc_id" => seller(context, first), "ask" => true})
-
+  # A buy that only asks names its item (the target) and its seller, so the
+  # board needs none of the player's words to find them.
   defp put_asked(params, %Choice{ask: true, target: target, context: context}) do
     case seller(context, target) do
       nil -> Map.put(params, "ask", true)
@@ -1172,23 +1050,17 @@ defmodule TalesForge.AI.Jev.Intent.Read do
        do: Map.put(params, "ticks", Clock.parse_duration(text))
 
   defp put_numbers(params, %Choice{action: :spend, text: text}),
-    do: Map.put(params, "amount_copper", Inventory.parse_copper_hint(text))
+    do: Map.put(params, "amount_copper", Goods.parse_copper_hint(text))
 
-  defp put_numbers(params, %Choice{action: :buy, context: context, target: target} = c) do
+  defp put_numbers(params, %Choice{action: :buy, context: context, target: target}) do
     case price_for(context, target) do
       nil -> params
       price -> Map.put(params, "price_copper", price)
     end
-    |> Map.merge(NamedPrice.params(c.text))
   end
 
   defp put_numbers(params, %Choice{action: :sell, context: context} = c),
-    do:
-      Map.merge(
-        params,
-        Inventory.sale(c.item, c.text, context["player_inventory"])
-        |> Map.merge(NamedPrice.params(c.text))
-      )
+    do: Map.merge(params, Goods.sale(c.item, c.text, context["player_inventory"]))
 
   defp put_numbers(params, %Choice{}), do: params
 
@@ -1196,7 +1068,7 @@ defmodule TalesForge.AI.Jev.Intent.Read do
   # of ale"). Aimed at anything but a person, the buyer is the present person
   # Jev ranks highest, or nobody, and the item is the target when it is
   # carried; else put_numbers/2 takes the item the words name
-  # (Inventory.sale/3). Playtest v319 on 2026-10-18 (drift session
+  # (Goods.sale/3). Playtest v319 on 2026-10-18 (drift session
   # 464229eb): a sale aimed at the person had no item, and a sale aimed at
   # the item was sold to the item itself, for nothing.
   defp sale(%Choice{action: :sell, target: target, candidates: by_label} = c, reply) do
@@ -1228,7 +1100,7 @@ defmodule TalesForge.AI.Jev.Intent.Read do
     |> Map.get("npc_stock", %{})
     |> Enum.sort()
     |> Enum.find_value(fn {npc_id, list} ->
-      if Enum.any?(Inventory.normalize_stock(list), &(&1["id"] == item_id)), do: npc_id
+      if Enum.any?(Goods.normalize_stock(list), &(&1["id"] == item_id)), do: npc_id
     end)
   end
 

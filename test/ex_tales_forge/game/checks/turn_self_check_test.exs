@@ -27,7 +27,6 @@ defmodule TalesForge.Game.Checks.TurnSelfCheckTest do
   @h_qa13 "What did I order earlier and what does my pack contain?"
   @h_qa16 "I check: how many coins do I have exactly, and did I just sell anything?"
   @h_qa19 "How much money do I have left?"
-  @h_qa21 "I buy an ale and count my coins"
   @h_qa23 "Hur mycket pengar har jag?"
 
   @context %{
@@ -251,18 +250,6 @@ defmodule TalesForge.Game.Checks.TurnSelfCheckTest do
       refute prompt =~ "Narrator, not an NPC"
       refute prompt =~ ~s("handler": "narrate")
       assert ticks > 0
-    end
-
-    test "h-qa21: the purchase plays, and the coins are the ones after it",
-         %{session: session} do
-      before = fact(session.world_state, :coins)
-      buy = action("buy", %{"item_id" => "ale_mug"}, "innkeep")
-      {prompt, _ticks, world} = play(session, @h_qa21, buy, on())
-
-      assert prompt =~ "The server made this trade: bought 1x ale_mug for 2c."
-      assert fact(world, :coins) != before
-      assert prompt =~ "Coins: #{fact(world, :coins)}. State these facts as the narrator"
-      refute prompt =~ "Coins: #{before}. State"
     end
 
     test "flag off: no self-check line, and the turn plays as before", %{session: session} do

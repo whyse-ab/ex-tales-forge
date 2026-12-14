@@ -24,13 +24,4 @@ defmodule TalesForge.World.Scenes do
     |> limit(1)
     |> Repo.one()
   end
-
-  # A front's runtime state with `status` set, when `status` is a known one.
-  # It lives here to keep `fronts/play.ex` under its health cap.
-  @doc false
-  @spec front_status(map(), term()) :: map()
-  def front_status(state, status) when status in ["live", "dormant", "spent"],
-    do: Map.put(state, "status", status)
-
-  def front_status(state, _status), do: state
 end

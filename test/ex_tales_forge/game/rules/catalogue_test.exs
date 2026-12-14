@@ -13,13 +13,4 @@ defmodule TalesForge.Game.Rules.CatalogueTest do
     assert Catalogue.scale_ticks(4, %{time: 0.5}) == 2
     assert Catalogue.scale_ticks(1, %{time: 0.5}) == 1
   end
-
-  test "refuses_gift? needs low agreeableness and no relationship" do
-    assert Catalogue.refuses_gift?(%{
-             "personality_traits" => %{"agreeableness" => 2},
-             "relationship" => 0
-           })
-
-    refute Catalogue.refuses_gift?(%{"personality_traits" => %{"agreeableness" => 5}})
-  end
 end

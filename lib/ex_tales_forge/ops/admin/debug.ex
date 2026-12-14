@@ -118,31 +118,20 @@ defmodule TalesForge.Ops.Admin.Debug do
     }
   end
 
+  # The coins and the inventory are on the fact ledger (#920).
   defp characters(session_id) do
+    goods = TalesForge.Game.goods(session_id)
+
     GameCharacter
     |> where([c], c.game_session_id == ^session_id)
     |> order_by([c], asc: c.controller, asc: c.slug)
     |> Repo.all()
     |> Enum.map(fn c ->
-      %{
-        "slug" => c.slug,
-        "name" => c.name,
-        "controller" => c.controller,
-        "coins" => c.coins,
-        "inventory" => Enum.map(c.inventory, &item/1)
-      }
+      Map.merge(
+        %{"slug" => c.slug, "name" => c.name, "controller" => c.controller},
+        Map.get(goods, c.id, %{})
+      )
     end)
-  end
-
-  defp item(i) do
-    %{
-      "id" => i.id,
-      "name" => i.name,
-      "quantity" => i.quantity,
-      "copper_value" => i.copper_value,
-      "price_copper" => i.price_copper,
-      "equipped" => i.equipped
-    }
   end
 
   defp turns(session_id, limit) do

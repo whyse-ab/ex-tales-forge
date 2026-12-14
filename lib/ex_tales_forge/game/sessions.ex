@@ -36,6 +36,8 @@ defmodule TalesForge.Game.Sessions do
   alias TalesForge.Game.CoinLine
   alias TalesForge.Game.Context
   alias TalesForge.Game.Intent
+  alias TalesForge.Game.Ledger
+  alias TalesForge.Game.Ledger.Talk
   alias TalesForge.Game.Processor.Scene
   alias TalesForge.Game.Records
   alias TalesForge.Game.Records.Persist
@@ -59,15 +61,17 @@ defmodule TalesForge.Game.Sessions do
 
   @doc """
   The session with its player character in `world_state["character"]`, read
-  from the character's row (`TalesForge.Characters.put_sheets/1`).
+  from the character's row (`TalesForge.Characters.put_sheets/1`), with its
+  inventory and coins from the fact ledger (`TalesForge.Game.Ledger.Cast.put_goods/1`).
   """
   @spec get_session!(Ecto.UUID.t()) :: GameSession.t()
-  def get_session!(id), do: GameSession |> Repo.get!(id) |> Characters.put_sheets()
+  def get_session!(id),
+    do: GameSession |> Repo.get!(id) |> Characters.put_sheets() |> Ledger.Cast.put_goods()
 
   defp get_session(id) do
     case Repo.get(GameSession, id) do
       nil -> {:error, :not_found}
-      session -> {:ok, Characters.put_sheets(session)}
+      session -> {:ok, session |> Characters.put_sheets() |> Ledger.Cast.put_goods()}
     end
   end
 
@@ -111,6 +115,7 @@ defmodule TalesForge.Game.Sessions do
            |> GameSession.changeset(session_attrs(attrs, world, character_opts))
            |> Repo.insert(),
          {:ok, session} <- Characters.seed_session(session, character_opts),
+         _started = Ledger.run(session.id, :start),
          {:ok, _} <- ensure_scene(session) do
       {:ok, Repo.preload(session, [:front_instances])}
     end
@@ -200,9 +205,20 @@ defmodule TalesForge.Game.Sessions do
 
   `:founder` is the email of the signed-in founder who plays. The turn row
   stores it for the work log.
+
+  First, Jev reads the words against the commands of the fact ledger
+  (`TalesForge.Game.Ledger.Talk.player/3`, #920). Words that Jev reads as a
+  command (a buy, a sale, a gift, "Yes." to an open offer) resolve on the
+  ledger and return `{:ok, %{status: :ledger, said: said}}` with the facts
+  and the narration. Other words play the turn. An answer to a
+  clarification always plays the turn.
   """
   @spec submit_message(String.t(), String.t(), keyword()) ::
-          {:ok, %{required(:status) => :processing | :clarification, optional(atom()) => term()}}
+          {:ok,
+           %{
+             required(:status) => :processing | :clarification | :ledger,
+             optional(atom()) => term()
+           }}
           | {:error, term()}
   def submit_message(session_id, text, opts \\ []) when is_binary(text) do
     trimmed = String.trim(text)
@@ -213,7 +229,7 @@ defmodule TalesForge.Game.Sessions do
       with {:ok, session} <- get_session(session_id),
            :ok <- reject_if_dead(session),
            {:ok, action_text} <- action_text(session, trimmed, opts),
-           :ok <- require_scene_ready(session) do
+           :turn <- ready_turn(session, action_text, opts) do
         resolve_and_enqueue(session, action_text, opts)
       end
     end
@@ -230,6 +246,22 @@ defmodule TalesForge.Game.Sessions do
   def pending_clarification(_world_state), do: nil
 
   defp option_pick?(opts), do: opts[:option_id] != nil and opts[:clarification_id] != nil
+
+  defp ready_turn(session, text, opts) do
+    with :ok <- require_scene_ready(session), do: ledger_command(session.id, text, opts)
+  end
+
+  # Words that Jev reads as a ledger command play on the ledger (#920); `:turn` otherwise.
+  defp ledger_command(session_id, text, opts) do
+    with nil <- opts[:clarification_id],
+         actor when is_binary(actor) <- Ledger.Cast.player(session_id),
+         %{command: command} = said when is_binary(command) <-
+           Talk.player(session_id, actor, text) do
+      {:ok, %{status: :ledger, said: said}}
+    else
+      _turn -> :turn
+    end
+  end
 
   # The text the turn plays. A picked option with no text of its own plays the
   # player's words from when the question was asked; any other answer to a

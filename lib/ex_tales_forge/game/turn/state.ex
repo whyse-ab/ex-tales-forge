@@ -40,7 +40,6 @@ defmodule TalesForge.Game.Turn.State do
   alias TalesForge.Game.Effects
   alias TalesForge.Game.Intention
   alias TalesForge.Game.Schemas.GameSession
-  alias TalesForge.Game.Trade.Offer
   alias TalesForge.Ops.Config
 
   defstruct [
@@ -101,9 +100,7 @@ defmodule TalesForge.Game.Turn.State do
   turn plays its Intention (`intention`, `by: :human`).
   """
   @spec new({GameSession.t(), integer()}, {String.t(), PlayerAction.t()}, keyword()) :: t()
-  def new({%GameSession{} = session, number}, {raw_action, %PlayerAction{} = answer}, opts \\ []) do
-    # An answer to the open trade offer is the purchase it accepts (TalesForge.Game.Trade.Offer).
-    intent = Offer.answered(answer, session.world_state)
+  def new({%GameSession{} = session, number}, {raw_action, %PlayerAction{} = intent}, opts \\ []) do
     flags = Keyword.get_lazy(opts, :flags, &read_flags/0)
     injected = flag?(flags, :history_strip_injection) and HistoryStrip.injected?(raw_action)
 

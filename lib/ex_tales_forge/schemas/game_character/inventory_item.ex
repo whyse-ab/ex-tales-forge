@@ -11,8 +11,8 @@ defmodule TalesForge.Schemas.GameCharacter.InventoryItem do
     field :name, :string
     field :quantity, :integer, default: 1
     field :price_copper, :integer
-    # The sheet's own item fields (`TalesForge.Game.Trade.Inventory.normalize_items/1`,
-    # `Catalogue` equip), so the row round-trips the sheet.
+    # The sheet's own item fields (`TalesForge.Items.Goods.normalize_items/1`),
+    # so the row round-trips the sheet.
     field :copper_value, :integer
     field :equipped, :boolean
   end

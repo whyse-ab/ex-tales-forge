@@ -22,6 +22,7 @@ defmodule TalesForge.Game.Context do
   alias TalesForge.Characters.Cast
   alias TalesForge.Game.Actions.MechanicalResolution
   alias TalesForge.Game.Checks.Gestures
+  alias TalesForge.Game.Ledger
   alias TalesForge.Game.NarratedArrival
   alias TalesForge.Game.Rules.Arrivals
   alias TalesForge.Game.Rules.Mechanics
@@ -69,17 +70,10 @@ defmodule TalesForge.Game.Context do
       "places" => Map.get(world, "locations") || Crossroads.locations()
     })
     |> put_features(world)
-    |> put_offer(world)
     |> TalesForge.World.put_spots(world)
   end
 
   defp valid_skills, do: Mechanics.skill_stat_map() |> Map.keys() |> Enum.sort()
-
-  # The open trade offer the player may answer (TalesForge.Game.Trade.Offer).
-  defp put_offer(context, %{"open_offer" => %{} = offer}),
-    do: Map.put(context, "open_offer", offer)
-
-  defp put_offer(context, _world), do: context
 
   # The people: who is here, what they sell and their details, and (for
   # movement, not printed in the prompt) where the people who are not here
@@ -112,12 +106,8 @@ defmodule TalesForge.Game.Context do
       else: Map.get(location, "exits", [])
   end
 
-  # What each present NPC sells: its inventory as a trader (`TalesForge.Characters.traders/2`).
-  defp npc_stock(session_id, present_npcs) do
-    session_id
-    |> Characters.traders(present_npcs)
-    |> Map.new(fn {npc_id, trader} -> {npc_id, trader.inventory} end)
-  end
+  # What each present NPC has in stock, from the fact ledger (#920).
+  defp npc_stock(session_id, present_npcs), do: Ledger.Cast.stock(session_id, present_npcs)
 
   # Session features that change movement (hierarchical locations), only
   # when the session has any, so other contexts stay as before.

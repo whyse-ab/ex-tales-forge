@@ -82,6 +82,7 @@ defmodule TalesForge.Ops.Admin do
     GameSession
     |> Repo.get!(id)
     |> Characters.put_sheets()
+    |> TalesForge.Game.put_goods()
     |> Repo.preload(preloads)
   end
 

@@ -342,8 +342,9 @@ defmodule TalesForge.Game.Checks.NarrationGuard.Step do
 
   alias TalesForge.Characters
   alias TalesForge.Game.Checks.NarrationGuard
+  alias TalesForge.Game.Ledger
   alias TalesForge.Game.Turn.State
-  alias TalesForge.World.Prices
+  alias TalesForge.World.Coins
 
   @doc """
   True when the guard applies to `turn`: it is a clarify turn or a turn with
@@ -416,29 +417,28 @@ defmodule TalesForge.Game.Checks.NarrationGuard.Step do
   defp facts(%State{} = turn) do
     board = turn.outcome.board
     clarify = if is_map(turn.intent.clarify), do: turn.intent.clarify, else: %{}
-    traders = Characters.traders(turn.session.id, List.wrap(board.world["present_npcs"]))
-    speaker = traders[clarify["npc_id"]]
+    stock = Ledger.Cast.stock(turn.session.id, List.wrap(board.world["present_npcs"]))
+    speaker = if Map.has_key?(stock, clarify["npc_id"]), do: clarify["npc_id"]
 
     %{
       clarify: turn.intent.clarify,
       record: Map.get(board, :outcome),
-      balance: Prices.coin_total_copper(get_in(board.world, ["character", "coins"]) || %{}),
-      stock:
-        if(speaker,
-          do: speaker.inventory,
-          else: Enum.flat_map(Map.values(traders), & &1.inventory)
-        ),
-      trader: clarify["npc"] || trader_name(speaker, Map.values(traders)),
+      balance: Coins.coin_total_copper(get_in(board.world, ["character", "coins"]) || %{}),
+      stock: wares(stock, speaker),
+      trader: clarify["npc"] || trader_name(speaker || seller(stock), turn.cast),
       catalogue: Characters.item_catalogue()
     }
   end
 
-  # The name of the trader who speaks: the clarify trader, else the first
-  # present NPC with stock, else nil (then the narrator speaks).
-  defp trader_name(nil, traders),
-    do: Enum.find_value(traders, &(&1.inventory != [] && &1.name))
+  # The trader who speaks: the clarify trader, else the first present NPC
+  # with stock on the fact ledger (#920), else nil (then the narrator speaks).
+  defp wares(stock, nil), do: Enum.concat(Map.values(stock))
+  defp wares(stock, speaker), do: stock[speaker]
 
-  defp trader_name(speaker, _traders), do: speaker.name
+  defp seller(stock), do: Enum.find_value(stock, fn {id, items} -> items != [] && id end)
+
+  defp trader_name(nil, _cast), do: nil
+  defp trader_name(id, cast), do: (cast[id] && cast[id].name) || id
 
   defp put_event(%State{outcome: %{board: board} = outcome} = turn, found) do
     world = board.world

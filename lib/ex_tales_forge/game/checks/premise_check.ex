@@ -7,9 +7,9 @@ defmodule TalesForge.Game.Checks.PremiseCheck.Input do
   narration, or just their number).
   """
 
-  alias TalesForge.Game.Trade.Inventory
+  alias TalesForge.Items.Goods
   alias TalesForge.World.Clock
-  alias TalesForge.World.Prices
+  alias TalesForge.World.Coins
 
   defstruct world_before: nil, world_after: nil, fronts: [], won_fights: 0
 
@@ -41,7 +41,7 @@ defmodule TalesForge.Game.Checks.PremiseCheck.Input do
       coins:
         Enum.max_by(
           [before["coins"] || %{}, after_turn["coins"] || %{}],
-          &Prices.coin_total_copper/1
+          &Coins.coin_total_copper/1
         ),
       skills: after_turn["skills"] || before["skills"] || %{},
       people: [],
@@ -54,8 +54,8 @@ defmodule TalesForge.Game.Checks.PremiseCheck.Input do
   # QA 2026-10-14 08:57: an item carried before and after the turn is listed
   # once.
   defp carried(before, after_turn) do
-    (Inventory.normalize_items(before["inventory"] || []) ++
-       Inventory.normalize_items(after_turn["inventory"] || []))
+    (Goods.normalize_items(before["inventory"] || []) ++
+       Goods.normalize_items(after_turn["inventory"] || []))
     |> Enum.uniq_by(&String.downcase(to_string(&1["name"] || &1["id"])))
   end
 
@@ -128,9 +128,9 @@ defmodule TalesForge.Game.Checks.PremiseCheck do
   """
 
   alias TalesForge.Game.Checks.PremiseCheck.Input
-  alias TalesForge.Game.Trade.Inventory
+  alias TalesForge.Items.Goods
   alias TalesForge.World.Clock
-  alias TalesForge.World.Prices
+  alias TalesForge.World.Coins
 
   @typedoc "One claim found in the player's words."
   @type claim ::
@@ -604,7 +604,7 @@ defmodule TalesForge.Game.Checks.PremiseCheck do
     coins = Map.get(state, :coins) || %{}
     claimed = claim.amount * Map.fetch!(@coin_copper, claim.denomination)
 
-    if claimed > Prices.coin_total_copper(coins) do
+    if claimed > Coins.coin_total_copper(coins) do
       [
         finding(
           :coins,
@@ -742,7 +742,7 @@ defmodule TalesForge.Game.Checks.PremiseCheck do
   defp owned_quantity(noun, state) do
     state
     |> Map.get(:inventory, [])
-    |> Inventory.normalize_items()
+    |> Goods.normalize_items()
     |> Enum.filter(fn item -> noun in item_nouns_of(item) end)
     |> Enum.map(& &1["quantity"])
     |> Enum.sum()
@@ -759,7 +759,7 @@ defmodule TalesForge.Game.Checks.PremiseCheck do
   defp synonyms(word), do: [word]
 
   defp carried(state) do
-    case state |> Map.get(:inventory, []) |> Inventory.normalize_items() do
+    case state |> Map.get(:inventory, []) |> Goods.normalize_items() do
       [] -> " (they carry nothing)"
       items -> " (they carry: " <> Enum.map_join(items, ", ", & &1["name"]) <> ")"
     end

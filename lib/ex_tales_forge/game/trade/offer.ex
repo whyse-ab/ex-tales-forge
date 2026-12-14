@@ -35,7 +35,7 @@ defmodule TalesForge.Game.Trade.Trade do
 
   alias TalesForge.Characters.GameCharacter
   alias TalesForge.Items.Goods
-  alias TalesForge.World.Prices
+  alias TalesForge.World.Coins
 
   @enforce_keys [:giver, :receiver, :item, :price]
   defstruct @enforce_keys
@@ -97,7 +97,7 @@ defmodule TalesForge.Game.Trade.Trade do
   end
 
   defp pays(%__MODULE__{receiver: receiver, price: price, item: item}) do
-    if Prices.coin_total_copper(receiver.coins) >= price,
+    if Coins.coin_total_copper(receiver.coins) >= price,
       do: :ok,
       else: {:error, "#{receiver.name} cannot pay #{price}c for #{name(item)}."}
   end
@@ -113,12 +113,12 @@ defmodule TalesForge.Game.Trade.Trade do
       | giver: %{
           giver
           | inventory: Goods.remove_item(giver.inventory, item["id"], qty),
-            coins: Prices.add_coins(giver.coins, price)
+            coins: Coins.add_coins(giver.coins, price)
         },
         receiver: %{
           receiver
           | inventory: carried_away(giver, receiver.inventory, moved),
-            coins: Prices.deduct_coins(receiver.coins, price)
+            coins: Coins.deduct_coins(receiver.coins, price)
         }
     }
   end
