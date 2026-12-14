@@ -724,7 +724,6 @@ says where they are and who is with them, and it wins over this scene.
 A timber inn at the foot of the tin road. Miners drink here. The valley road runs east toward the cut.
 
 You have just pushed through the inn door.
-Osric Vane wants the nest off the cut so the Guild can take the hill.
 
 
 _Mock GM: set XAI_API_KEY for full scene narration._
@@ -740,7 +739,6 @@ Ground items:
 []
 Situation:
 You have just pushed through the inn door.
-Osric Vane wants the nest off the cut so the Guild can take the hill.
 Character:
 {
   "name": "Elara Voss",

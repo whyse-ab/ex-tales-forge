@@ -83,6 +83,7 @@ defmodule TalesForge.Game.InnWorldTest do
       hooks =
         Pack.load("tin_valley", ["inn_world"]).npcs
         |> Enum.flat_map(&List.wrap(&1["hooks"]))
+        |> Enum.map(& &1["text"])
         |> Enum.join("\n")
 
       for word <- [

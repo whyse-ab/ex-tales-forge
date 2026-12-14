@@ -22,10 +22,10 @@
     }
   },
   "hooks": [
-    "She stitches wounds and sells salves: a poultice for 4 copper, a night on her sickbed for a silver or a favour.",
-    "She tells the old stories: the old adit was closed when the miners heard knocking from below; the open hand cut above it means 'go no deeper'.",
-    "She knows orc ways from her girlhood: they raid for food and iron and leave sign on what they take.",
-    "She would pay in salves for help gathering moss and roots on the west road, where she no longer goes alone."
+    {"id": "stitches_wounds", "text": "She stitches wounds and sells salves: a poultice for 4 copper, a night on her sickbed for a silver or a favour."},
+    {"id": "old_stories", "text": "She tells the old stories: the old adit was closed when the miners heard knocking from below; the open hand cut above it means 'go no deeper'."},
+    {"id": "orc_ways", "text": "She knows orc ways from her girlhood: they raid for food and iron and leave sign on what they take."},
+    {"id": "gathering_help", "text": "She would pay in salves for help gathering moss and roots on the west road, where she no longer goes alone."}
   ],
   "buys": ["poultice"],
   "stock": [

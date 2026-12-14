@@ -14,6 +14,7 @@ defmodule TalesForge.Characters.Roster do
 
   alias TalesForge.Characters.Cast.FirstMeeting
   alias TalesForge.Characters.GameCharacter
+  alias TalesForge.Characters.Hooks
   alias TalesForge.Characters.{Memory, People, Person}
   alias TalesForge.Characters.Memory.Relationships
   alias TalesForge.Game.Schemas.GameSession
@@ -60,18 +61,19 @@ defmodule TalesForge.Characters.Roster do
   @spec notice_profiles(String.t(), [String.t()]) :: [map()]
   def notice_profiles(session_id, present_npc_ids) do
     session_id
-    |> present(present_npc_ids)
+    |> present(present_npc_ids, nil)
     |> Enum.map(fn {inst, score} -> prompt_npc_context(inst, score, []) end)
   end
 
-  # The present NPCs, each with its score toward the player character. The
-  # score is read from its fact when the prompt is built.
-  defp present(session_id, present_npc_ids) do
+  # The present NPCs, each with its score toward the player character and
+  # only its untold hooks (`told`, #899). The score is read from its fact
+  # when the prompt is built.
+  defp present(session_id, present_npc_ids, told) do
     player = Relationships.player_id(session_id)
 
     for %Person{npc_id: id, row: row} = inst <- People.list(session_id),
         id in present_npc_ids,
-        do: {inst, Relationships.score(row.id, player)}
+        do: {Hooks.untold(inst, told), Relationships.score(row.id, player)}
   end
 
   @doc """
@@ -173,17 +175,18 @@ defmodule TalesForge.Characters.Roster do
   (`TalesForge.Characters.Cast.FirstMeeting`) and the GM gets the first-meeting rule;
   then `:dialogue_memory` (`world_state["npc_memory"]`) and `:character`
   (the character's name) are read. `:stock` is each NPC's stock on the
-  fact ledger, by slug (#920).
+  fact ledger, by slug (#920). `:told` is the set of hooks told to the
+  player character (`TalesForge.Characters.Hooks`, #899).
   """
   @spec format_gm_sections(Ecto.UUID.t(), [String.t()], keyword()) :: String.t()
   def format_gm_sections(session_id, present_npc_ids, opts \\ []) do
-    present = present(session_id, present_npc_ids)
+    present = present(session_id, present_npc_ids, opts[:told])
 
-    meeting = FirstMeeting.mark(present, opts[:dialogue_memory] || %{}, opts[:character])
+    meeting = FirstMeeting.mark(present, opts[:dialogue_memory], opts[:character])
 
     contexts =
       Enum.map(present, fn {inst, score} ->
-        context = prompt_npc_context(inst, score, Map.get(opts[:stock] || %{}, inst.npc_id, []))
+        context = prompt_npc_context(inst, score, get_in(opts, [:stock, inst.npc_id]))
 
         if opts[:first_meeting],
           do: Map.put(context, "meeting", to_string(meeting[inst.npc_id])),

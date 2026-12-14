@@ -132,9 +132,10 @@ defmodule TalesForge.World.TickTracerTest do
     refute prompt =~ @hiring
   end
 
-  test "opening prompt names Osric want and has no hiring_steel", %{session: session} do
+  # The Osric want is only a hook of Brenna's, not a situation line (#899).
+  test "opening prompt has no Osric situation line and no hiring_steel", %{session: session} do
     prompt = Assemble.format_gm_prompt(Context.build_gm_context(session))
-    assert prompt =~ "Osric Vane wants the nest"
+    refute prompt =~ "Osric Vane wants the nest"
     refute prompt =~ @hiring
   end
 

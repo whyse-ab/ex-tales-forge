@@ -21,6 +21,7 @@ defmodule TalesForge.Game.ForgeCottageHooksTest do
   @rumours ~w(maude_west_road_news smith_night_work)
 
   defp npc(pack, id), do: Enum.find(pack.npcs, &(&1["id"] == id))
+  defp hooks(pack, id), do: Enum.map(npc(pack, id)["hooks"], & &1["text"])
 
   defp people(pack) do
     for npc <- pack.npcs do
@@ -45,8 +46,8 @@ defmodule TalesForge.Game.ForgeCottageHooksTest do
   describe "the pack" do
     test "Brenna and Tam send people to the forge and the cottage" do
       pack = Pack.load("tin_valley", ["inn_world"])
-      brenna = Enum.join(npc(pack, "innkeep")["hooks"], "\n")
-      tam = Enum.join(npc(pack, "stable_lad")["hooks"], "\n")
+      brenna = Enum.join(hooks(pack, "innkeep"), "\n")
+      tam = Enum.join(hooks(pack, "stable_lad"), "\n")
 
       assert brenna =~ "Hilde Brask's forge off the Market Square"
       assert brenna =~ "Old Maude's cottage off the Market Square"
@@ -56,11 +57,11 @@ defmodule TalesForge.Game.ForgeCottageHooksTest do
 
     test "with the Tinjacks, Brenna also points at Maude because of Pip" do
       pack = Pack.load("tin_valley", ["inn_world", "antagonist"])
-      assert Enum.any?(npc(pack, "innkeep")["hooks"], &(&1 =~ "tell Maude at her cottage"))
+      assert Enum.any?(hooks(pack, "innkeep"), &(&1 =~ "tell Maude at her cottage"))
     end
 
     test "without the inn world, Brenna's hooks are as before" do
-      hooks = npc(Pack.load("tin_valley", []), "innkeep")["hooks"]
+      hooks = hooks(Pack.load("tin_valley", []), "innkeep")
       refute Enum.any?(hooks, &(&1 =~ "forge" or &1 =~ "Maude"))
     end
 

@@ -735,7 +735,6 @@ Ground items:
 []
 Situation:
 You have just pushed through the inn door.
-Osric Vane wants the nest off the cut so the Guild can take the hill.
 Character:
 {
   "name": "Elara Voss",
