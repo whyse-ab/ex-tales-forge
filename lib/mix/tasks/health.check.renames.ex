@@ -70,7 +70,11 @@ defmodule Mix.Tasks.Health.Check.Renames do
     {"TalesForge.WorkflowClient", "TalesForge.Ops.WorkflowClient"},
     {"TalesForge.Coerce", "TalesForge.Turn.Rules.Coerce"},
     {"TalesForge.Markdown", "TalesForgeWeb.Markdown"},
-    {"TalesForge.Tales", "TalesForge.Turn.Tales"}
+    {"TalesForge.Tales", "TalesForge.Turn.Tales"},
+    {"TalesForge.Characters.Levers", "TalesForge.Characters.Psyche"},
+    {"TalesForge.Characters.Rows", "TalesForge.Characters.People"},
+    {"TalesForge.Characters.Signals", "TalesForge.Characters.NpcIntentions"},
+    {"TalesForge.Characters.Agency", "TalesForge.Characters.Initiative"}
   ]
 
   @doc "The base's function names, with modules renamed as in the list."
