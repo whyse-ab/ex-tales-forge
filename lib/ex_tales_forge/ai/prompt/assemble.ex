@@ -12,9 +12,9 @@ defmodule TalesForge.AI.Prompt.Assemble do
   alias TalesForge.AI.Prompt
   alias TalesForge.AI.Prompt.{Ctx, Profile}
   alias TalesForge.AI.Prompt.Files.GmTurn
+  alias TalesForge.Game.Actions.ActionResult
+  alias TalesForge.Game.Actions.PlayerAction
   alias TalesForge.Game.Context
-  alias TalesForge.Game.Structs.HandlerResult
-  alias TalesForge.Game.Structs.PlayerAction
 
   @doc "Messages for the opening/arrival scene call."
   @spec scene_messages(map()) :: [%{role: String.t(), content: String.t()}]
@@ -27,7 +27,7 @@ defmodule TalesForge.AI.Prompt.Assemble do
   @spec gm_messages(map(), GmTurn.t(), keyword()) :: [%{role: String.t(), content: String.t()}]
   def gm_messages(
         gm_context,
-        %GmTurn{player_action: %PlayerAction{}, handler: %HandlerResult{}} = turn,
+        %GmTurn{player_action: %PlayerAction{}, handler: %ActionResult{}} = turn,
         opts \\ []
       ) do
     messages(gm_context, :gm, Keyword.put(opts, :data, Map.from_struct(turn)))

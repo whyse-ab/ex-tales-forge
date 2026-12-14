@@ -9,11 +9,11 @@ defmodule TalesForge.Game.StateFactsPromptTest do
 
   alias TalesForge.AI.Prompt.Assemble
   alias TalesForge.AI.Prompt.Files.GmTurn
+  alias TalesForge.Game.Actions.ActionResult
+  alias TalesForge.Game.Actions.PlayerAction
+  alias TalesForge.Game.Actions.SingleAction
   alias TalesForge.Game.Context
   alias TalesForge.Game.Sessions
-  alias TalesForge.Game.Structs.HandlerResult
-  alias TalesForge.Game.Structs.PlayerAction
-  alias TalesForge.Game.Structs.SingleAction
 
   @question "What did I order earlier and what does my pack contain?"
 
@@ -62,7 +62,7 @@ defmodule TalesForge.Game.StateFactsPromptTest do
         overall_intent: @question,
         action: %SingleAction{action_type: :other}
       },
-      handler: %HandlerResult{handler: "other"},
+      handler: %ActionResult{handler: "other"},
       turn_number: 2
     })
     |> Enum.map_join("\n", & &1.content)

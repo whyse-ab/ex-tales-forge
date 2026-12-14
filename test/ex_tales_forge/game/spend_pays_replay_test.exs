@@ -11,7 +11,7 @@ defmodule TalesForge.Game.SpendPaysReplayTest do
   import Ecto.Query
   import TalesForge.PlaytestHelpers, only: [stub_llm: 1]
 
-  alias TalesForge.Game.Processor
+  alias TalesForge.Game.Turn
   alias TalesForge.Game.Schemas.GameSession
   alias TalesForge.Game.Sessions
   alias TalesForge.Game.Trade.Inventory
@@ -31,7 +31,7 @@ defmodule TalesForge.Game.SpendPaysReplayTest do
     stock_before = purse_and_stock(session.id, "innkeep") |> elem(1)
 
     assert {:ok, _} =
-             Processor.run(session.id, {"I tip Brenna 7 copper.", spend("innkeep", 7)})
+             Turn.run(session.id, {"I tip Brenna 7 copper.", spend("innkeep", 7)})
 
     assert Inventory.coin_total_copper(gorim(session.id)["coins"]) == 493
     assert gorim(session.id)["coins"] == %{"silver" => 49, "copper" => 3}
@@ -48,7 +48,7 @@ defmodule TalesForge.Game.SpendPaysReplayTest do
           {"I pay the toll.", spend(nil, 7)},
           {"I tip Brenna 900 copper.", spend("innkeep", 900)}
         ] do
-      assert {:ok, _} = Processor.run(session.id, {text, action}), text
+      assert {:ok, _} = Turn.run(session.id, {text, action}), text
       assert {gorim(session.id)["coins"], purses(session.id), tick(session.id)} == before, text
     end
   end

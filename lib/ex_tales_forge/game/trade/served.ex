@@ -12,7 +12,7 @@ defmodule TalesForge.Game.Trade.Served do
   booked.
   """
 
-  alias TalesForge.Game.Structs.{PlayerAction, SingleAction}
+  alias TalesForge.Game.Actions.{PlayerAction, SingleAction}
 
   # 4 ticks: one hour of game time.
   @window 4

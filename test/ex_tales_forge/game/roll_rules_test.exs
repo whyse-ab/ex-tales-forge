@@ -8,14 +8,14 @@ defmodule TalesForge.Game.RollRulesTest do
 
   alias TalesForge.AI.Prompt.Files
   alias TalesForge.Characters.Reactions
-  alias TalesForge.Game.ActionHandler
+  alias TalesForge.Game.Actions.IntentExtraction
+  alias TalesForge.Game.Actions.MechanicalResolution
+  alias TalesForge.Game.Actions.SingleAction
   alias TalesForge.Game.Context
   alias TalesForge.Game.Intent
+  alias TalesForge.Game.Rules.Actions
   alias TalesForge.Game.Rules.Mechanics
   alias TalesForge.Game.Sessions
-  alias TalesForge.Game.Structs.IntentExtraction
-  alias TalesForge.Game.Structs.MechanicalResolution
-  alias TalesForge.Game.Structs.SingleAction
 
   doctest Mechanics, only: [infer_check_skill: 1, untrained_floor: 1]
 
@@ -29,7 +29,7 @@ defmodule TalesForge.Game.RollRulesTest do
   defp resolve(session, text) do
     context = Context.build_intent_context(session)
     action = text |> Intent.heuristic_intent(context) |> Intent.validate_player_action(context)
-    handler = ActionHandler.resolve(action)
+    handler = Actions.resolve(action)
     character = session.world_state["character"]
     {_character, rolled} = Mechanics.apply_server_mechanics(character, action, handler)
     {action, handler, rolled}
@@ -97,15 +97,15 @@ defmodule TalesForge.Game.RollRulesTest do
     }
 
     action = Intent.validate_player_action(extraction, %{})
-    assert %{handler: "speak", skill: nil} = ActionHandler.resolve(action)
+    assert %{handler: "speak", skill: nil} = Actions.resolve(action)
   end
 
   test "combat without a named skill rolls melee, observe without one only narrates" do
     combat = player_action(:combat)
-    assert %{skill: "melee_combat"} = ActionHandler.resolve(combat)
+    assert %{skill: "melee_combat"} = Actions.resolve(combat)
 
     observe = player_action(:observe)
-    assert %{handler: "narrate", skill: nil} = ActionHandler.resolve(observe)
+    assert %{handler: "narrate", skill: nil} = Actions.resolve(observe)
   end
 
   test "an NPC never sees a failed read; she does see a failed lie" do
@@ -127,7 +127,7 @@ defmodule TalesForge.Game.RollRulesTest do
   end
 
   defp player_action(type) do
-    %TalesForge.Game.Structs.PlayerAction{
+    %TalesForge.Game.Actions.PlayerAction{
       overall_intent: "something",
       action: %SingleAction{action_type: type, target: nil, parameters: %{}}
     }

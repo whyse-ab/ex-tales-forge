@@ -15,25 +15,25 @@ defmodule TalesForge.Game.Trade.TradeTest do
   alias TalesForge.Characters
   alias TalesForge.Characters.GameCharacter
   alias TalesForge.Characters.Roster
-  alias TalesForge.Game.Adapters
-  alias TalesForge.Game.Board
+  alias TalesForge.Game.Actions.ActionResult
+  alias TalesForge.Game.Actions.GMReply
+  alias TalesForge.Game.Actions.IntentExtraction
+  alias TalesForge.Game.Actions.PlayerAction
+  alias TalesForge.Game.Actions.SingleAction
   alias TalesForge.Game.Context
+  alias TalesForge.Game.Effects
   alias TalesForge.Game.Intent
-  alias TalesForge.Game.Processor
+  alias TalesForge.Game.Turn
+  alias TalesForge.Game.Resolution
   alias TalesForge.Game.Schemas.GameSession
   alias TalesForge.Game.Sessions
-  alias TalesForge.Game.Structs.GMStructuredResponse
-  alias TalesForge.Game.Structs.HandlerResult
-  alias TalesForge.Game.Structs.IntentExtraction
-  alias TalesForge.Game.Structs.PlayerAction
-  alias TalesForge.Game.Structs.SingleAction
   alias TalesForge.Game.Trade.Inventory
   alias TalesForge.Game.Trade.Trade
   alias TalesForge.Repo
   alias TalesForge.World.Crossroads
 
   doctest TalesForge.Game.Trade.Trade
-  doctest TalesForge.Game.Board, only: [trade_outcome: 2]
+  doctest TalesForge.Game.Resolution, only: [trade_outcome: 2]
 
   @cloak %{"id" => "travel_cloak", "name" => "Travel Cloak", "quantity" => 1}
   @ale %{"id" => "ale_mug", "name" => "Mug of Ale", "quantity" => 1}
@@ -121,7 +121,7 @@ defmodule TalesForge.Game.Trade.TradeTest do
     end
   end
 
-  # The whole turn (Processor.run/3: intent → rules → board → prompt →
+  # The whole turn (Turn.run/3: intent → rules → board → prompt →
   # GM → store) with a stubbed GM, against the traders as the Tin Valley
   # pack seeds them: Brenna Holt with a cask of 72 servings of Ale at 2c,
   # served in a mug she lends, a purse of 2 gold (1000c) and `buys: []`;
@@ -543,28 +543,28 @@ defmodule TalesForge.Game.Trade.TradeTest do
   end
 
   test "trade_outcome/2 gives the GM a trade that was done" do
-    done = %HandlerResult{
+    done = %ActionResult{
       handler: "inventory",
       state_hints: %{"trade" => %{"status" => "done", "detail" => "sold 1x ale_mug for 2c"}}
     }
 
-    assert %HandlerResult{state_hints: %{"trade" => %{"status" => "done"}} = hints} =
-             Board.trade_outcome(%HandlerResult{handler: "inventory"}, done)
+    assert %ActionResult{state_hints: %{"trade" => %{"status" => "done"}} = hints} =
+             Resolution.trade_outcome(%ActionResult{handler: "inventory"}, done)
 
     refute Map.has_key?(hints, "reason")
   end
 
-  # One turn through Processor.run/3 with the GM stubbed: the per-turn
+  # One turn through Turn.run/3 with the GM stubbed: the per-turn
   # GM prompt, and the player and the trader `npc_id` as saved.
   defp play(%GameSession{id: id}, text, action, npc_id) do
     me = self()
 
-    adapters = %Adapters{
+    adapters = %Effects{
       npc: fn _moment -> [] end,
       stream: fn _id, _chunk -> :ok end,
       gm: fn %TalesForge.AI.LLM.GmTurn{messages: messages} ->
         send(me, {:gm_prompt, List.last(messages).content})
-        {:ok, %GMStructuredResponse{narrative: "The trader nods."}}
+        {:ok, %GMReply{narrative: "The trader nods."}}
       end
     }
 
@@ -575,7 +575,7 @@ defmodule TalesForge.Game.Trade.TradeTest do
       end
 
     assert {:ok, _payload} =
-             Processor.run(id, {text, player_action},
+             Turn.run(id, {text, player_action},
                adapters: adapters,
                flags: %{},
                role: :playtest

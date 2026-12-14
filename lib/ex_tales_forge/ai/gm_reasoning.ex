@@ -11,8 +11,8 @@ defmodule TalesForge.AI.GMReasoning do
 
   import Ecto.Query
 
+  alias TalesForge.Game.Actions.GMReply
   alias TalesForge.Game.Schemas.SessionEvent
-  alias TalesForge.Game.Structs.GMStructuredResponse
   alias TalesForge.Repo
 
   @kind "gm_reasoning"
@@ -26,8 +26,8 @@ defmodule TalesForge.AI.GMReasoning do
   end
 
   @doc "Adds a `:gm_reasoning` step after `:turn`. A failed insert is logged and never aborts the turn."
-  @spec multi_insert(Ecto.Multi.t(), At.t(), GMStructuredResponse.t()) :: Ecto.Multi.t()
-  def multi_insert(multi, %At{} = at, %GMStructuredResponse{} = gm_result) do
+  @spec multi_insert(Ecto.Multi.t(), At.t(), GMReply.t()) :: Ecto.Multi.t()
+  def multi_insert(multi, %At{} = at, %GMReply{} = gm_result) do
     Ecto.Multi.run(multi, :gm_reasoning, fn _repo, %{turn: turn} ->
       {:ok, insert(at, turn, gm_result)}
     end)

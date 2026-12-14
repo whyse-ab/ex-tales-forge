@@ -12,15 +12,15 @@ defmodule TalesForge.Game.Place do
   alias TalesForge.Characters.GameCharacter
   alias TalesForge.Game.Context
   alias TalesForge.Game.NoPlace
-  alias TalesForge.Game.Run
+  alias TalesForge.Game.Turn.State
   alias TalesForge.Game.Walk
   alias TalesForge.World
 
   @doc "Settles the positions on `outcome.board.world`."
-  @spec settle(Run.t()) :: Run.t()
-  def settle(%Run{} = turn), do: turn |> on_grid() |> NoPlace.note()
+  @spec settle(State.t()) :: State.t()
+  def settle(%State{} = turn), do: turn |> on_grid() |> NoPlace.note()
 
-  defp on_grid(%Run{outcome: %{board: board} = outcome} = turn) do
+  defp on_grid(%State{outcome: %{board: board} = outcome} = turn) do
     world = board.world
     grids = world |> Context.adventure_id() |> World.grids()
     settled = Enum.reduce(placed(world, board), world, &World.settle_position(&2, grids, &1))
@@ -48,16 +48,18 @@ defmodule TalesForge.Game.NoPlace do
   that is not in the room (`TalesForge.Game.Walk`).
   """
 
-  alias TalesForge.Game.Run
+  alias TalesForge.Game.Turn.State
 
   @doc "Adds the note when the intent asked for a place it has none of."
-  @spec note(Run.t()) :: Run.t()
-  def note(%Run{intent: %{action: %{parameters: %{"no_place" => what}}}, premise: premise} = turn) do
+  @spec note(State.t()) :: State.t()
+  def note(
+        %State{intent: %{action: %{parameters: %{"no_place" => what}}}, premise: premise} = turn
+      ) do
     finding = %{kind: :place, claim: what, correction: "There's no #{what} you know of."}
     %{turn | premise: %{premise | findings: List.wrap(premise.findings) ++ [finding]}}
   end
 
-  def note(%Run{} = turn), do: turn
+  def note(%State{} = turn), do: turn
 end
 
 defmodule TalesForge.Game.Walk do
@@ -70,12 +72,12 @@ defmodule TalesForge.Game.Walk do
   can't see a X here." as a premise finding.
   """
 
-  alias TalesForge.Game.Run
+  alias TalesForge.Game.Turn.State
   alias TalesForge.World
 
   @doc "Walks the player character, or notes that there is no such spot."
-  @spec walk(Run.t()) :: Run.t()
-  def walk(%Run{outcome: %{board: %{world: world}}} = turn) do
+  @spec walk(State.t()) :: State.t()
+  def walk(%State{outcome: %{board: %{world: world}}} = turn) do
     id = get_in(world, ["character", "id"])
 
     with %{"walk_to" => words} <- walk_to(turn),
@@ -86,24 +88,24 @@ defmodule TalesForge.Game.Walk do
     end
   end
 
-  def walk(%Run{} = turn), do: turn
+  def walk(%State{} = turn), do: turn
 
-  defp apply_to({:moved, to}, %Run{outcome: outcome} = turn, id),
+  defp apply_to({:moved, to}, %State{outcome: outcome} = turn, id),
     do: put_world(turn, World.put_position(outcome.board.world, id, to))
 
   defp apply_to({:no_move, what}, turn, _id), do: note(turn, what)
 
-  defp walk_to(%Run{intent: %{action: %{parameters: %{} = params}}}), do: params
+  defp walk_to(%State{intent: %{action: %{parameters: %{} = params}}}), do: params
   defp walk_to(_turn), do: nil
 
   # The intent's target, or the player's words when it has none.
   defp words(words, raw) when words in [nil, ""], do: raw || ""
   defp words(words, _raw), do: words
 
-  defp put_world(%Run{outcome: outcome} = turn, world),
+  defp put_world(%State{outcome: outcome} = turn, world),
     do: %{turn | outcome: %{outcome | board: %{outcome.board | world: world}}}
 
-  defp note(%Run{premise: premise} = turn, what) do
+  defp note(%State{premise: premise} = turn, what) do
     finding = %{kind: :place, claim: what, correction: "You can't see a #{what} here."}
     %{turn | premise: %{premise | findings: List.wrap(premise.findings) ++ [finding]}}
   end

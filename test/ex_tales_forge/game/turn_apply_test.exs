@@ -9,13 +9,13 @@ defmodule TalesForge.Game.TurnApplyTest do
   alias TalesForge.Game.Context
   alias TalesForge.Game.Intent
 
-  alias TalesForge.Game.Structs.GMStructuredResponse
-  alias TalesForge.Game.Structs.IntentExtraction
-  alias TalesForge.Game.Structs.PlayerAction
-  alias TalesForge.Game.Structs.SingleAction
+  alias TalesForge.Game.Actions.GMReply
+  alias TalesForge.Game.Actions.IntentExtraction
+  alias TalesForge.Game.Actions.PlayerAction
+  alias TalesForge.Game.Actions.SingleAction
 
   alias TalesForge.Characters.Schemas.GameCharacter
-  alias TalesForge.Game.Adapters
+  alias TalesForge.Game.Effects
   alias TalesForge.Game.Gm
   alias TalesForge.Game.Mechanics
   alias TalesForge.Game.Notice
@@ -23,9 +23,9 @@ defmodule TalesForge.Game.TurnApplyTest do
   alias TalesForge.Game.Place
   alias TalesForge.Game.Prompt
   alias TalesForge.Game.Reactions
-  alias TalesForge.Game.Run
+  alias TalesForge.Game.Records.Persist
   alias TalesForge.Game.Sessions
-  alias TalesForge.Game.Store
+  alias TalesForge.Game.Turn.State
   alias TalesForge.Repo
 
   alias TalesForge.World.Clock
@@ -40,15 +40,15 @@ defmodule TalesForge.Game.TurnApplyTest do
   defp play(session, text, action, flags) do
     me = self()
 
-    adapters = %Adapters{
+    adapters = %Effects{
       npc: fn _moment -> [] end,
       gm: fn %TalesForge.AI.LLM.GmTurn{messages: messages} ->
         send(me, {:gm_prompt, messages |> Enum.map_join("\n", &to_string(&1.content))})
 
-        {:ok, %GMStructuredResponse{narrative: "The night passes."}}
+        {:ok, %GMReply{narrative: "The night passes."}}
       end,
       stream: fn _id, _chunk -> :ok end,
-      store: fn %Store{world: world, ctx: ctx} ->
+      store: fn %Persist{world: world, ctx: ctx} ->
         send(me, {:stored, world, ctx.handler})
         send(me, {:traders, Map.get(ctx, :traders, [])})
         {:ok, %{}}
@@ -58,7 +58,7 @@ defmodule TalesForge.Game.TurnApplyTest do
     player_action = %PlayerAction{overall_intent: text, action: intent(session, text, action)}
 
     {session, 1}
-    |> Run.new({text, player_action}, adapters: adapters, flags: flags, role: :playtest)
+    |> State.new({text, player_action}, adapters: adapters, flags: flags, role: :playtest)
     |> PremiseCheck.Step.check()
     |> Mechanics.apply()
     |> Reactions.react()

@@ -32,17 +32,17 @@ defmodule TalesForge.Game.Sessions do
 
   alias TalesForge.AI.Calls.{Steps, Tags}
   alias TalesForge.AI.Jev
+  alias TalesForge.Game.Actions.PlayerAction
   alias TalesForge.Game.CoinLine
   alias TalesForge.Game.Context
   alias TalesForge.Game.Intent
   alias TalesForge.Game.Processor.Scene
   alias TalesForge.Game.Records
+  alias TalesForge.Game.Records.Persist
   alias TalesForge.Game.Rules.Mechanics
   alias TalesForge.Game.Schemas.GameSession
   alias TalesForge.Game.Sessions.PubSub, as: SessionPubSub
   alias TalesForge.Game.Sessions.Request
-  alias TalesForge.Game.Store
-  alias TalesForge.Game.Structs.PlayerAction
   alias TalesForge.Ops.Config
   alias TalesForge.Repo
   alias TalesForge.Workers.{ProcessScene, ProcessTurn}
@@ -385,7 +385,7 @@ defmodule TalesForge.Game.Sessions do
   end
 
   defp jev_context(session) do
-    turn_number = Store.next_turn_number(session.id)
+    turn_number = Persist.next_turn_number(session.id)
     session |> Context.build_intent_context() |> Map.put("turn_number", turn_number)
   end
 
@@ -442,7 +442,7 @@ defmodule TalesForge.Game.Sessions do
       latency_ms: timing.elapsed_ms,
       started_at: timing.started_at,
       game_session_id: session.id,
-      turn_number: Store.next_turn_number(session.id)
+      turn_number: Persist.next_turn_number(session.id)
     }
     |> put_meta(timing[:meta])
     |> Map.merge(Tags.for_world(session.world_state))
@@ -485,7 +485,7 @@ defmodule TalesForge.Game.Sessions do
     pending = get_pending(req.session, clarification_id)
     option = pending_option(pending, option_id)
 
-    extraction = %TalesForge.Game.Structs.IntentExtraction{
+    extraction = %TalesForge.Game.Actions.IntentExtraction{
       overall_intent: pending["overall_intent"],
       actions: pending_actions(pending, option),
       primary_index: option["action_index"],
@@ -497,7 +497,7 @@ defmodule TalesForge.Game.Sessions do
   end
 
   defp pending_actions(%{"actions" => actions}, _option) when is_list(actions),
-    do: Enum.map(actions, &TalesForge.Game.Structs.SingleAction.decode/1)
+    do: Enum.map(actions, &TalesForge.Game.Actions.SingleAction.decode/1)
 
   defp pending_actions(pending, option), do: [heuristic_from_pending(pending, option)]
 

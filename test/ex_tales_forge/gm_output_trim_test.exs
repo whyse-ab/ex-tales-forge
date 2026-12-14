@@ -15,12 +15,12 @@ defmodule TalesForge.GMOutputTrimTest do
   alias TalesForge.AI.LLM
   alias TalesForge.AI.Prompt.Assemble
   alias TalesForge.AI.Prompt.Files
+  alias TalesForge.Game.Actions.GMReply
+  alias TalesForge.Game.Actions.PlayerAction
   alias TalesForge.Game.Context
   alias TalesForge.Game.Intent
-  alias TalesForge.Game.Processor
+  alias TalesForge.Game.Turn
   alias TalesForge.Game.Sessions
-  alias TalesForge.Game.Structs.GMStructuredResponse
-  alias TalesForge.Game.Structs.PlayerAction
 
   @removed_fields ~w(context_summary npc_memory_updates)
 
@@ -71,7 +71,7 @@ defmodule TalesForge.GMOutputTrimTest do
       "npc_memory_updates" => [%{"npc_id" => "marta_kellen", "summary" => "A GM memory."}]
     }
 
-    gm = GMStructuredResponse.decode(legacy)
+    gm = GMReply.decode(legacy)
     assert gm.narrative == "n"
 
     for field <- @removed_fields do
@@ -112,7 +112,7 @@ defmodule TalesForge.GMOutputTrimTest do
     end)
 
     assert {:ok, %{turn_count: 1}} =
-             Processor.run(session.id, {"look around the tavern", player_action})
+             Turn.run(session.id, {"look around the tavern", player_action})
 
     session = Sessions.get_session!(session.id)
 

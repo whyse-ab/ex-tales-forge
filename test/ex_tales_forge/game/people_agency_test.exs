@@ -3,16 +3,16 @@ defmodule TalesForge.Game.PeopleAgencyTest do
   alias TalesForge.Characters.People
 
   alias TalesForge.AI.Prompt.Assemble
-  alias TalesForge.Game.ActionHandler
-  alias TalesForge.Game.Board
+  alias TalesForge.Game.Actions.MechanicalResolution
+  alias TalesForge.Game.Actions.PlayerAction
   alias TalesForge.Game.Context
   alias TalesForge.Game.Events
   alias TalesForge.Game.Intent
-  alias TalesForge.Game.Processor
+  alias TalesForge.Game.Turn
+  alias TalesForge.Game.Resolution
+  alias TalesForge.Game.Rules.Actions
   alias TalesForge.Game.Schemas.SessionEvent
   alias TalesForge.Game.Sessions
-  alias TalesForge.Game.Structs.MechanicalResolution
-  alias TalesForge.Game.Structs.PlayerAction
   alias TalesForge.Repo
   alias TalesForge.World.Fronts
   alias TalesForge.World.Fronts.Play.{Move, Moves}
@@ -245,7 +245,7 @@ defmodule TalesForge.Game.PeopleAgencyTest do
     events =
       Events.from_turn(%Events.Turn{
         player_action: player_action,
-        handler: ActionHandler.resolve(player_action),
+        handler: Actions.resolve(player_action),
         mechanical: %MechanicalResolution{outcome: "none"},
         world_before: world,
         world_after: world,
@@ -271,11 +271,11 @@ defmodule TalesForge.Game.PeopleAgencyTest do
         }
       })
 
-    handler = ActionHandler.resolve(player_action)
+    handler = Actions.resolve(player_action)
 
     {:ok, _} =
-      Processor.simulate!(
-        %Board{
+      Turn.simulate!(
+        %Resolution{
           session: session,
           player_action: player_action,
           handler: handler,
@@ -296,11 +296,11 @@ defmodule TalesForge.Game.PeopleAgencyTest do
         "action" => %{"action_type" => "move", "target" => location, "parameters" => %{}}
       })
 
-    handler = ActionHandler.resolve(player_action)
+    handler = Actions.resolve(player_action)
 
     {:ok, _} =
-      Processor.simulate!(
-        %Board{
+      Turn.simulate!(
+        %Resolution{
           session: session,
           player_action: player_action,
           handler: handler,
@@ -315,11 +315,11 @@ defmodule TalesForge.Game.PeopleAgencyTest do
   defp wait(session, raw) do
     {bundle, _} = Intent.resolve_bundle(raw, %{"exits" => [], "present_npcs" => []})
     player_action = Intent.validate_player_action(bundle, %{})
-    handler = ActionHandler.resolve(player_action)
+    handler = Actions.resolve(player_action)
 
     {:ok, _} =
-      Processor.simulate!(
-        %Board{
+      Turn.simulate!(
+        %Resolution{
           session: session,
           player_action: player_action,
           handler: handler,

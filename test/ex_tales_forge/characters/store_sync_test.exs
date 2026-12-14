@@ -7,13 +7,13 @@ defmodule TalesForge.Characters.StoreSyncTest do
 
   alias TalesForge.Characters.Memory.Relationships
   alias TalesForge.Characters.{Roster, Store}
-  alias TalesForge.Game.ActionHandler
-  alias TalesForge.Game.Board
+  alias TalesForge.Game.Actions.MechanicalResolution
   alias TalesForge.Game.Intent
-  alias TalesForge.Game.Processor
+  alias TalesForge.Game.Turn
+  alias TalesForge.Game.Resolution
+  alias TalesForge.Game.Rules.Actions
   alias TalesForge.Game.Schemas.GameSession
   alias TalesForge.Game.Sessions
-  alias TalesForge.Game.Structs.MechanicalResolution
   alias TalesForge.Repo
 
   setup do
@@ -30,11 +30,11 @@ defmodule TalesForge.Characters.StoreSyncTest do
     action = Intent.validate_player_action(bundle, %{})
 
     {:ok, _} =
-      Processor.simulate!(
-        %Board{
+      Turn.simulate!(
+        %Resolution{
           session: session,
           player_action: action,
-          handler: ActionHandler.resolve(action),
+          handler: Actions.resolve(action),
           mechanical: %MechanicalResolution{outcome: "none"},
           opts: [improvement_rolls: rolls]
         },

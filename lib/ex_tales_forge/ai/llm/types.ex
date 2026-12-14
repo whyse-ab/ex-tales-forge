@@ -37,8 +37,8 @@ defmodule TalesForge.AI.LLM.GmTurn do
   `:on_text`, `:variant`).
   """
 
-  alias TalesForge.Game.Structs.HandlerResult
-  alias TalesForge.Game.Structs.PlayerAction
+  alias TalesForge.Game.Actions.ActionResult
+  alias TalesForge.Game.Actions.PlayerAction
 
   @enforce_keys [:player_action, :handler]
   defstruct [:player_action, :handler, messages: [], turn_number: 0, opts: []]
@@ -46,7 +46,7 @@ defmodule TalesForge.AI.LLM.GmTurn do
   @type t :: %__MODULE__{
           messages: [map()],
           player_action: PlayerAction.t(),
-          handler: HandlerResult.t(),
+          handler: ActionResult.t(),
           turn_number: integer(),
           opts: keyword()
         }

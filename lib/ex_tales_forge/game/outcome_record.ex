@@ -6,7 +6,7 @@ defmodule TalesForge.Game.OutcomeRecord.Input do
   (`inventory_result`, nil without an inventory action).
   """
 
-  alias TalesForge.Game.Structs.SingleAction
+  alias TalesForge.Game.Actions.SingleAction
 
   @enforce_keys [:action]
   defstruct [:action, world_before: %{}, world_after: %{}, handler: %{}, inventory_result: nil]
@@ -39,8 +39,8 @@ defmodule TalesForge.Game.OutcomeRecord do
   decision 1).
   """
 
+  alias TalesForge.Game.Actions.SingleAction
   alias TalesForge.Game.OutcomeRecord.Input
-  alias TalesForge.Game.Structs.SingleAction
   alias TalesForge.Game.Trade.Inventory
 
   # The fixed rejection phrasing of the GM prompt (design §4, #180 "premise
@@ -73,7 +73,7 @@ defmodule TalesForge.Game.OutcomeRecord do
       iex> before = %{"world_tick" => 40, "location_id" => "smithy",
       ...>   "character" => %{"location_id" => "smithy", "coins" => %{"copper" => 300},
       ...>   "inventory" => [%{"id" => "hunting_knife", "name" => "hunting knife", "quantity" => 1}]}}
-      iex> action = %TalesForge.Game.Structs.SingleAction{action_type: :sell, target: "smith",
+      iex> action = %TalesForge.Game.Actions.SingleAction{action_type: :sell, target: "smith",
       ...>   parameters: %{"item_id" => "enchanted_armor"}}
       iex> record = TalesForge.Game.OutcomeRecord.build(%TalesForge.Game.OutcomeRecord.Input{
       ...>   world_before: before, world_after: before, action: action, handler: %{handler: "inventory"},

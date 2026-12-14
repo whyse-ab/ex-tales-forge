@@ -1,9 +1,9 @@
 defmodule TalesForge.Game.Intent.ClarifyTest do
   use ExUnit.Case, async: true
 
+  alias TalesForge.Game.Actions.IntentExtraction
+  alias TalesForge.Game.Actions.SingleAction
   alias TalesForge.Game.Intent.Clarify
-  alias TalesForge.Game.Structs.IntentExtraction
-  alias TalesForge.Game.Structs.SingleAction
 
   doctest Clarify
 
@@ -160,7 +160,7 @@ defmodule TalesForge.Game.Intent.ClarifyTest do
   end
 
   # #832: an unclear buy carries its buy read, so the board makes its priced
-  # goods the open offer (`TalesForge.Game.Board`). The shape (one item, a
+  # goods the open offer (`TalesForge.Game.Resolution`). The shape (one item, a
   # bundle, a pick-one) comes from the words, in `Inventory.named_item/3`.
   describe "the unclear buy carries its buy (#832)" do
     for words <- [

@@ -16,7 +16,7 @@ defmodule TalesForge.Game.PremiseFirstReplayTest do
   import Ecto.Query
   import TalesForge.PlaytestHelpers, only: [stub_llm: 1]
 
-  alias TalesForge.Game.Processor
+  alias TalesForge.Game.Turn
   alias TalesForge.Game.Schemas.GameSession
   alias TalesForge.Game.Schemas.SessionEvent
   alias TalesForge.Game.Sessions
@@ -74,7 +74,7 @@ defmodule TalesForge.Game.PremiseFirstReplayTest do
 
   defp play(session_id, step) do
     before = outcome_events(session_id)
-    assert {:ok, _payload} = Processor.run(session_id, {step["text"], step["player_action"]})
+    assert {:ok, _payload} = Turn.run(session_id, {step["text"], step["player_action"]})
     assert_received {:gm_prompt, prompt}
     [record] = outcome_events(session_id) -- before
     {record, prompt}

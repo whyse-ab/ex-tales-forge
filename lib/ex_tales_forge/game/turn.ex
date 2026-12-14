@@ -12,11 +12,11 @@ defmodule TalesForge.Game.Gm do
   alias TalesForge.AI.Calls.Steps
   alias TalesForge.AI.LLM.GmTurn
   alias TalesForge.Game.Checks.NarrationGuard
-  alias TalesForge.Game.Run
+  alias TalesForge.Game.Turn.State
 
   @doc "Writes `narration`."
-  @spec narrate(Run.t()) :: Run.t()
-  def narrate(%Run{adapters: adapters, session: session} = turn) do
+  @spec narrate(State.t()) :: State.t()
+  def narrate(%State{adapters: adapters, session: session} = turn) do
     NarrationGuard.Step.narrate(turn, fn on_text ->
       Steps.time(:gm, fn ->
         adapters.gm.(%GmTurn{
@@ -31,13 +31,13 @@ defmodule TalesForge.Game.Gm do
   end
 end
 
-defmodule TalesForge.Game.Processor do
+defmodule TalesForge.Game.Turn do
   @moduledoc """
-  Runs a turn: one pipe over a `%TalesForge.Game.Run{}` struct (premise,
+  Runs a turn: one pipe over a `%TalesForge.Game.Turn.State{}` struct (premise,
   mechanics, NPCs, notice, prompt, GM, outcome; the stages are in
-  `TalesForge.Game.Run`), timed per step, then broadcast. The board step is
-  `TalesForge.Game.Board`; the Multi and the signals are
-  `TalesForge.Game.Store`. Neither calls back into this module.
+  `TalesForge.Game.Turn.State`), timed per step, then broadcast. The board step is
+  `TalesForge.Game.Resolution`; the Multi and the signals are
+  `TalesForge.Game.Records.Persist`. Neither calls back into this module.
 
   The premise check runs first, against the state
   before the turn. A claim that the state contradicts blocks the action: the
@@ -53,11 +53,10 @@ defmodule TalesForge.Game.Processor do
 
   alias TalesForge.AI.Calls.{Steps, Tags}
 
-  alias TalesForge.Game.Structs.GMStructuredResponse
-  alias TalesForge.Game.Structs.PlayerAction
+  alias TalesForge.Game.Actions.GMReply
+  alias TalesForge.Game.Actions.PlayerAction
 
   alias TalesForge.AI.LLM
-  alias TalesForge.Game.Board
   alias TalesForge.Game.Gm
   alias TalesForge.Game.Intention
   alias TalesForge.Game.Mechanics
@@ -66,10 +65,11 @@ defmodule TalesForge.Game.Processor do
   alias TalesForge.Game.Place
   alias TalesForge.Game.Prompt
   alias TalesForge.Game.Reactions
-  alias TalesForge.Game.Run
+  alias TalesForge.Game.Records.Persist
+  alias TalesForge.Game.Resolution
   alias TalesForge.Game.Schemas.GameSession
   alias TalesForge.Game.Sessions.PubSub, as: SessionPubSub
-  alias TalesForge.Game.Store
+  alias TalesForge.Game.Turn.State
   alias TalesForge.Repo
 
   @doc """
@@ -111,12 +111,12 @@ defmodule TalesForge.Game.Processor do
 
       %GameSession{} = stored ->
         session = Characters.put_sheets(stored)
-        turn_number = Store.next_turn_number(session_id)
+        turn_number = Persist.next_turn_number(session_id)
 
         {result, steps} =
           Steps.collect(fn ->
             {session, turn_number}
-            |> Run.new({raw_action, PlayerAction.decode(player_action_map)}, opts)
+            |> State.new({raw_action, PlayerAction.decode(player_action_map)}, opts)
             |> PremiseCheck.Step.check()
             |> Mechanics.apply()
             |> Reactions.react()
@@ -125,7 +125,7 @@ defmodule TalesForge.Game.Processor do
             |> Prompt.build()
             |> Gm.narrate()
             |> Outcome.persist()
-            |> Run.result()
+            |> State.result()
           end)
 
         Steps.record(steps, {session_id, turn_number}, Tags.for_world(session.world_state))
@@ -177,12 +177,12 @@ defmodule TalesForge.Game.Processor do
   defp crash_reason(kind, _reason), do: "crashed: #{kind}"
 
   @doc false
-  @spec simulate!(Board.t(), String.t()) :: {:ok, map()} | {:error, term()}
+  @spec simulate!(Resolution.t(), String.t()) :: {:ok, map()} | {:error, term()}
   def simulate!(
-        %Board{session: session, handler: handler, mechanical: mechanical} = board,
+        %Resolution{session: session, handler: handler, mechanical: mechanical} = board,
         raw_action
       ) do
-    gm_result = %GMStructuredResponse{narrative: "ok"}
+    gm_result = %GMReply{narrative: "ok"}
 
     character = Map.get(session.world_state || %{}, "character", %{})
 
@@ -194,12 +194,12 @@ defmodule TalesForge.Game.Processor do
       training: training,
       traders: traders
     } =
-      Board.resolve(%{board | character: character})
+      Resolution.resolve(%{board | character: character})
 
-    Store.persist(%Store{
+    Persist.persist(%Persist{
       session: session,
       world: world_board,
-      number: Store.next_turn_number(session.id),
+      number: Persist.next_turn_number(session.id),
       raw_action: raw_action,
       ctx: %{
         handler: handler,

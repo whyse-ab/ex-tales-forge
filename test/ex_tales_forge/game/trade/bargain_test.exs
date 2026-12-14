@@ -4,12 +4,12 @@ defmodule TalesForge.Game.Trade.BargainTest do
 
   alias TalesForge.Characters.Memory.Relationships
   alias TalesForge.Characters.Roster
-  alias TalesForge.Game.ActionHandler
-  alias TalesForge.Game.Board
+  alias TalesForge.Game.Actions.MechanicalResolution
+  alias TalesForge.Game.Actions.PlayerAction
+  alias TalesForge.Game.Actions.SingleAction
+  alias TalesForge.Game.Resolution
+  alias TalesForge.Game.Rules.Actions
   alias TalesForge.Game.Sessions
-  alias TalesForge.Game.Structs.MechanicalResolution
-  alias TalesForge.Game.Structs.PlayerAction
-  alias TalesForge.Game.Structs.SingleAction
   alias TalesForge.Game.Trade.Inventory
 
   doctest TalesForge.Game.Trade.Bargain
@@ -41,10 +41,10 @@ defmodule TalesForge.Game.Trade.BargainTest do
       }
     }
 
-    Board.resolve(%Board{
+    Resolution.resolve(%Resolution{
       session: session,
       character: session.world_state["character"],
-      handler: ActionHandler.resolve(action),
+      handler: Actions.resolve(action),
       player_action: action,
       mechanical: %MechanicalResolution{},
       opts: opts

@@ -17,7 +17,7 @@ defmodule TalesForge.Game.Rules.Rest do
   stays as it is.
   """
 
-  alias TalesForge.Game.Structs.HandlerResult
+  alias TalesForge.Game.Actions.ActionResult
   alias TalesForge.World.Clock
   alias TalesForge.World.Crossroads
 
@@ -112,10 +112,10 @@ defmodule TalesForge.Game.Rules.Rest do
 
   ## Examples
 
-      iex> alias TalesForge.Game.Structs.HandlerResult
+      iex> alias TalesForge.Game.Actions.ActionResult
       iex> world = %{"location_id" => "crossroads_square",
       ...>   "locations" => %{"crossroads_square" => %{"name" => "Crossroads Square"}}}
-      iex> result = %HandlerResult{handler: "wait", notes: "Wait 32 ticks.", state_hints: %{"ticks" => 32}}
+      iex> result = %ActionResult{handler: "wait", notes: "Wait 32 ticks.", state_hints: %{"ticks" => 32}}
       iex> short = TalesForge.Game.Rules.Rest.apply(result, world, "I go to sleep")
       iex> short.state_hints["ticks"]
       4
@@ -124,9 +124,9 @@ defmodule TalesForge.Game.Rules.Rest do
       iex> TalesForge.Game.Rules.Rest.apply(result, world, "I wait eight hours").state_hints["ticks"]
       32
   """
-  @spec apply(HandlerResult.t(), map(), String.t() | nil) :: HandlerResult.t()
+  @spec apply(ActionResult.t(), map(), String.t() | nil) :: ActionResult.t()
   def apply(
-        %HandlerResult{handler: "wait", state_hints: %{"ticks" => ticks}} = result,
+        %ActionResult{handler: "wait", state_hints: %{"ticks" => ticks}} = result,
         world,
         text
       )
@@ -137,7 +137,7 @@ defmodule TalesForge.Game.Rules.Rest do
          not rest_place?(world, location_id) do
       short = Clock.ticks_per_hour()
 
-      %HandlerResult{
+      %ActionResult{
         result
         | notes:
             "Wait #{short} ticks. The character asked to sleep, but there is no bed here " <>
@@ -265,13 +265,13 @@ defmodule TalesForge.Game.Rules.WalkThenTrade do
   Hilde" (Gentry, playtest v392, session 63094001 T8). The intent step
   (`TalesForge.Game.Intent`) gives the trade a `"move_to"` when the words name
   a place the character can reach in one walk (no checkpoint on the way);
-  the board step (`TalesForge.Game.Board`) walks there, then trades
+  the board step (`TalesForge.Game.Resolution`) walks there, then trades
   there. The turn costs the walk, then the trade. Pure.
   """
 
+  alias TalesForge.Game.Actions.SingleAction
   alias TalesForge.Game.Rules.Movement
   alias TalesForge.Game.Rules.Travel
-  alias TalesForge.Game.Structs.SingleAction
   alias TalesForge.World
 
   @doc """
@@ -283,7 +283,7 @@ defmodule TalesForge.Game.Rules.WalkThenTrade do
       ...>   "inn" => %{"name" => "The Inn", "exits" => ["smithy"]},
       ...>   "smithy" => %{"name" => "Smithy", "exits" => ["inn"]}}
       iex> at = %{"location_id" => "inn", "places" => places}
-      iex> sell = %TalesForge.Game.Structs.SingleAction{action_type: :sell, target: "smith", parameters: %{}}
+      iex> sell = %TalesForge.Game.Actions.SingleAction{action_type: :sell, target: "smith", parameters: %{}}
       iex> TalesForge.Game.Rules.WalkThenTrade.walk(sell, Map.put(at, "overall_intent", "I walk to the smithy and sell my knife.")).parameters
       %{"move_to" => "smithy"}
       iex> TalesForge.Game.Rules.WalkThenTrade.walk(sell, Map.put(at, "overall_intent", "I sell my knife.")) == sell

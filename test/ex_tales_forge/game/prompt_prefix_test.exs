@@ -13,12 +13,12 @@ defmodule TalesForge.Game.PromptPrefixTest do
   alias TalesForge.AI.LLM
   alias TalesForge.AI.Prompt.Assemble
   alias TalesForge.AI.Prompt.Files
+  alias TalesForge.Game.Actions.ActionResult
+  alias TalesForge.Game.Actions.MechanicalResolution
+  alias TalesForge.Game.Actions.PlayerAction
+  alias TalesForge.Game.Actions.SingleAction
   alias TalesForge.Game.Context
   alias TalesForge.Game.Sessions
-  alias TalesForge.Game.Structs.HandlerResult
-  alias TalesForge.Game.Structs.MechanicalResolution
-  alias TalesForge.Game.Structs.PlayerAction
-  alias TalesForge.Game.Structs.SingleAction
 
   @per_turn_markers [
     "Validated player action (turn",
@@ -311,7 +311,7 @@ defmodule TalesForge.Game.PromptPrefixTest do
     {%PlayerAction{
        overall_intent: text,
        action: %SingleAction{action_type: :observe, target: nil}
-     }, %HandlerResult{handler: "observe", skill: "insight"}}
+     }, %ActionResult{handler: "observe", skill: "insight"}}
   end
 
   defp other_character(world) do

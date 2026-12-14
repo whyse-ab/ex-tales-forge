@@ -15,9 +15,9 @@ defmodule TalesForge.Ops.Eval.Readers do
 
   alias TalesForge.AI.Jev, as: AIJev
   alias TalesForge.Game
+  alias TalesForge.Game.Actions.IntentExtraction
+  alias TalesForge.Game.Actions.SingleAction
   alias TalesForge.Game.Checks.SelfCheck
-  alias TalesForge.Game.Structs.IntentExtraction
-  alias TalesForge.Game.Structs.SingleAction
   alias TalesForge.Ops.Eval.{JevCall, JevRequest}
 
   defmodule Input do

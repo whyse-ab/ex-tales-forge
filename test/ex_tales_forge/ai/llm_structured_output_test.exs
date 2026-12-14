@@ -2,11 +2,11 @@ defmodule TalesForge.AI.LLMStructuredOutputTest do
   use TalesForge.DataCase, async: false
 
   alias TalesForge.AI.LLM
+  alias TalesForge.Game.Actions.ActionResult
+  alias TalesForge.Game.Actions.GMReply
+  alias TalesForge.Game.Actions.PlayerAction
+  alias TalesForge.Game.Actions.SingleAction
   alias TalesForge.Game.Sessions
-  alias TalesForge.Game.Structs.GMStructuredResponse
-  alias TalesForge.Game.Structs.HandlerResult
-  alias TalesForge.Game.Structs.PlayerAction
-  alias TalesForge.Game.Structs.SingleAction
 
   @system "GM SYSTEM"
   @user "RULES AND STATE"
@@ -49,7 +49,7 @@ defmodule TalesForge.AI.LLMStructuredOutputTest do
         overall_intent: "look around",
         action: %SingleAction{action_type: :observe}
       },
-      handler: %HandlerResult{handler: "observe"},
+      handler: %ActionResult{handler: "observe"},
       turn_number: 1,
       opts: [session_id: session.id]
     })
@@ -65,7 +65,7 @@ defmodule TalesForge.AI.LLMStructuredOutputTest do
   } do
     stub_replies([~s({"narrative":"The lamp gutters."})])
 
-    assert {:ok, %GMStructuredResponse{narrative: "The lamp gutters."}} = gm_turn(session)
+    assert {:ok, %GMReply{narrative: "The lamp gutters."}} = gm_turn(session)
 
     {raw, request} = next_request()
 
@@ -90,7 +90,7 @@ defmodule TalesForge.AI.LLMStructuredOutputTest do
   } do
     stub_replies(["not json {", ~s({"narrative":"Second try."})])
 
-    assert {:ok, %GMStructuredResponse{narrative: "Second try."}} = gm_turn(session)
+    assert {:ok, %GMReply{narrative: "Second try."}} = gm_turn(session)
 
     {_raw, first} = next_request()
     {_raw, retry} = next_request()
@@ -106,7 +106,7 @@ defmodule TalesForge.AI.LLMStructuredOutputTest do
       ~s({"narrative":"Now with prose."})
     ])
 
-    assert {:ok, %GMStructuredResponse{narrative: "Now with prose."}} = gm_turn(session)
+    assert {:ok, %GMReply{narrative: "Now with prose."}} = gm_turn(session)
 
     {_raw, first} = next_request()
     {_raw, retry} = next_request()

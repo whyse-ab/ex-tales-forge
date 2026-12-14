@@ -5,7 +5,7 @@ defmodule TalesForge.Game.Trade.BundleTest do
   alias TalesForge.Game.Trade.Inventory
 
   doctest Bundle
-  alias TalesForge.Game.Structs.SingleAction
+  alias TalesForge.Game.Actions.SingleAction
 
   @stock [
     %{"id" => "ale_mug", "name" => "Ale", "price_copper" => 2},

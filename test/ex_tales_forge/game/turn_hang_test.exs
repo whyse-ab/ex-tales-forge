@@ -10,7 +10,7 @@ defmodule TalesForge.Game.TurnHangTest do
   check (the prompt asks for a skill only when a roll is needed).
   `SingleAction.decode/1` used `Map.get(map, "parameters", %{})`, whose
   default covers only a missing key, so the action kept `parameters: nil`,
-  and `ActionHandler.resolve/2` crashed on `Map.get(nil, "skill")`
+  and `Rules.Actions.resolve/2` crashed on `Map.get(nil, "skill")`
   (BadMapError). Oban caught the raise, retried three times and discarded the
   job, all without a log line or a `:turn_failed` broadcast.
 
@@ -22,21 +22,20 @@ defmodule TalesForge.Game.TurnHangTest do
   import ExUnit.CaptureLog
   import TalesForge.PlaytestHelpers
 
+  alias TalesForge.Game.Actions.IntentExtraction
+  alias TalesForge.Game.Actions.PlayerAction
+  alias TalesForge.Game.Actions.SingleAction
   alias TalesForge.Game.Context
   alias TalesForge.Game.Intent
-  alias TalesForge.Game.Processor
   alias TalesForge.Game.Schemas.Turn
   alias TalesForge.Game.Sessions
   alias TalesForge.Game.Sessions.PubSub, as: SessionPubSub
-  alias TalesForge.Game.Structs.IntentExtraction
-  alias TalesForge.Game.Structs.PlayerAction
-  alias TalesForge.Game.Structs.SingleAction
   alias TalesForge.Ops.Playtest.Runner
   alias TalesForge.Repo
   alias TalesForge.Schemas.{AICall, PlaytestRun}
   alias TalesForge.Workers.ProcessTurn
 
-  doctest TalesForge.Game.Structs.SingleAction
+  doctest TalesForge.Game.Actions.SingleAction
 
   @lars_t3_text "I'll head to the market square and talk to Osric Vane about clearing that orc nest. " <>
                   "Sounds like a solid quest worth taking on."
@@ -150,7 +149,7 @@ defmodule TalesForge.Game.TurnHangTest do
       session = session()
       {_label, raw_action, player_action} = List.last(@hung_jobs)
 
-      assert {:ok, payload} = Processor.run(session.id, {raw_action, player_action})
+      assert {:ok, payload} = TalesForge.Game.Turn.run(session.id, {raw_action, player_action})
       assert payload.world_state["location_id"] == "market_square"
     end
   end
@@ -265,7 +264,7 @@ defmodule TalesForge.Game.TurnHangTest do
 
       assert log =~ "turn processor crashed session=#{session.id} turn=1"
       assert log =~ "FunctionClauseError"
-      assert log =~ "processor.ex"
+      assert log =~ "turn.ex"
 
       assert_received {:turn_failed, "crashed: FunctionClauseError"}
 

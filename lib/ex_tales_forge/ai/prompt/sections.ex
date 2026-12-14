@@ -362,9 +362,9 @@ defmodule TalesForge.AI.Prompt.Sections.GmTurnAction do
   # the handler result. It follows the turn sections with no separator.
   use TalesForge.AI.Prompt.Section, id: :gm_turn_action, slot: :turn
 
+  alias TalesForge.Game.Actions.ActionResult
+  alias TalesForge.Game.Actions.PlayerAction
   alias TalesForge.Game.Context
-  alias TalesForge.Game.Structs.HandlerResult
-  alias TalesForge.Game.Structs.PlayerAction
 
   @impl true
   def glue, do: ""
@@ -386,7 +386,7 @@ defmodule TalesForge.AI.Prompt.Sections.GmTurnAction do
       Jason.encode!(handler_payload(data.handler), pretty: true)
   end
 
-  defp handler_payload(%HandlerResult{} = handler) do
+  defp handler_payload(%ActionResult{} = handler) do
     hints = handler.state_hints || %{}
 
     %{
@@ -403,7 +403,7 @@ defmodule TalesForge.AI.Prompt.Sections.GmTurnAction do
     })
   end
 
-  # The board's decision on a buy or a sale (`TalesForge.Game.Board.trade_outcome/2`):
+  # The board's decision on a buy or a sale (`TalesForge.Game.Resolution.trade_outcome/2`):
   # the GM narrates that outcome and no other.
   defp trade_line(%{"status" => "done", "detail" => detail}),
     do:

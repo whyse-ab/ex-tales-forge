@@ -3,9 +3,9 @@ defmodule TalesForge.Game.Trade.InventoryTest do
 
   alias TalesForge.Characters.GameCharacter
   alias TalesForge.Characters.Roster
+  alias TalesForge.Game.Actions.SingleAction
   alias TalesForge.Game.Schemas.Turn
   alias TalesForge.Game.Sessions
-  alias TalesForge.Game.Structs.SingleAction
   alias TalesForge.Game.Trade.Inventory
   alias TalesForge.Repo
   alias TalesForge.World.Crossroads
@@ -316,7 +316,7 @@ defmodule TalesForge.Game.Trade.InventoryTest do
     end
   end
 
-  # Review of #849: `Board.trader_id/3` uses `Inventory.seller/2`. A sale
+  # Review of #849: `Resolution.trader_id/3` uses `Inventory.seller/2`. A sale
   # goes to a present NPC with no stock too, and to no NPC that is absent.
   describe "seller/2 for a sale" do
     test "a present NPC with no stock is the trader; an absent NPC is not" do

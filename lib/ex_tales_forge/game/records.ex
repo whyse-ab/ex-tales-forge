@@ -18,7 +18,7 @@ defmodule TalesForge.Game.Records do
   alias TalesForge.Repo
 
   @doc """
-  Adds a `:turn_record` step for a `%TalesForge.Game.Store{}` (its session,
+  Adds a `:turn_record` step for a `%TalesForge.Game.Records.Persist{}` (its session,
   turn number and `ctx.gm_prompt`, the messages the GM got). It reads the purses
   after the earlier steps wrote them. The step never fails the transaction: a
   failed write rolls back to a savepoint and is logged.

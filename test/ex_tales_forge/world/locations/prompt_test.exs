@@ -2,15 +2,15 @@ defmodule TalesForge.World.Locations.PromptTest do
   use TalesForge.DataCase, async: false
 
   alias TalesForge.AI.Prompt.Sections.Surroundings
-  alias TalesForge.Game.Adapters
   alias TalesForge.Game.Checks.PremiseCheck
+  alias TalesForge.Game.Effects
   alias TalesForge.Game.Gm
   alias TalesForge.Game.Mechanics
   alias TalesForge.Game.Place
   alias TalesForge.Game.Prompt
   alias TalesForge.Game.Reactions
-  alias TalesForge.Game.Run
   alias TalesForge.Game.Sessions
+  alias TalesForge.Game.Turn.State
   alias TalesForge.World.Locations
   alias TalesForge.World.Locations.Position
   alias TalesForge.World.Locations.Positions
@@ -84,21 +84,21 @@ defmodule TalesForge.World.Locations.PromptTest do
   defp gm_prompt(session) do
     me = self()
 
-    adapters = %Adapters{
+    adapters = %Effects{
       gm: fn %TalesForge.AI.LLM.GmTurn{messages: messages} ->
         send(me, {:gm, Enum.map_join(messages, "\n", & &1.content)})
-        {:ok, %TalesForge.Game.Structs.GMStructuredResponse{narrative: "The fire crackles."}}
+        {:ok, %TalesForge.Game.Actions.GMReply{narrative: "The fire crackles."}}
       end,
       stream: fn _id, _chunk -> :ok end
     }
 
-    action = %TalesForge.Game.Structs.PlayerAction{
+    action = %TalesForge.Game.Actions.PlayerAction{
       overall_intent: "look around",
-      action: %TalesForge.Game.Structs.SingleAction{action_type: :observe, target: nil}
+      action: %TalesForge.Game.Actions.SingleAction{action_type: :observe, target: nil}
     }
 
     {session, 1}
-    |> Run.new({"look around", action}, role: :playtest, adapters: adapters)
+    |> State.new({"look around", action}, role: :playtest, adapters: adapters)
     |> PremiseCheck.Step.check()
     |> Mechanics.apply()
     |> Reactions.react()

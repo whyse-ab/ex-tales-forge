@@ -11,9 +11,9 @@ defmodule TalesForge.AI.LLM do
   alias TalesForge.Ops.Admin.AppRole
   alias TalesForge.Ops.Config
 
-  alias TalesForge.Game.Structs.GMStructuredResponse
-  alias TalesForge.Game.Structs.HandlerResult
-  alias TalesForge.Game.Structs.PlayerAction
+  alias TalesForge.Game.Actions.ActionResult
+  alias TalesForge.Game.Actions.GMReply
+  alias TalesForge.Game.Actions.PlayerAction
 
   @persona_schema %{
     "type" => "object",
@@ -480,7 +480,7 @@ defmodule TalesForge.AI.LLM do
 
   @doc """
   GM turn. `messages` come from `TalesForge.AI.Prompt.Assemble.gm_messages/3`. The reply is decoded
-  into a `GMStructuredResponse`.
+  into a `GMReply`.
 
   The call streams (`stream: true`). With `:on_text`, the function gets
   `{:text, narrative_so_far}` while the reply arrives, at most once in each
@@ -489,10 +489,10 @@ defmodule TalesForge.AI.LLM do
 
   `:variant` picks the prompt and schema (`gm_variant/1`, by app role).
   """
-  @spec complete_turn(GmTurn.t()) :: result(GMStructuredResponse.t())
+  @spec complete_turn(GmTurn.t()) :: result(GMReply.t())
   def complete_turn(%GmTurn{messages: messages, player_action: %PlayerAction{}} = gm)
       when is_list(messages) do
-    %GmTurn{handler: %HandlerResult{}, turn_number: turn_number, opts: opts} = gm
+    %GmTurn{handler: %ActionResult{}, turn_number: turn_number, opts: opts} = gm
     model = tier2_model()
     variant = Keyword.get_lazy(opts, :variant, &gm_variant/0)
 
@@ -507,7 +507,7 @@ defmodule TalesForge.AI.LLM do
       }
       |> complete_json(narration_schema(variant))
       |> case do
-        {:ok, map} -> {:ok, GMStructuredResponse.decode(map)}
+        {:ok, map} -> {:ok, GMReply.decode(map)}
         error -> error
       end
     end
@@ -556,7 +556,7 @@ defmodule TalesForge.AI.LLM do
 
   defp mock_turn_response(
          %PlayerAction{} = player_action,
-         %HandlerResult{} = _handler,
+         %ActionResult{} = _handler,
          turn_number
        ) do
     narrative =
@@ -564,7 +564,7 @@ defmodule TalesForge.AI.LLM do
         "#{player_action.overall_intent}\n\n" <>
         "_Mock GM: set XAI_API_KEY for full LLM narration._"
 
-    %GMStructuredResponse{narrative: narrative, raw: %{"narrative" => narrative}}
+    %GMReply{narrative: narrative, raw: %{"narrative" => narrative}}
   end
 
   # Calls with :structured_output (a schema name) use xAI strict json_schema; the

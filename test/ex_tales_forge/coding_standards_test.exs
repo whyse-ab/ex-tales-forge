@@ -14,7 +14,7 @@ defmodule TalesForge.CodingStandardsTest do
   @documented [
     TalesForge.AI.LLM,
     Mix.Tasks.Docs.CheckLinks,
-    TalesForge.Game.Processor,
+    TalesForge.Game.Turn,
     TalesForge.Game.Context,
     TalesForge.Game.Intent,
     TalesForge.Game.Rules.Movement,

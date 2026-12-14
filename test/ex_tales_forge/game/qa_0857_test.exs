@@ -7,16 +7,16 @@ defmodule TalesForge.Game.Qa0857Test do
   use TalesForge.DataCase, async: false
 
   alias TalesForge.Characters.Defaults
+  alias TalesForge.Game.Actions.ActionResult
+  alias TalesForge.Game.Actions.MechanicalResolution
+  alias TalesForge.Game.Actions.PlayerAction
+  alias TalesForge.Game.Actions.SingleAction
   alias TalesForge.Game.Apply
   alias TalesForge.Game.Checks.PremiseCheck
   alias TalesForge.Game.Mechanics
   alias TalesForge.Game.Rules.Combat
-  alias TalesForge.Game.Run
   alias TalesForge.Game.Sessions
-  alias TalesForge.Game.Structs.HandlerResult
-  alias TalesForge.Game.Structs.MechanicalResolution
-  alias TalesForge.Game.Structs.PlayerAction
-  alias TalesForge.Game.Structs.SingleAction
+  alias TalesForge.Game.Turn.State
   alias TalesForge.World.Clock
   alias TalesForgeWeb.PlayComponents
 
@@ -47,7 +47,7 @@ defmodule TalesForge.Game.Qa0857Test do
     }
 
     {session, 1}
-    |> Run.new({text, action}, Keyword.merge(opts, flags: @flags, role: :playtest))
+    |> State.new({text, action}, Keyword.merge(opts, flags: @flags, role: :playtest))
     |> Mechanics.apply()
   end
 
@@ -162,7 +162,7 @@ defmodule TalesForge.Game.Qa0857Test do
     test "T10 \"I wait until dusk\" waits to dusk" do
       %{"text" => text} = fixture_turn("a1bed2f5", 10)
 
-      handler = %HandlerResult{
+      handler = %ActionResult{
         handler: "wait",
         notes: "Wait 4 ticks.",
         state_hints: %{"ticks" => 4}
@@ -211,7 +211,7 @@ defmodule TalesForge.Game.Qa0857Test do
 
     test "T12 the room price in the turn data is the server price" do
       %{"text" => text} = fixture_turn("a1bed2f5", 12)
-      handler = %HandlerResult{handler: "inventory", notes: nil}
+      handler = %ActionResult{handler: "inventory", notes: nil}
       world = %{"location_id" => "weary_pilgrim"}
 
       assert Apply.service_prices(handler, world, text).notes =~

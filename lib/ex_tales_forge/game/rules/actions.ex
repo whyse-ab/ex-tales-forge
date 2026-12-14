@@ -1,14 +1,14 @@
-defmodule TalesForge.Game.ActionHandler.HandlerSpec do
+defmodule TalesForge.Game.Rules.Actions.Spec do
   @moduledoc false
 
-  # One row of the action handler table (TalesForge.Game.ActionHandler).
+  # One row of the action handler table (TalesForge.Game.Rules.Actions).
   # `handler` nil means the action type's name. `notes` is a template with
   # "%type", "%target" and "%ticks". `hints` names the state hints the row
   # gives. `skill?` says whether the result carries the skill.
   defstruct handler: nil, notes: "", hints: :none, skill?: false
 end
 
-defmodule TalesForge.Game.ActionHandler do
+defmodule TalesForge.Game.Rules.Actions do
   @moduledoc false
 
   # Core pure game logic. Ecto state only.
@@ -18,11 +18,11 @@ defmodule TalesForge.Game.ActionHandler do
   # and freeform take the skill the intent step chose, and no skill means no
   # check. Combat always rolls (melee_combat unless named).
 
-  alias TalesForge.Game.ActionHandler.HandlerSpec
+  alias TalesForge.Game.Actions.ActionResult
+  alias TalesForge.Game.Actions.PlayerAction
+  alias TalesForge.Game.Rules.Actions.Spec
   alias TalesForge.Game.Rules.Catalogue
   alias TalesForge.Game.Rules.Mechanics
-  alias TalesForge.Game.Structs.HandlerResult
-  alias TalesForge.Game.Structs.PlayerAction
   alias TalesForge.World.Clock
 
   @stub_actions ~w(use_item)a
@@ -67,7 +67,7 @@ defmodule TalesForge.Game.ActionHandler do
   # `TalesForge.World.no_move/2`):
   # nothing happens, so the turn costs no game time (`tick_delta/1`).
   defp resolve_type(%PlayerAction{action: %{parameters: %{"no_move" => true}}}) do
-    %HandlerResult{
+    %ActionResult{
       handler: "narrate",
       notes: "No move: the character stays where it is. Narrate no walk.",
       state_hints: %{"no_action" => true}
@@ -75,53 +75,53 @@ defmodule TalesForge.Game.ActionHandler do
   end
 
   @checks ~w(observe interact other freeform)a
-  @stub %HandlerSpec{
+  @stub %Spec{
     handler: "freeform",
     skill?: true,
     notes: "Stub handler for %type; narrated as freeform."
   }
-  @inventory %HandlerSpec{handler: "inventory", notes: "Inventory %type.", hints: :inventory}
+  @inventory %Spec{handler: "inventory", notes: "Inventory %type.", hints: :inventory}
 
   @handlers Map.merge(
               Map.new(@stub_actions, &{&1, @stub}),
               Map.new(@inventory_actions, &{&1, @inventory})
             )
             |> Map.merge(%{
-              none_fits: %HandlerSpec{
+              none_fits: %Spec{
                 handler: "narrate",
                 notes:
                   "No mechanics: the action fits no type. Narrate the attempt with no mechanical effect.",
                 hints: :none_fits
               },
-              work: %HandlerSpec{
+              work: %Spec{
                 handler: "work",
                 notes: "Work %ticks ticks for the unskilled wage.",
                 hints: :ticks
               },
-              equip: %HandlerSpec{notes: "%type %target."},
-              give: %HandlerSpec{notes: "%type %target."},
-              wait: %HandlerSpec{handler: "wait", notes: "Wait %ticks ticks.", hints: :ticks},
-              rest: %HandlerSpec{handler: "wait", notes: "Wait %ticks ticks.", hints: :ticks},
-              train: %HandlerSpec{handler: "train", notes: "Train %ticks ticks.", hints: :ticks},
-              move: %HandlerSpec{
+              equip: %Spec{notes: "%type %target."},
+              give: %Spec{notes: "%type %target."},
+              wait: %Spec{handler: "wait", notes: "Wait %ticks ticks.", hints: :ticks},
+              rest: %Spec{handler: "wait", notes: "Wait %ticks ticks.", hints: :ticks},
+              train: %Spec{handler: "train", notes: "Train %ticks ticks.", hints: :ticks},
+              move: %Spec{
                 handler: "move",
                 skill?: true,
                 notes: "Move to %target.",
                 hints: :location
               },
-              speak: %HandlerSpec{handler: "speak", skill?: true, notes: "Speak to %target."},
-              combat: %HandlerSpec{
+              speak: %Spec{handler: "speak", skill?: true, notes: "Speak to %target."},
+              combat: %Spec{
                 handler: "skill_check",
                 skill?: true,
                 notes: "Skill check for combat."
               }
             })
-  @check %HandlerSpec{handler: "skill_check", skill?: true, notes: "Skill check for %type."}
-  @ordinary %HandlerSpec{
+  @check %Spec{handler: "skill_check", skill?: true, notes: "Skill check for %type."}
+  @ordinary %Spec{
     handler: "narrate",
     notes: "No check: ordinary %type, nothing uncertain at stake."
   }
-  @unhandled %HandlerSpec{
+  @unhandled %Spec{
     handler: "freeform",
     skill?: true,
     notes: "Unhandled action_type %type; freeform."
@@ -139,7 +139,7 @@ defmodule TalesForge.Game.ActionHandler do
 
   # Fills one table row in for the action. Combat rolls melee_combat unless a
   # skill is named.
-  defp build(%HandlerSpec{} = spec, {%PlayerAction{action: action} = player_action, skill}) do
+  defp build(%Spec{} = spec, {%PlayerAction{action: action} = player_action, skill}) do
     ticks = if spec.hints == :ticks, do: wait_ticks(player_action)
     type = to_string(action.action_type)
     skill = if action.action_type == :combat, do: skill || "melee_combat", else: skill
@@ -150,7 +150,7 @@ defmodule TalesForge.Game.ActionHandler do
       |> String.replace("%target", to_string(action.target))
       |> String.replace("%ticks", to_string(ticks))
 
-    %HandlerResult{
+    %ActionResult{
       handler: spec.handler || type,
       skill: if(spec.skill?, do: skill),
       target: action.target,

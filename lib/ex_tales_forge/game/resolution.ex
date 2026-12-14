@@ -1,4 +1,4 @@
-defmodule TalesForge.Game.Board do
+defmodule TalesForge.Game.Resolution do
   @moduledoc """
   The board step of a turn and its input: the session, the
   character, the handler, the PlayerAction, the mechanical resolution and
@@ -10,7 +10,7 @@ defmodule TalesForge.Game.Board do
   `resolve/1` runs the step: PlayerAction → handler → server mechanics → inventory → clock+move →
   events → World.Sim → Perception → vitality → banked LP spent on improvement
   attempts on a long rest (`TalesForge.Game.Rules.Progression`) → premise check.
-  The steps of `TalesForge.Game.Processor` call this module; it calls
+  The steps of `TalesForge.Game.Turn` call this module; it calls
   none of them.
 
   On a long rest the skills that improved overnight go to the per-turn GM
@@ -25,9 +25,9 @@ defmodule TalesForge.Game.Board do
   require Logger
   alias TalesForge.Characters
 
-  alias TalesForge.Game.ActionHandler
   alias TalesForge.Game.Events
   alias TalesForge.Game.OutcomeRecord
+  alias TalesForge.Game.Rules.Actions
   alias TalesForge.Game.Rules.Arrivals
   alias TalesForge.Game.Rules.Catalogue
   alias TalesForge.Game.Rules.Mechanics
@@ -41,9 +41,9 @@ defmodule TalesForge.Game.Board do
   alias TalesForge.Game.Trade.OpenOffer
   alias TalesForge.Game.Trade.Served
 
-  alias TalesForge.Game.Structs.HandlerResult
-  alias TalesForge.Game.Structs.PlayerAction
-  alias TalesForge.Game.Structs.SingleAction
+  alias TalesForge.Game.Actions.ActionResult
+  alias TalesForge.Game.Actions.PlayerAction
+  alias TalesForge.Game.Actions.SingleAction
 
   alias TalesForge.Characters.GameCharacter
   alias TalesForge.Game.Apply
@@ -220,7 +220,7 @@ defmodule TalesForge.Game.Board do
   # A trade that walked first (TalesForge.Game.Rules.WalkThenTrade) costs the walk,
   # then the trade.
   defp ticks(world, handler, from) do
-    delta = ActionHandler.tick_delta(handler)
+    delta = Actions.tick_delta(handler)
 
     case {handler.handler, WalkThenTrade.ticks(world, from)} do
       {_, nil} -> delta
@@ -277,10 +277,10 @@ defmodule TalesForge.Game.Board do
   end
 
   defp long_rest?(%{state_hints: %{"sleep_ticks" => _}} = handler),
-    do: handler |> ActionHandler.tick_delta() |> Progression.long_rest?()
+    do: handler |> Actions.tick_delta() |> Progression.long_rest?()
 
   defp long_rest?(%{handler: "wait"} = handler),
-    do: handler |> ActionHandler.tick_delta() |> Progression.long_rest?()
+    do: handler |> Actions.tick_delta() |> Progression.long_rest?()
 
   defp long_rest?(_handler), do: false
 
@@ -320,7 +320,7 @@ defmodule TalesForge.Game.Board do
   defp trainer_personality(_session_id, _npc_id), do: %{}
 
   @doc false
-  @spec apply_mechanics(map() | nil, PlayerAction.t(), HandlerResult.t()) :: {map(), struct()}
+  @spec apply_mechanics(map() | nil, PlayerAction.t(), ActionResult.t()) :: {map(), struct()}
   def apply_mechanics(world_state, player_action, handler) do
     character = Map.get(world_state || %{}, "character", %{})
     Mechanics.apply_server_mechanics(character, player_action, handler)
@@ -381,7 +381,7 @@ defmodule TalesForge.Game.Board do
   # The inventory step is pure; the traders it reads are loaded here, with
   # the `refusals` (trader id to reason) of the ones who will not trade, and
   # the traders whose inventory and coins it changes go with the result
-  # (`:traders`), saved in the turn's transaction (`Game.Store`) with the
+  # (`:traders`), saved in the turn's transaction (`Game.Records.Persist`) with the
   # character, so a trade is all or nothing.
   defp apply_inventory(world_state, %__MODULE__{session: session} = board, refusals) do
     action = board.player_action.action
@@ -572,7 +572,7 @@ defmodule TalesForge.Game.Board do
   defp premise_result(_handler, result), do: result
 
   # Stage 3 rejected the action, so the turn costs no game time
-  # (ActionHandler.tick_delta/1).
+  # (Actions.tick_delta/1).
   defp mark_rejected(handler, {:error, _reason}),
     do: %{handler | state_hints: Map.put(handler.state_hints || %{}, "rejected", true)}
 
@@ -628,13 +628,13 @@ defmodule TalesForge.Game.Board do
   that paid nothing narrated as paid) and 3d9788e0 (a sale the server made
   narrated as refused), 2026-10-18.
 
-      iex> refused = %TalesForge.Game.Structs.HandlerResult{handler: "inventory",
+      iex> refused = %TalesForge.Game.Actions.ActionResult{handler: "inventory",
       ...>   state_hints: %{"trade" => %{"status" => "refused", "detail" => "No price for travel cloak: nothing changed hands."}}}
-      iex> TalesForge.Game.Board.trade_outcome(%TalesForge.Game.Structs.HandlerResult{handler: "inventory"}, refused).state_hints["reason"]
+      iex> TalesForge.Game.Resolution.trade_outcome(%TalesForge.Game.Actions.ActionResult{handler: "inventory"}, refused).state_hints["reason"]
       "No price for travel cloak: nothing changed hands."
   """
-  @spec trade_outcome(HandlerResult.t(), HandlerResult.t()) :: HandlerResult.t()
-  def trade_outcome(%HandlerResult{} = handler, %HandlerResult{
+  @spec trade_outcome(ActionResult.t(), ActionResult.t()) :: ActionResult.t()
+  def trade_outcome(%ActionResult{} = handler, %ActionResult{
         state_hints: %{"trade" => %{"status" => "refused", "detail" => reason} = trade}
       }),
       do: %{
@@ -643,7 +643,7 @@ defmodule TalesForge.Game.Board do
             Map.merge(handler.state_hints || %{}, %{"trade" => trade, "reason" => reason})
       }
 
-  def trade_outcome(%HandlerResult{} = handler, %HandlerResult{state_hints: %{"trade" => trade}}),
+  def trade_outcome(%ActionResult{} = handler, %ActionResult{state_hints: %{"trade" => trade}}),
     do: put_trade(handler, trade)
 
   def trade_outcome(handler, _board_handler), do: handler

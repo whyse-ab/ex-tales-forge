@@ -2,17 +2,16 @@ defmodule TalesForge.Game.CompetenceTest do
   use TalesForge.DataCase, async: false
 
   alias TalesForge.AI.Prompt.Files
-  alias TalesForge.Game.ActionHandler
-  alias TalesForge.Game.Board
+  alias TalesForge.Game.Actions.MechanicalResolution
+  alias TalesForge.Game.Actions.PlayerAction
   alias TalesForge.Game.Context
   alias TalesForge.Game.Intent
-  alias TalesForge.Game.Processor
+  alias TalesForge.Game.Resolution
+  alias TalesForge.Game.Rules.Actions
   alias TalesForge.Game.Schemas.GameSession
   alias TalesForge.Game.Schemas.SessionEvent
   alias TalesForge.Game.Schemas.Turn
   alias TalesForge.Game.Sessions
-  alias TalesForge.Game.Structs.MechanicalResolution
-  alias TalesForge.Game.Structs.PlayerAction
   alias TalesForge.Ops.Playtest.Growth
   alias TalesForge.Repo
 
@@ -282,11 +281,11 @@ defmodule TalesForge.Game.CompetenceTest do
       })
 
     {:ok, payload} =
-      Processor.simulate!(
-        %Board{
+      TalesForge.Game.Turn.simulate!(
+        %Resolution{
           session: session,
           player_action: player_action,
-          handler: ActionHandler.resolve(player_action),
+          handler: Actions.resolve(player_action),
           mechanical: %MechanicalResolution{outcome: "none"},
           opts: [improvement_rolls: rolls]
         },
@@ -314,11 +313,11 @@ defmodule TalesForge.Game.CompetenceTest do
 
   defp wait_sim(session, raw, rolls) do
     player_action = wait_action(raw)
-    handler = ActionHandler.resolve(player_action)
+    handler = Actions.resolve(player_action)
 
     {:ok, payload} =
-      Processor.simulate!(
-        %Board{
+      TalesForge.Game.Turn.simulate!(
+        %Resolution{
           session: session,
           player_action: player_action,
           handler: handler,

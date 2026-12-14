@@ -5,7 +5,7 @@ defmodule TalesForge.Workers.ProcessTurn do
   Core runtime path. Uses Ecto-only game modules.
 
   One attempt (`max_attempts: 1`). A turn that fails has already told the
-  player (`TalesForge.Game.Processor` broadcasts `:turn_failed` for an
+  player (`TalesForge.Game.Turn` broadcasts `:turn_failed` for an
   error and for a crash), so the job must not run the turn again: a second
   attempt streamed new GM text onto a page that showed "Turn failed", and it
   could commit a turn the player did not expect (or two, when they pressed

@@ -1,10 +1,10 @@
-defmodule TalesForge.Game.Run do
+defmodule TalesForge.Game.Turn.State do
   @moduledoc """
-  One turn as one pipe over a `%Turn{}` struct (ex-tales-forge
+  One turn as one pipe over a `%Turn.State{}` struct (ex-tales-forge
   `docs/architecture.md`):
 
       {session, number}
-      |> Turn.new({raw_action, intent}, opts)
+      |> Turn.State.new({raw_action, intent}, opts)
       |> PremiseCheck.Step.check()
       |> Game.Mechanics.apply()
       |> Game.Reactions.react()
@@ -13,7 +13,7 @@ defmodule TalesForge.Game.Run do
       |> Game.Prompt.build()
       |> Game.Gm.narrate()
       |> Game.Outcome.persist()
-      |> Turn.result()
+      |> Turn.State.result()
 
   The intent step (`Jev.classify`, `TalesForge.AI.Jev.Reading`) runs before
   the turn job, and its result is the `intent` field.
@@ -22,7 +22,7 @@ defmodule TalesForge.Game.Run do
   `narration` and `result`. When the narration guard replaced the GM text,
   `gm_text` keeps the GM's own text, and `gm_streamed` tells whether the GM
   streamed (`TalesForge.Game.Checks.NarrationGuard.Step`). The feature flags and the role are read one time,
-  in `new/3`. IO goes through `adapters` (`TalesForge.Game.Adapters`).
+  in `new/3`. IO goes through `adapters` (`TalesForge.Game.Effects`).
   A rejected action is data (`outcome.handler` has `"rejected" => true`). A
   failed GM call is data too: `narration` is `{:error, reason}`, and the
   stages after it pass the turn through.
@@ -35,11 +35,11 @@ defmodule TalesForge.Game.Run do
 
   alias TalesForge.Characters
   alias TalesForge.Characters.Cast
-  alias TalesForge.Game.Adapters
+  alias TalesForge.Game.Actions.PlayerAction
   alias TalesForge.Game.Checks.HistoryStrip
+  alias TalesForge.Game.Effects
   alias TalesForge.Game.Intention
   alias TalesForge.Game.Schemas.GameSession
-  alias TalesForge.Game.Structs.PlayerAction
   alias TalesForge.Game.Trade.Offer
   alias TalesForge.Ops.Config
 
@@ -62,7 +62,7 @@ defmodule TalesForge.Game.Run do
     opts: [],
     flags: %{},
     injected: false,
-    adapters: %Adapters{},
+    adapters: %Effects{},
     premise: %{first: nil, findings: []},
     npcs: %{reactions: []}
   ]
@@ -86,14 +86,14 @@ defmodule TalesForge.Game.Run do
           opts: keyword(),
           flags: %{atom() => boolean()},
           injected: boolean(),
-          adapters: Adapters.t(),
+          adapters: Effects.t(),
           premise: %{first: [map()] | nil, findings: [map()]},
           npcs: %{reactions: [map()]}
         }
 
   @doc """
   A new turn. Reads the feature flags and the role one time. `opts` are the
-  intent options of `TalesForge.Game.Processor.run/3` plus `:adapters`,
+  intent options of `TalesForge.Game.Turn.run/3` plus `:adapters`,
   `:flags` and `:cast` (for tests; else `TalesForge.Characters.cast/1`).
   The session's `world_state["character"]`
   is the acting character, from its `characters` row
@@ -127,7 +127,7 @@ defmodule TalesForge.Game.Run do
     [
       cast: Keyword.get_lazy(opts, :cast, fn -> Characters.cast(session_id) end),
       role: Keyword.get_lazy(opts, :role, &TalesForge.Ops.Admin.AppRole.role/0),
-      adapters: Keyword.get(opts, :adapters, %Adapters{})
+      adapters: Keyword.get(opts, :adapters, %Effects{})
     ]
   end
 

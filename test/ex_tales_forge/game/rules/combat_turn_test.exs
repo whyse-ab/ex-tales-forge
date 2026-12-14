@@ -2,14 +2,14 @@ defmodule TalesForge.Game.Rules.CombatTurnTest do
   @moduledoc "The opposed combat steps in the turn pipe."
   use TalesForge.DataCase, async: false
 
+  alias TalesForge.Game.Actions.PlayerAction
+  alias TalesForge.Game.Actions.SingleAction
   alias TalesForge.Game.Mechanics
   alias TalesForge.Game.Notice
   alias TalesForge.Game.Prompt
   alias TalesForge.Game.Reactions
-  alias TalesForge.Game.Run
   alias TalesForge.Game.Sessions
-  alias TalesForge.Game.Structs.PlayerAction
-  alias TalesForge.Game.Structs.SingleAction
+  alias TalesForge.Game.Turn.State
 
   @flags %{
     turn_outcome_in_prompt: true,
@@ -39,7 +39,7 @@ defmodule TalesForge.Game.Rules.CombatTurnTest do
     flags = Map.merge(@flags, Keyword.get(opts, :flags, %{}))
 
     {session, 1}
-    |> Run.new({text, action}, Keyword.merge(opts, flags: flags, role: :playtest))
+    |> State.new({text, action}, Keyword.merge(opts, flags: flags, role: :playtest))
     |> Mechanics.apply()
   end
 

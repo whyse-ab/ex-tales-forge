@@ -19,7 +19,7 @@ defmodule TalesForge.Game.Intention do
       %TalesForge.Game.Intention{character_id: "innkeep", by: :system, action: {:warm, 0.05}, tick: 48}
   """
 
-  alias TalesForge.Game.Structs.PlayerAction
+  alias TalesForge.Game.Actions.PlayerAction
 
   @enforce_keys [:character_id, :by, :action]
   defstruct [:character_id, :by, :action, tick: nil]

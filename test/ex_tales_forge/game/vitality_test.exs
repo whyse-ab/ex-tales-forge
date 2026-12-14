@@ -2,14 +2,14 @@ defmodule TalesForge.Game.VitalityTest do
   use TalesForge.DataCase, async: false
 
   alias TalesForge.AI.Prompt.Files
-  alias TalesForge.Game.ActionHandler
-  alias TalesForge.Game.Board
-  alias TalesForge.Game.Processor
+  alias TalesForge.Game.Actions.MechanicalResolution
+  alias TalesForge.Game.Actions.PlayerAction
+  alias TalesForge.Game.Turn
+  alias TalesForge.Game.Resolution
+  alias TalesForge.Game.Rules.Actions
   alias TalesForge.Game.Rules.Mechanics
   alias TalesForge.Game.Schemas.GameSession
   alias TalesForge.Game.Sessions
-  alias TalesForge.Game.Structs.MechanicalResolution
-  alias TalesForge.Game.Structs.PlayerAction
   alias TalesForge.Repo
   alias TalesForge.World.Fronts.Play.{Move, Moves}
 
@@ -213,11 +213,11 @@ defmodule TalesForge.Game.VitalityTest do
         }
       })
 
-    handler = ActionHandler.resolve(player_action)
+    handler = Actions.resolve(player_action)
 
     {:ok, payload} =
-      Processor.simulate!(
-        %Board{
+      Turn.simulate!(
+        %Resolution{
           session: session,
           player_action: player_action,
           handler: handler,

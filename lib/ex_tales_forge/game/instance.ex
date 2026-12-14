@@ -1,7 +1,7 @@
 defmodule TalesForge.Game.Instance.Request do
   @moduledoc """
   One turn for `TalesForge.Game.Instance.run_turn/2`: what
-  `TalesForge.Game.Processor.run/3` takes, plus what the turn's Task
+  `TalesForge.Game.Turn.run/3` takes, plus what the turn's Task
   inherits from the process that asked for it.
 
     * `session_id`, `raw_action`, `player_action` (the encoded
@@ -96,8 +96,8 @@ defmodule TalesForge.Game.Instance do
 
   alias TalesForge.Characters
   alias TalesForge.Game.Instance.Request
-  alias TalesForge.Game.Processor
   alias TalesForge.Game.Schemas.GameSession
+  alias TalesForge.Game.Turn
   alias TalesForge.Repo
 
   @idle_ms :timer.minutes(15)
@@ -145,7 +145,7 @@ defmodule TalesForge.Game.Instance do
 
   @doc """
   Runs the turn after the session's turns queued before it, and returns what
-  `Processor.run/3` returned; a turn that raised raises again here, with
+  `Turn.run/3` returned; a turn that raised raises again here, with
   its stacktrace, as it did in the caller before. Starts the instance when
   none runs. An instance or Task that dies gives
   `{:error, {:turn_down, reason}}`.
@@ -232,7 +232,7 @@ defmodule TalesForge.Game.Instance do
     if request.rand != :undefined, do: :rand.seed(request.rand)
 
     result =
-      Processor.run(
+      Turn.run(
         request.session_id,
         {request.raw_action, request.player_action},
         request.opts

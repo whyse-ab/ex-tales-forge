@@ -27,9 +27,9 @@ defmodule TalesForge.Game.Apply do
   """
 
   alias TalesForge.Characters.Cast
+  alias TalesForge.Game.Actions.ActionResult
+  alias TalesForge.Game.Actions.PlayerAction
   alias TalesForge.Game.Rules.Rest
-  alias TalesForge.Game.Structs.HandlerResult
-  alias TalesForge.Game.Structs.PlayerAction
   alias TalesForge.World.Clock
   alias TalesForge.World.Crossroads
 
@@ -101,11 +101,11 @@ defmodule TalesForge.Game.Apply do
   Writes the amount of `spend_copper/1` into a spend action with no positive
   `amount_copper`. Other actions do not change.
   """
-  @spec put_spend_amount(PlayerAction.t(), HandlerResult.t()) ::
-          {PlayerAction.t(), HandlerResult.t()}
+  @spec put_spend_amount(PlayerAction.t(), ActionResult.t()) ::
+          {PlayerAction.t(), ActionResult.t()}
   def put_spend_amount(
         %PlayerAction{action: %{action_type: :spend} = action} = player_action,
-        %HandlerResult{handler: "inventory"} = handler
+        %ActionResult{handler: "inventory"} = handler
       ) do
     params = action.parameters || %{}
 
@@ -158,10 +158,10 @@ defmodule TalesForge.Game.Apply do
 
   ## Examples
 
-      iex> alias TalesForge.Game.Structs.{HandlerResult, PlayerAction, SingleAction}
+      iex> alias TalesForge.Game.Actions.{ActionResult, PlayerAction, SingleAction}
       iex> pa = %PlayerAction{overall_intent: "I buy an ale",
       ...>   action: %SingleAction{action_type: :buy, target: "ale_mug", parameters: %{}}}
-      iex> h = %HandlerResult{handler: "inventory", target: "ale_mug", state_hints: %{}}
+      iex> h = %ActionResult{handler: "inventory", target: "ale_mug", state_hints: %{}}
       iex> cast = %{"marta_kellen" => %TalesForge.Characters.GameCharacter{slug: "marta_kellen"}}
       iex> {listed, _h} = TalesForge.Game.Apply.item_buy(pa, h, cast)
       iex> {listed.action.target, listed.action.parameters["item_id"]}
@@ -170,11 +170,11 @@ defmodule TalesForge.Game.Apply do
       iex> TalesForge.Game.Apply.item_buy(from_marta, h, cast) == {from_marta, h}
       true
   """
-  @spec item_buy(PlayerAction.t(), HandlerResult.t(), Cast.t()) ::
-          {PlayerAction.t(), HandlerResult.t()}
+  @spec item_buy(PlayerAction.t(), ActionResult.t(), Cast.t()) ::
+          {PlayerAction.t(), ActionResult.t()}
   def item_buy(
         %PlayerAction{action: %{action_type: :buy, target: target} = action} = player_action,
-        %HandlerResult{handler: "inventory"} = handler,
+        %ActionResult{handler: "inventory"} = handler,
         cast
       )
       when is_binary(target) and target != "" do
@@ -207,16 +207,16 @@ defmodule TalesForge.Game.Apply do
 
   ## Examples
 
-      iex> alias TalesForge.Game.Structs.HandlerResult
+      iex> alias TalesForge.Game.Actions.ActionResult
       iex> world = %{"location_id" => "inn", "world_tick" => 41, "locations" => %{"inn" => %{"name" => "The Inn"}}}
-      iex> h = %HandlerResult{handler: "inventory", state_hints: %{}}
+      iex> h = %ActionResult{handler: "inventory", state_hints: %{}}
       iex> TalesForge.Game.Apply.sleep_after_lodging(h, world, "I pay for a room and go to sleep").state_hints["sleep_ticks"]
       63
       iex> TalesForge.Game.Apply.sleep_after_lodging(h, world, "I pay for an ale").state_hints
       %{}
   """
-  @spec sleep_after_lodging(HandlerResult.t(), map(), String.t() | nil) :: HandlerResult.t()
-  def sleep_after_lodging(%HandlerResult{} = handler, world, text) do
+  @spec sleep_after_lodging(ActionResult.t(), map(), String.t() | nil) :: ActionResult.t()
+  def sleep_after_lodging(%ActionResult{} = handler, world, text) do
     if Rest.lodging_then_sleep?(text) do
       now = world["world_tick"] || Clock.default_start_tick()
 
@@ -246,8 +246,8 @@ defmodule TalesForge.Game.Apply do
   The sleep after a failed payment: one hour, with no paid bed. A handler
   with no `"sleep_ticks"` does not change.
   """
-  @spec unpaid_sleep(HandlerResult.t()) :: HandlerResult.t()
-  def unpaid_sleep(%HandlerResult{state_hints: %{"sleep_ticks" => _} = hints} = handler) do
+  @spec unpaid_sleep(ActionResult.t()) :: ActionResult.t()
+  def unpaid_sleep(%ActionResult{state_hints: %{"sleep_ticks" => _} = hints} = handler) do
     short = Clock.ticks_per_hour()
 
     %{
@@ -273,14 +273,14 @@ defmodule TalesForge.Game.Apply do
   is the current place, or when the text names the inn and the character
   is in a rest place. The GM gets the reason, so the prose stays here too.
 
-      iex> alias TalesForge.Game.Structs.HandlerResult
+      iex> alias TalesForge.Game.Actions.ActionResult
       iex> world = %{"location_id" => "inn", "locations" => %{"inn" => %{"name" => "The Weary Pilgrim"}}}
-      iex> h = %HandlerResult{handler: "move", target: "inn", state_hints: %{"location_id" => "inn"}}
+      iex> h = %ActionResult{handler: "move", target: "inn", state_hints: %{"location_id" => "inn"}}
       iex> TalesForge.Game.Apply.same_place(h, world, "I walk over to the bar.").state_hints["reason"]
       "The character is already in The Weary Pilgrim. There is no walk and no other room."
   """
-  @spec same_place(HandlerResult.t(), map(), String.t() | nil) :: HandlerResult.t()
-  def same_place(%HandlerResult{handler: "move"} = handler, world, text) do
+  @spec same_place(ActionResult.t(), map(), String.t() | nil) :: ActionResult.t()
+  def same_place(%ActionResult{handler: "move"} = handler, world, text) do
     here = world["location_id"]
     target = (handler.state_hints || %{})["location_id"] || handler.target
 
@@ -311,7 +311,7 @@ defmodule TalesForge.Game.Apply do
     name =
       Crossroads.runtime_location(world, here_id)["name"] || String.replace(here_id, "_", " ")
 
-    %HandlerResult{
+    %ActionResult{
       handler: "narrate",
       target: here_id,
       notes:
@@ -391,19 +391,19 @@ defmodule TalesForge.Game.Apply do
 
   ## Examples
 
-      iex> alias TalesForge.Game.Structs.HandlerResult
+      iex> alias TalesForge.Game.Actions.ActionResult
       iex> world = %{"location_id" => "inn", "locations" => %{
       ...>   "inn" => %{"name" => "The Inn", "exits" => ["square"]},
       ...>   "square" => %{"name" => "Crossroads Square"}}}
-      iex> h = %HandlerResult{handler: "narrate", target: "marta_kellen", notes: "Talk.", state_hints: %{}}
+      iex> h = %ActionResult{handler: "narrate", target: "marta_kellen", notes: "Talk.", state_hints: %{}}
       iex> TalesForge.Game.Apply.deferred_move(h, {world, %{}}, "I ask Marta about the old mill and say I'm heading out there now.").state_hints["reason"]
       "There's no old mill you know of."
       iex> TalesForge.Game.Apply.deferred_move(h, {world, %{}}, "I ask Marta about the weather.") == h
       true
   """
-  @spec deferred_move(HandlerResult.t(), {map(), Cast.t()}, String.t() | nil) ::
-          HandlerResult.t()
-  def deferred_move(%HandlerResult{handler: handler_name} = handler, scene, text)
+  @spec deferred_move(ActionResult.t(), {map(), Cast.t()}, String.t() | nil) ::
+          ActionResult.t()
+  def deferred_move(%ActionResult{handler: handler_name} = handler, scene, text)
       when is_binary(text) and handler_name != "move" do
     hints = handler.state_hints || %{}
     phrase = any_place_phrase(text)
@@ -453,12 +453,12 @@ defmodule TalesForge.Game.Apply do
   (`TalesForge.World.Clock.ticks_until/2`), not the default hour. The
   wait handler gets those ticks and a note with the new clock.
 
-      iex> h = %TalesForge.Game.Structs.HandlerResult{handler: "wait", state_hints: %{"ticks" => 4}}
+      iex> h = %TalesForge.Game.Actions.ActionResult{handler: "wait", state_hints: %{"ticks" => 4}}
       iex> TalesForge.Game.Apply.wait_until(h, %{"world_tick" => 104}, "I wait until dusk.").state_hints
       %{"ticks" => 32}
   """
-  @spec wait_until(HandlerResult.t(), map(), String.t() | nil) :: HandlerResult.t()
-  def wait_until(%HandlerResult{handler: "wait"} = handler, world, text) when is_binary(text) do
+  @spec wait_until(ActionResult.t(), map(), String.t() | nil) :: ActionResult.t()
+  def wait_until(%ActionResult{handler: "wait"} = handler, world, text) when is_binary(text) do
     tick = Map.get(world, "world_tick", Clock.default_start_tick())
 
     case Clock.ticks_until(text, tick) do
@@ -486,16 +486,16 @@ defmodule TalesForge.Game.Apply do
   (`TalesForge.Game.Rules.Rest.rest_place?/2`), a text that names a service adds
   the server price to the handler notes, so the GM quotes that price.
 
-      iex> h = %TalesForge.Game.Structs.HandlerResult{handler: "narrate", notes: "No check."}
+      iex> h = %TalesForge.Game.Actions.ActionResult{handler: "narrate", notes: "No check."}
       iex> world = %{"location_id" => "inn", "locations" => %{"inn" => %{"tags" => ["inn"]}}}
       iex> TalesForge.Game.Apply.service_prices(h, world, "How much is a room?").notes
       "No check. Server price: a room for the night costs 3 silver (30c). Quote only this price."
   """
-  @spec service_prices(HandlerResult.t(), map(), String.t() | nil) :: HandlerResult.t()
-  def service_prices(%HandlerResult{state_hints: %{"rejected" => true}} = handler, _world, _text),
+  @spec service_prices(ActionResult.t(), map(), String.t() | nil) :: ActionResult.t()
+  def service_prices(%ActionResult{state_hints: %{"rejected" => true}} = handler, _world, _text),
     do: handler
 
-  def service_prices(%HandlerResult{} = handler, world, text) when is_binary(text) do
+  def service_prices(%ActionResult{} = handler, world, text) when is_binary(text) do
     lines =
       for {words, name, copper} <- @service_names, Regex.match?(words, text) do
         "Server price: #{name} costs #{coin_words(copper)}."

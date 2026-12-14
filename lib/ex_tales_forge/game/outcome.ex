@@ -15,11 +15,11 @@ defmodule TalesForge.Game.Reactions do
   alias TalesForge.AI.Calls.Steps
   alias TalesForge.Characters.Reactions, as: CharacterReactions
   alias TalesForge.Game.Intentions
-  alias TalesForge.Game.Run
+  alias TalesForge.Game.Turn.State
 
   @doc "Writes `npcs.reactions` and `premise.findings`."
-  @spec react(Run.t()) :: Run.t()
-  def react(%Run{outcome: %{board: board} = outcome} = turn) do
+  @spec react(State.t()) :: State.t()
+  def react(%State{outcome: %{board: board} = outcome} = turn) do
     findings = turn.premise.first
     {reactions, board} = reactions(turn, board, findings)
 
@@ -55,7 +55,7 @@ defmodule TalesForge.Game.Reactions do
 
   defp enabled?(turn),
     do:
-      (Run.flag?(turn, :npc_reactions) or Run.flag?(turn, :world_agents)) and
+      (State.flag?(turn, :npc_reactions) or State.flag?(turn, :world_agents)) and
         CharacterReactions.configured?()
 end
 
@@ -93,14 +93,14 @@ defmodule TalesForge.Game.Outcome do
   alias TalesForge.Game.Checks.ProseCheck
   alias TalesForge.Game.NarratedArrival
   alias TalesForge.Game.OutcomeRecord
-  alias TalesForge.Game.Run
-  alias TalesForge.Game.Store
+  alias TalesForge.Game.Records.Persist
+  alias TalesForge.Game.Turn.State
   alias TalesForge.World, as: WorldAgents
   alias TalesForge.World.Extract
 
   @doc "Writes `result`."
-  @spec persist(Run.t()) :: Run.t()
-  def persist(%Run{narration: {:ok, gm_result}} = turn) do
+  @spec persist(State.t()) :: State.t()
+  def persist(%State{narration: {:ok, gm_result}} = turn) do
     %{board: booked, handler: handler, mechanical: mechanical} = turn.outcome
     {board, checks} = checked(turn, booked, gm_result.narrative)
     log_gestures(turn, gm_result.narrative)
@@ -120,7 +120,7 @@ defmodule TalesForge.Game.Outcome do
     %{turn | result: result}
   end
 
-  def persist(%Run{} = turn), do: turn
+  def persist(%State{} = turn), do: turn
 
   # The prose check's mismatches and the NPC memory step's repeats, with the
   # board after the memory step.
@@ -147,8 +147,8 @@ defmodule TalesForge.Game.Outcome do
   end
 
   # The store adapter's write: the world of the board.
-  defp write(%Run{} = turn, board, ctx) do
-    turn.adapters.store.(%Store{
+  defp write(%State{} = turn, board, ctx) do
+    turn.adapters.store.(%Persist{
       session: turn.session,
       world: NarratedArrival.mark(board.world, turn.session.world_state),
       number: turn.number,
@@ -168,7 +168,7 @@ defmodule TalesForge.Game.Outcome do
     record = Map.get(board, :outcome)
 
     state? =
-      Run.flag?(turn, :turn_state_from_mechanics) or Run.flag?(turn, :turn_apply_outcomes)
+      State.flag?(turn, :turn_state_from_mechanics) or State.flag?(turn, :turn_apply_outcomes)
 
     # The kinds that count with no flag: an unclear turn, or no trade and no gift.
     kinds = ProseCheck.unflagged(turn.intent.clarify, record)
@@ -191,7 +191,7 @@ defmodule TalesForge.Game.Outcome do
   end
 
   defp npc_memory(turn, board, narrative) do
-    if Run.flag?(turn, :npc_dialogue_memory) do
+    if State.flag?(turn, :npc_dialogue_memory) do
       npcs = Dialogue.present_npcs(turn.prompt.context.intent_context)
 
       {memory, repeats} =
@@ -216,7 +216,7 @@ defmodule TalesForge.Game.Outcome do
     end
   end
 
-  defp commit_agents({:ok, _}, %Run{outcome: %{agents: agents}} = turn, board)
+  defp commit_agents({:ok, _}, %State{outcome: %{agents: agents}} = turn, board)
        when agents != [] do
     {:ok, gm_result} = turn.narration
     WorldAgents.commit(turn.session.id, [], turn.npcs.reactions)

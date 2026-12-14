@@ -9,12 +9,12 @@ defmodule TalesForge.AI.Jev.IntentTest do
   alias TalesForge.AI.Jev.Intent
   alias TalesForge.AI.Jev.Read
   alias TalesForge.AI.Jev.Reading
+  alias TalesForge.Game.Actions.PlayerAction
+  alias TalesForge.Game.Actions.SingleAction
   alias TalesForge.Game.Checks.HistoryStrip
   alias TalesForge.Game.Intent.Clarification
   alias TalesForge.Game.Schemas.Turn
   alias TalesForge.Game.Sessions
-  alias TalesForge.Game.Structs.PlayerAction
-  alias TalesForge.Game.Structs.SingleAction
   alias TalesForge.Repo
   alias TalesForge.Schemas.AICall
 

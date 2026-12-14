@@ -37,8 +37,8 @@ defmodule TalesForge.Game.Intent.Clarify do
   (`TalesForge.AI.Jev.Reading`). The words only go to the GM to echo.
   """
 
+  alias TalesForge.Game.Actions.SingleAction
   alias TalesForge.Game.Intent.Clarification, as: IntentClarification
-  alias TalesForge.Game.Structs.SingleAction
   alias TalesForge.Game.Trade.Inventory
   alias TalesForge.Game.Trade.Offer
 
@@ -70,7 +70,7 @@ defmodule TalesForge.Game.Intent.Clarify do
   `candidates` it offers (short phrases), the person who asks (`npc_id`,
   `npc`), when known, and how (`style`). For an unclear buy, `buy` is the buy
   read: the board makes its priced goods the open offer, and nothing moves
-  (#832, `TalesForge.Game.Board`).
+  (#832, `TalesForge.Game.Resolution`).
   """
   @type style :: :helpful | :brusque
   @type t :: %__MODULE__{
@@ -415,7 +415,7 @@ defmodule TalesForge.Game.Intent.Clarification do
   """
 
   alias TalesForge.AI.Jev
-  alias TalesForge.Game.Structs.SingleAction
+  alias TalesForge.Game.Actions.SingleAction
 
   @default_act_min 0.70
   @default_ask_below 0.45

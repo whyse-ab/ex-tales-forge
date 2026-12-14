@@ -15,13 +15,13 @@ defmodule TalesForge.WorldTest do
   alias TalesForge.AI.LLM
   alias TalesForge.AI.Prompt.Assemble
   alias TalesForge.AI.Prompt.Files
+  alias TalesForge.Game.Actions.MechanicalResolution
+  alias TalesForge.Game.Actions.PlayerAction
   alias TalesForge.Game.Context
   alias TalesForge.Game.Intent
-  alias TalesForge.Game.Processor
+  alias TalesForge.Game.Turn
   alias TalesForge.Game.Schemas.SessionEvent
   alias TalesForge.Game.Sessions
-  alias TalesForge.Game.Structs.MechanicalResolution
-  alias TalesForge.Game.Structs.PlayerAction
   alias TalesForge.Ops.Config
   alias TalesForge.Schemas.AICall
   alias TalesForge.World
@@ -330,7 +330,7 @@ defmodule TalesForge.WorldTest do
     text = "Is the back room free tonight?"
     {action, _} = action(Context.build_gm_context(session), text)
 
-    assert {:ok, _} = Processor.run(session.id, {text, PlayerAction.encode(action)})
+    assert {:ok, _} = Turn.run(session.id, {text, PlayerAction.encode(action)})
 
     session_id = session.id
     assert_receive {:llm, ^session_id, body}
@@ -377,6 +377,6 @@ defmodule TalesForge.WorldTest do
       |> Intent.heuristic_intent(context.intent_context)
       |> Intent.validate_player_action(context.intent_context)
 
-    {action, TalesForge.Game.ActionHandler.resolve(action)}
+    {action, TalesForge.Game.Rules.Actions.resolve(action)}
   end
 end

@@ -1,15 +1,15 @@
-defmodule TalesForge.Game.ActionHandlerTableTest do
+defmodule TalesForge.Game.Rules.ActionsTableTest do
   @moduledoc """
-  Characterization of `TalesForge.Game.ActionHandler.resolve/1` and
-  `TalesForge.Game.Structs.SingleAction.decode/1`: every action type and the
+  Characterization of `TalesForge.Game.Rules.Actions.resolve/1` and
+  `TalesForge.Game.Actions.SingleAction.decode/1`: every action type and the
   result main gave before the lookup-table refactor (round 2, PR 1). Pure, no
   LLM calls.
   """
   use ExUnit.Case, async: true
 
-  alias TalesForge.Game.ActionHandler
-  alias TalesForge.Game.Structs.PlayerAction
-  alias TalesForge.Game.Structs.SingleAction
+  alias TalesForge.Game.Actions.PlayerAction
+  alias TalesForge.Game.Actions.SingleAction
+  alias TalesForge.Game.Rules.Actions
 
   @types ~w(observe interact speak move combat use_item pickup drop buy sell trade spend wait
             train freeform rest work equip give none_fits)
@@ -526,7 +526,7 @@ defmodule TalesForge.Game.ActionHandlerTableTest do
       action = %SingleAction{action_type: type, target: "tgt", parameters: params}
 
       result =
-        ActionHandler.resolve(%PlayerAction{overall_intent: "wait an hour", action: action})
+        Actions.resolve(%PlayerAction{overall_intent: "wait an hour", action: action})
 
       assert Map.from_struct(result) == expected, "#{type} #{inspect(params)}"
     end

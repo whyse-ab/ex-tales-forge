@@ -1,11 +1,11 @@
 defmodule TalesForge.Game.WaitTest do
   use ExUnit.Case, async: true
 
-  alias TalesForge.Game.ActionHandler
+  alias TalesForge.Game.Actions.MechanicalResolution
+  alias TalesForge.Game.Actions.PlayerAction
   alias TalesForge.Game.Events
   alias TalesForge.Game.Intent
-  alias TalesForge.Game.Structs.MechanicalResolution
-  alias TalesForge.Game.Structs.PlayerAction
+  alias TalesForge.Game.Rules.Actions
   alias TalesForge.World.Clock
   alias TalesForge.World.Sim
 
@@ -19,7 +19,7 @@ defmodule TalesForge.Game.WaitTest do
   test "wait handler carries parsed ticks" do
     handler = handler_for("I spend three days drinking and gambling at the inn")
     assert handler.handler == "wait"
-    assert ActionHandler.tick_delta(handler) == 288
+    assert Actions.tick_delta(handler) == 288
   end
 
   test "wait ticks coerce string and float from Tier 1 JSON" do
@@ -43,8 +43,8 @@ defmodule TalesForge.Game.WaitTest do
         }
       })
 
-    assert ActionHandler.tick_delta(ActionHandler.resolve(string_ticks)) == 288
-    assert ActionHandler.tick_delta(ActionHandler.resolve(float_ticks)) == 288
+    assert Actions.tick_delta(Actions.resolve(string_ticks)) == 288
+    assert Actions.tick_delta(Actions.resolve(float_ticks)) == 288
   end
 
   test "time.passed and dawdle events scale with wait ticks" do
@@ -56,7 +56,7 @@ defmodule TalesForge.Game.WaitTest do
       "world_tick" => 36
     }
 
-    after_world = Clock.advance(world, ActionHandler.tick_delta(handler))
+    after_world = Clock.advance(world, Actions.tick_delta(handler))
     fronts = [guild_front()]
 
     events =
@@ -79,7 +79,7 @@ defmodule TalesForge.Game.WaitTest do
 
   test "one three-day dawdle writes hiring_steel" do
     handler = handler_for("I spend three days drinking and gambling at the inn")
-    delta = ActionHandler.tick_delta(handler)
+    delta = Actions.tick_delta(handler)
 
     {:ok, sim} =
       Sim.tick(%{
@@ -122,7 +122,7 @@ defmodule TalesForge.Game.WaitTest do
   defp handler_for(raw) do
     raw
     |> player_action()
-    |> ActionHandler.resolve()
+    |> Actions.resolve()
   end
 
   defp player_action(raw) do

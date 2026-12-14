@@ -25,11 +25,11 @@ defmodule TalesForge.Game do
       `TalesForge.Game.Schemas.TurnRecord` and
       `TalesForge.Game.Schemas.SessionEvent`: the Ecto schemas of a session,
       its turns, its turn records and its events.
-    * `TalesForge.Game.Structs.SingleAction`,
-      `TalesForge.Game.Structs.PlayerAction`,
-      `TalesForge.Game.Structs.IntentExtraction`,
-      `TalesForge.Game.Structs.HandlerResult` and
-      `TalesForge.Game.Structs.GMStructuredResponse`: the typed shapes of the
+    * `TalesForge.Game.Actions.SingleAction`,
+      `TalesForge.Game.Actions.PlayerAction`,
+      `TalesForge.Game.Actions.IntentExtraction`,
+      `TalesForge.Game.Actions.ActionResult` and
+      `TalesForge.Game.Actions.GMReply`: the typed shapes of the
       intent read, the action and the GM reply.
     * `TalesForge.Game.Intent.Clarify.Input`: the input of the clarify step.
     * `TalesForge.Game.Intent.Calibration.t()`: the confidence map of
@@ -38,6 +38,7 @@ defmodule TalesForge.Game do
 
   """
 
+  alias TalesForge.Game.Actions.IntentExtraction
   alias TalesForge.Game.Checks.SelfCheck
   alias TalesForge.Game.Intent
   alias TalesForge.Game.Intent.Bands
@@ -52,7 +53,6 @@ defmodule TalesForge.Game do
   alias TalesForge.Game.Schemas.GameSession
   alias TalesForge.Game.Schemas.TurnRecord
   alias TalesForge.Game.Sessions
-  alias TalesForge.Game.Structs.IntentExtraction
 
   # Sessions
 

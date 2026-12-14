@@ -21,12 +21,12 @@ defmodule TalesForge.Game.PromptGoldenTest do
   alias TalesForge.AI.Prompt.Assemble
   alias TalesForge.AI.Prompt.Files
   alias TalesForge.Characters.Roster
+  alias TalesForge.Game.Actions.ActionResult
+  alias TalesForge.Game.Actions.MechanicalResolution
+  alias TalesForge.Game.Actions.PlayerAction
+  alias TalesForge.Game.Actions.SingleAction
   alias TalesForge.Game.Context
   alias TalesForge.Game.Sessions
-  alias TalesForge.Game.Structs.HandlerResult
-  alias TalesForge.Game.Structs.MechanicalResolution
-  alias TalesForge.Game.Structs.PlayerAction
-  alias TalesForge.Game.Structs.SingleAction
 
   @dir Path.expand("../../fixtures/prompts", __DIR__)
 
@@ -187,7 +187,7 @@ defmodule TalesForge.Game.PromptGoldenTest do
       %Files.GmTurn{
         mechanical: %MechanicalResolution{skill: "insight", roll: 14, outcome: "success"},
         player_action: player_action,
-        handler: %HandlerResult{handler: "observe", skill: "insight"},
+        handler: %ActionResult{handler: "observe", skill: "insight"},
         turn_number: turn_number
       },
       opts

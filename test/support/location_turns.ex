@@ -5,9 +5,12 @@ defmodule TalesForge.LocationTurns do
   validated against the session's intent context, as Jev's is.
   """
 
-  alias TalesForge.Game.Adapters
+  alias TalesForge.Game.Actions.GMReply
+  alias TalesForge.Game.Actions.IntentExtraction
+  alias TalesForge.Game.Actions.SingleAction
   alias TalesForge.Game.Checks.PremiseCheck
   alias TalesForge.Game.Context
+  alias TalesForge.Game.Effects
   alias TalesForge.Game.Gm
   alias TalesForge.Game.Intent
   alias TalesForge.Game.Mechanics
@@ -15,14 +18,11 @@ defmodule TalesForge.LocationTurns do
   alias TalesForge.Game.Place
   alias TalesForge.Game.Prompt
   alias TalesForge.Game.Reactions
-  alias TalesForge.Game.Run
   alias TalesForge.Game.Sessions
-  alias TalesForge.Game.Structs.GMStructuredResponse
-  alias TalesForge.Game.Structs.IntentExtraction
-  alias TalesForge.Game.Structs.SingleAction
+  alias TalesForge.Game.Turn.State
 
   @doc "Plays one turn of `session_id` and returns `{turn, gm_prompt}`."
-  @spec play(String.t(), {String.t(), atom(), String.t() | nil}) :: {Run.t(), String.t()}
+  @spec play(String.t(), {String.t(), atom(), String.t() | nil}) :: {State.t(), String.t()}
   def play(session_id, {text, type, target}) do
     session = Sessions.get_session!(session_id)
     me = self()
@@ -34,17 +34,17 @@ defmodule TalesForge.LocationTurns do
 
     action = Intent.validate_player_action(extraction, Context.build_intent_context(session))
 
-    adapters = %Adapters{
+    adapters = %Effects{
       gm: fn %TalesForge.AI.LLM.GmTurn{messages: messages} ->
         send(me, {:gm_prompt, Enum.map_join(messages, "\n", & &1.content)})
-        {:ok, %GMStructuredResponse{narrative: "You go."}}
+        {:ok, %GMReply{narrative: "You go."}}
       end,
       stream: fn _id, _chunk -> :ok end
     }
 
     turn =
-      {session, TalesForge.Game.Store.next_turn_number(session_id)}
-      |> Run.new({text, action}, role: :playtest, adapters: adapters)
+      {session, TalesForge.Game.Records.Persist.next_turn_number(session_id)}
+      |> State.new({text, action}, role: :playtest, adapters: adapters)
       |> PremiseCheck.Step.check()
       |> Mechanics.apply()
       |> Reactions.react()

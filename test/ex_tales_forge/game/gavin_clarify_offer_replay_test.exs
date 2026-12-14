@@ -12,12 +12,12 @@ defmodule TalesForge.Game.GavinClarifyOfferReplayTest do
   import TalesForge.PlaytestHelpers, only: [stub_llm: 1]
 
   alias TalesForge.Characters.Roster
+  alias TalesForge.Game.Actions.IntentExtraction
+  alias TalesForge.Game.Actions.SingleAction
   alias TalesForge.Game.Intent.Clarify
-  alias TalesForge.Game.Processor
+  alias TalesForge.Game.Turn
   alias TalesForge.Game.Schemas.GameSession
   alias TalesForge.Game.Sessions
-  alias TalesForge.Game.Structs.IntentExtraction
-  alias TalesForge.Game.Structs.SingleAction
   alias TalesForge.Game.Trade.Inventory
 
   @fixture Path.expand("../../fixtures/turn_replay/gavin_c99e15c0.json", __DIR__)
@@ -81,7 +81,7 @@ defmodule TalesForge.Game.GavinClarifyOfferReplayTest do
         :default
     end)
 
-    assert {:ok, _} = Processor.run(session_id, {step["text"], step["player_action"]}),
+    assert {:ok, _} = Turn.run(session_id, {step["text"], step["player_action"]}),
            "Gavin turn #{step["turn"]}"
   end
 

@@ -135,10 +135,10 @@ defmodule TalesForge.AI.Jev.Intent do
   alias TalesForge.AI.Jev.Reading
   alias TalesForge.AI.Jev.SelfCheck
   alias TalesForge.Characters.GameCharacter
+  alias TalesForge.Game.Actions.PlayerAction
+  alias TalesForge.Game.Actions.SingleAction
   alias TalesForge.Game.Intent.PlayerQuote
   alias TalesForge.Game.Rules.Rest
-  alias TalesForge.Game.Structs.PlayerAction
-  alias TalesForge.Game.Structs.SingleAction
   alias TalesForge.World
 
   @model "jev-1.13.0"
@@ -403,7 +403,7 @@ defmodule TalesForge.AI.Jev.Intent do
   # Unclear: nothing moves. The action is words to the person who asks (or
   # none), and it carries the question for the GM to voice in character.
   defp clarify(%Read{reading: reading, raw_action: raw_action} = read, %Clarify{} = c, safety) do
-    extraction = %TalesForge.Game.Structs.IntentExtraction{
+    extraction = %TalesForge.Game.Actions.IntentExtraction{
       overall_intent: raw_action,
       actions: [%SingleAction{action_type: :speak, target: c.npc_id, parameters: %{}}],
       primary_index: 0,
@@ -505,7 +505,7 @@ defmodule TalesForge.AI.Jev.Intent do
       |> List.wrap()
       |> Enum.map(&SingleAction.decode/1)
 
-    extraction = %TalesForge.Game.Structs.IntentExtraction{
+    extraction = %TalesForge.Game.Actions.IntentExtraction{
       overall_intent: pending["overall_intent"] || pending["raw_action"] || "",
       actions: if(actions == [], do: [%SingleAction{action_type: :other}], else: actions),
       primary_index: 0,
@@ -566,7 +566,7 @@ defmodule TalesForge.AI.Jev.Intent do
   # with no target, skill or plan), the GM gets the typed summary and a note to
   # decline in character, and the turn still resolves.
   defp decline(%Read{context: context, raw_action: raw_action, opts: opts}, safety, base_meta) do
-    extraction = %TalesForge.Game.Structs.IntentExtraction{
+    extraction = %TalesForge.Game.Actions.IntentExtraction{
       overall_intent: raw_action,
       actions: [%SingleAction{action_type: :other}],
       primary_index: 0,

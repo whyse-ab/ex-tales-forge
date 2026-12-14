@@ -1,19 +1,18 @@
 defmodule TalesForge.Game.Rules.TrainTest do
   use TalesForge.DataCase, async: false
 
-  alias TalesForge.Game.ActionHandler
-  alias TalesForge.Game.Board
+  alias TalesForge.Game.Actions.MechanicalResolution
+  alias TalesForge.Game.Actions.PlayerAction
+  alias TalesForge.Game.Actions.SingleAction
   alias TalesForge.Game.Context
   alias TalesForge.Game.Intent
-  alias TalesForge.Game.Processor
+  alias TalesForge.Game.Resolution
+  alias TalesForge.Game.Rules.Actions
   alias TalesForge.Game.Rules.Train
   alias TalesForge.Game.Schemas.GameSession
   alias TalesForge.Game.Schemas.SessionEvent
   alias TalesForge.Game.Schemas.Turn
   alias TalesForge.Game.Sessions
-  alias TalesForge.Game.Structs.MechanicalResolution
-  alias TalesForge.Game.Structs.PlayerAction
-  alias TalesForge.Game.Structs.SingleAction
   alias TalesForge.Game.Trade.Inventory
   alias TalesForge.Repo
   alias TalesForge.World.Clock
@@ -246,9 +245,9 @@ defmodule TalesForge.Game.Rules.TrainTest do
 
   test "train handler tick_delta matches wait" do
     player_action = train_action("I train persuasion with Brenna for a day")
-    handler = ActionHandler.resolve(player_action)
+    handler = Actions.resolve(player_action)
     assert handler.handler == "train"
-    assert ActionHandler.tick_delta(handler) == 96
+    assert Actions.tick_delta(handler) == 96
   end
 
   test "session fee is per day with a one-day minimum" do
@@ -287,11 +286,11 @@ defmodule TalesForge.Game.Rules.TrainTest do
   end
 
   defp train_sim(session, %PlayerAction{} = player_action, rolls) do
-    handler = ActionHandler.resolve(player_action)
+    handler = Actions.resolve(player_action)
 
     {:ok, payload} =
-      Processor.simulate!(
-        %Board{
+      TalesForge.Game.Turn.simulate!(
+        %Resolution{
           session: session,
           player_action: player_action,
           handler: handler,

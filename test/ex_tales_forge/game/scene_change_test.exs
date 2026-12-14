@@ -19,17 +19,17 @@ defmodule TalesForge.Game.SceneChangeTest do
 
   alias TalesForge.AI.Prompt.Assemble
   alias TalesForge.AI.Prompt.Files
-  alias TalesForge.Game.ActionHandler
-  alias TalesForge.Game.Board
+  alias TalesForge.Game.Actions.IntentExtraction
+  alias TalesForge.Game.Actions.PlayerAction
+  alias TalesForge.Game.Actions.SingleAction
   alias TalesForge.Game.Context
   alias TalesForge.Game.Intent
-  alias TalesForge.Game.Processor
+  alias TalesForge.Game.Turn
+  alias TalesForge.Game.Resolution
+  alias TalesForge.Game.Rules.Actions
   alias TalesForge.Game.Rules.Movement
   alias TalesForge.Game.Schemas.GameSession
   alias TalesForge.Game.Sessions
-  alias TalesForge.Game.Structs.IntentExtraction
-  alias TalesForge.Game.Structs.PlayerAction
-  alias TalesForge.Game.Structs.SingleAction
 
   @paul_t6 "Mistress Brenna, your bread and your blessing both warm a traveler more than any fire could. " <>
              "I shall carry your words to Osric as faithfully as I carry this gift. With your leave, " <>
@@ -228,7 +228,7 @@ defmodule TalesForge.Game.SceneChangeTest do
       action = heuristic(@paul_t6, intent(session))
 
       assert {:ok, payload} =
-               Processor.run(session.id, {@paul_t6, PlayerAction.encode(action)})
+               Turn.run(session.id, {@paul_t6, PlayerAction.encode(action)})
 
       # Recorded: location, name, who is present; the turn narrates the
       # arrival, so no arrival scene is due (it would tell it twice).
@@ -254,7 +254,7 @@ defmodule TalesForge.Game.SceneChangeTest do
         Assemble.gm_messages(context, %Files.GmTurn{
           mechanical: nil,
           player_action: t7,
-          handler: ActionHandler.resolve(t7),
+          handler: Actions.resolve(t7),
           turn_number: 7
         })
 
@@ -280,12 +280,12 @@ defmodule TalesForge.Game.SceneChangeTest do
       }
 
       world =
-        Board.resolve(%Board{
+        Resolution.resolve(%Resolution{
           session: session,
           character: session.world_state["character"],
-          handler: ActionHandler.resolve(action),
+          handler: Actions.resolve(action),
           player_action: action,
-          mechanical: %TalesForge.Game.Structs.MechanicalResolution{}
+          mechanical: %TalesForge.Game.Actions.MechanicalResolution{}
         }).world
 
       assert world["location_id"] == "valley_inn"
