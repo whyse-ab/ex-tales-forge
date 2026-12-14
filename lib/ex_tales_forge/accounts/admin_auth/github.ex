@@ -1,4 +1,4 @@
-defmodule TalesForge.AdminAuth.GitHub do
+defmodule TalesForge.Accounts.AdminAuth.GitHub do
   @moduledoc """
   "Sign in with GitHub", the app's only login (OAuth web flow via Assent).
 
@@ -9,13 +9,13 @@ defmodule TalesForge.AdminAuth.GitHub do
   The user's OAuth access token is only used during the callback and is never
   stored. Team membership is checked, at login and on every later recheck,
   with the server's GITHUB_DOCS_TOKEN (needs read access to org members) and
-  cached for a few minutes in `TalesForge.AdminAuth.MembershipCache`.
+  cached for a few minutes in `TalesForge.Accounts.AdminAuth.MembershipCache`.
   """
 
   require Logger
 
   alias Assent.Strategy.Github, as: Strategy
-  alias TalesForge.AdminAuth.MembershipCache
+  alias TalesForge.Accounts.AdminAuth.MembershipCache
 
   @callback_path "/admin/auth/github/callback"
   @scope "read:org user:email"
@@ -77,7 +77,7 @@ defmodule TalesForge.AdminAuth.GitHub do
   defp authorize(login, emails) do
     if team_member?(login, fresh: true) do
       email = List.first(emails) || "#{login}@users.noreply.github.com"
-      # `TalesForge.AdminAuth.put_github_session/2` normalizes it.
+      # `TalesForge.Accounts.AdminAuth.put_github_session/2` normalizes it.
       {:ok, %{login: login, email: email}}
     else
       {:error, {:not_allowed, login}}

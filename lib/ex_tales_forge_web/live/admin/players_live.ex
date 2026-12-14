@@ -1,9 +1,9 @@
 defmodule TalesForgeWeb.AdminLive.PlayersLive do
   @moduledoc """
   `/admin/play/players`: the X players. The waitlist is first; "Approve"
-  lets a player in at once (`TalesForge.Players.approve/2`). "Revoke" closes
+  lets a player in at once (`TalesForge.Accounts.Players.approve/2`). "Revoke" closes
   an admitted player's access at the next request. "Delete all data" removes
-  the player and everything tied to the player (`TalesForge.Players.delete/1`),
+  the player and everything tied to the player (`TalesForge.Accounts.Players.delete/1`),
   for a deletion request.
   """
 
@@ -11,7 +11,7 @@ defmodule TalesForgeWeb.AdminLive.PlayersLive do
 
   import TalesForgeWeb.AdminComponents, only: [section_card: 1]
 
-  alias TalesForge.Players
+  alias TalesForge.Accounts.Players
 
   @impl true
   def mount(_params, _session, socket) do

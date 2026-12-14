@@ -9,10 +9,10 @@ defmodule TalesForgeWeb.AdminLive.AdminReorgTest do
 
   import Phoenix.LiveViewTest
 
-  alias TalesForge.AdminPaths
+  alias TalesForge.Accounts.AdminPaths
   alias TalesForgeWeb.AdminSections
 
-  doctest TalesForge.AdminPaths
+  doctest TalesForge.Accounts.AdminPaths
   doctest TalesForgeWeb.AdminSections
 
   @run_id "761713eb-b3cd-4460-b4d0-34c7ba6f777c"

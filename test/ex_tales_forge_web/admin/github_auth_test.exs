@@ -3,9 +3,9 @@ defmodule TalesForgeWeb.AdminGithubAuthTest do
 
   import Phoenix.LiveViewTest
 
-  alias TalesForge.AdminAuth.MembershipCache
+  alias TalesForge.Accounts.AdminAuth.MembershipCache
 
-  @stub TalesForge.AdminAuth.GitHub
+  @stub TalesForge.Accounts.AdminAuth.GitHub
   @team_path "/orgs/whyse-ab/teams/tales-forge/memberships/octo"
 
   setup do

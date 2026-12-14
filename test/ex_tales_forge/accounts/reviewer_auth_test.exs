@@ -1,10 +1,10 @@
-defmodule TalesForge.ReviewerAuthTest do
+defmodule TalesForge.Accounts.ReviewerAuthTest do
   use ExUnit.Case, async: false
 
   import ExUnit.CaptureLog
 
-  alias TalesForge.ReviewerAuth
-  alias TalesForge.ReviewerAuth.Boot
+  alias TalesForge.Accounts.ReviewerAuth
+  alias TalesForge.Accounts.ReviewerAuth.Boot
 
   @until Date.to_iso8601(Date.add(Date.utc_today(), 1))
   @long String.duplicate("a", 20)

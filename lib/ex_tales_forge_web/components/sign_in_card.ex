@@ -1,18 +1,18 @@
 defmodule TalesForgeWeb.SignInCard do
   @moduledoc """
   The sign-in card of `TalesForgeWeb.SignInLive` (Slick's `signin` mock,
-  manuscript skin). Players sign in with X (`TalesForge.PlayerAuth.X`);
+  manuscript skin). Players sign in with X (`TalesForge.Accounts.PlayerAuth.X`);
   members of the Tales Forge GitHub team sign in with GitHub; reviewers type
-  the access code while that login is on (`TalesForge.ReviewerAuth`). Each
+  the access code while that login is on (`TalesForge.Accounts.ReviewerAuth`). Each
   way shows only when it is set up. The admin card (`/admin/login`) shows
   GitHub only.
   """
 
   use TalesForgeWeb, :html
 
-  alias TalesForge.AdminAuth.GitHub
-  alias TalesForge.PlayerAuth.X
-  alias TalesForge.ReviewerAuth
+  alias TalesForge.Accounts.AdminAuth.GitHub
+  alias TalesForge.Accounts.PlayerAuth.X
+  alias TalesForge.Accounts.ReviewerAuth
 
   @doc "The assigns of the card for the `action` (`:index` or `:admin`) and the page to return to."
   @spec options(atom(), String.t() | nil) :: map()
@@ -62,7 +62,7 @@ defmodule TalesForgeWeb.SignInCard do
         </a>
         <p :if={@x_enabled} id="x-login-note" class="ms-signin-small">
           We use X only to read your handle when you sign in, then hand the access back. We never read your posts or who you follow. <a
-            href="https://github.com/whyse-ab/ex-tales-forge/blob/main/lib/ex_tales_forge/player_auth/x.ex"
+            href="https://github.com/whyse-ab/ex-tales-forge/blob/main/lib/ex_tales_forge/accounts/player_auth/x.ex"
             target="_blank"
             rel="noopener"
           >See the code</a>.

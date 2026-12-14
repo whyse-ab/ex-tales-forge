@@ -17,7 +17,7 @@ defmodule TalesForge.AppRole do
   config `TalesForge.AppRole` (`:production_url`, `:playtest_url`).
   """
 
-  alias TalesForge.AdminPaths
+  alias TalesForge.Accounts.AdminPaths
 
   @typedoc "This app's role."
   @type role :: :production | :playtest | :local
@@ -65,7 +65,7 @@ defmodule TalesForge.AppRole do
   (`TalesForgeWeb.PeerToken`); admin modules only read it.
   """
   @spec peer_token() :: String.t() | nil
-  def peer_token, do: TalesForge.BearerToken.configured(:costs_peer)
+  def peer_token, do: TalesForge.Accounts.BearerToken.configured(:costs_peer)
 
   @doc """
   This app's role, from its app name.
@@ -125,7 +125,7 @@ defmodule TalesForge.AppRole do
   below are `:playtest_runs`; `/team` (the idea board) is `:board`, but
   `/team/presentation` is not (it redirects to the frozen deck on this app);
   `/admin/founders/decisions`, `/admin/docs` and `/admin/docs-files` and below
-  are `:collab`. Their old paths (`/admin/playtest`; `TalesForge.AdminPaths`)
+  are `:collab`. Their old paths (`/admin/playtest`; `TalesForge.Accounts.AdminPaths`)
   count too.
 
       iex> TalesForge.AppRole.area_for_path("/admin/playtest/abc")
@@ -165,7 +165,7 @@ defmodule TalesForge.AppRole do
   @doc """
   Where a request for `path` (with an optional `query`) should go instead: the
   same page on the app that owns it, or nil when it is served here. The URL uses
-  the page's old path (`TalesForge.AdminPaths.legacy/1`), which every version
+  the page's old path (`TalesForge.Accounts.AdminPaths.legacy/1`), which every version
   of the other app understands.
 
       iex> TalesForge.AppRole.redirect_url("/admin/play/runs/abc", "x=1", :production)
@@ -200,7 +200,7 @@ defmodule TalesForge.AppRole do
   end
 
   # Workflow knows only the current paths; the product apps also know the old
-  # admin paths (TalesForge.AdminPaths.legacy/1), so links between them use those.
+  # admin paths (TalesForge.Accounts.AdminPaths.legacy/1), so links between them use those.
   defp target_path(area, path) do
     if home(area) == :workflow,
       do: AdminPaths.canonical(path),

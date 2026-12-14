@@ -1,15 +1,15 @@
-defmodule TalesForge.PlayersTest do
+defmodule TalesForge.Accounts.PlayersTest do
   use TalesForge.DataCase, async: false
 
   import Ecto.Query
 
+  alias TalesForge.Accounts.Players
+  alias TalesForge.Accounts.Players.{AdmitRule, Player, Profile}
   alias TalesForge.AI.Calls
-  alias TalesForge.Turn.Sessions
-  alias TalesForge.Players
-  alias TalesForge.Players.{AdmitRule, Player, Profile}
   alias TalesForge.Schemas.AICall
+  alias TalesForge.Turn.Sessions
 
-  doctest TalesForge.Players
+  doctest TalesForge.Accounts.Players
 
   defp profile(id, opts \\ []) do
     %Profile{

@@ -2,7 +2,7 @@ defmodule TalesForgeWeb.PlayerGate do
   @moduledoc """
   The LiveView gate of the play pages (`on_mount
   {TalesForgeWeb.AdminLive.Hooks, :require_player}` in each play LiveView). It lets in a
-  viewer (`TalesForge.PlayerAuth`): a team member, an admitted X player or a
+  viewer (`TalesForge.Accounts.PlayerAuth`): a team member, an admitted X player or a
   reviewer, and assigns `:viewer`. Anyone else goes to `/sign-in`.
 
   A team member also goes through `TalesForgeWeb.LiveAuth` (online mark,
@@ -13,7 +13,7 @@ defmodule TalesForgeWeb.PlayerGate do
   import Phoenix.Component, only: [assign: 2, assign: 3]
 
   alias Phoenix.LiveView.Socket
-  alias TalesForge.PlayerAuth
+  alias TalesForge.Accounts.PlayerAuth
   alias TalesForge.Tales.Viewer
   alias TalesForgeWeb.LiveAuth
 

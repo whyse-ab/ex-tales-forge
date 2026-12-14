@@ -9,7 +9,7 @@ defmodule TalesForgeWeb.SignInLive do
 
   use TalesForgeWeb, :public_live_view
 
-  alias TalesForge.AdminAuth
+  alias TalesForge.Accounts.AdminAuth
   alias TalesForgeWeb.SignInCard
 
   @impl true

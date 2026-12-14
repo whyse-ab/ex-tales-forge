@@ -17,7 +17,7 @@ defmodule TalesForge.ProductApi do
   local adapter and from the HTTP adapter.
   """
 
-  alias TalesForge.BearerToken
+  alias TalesForge.Accounts.BearerToken
   alias TalesForge.Online
   alias TalesForge.Ops
   alias TalesForge.ProductApi.{Costs, PersonaScores, RunningCommits}

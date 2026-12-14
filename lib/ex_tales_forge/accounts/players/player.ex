@@ -1,4 +1,4 @@
-defmodule TalesForge.Players.Player do
+defmodule TalesForge.Accounts.Players.Player do
   @moduledoc """
   Ecto schema: a player who signs in with X. The X user id is the key. The row
   keeps the handle for the admin list. It keeps no email address and no token.

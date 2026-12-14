@@ -49,8 +49,8 @@ defmodule TalesForgeWeb.ConnCase do
 
     conn
     |> Phoenix.ConnTest.init_test_session(%{})
-    |> Plug.Conn.put_session(TalesForge.AdminAuth.session_key(), String.downcase(email))
-    |> Plug.Conn.put_session(TalesForge.AdminAuth.github_login_key(), login)
+    |> Plug.Conn.put_session(TalesForge.Accounts.AdminAuth.session_key(), String.downcase(email))
+    |> Plug.Conn.put_session(TalesForge.Accounts.AdminAuth.github_login_key(), login)
   end
 
   @doc """
@@ -62,15 +62,15 @@ defmodule TalesForgeWeb.ConnCase do
 
     conn
     |> Phoenix.ConnTest.init_test_session(%{})
-    |> Plug.Conn.put_session(TalesForge.AdminAuth.session_key(), "#{login}@example.com")
-    |> Plug.Conn.put_session(TalesForge.AdminAuth.github_login_key(), login)
+    |> Plug.Conn.put_session(TalesForge.Accounts.AdminAuth.session_key(), "#{login}@example.com")
+    |> Plug.Conn.put_session(TalesForge.Accounts.AdminAuth.github_login_key(), login)
   end
 
   @doc "Caches `login`'s membership of the configured test team as `member?`."
   def put_team_membership(login, member?) do
-    {org, slug} = TalesForge.AdminAuth.GitHub.team()
+    {org, slug} = TalesForge.Accounts.AdminAuth.GitHub.team()
 
-    TalesForge.AdminAuth.MembershipCache.put(
+    TalesForge.Accounts.AdminAuth.MembershipCache.put(
       {String.downcase(org), String.downcase(slug), String.downcase(login)},
       member?,
       :timer.hours(1)

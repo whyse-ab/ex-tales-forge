@@ -30,7 +30,7 @@ Start at the public module of the area. Other areas call only that module.
 | Items | `lib/ex_tales_forge/items/` | none yet (`TalesForge.Items` comes with #854) | goods and item words today; catalogue and inventory later |
 | Turn | `lib/ex_tales_forge/turn/` | `TalesForge.Turn` | the turn engine: intent, rules (mechanics, combat, movement), trade, checks, sessions, turn records, the turn runner |
 | AI | `lib/ex_tales_forge/ai/` | `TalesForge.AI.Jev` for Jev; `TalesForge.AI` does not exist | LLM client, AI call log and cost (`ai/calls`), Jev; prompts and GM reasoning still sit here but move to Turn (0017: AI only dispatches) |
-| Accounts | top level: `player_auth`, `players`, `admin_auth`, `reviewer_auth`, `bearer_token` | none yet | sign-in, players, waitlist and admission (`players`) |
+| Accounts | `lib/ex_tales_forge/accounts/` | `TalesForge.Accounts` | sign-in (GitHub, X, reviewer code), players, waitlist and admission (`players`), the `/internal/*` bearer token, the old admin paths |
 | Ops | `lib/ex_tales_forge/ops/` | `TalesForge.Ops` | tooling that is not the game: Playtest, Eval, Deploy, Admin, Maintenance |
 | Web | `lib/ex_tales_forge_web/` | none | LiveViews, components, controllers, router |
 

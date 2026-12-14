@@ -44,7 +44,7 @@ defmodule TalesForgeWeb.LegalLive do
     </p>
     <p>
       Anyone can check this. The code that talks to X is public: <a
-        href="https://github.com/whyse-ab/ex-tales-forge/blob/main/lib/ex_tales_forge/player_auth/x.ex"
+        href="https://github.com/whyse-ab/ex-tales-forge/blob/main/lib/ex_tales_forge/accounts/player_auth/x.ex"
         target="_blank"
         rel="noopener"
       >see how sign-in with X works on GitHub</a>.

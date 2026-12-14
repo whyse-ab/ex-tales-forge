@@ -1,8 +1,8 @@
 defmodule TalesForgeWeb.LegalLiveTest do
   use TalesForgeWeb.ConnCase, async: true
 
-  @x_source_url "https://github.com/whyse-ab/ex-tales-forge/blob/main/lib/ex_tales_forge/player_auth/x.ex"
-  @x_source_path "lib/ex_tales_forge/player_auth/x.ex"
+  @x_source_url "https://github.com/whyse-ab/ex-tales-forge/blob/main/lib/ex_tales_forge/accounts/player_auth/x.ex"
+  @x_source_path "lib/ex_tales_forge/accounts/player_auth/x.ex"
 
   test "privacy uses the agreed 15:24 copy" do
     html = html_response(get(build_conn(), ~p"/privacy"), 200)

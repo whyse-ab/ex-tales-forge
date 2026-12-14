@@ -13,7 +13,7 @@ defmodule TalesForgeWeb.AdminLive.Hooks do
   import Phoenix.Component
   import Phoenix.LiveView
 
-  alias TalesForge.AdminAuth
+  alias TalesForge.Accounts.AdminAuth
   alias TalesForgeWeb.PlayerGate
 
   @doc "See the moduledoc."

@@ -4,19 +4,19 @@ defmodule TalesForgeWeb.XSignInTest do
   import ExUnit.CaptureLog
   import Phoenix.LiveViewTest
 
-  alias TalesForge.Turn.Sessions
-  alias TalesForge.PlayerAuth
-  alias TalesForge.Players
-  alias TalesForge.Players.{Player, Profile}
+  alias TalesForge.Accounts.PlayerAuth
+  alias TalesForge.Accounts.Players
+  alias TalesForge.Accounts.Players.{Player, Profile}
   alias TalesForge.Repo
   alias TalesForge.Tales.NotFound
+  alias TalesForge.Turn.Sessions
 
-  @stub TalesForge.PlayerAuth.X
+  @stub TalesForge.Accounts.PlayerAuth.X
   @callback_url TalesForgeWeb.Endpoint.url() <> "/auth/x/callback"
   @access_token "x-user-token"
   @refresh_token "x-refresh-token"
-  @x_source_url "https://github.com/whyse-ab/ex-tales-forge/blob/main/lib/ex_tales_forge/player_auth/x.ex"
-  @x_source_path "lib/ex_tales_forge/player_auth/x.ex"
+  @x_source_url "https://github.com/whyse-ab/ex-tales-forge/blob/main/lib/ex_tales_forge/accounts/player_auth/x.ex"
+  @x_source_path "lib/ex_tales_forge/accounts/player_auth/x.ex"
   @x_note "We use X only to read your handle when you sign in, then hand the access back. We never read your posts or who you follow."
 
   setup do
@@ -376,7 +376,7 @@ defmodule TalesForgeWeb.XSignInTest do
       )
 
       assert conn |> recycle() |> get(~p"/new/tin_valley") |> redirected_to() =~ "/sign-in"
-      refute TalesForge.ReviewerAuth.enabled?()
+      refute TalesForge.Accounts.ReviewerAuth.enabled?()
     end
 
     test "request logs do not contain the reviewer code, OAuth code, state or verifier" do

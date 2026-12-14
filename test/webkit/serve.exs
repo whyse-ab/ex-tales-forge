@@ -44,9 +44,9 @@ Application.put_env(:ex_tales_forge, :webkit_fill_fail_file, cookie_file <> ".fi
 TalesForge.RivalWriter.start(:webkit, enabled: fn -> File.exists?(cookie_file <> ".rival") end)
 
 login = "tf-tester"
-{org, slug} = TalesForge.AdminAuth.GitHub.team()
+{org, slug} = TalesForge.Accounts.AdminAuth.GitHub.team()
 key = {String.downcase(org), String.downcase(slug), login}
-TalesForge.AdminAuth.MembershipCache.put(key, true, :timer.hours(4))
+TalesForge.Accounts.AdminAuth.MembershipCache.put(key, true, :timer.hours(4))
 
 session = Plug.Session.init(store: :cookie, key: "_ex_tales_forge_key", signing_salt: "0TBCbxzZ")
 
@@ -55,8 +55,8 @@ conn =
   |> Map.put(:secret_key_base, TalesForgeWeb.Endpoint.config(:secret_key_base))
   |> Plug.Session.call(session)
   |> Plug.Conn.fetch_session()
-  |> Plug.Conn.put_session(TalesForge.AdminAuth.session_key(), "founder@example.com")
-  |> Plug.Conn.put_session(TalesForge.AdminAuth.github_login_key(), login)
+  |> Plug.Conn.put_session(TalesForge.Accounts.AdminAuth.session_key(), "founder@example.com")
+  |> Plug.Conn.put_session(TalesForge.Accounts.AdminAuth.github_login_key(), login)
   |> Plug.Conn.send_resp(200, "")
 
 File.write!(cookie_file, conn.resp_cookies["_ex_tales_forge_key"].value)

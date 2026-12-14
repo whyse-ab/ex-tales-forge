@@ -1,4 +1,4 @@
-defmodule TalesForge.AdminAuth.MembershipCache do
+defmodule TalesForge.Accounts.AdminAuth.MembershipCache do
   @moduledoc """
   Tiny TTL cache (public ETS table) for GitHub team-membership lookups, so the
   admin recheck on every request / LiveView mount doesn't call GitHub each time.

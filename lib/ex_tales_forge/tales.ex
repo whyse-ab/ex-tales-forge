@@ -27,7 +27,7 @@ defmodule TalesForge.Tales do
   @max 50
 
   defmodule Viewer do
-    @moduledoc "Who is looking: their `owner` key (as on their drafts and sessions), whether they are on the team, and the name the header shows (`TalesForge.PlayerAuth`)."
+    @moduledoc "Who is looking: their `owner` key (as on their drafts and sessions), whether they are on the team, and the name the header shows (`TalesForge.Accounts.PlayerAuth`)."
     @enforce_keys [:owner, :team?]
     defstruct [:owner, :team?, :label]
 

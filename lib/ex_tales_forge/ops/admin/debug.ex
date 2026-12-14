@@ -19,7 +19,7 @@ defmodule TalesForge.Ops.Admin.Debug do
 
   import Ecto.Query
 
-  alias TalesForge.BearerToken
+  alias TalesForge.Accounts.BearerToken
   alias TalesForge.Characters.Schemas.GameCharacter
   alias TalesForge.Repo
   alias TalesForge.Schemas.AICall
