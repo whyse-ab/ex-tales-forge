@@ -13,7 +13,7 @@ defmodule TalesForge.NPCGoodsTest do
   alias TalesForge.Characters.Memory.Relationships
   alias TalesForge.Game.Sessions
   alias TalesForge.Game.Trade.Inventory
-  alias TalesForge.World.Prices
+  alias TalesForge.World.Coins
 
   setup do
     {:ok, session} = Sessions.create_session(%{name: "Goods", adventure_id: "tin_valley"})
@@ -27,7 +27,7 @@ defmodule TalesForge.NPCGoodsTest do
     %{
       brenna
       | inventory: Inventory.remove_item(brenna.inventory, "ale_mug", 3),
-        coins: Prices.add_coins(brenna.coins, 6)
+        coins: Coins.add_coins(brenna.coins, 6)
     }
   end
 

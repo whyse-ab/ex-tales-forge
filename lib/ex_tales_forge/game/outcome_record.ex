@@ -42,7 +42,7 @@ defmodule TalesForge.Game.OutcomeRecord do
   alias TalesForge.Game.Actions.SingleAction
   alias TalesForge.Game.OutcomeRecord.Input
   alias TalesForge.Game.Trade.Inventory
-  alias TalesForge.World.Prices
+  alias TalesForge.World.Coins
 
   # The fixed rejection phrasing of the GM prompt (design §4, #180 "premise
   # phrasing"). Every prompt with a record carries this exact sentence.
@@ -88,8 +88,8 @@ defmodule TalesForge.Game.OutcomeRecord do
     world_after = input.world_after
     before_char = character(world_before)
     after_char = character(world_after)
-    before_copper = Prices.coin_total_copper(Map.get(before_char, "coins", %{}))
-    after_copper = Prices.coin_total_copper(Map.get(after_char, "coins", %{}))
+    before_copper = Coins.coin_total_copper(Map.get(before_char, "coins", %{}))
+    after_copper = Coins.coin_total_copper(Map.get(after_char, "coins", %{}))
     {gained, lost} = item_deltas(before_char, after_char)
 
     %{

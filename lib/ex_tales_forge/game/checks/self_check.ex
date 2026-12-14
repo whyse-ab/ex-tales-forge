@@ -124,11 +124,11 @@ defmodule TalesForge.Game.Checks.SelfCheck.Words do
   """
 
   alias TalesForge.Game.Checks.StateFacts
-  alias TalesForge.World.Prices
+  alias TalesForge.World.Coins
 
   @doc "The fact `ask` of `facts` as text."
   @spec fact(StateFacts.t(), :coins | :pack) :: String.t()
-  def fact(%StateFacts{coins: coins}, :coins), do: coins |> Prices.normalize_coins() |> coins()
+  def fact(%StateFacts{coins: coins}, :coins), do: coins |> Coins.normalize_coins() |> coins()
   def fact(facts, :pack), do: StateFacts.fact(facts, :pack)
 
   defp coins(%{"gold" => 0, "silver" => 0, "copper" => 0}), do: "no coins"

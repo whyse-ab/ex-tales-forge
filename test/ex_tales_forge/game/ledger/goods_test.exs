@@ -13,7 +13,7 @@ defmodule TalesForge.Game.Ledger.GoodsTest do
   alias TalesForge.Game.Ledger.Facts
   alias TalesForge.Game.Ledger.Talk
   alias TalesForge.Game.Sessions
-  alias TalesForge.World.Prices
+  alias TalesForge.World.Coins
 
   @world [
     %{"fact" => "thing", "id" => "gavin", "name" => "Gavin", "kind" => "person"},
@@ -217,11 +217,11 @@ defmodule TalesForge.Game.Ledger.GoodsTest do
   describe "coins" do
     test "a purse of gold, silver and copper is counted and shown as gold, silver and copper",
          %{id: id} do
-      assert Prices.coin_total_copper(%{"gold" => 1, "silver" => 2, "copper" => 3}) == 523
+      assert Coins.coin_total_copper(%{"gold" => 1, "silver" => 2, "copper" => 3}) == 523
       assert purse(id, "gavin") == 523
       assert Facts.coins(rows(id), "gavin") == "1 gold 2 silver 3 copper"
 
-      assert Prices.normalize_coins(%{"copper" => 523}) == %{
+      assert Coins.normalize_coins(%{"copper" => 523}) == %{
                "gold" => 1,
                "silver" => 2,
                "copper" => 3
@@ -234,8 +234,8 @@ defmodule TalesForge.Game.Ledger.GoodsTest do
       assert purse(id, "gavin") == 7
       assert Facts.coins(rows(id), "gavin") == "7 copper"
 
-      assert Prices.deduct_coins(%{"silver" => 1}, 3) == %{"copper" => 7}
-      assert Prices.add_coins(%{"copper" => 7}, 3) == %{"silver" => 1}
+      assert Coins.deduct_coins(%{"silver" => 1}, 3) == %{"copper" => 7}
+      assert Coins.add_coins(%{"copper" => 7}, 3) == %{"silver" => 1}
     end
   end
 
@@ -371,7 +371,7 @@ defmodule TalesForge.Game.Ledger.GoodsTest do
       for c <- characters do
         assert c.id in Facts.people(rows)
         assert Facts.place(rows, c.id) == c.location_id
-        assert Ledger.purse(rows, c.id) == Prices.coin_total_copper(c.coins)
+        assert Ledger.purse(rows, c.id) == Coins.coin_total_copper(c.coins)
 
         assert held_rows(rows, c.id) ==
                  for(i <- c.inventory, i.quantity > 0, do: {i.id, i.quantity}) |> Enum.sort()

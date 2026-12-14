@@ -218,30 +218,6 @@ defmodule TalesForge.World.Prices do
   defp coins(world),
     do: Coins.coin_total_copper(get_in(world || %{}, ["character", "coins"]) || %{})
 
-  @doc "The copper in `coins` (`TalesForge.World.Coins.coin_total_copper/1`)."
-  @spec coin_total_copper(map() | term()) :: integer()
-  def coin_total_copper(coins), do: Coins.coin_total_copper(coins)
-
-  @doc "`coins` with `amount_copper` taken away (`TalesForge.World.Coins.deduct_coins/2`)."
-  @spec deduct_coins(map(), non_neg_integer()) :: map()
-  def deduct_coins(coins, amount_copper), do: Coins.deduct_coins(coins, amount_copper)
-
-  @doc "`coins` with `amount_copper` added (`TalesForge.World.Coins.add_coins/2`)."
-  @spec add_coins(map(), integer()) :: map()
-  def add_coins(coins, amount_copper), do: Coins.add_coins(coins, amount_copper)
-
-  @doc """
-  The same coins converted up to gold, silver and copper
-  (`TalesForge.World.Coins.normalize_coins/1`).
-
-      iex> TalesForge.World.Prices.normalize_coins(%{"gold" => 0, "silver" => 20, "copper" => 300})
-      %{"gold" => 1, "silver" => 0, "copper" => 0}
-      iex> TalesForge.World.Prices.normalize_coins(%{"silver" => 100, "copper" => 505})
-      %{"gold" => 3, "silver" => 0, "copper" => 5}
-  """
-  @spec normalize_coins(map() | nil) :: %{String.t() => non_neg_integer()}
-  def normalize_coins(coins), do: Coins.normalize_coins(coins)
-
   @doc """
   Copper as the coins a person would say.
 

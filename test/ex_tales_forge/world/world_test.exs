@@ -173,7 +173,7 @@ defmodule TalesForge.WorldTest do
 
       assert lines == ["Purchase: Bowl of stew, 5 copper, paid (server)"]
 
-      assert TalesForge.World.Prices.coin_total_copper(after_pay["character"]["coins"]) ==
+      assert TalesForge.World.Coins.coin_total_copper(after_pay["character"]["coins"]) ==
                5
     end
 
@@ -202,7 +202,7 @@ defmodule TalesForge.WorldTest do
 
       assert lines == ["Purchase: Bowl of stew, 5 copper, paid (server)"]
 
-      assert TalesForge.World.Prices.coin_total_copper(after_pay["character"]["coins"]) ==
+      assert TalesForge.World.Coins.coin_total_copper(after_pay["character"]["coins"]) ==
                1095
 
       assert Prices.amount("three silver and five copper") == 35

@@ -20,7 +20,7 @@ defmodule TalesForge.Game.Trade.TradeOffersTest do
   alias TalesForge.Characters
   alias TalesForge.Characters.Roster
   alias TalesForge.Game.Sessions
-  alias TalesForge.World.Prices
+  alias TalesForge.World.Coins
   alias TalesForge.Repo
 
   setup do
@@ -806,7 +806,7 @@ defmodule TalesForge.Game.Trade.TradeOffersTest do
           &Map.update(&2, &1.id, &1.quantity || 1, fn q -> q + (&1.quantity || 1) end)
         )
 
-      {slug, {Prices.coin_total_copper(c.coins || %{}), items}}
+      {slug, {Coins.coin_total_copper(c.coins || %{}), items}}
     end)
   end
 

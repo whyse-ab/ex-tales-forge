@@ -13,7 +13,7 @@ defmodule TalesForge.Game.Trade.TradeReplayV353Test do
   alias TalesForge.AI.Jev.Intent.Read
   alias TalesForge.Characters
   alias TalesForge.Game.Sessions
-  alias TalesForge.World.Prices
+  alias TalesForge.World.Coins
   alias TalesForge.Ops.Admin
   alias TalesForge.Repo
   @servings ~w(ale_mug stew_bowl bread_cheese)
@@ -224,7 +224,7 @@ defmodule TalesForge.Game.Trade.TradeReplayV353Test do
           Map.update(acc, i.id, i.quantity || 1, &(&1 + (i.quantity || 1)))
         end)
 
-      {slug, {Prices.coin_total_copper(c.coins || %{}), items}}
+      {slug, {Coins.coin_total_copper(c.coins || %{}), items}}
     end)
   end
 

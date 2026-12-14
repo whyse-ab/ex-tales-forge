@@ -37,7 +37,7 @@ defmodule TalesForge.Game.Trade.Inventory do
   end
 
   import TalesForge.Items.Goods, only: [find_item_index: 2, int_field: 3]
-  import TalesForge.World.Prices, only: [add_coins: 2, coin_total_copper: 1, deduct_coins: 2]
+  import TalesForge.World.Coins, only: [add_coins: 2, coin_total_copper: 1, deduct_coins: 2]
 
   alias TalesForge.Characters.GameCharacter
   alias TalesForge.Game.Actions.SingleAction

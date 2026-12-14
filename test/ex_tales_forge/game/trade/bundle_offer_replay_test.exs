@@ -13,7 +13,7 @@ defmodule TalesForge.Game.Trade.BundleOfferReplayTest do
   alias TalesForge.Game.Turn
   alias TalesForge.Game.Schemas.GameSession
   alias TalesForge.Game.Sessions
-  alias TalesForge.World.Prices
+  alias TalesForge.World.Coins
   alias TalesForge.Repo
 
   @t2 "how about both the stew and the bread? I smile - my stomach says there is room for both"
@@ -48,11 +48,11 @@ defmodule TalesForge.Game.Trade.BundleOfferReplayTest do
     assert {:ok, _} =
              Turn.run(session.id, {words, Map.put(buy(words), "offer_answer", "accept")})
 
-    assert Prices.coin_total_copper(gorim(session.id)["coins"]) == 493
+    assert Coins.coin_total_copper(gorim(session.id)["coins"]) == 493
     assert gorim(session.id)["coins"] == %{"silver" => 49, "copper" => 3}
     {purse_before, stock_before} = elem(before, 1)
     {purse, stock} = purse_and_stock(session.id, "innkeep")
-    assert Prices.coin_total_copper(purse) == Prices.coin_total_copper(purse_before) + 7
+    assert Coins.coin_total_copper(purse) == Coins.coin_total_copper(purse_before) + 7
     assert quantities(stock, "stew_bowl") == quantities(stock_before, "stew_bowl") - 1
     assert quantities(stock, "bread_cheese") == quantities(stock_before, "bread_cheese") - 1
     assert quantities(stock, "ale_mug") == quantities(stock_before, "ale_mug")

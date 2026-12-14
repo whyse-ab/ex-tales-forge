@@ -2,7 +2,7 @@ defmodule TalesForge.Game.Trade.TradePriceTest do
   use TalesForge.DataCase, async: false
 
   alias TalesForge.Game.Trade.Inventory
-  alias TalesForge.World.Prices
+  alias TalesForge.World.Coins
   alias TalesForge.Game.Trade.Offer
 
   doctest TalesForge.Game.Trade.AskingPrice
@@ -25,7 +25,7 @@ defmodule TalesForge.Game.Trade.TradePriceTest do
   defp buy,
     do: %SingleAction{action_type: :buy, target: "innkeep", parameters: %{"item_id" => "rope"}}
 
-  defp copper(world), do: Prices.coin_total_copper(world["character"]["coins"])
+  defp copper(world), do: Coins.coin_total_copper(world["character"]["coins"])
 
   for {score, price} <- [{0.5, 23}, {0.0, 25}, {-0.5, 28}] do
     test "a seller score of #{score} asks #{price}c, and the booked coins match", %{

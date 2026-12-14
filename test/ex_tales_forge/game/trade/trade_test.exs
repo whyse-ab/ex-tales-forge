@@ -28,7 +28,7 @@ defmodule TalesForge.Game.Trade.TradeTest do
   alias TalesForge.Game.Schemas.GameSession
   alias TalesForge.Game.Sessions
   alias TalesForge.Game.Trade.Inventory
-  alias TalesForge.World.Prices
+  alias TalesForge.World.Coins
   alias TalesForge.Game.Trade.Trade
   alias TalesForge.Repo
   alias TalesForge.World.Crossroads
@@ -702,6 +702,6 @@ defmodule TalesForge.Game.Trade.TradeTest do
   defp carried(%{"inventory" => inventory}),
     do: Enum.map(inventory, &{&1["id"], &1["quantity"]})
 
-  defp copper(%GameCharacter{coins: coins}), do: Prices.coin_total_copper(coins)
-  defp copper(%{} = sheet), do: Prices.coin_total_copper(sheet["coins"])
+  defp copper(%GameCharacter{coins: coins}), do: Coins.coin_total_copper(coins)
+  defp copper(%{} = sheet), do: Coins.coin_total_copper(sheet["coins"])
 end

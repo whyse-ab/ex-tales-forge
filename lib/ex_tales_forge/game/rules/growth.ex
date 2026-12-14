@@ -896,7 +896,7 @@ defmodule TalesForge.Game.Rules.Train do
   alias TalesForge.Game.Rules.Mechanics
   alias TalesForge.Game.Rules.Progression
   alias TalesForge.World.Clock
-  alias TalesForge.World.Prices
+  alias TalesForge.World.Coins
 
   defmodule Session do
     @moduledoc """
@@ -931,7 +931,7 @@ defmodule TalesForge.Game.Rules.Train do
       {:ok, fee} ->
         rolls = opts[:improvement_rolls] || %{}
         {taught, entry} = Progression.train(character, skill, rolls)
-        coins = Prices.deduct_coins(Map.get(taught, "coins", %{}), fee)
+        coins = Coins.deduct_coins(Map.get(taught, "coins", %{}), fee)
         taught = Map.put(taught, "coins", coins)
         {taught, [Map.put(entry, "trainer_npc_id", npc_id)], "took_place", ticks}
 
@@ -989,7 +989,7 @@ defmodule TalesForge.Game.Rules.Train do
       not (is_integer(fee_rate) and fee_rate > 0) ->
         {:error, :no_fee}
 
-      Prices.coin_total_copper(f.coins) < session_fee(fee_rate, ticks) ->
+      Coins.coin_total_copper(f.coins) < session_fee(fee_rate, ticks) ->
         {:error, :cannot_pay}
 
       f.vitality not in ["ok", "hurt"] ->

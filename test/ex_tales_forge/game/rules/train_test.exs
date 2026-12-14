@@ -13,7 +13,7 @@ defmodule TalesForge.Game.Rules.TrainTest do
   alias TalesForge.Game.Schemas.SessionEvent
   alias TalesForge.Game.Schemas.Turn
   alias TalesForge.Game.Sessions
-  alias TalesForge.World.Prices
+  alias TalesForge.World.Coins
   alias TalesForge.Repo
   alias TalesForge.World.Clock
 
@@ -63,7 +63,7 @@ defmodule TalesForge.Game.Rules.TrainTest do
     session: session
   } do
     session = seed_persuasion(session)
-    before_coins = Prices.coin_total_copper(session.world_state["character"]["coins"])
+    before_coins = Coins.coin_total_copper(session.world_state["character"]["coins"])
     before_tick = session.world_state["world_tick"]
 
     {_session, turn, payload} =
@@ -75,7 +75,7 @@ defmodule TalesForge.Game.Rules.TrainTest do
     assert get_in(character, ["skills", "persuasion"]) == 20
     assert Map.get(character["learning_points"], "persuasion") == 0
     assert Map.get(character["learning_failures"], "persuasion") == 0
-    assert Prices.coin_total_copper(character["coins"]) == before_coins - 50
+    assert Coins.coin_total_copper(character["coins"]) == before_coins - 50
     assert session.world_state["world_tick"] == before_tick + 96
     assert payload.mechanical_resolution["training"] == "took_place"
 
@@ -94,7 +94,7 @@ defmodule TalesForge.Game.Rules.TrainTest do
 
   test "three-day train still attempts one improvement", %{session: session} do
     session = seed_persuasion(session)
-    before_coins = Prices.coin_total_copper(session.world_state["character"]["coins"])
+    before_coins = Coins.coin_total_copper(session.world_state["character"]["coins"])
 
     {_session, turn, _payload} =
       train_sim(
@@ -106,7 +106,7 @@ defmodule TalesForge.Game.Rules.TrainTest do
     session = reload(session.id)
     assert length(turn.mechanical_resolution["improvements"]) == 1
 
-    assert Prices.coin_total_copper(session.world_state["character"]["coins"]) ==
+    assert Coins.coin_total_copper(session.world_state["character"]["coins"]) ==
              before_coins - 150
   end
 

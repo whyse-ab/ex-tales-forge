@@ -4,7 +4,8 @@ defmodule TalesForge.Game.Ledger.TalkStub do
 
     * `read/3` sends `{:jev_read, text, commands}` to the pid in the
       `:ledger_talk_pid` app env and replies the command for `text` in the
-      `:ledger_talk_reads` map, or `:none`.
+      `:ledger_talk_reads` map, or `:none`. Like Jev, it picks only from
+      `commands`: a mapped command that is not in `commands` gives `:none`.
     * `speak/3` sends `{:llm_speak, system, user}` to that pid and replies
       the next line of the `:ledger_talk_lines` list (the last line stays),
       or `"The stub narrates."`.
@@ -17,7 +18,7 @@ defmodule TalesForge.Game.Ledger.TalkStub do
     notify({:jev_read, text, commands})
 
     case Map.fetch(Application.get_env(:ex_tales_forge, :ledger_talk_reads, %{}), text) do
-      {:ok, command} -> {:ok, command}
+      {:ok, command} -> if command in commands, do: {:ok, command}, else: :none
       :error -> :none
     end
   end

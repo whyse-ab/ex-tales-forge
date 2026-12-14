@@ -18,7 +18,7 @@ defmodule TalesForge.Game.GavinClarifyOfferReplayTest do
   alias TalesForge.Game.Turn
   alias TalesForge.Game.Schemas.GameSession
   alias TalesForge.Game.Sessions
-  alias TalesForge.World.Prices
+  alias TalesForge.World.Coins
 
   @fixture Path.expand("../../fixtures/turn_replay/gavin_c99e15c0.json", __DIR__)
 
@@ -132,7 +132,7 @@ defmodule TalesForge.Game.GavinClarifyOfferReplayTest do
     %{"innkeep" => brenna} = Roster.traders(session_id, ["innkeep"])
     character = Sessions.get_session!(session_id).world_state["character"]
 
-    {Prices.coin_total_copper(character["coins"]), quantity(brenna, "ale_mug"),
+    {Coins.coin_total_copper(character["coins"]), quantity(brenna, "ale_mug"),
      quantity(brenna, "stew_bowl")}
   end
 
@@ -141,7 +141,7 @@ defmodule TalesForge.Game.GavinClarifyOfferReplayTest do
 
   defp brenna_copper(session_id) do
     %{"innkeep" => brenna} = Roster.traders(session_id, ["innkeep"])
-    Prices.coin_total_copper(brenna.coins)
+    Coins.coin_total_copper(brenna.coins)
   end
 
   defp open_offer(session_id), do: Sessions.get_session!(session_id).world_state["open_offer"]
