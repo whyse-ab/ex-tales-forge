@@ -10,6 +10,7 @@ defmodule Mix.Tasks.Areas.Check.Moves do
   """
 
   alias Mix.Tasks.Health.Check.Renames
+  alias TalesForge.Ops.Deploy.Lanes
 
   @doc "The base allowlist, with each caller path at its new path."
   @spec follow([{String.t(), String.t()}] | nil, map()) :: [{String.t(), String.t()}] | nil
@@ -54,6 +55,37 @@ defmodule Mix.Tasks.Areas.Check.Moves do
         reduce: %{} do
       acc -> Map.update(acc, Renames.rename_module(mod, renames), [file], &[file | &1])
     end
+  end
+
+  @doc """
+  The modules, under their new names, that the base defined in a `lib/`
+  file that no area of the base's `.github/areas.txt` holds.
+  """
+  @spec unassigned_modules(String.t() | nil) :: MapSet.t(String.t())
+  def unassigned_modules(nil), do: MapSet.new()
+
+  def unassigned_modules(base) do
+    case System.cmd("git", ["show", "#{base}:.github/areas.txt"], stderr_to_stdout: true) do
+      {areas_text, 0} -> unassigned(base, area_patterns(areas_text))
+      _ -> MapSet.new()
+    end
+  end
+
+  # The `files` patterns of the base's `.github/areas.txt`.
+  defp area_patterns(text) do
+    for "files " <> pattern <- text |> String.split("
+") |> Enum.map(&String.trim/1),
+        do: Lanes.compile(String.trim(pattern))
+  end
+
+  defp unassigned(base, patterns) do
+    renames = Renames.renames()
+
+    for file <- git!(["ls-tree", "-r", "--name-only", base, "--", "lib"]) |> lib_files(),
+        not Enum.any?(patterns, &Regex.match?(&1.regex, file)),
+        mod <- git!(["show", "#{base}:#{file}"]) |> defined_modules(),
+        into: MapSet.new(),
+        do: Renames.rename_module(mod, renames)
   end
 
   defp lib_files(text) do

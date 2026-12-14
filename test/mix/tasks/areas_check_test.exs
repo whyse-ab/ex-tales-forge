@@ -107,6 +107,38 @@ defmodule Mix.Tasks.Areas.CheckTest do
     assert problems[:grown] == []
   end
 
+  test "a new allowlist entry is accepted when its target was in no area on the base" do
+    added = {"lib/app.ex", "TalesForge.World.Clock"}
+
+    problems =
+      Check.problems(%{
+        areas: Check.parse_areas(@areas),
+        references: @references,
+        allowlist: @allowlist,
+        files: @files,
+        base_allowlist: @allowlist -- [added],
+        unassigned_on_base: MapSet.new(["TalesForge.World.Clock"])
+      })
+
+    assert problems[:grown] == []
+  end
+
+  test "a new allowlist entry fails when its target was already in an area on the base" do
+    added = {"lib/app.ex", "TalesForge.World.Clock"}
+
+    problems =
+      Check.problems(%{
+        areas: Check.parse_areas(@areas),
+        references: @references,
+        allowlist: @allowlist,
+        files: @files,
+        base_allowlist: @allowlist -- [added],
+        unassigned_on_base: MapSet.new(["TalesForge.World.Other"])
+      })
+
+    assert problems[:grown] == [added]
+  end
+
   test "a pattern that matches no file fails" do
     areas = Check.parse_areas(@areas <> "files lib/missing/\n")
 

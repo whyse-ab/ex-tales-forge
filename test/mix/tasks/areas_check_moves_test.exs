@@ -91,6 +91,22 @@ defmodule Mix.Tasks.Areas.Check.MovesTest do
     assert moved_paths(dir, base) == %{}
   end
 
+  test "unassigned_modules holds the base modules from files in no area, under new names", %{
+    dir: dir
+  } do
+    write(dir, ".github/areas.txt", "[world]\nfiles lib/world/\n")
+    write(dir, "lib/world/clock.ex", "defmodule TalesForge.World.Clock do\nend\n")
+    write(dir, "lib/coerce.ex", "defmodule TalesForge.Coerce do\nend\n")
+    git!(dir, ["add", ".github"])
+    base = commit(dir)
+
+    mods = File.cd!(dir, fn -> Moves.unassigned_modules(base) end)
+
+    assert MapSet.member?(mods, "TalesForge.Turn.Rules.Coerce")
+    refute MapSet.member?(mods, "TalesForge.World.Clock")
+    assert Moves.unassigned_modules(nil) == MapSet.new()
+  end
+
   defp moved_paths(dir, base), do: File.cd!(dir, fn -> Moves.moved_paths(base) end)
 
   defp move(dir, from, to, text) do
