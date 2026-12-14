@@ -13,7 +13,7 @@ defmodule TalesForgeWeb.LiveAuth do
 
   import Phoenix.Component, only: [assign: 2]
 
-  alias TalesForge.AdminAuth
+  alias TalesForge.Accounts.AdminAuth
   alias TalesForge.Online
 
   @doc "Continues for a team member (assigning `:admin_email` and `:admin_github_login`), otherwise redirects to login."

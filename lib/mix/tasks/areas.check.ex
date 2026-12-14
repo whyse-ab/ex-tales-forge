@@ -28,7 +28,9 @@ defmodule Mix.Tasks.Areas.Check do
     * a pattern in `.github/areas.txt` matches no file;
     * with `--base REF`, the list has an entry that the list at REF does not
       have. A new entry needs Fredrik's OK in the PR. When REF has no list,
-      this comparison is skipped.
+      this comparison is skipped. The list at REF is read with the module
+      renames of `Mix.Tasks.Health.Check.Renames`, so a renamed module is
+      not a new entry.
 
   CI runs it in the Test job.
   """
@@ -37,6 +39,7 @@ defmodule Mix.Tasks.Areas.Check do
 
   import Mix.Compilers.Elixir, only: [source: 2, module: 2]
 
+  alias Mix.Tasks.Health.Check.Renames
   alias TalesForge.Ops.Deploy
   alias TalesForge.Ops.Deploy.Lanes
 
@@ -89,7 +92,8 @@ defmodule Mix.Tasks.Areas.Check do
       new: Enum.filter(violations, &(not MapSet.member?(allowed, {&1.from, &1.module}))),
       stale: check.allowlist |> Enum.reject(&MapSet.member?(pairs, &1)) |> Enum.sort(),
       unused: unused_patterns(check.areas, check.files),
-      grown: grown(check.base_allowlist, check.allowlist)
+      grown:
+        grown(check.base_allowlist, check.allowlist, Map.get(check, :renames, Renames.renames()))
     ]
   end
 
@@ -244,10 +248,10 @@ defmodule Mix.Tasks.Areas.Check do
     end
   end
 
-  defp grown(nil, _allowlist), do: []
+  defp grown(nil, _allowlist, _renames), do: []
 
-  defp grown(before, allowlist) do
-    before = MapSet.new(before)
+  defp grown(before, allowlist, renames) do
+    before = MapSet.new(before, fn {from, mod} -> {from, Renames.rename_module(mod, renames)} end)
     allowlist |> Enum.reject(&MapSet.member?(before, &1)) |> Enum.sort()
   end
 

@@ -1,6 +1,6 @@
-defmodule TalesForge.AdminAuth do
+defmodule TalesForge.Accounts.AdminAuth do
   @moduledoc """
-  Sign-in for the whole app: "Sign in with GitHub" (`TalesForge.AdminAuth.GitHub`)
+  Sign-in for the whole app: "Sign in with GitHub" (`TalesForge.Accounts.AdminAuth.GitHub`)
   for active members of the ADMIN_GITHUB_TEAM GitHub team (`whyse-ab/tales-forge`).
   It is the only way in, and it gates every page and LiveView (players and the
   /admin area alike; any team member gets the admin pages, there is no second
@@ -12,7 +12,7 @@ defmodule TalesForge.AdminAuth do
   without a GitHub login (e.g. an old magic-link cookie) is no longer valid.
   """
 
-  alias TalesForge.AdminAuth.GitHub
+  alias TalesForge.Accounts.AdminAuth.GitHub
 
   @session_key "admin_email"
   @github_login_key "admin_github_login"
@@ -26,13 +26,13 @@ defmodule TalesForge.AdminAuth do
   app (starts with one `/`, no scheme, host, backslash or control
   characters), with its query. Anything else is nil.
 
-      iex> TalesForge.AdminAuth.safe_return_to("/admin/play/runs?x=1")
+      iex> TalesForge.Accounts.AdminAuth.safe_return_to("/admin/play/runs?x=1")
       "/admin/play/runs?x=1"
-      iex> TalesForge.AdminAuth.safe_return_to("//evil.example/x")
+      iex> TalesForge.Accounts.AdminAuth.safe_return_to("//evil.example/x")
       nil
-      iex> TalesForge.AdminAuth.safe_return_to("https://evil.example/")
+      iex> TalesForge.Accounts.AdminAuth.safe_return_to("https://evil.example/")
       nil
-      iex> TalesForge.AdminAuth.safe_return_to("/admin/login")
+      iex> TalesForge.Accounts.AdminAuth.safe_return_to("/admin/login")
       nil
   """
   @spec safe_return_to(term()) :: String.t() | nil
@@ -94,9 +94,9 @@ defmodule TalesForge.AdminAuth do
   The signed-in user's email, or nil. Rechecked every time: the session must
   carry a GitHub login that is still an active member of ADMIN_GITHUB_TEAM.
 
-      iex> TalesForge.AdminAuth.current_email(%{})
+      iex> TalesForge.Accounts.AdminAuth.current_email(%{})
       nil
-      iex> TalesForge.AdminAuth.current_email(%{"admin_email" => "old@magic.link"})
+      iex> TalesForge.Accounts.AdminAuth.current_email(%{"admin_email" => "old@magic.link"})
       nil
   """
   @spec current_email(Plug.Conn.t() | map() | term()) :: String.t() | nil
@@ -112,7 +112,7 @@ defmodule TalesForge.AdminAuth do
   @doc """
   Trims and downcases an email.
 
-      iex> TalesForge.AdminAuth.normalize("  Octo@Example.COM ")
+      iex> TalesForge.Accounts.AdminAuth.normalize("  Octo@Example.COM ")
       "octo@example.com"
   """
   @spec normalize(String.t()) :: String.t()

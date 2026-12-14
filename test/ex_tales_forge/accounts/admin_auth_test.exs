@@ -1,11 +1,11 @@
-defmodule TalesForge.AdminAuthTest do
+defmodule TalesForge.Accounts.AdminAuthTest do
   use TalesForgeWeb.ConnCase, async: false
 
   import Phoenix.LiveViewTest
 
-  alias TalesForge.AdminAuth
+  alias TalesForge.Accounts.AdminAuth
 
-  doctest TalesForge.AdminAuth
+  doctest TalesForge.Accounts.AdminAuth
 
   test "a team member's session is valid; email is normalized" do
     put_team_membership("octo", true)

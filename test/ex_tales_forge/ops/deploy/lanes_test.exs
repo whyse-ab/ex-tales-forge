@@ -120,7 +120,7 @@ defmodule TalesForge.Ops.Deploy.LanesTest do
 
     test "shared files are never admin" do
       for file <- [
-            "lib/ex_tales_forge/admin_auth.ex",
+            "lib/ex_tales_forge/accounts/admin_auth.ex",
             "lib/ex_tales_forge/repo.ex",
             "priv/repo/migrations/20261009000000_add.exs",
             "config/runtime.exs",

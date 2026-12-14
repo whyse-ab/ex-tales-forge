@@ -8,7 +8,7 @@ defmodule TalesForgeWeb.AdminLive.HomeAppTest do
 
   import Phoenix.LiveViewTest
 
-  alias TalesForge.AdminPaths
+  alias TalesForge.Accounts.AdminPaths
   alias TalesForge.Config
   alias TalesForge.Ops.Playtest.{Runner, Series}
 

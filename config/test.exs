@@ -48,9 +48,12 @@ config :phoenix,
 # it on, and GitHub HTTP goes to Req.Test stubs.
 config :ex_tales_forge, :github_oauth, client_id: nil, client_secret: nil
 config :ex_tales_forge, :admin_github_team, "whyse-ab/tales-forge"
-config :ex_tales_forge, :github_req_options, plug: {Req.Test, TalesForge.AdminAuth.GitHub}
+
+config :ex_tales_forge, :github_req_options,
+  plug: {Req.Test, TalesForge.Accounts.AdminAuth.GitHub}
+
 config :ex_tales_forge, :x_oauth, client_id: nil, client_secret: nil
-config :ex_tales_forge, :x_req_options, plug: {Req.Test, TalesForge.PlayerAuth.X}
+config :ex_tales_forge, :x_req_options, plug: {Req.Test, TalesForge.Accounts.PlayerAuth.X}
 config :ex_tales_forge, :reviewer_access, code: nil, until: nil
 config :ex_tales_forge, :reviewer_failure_delay_ms, 0
 

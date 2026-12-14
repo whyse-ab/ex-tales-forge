@@ -6,7 +6,7 @@ defmodule TalesForgeWeb.AdminSessionController do
 
   use TalesForgeWeb, :controller
 
-  alias TalesForge.PlayerAuth
+  alias TalesForge.Accounts.PlayerAuth
 
   @doc "Signs out (GitHub, X player or reviewer) and returns to the front door."
   @spec delete(Plug.Conn.t(), map()) :: Plug.Conn.t()

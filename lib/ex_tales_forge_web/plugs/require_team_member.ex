@@ -2,11 +2,11 @@ defmodule TalesForgeWeb.Plugs.RequireTeamMember do
   @moduledoc """
   The router's default gate (the `:browser` pipeline): lets a request through
   only for a signed-in, still active member of the ADMIN_GITHUB_TEAM GitHub team
-  (`TalesForge.AdminAuth.current_email/1`) and assigns `:admin_email`. Anyone
+  (`TalesForge.Accounts.AdminAuth.current_email/1`) and assigns `:admin_email`. Anyone
   else is redirected to the sign-in card (`/admin/login` for `/admin/*`,
   `/sign-in` for the rest); for a GET the path and query are
   remembered (in the session and as `?return_to=`, same-origin only,
-  `TalesForge.AdminAuth.safe_return_to/1`) so the sign-in returns there.
+  `TalesForge.Accounts.AdminAuth.safe_return_to/1`) so the sign-in returns there.
   """
 
   @behaviour Plug
@@ -14,7 +14,7 @@ defmodule TalesForgeWeb.Plugs.RequireTeamMember do
   import Plug.Conn
   import Phoenix.Controller
 
-  alias TalesForge.AdminAuth
+  alias TalesForge.Accounts.AdminAuth
 
   @impl Plug
   def init(opts), do: opts

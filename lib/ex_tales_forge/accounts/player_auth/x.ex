@@ -1,14 +1,14 @@
-defmodule TalesForge.PlayerAuth.X do
+defmodule TalesForge.Accounts.PlayerAuth.X do
   @moduledoc """
   When you sign in with X, this module reads your X account id and your
   handle. It uses them only to sign you in. Right after that,
-  `TalesForge.PlayerAuth.X.Revoke` (in `x/revoke.ex`) hands the access token
+  `TalesForge.Accounts.PlayerAuth.X.Revoke` (below, in this file) hands the access token
   back to X. The token is never stored.
   """
 
   alias Assent.Strategy.OAuth2
-  alias TalesForge.PlayerAuth.X.Revoke
-  alias TalesForge.Players.Profile
+  alias TalesForge.Accounts.PlayerAuth.X.Revoke
+  alias TalesForge.Accounts.Players.Profile
 
   @callback_path "/auth/x/callback"
   @scope "tweet.read users.read"
@@ -90,4 +90,56 @@ defmodule TalesForge.PlayerAuth.X do
   defp req_options, do: Application.get_env(:ex_tales_forge, :x_req_options, [])
 
   defp present?(value), do: is_binary(value) and String.trim(value) != ""
+end
+
+defmodule TalesForge.Accounts.PlayerAuth.X.Revoke do
+  @moduledoc """
+  This module hands the X access token back right after sign-in. The app
+  never stores the token. If the hand-back fails, sign-in still completes,
+  and a warning is logged with no token in it. The sign-in flow is in
+  `TalesForge.Accounts.PlayerAuth.X` (above, in this file).
+  """
+
+  require Logger
+
+  alias Assent.Strategy
+
+  @revoke_url "https://api.x.com/2/oauth2/revoke"
+
+  @doc """
+  Posts `token` and `token_type_hint=access_token` to X, with Basic client
+  auth. Always returns `:ok`.
+  """
+  @spec after_profile(Keyword.t(), map()) :: :ok
+  def after_profile(config, %{"access_token" => access})
+      when is_binary(access) and access != "" do
+    auth = Base.encode64("#{config[:client_id]}:#{config[:client_secret]}")
+
+    :post
+    |> Strategy.http_request(
+      @revoke_url,
+      URI.encode_query(%{"token" => access, "token_type_hint" => "access_token"}),
+      [
+        {"content-type", "application/x-www-form-urlencoded"},
+        {"authorization", "Basic #{auth}"}
+      ],
+      config
+    )
+    |> result()
+  end
+
+  def after_profile(_config, _token), do: warn("missing token")
+
+  defp result({:ok, %{status: status}}) when status in 200..299, do: :ok
+  defp result({_, %{status: status}}) when is_integer(status), do: warn("HTTP #{status}")
+
+  defp result({:error, %{response: %{status: status}}}) when is_integer(status),
+    do: warn("HTTP #{status}")
+
+  defp result(_other), do: warn("request failed")
+
+  defp warn(reason) do
+    Logger.warning("X sign-in could not revoke the access token (#{reason})")
+    :ok
+  end
 end

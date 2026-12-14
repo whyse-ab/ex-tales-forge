@@ -1,7 +1,7 @@
 defmodule TalesForgeWeb.PlayerAuthController do
   @moduledoc """
-  Player sign-in: "Sign in with X" (`TalesForge.PlayerAuth.X`) and the
-  reviewer access code (`TalesForge.ReviewerAuth`). An admitted X player goes
+  Player sign-in: "Sign in with X" (`TalesForge.Accounts.PlayerAuth.X`) and the
+  reviewer access code (`TalesForge.Accounts.ReviewerAuth`). An admitted X player goes
   to the page they asked for, or home; a waitlisted player goes to
   `/waitlist`. A failed sign-in goes back to `/sign-in` with a short message.
   """
@@ -9,12 +9,12 @@ defmodule TalesForgeWeb.PlayerAuthController do
 
   require Logger
 
-  alias TalesForge.AdminAuth
-  alias TalesForge.PlayerAuth
-  alias TalesForge.PlayerAuth.X
-  alias TalesForge.Players
-  alias TalesForge.Players.Player
-  alias TalesForge.ReviewerAuth
+  alias TalesForge.Accounts.AdminAuth
+  alias TalesForge.Accounts.PlayerAuth
+  alias TalesForge.Accounts.PlayerAuth.X
+  alias TalesForge.Accounts.Players
+  alias TalesForge.Accounts.Players.Player
+  alias TalesForge.Accounts.ReviewerAuth
 
   # The OAuth state and the PKCE verifier for the round trip; single use.
   @state_key "x_oauth"

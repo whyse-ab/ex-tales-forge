@@ -1,4 +1,4 @@
-defmodule TalesForge.BearerToken do
+defmodule TalesForge.Accounts.BearerToken do
   @moduledoc """
   The bearer token of a machine-to-machine `/internal/*` endpoint, read from
   the app config `key` (`config :ex_tales_forge, key, token: ...`, set from a

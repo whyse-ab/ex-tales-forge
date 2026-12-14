@@ -174,16 +174,16 @@ if config_env() != :test do
 
   config :ex_tales_forge, :admin_github_team, System.get_env("ADMIN_GITHUB_TEAM")
 
-  # "Sign in with X" for players (TalesForge.PlayerAuth.X). Unset = the X
+  # "Sign in with X" for players (TalesForge.Accounts.PlayerAuth.X). Unset = the X
   # button is hidden. The X app's callback must be https://$PHX_HOST/auth/x/callback.
   config :ex_tales_forge, :x_oauth,
     client_id: System.get_env("X_OAUTH_CLIENT_ID"),
     client_secret: System.get_env("X_OAUTH_CLIENT_SECRET")
 
-  # The reviewer access code (TalesForge.ReviewerAuth): on while the code is
+  # The reviewer access code (TalesForge.Accounts.ReviewerAuth): on while the code is
   # at least 20 characters and today is on or before REVIEWER_UNTIL (ISO date,
   # plain [env] value). A shorter code is dropped (the login stays off).
-  # TalesForge.ReviewerAuth.Boot.log_setup/0 warns at boot, without the value.
+  # TalesForge.Accounts.ReviewerAuth.Boot.log_setup/0 warns at boot, without the value.
   reviewer_code = System.get_env("REVIEWER_ACCESS_CODE")
 
   reviewer_code =
@@ -197,7 +197,7 @@ if config_env() != :test do
     code: reviewer_code,
     until: System.get_env("REVIEWER_UNTIL")
 
-  TalesForge.ReviewerAuth.Boot.log_setup()
+  TalesForge.Accounts.ReviewerAuth.Boot.log_setup()
 end
 
 # TypeSafe Jev (persona-affect scoring on playtest). Unset = Jev scoring skipped.

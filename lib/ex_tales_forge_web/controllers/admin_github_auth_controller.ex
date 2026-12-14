@@ -1,15 +1,15 @@
 defmodule TalesForgeWeb.AdminGithubAuthController do
   @moduledoc """
   "Sign in with GitHub": the app's only login. Signs in active members of the
-  ADMIN_GITHUB_TEAM GitHub team (`TalesForge.AdminAuth.GitHub`); anyone else is
+  ADMIN_GITHUB_TEAM GitHub team (`TalesForge.Accounts.AdminAuth.GitHub`); anyone else is
   sent back to the sign-in card with a short message.
   """
   use TalesForgeWeb, :controller
 
   require Logger
 
-  alias TalesForge.AdminAuth
-  alias TalesForge.AdminAuth.GitHub
+  alias TalesForge.Accounts.AdminAuth
+  alias TalesForge.Accounts.AdminAuth.GitHub
 
   # CSRF state for the OAuth round trip; single use.
   @state_key "admin_github_state"
@@ -81,6 +81,6 @@ defmodule TalesForgeWeb.AdminGithubAuthController do
   end
 
   # The absolute OAuth callback URL, built from this endpoint so the domain
-  # module TalesForge.AdminAuth.GitHub need not reference the web layer.
+  # module TalesForge.Accounts.AdminAuth.GitHub need not reference the web layer.
   defp redirect_uri, do: TalesForgeWeb.Endpoint.url() <> GitHub.callback_path()
 end

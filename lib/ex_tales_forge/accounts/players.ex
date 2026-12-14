@@ -1,11 +1,26 @@
-defmodule TalesForge.Players do
+defmodule TalesForge.Accounts.Players.Profile do
+  @moduledoc """
+  What X tells us at sign-in (`TalesForge.Accounts.PlayerAuth.X`): the X user id and
+  the handle. No email is requested or stored.
+  """
+
+  @enforce_keys [:x_user_id, :x_username]
+  defstruct [:x_user_id, :x_username]
+
+  @type t :: %__MODULE__{
+          x_user_id: String.t(),
+          x_username: String.t()
+        }
+end
+
+defmodule TalesForge.Accounts.Players do
   @moduledoc """
   Players who sign in with X, and who may play.
 
   At each sign-in, `sign_in/1` stores the player by X user id. An admitted
   player stays admitted until an admin revokes the player. A new or
   waitlisted player is checked against the admit rules
-  (`TalesForge.Players.AdmitRule`); a match admits the player at once, and
+  (`TalesForge.Accounts.Players.AdmitRule`); a match admits the player at once, and
   no match puts the player on the waitlist. An admin can approve a
   waitlisted player with one click (`approve/2`).
 
@@ -15,9 +30,9 @@ defmodule TalesForge.Players do
 
   import Ecto.Query, only: [from: 2, order_by: 2]
 
+  alias TalesForge.Accounts.Players.{AdmitRule, Player, Profile}
   alias TalesForge.Characters.Drafts.StoredDraft
   alias TalesForge.Characters.Schemas.GameCharacter
-  alias TalesForge.Players.{AdmitRule, Player, Profile}
   alias TalesForge.Repo
   alias TalesForge.Schemas.AICall
   alias TalesForge.Turn.Schemas.GameSession
@@ -53,13 +68,13 @@ defmodule TalesForge.Players do
 
   @doc """
   The kind of the first rule that matches `profile`, or nil. The kinds are
-  tried in the order of `TalesForge.Players.AdmitRule.kinds/0`.
+  tried in the order of `TalesForge.Accounts.Players.AdmitRule.kinds/0`.
 
-      iex> profile = %TalesForge.Players.Profile{x_user_id: "7", x_username: "a"}
-      iex> rules = [%TalesForge.Players.AdmitRule{kind: "x_user_id", value: "7"}]
-      iex> TalesForge.Players.admit_reason(profile, rules)
+      iex> profile = %TalesForge.Accounts.Players.Profile{x_user_id: "7", x_username: "a"}
+      iex> rules = [%TalesForge.Accounts.Players.AdmitRule{kind: "x_user_id", value: "7"}]
+      iex> TalesForge.Accounts.Players.admit_reason(profile, rules)
       "x_user_id"
-      iex> TalesForge.Players.admit_reason(profile, [])
+      iex> TalesForge.Accounts.Players.admit_reason(profile, [])
       nil
   """
   @spec admit_reason(Profile.t(), [AdmitRule.t()]) :: String.t() | nil
@@ -122,7 +137,7 @@ defmodule TalesForge.Players do
 
   Other players' data is not touched. Returns `{:ok, summary}` with the number
   of rows removed per kind, or `{:error, :not_found}`. Run it from a release
-  with `bin/ex_tales_forge rpc 'TalesForge.Players.delete("<id or handle>")'`,
+  with `bin/ex_tales_forge rpc 'TalesForge.Accounts.Players.delete("<id or handle>")'`,
   or from the admin players page.
   """
   @spec delete(String.t()) :: {:ok, map()} | {:error, :not_found}

@@ -240,7 +240,7 @@ defmodule TalesForge.Ops.Playtest.Summary do
   Where a summary run link goes: the run page on this server when the run is
   here (`local_ids`, from `local_run_ids/1`), otherwise the run page on the
   playtest server, where the series run (by its old path, which every
-  version of the playtest app understands; `TalesForge.AdminPaths.legacy/1`).
+  version of the playtest app understands; `TalesForge.Accounts.AdminPaths.legacy/1`).
 
       iex> TalesForge.Ops.Playtest.Summary.run_url("abc", MapSet.new(["abc"]))
       "/admin/play/runs/abc"

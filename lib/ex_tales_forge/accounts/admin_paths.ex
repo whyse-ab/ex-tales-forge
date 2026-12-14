@@ -1,4 +1,4 @@
-defmodule TalesForge.AdminPaths do
+defmodule TalesForge.Accounts.AdminPaths do
   @moduledoc """
   The admin pages that moved when the admin area was grouped by purpose
   (2026-10-10): each old path prefix and where it lives now.
@@ -30,7 +30,7 @@ defmodule TalesForge.AdminPaths do
   @doc """
   The moved prefixes as `{old, new}` paths.
 
-      iex> TalesForge.AdminPaths.moves() |> Enum.take(2)
+      iex> TalesForge.Accounts.AdminPaths.moves() |> Enum.take(2)
       [{"/admin/sessions", "/admin/play/sessions"}, {"/admin/playtest", "/admin/play/runs"}]
   """
   @spec moves() :: [{String.t(), String.t()}]
@@ -48,7 +48,7 @@ defmodule TalesForge.AdminPaths do
   @doc """
   The section roots under `/admin` and their anchor on the admin home.
 
-      iex> TalesForge.AdminPaths.section_roots() |> hd()
+      iex> TalesForge.Accounts.AdminPaths.section_roots() |> hd()
       {"founders", "section-founders"}
   """
   @spec section_roots() :: [{String.t(), String.t()}]
@@ -58,9 +58,9 @@ defmodule TalesForge.AdminPaths do
   Where a section root (`/admin/play`) goes: the admin home at that section, or
   nil for any other path.
 
-      iex> TalesForge.AdminPaths.section_target("/admin/operate/")
+      iex> TalesForge.Accounts.AdminPaths.section_target("/admin/operate/")
       "/admin#section-operate"
-      iex> TalesForge.AdminPaths.section_target("/admin/docs")
+      iex> TalesForge.Accounts.AdminPaths.section_target("/admin/docs")
       nil
   """
   @spec section_target(String.t()) :: String.t() | nil
@@ -82,13 +82,13 @@ defmodule TalesForge.AdminPaths do
   new one, or the path itself when it didn't move. Whole segments only, so
   A trailing slash is kept.
 
-      iex> TalesForge.AdminPaths.canonical("/admin/playtest/abc")
+      iex> TalesForge.Accounts.AdminPaths.canonical("/admin/playtest/abc")
       "/admin/play/runs/abc"
-      iex> TalesForge.AdminPaths.canonical("/admin/oban/home")
+      iex> TalesForge.Accounts.AdminPaths.canonical("/admin/oban/home")
       "/admin/operate/telemetry/home"
-      iex> TalesForge.AdminPaths.canonical("/admin/docs/personas.md")
+      iex> TalesForge.Accounts.AdminPaths.canonical("/admin/docs/personas.md")
       "/admin/docs/personas.md"
-      iex> TalesForge.AdminPaths.canonical("/admin/play/runs/abc")
+      iex> TalesForge.Accounts.AdminPaths.canonical("/admin/play/runs/abc")
       "/admin/play/runs/abc"
   """
   @spec canonical(String.t()) :: String.t()
@@ -109,9 +109,9 @@ defmodule TalesForge.AdminPaths do
   The old path of a moved admin `path` (the inverse of `canonical/1`), or the
   path itself. Used for links to the other app (see the moduledoc).
 
-      iex> TalesForge.AdminPaths.legacy("/admin/play/runs/abc")
+      iex> TalesForge.Accounts.AdminPaths.legacy("/admin/play/runs/abc")
       "/admin/playtest/abc"
-      iex> TalesForge.AdminPaths.legacy("/admin/playtest/abc")
+      iex> TalesForge.Accounts.AdminPaths.legacy("/admin/playtest/abc")
       "/admin/playtest/abc"
   """
   @spec legacy(String.t()) :: String.t()

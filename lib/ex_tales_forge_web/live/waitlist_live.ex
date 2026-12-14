@@ -8,9 +8,9 @@ defmodule TalesForgeWeb.WaitlistLive do
 
   use TalesForgeWeb, :public_live_view
 
-  alias TalesForge.PlayerAuth
-  alias TalesForge.Players
-  alias TalesForge.Players.Player
+  alias TalesForge.Accounts.PlayerAuth
+  alias TalesForge.Accounts.Players
+  alias TalesForge.Accounts.Players.Player
 
   @impl true
   def mount(_params, session, socket) do

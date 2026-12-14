@@ -96,32 +96,32 @@ lib/ex_tales_forge_web/live/creation_live/unsaved.ex -> TalesForge.Characters.Cr
 
 # Accounts has no public module yet.
 # These lines stay until Accounts has a public module.
-lib/ex_tales_forge/app_role.ex -> TalesForge.BearerToken
-lib/ex_tales_forge/application.ex -> TalesForge.AdminAuth.MembershipCache
-lib/ex_tales_forge/ops/admin/debug.ex -> TalesForge.BearerToken
-lib/ex_tales_forge/product_api.ex -> TalesForge.BearerToken
-lib/ex_tales_forge_web/components/sign_in_card.ex -> TalesForge.AdminAuth.GitHub
-lib/ex_tales_forge_web/components/sign_in_card.ex -> TalesForge.PlayerAuth.X
-lib/ex_tales_forge_web/components/sign_in_card.ex -> TalesForge.ReviewerAuth
-lib/ex_tales_forge_web/controllers/admin_github_auth_controller.ex -> TalesForge.AdminAuth
-lib/ex_tales_forge_web/controllers/admin_github_auth_controller.ex -> TalesForge.AdminAuth.GitHub
-lib/ex_tales_forge_web/controllers/admin_session_controller.ex -> TalesForge.PlayerAuth
-lib/ex_tales_forge_web/controllers/player_auth_controller.ex -> TalesForge.AdminAuth
-lib/ex_tales_forge_web/controllers/player_auth_controller.ex -> TalesForge.PlayerAuth
-lib/ex_tales_forge_web/controllers/player_auth_controller.ex -> TalesForge.PlayerAuth.X
-lib/ex_tales_forge_web/controllers/player_auth_controller.ex -> TalesForge.Players
-lib/ex_tales_forge_web/controllers/player_auth_controller.ex -> TalesForge.Players.Player
-lib/ex_tales_forge_web/controllers/player_auth_controller.ex -> TalesForge.ReviewerAuth
-lib/ex_tales_forge_web/live/admin/hooks.ex -> TalesForge.AdminAuth
-lib/ex_tales_forge_web/live/admin/players_live.ex -> TalesForge.Players
-lib/ex_tales_forge_web/live/sign_in_live.ex -> TalesForge.AdminAuth
-lib/ex_tales_forge_web/live/waitlist_live.ex -> TalesForge.PlayerAuth
-lib/ex_tales_forge_web/live/waitlist_live.ex -> TalesForge.Players
-lib/ex_tales_forge_web/live/waitlist_live.ex -> TalesForge.Players.Player
-lib/ex_tales_forge_web/live_auth.ex -> TalesForge.AdminAuth
-lib/ex_tales_forge_web/player_gate.ex -> TalesForge.PlayerAuth
-lib/ex_tales_forge_web/plugs/require_player.ex -> TalesForge.PlayerAuth
-lib/ex_tales_forge_web/plugs/require_team_member.ex -> TalesForge.AdminAuth
+lib/ex_tales_forge/app_role.ex -> TalesForge.Accounts.BearerToken
+lib/ex_tales_forge/application.ex -> TalesForge.Accounts.AdminAuth.MembershipCache
+lib/ex_tales_forge/ops/admin/debug.ex -> TalesForge.Accounts.BearerToken
+lib/ex_tales_forge/product_api.ex -> TalesForge.Accounts.BearerToken
+lib/ex_tales_forge_web/components/sign_in_card.ex -> TalesForge.Accounts.AdminAuth.GitHub
+lib/ex_tales_forge_web/components/sign_in_card.ex -> TalesForge.Accounts.PlayerAuth.X
+lib/ex_tales_forge_web/components/sign_in_card.ex -> TalesForge.Accounts.ReviewerAuth
+lib/ex_tales_forge_web/controllers/admin_github_auth_controller.ex -> TalesForge.Accounts.AdminAuth
+lib/ex_tales_forge_web/controllers/admin_github_auth_controller.ex -> TalesForge.Accounts.AdminAuth.GitHub
+lib/ex_tales_forge_web/controllers/admin_session_controller.ex -> TalesForge.Accounts.PlayerAuth
+lib/ex_tales_forge_web/controllers/player_auth_controller.ex -> TalesForge.Accounts.AdminAuth
+lib/ex_tales_forge_web/controllers/player_auth_controller.ex -> TalesForge.Accounts.PlayerAuth
+lib/ex_tales_forge_web/controllers/player_auth_controller.ex -> TalesForge.Accounts.PlayerAuth.X
+lib/ex_tales_forge_web/controllers/player_auth_controller.ex -> TalesForge.Accounts.Players
+lib/ex_tales_forge_web/controllers/player_auth_controller.ex -> TalesForge.Accounts.Players.Player
+lib/ex_tales_forge_web/controllers/player_auth_controller.ex -> TalesForge.Accounts.ReviewerAuth
+lib/ex_tales_forge_web/live/admin/hooks.ex -> TalesForge.Accounts.AdminAuth
+lib/ex_tales_forge_web/live/admin/players_live.ex -> TalesForge.Accounts.Players
+lib/ex_tales_forge_web/live/sign_in_live.ex -> TalesForge.Accounts.AdminAuth
+lib/ex_tales_forge_web/live/waitlist_live.ex -> TalesForge.Accounts.PlayerAuth
+lib/ex_tales_forge_web/live/waitlist_live.ex -> TalesForge.Accounts.Players
+lib/ex_tales_forge_web/live/waitlist_live.ex -> TalesForge.Accounts.Players.Player
+lib/ex_tales_forge_web/live_auth.ex -> TalesForge.Accounts.AdminAuth
+lib/ex_tales_forge_web/player_gate.ex -> TalesForge.Accounts.PlayerAuth
+lib/ex_tales_forge_web/plugs/require_player.ex -> TalesForge.Accounts.PlayerAuth
+lib/ex_tales_forge_web/plugs/require_team_member.ex -> TalesForge.Accounts.AdminAuth
 
 # Items has no public module yet. TalesForge.Items comes with #854.
 # These lines stay until Items has a public module.

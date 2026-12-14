@@ -1,21 +1,21 @@
-defmodule TalesForge.PlayerAuth do
+defmodule TalesForge.Accounts.PlayerAuth do
   @moduledoc """
   Who plays: one `TalesForge.Tales.Viewer` from the session, rechecked on
   every request and LiveView mount. In this order:
 
-    * a GitHub team member (`TalesForge.AdminAuth`): sees every tale;
-    * an admitted X player (`TalesForge.Players`, session key `player_id`);
-    * a reviewer with the access code (`TalesForge.ReviewerAuth`, session
+    * a GitHub team member (`TalesForge.Accounts.AdminAuth`): sees every tale;
+    * an admitted X player (`TalesForge.Accounts.Players`, session key `player_id`);
+    * a reviewer with the access code (`TalesForge.Accounts.ReviewerAuth`, session
       key `reviewer` holding a unique `reviewer:<id>` owner) while that
       login is on.
 
   The session holds no token. A waitlisted or revoked player is no viewer.
   """
 
-  alias TalesForge.AdminAuth
-  alias TalesForge.Players
-  alias TalesForge.Players.Player
-  alias TalesForge.ReviewerAuth.Boot
+  alias TalesForge.Accounts.AdminAuth
+  alias TalesForge.Accounts.Players
+  alias TalesForge.Accounts.Players.Player
+  alias TalesForge.Accounts.ReviewerAuth.Boot
   alias TalesForge.Tales.Viewer
 
   @player_key "player_id"
@@ -55,7 +55,7 @@ defmodule TalesForge.PlayerAuth do
   @doc """
   The viewer of a conn or a session map, or nil.
 
-      iex> TalesForge.PlayerAuth.viewer(%{})
+      iex> TalesForge.Accounts.PlayerAuth.viewer(%{})
       nil
   """
   @spec viewer(Plug.Conn.t() | map()) :: Viewer.t() | nil

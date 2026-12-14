@@ -2,7 +2,7 @@ defmodule TalesForgeWeb.Router do
   @moduledoc """
   Routes. `/` is public: the front door for a visitor, the home for a signed-in
   team member. Everything else requires a signed-in member of the
-  ADMIN_GITHUB_TEAM GitHub team (`TalesForge.AdminAuth`): the play pages (the character creation
+  ADMIN_GITHUB_TEAM GitHub team (`TalesForge.Accounts.AdminAuth`): the play pages (the character creation
   screen at /new/:adventure, a game), the admin area (with LiveDashboard at
   /admin/oban, the ExDoc code docs at /admin/code-docs and the frozen team
   presentation at /admin/team/presentation) and anything added later under the
@@ -10,7 +10,7 @@ defmodule TalesForgeWeb.Router do
   separate admin login. `/team/presentation` redirects to that admin page.
 
   The play pages (`/new/*`, `/play/:id`) also let in an admitted X player or
-  a reviewer with the access code (`TalesForge.PlayerAuth`, the `:player`
+  a reviewer with the access code (`TalesForge.Accounts.PlayerAuth`, the `:player`
   pipeline); a player opens only their own sessions.
 
   The only public routes are `/`, the sign-in card (`/sign-in` for players,
@@ -53,7 +53,7 @@ defmodule TalesForgeWeb.Router do
   end
 
   # The play pages: like :browser, but an admitted X player or a reviewer may
-  # also come in (TalesForge.PlayerAuth).
+  # also come in (TalesForge.Accounts.PlayerAuth).
   pipeline :player do
     plug :public_browser
     plug HomeApp
@@ -168,7 +168,7 @@ defmodule TalesForgeWeb.Router do
   end
 
   # The old admin URLs (before the 2026-10-10 regrouping) and everything below
-  # them redirect to where the page lives now (TalesForge.AdminPaths), query
+  # them redirect to where the page lives now (TalesForge.Accounts.AdminPaths), query
   # kept. Behind the sign-in like every admin page; on the wrong app, HomeApp
   # sends the old path across first.
   scope "/admin", TalesForgeWeb do
@@ -176,11 +176,11 @@ defmodule TalesForgeWeb.Router do
 
     # The section roots (/admin/play, ...) have no page of their own: they
     # open that section on the admin home.
-    for {segment, _anchor} <- TalesForge.AdminPaths.section_roots() do
+    for {segment, _anchor} <- TalesForge.Accounts.AdminPaths.section_roots() do
       get "/#{segment}", AdminRedirectController, :section
     end
 
-    for old <- TalesForge.AdminPaths.old_segments() do
+    for old <- TalesForge.Accounts.AdminPaths.old_segments() do
       get "/#{old}", AdminRedirectController, :show
       get "/#{old}/*rest", AdminRedirectController, :show
     end

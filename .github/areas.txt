@@ -62,15 +62,12 @@ files lib/ex_tales_forge/ai/
 public TalesForge.AI.Jev
 
 [accounts]
-files lib/ex_tales_forge/player_auth.ex
-files lib/ex_tales_forge/player_auth/
-files lib/ex_tales_forge/players.ex
-files lib/ex_tales_forge/players/
-files lib/ex_tales_forge/admin_auth.ex
-files lib/ex_tales_forge/admin_auth/
-files lib/ex_tales_forge/reviewer_auth.ex
-files lib/ex_tales_forge/reviewer_auth/
-files lib/ex_tales_forge/bearer_token.ex
+files lib/ex_tales_forge/accounts.ex
+files lib/ex_tales_forge/accounts/
+public TalesForge.Accounts
+# The router and its redirect controller read the old admin paths. Before
+# issue 896 the module was in no area (decision 0021, issue 896).
+public TalesForge.Accounts.AdminPaths
 
 [ops]
 files lib/ex_tales_forge/ops.ex

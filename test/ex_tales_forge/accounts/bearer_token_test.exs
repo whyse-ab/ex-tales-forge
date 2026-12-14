@@ -1,7 +1,7 @@
-defmodule TalesForge.BearerTokenTest do
+defmodule TalesForge.Accounts.BearerTokenTest do
   use ExUnit.Case, async: false
 
-  alias TalesForge.BearerToken
+  alias TalesForge.Accounts.BearerToken
 
   setup do
     on_exit(fn -> Application.delete_env(:ex_tales_forge, :bearer_token_test) end)
