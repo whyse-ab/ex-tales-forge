@@ -19,7 +19,9 @@ defmodule TalesForge.Turn.Run do
   the turn job, and its result is the `intent` field.
 
   Each stage writes its own field: `premise`, `outcome`, `npcs`, `notice`, `prompt`,
-  `narration` and `result`. The feature flags and the role are read one time,
+  `narration` and `result`. When the narration guard replaced the GM text,
+  `gm_text` keeps the GM's own text, and `gm_streamed` tells whether the GM
+  streamed (`TalesForge.Turn.Checks.NarrationGuard.Step`). The feature flags and the role are read one time,
   in `new/3`. IO goes through `adapters` (`TalesForge.Turn.Adapters`).
   A rejected action is data (`outcome.handler` has `"rejected" => true`). A
   failed GM call is data too: `narration` is `{:error, reason}`, and the
@@ -54,6 +56,8 @@ defmodule TalesForge.Turn.Run do
     :prompt,
     :narration,
     :result,
+    :gm_text,
+    gm_streamed: false,
     cast: %{},
     opts: [],
     flags: %{},
@@ -76,6 +80,8 @@ defmodule TalesForge.Turn.Run do
           prompt: map() | nil,
           narration: {:ok, struct()} | {:error, term()} | nil,
           result: {:ok, map()} | {:error, term()} | nil,
+          gm_text: String.t() | nil,
+          gm_streamed: boolean(),
           cast: Cast.t(),
           opts: keyword(),
           flags: %{atom() => boolean()},

@@ -258,6 +258,10 @@ defmodule TalesForge.Characters do
   @spec seed_defaults(String.t() | nil, String.t()) :: non_neg_integer()
   defdelegate seed_defaults(session_id, character_key), to: Defaults, as: :seed
 
+  @doc "The item catalogue, `priv/characters/items.json` (`TalesForge.Characters.Creation.Kit.catalogue/0`)."
+  @spec item_catalogue() :: [map()]
+  defdelegate item_catalogue(), to: TalesForge.Characters.Creation.Kit, as: :catalogue
+
   # -- Bookmarks -------------------------------------------------------------
 
   @doc """

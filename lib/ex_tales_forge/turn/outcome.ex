@@ -125,7 +125,8 @@ defmodule TalesForge.Turn.Outcome do
   # The prose check's mismatches and the NPC memory step's repeats, with the
   # board after the memory step.
   defp checked(turn, booked, narrative) do
-    mismatches = prose_check(turn, narrative, booked)
+    # The prose check reads the GM's own text, also when the guard replaced it.
+    mismatches = prose_check(turn, turn.gm_text || narrative, booked)
     {board, repeats} = npc_memory(turn, booked, narrative)
     {board, List.wrap(mismatches) ++ List.wrap(repeats)}
   end
