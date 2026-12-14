@@ -13,7 +13,7 @@ defmodule TalesForgeWeb.CreationLive.Unsaved do
   import Phoenix.LiveView, only: [put_flash: 3]
 
   alias Phoenix.LiveView.Socket
-  alias TalesForge.CharacterCreation.Turn
+  alias TalesForge.Characters.Creation.Turn
 
   @note "Not saved: this draft changed in another window, so the page shows the latest."
 

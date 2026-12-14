@@ -1,4 +1,4 @@
-# Captured from CharacterCreation.options("tin_valley") at origin/main 5f4a75f.
+# Captured from Creation.options("tin_valley") at origin/main 5f4a75f.
 # Characterization fixture: regenerate only for an intended behaviour change.
 %{
   skills: %{

@@ -6,27 +6,24 @@ defmodule TalesForgeWeb.AdminLive.PlaytestLiveTest do
 
   import Ecto.Query
 
-  alias TalesForge.GameCharacter.Roster
-  alias TalesForge.GameSessions
+  alias TalesForge.Characters.Memory.Relationships
+  alias TalesForge.Characters.Roster
+  alias TalesForge.Turn.Sessions
   alias TalesForge.Repo
 
-  alias TalesForge.Schemas.{
-    AICall,
-    GameSession,
-    PlaytestRun,
-    PlaytestScore,
-    Scene,
-    SessionEvent,
-    Turn
-  }
+  alias TalesForge.Schemas.{AICall, PlaytestRun, PlaytestScore}
+  alias TalesForge.Turn.Schemas.GameSession
+  alias TalesForge.Turn.Schemas.SessionEvent
+  alias TalesForge.Turn.Schemas.Turn
+  alias TalesForge.World.Schemas.Scene
 
   setup %{conn: conn} do
     # Scoring here is the LLM rubric path: no TypeSafe key, whatever the shell exports.
     Application.put_env(:jev, :api_key, nil)
 
     on_exit(fn ->
-      for pid <- Task.Supervisor.children(TalesForge.Playtest.Supervisor),
-          do: Task.Supervisor.terminate_child(TalesForge.Playtest.Supervisor, pid)
+      for pid <- Task.Supervisor.children(TalesForge.Ops.Playtest.Supervisor),
+          do: Task.Supervisor.terminate_child(TalesForge.Ops.Playtest.Supervisor, pid)
 
       Application.delete_env(:ex_tales_forge, :playtest_runner_enabled)
     end)
@@ -355,7 +352,7 @@ defmodule TalesForgeWeb.AdminLive.PlaytestLiveTest do
     run = seed_run(score: true, events: true)
 
     opening =
-      TalesForge.Scenes.opening(run.game_session_id) ||
+      TalesForge.World.Scenes.opening(run.game_session_id) ||
         Repo.insert!(%Scene{
           game_session_id: run.game_session_id,
           location_id: "valley_inn",
@@ -523,12 +520,12 @@ defmodule TalesForgeWeb.AdminLive.PlaytestLiveTest do
         tick: tick
       })
 
-    {:ok, _} = Roster.bump_relationship(session.id, "innkeep", 0.05)
+    {:ok, _} = Relationships.bump(session.id, "innkeep", 0.05)
 
     reaction = %{"emotion" => "wary", "intensity" => 0.6, "stance" => "cool", "turn_number" => 1}
 
     session.id
-    |> TalesForge.GameCharacter.Store.get_by_slug("innkeep")
+    |> TalesForge.Characters.Store.get_by_slug("innkeep")
     |> Ecto.Changeset.change(runtime: %{"reaction" => reaction})
     |> Repo.update!()
 
@@ -560,7 +557,8 @@ defmodule TalesForgeWeb.AdminLive.PlaytestLiveTest do
     run = seed_run()
 
     Repo.delete_all(
-      from c in TalesForge.Schemas.GameCharacter, where: c.game_session_id == ^run.game_session_id
+      from c in TalesForge.Characters.Schemas.GameCharacter,
+        where: c.game_session_id == ^run.game_session_id
     )
 
     session = Repo.get!(GameSession, run.game_session_id)
@@ -590,7 +588,7 @@ defmodule TalesForgeWeb.AdminLive.PlaytestLiveTest do
 
   defp seed_run(opts \\ []) do
     started_at = Keyword.get(opts, :started_at, ~U[2026-10-06 15:00:00Z])
-    {:ok, session} = GameSessions.create_session(%{name: "Seeded", adventure_id: "tin_valley"})
+    {:ok, session} = Sessions.create_session(%{name: "Seeded", adventure_id: "tin_valley"})
 
     run =
       Repo.insert!(%PlaytestRun{

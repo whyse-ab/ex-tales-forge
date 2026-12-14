@@ -85,7 +85,7 @@ defmodule OldAffectLevels do
   @doc ~S"""
   The Jev question for a persona about the whole session.
 
-      iex> TalesForge.Playtest.AffectLevels.session_question("paul", "Paul")
+      iex> TalesForge.Ops.Playtest.AffectLevels.session_question("paul", "Paul")
       "How frustrated (low) to delighted (high) would Paul feel about this whole session?"
   """
   @spec session_question(String.t(), String.t()) :: String.t()
@@ -94,7 +94,7 @@ defmodule OldAffectLevels do
   @doc ~S"""
   The Jev question for a persona about one turn alone.
 
-      iex> TalesForge.Playtest.AffectLevels.turn_question("lotta", "Lotta", 2)
+      iex> TalesForge.Ops.Playtest.AffectLevels.turn_question("lotta", "Lotta", 2)
       "How frustrated (low) to delighted (high) would Lotta feel about turn 2 alone?"
   """
   @spec turn_question(String.t(), String.t(), pos_integer()) :: String.t()

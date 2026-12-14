@@ -2,12 +2,12 @@ defmodule TalesForgeWeb.AdminLive.CharacterLiveTest do
   use TalesForgeWeb.ConnCase, async: false
 
   import Phoenix.LiveViewTest
-  alias TalesForge.GameCharacter.Rows
+  alias TalesForge.Characters.Rows
 
-  alias TalesForge.GameSessions
+  alias TalesForge.Turn.Sessions
 
   setup %{conn: conn} do
-    {:ok, session} = GameSessions.create_session(%{name: "NPC Live Test"})
+    {:ok, session} = Sessions.create_session(%{name: "NPC Live Test"})
     [npc | _] = Rows.list(session.id)
 
     {:ok, conn: log_in_admin(conn), session: session, npc: npc}
@@ -51,7 +51,7 @@ defmodule TalesForgeWeb.AdminLive.CharacterLiveTest do
       live(conn, ~p"/admin/play/sessions/#{session.id}/characters/#{npc.npc_id}")
 
     # A turn is played while the page is open.
-    {:ok, _} = TalesForge.GameCharacter.Roster.bump_relationship(session.id, npc.npc_id, 0.3)
+    Rows.update!(npc, Map.put(npc.runtime_state, "note", "turn played"))
 
     html =
       view
@@ -61,7 +61,7 @@ defmodule TalesForgeWeb.AdminLive.CharacterLiveTest do
     assert html =~ "Not saved"
     current = Rows.get(session.id, npc.npc_id)
     assert current.runtime_state["mood"] == npc.runtime_state["mood"]
-    assert view |> element("textarea#runtime_json") |> render() =~ ~r/relationship_score\S*: 0\.3/
+    assert view |> element("textarea#runtime_json") |> render() =~ "turn played"
 
     view
     |> form("form[phx-submit=save_runtime]", %{runtime_json: ~s({"mood": "wary"})})
@@ -71,7 +71,7 @@ defmodule TalesForgeWeb.AdminLive.CharacterLiveTest do
   end
 
   test "an NPC from another session redirects instead of crashing", %{conn: conn, npc: npc} do
-    {:ok, other} = GameSessions.create_session(%{name: "Other session"})
+    {:ok, other} = Sessions.create_session(%{name: "Other session"})
     # Make sure the other session really has no NPC with this slug.
     for n <- Rows.list(other.id), n.npc_id == npc.npc_id do
       TalesForge.Repo.delete!(n.row)

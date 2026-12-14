@@ -172,7 +172,7 @@ dominate.
 
 - **Room noise: none.** No `noise`, `ambient` or dB value exists in `lib/` or in
   `priv/adventures/tin_valley/world/*.md`. The only related data is the
-  `quietly` manner (`Game.Catalogue`, `JevIntent`: stealth, +1 roll) and the
+  `quietly` manner (`Turn.Rules.Catalogue`, `JevIntent`: stealth, +1 roll) and the
   "quiet turn" rule in `NPCSignals` (wait and train give no overhearing).
 - **Distance inside a place: none.** A place is one point: `present_npcs` lists
   who is there, nothing says where. `Movement` "positions" are byte offsets in

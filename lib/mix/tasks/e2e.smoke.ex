@@ -10,12 +10,12 @@ defmodule Mix.Tasks.E2e.Smoke do
   use Mix.Task
 
   import Ecto.Query
-  alias TalesForge.GameCharacter.Rows
+  alias TalesForge.Characters
 
-  alias TalesForge.GameSessions
-  alias TalesForge.LLM
+  alias TalesForge.AI.LLM
   alias TalesForge.Repo
-  alias TalesForge.Schemas.{Scene, Turn}
+  alias TalesForge.Turn.Schemas.Turn
+  alias TalesForge.World.Schemas.Scene
 
   @shortdoc "Run live E2E smoke test (requires mix phx.server + XAI_API_KEY)"
 
@@ -51,7 +51,7 @@ defmodule Mix.Tasks.E2e.Smoke do
 
     Mix.shell().info("E2E smoke: starting tavern scenario (#{length(@scenario)} turns)")
 
-    {:ok, session} = GameSessions.create_session(%{name: "E2E Smoke #{started_at}"})
+    {:ok, session} = TalesForge.Turn.create_session(%{name: "E2E Smoke #{started_at}"})
 
     case wait_for_opening_scene(session.id) do
       {:ok, scene, latency_ms} ->
@@ -207,7 +207,7 @@ defmodule Mix.Tasks.E2e.Smoke do
   end
 
   defp submit_with_clarification(session_id, action, opts \\ []) do
-    case GameSessions.submit_message(session_id, action, opts) do
+    case TalesForge.Turn.submit_message(session_id, action, opts) do
       {:ok, %{status: :processing}} ->
         {:ok, :processing}
 
@@ -311,7 +311,7 @@ defmodule Mix.Tasks.E2e.Smoke do
   end
 
   defp evaluate_npc_expect(session_id, :tavern_present) do
-    session = GameSessions.get_session!(session_id)
+    session = TalesForge.Turn.get_session!(session_id)
     present = Map.get(session.world_state, "present_npcs", [])
 
     issues =
@@ -329,7 +329,7 @@ defmodule Mix.Tasks.E2e.Smoke do
   end
 
   defp evaluate_npc_expect(session_id, :marta_memory) do
-    case Rows.get(session_id, "marta_kellen") do
+    case Characters.get(session_id, "marta_kellen") do
       nil ->
         {["marta_kellen missing"], %{}}
 
@@ -341,7 +341,7 @@ defmodule Mix.Tasks.E2e.Smoke do
   end
 
   defp evaluate_npc_expect(session_id, :square_present) do
-    session = GameSessions.get_session!(session_id)
+    session = TalesForge.Turn.get_session!(session_id)
     present = Map.get(session.world_state, "present_npcs", [])
     location = Map.get(session.world_state, "location_id")
 

@@ -4,8 +4,8 @@ defmodule TalesForgeWeb.HomeLiveTest do
   import Ecto.Query, only: [from: 2]
   import Phoenix.LiveViewTest
 
-  alias TalesForge.CharacterCreation, as: CC
-  alias TalesForge.GameSessions
+  alias TalesForge.Characters.Creation, as: CC
+  alias TalesForge.Turn.Sessions
 
   test "GET / renders the home live view for a team member", %{conn: conn} do
     conn = conn |> log_in_admin() |> get(~p"/")
@@ -51,7 +51,7 @@ defmodule TalesForgeWeb.HomeLiveTest do
     {path, _flash} = assert_redirect(view)
     "/play/" <> session_id = path
 
-    session = GameSessions.get_session!(session_id)
+    session = Sessions.get_session!(session_id)
     assert session.name == "Tin Valley"
     assert session.world_state["adventure_id"] == "tin_valley"
   end
@@ -64,7 +64,7 @@ defmodule TalesForgeWeb.HomeLiveTest do
                "Could not start a new session."
     end
 
-    assert GameSessions.list_sessions() == []
+    assert Sessions.list_sessions() == []
   end
 
   test "a hidden world is no way into character creation either", %{conn: conn} do
@@ -76,7 +76,7 @@ defmodule TalesForgeWeb.HomeLiveTest do
     conn = log_in_admin(conn)
 
     {:ok, session} =
-      GameSessions.create_session(%{name: "Old Crossroads", adventure_id: "crossroads_ledger"})
+      Sessions.create_session(%{name: "Old Crossroads", adventure_id: "crossroads_ledger"})
 
     {:ok, view, _html} = live(conn, ~p"/")
     assert has_element?(view, ~s(#tale-#{session.id}[href="/play/#{session.id}"]))
@@ -85,14 +85,14 @@ defmodule TalesForgeWeb.HomeLiveTest do
     assert html =~ "Marta"
 
     assert {:ok, %{status: :processing}} =
-             GameSessions.submit_message(session.id, "search the inn")
+             Sessions.submit_message(session.id, "search the inn")
 
-    assert GameSessions.get_session!(session.id).world_state["adventure_id"] ==
+    assert Sessions.get_session!(session.id).world_state["adventure_id"] ==
              "crossroads_ledger"
   end
 
   test "every offered adventure has its map on the card" do
-    for adventure <- TalesForge.Game.Adventures.offered() do
+    for adventure <- TalesForge.World.Adventures.offered() do
       assert File.exists?("priv/static/images/adventures/#{adventure.id}.jpg")
     end
   end
@@ -108,8 +108,8 @@ defmodule TalesForgeWeb.HomeLiveTest do
     end
 
     test "rows read as name, place, last played and status, newest first", %{conn: conn} do
-      {:ok, merrin} = GameSessions.create_session(%{adventure_id: "tin_valley"})
-      {:ok, nameless} = GameSessions.create_session(%{adventure_id: "tin_valley"})
+      {:ok, merrin} = Sessions.create_session(%{adventure_id: "tin_valley"})
+      {:ok, nameless} = Sessions.create_session(%{adventure_id: "tin_valley"})
       set_world(merrin, "Merrin", "Market Square")
       set_world(nameless, nil, "Valley Inn")
       set_updated_at(merrin, DateTime.add(DateTime.utc_now(), -2, :hour))
@@ -131,8 +131,8 @@ defmodule TalesForgeWeb.HomeLiveTest do
     test "an unfinished character resumes its draft, and only the owner's is listed", %{
       conn: conn
     } do
-      {:ok, mine} = TalesForge.CharacterDrafts.create("tf-tester", CC.new("tin_valley"))
-      {:ok, _theirs} = TalesForge.CharacterDrafts.create("someone-else", CC.new("tin_valley"))
+      {:ok, mine} = TalesForge.Characters.Drafts.create("tf-tester", CC.new("tin_valley"))
+      {:ok, _theirs} = TalesForge.Characters.Drafts.create("someone-else", CC.new("tin_valley"))
 
       {:ok, view, html} = conn |> log_in_admin() |> live(~p"/")
 
@@ -146,7 +146,7 @@ defmodule TalesForgeWeb.HomeLiveTest do
     end
 
     test "five rows show; the older ones wait behind Show older tales", %{conn: conn} do
-      for _ <- 1..7, do: {:ok, _} = GameSessions.create_session(%{adventure_id: "tin_valley"})
+      for _ <- 1..7, do: {:ok, _} = Sessions.create_session(%{adventure_id: "tin_valley"})
 
       {:ok, view, _html} = conn |> log_in_admin() |> live(~p"/")
 
@@ -159,7 +159,7 @@ defmodule TalesForgeWeb.HomeLiveTest do
     end
 
     test "the page carries no orc copy", %{conn: conn} do
-      {:ok, session} = GameSessions.create_session(%{adventure_id: "tin_valley"})
+      {:ok, session} = Sessions.create_session(%{adventure_id: "tin_valley"})
       set_world(session, "Merrin", "Orc nest")
 
       {:ok, _view, html} = conn |> log_in_admin() |> live(~p"/")
@@ -175,7 +175,9 @@ defmodule TalesForgeWeb.HomeLiveTest do
 
     defp set_world(session, name, location) do
       character =
-        from(c in TalesForge.Schemas.GameCharacter, where: c.game_session_id == ^session.id)
+        from(c in TalesForge.Characters.Schemas.GameCharacter,
+          where: c.game_session_id == ^session.id
+        )
 
       if name,
         do: TalesForge.Repo.update_all(character, set: [name: name]),
@@ -183,17 +185,17 @@ defmodule TalesForgeWeb.HomeLiveTest do
 
       world =
         session.id
-        |> GameSessions.get_session!()
+        |> Sessions.get_session!()
         |> Map.fetch!(:world_state)
         |> Map.delete("character")
         |> Map.put("location_name", location)
 
-      from(s in TalesForge.Schemas.GameSession, where: s.id == ^session.id)
+      from(s in TalesForge.Turn.Schemas.GameSession, where: s.id == ^session.id)
       |> TalesForge.Repo.update_all(set: [world_state: world])
     end
 
     defp set_updated_at(session, at) do
-      from(s in TalesForge.Schemas.GameSession, where: s.id == ^session.id)
+      from(s in TalesForge.Turn.Schemas.GameSession, where: s.id == ^session.id)
       |> TalesForge.Repo.update_all(set: [updated_at: at])
     end
   end
@@ -202,7 +204,7 @@ defmodule TalesForgeWeb.HomeLiveTest do
     test "a team member sees the Admin link and no environment badge, in the header only", %{
       conn: conn
     } do
-      {:ok, _} = GameSessions.create_session(%{name: "A tale", adventure_id: "tin_valley"})
+      {:ok, _} = Sessions.create_session(%{name: "A tale", adventure_id: "tin_valley"})
       {:ok, view, _html} = conn |> log_in_admin() |> live(~p"/")
 
       assert has_element?(view, ~s(header a[href="/admin"]), "Admin")
@@ -217,7 +219,7 @@ defmodule TalesForgeWeb.HomeLiveTest do
         render_component(&TalesForgeWeb.HomeComponents.home_page/1,
           flash: %{},
           player: "tove",
-          adventures: TalesForge.Game.Adventures.offered(),
+          adventures: TalesForge.World.Adventures.offered(),
           tales: []
         )
 

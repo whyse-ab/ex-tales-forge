@@ -1,4 +1,4 @@
-# The security-fix lane's guard (TalesForge.DeployLanes.SecurityFix). Plain
+# The security-fix lane's guard (TalesForge.Ops.Deploy.Lanes.SecurityFix). Plain
 # `elixir`; the workflows run it from main's checkout, never a pull request's:
 #
 #   elixir .github/scripts/security_fix.exs <merge|deploy> <base sha> <head sha> facts.json
@@ -9,13 +9,12 @@
 # data `mix hex.audit` reads, cross-checked with OSV). It writes `ok` and
 # `advisories` to $GITHUB_OUTPUT and the rules to $GITHUB_STEP_SUMMARY.
 root = Path.expand("../..", __DIR__)
-Code.require_file("lib/ex_tales_forge/deploy_lanes.ex", root)
-Code.require_file("lib/ex_tales_forge/deploy_lanes/security.ex", root)
-Code.require_file("lib/ex_tales_forge/deploy_lanes/security_fix.ex", root)
+Code.require_file("lib/ex_tales_forge/ops/deploy/lanes.ex", root)
+Code.require_file("lib/ex_tales_forge/ops/deploy/security.ex", root)
 File.cd!(root)
 
-alias TalesForge.DeployLanes
-alias TalesForge.DeployLanes.{Security, SecurityFix}
+alias TalesForge.Ops.Deploy.Lanes
+alias TalesForge.Ops.Deploy.Lanes.{Security, SecurityFix}
 
 [stage, base, head, facts_path] = System.argv()
 facts = facts_path |> File.read!() |> JSON.decode!()
@@ -80,7 +79,7 @@ input =
     main_sha: facts["main_sha"] || "",
     clock: {day, hour},
     ci_green: facts["ci_green"] == true,
-    lanes: DeployLanes.load(),
+    lanes: Lanes.load(),
     numstat: git.(["diff", "--numstat", "--no-renames", base, head]),
     changes: changes,
     audit: audit,

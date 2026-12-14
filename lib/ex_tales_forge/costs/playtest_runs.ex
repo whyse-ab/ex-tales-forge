@@ -25,7 +25,7 @@ defmodule TalesForge.Costs.PlaytestRuns do
 
   import Ecto.Query
 
-  alias TalesForge.AICalls
+  alias TalesForge.AI.Calls
   alias TalesForge.AppRole
   alias TalesForge.Repo
   alias TalesForge.Schemas.AICall
@@ -141,9 +141,9 @@ defmodule TalesForge.Costs.PlaytestRuns do
   """
   @spec summary(DateTime.t()) :: summary()
   def summary(now \\ DateTime.utc_now()) do
-    day_from = AICalls.day_start(now)
-    month_from = AICalls.month_start(now)
-    date = AICalls.local_date(now)
+    day_from = Calls.day_start(now)
+    month_from = Calls.month_start(now)
+    date = Calls.local_date(now)
     {today_lines, today_outside} = spend(day_from, now)
     {month_lines, month_outside} = spend(month_from, now)
 

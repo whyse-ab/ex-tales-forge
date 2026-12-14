@@ -8,7 +8,7 @@ defmodule TalesForgeWeb.CreationLive.Keep do
   (`TalesForgeWeb.CreationLive.Save`) and shows the newer row.
 
   The page's live numbers come from the tweaks
-  (`TalesForge.CharacterCreation.Tweaked`); a parked tweak is named under the
+  (`TalesForge.Characters.Creation.Tweaked`); a parked tweak is named under the
   stats.
   """
   use TalesForgeWeb, :verified_routes
@@ -17,7 +17,7 @@ defmodule TalesForgeWeb.CreationLive.Keep do
   import Phoenix.LiveView, only: [push_patch: 2, put_flash: 3]
 
   alias Phoenix.LiveView.Socket
-  alias TalesForge.CharacterCreation.Draft
+  alias TalesForge.Characters.Creation.Draft
   alias TalesForgeWeb.CreationLive.{Save, Unsaved}
 
   @new_draft_note "That draft was already used, so your talk continues as a new draft."

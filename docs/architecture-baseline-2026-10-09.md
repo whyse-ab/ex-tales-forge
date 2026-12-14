@@ -24,7 +24,7 @@ Size: S = small, M = medium, L = large.
 
 ### 1. The intent pipeline has three readers and no shared interface (L)
 
-- **Where:** `Game.Intent` (heuristic plus the Tier 1 LLM), `Game.JevIntent` plus `TalesForge.IntentJev` (two near-identical names for one job), and the routing in `GameSessions.resolve_and_enqueue*/jev_outcome/build_player_action/maybe_shadow`.
+- **Where:** `Turn.Intent` (heuristic plus the Tier 1 LLM), `Game.JevIntent` plus `TalesForge.IntentJev` (two near-identical names for one job), and the routing in `GameSessions.resolve_and_enqueue*/jev_outcome/build_player_action/maybe_shadow`.
 - **What's wrong:**
   - `GameSessions` holds two parallel paths covering off/shadow/on, clarifications and shadow mode.
   - The text `"\nClarification: "` is glued onto the message in three places.
@@ -65,7 +65,7 @@ Size: S = small, M = medium, L = large.
 ### 5. Adventure content is hard-coded in Elixir (M)
 
 - **What's wrong:**
-  - The Crossroads world is an Elixir map in `Game.World`. Its places also exist as `priv/adventures/crossroads_ledger/world/*.md`.
+  - The Crossroads world is an Elixir map in `World.Crossroads`. Its places also exist as `priv/adventures/crossroads_ledger/world/*.md`.
   - Its NPCs exist both in `priv/npcs/*.json` and in the pack's `npcs/marta_kellen.md`.
   - `"tin_valley"` gets special `case` branches in `NPC.seed_session`, `Fronts`, `GameSessions`, `Context`, `HomeLive` and `CreateCharacterLive`.
   - `"weary_pilgrim"`, `"crossroads_ledger"` and `["marta_kellen"]` are used as fallbacks in about 8 places. `Inventory` falls back to `weary_pilgrim` even in Tin Valley.
@@ -80,7 +80,7 @@ Size: S = small, M = medium, L = large.
   - The intent context is a 22-key string-keyed map built in two places (`Context.build_intent_context`, `IntentEval.build_context`) and enriched in a third.
 - **Fix:** a typed `IntentContext`/`TurnInput` struct loaded once at the edge, with `Game.*` reduced to data in, data out.
 
-### 7. `Game.Inventory`, the money and items rules, is a blind spot (M)
+### 7. `Turn.Trade.Inventory`, the money and items rules, is a blind spot (M)
 
 - **What's wrong:**
   - 743 LOC marked `@moduledoc false`, yet it exposes 15 public functions with 0 `@spec`.
@@ -117,7 +117,7 @@ No remaining code syncs with the old app. The only sync left is `mix tales.sync_
 
 ## 3. Test gaps
 
-- No test names the 6 Jido NPC action modules, `Game.Fronts.Rules`, `Playtest.Reports`, `Playtest.PlayerView` or `AICalls.Steps`.
+- No test names the 6 Jido NPC action modules, `World.Fronts.Play.Rules`, `Playtest.Reports`, `Playtest.PlayerView` or `AICalls.Steps`.
 - `Inventory` is thin (finding 7).
 - `JevIntent`, `Intent` and `TurnProcessor` are reasonably covered.
 

@@ -1,7 +1,7 @@
 defmodule TalesForgeWeb.CreationSheetRows do
   @moduledoc """
   What `TalesForgeWeb.CreationSheetStats` shows, worked out from the live
-  sheet, the budget (`TalesForge.CharacterCreation.Derive.Budget`) and the
+  sheet, the budget (`TalesForge.Characters.Creation.Derive.Budget`) and the
   parked steps: a row per stat (final number, the lean and wording of the
   poles, what its − and + may do) and a line per parked step with its reason.
   """

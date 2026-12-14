@@ -10,7 +10,7 @@
 Code.require_file(Path.join(__DIR__, "old_affect_levels.exs"))
 {:ok, _} = Application.ensure_all_started(:jev)
 
-alias TalesForge.Playtest.AffectLevels
+alias TalesForge.Ops.Playtest.AffectLevels
 
 # SINCE / UNTIL (2026-10-08) pick the runs by start time; the defaults are the 2026-10-07 baseline series.
 # Post-rework: EXPORT=/workspace/compare/final/series_done.json SINCE=2026-10-08T00:00.

@@ -159,6 +159,20 @@ jobs:
         if: needs.changes.outputs.code != 'false'
         run: mix deploy.check_boundaries
 
+      # Code areas call each other only through public modules (decision 0012,
+      # issue 894). Reads .github/areas.txt and the allowlist
+      # .github/areas-allowlist.txt, and fails when the allowlist gained an
+      # entry since the base (the same base as the code health ratchet).
+      - name: Code areas (areas call each other only through public modules)
+        if: needs.changes.outputs.code != 'false'
+        run: |
+          if [ "${{ github.event_name }}" = workflow_dispatch ]; then
+            git fetch --quiet --unshallow origin main && base=$(git merge-base HEAD FETCH_HEAD)
+          else
+            git fetch --depth=2 origin "$GITHUB_SHA" && base="$GITHUB_SHA^1"
+          fi
+          mix areas.check --base "$base"
+
 
       - name: Credo
         if: needs.changes.outputs.code != 'false'
@@ -382,7 +396,7 @@ jobs:
           if-no-files-found: ignore
 
   # A report, not a gate: compiles every dep again (--force) so that each
-  # warning is printed, then TalesForge.DepWarnings
+  # warning is printed, then TalesForge.Ops.Deploy.DepWarnings
   # (.github/scripts/dep_warnings.exs) lists them in the job summary. A warning
   # not in .github/dep-warnings-known.txt gets a warning annotation. The job
   # does not fail on warnings.

@@ -8,7 +8,7 @@ defmodule TalesForge.Webkit.ScriptedGm do
   talks, except that a line with "strong" in it leans STR strong (so a tweak
   that maxed STR is parked, slice 6).
   """
-  @behaviour TalesForge.CharacterCreation.Conversation.Adapter
+  @behaviour TalesForge.Characters.Creation.Conversation.Adapter
 
   @question "Here begins your tale. Tell me your name, and where you come from, " <>
               "and what you carried away from the life you had before the road found you?"

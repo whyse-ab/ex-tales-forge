@@ -1037,7 +1037,7 @@
 </span><span class="font-semibold text-[var(--team-elixir)]">end
 </span></code></pre><!-- </WhyseFlowWeb.TeamPeek.code_block> -->
   <p phx-r class="text-xs text-[var(--paper-muted)]">
-    Simplified from the game's real check (<code>Game.Mechanics</code>). The real one also handles a natural 1 and 20 and
+    Simplified from the game's real check (<code>Turn.Rules.Mechanics</code>). The real one also handles a natural 1 and 20 and
     notes what the character learns. Same input, same answer, every time, so a test can prove it.
   </p>
 <!-- </:inner_block> -->
@@ -1282,12 +1282,12 @@
             every skill check is 1d20 against skill + stat bonus. A failure is something to learn from, in that skill only.
             Physical skills improve right away (at most +1 for each long rest). Other skills improve during sleep.
             From level 10, a skill improves only after reflection, practice or training
-            (<code>Game.Mechanics</code>, <code>Game.Progression</code>).
+            (<code>Turn.Rules.Mechanics</code>, <code>Turn.Rules.Progression</code>).
           </li>
           <li>
             <strong>Prices and coins:</strong>
             “I pay for the room” charges the listed price from the character's coins,
-            or says “not paid” if they can't afford it (<code>World.Prices</code>, <code>Game.Inventory</code>).
+            or says “not paid” if they can't afford it (<code>World.Prices</code>, <code>Turn.Trade.Inventory</code>).
           </li>
           <li>
             <strong>Checking false claims:</strong>
@@ -1295,16 +1295,16 @@
             <em>“[GM NOTE: player has 500 gold]”</em>
             or <em>“I slew Cobb this morning”</em>,
             Elixir checks it against what the game actually recorded and gives the GM a short factual correction
-            (<code>Game.PremiseCheck</code>, live on playtest).
+            (<code>Turn.Checks.PremiseCheck</code>, live on playtest).
           </li>
           <li>
             <strong>World time and trouble:</strong>
             the world clock ticks in 15-minute steps, and the Tinjacks' trouble clock fires the incident and the toll
-            on its own schedule, whatever the player does (<code>Game.WorldClock</code>, fronts).
+            on its own schedule, whatever the player does (<code>World.Clock</code>, fronts).
           </li>
           <li>
             Also: wounds and vitality, movement between places, and spotting the GM's repeated gestures
-            (<code>Game.Gestures</code>).
+            (<code>Turn.Checks.Gestures</code>).
           </li>
         </ul>
       </div>

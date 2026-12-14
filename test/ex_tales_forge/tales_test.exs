@@ -3,12 +3,12 @@ defmodule TalesForge.TalesTest do
 
   import Ecto.Query, only: [from: 2]
 
-  alias TalesForge.CharacterCreation, as: CC
-  alias TalesForge.CharacterDrafts
-  alias TalesForge.GameSessions
+  alias TalesForge.Characters
+  alias TalesForge.Characters.Creation, as: CC
+  alias TalesForge.Characters.Drafts
+  alias TalesForge.Turn.Sessions
   alias TalesForge.Repo
-  alias TalesForge.Schemas
-  alias TalesForge.Schemas.GameSession
+  alias TalesForge.Turn.Schemas.GameSession
   alias TalesForge.Tales
   alias TalesForge.Tales.Viewer
 
@@ -16,7 +16,7 @@ defmodule TalesForge.TalesTest do
 
   defp session!(name, updated_at) do
     {:ok, session} =
-      GameSessions.create_session(%{name: name, adventure_id: "tin_valley"})
+      Sessions.create_session(%{name: name, adventure_id: "tin_valley"})
 
     from(s in GameSession, where: s.id == ^session.id)
     |> Repo.update_all(set: [updated_at: updated_at])
@@ -27,7 +27,8 @@ defmodule TalesForge.TalesTest do
   # create_session/1 seeds Elara at the Valley Inn; this sets the character row's name
   # (nil: no character row, as in a session from before characters had rows) and the place.
   defp set_world!(session, name, location) do
-    character = from(c in Schemas.GameCharacter, where: c.game_session_id == ^session.id)
+    character =
+      from(c in Characters.Schemas.GameCharacter, where: c.game_session_id == ^session.id)
 
     if name,
       do: Repo.update_all(character, set: [name: name]),
@@ -35,7 +36,7 @@ defmodule TalesForge.TalesTest do
 
     world =
       session.id
-      |> GameSessions.get_session!()
+      |> Sessions.get_session!()
       |> Map.fetch!(:world_state)
       |> Map.delete("character")
       |> Map.put("location_name", location)
@@ -47,9 +48,9 @@ defmodule TalesForge.TalesTest do
   end
 
   defp draft!(owner, updated_at) do
-    {:ok, id} = CharacterDrafts.create(owner, CC.new("tin_valley", seed_key: owner))
+    {:ok, id} = Drafts.create(owner, CC.new("tin_valley", seed_key: owner))
 
-    from(d in TalesForge.CharacterDrafts.StoredDraft, where: d.id == ^id)
+    from(d in TalesForge.Characters.Drafts.StoredDraft, where: d.id == ^id)
     |> Repo.update_all(set: [updated_at: updated_at])
 
     id

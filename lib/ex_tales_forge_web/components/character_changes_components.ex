@@ -1,6 +1,6 @@
 defmodule TalesForgeWeb.CharacterChangesComponents do
   @moduledoc """
-  Admin views of `TalesForge.Playtest.CharacterChanges`: the per-run
+  Admin views of `TalesForge.Ops.Playtest.CharacterChanges`: the per-run
   "Character changes" section of the playtest run page (start versus end per
   character, memories added, a per-turn timeline with links to the turns, and
   what is not tracked yet) and the per-batch summary on the playtest runs list.
@@ -12,8 +12,8 @@ defmodule TalesForgeWeb.CharacterChangesComponents do
 
   use TalesForgeWeb, :html
 
-  alias TalesForge.Playtest.CharacterChanges
-  alias TalesForge.Playtest.CharacterChanges.{Character, Field, Summary}
+  alias TalesForge.Ops.Playtest.CharacterChanges
+  alias TalesForge.Ops.Playtest.CharacterChanges.{Character, Field, Summary}
 
   attr :changes, CharacterChanges, required: true
 

@@ -1,27 +1,32 @@
 defmodule TalesForge.NPCTest do
   use TalesForge.DataCase, async: false
-  alias TalesForge.GameCharacter.Rows
+  alias TalesForge.Characters
+  alias TalesForge.Characters.Rows
 
-  alias TalesForge.GameCharacter.Roster
-  alias TalesForge.GameSessions
+  alias TalesForge.Characters.Roster
+  alias TalesForge.Turn.Sessions
   alias TalesForge.Repo
-  alias TalesForge.Schemas
-  doctest TalesForge.GameCharacter.Person
-  doctest TalesForge.GameCharacter.Attrs
+  doctest TalesForge.Characters.Person
+  doctest TalesForge.Characters.Attrs
 
   test "create_session seeds the NPCs' character rows from priv/npcs" do
-    assert {:ok, session} = GameSessions.create_session(%{name: "NPC Seed"})
+    assert {:ok, session} = Sessions.create_session(%{name: "NPC Seed"})
 
-    row = Repo.get_by(Schemas.GameCharacter, game_session_id: session.id, slug: "marta_kellen")
+    row =
+      Repo.get_by(Characters.Schemas.GameCharacter,
+        game_session_id: session.id,
+        slug: "marta_kellen"
+      )
+
     assert row.controller == "gm"
     assert row.origin == %{"source" => "pack", "definition_id" => "marta_kellen"}
     assert row.location_id == "weary_pilgrim"
-    assert row.relationships == %{"elara_voss" => 0.0}
     assert row.runtime["memories"] == []
 
     inst = Rows.get(session.id, "marta_kellen")
     assert inst.personality["name"] == "Marta Kellen"
     assert inst.runtime_state["location_id"] == "weary_pilgrim"
+    assert inst.runtime_state["relationship_score"] == 0.0
     assert "marta_kellen" in session.world_state["present_npcs"]
 
     henrik = Rows.get(session.id, "worried_merchant")
@@ -30,7 +35,7 @@ defmodule TalesForge.NPCTest do
   end
 
   test "sync_present_npcs only lists NPCs at current location" do
-    assert {:ok, session} = GameSessions.create_session(%{name: "NPC Presence"})
+    assert {:ok, session} = Sessions.create_session(%{name: "NPC Presence"})
 
     assert ["marta_kellen"] = Roster.sync_present_npcs(session.id, "weary_pilgrim")
     assert ["worried_merchant"] = Roster.sync_present_npcs(session.id, "crossroads_square")

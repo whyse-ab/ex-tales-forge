@@ -2,7 +2,7 @@
 # 2026-10-11 "Security-bump lane"; .github/deploy-lanes.txt).
 #
 # Runs after every CI run of a pull request. When the PR qualifies
-# (TalesForge.DeployLanes.Security, .github/scripts/security_lane.exs):
+# (TalesForge.Ops.Deploy.Lanes.Security, .github/scripts/security_lane.exs):
 #   1. it changes only mix.lock, and optionally version pins in mix.exs deps,
 #   2. every lock change is a version bump of an existing hex package (majors
 #      included; added or removed packages, and git or other refs, do not
@@ -16,7 +16,7 @@
 # deploys production for that sha (environment production-security, at all
 # hours), smokes production, rolls back on failure, and notifies Bobby.
 #
-# The security-fix lane (AGENTS.md rule 2 carve-out; TalesForge.DeployLanes.SecurityFix,
+# The security-fix lane (AGENTS.md rule 2 carve-out; TalesForge.Ops.Deploy.Lanes.SecurityFix,
 # .github/scripts/security_fix.exs merge): a mix.lock PR the security lane does
 # not take is merged when it has the label `security-fix`, it is outside
 # Mon-Fri 08:00-18:00 Stockholm, CI is green, it changes at most 10 files and
@@ -36,7 +36,7 @@
 # must be allowed to merge into main without a review (a bypass for the App in
 # the main branch ruleset), because this lane has no founder OK.
 #
-# The auto lane (docs/design-auto-merge.md; TalesForge.DeployLanes.Auto,
+# The auto lane (docs/design-auto-merge.md; TalesForge.Ops.Deploy.Lanes.Auto,
 # .github/scripts/auto_lane.exs): a PR that does not change mix.lock is merged
 # by the bot when
 #   1. no changed path is on [founder] in .github/deploy-lanes.txt (priv/,

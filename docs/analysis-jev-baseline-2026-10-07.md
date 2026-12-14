@@ -30,7 +30,7 @@ Chart: [score and confidence by turn per persona](images/jev-baseline-2026-10-07
 | Series `baseline-2026-10-07` on Fly `tales-forge-playtest` | 65 | 676 | Paul, Lotta, Lars, Ronny 13 × 10 turns; Hawk 13 × 12 turns | 19:29–21:33 |
 | Elara reference (same 44 runs as the first analysis: 18 playtest + 26 local) | 44 | 216 | Paul 29, Lotta 11, Hawk 2, Lars 1, Ronny 1 | 05:25–16:03 |
 
-- **Driver:** `/workspace/baseline/drive.sh` ran round-robin (paul, hawk, lotta, lars, ronny) × 13 rounds through `TalesForge.Playtest.Series.start/2`, one run at a time. All 65 runs ended `finished/turn_limit`. There were no non-ok AI calls after 19:25 CEST. The only hiccup was a log-parsing stop at the very first start (19:29), which was restarted at once. No run was lost.
+- **Driver:** `/workspace/baseline/drive.sh` ran round-robin (paul, hawk, lotta, lars, ronny) × 13 rounds through `TalesForge.Ops.Playtest.Series.start/2`, one run at a time. All 65 runs ended `finished/turn_limit`. There were no non-ok AI calls after 19:25 CEST. The only hiccup was a log-parsing stop at the very first start (19:29), which was restarted at once. No run was lost.
 - **Run conditions** (all 65 identical; from `playtest_runs.git_sha` and `flags`, ex-tales-forge #55):
   - git SHA **`2a6589edcfcb2066731d951a7cd6c7fe45bdebd4`** (merge of #66; contains #55–#66);
   - Fly image `deployment-01M4BPBMT569YD7DHNWSN0TXNA`;

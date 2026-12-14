@@ -1,20 +1,21 @@
 defmodule TalesForge.NPCGoodsTest do
   @moduledoc """
   Only a trade writes an NPC's goods (`Roster.put_inventories/2`,
-  `GameCharacter.Rows.put_goods!/2`). The world-sim tick saves people it read before
+  `Characters.Rows.put_goods!/2`). The world-sim tick saves people it read before
   the trade, and the memory, relationship, concern and initiative writes
   save the rest of the NPC's state: none of them writes the stock or the
   coins, whatever order the turn's steps run in.
   """
   use TalesForge.DataCase, async: false
-  alias TalesForge.GameCharacter.Rows
+  alias TalesForge.Characters.Rows
 
-  alias TalesForge.Game.Inventory
-  alias TalesForge.GameCharacter.{Agency, Roster}
-  alias TalesForge.GameSessions
+  alias TalesForge.Characters.{Agency, Roster}
+  alias TalesForge.Characters.Memory.Relationships
+  alias TalesForge.Turn.Sessions
+  alias TalesForge.Turn.Trade.Inventory
 
   setup do
-    {:ok, session} = GameSessions.create_session(%{name: "Goods", adventure_id: "tin_valley"})
+    {:ok, session} = Sessions.create_session(%{name: "Goods", adventure_id: "tin_valley"})
     {:ok, session: session}
   end
 
@@ -79,7 +80,7 @@ defmodule TalesForge.NPCGoodsTest do
       tick: 1
     })
 
-    {:ok, _} = Roster.bump_relationship(session.id, "innkeep", 0.1)
+    {:ok, _} = Relationships.bump(session.id, "innkeep", 0.1)
     Agency.adjust_concern(session.id, "innkeep", 1)
     :ok = session.id |> Rows.get("innkeep") |> Agency.mark_initiative_emitted(2)
 

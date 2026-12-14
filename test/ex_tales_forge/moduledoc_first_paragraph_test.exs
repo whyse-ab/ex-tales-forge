@@ -7,7 +7,7 @@ defmodule TalesForge.ModuledocFirstParagraphTest do
   such as `` `trip/0` `` becomes a link there, it points at the reference page
   instead of the module, and `mix docs.check_links doc` fails in CI. Six
   commits fixed this by hand (993de6a, b5e0ccf, 1ffe1dd, ea39a29, 553424c,
-  cfcc3b0). A full reference such as `` `TalesForge.LLM.call/2` `` resolves,
+  cfcc3b0). A full reference such as `` `TalesForge.AI.LLM.call/2` `` resolves,
   and a private or `@doc false` function gets no link, so both are fine.
   """
   use ExUnit.Case, async: true

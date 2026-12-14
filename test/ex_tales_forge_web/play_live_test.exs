@@ -3,9 +3,10 @@ defmodule TalesForgeWeb.PlayLiveTest do
 
   import Phoenix.LiveViewTest
 
-  alias TalesForge.GameSessions
+  alias TalesForge.Turn.Sessions
   alias TalesForge.Repo
-  alias TalesForge.Schemas.{GameSession, Turn}
+  alias TalesForge.Turn.Schemas.GameSession
+  alias TalesForge.Turn.Schemas.Turn
 
   setup %{conn: conn} do
     {:ok, conn: log_in_admin(conn)}
@@ -13,7 +14,7 @@ defmodule TalesForgeWeb.PlayLiveTest do
 
   test "play surface hides skill, roll, outcome, and LP", %{conn: conn} do
     {:ok, session} =
-      GameSessions.create_session(%{name: "Living Tin Valley", adventure_id: "tin_valley"})
+      Sessions.create_session(%{name: "Living Tin Valley", adventure_id: "tin_valley"})
 
     {:ok, _view, html} = live(conn, ~p"/play/#{session.id}")
 
@@ -28,7 +29,7 @@ defmodule TalesForgeWeb.PlayLiveTest do
     refute_sheet(html)
 
     assert {:ok, %{status: :processing}} =
-             GameSessions.submit_message(session.id, "search the inn")
+             Sessions.submit_message(session.id, "search the inn")
 
     turn =
       Turn
@@ -53,7 +54,7 @@ defmodule TalesForgeWeb.PlayLiveTest do
     test "the GM text shows the roll line, the panel shows the skills and the coins converted up",
          %{conn: conn} do
       {:ok, session} =
-        GameSessions.create_session(%{name: "Rolla", adventure_id: "tin_valley"})
+        Sessions.create_session(%{name: "Rolla", adventure_id: "tin_valley"})
 
       world =
         session.world_state
@@ -97,7 +98,7 @@ defmodule TalesForgeWeb.PlayLiveTest do
 
   test "dead session disables play input", %{conn: conn} do
     {:ok, session} =
-      GameSessions.create_session(%{name: "Dead Elara", adventure_id: "tin_valley"})
+      Sessions.create_session(%{name: "Dead Elara", adventure_id: "tin_valley"})
 
     world = put_in(session.world_state, ["character", "vitality"], "dead")
 
@@ -115,7 +116,7 @@ defmodule TalesForgeWeb.PlayLiveTest do
 
   test "re-rendering mid-turn keeps the GM placeholder out of the stream", %{conn: conn} do
     {:ok, session} =
-      GameSessions.create_session(%{name: "Thinking Tin Valley", adventure_id: "tin_valley"})
+      Sessions.create_session(%{name: "Thinking Tin Valley", adventure_id: "tin_valley"})
 
     {:ok, view, _html} = live(conn, ~p"/play/#{session.id}")
 
@@ -149,7 +150,7 @@ defmodule TalesForgeWeb.PlayLiveTest do
 
     test "the typing dots show after a submit, in place of a thinking line", %{conn: conn} do
       {:ok, session} =
-        GameSessions.create_session(%{name: "Dots Tin Valley", adventure_id: "tin_valley"})
+        Sessions.create_session(%{name: "Dots Tin Valley", adventure_id: "tin_valley"})
 
       {:ok, view, _html} = live(conn, ~p"/play/#{session.id}")
       refute has_element?(view, "#gm-streaming")
@@ -163,7 +164,7 @@ defmodule TalesForgeWeb.PlayLiveTest do
 
     test "the reveal hook gets the pacing config as data attributes", %{conn: conn} do
       {:ok, session} =
-        GameSessions.create_session(%{name: "Pace Tin Valley", adventure_id: "tin_valley"})
+        Sessions.create_session(%{name: "Pace Tin Valley", adventure_id: "tin_valley"})
 
       {:ok, view, _html} = live(conn, ~p"/play/#{session.id}")
       send(view.pid, {:turn_processing, %{}})
@@ -188,7 +189,7 @@ defmodule TalesForgeWeb.PlayLiveTest do
     test "each streamed chunk is pushed to the hook, and a retry pushes empty text",
          %{conn: conn} do
       {:ok, session} =
-        GameSessions.create_session(%{name: "Streaming Tin Valley", adventure_id: "tin_valley"})
+        Sessions.create_session(%{name: "Streaming Tin Valley", adventure_id: "tin_valley"})
 
       {:ok, view, _html} = live(conn, ~p"/play/#{session.id}")
 
@@ -215,7 +216,7 @@ defmodule TalesForgeWeb.PlayLiveTest do
     test "input stays locked until the commit, and the committed entry replaces the streamed one",
          %{conn: conn} do
       {:ok, session} =
-        GameSessions.create_session(%{name: "Commit Tin Valley", adventure_id: "tin_valley"})
+        Sessions.create_session(%{name: "Commit Tin Valley", adventure_id: "tin_valley"})
 
       {:ok, view, _html} = live(conn, ~p"/play/#{session.id}")
 
@@ -247,7 +248,7 @@ defmodule TalesForgeWeb.PlayLiveTest do
   # cleared. It was an error flash, and only info flashes close themselves.
   test "an empty submit says so in a toast that closes itself", %{conn: conn} do
     {:ok, session} =
-      GameSessions.create_session(%{name: "Empty Tin Valley", adventure_id: "tin_valley"})
+      Sessions.create_session(%{name: "Empty Tin Valley", adventure_id: "tin_valley"})
 
     {:ok, view, _html} = live(conn, ~p"/play/#{session.id}")
     view |> form("#action-form", %{message: "   "}) |> render_submit()
@@ -259,7 +260,7 @@ defmodule TalesForgeWeb.PlayLiveTest do
   test "the player's action shows as soon as it is sent, above the GM text",
        %{conn: conn} do
     {:ok, session} =
-      GameSessions.create_session(%{name: "Asking Tin Valley", adventure_id: "tin_valley"})
+      Sessions.create_session(%{name: "Asking Tin Valley", adventure_id: "tin_valley"})
 
     {:ok, view, _html} = live(conn, ~p"/play/#{session.id}")
 
@@ -286,7 +287,7 @@ defmodule TalesForgeWeb.PlayLiveTest do
   test "the streamed GM text comes after the player's action, with its heading",
        %{conn: conn} do
     {:ok, session} =
-      GameSessions.create_session(%{name: "Order Tin Valley", adventure_id: "tin_valley"})
+      Sessions.create_session(%{name: "Order Tin Valley", adventure_id: "tin_valley"})
 
     {:ok, view, _html} = live(conn, ~p"/play/#{session.id}")
 
@@ -308,7 +309,7 @@ defmodule TalesForgeWeb.PlayLiveTest do
 
   test "the action form is disabled until the page connects", %{conn: conn} do
     {:ok, session} =
-      GameSessions.create_session(%{name: "Loading Tin Valley", adventure_id: "tin_valley"})
+      Sessions.create_session(%{name: "Loading Tin Valley", adventure_id: "tin_valley"})
 
     # The first HTML comes before the socket joins. A submit at that time goes
     # nowhere, so the input and Act are disabled until the join.
@@ -325,7 +326,7 @@ defmodule TalesForgeWeb.PlayLiveTest do
 
   test "a spend cap shows a calm message, not a failure", %{conn: conn} do
     {:ok, session} =
-      GameSessions.create_session(%{name: "Capped Tin Valley", adventure_id: "tin_valley"})
+      Sessions.create_session(%{name: "Capped Tin Valley", adventure_id: "tin_valley"})
 
     {:ok, view, _html} = live(conn, ~p"/play/#{session.id}")
 
@@ -348,7 +349,7 @@ defmodule TalesForgeWeb.PlayLiveTest do
       end)
 
       {:ok, session} =
-        GameSessions.create_session(%{name: "Which way", adventure_id: "tin_valley"})
+        Sessions.create_session(%{name: "Which way", adventure_id: "tin_valley"})
 
       # The intent step asked back; the player's words are kept with the
       # pending question on the session.
@@ -374,7 +375,7 @@ defmodule TalesForgeWeb.PlayLiveTest do
                Turn |> Repo.all() |> Enum.filter(&(&1.game_session_id == session.id))
 
       refute Map.has_key?(
-               GameSessions.get_session!(session.id).world_state,
+               Sessions.get_session!(session.id).world_state,
                "pending_clarification"
              )
     end
@@ -383,7 +384,7 @@ defmodule TalesForgeWeb.PlayLiveTest do
       {:ok, view, _html} = live(conn, ~p"/play/#{session.id}")
 
       question =
-        GameSessions.pending_clarification(GameSessions.get_session!(session.id).world_state)
+        Sessions.pending_clarification(Sessions.get_session!(session.id).world_state)
 
       send(view.pid, {:clarification_needed, Map.put(question, "question", "Left or right?")})
       assert render(view) =~ "Left or right?"
@@ -393,7 +394,7 @@ defmodule TalesForgeWeb.PlayLiveTest do
          %{conn: conn, session: session} do
       {:ok, view, _html} = live(conn, ~p"/play/#{session.id}")
 
-      session = GameSessions.get_session!(session.id)
+      session = Sessions.get_session!(session.id)
       world = Map.delete(session.world_state, "pending_clarification")
       session |> GameSession.changeset(%{world_state: world}) |> save_session!()
 
@@ -409,7 +410,7 @@ defmodule TalesForgeWeb.PlayLiveTest do
   test "Act reads GM is writing… with the dots and is disabled while a turn is in flight",
        %{conn: conn} do
     {:ok, session} =
-      GameSessions.create_session(%{name: "Busy Tin Valley", adventure_id: "tin_valley"})
+      Sessions.create_session(%{name: "Busy Tin Valley", adventure_id: "tin_valley"})
 
     {:ok, view, _html} = live(conn, ~p"/play/#{session.id}")
     assert has_element?(view, "#act-button:not([disabled])", "Write")
@@ -426,7 +427,7 @@ defmodule TalesForgeWeb.PlayLiveTest do
 
   test "the story fills the phone screen and has a New text below button", %{conn: conn} do
     {:ok, session} =
-      GameSessions.create_session(%{name: "Scroll Tin Valley", adventure_id: "tin_valley"})
+      Sessions.create_session(%{name: "Scroll Tin Valley", adventure_id: "tin_valley"})
 
     {:ok, view, _html} = live(conn, ~p"/play/#{session.id}")
 
@@ -492,7 +493,7 @@ defmodule TalesForgeWeb.PlayLiveTest do
   describe "Admin link" do
     test "a team member sees the Admin link and no environment badge", %{conn: conn} do
       {:ok, session} =
-        GameSessions.create_session(%{name: "A tale", adventure_id: "tin_valley"})
+        Sessions.create_session(%{name: "A tale", adventure_id: "tin_valley"})
 
       {:ok, view, _html} = live(conn, ~p"/play/#{session.id}")
 

@@ -12,12 +12,12 @@ defmodule TalesForgeWeb.CreationFillTest do
   import ExUnit.CaptureLog
   import Phoenix.LiveViewTest
 
-  alias TalesForge.CharacterCreation.Parts
-  alias TalesForge.CharacterDrafts
+  alias TalesForge.Characters.Creation.Parts
+  alias TalesForge.Characters.Drafts
   alias TalesForge.CreationFillStub, as: FillStub
   alias TalesForge.CreationGmStub
   alias TalesForge.Repo
-  alias TalesForge.Schemas.GameSession
+  alias TalesForge.Turn.Schemas.GameSession
 
   @line "Senn, a human man, a warrior, a miner."
 
@@ -49,7 +49,7 @@ defmodule TalesForgeWeb.CreationFillTest do
   defp begin_click(view), do: view |> element("#creation-begin") |> render_click()
 
   defp stored(id) do
-    {:ok, draft} = CharacterDrafts.fetch("tf-tester", id, "tin_valley")
+    {:ok, draft} = Drafts.fetch("tf-tester", id, "tin_valley")
     draft
   end
 

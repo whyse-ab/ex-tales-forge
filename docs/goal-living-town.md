@@ -73,7 +73,7 @@ What exists:
 
 - A place graph with exits (pack locations).
 - `GameCharacter.location_id`.
-- Behind the flag `HIERARCHICAL_LOCATIONS`: a place tree. Each place has a parent, a position (at `[x, y]`), a scale (building, settlement or region) and `cell_m`. Travel time comes from distance (`Game.Travel`, `Game.Movement`, `Game.WorldClock` with 15-minute ticks).
+- Behind the flag `HIERARCHICAL_LOCATIONS`: a place tree. Each place has a parent, a position (at `[x, y]`), a scale (building, settlement or region) and `cell_m`. Travel time comes from distance (`Turn.Rules.Travel`, `Turn.Rules.Movement`, `World.Clock` with 15-minute ticks).
 
 Gaps:
 

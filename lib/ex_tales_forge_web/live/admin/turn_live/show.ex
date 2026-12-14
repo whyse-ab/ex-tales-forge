@@ -5,12 +5,12 @@ defmodule TalesForgeWeb.AdminLive.TurnLive.Show do
 
   It shows what the player wrote, how Jev read it, the roll, what moved, the
   rules that fired, the full GM prompt and the GM reply, with the place and
-  the characters present. It reads stored data only (`TalesForge.Admin.TurnView`)
+  the characters present. It reads stored data only (`TalesForge.Ops.Admin.turn_view/2`)
   and has no form and no event that writes.
 
   Since A1b-UI (#829) the header has previous and next links ("Turn n of m").
   The left and right arrow keys follow them in the browser. Each section shows
-  its line diff against the previous turn (`TalesForge.Admin.TurnDiff`). One
+  its line diff against the previous turn (`TalesForge.Ops.Admin.turn_diff/2`). One
   page-level link pair, "Changes / Full", sets `?view=full`
   (`docs/decisions/0006-turn-view-diff.md`). Links only, so the page stays
   read-only.
@@ -25,9 +25,7 @@ defmodule TalesForgeWeb.AdminLive.TurnLive.Show do
   import TalesForgeWeb.AdminComponents
   import TalesForgeWeb.AdminLive.TurnLive.Changes
 
-  alias TalesForge.Admin
-  alias TalesForge.Admin.TurnView
-  alias TalesForge.Game.{PlayPanel, RollLine}
+  alias TalesForge.Ops.Admin
   alias TalesForgeWeb.AdminLive.TurnLive.Changes
 
   @impl true
@@ -39,8 +37,8 @@ defmodule TalesForgeWeb.AdminLive.TurnLive.Show do
   def handle_params(%{"n" => n} = params, _uri, socket) do
     session = socket.assigns.session
     number = parse_number(n)
-    view = number && TurnView.load(session, number)
-    previous = if view && number > 1, do: TurnView.load(session, number - 1)
+    view = number && Admin.turn_view(session, number)
+    previous = if view && number > 1, do: Admin.turn_view(session, number - 1)
     full = params["view"] == "full"
 
     {:noreply,
@@ -48,7 +46,7 @@ defmodule TalesForgeWeb.AdminLive.TurnLive.Show do
        page_title: "Turn #{n}",
        number: n,
        at: number,
-       last: TurnView.last_number(session),
+       last: Admin.last_turn_number(session),
        full: full,
        view: view,
        diffs: Changes.diffs(view, previous, full)
@@ -267,7 +265,8 @@ defmodule TalesForgeWeb.AdminLive.TurnLive.Show do
   attr :diff, :any, default: nil
 
   defp roll(assigns) do
-    assigns = assign(assigns, :line, RollLine.text(assigns.turn.mechanical_resolution))
+    assigns =
+      assign(assigns, :line, TalesForge.Turn.roll_line(assigns.turn.mechanical_resolution))
 
     ~H"""
     <.section_card id="turn-roll" title="Roll and mechanical resolution">
@@ -365,7 +364,7 @@ defmodule TalesForgeWeb.AdminLive.TurnLive.Show do
             <tr :for={{slug, purse} <- Enum.sort(@purses)} data-purse={slug}>
               <td class="py-1 pr-3 font-mono">{slug}</td>
               <td class="py-1 pr-3">{purse["location_id"] || "—"}</td>
-              <td class="py-1">{PlayPanel.format_coins(purse["coins"])}</td>
+              <td class="py-1">{TalesForge.Turn.format_coins(purse["coins"])}</td>
             </tr>
           </tbody>
         </table>

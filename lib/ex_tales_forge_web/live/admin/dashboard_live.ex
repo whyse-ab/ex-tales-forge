@@ -10,8 +10,8 @@ defmodule TalesForgeWeb.AdminLive.DashboardLive do
 
   import TalesForgeWeb.AdminComponents
 
-  alias TalesForge.Admin
   alias TalesForge.AppRole
+  alias TalesForge.Ops.Admin
   alias TalesForgeWeb.AdminSections
 
   @impl true

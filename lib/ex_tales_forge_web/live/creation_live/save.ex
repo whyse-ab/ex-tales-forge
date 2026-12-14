@@ -2,15 +2,15 @@ defmodule TalesForgeWeb.CreationLive.Save do
   @moduledoc """
   The write behind `TalesForgeWeb.CreationLive.Keep.store/3`: the draft goes
   to its row only over the version the page last saw (`:saved_at`,
-  `TalesForge.CharacterDrafts.put/3`). When the row is newer (another tab, or
+  `TalesForge.Characters.Drafts.put/3`). When the row is newer (another tab, or
   a reconnect that wrote first), nothing is written and `creation save stale`
   is logged: the player's own change (`redo`) is made again, once, on the
   fresh row, and anything else (a late GM answer) is dropped.
   """
   require Logger
 
-  alias TalesForge.CharacterCreation.{Draft, Tweaked}
-  alias TalesForge.CharacterDrafts
+  alias TalesForge.Characters.Creation.{Draft, Tweaked}
+  alias TalesForge.Characters.Drafts
   alias TalesForgeWeb.CreationLive.Shown
 
   @typedoc "The player's change made again on a fresh draft, or `nil` for a GM answer."
@@ -32,7 +32,7 @@ defmodule TalesForgeWeb.CreationLive.Save do
   defp write(%{owner: owner, draft_id: row, saved_at: seen} = page, draft, retry) do
     {draft, _sheet, _parked} = settled = Tweaked.settle(draft)
 
-    case CharacterDrafts.put({owner, row}, draft, seen) do
+    case Drafts.put({owner, row}, draft, seen) do
       {:ok, id, at} ->
         {:saved, Shown.of(page, settled) ++ [saved_at: at, draft_id: id, resume_id: nil]}
 

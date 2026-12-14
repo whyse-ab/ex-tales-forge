@@ -14,14 +14,14 @@ defmodule TalesForge.Tales do
 
   import Ecto.Query, only: [limit: 2, order_by: 2, where: 3]
 
-  alias TalesForge.CharacterCreation.Parts
-  alias TalesForge.CharacterDrafts.Listing
-  alias TalesForge.Game.Adventures
-  alias TalesForge.GameCharacter.Store
-  alias TalesForge.GameSessions
+  alias TalesForge.Characters
+  alias TalesForge.Characters.Creation.Parts
+  alias TalesForge.Characters.Drafts.Listing
   alias TalesForge.Repo
-  alias TalesForge.Schemas.GameSession
   alias TalesForge.Tales.Tale
+  alias TalesForge.Turn
+  alias TalesForge.Turn.Schemas.GameSession
+  alias TalesForge.World.Adventures
 
   # More than the home page shows; "Show older tales" reveals the rest.
   @max 50
@@ -38,7 +38,7 @@ defmodule TalesForge.Tales do
   @spec quick_start(String.t(), String.t()) :: {:ok, Ecto.UUID.t()} | :error
   def quick_start(adventure, owner) do
     with {:ok, %Adventures{id: id}} <- Adventures.fetch(adventure),
-         {:ok, session} <- GameSessions.create_session(%{adventure_id: id, owner: owner}) do
+         {:ok, session} <- Turn.create_session(%{adventure_id: id, owner: owner}) do
       {:ok, session.id}
     else
       _ -> :error
@@ -53,7 +53,7 @@ defmodule TalesForge.Tales do
   @doc "The session with `id` when `viewer` may open it (a team member, or the session's owner). Raises a 404 otherwise."
   @spec open!(Ecto.UUID.t(), Viewer.t()) :: GameSession.t()
   def open!(id, viewer) do
-    session = GameSessions.get_session!(id)
+    session = Turn.get_session!(id)
     if visible?(session, viewer), do: session, else: raise(NotFound)
   end
 
@@ -77,7 +77,7 @@ defmodule TalesForge.Tales do
     |> order_by(desc: :updated_at, desc: :id)
     |> limit(@max)
     |> Repo.all()
-    |> Store.put_sheets()
+    |> Characters.put_sheets()
     |> Enum.map(&session_tale(&1, titles))
   end
 

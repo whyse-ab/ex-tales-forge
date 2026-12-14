@@ -3,7 +3,7 @@ defmodule TalesForge.PlaytestHelpers do
 
   import ExUnit.Assertions
 
-  alias TalesForge.Playtest.Runner
+  alias TalesForge.Ops.Playtest.Runner
 
   @gm_reply %{
     "narrative" => "The lamp gutters as the innkeeper eyes you.",
@@ -16,9 +16,9 @@ defmodule TalesForge.PlaytestHelpers do
   question that the player sees.
   """
   def put_pending_clarification(session_id, extraction, player_text) do
-    alias TalesForge.Game.Intent
-    alias TalesForge.Game.Schemas.IntentExtraction
-    alias TalesForge.Schemas.GameSession
+    alias TalesForge.Turn.Intent
+    alias TalesForge.Turn.Schemas.GameSession
+    alias TalesForge.Turn.Structs.IntentExtraction
 
     session = TalesForge.Repo.get!(GameSession, session_id)
     question = Intent.build_clarification(IntentExtraction.decode(extraction), player_text)
@@ -35,7 +35,7 @@ defmodule TalesForge.PlaytestHelpers do
 
   def await(run_id) do
     result = Runner.await(run_id, 10_000, 20)
-    wait_until(fn -> Task.Supervisor.children(TalesForge.Playtest.Supervisor) == [] end)
+    wait_until(fn -> Task.Supervisor.children(TalesForge.Ops.Playtest.Supervisor) == [] end)
     result
   end
 
@@ -57,7 +57,7 @@ defmodule TalesForge.PlaytestHelpers do
   # (or `reply.(kind, user, system)`) returns the JSON for that call, or :default,
   # or `{:transport_error, reason}` for a dropped connection.
   def stub_llm(reply) do
-    Req.Test.stub(TalesForge.LLM, fn conn ->
+    Req.Test.stub(TalesForge.AI.LLM, fn conn ->
       {:ok, body, conn} = Plug.Conn.read_body(conn)
 
       %{"messages" => messages} = request = Jason.decode!(body)

@@ -1,6 +1,6 @@
 # Heuristic intent sample, 2026-10-08
 
-60 random player messages from playtest runs since 2026-10-06 (all series except `intent-on-2026-10-08`), re-read by `TalesForge.Game.Intent.heuristic_intent/2` on main `132e732` against each session's final context (read-only, [export.exs](export.exs)). Hand-labelled by the action type a careful reader would give this turn. `W` = wrong action type, `B` = borderline, blank = right. Targets were not scored (the context is the session's last one, not the turn's).
+60 random player messages from playtest runs since 2026-10-06 (all series except `intent-on-2026-10-08`), re-read by `TalesForge.Turn.Intent.heuristic_intent/2` on main `132e732` against each session's final context (read-only, [export.exs](export.exs)). Hand-labelled by the action type a careful reader would give this turn. `W` = wrong action type, `B` = borderline, blank = right. Targets were not scored (the context is the session's last one, not the turn's).
 
 **Result:** 22 wrong (37%, Wilson 95% 26–49%), 7 borderline, 31 right. 59 of the 60 had heuristic confidence ≥ 0.85 (#3 had 0.8), so on a live game only #3 (read right) would have gone to the Tier 1 LLM, and all 22 wrong readings would have been played as read.
 

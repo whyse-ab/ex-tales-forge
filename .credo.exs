@@ -94,43 +94,40 @@
            [
              files: %{
                included: [
-                 "lib/ex_tales_forge/llm.ex",
+                 "lib/ex_tales_forge/ai/llm.ex",
                  "lib/ex_tales_forge/coerce.ex",
-                 "lib/ex_tales_forge/collab/links.ex",
-                 "lib/ex_tales_forge/collab/files.ex",
-                 "lib/ex_tales_forge_web/controllers/doc_files_controller.ex",
                  "lib/mix/tasks/docs.check_links.ex",
-                 "lib/ex_tales_forge/game/turn_processor.ex",
-                 "lib/ex_tales_forge/game/context.ex",
-                 "lib/ex_tales_forge/game/intent.ex",
-                 "lib/ex_tales_forge/game/movement.ex",
-                 "lib/ex_tales_forge/game/prompts.ex",
-                 "lib/ex_tales_forge/game/npc_reactions.ex",
-                 "lib/ex_tales_forge/game/gestures.ex",
-                 "lib/ex_tales_forge/game/gestures/",
-                 "lib/ex_tales_forge/game/mechanics.ex",
-                 "lib/ex_tales_forge/game/progression.ex",
-                 "lib/ex_tales_forge/game/progression/",
-                 "lib/ex_tales_forge/game/train.ex",
-                 "lib/ex_tales_forge/game/premise_check.ex",
+                 "lib/ex_tales_forge/turn/processor.ex",
+                 "lib/ex_tales_forge/turn/context.ex",
+                 "lib/ex_tales_forge/turn/intent/intent.ex",
+                 "lib/ex_tales_forge/turn/rules/movement.ex",
+                 "lib/ex_tales_forge/ai/prompt.ex",
+                 "lib/ex_tales_forge/ai/prompt/assemble.ex",
+                 "lib/ex_tales_forge/turn/checks/narration.ex",
+                 "lib/ex_tales_forge/turn/rules/mechanics.ex",
+                 "lib/ex_tales_forge/turn/rules/growth.ex",
+                 "lib/ex_tales_forge/turn/checks/premise_check.ex",
                  "lib/ex_tales_forge/world.ex",
                  "lib/ex_tales_forge/world/",
-                 "lib/ex_tales_forge/game/features.ex",
                  "lib/ex_tales_forge_web/time_ago.ex",
                  "lib/ex_tales_forge/app_role.ex",
                  "lib/ex_tales_forge_web/plugs/home_app.ex",
-                 "lib/ex_tales_forge/deploy_lanes.ex",
-                 "lib/ex_tales_forge/deploy_lanes/",
+                 "lib/ex_tales_forge/ops/deploy/",
+                 "lib/ex_tales_forge/ops/maintenance/",
                  "lib/mix/tasks/deploy.check_boundaries.ex",
                  "lib/ex_tales_forge_web/controllers/costs_peer_controller.ex",
-                 "lib/ex_tales_forge/code_heat.ex",
-                 "lib/ex_tales_forge/code_heat/",
                  "lib/mix/tasks/code_heat.overhead.ex",
-                 "lib/ex_tales_forge/dep_warnings.ex",
-                 "lib/ex_tales_forge/npc.ex",
-                 "lib/ex_tales_forge/npc/rows.ex",
-                 "lib/ex_tales_forge/npc/memories.ex",
-                 "lib/ex_tales_forge/admin.ex"
+                 "lib/ex_tales_forge/ops/admin/admin.ex",
+                 "lib/ex_tales_forge/ops.ex",
+                 "lib/ex_tales_forge/ops/playtest/playtest.ex",
+                 "lib/ex_tales_forge/turn.ex"
+               ],
+               # Moved into world/ by issue 871 without specs yet (not backfilled
+               # before the move): Fronts, Canon.Decision and the Position encoder.
+               excluded: [
+                 "lib/ex_tales_forge/world/fronts.ex",
+                 "lib/ex_tales_forge/world/canon/ruling.ex",
+                 "lib/ex_tales_forge/world/locations/positions.ex"
                ]
              }
            ]}

@@ -10,7 +10,7 @@ defmodule TalesForgeWeb.AdminLive.HomeAppTest do
 
   alias TalesForge.AdminPaths
   alias TalesForge.Config
-  alias TalesForge.Playtest.{Runner, Series}
+  alias TalesForge.Ops.Playtest.{Runner, Series}
 
   @workflow "https://whyse-workflow.fly.dev"
   @playtest "https://tales-forge-playtest.fly.dev"

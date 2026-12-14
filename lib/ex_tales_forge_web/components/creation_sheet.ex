@@ -8,20 +8,20 @@ defmodule TalesForgeWeb.CreationSheet do
   (`TalesForgeWeb.CreationSheetStats`). Before the people, class and origin
   are set there is no baseline, and each shows "—".
 
-  The player can tweak both (`TalesForge.CharacterCreation.Adjustments`): −
+  The player can tweak both (`TalesForge.Characters.Creation.Adjustments`): −
   and + (or the keys, or a drag) move a marker one step toward a pole, and a
   marker at an end cannot go further. A short hint under the first scale
   says so; it is the same text every time. All of it is disabled while the
   tale is beginning (`thinking`). The parent handles `ocean_nudge`.
 
-  `sheet` is the derived character (`TalesForge.CharacterCreation.LiveSheet`)
+  `sheet` is the derived character (`TalesForge.Characters.Creation.LiveSheet`)
   or `nil`.
   """
   use TalesForgeWeb, :html
 
   import TalesForgeWeb.CreationSlider, only: [slider: 1]
 
-  alias TalesForge.CharacterCreation.Derive.Leaned
+  alias TalesForge.Characters.Creation.Derive.Leaned
 
   # Under the first scale, the same text whatever the player has done.
   @hint "Drag the marker, or tap − and +."

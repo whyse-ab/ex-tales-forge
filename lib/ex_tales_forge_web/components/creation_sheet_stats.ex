@@ -5,7 +5,7 @@ defmodule TalesForgeWeb.CreationSheetStats do
   "—" before the people, class and origin are set. The slider shows the final
   number (the base plus the people's bonus). Each − lowers the stat's point-buy
   base and frees a point; each + raises it and spends one of the points left
-  (`TalesForge.CharacterCreation.Adjustments`). A + is blocked at no points
+  (`TalesForge.Characters.Creation.Adjustments`). A + is blocked at no points
   left or at the top of the range, a − at the bottom; the blocked one says so.
   What each shows is worked out in `TalesForgeWeb.CreationSheetRows`.
 
@@ -28,7 +28,7 @@ defmodule TalesForgeWeb.CreationSheetStats do
   attr :budget, :map,
     default: nil,
     doc:
-      "`TalesForge.CharacterCreation.Derive.budget/2`: the points left and what each step may do"
+      "`TalesForge.Characters.Creation.Derive.budget/2`: the points left and what each step may do"
 
   def stats(assigns) do
     ctx = Map.take(assigns, [:sheet, :budget, :range])

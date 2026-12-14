@@ -13,7 +13,7 @@ defmodule TalesForgeWeb.CreationLive.Talk do
   import Phoenix.LiveView, only: [connected?: 1]
 
   alias Phoenix.LiveView.Socket
-  alias TalesForge.CharacterCreation.{Conversation, Draft, Turn}
+  alias TalesForge.Characters.Creation.{Conversation, Draft, Turn}
   alias TalesForgeWeb.CreationLive.{FillOnBegin, Flow, Keep, Queue, Struck, Unsaved}
 
   @doc "The events of the line box and Begin: `line`, `say` and `begin`."

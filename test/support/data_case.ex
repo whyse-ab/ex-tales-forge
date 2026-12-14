@@ -62,17 +62,17 @@ defmodule TalesForge.DataCase do
 
   @doc """
   Saves a session changeset with its characters, the way the turn does
-  (`TalesForge.GameCharacter.Store.save_session/1`), so a test can set up
+  (`TalesForge.Characters.Store.save_session/1`), so a test can set up
   `world_state["character"]`: the column is stored without it.
   """
   def save_session!(%Ecto.Changeset{} = changeset) do
-    {:ok, session} = TalesForge.GameCharacter.Store.save_session(changeset)
+    {:ok, session} = TalesForge.Characters.Store.save_session(changeset)
     session
   end
 
   @doc """
   Writes `value` under `key` straight into the session's `world_state`
-  column, past `TalesForge.Schemas.WorldState`: a session stored before
+  column, past `TalesForge.Turn.Schemas.WorldState`: a session stored before
   step 10b-2, or a corrupt one.
   """
   def put_stored_world!(session_id, key, value) do
@@ -84,7 +84,7 @@ defmodule TalesForge.DataCase do
     :ok
   end
 
-  # The test's TalesForge.World.Instance processes, before the sandbox owner
+  # The test's TalesForge.Turn.Instance processes, before the sandbox owner
   # goes (they read the database when they start and after each turn).
   defp stop_world_instances do
     TalesForge.World.Registry

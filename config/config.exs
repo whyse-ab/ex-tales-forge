@@ -12,7 +12,7 @@ config :ex_tales_forge,
   ecto_repos: [TalesForge.Repo],
   generators: [timestamp_type: :utc_datetime]
 
-# Skill split (TalesForge.Game.SkillSplit, SKILL_SPLIT=on). This is the one
+# Skill split (TalesForge.Turn.Rules.SkillSplit, SKILL_SPLIT=on). This is the one
 # place for the thresholds. The numbers use the d100 scale. Keep the flag off
 # until the D100 switch is in.
 config :ex_tales_forge, :skill_split,
@@ -20,8 +20,8 @@ config :ex_tales_forge, :skill_split,
   triple: 150,
   min_uneven_part: 25
 
-# The code heat map (TalesForge.CodeHeat) always runs; config/test.exs turns it off.
-config :ex_tales_forge, TalesForge.CodeHeat, enabled: true
+# The code heat map (TalesForge.Ops.Maintenance.CodeHeat) always runs; config/test.exs turns it off.
+config :ex_tales_forge, TalesForge.Ops.Maintenance.CodeHeat, enabled: true
 
 config :ex_tales_forge, Oban,
   repo: TalesForge.Repo,
@@ -78,7 +78,7 @@ config :ex_tales_forge, :llm_prices, %{
   }
 }
 
-# Skill growth (TalesForge.Game.Progression; decisions 2026-10-09 and the
+# Skill growth (TalesForge.Turn.Rules.Progression; decisions 2026-10-09 and the
 # d100 switch in docs/decisions.md):
 #   attempt_floor        an improvement roll needs d100 >= this and >= the level
 #   lp_per_roll_divisor  one roll costs ceil(level / divisor) banked LP (min 1)
@@ -86,7 +86,7 @@ config :ex_tales_forge, :llm_prices, %{
 #   long_rest_hours      a wait this long (or sleep) resolves the banked LP
 #   gain_die, gain_flat  a success adds 1d<gain_die> + gain_flat points
 #   skill_cap            no skill grows past this
-config :ex_tales_forge, TalesForge.Game.Progression,
+config :ex_tales_forge, TalesForge.Turn.Rules.Progression,
   attempt_floor: 51,
   lp_per_roll_divisor: 15,
   reflection_level: 50,
@@ -97,7 +97,7 @@ config :ex_tales_forge, TalesForge.Game.Progression,
 
 # The adventures the picker offers for a new tale. Other packs stay in code and
 # data, and sessions already in them keep playing. Add an id here to offer it.
-config :ex_tales_forge, TalesForge.Game.Adventures, offered: ["tin_valley"]
+config :ex_tales_forge, TalesForge.World.Adventures, offered: ["tin_valley"]
 
 # Each thing lives in one place (TalesForge.AppRole): playtest runs only on
 # playtest; each app redirects and links to the other. The role comes from

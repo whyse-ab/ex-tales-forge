@@ -5,10 +5,10 @@ defmodule TalesForgeWeb.CreationLiveTest do
   import ExUnit.CaptureLog
   import Phoenix.LiveViewTest
 
-  alias TalesForge.CharacterCreation, as: CC
-  alias TalesForge.CharacterCreation.Conversation
-  alias TalesForge.CharacterDrafts
-  alias TalesForge.CharacterDrafts.StoredDraft
+  alias TalesForge.Characters.Creation, as: CC
+  alias TalesForge.Characters.Creation.Conversation
+  alias TalesForge.Characters.Drafts
+  alias TalesForge.Characters.Drafts.StoredDraft
   alias TalesForge.CreationGmStub
   alias TalesForge.Repo
   alias TalesForgeWeb.CreationLive
@@ -121,7 +121,7 @@ defmodule TalesForgeWeb.CreationLiveTest do
 
       assert_received {:creation_gm_request, %{draft_id: draft_id}}
       assert {:ok, _} = Ecto.UUID.cast(draft_id)
-      assert {^draft_id, _draft} = CharacterDrafts.latest("tf-tester", "tin_valley")
+      assert {^draft_id, _draft} = Drafts.latest("tf-tester", "tin_valley")
       assert_patch(view, "#{@path}/#{draft_id}")
     end
 
@@ -158,12 +158,12 @@ defmodule TalesForgeWeb.CreationLiveTest do
     test "is saved with the first line, before the GM answers", %{conn: conn} do
       CreationGmStub.install([CreationGmStub.say()])
       view = talk(conn)
-      refute CharacterDrafts.latest("tf-tester", "tin_valley")
+      refute Drafts.latest("tf-tester", "tin_valley")
 
       view |> form("#creation-form", %{"line" => "Hello there"}) |> render_submit()
 
       assert {_id, %{conversation: %Conversation{turns: turns}}} =
-               CharacterDrafts.latest("tf-tester", "tin_valley")
+               Drafts.latest("tf-tester", "tin_valley")
 
       assert {:player, "Hello there"} in turns
       render_async(view)
@@ -184,14 +184,14 @@ defmodule TalesForgeWeb.CreationLiveTest do
       view = talk(conn)
       say(view, "Hello there")
 
-      assert {id, _draft} = CharacterDrafts.latest("tf-tester", "tin_valley")
+      assert {id, _draft} = Drafts.latest("tf-tester", "tin_valley")
       assert_patch(view, "#{@path}/#{id}")
 
       say(view, "The west road.")
       assert [%StoredDraft{id: ^id}] = Repo.all(StoredDraft)
 
       assert {^id, %{conversation: %Conversation{player_turns: 2}}} =
-               CharacterDrafts.latest("tf-tester", "tin_valley")
+               Drafts.latest("tf-tester", "tin_valley")
     end
 
     test "a reload on the id URL resumes the talk without the prologue", %{conn: conn} do
@@ -239,7 +239,7 @@ defmodule TalesForgeWeb.CreationLiveTest do
       render_click(element(view, "#creation-prologue button"))
       say(view, "Another hero")
 
-      assert {new_id, _} = CharacterDrafts.latest("tf-tester", "tin_valley")
+      assert {new_id, _} = Drafts.latest("tf-tester", "tin_valley")
       assert new_id != ctx.old_id
       assert_received {:creation_gm_request, %{draft_id: ^new_id}}
       assert Repo.aggregate(StoredDraft, :count) == 2
@@ -247,7 +247,7 @@ defmodule TalesForgeWeb.CreationLiveTest do
       refute has_element?(view, "#creation-continue")
 
       assert {:ok, %{conversation: %{player_turns: 1}}} =
-               CharacterDrafts.fetch("tf-tester", ctx.old_id, "tin_valley")
+               Drafts.fetch("tf-tester", ctx.old_id, "tin_valley")
     end
 
     test "the link resumes the old conversation", ctx do
@@ -265,7 +265,7 @@ defmodule TalesForgeWeb.CreationLiveTest do
 
   describe "the id URL" do
     test "another player's draft is a 404, and so is a missing or malformed id", %{conn: conn} do
-      {:ok, id} = CharacterDrafts.create("someone-else", CC.new("tin_valley"))
+      {:ok, id} = Drafts.create("someone-else", CC.new("tin_valley"))
 
       for path <- [
             "#{@path}/#{id}",
@@ -275,16 +275,16 @@ defmodule TalesForgeWeb.CreationLiveTest do
         assert_error_sent 404, fn -> get(conn, path) end
       end
 
-      assert {:ok, _} = CharacterDrafts.fetch("someone-else", id, "tin_valley")
+      assert {:ok, _} = Drafts.fetch("someone-else", id, "tin_valley")
     end
 
     test "a draft of another adventure is a 404", %{conn: conn} do
-      {:ok, id} = CharacterDrafts.create("tf-tester", CC.new("crossroads_ledger"))
+      {:ok, id} = Drafts.create("tf-tester", CC.new("crossroads_ledger"))
       assert_error_sent 404, fn -> get(conn, "#{@path}/#{id}") end
     end
 
     test "a draft of the player's own loads", %{conn: conn} do
-      {:ok, id} = CharacterDrafts.create("tf-tester", CC.new("tin_valley"))
+      {:ok, id} = Drafts.create("tf-tester", CC.new("tin_valley"))
       assert {:ok, _view, _html} = live(conn, "#{@path}/#{id}")
     end
   end

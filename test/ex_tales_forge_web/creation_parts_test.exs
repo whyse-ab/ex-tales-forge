@@ -10,14 +10,14 @@ defmodule TalesForgeWeb.CreationPartsTest do
 
   import Phoenix.LiveViewTest
 
-  alias TalesForge.CharacterCreation, as: CC
-  alias TalesForge.CharacterCreation.Conversation.LLMAdapter
-  alias TalesForge.CharacterCreation.{Parts, Turn}
-  alias TalesForge.CharacterCreation.Parts.Part
-  alias TalesForge.CharacterDrafts
+  alias TalesForge.Characters.Creation, as: CC
+  alias TalesForge.Characters.Creation.Conversation.LLMAdapter
+  alias TalesForge.Characters.Creation.{Parts, Turn}
+  alias TalesForge.Characters.Creation.Parts.Part
+  alias TalesForge.Characters.Drafts
+  alias TalesForge.Characters.Schemas.GameCharacter
   alias TalesForge.CreationGmStub
   alias TalesForge.Repo
-  alias TalesForge.Schemas.GameCharacter
 
   setup %{conn: conn}, do: {:ok, conn: log_in_admin(conn)}
 
@@ -74,7 +74,7 @@ defmodule TalesForgeWeb.CreationPartsTest do
     assert has_element?(view, ~s(#part-origin [aria-checked="true"]), "Miner")
     assert stat(view, "STR") =~ ~r/^\d+$/
 
-    {_id, draft} = CharacterDrafts.latest("tf-tester", "tin_valley")
+    {_id, draft} = Drafts.latest("tf-tester", "tin_valley")
 
     assert draft.parts["origin"] == %Part{
              value: "miner",
@@ -124,7 +124,7 @@ defmodule TalesForgeWeb.CreationPartsTest do
       intent: [base_url: "https://api.typesafe.ai", api_key: "test-key", model: "jev-1.13.0"]
     )
 
-    canon = TalesForge.Game.WorldCanon.load("tin_valley")
+    canon = TalesForge.World.Adventures.Canon.load("tin_valley")
     laborer = :"c#{Enum.find_index(canon.origins, &(&1.id == "laborer"))}"
     Req.Test.stub(Jev.HTTP, &Jev.Test.respond(&1, origin: laborer, confidence: %{origin: 0.9}))
     CreationGmStub.install([CreationGmStub.say("And his name?")])
@@ -141,7 +141,7 @@ defmodule TalesForgeWeb.CreationPartsTest do
     assert note =~ "people dwarf"
 
     refute has_element?(view, ~s(#part-origin [aria-checked="true"]), "Laborer")
-    {_id, draft} = CharacterDrafts.latest("tf-tester", "tin_valley")
+    {_id, draft} = Drafts.latest("tf-tester", "tin_valley")
     refute match?(%Part{value: "laborer"}, draft.parts["origin"])
   end
 
@@ -162,7 +162,7 @@ defmodule TalesForgeWeb.CreationPartsTest do
     assert_received {:creation_gm_request, _request}
     assert has_element?(view, ~s([data-turn="gm"]), "Which past, then?")
     refute has_element?(view, "#creation-thinking")
-    {_id, draft} = CharacterDrafts.latest("tf-tester", "tin_valley")
+    {_id, draft} = Drafts.latest("tf-tester", "tin_valley")
     assert Parts.value(draft.parts, "people") == "dwarf"
     assert Parts.value(draft.parts, "origin") == nil
   end
@@ -200,7 +200,7 @@ defmodule TalesForgeWeb.CreationPartsTest do
     refute note =~ "origin soldier"
     assert note =~ ~s{paragraph "Torv held a pike for the valley lord."}
 
-    {_id, draft} = CharacterDrafts.latest("tf-tester", "tin_valley")
+    {_id, draft} = Drafts.latest("tf-tester", "tin_valley")
     assert %Part{value: "miner", set_by: :player} = draft.parts["origin"]
 
     assert %Part{value: "Torv held a pike for the valley lord.", set_by: :gm} =

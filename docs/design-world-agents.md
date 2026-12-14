@@ -182,7 +182,7 @@ A **Faction** is a world agent like a Person, but it stands for a group: the Min
 
 ### What the player perceives
 
-The GM narrates only what a character perceives. This follows the existing perception rules (`Game.Perception`): only `player_aware` events and public facts reach the GM, and hidden events are scrubbed.
+The GM narrates only what a character perceives. This follows the existing perception rules (`World.Perception`): only `player_aware` events and public facts reach the GM, and hidden events are scrubbed.
 
 A world event becomes perceivable through:
 - **Direct encounter:** the character is at the location when it happens, or arrives while its traces are fresh (the thugs are at the inn).

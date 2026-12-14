@@ -1,8 +1,8 @@
 defmodule TalesForgeWeb.CreationLive.QueueTest do
   use ExUnit.Case, async: true
 
-  alias TalesForge.CharacterCreation.{Adjustments, Conversation, Draft}
-  alias TalesForge.CharacterCreation.Parts.Part
+  alias TalesForge.Characters.Creation.{Adjustments, Conversation, Draft}
+  alias TalesForge.Characters.Creation.Parts.Part
   alias TalesForgeWeb.CreationLive.Queue
 
   @identity [:adventure_id, :seed_key]

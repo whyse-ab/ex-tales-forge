@@ -3,8 +3,8 @@ defmodule TalesForge.PlayersTest do
 
   import Ecto.Query
 
-  alias TalesForge.AICalls
-  alias TalesForge.GameSessions
+  alias TalesForge.AI.Calls
+  alias TalesForge.Turn.Sessions
   alias TalesForge.Players
   alias TalesForge.Players.{AdmitRule, Player, Profile}
   alias TalesForge.Schemas.AICall
@@ -102,16 +102,18 @@ defmodule TalesForge.PlayersTest do
   end
 
   describe "delete/1" do
-    alias TalesForge.CharacterDrafts
-    alias TalesForge.CharacterDrafts.StoredDraft
-    alias TalesForge.Schemas.{GameCharacter, GameSession, Turn}
+    alias TalesForge.Characters.Drafts
+    alias TalesForge.Characters.Drafts.StoredDraft
+    alias TalesForge.Characters.Schemas.GameCharacter
+    alias TalesForge.Turn.Schemas.GameSession
+    alias TalesForge.Turn.Schemas.Turn
 
     # A player with a session (turn, character, AI call, queued job) and a draft.
     defp populate!(x_id) do
       {:ok, player} = Players.sign_in(profile(x_id, username: "u#{x_id}"))
 
       {:ok, session} =
-        GameSessions.create_session(%{adventure_id: "tin_valley", owner: player.id})
+        Sessions.create_session(%{adventure_id: "tin_valley", owner: player.id})
 
       Repo.insert!(%Turn{
         game_session_id: session.id,
@@ -122,7 +124,7 @@ defmodule TalesForge.PlayersTest do
       spend!(session.id, 5)
 
       {:ok, draft_id} =
-        CharacterDrafts.create(player.id, TalesForge.CharacterCreation.new("tin_valley"))
+        Drafts.create(player.id, TalesForge.Characters.Creation.new("tin_valley"))
 
       Repo.insert!(%AICall{
         draft_id: draft_id,
@@ -209,15 +211,15 @@ defmodule TalesForge.PlayersTest do
 
     test "$1 stops one session, and $10 a day stops every session" do
       {:ok, player} = Players.sign_in(profile("480345779"))
-      {:ok, one} = GameSessions.create_session(%{adventure_id: "tin_valley", owner: player.id})
-      {:ok, two} = GameSessions.create_session(%{adventure_id: "tin_valley", owner: player.id})
+      {:ok, one} = Sessions.create_session(%{adventure_id: "tin_valley", owner: player.id})
+      {:ok, two} = Sessions.create_session(%{adventure_id: "tin_valley", owner: player.id})
 
       spend!(one.id, 1_000_000)
-      assert AICalls.check_spend_caps(one.id) == {:error, {:session, 1_000_000, 1_000_000}}
-      assert AICalls.check_spend_caps(two.id) == :ok
+      assert Calls.check_spend_caps(one.id) == {:error, {:session, 1_000_000, 1_000_000}}
+      assert Calls.check_spend_caps(two.id) == :ok
 
       spend!(nil, 9_000_000)
-      assert AICalls.check_spend_caps(two.id) == {:error, {:day, 10_000_000, 10_000_000}}
+      assert Calls.check_spend_caps(two.id) == {:error, {:day, 10_000_000, 10_000_000}}
     end
   end
 end

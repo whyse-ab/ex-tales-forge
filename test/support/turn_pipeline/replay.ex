@@ -4,7 +4,7 @@ defmodule TalesForge.TurnPipeline.Replay do
   (`test/fixtures/turn_pipeline/README.md`, "Harness spec").
 
   `run/1` builds a session from the fixture context, plays each turn through
-  `TalesForge.Game.TurnProcessor` with the mock GM, and compares the outcome
+  `TalesForge.Turn.Processor` with the mock GM, and compares the outcome
   record, the books and the GM prompt with `expect`. Call it from a test
   process that owns a database sandbox.
 
@@ -14,7 +14,7 @@ defmodule TalesForge.TurnPipeline.Replay do
       `expect.intent.actions` (a stub that returns `expect.intent`, spec
       item 3). The `intent` keys are therefore not checked.
     * Dice are not scripted yet. A fixture with `dice` fails.
-    * The post-check runs only when `TalesForge.Game.ProseCheck` exists
+    * The post-check runs only when `TalesForge.Turn.Checks.ProseCheck` exists
       (turn pipeline PR 3). Before that, `post_check` and `mismatch_kinds`
       are not checked.
     * `TURN_OUTCOME_IN_PROMPT` is always on, because the harness reads the
@@ -33,14 +33,16 @@ defmodule TalesForge.TurnPipeline.Replay do
   import ExUnit.Assertions, only: [assert_received: 1]
   import TalesForge.PlaytestHelpers, only: [stub_llm: 1]
 
-  alias TalesForge.Game.Inventory
-  alias TalesForge.Game.OutcomeRecord
-  alias TalesForge.Game.TurnProcessor
-  alias TalesForge.Game.WorldClock
-  alias TalesForge.GameCharacter.Roster
-  alias TalesForge.GameSessions
+  alias TalesForge.Characters.Roster
+  alias TalesForge.Turn.OutcomeRecord
+  alias TalesForge.Turn.Processor
+  alias TalesForge.Turn.Sessions
   alias TalesForge.Repo
-  alias TalesForge.Schemas.{GameSession, SessionEvent, Turn}
+  alias TalesForge.Turn.Schemas.GameSession
+  alias TalesForge.Turn.Schemas.SessionEvent
+  alias TalesForge.Turn.Schemas.Turn
+  alias TalesForge.Turn.Trade.Inventory
+  alias TalesForge.World.Clock
 
   import Ecto.Query
 
@@ -70,7 +72,7 @@ defmodule TalesForge.TurnPipeline.Replay do
   @supported ~w(intent premise outcome post_check mismatch_kinds fixture_fails gm_prompt
                 coins_after npc stage_order history inventory_lacks)
 
-  @prose_check TalesForge.Game.ProseCheck
+  @prose_check TalesForge.Turn.Checks.ProseCheck
 
   @doc "Plays the fixture. Returns `:ok` or `{:error, failures}`."
   @spec run(map()) :: :ok | {:error, [String.t()]}
@@ -113,8 +115,8 @@ defmodule TalesForge.TurnPipeline.Replay do
 
   defp session(context) do
     adventure = Map.fetch!(@worlds, context["world"])
-    {:ok, session} = GameSessions.create_session(%{name: "Replay", adventure_id: adventure})
-    session = GameSessions.get_session!(session.id)
+    {:ok, session} = Sessions.create_session(%{name: "Replay", adventure_id: adventure})
+    session = Sessions.get_session!(session.id)
     location = context["location_id"]
 
     character =
@@ -124,14 +126,14 @@ defmodule TalesForge.TurnPipeline.Replay do
       |> Map.put("location_id", location)
       |> put_skills(context["skills"])
 
-    tick = div(context["clock_minute"] || 0, WorldClock.minutes_per_tick())
+    tick = div(context["clock_minute"] || 0, Clock.minutes_per_tick())
 
     world =
       session.world_state
       |> Map.put("character", character)
       |> Map.put("location_id", location)
       |> Map.put("world_tick", tick)
-      |> Map.put("world_clock", WorldClock.format(tick))
+      |> Map.put("world_clock", Clock.format(tick))
 
     session =
       session
@@ -162,13 +164,13 @@ defmodule TalesForge.TurnPipeline.Replay do
       [] ->
         prose = turn["gm_mock_prose"] || @default_prose
         stub_gm(prose)
-        before = GameSessions.get_session!(session_id).world_state
+        before = Sessions.get_session!(session_id).world_state
         events_before = events(session_id)
         action = player_action(turn["text"], expect, context)
-        {:ok, _payload} = TurnProcessor.run(session_id, {turn["text"], action})
+        {:ok, _payload} = Processor.run(session_id, {turn["text"], action})
         assert_received {:replay_gm_prompt, prompt}
         npc_inputs = npc_inputs([])
-        after_turn = GameSessions.get_session!(session_id).world_state
+        after_turn = Sessions.get_session!(session_id).world_state
         new_events = events(session_id) -- events_before
 
         check(expect, %{
@@ -458,7 +460,10 @@ defmodule TalesForge.TurnPipeline.Replay do
     npcs = [%{id: npc_id, names: Enum.uniq([name, name |> String.split() |> hd()])}]
 
     lines =
-      for({^npc_id, line} <- TalesForge.Game.DialogueMemory.lines(turn.prose, npcs), do: line) ++
+      for(
+        {^npc_id, line} <- TalesForge.Characters.Memory.Dialogue.lines(turn.prose, npcs),
+        do: line
+      ) ++
         (get_in(turn.after, ["npc_memory", npc_id]) || [])
 
     for word <- words, line <- lines, contains?(line, word), do: "line has #{inspect(word)}"
@@ -524,7 +529,7 @@ defmodule TalesForge.TurnPipeline.Replay do
   defp stage_order_checks(nil), do: []
 
   defp stage_order_checks(stages) do
-    order = TalesForge.AICalls.Steps.purposes()
+    order = TalesForge.AI.Calls.Steps.purposes()
     positions = Enum.map(stages, &Enum.find_index(order, fn p -> p == @stages[&1] end))
 
     if positions == Enum.sort(positions) and nil not in positions,

@@ -6,7 +6,7 @@ defmodule TalesForgeWeb.AdminLive.CostsLiveTest do
   alias TalesForge.Costs
   alias TalesForge.Costs.Peer
   alias TalesForge.Costs.PlaytestRuns
-  alias TalesForge.GameSessions
+  alias TalesForge.Turn.Sessions
   alias TalesForge.Repo
   alias TalesForge.Schemas.AICall
   alias TalesForge.Schemas.PlaytestRun
@@ -172,7 +172,7 @@ defmodule TalesForgeWeb.AdminLive.CostsLiveTest do
       configure_peer()
       Req.Test.stub(Peer, fn _conn -> flunk("playtest's page must not fetch production") end)
 
-      {:ok, session} = GameSessions.create_session(%{name: "Persona run"})
+      {:ok, session} = Sessions.create_session(%{name: "Persona run"})
 
       Repo.insert!(%PlaytestRun{
         game_session_id: session.id,
@@ -220,7 +220,7 @@ defmodule TalesForgeWeb.AdminLive.CostsLiveTest do
   test "calls by type: breakdown with persona apart, cache, idle gap and recent sessions",
        %{conn: conn} do
     {:ok, session} =
-      TalesForge.GameSessions.create_session(%{name: "Metrics", adventure_id: "tin_valley"})
+      TalesForge.Turn.Sessions.create_session(%{name: "Metrics", adventure_id: "tin_valley"})
 
     now = DateTime.utc_now()
 

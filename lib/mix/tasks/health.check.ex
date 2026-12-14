@@ -43,8 +43,9 @@ defmodule Mix.Tasks.Health.Check do
       (and more than 3) above its base score (`Mix.Tasks.Health.Check.Files`). New files are
       left out of that net and only keep to the limits above.
 
-  "The baseline" below is the base's numbers. A raised Credo limit also
-  fails. CI passes the merge's first parent as the base (the PR's base
+  "The baseline" below is the base's numbers, with the function names of
+  moved modules renamed (`Mix.Tasks.Health.Check.Renames`, a temporary
+  list). A raised Credo limit also fails. CI passes the merge's first parent as the base (the PR's base
   branch, or on a push to main the commit before the merge).
 
       mix health.check                  # against origin/main
@@ -53,7 +54,7 @@ defmodule Mix.Tasks.Health.Check do
   """
   use Mix.Task
 
-  alias Mix.Tasks.Health.Check.{Files, LiveViews, Params, Schemas, Specs}
+  alias Mix.Tasks.Health.Check.{Files, LiveViews, Params, Renames, Schemas, Specs}
 
   # The committed baseline that bases from before the base run still carry.
   @old_baseline "docs/health/baseline.json"
@@ -272,6 +273,8 @@ defmodule Mix.Tasks.Health.Check do
   @doc "Problems in `current` compared with `baseline` (empty when no worse)."
   @spec check(map(), map()) :: [String.t()]
   def check(baseline, current) do
+    baseline = Renames.apply(baseline)
+
     cycle_errors(baseline, current) ++
       reference_errors(baseline, current) ++
       function_errors(baseline, current) ++

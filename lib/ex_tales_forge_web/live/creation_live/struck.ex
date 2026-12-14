@@ -11,7 +11,7 @@ defmodule TalesForgeWeb.CreationLive.Struck do
   import Phoenix.Component, only: [assign: 3]
 
   alias Phoenix.LiveView.Socket
-  alias TalesForge.CharacterCreation.Parts
+  alias TalesForge.Characters.Creation.Parts
 
   @doc "`socket` with nothing struck."
   @spec clear(Socket.t()) :: Socket.t()

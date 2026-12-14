@@ -6,7 +6,7 @@ defmodule TalesForge.Webkit.ScriptedFill do
   the file named by config `:webkit_fill_fail_file` exists it fails like a
   provider error (status 503), so the check can show the defaults and the note.
   """
-  @behaviour TalesForge.CharacterCreation.Fill.Adapter
+  @behaviour TalesForge.Characters.Creation.Fill.Adapter
 
   @impl true
   def fill(_request, _opts) do

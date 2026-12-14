@@ -41,7 +41,7 @@ grouped into 11 strongly connected groups:
 | 3 | Prompt (5) | 2 | `Context` / `Prompts` → `Prompt.Profile` (assembly lives in the text modules) |
 | 4 | NPC / Inventory / Pack / Defaults (4) | 1 | `Inventory` → `NPC.stock_map/2`, `NPC.persist_stock_updates/2` |
 | 5 | Playtest (4) | 2 | `Scorer` and `JevScorer` → `Runner.enabled?/0` |
-| 6 | Canon (3) | 2 | Config key named `TalesForge.Canon` and default `Classifier.Jev` inside `Classifier` (the WF #128 pattern) |
+| 6 | Canon (3) | 2 | Config key named `TalesForge.World.Canon` and default `Classifier.Jev` inside `Classifier` (the WF #128 pattern) |
 | 7–11 | 2-cycles (2 each) | 5 | A child calling a parent helper: AdminAuth.normalize, Online.broadcast_changed/normalize, Costs.app_name, Prompt.separator, WorkflowClient (behaviour and default in one module) |
 
 ## Playbook (the same as WF)

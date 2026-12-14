@@ -6,7 +6,7 @@ defmodule TalesForgeWeb.CreationLive.Change do
   (`TalesForgeWeb.CreationLive.Save`). A change the draft refuses is not made.
   """
   alias Phoenix.LiveView.Socket
-  alias TalesForge.CharacterCreation.Draft
+  alias TalesForge.Characters.Creation.Draft
   alias TalesForgeWeb.CreationLive.Keep
 
   @doc """

@@ -134,8 +134,8 @@ defmodule TalesForge.MixProject do
       groups_for_modules: [
         Game: ~r/^TalesForge\.Game\./,
         "World agents": [TalesForge.World, ~r/^TalesForge\.World\./],
-        "LLM and AI calls": [TalesForge.LLM, ~r/^TalesForge\.AICalls/],
-        Playtest: ~r/^TalesForge\.Playtest/,
+        "LLM and AI calls": [TalesForge.AI.LLM, ~r/^TalesForge\.AI\.Calls/],
+        Playtest: ~r/^TalesForge\.Ops\.Playtest/,
         Web: ~r/^TalesForgeWeb/
       ]
     ]
@@ -183,6 +183,7 @@ defmodule TalesForge.MixProject do
         "format",
         "quality",
         "deploy.check_boundaries",
+        "areas.check",
         "health.check",
         "test --cover --warnings-as-errors",
         "docs --warnings-as-errors",

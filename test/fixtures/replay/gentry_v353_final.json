@@ -25,9 +25,6 @@
       ],
       "location_id": "weary_pilgrim",
       "mood": "cautious",
-      "relationships": {
-        "elara_voss": 0.05
-      },
       "runtime": {
         "concern_wait_ticks": 0,
         "current_concern": {
@@ -63,9 +60,6 @@
       "inventory": [],
       "location_id": "crossroads_square",
       "mood": "anxious",
-      "relationships": {
-        "elara_voss": 0.0
-      },
       "runtime": {
         "current_concern": {
           "blocked_by": null,
@@ -108,7 +102,6 @@
       ],
       "location_id": "weary_pilgrim",
       "mood": null,
-      "relationships": {},
       "runtime": {},
       "slug": "player",
       "vitality": "ok",
@@ -125,9 +118,6 @@
       "inventory": [],
       "location_id": "old_adit",
       "mood": "surly",
-      "relationships": {
-        "elara_voss": 0.0
-      },
       "runtime": {
         "concern_wait_ticks": 3,
         "current_concern": {
@@ -188,9 +178,6 @@
       ],
       "location_id": "inn_yard",
       "mood": "aggrieved",
-      "relationships": {
-        "elara_voss": 0.0
-      },
       "runtime": {
         "current_concern": {
           "blocked_by": null,
@@ -216,9 +203,6 @@
       "inventory": [],
       "location_id": "market_square",
       "mood": "neutral",
-      "relationships": {
-        "elara_voss": 0.05
-      },
       "runtime": {
         "concern_wait_ticks": 1,
         "current_concern": {
@@ -263,9 +247,6 @@
       ],
       "location_id": "herb_cottage",
       "mood": "watchful",
-      "relationships": {
-        "elara_voss": 0.0
-      },
       "runtime": {
         "current_concern": {
           "blocked_by": null,
@@ -325,9 +306,6 @@
       ],
       "location_id": "valley_inn",
       "mood": "cheerful",
-      "relationships": {
-        "elara_voss": 0.2
-      },
       "runtime": {
         "concern_wait_ticks": 0,
         "current_concern": {
@@ -363,9 +341,6 @@
       "inventory": [],
       "location_id": "west_road",
       "mood": "nervous",
-      "relationships": {
-        "elara_voss": 0.0
-      },
       "runtime": {
         "current_concern": {
           "blocked_by": null,
@@ -391,9 +366,6 @@
       "inventory": [],
       "location_id": "mine_workings",
       "mood": "neutral",
-      "relationships": {
-        "elara_voss": 0.0
-      },
       "runtime": {
         "current_concern": {
           "blocked_by": null,
@@ -419,9 +391,6 @@
       "inventory": [],
       "location_id": "old_adit",
       "mood": "confident",
-      "relationships": {
-        "elara_voss": 0.0
-      },
       "runtime": {
         "concern_wait_ticks": 3,
         "current_concern": {
@@ -482,9 +451,6 @@
       ],
       "location_id": "smithy",
       "mood": "uneasy",
-      "relationships": {
-        "elara_voss": 0.05
-      },
       "runtime": {
         "concern_wait_ticks": 1,
         "current_concern": {
@@ -528,9 +494,6 @@
       "inventory": [],
       "location_id": "inn_yard",
       "mood": "restless",
-      "relationships": {
-        "elara_voss": 0.0
-      },
       "runtime": {
         "current_concern": {
           "blocked_by": null,
@@ -571,7 +534,6 @@
       ],
       "location_id": "valley_inn",
       "mood": null,
-      "relationships": {},
       "runtime": {},
       "slug": "player",
       "vitality": "ok",

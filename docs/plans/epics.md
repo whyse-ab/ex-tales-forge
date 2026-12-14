@@ -25,7 +25,7 @@ Order: **Admin, then Gameplay, then UI.** Admin comes first because it is how Fr
 ### 2. Data behind each drill-down target
 | Target | Where it lives | Persisted? | How to fetch |
 |---|---|---|---|
-| Adventure | Pack files in `priv/adventures/<id>/` (adventure.md, world/, npcs/, fronts/, grids/); `game_sessions.world_state["adventure_id"]` | Files in the repo; the session stores only the id | `TalesForge.Game.Pack`, `Locations.Pack` |
+| Adventure | Pack files in `priv/adventures/<id>/` (adventure.md, world/, npcs/, fronts/, grids/); `game_sessions.world_state["adventure_id"]` | Files in the repo; the session stores only the id | `TalesForge.World.Pack`, `Locations.Pack` |
 | Game session | `game_sessions` (`Schemas.GameSession`): name, status, `world_state`, owner | Yes, current state only | `Admin.get_session!` |
 | Turn | `turns` (`Schemas.Turn`): `turn_number`, `player_action` (player text), `narrative` (GM reply), `mechanical_resolution` (roll, outcome, notes), `thought` | Yes | `Admin.list_turns` |
 | Outcome ("what moved") | `session_events` kind `turn.outcome`: actions (type, handler, accepted/rejected, reason), player coins before/after, items gained/lost, clock before/after, location from/to | **Only if `TURN_OUTCOME_RECORD=on` (default off).** Events carry a world tick, no turn number | Query by session and tick |
@@ -35,7 +35,7 @@ Order: **Admin, then Gameplay, then UI.** Admin comes first because it is how Fr
 | Rules fired | Premise findings as `player.false_premise` events; prose check as `turn.prose_mismatch`; step timings in `ai_calls` (`turn.rules`, ...) | Partly: timings always; findings only if stored as events | Events by tick |
 | Places / locations | Pack `world/*.md` and place tree in `world_state["locations"]`; the `locations` table was dropped (2026-10-07) | Session copy in `world_state` | `world_state["locations"]` |
 | Layouts / grids | `priv/adventures/tin_valley/world/grids/<scale>/<id>_z<z>.txt` plus `world/legends/<scale>.json`; positions in `world_state["positions"]` (grid_id, cell, facing) | Files plus current positions | `Locations.Pack.grids/1` |
-| Characters | `characters` (`Schemas.GameCharacter`): sheet, skills, coins, OCEAN (embedded), `maslow_level`, mood, relationships, `runtime` (memories, concern, reaction) | Yes, current state only | `GameCharacter.Rows` |
+| Characters | `characters` (`Characters.Schemas.GameCharacter`): sheet, skills, coins, OCEAN (embedded), `maslow_level`, mood, relationships, `runtime` (memories, concern, reaction) | Yes, current state only | `GameCharacter.Rows` |
 | NPC memories | Two stores: `characters.runtime["memories"]` (newest 20) and `character_memories` rows (tier, about, weight, **belief**, linked `session_event_id`) | Yes | `MemoryLog.recall`, `Memories` |
 | Intentions | `TalesForge.Intention` structs, applied in the turn | **No, not stored** as intentions | Only their effects (mood, memories, concern) |
 | Fronts | `front_instances`: definition and `runtime_state` (clocks) | Yes, current state only | `Fronts.list_all` |

@@ -4,12 +4,10 @@
 #   elixir .github/scripts/deploy_lane.exs --sha <merge sha> --production <sha production runs>
 #   elixir .github/scripts/deploy_lane.exs --files lib/a.ex priv/team/data.json
 #
-# The logic is in TalesForge.DeployLanes and TalesForge.DeployLanes.CLI (lib/),
+# The logic is in TalesForge.Ops.Deploy.Lanes and TalesForge.Ops.Deploy.Lanes.CLI (lib/),
 # where Credo, Dialyzer and the tests cover it; the lists are in
 # .github/deploy-lanes.txt.
 root = Path.expand("../..", __DIR__)
-Code.require_file("lib/ex_tales_forge/deploy_lanes.ex", root)
-Code.require_file("lib/ex_tales_forge/deploy_lanes/shell.ex", root)
-Code.require_file("lib/ex_tales_forge/deploy_lanes/cli.ex", root)
+Code.require_file("lib/ex_tales_forge/ops/deploy/lanes.ex", root)
 File.cd!(root)
-TalesForge.DeployLanes.CLI.main(System.argv())
+TalesForge.Ops.Deploy.Lanes.CLI.main(System.argv())

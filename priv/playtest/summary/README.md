@@ -1,7 +1,7 @@
 # Playtest summary (admin playtest page)
 
 The founder-readable summary on top of `/admin/play/runs` comes from two files here
-(`TalesForge.Playtest.Summary`):
+(`TalesForge.Ops.Playtest.Summary`):
 
 - `summary.md`: plain-language Markdown. Above the `<!-- batches -->` line: what we test
   and how. Below it: the main findings. Link example runs with their full playtest URL,
@@ -13,7 +13,7 @@ The founder-readable summary on top of `/admin/play/runs` comes from two files h
 
 Append an entry to `batches.json` with at least `id`, `title`, `date`, `game` (what the
 game looked like), `changes` (what changed since the batch before) and, for a
-`TalesForge.Playtest.Series` batch, `series` (and `variant` if only one variant counts;
+`TalesForge.Ops.Playtest.Series` batch, `series` (and `variant` if only one variant counts;
 `arm` too for one arm of a comparison whose run notes say `arm=<arm>` after the variant),
 `"status": "running"` and `runs` (planned). Runs, scores, best and worst runs, cost and
 commit then fill in live from the series runs on the server, and the card says

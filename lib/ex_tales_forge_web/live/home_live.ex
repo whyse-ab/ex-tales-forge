@@ -11,8 +11,8 @@ defmodule TalesForgeWeb.HomeLive do
 
   import TalesForgeWeb.HomeComponents
 
-  alias TalesForge.Game.Adventures
   alias TalesForge.Tales
+  alias TalesForge.World.Adventures
 
   @impl true
   def mount(_params, _session, %{assigns: %{viewer: nil}} = socket), do: {:ok, socket}

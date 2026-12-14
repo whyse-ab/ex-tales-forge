@@ -11,12 +11,12 @@ defmodule TalesForgeWeb.CreationLive.Page do
   import Phoenix.Component, only: [assign: 3]
 
   alias Phoenix.LiveView.Socket
-  alias TalesForge.CharacterCreation, as: CC
-  alias TalesForge.CharacterCreation.Conversation
-  alias TalesForge.CharacterDrafts
-  alias TalesForge.Game.Adventures
-  alias TalesForge.Game.Prologue
-  alias TalesForge.Game.WorldCanon
+  alias TalesForge.Characters.Creation, as: CC
+  alias TalesForge.Characters.Creation.Conversation
+  alias TalesForge.Characters.Drafts
+  alias TalesForge.World.Adventures
+  alias TalesForge.World.Adventures.Canon
+  alias TalesForge.World.Adventures.Prologue
   alias TalesForgeWeb.CreationLive.{FillOnBegin, Tweaks, Unsaved}
 
   @doc "The assigns of the page for `adventure`, with the draft of `draft_id` when it is set."
@@ -37,14 +37,14 @@ defmodule TalesForgeWeb.CreationLive.Page do
   end
 
   defp load(owner, adventure, nil) do
-    resume = owner && CharacterDrafts.latest(owner, adventure)
+    resume = owner && Drafts.latest(owner, adventure)
     {:ok, nil, {CC.new(adventure), nil}, resume && elem(resume, 0)}
   end
 
   defp load(nil, _adventure, _draft_id), do: :error
 
   defp load(owner, adventure, draft_id) do
-    with {:ok, draft, at} <- CharacterDrafts.fetch_stamped(owner, draft_id, adventure),
+    with {:ok, draft, at} <- Drafts.fetch_stamped(owner, draft_id, adventure),
          do: {:ok, draft_id, {draft, at}, nil}
   end
 
@@ -61,7 +61,7 @@ defmodule TalesForgeWeb.CreationLive.Page do
     |> assign(:conversation, conversation)
     |> assign(:prologue, with({:ok, page} <- prologue, do: page, else: (:none -> nil)))
     |> assign(:stage, stage(prologue, conversation))
-    |> assign(:canon, WorldCanon.load(id))
+    |> assign(:canon, Canon.load(id))
     |> Unsaved.open(nil, nil)
     |> assign(:thinking, false)
     |> assign(:asked, 0)

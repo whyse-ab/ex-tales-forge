@@ -7,7 +7,7 @@ defmodule TalesForgeWeb.AdminLive.SessionLive.Show do
 
   import TalesForgeWeb.AdminComponents
 
-  alias TalesForge.Admin
+  alias TalesForge.Ops.Admin
   alias TalesForgeWeb.TimeAgo
 
   @impl true

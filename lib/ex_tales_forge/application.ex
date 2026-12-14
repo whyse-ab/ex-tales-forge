@@ -11,28 +11,29 @@ defmodule TalesForge.Application do
       TalesForgeWeb.Telemetry,
       TalesForge.Repo,
       # Before Oban, so they stop after it: a turn job still running in its
-      # shutdown grace period keeps its World.Instance and Task.
+      # shutdown grace period keeps its Turn.Instance and Task. The fact
+      # extract and memory compression tasks use the same Task.Supervisor.
       {Registry, keys: :unique, name: TalesForge.World.Registry},
       {DynamicSupervisor, name: TalesForge.World.Supervisor, strategy: :one_for_one},
-      {Task.Supervisor, name: TalesForge.World.TaskSupervisor},
+      {Task.Supervisor, name: TalesForge.TaskSupervisor},
       {Oban, Application.fetch_env!(:ex_tales_forge, Oban)},
       {DNSCluster, query: Application.get_env(:ex_tales_forge, :dns_cluster_query) || :ignore},
       {Phoenix.PubSub, name: TalesForge.PubSub},
       TalesForge.Presence,
       TalesForge.Online.Peer,
-      {Task.Supervisor, name: TalesForge.Playtest.Supervisor},
-      {Task.Supervisor, name: TalesForge.Playtest.SeriesSupervisor},
-      {Task.Supervisor, name: TalesForge.IntentJev.Supervisor},
+      {Task.Supervisor, name: TalesForge.Ops.Playtest.Supervisor},
+      {Task.Supervisor, name: TalesForge.Ops.Playtest.SeriesSupervisor},
+      {Task.Supervisor, name: TalesForge.AI.Jev.Supervisor},
       TalesForge.AdminAuth.MembershipCache,
       TalesForgeWeb.Endpoint,
-      # Playtest only: the hourly code heat map sample (TalesForge.CodeHeat).
-      TalesForge.CodeHeat.Sampler
+      # Playtest only: the hourly code heat map sample (TalesForge.Ops.Maintenance).
+      TalesForge.Ops.Maintenance
     ]
 
     # See https://elixir.hexdocs.pm/Supervisor.html
     # for other strategies and supported options
     opts = [strategy: :one_for_one, name: TalesForge.Supervisor]
-    TalesForge.IntentJev.Gate.log_setup()
+    TalesForge.AI.Jev.log_setup()
     Supervisor.start_link(children, opts)
   end
 

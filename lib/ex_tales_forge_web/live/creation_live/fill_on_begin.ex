@@ -5,9 +5,9 @@ defmodule TalesForgeWeb.CreationLive.FillOnBegin do
   `TalesForgeWeb.CreationLive.BeginTale` claims the draft.
 
   **The first click fills.** When the tale can begin and a text part is blank
-  (`TalesForge.CharacterCreation.Fill`), the GM is asked once, in a task
+  (`TalesForge.Characters.Creation.Fill`), the GM is asked once, in a task
   (`start_async/3`, name `:fill`, stopped after 10 seconds,
-  `TalesForge.CharacterCreation.Fill.timeout_ms/0`), for the blanks only. The
+  `TalesForge.Characters.Creation.Fill.timeout_ms/0`), for the blanks only. The
   button shows a busy state and ignores clicks until the answer comes. A
   usable answer is written as the GM's parts and saved over the stamp the page
   had when the fill began (`TalesForgeWeb.CreationLive.Save`,
@@ -36,8 +36,8 @@ defmodule TalesForgeWeb.CreationLive.FillOnBegin do
   import Phoenix.LiveView, only: [start_async: 3]
 
   alias Phoenix.LiveView.Socket
-  alias TalesForge.CharacterCreation.Fill
-  alias TalesForge.CharacterCreation.Fill.LLMAdapter
+  alias TalesForge.Characters.Creation.Fill
+  alias TalesForge.Characters.Creation.Fill.LLMAdapter
   alias TalesForgeWeb.CreationLive.BeginTale
   alias TalesForgeWeb.CreationLive.FillOnBegin.Remember
 

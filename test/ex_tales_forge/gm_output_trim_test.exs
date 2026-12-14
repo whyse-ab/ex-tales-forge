@@ -9,14 +9,18 @@ defmodule TalesForge.GMOutputTrimTest do
   (dropped 2026-10-18; playtest QA reads the turn's session events instead).
   """
   use TalesForge.DataCase, async: false
-  alias TalesForge.GameCharacter.Rows
+  alias TalesForge.Characters.Rows
 
-  alias TalesForge.Game.{Context, Intent, Prompts, TurnProcessor}
-  alias TalesForge.Game.Schemas.{GMStructuredResponse, PlayerAction}
-  alias TalesForge.GameSessions
-  alias TalesForge.GMReasoning
-  alias TalesForge.LLM
-  alias TalesForge.Prompt.Assemble
+  alias TalesForge.AI.GMReasoning
+  alias TalesForge.AI.LLM
+  alias TalesForge.AI.Prompt.Assemble
+  alias TalesForge.AI.Prompt.Files
+  alias TalesForge.Turn.Context
+  alias TalesForge.Turn.Intent
+  alias TalesForge.Turn.Processor
+  alias TalesForge.Turn.Sessions
+  alias TalesForge.Turn.Structs.GMStructuredResponse
+  alias TalesForge.Turn.Structs.PlayerAction
 
   @removed_fields ~w(context_summary npc_memory_updates)
 
@@ -53,7 +57,7 @@ defmodule TalesForge.GMOutputTrimTest do
 
   test "the GM prompt asks for no bookkeeping fields" do
     for role <- [:local, :playtest, :production], field <- @removed_fields do
-      refute Prompts.gm_system(role) =~ field
+      refute Files.gm_system(role) =~ field
     end
   end
 
@@ -78,7 +82,7 @@ defmodule TalesForge.GMOutputTrimTest do
   end
 
   test "a GM reply with context_summary and npc_memory_updates changes no state" do
-    {:ok, session} = GameSessions.create_session(%{name: "Trimmed GM"})
+    {:ok, session} = Sessions.create_session(%{name: "Trimmed GM"})
     pack_lines = session.world_state["situation_lines"]
     assert pack_lines != []
     context = Context.build_intent_context(session)
@@ -100,7 +104,7 @@ defmodule TalesForge.GMOutputTrimTest do
       "context_summary" => "- Weary Pilgrim, evening\n- Marta is wary of the door"
     }
 
-    Req.Test.stub(TalesForge.LLM, fn conn ->
+    Req.Test.stub(TalesForge.AI.LLM, fn conn ->
       Req.Test.json(conn, %{
         "choices" => [%{"message" => %{"role" => "assistant", "content" => Jason.encode!(reply)}}],
         "usage" => %{"prompt_tokens" => 100, "completion_tokens" => 40}
@@ -108,9 +112,9 @@ defmodule TalesForge.GMOutputTrimTest do
     end)
 
     assert {:ok, %{turn_count: 1}} =
-             TurnProcessor.run(session.id, {"look around the tavern", player_action})
+             Processor.run(session.id, {"look around the tavern", player_action})
 
-    session = GameSessions.get_session!(session.id)
+    session = Sessions.get_session!(session.id)
 
     assert session.world_state["situation_lines"] == pack_lines
 

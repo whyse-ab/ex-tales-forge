@@ -31,10 +31,10 @@ defmodule TalesForge.JevLive do
   def text(turn), do: Map.fetch!(@turns, turn)["text"]
 
   @doc """
-  The recorded read as `TalesForge.Game.TradeOffersTest`-style stub
+  The recorded read as `TradeOffersTest`-style stub
   options: `:action` (Jev's top action label), `:target` (a candidate id or
   nil), `:confidence` (the raw confidence as action and target confidence,
-  which `TalesForge.Game.JevIntent` turns back into that raw confidence),
+  which `TalesForge.AI.Jev.Reading` turns back into that raw confidence),
   `:probabilities` and, when the turn answered an open offer, `:offer_answer`.
   """
   @spec read(turn()) :: keyword()
@@ -51,7 +51,7 @@ defmodule TalesForge.JevLive do
     |> put_offer(jev["offer_answer"])
   end
 
-  @doc "The recorded read as a `TalesForge.Game.Clarify` reading (top two, probabilities, confidence)."
+  @doc "The recorded read as a `TalesForge.Turn.Intent.Clarify` reading (top two, probabilities, confidence)."
   @spec reading(turn()) :: map()
   def reading(turn) do
     jev = Map.fetch!(@turns, turn)["jev"]

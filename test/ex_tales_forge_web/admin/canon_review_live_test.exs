@@ -3,15 +3,15 @@ defmodule TalesForgeWeb.AdminLive.CanonReviewLiveTest do
 
   import Phoenix.LiveViewTest
 
-  alias TalesForge.Canon
-  alias TalesForge.GameSessions
+  alias TalesForge.Turn.Sessions
   alias TalesForge.World
+  alias TalesForge.World.Canon
 
   setup %{conn: conn} do
     Application.put_env(:ex_tales_forge, :canon_stub_pid, self())
     on_exit(fn -> Application.delete_env(:ex_tales_forge, :canon_stub_pid) end)
 
-    {:ok, session} = GameSessions.create_session(%{name: "Review Me", adventure_id: "tin_valley"})
+    {:ok, session} = Sessions.create_session(%{name: "Review Me", adventure_id: "tin_valley"})
 
     World.store_facts(
       session.id,

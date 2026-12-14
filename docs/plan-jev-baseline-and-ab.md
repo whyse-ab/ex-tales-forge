@@ -33,10 +33,10 @@ Persona-chosen characters ([#60](https://github.com/whyse-ab/ex-tales-forge/pull
 
 ```elixir
 # On tales-forge-playtest, after the merges (one series per measurement):
-TalesForge.Playtest.Series.start("jev-baseline-1",
+TalesForge.Ops.Playtest.Series.start("jev-baseline-1",
   personas: ~w(paul lotta lars hawk ronny), variants: ~w(default), runs: 13, turn_limit: 10)
 # With the A/B arm: variants: ~w(baseline default)
-TalesForge.Playtest.Series.progress("jev-baseline-1")
+TalesForge.Ops.Playtest.Series.progress("jev-baseline-1")
 ```
 
 ## Cost and time

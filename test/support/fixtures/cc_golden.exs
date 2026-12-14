@@ -545,7 +545,7 @@
   drafts: %{
     "default" => %{
       validate: {:error, [name: "type a name"]},
-      draft: %TalesForge.CharacterCreation.Draft{
+      draft: %TalesForge.Characters.Creation.Draft{
         adventure_id: "tin_valley",
         seed_key: "g-default",
         name: "",
@@ -577,7 +577,7 @@
         },
         edited: MapSet.new([]),
         conversation: nil,
-        adjustments: %TalesForge.CharacterCreation.Adjustments.Net{
+        adjustments: %TalesForge.Characters.Creation.Adjustments.Net{
           stats: %{},
           ocean: %{}
         },
@@ -623,7 +623,7 @@
     },
     "dwarf warrior rolled" => %{
       validate: :ok,
-      draft: %TalesForge.CharacterCreation.Draft{
+      draft: %TalesForge.Characters.Creation.Draft{
         adventure_id: "tin_valley",
         seed_key: "g-roll",
         name: "Brokk",
@@ -661,7 +661,7 @@
         },
         edited: MapSet.new([:stats]),
         conversation: nil,
-        adjustments: %TalesForge.CharacterCreation.Adjustments.Net{
+        adjustments: %TalesForge.Characters.Creation.Adjustments.Net{
           stats: %{},
           ocean: %{}
         },
@@ -824,7 +824,7 @@
     },
     "elf ranger hunter" => %{
       validate: {:error, [stats: "75 points at most; 77 spent"]},
-      draft: %TalesForge.CharacterCreation.Draft{
+      draft: %TalesForge.Characters.Creation.Draft{
         adventure_id: "tin_valley",
         seed_key: "g-elf",
         name: "Mira Vale",
@@ -856,7 +856,7 @@
         },
         edited: MapSet.new([:stats, :skills, :occupation]),
         conversation: nil,
-        adjustments: %TalesForge.CharacterCreation.Adjustments.Net{
+        adjustments: %TalesForge.Characters.Creation.Adjustments.Net{
           stats: %{},
           ocean: %{}
         },
@@ -908,7 +908,7 @@
     },
     "half-elf picks" => %{
       validate: :ok,
-      draft: %TalesForge.CharacterCreation.Draft{
+      draft: %TalesForge.Characters.Creation.Draft{
         adventure_id: "tin_valley",
         seed_key: "g-half",
         name: "Ilse",
@@ -938,7 +938,7 @@
         },
         edited: MapSet.new([]),
         conversation: nil,
-        adjustments: %TalesForge.CharacterCreation.Adjustments.Net{
+        adjustments: %TalesForge.Characters.Creation.Adjustments.Net{
           stats: %{},
           ocean: %{}
         },
@@ -1107,7 +1107,7 @@
            skills: "a skill goes up to 35 at most",
            skills: "choose at least 5 skills; 4 so far"
          ]},
-      draft: %TalesForge.CharacterCreation.Draft{
+      draft: %TalesForge.Characters.Creation.Draft{
         adventure_id: "tin_valley",
         seed_key: "g-bad",
         name: "",
@@ -1131,7 +1131,7 @@
         skills: %{"stealth" => 90},
         edited: MapSet.new([]),
         conversation: nil,
-        adjustments: %TalesForge.CharacterCreation.Adjustments.Net{
+        adjustments: %TalesForge.Characters.Creation.Adjustments.Net{
           stats: %{},
           ocean: %{}
         },
@@ -1184,7 +1184,7 @@
     },
     "named human" => %{
       validate: :ok,
-      draft: %TalesForge.CharacterCreation.Draft{
+      draft: %TalesForge.Characters.Creation.Draft{
         adventure_id: "tin_valley",
         seed_key: "g-human",
         name: "Ada Lovelace",
@@ -1216,7 +1216,7 @@
         },
         edited: MapSet.new([]),
         conversation: nil,
-        adjustments: %TalesForge.CharacterCreation.Adjustments.Net{
+        adjustments: %TalesForge.Characters.Creation.Adjustments.Net{
           stats: %{},
           ocean: %{}
         },
@@ -1393,7 +1393,7 @@
     },
     "rolled then edited" => %{
       validate: {:error, [stats: "the stats must be the rolled stats"]},
-      draft: %TalesForge.CharacterCreation.Draft{
+      draft: %TalesForge.Characters.Creation.Draft{
         adventure_id: "tin_valley",
         seed_key: "g-roll",
         name: "Brokk",
@@ -1431,7 +1431,7 @@
         },
         edited: MapSet.new([:stats]),
         conversation: nil,
-        adjustments: %TalesForge.CharacterCreation.Adjustments.Net{
+        adjustments: %TalesForge.Characters.Creation.Adjustments.Net{
           stats: %{},
           ocean: %{}
         },
@@ -1488,7 +1488,7 @@
            skills: "2 signature skills at most (above 25); 4 chosen",
            skills: "a skill goes up to 35 at most"
          ]},
-      draft: %TalesForge.CharacterCreation.Draft{
+      draft: %TalesForge.Characters.Creation.Draft{
         adventure_id: "tin_valley",
         seed_key: "g-caps",
         name: "Cap",
@@ -1517,7 +1517,7 @@
         },
         edited: MapSet.new([]),
         conversation: nil,
-        adjustments: %TalesForge.CharacterCreation.Adjustments.Net{
+        adjustments: %TalesForge.Characters.Creation.Adjustments.Net{
           stats: %{},
           ocean: %{}
         },
@@ -1579,7 +1579,7 @@
     {"elf", []} => {:error, {:race_picks, "choose 1 different stats for the elf bonus"}},
     {"elf", ["INT"]} =>
       {:ok,
-       %TalesForge.CharacterCreation.Draft{
+       %TalesForge.Characters.Creation.Draft{
          adventure_id: "tin_valley",
          seed_key: "g-picks",
          name: "",
@@ -1611,7 +1611,7 @@
          },
          edited: MapSet.new([:race_picks]),
          conversation: nil,
-         adjustments: %TalesForge.CharacterCreation.Adjustments.Net{
+         adjustments: %TalesForge.Characters.Creation.Adjustments.Net{
            stats: %{},
            ocean: %{}
          },
@@ -1629,7 +1629,7 @@
       {:error, {:race_picks, "choose 1 different stats for the elf bonus"}},
     {"elf", ["WIS"]} =>
       {:ok,
-       %TalesForge.CharacterCreation.Draft{
+       %TalesForge.Characters.Creation.Draft{
          adventure_id: "tin_valley",
          seed_key: "g-picks",
          name: "",
@@ -1661,7 +1661,7 @@
          },
          edited: MapSet.new([:race_picks]),
          conversation: nil,
-         adjustments: %TalesForge.CharacterCreation.Adjustments.Net{
+         adjustments: %TalesForge.Characters.Creation.Adjustments.Net{
            stats: %{},
            ocean: %{}
          },
@@ -1685,7 +1685,7 @@
     {"human", ["STR"]} => {:error, {:race_picks, "choose 2 different stats for the human bonus"}},
     {"human", ["STR", "DEX"]} =>
       {:ok,
-       %TalesForge.CharacterCreation.Draft{
+       %TalesForge.Characters.Creation.Draft{
          adventure_id: "tin_valley",
          seed_key: "g-picks",
          name: "",
@@ -1717,7 +1717,7 @@
          },
          edited: MapSet.new([:race_picks]),
          conversation: nil,
-         adjustments: %TalesForge.CharacterCreation.Adjustments.Net{
+         adjustments: %TalesForge.Characters.Creation.Adjustments.Net{
            stats: %{},
            ocean: %{}
          },

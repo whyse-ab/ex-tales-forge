@@ -11,7 +11,7 @@ defmodule TalesForgeWeb.CreationQueueTest do
   import ExUnit.CaptureLog
   import Phoenix.LiveViewTest
 
-  alias TalesForge.CharacterDrafts
+  alias TalesForge.Characters.Drafts
   alias TalesForge.CreationGmStub
 
   setup %{conn: conn}, do: {:ok, conn: log_in_admin(conn)}
@@ -29,7 +29,7 @@ defmodule TalesForgeWeb.CreationQueueTest do
     do: view |> form("#creation-form", %{"line" => text}) |> render_submit()
 
   defp stored(id) do
-    {:ok, draft} = CharacterDrafts.fetch("tf-tester", id, "tin_valley")
+    {:ok, draft} = Drafts.fetch("tf-tester", id, "tin_valley")
     draft
   end
 
@@ -279,7 +279,7 @@ defmodule TalesForgeWeb.CreationQueueTest do
       assert log =~ "creation save stale draft=#{id} redo=true"
       draft = stored(id)
       assert {:player, "From the old page."} in draft.conversation.turns
-      assert TalesForge.CharacterCreation.Parts.value(draft.parts, "name") == "Brin"
+      assert TalesForge.Characters.Creation.Parts.value(draft.parts, "name") == "Brin"
     end
   end
 

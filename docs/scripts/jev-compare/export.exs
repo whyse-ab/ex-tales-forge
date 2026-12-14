@@ -4,7 +4,9 @@
 # Writes /tmp/jev_export.json. No writes to the database, no AI calls.
 import Ecto.Query
 alias TalesForge.Repo
-alias TalesForge.Schemas.{AICall, FrontInstance, GameSession, PlaytestRun, PlaytestScore, Scene, SessionEvent, Turn}
+alias TalesForge.Schemas.{AICall, GameSession, PlaytestRun, PlaytestScore, SessionEvent, Turn}
+alias TalesForge.World.Schemas.FrontInstance
+alias TalesForge.World.Schemas.Scene
 
 runs = Repo.all(from r in PlaytestRun, order_by: r.started_at)
 
@@ -22,7 +24,7 @@ out =
 
     turns = Repo.all(from t in Turn, where: t.game_session_id == ^gs, order_by: t.turn_number)
     calls = Repo.all(from c in AICall, where: c.game_session_id == ^gs, order_by: c.inserted_at)
-    opening = TalesForge.Scenes.opening(gs)
+    opening = TalesForge.World.Scenes.opening(gs)
     # Scenes, world events and fronts (ex-tales-forge #68, #72, #73): where the character went and
     # what the Tinjacks did. gm_reasoning payloads are left out (large, not needed).
     scenes = Repo.all(from s in Scene, where: s.game_session_id == ^gs, order_by: s.inserted_at,
@@ -61,12 +63,12 @@ out =
       events: events,
       fronts: fronts,
       # Per-run character-change numbers (memories added, NPCs changed, NPC attitude toward the
-      # player character), once TalesForge.Playtest.CharacterChanges is deployed (read-only).
+      # player character), once TalesForge.Ops.Playtest.CharacterChanges is deployed (read-only).
       character_changes:
-        if Code.ensure_loaded?(TalesForge.Playtest.CharacterChanges) do
+        if Code.ensure_loaded?(TalesForge.Ops.Playtest.CharacterChanges) do
           gs
-          |> TalesForge.Playtest.CharacterChanges.for_session()
-          |> TalesForge.Playtest.CharacterChanges.run_metrics()
+          |> TalesForge.Ops.Playtest.CharacterChanges.for_session()
+          |> TalesForge.Ops.Playtest.CharacterChanges.run_metrics()
           |> Map.from_struct()
         end
     }

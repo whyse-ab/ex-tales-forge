@@ -7,7 +7,7 @@ defmodule TalesForge.Costs do
     the GM, Jev intent and other game calls, and apart from them the persona bot
     and Jev scoring. Other calls on playtest (manual play) are one separate line.
   - **Production (and local):** all AI spend. Its own calls (`ai_summary/1`,
-    buckets from `TalesForge.AICalls`), plus a Playtest section read live from
+    buckets from `TalesForge.AI.Calls`), plus a Playtest section read live from
     playtest's `GET /internal/costs` by `TalesForge.Costs.Peer` (nothing is
     copied; each thing lives in one place), and one grand total on top
     (`report/3`).
@@ -21,7 +21,7 @@ defmodule TalesForge.Costs do
   configured USD->SEK rate before the monthly share is taken.
   """
 
-  alias TalesForge.AICalls
+  alias TalesForge.AI.Calls
   alias TalesForge.AppRole
 
   alias TalesForge.Costs.PlaytestRuns
@@ -40,14 +40,14 @@ defmodule TalesForge.Costs do
   """
   @spec ai_summary(DateTime.t()) :: map()
   def ai_summary(now \\ DateTime.utc_now()) do
-    day_from = AICalls.day_start(now)
-    month_from = AICalls.month_start(now)
-    date = AICalls.local_date(now)
+    day_from = Calls.day_start(now)
+    month_from = Calls.month_start(now)
+    date = Calls.local_date(now)
 
-    month_buckets = stringify(AICalls.spend_by_bucket(month_from, now))
+    month_buckets = stringify(Calls.spend_by_bucket(month_from, now))
     month_total = bucket_total(month_buckets)
     game_cost = month_buckets["game"]["cost_micro_usd"]
-    sessions = AICalls.game_session_count(month_from, now)
+    sessions = Calls.game_session_count(month_from, now)
 
     %{
       "app" => AppRole.app_name(),
@@ -57,7 +57,7 @@ defmodule TalesForge.Costs do
       "days_in_month" => Date.days_in_month(date),
       "today" => %{
         "since" => DateTime.to_iso8601(day_from),
-        "buckets" => stringify(AICalls.spend_by_bucket(day_from, now))
+        "buckets" => stringify(Calls.spend_by_bucket(day_from, now))
       },
       "month" => %{
         "since" => DateTime.to_iso8601(month_from),
