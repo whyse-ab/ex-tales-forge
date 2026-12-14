@@ -35,3 +35,6 @@ Start at the public module of the area. Other areas call only that module.
 | Web | `lib/ex_tales_forge_web/` | none | LiveViews, components, controllers, router |
 
 Not in an area yet: `costs` (0012 puts it under AI), `product_api/`, `workflow_client/`, `workers/` (belongs to Turn), the rest of `schemas/`, and the loose top-level files (`online`, `tales`, `presence`, `mailer`, and so on).
+
+`mix areas.check` (CI) fails on a new call into another area's internals. Today's exceptions are in `.github/areas-allowlist.txt`.
+To remove an exception, call the public module of the area and delete the line from the list. The list only shrinks.

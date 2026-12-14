@@ -183,6 +183,7 @@ defmodule TalesForge.MixProject do
         "format",
         "quality",
         "deploy.check_boundaries",
+        "areas.check",
         "health.check",
         "test --cover --warnings-as-errors",
         "docs --warnings-as-errors",
