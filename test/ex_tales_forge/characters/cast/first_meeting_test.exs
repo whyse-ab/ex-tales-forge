@@ -1,6 +1,6 @@
 defmodule TalesForge.Characters.Cast.FirstMeetingTest do
   use TalesForge.DataCase, async: false
-  alias TalesForge.Characters.Rows
+  alias TalesForge.Characters.People
 
   alias TalesForge.Characters.Cast.FirstMeeting
   alias TalesForge.Characters.Roster
@@ -59,7 +59,7 @@ defmodule TalesForge.Characters.Cast.FirstMeetingTest do
 
       marks =
         present
-        |> Enum.map(&{Rows.get(session.id, &1), npc_score(session.id, &1)})
+        |> Enum.map(&{People.get(session.id, &1), npc_score(session.id, &1)})
         |> FirstMeeting.mark(@fixture["npc_memory"], @fixture["character"])
 
       for {id, want} <- @fixture["expect"], do: assert(to_string(marks[id]) == want)

@@ -8,7 +8,7 @@ defmodule TalesForge.Characters.ReactionsTest do
 
   import ExUnit.CaptureLog
   import Ecto.Query
-  alias TalesForge.Characters.Rows
+  alias TalesForge.Characters.People
 
   alias TalesForge.AI.Prompt.Assemble
   alias TalesForge.AI.Prompt.Files
@@ -88,7 +88,7 @@ defmodule TalesForge.Characters.ReactionsTest do
   end
 
   test "Brenna has the barkeep OCEAN scores (rework 2026-10-07)", %{session: session} do
-    brenna = Rows.get(session.id, "innkeep")
+    brenna = People.get(session.id, "innkeep")
 
     assert get_in(brenna.personality, ["motivations", "personality_traits"]) == %{
              "openness" => 6,
@@ -102,7 +102,7 @@ defmodule TalesForge.Characters.ReactionsTest do
   test "Jev input is player-visible: OCEAN, mood, last narration, words and outcome", %{
     session: session
   } do
-    brenna = Rows.get(session.id, "innkeep")
+    brenna = People.get(session.id, "innkeep")
     mech = %MechanicalResolution{skill: "persuasion", outcome: "failure"}
 
     scene =

@@ -1,4 +1,4 @@
-defmodule TalesForge.Characters.Levers do
+defmodule TalesForge.Characters.Psyche do
   @moduledoc """
   The behaviour levers every character carries: OCEAN (five traits, 0–10), a
   Maslow level and up to three concerns.
@@ -103,7 +103,7 @@ defmodule TalesForge.Characters.Attrs do
   `TalesForge.Characters.Seed`).
   """
 
-  alias TalesForge.Characters.Levers
+  alias TalesForge.Characters.Psyche
 
   @doc """
   The `inventory` column of `items`. Old sheets can hold items without an
@@ -142,7 +142,7 @@ defmodule TalesForge.Characters.Attrs do
     list
     |> List.wrap()
     |> Enum.filter(&(is_map(&1) and is_binary(&1["text"])))
-    |> Enum.take(Levers.max_concerns())
+    |> Enum.take(Psyche.max_concerns())
     |> Enum.map(&Map.put_new(&1, "since_tick", tick))
   end
 

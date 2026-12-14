@@ -97,7 +97,7 @@ defmodule TalesForge.Characters.Schemas.GameCharacter do
   use Ecto.Schema
   import Ecto.Changeset
 
-  alias TalesForge.Characters.Levers
+  alias TalesForge.Characters.Psyche
   alias TalesForge.Characters.Schemas.{Concern, Ocean, Stats}
   alias TalesForge.Schemas.GameCharacter.InventoryItem
 
@@ -175,7 +175,7 @@ defmodule TalesForge.Characters.Schemas.GameCharacter do
     |> cast_embed(:inventory)
     |> validate_required([:game_session_id, :slug, :controller, :name, :maslow_level])
     |> validate_inclusion(:controller, @controllers)
-    |> validate_inclusion(:maslow_level, Levers.maslow_levels())
+    |> validate_inclusion(:maslow_level, Psyche.maslow_levels())
     |> validate_inclusion(:vitality, @vitalities)
     |> validate_number(:wounds, greater_than_or_equal_to: 0)
     |> validate_number(:wound_max, greater_than: 0)
@@ -189,8 +189,8 @@ defmodule TalesForge.Characters.Schemas.GameCharacter do
   defp validate_concern_count(changeset) do
     concerns = get_field(changeset, :concerns) || []
 
-    if length(concerns) > Levers.max_concerns() do
-      add_error(changeset, :concerns, "at most %{count} concerns", count: Levers.max_concerns())
+    if length(concerns) > Psyche.max_concerns() do
+      add_error(changeset, :concerns, "at most %{count} concerns", count: Psyche.max_concerns())
     else
       changeset
     end

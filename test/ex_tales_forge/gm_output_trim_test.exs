@@ -9,7 +9,7 @@ defmodule TalesForge.GMOutputTrimTest do
   (dropped 2026-10-18; playtest QA reads the turn's session events instead).
   """
   use TalesForge.DataCase, async: false
-  alias TalesForge.Characters.Rows
+  alias TalesForge.Characters.People
 
   alias TalesForge.AI.GMReasoning
   alias TalesForge.AI.LLM
@@ -123,7 +123,7 @@ defmodule TalesForge.GMOutputTrimTest do
     assert event.payload["gm_reply"] == reply
     refute Map.has_key?(event.payload, "gm_notes")
 
-    memories = Rows.get(session.id, "marta_kellen").runtime_state["memories"] || []
+    memories = People.get(session.id, "marta_kellen").runtime_state["memories"] || []
     refute Enum.any?(memories, &(&1["summary"] =~ "asked nothing and paid"))
 
     # The next GM turn sees the pack's situation, not the GM's text.

@@ -14,7 +14,7 @@ defmodule TalesForge.Characters.Store do
   and gut reaction live on their rows only, and a minor foe is a row of its
   own. A pack NPC's row is its only store (step 10f PR 5): `TalesForge.Characters.Roster`
   writes its place, mood, stock, runtime and memories onto
-  the row (`TalesForge.Characters.Rows`), in the transaction of its caller.
+  the row (`TalesForge.Characters.People`), in the transaction of its caller.
 
     * `seed_session/2` writes the player character's row when a session is
       created, after `TalesForge.Characters.Seeding.seed_session/1` has written the NPCs'.
@@ -36,7 +36,7 @@ defmodule TalesForge.Characters.Store do
   require Logger
 
   alias TalesForge.Characters
-  alias TalesForge.Characters.{Attrs, Levers, Person, Roster}
+  alias TalesForge.Characters.{Attrs, Person, Psyche, Roster}
   alias TalesForge.Characters.Cast
   alias TalesForge.Characters.GameCharacter
   alias TalesForge.Characters.Memory
@@ -186,7 +186,7 @@ defmodule TalesForge.Characters.Store do
   defp rows(%GameSession{} = session, cast, opts) do
     tick = Map.get(session.world_state, "world_tick", Clock.default_start_tick())
     pc = player_character_attrs(session, opts, tick)
-    npc_ids = session.id |> Characters.Rows.slugs() |> MapSet.new()
+    npc_ids = session.id |> Characters.People.slugs() |> MapSet.new()
 
     others =
       for %GameCharacter{slug: slug} = member <- Cast.sorted(cast),
@@ -382,7 +382,7 @@ defmodule TalesForge.Characters.Store do
       origin: origin(created, adventure_id, file),
       definition: file,
       role: nil,
-      ocean: Levers.ocean_source(file),
+      ocean: Psyche.ocean_source(file),
       maslow_level: file["maslow"] || "safety",
       maslow_since_tick: tick,
       concerns: Attrs.concerns(file["concerns"], tick),

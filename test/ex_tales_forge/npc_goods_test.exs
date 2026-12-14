@@ -1,15 +1,15 @@
 defmodule TalesForge.NPCGoodsTest do
   @moduledoc """
   Only a trade writes an NPC's goods (`Roster.put_inventories/2`,
-  `Characters.Rows.put_goods!/2`). The world-sim tick saves people it read before
+  `Characters.People.put_goods!/2`). The world-sim tick saves people it read before
   the trade, and the memory, relationship, concern and initiative writes
   save the rest of the NPC's state: none of them writes the stock or the
   coins, whatever order the turn's steps run in.
   """
   use TalesForge.DataCase, async: false
-  alias TalesForge.Characters.Rows
+  alias TalesForge.Characters.People
 
-  alias TalesForge.Characters.{Agency, Roster}
+  alias TalesForge.Characters.{Initiative, Roster}
   alias TalesForge.Characters.Memory.Relationships
   alias TalesForge.Turn.Sessions
   alias TalesForge.Turn.Trade.Inventory
@@ -39,7 +39,7 @@ defmodule TalesForge.NPCGoodsTest do
   # The tick's people, read before the trade; the tick moved Brenna.
   defp tick(session_id) do
     people =
-      for %{npc_id: "innkeep"} = person <- Agency.sim_people(session_id),
+      for %{npc_id: "innkeep"} = person <- Initiative.sim_people(session_id),
           do: put_in(person, [:runtime_state, "location_id"], "tin_valley_square")
 
     %{people: people}
@@ -54,15 +54,21 @@ defmodule TalesForge.NPCGoodsTest do
       steps =
         case unquote(order) do
           :tick_first ->
-            [&Agency.persist_tick_multi(&1, session.id, sim), &trade_step(&1, session.id, trader)]
+            [
+              &Initiative.persist_tick_multi(&1, session.id, sim),
+              &trade_step(&1, session.id, trader)
+            ]
 
           :trade_first ->
-            [&trade_step(&1, session.id, trader), &Agency.persist_tick_multi(&1, session.id, sim)]
+            [
+              &trade_step(&1, session.id, trader),
+              &Initiative.persist_tick_multi(&1, session.id, sim)
+            ]
         end
 
       assert {:ok, _} = steps |> Enum.reduce(Ecto.Multi.new(), & &1.(&2)) |> Repo.transaction()
 
-      brenna = Rows.get(session.id, "innkeep")
+      brenna = People.get(session.id, "innkeep")
       assert brenna.row.coins == trader.coins
       assert brenna.runtime_state["stock"] == trader.inventory
       assert brenna.runtime_state["location_id"] == "tin_valley_square"
@@ -81,13 +87,13 @@ defmodule TalesForge.NPCGoodsTest do
     })
 
     {:ok, _} = Relationships.bump(session.id, "innkeep", 0.1)
-    Agency.adjust_concern(session.id, "innkeep", 1)
-    :ok = session.id |> Rows.get("innkeep") |> Agency.mark_initiative_emitted(2)
+    Initiative.adjust_concern(session.id, "innkeep", 1)
+    :ok = session.id |> People.get("innkeep") |> Initiative.mark_initiative_emitted(2)
 
-    brenna = Rows.get(session.id, "innkeep")
-    Rows.update!(brenna, %{brenna.runtime_state | "stock" => [], "coins" => %{"gold" => 99}})
+    brenna = People.get(session.id, "innkeep")
+    People.update!(brenna, %{brenna.runtime_state | "stock" => [], "coins" => %{"gold" => 99}})
 
-    brenna = Rows.get(session.id, "innkeep")
+    brenna = People.get(session.id, "innkeep")
     assert brenna.row.coins == trader.coins
     assert brenna.runtime_state["stock"] == trader.inventory
     assert brenna.runtime_state["initiative_emitted"]
@@ -95,10 +101,10 @@ defmodule TalesForge.NPCGoodsTest do
   end
 
   test "a state write's changeset has no goods in it", %{session: session} do
-    brenna = Rows.get(session.id, "innkeep")
+    brenna = People.get(session.id, "innkeep")
 
     changes =
-      Rows.changeset(brenna, %{brenna.runtime_state | "stock" => [], "coins" => %{}}).changes
+      People.changeset(brenna, %{brenna.runtime_state | "stock" => [], "coins" => %{}}).changes
 
     refute Map.has_key?(changes, :inventory)
     refute Map.has_key?(changes, :coins)

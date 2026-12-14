@@ -5,7 +5,7 @@ defmodule TalesForge.RelationshipFactsMigrationTest do
 
   alias TalesForge.Characters.Memory
   alias TalesForge.Characters.Memory.Relationships
-  alias TalesForge.Characters.{Rows, Store}
+  alias TalesForge.Characters.{People, Store}
   alias TalesForge.Turn.Sessions
   alias TalesForge.Repo
 
@@ -38,12 +38,12 @@ defmodule TalesForge.RelationshipFactsMigrationTest do
     run.()
     run.()
 
-    npcs = Rows.slugs(session.id)
+    npcs = People.slugs(session.id)
 
     assert Repo.aggregate(from(m in Memory.Entry, where: m.kind == "relationship"), :count) ==
              length(npcs)
 
-    scores = Map.new(Rows.list(session.id), &{&1.npc_id, npc_score(session.id, &1.npc_id)})
+    scores = Map.new(People.list(session.id), &{&1.npc_id, npc_score(session.id, &1.npc_id)})
     assert scores["innkeep"] == 0.7
     assert scores["smith"] == 0.3
     assert scores["cobb"] == 0.0

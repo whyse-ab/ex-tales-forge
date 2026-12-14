@@ -16,7 +16,7 @@ defmodule TalesForge.World.Pack do
   File loader for complete adventure packs under `priv/adventures/<id>/`.
 
   Fail-fast on missing start, dangling exits, portent spawn targets, or bad
-  character levers (Maslow, concerns, OCEAN; see `TalesForge.Characters.Levers`).
+  character levers (Maslow, concerns, OCEAN; see `TalesForge.Characters.Psyche`).
   Crossroads is **not** loaded through this module at session create, but its
   player character file is (`player_character!/1`).
 
@@ -35,7 +35,7 @@ defmodule TalesForge.World.Pack do
   A location's blurb is the first paragraph of its body under the heading.
   """
 
-  alias TalesForge.Characters.{Defaults, Levers}
+  alias TalesForge.Characters.{Defaults, Psyche}
   alias TalesForge.World.Adventures
   alias TalesForge.World.Clock
   alias TalesForge.World.Fronts.Play
@@ -121,7 +121,7 @@ defmodule TalesForge.World.Pack do
 
   @doc "A character file without its levers: the map stored as `world_state[\"character\"]`."
   @spec sheet(map()) :: map()
-  def sheet(character) when is_map(character), do: Map.drop(character, Levers.lever_keys())
+  def sheet(character) when is_map(character), do: Map.drop(character, Psyche.lever_keys())
 
   @doc false
   @spec validate_player_character!(map(), term()) :: map()
@@ -132,12 +132,12 @@ defmodule TalesForge.World.Pack do
       end
     end)
 
-    Levers.validate!(character, source)
+    Psyche.validate!(character, source)
     character
   end
 
   defp validate_npc!(npc, defaults, source) do
-    Levers.validate!(npc, source)
+    Psyche.validate!(npc, source)
 
     case npc["derive"] do
       nil -> :ok

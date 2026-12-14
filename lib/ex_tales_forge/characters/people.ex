@@ -114,7 +114,7 @@ defmodule TalesForge.Characters.Person do
     do: for({k, v} <- item, not is_nil(v), into: %{}, do: {to_string(k), v})
 end
 
-defmodule TalesForge.Characters.Rows do
+defmodule TalesForge.Characters.People do
   @moduledoc """
   The store of the pack NPCs: their `characters` rows (controller `gm`,
   origin `pack`), read and written as `TalesForge.Characters.Person`s (refactor
