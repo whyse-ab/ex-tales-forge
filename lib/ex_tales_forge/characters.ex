@@ -128,9 +128,9 @@ defmodule TalesForge.Characters do
   @spec change(person(), map()) :: Ecto.Changeset.t()
   defdelegate change(person, runtime_state), to: Rows, as: :edit_changeset
 
-  @doc "The NPC of a saved character `row`, with its relationship `score`."
-  @spec person(TalesForge.Characters.Schemas.GameCharacter.t(), number()) :: person()
-  def person(row, score), do: Person.from_row(row, [], score)
+  @doc "The NPC of a saved character `row`."
+  @spec person(TalesForge.Characters.Schemas.GameCharacter.t()) :: person()
+  def person(row), do: Person.from_row(row)
 
   # -- Roster and traders ----------------------------------------------------
 

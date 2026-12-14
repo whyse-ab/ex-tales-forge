@@ -45,6 +45,19 @@ defmodule TalesForge.DataCase do
   end
 
   @doc """
+  The relationship score of the pack NPC `slug` toward the player character
+  of the session, read from its fact.
+  """
+  def npc_score(session_id, slug) do
+    npc = TalesForge.Characters.get(session_id, slug)
+
+    TalesForge.Characters.Memory.Relationships.score(
+      npc.row.id,
+      TalesForge.Characters.Memory.Relationships.player_id(session_id)
+    )
+  end
+
+  @doc """
   A helper that transforms changeset errors into a map of messages.
 
       assert {:error, changeset} = Accounts.create_user(%{password: "short"})

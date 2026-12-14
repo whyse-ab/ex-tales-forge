@@ -525,7 +525,7 @@ defmodule TalesForge.Turn.Board do
   end
 
   defp trade_price(
-         _world,
+         world,
          %__MODULE__{player_action: %{action: %{action_type: :buy} = action}} = board,
          trader
        )
@@ -535,10 +535,9 @@ defmodule TalesForge.Turn.Board do
     with %GameCharacter{inventory: stock} = seller <-
            Characters.traders(board.session.id, [trader])[trader],
          do:
-           Enum.find_value(
-             stock,
-             &if(&1["id"] == item_id, do: AskingPrice.of(seller, &1["price_copper"]))
-           )
+           stock
+           |> AskingPrice.asked(seller, world["character"]["id"])
+           |> Enum.find_value(&(&1["id"] == item_id && &1["price_copper"]))
   end
 
   defp trade_price(

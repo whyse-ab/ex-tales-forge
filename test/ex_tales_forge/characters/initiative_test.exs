@@ -87,7 +87,7 @@ defmodule TalesForge.Characters.InitiativeTest do
     assert [] = play(session, turn(session, speak("marta_kellen"), words))
 
     assert_no_copy(session, words)
-    assert Rows.get(session.id, "marta_kellen").runtime_state["relationship_score"] == 0.05
+    assert npc_score(session.id, "marta_kellen") == 0.05
   end
 
   test "freeform words leave no memory in the present NPCs" do
@@ -203,8 +203,9 @@ defmodule TalesForge.Characters.InitiativeTest do
 
     assert_no_copy(session, "Hello, Marta.")
     marta = Rows.get(session.id, "marta_kellen")
-    assert marta.runtime_state["relationship_score"] == 0.05
-    assert FirstMeeting.status(marta.runtime_state, [], nil) == :has_met
+    score = npc_score(session.id, "marta_kellen")
+    assert score == 0.05
+    assert FirstMeeting.status({marta, score}, [], nil) == :has_met
   end
 
   # Before this fix the turn compared the saved session with itself, so no

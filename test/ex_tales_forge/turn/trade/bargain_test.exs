@@ -78,6 +78,25 @@ defmodule TalesForge.Turn.Trade.BargainTest do
     assert before - copper(board) == 110
   end
 
+  # Issue 856: the haggle starts at the asking price for the buyer. A change of
+  # the fact alone moves the start price, and a failed haggle pays it.
+  test "a change of the fact alone moves the haggle start price", %{session: session} do
+    before = Inventory.coin_total_copper(session.world_state["character"]["coins"])
+
+    haggle = fn ->
+      buy(session, "I buy the rope, but I haggle",
+        catalogue_v2: true,
+        haggle_rolls: %{"persuasion" => 60}
+      )
+    end
+
+    assert before - copper(haggle.()) == 110
+
+    {:ok, _} = Relationships.put(session.id, "innkeep", 0.5)
+
+    assert before - copper(haggle.()) == 99
+  end
+
   test "with the flag off there is no haggle", %{session: session} do
     before = Inventory.coin_total_copper(session.world_state["character"]["coins"])
     board = buy(session, "I buy the rope, but I haggle", haggle_rolls: %{"persuasion" => 1})

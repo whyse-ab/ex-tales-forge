@@ -720,7 +720,7 @@ PR-3 changes `NPC.format_gm_sections/2` / `merged_npc_context/1`. **Do not** del
 | `id`, `name`, `role`, `appearance`, `personality` | authored definition |
 | `personality_traits` (OCEAN) | `definition["motivations"]["personality_traits"]` |
 | `mood` | `runtime_state["mood"]` |
-| `relationship_score` | `runtime_state["relationship_score"]` |
+| `relationship` | the NPC's relationship fact toward the player character (`Relationships.score/2`), read when the prompt is built |
 | `stock` | visible stock (`id`, `name`, `price_copper`, `quantity`) |
 | `concern_focus` | `runtime_state["current_concern"]["focus"]` only |
 | `memories` | last-N entries **without** a `secret: true` flag |
