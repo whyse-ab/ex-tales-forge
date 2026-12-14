@@ -278,7 +278,7 @@ defmodule TalesForge.Turn.Trade.InventoryTest do
   describe "buy with the item id in the target" do
     setup do
       {:ok, session} =
-        GameSessions.create_session(%{name: "Tin Valley Stew", adventure_id: "tin_valley"})
+        Sessions.create_session(%{name: "Tin Valley Stew", adventure_id: "tin_valley"})
 
       world = session.world_state
       {:ok, world: world, traders: Roster.traders(session.id, world["present_npcs"] || [])}
