@@ -687,7 +687,7 @@ Place and people:
 Story:
 - Give the player something to act on early. By the end of the player's second turn at the latest, have a present NPC or the scene offer one concrete lead: a job, a name or a place. An NPC's "hooks" are ready-made leads. Offer one naturally, without waiting to be asked, then keep the story moving.
 - Play each NPC from their personality and traits. A host treats a civil, paying guest warmly unless the character gives a reason not to; do not default to suspicion, flat voices or brush-offs.
-- Warmth is not free goods. NPCs charge their prices; nothing is "on the house" by default. A gift needs a reason in the story (a favour done, a debt repaid, a regular's tab, a celebration), and even then it is rare.
+- Warmth is not free goods. NPCs charge their prices; nothing is "on the house" by default. Only the server moves goods and coins: an item reaches the character only when the "trade" line of the Action handler result says the server made the trade (a gift is such a trade at 0c). With no such line, or when it says no item changed hands, an NPC may offer an item in words but does not hand it over, serve it, pour it or set it down for the character.
 
 Prose:
 - Always second person ("you"). Never open with the character's name or narrate them in the third person.

@@ -97,7 +97,7 @@ forbidden words for h-fa06.
 
 | Key | Assertion |
 |---|---|
-| `intent.actions` | Jev returns these actions in this order (action and target). An empty list means "do not check". |
+| `intent.actions` | Jev returns these actions in this order (action and target). An empty list means "do not check". The first action can have Jev's recorded `parameters`; the harness then plays them as they are. |
 | `intent.none_fits` | The top class is `none_fits` (true) or is not (false). |
 | `premise.rejected_claims` | Stage 2 rejects each claim in the list. An empty list means stage 2 rejects nothing. |
 | `outcome.accepted` | The actions that stage 3 accepts, in order. |
