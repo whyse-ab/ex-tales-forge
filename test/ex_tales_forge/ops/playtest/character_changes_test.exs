@@ -40,10 +40,10 @@ defmodule TalesForge.Ops.Playtest.CharacterChangesTest do
             default_location_id: "valley_inn",
             start_mood: "cheerful",
             start_concern: %{"focus" => "guests", "priority" => 6},
+            relationship: 0.15,
             runtime: %{
               "location_id" => "valley_inn",
               "mood" => "cheerful",
-              "relationship_score" => 0.15,
               "current_concern" => %{"focus" => "guests", "priority" => 8},
               "memories" => [
                 %{
@@ -62,7 +62,8 @@ defmodule TalesForge.Ops.Playtest.CharacterChangesTest do
             default_location_id: "smithy",
             start_mood: "uneasy",
             start_concern: nil,
-            runtime: %{"location_id" => "smithy", "mood" => "uneasy", "relationship_score" => 0.0}
+            relationship: 0.0,
+            runtime: %{"location_id" => "smithy", "mood" => "uneasy"}
           }
         ],
         characters: [

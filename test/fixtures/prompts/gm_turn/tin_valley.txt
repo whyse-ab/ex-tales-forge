@@ -780,7 +780,7 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
       "neuroticism": 3,
       "openness": 6
     },
-    "relationship_score": 0.0,
+    "relationship": 0.0,
     "role": "innkeep",
     "stock": [
       {

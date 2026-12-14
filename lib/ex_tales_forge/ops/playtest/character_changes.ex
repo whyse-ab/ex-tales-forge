@@ -140,7 +140,8 @@ defmodule TalesForge.Ops.Playtest.CharacterChanges.RunMetrics do
       toward the player character changed;
     * `stance_changed?`: some NPC's latest kept Jev stance toward the player
       character is not the neutral it starts from;
-    * `relationship_changed?`: some NPC's `relationship_score` moved off 0.0;
+    * `relationship_changed?`: some NPC's relationship score (its fact)
+      moved off 0.0;
     * `attitude_changed?`: either of the two;
     * `reactions_tracked?`: the run has Jev NPC reactions at all
       (`NPC_REACTIONS` on), so a false `stance_changed?` means something.
@@ -394,15 +395,17 @@ defmodule TalesForge.Ops.Playtest.CharacterChanges do
   defp load_npcs(ids) do
     ids
     |> TalesForge.Characters.list()
-    |> Enum.map(fn %{personality: definition} = npc ->
+    |> Enum.map(fn %{personality: definition, row: row} = npc ->
       %{
-        session_id: npc.row.game_session_id,
+        session_id: row.game_session_id,
         npc_id: npc.npc_id,
         name: definition["name"],
         default_location_id: definition["default_location_id"],
         start_mood: get_in(definition, ["motivations", "mood"]),
         start_concern: get_in(definition, ["motivations", "current_concern"]),
-        runtime: npc.runtime_state
+        runtime: npc.runtime_state,
+        relationship:
+          Characters.relationship_score(row.id, Characters.player_id(row.game_session_id))
       }
     end)
   end
@@ -707,7 +710,7 @@ defmodule TalesForge.Ops.Playtest.CharacterChanges do
       ),
       stance_field(reaction, tracked?),
       feeling_field(reaction, tracked?),
-      relationship_field(runtime),
+      relationship_field(npc.relationship),
       concern_field(npc.start_concern, runtime["current_concern"]),
       memories_field(memories)
     ]
@@ -764,20 +767,15 @@ defmodule TalesForge.Ops.Playtest.CharacterChanges do
       note: "Only the latest reaction is kept; earlier ones are not stored."
     }
 
-  defp relationship_field(runtime) do
-    score = number_or_nil(runtime["relationship_score"])
-
-    if score do
-      %Field{
-        key: :relationship,
-        label: "Relationship score toward the player character",
-        start_value: "0.00",
-        end_value: fmt_number(score),
-        status: if(abs(score) > 1.0e-9, do: :changed, else: :unchanged),
-        source: "character_memories relationship fact (when spoken to)"
-      }
-    end
-  end
+  defp relationship_field(score),
+    do: %Field{
+      key: :relationship,
+      label: "Relationship score toward the player character",
+      start_value: "0.00",
+      end_value: fmt_number(score),
+      status: if(abs(score) > 1.0e-9, do: :changed, else: :unchanged),
+      source: "character_memories relationship fact (when spoken to)"
+    }
 
   defp concern_field(nil, nil), do: nil
 

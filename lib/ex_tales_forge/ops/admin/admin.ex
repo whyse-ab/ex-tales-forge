@@ -180,14 +180,13 @@ defmodule TalesForge.Ops.Admin do
       npc
       |> Characters.change(runtime_state)
       |> Repo.update(stale_error_field: :lock_version)
-      |> saved_npc(npc)
+      |> saved_npc()
     end
   end
 
-  defp saved_npc({:ok, row}, npc),
-    do: {:ok, Characters.person(row, npc.runtime_state["relationship_score"])}
+  defp saved_npc({:ok, row}), do: {:ok, Characters.person(row)}
 
-  defp saved_npc({:error, %Ecto.Changeset{errors: errors}}, _npc) do
+  defp saved_npc({:error, %Ecto.Changeset{errors: errors}}) do
     if Keyword.has_key?(errors, :lock_version),
       do: {:error, :stale},
       else: {:error, "Invalid runtime state: #{inspect(errors)}"}

@@ -93,11 +93,11 @@ defmodule TalesForge.Turn.GorimClarifyReplayTest do
     step = Enum.find(fixture["turns"], &(&1["turn"] == 1))
     stub_gm(step["recorded_narrative"])
     session = session(fixture, step["world"])
-    before = relationship(session.id, "innkeep")
+    before = npc_score(session.id, "innkeep")
 
     assert {:ok, _} = Processor.run(session.id, {step["text"], step["player_action"]})
 
-    assert_in_delta relationship(session.id, "innkeep"), before + 0.05, 1.0e-9
+    assert_in_delta npc_score(session.id, "innkeep"), before + 0.05, 1.0e-9
 
     refute Enum.any?(memories(session.id, "innkeep"), &(&1["summary"] =~ step["text"])),
            "the innkeep keeps a copy of the player's words"
@@ -210,13 +210,6 @@ defmodule TalesForge.Turn.GorimClarifyReplayTest do
       |> TalesForge.Characters.Rows.get(npc_id)
       |> Map.fetch!(:runtime_state)
       |> Map.get("memories", [])
-
-  defp relationship(session_id, npc_id),
-    do:
-      session_id
-      |> TalesForge.Characters.Rows.get(npc_id)
-      |> Map.fetch!(:runtime_state)
-      |> Map.get("relationship_score", 0.0)
 
   defp stub_gm(narrative) do
     test_pid = self()

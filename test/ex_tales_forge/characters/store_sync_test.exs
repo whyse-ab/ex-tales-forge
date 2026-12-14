@@ -165,7 +165,7 @@ defmodule TalesForge.Characters.StoreSyncTest do
       {:ok, score} = Relationships.bump(session.id, "innkeep", 0.25)
       assert score == 0.25
 
-      assert Rows.get(session.id, "innkeep").runtime_state["relationship_score"] == 0.25
+      assert npc_score(session.id, "innkeep") == 0.25
     end
 
     test "a row from before PR 5 reads its memories from its memory rows", %{session: session} do
@@ -210,7 +210,7 @@ defmodule TalesForge.Characters.StoreSyncTest do
                |> Ecto.Multi.run(:boom, fn _repo, _ -> {:error, :failed} end)
                |> Repo.transaction()
 
-      assert Rows.get(session.id, "innkeep").runtime_state["relationship_score"] == 0.0
+      assert npc_score(session.id, "innkeep") == 0.0
     end
 
     test "the characters step keeps the NPC updates before it and adds the reaction",

@@ -128,9 +128,9 @@ defmodule TalesForge.Characters do
   @spec change(person(), map()) :: Ecto.Changeset.t()
   defdelegate change(person, runtime_state), to: Rows, as: :edit_changeset
 
-  @doc "The NPC of a saved character `row`, with its relationship `score`."
-  @spec person(TalesForge.Characters.Schemas.GameCharacter.t(), number()) :: person()
-  def person(row, score), do: Person.from_row(row, [], score)
+  @doc "The NPC of a saved character `row`."
+  @spec person(TalesForge.Characters.Schemas.GameCharacter.t()) :: person()
+  def person(row), do: Person.from_row(row)
 
   # -- Roster and traders ----------------------------------------------------
 
@@ -209,6 +209,14 @@ defmodule TalesForge.Characters do
   @doc "The NPCs as the world tick sees them."
   @spec sim_people(Ecto.UUID.t()) :: [map()]
   defdelegate sim_people(session_id), to: Agency
+
+  @doc "The score of the holder `holder_id` toward the target `target_id` (0.0 with no fact)."
+  @spec relationship_score(Ecto.UUID.t() | nil, Ecto.UUID.t() | nil) :: float()
+  defdelegate relationship_score(holder_id, target_id), to: Relationships, as: :score
+
+  @doc "The id of the player character of the session, or nil."
+  @spec player_id(Ecto.UUID.t()) :: Ecto.UUID.t() | nil
+  defdelegate player_id(session_id), to: Relationships
 
   @doc "Moves the NPC's concern on by `delta_ticks`."
   @spec adjust_concern(Ecto.UUID.t(), String.t(), integer()) :: :ok | {:ok, map()}

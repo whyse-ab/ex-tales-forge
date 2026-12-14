@@ -5,7 +5,9 @@ defmodule TalesForge.Characters.Memory.RelationshipsTest do
 
   alias TalesForge.Characters.Memory
   alias TalesForge.Characters.Memory.Relationships
-  alias TalesForge.Characters.{Rows, Store}
+  alias TalesForge.Characters
+  alias TalesForge.Characters.Store
+  alias TalesForge.Turn.Rules.Catalogue
   alias TalesForge.Turn.Sessions
   alias TalesForge.Repo
 
@@ -41,8 +43,36 @@ defmodule TalesForge.Characters.Memory.RelationshipsTest do
 
     assert Relationships.score(brenna.id, elara.id) == 0.6
     assert Relationships.score(elara.id, brenna.id) == -0.4
-    assert Rows.get(session.id, "innkeep").runtime_state["relationship_score"] == 0.6
-    assert Relationships.toward_player([brenna.id, elara.id]) == %{brenna.id => 0.6}
+    assert npc_score(session.id, "innkeep") == 0.6
+  end
+
+  # Issue 856: the fact is the only store. Changing it alone changes the
+  # profile that the refusal rules read.
+  test "the fact alone sets the profile score and the refusals", %{session: session} do
+    profile = fn ->
+      [npc] = Characters.notice_profiles(session.id, ["innkeep"])
+      Map.put(npc, "personality_traits", %{"agreeableness" => 2})
+    end
+
+    {:ok, 0.5} = Relationships.put(session.id, "innkeep", 0.5)
+    assert profile.()["relationship"] == 0.5
+    refute Catalogue.refuses_gift?(profile.())
+    refute Catalogue.refuses_trade?(profile.())
+
+    {:ok, -0.5} = Relationships.put(session.id, "innkeep", -0.5)
+    assert profile.()["relationship"] == -0.5
+    assert Catalogue.refuses_gift?(profile.())
+    assert Catalogue.refuses_trade?(profile.())
+  end
+
+  test "peer_id names a character of the same session by slug", %{session: session} do
+    brenna = Store.get_by_slug(session.id, "innkeep")
+    elara = Store.get_by_slug(session.id, "elara_voss")
+
+    assert Relationships.peer_id(brenna.id, "elara_voss") == elara.id
+    assert Relationships.peer_id(brenna.id, "nobody") == nil
+    assert Relationships.peer_id(nil, "elara_voss") == nil
+    assert Relationships.score(brenna.id, nil) == 0.0
   end
 
   test "a pair with no fact scores 0.0", %{session: session} do
@@ -50,7 +80,7 @@ defmodule TalesForge.Characters.Memory.RelationshipsTest do
     elara = Store.get_by_slug(session.id, "elara_voss")
 
     assert Relationships.score(brenna.id, elara.id) == 0.0
-    assert Rows.get(session.id, "innkeep").runtime_state["relationship_score"] == 0.0
+    assert npc_score(session.id, "innkeep") == 0.0
   end
 
   test "bump adds to one fact per pair", %{session: session} do

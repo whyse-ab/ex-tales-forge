@@ -43,7 +43,7 @@ defmodule TalesForge.RelationshipFactsMigrationTest do
     assert Repo.aggregate(from(m in Memory.Entry, where: m.kind == "relationship"), :count) ==
              length(npcs)
 
-    scores = Map.new(Rows.list(session.id), &{&1.npc_id, &1.runtime_state["relationship_score"]})
+    scores = Map.new(Rows.list(session.id), &{&1.npc_id, npc_score(session.id, &1.npc_id)})
     assert scores["innkeep"] == 0.7
     assert scores["smith"] == 0.3
     assert scores["cobb"] == 0.0
