@@ -25,9 +25,9 @@ defmodule Mix.Tasks.Health.Check.Renames do
     {"TalesForge.IntentJev.Failure", "TalesForge.AI.Jev.Failure"},
     {"TalesForge.IntentJev.Gate", "TalesForge.AI.Jev.Gate"},
     {"TalesForge.IntentJev.Path", "TalesForge.AI.Jev.Path"},
-    {"TalesForge.IntentJev.Read", "TalesForge.AI.Jev.Read"},
+    {"TalesForge.IntentJev.Read", "TalesForge.AI.Jev.Intent.Read"},
     {"TalesForge.IntentJev.Switch", "TalesForge.AI.Jev.Switch"},
-    {"TalesForge.Game.JevIntent", "TalesForge.AI.Jev.Reading"},
+    {"TalesForge.Game.JevIntent", "TalesForge.AI.Jev.Intent.Read"},
     {"TalesForge.Game.JevWindow", "TalesForge.AI.Jev.Window"},
     {"TalesForge.Game.JevSelfCheck", "TalesForge.AI.Jev.SelfCheck"},
     {"TalesForge.LLM", "TalesForge.AI.LLM"},
@@ -39,7 +39,7 @@ defmodule Mix.Tasks.Health.Check.Renames do
     {"TalesForge.Social", "TalesForge.World.Perception"},
     {"TalesForge.Ops.Deploy.CodeHeat", "TalesForge.Ops.Maintenance.CodeHeat"},
     {"TalesForge.Game.Fronts", "TalesForge.World.Fronts.Play"},
-    {"TalesForge.Game.WorldSim", "TalesForge.World.Sim"},
+    {"TalesForge.Game.WorldSim", "TalesForge.World.Tick"},
     {"TalesForge.Game.WorldClock", "TalesForge.World.Clock"},
     {"TalesForge.Game.Features", "TalesForge.World.Features"},
     {"TalesForge.Game.Pack", "TalesForge.World.Pack"},
@@ -89,7 +89,13 @@ defmodule Mix.Tasks.Health.Check.Renames do
     {"TalesForge.Game.Processor.Scene", "TalesForge.Game.Processor.Scene"},
     {"TalesForge.Game.Intentions", "TalesForge.Game.Intention.Apply"},
     {"TalesForge.Game.Intent.Clarification", "TalesForge.Game.Intent.Clarify"},
-    {"TalesForge.Game.Mechanics", "TalesForge.Game.Rolls"}
+    {"TalesForge.Game.Mechanics", "TalesForge.Game.Rolls"},
+    {"TalesForge.World.Agent", "TalesForge.World.Entity"},
+    {"TalesForge.World.Sim", "TalesForge.World.Tick"},
+    {"TalesForge.AI.Jev.Read", "TalesForge.AI.Jev.Intent.Read"},
+    {"TalesForge.AI.Jev.Reading", "TalesForge.AI.Jev.Intent.Read"},
+    {"TalesForge.Ops.Playtest.JevScoring", "TalesForge.Ops.Playtest.JevScorer"},
+    {"TalesForge.World.Canon.Ruling", "TalesForge.World.Canon.Decision.Ruling"}
   ]
 
   @doc "The base's function names, with modules renamed as in the list."

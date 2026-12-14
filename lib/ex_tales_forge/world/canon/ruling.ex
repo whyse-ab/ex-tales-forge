@@ -96,7 +96,7 @@ defmodule TalesForge.World.Canon.SeedPatch do
   defp exits(_), do: "[]"
 end
 
-defmodule TalesForge.World.Canon.Ruling do
+defmodule TalesForge.World.Canon.Decision.Ruling do
   @moduledoc """
   A founder decision on one difference (`TalesForge.World.Canon.decide/1`): the
   game `session`, the `difference`, the `action` (`"session_only"`,

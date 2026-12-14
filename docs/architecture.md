@@ -892,7 +892,7 @@ TalesForge.World.Perception.scrub_situation_lines(world_state, hidden_events) ::
 
 # lib/ex_tales_forge/world/fronts/play.ex    # pack parse/validate, match events → moves (Rules),
 #                                            # apply legal move on runtime_state (Moves); all pure
-# lib/ex_tales_forge/world/sim.ex            # tick/1 orchestration (pure)
+# lib/ex_tales_forge/world/tick.ex           # tick/1 orchestration (pure)
 ```
 
 **Ownership:** `TalesForge.World.Fronts.Play` and `TalesForge.World.Sim` are pure (no `Repo`). `TalesForge.World.Fronts` persists. `TalesForge.World.Sim.tick/1` **must not** call LLM, Repo, or `Pack.load/1`. It returns `{:ok, %{fronts, applied, unmatched, portents_fired, status_changes}}`. Pack rules live on `front.definition`.

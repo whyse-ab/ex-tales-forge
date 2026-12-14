@@ -131,7 +131,7 @@ defmodule TalesForge.Ops.Config do
 
   @doc """
   Turn pipeline step 5: the Jev intent read uses catalogue v2
-  (`TalesForge.AI.Jev.Reading`): `rest`, `work`, `equip`, `give` and
+  (`TalesForge.AI.Jev.Intent.Read`): `rest`, `work`, `equip`, `give` and
   `none_fits`, up to 3 ordered actions this turn, and the manner.
   JEV_CATALOGUE_V2=on. Default off.
   """

@@ -18,7 +18,7 @@ defmodule TalesForge.Game.TinjacksTest do
   alias TalesForge.Repo
   alias TalesForge.World.Fronts
   alias TalesForge.World.Pack
-  alias TalesForge.World.Sim
+  alias TalesForge.World.Tick
 
   import Ecto.Query
   import TalesForge.PlaytestHelpers, only: [stub_llm: 1]
@@ -81,7 +81,7 @@ defmodule TalesForge.Game.TinjacksTest do
   end
 
   defp tick(fronts, people, events) do
-    {:ok, sim} = Sim.tick(%{fronts: fronts, people: people, events: events})
+    {:ok, sim} = Tick.tick(%{fronts: fronts, people: people, events: events})
     {hd(sim.fronts), sim.people}
   end
 

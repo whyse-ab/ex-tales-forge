@@ -1,4 +1,4 @@
-defmodule TalesForge.World.SimTracerTest do
+defmodule TalesForge.World.TickTracerTest do
   use TalesForge.DataCase, async: false
 
   alias TalesForge.AI.Prompt.Assemble
@@ -16,7 +16,7 @@ defmodule TalesForge.World.SimTracerTest do
   alias TalesForge.World.Fronts
   alias TalesForge.World.Fronts.Play.{Move, Moves}
   alias TalesForge.World.Schemas.FrontInstance
-  alias TalesForge.World.Sim
+  alias TalesForge.World.Tick
 
   @arms "The camp is standing to arms — sentries doubled, fires banked, blades out."
   @hiring "The Miners Guild is hiring steel in the square — retainers with new spears, paid in advance."
@@ -271,10 +271,10 @@ defmodule TalesForge.World.SimTracerTest do
   end
 
   test "unknown front_id from a fake chronicler payload is dropped" do
-    assert :drop = Sim.accept_chronicler_move(%{"front_id" => "lich_king"}, ["orc_nest"])
+    assert :drop = Tick.accept_chronicler_move(%{"front_id" => "lich_king"}, ["orc_nest"])
 
     assert {:ok, %{"front_id" => "orc_nest"}} =
-             Sim.accept_chronicler_move(%{"front_id" => "orc_nest"}, ["orc_nest"])
+             Tick.accept_chronicler_move(%{"front_id" => "orc_nest"}, ["orc_nest"])
   end
 
   defp move(session, location, mechanical \\ %MechanicalResolution{outcome: "none"}) do

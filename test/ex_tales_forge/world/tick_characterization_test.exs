@@ -1,12 +1,12 @@
-defmodule TalesForge.World.SimCharacterizationTest do
+defmodule TalesForge.World.TickCharacterizationTest do
   @moduledoc """
-  Characterization of `Sim.tick/1` before round 2 PR 8: clock
+  Characterization of `Tick.tick/1` before round 2 PR 8: clock
   thresholds (`apply_threshold/3`) and rule events (`apply_matching_events/3`),
   the exact fronts and applied moves from main. Pure, no LLM calls.
   """
   use ExUnit.Case, async: true
 
-  alias TalesForge.World.Sim
+  alias TalesForge.World.Tick
 
   test "the exact fronts and applied moves for each case" do
     defn = %{
@@ -652,7 +652,7 @@ defmodule TalesForge.World.SimCharacterizationTest do
     ]
 
     for {name, fronts, events, expected} <- cases do
-      {:ok, result} = Sim.tick(%{fronts: fronts, events: events})
+      {:ok, result} = Tick.tick(%{fronts: fronts, events: events})
       assert {result.fronts, result.applied} == expected, name
     end
   end

@@ -16,7 +16,7 @@ defmodule TalesForgeWeb.AdminLive.CanonReviewLive.Show do
 
   alias TalesForge.Ops.Admin
   alias TalesForge.World.Canon
-  alias TalesForge.World.Canon.Ruling
+  alias TalesForge.World.Canon.Decision.Ruling
 
   @action_labels %{
     "session_only" => "Kept as session-only",

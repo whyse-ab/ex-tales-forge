@@ -6,7 +6,7 @@ defmodule TalesForge.World.CanonTest do
   alias TalesForge.Repo
   alias TalesForge.World
   alias TalesForge.World.Canon
-  alias TalesForge.World.Canon.Ruling
+  alias TalesForge.World.Canon.Decision.Ruling
 
   setup do
     Application.put_env(:ex_tales_forge, :canon_stub_pid, self())

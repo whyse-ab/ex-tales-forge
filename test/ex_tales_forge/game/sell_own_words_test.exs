@@ -17,7 +17,7 @@ defmodule TalesForge.Game.SellOwnWordsTest do
 
   import TalesForge.PlaytestHelpers, only: [stub_llm: 1]
 
-  alias TalesForge.AI.Jev.Reading
+  alias TalesForge.AI.Jev.Intent.Read
   alias TalesForge.Game.Context
   alias TalesForge.Game.Sessions
 
@@ -95,7 +95,7 @@ defmodule TalesForge.Game.SellOwnWordsTest do
   # One turn: Jev reads `action` with the `ranking` of target ids.
   defp play(session, text, action, ranking) do
     context = Context.build_intent_context(Sessions.get_session!(session.id))
-    labels = Map.new(Reading.candidates(context), &{&1.id, &1.label})
+    labels = Map.new(Read.candidates(context), &{&1.id, &1.label})
     probs = Map.new(ranking, fn {id, p} -> {Map.fetch!(labels, id), p} end)
     {top, _p} = Enum.max_by(probs, &elem(&1, 1))
 

@@ -14,7 +14,7 @@ defmodule TalesForge.World.Budget do
   defstruct lines: [], count: 0, chars: 0
 end
 
-defmodule TalesForge.World.Agent do
+defmodule TalesForge.World.Entity do
   @moduledoc """
   One world entity of one session (prototype, `WORLD_AGENTS=on`): a person, a
   location or an item, holding its own facts. Started lazily by

@@ -1,23 +1,3 @@
-defmodule TalesForge.AI.Jev.Read do
-  @moduledoc """
-  One player message read by Jev in `TalesForge.AI.Jev.Intent`: what was read
-  (`context`, `raw_action`, the decision `opts`) and Jev's answer
-  (`reading`, `candidates`, `latency_ms`).
-  """
-
-  @enforce_keys [:context, :raw_action]
-  defstruct [:context, :raw_action, :reading, opts: [], candidates: [], latency_ms: 0]
-
-  @type t :: %__MODULE__{
-          context: map(),
-          raw_action: String.t(),
-          opts: keyword(),
-          reading: TalesForge.AI.Jev.Reading.reading() | nil,
-          candidates: [TalesForge.AI.Jev.Reading.candidate()],
-          latency_ms: non_neg_integer()
-        }
-end
-
 defmodule TalesForge.AI.Jev.Path do
   @moduledoc """
   The `path` and `reason` every play turn's `turn.intent` row carries in its
@@ -130,8 +110,8 @@ defmodule TalesForge.AI.Jev.Intent do
   alias TalesForge.Game.Intent.Clarify
   alias TalesForge.Game.Rules.Combat
 
-  alias TalesForge.AI.Jev.{Exchanges, Failure, Gate, Path, Read}
-  alias TalesForge.AI.Jev.Reading
+  alias TalesForge.AI.Jev.{Exchanges, Failure, Gate, Path}
+  alias TalesForge.AI.Jev.Intent.Read
   alias TalesForge.AI.Jev.SelfCheck
   alias TalesForge.Characters.GameCharacter
   alias TalesForge.Game.Actions.PlayerAction
@@ -170,7 +150,7 @@ defmodule TalesForge.AI.Jev.Intent do
   type: `:no_key` and `:circuit_open` make no call); never raises.
   """
   @spec read(map(), String.t(), keyword()) ::
-          {:ok, Reading.reading(), [Reading.candidate()], non_neg_integer()}
+          {:ok, Read.reading(), [Read.candidate()], non_neg_integer()}
           | {:error, atom()}
   def read(context, text, opts \\ []) do
     with :ok <- Gate.check("intent session=#{context["session_id"]}"),
@@ -181,12 +161,12 @@ defmodule TalesForge.AI.Jev.Intent do
     purpose = Keyword.get(opts, :purpose, "intent")
 
     context = with_exchanges(context)
-    candidates = Reading.candidates(context)
+    candidates = Read.candidates(context)
     started_at = DateTime.utc_now()
     started = System.monotonic_time(:millisecond)
 
     timeout = Keyword.get(opts, :timeout_ms) || Config.intent_jev_timeout_ms()
-    state = Reading.state(context, text)
+    state = Read.state(context, text)
 
     result = post_within(state, questions(candidates, context), timeout)
 
@@ -195,7 +175,7 @@ defmodule TalesForge.AI.Jev.Intent do
 
     case result do
       {:ok, reply} ->
-        reading = Reading.decode(reply, candidates, text: text, context: context)
+        reading = Read.decode(reply, candidates, text: text, context: context)
         record_call(context, reply, Map.put(meta, :status, "ok"))
         {:ok, reading, candidates, elapsed}
 
@@ -214,10 +194,10 @@ defmodule TalesForge.AI.Jev.Intent do
 
   # The questions of the read, with the open offer's while one is open.
   defp questions(candidates, context) do
-    questions = Reading.questions(candidates, Reading.catalogue(), Config.skill_split?())
+    questions = Read.questions(candidates, Read.catalogue(), Config.skill_split?())
 
     SelfCheck.ask(questions) ++
-      Reading.offer_questions(context["open_offer"])
+      Read.offer_questions(context["open_offer"])
   end
 
   # A failed call: the ai_calls row (type and reason in its meta) and the log
@@ -328,7 +308,7 @@ defmodule TalesForge.AI.Jev.Intent do
     do: {:ask, clarification, Map.merge(meta, extra)}
 
   # "I pay for a room and go to sleep" is clear: the payment now and the sleep
-  # later (Reading.decode/3 reads it so). The game plays it with no
+  # later (Read.decode/3 reads it so). The game plays it with no
   # question. Gentry's playtest session 141e1b85 on 2026-10-13: Jev read it
   # as wait 0.83, spend 0.10, and the game asked "wait, or pay?".
   defp clear_lodging(:clarify, %{action: action}, raw_action) when action in [:spend, :buy] do
@@ -646,7 +626,7 @@ defmodule TalesForge.AI.Jev.Intent do
   calibrated confidence, the top action probabilities, the band, the safety
   label and the calibration version.
   """
-  @spec reading_meta(Reading.reading(), Clarify.decision(), non_neg_integer()) ::
+  @spec reading_meta(Read.reading(), Clarify.decision(), non_neg_integer()) ::
           map()
   def reading_meta(reading, band, latency_ms) do
     %{

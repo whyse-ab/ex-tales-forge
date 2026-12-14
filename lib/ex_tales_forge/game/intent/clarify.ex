@@ -34,7 +34,7 @@ defmodule TalesForge.Game.Intent.Clarify do
   confidence and candidates; it never picks the style.
 
   The game never reads the player's words for any of this: Jev does
-  (`TalesForge.AI.Jev.Reading`). The words only go to the GM to echo.
+  (`TalesForge.AI.Jev.Intent.Read`). The words only go to the GM to echo.
 
   ## The band and the candidates
 

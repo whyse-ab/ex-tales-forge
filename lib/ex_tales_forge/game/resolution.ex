@@ -8,7 +8,7 @@ defmodule TalesForge.Game.Resolution do
   (`apply_mechanics/3`).
 
   `resolve/1` runs the step: PlayerAction → handler → server mechanics → inventory → clock+move →
-  events → World.Sim → Perception → vitality → banked LP spent on improvement
+  events → World.Tick → Perception → vitality → banked LP spent on improvement
   attempts on a long rest (`TalesForge.Game.Rules.Progression`) → premise check.
   The steps of `TalesForge.Game.Turn` call this module; it calls
   none of them.
@@ -53,7 +53,7 @@ defmodule TalesForge.Game.Resolution do
   alias TalesForge.World.Clock
   alias TalesForge.World.Crossroads
   alias TalesForge.World.Perception
-  alias TalesForge.World.Sim
+  alias TalesForge.World.Tick
 
   @enforce_keys [:session, :handler, :player_action, :mechanical]
   defstruct [:session, :character, :handler, :player_action, :mechanical, opts: []]
@@ -68,7 +68,7 @@ defmodule TalesForge.Game.Resolution do
         }
 
   @doc """
-  The board step: trade, catalogue, clock and move, events, World.Sim,
+  The board step: trade, catalogue, clock and move, events, World.Tick,
   perception, reflection and learning points, then the outcome record.
   """
   @spec resolve(t()) :: map()
@@ -204,7 +204,7 @@ defmodule TalesForge.Game.Resolution do
     fronts = TalesForge.World.sim_fronts(session_id)
     people = Characters.sim_people(session_id)
     events = Events.from_turn(%{turn | fronts: fronts, people: people})
-    {:ok, sim} = Sim.tick(%{fronts: fronts, people: people, events: events})
+    {:ok, sim} = Tick.tick(%{fronts: fronts, people: people, events: events})
     Arrivals.after_tick({events, sim}, people, turn.world_after)
   end
 

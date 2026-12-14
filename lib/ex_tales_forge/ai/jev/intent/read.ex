@@ -1,4 +1,4 @@
-defmodule TalesForge.AI.Jev.Reading do
+defmodule TalesForge.AI.Jev.Intent.Read do
   @moduledoc """
   The player-intent read as **one** TypeSafe Jev call.
 
@@ -26,11 +26,29 @@ defmodule TalesForge.AI.Jev.Reading do
   Live turns call it through `TalesForge.AI.Jev.Intent` when the global
   `INTENT_JEV` switch is `:on` (`:off` never calls it). `mix
   intent.eval` measures the same request against the labelled fixture.
+
+  ## One read
+
+  The struct is one player message read by Jev in `TalesForge.AI.Jev.Intent`:
+  what was read (`context`, `raw_action`, the decision `opts`) and Jev's
+  answer (`reading`, `candidates`, `latency_ms`).
   """
+
+  @enforce_keys [:context, :raw_action]
+  defstruct [:context, :raw_action, :reading, opts: [], candidates: [], latency_ms: 0]
+
+  @type t :: %__MODULE__{
+          context: map(),
+          raw_action: String.t(),
+          opts: keyword(),
+          reading: reading() | nil,
+          candidates: [candidate()],
+          latency_ms: non_neg_integer()
+        }
 
   defmodule Choice do
     @moduledoc """
-    What `TalesForge.AI.Jev.Reading.decode/3` read from a Jev reply, built
+    What `TalesForge.AI.Jev.Intent.Read.decode/3` read from a Jev reply, built
     once and passed to each step that makes the extraction: the action and
     its target (and a sale's item; for a buy that only asks, `ask`, and for
     a kind of goods its item ids as `options`), the skill, the later action, the manner and split, the
@@ -514,11 +532,11 @@ defmodule TalesForge.AI.Jev.Reading do
   labels): `rest` is a `wait`, `none_fits` a `freeform`; the other v2 types
   have more than one v1 reading (see `v1_actions/1`).
 
-      iex> TalesForge.AI.Jev.Reading.v1_actions(:rest)
+      iex> TalesForge.AI.Jev.Intent.Read.v1_actions(:rest)
       [:wait]
-      iex> TalesForge.AI.Jev.Reading.v1_actions(:give)
+      iex> TalesForge.AI.Jev.Intent.Read.v1_actions(:give)
       [:spend, :trade]
-      iex> TalesForge.AI.Jev.Reading.v1_actions(:speak)
+      iex> TalesForge.AI.Jev.Intent.Read.v1_actions(:speak)
       [:speak]
   """
   @spec v1_actions(atom()) :: [atom()]
@@ -569,11 +587,11 @@ defmodule TalesForge.AI.Jev.Reading do
   the player accept, decline or neither, and for an unclear buy which of
   its options (only those) the player picks. None with no offer open.
 
-      iex> TalesForge.AI.Jev.Reading.offer_questions(nil)
+      iex> TalesForge.AI.Jev.Intent.Read.offer_questions(nil)
       []
       iex> offer = %{"giver" => "innkeep", "giver_name" => "Brenna Holt", "price" => 2,
       ...>   "item" => %{"id" => "ale_mug", "name" => "Ale", "quantity" => 1}}
-      iex> TalesForge.AI.Jev.Reading.offer_questions(offer) |> Keyword.keys()
+      iex> TalesForge.AI.Jev.Intent.Read.offer_questions(offer) |> Keyword.keys()
       [:offer_answer]
   """
   @spec offer_questions(map() | nil) :: keyword()
@@ -892,17 +910,17 @@ defmodule TalesForge.AI.Jev.Reading do
   (insight in catalogue v1), and a bare attack is a combat skill. Nil when
   the words name no skill.
 
-      iex> TalesForge.AI.Jev.Reading.text_skill("I try to sneak toward the cellar stairs", :move)
+      iex> TalesForge.AI.Jev.Intent.Read.text_skill("I try to sneak toward the cellar stairs", :move)
       "stealth"
-      iex> TalesForge.AI.Jev.Reading.text_skill("I try to climb down the timber frame", :interact)
+      iex> TalesForge.AI.Jev.Intent.Read.text_skill("I try to climb down the timber frame", :interact)
       "climbing"
-      iex> TalesForge.AI.Jev.Reading.text_skill("I try to persuade Caldern to talk", :speak)
+      iex> TalesForge.AI.Jev.Intent.Read.text_skill("I try to persuade Caldern to talk", :speak)
       "persuasion"
-      iex> TalesForge.AI.Jev.Reading.text_skill("I punch him", :combat)
+      iex> TalesForge.AI.Jev.Intent.Read.text_skill("I punch him", :combat)
       "unarmed_combat"
-      iex> TalesForge.AI.Jev.Reading.text_skill("I attack", :combat)
+      iex> TalesForge.AI.Jev.Intent.Read.text_skill("I attack", :combat)
       "melee_combat"
-      iex> TalesForge.AI.Jev.Reading.text_skill("I ask Marta about the road", :speak)
+      iex> TalesForge.AI.Jev.Intent.Read.text_skill("I ask Marta about the road", :speak)
       nil
   """
   @spec text_skill(String.t(), atom()) :: String.t() | nil
@@ -1008,12 +1026,12 @@ defmodule TalesForge.AI.Jev.Reading do
   more may be a short or long form of it, "Calder" for Caldern).
 
       iex> c = %{kind: :npc_elsewhere, id: "worried_merchant", name: "Henrik Bale"}
-      iex> TalesForge.AI.Jev.Reading.unnamed_elsewhere?(c, "I claim my reward")
+      iex> TalesForge.AI.Jev.Intent.Read.unnamed_elsewhere?(c, "I claim my reward")
       true
-      iex> TalesForge.AI.Jev.Reading.unnamed_elsewhere?(c, "I go and ask Henrik about it")
+      iex> TalesForge.AI.Jev.Intent.Read.unnamed_elsewhere?(c, "I go and ask Henrik about it")
       false
       iex> c = %{kind: :npc_elsewhere, id: "prospector", name: "Caldern Voss"}
-      iex> TalesForge.AI.Jev.Reading.unnamed_elsewhere?(c, "I lean in closer to Calder")
+      iex> TalesForge.AI.Jev.Intent.Read.unnamed_elsewhere?(c, "I lean in closer to Calder")
       false
   """
   @spec unnamed_elsewhere?(candidate() | map() | nil, String.t()) :: boolean()
