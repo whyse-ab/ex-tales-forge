@@ -58,8 +58,8 @@
 # migrations are [wiring]/shared, not here.
 # Costs page: /admin/operate/costs (the token-guarded GET /internal/costs controller is
 # a signed-out route, so it stays in the normal lane)
-lib/ex_tales_forge/costs.ex
-lib/ex_tales_forge/costs/
+lib/ex_tales_forge/ops/admin/costs.ex
+lib/ex_tales_forge/ops/admin/costs/
 lib/ex_tales_forge_web/live/admin/costs_live.ex
 test/ex_tales_forge/costs_test.exs
 test/ex_tales_forge/costs/
@@ -117,7 +117,7 @@ lib/ex_tales_forge/ai/jev/
 lib/ex_tales_forge/ai/gm_reasoning.ex
 lib/ex_tales_forge/characters/creation.ex
 lib/ex_tales_forge/characters/creation/
-lib/ex_tales_forge/workers/
+lib/ex_tales_forge/turn/workers/
 lib/ex_tales_forge/ai/llm.ex
 lib/ex_tales_forge/ai/llm/
 lib/ex_tales_forge_web/live/play_live.ex
@@ -127,7 +127,7 @@ lib/ex_tales_forge_web/components/play_components.ex
 # Shared files that may name [admin] modules because they mount them: the
 # router (routes), the application (supervised caches and the PR feed poller)
 # and the GET /internal/costs controller (it serves costs data; its token check
-# is TalesForge.AppRole.peer_token/0, shared). Every other shared file must not depend on
+# is TalesForge.Ops.Admin.AppRole.peer_token/0, shared). Every other shared file must not depend on
 # [admin] files either (`mix deploy.check_boundaries`).
 lib/ex_tales_forge_web/router.ex
 lib/ex_tales_forge/application.ex

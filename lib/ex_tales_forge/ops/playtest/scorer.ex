@@ -17,7 +17,7 @@ defmodule TalesForge.Ops.Playtest.Scorer do
   require Logger
 
   alias TalesForge.AI.LLM
-  alias TalesForge.Config
+  alias TalesForge.Ops.Config
   alias TalesForge.Ops.Playtest.{JevScorer, Personas, Reports}
   alias TalesForge.Repo
   alias TalesForge.Schemas.PlaytestScore

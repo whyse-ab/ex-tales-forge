@@ -2,6 +2,7 @@ defmodule Mix.Tasks.Areas.CheckTest do
   use ExUnit.Case, async: true
 
   alias Mix.Tasks.Areas.Check
+  alias Mix.Tasks.Areas.Check.Moves
 
   @areas """
   [turn]
@@ -85,6 +86,22 @@ defmodule Mix.Tasks.Areas.CheckTest do
         files: @files,
         base_allowlist: base,
         renames: [{"TalesForge.Clock", "TalesForge.World.Clock"}]
+      })
+
+    assert problems[:grown] == []
+  end
+
+  test "an allowlist entry whose caller file moved is not a new entry" do
+    base = [{"lib/costs.ex", "TalesForge.AI.Calls"}]
+    moved = [{"lib/ops/admin/costs.ex", "TalesForge.AI.Calls"}]
+
+    problems =
+      Check.problems(%{
+        areas: Check.parse_areas(@areas),
+        references: @references,
+        allowlist: moved,
+        files: @files,
+        base_allowlist: Moves.follow(base, %{"lib/costs.ex" => "lib/ops/admin/costs.ex"})
       })
 
     assert problems[:grown] == []

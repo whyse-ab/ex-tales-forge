@@ -7,7 +7,7 @@ defmodule TalesForgeWeb.PlayLive.GmReveal do
   attributes, so a config change shows on the next page load.
   """
 
-  alias TalesForge.Config
+  alias TalesForge.Ops.Config
 
   @enforce_keys [:min_delay_ms, :min_ms_per_char]
   defstruct [:min_delay_ms, :min_ms_per_char]

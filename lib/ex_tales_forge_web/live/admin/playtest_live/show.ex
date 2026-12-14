@@ -10,7 +10,7 @@ defmodule TalesForgeWeb.AdminLive.PlaytestLive.Show do
   import TalesForgeWeb.AdminComponents
   import TalesForgeWeb.CharacterChangesComponents
 
-  alias TalesForge.Config
+  alias TalesForge.Ops.Config
   alias TalesForge.Ops.Playtest
   alias TalesForge.Ops.Playtest.CharacterChanges
   alias TalesForgeWeb.TimeAgo

@@ -14,7 +14,7 @@ prod_flags = %{character_memory: false, combat_opposed: false, history_strip_inj
 
 base = Application.get_env(:ex_tales_forge, :xai_api_base, "https://api.x.ai/v1")
 model = LLM.tier2_model() |> String.replace_prefix("xai/", "")
-key = TalesForge.Config.xai_api_key()
+key = TalesForge.Ops.Config.xai_api_key()
 auth = [{"authorization", "Bearer " <> key}, {"content-type", "application/json"}]
 now = fn -> System.monotonic_time(:microsecond) end
 ms = fn us -> Float.round(us / 1000, 1) end
@@ -37,9 +37,9 @@ messages = fn ->
 end.()
 
 # Same budget as LLM.gm_opts(:lean, ...): TIER2_MAX_TOKENS + notes_budget(:lean) = 700 + 0.
-body = %{model: model, temperature: TalesForge.Config.tier2_temperature(), messages: messages,
+body = %{model: model, temperature: TalesForge.Ops.Config.tier2_temperature(), messages: messages,
   response_format: %{type: "json_schema", json_schema: %{name: "narration", schema: LLM.narration_schema(:lean), strict: true}},
-  max_tokens: TalesForge.Config.tier2_max_tokens() + 0, stream: true, stream_options: %{include_usage: true}}
+  max_tokens: TalesForge.Ops.Config.tier2_max_tokens() + 0, stream: true, stream_options: %{include_usage: true}}
 IO.puts("PROMPT chars=#{messages |> Enum.map(&String.length(&1.content)) |> Enum.sum()} msgs=#{length(messages)} max_tokens=#{body.max_tokens} temp=#{body.temperature} schema_keys=#{inspect(Map.keys(LLM.narration_schema(:lean)["properties"].values |> Map.new()))}")
 
 # Where the narrative string value ends: index just after its closing quote, or nil.

@@ -57,7 +57,7 @@ defmodule Mix.Tasks.Intent.Eval do
       600; also `JEV_PLAYER_CHARS`).
     * `--window` / `--window-tokens` — the exchanges and the token budget of
       the window Jev reads beside the line (defaults: `JEV_WINDOW_EXCHANGES`
-      and `JEV_WINDOW_TOKENS`, `TalesForge.Config`).
+      and `JEV_WINDOW_TOKENS`, `TalesForge.Ops.Config`).
     * `--window-pad` — a JSON file of `{"player", "reply"}` exchanges that fill
       a window shorter than `--window`, oldest first. For cost and latency
       runs only: items rarely have more history than one exchange.

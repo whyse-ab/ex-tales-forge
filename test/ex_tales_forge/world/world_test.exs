@@ -15,7 +15,7 @@ defmodule TalesForge.WorldTest do
   alias TalesForge.AI.LLM
   alias TalesForge.AI.Prompt.Assemble
   alias TalesForge.AI.Prompt.Files
-  alias TalesForge.Config
+  alias TalesForge.Ops.Config
   alias TalesForge.Schemas.AICall
   alias TalesForge.Turn.Context
   alias TalesForge.Turn.Intent

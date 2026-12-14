@@ -1,4 +1,4 @@
-defmodule TalesForge.Config do
+defmodule TalesForge.Ops.Config do
   @moduledoc """
   Runtime configuration loaded from environment variables.
   """
@@ -30,12 +30,12 @@ defmodule TalesForge.Config do
   @doc """
   True when persona runs may start here: `PLAYTEST_RUNNER_ENABLED` is "true"
   and this is not the production app (playtest runs live only on playtest;
-  `TalesForge.AppRole`). Persona runs, series and scoring use the same gate.
+  `TalesForge.Ops.Admin.AppRole`). Persona runs, series and scoring use the same gate.
   """
   @spec playtest_runner?() :: boolean()
   def playtest_runner? do
     Application.get_env(:ex_tales_forge, :playtest_runner_enabled, false) == true and
-      TalesForge.AppRole.here?(:playtest_runs)
+      TalesForge.Ops.Admin.AppRole.here?(:playtest_runs)
   end
 
   @doc """

@@ -4,7 +4,7 @@ defmodule TalesForge.AI.Jev.Window do
   N exchanges, oldest first, each a player line and the reply to it (the GM or
   an NPC). An opening scene is an exchange with no player line. The oldest
   exchanges drop first when the window passes its token budget
-  (`TalesForge.Config.jev_window_tokens/0`). Tokens are estimated as
+  (`TalesForge.Ops.Config.jev_window_tokens/0`). Tokens are estimated as
   characters / 4.
 
   A player line that `TalesForge.Turn.Checks.HistoryStrip.injected?/1` flags (a fake
@@ -13,7 +13,7 @@ defmodule TalesForge.AI.Jev.Window do
   `HISTORY_STRIP_INJECTION` flag is set, because the stored line is unfiltered.
   """
 
-  alias TalesForge.Config
+  alias TalesForge.Ops.Config
   alias TalesForge.Turn.Checks.HistoryStrip
 
   @player_chars 300
@@ -26,7 +26,7 @@ defmodule TalesForge.AI.Jev.Window do
   The last `opts[:window]` of `exchanges` (oldest first), with each player
   line cut to #{@player_chars} characters and each reply to its last
   #{@reply_chars}, then the oldest dropped until the rest fits in
-  `opts[:window_tokens]` tokens. Missing options come from `TalesForge.Config`.
+  `opts[:window_tokens]` tokens. Missing options come from `TalesForge.Ops.Config`.
 
       iex> alias TalesForge.AI.Jev.Window
       iex> ex = for i <- 1..3, do: %{"player" => "line \#{i}", "reply" => String.duplicate("r", 400)}
@@ -52,7 +52,7 @@ defmodule TalesForge.AI.Jev.Window do
   def window(nil, _opts), do: []
 
   @doc """
-  The last `chars` characters (default `TalesForge.Config.jev_window_tail_chars/0`)
+  The last `chars` characters (default `TalesForge.Ops.Config.jev_window_tail_chars/0`)
   of the reply of the last of `exchanges`, or nil when there is none to read
   (0 chars, no exchange or no reply).
 
@@ -99,7 +99,7 @@ end
 defmodule TalesForge.AI.Jev.SelfCheck do
   @moduledoc """
   The Jev side of the self-check (`TalesForge.Turn.Checks.SelfCheck`), behind
-  JEV_SELF_CHECK (`TalesForge.Config.jev_self_check?/0`, default off): the
+  JEV_SELF_CHECK (`TalesForge.Ops.Config.jev_self_check?/0`, default off): the
   question in the read, and the answer as a `"self_check"` parameter.
   """
 
@@ -111,7 +111,7 @@ defmodule TalesForge.AI.Jev.SelfCheck do
   `questions` unchanged.
   """
   @spec ask(keyword(), boolean()) :: keyword()
-  def ask(questions, on? \\ TalesForge.Config.jev_self_check?())
+  def ask(questions, on? \\ TalesForge.Ops.Config.jev_self_check?())
 
   def ask(questions, false), do: questions
 

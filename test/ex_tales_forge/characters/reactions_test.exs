@@ -13,7 +13,7 @@ defmodule TalesForge.Characters.ReactionsTest do
   alias TalesForge.AI.Prompt.Assemble
   alias TalesForge.AI.Prompt.Files
   alias TalesForge.Characters.Reactions
-  alias TalesForge.Config
+  alias TalesForge.Ops.Config
   alias TalesForge.Schemas.AICall
   alias TalesForge.Turn.Context
   alias TalesForge.Turn.Intent

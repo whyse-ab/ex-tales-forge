@@ -86,7 +86,10 @@ defmodule TalesForgeWeb.Plugs.TelemetryChrome do
         ""
 
       url ->
-        other = if TalesForge.AppRole.role() == :production, do: "playtest", else: "production"
+        other =
+          if TalesForge.Ops.Admin.AppRole.role() == :production,
+            do: "playtest",
+            else: "production"
 
         ~s( · <a id="telemetry-other-app" data-cross-app href="#{url}" ) <>
           ~s(style="color:#8a3b12;font-weight:600;display:inline-block;min-height:44px;line-height:44px;padding:0 4px">) <>

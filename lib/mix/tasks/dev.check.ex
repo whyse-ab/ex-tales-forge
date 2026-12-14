@@ -43,8 +43,8 @@ defmodule Mix.Tasks.Dev.Check do
   end
 
   defp check_llm do
-    provider = TalesForge.Config.llm_provider()
-    key = TalesForge.Config.xai_api_key()
+    provider = TalesForge.Ops.Config.llm_provider()
+    key = TalesForge.Ops.Config.xai_api_key()
 
     if key_present?(key) do
       Mix.shell().info("[ok] XAI_API_KEY set (#{mask(key)})")

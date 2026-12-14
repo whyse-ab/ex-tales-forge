@@ -61,8 +61,8 @@ Add an idle timeout of about 15 s without a chunk (today `receive_timeout` is 12
 
 | Env | Default | Read by |
 |---|---|---|
-| `GM_MIN_DELAY_MS` | `1500` | `TalesForge.Config.gm_min_delay_ms/0` (`env_int`) |
-| `GM_REVEAL_MIN_MS_PER_CHAR` | `8` | `TalesForge.Config.gm_reveal_min_ms_per_char/0` |
+| `GM_MIN_DELAY_MS` | `1500` | `TalesForge.Ops.Config.gm_min_delay_ms/0` (`env_int`) |
+| `GM_REVEAL_MIN_MS_PER_CHAR` | `8` | `TalesForge.Ops.Config.gm_reveal_min_ms_per_char/0` |
 
 PlayLive reads both values at mount and hands them to the hook as `data-` attributes. Prod uses the defaults (nothing set in `fly.toml`). Playtest sets them in `fly.playtest.toml` `[env]`, so Fredrik can try 1000, 1500 and 2000. A change needs a deploy or restart, and the page picks it up on the next load.
 

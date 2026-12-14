@@ -196,7 +196,7 @@ flowchart LR
   JevScorer -. "CUT: Runner.enabled?/0" .-> Runner
 ```
 
-**Change:** `enabled?/0` moves to `TalesForge.Config.playtest_runner?/0`.
+**Change:** `enabled?/0` moves to `TalesForge.Ops.Config.playtest_runner?/0`.
 That is one function and two callers.
 **Health:** cycles −2. The `Runner` 4+ params (4 of them) become a
 `%Runner.Opts{}`.

@@ -382,7 +382,7 @@ defmodule Mix.Tasks.Health.CheckTest do
       |-- lib/ex_tales_forge_web/presence.ex
       |-- lib/ex_tales_forge_web/telemetry.ex
       `-- lib/ex_tales_forge_web/other.ex
-      lib/ex_tales_forge/online.ex
+      lib/ex_tales_forge/ops/admin/online.ex
       `-- lib/ex_tales_forge_web/presence.ex
       """
 
@@ -392,7 +392,7 @@ defmodule Mix.Tasks.Health.CheckTest do
                  "to" => ["lib/ex_tales_forge_web/other.ex"]
                },
                %{
-                 "from" => "lib/ex_tales_forge/online.ex",
+                 "from" => "lib/ex_tales_forge/ops/admin/online.ex",
                  "to" => ["lib/ex_tales_forge_web/presence.ex"]
                }
              ]

@@ -1,4 +1,28 @@
-defmodule TalesForge.Tales do
+defmodule TalesForge.Turn.Tales.Tale do
+  @moduledoc """
+  One row of "Your tales": a session being played (`kind: :session`) or a
+  character draft that has not begun a tale yet (`kind: :draft`).
+  `name` is the character's name, `nil` when there is none. `status` says
+  where the tale stands; the home page turns it into words.
+  """
+
+  @enforce_keys [:kind, :id, :place, :status, :updated_at]
+  defstruct [:kind, :id, :adventure_id, :name, :place, :status, :updated_at]
+
+  @type status :: :active | :paused | :ended | :dead | :unfinished
+
+  @type t :: %__MODULE__{
+          kind: :session | :draft,
+          id: Ecto.UUID.t(),
+          adventure_id: String.t() | nil,
+          name: String.t() | nil,
+          place: String.t(),
+          status: status(),
+          updated_at: DateTime.t()
+        }
+end
+
+defmodule TalesForge.Turn.Tales do
   @moduledoc """
   "Your tales" on the home page: the sessions and the open character drafts
   that a viewer may see, as one list, last played first (`updated_at`).
@@ -18,9 +42,9 @@ defmodule TalesForge.Tales do
   alias TalesForge.Characters.Creation.Parts
   alias TalesForge.Characters.Drafts.Listing
   alias TalesForge.Repo
-  alias TalesForge.Tales.Tale
   alias TalesForge.Turn
   alias TalesForge.Turn.Schemas.GameSession
+  alias TalesForge.Turn.Tales.Tale
   alias TalesForge.World.Adventures
 
   # More than the home page shows; "Show older tales" reveals the rest.

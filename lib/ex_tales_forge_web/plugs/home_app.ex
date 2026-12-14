@@ -1,7 +1,7 @@
 defmodule TalesForgeWeb.Plugs.HomeApp do
   @moduledoc """
   Sends requests for pages that live on the other app there
-  (`TalesForge.AppRole.redirect_url/3`): on production, `/admin/playtest`
+  (`TalesForge.Ops.Admin.AppRole.redirect_url/3`): on production, `/admin/playtest`
   and below redirect to playtest. The query string is kept.
   `/team` still goes to Workflow (the router catch-all, not this plug).
   `/team/presentation` redirects to the frozen deck on this app
@@ -16,7 +16,7 @@ defmodule TalesForgeWeb.Plugs.HomeApp do
   import Plug.Conn
   import Phoenix.Controller, only: [redirect: 2]
 
-  alias TalesForge.AppRole
+  alias TalesForge.Ops.Admin.AppRole
 
   @impl Plug
   @spec init(term()) :: term()

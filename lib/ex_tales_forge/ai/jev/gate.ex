@@ -13,7 +13,7 @@ defmodule TalesForge.AI.Jev.Gate do
   require Logger
 
   alias TalesForge.AI.Jev.{Breaker, Failure}
-  alias TalesForge.Config
+  alias TalesForge.Ops.Config
 
   @doc "True when the `:intent` Jev endpoint has a key (`TYPESAFE_INTENT_API_KEY`)."
   @spec configured?() :: boolean()

@@ -116,7 +116,7 @@ defmodule TalesForge.Ops.Playtest.JevScorer do
   require Logger
 
   alias TalesForge.AI.Calls
-  alias TalesForge.Config
+  alias TalesForge.Ops.Config
   alias TalesForge.Ops.Playtest.{AffectLevels, JevScoring, Personas, Reports}
   alias TalesForge.World
 
@@ -480,7 +480,7 @@ defmodule TalesForge.Ops.Playtest.RunMeta do
   versions only.
   """
 
-  alias TalesForge.Config
+  alias TalesForge.Ops.Config
   alias TalesForge.Ops.Playtest.JevScorer
   alias TalesForge.World.Features
 

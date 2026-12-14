@@ -10,9 +10,9 @@ Files:
 
 - Docs: `docs/principles.md`, `docs/decisions.md` (mainly the 2026-10-12 entries), `AGENTS.md`, `docs/health/README.md`.
 - Turn entry: `lib/ex_tales_forge_web/live/play_live.ex`, `lib/ex_tales_forge/game_sessions.ex`, `lib/ex_tales_forge/game_sessions/turn_request.ex`.
-- Job and serialiser: `lib/ex_tales_forge/workers/process_turn.ex`, `workers/process_scene.ex`, `workers/push_work_log_turn.ex`, `lib/ex_tales_forge/world/instance.ex`, `world/turn_request.ex`.
+- Job and serialiser: `lib/ex_tales_forge/turn/workers/process_turn.ex`, `workers/process_scene.ex`, `workers/push_work_log_turn.ex`, `lib/ex_tales_forge/world/instance.ex`, `world/turn_request.ex`.
 - Pipeline: `lib/ex_tales_forge/game/turn_processor.ex`, `game/turn.ex`, `game/turn/adapters.ex`, `game/turn/gm.ex`, `game/turn/store.ex`.
-- LLM: `lib/ex_tales_forge/llm.ex`, `lib/ex_tales_forge/llm/{request,endpoint,gm_turn,stream}.ex`, `lib/ex_tales_forge/config.ex`.
+- LLM: `lib/ex_tales_forge/llm.ex`, `lib/ex_tales_forge/llm/{request,endpoint,gm_turn,stream}.ex`, `lib/ex_tales_forge/ops/config.ex`.
 - Runtime: `lib/ex_tales_forge/application.ex`, `config/config.exs`, `config/runtime.exs`, `config/prod.exs`, `config/test.exs`, `fly.toml`.
 - Data: `lib/ex_tales_forge/schemas/game_session.ex`, `priv/repo/migrations/20260702190000_create_game_core.exs`, the list of 57 migrations.
 - Tests: `test/test_helper.exs`, `test/ex_tales_forge/world/instance_test.exs`, `test/ex_tales_forge/workers/process_turn_test.exs`, `test/ex_tales_forge/turn_pipeline/*`, the layout of `test/`.
@@ -35,7 +35,7 @@ What I ran, locally, with no secrets and no network calls to any service:
 ### Q1. What stops one player action from becoming two turns?
 
 - Evidence:
-  - `ProcessTurn` is `use Oban.Worker, queue: :llm, max_attempts: 1` with no `unique:` (`lib/ex_tales_forge/workers/process_turn.ex:15`).
+  - `ProcessTurn` is `use Oban.Worker, queue: :llm, max_attempts: 1` with no `unique:` (`lib/ex_tales_forge/turn/workers/process_turn.ex:15`).
   - `ProcessScene` does have one: `unique: [period: 60, fields: [:args], keys: [:session_id], states: :incomplete]` (`workers/process_scene.ex:10`).
   - `enqueue_turn` clears the clarification with its own `Repo.update`. It then inserts the job in a second, separate step (`lib/ex_tales_forge/game_sessions.ex:594-606`, `:640-646`).
   - The `case` after `clear_clarification` only matches `{:ok, session}` (`game_sessions.ex:596-597`). A changeset error would become a `CaseClauseError`, not `{:error, _}`.

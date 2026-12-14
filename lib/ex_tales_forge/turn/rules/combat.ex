@@ -49,7 +49,7 @@ defmodule TalesForge.Turn.Rules.Combat do
   alias TalesForge.Characters
   alias TalesForge.Characters.Cast
   alias TalesForge.Characters.GameCharacter
-  alias TalesForge.Coerce
+  alias TalesForge.Turn.Rules.Coerce
   alias TalesForge.Turn.Rules.Mechanics
 
   @combat_skills ~w(melee_combat ranged_combat unarmed_combat)

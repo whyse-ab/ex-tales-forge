@@ -10,7 +10,7 @@ import Ecto.Query
 base = Application.get_env(:ex_tales_forge, :xai_api_base, "https://api.x.ai/v1")
 app_model = LLM.tier2_model() |> String.replace_prefix("xai/", "")
 model = model_override || app_model
-key = TalesForge.Config.xai_api_key()
+key = TalesForge.Ops.Config.xai_api_key()
 auth = [{"authorization", "Bearer " <> key}, {"content-type", "application/json"}]
 uri = URI.parse(base)
 now = fn -> System.monotonic_time(:microsecond) end
@@ -86,7 +86,7 @@ gm_messages = fn ->
 end
 
 gm_body = fn max_tokens ->
-  %{model: model, temperature: TalesForge.Config.tier2_temperature(), messages: gm_messages.(),
+  %{model: model, temperature: TalesForge.Ops.Config.tier2_temperature(), messages: gm_messages.(),
     response_format: %{type: "json_schema", json_schema: %{name: "narration", schema: LLM.narration_schema(LLM.gm_variant()), strict: true}},
     max_tokens: max_tokens}
 end
@@ -134,13 +134,13 @@ case exp do
     IO.puts("PROMPT_CHARS #{b.messages |> Enum.map(&String.length(&1.content)) |> Enum.sum()} msgs=#{length(b.messages)}")
     for i <- 1..n, do: stream_call.(b, i, "stream_gm_max5")
   "4s" ->
-    b = gm_body.(TalesForge.Config.tier2_max_tokens() + 100)
+    b = gm_body.(TalesForge.Ops.Config.tier2_max_tokens() + 100)
     for i <- 1..n, do: stream_call.(b, i, "stream_gm_full")
   "4n" ->
-    b = gm_body.(TalesForge.Config.tier2_max_tokens() + 100)
+    b = gm_body.(TalesForge.Ops.Config.tier2_max_tokens() + 100)
     for i <- 1..n, do: plain_call.(b, i, "nonstream_gm_full")
   "5" ->
-    b = gm_body.(TalesForge.Config.tier2_max_tokens() + 100)
+    b = gm_body.(TalesForge.Ops.Config.tier2_max_tokens() + 100)
     for i <- 1..n, do: stream_call.(b, i, "stream_gm_full")
 end
 :ok

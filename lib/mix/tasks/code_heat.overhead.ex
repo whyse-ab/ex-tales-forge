@@ -31,7 +31,7 @@ defmodule Mix.Tasks.CodeHeat.Overhead do
     modules = Maintenance.traced_modules()
 
     workloads = [
-      {"small", fn -> TalesForge.AppRole.playtest?("tales-forge-playtest") end},
+      {"small", fn -> TalesForge.Ops.Admin.AppRole.playtest?("tales-forge-playtest") end},
       {"page", fn -> TalesForgeWeb.AdminSections.breadcrumbs("costs", nil, :local) end}
     ]
 

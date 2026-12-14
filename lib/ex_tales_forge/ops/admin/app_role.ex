@@ -1,4 +1,4 @@
-defmodule TalesForge.AppRole do
+defmodule TalesForge.Ops.Admin.AppRole do
   @moduledoc """
   Which app this is (production, playtest or local) and which app owns what.
 
@@ -8,13 +8,13 @@ defmodule TalesForge.AppRole do
   back 2026-12-02), the founders' decisions and docs live on Workflow, and
   playtest runs only on playtest. The other app redirects those admin pages
   (`TalesForgeWeb.Plugs.HomeApp`), links to them from the admin nav, and
-  refuses to start a playtest run here (`TalesForge.Config.playtest_runner?/0`).
+  refuses to start a playtest run here (`TalesForge.Ops.Config.playtest_runner?/0`).
 
   The role comes from the app name (`FLY_APP_NAME`, set by Fly; config
   `:app_name`, `app_name/0`): a name containing
   "playtest" is playtest, any other name is production, and no name (dev, test)
   is `:local`, where everything is available. The other app's base URL is
-  config `TalesForge.AppRole` (`:production_url`, `:playtest_url`).
+  config `TalesForge.Ops.Admin.AppRole` (`:production_url`, `:playtest_url`).
   """
 
   alias TalesForge.Accounts.AdminPaths
@@ -48,9 +48,9 @@ defmodule TalesForge.AppRole do
   @doc """
   True for the playtest app (its name contains "playtest").
 
-      iex> TalesForge.AppRole.playtest?("tales-forge-playtest")
+      iex> TalesForge.Ops.Admin.AppRole.playtest?("tales-forge-playtest")
       true
-      iex> TalesForge.AppRole.playtest?(nil)
+      iex> TalesForge.Ops.Admin.AppRole.playtest?(nil)
       false
   """
   @spec playtest?(term()) :: boolean()
@@ -70,11 +70,11 @@ defmodule TalesForge.AppRole do
   @doc """
   This app's role, from its app name.
 
-      iex> TalesForge.AppRole.role("tales-forge-playtest")
+      iex> TalesForge.Ops.Admin.AppRole.role("tales-forge-playtest")
       :playtest
-      iex> TalesForge.AppRole.role("tales-forge")
+      iex> TalesForge.Ops.Admin.AppRole.role("tales-forge")
       :production
-      iex> TalesForge.AppRole.role("local")
+      iex> TalesForge.Ops.Admin.AppRole.role("local")
       :local
   """
   @spec role(String.t()) :: role()
@@ -92,11 +92,11 @@ defmodule TalesForge.AppRole do
   on Workflow, its own app (board card "Workflow split 5/5"). The frozen
   presentation is on this app, not in those areas.
 
-      iex> TalesForge.AppRole.home(:playtest_runs)
+      iex> TalesForge.Ops.Admin.AppRole.home(:playtest_runs)
       :playtest
-      iex> TalesForge.AppRole.home(:board)
+      iex> TalesForge.Ops.Admin.AppRole.home(:board)
       :workflow
-      iex> TalesForge.AppRole.home(:collab)
+      iex> TalesForge.Ops.Admin.AppRole.home(:collab)
       :workflow
   """
   @spec home(area()) :: :playtest | :workflow
@@ -128,23 +128,23 @@ defmodule TalesForge.AppRole do
   are `:collab`. Their old paths (`/admin/playtest`; `TalesForge.Accounts.AdminPaths`)
   count too.
 
-      iex> TalesForge.AppRole.area_for_path("/admin/playtest/abc")
+      iex> TalesForge.Ops.Admin.AppRole.area_for_path("/admin/playtest/abc")
       :playtest_runs
-      iex> TalesForge.AppRole.area_for_path("/admin/play/runs/abc")
+      iex> TalesForge.Ops.Admin.AppRole.area_for_path("/admin/play/runs/abc")
       :playtest_runs
-      iex> TalesForge.AppRole.area_for_path("/team")
+      iex> TalesForge.Ops.Admin.AppRole.area_for_path("/team")
       :board
-      iex> TalesForge.AppRole.area_for_path("/team/presentation")
+      iex> TalesForge.Ops.Admin.AppRole.area_for_path("/team/presentation")
       nil
-      iex> TalesForge.AppRole.area_for_path("/admin/team/presentation")
+      iex> TalesForge.Ops.Admin.AppRole.area_for_path("/admin/team/presentation")
       nil
-      iex> TalesForge.AppRole.area_for_path("/admin/founders/decisions/some-slug")
+      iex> TalesForge.Ops.Admin.AppRole.area_for_path("/admin/founders/decisions/some-slug")
       :collab
-      iex> TalesForge.AppRole.area_for_path("/admin/docs/personas.md")
+      iex> TalesForge.Ops.Admin.AppRole.area_for_path("/admin/docs/personas.md")
       :collab
-      iex> TalesForge.AppRole.area_for_path("/admin/docs-files/images/a.png")
+      iex> TalesForge.Ops.Admin.AppRole.area_for_path("/admin/docs-files/images/a.png")
       :collab
-      iex> TalesForge.AppRole.area_for_path("/admin/play/sessions")
+      iex> TalesForge.Ops.Admin.AppRole.area_for_path("/admin/play/sessions")
       nil
   """
   @spec area_for_path(String.t()) :: area() | nil
@@ -168,9 +168,9 @@ defmodule TalesForge.AppRole do
   the page's old path (`TalesForge.Accounts.AdminPaths.legacy/1`), which every version
   of the other app understands.
 
-      iex> TalesForge.AppRole.redirect_url("/admin/play/runs/abc", "x=1", :production)
+      iex> TalesForge.Ops.Admin.AppRole.redirect_url("/admin/play/runs/abc", "x=1", :production)
       "https://tales-forge-playtest.fly.dev/admin/playtest/abc?x=1"
-      iex> TalesForge.AppRole.redirect_url("/admin/play/runs/abc", nil, :playtest)
+      iex> TalesForge.Ops.Admin.AppRole.redirect_url("/admin/play/runs/abc", nil, :playtest)
       nil
   """
   @spec redirect_url(String.t(), String.t() | nil, role()) :: String.t() | nil
@@ -189,9 +189,9 @@ defmodule TalesForge.AppRole do
   the full URL on the app that owns it, with the page's old path (see
   `redirect_url/3`).
 
-      iex> TalesForge.AppRole.link(:playtest_runs, "/admin/play/runs", :production)
+      iex> TalesForge.Ops.Admin.AppRole.link(:playtest_runs, "/admin/play/runs", :production)
       "https://tales-forge-playtest.fly.dev/admin/playtest"
-      iex> TalesForge.AppRole.link(:playtest_runs, "/admin/play/runs", :playtest)
+      iex> TalesForge.Ops.Admin.AppRole.link(:playtest_runs, "/admin/play/runs", :playtest)
       "/admin/play/runs"
   """
   @spec link(area(), String.t(), role()) :: String.t()
@@ -207,7 +207,7 @@ defmodule TalesForge.AppRole do
       else: AdminPaths.legacy(path)
   end
 
-  @doc "Base URL of the production, playtest or Workflow app (config `TalesForge.AppRole`)."
+  @doc "Base URL of the production, playtest or Workflow app (config `TalesForge.Ops.Admin.AppRole`)."
   @spec base_url(:production | :playtest | :workflow) :: String.t()
   def base_url(:production), do: config_url(:production_url, @default_production_url)
   def base_url(:playtest), do: config_url(:playtest_url, @default_playtest_url)
@@ -216,9 +216,9 @@ defmodule TalesForge.AppRole do
   @doc """
   Display name of the app that owns `area`, e.g. for a notice or nav label.
 
-      iex> TalesForge.AppRole.home_label(:board)
+      iex> TalesForge.Ops.Admin.AppRole.home_label(:board)
       "Workflow"
-      iex> TalesForge.AppRole.home_label(:playtest_runs)
+      iex> TalesForge.Ops.Admin.AppRole.home_label(:playtest_runs)
       "playtest"
   """
   @spec home_label(area()) :: String.t()
@@ -232,11 +232,11 @@ defmodule TalesForge.AppRole do
   @doc """
   `path` with a query string appended when one is present.
 
-      iex> TalesForge.AppRole.with_query("/admin/team/presentation", "x=1")
+      iex> TalesForge.Ops.Admin.AppRole.with_query("/admin/team/presentation", "x=1")
       "/admin/team/presentation?x=1"
-      iex> TalesForge.AppRole.with_query("/admin/team/presentation", "")
+      iex> TalesForge.Ops.Admin.AppRole.with_query("/admin/team/presentation", "")
       "/admin/team/presentation"
-      iex> TalesForge.AppRole.with_query("/admin/team/presentation", nil)
+      iex> TalesForge.Ops.Admin.AppRole.with_query("/admin/team/presentation", nil)
       "/admin/team/presentation"
   """
   @spec with_query(String.t(), String.t() | nil) :: String.t()

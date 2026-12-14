@@ -20,7 +20,7 @@ defmodule TalesForge.Ops.Playtest.Runner do
 
   alias TalesForge.AI.Calls
   alias TalesForge.AI.LLM
-  alias TalesForge.Config
+  alias TalesForge.Ops.Config
 
   alias TalesForge.Ops.Playtest.{
     Growth,

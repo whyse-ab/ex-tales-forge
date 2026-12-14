@@ -30,7 +30,10 @@ defmodule Mix.Tasks.Areas.Check do
       have. A new entry needs Fredrik's OK in the PR. When REF has no list,
       this comparison is skipped. The list at REF is read with the module
       renames of `Mix.Tasks.Health.Check.Renames`, so a renamed module is
-      not a new entry.
+      not a new entry. It also reads the caller path of each base entry at
+      its new path when the caller file moved: a file that is gone at the
+      base path is found by the modules it defined, under their new names.
+      So a moved caller file is not a new entry either (issue 897).
 
   CI runs it in the Test job.
   """
@@ -39,6 +42,7 @@ defmodule Mix.Tasks.Areas.Check do
 
   import Mix.Compilers.Elixir, only: [source: 2, module: 2]
 
+  alias Mix.Tasks.Areas.Check.Moves
   alias Mix.Tasks.Health.Check.Renames
   alias TalesForge.Ops.Deploy
   alias TalesForge.Ops.Deploy.Lanes
@@ -66,7 +70,8 @@ defmodule Mix.Tasks.Areas.Check do
         references: references,
         allowlist: allowlist,
         files: String.split(out, "\n", trim: true),
-        base_allowlist: base_allowlist(opts[:base])
+        base_allowlist:
+          base_allowlist(opts[:base]) |> Moves.follow(Moves.moved_paths(opts[:base]))
       })
 
     if Enum.all?(problems, fn {_, list} -> list == [] end) do

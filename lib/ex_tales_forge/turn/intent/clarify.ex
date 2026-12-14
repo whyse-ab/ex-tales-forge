@@ -746,7 +746,7 @@ defmodule TalesForge.Turn.Intent.Bands do
   and caller overrides.
   """
 
-  alias TalesForge.Config
+  alias TalesForge.Ops.Config
   alias TalesForge.Turn.Intent.Clarification, as: IntentClarification
 
   @doc """

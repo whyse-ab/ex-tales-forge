@@ -42,7 +42,7 @@ defmodule TalesForge.AI.Jev.WindowTest do
       assert Window.tail([%{"player" => "hi"}], 200) == nil
 
       assert Window.tail(long) ==
-               Window.tail(long, TalesForge.Config.jev_window_tail_chars())
+               Window.tail(long, TalesForge.Ops.Config.jev_window_tail_chars())
     end
 
     test "over the token budget the oldest exchanges drop first, and the newest may go too" do

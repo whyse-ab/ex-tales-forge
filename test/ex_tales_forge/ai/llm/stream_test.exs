@@ -4,12 +4,12 @@ defmodule TalesForge.AI.LLM.StreamTest do
   alias TalesForge.AI.LLM
   alias TalesForge.AI.LLM.Stream, as: SSE
   alias TalesForge.AI.Prompt.Files
+  alias TalesForge.Schemas.AICall
+  alias TalesForge.Turn.Sessions
   alias TalesForge.Turn.Structs.GMStructuredResponse
   alias TalesForge.Turn.Structs.HandlerResult
   alias TalesForge.Turn.Structs.PlayerAction
   alias TalesForge.Turn.Structs.SingleAction
-  alias TalesForge.Turn.Sessions
-  alias TalesForge.Schemas.AICall
 
   doctest TalesForge.AI.LLM.Stream
 
@@ -139,7 +139,7 @@ defmodule TalesForge.AI.LLM.StreamTest do
     assert_received {:request, request}
     assert request["stream"] == true
     # No output budget on top of TIER2_MAX_TOKENS: the gm_notes budget is gone.
-    assert request["max_tokens"] == TalesForge.Config.tier2_max_tokens()
+    assert request["max_tokens"] == TalesForge.Ops.Config.tier2_max_tokens()
 
     texts = for {:text, t} <- stream_events(), do: t
     assert length(texts) > 2
@@ -193,7 +193,7 @@ defmodule TalesForge.AI.LLM.StreamTest do
     refute system =~ "gm_notes"
     refute system =~ "location_name"
     assert system =~ "Return ONLY valid JSON matching the required schema."
-    assert request["max_tokens"] == TalesForge.Config.tier2_max_tokens()
+    assert request["max_tokens"] == TalesForge.Ops.Config.tier2_max_tokens()
 
     [row] =
       Repo.all(from c in AICall, where: c.game_session_id == ^session.id and c.purpose == "gm")

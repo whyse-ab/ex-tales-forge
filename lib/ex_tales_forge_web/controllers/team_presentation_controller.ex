@@ -13,7 +13,7 @@ defmodule TalesForgeWeb.TeamPresentationController do
 
   use TalesForgeWeb, :controller
 
-  alias TalesForge.AppRole
+  alias TalesForge.Ops.Admin.AppRole
 
   @legacy_to "/admin/team/presentation"
   @allowed_ext ~w(.html .css .jpg .jpeg .webp .png .svg .ico)

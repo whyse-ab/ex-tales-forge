@@ -5,7 +5,7 @@ defmodule TalesForgeWeb.HomeComponents do
   """
   use TalesForgeWeb, :html
 
-  alias TalesForge.Tales.Tale
+  alias TalesForge.Turn.Tales.Tale
   alias TalesForge.World.Adventures
   alias TalesForgeWeb.LastPlayed
 

@@ -3,7 +3,7 @@ defmodule TalesForgeWeb.OnlineHeaderLiveTest do
 
   import Phoenix.LiveViewTest
 
-  alias TalesForge.Online.Peer
+  alias TalesForge.Ops.Admin.Online.Peer
 
   setup %{conn: conn} do
     # Restore the configured value, so later tests see the real flag.

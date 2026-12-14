@@ -1,6 +1,6 @@
 defmodule TalesForgeWeb.AdminLive.HomeAppTest do
   @moduledoc false
-  # Each thing lives in one place (TalesForge.AppRole): playtest runs on
+  # Each thing lives in one place (TalesForge.Ops.Admin.AppRole): playtest runs on
   # playtest. Sets the global app name, so not async.
   use TalesForgeWeb.ConnCase, async: false
 
@@ -9,7 +9,7 @@ defmodule TalesForgeWeb.AdminLive.HomeAppTest do
   import Phoenix.LiveViewTest
 
   alias TalesForge.Accounts.AdminPaths
-  alias TalesForge.Config
+  alias TalesForge.Ops.Config
   alias TalesForge.Ops.Playtest.{Runner, Series}
 
   @workflow "https://whyse-workflow.fly.dev"

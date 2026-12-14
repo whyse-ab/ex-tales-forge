@@ -8,7 +8,7 @@ defmodule TalesForge.Accounts.AdminPaths do
   redirects to `canonical/1` of the path (query string kept, temporary 302 so a
   revert can't be stuck behind a cached permanent redirect).
 
-  Links to the other app (playtest runs on playtest; `TalesForge.AppRole`)
+  Links to the other app (playtest runs on playtest; `TalesForge.Ops.Admin.AppRole`)
   use `legacy/1` of the path: the old path is understood by every version of
   either app, so a cross-app link works even while the two apps run
   different commits.

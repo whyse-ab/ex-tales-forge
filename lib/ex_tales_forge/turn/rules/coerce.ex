@@ -1,4 +1,4 @@
-defmodule TalesForge.Coerce do
+defmodule TalesForge.Turn.Rules.Coerce do
   @moduledoc """
   Turns a loosely typed value into an integer with a fallback: character
   stats and skills read from JSON maps, and SQL sums that come back as
@@ -14,11 +14,11 @@ defmodule TalesForge.Coerce do
   zero, an integral `Decimal` converted (a fractional one raises
   `ArgumentError`). Anything else, a string included, returns `default`.
 
-      iex> TalesForge.Coerce.to_int(7.9, 0)
+      iex> TalesForge.Turn.Rules.Coerce.to_int(7.9, 0)
       7
-      iex> TalesForge.Coerce.to_int("7", 0)
+      iex> TalesForge.Turn.Rules.Coerce.to_int("7", 0)
       0
-      iex> TalesForge.Coerce.to_int(Decimal.new(12), 0)
+      iex> TalesForge.Turn.Rules.Coerce.to_int(Decimal.new(12), 0)
       12
   """
   @spec to_int(term(), integer()) :: integer()
@@ -32,11 +32,11 @@ defmodule TalesForge.Coerce do
   integer counts, so `"12 points"` is 12); a string without one returns
   `default`.
 
-      iex> TalesForge.Coerce.parse_int("12 points", 0)
+      iex> TalesForge.Turn.Rules.Coerce.parse_int("12 points", 0)
       12
-      iex> TalesForge.Coerce.parse_int("many", 10)
+      iex> TalesForge.Turn.Rules.Coerce.parse_int("many", 10)
       10
-      iex> TalesForge.Coerce.parse_int(3.5, 10)
+      iex> TalesForge.Turn.Rules.Coerce.parse_int(3.5, 10)
       3
   """
   @spec parse_int(term(), integer()) :: integer()

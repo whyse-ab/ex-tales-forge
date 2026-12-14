@@ -2,11 +2,11 @@ defmodule TalesForge.CostsTest do
   use TalesForge.DataCase, async: false
 
   alias TalesForge.AI.Calls
-  alias TalesForge.Costs
-  alias TalesForge.Costs.Peer
-  alias TalesForge.Costs.PlaytestRuns
-  alias TalesForge.Turn.Sessions
+  alias TalesForge.Ops.Admin.Costs
+  alias TalesForge.Ops.Admin.Costs.Peer
+  alias TalesForge.Ops.Admin.Costs.PlaytestRuns
   alias TalesForge.Schemas.AICall
+  alias TalesForge.Turn.Sessions
 
   # 2026-10-15 12:00 in Stockholm (CEST, UTC+2): day starts 2026-10-14 22:00Z,
   # month starts 2026-09-30 22:00Z.
@@ -239,7 +239,7 @@ defmodule TalesForge.CostsTest do
       assert Peer.fetch() == {:error, :not_configured}
     end
 
-    test "playtest's URL comes from the one place, config TalesForge.AppRole" do
+    test "playtest's URL comes from the one place, config TalesForge.Ops.Admin.AppRole" do
       assert Peer.url() == "https://tales-forge-playtest.fly.dev/internal/costs"
       assert Peer.timeout_ms() == 2_000
     end

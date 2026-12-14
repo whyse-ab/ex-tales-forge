@@ -24,8 +24,8 @@ defmodule TalesForgeWeb.AdminLive.CodeHeatLiveTest do
       CodeHeat.save(
         %{
           {TalesForge.AI.Jev.Intent, :read, 2} => {40, 2_500_000},
-          {TalesForge.AppRole, :role, 1} => {90_000, 45_000},
-          {TalesForge.AppRole, :playtest?, 1} => {1_200_000, 30_000}
+          {TalesForge.Ops.Admin.AppRole, :role, 1} => {90_000, 45_000},
+          {TalesForge.Ops.Admin.AppRole, :playtest?, 1} => {1_200_000, 30_000}
         },
         %CodeHeat.Sample{started_at: DateTime.add(now, -1, :hour), ended_at: now, modules: 3}
       )
@@ -117,8 +117,8 @@ defmodule TalesForgeWeb.AdminLive.CodeHeatLiveTest do
     |> render_change()
 
     assert_patch(view)
-    assert has_element?(view, "#tile-TalesForge-AppRole-playtest-1", "1.2M calls")
-    refute has_element?(view, "#tile-TalesForge-AppRole-role-1")
+    assert has_element?(view, "#tile-TalesForge-Ops-Admin-AppRole-playtest-1", "1.2M calls")
+    refute has_element?(view, "#tile-TalesForge-Ops-Admin-AppRole-role-1")
     refute has_element?(view, "#tile-TalesForge-AI-Jev-Intent-read-2")
 
     {:ok, view, _html} = live(conn, ~p"/admin/operate/code-heat?level=app&metric=avg&min=x")

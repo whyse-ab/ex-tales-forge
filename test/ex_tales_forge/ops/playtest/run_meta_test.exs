@@ -41,7 +41,7 @@ defmodule TalesForge.Ops.Playtest.RunMetaTest do
     assert flags["npc_reactions"] == "on"
     assert flags["world_agents"] == "off"
     assert flags["gm_model"] == "gm-model"
-    assert flags["intent_model"] == TalesForge.Config.xai_model()
+    assert flags["intent_model"] == TalesForge.Ops.Config.xai_model()
     assert flags["jev_rubric"] == JevScorer.rubric_version("hawk")
     refute Map.has_key?(RunMeta.flags("paul"), "variant")
     assert RunMeta.flags("nobody")["jev_rubric"] == nil

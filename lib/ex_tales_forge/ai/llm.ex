@@ -8,8 +8,8 @@ defmodule TalesForge.AI.LLM do
   alias TalesForge.AI.Calls
   alias TalesForge.AI.LLM.{Endpoint, GmTurn, Request}
   alias TalesForge.AI.LLM.Stream, as: SSE
-  alias TalesForge.AppRole
-  alias TalesForge.Config
+  alias TalesForge.Ops.Admin.AppRole
+  alias TalesForge.Ops.Config
 
   alias TalesForge.Turn.Structs.GMStructuredResponse
   alias TalesForge.Turn.Structs.HandlerResult

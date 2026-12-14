@@ -30,11 +30,11 @@ defmodule TalesForge.Ops.Maintenance.CodeHeat do
 
   import Ecto.Query
 
-  alias TalesForge.AppRole
-  alias TalesForge.Coerce
+  alias TalesForge.Ops.Admin.AppRole
   alias TalesForge.Repo
   alias TalesForge.Schemas.AICall
   alias TalesForge.Schemas.CodeHeatSnapshot
+  alias TalesForge.Turn.Rules.Coerce
 
   @app :ex_tales_forge
 

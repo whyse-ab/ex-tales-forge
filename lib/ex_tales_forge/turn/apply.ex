@@ -1,7 +1,7 @@
 defmodule TalesForge.Turn.Apply do
   @moduledoc """
   Stage 3 rules that apply the outcome of sleep, pay and move to the state
-  (`TURN_APPLY_OUTCOMES=on`, `TalesForge.Config.turn_apply_outcomes?/0`).
+  (`TURN_APPLY_OUTCOMES=on`, `TalesForge.Ops.Config.turn_apply_outcomes?/0`).
   All functions are pure.
 
     * `spend_copper/1` — the amount of a payment with no

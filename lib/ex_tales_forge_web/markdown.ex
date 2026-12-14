@@ -1,4 +1,4 @@
-defmodule TalesForge.Markdown do
+defmodule TalesForgeWeb.Markdown do
   @moduledoc "Renders Markdown to safe HTML for the playtest pages."
 
   # The importer already splits YAML front matter off before storing bodies;

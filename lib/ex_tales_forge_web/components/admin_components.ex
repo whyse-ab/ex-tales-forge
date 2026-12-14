@@ -3,7 +3,7 @@ defmodule TalesForgeWeb.AdminComponents do
 
   use TalesForgeWeb, :html
 
-  alias TalesForge.AppRole
+  alias TalesForge.Ops.Admin.AppRole
   alias TalesForgeWeb.AdminSections
   alias TalesForgeWeb.TimeAgo
 
@@ -96,7 +96,7 @@ defmodule TalesForgeWeb.AdminComponents do
   A link to one `TalesForgeWeb.AdminSections` item: `navigate` for a LiveView
   in the admin live session, a plain `href` for any other page, a new tab for
   another site, and the full URL with the app's name for a page that lives on
-  the other app (`TalesForge.AppRole`).
+  the other app (`TalesForge.Ops.Admin.AppRole`).
   """
   @spec section_link(map()) :: Phoenix.LiveView.Rendered.t()
   def section_link(assigns) do

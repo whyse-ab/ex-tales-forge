@@ -1,7 +1,7 @@
 defmodule TalesForge.Presence do
   @moduledoc """
   Phoenix Presence on the app's PubSub (`TalesForge.PubSub`): which signed-in
-  founders have a page open on this app right now. `TalesForge.Online` tracks
+  founders have a page open on this app right now. `TalesForge.Ops.Admin.Online` tracks
   and reads it; nothing else should call it directly.
   """
 

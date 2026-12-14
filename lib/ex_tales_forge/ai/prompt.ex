@@ -3,7 +3,7 @@ defmodule TalesForge.AI.Prompt.Ctx do
   The input of a prompt (`TalesForge.AI.Prompt`):
 
     * `call` — the call type: `:gm`, `:scene` or `:intent`;
-    * `role` — the app role (`TalesForge.AppRole`): `:production`,
+    * `role` — the app role (`TalesForge.Ops.Admin.AppRole`): `:production`,
       `:playtest` or `:local`;
     * `flags` — the feature flags that change the prompt (`read_flags/0`);
     * `data` — the call's data (for a GM turn, the GM context of
@@ -24,26 +24,26 @@ defmodule TalesForge.AI.Prompt.Ctx do
   def from_gm_context(gm_context, call, opts \\ []) do
     %__MODULE__{
       call: call,
-      role: Keyword.get_lazy(opts, :role, &TalesForge.AppRole.role/0),
+      role: Keyword.get_lazy(opts, :role, &TalesForge.Ops.Admin.AppRole.role/0),
       flags: Keyword.get_lazy(opts, :flags, &read_flags/0),
       data: Map.merge(gm_context, Map.new(Keyword.get(opts, :data, [])))
     }
   end
 
   @doc """
-  The feature flags that change the prompt, read from `TalesForge.Config`.
+  The feature flags that change the prompt, read from `TalesForge.Ops.Config`.
   A turn reads them once, at its start.
   """
   @spec read_flags() :: %{atom() => boolean()}
   def read_flags do
     %{
-      turn_outcome_in_prompt: TalesForge.Config.turn_outcome_in_prompt?(),
-      npc_dialogue_memory: TalesForge.Config.npc_dialogue_memory?(),
-      npc_first_meeting: TalesForge.Config.npc_first_meeting?(),
-      npc_reactions: TalesForge.Config.npc_reactions?(),
-      world_agents: TalesForge.Config.world_agents?(),
-      skill_detail_level: TalesForge.Config.skill_detail_level?(),
-      skill_split: TalesForge.Config.skill_split?()
+      turn_outcome_in_prompt: TalesForge.Ops.Config.turn_outcome_in_prompt?(),
+      npc_dialogue_memory: TalesForge.Ops.Config.npc_dialogue_memory?(),
+      npc_first_meeting: TalesForge.Ops.Config.npc_first_meeting?(),
+      npc_reactions: TalesForge.Ops.Config.npc_reactions?(),
+      world_agents: TalesForge.Ops.Config.world_agents?(),
+      skill_detail_level: TalesForge.Ops.Config.skill_detail_level?(),
+      skill_split: TalesForge.Ops.Config.skill_split?()
     }
   end
 

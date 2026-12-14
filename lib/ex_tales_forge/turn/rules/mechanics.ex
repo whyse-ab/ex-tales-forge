@@ -37,7 +37,7 @@ defmodule TalesForge.Turn.Rules.Mechanics do
   end
 
   alias TalesForge.Characters.GameCharacter
-  alias TalesForge.Coerce
+  alias TalesForge.Turn.Rules.Coerce
   alias TalesForge.Turn.Structs.HandlerResult
   alias TalesForge.Turn.Structs.MechanicalResolution
   alias TalesForge.Turn.Structs.PlayerAction
@@ -144,7 +144,7 @@ defmodule TalesForge.Turn.Rules.Mechanics do
   """
   @spec skill_stat_map() :: %{String.t() => String.t()}
   def skill_stat_map,
-    do: skill_stat_map(if TalesForge.Config.jev_catalogue_v2?(), do: :v2, else: :v1)
+    do: skill_stat_map(if TalesForge.Ops.Config.jev_catalogue_v2?(), do: :v2, else: :v1)
 
   @doc "The skill list `:v1` (17 skills) or `:v2` (28 skills) with the linked stats."
   @spec skill_stat_map(:v1 | :v2) :: %{String.t() => String.t()}
@@ -191,7 +191,7 @@ defmodule TalesForge.Turn.Rules.Mechanics do
   @spec infer_check_skill(String.t()) :: String.t() | nil
   def infer_check_skill(action) when is_binary(action) do
     hints =
-      if TalesForge.Config.jev_catalogue_v2?(),
+      if TalesForge.Ops.Config.jev_catalogue_v2?(),
         do: @check_skill_hints_v2,
         else: @check_skill_hints
 
@@ -337,7 +337,7 @@ defmodule TalesForge.Turn.Rules.Mechanics do
   (one number gives the first part; the second part is the remainder).
 
   The thresholds come from `settings` (default
-  `TalesForge.Config.skill_split_settings/0`, d100 scale):
+  `TalesForge.Ops.Config.skill_split_settings/0`, d100 scale):
 
     * from `start`, the player can split into two even parts;
     * from `triple`, the player can also split into three even parts, or into
@@ -378,7 +378,7 @@ defmodule TalesForge.Turn.Rules.Mechanics do
     do: split_levels({level, level}, request, settings)
 
   def split_levels({raw, effective}, request, nil),
-    do: split_levels({raw, effective}, request, TalesForge.Config.skill_split_settings())
+    do: split_levels({raw, effective}, request, TalesForge.Ops.Config.skill_split_settings())
 
   def split_levels({_raw, effective}, 1, _settings), do: {:ok, [effective]}
 

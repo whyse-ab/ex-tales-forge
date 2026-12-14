@@ -8,8 +8,8 @@ defmodule TalesForgeWeb.XSignInTest do
   alias TalesForge.Accounts.Players
   alias TalesForge.Accounts.Players.{Player, Profile}
   alias TalesForge.Repo
-  alias TalesForge.Tales.NotFound
   alias TalesForge.Turn.Sessions
+  alias TalesForge.Turn.Tales.NotFound
 
   @stub TalesForge.Accounts.PlayerAuth.X
   @callback_url TalesForgeWeb.Endpoint.url() <> "/auth/x/callback"

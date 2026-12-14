@@ -1,15 +1,15 @@
 defmodule TalesForge.CoerceGuardTest do
   @moduledoc """
-  `TalesForge.Coerce` is the only `to_int` in `lib/`. Six private copies
+  `TalesForge.Turn.Rules.Coerce` is the only `to_int` in `lib/`. Six private copies
   with drifting rules (some parsed strings, some did not, two read
   `Decimal`) were merged into it; this keeps a seventh from growing back.
   """
   use ExUnit.Case, async: true
 
-  @home "lib/ex_tales_forge/coerce.ex"
+  @home "lib/ex_tales_forge/turn/rules/coerce.ex"
   @copy ~r/^\s*defp?\s+to_int\(/m
 
-  test "no to_int helper outside TalesForge.Coerce" do
+  test "no to_int helper outside TalesForge.Turn.Rules.Coerce" do
     {out, 0} = System.cmd("git", ["ls-files", "lib/*.ex"])
 
     copies =
@@ -24,8 +24,8 @@ defmodule TalesForge.CoerceGuardTest do
 
     #{Enum.join(copies, "\n")}
 
-    Use TalesForge.Coerce.to_int/2 (numbers, Decimal) or
-    TalesForge.Coerce.parse_int/2 (also parses strings) instead.
+    Use TalesForge.Turn.Rules.Coerce.to_int/2 (numbers, Decimal) or
+    TalesForge.Turn.Rules.Coerce.parse_int/2 (also parses strings) instead.
     """
   end
 end

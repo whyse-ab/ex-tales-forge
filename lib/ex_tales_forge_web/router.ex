@@ -20,7 +20,7 @@ defmodule TalesForgeWeb.Router do
   (`/manifest.webmanifest`), the `/team/presentation` redirect (the admin page
   then does the sign-in) and the token-guarded machine-to-machine
   `/internal/costs`, `/internal/version` and `/internal/product/*`. The Workflow paths
-  (`TalesForge.AppRole.workflow_paths/0`) redirect to the Workflow app for 30 days. Static assets are served by the endpoint before the router.
+  (`TalesForge.Ops.Admin.AppRole.workflow_paths/0`) redirect to the Workflow app for 30 days. Static assets are served by the endpoint before the router.
   """
 
   use TalesForgeWeb, :router
@@ -41,7 +41,7 @@ defmodule TalesForgeWeb.Router do
   end
 
   # The default for every page: pages that live on the other app (playtest
-  # runs on playtest; TalesForge.AppRole) redirect there,
+  # runs on playtest; TalesForge.Ops.Admin.AppRole) redirect there,
   # then a signed-in GitHub team member, otherwise a redirect to the sign-in
   # card (/admin/login for /admin/*, /sign-in for the rest). LiveViews are also checked on mount (the
   # live_sessions below plus `TalesForgeWeb.LiveAuth` in every `:live_view`), so
@@ -141,7 +141,7 @@ defmodule TalesForgeWeb.Router do
       live "/operate/code-heat", CodeHeatLive, :index
     end
 
-    # Pages that live on one app only (TalesForge.AppRole): playtest runs on
+    # Pages that live on one app only (TalesForge.Ops.Admin.AppRole): playtest runs on
     # playtest; decisions and docs on Workflow. Their own live_sessions, so navigating to
     # them is a full page load through the :browser pipeline, where HomeApp
     # sends them to the other app when they don't live here.
@@ -249,7 +249,7 @@ defmodule TalesForgeWeb.Router do
   # Remove this scope after the 30 days (docs/decisions.md). `/team` stays
   # here; `/team/presentation` is handled above.
   scope "/", TalesForgeWeb do
-    for path <- TalesForge.AppRole.workflow_paths() do
+    for path <- TalesForge.Ops.Admin.AppRole.workflow_paths() do
       match :*, path, WorkflowRedirectController, :show
       match :*, path <> "/*rest", WorkflowRedirectController, :show
     end

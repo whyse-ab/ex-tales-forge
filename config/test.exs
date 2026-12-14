@@ -62,12 +62,13 @@ config :ex_tales_forge, :llm_req_options, plug: {Req.Test, TalesForge.AI.LLM}
 
 # Admin costs page peer HTTP goes to Req.Test stubs; the peer URL/token are
 # unset unless a test puts them.
-config :ex_tales_forge, :costs_peer_req_options, plug: {Req.Test, TalesForge.Costs.Peer}
+config :ex_tales_forge, :costs_peer_req_options, plug: {Req.Test, TalesForge.Ops.Admin.Costs.Peer}
 
 config :ex_tales_forge, :version_peer_req_options,
-  plug: {Req.Test, TalesForge.ProductApi.RunningCommits}
+  plug: {Req.Test, TalesForge.Ops.Admin.ProductApi.RunningCommits}
 
-config :ex_tales_forge, :online_peer_req_options, plug: {Req.Test, TalesForge.Online.Peer}
+config :ex_tales_forge, :online_peer_req_options,
+  plug: {Req.Test, TalesForge.Ops.Admin.Online.Peer}
 
 # Jev HTTP goes to Req.Test stubs; no real TypeSafe calls in CI.
 # Jev HTTP goes to Req.Test when a test sets :api_key; default nil so Scorer
@@ -94,10 +95,10 @@ config :ex_tales_forge, :jev_breaker, false
 # Session versus canon: tests stub the Jev labeller (TalesForge.World.Canon.Classifier).
 config :ex_tales_forge, :canon_classifier, TalesForge.World.Canon.ClassifierStub
 
-# The Workflow client (TalesForge.WorkflowClient.Http) calls Req.Test stubs.
+# The Workflow client (TalesForge.Ops.WorkflowClient.Http) calls Req.Test stubs.
 
 config :ex_tales_forge, :workflow_client_req_options,
-  plug: {Req.Test, TalesForge.WorkflowClient.Http}
+  plug: {Req.Test, TalesForge.Ops.WorkflowClient.Http}
 
 # Character memory compression (TalesForge.Characters.Memory.Compression) runs inline.
 config :ex_tales_forge, :character_memory_compress, :sync

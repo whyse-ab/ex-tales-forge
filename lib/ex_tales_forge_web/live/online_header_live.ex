@@ -5,7 +5,7 @@ defmodule TalesForgeWeb.OnlineHeaderLive do
   counter "Founders: 2" that opens a list.
 
   - Founders: one row per person with a page open on production or playtest
-    (`TalesForge.Online.people/1`); under the name, one smaller line per page
+    (`TalesForge.Ops.Admin.Online.people/1`); under the name, one smaller line per page
     and app ("Docs on playtest"), each once. The count is people, not tabs.
   - Each entry has a "Chat" button. It opens the team chat
     (`TalesForgeWeb.TeamChatLive`, config `:team_chat_live`, nested here) with
@@ -22,7 +22,7 @@ defmodule TalesForgeWeb.OnlineHeaderLive do
   use TalesForgeWeb, :live_view
 
   alias Phoenix.LiveView.JS
-  alias TalesForge.Online
+  alias TalesForge.Ops.Admin.Online
 
   @refresh_ms 30_000
 
@@ -199,7 +199,7 @@ defmodule TalesForgeWeb.OnlineHeaderLive do
   defp chat(assigns) do
     ~H"""
     <a
-      href={TalesForge.AppRole.base_url(:production) <> "/team"}
+      href={TalesForge.Ops.Admin.AppRole.base_url(:production) <> "/team"}
       aria-label={"Chat with #{@who} on production"}
       class="inline-flex min-h-9 shrink-0 items-center rounded-full border border-[var(--paper-rule)] px-2.5 py-1 text-xs font-semibold hover:bg-[var(--paper-bg)]"
     >
@@ -214,7 +214,8 @@ defmodule TalesForgeWeb.OnlineHeaderLive do
   defp chat_live do
     mod = Application.get_env(:ex_tales_forge, :team_chat_live)
 
-    if not Online.chat_placeholder?() and TalesForge.AppRole.here?(:board) and is_atom(mod) and
+    if not Online.chat_placeholder?() and TalesForge.Ops.Admin.AppRole.here?(:board) and
+         is_atom(mod) and
          not is_nil(mod) and Code.ensure_loaded?(mod),
        do: mod
   end

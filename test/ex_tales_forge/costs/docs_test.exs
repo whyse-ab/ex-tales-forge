@@ -1,4 +1,4 @@
-defmodule TalesForge.Costs.DocsTest do
+defmodule TalesForge.Ops.Admin.Costs.DocsTest do
   @moduledoc """
   Coding standards for the costs modules (ex-tales-forge
   docs/coding-standards.md): a `@moduledoc` and a `@doc` on every public
@@ -7,9 +7,9 @@ defmodule TalesForge.Costs.DocsTest do
   use ExUnit.Case, async: true
 
   for module <- [
-        TalesForge.Costs,
-        TalesForge.Costs.Peer,
-        TalesForge.Costs.PlaytestRuns,
+        TalesForge.Ops.Admin.Costs,
+        TalesForge.Ops.Admin.Costs.Peer,
+        TalesForge.Ops.Admin.Costs.PlaytestRuns,
         TalesForgeWeb.CostsPeerController
       ] do
     test "#{inspect(module)} documents the module and every public function" do
