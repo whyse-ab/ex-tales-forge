@@ -41,7 +41,7 @@ defmodule TalesForge.Game.Ledger do
   @fact "ledger.fact"
   @refusal "ledger.refusal"
 
-  @typedoc "A ledger row (`TalesForge.Game.Ledger.Facts.row/0`)."
+  @typedoc "A ledger row (`t:TalesForge.Game.Ledger.Facts.row/0`)."
   @type row :: Facts.row()
 
   @doc "The session's ledger rows, oldest first."

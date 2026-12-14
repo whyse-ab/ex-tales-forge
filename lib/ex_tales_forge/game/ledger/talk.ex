@@ -179,7 +179,7 @@ defmodule TalesForge.Game.Ledger.Talk.Models do
   @moduledoc """
   The model adapter of `TalesForge.Game.Ledger.Talk`: Jev reads the words
   (`TalesForge.AI.Jev.pick/3`) and the LLM writes the prose
-  (`TalesForge.AI.Jev.prose/3`).
+  (`TalesForge.AI.LLM.Prose.complete/3`).
   """
 
   @behaviour TalesForge.Game.Ledger.Talk.Adapter
@@ -197,5 +197,5 @@ defmodule TalesForge.Game.Ledger.Talk.Models do
       )
 
   @impl true
-  def speak(system, user, opts), do: TalesForge.AI.Jev.prose(system, user, opts)
+  def speak(system, user, opts), do: TalesForge.AI.LLM.Prose.complete(system, user, opts)
 end
