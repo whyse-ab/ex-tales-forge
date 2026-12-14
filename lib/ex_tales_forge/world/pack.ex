@@ -356,7 +356,7 @@ defmodule TalesForge.World.Pack do
     }
   end
 
-  # The world config of the economy  # The world config of the economy (TalesForge.Turn.Rules.Economy).
+  # The world config of the economy  # The world config of the economy (TalesForge.Game.Rules.Economy).
   defp economy(adventure) do
     case adventure["unskilled_wage_copper_per_hour"] do
       wage when is_integer(wage) -> %{"unskilled_wage_copper_per_hour" => wage}
@@ -508,10 +508,10 @@ defmodule TalesForge.World.Pack do
     |> put_movement_keys(attrs)
   end
 
-  # Optional movement keys (`TalesForge.Turn.Rules.Movement`): other names for the
+  # Optional movement keys (`TalesForge.Game.Rules.Movement`): other names for the
   # place, the exit "leave" means, whether travel through it stops here, and
   # the place it is in (`parent`), with its position there (`at`) and the
-  # size of its own cells (`scale`, `cell_m`), see TalesForge.Turn.Rules.Travel.
+  # size of its own cells (`scale`, `cell_m`), see TalesForge.Game.Rules.Travel.
   defp put_movement_keys(location, attrs) do
     location
     |> maybe_put_location("aliases", attrs["aliases"] && List.wrap(attrs["aliases"]))

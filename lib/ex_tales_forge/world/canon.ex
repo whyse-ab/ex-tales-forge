@@ -28,8 +28,8 @@ defmodule TalesForge.World.Canon do
     SessionSnapshot
   }
 
+  alias TalesForge.Game.Schemas.GameSession
   alias TalesForge.Repo
-  alias TalesForge.Turn.Schemas.GameSession
 
   @typedoc "The result of `review/1`."
   @type review :: %{

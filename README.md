@@ -10,7 +10,7 @@ The game is early — a hobby project by Fredrik Pahlén at [Whyse AB](https://g
 
 What the code does today (`config/config.exs`, `lib/ex_tales_forge/ops/config.ex`, `lib/ex_tales_forge/ai/llm.ex`):
 
-- **The game master is xAI Grok.** `TalesForge.LLM.complete_turn/1` (from `TalesForge.Turn.Gm`) narrates each turn and streams the text as it arrives. Character creation also calls Grok (`complete_creation_gm`, `complete_creation_fill`).
+- **The game master is xAI Grok.** `TalesForge.LLM.complete_turn/1` (from `TalesForge.Game.Gm`) narrates each turn and streams the text as it arrives. Character creation also calls Grok (`complete_creation_gm`, `complete_creation_fill`).
 - **Default model: `grok-4.20-0309-non-reasoning`** (`TalesForge.Ops.Config.default_xai_model/0`). Set `XAI_MODEL` to change it. If you set a reasoning model, the code logs a warning and uses the default for turns (`TalesForge.LLM.effective_xai_model/0`), because reasoning models are too slow for live play. `TIER1_MODEL` and `TIER2_MODEL` can override the model per tier; when they are unset, both use this xAI model. Turn narration and character-creation calls use tier 2.
 - **Portraits on the site were made with Grok Imagine.** They are static images (the front-door faces live under `priv/static/images/front-door/`). The running game does not call an image API.
 - **Spend is tracked** per call in an `ai_calls` table. In production the caps default to $1 per tale and $10 per day (`AI_CAP_SESSION_USD`, `AI_CAP_DAY_USD`).
@@ -40,7 +40,7 @@ Every stage takes a `%Turn{}` and returns a `%Turn{}`. The core is plain data in
 
 Easy To Change (ETC) is the engineering north star: a pure core, with effects at the edges. The full list is in [docs/principles.md](docs/principles.md).
 
-The stack is Elixir 1.18 on OTP 27, Phoenix 1.8 and LiveView 1.2, PostgreSQL, and Oban. One `TalesForge.Turn.Instance` process runs per live game.
+The stack is Elixir 1.18 on OTP 27, Phoenix 1.8 and LiveView 1.2, PostgreSQL, and Oban. One `TalesForge.Game.Instance` process runs per live game.
 
 ## Run it locally
 

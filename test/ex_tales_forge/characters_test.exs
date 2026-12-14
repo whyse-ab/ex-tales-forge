@@ -7,11 +7,11 @@ defmodule TalesForge.CharactersTest do
 
   alias TalesForge.Characters
   alias TalesForge.Characters.{Bookmarks, Initiative, Memory, Moment, Roster, Seeding, Store}
-  alias TalesForge.Turn.Sessions
+  alias TalesForge.Game.Schemas.GameSession
+  alias TalesForge.Game.Schemas.SessionEvent
+  alias TalesForge.Game.Schemas.Turn
+  alias TalesForge.Game.Sessions
   alias TalesForge.Repo
-  alias TalesForge.Turn.Schemas.GameSession
-  alias TalesForge.Turn.Schemas.SessionEvent
-  alias TalesForge.Turn.Schemas.Turn
   alias TalesForge.World.Fronts
 
   defp session(name) do

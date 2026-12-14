@@ -3,13 +3,13 @@ defmodule TalesForgeWeb.AdminLive.CostsLiveTest do
 
   import Phoenix.LiveViewTest
 
+  alias TalesForge.Game.Sessions
   alias TalesForge.Ops.Admin.Costs
   alias TalesForge.Ops.Admin.Costs.Peer
   alias TalesForge.Ops.Admin.Costs.PlaytestRuns
   alias TalesForge.Repo
   alias TalesForge.Schemas.AICall
   alias TalesForge.Schemas.PlaytestRun
-  alias TalesForge.Turn.Sessions
 
   setup %{conn: conn} do
     on_exit(fn ->
@@ -220,7 +220,7 @@ defmodule TalesForgeWeb.AdminLive.CostsLiveTest do
   test "calls by type: breakdown with persona apart, cache, idle gap and recent sessions",
        %{conn: conn} do
     {:ok, session} =
-      TalesForge.Turn.Sessions.create_session(%{name: "Metrics", adventure_id: "tin_valley"})
+      TalesForge.Game.Sessions.create_session(%{name: "Metrics", adventure_id: "tin_valley"})
 
     now = DateTime.utc_now()
 

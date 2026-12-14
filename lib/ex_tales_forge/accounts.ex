@@ -2,7 +2,7 @@ defmodule TalesForge.Accounts do
   @moduledoc """
   Owns: Sign-in with GitHub, X and the reviewer code. Players, the waitlist and admission. The bearer token of the `/internal/*` endpoints. The old admin paths.
 
-  Does not belong here: Characters, also the character of a player (use Characters). Game sessions and turns (use Turn). Pages, plugs and controllers (use Web). Which app this is, and other tooling (use Ops).
+  Does not belong here: Characters, also the character of a player (use Characters). Game sessions and turns (use Game). Pages, plugs and controllers (use Web). Which app this is, and other tooling (use Ops).
 
   The one public module of the Accounts area (decision 0012). The area has
   these parts:

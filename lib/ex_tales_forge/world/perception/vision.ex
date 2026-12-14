@@ -6,9 +6,9 @@ defmodule TalesForge.World.Perception.Vision do
   """
   alias TalesForge.Characters
 
+  alias TalesForge.Game.Schemas.GameSession
+  alias TalesForge.Game.Schemas.SessionEvent
   alias TalesForge.Repo
-  alias TalesForge.Turn.Schemas.GameSession
-  alias TalesForge.Turn.Schemas.SessionEvent
   alias TalesForge.World.Fronts
 
   import Ecto.Query

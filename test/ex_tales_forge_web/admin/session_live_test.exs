@@ -3,7 +3,7 @@ defmodule TalesForgeWeb.AdminLive.SessionLiveTest do
 
   import Phoenix.LiveViewTest
 
-  alias TalesForge.Turn.Sessions
+  alias TalesForge.Game.Sessions
   alias TalesForge.Ops.Admin
 
   setup %{conn: conn} do

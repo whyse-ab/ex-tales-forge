@@ -11,8 +11,8 @@ defmodule TalesForgeWeb.AccessControlTest do
   import Phoenix.LiveViewTest
 
   alias Phoenix.LiveView.Socket
+  alias TalesForge.Game.Sessions
   alias TalesForge.Repo
-  alias TalesForge.Turn.Sessions
   alias TalesForgeWeb.AdminLive.Hooks
 
   # {verb, path} of every route anyone may call signed out. Adding a route here
@@ -141,7 +141,7 @@ defmodule TalesForgeWeb.AccessControlTest do
       {:ok, _session} =
         Sessions.create_session(%{name: "Secret Gate", adventure_id: "tin_valley"})
 
-      sessions = Repo.aggregate(TalesForge.Turn.Schemas.GameSession, :count)
+      sessions = Repo.aggregate(TalesForge.Game.Schemas.GameSession, :count)
       jobs = Repo.aggregate(Oban.Job, :count)
 
       html = build_conn() |> get(~p"/") |> html_response(200)
@@ -164,7 +164,7 @@ defmodule TalesForgeWeb.AccessControlTest do
       # The quick start event does nothing for a visitor.
       render_hook(view, "new_session", %{"adventure" => "tin_valley"})
 
-      assert Repo.aggregate(TalesForge.Turn.Schemas.GameSession, :count) == sessions
+      assert Repo.aggregate(TalesForge.Game.Schemas.GameSession, :count) == sessions
       assert Repo.aggregate(Oban.Job, :count) == jobs
     end
 

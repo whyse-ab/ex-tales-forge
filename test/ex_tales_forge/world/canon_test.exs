@@ -1,9 +1,9 @@
 defmodule TalesForge.World.CanonTest do
   use TalesForge.DataCase, async: false
 
-  alias TalesForge.Turn.Sessions
+  alias TalesForge.Game.Schemas.GameSession
+  alias TalesForge.Game.Sessions
   alias TalesForge.Repo
-  alias TalesForge.Turn.Schemas.GameSession
   alias TalesForge.World
   alias TalesForge.World.Canon
   alias TalesForge.World.Canon.Ruling

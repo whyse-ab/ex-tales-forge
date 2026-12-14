@@ -4,9 +4,9 @@ defmodule TalesForge.Characters.Cast.FirstMeetingTest do
 
   alias TalesForge.Characters.Cast.FirstMeeting
   alias TalesForge.Characters.Roster
-  alias TalesForge.Turn.Sessions
+  alias TalesForge.Game.Schemas.GameSession
+  alias TalesForge.Game.Sessions
   alias TalesForge.Repo
-  alias TalesForge.Turn.Schemas.GameSession
 
   doctest TalesForge.Characters.Cast.FirstMeeting
 

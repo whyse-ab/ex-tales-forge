@@ -4,7 +4,7 @@ defmodule TalesForge.CharacterCreationTest do
   alias TalesForge.Characters.Creation, as: CC
   alias TalesForge.Characters.Creation.{Draft, Options}
   alias TalesForge.Characters.{Defaults, Psyche}
-  alias TalesForge.Turn.Rules.Mechanics
+  alias TalesForge.Game.Rules.Mechanics
   alias TalesForge.World.Pack
 
   doctest CC, only: [level_cost: 3]
@@ -477,7 +477,7 @@ defmodule TalesForge.CharacterCreationTest do
       assert c["wound_max"] == Mechanics.wound_max(%{"stats" => c["stats"]})
 
       assert c["coins"] ==
-               TalesForge.Turn.Trade.Inventory.normalize_coins(
+               TalesForge.Game.Trade.Inventory.normalize_coins(
                  Defaults.rules(@adventure)["standings"]["commoner"]["coins"]
                )
 

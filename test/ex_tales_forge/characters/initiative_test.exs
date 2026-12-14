@@ -1,18 +1,18 @@
 defmodule TalesForge.Characters.InitiativeTest do
   # Refactor 10e: what a turn means for the present NPCs comes in as
   # Intentions (TalesForge.Characters.NpcIntentions.intentions/1) that the turn applies
-  # (TalesForge.Turn.Intentions.apply_all/2). Before 10e these were
+  # (TalesForge.Game.Intentions.apply_all/2). Before 10e these were
   # Jido signals to the NPC agents.
   use TalesForge.DataCase, async: false
   alias TalesForge.Characters.People
 
-  alias TalesForge.Characters.{Initiative, NpcIntentions, Roster}
   alias TalesForge.Characters.Cast.FirstMeeting
+  alias TalesForge.Characters.{Initiative, NpcIntentions, Roster}
   alias TalesForge.Characters.Memory
-  alias TalesForge.Turn.Intentions
-  alias TalesForge.Turn.Sessions
-  alias TalesForge.Turn.Intention
-  alias TalesForge.Turn.Sessions.PubSub, as: SessionPubSub
+  alias TalesForge.Game.Intention
+  alias TalesForge.Game.Intentions
+  alias TalesForge.Game.Sessions
+  alias TalesForge.Game.Sessions.PubSub, as: SessionPubSub
 
   # A finished turn of `session` in which `delta` ticks passed.
   defp turn(session, handler, raw_action, delta \\ 0) do
@@ -199,7 +199,7 @@ defmodule TalesForge.Characters.InitiativeTest do
       "confidence" => 0.9
     }
 
-    assert {:ok, _} = TalesForge.Turn.Processor.run(session.id, {"Hello, Marta.", action})
+    assert {:ok, _} = TalesForge.Game.Processor.run(session.id, {"Hello, Marta.", action})
 
     assert_no_copy(session, "Hello, Marta.")
     marta = People.get(session.id, "marta_kellen")
@@ -232,7 +232,7 @@ defmodule TalesForge.Characters.InitiativeTest do
     }
 
     # Through the turn job, as the play page submits it: the broadcast comes
-    # from wherever the turn commits (Turn.Instance from refactor 10f PR 2).
+    # from wherever the turn commits (Game.Instance from refactor 10f PR 2).
     assert :ok =
              TalesForge.Workers.ProcessTurn.perform(%Oban.Job{
                args: %{

@@ -6,9 +6,9 @@ defmodule TalesForge.AI.Calls.TagsTest do
   alias TalesForge.AI.Calls
   alias TalesForge.AI.Calls.{Steps, Tags}
   alias TalesForge.AI.LLM
-  alias TalesForge.Turn.Sessions
+  alias TalesForge.Game.Schemas.GameSession
+  alias TalesForge.Game.Sessions
   alias TalesForge.Schemas.AICall
-  alias TalesForge.Turn.Schemas.GameSession
 
   setup do
     on_exit(fn ->

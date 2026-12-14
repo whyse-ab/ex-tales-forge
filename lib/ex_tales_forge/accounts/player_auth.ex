@@ -1,6 +1,6 @@
 defmodule TalesForge.Accounts.PlayerAuth do
   @moduledoc """
-  Who plays: one `TalesForge.Turn.Tales.Viewer` from the session, rechecked on
+  Who plays: one `TalesForge.Game.Tales.Viewer` from the session, rechecked on
   every request and LiveView mount. In this order:
 
     * a GitHub team member (`TalesForge.Accounts.AdminAuth`): sees every tale;
@@ -16,7 +16,7 @@ defmodule TalesForge.Accounts.PlayerAuth do
   alias TalesForge.Accounts.Players
   alias TalesForge.Accounts.Players.Player
   alias TalesForge.Accounts.ReviewerAuth.Boot
-  alias TalesForge.Turn.Tales.Viewer
+  alias TalesForge.Game.Tales.Viewer
 
   @player_key "player_id"
   @reviewer_key "reviewer"

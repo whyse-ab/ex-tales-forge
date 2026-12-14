@@ -17,11 +17,11 @@ defmodule TalesForge.Ops.Playtest.Scorer do
   require Logger
 
   alias TalesForge.AI.LLM
+  alias TalesForge.Game
   alias TalesForge.Ops.Config
   alias TalesForge.Ops.Playtest.{JevScorer, Personas, Reports}
   alias TalesForge.Repo
   alias TalesForge.Schemas.PlaytestScore
-  alias TalesForge.Turn
 
   @rubric "v1"
   @scoreable ~w(finished stopped)
@@ -108,10 +108,10 @@ defmodule TalesForge.Ops.Playtest.Scorer do
 
   defp record(session_id) do
     turns = session_id |> Reports.turn_records() |> Map.new(&{&1.id, &1})
-    session = session_id |> Turn.get_session!() |> Repo.preload([:turns, :scenes])
+    session = session_id |> Game.get_session!() |> Repo.preload([:turns, :scenes])
 
     session
-    |> Turn.transcript()
+    |> Game.transcript()
     |> Enum.map_join("\n", fn entry -> record_line(entry, turns) end)
   end
 

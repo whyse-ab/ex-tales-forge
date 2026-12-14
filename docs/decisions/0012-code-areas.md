@@ -25,6 +25,8 @@
 | Accounts | `TalesForge.Accounts` | `player_auth`, `admin_auth`, `reviewer_auth`, `players`, `bearer_token` |
 | Ops | `TalesForge.Ops` | tooling that is not the game: `playtest`, `intent_eval`, `deploy_lanes`, `code_heat`, `dep_warnings`, `admin` |
 
+2026-12-14: the Turn area is now Game (`TalesForge.Game`, `lib/ex_tales_forge/game/`), see 0024.
+
 ### Rules
 
 - An area's schemas live in that area, not in a shared `schemas` folder.

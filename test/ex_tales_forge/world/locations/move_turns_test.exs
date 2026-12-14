@@ -1,9 +1,9 @@
 defmodule TalesForge.World.Locations.MoveTurnsTest do
   @moduledoc """
-  Moves through the real turn path (`TalesForge.Turn.Processor.run/3`)
+  Moves through the real turn path (`TalesForge.Game.Processor.run/3`)
   with TURN_APPLY_OUTCOMES on: the intent is Jev's reading
   through `TalesForge.AI.Jev.Intent.decide/1` (band, clarify step and validation
-  against the session's intent context), as in `TalesForge.Turn.Sessions`.
+  against the session's intent context), as in `TalesForge.Game.Sessions`.
   Playtest sessions 9747d773 and 39fcbc9d (2026-10-21).
   """
 
@@ -15,20 +15,20 @@ defmodule TalesForge.World.Locations.MoveTurnsTest do
   alias TalesForge.AI.Jev.Intent
   alias TalesForge.AI.Jev.Read
   alias TalesForge.AI.Jev.Reading
-  alias TalesForge.Turn.Context
-  alias TalesForge.Turn.Processor.Scene, as: SceneProcessor
-  alias TalesForge.Turn.Processor
-  alias TalesForge.Turn.Structs.PlayerAction
-  alias TalesForge.Turn.Sessions
-  alias TalesForge.Turn.Schemas.GameSession
-  alias TalesForge.Turn.Schemas.SessionEvent
+  alias TalesForge.Game.Context
+  alias TalesForge.Game.Processor
+  alias TalesForge.Game.Processor.Scene, as: SceneProcessor
+  alias TalesForge.Game.Schemas.GameSession
+  alias TalesForge.Game.Schemas.SessionEvent
+  alias TalesForge.Game.Sessions
+  alias TalesForge.Game.Structs.PlayerAction
   alias TalesForge.World.Locations.{Grid, Pack, Position, Positions}
   alias TalesForge.World.Schemas.Scene
 
   doctest TalesForge.World.Locations.Destination
   doctest TalesForge.World.Locations.NoMove
   doctest TalesForge.World.Locations.Named
-  doctest TalesForge.Turn.NarratedArrival
+  doctest TalesForge.Game.NarratedArrival
 
   setup do
     System.put_env("TURN_APPLY_OUTCOMES", "on")
@@ -118,7 +118,7 @@ defmodule TalesForge.World.Locations.MoveTurnsTest do
   defp play(id, {text, type, target}), do: play(id, {text, type, target}, %{})
 
   # Jev's reading of `text` (action `type`, target the candidate `target`),
-  # decided as in `TalesForge.Turn.Sessions`, then played.
+  # decided as in `TalesForge.Game.Sessions`, then played.
   defp play(id, {text, type, target}, recorded) do
     session = Sessions.get_session!(id)
     context = Context.build_intent_context(session)

@@ -9,11 +9,11 @@ defmodule TalesForge.Characters.MinorFoeTest do
   alias TalesForge.Characters
 
   alias TalesForge.Characters.{Defaults, Store}
-  alias TalesForge.Turn.Context
-  alias TalesForge.Turn.Processor
-  alias TalesForge.Turn.Sessions
-  alias TalesForge.Turn.Schemas.GameSession
-  alias TalesForge.Turn.Rules.Combat
+  alias TalesForge.Game.Context
+  alias TalesForge.Game.Processor
+  alias TalesForge.Game.Rules.Combat
+  alias TalesForge.Game.Schemas.GameSession
+  alias TalesForge.Game.Sessions
 
   setup do
     {:ok, session} = Sessions.create_session(%{name: "Foes", adventure_id: "tin_valley"})

@@ -32,8 +32,8 @@ defmodule TalesForge.Characters.Memory.Compression do
   alias TalesForge.Characters
   alias TalesForge.Characters.{Memory, Store}
   alias TalesForge.Characters.Memory
+  alias TalesForge.Game.Schemas.SessionEvent
   alias TalesForge.Repo
-  alias TalesForge.Turn.Schemas.SessionEvent
   alias TalesForge.World.Clock
 
   @model "jev-1.13.0"

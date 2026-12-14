@@ -3,9 +3,9 @@ defmodule TalesForge.Characters.Memory.LogTest do
 
   alias TalesForge.Characters
   alias TalesForge.Characters.{Memory, Moment, Store}
-  alias TalesForge.Turn.Sessions
+  alias TalesForge.Game.Schemas.SessionEvent
+  alias TalesForge.Game.Sessions
   alias TalesForge.Repo
-  alias TalesForge.Turn.Schemas.SessionEvent
 
   doctest Memory.Log
 

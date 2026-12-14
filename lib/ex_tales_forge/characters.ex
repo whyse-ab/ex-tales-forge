@@ -2,7 +2,7 @@ defmodule TalesForge.Characters do
   @moduledoc """
   Owns: Characters, one shape for players and NPCs: creation, drafts, roster and Memory.
 
-  Does not belong here: Places and perception (use World). Turn rules and sessions (use Turn). Items (use Items). Player accounts (use Accounts).
+  Does not belong here: Places and perception (use World). Turn rules and sessions (use Game). Items (use Items). Player accounts (use Accounts).
 
   The one public module of the Characters area (decision 0012). Other areas
   call this module, not the modules under `TalesForge.Characters.*`. Memory
@@ -62,8 +62,8 @@ defmodule TalesForge.Characters do
   options). With `npcs_only: true`, only the NPC steps run (no fronts, no
   player character). Returns the session with its world.
   """
-  @spec seed_session(TalesForge.Turn.Schemas.GameSession.t(), map() | keyword()) ::
-          {:ok, TalesForge.Turn.Schemas.GameSession.t()} | {:error, term()}
+  @spec seed_session(TalesForge.Game.Schemas.GameSession.t(), map() | keyword()) ::
+          {:ok, TalesForge.Game.Schemas.GameSession.t()} | {:error, term()}
   def seed_session(session, npcs_only: true) do
     with :ok <- Seeding.seed_session(session), do: Roster.refresh_session_world_state(session)
   end
@@ -87,13 +87,13 @@ defmodule TalesForge.Characters do
   """
   @spec put_sheets(session) :: session
         when session:
-               TalesForge.Turn.Schemas.GameSession.t() | [TalesForge.Turn.Schemas.GameSession.t()]
+               TalesForge.Game.Schemas.GameSession.t() | [TalesForge.Game.Schemas.GameSession.t()]
   def put_sheets(sessions),
     do: if(is_list(sessions), do: Store.put_sheets(sessions), else: Store.put_sheet(sessions))
 
   @doc "Saves an admin's session edit and the player character row together."
   @spec save_session(Ecto.Changeset.t()) ::
-          {:ok, TalesForge.Turn.Schemas.GameSession.t()} | {:error, term()}
+          {:ok, TalesForge.Game.Schemas.GameSession.t()} | {:error, term()}
   defdelegate save_session(changeset), to: Store
 
   @doc "The player character sheet of each session, by session id."
@@ -142,8 +142,8 @@ defmodule TalesForge.Characters do
   defdelegate sync_present(session_id, location_id), to: Roster, as: :sync_present_npcs
 
   @doc "Puts the NPCs at the session's place into its world and saves the session."
-  @spec refresh_world(TalesForge.Turn.Schemas.GameSession.t()) ::
-          {:ok, TalesForge.Turn.Schemas.GameSession.t()} | {:error, Ecto.Changeset.t()}
+  @spec refresh_world(TalesForge.Game.Schemas.GameSession.t()) ::
+          {:ok, TalesForge.Game.Schemas.GameSession.t()} | {:error, Ecto.Changeset.t()}
   defdelegate refresh_world(session), to: Roster, as: :refresh_session_world_state
 
   @doc "The present NPCs as the GM prompt sees them."
@@ -187,7 +187,7 @@ defmodule TalesForge.Characters do
   The NPC Intentions of a finished turn. `heard` has `:session_id`,
   `:world_state`, `:handler`, `:raw_action` and `:world_before`.
   """
-  @spec intentions(map()) :: [TalesForge.Turn.Intention.t()]
+  @spec intentions(map()) :: [TalesForge.Game.Intention.t()]
   def intentions(heard), do: NpcIntentions.intentions(struct!(NpcIntentions.Turn, heard))
 
   @doc """
@@ -279,7 +279,7 @@ defmodule TalesForge.Characters do
   character's bookmarks after the change.
   """
   @spec toggle_bookmark(Ecto.UUID.t(), String.t()) ::
-          {:ok, :added | :removed, TalesForge.Turn.Schemas.Turn.t(), [map()]}
+          {:ok, :added | :removed, TalesForge.Game.Schemas.Turn.t(), [map()]}
           | {:error, :not_found}
   def toggle_bookmark(character_id, turn_id) do
     with {:ok, state, turn} <- Bookmarks.toggle(character_id, turn_id),
@@ -288,6 +288,6 @@ defmodule TalesForge.Characters do
 
   @doc "The marked turn `turn_id` of the character."
   @spec bookmark(Ecto.UUID.t(), String.t()) ::
-          {:ok, TalesForge.Turn.Schemas.Turn.t()} | {:error, :not_found}
+          {:ok, TalesForge.Game.Schemas.Turn.t()} | {:error, :not_found}
   defdelegate bookmark(character_id, turn_id), to: Bookmarks, as: :fetch_marked
 end

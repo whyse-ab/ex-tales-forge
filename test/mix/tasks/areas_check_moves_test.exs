@@ -102,7 +102,7 @@ defmodule Mix.Tasks.Areas.Check.MovesTest do
 
     mods = File.cd!(dir, fn -> Moves.unassigned_modules(base) end)
 
-    assert MapSet.member?(mods, "TalesForge.Turn.Rules.Coerce")
+    assert MapSet.member?(mods, "TalesForge.Game.Rules.Coerce")
     refute MapSet.member?(mods, "TalesForge.World.Clock")
     assert Moves.unassigned_modules(nil) == MapSet.new()
   end

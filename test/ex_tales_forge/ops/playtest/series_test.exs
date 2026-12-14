@@ -4,7 +4,7 @@ defmodule TalesForge.Ops.Playtest.SeriesTest do
   import ExUnit.CaptureLog
   import TalesForge.PlaytestHelpers
 
-  alias TalesForge.Turn.Sessions
+  alias TalesForge.Game.Sessions
   alias TalesForge.Ops.Playtest.Series
   alias TalesForge.Schemas.PlaytestRun
 

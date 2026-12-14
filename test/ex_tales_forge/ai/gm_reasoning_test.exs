@@ -8,16 +8,16 @@ defmodule TalesForge.AI.GMReasoningTest do
   alias Ecto.Adapters.SQL.Sandbox
   alias TalesForge.AI.GMReasoning
   alias TalesForge.AI.Prompt.Assemble
+  alias TalesForge.Game.Context
+  alias TalesForge.Game.Intent
+  alias TalesForge.Game.Processor
+  alias TalesForge.Game.Schemas.GameSession
+  alias TalesForge.Game.Schemas.SessionEvent
+  alias TalesForge.Game.Schemas.Turn
+  alias TalesForge.Game.Sessions
+  alias TalesForge.Game.Structs.GMStructuredResponse
+  alias TalesForge.Game.Structs.PlayerAction
   alias TalesForge.Repo
-  alias TalesForge.Turn.Context
-  alias TalesForge.Turn.Intent
-  alias TalesForge.Turn.Processor
-  alias TalesForge.Turn.Schemas.GameSession
-  alias TalesForge.Turn.Schemas.SessionEvent
-  alias TalesForge.Turn.Schemas.Turn
-  alias TalesForge.Turn.Sessions
-  alias TalesForge.Turn.Structs.GMStructuredResponse
-  alias TalesForge.Turn.Structs.PlayerAction
   alias TalesForge.World.Perception
 
   # A key the schema does not ask for: it stays in the raw reply only.

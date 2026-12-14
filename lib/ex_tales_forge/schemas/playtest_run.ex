@@ -41,7 +41,7 @@ defmodule TalesForge.Schemas.PlaytestRun do
     field :persona_output_tokens, :integer, default: 0
     field :persona_cost_micro_usd, :integer, default: 0
 
-    belongs_to :game_session, TalesForge.Turn.Schemas.GameSession
+    belongs_to :game_session, TalesForge.Game.Schemas.GameSession
 
     timestamps(type: :utc_datetime)
   end

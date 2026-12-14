@@ -8,13 +8,13 @@ defmodule TalesForgeWeb.AdminLive.PlaytestLiveTest do
 
   alias TalesForge.Characters.Memory.Relationships
   alias TalesForge.Characters.Roster
-  alias TalesForge.Turn.Sessions
+  alias TalesForge.Game.Sessions
   alias TalesForge.Repo
 
+  alias TalesForge.Game.Schemas.GameSession
+  alias TalesForge.Game.Schemas.SessionEvent
+  alias TalesForge.Game.Schemas.Turn
   alias TalesForge.Schemas.{AICall, PlaytestRun, PlaytestScore}
-  alias TalesForge.Turn.Schemas.GameSession
-  alias TalesForge.Turn.Schemas.SessionEvent
-  alias TalesForge.Turn.Schemas.Turn
   alias TalesForge.World.Schemas.Scene
 
   setup %{conn: conn} do

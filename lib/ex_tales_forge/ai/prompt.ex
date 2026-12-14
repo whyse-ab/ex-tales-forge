@@ -7,7 +7,7 @@ defmodule TalesForge.AI.Prompt.Ctx do
       `:playtest` or `:local`;
     * `flags` — the feature flags that change the prompt (`read_flags/0`);
     * `data` — the call's data (for a GM turn, the GM context of
-      `TalesForge.Turn.Context.build_gm_context/1` plus the turn values).
+      `TalesForge.Game.Context.build_gm_context/1` plus the turn values).
   """
 
   defstruct call: :gm, role: :local, flags: %{}, data: %{}
@@ -283,9 +283,9 @@ defmodule TalesForge.AI.Prompt.Files do
     resolution, the validated PlayerAction, the handler and the turn number.
     """
 
-    alias TalesForge.Turn.Structs.HandlerResult
-    alias TalesForge.Turn.Structs.MechanicalResolution
-    alias TalesForge.Turn.Structs.PlayerAction
+    alias TalesForge.Game.Structs.HandlerResult
+    alias TalesForge.Game.Structs.MechanicalResolution
+    alias TalesForge.Game.Structs.PlayerAction
 
     @enforce_keys [:mechanical, :player_action, :handler, :turn_number]
     defstruct @enforce_keys

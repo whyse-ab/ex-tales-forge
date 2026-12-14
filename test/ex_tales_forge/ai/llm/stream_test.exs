@@ -4,12 +4,12 @@ defmodule TalesForge.AI.LLM.StreamTest do
   alias TalesForge.AI.LLM
   alias TalesForge.AI.LLM.Stream, as: SSE
   alias TalesForge.AI.Prompt.Files
+  alias TalesForge.Game.Sessions
+  alias TalesForge.Game.Structs.GMStructuredResponse
+  alias TalesForge.Game.Structs.HandlerResult
+  alias TalesForge.Game.Structs.PlayerAction
+  alias TalesForge.Game.Structs.SingleAction
   alias TalesForge.Schemas.AICall
-  alias TalesForge.Turn.Sessions
-  alias TalesForge.Turn.Structs.GMStructuredResponse
-  alias TalesForge.Turn.Structs.HandlerResult
-  alias TalesForge.Turn.Structs.PlayerAction
-  alias TalesForge.Turn.Structs.SingleAction
 
   doctest TalesForge.AI.LLM.Stream
 

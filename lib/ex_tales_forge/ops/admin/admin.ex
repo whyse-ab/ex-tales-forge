@@ -2,7 +2,7 @@ defmodule TalesForge.Ops.Admin do
   @moduledoc """
   Owns: Admin reads of sessions, their NPCs and turns, the turn view and the turn diff.
 
-  Does not belong here: Admin sign-in (use Accounts). Turn rules and turn records (use Turn). Playtest runs (use Ops.Playtest).
+  Does not belong here: Admin sign-in (use Accounts). Turn rules and turn records (use Game). Playtest runs (use Ops.Playtest).
 
   Admin context for sessions, their NPCs, turns, and NPC definition files.
 
@@ -25,11 +25,11 @@ defmodule TalesForge.Ops.Admin do
   require Logger
 
   alias TalesForge.Characters
+  alias TalesForge.Game.Schemas.GameSession
+  alias TalesForge.Game.Schemas.Turn
   alias TalesForge.Ops.Admin.{TurnDiff, TurnView}
   alias TalesForge.Ops.Admin.TurnDiff.Hunks
   alias TalesForge.Repo
-  alias TalesForge.Turn.Schemas.GameSession
-  alias TalesForge.Turn.Schemas.Turn
   alias TalesForge.World.Schemas.Scene
 
   @doc "Row counts for the admin dashboard."
@@ -88,7 +88,7 @@ defmodule TalesForge.Ops.Admin do
   @doc "A changeset for the admin session form (name, status, world state, clock)."
   @spec change_session(GameSession.t(), map()) :: Ecto.Changeset.t()
   def change_session(%GameSession{} = session, attrs \\ %{}) do
-    TalesForge.Turn.session_changeset(session, attrs)
+    TalesForge.Game.session_changeset(session, attrs)
   end
 
   @doc "Saves the admin session form's `attrs` onto the session."
@@ -96,7 +96,7 @@ defmodule TalesForge.Ops.Admin do
           {:ok, GameSession.t()} | {:error, Ecto.Changeset.t()}
   def update_session(%GameSession{} = session, attrs) do
     session
-    |> TalesForge.Turn.session_changeset(attrs)
+    |> TalesForge.Game.session_changeset(attrs)
     |> Repo.update()
   end
 
@@ -114,7 +114,7 @@ defmodule TalesForge.Ops.Admin do
       current = get_session!(Map.get(session, :id))
 
       current
-      |> TalesForge.Turn.session_changeset(%{
+      |> TalesForge.Game.session_changeset(%{
         world_state: keep_character(world_state, current.world_state)
       })
       |> Characters.save_session()
@@ -279,10 +279,10 @@ defmodule TalesForge.Ops.Admin.TurnView do
   import Ecto.Query
 
   alias TalesForge.Characters.Schemas.GameCharacter
+  alias TalesForge.Game.Schemas.SessionEvent
+  alias TalesForge.Game.Schemas.Turn
   alias TalesForge.Repo
   alias TalesForge.Schemas.AICall
-  alias TalesForge.Turn.Schemas.SessionEvent
-  alias TalesForge.Turn.Schemas.Turn
 
   @outcome "turn.outcome"
   @reasoning "gm_reasoning"
@@ -308,7 +308,7 @@ defmodule TalesForge.Ops.Admin.TurnView do
   @type t :: %{
           turn: Turn.t(),
           intent: map() | nil,
-          record: TalesForge.Turn.Schemas.TurnRecord.t() | nil,
+          record: TalesForge.Game.Schemas.TurnRecord.t() | nil,
           gm_prompt: [map()] | nil,
           purses: map() | nil,
           gm_reply: tied() | nil,
@@ -322,7 +322,7 @@ defmodule TalesForge.Ops.Admin.TurnView do
   The stored data of turn `number` in `session`, or nil when the session has
   no such turn.
   """
-  @spec load(TalesForge.Turn.Schemas.GameSession.t(), pos_integer()) :: t() | nil
+  @spec load(TalesForge.Game.Schemas.GameSession.t(), pos_integer()) :: t() | nil
   def load(session, number) do
     case Repo.get_by(Turn, game_session_id: session.id, turn_number: number) do
       nil -> nil
@@ -331,7 +331,7 @@ defmodule TalesForge.Ops.Admin.TurnView do
   end
 
   @doc "The highest turn number of `session`, or 0 when it has no turn."
-  @spec last_number(TalesForge.Turn.Schemas.GameSession.t()) :: non_neg_integer()
+  @spec last_number(TalesForge.Game.Schemas.GameSession.t()) :: non_neg_integer()
   def last_number(session) do
     Turn
     |> where([t], t.game_session_id == ^session.id)
@@ -342,7 +342,7 @@ defmodule TalesForge.Ops.Admin.TurnView do
 
   defp build(session, turn) do
     events = tied_events(session.id, turn.turn_number)
-    record = TalesForge.Turn.turn_record(session.id, turn.turn_number)
+    record = TalesForge.Game.turn_record(session.id, turn.turn_number)
     outcome = one(events, @outcome)
     place = place(session, outcome)
 

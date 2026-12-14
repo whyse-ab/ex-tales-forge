@@ -1,5 +1,5 @@
 {
-  "_comment": "Detail levels for TalesForge.Turn.Notice.Detail (decision 2026-10-12, high vs low skills storytelling). The effective skill sets the base level; a success with a margin of at least success_margin, or a critical success, adds one level; a failure keeps the base level. A turn with no roll uses the passive skill, one level lower.",
+  "_comment": "Detail levels for TalesForge.Game.Notice.Detail (decision 2026-10-12, high vs low skills storytelling). The effective skill sets the base level; a success with a margin of at least success_margin, or a critical success, adds one level; a failure keeps the base level. A turn with no roll uses the passive skill, one level lower.",
   "levels": [
     {"level": "low", "min": 0, "max": 29},
     {"level": "medium", "min": 30, "max": 59},

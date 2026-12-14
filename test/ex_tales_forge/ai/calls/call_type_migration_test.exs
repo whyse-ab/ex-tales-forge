@@ -1,7 +1,7 @@
 defmodule TalesForge.AI.Calls.CallTypeMigrationTest do
   use TalesForge.DataCase, async: true
 
-  alias TalesForge.Turn.Sessions
+  alias TalesForge.Game.Sessions
   alias TalesForge.Schemas.AICall
 
   @migration "priv/repo/migrations/20261007100000_add_call_type_and_tags_to_ai_calls.exs"

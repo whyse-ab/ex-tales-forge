@@ -2,8 +2,8 @@ defmodule TalesForge.World.Perception.VisionTest do
   use TalesForge.DataCase, async: false
 
   alias TalesForge.AI.Prompt.Assemble
-  alias TalesForge.Turn.Context
-  alias TalesForge.Turn.Sessions
+  alias TalesForge.Game.Context
+  alias TalesForge.Game.Sessions
   alias TalesForge.World.Perception
 
   test "Crossroads GM prompt keeps Marta focus and stock, drops initiative internals" do

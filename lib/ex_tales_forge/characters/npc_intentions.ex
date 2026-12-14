@@ -16,7 +16,7 @@ defmodule TalesForge.Characters.NpcIntentions.Turn do
           world_before: map() | nil
         }
 
-  alias TalesForge.Turn.ActionHandler
+  alias TalesForge.Game.ActionHandler
 
   @doc "The world tick after the turn."
   @spec world_tick(t()) :: integer()
@@ -40,7 +40,7 @@ defmodule TalesForge.Characters.Moment do
   and the thought (`TalesForge.Characters.Thought.for_turn/1`) see it: the
   session, the turn number, the turn's events, the world after the turn and
   `actor`, the slug of the character whose
-  Intention the turn played (`TalesForge.Turn.Intention`). Neither asks who
+  Intention the turn played (`TalesForge.Game.Intention`). Neither asks who
   controls a character.
   """
 
@@ -59,8 +59,8 @@ end
 defmodule TalesForge.Characters.NpcIntentions do
   @moduledoc """
   What a finished turn means for the present NPCs, as Intentions
-  (`TalesForge.Turn.Intention`, `by: :system`) for the turn to apply
-  (`TalesForge.Turn.Intentions.apply_all/2`), in this order:
+  (`TalesForge.Game.Intention`, `by: :system`) for the turn to apply
+  (`TalesForge.Game.Intentions.apply_all/2`), in this order:
 
     1. time passed, for every present NPC (`Characters.Actions.ReactToTime`);
     2. the player spoke to a present NPC (`Characters.Actions.OnPlayerTalked`).
@@ -71,7 +71,7 @@ defmodule TalesForge.Characters.NpcIntentions do
 
   alias TalesForge.Characters.Actions.{OnPlayerTalked, ReactToTime}
   alias TalesForge.Characters.NpcIntentions.Turn
-  alias TalesForge.Turn.Intention
+  alias TalesForge.Game.Intention
 
   @doc "The present NPCs' Intentions after `turn`: time passed and talked to."
   @spec intentions(Turn.t()) :: [Intention.t()]
@@ -95,12 +95,12 @@ defmodule TalesForge.Characters.Actions.OnPlayerTalked do
   @moduledoc """
   The acting character spoke to this NPC: the NPC warms a little to the
   speaker. The turn applies it
-  (`TalesForge.Turn.Intentions.apply_all/2`). The NPC keeps no copy of
+  (`TalesForge.Game.Intentions.apply_all/2`). The NPC keeps no copy of
   the words: memories are short facts from engine events (decision 0009).
   """
 
   alias TalesForge.Characters.NpcIntentions.Turn
-  alias TalesForge.Turn.Intention
+  alias TalesForge.Game.Intention
 
   @relationship_bump 0.05
 
@@ -115,11 +115,11 @@ defmodule TalesForge.Characters.Actions.ReactToTime do
   Time passed for a present NPC: its concern waits `delta_ticks` longer
   (`{:wait, delta}`), and it speaks up when the concern has waited long
   enough (`:speak_up`). The turn applies both
-  (`TalesForge.Turn.Intentions.apply_all/2`).
+  (`TalesForge.Game.Intentions.apply_all/2`).
   """
 
   alias TalesForge.Characters.NpcIntentions.Turn
-  alias TalesForge.Turn.Intention
+  alias TalesForge.Game.Intention
 
   @doc "The Intentions of NPC `npc_id` when the time of `turn` passed."
   @spec intentions(String.t(), Turn.t()) :: [Intention.t()]
@@ -139,7 +139,7 @@ defmodule TalesForge.Characters.Initiative do
 
   The turn applies a `:speak_up` Intention with `speak_up/3` in its
   transaction and returns the payload in the turn's `:npc_initiatives`;
-  `TalesForge.Turn.Instance` broadcasts it to the play page with
+  `TalesForge.Game.Instance` broadcasts it to the play page with
   `broadcast/2` once the turn has committed.
 
   It also holds what a pack NPC does on its own: the world-sim tick's view
@@ -147,8 +147,8 @@ defmodule TalesForge.Characters.Initiative do
   and makes the NPC speak up.
   """
   alias TalesForge.Characters.{People, Person}
+  alias TalesForge.Game.Sessions.PubSub, as: SessionPubSub
   alias TalesForge.Repo
-  alias TalesForge.Turn.Sessions.PubSub, as: SessionPubSub
 
   @typedoc "What the play page shows when an NPC speaks up."
   @type payload :: %{

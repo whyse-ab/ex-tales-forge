@@ -152,7 +152,7 @@ defmodule TalesForge.Characters.Schemas.GameCharacter do
 
     field :lock_version, :integer, default: 1
 
-    belongs_to :game_session, TalesForge.Turn.Schemas.GameSession
+    belongs_to :game_session, TalesForge.Game.Schemas.GameSession
     has_many :memories, TalesForge.Characters.Memory.Entry, foreign_key: :character_id
 
     timestamps(type: :utc_datetime)
@@ -234,7 +234,7 @@ defmodule TalesForge.Characters.Memory.Entry do
 
     belongs_to :character, TalesForge.Characters.Schemas.GameCharacter
     belongs_to :target_character, TalesForge.Characters.Schemas.GameCharacter
-    belongs_to :session_event, TalesForge.Turn.Schemas.SessionEvent
+    belongs_to :session_event, TalesForge.Game.Schemas.SessionEvent
 
     timestamps(type: :utc_datetime, updated_at: false)
   end

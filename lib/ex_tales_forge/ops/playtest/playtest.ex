@@ -2,7 +2,7 @@ defmodule TalesForge.Ops.Playtest do
   @moduledoc """
   Owns: Persona bot runs, their scores and reports, and the focus group.
 
-  Does not belong here: The offline intent evaluation (use Ops.Eval). Game rules or the turn flow (use Turn). The AI call log (use AI).
+  Does not belong here: The offline intent evaluation (use Ops.Eval). Game rules or the turn flow (use Game). The AI call log (use AI).
 
   The public module of the Playtest sub-area of Ops (decision 0012). Other
   areas call this module, not the Playtest internals. Each function delegates

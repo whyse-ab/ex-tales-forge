@@ -2,16 +2,16 @@ defmodule TalesForge.World.SimTracerTest do
   use TalesForge.DataCase, async: false
 
   alias TalesForge.AI.Prompt.Assemble
+  alias TalesForge.Game.ActionHandler
+  alias TalesForge.Game.Board
+  alias TalesForge.Game.Context
+  alias TalesForge.Game.Intent
+  alias TalesForge.Game.Processor
+  alias TalesForge.Game.Schemas.SessionEvent
+  alias TalesForge.Game.Sessions
+  alias TalesForge.Game.Structs.MechanicalResolution
+  alias TalesForge.Game.Structs.PlayerAction
   alias TalesForge.Repo
-  alias TalesForge.Turn.ActionHandler
-  alias TalesForge.Turn.Board
-  alias TalesForge.Turn.Context
-  alias TalesForge.Turn.Intent
-  alias TalesForge.Turn.Processor
-  alias TalesForge.Turn.Schemas.SessionEvent
-  alias TalesForge.Turn.Sessions
-  alias TalesForge.Turn.Structs.MechanicalResolution
-  alias TalesForge.Turn.Structs.PlayerAction
   alias TalesForge.World.Clock
   alias TalesForge.World.Fronts
   alias TalesForge.World.Fronts.Play.{Move, Moves}

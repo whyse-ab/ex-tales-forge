@@ -6,7 +6,7 @@ defmodule TalesForge.RelationshipFactsMigrationTest do
   alias TalesForge.Characters.Memory
   alias TalesForge.Characters.Memory.Relationships
   alias TalesForge.Characters.{People, Store}
-  alias TalesForge.Turn.Sessions
+  alias TalesForge.Game.Sessions
   alias TalesForge.Repo
 
   @migration "priv/repo/migrations/20261212120000_relationship_facts.exs"

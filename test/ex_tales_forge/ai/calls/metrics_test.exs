@@ -2,7 +2,7 @@ defmodule TalesForge.AI.Calls.MetricsTest do
   use TalesForge.DataCase, async: true
 
   alias TalesForge.AI.Calls.Metrics
-  alias TalesForge.Turn.Sessions
+  alias TalesForge.Game.Sessions
   alias TalesForge.Schemas.AICall
 
   @t0 ~U[2026-10-07 07:47:10.000000Z]

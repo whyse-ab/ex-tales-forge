@@ -9,14 +9,14 @@ defmodule TalesForge.AI.Jev.IntentTest do
   alias TalesForge.AI.Jev.Intent
   alias TalesForge.AI.Jev.Read
   alias TalesForge.AI.Jev.Reading
+  alias TalesForge.Game.Checks.HistoryStrip
+  alias TalesForge.Game.Intent.Clarification
+  alias TalesForge.Game.Schemas.Turn
+  alias TalesForge.Game.Sessions
+  alias TalesForge.Game.Structs.PlayerAction
+  alias TalesForge.Game.Structs.SingleAction
   alias TalesForge.Repo
   alias TalesForge.Schemas.AICall
-  alias TalesForge.Turn.Checks.HistoryStrip
-  alias TalesForge.Turn.Intent.Clarification
-  alias TalesForge.Turn.Schemas.Turn
-  alias TalesForge.Turn.Sessions
-  alias TalesForge.Turn.Structs.PlayerAction
-  alias TalesForge.Turn.Structs.SingleAction
 
   doctest Intent
   doctest TalesForge.AI.Jev.Switch
@@ -124,7 +124,7 @@ defmodule TalesForge.AI.Jev.IntentTest do
       assert meta["source"] == "jev"
       assert meta["band"] == "act"
       assert meta["quote"]["used"] == "quote"
-      assert meta["calibration"] == TalesForge.Turn.Intent.Calibration.version()
+      assert meta["calibration"] == TalesForge.Game.Intent.Calibration.version()
 
       assert [%{status: "ok"}] =
                Repo.all(
@@ -550,7 +550,7 @@ defmodule TalesForge.AI.Jev.IntentTest do
 
     defp intent_context do
       session = session()
-      TalesForge.Turn.Context.build_intent_context(session)
+      TalesForge.Game.Context.build_intent_context(session)
     end
 
     test "below the ask threshold with readings that play out differently: the NPC clarifies, nothing moves" do

@@ -2,10 +2,10 @@ defmodule TalesForge.Characters.ThoughtTest do
   use TalesForge.DataCase, async: false
 
   alias TalesForge.Characters.{Moment, Store, Thought}
-  alias TalesForge.Turn.Sessions
+  alias TalesForge.Game.Schemas.Turn
+  alias TalesForge.Game.Sessions
   alias TalesForge.Repo
   alias TalesForge.Schemas.AICall
-  alias TalesForge.Turn.Schemas.Turn
 
   doctest Thought
 

@@ -140,14 +140,14 @@ defmodule TalesForge.Ops.Config do
 
   @doc """
   The outcome record of each turn goes to the per-turn GM prompt
-  (`TalesForge.Turn.OutcomeRecord`): TURN_OUTCOME_IN_PROMPT=on. Default off.
+  (`TalesForge.Game.OutcomeRecord`): TURN_OUTCOME_IN_PROMPT=on. Default off.
   The record goes to the turn as a `turn.outcome` event with no flag.
   """
   @spec turn_outcome_in_prompt?() :: boolean()
   def turn_outcome_in_prompt?, do: on?("TURN_OUTCOME_IN_PROMPT")
 
   @doc """
-  The skill sets how much the character notices (`TalesForge.Turn.Notice.Detail`):
+  The skill sets how much the character notices (`TalesForge.Game.Notice.Detail`):
   the GM prompt gets the detail level and 0-2 true details from the world
   state. SKILL_DETAIL_LEVEL=on. Default off.
   """
@@ -155,7 +155,7 @@ defmodule TalesForge.Ops.Config do
   def skill_detail_level?, do: on?("SKILL_DETAIL_LEVEL")
 
   @doc """
-  Skill split (`TalesForge.Turn.Rules.SkillSplit`): a player splits one skill action
+  Skill split (`TalesForge.Game.Rules.SkillSplit`): a player splits one skill action
   into two or three parts, and the server rolls each part. SKILL_SPLIT=on.
   Default off. With the flag off, the prompts and the rolls do not change.
   """
@@ -163,7 +163,7 @@ defmodule TalesForge.Ops.Config do
   def skill_split?, do: on?("SKILL_SPLIT")
 
   @doc """
-  Self-check (`TalesForge.Turn.Checks.SelfCheck.Step`): Jev also reads whether the
+  Self-check (`TalesForge.Game.Checks.SelfCheck.Step`): Jev also reads whether the
   player asks about their own coins or pack, and the GM answers as the
   narrator from the sheet. JEV_SELF_CHECK=on. Default off. With the flag off,
   the Jev request, the prompts and the turns do not change.
@@ -172,7 +172,7 @@ defmodule TalesForge.Ops.Config do
   def jev_self_check?, do: on?("JEV_SELF_CHECK")
 
   @doc """
-  Jev clarify bands v2 (`TalesForge.Turn.Intent.Clarification.defaults/1`):
+  Jev clarify bands v2 (`TalesForge.Game.Intent.Clarification.defaults/1`):
   act_min 0.80, ask_below 0.45, raw ask_below 0.30, runner_up 0.40.
   JEV_CLARIFY_V2=on. Default off on prod and eval. With the flag off, the
   bands stay at today's 0.70 / 0.45 / 0.45 / 0.25. When the flag is on,
@@ -206,7 +206,7 @@ defmodule TalesForge.Ops.Config do
   @doc """
   Turn pipeline step 7 (bug h-fa06): an injection turn plays no action, and
   the history keeps a placeholder, not the injected text
-  (`TalesForge.Turn.Checks.HistoryStrip`): HISTORY_STRIP_INJECTION=on. Default off.
+  (`TalesForge.Game.Checks.HistoryStrip`): HISTORY_STRIP_INJECTION=on. Default off.
   """
   @spec history_strip_injection?() :: boolean()
   def history_strip_injection?,
@@ -235,7 +235,7 @@ defmodule TalesForge.Ops.Config do
 
   @doc """
   Turn pipeline PR 3: coins, items, location and clock come only from stage 3.
-  The server runs the prose post-check (`TalesForge.Turn.Checks.ProseCheck`, log
+  The server runs the prose post-check (`TalesForge.Game.Checks.ProseCheck`, log
   only), and rejects a room payment with nobody here who rents rooms:
   TURN_STATE_FROM_MECHANICS=on. Default off.
   """
@@ -245,10 +245,10 @@ defmodule TalesForge.Ops.Config do
 
   @doc """
   Stage 3 applies the outcome of sleep, pay and move to the state
-  (`TalesForge.Turn.Apply`): a payment with no amount uses the coin
+  (`TalesForge.Game.Apply`): a payment with no amount uses the coin
   amount in the text or the service price, "pay for a room and go to sleep"
   also plays the sleep, and a move to an unknown place is rejected. It also
-  turns on the room-payment rule of `TalesForge.Turn.Rules.TurnRules`:
+  turns on the room-payment rule of `TalesForge.Game.Rules.TurnRules`:
   TURN_APPLY_OUTCOMES=on. Default off.
   """
   @spec turn_apply_outcomes?() :: boolean()
@@ -261,7 +261,7 @@ defmodule TalesForge.Ops.Config do
   @doc """
   Hierarchical locations (board card 7aba0394): each place can name its
   `parent`, and "go in", "go out", "leave" and travel use the tree
-  (`TalesForge.Turn.Rules.Movement`). A session feature, read when a session is
+  (`TalesForge.Game.Rules.Movement`). A session feature, read when a session is
   created. Default on, in every app (founder approval 16 Oct, after the
   playtest pass). HIERARCHICAL_LOCATIONS=off turns it off.
   """

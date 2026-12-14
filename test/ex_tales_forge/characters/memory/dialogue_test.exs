@@ -9,11 +9,11 @@ defmodule TalesForge.Characters.Memory.DialogueTest do
   import Ecto.Query
   import TalesForge.PlaytestHelpers, only: [stub_llm: 1]
 
-  alias TalesForge.Turn.Processor
-  alias TalesForge.Turn.Sessions
+  alias TalesForge.Game.Processor
+  alias TalesForge.Game.Schemas.GameSession
+  alias TalesForge.Game.Schemas.SessionEvent
+  alias TalesForge.Game.Sessions
   alias TalesForge.Repo
-  alias TalesForge.Turn.Schemas.GameSession
-  alias TalesForge.Turn.Schemas.SessionEvent
 
   doctest TalesForge.Characters.Memory.Dialogue
 

@@ -2,7 +2,7 @@ defmodule TalesForge.World do
   @moduledoc """
   Owns: Places, locations and grids, positions, perception, prices, canon, fronts, scenes, adventures and the world clock.
 
-  Does not belong here: Characters and Memory (use Characters). Turn rules, combat and trade (use Turn). Prompt text (use Turn). Items (use Items).
+  Does not belong here: Characters and Memory (use Characters). Turn rules, combat and trade (use Game). Prompt text (use Game). Items (use Items).
 
   The one public module of the World area (decision 0012). Other areas call
   this module, not the World internals. The public functions delegate at run
@@ -73,10 +73,10 @@ defmodule TalesForge.World do
 
   alias TalesForge.Characters
 
+  alias TalesForge.Game.Schemas.SessionEvent
+  alias TalesForge.Game.Structs.SingleAction
   alias TalesForge.Ops.Config
   alias TalesForge.Repo
-  alias TalesForge.Turn.Schemas.SessionEvent
-  alias TalesForge.Turn.Structs.SingleAction
   alias TalesForge.World.{Agent, AgentSpec, Budget}
   alias TalesForge.World.Crossroads, as: GameWorld
 

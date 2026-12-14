@@ -4,7 +4,7 @@ defmodule TalesForge.Ops.Eval.Readers do
   `TalesForge.Ops.Eval.Metrics` can score them side by side:
 
     * `:jev` — the proposed one-call TypeSafe read (`TalesForge.AI.Jev`);
-    * `:heuristic` — the rule-based fallback (`TalesForge.Turn.heuristic_intent/2`).
+    * `:heuristic` — the rule-based fallback (`TalesForge.Game.heuristic_intent/2`).
 
   The `:jev` reader is the only one that calls the network, through
   `TalesForge.AI.Jev.post/3`; in tests `Req.Test` stubs it. The `:heuristic` reader is
@@ -14,11 +14,11 @@ defmodule TalesForge.Ops.Eval.Readers do
   require Logger
 
   alias TalesForge.AI.Jev, as: AIJev
+  alias TalesForge.Game
+  alias TalesForge.Game.Checks.SelfCheck
+  alias TalesForge.Game.Structs.IntentExtraction
+  alias TalesForge.Game.Structs.SingleAction
   alias TalesForge.Ops.Eval.{JevCall, JevRequest}
-  alias TalesForge.Turn
-  alias TalesForge.Turn.Checks.SelfCheck
-  alias TalesForge.Turn.Structs.IntentExtraction
-  alias TalesForge.Turn.Structs.SingleAction
 
   defmodule Input do
     @moduledoc """
@@ -66,9 +66,9 @@ defmodule TalesForge.Ops.Eval.Readers do
   # The heuristic also reads self-checks with the narrow text fallback.
   defp heuristic(item, context) do
     item["text"]
-    |> Turn.heuristic_intent(context)
+    |> Game.heuristic_intent(context)
     |> from_extraction()
-    |> Map.put(:self_check, Turn.self_check_asks(item["text"]))
+    |> Map.put(:self_check, Game.self_check_asks(item["text"]))
   end
 
   # --- jev ---------------------------------------------------------------------

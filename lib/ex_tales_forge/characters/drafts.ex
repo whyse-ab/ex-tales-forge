@@ -189,7 +189,7 @@ defmodule TalesForge.Characters.Drafts.Guarded do
 end
 
 defmodule TalesForge.Characters.Drafts.Listing do
-  @moduledoc "The open drafts of one owner, for the home page (`TalesForge.Turn.Tales`)."
+  @moduledoc "The open drafts of one owner, for the home page (`TalesForge.Game.Tales`)."
 
   import Ecto.Query, only: [from: 2]
 

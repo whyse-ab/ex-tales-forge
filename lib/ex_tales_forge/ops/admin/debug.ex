@@ -21,10 +21,10 @@ defmodule TalesForge.Ops.Admin.Debug do
 
   alias TalesForge.Accounts.BearerToken
   alias TalesForge.Characters.Schemas.GameCharacter
+  alias TalesForge.Game.Schemas.GameSession
+  alias TalesForge.Game.Schemas.Turn
   alias TalesForge.Repo
   alias TalesForge.Schemas.AICall
-  alias TalesForge.Turn.Schemas.GameSession
-  alias TalesForge.Turn.Schemas.Turn
 
   @find_default 20
   @find_max 50

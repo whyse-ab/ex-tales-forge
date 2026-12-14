@@ -14,7 +14,7 @@ defmodule TalesForgeWeb.PlayerGate do
 
   alias Phoenix.LiveView.Socket
   alias TalesForge.Accounts.PlayerAuth
-  alias TalesForge.Turn.Tales.Viewer
+  alias TalesForge.Game.Tales.Viewer
   alias TalesForgeWeb.LiveAuth
 
   @doc "Continues with `:viewer` assigned, or halts with a redirect to `/sign-in`."

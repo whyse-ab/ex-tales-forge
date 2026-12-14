@@ -7,12 +7,12 @@ defmodule TalesForgeWeb.AdminLive.TurnViewLiveTest do
   import Phoenix.LiveViewTest
 
   alias TalesForge.Characters.People
-  alias TalesForge.Turn.Sessions
+  alias TalesForge.Game.Schemas.SessionEvent
+  alias TalesForge.Game.Schemas.Turn
+  alias TalesForge.Game.Schemas.TurnRecord
+  alias TalesForge.Game.Sessions
   alias TalesForge.Repo
   alias TalesForge.Schemas.AICall
-  alias TalesForge.Turn.Schemas.SessionEvent
-  alias TalesForge.Turn.Schemas.Turn
-  alias TalesForge.Turn.Schemas.TurnRecord
 
   setup %{conn: conn} do
     {:ok, session} = Sessions.create_session(%{name: "Turn view"})

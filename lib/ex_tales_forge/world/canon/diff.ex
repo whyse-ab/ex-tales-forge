@@ -80,7 +80,7 @@ defmodule TalesForge.World.Canon.SessionSnapshot do
   """
   alias TalesForge.Characters
 
-  alias TalesForge.Turn.Schemas.GameSession
+  alias TalesForge.Game.Schemas.GameSession
   alias TalesForge.World
 
   @type t :: %__MODULE__{

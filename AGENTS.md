@@ -28,7 +28,7 @@ Start at the public module of the area. Other areas call only that module.
 | Characters | `lib/ex_tales_forge/characters/` | `TalesForge.Characters` | players and NPCs (one shape), creation, drafts, roster, Memory (`TalesForge.Characters.Memory`) |
 | World | `lib/ex_tales_forge/world/` | `TalesForge.World` | places, locations and grids, positions, perception (`TalesForge.World.Perception`: what a character sees, so fog), prices, canon, fronts, scenes, adventures, world clock |
 | Items | `lib/ex_tales_forge/items/` | none yet (`TalesForge.Items` comes with #854) | goods and item words today; catalogue and inventory later |
-| Turn | `lib/ex_tales_forge/turn/` | `TalesForge.Turn` | the turn engine: intent, rules (mechanics, combat, movement), trade, checks, sessions, turn records, the turn runner |
+| Game | `lib/ex_tales_forge/game/` | `TalesForge.Game` | the turn engine: intent, rules (mechanics, combat, movement), trade, checks, sessions, turn records, the turn runner |
 | AI | `lib/ex_tales_forge/ai/` | `TalesForge.AI.Jev` for Jev; `TalesForge.AI` does not exist | LLM client, AI call log and cost (`ai/calls`), Jev; prompts and GM reasoning still sit here but move to Turn (0017: AI only dispatches) |
 | Accounts | `lib/ex_tales_forge/accounts/` | `TalesForge.Accounts` | sign-in (GitHub, X, reviewer code), players, waitlist and admission (`players`), the `/internal/*` bearer token, the old admin paths |
 | Ops | `lib/ex_tales_forge/ops/` | `TalesForge.Ops` | tooling that is not the game: Playtest, Eval, Deploy, Admin, Maintenance |

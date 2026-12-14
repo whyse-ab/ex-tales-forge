@@ -16,10 +16,10 @@ defmodule TalesForge.Characters.GameCharacterTest do
 
   alias TalesForge.Characters.GameCharacter
   alias TalesForge.Characters.Store
-  alias TalesForge.Turn.Processor
-  alias TalesForge.Turn.Sessions
+  alias TalesForge.Game.Processor
+  alias TalesForge.Game.Schemas.GameSession
+  alias TalesForge.Game.Sessions
   alias TalesForge.Repo
-  alias TalesForge.Turn.Schemas.GameSession
 
   doctest TalesForge.Characters.GameCharacter
 

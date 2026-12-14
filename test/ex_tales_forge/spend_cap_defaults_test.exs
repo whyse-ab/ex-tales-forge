@@ -7,7 +7,7 @@ defmodule TalesForge.SpendCapDefaultsTest do
   use TalesForge.DataCase, async: false
 
   alias TalesForge.AI.Calls
-  alias TalesForge.Turn.Sessions
+  alias TalesForge.Game.Sessions
   alias TalesForge.Schemas.AICall
 
   @vars ~w(SECRET_KEY_BASE DATABASE_URL AI_CAP_SESSION_USD AI_CAP_DAY_USD)

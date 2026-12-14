@@ -1,9 +1,9 @@
 # Read-only export for the Jev intent design note (2026-10-08). No writes.
 import Ecto.Query
-alias TalesForge.Turn.Context
+alias TalesForge.Game.Context
 alias TalesForge.Repo
 alias TalesForge.Schemas.{AICall, Turn, PlaytestRun}
-alias TalesForge.Turn.Intent
+alias TalesForge.Game.Intent
 
 since = ~U[2026-10-06 00:00:00Z]
 

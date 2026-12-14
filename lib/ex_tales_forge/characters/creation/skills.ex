@@ -78,7 +78,7 @@ defmodule TalesForge.Characters.Creation.Skills do
   spend, the skill errors and the suggested spread.
   """
   alias TalesForge.Characters.Creation.{Draft, Options, Spread}
-  alias TalesForge.Turn.Rules.Mechanics
+  alias TalesForge.Game.Rules.Mechanics
 
   @type rules :: %{required(String.t()) => map()}
   @type levels :: %{optional(String.t()) => non_neg_integer()}

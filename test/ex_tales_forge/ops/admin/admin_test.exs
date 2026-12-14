@@ -5,12 +5,12 @@ defmodule TalesForge.Ops.AdminTest do
   alias TalesForge.Characters
   alias TalesForge.Characters.People
 
-  alias TalesForge.Turn.Sessions
+  alias TalesForge.Game.Schemas.GameSession
+  alias TalesForge.Game.Schemas.SessionEvent
+  alias TalesForge.Game.Sessions
   alias TalesForge.Ops.Admin
   alias TalesForge.Repo
   alias TalesForge.Schemas.AICall
-  alias TalesForge.Turn.Schemas.GameSession
-  alias TalesForge.Turn.Schemas.SessionEvent
   alias TalesForge.World.Schemas.FrontInstance
 
   test "stats returns counts" do
@@ -63,13 +63,13 @@ defmodule TalesForge.Ops.AdminTest do
 
     stored =
       session
-      |> TalesForge.Turn.Schemas.GameSession.changeset(%{world_state: world})
+      |> TalesForge.Game.Schemas.GameSession.changeset(%{world_state: world})
       |> Repo.update!()
 
     edited = Jason.encode!(%{stored.world_state | "location_id" => "inn_yard"})
 
     assert {:ok, _} = Admin.update_session_world_state(stored, edited)
-    reloaded = Repo.get!(TalesForge.Turn.Schemas.GameSession, session.id)
+    reloaded = Repo.get!(TalesForge.Game.Schemas.GameSession, session.id)
     assert reloaded.world_state["location_id"] == "inn_yard"
     assert TalesForge.World.Locations.Positions.get(reloaded.world_state, "pc") == pos
 
@@ -82,7 +82,7 @@ defmodule TalesForge.Ops.AdminTest do
     {:ok, session} = Sessions.create_session(%{name: "Delete Test"})
     assert length(People.list(session.id)) > 0
     assert :ok = Admin.delete_session(session)
-    refute Repo.get(TalesForge.Turn.Schemas.GameSession, session.id)
+    refute Repo.get(TalesForge.Game.Schemas.GameSession, session.id)
     assert Admin.list_turns(session.id) == []
     assert People.list(session.id) == []
   end

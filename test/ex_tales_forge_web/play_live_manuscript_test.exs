@@ -8,9 +8,9 @@ defmodule TalesForgeWeb.PlayLiveManuscriptTest do
   import Phoenix.Component, only: [sigil_H: 2]
   import Phoenix.LiveViewTest
 
+  alias TalesForge.Game.Schemas.Turn
+  alias TalesForge.Game.Sessions
   alias TalesForge.Repo
-  alias TalesForge.Turn.Sessions
-  alias TalesForge.Turn.Schemas.Turn
   alias TalesForgeWeb.Layouts
 
   @shell "play-shell flex h-dvh flex-col overflow-y-auto lg:overflow-hidden"

@@ -8,8 +8,8 @@ defmodule TalesForge.World.Fronts do
 
   import Ecto.Query
 
+  alias TalesForge.Game.Schemas.GameSession
   alias TalesForge.Repo
-  alias TalesForge.Turn.Schemas.GameSession
   alias TalesForge.World.Clock
   alias TalesForge.World.Features
   alias TalesForge.World.Pack

@@ -3,9 +3,9 @@ defmodule TalesForge.AI.Jev.CatalogueV2Test do
   use ExUnit.Case, async: true
 
   alias TalesForge.AI.Jev.Reading
-  alias TalesForge.Turn.ActionHandler
-  alias TalesForge.Turn.Structs.PlayerAction
-  alias TalesForge.Turn.Structs.SingleAction
+  alias TalesForge.Game.ActionHandler
+  alias TalesForge.Game.Structs.PlayerAction
+  alias TalesForge.Game.Structs.SingleAction
 
   @context %{
     "present_npcs" => ["innkeep"],

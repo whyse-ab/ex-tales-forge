@@ -4,7 +4,7 @@ defmodule TalesForge.NPCTest do
   alias TalesForge.Characters.People
 
   alias TalesForge.Characters.Roster
-  alias TalesForge.Turn.Sessions
+  alias TalesForge.Game.Sessions
   alias TalesForge.Repo
   doctest TalesForge.Characters.Person
   doctest TalesForge.Characters.Attrs

@@ -7,9 +7,9 @@ defmodule TalesForge.Characters.BookmarksTest do
 
   alias TalesForge.Characters.Bookmarks
   alias TalesForge.Characters.Bookmarks.Bookmark
-  alias TalesForge.Turn.Sessions
+  alias TalesForge.Game.Schemas.Turn
+  alias TalesForge.Game.Sessions
   alias TalesForge.Repo
-  alias TalesForge.Turn.Schemas.Turn
 
   doctest TalesForge.Characters.Bookmarks
 

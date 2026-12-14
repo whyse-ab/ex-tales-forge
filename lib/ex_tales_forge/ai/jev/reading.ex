@@ -9,7 +9,7 @@ defmodule TalesForge.AI.Jev.Reading do
 
   The call answers six fields in one round-trip:
 
-    * `action` — the primary action type (`t:TalesForge.Turn.Structs.action_type/0`);
+    * `action` — the primary action type (`t:TalesForge.Game.Structs.action_type/0`);
     * `target` — which proposed candidate the action is aimed at (`candidates/1`),
       or `:none`;
     * `skill` — the check the action would roll, or `:none`;
@@ -69,7 +69,7 @@ defmodule TalesForge.AI.Jev.Reading do
             later_target: String.t() | nil,
             manner: atom() | nil,
             split: 2 | 3 | nil,
-            self_check: [TalesForge.Turn.Checks.SelfCheck.ask()] | nil,
+            self_check: [TalesForge.Game.Checks.SelfCheck.ask()] | nil,
             text: String.t(),
             context: map(),
             confidence: float() | nil,
@@ -82,14 +82,14 @@ defmodule TalesForge.AI.Jev.Reading do
 
   alias TalesForge.AI.Jev, as: AIJev
   alias TalesForge.AI.Jev.Window
-  alias TalesForge.Turn.Checks.SelfCheck
-  alias TalesForge.Turn.Intent.Calibration
-  alias TalesForge.Turn.Rules.Rest
-  alias TalesForge.Turn.Structs.IntentExtraction
-  alias TalesForge.Turn.Structs.SingleAction
-  alias TalesForge.Turn.Trade.Inventory
-  alias TalesForge.Turn.Trade.NamedPrice
-  alias TalesForge.Turn.Trade.Offer
+  alias TalesForge.Game.Checks.SelfCheck
+  alias TalesForge.Game.Intent.Calibration
+  alias TalesForge.Game.Rules.Rest
+  alias TalesForge.Game.Structs.IntentExtraction
+  alias TalesForge.Game.Structs.SingleAction
+  alias TalesForge.Game.Trade.Inventory
+  alias TalesForge.Game.Trade.NamedPrice
+  alias TalesForge.Game.Trade.Offer
   alias TalesForge.World
   alias TalesForge.World.Clock
 
@@ -223,7 +223,7 @@ defmodule TalesForge.AI.Jev.Reading do
 
   # Skill split (SKILL_SPLIT=on): how many parts the player splits the main
   # skill action into. The uneven part levels come from the player text in
-  # Elixir (TalesForge.Turn.Rules.SkillSplit), not from the model.
+  # Elixir (TalesForge.Game.Rules.SkillSplit), not from the model.
   @split_labels %{
     one: "One action. The player asks for no split.",
     two: "The player splits the main skill action into two parts, for example two attacks.",
@@ -284,7 +284,7 @@ defmodule TalesForge.AI.Jev.Reading do
   @typedoc "The decoded reading of one Jev intent call."
   @type reading :: %{
           extraction: IntentExtraction.t(),
-          action: TalesForge.Turn.Structs.action_type(),
+          action: TalesForge.Game.Structs.action_type(),
           target: String.t() | nil,
           skill: String.t() | nil,
           later: atom() | nil,
@@ -385,9 +385,9 @@ defmodule TalesForge.AI.Jev.Reading do
   defp where(context, id, label) do
     world = %{"locations" => Map.get(context, "places", %{}), "features" => context["features"]}
 
-    with true <- TalesForge.Turn.Rules.Movement.tree?(world),
-         parent when is_binary(parent) <- TalesForge.Turn.Rules.Movement.parent(world, id) do
-      "#{label}, in #{TalesForge.Turn.Rules.Movement.name(world, parent)}"
+    with true <- TalesForge.Game.Rules.Movement.tree?(world),
+         parent when is_binary(parent) <- TalesForge.Game.Rules.Movement.parent(world, id) do
+      "#{label}, in #{TalesForge.Game.Rules.Movement.name(world, parent)}"
     else
       _ -> label
     end
@@ -565,7 +565,7 @@ defmodule TalesForge.AI.Jev.Reading do
 
   @doc """
   The questions about the session's open trade offer
-  (`TalesForge.Turn.Trade.Offer.to_world/1`), asked only while one is open: does
+  (`TalesForge.Game.Trade.Offer.to_world/1`), asked only while one is open: does
   the player accept, decline or neither, and for an unclear buy which of
   its options (only those) the player picks. None with no offer open.
 
@@ -803,7 +803,7 @@ defmodule TalesForge.AI.Jev.Reading do
   defp asked(reply), do: reply
 
   # A buy aimed at a kind of goods ("a meal") is unclear: its options are the
-  # kind's items, and it names no target (`TalesForge.Turn.Trade.Offer`).
+  # kind's items, and it names no target (`TalesForge.Game.Trade.Offer`).
   defp goods(%Choice{target: target, candidates: by_label} = c) do
     case Enum.find_value(by_label, fn {_l, cand} ->
            cand.kind == :goods and cand.id == target and cand

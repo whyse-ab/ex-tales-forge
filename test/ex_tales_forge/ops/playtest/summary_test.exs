@@ -1,7 +1,7 @@
 defmodule TalesForge.Ops.Playtest.SummaryTest do
   use TalesForge.DataCase, async: true
 
-  alias TalesForge.Turn.Sessions
+  alias TalesForge.Game.Sessions
   alias TalesForge.Ops.Playtest.Summary
   alias TalesForge.Schemas.{AICall, PlaytestRun, PlaytestScore}
 

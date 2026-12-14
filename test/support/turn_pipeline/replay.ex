@@ -4,7 +4,7 @@ defmodule TalesForge.TurnPipeline.Replay do
   (`test/fixtures/turn_pipeline/README.md`, "Harness spec").
 
   `run/1` builds a session from the fixture context, plays each turn through
-  `TalesForge.Turn.Processor` with the mock GM, and compares the outcome
+  `TalesForge.Game.Processor` with the mock GM, and compares the outcome
   record, the books and the GM prompt with `expect`. Call it from a test
   process that owns a database sandbox.
 
@@ -14,7 +14,7 @@ defmodule TalesForge.TurnPipeline.Replay do
       `expect.intent.actions` (a stub that returns `expect.intent`, spec
       item 3). The `intent` keys are therefore not checked.
     * Dice are not scripted yet. A fixture with `dice` fails.
-    * The post-check runs only when `TalesForge.Turn.Checks.ProseCheck` exists
+    * The post-check runs only when `TalesForge.Game.Checks.ProseCheck` exists
       (turn pipeline PR 3). Before that, `post_check` and `mismatch_kinds`
       are not checked.
     * `TURN_OUTCOME_IN_PROMPT` is always on, because the harness reads the
@@ -34,14 +34,14 @@ defmodule TalesForge.TurnPipeline.Replay do
   import TalesForge.PlaytestHelpers, only: [stub_llm: 1]
 
   alias TalesForge.Characters.Roster
-  alias TalesForge.Turn.OutcomeRecord
-  alias TalesForge.Turn.Processor
-  alias TalesForge.Turn.Sessions
+  alias TalesForge.Game.OutcomeRecord
+  alias TalesForge.Game.Processor
+  alias TalesForge.Game.Schemas.GameSession
+  alias TalesForge.Game.Schemas.SessionEvent
+  alias TalesForge.Game.Schemas.Turn
+  alias TalesForge.Game.Sessions
+  alias TalesForge.Game.Trade.Inventory
   alias TalesForge.Repo
-  alias TalesForge.Turn.Schemas.GameSession
-  alias TalesForge.Turn.Schemas.SessionEvent
-  alias TalesForge.Turn.Schemas.Turn
-  alias TalesForge.Turn.Trade.Inventory
   alias TalesForge.World.Clock
 
   import Ecto.Query
@@ -72,7 +72,7 @@ defmodule TalesForge.TurnPipeline.Replay do
   @supported ~w(intent premise outcome post_check mismatch_kinds fixture_fails gm_prompt
                 coins_after npc stage_order history inventory_lacks)
 
-  @prose_check TalesForge.Turn.Checks.ProseCheck
+  @prose_check TalesForge.Game.Checks.ProseCheck
 
   @doc "Plays the fixture. Returns `:ok` or `{:error, failures}`."
   @spec run(map()) :: :ok | {:error, [String.t()]}

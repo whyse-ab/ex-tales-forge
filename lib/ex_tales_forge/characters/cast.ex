@@ -82,7 +82,7 @@ defmodule TalesForge.Characters.Cast do
   @doc """
   The character as the intent context and the play page show it: id, name,
   role, disposition (its mood), OCEAN scores and Maslow level (for how hard
-  it works to understand an unclear player, `TalesForge.Turn.Intent.Clarify.patience/1`),
+  it works to understand an unclear player, `TalesForge.Game.Intent.Clarify.patience/1`),
   concern priority, portrait and place.
 
       iex> TalesForge.Characters.Cast.details(%TalesForge.Characters.GameCharacter{slug: "innkeep", name: "Brenna Holt",

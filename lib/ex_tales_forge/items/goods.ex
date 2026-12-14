@@ -3,7 +3,7 @@ defmodule TalesForge.Items.Goods do
   Items and coins as the characters carry them: counting, adding and
   removing items by id, and coins counted in copper (10 copper is 1
   silver, 500 copper is 1 gold). The inventory step and
-  `TalesForge.Turn.Trade.Trade` (one trade) both move goods with these. Pure.
+  `TalesForge.Game.Trade.Trade` (one trade) both move goods with these. Pure.
   """
 
   @copper_per_silver 10

@@ -5,7 +5,7 @@ defmodule TalesForge.Characters.Store do
 
   The player character's row is its only stored copy (refactor step 10b-2):
   `game_sessions.world_state` is saved without `"character"`
-  (`TalesForge.Turn.Schemas.WorldState`). In memory the turn still plays on
+  (`TalesForge.Game.Schemas.WorldState`). In memory the turn still plays on
   `world_state["character"]`, which `put_sheet/1` fills from the row when a
   session is loaded.
 
@@ -40,8 +40,8 @@ defmodule TalesForge.Characters.Store do
   alias TalesForge.Characters.Cast
   alias TalesForge.Characters.GameCharacter
   alias TalesForge.Characters.Memory
+  alias TalesForge.Game.Schemas.GameSession
   alias TalesForge.Repo
-  alias TalesForge.Turn.Schemas.GameSession
   alias TalesForge.World.Clock
   alias TalesForge.World.Pack
 
@@ -82,7 +82,7 @@ defmodule TalesForge.Characters.Store do
   @doc """
   The characters write, as a step of a Multi after its `:session` step: the
   rows from the session that step saved, whose in-memory world still holds
-  the player character (`TalesForge.Turn.Schemas.WorldState`), and from `cast`,
+  the player character (`TalesForge.Game.Schemas.WorldState`), and from `cast`,
   the GM characters as the turn left them (`TalesForge.Characters.Cast`). An
   NPC's row is read in the step, so the NPC updates before it (world sim,
   GM memories) stay; only its wounds, vitality and gut reaction
@@ -215,7 +215,7 @@ defmodule TalesForge.Characters.Store do
 
   @doc """
   Character attrs for a GM character of the cast that is not a pack NPC,
-  such as a minor foe (`TalesForge.Turn.Rules.Combat.minor_foe/3`): its sheet
+  such as a minor foe (`TalesForge.Game.Rules.Combat.minor_foe/3`): its sheet
   becomes the row's `definition`, written once, and its wounds, place and
   lifetime are mirrored.
   """

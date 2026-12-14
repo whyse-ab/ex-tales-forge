@@ -7,9 +7,9 @@ defmodule TalesForgeWeb.XSignInTest do
   alias TalesForge.Accounts.PlayerAuth
   alias TalesForge.Accounts.Players
   alias TalesForge.Accounts.Players.{Player, Profile}
+  alias TalesForge.Game.Sessions
+  alias TalesForge.Game.Tales.NotFound
   alias TalesForge.Repo
-  alias TalesForge.Turn.Sessions
-  alias TalesForge.Turn.Tales.NotFound
 
   @stub TalesForge.Accounts.PlayerAuth.X
   @callback_url TalesForgeWeb.Endpoint.url() <> "/auth/x/callback"
@@ -289,7 +289,7 @@ defmodule TalesForgeWeb.XSignInTest do
     test "a quick start belongs to the player", %{conn: conn, player: player} do
       {:ok, view, _html} = live(conn, ~p"/")
       render_hook(view, "new_session", %{"adventure" => "tin_valley"})
-      assert Repo.get_by!(TalesForge.Turn.Schemas.GameSession, owner: player.id)
+      assert Repo.get_by!(TalesForge.Game.Schemas.GameSession, owner: player.id)
     end
 
     test "a revoke ends the session at the next request", %{conn: conn, player: player} do
@@ -322,7 +322,7 @@ defmodule TalesForgeWeb.XSignInTest do
     view |> element("#delete-#{player.id}") |> render_click()
 
     assert Players.get(player.id) == nil
-    assert Repo.get(TalesForge.Turn.Schemas.GameSession, session.id) == nil
+    assert Repo.get(TalesForge.Game.Schemas.GameSession, session.id) == nil
     refute has_element?(view, "#player-#{player.id}")
   end
 
