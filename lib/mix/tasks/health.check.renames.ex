@@ -75,7 +75,18 @@ defmodule Mix.Tasks.Health.Check.Renames do
     {"TalesForge.Characters.Rows", "TalesForge.Characters.People"},
     {"TalesForge.Characters.Signals", "TalesForge.Characters.NpcIntentions"},
     {"TalesForge.Characters.Agency", "TalesForge.Characters.Initiative"},
-    {"TalesForge.Turn", "TalesForge.Game"}
+    {"TalesForge.Turn", "TalesForge.Game"},
+    {"TalesForge.Game.Run", "TalesForge.Game.Turn.State"},
+    {"TalesForge.Game.Structs", "TalesForge.Game.Actions"},
+    {"TalesForge.Game.Structs.GMStructuredResponse", "TalesForge.Game.Actions.GMReply"},
+    {"TalesForge.Game.Structs.HandlerResult", "TalesForge.Game.Actions.ActionResult"},
+    {"TalesForge.Game.Board", "TalesForge.Game.Resolution"},
+    {"TalesForge.Game.ActionHandler", "TalesForge.Game.Rules.Actions"},
+    {"TalesForge.Game.ActionHandler.HandlerSpec", "TalesForge.Game.Rules.Actions.Spec"},
+    {"TalesForge.Game.Adapters", "TalesForge.Game.Effects"},
+    {"TalesForge.Game.Store", "TalesForge.Game.Records.Persist"},
+    {"TalesForge.Game.Processor", "TalesForge.Game.Turn"},
+    {"TalesForge.Game.Processor.Scene", "TalesForge.Game.Processor.Scene"}
   ]
 
   @doc "The base's function names, with modules renamed as in the list."
