@@ -231,6 +231,89 @@ defmodule TalesForge.Turn.Trade.TradeOffersTest do
     end
   end
 
+  # #832: a buy read in the clarify band (Gavin's turn 3 read: buy 0.60,
+  # speak 0.34) moves nothing, and what its words name of Brenna's priced
+  # stock becomes the open offer, so the next words can answer it.
+  describe "an unclear buy opens the offer (#832)" do
+    @unclear [
+      confidence: %{action: 0.6, target: 0.95, safety: 0.99},
+      probabilities: %{action: %{buy: 0.6, speak: 0.34, observe: 0.06}}
+    ]
+
+    test "one item: a single-item offer at the stock price", %{session: session} do
+      {before, asked} = play(session.id, "I'll have the stew, I think.", :buy, @unclear)
+      assert diff(before, asked) == []
+      assert last_gm() =~ "Player's intent: unclear, nothing happened"
+
+      assert %{"item" => %{"id" => "stew_bowl"}, "price" => 5, "items" => [], "options" => []} =
+               open_offer(session.id)
+    end
+
+    test "items named together: a bundle at the sum; a bare yes books both",
+         %{session: session} do
+      {before, asked} =
+        play(session.id, "I will have both the ale and the stew please", :buy, @unclear)
+
+      assert diff(before, asked) == []
+
+      assert %{
+               "item" => nil,
+               "price" => 7,
+               "items" => [
+                 %{"item" => %{"id" => "ale_mug"}, "price" => 2},
+                 %{"item" => %{"id" => "stew_bowl"}, "price" => 5}
+               ]
+             } = open_offer(session.id)
+
+      {_, bought} =
+        play(session.id, "Yes.", :buy,
+          offer_answer: :accept,
+          probabilities: %{offer_answer: %{accept: 0.9, other: 0.06, decline: 0.04}}
+        )
+
+      assert copper(bought, "player") == copper(asked, "player") - 7
+      assert copper(bought, "innkeep") == copper(asked, "innkeep") + 7
+      assert qty(bought, "innkeep", "ale_mug") == qty(asked, "innkeep", "ale_mug") - 1
+      assert qty(bought, "innkeep", "stew_bowl") == qty(asked, "innkeep", "stew_bowl") - 1
+      assert open_offer(session.id) == nil
+      assert_conserved(before, bought)
+    end
+
+    test "alternatives: a pick-one offer; a bare yes picks nothing, the named one is bought",
+         %{session: session} do
+      {before, asked} = play(session.id, "The stew or the bread, maybe?", :buy, @unclear)
+      assert diff(before, asked) == []
+
+      assert %{
+               "item" => nil,
+               "items" => [],
+               "options" => [
+                 %{"item" => %{"id" => "stew_bowl"}, "price" => 5},
+                 %{"item" => %{"id" => "bread_cheese"}, "price" => 2}
+               ]
+             } = offered = open_offer(session.id)
+
+      {_, yes} = play(session.id, "Yes.", :buy, offer_answer: :accept)
+      assert diff(before, yes) == []
+      assert open_offer(session.id) == offered
+
+      {_, picked} =
+        play(session.id, "The stew.", :speak, offer_answer: :accept, offer_pick: :o0)
+
+      assert copper(picked, "player") == copper(yes, "player") - 5
+      assert qty(picked, "innkeep", "stew_bowl") == qty(yes, "innkeep", "stew_bowl") - 1
+      assert qty(picked, "innkeep", "bread_cheese") == qty(yes, "innkeep", "bread_cheese")
+      assert open_offer(session.id) == nil
+      assert_conserved(before, picked)
+    end
+
+    test "words that name nothing in stock: no offer, nothing moves", %{session: session} do
+      {before, asked} = play(session.id, "Something warm, perhaps.", :buy, @unclear)
+      assert diff(before, asked) == []
+      assert open_offer(session.id) == nil
+    end
+  end
+
   test "an unclear 'I order a meal' (Jev: a meal): a counter-question with the kind's options from stock, then the pick trades",
        %{session: session} do
     {before, asked} = live_words(session.id, "I order a meal.", {"tin_valley", 6})

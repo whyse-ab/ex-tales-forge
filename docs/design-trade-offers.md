@@ -107,7 +107,10 @@ probabilities of its labels), with the open offer in its context.
 A buy that only asks the price (`ask_price`) moves nothing, so it uses the
 talk threshold. A free-text answer to a pick question (`never_ask`) plays
 its best guess. A clarify turn plays as words to the asker: the board
-moves nothing and keeps an open offer as it is, not aged. The GM gets the
+moves nothing and keeps an open offer as it is, not aged. A clarify of a
+buy read carries the buy (#832): what its words name of one present
+trader's priced stock becomes the open offer (one item, a bundle, or the
+pick-one options), so the player's next words answer it. The GM gets the
 `## Player's intent: unclear, nothing happened` section with the words
 and the candidates.
 
