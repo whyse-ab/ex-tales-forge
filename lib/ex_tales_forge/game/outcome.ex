@@ -79,8 +79,6 @@ defmodule TalesForge.Game.Outcome do
     * Always: the outcome record goes to the turn as a `turn.outcome` event.
       `TURN_OUTCOME_IN_PROMPT=on` also puts it in the GM prompt.
     * The spent gestures the GM used anyway are logged.
-    * After a stored turn, the hooks that the narration names are recorded as
-      told to the character (`TalesForge.Game.HooksTold`, #899).
 
   The `store` adapter persists the turn. Writes `result`. A turn with a
   failed GM call passes through.
@@ -93,7 +91,6 @@ defmodule TalesForge.Game.Outcome do
   alias TalesForge.Game.Checks.Gestures
   alias TalesForge.Game.Checks.PremiseCheck
   alias TalesForge.Game.Checks.ProseCheck
-  alias TalesForge.Game.HooksTold
   alias TalesForge.Game.NarratedArrival
   alias TalesForge.Game.OutcomeRecord
   alias TalesForge.Game.Records.Persist
@@ -120,7 +117,6 @@ defmodule TalesForge.Game.Outcome do
       end)
 
     commit_agents(result, turn, board)
-    HooksTold.after_turn(result, turn)
     %{turn | result: result}
   end
 

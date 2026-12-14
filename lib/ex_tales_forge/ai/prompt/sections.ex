@@ -87,7 +87,7 @@ defmodule TalesForge.AI.Prompt.Sections.Characters do
         character: get_in(ctx.data, [:world_state, "character", "name"]),
         first_meeting: TalesForge.AI.Prompt.Ctx.flag?(ctx, :npc_first_meeting),
         stock: Map.get(ctx.data.intent_context, "npc_stock", %{}),
-        told: Map.get(ctx.data, :hooks_told)
+        hooks: Map.get(ctx.data, :npc_hooks)
       )
 end
 

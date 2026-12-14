@@ -20,6 +20,7 @@ defmodule TalesForge.Game.Ledger.Start do
   alias TalesForge.Characters
   alias TalesForge.Characters.Schemas.GameCharacter
   alias TalesForge.Game.Ledger.Facts
+  alias TalesForge.Game.Ledger.Start.Hooks
   alias TalesForge.Repo
   alias TalesForge.World.Coins
 
@@ -27,7 +28,6 @@ defmodule TalesForge.Game.Ledger.Start do
   @type character :: %{
           id: String.t(),
           name: String.t() | nil,
-          controller: String.t(),
           location_id: String.t() | nil,
           definition: map() | nil
         }
@@ -43,17 +43,18 @@ defmodule TalesForge.Game.Ledger.Start do
     started? = Facts.facts(rows, "started") != []
 
     cond do
-      rows == [] -> [%{"fact" => "started"} | character_facts(session_id, [])]
-      started? -> character_facts(session_id, Facts.people(rows))
+      rows == [] -> [%{"fact" => "started"} | character_facts(session_id, rows, [])]
+      started? -> character_facts(session_id, rows, Facts.people(rows))
       true -> []
     end
   end
 
-  defp character_facts(session_id, known) do
+  defp character_facts(session_id, rows, known) do
     session_id
     |> characters()
     |> Enum.reject(&(&1.id in known))
     |> Enum.flat_map(&facts_of/1)
+    |> Hooks.once(rows)
   end
 
   defp characters(session_id) do
@@ -64,7 +65,6 @@ defmodule TalesForge.Game.Ledger.Start do
         select: %{
           id: c.id,
           name: c.name,
-          controller: c.controller,
           location_id: c.location_id,
           definition: c.definition
         }
@@ -139,8 +139,10 @@ defmodule TalesForge.Game.Ledger.Start do
         else: []
   end
 
-  # An NPC's trade rules from its definition: what it buys and what it serves.
-  defp trade_facts(%{controller: "gm"} = character, goods) do
+  # A character's trade rules and hooks from its definition: what it buys,
+  # what it serves, and the hooks it knows (#899). The definition decides,
+  # not who controls the character: a player definition has no `buys`, `serves` or `hooks`.
+  defp trade_facts(character, goods) do
     definition = character.definition || %{}
 
     buys =
@@ -154,8 +156,6 @@ defmodule TalesForge.Game.Ledger.Start do
           Enum.any?(goods, &(&1.id == id)),
           do: %{"fact" => "served", "seller" => character.id, "item" => id}
 
-    buys ++ served
+    buys ++ served ++ Hooks.facts(character.id, definition["hooks"])
   end
-
-  defp trade_facts(_player, _goods), do: []
 end

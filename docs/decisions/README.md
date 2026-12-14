@@ -45,4 +45,4 @@ Each file has:
 - [0028, Live goods play on the fact ledger only](0028-live-goods-on-the-ledger.md)
 - [0029, Starting goods come from the character definition; the word helpers are Items.Words](0029-starting-goods-from-definition.md)
 - [0030, Inventory feasibility rules are data, checked in CI before play](0030-inventory-feasibility-rules-as-data.md)
-- [0031, An NPC tells each hook once, and the game records it](0031-hooks-told-once.md)
+- [0031, An NPC offers each hook once, and the ledger records it](0031-hooks-told-once.md)

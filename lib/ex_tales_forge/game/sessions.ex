@@ -257,7 +257,8 @@ defmodule TalesForge.Game.Sessions do
          actor when is_binary(actor) <- Ledger.Cast.player(session_id),
          %{command: command} = said when is_binary(command) <-
            Talk.player(session_id, actor, text) do
-      {:ok, %{status: :ledger, said: said}}
+      # `/ask` is answered by the NPC in a turn (#899).
+      if said.outcome == :ask, do: :turn, else: {:ok, %{status: :ledger, said: said}}
     else
       _turn -> :turn
     end
@@ -331,6 +332,8 @@ defmodule TalesForge.Game.Sessions do
   defp thought_rows(_turn), do: []
 
   defp resolve_and_enqueue(%GameSession{} = session, raw_action, opts) do
+    # An `/ask` turn plays its ask command (#899).
+    raw_action = Ledger.Ask.Turn.action(session.id, raw_action, opts)
     req = %Request{session: session, raw_action: raw_action, opts: opts}
 
     case Config.intent_jev_mode() do

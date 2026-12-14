@@ -10,7 +10,8 @@ defmodule TalesForge.Game.Prompt do
   alias TalesForge.AI.Prompt.Files
   alias TalesForge.Game.Actions.PlayerAction
   alias TalesForge.Game.Context
-  alias TalesForge.Game.HooksTold
+  alias TalesForge.Game.Ledger.Ask
+  alias TalesForge.Game.Ledger.Hooks
   alias TalesForge.Game.NarratedArrival
   alias TalesForge.Game.Rules.Actions
   alias TalesForge.Game.Rules.Progression
@@ -25,6 +26,9 @@ defmodule TalesForge.Game.Prompt do
         %{session | world_state: outcome.board.world}
         |> Context.build_gm_context(outcome.board.cast)
         |> Map.merge(turn_context(turn))
+        |> put_player_request(turn.opts[:gm_note])
+        |> put_clarify(turn.intent.clarify)
+        |> Map.put(:npc_hooks, npc_hooks(turn))
 
       messages =
         Assemble.gm_messages(context, gm_turn(turn), flags: turn.flags, role: turn.role)
@@ -35,15 +39,9 @@ defmodule TalesForge.Game.Prompt do
 
   # What this turn adds to the GM context: the NPC reactions, the world facts,
   # the prices, the move, the premise findings, the outcome record, the rest
-  # growth, what the character noticed, the combat exchange, the hooks the
-  # NPCs told the character already, the player request (INTENT_JEV=on:
-  # "decline_nefarious") and the question of an unclear turn
-  # (`TalesForge.Game.Intent.Clarify`).
+  # growth, what the character noticed and the combat exchange.
   defp turn_context(%State{outcome: outcome, session: session} = turn) do
     %{
-      hooks_told: HooksTold.told(session.id),
-      player_request: turn.opts[:gm_note],
-      clarify: turn.intent.clarify,
       npc_reactions: turn.npcs.reactions,
       world_facts: outcome.agents,
       price_lines: outcome.price_lines,
@@ -93,6 +91,19 @@ defmodule TalesForge.Game.Prompt do
     do: handler |> Actions.tick_delta() |> Progression.long_rest?()
 
   defp long_rest?(_handler), do: false
+
+  defp put_player_request(context, nil), do: context
+
+  defp put_player_request(context, note) when is_binary(note),
+    do: Map.put(context, :player_request, note)
+
+  # An unclear turn: the question the GM voices (`TalesForge.Game.Intent.Clarify`).
+  defp put_clarify(context, %{} = clarify), do: Map.put(context, :clarify, clarify)
+  defp put_clarify(context, _none), do: context
+
+  # The hooks and allowed moves of each present NPC for the player character,
+  # from the ledger (#899), and this turn's `/ask` (`Ledger.Ask`).
+  defp npc_hooks(%State{} = turn), do: Hooks.View.for_turn(turn, Ask.read(turn))
 
   # INTENT_JEV=on: the GM's quote replaces overall_intent in the prompt only.
   defp gm_action(player_action, quote) when is_binary(quote) and quote != "",

@@ -56,6 +56,8 @@ defmodule TalesForge.Game.Ledger do
   alias TalesForge.Game.Ledger.Allowed
   alias TalesForge.Game.Ledger.Commands
   alias TalesForge.Game.Ledger.Facts
+  alias TalesForge.Game.Ledger.Hooks
+  alias TalesForge.Game.Ledger.Hooks.Book
   alias TalesForge.Game.Ledger.Start
   alias TalesForge.Game.Schemas.SessionEvent
   alias TalesForge.Repo
@@ -81,7 +83,11 @@ defmodule TalesForge.Game.Ledger do
   @spec seed(Ecto.UUID.t(), [row()], [map()]) :: [row()]
   def seed(session_id, rows, facts),
     do:
-      append(session_id, rows, Enum.map(facts, &%{kind: @fact, tick: 0, actor: nil, payload: &1}))
+      Book.append(
+        session_id,
+        rows,
+        Enum.map(facts, &%{kind: @fact, tick: 0, actor: nil, payload: &1})
+      )
 
   @doc """
   Answers one ledger `request` of the session `session_id` on its ledger as
@@ -116,21 +122,10 @@ defmodule TalesForge.Game.Ledger do
     * `{:allowed, actor}`: replies the commands `actor` can use now.
   """
   @spec ask(Ecto.UUID.t(), [row()], term()) :: {term(), [row()]}
-  def ask(session_id, rows, {:command, actor, "/" <> _ = input}) do
-    case Commands.parse(input) do
-      {:ok, :look} ->
-        {{:ok, Commands.look(rows, actor)}, rows}
-
-      {:ok, command} ->
-        outcome({session_id, rows}, {actor, input}, Commands.check(rows, actor, command))
-
-      :error ->
-        outcome({session_id, rows}, {actor, input}, {:refused, "unknown command"})
-    end
+  # `/`-commands, and the NPC move `offer_lead <hook>` (#899).
+  def ask(session_id, rows, {:command, actor, input}) when is_binary(input) do
+    Hooks.Request.run(session_id, rows, {actor, input})
   end
-
-  def ask(_session_id, rows, {:command, _actor, _input}),
-    do: {{:error, "Only a slash command goes to the engine."}, rows}
 
   def ask(session_id, rows, {:resolve, actor, input}) do
     {reply, all} = ask(session_id, rows, {:command, actor, input})
@@ -178,17 +173,6 @@ defmodule TalesForge.Game.Ledger do
   # Books the result of one request (`Commands.booked/3`) and returns `{reply, rows}`.
   defp outcome({session_id, rows}, who, result) do
     {reply, new} = Commands.booked(rows, who, result)
-    {reply, append(session_id, rows, new)}
-  end
-
-  # Inserts new rows and returns the ledger with them.
-  defp append(session_id, rows, new) do
-    Enum.each(new, fn row ->
-      %SessionEvent{player_aware: false}
-      |> SessionEvent.changeset(Map.put(row, :game_session_id, session_id))
-      |> Repo.insert!()
-    end)
-
-    rows ++ new
+    {reply, Book.append(session_id, rows, new)}
   end
 end

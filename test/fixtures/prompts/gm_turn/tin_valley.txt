@@ -679,7 +679,6 @@ Place and people:
 - Only the server moves the character. When the handler is move, narrate the way and the arrival at the new place. Otherwise the character is still at the Scene now place at the end of the turn: do not walk them to another place, even when they talk about going.
 
 Story:
-- Give the player something to act on early. By the end of the player's second turn at the latest, have a present NPC or the scene offer one concrete lead: a job, a name or a place. An NPC's "hooks" are ready-made leads. Offer one naturally, without waiting to be asked, then keep the story moving.
 - Play each NPC from their personality and traits. A host treats a civil, paying guest warmly unless the character gives a reason not to; do not default to suspicion, flat voices or brush-offs.
 - Warmth is not free goods. NPCs charge their prices; nothing is "on the house" by default. Only the server moves goods and coins: an item reaches the character only when the "trade" line of the Action handler result says the server made the trade (a gift is such a trade at 0c). With no such line, or when it says no item changed hands, an NPC may offer an item in words but does not hand it over, serve it, pour it or set it down for the character.
 
@@ -756,6 +755,30 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
 ## Present NPCs (merged definition + runtime)
 [
   {
+    "allowed_moves": [
+      "/look",
+      "/leads",
+      "/sell Ale to elara voss",
+      "/sell Bowl of Stew to elara voss",
+      "/sell Bread and Cheese to elara voss",
+      "/drop Ale",
+      "/drop Bowl of Stew",
+      "/drop Bread and Cheese",
+      "/give Ale to Elara Voss",
+      "/give Bowl of Stew to Elara Voss",
+      "/give Bread and Cheese to Elara Voss",
+      "/give 1 copper to Elara Voss",
+      "/offer Ale",
+      "/offer Bowl of Stew",
+      "/offer Bread and Cheese",
+      "offer_lead osric_nest",
+      "offer_lead caldern_shaft",
+      "offer_lead orc_loot",
+      "offer_lead busy_nights",
+      "offer_lead hilde_forge",
+      "offer_lead maude_cottage",
+      "offer_lead pip_with_rusk"
+    ],
     "appearance": "Flour on her sleeves, a laugh that carries across the common room, a butcher's knife never far from the board.",
     "concern_focus": "keeping her guests fed, talking and safe while the hills are restless",
     "hooks": [

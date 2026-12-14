@@ -14,9 +14,9 @@ defmodule TalesForge.Characters.Roster do
 
   alias TalesForge.Characters.Cast.FirstMeeting
   alias TalesForge.Characters.GameCharacter
-  alias TalesForge.Characters.Hooks
   alias TalesForge.Characters.{Memory, People, Person}
   alias TalesForge.Characters.Memory.Relationships
+  alias TalesForge.Characters.Roster.Hooks
   alias TalesForge.Game.Schemas.GameSession
   alias TalesForge.Repo
 
@@ -61,19 +61,18 @@ defmodule TalesForge.Characters.Roster do
   @spec notice_profiles(String.t(), [String.t()]) :: [map()]
   def notice_profiles(session_id, present_npc_ids) do
     session_id
-    |> present(present_npc_ids, nil)
+    |> present(present_npc_ids)
     |> Enum.map(fn {inst, score} -> prompt_npc_context(inst, score, []) end)
   end
 
-  # The present NPCs, each with its score toward the player character and
-  # only its untold hooks (`told`, #899). The score is read from its fact
-  # when the prompt is built.
-  defp present(session_id, present_npc_ids, told) do
+  # The present NPCs, each with its score toward the player character. The
+  # score is read from its fact when the prompt is built.
+  defp present(session_id, present_npc_ids) do
     player = Relationships.player_id(session_id)
 
     for %Person{npc_id: id, row: row} = inst <- People.list(session_id),
         id in present_npc_ids,
-        do: {Hooks.untold(inst, told), Relationships.score(row.id, player)}
+        do: {inst, Relationships.score(row.id, player)}
   end
 
   @doc """
@@ -175,18 +174,18 @@ defmodule TalesForge.Characters.Roster do
   (`TalesForge.Characters.Cast.FirstMeeting`) and the GM gets the first-meeting rule;
   then `:dialogue_memory` (`world_state["npc_memory"]`) and `:character`
   (the character's name) are read. `:stock` is each NPC's stock on the
-  fact ledger, by slug (#920). `:told` is the set of hooks told to the
-  player character (`TalesForge.Characters.Hooks`, #899).
+  fact ledger, by slug (#920).
   """
   @spec format_gm_sections(Ecto.UUID.t(), [String.t()], keyword()) :: String.t()
   def format_gm_sections(session_id, present_npc_ids, opts \\ []) do
-    present = present(session_id, present_npc_ids, opts[:told])
+    present = present(session_id, present_npc_ids)
 
-    meeting = FirstMeeting.mark(present, opts[:dialogue_memory], opts[:character])
+    meeting = FirstMeeting.mark(present, opts[:dialogue_memory] || %{}, opts[:character])
 
     contexts =
       Enum.map(present, fn {inst, score} ->
-        context = prompt_npc_context(inst, score, get_in(opts, [:stock, inst.npc_id]))
+        stock = {stock_of(opts, inst.npc_id), opts[:hooks]}
+        context = prompt_npc_context(inst, score, stock)
 
         if opts[:first_meeting],
           do: Map.put(context, "meeting", to_string(meeting[inst.npc_id])),
@@ -230,7 +229,14 @@ defmodule TalesForge.Characters.Roster do
     Memory.Rows.add!(row, entry, about)
   end
 
-  # `stock` is the NPC's stock on the fact ledger (#920).
+  defp stock_of(opts, npc_id), do: opts |> Keyword.get(:stock, %{}) |> Map.get(npc_id, [])
+
+  # `stock` is the NPC's stock on the fact ledger (#920): a list, or
+  # `{list, hooks}`, where `hooks` is the ledger view of the NPC's hooks and
+  # allowed moves (#899, `Roster.Hooks`).
+  defp prompt_npc_context(%Person{} = inst, score, {stock, hooks}),
+    do: inst |> prompt_npc_context(score, stock) |> Hooks.put(inst.personality["hooks"], hooks)
+
   defp prompt_npc_context(%Person{} = inst, score, stock) do
     definition = inst.personality
     runtime = inst.runtime_state
@@ -249,13 +255,8 @@ defmodule TalesForge.Characters.Roster do
       "stock" => visible_stock(stock),
       "concern_focus" => concern["focus"]
     }
-    |> put_hooks(definition["hooks"])
+    |> Hooks.put(definition["hooks"], nil)
   end
-
-  # Ready-made leads the NPC offers a player (pack data, e.g. Brenna's). Only
-  # NPCs that have them get the key, so other NPCs' prompt text is unchanged.
-  defp put_hooks(context, [_ | _] = hooks), do: Map.put(context, "hooks", hooks)
-  defp put_hooks(context, _hooks), do: context
 
   defp visible_stock(stock) do
     stock

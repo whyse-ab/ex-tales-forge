@@ -41,11 +41,12 @@ defmodule TalesForge.Game.BrennaReworkTest do
     refute new =~ "armed strangers"
   end
 
-  test "the GM prompt asks for a lead by turn 2 and clean, second-person prose" do
+  # The task rule that pushed a lead by turn 2 is gone (#899).
+  test "the GM prompt has no rule that pushes a lead, and asks for clean, second-person prose" do
     gm = Files.gm_system()
 
-    assert gm =~ "second turn at the latest"
-    assert gm =~ ~s(An NPC's "hooks" are ready-made leads)
+    refute gm =~ "second turn at the latest"
+    refute gm =~ "without waiting to be asked"
     assert gm =~ "do not default to suspicion, flat voices or brush-offs"
     assert gm =~ "Always second person"
     # Refined 2026-10-07 (no default echo; a rare deliberate echo is the exception).
