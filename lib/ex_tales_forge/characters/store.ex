@@ -46,8 +46,8 @@ defmodule TalesForge.Characters.Store do
   alias TalesForge.World.Pack
 
   # Columns copied from the game state on every sync. Everything else is set
-  # once, when the row is first written. The inventory and the coins are the
-  # starting kit only: the game keeps goods on the fact ledger (#920).
+  # once, when the row is first written. The starting goods and coins stay in
+  # the row's definition, and the game keeps goods on the fact ledger (#920, #921).
   @mirrored ~w(name race role location_id stats skills wounds wound_max
                vitality learning_points learning_failures class creation reflecting
                improved_since_rest mood runtime)a
@@ -239,8 +239,6 @@ defmodule TalesForge.Characters.Store do
       maslow_level: member.maslow_level || "safety",
       maslow_since_tick: tick,
       concerns: Attrs.concerns(member.concerns, tick),
-      inventory: Attrs.inventory(member.inventory),
-      coins: member.coins || %{},
       wounds: member.wounds,
       wound_max: member.wound_max,
       vitality: member.vitality,
@@ -408,8 +406,6 @@ defmodule TalesForge.Characters.Store do
       location_id: sheet["location_id"] || world_state["location_id"],
       stats: Characters.Schemas.Stats.from_sheet(sheet["stats"]),
       skills: number_map(sheet["skills"]),
-      inventory: Attrs.inventory(sheet["inventory"]),
-      coins: sheet["coins"] || %{},
       wounds: Attrs.int(sheet["wounds"], 0),
       wound_max: Attrs.int(sheet["wound_max"], 3),
       vitality: sheet["vitality"] || "ok",

@@ -31,7 +31,7 @@ defmodule TalesForge.Game.Intent do
   alias TalesForge.Game.Rules.Movement
   alias TalesForge.Game.Rules.Rest
   alias TalesForge.Game.Rules.WalkThenTrade
-  alias TalesForge.Items.Goods
+  alias TalesForge.Items.Words
   alias TalesForge.Ops.Config
   alias TalesForge.World
   alias TalesForge.World.Clock
@@ -729,7 +729,7 @@ defmodule TalesForge.Game.Intent do
        ) do
     case action_type do
       :spend ->
-        %{"amount_copper" => Goods.parse_copper_hint(raw_action)}
+        %{"amount_copper" => Words.parse_copper_hint(raw_action)}
 
       :drop ->
         one_item_parameters(raw_action, context["player_inventory"])
@@ -742,7 +742,7 @@ defmodule TalesForge.Game.Intent do
 
       :sell ->
         nil
-        |> Goods.sale(raw_action, context["player_inventory"])
+        |> Words.sale(raw_action, context["player_inventory"])
         |> maybe_put("npc_id", target_npc)
         |> Map.put("quantity", 1)
 
@@ -776,7 +776,7 @@ defmodule TalesForge.Game.Intent do
       end
 
     Enum.find_value(entries, {nil, target_npc, nil}, fn {npc_id, stock} ->
-      match_buy_stock(raw_action, npc_id, Goods.normalize_stock(stock))
+      match_buy_stock(raw_action, npc_id, Words.normalize_stock(stock))
     end)
   end
 
@@ -795,7 +795,7 @@ defmodule TalesForge.Game.Intent do
   end
 
   defp match_item_in_text(raw_action, items) do
-    Goods.resolve_item_id(raw_action, Goods.normalize_items(items))
+    Words.resolve_item_id(raw_action, Words.normalize_items(items))
   end
 
   defp maybe_put(map, _key, nil), do: map

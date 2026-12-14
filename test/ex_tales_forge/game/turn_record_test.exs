@@ -15,6 +15,8 @@ defmodule TalesForge.Game.TurnRecordTest do
   alias TalesForge.Characters.Memory
   alias TalesForge.Characters.Schemas.GameCharacter
   alias TalesForge.Game.Turn
+  alias TalesForge.Game.Ledger
+  alias TalesForge.World.Coins
   alias TalesForge.Game.Records
   alias TalesForge.Game.Schemas.GameSession
   alias TalesForge.Game.Schemas.SessionEvent
@@ -59,7 +61,7 @@ defmodule TalesForge.Game.TurnRecordTest do
 
     assert record.npc_purses["innkeep"] == %{
              "location_id" => innkeep.location_id,
-             "coins" => innkeep.coins
+             "coins" => Coins.add_coins(%{}, Ledger.purse(Ledger.load(session.id), innkeep.id))
            }
 
     assert map_size(record.npc_purses) > 5

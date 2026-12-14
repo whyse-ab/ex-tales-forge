@@ -41,7 +41,7 @@ defmodule TalesForge.Game.OutcomeRecord do
 
   alias TalesForge.Game.Actions.SingleAction
   alias TalesForge.Game.OutcomeRecord.Input
-  alias TalesForge.Items.Goods
+  alias TalesForge.Items.Words
   alias TalesForge.World.Coins
 
   # The fixed rejection phrasing of the GM prompt (design §4, #180 "premise
@@ -276,5 +276,5 @@ defmodule TalesForge.Game.OutcomeRecord do
 
   defp names(character), do: character |> held() |> Map.new(&{&1["id"], &1["name"]})
 
-  defp held(character), do: character |> Map.get("inventory", []) |> Goods.normalize_items()
+  defp held(character), do: character |> Map.get("inventory", []) |> Words.normalize_items()
 end

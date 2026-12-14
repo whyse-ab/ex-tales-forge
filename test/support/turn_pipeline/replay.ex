@@ -33,7 +33,7 @@ defmodule TalesForge.TurnPipeline.Replay do
   import ExUnit.Assertions, only: [assert_received: 1]
   import TalesForge.PlaytestHelpers, only: [stub_llm: 1]
 
-  alias TalesForge.Characters.Roster
+  alias TalesForge.Characters.Store
   alias TalesForge.Game.OutcomeRecord
   alias TalesForge.Game.Schemas.GameSession
   alias TalesForge.Game.Schemas.SessionEvent
@@ -150,15 +150,20 @@ defmodule TalesForge.TurnPipeline.Replay do
   defp put_stock(_session_id, stock) when map_size(stock) == 0, do: :ok
 
   defp put_stock(session_id, stock) do
-    traders = Roster.traders(session_id, Map.keys(stock))
+    ids = slug_ids(session_id, Map.keys(stock))
     player = TalesForge.Game.Ledger.Cast.player(session_id)
     sheet = Sessions.get_session!(session_id).world_state["character"] || %{}
 
     TalesForge.DataCase.reset_ledger!(
       session_id,
-      Map.new(traders, fn {slug, t} -> {t.id, %{"inventory" => stock[slug]}} end)
+      Map.new(ids, fn {slug, id} -> {id, %{"inventory" => stock[slug]}} end)
       |> Map.put(player, Map.take(sheet, ~w(inventory coins)))
     )
+  end
+
+  # The row ids of the session's characters `slugs`, by slug.
+  defp slug_ids(session_id, slugs) do
+    Map.new(slugs, fn slug -> {slug, Store.get_by_slug(session_id, slug).id} end)
   end
 
   # --- one turn ----------------------------------------------------------------

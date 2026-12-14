@@ -103,7 +103,7 @@ defmodule TalesForge.AI.Jev.Intent.Read do
   alias TalesForge.Game.Checks.SelfCheck
   alias TalesForge.Game.Intent.Calibration
   alias TalesForge.Game.Rules.Rest
-  alias TalesForge.Items.Goods
+  alias TalesForge.Items.Words
   alias TalesForge.World
   alias TalesForge.World.Clock
 
@@ -600,7 +600,7 @@ defmodule TalesForge.AI.Jev.Intent.Read do
   end
 
   # The items under `key` in the context ("player_inventory", "ground_items").
-  defp items(context, key), do: Goods.normalize_items(Map.get(context, key, []))
+  defp items(context, key), do: Words.normalize_items(Map.get(context, key, []))
 
   defp item_name(item), do: item["name"] || item["id"]
 
@@ -611,7 +611,7 @@ defmodule TalesForge.AI.Jev.Intent.Read do
   defp for_sale(context) do
     context
     |> Map.get("npc_stock", %{})
-    |> Enum.flat_map(fn {_npc, list} -> Goods.normalize_stock(list) end)
+    |> Enum.flat_map(fn {_npc, list} -> Words.normalize_stock(list) end)
   end
 
   @doc """
@@ -1050,7 +1050,7 @@ defmodule TalesForge.AI.Jev.Intent.Read do
        do: Map.put(params, "ticks", Clock.parse_duration(text))
 
   defp put_numbers(params, %Choice{action: :spend, text: text}),
-    do: Map.put(params, "amount_copper", Goods.parse_copper_hint(text))
+    do: Map.put(params, "amount_copper", Words.parse_copper_hint(text))
 
   defp put_numbers(params, %Choice{action: :buy, context: context, target: target}) do
     case price_for(context, target) do
@@ -1060,7 +1060,7 @@ defmodule TalesForge.AI.Jev.Intent.Read do
   end
 
   defp put_numbers(params, %Choice{action: :sell, context: context} = c),
-    do: Map.merge(params, Goods.sale(c.item, c.text, context["player_inventory"]))
+    do: Map.merge(params, Words.sale(c.item, c.text, context["player_inventory"]))
 
   defp put_numbers(params, %Choice{}), do: params
 
@@ -1068,7 +1068,7 @@ defmodule TalesForge.AI.Jev.Intent.Read do
   # of ale"). Aimed at anything but a person, the buyer is the present person
   # Jev ranks highest, or nobody, and the item is the target when it is
   # carried; else put_numbers/2 takes the item the words name
-  # (Goods.sale/3). Playtest v319 on 2026-10-18 (drift session
+  # (Words.sale/3). Playtest v319 on 2026-10-18 (drift session
   # 464229eb): a sale aimed at the person had no item, and a sale aimed at
   # the item was sold to the item itself, for nothing.
   defp sale(%Choice{action: :sell, target: target, candidates: by_label} = c, reply) do
@@ -1100,7 +1100,7 @@ defmodule TalesForge.AI.Jev.Intent.Read do
     |> Map.get("npc_stock", %{})
     |> Enum.sort()
     |> Enum.find_value(fn {npc_id, list} ->
-      if Enum.any?(Goods.normalize_stock(list), &(&1["id"] == item_id)), do: npc_id
+      if Enum.any?(Words.normalize_stock(list), &(&1["id"] == item_id)), do: npc_id
     end)
   end
 

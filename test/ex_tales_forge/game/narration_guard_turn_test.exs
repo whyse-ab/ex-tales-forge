@@ -11,7 +11,7 @@ defmodule TalesForge.Game.NarrationGuardTurnTest do
   import ExUnit.CaptureLog
   import TalesForge.PlaytestHelpers, only: [stub_llm: 1]
 
-  alias TalesForge.Characters.Roster
+  alias TalesForge.Characters.Store
   alias TalesForge.Game.Effects
   alias TalesForge.Game.Turn
   alias TalesForge.Game.Schemas.GameSession
@@ -145,7 +145,7 @@ defmodule TalesForge.Game.NarrationGuardTurnTest do
     session = session |> GameSession.changeset(%{world_state: world}) |> save_session!()
 
     # Brenna's stock is on the fact ledger (#920).
-    %{"innkeep" => brenna} = Roster.traders(session.id, ["innkeep"])
+    brenna = Store.get_by_slug(session.id, "innkeep")
     reset_ledger!(session.id, %{brenna.id => %{"inventory" => fixture["brenna_stock"]}})
     session
   end

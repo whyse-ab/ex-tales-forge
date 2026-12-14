@@ -18,64 +18,46 @@ defmodule TalesForge.Game.Rules.CataloguePricesCharacterizationTest do
   @purse %{"character" => %{"coins" => %{"silver" => 5}}}
 
   @paid [
-    {"I pay five copper for the stew",
-     {%{"character" => %{"coins" => %{"copper" => 5, "silver" => 4}}},
-      ["Purchase: Bowl of stew, 5 copper, paid (server)"]}},
+    {"I pay five copper for the stew", {["Purchase: Bowl of stew, 5 copper, paid (server)"], 5}},
     {"I place five copper coins on the bar",
-     {%{"character" => %{"coins" => %{"copper" => 5, "silver" => 4}}},
-      ["Purchase: Bowl of stew, 5 copper, paid (server)"]}},
+     {["Purchase: Bowl of stew, 5 copper, paid (server)"], 5}},
     {"I pay seven copper for the stew",
-     {%{"character" => %{"coins" => %{"copper" => 3, "silver" => 4}}},
-      [
+     {[
         "Purchase: Bowl of stew, 5 copper, paid (server)",
         "Purchase: Mug of ale, 2 copper, paid (server)"
-      ]}},
+      ], 7}},
     {"Two copper it is for the ale, and the stew sounds good.",
-     {%{"character" => %{"coins" => %{"copper" => 8, "silver" => 4}}},
-      ["Purchase: Mug of ale, 2 copper, paid (server)"]}},
+     {["Purchase: Mug of ale, 2 copper, paid (server)"], 2}},
     {"I pay three silver and five copper for the room and the stew",
-     {%{"character" => %{"coins" => %{"copper" => 5, "silver" => 1}}},
-      [
+     {[
         "Purchase: Bowl of stew, 5 copper, paid (server)",
         "Purchase: Private room, 3 silver, paid (server)"
-      ]}},
-    {"I pay for the room",
-     {%{"character" => %{"coins" => %{"silver" => 2}}},
-      ["Purchase: Private room, 3 silver, paid (server)"]}},
-    {"How much is the ale?",
-     {%{"character" => %{"coins" => %{"silver" => 5}}}, ["Price: Mug of ale, 2 copper"]}},
+      ], 35}},
+    {"I pay for the room", {["Purchase: Private room, 3 silver, paid (server)"], 30}},
+    {"How much is the ale?", {["Price: Mug of ale, 2 copper"], 0}},
     {"I pay nine copper for the ale and the stew",
-     {%{"character" => %{"coins" => %{"copper" => 3, "silver" => 4}}},
-      [
+     {[
         "Purchase: Bowl of stew, 5 copper, paid (server)",
         "Purchase: Mug of ale, 2 copper, paid (server)"
-      ]}},
+      ], 7}},
     {"I pay three copper for the ale",
-     {%{"character" => %{"coins" => %{"copper" => 7, "silver" => 4}}},
-      [
+     {[
         "Purchase: Mug of ale, 2 copper, paid (server)",
         "Purchase: Bread, 1 copper, paid (server)"
-      ]}},
-    {"I pay one gold for the bread",
-     {%{"character" => %{"coins" => %{"copper" => 9, "silver" => 4}}},
-      ["Purchase: Bread, 1 copper, paid (server)"]}},
+      ], 3}},
+    {"I pay one gold for the bread", {["Purchase: Bread, 1 copper, paid (server)"], 1}},
     {"I pay 3 copper for the ale and bread and stew",
-     {%{"character" => %{"coins" => %{"copper" => 7, "silver" => 4}}},
-      [
+     {[
         "Purchase: Mug of ale, 2 copper, paid (server)",
         "Purchase: Bread, 1 copper, paid (server)"
-      ]}},
-    {"I pay four copper for the bread",
-     {%{"character" => %{"coins" => %{"copper" => 9, "silver" => 4}}},
-      ["Purchase: Bread, 1 copper, paid (server)"]}},
-    {"I pay 40 copper for the stew",
-     {%{"character" => %{"coins" => %{"copper" => 5, "silver" => 4}}},
-      ["Purchase: Bowl of stew, 5 copper, paid (server)"]}}
+      ], 3}},
+    {"I pay four copper for the bread", {["Purchase: Bread, 1 copper, paid (server)"], 1}},
+    {"I pay 40 copper for the stew", {["Purchase: Bowl of stew, 5 copper, paid (server)"], 5}}
   ]
 
   test "prices: the amount handed over picks what is paid for" do
     for {text, expected} <- @paid do
-      turn = %Prices.Turn{world_before: @purse, raw_action: text}
+      turn = %Prices.Turn{raw_action: text}
       assert Prices.resolve(@agents, @purse, turn) == expected, text
     end
   end

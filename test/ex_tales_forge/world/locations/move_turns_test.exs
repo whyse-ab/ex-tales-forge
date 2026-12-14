@@ -71,7 +71,7 @@ defmodule TalesForge.World.Locations.MoveTurnsTest do
 
     assert stored_world(id)["location_id"] == "valley_inn"
     assert travels(id) == []
-    assert inspect(events(id)) =~ "There's no castle you know of."
+    assert refusal_corrections(id) == ["There's no castle you know of."]
   end
 
   test "a refused move costs no time: the clock is the same before and after", %{id: id} do
@@ -179,7 +179,7 @@ defmodule TalesForge.World.Locations.MoveTurnsTest do
 
     assert Positions.get(stored_world(id), pc) == before
     assert stored_world(id)["location_id"] == "valley_inn"
-    assert inspect(events(id)) =~ "You can't see a dragon here."
+    assert refusal_corrections(id) == ["You can't see a dragon here."]
   end
 
   test "walk to the castle: the GM prompt has one note, the new one", %{id: id} do
@@ -199,11 +199,17 @@ defmodule TalesForge.World.Locations.MoveTurnsTest do
 
   defp stored_world(id), do: Repo.get!(GameSession, id).world_state
 
-  defp events(id),
-    do:
-      Repo.all(
-        from e in SessionEvent, where: e.game_session_id == ^id, select: {e.kind, e.payload}
-      )
+  # The corrections of the premise refusals, read from the refusal events
+  # themselves, so the check does not depend on the other session events (#921).
+  defp refusal_corrections(id) do
+    Repo.all(
+      from e in SessionEvent,
+        where: e.game_session_id == ^id and e.kind == "player.false_premise",
+        select: e.payload
+    )
+    |> Enum.flat_map(& &1["claims"])
+    |> Enum.map(& &1["correction"])
+  end
 
   defp travels(id) do
     Repo.all(

@@ -29,8 +29,6 @@ defmodule TalesForge.Game.Ledger.Start do
           name: String.t() | nil,
           controller: String.t(),
           location_id: String.t() | nil,
-          inventory: [map()],
-          coins: map(),
           definition: map() | nil
         }
 
@@ -68,8 +66,6 @@ defmodule TalesForge.Game.Ledger.Start do
           name: c.name,
           controller: c.controller,
           location_id: c.location_id,
-          inventory: c.inventory,
-          coins: c.coins,
           definition: c.definition
         }
     )
@@ -80,9 +76,13 @@ defmodule TalesForge.Game.Ledger.Start do
   def facts_of(character) do
     id = character.id
     values = values()
+    definition = character.definition || %{}
 
     goods =
-      Enum.map(character.inventory || [], &goods(&1, values)) |> Enum.filter(&(&1.quantity > 0))
+      definition
+      |> starting_goods(character.controller)
+      |> Enum.map(&goods(&1, values))
+      |> Enum.filter(&(&1.quantity > 0))
 
     [
       %{"fact" => "thing", "id" => id, "name" => character.name || id, "kind" => "person"},
@@ -90,12 +90,17 @@ defmodule TalesForge.Game.Ledger.Start do
       %{
         "fact" => "purse",
         "who" => id,
-        "copper" => Coins.coin_total_copper(character.coins || %{})
+        "copper" => Coins.coin_total_copper(definition["coins"] || %{})
       }
     ] ++
       Enum.flat_map(goods, &item_facts(id, &1)) ++
       trade_facts(character, goods)
   end
+
+  # The starting goods: a pack NPC's stock, else the inventory of the
+  # character's definition (a player, or a minor foe whose definition is its sheet).
+  defp starting_goods(%{"stock" => stock}, "gm") when is_list(stock), do: stock
+  defp starting_goods(definition, _controller), do: definition["inventory"] || []
 
   # The catalogue value of each item, for a sale of an item with no stock price.
   defp values, do: Map.new(Characters.item_catalogue(), &{&1["id"], &1["copper_value"]})

@@ -143,9 +143,8 @@ defmodule TalesForge.WorldTest do
     end
 
     test "a question gets the listed price, nothing is charged", %{agents: agents, world: world} do
-      {^world, lines} =
+      {lines, 0} =
         Prices.resolve(agents, world, %Prices.Turn{
-          world_before: world,
           raw_action: "Is there a room free, and a bowl of stew?"
         })
 
@@ -165,16 +164,13 @@ defmodule TalesForge.WorldTest do
     } do
       world = put_in(world, ["character", "coins"], %{"silver" => 1})
 
-      {after_pay, lines} =
+      {lines, paid} =
         Prices.resolve(agents, world, %Prices.Turn{
-          world_before: world,
           raw_action: "I slide a silver coin over for the stew."
         })
 
       assert lines == ["Purchase: Bowl of stew, 5 copper, paid (server)"]
-
-      assert TalesForge.World.Coins.coin_total_copper(after_pay["character"]["coins"]) ==
-               5
+      assert paid == 5
     end
 
     test "paying is a statement; a question only asks" do
@@ -197,20 +193,18 @@ defmodule TalesForge.WorldTest do
     } do
       text = "I place five copper coins on the bar. Any news from the valley?"
 
-      {after_pay, lines} =
-        Prices.resolve(agents, world, %Prices.Turn{world_before: world, raw_action: text})
+      {lines, paid} =
+        Prices.resolve(agents, world, %Prices.Turn{raw_action: text})
 
       assert lines == ["Purchase: Bowl of stew, 5 copper, paid (server)"]
-
-      assert TalesForge.World.Coins.coin_total_copper(after_pay["character"]["coins"]) ==
-               1095
+      assert paid == 5
 
       assert Prices.amount("three silver and five copper") == 35
 
       text = "I count out three silver and five copper and slide them over, taking the bowl."
 
-      {_, lines} =
-        Prices.resolve(agents, world, %Prices.Turn{world_before: world, raw_action: text})
+      {lines, _paid} =
+        Prices.resolve(agents, world, %Prices.Turn{raw_action: text})
 
       assert Enum.sort(lines) == [
                "Purchase: Bowl of stew, 5 copper, paid (server)",
@@ -219,9 +213,8 @@ defmodule TalesForge.WorldTest do
     end
 
     test "paying buys what is named outside questions", %{agents: agents, world: world} do
-      {_, lines} =
+      {lines, _paid} =
         Prices.resolve(agents, world, %Prices.Turn{
-          world_before: world,
           raw_action: "I'll pay for the room. Is the stew any good?"
         })
 
@@ -231,8 +224,8 @@ defmodule TalesForge.WorldTest do
     test "the amount picks among the items named", %{agents: agents, world: world} do
       text = "Two copper it is for that fine ale. And aye, the stew sounds a blessing."
 
-      {_, lines} =
-        Prices.resolve(agents, world, %Prices.Turn{world_before: world, raw_action: text})
+      {lines, _paid} =
+        Prices.resolve(agents, world, %Prices.Turn{raw_action: text})
 
       assert lines == ["Purchase: Mug of ale, 2 copper, paid (server)"]
     end
@@ -240,9 +233,8 @@ defmodule TalesForge.WorldTest do
     test "too little money is reported, not charged", %{agents: agents, world: world} do
       world = put_in(world, ["character", "coins"], %{"copper" => 3})
 
-      {^world, lines} =
+      {lines, 0} =
         Prices.resolve(agents, world, %Prices.Turn{
-          world_before: world,
           raw_action: "I pay for a room for the night."
         })
 
@@ -250,9 +242,8 @@ defmodule TalesForge.WorldTest do
     end
 
     test "nothing mentioned, no lines; money words", %{agents: agents, world: world} do
-      assert {_, []} =
+      assert {[], 0} =
                Prices.resolve(agents, world, %Prices.Turn{
-                 world_before: world,
                  raw_action: "I look around the common room."
                })
 
@@ -370,6 +361,31 @@ defmodule TalesForge.WorldTest do
 
   defp props, do: Map.new(prop_list())
   defp prop_list, do: LLM.narration_schema()["properties"].values
+
+  # #921 (#924 review): a world price paid is booked straight on the fact
+  # ledger as a spend fact, and the purse on the ledger goes down by it.
+  test "a world price paid leaves a spend fact on the ledger", %{session: session} do
+    System.put_env("WORLD_AGENTS", "on")
+    id = session.id
+    me = TalesForge.Game.Ledger.Cast.player(id)
+    ledger = TalesForge.Game.Ledger
+    before = ledger.purse(ledger.load(id), me)
+
+    text = "I pay five copper for the stew."
+    {action, _} = action(Context.build_gm_context(session), text)
+    assert {:ok, _} = Turn.run(id, {text, PlayerAction.encode(action)})
+
+    rows = ledger.load(id)
+
+    assert [%{"copper" => 5, "why" => "a price"}] =
+             TalesForge.Game.Ledger.Facts.facts(rows, "spend")
+
+    assert ledger.purse(rows, me) == before - 5
+
+    assert TalesForge.World.Coins.coin_total_copper(
+             Sessions.get_session!(id).world_state["character"]["coins"]
+           ) == before - 5
+  end
 
   defp action(context, text) do
     action =

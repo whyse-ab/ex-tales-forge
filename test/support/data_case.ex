@@ -126,15 +126,19 @@ defmodule TalesForge.DataCase do
       |> TalesForge.Repo.all()
       |> Enum.flat_map(fn c ->
         own = Map.get(goods, c.id, %{})
+        items = if c.controller == "gm", do: "stock", else: "inventory"
+
+        definition =
+          (c.definition || %{})
+          |> then(&if own["inventory"], do: Map.put(&1, items, own["inventory"]), else: &1)
+          |> then(&if own["coins"], do: Map.put(&1, "coins", own["coins"]), else: &1)
 
         Ledger.Start.facts_of(%{
           id: c.id,
           name: c.name,
           controller: c.controller,
           location_id: c.location_id,
-          inventory: Map.get(own, "inventory", c.inventory),
-          coins: Map.get(own, "coins", c.coins),
-          definition: c.definition
+          definition: definition
         })
       end)
 

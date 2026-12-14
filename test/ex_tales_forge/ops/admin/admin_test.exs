@@ -154,7 +154,7 @@ defmodule TalesForge.Ops.AdminTest do
     assert {:error, :stale} = Admin.update_npc_runtime_state(npc, json)
 
     row = People.get(session.id, npc.npc_id).row
-    assert {row.mood, row.coins} == {npc.row.mood, npc.row.coins}
+    assert row.mood == npc.row.mood
 
     fresh = People.get(session.id, npc.npc_id)
     assert {:ok, saved} = Admin.update_npc_runtime_state(fresh, json)

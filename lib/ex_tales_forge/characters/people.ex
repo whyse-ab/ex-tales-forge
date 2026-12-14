@@ -7,8 +7,9 @@ defmodule TalesForge.Characters.Person do
       with the skills from the `skills` column, the only up-to-date copy
       (the definition keeps the scale it was first written with);
     * `runtime_state` is one map of the NPC's state: the row's `runtime`
-      plus `"location_id"`, `"mood"`, `"stock"` (the `inventory`),
-      `"coins"` (its purse), which have columns of their own.
+      plus `"location_id"` and `"mood"`, which have columns of their own,
+      and `"stock"` and `"coins"` (its starting stock and purse) from its
+      definition. The game keeps goods on the fact ledger (#920, #921).
 
   The relationship score is not part of the state: read it from its fact
   (`TalesForge.Characters.Memory.Relationships.score/2`).
@@ -33,10 +34,10 @@ defmodule TalesForge.Characters.Person do
   The NPC of a character `row`. `memories` is the NPC's memory list for a
   row written before this step, which has none in its `runtime`.
 
-      iex> row = %TalesForge.Characters.Schemas.GameCharacter{slug: "smith", definition: %{"name" => "Hilde", "skills" => %{"smithing" => 8}},
+      iex> row = %TalesForge.Characters.Schemas.GameCharacter{slug: "smith",
       ...>   skills: %{"smithing" => 40}, location_id: "smithy", mood: "busy",
-      ...>   inventory: [%TalesForge.Schemas.GameCharacter.InventoryItem{id: "nail", name: "Nail", quantity: 3, price_copper: 1}],
-      ...>   coins: %{"silver" => 4}, runtime: %{"since_tick" => 7, "memories" => [], "reaction" => %{"emotion" => "calm"}}}
+      ...>   definition: %{"name" => "Hilde", "skills" => %{"smithing" => 8}, "stock" => [%{"id" => "nail", "name" => "Nail", "quantity" => 3, "price_copper" => 1}], "coins" => %{"silver" => 4}},
+      ...>   runtime: %{"since_tick" => 7, "memories" => [], "reaction" => %{"emotion" => "calm"}}}
       iex> person = TalesForge.Characters.Person.from_row(row, [])
       iex> {person.npc_id, person.personality["skills"], person.runtime_state}
       {"smith", %{"smithing" => 40},
@@ -47,6 +48,7 @@ defmodule TalesForge.Characters.Person do
   @spec from_row(Characters.Schemas.GameCharacter.t(), [map()]) :: t()
   def from_row(%Characters.Schemas.GameCharacter{} = row, memories \\ []) do
     runtime = Map.delete(row.runtime || %{}, "reaction")
+    definition = row.definition || %{}
 
     %__MODULE__{
       npc_id: row.slug,
@@ -58,22 +60,21 @@ defmodule TalesForge.Characters.Person do
         |> Map.merge(%{
           "location_id" => row.location_id,
           "mood" => row.mood,
-          "stock" => Enum.map(row.inventory || [], &item/1),
-          "coins" => row.coins || %{}
+          "stock" => Enum.map(definition["stock"] || [], &item/1),
+          "coins" => definition["coins"] || %{}
         })
     }
   end
 
   @doc """
-  The row columns for the NPC's `runtime_state`: place, mood, stock,
-  purse (the row's when the state has none) and the rest as `runtime`,
+  The row columns for the NPC's `runtime_state`: place, mood and the rest
+  as `runtime`,
   which keeps the row's gut reaction.
 
-      iex> row = %TalesForge.Characters.Schemas.GameCharacter{coins: %{"gold" => 1},
-      ...>   runtime: %{"reaction" => %{"emotion" => "calm"}}}
+      iex> row = %TalesForge.Characters.Schemas.GameCharacter{runtime: %{"reaction" => %{"emotion" => "calm"}}}
       iex> TalesForge.Characters.Person.attrs(row, %{"location_id" => "inn", "mood" => "glad", "stock" => [],
       ...>   "memories" => []})
-      %{location_id: "inn", mood: "glad", inventory: [], coins: %{"gold" => 1},
+      %{location_id: "inn", mood: "glad",
         runtime: %{"memories" => [], "reaction" => %{"emotion" => "calm"}}}
   """
   @spec attrs(Characters.Schemas.GameCharacter.t(), map()) :: map()
@@ -81,8 +82,6 @@ defmodule TalesForge.Characters.Person do
     %{
       location_id: runtime_state["location_id"],
       mood: runtime_state["mood"],
-      inventory: TalesForge.Characters.Attrs.inventory(runtime_state["stock"]),
-      coins: Map.get(runtime_state, "coins", row.coins),
       runtime:
         runtime_state
         |> Map.drop(@columns)
@@ -181,12 +180,11 @@ defmodule TalesForge.Characters.People do
   @spec changeset(Person.t(), map()) :: Ecto.Changeset.t()
   def changeset(%Person{row: row} = person, runtime_state) do
     attrs = Person.attrs(row, keep_goods(runtime_state, person))
-    Characters.Schemas.GameCharacter.changeset(row, Map.drop(attrs, [:inventory, :coins]))
+    Characters.Schemas.GameCharacter.changeset(row, attrs)
   end
 
   @doc """
-  The changeset of an admin's edit of the NPC's whole state, goods
-  included. The row's lock version is checked: `Repo.update/2` with
+  The changeset of an admin's edit of the NPC's state. The row's lock version is checked: `Repo.update/2` with
   `stale_error_field: :lock_version` returns an error, not a raise, when
   the row changed after `person` was read.
   """

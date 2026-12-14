@@ -76,7 +76,6 @@ defmodule TalesForge.Characters.Seeding do
         "mood" => get_in(definition, ["motivations", "mood"]) || "neutral",
         "memories" => [],
         "since_tick" => world_tick,
-        "stock" => seed_stock(definition),
         "resources" => definition["resources"] || %{},
         "public_facts" => definition["public_facts"] || []
       }
@@ -100,12 +99,6 @@ defmodule TalesForge.Characters.Seeding do
       _ ->
         runtime
     end
-  end
-
-  defp seed_stock(definition) do
-    definition
-    |> Map.get("stock", [])
-    |> TalesForge.Items.Goods.normalize_stock()
   end
 
   defp load_definition_file(file) do
@@ -163,8 +156,6 @@ defmodule TalesForge.Characters.Seed do
       maslow_level: maslow_level(definition),
       maslow_since_tick: tick,
       concerns: npc_concerns(definition, runtime, tick),
-      inventory: Attrs.inventory(runtime["stock"]),
-      coins: definition["coins"] || %{},
       mood: runtime["mood"],
       runtime: Map.drop(runtime, Person.columns())
     })

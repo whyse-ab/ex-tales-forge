@@ -590,9 +590,9 @@ defmodule TalesForge.World do
 
   @doc """
   This turn's server prices (`TalesForge.World.Prices.resolve/3`). `turn` has
-  `:world_before`, `:raw_action` and `:player_action`. Returns `{world, lines}`.
+  `:raw_action` and `:player_action`. Returns `{lines, paid}`, the copper paid.
   """
-  @spec prices([agent()], map(), map() | keyword()) :: {map(), [String.t()]}
+  @spec prices([agent()], map(), map() | keyword()) :: {[String.t()], non_neg_integer()}
   def prices(agents, world, turn), do: Prices.resolve(agents, world, struct!(Prices.Turn, turn))
 
   @doc "Copper as the price line says it, for example \"3 silver\" (`TalesForge.World.Prices.money/1`)."

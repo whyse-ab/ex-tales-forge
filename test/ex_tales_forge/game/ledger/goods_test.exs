@@ -373,10 +373,15 @@ defmodule TalesForge.Game.Ledger.GoodsTest do
       for c <- characters do
         assert c.id in Facts.people(rows)
         assert Facts.place(rows, c.id) == c.location_id
-        assert Ledger.purse(rows, c.id) == Coins.coin_total_copper(c.coins)
+        assert Ledger.purse(rows, c.id) == Coins.coin_total_copper(starting(c)["coins"] || %{})
 
         assert held_rows(rows, c.id) ==
-                 for(i <- c.inventory, i.quantity > 0, do: {i.id, i.quantity}) |> Enum.sort()
+                 for(
+                   i <- starting(c)[starting_key(c)] || [],
+                   (i["quantity"] || 1) > 0,
+                   do: {i["id"], i["quantity"] || 1}
+                 )
+                 |> Enum.sort()
       end
 
       player = Enum.find(characters, &(&1.controller in ~w(player bot)))
@@ -397,8 +402,6 @@ defmodule TalesForge.Game.Ledger.GoodsTest do
       on_exit(fn -> if pid = Instance.whereis(id), do: GenServer.stop(pid) end)
       rows = Instance.ledger(id, :ledger)
 
-      template = Repo.one(from c in GameCharacter, where: c.game_session_id == ^id, limit: 1)
-
       {:ok, npc} =
         %GameCharacter{}
         |> GameCharacter.changeset(%{
@@ -408,12 +411,15 @@ defmodule TalesForge.Game.Ledger.GoodsTest do
           controller: "gm",
           maslow_level: "safety",
           location_id: "weary_pilgrim",
-          coins: %{"silver" => 3},
-          inventory: [%{id: "torch", name: "torch", quantity: 4, price_copper: 1}]
+          definition: %{
+            "coins" => %{"silver" => 3},
+            "stock" => [
+              %{"id" => "torch", "name" => "torch", "quantity" => 4, "price_copper" => 1}
+            ]
+          }
         })
         |> Repo.insert()
 
-      _ = template
       _ = Characters.list(id)
       # The starting facts are written when a character joins, at the start of a turn.
       later = Instance.ledger(id, :start)
@@ -427,4 +433,12 @@ defmodule TalesForge.Game.Ledger.GoodsTest do
 
   defp held_rows(rows, who),
     do: rows |> Ledger.inventory(who) |> Enum.map(&{&1.id, &1.quantity}) |> Enum.sort()
+
+  # The starting goods and coins of a character are in its definition (#921).
+  defp starting(c), do: c.definition || %{}
+
+  defp starting_key(%{controller: "gm", definition: %{"stock" => stock}}) when is_list(stock),
+    do: "stock"
+
+  defp starting_key(_character), do: "inventory"
 end
