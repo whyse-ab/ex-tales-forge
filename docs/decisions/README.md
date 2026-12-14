@@ -41,3 +41,4 @@ Each file has:
 - [0024, Module names say what the thing is in the game](0024-domain-names.md)
 - [0025, Facts first, prose after](0025-facts-first-prose-after.md)
 - [0026, An NPC offer is a typed command](0026-npc-offer-is-a-command.md)
+- [0027, Slash autocomplete is always on, and the player is the character](0027-slash-autocomplete-player.md)

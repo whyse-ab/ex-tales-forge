@@ -17,7 +17,7 @@ defmodule TalesForgeWeb.PlayLive do
   alias TalesForge.Game
   alias TalesForge.Game.Tales
   alias TalesForge.Repo
-  alias TalesForgeWeb.PlayLive.{BookmarkEvents, GmReveal, SceneImage}
+  alias TalesForgeWeb.PlayLive.{BookmarkEvents, GmReveal, SceneImage, Slash}
 
   @impl true
   def mount(%{"id" => id}, _session, socket) do
@@ -48,28 +48,37 @@ defmodule TalesForgeWeb.PlayLive do
        gm_reveal: GmReveal.from_config(),
        scene_loading: status.needs_scene,
        scene_image_url: SceneImage.current(session),
-       clarification: Game.pending_clarification(session.world_state)
+       clarification: Game.pending_clarification(session.world_state),
+       slash: Slash.init(session.id, marks.character_id)
      )
      |> stream(:entries, entries, reset: true)}
   end
 
   @impl true
+  def handle_event(
+        "send_message",
+        %{"message" => "/" <> _ = text},
+        %{assigns: %{slash: %{}}} = socket
+      ),
+      do: {:noreply, Slash.submit(socket, text)}
+
   def handle_event("send_message", %{"message" => message}, socket) do
     submit_action(socket, message, [])
   end
 
-  # A picked option plays the player's words from when the question was asked
-  # (stored with the pending clarification), not whatever is in the input box:
-  # the form has no phx-change, so the server never sees the box anyway.
-  def handle_event("pick_clarification", %{"option_id" => option_id}, socket) do
-    case socket.assigns.clarification do
-      %{"clarification_id" => clarification_id} ->
-        submit_action(socket, "", clarification_id: clarification_id, option_id: option_id)
+  def handle_event("slash_" <> _ = event, params, socket),
+    do: {:noreply, Slash.event(socket, event, params)}
 
-      _ ->
-        {:noreply, socket}
-    end
-  end
+  # A picked option plays the player's words from when the question was asked
+  # (stored with the pending clarification), not whatever is in the input box.
+  def handle_event(
+        "pick_clarification",
+        %{"option_id" => option_id},
+        %{assigns: %{clarification: %{"clarification_id" => clarification_id}}} = socket
+      ),
+      do: submit_action(socket, "", clarification_id: clarification_id, option_id: option_id)
+
+  def handle_event("pick_clarification", _params, socket), do: {:noreply, socket}
 
   def handle_event("toggle_bookmark", %{"turn_id" => turn_id}, socket) do
     {:noreply, BookmarkEvents.toggle(socket, turn_id)}
@@ -228,6 +237,7 @@ defmodule TalesForgeWeb.PlayLive do
             input_disabled={@input_disabled}
             session_status={@session.status}
             character_name={@character["name"]}
+            slash={@slash}
           />
         </div>
         <.play_sheet>
@@ -348,15 +358,7 @@ defmodule TalesForgeWeb.PlayLive do
   defp drop_pending_action(socket),
     do: stream_delete_by_dom_id(socket, :entries, "entries-" <> @pending_action_id)
 
-  defp refresh_scenes(%{id: id} = session) do
-    scenes =
-      id
-      |> Game.get_session!()
-      |> Repo.preload(:scenes)
-      |> Map.get(:scenes)
-
-    Map.put(session, :scenes, scenes)
-  end
+  defp refresh_scenes(session), do: Repo.preload(session, :scenes, force: true)
 
   defp append_entries(socket, entries) do
     Enum.reduce(entries, socket, fn entry, sock ->

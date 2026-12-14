@@ -68,6 +68,10 @@ defmodule TalesForgeWeb.PlayComponents do
   attr :session_status, :string, default: "active"
   attr :character_name, :string, default: nil
 
+  attr :slash, :map,
+    default: nil,
+    doc: "slash autocomplete (TalesForgeWeb.PlayLive.Slash), nil with no character"
+
   @doc """
   The story column of the play page: the narrative log, the GM's streamed
   reply (`gm_streaming/1`), any clarification question, and the action form
@@ -86,6 +90,9 @@ defmodule TalesForgeWeb.PlayComponents do
   styles the story by. A player's line is headed "You said", the input asks
   "Speak as <character_name>, or describe what you do…" and the button reads
   "Write".
+
+  With `slash` set (`TalesForgeWeb.PlayLive.Slash`), input that starts with
+  `/` shows the allowed commands as chips above the input (spike #916).
   """
   @spec narrative_panel(map()) :: Phoenix.LiveView.Rendered.t()
   def narrative_panel(assigns) do
@@ -187,12 +194,41 @@ defmodule TalesForgeWeb.PlayComponents do
           </div>
         </section>
 
+        <div
+          :if={@slash && @slash.options != []}
+          id="slash-suggestions"
+          role="listbox"
+          aria-label="Commands"
+          class="flex flex-wrap gap-2"
+        >
+          <button
+            :for={{option, index} <- Enum.with_index(@slash.options)}
+            type="button"
+            role="option"
+            aria-selected={to_string(index == @slash.active)}
+            phx-click="slash_pick"
+            phx-value-fill={option.fill}
+            data-slash-fill
+            class={[
+              "rounded-full border border-[var(--paper-rule)] px-3 py-1 text-sm text-[var(--paper-ink)]",
+              if(index == @slash.active,
+                do: "bg-[var(--paper-margin)] font-medium",
+                else: "bg-[var(--paper-panel)]"
+              )
+            ]}
+          >
+            {option.label}
+          </button>
+        </div>
+
         <%!-- min-w-0 lets the input shrink below its intrinsic width (~255px) and
              shrink-0 keeps Write whole, so both fit a 320px phone. --%>
         <.form
           for={%{}}
           id="action-form"
           phx-submit="send_message"
+          phx-change={@slash && "slash_type"}
+          phx-hook={@slash && ".SlashInput"}
           class="flex w-full min-w-0 items-stretch gap-2"
         >
           <input
@@ -206,6 +242,25 @@ defmodule TalesForgeWeb.PlayComponents do
           />
           <.act_button thinking={@thinking} disabled={@input_disabled} />
         </.form>
+        <script :type={Phoenix.LiveView.ColocatedHook} name=".SlashInput">
+          // Slash autocomplete (#916): the keys that move through the chips or
+          // pick one go to the server while chips show. "slash_fill" fills the input.
+          export default {
+            mounted() {
+              const input = this.el.querySelector("input[name=message]")
+              const keys = ["ArrowDown", "ArrowUp", "Tab", "Enter"]
+              input.addEventListener("keydown", (e) => {
+                if (!keys.includes(e.key) || !document.querySelector("[data-slash-fill]")) return
+                e.preventDefault()
+                this.pushEvent("slash_key", {key: e.key})
+              })
+              this.handleEvent("slash_fill", ({text}) => {
+                input.value = text
+                input.focus()
+              })
+            }
+          }
+        </script>
       </div>
     </section>
     """
