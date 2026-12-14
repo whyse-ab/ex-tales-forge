@@ -61,7 +61,16 @@ defmodule Mix.Tasks.Health.Check.Renames do
     {"TalesForge.BearerToken", "TalesForge.Accounts.BearerToken"},
     {"TalesForge.PlayerAuth", "TalesForge.Accounts.PlayerAuth"},
     {"TalesForge.Players", "TalesForge.Accounts.Players"},
-    {"TalesForge.ReviewerAuth", "TalesForge.Accounts.ReviewerAuth"}
+    {"TalesForge.ReviewerAuth", "TalesForge.Accounts.ReviewerAuth"},
+    {"TalesForge.Config", "TalesForge.Ops.Config"},
+    {"TalesForge.AppRole", "TalesForge.Ops.Admin.AppRole"},
+    {"TalesForge.Costs", "TalesForge.Ops.Admin.Costs"},
+    {"TalesForge.Online", "TalesForge.Ops.Admin.Online"},
+    {"TalesForge.ProductApi", "TalesForge.Ops.Admin.ProductApi"},
+    {"TalesForge.WorkflowClient", "TalesForge.Ops.WorkflowClient"},
+    {"TalesForge.Coerce", "TalesForge.Turn.Rules.Coerce"},
+    {"TalesForge.Markdown", "TalesForgeWeb.Markdown"},
+    {"TalesForge.Tales", "TalesForge.Turn.Tales"}
   ]
 
   @doc "The base's function names, with modules renamed as in the list."
