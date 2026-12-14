@@ -94,6 +94,12 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
         "quantity": 99
       },
       {
+        "id": "bread_cheese",
+        "name": "Bread and Cheese",
+        "price_copper": 2,
+        "quantity": 20
+      },
+      {
         "id": "common_wine",
         "name": "Bottle of Common Wine",
         "price_copper": 15,
@@ -832,6 +838,12 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
         "name": "Mug of Ale",
         "price_copper": 2,
         "quantity": 99
+      },
+      {
+        "id": "bread_cheese",
+        "name": "Bread and Cheese",
+        "price_copper": 2,
+        "quantity": 20
       },
       {
         "id": "common_wine",
@@ -1630,6 +1642,12 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
         "name": "Mug of Ale",
         "price_copper": 2,
         "quantity": 99
+      },
+      {
+        "id": "bread_cheese",
+        "name": "Bread and Cheese",
+        "price_copper": 2,
+        "quantity": 20
       },
       {
         "id": "common_wine",
@@ -2453,6 +2471,12 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
         "name": "Mug of Ale",
         "price_copper": 2,
         "quantity": 99
+      },
+      {
+        "id": "bread_cheese",
+        "name": "Bread and Cheese",
+        "price_copper": 2,
+        "quantity": 20
       },
       {
         "id": "common_wine",
