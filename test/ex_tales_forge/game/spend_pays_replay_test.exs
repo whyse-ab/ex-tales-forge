@@ -14,7 +14,7 @@ defmodule TalesForge.Game.SpendPaysReplayTest do
   alias TalesForge.Game.Turn
   alias TalesForge.Game.Schemas.GameSession
   alias TalesForge.Game.Sessions
-  alias TalesForge.Game.Trade.Inventory
+  alias TalesForge.World.Prices
   alias TalesForge.Repo
 
   @fixture Path.expand("../../fixtures/turn_replay/gorim_c716026a.json", __DIR__)
@@ -33,10 +33,10 @@ defmodule TalesForge.Game.SpendPaysReplayTest do
     assert {:ok, _} =
              Turn.run(session.id, {"I tip Brenna 7 copper.", spend("innkeep", 7)})
 
-    assert Inventory.coin_total_copper(gorim(session.id)["coins"]) == 493
+    assert Prices.coin_total_copper(gorim(session.id)["coins"]) == 493
     assert gorim(session.id)["coins"] == %{"silver" => 49, "copper" => 3}
     assert {%{"gold" => 2, "copper" => 7} = purse, stock} = purse_and_stock(session.id, "innkeep")
-    assert Inventory.coin_total_copper(purse) == 1007
+    assert Prices.coin_total_copper(purse) == 1007
     assert stock == stock_before
   end
 

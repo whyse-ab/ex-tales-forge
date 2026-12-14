@@ -39,6 +39,7 @@ defmodule TalesForge.Game.Ledger.Talk do
 
   alias TalesForge.Game.Instance
   alias TalesForge.Game.Ledger
+  alias TalesForge.Game.Ledger.Allowed
   alias TalesForge.Game.Ledger.Facts
 
   @tries 2
@@ -104,10 +105,13 @@ defmodule TalesForge.Game.Ledger.Talk do
   end
 
   # The one path for player and NPC words: Jev picks a command, the engine checks it.
+  # Two-step rule (#922): only while an offer to `actor` is open can "Yes."
+  # or "No." be an answer to it. With no open offer, "Yes." is just talk.
   defp read(session_id, actor, text) do
     rows = Instance.ledger(session_id, :ledger)
 
-    case adapter().read(text, Facts.commands(rows, actor), session_id: session_id) do
+    case Allowed.answer(rows, actor, text) ||
+           adapter().read(text, Allowed.commands(rows, actor), session_id: session_id) do
       {:ok, command} -> resolve(session_id, actor, command)
       :none -> %{session_id: session_id, actor: actor, command: nil, outcome: :speech, facts: []}
     end

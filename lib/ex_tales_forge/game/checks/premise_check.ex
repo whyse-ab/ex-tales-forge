@@ -9,6 +9,7 @@ defmodule TalesForge.Game.Checks.PremiseCheck.Input do
 
   alias TalesForge.Game.Trade.Inventory
   alias TalesForge.World.Clock
+  alias TalesForge.World.Prices
 
   defstruct world_before: nil, world_after: nil, fronts: [], won_fights: 0
 
@@ -40,7 +41,7 @@ defmodule TalesForge.Game.Checks.PremiseCheck.Input do
       coins:
         Enum.max_by(
           [before["coins"] || %{}, after_turn["coins"] || %{}],
-          &Inventory.coin_total_copper/1
+          &Prices.coin_total_copper/1
         ),
       skills: after_turn["skills"] || before["skills"] || %{},
       people: [],
@@ -129,6 +130,7 @@ defmodule TalesForge.Game.Checks.PremiseCheck do
   alias TalesForge.Game.Checks.PremiseCheck.Input
   alias TalesForge.Game.Trade.Inventory
   alias TalesForge.World.Clock
+  alias TalesForge.World.Prices
 
   @typedoc "One claim found in the player's words."
   @type claim ::
@@ -602,7 +604,7 @@ defmodule TalesForge.Game.Checks.PremiseCheck do
     coins = Map.get(state, :coins) || %{}
     claimed = claim.amount * Map.fetch!(@coin_copper, claim.denomination)
 
-    if claimed > Inventory.coin_total_copper(coins) do
+    if claimed > Prices.coin_total_copper(coins) do
       [
         finding(
           :coins,

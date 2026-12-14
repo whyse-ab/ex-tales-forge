@@ -206,7 +206,7 @@ defmodule TalesForge.World.Fronts.Play.Moves do
     |> maybe_put_fact(spec["public_fact"])
     |> maybe_put_facts(spec["public_facts"])
     |> maybe_put_memory(spec["memory"])
-    |> maybe_put_status(spec["status"])
+    |> TalesForge.World.Scenes.front_status(spec["status"])
     |> maybe_queue("move_people", spec["move_people"])
     |> maybe_queue("people_memories", spec["people_memories"])
     |> maybe_set_clocks(spec["clock"])
@@ -274,11 +274,6 @@ defmodule TalesForge.World.Fronts.Play.Moves do
   end
 
   defp retract_facts(state, _), do: state
-
-  defp maybe_put_status(state, status) when status in ["live", "dormant", "spent"],
-    do: Map.put(state, "status", status)
-
-  defp maybe_put_status(state, _), do: state
 
   # Things the front does to people: WorldSim takes them off the front's
   # runtime and applies them to the people in the same tick.
@@ -441,4 +436,76 @@ defmodule TalesForge.World.Fronts.Play.Rules do
   defp actor_def(%{definition: defn}), do: defn
   defp actor_def(%{"definition" => defn}), do: defn
   defp actor_def(front) when is_map(front), do: front
+end
+
+defmodule TalesForge.World.Coins do
+  @moduledoc """
+  Coins as gold, silver and copper, and their total in copper (10 copper is
+  1 silver, 500 copper is 1 gold). The public `Prices` module is the
+  door to these functions (issue 922). They live in this file because
+  `prices.ex` is at its health cap and the file count must not grow.
+  """
+
+  @doc """
+  The copper in `coins`, a map of gold, silver and copper (10 copper is
+  1 silver, 500 copper is 1 gold). 0 when `coins` is not a map.
+  """
+  @spec coin_total_copper(map() | term()) :: integer()
+  def coin_total_copper(coins) when is_map(coins) do
+    coin(coins, "gold") * 500 + coin(coins, "silver") * 10 + coin(coins, "copper")
+  end
+
+  def coin_total_copper(_coins), do: 0
+
+  @doc """
+  `coins` with `amount_copper` taken away, converted up to gold, silver and
+  copper. Raises `ArgumentError` when `coins` holds less than the amount.
+  """
+  @spec deduct_coins(map(), non_neg_integer()) :: map()
+  def deduct_coins(coins, amount_copper) do
+    total = coin_total_copper(coins)
+
+    if total < amount_copper do
+      raise ArgumentError, "Insufficient funds (have #{total}c, need #{amount_copper}c)."
+    end
+
+    copper_to_coins(total - amount_copper)
+  end
+
+  @doc "`coins` with `amount_copper` added, converted up to gold, silver and copper."
+  @spec add_coins(map(), integer()) :: map()
+  def add_coins(coins, amount_copper),
+    do: copper_to_coins(coin_total_copper(coins) + amount_copper)
+
+  @doc """
+  The same coins converted up: 10 copper is 1 silver and 500 copper is 1 gold.
+  The total stays the same; gold, silver and copper are always present.
+
+      iex> TalesForge.World.Coins.normalize_coins(%{"gold" => 0, "silver" => 20, "copper" => 300})
+      %{"gold" => 1, "silver" => 0, "copper" => 0}
+      iex> TalesForge.World.Coins.normalize_coins(%{"silver" => 100, "copper" => 505})
+      %{"gold" => 3, "silver" => 0, "copper" => 5}
+  """
+  @spec normalize_coins(map() | nil) :: %{String.t() => non_neg_integer()}
+  def normalize_coins(nil), do: normalize_coins(%{})
+
+  def normalize_coins(coins) do
+    total = max(0, coin_total_copper(coins))
+
+    %{
+      "gold" => div(total, 500),
+      "silver" => div(rem(total, 500), 10),
+      "copper" => rem(total, 10)
+    }
+  end
+
+  defp coin(coins, key), do: whole(Map.get(coins, key))
+  defp whole(value) when is_integer(value), do: value
+  defp whole(value) when is_float(value), do: trunc(value)
+  defp whole(value) when is_binary(value), do: String.to_integer(value)
+  defp whole(_none), do: 0
+
+  # The coins of `total` copper, without the units that are 0.
+  defp copper_to_coins(total),
+    do: :maps.filter(fn _unit, n -> n > 0 end, normalize_coins(%{"copper" => total}))
 end

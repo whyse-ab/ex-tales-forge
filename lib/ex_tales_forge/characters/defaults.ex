@@ -172,7 +172,7 @@ defmodule TalesForge.Characters.Defaults do
       "concerns" => concerns(p.occupation, p.standing),
       # QA 2026-10-14 21:15: a standing lists "20s 300c"; the sheet keeps it
       # converted up ("1g").
-      "coins" => TalesForge.Game.Trade.Inventory.normalize_coins(p.standing["coins"])
+      "coins" => TalesForge.World.Prices.normalize_coins(p.standing["coins"])
     }
   end
 

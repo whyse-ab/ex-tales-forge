@@ -68,7 +68,7 @@ defmodule TalesForgeWeb.PlayLive.SlashTest do
 
   test "typing / shows the verbs allowed now, and nothing else", %{view: view} do
     type(view, "/")
-    assert chips(view) == ["/look", "/pick up", "/buy"]
+    assert chips(view) == ["/look", "/pick up", "/buy", "/give"]
   end
 
   test "after a verb, the chips are its valid targets", %{view: view} do
@@ -81,7 +81,10 @@ defmodule TalesForgeWeb.PlayLive.SlashTest do
 
   test "the axe is a target only while it lies here", %{view: view, id: id, me: me} do
     view |> form("#action-form", %{message: "/pick up axe"}) |> render_submit()
-    assert Ledger.inventory(Instance.ledger(id, :ledger), me) == ["axe"]
+
+    assert Ledger.inventory(Instance.ledger(id, :ledger), me) == [
+             %{id: "axe", name: "axe", quantity: 1}
+           ]
 
     type(view, "/pick up ")
     assert chips(view) == ["small pouch"]

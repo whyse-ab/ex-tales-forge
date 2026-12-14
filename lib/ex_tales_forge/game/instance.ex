@@ -206,6 +206,7 @@ defmodule TalesForge.Game.Instance do
 
   @impl true
   def handle_call({:ledger, request}, _from, state) do
+    state = start_ledger(state, request)
     {reply, ledger} = Ledger.ask(state.session_id, state.ledger, request)
     {:reply, reply, %{state | ledger: ledger}}
   end
@@ -250,6 +251,17 @@ defmodule TalesForge.Game.Instance do
   end
 
   defp next(state), do: state
+
+  # Issue #922: before a ledger request other than a test seed, the ledger
+  # gets the starting facts of the session's characters, and of a character
+  # that joined later (`TalesForge.Game.Ledger.Start`).
+  defp start_ledger(state, {:seed, _facts}), do: state
+
+  defp start_ledger(%__MODULE__{session_id: session_id, ledger: ledger} = state, _request) do
+    facts = Ledger.starting(session_id, ledger)
+    {_reply, ledger} = Ledger.ask(session_id, ledger, {:start, facts})
+    %{state | ledger: ledger}
+  end
 
   # The turn, as if it ran in the asking process (`Request`).
   defp play(%Request{} = request) do

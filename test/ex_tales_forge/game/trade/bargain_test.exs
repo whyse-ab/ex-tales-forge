@@ -10,7 +10,7 @@ defmodule TalesForge.Game.Trade.BargainTest do
   alias TalesForge.Game.Resolution
   alias TalesForge.Game.Rules.Actions
   alias TalesForge.Game.Sessions
-  alias TalesForge.Game.Trade.Inventory
+  alias TalesForge.World.Prices
 
   doctest TalesForge.Game.Trade.Bargain
 
@@ -51,10 +51,10 @@ defmodule TalesForge.Game.Trade.BargainTest do
     })
   end
 
-  defp copper(board), do: Inventory.coin_total_copper(board.world["character"]["coins"])
+  defp copper(board), do: Prices.coin_total_copper(board.world["character"]["coins"])
 
   test "a haggle with a low roll lowers the price", %{session: session} do
-    before = Inventory.coin_total_copper(session.world_state["character"]["coins"])
+    before = Prices.coin_total_copper(session.world_state["character"]["coins"])
 
     board =
       buy(session, "I buy the rope, but I haggle",
@@ -67,7 +67,7 @@ defmodule TalesForge.Game.Trade.BargainTest do
   end
 
   test "a failed haggle pays the asking price", %{session: session} do
-    before = Inventory.coin_total_copper(session.world_state["character"]["coins"])
+    before = Prices.coin_total_copper(session.world_state["character"]["coins"])
 
     board =
       buy(session, "I buy the rope, but I haggle",
@@ -81,7 +81,7 @@ defmodule TalesForge.Game.Trade.BargainTest do
   # Issue 856: the haggle starts at the asking price for the buyer. A change of
   # the fact alone moves the start price, and a failed haggle pays it.
   test "a change of the fact alone moves the haggle start price", %{session: session} do
-    before = Inventory.coin_total_copper(session.world_state["character"]["coins"])
+    before = Prices.coin_total_copper(session.world_state["character"]["coins"])
 
     haggle = fn ->
       buy(session, "I buy the rope, but I haggle",
@@ -98,7 +98,7 @@ defmodule TalesForge.Game.Trade.BargainTest do
   end
 
   test "with the flag off there is no haggle", %{session: session} do
-    before = Inventory.coin_total_copper(session.world_state["character"]["coins"])
+    before = Prices.coin_total_copper(session.world_state["character"]["coins"])
     board = buy(session, "I buy the rope, but I haggle", haggle_rolls: %{"persuasion" => 1})
     assert before - copper(board) == 110
   end
@@ -107,7 +107,7 @@ defmodule TalesForge.Game.Trade.BargainTest do
     Relationships.put(session.id, "innkeep", -4.0)
     board = buy(session, "I buy the rope", catalogue_v2: true)
     assert [%{"status" => "rejected", "code" => "npc_refused"}] = board.outcome["actions"]
-    assert copper(board) == Inventory.coin_total_copper(session.world_state["character"]["coins"])
+    assert copper(board) == Prices.coin_total_copper(session.world_state["character"]["coins"])
     assert %Person{} = People.get(session.id, "innkeep")
   end
 end

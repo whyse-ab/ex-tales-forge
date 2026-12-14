@@ -30,6 +30,7 @@ defmodule TalesForge.Game.Rules.Catalogue do
   alias TalesForge.Game.Rules.Economy
   alias TalesForge.Game.Trade.Inventory
   alias TalesForge.World.Clock
+  alias TalesForge.World.Prices
 
   @manners %{
     "quickly" => %{time: 0.5, roll: -2, stealth: false},
@@ -207,7 +208,7 @@ defmodule TalesForge.Game.Rules.Catalogue do
   end
 
   defp give_coin(world, npc_id, amount) do
-    if Inventory.coin_total_copper(purse(world)) >= amount,
+    if Prices.coin_total_copper(purse(world)) >= amount,
       do: {update_coins(world, -amount), given(%{"copper" => amount}, npc_id)},
       else: {world, {:error, "The character does not have #{amount}c."}}
   end
@@ -234,8 +235,8 @@ defmodule TalesForge.Game.Rules.Catalogue do
 
     updated =
       if delta >= 0,
-        do: Inventory.add_coins(coins, delta),
-        else: Inventory.deduct_coins(coins, -delta)
+        do: Prices.add_coins(coins, delta),
+        else: Prices.deduct_coins(coins, -delta)
 
     put_in(world, ["character", "coins"], updated)
   end

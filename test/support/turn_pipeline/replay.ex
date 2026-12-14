@@ -39,7 +39,7 @@ defmodule TalesForge.TurnPipeline.Replay do
   alias TalesForge.Game.Schemas.SessionEvent
   alias TalesForge.Game.Schemas.Turn
   alias TalesForge.Game.Sessions
-  alias TalesForge.Game.Trade.Inventory
+  alias TalesForge.World.Prices
   alias TalesForge.Repo
   alias TalesForge.World.Clock
 
@@ -539,12 +539,12 @@ defmodule TalesForge.TurnPipeline.Replay do
   defp coins_after_checks(nil, _turn), do: []
 
   # The coin total in copper. The server makes change when it books a
-  # payment (`Inventory.deduct_coins/2`), so the split into copper, silver
+  # payment (`Prices.deduct_coins/2`), so the split into copper, silver
   # and gold can differ from the fixture while the total is the same.
   defp coins_after_checks(want, turn) do
     got = get_in(turn.after, ["character", "coins"]) || %{}
 
-    if Inventory.coin_total_copper(want) == Inventory.coin_total_copper(got),
+    if Prices.coin_total_copper(want) == Prices.coin_total_copper(got),
       do: [],
       else: ["coins_after: want #{inspect(want)}, got #{inspect(got)}"]
   end

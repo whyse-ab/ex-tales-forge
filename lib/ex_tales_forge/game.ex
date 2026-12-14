@@ -177,7 +177,7 @@ defmodule TalesForge.Game do
 
   @doc """
   Spike #916: the slash commands that `actor` can use now in the session,
-  each with its valid targets (`TalesForge.Game.Ledger.Facts.allowed/2`).
+  each with its valid targets (`TalesForge.Game.Ledger.Allowed.allowed/2`).
   """
   @spec slash_commands(Ecto.UUID.t(), String.t()) :: [%{verb: String.t(), targets: [String.t()]}]
   def slash_commands(session_id, actor), do: Instance.ledger(session_id, {:allowed, actor})
