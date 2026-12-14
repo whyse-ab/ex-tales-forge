@@ -10,7 +10,7 @@ defmodule TalesForge.Game.Trade.BundleOfferReplayTest do
   import Ecto.Query
   import TalesForge.PlaytestHelpers, only: [stub_llm: 1]
 
-  alias TalesForge.Game.Processor
+  alias TalesForge.Game.Turn
   alias TalesForge.Game.Schemas.GameSession
   alias TalesForge.Game.Sessions
   alias TalesForge.Game.Trade.Inventory
@@ -32,7 +32,7 @@ defmodule TalesForge.Game.Trade.BundleOfferReplayTest do
       {gorim(session.id)["coins"], purse_and_stock(session.id, "innkeep"), tick(session.id)}
 
     assert {:ok, _} =
-             Processor.run(
+             Turn.run(
                session.id,
                {@t2, buy(@t2)}
              )
@@ -46,7 +46,7 @@ defmodule TalesForge.Game.Trade.BundleOfferReplayTest do
     words = "fair enough - here's the 7 coppers with my thanks."
 
     assert {:ok, _} =
-             Processor.run(session.id, {words, Map.put(buy(words), "offer_answer", "accept")})
+             Turn.run(session.id, {words, Map.put(buy(words), "offer_answer", "accept")})
 
     assert Inventory.coin_total_copper(gorim(session.id)["coins"]) == 493
     assert gorim(session.id)["coins"] == %{"silver" => 49, "copper" => 3}

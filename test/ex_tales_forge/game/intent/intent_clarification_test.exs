@@ -1,9 +1,9 @@
 defmodule TalesForge.Game.Intent.IntentClarificationTest do
   use ExUnit.Case, async: true
 
+  alias TalesForge.Game.Actions.IntentExtraction
+  alias TalesForge.Game.Actions.SingleAction
   alias TalesForge.Game.Intent.Clarification, as: Clar
-  alias TalesForge.Game.Structs.IntentExtraction
-  alias TalesForge.Game.Structs.SingleAction
 
   defp reading(confidence, top2, target \\ nil) do
     %{

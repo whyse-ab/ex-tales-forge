@@ -6,10 +6,10 @@ defmodule TalesForge.Game.Rules.CombatRollsTest do
   """
   use ExUnit.Case, async: true
 
-  alias TalesForge.Game.ActionHandler
+  alias TalesForge.Game.Actions.SingleAction
   alias TalesForge.Game.Intent
+  alias TalesForge.Game.Rules.Actions
   alias TalesForge.Game.Rules.Mechanics
-  alias TalesForge.Game.Structs.SingleAction
 
   doctest TalesForge.Game.Rules.Mechanics, only: [first_combat_skill: 1]
 
@@ -27,7 +27,7 @@ defmodule TalesForge.Game.Rules.CombatRollsTest do
 
   defp handler(text, context \\ @context) do
     player_action = Intent.validate_player_action(Intent.heuristic_intent(text, context), context)
-    ActionHandler.resolve(player_action)
+    Actions.resolve(player_action)
   end
 
   describe "fights" do

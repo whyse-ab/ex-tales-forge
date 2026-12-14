@@ -24,4 +24,4 @@ A reader finds a module by the game word that they know. A name like `Rows` or `
 
 Issue 903.
 
-2026-12-14: the Turn area is now Game (`TalesForge.Game`, `lib/ex_tales_forge/game/`), see 0024.
+2026-12-14: the Turn area is now Game (`TalesForge.Game`, `lib/ex_tales_forge/game/`), see #904.

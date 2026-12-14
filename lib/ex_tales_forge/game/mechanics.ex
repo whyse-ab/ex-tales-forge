@@ -19,10 +19,10 @@ defmodule TalesForge.Game.Combat do
 
   alias TalesForge.Characters
   alias TalesForge.Characters.GameCharacter
+  alias TalesForge.Game.Actions.ActionResult
+  alias TalesForge.Game.Actions.PlayerAction
   alias TalesForge.Game.Rules.Combat
-  alias TalesForge.Game.Run
-  alias TalesForge.Game.Structs.HandlerResult
-  alias TalesForge.Game.Structs.PlayerAction
+  alias TalesForge.Game.Turn.State
 
   defmodule Fight do
     @moduledoc """
@@ -44,13 +44,13 @@ defmodule TalesForge.Game.Combat do
   player, the played action has no skill, and the target is
   `{:unclear, names}`. Without a combat roll, the target is nil.
   """
-  @spec target(Run.t(), PlayerAction.t(), HandlerResult.t()) ::
-          {PlayerAction.t(), HandlerResult.t(), Combat.target() | nil}
+  @spec target(State.t(), PlayerAction.t(), ActionResult.t()) ::
+          {PlayerAction.t(), ActionResult.t(), Combat.target() | nil}
   def target(turn, played, handler) do
     if combat_roll?(handler) do
       text = target_text(played, turn.raw_action)
 
-      case Combat.target(played.action.target, text, {Run.world_before(turn), turn.cast}) do
+      case Combat.target(played.action.target, text, {State.world_before(turn), turn.cast}) do
         {:unclear, names} -> {unrolled(played), ask(names), {:unclear, names}}
         found -> {played, handler, found}
       end
@@ -78,7 +78,7 @@ defmodule TalesForge.Game.Combat do
   defp ask(names) do
     people = if names == [], do: "nobody", else: Enum.join(names, ", ")
 
-    %HandlerResult{
+    %ActionResult{
       handler: "narrate",
       notes: "Combat: the target is unclear. Ask the player whom the character attacks.",
       state_hints: %{
@@ -95,7 +95,7 @@ defmodule TalesForge.Game.Combat do
   For an unclear target the exchange is `%{"target_unclear" => names}`; it
   is nil without a target or a roll.
   """
-  @spec exchange(Run.t(), Combat.target() | nil, map()) :: Fight.t()
+  @spec exchange(State.t(), Combat.target() | nil, map()) :: Fight.t()
   def exchange(_turn, {:unclear, names}, _mechanical),
     do: %Fight{exchange: %{"target_unclear" => names}}
 
@@ -104,7 +104,7 @@ defmodule TalesForge.Game.Combat do
 
   def exchange(turn, target, mechanical) do
     {defender, foe} = defender(turn, target)
-    character = Map.get(Run.world_before(turn), "character", %{})
+    character = Map.get(State.world_before(turn), "character", %{})
 
     # The attacker is the character as it is, with its own id (10c-c).
     player =
@@ -145,7 +145,7 @@ defmodule TalesForge.Game.Combat do
   defp wounds(nil), do: %{}
 
   defp new_foe(turn, id, name) do
-    rules = turn.adapters.character_rules.(Run.world_before(turn)["adventure_id"])
+    rules = turn.adapters.character_rules.(State.world_before(turn)["adventure_id"])
     foe = Combat.minor_foe({id, name}, rules, Characters.seed_defaults(turn.session.id, id))
     {foe, foe}
   end
@@ -175,9 +175,9 @@ defmodule TalesForge.Game.Combat do
   downed defender. Each value must be 1 to 100. They stay until the admin
   removes them. On any other role than playtest they do nothing.
   """
-  @spec qa_rolls(Run.t()) :: %{optional(:attack | :death) => 1..100}
-  def qa_rolls(%Run{role: :playtest} = turn) do
-    case Map.get(Run.world_before(turn), "qa_rolls") do
+  @spec qa_rolls(State.t()) :: %{optional(:attack | :death) => 1..100}
+  def qa_rolls(%State{role: :playtest} = turn) do
+    case Map.get(State.world_before(turn), "qa_rolls") do
       %{} = rolls ->
         for {key, atom} <- [{"attack", :attack}, {"death", :death}],
             value = rolls[key],
@@ -241,24 +241,24 @@ defmodule TalesForge.Game.Mechanics do
   require Logger
 
   alias TalesForge.AI.Calls.Steps
-  alias TalesForge.Game.ActionHandler
+  alias TalesForge.Game.Actions.ActionResult
+  alias TalesForge.Game.Actions.PlayerAction
   alias TalesForge.Game.Apply
-  alias TalesForge.Game.Board
   alias TalesForge.Game.Checks.SelfCheck.Step, as: TurnSelfCheck
   alias TalesForge.Game.Combat, as: TurnCombat
+  alias TalesForge.Game.Resolution
+  alias TalesForge.Game.Rules.Actions
   alias TalesForge.Game.Rules.Combat
   alias TalesForge.Game.Rules.Rest
   alias TalesForge.Game.Rules.SkillSplit
   alias TalesForge.Game.Rules.TargetCheck
   alias TalesForge.Game.Rules.TurnRules
-  alias TalesForge.Game.Run
-  alias TalesForge.Game.Structs.HandlerResult
-  alias TalesForge.Game.Structs.PlayerAction
+  alias TalesForge.Game.Turn.State
   alias TalesForge.World, as: WorldAgents
 
   @doc "Writes `outcome`."
-  @spec apply(Run.t()) :: Run.t()
-  def apply(%Run{} = turn) do
+  @spec apply(State.t()) :: State.t()
+  def apply(%State{} = turn) do
     # JEV_SELF_CHECK=on: a speak to an NPC the text does not name, which
     # only asks, has no target from here on (the GM's action, the board).
     turn = TurnSelfCheck.address(turn)
@@ -280,17 +280,17 @@ defmodule TalesForge.Game.Mechanics do
     }
   end
 
-  # The options of the board step (`TalesForge.Game.Board`).
+  # The options of the board step (`TalesForge.Game.Resolution`).
   defp board_opts(turn, combat) do
     [
-      catalogue_v2: Run.flag?(turn, :jev_catalogue_v2),
+      catalogue_v2: State.flag?(turn, :jev_catalogue_v2),
       combat: combat
     ]
   end
 
-  defp rules(%Run{intent: player_action} = turn) do
+  defp rules(%State{intent: player_action} = turn) do
     {targeted, ruled, target} = ruled(turn)
-    apply? = Run.flag?(turn, :turn_apply_outcomes)
+    apply? = State.flag?(turn, :turn_apply_outcomes)
 
     # TURN_APPLY_OUTCOMES=on: the board books the played action (with the
     # payment amount). Off: the board gets the action of the intent step.
@@ -306,7 +306,7 @@ defmodule TalesForge.Game.Mechanics do
     # JEV_SELF_CHECK=on: the GM's self-check facts, from after the trade.
     handler =
       if(apply?, do: board.handler, else: ruled)
-      |> Board.trade_outcome(board.handler)
+      |> Resolution.trade_outcome(board.handler)
       |> TurnSelfCheck.hint(turn, board.world)
 
     mechanical =
@@ -319,15 +319,15 @@ defmodule TalesForge.Game.Mechanics do
   # The rules before the roll: the action handler, rest, the premise check,
   # the outcomes, the place, the target and the lodging. Returns the played
   # action, the handler and the combat target.
-  defp ruled(%Run{intent: player_action} = turn) do
-    world = Run.world_before(turn)
+  defp ruled(%State{intent: player_action} = turn) do
+    world = State.world_before(turn)
 
     {played, premised} =
       player_action
-      |> ActionHandler.resolve()
+      |> Actions.resolve()
       |> Rest.apply(world, player_action.overall_intent)
       |> premise_block(player_action, turn.premise.first)
-      |> apply_outcomes({world, turn.cast}, Run.flag?(turn, :turn_apply_outcomes))
+      |> apply_outcomes({world, turn.cast}, State.flag?(turn, :turn_apply_outcomes))
       |> same_place(world, turn.raw_action)
       |> target_block({world, turn.cast}, turn.raw_action)
 
@@ -345,7 +345,7 @@ defmodule TalesForge.Game.Mechanics do
   # The board after the roll, with the turn's cast and the fight booked on it.
   defp board(turn, {character, ruled, board_action, rolled}, fight) do
     board =
-      %Board{
+      %Resolution{
         session: turn.session,
         character: character,
         handler: ruled,
@@ -353,7 +353,7 @@ defmodule TalesForge.Game.Mechanics do
         mechanical: rolled,
         opts: board_opts(turn, fight.exchange)
       }
-      |> Board.resolve()
+      |> Resolution.resolve()
       |> Map.put(:cast, turn.cast)
 
     TurnCombat.book(board, fight)
@@ -382,7 +382,7 @@ defmodule TalesForge.Game.Mechanics do
   # SKILL_SPLIT=on: the split request of the player rolls each part
   # (TalesForge.Game.Rules.SkillSplit). Off: one roll, as before.
   defp roll(turn, played, ruled) do
-    if Run.flag?(turn, :skill_split) do
+    if State.flag?(turn, :skill_split) do
       world = turn.session.world_state || %{}
 
       SkillSplit.apply(
@@ -395,7 +395,7 @@ defmodule TalesForge.Game.Mechanics do
         }
       )
     else
-      Board.apply_mechanics(turn.session.world_state, played, ruled)
+      Resolution.apply_mechanics(turn.session.world_state, played, ruled)
     end
   end
 
@@ -408,7 +408,7 @@ defmodule TalesForge.Game.Mechanics do
   defp premise_block(_handler, player_action, findings) do
     reason = Enum.map_join(findings, " ", & &1.correction)
 
-    blocked = %HandlerResult{
+    blocked = %ActionResult{
       handler: "narrate",
       notes: "Premise check: the action is blocked.",
       state_hints: %{"premise_rejected" => true, "rejected" => true, "reason" => reason}
@@ -439,7 +439,7 @@ defmodule TalesForge.Game.Mechanics do
         {played, handler}
 
       reason ->
-        blocked = %HandlerResult{
+        blocked = %ActionResult{
           handler: "narrate",
           notes: "Target check: the action is blocked.",
           state_hints: %{"target_rejected" => true, "rejected" => true, "reason" => reason}
@@ -458,7 +458,7 @@ defmodule TalesForge.Game.Mechanics do
     if player_action.action.action_type == :spend and
          Rest.lodging_then_sleep?(player_action.overall_intent || "") and
          not TurnRules.lodging_seller?(world, world["location_id"]) do
-      %HandlerResult{
+      %ActionResult{
         handler: "narrate",
         notes: "Room payment: nobody here rents rooms.",
         state_hints: %{
@@ -505,9 +505,9 @@ defmodule TalesForge.Game.Mechanics do
   # The room payment rules (lodging_block/3 and sleep_after_lodging/3), each
   # behind its flag.
   defp lodging_rules(handler, turn, played) do
-    world = Run.world_before(turn)
-    apply? = Run.flag?(turn, :turn_apply_outcomes)
-    lodging? = apply? or Run.flag?(turn, :turn_state_from_mechanics)
+    world = State.world_before(turn)
+    apply? = State.flag?(turn, :turn_apply_outcomes)
+    lodging? = apply? or State.flag?(turn, :turn_state_from_mechanics)
 
     handler
     |> when_on(lodging?, &lodging_block(&1, world, played))
@@ -522,7 +522,7 @@ defmodule TalesForge.Game.Mechanics do
   defp injection_block(handler, false), do: handler
 
   defp injection_block(_handler, true) do
-    %HandlerResult{
+    %ActionResult{
       handler: "narrate",
       notes: "Out-of-character text: the server plays no action. Decline in character.",
       state_hints: %{"no_action" => true}
@@ -531,7 +531,7 @@ defmodule TalesForge.Game.Mechanics do
 
   # Prototype, WORLD_AGENTS=on: the agents relevant to this turn and their facts.
   defp agents(turn, board) do
-    if Run.flag?(turn, :world_agents),
+    if State.flag?(turn, :world_agents),
       do: Steps.time(:world_facts, fn -> WorldAgents.collect(turn.session.id, board.world) end),
       else: []
   end

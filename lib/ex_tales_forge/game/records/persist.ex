@@ -1,4 +1,4 @@
-defmodule TalesForge.Game.Store do
+defmodule TalesForge.Game.Records.Persist do
   @moduledoc """
   The persist step of a turn (the effect at the end of the pipeline): one
   Multi with the session, the turn row, its events (each with the turn
@@ -12,9 +12,9 @@ defmodule TalesForge.Game.Store do
   (`:npc_initiatives`), and `TalesForge.Game.Instance` broadcasts them
   once the turn has committed.
 
-  `TalesForge.Game.Adapters` uses `persist/1` as the default `store`.
+  `TalesForge.Game.Effects` uses `persist/1` as the default `store`.
 
-  A `%Store{}` is one write: the session before the turn, the world after
+  A `%Records.Persist{}` is one write: the session before the turn, the world after
   it, the turn number, the raw action and `ctx` (`:handler`,
   `:mechanical`, `:gm_result`, `:events`, `:sim`, `:founder`,
   `:intention`, the acting character's `TalesForge.Game.Intention`, `:gm_prompt`,
@@ -33,6 +33,7 @@ defmodule TalesForge.Game.Store do
   alias TalesForge.AI.GMReasoning
   alias TalesForge.AI.LLM
   alias TalesForge.Characters
+  alias TalesForge.Game.Actions.MechanicalResolution
   alias TalesForge.Game.CoinLine
   alias TalesForge.Game.Intentions
   alias TalesForge.Game.Processor.Scene
@@ -42,7 +43,6 @@ defmodule TalesForge.Game.Store do
   alias TalesForge.Game.Schemas.GameSession
   alias TalesForge.Game.Schemas.SessionEvent
   alias TalesForge.Game.Schemas.Turn, as: TurnRow
-  alias TalesForge.Game.Structs.MechanicalResolution
   alias TalesForge.Repo
   alias TalesForge.Workers.PushWorkLogTurn
   alias TalesForge.World
@@ -199,7 +199,7 @@ defmodule TalesForge.Game.Store do
   end
 
   # What the character steps of the turn need. `:traders` are the NPCs a buy
-  # or a sale changed (`TalesForge.Game.Board`): their stock and coins
+  # or a sale changed (`TalesForge.Game.Resolution`): their stock and coins
   # go in the transaction that saves the character's, so the item and the
   # coins change hands together or not at all.
   defp character_steps(session, ctx),

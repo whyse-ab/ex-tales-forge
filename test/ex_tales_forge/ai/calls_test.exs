@@ -4,13 +4,12 @@ defmodule TalesForge.AI.CallsTest do
   import ExUnit.CaptureLog
 
   alias TalesForge.AI.Calls
+  alias TalesForge.Game.Actions.PlayerAction
   alias TalesForge.Game.Context
   alias TalesForge.Game.Intent
-  alias TalesForge.Game.Processor
   alias TalesForge.Game.Schemas.Turn
   alias TalesForge.Game.Sessions
   alias TalesForge.Game.Sessions.PubSub, as: SessionPubSub
-  alias TalesForge.Game.Structs.PlayerAction
   alias TalesForge.Schemas.AICall
   alias TalesForge.Workers.ProcessTurn
 
@@ -153,7 +152,7 @@ defmodule TalesForge.AI.CallsTest do
     Req.Test.stub(TalesForge.AI.LLM, &Req.Test.json(&1, @xai_body))
 
     assert {:ok, %{turn_count: 1}} =
-             Processor.run(session.id, {"look around the tavern", player_action})
+             TalesForge.Game.Turn.run(session.id, {"look around the tavern", player_action})
 
     assert [call] = Repo.all(from c in AICall, where: c.call_type == "llm")
     assert call.game_session_id == session.id
@@ -192,7 +191,7 @@ defmodule TalesForge.AI.CallsTest do
 
     capture_log(fn ->
       assert {:error, _} =
-               Processor.run(session.id, {"look around the tavern", player_action})
+               TalesForge.Game.Turn.run(session.id, {"look around the tavern", player_action})
     end)
 
     steps =
@@ -219,7 +218,7 @@ defmodule TalesForge.AI.CallsTest do
     log =
       capture_log(fn ->
         assert {:ok, %{turn_count: 1}} =
-                 Processor.run(session.id, {"look around the tavern", player_action})
+                 TalesForge.Game.Turn.run(session.id, {"look around the tavern", player_action})
       end)
 
     assert log =~ "ai_call not recorded"
@@ -330,7 +329,7 @@ defmodule TalesForge.AI.CallsTest do
       log =
         capture_log(fn ->
           assert {:error, {:spend_cap, :session}} =
-                   Processor.run(session.id, {"look around the tavern", player_action})
+                   TalesForge.Game.Turn.run(session.id, {"look around the tavern", player_action})
         end)
 
       refute_received :llm_request

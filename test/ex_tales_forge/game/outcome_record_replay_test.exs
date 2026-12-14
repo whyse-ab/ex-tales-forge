@@ -12,7 +12,7 @@ defmodule TalesForge.Game.OutcomeRecordReplayTest do
   import Ecto.Query
   import TalesForge.PlaytestHelpers, only: [stub_llm: 1]
 
-  alias TalesForge.Game.Processor
+  alias TalesForge.Game.Turn
   alias TalesForge.Game.Schemas.GameSession
   alias TalesForge.Game.Schemas.SessionEvent
   alias TalesForge.Game.Sessions
@@ -72,7 +72,7 @@ defmodule TalesForge.Game.OutcomeRecordReplayTest do
       step = Enum.find(fixture["cases"], &(&1["id"] == "h-fp14-sell"))
       session = session(fixture["adventure_id"], fixture["start"])
 
-      assert {:ok, _} = Processor.run(session.id, {step["text"], step["player_action"]})
+      assert {:ok, _} = Turn.run(session.id, {step["text"], step["player_action"]})
       assert_received {:gm_prompt, prompt}
       refute prompt =~ @heading
 

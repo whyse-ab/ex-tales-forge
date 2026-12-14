@@ -16,7 +16,7 @@ defmodule TalesForge.Characters.GameCharacterTest do
 
   alias TalesForge.Characters.GameCharacter
   alias TalesForge.Characters.Store
-  alias TalesForge.Game.Processor
+  alias TalesForge.Game.Turn
   alias TalesForge.Game.Schemas.GameSession
   alias TalesForge.Game.Sessions
   alias TalesForge.Repo
@@ -91,7 +91,7 @@ defmodule TalesForge.Characters.GameCharacterTest do
     {:ok, session} = Sessions.create_session(%{name: "Golden", adventure_id: "tin_valley"})
 
     Enum.map(@script, fn {text, _, _, _} = step ->
-      {:ok, _} = Processor.run(session.id, {text, action(step)})
+      {:ok, _} = Turn.run(session.id, {text, action(step)})
       assert_received {:gm_prompt, system, user}
 
       {system, user, stored_world(session.id), Sessions.get_session!(session.id).world_state,
@@ -239,7 +239,7 @@ defmodule TalesForge.Characters.GameCharacterTest do
     assert row_sheet(session.id) === row
 
     step = {"I study the regulars", :observe, nil, %{"skill" => "insight"}}
-    {:ok, _} = Processor.run(session.id, {"I study the regulars", action(step)})
+    {:ok, _} = Turn.run(session.id, {"I study the regulars", action(step)})
 
     refute Map.has_key?(stored_world(session.id), "character")
     assert row_sheet(session.id)["coins"] == %{"silver" => 7}

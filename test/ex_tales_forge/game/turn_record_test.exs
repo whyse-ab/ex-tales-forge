@@ -14,7 +14,7 @@ defmodule TalesForge.Game.TurnRecordTest do
 
   alias TalesForge.Characters.Memory
   alias TalesForge.Characters.Schemas.GameCharacter
-  alias TalesForge.Game.Processor
+  alias TalesForge.Game.Turn
   alias TalesForge.Game.Records
   alias TalesForge.Game.Schemas.GameSession
   alias TalesForge.Game.Schemas.SessionEvent
@@ -152,7 +152,7 @@ defmodule TalesForge.Game.TurnRecordTest do
     sent =
       for {text, action, narrative} <- steps(fixture) do
         stub_gm(narrative)
-        assert {:ok, _} = Processor.run(session.id, {text, action})
+        assert {:ok, _} = Turn.run(session.id, {text, action})
         assert_received {:gm_sent, sent}
         after_turn.(session)
         sent

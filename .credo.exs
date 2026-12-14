@@ -97,7 +97,7 @@
                  "lib/ex_tales_forge/ai/llm.ex",
                  "lib/ex_tales_forge/game/rules/coerce.ex",
                  "lib/mix/tasks/docs.check_links.ex",
-                 "lib/ex_tales_forge/game/processor.ex",
+                 "lib/ex_tales_forge/game/turn.ex",
                  "lib/ex_tales_forge/game/context.ex",
                  "lib/ex_tales_forge/game/intent/intent.ex",
                  "lib/ex_tales_forge/game/rules/movement.ex",

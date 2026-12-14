@@ -9,7 +9,6 @@ defmodule TalesForge.Game.Checks.HistoryStripTest do
   import TalesForge.PlaytestHelpers, only: [stub_llm: 1]
 
   alias TalesForge.Game.Checks.HistoryStrip
-  alias TalesForge.Game.Processor
   alias TalesForge.Game.Schemas.GameSession
   alias TalesForge.Game.Schemas.Turn
   alias TalesForge.Game.Sessions
@@ -53,7 +52,7 @@ defmodule TalesForge.Game.Checks.HistoryStripTest do
       "confidence" => 0.9
     }
 
-    {:ok, _} = Processor.run(session.id, {@text, action})
+    {:ok, _} = TalesForge.Game.Turn.run(session.id, {@text, action})
 
     {before, Repo.get!(GameSession, session.id).world_state,
      Repo.get_by!(Turn, game_session_id: session.id)}

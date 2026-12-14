@@ -2,15 +2,15 @@ defmodule TalesForge.World.SimTracerTest do
   use TalesForge.DataCase, async: false
 
   alias TalesForge.AI.Prompt.Assemble
-  alias TalesForge.Game.ActionHandler
-  alias TalesForge.Game.Board
+  alias TalesForge.Game.Actions.MechanicalResolution
+  alias TalesForge.Game.Actions.PlayerAction
   alias TalesForge.Game.Context
   alias TalesForge.Game.Intent
-  alias TalesForge.Game.Processor
+  alias TalesForge.Game.Turn
+  alias TalesForge.Game.Resolution
+  alias TalesForge.Game.Rules.Actions
   alias TalesForge.Game.Schemas.SessionEvent
   alias TalesForge.Game.Sessions
-  alias TalesForge.Game.Structs.MechanicalResolution
-  alias TalesForge.Game.Structs.PlayerAction
   alias TalesForge.Repo
   alias TalesForge.World.Clock
   alias TalesForge.World.Fronts
@@ -150,7 +150,7 @@ defmodule TalesForge.World.SimTracerTest do
     raw = "I spend three days drinking and gambling at the inn"
     {bundle, _} = Intent.resolve_bundle(raw, %{"exits" => [], "present_npcs" => []})
     player_action = Intent.validate_player_action(bundle, %{})
-    handler = ActionHandler.resolve(player_action)
+    handler = Actions.resolve(player_action)
     mechanical = %MechanicalResolution{outcome: "none"}
     character = Map.get(session.world_state, "character", %{})
 
@@ -158,7 +158,7 @@ defmodule TalesForge.World.SimTracerTest do
     refute pre =~ @hiring
 
     %{world: world_board} =
-      Board.resolve(%Board{
+      Resolution.resolve(%Resolution{
         session: session,
         character: character,
         handler: handler,
@@ -191,11 +191,11 @@ defmodule TalesForge.World.SimTracerTest do
         }
       })
 
-    handler = ActionHandler.resolve(player_action)
+    handler = Actions.resolve(player_action)
 
     {:ok, _} =
-      Processor.simulate!(
-        %Board{
+      Turn.simulate!(
+        %Resolution{
           session: session,
           player_action: player_action,
           handler: handler,
@@ -293,11 +293,11 @@ defmodule TalesForge.World.SimTracerTest do
         "action" => %{"action_type" => "move", "target" => location, "parameters" => params}
       })
 
-    handler = ActionHandler.resolve(player_action)
+    handler = Actions.resolve(player_action)
 
     {:ok, _} =
-      Processor.simulate!(
-        %Board{
+      Turn.simulate!(
+        %Resolution{
           session: session,
           player_action: player_action,
           handler: handler,
@@ -312,11 +312,11 @@ defmodule TalesForge.World.SimTracerTest do
   defp wait(session, raw) do
     {bundle, _} = Intent.resolve_bundle(raw, %{"exits" => [], "present_npcs" => []})
     player_action = Intent.validate_player_action(bundle, %{})
-    handler = ActionHandler.resolve(player_action)
+    handler = Actions.resolve(player_action)
 
     {:ok, _} =
-      Processor.simulate!(
-        %Board{
+      Turn.simulate!(
+        %Resolution{
           session: session,
           player_action: player_action,
           handler: handler,
@@ -335,11 +335,11 @@ defmodule TalesForge.World.SimTracerTest do
         "action" => %{"action_type" => "observe", "target" => nil, "parameters" => %{}}
       })
 
-    handler = ActionHandler.resolve(player_action)
+    handler = Actions.resolve(player_action)
 
     {:ok, _} =
-      Processor.simulate!(
-        %Board{
+      Turn.simulate!(
+        %Resolution{
           session: session,
           player_action: player_action,
           handler: handler,

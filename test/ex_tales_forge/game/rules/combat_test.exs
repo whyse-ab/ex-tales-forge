@@ -4,10 +4,10 @@ defmodule TalesForge.Game.Rules.CombatTest do
 
   alias TalesForge.Characters.Defaults
   alias TalesForge.Characters.GameCharacter
+  alias TalesForge.Game.Actions.MechanicalResolution
   alias TalesForge.Game.Checks.ProseCheck
   alias TalesForge.Game.Rules.Combat
   alias TalesForge.Game.Rules.Mechanics
-  alias TalesForge.Game.Structs.MechanicalResolution
 
   doctest TalesForge.Game.Rules.Combat
 

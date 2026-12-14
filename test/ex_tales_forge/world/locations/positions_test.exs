@@ -1,21 +1,21 @@
 defmodule TalesForge.World.Locations.PositionsTest do
   use TalesForge.DataCase, async: false
 
-  alias TalesForge.Game.Adapters
+  alias TalesForge.Game.Actions.GMReply
+  alias TalesForge.Game.Actions.PlayerAction
+  alias TalesForge.Game.Actions.SingleAction
   alias TalesForge.Game.Checks.PremiseCheck
+  alias TalesForge.Game.Effects
   alias TalesForge.Game.Gm
   alias TalesForge.Game.Mechanics
   alias TalesForge.Game.Outcome
   alias TalesForge.Game.Place
   alias TalesForge.Game.Prompt
   alias TalesForge.Game.Reactions
-  alias TalesForge.Game.Run
   alias TalesForge.Game.Schemas.GameSession
   alias TalesForge.Game.Schemas.WorldState
   alias TalesForge.Game.Sessions
-  alias TalesForge.Game.Structs.GMStructuredResponse
-  alias TalesForge.Game.Structs.PlayerAction
-  alias TalesForge.Game.Structs.SingleAction
+  alias TalesForge.Game.Turn.State
   alias TalesForge.World.Locations.Pack
   alias TalesForge.World.Locations.Position
   alias TalesForge.World.Locations.Positions
@@ -93,8 +93,8 @@ defmodule TalesForge.World.Locations.PositionsTest do
   end
 
   defp play(session, number) do
-    adapters = %Adapters{
-      gm: fn _call -> {:ok, %GMStructuredResponse{narrative: "The fire crackles."}} end,
+    adapters = %Effects{
+      gm: fn _call -> {:ok, %GMReply{narrative: "The fire crackles."}} end,
       stream: fn _id, _chunk -> :ok end
     }
 
@@ -104,7 +104,7 @@ defmodule TalesForge.World.Locations.PositionsTest do
     }
 
     {TalesForge.Characters.Store.put_sheet(session), number}
-    |> Run.new({"look around", action}, role: :playtest, adapters: adapters)
+    |> State.new({"look around", action}, role: :playtest, adapters: adapters)
     |> PremiseCheck.Step.check()
     |> Mechanics.apply()
     |> Reactions.react()

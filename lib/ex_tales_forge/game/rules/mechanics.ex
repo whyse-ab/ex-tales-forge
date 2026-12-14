@@ -37,10 +37,10 @@ defmodule TalesForge.Game.Rules.Mechanics do
   end
 
   alias TalesForge.Characters.GameCharacter
+  alias TalesForge.Game.Actions.ActionResult
+  alias TalesForge.Game.Actions.MechanicalResolution
+  alias TalesForge.Game.Actions.PlayerAction
   alias TalesForge.Game.Rules.Coerce
-  alias TalesForge.Game.Structs.HandlerResult
-  alias TalesForge.Game.Structs.MechanicalResolution
-  alias TalesForge.Game.Structs.PlayerAction
 
   @skill_stat %{
     "melee_combat" => "STR",
@@ -234,12 +234,12 @@ defmodule TalesForge.Game.Rules.Mechanics do
   for move, inventory, wait and train), rolled with `perform_and_apply/4`.
   Returns the updated character and the resolution.
   """
-  @spec apply_server_mechanics(map(), PlayerAction.t(), HandlerResult.t()) ::
+  @spec apply_server_mechanics(map(), PlayerAction.t(), ActionResult.t()) ::
           {map(), MechanicalResolution.t()}
   def apply_server_mechanics(
         character,
         %PlayerAction{} = player_action,
-        %HandlerResult{} = handler
+        %ActionResult{} = handler
       ) do
     action_skill =
       player_action.action.parameters
@@ -840,8 +840,8 @@ defmodule TalesForge.Game.Rules.TargetCheck do
 
   alias TalesForge.Characters.Cast
   alias TalesForge.Characters.GameCharacter
+  alias TalesForge.Game.Actions.SingleAction
   alias TalesForge.Game.Rules.Mechanics
-  alias TalesForge.Game.Structs.SingleAction
   alias TalesForge.World.Crossroads
 
   @person_actions ~w(speak combat give trade buy sell train spend)a
@@ -857,7 +857,7 @@ defmodule TalesForge.Game.Rules.TargetCheck do
       iex> world = %{"present_npcs" => ["marta_kellen"]}
       iex> cast = %{"marta_kellen" => %TalesForge.Characters.GameCharacter{slug: "marta_kellen",
       ...>   name: "Marta Kellen", vitality: "dead", location_id: "weary_pilgrim"}}
-      iex> action = %TalesForge.Game.Structs.SingleAction{action_type: :speak, target: "marta_kellen"}
+      iex> action = %TalesForge.Game.Actions.SingleAction{action_type: :speak, target: "marta_kellen"}
       iex> TalesForge.Game.Rules.TargetCheck.reason({world, cast}, action)
       "Marta Kellen is dead. The dead do not talk, fight, trade or listen."
       iex> TalesForge.Game.Rules.TargetCheck.reason({world, cast}, %{action | action_type: :observe})

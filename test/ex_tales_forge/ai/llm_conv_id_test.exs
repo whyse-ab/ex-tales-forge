@@ -3,11 +3,11 @@ defmodule TalesForge.AI.LLMConvIdTest do
 
   alias TalesForge.AI.LLM
   alias TalesForge.AI.Prompt.Assemble
+  alias TalesForge.Game.Actions.PlayerAction
   alias TalesForge.Game.Context
   alias TalesForge.Game.Intent
-  alias TalesForge.Game.Processor
+  alias TalesForge.Game.Turn
   alias TalesForge.Game.Sessions
-  alias TalesForge.Game.Structs.PlayerAction
 
   @reply %{
     "choices" => [
@@ -51,7 +51,7 @@ defmodule TalesForge.AI.LLMConvIdTest do
       |> Intent.validate_player_action(context)
       |> PlayerAction.encode()
 
-    assert {:ok, _} = Processor.run(session.id, {"look around the tavern", player_action})
+    assert {:ok, _} = Turn.run(session.id, {"look around the tavern", player_action})
 
     session_id = session.id
     assert_received {:conv_id, [^session_id]}

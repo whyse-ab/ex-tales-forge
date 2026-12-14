@@ -2,6 +2,10 @@ defmodule TalesForge.Game.QaD100Qa3Test do
   @moduledoc "QA 2026-10-15 retest (Gentry, session 9a1ff8c2, playtest e7cf184)."
   use TalesForge.DataCase, async: false
 
+  alias TalesForge.Game.Actions.ActionResult
+  alias TalesForge.Game.Actions.IntentExtraction
+  alias TalesForge.Game.Actions.PlayerAction
+  alias TalesForge.Game.Actions.SingleAction
   alias TalesForge.Game.Context
   alias TalesForge.Game.Intent
   alias TalesForge.Game.Mechanics, as: TurnMechanics
@@ -9,12 +13,8 @@ defmodule TalesForge.Game.QaD100Qa3Test do
   alias TalesForge.Game.Rules.Mechanics
   alias TalesForge.Game.Rules.RollLine
   alias TalesForge.Game.Rules.TargetCheck
-  alias TalesForge.Game.Run
   alias TalesForge.Game.Sessions
-  alias TalesForge.Game.Structs.HandlerResult
-  alias TalesForge.Game.Structs.IntentExtraction
-  alias TalesForge.Game.Structs.PlayerAction
-  alias TalesForge.Game.Structs.SingleAction
+  alias TalesForge.Game.Turn.State
   alias TalesForgeWeb.PlayComponents
 
   @flags %{
@@ -63,7 +63,7 @@ defmodule TalesForge.Game.QaD100Qa3Test do
     }
 
     {session, 1}
-    |> Run.new({text, pa}, flags: @flags, role: :playtest, cast: cast)
+    |> State.new({text, pa}, flags: @flags, role: :playtest, cast: cast)
     |> TurnMechanics.apply()
   end
 
@@ -221,7 +221,7 @@ defmodule TalesForge.Game.QaD100Qa3Test do
     test "the cellar of the inn is still a move" do
       world = %{"location_id" => "weary_pilgrim"}
 
-      h = %HandlerResult{
+      h = %ActionResult{
         handler: "move",
         target: "pilgrim_cellar",
         state_hints: %{"location_id" => "pilgrim_cellar"}

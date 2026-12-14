@@ -1,11 +1,11 @@
 defmodule TalesForge.Game.Rules.MechanicsTest do
   use ExUnit.Case, async: true
 
+  alias TalesForge.Game.Actions.ActionResult
+  alias TalesForge.Game.Actions.MechanicalResolution
+  alias TalesForge.Game.Actions.PlayerAction
+  alias TalesForge.Game.Actions.SingleAction
   alias TalesForge.Game.Rules.Mechanics
-  alias TalesForge.Game.Structs.HandlerResult
-  alias TalesForge.Game.Structs.MechanicalResolution
-  alias TalesForge.Game.Structs.PlayerAction
-  alias TalesForge.Game.Structs.SingleAction
 
   doctest Mechanics,
     only: [
@@ -122,7 +122,7 @@ defmodule TalesForge.Game.Rules.MechanicsTest do
             overall_intent: "climb",
             action: %SingleAction{action_type: :interact, parameters: %{"skill" => "climbing"}}
           },
-          %HandlerResult{handler: "skill_check", skill: "climbing"}
+          %ActionResult{handler: "skill_check", skill: "climbing"}
         )
 
       expected = if resolution.outcome in ~w(failure partial_success), do: 1.0, else: nil
@@ -157,7 +157,7 @@ defmodule TalesForge.Game.Rules.MechanicsTest do
       }
     }
 
-    handler = %HandlerResult{handler: "move", target: "crossroads_square"}
+    handler = %ActionResult{handler: "move", target: "crossroads_square"}
 
     {_character, result} = Mechanics.apply_server_mechanics(@character, player_action, handler)
     assert %MechanicalResolution{outcome: "none"} = result
@@ -188,7 +188,7 @@ defmodule TalesForge.Game.Rules.MechanicsTest do
       }
     }
 
-    handler = %HandlerResult{handler: handler, skill: skill}
+    handler = %ActionResult{handler: handler, skill: skill}
     Mechanics.apply_server_mechanics(@character, player_action, handler)
   end
 end

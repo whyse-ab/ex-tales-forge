@@ -1,16 +1,16 @@
 defmodule TalesForge.Game.CoinLineTest do
   @moduledoc """
   #833 (#662): a booked turn's GM entry carries its coin-change line, on the
-  live payload (`TalesForge.Game.Store`) and when the story loads again
+  live payload (`TalesForge.Game.Records.Persist`) and when the story loads again
   (`TalesForge.Game.Sessions`).
   """
   use TalesForge.DataCase, async: false
 
   alias TalesForge.Game
-  alias TalesForge.Game.Adapters
-  alias TalesForge.Game.Processor
+  alias TalesForge.Game.Actions.GMReply
+  alias TalesForge.Game.Effects
+  alias TalesForge.Game.Turn
   alias TalesForge.Game.Sessions
-  alias TalesForge.Game.Structs.GMStructuredResponse
   alias TalesForge.Repo
 
   doctest TalesForge.Game.CoinLine
@@ -18,10 +18,10 @@ defmodule TalesForge.Game.CoinLineTest do
   test "a booked turn's GM entry carries coins, live and on reload" do
     {:ok, session} = Sessions.create_session(%{name: "Coins", adventure_id: "tin_valley"})
 
-    adapters = %Adapters{
+    adapters = %Effects{
       npc: fn _moment -> [] end,
       stream: fn _id, _chunk -> :ok end,
-      gm: fn _gm -> {:ok, %GMStructuredResponse{narrative: "Brenna sets down the stew."}} end
+      gm: fn _gm -> {:ok, %GMReply{narrative: "Brenna sets down the stew."}} end
     }
 
     action = %{
@@ -34,7 +34,7 @@ defmodule TalesForge.Game.CoinLineTest do
     }
 
     assert {:ok, payload} =
-             Processor.run(session.id, {"I'll have the stew, please.", action},
+             Turn.run(session.id, {"I'll have the stew, please.", action},
                adapters: adapters,
                flags: %{},
                role: :playtest

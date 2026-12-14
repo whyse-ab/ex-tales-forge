@@ -9,12 +9,12 @@ defmodule TalesForge.Game.TinjacksTest do
   use TalesForge.DataCase, async: false
   alias TalesForge.Characters.People
 
+  alias TalesForge.Game.Actions.MechanicalResolution
+  alias TalesForge.Game.Actions.PlayerAction
+  alias TalesForge.Game.Actions.SingleAction
   alias TalesForge.Game.Events
   alias TalesForge.Game.Schemas.SessionEvent
   alias TalesForge.Game.Sessions
-  alias TalesForge.Game.Structs.MechanicalResolution
-  alias TalesForge.Game.Structs.PlayerAction
-  alias TalesForge.Game.Structs.SingleAction
   alias TalesForge.Repo
   alias TalesForge.World.Fronts
   alias TalesForge.World.Pack

@@ -7,16 +7,16 @@ defmodule TalesForge.Game.Rules.SkillSplitTest do
   use TalesForge.DataCase, async: false
 
   alias TalesForge.AI.Jev.Reading
+  alias TalesForge.Game.Actions.ActionResult
+  alias TalesForge.Game.Actions.MechanicalResolution
+  alias TalesForge.Game.Actions.PlayerAction
+  alias TalesForge.Game.Actions.SingleAction
   alias TalesForge.Game.Mechanics, as: TurnMechanics
   alias TalesForge.Game.Prompt
   alias TalesForge.Game.Rules.Mechanics
   alias TalesForge.Game.Rules.SkillSplit
-  alias TalesForge.Game.Run
   alias TalesForge.Game.Sessions
-  alias TalesForge.Game.Structs.HandlerResult
-  alias TalesForge.Game.Structs.MechanicalResolution
-  alias TalesForge.Game.Structs.PlayerAction
-  alias TalesForge.Game.Structs.SingleAction
+  alias TalesForge.Game.Turn.State
 
   doctest SkillSplit
 
@@ -57,7 +57,7 @@ defmodule TalesForge.Game.Rules.SkillSplitTest do
   end
 
   defp turn(session, text, flags, rolls) do
-    Run.new({session, 1}, {text, action(text)},
+    State.new({session, 1}, {text, action(text)},
       flags: Map.merge(@off, flags),
       role: :playtest,
       rolls: rolls
@@ -143,7 +143,7 @@ defmodule TalesForge.Game.Rules.SkillSplitTest do
         "learning_points" => %{}
       }
 
-      handler = %HandlerResult{handler: "observe"}
+      handler = %ActionResult{handler: "observe"}
 
       {updated, res} =
         SkillSplit.apply(
@@ -177,7 +177,7 @@ defmodule TalesForge.Game.Rules.SkillSplitTest do
       off = played(session, "I attack twice", %{}, [12, 20])
 
       unset =
-        Run.new({session, 1}, {"I attack twice", action("I attack twice")},
+        State.new({session, 1}, {"I attack twice", action("I attack twice")},
           flags: Map.delete(@off, :skill_split),
           role: :playtest
         )

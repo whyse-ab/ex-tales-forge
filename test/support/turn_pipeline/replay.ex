@@ -4,7 +4,7 @@ defmodule TalesForge.TurnPipeline.Replay do
   (`test/fixtures/turn_pipeline/README.md`, "Harness spec").
 
   `run/1` builds a session from the fixture context, plays each turn through
-  `TalesForge.Game.Processor` with the mock GM, and compares the outcome
+  `TalesForge.Game.Turn` with the mock GM, and compares the outcome
   record, the books and the GM prompt with `expect`. Call it from a test
   process that owns a database sandbox.
 
@@ -35,7 +35,6 @@ defmodule TalesForge.TurnPipeline.Replay do
 
   alias TalesForge.Characters.Roster
   alias TalesForge.Game.OutcomeRecord
-  alias TalesForge.Game.Processor
   alias TalesForge.Game.Schemas.GameSession
   alias TalesForge.Game.Schemas.SessionEvent
   alias TalesForge.Game.Schemas.Turn
@@ -167,7 +166,7 @@ defmodule TalesForge.TurnPipeline.Replay do
         before = Sessions.get_session!(session_id).world_state
         events_before = events(session_id)
         action = player_action(turn["text"], expect, context)
-        {:ok, _payload} = Processor.run(session_id, {turn["text"], action})
+        {:ok, _payload} = TalesForge.Game.Turn.run(session_id, {turn["text"], action})
         assert_received {:replay_gm_prompt, prompt}
         npc_inputs = npc_inputs([])
         after_turn = Sessions.get_session!(session_id).world_state

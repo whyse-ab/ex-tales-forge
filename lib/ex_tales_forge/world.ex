@@ -73,8 +73,8 @@ defmodule TalesForge.World do
 
   alias TalesForge.Characters
 
+  alias TalesForge.Game.Actions.SingleAction
   alias TalesForge.Game.Schemas.SessionEvent
-  alias TalesForge.Game.Structs.SingleAction
   alias TalesForge.Ops.Config
   alias TalesForge.Repo
   alias TalesForge.World.{Agent, AgentSpec, Budget}

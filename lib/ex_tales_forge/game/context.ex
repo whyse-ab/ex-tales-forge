@@ -20,13 +20,13 @@ defmodule TalesForge.Game.Context do
 
   alias TalesForge.Characters
   alias TalesForge.Characters.Cast
+  alias TalesForge.Game.Actions.MechanicalResolution
   alias TalesForge.Game.Checks.Gestures
   alias TalesForge.Game.NarratedArrival
   alias TalesForge.Game.Rules.Arrivals
   alias TalesForge.Game.Rules.Mechanics
   alias TalesForge.Game.Schemas.GameSession
   alias TalesForge.Game.Schemas.Turn
-  alias TalesForge.Game.Structs.MechanicalResolution
   alias TalesForge.Repo
   alias TalesForge.World.Crossroads
   alias TalesForge.World.Perception
@@ -234,7 +234,7 @@ defmodule TalesForge.Game.Context do
   @doc """
   What the character's sleep made of the
   failures they banked (`context[:rest_growth]`, set by
-  `TalesForge.Game.Processor`: `attempts`, the improvement rolls the rest
+  `TalesForge.Game.Turn`: `attempts`, the improvement rolls the rest
   resolved, and `needs_reflection`, skills at the reflection level that were
   not reflected on). Skills that improved are named so the GM can let the
   character wake surer of them; skills that need reflection get a short line

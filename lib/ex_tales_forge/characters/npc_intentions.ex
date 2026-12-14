@@ -16,7 +16,7 @@ defmodule TalesForge.Characters.NpcIntentions.Turn do
           world_before: map() | nil
         }
 
-  alias TalesForge.Game.ActionHandler
+  alias TalesForge.Game.Rules.Actions
 
   @doc "The world tick after the turn."
   @spec world_tick(t()) :: integer()
@@ -31,7 +31,7 @@ defmodule TalesForge.Characters.NpcIntentions.Turn do
       when is_integer(before),
       do: world_tick(turn) - before
 
-  def tick_delta(%__MODULE__{handler: handler}), do: ActionHandler.tick_delta(handler)
+  def tick_delta(%__MODULE__{handler: handler}), do: Actions.tick_delta(handler)
 end
 
 defmodule TalesForge.Characters.Moment do

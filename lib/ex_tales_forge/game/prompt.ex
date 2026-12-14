@@ -8,17 +8,17 @@ defmodule TalesForge.Game.Prompt do
   alias TalesForge.AI.Calls.Steps
   alias TalesForge.AI.Prompt.Assemble
   alias TalesForge.AI.Prompt.Files
-  alias TalesForge.Game.ActionHandler
+  alias TalesForge.Game.Actions.PlayerAction
   alias TalesForge.Game.Context
   alias TalesForge.Game.NarratedArrival
+  alias TalesForge.Game.Rules.Actions
   alias TalesForge.Game.Rules.Progression
-  alias TalesForge.Game.Run
-  alias TalesForge.Game.Structs.PlayerAction
+  alias TalesForge.Game.Turn.State
   alias TalesForge.World
 
   @doc "Writes `prompt`."
-  @spec build(Run.t()) :: Run.t()
-  def build(%Run{outcome: outcome, session: session} = turn) do
+  @spec build(State.t()) :: State.t()
+  def build(%State{outcome: outcome, session: session} = turn) do
     Steps.time(:prompt, fn ->
       context =
         %{session | world_state: outcome.board.world}
@@ -37,7 +37,7 @@ defmodule TalesForge.Game.Prompt do
   # What this turn adds to the GM context: the NPC reactions, the world facts,
   # the prices, the move, the premise findings, the outcome record, the rest
   # growth, what the character noticed and the combat exchange.
-  defp turn_context(%Run{outcome: outcome, session: session} = turn) do
+  defp turn_context(%State{outcome: outcome, session: session} = turn) do
     %{
       npc_reactions: turn.npcs.reactions,
       world_facts: outcome.agents,
@@ -55,7 +55,7 @@ defmodule TalesForge.Game.Prompt do
 
   # What the turn adds to the GM prompt: the resolution, the action the GM
   # plays (with the player's quote), the handler and the turn number.
-  defp gm_turn(%Run{outcome: outcome} = turn) do
+  defp gm_turn(%State{outcome: outcome} = turn) do
     %Files.GmTurn{
       mechanical: outcome.mechanical,
       player_action: gm_action(Map.get(outcome, :played) || turn.intent, turn.opts[:gm_quote]),
@@ -85,7 +85,7 @@ defmodule TalesForge.Game.Prompt do
   end
 
   defp long_rest?(%{handler: "wait"} = handler),
-    do: handler |> ActionHandler.tick_delta() |> Progression.long_rest?()
+    do: handler |> Actions.tick_delta() |> Progression.long_rest?()
 
   defp long_rest?(_handler), do: false
 

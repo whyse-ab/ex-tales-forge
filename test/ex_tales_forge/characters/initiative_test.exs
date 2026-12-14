@@ -199,7 +199,7 @@ defmodule TalesForge.Characters.InitiativeTest do
       "confidence" => 0.9
     }
 
-    assert {:ok, _} = TalesForge.Game.Processor.run(session.id, {"Hello, Marta.", action})
+    assert {:ok, _} = TalesForge.Game.Turn.run(session.id, {"Hello, Marta.", action})
 
     assert_no_copy(session, "Hello, Marta.")
     marta = People.get(session.id, "marta_kellen")

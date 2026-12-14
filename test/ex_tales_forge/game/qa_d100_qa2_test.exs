@@ -2,13 +2,13 @@ defmodule TalesForge.Game.QaD100Qa2Test do
   @moduledoc "QA 2026-10-15 (Gentry, sessions 99817343 and e2c7878d)."
   use TalesForge.DataCase, async: true
 
+  alias TalesForge.Game.Actions.SingleAction
   alias TalesForge.Game.Combat, as: TurnCombat
   alias TalesForge.Game.Context
   alias TalesForge.Game.Rules.Combat
   alias TalesForge.Game.Rules.TargetCheck
-  alias TalesForge.Game.Run
   alias TalesForge.Game.Schemas.GameSession
-  alias TalesForge.Game.Structs.SingleAction
+  alias TalesForge.Game.Turn.State
 
   @dead_marta %TalesForge.Characters.GameCharacter{
     slug: "marta_kellen",
@@ -106,7 +106,7 @@ defmodule TalesForge.Game.QaD100Qa2Test do
   describe "QA forced rolls" do
     test "work only on playtest and only for 1..100" do
       world = %{"qa_rolls" => %{"attack" => 1, "death" => 100, "bogus" => 5}}
-      turn = %Run{session: %GameSession{world_state: world}, role: :playtest}
+      turn = %State{session: %GameSession{world_state: world}, role: :playtest}
 
       assert TurnCombat.qa_rolls(turn) == %{attack: 1, death: 100}
       assert TurnCombat.qa_rolls(%{turn | role: :prod}) == %{}

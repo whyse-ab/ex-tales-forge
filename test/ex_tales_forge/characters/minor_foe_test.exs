@@ -10,7 +10,7 @@ defmodule TalesForge.Characters.MinorFoeTest do
 
   alias TalesForge.Characters.{Defaults, Store}
   alias TalesForge.Game.Context
-  alias TalesForge.Game.Processor
+  alias TalesForge.Game.Turn
   alias TalesForge.Game.Rules.Combat
   alias TalesForge.Game.Schemas.GameSession
   alias TalesForge.Game.Sessions
@@ -36,7 +36,7 @@ defmodule TalesForge.Characters.MinorFoeTest do
   defp attack(session) do
     text = "I attack the miner"
     a = action(text, :combat, nil, %{"skill" => "melee_combat"})
-    {:ok, _} = Processor.run(session.id, {text, a}, combat_rolls: %{attack: 1})
+    {:ok, _} = Turn.run(session.id, {text, a}, combat_rolls: %{attack: 1})
   end
 
   defp rows(session_id) do
@@ -83,7 +83,7 @@ defmodule TalesForge.Characters.MinorFoeTest do
 
     [exit | _] = Context.build_intent_context(Sessions.get_session!(session.id))["exits"]
     text = "I walk to #{exit}"
-    {:ok, _} = Processor.run(session.id, {text, action(text, :move, exit, %{})})
+    {:ok, _} = Turn.run(session.id, {text, action(text, :move, exit, %{})})
 
     refute world(session.id)["location_id"] == here
     assert session.id |> rows() |> Enum.map(& &1.slug) == before -- ["foe_miner"]

@@ -12,7 +12,7 @@ defmodule TalesForge.Game.GorimClarifyReplayTest do
   import Ecto.Query
   import TalesForge.PlaytestHelpers, only: [stub_llm: 1]
 
-  alias TalesForge.Game.Processor
+  alias TalesForge.Game.Turn
   alias TalesForge.Game.Schemas.GameSession
   alias TalesForge.Game.Schemas.SessionEvent
   alias TalesForge.Game.Sessions
@@ -47,7 +47,7 @@ defmodule TalesForge.Game.GorimClarifyReplayTest do
       session = session(fixture, step["world"])
       before = books(session.id)
 
-      assert {:ok, _} = Processor.run(session.id, {step["text"], step["player_action"]}),
+      assert {:ok, _} = Turn.run(session.id, {step["text"], step["player_action"]}),
              label
 
       assert_received {:gm_prompt, prompt}
@@ -69,8 +69,8 @@ defmodule TalesForge.Game.GorimClarifyReplayTest do
   end
 
   # Case's invariant: a clarify turn moves no clock, like a refused move. The
-  # turn's rules mark it no-action (`ActionHandler.put_clarify_no_action/2`), so
-  # `ActionHandler.tick_delta/1` is 0.
+  # turn's rules mark it no-action (`Rules.Actions.put_clarify_no_action/2`), so
+  # `Rules.Actions.tick_delta/1` is 0.
   test "a clarify turn costs no game time" do
     fixture = @fixture |> File.read!() |> Jason.decode!()
 
@@ -79,7 +79,7 @@ defmodule TalesForge.Game.GorimClarifyReplayTest do
       session = session(fixture, step["world"])
       tick = Sessions.get_session!(session.id).world_state["world_tick"]
 
-      assert {:ok, _} = Processor.run(session.id, {step["text"], step["player_action"]})
+      assert {:ok, _} = Turn.run(session.id, {step["text"], step["player_action"]})
 
       assert Sessions.get_session!(session.id).world_state["world_tick"] == tick,
              "Gorim turn #{step["turn"]}: the clarify turn moved the clock"
@@ -95,7 +95,7 @@ defmodule TalesForge.Game.GorimClarifyReplayTest do
     session = session(fixture, step["world"])
     before = npc_score(session.id, "innkeep")
 
-    assert {:ok, _} = Processor.run(session.id, {step["text"], step["player_action"]})
+    assert {:ok, _} = Turn.run(session.id, {step["text"], step["player_action"]})
 
     assert_in_delta npc_score(session.id, "innkeep"), before + 0.05, 1.0e-9
 
@@ -113,7 +113,7 @@ defmodule TalesForge.Game.GorimClarifyReplayTest do
     session = session(fixture, step["world"])
     tick = Sessions.get_session!(session.id).world_state["world_tick"]
 
-    assert {:ok, _} = Processor.run(session.id, {step["text"], plain})
+    assert {:ok, _} = Turn.run(session.id, {step["text"], plain})
 
     assert Sessions.get_session!(session.id).world_state["world_tick"] == tick + 1
   end
@@ -129,7 +129,7 @@ defmodule TalesForge.Game.GorimClarifyReplayTest do
     before = front_clocks(session.id)
     assert %{trouble: 0, clear_orcs: 0} = before
 
-    assert {:ok, _} = Processor.run(session.id, {step["text"], step["player_action"]})
+    assert {:ok, _} = Turn.run(session.id, {step["text"], step["player_action"]})
 
     assert front_clocks(session.id) == before
   end
@@ -152,7 +152,7 @@ defmodule TalesForge.Game.GorimClarifyReplayTest do
       "confidence" => 0.9
     }
 
-    assert {:ok, _} = Processor.run(session.id, {text, refused})
+    assert {:ok, _} = Turn.run(session.id, {text, refused})
 
     assert Sessions.get_session!(session.id).world_state["world_tick"] == tick
     assert front_clocks(session.id) == before
@@ -172,7 +172,7 @@ defmodule TalesForge.Game.GorimClarifyReplayTest do
       "confidence" => 0.9
     }
 
-    assert {:ok, _} = Processor.run(session.id, {text, buy})
+    assert {:ok, _} = Turn.run(session.id, {text, buy})
 
     assert front_clocks(session.id) == %{trouble: 1, clear_orcs: 1}
   end
@@ -189,7 +189,7 @@ defmodule TalesForge.Game.GorimClarifyReplayTest do
       "confidence" => 0.9
     }
 
-    assert {:ok, _} = Processor.run(session.id, {text, wait})
+    assert {:ok, _} = Turn.run(session.id, {text, wait})
 
     assert front_clocks(session.id) == %{trouble: 4, clear_orcs: 4}
   end

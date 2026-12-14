@@ -283,9 +283,9 @@ defmodule TalesForge.AI.Prompt.Files do
     resolution, the validated PlayerAction, the handler and the turn number.
     """
 
-    alias TalesForge.Game.Structs.HandlerResult
-    alias TalesForge.Game.Structs.MechanicalResolution
-    alias TalesForge.Game.Structs.PlayerAction
+    alias TalesForge.Game.Actions.ActionResult
+    alias TalesForge.Game.Actions.MechanicalResolution
+    alias TalesForge.Game.Actions.PlayerAction
 
     @enforce_keys [:mechanical, :player_action, :handler, :turn_number]
     defstruct @enforce_keys
@@ -293,7 +293,7 @@ defmodule TalesForge.AI.Prompt.Files do
     @type t :: %__MODULE__{
             mechanical: MechanicalResolution.t() | nil,
             player_action: PlayerAction.t(),
-            handler: HandlerResult.t(),
+            handler: ActionResult.t(),
             turn_number: integer()
           }
   end

@@ -3,9 +3,9 @@ defmodule TalesForge.AI.Jev.CatalogueV2Test do
   use ExUnit.Case, async: true
 
   alias TalesForge.AI.Jev.Reading
-  alias TalesForge.Game.ActionHandler
-  alias TalesForge.Game.Structs.PlayerAction
-  alias TalesForge.Game.Structs.SingleAction
+  alias TalesForge.Game.Actions.PlayerAction
+  alias TalesForge.Game.Actions.SingleAction
+  alias TalesForge.Game.Rules.Actions
 
   @context %{
     "present_npcs" => ["innkeep"],
@@ -47,11 +47,11 @@ defmodule TalesForge.AI.Jev.CatalogueV2Test do
   end
 
   test "rest is a wait and none_fits has no mechanics" do
-    rest = ActionHandler.resolve(action(:rest, %{"ticks" => 8}))
+    rest = Actions.resolve(action(:rest, %{"ticks" => 8}))
     assert rest.handler == "wait"
     assert rest.state_hints["ticks"] == 8
 
-    none = ActionHandler.resolve(action(:none_fits, %{}))
+    none = Actions.resolve(action(:none_fits, %{}))
     assert none.handler == "narrate"
     assert none.state_hints["none_fits"]
     assert none.skill == nil

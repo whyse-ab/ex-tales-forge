@@ -123,7 +123,7 @@ defmodule TalesForge.Game.Checks.PremiseCheck do
       is left alone, and so is a target matching a front that is no longer
       live.
 
-  Pure: no Repo, no LLM. `TalesForge.Game.Processor` builds the state.
+  Pure: no Repo, no LLM. `TalesForge.Game.Turn` builds the state.
   """
 
   alias TalesForge.Game.Checks.PremiseCheck.Input
@@ -863,17 +863,17 @@ defmodule TalesForge.Game.Checks.PremiseCheck.Step do
   alias TalesForge.AI.Calls.Steps
   alias TalesForge.Game.Checks.PremiseCheck
   alias TalesForge.Game.Checks.PremiseCheck.Input
-  alias TalesForge.Game.Run
   alias TalesForge.Game.Schemas.Turn, as: TurnRow
+  alias TalesForge.Game.Turn.State
   alias TalesForge.Repo
   alias TalesForge.World
 
   @doc "Writes `premise.first`: the findings against the state before the turn."
-  @spec check(Run.t()) :: Run.t()
-  def check(%Run{injected: true} = turn), do: put_first(turn, [])
+  @spec check(State.t()) :: State.t()
+  def check(%State{injected: true} = turn), do: put_first(turn, [])
 
-  def check(%Run{} = turn) do
-    world = Run.world_before(turn)
+  def check(%State{} = turn) do
+    world = State.world_before(turn)
 
     put_first(
       turn,
@@ -949,12 +949,12 @@ defmodule TalesForge.Game.Checks.SelfCheck.Step do
   """
 
   alias TalesForge.Characters.Cast
+  alias TalesForge.Game.Actions.ActionResult
+  alias TalesForge.Game.Actions.PlayerAction
+  alias TalesForge.Game.Actions.SingleAction
   alias TalesForge.Game.Checks.SelfCheck
   alias TalesForge.Game.Checks.StateFacts
-  alias TalesForge.Game.Run
-  alias TalesForge.Game.Structs.HandlerResult
-  alias TalesForge.Game.Structs.PlayerAction
-  alias TalesForge.Game.Structs.SingleAction
+  alias TalesForge.Game.Turn.State
 
   # The action types that do nothing of their own when they only ask. A
   # `speak` with no target is a question to the narrator only when it asks
@@ -971,12 +971,12 @@ defmodule TalesForge.Game.Checks.SelfCheck.Step do
   What the turn asks about the player's own state: `[]` with the flag off, on
   a clarify turn or an injection turn.
   """
-  @spec asks(Run.t()) :: [SelfCheck.ask()]
-  def asks(%Run{intent: %PlayerAction{clarify: nil} = action, injected: false} = turn) do
-    if Run.flag?(turn, :jev_self_check), do: read(action, turn.raw_action), else: []
+  @spec asks(State.t()) :: [SelfCheck.ask()]
+  def asks(%State{intent: %PlayerAction{clarify: nil} = action, injected: false} = turn) do
+    if State.flag?(turn, :jev_self_check), do: read(action, turn.raw_action), else: []
   end
 
-  def asks(%Run{}), do: []
+  def asks(%State{}), do: []
 
   # Jev's answer when it read the turn, else the text fallback.
   defp read(%PlayerAction{action: %SingleAction{parameters: %{"self_check" => names}}}, _text)
@@ -990,12 +990,12 @@ defmodule TalesForge.Game.Checks.SelfCheck.Step do
   else to play): a `narrate` handler with no action, so no roll and no time.
   Any other turn keeps `handler`.
   """
-  @spec only_ask(HandlerResult.t(), Run.t()) :: HandlerResult.t()
-  def only_ask(%HandlerResult{state_hints: %{"rejected" => true}} = handler, _turn), do: handler
+  @spec only_ask(ActionResult.t(), State.t()) :: ActionResult.t()
+  def only_ask(%ActionResult{state_hints: %{"rejected" => true}} = handler, _turn), do: handler
 
-  def only_ask(%HandlerResult{} = handler, %Run{} = turn) do
+  def only_ask(%ActionResult{} = handler, %State{} = turn) do
     if only_asks?(turn.intent) and asks(turn) != [],
-      do: %HandlerResult{
+      do: %ActionResult{
         handler: "narrate",
         notes: "The player only asks about their own coins or pack: no action plays.",
         state_hints: %{"no_action" => true}
@@ -1014,7 +1014,7 @@ defmodule TalesForge.Game.Checks.SelfCheck.Step do
   intent the rules, the board, the GM and the stored turn get, so
   `only_ask/2` applies. Any other turn is unchanged.
   """
-  @spec address(Run.t()) :: Run.t()
+  @spec address(State.t()) :: State.t()
   def address(turn) do
     addressed = unaddressed(turn.intent, turn.raw_action, turn.cast)
     if only_asks?(addressed) and asks(turn) != [], do: %{turn | intent: addressed}, else: turn
@@ -1027,8 +1027,8 @@ defmodule TalesForge.Game.Checks.SelfCheck.Step do
   no one, as a speak to Marta Kellen. Any other action is unchanged.
 
       iex> cast = %{"marta_kellen" => %TalesForge.Characters.GameCharacter{name: "Marta Kellen"}}
-      iex> speak = %TalesForge.Game.Structs.PlayerAction{
-      ...>   action: %TalesForge.Game.Structs.SingleAction{action_type: :speak, target: "marta_kellen"}
+      iex> speak = %TalesForge.Game.Actions.PlayerAction{
+      ...>   action: %TalesForge.Game.Actions.SingleAction{action_type: :speak, target: "marta_kellen"}
       ...> }
       iex> for text <- ["Marta, my coins?", "How much money do I have left?", "Martanna?"],
       ...>   do: TalesForge.Game.Checks.SelfCheck.Step.unaddressed(speak, text, cast).action.target
@@ -1054,8 +1054,8 @@ defmodule TalesForge.Game.Checks.SelfCheck.Step do
   answered from the character in `world` (the board's world, after any
   trade). Unchanged when the turn asks nothing.
   """
-  @spec hint(HandlerResult.t(), Run.t(), map()) :: HandlerResult.t()
-  def hint(%HandlerResult{} = handler, %Run{} = turn, world) do
+  @spec hint(ActionResult.t(), State.t(), map()) :: ActionResult.t()
+  def hint(%ActionResult{} = handler, %State{} = turn, world) do
     case asks(turn) do
       [] ->
         handler

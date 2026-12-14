@@ -10,7 +10,7 @@ defmodule TalesForge.Game.Rules.TurnRulesTest do
 
   import TalesForge.PlaytestHelpers, only: [stub_llm: 1]
 
-  alias TalesForge.Game.Processor
+  alias TalesForge.Game.Turn
   alias TalesForge.Game.Schemas.GameSession
   alias TalesForge.Game.Schemas.SessionEvent
   alias TalesForge.Game.Sessions
@@ -69,7 +69,7 @@ defmodule TalesForge.Game.Rules.TurnRulesTest do
       "confidence" => 0.9
     }
 
-    {:ok, _} = Processor.run(session.id, {"I pay for a room and go to sleep.", action})
+    {:ok, _} = Turn.run(session.id, {"I pay for a room and go to sleep.", action})
 
     SessionEvent
     |> where([e], e.game_session_id == ^session.id and e.kind == "turn.outcome")

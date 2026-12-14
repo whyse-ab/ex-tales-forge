@@ -6,12 +6,12 @@ defmodule TalesForge.Game.Rules.ProgressionSplitCharacterizationTest do
   """
   use ExUnit.Case, async: true
 
+  alias TalesForge.Game.Actions.ActionResult
+  alias TalesForge.Game.Actions.MechanicalResolution
+  alias TalesForge.Game.Actions.PlayerAction
+  alias TalesForge.Game.Actions.SingleAction
   alias TalesForge.Game.Rules.Progression
   alias TalesForge.Game.Rules.SkillSplit
-  alias TalesForge.Game.Structs.HandlerResult
-  alias TalesForge.Game.Structs.MechanicalResolution
-  alias TalesForge.Game.Structs.PlayerAction
-  alias TalesForge.Game.Structs.SingleAction
 
   # Skills below and at or above the reflection level (50), banked LP as a
   # float, an integer, a string and zero, and a skill with LP but no level.
@@ -231,7 +231,7 @@ defmodule TalesForge.Game.Rules.ProgressionSplitCharacterizationTest do
 
       SkillSplit.apply(@fighter, %SkillSplit.Check{
         player_action: action,
-        handler: %HandlerResult{handler: "skill_check", skill: "melee_combat"},
+        handler: %ActionResult{handler: "skill_check", skill: "melee_combat"},
         text: text,
         rolls: rolls
       })

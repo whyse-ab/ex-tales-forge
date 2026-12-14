@@ -3,7 +3,7 @@ defmodule TalesForge.Game.Rules.MovementMentionedPlacesTest do
   Characterization of `Movement.mentioned_places/3` before round 2 PR 3.
   The turn cases play the text through the public turn path with no LLM
   calls (`Intent.heuristic_intent/2`, `Intent.validate_player_action/2`,
-  `Run.new/3`, `PremiseCheck.Step.check/1`, `Game.Mechanics.apply/1`) from the
+  `State.new/3`, `PremiseCheck.Step.check/1`, `Game.Mechanics.apply/1`) from the
   Valley Inn in tin_valley.
   """
   use TalesForge.DataCase, async: false
@@ -13,8 +13,8 @@ defmodule TalesForge.Game.Rules.MovementMentionedPlacesTest do
   alias TalesForge.Game.Intent
   alias TalesForge.Game.Mechanics
   alias TalesForge.Game.Rules.Movement
-  alias TalesForge.Game.Run
   alias TalesForge.Game.Sessions
+  alias TalesForge.Game.Turn.State
 
   defp play(session, text) do
     context = Context.build_intent_context(session)
@@ -23,7 +23,7 @@ defmodule TalesForge.Game.Rules.MovementMentionedPlacesTest do
 
     turn =
       {session, 1}
-      |> Run.new({text, action}, flags: Run.read_flags(), role: :playtest)
+      |> State.new({text, action}, flags: State.read_flags(), role: :playtest)
       |> PremiseCheck.Step.check()
       |> Mechanics.apply()
 

@@ -9,7 +9,7 @@ defmodule TalesForge.AI.Jev.Reading do
 
   The call answers six fields in one round-trip:
 
-    * `action` — the primary action type (`t:TalesForge.Game.Structs.action_type/0`);
+    * `action` — the primary action type (`t:TalesForge.Game.Actions.action_type/0`);
     * `target` — which proposed candidate the action is aimed at (`candidates/1`),
       or `:none`;
     * `skill` — the check the action would roll, or `:none`;
@@ -82,11 +82,11 @@ defmodule TalesForge.AI.Jev.Reading do
 
   alias TalesForge.AI.Jev, as: AIJev
   alias TalesForge.AI.Jev.Window
+  alias TalesForge.Game.Actions.IntentExtraction
+  alias TalesForge.Game.Actions.SingleAction
   alias TalesForge.Game.Checks.SelfCheck
   alias TalesForge.Game.Intent.Calibration
   alias TalesForge.Game.Rules.Rest
-  alias TalesForge.Game.Structs.IntentExtraction
-  alias TalesForge.Game.Structs.SingleAction
   alias TalesForge.Game.Trade.Inventory
   alias TalesForge.Game.Trade.NamedPrice
   alias TalesForge.Game.Trade.Offer
@@ -284,7 +284,7 @@ defmodule TalesForge.AI.Jev.Reading do
   @typedoc "The decoded reading of one Jev intent call."
   @type reading :: %{
           extraction: IntentExtraction.t(),
-          action: TalesForge.Game.Structs.action_type(),
+          action: TalesForge.Game.Actions.action_type(),
           target: String.t() | nil,
           skill: String.t() | nil,
           later: atom() | nil,

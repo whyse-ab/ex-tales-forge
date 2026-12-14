@@ -12,8 +12,8 @@ defmodule TalesForge.Game.NarrationGuardTurnTest do
   import TalesForge.PlaytestHelpers, only: [stub_llm: 1]
 
   alias TalesForge.Characters.Roster
-  alias TalesForge.Game.Adapters
-  alias TalesForge.Game.Processor
+  alias TalesForge.Game.Effects
+  alias TalesForge.Game.Turn
   alias TalesForge.Game.Schemas.GameSession
   alias TalesForge.Game.Schemas.SessionEvent
   alias TalesForge.Game.Schemas.Turn, as: TurnRow
@@ -42,7 +42,7 @@ defmodule TalesForge.Game.NarrationGuardTurnTest do
     stub_llm(gm(@gavin2))
     me = self()
 
-    adapters = %Adapters{
+    adapters = %Effects{
       gm: fn %{opts: opts} = gm ->
         # The GM streams its text in two chunks, as the streaming client does.
         opts[:on_text].({:text, "Brenna smiles."})
@@ -55,7 +55,7 @@ defmodule TalesForge.Game.NarrationGuardTurnTest do
     log =
       capture_log(fn ->
         assert {:ok, payload} =
-                 Processor.run(session.id, {t2["text"], t2["player_action"]}, adapters: adapters)
+                 Turn.run(session.id, {t2["text"], t2["player_action"]}, adapters: adapters)
 
         send(me, {:payload, payload})
       end)
@@ -96,7 +96,7 @@ defmodule TalesForge.Game.NarrationGuardTurnTest do
     stub_llm(gm(text))
     me = self()
 
-    adapters = %Adapters{
+    adapters = %Effects{
       gm: fn %{opts: opts} = gm ->
         opts[:on_text].({:text, text})
         TalesForge.AI.LLM.complete_turn(gm)
@@ -105,7 +105,7 @@ defmodule TalesForge.Game.NarrationGuardTurnTest do
     }
 
     assert {:ok, payload} =
-             Processor.run(session.id, {t2["text"], t2["player_action"]}, adapters: adapters)
+             Turn.run(session.id, {t2["text"], t2["player_action"]}, adapters: adapters)
 
     assert Enum.find(payload.entries, &(&1.role == "gm")).text == text
     assert collect_stream() == [{:text, text}]

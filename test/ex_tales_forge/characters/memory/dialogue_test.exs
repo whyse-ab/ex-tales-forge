@@ -9,7 +9,7 @@ defmodule TalesForge.Characters.Memory.DialogueTest do
   import Ecto.Query
   import TalesForge.PlaytestHelpers, only: [stub_llm: 1]
 
-  alias TalesForge.Game.Processor
+  alias TalesForge.Game.Turn
   alias TalesForge.Game.Schemas.GameSession
   alias TalesForge.Game.Schemas.SessionEvent
   alias TalesForge.Game.Sessions
@@ -57,7 +57,7 @@ defmodule TalesForge.Characters.Memory.DialogueTest do
       "confidence" => 0.9
     }
 
-    {:ok, _} = Processor.run(session_id, {"Ask Brenna, turn #{n}.", action})
+    {:ok, _} = Turn.run(session_id, {"Ask Brenna, turn #{n}.", action})
     assert_received {:gm_prompt, prompt}
     prompt
   end

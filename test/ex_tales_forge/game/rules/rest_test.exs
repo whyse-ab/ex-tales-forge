@@ -2,10 +2,10 @@ defmodule TalesForge.Game.Rules.RestTest do
   use ExUnit.Case, async: true
 
   alias TalesForge.AI.Jev.Reading
-  alias TalesForge.Game.ActionHandler
+  alias TalesForge.Game.Actions.PlayerAction
   alias TalesForge.Game.Intent
+  alias TalesForge.Game.Rules.Actions
   alias TalesForge.Game.Rules.Rest
-  alias TalesForge.Game.Structs.PlayerAction
 
   doctest TalesForge.Game.Rules.Rest
 
@@ -29,9 +29,9 @@ defmodule TalesForge.Game.Rules.RestTest do
   defp sleep_handler(text) do
     %PlayerAction{
       overall_intent: text,
-      action: %TalesForge.Game.Structs.SingleAction{action_type: :wait, parameters: %{}}
+      action: %TalesForge.Game.Actions.SingleAction{action_type: :wait, parameters: %{}}
     }
-    |> ActionHandler.resolve()
+    |> Actions.resolve()
     |> Rest.apply(@square_world, text)
   end
 
@@ -56,13 +56,13 @@ defmodule TalesForge.Game.Rules.RestTest do
   describe "a sleep request" do
     test "in the square is a short wait and the GM is told there is no bed" do
       handler = sleep_handler("I go to sleep")
-      assert ActionHandler.tick_delta(handler) == 4
+      assert Actions.tick_delta(handler) == 4
       assert handler.notes =~ "no bed here"
       assert handler.notes =~ "Crossroads Square"
     end
 
     test "with hours in the square is also a short wait" do
-      assert ActionHandler.tick_delta(sleep_handler("I sleep for eight hours")) == 4
+      assert Actions.tick_delta(sleep_handler("I sleep for eight hours")) == 4
     end
 
     test "at the tavern is a long sleep of eight hours" do
@@ -71,16 +71,16 @@ defmodule TalesForge.Game.Rules.RestTest do
       handler =
         %PlayerAction{
           overall_intent: "I go to sleep",
-          action: %TalesForge.Game.Structs.SingleAction{action_type: :wait, parameters: %{}}
+          action: %TalesForge.Game.Actions.SingleAction{action_type: :wait, parameters: %{}}
         }
-        |> ActionHandler.resolve()
+        |> Actions.resolve()
         |> Rest.apply(world, "I go to sleep")
 
-      assert ActionHandler.tick_delta(handler) == 32
+      assert Actions.tick_delta(handler) == 32
     end
 
     test "a plain wait with hours does not change" do
-      assert ActionHandler.tick_delta(sleep_handler("I wait eight hours")) == 32
+      assert Actions.tick_delta(sleep_handler("I wait eight hours")) == 32
     end
   end
 

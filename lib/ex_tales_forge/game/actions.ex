@@ -1,4 +1,4 @@
-defmodule TalesForge.Game.Structs do
+defmodule TalesForge.Game.Actions do
   @moduledoc """
   Game data structures for intent extraction and GM responses.
   """
@@ -41,8 +41,8 @@ defmodule TalesForge.Game.Structs do
     nil `parameters` once reached the action handler and crashed the turn job
     (playtest runs a76294d9, 0d1b8222 and 1a995c9f, 2026-10-08).
 
-        iex> TalesForge.Game.Structs.SingleAction.decode(%{"action_type" => "move", "target" => "market_square", "parameters" => nil})
-        %TalesForge.Game.Structs.SingleAction{action_type: :move, target: "market_square", parameters: %{}}
+        iex> TalesForge.Game.Actions.SingleAction.decode(%{"action_type" => "move", "target" => "market_square", "parameters" => nil})
+        %TalesForge.Game.Actions.SingleAction{action_type: :move, target: "market_square", parameters: %{}}
     """
     def decode(map) when is_map(map) do
       type =
@@ -285,7 +285,7 @@ defmodule TalesForge.Game.Structs do
     end
   end
 
-  defmodule GMStructuredResponse do
+  defmodule GMReply do
     @moduledoc """
     A decoded GM reply: the narrative. The GM writes prose only (decision
     0009); the reply sets no state. `raw` keeps the whole reply for reports.
@@ -311,7 +311,7 @@ defmodule TalesForge.Game.Structs do
     end
   end
 
-  defmodule HandlerResult do
+  defmodule ActionResult do
     @moduledoc """
     Which action handler took the action, with its skill, target, notes and hints for the state update.
     """

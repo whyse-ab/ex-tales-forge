@@ -11,7 +11,7 @@ defmodule TalesForge.Game.Notice.Detail do
   the details; the GM only narrates them.
   """
 
-  alias TalesForge.Game.Structs.MechanicalResolution
+  alias TalesForge.Game.Actions.MechanicalResolution
 
   @path Path.expand("../../../priv/rules/detail_levels.json", __DIR__)
   @external_resource @path
@@ -39,7 +39,7 @@ defmodule TalesForge.Game.Notice.Detail do
   A failure keeps the base level. With no roll: the effective skill one level
   lower (see `passive_level/1`), or `:low` when there is no skill.
 
-      iex> alias TalesForge.Game.Structs.MechanicalResolution, as: M
+      iex> alias TalesForge.Game.Actions.MechanicalResolution, as: M
       iex> TalesForge.Game.Notice.Detail.level(%M{skill: "insight", roll: 20, effective_skill: 15, outcome: "failure"})
       :low
       iex> TalesForge.Game.Notice.Detail.level(%M{skill: "insight", roll: 45, effective_skill: 40, outcome: "partial_success"})
@@ -228,15 +228,15 @@ defmodule TalesForge.Game.Notice do
 
   alias TalesForge.Characters.Cast
   alias TalesForge.Game.Notice.Detail
-  alias TalesForge.Game.Run
+  alias TalesForge.Game.Turn.State
 
   @doc "Writes `notice`."
-  @spec select(Run.t()) :: Run.t()
-  def select(%Run{} = turn) do
-    if Run.flag?(turn, :skill_detail_level), do: notice(turn), else: turn
+  @spec select(State.t()) :: State.t()
+  def select(%State{} = turn) do
+    if State.flag?(turn, :skill_detail_level), do: notice(turn), else: turn
   end
 
-  defp notice(%Run{outcome: %{board: board, mechanical: mechanical} = outcome} = turn) do
+  defp notice(%State{outcome: %{board: board, mechanical: mechanical} = outcome} = turn) do
     world = board.world
     level = level(mechanical, world)
     present = List.wrap(world["present_npcs"])

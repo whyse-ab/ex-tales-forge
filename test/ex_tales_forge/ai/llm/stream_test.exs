@@ -4,11 +4,11 @@ defmodule TalesForge.AI.LLM.StreamTest do
   alias TalesForge.AI.LLM
   alias TalesForge.AI.LLM.Stream, as: SSE
   alias TalesForge.AI.Prompt.Files
+  alias TalesForge.Game.Actions.ActionResult
+  alias TalesForge.Game.Actions.GMReply
+  alias TalesForge.Game.Actions.PlayerAction
+  alias TalesForge.Game.Actions.SingleAction
   alias TalesForge.Game.Sessions
-  alias TalesForge.Game.Structs.GMStructuredResponse
-  alias TalesForge.Game.Structs.HandlerResult
-  alias TalesForge.Game.Structs.PlayerAction
-  alias TalesForge.Game.Structs.SingleAction
   alias TalesForge.Schemas.AICall
 
   doctest TalesForge.AI.LLM.Stream
@@ -110,7 +110,7 @@ defmodule TalesForge.AI.LLM.StreamTest do
         overall_intent: "look around",
         action: %SingleAction{action_type: :observe}
       },
-      handler: %HandlerResult{handler: "observe"},
+      handler: %ActionResult{handler: "observe"},
       turn_number: 1,
       opts: Keyword.merge([session_id: session.id, on_text: &send(test_pid, {:stream, &1})], opts)
     })
@@ -133,7 +133,7 @@ defmodule TalesForge.AI.LLM.StreamTest do
     reply = Jason.OrderedObject.new([{"narrative", narrative}, {"context_summary", "n"}])
     script([sse(Jason.encode!(reply))])
 
-    assert {:ok, %GMStructuredResponse{narrative: ^narrative, raw: %{"context_summary" => "n"}}} =
+    assert {:ok, %GMReply{narrative: ^narrative, raw: %{"context_summary" => "n"}}} =
              gm_turn(session, variant: :full)
 
     assert_received {:request, request}
@@ -164,7 +164,7 @@ defmodule TalesForge.AI.LLM.StreamTest do
     good = Jason.encode!(%{"narrative" => "Second try."})
     script([sse(bad), sse(good)])
 
-    assert {:ok, %GMStructuredResponse{narrative: "Second try."}} = gm_turn(session)
+    assert {:ok, %GMReply{narrative: "Second try."}} = gm_turn(session)
 
     events = stream_events()
     {before, [:reset | after_reset]} = Enum.split_while(events, &(&1 != :reset))
@@ -184,7 +184,7 @@ defmodule TalesForge.AI.LLM.StreamTest do
   } do
     script([sse(Jason.encode!(%{"narrative" => "Rain."}))])
 
-    assert {:ok, %GMStructuredResponse{narrative: "Rain."}} = gm_turn(session, variant: :lean)
+    assert {:ok, %GMReply{narrative: "Rain."}} = gm_turn(session, variant: :lean)
 
     assert_received {:request, request}
     props = request["response_format"]["json_schema"]["schema"]["properties"]

@@ -342,15 +342,15 @@ defmodule TalesForge.Game.Checks.NarrationGuard.Step do
 
   alias TalesForge.Characters
   alias TalesForge.Game.Checks.NarrationGuard
-  alias TalesForge.Game.Run
   alias TalesForge.Game.Trade.Inventory
+  alias TalesForge.Game.Turn.State
 
   @doc """
   True when the guard applies to `turn`: it is a clarify turn or a turn with
   no booked trade.
   """
-  @spec guarded?(Run.t()) :: boolean()
-  def guarded?(%Run{} = turn) do
+  @spec guarded?(State.t()) :: boolean()
+  def guarded?(%State{} = turn) do
     NarrationGuard.applies?(turn.intent.clarify, record(turn))
   end
 
@@ -359,8 +359,8 @@ defmodule TalesForge.Game.Checks.NarrationGuard.Step do
   guarded turn the callback holds the text back, and the check runs on the
   finished narration.
   """
-  @spec narrate(Run.t(), ((term() -> term()) -> term())) :: Run.t()
-  def narrate(%Run{adapters: adapters, session: session} = turn, call) do
+  @spec narrate(State.t(), ((term() -> term()) -> term())) :: State.t()
+  def narrate(%State{adapters: adapters, session: session} = turn, call) do
     if guarded?(turn) do
       ref = make_ref()
       me = self()
@@ -380,15 +380,15 @@ defmodule TalesForge.Game.Checks.NarrationGuard.Step do
     end
   end
 
-  defp check(%Run{narration: {:ok, _}} = turn) do
+  defp check(%State{narration: {:ok, _}} = turn) do
     turn = guarded_check(turn)
     if turn.gm_streamed, do: release(turn)
     turn
   end
 
-  defp check(%Run{} = turn), do: turn
+  defp check(%State{} = turn), do: turn
 
-  defp guarded_check(%Run{narration: {:ok, gm_result}} = turn) do
+  defp guarded_check(%State{narration: {:ok, gm_result}} = turn) do
     facts = facts(turn)
 
     case NarrationGuard.check(gm_result.narrative, facts) do
@@ -407,13 +407,13 @@ defmodule TalesForge.Game.Checks.NarrationGuard.Step do
     end
   end
 
-  defp release(%Run{adapters: adapters, session: session, narration: {:ok, gm_result}}),
+  defp release(%State{adapters: adapters, session: session, narration: {:ok, gm_result}}),
     do: adapters.stream.(session.id, {:text, gm_result.narrative})
 
-  defp record(%Run{outcome: %{board: board}}), do: Map.get(board, :outcome)
-  defp record(%Run{}), do: nil
+  defp record(%State{outcome: %{board: board}}), do: Map.get(board, :outcome)
+  defp record(%State{}), do: nil
 
-  defp facts(%Run{} = turn) do
+  defp facts(%State{} = turn) do
     board = turn.outcome.board
     clarify = if is_map(turn.intent.clarify), do: turn.intent.clarify, else: %{}
     traders = Characters.traders(turn.session.id, List.wrap(board.world["present_npcs"]))
@@ -440,7 +440,7 @@ defmodule TalesForge.Game.Checks.NarrationGuard.Step do
 
   defp trader_name(speaker, _traders), do: speaker.name
 
-  defp put_event(%Run{outcome: %{board: board} = outcome} = turn, found) do
+  defp put_event(%State{outcome: %{board: board} = outcome} = turn, found) do
     world = board.world
 
     event = %{

@@ -8,15 +8,14 @@ defmodule TalesForge.AI.GMReasoningTest do
   alias Ecto.Adapters.SQL.Sandbox
   alias TalesForge.AI.GMReasoning
   alias TalesForge.AI.Prompt.Assemble
+  alias TalesForge.Game.Actions.GMReply
+  alias TalesForge.Game.Actions.PlayerAction
   alias TalesForge.Game.Context
   alias TalesForge.Game.Intent
-  alias TalesForge.Game.Processor
   alias TalesForge.Game.Schemas.GameSession
   alias TalesForge.Game.Schemas.SessionEvent
   alias TalesForge.Game.Schemas.Turn
   alias TalesForge.Game.Sessions
-  alias TalesForge.Game.Structs.GMStructuredResponse
-  alias TalesForge.Game.Structs.PlayerAction
   alias TalesForge.Repo
   alias TalesForge.World.Perception
 
@@ -44,7 +43,8 @@ defmodule TalesForge.AI.GMReasoningTest do
     {session, player_action} = session_with_action()
     stub_gm(@gm_reply)
 
-    assert {:ok, %{turn_count: 1}} = Processor.run(session.id, {"look around", player_action})
+    assert {:ok, %{turn_count: 1}} =
+             TalesForge.Game.Turn.run(session.id, {"look around", player_action})
 
     turn = Repo.get_by!(Turn, game_session_id: session.id, turn_number: 1)
     assert [event] = GMReasoning.list_for_session(session.id)
@@ -109,7 +109,7 @@ defmodule TalesForge.AI.GMReasoningTest do
 
           try do
             turn = %Turn{id: Ecto.UUID.generate(), turn_number: 1}
-            gm = GMStructuredResponse.decode(%{"narrative" => "n"})
+            gm = GMReply.decode(%{"narrative" => "n"})
 
             {:ok, changes} =
               Ecto.Multi.new()

@@ -27,7 +27,7 @@ defmodule TalesForge.Game.Trade.Inventory do
     @type t :: %__MODULE__{
             world_state: map(),
             location_id: String.t(),
-            action: TalesForge.Game.Structs.SingleAction.t(),
+            action: TalesForge.Game.Actions.SingleAction.t(),
             character: TalesForge.Characters.GameCharacter.t(),
             ground_items: [map()],
             traders: %{String.t() => TalesForge.Characters.GameCharacter.t()},
@@ -39,8 +39,8 @@ defmodule TalesForge.Game.Trade.Inventory do
   import TalesForge.Items.Goods, only: [find_item_index: 2, int_field: 3]
 
   alias TalesForge.Characters.GameCharacter
+  alias TalesForge.Game.Actions.SingleAction
   alias TalesForge.Game.Intent.QuotedOrder
-  alias TalesForge.Game.Structs.SingleAction
   alias TalesForge.Game.Trade.AskingPrice
   alias TalesForge.Game.Trade.Bundle
   alias TalesForge.Game.Trade.NamedPrice
@@ -684,7 +684,7 @@ defmodule TalesForge.Game.Trade.Inventory do
 
   @doc false
   # The one rule for the trader of the buy or sale `action`, for the buy
-  # step and for `TalesForge.Game.Board`: its `npc_id` or target when
+  # step and for `TalesForge.Game.Resolution`: its `npc_id` or target when
   # that is one of the present `traders`, else for a buy the present trader
   # with its item in stock. A buy target that is an item id names the item,
   # not the trader (session c1b90ed0, turn 2: Jev put "stew_bowl" in the

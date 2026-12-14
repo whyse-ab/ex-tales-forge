@@ -1,26 +1,26 @@
 defmodule TalesForge.Game.TurnTest do
   @moduledoc """
-  The turn pipe (`TalesForge.Game.Run`). The adapters are plain functions,
+  The turn pipe (`TalesForge.Game.Turn.State`). The adapters are plain functions,
   so the tests need no mocks.
   """
   use TalesForge.DataCase, async: false
 
   alias TalesForge.Game.Checks.PremiseCheck
 
-  alias TalesForge.Game.Structs.GMStructuredResponse
-  alias TalesForge.Game.Structs.MechanicalResolution
-  alias TalesForge.Game.Structs.PlayerAction
-  alias TalesForge.Game.Structs.SingleAction
+  alias TalesForge.Game.Actions.GMReply
+  alias TalesForge.Game.Actions.MechanicalResolution
+  alias TalesForge.Game.Actions.PlayerAction
+  alias TalesForge.Game.Actions.SingleAction
 
-  alias TalesForge.Game.Adapters
+  alias TalesForge.Game.Effects
   alias TalesForge.Game.Gm
   alias TalesForge.Game.Mechanics
   alias TalesForge.Game.Notice
   alias TalesForge.Game.Outcome
   alias TalesForge.Game.Prompt
   alias TalesForge.Game.Reactions
-  alias TalesForge.Game.Run
   alias TalesForge.Game.Sessions
+  alias TalesForge.Game.Turn.State
 
   @off %{
     turn_outcome_in_prompt: false,
@@ -44,7 +44,7 @@ defmodule TalesForge.Game.TurnTest do
     }
 
     flags = Map.merge(@off, Keyword.get(opts, :flags, %{}))
-    Run.new({session, 1}, {text, action}, Keyword.merge(opts, flags: flags, role: :playtest))
+    State.new({session, 1}, {text, action}, Keyword.merge(opts, flags: flags, role: :playtest))
   end
 
   test "new/5 reads the flags and the role one time", %{session: session} do
@@ -79,10 +79,10 @@ defmodule TalesForge.Game.TurnTest do
        %{session: session} do
     me = self()
 
-    adapters = %Adapters{
+    adapters = %Effects{
       gm: fn %TalesForge.AI.LLM.GmTurn{messages: messages} ->
         send(me, {:gm, Enum.map_join(messages, "\n", & &1.content)})
-        {:ok, %GMStructuredResponse{narrative: "Elara pats her cloak and finds no key."}}
+        {:ok, %GMReply{narrative: "Elara pats her cloak and finds no key."}}
       end,
       stream: fn _id, _chunk -> :ok end
     }
@@ -119,7 +119,7 @@ defmodule TalesForge.Game.TurnTest do
     me = self()
     reaction = %{"name" => "Brenna Holt", "emotion" => "wary"}
 
-    adapters = %Adapters{
+    adapters = %Effects{
       npc: fn _moment ->
         send(me, :npc)
         [reaction]
@@ -127,7 +127,7 @@ defmodule TalesForge.Game.TurnTest do
       gm: fn %TalesForge.AI.LLM.GmTurn{messages: messages, opts: opts} ->
         send(me, {:gm, List.last(messages).content})
         opts[:on_text].("Brenna ")
-        {:ok, %GMStructuredResponse{narrative: "Brenna looks up."}}
+        {:ok, %GMReply{narrative: "Brenna looks up."}}
       end,
       stream: fn _id, chunk -> send(me, {:chunk, chunk}) end
     }
@@ -146,11 +146,11 @@ defmodule TalesForge.Game.TurnTest do
     assert_received {:gm, per_turn}
     assert per_turn =~ "## NPC reactions (this moment)"
     assert_received {:chunk, {:text, "Brenna looks up."}}
-    assert {:ok, %GMStructuredResponse{}} = t.narration
+    assert {:ok, %GMReply{}} = t.narration
   end
 
   test "a failed GM call is data; persist passes the turn through", %{session: session} do
-    adapters = %Adapters{
+    adapters = %Effects{
       gm: fn %TalesForge.AI.LLM.GmTurn{} -> {:error, :timeout} end,
       store: fn _store -> flunk("the store must not run") end
     }
@@ -164,7 +164,7 @@ defmodule TalesForge.Game.TurnTest do
       |> Prompt.build()
       |> Gm.narrate()
       |> Outcome.persist()
-      |> Run.result()
+      |> State.result()
 
     assert result == {:error, :timeout}
   end
@@ -173,7 +173,7 @@ defmodule TalesForge.Game.TurnTest do
     @wary "Under the surface, Brenna Holt is wary."
 
     defp noticed(session, mechanical, flags) do
-      adapters = %Adapters{
+      adapters = %Effects{
         profiles: fn _id, ids ->
           for id <- ids, do: %{"id" => id, "name" => "Brenna Holt"}
         end

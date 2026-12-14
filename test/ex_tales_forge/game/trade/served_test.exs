@@ -5,7 +5,7 @@ defmodule TalesForge.Game.Trade.ServedTest do
   """
   use ExUnit.Case, async: true
 
-  alias TalesForge.Game.Structs.{PlayerAction, SingleAction}
+  alias TalesForge.Game.Actions.{PlayerAction, SingleAction}
   alias TalesForge.Game.Trade.Served
 
   @world %{"world_tick" => 37} |> Served.put("stew_bowl") |> Map.put("world_tick", 39)

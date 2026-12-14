@@ -8,8 +8,8 @@ defmodule TalesForge.Game.Trade.TradePriceTest do
 
   alias TalesForge.Characters.Memory.Relationships
   alias TalesForge.Characters.Roster
+  alias TalesForge.Game.Actions.SingleAction
   alias TalesForge.Game.Sessions
-  alias TalesForge.Game.Structs.SingleAction
 
   setup do
     {:ok, session} = Sessions.create_session(%{name: "Price", adventure_id: "tin_valley"})

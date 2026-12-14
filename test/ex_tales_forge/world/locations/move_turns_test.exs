@@ -1,6 +1,6 @@
 defmodule TalesForge.World.Locations.MoveTurnsTest do
   @moduledoc """
-  Moves through the real turn path (`TalesForge.Game.Processor.run/3`)
+  Moves through the real turn path (`TalesForge.Game.Turn.run/3`)
   with TURN_APPLY_OUTCOMES on: the intent is Jev's reading
   through `TalesForge.AI.Jev.Intent.decide/1` (band, clarify step and validation
   against the session's intent context), as in `TalesForge.Game.Sessions`.
@@ -15,13 +15,13 @@ defmodule TalesForge.World.Locations.MoveTurnsTest do
   alias TalesForge.AI.Jev.Intent
   alias TalesForge.AI.Jev.Read
   alias TalesForge.AI.Jev.Reading
+  alias TalesForge.Game.Actions.PlayerAction
   alias TalesForge.Game.Context
-  alias TalesForge.Game.Processor
+  alias TalesForge.Game.Turn
   alias TalesForge.Game.Processor.Scene, as: SceneProcessor
   alias TalesForge.Game.Schemas.GameSession
   alias TalesForge.Game.Schemas.SessionEvent
   alias TalesForge.Game.Sessions
-  alias TalesForge.Game.Structs.PlayerAction
   alias TalesForge.World.Locations.{Grid, Pack, Position, Positions}
   alias TalesForge.World.Schemas.Scene
 
@@ -146,7 +146,7 @@ defmodule TalesForge.World.Locations.MoveTurnsTest do
         latency_ms: 1
       })
 
-    assert {:ok, _payload} = Processor.run(id, {text, PlayerAction.encode(action)})
+    assert {:ok, _payload} = Turn.run(id, {text, PlayerAction.encode(action)})
     band
   end
 

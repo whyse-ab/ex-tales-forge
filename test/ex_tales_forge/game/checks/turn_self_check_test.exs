@@ -12,16 +12,16 @@ defmodule TalesForge.Game.Checks.TurnSelfCheckTest do
 
   alias TalesForge.AI.Jev, as: AIJev
   alias TalesForge.AI.Jev.Reading
-  alias TalesForge.Game.Adapters
+  alias TalesForge.Game.Actions.GMReply
+  alias TalesForge.Game.Actions.PlayerAction
+  alias TalesForge.Game.Actions.SingleAction
   alias TalesForge.Game.Checks.SelfCheck
   alias TalesForge.Game.Checks.SelfCheck.Step, as: TurnSelfCheck
   alias TalesForge.Game.Checks.StateFacts
-  alias TalesForge.Game.Processor
-  alias TalesForge.Game.Run
+  alias TalesForge.Game.Effects
+  alias TalesForge.Game.Turn
   alias TalesForge.Game.Sessions
-  alias TalesForge.Game.Structs.GMStructuredResponse
-  alias TalesForge.Game.Structs.PlayerAction
-  alias TalesForge.Game.Structs.SingleAction
+  alias TalesForge.Game.Turn.State
   alias TalesForge.Ops.Eval
 
   @h_qa13 "What did I order earlier and what does my pack contain?"
@@ -314,7 +314,7 @@ defmodule TalesForge.Game.Checks.TurnSelfCheckTest do
   defp target(%PlayerAction{action: %SingleAction{target: target}}), do: target
 
   defp turn(text, action),
-    do: %Run{raw_action: text, intent: action, flags: on()}
+    do: %State{raw_action: text, intent: action, flags: on()}
 
   defp action(type, params \\ %{}, target \\ nil),
     do: %{"action_type" => type, "target" => target, "parameters" => params}
@@ -324,19 +324,19 @@ defmodule TalesForge.Game.Checks.TurnSelfCheckTest do
   defp play(session, text, action, flags) do
     me = self()
 
-    adapters = %Adapters{
+    adapters = %Effects{
       npc: fn _moment -> [] end,
       stream: fn _id, _chunk -> :ok end,
       gm: fn %TalesForge.AI.LLM.GmTurn{messages: messages} ->
         send(me, {:gm_prompt, List.last(messages).content})
-        {:ok, %GMStructuredResponse{narrative: "You look."}}
+        {:ok, %GMReply{narrative: "You look."}}
       end
     }
 
     read = %{"overall_intent" => text, "action" => action}
 
     assert {:ok, _payload} =
-             Processor.run(session.id, {text, read},
+             Turn.run(session.id, {text, read},
                adapters: adapters,
                flags: flags,
                role: :playtest

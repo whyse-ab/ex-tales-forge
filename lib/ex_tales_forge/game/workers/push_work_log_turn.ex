@@ -2,7 +2,7 @@ defmodule TalesForge.Workers.PushWorkLogTurn do
   @moduledoc """
   Sends one work-log turn event to Workflow (`TalesForge.Ops.WorkflowClient`).
 
-  `TalesForge.Game.Processor` queues this job in the turn transaction,
+  `TalesForge.Game.Turn` queues this job in the turn transaction,
   only for a turn that a founder played. The turn makes no HTTP call. A
   failed send fails the job, and Oban tries again (up to 20 attempts).
   Workflow stores the same event only one time, so a retry is safe.

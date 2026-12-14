@@ -7,7 +7,7 @@ defmodule TalesForge.Game.Intentions do
     * `feel/2`, in the NPC stage (`TalesForge.Game.Reactions`): the NPCs'
       gut reactions go on their characters in the turn's cast
       (`runtime["reaction"]`), and so to their `characters` rows.
-    * `apply_all/2`, in the turn transaction (`TalesForge.Game.Store`):
+    * `apply_all/2`, in the turn transaction (`TalesForge.Game.Records.Persist`):
       how the NPCs warm to a speaker and how long their concerns waited
       (`TalesForge.Characters.intentions/1`), on their character rows. It
       returns the initiative payloads, which the store broadcasts after the

@@ -49,11 +49,11 @@ type TalesForge.Game.Schemas.GameSession
 type TalesForge.Game.Schemas.Turn
 type TalesForge.Game.Schemas.TurnRecord
 type TalesForge.Game.Schemas.SessionEvent
-type TalesForge.Game.Structs.SingleAction
-type TalesForge.Game.Structs.PlayerAction
-type TalesForge.Game.Structs.IntentExtraction
-type TalesForge.Game.Structs.HandlerResult
-type TalesForge.Game.Structs.GMStructuredResponse
+type TalesForge.Game.Actions.SingleAction
+type TalesForge.Game.Actions.PlayerAction
+type TalesForge.Game.Actions.IntentExtraction
+type TalesForge.Game.Actions.ActionResult
+type TalesForge.Game.Actions.GMReply
 type TalesForge.Game.Intent.Clarify.Input
 type TalesForge.Game.Intent.Calibration
 type TalesForge.Game.Checks.SelfCheck

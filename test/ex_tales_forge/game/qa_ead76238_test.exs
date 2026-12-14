@@ -7,13 +7,13 @@ defmodule TalesForge.Game.QaEad76238Test do
   """
   use TalesForge.DataCase, async: false
 
+  alias TalesForge.Game.Actions.PlayerAction
+  alias TalesForge.Game.Actions.SingleAction
   alias TalesForge.Game.Checks.PremiseCheck
   alias TalesForge.Game.Checks.ProseCheck
   alias TalesForge.Game.Mechanics
-  alias TalesForge.Game.Run
   alias TalesForge.Game.Sessions
-  alias TalesForge.Game.Structs.PlayerAction
-  alias TalesForge.Game.Structs.SingleAction
+  alias TalesForge.Game.Turn.State
 
   @fixture "test/fixtures/qa/gentry_ead76238.json" |> File.read!() |> Jason.decode!()
 
@@ -69,7 +69,7 @@ defmodule TalesForge.Game.QaEad76238Test do
     }
 
     {session, n}
-    |> Run.new({t["player_action"], pa}, flags: @flags, role: :playtest)
+    |> State.new({t["player_action"], pa}, flags: @flags, role: :playtest)
     |> Mechanics.apply()
   end
 
