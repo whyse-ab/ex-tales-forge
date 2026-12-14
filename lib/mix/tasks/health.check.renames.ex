@@ -52,7 +52,13 @@ defmodule Mix.Tasks.Health.Check.Renames do
     {"TalesForge.Game.DialogueMemory", "TalesForge.Characters.Memory.Dialogue"},
     {"TalesForge.Game.Goods", "TalesForge.Items.Goods"},
     {"TalesForge.Game.ItemWords", "TalesForge.Items.Goods.Words"},
-    {"TalesForge.GameDebug", "TalesForge.Ops.Admin.Debug"}
+    {"TalesForge.GameDebug", "TalesForge.Ops.Admin.Debug"},
+    {"TalesForge.AdminAuth", "TalesForge.Accounts.AdminAuth"},
+    {"TalesForge.AdminPaths", "TalesForge.Accounts.AdminPaths"},
+    {"TalesForge.BearerToken", "TalesForge.Accounts.BearerToken"},
+    {"TalesForge.PlayerAuth", "TalesForge.Accounts.PlayerAuth"},
+    {"TalesForge.Players", "TalesForge.Accounts.Players"},
+    {"TalesForge.ReviewerAuth", "TalesForge.Accounts.ReviewerAuth"}
   ]
 
   @doc "The base's function names, with modules renamed as in the list."
