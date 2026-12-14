@@ -6,17 +6,15 @@ defmodule TalesForge.World.Prices do
   (and the persons present) that the player's words mention:
 
   - if the action pays ("I pay for the room", "I slide two coppers over",
-    "Five copper it is"), the server charges the listed price from the
-    character's coins: `Purchase: Bowl of stew, 5 copper, paid`; the amount
-    handed over can pick the item when it isn't named;
+    "Five copper it is"), the listed price is paid from the character's
+    purse: `Purchase: Bowl of stew, 5 copper, paid`; the amount
+    handed over can pick the item when it isn't named. The caller books
+    the paid copper on the fact ledger as a spend (#921);
   - if the character can't afford it: `... not paid (has 3 copper)`;
   - otherwise it is a price the GM must quote: `Price: Private room, one night, 3 silver`.
 
-  A purchase the inventory handler already made from an NPC's stock (coins went
-  down this turn) is reported as is and nothing is charged twice.
-
   The lines go to the GM in the per-turn section (`prompt_section/1`) only.
-  Pure functions: the caller puts the returned world into the turn's board.
+  Pure functions: the purse is read from the world, never changed here.
   """
 
   alias TalesForge.World.Coins
@@ -31,14 +29,12 @@ defmodule TalesForge.World.Prices do
 
   defmodule Turn do
     @moduledoc """
-    The turn a price is read from: the session state before the rules step
-    (`world_before`), the player's text and the played action.
+    The turn a price is read from: the player's text and the played action.
     """
-    defstruct [:world_before, :raw_action, :player_action]
+    defstruct [:raw_action, :player_action]
 
     @typedoc "The turn a price is read from."
     @type t :: %__MODULE__{
-            world_before: map(),
             raw_action: String.t(),
             player_action: struct() | nil
           }
@@ -46,59 +42,50 @@ defmodule TalesForge.World.Prices do
 
   @doc """
   Resolves this turn's prices. `world` is the session state after the rules
-  step; `turn` has the state before it. Returns `{world, lines}`.
+  step. Returns `{lines, paid}`: the price lines, and the copper paid.
   """
-  @spec resolve([TalesForge.World.agent()], map(), Turn.t()) :: {map(), [String.t()]}
-  def resolve(agents, world, %Turn{player_action: player_action} = turn) do
-    spent = coins(turn.world_before) - coins(world)
-
-    if spent > 0 and bought?(player_action) do
-      item = Map.get(primary(player_action).parameters || %{}, "item_id") || "item"
-      {world, ["Purchase: #{item}, #{money(spent)}, paid (server, from the seller's stock)"]}
-    else
-      quoted(price_facts(agents), world, turn)
-    end
-  end
+  @spec resolve([TalesForge.World.agent()], map(), Turn.t()) ::
+          {[String.t()], non_neg_integer()}
+  def resolve(agents, world, %Turn{} = turn), do: quoted(price_facts(agents), world, turn)
 
   # The prices named this turn: paid when the player pays, else quoted.
   defp quoted(facts, world, %Turn{raw_action: raw_action} = turn) do
     pay? = payment?(raw_action, turn.player_action)
 
-    # When paying, the things paid for are the ones named outside questions
-    # ("I'll pay for the room. Is the stew good?" buys the room only).
-    named_in = if pay?, do: Enum.join(statements(raw_action), " "), else: raw_action
-    named = mentioned(facts, named_in)
+    named = named(facts, raw_action, pay?)
 
-    if(pay?, do: by_amount(named, facts, amount(raw_action)), else: named)
-    |> Enum.take(@max_items)
-    |> Enum.reduce({world, []}, fn fact, {w, lines} ->
-      {w, line} = resolve_one(w, fact, pay?)
-      {w, lines ++ [line]}
-    end)
+    {lines, {_have, paid}} =
+      named
+      |> Enum.take(@max_items)
+      |> Enum.map_reduce({coins(world), 0}, fn fact, {have, paid} ->
+        {line, copper} = resolve_one(have, fact, pay?)
+        {line, {have - copper, paid + copper}}
+      end)
+
+    {lines, paid}
   end
 
-  defp resolve_one(world, fact, true) do
-    have = coins(world)
+  # When paying, the things paid for are the ones named outside questions
+  # ("I'll pay for the room. Is the stew good?" buys the room only).
+  defp named(facts, raw_action, true) do
+    named_in = Enum.join(statements(raw_action), " ")
+    by_amount(mentioned(facts, named_in), facts, amount(raw_action))
+  end
+
+  defp named(facts, raw_action, false), do: mentioned(facts, raw_action)
+
+  defp resolve_one(have, fact, true) do
     price = fact["copper"]
 
     if have >= price do
-      world =
-        update_in(world, ["character"], fn c ->
-          Map.put(
-            c || %{},
-            "coins",
-            Coins.deduct_coins(Map.get(c || %{}, "coins", %{}), price)
-          )
-        end)
-
-      {world, "Purchase: #{fact["item"]}, #{money(price)}, paid (server)"}
+      {"Purchase: #{fact["item"]}, #{money(price)}, paid (server)", price}
     else
-      {world, "Purchase: #{fact["item"]}, #{money(price)}, not paid (has #{money(have)})"}
+      {"Purchase: #{fact["item"]}, #{money(price)}, not paid (has #{money(have)})", 0}
     end
   end
 
-  defp resolve_one(world, fact, false),
-    do: {world, "Price: #{fact["item"]}, #{money(fact["copper"])}"}
+  defp resolve_one(_have, fact, false),
+    do: {"Price: #{fact["item"]}, #{money(fact["copper"])}", 0}
 
   @doc false
   @spec price_facts([TalesForge.World.agent()]) :: [map()]

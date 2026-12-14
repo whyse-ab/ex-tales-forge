@@ -1,7 +1,7 @@
 defmodule TalesForge.Characters.Roster do
   @moduledoc """
   The session's pack NPCs in play: who is present, their memories and
-  relationship, their goods as traders, and how the GM prompt, the notice
+  relationship, and how the GM prompt, the notice
   and the combat rules see them. Seeding is `TalesForge.Characters.Seeding`;
   the world-sim tick and speaking up about a concern are
   `TalesForge.Characters.Initiative`.
@@ -137,44 +137,6 @@ defmodule TalesForge.Characters.Roster do
   end
 
   @doc """
-  The NPCs `npc_ids` of the session as traders (refactor plan step 10d):
-  GameCharacters whose inventory is their stock, every item with a
-  `price_copper`, and whose coins are their purse. A definition's `"buys"`,
-  `"lends"` and `"serves"` say how the trader trades
-  (the old trade code). An id that is not an NPC of the session is
-  left out. The trader's `runtime["catalogue"]` is what its pack lists for
-  sale (`definition_stock/1`): an item listed there and missing from the
-  inventory is sold out. Only the old trade code in `game/trade/` reads it;
-  #921 deletes both. The live game reads stock from the fact ledger (#920).
-  """
-  @spec traders(Ecto.UUID.t(), [String.t()]) :: %{String.t() => GameCharacter.t()}
-  def traders(session_id, npc_ids) when is_list(npc_ids) do
-    Enum.reduce(npc_ids, %{}, fn npc_id, acc ->
-      case People.get(session_id, npc_id) do
-        %Person{} = inst -> Map.put(acc, npc_id, trader(inst))
-        nil -> acc
-      end
-    end)
-  end
-
-  defp trader(%Person{npc_id: npc_id, personality: definition} = inst) do
-    %GameCharacter{
-      id: inst.row.id,
-      slug: npc_id,
-      name: definition["name"] || npc_id,
-      coins: Map.get(inst.runtime_state, "coins") || %{},
-      inventory:
-        inst.runtime_state
-        |> Map.get("stock", definition_stock(inst))
-        |> TalesForge.Items.Goods.normalize_stock(),
-      runtime:
-        definition
-        |> Map.take(["buys", "lends", "serves"])
-        |> Map.put("catalogue", definition_stock(inst))
-    }
-  end
-
-  @doc """
   The NPC `inst` as a member of the session's cast
   (`TalesForge.Characters.Cast`, `TalesForge.Characters.Store.cast/1`): `row` (its
   character row as a `GameCharacter`) with the name, role and portrait of
@@ -296,11 +258,5 @@ defmodule TalesForge.Characters.Roster do
     stock
     |> List.wrap()
     |> Enum.map(&Map.take(&1, ["id", "name", "price_copper", "quantity"]))
-  end
-
-  defp definition_stock(%Person{} = inst) do
-    inst.personality
-    |> Map.get("stock", [])
-    |> TalesForge.Items.Goods.normalize_stock()
   end
 end

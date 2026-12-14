@@ -97,44 +97,13 @@ end
 
 defmodule TalesForge.Characters.Attrs do
   @moduledoc """
-  Column values of a `characters` row from game data: an inventory, a
+  Column values of a `characters` row from game data: a
   number map, concerns. A leaf of pure helpers, shared by
   `TalesForge.Characters.Store` and the NPC store (`TalesForge.Characters.Person`,
   `TalesForge.Characters.Seed`).
   """
 
   alias TalesForge.Characters.Psyche
-
-  @doc """
-  The `inventory` column of `items`. Old sheets can hold items without an
-  id, or a quantity as a string; an item without a name is left out.
-
-      iex> TalesForge.Characters.Attrs.inventory([%{"name" => "Rope Coil", "quantity" => "2"}, %{"id" => "x"}])
-      [%{"id" => "rope_coil", "name" => "Rope Coil", "quantity" => 2, "price_copper" => nil,
-         "copper_value" => nil, "equipped" => nil}]
-  """
-  @spec inventory(term()) :: [map()]
-  def inventory(items) do
-    items
-    |> List.wrap()
-    |> Enum.flat_map(fn
-      %{"name" => name} = item when is_binary(name) and name != "" -> [inventory_item(item, name)]
-      _ -> []
-    end)
-  end
-
-  defp inventory_item(item, name) do
-    %{
-      "id" => item["id"] || name |> String.downcase() |> String.replace(~r/[^a-z0-9]+/, "_"),
-      "name" => name,
-      "quantity" => int(item["quantity"], 1),
-      "price_copper" => typed(item["price_copper"], &is_integer/1),
-      "copper_value" => typed(item["copper_value"], &is_integer/1),
-      "equipped" => typed(item["equipped"], &is_boolean/1)
-    }
-  end
-
-  defp typed(value, type?), do: if(type?.(value), do: value)
 
   @doc "The concerns of `list` that have a text, at most the lever's maximum, each with a `since_tick`."
   @spec concerns(term(), integer()) :: [map()]

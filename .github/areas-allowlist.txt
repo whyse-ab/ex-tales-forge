@@ -115,9 +115,6 @@ lib/ex_tales_forge_web/player_gate.ex -> TalesForge.Accounts.PlayerAuth
 lib/ex_tales_forge_web/plugs/require_player.ex -> TalesForge.Accounts.PlayerAuth
 lib/ex_tales_forge_web/plugs/require_team_member.ex -> TalesForge.Accounts.AdminAuth
 
-# Goods.Words is not public (only Items.Goods is, issue 920). #921 deletes
-# the trade code and this line.
-lib/ex_tales_forge/game/trade/inventory.ex -> TalesForge.Items.Goods.Words
 
 # Web has no public module yet.
 # These lines stay until Web has a public module.
@@ -177,7 +174,6 @@ lib/ex_tales_forge/game/sessions.ex -> TalesForge.World.Adventures
 lib/ex_tales_forge/game/sessions.ex -> TalesForge.World.Crossroads
 lib/ex_tales_forge/game/sessions.ex -> TalesForge.World.Features
 lib/ex_tales_forge/game/sessions.ex -> TalesForge.World.Pack
-lib/ex_tales_forge/game/trade/inventory.ex -> TalesForge.World.Crossroads
 lib/ex_tales_forge_web/components/creation_prologue.ex -> TalesForge.World.Adventures.Prologue
 lib/ex_tales_forge_web/components/home_components.ex -> TalesForge.World.Adventures
 lib/ex_tales_forge_web/live/admin/canon_review_live/show.ex -> TalesForge.World.Canon

@@ -45,7 +45,12 @@ defmodule TalesForge.Characters.StoreTest do
       assert elara.ocean.openness == 7
       assert elara.maslow_level == "esteem"
       assert [%{text: "Make a name for herself on the road", status: "open"}] = elara.concerns
-      assert Enum.map(elara.inventory, & &1.id) == ["travel_cloak", "hunting_knife"]
+
+      assert Enum.map(elara.definition["inventory"], & &1["id"]) == [
+               "travel_cloak",
+               "hunting_knife"
+             ]
+
       assert elara.origin["adventure_id"] == "tin_valley"
       assert elara.definition["maslow"] == "esteem"
 
@@ -62,10 +67,10 @@ defmodule TalesForge.Characters.StoreTest do
       innkeep = Store.get_by_slug(session.id, "innkeep")
 
       assert [
-               %{id: "ale_mug", price_copper: 2},
-               %{id: "stew_bowl", price_copper: 5},
-               %{id: "bread_cheese", price_copper: 2}
-             ] = innkeep.inventory
+               %{"id" => "ale_mug", "price_copper" => 2},
+               %{"id" => "stew_bowl", "price_copper" => 5},
+               %{"id" => "bread_cheese", "price_copper" => 2}
+             ] = innkeep.definition["stock"]
 
       # Derived defaults: skills on the PC scale, authored OCEAN kept, stats within ±1 of 10.
       assert innkeep.skills == %{"persuasion" => 40, "insight" => 40, "etiquette" => 20}

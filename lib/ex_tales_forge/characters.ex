@@ -131,11 +131,7 @@ defmodule TalesForge.Characters do
   @spec person(TalesForge.Characters.Schemas.GameCharacter.t()) :: person()
   def person(row), do: Person.from_row(row)
 
-  # -- Roster and traders ----------------------------------------------------
-
-  @doc "The NPCs `npc_ids` as traders, by id (only the old `game/trade/` code, which #921 deletes)."
-  @spec traders(Ecto.UUID.t(), [String.t()]) :: %{String.t() => GameCharacter.t()}
-  defdelegate traders(session_id, npc_ids), to: Roster
+  # -- Roster ----------------------------------------------------------------
 
   @doc "The ids of the NPCs at `location_id`."
   @spec sync_present(Ecto.UUID.t(), String.t()) :: [String.t()]

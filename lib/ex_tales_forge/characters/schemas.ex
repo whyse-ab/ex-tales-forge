@@ -99,7 +99,6 @@ defmodule TalesForge.Characters.Schemas.GameCharacter do
 
   alias TalesForge.Characters.Psyche
   alias TalesForge.Characters.Schemas.{Concern, Ocean, Stats}
-  alias TalesForge.Schemas.GameCharacter.InventoryItem
 
   @primary_key {:id, :binary_id, autogenerate: true}
   @foreign_key_type :binary_id
@@ -128,8 +127,6 @@ defmodule TalesForge.Characters.Schemas.GameCharacter do
     field :maslow_level, :string
     field :maslow_since_tick, :integer
     embeds_many :concerns, Concern, on_replace: :delete
-    embeds_many :inventory, InventoryItem, on_replace: :delete
-    field :coins, :map, default: %{}
 
     field :wounds, :integer, default: 0
     field :wound_max, :integer, default: 3
@@ -162,7 +159,7 @@ defmodule TalesForge.Characters.Schemas.GameCharacter do
   def controllers, do: @controllers
 
   @fields ~w(game_session_id slug controller controller_ref owner_player_id origin definition
-             name race role location_id skills maslow_level maslow_since_tick coins wounds
+             name race role location_id skills maslow_level maslow_since_tick wounds
              wound_max vitality learning_points learning_failures class creation reflecting
              improved_since_rest mood runtime lifetime)a
 
@@ -172,7 +169,6 @@ defmodule TalesForge.Characters.Schemas.GameCharacter do
     |> cast_embed(:stats)
     |> cast_embed(:ocean)
     |> cast_embed(:concerns)
-    |> cast_embed(:inventory)
     |> validate_required([:game_session_id, :slug, :controller, :name, :maslow_level])
     |> validate_inclusion(:controller, @controllers)
     |> validate_inclusion(:maslow_level, Psyche.maslow_levels())

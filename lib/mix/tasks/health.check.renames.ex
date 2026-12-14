@@ -55,6 +55,7 @@ defmodule Mix.Tasks.Health.Check.Renames do
     {"TalesForge.Game.DialogueMemory", "TalesForge.Characters.Memory.Dialogue"},
     {"TalesForge.Game.Goods", "TalesForge.Items.Goods"},
     {"TalesForge.Game.ItemWords", "TalesForge.Items.Goods.Words"},
+    {"TalesForge.Items.Goods.Words", "TalesForge.Items.Words"},
     {"TalesForge.GameDebug", "TalesForge.Ops.Admin.Debug"},
     {"TalesForge.AdminAuth", "TalesForge.Accounts.AdminAuth"},
     {"TalesForge.AdminPaths", "TalesForge.Accounts.AdminPaths"},

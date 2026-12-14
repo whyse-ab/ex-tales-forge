@@ -1,13 +1,13 @@
-defmodule TalesForge.Items.Goods.Words do
+defmodule TalesForge.Items.Words do
   @moduledoc """
   Goods as words and raw maps name them. The item of a list that words
   name: by its id, its readable id ("ale_mug": "ale mug") or its name,
   either way round. Stock and carried items in one shape, a sale, and an
   amount of copper in words. Pure.
 
-      iex> TalesForge.Items.Goods.Words.resolve_item_id("my mug of ale", [%{"id" => "ale_mug", "name" => "Mug of Ale"}])
+      iex> TalesForge.Items.Words.resolve_item_id("my mug of ale", [%{"id" => "ale_mug", "name" => "Mug of Ale"}])
       "ale_mug"
-      iex> TalesForge.Items.Goods.Words.resolve_item_id("boots", [%{"id" => "ale_mug", "name" => "Mug of Ale"}])
+      iex> TalesForge.Items.Words.resolve_item_id("boots", [%{"id" => "ale_mug", "name" => "Mug of Ale"}])
       nil
   """
 
@@ -43,7 +43,7 @@ defmodule TalesForge.Items.Goods.Words do
   The stock entries of `raw` in one shape: id, name, price in copper and
   quantity. A sold-out entry (quantity 0) is no stock.
 
-      iex> TalesForge.Items.Goods.Words.normalize_stock([%{"id" => "nail", "copper_value" => 1}, %{"id" => "ale", "quantity" => 0}])
+      iex> TalesForge.Items.Words.normalize_stock([%{"id" => "nail", "copper_value" => 1}, %{"id" => "ale", "quantity" => 0}])
       [%{"id" => "nail", "name" => "Nail", "price_copper" => 1, "quantity" => 1}]
   """
   @spec normalize_stock(term()) :: [map()]
@@ -68,7 +68,7 @@ defmodule TalesForge.Items.Goods.Words do
   The carried items of `raw` in one shape: id, name, value in copper and
   quantity (at least 1).
 
-      iex> TalesForge.Items.Goods.Words.normalize_items([%{"id" => "rope"}])
+      iex> TalesForge.Items.Words.normalize_items([%{"id" => "rope"}])
       [%{"id" => "rope", "name" => "Rope", "copper_value" => 0, "quantity" => 1}]
   """
   @spec normalize_items(term()) :: [map()]
@@ -95,11 +95,11 @@ defmodule TalesForge.Items.Goods.Words do
   ale to Brenna" was a sale with no item.
 
       iex> inventory = [%{"id" => "ale_mug", "name" => "Mug of Ale", "copper_value" => 2}]
-      iex> TalesForge.Items.Goods.Words.sale(nil, "I sell my mug of ale to Brenna", inventory)
+      iex> TalesForge.Items.Words.sale(nil, "I sell my mug of ale to Brenna", inventory)
       %{"item_id" => "ale_mug"}
-      iex> TalesForge.Items.Goods.Words.sale("ale_mug", "I sell it", inventory)
+      iex> TalesForge.Items.Words.sale("ale_mug", "I sell it", inventory)
       %{"item_id" => "ale_mug"}
-      iex> TalesForge.Items.Goods.Words.sale(nil, "I sell my boots", inventory)
+      iex> TalesForge.Items.Words.sale(nil, "I sell my boots", inventory)
       %{}
   """
   @spec sale(String.t() | nil, String.t() | nil, [map()] | nil) :: map()
@@ -115,7 +115,7 @@ defmodule TalesForge.Items.Goods.Words do
   @doc """
   The first amount in copper that `text` names ("5c", "5 copper"), else 0.
 
-      iex> TalesForge.Items.Goods.Words.parse_copper_hint("I pay 5 copper")
+      iex> TalesForge.Items.Words.parse_copper_hint("I pay 5 copper")
       5
   """
   @spec parse_copper_hint(String.t()) :: non_neg_integer()

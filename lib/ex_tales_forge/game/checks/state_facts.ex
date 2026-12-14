@@ -15,7 +15,7 @@ defmodule TalesForge.Game.Checks.StateFacts do
   """
 
   alias TalesForge.Game.Checks.StateFacts.{Pack, Who}
-  alias TalesForge.Items.Goods
+  alias TalesForge.Items.Words
 
   defstruct coins: %{}, inventory: [], who: nil
 
@@ -26,7 +26,7 @@ defmodule TalesForge.Game.Checks.StateFacts do
   def build(character) do
     %__MODULE__{
       coins: Map.get(character, "coins") || %{},
-      inventory: Goods.normalize_items(Map.get(character, "inventory") || []),
+      inventory: Words.normalize_items(Map.get(character, "inventory") || []),
       who: Who.line(character)
     }
   end

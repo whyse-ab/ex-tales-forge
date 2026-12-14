@@ -22,7 +22,6 @@ defmodule TalesForge.Characters.GameCharacter do
 
   alias TalesForge.Characters
   alias TalesForge.Characters.Class
-  alias TalesForge.Schemas
   @stat_keys ~w(STR DEX CON INT WIS CHA)
 
   # Row columns taken as they are, and map columns that may be nil.
@@ -31,7 +30,8 @@ defmodule TalesForge.Characters.GameCharacter do
 
   # Sheet keys a sheet may lack: `to_sheet/1` gives them only when not nil.
   @optional ~w(class creation reflecting improved_since_rest)
-  @maps ~w(skills coins learning_points learning_failures)a
+  @maps ~w(skills learning_points learning_failures)a
+  @goods ~w(inventory coins)
 
   defstruct id: nil,
             slug: nil,
@@ -119,8 +119,7 @@ defmodule TalesForge.Characters.GameCharacter do
     %{
       stats: stats(row.stats),
       ocean: embed_map(row.ocean),
-      concerns: Enum.map(row.concerns || [], &embed_map/1),
-      inventory: Enum.map(row.inventory || [], &item/1)
+      concerns: Enum.map(row.concerns || [], &embed_map/1)
     }
   end
 
@@ -229,10 +228,18 @@ defmodule TalesForge.Characters.GameCharacter do
   @spec sheet_runtime(t(), map()) :: map()
   def sheet_runtime(%__MODULE__{} = gc, sheet) when is_map(sheet) do
     built = to_sheet(%{gc | extra: %{}, missing: []})
+    # The row has no inventory or coins (#921): they stay on the sheet only
+    # when the sheet has them (`missing`), never as a stored copy (`extra`).
 
     %{
       "extra" =>
-        for({k, v} <- sheet, not Map.has_key?(built, k) or built[k] !== v, into: %{}, do: {k, v}),
+        for(
+          {k, v} <- sheet,
+          k not in @goods,
+          not Map.has_key?(built, k) or built[k] !== v,
+          into: %{},
+          do: {k, v}
+        ),
       "missing" => Enum.reject(sheet_keys(), &Map.has_key?(sheet, &1))
     }
   end
@@ -247,13 +254,6 @@ defmodule TalesForge.Characters.GameCharacter do
 
   defp stats(%Characters.Schemas.Stats{} = s) do
     @stat_keys |> Enum.zip([s.str, s.dex, s.con, s.int, s.wis, s.cha]) |> Map.new()
-  end
-
-  # An item as the sheet has it: no nil price, copper value or equipped flag.
-  defp item(%Schemas.GameCharacter.InventoryItem{} = i) do
-    i
-    |> embed_map()
-    |> Map.reject(fn {k, v} -> k in ~w(price_copper copper_value equipped) and is_nil(v) end)
   end
 
   defp embed_map(nil), do: %{}

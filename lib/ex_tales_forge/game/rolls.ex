@@ -256,7 +256,6 @@ defmodule TalesForge.Game.Rolls do
   alias TalesForge.Game.Rules.TurnRules
   alias TalesForge.Game.Turn.State
   alias TalesForge.World, as: WorldAgents
-  alias TalesForge.World.Coins
 
   @doc "Writes `outcome`."
   @spec apply(State.t()) :: State.t()
@@ -538,28 +537,21 @@ defmodule TalesForge.Game.Rolls do
       else: []
   end
 
-  # A price paid is a spend on the fact ledger (#920); the sheet reads the purse back.
-  defp pay(before, world, session_id) do
-    case Coins.coin_total_copper(get_in(before, ["character", "coins"]) || %{}) -
-           Coins.coin_total_copper(get_in(world, ["character", "coins"]) || %{}) do
-      paid when paid > 0 ->
-        _paid =
-          Ledger.run(session_id, {:spend, Ledger.Cast.player(session_id), paid, nil, "a price"})
+  # A world price paid is booked straight on the fact ledger as a spend
+  # (#921); the sheet reads the purse back.
+  defp pay(world, 0, _session_id), do: world
 
-        Ledger.Cast.put_goods(world, session_id)
-
-      _none ->
-        world
-    end
+  defp pay(world, paid, session_id) do
+    _paid = Ledger.run(session_id, {:spend, Ledger.Cast.player(session_id), paid, nil, "a price"})
+    Ledger.Cast.put_goods(world, session_id)
   end
 
   defp prices(_turn, [], board), do: {[], board}
 
   defp prices(turn, agents, board) do
     Steps.time(:prices, fn ->
-      {world, lines} =
+      {lines, paid} =
         WorldAgents.prices(agents, board.world, %{
-          world_before: turn.session.world_state,
           raw_action: turn.raw_action,
           player_action: turn.intent
         })
@@ -567,7 +559,7 @@ defmodule TalesForge.Game.Rolls do
       if lines != [],
         do: Logger.info("world prices session=#{turn.session.id} lines=#{inspect(lines)}")
 
-      {lines, %{board | world: pay(board.world, world, turn.session.id)}}
+      {lines, %{board | world: pay(board.world, paid, turn.session.id)}}
     end)
   end
 end
