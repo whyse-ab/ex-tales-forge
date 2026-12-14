@@ -95,6 +95,9 @@ config :ex_tales_forge, :jev_breaker, false
 # Session versus canon: tests stub the Jev labeller (TalesForge.World.Canon.Classifier).
 config :ex_tales_forge, :canon_classifier, TalesForge.World.Canon.ClassifierStub
 
+# Spike #915: tests stub Jev and the LLM of the ledger talk (TalesForge.Game.Ledger.Talk).
+config :ex_tales_forge, :ledger_talk, TalesForge.Game.Ledger.TalkStub
+
 # The Workflow client (TalesForge.Ops.WorkflowClient.Http) calls Req.Test stubs.
 
 config :ex_tales_forge, :workflow_client_req_options,

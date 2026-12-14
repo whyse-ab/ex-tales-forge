@@ -478,6 +478,35 @@ defmodule TalesForge.AI.LLM do
     end
   end
 
+  @prose_max_tokens 300
+
+  @doc """
+  One call for plain prose (spike #915, decision 0025): the reply is text, not
+  JSON, so the call asks for no structured output. Tier 2 model, purpose
+  `prose`, temperature `TIER2_TEMPERATURE`. With no model configured (mock)
+  it replies a fixed line and writes no row.
+  """
+  @spec complete_prose(String.t(), String.t(), call_opts()) :: result(String.t())
+  def complete_prose(system, user, opts \\ []) do
+    model = tier2_model()
+
+    if mock?(model) do
+      {:ok, "The moment passes."}
+    else
+      dispatch(%Request{
+        model: model,
+        messages: simple_messages(system, user),
+        temperature: Config.tier2_temperature(),
+        opts: [
+          tier: :prose,
+          max_tokens: @prose_max_tokens,
+          session_id: opts[:session_id],
+          response_format: %{type: "text"}
+        ]
+      })
+    end
+  end
+
   @doc """
   GM turn. `messages` come from `TalesForge.AI.Prompt.Assemble.gm_messages/3`. The reply is decoded
   into a `GMReply`.
@@ -704,7 +733,11 @@ defmodule TalesForge.AI.LLM do
         call_openai_compatible(req, xai_endpoint(), xai_call_opts(opts))
 
       String.starts_with?(model, "gpt-") or provider == "openai" ->
-        call_openai_compatible(req, openai_endpoint(), max_tokens: Keyword.get(opts, :max_tokens))
+        call_openai_compatible(
+          req,
+          openai_endpoint(),
+          Keyword.take(opts, [:max_tokens, :response_format])
+        )
 
       String.starts_with?(model, "ollama/") ->
         call_ollama(model, req.messages, req.temperature)

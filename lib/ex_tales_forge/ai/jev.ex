@@ -9,13 +9,15 @@ defmodule TalesForge.AI.Jev do
 
   Each function delegates to the Jev runtime modules of today
   (`TalesForge.AI.Jev.Intent` and its submodules, `TalesForge.AI.Jev.Intent.Read`,
-  `TalesForge.AI.Jev.SelfCheck` and `TalesForge.AI.Jev.Window`). This
-  module has no logic of its own. `post/3` is the only door to the supplier
+  `TalesForge.AI.Jev.SelfCheck`, `TalesForge.AI.Jev.Window` and
+  `TalesForge.AI.Jev.Pick`). This module has no logic of its own. `prose/3`
+  is the door for a plain prose call to the LLM client. `post/3` is the only door to the supplier
   client `Jev.HTTP`.
   """
 
-  alias TalesForge.AI.Jev.{Failure, Gate, Intent, Path, SelfCheck, Window}
+  alias TalesForge.AI.Jev.{Failure, Gate, Intent, Path, Pick, SelfCheck, Window}
   alias TalesForge.AI.Jev.Intent.Read
+  alias TalesForge.AI.LLM
 
   @typedoc "One candidate of the intent read (`TalesForge.AI.Jev.Intent.Read`)."
   @type candidate :: Read.candidate()
@@ -42,6 +44,20 @@ defmodule TalesForge.AI.Jev do
           [Jev.HTTP.option()]
         ) :: {:ok, Jev.reply()} | {:error, Jev.Error.t() | JSONCodec.Error.t() | Exception.t()}
   defdelegate post(state, questions, opts \\ []), to: Jev.HTTP
+
+  @doc """
+  Picks the option that a text asks for, or `:none`
+  (`TalesForge.AI.Jev.Pick.pick/3`).
+  """
+  @spec pick(String.t(), [String.t()], keyword()) :: {:ok, String.t()} | :none
+  defdelegate pick(text, options, opts), to: Pick
+
+  @doc """
+  One LLM call for plain prose (`TalesForge.AI.LLM.complete_prose/3`). The
+  door for prose from other areas: the call-type rule keeps prose on the LLM.
+  """
+  @spec prose(String.t(), String.t(), keyword()) :: {:ok, String.t()} | {:error, term()}
+  defdelegate prose(system, user, opts), to: LLM, as: :complete_prose
 
   # --- gate, failure and boot log ---------------------------------------------
 

@@ -4,6 +4,7 @@ defmodule TalesForge.Game.LedgerTest do
 
   alias TalesForge.Game.Instance
   alias TalesForge.Game.Ledger
+  alias TalesForge.Game.Ledger.Facts
   alias TalesForge.Game.Schemas.SessionEvent
   alias TalesForge.Game.Sessions
 
@@ -140,6 +141,39 @@ defmodule TalesForge.Game.LedgerTest do
 
     cmd(id, "/buy stew from brenna")
     refute Enum.any?(Instance.ledger(id, {:allowed, "gavin"}), &(&1.verb == "/buy"))
+  end
+
+  test "/offer stew from Brenna is an offer fact at her price; nothing moves", %{id: id} do
+    assert {{:ok, "Brenna offers the stew for 5 copper."}, [row]} =
+             Instance.ledger(id, {:resolve, "brenna", "/offer stew"})
+
+    assert row.payload == %{
+             "fact" => "offer",
+             "seller" => "brenna",
+             "item" => "stew",
+             "copper" => 5
+           }
+
+    assert Ledger.inventory(rows(id), "brenna") == ["stew"]
+    assert Ledger.purse(rows(id), "gavin") == 10
+  end
+
+  test "/offer is refused for an item the seller does not have or does not sell", %{id: id} do
+    assert {:refused, _} = Instance.ledger(id, {:command, "brenna", "/offer rope"})
+    assert {:refused, _} = Instance.ledger(id, {:command, "gavin", "/offer axe"})
+    cmd(id, "/pick up axe")
+    assert {:refused, _} = Instance.ledger(id, {:command, "gavin", "/offer axe"})
+
+    assert Enum.map(refusals(id), & &1["reason"]) ==
+             ["Brenna has no rope", "Gavin has no axe", "Gavin does not sell axe"]
+  end
+
+  test "Brenna's allowed moves offer only her stock with a price", %{id: id} do
+    assert %{targets: ["stew"]} =
+             Enum.find(Instance.ledger(id, {:allowed, "brenna"}), &(&1.verb == "/offer"))
+
+    assert Facts.wares(rows(id), "brenna") == [%{item: "stew", copper: 5}]
+    assert "/offer rope" in Facts.commands(rows(id), "brenna")
   end
 
   test "facts survive a restart of Game.Instance", %{id: id} do
