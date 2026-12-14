@@ -31,6 +31,8 @@ files lib/ex_tales_forge/world.ex
 files lib/ex_tales_forge/world/
 public TalesForge.World
 public TalesForge.World.Perception
+# The coin helpers (`coin_total_copper`, `add_coins`, `deduct_coins`, `normalize_coins`) and `money` (issue 922).
+public TalesForge.World.Prices
 type TalesForge.World.Locations.Position
 type TalesForge.World.Locations.Grid
 type TalesForge.World.Locations.Seen

@@ -4,6 +4,7 @@ defmodule TalesForge.Game.LedgerTest do
 
   alias TalesForge.Game.Instance
   alias TalesForge.Game.Ledger
+  alias TalesForge.Game.Ledger.Allowed
   alias TalesForge.Game.Ledger.Facts
   alias TalesForge.Game.Schemas.SessionEvent
   alias TalesForge.Game.Sessions
@@ -60,6 +61,7 @@ defmodule TalesForge.Game.LedgerTest do
     Repo.update_all(query, set: [actor: "changed"])
   end
 
+  defp stack(id), do: %{id: id, name: id, quantity: 1}
   defp rows(id), do: Instance.ledger(id, :ledger)
   defp cmd(id, input), do: Instance.ledger(id, {:command, "gavin", input})
   defp refusals(id), do: for(%{kind: "ledger.refusal"} = row <- rows(id), do: row.payload)
@@ -70,7 +72,7 @@ defmodule TalesForge.Game.LedgerTest do
 
   test "/pick up axe moves the axe to Gavin's derived inventory", %{id: id} do
     assert {:ok, _} = cmd(id, "/pick up axe")
-    assert Ledger.inventory(rows(id), "gavin") == ["axe"]
+    assert Ledger.inventory(rows(id), "gavin") == [stack("axe")]
     assert {:ok, "you see: - small pouch"} = cmd(id, "/look")
   end
 
@@ -80,9 +82,18 @@ defmodule TalesForge.Game.LedgerTest do
     new = Enum.drop(rows(id), before)
 
     assert Enum.map(new, &{&1.kind, &1.payload["fact"]}) ==
-             [{"ledger.fact", "at"}, {"ledger.fact", "purse"}, {"ledger.fact", "purse"}]
+             [
+               {"ledger.fact", "at"},
+               {"ledger.fact", "at"},
+               {"ledger.fact", "purse"},
+               {"ledger.fact", "purse"}
+             ]
 
-    assert hd(new).payload == %{"fact" => "at", "thing" => "stew", "place" => "gone"}
+    assert Enum.map(Enum.take(new, 2), & &1.payload) == [
+             %{"fact" => "at", "thing" => "stew", "place" => "brenna", "quantity" => 0},
+             %{"fact" => "at", "thing" => "stew", "place" => "gone", "quantity" => 1}
+           ]
+
     assert Ledger.inventory(rows(id), "brenna") == []
     assert Ledger.inventory(rows(id), "gavin") == []
     assert Ledger.purse(rows(id), "gavin") == 5
@@ -107,7 +118,7 @@ defmodule TalesForge.Game.LedgerTest do
 
     assert {:refused, _} = cmd(id, "/buy stew from brenna")
     assert [%{"reason" => "you have too little coin"}] = refusals(id)
-    assert Ledger.inventory(rows(id), "brenna") == ["stew"]
+    assert Ledger.inventory(rows(id), "brenna") == [stack("stew")]
     assert Ledger.purse(rows(id), "gavin") == 2
     assert Ledger.purse(rows(id), "brenna") == 20
     assert Ledger.tick(rows(id)) == 0
@@ -150,11 +161,13 @@ defmodule TalesForge.Game.LedgerTest do
     assert row.payload == %{
              "fact" => "offer",
              "seller" => "brenna",
+             "to" => "gavin",
              "item" => "stew",
+             "quantity" => 1,
              "copper" => 5
            }
 
-    assert Ledger.inventory(rows(id), "brenna") == ["stew"]
+    assert Ledger.inventory(rows(id), "brenna") == [stack("stew")]
     assert Ledger.purse(rows(id), "gavin") == 10
   end
 
@@ -173,7 +186,7 @@ defmodule TalesForge.Game.LedgerTest do
              Enum.find(Instance.ledger(id, {:allowed, "brenna"}), &(&1.verb == "/offer"))
 
     assert Facts.wares(rows(id), "brenna") == [%{item: "stew", copper: 5}]
-    assert "/offer rope" in Facts.commands(rows(id), "brenna")
+    assert "/offer rope" in Allowed.commands(rows(id), "brenna")
   end
 
   test "facts survive a restart of Game.Instance", %{id: id} do
@@ -187,7 +200,7 @@ defmodule TalesForge.Game.LedgerTest do
     assert await_stopped(id)
 
     assert {Ledger.inventory(rows(id), "gavin"), Ledger.purse(rows(id), "gavin")} == before
-    assert before == {["axe"], 5}
+    assert before == {[stack("axe")], 5}
     assert Instance.whereis(id) != pid
     assert rows(id) == Ledger.load(id)
   end

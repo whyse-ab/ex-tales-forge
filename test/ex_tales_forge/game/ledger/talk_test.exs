@@ -66,12 +66,13 @@ defmodule TalesForge.Game.Ledger.TalkTest do
     assert {:ok, _} = said.outcome
 
     assert Enum.map(said.facts, & &1.payload) == [
-             %{"fact" => "at", "thing" => "stew", "place" => "gone"},
+             %{"fact" => "at", "thing" => "stew", "place" => "brenna", "quantity" => 0},
+             %{"fact" => "at", "thing" => "stew", "place" => "gone", "quantity" => 1},
              %{"fact" => "purse", "who" => "gavin", "copper" => 5},
              %{"fact" => "purse", "who" => "brenna", "copper" => 25}
            ]
 
-    assert said.facts == Enum.take(rows(id), -3)
+    assert said.facts == Enum.take(rows(id), -4)
     assert said.narration.facts == said.facts
     assert said.narration.perceives == %{items: ["axe"], people: ["Brenna"]}
     assert_received {:llm_speak, _narrator, user}
@@ -86,7 +87,7 @@ defmodule TalesForge.Game.Ledger.TalkTest do
 
     refute_received {:jev_read, _, _}
     assert said.command == "/pick up axe"
-    assert Ledger.inventory(rows(id), "gavin") == ["axe"]
+    assert Ledger.inventory(rows(id), "gavin") == [%{id: "axe", name: "axe", quantity: 1}]
   end
 
   test "text that Jev reads as no command is speech: the engine gets nothing", %{id: id} do
@@ -120,7 +121,7 @@ defmodule TalesForge.Game.Ledger.TalkTest do
     assert [%{"fact" => "offer", "seller" => "brenna", "item" => "stew", "copper" => 5}] =
              Enum.map(said.facts, & &1.payload)
 
-    assert Ledger.inventory(rows(id), "brenna") == ["stew"]
+    assert Ledger.inventory(rows(id), "brenna") == [%{id: "stew", name: "stew", quantity: 1}]
     assert purses(id) == {10, 20}
   end
 

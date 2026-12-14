@@ -342,8 +342,8 @@ defmodule TalesForge.Game.Checks.NarrationGuard.Step do
 
   alias TalesForge.Characters
   alias TalesForge.Game.Checks.NarrationGuard
-  alias TalesForge.Game.Trade.Inventory
   alias TalesForge.Game.Turn.State
+  alias TalesForge.World.Prices
 
   @doc """
   True when the guard applies to `turn`: it is a clarify turn or a turn with
@@ -422,7 +422,7 @@ defmodule TalesForge.Game.Checks.NarrationGuard.Step do
     %{
       clarify: turn.intent.clarify,
       record: Map.get(board, :outcome),
-      balance: Inventory.coin_total_copper(get_in(board.world, ["character", "coins"]) || %{}),
+      balance: Prices.coin_total_copper(get_in(board.world, ["character", "coins"]) || %{}),
       stock:
         if(speaker,
           do: speaker.inventory,

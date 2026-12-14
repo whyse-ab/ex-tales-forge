@@ -44,7 +44,6 @@ lib/ex_tales_forge/characters/creation.ex -> TalesForge.Game.Rules.Mechanics
 lib/ex_tales_forge/characters/creation/options.ex -> TalesForge.Game.Rules.Mechanics
 lib/ex_tales_forge/characters/creation/sheet.ex -> TalesForge.Game.Rules.Mechanics
 lib/ex_tales_forge/characters/creation/skills.ex -> TalesForge.Game.Rules.Mechanics
-lib/ex_tales_forge/characters/defaults.ex -> TalesForge.Game.Trade.Inventory
 lib/ex_tales_forge/characters/memory.ex -> TalesForge.Game.Rules.Progression
 lib/ex_tales_forge/characters/memory/dialogue.ex -> TalesForge.Game.Rules.TurnRules
 lib/ex_tales_forge/characters/reactions.ex -> TalesForge.Game.Intention
@@ -56,7 +55,6 @@ lib/ex_tales_forge/characters/npc_intentions.ex -> TalesForge.Game.Intention
 lib/ex_tales_forge/characters/npc_intentions.ex -> TalesForge.Game.Sessions.PubSub
 lib/ex_tales_forge/world/locations/destination.ex -> TalesForge.Game.Rules.Movement
 lib/ex_tales_forge/world/locations/exits.ex -> TalesForge.Game.Rules.Movement
-lib/ex_tales_forge/world/prices.ex -> TalesForge.Game.Trade.Inventory
 
 # The creation page and its components call Characters internals (the creation door).
 # These lines stay until the creation page calls TalesForge.Characters.

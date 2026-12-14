@@ -17,6 +17,7 @@ defmodule TalesForge.Game.Trade.TradeRetest470Test do
   alias TalesForge.Characters
   alias TalesForge.Game.Sessions
   alias TalesForge.Game.Trade.Inventory
+  alias TalesForge.World.Prices
   alias TalesForge.Repo
   # {player text, Jev action, Jev target id, GM narrative (shortened)}, and
   # T4, the accept of T3's quote (PR B, docs/design-trade-offers.md), which
@@ -183,7 +184,7 @@ defmodule TalesForge.Game.Trade.TradeRetest470Test do
           &Map.update(&2, &1.id, &1.quantity || 1, fn q -> q + (&1.quantity || 1) end)
         )
 
-      {slug, {Inventory.coin_total_copper(c.coins || %{}), items}}
+      {slug, {Prices.coin_total_copper(c.coins || %{}), items}}
     end)
   end
 

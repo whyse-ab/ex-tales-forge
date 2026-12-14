@@ -5,7 +5,7 @@ defmodule TalesForge.Game.Rules.RollLineTest do
   alias TalesForge.Game.Rules.RollLine
 
   doctest RollLine
-  doctest TalesForge.Game.Trade.Inventory, only: [normalize_coins: 1]
+  doctest TalesForge.World.Prices, only: [normalize_coins: 1]
   doctest TalesForge.AI.Jev.Intent.Read, only: [text_skill: 2]
 
   test "a combat turn shows the exchange with its band and the improvement" do

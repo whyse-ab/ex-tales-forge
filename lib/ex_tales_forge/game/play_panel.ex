@@ -8,7 +8,7 @@ defmodule TalesForge.Game.PlayPanel do
   """
 
   alias TalesForge.Characters.Cast
-  alias TalesForge.Game.Trade.Inventory
+  alias TalesForge.World.Prices
 
   @doc """
   The people of the Present panel, from the world and the session's cast
@@ -65,7 +65,7 @@ defmodule TalesForge.Game.PlayPanel do
 
   @doc "The coins as gold, silver and copper. See TalesForgeWeb.PlayComponents.format_coins/1."
   def format_coins(coins) when is_map(coins) do
-    normal = Inventory.normalize_coins(coins)
+    normal = Prices.normalize_coins(coins)
 
     "#{Map.get(normal, "gold", 0)}g #{Map.get(normal, "silver", 0)}s #{Map.get(normal, "copper", 0)}c"
   end

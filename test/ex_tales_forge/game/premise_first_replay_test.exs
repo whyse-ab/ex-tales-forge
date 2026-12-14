@@ -20,7 +20,7 @@ defmodule TalesForge.Game.PremiseFirstReplayTest do
   alias TalesForge.Game.Schemas.GameSession
   alias TalesForge.Game.Schemas.SessionEvent
   alias TalesForge.Game.Sessions
-  alias TalesForge.Game.Trade.Inventory
+  alias TalesForge.World.Prices
   alias TalesForge.Repo
   alias TalesForge.Schemas.AICall
 
@@ -90,7 +90,7 @@ defmodule TalesForge.Game.PremiseFirstReplayTest do
   defp books(session_id) do
     character = Sessions.get_session!(session_id).world_state["character"]
 
-    {Inventory.coin_total_copper(character["coins"]),
+    {Prices.coin_total_copper(character["coins"]),
      character["inventory"] |> Enum.map(&{&1["id"], &1["quantity"]}) |> Enum.sort()}
   end
 

@@ -477,7 +477,7 @@ defmodule TalesForge.CharacterCreationTest do
       assert c["wound_max"] == Mechanics.wound_max(%{"stats" => c["stats"]})
 
       assert c["coins"] ==
-               TalesForge.Game.Trade.Inventory.normalize_coins(
+               TalesForge.World.Prices.normalize_coins(
                  Defaults.rules(@adventure)["standings"]["commoner"]["coins"]
                )
 

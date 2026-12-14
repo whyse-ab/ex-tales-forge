@@ -37,6 +37,7 @@ defmodule TalesForge.Game.Trade.Inventory do
   end
 
   import TalesForge.Items.Goods, only: [find_item_index: 2, int_field: 3]
+  import TalesForge.World.Prices, only: [add_coins: 2, coin_total_copper: 1, deduct_coins: 2]
 
   alias TalesForge.Characters.GameCharacter
   alias TalesForge.Game.Actions.SingleAction
@@ -54,9 +55,6 @@ defmodule TalesForge.Game.Trade.Inventory do
   @verbs %{drop: "Drop", pickup: "Pickup"}
 
   @inventory_actions ~w(pickup drop buy sell trade spend)a
-
-  @copper_per_silver 10
-  @copper_per_gold 500
 
   def inventory_actions, do: @inventory_actions
 
@@ -399,9 +397,6 @@ defmodule TalesForge.Game.Trade.Inventory do
   defdelegate item_quantity(items, item_id), to: Goods
   defdelegate add_item(items, item), to: Goods
   defdelegate remove_item(items, item_id, quantity \\ 1), to: Goods
-  defdelegate coin_total_copper(coins), to: Goods
-  defdelegate deduct_coins(coins, amount_copper), to: Goods
-  defdelegate add_coins(coins, amount_copper), to: Goods
 
   # A sold-out entry (quantity 0) is no stock: it was read as 1, so a
   # trader sold an item it did not have (trade offers, PR B).
@@ -436,26 +431,6 @@ defmodule TalesForge.Game.Trade.Inventory do
   def normalize_items(_), do: []
 
   defp entry_id(entry), do: entry |> Map.get("id", "") |> to_string() |> String.trim()
-
-  @doc """
-  The same coins converted up: 10 copper is 1 silver and 500 copper is 1 gold.
-  The total stays the same; gold, silver and copper are always present.
-
-      iex> TalesForge.Game.Trade.Inventory.normalize_coins(%{"gold" => 0, "silver" => 20, "copper" => 300})
-      %{"gold" => 1, "silver" => 0, "copper" => 0}
-      iex> TalesForge.Game.Trade.Inventory.normalize_coins(%{"silver" => 100, "copper" => 505})
-      %{"gold" => 3, "silver" => 0, "copper" => 5}
-  """
-  @spec normalize_coins(map() | nil) :: %{String.t() => non_neg_integer()}
-  def normalize_coins(coins) do
-    total = max(0, coin_total_copper(coins || %{}))
-
-    %{
-      "gold" => div(total, @copper_per_gold),
-      "silver" => div(rem(total, @copper_per_gold), @copper_per_silver),
-      "copper" => rem(total, @copper_per_silver)
-    }
-  end
 
   defdelegate resolve_item_id(hint, items), to: Words
 

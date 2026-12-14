@@ -19,7 +19,7 @@ defmodule TalesForge.World.Prices do
   Pure functions: the caller puts the returned world into the turn's board.
   """
 
-  alias TalesForge.Game.Trade.Inventory
+  alias TalesForge.World.Coins
 
   @max_items 3
   # Only explicit payment: "I'll take the room" or "I'll have the stew" accept
@@ -87,7 +87,7 @@ defmodule TalesForge.World.Prices do
           Map.put(
             c || %{},
             "coins",
-            Inventory.deduct_coins(Map.get(c || %{}, "coins", %{}), price)
+            Coins.deduct_coins(Map.get(c || %{}, "coins", %{}), price)
           )
         end)
 
@@ -216,7 +216,31 @@ defmodule TalesForge.World.Prices do
   defp action_type(player_action), do: Map.get(primary(player_action), :action_type)
 
   defp coins(world),
-    do: Inventory.coin_total_copper(get_in(world || %{}, ["character", "coins"]) || %{})
+    do: Coins.coin_total_copper(get_in(world || %{}, ["character", "coins"]) || %{})
+
+  @doc "The copper in `coins` (`TalesForge.World.Coins.coin_total_copper/1`)."
+  @spec coin_total_copper(map() | term()) :: integer()
+  def coin_total_copper(coins), do: Coins.coin_total_copper(coins)
+
+  @doc "`coins` with `amount_copper` taken away (`TalesForge.World.Coins.deduct_coins/2`)."
+  @spec deduct_coins(map(), non_neg_integer()) :: map()
+  def deduct_coins(coins, amount_copper), do: Coins.deduct_coins(coins, amount_copper)
+
+  @doc "`coins` with `amount_copper` added (`TalesForge.World.Coins.add_coins/2`)."
+  @spec add_coins(map(), integer()) :: map()
+  def add_coins(coins, amount_copper), do: Coins.add_coins(coins, amount_copper)
+
+  @doc """
+  The same coins converted up to gold, silver and copper
+  (`TalesForge.World.Coins.normalize_coins/1`).
+
+      iex> TalesForge.World.Prices.normalize_coins(%{"gold" => 0, "silver" => 20, "copper" => 300})
+      %{"gold" => 1, "silver" => 0, "copper" => 0}
+      iex> TalesForge.World.Prices.normalize_coins(%{"silver" => 100, "copper" => 505})
+      %{"gold" => 3, "silver" => 0, "copper" => 5}
+  """
+  @spec normalize_coins(map() | nil) :: %{String.t() => non_neg_integer()}
+  def normalize_coins(coins), do: Coins.normalize_coins(coins)
 
   @doc """
   Copper as the coins a person would say.
@@ -230,16 +254,11 @@ defmodule TalesForge.World.Prices do
   """
   @spec money(non_neg_integer()) :: String.t()
   def money(copper) when is_integer(copper) do
-    gold = div(copper, 500)
-    silver = div(rem(copper, 500), 10)
-    cp = rem(copper, 10)
+    coins = Coins.normalize_coins(%{"copper" => copper})
 
-    [{gold, "gold"}, {silver, "silver"}, {cp, "copper"}]
-    |> Enum.reject(fn {n, _} -> n == 0 end)
-    |> Enum.map_join(" ", fn {n, unit} -> "#{n} #{unit}" end)
-    |> case do
-      "" -> "0 copper"
-      s -> s
-    end
+    said =
+      for unit <- ~w(gold silver copper), coins[unit] > 0, do: "#{coins[unit]} #{unit}"
+
+    if said == [], do: "0 copper", else: Enum.join(said, " ")
   end
 end

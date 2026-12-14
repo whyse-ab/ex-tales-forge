@@ -116,7 +116,7 @@ defmodule TalesForge.Game.SellOwnWordsTest do
   defp sheet(session), do: Sessions.get_session!(session.id).world_state["character"]
 
   defp coins(session),
-    do: TalesForge.Game.Trade.Inventory.coin_total_copper(sheet(session)["coins"])
+    do: TalesForge.World.Prices.coin_total_copper(sheet(session)["coins"])
 
   defp ale(session) do
     Enum.find_value(sheet(session)["inventory"], 0, &(&1["id"] == "ale_mug" && &1["quantity"]))
