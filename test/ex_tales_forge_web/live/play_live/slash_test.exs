@@ -1,0 +1,148 @@
+defmodule TalesForgeWeb.PlayLive.SlashTest do
+  # Spike #916: slash command autocomplete in the play input, on the fact ledger of #914.
+  use TalesForgeWeb.ConnCase, async: false
+
+  import Phoenix.LiveViewTest
+
+  alias TalesForge.Characters
+  alias TalesForge.Game.Instance
+  alias TalesForge.Game.Ledger
+  alias TalesForge.Game.Sessions
+
+  setup %{conn: conn} do
+    {:ok, session} =
+      Sessions.create_session(%{name: "Slash Tin Valley", adventure_id: "tin_valley"})
+
+    {me, _marked, _list} = Characters.bookmarks(session.id)
+    assert is_binary(me)
+
+    Instance.ledger(session.id, {:seed, world(me)})
+    on_exit(fn -> stop(session.id) end)
+
+    {:ok, view, _html} = live(log_in_admin(conn), ~p"/play/#{session.id}")
+    %{view: view, id: session.id, me: me}
+  end
+
+  # The player and Brenna at the inn. Brenna has stew in stock and a price for
+  # bread, but no bread. The rope lies in the cellar, not here.
+  defp world(me) do
+    [
+      %{"fact" => "thing", "id" => me, "name" => "Me", "kind" => "person"},
+      %{"fact" => "thing", "id" => "brenna", "name" => "Brenna", "kind" => "person"},
+      %{"fact" => "thing", "id" => "axe", "name" => "axe", "kind" => "item"},
+      %{"fact" => "thing", "id" => "pouch", "name" => "small pouch", "kind" => "item"},
+      %{"fact" => "thing", "id" => "stew", "name" => "stew", "kind" => "item"},
+      %{"fact" => "thing", "id" => "bread", "name" => "bread", "kind" => "item"},
+      %{"fact" => "thing", "id" => "rope", "name" => "rope", "kind" => "item"},
+      %{"fact" => "at", "thing" => me, "place" => "inn"},
+      %{"fact" => "at", "thing" => "brenna", "place" => "inn"},
+      %{"fact" => "at", "thing" => "axe", "place" => "ground", "in" => "inn"},
+      %{"fact" => "at", "thing" => "pouch", "place" => "ground", "in" => "inn"},
+      %{"fact" => "at", "thing" => "stew", "place" => "brenna"},
+      %{"fact" => "at", "thing" => "bread", "place" => "gone"},
+      %{"fact" => "at", "thing" => "rope", "place" => "ground", "in" => "cellar"},
+      %{"fact" => "purse", "who" => me, "copper" => 10},
+      %{"fact" => "purse", "who" => "brenna", "copper" => 20},
+      %{"fact" => "price", "seller" => "brenna", "item" => "stew", "copper" => 5},
+      %{"fact" => "price", "seller" => "brenna", "item" => "bread", "copper" => 2},
+      %{"fact" => "served", "seller" => "brenna", "item" => "stew"}
+    ]
+  end
+
+  defp stop(id) do
+    case Instance.whereis(id) do
+      nil -> :ok
+      pid -> GenServer.stop(pid)
+    end
+  end
+
+  defp type(view, text), do: view |> form("#action-form", %{message: text}) |> render_change()
+
+  defp chips(view) do
+    view
+    |> render()
+    |> LazyHTML.from_fragment()
+    |> LazyHTML.query("#slash-suggestions button")
+    |> Enum.map(&(&1 |> LazyHTML.text() |> String.trim()))
+  end
+
+  test "typing / shows the verbs allowed now, and nothing else", %{view: view} do
+    type(view, "/")
+    assert chips(view) == ["/look", "/pick up", "/buy"]
+  end
+
+  test "after a verb, the chips are its valid targets", %{view: view} do
+    type(view, "/pick up ")
+    assert chips(view) == ["axe", "small pouch"]
+
+    type(view, "/buy ")
+    assert chips(view) == ["stew from brenna"]
+  end
+
+  test "the axe is a target only while it lies here", %{view: view, id: id, me: me} do
+    view |> form("#action-form", %{message: "/pick up axe"}) |> render_submit()
+    assert Ledger.inventory(Instance.ledger(id, :ledger), me) == ["axe"]
+
+    type(view, "/pick up ")
+    assert chips(view) == ["small pouch"]
+  end
+
+  test "the chips narrow as the player types more letters", %{view: view} do
+    type(view, "/p")
+    assert chips(view) == ["/pick up"]
+
+    type(view, "/pick up s")
+    assert chips(view) == ["small pouch"]
+
+    type(view, "/pick up x")
+    refute has_element?(view, "#slash-suggestions")
+  end
+
+  test "the arrow keys move the active chip and Enter or Tab fills the input", %{view: view} do
+    type(view, "/")
+    assert has_element?(view, ~s(#slash-suggestions [aria-selected="true"]), "/look")
+
+    render_hook(view, "slash_key", %{"key" => "ArrowDown"})
+    assert has_element?(view, ~s(#slash-suggestions [aria-selected="true"]), "/pick up")
+
+    render_hook(view, "slash_key", %{"key" => "Enter"})
+    assert_push_event(view, "slash_fill", %{text: "/pick up "})
+    assert chips(view) == ["axe", "small pouch"]
+
+    render_hook(view, "slash_key", %{"key" => "ArrowUp"})
+    render_hook(view, "slash_key", %{"key" => "Tab"})
+    assert_push_event(view, "slash_fill", %{text: "/pick up small pouch"})
+  end
+
+  test "a tap on a chip fills the input", %{view: view} do
+    type(view, "/b")
+    view |> element("#slash-suggestions button", "/buy") |> render_click()
+    assert_push_event(view, "slash_fill", %{text: "/buy "})
+
+    view |> element("#slash-suggestions button", "stew from brenna") |> render_click()
+    assert_push_event(view, "slash_fill", %{text: "/buy stew from brenna"})
+    refute has_element?(view, "#slash-suggestions")
+  end
+
+  test "a submitted slash command reaches the engine and records the facts",
+       %{view: view, id: id, me: me} do
+    view |> form("#action-form", %{message: "/buy stew from brenna"}) |> render_submit()
+
+    assert has_element?(view, "[id$='-engine']", "You buy the stew from Brenna for 5 copper.")
+    assert_push_event(view, "slash_fill", %{text: ""})
+
+    rows = Instance.ledger(id, :ledger)
+    assert Ledger.purse(rows, me) == 5
+    assert Ledger.purse(rows, "brenna") == 25
+    assert Ledger.tick(rows) == 1
+  end
+
+  test "input without a leading / shows no chips and plays a normal turn", %{view: view} do
+    type(view, "I look around the inn.")
+    refute has_element?(view, "#slash-suggestions")
+
+    html = view |> form("#action-form", %{message: "I look around the inn."}) |> render_submit()
+    assert html =~ "I look around the inn."
+    refute has_element?(view, "[id$='-engine']")
+  end
+end

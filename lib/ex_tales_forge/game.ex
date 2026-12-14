@@ -40,6 +40,7 @@ defmodule TalesForge.Game do
 
   alias TalesForge.Game.Actions.IntentExtraction
   alias TalesForge.Game.Checks.SelfCheck
+  alias TalesForge.Game.Instance
   alias TalesForge.Game.Intent
   alias TalesForge.Game.Intent.Bands
   alias TalesForge.Game.Intent.Calibration
@@ -171,4 +172,22 @@ defmodule TalesForge.Game do
   @doc "The label of the self-check asks (`TalesForge.Game.Checks.SelfCheck.label/1`)."
   @spec self_check_label([SelfCheck.ask()]) :: String.t()
   defdelegate self_check_label(asks), to: SelfCheck, as: :label
+
+  # Slash commands (spike #916, decision 0025)
+
+  @doc """
+  Spike #916: the slash commands that `actor` can use now in the session,
+  each with its valid targets (`TalesForge.Game.Ledger.Facts.allowed/2`).
+  """
+  @spec slash_commands(Ecto.UUID.t(), String.t()) :: [%{verb: String.t(), targets: [String.t()]}]
+  def slash_commands(session_id, actor), do: Instance.ledger(session_id, {:allowed, actor})
+
+  @doc """
+  Spike #916: runs one slash command of `actor` on the session's fact ledger
+  (`TalesForge.Game.Ledger.ask/3`). The reply is `{:ok, text}`,
+  `{:refused, text}` or `{:error, text}`.
+  """
+  @spec slash_command(Ecto.UUID.t(), String.t(), String.t()) :: {atom(), String.t()}
+  def slash_command(session_id, actor, input),
+    do: Instance.ledger(session_id, {:command, actor, input})
 end

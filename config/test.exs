@@ -98,6 +98,9 @@ config :ex_tales_forge, :canon_classifier, TalesForge.World.Canon.ClassifierStub
 # Spike #915: tests stub Jev and the LLM of the ledger talk (TalesForge.Game.Ledger.Talk).
 config :ex_tales_forge, :ledger_talk, TalesForge.Game.Ledger.TalkStub
 
+# Spike #916: slash autocomplete in the play input is on in tests (off by default, so off on prod).
+config :ex_tales_forge, :slash_commands, true
+
 # The Workflow client (TalesForge.Ops.WorkflowClient.Http) calls Req.Test stubs.
 
 config :ex_tales_forge, :workflow_client_req_options,
