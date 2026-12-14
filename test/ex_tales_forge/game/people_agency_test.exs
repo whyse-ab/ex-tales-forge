@@ -16,7 +16,7 @@ defmodule TalesForge.Game.PeopleAgencyTest do
   alias TalesForge.Repo
   alias TalesForge.World.Fronts
   alias TalesForge.World.Fronts.Play.{Move, Moves}
-  alias TalesForge.World.Sim
+  alias TalesForge.World.Tick
 
   @hiring "The Miners Guild is hiring steel in the square — retainers with new spears, paid in advance."
   @blades "Osric Vane's hired blades watch the square — his own steel, not Guild retainers."
@@ -178,7 +178,7 @@ defmodule TalesForge.Game.PeopleAgencyTest do
     caldern = person("caldern", slight_hire_def())
 
     {:ok, sim} =
-      Sim.tick(%{
+      Tick.tick(%{
         fronts: [],
         people: [osric, caldern],
         events: [%{"kind" => "npc.slighted", "actor" => "osric"}]
@@ -201,7 +201,7 @@ defmodule TalesForge.Game.PeopleAgencyTest do
     caldern = person("caldern", slight_hire_def())
 
     {:ok, sim} =
-      Sim.tick(%{
+      Tick.tick(%{
         fronts: [],
         people: [caldern],
         events: [%{"kind" => "npc.slighted", "actor" => nil}]

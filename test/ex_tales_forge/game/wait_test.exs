@@ -7,7 +7,7 @@ defmodule TalesForge.Game.WaitTest do
   alias TalesForge.Game.Intent
   alias TalesForge.Game.Rules.Actions
   alias TalesForge.World.Clock
-  alias TalesForge.World.Sim
+  alias TalesForge.World.Tick
 
   @context %{
     "exits" => ["market_square"],
@@ -82,7 +82,7 @@ defmodule TalesForge.Game.WaitTest do
     delta = Actions.tick_delta(handler)
 
     {:ok, sim} =
-      Sim.tick(%{
+      Tick.tick(%{
         fronts: [guild_front()],
         events: [
           %{

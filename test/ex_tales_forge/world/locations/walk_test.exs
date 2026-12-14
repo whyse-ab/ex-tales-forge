@@ -1,7 +1,7 @@
 defmodule TalesForge.World.Locations.WalkTest do
   use TalesForge.DataCase, async: false
 
-  alias TalesForge.AI.Jev.Reading
+  alias TalesForge.AI.Jev.Intent
   alias TalesForge.Game.Sessions
   alias TalesForge.LocationTurns
   alias TalesForge.World.Locations.Pack
@@ -83,7 +83,7 @@ defmodule TalesForge.World.Locations.WalkTest do
       assert "open hearth" in context["spots"]
 
       assert Enum.any?(
-               Reading.candidates(context),
+               Intent.candidates(context),
                &(&1.kind == :spot and &1.id == "bar desk")
              )
     end

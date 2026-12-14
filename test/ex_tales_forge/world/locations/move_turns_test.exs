@@ -13,8 +13,6 @@ defmodule TalesForge.World.Locations.MoveTurnsTest do
   import TalesForge.PlaytestHelpers, only: [stub_llm: 1]
 
   alias TalesForge.AI.Jev.Intent
-  alias TalesForge.AI.Jev.Read
-  alias TalesForge.AI.Jev.Reading
   alias TalesForge.Game.Actions.PlayerAction
   alias TalesForge.Game.Context
   alias TalesForge.Game.Turn
@@ -122,7 +120,7 @@ defmodule TalesForge.World.Locations.MoveTurnsTest do
   defp play(id, {text, type, target}, recorded) do
     session = Sessions.get_session!(id)
     context = Context.build_intent_context(session)
-    candidates = Reading.candidates(context)
+    candidates = Intent.candidates(context)
     cand = Enum.find(candidates, &(&1.id == target))
 
     reply = %{
@@ -135,10 +133,10 @@ defmodule TalesForge.World.Locations.MoveTurnsTest do
       probabilities: %{action: recorded[:actions] || %{type => 1.0}}
     }
 
-    reading = Reading.decode(reply, candidates, text: text, context: context)
+    reading = Intent.decode(reply, candidates, text: text, context: context)
 
     {band, action, _gm, _meta} =
-      Intent.decide(%Read{
+      Intent.decide(%Intent{
         reading: reading,
         candidates: candidates,
         context: context,
@@ -154,7 +152,7 @@ defmodule TalesForge.World.Locations.MoveTurnsTest do
        %{id: id, pc: pc} do
     # The bar is offered once, as the spot (no "bar counter" fixture beside it).
     context = Context.build_intent_context(Sessions.get_session!(id))
-    refute Enum.any?(Reading.candidates(context), &(&1.kind == :fixture and &1.id =~ "bar"))
+    refute Enum.any?(Intent.candidates(context), &(&1.kind == :fixture and &1.id =~ "bar"))
 
     assert play(id, {"I go to the bar.", :move, "bar desk"}, @t2) == :act
 

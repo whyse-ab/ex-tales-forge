@@ -25,7 +25,7 @@ defmodule TalesForge.WorldTest do
   alias TalesForge.Ops.Config
   alias TalesForge.Schemas.AICall
   alias TalesForge.World
-  alias TalesForge.World.{Agent, Extract, Prices}
+  alias TalesForge.World.{Entity, Extract, Prices}
 
   setup do
     on_exit(fn ->
@@ -62,7 +62,7 @@ defmodule TalesForge.WorldTest do
     assert Enum.map(agents, & &1.name) ==
              ["Valley Inn", "Brenna Holt", "Tin Valley village", "Tin Valley"]
 
-    assert is_pid(Agent.whereis(session.id, "valley_inn"))
+    assert is_pid(Entity.whereis(session.id, "valley_inn"))
 
     section = TalesForge.AI.Prompt.Sections.WorldFacts.text(agents)
     assert section =~ "## World facts (true in this world; keep to them)"
@@ -121,13 +121,13 @@ defmodule TalesForge.WorldTest do
 
     # The running agent gets it ...
     :ok = World.commit(session.id, accepted, [%{"npc_id" => "innkeep", "emotion" => "wary"}])
-    brenna = Agent.state(Agent.whereis(session.id, "innkeep"))
+    brenna = Entity.state(Entity.whereis(session.id, "innkeep"))
     assert Enum.any?(brenna.facts, &(&1["kind"] == "promise"))
     assert brenna.mood["emotion"] == "wary"
 
     # ... and a restarted agent rehydrates it from the stored events.
-    GenServer.stop(Agent.whereis(session.id, "innkeep"))
-    GenServer.stop(Agent.whereis(session.id, "valley_inn"))
+    GenServer.stop(Entity.whereis(session.id, "innkeep"))
+    GenServer.stop(Entity.whereis(session.id, "valley_inn"))
     agents = World.collect(session.id, world)
 
     assert TalesForge.AI.Prompt.Sections.WorldFacts.text(agents) =~

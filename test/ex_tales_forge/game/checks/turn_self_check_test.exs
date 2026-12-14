@@ -11,7 +11,7 @@ defmodule TalesForge.Game.Checks.TurnSelfCheckTest do
   doctest TalesForge.Game.Checks.SelfCheck.Step
 
   alias TalesForge.AI.Jev, as: AIJev
-  alias TalesForge.AI.Jev.Reading
+  alias TalesForge.AI.Jev.Intent
   alias TalesForge.Game.Actions.GMReply
   alias TalesForge.Game.Actions.PlayerAction
   alias TalesForge.Game.Actions.SingleAction
@@ -38,7 +38,7 @@ defmodule TalesForge.Game.Checks.TurnSelfCheckTest do
   describe "the Jev question" do
     test "flag on: asked right after the manner (v2) or the action (v1)" do
       for catalogue <- [:v1, :v2] do
-        questions = Reading.questions(Reading.candidates(@context), catalogue)
+        questions = Intent.questions(Intent.candidates(@context), catalogue)
         asked = AIJev.SelfCheck.ask(questions, true)
         keys = Keyword.keys(asked)
         before = if catalogue == :v2, do: :manner, else: :action
@@ -50,7 +50,7 @@ defmodule TalesForge.Game.Checks.TurnSelfCheckTest do
     end
 
     test "flag off: the questions do not change" do
-      questions = Reading.questions(Reading.candidates(@context), :v2)
+      questions = Intent.questions(Intent.candidates(@context), :v2)
       assert AIJev.SelfCheck.ask(questions, false) == questions
     end
   end
@@ -62,14 +62,14 @@ defmodule TalesForge.Game.Checks.TurnSelfCheckTest do
             {:coins, [:coins], ["coins"]},
             {:none, [], []}
           ] do
-        reading = Reading.decode(%{action: :other, self_check: label}, [], text: @h_qa16)
+        reading = Intent.decode(%{action: :other, self_check: label}, [], text: @h_qa16)
         assert reading.self_check == asks
         assert hd(reading.extraction.actions).parameters["self_check"] == names
       end
     end
 
     test "no answer (flag off): no reading and no parameter" do
-      reading = Reading.decode(%{action: :other}, [], text: @h_qa16)
+      reading = Intent.decode(%{action: :other}, [], text: @h_qa16)
       assert reading.self_check == nil
       refute Map.has_key?(hd(reading.extraction.actions).parameters, "self_check")
     end

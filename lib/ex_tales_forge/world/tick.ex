@@ -1,4 +1,4 @@
-defmodule TalesForge.World.Sim do
+defmodule TalesForge.World.Tick do
   @moduledoc """
   Pure front and people tick. No Repo, no LLM.
   Empty fronts or people is a no-op (Crossroads).

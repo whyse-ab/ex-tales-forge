@@ -8,19 +8,19 @@ defmodule TalesForge.AI.Jev do
   areas call Jev only through this module.
 
   Each function delegates to the Jev runtime modules of today
-  (`TalesForge.AI.Jev.Intent` and its submodules, `TalesForge.AI.Jev.Reading`,
+  (`TalesForge.AI.Jev.Intent` and its submodules,
   `TalesForge.AI.Jev.SelfCheck` and `TalesForge.AI.Jev.Window`). This
   module has no logic of its own. `post/3` is the only door to the supplier
   client `Jev.HTTP`.
   """
 
-  alias TalesForge.AI.Jev.{Failure, Gate, Intent, Path, Reading, SelfCheck, Window}
+  alias TalesForge.AI.Jev.{Failure, Gate, Intent, Path, SelfCheck, Window}
 
-  @typedoc "One candidate of the intent read (`TalesForge.AI.Jev.Reading`)."
-  @type candidate :: Reading.candidate()
+  @typedoc "One candidate of the intent read (`TalesForge.AI.Jev.Intent`)."
+  @type candidate :: Intent.candidate()
 
-  @typedoc "The decoded reading of one intent call (`TalesForge.AI.Jev.Reading`)."
-  @type reading :: Reading.reading()
+  @typedoc "The decoded reading of one intent call (`TalesForge.AI.Jev.Intent`)."
+  @type reading :: Intent.reading()
 
   @typedoc "One exchange of the history window (`TalesForge.AI.Jev.Window`)."
   @type exchange :: Window.exchange()
@@ -76,39 +76,39 @@ defmodule TalesForge.AI.Jev do
 
   # --- pure request and reply helpers -----------------------------------------
 
-  @doc "The candidates of the intent read (`TalesForge.AI.Jev.Reading.candidates/1`)."
+  @doc "The candidates of the intent read (`TalesForge.AI.Jev.Intent.candidates/1`)."
   @spec intent_candidates(map()) :: [candidate()]
-  defdelegate intent_candidates(context), to: Reading, as: :candidates
+  defdelegate intent_candidates(context), to: Intent, as: :candidates
 
-  @doc "The intent questions (`TalesForge.AI.Jev.Reading.questions/3`)."
+  @doc "The intent questions (`TalesForge.AI.Jev.Intent.questions/3`)."
   @spec intent_questions([candidate()], :v1 | :v2, boolean()) :: keyword()
-  defdelegate intent_questions(candidates, catalogue, skill_split), to: Reading, as: :questions
+  defdelegate intent_questions(candidates, catalogue, skill_split), to: Intent, as: :questions
 
-  @doc "The catalogue that the intent questions use, `:v1` or `:v2` (`TalesForge.AI.Jev.Reading.catalogue/0`)."
+  @doc "The catalogue that the intent questions use, `:v1` or `:v2` (`TalesForge.AI.Jev.Intent.catalogue/0`)."
   @spec intent_catalogue() :: :v1 | :v2
-  defdelegate intent_catalogue, to: Reading, as: :catalogue
+  defdelegate intent_catalogue, to: Intent, as: :catalogue
 
   @doc "The questions with the self-check question added when it is on (`TalesForge.AI.Jev.SelfCheck.ask/1`)."
   @spec self_check(keyword()) :: keyword()
   defdelegate self_check(questions), to: SelfCheck, as: :ask
 
-  @doc "The `state` of the intent read (`TalesForge.AI.Jev.Reading.state/2`)."
+  @doc "The `state` of the intent read (`TalesForge.AI.Jev.Intent.state/2`)."
   @spec intent_state(map(), String.t()) :: map()
-  defdelegate intent_state(context, text), to: Reading, as: :state
+  defdelegate intent_state(context, text), to: Intent, as: :state
 
-  @doc "The `state` with the window as its exchanges (`TalesForge.AI.Jev.Reading.put_exchanges/2`)."
+  @doc "The `state` with the window as its exchanges (`TalesForge.AI.Jev.Intent.put_exchanges/2`)."
   @spec put_exchanges(map(), [exchange()]) :: map()
-  defdelegate put_exchanges(state, window), to: Reading
+  defdelegate put_exchanges(state, window), to: Intent
 
   @doc "The history window of `exchanges` (`TalesForge.AI.Jev.Window.window/2`)."
   @spec window([exchange()] | nil, keyword()) :: [exchange()]
   defdelegate window(exchanges, opts \\ []), to: Window
 
-  @doc "Decodes the reply of an intent call (`TalesForge.AI.Jev.Reading.decode/3`)."
+  @doc "Decodes the reply of an intent call (`TalesForge.AI.Jev.Intent.decode/3`)."
   @spec decode_intent(map(), [candidate()], keyword()) :: reading()
-  defdelegate decode_intent(reply, candidates, opts \\ []), to: Reading, as: :decode
+  defdelegate decode_intent(reply, candidates, opts \\ []), to: Intent, as: :decode
 
-  @doc "The v1 actions that one action counts as (`TalesForge.AI.Jev.Reading.v1_actions/1`)."
+  @doc "The v1 actions that one action counts as (`TalesForge.AI.Jev.Intent.v1_actions/1`)."
   @spec v1_actions(atom()) :: [atom()]
-  defdelegate v1_actions(action), to: Reading
+  defdelegate v1_actions(action), to: Intent
 end

@@ -27,7 +27,7 @@ defmodule TalesForge.World do
   `docs/design-world-agents.md`).
 
   Persons, locations (nested: Valley Inn < Tin Valley village < Tin Valley)
-  and items are `TalesForge.World.Agent` processes holding their own facts.
+  and items are `TalesForge.World.Entity` processes holding their own facts.
   Each turn:
 
   1. `collect/2` (step `turn.world_facts`, call_type function): start or find
@@ -77,7 +77,7 @@ defmodule TalesForge.World do
   alias TalesForge.Game.Schemas.SessionEvent
   alias TalesForge.Ops.Config
   alias TalesForge.Repo
-  alias TalesForge.World.{Agent, AgentSpec, Budget}
+  alias TalesForge.World.{AgentSpec, Budget, Entity}
   alias TalesForge.World.Crossroads, as: GameWorld
 
   alias TalesForge.World.{Fronts, Locations, Prices, Scenes}
@@ -91,7 +91,7 @@ defmodule TalesForge.World do
   @fact_event "world_fact"
 
   @typedoc """
-  A collected agent: the `TalesForge.World.Agent` state as a plain map plus
+  A collected agent: the `TalesForge.World.Entity` state as a plain map plus
   its `:role` this turn (`:here`, `:present`, `:held` or `:around`).
   """
   @type agent :: %{
@@ -204,7 +204,7 @@ defmodule TalesForge.World do
   # Starts or finds the agent (the process edge) and returns its state.
   defp start(%AgentSpec{} = spec, lookup) do
     case lookup |> initial_state(spec.id, spec.kind) |> ensure() do
-      {:ok, pid} -> [pid |> Agent.state() |> Map.from_struct() |> Map.put(:role, spec.role)]
+      {:ok, pid} -> [pid |> Entity.state() |> Map.from_struct() |> Map.put(:role, spec.role)]
       :error -> []
     end
   end
@@ -244,7 +244,7 @@ defmodule TalesForge.World do
     definition = definition(lookup.defs, id, kind)
     pack_facts = Enum.map(definition["facts"] || [], &Map.put(&1, "source", "pack"))
 
-    %Agent{
+    %Entity{
       session_id: lookup.session_id,
       id: id,
       kind: kind,
@@ -265,13 +265,13 @@ defmodule TalesForge.World do
   defp runtime_name(lookup, id, :person), do: lookup.names[id]
   defp runtime_name(_lookup, _id, :item), do: nil
 
-  defp ensure(%Agent{} = initial) do
-    case Agent.whereis(initial.session_id, initial.id) do
+  defp ensure(%Entity{} = initial) do
+    case Entity.whereis(initial.session_id, initial.id) do
       pid when is_pid(pid) ->
         {:ok, pid}
 
       nil ->
-        case DynamicSupervisor.start_child(TalesForge.World.Supervisor, {Agent, initial}) do
+        case DynamicSupervisor.start_child(TalesForge.World.Supervisor, {Entity, initial}) do
           {:ok, pid} -> {:ok, pid}
           {:error, {:already_started, pid}} -> {:ok, pid}
           other -> log_error(initial, other)
@@ -487,18 +487,18 @@ defmodule TalesForge.World do
   def commit(session_id, accepted, reactions) do
     accepted
     |> Enum.group_by(&elem(&1, 0), &elem(&1, 1))
-    |> Enum.each(fn {id, facts} -> call(session_id, id, &Agent.add_facts(&1, facts)) end)
+    |> Enum.each(fn {id, facts} -> call(session_id, id, &Entity.add_facts(&1, facts)) end)
 
     Enum.each(reactions, fn r ->
       mood = Map.take(r, ~w(emotion intensity stance confidence turn_number))
-      call(session_id, r["npc_id"], &Agent.put_mood(&1, mood))
+      call(session_id, r["npc_id"], &Entity.put_mood(&1, mood))
     end)
 
     :ok
   end
 
   defp call(session_id, id, fun) do
-    case Agent.whereis(session_id, id) do
+    case Entity.whereis(session_id, id) do
       nil -> :ok
       pid -> fun.(pid)
     end

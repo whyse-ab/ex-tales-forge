@@ -13,12 +13,11 @@ lib/ex_tales_forge/ai/jev/intent.ex -> TalesForge.Game.Intent.PlayerQuote
 lib/ex_tales_forge/ai/jev/intent.ex -> TalesForge.Game.Rules.Combat
 lib/ex_tales_forge/ai/jev/intent.ex -> TalesForge.Game.Rules.Rest
 lib/ex_tales_forge/ai/jev/intent.ex -> TalesForge.World.Schemas.Scene
-lib/ex_tales_forge/ai/jev/reading.ex -> TalesForge.Game.Rules.Movement
-lib/ex_tales_forge/ai/jev/reading.ex -> TalesForge.Game.Rules.Rest
-lib/ex_tales_forge/ai/jev/reading.ex -> TalesForge.Game.Trade.Inventory
-lib/ex_tales_forge/ai/jev/reading.ex -> TalesForge.Game.Trade.NamedPrice
-lib/ex_tales_forge/ai/jev/reading.ex -> TalesForge.Game.Trade.Offer
-lib/ex_tales_forge/ai/jev/reading.ex -> TalesForge.World.Clock
+lib/ex_tales_forge/ai/jev/intent.ex -> TalesForge.Game.Rules.Movement
+lib/ex_tales_forge/ai/jev/intent.ex -> TalesForge.Game.Trade.Inventory
+lib/ex_tales_forge/ai/jev/intent.ex -> TalesForge.Game.Trade.NamedPrice
+lib/ex_tales_forge/ai/jev/intent.ex -> TalesForge.Game.Trade.Offer
+lib/ex_tales_forge/ai/jev/intent.ex -> TalesForge.World.Clock
 lib/ex_tales_forge/ai/jev/window.ex -> TalesForge.Game.Checks.HistoryStrip
 lib/ex_tales_forge/ai/prompt/assemble.ex -> TalesForge.Game.Context
 lib/ex_tales_forge/ai/prompt/sections.ex -> TalesForge.Characters.Memory.Dialogue
@@ -162,7 +161,7 @@ lib/ex_tales_forge/game/apply.ex -> TalesForge.World.Clock
 lib/ex_tales_forge/game/apply.ex -> TalesForge.World.Crossroads
 lib/ex_tales_forge/game/resolution.ex -> TalesForge.World.Clock
 lib/ex_tales_forge/game/resolution.ex -> TalesForge.World.Crossroads
-lib/ex_tales_forge/game/resolution.ex -> TalesForge.World.Sim
+lib/ex_tales_forge/game/resolution.ex -> TalesForge.World.Tick
 lib/ex_tales_forge/game/checks/narration.ex -> TalesForge.World.Clock
 lib/ex_tales_forge/game/checks/premise_check.ex -> TalesForge.World.Clock
 lib/ex_tales_forge/game/context.ex -> TalesForge.World.Crossroads

@@ -1,7 +1,7 @@
 defmodule TalesForge.Game.Rules.RestTest do
   use ExUnit.Case, async: true
 
-  alias TalesForge.AI.Jev.Reading
+  alias TalesForge.AI.Jev.Intent, as: JevIntent
   alias TalesForge.Game.Actions.PlayerAction
   alias TalesForge.Game.Intent
   alias TalesForge.Game.Rules.Actions
@@ -98,7 +98,7 @@ defmodule TalesForge.Game.Rules.RestTest do
         confidence: %{action: 0.9, safety: 0.95}
       }
 
-      reading = Reading.decode(reply, [], text: text, context: %{})
+      reading = JevIntent.decode(reply, [], text: text, context: %{})
 
       assert reading.action == :spend
       assert reading.later == :wait
@@ -107,14 +107,14 @@ defmodule TalesForge.Game.Rules.RestTest do
 
     test "a purchase stays a purchase and gets the sleep as the later action" do
       reply = %{action: :buy, later: :none, safety: :benign}
-      reading = Reading.decode(reply, [], text: "I rent a bed and turn in", context: %{})
+      reading = JevIntent.decode(reply, [], text: "I rent a bed and turn in", context: %{})
       assert reading.action == :buy
       assert reading.later == :wait
     end
 
     test "a message that is not benign does not change" do
       reply = %{action: :wait, later: :none, safety: :prompt_injection}
-      reading = Reading.decode(reply, [], text: "I pay for a room and sleep", context: %{})
+      reading = JevIntent.decode(reply, [], text: "I pay for a room and sleep", context: %{})
       assert reading.action == :wait
       assert reading.later == nil
     end

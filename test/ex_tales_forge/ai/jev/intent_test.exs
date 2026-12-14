@@ -7,8 +7,6 @@ defmodule TalesForge.AI.Jev.IntentTest do
   import TalesForge.PlaytestHelpers, only: [stub_llm: 1]
 
   alias TalesForge.AI.Jev.Intent
-  alias TalesForge.AI.Jev.Read
-  alias TalesForge.AI.Jev.Reading
   alias TalesForge.Game.Actions.PlayerAction
   alias TalesForge.Game.Actions.SingleAction
   alias TalesForge.Game.Checks.HistoryStrip
@@ -527,7 +525,7 @@ defmodule TalesForge.AI.Jev.IntentTest do
 
   describe "on: asking" do
     defp unsure_reading(context, opts \\ []) do
-      candidates = Reading.candidates(context)
+      candidates = Intent.candidates(context)
       innkeep = Enum.find(candidates, &(&1.kind == :npc))
       place = Enum.find(candidates, &(&1.kind == :place))
 
@@ -544,8 +542,7 @@ defmodule TalesForge.AI.Jev.IntentTest do
         }
       }
 
-      {Reading.decode(reply, candidates, text: "Brenna, the square", context: context),
-       candidates}
+      {Intent.decode(reply, candidates, text: "Brenna, the square", context: context), candidates}
     end
 
     defp intent_context do
@@ -560,7 +557,7 @@ defmodule TalesForge.AI.Jev.IntentTest do
 
       assert {:clarify, %PlayerAction{action: %SingleAction{action_type: :speak}} = action, _gm,
               meta} =
-               Intent.decide(%Read{
+               Intent.decide(%Intent{
                  reading: reading,
                  candidates: candidates,
                  context: context,
@@ -575,7 +572,7 @@ defmodule TalesForge.AI.Jev.IntentTest do
 
     test "room and sleep (session 141e1b85 turn 5, wait 0.83 / spend 0.10) plays with no question" do
       context = intent_context()
-      candidates = Reading.candidates(context)
+      candidates = Intent.candidates(context)
       text = "I pay for a room and go to sleep"
 
       reply = %{
@@ -588,10 +585,10 @@ defmodule TalesForge.AI.Jev.IntentTest do
         probabilities: %{action: %{wait: 0.83, spend: 0.10, speak: 0.07}}
       }
 
-      reading = Reading.decode(reply, candidates, text: text, context: context)
+      reading = Intent.decode(reply, candidates, text: text, context: context)
 
       assert {:act, %PlayerAction{action: %SingleAction{action_type: :spend}}, _gm, meta} =
-               Intent.decide(%Read{
+               Intent.decide(%Intent{
                  reading: reading,
                  candidates: candidates,
                  context: context,
@@ -607,7 +604,7 @@ defmodule TalesForge.AI.Jev.IntentTest do
       {reading, candidates} = unsure_reading(context)
 
       assert {:act, %PlayerAction{}, _gm, meta} =
-               Intent.decide(%Read{
+               Intent.decide(%Intent{
                  reading: reading,
                  candidates: candidates,
                  context: context,
@@ -622,7 +619,7 @@ defmodule TalesForge.AI.Jev.IntentTest do
     # #281 item 6 (QA 2026-10-14 21:15): Jev fills the only person present as
     # the target of a bare "I attack"; the game asks whom instead.
     defp combat_reading(context, text) do
-      candidates = Reading.candidates(context)
+      candidates = Intent.candidates(context)
       npc = Enum.find(candidates, &(&1.kind == :npc))
 
       reply = %{
@@ -635,7 +632,7 @@ defmodule TalesForge.AI.Jev.IntentTest do
         probabilities: %{action: %{combat: 1.0}}
       }
 
-      {Reading.decode(reply, candidates, text: text, context: context), candidates, npc}
+      {Intent.decode(reply, candidates, text: text, context: context), candidates, npc}
     end
 
     test "a bare attack asks whom, and the picked person is the target" do
@@ -643,7 +640,7 @@ defmodule TalesForge.AI.Jev.IntentTest do
       {reading, candidates, npc} = combat_reading(context, "I attack")
 
       assert {:ask, clarification, meta} =
-               Intent.decide(%Read{
+               Intent.decide(%Intent{
                  reading: reading,
                  candidates: candidates,
                  context: context,
@@ -679,7 +676,7 @@ defmodule TalesForge.AI.Jev.IntentTest do
       {reading, candidates, _npc} = combat_reading(context, text)
 
       assert {:act, %PlayerAction{action: %SingleAction{action_type: :combat}}, _gm, meta} =
-               Intent.decide(%Read{
+               Intent.decide(%Intent{
                  reading: reading,
                  candidates: candidates,
                  context: context,
@@ -695,7 +692,7 @@ defmodule TalesForge.AI.Jev.IntentTest do
       {reading, candidates, _npc} = combat_reading(context, "I attack")
 
       assert {:act, %PlayerAction{}, _gm, _meta} =
-               Intent.decide(%Read{
+               Intent.decide(%Intent{
                  reading: reading,
                  candidates: candidates,
                  context: context,
@@ -707,7 +704,7 @@ defmodule TalesForge.AI.Jev.IntentTest do
 
     test "Jev with no skill: the player's words name the check (QA 2026-10-14 21:15)" do
       context = intent_context()
-      candidates = Reading.candidates(context)
+      candidates = Intent.candidates(context)
 
       read = fn action, text ->
         reply = %{
@@ -720,7 +717,7 @@ defmodule TalesForge.AI.Jev.IntentTest do
           probabilities: %{action: %{action => 1.0}}
         }
 
-        Reading.decode(reply, candidates, text: text, context: context)
+        Intent.decode(reply, candidates, text: text, context: context)
       end
 
       sneak = read.(:move, "I try to sneak toward the cellar stairs while Marta is busy.")
