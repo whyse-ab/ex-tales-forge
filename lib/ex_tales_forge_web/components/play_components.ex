@@ -126,6 +126,13 @@ defmodule TalesForgeWeb.PlayComponents do
               >
                 {Map.get(entry, :roll)}
               </p>
+              <p
+                :if={entry.role == "gm" and Map.get(entry, :coins)}
+                class="play-coin-line font-mono text-xs text-[var(--paper-muted)]"
+                data-coin-line
+              >
+                {Map.get(entry, :coins)}
+              </p>
               <.mark_button entry={entry} />
             </div>
           </div>

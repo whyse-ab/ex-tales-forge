@@ -34,6 +34,7 @@ defmodule TalesForge.Turn.Sessions do
   alias TalesForge.AI.Jev
   alias TalesForge.Ops.Config
   alias TalesForge.Repo
+  alias TalesForge.Turn.CoinLine
   alias TalesForge.Turn.Context
   alias TalesForge.Turn.Intent
   alias TalesForge.Turn.Processor.Scene
@@ -291,7 +292,8 @@ defmodule TalesForge.Turn.Sessions do
       id: "#{turn.id}-gm",
       role: "gm",
       text: turn.narrative || "",
-      roll: TalesForge.Turn.Rules.RollLine.text(turn.mechanical_resolution)
+      roll: TalesForge.Turn.Rules.RollLine.text(turn.mechanical_resolution),
+      coins: CoinLine.text(CoinLine.record_of(turn))
     }
   end
 
@@ -483,22 +485,12 @@ defmodule TalesForge.Turn.Sessions do
     pending = get_pending(req.session, clarification_id)
 
     option =
-      pending["options"]
-      |> Enum.find(&(&1["id"] == option_id))
-
-    if is_nil(option) do
-      raise ArgumentError, "invalid clarification option"
-    end
+      Enum.find(pending["options"], &(&1["id"] == option_id)) ||
+        raise(ArgumentError, "invalid clarification option")
 
     extraction = %TalesForge.Turn.Structs.IntentExtraction{
       overall_intent: pending["overall_intent"],
-      actions:
-        pending
-        |> Map.get("actions")
-        |> case do
-          nil -> [heuristic_from_pending(pending, option)]
-          actions -> Enum.map(actions, &TalesForge.Turn.Structs.SingleAction.decode/1)
-        end,
+      actions: pending_actions(pending, option),
       primary_index: option["action_index"],
       confidence: pending["confidence"] || 1.0,
       needs_clarification: false
@@ -506,6 +498,11 @@ defmodule TalesForge.Turn.Sessions do
 
     Intent.validate_player_action(extraction, req.context)
   end
+
+  defp pending_actions(%{"actions" => actions}, _option) when is_list(actions),
+    do: Enum.map(actions, &TalesForge.Turn.Structs.SingleAction.decode/1)
+
+  defp pending_actions(pending, option), do: [heuristic_from_pending(pending, option)]
 
   defp heuristic_from_pending(pending, option) do
     TalesForge.Turn.Intent.heuristic_intent(
@@ -535,13 +532,8 @@ defmodule TalesForge.Turn.Sessions do
 
   defp reject_if_dead(%GameSession{status: "dead"}), do: {:error, :dead}
 
-  defp reject_if_dead(%GameSession{world_state: world}) do
-    if Mechanics.dead?(world) do
-      {:error, :dead}
-    else
-      :ok
-    end
-  end
+  defp reject_if_dead(%GameSession{world_state: world}),
+    do: if(Mechanics.dead?(world), do: {:error, :dead}, else: :ok)
 
   defp require_scene_ready(%GameSession{} = session) do
     if Scene.needs_scene?(session.world_state) do
@@ -603,9 +595,8 @@ defmodule TalesForge.Turn.Sessions do
   defp put_gm_args(args, nil), do: args
 
   defp put_gm_args(args, %{gm_quote: quote} = gm) do
-    args
-    |> Map.put(:gm_quote, quote)
-    |> then(fn a -> if gm[:gm_note], do: Map.put(a, :gm_note, gm.gm_note), else: a end)
+    args = Map.put(args, :gm_quote, quote)
+    if note = gm[:gm_note], do: Map.put(args, :gm_note, note), else: args
   end
 
   # The stored copy also keeps the player's own words (`"player_text"`), which

@@ -145,7 +145,9 @@ defmodule TalesForge.Turn.TurnTest do
     assert_received :npc
     assert_received {:gm, per_turn}
     assert per_turn =~ "## NPC reactions (this moment)"
-    assert_received {:chunk, "Brenna "}
+    # #833: a turn that booked no trade buffers the GM stream; the text goes
+    # out once, after the narration check.
+    assert_received {:chunk, {:text, "Brenna looks up."}}
     assert {:ok, %GMStructuredResponse{}} = t.narration
   end
 

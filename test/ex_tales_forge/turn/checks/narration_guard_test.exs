@@ -1,0 +1,140 @@
+defmodule TalesForge.Turn.Checks.NarrationGuardTest do
+  @moduledoc """
+  #833: the fail-closed narration check. The Gavin prose is the one issue #833
+  quotes for turns 2 and 3 of prod session c99e15c0; the Gorim prose is the
+  recorded narration of turn 3 of prod session c716026a.
+  """
+  use ExUnit.Case, async: true
+
+  alias TalesForge.Turn.Checks.NarrationGuard
+
+  @gavin_stock [
+    %{"id" => "ale_mug", "name" => "Ale", "price_copper" => 2, "quantity" => 72},
+    %{"id" => "stew_bowl", "name" => "Bowl of Stew", "price_copper" => 5, "quantity" => 20}
+  ]
+
+  @record %{"coins" => %{"delta_copper" => 0}, "items" => %{"gained" => [], "lost" => []}}
+
+  @clarify %{
+    "candidates" => ["Ale (2c)", "Bowl of Stew (5c)"],
+    "npc_id" => "innkeep",
+    "npc" => "Brenna Holt",
+    "style" => "helpful"
+  }
+
+  @gavin2 ~s(Brenna smiles. "Both the ale and the stew? I could do bread and cheese instead, if you'd rather.")
+  @gavin3 ~s(Brenna nods. "That'll be three copper total, and I'll have your eight silver and ninety-seven copper back." She counts coins onto the counter and serves the stew.)
+
+  defp facts(extra \\ %{}) do
+    Map.merge(
+      %{clarify: @clarify, record: @record, balance: 500, stock: @gavin_stock, trader: nil},
+      extra
+    )
+  end
+
+  defp gorim3 do
+    "test/fixtures/turn_replay/gorim_c716026a.json"
+    |> File.read!()
+    |> Jason.decode!()
+    |> Map.fetch!("turns")
+    |> Enum.find(&(&1["turn"] == 3))
+    |> Map.fetch!("recorded_narrative")
+  end
+
+  test "Gavin turn 2 prose is flagged: bread and cheese instead" do
+    found = NarrationGuard.check(@gavin2, facts())
+    assert Enum.any?(found, &(&1.kind == :goods and &1.detail == "bread and cheese"))
+  end
+
+  test "Gavin turn 3 prose is flagged: coin amounts and the payment" do
+    found = NarrationGuard.check(@gavin3, facts())
+    details = Enum.map(found, & &1.detail)
+    assert "three copper" in details
+    assert "eight silver and ninety-seven copper" in details
+  end
+
+  test "Gorim c716026a turn 3 prose is flagged" do
+    stock = @gavin_stock ++ [%{"id" => "bread_cheese", "name" => "Bread and Cheese"}]
+    assert NarrationGuard.check(gorim3(), facts(%{stock: stock})) != []
+  end
+
+  test "a clarify narration that only asks passes" do
+    assert NarrationGuard.check("Both the ale and the stew?", facts()) == []
+  end
+
+  test "a price in number words is read as an amount" do
+    assert [%{kind: :coins, detail: "thirty copper"}] =
+             NarrationGuard.check("She hands you thirty copper back.", facts())
+
+    assert [%{kind: :coins}] = NarrationGuard.check("Your change is 30 copper.", facts())
+  end
+
+  test "the correct player balance in words is not flagged" do
+    assert NarrationGuard.check("You have 1 gold, no silver, no copper.", facts()) == []
+    assert NarrationGuard.check("Your purse holds 1 gold.", facts()) == []
+  end
+
+  test "a wrong player balance is flagged" do
+    assert [%{kind: :coins}] =
+             NarrationGuard.check("You have 2 gold, 10 silver, no copper.", facts())
+  end
+
+  test "an NPC price or offer is not flagged" do
+    assert NarrationGuard.check(~s("Ale's two copper and the stew's five."), facts()) == []
+
+    assert NarrationGuard.check(
+             ~s("Stew's still bubbling, three copper more, or bread and cheese for two."),
+             facts(%{
+               stock: @gavin_stock ++ [%{"id" => "bread_cheese", "name" => "Bread and Cheese"}]
+             })
+           ) == []
+  end
+
+  test "the check does not apply to a booked trade" do
+    booked = %{"coins" => %{"delta_copper" => -7}, "items" => %{"gained" => [], "lost" => []}}
+    refute NarrationGuard.applies?(nil, booked)
+    assert NarrationGuard.check(@gavin3, facts(%{clarify: nil, record: booked})) == []
+    assert NarrationGuard.applies?(nil, @record)
+  end
+
+  test "the replacement line has only stock items and stock prices" do
+    line = NarrationGuard.replacement(facts())
+    assert line == ~s(Brenna Holt asks, "The ale for 2 copper, or the bowl of stew for 5 copper?")
+    refute line =~ "bread"
+  end
+
+  test "the replacement line leaves out a candidate that is not in stock" do
+    clarify = Map.put(@clarify, "candidates", ["Ale (2c)", "Bread and Cheese (2c)"])
+    assert NarrationGuard.replacement(facts(%{clarify: clarify})) =~ "ale for 2 copper"
+    refute NarrationGuard.replacement(facts(%{clarify: clarify})) =~ "bread"
+  end
+
+  test "a price of 30 copper is said as 3 silver" do
+    stock = [%{"id" => "room", "name" => "Room", "price_copper" => 30}]
+    clarify = Map.put(@clarify, "candidates", ["Room (30c)"])
+
+    assert NarrationGuard.replacement(facts(%{clarify: clarify, stock: stock})) ==
+             ~s(Brenna Holt asks, "Do you mean the room for 3 silver?")
+  end
+
+  test "with no candidates the replacement is a neutral line with no amounts or goods" do
+    assert NarrationGuard.replacement(facts(%{clarify: nil})) ==
+             "The trader waits, and asks what you mean."
+
+    clarify = Map.put(@clarify, "candidates", ["buy Bowl of Stew", "pay Brenna Holt"])
+    line = NarrationGuard.replacement(facts(%{clarify: clarify}))
+    assert line == "Brenna Holt waits, and asks what you mean."
+    refute line =~ ~r/\d|stew|ale/i
+  end
+
+  test "the coin-change line is one line" do
+    alias TalesForge.Turn.CoinLine
+
+    assert CoinLine.text(%{
+             "coins" => %{"delta_copper" => -30},
+             "items" => %{"gained" => [%{"name" => "Room"}], "lost" => []}
+           }) == "−3 silver (room)"
+
+    assert CoinLine.text(%{"coins" => %{"delta_copper" => 0}}) == nil
+  end
+end

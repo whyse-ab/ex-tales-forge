@@ -4,10 +4,15 @@ defmodule TalesForge.Turn.Gm do
   `TalesForge.Turn.Reactions.react/1` and streams each text chunk to the
   `stream` adapter. Writes `narration`: `{:ok, gm_result}` or
   `{:error, reason}`.
+
+  On a turn the narration guard applies to (a clarify turn, or a turn that
+  booked no trade; #833), the GM text is buffered, and the narration guard
+  checks it before the player sees it (`TalesForge.Turn.Checks.NarrationGuard.Step`).
   """
 
   alias TalesForge.AI.Calls.Steps
   alias TalesForge.AI.LLM.GmTurn
+  alias TalesForge.Turn.Checks.NarrationGuard
   alias TalesForge.Turn.Run
 
   @doc "Writes `narration`."
@@ -20,11 +25,11 @@ defmodule TalesForge.Turn.Gm do
           player_action: turn.intent,
           handler: turn.outcome.handler,
           turn_number: turn.number,
-          opts: [session_id: session.id, on_text: &adapters.stream.(session.id, &1)]
+          opts: [session_id: session.id, on_text: NarrationGuard.Step.on_text(turn)]
         })
       end)
 
-    %{turn | narration: narration}
+    NarrationGuard.Step.check(%{turn | narration: narration})
   end
 end
 

@@ -34,6 +34,7 @@ defmodule TalesForge.Turn.Store do
   alias TalesForge.AI.LLM
   alias TalesForge.Characters
   alias TalesForge.Repo
+  alias TalesForge.Turn.CoinLine
   alias TalesForge.Turn.Intentions
   alias TalesForge.Turn.Processor.Scene
   alias TalesForge.Turn.Records
@@ -150,9 +151,8 @@ defmodule TalesForge.Turn.Store do
   end
 
   defp transaction(%__MODULE__{} = store) do
-    case store |> multi() |> Repo.transaction() do
-      {:ok, result} -> {:ok, result}
-      {:error, _step, reason, _} -> {:error, reason}
+    with {:error, _step, reason, _} <- store |> multi() |> Repo.transaction() do
+      {:error, reason}
     end
   end
 
@@ -278,7 +278,8 @@ defmodule TalesForge.Turn.Store do
         id: "#{turn_id}-gm",
         role: "gm",
         text: ctx.gm_result.narrative,
-        roll: RollLine.text(mechanical)
+        roll: RollLine.text(mechanical),
+        coins: ctx.events |> CoinLine.record() |> CoinLine.text()
       }
     ]
   end
