@@ -4,7 +4,7 @@ defmodule TalesForge.Characters.Memory.CompressionTest do
   alias TalesForge.Characters.Memory
   alias TalesForge.Characters.Memory.Compression
   alias TalesForge.Characters.Store
-  alias TalesForge.Turn.Sessions
+  alias TalesForge.Game.Sessions
   alias TalesForge.Repo
   alias TalesForge.Schemas.AICall
 

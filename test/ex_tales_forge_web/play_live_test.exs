@@ -3,10 +3,10 @@ defmodule TalesForgeWeb.PlayLiveTest do
 
   import Phoenix.LiveViewTest
 
-  alias TalesForge.Turn.Sessions
+  alias TalesForge.Game.Schemas.GameSession
+  alias TalesForge.Game.Schemas.Turn
+  alias TalesForge.Game.Sessions
   alias TalesForge.Repo
-  alias TalesForge.Turn.Schemas.GameSession
-  alias TalesForge.Turn.Schemas.Turn
 
   setup %{conn: conn} do
     {:ok, conn: log_in_admin(conn)}

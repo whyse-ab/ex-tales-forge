@@ -2,11 +2,11 @@ defmodule TalesForge.AI.LLMStructuredOutputTest do
   use TalesForge.DataCase, async: false
 
   alias TalesForge.AI.LLM
-  alias TalesForge.Turn.Structs.GMStructuredResponse
-  alias TalesForge.Turn.Structs.HandlerResult
-  alias TalesForge.Turn.Structs.PlayerAction
-  alias TalesForge.Turn.Structs.SingleAction
-  alias TalesForge.Turn.Sessions
+  alias TalesForge.Game.Sessions
+  alias TalesForge.Game.Structs.GMStructuredResponse
+  alias TalesForge.Game.Structs.HandlerResult
+  alias TalesForge.Game.Structs.PlayerAction
+  alias TalesForge.Game.Structs.SingleAction
 
   @system "GM SYSTEM"
   @user "RULES AND STATE"

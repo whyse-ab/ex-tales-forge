@@ -305,7 +305,7 @@ defmodule TalesForge.AI.Calls.Tags do
     e.g. `tin_valley`), the "module" layer.
   - `game_system`: the rules system. Every pack uses the built-in 1d100
     roll-under skill system today (`#{inspect("skill_d100")}`, see
-    `TalesForge.Turn.Rules.DiceSystem`); a session whose world_state carries
+    `TalesForge.Game.Rules.DiceSystem`); a session whose world_state carries
     `"game_system"` overrides it.
 
   Calls without a session (or with an unknown one) get nil tags.
@@ -313,10 +313,10 @@ defmodule TalesForge.AI.Calls.Tags do
 
   import Ecto.Query
 
+  alias TalesForge.Game.Schemas.GameSession
   alias TalesForge.Repo
-  alias TalesForge.Turn.Schemas.GameSession
 
-  @default_game_system TalesForge.Turn.Rules.DiceSystem.default()
+  @default_game_system TalesForge.Game.Rules.DiceSystem.default()
 
   @empty %{adventure_id: nil, game_system: nil}
 
@@ -366,8 +366,8 @@ defmodule TalesForge.AI.Calls.TeamSession do
   import Ecto.Query, only: [where: 3]
 
   alias TalesForge.Characters.Schemas.GameCharacter
+  alias TalesForge.Game.Schemas.GameSession
   alias TalesForge.Repo
-  alias TalesForge.Turn.Schemas.GameSession
 
   @bot_purposes ~w(persona scorer persona_interview)
 

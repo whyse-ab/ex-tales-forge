@@ -2,7 +2,7 @@ defmodule TalesForge.Ops.Maintenance do
   @moduledoc """
   Owns: The code heat map and its trace sessions.
 
-  Does not belong here: Deploy lanes (use Ops.Deploy). Game rules (use Turn). Admin pages for sessions (use Ops.Admin).
+  Does not belong here: Deploy lanes (use Ops.Deploy). Game rules (use Game). Admin pages for sessions (use Ops.Admin).
 
   The public module of the Maintenance sub-area of Ops (decision 0012). Other
   areas call this module, not the Maintenance internals. Each function

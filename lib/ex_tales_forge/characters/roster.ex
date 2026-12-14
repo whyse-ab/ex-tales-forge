@@ -16,8 +16,8 @@ defmodule TalesForge.Characters.Roster do
   alias TalesForge.Characters.GameCharacter
   alias TalesForge.Characters.{Memory, People, Person}
   alias TalesForge.Characters.Memory.Relationships
+  alias TalesForge.Game.Schemas.GameSession
   alias TalesForge.Repo
-  alias TalesForge.Turn.Schemas.GameSession
 
   defmodule Note do
     @moduledoc """
@@ -55,7 +55,7 @@ defmodule TalesForge.Characters.Roster do
 
   @doc """
   The present NPCs as the GM prompt sees them (name, personality traits,
-  concern focus, mood, relationship), for `TalesForge.Turn.Notice.Detail.details/3`.
+  concern focus, mood, relationship), for `TalesForge.Game.Notice.Detail.details/3`.
   """
   @spec notice_profiles(String.t(), [String.t()]) :: [map()]
   def notice_profiles(session_id, present_npc_ids) do
@@ -75,7 +75,7 @@ defmodule TalesForge.Characters.Roster do
   end
 
   @doc """
-  The combat fighter of one NPC (`TalesForge.Turn.Rules.Combat`): the stats,
+  The combat fighter of one NPC (`TalesForge.Game.Rules.Combat`): the stats,
   OCEAN, Maslow level and concerns of its definition (with the
   `Characters.Defaults` already applied), the skills of its row and its
   current concern. Returns nil when the session has no NPC with that id.
@@ -141,7 +141,7 @@ defmodule TalesForge.Characters.Roster do
   GameCharacters whose inventory is their stock, every item with a
   `price_copper`, and whose coins are their purse. A definition's `"buys"`,
   `"lends"` and `"serves"` say how the trader trades
-  (`TalesForge.Turn.Trade.Trade`). An id that is not an NPC of the session is
+  (`TalesForge.Game.Trade.Trade`). An id that is not an NPC of the session is
   left out. The trader's `runtime["catalogue"]` is what its pack lists for
   sale (`definition_stock/1`): an item listed there and missing from the
   inventory is sold out.
@@ -165,7 +165,7 @@ defmodule TalesForge.Characters.Roster do
       inventory:
         inst.runtime_state
         |> Map.get("stock", definition_stock(inst))
-        |> TalesForge.Turn.Trade.Inventory.normalize_stock(),
+        |> TalesForge.Game.Trade.Inventory.normalize_stock(),
       runtime:
         definition
         |> Map.take(["buys", "lends", "serves"])
@@ -312,6 +312,6 @@ defmodule TalesForge.Characters.Roster do
   defp definition_stock(%Person{} = inst) do
     inst.personality
     |> Map.get("stock", [])
-    |> TalesForge.Turn.Trade.Inventory.normalize_stock()
+    |> TalesForge.Game.Trade.Inventory.normalize_stock()
   end
 end

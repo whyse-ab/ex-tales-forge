@@ -55,8 +55,8 @@ defmodule TalesForge.AI.Jev.Exchanges do
 
   import Ecto.Query
 
+  alias TalesForge.Game.Schemas.Turn
   alias TalesForge.Repo
-  alias TalesForge.Turn.Schemas.Turn
   alias TalesForge.World.Schemas.Scene
 
   @doc "The last `n` exchanges of the session, oldest first; none for n = 0 or no session."
@@ -106,10 +106,10 @@ defmodule TalesForge.AI.Jev.Intent do
       two plausible readings would play out differently (moving goods or
       coins needs `INTENT_ACT_MIN_CONFIDENCE`, talk only
       `INTENT_ASK_BELOW_CONFIDENCE`), best guess in between
-      (`TalesForge.Turn.Intent.Clarification`). A clarify moves nothing: the
+      (`TalesForge.Game.Intent.Clarification`). A clarify moves nothing: the
       GM voices the question in character, echoing the player's words
-      (`TalesForge.Turn.Intent.Clarify`). The safety label sets
-      the GM's quote (`TalesForge.Turn.Intent.PlayerQuote`); `nefarious` is declined
+      (`TalesForge.Game.Intent.Clarify`). The safety label sets
+      the GM's quote (`TalesForge.Game.Intent.PlayerQuote`); `nefarious` is declined
       by the GM in character. On a Jev error, a timeout
       (`INTENT_JEV_TIMEOUT_MS`) or no key, the heuristic reads the turn and the
       GM gets the typed summary (path `fallback`).
@@ -125,20 +125,20 @@ defmodule TalesForge.AI.Jev.Intent do
   alias TalesForge.AI.Calls
   alias TalesForge.Ops.Config
 
-  alias TalesForge.Turn.Intent
-  alias TalesForge.Turn.Intent.Bands
-  alias TalesForge.Turn.Intent.Clarification
-  alias TalesForge.Turn.Intent.Clarify
-  alias TalesForge.Turn.Rules.Combat
+  alias TalesForge.Game.Intent
+  alias TalesForge.Game.Intent.Bands
+  alias TalesForge.Game.Intent.Clarification
+  alias TalesForge.Game.Intent.Clarify
+  alias TalesForge.Game.Rules.Combat
 
   alias TalesForge.AI.Jev.{Exchanges, Failure, Gate, Path, Read}
   alias TalesForge.AI.Jev.Reading
   alias TalesForge.AI.Jev.SelfCheck
   alias TalesForge.Characters.GameCharacter
-  alias TalesForge.Turn.Intent.PlayerQuote
-  alias TalesForge.Turn.Rules.Rest
-  alias TalesForge.Turn.Structs.PlayerAction
-  alias TalesForge.Turn.Structs.SingleAction
+  alias TalesForge.Game.Intent.PlayerQuote
+  alias TalesForge.Game.Rules.Rest
+  alias TalesForge.Game.Structs.PlayerAction
+  alias TalesForge.Game.Structs.SingleAction
   alias TalesForge.World
 
   @model "jev-1.13.0"
@@ -300,7 +300,7 @@ defmodule TalesForge.AI.Jev.Intent do
       is on, the v2 band set).
 
   On a Jev error or timeout the heuristic reads the text and the GM gets the
-  typed summary. Raises what `TalesForge.Turn.Intent.validate_player_action/2`
+  typed summary. Raises what `TalesForge.Game.Intent.validate_player_action/2`
   raises for an unusable action.
   """
   @spec resolve(map(), String.t(), keyword()) :: outcome()
@@ -384,7 +384,7 @@ defmodule TalesForge.AI.Jev.Intent do
 
   defp named_move(band, _read), do: band
 
-  # The pure clarify decision (`TalesForge.Turn.Intent.Clarify`); a free-text answer
+  # The pure clarify decision (`TalesForge.Game.Intent.Clarify`); a free-text answer
   # to a question (`never_ask`) plays its best guess instead.
   defp clarify_decision(%Read{opts: opts} = read, band) do
     if Keyword.get(opts, :never_ask, false),
@@ -403,7 +403,7 @@ defmodule TalesForge.AI.Jev.Intent do
   # Unclear: nothing moves. The action is words to the person who asks (or
   # none), and it carries the question for the GM to voice in character.
   defp clarify(%Read{reading: reading, raw_action: raw_action} = read, %Clarify{} = c, safety) do
-    extraction = %TalesForge.Turn.Structs.IntentExtraction{
+    extraction = %TalesForge.Game.Structs.IntentExtraction{
       overall_intent: raw_action,
       actions: [%SingleAction{action_type: :speak, target: c.npc_id, parameters: %{}}],
       primary_index: 0,
@@ -505,7 +505,7 @@ defmodule TalesForge.AI.Jev.Intent do
       |> List.wrap()
       |> Enum.map(&SingleAction.decode/1)
 
-    extraction = %TalesForge.Turn.Structs.IntentExtraction{
+    extraction = %TalesForge.Game.Structs.IntentExtraction{
       overall_intent: pending["overall_intent"] || pending["raw_action"] || "",
       actions: if(actions == [], do: [%SingleAction{action_type: :other}], else: actions),
       primary_index: 0,
@@ -566,7 +566,7 @@ defmodule TalesForge.AI.Jev.Intent do
   # with no target, skill or plan), the GM gets the typed summary and a note to
   # decline in character, and the turn still resolves.
   defp decline(%Read{context: context, raw_action: raw_action, opts: opts}, safety, base_meta) do
-    extraction = %TalesForge.Turn.Structs.IntentExtraction{
+    extraction = %TalesForge.Game.Structs.IntentExtraction{
       overall_intent: raw_action,
       actions: [%SingleAction{action_type: :other}],
       primary_index: 0,

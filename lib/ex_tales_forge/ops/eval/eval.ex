@@ -2,7 +2,7 @@ defmodule TalesForge.Ops.Eval do
   @moduledoc """
   Owns: The offline evaluation of intent reading: fixtures, readers, metrics and reports.
 
-  Does not belong here: The live intent read (use Turn). The Jev call itself (use AI). Persona playtests (use Ops.Playtest).
+  Does not belong here: The live intent read (use Game). The Jev call itself (use AI). Persona playtests (use Ops.Playtest).
 
   Offline evaluation harness for player-intent reading.
 
@@ -25,8 +25,8 @@ defmodule TalesForge.Ops.Eval do
   (`jev_switches/1`, the `:switches` option of `run/1`).
   """
 
+  alias TalesForge.Game
   alias TalesForge.Ops.Eval.{Calibration, Exchanges, JevOpts, Metrics, Readers, Report, Run}
-  alias TalesForge.Turn
 
   @default_fixture "test/fixtures/intent_eval/items.jsonl"
   @default_worlds "test/fixtures/intent_eval/worlds.json"
@@ -85,7 +85,7 @@ defmodule TalesForge.Ops.Eval do
   Fits a calibration map on scored eval items and measures it
   (`TalesForge.Ops.Eval.Calibration.fit_scored/2`).
   """
-  @spec fit_calibration([map()], keyword()) :: {TalesForge.Turn.Intent.Calibration.t(), map()}
+  @spec fit_calibration([map()], keyword()) :: {TalesForge.Game.Intent.Calibration.t(), map()}
   defdelegate fit_calibration(scored, opts), to: Calibration, as: :fit_scored
 
   @doc "Reads the JSONL fixture into a list of string-keyed item maps."
@@ -148,7 +148,7 @@ defmodule TalesForge.Ops.Eval do
       [get_in(item, ["gold", "skill"]) | List.wrap(get_in(item, ["gold", "acceptable_skills"]))]
       |> Enum.reject(&is_nil/1)
 
-    valid = Turn.skill_stat_map() |> Map.keys()
+    valid = Game.skill_stat_map() |> Map.keys()
     Enum.all?(skills, &(&1 in valid))
   end
 
@@ -183,7 +183,7 @@ defmodule TalesForge.Ops.Eval do
       "character" => character(ctx),
       "player_inventory" => ctx["inventory"] || [],
       "situation_lines" => [],
-      "valid_skills" => Turn.skill_stat_map() |> Map.keys() |> Enum.sort(),
+      "valid_skills" => Game.skill_stat_map() |> Map.keys() |> Enum.sort(),
       "variant" => "default",
       "places" => places,
       "npc_locations" => npc_locations(ctx)

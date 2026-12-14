@@ -4,14 +4,14 @@ defmodule TalesForge.AI.CallsTest do
   import ExUnit.CaptureLog
 
   alias TalesForge.AI.Calls
+  alias TalesForge.Game.Context
+  alias TalesForge.Game.Intent
+  alias TalesForge.Game.Processor
+  alias TalesForge.Game.Schemas.Turn
+  alias TalesForge.Game.Sessions
+  alias TalesForge.Game.Sessions.PubSub, as: SessionPubSub
+  alias TalesForge.Game.Structs.PlayerAction
   alias TalesForge.Schemas.AICall
-  alias TalesForge.Turn.Context
-  alias TalesForge.Turn.Intent
-  alias TalesForge.Turn.Processor
-  alias TalesForge.Turn.Schemas.Turn
-  alias TalesForge.Turn.Sessions
-  alias TalesForge.Turn.Sessions.PubSub, as: SessionPubSub
-  alias TalesForge.Turn.Structs.PlayerAction
   alias TalesForge.Workers.ProcessTurn
 
   # Shape of an xAI /v1/chat/completions response (docs.x.ai chat-completions reference).

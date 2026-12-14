@@ -95,18 +95,18 @@
              files: %{
                included: [
                  "lib/ex_tales_forge/ai/llm.ex",
-                 "lib/ex_tales_forge/turn/rules/coerce.ex",
+                 "lib/ex_tales_forge/game/rules/coerce.ex",
                  "lib/mix/tasks/docs.check_links.ex",
-                 "lib/ex_tales_forge/turn/processor.ex",
-                 "lib/ex_tales_forge/turn/context.ex",
-                 "lib/ex_tales_forge/turn/intent/intent.ex",
-                 "lib/ex_tales_forge/turn/rules/movement.ex",
+                 "lib/ex_tales_forge/game/processor.ex",
+                 "lib/ex_tales_forge/game/context.ex",
+                 "lib/ex_tales_forge/game/intent/intent.ex",
+                 "lib/ex_tales_forge/game/rules/movement.ex",
                  "lib/ex_tales_forge/ai/prompt.ex",
                  "lib/ex_tales_forge/ai/prompt/assemble.ex",
-                 "lib/ex_tales_forge/turn/checks/narration.ex",
-                 "lib/ex_tales_forge/turn/rules/mechanics.ex",
-                 "lib/ex_tales_forge/turn/rules/growth.ex",
-                 "lib/ex_tales_forge/turn/checks/premise_check.ex",
+                 "lib/ex_tales_forge/game/checks/narration.ex",
+                 "lib/ex_tales_forge/game/rules/mechanics.ex",
+                 "lib/ex_tales_forge/game/rules/growth.ex",
+                 "lib/ex_tales_forge/game/checks/premise_check.ex",
                  "lib/ex_tales_forge/world.ex",
                  "lib/ex_tales_forge/world/",
                  "lib/ex_tales_forge_web/time_ago.ex",
@@ -120,7 +120,7 @@
                  "lib/ex_tales_forge/ops/admin/admin.ex",
                  "lib/ex_tales_forge/ops.ex",
                  "lib/ex_tales_forge/ops/playtest/playtest.ex",
-                 "lib/ex_tales_forge/turn.ex"
+                 "lib/ex_tales_forge/game.ex"
                ],
                # Moved into world/ by issue 871 without specs yet (not backfilled
                # before the move): Fronts, Canon.Decision and the Position encoder.

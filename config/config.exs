@@ -12,7 +12,7 @@ config :ex_tales_forge,
   ecto_repos: [TalesForge.Repo],
   generators: [timestamp_type: :utc_datetime]
 
-# Skill split (TalesForge.Turn.Rules.SkillSplit, SKILL_SPLIT=on). This is the one
+# Skill split (TalesForge.Game.Rules.SkillSplit, SKILL_SPLIT=on). This is the one
 # place for the thresholds. The numbers use the d100 scale. Keep the flag off
 # until the D100 switch is in.
 config :ex_tales_forge, :skill_split,
@@ -78,7 +78,7 @@ config :ex_tales_forge, :llm_prices, %{
   }
 }
 
-# Skill growth (TalesForge.Turn.Rules.Progression; decisions 2026-10-09 and the
+# Skill growth (TalesForge.Game.Rules.Progression; decisions 2026-10-09 and the
 # d100 switch in docs/decisions.md):
 #   attempt_floor        an improvement roll needs d100 >= this and >= the level
 #   lp_per_roll_divisor  one roll costs ceil(level / divisor) banked LP (min 1)
@@ -86,7 +86,7 @@ config :ex_tales_forge, :llm_prices, %{
 #   long_rest_hours      a wait this long (or sleep) resolves the banked LP
 #   gain_die, gain_flat  a success adds 1d<gain_die> + gain_flat points
 #   skill_cap            no skill grows past this
-config :ex_tales_forge, TalesForge.Turn.Rules.Progression,
+config :ex_tales_forge, TalesForge.Game.Rules.Progression,
   attempt_floor: 51,
   lp_per_roll_divisor: 15,
   reflection_level: 50,

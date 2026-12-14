@@ -12,10 +12,10 @@ defmodule TalesForgeWeb.LinkCrawlTest do
   """
   use TalesForgeWeb.ConnCase, async: false
 
-  alias TalesForge.Turn.Sessions
+  alias TalesForge.Game.Schemas.Turn
+  alias TalesForge.Game.Sessions
   alias TalesForge.Repo
   alias TalesForge.Schemas.{PlaytestRun, PlaytestScore}
-  alias TalesForge.Turn.Schemas.Turn
 
   @per_route 2
 

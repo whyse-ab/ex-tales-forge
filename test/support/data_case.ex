@@ -85,7 +85,7 @@ defmodule TalesForge.DataCase do
 
   @doc """
   Writes `value` under `key` straight into the session's `world_state`
-  column, past `TalesForge.Turn.Schemas.WorldState`: a session stored before
+  column, past `TalesForge.Game.Schemas.WorldState`: a session stored before
   step 10b-2, or a corrupt one.
   """
   def put_stored_world!(session_id, key, value) do
@@ -97,7 +97,7 @@ defmodule TalesForge.DataCase do
     :ok
   end
 
-  # The test's TalesForge.Turn.Instance processes, before the sandbox owner
+  # The test's TalesForge.Game.Instance processes, before the sandbox owner
   # goes (they read the database when they start and after each turn).
   defp stop_world_instances do
     TalesForge.World.Registry

@@ -5,21 +5,21 @@ defmodule TalesForge.LocationTurns do
   validated against the session's intent context, as Jev's is.
   """
 
-  alias TalesForge.Turn.Adapters
-  alias TalesForge.Turn.Checks.PremiseCheck
-  alias TalesForge.Turn.Context
-  alias TalesForge.Turn.Gm
-  alias TalesForge.Turn.Intent
-  alias TalesForge.Turn.Mechanics
-  alias TalesForge.Turn.Outcome
-  alias TalesForge.Turn.Place
-  alias TalesForge.Turn.Prompt
-  alias TalesForge.Turn.Reactions
-  alias TalesForge.Turn.Run
-  alias TalesForge.Turn.Sessions
-  alias TalesForge.Turn.Structs.GMStructuredResponse
-  alias TalesForge.Turn.Structs.IntentExtraction
-  alias TalesForge.Turn.Structs.SingleAction
+  alias TalesForge.Game.Adapters
+  alias TalesForge.Game.Checks.PremiseCheck
+  alias TalesForge.Game.Context
+  alias TalesForge.Game.Gm
+  alias TalesForge.Game.Intent
+  alias TalesForge.Game.Mechanics
+  alias TalesForge.Game.Outcome
+  alias TalesForge.Game.Place
+  alias TalesForge.Game.Prompt
+  alias TalesForge.Game.Reactions
+  alias TalesForge.Game.Run
+  alias TalesForge.Game.Sessions
+  alias TalesForge.Game.Structs.GMStructuredResponse
+  alias TalesForge.Game.Structs.IntentExtraction
+  alias TalesForge.Game.Structs.SingleAction
 
   @doc "Plays one turn of `session_id` and returns `{turn, gm_prompt}`."
   @spec play(String.t(), {String.t(), atom(), String.t() | nil}) :: {Run.t(), String.t()}
@@ -43,7 +43,7 @@ defmodule TalesForge.LocationTurns do
     }
 
     turn =
-      {session, TalesForge.Turn.Store.next_turn_number(session_id)}
+      {session, TalesForge.Game.Store.next_turn_number(session_id)}
       |> Run.new({text, action}, role: :playtest, adapters: adapters)
       |> PremiseCheck.Step.check()
       |> Mechanics.apply()

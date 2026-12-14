@@ -7,14 +7,14 @@ defmodule TalesForge.Characters.StoreSyncTest do
 
   alias TalesForge.Characters.Memory.Relationships
   alias TalesForge.Characters.{Roster, Store}
+  alias TalesForge.Game.ActionHandler
+  alias TalesForge.Game.Board
+  alias TalesForge.Game.Intent
+  alias TalesForge.Game.Processor
+  alias TalesForge.Game.Schemas.GameSession
+  alias TalesForge.Game.Sessions
+  alias TalesForge.Game.Structs.MechanicalResolution
   alias TalesForge.Repo
-  alias TalesForge.Turn.ActionHandler
-  alias TalesForge.Turn.Board
-  alias TalesForge.Turn.Intent
-  alias TalesForge.Turn.Processor
-  alias TalesForge.Turn.Schemas.GameSession
-  alias TalesForge.Turn.Sessions
-  alias TalesForge.Turn.Structs.MechanicalResolution
 
   setup do
     {:ok, session} = Sessions.create_session(%{name: "Sync", adventure_id: "tin_valley"})

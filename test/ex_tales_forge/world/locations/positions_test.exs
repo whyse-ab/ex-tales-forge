@@ -1,21 +1,21 @@
 defmodule TalesForge.World.Locations.PositionsTest do
   use TalesForge.DataCase, async: false
 
-  alias TalesForge.Turn.Adapters
-  alias TalesForge.Turn.Checks.PremiseCheck
-  alias TalesForge.Turn.Gm
-  alias TalesForge.Turn.Mechanics
-  alias TalesForge.Turn.Outcome
-  alias TalesForge.Turn.Place
-  alias TalesForge.Turn.Prompt
-  alias TalesForge.Turn.Reactions
-  alias TalesForge.Turn.Run
-  alias TalesForge.Turn.Schemas.GameSession
-  alias TalesForge.Turn.Schemas.WorldState
-  alias TalesForge.Turn.Sessions
-  alias TalesForge.Turn.Structs.GMStructuredResponse
-  alias TalesForge.Turn.Structs.PlayerAction
-  alias TalesForge.Turn.Structs.SingleAction
+  alias TalesForge.Game.Adapters
+  alias TalesForge.Game.Checks.PremiseCheck
+  alias TalesForge.Game.Gm
+  alias TalesForge.Game.Mechanics
+  alias TalesForge.Game.Outcome
+  alias TalesForge.Game.Place
+  alias TalesForge.Game.Prompt
+  alias TalesForge.Game.Reactions
+  alias TalesForge.Game.Run
+  alias TalesForge.Game.Schemas.GameSession
+  alias TalesForge.Game.Schemas.WorldState
+  alias TalesForge.Game.Sessions
+  alias TalesForge.Game.Structs.GMStructuredResponse
+  alias TalesForge.Game.Structs.PlayerAction
+  alias TalesForge.Game.Structs.SingleAction
   alias TalesForge.World.Locations.Pack
   alias TalesForge.World.Locations.Position
   alias TalesForge.World.Locations.Positions

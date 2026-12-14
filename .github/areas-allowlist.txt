@@ -5,29 +5,29 @@
 
 # AI names modules of the game areas (Turn, World, Characters).
 # These lines stay until the 0017 issues move prompts and Jev reading out of AI.
-lib/ex_tales_forge/ai/calls.ex -> TalesForge.Turn.Rules.DiceSystem
-lib/ex_tales_forge/ai/jev/intent.ex -> TalesForge.Turn.Intent
-lib/ex_tales_forge/ai/jev/intent.ex -> TalesForge.Turn.Intent.Bands
-lib/ex_tales_forge/ai/jev/intent.ex -> TalesForge.Turn.Intent.Clarification
-lib/ex_tales_forge/ai/jev/intent.ex -> TalesForge.Turn.Intent.Clarify
-lib/ex_tales_forge/ai/jev/intent.ex -> TalesForge.Turn.Intent.PlayerQuote
-lib/ex_tales_forge/ai/jev/intent.ex -> TalesForge.Turn.Rules.Combat
-lib/ex_tales_forge/ai/jev/intent.ex -> TalesForge.Turn.Rules.Rest
+lib/ex_tales_forge/ai/calls.ex -> TalesForge.Game.Rules.DiceSystem
+lib/ex_tales_forge/ai/jev/intent.ex -> TalesForge.Game.Intent
+lib/ex_tales_forge/ai/jev/intent.ex -> TalesForge.Game.Intent.Bands
+lib/ex_tales_forge/ai/jev/intent.ex -> TalesForge.Game.Intent.Clarification
+lib/ex_tales_forge/ai/jev/intent.ex -> TalesForge.Game.Intent.Clarify
+lib/ex_tales_forge/ai/jev/intent.ex -> TalesForge.Game.Intent.PlayerQuote
+lib/ex_tales_forge/ai/jev/intent.ex -> TalesForge.Game.Rules.Combat
+lib/ex_tales_forge/ai/jev/intent.ex -> TalesForge.Game.Rules.Rest
 lib/ex_tales_forge/ai/jev/intent.ex -> TalesForge.World.Schemas.Scene
-lib/ex_tales_forge/ai/jev/reading.ex -> TalesForge.Turn.Rules.Movement
-lib/ex_tales_forge/ai/jev/reading.ex -> TalesForge.Turn.Rules.Rest
-lib/ex_tales_forge/ai/jev/reading.ex -> TalesForge.Turn.Trade.Inventory
-lib/ex_tales_forge/ai/jev/reading.ex -> TalesForge.Turn.Trade.NamedPrice
-lib/ex_tales_forge/ai/jev/reading.ex -> TalesForge.Turn.Trade.Offer
+lib/ex_tales_forge/ai/jev/reading.ex -> TalesForge.Game.Rules.Movement
+lib/ex_tales_forge/ai/jev/reading.ex -> TalesForge.Game.Rules.Rest
+lib/ex_tales_forge/ai/jev/reading.ex -> TalesForge.Game.Trade.Inventory
+lib/ex_tales_forge/ai/jev/reading.ex -> TalesForge.Game.Trade.NamedPrice
+lib/ex_tales_forge/ai/jev/reading.ex -> TalesForge.Game.Trade.Offer
 lib/ex_tales_forge/ai/jev/reading.ex -> TalesForge.World.Clock
-lib/ex_tales_forge/ai/jev/window.ex -> TalesForge.Turn.Checks.HistoryStrip
-lib/ex_tales_forge/ai/prompt/assemble.ex -> TalesForge.Turn.Context
+lib/ex_tales_forge/ai/jev/window.ex -> TalesForge.Game.Checks.HistoryStrip
+lib/ex_tales_forge/ai/prompt/assemble.ex -> TalesForge.Game.Context
 lib/ex_tales_forge/ai/prompt/sections.ex -> TalesForge.Characters.Memory.Dialogue
-lib/ex_tales_forge/ai/prompt/sections.ex -> TalesForge.Turn.Checks.StateFacts
-lib/ex_tales_forge/ai/prompt/sections.ex -> TalesForge.Turn.Context
-lib/ex_tales_forge/ai/prompt/sections.ex -> TalesForge.Turn.OutcomeRecord
-lib/ex_tales_forge/ai/prompt/sections.ex -> TalesForge.Turn.Rules.Combat
-lib/ex_tales_forge/ai/prompt/sections.ex -> TalesForge.Turn.Rules.SkillSplit
+lib/ex_tales_forge/ai/prompt/sections.ex -> TalesForge.Game.Checks.StateFacts
+lib/ex_tales_forge/ai/prompt/sections.ex -> TalesForge.Game.Context
+lib/ex_tales_forge/ai/prompt/sections.ex -> TalesForge.Game.OutcomeRecord
+lib/ex_tales_forge/ai/prompt/sections.ex -> TalesForge.Game.Rules.Combat
+lib/ex_tales_forge/ai/prompt/sections.ex -> TalesForge.Game.Rules.SkillSplit
 
 # The playtest admin pages call Ops on the admin lane.
 # These lines stay until Fredrik decides the lane question.
@@ -36,28 +36,28 @@ lib/ex_tales_forge_web/live/admin/playtest_live/index.ex -> TalesForge.Ops.Playt
 
 # This call closes a compile-time cycle through world.ex.
 # The line stays until that cycle is cut.
-lib/ex_tales_forge/turn/world_state.ex -> TalesForge.World.Locations.Positions.Json
+lib/ex_tales_forge/game/world_state.ex -> TalesForge.World.Locations.Positions.Json
 
-# Characters and World call internal Turn functions directly (the Turn hub that PR #892 left).
+# Characters and World call internal Game functions directly (the Game hub that PR #892 left).
 # A delegate in turn.ex closes a cycle through turn.ex.
 # These lines stay until the hub edges are cut.
-lib/ex_tales_forge/characters/creation.ex -> TalesForge.Turn.Rules.Mechanics
-lib/ex_tales_forge/characters/creation/options.ex -> TalesForge.Turn.Rules.Mechanics
-lib/ex_tales_forge/characters/creation/sheet.ex -> TalesForge.Turn.Rules.Mechanics
-lib/ex_tales_forge/characters/creation/skills.ex -> TalesForge.Turn.Rules.Mechanics
-lib/ex_tales_forge/characters/defaults.ex -> TalesForge.Turn.Trade.Inventory
-lib/ex_tales_forge/characters/memory.ex -> TalesForge.Turn.Rules.Progression
-lib/ex_tales_forge/characters/memory/dialogue.ex -> TalesForge.Turn.Rules.TurnRules
-lib/ex_tales_forge/characters/reactions.ex -> TalesForge.Turn.Intention
-lib/ex_tales_forge/characters/roster.ex -> TalesForge.Turn.Trade.Inventory
-lib/ex_tales_forge/characters/rules_check.ex -> TalesForge.Turn.Rules.Mechanics
-lib/ex_tales_forge/characters/seeding.ex -> TalesForge.Turn.Trade.Inventory
-lib/ex_tales_forge/characters/npc_intentions.ex -> TalesForge.Turn.ActionHandler
-lib/ex_tales_forge/characters/npc_intentions.ex -> TalesForge.Turn.Intention
-lib/ex_tales_forge/characters/npc_intentions.ex -> TalesForge.Turn.Sessions.PubSub
-lib/ex_tales_forge/world/locations/destination.ex -> TalesForge.Turn.Rules.Movement
-lib/ex_tales_forge/world/locations/exits.ex -> TalesForge.Turn.Rules.Movement
-lib/ex_tales_forge/world/prices.ex -> TalesForge.Turn.Trade.Inventory
+lib/ex_tales_forge/characters/creation.ex -> TalesForge.Game.Rules.Mechanics
+lib/ex_tales_forge/characters/creation/options.ex -> TalesForge.Game.Rules.Mechanics
+lib/ex_tales_forge/characters/creation/sheet.ex -> TalesForge.Game.Rules.Mechanics
+lib/ex_tales_forge/characters/creation/skills.ex -> TalesForge.Game.Rules.Mechanics
+lib/ex_tales_forge/characters/defaults.ex -> TalesForge.Game.Trade.Inventory
+lib/ex_tales_forge/characters/memory.ex -> TalesForge.Game.Rules.Progression
+lib/ex_tales_forge/characters/memory/dialogue.ex -> TalesForge.Game.Rules.TurnRules
+lib/ex_tales_forge/characters/reactions.ex -> TalesForge.Game.Intention
+lib/ex_tales_forge/characters/roster.ex -> TalesForge.Game.Trade.Inventory
+lib/ex_tales_forge/characters/rules_check.ex -> TalesForge.Game.Rules.Mechanics
+lib/ex_tales_forge/characters/seeding.ex -> TalesForge.Game.Trade.Inventory
+lib/ex_tales_forge/characters/npc_intentions.ex -> TalesForge.Game.ActionHandler
+lib/ex_tales_forge/characters/npc_intentions.ex -> TalesForge.Game.Intention
+lib/ex_tales_forge/characters/npc_intentions.ex -> TalesForge.Game.Sessions.PubSub
+lib/ex_tales_forge/world/locations/destination.ex -> TalesForge.Game.Rules.Movement
+lib/ex_tales_forge/world/locations/exits.ex -> TalesForge.Game.Rules.Movement
+lib/ex_tales_forge/world/prices.ex -> TalesForge.Game.Trade.Inventory
 
 # The creation page and its components call Characters internals (the creation door).
 # These lines stay until the creation page calls TalesForge.Characters.
@@ -125,9 +125,9 @@ lib/ex_tales_forge_web/plugs/require_team_member.ex -> TalesForge.Accounts.Admin
 
 # Items has no public module yet. TalesForge.Items comes with #854.
 # These lines stay until Items has a public module.
-lib/ex_tales_forge/turn/trade/inventory.ex -> TalesForge.Items.Goods
-lib/ex_tales_forge/turn/trade/inventory.ex -> TalesForge.Items.Goods.Words
-lib/ex_tales_forge/turn/trade/offer.ex -> TalesForge.Items.Goods
+lib/ex_tales_forge/game/trade/inventory.ex -> TalesForge.Items.Goods
+lib/ex_tales_forge/game/trade/inventory.ex -> TalesForge.Items.Goods.Words
+lib/ex_tales_forge/game/trade/offer.ex -> TalesForge.Items.Goods
 
 # Web has no public module yet.
 # These lines stay until Web has a public module.
@@ -157,37 +157,37 @@ lib/ex_tales_forge/characters/store.ex -> TalesForge.World.Pack
 lib/ex_tales_forge/ops/admin/admin.ex -> TalesForge.World.Schemas.Scene
 lib/ex_tales_forge/ops/playtest/character_changes.ex -> TalesForge.World.Pack
 lib/ex_tales_forge/ops/playtest/jev_scorer.ex -> TalesForge.World.Features
-lib/ex_tales_forge/turn/tales.ex -> TalesForge.World.Adventures
-lib/ex_tales_forge/turn/action_handler.ex -> TalesForge.World.Clock
-lib/ex_tales_forge/turn/apply.ex -> TalesForge.World.Clock
-lib/ex_tales_forge/turn/apply.ex -> TalesForge.World.Crossroads
-lib/ex_tales_forge/turn/board.ex -> TalesForge.World.Clock
-lib/ex_tales_forge/turn/board.ex -> TalesForge.World.Crossroads
-lib/ex_tales_forge/turn/board.ex -> TalesForge.World.Sim
-lib/ex_tales_forge/turn/checks/narration.ex -> TalesForge.World.Clock
-lib/ex_tales_forge/turn/checks/premise_check.ex -> TalesForge.World.Clock
-lib/ex_tales_forge/turn/context.ex -> TalesForge.World.Crossroads
-lib/ex_tales_forge/turn/context.ex -> TalesForge.World.Schemas.Scene
-lib/ex_tales_forge/turn/intent/intent.ex -> TalesForge.World.Clock
-lib/ex_tales_forge/turn/outcome.ex -> TalesForge.World.Extract
-lib/ex_tales_forge/turn/outcome.ex -> TalesForge.World.Extract.Job
-lib/ex_tales_forge/turn/processor/scene.ex -> TalesForge.World.Crossroads
-lib/ex_tales_forge/turn/processor/scene.ex -> TalesForge.World.Schemas.Scene
-lib/ex_tales_forge/turn/rules/catalogue.ex -> TalesForge.World.Clock
-lib/ex_tales_forge/turn/rules/combat.ex -> TalesForge.World.Crossroads
-lib/ex_tales_forge/turn/rules/growth.ex -> TalesForge.World.Clock
-lib/ex_tales_forge/turn/rules/mechanics.ex -> TalesForge.World.Crossroads
-lib/ex_tales_forge/turn/rules/movement.ex -> TalesForge.World.Clock
-lib/ex_tales_forge/turn/rules/movement.ex -> TalesForge.World.Features
-lib/ex_tales_forge/turn/rules/rest.ex -> TalesForge.World.Clock
-lib/ex_tales_forge/turn/rules/rest.ex -> TalesForge.World.Crossroads
-lib/ex_tales_forge/turn/schemas.ex -> TalesForge.World.Schemas.FrontInstance
-lib/ex_tales_forge/turn/schemas.ex -> TalesForge.World.Schemas.Scene
-lib/ex_tales_forge/turn/sessions.ex -> TalesForge.World.Adventures
-lib/ex_tales_forge/turn/sessions.ex -> TalesForge.World.Crossroads
-lib/ex_tales_forge/turn/sessions.ex -> TalesForge.World.Features
-lib/ex_tales_forge/turn/sessions.ex -> TalesForge.World.Pack
-lib/ex_tales_forge/turn/trade/inventory.ex -> TalesForge.World.Crossroads
+lib/ex_tales_forge/game/tales.ex -> TalesForge.World.Adventures
+lib/ex_tales_forge/game/action_handler.ex -> TalesForge.World.Clock
+lib/ex_tales_forge/game/apply.ex -> TalesForge.World.Clock
+lib/ex_tales_forge/game/apply.ex -> TalesForge.World.Crossroads
+lib/ex_tales_forge/game/board.ex -> TalesForge.World.Clock
+lib/ex_tales_forge/game/board.ex -> TalesForge.World.Crossroads
+lib/ex_tales_forge/game/board.ex -> TalesForge.World.Sim
+lib/ex_tales_forge/game/checks/narration.ex -> TalesForge.World.Clock
+lib/ex_tales_forge/game/checks/premise_check.ex -> TalesForge.World.Clock
+lib/ex_tales_forge/game/context.ex -> TalesForge.World.Crossroads
+lib/ex_tales_forge/game/context.ex -> TalesForge.World.Schemas.Scene
+lib/ex_tales_forge/game/intent/intent.ex -> TalesForge.World.Clock
+lib/ex_tales_forge/game/outcome.ex -> TalesForge.World.Extract
+lib/ex_tales_forge/game/outcome.ex -> TalesForge.World.Extract.Job
+lib/ex_tales_forge/game/processor/scene.ex -> TalesForge.World.Crossroads
+lib/ex_tales_forge/game/processor/scene.ex -> TalesForge.World.Schemas.Scene
+lib/ex_tales_forge/game/rules/catalogue.ex -> TalesForge.World.Clock
+lib/ex_tales_forge/game/rules/combat.ex -> TalesForge.World.Crossroads
+lib/ex_tales_forge/game/rules/growth.ex -> TalesForge.World.Clock
+lib/ex_tales_forge/game/rules/mechanics.ex -> TalesForge.World.Crossroads
+lib/ex_tales_forge/game/rules/movement.ex -> TalesForge.World.Clock
+lib/ex_tales_forge/game/rules/movement.ex -> TalesForge.World.Features
+lib/ex_tales_forge/game/rules/rest.ex -> TalesForge.World.Clock
+lib/ex_tales_forge/game/rules/rest.ex -> TalesForge.World.Crossroads
+lib/ex_tales_forge/game/schemas.ex -> TalesForge.World.Schemas.FrontInstance
+lib/ex_tales_forge/game/schemas.ex -> TalesForge.World.Schemas.Scene
+lib/ex_tales_forge/game/sessions.ex -> TalesForge.World.Adventures
+lib/ex_tales_forge/game/sessions.ex -> TalesForge.World.Crossroads
+lib/ex_tales_forge/game/sessions.ex -> TalesForge.World.Features
+lib/ex_tales_forge/game/sessions.ex -> TalesForge.World.Pack
+lib/ex_tales_forge/game/trade/inventory.ex -> TalesForge.World.Crossroads
 lib/ex_tales_forge_web/components/creation_prologue.ex -> TalesForge.World.Adventures.Prologue
 lib/ex_tales_forge_web/components/home_components.ex -> TalesForge.World.Adventures
 lib/ex_tales_forge_web/live/admin/canon_review_live/show.ex -> TalesForge.World.Canon
@@ -202,21 +202,21 @@ lib/mix/tasks/e2e.smoke.ex -> TalesForge.World.Schemas.Scene
 # Not yet moved behind TalesForge.Characters.
 # To remove, call TalesForge.Characters and delete the line.
 lib/ex_tales_forge/ops/playtest/runner.ex -> TalesForge.Characters.Creation
-lib/ex_tales_forge/turn/tales.ex -> TalesForge.Characters.Creation.Parts
-lib/ex_tales_forge/turn/tales.ex -> TalesForge.Characters.Drafts.Listing
-lib/ex_tales_forge/turn/adapters.ex -> TalesForge.Characters.Reactions
-lib/ex_tales_forge/turn/apply.ex -> TalesForge.Characters.Cast
-lib/ex_tales_forge/turn/checks/premise_check.ex -> TalesForge.Characters.Cast
-lib/ex_tales_forge/turn/checks/state_facts.ex -> TalesForge.Characters.Creation.Sex
-lib/ex_tales_forge/turn/context.ex -> TalesForge.Characters.Cast
-lib/ex_tales_forge/turn/notice.ex -> TalesForge.Characters.Cast
-lib/ex_tales_forge/turn/outcome.ex -> TalesForge.Characters.Memory.Dialogue
-lib/ex_tales_forge/turn/outcome.ex -> TalesForge.Characters.Reactions
-lib/ex_tales_forge/turn/outcome.ex -> TalesForge.Characters.Reactions.Moment
-lib/ex_tales_forge/turn/play_panel.ex -> TalesForge.Characters.Cast
-lib/ex_tales_forge/turn/rules/combat.ex -> TalesForge.Characters.Cast
-lib/ex_tales_forge/turn/run.ex -> TalesForge.Characters.Reactions
-lib/ex_tales_forge/turn/store.ex -> TalesForge.Characters.Memory.Compression
+lib/ex_tales_forge/game/tales.ex -> TalesForge.Characters.Creation.Parts
+lib/ex_tales_forge/game/tales.ex -> TalesForge.Characters.Drafts.Listing
+lib/ex_tales_forge/game/adapters.ex -> TalesForge.Characters.Reactions
+lib/ex_tales_forge/game/apply.ex -> TalesForge.Characters.Cast
+lib/ex_tales_forge/game/checks/premise_check.ex -> TalesForge.Characters.Cast
+lib/ex_tales_forge/game/checks/state_facts.ex -> TalesForge.Characters.Creation.Sex
+lib/ex_tales_forge/game/context.ex -> TalesForge.Characters.Cast
+lib/ex_tales_forge/game/notice.ex -> TalesForge.Characters.Cast
+lib/ex_tales_forge/game/outcome.ex -> TalesForge.Characters.Memory.Dialogue
+lib/ex_tales_forge/game/outcome.ex -> TalesForge.Characters.Reactions
+lib/ex_tales_forge/game/outcome.ex -> TalesForge.Characters.Reactions.Moment
+lib/ex_tales_forge/game/play_panel.ex -> TalesForge.Characters.Cast
+lib/ex_tales_forge/game/rules/combat.ex -> TalesForge.Characters.Cast
+lib/ex_tales_forge/game/run.ex -> TalesForge.Characters.Reactions
+lib/ex_tales_forge/game/store.ex -> TalesForge.Characters.Memory.Compression
 lib/ex_tales_forge/world.ex -> TalesForge.Characters.Cast
 lib/ex_tales_forge/world/adventures.ex -> TalesForge.Characters.Creation
 lib/ex_tales_forge/world/crossroads.ex -> TalesForge.Characters.Psyche
@@ -242,28 +242,28 @@ lib/ex_tales_forge/ops/playtest/reports.ex -> TalesForge.AI.GMReasoning
 lib/ex_tales_forge/ops/playtest/runner.ex -> TalesForge.AI.Calls
 lib/ex_tales_forge/ops/playtest/runner.ex -> TalesForge.AI.LLM
 lib/ex_tales_forge/ops/playtest/scorer.ex -> TalesForge.AI.LLM
-lib/ex_tales_forge/turn/adapters.ex -> TalesForge.AI.LLM
-lib/ex_tales_forge/turn/checks/premise_check.ex -> TalesForge.AI.Calls.Steps
-lib/ex_tales_forge/turn/context.ex -> TalesForge.AI.Prompt.Files
-lib/ex_tales_forge/turn/mechanics.ex -> TalesForge.AI.Calls.Steps
-lib/ex_tales_forge/turn/outcome.ex -> TalesForge.AI.Calls.Steps
-lib/ex_tales_forge/turn/outcome.ex -> TalesForge.AI.Calls.Tags
-lib/ex_tales_forge/turn/processor.ex -> TalesForge.AI.Calls.Steps
-lib/ex_tales_forge/turn/processor.ex -> TalesForge.AI.Calls.Tags
-lib/ex_tales_forge/turn/processor.ex -> TalesForge.AI.LLM
-lib/ex_tales_forge/turn/processor.ex -> TalesForge.AI.LLM.GmTurn
-lib/ex_tales_forge/turn/processor/scene.ex -> TalesForge.AI.LLM
-lib/ex_tales_forge/turn/processor/scene.ex -> TalesForge.AI.Prompt.Assemble
-lib/ex_tales_forge/turn/prompt.ex -> TalesForge.AI.Calls.Steps
-lib/ex_tales_forge/turn/prompt.ex -> TalesForge.AI.Prompt.Assemble
-lib/ex_tales_forge/turn/prompt.ex -> TalesForge.AI.Prompt.Files.GmTurn
-lib/ex_tales_forge/turn/run.ex -> TalesForge.AI.LLM
-lib/ex_tales_forge/turn/run.ex -> TalesForge.AI.Prompt.Ctx
-lib/ex_tales_forge/turn/sessions.ex -> TalesForge.AI.Calls.Steps
-lib/ex_tales_forge/turn/sessions.ex -> TalesForge.AI.Calls.Tags
-lib/ex_tales_forge/turn/store.ex -> TalesForge.AI.GMReasoning
-lib/ex_tales_forge/turn/store.ex -> TalesForge.AI.GMReasoning.At
-lib/ex_tales_forge/turn/store.ex -> TalesForge.AI.LLM
+lib/ex_tales_forge/game/adapters.ex -> TalesForge.AI.LLM
+lib/ex_tales_forge/game/checks/premise_check.ex -> TalesForge.AI.Calls.Steps
+lib/ex_tales_forge/game/context.ex -> TalesForge.AI.Prompt.Files
+lib/ex_tales_forge/game/mechanics.ex -> TalesForge.AI.Calls.Steps
+lib/ex_tales_forge/game/outcome.ex -> TalesForge.AI.Calls.Steps
+lib/ex_tales_forge/game/outcome.ex -> TalesForge.AI.Calls.Tags
+lib/ex_tales_forge/game/processor.ex -> TalesForge.AI.Calls.Steps
+lib/ex_tales_forge/game/processor.ex -> TalesForge.AI.Calls.Tags
+lib/ex_tales_forge/game/processor.ex -> TalesForge.AI.LLM
+lib/ex_tales_forge/game/processor.ex -> TalesForge.AI.LLM.GmTurn
+lib/ex_tales_forge/game/processor/scene.ex -> TalesForge.AI.LLM
+lib/ex_tales_forge/game/processor/scene.ex -> TalesForge.AI.Prompt.Assemble
+lib/ex_tales_forge/game/prompt.ex -> TalesForge.AI.Calls.Steps
+lib/ex_tales_forge/game/prompt.ex -> TalesForge.AI.Prompt.Assemble
+lib/ex_tales_forge/game/prompt.ex -> TalesForge.AI.Prompt.Files.GmTurn
+lib/ex_tales_forge/game/run.ex -> TalesForge.AI.LLM
+lib/ex_tales_forge/game/run.ex -> TalesForge.AI.Prompt.Ctx
+lib/ex_tales_forge/game/sessions.ex -> TalesForge.AI.Calls.Steps
+lib/ex_tales_forge/game/sessions.ex -> TalesForge.AI.Calls.Tags
+lib/ex_tales_forge/game/store.ex -> TalesForge.AI.GMReasoning
+lib/ex_tales_forge/game/store.ex -> TalesForge.AI.GMReasoning.At
+lib/ex_tales_forge/game/store.ex -> TalesForge.AI.LLM
 lib/ex_tales_forge/world/canon.ex -> TalesForge.AI.Calls
 lib/ex_tales_forge/world/extract.ex -> TalesForge.AI.Calls.Steps
 lib/ex_tales_forge/world/extract.ex -> TalesForge.AI.LLM
@@ -277,8 +277,8 @@ lib/mix/tasks/focus_group.run.ex -> TalesForge.AI.LLM
 # Existing call, newly inside an area after #897.
 # Fredrik's one-off baseline for the move (issue 897). No new coupling.
 lib/ex_tales_forge/application.ex -> TalesForge.Ops.Admin.Online.Peer
-lib/ex_tales_forge/ops/admin/product_api.ex -> TalesForge.Turn.Rules.Coerce
-lib/ex_tales_forge/ops/maintenance/code_heat.ex -> TalesForge.Turn.Rules.Coerce
+lib/ex_tales_forge/ops/admin/product_api.ex -> TalesForge.Game.Rules.Coerce
+lib/ex_tales_forge/ops/maintenance/code_heat.ex -> TalesForge.Game.Rules.Coerce
 lib/ex_tales_forge_web/controllers/costs_peer_controller.ex -> TalesForge.Ops.Admin.Costs.PlaytestRuns
 lib/ex_tales_forge_web/live/admin/costs_live.ex -> TalesForge.Ops.Admin.Costs.Peer
 lib/ex_tales_forge_web/live/admin/costs_live.ex -> TalesForge.Ops.Admin.Costs.PlaytestRuns

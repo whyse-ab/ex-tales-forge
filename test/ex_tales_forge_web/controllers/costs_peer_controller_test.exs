@@ -1,7 +1,7 @@
 defmodule TalesForgeWeb.CostsPeerControllerTest do
   use TalesForgeWeb.ConnCase, async: false
 
-  alias TalesForge.Turn.Sessions
+  alias TalesForge.Game.Sessions
   alias TalesForge.Repo
   alias TalesForge.Schemas.AICall
   alias TalesForge.Schemas.PlaytestRun

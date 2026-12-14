@@ -15,12 +15,12 @@ defmodule TalesForge.GMOutputTrimTest do
   alias TalesForge.AI.LLM
   alias TalesForge.AI.Prompt.Assemble
   alias TalesForge.AI.Prompt.Files
-  alias TalesForge.Turn.Context
-  alias TalesForge.Turn.Intent
-  alias TalesForge.Turn.Processor
-  alias TalesForge.Turn.Sessions
-  alias TalesForge.Turn.Structs.GMStructuredResponse
-  alias TalesForge.Turn.Structs.PlayerAction
+  alias TalesForge.Game.Context
+  alias TalesForge.Game.Intent
+  alias TalesForge.Game.Processor
+  alias TalesForge.Game.Sessions
+  alias TalesForge.Game.Structs.GMStructuredResponse
+  alias TalesForge.Game.Structs.PlayerAction
 
   @removed_fields ~w(context_summary npc_memory_updates)
 

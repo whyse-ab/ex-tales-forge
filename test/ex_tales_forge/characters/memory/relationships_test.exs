@@ -3,12 +3,12 @@ defmodule TalesForge.Characters.Memory.RelationshipsTest do
 
   import Ecto.Query
 
+  alias TalesForge.Characters
   alias TalesForge.Characters.Memory
   alias TalesForge.Characters.Memory.Relationships
-  alias TalesForge.Characters
   alias TalesForge.Characters.Store
-  alias TalesForge.Turn.Rules.Catalogue
-  alias TalesForge.Turn.Sessions
+  alias TalesForge.Game.Rules.Catalogue
+  alias TalesForge.Game.Sessions
   alias TalesForge.Repo
 
   setup do

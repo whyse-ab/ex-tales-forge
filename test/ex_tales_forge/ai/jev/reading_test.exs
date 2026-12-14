@@ -2,9 +2,9 @@ defmodule TalesForge.AI.Jev.ReadingTest do
   use ExUnit.Case, async: true
 
   alias TalesForge.AI.Jev.Reading
-  alias TalesForge.Turn.Intent.Calibration
-  alias TalesForge.Turn.Rules.Mechanics
-  alias TalesForge.Turn.Structs.IntentExtraction
+  alias TalesForge.Game.Intent.Calibration
+  alias TalesForge.Game.Rules.Mechanics
+  alias TalesForge.Game.Structs.IntentExtraction
 
   doctest TalesForge.AI.Jev.Reading, only: [unnamed_elsewhere?: 2, v1_actions: 1]
 
@@ -217,7 +217,7 @@ defmodule TalesForge.AI.Jev.ReadingTest do
       reading = Reading.decode(reply, cands, text: "Ett öl", context: context())
       assert reading.top2 == [:buy, :ask_price]
 
-      assert TalesForge.Turn.Intent.Clarification.candidates(reading, cands) ==
+      assert TalesForge.Game.Intent.Clarification.candidates(reading, cands) ==
                ["buy Mug of Ale", "ask the price of Mug of Ale"]
     end
 
@@ -478,7 +478,7 @@ defmodule TalesForge.AI.Jev.ReadingTest do
   end
 
   # Gentry a1c02a9, session 89bfac5d T9: the price the player names goes to
-  # the board as "named_price" (TalesForge.Turn.Trade.NamedPrice).
+  # the board as "named_price" (TalesForge.Game.Trade.NamedPrice).
   test "a sale or a buy that names a price carries it as named_price" do
     context = context()
     cands = Reading.candidates(context)

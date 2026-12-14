@@ -7,10 +7,10 @@ defmodule TalesForge.Workers.ProcessTurnTest do
   import Ecto.Query
   import TalesForge.PlaytestHelpers, only: [stub_llm: 1]
 
-  alias TalesForge.Turn.Sessions
-  alias TalesForge.Turn.Sessions.PubSub, as: SessionPubSub
+  alias TalesForge.Game.Schemas.Turn
+  alias TalesForge.Game.Sessions
+  alias TalesForge.Game.Sessions.PubSub, as: SessionPubSub
   alias TalesForge.Repo
-  alias TalesForge.Turn.Schemas.Turn
   alias TalesForge.Workers.ProcessTurn
 
   setup do

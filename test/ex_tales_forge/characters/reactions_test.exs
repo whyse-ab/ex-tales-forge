@@ -13,15 +13,15 @@ defmodule TalesForge.Characters.ReactionsTest do
   alias TalesForge.AI.Prompt.Assemble
   alias TalesForge.AI.Prompt.Files
   alias TalesForge.Characters.Reactions
+  alias TalesForge.Game.Context
+  alias TalesForge.Game.Intent
+  alias TalesForge.Game.Intentions
+  alias TalesForge.Game.Processor
+  alias TalesForge.Game.Sessions
+  alias TalesForge.Game.Structs.MechanicalResolution
+  alias TalesForge.Game.Structs.PlayerAction
   alias TalesForge.Ops.Config
   alias TalesForge.Schemas.AICall
-  alias TalesForge.Turn.Context
-  alias TalesForge.Turn.Intent
-  alias TalesForge.Turn.Intentions
-  alias TalesForge.Turn.Processor
-  alias TalesForge.Turn.Sessions
-  alias TalesForge.Turn.Structs.MechanicalResolution
-  alias TalesForge.Turn.Structs.PlayerAction
 
   @xai_body %{
     "id" => "r1",
@@ -167,7 +167,7 @@ defmodule TalesForge.Characters.ReactionsTest do
     assert {r["emotion"], r["intensity"], r["stance"], r["confidence"]} ==
              {"wary", 0.7, "cool", 0.74}
 
-    # The turn feels the reactions (Turn.Intentions.feel/2): the mood carries over.
+    # The turn feels the reactions (Game.Intentions.feel/2): the mood carries over.
     cast = Intentions.feel(cast, Reactions.intentions([r]))
     assert cast["innkeep"].runtime["reaction"]["emotion"] == "wary"
     assert_receive {:jev, request}
@@ -354,6 +354,6 @@ defmodule TalesForge.Characters.ReactionsTest do
       |> Intent.heuristic_intent(context.intent_context)
       |> Intent.validate_player_action(context.intent_context)
 
-    {action, TalesForge.Turn.ActionHandler.resolve(action)}
+    {action, TalesForge.Game.ActionHandler.resolve(action)}
   end
 end

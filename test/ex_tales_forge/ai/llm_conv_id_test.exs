@@ -3,11 +3,11 @@ defmodule TalesForge.AI.LLMConvIdTest do
 
   alias TalesForge.AI.LLM
   alias TalesForge.AI.Prompt.Assemble
-  alias TalesForge.Turn.Context
-  alias TalesForge.Turn.Intent
-  alias TalesForge.Turn.Processor
-  alias TalesForge.Turn.Sessions
-  alias TalesForge.Turn.Structs.PlayerAction
+  alias TalesForge.Game.Context
+  alias TalesForge.Game.Intent
+  alias TalesForge.Game.Processor
+  alias TalesForge.Game.Sessions
+  alias TalesForge.Game.Structs.PlayerAction
 
   @reply %{
     "choices" => [

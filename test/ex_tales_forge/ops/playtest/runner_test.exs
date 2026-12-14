@@ -6,12 +6,12 @@ defmodule TalesForge.Ops.Playtest.RunnerTest do
   import TalesForge.PlaytestHelpers
 
   alias TalesForge.AI.GMReasoning
-  alias TalesForge.Turn.Sessions
+  alias TalesForge.Game.Schemas.GameSession
+  alias TalesForge.Game.Schemas.SessionEvent
+  alias TalesForge.Game.Schemas.Turn
+  alias TalesForge.Game.Sessions
   alias TalesForge.Ops.Playtest.Runner
   alias TalesForge.Schemas.AICall
-  alias TalesForge.Turn.Schemas.GameSession
-  alias TalesForge.Turn.Schemas.SessionEvent
-  alias TalesForge.Turn.Schemas.Turn
   alias TalesForge.World.Schemas.Scene
 
   setup do

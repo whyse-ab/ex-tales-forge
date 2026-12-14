@@ -15,7 +15,7 @@ defmodule TalesForge.AI.Jev.GmPromptGoldenTest do
 
   import TalesForge.PlaytestHelpers, only: [stub_llm: 1]
 
-  alias TalesForge.Turn.Sessions
+  alias TalesForge.Game.Sessions
 
   @dir Path.expand("../../../fixtures/prompts/gm_turn", __DIR__)
   @text "I ask the innkeeper about the road north"

@@ -14,18 +14,18 @@ defmodule TalesForge.CodingStandardsTest do
   @documented [
     TalesForge.AI.LLM,
     Mix.Tasks.Docs.CheckLinks,
-    TalesForge.Turn.Processor,
-    TalesForge.Turn.Context,
-    TalesForge.Turn.Intent,
-    TalesForge.Turn.Rules.Movement,
+    TalesForge.Game.Processor,
+    TalesForge.Game.Context,
+    TalesForge.Game.Intent,
+    TalesForge.Game.Rules.Movement,
     TalesForge.AI.Prompt.Files,
     TalesForge.Characters.Reactions,
-    TalesForge.Turn.Checks.Gestures,
-    TalesForge.Turn.Checks.Gestures.Forms,
-    TalesForge.Turn.Rules.Mechanics,
-    TalesForge.Turn.Rules.Progression,
-    TalesForge.Turn.Rules.Train,
-    TalesForge.Turn.Checks.PremiseCheck,
+    TalesForge.Game.Checks.Gestures,
+    TalesForge.Game.Checks.Gestures.Forms,
+    TalesForge.Game.Rules.Mechanics,
+    TalesForge.Game.Rules.Progression,
+    TalesForge.Game.Rules.Train,
+    TalesForge.Game.Checks.PremiseCheck,
     TalesForge.World,
     TalesForge.World.Agent,
     TalesForge.World.Extract,
@@ -42,7 +42,7 @@ defmodule TalesForge.CodingStandardsTest do
     TalesForge.Characters.People,
     TalesForge.Characters.Memory.Rows,
     TalesForge.Ops.Admin,
-    TalesForge.Turn.Rules.Coerce
+    TalesForge.Game.Rules.Coerce
   ]
 
   for module <- @documented do

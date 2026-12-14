@@ -10,9 +10,9 @@ defmodule TalesForgeWeb.PlayBookmarksTest do
 
   alias TalesForge.Characters.Bookmarks
   alias TalesForge.Characters.Bookmarks.Bookmark
+  alias TalesForge.Game.Schemas.Turn
+  alias TalesForge.Game.Sessions
   alias TalesForge.Repo
-  alias TalesForge.Turn.Sessions
-  alias TalesForge.Turn.Schemas.Turn
 
   setup do
     {:ok, session} =

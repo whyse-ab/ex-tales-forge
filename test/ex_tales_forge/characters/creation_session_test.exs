@@ -3,9 +3,9 @@ defmodule TalesForge.CharacterCreationSessionTest do
 
   alias TalesForge.Characters
   alias TalesForge.Characters.Creation, as: CC
-  alias TalesForge.Turn.Sessions
+  alias TalesForge.Game.Schemas.GameSession
+  alias TalesForge.Game.Sessions
   alias TalesForge.Repo
-  alias TalesForge.Turn.Schemas.GameSession
 
   defp created(adventure) do
     {:ok, d} = CC.new(adventure, seed_key: "s1") |> CC.choose_class("thief")

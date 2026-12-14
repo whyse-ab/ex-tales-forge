@@ -2,7 +2,7 @@ defmodule TalesForge.AI.Jev do
   @moduledoc """
   Owns: Jev calls, the AI call log and its cost (`ai/calls`), the LLM client and the supplier adapters. The AI area has no public module of its own. Decision 0017: AI only dispatches a call to the right model.
 
-  Does not belong here: Game meaning (use Turn): prompt text, Jev input and output structs, and rules. Player accounts (use Accounts). Turn records (use Turn).
+  Does not belong here: Game meaning (use Game): prompt text, Jev input and output structs, and rules. Player accounts (use Accounts). Turn records (use Game).
 
   The one public module for Jev calls (decision 0012, code areas). Other
   areas call Jev only through this module.

@@ -5,7 +5,7 @@ defmodule TalesForgeWeb.HomeLiveTest do
   import Phoenix.LiveViewTest
 
   alias TalesForge.Characters.Creation, as: CC
-  alias TalesForge.Turn.Sessions
+  alias TalesForge.Game.Sessions
 
   test "GET / renders the home live view for a team member", %{conn: conn} do
     conn = conn |> log_in_admin() |> get(~p"/")
@@ -190,12 +190,12 @@ defmodule TalesForgeWeb.HomeLiveTest do
         |> Map.delete("character")
         |> Map.put("location_name", location)
 
-      from(s in TalesForge.Turn.Schemas.GameSession, where: s.id == ^session.id)
+      from(s in TalesForge.Game.Schemas.GameSession, where: s.id == ^session.id)
       |> TalesForge.Repo.update_all(set: [world_state: world])
     end
 
     defp set_updated_at(session, at) do
-      from(s in TalesForge.Turn.Schemas.GameSession, where: s.id == ^session.id)
+      from(s in TalesForge.Game.Schemas.GameSession, where: s.id == ^session.id)
       |> TalesForge.Repo.update_all(set: [updated_at: at])
     end
   end

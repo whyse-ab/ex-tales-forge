@@ -2,7 +2,7 @@ defmodule TalesForge.World.Locations.WalkTest do
   use TalesForge.DataCase, async: false
 
   alias TalesForge.AI.Jev.Reading
-  alias TalesForge.Turn.Sessions
+  alias TalesForge.Game.Sessions
   alias TalesForge.LocationTurns
   alias TalesForge.World.Locations.Pack
   alias TalesForge.World.Locations.Position
@@ -79,7 +79,7 @@ defmodule TalesForge.World.Locations.WalkTest do
 
     test "Jev is offered the room's spots as move targets", %{id: id} do
       LocationTurns.play(id, {"look around", :observe, nil})
-      context = TalesForge.Turn.Context.build_intent_context(Sessions.get_session!(id))
+      context = TalesForge.Game.Context.build_intent_context(Sessions.get_session!(id))
       assert "open hearth" in context["spots"]
 
       assert Enum.any?(

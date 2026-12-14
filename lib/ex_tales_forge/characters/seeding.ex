@@ -7,8 +7,8 @@ defmodule TalesForge.Characters.Seeding do
 
   alias TalesForge.Characters
   alias TalesForge.Characters.{Defaults, Person, Psyche, Seed}
+  alias TalesForge.Game.Schemas.GameSession
   alias TalesForge.Repo
-  alias TalesForge.Turn.Schemas.GameSession
   alias TalesForge.World.Clock
   alias TalesForge.World.Features
   alias TalesForge.World.Pack
@@ -105,7 +105,7 @@ defmodule TalesForge.Characters.Seeding do
   defp seed_stock(definition) do
     definition
     |> Map.get("stock", [])
-    |> TalesForge.Turn.Trade.Inventory.normalize_stock()
+    |> TalesForge.Game.Trade.Inventory.normalize_stock()
   end
 
   defp load_definition_file(file) do

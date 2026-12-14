@@ -1,9 +1,9 @@
 defmodule TalesForge.CoerceTest do
   use ExUnit.Case, async: true
 
-  alias TalesForge.Turn.Rules.Coerce
+  alias TalesForge.Game.Rules.Coerce
 
-  doctest TalesForge.Turn.Rules.Coerce
+  doctest TalesForge.Game.Rules.Coerce
 
   test "to_int/2 falls back for nil, strings and other terms" do
     assert Coerce.to_int(nil, 5) == 5

@@ -7,7 +7,7 @@ defmodule Mix.Tasks.Areas.CheckTest do
   @areas """
   [turn]
   files lib/turn/
-  public TalesForge.Turn
+  public TalesForge.Game
 
   [world]
   files lib/world.ex

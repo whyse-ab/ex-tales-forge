@@ -43,7 +43,7 @@ defmodule TalesForgeWeb.AdminBreadcrumbsTest do
 
   test "every admin LiveView with params renders the breadcrumbs", %{conn: conn} do
     conn = log_in_admin(conn)
-    {:ok, session} = TalesForge.Turn.Sessions.create_session(%{name: "Crumbs"})
+    {:ok, session} = TalesForge.Game.Sessions.create_session(%{name: "Crumbs"})
     [npc | _] = People.list(session.id)
 
     run =

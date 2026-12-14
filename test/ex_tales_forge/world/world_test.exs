@@ -15,15 +15,15 @@ defmodule TalesForge.WorldTest do
   alias TalesForge.AI.LLM
   alias TalesForge.AI.Prompt.Assemble
   alias TalesForge.AI.Prompt.Files
+  alias TalesForge.Game.Context
+  alias TalesForge.Game.Intent
+  alias TalesForge.Game.Processor
+  alias TalesForge.Game.Schemas.SessionEvent
+  alias TalesForge.Game.Sessions
+  alias TalesForge.Game.Structs.MechanicalResolution
+  alias TalesForge.Game.Structs.PlayerAction
   alias TalesForge.Ops.Config
   alias TalesForge.Schemas.AICall
-  alias TalesForge.Turn.Context
-  alias TalesForge.Turn.Intent
-  alias TalesForge.Turn.Processor
-  alias TalesForge.Turn.Schemas.SessionEvent
-  alias TalesForge.Turn.Sessions
-  alias TalesForge.Turn.Structs.MechanicalResolution
-  alias TalesForge.Turn.Structs.PlayerAction
   alias TalesForge.World
   alias TalesForge.World.{Agent, Extract, Prices}
 
@@ -173,7 +173,7 @@ defmodule TalesForge.WorldTest do
 
       assert lines == ["Purchase: Bowl of stew, 5 copper, paid (server)"]
 
-      assert TalesForge.Turn.Trade.Inventory.coin_total_copper(after_pay["character"]["coins"]) ==
+      assert TalesForge.Game.Trade.Inventory.coin_total_copper(after_pay["character"]["coins"]) ==
                5
     end
 
@@ -202,7 +202,7 @@ defmodule TalesForge.WorldTest do
 
       assert lines == ["Purchase: Bowl of stew, 5 copper, paid (server)"]
 
-      assert TalesForge.Turn.Trade.Inventory.coin_total_copper(after_pay["character"]["coins"]) ==
+      assert TalesForge.Game.Trade.Inventory.coin_total_copper(after_pay["character"]["coins"]) ==
                1095
 
       assert Prices.amount("three silver and five copper") == 35
@@ -377,6 +377,6 @@ defmodule TalesForge.WorldTest do
       |> Intent.heuristic_intent(context.intent_context)
       |> Intent.validate_player_action(context.intent_context)
 
-    {action, TalesForge.Turn.ActionHandler.resolve(action)}
+    {action, TalesForge.Game.ActionHandler.resolve(action)}
   end
 end

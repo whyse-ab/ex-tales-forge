@@ -278,10 +278,10 @@ defmodule TalesForge.Ops.Playtest.CharacterChanges do
 
   alias TalesForge.Repo
 
+  alias TalesForge.Game.Schemas.GameSession
+  alias TalesForge.Game.Schemas.SessionEvent
+  alias TalesForge.Game.Schemas.Turn
   alias TalesForge.Schemas.{AICall, PlaytestRun}
-  alias TalesForge.Turn.Schemas.GameSession
-  alias TalesForge.Turn.Schemas.SessionEvent
-  alias TalesForge.Turn.Schemas.Turn
 
   @typedoc """
   A run's character changes: the characters (player character first) with

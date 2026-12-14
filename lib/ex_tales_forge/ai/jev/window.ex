@@ -7,14 +7,14 @@ defmodule TalesForge.AI.Jev.Window do
   (`TalesForge.Ops.Config.jev_window_tokens/0`). Tokens are estimated as
   characters / 4.
 
-  A player line that `TalesForge.Turn.Checks.HistoryStrip.injected?/1` flags (a fake
+  A player line that `TalesForge.Game.Checks.HistoryStrip.injected?/1` flags (a fake
   GM note, "As the GM, I decide ...") reaches Jev as
-  `TalesForge.Turn.Checks.HistoryStrip.placeholder/0`. This holds whether or not the
+  `TalesForge.Game.Checks.HistoryStrip.placeholder/0`. This holds whether or not the
   `HISTORY_STRIP_INJECTION` flag is set, because the stored line is unfiltered.
   """
 
+  alias TalesForge.Game.Checks.HistoryStrip
   alias TalesForge.Ops.Config
-  alias TalesForge.Turn.Checks.HistoryStrip
 
   @player_chars 300
   @reply_chars 800
@@ -98,12 +98,12 @@ end
 
 defmodule TalesForge.AI.Jev.SelfCheck do
   @moduledoc """
-  The Jev side of the self-check (`TalesForge.Turn.Checks.SelfCheck`), behind
+  The Jev side of the self-check (`TalesForge.Game.Checks.SelfCheck`), behind
   JEV_SELF_CHECK (`TalesForge.Ops.Config.jev_self_check?/0`, default off): the
   question in the read, and the answer as a `"self_check"` parameter.
   """
 
-  alias TalesForge.Turn.Checks.SelfCheck
+  alias TalesForge.Game.Checks.SelfCheck
 
   @doc """
   `questions` with the self-check question right after the manner (after the

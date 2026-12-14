@@ -4,7 +4,7 @@ defmodule TalesForgeWeb.AdminLive.CharacterLiveTest do
   import Phoenix.LiveViewTest
   alias TalesForge.Characters.People
 
-  alias TalesForge.Turn.Sessions
+  alias TalesForge.Game.Sessions
 
   setup %{conn: conn} do
     {:ok, session} = Sessions.create_session(%{name: "NPC Live Test"})

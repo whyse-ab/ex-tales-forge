@@ -3,7 +3,7 @@ defmodule TalesForgeWeb.HomeLive do
   `/`. Signed out: the public front door (`TalesForgeWeb.FrontDoor`), which
   reads nothing from the database and calls no AI. Signed in: the home with
   the offered adventures and "Your tales" (the viewer's sessions and
-  unfinished characters, `TalesForge.Turn.Tales`). A tale starts with a created
+  unfinished characters, `TalesForge.Game.Tales`). A tale starts with a created
   character (`TalesForgeWeb.CreationLive`) or at once as Elara (quick start).
   """
 
@@ -11,7 +11,7 @@ defmodule TalesForgeWeb.HomeLive do
 
   import TalesForgeWeb.HomeComponents
 
-  alias TalesForge.Turn.Tales
+  alias TalesForge.Game.Tales
   alias TalesForge.World.Adventures
 
   @impl true

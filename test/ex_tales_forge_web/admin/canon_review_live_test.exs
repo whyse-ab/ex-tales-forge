@@ -3,7 +3,7 @@ defmodule TalesForgeWeb.AdminLive.CanonReviewLiveTest do
 
   import Phoenix.LiveViewTest
 
-  alias TalesForge.Turn.Sessions
+  alias TalesForge.Game.Sessions
   alias TalesForge.World
   alias TalesForge.World.Canon
 

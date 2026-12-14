@@ -2,7 +2,7 @@ defmodule TalesForgeWeb.PlayComponents do
   @moduledoc false
   use TalesForgeWeb, :html
 
-  alias TalesForge.Turn
+  alias TalesForge.Game
   alias TalesForgeWeb.PlayLive.GmReveal
   alias TalesForgeWeb.PlayPeople
   import TalesForgeWeb.PlayBookmarks, only: [mark_button: 1]
@@ -582,7 +582,7 @@ defmodule TalesForgeWeb.PlayComponents do
       iex> {marta.name, marta.wounds_label}
       {"Marta Kellen", "down · 0/3 wounds"}
   """
-  defdelegate present_npcs(world_state, cast), to: Turn
+  defdelegate present_npcs(world_state, cast), to: Game
 
   @doc """
   The last combat exchange text of the world (`combat_last`), or nil. The
@@ -607,8 +607,8 @@ defmodule TalesForgeWeb.PlayComponents do
   defp exchange_text(%{"text" => text}, _here) when is_binary(text), do: text
   defp exchange_text(_combat_last, _here), do: nil
 
-  @doc "See `TalesForge.Turn.quick_stats/1`."
-  defdelegate quick_stats(character), to: Turn
+  @doc "See `TalesForge.Game.quick_stats/1`."
+  defdelegate quick_stats(character), to: Game
 
   def entry_heading(%{role: "scene", location_name: name}), do: "You arrive at #{name}"
   def entry_heading(%{role: "gm"}), do: "Game Master"
@@ -666,7 +666,7 @@ defmodule TalesForgeWeb.PlayComponents do
   @doc """
   The trained skills of `character` for the character panel, by name: the
   trained level (`raw`) and the level that rolls use (`effective`, with the
-  stat bonus; `TalesForge.Turn.effective_level/2`).
+  stat bonus; `TalesForge.Game.effective_level/2`).
 
       iex> TalesForgeWeb.PlayComponents.skill_rows(%{"stats" => %{"DEX" => 10}, "skills" => %{"stealth" => 25, "melee_combat" => 0}})
       [%{skill: "stealth", label: "Stealth", raw: 25, effective: 25}]
@@ -690,7 +690,7 @@ defmodule TalesForgeWeb.PlayComponents do
       skill: skill,
       label: skill |> String.replace("_", " ") |> String.capitalize(),
       raw: level,
-      effective: Turn.effective_level(character, skill)
+      effective: Game.effective_level(character, skill)
     }
   end
 
@@ -702,14 +702,14 @@ defmodule TalesForgeWeb.PlayComponents do
   @doc """
   The coins as gold, silver and copper, converted up first (QA 2026-10-14
   21:15: a commoner start showed "0g 20s 300c"). 10 copper is 1 silver and
-  500 copper is 1 gold (`TalesForge.Turn.format_coins/1`).
+  500 copper is 1 gold (`TalesForge.Game.format_coins/1`).
 
       iex> TalesForgeWeb.PlayComponents.format_coins(%{"gold" => 0, "silver" => 20, "copper" => 300})
       "1g 0s 0c"
       iex> TalesForgeWeb.PlayComponents.format_coins(%{"gold" => 2, "silver" => 7})
       "2g 7s 0c"
   """
-  defdelegate format_coins(coins), to: Turn
+  defdelegate format_coins(coins), to: Game
 
   defp wound_percent(character) do
     wounds = Map.get(character, "wounds", 0)

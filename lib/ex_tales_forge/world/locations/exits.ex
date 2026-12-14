@@ -4,14 +4,14 @@ defmodule TalesForge.World.Locations.Exits do
 
   A move whose target is no place ("I flee out the door into the street",
   "I head out") leaves through the door: the destination comes from the
-  place tree (`TalesForge.Turn.Rules.Movement.way_out/2`: the place's `door`, its
+  place tree (`TalesForge.Game.Rules.Movement.way_out/2`: the place's `door`, its
   only exit, or its parent), so the system decides where the character goes
   and the GM narrates it. Any other move to no place stays a walk inside the
   room (`TalesForge.World.Locations.Walk`).
   """
 
-  alias TalesForge.Turn.Rules.Movement
-  alias TalesForge.Turn.Structs.SingleAction
+  alias TalesForge.Game.Rules.Movement
+  alias TalesForge.Game.Structs.SingleAction
   alias TalesForge.World.Locations.NoMove
 
   @out ~r/\b(?:out|outside|flee|flees|fleeing|escape|escapes|leave|leaves|leaving|exit|exits|through (?:the |a )?(?:\w+ )?door)\b/iu
@@ -20,7 +20,7 @@ defmodule TalesForge.World.Locations.Exits do
   A move whose target names no place, in a room with a grid: a move to the
   way out when its words (the target and the player's `"overall_intent"`)
   ask for one, else no move, with the target kept in `"walk_to"` for the
-  walk inside the room (`TalesForge.Turn.Walk`).
+  walk inside the room (`TalesForge.Game.Walk`).
   """
   @spec no_place(SingleAction.t(), map()) :: SingleAction.t()
   def no_place(%SingleAction{} = action, context) do
@@ -78,19 +78,19 @@ defmodule TalesForge.World.Locations.NoMove do
   travels only to a place the world has and that has a route from where it
   is, and walks only to a spot in its room. A refused move becomes `:other`
   with `parameters["no_move"]`, so nothing happens and the turn costs no
-  game time (the action handler, TalesForge.Turn.ActionHandler); the GM gets the note
-  (`TalesForge.Turn.NoPlace`, `TalesForge.Turn.Walk`). Pure.
+  game time (the action handler, TalesForge.Game.ActionHandler); the GM gets the note
+  (`TalesForge.Game.NoPlace`, `TalesForge.Game.Walk`). Pure.
   """
 
-  alias TalesForge.Turn.Rules.Movement
-  alias TalesForge.Turn.Structs.SingleAction
+  alias TalesForge.Game.Rules.Movement
+  alias TalesForge.Game.Structs.SingleAction
   alias TalesForge.World.Locations.Target
 
   @doc """
   No move to a place: a move that named a target carries it in
   `parameters["no_place"]` (a place's name for a place id).
 
-      iex> alias TalesForge.Turn.Structs.SingleAction
+      iex> alias TalesForge.Game.Structs.SingleAction
       iex> move = %SingleAction{action_type: :move, target: "castle", parameters: %{}}
       iex> TalesForge.World.Locations.NoMove.place(move, %{}).parameters
       %{"no_move" => true, "no_place" => "castle"}

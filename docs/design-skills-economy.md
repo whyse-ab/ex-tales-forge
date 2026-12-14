@@ -135,7 +135,7 @@ Check against the doc: its "hired guard 3-5s a day" is a level-7 guard on risky 
 
 ### 3.3 Trainer fees
 
-Anchor: `trainer fee per day = day_rate(trainer's level in the skill taught)`. One session is one day and one free +5 attempt (`TalesForge.Turn.Rules.Train`). Today `fee_copper` is one number per NPC whatever they teach; under the rule the fee follows the skill.
+Anchor: `trainer fee per day = day_rate(trainer's level in the skill taught)`. One session is one day and one free +5 attempt (`TalesForge.Game.Rules.Train`). Today `fee_copper` is one number per NPC whatever they teach; under the rule the fee follows the skill.
 
 | Trainer (Tin Valley) | Teaches (level) | Fee today | Fee by the rule |
 | --- | --- | --- | --- |
@@ -225,7 +225,7 @@ PR #100: you learn only from failure; a failed or partial roll banks 1 LP for th
 
 Why not track hours and cap levels by them: player characters grow much faster than the hours scale. In PR #100's simulation, with 10 rolls a day a skill goes from 3 to 10 in a median of 9 nights, against 1,250 practice hours on the scale. Adventure is dense practice at the edge of failure, and a cap would stop the growth Fredrik just tuned. It would also be a second growth engine to keep in step with the first.
 
-**Where hours do feed growth: downtime practice.** A character who spends hours deliberately practising (a new `practise` action, or `wait` with a skill named) gets Elixir-simulated rolls at a fixed rate, for example one roll per 2 hours of practice. Their failures bank LP like any other failure, and the practice counts as reflection for skills at 10+ (as `TalesForge.Turn.Rules.Reflection` already does for the words "practise", "drill", "spar"). This keeps "growth only from failure", needs no new engine, and gets slower at high levels by itself, because a skilled character fails less often and each roll costs more LP. The rate is open question 7.
+**Where hours do feed growth: downtime practice.** A character who spends hours deliberately practising (a new `practise` action, or `wait` with a skill named) gets Elixir-simulated rolls at a fixed rate, for example one roll per 2 hours of practice. Their failures bank LP like any other failure, and the practice counts as reflection for skills at 10+ (as `TalesForge.Game.Rules.Reflection` already does for the words "practise", "drill", "spar"). This keeps "growth only from failure", needs no new engine, and gets slower at high levels by itself, because a skilled character fails less often and each roll costs more LP. The rate is open question 7.
 
 **Trainers** stay as in #100: a day with a trainer is one free attempt at +5, paid at the trainer's day rate (§3.3), and it counts as reflection.
 
@@ -256,7 +256,7 @@ By the [call-type rule](call-types.md) (and the walkthrough on `/team`): known s
 
 | Work | Call type | Where |
 | --- | --- | --- |
-| `hours(level)`, the band for a level, `day_rate(level)`, monthly wage, hourly rate | **Elixir** | a new pure module, for example `TalesForge.Turn.Rules.Economy`, with doctests for the tables in §2.1 and §3 |
+| `hours(level)`, the band for a level, `day_rate(level)`, monthly wage, hourly rate | **Elixir** | a new pure module, for example `TalesForge.Game.Rules.Economy`, with doctests for the tables in §2.1 and §3 |
 | Anchor trainer fee from the trainer's level in the skill taught | **Elixir** | `Train.qualify/6` calls it instead of reading `fee_copper` |
 | Anchor hire price: day rate × job danger label × days | **Elixir** | |
 | Anchor item price from labour days, intensity, maker's level and materials | **Elixir** | at pack load, or as a test that fails when a pack's anchor drifts more than, say, 25% from the rule |
@@ -265,8 +265,8 @@ By the [call-type rule](call-types.md) (and the walkthrough on `/team`): known s
 | Modifiers that come from the scene: scarcity, demand, danger and leverage, each a value inside its band with a short reason | **Jev** | fields on the typed deal; the GM may propose them instead through a typed field (open question 6), never as a free price |
 | Clamping each modifier to its band and the product to 0.5×-3×, computing and recording the final price (anchor, modifiers, reasons, clamp, price) | **Elixir** | in the hire, purchase or training event |
 | Starting coins = budget − kit value | **Elixir** | `CharacterCreation.finalize/1` / `Defaults.derive/3` |
-| Coin maths, affordability, paying | **Elixir** | already `TalesForge.Turn.Trade.Inventory` |
-| Growth: LP, rest rolls, downtime practice rolls | **Elixir** | `TalesForge.Turn.Rules.Progression` (#100) |
+| Coin maths, affordability, paying | **Elixir** | already `TalesForge.Game.Trade.Inventory` |
+| Growth: LP, rest rolls, downtime practice rolls | **Elixir** | `TalesForge.Game.Rules.Progression` (#100) |
 | Reading a hire or a job offer from the player's words: which NPC, what job, safe/risky/fight, how many days, whether the player haggles | **Jev** | a field on the typed intent (`TalesForge.Game.JevIntent`) |
 | Classifying an item the player asks for that has no price: category and size labels from a fixed list, never a number | **Jev** | Elixir then prices it |
 | Which skill the player practises or reflects on | **Jev** later; the `Reflection` regex today | |

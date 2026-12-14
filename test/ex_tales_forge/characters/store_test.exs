@@ -6,10 +6,10 @@ defmodule TalesForge.Characters.StoreTest do
 
   alias TalesForge.Characters.Memory
   alias TalesForge.Characters.Store
-  alias TalesForge.Turn.Sessions
+  alias TalesForge.Game.Schemas.GameSession
+  alias TalesForge.Game.Schemas.SessionEvent
+  alias TalesForge.Game.Sessions
   alias TalesForge.Repo
-  alias TalesForge.Turn.Schemas.GameSession
-  alias TalesForge.Turn.Schemas.SessionEvent
   alias TalesForge.World.Pack
 
   defp create(attrs) do

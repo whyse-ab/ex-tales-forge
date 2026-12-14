@@ -242,9 +242,9 @@ defmodule TalesForge.Ops.Admin.ProductApi.Costs do
 
   import Ecto.Query
 
+  alias TalesForge.Game.Rules.Coerce
   alias TalesForge.Repo
   alias TalesForge.Schemas.AICall
-  alias TalesForge.Turn.Rules.Coerce
 
   @zone "Europe/Stockholm"
 

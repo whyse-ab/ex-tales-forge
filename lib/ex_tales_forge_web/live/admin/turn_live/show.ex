@@ -266,7 +266,7 @@ defmodule TalesForgeWeb.AdminLive.TurnLive.Show do
 
   defp roll(assigns) do
     assigns =
-      assign(assigns, :line, TalesForge.Turn.roll_line(assigns.turn.mechanical_resolution))
+      assign(assigns, :line, TalesForge.Game.roll_line(assigns.turn.mechanical_resolution))
 
     ~H"""
     <.section_card id="turn-roll" title="Roll and mechanical resolution">
@@ -364,7 +364,7 @@ defmodule TalesForgeWeb.AdminLive.TurnLive.Show do
             <tr :for={{slug, purse} <- Enum.sort(@purses)} data-purse={slug}>
               <td class="py-1 pr-3 font-mono">{slug}</td>
               <td class="py-1 pr-3">{purse["location_id"] || "—"}</td>
-              <td class="py-1">{TalesForge.Turn.format_coins(purse["coins"])}</td>
+              <td class="py-1">{TalesForge.Game.format_coins(purse["coins"])}</td>
             </tr>
           </tbody>
         </table>

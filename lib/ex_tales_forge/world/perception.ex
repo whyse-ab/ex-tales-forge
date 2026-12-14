@@ -2,7 +2,7 @@ defmodule TalesForge.World.Perception do
   @moduledoc """
   Owns: What a character sees and hears. Change how far a character sees, for example in fog, here.
 
-  Does not belong here: The turn flow or the GM prompt text (use Turn). Character data (use Characters).
+  Does not belong here: The turn flow or the GM prompt text (use Game). Character data (use Characters).
 
   What a character perceives from where the character stands. Perception is
   physics, so it is part of the World area (decision 0015).
@@ -19,7 +19,7 @@ defmodule TalesForge.World.Perception do
   """
 
   alias TalesForge.Characters.GameCharacter
-  alias TalesForge.Turn.Schemas.GameSession
+  alias TalesForge.Game.Schemas.GameSession
   alias TalesForge.World.Perception.{Clarity, Hearing, Listener, Utterance, Vision}
 
   @doc "The world that the session's player can see (`Vision.visible_world/1`)."

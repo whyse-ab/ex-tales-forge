@@ -1,10 +1,10 @@
 defmodule TalesForge.Ops.Admin.Costs.PlaytestRunsTest do
   use TalesForge.DataCase, async: false
 
+  alias TalesForge.Game.Sessions
   alias TalesForge.Ops.Admin.Costs.PlaytestRuns
   alias TalesForge.Schemas.AICall
   alias TalesForge.Schemas.PlaytestRun
-  alias TalesForge.Turn.Sessions
 
   doctest TalesForge.Ops.Admin.Costs.PlaytestRuns
 

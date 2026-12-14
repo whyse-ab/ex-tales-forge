@@ -11,7 +11,7 @@ defmodule TalesForge.Ops.Eval.Metrics do
   calibration (10-bin reliability table and ECE over action-correctness), the
   clarifying rate across ask thresholds with the share of asks that were
   justified, and the act / best guess / ask split at the configured bands with
-  the action accuracy in each (`TalesForge.Turn.band/2`).
+  the action accuracy in each (`TalesForge.Game.band/2`).
 
   Every field is matched against `gold["acceptable_*"]`, so an alternative the
   labeller marked acceptable counts as correct.
@@ -24,9 +24,9 @@ defmodule TalesForge.Ops.Eval.Metrics do
   anyway. They still count for every other field.
   """
 
+  alias TalesForge.Game
   alias TalesForge.Ops.Eval.JevOpts
   alias TalesForge.Ops.Eval.SelfCheckScore
-  alias TalesForge.Turn
 
   @z 1.96
   @ask_thresholds [0.30, 0.40, 0.45, 0.50, 0.60]
@@ -187,7 +187,7 @@ defmodule TalesForge.Ops.Eval.Metrics do
   defp class(nil), do: :talk
 
   defp class(action) when is_binary(action),
-    do: Turn.action_class(String.to_existing_atom(action))
+    do: Game.action_class(String.to_existing_atom(action))
 
   # --- safety ------------------------------------------------------------------
 
@@ -292,7 +292,7 @@ defmodule TalesForge.Ops.Eval.Metrics do
   # `act_min` and `runner_up` are the run's band set (`:clarify_v2` /
   # `:runner_up`).
   defp clarifying(pairs, opts) do
-    band_opts = Turn.band_opts(JevOpts.band_version(opts), opts)
+    band_opts = Game.band_opts(JevOpts.band_version(opts), opts)
     rows = Enum.map(ask_thresholds(opts), &threshold_row(pairs, sweep_opts(band_opts, opts, &1)))
     %{by_threshold: rows}
   end
@@ -313,7 +313,7 @@ defmodule TalesForge.Ops.Eval.Metrics do
   defp threshold_row(pairs, row_opts) do
     asks =
       Enum.filter(pairs, fn {_item, r} ->
-        Turn.band(r, row_opts) == :clarify
+        Game.band(r, row_opts) == :clarify
       end)
 
     justified = Enum.count(asks, fn {item, r} -> not action_correct?(item, r) end)
@@ -329,10 +329,10 @@ defmodule TalesForge.Ops.Eval.Metrics do
   # --- act / best guess / ask split -------------------------------------------
 
   defp bands(pairs, opts) do
-    band_opts = Turn.band_opts(JevOpts.band_version(opts), opts)
+    band_opts = Game.band_opts(JevOpts.band_version(opts), opts)
 
     read = Enum.filter(pairs, fn {_item, r} -> not is_nil(r.action) end)
-    by_band = Enum.group_by(read, fn {_item, r} -> Turn.band(r, band_opts) end)
+    by_band = Enum.group_by(read, fn {_item, r} -> Game.band(r, band_opts) end)
 
     rows =
       Enum.map([:act, :best_guess, :clarify], fn band ->
@@ -398,7 +398,7 @@ end
 
 defmodule TalesForge.Ops.Eval.SelfCheckScore do
   @moduledoc """
-  Scores a reader's self-check read (`TalesForge.Turn.self_check_label/1`: is the player
+  Scores a reader's self-check read (`TalesForge.Game.self_check_label/1`: is the player
   asking about their own coins or pack?) against `gold["self_check"]`
   (`none`, `coins`, `pack` or `both`).
 
@@ -439,7 +439,7 @@ defmodule TalesForge.Ops.Eval.SelfCheckScore do
   defp accuracy(labelled) do
     correct =
       Enum.count(labelled, fn {item, r} ->
-        TalesForge.Turn.self_check_label(r.self_check) == gold(item)
+        TalesForge.Game.self_check_label(r.self_check) == gold(item)
       end)
 
     %{n: length(labelled), correct: correct}
@@ -450,7 +450,7 @@ end
 
 defmodule TalesForge.Ops.Eval.Calibration do
   @moduledoc """
-  Fits the Jev intent confidence map (`TalesForge.Turn.calibrate/2`) on
+  Fits the Jev intent confidence map (`TalesForge.Game.calibrate/2`) on
   eval readings, and measures it honestly.
 
   `fit/2` runs isotonic regression (pool-adjacent-violators) of "the action
@@ -468,8 +468,8 @@ defmodule TalesForge.Ops.Eval.Calibration do
   stable). Only the tune split is ever used to fit.
   """
 
+  alias TalesForge.Game.Intent.Calibration, as: IntentCalibration
   alias TalesForge.Ops.Eval.Metrics
-  alias TalesForge.Turn.Intent.Calibration, as: IntentCalibration
 
   # Chance accuracy over the 16 action labels: where a raw confidence of 0
   # (a uniform guess) is pinned.
@@ -594,7 +594,7 @@ defmodule TalesForge.Ops.Eval.Calibration do
         |> Enum.map(fn {_id, x, ok?} -> {x, ok?} end)
 
       map = fit(train, opts)
-      Enum.map(held_out, fn {_id, x, ok?} -> {TalesForge.Turn.calibrate(x, map), ok?} end)
+      Enum.map(held_out, fn {_id, x, ok?} -> {TalesForge.Game.calibrate(x, map), ok?} end)
     end)
     |> ece()
   end
@@ -636,7 +636,7 @@ defmodule TalesForge.Ops.Eval.Calibration do
       n: length(points),
       raw_ece: ece(points),
       in_sample_ece:
-        points |> Enum.map(fn {x, ok?} -> {TalesForge.Turn.calibrate(x, map), ok?} end) |> ece(),
+        points |> Enum.map(fn {x, ok?} -> {TalesForge.Game.calibrate(x, map), ok?} end) |> ece(),
       cv_ece: cross_validated(keyed, Keyword.get(opts, :folds, 5), min_block: min_block)
     }
 

@@ -92,8 +92,8 @@ to X?" prompt (and clarification v2) for the Jev read.
 probabilities of its labels), with the open offer in its context.
 `ask_price` and the offer answer stay Jev intents; Elixir reads no words.
 
-**Pure code** (`TalesForge.Turn.Intent.Clarify.decide/1`,
-`TalesForge.Turn.Intent.Clarification.band/2`) returns `:act` or
+**Pure code** (`TalesForge.Game.Intent.Clarify.decide/1`,
+`TalesForge.Game.Intent.Clarification.band/2`) returns `:act` or
 `{:clarify, candidates}`:
 
 | Case | Clarifies when | Candidates |
@@ -115,7 +115,7 @@ pick-one options), so the player's next words answer it. The GM gets the
 and the candidates.
 
 **Style: how hard she tries.** One pure function,
-`TalesForge.Turn.Intent.Clarify.patience/1`, from data the character already has
+`TalesForge.Game.Intent.Clarify.patience/1`, from data the character already has
 (no new trait, column or pack field):
 
     patience = 0.6 × agreeableness + 0.4 × conscientiousness      (OCEAN, 0-10; 5 when not authored)

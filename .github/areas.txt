@@ -40,31 +40,31 @@ type TalesForge.World.Prices.Turn
 [items]
 files lib/ex_tales_forge/items/
 
-[turn]
-files lib/ex_tales_forge/turn.ex
-files lib/ex_tales_forge/turn/
-files lib/ex_tales_forge/turn/workers/
-public TalesForge.Turn
-type TalesForge.Turn.Schemas.GameSession
-type TalesForge.Turn.Schemas.Turn
-type TalesForge.Turn.Schemas.TurnRecord
-type TalesForge.Turn.Schemas.SessionEvent
-type TalesForge.Turn.Structs.SingleAction
-type TalesForge.Turn.Structs.PlayerAction
-type TalesForge.Turn.Structs.IntentExtraction
-type TalesForge.Turn.Structs.HandlerResult
-type TalesForge.Turn.Structs.GMStructuredResponse
-type TalesForge.Turn.Intent.Clarify.Input
-type TalesForge.Turn.Intent.Calibration
-type TalesForge.Turn.Checks.SelfCheck
-# `TalesForge.Turn.Tales.Viewer` (who is looking) is a struct that Accounts and
-# the web player gate read. `TalesForge.Turn.Tales.Tale` is the struct of one row
+[game]
+files lib/ex_tales_forge/game.ex
+files lib/ex_tales_forge/game/
+files lib/ex_tales_forge/game/workers/
+public TalesForge.Game
+type TalesForge.Game.Schemas.GameSession
+type TalesForge.Game.Schemas.Turn
+type TalesForge.Game.Schemas.TurnRecord
+type TalesForge.Game.Schemas.SessionEvent
+type TalesForge.Game.Structs.SingleAction
+type TalesForge.Game.Structs.PlayerAction
+type TalesForge.Game.Structs.IntentExtraction
+type TalesForge.Game.Structs.HandlerResult
+type TalesForge.Game.Structs.GMStructuredResponse
+type TalesForge.Game.Intent.Clarify.Input
+type TalesForge.Game.Intent.Calibration
+type TalesForge.Game.Checks.SelfCheck
+# `TalesForge.Game.Tales.Viewer` (who is looking) is a struct that Accounts and
+# the web player gate read. `TalesForge.Game.Tales.Tale` is the struct of one row
 # of "Your tales" that the home page matches (issue 897).
-type TalesForge.Turn.Tales.Viewer
-type TalesForge.Turn.Tales.Tale
+type TalesForge.Game.Tales.Viewer
+type TalesForge.Game.Tales.Tale
 # "Your tales" for the home page and the play page. Before issue 897 the module
 # was in no area (Fredrik's decision in issue 897).
-public TalesForge.Turn.Tales
+public TalesForge.Game.Tales
 
 [ai]
 files lib/ex_tales_forge/ai/

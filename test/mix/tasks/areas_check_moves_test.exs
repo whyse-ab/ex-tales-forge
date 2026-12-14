@@ -81,6 +81,37 @@ defmodule Mix.Tasks.Areas.Check.MovesTest do
     assert moved_paths(dir, base) == %{}
   end
 
+  test "moved files with a nested module of the same short name map to their own targets", %{
+    dir: dir
+  } do
+    write(dir, "lib/turn/rules/growth.ex", """
+    defmodule TalesForge.Turn.Rules.Progression do
+      defmodule Run do
+      end
+    end
+    """)
+
+    write(dir, "lib/ops/deploy/lanes.ex", """
+    defmodule TalesForge.Ops.Deploy.Lanes do
+      defmodule Run do
+      end
+    end
+    """)
+
+    base = commit(dir)
+
+    move(dir, "lib/turn/rules/growth.ex", "lib/game/rules/growth.ex", """
+    defmodule TalesForge.Game.Rules.Progression do
+      defmodule Run do
+      end
+    end
+    """)
+
+    git!(dir, ["add", "lib"])
+
+    assert moved_paths(dir, base) == %{"lib/turn/rules/growth.ex" => "lib/game/rules/growth.ex"}
+  end
+
   test "a deleted file whose modules are gone is not mapped", %{dir: dir} do
     write(dir, "lib/coerce.ex", "defmodule TalesForge.Coerce do\nend\n")
     write(dir, "lib/keep.ex", "defmodule TalesForge.Keep do\nend\n")
@@ -102,7 +133,7 @@ defmodule Mix.Tasks.Areas.Check.MovesTest do
 
     mods = File.cd!(dir, fn -> Moves.unassigned_modules(base) end)
 
-    assert MapSet.member?(mods, "TalesForge.Turn.Rules.Coerce")
+    assert MapSet.member?(mods, "TalesForge.Game.Rules.Coerce")
     refute MapSet.member?(mods, "TalesForge.World.Clock")
     assert Moves.unassigned_modules(nil) == MapSet.new()
   end

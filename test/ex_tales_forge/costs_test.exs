@@ -2,11 +2,11 @@ defmodule TalesForge.CostsTest do
   use TalesForge.DataCase, async: false
 
   alias TalesForge.AI.Calls
+  alias TalesForge.Game.Sessions
   alias TalesForge.Ops.Admin.Costs
   alias TalesForge.Ops.Admin.Costs.Peer
   alias TalesForge.Ops.Admin.Costs.PlaytestRuns
   alias TalesForge.Schemas.AICall
-  alias TalesForge.Turn.Sessions
 
   # 2026-10-15 12:00 in Stockholm (CEST, UTC+2): day starts 2026-10-14 22:00Z,
   # month starts 2026-09-30 22:00Z.

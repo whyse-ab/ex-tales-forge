@@ -1,11 +1,11 @@
 defmodule TalesForge.Ops.Playtest.ReportsTest do
   use TalesForge.DataCase, async: true
 
-  alias TalesForge.Turn.Sessions
+  alias TalesForge.Game.Schemas.SessionEvent
+  alias TalesForge.Game.Schemas.Turn
+  alias TalesForge.Game.Sessions
   alias TalesForge.Ops.Playtest.Reports
   alias TalesForge.Repo
-  alias TalesForge.Turn.Schemas.SessionEvent
-  alias TalesForge.Turn.Schemas.Turn
 
   doctest Reports
 

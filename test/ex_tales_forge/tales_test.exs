@@ -6,11 +6,11 @@ defmodule TalesForge.TalesTest do
   alias TalesForge.Characters
   alias TalesForge.Characters.Creation, as: CC
   alias TalesForge.Characters.Drafts
+  alias TalesForge.Game.Schemas.GameSession
+  alias TalesForge.Game.Sessions
+  alias TalesForge.Game.Tales
+  alias TalesForge.Game.Tales.Viewer
   alias TalesForge.Repo
-  alias TalesForge.Turn.Schemas.GameSession
-  alias TalesForge.Turn.Sessions
-  alias TalesForge.Turn.Tales
-  alias TalesForge.Turn.Tales.Viewer
 
   @team %Viewer{owner: "wren", team?: true}
 

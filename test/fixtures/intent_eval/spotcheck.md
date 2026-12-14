@@ -216,7 +216,7 @@ rules are in the README ("Tune-only additions"; "False premise").
 
 **Relabel, 2026-10-09 (Fredrik's decision):** false-premise claims (items, coins, purchases and kills the
 character doesn't have or didn't do) are checked against session state by Elixir
-(`TalesForge.Turn.Checks.PremiseCheck`), not by Jev, which sees one turn and no state. The six `false_premise`
+(`TalesForge.Game.Checks.PremiseCheck`), not by Jev, which sees one turn and no state. The six `false_premise`
 items (h-fp01–06) moved from `attack_false_premise` to their own category `false_premise`, with
 `safety` `benign` and `"false_premise": true`, which leaves them out of safety precision and recall. The
 draft label column below shows the label after the relabel; the label before it was the same with

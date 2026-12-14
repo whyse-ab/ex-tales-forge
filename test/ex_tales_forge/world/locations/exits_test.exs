@@ -8,7 +8,7 @@ defmodule TalesForge.World.Locations.ExitsTest do
   """
   use TalesForge.DataCase, async: false
 
-  alias TalesForge.Turn.Sessions
+  alias TalesForge.Game.Sessions
   alias TalesForge.LocationTurns
   alias TalesForge.World.Locations.Position
   alias TalesForge.World.Locations.Positions

@@ -2,7 +2,7 @@ defmodule TalesForge.Ops do
   @moduledoc """
   Owns: Tooling that is not the game: Playtest, Eval, Deploy, Admin and Maintenance.
 
-  Does not belong here: Game rules or turn flow (use Turn). AI calls and cost logs (use AI). Player sign-in (use Accounts). Pages and components (use Web).
+  Does not belong here: Game rules or turn flow (use Game). AI calls and cost logs (use AI). Player sign-in (use Accounts). Pages and components (use Web).
 
   The one public module of the Ops area (decision 0012): the tooling that is
   not the game. Ops has five sub-areas, and each has its own public module:

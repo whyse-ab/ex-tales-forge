@@ -9,6 +9,7 @@ defmodule Mix.Tasks.Areas.Check.Moves do
   moved caller file is not a new allowlist entry.
   """
 
+  alias Mix.Tasks.Health.Check.Params
   alias Mix.Tasks.Health.Check.Renames
   alias TalesForge.Ops.Deploy.Lanes
 
@@ -97,7 +98,12 @@ defmodule Mix.Tasks.Areas.Check.Moves do
     out
   end
 
+  # A nested defmodule gets the full name of its parent module (Params.modules/2),
+  # so two nested modules with the same short name in different files stay different.
   defp defined_modules(text) do
-    ~r/^\s*defmodule\s+([A-Z][\w.]*)/m |> Regex.scan(text) |> Enum.map(&Enum.at(&1, 1))
+    case Code.string_to_quoted(text) do
+      {:ok, ast} -> ast |> Params.modules(nil) |> Enum.map(&elem(&1, 0))
+      {:error, _} -> []
+    end
   end
 end

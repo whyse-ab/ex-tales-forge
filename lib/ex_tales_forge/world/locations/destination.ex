@@ -11,7 +11,7 @@ defmodule TalesForge.World.Locations.Destination do
   knows of give no move, and the GM is told "There's no X you know of."
   """
 
-  alias TalesForge.Turn.Rules.Movement
+  alias TalesForge.Game.Rules.Movement
 
   @phrase ~r/\b(?:to|towards?)\s+the\s+([\p{L}' -]+?)(?=\s+(?:by|near|on|in|at|with|and|beside|of)\b|[,.!?;]|$)/iu
   # A general word ("the inn") is no name of its own.

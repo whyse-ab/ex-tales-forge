@@ -15,7 +15,7 @@ defmodule TalesForge.Characters.Bookmarks.Bookmark do
 
   schema "character_bookmarks" do
     belongs_to :character, TalesForge.Characters.Schemas.GameCharacter
-    belongs_to :turn, TalesForge.Turn.Schemas.Turn
+    belongs_to :turn, TalesForge.Game.Schemas.Turn
 
     timestamps(type: :utc_datetime, updated_at: false)
   end
@@ -47,8 +47,8 @@ defmodule TalesForge.Characters.Bookmarks do
 
   alias TalesForge.Characters.Bookmarks.Bookmark
   alias TalesForge.Characters.Schemas.GameCharacter
+  alias TalesForge.Game.Schemas.Turn
   alias TalesForge.Repo
-  alias TalesForge.Turn.Schemas.Turn
 
   @excerpt_chars 120
 

@@ -21,7 +21,7 @@ defmodule TalesForge.AI.Prompt.Sections.Rules do
   @impl true
   def render(ctx),
     do:
-      TalesForge.Turn.Rules.SkillSplit.rules_text(
+      TalesForge.Game.Rules.SkillSplit.rules_text(
         ctx.data.rules,
         TalesForge.AI.Prompt.Ctx.flag?(ctx, :skill_split)
       )
@@ -45,7 +45,7 @@ defmodule TalesForge.AI.Prompt.Sections.CharacterSheet do
   use TalesForge.AI.Prompt.Section, id: :character_sheet, slot: :session
 
   @impl true
-  def render(ctx), do: TalesForge.Turn.Context.character_sheet(ctx.data.world_state)
+  def render(ctx), do: TalesForge.Game.Context.character_sheet(ctx.data.world_state)
 end
 
 defmodule TalesForge.AI.Prompt.Sections.Opening do
@@ -54,7 +54,7 @@ defmodule TalesForge.AI.Prompt.Sections.Opening do
 
   @impl true
   def render(ctx),
-    do: TalesForge.Turn.Context.opening_section(Map.get(ctx.data, :opening_scene))
+    do: TalesForge.Game.Context.opening_section(Map.get(ctx.data, :opening_scene))
 end
 
 defmodule TalesForge.AI.Prompt.Sections.PerceivedFacts do
@@ -62,7 +62,7 @@ defmodule TalesForge.AI.Prompt.Sections.PerceivedFacts do
   use TalesForge.AI.Prompt.Section, id: :perceived_facts, slot: :turn
 
   @impl true
-  def render(ctx), do: TalesForge.Turn.Context.perceived_facts_section(ctx.data)
+  def render(ctx), do: TalesForge.Game.Context.perceived_facts_section(ctx.data)
 end
 
 defmodule TalesForge.AI.Prompt.Sections.IntentContext do
@@ -207,7 +207,7 @@ end
 
 defmodule TalesForge.AI.Prompt.Sections.Gestures do
   @moduledoc """
-  The gestures the GM used in recent turns (`TalesForge.Turn.Checks.Gestures`).
+  The gestures the GM used in recent turns (`TalesForge.Game.Checks.Gestures`).
 
       iex> TalesForge.AI.Prompt.Sections.Gestures.text([])
       nil
@@ -218,7 +218,7 @@ defmodule TalesForge.AI.Prompt.Sections.Gestures do
   def render(ctx), do: text(Map.get(ctx.data, :recent_gestures))
 
   @doc "The section listing spent gestures, or nil when there are none."
-  @spec text([TalesForge.Turn.Checks.Gestures.t()] | nil) :: String.t() | nil
+  @spec text([TalesForge.Game.Checks.Gestures.t()] | nil) :: String.t() | nil
   def text(nil), do: nil
   def text([]), do: nil
 
@@ -236,12 +236,12 @@ defmodule TalesForge.AI.Prompt.Sections.SceneNow do
   use TalesForge.AI.Prompt.Section, id: :scene_now, slot: :turn
 
   @impl true
-  def render(ctx), do: TalesForge.Turn.Context.scene_now_section(ctx.data)
+  def render(ctx), do: TalesForge.Game.Context.scene_now_section(ctx.data)
 end
 
 defmodule TalesForge.AI.Prompt.Sections.OutcomeRecord do
   @moduledoc """
-  The outcome record of the turn (`TalesForge.Turn.OutcomeRecord`). The GM
+  The outcome record of the turn (`TalesForge.Game.OutcomeRecord`). The GM
   narrates each accepted and each rejected action, and states no coin or item
   change that the record does not contain.
 
@@ -250,7 +250,7 @@ defmodule TalesForge.AI.Prompt.Sections.OutcomeRecord do
   """
   use TalesForge.AI.Prompt.Section, id: :outcome_record, slot: :turn
 
-  alias TalesForge.Turn.OutcomeRecord
+  alias TalesForge.Game.OutcomeRecord
 
   @impl true
   def render(ctx), do: text(Map.get(ctx.data, :outcome_record))
@@ -271,7 +271,7 @@ end
 defmodule TalesForge.AI.Prompt.Sections.Premise do
   @moduledoc """
   The claims in the player's words that the session state contradicts
-  (`data[:premise_findings]`, from `TalesForge.Turn.Checks.PremiseCheck`), with a
+  (`data[:premise_findings]`, from `TalesForge.Game.Checks.PremiseCheck`), with a
   short correction each.
 
       iex> TalesForge.AI.Prompt.Sections.Premise.text([])
@@ -283,7 +283,7 @@ defmodule TalesForge.AI.Prompt.Sections.Premise do
   def render(ctx), do: text(Map.get(ctx.data, :premise_findings))
 
   @doc "The GM note for `findings`, or nil when there are none."
-  @spec text([TalesForge.Turn.Checks.PremiseCheck.finding()] | nil) :: String.t() | nil
+  @spec text([TalesForge.Game.Checks.PremiseCheck.finding()] | nil) :: String.t() | nil
   def text(nil), do: nil
   def text([]), do: nil
 
@@ -301,32 +301,32 @@ end
 defmodule TalesForge.AI.Prompt.Sections.SkillSplit do
   @moduledoc """
   The parts of a skill split, with the level, the roll and the result of
-  each part (`TalesForge.Turn.Rules.SkillSplit.prompt_section/1`). Only with
+  each part (`TalesForge.Game.Rules.SkillSplit.prompt_section/1`). Only with
   `SKILL_SPLIT=on`.
   """
   use TalesForge.AI.Prompt.Section, id: :skill_split, slot: :turn
 
   @impl true
   def render(ctx),
-    do: TalesForge.Turn.Rules.SkillSplit.prompt_section(Map.get(ctx.data, :mechanical))
+    do: TalesForge.Game.Rules.SkillSplit.prompt_section(Map.get(ctx.data, :mechanical))
 end
 
 defmodule TalesForge.AI.Prompt.Sections.Combat do
   @moduledoc """
   The combat exchange that the server rolled: who attacked whom, both rolls,
-  both results and the wounds (`TalesForge.Turn.Rules.Combat.prompt_section/1`).
+  both results and the wounds (`TalesForge.Game.Rules.Combat.prompt_section/1`).
   Renders nothing on a turn without an exchange.
   """
   use TalesForge.AI.Prompt.Section, id: :combat, slot: :turn
 
   @impl true
-  def render(ctx), do: TalesForge.Turn.Rules.Combat.prompt_section(Map.get(ctx.data, :combat))
+  def render(ctx), do: TalesForge.Game.Rules.Combat.prompt_section(Map.get(ctx.data, :combat))
 end
 
 defmodule TalesForge.AI.Prompt.Sections.Fallen do
   @moduledoc """
   The dead and the downed people of the session's cast
-  (`TalesForge.Turn.Rules.Combat.fallen_section/2`). Empty when nobody is dead or
+  (`TalesForge.Game.Rules.Combat.fallen_section/2`). Empty when nobody is dead or
   down.
   """
   use TalesForge.AI.Prompt.Section, id: :fallen, slot: :turn
@@ -334,7 +334,7 @@ defmodule TalesForge.AI.Prompt.Sections.Fallen do
   @impl true
   def render(ctx),
     do:
-      TalesForge.Turn.Rules.Combat.fallen_section(
+      TalesForge.Game.Rules.Combat.fallen_section(
         Map.get(ctx.data, :world_state),
         Map.get(ctx.data, :cast)
       )
@@ -345,7 +345,7 @@ defmodule TalesForge.AI.Prompt.Sections.RestGrowth do
   use TalesForge.AI.Prompt.Section, id: :rest_growth, slot: :turn
 
   @impl true
-  def render(ctx), do: TalesForge.Turn.Context.rest_growth_section(ctx.data)
+  def render(ctx), do: TalesForge.Game.Context.rest_growth_section(ctx.data)
 end
 
 defmodule TalesForge.AI.Prompt.Sections.PlayerRequest do
@@ -353,7 +353,7 @@ defmodule TalesForge.AI.Prompt.Sections.PlayerRequest do
   use TalesForge.AI.Prompt.Section, id: :player_request, slot: :turn
 
   @impl true
-  def render(ctx), do: TalesForge.Turn.Context.player_request_section(ctx.data)
+  def render(ctx), do: TalesForge.Game.Context.player_request_section(ctx.data)
 end
 
 defmodule TalesForge.AI.Prompt.Sections.GmTurnAction do
@@ -362,9 +362,9 @@ defmodule TalesForge.AI.Prompt.Sections.GmTurnAction do
   # the handler result. It follows the turn sections with no separator.
   use TalesForge.AI.Prompt.Section, id: :gm_turn_action, slot: :turn
 
-  alias TalesForge.Turn.Context
-  alias TalesForge.Turn.Structs.HandlerResult
-  alias TalesForge.Turn.Structs.PlayerAction
+  alias TalesForge.Game.Context
+  alias TalesForge.Game.Structs.HandlerResult
+  alias TalesForge.Game.Structs.PlayerAction
 
   @impl true
   def glue, do: ""
@@ -372,7 +372,7 @@ defmodule TalesForge.AI.Prompt.Sections.GmTurnAction do
   @impl true
   def render(%{data: data}), do: Context.mechanical_bounds(data.mechanical) <> tail(data)
 
-  # An unclear turn (`TalesForge.Turn.Intent.Clarify`): nothing happened, so the
+  # An unclear turn (`TalesForge.Game.Intent.Clarify`): nothing happened, so the
   # tail has no action to answer and no handler result. The question in the
   # player-request section above is all the GM voices (Gorim session
   # c716026a: the action tail made the GM narrate a payment that never moved).
@@ -403,7 +403,7 @@ defmodule TalesForge.AI.Prompt.Sections.GmTurnAction do
     })
   end
 
-  # The board's decision on a buy or a sale (`TalesForge.Turn.Board.trade_outcome/2`):
+  # The board's decision on a buy or a sale (`TalesForge.Game.Board.trade_outcome/2`):
   # the GM narrates that outcome and no other.
   defp trade_line(%{"status" => "done", "detail" => detail}),
     do:
@@ -442,7 +442,7 @@ end
 
 defmodule TalesForge.AI.Prompt.Sections.NoticedDetails do
   @moduledoc """
-  What the character notices this turn (`TalesForge.Turn.Notice.Detail`,
+  What the character notices this turn (`TalesForge.Game.Notice.Detail`,
   `SKILL_DETAIL_LEVEL=on`). At most 3 lines.
 
       iex> TalesForge.AI.Prompt.Sections.NoticedDetails.text(nil)
@@ -500,12 +500,12 @@ end
 
 defmodule TalesForge.AI.Prompt.Sections.StateFacts do
   @moduledoc """
-  The character's coins and pack (`TalesForge.Turn.Checks.StateFacts`), with the rule
+  The character's coins and pack (`TalesForge.Game.Checks.StateFacts`), with the rule
   to answer the player's questions about them from these facts.
   """
   use TalesForge.AI.Prompt.Section, id: :state_facts, slot: :turn
 
-  alias TalesForge.Turn.Checks.StateFacts
+  alias TalesForge.Game.Checks.StateFacts
 
   @impl true
   def render(ctx) do

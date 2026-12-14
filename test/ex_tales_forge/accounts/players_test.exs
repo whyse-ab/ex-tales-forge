@@ -6,8 +6,8 @@ defmodule TalesForge.Accounts.PlayersTest do
   alias TalesForge.Accounts.Players
   alias TalesForge.Accounts.Players.{AdmitRule, Player, Profile}
   alias TalesForge.AI.Calls
+  alias TalesForge.Game.Sessions
   alias TalesForge.Schemas.AICall
-  alias TalesForge.Turn.Sessions
 
   doctest TalesForge.Accounts.Players
 
@@ -105,8 +105,8 @@ defmodule TalesForge.Accounts.PlayersTest do
     alias TalesForge.Characters.Drafts
     alias TalesForge.Characters.Drafts.StoredDraft
     alias TalesForge.Characters.Schemas.GameCharacter
-    alias TalesForge.Turn.Schemas.GameSession
-    alias TalesForge.Turn.Schemas.Turn
+    alias TalesForge.Game.Schemas.GameSession
+    alias TalesForge.Game.Schemas.Turn
 
     # A player with a session (turn, character, AI call, queued job) and a draft.
     defp populate!(x_id) do

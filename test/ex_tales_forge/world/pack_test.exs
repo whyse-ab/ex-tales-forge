@@ -4,7 +4,7 @@ defmodule TalesForge.World.PackTest do
   alias TalesForge.Characters.People
 
   alias TalesForge.Characters.Roster
-  alias TalesForge.Turn.Sessions
+  alias TalesForge.Game.Sessions
   alias TalesForge.Repo
   alias TalesForge.World.Crossroads
   alias TalesForge.World.Fronts

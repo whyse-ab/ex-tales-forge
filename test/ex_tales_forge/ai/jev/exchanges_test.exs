@@ -4,9 +4,9 @@ defmodule TalesForge.AI.Jev.ExchangesTest do
   import Ecto.Query
 
   alias TalesForge.AI.Jev.Exchanges
-  alias TalesForge.Turn.Sessions
+  alias TalesForge.Game.Schemas.Turn
+  alias TalesForge.Game.Sessions
   alias TalesForge.Repo
-  alias TalesForge.Turn.Schemas.Turn
   alias TalesForge.World.Schemas.Scene
 
   defp turn(session, n) do

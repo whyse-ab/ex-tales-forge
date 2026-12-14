@@ -7,7 +7,7 @@ defmodule TalesForge.WorldCollectLinesTest do
   """
   use TalesForge.DataCase, async: false
 
-  alias TalesForge.Turn.Sessions
+  alias TalesForge.Game.Sessions
   alias TalesForge.World
 
   describe "collect/2" do
