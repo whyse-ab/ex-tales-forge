@@ -96,4 +96,27 @@ defmodule TalesForge.Characters.Memory.LogTest do
     assert length(kinds.(here)) == 2
     assert kinds.(away) == []
   end
+
+  # Recall keeps 5 rows. Rows that tie on weight and tick come back by text,
+  # so two sessions with the same memories send the GM the same rows.
+  test "recall breaks ties on weight and tick by text" do
+    {:ok, session} = Sessions.create_session(%{name: "Mem ties", adventure_id: "tin_valley"})
+    pc = Store.get_by_slug(session.id, "innkeep")
+
+    for text <- ~w(f d b e a c) do
+      %Memory.Entry{}
+      |> Memory.Entry.changeset(%{
+        character_id: pc.id,
+        kind: "memory",
+        tier: "short",
+        text: text,
+        tick: 7,
+        weight: 1.0,
+        about: ["lamp"]
+      })
+      |> Repo.insert!()
+    end
+
+    assert Enum.map(Memory.Log.recall(pc, ["lamp"]), & &1.text) == ~w(a b c d e)
+  end
 end

@@ -237,7 +237,7 @@ defmodule TalesForge.Characters.Memory.Log do
     Memory.Entry
     |> where([m], m.character_id == ^id and m.tier in ["short", "long"])
     |> where([m], fragment("? && ?", m.about, ^ids))
-    |> order_by([m], desc: m.weight, desc: m.tick)
+    |> order_by([m], desc: m.weight, desc: m.tick, asc: m.text, asc: m.id)
     |> limit(^cap)
     |> Repo.all()
   end
