@@ -19,6 +19,7 @@
 files lib/ex_tales_forge/characters.ex
 files lib/ex_tales_forge/characters/
 public TalesForge.Characters
+public TalesForge.Characters.Memory.Relationships
 type TalesForge.Characters.GameCharacter
 type TalesForge.Characters.Schemas.GameCharacter
 type TalesForge.Characters.Memory.Entry
