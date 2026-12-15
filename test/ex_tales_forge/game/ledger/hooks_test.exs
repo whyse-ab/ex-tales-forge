@@ -83,7 +83,7 @@ defmodule TalesForge.Game.Ledger.HooksTest do
 
   describe "hooks as ledger facts" do
     test "the tin_valley start books a hook fact for osric_nest and a knows_hook fact for Brenna",
-         %{id: id, me: me, brenna: brenna} do
+         %{id: id, brenna: brenna} do
       hooks = Facts.facts(rows(id), "hook")
       assert Enum.count(hooks, &(&1["id"] == "osric_nest")) == 1
 
