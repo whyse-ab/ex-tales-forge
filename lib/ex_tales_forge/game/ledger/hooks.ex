@@ -1,6 +1,6 @@
 defmodule TalesForge.Game.Ledger.Hooks do
   @moduledoc """
-  Hooks as ledger facts (#899, decision 0031). Pure reads of the fact ledger.
+  Hooks as ledger facts (#899, decision 0032). Pure reads of the fact ledger.
 
     * `%{"fact" => "hook", "id" => id, "text" => text, "names" => names}`: one
       per hook of the adventure, booked at the start.

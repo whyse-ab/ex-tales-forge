@@ -1,6 +1,6 @@
 defmodule TalesForge.Game.Ledger.HooksTest do
   @moduledoc """
-  Hooks told only once, as ledger facts and NPC moves (#899, decision 0031).
+  Hooks told only once, as ledger facts and NPC moves (#899, decision 0032).
   Jev and the LLM are stubbed (`TalesForge.Game.Ledger.TalkStub`).
   """
   use TalesForge.DataCase, async: false
