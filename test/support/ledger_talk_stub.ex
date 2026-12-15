@@ -9,13 +9,16 @@ defmodule TalesForge.Game.Ledger.TalkStub do
     * `speak/3` sends `{:llm_speak, system, user}` to that pid and replies
       the next line of the `:ledger_talk_lines` list (the last line stays),
       or `"The stub narrates."`.
+    * Both send `{:talk_opts, opts}` too, so a test can check the session id
+      that the model call carries.
   """
 
   @behaviour TalesForge.Game.Ledger.Talk.Adapter
 
   @impl true
-  def read(text, commands, _opts) do
+  def read(text, commands, opts) do
     notify({:jev_read, text, commands})
+    notify({:talk_opts, opts})
 
     case Map.fetch(Application.get_env(:ex_tales_forge, :ledger_talk_reads, %{}), text) do
       {:ok, command} -> if command in commands, do: {:ok, command}, else: :none
@@ -24,8 +27,9 @@ defmodule TalesForge.Game.Ledger.TalkStub do
   end
 
   @impl true
-  def speak(system, user, _opts) do
+  def speak(system, user, opts) do
     notify({:llm_speak, system, user})
+    notify({:talk_opts, opts})
 
     case Application.get_env(:ex_tales_forge, :ledger_talk_lines, []) do
       [] ->

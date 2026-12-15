@@ -43,8 +43,6 @@ defmodule TalesForge.Game.Ledger.Talk do
   alias TalesForge.Game.Ledger.Allowed
   alias TalesForge.Game.Ledger.Facts
 
-  @tries 2
-
   @narrator "You are the narrator of a fantasy tale. Narrate in two or three sentences, " <>
               "in the second person, what the character does and perceives. " <>
               "Use only the facts below. Add no items, coins or outcomes."
@@ -68,42 +66,6 @@ defmodule TalesForge.Game.Ledger.Talk do
     do: session_id |> resolve(actor, input) |> narrate()
 
   def player(session_id, actor, text), do: session_id |> read(actor, text) |> narrate()
-
-  @doc """
-  The NPC `npc` speaks to `to`. Its prompt holds its stock and prices. Jev
-  reads its line and the engine checks the offer. On a refusal the NPC
-  speaks again, at most #{@tries} times in total, and corrects itself in
-  character. When every line is refused, the reply has no line.
-  """
-  @spec npc(Ecto.UUID.t(), String.t(), String.t()) :: %{
-          line: String.t() | nil,
-          command: String.t() | nil,
-          outcome: term(),
-          facts: [Ledger.row()]
-        }
-  def npc(session_id, npc, to) do
-    rows = Ledger.load(session_id)
-    line(session_id, npc, {npc_prompt(rows, npc, to), @tries})
-  end
-
-  defp line(session_id, npc, {{system, user}, tries}) do
-    with {:ok, line} <- adapter().speak(system, user, session_id: session_id) do
-      said = session_id |> read(npc, line) |> Map.take([:command, :outcome, :facts])
-
-      case said.outcome do
-        {:refused, reason} when tries > 1 ->
-          line(session_id, npc, {{system, correction(user, line, reason)}, tries - 1})
-
-        {:refused, _reason} ->
-          Map.put(said, :line, nil)
-
-        _accepted_or_speech ->
-          Map.put(said, :line, line)
-      end
-    else
-      {:error, _reason} -> %{line: nil, command: nil, outcome: :speech, facts: []}
-    end
-  end
 
   # The one path for player and NPC words: Jev picks a command, the engine checks it.
   # Two-step rule (#922): game code offers `/accept` and `/decline` to Jev
@@ -164,24 +126,6 @@ defmodule TalesForge.Game.Ledger.Talk do
   end
 
   defp outcome_text({_status, text}), do: text
-
-  defp npc_prompt(rows, npc, to) do
-    wares = Enum.map_join(Facts.wares(rows, npc), "\n", &"- #{&1.item}: #{&1.copper} copper")
-
-    system = """
-    You are #{Facts.name(rows, npc)}, an innkeeper in a fantasy tale. Speak one or two \
-    lines in character, in plain prose. You can offer only these goods, at these prices:
-    #{if wares == "", do: "- nothing", else: wares}
-    """
-
-    {system, "#{Facts.name(rows, to)} stands at your counter."}
-  end
-
-  defp correction(user, line, reason) do
-    user <>
-      "\n\nYou said: \"#{line}\". That is not possible: #{reason}. " <>
-      "Correct yourself in character."
-  end
 
   defp adapter,
     do: Application.get_env(:ex_tales_forge, :ledger_talk, TalesForge.Game.Ledger.Talk.Models)

@@ -148,7 +148,9 @@ defmodule TalesForge.Game.Outcome do
           sim: board.sim,
           cast: board.cast,
           founder: turn.opts[:founder],
-          intention: turn.intention
+          intention: turn.intention,
+          ledger: {turn.ledger, turn.facts},
+          ledger_seq: turn.ledger_seq
         })
     })
   end

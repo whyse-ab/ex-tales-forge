@@ -23,17 +23,20 @@ defmodule TalesForge.Game.Ledger.Cast do
   """
   @spec put_goods(GameSession.t()) :: GameSession.t()
   def put_goods(%GameSession{} = session),
-    do: %{session | world_state: put_goods(session.world_state, session.id)}
-
-  @doc "`world` with the player character's goods from the ledger of `session_id`."
-  @spec put_goods(map() | nil, Ecto.UUID.t()) :: map() | nil
-  def put_goods(%{"character" => %{} = sheet} = world, session_id),
     do: %{
-      world
-      | "character" => Map.merge(sheet, sheet(Ledger.load(session_id), player(session_id)))
+      session
+      | world_state: put_goods(session.world_state, Ledger.load(session.id), player(session.id))
     }
 
-  def put_goods(world, _session_id), do: world
+  @doc """
+  `world` with the goods of the player character `player` (its ledger id,
+  `player/1`) from the ledger `rows` (#930).
+  """
+  @spec put_goods(map() | nil, [Ledger.row()], Ecto.UUID.t() | nil) :: map() | nil
+  def put_goods(%{"character" => %{} = sheet} = world, rows, player) when is_list(rows),
+    do: %{world | "character" => Map.merge(sheet, sheet(rows, player))}
+
+  def put_goods(world, rows, _player) when is_list(rows), do: world
 
   @doc """
   The stock of the people `slugs` of the session, by slug, from the ledger

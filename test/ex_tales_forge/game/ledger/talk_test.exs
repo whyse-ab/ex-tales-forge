@@ -101,17 +101,18 @@ defmodule TalesForge.Game.Ledger.TalkTest do
 
   test "Brenna's prompt holds her real stock and prices", %{id: id} do
     lines([@offer_line])
-    Talk.npc(id, "brenna", "gavin")
+    Talk.Npc.offer({id, Ledger.load(id)}, "brenna", "gavin")
 
     assert_received {:llm_speak, system, user}
     assert system =~ "- stew: 5 copper"
     refute system =~ "rope"
     assert user =~ "Gavin"
+    assert_received {:talk_opts, [session_id: ^id]}
   end
 
   test "Jev reads Brenna's line into a typed offer and the engine accepts it", %{id: id} do
     lines([@offer_line])
-    said = Talk.npc(id, "brenna", "gavin")
+    said = Talk.Npc.offer({id, Ledger.load(id)}, "brenna", "gavin")
 
     assert_received {:jev_read, @offer_line, commands}
     assert "/offer stew" in commands
@@ -130,7 +131,7 @@ defmodule TalesForge.Game.Ledger.TalkTest do
        %{id: id} do
     before = state(id)
     lines([@wrong_line, @fixed_line])
-    said = Talk.npc(id, "brenna", "gavin")
+    said = Talk.Npc.offer({id, Ledger.load(id)}, "brenna", "gavin")
 
     assert_received {:llm_speak, _system, _first}
     assert_received {:llm_speak, _system, second}
@@ -138,18 +139,23 @@ defmodule TalesForge.Game.Ledger.TalkTest do
     assert said.line == @fixed_line
     assert said.outcome == :speech
     assert state(id) == before
-    assert [%{"actor" => "brenna", "reason" => "Brenna has no rope"}] = refusals(id)
+
+    assert [%{"actor" => "brenna", "reason" => "Brenna has no rope"}] =
+             for(%{kind: "ledger.refusal"} = row <- said.facts, do: row.payload)
+
+    assert refusals(id) == []
   end
 
   test "when every line offers stock she does not have, she says nothing and nothing moves",
        %{id: id} do
     before = state(id)
     lines([@wrong_line])
-    said = Talk.npc(id, "brenna", "gavin")
+    said = Talk.Npc.offer({id, Ledger.load(id)}, "brenna", "gavin")
 
     assert %{line: nil, outcome: {:refused, _}} = said
     assert state(id) == before
-    assert length(refusals(id)) == 2
+    assert length(for(%{kind: "ledger.refusal"} <- said.facts, do: 1)) == 2
+    assert refusals(id) == []
   end
 
   test "the narration is never parsed: other narration text changes no fact", %{id: other} do

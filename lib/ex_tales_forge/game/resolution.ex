@@ -35,7 +35,6 @@ defmodule TalesForge.Game.Resolution do
   alias TalesForge.Game.OutcomeRecord
   alias TalesForge.Game.Rules.Actions
   alias TalesForge.Game.Rules.Arrivals
-  alias TalesForge.Game.Rules.Catalogue
   alias TalesForge.Game.Rules.Mechanics
   alias TalesForge.Game.Rules.Progression
   alias TalesForge.Game.Rules.Reflection
@@ -45,7 +44,7 @@ defmodule TalesForge.Game.Resolution do
   alias TalesForge.Game.Actions.SingleAction
 
   alias TalesForge.Game.Apply
-  alias TalesForge.Game.Ledger
+  alias TalesForge.Game.Resolution.Goods
   alias TalesForge.Game.Rules.Train
   alias TalesForge.Game.Rules.WalkThenTrade
   alias TalesForge.Game.Schemas.GameSession
@@ -54,10 +53,8 @@ defmodule TalesForge.Game.Resolution do
   alias TalesForge.World.Perception
   alias TalesForge.World.Tick
 
-  @no_command "goods move only by a command: /buy, /sell, /give, /drop, /pick up or /offer"
-
   @enforce_keys [:session, :handler, :player_action, :mechanical]
-  defstruct [:session, :character, :handler, :player_action, :mechanical, opts: []]
+  defstruct [:session, :character, :handler, :player_action, :mechanical, :turn, opts: []]
 
   @type t :: %__MODULE__{
           session: TalesForge.Game.Schemas.GameSession.t(),
@@ -65,8 +62,17 @@ defmodule TalesForge.Game.Resolution do
           handler: struct(),
           player_action: struct(),
           mechanical: struct(),
+          turn: TalesForge.Game.Turn.State.t() | nil,
           opts: keyword()
         }
+
+  @doc """
+  The board step of the turn `turn`: `resolve/1` books the turn's ledger
+  facts on `turn` (`State.book/2`) and gives the turn back as `:turn`.
+  """
+  @spec resolve(t(), TalesForge.Game.Turn.State.t()) :: map()
+  def resolve(%__MODULE__{} = board, %TalesForge.Game.Turn.State{} = turn),
+    do: resolve(%{board | turn: turn})
 
   @doc """
   The board step: trade, catalogue, clock and move, events, World.Tick,
@@ -76,18 +82,19 @@ defmodule TalesForge.Game.Resolution do
   def resolve(%__MODULE__{session: session} = board) do
     world_before = session.world_state || %{}
     {world_traded, inventory_result, board} = trade_step(world_before, board)
-    {world_paused, improvements, training} = pause_step(world_traded, board)
+    {{world_paused, paused}, improvements, training} = pause_step(world_traded, board)
 
     %{world: world, handler: handler} =
       result =
       %{
+        turn: paused.turn,
         world: world_paused,
         improvements: improvements,
         training: training,
         handler: board.handler
       }
-      |> tick(board, world_before)
-      |> perceive(board)
+      |> tick(paused, world_before)
+      |> perceive(paused)
 
     outcome =
       OutcomeRecord.build(%OutcomeRecord.Input{
@@ -105,12 +112,13 @@ defmodule TalesForge.Game.Resolution do
   # the world, the goods result and `board` with the handler marked rejected
   # or as an unpaid sleep.
   defp trade_step(world_before, %__MODULE__{handler: handler} = board) do
-    {world_traded, traded} =
+    world_walked =
       world_before
       |> put_in(["character"], board.character)
       |> walk_first(board)
-      |> goods(board)
-      |> apply_catalogue(board)
+
+    {world_goods, goods_result, booked} = Goods.goods(world_walked, board)
+    {world_traded, traded, catalogued} = Goods.catalogue({world_goods, goods_result}, booked)
 
     inventory_result = premise_result(handler, traded)
 
@@ -120,61 +128,7 @@ defmodule TalesForge.Game.Resolution do
       |> unpaid_sleep(inventory_result)
       |> decided_trade(inventory_result, board.player_action.action)
 
-    {world_traded, inventory_result, %{board | handler: handler}}
-  end
-
-  # A spend is a ledger spend to the person paid. Another goods action has
-  # no ledger command here, so the engine refuses it (#920).
-  defp goods(world, %__MODULE__{handler: %{handler: h}, player_action: pa} = board)
-       when h in ["inventory", "give"] do
-    action = pa.action
-
-    case action.action_type do
-      :spend ->
-        ledger(world, board.session.id, spend(world, board, action))
-
-      _goods ->
-        ledger(world, board.session.id, {:refuse, :actor, pa.overall_intent || "", @no_command})
-    end
-  end
-
-  defp goods(world, %__MODULE__{}), do: {world, nil}
-
-  defp spend(world, %__MODULE__{session: session, player_action: pa}, action) do
-    copper = (action.parameters || %{})["amount_copper"]
-    payee = action.target in List.wrap(world["present_npcs"]) && person(session.id, action.target)
-
-    cond do
-      not (is_integer(copper) and copper > 0) ->
-        {:refuse, :actor, pa.overall_intent || "", "the payment names no amount"}
-
-      payee in [nil, false] ->
-        {:refuse, :actor, pa.overall_intent || "", "nobody here takes that payment"}
-
-      true ->
-        {:spend, :actor, copper, payee, pa.overall_intent}
-    end
-  end
-
-  # Runs one ledger request of the acting character (`:actor` in `request`
-  # becomes its ledger id), and gives the world with
-  # its goods from the ledger and the result: the engine's reply, or its
-  # refusal.
-  defp ledger(world, session_id, request) do
-    request = put_elem(request, 1, Ledger.Cast.player(session_id))
-
-    case Ledger.run(session_id, request) do
-      {:ok, reply} -> {Ledger.Cast.put_goods(world, session_id), {:ok, %{applied: [reply]}}}
-      {:refused, reason} -> {world, {:error, reason}}
-    end
-  end
-
-  # The ledger id of the person `slug`: the row id of the character.
-  defp person(session_id, slug) do
-    case Characters.get(session_id, slug) do
-      %{row: %{id: id}} -> id
-      nil -> nil
-    end
+    {world_traded, inventory_result, %{catalogued | handler: handler}}
   end
 
   # A trade that walks first (`"move_to"`, `TalesForge.Game.Intent`): the
@@ -259,8 +213,8 @@ defmodule TalesForge.Game.Resolution do
   defp apply_pause_or_train(world, %__MODULE__{handler: %{handler: "train"}} = board),
     do: apply_training(world, board)
 
-  defp apply_pause_or_train(world, %__MODULE__{handler: handler, opts: opts}),
-    do: {Clock.advance(world, ticks(world, handler, opts[:moved_from])), [], nil}
+  defp apply_pause_or_train(world, %__MODULE__{handler: handler, opts: opts} = board),
+    do: {{Clock.advance(world, ticks(world, handler, opts[:moved_from])), board}, [], nil}
 
   # Hierarchical locations (board card 7aba0394, PR 2): a move costs the walk
   # time from the place tree (TalesForge.Game.Rules.Travel), when the places have
@@ -332,11 +286,14 @@ defmodule TalesForge.Game.Resolution do
 
   defp long_rest?(_handler), do: false
 
-  defp apply_training(world, %__MODULE__{
-         session: session,
-         player_action: player_action,
-         opts: opts
-       }) do
+  defp apply_training(
+         world,
+         %__MODULE__{
+           session: session,
+           player_action: player_action,
+           opts: opts
+         } = board
+       ) do
     action = player_action.action
     npc_id = action.target
     present_ids = Map.get(world, "present_npcs", [])
@@ -354,22 +311,10 @@ defmodule TalesForge.Game.Resolution do
       world
       |> put_in(["character"], taught)
       |> Clock.advance(ticks)
-      |> pay_fees(improvements, session.id)
+      |> Goods.pay_fees(improvements, board)
 
-    {world, improvements, training}
-  end
-
-  # The training fee goes from the character to the trainer on the fact
-  # ledger (#920).
-  defp pay_fees(world, improvements, session_id) do
-    Enum.reduce(improvements, world, fn
-      %{"fee_copper" => fee, "trainer_npc_id" => trainer}, world ->
-        request = {:spend, :actor, fee, person(session_id, trainer), "training"}
-        world |> ledger(session_id, request) |> elem(0)
-
-      _attempt, world ->
-        world
-    end)
+    {paid_world, paid_board} = world
+    {{paid_world, paid_board}, improvements, training}
   end
 
   defp trainer_personality(session_id, npc_id) when is_binary(npc_id) and npc_id != "" do
@@ -422,31 +367,6 @@ defmodule TalesForge.Game.Resolution do
       world_state
     end
   end
-
-  # Catalogue v2 (JEV_CATALOGUE_V2): work and equip
-  # (TalesForge.Game.Rules.Catalogue). A wage is a ledger earning. Other
-  # handlers pass through.
-  defp apply_catalogue(
-         {world, traded},
-         %__MODULE__{session: session, handler: %{handler: h} = handler} = board
-       )
-       when h in ["work", "equip"] do
-    act = %Catalogue.Act{handler: handler, text: board.player_action.overall_intent || ""}
-
-    case Catalogue.apply(world, act) do
-      {:error, reason} = error ->
-        Logger.info("catalogue skipped session=#{session.id} reason=#{reason}")
-        {world, error}
-
-      {:ok, %{applied: [%{"kind" => "wage", "copper" => pay}]}} ->
-        ledger(world, session.id, {:earn, :actor, pay, "work"})
-
-      result ->
-        {world, result || traded}
-    end
-  end
-
-  defp apply_catalogue(acc, %__MODULE__{}), do: acc
 
   defp premise_result(%{state_hints: %{"lodging_rejected" => true, "reason" => reason}}, _result),
     do: {:error, reason}

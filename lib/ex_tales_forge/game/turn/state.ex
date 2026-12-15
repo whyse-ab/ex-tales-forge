@@ -31,6 +31,11 @@ defmodule TalesForge.Game.Turn.State do
   (`TalesForge.Characters.Cast`, from their rows); the board carries them on
   through the turn (`board.cast`: a wound, a new minor foe, a gut reaction)
   to the store.
+
+  `ledger` is the session's ledger rows, loaded one time when the turn
+  starts. `facts` are the ledger rows this turn books (`book/2`). The steps
+  book facts on the conn and write no ledger row; the persist step writes
+  `facts` once, with the turn row (#930).
   """
 
   alias TalesForge.Characters
@@ -39,7 +44,9 @@ defmodule TalesForge.Game.Turn.State do
   alias TalesForge.Game.Checks.HistoryStrip
   alias TalesForge.Game.Effects
   alias TalesForge.Game.Intention
+  alias TalesForge.Game.Ledger
   alias TalesForge.Game.Schemas.GameSession
+  alias TalesForge.Game.Turn.State.Facts
   alias TalesForge.Ops.Config
 
   defstruct [
@@ -64,7 +71,10 @@ defmodule TalesForge.Game.Turn.State do
     injected: false,
     adapters: %Effects{},
     premise: %{findings: []},
-    npcs: %{reactions: []}
+    npcs: %{reactions: []},
+    ledger: [],
+    facts: [],
+    ledger_seq: nil
   ]
 
   @typedoc "Why a conn halted: the engine refused the action, or a step failed."
@@ -92,7 +102,10 @@ defmodule TalesForge.Game.Turn.State do
           injected: boolean(),
           adapters: Effects.t(),
           premise: %{findings: [map()]},
-          npcs: %{reactions: [map()]}
+          npcs: %{reactions: [map()]},
+          ledger: [Ledger.row()],
+          facts: [Ledger.row()],
+          ledger_seq: integer() | nil
         }
 
   @doc """
@@ -121,7 +134,14 @@ defmodule TalesForge.Game.Turn.State do
       injected: injected
     }
     |> struct!(from_opts(opts, session.id))
+    |> Facts.load()
   end
+
+  @doc "The ledger as the turn sees it now (`TalesForge.Game.Turn.State.Facts.rows/1`)."
+  defdelegate rows(turn), to: Facts
+
+  @doc "Books one ledger request on the conn (`TalesForge.Game.Turn.State.Facts.book/2`)."
+  defdelegate book(turn, request), to: Facts
 
   # What the options give, else the defaults: the session's cast, the role
   # and the adapters.
