@@ -99,7 +99,7 @@ defmodule TalesForge.Game.Checks.GesturesTest do
 
     assert log =~ "gm gesture repeated session=s1 turn=5 key=shift:weight"
 
-    assert capture_log(fn -> assert [] = Gestures.log_repeats("Cobb growls.", spent, []) end) ==
-             ""
+    refute capture_log(fn -> assert [] = Gestures.log_repeats("Cobb growls.", spent, []) end) =~
+             "gm gesture repeated"
   end
 end

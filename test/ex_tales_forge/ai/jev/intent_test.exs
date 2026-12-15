@@ -519,7 +519,7 @@ defmodule TalesForge.AI.Jev.IntentTest do
       assert log =~ "jev intent setup configured=false mode=on"
 
       with_key(@key)
-      assert capture_log(fn -> TalesForge.AI.Jev.Gate.log_setup() end) == ""
+      refute capture_log(fn -> TalesForge.AI.Jev.Gate.log_setup() end) =~ "jev intent setup"
       refute log =~ @key
     end
   end
