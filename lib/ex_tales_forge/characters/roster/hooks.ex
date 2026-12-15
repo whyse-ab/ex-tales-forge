@@ -26,16 +26,21 @@ defmodule TalesForge.Characters.Roster.Hooks do
 
   defp put_asked(context, _ask), do: context
 
+  # With a view, the view decides: it sets the key or deletes it, so no pack
+  # hook text stays once every hook was offered.
   defp put_hooks(context, _definition_hooks, %{hooks: hooks, moves: moves}) do
     context
-    |> then(&if(hooks == [], do: &1, else: Map.put(&1, "hooks", hooks)))
-    |> then(&if(moves == [], do: &1, else: Map.put(&1, "allowed_moves", moves)))
+    |> put_or_delete("hooks", hooks)
+    |> put_or_delete("allowed_moves", moves)
   end
 
   defp put_hooks(context, [_ | _] = hooks, nil),
     do: Map.put(context, "hooks", Enum.map(hooks, &hook_text/1))
 
   defp put_hooks(context, _hooks, nil), do: context
+
+  defp put_or_delete(context, key, []), do: Map.delete(context, key)
+  defp put_or_delete(context, key, value), do: Map.put(context, key, value)
 
   defp hook_text(%{"text" => text}), do: text
   defp hook_text(text), do: text

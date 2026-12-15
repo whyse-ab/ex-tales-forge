@@ -11,6 +11,7 @@ defmodule TalesForge.Game.Ledger.Ask do
   """
 
   alias TalesForge.Game.Ledger
+  alias TalesForge.Game.Ledger.Cast
   alias TalesForge.Game.Ledger.Facts
   alias TalesForge.Game.Ledger.Hooks
   alias TalesForge.Game.Ledger.Session
@@ -24,7 +25,7 @@ defmodule TalesForge.Game.Ledger.Ask do
   def command(%State{raw_action: raw}), do: if(ask?(raw), do: raw)
 
   defp ask?(text) when is_binary(text),
-    do: match?({:ok, {:ask, _, _}}, Hooks.Request.parse(String.trim(text)))
+    do: match?({:ok, {:ask, _, _}}, Hooks.Request.ask(String.trim(text)))
 
   defp ask?(_text), do: false
 
@@ -35,8 +36,8 @@ defmodule TalesForge.Game.Ledger.Ask do
   @spec read(State.t()) :: t() | nil
   def read(%State{session: session} = turn) do
     with command when is_binary(command) <- command(turn),
-         {:ok, {:ask, person, word}} <- Hooks.Request.parse(String.trim(command)),
-         player when is_binary(player) <- Session.player(session.id) do
+         {:ok, {:ask, person, word}} <- Hooks.Request.ask(String.trim(command)),
+         player when is_binary(player) <- Cast.player(session.id) do
       answer(%{id: session.id, player: player, command: command, person: person, word: word})
     else
       _no_ask -> nil

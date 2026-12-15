@@ -57,7 +57,7 @@ defmodule TalesForge.Game.Ledger do
   alias TalesForge.Game.Ledger.Commands
   alias TalesForge.Game.Ledger.Facts
   alias TalesForge.Game.Ledger.Hooks
-  alias TalesForge.Game.Ledger.Hooks.Book
+  alias TalesForge.Game.Ledger.Offers
   alias TalesForge.Game.Ledger.Start
   alias TalesForge.Game.Schemas.SessionEvent
   alias TalesForge.Repo
@@ -83,11 +83,7 @@ defmodule TalesForge.Game.Ledger do
   @spec seed(Ecto.UUID.t(), [row()], [map()]) :: [row()]
   def seed(session_id, rows, facts),
     do:
-      Book.append(
-        session_id,
-        rows,
-        Enum.map(facts, &%{kind: @fact, tick: 0, actor: nil, payload: &1})
-      )
+      append(session_id, rows, Enum.map(facts, &%{kind: @fact, tick: 0, actor: nil, payload: &1}))
 
   @doc """
   Answers one ledger `request` of the session `session_id` on its ledger as
@@ -109,6 +105,8 @@ defmodule TalesForge.Game.Ledger do
       (`TalesForge.Game.Ledger.Talk`) and changes nothing.
     * `{:resolve, actor, input}`: as `:command`, but replies `{reply, rows}`
       with the new ledger rows of the command, for the narration.
+    * `{:offer_lead, actor, character, hook}`: the NPC `actor` offers the hook
+      `hook` to the player character `character` (#899).
     * `{:spend, actor, copper, payee, why}`: the engine charges `copper` to
       the purse of `actor`, paid to `payee` (a person id, or nil).
     * `{:earn, actor, copper, why}`: the engine pays `copper` to `actor`, for
@@ -122,15 +120,34 @@ defmodule TalesForge.Game.Ledger do
     * `{:allowed, actor}`: replies the commands `actor` can use now.
   """
   @spec ask(Ecto.UUID.t(), [row()], term()) :: {term(), [row()]}
-  # `/`-commands, and the NPC move `offer_lead <hook>` (#899).
-  def ask(session_id, rows, {:command, actor, input}) when is_binary(input) do
-    Hooks.Request.run(session_id, rows, {actor, input})
+  def ask(session_id, rows, {:command, actor, "/" <> _ = input}) do
+    case Commands.parse(input) do
+      {:ok, :look} ->
+        {{:ok, Commands.look(rows, actor)}, rows}
+
+      {:ok, command} ->
+        outcome({session_id, rows}, {actor, input}, Commands.check(rows, actor, command))
+
+      :error ->
+        outcome({session_id, rows}, {actor, input}, {:refused, "unknown command"})
+    end
   end
+
+  def ask(_session_id, rows, {:command, _actor, _input}),
+    do: {{:error, "Only a slash command goes to the engine."}, rows}
 
   def ask(session_id, rows, {:resolve, actor, input}) do
     {reply, all} = ask(session_id, rows, {:command, actor, input})
     {{reply, Enum.drop(all, length(rows))}, all}
   end
+
+  def ask(session_id, rows, {:offer_lead, actor, character, hook}),
+    do:
+      outcome(
+        {session_id, rows},
+        {actor, "offer_lead #{hook}"},
+        Hooks.Request.offer_lead(rows, {actor, character}, hook)
+      )
 
   def ask(session_id, rows, {:spend, actor, copper, payee, why}) do
     input = "spend #{copper} copper"
@@ -166,13 +183,24 @@ defmodule TalesForge.Game.Ledger do
   @spec purse([row()], String.t()) :: integer()
   defdelegate purse(rows, who), to: Facts
 
-  @doc "The open offer to `listener`, or nil (`TalesForge.Game.Ledger.Allowed.open_offer/2`)."
+  @doc "The open offer to `listener`, or nil (`TalesForge.Game.Ledger.Offers.open/2`)."
   @spec open_offer([row()], String.t()) :: Facts.offer() | nil
-  defdelegate open_offer(rows, listener), to: Allowed
+  defdelegate open_offer(rows, listener), to: Offers, as: :open
 
   # Books the result of one request (`Commands.booked/3`) and returns `{reply, rows}`.
   defp outcome({session_id, rows}, who, result) do
     {reply, new} = Commands.booked(rows, who, result)
-    {reply, Book.append(session_id, rows, new)}
+    {reply, append(session_id, rows, new)}
+  end
+
+  # Inserts new rows and returns the ledger with them.
+  defp append(session_id, rows, new) do
+    Enum.each(new, fn row ->
+      %SessionEvent{player_aware: false}
+      |> SessionEvent.changeset(Map.put(row, :game_session_id, session_id))
+      |> Repo.insert!()
+    end)
+
+    rows ++ new
   end
 end

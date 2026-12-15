@@ -10,6 +10,7 @@ defmodule TalesForge.Game.Ledger.NpcLead do
 
   alias TalesForge.Game.Ledger
   alias TalesForge.Game.Ledger.Allowed
+  alias TalesForge.Game.Ledger.Cast
   alias TalesForge.Game.Ledger.Hooks
   alias TalesForge.Game.Ledger.Session
   alias TalesForge.Game.Turn.State
@@ -18,7 +19,7 @@ defmodule TalesForge.Game.Ledger.NpcLead do
   @spec follow(State.t()) :: State.t()
   def follow(%State{narration: {:ok, gm}, session: session} = turn) do
     rows = Ledger.load(session.id)
-    player = Session.player(session.id)
+    player = Cast.player(session.id)
     present = get_in(turn.prompt.context, [:intent_context, "present_npcs"]) || []
 
     for slug <- present,
@@ -37,8 +38,8 @@ defmodule TalesForge.Game.Ledger.NpcLead do
     commands = Allowed.commands(Ledger.load(session_id), npc, player)
 
     case adapter().read(text, commands, session_id: session_id) do
-      {:ok, "offer_lead " <> _ = command} ->
-        Ledger.run(session_id, {:command, npc, command})
+      {:ok, "offer_lead " <> hook} ->
+        Ledger.run(session_id, {:offer_lead, npc, player, String.trim(hook)})
 
       _other ->
         :ok

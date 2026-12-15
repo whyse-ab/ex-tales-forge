@@ -7,8 +7,10 @@ defmodule TalesForge.Game.Ledger.Hooks.View do
 
   alias TalesForge.Game.Ledger
   alias TalesForge.Game.Ledger.Allowed
+  alias TalesForge.Game.Ledger.Cast
   alias TalesForge.Game.Ledger.Facts
   alias TalesForge.Game.Ledger.Hooks
+  alias TalesForge.Game.Ledger.Layers
   alias TalesForge.Game.Ledger.Session
   alias TalesForge.Game.Turn.State
 
@@ -16,7 +18,7 @@ defmodule TalesForge.Game.Ledger.Hooks.View do
   @spec for_turn(State.t(), map() | nil) :: map()
   def for_turn(%State{session: session}, ask) do
     rows = Ledger.load(session.id)
-    player = Session.player(session.id)
+    player = Cast.player(session.id)
 
     views =
       Map.new(Facts.people(rows), fn id ->
@@ -28,21 +30,21 @@ defmodule TalesForge.Game.Ledger.Hooks.View do
     %{views: views, ask: ask}
   end
 
-  # The text of each hook the NPC knows that `character` was not offered
-  # yet, plus `asked`, the hook the player asked about this turn.
+  # The allowed commands of the NPC are the merged layers (`Allowed.allowed/3`).
+  # The hook texts it can tell are its `offer_lead` targets (the remove layer
+  # holds the "already offered" rule), plus `asked`, the hook the player asked
+  # about this turn.
   defp view(rows, npc, {character, asked}) do
-    open =
-      for id <- Hooks.known(rows, npc),
-          not Hooks.offered?(rows, character, id),
-          hook = Hooks.hook(rows, id) do
-        hook.text
-      end
+    allowed = Allowed.allowed(rows, npc, character)
 
-    %{hooks: Enum.uniq(open ++ List.wrap(asked)), moves: moves(rows, npc, character)}
+    open =
+      for id <- Layers.Hooks.offerable(allowed), hook = Hooks.hook(rows, id), do: hook.text
+
+    %{hooks: Enum.uniq(open ++ List.wrap(asked)), moves: moves(allowed)}
   end
 
-  defp moves(rows, npc, character) do
-    for %{verb: verb, targets: targets} <- Allowed.allowed(rows, npc, character),
+  defp moves(allowed) do
+    for %{verb: verb, targets: targets} <- allowed,
         target <- if(targets == [], do: [nil], else: targets),
         do: String.trim("#{verb} #{target}")
   end

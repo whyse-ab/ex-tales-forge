@@ -7,6 +7,7 @@ defmodule TalesForge.Game.Ledger.Layers.Stack do
 
   alias TalesForge.Game.Ledger.Facts
   alias TalesForge.Game.Ledger.Layers
+  alias TalesForge.Game.Ledger.Offers
 
   @doc "The layers of the commands `actor` can use now, for the player `character`."
   @spec of([Facts.row()], String.t(), String.t() | nil) :: [Layers.layer()]
@@ -25,7 +26,7 @@ defmodule TalesForge.Game.Ledger.Layers.Stack do
 
   defp open_offer_verbs(rows, actor),
     do:
-      if(open_offer(rows, actor),
+      if(Offers.open(rows, actor),
         do: Layers.verb("/accept") ++ Layers.verb("/decline"),
         else: []
       )
@@ -59,7 +60,7 @@ defmodule TalesForge.Game.Ledger.Layers.Stack do
         %{id: item, name: name} <- Facts.inventory(rows, npc),
         price = Facts.price(rows, npc, item),
         price != nil and Facts.purse(rows, actor) >= price,
-        do: "#{name} from #{word(rows, npc)}"
+        do: "#{name} from #{Facts.word(rows, npc)}"
   end
 
   # The targets of /sell: "axe to brenna" for each carried item a perceived
@@ -70,22 +71,6 @@ defmodule TalesForge.Game.Ledger.Layers.Stack do
         Facts.buys?(rows, npc, item),
         price = Facts.sale_price(rows, npc, item),
         is_integer(price) and price > 0 and Facts.purse(rows, npc) >= price,
-        do: "#{name} to #{word(rows, npc)}"
-  end
-
-  defp word(rows, id), do: String.downcase(Facts.name(rows, id))
-
-  defp open_offer(rows, listener) do
-    offers =
-      rows
-      |> Facts.facts("offer")
-      |> Enum.filter(&(&1["to"] == listener or is_nil(&1["to"])))
-      |> Enum.reject(&(&1["seller"] == listener and is_nil(&1["to"])))
-
-    case List.last(offers) do
-      nil -> false
-      %{"open" => false} -> false
-      _offer -> true
-    end
+        do: "#{name} to #{Facts.word(rows, npc)}"
   end
 end

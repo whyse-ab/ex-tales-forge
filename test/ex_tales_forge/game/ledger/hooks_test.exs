@@ -13,6 +13,7 @@ defmodule TalesForge.Game.Ledger.HooksTest do
   alias TalesForge.Game.Actions.SingleAction
   alias TalesForge.Game.Ledger
   alias TalesForge.Game.Ledger.Allowed
+  alias TalesForge.Game.Ledger.Cast
   alias TalesForge.Game.Ledger.Session
   alias TalesForge.Game.Ledger.Facts
   alias TalesForge.Game.Ledger.Hooks
@@ -41,7 +42,7 @@ defmodule TalesForge.Game.Ledger.HooksTest do
           do: Application.delete_env(:ex_tales_forge, key)
     end)
 
-    %{id: id, me: Session.player(id), brenna: Session.id(id, "innkeep")}
+    %{id: id, me: Cast.player(id), brenna: Session.id(id, "innkeep")}
   end
 
   defp rows(id), do: Ledger.load(id)
@@ -60,7 +61,7 @@ defmodule TalesForge.Game.Ledger.HooksTest do
   defp refusals(id), do: for(%{kind: "ledger.refusal"} = r <- rows(id), do: r.payload)
 
   defp offer_moves(id, npc, character) do
-    Layers.Hooks.moves(rows(id), npc, character)
+    rows(id) |> Allowed.allowed(npc, character) |> Layers.Hooks.offerable()
   end
 
   defp gm_prompt(test_pid, narrative) do
@@ -82,7 +83,7 @@ defmodule TalesForge.Game.Ledger.HooksTest do
 
   describe "hooks as ledger facts" do
     test "the tin_valley start books a hook fact for osric_nest and a knows_hook fact for Brenna",
-         %{id: id, brenna: brenna} do
+         %{id: id, me: me, brenna: brenna} do
       hooks = Facts.facts(rows(id), "hook")
       assert Enum.count(hooks, &(&1["id"] == "osric_nest")) == 1
 
@@ -101,7 +102,7 @@ defmodule TalesForge.Game.Ledger.HooksTest do
          %{id: id, me: me, brenna: brenna} do
       assert "osric_nest" in offer_moves(id, brenna, me)
 
-      Ledger.run(id, {:command, brenna, "offer_lead osric_nest"})
+      Ledger.run(id, {:offer_lead, brenna, me, "osric_nest"})
 
       assert [%{"character" => ^me, "hook" => "osric_nest", "npc" => ^brenna}] = offered(id)
       refute "osric_nest" in offer_moves(id, brenna, me)
@@ -112,9 +113,9 @@ defmodule TalesForge.Game.Ledger.HooksTest do
     end
 
     test "a second offer of the same hook to the same character is refused",
-         %{id: id, brenna: brenna} do
-      assert {:ok, _} = Ledger.run(id, {:command, brenna, "offer_lead osric_nest"})
-      assert {:refused, _} = Ledger.run(id, {:command, brenna, "offer_lead osric_nest"})
+         %{id: id, me: me, brenna: brenna} do
+      assert {:ok, _} = Ledger.run(id, {:offer_lead, brenna, me, "osric_nest"})
+      assert {:refused, _} = Ledger.run(id, {:offer_lead, brenna, me, "osric_nest"})
       assert length(offered(id)) == 1
     end
   end
@@ -211,8 +212,8 @@ defmodule TalesForge.Game.Ledger.HooksTest do
     end
 
     test "/ask brenna about osric after it was offered puts the hook text in that turn's context and books no new fact",
-         %{id: id, brenna: brenna} do
-      Ledger.run(id, {:command, brenna, "offer_lead osric_nest"})
+         %{id: id, me: me, brenna: brenna} do
+      Ledger.run(id, {:offer_lead, brenna, me, "osric_nest"})
       gm_prompt(self(), "Brenna nods.")
       facts_before = length(rows(id))
 
@@ -231,8 +232,8 @@ defmodule TalesForge.Game.Ledger.HooksTest do
       refute Enum.any?(brenna_section(next)["hooks"] || [], &(&1 =~ @osric))
     end
 
-    test "free text that Jev reads as /ask plays the ask turn", %{id: id, brenna: brenna} do
-      Ledger.run(id, {:command, brenna, "offer_lead osric_nest"})
+    test "free text that Jev reads as /ask plays the ask turn", %{id: id, me: me, brenna: brenna} do
+      Ledger.run(id, {:offer_lead, brenna, me, "osric_nest"})
       gm_prompt(self(), "Brenna nods.")
 
       Application.put_env(:ex_tales_forge, :ledger_talk_reads, %{
@@ -245,6 +246,33 @@ defmodule TalesForge.Game.Ledger.HooksTest do
       assert_received {:gm_prompt, prompt}
       assert Enum.any?(brenna_section(prompt)["hooks"], &(&1 =~ @osric))
       assert length(offered(id)) == 1
+    end
+
+    test "when every Brenna hook was offered, no pack hook text stays in the prompt, Osric included",
+         %{id: id, me: me, brenna: brenna} do
+      gm_prompt(self(), "Brenna wipes the bar.")
+
+      texts =
+        for %{id: hook, text: text} <- Hooks.hooks(rows(id)),
+            hook in Hooks.known(rows(id), brenna),
+            do: text
+
+      assert Enum.any?(texts, &(&1 =~ "Osric Vane"))
+
+      for hook <- Hooks.known(rows(id), brenna),
+          do: assert({:ok, _} = Ledger.run(id, {:offer_lead, brenna, me, hook}))
+
+      assert {:ok, _} = speak(id, "Anything else?", "innkeep")
+      assert_received {:gm_prompt, prompt}
+      brenna = brenna_section(prompt)
+
+      refute Map.has_key?(brenna, "hooks")
+
+      refute Map.has_key?(brenna, "allowed_moves") and
+               Enum.any?(brenna["allowed_moves"], &(&1 =~ "offer_lead"))
+
+      for text <- texts, do: refute(prompt =~ text)
+      refute prompt =~ "Osric Vane"
     end
 
     test "asking an NPC who does not know the hook books a refusal", %{id: id} do
@@ -272,8 +300,8 @@ defmodule TalesForge.Game.Ledger.HooksTest do
       assert Enum.any?(Game.slash_commands(id, me), &(&1.verb == "/leads"))
       assert {:ok, "You have no leads yet."} = Ledger.run(id, {:command, me, "/leads"})
 
-      Ledger.run(id, {:command, brenna, "offer_lead osric_nest"})
-      Ledger.run(id, {:command, brenna, "offer_lead caldern_shaft"})
+      Ledger.run(id, {:offer_lead, brenna, me, "osric_nest"})
+      Ledger.run(id, {:offer_lead, brenna, me, "caldern_shaft"})
 
       assert {:ok, reply} = Ledger.run(id, {:command, me, "/leads"})
       texts = Enum.map(Hooks.leads(rows(id), me), & &1.text)

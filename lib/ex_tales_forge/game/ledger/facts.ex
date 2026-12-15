@@ -101,6 +101,13 @@ defmodule TalesForge.Game.Ledger.Facts do
     end
   end
 
+  @doc """
+  A person as a command names it: the name in lower case. A live person id
+  is a uuid, which no player types (`resolve/3` reads both).
+  """
+  @spec word([row()], String.t()) :: String.t()
+  def word(rows, id), do: String.downcase(name(rows, id))
+
   @doc "The place of the person `id`, or nil."
   @spec place([row()], String.t()) :: String.t() | nil
   def place(rows, id) do

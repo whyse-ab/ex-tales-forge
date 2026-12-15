@@ -10,6 +10,7 @@ defmodule TalesForge.Game.Ledger.Allowed do
 
   alias TalesForge.Game.Ledger.Facts
   alias TalesForge.Game.Ledger.Layers
+  alias TalesForge.Game.Ledger.Offers
 
   @doc """
   The commands `actor` can use now, each with its valid targets: only things
@@ -38,10 +39,14 @@ defmodule TalesForge.Game.Ledger.Allowed do
   @spec commands([Facts.row()], String.t(), String.t() | nil) :: [String.t()]
   def commands(rows, actor, character \\ nil) do
     items = Enum.map(Facts.items(rows), &Facts.name(rows, &1))
-    people = for id <- Facts.people(rows), id != actor, do: word(rows, id)
-    answer = if open_offer(rows, actor), do: ["/accept", "/decline"], else: []
+    people = for id <- Facts.people(rows), id != actor, do: Facts.word(rows, id)
+    answer = if Offers.open(rows, actor), do: ["/accept", "/decline"], else: []
 
-    hooks = Layers.Hooks.named(rows, actor, character || actor)
+    hooks =
+      rows
+      |> allowed(actor, character)
+      |> Layers.Hooks.offerable()
+      |> then(&Layers.Hooks.named(rows, actor, &1))
 
     [["/look", "/leads"], named(items, people), trade_named(items, people), answer, hooks]
     |> Enum.concat()
@@ -58,37 +63,5 @@ defmodule TalesForge.Game.Ledger.Allowed do
   defp trade_named(items, people) do
     for(item <- items, npc <- people, do: "/buy #{item} from #{npc}") ++
       for(item <- items, npc <- people, do: "/sell #{item} to #{npc}")
-  end
-
-  # A person as a command names it: the name in lower case. A live person id
-  # is a uuid, which no player types (`Facts.resolve/3` reads both).
-  defp word(rows, id), do: String.downcase(Facts.name(rows, id))
-
-  @doc """
-  The open offer to `listener`, or nil. An offer with no listener is open
-  to everyone but its seller. An offer is open until an `offer` fact closes
-  it or a newer offer to the same listener replaces it.
-  """
-  @spec open_offer([Facts.row()], String.t()) :: Facts.offer() | nil
-  def open_offer(rows, listener) do
-    offers =
-      Enum.filter(Facts.facts(rows, "offer"), &(&1["to"] == listener or is_nil(&1["to"])))
-      |> Enum.reject(&(&1["seller"] == listener and is_nil(&1["to"])))
-
-    case List.last(offers) do
-      %{"open" => false} -> nil
-      nil -> nil
-      offer -> offer(offer)
-    end
-  end
-
-  defp offer(offer) do
-    %{
-      seller: offer["seller"],
-      to: offer["to"],
-      item: offer["item"],
-      quantity: Map.get(offer, "quantity", 1),
-      copper: offer["copper"]
-    }
   end
 end
