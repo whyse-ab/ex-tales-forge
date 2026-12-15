@@ -21,6 +21,7 @@ defmodule TalesForge.Game.Chronicle.HooksTest do
   alias TalesForge.Game.Chronicle.Start
   alias TalesForge.Game.Sessions
   alias TalesForge.Game.Turn
+  alias TalesForge.Game.Turn.State
 
   @osric "Osric Vane, the Guild steward in the Market Square"
   @pitch ~s(Brenna grins. "Osric Vane up in the Market Square pays good silver to clear that orc nest off the cut.")
@@ -291,6 +292,37 @@ defmodule TalesForge.Game.Chronicle.HooksTest do
       assert [%{"input" => "/ask brenna about " <> ^other}] = refusals(id)
       assert brenna_section(prompt)["asked"] =~ "in character"
       assert offered(id) == []
+    end
+  end
+
+  describe "GM moves (#950)" do
+    test "in the Valley Inn the GM gets /go only to the exits; slash chips and Jev keep the far places",
+         %{id: id, me: me, brenna: brenna} do
+      rows = rows(id)
+      inn = Facts.place(rows, me)
+      assert Facts.place(rows, brenna) == inn
+
+      %{views: views} =
+        Hooks.View.for_turn(%State{session: Sessions.get_session!(id)}, nil)
+
+      # The roster shows the GM only the NPCs present with the player.
+      present =
+        for npc <- Facts.people(rows),
+            npc != me,
+            Facts.place(rows, npc) == inn,
+            do: Session.slug(id, npc)
+
+      assert "innkeep" in present
+      moves = Enum.flat_map(present, &views[&1].moves)
+
+      for far <- ["/go orc nest", "/go old adit"], do: refute(far in moves)
+
+      for exit <- ["/go market square", "/go inn yard", "/go tin valley village"],
+          do: assert(exit in moves)
+
+      chips = for %{verb: "/go", targets: targets} <- Game.slash_commands(id, me), do: targets
+      assert "old adit" in List.flatten(chips)
+      assert "/go old adit" in Allowed.commands(rows, me)
     end
   end
 

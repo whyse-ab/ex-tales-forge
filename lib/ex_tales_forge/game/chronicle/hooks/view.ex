@@ -2,7 +2,8 @@ defmodule TalesForge.Game.Chronicle.Hooks.View do
   @moduledoc """
   The hooks part of the GM prompt (#899): for each person, by slug, the
   hook texts the NPC can tell the player character now and the NPC's
-  allowed moves from the merged layers, plus this turn's `/ask`.
+  allowed moves from the merged layers (`Hooks.Moves`), plus this turn's
+  `/ask`.
   """
 
   alias TalesForge.Game.Chronicle
@@ -40,12 +41,6 @@ defmodule TalesForge.Game.Chronicle.Hooks.View do
     open =
       for id <- Layers.Hooks.offerable(allowed), hook = Hooks.hook(rows, id), do: hook.text
 
-    %{hooks: Enum.uniq(open ++ List.wrap(asked)), moves: moves(allowed)}
-  end
-
-  defp moves(allowed) do
-    for %{verb: verb, targets: targets} <- allowed,
-        target <- if(targets == [], do: [nil], else: targets),
-        do: String.trim("#{verb} #{target}")
+    %{hooks: Enum.uniq(open ++ List.wrap(asked)), moves: Hooks.Moves.lines(rows, npc, allowed)}
   end
 end
