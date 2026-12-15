@@ -100,8 +100,17 @@ defmodule TalesForge.Game.TurnTest do
       assert [%{kind: :item, claim: "silver key"}] = t.premise.findings
       assert {:refused, reason} = t.halted
       assert reason =~ "Player claims to own silver key; they don't"
-      assert t.outcome.mechanical.roll == nil
-      assert t.outcome.board.world == session.world_state
+      assert t.outcome == nil
+    end
+
+    test "Rolls.unchanged/2 is the outcome with no roll and no change", %{session: session} do
+      t = turn(session, @key_text, [])
+      outcome = Rolls.unchanged(t, "There is no key.")
+
+      assert outcome.mechanical.roll == nil
+      assert outcome.board.world == session.world_state
+      assert outcome.board.events == []
+      assert outcome.handler.state_hints == %{"reason" => "There is no key."}
     end
 
     test "no decide step runs after it; the GM narrates it once; nothing changes",

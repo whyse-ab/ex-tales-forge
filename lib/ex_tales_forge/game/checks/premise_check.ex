@@ -858,20 +858,17 @@ defmodule TalesForge.Game.Checks.PremiseCheck.Step do
   `check/1` runs first, before the mechanics and the NPCs. Findings refuse
   the action: the step halts the turn with `{:refused, reason}`
   (`TalesForge.Game.Turn.State.halt/2`), and the reason is the corrections.
-  The refused turn gets an outcome with no roll and no change: the world
-  as it was, no events, and an outcome record that shows the action as
-  rejected. The GM narrates the refusal from that outcome and the findings.
+  The runner gives the refused turn its outcome with no roll and no change
+  (`TalesForge.Game.Rolls.unchanged/2`). The GM narrates the refusal from
+  that outcome and the findings.
   """
 
   require Logger
   import Ecto.Query
 
   alias TalesForge.AI.Calls.Steps
-  alias TalesForge.Game.Actions.ActionResult
-  alias TalesForge.Game.Actions.MechanicalResolution
   alias TalesForge.Game.Checks.PremiseCheck
   alias TalesForge.Game.Checks.PremiseCheck.Input
-  alias TalesForge.Game.OutcomeRecord
   alias TalesForge.Game.Schemas.Turn, as: TurnRow
   alias TalesForge.Game.Turn.State
   alias TalesForge.Repo
@@ -916,43 +913,7 @@ defmodule TalesForge.Game.Checks.PremiseCheck.Step do
   defp refuse(turn, findings) do
     reason = Enum.map_join(findings, " ", & &1.correction)
 
-    %{turn | premise: %{turn.premise | findings: findings}, outcome: unchanged(turn, reason)}
-    |> State.halt({:refused, reason})
-  end
-
-  # The outcome of a refused turn: no roll, no change. The world stays as it
-  # was, and the record shows the action as rejected with the reason.
-  defp unchanged(turn, reason) do
-    world = State.world_before(turn)
-
-    handler = %ActionResult{
-      handler: "narrate",
-      notes: "Premise check: the action is blocked.",
-      state_hints: %{"reason" => reason}
-    }
-
-    record =
-      OutcomeRecord.build(%OutcomeRecord.Input{
-        world_before: world,
-        world_after: world,
-        action: turn.intent.action,
-        handler: handler,
-        inventory_result: {:error, "Premise check: " <> reason}
-      })
-
-    %{
-      handler: handler,
-      mechanical: %MechanicalResolution{outcome: "none", notes: "No skill check required."},
-      board: %{
-        world: world,
-        cast: turn.cast,
-        events: [],
-        sim: %{fronts: [], people: []},
-        outcome: record
-      },
-      agents: [],
-      price_lines: []
-    }
+    State.halt(%{turn | premise: %{turn.premise | findings: findings}}, {:refused, reason})
   end
 
   defp run(turn, state) do

@@ -3,7 +3,8 @@ defmodule TalesForge.Game.Gm do
   Stage 6 of a turn: the GM narration. It starts after
   `TalesForge.Game.Prompt.build/1` and streams each text chunk to the
   `stream` adapter. Writes `narration`: `{:ok, gm_result}`. A failed GM call
-  halts the turn with `{:failed, reason}`.
+  writes `narration`: `{:error, reason}` and also halts the turn with
+  `{:failed, reason}`.
 
   On a clarify turn or a turn that booked no trade (#833), the GM text is held back, and the narration guard checks
   it before the player sees it (`TalesForge.Game.Checks.NarrationGuard.Step`).
@@ -157,16 +158,28 @@ defmodule TalesForge.Game.Turn do
   end
 
   # The decide steps, then the describe steps. A halted conn skips the
-  # decide steps; a failed conn also skips the describe steps.
+  # decide steps and a refused conn gets the "no roll, no change" outcome;
+  # a failed conn also skips the describe steps.
   defp steps(turn) do
     turn
     |> run_steps(@decide, &State.halted?/1)
+    |> refused_outcome()
     |> run_steps(@describe, &match?({:failed, _}, &1.halted))
   end
 
   # Runs each step on the conn until `stop?` is true for it.
-  defp run_steps(turn, steps, stop?),
-    do: Enum.reduce(steps, turn, &if(stop?.(&2), do: &2, else: &1.(&2)))
+  defp run_steps(turn, steps, stop?) do
+    Enum.reduce(steps, turn, fn step, turn ->
+      if stop?.(turn), do: turn, else: step.(turn)
+    end)
+  end
+
+  # A refused conn skipped the rolls, so it gets their "no roll, no change"
+  # outcome before the describe steps.
+  defp refused_outcome(%State{halted: {:refused, reason}} = turn),
+    do: %{turn | outcome: Rolls.unchanged(turn, reason)}
+
+  defp refused_outcome(turn), do: turn
 
   # `at` has the session id, the turn number and when the turn started.
   # The ledger first gets the characters that joined since the last turn

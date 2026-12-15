@@ -237,7 +237,8 @@ defmodule TalesForge.Game.Rolls do
 
   Writes `outcome`: `handler`, `mechanical`, `board`, `agents` and
   `price_lines`, and `combat` (the exchange). A turn that the premise check
-  refused halts before this stage (`TalesForge.Game.Checks.PremiseCheck.Step`).
+  refused halts before this stage (`TalesForge.Game.Checks.PremiseCheck.Step`)
+  and gets the outcome of `unchanged/2` instead.
   The other blocks here are data: the handler is a `narrate` handler
   with `"rejected" => true` and the reason. The board carries the turn's
   cast (`board.cast`, `TalesForge.Characters.Cast`), with the fight booked on it.
@@ -247,11 +248,13 @@ defmodule TalesForge.Game.Rolls do
 
   alias TalesForge.AI.Calls.Steps
   alias TalesForge.Game.Actions.ActionResult
+  alias TalesForge.Game.Actions.MechanicalResolution
   alias TalesForge.Game.Actions.PlayerAction
   alias TalesForge.Game.Apply
   alias TalesForge.Game.Checks.SelfCheck.Step, as: TurnSelfCheck
   alias TalesForge.Game.Combat, as: TurnCombat
   alias TalesForge.Game.Ledger
+  alias TalesForge.Game.OutcomeRecord
   alias TalesForge.Game.Resolution
   alias TalesForge.Game.Rules.Actions
   alias TalesForge.Game.Rules.Combat
@@ -283,6 +286,46 @@ defmodule TalesForge.Game.Rolls do
           played: played,
           combat: combat
         }
+    }
+  end
+
+  @doc """
+  The outcome of a refused turn: no roll, no change. The world stays as it
+  was, there are no events, and the outcome record shows the action as
+  rejected with `reason`. The runner gives it to a refused conn
+  (`TalesForge.Game.Turn`), because a refused conn skips `apply/1`.
+  """
+  @spec unchanged(State.t(), String.t()) :: map()
+  def unchanged(%State{} = turn, reason) do
+    world = State.world_before(turn)
+
+    handler = %ActionResult{
+      handler: "narrate",
+      notes: "Premise check: the action is blocked.",
+      state_hints: %{"reason" => reason}
+    }
+
+    record =
+      OutcomeRecord.build(%OutcomeRecord.Input{
+        world_before: world,
+        world_after: world,
+        action: turn.intent.action,
+        handler: handler,
+        inventory_result: {:error, "Premise check: " <> reason}
+      })
+
+    %{
+      handler: handler,
+      mechanical: %MechanicalResolution{outcome: "none", notes: "No skill check required."},
+      board: %{
+        world: world,
+        cast: turn.cast,
+        events: [],
+        sim: %{fronts: [], people: []},
+        outcome: record
+      },
+      agents: [],
+      price_lines: []
     }
   end
 
