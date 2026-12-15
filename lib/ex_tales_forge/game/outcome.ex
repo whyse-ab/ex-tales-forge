@@ -7,9 +7,8 @@ defmodule TalesForge.Game.Reactions do
   The reactions come from the `npc` adapter (the Jev call and its 600 ms
   timeout).
 
-  With `NPC_DIALOGUE_MEMORY=on` the premise check runs before this stage, so
-  the NPCs get its findings. Writes `npcs`, the board of `outcome` and
-  `premise.findings`.
+  The premise check runs before this stage, so the NPCs get its findings
+  (`premise.findings`). Writes `npcs` and the board of `outcome`.
   """
 
   alias TalesForge.AI.Calls.Steps
@@ -17,18 +16,11 @@ defmodule TalesForge.Game.Reactions do
   alias TalesForge.Game.Intention.Apply
   alias TalesForge.Game.Turn.State
 
-  @doc "Writes `npcs.reactions` and `premise.findings`."
+  @doc "Writes `npcs.reactions`."
   @spec react(State.t()) :: State.t()
   def react(%State{outcome: %{board: board} = outcome} = turn) do
-    findings = turn.premise.first
-    {reactions, board} = reactions(turn, board, findings)
-
-    %{
-      turn
-      | outcome: %{outcome | board: board},
-        npcs: %{reactions: reactions},
-        premise: %{turn.premise | findings: findings}
-    }
+    {reactions, board} = reactions(turn, board, turn.premise.findings)
+    %{turn | outcome: %{outcome | board: board}, npcs: %{reactions: reactions}}
   end
 
   defp reactions(turn, board, findings) do
@@ -81,7 +73,7 @@ defmodule TalesForge.Game.Outcome do
     * The spent gestures the GM used anyway are logged.
 
   The `store` adapter persists the turn. Writes `result`. A turn with a
-  failed GM call passes through.
+  failed GM call halts before this stage (`TalesForge.Game.Turn.State`).
   """
 
   require Logger
@@ -119,8 +111,6 @@ defmodule TalesForge.Game.Outcome do
     commit_agents(result, turn, board)
     %{turn | result: result}
   end
-
-  def persist(%State{} = turn), do: turn
 
   # The prose check's mismatches and the NPC memory step's repeats, with the
   # board after the memory step.

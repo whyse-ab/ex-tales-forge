@@ -32,8 +32,6 @@ defmodule TalesForge.Game.Ledger.NpcLead do
     turn
   end
 
-  def follow(%State{} = turn), do: turn
-
   defp read(session_id, text, {npc, player}) do
     commands = Allowed.commands(Ledger.load(session_id), npc, player)
 

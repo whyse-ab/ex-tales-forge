@@ -1,29 +1,28 @@
 defmodule TalesForge.Game.Gm do
   @moduledoc """
   Stage 6 of a turn: the GM narration. It starts after
-  `TalesForge.Game.Reactions.react/1` and streams each text chunk to the
-  `stream` adapter. Writes `narration`: `{:ok, gm_result}` or
-  `{:error, reason}`.
+  `TalesForge.Game.Prompt.build/1` and streams each text chunk to the
+  `stream` adapter. Writes `narration`: `{:ok, gm_result}`. A failed GM call
+  writes `narration`: `{:error, reason}` and also halts the turn with
+  `{:failed, reason}`.
 
   On a clarify turn or a turn that booked no trade (#833), the GM text is held back, and the narration guard checks
   it before the player sees it (`TalesForge.Game.Checks.NarrationGuard.Step`).
 
-  When the player speaks to a person who sells goods, that person's checked
-  offer follows the narration (decision 0026, #920).
+  The steps after it in the turn: the checked offer of a person who sells
+  goods (`TalesForge.Game.Ledger.NpcOffer`, decision 0026, #920) and the
+  lead offers of the present NPCs (`TalesForge.Game.Ledger.NpcLead`).
   """
 
   alias TalesForge.AI.Calls.Steps
   alias TalesForge.AI.LLM.GmTurn
   alias TalesForge.Game.Checks.NarrationGuard
-  alias TalesForge.Game.Ledger.NpcLead
-  alias TalesForge.Game.Ledger.NpcOffer
   alias TalesForge.Game.Turn.State
 
   @doc "Writes `narration`."
   @spec narrate(State.t()) :: State.t()
   def narrate(%State{adapters: adapters, session: session} = turn) do
-    turn
-    |> NarrationGuard.Step.narrate(fn on_text ->
+    NarrationGuard.Step.narrate(turn, fn on_text ->
       Steps.time(:gm, fn ->
         adapters.gm.(%GmTurn{
           messages: turn.prompt.messages,
@@ -34,22 +33,25 @@ defmodule TalesForge.Game.Gm do
         })
       end)
     end)
-    |> NpcOffer.follow()
-    |> NpcLead.follow()
   end
 end
 
 defmodule TalesForge.Game.Turn do
   @moduledoc """
-  Runs a turn: one pipe over a `%TalesForge.Game.Turn.State{}` struct (premise,
-  mechanics, NPCs, notice, prompt, GM, outcome; the stages are in
-  `TalesForge.Game.Turn.State`), timed per step, then broadcast. The board step is
+  Runs a turn: two ordered lists of steps over one conn, a
+  `%TalesForge.Game.Turn.State{}` struct (decision 0033), timed per step,
+  then broadcast. The *decide* steps (premise check, rolls, reactions,
+  place, notice) decide what happens. The *describe* steps (prompt, GM
+  narration, NPC offer, NPC lead, persist) tell it and store it. The board step is
   `TalesForge.Game.Resolution`; the Multi and the signals are
   `TalesForge.Game.Records.Persist`. Neither calls back into this module.
 
-  The premise check runs first, against the state
-  before the turn. A claim that the state contradicts blocks the action: the
-  turn rolls nothing, books nothing and costs no game time.
+  The runner owns the skipping; no step checks for a halt. A halted conn
+  skips the decide steps. A refused conn runs the describe steps, so the GM
+  narrates the refusal in character. A failed conn skips them too. The
+  premise check runs first, against the state before the turn. A claim that
+  the state contradicts refuses the action: the turn rolls nothing, books
+  nothing and costs no game time.
 
   Core runtime is 100% Ecto.
   """
@@ -68,6 +70,8 @@ defmodule TalesForge.Game.Turn do
   alias TalesForge.Game.Gm
   alias TalesForge.Game.Intention
   alias TalesForge.Game.Ledger
+  alias TalesForge.Game.Ledger.NpcLead
+  alias TalesForge.Game.Ledger.NpcOffer
   alias TalesForge.Game.Notice
   alias TalesForge.Game.Outcome
   alias TalesForge.Game.Place
@@ -80,6 +84,25 @@ defmodule TalesForge.Game.Turn do
   alias TalesForge.Game.Sessions.PubSub, as: SessionPubSub
   alias TalesForge.Game.Turn.State
   alias TalesForge.Repo
+
+  # The steps that decide what happens, then the steps that tell it and
+  # store it.
+  @decide [
+    &PremiseCheck.Step.check/1,
+    &Rolls.apply/1,
+    &Reactions.react/1,
+    &Place.settle/1,
+    &Notice.select/1
+  ]
+
+  @describe [
+    &Rolls.refused/1,
+    &Prompt.build/1,
+    &Gm.narrate/1,
+    &NpcOffer.follow/1,
+    &NpcLead.follow/1,
+    &Outcome.persist/1
+  ]
 
   @doc """
   Runs one turn. The main steps (rules, prompt build, GM call, persistence)
@@ -126,20 +149,28 @@ defmodule TalesForge.Game.Turn do
           Steps.collect(fn ->
             {session, turn_number}
             |> State.new({raw_action, PlayerAction.decode(player_action_map)}, opts)
-            |> PremiseCheck.Step.check()
-            |> Rolls.apply()
-            |> Reactions.react()
-            |> Place.settle()
-            |> Notice.select()
-            |> Prompt.build()
-            |> Gm.narrate()
-            |> Outcome.persist()
+            |> steps()
             |> State.result()
           end)
 
         Steps.record(steps, {session_id, turn_number}, Tags.for_world(session.world_state))
         finish(result, %{session_id: session_id, turn_number: turn_number, started: started})
     end
+  end
+
+  # The decide steps, then the describe steps. A halted conn skips the
+  # decide steps; a failed conn also skips the describe steps.
+  defp steps(turn) do
+    turn
+    |> run_steps(@decide, &State.halted?/1)
+    |> run_steps(@describe, &match?({:failed, _}, &1.halted))
+  end
+
+  # Runs each step on the conn until `stop?` is true for it.
+  defp run_steps(turn, steps, stop?) do
+    Enum.reduce(steps, turn, fn step, turn ->
+      if stop?.(turn), do: turn, else: step.(turn)
+    end)
   end
 
   # `at` has the session id, the turn number and when the turn started.

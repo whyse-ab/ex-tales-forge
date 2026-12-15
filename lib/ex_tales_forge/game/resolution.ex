@@ -448,9 +448,6 @@ defmodule TalesForge.Game.Resolution do
 
   defp apply_catalogue(acc, %__MODULE__{}), do: acc
 
-  defp premise_result(%{state_hints: %{"premise_rejected" => true, "reason" => reason}}, _result),
-    do: {:error, "Premise check: " <> reason}
-
   defp premise_result(%{state_hints: %{"lodging_rejected" => true, "reason" => reason}}, _result),
     do: {:error, reason}
 

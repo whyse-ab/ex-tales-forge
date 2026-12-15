@@ -855,8 +855,12 @@ defmodule TalesForge.Game.Checks.PremiseCheck.Step do
   The claims in the player's words that the session state contradicts go to
   the GM prompt and to the turn as `player.false_premise` events.
 
-  `check/1` runs first, before the mechanics and the NPCs: its findings block
-  the action.
+  `check/1` runs first, before the mechanics and the NPCs. Findings refuse
+  the action: the step halts the turn with `{:refused, reason}`
+  (`TalesForge.Game.Turn.State.halt/2`), and the reason is the corrections.
+  The first describe step gives the refused turn its outcome with no roll
+  and no change (`TalesForge.Game.Rolls.refused/1`). The GM narrates the refusal from
+  that outcome and the findings.
   """
 
   require Logger
@@ -870,14 +874,17 @@ defmodule TalesForge.Game.Checks.PremiseCheck.Step do
   alias TalesForge.Repo
   alias TalesForge.World
 
-  @doc "Writes `premise.first`: the findings against the state before the turn."
+  @doc """
+  Writes `premise.findings`: the findings against the state before the turn.
+  Findings halt the turn with `{:refused, reason}`.
+  """
   @spec check(State.t()) :: State.t()
-  def check(%State{injected: true} = turn), do: put_first(turn, [])
+  def check(%State{injected: true} = turn), do: turn
 
   def check(%State{} = turn) do
     world = State.world_before(turn)
 
-    put_first(
+    refuse(
       turn,
       run(
         turn,
@@ -901,7 +908,13 @@ defmodule TalesForge.Game.Checks.PremiseCheck.Step do
     |> List.wrap()
   end
 
-  defp put_first(turn, first), do: %{turn | premise: %{turn.premise | first: first}}
+  defp refuse(turn, []), do: turn
+
+  defp refuse(turn, findings) do
+    reason = Enum.map_join(findings, " ", & &1.correction)
+
+    State.halt(%{turn | premise: %{turn.premise | findings: findings}}, {:refused, reason})
+  end
 
   defp run(turn, state) do
     Steps.time(:premise_check, fn ->

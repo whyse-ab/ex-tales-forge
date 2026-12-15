@@ -135,17 +135,6 @@ defmodule TalesForge.Game.OutcomeRecord do
   end
 
   @doc """
-  The rejected actions of the record, each with its reason.
-
-      iex> TalesForge.Game.OutcomeRecord.rejected(%{"actions" => [
-      ...>   %{"type" => "sell", "status" => "rejected", "reason" => "not in inventory"}]})
-      [%{"type" => "sell", "status" => "rejected", "reason" => "not in inventory"}]
-  """
-  @spec rejected(t() | nil) :: [map()]
-  def rejected(%{"actions" => actions}), do: Enum.filter(actions, &(&1["status"] == "rejected"))
-  def rejected(_record), do: []
-
-  @doc """
   The lines of the record for the GM prompt (`TalesForge.AI.Prompt.Sections.OutcomeRecord`):
   one line per action, then the coins, items, clock and location lines.
   """
