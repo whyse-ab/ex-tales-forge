@@ -48,11 +48,18 @@ defmodule TalesForge.Game.Ledger do
   fact, moves nothing and uses no tick. `/look` reads the facts and appends
   nothing.
 
-  The commands are `/look`, `/pick up`, `/buy <item> from <npc>`,
+  The commands are `/look`, `/leads`, `/pick up`, `/buy <item> from <npc>`,
   `/sell <item> to <npc>`, `/drop <item>`, `/give <item> to <person>`,
-  `/give <amount> to <person>`, `/offer <item>`, `/accept` and `/decline`.
+  `/give <amount> to <person>`, `/offer <item>`, `/accept`, `/decline` and
+  `/ask <person> about <hook>`. Each is a module of
+  `TalesForge.Game.Ledger.Commands` that declares its grammar (#937).
   `/pick up`, `/buy`, `/sell`, `/drop` and `/give` take a number before the
   item (`/drop 2 arrows`) to move part of a stack, or move the whole stack.
+
+  A known verb with a missing or unclear argument (`/sell`, `/sell axe`,
+  `/ask brenna`) is not a refusal. `ask/3` replies
+  `{:clarify, %{verb, argument, problem, given}}`, books nothing and uses no
+  tick. An unknown verb is still the refusal "unknown command".
   """
 
   import Ecto.Query
@@ -60,7 +67,6 @@ defmodule TalesForge.Game.Ledger do
   alias TalesForge.Game.Ledger.Allowed
   alias TalesForge.Game.Ledger.Commands
   alias TalesForge.Game.Ledger.Facts
-  alias TalesForge.Game.Ledger.Hooks
   alias TalesForge.Game.Ledger.Offers
   alias TalesForge.Game.Ledger.Start
   alias TalesForge.Game.Schemas.SessionEvent
@@ -116,7 +122,8 @@ defmodule TalesForge.Game.Ledger do
 
     * `{:command, actor, input}`: runs one slash command of `actor`. Input that
       starts with no `/` is speech or free text for Jev
-      (`TalesForge.Game.Ledger.Talk`) and changes nothing.
+      (`TalesForge.Game.Ledger.Talk`) and changes nothing. A known verb with
+      a missing or unclear argument replies `{:clarify, reason}`.
     * `{:resolve, actor, input}`: as `:command`, but replies `{reply, rows}`
       with the new ledger rows of the command, for the narration.
     * `{:offer_lead, actor, character, hook}`: the NPC `actor` offers the hook
@@ -157,11 +164,11 @@ defmodule TalesForge.Game.Ledger do
   @spec decide([row()], term()) :: {term(), [row()]}
   def decide(rows, {:command, actor, "/" <> _ = input}) do
     case Commands.parse(input) do
-      {:ok, :look} ->
-        {{:ok, Commands.look(rows, actor)}, []}
+      {:ok, {command, args}} ->
+        Commands.booked(rows, {actor, input}, command.run(rows, actor, args))
 
-      {:ok, command} ->
-        Commands.booked(rows, {actor, input}, Commands.check(rows, actor, command))
+      {:clarify, reason} ->
+        {{:clarify, reason}, []}
 
       :error ->
         Commands.booked(rows, {actor, input}, {:refused, "unknown command"})
@@ -176,13 +183,19 @@ defmodule TalesForge.Game.Ledger do
     {{reply, new}, new}
   end
 
-  def decide(rows, {:offer_lead, actor, character, hook}),
-    do:
-      Commands.booked(
-        rows,
-        {actor, "offer_lead #{hook}"},
-        Hooks.Request.offer_lead(rows, {actor, character}, hook)
-      )
+  def decide(rows, {:offer_lead, actor, character, hook}) do
+    args = %{
+      hook: hook,
+      character: character,
+      offerable: Allowed.offerable(rows, actor, character)
+    }
+
+    Commands.booked(
+      rows,
+      {actor, "offer_lead #{hook}"},
+      Commands.OfferLead.run(rows, actor, args)
+    )
+  end
 
   def decide(rows, {:spend, actor, copper, payee, why}) do
     input = "spend #{copper} copper"

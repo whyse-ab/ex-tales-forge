@@ -14,17 +14,25 @@ defmodule TalesForgeWeb.PlayLive.Said do
   Shows the player's `text` and what the ledger resolved for it (`said`) in
   the story: the engine's reply first, then the narration when there is one
   (decision 0025, facts first). The sheet takes its goods from the ledger.
+  A clarify outcome (#937) shows the player's words and the question in
+  character, with no engine line.
   """
   @spec show(Phoenix.LiveView.Socket.t(), String.t(), map()) :: Phoenix.LiveView.Socket.t()
-  def show(socket, text, %{outcome: {_status, reply}} = said) do
+  def show(socket, text, %{outcome: outcome} = said) do
     id = "ledger-#{System.unique_integer([:positive])}"
 
     socket
     |> stream_insert(:entries, %{id: id <> "-player", role: "player", text: text})
-    |> stream_insert(:entries, %{id: id <> "-engine", role: "engine", text: reply})
+    |> engine(id, outcome)
     |> narrate(id, said[:prose])
     |> update(:session, &Game.put_goods/1)
   end
+
+  # A clarify outcome has no engine line: the question is the prose.
+  defp engine(socket, _id, {:clarify, _reason}), do: socket
+
+  defp engine(socket, id, {_status, reply}),
+    do: stream_insert(socket, :entries, %{id: id <> "-engine", role: "engine", text: reply})
 
   defp narrate(socket, id, prose) when is_binary(prose) and prose != "",
     do: stream_insert(socket, :entries, %{id: id <> "-gm", role: "gm", text: prose})

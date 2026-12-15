@@ -1,17 +1,52 @@
 defmodule TalesForge.Game.Ledger.Commands do
   @moduledoc """
-  Issue #922 (decision 0025): the slash commands of the fact ledger
-  (`TalesForge.Game.Ledger`) and the engine-charged spend. Each command is
-  parsed from its text, then checked against the facts. A check returns the
-  facts to book and the reply, or the refusal reason. Pure: nothing here
-  writes.
+  Issue #922 (decision 0025) and #937 (decision 0035): the slash commands of
+  the fact ledger (`TalesForge.Game.Ledger`) and the engine-charged spend and
+  earn.
+
+  Each command is a module in this file: `Look`, `Leads`, `PickUp`, `Drop`,
+  `Give`, `Buy`, `Sell`, `Offer`, `Accept`, `Decline`, `Ask` and `OfferLead`.
+  A command module has three functions
+  (`TalesForge.Game.Ledger.Commands.Grammar`):
+
+    * `grammar/0`: the verb, its arguments, the preposition before each
+      argument, and one line of help.
+    * `parse/1`: the words of the input, read with the grammar.
+    * `run/3`: the check of the command against the facts. It returns the
+      facts to book and the reply, or the refusal reason.
+
+  `all/0` is the one registry. `parse/1` asks each module in turn. The
+  parser, the slash chips and Jev's catalogue all read the grammars of the
+  registry. A known verb with a missing or unclear argument gives a clarify
+  reason (`{:clarify, %{verb, argument, problem, given}}`). It books nothing
+  and uses no tick. Pure: nothing here writes.
   """
 
+  alias TalesForge.Game.Ledger.Commands.Checks
   alias TalesForge.Game.Ledger.Facts
-  alias TalesForge.Game.Ledger.Hooks
-  alias TalesForge.Game.Ledger.Offers
-  alias TalesForge.World.Coins
   alias TalesForge.World.Prices
+
+  @commands [
+    __MODULE__.Look,
+    __MODULE__.Leads,
+    __MODULE__.PickUp,
+    __MODULE__.Drop,
+    __MODULE__.Offer,
+    __MODULE__.Give,
+    __MODULE__.Buy,
+    __MODULE__.Sell,
+    __MODULE__.Accept,
+    __MODULE__.Decline,
+    __MODULE__.OfferLead,
+    __MODULE__.Ask
+  ]
+
+  @doc """
+  The command modules, in the order of Jev's catalogue. A test adds a
+  module with `config :ex_tales_forge, :extra_ledger_commands, [module]`.
+  """
+  @spec all() :: [module()]
+  def all, do: @commands ++ Application.get_env(:ex_tales_forge, :extra_ledger_commands, [])
 
   @doc """
   The reply and the new ledger rows for `result`, the check of the input
@@ -37,241 +72,24 @@ defmodule TalesForge.Game.Ledger.Commands do
     {{:refused, "The engine refuses: #{reason}."}, [refusal]}
   end
 
-  @doc "The command of a slash input, or :error."
-  @spec parse(String.t()) :: {:ok, term()} | :error
+  # The NPC answers an ask in a turn: nothing is booked here.
+  def booked(_rows, _who, {:ask, _args} = ask), do: {ask, []}
+
+  @doc """
+  The command of a slash input: `{:ok, {module, args}}`, `{:clarify, reason}`
+  for a known verb with a missing or unclear argument, or `:error`.
+  """
+  @spec parse(String.t()) :: {:ok, {module(), map()}} | {:clarify, map()} | :error
   def parse(input) do
-    case input |> String.downcase() |> String.split() do
-      ["/pick", "up" | [_ | _] = rest] -> {:ok, {:pick_up, count(rest)}}
-      [verb | rest] -> verb(verb, rest)
-    end
-  end
+    words = input |> String.downcase() |> String.split()
 
-  defp verb("/look", []), do: {:ok, :look}
-  defp verb("/leads", []), do: {:ok, :leads}
-  defp verb("/accept", []), do: {:ok, :accept}
-  defp verb("/decline", []), do: {:ok, :decline}
-  defp verb("/drop", [_ | _] = rest), do: {:ok, {:drop, count(rest)}}
-  defp verb("/buy", rest), do: two(:buy, rest, "from")
-  defp verb("/sell", rest), do: two(:sell, rest, "to")
-  defp verb("/give", rest), do: give(rest)
-  defp verb("/offer", [_ | _] = rest), do: {:ok, {:offer, count(rest)}}
-  defp verb(_verb, _rest), do: :error
-
-  # `{quantity or :all, item words}`: a leading number is the quantity.
-  defp count([n | [_ | _] = rest] = words) do
-    case Integer.parse(n) do
-      {q, ""} when q > 0 -> {q, Enum.join(rest, " ")}
-      _not_a_number -> {:all, Enum.join(words, " ")}
-    end
-  end
-
-  defp count(words), do: {:all, Enum.join(words, " ")}
-
-  # A verb with an item and a person, split at `prep`.
-  defp two(verb, rest, prep) do
-    case Enum.split_while(rest, &(&1 != prep)) do
-      {[_ | _] = item, [^prep, _ | _] = to} ->
-        {:ok, {verb, count(item), to |> tl() |> Enum.join(" ")}}
-
-      _ ->
-        :error
-    end
-  end
-
-  # `/give <item> to <person>` or `/give <amount> to <person>`: an amount is
-  # a number and coin words only.
-  defp give(rest) do
-    case two(:give, rest, "to") do
-      {:ok, {:give, {:all, _words} = item, person}} ->
-        {:ok, {:give, item, person}}
-
-      {:ok, {:give, {n, units}, person}} ->
-        {:ok, give_coins(n, units, person) || {:give, {n, units}, person}}
-
-      :error ->
-        :error
-    end
-  end
-
-  @units %{"copper" => 1, "silver" => 10, "gold" => 500}
-
-  defp give_coins(n, units, person) do
-    words = String.split(units)
-
-    if Enum.all?(words, &Map.has_key?(@units, String.trim_trailing(&1, "s"))) do
-      unit = words |> hd() |> String.trim_trailing("s")
-      {:give_coins, n * @units[unit], person}
-    end
-  end
-
-  @doc "\"you see: - axe - small pouch\": the items on the ground here."
-  @spec look([Facts.row()], String.t()) :: String.t()
-  def look(rows, actor) do
-    items = Enum.map(Facts.ground(rows, Facts.place(rows, actor)), &shown/1)
-    Enum.join(["you see:" | Enum.map(items, &"- #{&1}")], " ")
-  end
-
-  defp shown(%{name: name, quantity: 1}), do: name
-  defp shown(%{name: name, quantity: q}), do: "#{q} #{name}"
-
-  @doc "Checks a command against the facts: `{:ok, facts, reply}` or `{:refused, reason}`."
-  @spec check([Facts.row()], String.t(), term()) ::
-          {:ok, [map()], String.t()} | {:refused, String.t()}
-  # `/leads` only reads: no facts, so it books nothing and uses no tick.
-  def check(rows, actor, :leads), do: {:ok, [], Hooks.Request.leads(rows, actor)}
-  def check(rows, actor, {:pick_up, args}), do: pick_up(rows, actor, args)
-  def check(rows, actor, {:drop, args}), do: drop(rows, actor, args)
-  def check(rows, actor, {:offer, args}), do: offer(rows, actor, args)
-  def check(rows, actor, {:buy, args, person}), do: buy(rows, actor, {args, person})
-  def check(rows, actor, {:sell, args, person}), do: sell(rows, actor, {args, person})
-  def check(rows, actor, {:give, args, person}), do: give(rows, actor, {args, person})
-
-  def check(rows, actor, {:give_coins, copper, person}),
-    do: give_coin(rows, actor, {copper, person})
-
-  def check(rows, actor, answer) when answer in [:accept, :decline] do
-    case Offers.open(rows, actor) do
-      nil -> {:refused, "no offer is open"}
-      offer -> answer(rows, actor, {offer, answer})
-    end
-  end
-
-  def check(_rows, _actor, _command), do: {:refused, "unknown command"}
-
-  defp pick_up(rows, actor, {want, word}) do
-    here = {:ground, Facts.place(rows, actor)}
-
-    case Facts.resolve(rows, Facts.perceived(rows, actor).ground, word) do
-      nil ->
-        {:refused, "you see no #{word} here"}
-
-      item ->
-        with {:ok, n} <- amount(rows, {item, here, want}) do
-          {:ok, move(rows, {item, n}, {here, actor}),
-           "You pick up #{what(rows, {item, n}, want)}."}
-        end
-    end
-  end
-
-  defp drop(rows, actor, {want, word}) do
-    with {:ok, item, n} <- carried(rows, actor, {word, want}) do
-      ground = {:ground, Facts.place(rows, actor)}
-      {:ok, move(rows, {item, n}, {actor, ground}), "You drop #{what(rows, {item, n}, want)}."}
-    end
-  end
-
-  # A buy or an offer with no number is for one (decision 0028): a seller's
-  # stock is not the buyer's stack.
-  defp buy(rows, actor, {{want, word}, npc_word}) do
-    with {:ok, npc} <- person(rows, actor, npc_word),
-         {:ok, item} <- stocked(rows, npc, word),
-         {:ok, n} <- stock(rows, npc, {item, one(want)}) do
-      bought(rows, actor, {npc, item, n})
-    end
-  end
-
-  defp bought(rows, actor, {npc, item, n}) do
-    price = Facts.price(rows, npc, item)
-
-    with :ok <- priced(rows, {npc, item}, price),
-         :ok <- coin(rows, {actor, price * n}, "you have too little coin") do
-      to = if Facts.served?(rows, npc, item), do: "gone", else: actor
-      facts = move(rows, {item, n}, {npc, to}) ++ pay(rows, {actor, npc}, price * n)
-
-      {:ok, facts,
-       "You buy #{some(rows, item, n)} from #{Facts.name(rows, npc)} for #{price * n} copper."}
-    end
-  end
-
-  defp sell(rows, actor, {{want, word}, npc_word}) do
-    with {:ok, npc} <- person(rows, actor, npc_word),
-         {:ok, item, n} <- carried(rows, actor, {word, want}),
-         :ok <- buys(rows, npc, item) do
-      sold(rows, actor, {npc, item, n})
-    end
-  end
-
-  defp sold(rows, actor, {npc, item, n}) do
-    price = Facts.sale_price(rows, npc, item)
-
-    with :ok <- priced(rows, {npc, item}, price),
-         :ok <- coin(rows, {npc, price * n}, "#{Facts.name(rows, npc)} has too little coin") do
-      facts = move(rows, {item, n}, {actor, npc}) ++ pay(rows, {npc, actor}, price * n)
-
-      {:ok, facts,
-       "You sell #{some(rows, item, n)} to #{Facts.name(rows, npc)} for #{price * n} copper."}
-    end
-  end
-
-  defp give(rows, actor, {{want, word}, person_word}) do
-    with {:ok, person} <- person(rows, actor, person_word),
-         {:ok, item, n} <- carried(rows, actor, {word, want}) do
-      facts = move(rows, {item, n}, {actor, person})
-      {:ok, facts, "You give #{some(rows, item, n)} to #{Facts.name(rows, person)}."}
-    end
-  end
-
-  defp give_coin(rows, actor, {copper, person_word}) do
-    with {:ok, person} <- person(rows, actor, person_word),
-         :ok <- coin(rows, {actor, copper}, "you have too little coin") do
-      {:ok, pay(rows, {actor, person}, copper),
-       "You give #{Prices.money(copper)} to #{Facts.name(rows, person)}."}
-    end
-  end
-
-  defp offer(rows, seller, {want, word}) do
-    with {:ok, item} <- stocked(rows, seller, word),
-         {:ok, n} <- stock(rows, seller, {item, one(want)}),
-         price = Facts.price(rows, seller, item),
-         :ok <- priced(rows, {seller, item}, price) do
-      copper = price * n
-      offer = offer_fact(rows, seller, {item, n, copper})
-
-      {:ok, [offer],
-       "#{Facts.name(rows, seller)} offers #{some(rows, item, n)} for #{copper} copper."}
-    end
-  end
-
-  # Accepting runs the trade of the offer through the checks of a buy.
-  defp answer(rows, buyer, {offer, :accept}) do
-    %{seller: seller, item: item, quantity: n, copper: copper} = offer
-
-    with {:ok, ^n} <- stock(rows, seller, {item, n}),
-         :ok <- coin(rows, {buyer, copper}, "you have too little coin") do
-      to = if Facts.served?(rows, seller, item), do: "gone", else: buyer
-      facts = move(rows, {item, n}, {seller, to}) ++ pay(rows, {buyer, seller}, copper)
-
-      {:ok, [close(offer) | facts],
-       "You buy #{some(rows, item, n)} from #{Facts.name(rows, seller)} for #{copper} copper."}
-    else
-      {:ok, _less} -> {:refused, "#{Facts.name(rows, seller)} has no #{Facts.name(rows, item)}"}
-      refused -> refused
-    end
-  end
-
-  defp answer(rows, _actor, {offer, :decline}),
-    do:
-      {:ok, [close(offer)],
-       "You decline the #{Facts.name(rows, offer.item)} from #{Facts.name(rows, offer.seller)}."}
-
-  defp close(offer), do: %{"fact" => "offer", "to" => offer.to, "open" => false}
-
-  # The offer goes to the one other person here, or to nobody when more are here.
-  defp offer_fact(rows, seller, {item, n, copper}) do
-    to =
-      case Facts.perceived(rows, seller).people do
-        [one] -> one
-        _none_or_many -> nil
+    Enum.find_value(all(), :error, fn command ->
+      case command.parse(words) do
+        :error -> nil
+        {:ok, args} -> {:ok, {command, args}}
+        clarify -> clarify
       end
-
-    %{
-      "fact" => "offer",
-      "seller" => seller,
-      "to" => to,
-      "item" => item,
-      "quantity" => n,
-      "copper" => copper
-    }
+    end)
   end
 
   @doc "The engine pays `copper` to `actor` from outside the ledger's purses, for example a wage."
@@ -280,7 +98,7 @@ defmodule TalesForge.Game.Ledger.Commands do
   def earn(rows, {actor, copper, why}) when is_integer(copper) and copper > 0 do
     fact = %{"fact" => "earn", "who" => actor, "copper" => copper, "why" => why}
 
-    {:ok, [fact, purse_fact(actor, change(Facts.purse(rows, actor), copper))],
+    {:ok, [fact, Checks.purse_fact(actor, Checks.change(Facts.purse(rows, actor), copper))],
      "You earn #{Prices.money(copper)}#{if why, do: " for #{why}", else: ""}."}
   end
 
@@ -291,11 +109,11 @@ defmodule TalesForge.Game.Ledger.Commands do
           {:ok, [map()], String.t()} | {:refused, String.t()}
   def spend(rows, {actor, copper, payee, why}) do
     with true <- is_integer(copper) and copper > 0,
-         :ok <- coin(rows, {actor, copper}, "you have too little coin") do
+         :ok <- Checks.coin(rows, {actor, copper}, "you have too little coin") do
       paid =
         if payee,
-          do: pay(rows, {actor, payee}, copper),
-          else: [purse_fact(actor, change(Facts.purse(rows, actor), -copper))]
+          do: Checks.pay(rows, {actor, payee}, copper),
+          else: [Checks.purse_fact(actor, Checks.change(Facts.purse(rows, actor), -copper))]
 
       fact = %{"fact" => "spend", "who" => actor, "to" => payee, "copper" => copper, "why" => why}
 
@@ -307,112 +125,456 @@ defmodule TalesForge.Game.Ledger.Commands do
     end
   end
 
-  # The person `word` names among the people the actor perceives, or a refusal.
-  defp person(rows, actor, word) do
-    case Facts.resolve(rows, Facts.perceived(rows, actor).people, word) do
-      nil -> {:refused, "you see no #{word} here"}
-      person -> {:ok, person}
+  defmodule Look do
+    @moduledoc "`/look`: the items on the ground here. Books nothing."
+
+    alias TalesForge.Game.Ledger.Commands.Grammar
+    alias TalesForge.Game.Ledger.Facts
+
+    @behaviour Grammar
+
+    @impl true
+    def grammar, do: Grammar.new("/look", "See the items on the ground here.", [])
+
+    @impl true
+    def parse(words), do: Grammar.parse(grammar(), words)
+
+    # "you see: - axe - small pouch"
+    @impl true
+    def run(rows, actor, _args) do
+      items = Enum.map(Facts.ground(rows, Facts.place(rows, actor)), &shown/1)
+      {:ok, [], Enum.join(["you see:" | Enum.map(items, &"- #{&1}")], " ")}
+    end
+
+    defp shown(%{name: name, quantity: 1}), do: name
+    defp shown(%{name: name, quantity: q}), do: "#{q} #{name}"
+  end
+
+  defmodule Leads do
+    @moduledoc "`/leads`: the hooks the actor was offered, read from the `hook.offered` facts. Books nothing."
+
+    alias TalesForge.Game.Ledger.Commands.Grammar
+    alias TalesForge.Game.Ledger.Hooks
+
+    @behaviour Grammar
+
+    @impl true
+    def grammar, do: Grammar.new("/leads", "See the leads you were offered.", [])
+
+    @impl true
+    def parse(words), do: Grammar.parse(grammar(), words)
+
+    @impl true
+    def run(rows, actor, _args) do
+      case Hooks.leads(rows, actor) do
+        [] -> {:ok, [], "You have no leads yet."}
+        leads -> {:ok, [], "Your leads: " <> Enum.map_join(leads, " ", &"- #{&1.text}")}
+      end
     end
   end
 
-  # The item `word` names among what `actor` carries, and how many move.
-  defp carried(rows, actor, {word, want}) do
-    ids = Enum.map(Facts.inventory(rows, actor), & &1.id)
+  defmodule PickUp do
+    @moduledoc "`/pick up <item>`: the actor takes items from the ground here."
 
-    case Facts.resolve(rows, ids, word) do
-      nil -> {:refused, "you carry no #{word}"}
-      item -> with {:ok, n} <- amount(rows, {item, actor, want}), do: {:ok, item, n}
+    alias TalesForge.Game.Ledger.Commands.Checks
+    alias TalesForge.Game.Ledger.Commands.Grammar
+    alias TalesForge.Game.Ledger.Facts
+
+    @behaviour Grammar
+
+    @impl true
+    def grammar,
+      do:
+        Grammar.new("/pick up", "Pick up an item from the ground.", [
+          Grammar.arg(:item, :count_and_item)
+        ])
+
+    @impl true
+    def parse(words), do: Grammar.parse(grammar(), words)
+
+    @impl true
+    def run(rows, actor, %{item: {want, word}}) do
+      here = {:ground, Facts.place(rows, actor)}
+
+      case Facts.resolve(rows, Facts.perceived(rows, actor).ground, word) do
+        nil ->
+          {:refused, "you see no #{word} here"}
+
+        item ->
+          with {:ok, n} <- Checks.amount(rows, {item, here, want}) do
+            {:ok, Checks.move(rows, {item, n}, {here, actor}),
+             "You pick up #{Checks.what(rows, {item, n}, want)}."}
+          end
+      end
     end
   end
 
-  # The item word resolves against the stock of the seller and what the
-  # seller sells, so a sold-out item is refused for no stock.
-  defp stocked(rows, seller, word) do
-    ids = Enum.map(Facts.inventory(rows, seller), & &1.id)
+  defmodule Drop do
+    @moduledoc "`/drop <item>`: the actor puts items on the ground here."
 
-    case Facts.resolve(rows, ids, word) || Facts.resolve(rows, Facts.sold(rows, seller), word) do
-      nil -> {:refused, "#{Facts.name(rows, seller)} has no #{word}"}
-      item -> {:ok, item}
+    alias TalesForge.Game.Ledger.Commands.Checks
+    alias TalesForge.Game.Ledger.Commands.Grammar
+    alias TalesForge.Game.Ledger.Facts
+
+    @behaviour Grammar
+
+    @impl true
+    def grammar,
+      do:
+        Grammar.new("/drop", "Drop an item you carry on the ground.", [
+          Grammar.arg(:item, :count_and_item)
+        ])
+
+    @impl true
+    def parse(words), do: Grammar.parse(grammar(), words)
+
+    @impl true
+    def run(rows, actor, %{item: {want, word}}) do
+      with {:ok, item, n} <- Checks.carried(rows, actor, {word, want}) do
+        ground = {:ground, Facts.place(rows, actor)}
+
+        {:ok, Checks.move(rows, {item, n}, {actor, ground}),
+         "You drop #{Checks.what(rows, {item, n}, want)}."}
+      end
     end
   end
 
-  # How many of `item` the seller has, when the buyer wants `want`.
-  defp stock(rows, seller, {item, want}) do
-    case amount(rows, {item, seller, want}) do
-      {:ok, n} ->
-        {:ok, n}
+  defmodule Offer do
+    @moduledoc "`/offer <item>`: the seller offers goods to the one person here, at the price."
 
-      {:refused, _reason} ->
-        {:refused, "#{Facts.name(rows, seller)} has no #{Facts.name(rows, item)}"}
+    alias TalesForge.Game.Ledger.Commands.Checks
+    alias TalesForge.Game.Ledger.Commands.Grammar
+    alias TalesForge.Game.Ledger.Facts
+
+    @behaviour Grammar
+
+    @impl true
+    def grammar,
+      do:
+        Grammar.new("/offer", "Offer an item you sell at its price.", [
+          Grammar.arg(:item, :count_and_item)
+        ])
+
+    @impl true
+    def parse(words), do: Grammar.parse(grammar(), words)
+
+    # An offer with no number is for one (decision 0028).
+    @impl true
+    def run(rows, seller, %{item: {want, word}}) do
+      with {:ok, item} <- Checks.stocked(rows, seller, word),
+           {:ok, n} <- Checks.stock(rows, seller, {item, Checks.one(want)}),
+           price = Facts.price(rows, seller, item),
+           :ok <- Checks.priced(rows, {seller, item}, price) do
+        copper = price * n
+        offer = offer_fact(rows, seller, {item, n, copper})
+
+        {:ok, [offer],
+         "#{Facts.name(rows, seller)} offers #{Checks.some(rows, item, n)} for #{copper} copper."}
+      end
+    end
+
+    # The offer goes to the one other person here, or to nobody when more are here.
+    defp offer_fact(rows, seller, {item, n, copper}) do
+      to =
+        case Facts.perceived(rows, seller).people do
+          [one] -> one
+          _none_or_many -> nil
+        end
+
+      %{
+        "fact" => "offer",
+        "seller" => seller,
+        "to" => to,
+        "item" => item,
+        "quantity" => n,
+        "copper" => copper
+      }
     end
   end
 
-  # How many move from the stack of `item` at `place`: all of it, or `want`.
-  defp amount(rows, {item, place, want}) do
-    have = Facts.quantity(rows, item, place)
+  defmodule Give do
+    @moduledoc "`/give <item> to <person>` and `/give <amount> to <person>`: items and coins."
 
-    cond do
-      have == 0 -> {:refused, "there is no #{Facts.name(rows, item)}"}
-      want == :all -> {:ok, have}
-      want > have -> {:refused, "there are only #{have} #{Facts.name(rows, item)}"}
-      true -> {:ok, want}
+    alias TalesForge.Game.Ledger.Commands.Checks
+    alias TalesForge.Game.Ledger.Commands.Grammar
+    alias TalesForge.Game.Ledger.Facts
+    alias TalesForge.World.Prices
+
+    @behaviour Grammar
+
+    @impl true
+    def grammar,
+      do:
+        Grammar.new("/give", "Give an item or coins to a person here.", [
+          Grammar.arg(:item, :item_or_coins),
+          Grammar.arg(:person, :person, prep: "to")
+        ])
+
+    @impl true
+    def parse(words), do: Grammar.parse(grammar(), words)
+
+    @impl true
+    def run(rows, actor, %{item: {:coins, copper}, person: person_word}) do
+      with {:ok, person} <- Checks.person(rows, actor, person_word),
+           :ok <- Checks.coin(rows, {actor, copper}, "you have too little coin") do
+        {:ok, Checks.pay(rows, {actor, person}, copper),
+         "You give #{Prices.money(copper)} to #{Facts.name(rows, person)}."}
+      end
+    end
+
+    def run(rows, actor, %{item: {want, word}, person: person_word}) do
+      with {:ok, person} <- Checks.person(rows, actor, person_word),
+           {:ok, item, n} <- Checks.carried(rows, actor, {word, want}) do
+        facts = Checks.move(rows, {item, n}, {actor, person})
+        {:ok, facts, "You give #{Checks.some(rows, item, n)} to #{Facts.name(rows, person)}."}
+      end
     end
   end
 
-  defp one(:all), do: 1
-  defp one(n), do: n
+  defmodule Buy do
+    @moduledoc "`/buy <item> from <person>`: the actor buys at the price of the seller."
 
-  defp priced(rows, {npc, item}, price) when is_nil(price) or price <= 0,
-    do: {:refused, "#{Facts.name(rows, npc)} does not sell #{Facts.name(rows, item)}"}
+    alias TalesForge.Game.Ledger.Commands.Checks
+    alias TalesForge.Game.Ledger.Commands.Grammar
+    alias TalesForge.Game.Ledger.Facts
 
-  defp priced(_rows, _who, _price), do: :ok
+    @behaviour Grammar
 
-  defp buys(rows, npc, item) do
-    if Facts.buys?(rows, npc, item),
-      do: :ok,
-      else: {:refused, "#{Facts.name(rows, npc)} does not buy #{Facts.name(rows, item)}"}
+    @impl true
+    def grammar,
+      do:
+        Grammar.new("/buy", "Buy an item from a person here.", [
+          Grammar.arg(:item, :count_and_item),
+          Grammar.arg(:person, :person, prep: "from")
+        ])
+
+    @impl true
+    def parse(words), do: Grammar.parse(grammar(), words)
+
+    # A buy with no number is for one (decision 0028): a seller's stock is
+    # not the buyer's stack.
+    @impl true
+    def run(rows, actor, %{item: {want, word}, person: npc_word}) do
+      with {:ok, npc} <- Checks.person(rows, actor, npc_word),
+           {:ok, item} <- Checks.stocked(rows, npc, word),
+           {:ok, n} <- Checks.stock(rows, npc, {item, Checks.one(want)}) do
+        bought(rows, actor, {npc, item, n})
+      end
+    end
+
+    defp bought(rows, actor, {npc, item, n}) do
+      price = Facts.price(rows, npc, item)
+
+      with :ok <- Checks.priced(rows, {npc, item}, price),
+           :ok <- Checks.coin(rows, {actor, price * n}, "you have too little coin") do
+        to = if Facts.served?(rows, npc, item), do: "gone", else: actor
+
+        facts =
+          Checks.move(rows, {item, n}, {npc, to}) ++ Checks.pay(rows, {actor, npc}, price * n)
+
+        {:ok, facts,
+         "You buy #{Checks.some(rows, item, n)} from #{Facts.name(rows, npc)} for #{price * n} copper."}
+      end
+    end
   end
 
-  defp coin(rows, {who, copper}, reason) do
-    if Facts.purse(rows, who) < copper, do: {:refused, reason}, else: :ok
+  defmodule Sell do
+    @moduledoc "`/sell <item> to <person>`: the actor sells a carried item to a buyer."
+
+    alias TalesForge.Game.Ledger.Commands.Checks
+    alias TalesForge.Game.Ledger.Commands.Grammar
+    alias TalesForge.Game.Ledger.Facts
+
+    @behaviour Grammar
+
+    @impl true
+    def grammar,
+      do:
+        Grammar.new("/sell", "Sell an item you carry to a person here.", [
+          Grammar.arg(:item, :count_and_item),
+          Grammar.arg(:person, :person, prep: "to")
+        ])
+
+    @impl true
+    def parse(words), do: Grammar.parse(grammar(), words)
+
+    @impl true
+    def run(rows, actor, %{item: {want, word}, person: npc_word}) do
+      with {:ok, npc} <- Checks.person(rows, actor, npc_word),
+           {:ok, item, n} <- Checks.carried(rows, actor, {word, want}),
+           :ok <- buys(rows, npc, item) do
+        sold(rows, actor, {npc, item, n})
+      end
+    end
+
+    defp buys(rows, npc, item) do
+      if Facts.buys?(rows, npc, item),
+        do: :ok,
+        else: {:refused, "#{Facts.name(rows, npc)} does not buy #{Facts.name(rows, item)}"}
+    end
+
+    defp sold(rows, actor, {npc, item, n}) do
+      price = Facts.sale_price(rows, npc, item)
+
+      with :ok <- Checks.priced(rows, {npc, item}, price),
+           :ok <-
+             Checks.coin(rows, {npc, price * n}, "#{Facts.name(rows, npc)} has too little coin") do
+        facts =
+          Checks.move(rows, {item, n}, {actor, npc}) ++ Checks.pay(rows, {npc, actor}, price * n)
+
+        {:ok, facts,
+         "You sell #{Checks.some(rows, item, n)} to #{Facts.name(rows, npc)} for #{price * n} copper."}
+      end
+    end
   end
 
-  # `n` of `item` move from `from` to `to`.
-  defp move(rows, {item, n}, {from, to}) do
-    [
-      at(item, from, Facts.quantity(rows, item, from) - n),
-      at(item, to, Facts.quantity(rows, item, to) + n)
-    ]
+  defmodule Accept do
+    @moduledoc "`/accept`: the actor buys the goods of the open offer (the checks of a buy)."
+
+    alias TalesForge.Game.Ledger.Commands.Checks
+    alias TalesForge.Game.Ledger.Commands.Grammar
+    alias TalesForge.Game.Ledger.Facts
+
+    @behaviour Grammar
+
+    @impl true
+    def grammar,
+      do:
+        Map.put(Grammar.new("/accept", "Accept the offer made to you.", []), :needs, :open_offer)
+
+    @impl true
+    def parse(words), do: Grammar.parse(grammar(), words)
+
+    @impl true
+    def run(rows, buyer, _args) do
+      with {:ok, offer} <- Checks.open_offer(rows, buyer), do: accept(rows, buyer, offer)
+    end
+
+    defp accept(rows, buyer, offer) do
+      %{seller: seller, item: item, quantity: n, copper: copper} = offer
+
+      with {:ok, ^n} <- Checks.stock(rows, seller, {item, n}),
+           :ok <- Checks.coin(rows, {buyer, copper}, "you have too little coin") do
+        to = if Facts.served?(rows, seller, item), do: "gone", else: buyer
+
+        facts =
+          Checks.move(rows, {item, n}, {seller, to}) ++ Checks.pay(rows, {buyer, seller}, copper)
+
+        {:ok, [Checks.close_offer(offer) | facts],
+         "You buy #{Checks.some(rows, item, n)} from #{Facts.name(rows, seller)} for #{copper} copper."}
+      else
+        {:ok, _less} ->
+          {:refused, "#{Facts.name(rows, seller)} has no #{Facts.name(rows, item)}"}
+
+        refused ->
+          refused
+      end
+    end
   end
 
-  defp at(item, {:ground, place}, n),
-    do: %{"fact" => "at", "thing" => item, "place" => "ground", "in" => place, "quantity" => n}
+  defmodule Decline do
+    @moduledoc "`/decline`: the actor turns the open offer down."
 
-  defp at(item, place, n),
-    do: %{"fact" => "at", "thing" => item, "place" => place, "quantity" => n}
+    alias TalesForge.Game.Ledger.Commands.Checks
+    alias TalesForge.Game.Ledger.Commands.Grammar
+    alias TalesForge.Game.Ledger.Facts
 
-  # `copper` moves from `from` to `to`.
-  defp pay(rows, {from, to}, copper) do
-    [
-      purse_fact(from, change(Facts.purse(rows, from), -copper)),
-      purse_fact(to, change(Facts.purse(rows, to), copper))
-    ]
+    @behaviour Grammar
+
+    @impl true
+    def grammar,
+      do:
+        Map.put(
+          Grammar.new("/decline", "Turn the offer made to you down.", []),
+          :needs,
+          :open_offer
+        )
+
+    @impl true
+    def parse(words), do: Grammar.parse(grammar(), words)
+
+    @impl true
+    def run(rows, actor, _args) do
+      with {:ok, offer} <- Checks.open_offer(rows, actor) do
+        {:ok, [Checks.close_offer(offer)],
+         "You decline the #{Facts.name(rows, offer.item)} from #{Facts.name(rows, offer.seller)}."}
+      end
+    end
   end
 
-  # The copper of a purse after `delta` copper, through the coin helpers:
-  # change across coin types, for example 3 copper from 1 silver, leaves 7.
-  defp change(copper, delta) when delta < 0,
-    do: Coins.coin_total_copper(Coins.deduct_coins(%{"copper" => copper}, -delta))
+  defmodule Ask do
+    @moduledoc """
+    `/ask <person> about <hook>` (#899). The NPC answers in a turn, so the
+    engine books nothing here: `run/3` hands the ask back.
+    """
 
-  defp change(copper, delta),
-    do: Coins.coin_total_copper(Coins.add_coins(%{"copper" => copper}, delta))
+    alias TalesForge.Game.Ledger.Commands.Grammar
 
-  defp purse_fact(who, copper), do: %{"fact" => "purse", "who" => who, "copper" => copper}
+    @behaviour Grammar
 
-  # "the axe", "2 axe", or "the axe" for the whole stack.
-  defp what(rows, {item, _n}, :all), do: "the #{Facts.name(rows, item)}"
-  defp what(rows, {item, n}, _want), do: some(rows, item, n)
+    @impl true
+    def grammar,
+      do:
+        Grammar.new("/ask", "Ask a person here about a lead.", [
+          Grammar.arg(:person, :person),
+          Grammar.arg(:hook, :hook, prep: "about")
+        ])
 
-  defp some(rows, item, 1), do: "the #{Facts.name(rows, item)}"
-  defp some(rows, item, n), do: "#{n} #{Facts.name(rows, item)}"
+    @impl true
+    def parse(words), do: Grammar.parse(grammar(), words)
+
+    @impl true
+    def run(_rows, _actor, args), do: {:ask, args}
+  end
+
+  defmodule OfferLead do
+    @moduledoc """
+    The NPC move `offer_lead <hook>` (no leading `/`): the NPC offers a hook
+    it knows to the player `character`. The hook must be in `offerable`,
+    the `offer_lead` targets of the merged layers of allowed commands
+    (`TalesForge.Game.Ledger.Layers.Hooks.offerable/1`). The engine books
+    `hook.offered`.
+    """
+
+    alias TalesForge.Game.Ledger.Commands.Grammar
+    alias TalesForge.Game.Ledger.Facts
+    alias TalesForge.Game.Ledger.Hooks
+
+    @behaviour Grammar
+
+    @impl true
+    def grammar,
+      do:
+        Map.put(
+          Grammar.new("offer_lead", "Offer a lead you know to the player.", [
+            Grammar.arg(:hook, :hook)
+          ]),
+          :needs,
+          :layers
+        )
+
+    @impl true
+    def parse(words), do: Grammar.parse(grammar(), words)
+
+    @impl true
+    def run(rows, actor, %{hook: hook, character: character, offerable: offerable}) do
+      cond do
+        hook not in Hooks.known(rows, actor) ->
+          {:refused, "#{Facts.name(rows, actor)} does not know the lead #{hook}"}
+
+        hook not in offerable ->
+          {:refused, "#{Facts.name(rows, character)} was already offered the lead #{hook}"}
+
+        true ->
+          fact = %{
+            "fact" => "hook.offered",
+            "character" => character,
+            "hook" => hook,
+            "npc" => actor
+          }
+
+          {:ok, [fact], "#{Facts.name(rows, actor)} offers the lead #{hook}."}
+      end
+    end
+  end
 end

@@ -125,6 +125,42 @@ defmodule TalesForge.Game.Ledger.LiveTest do
     assert held(id, me) == [{"axe", 1}, {"knife", 2}]
   end
 
+  describe "a known verb with a missing argument" do
+    test "/sell gives the player an in-character question, books nothing and starts no turn",
+         %{id: id, me: me} do
+      lines(["Sell what, friend?"])
+
+      assert {:ok, %{status: :ledger, said: said}} = say(id, "/sell")
+      assert {:clarify, %{verb: "sell", argument: :item, problem: :missing}} = said.outcome
+      assert said.command == "/sell"
+      assert said.prose == "Sell what, friend?"
+      assert said.facts == []
+
+      # The LLM gets the player's words, the help of the verb and the missing argument.
+      assert_received {:llm_speak, _system, prompt}
+      assert prompt =~ "The player wrote: /sell"
+      assert prompt =~ "Sell an item you carry"
+      assert prompt =~ "item"
+
+      assert refusals(id) == []
+      assert tick(id) == 0
+      assert purse(id, me) == 10
+      assert Repo.aggregate(TalesForge.Game.Schemas.Turn, :count) == 0
+    end
+
+    test "/ask brenna asks for the hook and does not start the ask turn", %{id: id} do
+      assert {:ok, %{status: :ledger, said: said}} = say(id, "/ask brenna")
+      assert {:clarify, %{verb: "ask", argument: :hook, problem: :missing}} = said.outcome
+      assert refusals(id) == []
+      assert Repo.aggregate(TalesForge.Game.Schemas.Turn, :count) == 0
+    end
+
+    test "an unknown verb is still the refusal unknown command", %{id: id} do
+      assert {:ok, %{said: %{outcome: {:refused, _}}}} = say(id, "/dance")
+      assert refusals(id) == ["unknown command"]
+    end
+  end
+
   test "a live session that starts normally has a seeded ledger with real verbs" do
     {:ok, session} = Sessions.create_session(%{name: "Fresh ledger"})
     me = Ledger.Cast.player(session.id)

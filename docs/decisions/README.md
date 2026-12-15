@@ -49,3 +49,4 @@ Each file has:
 - [0032, An NPC offers each hook once, and the ledger records it](0032-hooks-told-once.md)
 - [0033, A turn is a conn, and a refused or failed turn halts](0033-turn-is-a-conn.md)
 - [0034, A log assertion matches its own message, never an empty log](0034-log-asserts-match-own-message.md)
+- [0035, Slash commands declare their grammar; Jev's catalogue and the slash chips are generated from it](0035-commands-declare-their-grammar.md)
