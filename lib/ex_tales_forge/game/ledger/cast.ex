@@ -11,6 +11,7 @@ defmodule TalesForge.Game.Ledger.Cast do
 
   alias TalesForge.Characters.Schemas.GameCharacter
   alias TalesForge.Game.Ledger
+  alias TalesForge.Game.Ledger.Cast.Player
   alias TalesForge.Game.Ledger.Facts
   alias TalesForge.Game.Schemas.GameSession
   alias TalesForge.Repo
@@ -23,17 +24,14 @@ defmodule TalesForge.Game.Ledger.Cast do
   """
   @spec put_goods(GameSession.t()) :: GameSession.t()
   def put_goods(%GameSession{} = session),
-    do: %{session | world_state: put_goods(session.world_state, session.id)}
+    do: %{session | world_state: put_goods(session.world_state, Ledger.load(session.id))}
 
-  @doc "`world` with the player character's goods from the ledger of `session_id`."
-  @spec put_goods(map() | nil, Ecto.UUID.t()) :: map() | nil
-  def put_goods(%{"character" => %{} = sheet} = world, session_id),
-    do: %{
-      world
-      | "character" => Map.merge(sheet, sheet(Ledger.load(session_id), player(session_id)))
-    }
+  @doc "`world` with the player character's goods from the ledger `rows` (#930)."
+  @spec put_goods(map() | nil, [Ledger.row()]) :: map() | nil
+  def put_goods(%{"character" => %{} = sheet} = world, rows) when is_list(rows),
+    do: %{world | "character" => Map.merge(sheet, sheet(rows, Player.of(rows, sheet["id"])))}
 
-  def put_goods(world, _session_id), do: world
+  def put_goods(world, rows) when is_list(rows), do: world
 
   @doc """
   The stock of the people `slugs` of the session, by slug, from the ledger

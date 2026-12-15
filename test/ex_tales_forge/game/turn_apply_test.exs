@@ -49,9 +49,9 @@ defmodule TalesForge.Game.TurnApplyTest do
         {:ok, %GMReply{narrative: "The night passes."}}
       end,
       stream: fn _id, _chunk -> :ok end,
-      store: fn %Persist{world: world, ctx: ctx} ->
+      store: fn %Persist{world: world, ctx: ctx} = store ->
         send(me, {:stored, world, ctx.handler})
-        {:ok, %{}}
+        Persist.persist(store)
       end
     }
 

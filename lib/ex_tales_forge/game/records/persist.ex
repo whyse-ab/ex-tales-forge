@@ -17,7 +17,9 @@ defmodule TalesForge.Game.Records.Persist do
   A `%Records.Persist{}` is one write: the session before the turn, the world after
   it, the turn number, the raw action and `ctx` (`:handler`,
   `:mechanical`, `:gm_result`, `:events`, `:sim`, `:founder`,
-  `:intention`, the acting character's `TalesForge.Game.Intention`, `:gm_prompt`,
+  `:intention`, the acting character's `TalesForge.Game.Intention`, `:ledger`,
+  the ledger rows the turn loaded and the facts it booked (`{ledger, facts}`,
+  #930) and the `seq` of the last ledger row the turn read (`:ledger_seq`), `:gm_prompt`,
   the messages the GM got (`[]` when none), and `:cast`, the session's GM
   characters after the turn,
   `TalesForge.Characters.Cast`; without it the store loads the cast). The cast
@@ -37,6 +39,7 @@ defmodule TalesForge.Game.Records.Persist do
   alias TalesForge.Game.Intention.Apply
   alias TalesForge.Game.Processor.Scene
   alias TalesForge.Game.Records
+  alias TalesForge.Game.Records.Persist.Facts
   alias TalesForge.Game.Rules.Mechanics
   alias TalesForge.Game.Rules.RollLine
   alias TalesForge.Game.Schemas.GameSession
@@ -158,6 +161,7 @@ defmodule TalesForge.Game.Records.Persist do
   defp multi(%__MODULE__{session: session} = store) do
     Ecto.Multi.new()
     |> lock_session(session.id)
+    |> Facts.multi_insert(store)
     |> turn_rows(store)
     |> world_rows(store)
   end

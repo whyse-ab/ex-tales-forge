@@ -1,14 +1,14 @@
 defmodule TalesForge.Game.Ledger.NpcOffer do
   @moduledoc """
   Decision 0026 (#920): when the player speaks to a person here who sells
-  goods, that person's offer goes through `TalesForge.Game.Ledger.Talk.npc/3`.
+  goods, that person's offer goes through `TalesForge.Game.Ledger.Talk.Npc.offer/3`.
   Jev reads the line into `/offer` and the engine checks it. Only a line
   that the engine accepts follows the narration; it opens the offer on the
-  ledger.
+  ledger. The offer books its rows on the turn (`facts`); the turn writes
+  them with its other facts (#930).
   """
 
-  alias TalesForge.Game.Ledger.Cast
-  alias TalesForge.Game.Ledger.Talk
+  alias TalesForge.Game.Ledger.NpcOffer.Line
   alias TalesForge.Game.Turn.State
 
   @doc "`turn` with the accepted offer line of the person the player speaks to, if any."
@@ -18,26 +18,15 @@ defmodule TalesForge.Game.Ledger.NpcOffer do
           turn
       )
       when is_binary(slug) do
-    case line(turn.session.id, slug) do
-      nil ->
-        turn
+    {line, facts} = Line.of(turn, slug)
+    turn = %{turn | facts: turn.facts ++ facts}
 
-      line ->
-        %{turn | narration: {:ok, %{gm | narrative: gm.narrative <> said(turn, slug, line)}}}
-    end
+    if line,
+      do: %{turn | narration: {:ok, %{gm | narrative: gm.narrative <> said(turn, slug, line)}}},
+      else: turn
   end
 
   def follow(%State{} = turn), do: turn
-
-  defp line(session_id, slug) do
-    with seller when is_binary(seller) <- Cast.seller(session_id, slug),
-         player when is_binary(player) <- Cast.player(session_id),
-         %{line: line, outcome: {:ok, _offer}} <- Talk.npc(session_id, seller, player) do
-      line
-    else
-      _no_offer -> nil
-    end
-  end
 
   defp said(turn, slug, line) do
     name = if person = turn.cast[slug], do: person.name, else: slug

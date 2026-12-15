@@ -6,8 +6,12 @@ defmodule TalesForge.Game.Ledger do
   no Jev: `TalesForge.Game.Ledger.Talk` puts words on top of it.
 
   The ledger is the session's `session_events` rows of kind `ledger.fact` and
-  `ledger.refusal`, in `seq` order. Each request reads them from Postgres
-  (`run/2`). The starting facts are written once: when the session starts,
+  `ledger.refusal`, in `seq` order. `decide/2` decides a request on rows,
+  with no database. A slash command or `Game.Instance` reads the rows from
+  Postgres and appends the new rows at once (`run/2`, `ask/3`). A turn loads
+  the rows one time, books its requests on its conn
+  (`TalesForge.Game.Turn.State.book/2`), and writes the new rows once, in
+  the transaction that writes the turn row (#930). The starting facts are written once: when the session starts,
   and when an NPC joins (the `:start` request at the start of each turn).
   The play sheet's `"inventory"` and `"coins"` come from the ledger
   (`put_goods/2`).
@@ -85,6 +89,16 @@ defmodule TalesForge.Game.Ledger do
     do:
       append(session_id, rows, Enum.map(facts, &%{kind: @fact, tick: 0, actor: nil, payload: &1}))
 
+  @doc "The `seq` of the session's last ledger row, or nil when it has none."
+  @spec last_seq(Ecto.UUID.t()) :: integer() | nil
+  def last_seq(session_id) do
+    Repo.one(
+      from e in SessionEvent,
+        where: e.game_session_id == ^session_id and e.kind in [@fact, @refusal],
+        select: max(fragment("seq"))
+    )
+  end
+
   @doc """
   Answers one ledger `request` of the session `session_id` on its ledger as
   Postgres has it, and returns the reply (`ask/3`). The ledger is the only
@@ -120,46 +134,6 @@ defmodule TalesForge.Game.Ledger do
     * `{:allowed, actor}`: replies the commands `actor` can use now.
   """
   @spec ask(Ecto.UUID.t(), [row()], term()) :: {term(), [row()]}
-  def ask(session_id, rows, {:command, actor, "/" <> _ = input}) do
-    case Commands.parse(input) do
-      {:ok, :look} ->
-        {{:ok, Commands.look(rows, actor)}, rows}
-
-      {:ok, command} ->
-        outcome({session_id, rows}, {actor, input}, Commands.check(rows, actor, command))
-
-      :error ->
-        outcome({session_id, rows}, {actor, input}, {:refused, "unknown command"})
-    end
-  end
-
-  def ask(_session_id, rows, {:command, _actor, _input}),
-    do: {{:error, "Only a slash command goes to the engine."}, rows}
-
-  def ask(session_id, rows, {:resolve, actor, input}) do
-    {reply, all} = ask(session_id, rows, {:command, actor, input})
-    {{reply, Enum.drop(all, length(rows))}, all}
-  end
-
-  def ask(session_id, rows, {:offer_lead, actor, character, hook}),
-    do:
-      outcome(
-        {session_id, rows},
-        {actor, "offer_lead #{hook}"},
-        Hooks.Request.offer_lead(rows, {actor, character}, hook)
-      )
-
-  def ask(session_id, rows, {:spend, actor, copper, payee, why}) do
-    input = "spend #{copper} copper"
-    outcome({session_id, rows}, {actor, input}, Commands.spend(rows, {actor, copper, payee, why}))
-  end
-
-  def ask(session_id, rows, {:earn, actor, copper, why}),
-    do: outcome({session_id, rows}, {actor, "earn"}, Commands.earn(rows, {actor, copper, why}))
-
-  def ask(session_id, rows, {:refuse, actor, input, reason}),
-    do: outcome({session_id, rows}, {actor, input}, {:refused, reason})
-
   def ask(session_id, rows, :start),
     do: ask(session_id, rows, {:seed, Start.facts(session_id, rows)})
 
@@ -168,8 +142,61 @@ defmodule TalesForge.Game.Ledger do
     {rows, rows}
   end
 
-  def ask(_session_id, rows, :ledger), do: {rows, rows}
-  def ask(_session_id, rows, {:allowed, actor}), do: {Allowed.allowed(rows, actor), rows}
+  def ask(session_id, rows, request) do
+    {reply, new} = decide(rows, request)
+    {reply, append(session_id, rows, new)}
+  end
+
+  @doc """
+  Decides one ledger `request` on the ledger `rows`, with no database
+  (#930). Returns `{reply, new_rows}`: the reply and the rows the request
+  adds, in order. The requests are those of `ask/3`, except `:start` and
+  `{:seed, facts}`, which read the session's characters. A turn books its
+  requests with `TalesForge.Game.Turn.State.book/2`.
+  """
+  @spec decide([row()], term()) :: {term(), [row()]}
+  def decide(rows, {:command, actor, "/" <> _ = input}) do
+    case Commands.parse(input) do
+      {:ok, :look} ->
+        {{:ok, Commands.look(rows, actor)}, []}
+
+      {:ok, command} ->
+        Commands.booked(rows, {actor, input}, Commands.check(rows, actor, command))
+
+      :error ->
+        Commands.booked(rows, {actor, input}, {:refused, "unknown command"})
+    end
+  end
+
+  def decide(_rows, {:command, _actor, _input}),
+    do: {{:error, "Only a slash command goes to the engine."}, []}
+
+  def decide(rows, {:resolve, actor, input}) do
+    {reply, new} = decide(rows, {:command, actor, input})
+    {{reply, new}, new}
+  end
+
+  def decide(rows, {:offer_lead, actor, character, hook}),
+    do:
+      Commands.booked(
+        rows,
+        {actor, "offer_lead #{hook}"},
+        Hooks.Request.offer_lead(rows, {actor, character}, hook)
+      )
+
+  def decide(rows, {:spend, actor, copper, payee, why}) do
+    input = "spend #{copper} copper"
+    Commands.booked(rows, {actor, input}, Commands.spend(rows, {actor, copper, payee, why}))
+  end
+
+  def decide(rows, {:earn, actor, copper, why}),
+    do: Commands.booked(rows, {actor, "earn"}, Commands.earn(rows, {actor, copper, why}))
+
+  def decide(rows, {:refuse, actor, input, reason}),
+    do: Commands.booked(rows, {actor, input}, {:refused, reason})
+
+  def decide(rows, :ledger), do: {rows, []}
+  def decide(rows, {:allowed, actor}), do: {Allowed.allowed(rows, actor), []}
 
   @doc "The game time tick (`TalesForge.Game.Ledger.Facts.tick/1`)."
   @spec tick([row()]) :: integer()
@@ -186,12 +213,6 @@ defmodule TalesForge.Game.Ledger do
   @doc "The open offer to `listener`, or nil (`TalesForge.Game.Ledger.Offers.open/2`)."
   @spec open_offer([row()], String.t()) :: Facts.offer() | nil
   defdelegate open_offer(rows, listener), to: Offers, as: :open
-
-  # Books the result of one request (`Commands.booked/3`) and returns `{reply, rows}`.
-  defp outcome({session_id, rows}, who, result) do
-    {reply, new} = Commands.booked(rows, who, result)
-    {reply, append(session_id, rows, new)}
-  end
 
   # Inserts new rows and returns the ledger with them.
   defp append(session_id, rows, new) do

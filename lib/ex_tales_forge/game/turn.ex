@@ -233,6 +233,9 @@ defmodule TalesForge.Game.Turn do
 
     character = Map.get(session.world_state || %{}, "character", %{})
 
+    number = Persist.next_turn_number(session.id)
+    turn = State.new({session, number}, {raw_action, board.player_action})
+
     %{
       world: world_board,
       events: events,
@@ -240,12 +243,13 @@ defmodule TalesForge.Game.Turn do
       improvements: improvements,
       training: training
     } =
-      Resolution.resolve(%{board | character: character})
+      result =
+      Resolution.resolve(%{board | character: character}, turn)
 
     Persist.persist(%Persist{
       session: session,
       world: world_board,
-      number: Persist.next_turn_number(session.id),
+      number: number,
       raw_action: raw_action,
       ctx: %{
         handler: handler,
@@ -253,7 +257,9 @@ defmodule TalesForge.Game.Turn do
         gm_result: gm_result,
         events: events,
         sim: sim,
-        intention: Intention.human(character["id"], nil)
+        intention: Intention.human(character["id"], nil),
+        ledger: {turn.ledger, result.turn.facts},
+        ledger_seq: turn.ledger_seq
       }
     })
   end

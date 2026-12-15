@@ -8,7 +8,6 @@ defmodule TalesForge.Game.Ledger.NpcLead do
   hook, NPC). Nothing is matched in the prose by code.
   """
 
-  alias TalesForge.Game.Ledger
   alias TalesForge.Game.Ledger.Allowed
   alias TalesForge.Game.Ledger.Cast
   alias TalesForge.Game.Ledger.Hooks
@@ -18,29 +17,31 @@ defmodule TalesForge.Game.Ledger.NpcLead do
   @doc "`turn` after the present NPCs' lead offers in its reply are booked."
   @spec follow(State.t()) :: State.t()
   def follow(%State{narration: {:ok, gm}, session: session} = turn) do
-    rows = Ledger.load(session.id)
     player = Cast.player(session.id)
     present = get_in(turn.prompt.context, [:intent_context, "present_npcs"]) || []
 
-    for slug <- present,
-        id = Session.id(session.id, slug) || slug,
-        is_binary(id) and is_binary(player),
-        Hooks.known(rows, id) != [] do
-      read(session.id, gm.narrative, {id, player})
-    end
+    Enum.reduce(present, turn, fn slug, turn ->
+      id = Session.id(session.id, slug) || slug
 
-    turn
+      if is_binary(id) and is_binary(player) and Hooks.known(State.rows(turn), id) != [],
+        do: read(turn, gm.narrative, {id, player}),
+        else: turn
+    end)
   end
 
-  defp read(session_id, text, {npc, player}) do
-    commands = Allowed.commands(Ledger.load(session_id), npc, player)
+  def follow(%State{} = turn), do: turn
 
-    case adapter().read(text, commands, session_id: session_id) do
+  # Books the lead the NPC offers, if Jev reads one, on the turn.
+  defp read(%State{session: session} = turn, text, {npc, player}) do
+    commands = Allowed.commands(State.rows(turn), npc, player)
+
+    case adapter().read(text, commands, session_id: session.id) do
       {:ok, "offer_lead " <> hook} ->
-        Ledger.run(session_id, {:offer_lead, npc, player, String.trim(hook)})
+        {_reply, turn} = State.book(turn, {:offer_lead, npc, player, String.trim(hook)})
+        turn
 
       _other ->
-        :ok
+        turn
     end
   end
 

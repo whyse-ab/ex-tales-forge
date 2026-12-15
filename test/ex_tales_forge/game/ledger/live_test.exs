@@ -159,8 +159,13 @@ defmodule TalesForge.Game.Ledger.LiveTest do
     reads(%{"Fresh bread, two copper." => "/offer bread"})
     before = rows(id)
 
-    assert %{line: nil, outcome: {:refused, _}} = Talk.npc(id, "brenna", me)
-    assert refusals(id) == ["Brenna has no bread", "Brenna has no bread"]
+    assert %{line: nil, outcome: {:refused, _}, facts: facts} =
+             Talk.Npc.offer(Ledger.load(id), "brenna", me)
+
+    assert for(%{kind: "ledger.refusal"} = row <- facts, do: row.payload["reason"]) ==
+             ["Brenna has no bread", "Brenna has no bread"]
+
+    assert refusals(id) == []
     assert Ledger.open_offer(rows(id), me) == nil
     assert Enum.filter(rows(id), &(&1.kind == "ledger.fact")) == before
   end

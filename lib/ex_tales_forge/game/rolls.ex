@@ -271,12 +271,17 @@ defmodule TalesForge.Game.Rolls do
     # JEV_SELF_CHECK=on: a speak to an NPC the text does not name, which
     # only asks, has no target from here on (the GM's action, the board).
     turn = TurnSelfCheck.address(turn)
-    {handler, mechanical, ruled, played, combat} = Steps.time(:rules, fn -> rules(turn) end)
+
+    {handler, mechanical, ruled, played, combat} =
+      Steps.time(:rules, fn -> rules(turn) end)
+
+    booked = ruled.turn
+
     agents = agents(turn, ruled)
-    {price_lines, board} = prices(turn, agents, ruled)
+    {price_lines, board, priced} = prices(booked, agents, ruled)
 
     %{
-      turn
+      priced
       | outcome: %{
           handler: handler,
           mechanical: mechanical,
@@ -403,7 +408,8 @@ defmodule TalesForge.Game.Rolls do
     TurnCombat.target(turn, played, ruled_before_target)
   end
 
-  # The board after the roll, with the turn's cast and the fight booked on it.
+  # The board after the roll, with the turn's cast and the fight booked on it,
+  # and the turn with the ledger facts the board booked.
   defp board(turn, {character, ruled, board_action, rolled}, fight) do
     board =
       %Resolution{
@@ -414,10 +420,12 @@ defmodule TalesForge.Game.Rolls do
         mechanical: rolled,
         opts: board_opts(turn, fight.exchange)
       }
-      |> Resolution.resolve()
-      |> Map.put(:cast, turn.cast)
+      |> Resolution.resolve(turn)
 
-    TurnCombat.book(board, fight)
+    board
+    |> Map.put(:cast, turn.cast)
+    |> TurnCombat.book(fight)
+    |> Map.put(:turn, board.turn)
   end
 
   # QA 2026-10-14 08:57, #270: the mechanical resolution
@@ -570,16 +578,18 @@ defmodule TalesForge.Game.Rolls do
       else: []
   end
 
-  # A world price paid is booked straight on the fact ledger as a spend
-  # (#921); the sheet reads the purse back.
-  defp pay(world, 0, _session_id), do: world
+  # A world price paid is booked on the turn as a spend (#921, #930); the
+  # sheet reads the purse back from the rows the turn sees.
+  defp pay(world, turn, 0), do: {world, turn}
 
-  defp pay(world, paid, session_id) do
-    _paid = Ledger.run(session_id, {:spend, Ledger.Cast.player(session_id), paid, nil, "a price"})
-    Ledger.Cast.put_goods(world, session_id)
+  defp pay(world, turn, paid) do
+    {_paid, turn} =
+      State.book(turn, {:spend, Ledger.Cast.player(turn.session.id), paid, nil, "a price"})
+
+    {Ledger.Cast.put_goods(world, State.rows(turn)), turn}
   end
 
-  defp prices(_turn, [], board), do: {[], board}
+  defp prices(turn, [], board), do: {[], board, turn}
 
   defp prices(turn, agents, board) do
     Steps.time(:prices, fn ->
@@ -592,7 +602,8 @@ defmodule TalesForge.Game.Rolls do
       if lines != [],
         do: Logger.info("world prices session=#{turn.session.id} lines=#{inspect(lines)}")
 
-      {lines, %{board | world: pay(board.world, paid, turn.session.id)}}
+      {world, turn} = pay(board.world, turn, paid)
+      {lines, %{board | world: world}, turn}
     end)
   end
 end
