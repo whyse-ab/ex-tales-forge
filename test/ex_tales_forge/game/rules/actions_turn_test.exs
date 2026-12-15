@@ -39,7 +39,7 @@ defmodule TalesForge.Game.Rules.ActionsTurnTest do
     assert turn.outcome.handler.handler == "narrate"
     assert Sessions.get_session!(session.id).world_state["location_id"] == "valley_inn"
 
-    me = TalesForge.Game.Ledger.Cast.player(session.id)
+    me = TalesForge.Game.Chronicle.Cast.player(session.id)
 
     assert %{outcome: {:ok, _}} =
              TalesForge.Game.slash_command(session.id, me, "/go market square")

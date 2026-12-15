@@ -9,7 +9,7 @@ defmodule TalesForge.World.Prices do
     "Five copper it is"), the listed price is paid from the character's
     purse: `Purchase: Bowl of stew, 5 copper, paid`; the amount
     handed over can pick the item when it isn't named. The caller books
-    the paid copper on the fact ledger as a spend (#921);
+    the paid copper on the chronicle as a spend (#921);
   - if the character can't afford it: `... not paid (has 3 copper)`;
   - otherwise it is a price the GM must quote: `Price: Private room, one night, 3 silver`.
 

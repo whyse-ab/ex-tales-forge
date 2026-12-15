@@ -10,8 +10,8 @@ defmodule TalesForge.Game.Gm do
   it before the player sees it (`TalesForge.Game.Checks.NarrationGuard.Step`).
 
   The steps after it in the turn: the checked offer of a person who sells
-  goods (`TalesForge.Game.Ledger.NpcOffer`, decision 0026, #920) and the
-  lead offers of the present NPCs (`TalesForge.Game.Ledger.NpcLead`).
+  goods (`TalesForge.Game.Chronicle.NpcOffer`, decision 0026, #920) and the
+  lead offers of the present NPCs (`TalesForge.Game.Chronicle.NpcLead`).
   """
 
   alias TalesForge.AI.Calls.Steps
@@ -67,11 +67,11 @@ defmodule TalesForge.Game.Turn do
   alias TalesForge.Game.Actions.PlayerAction
 
   alias TalesForge.AI.LLM
+  alias TalesForge.Game.Chronicle
+  alias TalesForge.Game.Chronicle.NpcLead
+  alias TalesForge.Game.Chronicle.NpcOffer
   alias TalesForge.Game.Gm
   alias TalesForge.Game.Intention
-  alias TalesForge.Game.Ledger
-  alias TalesForge.Game.Ledger.NpcLead
-  alias TalesForge.Game.Ledger.NpcOffer
   alias TalesForge.Game.Notice
   alias TalesForge.Game.Outcome
   alias TalesForge.Game.Place
@@ -174,11 +174,11 @@ defmodule TalesForge.Game.Turn do
   end
 
   # `at` has the session id, the turn number and when the turn started.
-  # The ledger first gets the characters that joined since the last turn
-  # (#920); the sheet's goods come from the ledger.
+  # The chronicle first gets the characters that joined since the last turn
+  # (#920); the sheet's goods come from the chronicle.
   defp load(%GameSession{} = stored) do
-    _started = Ledger.run(stored.id, :start)
-    stored |> Characters.put_sheets() |> Ledger.Cast.put_goods()
+    _started = Chronicle.run(stored.id, :start)
+    stored |> Characters.put_sheets() |> Chronicle.Cast.put_goods()
   end
 
   defp finish({:ok, payload}, %{
@@ -258,8 +258,8 @@ defmodule TalesForge.Game.Turn do
         events: events,
         sim: sim,
         intention: Intention.human(character["id"], nil),
-        ledger: {turn.ledger, result.turn.facts},
-        ledger_seq: turn.ledger_seq
+        chronicle: {turn.chronicle, result.turn.facts},
+        chronicle_seq: turn.chronicle_seq
       }
     })
   end

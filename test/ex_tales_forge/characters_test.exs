@@ -100,7 +100,7 @@ defmodule TalesForge.CharactersTest do
       cast = Store.cast(s.id)
       events = [%{"kind" => "player.travel", "payload" => %{"from" => "inn", "to" => "square"}}]
 
-      # Goods are on the fact ledger (#920), so the turn writes no traders.
+      # Goods are on the chronicle (#920), so the turn writes no traders.
       old =
         Ecto.Multi.new()
         |> Initiative.persist_tick_multi(s.id, sim)

@@ -37,7 +37,7 @@ defmodule TalesForge.Game.Rules.MovementMentionedPlacesTest do
       %{session: session}
     end
 
-    # {text, action type, target}, from main. A move that the ledger did
+    # {text, action type, target}, from main. A move that the chronicle did
     # not read as `/go` plays as words (#947): the turn narrates it and
     # moves no one. The heuristic reading still names the place.
     for {text, type, target} <- [

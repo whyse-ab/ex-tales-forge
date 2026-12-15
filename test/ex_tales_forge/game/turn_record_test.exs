@@ -15,7 +15,7 @@ defmodule TalesForge.Game.TurnRecordTest do
   alias TalesForge.Characters.Memory
   alias TalesForge.Characters.Schemas.GameCharacter
   alias TalesForge.Game.Turn
-  alias TalesForge.Game.Ledger
+  alias TalesForge.Game.Chronicle
   alias TalesForge.World.Coins
   alias TalesForge.Game.Records
   alias TalesForge.Game.Schemas.GameSession
@@ -61,7 +61,8 @@ defmodule TalesForge.Game.TurnRecordTest do
 
     assert record.npc_purses["innkeep"] == %{
              "location_id" => innkeep.location_id,
-             "coins" => Coins.add_coins(%{}, Ledger.purse(Ledger.load(session.id), innkeep.id))
+             "coins" =>
+               Coins.add_coins(%{}, Chronicle.purse(Chronicle.load(session.id), innkeep.id))
            }
 
     assert map_size(record.npc_purses) > 5
@@ -86,12 +87,12 @@ defmodule TalesForge.Game.TurnRecordTest do
       assert for({^kind, n, _} <- events, n in 1..4, do: n) == [1, 2, 3, 4], kind
     end
 
-    # The fact ledger writes its own rows (#920), outside the turns.
+    # The chronicle writes its own rows (#920), outside the turns.
     refute Repo.exists?(
              from(e in SessionEvent,
                where:
                  e.game_session_id == ^session.id and is_nil(e.turn_number) and
-                   e.kind not in ["ledger.fact", "ledger.refusal"]
+                   e.kind not in ["chronicle.fact", "chronicle.refusal"]
              )
            )
   end

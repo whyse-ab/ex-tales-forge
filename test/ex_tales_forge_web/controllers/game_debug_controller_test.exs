@@ -241,7 +241,7 @@ defmodule TalesForgeWeb.GameDebugControllerTest do
       assert player["name"] == "Gorim Stonehand"
       assert Enum.any?(body["characters"], &(&1["controller"] == "gm"))
 
-      # The goods come from the fact ledger (#920).
+      # The goods come from the chronicle (#920).
       for c <- body["characters"], item <- c["inventory"] do
         assert Map.keys(item) -- ~w(copper_value id name quantity) == []
       end

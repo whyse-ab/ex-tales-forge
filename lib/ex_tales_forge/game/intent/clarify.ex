@@ -12,8 +12,8 @@ defmodule TalesForge.Game.Intent.Clarify do
   band (`band/2`) clarifies below the threshold for its class (moving goods
   or coins needs more confidence than talk) or when two plausible readings
   play out differently; the candidates are those readings. Offers and
-  purchases are commands on the fact ledger (#920,
-  `TalesForge.Game.Ledger.Talk`), so they are not asked here.
+  purchases are commands on the chronicle (#920,
+  `TalesForge.Game.Chronicle.Talk`), so they are not asked here.
 
   How hard the person works to understand comes from data she already has
   (`patience/1`, pure: her OCEAN agreeableness and conscientiousness, the

@@ -84,7 +84,7 @@ defmodule TalesForge.Game.Rules.TravelTest do
       {:ok, session} = Sessions.create_session(%{adventure_id: "tin_valley"})
       before = session.world_state["world_tick"]
       # A move is the typed command `/go <place>` (#947).
-      me = TalesForge.Game.Ledger.Cast.player(session.id)
+      me = TalesForge.Game.Chronicle.Cast.player(session.id)
       TalesForge.Game.slash_command(session.id, me, "/go market square")
       world = Repo.get!(GameSession, session.id).world_state
       {world["location_id"], world["world_tick"] - before}

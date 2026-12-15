@@ -12,7 +12,7 @@ defmodule TalesForge.Characters.GameCharacterTest do
   """
   use TalesForge.DataCase, async: false
 
-  # The sheet keys that the fact ledger holds (#920), not the row.
+  # The sheet keys that the chronicle holds (#920), not the row.
   @goods ~w(inventory coins)
 
   import TalesForge.PlaytestHelpers, only: [stub_llm: 1]
@@ -109,7 +109,7 @@ defmodule TalesForge.Characters.GameCharacterTest do
     turns = play()
     assert length(turns) == length(@script)
 
-    # Goods are on the fact ledger (#920), so the loaded sheet takes them from there.
+    # Goods are on the chronicle (#920), so the loaded sheet takes them from there.
     for {_system, _user, stored, loaded, sheet} <- turns do
       refute Map.has_key?(stored, "character")
       assert Map.delete(loaded, "character") === stored

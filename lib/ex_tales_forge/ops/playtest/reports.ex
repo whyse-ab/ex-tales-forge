@@ -20,8 +20,8 @@ defmodule TalesForge.Ops.Playtest.Reports do
 
   # Session events that are not the code layer's record of a turn: the GM's
   # raw reply and the facts extracted from the narration.
-  # The facts of the fact ledger are its store, not turn events (#920); its refusals stay.
-  @not_turn_events ~w(gm_reasoning world_fact ledger.fact)
+  # The facts of the chronicle are its store, not turn events (#920); its refusals stay.
+  @not_turn_events ~w(gm_reasoning world_fact chronicle.fact)
 
   def list_runs do
     runs =

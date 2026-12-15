@@ -16,11 +16,11 @@ defmodule TalesForge.Game.Rules.Catalogue do
 
     * `work` — the unskilled wage (`TalesForge.Game.Rules.Economy.unskilled_wage/1`,
       3c per game hour) for the hours worked. Coins only: no skill roll, no
-      item, no growth. The turn pays it on the fact ledger (#920).
+      item, no growth. The turn pays it on the chronicle (#920).
     * `equip` — the character takes up (or puts away) an item it carries.
     * the manner adverbs (`manner/1`) change the time and the roll.
 
-  A gift is the ledger command `/give` (#920). All functions are pure. The
+  A gift is the chronicle command `/give` (#920). All functions are pure. The
   tables are **PROVISIONAL**.
   """
 
@@ -97,7 +97,7 @@ defmodule TalesForge.Game.Rules.Catalogue do
   The result of the catalogue v2 action `act` (its handler and the player's
   words) in `world`: `{:ok, details}`, `{:error, reason}` (the action is
   rejected) or `nil` for other handlers. It changes nothing: the turn books
-  a wage on the fact ledger.
+  a wage on the chronicle.
   """
   @spec apply(map(), Act.t()) :: {:ok, map()} | {:error, String.t()} | nil
   def apply(world, %Act{handler: %{handler: "work", state_hints: hints}}) do

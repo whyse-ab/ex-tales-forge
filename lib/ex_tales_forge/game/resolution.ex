@@ -5,19 +5,19 @@ defmodule TalesForge.Game.Resolution do
   the options (`:combat`, `:improvement_rolls`, `:death_roll`, ...). Also the
   mechanics step before it (`apply_mechanics/3`).
 
-  Goods and coin move only on the fact ledger (`TalesForge.Game.Ledger`,
-  #920). A spend, a wage and a training fee are ledger writes. Another goods
-  action that reaches the turn has no ledger command (haggling, a bundle, a
-  named price): the engine refuses it, records a `ledger.refusal`, and
-  nothing moves. Words that Jev reads as a ledger command never reach the
+  Goods and coin move only on the chronicle (`TalesForge.Game.Chronicle`,
+  #920). A spend, a wage and a training fee are chronicle writes. Another goods
+  action that reaches the turn has no chronicle command (haggling, a bundle, a
+  named price): the engine refuses it, records a `chronicle.refusal`, and
+  nothing moves. Words that Jev reads as a chronicle command never reach the
   turn (`TalesForge.Game.Sessions.submit_message/3`).
 
   A turn changes no place (#947, decision 0037). Moving to a place is the
-  typed command `/go <place>` on the ledger. A move intent that reaches the
+  typed command `/go <place>` on the chronicle. A move intent that reaches the
   turn plays as words. The walk to a spot inside the room stays.
 
   `resolve/1` runs the step: PlayerAction → handler → server mechanics → goods on the fact
-  ledger → clock →
+  chronicle → clock →
   events → World.Tick → Perception → vitality → banked LP spent on improvement
   attempts on a long rest (`TalesForge.Game.Rules.Progression`) → premise check.
   The steps of `TalesForge.Game.Turn` call this module; it calls
@@ -37,7 +37,6 @@ defmodule TalesForge.Game.Resolution do
   alias TalesForge.Game.Events
   alias TalesForge.Game.OutcomeRecord
   alias TalesForge.Game.Rules.Actions
-  alias TalesForge.Game.Rules.Arrivals
   alias TalesForge.Game.Rules.Mechanics
   alias TalesForge.Game.Rules.Progression
   alias TalesForge.Game.Rules.Reflection
@@ -48,12 +47,11 @@ defmodule TalesForge.Game.Resolution do
 
   alias TalesForge.Game.Apply
   alias TalesForge.Game.Resolution.Goods
+  alias TalesForge.Game.Resolution.WorldStep
   alias TalesForge.Game.Rules.Train
   alias TalesForge.Game.Schemas.GameSession
   alias TalesForge.World.Clock
   alias TalesForge.World.Crossroads
-  alias TalesForge.World.Perception
-  alias TalesForge.World.Tick
 
   @enforce_keys [:session, :handler, :player_action, :mechanical]
   defstruct [:session, :character, :handler, :player_action, :mechanical, :turn, opts: []]
@@ -69,7 +67,7 @@ defmodule TalesForge.Game.Resolution do
         }
 
   @doc """
-  The board step of the turn `turn`: `resolve/1` books the turn's ledger
+  The board step of the turn `turn`: `resolve/1` books the turn's chronicle
   facts on `turn` (`State.book/2`) and gives the turn back as `:turn`.
   """
   @spec resolve(t(), TalesForge.Game.Turn.State.t()) :: map()
@@ -110,7 +108,7 @@ defmodule TalesForge.Game.Resolution do
     Map.put(result, :outcome, outcome)
   end
 
-  # Goods on the ledger, the catalogue and the premise of the goods. Gives
+  # Goods on the chronicle, the catalogue and the premise of the goods. Gives
   # the world, the goods result and `board` with the handler marked rejected
   # or as an unpaid sleep.
   defp trade_step(world_before, %__MODULE__{handler: handler} = board) do
@@ -139,7 +137,7 @@ defmodule TalesForge.Game.Resolution do
   # The turn's events and one world-sim tick.
   defp tick(%{world: world_paused} = result, %__MODULE__{} = board, world_before) do
     {events, sim} =
-      simulate_world(
+      WorldStep.simulate(
         %Events.Turn{
           player_action: board.player_action,
           handler: board.handler,
@@ -160,7 +158,7 @@ defmodule TalesForge.Game.Resolution do
 
     {world, spent, needs_reflection} =
       world_paused
-      |> perceived(events, sim)
+      |> WorldStep.perceived(events, sim)
       |> Mechanics.apply_vitality(board.mechanical, opts)
       |> note_reflection(player_action, result.improvements)
       |> maybe_spend_lp(handler, opts)
@@ -171,28 +169,6 @@ defmodule TalesForge.Game.Resolution do
       needs_reflection: needs_reflection,
       turn_growth: if(long_rest?(handler), do: [], else: spent)
     })
-  end
-
-  # The world as the character perceives it after the tick: who the fronts
-  # moved in, no situation line about a hidden event, the public facts.
-  defp perceived(world, events, sim) do
-    hidden = Enum.reject(events, & &1["player_aware"])
-
-    world
-    |> Arrivals.present(sim.people)
-    |> Perception.scrub_situation_lines(hidden)
-    |> Perception.snapshot_public_facts(sim.fronts ++ sim.people)
-    |> Arrivals.put(sim)
-  end
-
-  # The turn's events with the session's fronts and people, then one
-  # world-sim tick of them.
-  defp simulate_world(%Events.Turn{} = turn, session_id) do
-    fronts = TalesForge.World.sim_fronts(session_id)
-    people = Characters.sim_people(session_id)
-    events = Events.from_turn(%{turn | fronts: fronts, people: people})
-    {:ok, sim} = Tick.tick(%{fronts: fronts, people: people, events: events})
-    Arrivals.after_tick({events, sim}, people, turn.world_after)
   end
 
   defp apply_pause_or_train(world, %__MODULE__{handler: %{handler: "train"}} = board),

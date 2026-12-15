@@ -306,7 +306,7 @@ defmodule TalesForgeWeb.PlayLive do
       {:ok, %{status: :clarification}} ->
         {:noreply, assign(socket, :thinking, false)}
 
-      {:ok, %{status: :ledger, said: said}} ->
+      {:ok, %{status: :chronicle, said: said}} ->
         {:noreply, socket |> assign(:thinking, false) |> Said.show(String.trim(message), said)}
 
       {:error, reason} ->

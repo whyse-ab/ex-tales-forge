@@ -1,6 +1,6 @@
 defmodule TalesForgeWeb.PlayLive.Moved do
   @moduledoc """
-  The play panel after a ledger command (#947). After a booked `move` the
+  The play panel after a chronicle command (#947). After a booked `move` the
   stored session has the new place, the people present and the clock, so
   the play panel reads them again.
   """

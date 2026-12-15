@@ -236,9 +236,9 @@ defmodule TalesForge.World.TickTracerTest do
              Tick.accept_chronicler_move(%{"front_id" => "orc_nest"}, ["orc_nest"])
   end
 
-  # A move is the typed command `/go <place>` (#947), played on the ledger.
+  # A move is the typed command `/go <place>` (#947), played on the chronicle.
   defp move(session, location) do
-    me = TalesForge.Game.Ledger.Cast.player(session.id)
+    me = TalesForge.Game.Chronicle.Cast.player(session.id)
     %{outcome: {:ok, _reply}} = TalesForge.Game.slash_command(session.id, me, "/go #{location}")
     reload(session.id)
   end

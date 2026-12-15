@@ -204,7 +204,7 @@ defmodule TalesForge.Game.QaD100Qa3Test do
 
   describe "a move to the current place" do
     test "/go weary pilgrim while in the inn is refused and plays no walk", %{session: session} do
-      me = TalesForge.Game.Ledger.Cast.player(session.id)
+      me = TalesForge.Game.Chronicle.Cast.player(session.id)
       said = TalesForge.Game.slash_command(session.id, me, "/go weary pilgrim")
 
       assert {:refused, reason} = said.outcome
@@ -220,7 +220,7 @@ defmodule TalesForge.Game.QaD100Qa3Test do
     end
 
     test "/go pilgrim cellar from the inn goes to the cellar", %{session: session} do
-      me = TalesForge.Game.Ledger.Cast.player(session.id)
+      me = TalesForge.Game.Chronicle.Cast.player(session.id)
 
       assert %{outcome: {:ok, _}} =
                TalesForge.Game.slash_command(session.id, me, "/go pilgrim cellar")

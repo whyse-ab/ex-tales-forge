@@ -174,7 +174,7 @@ defmodule TalesForge.Characters.Roster do
   (`TalesForge.Characters.Cast.FirstMeeting`) and the GM gets the first-meeting rule;
   then `:dialogue_memory` (`world_state["npc_memory"]`) and `:character`
   (the character's name) are read. `:stock` is each NPC's stock on the
-  fact ledger, by slug (#920).
+  chronicle, by slug (#920).
   """
   @spec format_gm_sections(Ecto.UUID.t(), [String.t()], keyword()) :: String.t()
   def format_gm_sections(session_id, present_npc_ids, opts \\ []) do
@@ -231,8 +231,8 @@ defmodule TalesForge.Characters.Roster do
 
   defp stock_of(opts, npc_id), do: opts |> Keyword.get(:stock, %{}) |> Map.get(npc_id, [])
 
-  # `stock` is the NPC's stock on the fact ledger (#920): a list, or
-  # `{list, hooks}`, where `hooks` is the ledger view of the NPC's hooks and
+  # `stock` is the NPC's stock on the chronicle (#920): a list, or
+  # `{list, hooks}`, where `hooks` is the chronicle view of the NPC's hooks and
   # allowed moves (#899, `Roster.Hooks`).
   defp prompt_npc_context(%Person{} = inst, score, {stock, hooks}),
     do: inst |> prompt_npc_context(score, stock) |> Hooks.put(inst.personality["hooks"], hooks)

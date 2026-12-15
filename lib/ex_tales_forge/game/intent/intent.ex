@@ -7,7 +7,7 @@ defmodule TalesForge.Game.Intent do
   `INTENT_JEV=on` (`TalesForge.AI.Jev.Intent`), Jev reads the turn first and the
   heuristic is the fallback.
 
-  A move to a place is the typed command `/go <place>` on the fact ledger
+  A move to a place is the typed command `/go <place>` on the chronicle
   (#947, decision 0037). A move intent that reaches the turn plays as words
   and changes no place. A move whose target names a spot of the room becomes
   a walk to that spot (`parameters["walk_to"]`). Speaking to a person who is

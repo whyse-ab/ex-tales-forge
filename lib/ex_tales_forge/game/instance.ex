@@ -90,10 +90,10 @@ defmodule TalesForge.Game.Instance do
   Nothing reads the cache yet.
 
   Decision 0025: the instance serializes the requests to the world's fact
-  ledger (`TalesForge.Game.Ledger`): `ledger/2` runs a command, a spend or a
-  read on the ledger as Postgres has it, one at a time. The turn writes its
-  own ledger facts (`TalesForge.Game.Ledger.run/2`), so the instance keeps
-  no copy of the ledger that a turn could make stale.
+  chronicle (`TalesForge.Game.Chronicle`): `chronicle/2` runs a command, a spend or a
+  read on the chronicle as Postgres has it, one at a time. The turn writes its
+  own chronicle facts (`TalesForge.Game.Chronicle.run/2`), so the instance keeps
+  no copy of the chronicle that a turn could make stale.
   """
 
   use GenServer
@@ -101,8 +101,8 @@ defmodule TalesForge.Game.Instance do
   require Logger
 
   alias TalesForge.Characters
+  alias TalesForge.Game.Chronicle
   alias TalesForge.Game.Instance.Request
-  alias TalesForge.Game.Ledger
   alias TalesForge.Game.Schemas.GameSession
   alias TalesForge.Game.Turn
   alias TalesForge.Repo
@@ -142,12 +142,12 @@ defmodule TalesForge.Game.Instance do
   def via(session_id), do: {:via, Registry, {TalesForge.World.Registry, {:instance, session_id}}}
 
   @doc """
-  Asks the session's fact ledger (`TalesForge.Game.Ledger.ask/3` lists the
+  Asks the session's chronicle (`TalesForge.Game.Chronicle.ask/3` lists the
   requests). Starts the instance when none runs.
   """
-  @spec ledger(Ecto.UUID.t(), term()) :: term()
-  def ledger(session_id, request),
-    do: session_id |> ensure_started() |> GenServer.call({:ledger, request})
+  @spec chronicle(Ecto.UUID.t(), term()) :: term()
+  def chronicle(session_id, request),
+    do: session_id |> ensure_started() |> GenServer.call({:chronicle, request})
 
   @doc "The running instance of the session, or nil."
   @spec whereis(Ecto.UUID.t()) :: pid() | nil
@@ -204,8 +204,8 @@ defmodule TalesForge.Game.Instance do
   def handle_continue(:load, state), do: {:noreply, state |> load() |> idle()}
 
   @impl true
-  def handle_call({:ledger, request}, _from, state),
-    do: {:reply, Ledger.run(state.session_id, request), state}
+  def handle_call({:chronicle, request}, _from, state),
+    do: {:reply, Chronicle.run(state.session_id, request), state}
 
   def handle_call({:run_turn, %Request{} = request}, from, state) do
     state = %{state | queue: :queue.in({request, from}, state.queue)}

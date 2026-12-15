@@ -16,7 +16,7 @@ defmodule TalesForge.Game.TurnApplyTest do
 
   alias TalesForge.Characters.Schemas.GameCharacter
   alias TalesForge.Game.Effects
-  alias TalesForge.Game.Ledger
+  alias TalesForge.Game.Chronicle
   alias TalesForge.Game.Gm
   alias TalesForge.Game.Rolls
   alias TalesForge.Game.Notice
@@ -72,7 +72,7 @@ defmodule TalesForge.Game.TurnApplyTest do
     {world, handler}
   end
 
-  # The purse on the fact ledger (#920).
+  # The purse on the chronicle (#920).
   defp purse(session_id, slug) do
     id =
       Repo.one!(
@@ -82,7 +82,7 @@ defmodule TalesForge.Game.TurnApplyTest do
         )
       )
 
-    TalesForge.World.Coins.add_coins(%{}, Ledger.purse(Ledger.load(session_id), id))
+    TalesForge.World.Coins.add_coins(%{}, Chronicle.purse(Chronicle.load(session_id), id))
   end
 
   defp copper(coins),
@@ -216,7 +216,7 @@ defmodule TalesForge.Game.TurnApplyTest do
   describe "move" do
     test "to an unknown place: /go is refused, and nothing moves" do
       s = session("crossroads_ledger", "crossroads_square", [])
-      me = TalesForge.Game.Ledger.Cast.player(s.id)
+      me = TalesForge.Game.Chronicle.Cast.player(s.id)
 
       assert %{outcome: {:ok, _}} =
                TalesForge.Game.slash_command(s.id, me, "/go crossroads square")
@@ -233,7 +233,7 @@ defmodule TalesForge.Game.TurnApplyTest do
 
     test "to a known place: /go changes the location" do
       s = session("crossroads_ledger", "crossroads_square", [])
-      me = TalesForge.Game.Ledger.Cast.player(s.id)
+      me = TalesForge.Game.Chronicle.Cast.player(s.id)
 
       assert %{outcome: {:ok, _}} =
                TalesForge.Game.slash_command(s.id, me, "/go crossroads square")
@@ -247,7 +247,7 @@ defmodule TalesForge.Game.TurnApplyTest do
   describe "Gentry's live session f3a7bac0 (2026-10-13), Jev readings as recorded" do
     test "turn 3: /go old mill is rejected" do
       s = session("crossroads_ledger", "crossroads_square", ["worried_merchant"])
-      me = TalesForge.Game.Ledger.Cast.player(s.id)
+      me = TalesForge.Game.Chronicle.Cast.player(s.id)
 
       assert %{outcome: {:ok, _}} =
                TalesForge.Game.slash_command(s.id, me, "/go crossroads square")
@@ -261,7 +261,7 @@ defmodule TalesForge.Game.TurnApplyTest do
 
     test "turn 4: /go weary pilgrim from the square goes to the Weary Pilgrim" do
       s = session("crossroads_ledger", "crossroads_square", ["worried_merchant"])
-      me = TalesForge.Game.Ledger.Cast.player(s.id)
+      me = TalesForge.Game.Chronicle.Cast.player(s.id)
 
       assert %{outcome: {:ok, _}} =
                TalesForge.Game.slash_command(s.id, me, "/go crossroads square")
@@ -307,7 +307,7 @@ defmodule TalesForge.Game.TurnApplyTest do
   describe "Gentry's v195 retest sessions 141e1b85 and 1c82f268 (2026-10-13), Jev readings as recorded" do
     test "141e1b85 turn 1: /go old mill from the inn is rejected" do
       s = session("crossroads_ledger", "weary_pilgrim", ["marta_kellen"])
-      me = TalesForge.Game.Ledger.Cast.player(s.id)
+      me = TalesForge.Game.Chronicle.Cast.player(s.id)
       said = TalesForge.Game.slash_command(s.id, me, "/go old mill")
 
       assert {:refused, reason} = said.outcome
@@ -317,7 +317,7 @@ defmodule TalesForge.Game.TurnApplyTest do
 
     test "1c82f268 turn 2: /go old mill from the square is rejected" do
       s = session("crossroads_ledger", "crossroads_square", ["worried_merchant"])
-      me = TalesForge.Game.Ledger.Cast.player(s.id)
+      me = TalesForge.Game.Chronicle.Cast.player(s.id)
 
       assert %{outcome: {:ok, _}} =
                TalesForge.Game.slash_command(s.id, me, "/go crossroads square")
@@ -331,7 +331,7 @@ defmodule TalesForge.Game.TurnApplyTest do
 
     test "141e1b85 turn 2: /go weary pilgrim in the inn is refused, and the character stays" do
       s = session("crossroads_ledger", "weary_pilgrim", ["marta_kellen"])
-      me = TalesForge.Game.Ledger.Cast.player(s.id)
+      me = TalesForge.Game.Chronicle.Cast.player(s.id)
       said = TalesForge.Game.slash_command(s.id, me, "/go weary pilgrim")
 
       assert {:refused, reason} = said.outcome
@@ -341,7 +341,7 @@ defmodule TalesForge.Game.TurnApplyTest do
 
     test "1c82f268 turn 1: /go crossroads square from the inn moves" do
       s = session("crossroads_ledger", "weary_pilgrim", ["marta_kellen"])
-      me = TalesForge.Game.Ledger.Cast.player(s.id)
+      me = TalesForge.Game.Chronicle.Cast.player(s.id)
 
       assert %{outcome: {:ok, _}} =
                TalesForge.Game.slash_command(s.id, me, "/go crossroads square")

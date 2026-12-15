@@ -9,9 +9,9 @@ defmodule TalesForge.Game.Prompt do
   alias TalesForge.AI.Prompt.Assemble
   alias TalesForge.AI.Prompt.Files
   alias TalesForge.Game.Actions.PlayerAction
+  alias TalesForge.Game.Chronicle.Ask
+  alias TalesForge.Game.Chronicle.Hooks
   alias TalesForge.Game.Context
-  alias TalesForge.Game.Ledger.Ask
-  alias TalesForge.Game.Ledger.Hooks
   alias TalesForge.Game.NarratedArrival
   alias TalesForge.Game.Rules.Actions
   alias TalesForge.Game.Rules.Progression
@@ -102,7 +102,7 @@ defmodule TalesForge.Game.Prompt do
   defp put_clarify(context, _none), do: context
 
   # The hooks and allowed moves of each present NPC for the player character,
-  # from the ledger (#899), and this turn's `/ask` (`Ledger.Ask`).
+  # from the chronicle (#899), and this turn's `/ask` (`Chronicle.Ask`).
   defp npc_hooks(%State{} = turn), do: Hooks.View.for_turn(turn, Ask.read(turn))
 
   # INTENT_JEV=on: the GM's quote replaces overall_intent in the prompt only.

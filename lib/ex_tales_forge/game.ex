@@ -40,13 +40,13 @@ defmodule TalesForge.Game do
 
   alias TalesForge.Game.Actions.IntentExtraction
   alias TalesForge.Game.Checks.SelfCheck
+  alias TalesForge.Game.Chronicle
+  alias TalesForge.Game.Chronicle.Talk
   alias TalesForge.Game.Instance
   alias TalesForge.Game.Intent
   alias TalesForge.Game.Intent.Bands
   alias TalesForge.Game.Intent.Calibration
   alias TalesForge.Game.Intent.Clarify
-  alias TalesForge.Game.Ledger
-  alias TalesForge.Game.Ledger.Talk
   alias TalesForge.Game.OutcomeRecord
   alias TalesForge.Game.PlayPanel
   alias TalesForge.Game.Processor.Scene
@@ -103,13 +103,13 @@ defmodule TalesForge.Game do
   @spec subscribe(String.t()) :: :ok | {:error, term()}
   defdelegate subscribe(session_id), to: Sessions.PubSub
 
-  @doc "`session` with its player's inventory and coins from the fact ledger (`TalesForge.Game.Ledger.Cast.put_goods/1`)."
+  @doc "`session` with its player's inventory and coins from the chronicle (`TalesForge.Game.Chronicle.Cast.put_goods/1`)."
   @spec put_goods(GameSession.t()) :: GameSession.t()
-  defdelegate put_goods(session), to: Ledger.Cast
+  defdelegate put_goods(session), to: Chronicle.Cast
 
-  @doc "Every character's goods on the fact ledger, by character id (`TalesForge.Game.Ledger.Cast.goods/1`)."
+  @doc "Every character's goods on the chronicle, by character id (`TalesForge.Game.Chronicle.Cast.goods/1`)."
   @spec goods(Ecto.UUID.t()) :: %{String.t() => map()}
-  defdelegate goods(session_id), to: Ledger.Cast
+  defdelegate goods(session_id), to: Chronicle.Cast
 
   # The play page
 
@@ -187,14 +187,14 @@ defmodule TalesForge.Game do
 
   @doc """
   The slash commands that `actor` can use now in the session, each with its
-  valid targets (`TalesForge.Game.Ledger.Allowed.allowed/2`).
+  valid targets (`TalesForge.Game.Chronicle.Allowed.allowed/2`).
   """
   @spec slash_commands(Ecto.UUID.t(), String.t()) :: [%{verb: String.t(), targets: [String.t()]}]
-  def slash_commands(session_id, actor), do: Instance.ledger(session_id, {:allowed, actor})
+  def slash_commands(session_id, actor), do: Instance.chronicle(session_id, {:allowed, actor})
 
   @doc """
-  Plays one slash command of `actor` on the session's fact ledger and
-  narrates the resolved facts (`TalesForge.Game.Ledger.Talk.player/3`).
+  Plays one slash command of `actor` on the session's chronicle and
+  narrates the resolved facts (`TalesForge.Game.Chronicle.Talk.player/3`).
   """
   @spec slash_command(Ecto.UUID.t(), String.t(), String.t()) :: Talk.said()
   def slash_command(session_id, actor, input), do: Talk.player(session_id, actor, input)

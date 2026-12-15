@@ -80,7 +80,7 @@ defmodule TalesForge.World.Locations.ExitsTest do
 
   # A move to a place is the typed command `/go <place>` (#947).
   defp go(id, command) do
-    me = TalesForge.Game.Ledger.Cast.player(id)
+    me = TalesForge.Game.Chronicle.Cast.player(id)
     TalesForge.Game.slash_command(id, me, command)
   end
 end

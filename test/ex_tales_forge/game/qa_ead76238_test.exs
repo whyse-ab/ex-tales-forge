@@ -29,7 +29,7 @@ defmodule TalesForge.Game.QaEad76238Test do
 
   test "turn 1: /go old mill keeps the character here with one refusal",
        %{session: session} do
-    me = TalesForge.Game.Ledger.Cast.player(session.id)
+    me = TalesForge.Game.Chronicle.Cast.player(session.id)
     said = TalesForge.Game.slash_command(session.id, me, "/go old mill")
 
     assert {:refused, reason} = said.outcome
@@ -40,7 +40,7 @@ defmodule TalesForge.Game.QaEad76238Test do
   end
 
   test "turn 2: /go weary pilgrim while in the inn plays no walk", %{session: session} do
-    me = TalesForge.Game.Ledger.Cast.player(session.id)
+    me = TalesForge.Game.Chronicle.Cast.player(session.id)
 
     assert %{outcome: {:refused, _}} =
              TalesForge.Game.slash_command(session.id, me, "/go weary pilgrim")

@@ -915,7 +915,7 @@ defmodule TalesForge.Game.Rules.Train do
 
   @doc """
   Runs a training action. Returns the character, the attempts (tagged with
-  `trainer_npc_id` and the `fee_copper` the turn pays on the fact ledger,
+  `trainer_npc_id` and the `fee_copper` the turn pays on the chronicle,
   #920), `"took_place"` or `"declined"`, and the ticks that pass (one when
   declined). Option: `:improvement_rolls` (injected d100s for
   tests).

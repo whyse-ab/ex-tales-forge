@@ -17,9 +17,9 @@ defmodule TalesForge.Game.Records.Persist do
   A `%Records.Persist{}` is one write: the session before the turn, the world after
   it, the turn number, the raw action and `ctx` (`:handler`,
   `:mechanical`, `:gm_result`, `:events`, `:sim`, `:founder`,
-  `:intention`, the acting character's `TalesForge.Game.Intention`, `:ledger`,
-  the ledger rows the turn loaded and the facts it booked (`{ledger, facts}`,
-  #930) and the `seq` of the last ledger row the turn read (`:ledger_seq`), `:gm_prompt`,
+  `:intention`, the acting character's `TalesForge.Game.Intention`, `:chronicle`,
+  the chronicle rows the turn loaded and the facts it booked (`{chronicle, facts}`,
+  #930) and the `seq` of the last chronicle row the turn read (`:chronicle_seq`), `:gm_prompt`,
   the messages the GM got (`[]` when none), and `:cast`, the session's GM
   characters after the turn,
   `TalesForge.Characters.Cast`; without it the store loads the cast). The cast
@@ -39,11 +39,11 @@ defmodule TalesForge.Game.Records.Persist do
   alias TalesForge.Game.Intention.Apply
   alias TalesForge.Game.Processor.Scene
   alias TalesForge.Game.Records
+  alias TalesForge.Game.Records.Events
   alias TalesForge.Game.Records.Persist.Facts
   alias TalesForge.Game.Rules.Mechanics
   alias TalesForge.Game.Rules.RollLine
   alias TalesForge.Game.Schemas.GameSession
-  alias TalesForge.Game.Schemas.SessionEvent
   alias TalesForge.Game.Schemas.Turn, as: TurnRow
   alias TalesForge.Repo
   alias TalesForge.Workers.PushWorkLogTurn
@@ -202,7 +202,7 @@ defmodule TalesForge.Game.Records.Persist do
   end
 
   # What the character steps of the turn need. Goods and coin are not here:
-  # they move only on the fact ledger (#920).
+  # they move only on the chronicle (#920).
   defp character_steps(session, ctx),
     do: ctx |> Map.take([:sim, :events, :cast]) |> Map.put(:session_id, session.id)
 
@@ -220,11 +220,7 @@ defmodule TalesForge.Game.Records.Persist do
   # Each event of the turn, with the number of the turn that wrote it.
   defp insert_events(multi, %__MODULE__{session: session, number: number, ctx: ctx}) do
     ids = %{"game_session_id" => session.id, "turn_number" => number}
-
-    Enum.reduce(ctx.events, multi, fn ev, acc ->
-      changeset = SessionEvent.changeset(%SessionEvent{}, Map.merge(ev, ids))
-      Ecto.Multi.insert(acc, {:event, make_ref()}, changeset)
-    end)
+    Events.multi_insert(multi, ids, ctx.events)
   end
 
   # A founder's turn queues one work-log push to Workflow in the turn

@@ -58,7 +58,7 @@ defmodule TalesForge.World.Locations.MoveTurnsTest do
     assert travels(id) == [%{"from" => "valley_inn", "to" => "market_square"}]
 
     assert [%{"from" => "valley_inn", "to" => "market_square"}] =
-             Enum.map(ledger_facts(id, "move"), &Map.take(&1, ["from", "to"]))
+             Enum.map(chronicle_facts(id, "move"), &Map.take(&1, ["from", "to"]))
   end
 
   test "/go to the inn from the forge ends in the inn", %{id: id} do
@@ -76,7 +76,7 @@ defmodule TalesForge.World.Locations.MoveTurnsTest do
     assert stored_world(id)["location_id"] == "valley_inn"
     assert travels(id) == []
     assert refusals(id) == ["there's no castle you know of"]
-    assert ledger_facts(id, "move") == []
+    assert chronicle_facts(id, "move") == []
   end
 
   test "a refused /go costs no time: the clock is the same before and after", %{id: id} do
@@ -183,21 +183,21 @@ defmodule TalesForge.World.Locations.MoveTurnsTest do
 
   # A move to a place is the typed command `/go <place>` (#947).
   defp go(id, command) do
-    me = TalesForge.Game.Ledger.Cast.player(id)
+    me = TalesForge.Game.Chronicle.Cast.player(id)
     TalesForge.Game.slash_command(id, me, command)
   end
 
-  defp ledger_facts(id, fact) do
+  defp chronicle_facts(id, fact) do
     id
-    |> TalesForge.Game.Ledger.load()
+    |> TalesForge.Game.Chronicle.load()
     |> Enum.filter(&(&1.payload["fact"] == fact))
     |> Enum.map(& &1.payload)
   end
 
   defp refusals(id) do
     id
-    |> TalesForge.Game.Ledger.load()
-    |> Enum.filter(&(&1.kind == "ledger.refusal"))
+    |> TalesForge.Game.Chronicle.load()
+    |> Enum.filter(&(&1.kind == "chronicle.refusal"))
     |> Enum.map(& &1.payload["reason"])
   end
 

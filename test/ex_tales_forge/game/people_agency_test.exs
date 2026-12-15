@@ -289,7 +289,7 @@ defmodule TalesForge.Game.PeopleAgencyTest do
 
   # A move is the typed command `/go <place>` (#947).
   defp move(session, location) do
-    me = TalesForge.Game.Ledger.Cast.player(session.id)
+    me = TalesForge.Game.Chronicle.Cast.player(session.id)
     %{outcome: {:ok, _reply}} = TalesForge.Game.slash_command(session.id, me, "/go #{location}")
     reload(session.id)
   end

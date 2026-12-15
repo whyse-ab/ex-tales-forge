@@ -363,24 +363,24 @@ defmodule TalesForge.WorldTest do
   defp prop_list, do: LLM.narration_schema()["properties"].values
 
   # #921 (#924 review): a world price paid is booked straight on the fact
-  # ledger as a spend fact, and the purse on the ledger goes down by it.
-  test "a world price paid leaves a spend fact on the ledger", %{session: session} do
+  # chronicle as a spend fact, and the purse on the chronicle goes down by it.
+  test "a world price paid leaves a spend fact on the chronicle", %{session: session} do
     System.put_env("WORLD_AGENTS", "on")
     id = session.id
-    me = TalesForge.Game.Ledger.Cast.player(id)
-    ledger = TalesForge.Game.Ledger
-    before = ledger.purse(ledger.load(id), me)
+    me = TalesForge.Game.Chronicle.Cast.player(id)
+    chronicle = TalesForge.Game.Chronicle
+    before = chronicle.purse(chronicle.load(id), me)
 
     text = "I pay five copper for the stew."
     {action, _} = action(Context.build_gm_context(session), text)
     assert {:ok, _} = Turn.run(id, {text, PlayerAction.encode(action)})
 
-    rows = ledger.load(id)
+    rows = chronicle.load(id)
 
     assert [%{"copper" => 5, "why" => "a price"}] =
-             TalesForge.Game.Ledger.Facts.facts(rows, "spend")
+             TalesForge.Game.Chronicle.Facts.facts(rows, "spend")
 
-    assert ledger.purse(rows, me) == before - 5
+    assert chronicle.purse(rows, me) == before - 5
 
     assert TalesForge.World.Coins.coin_total_copper(
              Sessions.get_session!(id).world_state["character"]["coins"]

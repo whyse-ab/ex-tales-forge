@@ -49,7 +49,7 @@ defmodule TalesForge.Characters.Cast.FirstMeetingTest do
     setup do
       {:ok, session} = Sessions.create_session(%{adventure_id: @fixture["adventure_id"]})
       # "I walk out to the inn yard." is the move `/go inn yard` (#947).
-      me = TalesForge.Game.Ledger.Cast.player(session.id)
+      me = TalesForge.Game.Chronicle.Cast.player(session.id)
       assert %{outcome: {:ok, _}} = TalesForge.Game.slash_command(session.id, me, "/go inn yard")
       assert {:ok, _} = Sessions.submit_message(session.id, "I look around.")
       {:ok, session: Repo.get!(GameSession, session.id)}

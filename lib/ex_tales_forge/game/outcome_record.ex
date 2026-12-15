@@ -58,7 +58,7 @@ defmodule TalesForge.Game.OutcomeRecord do
     {~r/not on the ground/, "not_here"},
     {~r/Insufficient funds/, "insufficient_funds"},
     {~r/requires/, "missing_parameter"},
-    # Goods and coin move only on the fact ledger (#920).
+    # Goods and coin move only on the chronicle (#920).
     {~r/only by a command/, "no_command"},
     {~r/names no amount/, "missing_parameter"},
     {~r/refuses/, "npc_refused"}

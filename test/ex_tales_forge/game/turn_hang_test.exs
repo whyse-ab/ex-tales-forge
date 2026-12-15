@@ -153,7 +153,7 @@ defmodule TalesForge.Game.TurnHangTest do
       assert {:ok, payload} = TalesForge.Game.Turn.run(session.id, {raw_action, player_action})
       assert payload.world_state["location_id"] == "valley_inn"
 
-      me = TalesForge.Game.Ledger.Cast.player(session.id)
+      me = TalesForge.Game.Chronicle.Cast.player(session.id)
 
       assert %{outcome: {:ok, _}} =
                TalesForge.Game.slash_command(session.id, me, "/go market square")

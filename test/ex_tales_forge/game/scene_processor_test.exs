@@ -53,7 +53,7 @@ defmodule TalesForge.Game.SceneProcessorTest do
   test "/go narrates the arrival: no arrival scene follows" do
     assert {:ok, session} = Sessions.create_session(%{name: "Travel Scene"})
 
-    me = TalesForge.Game.Ledger.Cast.player(session.id)
+    me = TalesForge.Game.Chronicle.Cast.player(session.id)
 
     assert %{outcome: {:ok, _}} =
              TalesForge.Game.slash_command(session.id, me, "/go crossroads square")

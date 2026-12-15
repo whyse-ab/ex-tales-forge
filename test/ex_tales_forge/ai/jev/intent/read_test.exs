@@ -415,7 +415,7 @@ defmodule TalesForge.AI.Jev.Intent.ReadTest do
 
   # Gentry a1c02a9, session 89bfac5d T9: the price the player names goes to
   # the board as "named_price".
-  # Named prices lose their effect with #920: the ledger books the stock price.
+  # Named prices lose their effect with #920: the chronicle books the stock price.
   test "a sale or a buy that names a price carries no named price" do
     context = context()
     cands = Read.candidates(context)

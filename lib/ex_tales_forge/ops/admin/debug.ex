@@ -118,7 +118,7 @@ defmodule TalesForge.Ops.Admin.Debug do
     }
   end
 
-  # The coins and the inventory are on the fact ledger (#920).
+  # The coins and the inventory are on the chronicle (#920).
   defp characters(session_id) do
     goods = TalesForge.Game.goods(session_id)
 
