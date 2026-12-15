@@ -5,9 +5,12 @@ defmodule TalesForge.SkillsToD100MigrationTest do
 
   @migration "priv/repo/migrations/20261014120000_skills_to_d100.exs"
 
+  @module TalesForge.Repo.Migrations.SkillsToD100
+
+  # Another test or the migrator can load the module first. Load it again only if not loaded.
   setup_all do
-    [{mod, _}] = Code.require_file(@migration)
-    %{mod: mod}
+    unless Code.ensure_loaded?(@module), do: Code.require_file(@migration)
+    %{mod: @module}
   end
 
   # npc_instances is dropped (20261021190000); this older migration still updates it.
