@@ -136,13 +136,13 @@ defmodule TalesForge.DataCase do
         Ledger.Start.facts_of(%{
           id: c.id,
           name: c.name,
-          controller: c.controller,
           location_id: c.location_id,
           definition: definition
         })
       end)
 
-    Ledger.seed(session_id, [], [%{"fact" => "started"} | facts])
+    hook_once = fn f -> if f["fact"] == "hook", do: {:hook, f["id"]}, else: make_ref() end
+    Ledger.seed(session_id, [], [%{"fact" => "started"} | Enum.uniq_by(facts, hook_once)])
   end
 
   @doc """

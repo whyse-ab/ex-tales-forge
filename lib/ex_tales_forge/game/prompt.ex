@@ -10,6 +10,8 @@ defmodule TalesForge.Game.Prompt do
   alias TalesForge.AI.Prompt.Files
   alias TalesForge.Game.Actions.PlayerAction
   alias TalesForge.Game.Context
+  alias TalesForge.Game.Ledger.Ask
+  alias TalesForge.Game.Ledger.Hooks
   alias TalesForge.Game.NarratedArrival
   alias TalesForge.Game.Rules.Actions
   alias TalesForge.Game.Rules.Progression
@@ -26,6 +28,7 @@ defmodule TalesForge.Game.Prompt do
         |> Map.merge(turn_context(turn))
         |> put_player_request(turn.opts[:gm_note])
         |> put_clarify(turn.intent.clarify)
+        |> Map.put(:npc_hooks, npc_hooks(turn))
 
       messages =
         Assemble.gm_messages(context, gm_turn(turn), flags: turn.flags, role: turn.role)
@@ -97,6 +100,10 @@ defmodule TalesForge.Game.Prompt do
   # An unclear turn: the question the GM voices (`TalesForge.Game.Intent.Clarify`).
   defp put_clarify(context, %{} = clarify), do: Map.put(context, :clarify, clarify)
   defp put_clarify(context, _none), do: context
+
+  # The hooks and allowed moves of each present NPC for the player character,
+  # from the ledger (#899), and this turn's `/ask` (`Ledger.Ask`).
+  defp npc_hooks(%State{} = turn), do: Hooks.View.for_turn(turn, Ask.read(turn))
 
   # INTENT_JEV=on: the GM's quote replaces overall_intent in the prompt only.
   defp gm_action(player_action, quote) when is_binary(quote) and quote != "",

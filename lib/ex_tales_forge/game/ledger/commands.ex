@@ -7,7 +7,9 @@ defmodule TalesForge.Game.Ledger.Commands do
   writes.
   """
 
-  alias TalesForge.Game.Ledger.{Allowed, Facts}
+  alias TalesForge.Game.Ledger.Facts
+  alias TalesForge.Game.Ledger.Hooks
+  alias TalesForge.Game.Ledger.Offers
   alias TalesForge.World.Coins
   alias TalesForge.World.Prices
 
@@ -45,6 +47,7 @@ defmodule TalesForge.Game.Ledger.Commands do
   end
 
   defp verb("/look", []), do: {:ok, :look}
+  defp verb("/leads", []), do: {:ok, :leads}
   defp verb("/accept", []), do: {:ok, :accept}
   defp verb("/decline", []), do: {:ok, :decline}
   defp verb("/drop", [_ | _] = rest), do: {:ok, {:drop, count(rest)}}
@@ -114,6 +117,8 @@ defmodule TalesForge.Game.Ledger.Commands do
   @doc "Checks a command against the facts: `{:ok, facts, reply}` or `{:refused, reason}`."
   @spec check([Facts.row()], String.t(), term()) ::
           {:ok, [map()], String.t()} | {:refused, String.t()}
+  # `/leads` only reads: no facts, so it books nothing and uses no tick.
+  def check(rows, actor, :leads), do: {:ok, [], Hooks.Request.leads(rows, actor)}
   def check(rows, actor, {:pick_up, args}), do: pick_up(rows, actor, args)
   def check(rows, actor, {:drop, args}), do: drop(rows, actor, args)
   def check(rows, actor, {:offer, args}), do: offer(rows, actor, args)
@@ -125,7 +130,7 @@ defmodule TalesForge.Game.Ledger.Commands do
     do: give_coin(rows, actor, {copper, person})
 
   def check(rows, actor, answer) when answer in [:accept, :decline] do
-    case Allowed.open_offer(rows, actor) do
+    case Offers.open(rows, actor) do
       nil -> {:refused, "no offer is open"}
       offer -> answer(rows, actor, {offer, answer})
     end

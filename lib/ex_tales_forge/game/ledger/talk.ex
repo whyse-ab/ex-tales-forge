@@ -118,10 +118,17 @@ defmodule TalesForge.Game.Ledger.Talk do
     end
   end
 
+  # `/ask` is answered by the NPC in a turn (#899): the command goes back
+  # unresolved, and the turn puts the hook in the NPC's context.
+  defp resolve(_session_id, _actor, "/ask" <> _ = command),
+    do: %{command: command, outcome: :ask, facts: [], narration: nil, prose: nil}
+
   defp resolve(session_id, actor, command) do
     {outcome, facts} = Ledger.run(session_id, {:resolve, actor, command})
     %{session_id: session_id, actor: actor, command: command, outcome: outcome, facts: facts}
   end
+
+  defp narrate(%{outcome: :ask} = said), do: said
 
   defp narrate(%{command: nil} = said),
     do: said |> Map.merge(%{narration: nil, prose: nil}) |> Map.drop([:session_id, :actor])

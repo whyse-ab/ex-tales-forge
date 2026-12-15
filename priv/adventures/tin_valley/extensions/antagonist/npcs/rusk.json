@@ -24,9 +24,9 @@
     }
   },
   "hooks": [
-    "He offers a hard traveller a cut of the road toll to look the other way, or to join him; he means to cheat them later.",
-    "He talks before he fights, names a price, and backs off if Cobb goes down.",
-    "He keeps the stolen salt and Guild ingots in the old adit and fences them through the forge's back door."
+    {"id": "toll_cut", "text": "He offers a hard traveller a cut of the road toll to look the other way, or to join him; he means to cheat them later."},
+    {"id": "talks_first", "text": "He talks before he fights, names a price, and backs off if Cobb goes down."},
+    {"id": "adit_loot", "text": "He keeps the stolen salt and Guild ingots in the old adit and fences them through the forge's back door."}
   ],
   "maslow": "safety",
   "concerns": [

@@ -21,9 +21,9 @@
     }
   },
   "hooks": [
-    "She sells from her wagon: rope, lamp oil, salt, a spare lantern, and mule hire by the day. She haggles hard and keeps her word.",
-    "Her cart of salt vanished on the west road last week. She will pay 2 silver to whoever brings it back, and more for the name of who took it.",
-    "She says there were no orc tracks, only boots and a cart turned off the road into the pines."
+    {"id": "wagon_goods", "text": "She sells from her wagon: rope, lamp oil, salt, a spare lantern, and mule hire by the day. She haggles hard and keeps her word."},
+    {"id": "lost_salt", "text": "Her cart of salt vanished on the west road last week. She will pay 2 silver to whoever brings it back, and more for the name of who took it."},
+    {"id": "no_orc_tracks", "text": "She says there were no orc tracks, only boots and a cart turned off the road into the pines."}
   ],
   "buys": ["rope_coil", "lamp_oil", "lantern"],
   "stock": [

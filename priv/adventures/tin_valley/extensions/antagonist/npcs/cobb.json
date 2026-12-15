@@ -23,8 +23,8 @@
     }
   },
   "hooks": [
-    "He collects the road toll: coin from every guest, or a beating.",
-    "He swings first when someone laughs at him or reaches for a blade."
+    {"id": "road_toll", "text": "He collects the road toll: coin from every guest, or a beating."},
+    {"id": "swings_first", "text": "He swings first when someone laughs at him or reaches for a blade."}
   ],
   "maslow": "belonging",
   "concerns": [

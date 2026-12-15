@@ -15,6 +15,7 @@ defmodule TalesForge.Game.Gm do
   alias TalesForge.AI.Calls.Steps
   alias TalesForge.AI.LLM.GmTurn
   alias TalesForge.Game.Checks.NarrationGuard
+  alias TalesForge.Game.Ledger.NpcLead
   alias TalesForge.Game.Ledger.NpcOffer
   alias TalesForge.Game.Turn.State
 
@@ -34,6 +35,7 @@ defmodule TalesForge.Game.Gm do
       end)
     end)
     |> NpcOffer.follow()
+    |> NpcLead.follow()
   end
 end
 

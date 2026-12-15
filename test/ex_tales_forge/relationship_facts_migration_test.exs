@@ -11,9 +11,12 @@ defmodule TalesForge.RelationshipFactsMigrationTest do
 
   @migration "priv/repo/migrations/20261212120000_relationship_facts.exs"
 
+  @module TalesForge.Repo.Migrations.RelationshipFacts
+
+  # Another test or the migrator can load the module first. Load it again only if not loaded.
   setup_all do
-    [{mod, _}] = Code.require_file(@migration)
-    %{mod: mod}
+    unless Code.ensure_loaded?(@module), do: Code.require_file(@migration)
+    %{mod: @module}
   end
 
   defp set_old(session_id, slug, relationships, runtime) do

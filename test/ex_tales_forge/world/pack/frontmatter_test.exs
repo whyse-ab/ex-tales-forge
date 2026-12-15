@@ -56,7 +56,7 @@ defmodule TalesForge.World.Pack.FrontmatterTest do
 
     assert {%{
               "adventure_id" => "tin_valley",
-              "situation_lines" => [_, _],
+              "situation_lines" => [_],
               "title" => "Tin Valley"
             }, "# Tin Valley" <> _} = Frontmatter.read!(path)
   end

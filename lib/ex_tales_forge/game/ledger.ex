@@ -56,6 +56,8 @@ defmodule TalesForge.Game.Ledger do
   alias TalesForge.Game.Ledger.Allowed
   alias TalesForge.Game.Ledger.Commands
   alias TalesForge.Game.Ledger.Facts
+  alias TalesForge.Game.Ledger.Hooks
+  alias TalesForge.Game.Ledger.Offers
   alias TalesForge.Game.Ledger.Start
   alias TalesForge.Game.Schemas.SessionEvent
   alias TalesForge.Repo
@@ -103,6 +105,8 @@ defmodule TalesForge.Game.Ledger do
       (`TalesForge.Game.Ledger.Talk`) and changes nothing.
     * `{:resolve, actor, input}`: as `:command`, but replies `{reply, rows}`
       with the new ledger rows of the command, for the narration.
+    * `{:offer_lead, actor, character, hook}`: the NPC `actor` offers the hook
+      `hook` to the player character `character` (#899).
     * `{:spend, actor, copper, payee, why}`: the engine charges `copper` to
       the purse of `actor`, paid to `payee` (a person id, or nil).
     * `{:earn, actor, copper, why}`: the engine pays `copper` to `actor`, for
@@ -136,6 +140,14 @@ defmodule TalesForge.Game.Ledger do
     {reply, all} = ask(session_id, rows, {:command, actor, input})
     {{reply, Enum.drop(all, length(rows))}, all}
   end
+
+  def ask(session_id, rows, {:offer_lead, actor, character, hook}),
+    do:
+      outcome(
+        {session_id, rows},
+        {actor, "offer_lead #{hook}"},
+        Hooks.Request.offer_lead(rows, {actor, character}, hook)
+      )
 
   def ask(session_id, rows, {:spend, actor, copper, payee, why}) do
     input = "spend #{copper} copper"
@@ -171,9 +183,9 @@ defmodule TalesForge.Game.Ledger do
   @spec purse([row()], String.t()) :: integer()
   defdelegate purse(rows, who), to: Facts
 
-  @doc "The open offer to `listener`, or nil (`TalesForge.Game.Ledger.Allowed.open_offer/2`)."
+  @doc "The open offer to `listener`, or nil (`TalesForge.Game.Ledger.Offers.open/2`)."
   @spec open_offer([row()], String.t()) :: Facts.offer() | nil
-  defdelegate open_offer(rows, listener), to: Allowed
+  defdelegate open_offer(rows, listener), to: Offers, as: :open
 
   # Books the result of one request (`Commands.booked/3`) and returns `{reply, rows}`.
   defp outcome({session_id, rows}, who, result) do
