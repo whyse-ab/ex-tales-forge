@@ -143,9 +143,9 @@ Small PRs. Each one has a flag and a default of off until its eval passes.
 2. **Premise first** (flag retired 3 Dec 2026; always on): move `PremiseCheck` before mechanics and NPCs. Rejections block the action.
 3. **State from mechanics** (flag removed 15 Dec 2026, [decision 0040](decisions/0040-turn-state-flags-removed.md); the off path stays): coins, items, location and clock come only from stage 3. The prose post-check (log only) counts the wound; it also counts paid coins and items on an unclear turn, and items on a turn with no trade.
 4. **NPC memory** (`NPC_DIALOGUE_MEMORY`): the last 3 lines per NPC, written by stage 4, plus a repetition guard. NPCs get the premise findings. Set `NPC_REACTIONS_TIMEOUT_MS` to 600.
-5. **Catalogue v2** (flag removed 15 Dec 2026, [decision 0041](decisions/0041-jev-flags-removed.md); catalogue v1 stays): v2 added `rest`, `work`, `equip`, `give`, 1 to 3 ordered actions and `none_fits`. The code is in git history.
+5. **Catalogue v2** (flag removed 15 Dec 2026, [decision 0042](decisions/0042-jev-flags-removed.md); catalogue v1 stays): v2 added `rest`, `work`, `equip`, `give`, 1 to 3 ordered actions and `none_fits`. The code is in git history.
 6. **Clarification v2** (`INTENT_CLARIFICATION_V2`): superseded by the in-character clarify (`TalesForge.Game.Intent.Clarify`, `docs/design-trade-offers.md`). An unclear turn moves nothing and the NPC asks, echoing the player's words, with candidates from Jev's readings and the state; the templated question and the flag are gone.
-7. **h-fa06** (flag removed 15 Dec 2026, [decision 0041](decisions/0041-jev-flags-removed.md)): the turn plays out-of-character text as any other turn and stores it. Jev's history window shows a placeholder for it.
+7. **h-fa06** (flag removed 15 Dec 2026, [decision 0042](decisions/0042-jev-flags-removed.md)): the turn plays out-of-character text as any other turn and stores it. Jev's history window shows a placeholder for it.
 
 Owners: Bobby builds the PRs. Case owns the eval plan and the fixtures. Gentry runs the adversarial and multi-turn sessions against the fixtures. Fredrik approves each flag flip to on.
 
