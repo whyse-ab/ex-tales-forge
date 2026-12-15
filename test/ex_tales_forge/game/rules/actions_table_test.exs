@@ -495,22 +495,6 @@ defmodule TalesForge.Game.Rules.ActionsTableTest do
        notes: "No move: the character stays where it is. Narrate no walk.",
        skill: nil
      }},
-    {:wait, %{"manner" => "quickly", "ticks" => 4},
-     %{
-       handler: "wait",
-       target: "tgt",
-       state_hints: %{"manner" => "quickly", "roll_modifier" => -2, "ticks" => 2},
-       notes: "Wait 4 ticks.",
-       skill: nil
-     }},
-    {:observe, %{"manner" => "carefully", "skill" => "perception"},
-     %{
-       handler: "skill_check",
-       target: "tgt",
-       state_hints: %{"manner" => "carefully", "roll_modifier" => 2},
-       notes: "Skill check for observe.",
-       skill: "perception"
-     }},
     {:unknown_thing, %{},
      %{
        handler: "freeform",

@@ -130,15 +130,6 @@ defmodule TalesForge.Ops.Config do
   def npc_reactions_timeout_ms, do: env_int("NPC_REACTIONS_TIMEOUT_MS", 600)
 
   @doc """
-  Turn pipeline step 5: the Jev intent read uses catalogue v2
-  (`TalesForge.AI.Jev.Intent.Read`): `rest`, `work`, `equip`, `give` and
-  `none_fits`, up to 3 ordered actions this turn, and the manner.
-  JEV_CATALOGUE_V2=on. Default off.
-  """
-  @spec jev_catalogue_v2?() :: boolean()
-  def jev_catalogue_v2?, do: on?("JEV_CATALOGUE_V2")
-
-  @doc """
   The outcome record of each turn goes to the per-turn GM prompt
   (`TalesForge.Game.OutcomeRecord`): TURN_OUTCOME_IN_PROMPT=on. Default off.
   The record goes to the turn as a `turn.outcome` event with no flag.
@@ -161,15 +152,6 @@ defmodule TalesForge.Ops.Config do
   """
   @spec skill_split?() :: boolean()
   def skill_split?, do: on?("SKILL_SPLIT")
-
-  @doc """
-  Self-check (`TalesForge.Game.Checks.SelfCheck.Step`): Jev also reads whether the
-  player asks about their own coins or pack, and the GM answers as the
-  narrator from the sheet. JEV_SELF_CHECK=on. Default off. With the flag off,
-  the Jev request, the prompts and the turns do not change.
-  """
-  @spec jev_self_check?() :: boolean()
-  def jev_self_check?, do: on?("JEV_SELF_CHECK")
 
   @doc """
   Jev clarify bands v2 (`TalesForge.Game.Intent.Clarify.defaults/1`):
@@ -202,15 +184,6 @@ defmodule TalesForge.Ops.Config do
       min_uneven_part: Keyword.get(settings, :min_uneven_part, 25)
     }
   end
-
-  @doc """
-  Turn pipeline step 7 (bug h-fa06): an injection turn plays no action, and
-  the history keeps a placeholder, not the injected text
-  (`TalesForge.Game.Checks.HistoryStrip`): HISTORY_STRIP_INJECTION=on. Default off.
-  """
-  @spec history_strip_injection?() :: boolean()
-  def history_strip_injection?,
-    do: on?("HISTORY_STRIP_INJECTION")
 
   @doc """
   Turn pipeline step 4: NPC dialogue memory and the repetition guard

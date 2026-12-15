@@ -88,15 +88,11 @@ defmodule TalesForge.AI.Jev do
   @spec intent_candidates(map()) :: [candidate()]
   defdelegate intent_candidates(context), to: Read, as: :candidates
 
-  @doc "The intent questions (`TalesForge.AI.Jev.Intent.Read.questions/3`)."
-  @spec intent_questions([candidate()], :v1 | :v2, boolean()) :: keyword()
-  defdelegate intent_questions(candidates, catalogue, skill_split), to: Read, as: :questions
+  @doc "The intent questions (`TalesForge.AI.Jev.Intent.Read.questions/2`)."
+  @spec intent_questions([candidate()], boolean()) :: keyword()
+  defdelegate intent_questions(candidates, skill_split), to: Read, as: :questions
 
-  @doc "The catalogue that the intent questions use, `:v1` or `:v2` (`TalesForge.AI.Jev.Intent.Read.catalogue/0`)."
-  @spec intent_catalogue() :: :v1 | :v2
-  defdelegate intent_catalogue, to: Read, as: :catalogue
-
-  @doc "The questions with the self-check question added when it is on (`TalesForge.AI.Jev.SelfCheck.ask/1`)."
+  @doc "The questions with the self-check question added (`TalesForge.AI.Jev.SelfCheck.ask/1`)."
   @spec self_check(keyword()) :: keyword()
   defdelegate self_check(questions), to: SelfCheck, as: :ask
 
@@ -115,8 +111,4 @@ defmodule TalesForge.AI.Jev do
   @doc "Decodes the reply of an intent call (`TalesForge.AI.Jev.Intent.Read.decode/3`)."
   @spec decode_intent(map(), [candidate()], keyword()) :: reading()
   defdelegate decode_intent(reply, candidates, opts \\ []), to: Read, as: :decode
-
-  @doc "The v1 actions that one action counts as (`TalesForge.AI.Jev.Intent.Read.v1_actions/1`)."
-  @spec v1_actions(atom()) :: [atom()]
-  defdelegate v1_actions(action), to: Read
 end

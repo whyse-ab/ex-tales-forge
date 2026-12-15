@@ -98,7 +98,7 @@ defmodule TalesForge.Ops.Eval.JevRequest do
   questions, honouring `t:TalesForge.Ops.Eval.JevOpts.t/0`.
 
   With default switches this is the same request as `AIJev.intent_state/2`,
-  `AIJev.intent_questions/3` and `AIJev.self_check/1`. The live path does not
+  `AIJev.intent_questions/2` and `AIJev.self_check/1`. The live path does not
   call this module.
   """
 
@@ -126,7 +126,7 @@ defmodule TalesForge.Ops.Eval.JevRequest do
 
     questions =
       candidates
-      |> AIJev.intent_questions(AIJev.intent_catalogue(), switches.skill_split)
+      |> AIJev.intent_questions(switches.skill_split)
       |> AIJev.self_check()
 
     %{candidates: candidates, state: state(context, text, switches), questions: questions}

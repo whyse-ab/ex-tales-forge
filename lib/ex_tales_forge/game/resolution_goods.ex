@@ -7,11 +7,8 @@ defmodule TalesForge.Game.Resolution.Goods do
   at the end (#930).
   """
 
-  require Logger
-
   alias TalesForge.Characters
   alias TalesForge.Game.Chronicle
-  alias TalesForge.Game.Rules.Catalogue
   alias TalesForge.Game.Turn.State
 
   @no_command "goods move only by a command: /buy, /sell, /give, /drop, /pick up or /offer"
@@ -93,31 +90,4 @@ defmodule TalesForge.Game.Resolution.Goods do
         acc
     end)
   end
-
-  # Catalogue v2 (JEV_CATALOGUE_V2): work and equip
-  # (TalesForge.Game.Rules.Catalogue). A wage is a chronicle earning. Other
-  # handlers pass through.
-  @doc false
-  @spec catalogue({map(), term()}, map()) :: {map(), term(), map()}
-  def catalogue(
-        {world, traded},
-        %{session: session, handler: %{handler: h} = handler} = board
-      )
-      when h in ["work", "equip"] do
-    act = %Catalogue.Act{handler: handler, text: board.player_action.overall_intent || ""}
-
-    case Catalogue.apply(world, act) do
-      {:error, reason} = error ->
-        Logger.info("catalogue skipped session=#{session.id} reason=#{reason}")
-        {world, error, board}
-
-      {:ok, %{applied: [%{"kind" => "wage", "copper" => pay}]}} ->
-        chronicle(world, board, {:earn, :actor, pay, "work"})
-
-      result ->
-        {world, result || traded, board}
-    end
-  end
-
-  def catalogue({world, traded}, %{} = board), do: {world, traded, board}
 end

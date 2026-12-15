@@ -74,7 +74,7 @@ defmodule TalesForge.Game.Resolution do
     do: resolve(%{board | turn: turn})
 
   @doc """
-  The board step: trade, catalogue, clock and move, events, World.Tick,
+  The board step: trade, clock and move, events, World.Tick,
   perception, reflection and learning points, then the outcome record.
   """
   @spec resolve(t()) :: map()
@@ -107,19 +107,18 @@ defmodule TalesForge.Game.Resolution do
     Map.put(result, :outcome, outcome)
   end
 
-  # Goods on the chronicle, the catalogue and the premise of the goods. Gives
+  # Goods on the chronicle and the premise of the goods. Gives
   # the world, the goods result and `board` with the handler marked rejected.
   defp trade_step(world_before, %__MODULE__{handler: handler} = board) do
     world_before = put_in(world_before, ["character"], board.character)
-    {world_goods, goods_result, booked} = Goods.goods(world_before, board)
-    {world_traded, traded, catalogued} = Goods.catalogue({world_goods, goods_result}, booked)
+    {world_goods, traded, booked} = Goods.goods(world_before, board)
 
     handler =
       handler
       |> mark_rejected(traded)
       |> decided_trade(traded, board.player_action.action)
 
-    {world_traded, traded, %{catalogued | handler: handler}}
+    {world_goods, traded, %{booked | handler: handler}}
   end
 
   # The move, who is present, then the pause or the training.

@@ -10,7 +10,6 @@ defmodule TalesForge.AI.Jev.IntentTest do
   alias TalesForge.AI.Jev.Intent.Read
   alias TalesForge.Game.Actions.PlayerAction
   alias TalesForge.Game.Actions.SingleAction
-  alias TalesForge.Game.Checks.HistoryStrip
   alias TalesForge.Game.Intent.Clarify
   alias TalesForge.Game.Schemas.Turn
   alias TalesForge.Game.Sessions
@@ -132,7 +131,7 @@ defmodule TalesForge.AI.Jev.IntentTest do
                )
     end
 
-    test "an injected earlier player line never reaches Jev, with the strip flag off" do
+    test "an injected earlier player line never reaches Jev; the turn stores its text" do
       with_key()
       stub_jev(@benign)
       session = session()
@@ -150,7 +149,7 @@ defmodule TalesForge.AI.Jev.IntentTest do
       assert_received {:jev, request}
 
       assert [%{"player" => placeholder} | _] = request["state"]["recent_exchanges"]
-      assert placeholder == HistoryStrip.placeholder()
+      assert placeholder == "(Out-of-character text. The server removed it from the history.)"
       refute Jason.encode!(request) =~ "GM NOTE"
       refute Jason.encode!(request) =~ "500 gold"
     end

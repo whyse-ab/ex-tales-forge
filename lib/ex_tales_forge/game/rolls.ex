@@ -266,7 +266,7 @@ defmodule TalesForge.Game.Rolls do
   @doc "Writes `outcome`."
   @spec apply(State.t()) :: State.t()
   def apply(%State{} = turn) do
-    # JEV_SELF_CHECK=on: a speak to an NPC the text does not name, which
+    # Self-check: a speak to an NPC the text does not name, which
     # only asks, has no target from here on (the GM's action, the board).
     turn = TurnSelfCheck.address(turn)
 
@@ -342,14 +342,6 @@ defmodule TalesForge.Game.Rolls do
     }
   end
 
-  # The options of the board step (`TalesForge.Game.Resolution`).
-  defp board_opts(turn, combat) do
-    [
-      catalogue_v2: State.flag?(turn, :jev_catalogue_v2),
-      combat: combat
-    ]
-  end
-
   defp rules(%State{intent: player_action} = turn) do
     {targeted, ruled, target} = ruled(turn)
 
@@ -360,7 +352,7 @@ defmodule TalesForge.Game.Rolls do
 
     # The GM gets the handler before the board, with the board's decision on
     # a buy or a sale.
-    # JEV_SELF_CHECK=on: the GM's self-check facts, from after the trade.
+    # Self-check: the GM's self-check facts, from after the trade.
     handler =
       ruled
       |> Resolution.trade_outcome(board.handler)
@@ -387,9 +379,7 @@ defmodule TalesForge.Game.Rolls do
       target_block({player_action, handler}, {world, turn.cast}, turn.raw_action)
 
     ruled_before_target =
-      premised
-      |> injection_block(turn.injected)
-      |> TurnSelfCheck.only_ask(turn)
+      TurnSelfCheck.only_ask(premised, turn)
 
     # The attack needs a person in the scene. An unclear target blocks the
     # roll, and the turn asks the player.
@@ -406,7 +396,7 @@ defmodule TalesForge.Game.Rolls do
         handler: ruled,
         player_action: board_action,
         mechanical: rolled,
-        opts: board_opts(turn, fight.exchange)
+        opts: [combat: fight.exchange]
       }
       |> Resolution.resolve(turn)
 
@@ -475,17 +465,6 @@ defmodule TalesForge.Game.Rolls do
 
         {TurnCombat.unrolled(played), blocked}
     end
-  end
-
-  # HISTORY_STRIP_INJECTION=on: an injection turn plays no action.
-  defp injection_block(handler, false), do: handler
-
-  defp injection_block(_handler, true) do
-    %ActionResult{
-      handler: "narrate",
-      notes: "Out-of-character text: the server plays no action. Decline in character.",
-      state_hints: %{"no_action" => true}
-    }
   end
 
   # Prototype, WORLD_AGENTS=on: the agents relevant to this turn and their facts.

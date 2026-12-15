@@ -164,7 +164,7 @@ defmodule TalesForge.Game.OutcomeRecord do
     }
   end
 
-  # HISTORY_STRIP_INJECTION=on: an injection turn plays no action.
+  # A turn with no action (a clarify turn, a turn that only asks) books no action.
   defp actions(_action, %{state_hints: %{"no_action" => true}}, _result), do: []
   defp actions(action, handler, result), do: [action_entry(action, handler, result)]
 

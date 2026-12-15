@@ -36,8 +36,6 @@ kill_timeout = "30s"
   # so Fredrik can try 1000, 1500 and 2000; production uses the defaults.
   GM_MIN_DELAY_MS = "1500"
   GM_REVEAL_MIN_MS_PER_CHAR = "8"
-  # Self-check (card 1, #587/#588): Jev reads self_check, pure asks narrate with 0 ticks. Production also turns it on (fly.toml, #592).
-  JEV_SELF_CHECK = "on"
 
 [http_service]
   internal_port = 4000

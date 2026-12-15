@@ -41,19 +41,16 @@ defmodule TalesForge.Game.Turn.State do
   alias TalesForge.Characters
   alias TalesForge.Characters.Cast
   alias TalesForge.Game.Actions.PlayerAction
-  alias TalesForge.Game.Checks.HistoryStrip
   alias TalesForge.Game.Chronicle
   alias TalesForge.Game.Effects
   alias TalesForge.Game.Intention
   alias TalesForge.Game.Schemas.GameSession
   alias TalesForge.Game.Turn.State.Facts
-  alias TalesForge.Ops.Config
 
   defstruct [
     :session,
     :number,
     :raw_action,
-    :history_action,
     :intent,
     :intention,
     :role,
@@ -68,7 +65,6 @@ defmodule TalesForge.Game.Turn.State do
     cast: %{},
     opts: [],
     flags: %{},
-    injected: false,
     adapters: %Effects{},
     premise: %{findings: []},
     npcs: %{reactions: []},
@@ -84,7 +80,6 @@ defmodule TalesForge.Game.Turn.State do
           session: GameSession.t(),
           number: integer(),
           raw_action: String.t(),
-          history_action: String.t(),
           intent: PlayerAction.t(),
           intention: Intention.t(),
           role: atom(),
@@ -99,7 +94,6 @@ defmodule TalesForge.Game.Turn.State do
           cast: Cast.t(),
           opts: keyword(),
           flags: %{atom() => boolean()},
-          injected: boolean(),
           adapters: Effects.t(),
           premise: %{findings: [map()]},
           npcs: %{reactions: [map()]},
@@ -119,19 +113,14 @@ defmodule TalesForge.Game.Turn.State do
   """
   @spec new({GameSession.t(), integer()}, {String.t(), PlayerAction.t()}, keyword()) :: t()
   def new({%GameSession{} = session, number}, {raw_action, %PlayerAction{} = intent}, opts \\ []) do
-    flags = Keyword.get_lazy(opts, :flags, &read_flags/0)
-    injected = flag?(flags, :history_strip_injection) and HistoryStrip.injected?(raw_action)
-
     %__MODULE__{
       session: session,
       number: number,
       raw_action: raw_action,
-      history_action: if(injected, do: HistoryStrip.placeholder(), else: raw_action),
       intent: intent,
       intention: Intention.human(actor_id(session.world_state), intent),
       opts: opts,
-      flags: flags,
-      injected: injected
+      flags: Keyword.get_lazy(opts, :flags, &read_flags/0)
     }
     |> struct!(from_opts(opts, session.id))
     |> Facts.load()
@@ -153,15 +142,9 @@ defmodule TalesForge.Game.Turn.State do
     ]
   end
 
-  @doc "The feature flags of a turn, read from `TalesForge.Ops.Config`."
+  @doc "The feature flags of a turn (`TalesForge.AI.Prompt.Ctx.read_flags/0`)."
   @spec read_flags() :: %{atom() => boolean()}
-  def read_flags do
-    Map.merge(TalesForge.AI.Prompt.Ctx.read_flags(), %{
-      history_strip_injection: Config.history_strip_injection?(),
-      jev_catalogue_v2: Config.jev_catalogue_v2?(),
-      jev_self_check: Config.jev_self_check?()
-    })
-  end
+  def read_flags, do: TalesForge.AI.Prompt.Ctx.read_flags()
 
   @doc "True when `flag` is on."
   @spec flag?(t() | map(), atom()) :: boolean()

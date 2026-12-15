@@ -54,3 +54,4 @@ Each file has:
 - [0037, /go moves a character by a typed command](0037-go-moves-by-command.md)
 - [0039, The facts-first record is the Chronicle](0039-ledger-is-the-chronicle.md)
 - [0040, The turn keeps one path for room payments and the prose check](0040-turn-state-flags-removed.md)
+- [0041, Self-check is always on, Jev reads catalogue v1, and the turn keeps the player's text](0041-jev-flags-removed.md)

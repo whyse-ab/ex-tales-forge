@@ -21,7 +21,6 @@ defmodule TalesForge.Game.Rules.Actions do
   alias TalesForge.Game.Actions.ActionResult
   alias TalesForge.Game.Actions.PlayerAction
   alias TalesForge.Game.Rules.Actions.Spec
-  alias TalesForge.Game.Rules.Catalogue
   alias TalesForge.Game.Rules.Mechanics
   alias TalesForge.World.Clock
 
@@ -31,7 +30,6 @@ defmodule TalesForge.Game.Rules.Actions do
   def resolve(%PlayerAction{} = player_action) do
     player_action
     |> resolve_type()
-    |> put_manner(player_action.action.parameters["manner"])
     |> put_clarify_no_action(player_action.clarify)
   end
 
@@ -42,26 +40,6 @@ defmodule TalesForge.Game.Rules.Actions do
     do: put_in(handler.state_hints["no_action"], true)
 
   defp put_clarify_no_action(handler, nil), do: handler
-
-  # Catalogue v2: the manner adverb (PROVISIONAL table, TalesForge.Game.Rules.Catalogue)
-  # scales the time of a timed action and changes the roll.
-  defp put_manner(handler, manner) when manner in ~w(quickly carefully quietly) do
-    mods = Catalogue.manner(manner, handler.handler)
-
-    hints =
-      handler.state_hints
-      |> Map.merge(%{"manner" => manner, "roll_modifier" => mods.roll})
-      |> scale_hint_ticks(mods)
-
-    %{handler | state_hints: hints}
-  end
-
-  defp put_manner(handler, _manner), do: handler
-
-  defp scale_hint_ticks(%{"ticks" => ticks} = hints, mods) when is_integer(ticks),
-    do: Map.put(hints, "ticks", Catalogue.scale_ticks(ticks, mods))
-
-  defp scale_hint_ticks(hints, _mods), do: hints
 
   # A move the intent step refused (`parameters["no_move"]`,
   # `TalesForge.World.no_move/2`):

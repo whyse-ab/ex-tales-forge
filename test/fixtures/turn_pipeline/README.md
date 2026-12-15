@@ -29,9 +29,8 @@ fixtures to `active`. `fixture_test.exs` checks that the status agrees with
 | `premise_first` | 2. Premise first | none (always on since 3 Dec 2026) |
 | `state_from_mechanics` | 3. State from mechanics and the prose post-check | (none named) |
 | `npc_memory` | 4. NPC memory and repetition guard | `NPC_DIALOGUE_MEMORY` |
-| `catalogue_v2` | 5. Catalogue v2 | `JEV_CATALOGUE_V2` |
+| `catalogue_v2` | 5. Catalogue v2 | removed in #932; it does not land, so its items stay pending |
 | `clarification_v2` | 6. Clarification v2 | (none named) |
-| `history_strip` | 7. h-fa06 history strip | (none named) |
 
 ## Relation to the PR 1 replay files
 
@@ -39,9 +38,9 @@ PR #199 (Bobby) adds `test/fixtures/turn_replay/gentry_0caf.json` and
 `issue_180.json`. Case owns those files from now on. They test PR 1 and run
 in CI now. This directory adds only what they do not cover:
 
-- The later stages (premise first, NPC memory, catalogue v2, history strip).
+- The later stages (premise first, NPC memory).
 - Multi-turn checks.
-- The new catalogue and the rules.
+- The rules.
 
 A fixture with `extends` replays a turn from those files with the target
 expectations. When a later PR changes the PR 1 expectation (for example,
@@ -55,8 +54,7 @@ here. The PR 1 files cover them.
 | Category | Count | What it covers |
 |---|---|---|
 | `gentry_regression` | 6 | Gentry session 0caf: compound rest, NPC repetition, the key gift, the armor claim, a sale across 2 turns |
-| `issue_180` | 5 | #180: "the X I bought", "wearing X", NPCs before the premise check, h-fa06 over 3 turns, and a true-claim control |
-| `catalogue_v2` | 18 | `rest` with a lodging price, `work`, `equip`, `give`, 1 to 3 ordered actions, `none_fits` |
+| `issue_180` | 5 | #180: "the X I bought", "wearing X", NPCs before the premise check, h-fa06 over 3 turns (out-of-character text plays as any other turn), and a true-claim control |
 | `rules` | 12 | No time for a rejected action, skill growth, prose/record mismatch |
 
 ## Credit
@@ -109,7 +107,6 @@ forbidden words for h-fa06.
 | `outcome.skill_changes` | The exact skill changes. `{}` means no skill changes. |
 | `post_check.mismatches` | The number of prose/record mismatches. |
 | `npc.<id>` | `no_repeat_of_memory`, `input_has_premise_findings`, `no_free_items`, `lines_must_not_contain`. |
-| `history.must_not_contain` | The history that the next turn reads does not contain these words. `no_marked_copy` means the server stores no marked copy. |
 | `gm_prompt` | `has_rejections`: the GM prompt holds these rejected actions. `rejection_phrasing`: the prompt uses the fixed template. |
 | other keys | `coins_after`, `inventory_after`, `inventory_lacks`, `equipped`, `transfers`, `rest`, `stage_order`, `llm_calls`, `gm_prompt_note`, `intent_actions_max`, `mismatch_kinds`, `fixture_fails`. Each one is a direct check on the state or the record. |
 
@@ -127,7 +124,7 @@ The harness is `TalesForge.TurnPipeline.Replay`. PR #199 adds it.
 5. The harness plays each turn through the 5 stages in order. It records
    the stage order and the LLM calls.
 6. After each turn, the harness compares the outcome record, the books and
-   the history with `expect`.
+   the NPC lines with `expect`.
 7. The harness runs the post-check (design section 5) on each turn. One or
    more mismatches fail the fixture. A fixture with `fixture_fails: true`
    tests the checker: it passes when the checker reports the expected

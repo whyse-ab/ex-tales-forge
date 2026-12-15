@@ -25,7 +25,6 @@ defmodule TalesForge.Game.Rules.SkillSplitTest do
     npc_dialogue_memory: false,
     npc_reactions: false,
     world_agents: false,
-    history_strip_injection: false,
     skill_detail_level: false,
     skill_split: false
   }
@@ -201,8 +200,8 @@ defmodule TalesForge.Game.Rules.SkillSplitTest do
     end
 
     test "the Jev questions do not change" do
-      assert Read.questions([], :v1, false) == Read.questions([], :v1)
-      assert Keyword.has_key?(Read.questions([], :v1, true), :split)
+      assert Read.questions([], false) == Read.questions([])
+      assert Keyword.has_key?(Read.questions([], true), :split)
     end
 
     test "the rules text with the flag off is the text before the split rules" do

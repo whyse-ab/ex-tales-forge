@@ -54,7 +54,7 @@ Each item listed options. Status after 2026-10-21 is in brackets; details in
 - **A whisper can fail in a loud room.** The physics stands as designed. The
   addressee of a whisper has no floor at partial.
 - **Hearing modifier = race + the existing `perception` skill.** No new field on
-  `GameCharacter`. Without `JEV_CATALOGUE_V2` the skill is absent and adds 0.
+  `GameCharacter`. A character with no `perception` skill adds 0.
 - **Defaults:** ambient 50 dB; the addressee at 1 m (0.25 m when whispering);
   everyone else in the place at 3 m.
 - **Liking changes only from the words a listener actually heard.** A partial
@@ -183,8 +183,8 @@ dominate.
   `parent` (`TalesForge.World`) but not `at` or `scale`. It is distance
   between places, not inside one.
 - **Hearing: none as a value.** `GameCharacter` has `race` and `skills`. The
-  `perception` skill exists only in skill list v2 (`JEV_CATALOGUE_V2`,
-  `Mechanics`). The elf "Keen Senses" trait (+10 to perception-based skills in
+  `perception` skill is not in the skill list (`Mechanics.skill_stat_map/0`);
+  only a sheet can carry it. The elf "Keen Senses" trait (+10 to perception-based skills in
   natural settings) is rule text in `rules/races.md`, not code.
 
 **Defaults (decided):** ambient 50 dB; the addressee at 1 m (0.25 m when

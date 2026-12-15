@@ -879,8 +879,6 @@ defmodule TalesForge.Game.Checks.PremiseCheck.Step do
   Findings halt the turn with `{:refused, reason}`.
   """
   @spec check(State.t()) :: State.t()
-  def check(%State{injected: true} = turn), do: turn
-
   def check(%State{} = turn) do
     world = State.world_before(turn)
 
@@ -951,7 +949,7 @@ end
 
 defmodule TalesForge.Game.Checks.SelfCheck.Step do
   @moduledoc """
-  A self-check in a turn (`JEV_SELF_CHECK=on`, `TalesForge.Game.Checks.SelfCheck`):
+  A self-check in a turn (`TalesForge.Game.Checks.SelfCheck`):
   the player asks about their own coins or pack, and the GM answers as the
   narrator from the sheet after the board (h-qa13, h-qa16, h-qa21).
 
@@ -960,7 +958,7 @@ defmodule TalesForge.Game.Checks.SelfCheck.Step do
   narrow text fallback (`TalesForge.Game.Checks.SelfCheck.asks/1`). A turn that only
   asks plays no action and costs no time (`only_ask/2`). The answer is a
   state hint on the GM's handler, built from the character after the trade
-  (`hint/3`). With the flag off nothing here changes a turn.
+  (`hint/3`).
   """
 
   alias TalesForge.Characters.Cast
@@ -983,13 +981,11 @@ defmodule TalesForge.Game.Checks.SelfCheck.Step do
                  "no character in the scene answers or comments on them."
 
   @doc """
-  What the turn asks about the player's own state: `[]` with the flag off, on
-  a clarify turn or an injection turn.
+  What the turn asks about the player's own state: `[]` on a clarify turn.
   """
   @spec asks(State.t()) :: [SelfCheck.ask()]
-  def asks(%State{intent: %PlayerAction{clarify: nil} = action, injected: false} = turn) do
-    if State.flag?(turn, :jev_self_check), do: read(action, turn.raw_action), else: []
-  end
+  def asks(%State{intent: %PlayerAction{clarify: nil} = action} = turn),
+    do: read(action, turn.raw_action)
 
   def asks(%State{}), do: []
 

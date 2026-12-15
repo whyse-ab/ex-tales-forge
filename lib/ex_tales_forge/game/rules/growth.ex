@@ -669,8 +669,8 @@ defmodule TalesForge.Game.Rules.SkillSplit do
     end
   end
 
-  defp split_or_refuse(character, {skill, request}, %Check{handler: handler} = check) do
-    level = {Mechanics.raw_level(character, skill), effective(character, skill, handler)}
+  defp split_or_refuse(character, {skill, request}, %Check{} = check) do
+    level = {Mechanics.raw_level(character, skill), Mechanics.effective_level(character, skill)}
 
     case Mechanics.split_levels(level, request) do
       {:ok, parts} ->
@@ -685,11 +685,7 @@ defmodule TalesForge.Game.Rules.SkillSplit do
 
   # One normal attempt with the first injected roll.
   defp once(character, skill, %Check{} = check),
-    do:
-      Mechanics.perform_and_apply(character, skill,
-        roll: List.first(check.rolls),
-        modifier: modifier(check.handler)
-      )
+    do: Mechanics.perform_and_apply(character, skill, roll: List.first(check.rolls))
 
   defp check_skill(player_action, handler) do
     action_skill =
@@ -699,11 +695,6 @@ defmodule TalesForge.Game.Rules.SkillSplit do
 
     Mechanics.resolve_check_skill(handler.handler, handler.skill, action_skill)
   end
-
-  defp modifier(handler), do: (handler.state_hints || %{})["roll_modifier"] || 0
-
-  defp effective(character, skill, handler),
-    do: max(0, Mechanics.effective_level(character, skill) + modifier(handler))
 
   defp requested(parts) when is_list(parts), do: parts
   defp requested(count), do: count
