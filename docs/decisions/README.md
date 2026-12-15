@@ -53,3 +53,4 @@ Each file has:
 - [0036, mix ci runs the CI checks locally before every push](0036-mix-ci-runs-ci-checks-locally.md)
 - [0037, /go moves a character by a typed command](0037-go-moves-by-command.md)
 - [0039, The facts-first record is the Chronicle](0039-ledger-is-the-chronicle.md)
+- [0040, The turn keeps one path for room payments and the prose check](0040-turn-state-flags-removed.md)

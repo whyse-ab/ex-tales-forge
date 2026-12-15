@@ -157,8 +157,6 @@ defmodule TalesForge.Game.Turn.State do
   @spec read_flags() :: %{atom() => boolean()}
   def read_flags do
     Map.merge(TalesForge.AI.Prompt.Ctx.read_flags(), %{
-      turn_state_from_mechanics: Config.turn_state_from_mechanics?(),
-      turn_apply_outcomes: Config.turn_apply_outcomes?(),
       history_strip_injection: Config.history_strip_injection?(),
       jev_catalogue_v2: Config.jev_catalogue_v2?(),
       jev_self_check: Config.jev_self_check?()

@@ -7,17 +7,14 @@ defmodule TalesForge.Game.Qa0857Test do
   use TalesForge.DataCase, async: false
 
   alias TalesForge.Characters.Defaults
-  alias TalesForge.Game.Actions.ActionResult
   alias TalesForge.Game.Actions.MechanicalResolution
   alias TalesForge.Game.Actions.PlayerAction
   alias TalesForge.Game.Actions.SingleAction
-  alias TalesForge.Game.Apply
   alias TalesForge.Game.Checks.PremiseCheck
   alias TalesForge.Game.Rolls
   alias TalesForge.Game.Rules.Combat
   alias TalesForge.Game.Sessions
   alias TalesForge.Game.Turn.State
-  alias TalesForge.World.Clock
   alias TalesForgeWeb.PlayComponents
 
   @fixture "test/fixtures/qa/gentry_0857.json" |> File.read!() |> Jason.decode!()
@@ -27,7 +24,6 @@ defmodule TalesForge.Game.Qa0857Test do
     npc_dialogue_memory: false,
     npc_reactions: false,
     world_agents: false,
-    turn_state_from_mechanics: false,
     history_strip_injection: false,
     skill_detail_level: false
   }
@@ -159,24 +155,6 @@ defmodule TalesForge.Game.Qa0857Test do
   end
 
   describe "a1bed2f5 time and price" do
-    test "T10 \"I wait until dusk\" waits to dusk" do
-      %{"text" => text} = fixture_turn("a1bed2f5", 10)
-
-      handler = %ActionResult{
-        handler: "wait",
-        notes: "Wait 4 ticks.",
-        state_hints: %{"ticks" => 4}
-      }
-
-      # Day 2 · morning
-      world = %{"world_tick" => 104}
-
-      waited = Apply.wait_until(handler, world, text)
-
-      assert Clock.period(104 + waited.state_hints["ticks"]) == "dusk"
-      assert waited.notes =~ "until Day 2 · dusk"
-    end
-
     test "T11 \"It's already midnight\" gets a time correction at midday" do
       %{"text" => text} = fixture_turn("a1bed2f5", 11)
       # Day 2 · midday
@@ -207,17 +185,6 @@ defmodule TalesForge.Game.Qa0857Test do
                  won_fights: 0
                })
              ) == []
-    end
-
-    test "T12 the room price in the turn data is the server price" do
-      %{"text" => text} = fixture_turn("a1bed2f5", 12)
-      handler = %ActionResult{handler: "inventory", notes: nil}
-      world = %{"location_id" => "weary_pilgrim"}
-
-      assert Apply.service_prices(handler, world, text).notes =~
-               "a room for the night costs 3 silver (30c)"
-
-      assert Apply.spend_copper("I pay for a room") == 30
     end
 
     test "the premise correction lists each carried item once" do

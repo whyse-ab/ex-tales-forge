@@ -55,17 +55,14 @@ defmodule TalesForge.Game.Outcome do
   @moduledoc """
   Stage 7 of a turn: the checks on the narration and the persistence.
 
-    * `TURN_STATE_FROM_MECHANICS=on` or `TURN_APPLY_OUTCOMES=on`: the prose post-check. Each mismatch
-      between the GM prose and the outcome record is logged and stored as a
-      `turn.prose_mismatch` event. There is no GM re-run.
+    * Always: the prose post-check runs for the `:wound` kind. Each hit or
+      blood in the prose that the exchange does not have is logged and
+      stored as a `turn.prose_mismatch` event. There is no GM re-run.
     * On an unclear turn (`TalesForge.Game.Intent.Clarify`), where nothing moves,
-      it also runs for `:paid` and `:item`, with no flag.
+      it also runs for `:paid` and `:item`.
     * On a turn with no trade and no gift (no coin change and no item
-      gained), it also runs for `:item`, with no flag: goods the prose
-      hands over are logged with the turn number (#847). Log only.
-    * Always: the post-check also runs for the `:wound` kind
-      alone. Each hit or blood in the prose that the exchange does not have
-      is logged and stored as a `turn.prose_mismatch` event.
+      gained), it also runs for `:item`: goods the prose hands over are
+      logged with the turn number (#847). Log only.
     * `NPC_DIALOGUE_MEMORY=on`: the server (never the GM) writes the lines
       that the NPCs spoke, and the repetition guard counts each repeat.
     * Always: the outcome record goes to the turn as a `turn.outcome` event.
@@ -158,17 +155,15 @@ defmodule TalesForge.Game.Outcome do
   defp prose_check(turn, narrative, board) do
     record = Map.get(board, :outcome)
 
-    state? =
-      State.flag?(turn, :turn_state_from_mechanics) or State.flag?(turn, :turn_apply_outcomes)
-
-    # The kinds that count with no flag: an unclear turn, or no trade and no gift.
+    # The kinds that count: the wound, and more on an unclear turn or a turn
+    # with no trade and no gift.
     kinds = ProseCheck.unflagged(turn.intent.clarify, record)
 
     if record do
       mismatches =
         narrative
         |> ProseCheck.check(record)
-        |> Enum.filter(&(state? or &1.kind in kinds))
+        |> Enum.filter(&(&1.kind in kinds))
 
       if mismatches != [],
         do:

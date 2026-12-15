@@ -175,15 +175,11 @@ defmodule TalesForge.Game.Rules.TurnRules do
       and the GM gets a note.
     * `same_line?/2` — an NPC repeat is an exact match after the server
       lowers the case and collapses the whitespace.
-    * `lodging_seller?/2` — "pay for a room" needs someone here who rents
-      rooms. Without one, stage 3 rejects the payment with the reason
-      `nobody_rents_rooms/0`.
 
   The catalogue (design §8 step 5) and NPC memory (step 4) wire in the rules
   for the new actions and the repeat guard. This module holds the values now.
   """
 
-  alias TalesForge.Game.Rules.Rest
   alias TalesForge.World.Clock
 
   # Existing clock costs: one tick for a plain action; wait and train use
@@ -197,8 +193,6 @@ defmodule TalesForge.Game.Rules.TurnRules do
   }
 
   @max_actions 3
-
-  @nobody_rents "nobody here rents rooms"
 
   @doc """
   The game minutes of one action type.
@@ -244,17 +238,4 @@ defmodule TalesForge.Game.Rules.TurnRules do
   def same_line?(a, b) when is_binary(a) and is_binary(b), do: normalise(a) == normalise(b)
 
   defp normalise(line), do: line |> String.downcase() |> String.split() |> Enum.join(" ")
-
-  @doc "The reason for a room payment with nobody here who rents rooms."
-  @spec nobody_rents_rooms() :: String.t()
-  def nobody_rents_rooms, do: @nobody_rents
-
-  @doc """
-  True when someone here rents rooms: the place is a lodging place
-  (`TalesForge.Game.Rules.Rest.rest_place?/2`) and a person is present.
-  """
-  @spec lodging_seller?(map(), String.t() | nil) :: boolean()
-  def lodging_seller?(world, location_id) do
-    Rest.rest_place?(world, location_id) and Map.get(world, "present_npcs", []) != []
-  end
 end

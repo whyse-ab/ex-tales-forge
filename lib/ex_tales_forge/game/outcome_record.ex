@@ -52,7 +52,6 @@ defmodule TalesForge.Game.OutcomeRecord do
   # first pattern that matches gives the code.
   @reason_codes [
     {~r/^Premise check:/, "premise_rejected"},
-    {~r/nobody here rents rooms/, "no_seller"},
     {~r/is not sold here|in stock/, "not_in_stock"},
     {~r/not in inventory/, "not_owned"},
     {~r/not on the ground/, "not_here"},
@@ -192,7 +191,7 @@ defmodule TalesForge.Game.OutcomeRecord do
   end
 
   # Stage 3 can reject an action before the inventory step (for example a
-  # move to a place that the world does not have, TalesForge.Game.Apply).
+  # target check, TalesForge.Game.Rules.TargetCheck).
   defp rejection(%{state_hints: %{"rejected" => true, "reason" => reason}}, nil)
        when is_binary(reason),
        do: {:error, reason}

@@ -25,8 +25,6 @@ defmodule TalesForge.Game.Rules.SkillSplitTest do
     npc_dialogue_memory: false,
     npc_reactions: false,
     world_agents: false,
-    turn_state_from_mechanics: false,
-    turn_apply_outcomes: false,
     history_strip_injection: false,
     skill_detail_level: false,
     skill_split: false

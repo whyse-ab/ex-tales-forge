@@ -1,7 +1,7 @@
 defmodule TalesForge.Game.QaEad76238Test do
   @moduledoc """
   Regression fixtures from Gentry's playtest QA on 2026-10-14 07:13
-  (session ead76238, Crossroads Hamlet, `TURN_APPLY_OUTCOMES=on`):
+  (session ead76238, Crossroads Hamlet):
   `test/fixtures/qa/gentry_ead76238.json` has the player text, the Jev read
   and the stored GM prose of each turn.
   """

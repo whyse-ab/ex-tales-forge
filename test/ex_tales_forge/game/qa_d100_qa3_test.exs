@@ -18,11 +18,9 @@ defmodule TalesForge.Game.QaD100Qa3Test do
 
   @flags %{
     turn_outcome_in_prompt: true,
-    turn_apply_outcomes: false,
     npc_dialogue_memory: false,
     npc_reactions: false,
     world_agents: false,
-    turn_state_from_mechanics: false,
     history_strip_injection: false,
     skill_detail_level: false
   }

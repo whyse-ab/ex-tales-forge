@@ -81,7 +81,7 @@ defmodule TalesForge.AI.Prompt.Profile do
     Sections.Prices => [:world_agents],
     Sections.CharacterReactions => [:npc_reactions, :world_agents],
     Sections.DialogueMemory => [:npc_dialogue_memory],
-    Sections.OutcomeRecord => [:turn_outcome_in_prompt, :turn_apply_outcomes],
+    Sections.OutcomeRecord => [:turn_outcome_in_prompt],
     Sections.NoticedDetails => [:skill_detail_level],
     Sections.SkillSplit => [:skill_split]
   }

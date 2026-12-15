@@ -5,7 +5,7 @@ defmodule TalesForge.Game.GorimClarifyReplayTest do
   and 4 of Fredrik's prod game as Gorim Stonehand
   (`test/fixtures/turn_replay/gorim_c716026a.json`), with the GM stubbed to
   the narration it gave on prod. On turn 3 that narration took the coins and
-  served the food, so the prose check flags it, with no state flag on.
+  served the food, so the prose check flags it.
   """
   use TalesForge.DataCase, async: false
 
@@ -19,18 +19,9 @@ defmodule TalesForge.Game.GorimClarifyReplayTest do
   alias TalesForge.Repo
 
   @fixture Path.expand("../../fixtures/turn_replay/gorim_c716026a.json", __DIR__)
-  @env ~w(TURN_STATE_FROM_MECHANICS TURN_APPLY_OUTCOMES)
 
   setup do
-    saved = Map.new(@env, &{&1, System.get_env(&1)})
-    Enum.each(@env, &System.delete_env/1)
-
     on_exit(fn ->
-      Enum.each(saved, fn
-        {key, nil} -> System.delete_env(key)
-        {key, value} -> System.put_env(key, value)
-      end)
-
       System.put_env("LLM_PROVIDER", "mock")
       System.delete_env("XAI_API_KEY")
     end)
