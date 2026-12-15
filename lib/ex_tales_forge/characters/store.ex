@@ -47,7 +47,7 @@ defmodule TalesForge.Characters.Store do
 
   # Columns copied from the game state on every sync. Everything else is set
   # once, when the row is first written. The starting goods and coins stay in
-  # the row's definition, and the game keeps goods on the fact ledger (#920, #921).
+  # the row's definition, and the game keeps goods on the chronicle (#920, #921).
   @mirrored ~w(name race role location_id stats skills wounds wound_max
                vitality learning_points learning_failures class creation reflecting
                improved_since_rest mood runtime)a

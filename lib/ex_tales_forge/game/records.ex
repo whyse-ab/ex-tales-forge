@@ -13,7 +13,7 @@ defmodule TalesForge.Game.Records do
   import Ecto.Query
 
   alias TalesForge.Characters.Schemas.GameCharacter
-  alias TalesForge.Game.Ledger
+  alias TalesForge.Game.Chronicle
   alias TalesForge.Game.Schemas.SessionEvent
   alias TalesForge.Game.Schemas.TurnRecord
   alias TalesForge.Repo
@@ -77,9 +77,9 @@ defmodule TalesForge.Game.Records do
   end
 
   # Each character's place and coins: `%{slug => %{"location_id" => _, "coins" => _}}`.
-  # The coins are the purse on the fact ledger (#920).
+  # The coins are the purse on the chronicle (#920).
   defp purses(session_id) do
-    rows = Ledger.load(session_id)
+    rows = Chronicle.load(session_id)
 
     GameCharacter
     |> where([c], c.game_session_id == ^session_id)
@@ -87,7 +87,7 @@ defmodule TalesForge.Game.Records do
     |> Repo.all()
     |> Map.new(fn {id, slug, location_id} ->
       {slug,
-       %{"location_id" => location_id, "coins" => Coins.add_coins(%{}, Ledger.purse(rows, id))}}
+       %{"location_id" => location_id, "coins" => Coins.add_coins(%{}, Chronicle.purse(rows, id))}}
     end)
   end
 end

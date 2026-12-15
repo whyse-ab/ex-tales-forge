@@ -9,7 +9,7 @@ defmodule TalesForge.Characters.Person do
     * `runtime_state` is one map of the NPC's state: the row's `runtime`
       plus `"location_id"` and `"mood"`, which have columns of their own,
       and `"stock"` and `"coins"` (its starting stock and purse) from its
-      definition. The game keeps goods on the fact ledger (#920, #921).
+      definition. The game keeps goods on the chronicle (#920, #921).
 
   The relationship score is not part of the state: read it from its fact
   (`TalesForge.Characters.Memory.Relationships.score/2`).
@@ -167,7 +167,7 @@ defmodule TalesForge.Characters.People do
   @doc """
   Saves `runtime_state` as the NPC's state (`TalesForge.Characters.Person.attrs/2`),
   except its goods: the stock and the coins stay as the row has them (the
-  starting kit; the game keeps goods on the fact ledger, #920). The relationship score is not
+  starting kit; the game keeps goods on the chronicle, #920). The relationship score is not
   saved here (`TalesForge.Characters.Memory.Relationships`).
   """
   @spec update!(Person.t(), map()) :: Person.t()

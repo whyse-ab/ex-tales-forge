@@ -1,0 +1,41 @@
+defmodule TalesForge.Game.Chronicle.Start.Places do
+  @moduledoc """
+  The places of the session's world on the chronicle (#947, decision 0037):
+  one `place` fact for each place, and one `features` fact with the world's
+  features. `/go` reads them back as a world map
+  (`TalesForge.Game.Chronicle.Facts.world/1`).
+  """
+
+  import Ecto.Query
+
+  alias TalesForge.Game.Rules.Movement
+  alias TalesForge.Game.Schemas.GameSession
+  alias TalesForge.Repo
+  alias TalesForge.World
+
+  # The keys of a place that the movement and travel rules read.
+  @place_keys ~w(name aliases exits parent door checkpoint at scale cell_m fixtures)
+
+  @doc """
+  The places of the session's world on the chronicle (#947): one `place` fact
+  for each place, and one `features` fact with the world's features. `/go`
+  reads them back as a world map (`Facts.world/1`).
+  """
+  @spec facts(Ecto.UUID.t()) :: [map()]
+  def facts(session_id) do
+    world =
+      Repo.one(from s in GameSession, where: s.id == ^session_id, select: s.world_state) || %{}
+
+    places =
+      world
+      |> Movement.places()
+      |> Enum.sort_by(&elem(&1, 0))
+      |> Enum.map(fn {id, location} ->
+        location
+        |> Map.take(@place_keys)
+        |> Map.merge(%{"fact" => "place", "id" => id})
+      end)
+
+    [%{"fact" => "features", "features" => World.features(world)} | places]
+  end
+end

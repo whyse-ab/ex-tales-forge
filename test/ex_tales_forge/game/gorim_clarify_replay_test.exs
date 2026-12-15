@@ -233,7 +233,7 @@ defmodule TalesForge.Game.GorimClarifyReplayTest do
     session = Sessions.get_session!(session_id)
     character = session.world_state["character"]
 
-    {character["coins"], character["inventory"], TalesForge.Game.Ledger.Cast.goods(session_id)}
+    {character["coins"], character["inventory"], TalesForge.Game.Chronicle.Cast.goods(session_id)}
   end
 
   defp mismatch_kinds(session_id) do

@@ -117,7 +117,7 @@ defmodule TalesForge.Game.Intent.ClarifyTest do
                Clarify.decide(%Clarify.Input{reading: reading, band: :clarify, words: words})
     end
 
-    test "a buy that names nothing for sale acts: the fact ledger answers it (#920)" do
+    test "a buy that names nothing for sale acts: the chronicle answers it (#920)" do
       assert :act =
                Clarify.decide(%Clarify.Input{
                  reading: buy_reading(%{}),

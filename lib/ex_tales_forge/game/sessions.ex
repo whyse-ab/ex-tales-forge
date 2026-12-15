@@ -33,11 +33,11 @@ defmodule TalesForge.Game.Sessions do
   alias TalesForge.AI.Calls.{Steps, Tags}
   alias TalesForge.AI.Jev
   alias TalesForge.Game.Actions.PlayerAction
+  alias TalesForge.Game.Chronicle
+  alias TalesForge.Game.Chronicle.Talk
   alias TalesForge.Game.CoinLine
   alias TalesForge.Game.Context
   alias TalesForge.Game.Intent
-  alias TalesForge.Game.Ledger
-  alias TalesForge.Game.Ledger.Talk
   alias TalesForge.Game.Processor.Scene
   alias TalesForge.Game.Records
   alias TalesForge.Game.Records.Persist
@@ -62,16 +62,16 @@ defmodule TalesForge.Game.Sessions do
   @doc """
   The session with its player character in `world_state["character"]`, read
   from the character's row (`TalesForge.Characters.put_sheets/1`), with its
-  inventory and coins from the fact ledger (`TalesForge.Game.Ledger.Cast.put_goods/1`).
+  inventory and coins from the chronicle (`TalesForge.Game.Chronicle.Cast.put_goods/1`).
   """
   @spec get_session!(Ecto.UUID.t()) :: GameSession.t()
   def get_session!(id),
-    do: GameSession |> Repo.get!(id) |> Characters.put_sheets() |> Ledger.Cast.put_goods()
+    do: GameSession |> Repo.get!(id) |> Characters.put_sheets() |> Chronicle.Cast.put_goods()
 
   defp get_session(id) do
     case Repo.get(GameSession, id) do
       nil -> {:error, :not_found}
-      session -> {:ok, session |> Characters.put_sheets() |> Ledger.Cast.put_goods()}
+      session -> {:ok, session |> Characters.put_sheets() |> Chronicle.Cast.put_goods()}
     end
   end
 
@@ -115,7 +115,7 @@ defmodule TalesForge.Game.Sessions do
            |> GameSession.changeset(session_attrs(attrs, world, character_opts))
            |> Repo.insert(),
          {:ok, session} <- Characters.seed_session(session, character_opts),
-         _started = Ledger.run(session.id, :start),
+         _started = Chronicle.run(session.id, :start),
          {:ok, _} <- ensure_scene(session) do
       {:ok, Repo.preload(session, [:front_instances])}
     end
@@ -206,10 +206,10 @@ defmodule TalesForge.Game.Sessions do
   `:founder` is the email of the signed-in founder who plays. The turn row
   stores it for the work log.
 
-  First, Jev reads the words against the commands of the fact ledger
-  (`TalesForge.Game.Ledger.Talk.player/3`, #920). Words that Jev reads as a
+  First, Jev reads the words against the commands of the chronicle
+  (`TalesForge.Game.Chronicle.Talk.player/3`, #920). Words that Jev reads as a
   command (a buy, a sale, a gift, "Yes." to an open offer) resolve on the
-  ledger and return `{:ok, %{status: :ledger, said: said}}` with the facts
+  chronicle and return `{:ok, %{status: :chronicle, said: said}}` with the facts
   and the narration. A slash command with a missing or unclear argument
   (`/sell`) returns the same shape, with the clarifying question as the
   prose and no turn. Other words play the turn. An answer to a
@@ -218,7 +218,7 @@ defmodule TalesForge.Game.Sessions do
   @spec submit_message(String.t(), String.t(), keyword()) ::
           {:ok,
            %{
-             required(:status) => :processing | :clarification | :ledger,
+             required(:status) => :processing | :clarification | :chronicle,
              optional(atom()) => term()
            }}
           | {:error, term()}
@@ -250,20 +250,20 @@ defmodule TalesForge.Game.Sessions do
   defp option_pick?(opts), do: opts[:option_id] != nil and opts[:clarification_id] != nil
 
   defp ready_turn(session, text, opts) do
-    with :ok <- require_scene_ready(session), do: ledger_command(session.id, text, opts)
+    with :ok <- require_scene_ready(session), do: chronicle_command(session.id, text, opts)
   end
 
-  # Words that Jev reads as a ledger command play on the ledger (#920); `:turn` otherwise.
-  # A clarify reason (#937) is a ledger result too: the words start no turn.
-  defp ledger_command(session_id, text, opts) do
+  # Words that Jev reads as a chronicle command play on the chronicle (#920); `:turn` otherwise.
+  # A clarify reason (#937) is a chronicle result too: the words start no turn.
+  defp chronicle_command(session_id, text, opts) do
     with nil <- opts[:clarification_id],
-         actor when is_binary(actor) <- Ledger.Cast.player(session_id),
+         actor when is_binary(actor) <- Chronicle.Cast.player(session_id),
          %{command: command} = said when is_binary(command) <-
            Talk.player(session_id, actor, text) do
       # `/ask` is answered by the NPC in a turn (#899).
       if match?({:ask, _args}, said.outcome),
         do: :turn,
-        else: {:ok, %{status: :ledger, said: said}}
+        else: {:ok, %{status: :chronicle, said: said}}
     else
       _turn -> :turn
     end
@@ -338,7 +338,7 @@ defmodule TalesForge.Game.Sessions do
 
   defp resolve_and_enqueue(%GameSession{} = session, raw_action, opts) do
     # An `/ask` turn plays its ask command (#899).
-    raw_action = Ledger.Ask.Turn.action(session.id, raw_action, opts)
+    raw_action = Chronicle.Ask.Turn.action(session.id, raw_action, opts)
     req = %Request{session: session, raw_action: raw_action, opts: opts}
 
     case Config.intent_jev_mode() do

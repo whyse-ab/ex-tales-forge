@@ -252,8 +252,8 @@ defmodule TalesForge.Game.Rolls do
   alias TalesForge.Game.Actions.PlayerAction
   alias TalesForge.Game.Apply
   alias TalesForge.Game.Checks.SelfCheck.Step, as: TurnSelfCheck
+  alias TalesForge.Game.Chronicle
   alias TalesForge.Game.Combat, as: TurnCombat
-  alias TalesForge.Game.Ledger
   alias TalesForge.Game.OutcomeRecord
   alias TalesForge.Game.Resolution
   alias TalesForge.Game.Rules.Actions
@@ -408,7 +408,7 @@ defmodule TalesForge.Game.Rolls do
   end
 
   # The board after the roll, with the turn's cast and the fight booked on it,
-  # and the turn with the ledger facts the board booked.
+  # and the turn with the chronicle facts the board booked.
   defp board(turn, {character, ruled, board_action, rolled}, fight) do
     board =
       %Resolution{
@@ -576,9 +576,9 @@ defmodule TalesForge.Game.Rolls do
   defp pay(world, turn, 0), do: {world, turn}
 
   defp pay(world, turn, paid) do
-    player = Ledger.Cast.player(turn.session.id)
+    player = Chronicle.Cast.player(turn.session.id)
     {_paid, turn} = State.book(turn, {:spend, player, paid, nil, "a price"})
-    {Ledger.Cast.put_goods(world, State.rows(turn), player), turn}
+    {Chronicle.Cast.put_goods(world, State.rows(turn), player), turn}
   end
 
   defp prices(turn, [], board), do: {[], board, turn}

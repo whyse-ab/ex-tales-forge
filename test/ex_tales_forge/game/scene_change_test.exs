@@ -223,7 +223,7 @@ defmodule TalesForge.Game.SceneChangeTest do
       end)
 
       # The move is the typed command `/go` (#947).
-      me = TalesForge.Game.Ledger.Cast.player(session.id)
+      me = TalesForge.Game.Chronicle.Cast.player(session.id)
 
       assert %{outcome: {:ok, _}} =
                TalesForge.Game.slash_command(session.id, me, "/go market square")

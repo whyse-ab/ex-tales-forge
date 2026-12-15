@@ -6,7 +6,7 @@ defmodule TalesForgeWeb.PlayLive.Slash do
   engine allows now (`TalesForge.Game.slash_commands/2`) as chips: first the
   verbs, then the targets of the chosen verb. The chips narrow as the player
   types. A tap on a chip, or Tab or Enter on the active chip, fills the
-  input. A submitted slash command goes to the fact ledger and gets the
+  input. A submitted slash command goes to the chronicle and gets the
   same narration as words that Jev reads as a command
   (`TalesForge.Game.slash_command/3`, #920). Other text goes the usual way.
   """
@@ -39,7 +39,7 @@ defmodule TalesForgeWeb.PlayLive.Slash do
   @spec ask?(String.t()) :: boolean()
   def ask?(text), do: text |> String.trim() |> String.downcase() |> String.starts_with?("/ask ")
 
-  @doc "Runs a submitted slash command on the ledger and shows its narration in the story."
+  @doc "Runs a submitted slash command on the chronicle and shows its narration in the story."
   @spec submit(Phoenix.LiveView.Socket.t(), String.t()) :: Phoenix.LiveView.Socket.t()
   def submit(%{assigns: %{slash: slash}} = socket, text) do
     text = String.trim(text)

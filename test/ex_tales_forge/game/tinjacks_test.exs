@@ -336,7 +336,7 @@ defmodule TalesForge.Game.TinjacksTest do
       {:ok, session} = Sessions.create_session(%{adventure_id: "tin_valley"})
 
       # The player walks to the smithy with `/go` (#947).
-      me = TalesForge.Game.Ledger.Cast.player(session.id)
+      me = TalesForge.Game.Chronicle.Cast.player(session.id)
       assert %{outcome: {:ok, _}} = TalesForge.Game.slash_command(session.id, me, "/go smithy")
       assert Sessions.get_session!(session.id).world_state["location_id"] == "smithy"
 
@@ -367,7 +367,7 @@ defmodule TalesForge.Game.TinjacksTest do
       {:ok, session} = Sessions.create_session(%{adventure_id: "tin_valley"})
 
       # The player walks to the smithy with `/go` (#947).
-      me = TalesForge.Game.Ledger.Cast.player(session.id)
+      me = TalesForge.Game.Chronicle.Cast.player(session.id)
       assert %{outcome: {:ok, _}} = TalesForge.Game.slash_command(session.id, me, "/go smithy")
       assert Sessions.get_session!(session.id).world_state["location_id"] == "smithy"
 
@@ -408,7 +408,7 @@ defmodule TalesForge.Game.TinjacksTest do
       {:ok, session} = Sessions.create_session(%{adventure_id: "tin_valley"})
 
       # The player walks to the smithy with `/go` (#947).
-      me = TalesForge.Game.Ledger.Cast.player(session.id)
+      me = TalesForge.Game.Chronicle.Cast.player(session.id)
       assert %{outcome: {:ok, _}} = TalesForge.Game.slash_command(session.id, me, "/go smithy")
       assert Sessions.get_session!(session.id).world_state["location_id"] == "smithy"
 

@@ -7,8 +7,8 @@ defmodule TalesForge.Game.Turn.State do
 
       decide:   PremiseCheck.Step.check, Game.Rolls.apply, Game.Reactions.react,
                 Game.Place.settle, Game.Notice.select
-      describe: Game.Prompt.build, Game.Gm.narrate, Ledger.NpcOffer.follow,
-                Ledger.NpcLead.follow, Game.Outcome.persist
+      describe: Game.Prompt.build, Game.Gm.narrate, Chronicle.NpcOffer.follow,
+                Chronicle.NpcLead.follow, Game.Outcome.persist
 
   and then `result/1`.
 
@@ -32,9 +32,9 @@ defmodule TalesForge.Game.Turn.State do
   through the turn (`board.cast`: a wound, a new minor foe, a gut reaction)
   to the store.
 
-  `ledger` is the session's ledger rows, loaded one time when the turn
-  starts. `facts` are the ledger rows this turn books (`book/2`). The steps
-  book facts on the conn and write no ledger row; the persist step writes
+  `chronicle` is the session's chronicle rows, loaded one time when the turn
+  starts. `facts` are the chronicle rows this turn books (`book/2`). The steps
+  book facts on the conn and write no chronicle row; the persist step writes
   `facts` once, with the turn row (#930).
   """
 
@@ -42,9 +42,9 @@ defmodule TalesForge.Game.Turn.State do
   alias TalesForge.Characters.Cast
   alias TalesForge.Game.Actions.PlayerAction
   alias TalesForge.Game.Checks.HistoryStrip
+  alias TalesForge.Game.Chronicle
   alias TalesForge.Game.Effects
   alias TalesForge.Game.Intention
-  alias TalesForge.Game.Ledger
   alias TalesForge.Game.Schemas.GameSession
   alias TalesForge.Game.Turn.State.Facts
   alias TalesForge.Ops.Config
@@ -72,9 +72,9 @@ defmodule TalesForge.Game.Turn.State do
     adapters: %Effects{},
     premise: %{findings: []},
     npcs: %{reactions: []},
-    ledger: [],
+    chronicle: [],
     facts: [],
-    ledger_seq: nil
+    chronicle_seq: nil
   ]
 
   @typedoc "Why a conn halted: the engine refused the action, or a step failed."
@@ -103,9 +103,9 @@ defmodule TalesForge.Game.Turn.State do
           adapters: Effects.t(),
           premise: %{findings: [map()]},
           npcs: %{reactions: [map()]},
-          ledger: [Ledger.row()],
-          facts: [Ledger.row()],
-          ledger_seq: integer() | nil
+          chronicle: [Chronicle.row()],
+          facts: [Chronicle.row()],
+          chronicle_seq: integer() | nil
         }
 
   @doc """
@@ -137,10 +137,10 @@ defmodule TalesForge.Game.Turn.State do
     |> Facts.load()
   end
 
-  @doc "The ledger as the turn sees it now (`TalesForge.Game.Turn.State.Facts.rows/1`)."
+  @doc "The chronicle as the turn sees it now (`TalesForge.Game.Turn.State.Facts.rows/1`)."
   defdelegate rows(turn), to: Facts
 
-  @doc "Books one ledger request on the conn (`TalesForge.Game.Turn.State.Facts.book/2`)."
+  @doc "Books one chronicle request on the conn (`TalesForge.Game.Turn.State.Facts.book/2`)."
   defdelegate book(turn, request), to: Facts
 
   # What the options give, else the defaults: the session's cast, the role

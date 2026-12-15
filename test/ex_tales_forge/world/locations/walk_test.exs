@@ -71,7 +71,7 @@ defmodule TalesForge.World.Locations.WalkTest do
 
     test "an unknown target moves nothing and is refused", %{id: id, pc: pc} do
       LocationTurns.play(id, {"look around", :observe, nil})
-      me = TalesForge.Game.Ledger.Cast.player(id)
+      me = TalesForge.Game.Chronicle.Cast.player(id)
       said = TalesForge.Game.slash_command(id, me, "/go dragon")
       assert {:refused, reason} = said.outcome
       assert reason =~ "there's no dragon you know of"

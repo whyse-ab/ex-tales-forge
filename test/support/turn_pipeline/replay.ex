@@ -146,15 +146,15 @@ defmodule TalesForge.TurnPipeline.Replay do
   defp put_skills(character, nil), do: character
   defp put_skills(character, skills), do: Map.put(character, "skills", skills)
 
-  # The stock is on the fact ledger (#920), with the player's goods.
+  # The stock is on the chronicle (#920), with the player's goods.
   defp put_stock(_session_id, stock) when map_size(stock) == 0, do: :ok
 
   defp put_stock(session_id, stock) do
     ids = slug_ids(session_id, Map.keys(stock))
-    player = TalesForge.Game.Ledger.Cast.player(session_id)
+    player = TalesForge.Game.Chronicle.Cast.player(session_id)
     sheet = Sessions.get_session!(session_id).world_state["character"] || %{}
 
-    TalesForge.DataCase.reset_ledger!(
+    TalesForge.DataCase.reset_chronicle!(
       session_id,
       Map.new(ids, fn {slug, id} -> {id, %{"inventory" => stock[slug]}} end)
       |> Map.put(player, Map.take(sheet, ~w(inventory coins)))

@@ -15,7 +15,7 @@ defmodule TalesForge.Game.Apply do
     * `item_buy/3` — a purchase whose target is an item ("ale_mug") gets
       that item, and the seller is the person here who has it in stock.
 
-  A character changes place only with `/go` on the fact ledger (#947).
+  A character changes place only with `/go` on the chronicle (#947).
 
   The rules that tell a person's words from a place's take the scene as
   `{world, cast}`: the world state and the session's GM characters
@@ -89,7 +89,7 @@ defmodule TalesForge.Game.Apply do
   end
 
   # Only a room has a price with no seller's stock (`@service_names`); an
-  # ale or a meal is bought with /buy on the fact ledger (#920).
+  # ale or a meal is bought with /buy on the chronicle (#920).
   defp service_price(text) do
     {words, _name, price} = hd(@service_names)
     if Regex.match?(words, text), do: price, else: 0

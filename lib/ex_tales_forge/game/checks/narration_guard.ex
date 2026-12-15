@@ -342,7 +342,7 @@ defmodule TalesForge.Game.Checks.NarrationGuard.Step do
 
   alias TalesForge.Characters
   alias TalesForge.Game.Checks.NarrationGuard
-  alias TalesForge.Game.Ledger
+  alias TalesForge.Game.Chronicle
   alias TalesForge.Game.Turn.State
   alias TalesForge.World.Coins
 
@@ -420,7 +420,7 @@ defmodule TalesForge.Game.Checks.NarrationGuard.Step do
   defp facts(%State{} = turn) do
     board = turn.outcome.board
     clarify = if is_map(turn.intent.clarify), do: turn.intent.clarify, else: %{}
-    stock = Ledger.Cast.stock(turn.session.id, List.wrap(board.world["present_npcs"]))
+    stock = Chronicle.Cast.stock(turn.session.id, List.wrap(board.world["present_npcs"]))
     speaker = if Map.has_key?(stock, clarify["npc_id"]), do: clarify["npc_id"]
 
     %{
@@ -434,7 +434,7 @@ defmodule TalesForge.Game.Checks.NarrationGuard.Step do
   end
 
   # The trader who speaks: the clarify trader, else the first present NPC
-  # with stock on the fact ledger (#920), else nil (then the narrator speaks).
+  # with stock on the chronicle (#920), else nil (then the narrator speaks).
   defp wares(stock, nil), do: Enum.concat(Map.values(stock))
   defp wares(stock, speaker), do: stock[speaker]
 

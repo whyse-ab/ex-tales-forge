@@ -1,5 +1,5 @@
 defmodule TalesForge.Game.Rules.CataloguePricesCharacterizationTest do
-  # Pins Prices by_amount before refactor round 2 PR 11. Give is a ledger command (#920).
+  # Pins Prices by_amount before refactor round 2 PR 11. Give is a chronicle command (#920).
   use ExUnit.Case, async: true
 
   alias TalesForge.World.Prices

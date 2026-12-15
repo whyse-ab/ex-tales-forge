@@ -1,12 +1,12 @@
 defmodule TalesForge.Characters.Roster.Hooks do
   @moduledoc """
-  The hooks of an NPC in the GM prompt (#899). The ledger view
-  (`TalesForge.Game.Ledger.Hooks.View`) gives, by slug, the hook texts the
+  The hooks of an NPC in the GM prompt (#899). The chronicle view
+  (`TalesForge.Game.Chronicle.Hooks.View`) gives, by slug, the hook texts the
   NPC can tell the player character now and its allowed moves. Without a
   view (the notice profiles), the prompt shows the text of each pack hook.
   """
 
-  @doc "The NPC `context` with its hooks and allowed moves from the ledger `hooks` view."
+  @doc "The NPC `context` with its hooks and allowed moves from the chronicle `hooks` view."
   @spec put(map(), list() | nil, map() | nil) :: map()
   def put(context, definition_hooks, hooks) do
     context

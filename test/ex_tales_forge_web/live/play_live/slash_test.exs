@@ -1,12 +1,12 @@
 defmodule TalesForgeWeb.PlayLive.SlashTest do
-  # Slash command autocomplete in the play input (#916), on the live fact ledger (#920).
+  # Slash command autocomplete in the play input (#916), on the live chronicle (#920).
   use TalesForgeWeb.ConnCase, async: false
 
   import Phoenix.LiveViewTest
 
   alias TalesForge.Characters
   alias TalesForge.Game.Instance
-  alias TalesForge.Game.Ledger
+  alias TalesForge.Game.Chronicle
   alias TalesForge.Game.Sessions
 
   setup %{conn: conn} do
@@ -16,8 +16,8 @@ defmodule TalesForgeWeb.PlayLive.SlashTest do
     {me, _marked, _list} = Characters.bookmarks(session.id)
     assert is_binary(me)
 
-    TalesForge.DataCase.clear_ledger!(session.id)
-    Instance.ledger(session.id, {:seed, world(me)})
+    TalesForge.DataCase.clear_chronicle!(session.id)
+    Instance.chronicle(session.id, {:seed, world(me)})
     on_exit(fn -> stop(session.id) end)
 
     {:ok, view, _html} = live(log_in_admin(conn), ~p"/play/#{session.id}")
@@ -93,7 +93,7 @@ defmodule TalesForgeWeb.PlayLive.SlashTest do
   test "the axe is a target only while it lies here", %{view: view, id: id, me: me} do
     view |> form("#action-form", %{message: "/pick up axe"}) |> render_submit()
 
-    assert Ledger.inventory(Instance.ledger(id, :ledger), me) == [
+    assert Chronicle.inventory(Instance.chronicle(id, :chronicle), me) == [
              %{id: "axe", name: "axe", quantity: 1}
            ]
 
@@ -149,10 +149,10 @@ defmodule TalesForgeWeb.PlayLive.SlashTest do
     assert has_element?(view, "[id$='-gm']", "The stub narrates.")
     assert_push_event(view, "slash_fill", %{text: ""})
 
-    rows = Instance.ledger(id, :ledger)
-    assert Ledger.purse(rows, me) == 5
-    assert Ledger.purse(rows, "brenna") == 25
-    assert Ledger.tick(rows) == 1
+    rows = Instance.chronicle(id, :chronicle)
+    assert Chronicle.purse(rows, me) == 5
+    assert Chronicle.purse(rows, "brenna") == 25
+    assert Chronicle.tick(rows) == 1
   end
 
   test "input without a leading / shows no chips and plays a normal turn", %{view: view} do
@@ -166,15 +166,15 @@ defmodule TalesForgeWeb.PlayLive.SlashTest do
 
   test "a verb with a missing argument shows a question in character and starts no turn",
        %{view: view, id: id} do
-    Application.put_env(:ex_tales_forge, :ledger_talk_lines, ["Sell what, friend?"])
-    on_exit(fn -> Application.delete_env(:ex_tales_forge, :ledger_talk_lines) end)
+    Application.put_env(:ex_tales_forge, :chronicle_talk_lines, ["Sell what, friend?"])
+    on_exit(fn -> Application.delete_env(:ex_tales_forge, :chronicle_talk_lines) end)
 
     view |> form("#action-form", %{message: "/sell"}) |> render_submit()
 
     assert has_element?(view, "[id$='-player']", "/sell")
     assert has_element?(view, "[id$='-gm']", "Sell what, friend?")
     refute has_element?(view, "[id$='-engine']")
-    assert Ledger.tick(Instance.ledger(id, :ledger)) == 0
+    assert Chronicle.tick(Instance.chronicle(id, :chronicle)) == 0
     assert TalesForge.Repo.aggregate(TalesForge.Game.Schemas.Turn, :count) == 0
   end
 

@@ -144,9 +144,9 @@ defmodule TalesForge.Game.NarrationGuardTurnTest do
 
     session = session |> GameSession.changeset(%{world_state: world}) |> save_session!()
 
-    # Brenna's stock is on the fact ledger (#920).
+    # Brenna's stock is on the chronicle (#920).
     brenna = Store.get_by_slug(session.id, "innkeep")
-    reset_ledger!(session.id, %{brenna.id => %{"inventory" => fixture["brenna_stock"]}})
+    reset_chronicle!(session.id, %{brenna.id => %{"inventory" => fixture["brenna_stock"]}})
     session
   end
 end

@@ -1,6 +1,6 @@
 defmodule TalesForgeWeb.PlayLive.Said do
   @moduledoc """
-  What the fact ledger resolved for one line of the player (#920), shown in
+  What the chronicle resolved for one line of the player (#920), shown in
   the story of the play page: a slash command, or words that Jev reads as a
   command (`TalesForge.Game.Sessions.submit_message/3`).
   """
@@ -12,15 +12,15 @@ defmodule TalesForgeWeb.PlayLive.Said do
   alias TalesForgeWeb.PlayLive.Moved
 
   @doc """
-  Shows the player's `text` and what the ledger resolved for it (`said`) in
+  Shows the player's `text` and what the chronicle resolved for it (`said`) in
   the story: the engine's reply first, then the narration when there is one
-  (decision 0025, facts first). The sheet takes its goods from the ledger.
+  (decision 0025, facts first). The sheet takes its goods from the chronicle.
   A clarify outcome (#937) shows the player's words and the question in
   character, with no engine line.
   """
   @spec show(Phoenix.LiveView.Socket.t(), String.t(), map()) :: Phoenix.LiveView.Socket.t()
   def show(socket, text, %{outcome: outcome} = said) do
-    id = "ledger-#{System.unique_integer([:positive])}"
+    id = "chronicle-#{System.unique_integer([:positive])}"
 
     socket
     |> stream_insert(:entries, %{id: id <> "-player", role: "player", text: text})

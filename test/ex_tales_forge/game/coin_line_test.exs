@@ -24,7 +24,7 @@ defmodule TalesForge.Game.CoinLineTest do
       gm: fn _gm -> {:ok, %GMReply{narrative: "Brenna sets down the stew."}} end
     }
 
-    # A spend in a turn is booked on the fact ledger (#920).
+    # A spend in a turn is booked on the chronicle (#920).
     action = %{
       "overall_intent" => "pay Brenna for the stew",
       "action" => %{

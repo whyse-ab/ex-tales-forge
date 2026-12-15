@@ -2,7 +2,7 @@ defmodule TalesForge.Game.Resolution.Goods do
   @moduledoc """
   Goods and coin on the board step (`TalesForge.Game.Resolution`, #920):
   a spend, a wage, a training fee, and the refusal of a goods action that
-  has no ledger command. Each ledger request is booked on the turn
+  has no chronicle command. Each chronicle request is booked on the turn
   (`TalesForge.Game.Turn.State.book/2`), and the turn writes its facts once,
   at the end (#930).
   """
@@ -10,14 +10,14 @@ defmodule TalesForge.Game.Resolution.Goods do
   require Logger
 
   alias TalesForge.Characters
-  alias TalesForge.Game.Ledger
+  alias TalesForge.Game.Chronicle
   alias TalesForge.Game.Rules.Catalogue
   alias TalesForge.Game.Turn.State
 
   @no_command "goods move only by a command: /buy, /sell, /give, /drop, /pick up or /offer"
 
-  # A spend is a ledger spend to the person paid. Another goods action has
-  # no ledger command here, so the engine refuses it (#920).
+  # A spend is a chronicle spend to the person paid. Another goods action has
+  # no chronicle command here, so the engine refuses it (#920).
   @doc false
   @spec goods(map(), map()) :: {map(), term(), map()}
   def goods(world, %{handler: %{handler: h}, player_action: pa} = board)
@@ -26,10 +26,10 @@ defmodule TalesForge.Game.Resolution.Goods do
 
     case action.action_type do
       :spend ->
-        ledger(world, board, spend(world, board, action))
+        chronicle(world, board, spend(world, board, action))
 
       _goods ->
-        ledger(world, board, {:refuse, :actor, pa.overall_intent || "", @no_command})
+        chronicle(world, board, {:refuse, :actor, pa.overall_intent || "", @no_command})
     end
   end
 
@@ -51,18 +51,18 @@ defmodule TalesForge.Game.Resolution.Goods do
     end
   end
 
-  # Books one ledger request of the acting character (`:actor` in `request`
-  # becomes its ledger id) on the turn, and gives the world with its goods
-  # from the ledger rows the turn sees, the result (the engine's reply, or
+  # Books one chronicle request of the acting character (`:actor` in `request`
+  # becomes its chronicle id) on the turn, and gives the world with its goods
+  # from the chronicle rows the turn sees, the result (the engine's reply, or
   # its refusal) and the board with the turn.
-  defp ledger(world, %{session: session, turn: turn} = board, request) do
-    player = Ledger.Cast.player(session.id)
+  defp chronicle(world, %{session: session, turn: turn} = board, request) do
+    player = Chronicle.Cast.player(session.id)
     {reply, turn} = State.book(turn, put_elem(request, 1, player))
     board = %{board | turn: turn}
 
     case reply do
       {:ok, reply} ->
-        {Ledger.Cast.put_goods(world, State.rows(turn), player), {:ok, %{applied: [reply]}},
+        {Chronicle.Cast.put_goods(world, State.rows(turn), player), {:ok, %{applied: [reply]}},
          board}
 
       {:refused, reason} ->
@@ -70,7 +70,7 @@ defmodule TalesForge.Game.Resolution.Goods do
     end
   end
 
-  # The ledger id of the person `slug`: the row id of the character.
+  # The chronicle id of the person `slug`: the row id of the character.
   defp person(session_id, slug) do
     case Characters.get(session_id, slug) do
       %{row: %{id: id}} -> id
@@ -79,14 +79,14 @@ defmodule TalesForge.Game.Resolution.Goods do
   end
 
   # The training fee goes from the character to the trainer on the fact
-  # ledger (#920).
+  # chronicle (#920).
   @doc false
   @spec pay_fees(map(), [map()], map()) :: {map(), map()}
   def pay_fees(world, improvements, %{session: session} = board) do
     Enum.reduce(improvements, {world, board}, fn
       %{"fee_copper" => fee, "trainer_npc_id" => trainer}, {world, board} ->
         request = {:spend, :actor, fee, person(session.id, trainer), "training"}
-        {world, _result, board} = ledger(world, board, request)
+        {world, _result, board} = chronicle(world, board, request)
         {world, board}
 
       _attempt, acc ->
@@ -95,7 +95,7 @@ defmodule TalesForge.Game.Resolution.Goods do
   end
 
   # Catalogue v2 (JEV_CATALOGUE_V2): work and equip
-  # (TalesForge.Game.Rules.Catalogue). A wage is a ledger earning. Other
+  # (TalesForge.Game.Rules.Catalogue). A wage is a chronicle earning. Other
   # handlers pass through.
   @doc false
   @spec catalogue({map(), term()}, map()) :: {map(), term(), map()}
@@ -112,7 +112,7 @@ defmodule TalesForge.Game.Resolution.Goods do
         {world, error, board}
 
       {:ok, %{applied: [%{"kind" => "wage", "copper" => pay}]}} ->
-        ledger(world, board, {:earn, :actor, pay, "work"})
+        chronicle(world, board, {:earn, :actor, pay, "work"})
 
       result ->
         {world, result || traded, board}

@@ -96,7 +96,7 @@ defmodule TalesForge.Characters.StoreSyncTest do
   end
 
   describe "write_multi/2" do
-    # Coins are on the fact ledger (#920); the wounds are a row column.
+    # Coins are on the chronicle (#920); the wounds are a row column.
     defp wounded_session(session, wounds) do
       %{session | world_state: put_in(session.world_state, ["character", "wounds"], wounds)}
     end
