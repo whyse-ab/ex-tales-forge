@@ -163,7 +163,7 @@ defmodule TalesForgeWeb.HomeLiveTest do
       set_world(session, "Merrin", "Orc nest")
 
       {:ok, _view, html} = conn |> log_in_admin() |> live(~p"/")
-      refute html =~ ~r/orc/i
+      refute visible_text(html) =~ ~r/\borcs?\b/i
     end
 
     test "the header shows the player and Sign out", %{conn: conn} do
@@ -172,6 +172,17 @@ defmodule TalesForgeWeb.HomeLiveTest do
       assert has_element?(view, "header", "tf-tester")
       assert has_element?(view, ~s(header a[href="/admin/logout"]), "Sign out")
     end
+
+    # Text nodes only: the markup holds a random CSRF token.
+    defp visible_text(html) do
+      html |> LazyHTML.from_fragment() |> LazyHTML.to_tree() |> text_nodes() |> Enum.join(" ")
+    end
+
+    defp text_nodes(nodes) when is_list(nodes), do: Enum.flat_map(nodes, &text_nodes/1)
+    defp text_nodes(text) when is_binary(text), do: [text]
+    defp text_nodes({tag, _attrs, _children}) when tag in ["script", "style"], do: []
+    defp text_nodes({_tag, _attrs, children}), do: text_nodes(children)
+    defp text_nodes(_comment), do: []
 
     defp set_world(session, name, location) do
       character =
