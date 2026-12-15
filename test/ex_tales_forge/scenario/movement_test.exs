@@ -9,8 +9,30 @@ defmodule TalesForge.Scenario.MovementTest do
   # A place with no exit and no way to it from the valley.
   @vault %{"fact" => "place", "id" => "sunken_vault", "name" => "Sunken vault", "exits" => []}
 
+  # One item on the ground of each place, so /look shows where the actor is.
+  @ground [
+    %{"fact" => "thing", "id" => "scenario_bell", "name" => "scenario bell", "kind" => "item"},
+    %{"fact" => "thing", "id" => "scenario_mug", "name" => "scenario mug", "kind" => "item"},
+    %{
+      "fact" => "at",
+      "thing" => "scenario_bell",
+      "place" => "ground",
+      "in" => "market_square",
+      "quantity" => 1
+    },
+    %{
+      "fact" => "at",
+      "thing" => "scenario_mug",
+      "place" => "ground",
+      "in" => "valley_inn",
+      "quantity" => 1
+    }
+  ]
+
   test "/go market square from the Valley Inn books a move and an at fact" do
-    s = new(:tin_valley)
+    s = new(:tin_valley) |> seed(@ground) |> play(["/look"])
+    assert_reply(s, "scenario mug")
+    refute last_reply(s) =~ "scenario bell"
     me = s.actor
 
     s = play(s, ["/go market square"])
@@ -29,9 +51,12 @@ defmodule TalesForge.Scenario.MovementTest do
     assert place(s, :actor) == "market_square"
 
     s = play(s, ["/look"])
-    assert_reply(s, "you see")
+    assert_reply(s, "scenario bell")
+    refute last_reply(s) =~ "scenario mug"
     assert_no_booking(s)
   end
+
+  defp last_reply(s), do: s |> Scenario.last() |> Map.fetch!(:outcome) |> elem(1)
 
   test "an unknown place, a place with no route and /go alone move nothing" do
     s = new(:tin_valley) |> play(["/look"])
