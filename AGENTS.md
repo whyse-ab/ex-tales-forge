@@ -13,7 +13,7 @@ North star: ETC, Easy To Change (`docs/principles.md`). These rules are for anyo
 
 Tales Forge is in hobby mode; Bobby works here only when Fredrik asks or an on-call alert fires.
 
-Quality: run `mix ci` before every push. Do not push until it is green. It runs the checks of the CI Test and Dialyzer jobs. UI copy and reports say "confidence", never "unsure" (`CONTRIBUTING.md`).
+Quality: run `mix ci` once, right before opening the PR, not on each push. Do not open the PR until it is green. It runs the checks of the CI Test and Dialyzer jobs. While working, run only the affected tests with `/workspace/bobby/bin/test.sh --changed` (the test files touched on the branch, plus the tests that mirror touched `lib/` files) or `mix test <files>`, even when many tests fail. Rerun the full suite only after a code change that is meant to fix full-suite failures. CI stays the safety net for every push. UI copy and reports say "confidence", never "unsure" (`CONTRIBUTING.md`).
 
 ## Read next
 
