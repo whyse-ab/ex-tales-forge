@@ -205,7 +205,7 @@ defmodule TalesForge.Characters.InitiativeTest do
     marta = People.get(session.id, "marta_kellen")
     score = npc_score(session.id, "marta_kellen")
     assert score == 0.05
-    assert FirstMeeting.status({marta, score}, [], nil) == :has_met
+    assert FirstMeeting.status({marta, score}, nil) == :has_met
   end
 
   # Before this fix the turn compared the saved session with itself, so no

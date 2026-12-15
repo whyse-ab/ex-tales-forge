@@ -123,12 +123,6 @@ defmodule TalesForge.Ops.Config do
   @spec gm_reveal_min_ms_per_char() :: integer()
   def gm_reveal_min_ms_per_char, do: env_int("GM_REVEAL_MIN_MS_PER_CHAR", 8)
 
-  @doc "NPC reaction prototype (Jev, before the GM call): NPC_REACTIONS=on. Default off."
-  def npc_reactions?, do: on?("NPC_REACTIONS")
-
-  @doc "Per-NPC Jev reaction timeout (ms); on timeout the turn goes on without that reaction."
-  def npc_reactions_timeout_ms, do: env_int("NPC_REACTIONS_TIMEOUT_MS", 600)
-
   @doc """
   The outcome record of each turn goes to the per-turn GM prompt
   (`TalesForge.Game.OutcomeRecord`): TURN_OUTCOME_IN_PROMPT=on. Default off.
@@ -184,16 +178,6 @@ defmodule TalesForge.Ops.Config do
       min_uneven_part: Keyword.get(settings, :min_uneven_part, 25)
     }
   end
-
-  @doc """
-  Turn pipeline step 4: NPC dialogue memory and the repetition guard
-  (`TalesForge.Characters.Memory.Dialogue`). The premise check runs before the NPC
-  reactions, and the NPCs get its findings: NPC_DIALOGUE_MEMORY=on.
-  Default off.
-  """
-  @spec npc_dialogue_memory?() :: boolean()
-  def npc_dialogue_memory?,
-    do: on?("NPC_DIALOGUE_MEMORY")
 
   @doc """
   NPCs know a first meeting (board card 84e11f16): each present NPC in the GM

@@ -7,14 +7,11 @@ defmodule TalesForge.Game.Rules.CombatTurnTest do
   alias TalesForge.Game.Rolls
   alias TalesForge.Game.Notice
   alias TalesForge.Game.Prompt
-  alias TalesForge.Game.Reactions
   alias TalesForge.Game.Sessions
   alias TalesForge.Game.Turn.State
 
   @flags %{
     turn_outcome_in_prompt: true,
-    npc_dialogue_memory: false,
-    npc_reactions: false,
     skill_detail_level: false
   }
 
@@ -48,7 +45,7 @@ defmodule TalesForge.Game.Rules.CombatTurnTest do
     assert t.outcome.mechanical.roll == nil
     assert %{"target_unclear" => _names} = t.outcome.combat
 
-    prompt = t |> Reactions.react() |> Notice.select() |> Prompt.build()
+    prompt = t |> Notice.select() |> Prompt.build()
     text = prompt.prompt.messages |> Enum.map_join("\n", & &1.content)
     assert text =~ "Ask the player whom the character attacks"
   end
@@ -70,7 +67,7 @@ defmodule TalesForge.Game.Rules.CombatTurnTest do
     assert t.outcome.board.outcome["combat"]["defender_id"] == "foe_miner"
     assert world["character"]["wounds"] in [0, nil]
 
-    prompt = t |> Reactions.react() |> Notice.select() |> Prompt.build()
+    prompt = t |> Notice.select() |> Prompt.build()
     text = prompt.prompt.messages |> Enum.map_join("\n", & &1.content)
     assert text =~ "## Combat exchange (rolled by the server)"
     assert text =~ "The target is a miner."

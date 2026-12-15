@@ -19,7 +19,6 @@ defmodule TalesForge.Game.CoinLineTest do
     {:ok, session} = Sessions.create_session(%{name: "Coins", adventure_id: "tin_valley"})
 
     adapters = %Effects{
-      npc: fn _moment -> [] end,
       stream: fn _id, _chunk -> :ok end,
       gm: fn _gm -> {:ok, %GMReply{narrative: "Brenna sets down the stew."}} end
     }

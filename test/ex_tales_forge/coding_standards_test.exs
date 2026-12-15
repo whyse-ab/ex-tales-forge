@@ -19,7 +19,6 @@ defmodule TalesForge.CodingStandardsTest do
     TalesForge.Game.Intent,
     TalesForge.Game.Rules.Movement,
     TalesForge.AI.Prompt.Files,
-    TalesForge.Characters.Reactions,
     TalesForge.Game.Checks.Gestures,
     TalesForge.Game.Checks.Gestures.Forms,
     TalesForge.Game.Rules.Mechanics,

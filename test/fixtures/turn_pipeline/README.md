@@ -29,7 +29,6 @@ fixtures to `active`. `fixture_test.exs` checks that the status agrees with
 | `outcome_record` | 1. Outcome record (PR #199) | `TURN_OUTCOME_IN_PROMPT` |
 | `premise_first` | 2. Premise first | none (always on since 3 Dec 2026) |
 | `state_from_mechanics` | 3. State from mechanics and the prose post-check | (none named) |
-| `npc_memory` | 4. NPC memory and repetition guard | `NPC_DIALOGUE_MEMORY` |
 | `clarification_v2` | 6. Clarification v2 | (none named) |
 | `ordered_actions` | Gameplay: stage 3 books all the actions of a turn, in order | none |
 | `lodging_price` | Gameplay: a room at an inn has a price | none |
@@ -110,7 +109,7 @@ forbidden words for h-fa06.
 | `outcome.location_id` | The location after the turn. `null` or `"any"` skips the check. `"-lodging_price"`: the coins go down by the lodging price that the world carries, and that price is above 0. |
 | `outcome.skill_changes` | The exact skill changes. `{}` means no skill changes. |
 | `post_check.mismatches` | The number of prose/record mismatches. |
-| `npc.<id>` | `no_repeat_of_memory`, `input_has_premise_findings`, `no_free_items`, `lines_must_not_contain`. |
+| `npc.<id>` | `no_free_items`: the turn gains no item. `lines_must_not_contain`: the GM text has none of the words. |
 | `gm_prompt` | `has_rejections`: the GM prompt holds these rejected actions. `rejection_phrasing`: the prompt uses the fixed template. |
 | other keys | `coins_after`, `inventory_after`, `inventory_lacks`, `equipped`, `transfers`, `rest`, `stage_order`, `llm_calls`, `gm_prompt_note`, `intent_actions_max`, `mismatch_kinds`, `fixture_fails`. Each one is a direct check on the state or the record. |
 

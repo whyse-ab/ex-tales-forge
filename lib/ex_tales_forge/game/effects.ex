@@ -3,8 +3,6 @@ defmodule TalesForge.Game.Effects do
   The IO of a turn (`TalesForge.Game.Turn.State`). The stages call these functions
   and do no other IO, so a test gives plain functions instead of mocks.
 
-    * `npc` — the NPC reactions (`TalesForge.Characters.Reactions.react/1`; the
-      Jev call with its timeout, `NPC_REACTIONS_TIMEOUT_MS`, default 600 ms);
     * `gm` — the GM call (`TalesForge.AI.LLM.complete_turn/1`);
     * `stream` — gets each GM text chunk (`{:turn_stream, chunk}` on the
       session topic);
@@ -18,8 +16,7 @@ defmodule TalesForge.Game.Effects do
       a minor foe (`TalesForge.Characters.rules/1`).
   """
 
-  defstruct npc: &TalesForge.Characters.Reactions.react/1,
-            gm: &TalesForge.AI.LLM.complete_turn/1,
+  defstruct gm: &TalesForge.AI.LLM.complete_turn/1,
             stream: &__MODULE__.broadcast/2,
             profiles: &TalesForge.Characters.notice_profiles/2,
             store: &TalesForge.Game.Records.Persist.persist/1,
@@ -27,7 +24,6 @@ defmodule TalesForge.Game.Effects do
             character_rules: &TalesForge.Characters.rules/1
 
   @type t :: %__MODULE__{
-          npc: (TalesForge.Characters.Reactions.Moment.t() -> [map()]),
           gm: function(),
           stream: (String.t(), String.t() -> term()),
           profiles: (String.t(), [String.t()] -> [map()]),

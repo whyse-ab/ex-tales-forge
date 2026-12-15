@@ -17,7 +17,6 @@ lib/ex_tales_forge/ai/jev/intent/read.ex -> TalesForge.Game.Rules.Movement
 lib/ex_tales_forge/ai/jev/intent/read.ex -> TalesForge.Game.Rules.Rest
 lib/ex_tales_forge/ai/jev/intent/read.ex -> TalesForge.World.Clock
 lib/ex_tales_forge/ai/prompt/assemble.ex -> TalesForge.Game.Context
-lib/ex_tales_forge/ai/prompt/sections.ex -> TalesForge.Characters.Memory.Dialogue
 lib/ex_tales_forge/ai/prompt/sections.ex -> TalesForge.Game.Checks.StateFacts
 lib/ex_tales_forge/ai/prompt/sections.ex -> TalesForge.Game.Context
 lib/ex_tales_forge/ai/prompt/sections.ex -> TalesForge.Game.OutcomeRecord
@@ -41,8 +40,6 @@ lib/ex_tales_forge/characters/creation/options.ex -> TalesForge.Game.Rules.Mecha
 lib/ex_tales_forge/characters/creation/sheet.ex -> TalesForge.Game.Rules.Mechanics
 lib/ex_tales_forge/characters/creation/skills.ex -> TalesForge.Game.Rules.Mechanics
 lib/ex_tales_forge/characters/memory.ex -> TalesForge.Game.Rules.Progression
-lib/ex_tales_forge/characters/memory/dialogue.ex -> TalesForge.Game.Rules.TurnRules
-lib/ex_tales_forge/characters/reactions.ex -> TalesForge.Game.Intention
 lib/ex_tales_forge/characters/rules_check.ex -> TalesForge.Game.Rules.Mechanics
 lib/ex_tales_forge/characters/npc_intentions.ex -> TalesForge.Game.Rules.Actions
 lib/ex_tales_forge/characters/npc_intentions.ex -> TalesForge.Game.Intention
@@ -134,7 +131,6 @@ lib/ex_tales_forge/characters/creation/read/aliases.ex -> TalesForge.World.Adven
 lib/ex_tales_forge/characters/creation/read/jev.ex -> TalesForge.World.Adventures.Canon
 lib/ex_tales_forge/characters/creation/turn.ex -> TalesForge.World.Adventures.Canon
 lib/ex_tales_forge/characters/memory/compression.ex -> TalesForge.World.Clock
-lib/ex_tales_forge/characters/reactions.ex -> TalesForge.World.Schemas.Scene
 lib/ex_tales_forge/characters/seeding.ex -> TalesForge.World.Clock
 lib/ex_tales_forge/characters/seeding.ex -> TalesForge.World.Features
 lib/ex_tales_forge/characters/seeding.ex -> TalesForge.World.Pack
@@ -183,17 +179,12 @@ lib/mix/tasks/e2e.smoke.ex -> TalesForge.World.Schemas.Scene
 lib/ex_tales_forge/ops/playtest/runner.ex -> TalesForge.Characters.Creation
 lib/ex_tales_forge/game/tales.ex -> TalesForge.Characters.Creation.Parts
 lib/ex_tales_forge/game/tales.ex -> TalesForge.Characters.Drafts.Listing
-lib/ex_tales_forge/game/effects.ex -> TalesForge.Characters.Reactions
 lib/ex_tales_forge/game/checks/premise_check.ex -> TalesForge.Characters.Cast
 lib/ex_tales_forge/game/checks/state_facts.ex -> TalesForge.Characters.Creation.Sex
 lib/ex_tales_forge/game/context.ex -> TalesForge.Characters.Cast
 lib/ex_tales_forge/game/notice.ex -> TalesForge.Characters.Cast
-lib/ex_tales_forge/game/outcome.ex -> TalesForge.Characters.Memory.Dialogue
-lib/ex_tales_forge/game/outcome.ex -> TalesForge.Characters.Reactions
-lib/ex_tales_forge/game/outcome.ex -> TalesForge.Characters.Reactions.Moment
 lib/ex_tales_forge/game/play_panel.ex -> TalesForge.Characters.Cast
 lib/ex_tales_forge/game/rules/combat.ex -> TalesForge.Characters.Cast
-lib/ex_tales_forge/game/turn/state.ex -> TalesForge.Characters.Reactions
 lib/ex_tales_forge/game/records/persist.ex -> TalesForge.Characters.Memory.Compression
 lib/ex_tales_forge/world/adventures.ex -> TalesForge.Characters.Creation
 lib/ex_tales_forge/world/crossroads.ex -> TalesForge.Characters.Psyche
@@ -207,7 +198,6 @@ lib/ex_tales_forge/characters/creation/fill.ex -> TalesForge.AI.LLM
 lib/ex_tales_forge/characters/creation/read/jev.ex -> TalesForge.AI.Calls
 lib/ex_tales_forge/characters/creation/read/jev.ex -> TalesForge.AI.Calls.Draft
 lib/ex_tales_forge/characters/memory/compression.ex -> TalesForge.AI.Calls
-lib/ex_tales_forge/characters/reactions.ex -> TalesForge.AI.Calls
 lib/ex_tales_forge/characters/thought.ex -> TalesForge.AI.LLM
 lib/ex_tales_forge/ops/admin/costs.ex -> TalesForge.AI.Calls
 lib/ex_tales_forge/ops/admin/costs/playtest_runs.ex -> TalesForge.AI.Calls

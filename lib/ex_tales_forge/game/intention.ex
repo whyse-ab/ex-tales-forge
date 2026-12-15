@@ -7,10 +7,9 @@ defmodule TalesForge.Game.Intention do
     * `by: :human` — the player's words, read by `Intent`/`AI.Jev.Intent.Read` into a
       `PlayerAction`. The persona runner (`bot`) comes in this way too.
     * `by: :gm` — the GM's updates (not yet an Intention).
-    * `by: :system` — the rules: an NPC's gut reaction (`CharacterReactions`), a
-      concern that waits (`Characters.Actions.ReactToTime`), how an NPC warms
-      to a speaker (`Characters.Actions.OnPlayerTalked`) and its
-      initiative (`Initiative`).
+    * `by: :system` — the rules: a concern that waits
+      (`Characters.Actions.ReactToTime`), how an NPC warms to a speaker
+      (`Characters.Actions.OnPlayerTalked`) and its initiative (`Initiative`).
 
   The turn applies them (`TalesForge.Game.Intention.Apply`); nothing that
   makes an Intention writes state.
@@ -29,13 +28,11 @@ defmodule TalesForge.Game.Intention do
 
   @typedoc """
   The action: the player's `PlayerAction`, or one of the rule actions
-  `{:feel, mood}`, `{:wait, delta_ticks}`, `:speak_up` and
-  `{:warm, delta}`.
+  `{:wait, delta_ticks}`, `:speak_up` and `{:warm, delta}`.
   """
   @type action ::
           PlayerAction.t()
           | nil
-          | {:feel, map()}
           | {:wait, integer()}
           | :speak_up
           | {:warm, number()}

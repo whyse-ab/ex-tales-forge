@@ -15,7 +15,7 @@ defmodule TalesForge.TurnPipeline.FixtureTest do
   # One key for each migration PR in design-turn-pipeline.md section 8, plus
   # the replay harness itself and the gameplay that some fixtures still need.
   @pending_keys ~w(replay_harness outcome_record premise_first state_from_mechanics
-                   npc_memory clarification_v2 ordered_actions lodging_price
+                   clarification_v2 ordered_actions lodging_price
                    give_transfer equip_action)
   @actions ~w(move observe interact speak combat use_item pickup drop buy sell trade
               spend train wait other freeform rest work equip give none_fits)

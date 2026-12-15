@@ -7,9 +7,8 @@ defmodule TalesForge.Game.Context do
     the character, valid skills).
   - `build_gm_context/2`: the GM/scene context (rules, intent context, world
     state, the session's cast, opening scene, and the gestures of recent
-    turns, `TalesForge.Game.Checks.Gestures`). The turn adds `:npc_reactions`, `:world_facts`
-    and `:price_lines` before `TalesForge.AI.Prompt.Assemble` turns it into
-    messages.
+    turns, `TalesForge.Game.Checks.Gestures`). The turn adds its own data
+    before `TalesForge.AI.Prompt.Assemble` turns it into messages.
 
   The people come from the session's cast (`TalesForge.Characters.Cast`): pass
   the turn's cast, or the functions load it (`TalesForge.Characters.cast/1`).

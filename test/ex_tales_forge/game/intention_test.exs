@@ -3,5 +3,4 @@ defmodule TalesForge.Game.IntentionTest do
 
   doctest TalesForge.Game.Intention
   doctest TalesForge.Game.Intention.Apply
-  doctest TalesForge.Characters.Reactions
 end

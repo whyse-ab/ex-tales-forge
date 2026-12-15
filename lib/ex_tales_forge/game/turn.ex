@@ -40,8 +40,8 @@ defmodule TalesForge.Game.Turn do
   @moduledoc """
   Runs a turn: two ordered lists of steps over one conn, a
   `%TalesForge.Game.Turn.State{}` struct (decision 0033), timed per step,
-  then broadcast. The *decide* steps (premise check, rolls, reactions,
-  place, notice) decide what happens. The *describe* steps (prompt, GM
+  then broadcast. The *decide* steps (premise check, rolls, place,
+  notice) decide what happens. The *describe* steps (prompt, GM
   narration, NPC offer, NPC lead, persist) tell it and store it. The board step is
   `TalesForge.Game.Resolution`; the Multi and the signals are
   `TalesForge.Game.Records.Persist`. Neither calls back into this module.
@@ -76,7 +76,6 @@ defmodule TalesForge.Game.Turn do
   alias TalesForge.Game.Outcome
   alias TalesForge.Game.Place
   alias TalesForge.Game.Prompt
-  alias TalesForge.Game.Reactions
   alias TalesForge.Game.Records.Persist
   alias TalesForge.Game.Resolution
   alias TalesForge.Game.Rolls
@@ -90,7 +89,6 @@ defmodule TalesForge.Game.Turn do
   @decide [
     &PremiseCheck.Step.check/1,
     &Rolls.apply/1,
-    &Reactions.react/1,
     &Place.settle/1,
     &Notice.select/1
   ]
