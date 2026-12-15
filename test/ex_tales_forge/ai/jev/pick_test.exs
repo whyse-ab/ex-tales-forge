@@ -2,6 +2,7 @@ defmodule TalesForge.AI.Jev.PickTest do
   use TalesForge.DataCase, async: false
 
   alias TalesForge.AI.Jev, as: AIJev
+  alias TalesForge.Schemas.AICall
 
   @options ["/look", "/buy stew from brenna"]
 
@@ -16,7 +17,8 @@ defmodule TalesForge.AI.Jev.PickTest do
     :ok
   end
 
-  defp pick(text, options \\ @options), do: AIJev.pick(text, options, question: "Which?")
+  defp pick(text, options \\ @options),
+    do: AIJev.pick(text, options, question: "Which?", purpose: "chronicle_read")
 
   test "replies the option of the label that Jev picks" do
     Req.Test.stub(Jev.HTTP, &Jev.Test.respond(&1, pick: :o2))
@@ -31,6 +33,14 @@ defmodule TalesForge.AI.Jev.PickTest do
   test "replies :none when the call fails" do
     Req.Test.stub(Jev.HTTP, &Jev.Test.error(&1, 500, "down"))
     assert :none = pick("Good evening")
+  end
+
+  test "records the failed call with its purpose" do
+    Req.Test.stub(Jev.HTTP, &Jev.Test.error(&1, 500, "down"))
+    assert :none = pick("Good evening")
+
+    assert [%AICall{purpose: "chronicle_read", call_type: "jev", status: "error"}] =
+             Repo.all(AICall)
   end
 
   test "makes no call for no options" do
