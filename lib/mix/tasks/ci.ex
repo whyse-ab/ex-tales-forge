@@ -1,9 +1,9 @@
 defmodule Mix.Tasks.Ci do
   @moduledoc """
-  Runs the checks of the CI `Test` and `Dialyzer` jobs locally. Run it before
-  every push, and do not push until it is green.
+  Runs the checks of the CI `Test` and `Dialyzer` jobs locally. Run it once,
+  right before opening the PR, and do not open the PR until it is green.
 
-      mix ci          # every check, before a push
+      mix ci          # every check, once before opening the PR
       mix ci --fast   # no dialyzer, docs or docs.check_links
 
   The task runs every check, also when one fails. Then it prints one summary
