@@ -1,0 +1,33 @@
+defmodule TalesForge.Scenario.HooksTest do
+  @moduledoc "Hooks as a script of typed commands (#946). No Jev, no LLM."
+  use TalesForge.DataCase, async: false
+
+  import TalesForge.Scenario, except: [last: 1]
+
+  alias TalesForge.Scenario
+
+  defp offered(s), do: for(%{payload: %{"fact" => "hook.offered"}} = r <- rows(s), do: r)
+
+  test "Brenna offers the Osric lead once, and /ask hands the ask back" do
+    s = new(:tin_valley)
+
+    s = play(s, ["/leads"])
+    assert_reply(s, "You have no leads yet.")
+    assert_no_booking(s)
+
+    s = play(s, [{"innkeep", "offer_lead osric_nest"}])
+    assert_booked(s, [%{"fact" => "hook.offered", "hook" => "osric_nest"}])
+
+    s = play(s, ["/leads"])
+    assert_reply(s, "Osric")
+    assert_no_booking(s)
+
+    s = play(s, [{"innkeep", "offer_lead osric_nest"}])
+    assert_refused(s, "Elara Voss was already offered the lead osric_nest")
+    assert length(offered(s)) == 1
+
+    s = play(s, ["/ask brenna about osric"])
+    assert {:ask, %{person: "brenna", hook: "osric"}} = Scenario.last(s).outcome
+    assert_no_booking(s)
+  end
+end
