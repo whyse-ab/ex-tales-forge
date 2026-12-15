@@ -3,27 +3,21 @@ defmodule TalesForge.Game.Turn.FactsOnceTest do
   # in the transaction that writes the turn row.
   use TalesForge.DataCase, async: false
 
+  @moduletag :capture_log
+
   import Ecto.Query
 
   alias TalesForge.Game.Actions.GMReply
   alias TalesForge.Game.Actions.PlayerAction
   alias TalesForge.Game.Actions.SingleAction
-  alias TalesForge.Game.Checks.PremiseCheck
   alias TalesForge.Game.Effects
-  alias TalesForge.Game.Gm
   alias TalesForge.Game.Ledger
-  alias TalesForge.Game.Ledger.NpcLead
-  alias TalesForge.Game.Ledger.NpcOffer
-  alias TalesForge.Game.Notice
-  alias TalesForge.Game.Outcome
-  alias TalesForge.Game.Place
-  alias TalesForge.Game.Prompt
-  alias TalesForge.Game.Reactions
+  alias TalesForge.Game.Ledger.Hooks
   alias TalesForge.Game.Records.Persist
-  alias TalesForge.Game.Rolls
+  alias TalesForge.Game.Schemas.GameSession
   alias TalesForge.Game.Schemas.SessionEvent
   alias TalesForge.Game.Sessions
-  alias TalesForge.Game.Turn.State
+  alias TalesForge.Game.Turn
 
   @pay "I pay Marta two silver for the ale"
   @pay_action %SingleAction{
@@ -32,6 +26,8 @@ defmodule TalesForge.Game.Turn.FactsOnceTest do
     parameters: %{"amount_copper" => 20}
   }
 
+  # A session of `adventure` with the character at `location` and `present`
+  # there, stored, so that `Turn.run/3` loads it as production does.
   defp session(adventure, location, present) do
     {:ok, session} = Sessions.create_session(%{name: "Facts once", adventure_id: adventure})
     _started = Ledger.run(session.id, :start)
@@ -42,7 +38,7 @@ defmodule TalesForge.Game.Turn.FactsOnceTest do
       |> put_in(["character", "location_id"], location)
       |> Map.put("present_npcs", present)
 
-    %{session | world_state: world}
+    session |> Ecto.Changeset.change(world_state: world) |> Repo.update!()
   end
 
   defp marta, do: session("crossroads_ledger", "weary_pilgrim", ["marta_kellen"])
@@ -58,55 +54,30 @@ defmodule TalesForge.Game.Turn.FactsOnceTest do
 
   defp new_rows(id, before), do: Enum.drop(ledger_rows(id), length(before))
 
-  # Runs the turn pipe by hand with a store adapter that records the ledger
-  # rows in the database and the facts on the store input when it is called.
-  defp pipe(session, text, action, opts) do
+  # Plays one turn through `Turn.run/3`, with the adapters in the options.
+  # The store adapter sends the ledger rows in the database and the conn's
+  # facts when it is called, then runs `store` (the real `Persist` if not
+  # given).
+  defp play(%GameSession{id: id}, text, action, opts \\ []) do
     me = self()
+    store = Keyword.get(opts, :store, &Persist.persist/1)
 
-    store =
-      Keyword.get(opts, :store, fn %Persist{} = store ->
-        send(me, {:store_called, ledger_rows(session.id), store.ctx[:ledger]})
-        {:ok, %{}}
-      end)
+    adapters = %Effects{
+      gm: Keyword.get(opts, :gm, fn _gm_turn -> {:ok, %GMReply{narrative: "Marta nods."}} end),
+      stream: fn _id, _chunk -> :ok end,
+      store: fn %Persist{ctx: %{ledger: {_ledger, facts}}} = input ->
+        send(me, {:store_called, ledger_rows(id), facts})
+        store.(input)
+      end
+    }
 
-    gm =
-      Keyword.get(opts, :gm, fn _gm_turn -> {:ok, %GMReply{narrative: "Marta nods."}} end)
+    action = PlayerAction.encode(%PlayerAction{overall_intent: text, action: action})
 
-    adapters = %Effects{gm: gm, stream: fn _id, _chunk -> :ok end, store: store}
-    player_action = %PlayerAction{overall_intent: text, action: action}
-
-    {session, 1}
-    |> State.new({text, player_action},
+    Turn.run(id, {text, action},
       adapters: adapters,
       flags: %{turn_apply_outcomes: true},
       role: :playtest
     )
-    |> PremiseCheck.Step.check()
-    |> Rolls.apply()
-    |> Reactions.react()
-    |> Place.settle()
-    |> Notice.select()
-    |> describe()
-  end
-
-  # The describe steps, which a failed conn skips (`TalesForge.Game.Turn`).
-  defp describe(%State{halted: {:failed, _reason}} = turn), do: turn
-
-  defp describe(turn) do
-    turn
-    |> Rolls.refused()
-    |> Prompt.build()
-    |> Gm.narrate()
-    |> describe_after_gm()
-  end
-
-  defp describe_after_gm(%State{halted: {:failed, _reason}} = turn), do: turn
-
-  defp describe_after_gm(turn) do
-    turn
-    |> NpcOffer.follow()
-    |> NpcLead.follow()
-    |> Outcome.persist()
   end
 
   describe "a turn that pays a person" do
@@ -114,25 +85,24 @@ defmodule TalesForge.Game.Turn.FactsOnceTest do
       s = marta()
       before = ledger_rows(s.id)
 
-      turn = pipe(s, @pay, @pay_action, [])
+      assert {:ok, _payload} = play(s, @pay, @pay_action)
 
-      assert_received {:store_called, rows_at_store, {_ledger, facts}}
+      assert_received {:store_called, rows_at_store, facts}
       assert rows_at_store == before
-      assert Enum.map(facts, & &1.payload["fact"]) |> Enum.member?("spend")
-      assert Enum.map(facts, & &1.payload["fact"]) |> Enum.member?("purse")
-      assert length(turn.facts) == length(facts)
+      assert "spend" in Enum.map(facts, & &1.payload["fact"])
+      assert "purse" in Enum.map(facts, & &1.payload["fact"])
     end
 
     test "with the real store, the facts are in the table afterwards, in the order booked" do
       s = marta()
       before = ledger_rows(s.id)
 
-      turn = pipe(s, @pay, @pay_action, store: &Persist.persist/1)
+      assert {:ok, _payload} = play(s, @pay, @pay_action)
 
-      assert {:ok, _payload} = turn.result
+      assert_received {:store_called, _rows_at_store, facts}
       written = new_rows(s.id, before)
       assert written != []
-      assert written == Enum.map(turn.facts, &Map.take(&1, [:kind, :payload]))
+      assert written == Enum.map(facts, &Map.take(&1, [:kind, :payload]))
     end
   end
 
@@ -148,10 +118,11 @@ defmodule TalesForge.Game.Turn.FactsOnceTest do
       narrative: "earlier"
     })
 
-    turn = pipe(s, @pay, @pay_action, store: &Persist.persist/1)
+    assert {:error, _reason} =
+             play(s, @pay, @pay_action, store: &Persist.persist(%{&1 | number: 1}))
 
-    assert {:error, _reason} = turn.result
-    assert turn.facts != []
+    assert_received {:store_called, _rows_at_store, facts}
+    assert facts != []
     assert ledger_rows(s.id) == before
   end
 
@@ -161,9 +132,8 @@ defmodule TalesForge.Game.Turn.FactsOnceTest do
     tick = Ledger.tick(Ledger.load(s.id))
     buy = %SingleAction{action_type: :buy, target: "marta_kellen", parameters: %{}}
 
-    turn = pipe(s, "I haggle with Marta for a room", buy, store: &Persist.persist/1)
+    assert {:ok, _payload} = play(s, "I haggle with Marta for a room", buy)
 
-    assert {:ok, _payload} = turn.result
     assert [%{kind: "ledger.refusal"}] = new_rows(s.id, before)
     assert Ledger.tick(Ledger.load(s.id)) == tick
   end
@@ -172,13 +142,9 @@ defmodule TalesForge.Game.Turn.FactsOnceTest do
     s = marta()
     before = ledger_rows(s.id)
 
-    turn =
-      pipe(s, @pay, @pay_action,
-        gm: fn _gm_turn -> {:error, :timeout} end,
-        store: &Persist.persist/1
-      )
+    assert {:error, _reason} =
+             play(s, @pay, @pay_action, gm: fn _gm_turn -> {:error, :timeout} end)
 
-    assert {:error, _reason} = State.result(turn)
     assert ledger_rows(s.id) == before
   end
 
@@ -186,19 +152,46 @@ defmodule TalesForge.Game.Turn.FactsOnceTest do
     s = marta()
     me = Ledger.Cast.player(s.id)
 
-    turn =
-      pipe(s, @pay, @pay_action,
-        gm: fn _gm_turn ->
-          # A slash command writes the ledger while the GM writes.
-          Ledger.run(s.id, {:earn, me, 1, "a gift"})
-          {:ok, %GMReply{narrative: "Marta nods."}}
-        end,
-        store: &Persist.persist/1
-      )
+    gm = fn _gm_turn ->
+      # A slash command writes the ledger while the GM writes.
+      Ledger.run(s.id, {:earn, me, 1, "a gift"})
+      {:ok, %GMReply{narrative: "Marta nods."}}
+    end
 
-    assert {:error, :ledger_moved} = turn.result
+    assert {:error, :ledger_moved} = play(s, @pay, @pay_action, gm: gm)
     assert [] = Enum.filter(ledger_rows(s.id), &(&1.payload["why"] == @pay))
     assert Enum.count(ledger_rows(s.id), &(&1.payload["fact"] == "spend")) == 0
+  end
+
+  describe "a lead the GM offers (NpcLead)" do
+    @pitch ~s(Brenna grins. "Osric Vane up in the Market Square pays good silver to clear that orc nest off the cut.")
+
+    setup do
+      Application.put_env(:ex_tales_forge, :ledger_talk_reads, %{
+        @pitch => "offer_lead osric_nest"
+      })
+
+      on_exit(fn -> Application.delete_env(:ex_tales_forge, :ledger_talk_reads) end)
+    end
+
+    test "is booked on the conn, is not in the table before the store, and is in it after" do
+      {:ok, s} = Sessions.create_session(%{name: "Facts once lead", adventure_id: "tin_valley"})
+      _started = Ledger.run(s.id, :start)
+      speak = %SingleAction{action_type: :speak, target: "innkeep"}
+
+      assert {:ok, _payload} =
+               play(s, "Any work around here?", speak,
+                 gm: fn _gm_turn -> {:ok, %GMReply{narrative: @pitch}} end
+               )
+
+      assert_received {:store_called, rows_at_store, facts}
+
+      assert [%{"hook" => "osric_nest"}] =
+               for(%{payload: %{"fact" => "hook.offered"} = fact} <- facts, do: fact)
+
+      assert Hooks.offered(rows_at_store) == []
+      assert [%{"hook" => "osric_nest"}] = Hooks.offered(Ledger.load(s.id))
+    end
   end
 
   describe "Ledger.decide/2" do

@@ -160,7 +160,7 @@ defmodule TalesForge.Game.Ledger.LiveTest do
     before = rows(id)
 
     assert %{line: nil, outcome: {:refused, _}, facts: facts} =
-             Talk.Npc.offer(Ledger.load(id), "brenna", me)
+             Talk.Npc.offer({id, Ledger.load(id)}, "brenna", me)
 
     assert for(%{kind: "ledger.refusal"} = row <- facts, do: row.payload["reason"]) ==
              ["Brenna has no bread", "Brenna has no bread"]

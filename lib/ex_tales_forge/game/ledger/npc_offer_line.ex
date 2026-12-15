@@ -15,7 +15,7 @@ defmodule TalesForge.Game.Ledger.NpcOffer.Line do
     with seller when is_binary(seller) <- Cast.seller(session.id, slug),
          player when is_binary(player) <- Cast.player(session.id),
          %{line: line, outcome: outcome, facts: facts} <-
-           Talk.Npc.offer(State.rows(turn), seller, player) do
+           Talk.Npc.offer({session.id, State.rows(turn)}, seller, player) do
       {accepted(outcome, line), facts}
     else
       _no_offer -> {nil, []}

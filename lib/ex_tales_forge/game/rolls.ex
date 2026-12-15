@@ -583,10 +583,9 @@ defmodule TalesForge.Game.Rolls do
   defp pay(world, turn, 0), do: {world, turn}
 
   defp pay(world, turn, paid) do
-    {_paid, turn} =
-      State.book(turn, {:spend, Ledger.Cast.player(turn.session.id), paid, nil, "a price"})
-
-    {Ledger.Cast.put_goods(world, State.rows(turn)), turn}
+    player = Ledger.Cast.player(turn.session.id)
+    {_paid, turn} = State.book(turn, {:spend, player, paid, nil, "a price"})
+    {Ledger.Cast.put_goods(world, State.rows(turn), player), turn}
   end
 
   defp prices(turn, [], board), do: {[], board, turn}

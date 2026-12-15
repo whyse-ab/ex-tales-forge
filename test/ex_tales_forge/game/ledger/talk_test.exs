@@ -101,17 +101,18 @@ defmodule TalesForge.Game.Ledger.TalkTest do
 
   test "Brenna's prompt holds her real stock and prices", %{id: id} do
     lines([@offer_line])
-    Talk.Npc.offer(Ledger.load(id), "brenna", "gavin")
+    Talk.Npc.offer({id, Ledger.load(id)}, "brenna", "gavin")
 
     assert_received {:llm_speak, system, user}
     assert system =~ "- stew: 5 copper"
     refute system =~ "rope"
     assert user =~ "Gavin"
+    assert_received {:talk_opts, [session_id: ^id]}
   end
 
   test "Jev reads Brenna's line into a typed offer and the engine accepts it", %{id: id} do
     lines([@offer_line])
-    said = Talk.Npc.offer(Ledger.load(id), "brenna", "gavin")
+    said = Talk.Npc.offer({id, Ledger.load(id)}, "brenna", "gavin")
 
     assert_received {:jev_read, @offer_line, commands}
     assert "/offer stew" in commands
@@ -130,7 +131,7 @@ defmodule TalesForge.Game.Ledger.TalkTest do
        %{id: id} do
     before = state(id)
     lines([@wrong_line, @fixed_line])
-    said = Talk.Npc.offer(Ledger.load(id), "brenna", "gavin")
+    said = Talk.Npc.offer({id, Ledger.load(id)}, "brenna", "gavin")
 
     assert_received {:llm_speak, _system, _first}
     assert_received {:llm_speak, _system, second}
@@ -149,7 +150,7 @@ defmodule TalesForge.Game.Ledger.TalkTest do
        %{id: id} do
     before = state(id)
     lines([@wrong_line])
-    said = Talk.Npc.offer(Ledger.load(id), "brenna", "gavin")
+    said = Talk.Npc.offer({id, Ledger.load(id)}, "brenna", "gavin")
 
     assert %{line: nil, outcome: {:refused, _}} = said
     assert state(id) == before

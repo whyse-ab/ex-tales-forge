@@ -7,7 +7,8 @@ defmodule TalesForge.Game.Ledger.Talk.Npc do
   itself in character. When every line is refused, the reply has no line.
 
   It runs on the ledger `rows` the turn sees and writes nothing (#930).
-  `facts` are the rows the offer adds, in order; the turn books them.
+  `facts` are the rows the offer adds, in order; the turn books them. The
+  model calls carry the session id.
   """
 
   alias TalesForge.Game.Ledger
@@ -21,38 +22,44 @@ defmodule TalesForge.Game.Ledger.Talk.Npc do
   reads its line and the engine checks the offer. On a refusal the NPC
   speaks again, at most #{@tries} times in total, and corrects itself in
   character. When every line is refused, the reply has no line.
-  It runs on the ledger `rows` the turn sees and writes nothing (#930).
-  `facts` are the rows the offer adds, in order; the turn books them.
+  It runs on the ledger `rows` the turn sees in the session `session_id`
+  and writes nothing (#930). `facts` are the rows the offer adds, in order;
+  the turn books them.
   """
-  @spec offer([Ledger.row()], String.t(), String.t()) :: map()
-  def offer(rows, npc, to) when is_list(rows),
-    do: line(npc, rows, {npc_prompt(rows, npc, to), @tries})
+  @spec offer({Ecto.UUID.t(), [Ledger.row()]}, String.t(), String.t()) :: map()
+  def offer({session_id, rows} = seen, npc, to) when is_binary(session_id) and is_list(rows),
+    do: line(seen, npc, {npc_prompt(rows, npc, to), @tries})
 
-  defp line(npc, rows, {{system, user}, _tries} = prompt) do
-    case adapter().speak(system, user, []) do
-      {:ok, spoken} -> rows |> read_line(npc, spoken) |> next({npc, spoken}, prompt)
+  defp line({session_id, _rows} = seen, npc, {{system, user}, _tries} = prompt) do
+    case adapter().speak(system, user, session_id: session_id) do
+      {:ok, spoken} -> seen |> read_line(npc, spoken) |> next({seen, npc, spoken}, prompt)
       {:error, _reason} -> %{line: nil, command: nil, outcome: :speech, facts: []}
     end
   end
 
   # A refused line gets one more try, with the reason. The facts of both
   # tries stay, in order.
-  defp next(%{outcome: {:refused, reason}} = said, {npc, spoken}, {{system, user}, tries})
+  defp next(
+         %{outcome: {:refused, reason}} = said,
+         {{session_id, _rows}, npc, spoken},
+         {{system, user}, tries}
+       )
        when tries > 1 do
-    next = line(npc, said.rows, {{system, correction(user, spoken, reason)}, tries - 1})
+    seen = {session_id, said.rows}
+    next = line(seen, npc, {{system, correction(user, spoken, reason)}, tries - 1})
     %{next | facts: said.facts ++ next.facts}
   end
 
   defp next(%{outcome: {:refused, _reason}} = said, _said_by, _prompt),
     do: said |> Map.put(:line, nil) |> Map.take([:line, :command, :outcome, :facts])
 
-  defp next(said, {_npc, spoken}, _prompt),
+  defp next(said, {_seen, _npc, spoken}, _prompt),
     do: said |> Map.put(:line, spoken) |> Map.take([:line, :command, :outcome, :facts])
 
   # The NPC's line: Jev picks a command, and the engine decides it on
   # `rows`, giving the rows after it.
-  defp read_line(rows, npc, text) do
-    case adapter().read(text, Allowed.commands(rows, npc), []) do
+  defp read_line({session_id, rows}, npc, text) do
+    case adapter().read(text, Allowed.commands(rows, npc), session_id: session_id) do
       {:ok, command} ->
         {{outcome, _new}, facts} = Ledger.decide(rows, {:resolve, npc, command})
         %{command: command, outcome: outcome, facts: facts, rows: rows ++ facts}

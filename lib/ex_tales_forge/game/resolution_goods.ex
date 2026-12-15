@@ -56,14 +56,17 @@ defmodule TalesForge.Game.Resolution.Goods do
   # from the ledger rows the turn sees, the result (the engine's reply, or
   # its refusal) and the board with the turn.
   defp ledger(world, %{session: session, turn: turn} = board, request) do
-    request = put_elem(request, 1, Ledger.Cast.player(session.id))
-    {reply, turn} = State.book(turn, request)
-    rows = State.rows(turn)
+    player = Ledger.Cast.player(session.id)
+    {reply, turn} = State.book(turn, put_elem(request, 1, player))
     board = %{board | turn: turn}
 
     case reply do
-      {:ok, reply} -> {Ledger.Cast.put_goods(world, rows), {:ok, %{applied: [reply]}}, board}
-      {:refused, reason} -> {world, {:error, reason}, board}
+      {:ok, reply} ->
+        {Ledger.Cast.put_goods(world, State.rows(turn), player), {:ok, %{applied: [reply]}},
+         board}
+
+      {:refused, reason} ->
+        {world, {:error, reason}, board}
     end
   end
 

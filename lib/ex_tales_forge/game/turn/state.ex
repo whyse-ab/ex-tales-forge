@@ -44,6 +44,7 @@ defmodule TalesForge.Game.Turn.State do
   alias TalesForge.Game.Checks.HistoryStrip
   alias TalesForge.Game.Effects
   alias TalesForge.Game.Intention
+  alias TalesForge.Game.Ledger
   alias TalesForge.Game.Schemas.GameSession
   alias TalesForge.Game.Turn.State.Facts
   alias TalesForge.Ops.Config
