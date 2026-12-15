@@ -290,10 +290,20 @@ defmodule TalesForge.Game.Rolls do
   end
 
   @doc """
+  The first describe step (`TalesForge.Game.Turn`): a refused conn skipped
+  `apply/1`, so it gets the "no roll, no change" outcome of `unchanged/2`.
+  Any other conn goes through as it is.
+  """
+  @spec refused(State.t()) :: State.t()
+  def refused(%State{halted: {:refused, reason}} = turn),
+    do: %{turn | outcome: unchanged(turn, reason)}
+
+  def refused(%State{} = turn), do: turn
+
+  @doc """
   The outcome of a refused turn: no roll, no change. The world stays as it
   was, there are no events, and the outcome record shows the action as
-  rejected with `reason`. The runner gives it to a refused conn
-  (`TalesForge.Game.Turn`), because a refused conn skips `apply/1`.
+  rejected with `reason`.
   """
   @spec unchanged(State.t(), String.t()) :: map()
   def unchanged(%State{} = turn, reason) do

@@ -101,6 +101,7 @@ submit_message
          Reactions.react (NPC moods as {:feel, mood} Intentions)
          Place.settle, Notice.select
        describe (a refused conn runs them, so the GM narrates the refusal; a failed conn skips them):
+         Rolls.refused (a refused conn gets the outcome with no roll and no change)
          Prompt.build, Gm.narrate (a failed GM call halts the conn: {:failed, reason})
          NpcOffer.follow, NpcLead.follow
          Outcome.persist (persist GameSession + Turn, and in the same transaction

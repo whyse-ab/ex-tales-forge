@@ -96,6 +96,7 @@ defmodule TalesForge.Game.Turn do
   ]
 
   @describe [
+    &Rolls.refused/1,
     &Prompt.build/1,
     &Gm.narrate/1,
     &NpcOffer.follow/1,
@@ -158,12 +159,10 @@ defmodule TalesForge.Game.Turn do
   end
 
   # The decide steps, then the describe steps. A halted conn skips the
-  # decide steps and a refused conn gets the "no roll, no change" outcome;
-  # a failed conn also skips the describe steps.
+  # decide steps; a failed conn also skips the describe steps.
   defp steps(turn) do
     turn
     |> run_steps(@decide, &State.halted?/1)
-    |> refused_outcome()
     |> run_steps(@describe, &match?({:failed, _}, &1.halted))
   end
 
@@ -173,13 +172,6 @@ defmodule TalesForge.Game.Turn do
       if stop?.(turn), do: turn, else: step.(turn)
     end)
   end
-
-  # A refused conn skipped the rolls, so it gets their "no roll, no change"
-  # outcome before the describe steps.
-  defp refused_outcome(%State{halted: {:refused, reason}} = turn),
-    do: %{turn | outcome: Rolls.unchanged(turn, reason)}
-
-  defp refused_outcome(turn), do: turn
 
   # `at` has the session id, the turn number and when the turn started.
   # The ledger first gets the characters that joined since the last turn

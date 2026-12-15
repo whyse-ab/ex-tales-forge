@@ -858,8 +858,8 @@ defmodule TalesForge.Game.Checks.PremiseCheck.Step do
   `check/1` runs first, before the mechanics and the NPCs. Findings refuse
   the action: the step halts the turn with `{:refused, reason}`
   (`TalesForge.Game.Turn.State.halt/2`), and the reason is the corrections.
-  The runner gives the refused turn its outcome with no roll and no change
-  (`TalesForge.Game.Rolls.unchanged/2`). The GM narrates the refusal from
+  The first describe step gives the refused turn its outcome with no roll
+  and no change (`TalesForge.Game.Rolls.refused/1`). The GM narrates the refusal from
   that outcome and the findings.
   """
 
