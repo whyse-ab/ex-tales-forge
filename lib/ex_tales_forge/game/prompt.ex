@@ -37,8 +37,9 @@ defmodule TalesForge.Game.Prompt do
     end)
   end
 
-  # What this turn adds to the GM context: the move, the premise findings, the outcome record, the rest growth, what the character
-  # noticed and the combat exchange.
+  # What this turn adds to the GM context: the move, the premise findings,
+  # the outcome record, the rest growth, what the character noticed and the
+  # combat exchange.
   defp turn_context(%State{outcome: outcome, session: session} = turn) do
     %{
       moved_from: NarratedArrival.from(session.world_state, outcome.board.world),

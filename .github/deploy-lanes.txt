@@ -110,7 +110,6 @@ lib/ex_tales_forge/characters/npc_intentions.ex
 lib/ex_tales_forge/characters/store.ex
 lib/ex_tales_forge/characters/thought.ex
 lib/ex_tales_forge/characters/cast.ex
-lib/ex_tales_forge/characters/reactions.ex
 lib/ex_tales_forge/items/
 lib/ex_tales_forge/ai/jev/
 lib/ex_tales_forge/ai/gm_reasoning.ex
