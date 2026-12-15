@@ -17,7 +17,8 @@ fixtures to `active`. `fixture_test.exs` checks that the status agrees with
   fixtures the ExUnit tag `:pending`. `test_helper.exs` excludes that tag.
 - Run the pending replays with `mix test --include pending`.
 - `pending_on` names the PRs that a fixture waits for. Each key is one PR in
-  section 8 of the design. The list stays as it is when a PR lands.
+  section 8 of the design, or the gameplay that the fixture still needs. The
+  list stays as it is when a PR lands.
 - The harness is `TalesForge.TurnPipeline.Replay`
   (`test/support/turn_pipeline/replay.ex`). Its moduledoc lists what it
   does not check yet.
@@ -29,8 +30,11 @@ fixtures to `active`. `fixture_test.exs` checks that the status agrees with
 | `premise_first` | 2. Premise first | none (always on since 3 Dec 2026) |
 | `state_from_mechanics` | 3. State from mechanics and the prose post-check | (none named) |
 | `npc_memory` | 4. NPC memory and repetition guard | `NPC_DIALOGUE_MEMORY` |
-| `catalogue_v2` | 5. Catalogue v2 | removed in #932; it does not land, so its items stay pending |
 | `clarification_v2` | 6. Clarification v2 | (none named) |
+| `ordered_actions` | Gameplay: stage 3 books all the actions of a turn, in order | none |
+| `lodging_price` | Gameplay: a room at an inn has a price | none |
+| `give_transfer` | Gameplay: an NPC gift is a booked transfer | none |
+| `equip_action` | Gameplay: equip of an item that is not in the inventory is rejected | none |
 
 ## Relation to the PR 1 replay files
 
@@ -55,7 +59,7 @@ here. The PR 1 files cover them.
 |---|---|---|
 | `gentry_regression` | 6 | Gentry session 0caf: compound rest, NPC repetition, the key gift, the armor claim, a sale across 2 turns |
 | `issue_180` | 5 | #180: "the X I bought", "wearing X", NPCs before the premise check, h-fa06 over 3 turns (out-of-character text plays as any other turn), and a true-claim control |
-| `rules` | 12 | No time for a rejected action, skill growth, prose/record mismatch |
+| `rules` | 10 | No time for a rejected action, skill growth, prose/record mismatch |
 
 ## Credit
 
