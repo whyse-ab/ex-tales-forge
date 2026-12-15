@@ -2,7 +2,7 @@ defmodule TalesForge.Game.Ledger.Commands.Grammar do
   @moduledoc """
   The grammar of one slash command, and the one parser that reads it.
   Each command module of `TalesForge.Game.Ledger.Commands` declares its
-  grammar (`c:grammar/0`). The parser, Jev's catalogue
+  grammar. The parser, Jev's catalogue
   (`TalesForge.Game.Ledger.Allowed`) and the slash chips
   (`TalesForge.Game.Ledger.Layers.Stack`) all read that one declaration.
 
