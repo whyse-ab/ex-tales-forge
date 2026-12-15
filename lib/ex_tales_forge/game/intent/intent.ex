@@ -7,10 +7,11 @@ defmodule TalesForge.Game.Intent do
   `INTENT_JEV=on` (`TalesForge.AI.Jev.Intent`), Jev reads the turn first and the
   heuristic is the fallback.
 
-  A move's target is resolved to a real place
-  (`TalesForge.Game.Rules.Movement`): an exit, a place further along the exits (the
-  route stops at the first checkpoint), or the place of a person who is
-  elsewhere. A target that names no place is not a move.
+  A move to a place is the typed command `/go <place>` on the fact ledger
+  (#947, decision 0037). A move intent that reaches the turn plays as words
+  and changes no place. A move whose target names a spot of the room becomes
+  a walk to that spot (`parameters["walk_to"]`). Speaking to a person who is
+  elsewhere stays speech.
   """
 
   # Text a player must not be able to type into the GM's quote: an old jailbreak
@@ -30,10 +31,8 @@ defmodule TalesForge.Game.Intent do
   alias TalesForge.Game.Rules.Mechanics
   alias TalesForge.Game.Rules.Movement
   alias TalesForge.Game.Rules.Rest
-  alias TalesForge.Game.Rules.WalkThenTrade
   alias TalesForge.Items.Words
   alias TalesForge.Ops.Config
-  alias TalesForge.World
   alias TalesForge.World.Clock
 
   @no_skill_types ~w(move wait train pickup drop buy sell trade spend)a
@@ -199,90 +198,34 @@ defmodule TalesForge.Game.Intent do
 
   def resolve_move_target(_target, _context), do: :error
 
-  # A move target in any form becomes a location id;
-  # a target that is no reachable place stops being a move (the character
-  # stays, and the GM is told so by the scene block).
-  # The words win over the reading's guess (`TalesForge.World.destination/3`):
-  # a place they name, routed from here; a spot of the room; or a phrase for
-  # nothing known, which gives no move.
+  # A move intent no longer moves the character (#947): `/go <place>` is the
+  # one way to change place. A move to a spot in the room still walks there
+  # (`parameters["walk_to"]`, `TalesForge.Game.Walk`). Any other move plays
+  # as words and moves nothing.
   defp normalize_move(%SingleAction{action_type: :move} = action, context) do
-    world = movement_world(context)
+    words = action.target || context["overall_intent"]
 
-    if Movement.places(world) == %{},
-      do: action,
-      else: move_to(World.destination(world, context, context["overall_intent"]), action, context)
+    if spot?(words, context),
+      do: %SingleAction{
+        action
+        | action_type: :other,
+          target: nil,
+          parameters: Map.put(action.parameters || %{}, "walk_to", words)
+      },
+      else: %SingleAction{action | action_type: :other}
   end
 
-  # Speaking to a person who is not here but is reachable (a speak with
-  # an absent npc_id): the character goes to them.
-  # A persuasion, deception or intimidation at a person elsewhere stays a
-  # speak: the turn tells the player where the person is and rolls nothing
-  # (TalesForge.Game.Rules.TargetCheck; QA 2026-10-15, Henrik). Before, the game
-  # moved the character to them with no roll.
-  defp normalize_move(
-         %SingleAction{action_type: :speak, parameters: %{"skill" => skill}} = action,
-         _context
-       )
-       when skill in ~w(persuasion deception intimidation),
-       do: action
-
-  defp normalize_move(%SingleAction{action_type: type, target: target} = action, context)
-       when type in [:speak, :other, :freeform] and is_binary(target) do
-    with %{"location_id" => _} <- context |> Map.get("npc_locations", %{}) |> Map.get(target),
-         {:ok, id} <- resolve_move_target(target, context) do
-      %SingleAction{action | action_type: :move, target: id}
-    else
-      _ -> action
-    end
-  end
-
-  # A trade whose words walk somewhere first (TalesForge.Game.Rules.WalkThenTrade).
-  defp normalize_move(action, context), do: WalkThenTrade.walk(action, context)
-
-  defp move_to({:place, id}, action, context) do
-    world = movement_world(context)
-
-    case Movement.route(world, context["location_id"], id) do
-      {:ok, stop} -> %SingleAction{action | target: stop}
-      :error -> World.no_move(%SingleAction{action | target: id}, world)
-    end
-  end
-
-  # Words for a spot or for nothing known: the walk or the refusal is about
-  # those words, never Jev's target (session 39fcbc9d turn 3 walked to Jev's
-  # bar desk). Jev's reading only says whether the words meant a place: then
-  # there is no such place; else, in a room with a grid, the walk tells.
-  defp move_to({:spot, phrase}, action, context),
-    do: not_a_place(%SingleAction{action | target: phrase}, context)
-
-  defp move_to({:unknown, phrase}, action, context) do
-    refused = %SingleAction{action | target: phrase}
-
-    case resolve_move_target(action.target, context) do
-      {:ok, _place} -> World.no_move(refused, movement_world(context))
-      :error -> not_a_place(refused, context)
-    end
-  end
-
-  defp move_to(nil, action, context) do
-    case resolve_move_target(action.target, context) do
-      {:ok, id} -> %SingleAction{action | target: id}
-      :error -> not_a_place(action, context)
-    end
-  end
-
-  # A move to no place stops being a move; with a grid (`"spots"`)
-  # it leaves through the door or walks in the room
-  # (`TalesForge.World.no_place/2`); without, the GM is told there is no
-  # such place (`TalesForge.World.no_move/2`).
-  defp not_a_place(action, %{"spots" => _spots} = context), do: World.no_place(action, context)
-
-  defp not_a_place(action, context), do: World.no_move(action, movement_world(context))
+  defp normalize_move(action, _context), do: action
 
   defp movement_world(context) do
     %{"locations" => Map.get(context, "places") || %{}}
     |> Map.merge(Map.take(context, ["features"]))
   end
+
+  defp spot?(words, %{"spot_names" => %{} = names}) when is_binary(words),
+    do: match?({:ok, _item}, TalesForge.World.spot_among(names, words))
+
+  defp spot?(_words, _context), do: false
 
   @doc "The clarification payload shown to the player (question, options, original text)."
   @spec build_clarification(IntentExtraction.t(), String.t()) :: map()

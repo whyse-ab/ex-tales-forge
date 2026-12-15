@@ -39,7 +39,9 @@ defmodule TalesForge.Game.Ledger.CommandsTest do
       "names" => ["osric"]
     },
     %{"fact" => "knows_hook", "npc" => "brenna", "hook" => "osric_nest"},
-    %{"fact" => "purse", "who" => "gavin", "copper" => 10}
+    %{"fact" => "purse", "who" => "gavin", "copper" => 10},
+    %{"fact" => "place", "id" => "inn", "name" => "Inn", "exits" => ["square"]},
+    %{"fact" => "place", "id" => "square", "name" => "Square", "exits" => ["inn"]}
   ]
 
   defp rows, do: Enum.map(@world, &%{kind: "ledger.fact", tick: 0, actor: nil, payload: &1})

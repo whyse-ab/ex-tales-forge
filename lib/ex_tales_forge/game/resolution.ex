@@ -12,8 +12,12 @@ defmodule TalesForge.Game.Resolution do
   nothing moves. Words that Jev reads as a ledger command never reach the
   turn (`TalesForge.Game.Sessions.submit_message/3`).
 
+  A turn changes no place (#947, decision 0037). Moving to a place is the
+  typed command `/go <place>` on the ledger. A move intent that reaches the
+  turn plays as words. The walk to a spot inside the room stays.
+
   `resolve/1` runs the step: PlayerAction → handler → server mechanics → goods on the fact
-  ledger → clock+move →
+  ledger → clock →
   events → World.Tick → Perception → vitality → banked LP spent on improvement
   attempts on a long rest (`TalesForge.Game.Rules.Progression`) → premise check.
   The steps of `TalesForge.Game.Turn` call this module; it calls
@@ -28,7 +32,6 @@ defmodule TalesForge.Game.Resolution do
   `TURN_OUTCOME_IN_PROMPT=on` it also goes to the per-turn GM prompt.
   """
 
-  require Logger
   alias TalesForge.Characters
 
   alias TalesForge.Game.Events
@@ -46,7 +49,6 @@ defmodule TalesForge.Game.Resolution do
   alias TalesForge.Game.Apply
   alias TalesForge.Game.Resolution.Goods
   alias TalesForge.Game.Rules.Train
-  alias TalesForge.Game.Rules.WalkThenTrade
   alias TalesForge.Game.Schemas.GameSession
   alias TalesForge.World.Clock
   alias TalesForge.World.Crossroads
@@ -112,12 +114,8 @@ defmodule TalesForge.Game.Resolution do
   # the world, the goods result and `board` with the handler marked rejected
   # or as an unpaid sleep.
   defp trade_step(world_before, %__MODULE__{handler: handler} = board) do
-    world_walked =
-      world_before
-      |> put_in(["character"], board.character)
-      |> walk_first(board)
-
-    {world_goods, goods_result, booked} = Goods.goods(world_walked, board)
+    world_before = put_in(world_before, ["character"], board.character)
+    {world_goods, goods_result, booked} = Goods.goods(world_before, board)
     {world_traded, traded, catalogued} = Goods.catalogue({world_goods, goods_result}, booked)
 
     inventory_result = premise_result(handler, traded)
@@ -131,24 +129,11 @@ defmodule TalesForge.Game.Resolution do
     {world_traded, inventory_result, %{catalogued | handler: handler}}
   end
 
-  # A trade that walks first (`"move_to"`, `TalesForge.Game.Intent`): the
-  # character is at the place, with who is there, before the trade.
-  defp walk_first(
-         world,
-         %__MODULE__{player_action: %{action: %{parameters: %{"move_to" => to}}}} = board
-       ),
-       do: world |> move_to(to) |> apply_location_presence(board.session)
-
-  defp walk_first(world, %__MODULE__{}), do: world
-
   # The move, who is present, then the pause or the training.
   defp pause_step(world_traded, %__MODULE__{opts: opts} = board) do
-    moved_from = board.character["location_id"]
-
     world_traded
-    |> maybe_move(board.handler)
     |> apply_location_presence(board.session)
-    |> apply_pause_or_train(%{board | opts: Keyword.put(opts, :moved_from, moved_from)})
+    |> apply_pause_or_train(%{board | opts: opts})
   end
 
   # The turn's events and one world-sim tick.
@@ -213,23 +198,8 @@ defmodule TalesForge.Game.Resolution do
   defp apply_pause_or_train(world, %__MODULE__{handler: %{handler: "train"}} = board),
     do: apply_training(world, board)
 
-  defp apply_pause_or_train(world, %__MODULE__{handler: handler, opts: opts} = board),
-    do: {{Clock.advance(world, ticks(world, handler, opts[:moved_from])), board}, [], nil}
-
-  # Hierarchical locations (board card 7aba0394, PR 2): a move costs the walk
-  # time from the place tree (TalesForge.Game.Rules.Travel), when the places have
-  # positions. Other actions, and a rejected move, keep their cost.
-  # A trade that walked first (TalesForge.Game.Rules.WalkThenTrade) costs the walk,
-  # then the trade.
-  defp ticks(world, handler, from) do
-    delta = Actions.tick_delta(handler)
-
-    case {handler.handler, WalkThenTrade.ticks(world, from)} do
-      {_, nil} -> delta
-      {"move", walk} when delta == 1 -> walk
-      {_, walk} -> delta + walk
-    end
-  end
+  defp apply_pause_or_train(world, %__MODULE__{handler: handler} = board),
+    do: {{Clock.advance(world, Actions.tick_delta(handler)), board}, [], nil}
 
   # Decisions 2026-10-09: banked LP (one per failure) are
   # resolved only on a long rest (sleep, or a wait of six hours or more): at
@@ -344,28 +314,6 @@ defmodule TalesForge.Game.Resolution do
       Map.get(location, "name", Map.get(world_state, "location_name"))
     )
     |> Map.put("present_npcs", Characters.sync_present(session.id, location_id))
-  end
-
-  defp maybe_move(world_state, %{handler: "move", state_hints: %{"location_id" => location_id}})
-       when is_binary(location_id) do
-    move_to(world_state, location_id)
-  end
-
-  defp maybe_move(world_state, %{handler: "move", target: target}) when is_binary(target) do
-    move_to(world_state, target)
-  end
-
-  defp maybe_move(world_state, _), do: world_state
-
-  # Only to a place that exists (the intent step resolves names and routes;
-  # this guards a stale or invented id).
-  defp move_to(world_state, location_id) do
-    if Crossroads.runtime_location(world_state, location_id) != %{} do
-      put_in(world_state, ["character", "location_id"], location_id)
-    else
-      Logger.warning("move ignored: unknown location_id=#{inspect(location_id)}")
-      world_state
-    end
   end
 
   defp premise_result(%{state_hints: %{"lodging_rejected" => true, "reason" => reason}}, _result),

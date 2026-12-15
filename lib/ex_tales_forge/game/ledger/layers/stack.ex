@@ -9,6 +9,7 @@ defmodule TalesForge.Game.Ledger.Layers.Stack do
   alias TalesForge.Game.Ledger.Commands
   alias TalesForge.Game.Ledger.Facts
   alias TalesForge.Game.Ledger.Layers
+  alias TalesForge.Game.Ledger.Layers.Places
   alias TalesForge.Game.Ledger.Offers
 
   @doc "The layers of the commands `actor` can use now, for the player `character`."
@@ -19,7 +20,7 @@ defmodule TalesForge.Game.Ledger.Layers.Stack do
 
     [
       %{mode: :add, commands: Layers.verb(Commands.Look) ++ Layers.verb(Commands.Leads)},
-      %{mode: :add, commands: []},
+      %{mode: :add, commands: Places.go_verbs(rows, actor)},
       %{mode: :add, commands: seen_verbs(rows, actor, seen)},
       %{mode: :add, commands: open_offer_verbs(rows, actor)},
       %{mode: :remove, commands: Layers.Hooks.offered(rows, actor, character)}

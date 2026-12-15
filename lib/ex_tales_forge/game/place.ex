@@ -11,14 +11,13 @@ defmodule TalesForge.Game.Place do
 
   alias TalesForge.Characters.GameCharacter
   alias TalesForge.Game.Context
-  alias TalesForge.Game.NoPlace
   alias TalesForge.Game.Turn.State
   alias TalesForge.Game.Walk
   alias TalesForge.World
 
   @doc "Settles the positions on `outcome.board.world`."
   @spec settle(State.t()) :: State.t()
-  def settle(%State{} = turn), do: turn |> on_grid() |> NoPlace.note()
+  def settle(%State{} = turn), do: on_grid(turn)
 
   defp on_grid(%State{outcome: %{board: board} = outcome} = turn) do
     world = board.world
@@ -37,29 +36,6 @@ defmodule TalesForge.Game.Place do
 
     pc ++ npcs
   end
-end
-
-defmodule TalesForge.Game.NoPlace do
-  @moduledoc """
-  The note for a move that gives no move (`parameters["no_place"]`,
-  `TalesForge.World.no_move/2`): a character travels only
-  to a place the world has and that has a route from where it is, so the GM
-  is told "There's no X you know of." as a premise finding, as for a spot
-  that is not in the room (`TalesForge.Game.Walk`).
-  """
-
-  alias TalesForge.Game.Turn.State
-
-  @doc "Adds the note when the intent asked for a place it has none of."
-  @spec note(State.t()) :: State.t()
-  def note(
-        %State{intent: %{action: %{parameters: %{"no_place" => what}}}, premise: premise} = turn
-      ) do
-    finding = %{kind: :place, claim: what, correction: "There's no #{what} you know of."}
-    %{turn | premise: %{premise | findings: List.wrap(premise.findings) ++ [finding]}}
-  end
-
-  def note(%State{} = turn), do: turn
 end
 
 defmodule TalesForge.Game.Walk do

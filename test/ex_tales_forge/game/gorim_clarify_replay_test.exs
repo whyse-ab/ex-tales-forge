@@ -146,7 +146,7 @@ defmodule TalesForge.Game.GorimClarifyReplayTest do
       "action" => %{
         "action_type" => "move",
         "target" => "dragon",
-        "parameters" => %{"no_move" => true, "no_place" => "dragon"}
+        "parameters" => %{"no_move" => true}
       },
       "deferred_actions" => [],
       "confidence" => 0.9

@@ -214,44 +214,61 @@ defmodule TalesForge.Game.TurnApplyTest do
   end
 
   describe "move" do
-    test "to an unknown place: no move, and the GM is told there is no such place" do
+    test "to an unknown place: /go is refused, and nothing moves" do
       s = session("crossroads_ledger", "crossroads_square", [])
-      move = %SingleAction{action_type: :move, target: "fields", parameters: %{}}
+      me = TalesForge.Game.Ledger.Cast.player(s.id)
 
-      {world, _handler} = play(s, "I walk into the fields", move, @on)
+      assert %{outcome: {:ok, _}} =
+               TalesForge.Game.slash_command(s.id, me, "/go crossroads square")
 
+      before = Sessions.get_session!(s.id).world_state
+      said = TalesForge.Game.slash_command(s.id, me, "/go fields")
+
+      assert {:refused, reason} = said.outcome
+      assert reason =~ "there's no fields you know of"
+      world = Sessions.get_session!(s.id).world_state
       assert world["location_id"] == "crossroads_square"
-      assert gm_prompt() =~ "There's no fields you know of."
-      assert world["world_tick"] == s.world_state["world_tick"]
+      assert world["world_tick"] == before["world_tick"]
     end
 
-    test "to a known place: the location changes" do
+    test "to a known place: /go changes the location" do
       s = session("crossroads_ledger", "crossroads_square", [])
-      move = %SingleAction{action_type: :move, target: "weary_pilgrim", parameters: %{}}
+      me = TalesForge.Game.Ledger.Cast.player(s.id)
 
-      {world, _handler} = play(s, "I walk to the inn", move, @on)
+      assert %{outcome: {:ok, _}} =
+               TalesForge.Game.slash_command(s.id, me, "/go crossroads square")
 
-      assert world["location_id"] == "weary_pilgrim"
+      assert %{outcome: {:ok, _}} = TalesForge.Game.slash_command(s.id, me, "/go weary pilgrim")
+
+      assert Sessions.get_session!(s.id).world_state["location_id"] == "weary_pilgrim"
     end
   end
 
   describe "Gentry's live session f3a7bac0 (2026-10-13), Jev readings as recorded" do
-    test "turn 3: 'old mill' read as a move to the Weary Pilgrim is rejected" do
+    test "turn 3: /go old mill is rejected" do
       s = session("crossroads_ledger", "crossroads_square", ["worried_merchant"])
-      move = %SingleAction{action_type: :move, target: "weary_pilgrim", parameters: %{}}
+      me = TalesForge.Game.Ledger.Cast.player(s.id)
 
-      {world, _handler} = play(s, "I walk to the old mill by the creek.", move, @on)
+      assert %{outcome: {:ok, _}} =
+               TalesForge.Game.slash_command(s.id, me, "/go crossroads square")
 
-      assert world["location_id"] == "crossroads_square"
-      assert gm_prompt() =~ "There's no old mill you know of."
+      said = TalesForge.Game.slash_command(s.id, me, "/go old mill")
+
+      assert {:refused, reason} = said.outcome
+      assert reason =~ "there's no old mill you know of"
+      assert Sessions.get_session!(s.id).world_state["location_id"] == "crossroads_square"
     end
 
-    test "turn 4: 'the Weary Pilgrim inn' read as the cellar goes to the Weary Pilgrim" do
+    test "turn 4: /go weary pilgrim from the square goes to the Weary Pilgrim" do
       s = session("crossroads_ledger", "crossroads_square", ["worried_merchant"])
-      move = %SingleAction{action_type: :move, target: "pilgrim_cellar", parameters: %{}}
+      me = TalesForge.Game.Ledger.Cast.player(s.id)
 
-      {world, _handler} = play(s, "I go into the Weary Pilgrim inn.", move, @on)
+      assert %{outcome: {:ok, _}} =
+               TalesForge.Game.slash_command(s.id, me, "/go crossroads square")
 
+      assert %{outcome: {:ok, _}} = TalesForge.Game.slash_command(s.id, me, "/go weary pilgrim")
+
+      world = Sessions.get_session!(s.id).world_state
       assert world["location_id"] == "weary_pilgrim"
       assert "marta_kellen" in world["present_npcs"]
     end
@@ -288,48 +305,48 @@ defmodule TalesForge.Game.TurnApplyTest do
   end
 
   describe "Gentry's v195 retest sessions 141e1b85 and 1c82f268 (2026-10-13), Jev readings as recorded" do
-    test "141e1b85 turn 1: 'old mill' from the inn (Jev: square) is rejected, and the GM gets the exits" do
+    test "141e1b85 turn 1: /go old mill from the inn is rejected" do
       s = session("crossroads_ledger", "weary_pilgrim", ["marta_kellen"])
-      move = %SingleAction{action_type: :move, target: "crossroads_square", parameters: %{}}
+      me = TalesForge.Game.Ledger.Cast.player(s.id)
+      said = TalesForge.Game.slash_command(s.id, me, "/go old mill")
 
-      {world, _handler} = play(s, "I walk to the old mill by the creek", move, @on)
-      prompt = gm_prompt()
-
-      assert world["location_id"] == "weary_pilgrim"
-      assert prompt =~ "There's no old mill you know of."
+      assert {:refused, reason} = said.outcome
+      assert reason =~ "there's no old mill you know of"
+      assert Sessions.get_session!(s.id).world_state["location_id"] == "weary_pilgrim"
     end
 
-    test "1c82f268 turn 2: 'old mill' from the square (Jev: kings_road) is rejected" do
+    test "1c82f268 turn 2: /go old mill from the square is rejected" do
       s = session("crossroads_ledger", "crossroads_square", ["worried_merchant"])
-      move = %SingleAction{action_type: :move, target: "kings_road", parameters: %{}}
+      me = TalesForge.Game.Ledger.Cast.player(s.id)
 
-      {world, _handler} = play(s, "I walk to the old mill by the creek", move, @on)
-      prompt = gm_prompt()
+      assert %{outcome: {:ok, _}} =
+               TalesForge.Game.slash_command(s.id, me, "/go crossroads square")
 
-      assert world["location_id"] == "crossroads_square"
-      assert prompt =~ "There's no old mill you know of."
+      said = TalesForge.Game.slash_command(s.id, me, "/go old mill")
+
+      assert {:refused, reason} = said.outcome
+      assert reason =~ "there's no old mill you know of"
+      assert Sessions.get_session!(s.id).world_state["location_id"] == "crossroads_square"
     end
 
-    test "141e1b85 turn 2: 'into the Weary Pilgrim inn' in the inn (Jev: square) stays, with no walk" do
+    test "141e1b85 turn 2: /go weary pilgrim in the inn is refused, and the character stays" do
       s = session("crossroads_ledger", "weary_pilgrim", ["marta_kellen"])
-      move = %SingleAction{action_type: :move, target: "crossroads_square", parameters: %{}}
+      me = TalesForge.Game.Ledger.Cast.player(s.id)
+      said = TalesForge.Game.slash_command(s.id, me, "/go weary pilgrim")
 
-      {world, handler} = play(s, "I go into the Weary Pilgrim inn", move, @on)
-      prompt = gm_prompt()
-
-      assert world["location_id"] == "weary_pilgrim"
-      assert handler.state_hints["same_place"] == true
-      assert prompt =~ "Narrate no walk."
-      assert prompt =~ "Location: weary_pilgrim (no move)."
+      assert {:refused, reason} = said.outcome
+      assert reason =~ "you are already at The Weary Pilgrim"
+      assert Sessions.get_session!(s.id).world_state["location_id"] == "weary_pilgrim"
     end
 
-    test "1c82f268 turn 1: 'I walk out to Crossroads Square' from the inn moves" do
+    test "1c82f268 turn 1: /go crossroads square from the inn moves" do
       s = session("crossroads_ledger", "weary_pilgrim", ["marta_kellen"])
-      move = %SingleAction{action_type: :move, target: "crossroads_square", parameters: %{}}
+      me = TalesForge.Game.Ledger.Cast.player(s.id)
 
-      {world, _handler} = play(s, "I walk out to Crossroads Square", move, @on)
+      assert %{outcome: {:ok, _}} =
+               TalesForge.Game.slash_command(s.id, me, "/go crossroads square")
 
-      assert world["location_id"] == "crossroads_square"
+      assert Sessions.get_session!(s.id).world_state["location_id"] == "crossroads_square"
     end
 
     test "141e1b85 turn 4: 'I buy a meal' (Jev: no target) with no meal for sale moves nothing" do

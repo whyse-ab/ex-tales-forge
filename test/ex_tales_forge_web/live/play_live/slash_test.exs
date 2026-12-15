@@ -50,6 +50,16 @@ defmodule TalesForgeWeb.PlayLive.SlashTest do
     ]
   end
 
+  defp panel_location(html) do
+    html
+    |> LazyHTML.from_fragment()
+    |> LazyHTML.query("dt.play-label")
+    |> Enum.zip(html |> LazyHTML.from_fragment() |> LazyHTML.query("dt.play-label + dd"))
+    |> Enum.find_value(fn {dt, dd} ->
+      if String.trim(LazyHTML.text(dt)) == "Location", do: String.trim(LazyHTML.text(dd))
+    end)
+  end
+
   defp stop(id) do
     case Instance.whereis(id) do
       nil -> :ok
@@ -166,5 +176,19 @@ defmodule TalesForgeWeb.PlayLive.SlashTest do
     refute has_element?(view, "[id$='-engine']")
     assert Ledger.tick(Instance.ledger(id, :ledger)) == 0
     assert TalesForge.Repo.aggregate(TalesForge.Game.Schemas.Turn, :count) == 0
+  end
+
+  describe "a /go on a real tin_valley session (#947)" do
+    test "the play panel shows the new place after /go market square", %{conn: conn} do
+      {:ok, session} = Sessions.create_session(%{name: "Go panel", adventure_id: "tin_valley"})
+      on_exit(fn -> stop(session.id) end)
+      {:ok, view, html} = live(log_in_admin(conn), ~p"/play/#{session.id}")
+      assert panel_location(html) == "Valley Inn"
+
+      html = view |> form("#action-form", %{message: "/go market square"}) |> render_submit()
+
+      assert panel_location(html) == "Market Square"
+      assert Sessions.get_session!(session.id).world_state["location_id"] == "market_square"
+    end
   end
 end

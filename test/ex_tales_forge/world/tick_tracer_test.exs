@@ -65,24 +65,20 @@ defmodule TalesForge.World.TickTracerTest do
     refute scene =~ ~r/"clocks"/
   end
 
-  test "noticed injection does not prepare the nest", %{session: session} do
-    session = move(session, "market_square")
-
-    session =
-      move(session, "orc_approach", %MechanicalResolution{
-        outcome: "success",
-        skill: "stealth"
-      })
+  # `/go` has no roll (#947): sneaking past the nest with a stealth roll is
+  # out of scope, so a `/go` onto the approach is a plain move.
+  test "a /go onto orc_approach is a plain move and prepares the nest", %{session: session} do
+    session = session |> move("market_square") |> move("orc_approach")
 
     nest = Fronts.get_instance(session.id, "orc_nest")
-    assert get_in(nest.runtime_state, ["clocks", "alert", "value"]) == "asleep"
+    assert get_in(nest.runtime_state, ["clocks", "alert", "value"]) == "prepared"
 
-    noticed =
+    hidden =
       SessionEvent
-      |> where([e], e.game_session_id == ^session.id and e.kind == "player.noticed")
+      |> where([e], e.game_session_id == ^session.id and e.kind == "player.failed_notice")
       |> Repo.one()
 
-    assert noticed.player_aware
+    refute hidden.player_aware
   end
 
   test "cumulative dawdle writes hiring_steel; leaving town does not reset", %{session: session} do
@@ -240,35 +236,10 @@ defmodule TalesForge.World.TickTracerTest do
              Tick.accept_chronicler_move(%{"front_id" => "orc_nest"}, ["orc_nest"])
   end
 
-  defp move(session, location, mechanical \\ %MechanicalResolution{outcome: "none"}) do
-    params =
-      if mechanical.skill do
-        %{"skill" => mechanical.skill}
-      else
-        %{}
-      end
-
-    raw = "go to the #{String.replace(location, "_", " ")}"
-
-    player_action =
-      PlayerAction.decode(%{
-        "overall_intent" => raw,
-        "action" => %{"action_type" => "move", "target" => location, "parameters" => params}
-      })
-
-    handler = Actions.resolve(player_action)
-
-    {:ok, _} =
-      Turn.simulate!(
-        %Resolution{
-          session: session,
-          player_action: player_action,
-          handler: handler,
-          mechanical: mechanical
-        },
-        raw
-      )
-
+  # A move is the typed command `/go <place>` (#947), played on the ledger.
+  defp move(session, location) do
+    me = TalesForge.Game.Ledger.Cast.player(session.id)
+    %{outcome: {:ok, _reply}} = TalesForge.Game.slash_command(session.id, me, "/go #{location}")
     reload(session.id)
   end
 

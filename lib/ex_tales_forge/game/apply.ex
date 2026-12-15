@@ -14,9 +14,8 @@ defmodule TalesForge.Game.Apply do
     * `unpaid_sleep/1` — the payment failed, so the sleep is one hour.
     * `item_buy/3` — a purchase whose target is an item ("ale_mug") gets
       that item, and the seller is the person here who has it in stock.
-    * `deferred_move/3` — a talk that sets out for a place the world does
-      not have keeps the character here. Moves themselves are settled by
-      the intent step (`TalesForge.World.destination/3`).
+
+  A character changes place only with `/go` on the fact ledger (#947).
 
   The rules that tell a person's words from a place's take the scene as
   `{world, cast}`: the world state and the session's GM characters
@@ -31,7 +30,6 @@ defmodule TalesForge.Game.Apply do
   alias TalesForge.Game.Actions.PlayerAction
   alias TalesForge.Game.Rules.Rest
   alias TalesForge.World.Clock
-  alias TalesForge.World.Crossroads
 
   @copper_per %{"c" => 1, "copper" => 1, "s" => 10, "silver" => 10, "g" => 500, "gold" => 500}
   @numbers %{
@@ -263,189 +261,6 @@ defmodule TalesForge.Game.Apply do
     if ticks > Clock.ticks_per_hour(),
       do: "Then the character sleeps in the paid bed until the morning.",
       else: "The character has no paid bed. Narrate a short rest of about one hour."
-  end
-
-  @doc """
-  A move to the place where the character is plays no walk, with or without
-  `TURN_APPLY_OUTCOMES` (QA 2026-10-15 retest, session 9a1ff8c2: "I go
-  inside the inn" in the Weary Pilgrim told a walk down to the cellar, and
-  the location stayed the inn). The move is a move to here when its target
-  is the current place, or when the text names the inn and the character
-  is in a rest place. The GM gets the reason, so the prose stays here too.
-
-      iex> alias TalesForge.Game.Actions.ActionResult
-      iex> world = %{"location_id" => "inn", "locations" => %{"inn" => %{"name" => "The Weary Pilgrim"}}}
-      iex> h = %ActionResult{handler: "move", target: "inn", state_hints: %{"location_id" => "inn"}}
-      iex> TalesForge.Game.Apply.same_place(h, world, "I walk over to the bar.").state_hints["reason"]
-      "The character is already in The Weary Pilgrim. There is no walk and no other room."
-  """
-  @spec same_place(ActionResult.t(), map(), String.t() | nil) :: ActionResult.t()
-  def same_place(%ActionResult{handler: "move"} = handler, world, text) do
-    here = world["location_id"]
-    target = (handler.state_hints || %{})["location_id"] || handler.target
-
-    if is_binary(here) and
-         (target == here or
-            (is_binary(text) and generic_here?(text, world) and
-               not names_target?(text, world, {here, target}))),
-       do: stay(world, here),
-       else: handler
-  end
-
-  def same_place(handler, _world, _text), do: handler
-
-  # "Down to the cellar of the inn": the text names a word of the target
-  # place that the current place does not have, so the move stays a move.
-  defp names_target?(_text, _world, {_here, target}) when not is_binary(target), do: false
-
-  defp names_target?(text, world, {here, target}) do
-    own = place_words(here, Crossroads.runtime_location(world, here))
-    other = place_words(target, Crossroads.runtime_location(world, target)) -- own
-    overlap(words(text), other) > 0
-  end
-
-  # The text names the place where the character is ("I go into the Weary
-  # Pilgrim inn" in the inn). The character stays, and the GM narrates no
-  # walk. Gentry's playtest session 141e1b85 on 2026-10-13.
-  defp stay(world, here_id) do
-    name =
-      Crossroads.runtime_location(world, here_id)["name"] || String.replace(here_id, "_", " ")
-
-    %ActionResult{
-      handler: "narrate",
-      target: here_id,
-      notes:
-        "The character is already in #{name}. The character stays here. " <>
-          "Narrate no walk. Tell no other room.",
-      state_hints: %{
-        "same_place" => true,
-        "rejected" => true,
-        "reason" => "The character is already in #{name}. There is no walk and no other room."
-      }
-    }
-  end
-
-  # A general word for a lodging place ("inside the inn", "into the tavern")
-  # names the place where the character is when that place is a rest place.
-  # Gentry's playtest session ead76238 on 2026-10-14: "I go inside the inn"
-  # in the Weary Pilgrim moved the character to the Pilgrim Cellar.
-  @generic_inn ~r/\b(?:inn|tavern|taproom|alehouse|pub|common room)\b/iu
-  @leave_words ~r/\b(?:out of|leave|leaves|exit|exits|outside)\b/iu
-
-  defp generic_here?(text, world) do
-    here = world["location_id"]
-
-    is_binary(here) and Regex.match?(@generic_inn, text) and
-      not Regex.match?(@leave_words, text) and Rest.rest_place?(world, here)
-  end
-
-  @stop ~w(the and inn)
-
-  # A phrase names an unknown place when it has words and none of them is a
-  # word of a person ("to the barkeep"). A general word ("the inn") is no name.
-  defp unknown_phrase?(nil, _cast), do: false
-
-  defp unknown_phrase?(phrase, cast) do
-    named = words(phrase)
-    named != [] and overlap(named, people_words(cast)) == 0
-  end
-
-  defp words(text) do
-    text
-    |> to_string()
-    |> String.downcase()
-    |> String.split(~r/[^\p{L}\p{N}]+/u, trim: true)
-    |> Enum.filter(&(String.length(&1) >= 3 and &1 not in @stop))
-    |> Enum.uniq()
-  end
-
-  defp place_words(id, loc) do
-    [id, loc["name"] | List.wrap(loc["fixtures"])]
-    |> Enum.filter(&is_binary/1)
-    |> Enum.flat_map(&words/1)
-  end
-
-  defp people_words(cast) do
-    cast
-    |> Cast.sorted()
-    |> Enum.flat_map(fn gc -> words("#{gc.slug} #{gc.name} #{gc.role}") end)
-  end
-
-  defp overlap(words, other), do: Enum.count(words, &(&1 in other))
-
-  @set_out ~r/\b(?:head|heads|heading|go|goes|going|walk|walks|walking|set out|setting out|leave|leaving|travel|travelling|traveling|ride|riding|on my way)\b/iu
-  @any_place_phrase ~r/\b(?:to|into|towards?|about|for|at)\s+the\s+([\p{L}' -]+?)(?=\s+(?:by|near|on|in|at|with|and|beside|of)\b|[,.!?;]|$)/iu
-
-  @doc """
-  Keeps the character here when the turn is not a move but the text sets out
-  for a place that the world does not have ("I ask Marta about the old mill
-  and say I'm heading out there now"). The handler stays (the character
-  still talks), and it gets the reason in the words of a refused move
-  ("There's no old mill you know of.", `TalesForge.World.no_move/2`) and a
-  note: the character stays here, and the GM narrates no walk. A refused move
-  (`"no_action"`) has its note already. Other handlers do not change.
-
-  Gentry's playtest session ead76238 on 2026-10-14: Jev read the turn as
-  speech with a deferred move, so the move check did not run, and the prose
-  walked the character to the square.
-
-  ## Examples
-
-      iex> alias TalesForge.Game.Actions.ActionResult
-      iex> world = %{"location_id" => "inn", "locations" => %{
-      ...>   "inn" => %{"name" => "The Inn", "exits" => ["square"]},
-      ...>   "square" => %{"name" => "Crossroads Square"}}}
-      iex> h = %ActionResult{handler: "narrate", target: "marta_kellen", notes: "Talk.", state_hints: %{}}
-      iex> TalesForge.Game.Apply.deferred_move(h, {world, %{}}, "I ask Marta about the old mill and say I'm heading out there now.").state_hints["reason"]
-      "There's no old mill you know of."
-      iex> TalesForge.Game.Apply.deferred_move(h, {world, %{}}, "I ask Marta about the weather.") == h
-      true
-  """
-  @spec deferred_move(ActionResult.t(), {map(), Cast.t()}, String.t() | nil) ::
-          ActionResult.t()
-  def deferred_move(%ActionResult{handler: handler_name} = handler, scene, text)
-      when is_binary(text) and handler_name != "move" do
-    hints = handler.state_hints || %{}
-    phrase = any_place_phrase(text)
-
-    if Regex.match?(@set_out, text) and hints["no_action"] != true and
-         is_binary(phrase) and unknown_place?(phrase, scene) do
-      %{
-        handler
-        | notes:
-            String.trim(
-              (handler.notes || "") <>
-                " The character stays here this turn. Narrate no walk."
-            ),
-          state_hints:
-            hints
-            |> Map.put("move_rejected", true)
-            |> Map.put("reason", "There's no #{phrase} you know of.")
-      }
-    else
-      handler
-    end
-  end
-
-  def deferred_move(handler, _scene, _text), do: handler
-
-  defp any_place_phrase(text) do
-    case Regex.run(@any_place_phrase, text) do
-      [_, phrase] -> String.trim(phrase)
-      nil -> nil
-    end
-  end
-
-  # The phrase names no place of the world and no person.
-  defp unknown_place?(phrase, {world, cast}) do
-    named = words(phrase)
-
-    places =
-      world
-      |> Map.get("locations", %{})
-      |> Enum.flat_map(fn {id, loc} -> place_words(id, loc) end)
-
-    unknown_phrase?(phrase, cast) and overlap(named, places) == 0
   end
 
   @doc """

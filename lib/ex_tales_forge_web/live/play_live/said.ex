@@ -9,6 +9,7 @@ defmodule TalesForgeWeb.PlayLive.Said do
   import Phoenix.LiveView, only: [stream_insert: 3]
 
   alias TalesForge.Game
+  alias TalesForgeWeb.PlayLive.Moved
 
   @doc """
   Shows the player's `text` and what the ledger resolved for it (`said`) in
@@ -25,6 +26,7 @@ defmodule TalesForgeWeb.PlayLive.Said do
     |> stream_insert(:entries, %{id: id <> "-player", role: "player", text: text})
     |> engine(id, outcome)
     |> narrate(id, said[:prose])
+    |> Moved.reload(said)
     |> update(:session, &Game.put_goods/1)
   end
 

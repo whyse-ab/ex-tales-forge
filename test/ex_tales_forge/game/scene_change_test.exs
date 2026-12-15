@@ -24,7 +24,6 @@ defmodule TalesForge.Game.SceneChangeTest do
   alias TalesForge.Game.Actions.SingleAction
   alias TalesForge.Game.Context
   alias TalesForge.Game.Intent
-  alias TalesForge.Game.Turn
   alias TalesForge.Game.Resolution
   alias TalesForge.Game.Rules.Actions
   alias TalesForge.Game.Rules.Movement
@@ -72,9 +71,11 @@ defmodule TalesForge.Game.SceneChangeTest do
     text |> Intent.heuristic_intent(context) |> Intent.validate_player_action(context)
   end
 
+  # The place the heuristic reading names. A move that reaches the turn
+  # plays as words (#947), so this reads the reading before validation.
   defp move_target(text, context) do
-    case heuristic(text, context) do
-      %PlayerAction{action: %SingleAction{action_type: :move, target: target}} -> target
+    case Intent.heuristic_intent(text, context) do
+      %{actions: [%SingleAction{action_type: :move, target: target} | _]} -> target
       _ -> nil
     end
   end
@@ -164,6 +165,8 @@ defmodule TalesForge.Game.SceneChangeTest do
     end
   end
 
+  # A move that reaches the turn plays as words (#947): `/go` is the only
+  # way to change place. The target stays as the reading gave it.
   describe "Tier 1 targets resolve to real places" do
     setup do
       %{inn: intent(session())}
@@ -181,24 +184,18 @@ defmodule TalesForge.Game.SceneChangeTest do
       |> Map.get(:action)
     end
 
-    test "a name, an alias or a person's id becomes a location id", %{inn: inn} do
-      assert %{action_type: :move, target: "market_square"} =
-               tier1(%SingleAction{action_type: :move, target: "Market Square"}, inn)
-
-      assert %{action_type: :move, target: "market_square"} =
-               tier1(%SingleAction{action_type: :move, target: "guild_steward"}, inn)
-
-      assert %{action_type: :move, target: "mine_workings"} =
-               tier1(%SingleAction{action_type: :move, target: "the mine"}, inn)
+    test "a move plays as words, whatever its target names", %{inn: inn} do
+      for target <- ["Market Square", "guild_steward", "the mine"] do
+        assert %{action_type: :other, target: ^target} =
+                 tier1(%SingleAction{action_type: :move, target: target}, inn)
+      end
     end
 
-    test "speaking to someone elsewhere is a move to them; an unknown place is no move", %{
-      inn: inn
-    } do
-      assert %{action_type: :move, target: "market_square"} =
+    test "speaking to someone elsewhere stays speech", %{inn: inn} do
+      assert %{action_type: :speak, target: "guild_steward"} =
                tier1(%SingleAction{action_type: :speak, target: "guild_steward"}, inn)
 
-      assert %{action_type: :other, target: nil} =
+      assert %{action_type: :other, target: "the moon"} =
                tier1(%SingleAction{action_type: :move, target: "the moon"}, inn)
 
       assert %{action_type: :speak, target: "innkeep"} =
@@ -225,10 +222,13 @@ defmodule TalesForge.Game.SceneChangeTest do
         })
       end)
 
-      action = heuristic(@paul_t6, intent(session))
+      # The move is the typed command `/go` (#947).
+      me = TalesForge.Game.Ledger.Cast.player(session.id)
 
-      assert {:ok, payload} =
-               Turn.run(session.id, {@paul_t6, PlayerAction.encode(action)})
+      assert %{outcome: {:ok, _}} =
+               TalesForge.Game.slash_command(session.id, me, "/go market square")
+
+      payload = %{world_state: Sessions.get_session!(session.id).world_state, needs_scene: nil}
 
       # Recorded: location, name, who is present; the turn narrates the
       # arrival, so no arrival scene is due (it would tell it twice).
@@ -236,14 +236,7 @@ defmodule TalesForge.Game.SceneChangeTest do
       assert payload.world_state["character"]["location_id"] == "market_square"
       assert payload.world_state["location_name"] == "Market Square"
       assert payload.world_state["present_npcs"] == ["guild_steward"]
-      refute payload.needs_scene
-
-      assert_receive {:gm, body}
-      move_turn = List.last(body["messages"])["content"]
-      assert move_turn =~ "Where: Market Square (market_square)."
-      assert move_turn =~ "Present: Osric Vane (guild_steward)."
-      assert move_turn =~ "Just now: the character left Valley Inn for Market Square."
-      refute move_turn =~ "Brenna Holt"
+      refute TalesForge.Game.Processor.Scene.needs_scene?(payload.world_state)
 
       # Turn 7: Paul speaks to Osric. Brenna is not in the scene any more.
       session = Sessions.get_session!(session.id)

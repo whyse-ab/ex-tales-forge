@@ -69,12 +69,14 @@ defmodule TalesForge.World.Locations.WalkTest do
       assert prompt =~ ~r/^ahead: .*bar desk/m
     end
 
-    test "an unknown target moves nothing and the GM is told", %{id: id, pc: pc} do
+    test "an unknown target moves nothing and is refused", %{id: id, pc: pc} do
       LocationTurns.play(id, {"look around", :observe, nil})
-      {turn, prompt} = LocationTurns.play(id, {"I walk to the dragon", :move, nil})
+      me = TalesForge.Game.Ledger.Cast.player(id)
+      said = TalesForge.Game.slash_command(id, me, "/go dragon")
+      assert {:refused, reason} = said.outcome
+      assert reason =~ "there's no dragon you know of"
       assert position(id, pc) == @door
-      assert Enum.any?(turn.premise.findings, &(&1.correction == "You can't see a dragon here."))
-      assert prompt =~ "You can't see a dragon here."
+      assert Sessions.get_session!(id).world_state["location_id"] == "valley_inn"
     end
 
     test "Jev is offered the room's spots as move targets", %{id: id} do

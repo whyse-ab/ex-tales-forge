@@ -134,6 +134,21 @@ defmodule TalesForge.Game.Ledger.Facts do
     }
   end
 
+  @doc """
+  The places of the ledger as a world map for the movement and travel rules
+  (#947): `%{"locations" => %{id => place}, "features" => features}`.
+  """
+  @spec world([row()]) :: map()
+  def world(rows) do
+    locations =
+      rows
+      |> facts("place")
+      |> Map.new(&{&1["id"], Map.delete(&1, "fact")})
+
+    features = rows |> facts("features") |> List.last(%{}) |> Map.get("features", [])
+    %{"locations" => locations, "features" => features}
+  end
+
   @doc "The ids of the people the ledger knows."
   @spec people([row()]) :: [String.t()]
   def people(rows), do: for({id, %{"kind" => "person"}} <- things(rows), do: id)

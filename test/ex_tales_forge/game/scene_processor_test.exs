@@ -50,11 +50,13 @@ defmodule TalesForge.Game.SceneProcessorTest do
     end)
   end
 
-  test "travel narrates the arrival in the turn: no arrival scene follows" do
+  test "/go narrates the arrival: no arrival scene follows" do
     assert {:ok, session} = Sessions.create_session(%{name: "Travel Scene"})
 
-    assert {:ok, %{status: :processing}} =
-             Sessions.submit_message(session.id, "I head outside to Crossroads Square")
+    me = TalesForge.Game.Ledger.Cast.player(session.id)
+
+    assert %{outcome: {:ok, _}} =
+             TalesForge.Game.slash_command(session.id, me, "/go crossroads square")
 
     session = Sessions.get_session!(session.id)
     assert session.world_state["location_id"] == "crossroads_square"

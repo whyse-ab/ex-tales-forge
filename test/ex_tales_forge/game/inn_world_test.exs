@@ -135,7 +135,8 @@ defmodule TalesForge.Game.InnWorldTest do
     test "walking into the yard finds Tam and Mags there, and Brenna stays at the inn" do
       {:ok, session} = Sessions.create_session(%{adventure_id: "tin_valley"})
 
-      assert {:ok, _} = Sessions.submit_message(session.id, "I walk out to the inn yard.")
+      me = TalesForge.Game.Ledger.Cast.player(session.id)
+      assert %{outcome: {:ok, _}} = TalesForge.Game.slash_command(session.id, me, "/go inn yard")
 
       world = Repo.get!(GameSession, session.id).world_state
       assert world["location_id"] == "inn_yard"

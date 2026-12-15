@@ -287,28 +287,10 @@ defmodule TalesForge.Game.PeopleAgencyTest do
     reload(session.id)
   end
 
+  # A move is the typed command `/go <place>` (#947).
   defp move(session, location) do
-    raw = "go to the #{String.replace(location, "_", " ")}"
-
-    player_action =
-      PlayerAction.decode(%{
-        "overall_intent" => raw,
-        "action" => %{"action_type" => "move", "target" => location, "parameters" => %{}}
-      })
-
-    handler = Actions.resolve(player_action)
-
-    {:ok, _} =
-      Turn.simulate!(
-        %Resolution{
-          session: session,
-          player_action: player_action,
-          handler: handler,
-          mechanical: %MechanicalResolution{outcome: "none"}
-        },
-        raw
-      )
-
+    me = TalesForge.Game.Ledger.Cast.player(session.id)
+    %{outcome: {:ok, _reply}} = TalesForge.Game.slash_command(session.id, me, "/go #{location}")
     reload(session.id)
   end
 

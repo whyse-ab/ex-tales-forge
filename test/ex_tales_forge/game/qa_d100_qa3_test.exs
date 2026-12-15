@@ -2,7 +2,6 @@ defmodule TalesForge.Game.QaD100Qa3Test do
   @moduledoc "QA 2026-10-15 retest (Gentry, session 9a1ff8c2, playtest e7cf184)."
   use TalesForge.DataCase, async: false
 
-  alias TalesForge.Game.Actions.ActionResult
   alias TalesForge.Game.Actions.IntentExtraction
   alias TalesForge.Game.Actions.PlayerAction
   alias TalesForge.Game.Actions.SingleAction
@@ -204,31 +203,30 @@ defmodule TalesForge.Game.QaD100Qa3Test do
   end
 
   describe "a move to the current place" do
-    test "go inside the inn while in the inn plays no walk, flag off", ctx do
-      t = play(ctx, "I go inside the inn.", :move, "pilgrim_cellar")
+    test "/go weary pilgrim while in the inn is refused and plays no walk", %{session: session} do
+      me = TalesForge.Game.Ledger.Cast.player(session.id)
+      said = TalesForge.Game.slash_command(session.id, me, "/go weary pilgrim")
 
-      hints = t.outcome.handler.state_hints
-      assert hints["same_place"]
-      assert hints["reason"] =~ "already in The Weary Pilgrim"
+      assert {:refused, reason} = said.outcome
+      assert reason =~ "you are already at The Weary Pilgrim"
+
+      assert Repo.get!(TalesForge.Game.Schemas.GameSession, session.id).world_state["location_id"] ==
+               "weary_pilgrim"
+    end
+
+    test "a move intent with the current place as the target plays no walk", ctx do
+      t = play(ctx, "I walk over to the bar.", :move, "weary_pilgrim")
       assert t.outcome.board.world["location_id"] == "weary_pilgrim"
     end
 
-    test "a move with the current place as the target plays no walk", ctx do
-      t = play(ctx, "I walk over to the bar.", :move, "weary_pilgrim")
-      assert t.outcome.handler.state_hints["same_place"]
-    end
+    test "/go pilgrim cellar from the inn goes to the cellar", %{session: session} do
+      me = TalesForge.Game.Ledger.Cast.player(session.id)
 
-    test "the cellar of the inn is still a move" do
-      world = %{"location_id" => "weary_pilgrim"}
+      assert %{outcome: {:ok, _}} =
+               TalesForge.Game.slash_command(session.id, me, "/go pilgrim cellar")
 
-      h = %ActionResult{
-        handler: "move",
-        target: "pilgrim_cellar",
-        state_hints: %{"location_id" => "pilgrim_cellar"}
-      }
-
-      assert TalesForge.Game.Apply.same_place(h, world, "I go down to the cellar of the inn").handler ==
-               "move"
+      assert Repo.get!(TalesForge.Game.Schemas.GameSession, session.id).world_state["location_id"] ==
+               "pilgrim_cellar"
     end
   end
 
