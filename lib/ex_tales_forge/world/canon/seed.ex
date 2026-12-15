@@ -5,12 +5,10 @@ defmodule TalesForge.World.Canon.Seed do
 
   This module is the only canon reader of the session review
   (`TalesForge.World.Canon`). It reads the places and NPCs of the pack through
-  `TalesForge.World.Pack` and the typed facts of `world_agents.json` through
-  `TalesForge.World.definitions/1`. A later seed format can replace this
-  module and keep the struct.
+  `TalesForge.World.Pack`. A later seed format can replace this module and
+  keep the struct.
   """
 
-  alias TalesForge.World
   alias TalesForge.World.Crossroads, as: GameWorld
   alias TalesForge.World.Pack
 
@@ -19,7 +17,7 @@ defmodule TalesForge.World.Canon.Seed do
 
   @typedoc "An entity of the seed that holds facts."
   @type entity :: %{
-          kind: :location | :person | :item | :npc,
+          kind: :npc,
           name: String.t() | nil,
           facts: [String.t()]
         }
@@ -48,19 +46,10 @@ defmodule TalesForge.World.Canon.Seed do
         {npc["id"], %{kind: :npc, name: npc["name"], facts: []}}
       end)
 
-    defs = World.definitions(adventure_id)
-
-    agent_entities =
-      [locations: defs.locations, persons: defs.persons, items: defs.items]
-      |> Enum.flat_map(fn {group, by_id} ->
-        Enum.map(by_id, fn {id, d} -> {id, entity(group, d)} end)
-      end)
-      |> Map.new()
-
     %__MODULE__{
       adventure_id: adventure_id,
       places: places,
-      entities: Map.merge(npc_entities, agent_entities, &merge_entity/3)
+      entities: npc_entities
     }
   end
 
@@ -83,19 +72,6 @@ defmodule TalesForge.World.Canon.Seed do
 
   defp fallback("crossroads_ledger"), do: {GameWorld.locations(), Map.values(GameWorld.npcs())}
   defp fallback(_adventure_id), do: {%{}, []}
-
-  defp entity(group, d) do
-    kind =
-      case group do
-        :locations -> :location
-        :persons -> :person
-        :items -> :item
-      end
-
-    %{kind: kind, name: d["name"], facts: Enum.map(d["facts"] || [], &normalize(&1["text"]))}
-  end
-
-  defp merge_entity(_id, npc, agent), do: %{agent | name: agent.name || npc.name}
 
   @doc """
   Normalises a fact text for comparison: trimmed, lower case, one space.

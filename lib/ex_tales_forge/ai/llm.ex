@@ -278,55 +278,6 @@ defmodule TalesForge.AI.LLM do
     }
   end
 
-  @fact_extract_schema %{
-    "type" => "object",
-    "required" => ["facts"],
-    "properties" => %{
-      "facts" => %{
-        "type" => "array",
-        "items" => %{
-          "type" => "object",
-          "required" => ["about", "kind", "text"],
-          "properties" => %{
-            "about" => %{"type" => "string"},
-            "kind" => %{"type" => "string"},
-            "text" => %{"type" => "string"}
-          }
-        }
-      }
-    }
-  }
-  @fact_extract_max_tokens 200
-
-  @doc """
-  World agents round 2: new facts and promises read from a finished GM
-  narration (`TalesForge.World.Extract`). Purpose `fact_extract`, conv id
-  `<session>:facts`, temperature 0.
-  """
-  @spec complete_fact_extract(String.t(), String.t(), call_opts()) :: result(map())
-  def complete_fact_extract(system, user, opts \\ []) do
-    model = tier1_model()
-
-    if mock?(model) do
-      {:ok, %{"facts" => []}}
-    else
-      complete_json(
-        %Request{
-          model: model,
-          messages: simple_messages(system, user),
-          temperature: 0.0,
-          opts: [
-            tier: :fact_extract,
-            max_tokens: @fact_extract_max_tokens,
-            session_id: opts[:session_id],
-            turn_number: opts[:turn_number]
-          ]
-        },
-        @fact_extract_schema
-      )
-    end
-  end
-
   @doc "The LLM judge's scorecard for a playtest (`scores`, `rationale`); `:criteria` sizes the mock reply."
   @spec complete_scorer(String.t(), String.t(), keyword()) :: result(map())
   def complete_scorer(system, user, opts \\ []) do
@@ -823,7 +774,6 @@ defmodule TalesForge.AI.LLM do
   end
 
   defp session_conv_id(id, purpose) when purpose in @narration_purposes, do: id
-  defp session_conv_id(id, "fact_extract"), do: id <> ":facts"
   defp session_conv_id(id, purpose), do: id <> ":" <> purpose
 
   defp call_openai_compatible(%Request{} = req, %Endpoint{} = endpoint, call_opts) do

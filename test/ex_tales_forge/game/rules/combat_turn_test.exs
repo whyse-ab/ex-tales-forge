@@ -15,7 +15,6 @@ defmodule TalesForge.Game.Rules.CombatTurnTest do
     turn_outcome_in_prompt: true,
     npc_dialogue_memory: false,
     npc_reactions: false,
-    world_agents: false,
     skill_detail_level: false
   }
 

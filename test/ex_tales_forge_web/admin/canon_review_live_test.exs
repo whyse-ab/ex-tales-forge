@@ -4,7 +4,6 @@ defmodule TalesForgeWeb.AdminLive.CanonReviewLiveTest do
   import Phoenix.LiveViewTest
 
   alias TalesForge.Game.Sessions
-  alias TalesForge.World
   alias TalesForge.World.Canon
 
   setup %{conn: conn} do
@@ -13,11 +12,7 @@ defmodule TalesForgeWeb.AdminLive.CanonReviewLiveTest do
 
     {:ok, session} = Sessions.create_session(%{name: "Review Me", adventure_id: "tin_valley"})
 
-    World.store_facts(
-      session.id,
-      [{"valley_inn", %{"kind" => "fact", "text" => "The inn has a blue door."}}],
-      2
-    )
+    store_fact(session.id, "valley_inn", "The inn has a blue door.")
 
     %{session: session, conn: conn}
   end
@@ -50,7 +45,7 @@ defmodule TalesForgeWeb.AdminLive.CanonReviewLiveTest do
 
     html = view |> element("button", "Add to canon") |> render_click()
     assert html =~ "Added to canon (seed patch proposed) by fredrik@example.com"
-    assert html =~ "world_agents.json"
+    assert html =~ "world/valley_inn.md"
 
     html = view |> element("button", "Keep as session-only") |> render_click()
     assert html =~ "Kept as session-only by fredrik@example.com"
@@ -65,5 +60,23 @@ defmodule TalesForgeWeb.AdminLive.CanonReviewLiveTest do
   test "a signed-out visitor gets the login page", %{conn: conn, session: session} do
     assert {:error, {:redirect, %{to: "/admin/login" <> _}}} =
              live(conn, ~p"/admin/founders/canon-review/#{session.id}")
+  end
+
+  # A stored `world_fact` row, as old sessions have them.
+  defp store_fact(session_id, entity_id, text) do
+    %TalesForge.Game.Schemas.SessionEvent{}
+    |> TalesForge.Game.Schemas.SessionEvent.changeset(%{
+      game_session_id: session_id,
+      kind: "world_fact",
+      actor: "world",
+      player_aware: false,
+      tick: 0,
+      turn_number: 5,
+      payload: %{
+        "entity_id" => entity_id,
+        "fact" => %{"kind" => "fact", "text" => text, "source" => "narration", "turn" => 5}
+      }
+    })
+    |> TalesForge.Repo.insert!()
   end
 end

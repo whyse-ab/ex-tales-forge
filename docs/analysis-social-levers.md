@@ -82,7 +82,7 @@ Legend: **handled** = the levers plus what exists give believable, varied, deter
 | 9 | NPC lends coin; the player owes it | gap | No obligation data. A memory belief `i_owe` / `owes_me` can be wrong by design | G4 |
 | 10 | A favour for a favour ("help tonight and the plate's on me", playtest T1) | gap | The offer lives only in the prose | G4: an open offer whose price is work |
 | 11 | A promised reward (the silver for the mule, playtest T3) | gap | Nobody holds the promise; nobody can claim it | G4 |
-| 12 | A promise kept or broken days later | partial | Extracted promises exist behind `WORLD_AGENTS` (off). No due tick, no keeper | G4 (status, due tick), G2 (kept +, broken −) |
+| 12 | A promise kept or broken days later | missing | The world-agents prototype that read promises is removed (decision 0043). No due tick, no keeper | G4 (status, due tick), G2 (kept +, broken −) |
 
 ### Lying and deception
 

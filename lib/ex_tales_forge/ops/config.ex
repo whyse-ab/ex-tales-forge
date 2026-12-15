@@ -206,9 +206,6 @@ defmodule TalesForge.Ops.Config do
   def npc_first_meeting?,
     do: System.get_env("NPC_FIRST_MEETING", "on") not in ~w(off false 0)
 
-  @doc "World agents prototype (persons/locations hold facts for the GM): WORLD_AGENTS=on. Default off."
-  def world_agents?, do: on?("WORLD_AGENTS")
-
   @doc """
   Hierarchical locations (board card 7aba0394): each place can name its
   `parent`, and "go in", "go out", "leave" and travel use the tree

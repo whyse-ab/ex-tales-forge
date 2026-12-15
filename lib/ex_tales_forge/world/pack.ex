@@ -283,19 +283,6 @@ defmodule TalesForge.World.Pack do
       Enum.any?(locations, fn {_other, o} -> o["parent"] == id end)
   end
 
-  @doc """
-  The parent of each place of the pack (`parent` in the place files), by
-  place id, with every area. `TalesForge.World` reads it: the place files
-  are the one source of the tree.
-  """
-  @spec parents(String.t()) :: %{String.t() => String.t() | nil}
-  def parents(adventure_id) do
-    adventure_id
-    |> load(TalesForge.World.Features.all())
-    |> Map.fetch!(:locations)
-    |> Map.new(fn {id, loc} -> {id, loc["parent"]} end)
-  end
-
   # The files of a pack, read in order; a broken file raises.
   defp read!(adventure_id, features) do
     dir = Path.join(Adventures.root(), adventure_id)

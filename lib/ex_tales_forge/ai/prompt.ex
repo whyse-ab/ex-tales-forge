@@ -41,7 +41,6 @@ defmodule TalesForge.AI.Prompt.Ctx do
       npc_dialogue_memory: TalesForge.Ops.Config.npc_dialogue_memory?(),
       npc_first_meeting: TalesForge.Ops.Config.npc_first_meeting?(),
       npc_reactions: TalesForge.Ops.Config.npc_reactions?(),
-      world_agents: TalesForge.Ops.Config.world_agents?(),
       skill_detail_level: TalesForge.Ops.Config.skill_detail_level?(),
       skill_split: TalesForge.Ops.Config.skill_split?()
     }

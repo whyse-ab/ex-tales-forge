@@ -289,7 +289,7 @@ defmodule TalesForgeWeb.AdminLive.PlaytestLiveTest do
   test "run detail and list show the commit and the flags the run was played under",
        %{conn: conn} do
     sha = "00c370d1a2b3c4d5e6f708192a3b4c5d6e7f8091"
-    flags = %{"npc_reactions" => "on", "world_agents" => "off", "variant" => "default"}
+    flags = %{"npc_reactions" => "on", "variant" => "default"}
     run = seed_run(git_sha: sha, flags: flags)
     bare = seed_run(persona: "lars")
 

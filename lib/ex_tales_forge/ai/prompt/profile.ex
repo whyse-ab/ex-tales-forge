@@ -14,8 +14,7 @@ defmodule TalesForge.AI.Prompt.Profile do
 
     * `TURN_OUTCOME_IN_PROMPT` adds the outcome record to the prompt;
     * `NPC_DIALOGUE_MEMORY` adds the NPC dialogue memory;
-    * `NPC_REACTIONS` or `WORLD_AGENTS` adds the NPC reactions;
-    * `WORLD_AGENTS` adds the world facts and the prices;
+    * `NPC_REACTIONS` adds the NPC reactions;
     * `SKILL_DETAIL_LEVEL` adds the noticed details;
     * the production role gets the lean GM task (`gm_task_fragments/1`);
       its lean reply (no `location_name`) is the `:lean`
@@ -53,8 +52,6 @@ defmodule TalesForge.AI.Prompt.Profile do
       Sections.PerceivedFacts,
       Sections.IntentContext,
       Sections.Characters,
-      Sections.WorldFacts,
-      Sections.Prices,
       Sections.CharacterReactions,
       Sections.DialogueMemory,
       Sections.CharacterMemory,
@@ -77,9 +74,7 @@ defmodule TalesForge.AI.Prompt.Profile do
   # The flags that turn a section on (any one of them); a section not listed
   # is always on.
   @flags %{
-    Sections.WorldFacts => [:world_agents],
-    Sections.Prices => [:world_agents],
-    Sections.CharacterReactions => [:npc_reactions, :world_agents],
+    Sections.CharacterReactions => [:npc_reactions],
     Sections.DialogueMemory => [:npc_dialogue_memory],
     Sections.OutcomeRecord => [:turn_outcome_in_prompt],
     Sections.NoticedDetails => [:skill_detail_level],

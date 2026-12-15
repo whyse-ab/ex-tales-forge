@@ -27,8 +27,6 @@ defmodule TalesForge.CodingStandardsTest do
     TalesForge.Game.Rules.Train,
     TalesForge.Game.Checks.PremiseCheck,
     TalesForge.World,
-    TalesForge.World.Entity,
-    TalesForge.World.Extract,
     TalesForge.World.Prices,
     TalesForge.World.Features,
     TalesForgeWeb.TimeAgo,

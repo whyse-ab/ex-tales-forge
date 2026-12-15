@@ -13,21 +13,15 @@ defmodule TalesForge.Game.HierarchicalLocationsTest do
   defp world(features), do: Pack.materialize("tin_valley", features)
 
   describe "the Tin Valley pack" do
-    test "the place files hold the tree, and world_agents.json has no parent" do
-      parents = Pack.parents("tin_valley")
+    test "the place files hold the tree" do
+      w = world(["inn_world", "antagonist", @tree])
+      parents = Map.new(w["locations"], fn {id, loc} -> {id, loc["parent"]} end)
 
       assert parents["valley_inn"] == "tin_valley_village"
       assert parents["tin_valley_village"] == "tin_valley_region"
       assert parents["tin_valley_region"] == nil
       assert parents["orc_nest"] == "orc_approach"
       assert parents["inn_yard"] == "tin_valley_village"
-
-      raw =
-        Path.join([:code.priv_dir(:ex_tales_forge), "adventures/tin_valley/world_agents.json"])
-        |> File.read!()
-        |> Jason.decode!()
-
-      refute Enum.any?(raw["locations"], &Map.has_key?(&1, "parent"))
     end
 
     test "without the feature the session has no areas and the same exits" do

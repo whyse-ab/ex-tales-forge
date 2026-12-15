@@ -20,7 +20,6 @@ defmodule TalesForge.Game.QaD100Qa3Test do
     turn_outcome_in_prompt: true,
     npc_dialogue_memory: false,
     npc_reactions: false,
-    world_agents: false,
     skill_detail_level: false
   }
 

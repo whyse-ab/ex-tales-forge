@@ -5,13 +5,13 @@ defmodule TalesForge.World.Canon.SeedTest do
 
   doctest Seed
 
-  test "the Tin Valley seed has the pack places, the pack NPCs and the world_agents facts" do
+  test "the Tin Valley seed has the pack places and the pack NPCs" do
     seed = Seed.load(%{"adventure_id" => "tin_valley"})
 
     assert %{name: "Valley Inn"} = seed.places["valley_inn"]
     assert seed.places["valley_inn"].exits == Enum.sort(seed.places["valley_inn"].exits)
     assert Enum.any?(seed.entities, fn {_id, e} -> e.kind == :npc end)
-    assert Enum.any?(seed.entities["tin_valley_region"].facts, &(&1 =~ "orc nest"))
+    assert Enum.all?(seed.entities, fn {_id, e} -> e.kind == :npc and e.facts == [] end)
   end
 
   test "the Crossroads seed reads the built-in places" do

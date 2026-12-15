@@ -1,7 +1,6 @@
 defmodule TalesForge.Game.Reactions do
   @moduledoc """
-  Stage 4 of a turn: the NPC reactions (prototype, `NPC_REACTIONS=on` or
-  `WORLD_AGENTS=on`), before the GM call. Each reaction is a `{:feel, mood}`
+  Stage 4 of a turn: the NPC reactions (prototype, `NPC_REACTIONS=on`), before the GM call. Each reaction is a `{:feel, mood}`
   Intention that this stage applies, so the moods carry over on the NPCs'
   characters in the turn's cast (`runtime["reaction"]`); this turn's reactions go to the per-turn prompt.
   The reactions come from the `npc` adapter (the Jev call and its 600 ms
@@ -46,9 +45,7 @@ defmodule TalesForge.Game.Reactions do
   end
 
   defp enabled?(turn),
-    do:
-      (State.flag?(turn, :npc_reactions) or State.flag?(turn, :world_agents)) and
-        CharacterReactions.configured?()
+    do: State.flag?(turn, :npc_reactions) and CharacterReactions.configured?()
 end
 
 defmodule TalesForge.Game.Outcome do
@@ -75,7 +72,7 @@ defmodule TalesForge.Game.Outcome do
 
   require Logger
 
-  alias TalesForge.AI.Calls.{Steps, Tags}
+  alias TalesForge.AI.Calls.Steps
   alias TalesForge.Characters.Memory.Dialogue
   alias TalesForge.Game.Checks.Gestures
   alias TalesForge.Game.Checks.PremiseCheck
@@ -84,8 +81,6 @@ defmodule TalesForge.Game.Outcome do
   alias TalesForge.Game.OutcomeRecord
   alias TalesForge.Game.Records.Persist
   alias TalesForge.Game.Turn.State
-  alias TalesForge.World, as: WorldAgents
-  alias TalesForge.World.Extract
 
   @doc "Writes `result`."
   @spec persist(State.t()) :: State.t()
@@ -105,7 +100,6 @@ defmodule TalesForge.Game.Outcome do
         })
       end)
 
-    commit_agents(result, turn, board)
     %{turn | result: result}
   end
 
@@ -201,21 +195,4 @@ defmodule TalesForge.Game.Outcome do
       {board, nil}
     end
   end
-
-  defp commit_agents({:ok, _}, %State{outcome: %{agents: agents}} = turn, board)
-       when agents != [] do
-    {:ok, gm_result} = turn.narration
-    WorldAgents.commit(turn.session.id, [], turn.npcs.reactions)
-
-    Extract.run_async(%Extract.Job{
-      session_id: turn.session.id,
-      turn_number: turn.number,
-      raw_action: turn.raw_action,
-      narrative: gm_result.narrative,
-      agents: agents,
-      tags: Tags.for_world(board.world)
-    })
-  end
-
-  defp commit_agents(_result, _turn, _board), do: :ok
 end
