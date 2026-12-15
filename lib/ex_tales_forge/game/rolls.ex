@@ -231,12 +231,11 @@ end
 defmodule TalesForge.Game.Rolls do
   @moduledoc """
   Stage 3 of a turn: the handler, the server mechanics and the board
-  (inventory, clock, move, events, WorldSim, perception), then the world
-  agents and the server prices (`WORLD_AGENTS=on`). Everything here is decided
-  before the narration.
+  (inventory, clock, move, events, WorldSim, perception). Everything here is
+  decided before the narration.
 
-  Writes `outcome`: `handler`, `mechanical`, `board`, `agents` and
-  `price_lines`, and `combat` (the exchange). A turn that the premise check
+  Writes `outcome`: `handler`, `mechanical`, `board`, `played` and `combat`
+  (the exchange). A turn that the premise check
   refused halts before this stage (`TalesForge.Game.Checks.PremiseCheck.Step`)
   and gets the outcome of `unchanged/2` instead.
   The other blocks here are data: the handler is a `narrate` handler
@@ -244,14 +243,11 @@ defmodule TalesForge.Game.Rolls do
   cast (`board.cast`, `TalesForge.Characters.Cast`), with the fight booked on it.
   """
 
-  require Logger
-
   alias TalesForge.AI.Calls.Steps
   alias TalesForge.Game.Actions.ActionResult
   alias TalesForge.Game.Actions.MechanicalResolution
   alias TalesForge.Game.Actions.PlayerAction
   alias TalesForge.Game.Checks.SelfCheck.Step, as: TurnSelfCheck
-  alias TalesForge.Game.Chronicle
   alias TalesForge.Game.Combat, as: TurnCombat
   alias TalesForge.Game.OutcomeRecord
   alias TalesForge.Game.Resolution
@@ -261,7 +257,6 @@ defmodule TalesForge.Game.Rolls do
   alias TalesForge.Game.Rules.SkillSplit
   alias TalesForge.Game.Rules.TargetCheck
   alias TalesForge.Game.Turn.State
-  alias TalesForge.World, as: WorldAgents
 
   @doc "Writes `outcome`."
   @spec apply(State.t()) :: State.t()
@@ -273,19 +268,12 @@ defmodule TalesForge.Game.Rolls do
     {handler, mechanical, ruled, played, combat} =
       Steps.time(:rules, fn -> rules(turn) end)
 
-    booked = ruled.turn
-
-    agents = agents(turn, ruled)
-    {price_lines, board, priced} = prices(booked, agents, ruled)
-
     %{
-      priced
+      ruled.turn
       | outcome: %{
           handler: handler,
           mechanical: mechanical,
-          board: board,
-          agents: agents,
-          price_lines: price_lines,
+          board: ruled,
           played: played,
           combat: combat
         }
@@ -336,9 +324,7 @@ defmodule TalesForge.Game.Rolls do
         events: [],
         sim: %{fronts: [], people: []},
         outcome: record
-      },
-      agents: [],
-      price_lines: []
+      }
     }
   end
 
@@ -465,40 +451,5 @@ defmodule TalesForge.Game.Rolls do
 
         {TurnCombat.unrolled(played), blocked}
     end
-  end
-
-  # Prototype, WORLD_AGENTS=on: the agents relevant to this turn and their facts.
-  defp agents(turn, board) do
-    if State.flag?(turn, :world_agents),
-      do: Steps.time(:world_facts, fn -> WorldAgents.collect(turn.session.id, board.world) end),
-      else: []
-  end
-
-  # A world price paid is booked on the turn as a spend (#921, #930); the
-  # sheet reads the purse back from the rows the turn sees.
-  defp pay(world, turn, 0), do: {world, turn}
-
-  defp pay(world, turn, paid) do
-    player = Chronicle.Cast.player(turn.session.id)
-    {_paid, turn} = State.book(turn, {:spend, player, paid, nil, "a price"})
-    {Chronicle.Cast.put_goods(world, State.rows(turn), player), turn}
-  end
-
-  defp prices(turn, [], board), do: {[], board, turn}
-
-  defp prices(turn, agents, board) do
-    Steps.time(:prices, fn ->
-      {lines, paid} =
-        WorldAgents.prices(agents, board.world, %{
-          raw_action: turn.raw_action,
-          player_action: turn.intent
-        })
-
-      if lines != [],
-        do: Logger.info("world prices session=#{turn.session.id} lines=#{inspect(lines)}")
-
-      {world, turn} = pay(board.world, turn, paid)
-      {lines, %{board | world: world}, turn}
-    end)
   end
 end

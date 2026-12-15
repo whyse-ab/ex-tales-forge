@@ -436,8 +436,7 @@ defmodule TalesForgeWeb.AdminLive.PlaytestLive.Index do
   defp flags_line(flags) do
     [
       flags["variant"],
-      flags["npc_reactions"] == "on" && "reactions",
-      flags["world_agents"] == "on" && "agents"
+      flags["npc_reactions"] == "on" && "reactions"
     ]
     |> Enum.filter(&is_binary/1)
     |> Enum.join(" · ")

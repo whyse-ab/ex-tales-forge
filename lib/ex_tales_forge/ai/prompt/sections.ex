@@ -91,58 +91,6 @@ defmodule TalesForge.AI.Prompt.Sections.Characters do
       )
 end
 
-defmodule TalesForge.AI.Prompt.Sections.WorldFacts do
-  @moduledoc """
-  The facts of the world agents for this turn (`TalesForge.World`).
-
-      iex> TalesForge.AI.Prompt.Sections.WorldFacts.text([])
-      nil
-  """
-  use TalesForge.AI.Prompt.Section, id: :world_facts, slot: :turn
-
-  @impl true
-  def render(ctx), do: text(Map.get(ctx.data, :world_facts))
-
-  @doc "The section for the collected agents, within the budget, or nil."
-  @spec text([TalesForge.World.agent()] | nil) :: String.t() | nil
-  def text(nil), do: nil
-
-  def text(agents) do
-    case TalesForge.World.prompt_lines(agents) do
-      [] -> nil
-      lines -> Enum.join(["## World facts (true in this world; keep to them)" | lines], "\n")
-    end
-  end
-end
-
-defmodule TalesForge.AI.Prompt.Sections.Prices do
-  @moduledoc """
-  The server prices for this turn (`TalesForge.World.prices/3`).
-
-      iex> TalesForge.AI.Prompt.Sections.Prices.text([])
-      nil
-  """
-  use TalesForge.AI.Prompt.Section, id: :prices, slot: :turn
-
-  @impl true
-  def render(ctx), do: text(Map.get(ctx.data, :price_lines))
-
-  @doc "The section for the price lines, or nil."
-  @spec text([String.t()] | nil) :: String.t() | nil
-  def text(nil), do: nil
-  def text([]), do: nil
-
-  def text(lines),
-    do:
-      Enum.join(
-        [
-          "## Prices this turn (from the server; use these exact amounts)"
-          | Enum.map(lines, &("- " <> &1))
-        ],
-        "\n"
-      )
-end
-
 defmodule TalesForge.AI.Prompt.Sections.CharacterReactions do
   @moduledoc """
   The NPC reactions of this turn (`TalesForge.Characters.Reactions`). One short

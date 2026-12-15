@@ -19,16 +19,8 @@ defmodule TalesForge.World.CanonTest do
     {:ok, session} =
       Sessions.create_session(%{name: "Canon", adventure_id: "tin_valley"})
 
-    World.store_facts(
-      session.id,
-      [
-        {"valley_inn",
-         %{"kind" => "fact", "text" => "The inn has a blue door.", "source" => "narration"}},
-        {"sky_island",
-         %{"kind" => "fact", "text" => "An island floats over the cut.", "source" => "narration"}}
-      ],
-      5
-    )
+    store_fact(session.id, "valley_inn", "The inn has a blue door.")
+    store_fact(session.id, "sky_island", "An island floats over the cut.")
 
     %{session: Repo.get!(GameSession, session.id)}
   end
@@ -100,7 +92,7 @@ defmodule TalesForge.World.CanonTest do
     [fact, _free] = Canon.review(session).differences
 
     seed_file =
-      Path.join(:code.priv_dir(:ex_tales_forge), "adventures/tin_valley/world_agents.json")
+      Path.join(:code.priv_dir(:ex_tales_forge), "adventures/tin_valley/world/valley_inn.md")
 
     seed_before = File.read!(seed_file)
 
@@ -112,7 +104,7 @@ defmodule TalesForge.World.CanonTest do
                founder: "founder@example.com"
              })
 
-    assert decision.seed_patch =~ "priv/adventures/tin_valley/world_agents.json"
+    assert decision.seed_patch =~ "priv/adventures/tin_valley/world/valley_inn.md"
     assert decision.seed_patch =~ "The inn has a blue door."
     assert File.read!(seed_file) == seed_before
   end
@@ -164,5 +156,23 @@ defmodule TalesForge.World.CanonTest do
 
   defp count_actions(session_id) do
     session_id |> Canon.decisions() |> Map.values() |> Enum.frequencies_by(& &1.action)
+  end
+
+  # A stored `world_fact` row, as old sessions have them.
+  defp store_fact(session_id, entity_id, text) do
+    %TalesForge.Game.Schemas.SessionEvent{}
+    |> TalesForge.Game.Schemas.SessionEvent.changeset(%{
+      game_session_id: session_id,
+      kind: "world_fact",
+      actor: "world",
+      player_aware: false,
+      tick: 0,
+      turn_number: 5,
+      payload: %{
+        "entity_id" => entity_id,
+        "fact" => %{"kind" => "fact", "text" => text, "source" => "narration", "turn" => 5}
+      }
+    })
+    |> TalesForge.Repo.insert!()
   end
 end

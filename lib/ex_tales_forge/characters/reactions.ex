@@ -107,11 +107,10 @@ defmodule TalesForge.Characters.Reactions do
   def stances, do: @stances
 
   @doc """
-  On when `NPC_REACTIONS` (or `WORLD_AGENTS`, where this is a Person agent's
-  System 1 reaction) is on and a TypeSafe key is configured.
+  On when `NPC_REACTIONS` is on and a TypeSafe key is configured.
   """
   @spec enabled?() :: boolean()
-  def enabled?, do: (Config.npc_reactions?() or Config.world_agents?()) and configured?()
+  def enabled?, do: Config.npc_reactions?() and configured?()
 
   @doc """
   True when a TypeSafe (Jev) API key is configured in `config :jev, :api_key`

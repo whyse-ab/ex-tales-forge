@@ -44,7 +44,6 @@ defmodule TalesForge.Ops.Playtest.RunnerTest do
 
     assert %{
              "npc_reactions" => "off",
-             "world_agents" => "off",
              "llm_provider" => "mock",
              "jev_rubric" => "jev-affect-v1-" <> _
            } = run.flags

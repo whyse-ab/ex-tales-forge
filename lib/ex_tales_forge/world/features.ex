@@ -24,15 +24,6 @@ defmodule TalesForge.World.Features do
   @typedoc "A known feature name."
   @type t :: String.t()
 
-  @doc ~S"""
-  The known features, in load order.
-
-      iex> TalesForge.World.Features.all()
-      ["inn_world", "antagonist", "hierarchical_locations"]
-  """
-  @spec all() :: [t()]
-  def all, do: @known
-
   @doc """
   The features a new session gets: `inn_world` and `antagonist` always,
   `hierarchical_locations` from its env flag.

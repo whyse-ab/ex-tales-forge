@@ -87,9 +87,8 @@ defmodule TalesForge.World.Canon.SeedPatch do
   defp change(%Difference{} = d, dir) do
     fact = %{"kind" => d.session["kind"] || "fact", "text" => d.session["text"]}
 
-    {"#{dir}/world_agents.json",
-     "Add to the \"facts\" of entity #{inspect(d.entity_id)}:\n" <>
-       Jason.encode!(fact, pretty: true)}
+    {"#{dir}/world/#{d.entity_id}.md (a place) or #{dir}/npcs/#{d.entity_id}.json (an NPC)",
+     "Add the fact to entity #{inspect(d.entity_id)}:\n" <> Jason.encode!(fact, pretty: true)}
   end
 
   defp exits(%{"exits" => exits}) when is_list(exits), do: "[" <> Enum.join(exits, ", ") <> "]"

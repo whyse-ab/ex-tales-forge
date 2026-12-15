@@ -152,8 +152,6 @@ lib/ex_tales_forge/game/checks/premise_check.ex -> TalesForge.World.Clock
 lib/ex_tales_forge/game/context.ex -> TalesForge.World.Crossroads
 lib/ex_tales_forge/game/context.ex -> TalesForge.World.Schemas.Scene
 lib/ex_tales_forge/game/intent/intent.ex -> TalesForge.World.Clock
-lib/ex_tales_forge/game/outcome.ex -> TalesForge.World.Extract
-lib/ex_tales_forge/game/outcome.ex -> TalesForge.World.Extract.Job
 lib/ex_tales_forge/game/processor/scene.ex -> TalesForge.World.Crossroads
 lib/ex_tales_forge/game/processor/scene.ex -> TalesForge.World.Schemas.Scene
 lib/ex_tales_forge/game/rules/combat.ex -> TalesForge.World.Crossroads
@@ -197,7 +195,6 @@ lib/ex_tales_forge/game/play_panel.ex -> TalesForge.Characters.Cast
 lib/ex_tales_forge/game/rules/combat.ex -> TalesForge.Characters.Cast
 lib/ex_tales_forge/game/turn/state.ex -> TalesForge.Characters.Reactions
 lib/ex_tales_forge/game/records/persist.ex -> TalesForge.Characters.Memory.Compression
-lib/ex_tales_forge/world.ex -> TalesForge.Characters.Cast
 lib/ex_tales_forge/world/adventures.ex -> TalesForge.Characters.Creation
 lib/ex_tales_forge/world/crossroads.ex -> TalesForge.Characters.Psyche
 lib/ex_tales_forge/world/pack.ex -> TalesForge.Characters.Defaults
@@ -227,7 +224,6 @@ lib/ex_tales_forge/game/checks/premise_check.ex -> TalesForge.AI.Calls.Steps
 lib/ex_tales_forge/game/context.ex -> TalesForge.AI.Prompt.Files
 lib/ex_tales_forge/game/rolls.ex -> TalesForge.AI.Calls.Steps
 lib/ex_tales_forge/game/outcome.ex -> TalesForge.AI.Calls.Steps
-lib/ex_tales_forge/game/outcome.ex -> TalesForge.AI.Calls.Tags
 lib/ex_tales_forge/game/turn.ex -> TalesForge.AI.Calls.Steps
 lib/ex_tales_forge/game/turn.ex -> TalesForge.AI.Calls.Tags
 lib/ex_tales_forge/game/turn.ex -> TalesForge.AI.LLM
@@ -245,8 +241,6 @@ lib/ex_tales_forge/game/records/persist.ex -> TalesForge.AI.GMReasoning
 lib/ex_tales_forge/game/records/persist.ex -> TalesForge.AI.GMReasoning.At
 lib/ex_tales_forge/game/records/persist.ex -> TalesForge.AI.LLM
 lib/ex_tales_forge/world/canon.ex -> TalesForge.AI.Calls
-lib/ex_tales_forge/world/extract.ex -> TalesForge.AI.Calls.Steps
-lib/ex_tales_forge/world/extract.ex -> TalesForge.AI.LLM
 lib/ex_tales_forge_web/live/admin/costs_live.ex -> TalesForge.AI.Calls
 lib/ex_tales_forge_web/live/admin/costs_live.ex -> TalesForge.AI.Calls.JevHealth
 lib/ex_tales_forge_web/live/admin/costs_live.ex -> TalesForge.AI.Calls.Metrics

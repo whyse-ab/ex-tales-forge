@@ -24,7 +24,6 @@ defmodule TalesForge.Game.Rules.SkillSplitTest do
     turn_outcome_in_prompt: false,
     npc_dialogue_memory: false,
     npc_reactions: false,
-    world_agents: false,
     skill_detail_level: false,
     skill_split: false
   }

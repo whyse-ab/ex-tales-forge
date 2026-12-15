@@ -29,9 +29,7 @@ defmodule TalesForge.Game.PromptPrefixTest do
     "Situation:",
     "Earlier turns (already resolved):",
     "## Present NPCs",
-    "## NPC reactions",
-    "## World facts",
-    "## Prices this turn"
+    "## NPC reactions"
   ]
 
   setup do
@@ -277,25 +275,12 @@ defmodule TalesForge.Game.PromptPrefixTest do
     "confidence" => 0.8
   }
 
-  # ... and world facts (WORLD_AGENTS=on), also per-turn only.
-  @world_facts [
-    %{
-      id: "taproom",
-      name: "The taproom",
-      kind: :location,
-      role: :here,
-      facts: [%{"kind" => "price", "text" => "Room: 3 silver", "source" => "pack"}]
-    }
-  ]
-
   defp gm_messages(session, turn_number, text) do
     {player_action, handler} = action(text)
 
     session
     |> Context.build_gm_context()
     |> Map.put(:npc_reactions, [@reaction])
-    |> Map.put(:world_facts, @world_facts)
-    |> Map.put(:price_lines, ["Purchase: Bowl of stew, 5 copper, paid (server)"])
     |> Assemble.gm_messages(
       %Files.GmTurn{
         mechanical: %MechanicalResolution{skill: "insight", roll: 14, outcome: "success"},
@@ -303,7 +288,7 @@ defmodule TalesForge.Game.PromptPrefixTest do
         handler: handler,
         turn_number: turn_number
       },
-      flags: %{world_agents: true, npc_reactions: true}
+      flags: %{npc_reactions: true}
     )
   end
 
