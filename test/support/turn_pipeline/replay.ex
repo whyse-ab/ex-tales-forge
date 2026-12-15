@@ -49,7 +49,6 @@ defmodule TalesForge.TurnPipeline.Replay do
 
   @flags %{
     "outcome_record" => "TURN_OUTCOME_IN_PROMPT",
-    "state_from_mechanics" => "TURN_STATE_FROM_MECHANICS",
     "npc_memory" => ["NPC_DIALOGUE_MEMORY", "NPC_REACTIONS"],
     "history_strip" => "HISTORY_STRIP_INJECTION"
   }

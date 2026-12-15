@@ -126,7 +126,7 @@ defmodule TalesForge.Game.Checks.ProseCheck do
   end
 
   @doc """
-  The kinds that count with no flag, for a turn with the `clarify` question
+  The kinds that count, for a turn with the `clarify` question
   (`TalesForge.Game.Intent.Clarify`, nil on a clear turn) and the outcome `record`.
   `:wound` always counts. An unclear turn moves nothing, so coins handed
   over and items count there too (a price the question quotes does not).

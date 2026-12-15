@@ -25,7 +25,7 @@ defmodule TalesForge.Game.TurnRecordTest do
   alias TalesForge.Repo
 
   @fixture Path.expand("../../fixtures/turn_replay/gorim_c716026a.json", __DIR__)
-  @env ~w(TURN_STATE_FROM_MECHANICS TURN_APPLY_OUTCOMES TURN_OUTCOME_IN_PROMPT)
+  @env ~w(TURN_OUTCOME_IN_PROMPT)
   @buy_text "how about both the stew and the bread? I smile - my stomach says there is room for both"
 
   setup do

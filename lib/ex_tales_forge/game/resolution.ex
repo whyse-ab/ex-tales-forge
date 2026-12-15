@@ -45,7 +45,6 @@ defmodule TalesForge.Game.Resolution do
   alias TalesForge.Game.Actions.PlayerAction
   alias TalesForge.Game.Actions.SingleAction
 
-  alias TalesForge.Game.Apply
   alias TalesForge.Game.Resolution.Goods
   alias TalesForge.Game.Resolution.WorldStep
   alias TalesForge.Game.Rules.Train
@@ -109,22 +108,18 @@ defmodule TalesForge.Game.Resolution do
   end
 
   # Goods on the chronicle, the catalogue and the premise of the goods. Gives
-  # the world, the goods result and `board` with the handler marked rejected
-  # or as an unpaid sleep.
+  # the world, the goods result and `board` with the handler marked rejected.
   defp trade_step(world_before, %__MODULE__{handler: handler} = board) do
     world_before = put_in(world_before, ["character"], board.character)
     {world_goods, goods_result, booked} = Goods.goods(world_before, board)
     {world_traded, traded, catalogued} = Goods.catalogue({world_goods, goods_result}, booked)
 
-    inventory_result = premise_result(handler, traded)
-
     handler =
       handler
-      |> mark_rejected(inventory_result)
-      |> unpaid_sleep(inventory_result)
-      |> decided_trade(inventory_result, board.player_action.action)
+      |> mark_rejected(traded)
+      |> decided_trade(traded, board.player_action.action)
 
-    {world_traded, inventory_result, %{catalogued | handler: handler}}
+    {world_traded, traded, %{catalogued | handler: handler}}
   end
 
   # The move, who is present, then the pause or the training.
@@ -224,9 +219,6 @@ defmodule TalesForge.Game.Resolution do
     Map.put(character, "reflecting", Enum.sort(Enum.uniq(already ++ skills)))
   end
 
-  defp long_rest?(%{state_hints: %{"sleep_ticks" => _}} = handler),
-    do: handler |> Actions.tick_delta() |> Progression.long_rest?()
-
   defp long_rest?(%{handler: "wait"} = handler),
     do: handler |> Actions.tick_delta() |> Progression.long_rest?()
 
@@ -292,11 +284,6 @@ defmodule TalesForge.Game.Resolution do
     |> Map.put("present_npcs", Characters.sync_present(session.id, location_id))
   end
 
-  defp premise_result(%{state_hints: %{"lodging_rejected" => true, "reason" => reason}}, _result),
-    do: {:error, reason}
-
-  defp premise_result(_handler, result), do: result
-
   # Stage 3 rejected the action, so the turn costs no game time
   # (Actions.tick_delta/1).
   defp mark_rejected(handler, {:error, _reason}),
@@ -350,9 +337,4 @@ defmodule TalesForge.Game.Resolution do
     do: put_trade(handler, trade)
 
   def trade_outcome(handler, _board_handler), do: handler
-
-  # A failed room payment gives the short sleep, with no paid bed.
-  defp unpaid_sleep(handler, {:error, _reason}), do: Apply.unpaid_sleep(handler)
-
-  defp unpaid_sleep(handler, _result), do: handler
 end

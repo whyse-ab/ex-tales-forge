@@ -1,6 +1,6 @@
 defmodule TalesForge.Game.TurnApplyTest do
   @moduledoc """
-  TURN_APPLY_OUTCOMES: stage 3 applies sleep, pay and move to the state.
+  Sleep, pay and move turns: the room payment and the moves.
   The cases come from Gentry's v179 playtest session 75bc6057.
   """
   use TalesForge.DataCase, async: false
@@ -14,9 +14,7 @@ defmodule TalesForge.Game.TurnApplyTest do
   alias TalesForge.Game.Actions.PlayerAction
   alias TalesForge.Game.Actions.SingleAction
 
-  alias TalesForge.Characters.Schemas.GameCharacter
   alias TalesForge.Game.Effects
-  alias TalesForge.Game.Chronicle
   alias TalesForge.Game.Gm
   alias TalesForge.Game.Rolls
   alias TalesForge.Game.Notice
@@ -27,18 +25,8 @@ defmodule TalesForge.Game.TurnApplyTest do
   alias TalesForge.Game.Records.Persist
   alias TalesForge.Game.Sessions
   alias TalesForge.Game.Turn.State
-  alias TalesForge.Repo
 
-  alias TalesForge.World.Clock
-
-  import Ecto.Query
-
-  doctest TalesForge.Game.Apply
-  doctest TalesForge.World.Clock, only: [ticks_to_morning: 1]
-
-  @room_copper 30
-
-  defp play(session, text, action, flags) do
+  defp play(session, text, action) do
     me = self()
 
     adapters = %Effects{
@@ -58,7 +46,7 @@ defmodule TalesForge.Game.TurnApplyTest do
     player_action = %PlayerAction{overall_intent: text, action: intent(session, text, action)}
 
     {session, 1}
-    |> State.new({text, player_action}, adapters: adapters, flags: flags, role: :playtest)
+    |> State.new({text, player_action}, adapters: adapters, flags: %{}, role: :playtest)
     |> PremiseCheck.Step.check()
     |> Rolls.apply()
     |> Reactions.react()
@@ -71,24 +59,6 @@ defmodule TalesForge.Game.TurnApplyTest do
     assert_received {:stored, world, handler}
     {world, handler}
   end
-
-  # The purse on the chronicle (#920).
-  defp purse(session_id, slug) do
-    id =
-      Repo.one!(
-        from(c in GameCharacter,
-          where: c.game_session_id == ^session_id and c.slug == ^slug,
-          select: c.id
-        )
-      )
-
-    TalesForge.World.Coins.add_coins(%{}, Chronicle.purse(Chronicle.load(session_id), id))
-  end
-
-  defp copper(coins),
-    do:
-      Map.get(coins, "gold", 0) * 500 + Map.get(coins, "silver", 0) * 10 +
-        Map.get(coins, "copper", 0)
 
   # A move is validated by the intent step, as Jev's reading is
   # (`TalesForge.Game.Intent`): the words settle where it goes.
@@ -111,72 +81,17 @@ defmodule TalesForge.Game.TurnApplyTest do
     %{session | world_state: world}
   end
 
-  @on %{turn_apply_outcomes: true}
   @spend %SingleAction{action_type: :spend, target: nil, parameters: %{"amount_copper" => 0}}
   @pay_sleep "I pay for a room and go to sleep"
 
   describe "pay for a room and go to sleep" do
-    test "at the Crossroads inn: Marta is a guest, so the payment is refused and the clock moves 1 hour" do
-      s = session("crossroads_ledger", "weary_pilgrim", ["marta_kellen"])
-      tick = s.world_state["world_tick"]
-      marta = purse(s.id, "marta_kellen")
-
-      {world, handler} = play(s, @pay_sleep, @spend, @on)
-
-      assert world["character"]["coins"] == s.world_state["character"]["coins"]
-      assert purse(s.id, "marta_kellen") == marta
-      assert handler.notes =~ "no paid bed"
-      assert world["world_tick"] == tick + 4
-    end
-
-    test "at the Valley Inn, Brenna is paid even when Cobb is also present" do
-      s = session("tin_valley", "valley_inn", ["cobb", "innkeep"])
-      tick = s.world_state["world_tick"]
-      brenna = purse(s.id, "innkeep")
-      cobb = purse(s.id, "cobb")
-
-      {world, _handler} = play(s, @pay_sleep, @spend, @on)
-
-      assert copper(world["character"]["coins"]) ==
-               copper(s.world_state["character"]["coins"]) - @room_copper
-
-      assert copper(purse(s.id, "innkeep")) == copper(brenna) + @room_copper
-      assert purse(s.id, "cobb") == cobb
-      assert world["world_tick"] == tick + Clock.ticks_to_morning(tick)
-    end
-
-    test "in the square: the payment is rejected and the clock moves 1 hour" do
-      s = session("crossroads_ledger", "crossroads_square", [])
-      tick = s.world_state["world_tick"]
-
-      {world, handler} = play(s, @pay_sleep, @spend, @on)
-
-      assert handler.state_hints["lodging_rejected"]
-      assert world["character"]["coins"] == s.world_state["character"]["coins"]
-      assert world["world_tick"] == tick + 4
-    end
-
-    test "with no coins: the clock moves 1 hour" do
-      s = session("crossroads_ledger", "weary_pilgrim", ["marta_kellen"])
-
-      s =
-        put_in(s.world_state["character"]["coins"], %{"gold" => 0, "silver" => 0, "copper" => 0})
-
-      tick = s.world_state["world_tick"]
-
-      {world, handler} = play(s, @pay_sleep, @spend, @on)
-
-      assert handler.notes =~ "no paid bed"
-      assert world["world_tick"] == tick + 4
-    end
-
     # The payment is refused and nothing else is done, so the turn costs no
     # time (playtest v392; it cost one tick before).
-    test "flag off: no coins move, and the refused turn costs no time" do
+    test "no coins move, and the refused turn costs no time" do
       s = session("crossroads_ledger", "weary_pilgrim", ["marta_kellen"])
       tick = s.world_state["world_tick"]
 
-      {world, _handler} = play(s, @pay_sleep, @spend, %{})
+      {world, _handler} = play(s, @pay_sleep, @spend)
 
       assert world["character"]["coins"] == s.world_state["character"]["coins"]
       assert world["world_tick"] == tick
@@ -188,29 +103,10 @@ defmodule TalesForge.Game.TurnApplyTest do
     tick = s.world_state["world_tick"]
     rest = %SingleAction{action_type: :rest, target: nil, parameters: %{}}
 
-    {world, handler} = play(s, "I lie down in the field and go to sleep", rest, @on)
+    {world, handler} = play(s, "I lie down in the field and go to sleep", rest)
 
     assert handler.notes =~ "no bed"
     assert world["world_tick"] == tick + 4
-  end
-
-  test "a payment in silver words costs that amount" do
-    s = session("crossroads_ledger", "weary_pilgrim", ["marta_kellen"])
-
-    pay_marta = %{@spend | target: "marta_kellen"}
-    {world, _handler} = play(s, "I pay Marta two silver for the ale", pay_marta, @on)
-
-    assert copper(world["character"]["coins"]) == copper(s.world_state["character"]["coins"]) - 20
-  end
-
-  # #470 retest (session 8a9dbde9): an ale is bought from the stock, so
-  # the seller is paid; a payment with no amount and no seller moves nothing.
-  test "an ale paid with no amount is no payment: nothing moves" do
-    s = session("crossroads_ledger", "weary_pilgrim", ["marta_kellen"])
-
-    {world, _handler} = play(s, "I pay for an ale", @spend, @on)
-
-    assert world["character"]["coins"] == s.world_state["character"]["coins"]
   end
 
   describe "move" do
@@ -279,23 +175,10 @@ defmodule TalesForge.Game.TurnApplyTest do
       s = session("crossroads_ledger", "weary_pilgrim", ["marta_kellen"])
       buy = %SingleAction{action_type: :buy, target: "marta_kellen", parameters: %{}}
 
-      {world, _handler} = play(s, "I order a meal.", buy, @on)
+      {world, _handler} = play(s, "I order a meal.", buy)
 
       assert world["character"]["coins"] == s.world_state["character"]["coins"]
       assert gm_prompt() =~ "The server refused this trade"
-    end
-
-    test "turn 8: a room payment to Marta at the inn costs the room and 8 hours" do
-      s = session("crossroads_ledger", "weary_pilgrim", ["marta_kellen"])
-      tick = s.world_state["world_tick"]
-      pay = %SingleAction{action_type: :spend, target: "marta_kellen", parameters: %{}}
-
-      {world, _handler} = play(s, "I pay for a room and go to sleep.", pay, @on)
-
-      assert copper(world["character"]["coins"]) ==
-               copper(s.world_state["character"]["coins"]) - @room_copper
-
-      assert world["world_tick"] == tick + Clock.ticks_to_morning(tick)
     end
   end
 
@@ -353,40 +236,10 @@ defmodule TalesForge.Game.TurnApplyTest do
       s = session("crossroads_ledger", "weary_pilgrim", ["marta_kellen"])
       buy = %SingleAction{action_type: :buy, target: nil, parameters: %{}}
 
-      {world, _handler} = play(s, "I buy a meal", buy, @on)
+      {world, _handler} = play(s, "I buy a meal", buy)
 
       assert world["character"]["coins"] == s.world_state["character"]["coins"]
       assert gm_prompt() =~ "The server refused this trade"
     end
-
-    test "141e1b85 turn 5: room and sleep give the GM the clock after the sleep" do
-      s = session("crossroads_ledger", "weary_pilgrim", ["marta_kellen"])
-      pay = %SingleAction{action_type: :spend, target: "marta_kellen", parameters: %{}}
-
-      {world, _handler} = play(s, "I pay for a room and go to sleep", pay, @on)
-
-      assert gm_prompt() =~ "Time: #{world["world_clock"]}."
-    end
-  end
-
-  test "session 11f60fb5 turn 7: room and sleep at dusk (tick 41) wake in the morning, and the GM gets that time" do
-    s = session("crossroads_ledger", "weary_pilgrim", ["marta_kellen"])
-
-    s = %{
-      s
-      | world_state:
-          s.world_state
-          |> Map.put("world_tick", 41)
-          |> Map.put("world_clock", Clock.format(41))
-    }
-
-    pay = %SingleAction{action_type: :spend, target: "marta_kellen", parameters: %{}}
-
-    {world, _handler} = play(s, "I pay for a room and go to sleep", pay, @on)
-    prompt = gm_prompt()
-
-    assert world["world_clock"] == "Day 2 · morning"
-    assert prompt =~ "The character wakes at Day 2 · morning."
-    assert prompt =~ "Time: Day 2 · morning."
   end
 end

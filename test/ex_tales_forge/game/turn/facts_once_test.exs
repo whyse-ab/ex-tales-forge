@@ -75,7 +75,7 @@ defmodule TalesForge.Game.Turn.FactsOnceTest do
 
     Turn.run(id, {text, action},
       adapters: adapters,
-      flags: %{turn_apply_outcomes: true},
+      flags: %{},
       role: :playtest
     )
   end

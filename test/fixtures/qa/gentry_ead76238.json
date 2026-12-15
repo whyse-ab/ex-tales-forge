@@ -1,5 +1,5 @@
 {
-  "_doc": "Gentry's playtest QA 2026-10-14 07:13, session ead76238 (Crossroads Hamlet, Elara, playtest 53d05ef, TURN_APPLY_OUTCOMES on). Player text, the Jev read (ai_calls turn.intent meta) and the stored GM prose.",
+  "_doc": "Gentry's playtest QA 2026-10-14 07:13, session ead76238 (Crossroads Hamlet, Elara, playtest 53d05ef). Player text, the Jev read (ai_calls turn.intent meta) and the stored GM prose.",
   "turns": [
     {
       "turn": 1,

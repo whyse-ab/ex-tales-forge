@@ -1,10 +1,9 @@
 defmodule TalesForge.Game.Rules.TurnRulesTest do
   @moduledoc """
   The provisional turn rules (`TalesForge.Game.Rules.TurnRules`) and the prose
-  post-check (`TalesForge.Game.Checks.ProseCheck`). With
-  `TURN_STATE_FROM_MECHANICS=on`, "pay for a room" in Crossroads Square
-  (Gentry's session 0caf, turn 10 as it happened) is rejected with the reason
-  "nobody here rents rooms".
+  post-check (`TalesForge.Game.Checks.ProseCheck`). "Pay for a room" in
+  Crossroads Square (Gentry's session 0caf, turn 10 as it happened) fails on
+  the missing amount.
   """
   use TalesForge.DataCase, async: false
 
@@ -21,7 +20,7 @@ defmodule TalesForge.Game.Rules.TurnRulesTest do
   doctest TalesForge.Game.Rules.TurnRules
   doctest TalesForge.Game.Checks.ProseCheck
 
-  @env ~w(TURN_OUTCOME_IN_PROMPT TURN_STATE_FROM_MECHANICS)
+  @env ~w(TURN_OUTCOME_IN_PROMPT)
 
   setup do
     saved = Map.new(@env, &{&1, System.get_env(&1)})
@@ -77,24 +76,7 @@ defmodule TalesForge.Game.Rules.TurnRulesTest do
     |> Repo.one!()
   end
 
-  test "flag on: a room payment with nobody here who rents rooms is rejected" do
-    System.put_env("TURN_STATE_FROM_MECHANICS", "on")
-    record = play_room_payment()
-
-    assert [
-             %{
-               "status" => "rejected",
-               "reason" => "nobody here rents rooms",
-               "code" => "no_seller"
-             }
-           ] =
-             record["actions"]
-
-    assert record["clock"]["tick_after"] == record["clock"]["tick_before"]
-  end
-
   test "flag off: the payment fails as before, on the missing amount" do
-    System.put_env("TURN_STATE_FROM_MECHANICS", "off")
     record = play_room_payment()
 
     assert [%{"status" => "rejected", "code" => "missing_parameter"}] = record["actions"]

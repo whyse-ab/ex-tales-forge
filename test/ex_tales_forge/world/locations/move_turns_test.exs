@@ -1,7 +1,7 @@
 defmodule TalesForge.World.Locations.MoveTurnsTest do
   @moduledoc """
-  Moves through the real turn path (`TalesForge.Game.Turn.run/3`)
-  with TURN_APPLY_OUTCOMES on: the intent is Jev's reading
+  Moves through the real turn path (`TalesForge.Game.Turn.run/3`):
+  the intent is Jev's reading
   through `TalesForge.AI.Jev.Intent.decide/1` (band, clarify step and validation
   against the session's intent context), as in `TalesForge.Game.Sessions`.
   Playtest sessions 9747d773 and 39fcbc9d (2026-10-21).
@@ -30,12 +30,8 @@ defmodule TalesForge.World.Locations.MoveTurnsTest do
   doctest TalesForge.Game.NarratedArrival
 
   setup do
-    System.put_env("TURN_APPLY_OUTCOMES", "on")
-
     on_exit(fn ->
-      for flag <-
-            ~w(TURN_APPLY_OUTCOMES LLM_PROVIDER XAI_API_KEY),
-          do: System.delete_env(flag)
+      for flag <- ~w(LLM_PROVIDER XAI_API_KEY), do: System.delete_env(flag)
     end)
 
     stub_llm(fn _kind, _user -> :default end)

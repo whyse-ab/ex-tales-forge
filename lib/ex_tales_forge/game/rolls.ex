@@ -250,7 +250,6 @@ defmodule TalesForge.Game.Rolls do
   alias TalesForge.Game.Actions.ActionResult
   alias TalesForge.Game.Actions.MechanicalResolution
   alias TalesForge.Game.Actions.PlayerAction
-  alias TalesForge.Game.Apply
   alias TalesForge.Game.Checks.SelfCheck.Step, as: TurnSelfCheck
   alias TalesForge.Game.Chronicle
   alias TalesForge.Game.Combat, as: TurnCombat
@@ -261,7 +260,6 @@ defmodule TalesForge.Game.Rolls do
   alias TalesForge.Game.Rules.Rest
   alias TalesForge.Game.Rules.SkillSplit
   alias TalesForge.Game.Rules.TargetCheck
-  alias TalesForge.Game.Rules.TurnRules
   alias TalesForge.Game.Turn.State
   alias TalesForge.World, as: WorldAgents
 
@@ -354,22 +352,17 @@ defmodule TalesForge.Game.Rolls do
 
   defp rules(%State{intent: player_action} = turn) do
     {targeted, ruled, target} = ruled(turn)
-    apply? = State.flag?(turn, :turn_apply_outcomes)
-
-    # TURN_APPLY_OUTCOMES=on: the board books the played action (with the
-    # payment amount). Off: the board gets the action of the intent step.
-    board_action = if apply?, do: targeted, else: player_action
 
     {character, rolled} = roll(turn, targeted, ruled)
     fight = TurnCombat.exchange(turn, target, rolled)
-    board = board(turn, {character, ruled, board_action, rolled}, fight)
+    # The board gets the action of the intent step.
+    board = board(turn, {character, ruled, player_action, rolled}, fight)
 
-    # TURN_APPLY_OUTCOMES=on: the GM gets the handler after the board, for
-    # example the short sleep after a failed room payment. Off: the handler
-    # before it. Both with the board's decision on a buy or a sale.
+    # The GM gets the handler before the board, with the board's decision on
+    # a buy or a sale.
     # JEV_SELF_CHECK=on: the GM's self-check facts, from after the trade.
     handler =
-      if(apply?, do: board.handler, else: ruled)
+      ruled
       |> Resolution.trade_outcome(board.handler)
       |> TurnSelfCheck.hint(turn, board.world)
 
@@ -377,12 +370,11 @@ defmodule TalesForge.Game.Rolls do
       %{rolled | improvements: board.improvements, training: board.training}
       |> with_exchange(fight.exchange)
 
-    {handler, mechanical, board, board_action, fight.exchange}
+    {handler, mechanical, board, player_action, fight.exchange}
   end
 
-  # The rules before the roll: the action handler, rest, the outcomes, the
-  # place, the target and the lodging. Returns the played action, the
-  # handler and the combat target.
+  # The rules before the roll: the action handler, rest, the place and the
+  # target. Returns the played action, the handler and the combat target.
   defp ruled(%State{intent: player_action} = turn) do
     world = State.world_before(turn)
 
@@ -392,13 +384,10 @@ defmodule TalesForge.Game.Rolls do
       |> Rest.apply(world, player_action.overall_intent)
 
     {played, premised} =
-      {handler, player_action}
-      |> apply_outcomes({world, turn.cast}, State.flag?(turn, :turn_apply_outcomes))
-      |> target_block({world, turn.cast}, turn.raw_action)
+      target_block({player_action, handler}, {world, turn.cast}, turn.raw_action)
 
     ruled_before_target =
       premised
-      |> lodging_rules(turn, played)
       |> injection_block(turn.injected)
       |> TurnSelfCheck.only_ask(turn)
 
@@ -487,71 +476,6 @@ defmodule TalesForge.Game.Rolls do
         {TurnCombat.unrolled(played), blocked}
     end
   end
-
-  # TURN_STATE_FROM_MECHANICS=on (provisional rule): "pay for a room" with
-  # nobody here who rents rooms is rejected (TalesForge.Game.Rules.TurnRules).
-  defp lodging_block(%{state_hints: %{"rejected" => true}} = handler, _world, _action),
-    do: handler
-
-  defp lodging_block(handler, world, player_action) do
-    if player_action.action.action_type == :spend and
-         Rest.lodging_then_sleep?(player_action.overall_intent || "") and
-         not TurnRules.lodging_seller?(world, world["location_id"]) do
-      %ActionResult{
-        handler: "narrate",
-        notes: "Room payment: nobody here rents rooms.",
-        state_hints: %{
-          "lodging_rejected" => true,
-          "rejected" => true,
-          "reason" => TurnRules.nobody_rents_rooms()
-        }
-      }
-    else
-      handler
-    end
-  end
-
-  # TURN_APPLY_OUTCOMES=on: a purchase of a service is a payment, a payment
-  # gets its amount, and a talk that sets out for an unknown place keeps the
-  # character here (TalesForge.Game.Apply). Moves are settled by the intent
-  # step (TalesForge.World.destination/3).
-  # Takes the {handler, action} pair. Returns {action, handler}.
-  defp apply_outcomes({handler, played}, _scene, false), do: {played, handler}
-
-  defp apply_outcomes({handler, played}, {world, cast}, true) do
-    {listed, item} = Apply.item_buy(played, handler, cast)
-
-    {paid, priced} =
-      listed |> Apply.put_lodging_payee(world, cast) |> Apply.put_spend_amount(item)
-
-    moved =
-      priced
-      |> Apply.wait_until(world, played.overall_intent)
-      |> Apply.service_prices(world, played.overall_intent)
-
-    {paid, moved}
-  end
-
-  # TURN_APPLY_OUTCOMES=on: "pay for a room and go to sleep" also plays the
-  # sleep. A rejected payment gets the short sleep.
-  defp sleep_after_lodging(handler, world, player_action),
-    do: Apply.sleep_after_lodging(handler, world, player_action.overall_intent)
-
-  # The room payment rules (lodging_block/3 and sleep_after_lodging/3), each
-  # behind its flag.
-  defp lodging_rules(handler, turn, played) do
-    world = State.world_before(turn)
-    apply? = State.flag?(turn, :turn_apply_outcomes)
-    lodging? = apply? or State.flag?(turn, :turn_state_from_mechanics)
-
-    handler
-    |> when_on(lodging?, &lodging_block(&1, world, played))
-    |> when_on(apply?, &sleep_after_lodging(&1, world, played))
-  end
-
-  # A rule step that only runs when its flag is on.
-  defp when_on(handler, true, step), do: step.(handler)
-  defp when_on(handler, false, _step), do: handler
 
   # HISTORY_STRIP_INJECTION=on: an injection turn plays no action.
   defp injection_block(handler, false), do: handler

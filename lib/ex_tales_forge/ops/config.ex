@@ -233,28 +233,6 @@ defmodule TalesForge.Ops.Config do
   def npc_first_meeting?,
     do: System.get_env("NPC_FIRST_MEETING", "on") not in ~w(off false 0)
 
-  @doc """
-  Turn pipeline PR 3: coins, items, location and clock come only from stage 3.
-  The server runs the prose post-check (`TalesForge.Game.Checks.ProseCheck`, log
-  only), and rejects a room payment with nobody here who rents rooms:
-  TURN_STATE_FROM_MECHANICS=on. Default off.
-  """
-  @spec turn_state_from_mechanics?() :: boolean()
-  def turn_state_from_mechanics?,
-    do: on?("TURN_STATE_FROM_MECHANICS")
-
-  @doc """
-  Stage 3 applies the outcome of sleep, pay and move to the state
-  (`TalesForge.Game.Apply`): a payment with no amount uses the coin
-  amount in the text or the service price, "pay for a room and go to sleep"
-  also plays the sleep, and a move to an unknown place is rejected. It also
-  turns on the room-payment rule of `TalesForge.Game.Rules.TurnRules`:
-  TURN_APPLY_OUTCOMES=on. Default off.
-  """
-  @spec turn_apply_outcomes?() :: boolean()
-  def turn_apply_outcomes?,
-    do: on?("TURN_APPLY_OUTCOMES")
-
   @doc "World agents prototype (persons/locations hold facts for the GM): WORLD_AGENTS=on. Default off."
   def world_agents?, do: on?("WORLD_AGENTS")
 

@@ -167,10 +167,6 @@ defmodule TalesForge.Game.Rules.Actions do
   defp hints(:inventory, action, _ticks),
     do: %{"action_type" => Atom.to_string(action.action_type), "parameters" => action.parameters}
 
-  # TURN_APPLY_OUTCOMES=on: a room payment that also plays the sleep
-  # (TalesForge.Game.Apply.sleep_after_lodging/3).
-  def tick_delta(%{state_hints: %{"sleep_ticks" => ticks}}), do: Clock.clamp_wait(ticks)
-
   def tick_delta(%{handler: handler, state_hints: %{"ticks" => ticks}})
       when handler in ["wait", "train", "work"] do
     Clock.clamp_wait(ticks)

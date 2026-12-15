@@ -146,7 +146,6 @@ lib/ex_tales_forge/ops/playtest/character_changes.ex -> TalesForge.World.Pack
 lib/ex_tales_forge/ops/playtest/jev_scorer.ex -> TalesForge.World.Features
 lib/ex_tales_forge/game/tales.ex -> TalesForge.World.Adventures
 lib/ex_tales_forge/game/rules/actions.ex -> TalesForge.World.Clock
-lib/ex_tales_forge/game/apply.ex -> TalesForge.World.Clock
 lib/ex_tales_forge/game/resolution.ex -> TalesForge.World.Clock
 lib/ex_tales_forge/game/resolution.ex -> TalesForge.World.Crossroads
 lib/ex_tales_forge/game/checks/narration.ex -> TalesForge.World.Clock
