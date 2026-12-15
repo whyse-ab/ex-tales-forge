@@ -43,19 +43,33 @@ defmodule TalesForge.Game.Ledger.Allowed do
   """
   @spec commands([Facts.row()], String.t(), String.t() | nil) :: [String.t()]
   def commands(rows, actor, character \\ nil) do
-    values = %{
-      items: Enum.map(Facts.items(rows), &Facts.name(rows, &1)),
-      people: for(id <- Facts.people(rows), id != actor, do: Facts.word(rows, id)),
-      hooks: Enum.map(Hooks.hooks(rows), & &1.id),
-      open_offer: Offers.open(rows, actor) != nil,
-      offerable: rows |> allowed(actor, character) |> Layers.Hooks.offerable()
-    }
+    values = values(rows, actor, character)
 
     for command <- Commands.all(),
         grammar = command.grammar(),
         offered?(grammar, values),
         line <- lines(grammar, values),
         do: line
+  end
+
+  @doc """
+  The hooks of the `offer_lead` commands of `actor` for the player
+  `character`: the merge of the layers (`allowed/3`), the one place of the
+  "already offered" rule.
+  """
+  @spec offerable([Facts.row()], String.t(), String.t() | nil) :: [String.t()]
+  def offerable(rows, actor, character),
+    do: rows |> allowed(actor, character) |> Layers.Hooks.offerable()
+
+  # What the arguments of a grammar can be filled with.
+  defp values(rows, actor, character) do
+    %{
+      items: Enum.map(Facts.items(rows), &Facts.name(rows, &1)),
+      people: for(id <- Facts.people(rows), id != actor, do: Facts.word(rows, id)),
+      hooks: Enum.map(Hooks.hooks(rows), & &1.id),
+      open_offer: Offers.open(rows, actor) != nil,
+      offerable: offerable(rows, actor, character)
+    }
   end
 
   defp offered?(%{needs: :open_offer}, values), do: values.open_offer

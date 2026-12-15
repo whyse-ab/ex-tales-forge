@@ -18,23 +18,21 @@ defmodule TalesForgeWeb.PlayLive.Said do
   character, with no engine line.
   """
   @spec show(Phoenix.LiveView.Socket.t(), String.t(), map()) :: Phoenix.LiveView.Socket.t()
-  def show(socket, text, %{outcome: {:clarify, _reason}} = said) do
+  def show(socket, text, %{outcome: outcome} = said) do
     id = "ledger-#{System.unique_integer([:positive])}"
 
     socket
     |> stream_insert(:entries, %{id: id <> "-player", role: "player", text: text})
-    |> narrate(id, said[:prose])
-  end
-
-  def show(socket, text, %{outcome: {_status, reply}} = said) do
-    id = "ledger-#{System.unique_integer([:positive])}"
-
-    socket
-    |> stream_insert(:entries, %{id: id <> "-player", role: "player", text: text})
-    |> stream_insert(:entries, %{id: id <> "-engine", role: "engine", text: reply})
+    |> engine(id, outcome)
     |> narrate(id, said[:prose])
     |> update(:session, &Game.put_goods/1)
   end
+
+  # A clarify outcome has no engine line: the question is the prose.
+  defp engine(socket, _id, {:clarify, _reason}), do: socket
+
+  defp engine(socket, id, {_status, reply}),
+    do: stream_insert(socket, :entries, %{id: id <> "-engine", role: "engine", text: reply})
 
   defp narrate(socket, id, prose) when is_binary(prose) and prose != "",
     do: stream_insert(socket, :entries, %{id: id <> "-gm", role: "gm", text: prose})

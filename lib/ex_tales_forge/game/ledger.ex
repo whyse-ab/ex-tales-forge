@@ -67,7 +67,6 @@ defmodule TalesForge.Game.Ledger do
   alias TalesForge.Game.Ledger.Allowed
   alias TalesForge.Game.Ledger.Commands
   alias TalesForge.Game.Ledger.Facts
-  alias TalesForge.Game.Ledger.Layers
   alias TalesForge.Game.Ledger.Offers
   alias TalesForge.Game.Ledger.Start
   alias TalesForge.Game.Schemas.SessionEvent
@@ -188,7 +187,7 @@ defmodule TalesForge.Game.Ledger do
     args = %{
       hook: hook,
       character: character,
-      offerable: rows |> Allowed.allowed(actor, character) |> Layers.Hooks.offerable()
+      offerable: Allowed.offerable(rows, actor, character)
     }
 
     Commands.booked(

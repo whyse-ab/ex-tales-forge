@@ -46,12 +46,8 @@ defmodule TalesForge.Game.Ledger.Talk do
 
   alias TalesForge.Game.Ledger
   alias TalesForge.Game.Ledger.Allowed
-  alias TalesForge.Game.Ledger.Commands
   alias TalesForge.Game.Ledger.Facts
-
-  @asker "You are the narrator of a fantasy tale. The player gave a command with a missing " <>
-           "or unclear part. Ask the player one short question in character about that " <>
-           "part. Echo the player's words. Add no items, coins or outcomes."
+  alias TalesForge.Game.Ledger.Talk.Question
 
   @narrator "You are the narrator of a fantasy tale. Narrate in two or three sentences, " <>
               "in the second person, what the character does and perceives. " <>
@@ -96,16 +92,10 @@ defmodule TalesForge.Game.Ledger.Talk do
   end
 
   # `/ask` is answered by the NPC in a turn (#899): the command goes back
-  # unresolved, and the turn puts the hook in the NPC's context.
-  defp narrate(%{outcome: {:ask, _args}} = said),
-    do: said |> Map.merge(%{narration: nil, prose: nil}) |> Map.drop([:session_id, :actor])
-
-  # A known verb with a missing or unclear argument (#937): the engine books
-  # nothing, and the LLM asks the question in character.
-  defp narrate(%{outcome: {:clarify, reason}, session_id: session_id} = said) do
-    prose = question(reason, said.command, session_id)
-    said |> Map.merge(%{narration: nil, prose: prose}) |> Map.drop([:session_id, :actor])
-  end
+  # unresolved. A known verb with a missing or unclear argument (#937): the
+  # engine books nothing, and the LLM asks the question in character.
+  defp narrate(%{outcome: {kind, _}} = said) when kind in [:ask, :clarify],
+    do: Question.finish(said, adapter())
 
   defp narrate(%{command: nil} = said),
     do: said |> Map.merge(%{narration: nil, prose: nil}) |> Map.drop([:session_id, :actor])
@@ -127,29 +117,6 @@ defmodule TalesForge.Game.Ledger.Talk do
       end
 
     said |> Map.merge(%{narration: narration, prose: prose}) |> Map.drop([:session_id, :actor])
-  end
-
-  # The LLM gets the player's words, the help of the verb and the argument
-  # that is missing, and echoes the words in one short question.
-  defp question(reason, words, session_id) do
-    case adapter().speak(@asker, question_text(reason, words), session_id: session_id) do
-      {:ok, prose} -> prose
-      {:error, _reason} -> "#{String.capitalize(reason.verb)} which #{reason.argument}?"
-    end
-  end
-
-  defp question_text(reason, words) do
-    help =
-      Enum.find_value(Commands.all(), "", fn command ->
-        grammar = command.grammar()
-        if String.trim_leading(grammar.verb, "/") == reason.verb, do: grammar.help
-      end)
-
-    """
-    The player wrote: #{words}
-    The command: #{reason.verb}. #{help}
-    The argument that is #{reason.problem}: #{reason.argument}
-    """
   end
 
   defp narration_text(narration) do

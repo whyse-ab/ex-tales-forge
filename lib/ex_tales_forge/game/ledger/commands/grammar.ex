@@ -99,19 +99,21 @@ defmodule TalesForge.Game.Ledger.Commands.Grammar do
     result =
       grammar.args
       |> Enum.zip(nexts)
-      |> Enum.reduce_while({rest, %{}}, fn {arg, next}, {words, args} ->
-        {mine, left} = take(skip_prep(words, arg.prep), next && next.prep)
-
-        case value(arg, mine) do
-          :skip -> {:cont, {left, args}}
-          {:ok, value} -> {:cont, {left, Map.put(args, arg.name, value)}}
-          problem -> {:halt, {:clarify, reason(grammar, arg, {problem, rest})}}
-        end
-      end)
+      |> Enum.reduce_while({rest, %{}}, &step({grammar, rest}, &1, &2))
 
     case result do
       {:clarify, _reason} = clarify -> clarify
       {_left, args} -> {:ok, args}
+    end
+  end
+
+  defp step({grammar, given}, {arg, next}, {words, args}) do
+    {mine, left} = take(skip_prep(words, arg.prep), next && next.prep)
+
+    case value(arg, mine) do
+      :skip -> {:cont, {left, args}}
+      {:ok, value} -> {:cont, {left, Map.put(args, arg.name, value)}}
+      problem -> {:halt, {:clarify, reason(grammar, arg, {problem, given})}}
     end
   end
 
