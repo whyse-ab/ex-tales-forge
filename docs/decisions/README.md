@@ -50,3 +50,4 @@ Each file has:
 - [0033, A turn is a conn, and a refused or failed turn halts](0033-turn-is-a-conn.md)
 - [0034, A log assertion matches its own message, never an empty log](0034-log-asserts-match-own-message.md)
 - [0035, Slash commands declare their grammar; Jev's catalogue and the slash chips are generated from it](0035-commands-declare-their-grammar.md)
+- [0036, mix ci runs the CI checks locally before every push](0036-mix-ci-runs-ci-checks-locally.md)

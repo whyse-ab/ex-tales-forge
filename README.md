@@ -67,7 +67,7 @@ Environment variable **names** (see `.env.example` and `config/runtime.exs`; nev
 
 The front door is public at `/`. Playing locally needs Sign in with X configured.
 
-Run the checks CI runs with `mix precommit`.
+Run `mix ci` before every push. It runs the checks of the CI Test and Dialyzer jobs. Do not push until it is green. `mix ci --fast` skips Dialyzer and the docs for quick loops.
 
 ## License
 

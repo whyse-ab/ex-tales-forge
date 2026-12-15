@@ -13,7 +13,7 @@ North star: ETC, Easy To Change (`docs/principles.md`). These rules are for anyo
 
 Tales Forge is in hobby mode; Bobby works here only when Fredrik asks or an on-call alert fires.
 
-Quality: run `mix precommit` before you finish a code change. UI copy and reports say "confidence", never "unsure" (`CONTRIBUTING.md`).
+Quality: run `mix ci` before every push. Do not push until it is green. It runs the checks of the CI Test and Dialyzer jobs. UI copy and reports say "confidence", never "unsure" (`CONTRIBUTING.md`).
 
 ## Read next
 
