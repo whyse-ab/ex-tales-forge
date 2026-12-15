@@ -2,49 +2,15 @@ defmodule TalesForge.World.Locations.Exits do
   @moduledoc """
   Leaving a room with a grid (docs/design-locations.md, step 2). Pure.
 
-  A move whose target is no place ("I flee out the door into the street",
-  "I head out") leaves through the door: the destination comes from the
-  place tree (`TalesForge.Game.Rules.Movement.way_out/2`: the place's `door`, its
-  only exit, or its parent), so the system decides where the character goes
-  and the GM narrates it. Any other move to no place stays a walk inside the
-  room (`TalesForge.World.Locations.Walk`).
+  `/go out` and `/go outside` (#947) leave through the door: the way out
+  comes from the place tree (`TalesForge.Game.Rules.Movement.way_out/2`: the
+  place's `door`, its only exit, or its parent), so the system decides where
+  the character goes and the GM narrates it.
   """
 
-  alias TalesForge.Game.Actions.SingleAction
   alias TalesForge.Game.Rules.Movement
-  alias TalesForge.World.Locations.NoMove
 
   @out ~r/\b(?:out|outside|flee|flees|fleeing|escape|escapes|leave|leaves|leaving|exit|exits|through (?:the |a )?(?:\w+ )?door)\b/iu
-
-  @doc """
-  A move whose target names no place, in a room with a grid: a move to the
-  way out when its words (the target and the player's `"overall_intent"`)
-  ask for one, else no move, with the target kept in `"walk_to"` for the
-  walk inside the room (`TalesForge.Game.Walk`).
-  """
-  @spec no_place(SingleAction.t(), map()) :: SingleAction.t()
-  def no_place(%SingleAction{} = action, context) do
-    world = %{"locations" => context["places"] || %{}, "features" => context["features"]}
-    words = "#{action.target} #{context["overall_intent"]}"
-
-    case way_out(world, context["location_id"], words) do
-      nil ->
-        %SingleAction{
-          action
-          | action_type: :other,
-            target: nil,
-            parameters: walk_to(action, context)
-        }
-
-      place ->
-        %SingleAction{action | target: place}
-    end
-  end
-
-  defp walk_to(action, context) do
-    params = Map.put(action.parameters || %{}, "walk_to", action.target)
-    NoMove.spot(params, context, action.target || context["overall_intent"])
-  end
 
   @doc """
   The place a move that names no place leaves for, or nil when the words
@@ -82,26 +48,8 @@ defmodule TalesForge.World.Locations.NoMove do
   (`TalesForge.Game.NoPlace`, `TalesForge.Game.Walk`). Pure.
   """
 
-  alias TalesForge.Game.Actions.SingleAction
   alias TalesForge.Game.Rules.Movement
   alias TalesForge.World.Locations.Target
-
-  @doc """
-  No move to a place: a move that named a target carries it in
-  `parameters["no_place"]` (a place's name for a place id).
-
-      iex> alias TalesForge.Game.Actions.SingleAction
-      iex> move = %SingleAction{action_type: :move, target: "castle", parameters: %{}}
-      iex> TalesForge.World.Locations.NoMove.place(move, %{}).parameters
-      %{"no_move" => true, "no_place" => "castle"}
-  """
-  @spec place(SingleAction.t(), map()) :: SingleAction.t()
-  def place(%SingleAction{target: target} = action, world) when is_binary(target) do
-    what = if Map.has_key?(Movement.places(world), target), do: Movement.name(world, target)
-    refuse(action, %{"no_place" => what || String.replace(target, "_", " ")})
-  end
-
-  def place(action, _world), do: refuse(action, %{})
 
   @doc """
   The walk's parameters, with `"no_move"` when `words` name no spot of the
@@ -118,10 +66,5 @@ defmodule TalesForge.World.Locations.NoMove do
       {:ok, _item} -> params
       :unknown -> Map.put(params, "no_move", true)
     end
-  end
-
-  defp refuse(action, params) do
-    params = Map.merge(action.parameters || %{}, Map.put(params, "no_move", true))
-    %SingleAction{action | action_type: :other, target: nil, parameters: params}
   end
 end

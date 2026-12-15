@@ -82,8 +82,8 @@ defmodule TalesForge.Characters.MinorFoeTest do
     assert "foe_miner" in before
 
     [exit | _] = Context.build_intent_context(Sessions.get_session!(session.id))["exits"]
-    text = "I walk to #{exit}"
-    {:ok, _} = Turn.run(session.id, {text, action(text, :move, exit, %{})})
+    me = TalesForge.Game.Ledger.Cast.player(session.id)
+    assert %{outcome: {:ok, _}} = TalesForge.Game.slash_command(session.id, me, "/go #{exit}")
 
     refute world(session.id)["location_id"] == here
     assert session.id |> rows() |> Enum.map(& &1.slug) == before -- ["foe_miner"]

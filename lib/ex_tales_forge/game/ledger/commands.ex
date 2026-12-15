@@ -5,7 +5,10 @@ defmodule TalesForge.Game.Ledger.Commands do
   earn.
 
   Each command is a module in this file: `Look`, `Leads`, `PickUp`, `Drop`,
-  `Give`, `Buy`, `Sell`, `Offer`, `Accept`, `Decline`, `Ask` and `OfferLead`.
+  `Give`, `Buy`, `Sell`, `Offer`, `Accept`, `Decline`, `Ask`, `OfferLead` and
+  `Go`. `/go <place>` (alias `/walk`, #947) moves the actor to a place: it
+  checks the route on the `place` facts, books a `move` fact and an `at`
+  fact, and costs the travel ticks of the route.
   A command module has three functions
   (`TalesForge.Game.Ledger.Commands.Grammar`):
 
@@ -38,7 +41,8 @@ defmodule TalesForge.Game.Ledger.Commands do
     __MODULE__.Accept,
     __MODULE__.Decline,
     __MODULE__.OfferLead,
-    __MODULE__.Ask
+    __MODULE__.Ask,
+    __MODULE__.Go
   ]
 
   @doc """
@@ -54,8 +58,12 @@ defmodule TalesForge.Game.Ledger.Commands do
   `ledger.refusal` row at this tick.
   """
   @spec booked([Facts.row()], {String.t() | nil, String.t()}, term()) :: {term(), [Facts.row()]}
-  def booked(rows, {actor, _input}, {:ok, facts, reply}) do
-    tick = Facts.tick(rows) + 1
+  def booked(rows, who, {:ok, facts, reply}), do: booked(rows, who, {:ok, facts, reply, 1})
+
+  # A command gives its tick cost (#947): a move costs the travel ticks of
+  # its route. Every booked command uses at least 1 ledger tick.
+  def booked(rows, {actor, _input}, {:ok, facts, reply, cost}) do
+    tick = Facts.tick(rows) + max(cost, 1)
 
     {{:ok, reply},
      Enum.map(facts, &%{kind: "ledger.fact", tick: tick, actor: actor, payload: &1})}

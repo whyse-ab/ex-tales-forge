@@ -335,14 +335,10 @@ defmodule TalesForge.Game.TinjacksTest do
     test "a player who is out when the toll comes due finds Rusk and Cobb at their side" do
       {:ok, session} = Sessions.create_session(%{adventure_id: "tin_valley"})
 
-      session
-      |> Ecto.Changeset.change(
-        world_state:
-          session.world_state
-          |> Map.merge(%{"location_id" => "smithy", "last_scene_location" => "smithy"})
-          |> put_in(["character", "location_id"], "smithy")
-      )
-      |> save_session!()
+      # The player walks to the smithy with `/go` (#947).
+      me = TalesForge.Game.Ledger.Cast.player(session.id)
+      assert %{outcome: {:ok, _}} = TalesForge.Game.slash_command(session.id, me, "/go smithy")
+      assert Sessions.get_session!(session.id).world_state["location_id"] == "smithy"
 
       assert {:ok, _} =
                Sessions.submit_message(session.id, "I wait by the forge for two hours.")
@@ -370,14 +366,10 @@ defmodule TalesForge.Game.TinjacksTest do
       on_exit(fn -> for k <- ~w(LLM_PROVIDER XAI_API_KEY), do: System.delete_env(k) end)
       {:ok, session} = Sessions.create_session(%{adventure_id: "tin_valley"})
 
-      session
-      |> Ecto.Changeset.change(
-        world_state:
-          session.world_state
-          |> Map.merge(%{"location_id" => "smithy", "last_scene_location" => "smithy"})
-          |> put_in(["character", "location_id"], "smithy")
-      )
-      |> save_session!()
+      # The player walks to the smithy with `/go` (#947).
+      me = TalesForge.Game.Ledger.Cast.player(session.id)
+      assert %{outcome: {:ok, _}} = TalesForge.Game.slash_command(session.id, me, "/go smithy")
+      assert Sessions.get_session!(session.id).world_state["location_id"] == "smithy"
 
       assert {:ok, _} =
                Sessions.submit_message(session.id, "I wait by the forge for two hours.")
@@ -415,14 +407,10 @@ defmodule TalesForge.Game.TinjacksTest do
       on_exit(fn -> for k <- ~w(LLM_PROVIDER XAI_API_KEY), do: System.delete_env(k) end)
       {:ok, session} = Sessions.create_session(%{adventure_id: "tin_valley"})
 
-      session
-      |> Ecto.Changeset.change(
-        world_state:
-          session.world_state
-          |> Map.merge(%{"location_id" => "smithy", "last_scene_location" => "smithy"})
-          |> put_in(["character", "location_id"], "smithy")
-      )
-      |> save_session!()
+      # The player walks to the smithy with `/go` (#947).
+      me = TalesForge.Game.Ledger.Cast.player(session.id)
+      assert %{outcome: {:ok, _}} = TalesForge.Game.slash_command(session.id, me, "/go smithy")
+      assert Sessions.get_session!(session.id).world_state["location_id"] == "smithy"
 
       assert {:ok, _} =
                Sessions.submit_message(session.id, "I wait by the forge for two hours.")
@@ -431,7 +419,7 @@ defmodule TalesForge.Game.TinjacksTest do
                ["cobb", "rusk"]
 
       Agent.update(prompts, fn _ -> [] end)
-      assert {:ok, _} = Sessions.submit_message(session.id, "I walk back to the inn.")
+      assert %{outcome: {:ok, _}} = TalesForge.Game.slash_command(session.id, me, "/go inn")
       world = Sessions.get_session!(session.id).world_state
       assert world["location_id"] == "valley_inn"
       refute "rusk" in world["present_npcs"]

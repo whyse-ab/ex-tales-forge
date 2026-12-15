@@ -16,6 +16,12 @@ defmodule TalesForge.Game.Ledger do
   The play sheet's `"inventory"` and `"coins"` come from the ledger
   (`put_goods/2`).
 
+  Since #947 (decision 0037) the ledger also holds the places of the world
+  (`place` facts) and moves characters. `/go <place>` books a `move` fact and
+  an `at` fact, and `/go` is the only way a character changes place. After
+  the ledger books a `move` fact, `Move.follow/2` copies the new
+  place to the stored places and advances the world clock.
+
   A fact payload is one of:
 
     * `%{"fact" => "thing", "id" => id, "name" => name, "kind" => "item" | "person"}`,
@@ -67,6 +73,7 @@ defmodule TalesForge.Game.Ledger do
   alias TalesForge.Game.Ledger.Allowed
   alias TalesForge.Game.Ledger.Commands
   alias TalesForge.Game.Ledger.Facts
+  alias TalesForge.Game.Ledger.Move
   alias TalesForge.Game.Ledger.Offers
   alias TalesForge.Game.Ledger.Start
   alias TalesForge.Game.Schemas.SessionEvent
@@ -151,7 +158,10 @@ defmodule TalesForge.Game.Ledger do
 
   def ask(session_id, rows, request) do
     {reply, new} = decide(rows, request)
-    {reply, append(session_id, rows, new)}
+    rows = append(session_id, rows, new)
+    # A booked move (#947): the stored places follow the ledger.
+    Move.follow(session_id, rows, new)
+    {reply, rows}
   end
 
   @doc """

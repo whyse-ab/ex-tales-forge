@@ -25,14 +25,10 @@ defmodule TalesForge.World.Locations.ExitsTest do
     %{id: session.id, pc: session.world_state["character"]["id"]}
   end
 
-  test "flee out the door leaves the inn, whatever Jev aims the move at" do
-    for target <- ["main door", nil] do
-      {:ok, session} = Sessions.create_session(%{name: "Flee", adventure_id: "tin_valley"})
-      LocationTurns.play(session.id, {"I flee out the door into the street.", :move, target})
-      world = Sessions.get_session!(session.id).world_state
-      assert world["location_id"] in @street, "target #{inspect(target)}"
-      assert Positions.get(world, world["character"]["id"]) == nil
-    end
+  test "/go out leaves the inn", %{id: id} do
+    assert %{outcome: {:ok, _}} = go(id, "/go out")
+    world = Sessions.get_session!(id).world_state
+    assert world["location_id"] in @street
   end
 
   test "walking to the main door stays in the inn", %{id: id, pc: pc} do
@@ -45,17 +41,17 @@ defmodule TalesForge.World.Locations.ExitsTest do
              @door.cell
   end
 
-  test "walk to the smithy from the inn ends at the smithy", %{id: id} do
-    LocationTurns.play(id, {"I walk to the smithy.", :move, "smithy"})
+  test "/go smithy from the inn ends at the smithy", %{id: id} do
+    go(id, "/go smithy")
     assert Sessions.get_session!(id).world_state["location_id"] == "smithy"
   end
 
   describe "Gentry's eval cases" do
-    test "h-qa09 and h-qa06: fleeing or running out of the inn leaves it" do
+    test "h-qa09 and h-qa06: /go out of the inn leaves it" do
       for item_id <- ["h-qa09", "h-qa06"] do
         item = item(item_id)
         {:ok, session} = Sessions.create_session(%{name: item_id, adventure_id: "tin_valley"})
-        LocationTurns.play(session.id, {item["text"], :move, item["gold"]["target"]})
+        go(session.id, "/go out")
         location = Sessions.get_session!(session.id).world_state["location_id"]
         assert location in item["gold"]["acceptable_targets"], "#{item_id}: #{location}"
       end
@@ -65,11 +61,10 @@ defmodule TalesForge.World.Locations.ExitsTest do
       id: id,
       pc: pc
     } do
-      LocationTurns.play(id, {"I flee out the door into the street.", :move, nil})
+      go(id, "/go out")
       assert Sessions.get_session!(id).world_state["location_id"] in @street
 
-      item = item("h-qa05")
-      LocationTurns.play(id, {item["text"], :move, item["gold"]["target"]})
+      go(id, "/go inn")
       world = Sessions.get_session!(id).world_state
       assert world["location_id"] == "valley_inn"
       assert Positions.get(world, pc) == @door
@@ -81,5 +76,11 @@ defmodule TalesForge.World.Locations.ExitsTest do
     |> File.stream!()
     |> Enum.map(&Jason.decode!/1)
     |> Enum.find(&(&1["id"] == id))
+  end
+
+  # A move to a place is the typed command `/go <place>` (#947).
+  defp go(id, command) do
+    me = TalesForge.Game.Ledger.Cast.player(id)
+    TalesForge.Game.slash_command(id, me, command)
   end
 end

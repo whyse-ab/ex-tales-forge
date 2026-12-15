@@ -14,6 +14,7 @@ defmodule TalesForge.Game.Ledger.Allowed do
   alias TalesForge.Game.Ledger.Hooks
   alias TalesForge.Game.Ledger.Layers
   alias TalesForge.Game.Ledger.Offers
+  alias TalesForge.Game.Ledger.Places
 
   @doc """
   The commands `actor` can use now, each with its valid targets: only things
@@ -68,7 +69,8 @@ defmodule TalesForge.Game.Ledger.Allowed do
       people: for(id <- Facts.people(rows), id != actor, do: Facts.word(rows, id)),
       hooks: Enum.map(Hooks.hooks(rows), & &1.id),
       open_offer: Offers.open(rows, actor) != nil,
-      offerable: offerable(rows, actor, character)
+      offerable: offerable(rows, actor, character),
+      places: Places.names(rows)
     }
   end
 
@@ -86,6 +88,7 @@ defmodule TalesForge.Game.Ledger.Allowed do
   defp phrase(%{prep: prep}, value), do: " #{prep} #{value}"
 
   defp slot(_grammar, %{type: :person}, values), do: values.people
+  defp slot(_grammar, %{type: :place}, values), do: values.places
   defp slot(%{needs: :layers}, %{type: :hook}, values), do: values.offerable
   defp slot(_grammar, %{type: :hook}, values), do: values.hooks
   defp slot(_grammar, %{type: :item_or_coins}, values), do: values.items ++ ["1 copper"]

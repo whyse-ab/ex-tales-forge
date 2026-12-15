@@ -13,6 +13,10 @@ defmodule TalesForge.Game.Ledger.Start do
 
   A `started` fact marks a ledger that `TalesForge.Game.Instance` built this
   way. Only such a ledger gets the facts of a character that joins later.
+
+  Since #947 the starting facts also hold the places of the world: one
+  `place` fact for each place, and one `features` fact (`Places.facts/1`).
+  `/go` reads them back as a world map.
   """
 
   import Ecto.Query
@@ -21,6 +25,7 @@ defmodule TalesForge.Game.Ledger.Start do
   alias TalesForge.Characters.Schemas.GameCharacter
   alias TalesForge.Game.Ledger.Facts
   alias TalesForge.Game.Ledger.Start.Hooks
+  alias TalesForge.Game.Ledger.Start.Places
   alias TalesForge.Repo
   alias TalesForge.World.Coins
 
@@ -43,9 +48,15 @@ defmodule TalesForge.Game.Ledger.Start do
     started? = Facts.facts(rows, "started") != []
 
     cond do
-      rows == [] -> [%{"fact" => "started"} | character_facts(session_id, rows, [])]
-      started? -> character_facts(session_id, rows, Facts.people(rows))
-      true -> []
+      rows == [] ->
+        [%{"fact" => "started"} | Places.facts(session_id)] ++
+          character_facts(session_id, rows, [])
+
+      started? ->
+        character_facts(session_id, rows, Facts.people(rows))
+
+      true ->
+        []
     end
   end
 

@@ -145,12 +145,20 @@ defmodule TalesForge.Game.TurnHangTest do
       end
     end
 
-    test "the move goes through: Lars is at the square after turn 3 (job 1185)" do
+    test "the move intent plays as words: Lars stays at the inn after turn 3 (job 1185)", %{} do
       session = session()
       {_label, raw_action, player_action} = List.last(@hung_jobs)
 
+      # A move that reaches the turn moves no one (#947): `/go` moves.
       assert {:ok, payload} = TalesForge.Game.Turn.run(session.id, {raw_action, player_action})
-      assert payload.world_state["location_id"] == "market_square"
+      assert payload.world_state["location_id"] == "valley_inn"
+
+      me = TalesForge.Game.Ledger.Cast.player(session.id)
+
+      assert %{outcome: {:ok, _}} =
+               TalesForge.Game.slash_command(session.id, me, "/go market square")
+
+      assert Sessions.get_session!(session.id).world_state["location_id"] == "market_square"
     end
   end
 
@@ -228,8 +236,9 @@ defmodule TalesForge.Game.TurnHangTest do
       assert {:ok, %{status: "finished", stop_reason: "turn_limit", turns_played: 1} = run} =
                await(run_id)
 
+      # The move intent of the turn moves no one (#947).
       session = Sessions.get_session!(run.game_session_id)
-      assert session.world_state["location_id"] == "market_square"
+      assert session.world_state["location_id"] == "valley_inn"
     end
   end
 

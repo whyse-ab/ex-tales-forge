@@ -37,24 +37,24 @@ defmodule TalesForge.Game.Rules.MovementMentionedPlacesTest do
       %{session: session}
     end
 
-    # {text, action type, target, handler, state hints}, from main
-    for {text, type, target, handler, hints} <- [
-          {"I head up to the cut", :move, "orc_approach", "move",
-           %{"location_id" => "orc_approach"}},
-          {"I throw a log on the fire to cut off the chill", :other, nil, "narrate", %{}},
-          {"I step out into the square", :move, "market_square", "move",
-           %{"location_id" => "market_square"}},
+    # {text, action type, target}, from main. A move that the ledger did
+    # not read as `/go` plays as words (#947): the turn narrates it and
+    # moves no one. The heuristic reading still names the place.
+    for {text, type, target} <- [
+          {"I head up to the cut", :move, "orc_approach"},
+          {"I throw a log on the fire to cut off the chill", :other, nil},
+          {"I step out into the square", :move, "market_square"},
           {"I head out toward the market square to claim the orc nest job", :move,
-           "market_square", "move", %{"location_id" => "market_square"}},
-          {"I go to the square and then up to the cut", :move, "market_square", "move",
-           %{"location_id" => "market_square"}}
+           "market_square"},
+          {"I go to the square and then up to the cut", :move, "market_square"}
         ] do
-      @case {text, type, target, handler, hints}
+      @case {text, type, target}
       test text, %{session: session} do
-        {text, type, target, handler, hints} = @case
+        {text, type, target} = @case
         {raw, h} = play(session, text)
         assert {raw.action_type, raw.target} == {type, target}
-        assert {h.handler, h.state_hints} == {handler, hints}
+        assert {h.handler, h.state_hints} == {"narrate", %{}}
+        assert session.world_state["location_id"] == "valley_inn"
       end
     end
   end

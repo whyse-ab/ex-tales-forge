@@ -34,14 +34,17 @@ defmodule TalesForge.Game.Rules.ActionsTurnTest do
     |> Rolls.apply()
   end
 
-  test "a move to an exit takes the move handler", %{session: session} do
+  test "a move to an exit plays as words; `/go` to the exit moves", %{session: session} do
     turn = play(session, {"I head out to the market square", :move, "market_square", %{}})
-    handler = turn.outcome.handler
+    assert turn.outcome.handler.handler == "narrate"
+    assert Sessions.get_session!(session.id).world_state["location_id"] == "valley_inn"
 
-    assert {handler.handler, handler.target, handler.notes} ==
-             {"move", "market_square", "Move to market_square."}
+    me = TalesForge.Game.Ledger.Cast.player(session.id)
 
-    assert handler.state_hints == %{"location_id" => "market_square"}
+    assert %{outcome: {:ok, _}} =
+             TalesForge.Game.slash_command(session.id, me, "/go market square")
+
+    assert Sessions.get_session!(session.id).world_state["location_id"] == "market_square"
   end
 
   test "a wait takes the wait handler with its ticks", %{session: session} do

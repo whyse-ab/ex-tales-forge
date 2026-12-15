@@ -51,58 +51,52 @@ defmodule TalesForge.World.Locations.MoveTurnsTest do
     assert Grid.at(grid, Position.neighbour(pos.cell, pos.facing)).item == "open hearth"
   end
 
-  test "flee out the door from the inn ends in the market square", %{id: id} do
-    play(id, {"I flee out the door.", :move, "main door"})
+  test "/go out from the inn ends in the market square", %{id: id} do
+    assert %{outcome: {:ok, _}} = go(id, "/go out")
 
     assert stored_world(id)["location_id"] == "market_square"
     assert travels(id) == [%{"from" => "valley_inn", "to" => "market_square"}]
+
+    assert [%{"from" => "valley_inn", "to" => "market_square"}] =
+             Enum.map(ledger_facts(id, "move"), &Map.take(&1, ["from", "to"]))
   end
 
-  test "walk back to the inn from the forge ends in the inn", %{id: id} do
-    play(id, {"I go to the forge.", :move, "smithy"})
+  test "/go to the inn from the forge ends in the inn", %{id: id} do
+    go(id, "/go forge")
     assert stored_world(id)["location_id"] == "smithy"
 
-    play(id, {"I walk back to the inn.", :move, "inn_yard"})
+    go(id, "/go inn")
     assert stored_world(id)["location_id"] == "valley_inn"
   end
 
-  test "walk to the castle from the inn: no move, and the GM is told", %{id: id} do
-    play(id, {"I walk to the castle.", :move, "market_square"})
+  test "/go castle from the inn: no move, and one refusal", %{id: id} do
+    assert %{outcome: {:refused, said}} = go(id, "/go castle")
+    assert said =~ "there's no castle you know of"
 
     assert stored_world(id)["location_id"] == "valley_inn"
     assert travels(id) == []
-    assert refusal_corrections(id) == ["There's no castle you know of."]
+    assert refusals(id) == ["there's no castle you know of"]
+    assert ledger_facts(id, "move") == []
   end
 
-  test "a refused move costs no time: the clock is the same before and after", %{id: id} do
-    for {text, target} <- [
-          {"I walk to the castle.", "market_square"},
-          {"I walk to the dragon.", nil}
-        ] do
+  test "a refused /go costs no time: the clock is the same before and after", %{id: id} do
+    for command <- ["/go castle", "/go dragon"] do
       before = stored_world(id)["world_tick"]
-      play(id, {text, :move, target})
-      after_turn = stored_world(id)
-      assert after_turn["location_id"] == "valley_inn", text
-      assert after_turn["world_tick"] == before, text
+      assert %{outcome: {:refused, _}} = go(id, command)
+      after_go = stored_world(id)
+      assert after_go["location_id"] == "valley_inn", command
+      assert after_go["world_tick"] == before, command
     end
   end
 
-  test "a move is narrated once: the turn tells the arrival, no arrival scene follows", %{id: id} do
-    {:ok, prompts} = Agent.start_link(fn -> [] end)
-
-    stub_llm(fn _kind, user, system ->
-      Agent.update(prompts, &[system <> "\n" <> user | &1])
-      :default
-    end)
-
+  test "a /go is narrated once: the next scene step asks for no arrival scene", %{id: id} do
     scenes = fn -> Repo.aggregate(from(s in Scene, where: s.game_session_id == ^id), :count) end
     before = scenes.()
-    play(id, {"I flee out the door.", :move, "main door"})
+    go(id, "/go out")
     world = stored_world(id)
     assert world["location_id"] == "market_square"
+    assert world["last_scene_location"] == "market_square"
 
-    told = Agent.get(prompts, &Enum.join(&1, "\n"))
-    assert length(String.split(told, "Just now: the character left")) == 2
     refute SceneProcessor.needs_scene?(world)
     SceneProcessor.run(id)
     assert scenes.() == before
@@ -112,7 +106,6 @@ defmodule TalesForge.World.Locations.MoveTurnsTest do
   # interact 0.10; the band was clarify and nothing moved.
   @t2 %{confidence: 0.41, actions: %{move: 0.89, interact: 0.10}}
   # Session 39fcbc9d turn 5: move to the inn yard, raw 0.40, move 1.0.
-  @t5 %{confidence: 0.40, actions: %{move: 1.0}}
 
   defp play(id, {text, type, target}), do: play(id, {text, type, target}, %{})
 
@@ -163,38 +156,49 @@ defmodule TalesForge.World.Locations.MoveTurnsTest do
   end
 
   test "back to the inn from the square (39fcbc9d turn 5) ends in the inn", %{id: id} do
-    play(id, {"I flee out the door.", :move, "main door"})
+    go(id, "/go out")
     assert stored_world(id)["location_id"] == "market_square"
 
-    assert play(id, {"I go back to the inn.", :move, "inn_yard"}, @t5) == :act
+    go(id, "/go inn")
     assert stored_world(id)["location_id"] == "valley_inn"
   end
 
-  test "after a clarify turn, walk to the dragon does not reuse Jev's old target",
-       %{id: id, pc: pc} do
+  test "/go dragon does not reuse an earlier target", %{id: id, pc: pc} do
     assert play(id, {"I go over there.", :move, "bar desk"}, @t2) == :clarify
     before = Positions.get(stored_world(id), pc)
 
-    play(id, {"I walk to the dragon.", :move, "bar desk"})
+    assert %{outcome: {:refused, said}} = go(id, "/go dragon")
+    assert said =~ "there's no dragon you know of"
 
     assert Positions.get(stored_world(id), pc) == before
     assert stored_world(id)["location_id"] == "valley_inn"
-    assert refusal_corrections(id) == ["You can't see a dragon here."]
   end
 
-  test "walk to the castle: the GM prompt has one note, the new one", %{id: id} do
-    {:ok, prompts} = Agent.start_link(fn -> [] end)
+  test "/go castle: the refusal names the place, and no turn starts", %{id: id} do
+    assert %{outcome: {:refused, said}} = go(id, "/go castle")
+    assert said =~ "there's no castle you know of"
+    refute said =~ "There is no place called"
+    assert refusal_corrections(id) == []
+  end
 
-    stub_llm(fn _kind, user, system ->
-      Agent.update(prompts, &[system <> "\n" <> user | &1])
-      :default
-    end)
+  # A move to a place is the typed command `/go <place>` (#947).
+  defp go(id, command) do
+    me = TalesForge.Game.Ledger.Cast.player(id)
+    TalesForge.Game.slash_command(id, me, command)
+  end
 
-    play(id, {"I walk to the castle.", :move, "market_square"})
-    prompt = Agent.get(prompts, &Enum.join(&1, "\n"))
+  defp ledger_facts(id, fact) do
+    id
+    |> TalesForge.Game.Ledger.load()
+    |> Enum.filter(&(&1.payload["fact"] == fact))
+    |> Enum.map(& &1.payload)
+  end
 
-    assert length(String.split(prompt, "There's no castle you know of.")) >= 2
-    refute prompt =~ "There is no place called"
+  defp refusals(id) do
+    id
+    |> TalesForge.Game.Ledger.load()
+    |> Enum.filter(&(&1.kind == "ledger.refusal"))
+    |> Enum.map(& &1.payload["reason"])
   end
 
   defp stored_world(id), do: Repo.get!(GameSession, id).world_state

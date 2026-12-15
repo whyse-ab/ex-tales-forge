@@ -394,7 +394,6 @@ defmodule TalesForge.Game.Rolls do
     {played, premised} =
       {handler, player_action}
       |> apply_outcomes({world, turn.cast}, State.flag?(turn, :turn_apply_outcomes))
-      |> same_place(world, turn.raw_action)
       |> target_block({world, turn.cast}, turn.raw_action)
 
     ruled_before_target =
@@ -468,11 +467,6 @@ defmodule TalesForge.Game.Rolls do
     end
   end
 
-  # A move to the place where the character is plays no walk, with or
-  # without TURN_APPLY_OUTCOMES (TalesForge.Game.Apply.same_place/3).
-  defp same_place({played, handler}, world, text),
-    do: {played, Apply.same_place(handler, world, text)}
-
   # A dead person, or a social check at a person who is elsewhere
   # (TalesForge.Game.Rules.TargetCheck): the action is blocked with the reason.
   defp target_block({played, %{state_hints: %{"rejected" => true}} = handler}, _scene, _text),
@@ -524,7 +518,7 @@ defmodule TalesForge.Game.Rolls do
   # Takes the {handler, action} pair. Returns {action, handler}.
   defp apply_outcomes({handler, played}, _scene, false), do: {played, handler}
 
-  defp apply_outcomes({handler, played}, {world, cast} = scene, true) do
+  defp apply_outcomes({handler, played}, {world, cast}, true) do
     {listed, item} = Apply.item_buy(played, handler, cast)
 
     {paid, priced} =
@@ -532,7 +526,6 @@ defmodule TalesForge.Game.Rolls do
 
     moved =
       priced
-      |> Apply.deferred_move(scene, played.overall_intent)
       |> Apply.wait_until(world, played.overall_intent)
       |> Apply.service_prices(world, played.overall_intent)
 

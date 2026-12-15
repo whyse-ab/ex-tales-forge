@@ -18,6 +18,7 @@ defmodule TalesForge.Game.Ledger.Commands.Grammar do
       (`2 silver`).
     * `:person`: person words.
     * `:hook`: hook words.
+    * `:place`: place words. A leading "to" is dropped (`/go to the tavern`).
 
   A command can have a condition for Jev's catalogue (`:needs`):
   `:open_offer` (an offer to the actor is open) or `:layers` (the merged
@@ -25,7 +26,7 @@ defmodule TalesForge.Game.Ledger.Commands.Grammar do
   """
 
   @typedoc "The type of an argument."
-  @type type :: :item | :count_and_item | :item_or_coins | :person | :hook
+  @type type :: :item | :count_and_item | :item_or_coins | :person | :hook | :place
 
   @typedoc "One argument: its name, type, preposition (or nil) and if it is optional."
   @type arg :: %{name: atom(), type: type(), prep: String.t() | nil, optional: boolean()}
@@ -136,6 +137,9 @@ defmodule TalesForge.Game.Ledger.Commands.Grammar do
   defp value(%{optional: true}, []), do: :skip
   defp value(_arg, []), do: :missing
   defp value(%{type: type}, words) when type in [:person, :hook, :item], do: {:ok, join(words)}
+  defp value(%{type: :place}, ["to"]), do: :missing
+  defp value(%{type: :place}, ["to" | words]), do: {:ok, join(words)}
+  defp value(%{type: :place}, words), do: {:ok, join(words)}
   defp value(%{type: type}, words), do: counted(type, words)
 
   defp join(words), do: Enum.join(words, " ")

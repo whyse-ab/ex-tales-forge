@@ -51,7 +51,8 @@ defmodule TalesForge.Game.IntentInventoryTargetTest do
     {"I ask Brenna to train me in haggling", :train, "innkeep", %{"ticks" => 4}, "train",
      "innkeep"},
     {"I look around the inn", :observe, nil, %{}, "narrate", nil},
-    {"I walk to the market square", :move, "market_square", %{}, "move", "market_square"}
+    # A move that reaches the turn plays as words (#947).
+    {"I walk to the market square", :move, "market_square", %{}, "narrate", "market_square"}
   ]
 
   for {text, type, target, params, handler, handler_target} <- @cases do

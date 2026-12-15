@@ -73,7 +73,6 @@ defmodule TalesForge.World do
 
   alias TalesForge.Characters
 
-  alias TalesForge.Game.Actions.SingleAction
   alias TalesForge.Game.Schemas.SessionEvent
   alias TalesForge.Ops.Config
   alias TalesForge.Repo
@@ -517,14 +516,6 @@ defmodule TalesForge.World do
   @spec destination(map(), map(), String.t()) :: Locations.Destination.t()
   defdelegate destination(world, context, text), to: Locations.Destination, as: :of
 
-  @doc "A move to something that is no place: a walk in the room, or no move (`TalesForge.World.Locations.Exits.no_place/2`)."
-  @spec no_place(SingleAction.t(), map()) :: SingleAction.t()
-  defdelegate no_place(action, context), to: Locations.Exits
-
-  @doc "A move refused because there is no such place (`TalesForge.World.Locations.NoMove.place/2`)."
-  @spec no_move(SingleAction.t(), map()) :: SingleAction.t()
-  defdelegate no_move(action, world), to: Locations.NoMove, as: :place
-
   @doc "True when `text` names a place or a spot of the room (`TalesForge.World.Locations.Named.place_or_spot?/2`)."
   @spec place_or_spot?(map(), String.t()) :: boolean()
   defdelegate place_or_spot?(context, text), to: Locations.Named
@@ -614,4 +605,26 @@ defmodule TalesForge.World do
   @doc "The session's opening scene, or nil (`TalesForge.World.Scenes.opening/1`)."
   @spec opening_scene(String.t()) :: TalesForge.World.Schemas.Scene.t() | nil
   defdelegate opening_scene(session_id), to: Scenes, as: :opening
+
+  # Moves (#947)
+
+  @doc "The place the words send the character out to, or nil (`TalesForge.World.Locations.Exits.way_out/3`)."
+  @spec way_out(map(), String.t() | nil, String.t()) :: String.t() | nil
+  defdelegate way_out(world, from, words), to: Locations.Exits
+
+  @doc "The spot of `names` that `words` name (`TalesForge.World.Locations.Target.among/2`)."
+  @spec spot_among(map(), String.t()) :: term()
+  defdelegate spot_among(names, words), to: Locations.Target, as: :among
+
+  @doc "The features of the world (`TalesForge.World.Features.of/1`)."
+  @spec features(map()) :: [String.t()]
+  defdelegate features(world), to: TalesForge.World.Features, as: :of
+
+  @doc "The world with its clock advanced by `delta` ticks (`TalesForge.World.Clock.advance/2`)."
+  @spec advance_clock(map(), integer()) :: map()
+  defdelegate advance_clock(world, delta), to: TalesForge.World.Clock, as: :advance
+
+  @doc "One world-sim tick of the fronts and people (`TalesForge.World.Tick.tick/1`)."
+  @spec tick(map()) :: {:ok, map()}
+  defdelegate tick(input), to: TalesForge.World.Tick
 end

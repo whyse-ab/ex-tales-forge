@@ -737,6 +737,8 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
     "allowed_moves": [
       "/look",
       "/leads",
+      "/go crossroads square",
+      "/go pilgrim cellar",
       "/sell Mug of Ale to elara voss",
       "/sell Bread and Cheese to elara voss",
       "/sell Bottle of Common Wine to elara voss",

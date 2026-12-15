@@ -83,7 +83,9 @@ defmodule TalesForge.Game.Rules.TravelTest do
       System.put_env("HIERARCHICAL_LOCATIONS", env)
       {:ok, session} = Sessions.create_session(%{adventure_id: "tin_valley"})
       before = session.world_state["world_tick"]
-      {:ok, _} = Sessions.submit_message(session.id, "I walk out to the market square.")
+      # A move is the typed command `/go <place>` (#947).
+      me = TalesForge.Game.Ledger.Cast.player(session.id)
+      TalesForge.Game.slash_command(session.id, me, "/go market square")
       world = Repo.get!(GameSession, session.id).world_state
       {world["location_id"], world["world_tick"] - before}
     end

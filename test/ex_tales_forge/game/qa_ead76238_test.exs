@@ -7,26 +7,11 @@ defmodule TalesForge.Game.QaEad76238Test do
   """
   use TalesForge.DataCase, async: false
 
-  alias TalesForge.Game.Actions.PlayerAction
-  alias TalesForge.Game.Actions.SingleAction
   alias TalesForge.Game.Checks.PremiseCheck
   alias TalesForge.Game.Checks.ProseCheck
-  alias TalesForge.Game.Rolls
   alias TalesForge.Game.Sessions
-  alias TalesForge.Game.Turn.State
 
   @fixture "test/fixtures/qa/gentry_ead76238.json" |> File.read!() |> Jason.decode!()
-
-  @flags %{
-    turn_outcome_in_prompt: true,
-    turn_apply_outcomes: true,
-    npc_dialogue_memory: false,
-    npc_reactions: false,
-    world_agents: false,
-    turn_state_from_mechanics: false,
-    history_strip_injection: false,
-    skill_detail_level: false
-  }
 
   setup do
     {:ok, session} = Sessions.create_session(%{name: "QA", adventure_id: "crossroads_ledger"})
@@ -42,52 +27,26 @@ defmodule TalesForge.Game.QaEad76238Test do
 
   defp fixture(n), do: Enum.find(@fixture["turns"], &(&1["turn"] == n))
 
-  defp play(session, n) do
-    t = fixture(n)
-    jev = t["jev"]
-    action = String.to_existing_atom(jev["action"])
-    params = if jev["skill"], do: %{"skill" => jev["skill"]}, else: %{}
-
-    deferred =
-      case jev["later"] do
-        nil ->
-          []
-
-        later ->
-          [
-            %SingleAction{
-              action_type: String.to_existing_atom(later),
-              target: jev["later_target"]
-            }
-          ]
-      end
-
-    pa = %PlayerAction{
-      overall_intent: t["player_action"],
-      action: %SingleAction{action_type: action, target: jev["target"], parameters: params},
-      deferred_actions: deferred
-    }
-
-    {session, n}
-    |> State.new({t["player_action"], pa}, flags: @flags, role: :playtest)
-    |> Rolls.apply()
-  end
-
-  test "turn 1: heading out to the old mill keeps the character here with the refused-move note",
+  test "turn 1: /go old mill keeps the character here with one refusal",
        %{session: session} do
-    t = play(session, 1)
+    me = TalesForge.Game.Ledger.Cast.player(session.id)
+    said = TalesForge.Game.slash_command(session.id, me, "/go old mill")
 
-    assert t.outcome.handler.state_hints["move_rejected"]
-    reason = t.outcome.handler.state_hints["reason"]
-    assert reason == "There's no old mill you know of."
-    assert t.outcome.board.world["location_id"] == "weary_pilgrim"
+    assert {:refused, reason} = said.outcome
+    assert reason =~ "there's no old mill you know of"
+
+    assert Repo.get!(TalesForge.Game.Schemas.GameSession, session.id).world_state["location_id"] ==
+             "weary_pilgrim"
   end
 
-  test "turn 2: going inside the inn while in the inn plays no walk", %{session: session} do
-    t = play(session, 2)
+  test "turn 2: /go weary pilgrim while in the inn plays no walk", %{session: session} do
+    me = TalesForge.Game.Ledger.Cast.player(session.id)
 
-    assert t.outcome.handler.state_hints["same_place"]
-    assert t.outcome.board.world["location_id"] == "weary_pilgrim"
+    assert %{outcome: {:refused, _}} =
+             TalesForge.Game.slash_command(session.id, me, "/go weary pilgrim")
+
+    assert Repo.get!(TalesForge.Game.Schemas.GameSession, session.id).world_state["location_id"] ==
+             "weary_pilgrim"
   end
 
   test "turn 11: the false kill claim gets a correction" do

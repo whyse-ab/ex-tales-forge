@@ -147,7 +147,6 @@ lib/ex_tales_forge/ops/playtest/jev_scorer.ex -> TalesForge.World.Features
 lib/ex_tales_forge/game/tales.ex -> TalesForge.World.Adventures
 lib/ex_tales_forge/game/rules/actions.ex -> TalesForge.World.Clock
 lib/ex_tales_forge/game/apply.ex -> TalesForge.World.Clock
-lib/ex_tales_forge/game/apply.ex -> TalesForge.World.Crossroads
 lib/ex_tales_forge/game/resolution.ex -> TalesForge.World.Clock
 lib/ex_tales_forge/game/resolution.ex -> TalesForge.World.Crossroads
 lib/ex_tales_forge/game/resolution.ex -> TalesForge.World.Tick
@@ -191,7 +190,6 @@ lib/ex_tales_forge/ops/playtest/runner.ex -> TalesForge.Characters.Creation
 lib/ex_tales_forge/game/tales.ex -> TalesForge.Characters.Creation.Parts
 lib/ex_tales_forge/game/tales.ex -> TalesForge.Characters.Drafts.Listing
 lib/ex_tales_forge/game/effects.ex -> TalesForge.Characters.Reactions
-lib/ex_tales_forge/game/apply.ex -> TalesForge.Characters.Cast
 lib/ex_tales_forge/game/checks/premise_check.ex -> TalesForge.Characters.Cast
 lib/ex_tales_forge/game/checks/state_facts.ex -> TalesForge.Characters.Creation.Sex
 lib/ex_tales_forge/game/context.ex -> TalesForge.Characters.Cast
