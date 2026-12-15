@@ -5,8 +5,8 @@ defmodule TalesForge.Game.Turn.State do
   `Plug.Conn` and Kalevala's `Conn`, each step reads and writes only the
   fields it cares about. `TalesForge.Game.Turn.run/3` runs two lists of steps:
 
-      decide:   PremiseCheck.Step.check, Game.Rolls.apply, Game.Reactions.react,
-                Game.Place.settle, Game.Notice.select
+      decide:   PremiseCheck.Step.check, Game.Rolls.apply, Game.Place.settle,
+                Game.Notice.select
       describe: Game.Prompt.build, Game.Gm.narrate, Chronicle.NpcOffer.follow,
                 Chronicle.NpcLead.follow, Game.Outcome.persist
 
@@ -15,7 +15,7 @@ defmodule TalesForge.Game.Turn.State do
   The intent step (`Jev.classify`, `TalesForge.AI.Jev.Intent.Read`) runs before
   the turn job, and its result is the `intent` field.
 
-  Each stage writes its own field: `premise`, `outcome`, `npcs`, `notice`, `prompt`,
+  Each stage writes its own field: `premise`, `outcome`, `notice`, `prompt`,
   `narration` and `result`. When the narration guard replaced the GM text,
   `gm_text` keeps the GM's own text, and `gm_streamed` tells whether the GM
   streamed (`TalesForge.Game.Checks.NarrationGuard.Step`). The feature flags and the role are read one time,
@@ -67,7 +67,6 @@ defmodule TalesForge.Game.Turn.State do
     flags: %{},
     adapters: %Effects{},
     premise: %{findings: []},
-    npcs: %{reactions: []},
     chronicle: [],
     facts: [],
     chronicle_seq: nil
@@ -96,7 +95,6 @@ defmodule TalesForge.Game.Turn.State do
           flags: %{atom() => boolean()},
           adapters: Effects.t(),
           premise: %{findings: [map()]},
-          npcs: %{reactions: [map()]},
           chronicle: [Chronicle.row()],
           facts: [Chronicle.row()],
           chronicle_seq: integer() | nil

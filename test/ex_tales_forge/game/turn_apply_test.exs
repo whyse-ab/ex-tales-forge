@@ -21,7 +21,6 @@ defmodule TalesForge.Game.TurnApplyTest do
   alias TalesForge.Game.Outcome
   alias TalesForge.Game.Place
   alias TalesForge.Game.Prompt
-  alias TalesForge.Game.Reactions
   alias TalesForge.Game.Records.Persist
   alias TalesForge.Game.Sessions
   alias TalesForge.Game.Turn.State
@@ -30,7 +29,6 @@ defmodule TalesForge.Game.TurnApplyTest do
     me = self()
 
     adapters = %Effects{
-      npc: fn _moment -> [] end,
       gm: fn %TalesForge.AI.LLM.GmTurn{messages: messages} ->
         send(me, {:gm_prompt, messages |> Enum.map_join("\n", &to_string(&1.content))})
 
@@ -49,7 +47,6 @@ defmodule TalesForge.Game.TurnApplyTest do
     |> State.new({text, player_action}, adapters: adapters, flags: %{}, role: :playtest)
     |> PremiseCheck.Step.check()
     |> Rolls.apply()
-    |> Reactions.react()
     |> Place.settle()
     |> Notice.select()
     |> Prompt.build()

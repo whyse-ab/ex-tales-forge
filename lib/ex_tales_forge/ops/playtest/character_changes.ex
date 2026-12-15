@@ -143,8 +143,8 @@ defmodule TalesForge.Ops.Playtest.CharacterChanges.RunMetrics do
     * `relationship_changed?`: some NPC's relationship score (its fact)
       moved off 0.0;
     * `attitude_changed?`: either of the two;
-    * `reactions_tracked?`: the run has Jev NPC reactions at all
-      (`NPC_REACTIONS` on), so a false `stance_changed?` means something.
+    * `reactions_tracked?`: the run has Jev NPC reactions at all (old runs
+      only), so a false `stance_changed?` means something.
   """
 
   @typedoc "Per-run character-change numbers."
@@ -739,7 +739,7 @@ defmodule TalesForge.Ops.Playtest.CharacterChanges do
       label: "Stance toward the player character",
       status: :not_tracked,
       source: "characters runtime reaction (Jev reactions)",
-      note: "No Jev NPC reactions in this run (NPC_REACTIONS off)."
+      note: "No Jev NPC reactions in this run."
     }
 
   defp stance_field(reaction, true) do
@@ -1078,7 +1078,7 @@ defmodule TalesForge.Ops.Playtest.CharacterChanges do
     failed_text = if failed > 0, do: ", #{failed} failed", else: ""
 
     %Change{
-      slug: "npc_reactions",
+      slug: "jev_reactions",
       name: "NPC reactions",
       kind: :reaction,
       text: "Jev read #{ok} reaction(s)#{failed_text}; the values are not stored per turn"

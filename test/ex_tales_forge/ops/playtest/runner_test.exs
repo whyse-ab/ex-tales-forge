@@ -43,7 +43,6 @@ defmodule TalesForge.Ops.Playtest.RunnerTest do
     assert run.git_sha == "abc1234def"
 
     assert %{
-             "npc_reactions" => "off",
              "llm_provider" => "mock",
              "jev_rubric" => "jev-affect-v1-" <> _
            } = run.flags

@@ -16,7 +16,6 @@ defmodule TalesForge.Game.TurnTest do
   alias TalesForge.Game.Gm
   alias TalesForge.Game.Notice
   alias TalesForge.Game.Prompt
-  alias TalesForge.Game.Reactions
   alias TalesForge.Game.Rolls
   alias TalesForge.Game.Schemas.SessionEvent
   alias TalesForge.Game.Schemas.Turn, as: TurnRow
@@ -29,8 +28,6 @@ defmodule TalesForge.Game.TurnTest do
 
   @off %{
     turn_outcome_in_prompt: false,
-    npc_dialogue_memory: false,
-    npc_reactions: false,
     skill_detail_level: false
   }
 
@@ -122,7 +119,6 @@ defmodule TalesForge.Game.TurnTest do
       tick = session.world_state["world_tick"]
 
       adapters = %Effects{
-        npc: fn _moment -> flunk("the NPC reactions must not run") end,
         profiles: fn _id, _ids -> flunk("the notice step must not run") end,
         fighter: fn _id, _npc -> flunk("the rolls must not run") end,
         gm: fn %TalesForge.AI.LLM.GmTurn{messages: messages} ->
@@ -144,7 +140,7 @@ defmodule TalesForge.Game.TurnTest do
       assert {:ok, _payload} =
                Turn.run(session.id, {@key_text, PlayerAction.encode(action)},
                  adapters: adapters,
-                 flags: Map.merge(@off, %{npc_reactions: true, skill_detail_level: true})
+                 flags: Map.merge(@off, %{skill_detail_level: true})
                )
 
       assert_received {:gm, prompt}
@@ -160,7 +156,7 @@ defmodule TalesForge.Game.TurnTest do
           )
         )
 
-      # No `turn.rules`, `turn.npc_reactions` or other decide step row.
+      # No `turn.rules` or other decide step row.
       assert Enum.sort(purposes) == ~w(turn.gm turn.persist turn.premise_check turn.prompt)
 
       assert Sessions.get_session!(session.id).world_state["world_tick"] == tick
@@ -183,20 +179,10 @@ defmodule TalesForge.Game.TurnTest do
     end
   end
 
-  test "the npc adapter gives the reactions; the gm adapter streams after them",
-       %{session: session} do
-    previous = Application.get_env(:jev, :api_key)
-    Application.put_env(:jev, :api_key, "test-key-not-a-secret")
-    on_exit(fn -> Application.put_env(:jev, :api_key, previous) end)
-
+  test "the gm adapter streams the text", %{session: session} do
     me = self()
-    reaction = %{"name" => "Brenna Holt", "emotion" => "wary"}
 
     adapters = %Effects{
-      npc: fn _moment ->
-        send(me, :npc)
-        [reaction]
-      end,
       gm: fn %TalesForge.AI.LLM.GmTurn{messages: messages, opts: opts} ->
         send(me, {:gm, List.last(messages).content})
         opts[:on_text].("Brenna ")
@@ -207,17 +193,14 @@ defmodule TalesForge.Game.TurnTest do
 
     t =
       session
-      |> turn("look around", flags: %{npc_reactions: true}, adapters: adapters)
+      |> turn("look around", adapters: adapters)
       |> PremiseCheck.Step.check()
       |> Rolls.apply()
-      |> Reactions.react()
       |> Prompt.build()
       |> Gm.narrate()
 
-    assert t.npcs.reactions == [reaction]
-    assert_received :npc
     assert_received {:gm, per_turn}
-    assert per_turn =~ "## NPC reactions (this moment)"
+    refute per_turn =~ "## NPC reactions"
     assert_received {:chunk, {:text, "Brenna looks up."}}
     assert {:ok, %GMReply{}} = t.narration
   end
@@ -269,7 +252,6 @@ defmodule TalesForge.Game.TurnTest do
 
       t
       |> Map.update!(:outcome, &%{&1 | mechanical: mechanical})
-      |> Reactions.react()
       |> Notice.select()
       |> Prompt.build()
     end

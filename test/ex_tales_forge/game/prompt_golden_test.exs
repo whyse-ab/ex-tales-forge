@@ -46,7 +46,7 @@ defmodule TalesForge.Game.PromptGoldenTest do
   # context holds the data of every flag section; only the flag that is on
   # adds its section. "off" has every flag off.
   for flag <-
-        ~w(off turn_outcome_in_prompt npc_dialogue_memory npc_reactions skill_detail_level) do
+        ~w(off turn_outcome_in_prompt skill_detail_level) do
     test "tin_valley GM turn with the #{flag} flag is byte-identical to its golden file" do
       check_flag_golden(unquote(flag))
     end
@@ -56,11 +56,12 @@ defmodule TalesForge.Game.PromptGoldenTest do
     {:ok, session} = Sessions.create_session(%{name: "Golden", adventure_id: "tin_valley"})
     context = session |> Context.build_gm_context() |> Map.merge(flag_data())
     present = hd(context.intent_context["present_npcs"])
+    # An old session can still hold `npc_memory`. The prompt does not read it.
     context = put_in(context, [:world_state, "npc_memory"], %{present => ["Mind the step."]})
 
     flags =
       Map.new(
-        ~w(turn_outcome_in_prompt npc_dialogue_memory npc_reactions skill_detail_level)a,
+        ~w(turn_outcome_in_prompt skill_detail_level)a,
         fn f ->
           {f, Atom.to_string(f) == flag}
         end
@@ -92,15 +93,6 @@ defmodule TalesForge.Game.PromptGoldenTest do
         "clock" => %{},
         "location" => %{"from" => "valley_inn", "to" => "valley_inn"}
       },
-      npc_reactions: [
-        %{
-          "name" => "Brenna Holt",
-          "emotion" => "wary",
-          "intensity" => 0.7,
-          "stance" => "cool",
-          "confidence" => 0.8
-        }
-      ],
       noticed: %{level: :high, details: ["Under the surface, Brenna Holt is wary."]}
     }
   end

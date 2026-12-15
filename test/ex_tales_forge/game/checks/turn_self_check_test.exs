@@ -280,7 +280,6 @@ defmodule TalesForge.Game.Checks.TurnSelfCheckTest do
     me = self()
 
     adapters = %Effects{
-      npc: fn _moment -> [] end,
       stream: fn _id, _chunk -> :ok end,
       gm: fn %TalesForge.AI.LLM.GmTurn{messages: messages} ->
         send(me, {:gm_prompt, List.last(messages).content})

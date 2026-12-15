@@ -16,16 +16,15 @@ defmodule TalesForge.Characters.Cast.FirstMeetingTest do
 
   describe "status/3 and mark/3" do
     test "empty memory and a zero score is a first meeting" do
-      assert FirstMeeting.status({npc([]), 0.0}, [], "Ezzor") == :first_meeting
-      assert FirstMeeting.status({%{runtime_state: nil}, 0.0}, nil, nil) == :first_meeting
+      assert FirstMeeting.status({npc([]), 0.0}, "Ezzor") == :first_meeting
+      assert FirstMeeting.status({%{runtime_state: nil}, 0.0}, nil) == :first_meeting
     end
 
-    test "a memory, a dialogue line or a relationship score means has met" do
-      assert FirstMeeting.status({npc([%{"summary" => "Paid Ezzor."}]), 0.0}, [], "Ezzor") ==
+    test "a memory or a relationship score means has met" do
+      assert FirstMeeting.status({npc([%{"summary" => "Paid Ezzor."}]), 0.0}, "Ezzor") ==
                :has_met
 
-      assert FirstMeeting.status({npc([]), -0.2}, [], "Ezzor") == :has_met
-      assert FirstMeeting.status({npc([]), 0.0}, ["Back on the road."], "Ezzor") == :has_met
+      assert FirstMeeting.status({npc([]), -0.2}, "Ezzor") == :has_met
     end
 
     test "the rule names only the first-meeting NPCs and says hooks are offers made now" do
@@ -63,13 +62,12 @@ defmodule TalesForge.Characters.Cast.FirstMeetingTest do
       marks =
         present
         |> Enum.map(&{People.get(session.id, &1), npc_score(session.id, &1)})
-        |> FirstMeeting.mark(@fixture["npc_memory"], @fixture["character"])
+        |> FirstMeeting.mark(@fixture["character"])
 
       for {id, want} <- @fixture["expect"], do: assert(to_string(marks[id]) == want)
 
       gm =
         Roster.format_gm_sections(session.id, present,
-          dialogue_memory: @fixture["npc_memory"],
           character: @fixture["character"],
           first_meeting: true
         )

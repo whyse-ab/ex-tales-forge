@@ -24,8 +24,7 @@ defmodule TalesForge.AI.Calls.Steps do
   """
   @spec purposes() :: [String.t()]
   def purposes,
-    do:
-      ~w(turn.intent turn.premise_check turn.rules turn.world_facts turn.prices turn.npc_reactions
+    do: ~w(turn.intent turn.premise_check turn.rules turn.world_facts turn.prices
          turn.prompt turn.gm
          turn.world_writeback turn.persist)
 

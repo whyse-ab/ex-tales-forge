@@ -83,76 +83,11 @@ defmodule TalesForge.AI.Prompt.Sections.Characters do
       TalesForge.Characters.gm_sections(
         ctx.data.session_id,
         Map.get(ctx.data.intent_context, "present_npcs", []),
-        dialogue_memory: get_in(ctx.data, [:world_state, "npc_memory"]),
         character: get_in(ctx.data, [:world_state, "character", "name"]),
         first_meeting: TalesForge.AI.Prompt.Ctx.flag?(ctx, :npc_first_meeting),
         stock: Map.get(ctx.data.intent_context, "npc_stock", %{}),
         hooks: Map.get(ctx.data, :npc_hooks)
       )
-end
-
-defmodule TalesForge.AI.Prompt.Sections.CharacterReactions do
-  @moduledoc """
-  The NPC reactions of this turn (`TalesForge.Characters.Reactions`). One short
-  typed line per NPC, e.g. `- Brenna Holt — wary (0.7), stance cool, confidence 0.8`.
-
-      iex> TalesForge.AI.Prompt.Sections.CharacterReactions.text([])
-      nil
-  """
-  use TalesForge.AI.Prompt.Section, id: :npc_reactions, slot: :turn
-
-  @impl true
-  def render(ctx), do: text(Map.get(ctx.data, :npc_reactions))
-
-  @doc "The section for the reactions, or nil."
-  @spec text([map()] | nil) :: String.t() | nil
-  def text(nil), do: nil
-  def text([]), do: nil
-
-  def text(reactions) do
-    lines =
-      Enum.map_join(reactions, "\n", fn r ->
-        "- #{r["name"]} — #{r["emotion"]} (#{fmt(r["intensity"])}), stance #{r["stance"]}, confidence #{fmt(r["confidence"])}"
-      end)
-
-    "## NPC reactions (this moment)\n" <> lines
-  end
-
-  defp fmt(nil), do: "?"
-  defp fmt(x) when is_float(x), do: :erlang.float_to_binary(Float.round(x, 1), decimals: 1)
-  defp fmt(x), do: to_string(x)
-end
-
-defmodule TalesForge.AI.Prompt.Sections.DialogueMemory do
-  @moduledoc """
-  The memory of the present NPCs (`TalesForge.Characters.Memory.Dialogue`): the last
-  lines each NPC spoke.
-  """
-  use TalesForge.AI.Prompt.Section, id: :npc_memory, slot: :turn
-
-  alias TalesForge.Characters.Memory.Dialogue
-
-  @impl true
-  def render(%{data: data}) do
-    text(
-      get_in(data, [:world_state, "npc_memory"]),
-      Dialogue.present_npcs(Map.get(data, :intent_context))
-    )
-  end
-
-  @doc "The section for the memory of `npcs`, or nil when it is empty."
-  @spec text(map() | nil, [Dialogue.npc()]) :: String.t() | nil
-  def text(memory, npcs) do
-    blocks =
-      for npc <- npcs, lines = Map.get(memory || %{}, npc.id, []), lines != [] do
-        "#{hd(npc.names)}:\n" <> Enum.map_join(lines, "\n", &"- \"#{&1}\"")
-      end
-
-    if blocks != [],
-      do:
-        "## NPC dialogue memory (the last lines each NPC spoke; do not repeat these lines)\n" <>
-          Enum.join(blocks, "\n")
-  end
 end
 
 defmodule TalesForge.AI.Prompt.Sections.Gestures do

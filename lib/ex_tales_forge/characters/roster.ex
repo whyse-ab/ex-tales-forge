@@ -172,15 +172,14 @@ defmodule TalesForge.Characters.Roster do
   The GM prompt sections for the present NPCs. With the option
   `first_meeting: true` (flag NPC_FIRST_MEETING), each NPC gets `"meeting"`
   (`TalesForge.Characters.Cast.FirstMeeting`) and the GM gets the first-meeting rule;
-  then `:dialogue_memory` (`world_state["npc_memory"]`) and `:character`
-  (the character's name) are read. `:stock` is each NPC's stock on the
+  then `:character` (the character's name) is read. `:stock` is each NPC's stock on the
   chronicle, by slug (#920).
   """
   @spec format_gm_sections(Ecto.UUID.t(), [String.t()], keyword()) :: String.t()
   def format_gm_sections(session_id, present_npc_ids, opts \\ []) do
     present = present(session_id, present_npc_ids)
 
-    meeting = FirstMeeting.mark(present, opts[:dialogue_memory] || %{}, opts[:character])
+    meeting = FirstMeeting.mark(present, opts[:character])
 
     contexts =
       Enum.map(present, fn {inst, score} ->

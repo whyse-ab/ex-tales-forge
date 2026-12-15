@@ -8,7 +8,6 @@ defmodule TalesForge.World.Locations.PromptTest do
   alias TalesForge.Game.Rolls
   alias TalesForge.Game.Place
   alias TalesForge.Game.Prompt
-  alias TalesForge.Game.Reactions
   alias TalesForge.Game.Sessions
   alias TalesForge.Game.Turn.State
   alias TalesForge.World.Locations
@@ -101,7 +100,6 @@ defmodule TalesForge.World.Locations.PromptTest do
     |> State.new({"look around", action}, role: :playtest, adapters: adapters)
     |> PremiseCheck.Step.check()
     |> Rolls.apply()
-    |> Reactions.react()
     |> Place.settle()
     |> Prompt.build()
     |> Gm.narrate()
