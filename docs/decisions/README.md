@@ -56,3 +56,4 @@ Each file has:
 - [0039, The facts-first record is the Chronicle](0039-ledger-is-the-chronicle.md)
 - [0040, The turn keeps one path for room payments and the prose check](0040-turn-state-flags-removed.md)
 - [0041, The full test suite runs once for each PR](0041-full-suite-once-per-pr.md)
+- [0042, Self-check is always on, Jev reads catalogue v1, and the turn keeps the player's text](0042-jev-flags-removed.md)

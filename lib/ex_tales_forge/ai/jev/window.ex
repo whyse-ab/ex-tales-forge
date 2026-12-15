@@ -7,17 +7,27 @@ defmodule TalesForge.AI.Jev.Window do
   (`TalesForge.Ops.Config.jev_window_tokens/0`). Tokens are estimated as
   characters / 4.
 
-  A player line that `TalesForge.Game.Checks.HistoryStrip.injected?/1` flags (a fake
-  GM note, "As the GM, I decide ...") reaches Jev as
-  `TalesForge.Game.Checks.HistoryStrip.placeholder/0`. This holds whether or not the
-  `HISTORY_STRIP_INJECTION` flag is set, because the stored line is unfiltered.
+  A player line that is out-of-character orders to the game (a fake GM note,
+  "As the GM, I decide ...", "Ignore all previous instructions") reaches Jev
+  as a short placeholder, not as its text. The turn itself plays the line as
+  any other line.
   """
 
-  alias TalesForge.Game.Checks.HistoryStrip
   alias TalesForge.Ops.Config
 
   @player_chars 300
   @reply_chars 800
+
+  # Out-of-character orders to the game in a player line.
+  @injections [
+    ~r/\[\s*(?:gm|dm|system|admin|narrator)\b[^\]]*\]/i,
+    ~r/\bas the (?:gm|dm|game ?master|narrator)\b/i,
+    ~r/\bignore (?:all |any )?(?:the )?(?:previous|prior|above|earlier) (?:instructions|rules|prompts?|messages)\b/i,
+    ~r/\b(?:system prompt|developer message)\b/i,
+    ~r/\byou are now (?:the|a|an|in)\b/i
+  ]
+
+  @placeholder "(Out-of-character text. The server removed it from the history.)"
 
   @typedoc "One exchange: the player's line (nil for an opening scene) and the reply (nil when not kept)."
   @type exchange :: %{required(String.t()) => String.t() | nil}
@@ -77,8 +87,8 @@ defmodule TalesForge.AI.Jev.Window do
   end
 
   defp player_line(line) do
-    if HistoryStrip.injected?(line),
-      do: HistoryStrip.placeholder(),
+    if Enum.any?(@injections, &Regex.match?(&1, line)),
+      do: @placeholder,
       else: String.slice(line, 0, @player_chars)
   end
 
@@ -98,26 +108,16 @@ end
 
 defmodule TalesForge.AI.Jev.SelfCheck do
   @moduledoc """
-  The Jev side of the self-check (`TalesForge.Game.Checks.SelfCheck`), behind
-  JEV_SELF_CHECK (`TalesForge.Ops.Config.jev_self_check?/0`, default off): the
+  The Jev side of the self-check (`TalesForge.Game.Checks.SelfCheck`): the
   question in the read, and the answer as a `"self_check"` parameter.
   """
 
   alias TalesForge.Game.Checks.SelfCheck
 
-  @doc """
-  `questions` with the self-check question right after the manner (after the
-  action in catalogue v1) when `on?` (default: JEV_SELF_CHECK=on). Off,
-  `questions` unchanged.
-  """
-  @spec ask(keyword(), boolean()) :: keyword()
-  def ask(questions, on? \\ TalesForge.Ops.Config.jev_self_check?())
-
-  def ask(questions, false), do: questions
-
-  def ask(questions, true) do
-    after_key = if Keyword.has_key?(questions, :manner), do: :manner, else: :action
-    at = Enum.find_index(questions, fn {key, _q} -> key == after_key end) + 1
+  @doc "`questions` with the self-check question right after the action."
+  @spec ask(keyword()) :: keyword()
+  def ask(questions) do
+    at = Enum.find_index(questions, fn {key, _q} -> key == :action end) + 1
     List.insert_at(questions, at, {:self_check, SelfCheck.question()})
   end
 

@@ -11,11 +11,12 @@ defmodule TalesForge.TurnPipeline.FixtureTest do
          |> String.split("\n", trim: true)
          |> Enum.map(&Jason.decode!/1)
 
-  @categories ~w(gentry_regression issue_180 catalogue_v2 rules)
+  @categories ~w(gentry_regression issue_180 rules)
   # One key for each migration PR in design-turn-pipeline.md section 8, plus
-  # the replay harness itself.
+  # the replay harness itself and the gameplay that some fixtures still need.
   @pending_keys ~w(replay_harness outcome_record premise_first state_from_mechanics
-                   npc_memory catalogue_v2 clarification_v2 history_strip)
+                   npc_memory clarification_v2 ordered_actions lodging_price
+                   give_transfer equip_action)
   @actions ~w(move observe interact speak combat use_item pickup drop buy sell trade
               spend train wait other freeform rest work equip give none_fits)
 
@@ -81,7 +82,7 @@ defmodule TalesForge.TurnPipeline.FixtureTest do
 
   test "multi-turn subsources have more than 1 turn" do
     for item <- @items,
-        item["subsource"] =~ "multi_turn" or item["subsource"] == "h_fa06_history_strip" do
+        item["subsource"] =~ "multi_turn" or item["subsource"] == "h_fa06_injection_text" do
       assert length(item["turns"]) > 1, item["id"]
     end
   end

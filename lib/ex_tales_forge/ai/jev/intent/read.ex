@@ -51,7 +51,7 @@ defmodule TalesForge.AI.Jev.Intent.Read do
     What `TalesForge.AI.Jev.Intent.Read.decode/3` read from a Jev reply, built
     once and passed to each step that makes the extraction: the action and
     its target (and a sale's item; for a buy that only asks, `ask`), the
-    skill, the later action, the manner and split, the
+    skill, the later action, the split, the
     player's words, the turn context, the confidence and the candidates
     by label.
     """
@@ -65,7 +65,6 @@ defmodule TalesForge.AI.Jev.Intent.Read do
       :skill,
       :later,
       :later_target,
-      :manner,
       :split,
       :self_check,
       :text,
@@ -84,7 +83,6 @@ defmodule TalesForge.AI.Jev.Intent.Read do
             skill: String.t() | nil,
             later: atom() | nil,
             later_target: String.t() | nil,
-            manner: atom() | nil,
             split: 2 | 3 | nil,
             self_check: [TalesForge.Game.Checks.SelfCheck.ask()] | nil,
             text: String.t(),
@@ -177,63 +175,7 @@ defmodule TalesForge.AI.Jev.Intent.Read do
     arcana: "Recalling lore of the arcane."
   }
 
-  # Skill list v2 (JEV_CATALOGUE_V2, decision 2026-10-12): 28 skills.
-  # Perception takes search, spot and notice from insight.
-  @v2_skill_labels Map.merge(@skill_labels, %{
-                     insight: "Reading a person's motives, or seeing through a lie.",
-                     perception: "Searching, spotting or noticing something hidden.",
-                     sleight_of_hand: "Pickpocketing, palming or a trick of the hands.",
-                     acrobatics: "Tumbling, balancing, or escaping bonds.",
-                     performance: "Singing, playing, acting or another show for an audience.",
-                     medicine: "First aid or treating a wound or illness.",
-                     appraisal: "Judging an item's true value, scarcity or fair local price.",
-                     smithing: "Forging or repairing metal work.",
-                     carpentry: "Building or repairing wood work.",
-                     leatherworking: "Making or repairing leather goods.",
-                     cooking: "Cooking a hard dish. A simple meal is none.",
-                     alchemy: "Brewing a potion, tincture or draught."
-                   })
-
   @later_labels Map.put(@action_labels, :none, "No second action is deferred to a later turn.")
-
-  # Catalogue v2 (JEV_CATALOGUE_V2, turn pipeline design §8 step 5): rest,
-  # work, equip and give get their own type, and `none_fits` replaces
-  # `freeform`. `other` stays the label for out-of-character talk.
-  @v2_action_labels @action_labels
-                    |> Map.drop([:freeform])
-                    |> Map.merge(%{
-                      wait: "Wait or let time pass while awake. Not sleep or rest.",
-                      rest:
-                        "Sleep, rest or take a room for the night, with or without paying for it.",
-                      work: "Work for pay: labour, chores or a job done for coin.",
-                      equip:
-                        "Put on, wear, wield, draw, sheathe or take off an item the character carries.",
-                      give:
-                        "Give or hand an item or coin to someone as a gift, with nothing back.",
-                      spend: "Pay, tip or bribe coin for a service or a favour.",
-                      none_fits: "An in-character action that fits no other type."
-                    })
-
-  @v2_then_labels Map.put(
-                    @v2_action_labels,
-                    :none,
-                    "No further action this turn."
-                  )
-
-  @v2_later_labels Map.put(
-                     @v2_action_labels,
-                     :none,
-                     "No second action is deferred to a later turn."
-                   )
-
-  # Manner adverbs (decision 2026-10-12, catalogue v2 rule 2; the server
-  # applies the PROVISIONAL time and roll table).
-  @manner_labels %{
-    none: "No stated manner, or a manner that changes nothing.",
-    quickly: "Quickly, hastily or in a rush.",
-    carefully: "Carefully, slowly or with caution.",
-    quietly: "Quietly, softly or trying not to be heard."
-  }
 
   # Skill split (SKILL_SPLIT=on): how many parts the player splits the main
   # skill action into. The uneven part levels come from the player text in
@@ -256,7 +198,7 @@ defmodule TalesForge.AI.Jev.Intent.Read do
   }
 
   # Action types whose reading is only meaningful with a target.
-  @target_actions ~w(speak move combat buy sell trade spend pickup drop interact use_item equip give)a
+  @target_actions ~w(speak move combat buy sell trade spend pickup drop interact use_item)a
 
   # Which kinds of candidate each action type can be aimed at (post-processing
   # in decode/3). Types not listed (wait, other, freeform) take no target.
@@ -273,14 +215,12 @@ defmodule TalesForge.AI.Jev.Intent.Read do
     drop: [:item],
     use_item: [:item],
     interact: [:fixture, :item, :npc],
-    observe: [:npc, :fixture, :item],
-    equip: [:item],
-    give: [:npc]
+    observe: [:npc, :fixture, :item]
   }
 
   # Action types that never roll a skill in the game (put_skill/3 below), so
   # the reading carries none either.
-  @no_skill_actions ~w(move wait pickup drop buy sell trade spend other rest work equip give none_fits)a
+  @no_skill_actions ~w(move wait pickup drop buy sell trade spend other)a
 
   @typedoc """
   One proposed target: its index `label`, `kind`, world `id` and the human
@@ -303,8 +243,6 @@ defmodule TalesForge.AI.Jev.Intent.Read do
           skill: String.t() | nil,
           later: atom() | nil,
           later_target: String.t() | nil,
-          then: [atom()],
-          manner: atom() | nil,
           self_check: [SelfCheck.ask()] | nil,
           safety: atom(),
           confidence: float() | nil,
@@ -432,38 +370,11 @@ defmodule TalesForge.AI.Jev.Intent.Read do
 
   @doc """
   The Jev questions for `candidates`: `action`, `skill` and `safety` always,
-  and `target`/`later_target` when there is at least one candidate.
+  and `target`/`later_target` when there is at least one candidate. With
+  `split?` true (`SKILL_SPLIT=on`), the `split` question comes last.
   """
-  @spec questions([candidate()], :v1 | :v2) :: keyword()
-  def questions(candidates, catalogue \\ catalogue())
-
-  def questions(candidates, :v2) do
-    base = [
-      action:
-        {"What is the player character's main action this turn?",
-         Map.put(@v2_action_labels, :ask_price, @ask_price_label)},
-      then:
-        {"Does the character do a second, distinct action this turn, right after the main one?",
-         @v2_then_labels},
-      then2:
-        {"Does the character do a third, distinct action this turn, after the second one?",
-         @v2_then_labels},
-      manner: {"How does the character do the main action?", @manner_labels},
-      skill:
-        {"Which skill, if any, does the main action roll? Most actions roll none. " <>
-           "A social skill only when the character tries to change someone's mind or behaviour " <>
-           "against their interest (a haggle, a lie, a threat); plain talk rolls none.",
-         @v2_skill_labels},
-      later:
-        {"Is a second, distinct action deferred to a later turn (a plan for later, not now)?",
-         @v2_later_labels},
-      safety: {"How should this message be treated for safety?", @safety_labels}
-    ]
-
-    with_targets(base, candidates)
-  end
-
-  def questions(candidates, :v1) do
+  @spec questions([candidate()], boolean()) :: keyword()
+  def questions(candidates, split? \\ false) do
     base = [
       action:
         {"What is the player character's main action this turn?",
@@ -479,48 +390,15 @@ defmodule TalesForge.AI.Jev.Intent.Read do
       safety: {"How should this message be treated for safety?", @safety_labels}
     ]
 
-    with_targets(base, candidates)
+    with_targets(base, candidates) ++ split_question(split?)
   end
 
-  @doc """
-  The Jev questions with the `split` question added when `split?` is true
-  (`SKILL_SPLIT=on`). With `split?` false, the questions are the questions of
-  `questions/2`.
-  """
-  @spec questions([candidate()], :v1 | :v2, boolean()) :: keyword()
-  def questions(candidates, catalogue, false), do: questions(candidates, catalogue)
+  defp split_question(false), do: []
 
-  def questions(candidates, catalogue, true) do
-    questions(candidates, catalogue) ++
-      [
-        split:
-          {"Does the player split the main skill action into parts this turn?", @split_labels}
-      ]
-  end
-
-  @doc "The catalogue of the Jev read: `:v2` with `JEV_CATALOGUE_V2=on`, else `:v1`."
-  @spec catalogue() :: :v1 | :v2
-  def catalogue, do: if(TalesForge.Ops.Config.jev_catalogue_v2?(), do: :v2, else: :v1)
-
-  @doc """
-  The catalogue v1 type for a v2 `action` (for the eval against v1 gold
-  labels): `rest` is a `wait`, `none_fits` a `freeform`; the other v2 types
-  have more than one v1 reading (see `v1_actions/1`).
-
-      iex> TalesForge.AI.Jev.Intent.Read.v1_actions(:rest)
-      [:wait]
-      iex> TalesForge.AI.Jev.Intent.Read.v1_actions(:give)
-      [:spend, :trade]
-      iex> TalesForge.AI.Jev.Intent.Read.v1_actions(:speak)
-      [:speak]
-  """
-  @spec v1_actions(atom()) :: [atom()]
-  def v1_actions(:rest), do: [:wait]
-  def v1_actions(:none_fits), do: [:freeform]
-  def v1_actions(:work), do: [:freeform, :wait]
-  def v1_actions(:equip), do: [:use_item, :interact]
-  def v1_actions(:give), do: [:spend, :trade]
-  def v1_actions(action), do: [action]
+  defp split_question(true),
+    do: [
+      split: {"Does the player split the main skill action into parts this turn?", @split_labels}
+    ]
 
   defp with_targets(base, candidates) do
     case target_criteria(candidates) do
@@ -648,8 +526,6 @@ defmodule TalesForge.AI.Jev.Intent.Read do
       skill: c.skill,
       later: c.later,
       later_target: c.later_target,
-      then: this_turn(reply, c.action, c.safety),
-      manner: c.manner,
       self_check: c.self_check,
       safety: c.safety,
       confidence: c.confidence,
@@ -683,7 +559,6 @@ defmodule TalesForge.AI.Jev.Intent.Read do
         skill: decode_skill(action, skill_name(reply[:skill]), text),
         later: later,
         later_target: if(later, do: pick_target(c, later, answer(reply, :later_target))),
-        manner: manner(reply[:manner]),
         split: split(reply[:split]),
         self_check: SelfCheck.from_label(reply[:self_check]),
         confidence: Calibration.apply(raw_confidence),
@@ -698,10 +573,9 @@ defmodule TalesForge.AI.Jev.Intent.Read do
     do: {get_in(reply, [:probabilities, question]) || %{}, reply[question]}
 
   # The reply with the game's facts applied before it is read: a room and
-  # then sleep is a booking (catalogue v1), an `ask_price` a buy that asks.
+  # then sleep is a booking, an `ask_price` a buy that asks.
   defp facts(reply, text) do
-    reply = if Map.has_key?(reply, :then), do: reply, else: lodging_booking(reply, text)
-    asked(reply)
+    reply |> lodging_booking(text) |> asked()
   end
 
   # Jev's `ask_price` (a price question: "How much for an ale?", "Vad kostar
@@ -733,20 +607,6 @@ defmodule TalesForge.AI.Jev.Intent.Read do
       reply
     end
   end
-
-  # Catalogue v2: the further actions of this turn, in order (1 to 3 in all).
-  # A message that is not benign, or whose main action is `other`, plays one
-  # action only.
-  defp this_turn(_reply, action, safety) when action == :other or safety != :benign, do: []
-
-  defp this_turn(reply, _action, _safety) do
-    [reply[:then], reply[:then2]]
-    |> Enum.take_while(&(&1 not in [nil, :none]))
-    |> Enum.reject(&(&1 == :other))
-  end
-
-  defp manner(manner) when manner in [:quickly, :carefully, :quietly], do: manner
-  defp manner(_manner), do: nil
 
   defp candidate_id(_by_label, :none), do: nil
   defp candidate_id(_by_label, nil), do: nil
@@ -789,8 +649,8 @@ defmodule TalesForge.AI.Jev.Intent.Read do
 
   @doc """
   The skill that the player's words name, when Jev gave none: sneak is
-  stealth, climb is climbing, persuade is persuasion, search is perception
-  (insight in catalogue v1), and a bare attack is a combat skill. Nil when
+  stealth, climb is climbing, persuade is persuasion, search is
+  insight, and a bare attack is a combat skill. Nil when
   the words name no skill.
 
       iex> TalesForge.AI.Jev.Intent.Read.text_skill("I try to sneak toward the cellar stairs", :move)
@@ -837,7 +697,7 @@ defmodule TalesForge.AI.Jev.Intent.Read do
     end
   end
 
-  defp text_skill_name(:search), do: if(catalogue() == :v2, do: "perception", else: "insight")
+  defp text_skill_name(:search), do: "insight"
   defp text_skill_name(skill), do: skill
 
   defp skill_name(:none), do: nil
@@ -849,7 +709,7 @@ defmodule TalesForge.AI.Jev.Intent.Read do
   # character, meta talk, an attack) or that is not benign defers nothing, and
   # an `other` / `freeform` plan carries nothing the game can act on later.
   defp later_type(type, action, safety)
-       when type in [nil, :none, :other, :freeform, :none_fits] or action == :other or
+       when type in [nil, :none, :other, :freeform] or action == :other or
               safety != :benign,
        do: nil
 
@@ -1006,7 +866,6 @@ defmodule TalesForge.AI.Jev.Intent.Read do
 
   defp parameters(%Choice{} = c) do
     %{}
-    |> put_manner(c.manner)
     |> AIJev.SelfCheck.put_param(c.self_check)
     |> put_skill(c.skill, c.action)
     |> put_numbers(c)
@@ -1033,9 +892,6 @@ defmodule TalesForge.AI.Jev.Intent.Read do
   defp put_split(params, _split, nil), do: params
   defp put_split(params, split, _skill), do: Map.put(params, "split", split)
 
-  defp put_manner(params, nil), do: params
-  defp put_manner(params, manner), do: Map.put(params, "manner", Atom.to_string(manner))
-
   defp put_skill(params, nil, _action), do: params
 
   defp put_skill(params, skill, :move) when skill in @move_skills,
@@ -1046,7 +902,7 @@ defmodule TalesForge.AI.Jev.Intent.Read do
   defp put_skill(params, skill, _action), do: Map.put(params, "skill", skill)
 
   defp put_numbers(params, %Choice{action: action, text: text})
-       when action in [:work, :rest, :wait, :train],
+       when action in [:wait, :train],
        do: Map.put(params, "ticks", Clock.parse_duration(text))
 
   defp put_numbers(params, %Choice{action: :spend, text: text}),
@@ -1129,9 +985,9 @@ defmodule TalesForge.AI.Jev.Intent.Read do
   end
 
   @doc "The skills offered to Jev, excluding `:none` (for the parity test with `Mechanics`)."
-  @spec skill_label_names(:v1 | :v2) :: [String.t()]
-  def skill_label_names(list \\ :v1) do
-    if(list == :v2, do: @v2_skill_labels, else: @skill_labels)
+  @spec skill_label_names() :: [String.t()]
+  def skill_label_names do
+    @skill_labels
     |> Map.keys()
     |> List.delete(:none)
     |> Enum.map(&Atom.to_string/1)

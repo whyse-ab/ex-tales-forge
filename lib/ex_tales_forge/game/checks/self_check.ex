@@ -58,7 +58,7 @@ defmodule TalesForge.Game.Checks.SelfCheck do
   @labels %{[] => "none", [:coins] => "coins", [:pack] => "pack", [:coins, :pack] => "both"}
   @asks Map.new(@labels, fn {asks, label} -> {String.to_atom(label), asks} end)
 
-  # The Jev question (JEV_SELF_CHECK=on), asked next to the manner.
+  # The Jev question, asked right after the action.
   @question {"Does the player ask the narrator about their own coins or what they carry " <>
                "(not a question to someone in the scene)?",
              %{

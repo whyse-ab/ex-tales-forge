@@ -139,7 +139,7 @@ defmodule TalesForge.Game.Outcome do
       session: turn.session,
       world: NarratedArrival.mark(board.world, turn.session.world_state),
       number: turn.number,
-      raw_action: turn.history_action,
+      raw_action: turn.raw_action,
       ctx:
         Map.merge(ctx, %{
           sim: board.sim,
@@ -210,7 +210,7 @@ defmodule TalesForge.Game.Outcome do
     Extract.run_async(%Extract.Job{
       session_id: turn.session.id,
       turn_number: turn.number,
-      raw_action: turn.history_action,
+      raw_action: turn.raw_action,
       narrative: gm_result.narrative,
       agents: agents,
       tags: Tags.for_world(board.world)

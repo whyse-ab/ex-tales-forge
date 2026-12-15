@@ -356,7 +356,7 @@ defmodule TalesForge.World.Pack do
     }
   end
 
-  # The world config of the economy  # The world config of the economy (TalesForge.Game.Rules.Economy).
+  # The world config of the economy: the unskilled wage in copper per hour.
   defp economy(adventure) do
     case adventure["unskilled_wage_copper_per_hour"] do
       wage when is_integer(wage) -> %{"unskilled_wage_copper_per_hour" => wage}

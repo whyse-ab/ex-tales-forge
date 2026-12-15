@@ -6,7 +6,7 @@ defmodule TalesForge.AI.Jev.Intent.ReadTest do
   alias TalesForge.Game.Intent.Calibration
   alias TalesForge.Game.Rules.Mechanics
 
-  doctest TalesForge.AI.Jev.Intent.Read, only: [unnamed_elsewhere?: 2, v1_actions: 1]
+  doctest TalesForge.AI.Jev.Intent.Read, only: [unnamed_elsewhere?: 2]
 
   defp context do
     %{
@@ -33,17 +33,25 @@ defmodule TalesForge.AI.Jev.Intent.ReadTest do
   end
 
   test "the skill labels equal the game's skills" do
-    for list <- [:v1, :v2] do
-      assert Read.skill_label_names(list) ==
-               Mechanics.skill_stat_map(list) |> Map.keys() |> Enum.sort()
-    end
+    assert Read.skill_label_names() == Mechanics.skill_stat_map() |> Map.keys() |> Enum.sort()
+    assert length(Read.skill_label_names()) == 17
+    assert Mechanics.infer_check_skill("I search the chest") == "insight"
+  end
 
-    assert length(Read.skill_label_names(:v2)) == 28
+  test "the Jev request carries the v1 catalogue: one main action, no manner" do
+    questions = Read.questions(Read.candidates(context()))
+    {_question, actions} = questions[:action]
+
+    assert Keyword.keys(questions) ==
+             [:action, :skill, :later, :safety, :target, :later_target]
+
+    assert Map.has_key?(actions, :freeform)
+    for v2 <- [:rest, :work, :equip, :give, :none_fits], do: refute(Map.has_key?(actions, v2))
   end
 
   test "an order or a payment is not plain talk in the action and skill labels" do
-    {_question, labels} = Keyword.fetch!(Read.questions([], :v1), :action)
-    {_question, skills} = Keyword.fetch!(Read.questions([], :v1), :skill)
+    {_question, labels} = Keyword.fetch!(Read.questions([]), :action)
+    {_question, skills} = Keyword.fetch!(Read.questions([]), :skill)
 
     refute labels.speak =~ "ask"
     assert labels.buy == "Buy, order or ask for an item, or pay for one offered."
@@ -144,14 +152,11 @@ defmodule TalesForge.AI.Jev.Intent.ReadTest do
     end
 
     test "the main action question offers ask_price; the later question does not" do
-      questions = Read.questions(Read.candidates(context()), :v1)
+      questions = Read.questions(Read.candidates(context()))
       {_q, actions} = questions[:action]
       {_q, laters} = questions[:later]
       assert actions[:ask_price] =~ "costs, without buying it yet"
       refute Map.has_key?(laters, :ask_price)
-
-      {_q, v2} = Read.questions(Read.candidates(context()), :v2)[:action]
-      assert Map.has_key?(v2, :ask_price)
     end
 
     test "ask_price on an item for sale plays as a buy that only asks, in any language" do

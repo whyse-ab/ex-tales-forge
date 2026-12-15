@@ -24,7 +24,6 @@ defmodule TalesForge.Game.Qa0857Test do
     npc_dialogue_memory: false,
     npc_reactions: false,
     world_agents: false,
-    history_strip_injection: false,
     skill_detail_level: false
   }
 

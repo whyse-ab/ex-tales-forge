@@ -106,10 +106,7 @@ defmodule TalesForge.Ops.Eval.Metrics do
   @spec action_correct?(map(), map()) :: boolean()
   def action_correct?(item, r) do
     not is_nil(r.action) and
-      Enum.any?(
-        TalesForge.AI.Jev.v1_actions(r.action),
-        &(to_string(&1) in acceptable(item, "action", "acceptable_actions"))
-      )
+      to_string(r.action) in acceptable(item, "action", "acceptable_actions")
   end
 
   defp target_expected?({item, r}) do
