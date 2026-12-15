@@ -22,7 +22,12 @@ defmodule TalesForge.Game.Ledger.Talk do
 
   Players and NPCs use the same path: words, then Jev, then a typed command,
   then the engine. Input that starts with `/` is a slash command and goes
-  straight to the engine. The LLM writes prose only: the narration from the
+  straight to the engine. The commands and their grammar are the modules of
+  `TalesForge.Game.Ledger.Commands`, and Jev's catalogue is generated from them
+  (`Allowed.commands/3`). A known verb with a missing or unclear argument
+  gives `outcome: {:clarify, reason}` in `said`: the engine books nothing and
+  uses no tick, and the LLM voices the question in character from the
+  player's words, the help of the verb and the missing argument (`prose`). The LLM writes prose only: the narration from the
   resolved facts and what the character perceives, and the lines of an NPC.
   No code reads items, coins or outcomes from the prose.
 
@@ -41,7 +46,12 @@ defmodule TalesForge.Game.Ledger.Talk do
 
   alias TalesForge.Game.Ledger
   alias TalesForge.Game.Ledger.Allowed
+  alias TalesForge.Game.Ledger.Commands
   alias TalesForge.Game.Ledger.Facts
+
+  @asker "You are the narrator of a fantasy tale. The player gave a command with a missing " <>
+           "or unclear part. Ask the player one short question in character about that " <>
+           "part. Echo the player's words. Add no items, coins or outcomes."
 
   @narrator "You are the narrator of a fantasy tale. Narrate in two or three sentences, " <>
               "in the second person, what the character does and perceives. " <>
@@ -80,17 +90,22 @@ defmodule TalesForge.Game.Ledger.Talk do
     end
   end
 
-  # `/ask` is answered by the NPC in a turn (#899): the command goes back
-  # unresolved, and the turn puts the hook in the NPC's context.
-  defp resolve(_session_id, _actor, "/ask" <> _ = command),
-    do: %{command: command, outcome: :ask, facts: [], narration: nil, prose: nil}
-
   defp resolve(session_id, actor, command) do
     {outcome, facts} = Ledger.run(session_id, {:resolve, actor, command})
     %{session_id: session_id, actor: actor, command: command, outcome: outcome, facts: facts}
   end
 
-  defp narrate(%{outcome: :ask} = said), do: said
+  # `/ask` is answered by the NPC in a turn (#899): the command goes back
+  # unresolved, and the turn puts the hook in the NPC's context.
+  defp narrate(%{outcome: {:ask, _args}} = said),
+    do: said |> Map.merge(%{narration: nil, prose: nil}) |> Map.drop([:session_id, :actor])
+
+  # A known verb with a missing or unclear argument (#937): the engine books
+  # nothing, and the LLM asks the question in character.
+  defp narrate(%{outcome: {:clarify, reason}, session_id: session_id} = said) do
+    prose = question(reason, said.command, session_id)
+    said |> Map.merge(%{narration: nil, prose: prose}) |> Map.drop([:session_id, :actor])
+  end
 
   defp narrate(%{command: nil} = said),
     do: said |> Map.merge(%{narration: nil, prose: nil}) |> Map.drop([:session_id, :actor])
@@ -112,6 +127,29 @@ defmodule TalesForge.Game.Ledger.Talk do
       end
 
     said |> Map.merge(%{narration: narration, prose: prose}) |> Map.drop([:session_id, :actor])
+  end
+
+  # The LLM gets the player's words, the help of the verb and the argument
+  # that is missing, and echoes the words in one short question.
+  defp question(reason, words, session_id) do
+    case adapter().speak(@asker, question_text(reason, words), session_id: session_id) do
+      {:ok, prose} -> prose
+      {:error, _reason} -> "#{String.capitalize(reason.verb)} which #{reason.argument}?"
+    end
+  end
+
+  defp question_text(reason, words) do
+    help =
+      Enum.find_value(Commands.all(), "", fn command ->
+        grammar = command.grammar()
+        if String.trim_leading(grammar.verb, "/") == reason.verb, do: grammar.help
+      end)
+
+    """
+    The player wrote: #{words}
+    The command: #{reason.verb}. #{help}
+    The argument that is #{reason.problem}: #{reason.argument}
+    """
   end
 
   defp narration_text(narration) do

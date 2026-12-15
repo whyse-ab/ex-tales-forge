@@ -57,13 +57,13 @@ defmodule TalesForge.Game.Ledger.Layers do
     end
   end
 
-  @doc "`[%{verb: verb, targets: targets}]`, or nothing when the verb needs targets and has none. `/look`, `/leads`, `/accept` and `/decline` take no targets."
-  @spec verb(String.t(), [String.t()]) :: [Facts.allowed()]
-  def verb(verb, targets \\ [])
-
-  def verb(verb, targets) when verb in ["/look", "/leads", "/accept", "/decline"],
-    do: [%{verb: verb, targets: targets}]
-
-  def verb(_verb, []), do: []
-  def verb(verb, targets), do: [%{verb: verb, targets: targets}]
+  @doc """
+  `[%{verb: verb, targets: targets}]` for the command module `command`, or
+  nothing when its grammar has arguments and `targets` is empty.
+  """
+  @spec verb(module(), [String.t()]) :: [Facts.allowed()]
+  def verb(command, targets \\ []) do
+    %{verb: verb, args: args} = command.grammar()
+    if args == [] or targets != [], do: [%{verb: verb, targets: targets}], else: []
+  end
 end

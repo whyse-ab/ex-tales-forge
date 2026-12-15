@@ -153,4 +153,18 @@ defmodule TalesForgeWeb.PlayLive.SlashTest do
     assert html =~ "I look around the inn."
     refute has_element?(view, "[id$='-engine']")
   end
+
+  test "a verb with a missing argument shows a question in character and starts no turn",
+       %{view: view, id: id} do
+    Application.put_env(:ex_tales_forge, :ledger_talk_lines, ["Sell what, friend?"])
+    on_exit(fn -> Application.delete_env(:ex_tales_forge, :ledger_talk_lines) end)
+
+    view |> form("#action-form", %{message: "/sell"}) |> render_submit()
+
+    assert has_element?(view, "[id$='-player']", "/sell")
+    assert has_element?(view, "[id$='-gm']", "Sell what, friend?")
+    refute has_element?(view, "[id$='-engine']")
+    assert Ledger.tick(Instance.ledger(id, :ledger)) == 0
+    assert TalesForge.Repo.aggregate(TalesForge.Game.Schemas.Turn, :count) == 0
+  end
 end

@@ -1,10 +1,12 @@
 defmodule TalesForge.Game.Ledger.Layers.Stack do
   @moduledoc """
   The layers of allowed commands, in priority order (#899): base, place,
-  visible things and NPCs, then state layers from facts. `Layers.merge/1`
+  visible things and NPCs, then state layers from facts. The verbs come from
+  the grammars of the command modules (`TalesForge.Game.Ledger.Commands`). `Layers.merge/1`
   merges them. Players and NPCs use the same stack.
   """
 
+  alias TalesForge.Game.Ledger.Commands
   alias TalesForge.Game.Ledger.Facts
   alias TalesForge.Game.Ledger.Layers
   alias TalesForge.Game.Ledger.Offers
@@ -16,7 +18,7 @@ defmodule TalesForge.Game.Ledger.Layers.Stack do
     seen = Facts.perceived(rows, actor)
 
     [
-      %{mode: :add, commands: Layers.verb("/look") ++ Layers.verb("/leads")},
+      %{mode: :add, commands: Layers.verb(Commands.Look) ++ Layers.verb(Commands.Leads)},
       %{mode: :add, commands: []},
       %{mode: :add, commands: seen_verbs(rows, actor, seen)},
       %{mode: :add, commands: open_offer_verbs(rows, actor)},
@@ -27,7 +29,7 @@ defmodule TalesForge.Game.Ledger.Layers.Stack do
   defp open_offer_verbs(rows, actor),
     do:
       if(Offers.open(rows, actor),
-        do: Layers.verb("/accept") ++ Layers.verb("/decline"),
+        do: Layers.verb(Commands.Accept) ++ Layers.verb(Commands.Decline),
         else: []
       )
 
@@ -35,12 +37,12 @@ defmodule TalesForge.Game.Ledger.Layers.Stack do
     carried = Enum.map(Facts.inventory(rows, actor), & &1.name)
     people = Enum.map(seen.people, &Facts.name(rows, &1))
 
-    Layers.verb("/pick up", Enum.map(seen.ground, &Facts.name(rows, &1))) ++
-      Layers.verb("/buy", buy_targets(rows, actor, seen.people)) ++
-      Layers.verb("/sell", sell_targets(rows, actor, seen.people)) ++
-      Layers.verb("/drop", carried) ++
-      Layers.verb("/give", give_targets({rows, actor}, {carried, people})) ++
-      Layers.verb("/offer", wares(rows, actor)) ++
+    Layers.verb(Commands.PickUp, Enum.map(seen.ground, &Facts.name(rows, &1))) ++
+      Layers.verb(Commands.Buy, buy_targets(rows, actor, seen.people)) ++
+      Layers.verb(Commands.Sell, sell_targets(rows, actor, seen.people)) ++
+      Layers.verb(Commands.Drop, carried) ++
+      Layers.verb(Commands.Give, give_targets({rows, actor}, {carried, people})) ++
+      Layers.verb(Commands.Offer, wares(rows, actor)) ++
       Layers.Hooks.visible(rows, actor, seen.people)
   end
 

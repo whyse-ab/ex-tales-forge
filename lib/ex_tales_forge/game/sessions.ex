@@ -210,7 +210,9 @@ defmodule TalesForge.Game.Sessions do
   (`TalesForge.Game.Ledger.Talk.player/3`, #920). Words that Jev reads as a
   command (a buy, a sale, a gift, "Yes." to an open offer) resolve on the
   ledger and return `{:ok, %{status: :ledger, said: said}}` with the facts
-  and the narration. Other words play the turn. An answer to a
+  and the narration. A slash command with a missing or unclear argument
+  (`/sell`) returns the same shape, with the clarifying question as the
+  prose and no turn. Other words play the turn. An answer to a
   clarification always plays the turn.
   """
   @spec submit_message(String.t(), String.t(), keyword()) ::
@@ -252,13 +254,16 @@ defmodule TalesForge.Game.Sessions do
   end
 
   # Words that Jev reads as a ledger command play on the ledger (#920); `:turn` otherwise.
+  # A clarify reason (#937) is a ledger result too: the words start no turn.
   defp ledger_command(session_id, text, opts) do
     with nil <- opts[:clarification_id],
          actor when is_binary(actor) <- Ledger.Cast.player(session_id),
          %{command: command} = said when is_binary(command) <-
            Talk.player(session_id, actor, text) do
       # `/ask` is answered by the NPC in a turn (#899).
-      if said.outcome == :ask, do: :turn, else: {:ok, %{status: :ledger, said: said}}
+      if match?({:ask, _args}, said.outcome),
+        do: :turn,
+        else: {:ok, %{status: :ledger, said: said}}
     else
       _turn -> :turn
     end

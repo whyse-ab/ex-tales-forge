@@ -26,7 +26,7 @@ defmodule TalesForge.Game.Ledger.Ask.Turn do
   defp mapped(session_id, text) do
     with false <- String.starts_with?(String.trim(text), "/"),
          actor when is_binary(actor) <- Cast.player(session_id),
-         %{outcome: :ask, command: command} <- Talk.player(session_id, actor, text) do
+         %{outcome: {:ask, _args}, command: command} <- Talk.player(session_id, actor, text) do
       command
     else
       _other -> nil
