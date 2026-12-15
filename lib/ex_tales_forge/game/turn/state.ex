@@ -1,19 +1,16 @@
 defmodule TalesForge.Game.Turn.State do
   @moduledoc """
-  One turn as one pipe over a `%Turn.State{}` struct (ex-tales-forge
-  `docs/architecture.md`):
+  One turn as one conn: a `%Turn.State{}` struct that each step gets, changes
+  and gives on (decision 0033, ex-tales-forge `docs/architecture.md`). Like
+  `Plug.Conn` and Kalevala's `Conn`, each step reads and writes only the
+  fields it cares about. `TalesForge.Game.Turn.run/3` runs two lists of steps:
 
-      {session, number}
-      |> Turn.State.new({raw_action, intent}, opts)
-      |> PremiseCheck.Step.check()
-      |> Game.Rolls.apply()
-      |> Game.Reactions.react()
-      |> Game.Place.settle()
-      |> Game.Notice.select()
-      |> Game.Prompt.build()
-      |> Game.Gm.narrate()
-      |> Game.Outcome.persist()
-      |> Turn.State.result()
+      decide:   PremiseCheck.Step.check, Game.Rolls.apply, Game.Reactions.react,
+                Game.Place.settle, Game.Notice.select
+      describe: Game.Prompt.build, Game.Gm.narrate, Ledger.NpcOffer.follow,
+                Ledger.NpcLead.follow, Game.Outcome.persist
+
+  and then `result/1`.
 
   The intent step (`Jev.classify`, `TalesForge.AI.Jev.Intent.Read`) runs before
   the turn job, and its result is the `intent` field.
@@ -23,9 +20,12 @@ defmodule TalesForge.Game.Turn.State do
   `gm_text` keeps the GM's own text, and `gm_streamed` tells whether the GM
   streamed (`TalesForge.Game.Checks.NarrationGuard.Step`). The feature flags and the role are read one time,
   in `new/3`. IO goes through `adapters` (`TalesForge.Game.Effects`).
-  A rejected action is data (`outcome.handler` has `"rejected" => true`). A
-  failed GM call is data too: `narration` is `{:error, reason}`, and the
-  stages after it pass the turn through.
+
+  A step can halt the conn (`halt/2`). `halted` is nil, `{:refused, reason}`
+  or `{:failed, reason}`. The runner skips the decide steps of a halted conn.
+  A refused conn still runs the describe steps: the GM narrates the refusal
+  in character, and the turn changes nothing. A failed conn (a failed GM
+  call) skips them too, and `result/1` gives its error.
 
   `cast` is the session's GM characters as the turn loaded them
   (`TalesForge.Characters.Cast`, from their rows); the board carries them on
@@ -56,15 +56,19 @@ defmodule TalesForge.Game.Turn.State do
     :narration,
     :result,
     :gm_text,
+    :halted,
     gm_streamed: false,
     cast: %{},
     opts: [],
     flags: %{},
     injected: false,
     adapters: %Effects{},
-    premise: %{first: nil, findings: []},
+    premise: %{findings: []},
     npcs: %{reactions: []}
   ]
+
+  @typedoc "Why a conn halted: the engine refused the action, or a step failed."
+  @type halt :: {:refused, term()} | {:failed, term()}
 
   @type t :: %__MODULE__{
           session: GameSession.t(),
@@ -80,13 +84,14 @@ defmodule TalesForge.Game.Turn.State do
           narration: {:ok, struct()} | {:error, term()} | nil,
           result: {:ok, map()} | {:error, term()} | nil,
           gm_text: String.t() | nil,
+          halted: halt() | nil,
           gm_streamed: boolean(),
           cast: Cast.t(),
           opts: keyword(),
           flags: %{atom() => boolean()},
           injected: boolean(),
           adapters: Effects.t(),
-          premise: %{first: [map()] | nil, findings: [map()]},
+          premise: %{findings: [map()]},
           npcs: %{reactions: [map()]}
         }
 
@@ -149,10 +154,22 @@ defmodule TalesForge.Game.Turn.State do
   @spec world_before(t()) :: map()
   def world_before(%__MODULE__{session: session}), do: session.world_state || %{}
 
-  @doc "The result of the turn: `{:ok, payload}` or `{:error, reason}`."
+  @doc """
+  Halts the conn with `reason`. The first reason stays: a halted conn does
+  not halt again.
+  """
+  @spec halt(t(), halt()) :: t()
+  def halt(%__MODULE__{halted: nil} = turn, reason), do: %{turn | halted: reason}
+  def halt(%__MODULE__{} = turn, _reason), do: turn
+
+  @doc "True when a step halted the conn."
+  @spec halted?(t()) :: boolean()
+  def halted?(%__MODULE__{halted: halted}), do: halted != nil
+
+  @doc "The result of the turn: `{:ok, payload}`, or the error of a failed conn."
   @spec result(t()) :: {:ok, map()} | {:error, term()}
-  def result(%__MODULE__{narration: {:ok, _}, result: result}), do: result
-  def result(%__MODULE__{narration: error}), do: error
+  def result(%__MODULE__{halted: {:failed, reason}}), do: {:error, reason}
+  def result(%__MODULE__{result: result}), do: result
 
   # The acting character's slug; a world the rules cannot read fails inside
   # the recorded rules step, not here.

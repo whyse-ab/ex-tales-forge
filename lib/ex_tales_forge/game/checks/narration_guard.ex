@@ -358,7 +358,7 @@ defmodule TalesForge.Game.Checks.NarrationGuard.Step do
   @doc """
   Writes `narration` with `call`, which gets the GM stream callback. On a
   guarded turn the callback holds the text back, and the check runs on the
-  finished narration.
+  finished narration. A failed GM call halts the turn with `{:failed, reason}`.
   """
   @spec narrate(State.t(), ((term() -> term()) -> term())) :: State.t()
   def narrate(%State{adapters: adapters, session: session} = turn, call) do
@@ -368,7 +368,7 @@ defmodule TalesForge.Game.Checks.NarrationGuard.Step do
       narration = call.(fn _chunk -> send(me, {ref, :streamed}) end)
       check(%{turn | narration: narration, gm_streamed: streamed?(ref, false)})
     else
-      %{turn | narration: call.(&adapters.stream.(session.id, &1))}
+      failed(%{turn | narration: call.(&adapters.stream.(session.id, &1))})
     end
   end
 
@@ -387,7 +387,10 @@ defmodule TalesForge.Game.Checks.NarrationGuard.Step do
     turn
   end
 
-  defp check(%State{} = turn), do: turn
+  defp check(%State{} = turn), do: failed(turn)
+
+  defp failed(%State{narration: {:error, reason}} = turn), do: State.halt(turn, {:failed, reason})
+  defp failed(turn), do: turn
 
   defp guarded_check(%State{narration: {:ok, gm_result}} = turn) do
     facts = facts(turn)

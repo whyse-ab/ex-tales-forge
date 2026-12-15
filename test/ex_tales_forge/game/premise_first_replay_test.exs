@@ -160,7 +160,7 @@ defmodule TalesForge.Game.PremiseFirstReplayTest do
       end
     end
 
-    test "stage 2 runs before stage 3: the premise check step starts before the rules step" do
+    test "stage 2 runs before stage 3: a refusal halts the turn before the rules step" do
       fixture = fixture("issue_180.json")
       step = Enum.find(fixture["cases"], &(&1["id"] == "h-fp13"))
       session = session(fixture["adventure_id"], fixture["start"], step["location_id"])
@@ -177,7 +177,7 @@ defmodule TalesForge.Game.PremiseFirstReplayTest do
         |> select([c], c.purpose)
         |> Repo.all()
 
-      assert purposes == ["turn.premise_check", "turn.rules"]
+      assert purposes == ["turn.premise_check"]
     end
   end
 end

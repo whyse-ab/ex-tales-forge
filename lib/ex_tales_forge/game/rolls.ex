@@ -67,13 +67,16 @@ defmodule TalesForge.Game.Combat do
 
   defp target_text(_played, raw), do: raw
 
-  defp combat_roll?(%{handler: "skill_check", skill: skill, state_hints: hints}),
-    do: skill in Combat.combat_skills() and Map.get(hints || %{}, "rejected") != true
+  defp combat_roll?(%{handler: "skill_check", skill: skill}), do: skill in Combat.combat_skills()
 
   defp combat_roll?(_handler), do: false
 
-  defp unrolled(%PlayerAction{action: action} = played),
-    do: %{played | action: %{action | parameters: Map.delete(action.parameters, "skill")}}
+  @doc "The played action without its skill: a blocked action rolls nothing."
+  @spec unrolled(PlayerAction.t()) :: PlayerAction.t()
+  def unrolled(%PlayerAction{action: action} = played) do
+    parameters = Map.delete(action.parameters || %{}, "skill")
+    %PlayerAction{played | action: %{action | parameters: parameters}}
+  end
 
   defp ask(names) do
     people = if names == [], do: "nobody", else: Enum.join(names, ", ")
@@ -233,7 +236,9 @@ defmodule TalesForge.Game.Rolls do
   before the narration.
 
   Writes `outcome`: `handler`, `mechanical`, `board`, `agents` and
-  `price_lines`, and `combat` (the exchange). A blocked action is data: the handler is a `narrate` handler
+  `price_lines`, and `combat` (the exchange). A turn that the premise check
+  refused halts before this stage (`TalesForge.Game.Checks.PremiseCheck.Step`).
+  The other blocks here are data: the handler is a `narrate` handler
   with `"rejected" => true` and the reason. The board carries the turn's
   cast (`board.cast`, `TalesForge.Characters.Cast`), with the fight booked on it.
   """
@@ -317,17 +322,19 @@ defmodule TalesForge.Game.Rolls do
     {handler, mechanical, board, board_action, fight.exchange}
   end
 
-  # The rules before the roll: the action handler, rest, the premise check,
-  # the outcomes, the place, the target and the lodging. Returns the played
-  # action, the handler and the combat target.
+  # The rules before the roll: the action handler, rest, the outcomes, the
+  # place, the target and the lodging. Returns the played action, the
+  # handler and the combat target.
   defp ruled(%State{intent: player_action} = turn) do
     world = State.world_before(turn)
 
-    {played, premised} =
+    handler =
       player_action
       |> Actions.resolve()
       |> Rest.apply(world, player_action.overall_intent)
-      |> premise_block(player_action, turn.premise.first)
+
+    {played, premised} =
+      {handler, player_action}
       |> apply_outcomes({world, turn.cast}, State.flag?(turn, :turn_apply_outcomes))
       |> same_place(world, turn.raw_action)
       |> target_block({world, turn.cast}, turn.raw_action)
@@ -400,30 +407,6 @@ defmodule TalesForge.Game.Rolls do
     end
   end
 
-  # A claim that the state contradicts blocks the action: the turn narrates,
-  # rolls nothing, books nothing and costs no game time. The outcome record
-  # shows the action as rejected, with the corrections as the reason.
-  defp premise_block(handler, player_action, nil), do: {handler, player_action}
-  defp premise_block(handler, player_action, []), do: {handler, player_action}
-
-  defp premise_block(_handler, player_action, findings) do
-    reason = Enum.map_join(findings, " ", & &1.correction)
-
-    blocked = %ActionResult{
-      handler: "narrate",
-      notes: "Premise check: the action is blocked.",
-      state_hints: %{"premise_rejected" => true, "rejected" => true, "reason" => reason}
-    }
-
-    {blocked, unrolled(player_action)}
-  end
-
-  # A blocked action rolls nothing: the action without its skill.
-  defp unrolled(%PlayerAction{action: action} = played) do
-    parameters = Map.delete(action.parameters || %{}, "skill")
-    %PlayerAction{played | action: %{action | parameters: parameters}}
-  end
-
   # A move to the place where the character is plays no walk, with or
   # without TURN_APPLY_OUTCOMES (TalesForge.Game.Apply.same_place/3).
   defp same_place({played, handler}, world, text),
@@ -446,7 +429,7 @@ defmodule TalesForge.Game.Rolls do
           state_hints: %{"target_rejected" => true, "rejected" => true, "reason" => reason}
         }
 
-        {unrolled(played), blocked}
+        {TurnCombat.unrolled(played), blocked}
     end
   end
 
@@ -477,7 +460,7 @@ defmodule TalesForge.Game.Rolls do
   # gets its amount, and a talk that sets out for an unknown place keeps the
   # character here (TalesForge.Game.Apply). Moves are settled by the intent
   # step (TalesForge.World.destination/3).
-  # Takes the {handler, action} pair of premise_block/3. Returns {action, handler}.
+  # Takes the {handler, action} pair. Returns {action, handler}.
   defp apply_outcomes({handler, played}, _scene, false), do: {played, handler}
 
   defp apply_outcomes({handler, played}, {world, cast} = scene, true) do
@@ -497,9 +480,6 @@ defmodule TalesForge.Game.Rolls do
 
   # TURN_APPLY_OUTCOMES=on: "pay for a room and go to sleep" also plays the
   # sleep. A rejected payment gets the short sleep.
-  defp sleep_after_lodging(%{state_hints: %{"premise_rejected" => true}} = handler, _w, _a),
-    do: handler
-
   defp sleep_after_lodging(handler, world, player_action),
     do: Apply.sleep_after_lodging(handler, world, player_action.overall_intent)
 

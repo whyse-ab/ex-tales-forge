@@ -47,3 +47,4 @@ Each file has:
 - [0030, Inventory feasibility rules are data, checked in CI before play](0030-inventory-feasibility-rules-as-data.md)
 - [0031, The engine is an old-school MUD; AI is for player delight](0031-mud-engine-ai-for-delight.md)
 - [0032, An NPC offers each hook once, and the ledger records it](0032-hooks-told-once.md)
+- [0033, A turn is a conn, and a refused or failed turn halts](0033-turn-is-a-conn.md)

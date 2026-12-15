@@ -176,7 +176,7 @@ defmodule TalesForge.Game.Rules.Actions do
     Clock.clamp_wait(ticks)
   end
 
-  # A rejected action (a premise check or an outcome record) costs no game time (turn
+  # A rejected action (a block in stage 3 or an outcome record) costs no game time (turn
   # pipeline design §11, decision 1).
   def tick_delta(%{state_hints: %{"rejected" => true}}), do: 0
   def tick_delta(%{state_hints: %{"no_action" => true}}), do: 0

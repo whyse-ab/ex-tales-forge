@@ -20,7 +20,7 @@ defmodule TalesForge.Game.PremiseCheckTurnTest do
     {session, 1}
     |> State.new({text, action}, role: :playtest)
     |> PremiseCheck.Step.check()
-    |> then(& &1.premise.first)
+    |> then(& &1.premise.findings)
     |> Enum.map(&{&1.kind, &1.claim, &1.correction})
   end
 

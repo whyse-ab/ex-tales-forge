@@ -94,16 +94,20 @@ submit_message
   → Tier 1 Intent (heuristic if confidence ≥ 0.85, else LLM; raw text never reaches Tier 2)
   → ProcessTurn (Oban :llm)
      → Turn.Instance.run_turn (one turn at a time per session, in a Task; the commit holds an advisory lock on the session)
-       LLM.complete_turn (table GM JSON)
-       Mechanics.apply_server_mechanics (server 1d20 + LP)
-       Inventory.apply_transaction (pure; a trade between the character and an NPC trader, both GameCharacters; Turn.Board loads the traders with NPC.traders/2 and saves them with NPC.put_inventories/2)
-       WorldClock.advance(+1)
-       NPC.apply_gm_updates (npc_memory_updates)
-       CharacterReactions → {:feel, mood} Intentions → Turn.Intentions.feel (the cast's runtime["reaction"])
-       persist GameSession + Turn, and in the same transaction
-         Characters.write_multi (the cast to the rows) and end_scene_multi (scene rows go)
-         NpcIntentions.intentions → Turn.Intentions.apply_all (present NPCs only)
-       PubSub {:turn_completed, payload}
+       Turn.run/3: one conn, %Turn.State{}, through two lists of steps (decision 0033)
+       decide (skipped when the conn is halted):
+         PremiseCheck.Step.check (a false claim halts the conn: {:refused, reason})
+         Rolls.apply (handler, server mechanics, board: trade, clock, move, events, WorldSim)
+         Reactions.react (NPC moods as {:feel, mood} Intentions)
+         Place.settle, Notice.select
+       describe (a refused conn runs them, so the GM narrates the refusal; a failed conn skips them):
+         Prompt.build, Gm.narrate (a failed GM call halts the conn: {:failed, reason})
+         NpcOffer.follow, NpcLead.follow
+         Outcome.persist (persist GameSession + Turn, and in the same transaction
+           Characters.write_multi (the cast to the rows) and end_scene_multi (scene rows go)
+           NpcIntentions.intentions → Turn.Intentions.apply_all (present NPCs only))
+       State.result: {:ok, payload}, or {:error, reason} for a failed conn
+       PubSub {:turn_completed, payload}, or {:turn_failed, reason}
      → Turn.Instance, once the turn has committed:
        PubSub {:npc_initiative, payload} for any NPC that spoke up (payload.npc_initiatives)
 ```

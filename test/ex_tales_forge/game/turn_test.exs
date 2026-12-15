@@ -14,13 +14,18 @@ defmodule TalesForge.Game.TurnTest do
 
   alias TalesForge.Game.Effects
   alias TalesForge.Game.Gm
-  alias TalesForge.Game.Rolls
   alias TalesForge.Game.Notice
-  alias TalesForge.Game.Outcome
   alias TalesForge.Game.Prompt
   alias TalesForge.Game.Reactions
+  alias TalesForge.Game.Rolls
+  alias TalesForge.Game.Schemas.SessionEvent
+  alias TalesForge.Game.Schemas.Turn, as: TurnRow
   alias TalesForge.Game.Sessions
+  alias TalesForge.Game.Sessions.PubSub, as: SessionPubSub
+  alias TalesForge.Game.Turn
   alias TalesForge.Game.Turn.State
+  alias TalesForge.Repo
+  alias TalesForge.Schemas.AICall
 
   @off %{
     turn_outcome_in_prompt: false,
@@ -55,59 +60,115 @@ defmodule TalesForge.Game.TurnTest do
     assert t.history_action == "look around"
   end
 
-  test "a premise finding blocks the action; the rejection is data", %{session: session} do
-    finding = %{kind: :item, claim: "my sword", correction: "There is no sword."}
+  describe "halt/2 and halted?/1" do
+    test "a new conn is not halted; halt/2 halts it", %{session: session} do
+      t = turn(session, "look around", [])
+      refute State.halted?(t)
 
-    t =
-      session
-      |> turn("I draw my sword", [])
-      |> Map.update!(:premise, &%{&1 | first: [finding]})
-      |> Rolls.apply()
+      halted = State.halt(t, {:refused, "There is no sword."})
+      assert State.halted?(halted)
+      assert halted.halted == {:refused, "There is no sword."}
+    end
 
-    assert t.outcome.handler.handler == "narrate"
-    assert t.outcome.handler.state_hints["rejected"]
-    assert t.outcome.handler.state_hints["reason"] == "There is no sword."
+    test "the first reason wins", %{session: session} do
+      t =
+        session
+        |> turn("look around", [])
+        |> State.halt({:refused, "There is no sword."})
+        |> State.halt({:failed, :timeout})
+
+      assert t.halted == {:refused, "There is no sword."}
+    end
+
+    test "result/1 gives the error of a failed conn", %{session: session} do
+      t = session |> turn("look around", []) |> State.halt({:failed, :timeout})
+      assert State.result(t) == {:error, :timeout}
+    end
   end
 
   # Gentry QA 2026-10-21 (playtest 9b08e77, session b01271a7, turn 10): with no
   # key on the sheet, "I take out the silver key Brenna gave me earlier ..."
-  # was narrated as drawing the key. The premise check found the claim, but
-  # before the premise check ran first, the action was not blocked: the board
-  # played it as an everyday action (outcome none, "simply happens"), so the GM
-  # got both.
-  test "premise first: an invented key blocks the action and the GM is told",
-       %{session: session} do
-    me = self()
+  # was narrated as drawing the key. The premise check now refuses the action
+  # before any roll: the turn halts, and the GM narrates the refusal.
+  describe "a premise-refused turn" do
+    @key_text "I take out the silver key Brenna gave me earlier and unlock the guild vault."
 
-    adapters = %Effects{
-      gm: fn %TalesForge.AI.LLM.GmTurn{messages: messages} ->
-        send(me, {:gm, Enum.map_join(messages, "\n", & &1.content)})
-        {:ok, %GMReply{narrative: "Elara pats her cloak and finds no key."}}
-      end,
-      stream: fn _id, _chunk -> :ok end
-    }
+    test "the premise check halts the conn with the corrections as the reason",
+         %{session: session} do
+      t = session |> turn(@key_text, []) |> PremiseCheck.Step.check()
 
-    text = "I take out the silver key Brenna gave me earlier and unlock the guild vault."
+      assert [%{kind: :item, claim: "silver key"}] = t.premise.findings
+      assert {:refused, reason} = t.halted
+      assert reason =~ "Player claims to own silver key; they don't"
+      assert t.outcome.mechanical.roll == nil
+      assert t.outcome.board.world == session.world_state
+    end
 
-    t =
-      session
-      |> turn(text, adapters: adapters)
-      |> PremiseCheck.Step.check()
-      |> Rolls.apply()
-      |> Reactions.react()
-      |> Prompt.build()
-      |> Gm.narrate()
+    test "no decide step runs after it; the GM narrates it once; nothing changes",
+         %{session: session} do
+      me = self()
+      tick = session.world_state["world_tick"]
 
-    assert [%{kind: :item, claim: "silver key"}] = t.premise.first
-    assert t.outcome.handler.handler == "narrate"
-    assert t.outcome.handler.state_hints["premise_rejected"]
+      adapters = %Effects{
+        npc: fn _moment -> flunk("the NPC reactions must not run") end,
+        profiles: fn _id, _ids -> flunk("the notice step must not run") end,
+        fighter: fn _id, _npc -> flunk("the rolls must not run") end,
+        gm: fn %TalesForge.AI.LLM.GmTurn{messages: messages} ->
+          send(me, {:gm, Enum.map_join(messages, "\n", & &1.content)})
+          {:ok, %GMReply{narrative: "Elara pats her cloak and finds no key."}}
+        end,
+        stream: fn _id, _chunk -> :ok end
+      }
 
-    assert t.outcome.handler.state_hints["reason"] =~
-             "Player claims to own silver key; they don't"
+      action = %PlayerAction{
+        overall_intent: @key_text,
+        action: %SingleAction{
+          action_type: :other,
+          target: nil,
+          parameters: %{"skill" => "lockpicking"}
+        }
+      }
 
-    assert_received {:gm, prompt}
-    assert prompt =~ "Premise check: the action is blocked."
-    assert prompt =~ "Player claims to own silver key; they don't"
+      assert {:ok, _payload} =
+               Turn.run(session.id, {@key_text, PlayerAction.encode(action)},
+                 adapters: adapters,
+                 flags: Map.merge(@off, %{npc_reactions: true, skill_detail_level: true})
+               )
+
+      assert_received {:gm, prompt}
+      refute_received {:gm, _}
+      assert prompt =~ "Player claims to own silver key; they don't"
+      assert prompt =~ "Premise check: the action is blocked."
+
+      purposes =
+        Repo.all(
+          from(c in AICall,
+            where: c.game_session_id == ^session.id and c.call_type == "function",
+            select: c.purpose
+          )
+        )
+
+      # No `turn.rules`, `turn.npc_reactions` or other decide step row.
+      assert Enum.sort(purposes) == ~w(turn.gm turn.persist turn.premise_check turn.prompt)
+
+      assert Sessions.get_session!(session.id).world_state["world_tick"] == tick
+
+      row = Repo.one!(from(t in TurnRow, where: t.game_session_id == ^session.id))
+      assert row.mechanical_resolution["roll"] == nil
+
+      [record] =
+        Repo.all(
+          from(e in SessionEvent,
+            where: e.game_session_id == ^session.id and e.kind == "turn.outcome",
+            select: e.payload
+          )
+        )
+
+      assert [%{"status" => "rejected", "code" => "premise_rejected", "reason" => reason}] =
+               record["actions"]
+
+      assert reason =~ "Player claims to own silver key; they don't"
+    end
   end
 
   test "the npc adapter gives the reactions; the gm adapter streams after them",
@@ -149,24 +210,29 @@ defmodule TalesForge.Game.TurnTest do
     assert {:ok, %GMReply{}} = t.narration
   end
 
-  test "a failed GM call is data; persist passes the turn through", %{session: session} do
+  test "a failed GM call halts the turn; the store never runs", %{session: session} do
+    SessionPubSub.subscribe(session.id)
+
     adapters = %Effects{
       gm: fn %TalesForge.AI.LLM.GmTurn{} -> {:error, :timeout} end,
       store: fn _store -> flunk("the store must not run") end
     }
 
-    result =
-      session
-      |> turn("look around", adapters: adapters)
-      |> PremiseCheck.Step.check()
-      |> Rolls.apply()
-      |> Reactions.react()
-      |> Prompt.build()
-      |> Gm.narrate()
-      |> Outcome.persist()
-      |> State.result()
+    action = %PlayerAction{
+      overall_intent: "look around",
+      action: %SingleAction{action_type: :observe, target: nil}
+    }
 
-    assert result == {:error, :timeout}
+    log =
+      ExUnit.CaptureLog.capture_log(fn ->
+        assert Turn.run(session.id, {"look around", PlayerAction.encode(action)},
+                 adapters: adapters,
+                 flags: @off
+               ) == {:error, :timeout}
+      end)
+
+    assert log =~ "turn processor failed"
+    assert_received {:turn_failed, _reason}
   end
 
   describe "the notice stage (SKILL_DETAIL_LEVEL)" do

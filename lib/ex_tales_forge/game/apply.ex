@@ -408,7 +408,7 @@ defmodule TalesForge.Game.Apply do
     hints = handler.state_hints || %{}
     phrase = any_place_phrase(text)
 
-    if Regex.match?(@set_out, text) and hints["rejected"] != true and hints["no_action"] != true and
+    if Regex.match?(@set_out, text) and hints["no_action"] != true and
          is_binary(phrase) and unknown_place?(phrase, scene) do
       %{
         handler
@@ -492,9 +492,6 @@ defmodule TalesForge.Game.Apply do
       "No check. Server price: a room for the night costs 3 silver (30c). Quote only this price."
   """
   @spec service_prices(ActionResult.t(), map(), String.t() | nil) :: ActionResult.t()
-  def service_prices(%ActionResult{state_hints: %{"rejected" => true}} = handler, _world, _text),
-    do: handler
-
   def service_prices(%ActionResult{} = handler, world, text) when is_binary(text) do
     lines =
       for {words, name, copper} <- @service_names, Regex.match?(words, text) do
