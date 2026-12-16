@@ -152,6 +152,7 @@ defmodule TalesForgeWeb.LinkCrawlTest do
         uri.host == "app.test",
         path = uri.path,
         followed?(path),
+        not old_workflow_link?(page, path),
         uniq: true,
         do: path
   end
@@ -164,6 +165,14 @@ defmodule TalesForgeWeb.LinkCrawlTest do
 
   defp followed?("/admin/operate/telemetry/" <> _), do: false
   defp followed?(_path), do: true
+
+  # The frozen presentation keeps its October links to the old Workflow pages.
+  # These pages live on the Workflow app now (issue 963), so the crawl does
+  # not follow them from the presentation.
+  defp old_workflow_link?("/admin/team/presentation" <> _, path),
+    do: String.starts_with?(path, ["/admin/founders/decisions", "/admin/docs"])
+
+  defp old_workflow_link?(_page, _path), do: false
 
   # Pages with ids (/admin/play/sessions/<id>, /play/<id>...) are one template each.
   defp route_full?(visited, path) do
