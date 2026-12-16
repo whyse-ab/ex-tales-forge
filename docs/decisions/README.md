@@ -59,4 +59,5 @@ Each file has:
 - [0042, Self-check is always on, Jev reads catalogue v1, and the turn keeps the player's text](0042-jev-flags-removed.md)
 - [0043, The turn has no world agents, and prices come from the ledger](0043-remove-world-agents-flag.md)
 - [0044, The turn has no NPC reactions and no NPC dialogue memory](0044-npc-reactions-flags-removed.md)
-- [0046, The old Workflow board is removed from Tales Forge](0046-workflow-board-removed.md)
+- [0046, /say is a core verb: the chronicle books what was said](0046-say-is-a-core-verb.md)
+- [0047, The old Workflow board is removed from Tales Forge](0047-workflow-board-removed.md)

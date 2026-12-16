@@ -21,23 +21,13 @@ defmodule TalesForge.Game.Chronicle.Ask do
   @typedoc "An ask for this turn: the NPC slug, and the hook text or the refusal reason."
   @type t :: %{npc: String.t() | nil, hook: String.t() | nil, refused: String.t() | nil}
 
-  @doc "The `/ask` command of the turn, or nil."
-  @spec command(State.t()) :: String.t() | nil
-  def command(%State{raw_action: raw}), do: if(ask?(raw), do: raw)
-
-  defp ask?(text) when is_binary(text),
-    do: match?({:ok, {Commands.Ask, _args}}, Commands.parse(String.trim(text)))
-
-  defp ask?(_text), do: false
-
   @doc """
   The ask of the turn, or nil. Books a refusal when the NPC does not know
   the hook.
   """
   @spec read(State.t()) :: t() | nil
-  def read(%State{session: session} = turn) do
-    with command when is_binary(command) <- command(turn),
-         {:ok, {Commands.Ask, %{person: person, hook: word}}} <-
+  def read(%State{session: session, raw_action: command}) when is_binary(command) do
+    with {:ok, {Commands.Ask, %{person: person, hook: word}}} <-
            Commands.parse(String.trim(command)),
          player when is_binary(player) <- Cast.player(session.id) do
       answer(%{id: session.id, player: player, command: command, person: person, word: word})
@@ -45,6 +35,8 @@ defmodule TalesForge.Game.Chronicle.Ask do
       _no_ask -> nil
     end
   end
+
+  def read(_turn), do: nil
 
   defp answer(%{id: id, player: player, person: person, word: word} = ask) do
     rows = Chronicle.load(id)

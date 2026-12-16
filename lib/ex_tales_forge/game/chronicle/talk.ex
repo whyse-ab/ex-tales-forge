@@ -22,7 +22,10 @@ defmodule TalesForge.Game.Chronicle.Talk do
 
   Players and NPCs use the same path: words, then Jev, then a typed command,
   then the engine. Input that starts with `/` is a slash command and goes
-  straight to the engine. The commands and their grammar are the modules of
+  straight to the engine, and so does input that starts with `'` (the
+  shortcut for `/say`). When Jev picks a `/say to <person>` line, the code
+  adds the speaker's own words, unchanged (#964). The commands and their
+  grammar are the modules of
   `TalesForge.Game.Chronicle.Commands`, and Jev's catalogue is generated from them
   (`Allowed.commands/3`). A known verb with a missing or unclear argument
   gives `outcome: {:clarify, reason}` in `said`: the engine books nothing and
@@ -46,6 +49,7 @@ defmodule TalesForge.Game.Chronicle.Talk do
 
   alias TalesForge.Game.Chronicle
   alias TalesForge.Game.Chronicle.Allowed
+  alias TalesForge.Game.Chronicle.Commands
   alias TalesForge.Game.Chronicle.Facts
   alias TalesForge.Game.Chronicle.Talk.Question
 
@@ -68,7 +72,7 @@ defmodule TalesForge.Game.Chronicle.Talk do
   The LLM narrates the resolved facts. `narration` is the narrator input.
   """
   @spec player(Ecto.UUID.t(), String.t(), String.t()) :: said()
-  def player(session_id, actor, "/" <> _ = input),
+  def player(session_id, actor, <<lead, _::binary>> = input) when lead in [?/, ?'],
     do: session_id |> resolve(actor, input) |> narrate()
 
   def player(session_id, actor, text), do: session_id |> read(actor, text) |> narrate()
@@ -81,7 +85,7 @@ defmodule TalesForge.Game.Chronicle.Talk do
     rows = Chronicle.load(session_id)
 
     case adapter().read(text, Allowed.commands(rows, actor), session_id: session_id) do
-      {:ok, command} -> resolve(session_id, actor, command)
+      {:ok, command} -> resolve(session_id, actor, Commands.Say.with_words(command, text))
       :none -> %{session_id: session_id, actor: actor, command: nil, outcome: :speech, facts: []}
     end
   end
@@ -92,9 +96,10 @@ defmodule TalesForge.Game.Chronicle.Talk do
   end
 
   # `/ask` is answered by the NPC in a turn (#899): the command goes back
-  # unresolved. A known verb with a missing or unclear argument (#937): the
+  # unresolved. `/say` books its fact, and the listener answers in a turn
+  # (#964). A known verb with a missing or unclear argument (#937): the
   # engine books nothing, and the LLM asks the question in character.
-  defp narrate(%{outcome: {kind, _}} = said) when kind in [:ask, :clarify],
+  defp narrate(%{outcome: {kind, _}} = said) when kind in [:ask, :said, :clarify],
     do: Question.finish(said, adapter())
 
   defp narrate(%{command: nil} = said),

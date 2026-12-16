@@ -780,7 +780,8 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
       "offer_lead busy_nights",
       "offer_lead hilde_forge",
       "offer_lead maude_cottage",
-      "offer_lead pip_with_rusk"
+      "offer_lead pip_with_rusk",
+      "/say"
     ],
     "appearance": "Flour on her sleeves, a laugh that carries across the common room, a butcher's knife never far from the board.",
     "concern_focus": "keeping her guests fed, talking and safe while the hills are restless",
