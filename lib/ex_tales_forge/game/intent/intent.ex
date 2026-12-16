@@ -275,7 +275,6 @@ defmodule TalesForge.Game.Intent do
     parameters =
       %{}
       |> maybe_put_skill(skill, action_type)
-      |> maybe_put_split(raw_action, TalesForge.Ops.Config.skill_split?())
       |> maybe_put_wait_ticks(raw_action, action_type)
       |> maybe_put_train_skill(raw_action, action_type)
       |> Map.merge(infer_inventory_parameters(clues, action_type))
@@ -635,17 +634,6 @@ defmodule TalesForge.Game.Intent do
       lowered
     )
   end
-
-  # SKILL_SPLIT=on: the Elixir backup of the Jev split field ("twice",
-  # "two attacks"). The split needs a skill to split.
-  defp maybe_put_split(%{"skill" => _} = params, raw_action, true) do
-    case TalesForge.Game.Rules.SkillSplit.count_from_text(raw_action) do
-      1 -> params
-      count -> Map.put(params, "split", count)
-    end
-  end
-
-  defp maybe_put_split(params, _raw_action, _on), do: params
 
   # The parameter that names the target of an inventory action, ahead of the
   # person the text points at. Other actions aim at the place, the person or

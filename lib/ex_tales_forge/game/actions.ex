@@ -246,8 +246,6 @@ defmodule TalesForge.Game.Actions do
               notes: nil,
               improvements: [],
               training: nil,
-              parts: nil,
-              split: nil,
               combat: nil
 
     def decode(map) when is_map(map) do
@@ -260,8 +258,6 @@ defmodule TalesForge.Game.Actions do
         notes: Map.get(map, "notes"),
         improvements: Map.get(map, "improvements") || [],
         training: Map.get(map, "training"),
-        parts: Map.get(map, "parts"),
-        split: Map.get(map, "split"),
         combat: Map.get(map, "combat")
       }
     end
@@ -276,8 +272,6 @@ defmodule TalesForge.Game.Actions do
         "notes" => res.notes,
         "improvements" => res.improvements || [],
         "training" => res.training,
-        "parts" => res.parts,
-        "split" => res.split,
         "combat" => res.combat
       }
       |> Enum.reject(fn {_k, v} -> is_nil(v) end)

@@ -8,7 +8,6 @@ defmodule TalesForge.Ops.Eval.JevOptsTest do
 
   test "defaults match today's request when no flags or env are set" do
     assert JevOpts.from_flags([], env(%{})) == %JevOpts{
-             skill_split: false,
              player_chars: 600,
              window: nil,
              window_tokens: nil,
@@ -21,15 +20,14 @@ defmodule TalesForge.Ops.Eval.JevOptsTest do
   test "flags win over env vars" do
     env =
       env(%{
-        "SKILL_SPLIT" => "on",
+        "JEV_CLARIFY_V2" => "on",
         "JEV_PLAYER_CHARS" => "1200"
       })
 
     assert JevOpts.from_flags(
-             [skill_split: false, player_chars: 700, window: 0, window_tokens: 500],
+             [clarify_v2: false, player_chars: 700, window: 0, window_tokens: 500],
              env
            ) == %JevOpts{
-             skill_split: false,
              player_chars: 700,
              window: 0,
              window_tokens: 500,
@@ -41,21 +39,20 @@ defmodule TalesForge.Ops.Eval.JevOptsTest do
   test "env supplies values when flags are absent" do
     env =
       env(%{
-        "SKILL_SPLIT" => "on",
+        "JEV_CLARIFY_V2" => "on",
         "JEV_PLAYER_CHARS" => "1200"
       })
 
     assert JevOpts.from_flags([], env) == %JevOpts{
-             skill_split: true,
              player_chars: 1200,
-             clarify_v2: false,
+             clarify_v2: true,
              runner_up: nil
            }
   end
 
   test "boolean env follows on/true/1" do
-    assert JevOpts.from_flags([], env(%{"SKILL_SPLIT" => "1"})).skill_split
-    refute JevOpts.from_flags([], env(%{"SKILL_SPLIT" => "off"})).skill_split
+    assert JevOpts.from_flags([], env(%{"JEV_CLARIFY_V2" => "1"})).clarify_v2
+    refute JevOpts.from_flags([], env(%{"JEV_CLARIFY_V2" => "off"})).clarify_v2
   end
 
   test "a non-positive or garbage integer env is rejected" do

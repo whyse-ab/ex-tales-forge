@@ -27,12 +27,7 @@ This combat system, adapted from Savage Worlds' wound-based mechanics, is design
   - Combat skills and dodge are physical: their LP are resolved at the end of the turn of the miss, not on a rest: ceil(skill / 15) LP per roll, d100 ≥ 51 and ≥ skill level: +1d6+1, at most one success per skill between two long rests; from skill 50 only after reflecting on it. Other skills rolled in a fight (deception, intimidation) wait for sleep.
 
 ## Additional Features
-<!-- skill_split:off -->
 - **Multi-Actions**: Multiple actions per round (e.g., attack twice) at -10 skill per extra action, granting LP on failures.
-<!-- /skill_split:off -->
-<!-- skill_split:on -->
-- **Skill split**: To attack more than one time in a round, split the combat skill. See `core_mechanics.md`, "Skill split".
-<!-- /skill_split:on -->
 - **Tactical Options**:
   - Reckless: +10 attack skill, -10 Parry next round.
   - Defensive: +10 Parry, -10 attack skill.

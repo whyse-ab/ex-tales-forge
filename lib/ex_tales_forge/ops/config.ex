@@ -140,14 +140,6 @@ defmodule TalesForge.Ops.Config do
   def skill_detail_level?, do: on?("SKILL_DETAIL_LEVEL")
 
   @doc """
-  Skill split (`TalesForge.Game.Rules.SkillSplit`): a player splits one skill action
-  into two or three parts, and the server rolls each part. SKILL_SPLIT=on.
-  Default off. With the flag off, the prompts and the rolls do not change.
-  """
-  @spec skill_split?() :: boolean()
-  def skill_split?, do: on?("SKILL_SPLIT")
-
-  @doc """
   Jev clarify bands v2 (`TalesForge.Game.Intent.Clarify.defaults/1`):
   act_min 0.80, ask_below 0.45, raw ask_below 0.30, runner_up 0.40.
   JEV_CLARIFY_V2=on. Default off on prod and eval. With the flag off, the
@@ -159,25 +151,6 @@ defmodule TalesForge.Ops.Config do
   """
   @spec jev_clarify_v2?() :: boolean()
   def jev_clarify_v2?, do: on?("JEV_CLARIFY_V2")
-
-  @doc """
-  The skill split thresholds (d100 scale): `start`, `triple` and
-  `min_uneven_part`, from `config :ex_tales_forge, :skill_split`.
-  """
-  @spec skill_split_settings() :: %{
-          start: pos_integer(),
-          triple: pos_integer(),
-          min_uneven_part: pos_integer()
-        }
-  def skill_split_settings do
-    settings = Application.get_env(:ex_tales_forge, :skill_split, [])
-
-    %{
-      start: Keyword.get(settings, :start, 100),
-      triple: Keyword.get(settings, :triple, 150),
-      min_uneven_part: Keyword.get(settings, :min_uneven_part, 25)
-    }
-  end
 
   @doc """
   NPCs know a first meeting (board card 84e11f16): each present NPC in the GM

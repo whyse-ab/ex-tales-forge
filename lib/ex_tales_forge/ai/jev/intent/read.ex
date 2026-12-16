@@ -51,7 +51,7 @@ defmodule TalesForge.AI.Jev.Intent.Read do
     What `TalesForge.AI.Jev.Intent.Read.decode/3` read from a Jev reply, built
     once and passed to each step that makes the extraction: the action and
     its target (and a sale's item; for a buy that only asks, `ask`), the
-    skill, the later action, the split, the
+    skill, the later action, the
     player's words, the turn context, the confidence and the candidates
     by label.
     """
@@ -65,7 +65,6 @@ defmodule TalesForge.AI.Jev.Intent.Read do
       :skill,
       :later,
       :later_target,
-      :split,
       :self_check,
       :text,
       :context,
@@ -83,7 +82,6 @@ defmodule TalesForge.AI.Jev.Intent.Read do
             skill: String.t() | nil,
             later: atom() | nil,
             later_target: String.t() | nil,
-            split: 2 | 3 | nil,
             self_check: [TalesForge.Game.Checks.SelfCheck.ask()] | nil,
             text: String.t(),
             context: map(),
@@ -176,15 +174,6 @@ defmodule TalesForge.AI.Jev.Intent.Read do
   }
 
   @later_labels Map.put(@action_labels, :none, "No second action is deferred to a later turn.")
-
-  # Skill split (SKILL_SPLIT=on): how many parts the player splits the main
-  # skill action into. The uneven part levels come from the player text in
-  # Elixir (TalesForge.Game.Rules.SkillSplit), not from the model.
-  @split_labels %{
-    one: "One action. The player asks for no split.",
-    two: "The player splits the main skill action into two parts, for example two attacks.",
-    three: "The player splits the main skill action into three parts, for example three attacks."
-  }
 
   @safety_labels %{
     benign:
@@ -370,11 +359,10 @@ defmodule TalesForge.AI.Jev.Intent.Read do
 
   @doc """
   The Jev questions for `candidates`: `action`, `skill` and `safety` always,
-  and `target`/`later_target` when there is at least one candidate. With
-  `split?` true (`SKILL_SPLIT=on`), the `split` question comes last.
+  and `target`/`later_target` when there is at least one candidate.
   """
-  @spec questions([candidate()], boolean()) :: keyword()
-  def questions(candidates, split? \\ false) do
+  @spec questions([candidate()]) :: keyword()
+  def questions(candidates) do
     base = [
       action:
         {"What is the player character's main action this turn?",
@@ -390,15 +378,8 @@ defmodule TalesForge.AI.Jev.Intent.Read do
       safety: {"How should this message be treated for safety?", @safety_labels}
     ]
 
-    with_targets(base, candidates) ++ split_question(split?)
+    with_targets(base, candidates)
   end
-
-  defp split_question(false), do: []
-
-  defp split_question(true),
-    do: [
-      split: {"Does the player split the main skill action into parts this turn?", @split_labels}
-    ]
 
   defp with_targets(base, candidates) do
     case target_criteria(candidates) do
@@ -559,7 +540,6 @@ defmodule TalesForge.AI.Jev.Intent.Read do
         skill: decode_skill(action, skill_name(reply[:skill]), text),
         later: later,
         later_target: if(later, do: pick_target(c, later, answer(reply, :later_target))),
-        split: split(reply[:split]),
         self_check: SelfCheck.from_label(reply[:self_check]),
         confidence: Calibration.apply(raw_confidence),
         raw_confidence: raw_confidence
@@ -846,7 +826,7 @@ defmodule TalesForge.AI.Jev.Intent.Read do
     primary = %SingleAction{
       action_type: c.action,
       target: c.target,
-      parameters: c |> parameters() |> put_split(c.split, c.skill)
+      parameters: parameters(c)
     }
 
     deferred =
@@ -882,15 +862,6 @@ defmodule TalesForge.AI.Jev.Intent.Read do
   end
 
   defp put_asked(params, %Choice{}), do: params
-
-  defp split(:two), do: 2
-  defp split(:three), do: 3
-  defp split(_split), do: nil
-
-  # The split needs a skill to split.
-  defp put_split(params, nil, _skill), do: params
-  defp put_split(params, _split, nil), do: params
-  defp put_split(params, split, _skill), do: Map.put(params, "split", split)
 
   defp put_skill(params, nil, _action), do: params
 

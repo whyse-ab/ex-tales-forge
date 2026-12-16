@@ -10,8 +10,7 @@ defmodule TalesForge.Ops.Eval.JevOpts do
 
   @player_chars 600
 
-  defstruct skill_split: false,
-            player_chars: @player_chars,
+  defstruct player_chars: @player_chars,
             window: nil,
             window_tokens: nil,
             window_pad: [],
@@ -20,7 +19,6 @@ defmodule TalesForge.Ops.Eval.JevOpts do
 
   @typedoc "Eval Jev request and band switches."
   @type t :: %__MODULE__{
-          skill_split: boolean(),
           player_chars: pos_integer(),
           window: non_neg_integer() | nil,
           window_tokens: pos_integer() | nil,
@@ -32,10 +30,9 @@ defmodule TalesForge.Ops.Eval.JevOpts do
   @doc """
   Builds the switches from `mix intent.eval` flags, falling back to env vars.
 
-  Flags win when set. Otherwise `SKILL_SPLIT`, `JEV_PLAYER_CHARS` and
-  `JEV_CLARIFY_V2` are read. Booleans follow `TalesForge.Ops.Config`: `on`,
-  `true` and `1` are true. Missing values are today's defaults (split and
-  clarify v2 off, 600 chars, no runner-up override, the window of
+  Flags win when set. Otherwise `JEV_PLAYER_CHARS` and `JEV_CLARIFY_V2` are
+  read. Booleans follow `TalesForge.Ops.Config`: `on`, `true` and `1` are
+  true. Missing values are today's defaults (clarify v2 off, 600 chars, no runner-up override, the window of
   `TalesForge.Ops.Config`). `window` and `window_tokens` set the exchanges and
   the token budget of the window; `window_pad` is a JSON file of exchanges
   that fill a short window up to `window` (for cost and latency runs).
@@ -45,7 +42,6 @@ defmodule TalesForge.Ops.Eval.JevOpts do
   @spec from_flags(keyword(), (String.t() -> String.t() | nil)) :: t()
   def from_flags(opts, getenv \\ &System.get_env/1) do
     %__MODULE__{
-      skill_split: bool(opts[:skill_split], getenv.("SKILL_SPLIT")),
       player_chars: int(opts[:player_chars], getenv.("JEV_PLAYER_CHARS"), @player_chars),
       window: opts[:window],
       window_tokens: opts[:window_tokens],
@@ -98,7 +94,7 @@ defmodule TalesForge.Ops.Eval.JevRequest do
   questions, honouring `t:TalesForge.Ops.Eval.JevOpts.t/0`.
 
   With default switches this is the same request as `AIJev.intent_state/2`,
-  `AIJev.intent_questions/2` and `AIJev.self_check/1`. The live path does not
+  `AIJev.intent_questions/1` and `AIJev.self_check/1`. The live path does not
   call this module.
   """
 
@@ -126,7 +122,7 @@ defmodule TalesForge.Ops.Eval.JevRequest do
 
     questions =
       candidates
-      |> AIJev.intent_questions(switches.skill_split)
+      |> AIJev.intent_questions()
       |> AIJev.self_check()
 
     %{candidates: candidates, state: state(context, text, switches), questions: questions}

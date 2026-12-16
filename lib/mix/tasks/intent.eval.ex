@@ -51,8 +51,6 @@ defmodule Mix.Tasks.Intent.Eval do
       readings and write it to this path (normally
       `priv/intent/calibration.json`), with `--calibration-version`. Tune split
       only; prints the raw, in-sample and 5-fold cross-validated ECE.
-    * `--skill-split` — ask the skill-split question (default off; also
-      `SKILL_SPLIT=on`).
     * `--player-chars` — Jev context window for the player's line (default
       600; also `JEV_PLAYER_CHARS`).
     * `--window` / `--window-tokens` — the exchanges and the token budget of
@@ -90,7 +88,6 @@ defmodule Mix.Tasks.Intent.Eval do
     fit_calibration: :string,
     calibration_version: :string,
     i_mean_it: :boolean,
-    skill_split: :boolean,
     window: :integer,
     window_tokens: :integer,
     window_pad: :string,

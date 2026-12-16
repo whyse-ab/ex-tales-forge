@@ -11,8 +11,7 @@ defmodule TalesForge.Game.Rules.MechanicsTest do
     only: [
       growth_lp: 1,
       normalize_skill_name: 1,
-      resolve_check_skill: 3,
-      split_levels: 3
+      resolve_check_skill: 3
     ]
 
   @character %{

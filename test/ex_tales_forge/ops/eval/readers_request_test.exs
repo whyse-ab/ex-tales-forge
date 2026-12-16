@@ -48,15 +48,6 @@ defmodule TalesForge.Ops.Eval.ReadersRequestTest do
     assert Readers.request(context, text) == today(context, text)
   end
 
-  test "skill_split adds the split question only when on" do
-    [{_id, context, text} | _] = fixture_cases()
-    refute Keyword.has_key?(Readers.request(context, text).questions, :split)
-
-    on = Readers.request(context, text, %JevOpts{skill_split: true})
-    assert Keyword.has_key?(on.questions, :split)
-    refute Keyword.has_key?(today(context, text).questions, :split)
-  end
-
   test "the player's line keeps 600 characters and a wider limit keeps more" do
     [{_id, context, _text} | _] = fixture_cases()
     text = String.duplicate("P", 1500)
