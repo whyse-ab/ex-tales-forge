@@ -21,16 +21,18 @@ defmodule TalesForge.Game.Chronicle.Start do
 
   Since #990 a seller's stock is booked in the seller's stock container, not
   with the seller (`Start.Containers`). Since #997 each place gets the
-  containers that its world data in `priv/` authors (`Start.Rooms`).
+  containers that its world data in `priv/` authors (`Start.Rooms`). Since
+  #1001 a seller carries its `"inventory"` apart from its stock, and an
+  `"owns"` list books the containers a character owns (`Start.Goods`).
   """
 
   import Ecto.Query
 
-  alias TalesForge.Characters
   alias TalesForge.Characters.Schemas.GameCharacter
   alias TalesForge.Game.Chronicle.Facts
   alias TalesForge.Game.Chronicle.Skills
   alias TalesForge.Game.Chronicle.Start.Containers
+  alias TalesForge.Game.Chronicle.Start.Goods
   alias TalesForge.Game.Chronicle.Start.Hooks
   alias TalesForge.Game.Chronicle.Start.Places
   alias TalesForge.Game.Chronicle.Start.Rooms
@@ -105,16 +107,9 @@ defmodule TalesForge.Game.Chronicle.Start do
   @spec facts_of(character(), [map()]) :: [map()]
   def facts_of(character, booked \\ []) do
     id = character.id
-    values = values()
     definition = character.definition || %{}
-
-    goods =
-      definition
-      |> starting_goods()
-      |> Enum.map(&goods(&1, values))
-      |> Enum.filter(&(&1.quantity > 0))
-
     {stock, holder} = Containers.stock(character, booked)
+    goods = Goods.of(definition, id, holder)
 
     [
       %{"fact" => "thing", "id" => id, "name" => character.name || id, "kind" => "person"},
@@ -127,50 +122,9 @@ defmodule TalesForge.Game.Chronicle.Start do
       Skills.fact(character)
     ] ++
       stock ++
-      Enum.flat_map(goods, &item_facts({id, holder}, &1)) ++
+      Goods.facts(id, goods) ++
+      Goods.owns(id, definition) ++
       trade_facts(character, goods)
-  end
-
-  @doc """
-  The definition key that holds a character's starting goods: "stock" when
-  the definition has a stock list (a pack NPC), else "inventory".
-  """
-  @spec goods_key(map()) :: String.t()
-  def goods_key(%{"stock" => stock}) when is_list(stock), do: "stock"
-  def goods_key(_definition), do: "inventory"
-
-  defp starting_goods(definition), do: definition[goods_key(definition)] || []
-
-  # The catalogue value of each item, for a sale of an item with no stock price.
-  defp values, do: Map.new(Characters.item_catalogue(), &{&1["id"], &1["copper_value"]})
-
-  defp goods(item, values) do
-    raw = if is_struct(item), do: Map.from_struct(item), else: item
-    item = Map.new(raw, fn {k, v} -> {to_string(k), v} end)
-
-    %{
-      id: item["id"],
-      name: item["name"] || item["id"],
-      quantity: item["quantity"] || 1,
-      price: item["price_copper"],
-      value: item["copper_value"] || values[item["id"]]
-    }
-  end
-
-  defp item_facts({who, holder}, goods) do
-    thing =
-      %{"fact" => "thing", "id" => goods.id, "name" => goods.name, "kind" => "item"}
-      |> then(&if goods.value, do: Map.put(&1, "copper_value", goods.value), else: &1)
-
-    [
-      thing,
-      %{"fact" => "at", "thing" => goods.id, "place" => holder, "quantity" => goods.quantity}
-    ] ++
-      if goods.price,
-        do: [
-          %{"fact" => "price", "seller" => who, "item" => goods.id, "copper" => goods.price}
-        ],
-        else: []
   end
 
   # A character's trade rules and hooks from its definition: what it buys,

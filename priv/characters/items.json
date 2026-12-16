@@ -2,6 +2,16 @@
   "_doc": "The item catalogue: the one id, name and copper_value (the listed value) of each item. Starting kits (creation.json starting_kit) and the items a player names in their own Carry text read it. An NPC stock row keeps its own price_copper as the trader's ask.",
   "items": [
     {
+      "id": "quills_letter",
+      "name": "Quill's letter",
+      "copper_value": 0
+    },
+    {
+      "id": "lockbox_key",
+      "name": "lockbox key",
+      "copper_value": 1
+    },
+    {
       "id": "ale_mug",
       "name": "Ale",
       "copper_value": 2

@@ -282,7 +282,9 @@ defmodule TalesForge.Game.SceneChangeTest do
         }).world
 
       assert world["location_id"] == "valley_inn"
-      assert world["present_npcs"] == ["innkeep"]
+
+      assert world["present_npcs"] ==
+               ~w(guild_man guild_man_2 innkeep lem_drury marit_harrow wil_carrow)
     end
   end
 

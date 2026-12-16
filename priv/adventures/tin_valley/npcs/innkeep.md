@@ -26,7 +26,7 @@ Warm, chatty and a born host who genuinely enjoys running the tavern. She greets
 
 ## Backstory
 
-She bought the inn with a tin widow's purse and made it the valley's front room: miners, drovers and strangers all end up at her bar. She will not see it burned in a nest raid.
+She bought the inn with a tin widow's purse and made it the valley's front room: miners, drovers and strangers all end up at her bar. She will not see it burned in a nest raid. In the lockbox behind the bar she keeps an unopened letter to Tomas Harrow from Quill, a Ferrow lawyer. She keeps it to herself and tells of it only to a person she trusts, never to a stranger.
 
 ## Motivations
 

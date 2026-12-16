@@ -636,7 +636,8 @@ defmodule TalesForge.AI.Jev.IntentTest do
     end
 
     test "a bare attack asks whom, and the picked person is the target" do
-      context = intent_context()
+      # Brenna is the only person here (since #1001 a new tale has more).
+      context = Map.put(intent_context(), "present_npcs", ["innkeep"])
       {reading, candidates, npc} = combat_reading(context, "I attack")
 
       assert {:ask, clarification, meta} =

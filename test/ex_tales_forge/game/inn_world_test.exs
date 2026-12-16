@@ -17,6 +17,7 @@ defmodule TalesForge.Game.InnWorldTest do
 
   @new_places ~w(herb_cottage inn_yard old_adit smithy west_road)
   @new_people ~w(drover herb_wife smith stable_lad)
+  @scene_one ~w(guild_man guild_man_2 lem_drury marit_harrow wil_carrow)
 
   setup do
     previous = System.get_env("HIERARCHICAL_LOCATIONS")
@@ -116,7 +117,9 @@ defmodule TalesForge.Game.InnWorldTest do
       npc_ids = session.id |> People.list() |> Enum.map(& &1.npc_id) |> Enum.sort()
 
       assert npc_ids ==
-               Enum.sort(~w(guild_steward innkeep prospector cobb pip rusk) ++ @new_people)
+               Enum.sort(
+                 ~w(guild_steward innkeep prospector cobb pip rusk) ++ @scene_one ++ @new_people
+               )
     end
 
     test "a session made before the feature existed (no features key) keeps the base world" do
@@ -124,7 +127,7 @@ defmodule TalesForge.Game.InnWorldTest do
 
       refute Map.has_key?(old.world_state, "features")
       assert map_size(old.world_state["locations"]) == 5
-      assert length(People.list(old.id)) == 3
+      assert length(People.list(old.id)) == 8
 
       assert {:ok, _} = Sessions.submit_message(old.id, "I walk out to the inn yard.")
       world = Repo.get!(GameSession, old.id).world_state

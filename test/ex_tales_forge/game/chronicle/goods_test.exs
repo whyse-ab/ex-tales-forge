@@ -386,7 +386,7 @@ defmodule TalesForge.Game.Chronicle.GoodsTest do
 
         assert held ==
                  for(
-                   i <- starting(c)[Chronicle.Start.goods_key(starting(c))] || [],
+                   i <- starting(c)[if(seller?(c), do: "stock", else: "inventory")] || [],
                    (i["quantity"] || 1) > 0,
                    do: {i["id"], i["quantity"] || 1}
                  )
@@ -449,7 +449,7 @@ defmodule TalesForge.Game.Chronicle.GoodsTest do
   defp stock_rows(rows, who),
     do: rows |> Facts.stock(who) |> Enum.map(&{&1.id, &1.quantity}) |> Enum.sort()
 
-  defp seller?(c), do: Chronicle.Start.goods_key(starting(c)) == "stock"
+  defp seller?(c), do: is_list(starting(c)["stock"])
 
   # The starting goods and coins of a character are in its definition (#921).
   defp starting(c), do: c.definition || %{}

@@ -26,14 +26,19 @@ defmodule TalesForge.Characters.StoreTest do
                {"cobb", "gm"},
                {"drover", "gm"},
                {"elara_voss", "player"},
+               {"guild_man", "gm"},
+               {"guild_man_2", "gm"},
                {"guild_steward", "gm"},
                {"herb_wife", "gm"},
                {"innkeep", "gm"},
+               {"lem_drury", "gm"},
+               {"marit_harrow", "gm"},
                {"pip", "gm"},
                {"prospector", "gm"},
                {"rusk", "gm"},
                {"smith", "gm"},
-               {"stable_lad", "gm"}
+               {"stable_lad", "gm"},
+               {"wil_carrow", "gm"}
              ]
 
       elara = Store.get_by_slug(session.id, "elara_voss")
@@ -136,7 +141,7 @@ defmodule TalesForge.Characters.StoreTest do
     test "seeding again is a no-op" do
       session = create(%{adventure_id: "tin_valley"})
       assert :ok = Store.seed_session(session)
-      assert length(Store.list_for_session(session.id)) == 11
+      assert length(Store.list_for_session(session.id)) == 16
     end
 
     test "the session's character map is the pack sheet without levers" do

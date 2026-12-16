@@ -71,3 +71,4 @@ Each file has:
 - [0054, Items live in an object tree](0054-items-live-in-an-object-tree.md)
 - [0055, Skills and checks go back to d20](0055-skills-back-to-d20.md)
 - [0056, Places author their containers in the world data](0056-places-author-their-containers.md)
+- [0057, Scene setups live in the pack](0057-scene-setups-live-in-the-pack.md)

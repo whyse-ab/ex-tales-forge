@@ -127,7 +127,7 @@ defmodule TalesForge.DataCase do
       |> TalesForge.Repo.all()
       |> Enum.flat_map(fn c ->
         own = Map.get(goods, c.id, %{})
-        items = Chronicle.Start.goods_key(c.definition || %{})
+        items = if is_list((c.definition || %{})["stock"]), do: "stock", else: "inventory"
 
         definition =
           (c.definition || %{})

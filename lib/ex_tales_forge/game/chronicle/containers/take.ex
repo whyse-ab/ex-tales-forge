@@ -30,7 +30,8 @@ defmodule TalesForge.Game.Chronicle.Containers.Take do
 
   @doc """
   The person that owns the holder `holder` for `actor`, or nil. A seller owns
-  its stock container, also for itself: stock moves only through a trade. A
+  its stock container, and a person owns the containers of its `owns` facts
+  (#1001), also for itself: these goods move only through a trade. A
   person owns the containers it carries, except for `actor` itself. A
   container in a container has the owner of the outer container. `actor`
   takes nothing from a holder with an owner.
@@ -40,7 +41,9 @@ defmodule TalesForge.Game.Chronicle.Containers.Take do
 
   def owner(rows, actor, holder) do
     seller =
-      for %{"container" => ^holder, "seller" => s} <- Containers.facts(rows, "stock_in"), do: s
+      for %{"container" => ^holder} = f <-
+            Containers.facts(rows, "stock_in") ++ Containers.facts(rows, "owns"),
+          do: f["seller"] || f["owner"]
 
     outer = Containers.holder(rows, holder)
 

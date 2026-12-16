@@ -1,0 +1,81 @@
+defmodule TalesForge.Game.SceneOneTest do
+  @moduledoc """
+  Issue #1001: the Setup of scene 1, "Marit's terms"
+  (`docs/adventures/swords-of-tin-valley/scenes/01-marits-terms.md`), is in a
+  new Tin Valley tale. No Jev, no LLM.
+  """
+  use TalesForge.DataCase, async: false
+
+  import TalesForge.Scenario
+
+  alias TalesForge.Game.Chronicle.Containers
+  alias TalesForge.Game.Chronicle.Facts
+  alias TalesForge.Scenario
+
+  @common_room ~w(marit_harrow wil_carrow lem_drury guild_man guild_man_2)
+
+  test "Marit, Wil, Lem and two guild men are in the Valley Inn, and Tam is in the inn yard" do
+    s = new(:tin_valley)
+
+    for slug <- @common_room, do: assert(place(s, slug) == "valley_inn", slug)
+    assert place(s, "stable_lad") == "inn_yard"
+  end
+
+  test "the lockbox is in the Valley Inn, closed and locked, and holds Quill's letter that /look does not show" do
+    s = new(:tin_valley)
+    r = rows(s)
+
+    assert Containers.holder(r, "lockbox") == "valley_inn"
+    refute Containers.open?(r, "lockbox")
+    assert Containers.locked?(r, "lockbox")
+    assert Facts.quantity(r, "quills_letter", "lockbox") == 1
+
+    s = play(s, ["/look"])
+    {:ok, text} = Scenario.last(s).outcome
+    assert text =~ "The lockbox is closed and locked."
+    refute text =~ "letter"
+  end
+
+  test "Brenna carries the lockbox key; it is not on the bar counter and not for sale" do
+    s = new(:tin_valley)
+    r = rows(s)
+    brenna = id(s, "innkeep")
+
+    assert Facts.quantity(r, "lockbox_key", brenna) == 1
+    assert Facts.quantity(r, "lockbox_key", "bar_counter") == 0
+    refute "lockbox_key" in Enum.map(Facts.stock(r, brenna), & &1.id)
+    assert Facts.price(r, brenna, "lockbox_key") == nil
+
+    s = play(s, ["/buy lockbox key from brenna holt"])
+    assert {:refused, _reason} = Scenario.last(s).outcome
+    assert Facts.quantity(rows(s), "lockbox_key", brenna) == 1
+  end
+
+  test "Osric's purse is 6 gold" do
+    s = new(:tin_valley)
+    assert Facts.purse(rows(s), id(s, "guild_steward")) == 3000
+  end
+
+  test "/pick up lockbox, and /pick up of the letter in it, are refused and move nothing" do
+    s = new(:tin_valley) |> play(["/pick up lockbox"])
+    assert {:refused, _reason} = Scenario.last(s).outcome
+    assert Containers.holder(rows(s), "lockbox") == "valley_inn"
+
+    s = play(s, ["/pick up quill's letter"])
+    assert_refused(s, "the lockbox is closed")
+    assert Facts.quantity(rows(s), "quills_letter", "lockbox") == 1
+  end
+
+  test "Quill's letter is Brenna's: in an open lockbox, /pick up of it is refused" do
+    s =
+      new(:tin_valley)
+      |> seed([
+        %{"fact" => "unlocked", "thing" => "lockbox"},
+        %{"fact" => "open", "thing" => "lockbox"}
+      ])
+      |> play(["/pick up quill's letter"])
+
+    assert_refused(s, "that is Brenna Holt's; ask Brenna Holt for it")
+    assert Facts.quantity(rows(s), "quills_letter", "lockbox") == 1
+  end
+end

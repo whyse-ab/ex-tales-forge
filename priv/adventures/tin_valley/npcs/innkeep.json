@@ -16,6 +16,7 @@
     {"id": "osric_nest", "names": ["Osric"], "text": "Osric Vane, the Guild steward in the Market Square, pays good coin for steel to clear the orc nest off the cut."},
     {"id": "caldern_shaft", "names": ["Caldern"], "text": "Caldern Voss, a Guild pick at the tin shaft, drinks here when he has copper; he knows the hill and is frightened of what lies under it."},
     {"id": "orc_loot", "text": "The orcs on the cut sit on goods taken off the valley road; drovers at her tables have lost loads to them."},
+    {"id": "marit_work", "names": ["Marit", "Tomas"], "text": "Anyone asking for work with a sword, Brenna sends to Marit Harrow, the headwoman, at the hearth table: Marit leads the widows since Tomas died in the cave-in, and she hires fighters for the village."},
     {"id": "busy_nights", "text": "She is short-handed on busy nights: a guest who lends a hand eats free and hears all the miners' gossip."}
   ],
   "stock": [
@@ -39,6 +40,10 @@
     }
   ],
   "stock_in": "bar_counter",
+  "inventory": [
+    {"id": "lockbox_key", "name": "lockbox key", "quantity": 1}
+  ],
+  "owns": ["lockbox"],
   "serves": ["ale_mug", "stew_bowl", "bread_cheese"],
   "lends": ["mug"],
   "buys": [],

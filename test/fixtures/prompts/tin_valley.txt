@@ -71,12 +71,51 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
 ## Present NPCs (merged definition + runtime)
 [
   {
+    "appearance": "A guild badge on his coat and a mug in his hand.",
+    "concern_focus": "an evening of drink after work",
+    "id": "guild_man",
+    "meeting": "first_meeting",
+    "mood": "neutral",
+    "name": "Guild man",
+    "personality": "Plain and sociable. He drinks with whoever buys and talks about guild business.",
+    "personality_traits": {
+      "agreeableness": 5,
+      "conscientiousness": 5,
+      "extraversion": 6,
+      "neuroticism": 5,
+      "openness": 5
+    },
+    "relationship": 0.0,
+    "role": "guild man",
+    "stock": []
+  },
+  {
+    "appearance": "A guild badge on his coat and a mug in his hand.",
+    "concern_focus": "an evening of drink after work",
+    "id": "guild_man_2",
+    "meeting": "first_meeting",
+    "mood": "neutral",
+    "name": "Second guild man",
+    "personality": "Plain and sociable. He drinks with whoever buys and talks about guild business.",
+    "personality_traits": {
+      "agreeableness": 5,
+      "conscientiousness": 5,
+      "extraversion": 6,
+      "neuroticism": 5,
+      "openness": 5
+    },
+    "relationship": 0.0,
+    "role": "guild man",
+    "stock": []
+  },
+  {
     "appearance": "Flour on her sleeves, a laugh that carries across the common room, a butcher's knife never far from the board.",
     "concern_focus": "keeping her guests fed, talking and safe while the hills are restless",
     "hooks": [
       "Osric Vane, the Guild steward in the Market Square, pays good coin for steel to clear the orc nest off the cut.",
       "Caldern Voss, a Guild pick at the tin shaft, drinks here when he has copper; he knows the hill and is frightened of what lies under it.",
       "The orcs on the cut sit on goods taken off the valley road; drovers at her tables have lost loads to them.",
+      "Anyone asking for work with a sword, Brenna sends to Marit Harrow, the headwoman, at the hearth table: Marit leads the widows since Tomas died in the cave-in, and she hires fighters for the village.",
       "She is short-handed on busy nights: a guest who lends a hand eats free and hears all the miners' gossip.",
       "Anyone carrying steel or asking for work, Brenna sends to Hilde Brask's forge off the Market Square: Hilde puts an honest edge on a blade for 2 copper, pays a strong arm at the bellows, and reads the stamps on any tin or tool.",
       "The hurt and the curious, Brenna sends to Old Maude's cottage off the Market Square, often with a loaf for Maude: Maude stitches cuts for a few coppers and remembers what the first miners found under the hill.",
@@ -116,11 +155,68 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
         "quantity": 12
       }
     ]
+  },
+  {
+    "appearance": "Ore dust in the creases of his hands and a mug that is never empty for long.",
+    "concern_focus": "a full wage, and a drink paid by someone else",
+    "id": "lem_drury",
+    "meeting": "first_meeting",
+    "mood": "easy",
+    "name": "Lem Drury",
+    "personality": "Talkative and easy. He gossips with the guild men for drink.",
+    "personality_traits": {
+      "agreeableness": 6,
+      "conscientiousness": 3,
+      "extraversion": 7,
+      "neuroticism": 4,
+      "openness": 5
+    },
+    "relationship": 0.0,
+    "role": "day-man",
+    "stock": []
+  },
+  {
+    "appearance": "A grey shawl, ink on her thumb from the tally book, and a straight back at the hearth table.",
+    "concern_focus": "the loan, and the widows who doubt her",
+    "id": "marit_harrow",
+    "meeting": "first_meeting",
+    "mood": "guarded",
+    "name": "Marit Harrow",
+    "personality": "Hard, careful and proud. She sets her terms and holds to them: no drinking with guild men, no promises to the widows behind her back, and pay only after the tin is sold. She changes her terms only for a real offer. She does not trust outsiders with swords, and she remembers kept and broken terms.",
+    "personality_traits": {
+      "agreeableness": 3,
+      "conscientiousness": 8,
+      "extraversion": 5,
+      "neuroticism": 8,
+      "openness": 3
+    },
+    "relationship": 0.0,
+    "role": "headwoman",
+    "stock": []
+  },
+  {
+    "appearance": "Thin, quick, too-short sleeves, and his father's silver coin on a string around his neck.",
+    "concern_focus": "to be taught to fight and to be taken along",
+    "id": "wil_carrow",
+    "meeting": "first_meeting",
+    "mood": "eager",
+    "name": "Wil Carrow",
+    "personality": "Eager, open and loud. He likes everyone at once and wants to be in the middle of things. He asks to be taught to fight and to be taken along.",
+    "personality_traits": {
+      "agreeableness": 8,
+      "conscientiousness": 3,
+      "extraversion": 8,
+      "neuroticism": 5,
+      "openness": 8
+    },
+    "relationship": 0.0,
+    "role": "village boy",
+    "stock": []
   }
 ]
 
 ## Meeting the character
-First meeting: Brenna Holt has never met the character. They do not know the character and have never talked with them. No "back again", no "as I said", no "still thinking on" and no earlier offer. They may know the character by rumour or reputation, but they do not speak as if they talked before.
+First meeting: Guild man, Second guild man, Brenna Holt, Lem Drury, Marit Harrow, Wil Carrow has never met the character. They do not know the character and have never talked with them. No "back again", no "as I said", no "still thinking on" and no earlier offer. They may know the character by rumour or reputation, but they do not speak as if they talked before.
 Hooks are things an NPC can offer or say now. They are not things the NPC said to the character before.
 
 
@@ -839,12 +935,51 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
 ## Present NPCs (merged definition + runtime)
 [
   {
+    "appearance": "A guild badge on his coat and a mug in his hand.",
+    "concern_focus": "an evening of drink after work",
+    "id": "guild_man",
+    "meeting": "first_meeting",
+    "mood": "neutral",
+    "name": "Guild man",
+    "personality": "Plain and sociable. He drinks with whoever buys and talks about guild business.",
+    "personality_traits": {
+      "agreeableness": 5,
+      "conscientiousness": 5,
+      "extraversion": 6,
+      "neuroticism": 5,
+      "openness": 5
+    },
+    "relationship": 0.0,
+    "role": "guild man",
+    "stock": []
+  },
+  {
+    "appearance": "A guild badge on his coat and a mug in his hand.",
+    "concern_focus": "an evening of drink after work",
+    "id": "guild_man_2",
+    "meeting": "first_meeting",
+    "mood": "neutral",
+    "name": "Second guild man",
+    "personality": "Plain and sociable. He drinks with whoever buys and talks about guild business.",
+    "personality_traits": {
+      "agreeableness": 5,
+      "conscientiousness": 5,
+      "extraversion": 6,
+      "neuroticism": 5,
+      "openness": 5
+    },
+    "relationship": 0.0,
+    "role": "guild man",
+    "stock": []
+  },
+  {
     "appearance": "Flour on her sleeves, a laugh that carries across the common room, a butcher's knife never far from the board.",
     "concern_focus": "keeping her guests fed, talking and safe while the hills are restless",
     "hooks": [
       "Osric Vane, the Guild steward in the Market Square, pays good coin for steel to clear the orc nest off the cut.",
       "Caldern Voss, a Guild pick at the tin shaft, drinks here when he has copper; he knows the hill and is frightened of what lies under it.",
       "The orcs on the cut sit on goods taken off the valley road; drovers at her tables have lost loads to them.",
+      "Anyone asking for work with a sword, Brenna sends to Marit Harrow, the headwoman, at the hearth table: Marit leads the widows since Tomas died in the cave-in, and she hires fighters for the village.",
       "She is short-handed on busy nights: a guest who lends a hand eats free and hears all the miners' gossip.",
       "Anyone carrying steel or asking for work, Brenna sends to Hilde Brask's forge off the Market Square: Hilde puts an honest edge on a blade for 2 copper, pays a strong arm at the bellows, and reads the stamps on any tin or tool.",
       "The hurt and the curious, Brenna sends to Old Maude's cottage off the Market Square, often with a loaf for Maude: Maude stitches cuts for a few coppers and remembers what the first miners found under the hill.",
@@ -884,11 +1019,68 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
         "quantity": 12
       }
     ]
+  },
+  {
+    "appearance": "Ore dust in the creases of his hands and a mug that is never empty for long.",
+    "concern_focus": "a full wage, and a drink paid by someone else",
+    "id": "lem_drury",
+    "meeting": "first_meeting",
+    "mood": "easy",
+    "name": "Lem Drury",
+    "personality": "Talkative and easy. He gossips with the guild men for drink.",
+    "personality_traits": {
+      "agreeableness": 6,
+      "conscientiousness": 3,
+      "extraversion": 7,
+      "neuroticism": 4,
+      "openness": 5
+    },
+    "relationship": 0.0,
+    "role": "day-man",
+    "stock": []
+  },
+  {
+    "appearance": "A grey shawl, ink on her thumb from the tally book, and a straight back at the hearth table.",
+    "concern_focus": "the loan, and the widows who doubt her",
+    "id": "marit_harrow",
+    "meeting": "first_meeting",
+    "mood": "guarded",
+    "name": "Marit Harrow",
+    "personality": "Hard, careful and proud. She sets her terms and holds to them: no drinking with guild men, no promises to the widows behind her back, and pay only after the tin is sold. She changes her terms only for a real offer. She does not trust outsiders with swords, and she remembers kept and broken terms.",
+    "personality_traits": {
+      "agreeableness": 3,
+      "conscientiousness": 8,
+      "extraversion": 5,
+      "neuroticism": 8,
+      "openness": 3
+    },
+    "relationship": 0.0,
+    "role": "headwoman",
+    "stock": []
+  },
+  {
+    "appearance": "Thin, quick, too-short sleeves, and his father's silver coin on a string around his neck.",
+    "concern_focus": "to be taught to fight and to be taken along",
+    "id": "wil_carrow",
+    "meeting": "first_meeting",
+    "mood": "eager",
+    "name": "Wil Carrow",
+    "personality": "Eager, open and loud. He likes everyone at once and wants to be in the middle of things. He asks to be taught to fight and to be taken along.",
+    "personality_traits": {
+      "agreeableness": 8,
+      "conscientiousness": 3,
+      "extraversion": 8,
+      "neuroticism": 5,
+      "openness": 8
+    },
+    "relationship": 0.0,
+    "role": "village boy",
+    "stock": []
   }
 ]
 
 ## Meeting the character
-First meeting: Brenna Holt has never met the character. They do not know the character and have never talked with them. No "back again", no "as I said", no "still thinking on" and no earlier offer. They may know the character by rumour or reputation, but they do not speak as if they talked before.
+First meeting: Guild man, Second guild man, Brenna Holt, Lem Drury, Marit Harrow, Wil Carrow has never met the character. They do not know the character and have never talked with them. No "back again", no "as I said", no "still thinking on" and no earlier offer. They may know the character by rumour or reputation, but they do not speak as if they talked before.
 Hooks are things an NPC can offer or say now. They are not things the NPC said to the character before.
 
 
@@ -896,7 +1088,7 @@ Hooks are things an NPC can offer or say now. They are not things the NPC said t
 
 ## Scene now
 Where: Valley Inn (valley_inn).
-Present: Brenna Holt (innkeep).
+Present: Guild man (guild_man), Second guild man (guild_man_2), Brenna Holt (innkeep), Lem Drury (lem_drury), Marit Harrow (marit_harrow), Wil Carrow (wil_carrow).
 Narrate from this place. Only the people present can speak or act here; anyone else is elsewhere.
 
 
@@ -1661,12 +1853,51 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
 ## Present NPCs (merged definition + runtime)
 [
   {
+    "appearance": "A guild badge on his coat and a mug in his hand.",
+    "concern_focus": "an evening of drink after work",
+    "id": "guild_man",
+    "meeting": "first_meeting",
+    "mood": "neutral",
+    "name": "Guild man",
+    "personality": "Plain and sociable. He drinks with whoever buys and talks about guild business.",
+    "personality_traits": {
+      "agreeableness": 5,
+      "conscientiousness": 5,
+      "extraversion": 6,
+      "neuroticism": 5,
+      "openness": 5
+    },
+    "relationship": 0.0,
+    "role": "guild man",
+    "stock": []
+  },
+  {
+    "appearance": "A guild badge on his coat and a mug in his hand.",
+    "concern_focus": "an evening of drink after work",
+    "id": "guild_man_2",
+    "meeting": "first_meeting",
+    "mood": "neutral",
+    "name": "Second guild man",
+    "personality": "Plain and sociable. He drinks with whoever buys and talks about guild business.",
+    "personality_traits": {
+      "agreeableness": 5,
+      "conscientiousness": 5,
+      "extraversion": 6,
+      "neuroticism": 5,
+      "openness": 5
+    },
+    "relationship": 0.0,
+    "role": "guild man",
+    "stock": []
+  },
+  {
     "appearance": "Flour on her sleeves, a laugh that carries across the common room, a butcher's knife never far from the board.",
     "concern_focus": "keeping her guests fed, talking and safe while the hills are restless",
     "hooks": [
       "Osric Vane, the Guild steward in the Market Square, pays good coin for steel to clear the orc nest off the cut.",
       "Caldern Voss, a Guild pick at the tin shaft, drinks here when he has copper; he knows the hill and is frightened of what lies under it.",
       "The orcs on the cut sit on goods taken off the valley road; drovers at her tables have lost loads to them.",
+      "Anyone asking for work with a sword, Brenna sends to Marit Harrow, the headwoman, at the hearth table: Marit leads the widows since Tomas died in the cave-in, and she hires fighters for the village.",
       "She is short-handed on busy nights: a guest who lends a hand eats free and hears all the miners' gossip.",
       "Anyone carrying steel or asking for work, Brenna sends to Hilde Brask's forge off the Market Square: Hilde puts an honest edge on a blade for 2 copper, pays a strong arm at the bellows, and reads the stamps on any tin or tool.",
       "The hurt and the curious, Brenna sends to Old Maude's cottage off the Market Square, often with a loaf for Maude: Maude stitches cuts for a few coppers and remembers what the first miners found under the hill.",
@@ -1706,11 +1937,68 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
         "quantity": 12
       }
     ]
+  },
+  {
+    "appearance": "Ore dust in the creases of his hands and a mug that is never empty for long.",
+    "concern_focus": "a full wage, and a drink paid by someone else",
+    "id": "lem_drury",
+    "meeting": "first_meeting",
+    "mood": "easy",
+    "name": "Lem Drury",
+    "personality": "Talkative and easy. He gossips with the guild men for drink.",
+    "personality_traits": {
+      "agreeableness": 6,
+      "conscientiousness": 3,
+      "extraversion": 7,
+      "neuroticism": 4,
+      "openness": 5
+    },
+    "relationship": 0.0,
+    "role": "day-man",
+    "stock": []
+  },
+  {
+    "appearance": "A grey shawl, ink on her thumb from the tally book, and a straight back at the hearth table.",
+    "concern_focus": "the loan, and the widows who doubt her",
+    "id": "marit_harrow",
+    "meeting": "first_meeting",
+    "mood": "guarded",
+    "name": "Marit Harrow",
+    "personality": "Hard, careful and proud. She sets her terms and holds to them: no drinking with guild men, no promises to the widows behind her back, and pay only after the tin is sold. She changes her terms only for a real offer. She does not trust outsiders with swords, and she remembers kept and broken terms.",
+    "personality_traits": {
+      "agreeableness": 3,
+      "conscientiousness": 8,
+      "extraversion": 5,
+      "neuroticism": 8,
+      "openness": 3
+    },
+    "relationship": 0.0,
+    "role": "headwoman",
+    "stock": []
+  },
+  {
+    "appearance": "Thin, quick, too-short sleeves, and his father's silver coin on a string around his neck.",
+    "concern_focus": "to be taught to fight and to be taken along",
+    "id": "wil_carrow",
+    "meeting": "first_meeting",
+    "mood": "eager",
+    "name": "Wil Carrow",
+    "personality": "Eager, open and loud. He likes everyone at once and wants to be in the middle of things. He asks to be taught to fight and to be taken along.",
+    "personality_traits": {
+      "agreeableness": 8,
+      "conscientiousness": 3,
+      "extraversion": 8,
+      "neuroticism": 5,
+      "openness": 8
+    },
+    "relationship": 0.0,
+    "role": "village boy",
+    "stock": []
   }
 ]
 
 ## Meeting the character
-First meeting: Brenna Holt has never met the character. They do not know the character and have never talked with them. No "back again", no "as I said", no "still thinking on" and no earlier offer. They may know the character by rumour or reputation, but they do not speak as if they talked before.
+First meeting: Guild man, Second guild man, Brenna Holt, Lem Drury, Marit Harrow, Wil Carrow has never met the character. They do not know the character and have never talked with them. No "back again", no "as I said", no "still thinking on" and no earlier offer. They may know the character by rumour or reputation, but they do not speak as if they talked before.
 Hooks are things an NPC can offer or say now. They are not things the NPC said to the character before.
 
 
@@ -1718,7 +2006,7 @@ Hooks are things an NPC can offer or say now. They are not things the NPC said t
 
 ## Scene now
 Where: Valley Inn (valley_inn).
-Present: Brenna Holt (innkeep).
+Present: Guild man (guild_man), Second guild man (guild_man_2), Brenna Holt (innkeep), Lem Drury (lem_drury), Marit Harrow (marit_harrow), Wil Carrow (wil_carrow).
 Narrate from this place. Only the people present can speak or act here; anyone else is elsewhere.
 
 
@@ -2508,12 +2796,51 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
 ## Present NPCs (merged definition + runtime)
 [
   {
+    "appearance": "A guild badge on his coat and a mug in his hand.",
+    "concern_focus": "an evening of drink after work",
+    "id": "guild_man",
+    "meeting": "first_meeting",
+    "mood": "neutral",
+    "name": "Guild man",
+    "personality": "Plain and sociable. He drinks with whoever buys and talks about guild business.",
+    "personality_traits": {
+      "agreeableness": 5,
+      "conscientiousness": 5,
+      "extraversion": 6,
+      "neuroticism": 5,
+      "openness": 5
+    },
+    "relationship": 0.0,
+    "role": "guild man",
+    "stock": []
+  },
+  {
+    "appearance": "A guild badge on his coat and a mug in his hand.",
+    "concern_focus": "an evening of drink after work",
+    "id": "guild_man_2",
+    "meeting": "first_meeting",
+    "mood": "neutral",
+    "name": "Second guild man",
+    "personality": "Plain and sociable. He drinks with whoever buys and talks about guild business.",
+    "personality_traits": {
+      "agreeableness": 5,
+      "conscientiousness": 5,
+      "extraversion": 6,
+      "neuroticism": 5,
+      "openness": 5
+    },
+    "relationship": 0.0,
+    "role": "guild man",
+    "stock": []
+  },
+  {
     "appearance": "Flour on her sleeves, a laugh that carries across the common room, a butcher's knife never far from the board.",
     "concern_focus": "keeping her guests fed, talking and safe while the hills are restless",
     "hooks": [
       "Osric Vane, the Guild steward in the Market Square, pays good coin for steel to clear the orc nest off the cut.",
       "Caldern Voss, a Guild pick at the tin shaft, drinks here when he has copper; he knows the hill and is frightened of what lies under it.",
       "The orcs on the cut sit on goods taken off the valley road; drovers at her tables have lost loads to them.",
+      "Anyone asking for work with a sword, Brenna sends to Marit Harrow, the headwoman, at the hearth table: Marit leads the widows since Tomas died in the cave-in, and she hires fighters for the village.",
       "She is short-handed on busy nights: a guest who lends a hand eats free and hears all the miners' gossip.",
       "Anyone carrying steel or asking for work, Brenna sends to Hilde Brask's forge off the Market Square: Hilde puts an honest edge on a blade for 2 copper, pays a strong arm at the bellows, and reads the stamps on any tin or tool.",
       "The hurt and the curious, Brenna sends to Old Maude's cottage off the Market Square, often with a loaf for Maude: Maude stitches cuts for a few coppers and remembers what the first miners found under the hill.",
@@ -2553,11 +2880,68 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
         "quantity": 12
       }
     ]
+  },
+  {
+    "appearance": "Ore dust in the creases of his hands and a mug that is never empty for long.",
+    "concern_focus": "a full wage, and a drink paid by someone else",
+    "id": "lem_drury",
+    "meeting": "first_meeting",
+    "mood": "easy",
+    "name": "Lem Drury",
+    "personality": "Talkative and easy. He gossips with the guild men for drink.",
+    "personality_traits": {
+      "agreeableness": 6,
+      "conscientiousness": 3,
+      "extraversion": 7,
+      "neuroticism": 4,
+      "openness": 5
+    },
+    "relationship": 0.0,
+    "role": "day-man",
+    "stock": []
+  },
+  {
+    "appearance": "A grey shawl, ink on her thumb from the tally book, and a straight back at the hearth table.",
+    "concern_focus": "the loan, and the widows who doubt her",
+    "id": "marit_harrow",
+    "meeting": "first_meeting",
+    "mood": "guarded",
+    "name": "Marit Harrow",
+    "personality": "Hard, careful and proud. She sets her terms and holds to them: no drinking with guild men, no promises to the widows behind her back, and pay only after the tin is sold. She changes her terms only for a real offer. She does not trust outsiders with swords, and she remembers kept and broken terms.",
+    "personality_traits": {
+      "agreeableness": 3,
+      "conscientiousness": 8,
+      "extraversion": 5,
+      "neuroticism": 8,
+      "openness": 3
+    },
+    "relationship": 0.0,
+    "role": "headwoman",
+    "stock": []
+  },
+  {
+    "appearance": "Thin, quick, too-short sleeves, and his father's silver coin on a string around his neck.",
+    "concern_focus": "to be taught to fight and to be taken along",
+    "id": "wil_carrow",
+    "meeting": "first_meeting",
+    "mood": "eager",
+    "name": "Wil Carrow",
+    "personality": "Eager, open and loud. He likes everyone at once and wants to be in the middle of things. He asks to be taught to fight and to be taken along.",
+    "personality_traits": {
+      "agreeableness": 8,
+      "conscientiousness": 3,
+      "extraversion": 8,
+      "neuroticism": 5,
+      "openness": 8
+    },
+    "relationship": 0.0,
+    "role": "village boy",
+    "stock": []
   }
 ]
 
 ## Meeting the character
-First meeting: Brenna Holt has never met the character. They do not know the character and have never talked with them. No "back again", no "as I said", no "still thinking on" and no earlier offer. They may know the character by rumour or reputation, but they do not speak as if they talked before.
+First meeting: Guild man, Second guild man, Brenna Holt, Lem Drury, Marit Harrow, Wil Carrow has never met the character. They do not know the character and have never talked with them. No "back again", no "as I said", no "still thinking on" and no earlier offer. They may know the character by rumour or reputation, but they do not speak as if they talked before.
 Hooks are things an NPC can offer or say now. They are not things the NPC said to the character before.
 
 
@@ -2565,7 +2949,7 @@ Hooks are things an NPC can offer or say now. They are not things the NPC said t
 
 ## Scene now
 Where: Valley Inn (valley_inn).
-Present: Brenna Holt (innkeep).
+Present: Guild man (guild_man), Second guild man (guild_man_2), Brenna Holt (innkeep), Lem Drury (lem_drury), Marit Harrow (marit_harrow), Wil Carrow (wil_carrow).
 Narrate from this place. Only the people present can speak or act here; anyone else is elsewhere.
 
 

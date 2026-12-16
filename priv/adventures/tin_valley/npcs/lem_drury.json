@@ -1,0 +1,18 @@
+{
+  "id": "lem_drury",
+  "derive": {"race": "human", "standing": "commoner", "occupation": "laborer"},
+  "motivations": {
+    "mood": "easy",
+    "personality_traits": {
+      "openness": 5,
+      "conscientiousness": 3,
+      "extraversion": 7,
+      "agreeableness": 6,
+      "neuroticism": 4
+    }
+  },
+  "maslow": "physiological",
+  "concerns": [
+    {"text": "Get a full wage for his work", "focus": "wages", "priority": 7}
+  ]
+}

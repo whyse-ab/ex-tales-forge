@@ -1,0 +1,20 @@
+{
+  "id": "marit_harrow",
+  "derive": {"race": "human", "standing": "commoner", "occupation": "miner"},
+  "motivations": {
+    "mood": "guarded",
+    "personality_traits": {
+      "openness": 3,
+      "conscientiousness": 8,
+      "extraversion": 5,
+      "agreeableness": 3,
+      "neuroticism": 8
+    }
+  },
+  "maslow": "esteem",
+  "concerns": [
+    {"text": "Pay the Ferrow loan before the winter reckoning", "focus": "the loan", "priority": 8},
+    {"text": "Keep the widows behind her when some of them doubt her", "focus": "the widows' trust", "priority": 7},
+    {"text": "Keep the outsiders with swords to her terms", "focus": "obedience to her terms", "priority": 6}
+  ]
+}

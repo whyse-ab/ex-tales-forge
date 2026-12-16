@@ -7,6 +7,7 @@ defmodule TalesForgeWeb.PlayLive.SayTest do
   import TalesForge.PlaytestHelpers, only: [stub_llm: 1]
 
   alias TalesForge.Game.Chronicle
+  alias TalesForge.Game.Chronicle.Session
   alias TalesForge.Game.Instance
   alias TalesForge.Game.Sessions
 
@@ -20,6 +21,18 @@ defmodule TalesForgeWeb.PlayLive.SayTest do
 
     {:ok, session} = Sessions.create_session(%{name: "Say", adventure_id: "tin_valley"})
     _ = Chronicle.run(session.id, :start)
+
+    # Since #1001 five more people start in the common room. These tests need
+    # Brenna as the only other person there, so the five go out.
+    out =
+      for slug <- ~w(marit_harrow wil_carrow lem_drury guild_man guild_man_2),
+          do: %{
+            "fact" => "at",
+            "thing" => Session.id(session.id, slug),
+            "place" => "market_square"
+          }
+
+    _ = Chronicle.run(session.id, {:seed, out})
 
     Application.put_env(:ex_tales_forge, :chronicle_talk_reads, %{
       "Hello" => "/say to brenna holt"

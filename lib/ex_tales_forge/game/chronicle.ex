@@ -38,6 +38,10 @@ defmodule TalesForge.Game.Chronicle do
       (`TalesForge.Game.Chronicle.Containers`).
     * `%{"fact" => "stock_in", "seller" => id, "container" => id}`: the stock
       container of a seller. The seller's stock is in that container.
+    * `%{"fact" => "owns", "owner" => id, "container" => id}`: the person owns
+      the container (#1001), as a seller owns its stock container.
+    * `%{"fact" => "owns", "owner" => id, "thing" => id}`: the person owns the
+      container (#1001). Others take nothing from it.
     * `%{"fact" => "purse", "who" => id, "copper" => copper}`: the purse after a change.
       The purse is stored in copper and shown as gold, silver and copper.
     * `%{"fact" => "price", "seller" => id, "item" => id, "copper" => copper}`

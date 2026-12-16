@@ -31,7 +31,8 @@ defmodule TalesForge.World.PackTest do
 
       npc_ids = Enum.map(pack.npcs, & &1["id"]) |> Enum.sort()
 
-      assert npc_ids == ["guild_steward", "innkeep", "prospector"]
+      assert npc_ids ==
+               ~w(guild_man guild_man_2 guild_steward innkeep lem_drury marit_harrow prospector wil_carrow)
 
       by_npc = Map.new(pack.npcs, &{&1["id"], &1})
 
@@ -154,9 +155,11 @@ defmodule TalesForge.World.PackTest do
       npc_ids = session.id |> People.list() |> Enum.map(& &1.npc_id)
 
       assert npc_ids ==
-               ~w(cobb drover guild_steward herb_wife innkeep pip prospector rusk smith stable_lad)
+               ~w(cobb drover guild_man guild_man_2 guild_steward herb_wife innkeep lem_drury) ++
+                 ~w(marit_harrow pip prospector rusk smith stable_lad wil_carrow)
 
-      assert world["present_npcs"] == ["innkeep"]
+      assert world["present_npcs"] ==
+               ~w(guild_man guild_man_2 innkeep lem_drury marit_harrow wil_carrow)
 
       brenna = People.get(session.id, "innkeep")
       osric = People.get(session.id, "guild_steward")
