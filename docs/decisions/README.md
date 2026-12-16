@@ -62,3 +62,4 @@ Each file has:
 - [0045, Player commands follow the traditional MUD core verb list](0045-core-verb-list.md)
 - [0046, /say is a core verb: the chronicle books what was said](0046-say-is-a-core-verb.md)
 - [0047, The old Workflow board is removed from Tales Forge](0047-workflow-board-removed.md)
+- [0048, A skill action rolls one time: the skill split is removed](0048-skill-split-flag-removed.md)

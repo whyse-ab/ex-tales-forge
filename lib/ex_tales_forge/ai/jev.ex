@@ -88,9 +88,9 @@ defmodule TalesForge.AI.Jev do
   @spec intent_candidates(map()) :: [candidate()]
   defdelegate intent_candidates(context), to: Read, as: :candidates
 
-  @doc "The intent questions (`TalesForge.AI.Jev.Intent.Read.questions/2`)."
-  @spec intent_questions([candidate()], boolean()) :: keyword()
-  defdelegate intent_questions(candidates, skill_split), to: Read, as: :questions
+  @doc "The intent questions (`TalesForge.AI.Jev.Intent.Read.questions/1`)."
+  @spec intent_questions([candidate()]) :: keyword()
+  defdelegate intent_questions(candidates), to: Read, as: :questions
 
   @doc "The questions with the self-check question added (`TalesForge.AI.Jev.SelfCheck.ask/1`)."
   @spec self_check(keyword()) :: keyword()

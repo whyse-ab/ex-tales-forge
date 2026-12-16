@@ -21,7 +21,6 @@ lib/ex_tales_forge/ai/prompt/sections.ex -> TalesForge.Game.Checks.StateFacts
 lib/ex_tales_forge/ai/prompt/sections.ex -> TalesForge.Game.Context
 lib/ex_tales_forge/ai/prompt/sections.ex -> TalesForge.Game.OutcomeRecord
 lib/ex_tales_forge/ai/prompt/sections.ex -> TalesForge.Game.Rules.Combat
-lib/ex_tales_forge/ai/prompt/sections.ex -> TalesForge.Game.Rules.SkillSplit
 
 # The playtest admin pages call Ops on the admin lane.
 # These lines stay until Fredrik decides the lane question.

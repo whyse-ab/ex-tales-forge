@@ -39,8 +39,7 @@ defmodule TalesForge.AI.Prompt.Ctx do
     %{
       turn_outcome_in_prompt: TalesForge.Ops.Config.turn_outcome_in_prompt?(),
       npc_first_meeting: TalesForge.Ops.Config.npc_first_meeting?(),
-      skill_detail_level: TalesForge.Ops.Config.skill_detail_level?(),
-      skill_split: TalesForge.Ops.Config.skill_split?()
+      skill_detail_level: TalesForge.Ops.Config.skill_detail_level?()
     }
   end
 

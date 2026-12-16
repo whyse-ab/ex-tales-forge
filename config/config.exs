@@ -12,14 +12,6 @@ config :ex_tales_forge,
   ecto_repos: [TalesForge.Repo],
   generators: [timestamp_type: :utc_datetime]
 
-# Skill split (TalesForge.Game.Rules.SkillSplit, SKILL_SPLIT=on). This is the one
-# place for the thresholds. The numbers use the d100 scale. Keep the flag off
-# until the D100 switch is in.
-config :ex_tales_forge, :skill_split,
-  start: 100,
-  triple: 150,
-  min_uneven_part: 25
-
 # The code heat map (TalesForge.Ops.Maintenance.CodeHeat) always runs; config/test.exs turns it off.
 config :ex_tales_forge, TalesForge.Ops.Maintenance.CodeHeat, enabled: true
 

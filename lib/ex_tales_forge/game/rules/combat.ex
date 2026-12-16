@@ -849,9 +849,6 @@ defmodule TalesForge.Game.Rules.RollLine do
       iex> TalesForge.Game.Rules.RollLine.text(%{"skill" => "melee_combat", "roll" => 90, "effective_skill" => 10, "outcome" => "failure",
       ...>   "improvements" => [%{"skill" => "melee_combat", "roll" => 70, "raw_skill" => 5, "improved" => true, "gain" => 6}]})
       "Melee combat: d100 90 vs 10: failure. Skill improved: melee combat +6 (5 to 11)."
-      iex> TalesForge.Game.Rules.RollLine.text(%{"skill" => "melee_combat", "roll" => 4, "outcome" => "success",
-      ...>   "parts" => [%{"level" => 20, "roll" => 4, "outcome" => "success"}, %{"level" => 20, "roll" => 60, "outcome" => "failure"}]})
-      "Melee combat in 2 parts: d100 4 vs 20: success, d100 60 vs 20: failure."
       iex> TalesForge.Game.Rules.RollLine.text(%{"outcome" => "none", "improvements" => []})
       nil
   """
@@ -868,15 +865,6 @@ defmodule TalesForge.Game.Rules.RollLine do
   def text(_mechanical), do: nil
 
   defp roll_text(%{"combat" => %{"attack" => _} = exchange}), do: Combat.summary(exchange)
-
-  defp roll_text(%{"skill" => skill, "parts" => [_ | _] = parts}) when is_binary(skill) do
-    rolls =
-      Enum.map_join(parts, ", ", fn part ->
-        "d100 #{part["roll"]} vs #{part["level"]}: #{outcome_word(part["outcome"])}"
-      end)
-
-    "#{String.capitalize(skill_name(skill))} in #{length(parts)} parts: #{rolls}."
-  end
 
   defp roll_text(%{"skill" => skill, "roll" => roll, "outcome" => outcome} = m)
        when is_binary(skill) and is_integer(roll) do

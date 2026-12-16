@@ -194,7 +194,7 @@ defmodule TalesForge.AI.Jev.Intent do
 
   # The questions of the read.
   defp questions(candidates) do
-    SelfCheck.ask(Read.questions(candidates, Config.skill_split?()))
+    SelfCheck.ask(Read.questions(candidates))
   end
 
   # A failed call: the ai_calls row (type and reason in its meta) and the log

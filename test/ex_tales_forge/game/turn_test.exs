@@ -47,8 +47,8 @@ defmodule TalesForge.Game.TurnTest do
   end
 
   test "new/3 reads the flags and the role one time", %{session: session} do
-    t = turn(session, "look around", flags: %{skill_split: true})
-    assert t.flags.skill_split
+    t = turn(session, "look around", flags: %{skill_detail_level: true})
+    assert t.flags.skill_detail_level
     assert t.role == :playtest
   end
 

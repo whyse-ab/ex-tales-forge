@@ -254,7 +254,6 @@ defmodule TalesForge.Game.Rolls do
   alias TalesForge.Game.Rules.Actions
   alias TalesForge.Game.Rules.Combat
   alias TalesForge.Game.Rules.Rest
-  alias TalesForge.Game.Rules.SkillSplit
   alias TalesForge.Game.Rules.TargetCheck
   alias TalesForge.Game.Turn.State
 
@@ -331,7 +330,7 @@ defmodule TalesForge.Game.Rolls do
   defp rules(%State{intent: player_action} = turn) do
     {targeted, ruled, target} = ruled(turn)
 
-    {character, rolled} = roll(turn, targeted, ruled)
+    {character, rolled} = Resolution.apply_mechanics(turn.session.world_state, targeted, ruled)
     fight = TurnCombat.exchange(turn, target, rolled)
     # The board gets the action of the intent step.
     board = board(turn, {character, ruled, player_action, rolled}, fight)
@@ -411,26 +410,6 @@ defmodule TalesForge.Game.Rolls do
   defp attack_outcome(%{"result" => result}) when is_binary(result), do: result
   defp attack_outcome(%{"hit" => true}), do: "success"
   defp attack_outcome(_attack), do: "failure"
-
-  # SKILL_SPLIT=on: the split request of the player rolls each part
-  # (TalesForge.Game.Rules.SkillSplit). Off: one roll, as before.
-  defp roll(turn, played, ruled) do
-    if State.flag?(turn, :skill_split) do
-      world = turn.session.world_state || %{}
-
-      SkillSplit.apply(
-        Map.get(world, "character", %{}),
-        %SkillSplit.Check{
-          player_action: played,
-          handler: ruled,
-          text: turn.raw_action,
-          rolls: Keyword.get(turn.opts, :rolls, [])
-        }
-      )
-    else
-      Resolution.apply_mechanics(turn.session.world_state, played, ruled)
-    end
-  end
 
   # A dead person, or a social check at a person who is elsewhere
   # (TalesForge.Game.Rules.TargetCheck): the action is blocked with the reason.

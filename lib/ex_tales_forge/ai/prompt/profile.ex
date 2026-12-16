@@ -57,7 +57,6 @@ defmodule TalesForge.AI.Prompt.Profile do
       Sections.OutcomeRecord,
       Sections.NoticedDetails,
       Sections.Premise,
-      Sections.SkillSplit,
       Sections.Combat,
       Sections.Fallen,
       Sections.RestGrowth,
@@ -71,8 +70,7 @@ defmodule TalesForge.AI.Prompt.Profile do
   # is always on.
   @flags %{
     Sections.OutcomeRecord => [:turn_outcome_in_prompt],
-    Sections.NoticedDetails => [:skill_detail_level],
-    Sections.SkillSplit => [:skill_split]
+    Sections.NoticedDetails => [:skill_detail_level]
   }
 
   defp include?(section, ctx) do

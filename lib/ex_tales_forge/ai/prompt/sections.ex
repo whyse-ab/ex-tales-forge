@@ -19,12 +19,7 @@ defmodule TalesForge.AI.Prompt.Sections.Rules do
   use TalesForge.AI.Prompt.Section, id: :rules, slot: :static
 
   @impl true
-  def render(ctx),
-    do:
-      TalesForge.Game.Rules.SkillSplit.rules_text(
-        ctx.data.rules,
-        TalesForge.AI.Prompt.Ctx.flag?(ctx, :skill_split)
-      )
+  def render(ctx), do: ctx.data.rules
 end
 
 defmodule TalesForge.AI.Prompt.Sections.Task do
@@ -181,19 +176,6 @@ defmodule TalesForge.AI.Prompt.Sections.Premise do
     #{lines}
     """
   end
-end
-
-defmodule TalesForge.AI.Prompt.Sections.SkillSplit do
-  @moduledoc """
-  The parts of a skill split, with the level, the roll and the result of
-  each part (`TalesForge.Game.Rules.SkillSplit.prompt_section/1`). Only with
-  `SKILL_SPLIT=on`.
-  """
-  use TalesForge.AI.Prompt.Section, id: :skill_split, slot: :turn
-
-  @impl true
-  def render(ctx),
-    do: TalesForge.Game.Rules.SkillSplit.prompt_section(Map.get(ctx.data, :mechanical))
 end
 
 defmodule TalesForge.AI.Prompt.Sections.Combat do
