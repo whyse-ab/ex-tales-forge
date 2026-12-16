@@ -170,6 +170,7 @@ defmodule TalesForge.Game.Chronicle.Commands do
     alias TalesForge.Game.Chronicle.Commands.Checks
     alias TalesForge.Game.Chronicle.Commands.Grammar
     alias TalesForge.Game.Chronicle.Containers
+    alias TalesForge.Game.Chronicle.Containers.Take
     alias TalesForge.Game.Chronicle.Facts
 
     @behaviour Grammar
@@ -195,11 +196,24 @@ defmodule TalesForge.Game.Chronicle.Commands do
     end
 
     defp take(rows, actor, {item, want}) do
-      holder = Containers.takeable(rows, actor, item)
+      holder = Take.takeable(rows, actor, item)
 
-      with {:ok, n} <- Checks.amount(rows, {item, holder, want}) do
+      with :ok <- unowned(rows, actor, holder),
+           {:ok, n} <- Checks.amount(rows, {item, holder, want}) do
         {:ok, Checks.move(rows, {item, n}, {holder, actor}),
          "You pick up #{Checks.what(rows, {item, n}, want)}#{from(rows, holder)}."}
+      end
+    end
+
+    # A seller's stock and what another person carries are refused (#997).
+    defp unowned(rows, actor, holder) do
+      case Take.owner(rows, actor, holder) do
+        nil ->
+          :ok
+
+        owner ->
+          {:refused,
+           "that is #{Facts.name(rows, owner)}'s; ask #{Facts.name(rows, owner)} for it"}
       end
     end
 
@@ -211,7 +225,7 @@ defmodule TalesForge.Game.Chronicle.Commands do
 
     # An item in a closed container here is refused with the reason.
     defp not_seen(rows, actor, word) do
-      case Containers.closed_holder(rows, actor, word) do
+      case Take.closed_holder(rows, actor, word) do
         nil -> {:refused, "you see no #{word} here"}
         container -> {:refused, "the #{Facts.name(rows, container)} is closed"}
       end
@@ -379,7 +393,7 @@ defmodule TalesForge.Game.Chronicle.Commands do
         to = if Facts.served?(rows, npc, item), do: "gone", else: actor
 
         facts =
-          Checks.move(rows, {item, n}, {Checks.stock_holder(rows, npc), to}) ++
+          Checks.move(rows, {item, n}, {Facts.stock_holder(rows, npc), to}) ++
             Checks.pay(rows, {actor, npc}, price * n)
 
         {:ok, facts,
@@ -430,7 +444,7 @@ defmodule TalesForge.Game.Chronicle.Commands do
            :ok <-
              Checks.coin(rows, {npc, price * n}, "#{Facts.name(rows, npc)} has too little coin") do
         facts =
-          Checks.move(rows, {item, n}, {actor, Checks.stock_holder(rows, npc)}) ++
+          Checks.move(rows, {item, n}, {actor, Facts.stock_holder(rows, npc)}) ++
             Checks.pay(rows, {npc, actor}, price * n)
 
         {:ok, facts,
@@ -469,7 +483,7 @@ defmodule TalesForge.Game.Chronicle.Commands do
         to = if Facts.served?(rows, seller, item), do: "gone", else: buyer
 
         facts =
-          Checks.move(rows, {item, n}, {Checks.stock_holder(rows, seller), to}) ++
+          Checks.move(rows, {item, n}, {Facts.stock_holder(rows, seller), to}) ++
             Checks.pay(rows, {buyer, seller}, copper)
 
         {:ok, [Checks.close_offer(offer) | facts],

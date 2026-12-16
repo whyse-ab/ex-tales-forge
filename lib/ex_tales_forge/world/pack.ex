@@ -493,6 +493,7 @@ defmodule TalesForge.World.Pack do
       "ground_items" => List.wrap(attrs["ground_items"])
     }
     |> put_movement_keys(attrs)
+    |> maybe_put_location("containers", attrs["containers"] && List.wrap(attrs["containers"]))
   end
 
   # Optional movement keys (`TalesForge.Game.Rules.Movement`): other names for the

@@ -7,6 +7,7 @@ defmodule TalesForge.Game.Chronicle.Layers.Stack do
   """
 
   alias TalesForge.Game.Chronicle.Commands
+  alias TalesForge.Game.Chronicle.Containers.Take
   alias TalesForge.Game.Chronicle.Facts
   alias TalesForge.Game.Chronicle.Layers
   alias TalesForge.Game.Chronicle.Layers.Places
@@ -38,13 +39,21 @@ defmodule TalesForge.Game.Chronicle.Layers.Stack do
     carried = Enum.map(Facts.inventory(rows, actor), & &1.name)
     people = Enum.map(seen.people, &Facts.name(rows, &1))
 
-    Layers.verb(Commands.PickUp, Enum.map(seen.items, &Facts.name(rows, &1))) ++
+    Layers.verb(Commands.PickUp, pick_up_targets(rows, actor, seen.items)) ++
       Layers.verb(Commands.Buy, buy_targets(rows, actor, seen.people)) ++
       Layers.verb(Commands.Sell, sell_targets(rows, actor, seen.people)) ++
       Layers.verb(Commands.Drop, carried) ++
       Layers.verb(Commands.Give, give_targets({rows, actor}, {carried, people})) ++
       Layers.verb(Commands.Offer, wares(rows, actor)) ++
       Layers.Hooks.visible(rows, actor, seen.people)
+  end
+
+  # The targets of /pick up: each seen item that `actor` can take, so not a
+  # seller's stock and not what another person carries (#997).
+  defp pick_up_targets(rows, actor, items) do
+    for item <- items,
+        Take.owner(rows, actor, Take.takeable(rows, actor, item)) == nil,
+        do: Facts.name(rows, item)
   end
 
   # `/say` while a person is here (#964). The words are free text, so the
