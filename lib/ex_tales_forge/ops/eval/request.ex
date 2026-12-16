@@ -141,7 +141,11 @@ defmodule TalesForge.Ops.Eval.JevRequest do
     |> Base.encode16(case: :lower)
   end
 
-  @spec cached_post(%{state: map(), questions: keyword()}, keyword(), String.t() | nil) ::
+  @spec cached_post(
+          %{state: map() | String.t(), questions: keyword()},
+          keyword(),
+          String.t() | nil
+        ) ::
           {:ok, map(), boolean()} | {:error, term()}
   def cached_post(%{state: state, questions: questions}, post_opts, nil) do
     with {:ok, reply} <- AIJev.post(state, questions, post_opts), do: {:ok, reply, false}
@@ -218,7 +222,7 @@ defmodule TalesForge.Ops.Eval.JevCall do
   `{:ok, reply, meta}`, `meta` holding `cached`, `latency_ms` (the wait for the
   reply or the cache read) and `input_tokens`; or `{:error, reason}`.
   """
-  @spec post(%{state: map(), questions: keyword()}, keyword()) ::
+  @spec post(%{state: map() | String.t(), questions: keyword()}, keyword()) ::
           {:ok, map(), map()} | {:error, term()}
   def post(request, jev_opts) do
     cache_dir = Keyword.get(jev_opts, :cache_dir)

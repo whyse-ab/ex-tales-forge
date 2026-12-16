@@ -41,6 +41,7 @@ defmodule TalesForge.Game do
   alias TalesForge.Game.Actions.IntentExtraction
   alias TalesForge.Game.Checks.SelfCheck
   alias TalesForge.Game.Chronicle
+  alias TalesForge.Game.Chronicle.Allowed
   alias TalesForge.Game.Chronicle.Talk
   alias TalesForge.Game.Instance
   alias TalesForge.Game.Intent
@@ -198,4 +199,25 @@ defmodule TalesForge.Game do
   """
   @spec slash_command(Ecto.UUID.t(), String.t(), String.t()) :: Talk.said()
   def slash_command(session_id, actor, input), do: Talk.player(session_id, actor, input)
+
+  # The chronicle read for the eval (#974): pure, no session and no Jev call
+
+  @doc "The chronicle rows of a scene with no session (`TalesForge.Game.Chronicle.Offline.rows/3`)."
+  @spec chronicle_scene(map(), [map()], [map()]) :: [Chronicle.row()]
+  defdelegate chronicle_scene(world, characters, facts), to: Chronicle.Offline, as: :rows
+
+  @doc "Jev's catalogue for `actor` on `rows` (`TalesForge.Game.Chronicle.Allowed.commands/3`)."
+  @spec chronicle_commands([Chronicle.row()], String.t()) :: [String.t()]
+  defdelegate chronicle_commands(rows, actor), to: Allowed, as: :commands
+
+  @doc "The catalogue line of a slash input (`TalesForge.Game.Chronicle.Offline.line/3`)."
+  @spec chronicle_line([Chronicle.row()], String.t(), String.t()) :: String.t()
+  defdelegate chronicle_line(rows, actor, input), to: Chronicle.Offline, as: :line
+
+  @doc """
+  The Jev request of the live free-text pick, with no session
+  (`TalesForge.Game.Chronicle.Offline.pick_request/2`).
+  """
+  @spec chronicle_pick_request(String.t(), [String.t()]) :: {:ok, map()} | :none
+  defdelegate chronicle_pick_request(text, commands), to: Chronicle.Offline, as: :pick_request
 end

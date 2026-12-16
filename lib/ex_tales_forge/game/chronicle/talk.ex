@@ -163,6 +163,10 @@ defmodule TalesForge.Game.Chronicle.Talk.Models do
         session_id: opts[:session_id]
       )
 
+  @doc "The question of `read/3` to Jev. The eval (#974) asks the same question."
+  @spec question() :: String.t()
+  def question, do: @question
+
   @impl true
   def speak(system, user, opts), do: TalesForge.AI.LLM.Prose.complete(system, user, opts)
 end

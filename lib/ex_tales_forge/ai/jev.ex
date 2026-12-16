@@ -50,6 +50,15 @@ defmodule TalesForge.AI.Jev do
   @spec pick(String.t(), [String.t()], keyword()) :: {:ok, String.t()} | :none
   defdelegate pick(text, options, opts), to: Pick
 
+  @doc "The Jev request of a pick (`TalesForge.AI.Jev.Pick.Request.new/3`)."
+  @spec pick_request(String.t(), [String.t()], keyword()) :: {:ok, Pick.Request.t()} | :none
+  defdelegate pick_request(text, options, opts), to: Pick.Request, as: :new
+
+  @doc "The option of a Jev reply to a pick request (`TalesForge.AI.Jev.Pick.Request.picked/2`)."
+  @spec picked({:ok, map()} | {:error, term()}, %{atom() => String.t()}) ::
+          {:ok, String.t()} | :none
+  defdelegate picked(reply, labels), to: Pick.Request
+
   # --- gate, failure and boot log ---------------------------------------------
 
   @doc "True when the `:intent` Jev endpoint has a TypeSafe key (`TalesForge.AI.Jev.Gate`)."

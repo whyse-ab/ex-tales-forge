@@ -24,7 +24,10 @@ defmodule Mix.Tasks.Intent.Eval do
 
     * `--split` — `tune` (default), `holdout` or `all`. The holdout is locked:
       pass `--i-mean-it` to run it, so it is not spent by accident.
-    * `--readers` — comma list of `jev,heuristic` (default both).
+    * `--readers` — comma list of `jev,heuristic,chronicle` (default
+      `jev,heuristic`). `chronicle` is the live free-text read (#974): the
+      Jev catalogue pick of `Chronicle.Talk.player/3`, scored against
+      `gold.command`, with accuracy for each shape.
     * `--ask-below` — clarification threshold to include in the clarifying table
       (and the calibrated ask threshold of the decision-band table).
     * `--ask-below-raw` — the raw-confidence ask threshold for both tables
@@ -38,6 +41,8 @@ defmodule Mix.Tasks.Intent.Eval do
     * `--fixture` / `--worlds` — override the fixture paths. The history set
       (`test/fixtures/intent_eval/history/`) is its own file and split:
       `--fixture test/fixtures/intent_eval/history/items.jsonl --split history`.
+      The MUD-speak set (`test/fixtures/intent_eval/mud_speak/`) is read with
+      `--fixture test/fixtures/intent_eval/mud_speak/items.jsonl --split mud_speak --readers chronicle`.
     * `--jev-model` — Jev model (default `jev-1.13.0`).
     * `--cache` — a directory for Jev replies, keyed by the SHA-256 of each exact
       request. Unchanged requests
