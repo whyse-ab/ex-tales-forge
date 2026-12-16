@@ -428,6 +428,15 @@ defmodule TalesForgeWeb.PlayLiveTest do
     assert has_element?(view, "#act-button:not([disabled])", "Write")
   end
 
+  test "on a wide screen the story and the side panels sit in the center", %{conn: conn} do
+    {:ok, session} =
+      Sessions.create_session(%{name: "Wide Tin Valley", adventure_id: "tin_valley"})
+
+    {:ok, view, _html} = live(conn, ~p"/play/#{session.id}")
+
+    assert has_element?(view, "div[class*='lg:justify-center'] > #story-column")
+  end
+
   test "the story fills the phone screen and has a New text below button", %{conn: conn} do
     {:ok, session} =
       Sessions.create_session(%{name: "Scroll Tin Valley", adventure_id: "tin_valley"})
