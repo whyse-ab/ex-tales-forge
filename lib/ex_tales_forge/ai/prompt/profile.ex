@@ -9,14 +9,11 @@ defmodule TalesForge.AI.Prompt.Profile do
     3. turn: the per-turn state; for a GM turn also the server bounds, the
        validated player action and the handler result.
 
-  The profile holds all the role and flag checks. A section only
-  renders its data:
-
-    * `TURN_OUTCOME_IN_PROMPT` adds the outcome record to the prompt;
-    * `SKILL_DETAIL_LEVEL` adds the noticed details;
-    * the production role gets the lean GM task (`gm_task_fragments/1`);
-      its lean reply (no `location_name`) is the `:lean`
-      variant of `TalesForge.AI.LLM.gm_variant/1`.
+  The profile holds all the role checks. A section only
+  renders its data. A section is in the profile or not; no flag adds one.
+  The production role gets the lean GM task (`gm_task_fragments/1`);
+  its lean reply (no `location_name`) is the `:lean`
+  variant of `TalesForge.AI.LLM.gm_variant/1`.
   """
 
   alias TalesForge.AI.Prompt.Ctx
@@ -34,8 +31,8 @@ defmodule TalesForge.AI.Prompt.Profile do
 
   @doc "The turn sections."
   @spec turn_sections(Ctx.t()) :: [module()]
-  def turn_sections(%Ctx{call: :scene} = ctx), do: state_sections(ctx)
-  def turn_sections(%Ctx{call: :gm} = ctx), do: state_sections(ctx) ++ [Sections.GmTurnAction]
+  def turn_sections(%Ctx{call: :scene}), do: state_sections()
+  def turn_sections(%Ctx{call: :gm}), do: state_sections() ++ [Sections.GmTurnAction]
 
   @doc "All sections for `ctx`, in cache order."
   @spec sections(Ctx.t()) :: [module()]
@@ -45,7 +42,7 @@ defmodule TalesForge.AI.Prompt.Profile do
   @spec ids(Ctx.t()) :: [atom()]
   def ids(ctx), do: Enum.map(sections(ctx), & &1.id())
 
-  defp state_sections(ctx) do
+  defp state_sections do
     [
       Sections.PerceivedFacts,
       Sections.IntentContext,
@@ -54,8 +51,6 @@ defmodule TalesForge.AI.Prompt.Profile do
       Sections.Gestures,
       Sections.SceneNow,
       Sections.Surroundings,
-      Sections.OutcomeRecord,
-      Sections.NoticedDetails,
       Sections.Premise,
       Sections.Combat,
       Sections.Fallen,
@@ -63,20 +58,5 @@ defmodule TalesForge.AI.Prompt.Profile do
       Sections.PlayerRequest,
       Sections.StateFacts
     ]
-    |> Enum.filter(&include?(&1, ctx))
-  end
-
-  # The flags that turn a section on (any one of them); a section not listed
-  # is always on.
-  @flags %{
-    Sections.OutcomeRecord => [:turn_outcome_in_prompt],
-    Sections.NoticedDetails => [:skill_detail_level]
-  }
-
-  defp include?(section, ctx) do
-    case Map.fetch(@flags, section) do
-      {:ok, flags} -> Enum.any?(flags, &Ctx.flag?(ctx, &1))
-      :error -> true
-    end
   end
 end

@@ -79,7 +79,6 @@ defmodule TalesForge.AI.Prompt.Sections.Characters do
         ctx.data.session_id,
         Map.get(ctx.data.intent_context, "present_npcs", []),
         character: get_in(ctx.data, [:world_state, "character", "name"]),
-        first_meeting: TalesForge.AI.Prompt.Ctx.flag?(ctx, :npc_first_meeting),
         stock: Map.get(ctx.data.intent_context, "npc_stock", %{}),
         hooks: Map.get(ctx.data, :npc_hooks)
       )
@@ -117,35 +116,6 @@ defmodule TalesForge.AI.Prompt.Sections.SceneNow do
 
   @impl true
   def render(ctx), do: TalesForge.Game.Context.scene_now_section(ctx.data)
-end
-
-defmodule TalesForge.AI.Prompt.Sections.OutcomeRecord do
-  @moduledoc """
-  The outcome record of the turn (`TalesForge.Game.OutcomeRecord`). The GM
-  narrates each accepted and each rejected action, and states no coin or item
-  change that the record does not contain.
-
-      iex> TalesForge.AI.Prompt.Sections.OutcomeRecord.text(nil)
-      nil
-  """
-  use TalesForge.AI.Prompt.Section, id: :outcome_record, slot: :turn
-
-  alias TalesForge.Game.OutcomeRecord
-
-  @impl true
-  def render(ctx), do: text(Map.get(ctx.data, :outcome_record))
-
-  @doc "The section for the record, or nil when there is no record."
-  @spec text(OutcomeRecord.t() | nil) :: String.t() | nil
-  def text(nil), do: nil
-
-  def text(record) do
-    """
-    ## Outcome record (booked by the server)
-    The server booked this turn. #{OutcomeRecord.rejection_template()} State no coin amount, item gain or item loss that this record does not contain. Use this location and this time.
-    #{Enum.map_join(OutcomeRecord.prompt_lines(record), "\n", &("- " <> &1))}
-    """
-  end
 end
 
 defmodule TalesForge.AI.Prompt.Sections.Premise do
@@ -305,46 +275,6 @@ defmodule TalesForge.AI.Prompt.Sections.GmTurnAction do
         "narrate no payment and no handover."
 
   defp trade_line(_trade), do: nil
-end
-
-defmodule TalesForge.AI.Prompt.Sections.NoticedDetails do
-  @moduledoc """
-  What the character notices this turn (`TalesForge.Game.Notice.Detail`,
-  `SKILL_DETAIL_LEVEL=on`). At most 3 lines.
-
-      iex> TalesForge.AI.Prompt.Sections.NoticedDetails.text(nil)
-      nil
-      iex> TalesForge.AI.Prompt.Sections.NoticedDetails.text(%{level: :low, details: []}) =~ "Tunnel vision"
-      true
-  """
-  use TalesForge.AI.Prompt.Section, id: :noticed_details, slot: :turn
-
-  @impl true
-  def render(ctx), do: text(Map.get(ctx.data, :noticed))
-
-  @doc "The section for a notice (`level`, `details`), or nil."
-  @spec text(%{level: atom(), details: [String.t()]} | nil) :: String.t() | nil
-  def text(nil), do: nil
-
-  def text(%{level: :low}),
-    do:
-      "## Noticing (low)\nTunnel vision and time pressure: the character sees only the main threat or task. Tell no hidden detail."
-
-  def text(%{level: level, details: details}) do
-    focus = if level == :high, do: "Calm focus", else: "Some focus"
-
-    body =
-      case details do
-        [] ->
-          "#{focus}, but there is nothing hidden to notice. Tell no hidden detail."
-
-        _ ->
-          "#{focus}: weave these true details into the story (no \"You notice\" line): " <>
-            Enum.join(details, " ") <> "\nTell no other hidden fact."
-      end
-
-    "## Noticing (#{level})\n" <> body
-  end
 end
 
 defmodule TalesForge.AI.Prompt.Sections.CharacterMemory do

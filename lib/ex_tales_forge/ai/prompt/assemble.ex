@@ -33,7 +33,7 @@ defmodule TalesForge.AI.Prompt.Assemble do
     messages(gm_context, :gm, Keyword.put(opts, :data, Map.from_struct(turn)))
   end
 
-  # `opts`: `:role` (default `TalesForge.Ops.Admin.AppRole.role/0`), `:flags` and the
+  # `opts`: `:role` (default `TalesForge.Ops.Admin.AppRole.role/0`) and the
   # call's `:data`.
   defp messages(gm_context, call, opts) do
     ctx = Ctx.from_gm_context(gm_context, call, opts)

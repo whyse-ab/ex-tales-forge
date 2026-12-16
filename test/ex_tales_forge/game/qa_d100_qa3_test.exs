@@ -16,11 +16,6 @@ defmodule TalesForge.Game.QaD100Qa3Test do
   alias TalesForge.Game.Turn.State
   alias TalesForgeWeb.PlayComponents
 
-  @flags %{
-    turn_outcome_in_prompt: true,
-    skill_detail_level: false
-  }
-
   @dead_marta %TalesForge.Characters.GameCharacter{
     slug: "marta_kellen",
     name: "Marta Kellen",
@@ -56,7 +51,7 @@ defmodule TalesForge.Game.QaD100Qa3Test do
     }
 
     {session, 1}
-    |> State.new({text, pa}, flags: @flags, role: :playtest, cast: cast)
+    |> State.new({text, pa}, role: :playtest, cast: cast)
     |> Rolls.apply()
   end
 

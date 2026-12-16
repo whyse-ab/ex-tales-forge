@@ -214,7 +214,7 @@ defmodule TalesForge.Characters.StoreSyncTest do
       assert npc_score(session.id, "innkeep") == 0.0
     end
 
-    test "the characters step keeps the NPC updates before it and adds the reaction",
+    test "the characters step keeps the NPC updates before it and writes no reaction",
          %{session: session} do
       reaction = %{"emotion" => "wary", "intensity" => 0.4}
       cast = Store.cast(session.id)
@@ -233,7 +233,7 @@ defmodule TalesForge.Characters.StoreSyncTest do
                |> Repo.transaction()
 
       innkeep = Store.get_by_slug(session.id, "innkeep")
-      assert {innkeep.mood, innkeep.runtime["reaction"]} == {"tired", reaction}
+      assert {innkeep.mood, innkeep.runtime["reaction"]} == {"tired", nil}
       assert Store.cast(session.id)["innkeep"].mood == "tired"
     end
 

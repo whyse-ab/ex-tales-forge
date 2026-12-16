@@ -31,11 +31,8 @@ defmodule TalesForge.Game.OutcomeRecord do
   from the world before and after the board step. It writes one record for
   each turn.
 
-  The record always goes to the turn as a `turn.outcome` session event. With
-  `TURN_OUTCOME_IN_PROMPT=on` (`TalesForge.Ops.Config.turn_outcome_in_prompt?/0`),
-  it also goes to the per-turn GM prompt (`prompt_section/1`), and the GM
-  narrates a rejected sale as rejected. With the flag off, the GM prompt is
-  byte-identical to before. A rejected action costs no game time (design §11,
+  The record goes to the turn as a `turn.outcome` session event. It is not
+  in the GM prompt. A rejected action costs no game time (design §11,
   decision 1).
   """
 
@@ -43,10 +40,6 @@ defmodule TalesForge.Game.OutcomeRecord do
   alias TalesForge.Game.OutcomeRecord.Input
   alias TalesForge.Items.Words
   alias TalesForge.World.Coins
-
-  # The fixed rejection phrasing of the GM prompt (design §4, #180 "premise
-  # phrasing"). Every prompt with a record carries this exact sentence.
-  @rejection_template "Narrate each accepted action and each rejected action. Give the reason for a rejection in one in-world sentence."
 
   # Reason codes for a rejected action, from the reason text of stage 3. The
   # first pattern that matches gives the code.
@@ -114,10 +107,6 @@ defmodule TalesForge.Game.OutcomeRecord do
     }
   end
 
-  @doc "The fixed sentence that tells the GM how to narrate a rejection."
-  @spec rejection_template() :: String.t()
-  def rejection_template, do: @rejection_template
-
   @doc """
   The code for the reason text of a rejected action.
 
@@ -134,7 +123,7 @@ defmodule TalesForge.Game.OutcomeRecord do
   end
 
   @doc """
-  The lines of the record for the GM prompt (`TalesForge.AI.Prompt.Sections.OutcomeRecord`):
+  The lines of the record for the playtest report (`TalesForge.Game.outcome_lines/1`):
   one line per action, then the coins, items, clock and location lines.
   """
   @spec prompt_lines(t()) :: [String.t()]

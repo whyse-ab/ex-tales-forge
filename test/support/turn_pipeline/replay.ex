@@ -5,7 +5,7 @@ defmodule TalesForge.TurnPipeline.Replay do
 
   `run/1` builds a session from the fixture context, plays each turn through
   `TalesForge.Game.Turn` with the mock GM, and compares the outcome
-  record, the books and the GM prompt with `expect`. Call it from a test
+  record and the books with `expect`. Call it from a test
   process that owns a database sandbox.
 
   Limits of this version:
@@ -17,8 +17,6 @@ defmodule TalesForge.TurnPipeline.Replay do
     * The post-check runs only when `TalesForge.Game.Checks.ProseCheck` exists
       (turn pipeline PR 3). Before that, `post_check` and `mismatch_kinds`
       are not checked.
-    * `TURN_OUTCOME_IN_PROMPT` is always on, because the harness reads the
-      outcome record. The other flags follow `pending_on` (spec item 9).
     * `coins_after` compares the coin total in copper, not the split into
       copper, silver and gold.
     * `stage_order` compares the fixture order with `Steps.purposes/0`.
@@ -30,7 +28,6 @@ defmodule TalesForge.TurnPipeline.Replay do
   import TalesForge.PlaytestHelpers, only: [stub_llm: 1]
 
   alias TalesForge.Characters.Store
-  alias TalesForge.Game.OutcomeRecord
   alias TalesForge.Game.Schemas.GameSession
   alias TalesForge.Game.Schemas.SessionEvent
   alias TalesForge.Game.Sessions
@@ -42,14 +39,9 @@ defmodule TalesForge.TurnPipeline.Replay do
 
   @worlds %{"1e9114ed" => "tin_valley", "8eab5ea0" => "crossroads_ledger"}
 
-  @flags %{"outcome_record" => "TURN_OUTCOME_IN_PROMPT"}
-
-  # TURN_OUTCOME_IN_PROMPT is always on: the record is what the harness reads.
-  @base_env %{"TURN_OUTCOME_IN_PROMPT" => "on"}
-
   @default_prose "The table waits."
 
-  @supported ~w(intent premise outcome post_check mismatch_kinds fixture_fails gm_prompt
+  @supported ~w(intent premise outcome post_check mismatch_kinds fixture_fails
                 coins_after npc stage_order inventory_lacks)
 
   @prose_check TalesForge.Game.Checks.ProseCheck
@@ -57,34 +49,16 @@ defmodule TalesForge.TurnPipeline.Replay do
   @doc "Plays the fixture. Returns `:ok` or `{:error, failures}`."
   @spec run(map()) :: :ok | {:error, [String.t()]}
   def run(item) do
-    env = env_for(item)
-    saved = Map.new(env, fn {key, _} -> {key, System.get_env(key)} end)
-    Enum.each(env, fn {key, value} -> System.put_env(key, value) end)
+    session = session(item["context"])
 
-    try do
-      session = session(item["context"])
-
-      failures =
-        item["turns"]
-        |> Enum.with_index(1)
-        |> Enum.flat_map(fn {turn, n} ->
-          turn |> play(session.id, item["context"]) |> Enum.map(&"turn #{n}: #{&1}")
-        end)
-
-      if failures == [], do: :ok, else: {:error, failures}
-    after
-      Enum.each(saved, fn
-        {key, nil} -> System.delete_env(key)
-        {key, value} -> System.put_env(key, value)
+    failures =
+      item["turns"]
+      |> Enum.with_index(1)
+      |> Enum.flat_map(fn {turn, n} ->
+        turn |> play(session.id, item["context"]) |> Enum.map(&"turn #{n}: #{&1}")
       end)
-    end
-  end
 
-  defp env_for(item) do
-    item["pending_on"]
-    |> Enum.flat_map(fn key -> List.wrap(@flags[key]) end)
-    |> Map.new(&{&1, "on"})
-    |> Map.merge(@base_env)
+    if failures == [], do: :ok, else: {:error, failures}
   end
 
   # --- the session -------------------------------------------------------------
@@ -156,7 +130,7 @@ defmodule TalesForge.TurnPipeline.Replay do
         events_before = events(session_id)
         action = player_action(turn["text"], expect, context)
         {:ok, _payload} = TalesForge.Game.Turn.run(session_id, {turn["text"], action})
-        assert_received {:replay_gm_prompt, prompt}
+        assert_received {:replay_gm_prompt, _prompt}
         after_turn = Sessions.get_session!(session_id).world_state
         new_events = events(session_id) -- events_before
 
@@ -164,7 +138,6 @@ defmodule TalesForge.TurnPipeline.Replay do
           before: before,
           after: after_turn,
           events: new_events,
-          prompt: prompt,
           context: context,
           session_id: session_id,
           text: turn["text"],
@@ -249,14 +222,13 @@ defmodule TalesForge.TurnPipeline.Replay do
     if record do
       outcome_checks(expect["outcome"] || %{}, record, turn) ++
         premise_checks(expect["premise"], turn) ++
-        prompt_checks(expect["gm_prompt"], turn) ++
         coins_after_checks(expect["coins_after"], turn) ++
         npc_checks(expect["npc"], record, turn) ++
         stage_order_checks(expect["stage_order"]) ++
         inventory_lacks_checks(expect["inventory_lacks"], turn) ++
         post_checks(expect, record, turn)
     else
-      ["no turn.outcome event (is TURN_OUTCOME_IN_PROMPT on?)"]
+      ["no turn.outcome event"]
     end
   end
 
@@ -342,20 +314,6 @@ defmodule TalesForge.TurnPipeline.Replay do
       |> String.replace(~r/\W+/, "_")
 
     "#{Map.get(@claim_kinds, kind, kind)}:#{slug}"
-  end
-
-  defp prompt_checks(nil, _turn), do: []
-
-  defp prompt_checks(gm_prompt, turn) do
-    Enum.flat_map(gm_prompt, fn
-      {"rejection_phrasing", "fixed_template"} ->
-        if String.contains?(turn.prompt, OutcomeRecord.rejection_template()),
-          do: [],
-          else: ["gm_prompt: the fixed rejection template is missing"]
-
-      {key, _value} ->
-        ["gm_prompt: unsupported key #{key}"]
-    end)
   end
 
   # --- the NPC checks -----------------------------------------------------------

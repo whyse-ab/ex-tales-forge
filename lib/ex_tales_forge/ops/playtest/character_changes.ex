@@ -233,7 +233,9 @@ defmodule TalesForge.Ops.Playtest.CharacterChanges do
       the seed defaults of `TalesForge.Characters` (relationship 0.0, no memories).
     * **NPC end**: the NPC's row as `TalesForge.Characters.list/2` reads it (mood,
       location, relationship score, current concern, the newest 20
-      memories) and its latest Jev reaction, `characters.runtime["reaction"]`.
+      memories) and the latest Jev reaction that an old run kept on the row
+      (`runtime->'reaction'`). The game writes no reaction now (#936), so a
+      new run shows the stance as not tracked.
     * **Memories**: the row's memory list joined with `character_memories`
       (every NPC memory gets a row when it is recorded),
       placed on a turn by world tick (the `gm_reasoning` session event of each

@@ -19,11 +19,6 @@ defmodule TalesForge.Game.Qa0857Test do
 
   @fixture "test/fixtures/qa/gentry_0857.json" |> File.read!() |> Jason.decode!()
 
-  @flags %{
-    turn_outcome_in_prompt: true,
-    skill_detail_level: false
-  }
-
   defp fixture_turn(session, n) do
     Enum.find(@fixture["sessions"][session]["turns"], &(&1["turn"] == n))
   end
@@ -39,7 +34,7 @@ defmodule TalesForge.Game.Qa0857Test do
     }
 
     {session, 1}
-    |> State.new({text, action}, Keyword.merge(opts, flags: @flags, role: :playtest))
+    |> State.new({text, action}, Keyword.put(opts, :role, :playtest))
     |> Rolls.apply()
   end
 
