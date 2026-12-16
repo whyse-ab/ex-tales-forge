@@ -1,5 +1,6 @@
 defmodule TalesForge.Game.Chronicle.TalkTest do
-  # Spike #915: Jev reads player and NPC lines, the LLM narrates facts.
+  # Spike #915: Jev reads player lines, the LLM narrates facts. A seller's
+  # offer comes from the engine (#989), not from an NPC line.
   # The adapter is TalesForge.Game.Chronicle.TalkStub: no model call.
   use TalesForge.DataCase, async: false
 
@@ -26,9 +27,6 @@ defmodule TalesForge.Game.Chronicle.TalkTest do
   ]
 
   @buy_text "I'll take a bowl of stew from Brenna"
-  @offer_line "A bowl of stew, love? Five copper, hot from the pot."
-  @wrong_line "Fresh rope for you, two copper!"
-  @fixed_line "Ah, forgive me, I have no rope. Only stew today."
 
   setup do
     {:ok, session} = Sessions.create_session(%{name: "Talk spike"})
@@ -37,9 +35,7 @@ defmodule TalesForge.Game.Chronicle.TalkTest do
     Application.put_env(:ex_tales_forge, :chronicle_talk_pid, self())
 
     Application.put_env(:ex_tales_forge, :chronicle_talk_reads, %{
-      @buy_text => "/buy stew from brenna",
-      @offer_line => "/offer stew",
-      @wrong_line => "/offer rope"
+      @buy_text => "/buy stew from brenna"
     })
 
     on_exit(fn ->
@@ -53,9 +49,6 @@ defmodule TalesForge.Game.Chronicle.TalkTest do
   end
 
   defp rows(id), do: Instance.chronicle(id, :chronicle)
-
-  defp state(id),
-    do: {Chronicle.inventory(rows(id), "brenna"), purses(id), Chronicle.tick(rows(id))}
 
   defp purses(id), do: {Chronicle.purse(rows(id), "gavin"), Chronicle.purse(rows(id), "brenna")}
   defp lines(lines), do: Application.put_env(:ex_tales_forge, :chronicle_talk_lines, lines)
@@ -119,65 +112,6 @@ defmodule TalesForge.Game.Chronicle.TalkTest do
     assert rows(id) == before
   end
 
-  test "Brenna's prompt holds her real stock and prices", %{id: id} do
-    lines([@offer_line])
-    Talk.Npc.offer({id, Chronicle.load(id)}, "brenna", "gavin")
-
-    assert_received {:llm_speak, system, user}
-    assert system =~ "- stew: 5 copper"
-    refute system =~ "rope"
-    assert user =~ "Gavin"
-    assert_received {:talk_opts, [session_id: ^id]}
-  end
-
-  test "Jev reads Brenna's line into a typed offer and the engine accepts it", %{id: id} do
-    lines([@offer_line])
-    said = Talk.Npc.offer({id, Chronicle.load(id)}, "brenna", "gavin")
-
-    assert_received {:jev_read, @offer_line, commands}
-    assert TalesForge.ChronicleMenu.line?(commands, "/offer stew")
-    assert said.line == @offer_line
-    assert said.command == "/offer stew"
-    assert {:ok, "Brenna offers the stew for 5 copper."} = said.outcome
-
-    assert [%{"fact" => "offer", "seller" => "brenna", "item" => "stew", "copper" => 5}] =
-             Enum.map(said.facts, & &1.payload)
-
-    assert Chronicle.inventory(rows(id), "brenna") == [%{id: "stew", name: "stew", quantity: 1}]
-    assert purses(id) == {10, 20}
-  end
-
-  test "an offer of stock Brenna does not have is refused; she corrects herself and nothing moves",
-       %{id: id} do
-    before = state(id)
-    lines([@wrong_line, @fixed_line])
-    said = Talk.Npc.offer({id, Chronicle.load(id)}, "brenna", "gavin")
-
-    assert_received {:llm_speak, _system, _first}
-    assert_received {:llm_speak, _system, second}
-    assert second =~ "Brenna has no rope"
-    assert said.line == @fixed_line
-    assert said.outcome == :speech
-    assert state(id) == before
-
-    assert [%{"actor" => "brenna", "reason" => "Brenna has no rope"}] =
-             for(%{kind: "chronicle.refusal"} = row <- said.facts, do: row.payload)
-
-    assert refusals(id) == []
-  end
-
-  test "when every line offers stock she does not have, she says nothing and nothing moves",
-       %{id: id} do
-    before = state(id)
-    lines([@wrong_line])
-    said = Talk.Npc.offer({id, Chronicle.load(id)}, "brenna", "gavin")
-
-    assert %{line: nil, outcome: {:refused, _}} = said
-    assert state(id) == before
-    assert length(for(%{kind: "chronicle.refusal"} <- said.facts, do: 1)) == 2
-    assert refusals(id) == []
-  end
-
   test "the narration is never parsed: other narration text changes no fact", %{id: other} do
     {:ok, session} = Sessions.create_session(%{name: "Talk spike 2"})
     TalesForge.DataCase.clear_chronicle!(session.id)
@@ -200,5 +134,4 @@ defmodule TalesForge.Game.Chronicle.TalkTest do
   end
 
   defp payloads(rows), do: Enum.map(rows, &{&1.kind, &1.tick, &1.payload})
-  defp refusals(id), do: for(%{kind: "chronicle.refusal"} = row <- rows(id), do: row.payload)
 end

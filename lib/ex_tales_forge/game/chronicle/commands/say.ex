@@ -10,9 +10,15 @@ defmodule TalesForge.Game.Chronicle.Commands.Say do
   words ("Welcome to the inn"). With no person named, the listener is the
   one other person here. With more people here, or nobody, the engine
   refuses. A person who is not here is refused too.
+
+  A price question to a listener who sells goods opens the listener's offer
+  in the same command (#989, decision 0053, `Commands.PriceQuestion`): the
+  engine books an `offer` fact after the `said` fact, at the stock price.
+  Nothing moves.
   """
 
   alias TalesForge.Game.Chronicle.Commands.Grammar
+  alias TalesForge.Game.Chronicle.Commands.PriceQuestion
   alias TalesForge.Game.Chronicle.Facts
 
   @behaviour Grammar
@@ -81,6 +87,24 @@ defmodule TalesForge.Game.Chronicle.Commands.Say do
 
   defp said(rows, actor, {words, listener}) do
     fact = %{"fact" => "said", "speaker" => actor, "listener" => listener, "words" => words}
-    {:said, [fact], "You say to #{Facts.name(rows, listener)}: \"#{words}\""}
+    reply = "You say to #{Facts.name(rows, listener)}: \"#{words}\""
+
+    case offer(rows, {listener, actor}, words) do
+      nil -> {:said, [fact], reply}
+      offer -> {:said, [fact, offer], reply <> " " <> offered(rows, offer)}
+    end
   end
+
+  # The listener's offer when the words ask the price of one of its wares.
+  defp offer(rows, {listener, actor}, words) do
+    case PriceQuestion.reply(rows, listener, words) do
+      {:offer, item} -> PriceQuestion.offer(rows, {listener, actor}, item)
+      _no_offer -> nil
+    end
+  end
+
+  defp offered(rows, offer),
+    do:
+      "#{Facts.name(rows, offer["seller"])} offers the #{Facts.name(rows, offer["item"])} " <>
+        "for #{offer["copper"]} copper."
 end

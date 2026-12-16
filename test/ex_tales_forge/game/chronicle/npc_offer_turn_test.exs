@@ -1,97 +1,206 @@
 defmodule TalesForge.Game.Chronicle.NpcOfferTurnTest do
-  # Issue #921 (#924 review): through the turn, an NPC's offer line is read by
-  # Jev into an open offer, and the player's "Yes." accepts it. The goods and
-  # the coin move through the chronicle. Jev and the LLM are stubbed
-  # (TalesForge.Game.Chronicle.TalkStub).
+  # Issue #989 (decision 0053): a price question in a `/say` to a seller opens
+  # the seller's offer from the stock price, through the turn. No LLM decides
+  # the offer: the GM is a stubbed LLM, and Jev is the stub
+  # (TalesForge.Game.Chronicle.TalkStub). "ok" accepts the offer on the
+  # chronicle, and "nah" declines it.
   use TalesForge.DataCase, async: false
 
-  alias TalesForge.Game.Actions.PlayerAction
-  alias TalesForge.Game.Actions.SingleAction
+  import TalesForge.PlaytestHelpers, only: [stub_llm: 1]
+
   alias TalesForge.Game.Chronicle
   alias TalesForge.Game.Chronicle.Facts
+  alias TalesForge.Game.Chronicle.Session
+  alias TalesForge.Game.Instance
   alias TalesForge.Game.Sessions
-  alias TalesForge.Game.Turn
-
-  @line "A bowl of stew, five copper."
 
   setup do
+    on_exit(fn ->
+      System.put_env("LLM_PROVIDER", "mock")
+      System.delete_env("XAI_API_KEY")
+    end)
+
     {:ok, session} =
-      Sessions.create_session(%{name: "NPC offer turn", adventure_id: "tin_valley"})
+      Sessions.create_session(%{name: "Price question", adventure_id: "tin_valley"})
 
     id = session.id
-    me = Chronicle.Cast.player(id)
-    brenna = Chronicle.Cast.seller(id, "innkeep")
+    _ = Chronicle.run(id, :start)
 
     Application.put_env(:ex_tales_forge, :chronicle_talk_pid, self())
 
     on_exit(fn ->
-      for key <- [:chronicle_talk_pid, :chronicle_talk_reads, :chronicle_talk_lines],
+      for key <- [:chronicle_talk_pid, :chronicle_talk_reads, :chronicle_talk_lines, :gm_line],
           do: Application.delete_env(:ex_tales_forge, key)
+
+      if pid = Instance.whereis(id), do: GenServer.stop(pid)
     end)
 
-    %{id: id, me: me, brenna: brenna}
-  end
+    test_pid = self()
 
-  defp speak(id, text, target) do
-    action = %PlayerAction{
-      overall_intent: text,
-      action: %SingleAction{action_type: :speak, target: target}
+    stub_llm(fn
+      :gm, user, _system ->
+        send(test_pid, {:gm_prompt, user})
+
+        %{
+          "narrative" =>
+            Application.get_env(:ex_tales_forge, :gm_line, "Brenna Holt wipes the counter.")
+        }
+
+      _kind, _user, _system ->
+        :default
+    end)
+
+    %{
+      id: id,
+      me: Chronicle.Cast.player(id),
+      brenna: Session.id(id, "innkeep"),
+      rusk: Session.id(id, "rusk")
     }
-
-    Turn.run(id, {text, PlayerAction.encode(action)})
   end
 
-  defp held(id, who),
-    do: Enum.sort(for(s <- Chronicle.inventory(Chronicle.load(id), who), do: {s.id, s.quantity}))
+  defp say(id, text) do
+    assert {:ok, %{status: :processing}} = Sessions.submit_message(id, text)
+    assert_received {:gm_prompt, prompt}
+    prompt
+  end
 
-  test "an NPC offer in a speak turn opens the offer, and \"Yes.\" buys it on the chronicle",
+  defp rows(id), do: Chronicle.load(id)
+  defp offers(id), do: for(%{payload: %{"fact" => "offer"} = f} <- rows(id), do: f)
+  defp goods(id, who), do: {Chronicle.inventory(rows(id), who), Chronicle.purse(rows(id), who)}
+
+  # The `trade` line of the NPC `slug` in the GM prompt, or nil.
+  defp trade_line(prompt, slug) do
+    [_, npcs] = String.split(prompt, "## Present NPCs (merged definition + runtime)", parts: 2)
+    [json | _] = String.split(npcs, "\n## ", parts: 2)
+    json |> Jason.decode!() |> Enum.find(&(&1["id"] == slug)) |> Map.get("trade")
+  end
+
+  defp narrative(id) do
+    Sessions.get_session!(id) |> Repo.preload(:turns) |> Map.get(:turns) |> List.last()
+  end
+
+  defp here(id, people),
+    do:
+      Chronicle.run(
+        id,
+        {:seed, for(p <- people, do: %{"fact" => "at", "thing" => p, "place" => "valley_inn"})}
+      )
+
+  test "\"what does ale cost?\" to Brenna opens an offer of ale at her stock price; nothing moves",
        %{id: id, me: me, brenna: brenna} do
-    assert is_binary(brenna)
-    Application.put_env(:ex_tales_forge, :chronicle_talk_lines, [@line])
-    Application.put_env(:ex_tales_forge, :chronicle_talk_reads, %{@line => "/offer Bowl of Stew"})
-    stew_before = Facts.quantity(Chronicle.load(id), "stew_bowl", brenna)
-    purse_before = Chronicle.purse(Chronicle.load(id), me)
+    before = {goods(id, me), goods(id, brenna)}
+    price = Facts.price(rows(id), brenna, "ale_mug")
+    assert price == 2
 
-    assert {:ok, payload} = speak(id, "What do you have to eat?", "innkeep")
-    assert_received {:llm_speak, _system, _user}
-    assert_received {:jev_read, @line, _commands}
+    prompt = say(id, "/say what does ale cost? to brenna")
 
-    assert %{seller: ^brenna, item: "stew_bowl"} = Chronicle.open_offer(Chronicle.load(id), me)
-    assert inspect(payload) =~ @line
-    assert held(id, me) |> List.keyfind("stew_bowl", 0) == nil
-    assert Chronicle.purse(Chronicle.load(id), me) == purse_before
+    assert %{seller: ^brenna, to: ^me, item: "ale_mug", quantity: 1, copper: ^price} =
+             Chronicle.open_offer(rows(id), me)
 
-    Application.put_env(:ex_tales_forge, :chronicle_talk_reads, %{"Yes." => "/accept"})
-    assert {:ok, %{status: :chronicle, said: said}} = Sessions.submit_message(id, "Yes.")
-    assert said.command == "/accept"
-    # A short yes to an open offer is read in Elixir, with no Jev call (#977).
-    refute_received {:jev_read, "Yes.", _menu}
-
-    # Brenna serves the stew, so the player eats it on the spot: it leaves
-    # her stock and goes to "gone", and the player pays for it.
-    assert Facts.quantity(Chronicle.load(id), "stew_bowl", brenna) == stew_before - 1
-    assert Facts.quantity(Chronicle.load(id), "stew_bowl", "gone") == 1
-    assert held(id, me) |> List.keyfind("stew_bowl", 0) == nil
-    assert Chronicle.purse(Chronicle.load(id), me) == purse_before - 5
-    assert Chronicle.open_offer(Chronicle.load(id), me) == nil
+    assert {goods(id, me), goods(id, brenna)} == before
+    assert trade_line(prompt, "innkeep") =~ "Ale for 2 copper"
+    # No model reads the offer: the engine opens it from the stock facts.
+    refute_received {:jev_read, "what does ale cost?" <> _, _menu}
   end
 
-  test "a refused NPC offer line appends nothing to the narration and moves nothing",
-       %{id: id, me: me} do
-    Application.put_env(:ex_tales_forge, :chronicle_talk_lines, ["Fresh bread, two copper."])
+  test "the same question twice in a row gives the same price", %{id: id, me: me} do
+    say(id, "/say what does ale cost? to brenna")
+    say(id, "/say what does ale cost? to brenna")
 
-    Application.put_env(:ex_tales_forge, :chronicle_talk_reads, %{
-      "Fresh bread, two copper." => "/offer bread"
-    })
+    assert [%{"copper" => 2}, %{"copper" => 2}] = offers(id)
+    assert %{item: "ale_mug", copper: 2} = Chronicle.open_offer(rows(id), me)
+  end
 
-    before = held(id, me)
-    purse_before = Chronicle.purse(Chronicle.load(id), me)
+  test "then \"ok\" buys the ale: coins and goods move on the chronicle, and the offer closes",
+       %{id: id, me: me, brenna: brenna} do
+    say(id, "/say what does ale cost? to brenna")
+    purse = Chronicle.purse(rows(id), me)
+    ale = Facts.quantity(rows(id), "ale_mug", brenna)
 
-    assert {:ok, payload} = speak(id, "What do you have to eat?", "innkeep")
+    assert {:ok, %{status: :chronicle, said: said}} = Sessions.submit_message(id, "ok")
+    assert said.command == "/accept"
+    assert {:ok, _bought} = said.outcome
 
-    refute inspect(payload) =~ "Fresh bread"
-    assert Chronicle.open_offer(Chronicle.load(id), me) == nil
-    assert held(id, me) == before
-    assert Chronicle.purse(Chronicle.load(id), me) == purse_before
+    assert Chronicle.purse(rows(id), me) == purse - 2
+    assert Facts.quantity(rows(id), "ale_mug", brenna) == ale - 1
+    assert Chronicle.open_offer(rows(id), me) == nil
+  end
+
+  test "\"nah\" declines the offer, and nothing moves", %{id: id, me: me} do
+    say(id, "/say what does ale cost? to brenna")
+    before = goods(id, me)
+
+    assert {:ok, %{status: :chronicle, said: %{command: "/decline"}}} =
+             Sessions.submit_message(id, "nah")
+
+    assert Chronicle.open_offer(rows(id), me) == nil
+    assert goods(id, me) == before
+  end
+
+  test "\"any bread?\" when Brenna has no bread lists her wares, opens no offer and moves nothing",
+       %{id: id, me: me, brenna: brenna} do
+    Chronicle.run(
+      id,
+      {:seed, [%{"fact" => "at", "thing" => "bread_cheese", "place" => brenna, "quantity" => 0}]}
+    )
+
+    before = {goods(id, me), goods(id, brenna)}
+
+    prompt = say(id, "/say any bread? to brenna")
+
+    assert offers(id) == []
+    assert Chronicle.open_offer(rows(id), me) == nil
+    assert {goods(id, me), goods(id, brenna)} == before
+    line = trade_line(prompt, "innkeep")
+    assert line =~ "Ale for 2 copper"
+    assert line =~ "Bowl of Stew for 5 copper"
+    refute line =~ "Bread"
+  end
+
+  test "\"Hello\" to Brenna opens no offer", %{id: id, me: me} do
+    prompt = say(id, "/say Hello to brenna")
+
+    assert offers(id) == []
+    assert Chronicle.open_offer(rows(id), me) == nil
+    assert trade_line(prompt, "innkeep") == nil
+  end
+
+  test "a question to Rusk, who sells nothing, opens no offer", %{id: id, me: me, rusk: rusk} do
+    assert is_binary(rusk)
+    assert Facts.wares(rows(id), rusk) == []
+    here(id, [rusk])
+
+    say(id, "/say what does ale cost? to rusk")
+
+    assert offers(id) == []
+    assert Chronicle.open_offer(rows(id), me) == nil
+  end
+
+  test "with three people here, the offer goes from the person addressed to the player",
+       %{id: id, me: me, brenna: brenna, rusk: rusk} do
+    here(id, [rusk, Session.id(id, "guild_steward")])
+
+    say(id, "/say what does ale cost? to rusk")
+    assert offers(id) == []
+
+    prompt = say(id, "/say what does ale cost? to brenna")
+    assert [%{"seller" => ^brenna, "to" => ^me, "copper" => 2}] = offers(id)
+    assert trade_line(prompt, "innkeep") =~ "Ale for 2 copper"
+
+    assert {:ok, %{said: %{command: "/accept"}}} = Sessions.submit_message(id, "yes")
+    assert Chronicle.open_offer(rows(id), me) == nil
+  end
+
+  test "a narration that quotes another price or takes the coin is replaced with the offer",
+       %{id: id} do
+    Application.put_env(
+      :ex_tales_forge,
+      :gm_line,
+      ~s(Brenna Holt grins. "Ale is four copper tonight." You pay her and she hands you a mug of ale.)
+    )
+
+    say(id, "/say what does ale cost? to brenna")
+
+    assert narrative(id).narrative == ~s(Brenna Holt says, "Ale, 2 copper.")
   end
 end

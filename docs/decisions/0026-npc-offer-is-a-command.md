@@ -3,6 +3,7 @@
 - **Date:** 2026-12-14, Bobby, spike issue 915
 - **Status:** proposed (Fredrik accepts it when he merges the PR of issue 915)
 - **Builds on:** [0025, Facts first, prose after](0025-facts-first-prose-after.md)
+- **Changed by:** [0053, Asking a trader's price opens a real offer](0053-price-question-opens-an-offer.md): the engine opens a seller's offer from a price question, and an NPC line read as `/offer` no longer opens it.
 
 ## Decision
 

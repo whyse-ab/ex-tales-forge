@@ -6,12 +6,13 @@ defmodule TalesForge.Game.Gm do
   writes `narration`: `{:error, reason}` and also halts the turn with
   `{:failed, reason}`.
 
-  On a clarify turn or a turn that booked no trade (#833), the GM text is held back, and the narration guard checks
+  On a clarify turn, a turn that booked no trade (#833) or a price question
+  to a seller (#989), the GM text is held back, and the narration guard checks
   it before the player sees it (`TalesForge.Game.Checks.NarrationGuard.Step`).
 
-  The steps after it in the turn: the checked offer of a person who sells
-  goods (`TalesForge.Game.Chronicle.NpcOffer`, decision 0026, #920) and the
-  lead offers of the present NPCs (`TalesForge.Game.Chronicle.NpcLead`).
+  The step after it in the turn: the lead offers of the present NPCs
+  (`TalesForge.Game.Chronicle.NpcLead`). A seller's offer is not a turn
+  step: the `/say` of a price question opens it on the chronicle (decision 0053).
   """
 
   alias TalesForge.AI.Calls.Steps
@@ -42,7 +43,7 @@ defmodule TalesForge.Game.Turn do
   `%TalesForge.Game.Turn.State{}` struct (decision 0033), timed per step,
   then broadcast. The *decide* steps (premise check, rolls, place,
   notice) decide what happens. The *describe* steps (prompt, GM
-  narration, NPC offer, NPC lead, persist) tell it and store it. The board step is
+  narration, NPC lead, persist) tell it and store it. The board step is
   `TalesForge.Game.Resolution`; the Multi and the signals are
   `TalesForge.Game.Records.Persist`. Neither calls back into this module.
 
@@ -69,7 +70,6 @@ defmodule TalesForge.Game.Turn do
   alias TalesForge.AI.LLM
   alias TalesForge.Game.Chronicle
   alias TalesForge.Game.Chronicle.NpcLead
-  alias TalesForge.Game.Chronicle.NpcOffer
   alias TalesForge.Game.Gm
   alias TalesForge.Game.Intention
   alias TalesForge.Game.Notice
@@ -97,7 +97,6 @@ defmodule TalesForge.Game.Turn do
     &Rolls.refused/1,
     &Prompt.build/1,
     &Gm.narrate/1,
-    &NpcOffer.follow/1,
     &NpcLead.follow/1,
     &Outcome.persist/1
   ]

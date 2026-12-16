@@ -3,8 +3,10 @@ defmodule TalesForge.Characters.Roster.Hooks do
   The hooks of an NPC in the GM prompt (#899). The chronicle view
   (`TalesForge.Game.Chronicle.Hooks.View`) gives, by slug, the hook texts the
   NPC can tell the player character now and its allowed moves, and what the
-  player said to the NPC this turn (`heard`, `/say`, #964). Without a
-  view (the notice profiles), the prompt shows the text of each pack hook.
+  player said to the NPC this turn (`heard`, `/say`, #964). A price
+  question to a seller adds `trade` (#989, decision 0053): the offer that the
+  engine opened, or the seller's wares and prices. Without a view (the notice
+  profiles), the prompt shows the text of each pack hook.
   """
 
   @doc "The NPC `context` with its hooks and allowed moves from the chronicle `hooks` view."
@@ -26,10 +28,39 @@ defmodule TalesForge.Characters.Roster.Hooks do
       )
 
   # The player said the words to this NPC this turn (`/say`, #964).
-  defp put_asked(%{"id" => id} = context, %{words: words, npc: id}),
-    do: Map.put(context, "heard", "The character said to you: \"#{words}\"")
+  defp put_asked(%{"id" => id} = context, %{words: words, npc: id} = said) do
+    context
+    |> Map.put("heard", "The character said to you: \"#{words}\"")
+    |> put_trade(Map.get(said, :trade))
+  end
 
   defp put_asked(context, _ask), do: context
+
+  # The facts of a price question: the GM tells them, and only them.
+  defp put_trade(context, %{offer: %{item: item, copper: copper}}),
+    do:
+      Map.put(
+        context,
+        "trade",
+        "You offered the character #{item} for #{money(copper)}. The offer is open. " <>
+          "Say this price and no other. The character pays and gets the goods only when " <>
+          "the character accepts."
+      )
+
+  defp put_trade(context, %{offer: nil, wares: wares}),
+    do:
+      Map.put(
+        context,
+        "trade",
+        "You sell these goods at these prices: #{list(wares)}. Tell them in character, " <>
+          "with these prices only. No offer is open yet: the character names an item first."
+      )
+
+  defp put_trade(context, _no_trade), do: context
+
+  defp list(wares), do: Enum.map_join(wares, ", ", &"#{&1.item} for #{money(&1.copper)}")
+
+  defp money(copper), do: TalesForge.World.money(copper)
 
   # With a view, the view decides: it sets the key or deletes it, so no pack
   # hook text stays once every hook was offered.

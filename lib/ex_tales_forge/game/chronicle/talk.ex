@@ -20,17 +20,15 @@ defmodule TalesForge.Game.Chronicle.Talk do
   resolved facts and what the character perceives, and the lines of an NPC.
   No code reads items, coins or outcomes from the prose.
 
-  An NPC prompt holds the NPC's allowed moves: the real stock and prices. Jev
-  reads the NPC's line into a typed offer (`/offer <item>`) and the engine
-  checks it. When the engine refuses, the NPC speaks again and corrects
-  itself in character. Nothing moves.
+  A seller's offer comes from the engine, not from an NPC line (decision
+  0053): a price question in a `/say` to a seller opens the offer at the
+  stock price (`TalesForge.Game.Chronicle.Commands.PriceQuestion`).
 
   The adapter (`TalesForge.Game.Chronicle.Talk.Adapter`) comes from
   `config :ex_tales_forge, :chronicle_talk, ...` (default
   `TalesForge.Game.Chronicle.Talk.Models`). The live game calls it: free text
   and slash commands from `TalesForge.Game.Sessions.submit_message/3` and the
-  play page, and NPC offers from the turn when the player speaks to a seller
-  (decision 0026).
+  play page.
   """
 
   alias TalesForge.Game.Chronicle
