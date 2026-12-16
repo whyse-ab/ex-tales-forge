@@ -46,18 +46,15 @@ defmodule TalesForge.Characters.Memory.RelationshipsTest do
   end
 
   # Issue 856: the fact is the only store. Changing it alone changes the
-  # profile score.
-  test "the fact alone sets the profile score", %{session: session} do
-    profile = fn ->
-      [npc] = Characters.notice_profiles(session.id, ["innkeep"])
-      Map.put(npc, "personality_traits", %{"agreeableness" => 2})
-    end
+  # score in the GM prompt.
+  test "the fact alone sets the score in the GM prompt", %{session: session} do
+    gm = fn -> Characters.gm_sections(session.id, ["innkeep"], []) end
 
     {:ok, 0.5} = Relationships.put(session.id, "innkeep", 0.5)
-    assert profile.()["relationship"] == 0.5
+    assert gm.() =~ ~s("relationship": 0.5)
 
     {:ok, -0.5} = Relationships.put(session.id, "innkeep", -0.5)
-    assert profile.()["relationship"] == -0.5
+    assert gm.() =~ ~s("relationship": -0.5)
   end
 
   test "peer_id names a character of the same session by slug", %{session: session} do

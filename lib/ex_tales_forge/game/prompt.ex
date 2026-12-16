@@ -32,23 +32,20 @@ defmodule TalesForge.Game.Prompt do
         |> Map.put(:npc_hooks, npc_hooks(turn))
 
       messages =
-        Assemble.gm_messages(context, gm_turn(turn), flags: turn.flags, role: turn.role)
+        Assemble.gm_messages(context, gm_turn(turn), role: turn.role)
 
       %{turn | prompt: %{context: context, messages: messages}}
     end)
   end
 
   # What this turn adds to the GM context: the move, the premise findings,
-  # the outcome record, the rest growth, what the character noticed and the
-  # combat exchange.
+  # the rest growth and the combat exchange.
   defp turn_context(%State{outcome: outcome, session: session} = turn) do
     %{
       moved_from: NarratedArrival.from(session.world_state, outcome.board.world),
       arrived: (session.world_state || %{})["arrived_npcs"],
       premise_findings: turn.premise.findings,
-      outcome_record: Map.get(outcome.board, :outcome),
       rest_growth: rest_growth(outcome),
-      noticed: turn.notice,
       combat: Map.get(outcome, :combat),
       surroundings: World.surroundings(outcome.board.world)
     }

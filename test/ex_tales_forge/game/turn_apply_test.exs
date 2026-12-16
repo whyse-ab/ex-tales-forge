@@ -17,7 +17,6 @@ defmodule TalesForge.Game.TurnApplyTest do
   alias TalesForge.Game.Effects
   alias TalesForge.Game.Gm
   alias TalesForge.Game.Rolls
-  alias TalesForge.Game.Notice
   alias TalesForge.Game.Outcome
   alias TalesForge.Game.Place
   alias TalesForge.Game.Prompt
@@ -44,11 +43,10 @@ defmodule TalesForge.Game.TurnApplyTest do
     player_action = %PlayerAction{overall_intent: text, action: intent(session, text, action)}
 
     {session, 1}
-    |> State.new({text, player_action}, adapters: adapters, flags: %{}, role: :playtest)
+    |> State.new({text, player_action}, adapters: adapters, role: :playtest)
     |> PremiseCheck.Step.check()
     |> Rolls.apply()
     |> Place.settle()
-    |> Notice.select()
     |> Prompt.build()
     |> Gm.narrate()
     |> Outcome.persist()

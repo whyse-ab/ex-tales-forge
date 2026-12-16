@@ -1,11 +1,9 @@
 defmodule TalesForge.Game.OutcomeRecordReplayTest do
   @moduledoc """
-  The outcome record with `TURN_OUTCOME_IN_PROMPT=off` (turn pipeline PR 1,
-  ex-tales-forge `docs/design-turn-pipeline.md` §8): the GM prompt has no
-  record. The turn still has its `turn.outcome` event, because recording has no
-  flag (card A1b). The turns with the flag on
-  are in `PremiseFirstReplayTest` (the same fixtures, now played with the
-  premise check first).
+  The outcome record (turn pipeline PR 1, ex-tales-forge
+  `docs/design-turn-pipeline.md` §8): the GM prompt has no record, and the
+  turn has its `turn.outcome` event (card A1b, #936). `PremiseFirstReplayTest`
+  plays the same fixtures with the premise check first.
   """
   use TalesForge.DataCase, async: false
 
@@ -20,17 +18,9 @@ defmodule TalesForge.Game.OutcomeRecordReplayTest do
 
   @fixtures Path.expand("../../fixtures/turn_replay", __DIR__)
   @heading "## Outcome record (booked by the server)"
-  @env ~w(TURN_OUTCOME_IN_PROMPT)
 
   setup do
-    saved = Map.new(@env, &{&1, System.get_env(&1)})
-
     on_exit(fn ->
-      Enum.each(saved, fn
-        {key, nil} -> System.delete_env(key)
-        {key, value} -> System.put_env(key, value)
-      end)
-
       System.put_env("LLM_PROVIDER", "mock")
       System.delete_env("XAI_API_KEY")
     end)
@@ -46,7 +36,6 @@ defmodule TalesForge.Game.OutcomeRecordReplayTest do
         :default
     end)
 
-    System.put_env("TURN_OUTCOME_IN_PROMPT", "on")
     :ok
   end
 
@@ -65,9 +54,8 @@ defmodule TalesForge.Game.OutcomeRecordReplayTest do
     session |> GameSession.changeset(%{world_state: world}) |> save_session!()
   end
 
-  describe "TURN_OUTCOME_IN_PROMPT off" do
-    test "the GM prompt has no outcome record, and the turn still has its turn.outcome event" do
-      System.put_env("TURN_OUTCOME_IN_PROMPT", "off")
+  describe "the outcome record" do
+    test "the GM prompt has no outcome record, and the turn has its turn.outcome event" do
       fixture = fixture("issue_180.json")
       step = Enum.find(fixture["cases"], &(&1["id"] == "h-fp14-sell"))
       session = session(fixture["adventure_id"], fixture["start"])

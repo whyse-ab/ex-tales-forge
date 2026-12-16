@@ -142,10 +142,6 @@ defmodule TalesForge.Characters do
           {:ok, TalesForge.Game.Schemas.GameSession.t()} | {:error, Ecto.Changeset.t()}
   defdelegate refresh_world(session), to: Roster, as: :refresh_session_world_state
 
-  @doc "The present NPCs as the GM prompt sees them."
-  @spec notice_profiles(String.t(), [String.t()]) :: [map()]
-  defdelegate notice_profiles(session_id, npc_ids), to: Roster
-
   @doc "The NPC as a fighter, or nil."
   @spec combat_profile(String.t(), String.t()) :: map() | nil
   defdelegate combat_profile(session_id, npc_id), to: Roster

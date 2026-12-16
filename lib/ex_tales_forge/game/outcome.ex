@@ -11,7 +11,6 @@ defmodule TalesForge.Game.Outcome do
       gained), it also runs for `:item`: goods the prose hands over are
       logged with the turn number (#847). Log only.
     * Always: the outcome record goes to the turn as a `turn.outcome` event.
-      `TURN_OUTCOME_IN_PROMPT=on` also puts it in the GM prompt.
     * The spent gestures the GM used anyway are logged.
 
   The `store` adapter persists the turn. Writes `result`. A turn with a

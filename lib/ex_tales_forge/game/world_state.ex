@@ -17,7 +17,7 @@ defmodule TalesForge.Game.Schemas.WorldState do
   its next save. `load/1` keeps it, and `TalesForge.Characters.put_sheets/1`
   reads it before the row; the next turn writes it to the row.
 
-  The NPCs' wounds, the minor foes and the gut reactions are on the GM
+  The NPCs' wounds and the minor foes are on the GM
   characters' rows (`TalesForge.Characters.cast/1`). A world stored before
   10f PR 4 may still hold `"npc_state"` and `"npc_moods"`: `load/1` drops
   them, so nothing reads them, and `dump/1` never writes them.

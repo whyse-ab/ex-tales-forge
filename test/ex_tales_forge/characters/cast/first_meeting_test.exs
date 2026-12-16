@@ -67,19 +67,13 @@ defmodule TalesForge.Characters.Cast.FirstMeetingTest do
       for {id, want} <- @fixture["expect"], do: assert(to_string(marks[id]) == want)
 
       gm =
-        Roster.format_gm_sections(session.id, present,
-          character: @fixture["character"],
-          first_meeting: true
-        )
+        Roster.format_gm_sections(session.id, present, character: @fixture["character"])
 
       assert gm =~ ~s("meeting": "first_meeting")
       assert gm =~ "Mags Ferrow"
       assert gm =~ "has never met the character"
       assert gm =~ ~s(No "back again")
       assert gm =~ "Hooks are things an NPC can offer or say now"
-
-      off = Roster.format_gm_sections(session.id, present, character: @fixture["character"])
-      refute off =~ "meeting"
     end
 
     test "after Mags has a memory of Ezzor, she has met him", %{session: session} do
@@ -92,7 +86,7 @@ defmodule TalesForge.Characters.Cast.FirstMeetingTest do
         })
 
       gm =
-        Roster.format_gm_sections(session.id, ["drover"], character: "Ezzor", first_meeting: true)
+        Roster.format_gm_sections(session.id, ["drover"], character: "Ezzor")
 
       assert gm =~ ~s("meeting": "has_met")
       refute gm =~ "has never met the character"

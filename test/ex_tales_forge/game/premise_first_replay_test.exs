@@ -1,8 +1,8 @@
 defmodule TalesForge.Game.PremiseFirstReplayTest do
   @moduledoc """
   Replay fixtures for turn pipeline PR 2, premise first (ex-tales-forge
-  `docs/design-turn-pipeline.md` §8 and §9). With the premise check first and
-  `TURN_OUTCOME_IN_PROMPT=on`, the premise check runs before the mechanics and the
+  `docs/design-turn-pipeline.md` §8 and §9). With the premise check first,
+  the premise check runs before the mechanics and the
   NPCs. A claim that the state contradicts blocks the action. The blocked
   action books nothing and costs no game time (§11, decision 1).
 
@@ -25,17 +25,9 @@ defmodule TalesForge.Game.PremiseFirstReplayTest do
   alias TalesForge.Schemas.AICall
 
   @fixtures Path.expand("../../fixtures/turn_replay", __DIR__)
-  @env ~w(TURN_OUTCOME_IN_PROMPT)
 
   setup do
-    saved = Map.new(@env, &{&1, System.get_env(&1)})
-
     on_exit(fn ->
-      Enum.each(saved, fn
-        {key, nil} -> System.delete_env(key)
-        {key, value} -> System.put_env(key, value)
-      end)
-
       System.put_env("LLM_PROVIDER", "mock")
       System.delete_env("XAI_API_KEY")
     end)
@@ -51,7 +43,6 @@ defmodule TalesForge.Game.PremiseFirstReplayTest do
         :default
     end)
 
-    System.put_env("TURN_OUTCOME_IN_PROMPT", "on")
     :ok
   end
 
@@ -114,14 +105,8 @@ defmodule TalesForge.Game.PremiseFirstReplayTest do
     if expect["clock_advances"] == false,
       do: assert(record["clock"]["tick_after"] == record["clock"]["tick_before"], label)
 
-    if want["status"] == "rejected" do
-      assert prompt =~ "Rejected: #{want["type"]}", label
-
-      if want["reason_prefix"],
-        do: assert(prompt =~ "## Player claims the state doesn't back", label)
-    else
-      assert prompt =~ "Accepted: #{want["type"]}", label
-    end
+    if want["status"] == "rejected" and want["reason_prefix"],
+      do: assert(prompt =~ "## Player claims the state doesn't back", label)
   end
 
   describe "Gentry's session 0caf (11 turns), premise first" do
