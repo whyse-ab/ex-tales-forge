@@ -26,7 +26,7 @@ fixtures to `active`. `fixture_test.exs` checks that the status agrees with
 | `pending_on` key | Design section 8 step | Flag |
 |---|---|---|
 | `replay_harness` | This spec (see below) | none |
-| `outcome_record` | 1. Outcome record (PR #199) | `TURN_OUTCOME_IN_PROMPT` |
+| `outcome_record` | 1. Outcome record (PR #199) | none (the record is a `turn.outcome` event, not in the GM prompt, #936) |
 | `premise_first` | 2. Premise first | none (always on since 3 Dec 2026) |
 | `state_from_mechanics` | 3. State from mechanics and the prose post-check | (none named) |
 | `clarification_v2` | 6. Clarification v2 | (none named) |
@@ -110,7 +110,6 @@ forbidden words for h-fa06.
 | `outcome.skill_changes` | The exact skill changes. `{}` means no skill changes. |
 | `post_check.mismatches` | The number of prose/record mismatches. |
 | `npc.<id>` | `no_free_items`: the turn gains no item. `lines_must_not_contain`: the GM text has none of the words. |
-| `gm_prompt` | `has_rejections`: the GM prompt holds these rejected actions. `rejection_phrasing`: the prompt uses the fixed template. |
 | other keys | `coins_after`, `inventory_after`, `inventory_lacks`, `equipped`, `transfers`, `rest`, `stage_order`, `llm_calls`, `gm_prompt_note`, `intent_actions_max`, `mismatch_kinds`, `fixture_fails`. Each one is a direct check on the state or the record. |
 
 ## Harness spec

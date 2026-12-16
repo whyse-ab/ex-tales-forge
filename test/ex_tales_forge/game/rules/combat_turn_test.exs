@@ -5,15 +5,9 @@ defmodule TalesForge.Game.Rules.CombatTurnTest do
   alias TalesForge.Game.Actions.PlayerAction
   alias TalesForge.Game.Actions.SingleAction
   alias TalesForge.Game.Rolls
-  alias TalesForge.Game.Notice
   alias TalesForge.Game.Prompt
   alias TalesForge.Game.Sessions
   alias TalesForge.Game.Turn.State
-
-  @flags %{
-    turn_outcome_in_prompt: true,
-    skill_detail_level: false
-  }
 
   setup do
     {:ok, session} = Sessions.create_session(%{name: "Fight", adventure_id: "tin_valley"})
@@ -30,10 +24,8 @@ defmodule TalesForge.Game.Rules.CombatTurnTest do
       }
     }
 
-    flags = Map.merge(@flags, Keyword.get(opts, :flags, %{}))
-
     {session, 1}
-    |> State.new({text, action}, Keyword.merge(opts, flags: flags, role: :playtest))
+    |> State.new({text, action}, Keyword.put(opts, :role, :playtest))
     |> Rolls.apply()
   end
 
@@ -45,7 +37,7 @@ defmodule TalesForge.Game.Rules.CombatTurnTest do
     assert t.outcome.mechanical.roll == nil
     assert %{"target_unclear" => _names} = t.outcome.combat
 
-    prompt = t |> Notice.select() |> Prompt.build()
+    prompt = Prompt.build(t)
     text = prompt.prompt.messages |> Enum.map_join("\n", & &1.content)
     assert text =~ "Ask the player whom the character attacks"
   end
@@ -67,7 +59,7 @@ defmodule TalesForge.Game.Rules.CombatTurnTest do
     assert t.outcome.board.outcome["combat"]["defender_id"] == "foe_miner"
     assert world["character"]["wounds"] in [0, nil]
 
-    prompt = t |> Notice.select() |> Prompt.build()
+    prompt = Prompt.build(t)
     text = prompt.prompt.messages |> Enum.map_join("\n", & &1.content)
     assert text =~ "## Combat exchange (rolled by the server)"
     assert text =~ "The target is a miner."

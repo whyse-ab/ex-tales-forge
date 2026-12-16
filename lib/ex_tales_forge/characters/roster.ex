@@ -1,8 +1,7 @@
 defmodule TalesForge.Characters.Roster do
   @moduledoc """
   The session's pack NPCs in play: who is present, their memories and
-  relationship, and how the GM prompt, the notice
-  and the combat rules see them. Seeding is `TalesForge.Characters.Seeding`;
+  relationship, and how the GM prompt and the combat rules see them. Seeding is `TalesForge.Characters.Seeding`;
   the world-sim tick and speaking up about a concern are
   `TalesForge.Characters.Initiative`.
 
@@ -52,17 +51,6 @@ defmodule TalesForge.Characters.Roster do
     session
     |> GameSession.changeset(%{world_state: world_state})
     |> Repo.update()
-  end
-
-  @doc """
-  The present NPCs as the GM prompt sees them (name, personality traits,
-  concern focus, mood, relationship), for `TalesForge.Game.Notice.Detail.details/3`.
-  """
-  @spec notice_profiles(String.t(), [String.t()]) :: [map()]
-  def notice_profiles(session_id, present_npc_ids) do
-    session_id
-    |> present(present_npc_ids)
-    |> Enum.map(fn {inst, score} -> prompt_npc_context(inst, score, []) end)
   end
 
   # The present NPCs, each with its score toward the player character. The
@@ -157,10 +145,7 @@ defmodule TalesForge.Characters.Roster do
         role: Map.get(definition, "role", "present"),
         location_id: Map.get(runtime, "location_id"),
         mood: Map.get(runtime, "mood", "neutral"),
-        runtime:
-          member.runtime
-          |> Map.take(["reaction"])
-          |> Map.merge(Map.take(runtime, ["current_concern"])),
+        runtime: Map.take(runtime, ["current_concern"]),
         extra: portrait(definition["portrait_url"])
     }
   end
@@ -169,11 +154,10 @@ defmodule TalesForge.Characters.Roster do
   defp portrait(url), do: %{"portrait_url" => url}
 
   @doc """
-  The GM prompt sections for the present NPCs. With the option
-  `first_meeting: true` (flag NPC_FIRST_MEETING), each NPC gets `"meeting"`
-  (`TalesForge.Characters.Cast.FirstMeeting`) and the GM gets the first-meeting rule;
-  then `:character` (the character's name) is read. `:stock` is each NPC's stock on the
-  chronicle, by slug (#920).
+  The GM prompt sections for the present NPCs. Each NPC gets `"meeting"`
+  (`TalesForge.Characters.Cast.FirstMeeting`: first meeting or has met) and the GM
+  gets the first-meeting rule. `:character` is the character's name. `:stock`
+  is each NPC's stock on the chronicle, by slug (#920).
   """
   @spec format_gm_sections(Ecto.UUID.t(), [String.t()], keyword()) :: String.t()
   def format_gm_sections(session_id, present_npc_ids, opts \\ []) do
@@ -184,24 +168,20 @@ defmodule TalesForge.Characters.Roster do
     contexts =
       Enum.map(present, fn {inst, score} ->
         stock = {stock_of(opts, inst.npc_id), opts[:hooks]}
-        context = prompt_npc_context(inst, score, stock)
 
-        if opts[:first_meeting],
-          do: Map.put(context, "meeting", to_string(meeting[inst.npc_id])),
-          else: context
+        inst
+        |> prompt_npc_context(score, stock)
+        |> Map.put("meeting", to_string(meeting[inst.npc_id]))
       end)
 
     """
     ## Present NPCs (merged definition + runtime)
     #{Jason.encode!(contexts, pretty: true)}
-    """ <> meeting_rule(opts[:first_meeting], contexts, meeting)
+    """ <> meeting_rule(contexts, meeting)
   end
 
-  # The GM's first-meeting rule (flag NPC_FIRST_MEETING), as its own block.
-  defp meeting_rule(first_meeting, _contexts, _meeting) when first_meeting in [nil, false],
-    do: ""
-
-  defp meeting_rule(_first_meeting, contexts, meeting) do
+  # The GM's first-meeting rule, as its own block.
+  defp meeting_rule(contexts, meeting) do
     contexts
     |> Enum.map(&{&1["name"], meeting[&1["id"]], Map.has_key?(&1, "hooks")})
     |> FirstMeeting.rule()

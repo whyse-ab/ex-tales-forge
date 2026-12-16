@@ -10,8 +10,8 @@ defmodule TalesForge.Characters.Store do
   session is loaded.
 
   The GM's characters are the session's cast (`cast/1`,
-  `TalesForge.Characters.Cast`; refactor step 10f PR 4): their wounds, vitality
-  and gut reaction live on their rows only, and a minor foe is a row of its
+  `TalesForge.Characters.Cast`; refactor step 10f PR 4): their wounds and vitality
+  live on their rows only, and a minor foe is a row of its
   own. A pack NPC's row is its only store (step 10f PR 5): `TalesForge.Characters.Roster`
   writes its place, mood, stock, runtime and memories onto
   the row (`TalesForge.Characters.People`), in the transaction of its caller.
@@ -20,7 +20,7 @@ defmodule TalesForge.Characters.Store do
       created, after `TalesForge.Characters.Seeding.seed_session/1` has written the NPCs'.
     * `write_multi/2` is the characters step of the turn Multi (and of the
       admin world-state edit): it writes the player character and the cast
-      (wounds, reactions, minor foes) onto the rows, in the same transaction
+      (wounds, minor foes) onto the rows, in the same transaction
       as the session.
     * `end_scene_multi/2` removes the rows that live for a scene
       (`lifetime: :scene`, a minor foe) when the turn ends their scene.
@@ -86,7 +86,7 @@ defmodule TalesForge.Characters.Store do
   the player character (`TalesForge.Game.Schemas.WorldState`), and from `cast`,
   the GM characters as the turn left them (`TalesForge.Characters.Cast`). An
   NPC's row is read in the step, so the NPC updates before it (world sim,
-  GM memories) stay; only its wounds, vitality and gut reaction
+  GM memories) stay; only its wounds and vitality
   are written. The admin world-state edit runs it after
   the session, with the cast as stored.
 
@@ -197,22 +197,11 @@ defmodule TalesForge.Characters.Store do
     {[pc | others], %{slugs: MapSet.to_list(npc_ids), cast: cast}}
   end
 
-  # What only the cast holds of an NPC: its wounds, vitality and gut reaction.
-  defp cast_state(row, nil, reaction), do: %{runtime: put_reaction(row.runtime, reaction)}
+  # What only the cast holds of an NPC: its wounds and vitality.
+  defp cast_state(nil), do: %{}
 
-  defp cast_state(row, %GameCharacter{} = member, reaction) do
-    %{
-      wounds: member.wounds,
-      wound_max: member.wound_max,
-      vitality: member.vitality,
-      runtime: put_reaction(row.runtime, reaction)
-    }
-  end
-
-  defp put_reaction(runtime, reaction) when is_map(reaction),
-    do: Map.put(runtime || %{}, "reaction", reaction)
-
-  defp put_reaction(runtime, _reaction), do: Map.delete(runtime || %{}, "reaction")
+  defp cast_state(%GameCharacter{} = member),
+    do: %{wounds: member.wounds, wound_max: member.wound_max, vitality: member.vitality}
 
   @doc """
   Character attrs for a GM character of the cast that is not a pack NPC,
@@ -243,7 +232,6 @@ defmodule TalesForge.Characters.Store do
       wound_max: member.wound_max,
       vitality: member.vitality,
       mood: member.mood,
-      runtime: Map.take(member.runtime, ["reaction"]),
       lifetime: member.lifetime
     }
   end
@@ -256,7 +244,7 @@ defmodule TalesForge.Characters.Store do
   # An NPC row, read in the transaction: its cast state.
   defp write_npc!(session_id, slug, %{cast: cast}) do
     %Characters.Schemas.GameCharacter{} = row = get_by_slug(session_id, slug)
-    attrs = cast_state(row, cast[slug], Cast.reaction(cast, slug))
+    attrs = cast_state(cast[slug])
 
     case row |> Characters.Schemas.GameCharacter.changeset(attrs) |> Repo.update() do
       {:ok, _} -> :ok

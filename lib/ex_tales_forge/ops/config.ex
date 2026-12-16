@@ -124,22 +124,6 @@ defmodule TalesForge.Ops.Config do
   def gm_reveal_min_ms_per_char, do: env_int("GM_REVEAL_MIN_MS_PER_CHAR", 8)
 
   @doc """
-  The outcome record of each turn goes to the per-turn GM prompt
-  (`TalesForge.Game.OutcomeRecord`): TURN_OUTCOME_IN_PROMPT=on. Default off.
-  The record goes to the turn as a `turn.outcome` event with no flag.
-  """
-  @spec turn_outcome_in_prompt?() :: boolean()
-  def turn_outcome_in_prompt?, do: on?("TURN_OUTCOME_IN_PROMPT")
-
-  @doc """
-  The skill sets how much the character notices (`TalesForge.Game.Notice.Detail`):
-  the GM prompt gets the detail level and 0-2 true details from the world
-  state. SKILL_DETAIL_LEVEL=on. Default off.
-  """
-  @spec skill_detail_level?() :: boolean()
-  def skill_detail_level?, do: on?("SKILL_DETAIL_LEVEL")
-
-  @doc """
   Jev clarify bands v2 (`TalesForge.Game.Intent.Clarify.defaults/1`):
   act_min 0.80, ask_below 0.45, raw ask_below 0.30, runner_up 0.40.
   JEV_CLARIFY_V2=on. Default off on prod and eval. With the flag off, the
@@ -151,17 +135,6 @@ defmodule TalesForge.Ops.Config do
   """
   @spec jev_clarify_v2?() :: boolean()
   def jev_clarify_v2?, do: on?("JEV_CLARIFY_V2")
-
-  @doc """
-  NPCs know a first meeting (board card 84e11f16): each present NPC in the GM
-  prompt is marked first meeting or has met (`TalesForge.Characters.Cast.FirstMeeting`),
-  and the GM gets the first-meeting rule. Default on, in every app (founder
-  approval 16 Oct, after the playtest pass). NPC_FIRST_MEETING=off turns it
-  off.
-  """
-  @spec npc_first_meeting?() :: boolean()
-  def npc_first_meeting?,
-    do: System.get_env("NPC_FIRST_MEETING", "on") not in ~w(off false 0)
 
   @doc """
   Hierarchical locations (board card 7aba0394): each place can name its

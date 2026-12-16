@@ -36,7 +36,6 @@ defmodule TalesForge.Game.CoinLineTest do
     assert {:ok, payload} =
              Turn.run(session.id, {"I pay Brenna 5 copper for the stew.", action},
                adapters: adapters,
-               flags: %{},
                role: :playtest
              )
 

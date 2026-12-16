@@ -8,13 +8,11 @@ defmodule TalesForge.Game.TurnTest do
   alias TalesForge.Game.Checks.PremiseCheck
 
   alias TalesForge.Game.Actions.GMReply
-  alias TalesForge.Game.Actions.MechanicalResolution
   alias TalesForge.Game.Actions.PlayerAction
   alias TalesForge.Game.Actions.SingleAction
 
   alias TalesForge.Game.Effects
   alias TalesForge.Game.Gm
-  alias TalesForge.Game.Notice
   alias TalesForge.Game.Prompt
   alias TalesForge.Game.Rolls
   alias TalesForge.Game.Schemas.SessionEvent
@@ -25,11 +23,6 @@ defmodule TalesForge.Game.TurnTest do
   alias TalesForge.Game.Turn.State
   alias TalesForge.Repo
   alias TalesForge.Schemas.AICall
-
-  @off %{
-    turn_outcome_in_prompt: false,
-    skill_detail_level: false
-  }
 
   setup do
     {:ok, session} = Sessions.create_session(%{name: "Pipe", adventure_id: "tin_valley"})
@@ -42,14 +35,13 @@ defmodule TalesForge.Game.TurnTest do
       action: %SingleAction{action_type: :observe, target: nil}
     }
 
-    flags = Map.merge(@off, Keyword.get(opts, :flags, %{}))
-    State.new({session, 1}, {text, action}, Keyword.merge(opts, flags: flags, role: :playtest))
+    State.new({session, 1}, {text, action}, Keyword.put(opts, :role, :playtest))
   end
 
-  test "new/3 reads the flags and the role one time", %{session: session} do
-    t = turn(session, "look around", flags: %{skill_detail_level: true})
-    assert t.flags.skill_detail_level
+  test "new/3 reads the role one time and keeps no flags", %{session: session} do
+    t = turn(session, "look around", flags: %{old_flag: true})
     assert t.role == :playtest
+    refute Map.has_key?(Map.from_struct(t), :flags)
   end
 
   test "new/3 keeps out-of-character text as the player's text", %{session: session} do
@@ -119,7 +111,6 @@ defmodule TalesForge.Game.TurnTest do
       tick = session.world_state["world_tick"]
 
       adapters = %Effects{
-        profiles: fn _id, _ids -> flunk("the notice step must not run") end,
         fighter: fn _id, _npc -> flunk("the rolls must not run") end,
         gm: fn %TalesForge.AI.LLM.GmTurn{messages: messages} ->
           send(me, {:gm, Enum.map_join(messages, "\n", & &1.content)})
@@ -138,10 +129,7 @@ defmodule TalesForge.Game.TurnTest do
       }
 
       assert {:ok, _payload} =
-               Turn.run(session.id, {@key_text, PlayerAction.encode(action)},
-                 adapters: adapters,
-                 flags: Map.merge(@off, %{skill_detail_level: true})
-               )
+               Turn.run(session.id, {@key_text, PlayerAction.encode(action)}, adapters: adapters)
 
       assert_received {:gm, prompt}
       refute_received {:gm, _}
@@ -221,8 +209,7 @@ defmodule TalesForge.Game.TurnTest do
     log =
       ExUnit.CaptureLog.capture_log(fn ->
         assert Turn.run(session.id, {"look around", PlayerAction.encode(action)},
-                 adapters: adapters,
-                 flags: @off
+                 adapters: adapters
                ) == {:error, :timeout}
       end)
 
@@ -230,81 +217,62 @@ defmodule TalesForge.Game.TurnTest do
     assert_received {:turn_failed, _reason}
   end
 
-  describe "the notice stage (SKILL_DETAIL_LEVEL)" do
-    @wary "Under the surface, Brenna Holt is wary."
+  describe "a normal turn through the mock GM" do
+    # Runs one turn end to end. The GM is a plain function that sends its
+    # prompt to the test.
+    defp run_turn(session, text) do
+      me = self()
 
-    defp noticed(session, mechanical, flags) do
       adapters = %Effects{
-        profiles: fn _id, ids ->
-          for id <- ids, do: %{"id" => id, "name" => "Brenna Holt"}
-        end
+        gm: fn %TalesForge.AI.LLM.GmTurn{messages: messages} ->
+          send(me, {:gm, Enum.map_join(messages, "\n", & &1.content)})
+          {:ok, %GMReply{narrative: "Brenna looks up from the bar."}}
+        end,
+        stream: fn _id, _chunk -> :ok end
       }
 
-      cast =
-        session.id
-        |> TalesForge.Characters.Store.cast()
-        |> update_in(["innkeep"], &%{&1 | runtime: %{"reaction" => %{"emotion" => "wary"}}})
+      action = %PlayerAction{
+        overall_intent: text,
+        action: %SingleAction{action_type: :observe, target: nil}
+      }
 
-      t =
-        session
-        |> turn("I study Brenna's face", flags: flags, adapters: adapters, cast: cast)
-        |> Rolls.apply()
-
-      t
-      |> Map.update!(:outcome, &%{&1 | mechanical: mechanical})
-      |> Notice.select()
-      |> Prompt.build()
+      result = Turn.run(session.id, {text, PlayerAction.encode(action)}, adapters: adapters)
+      assert_received {:gm, prompt}
+      {result, prompt}
     end
 
-    test "a hidden detail appears only at the right level", %{session: session} do
-      high = %MechanicalResolution{
-        skill: "insight",
-        roll: 3,
-        effective_skill: 70,
-        outcome: "success"
-      }
+    test "the turn is stored, and the GM prompt has the first-meeting marks and no noticed details or outcome record",
+         %{session: session} do
+      {result, prompt} = run_turn(session, "look around")
 
-      low = %MechanicalResolution{
-        skill: "insight",
-        roll: 3,
-        effective_skill: 20,
-        outcome: "success"
-      }
+      assert {:ok, _payload} = result
+      assert prompt =~ ~s("meeting": "first_meeting")
+      assert prompt =~ "## Meeting the character"
+      refute prompt =~ "## Noticing"
+      refute prompt =~ "## Outcome record"
 
-      t = noticed(session, high, %{skill_detail_level: true})
-      assert t.notice == %{level: :high, details: [@wary]}
-      assert List.last(t.prompt.messages).content =~ @wary
-      assert List.last(t.prompt.messages).content =~ "## Noticing (high)"
+      assert Repo.exists?(from(t in TurnRow, where: t.game_session_id == ^session.id))
 
-      t = noticed(session, low, %{skill_detail_level: true})
-      assert t.notice == %{level: :low, details: []}
-      refute List.last(t.prompt.messages).content =~ @wary
-      assert List.last(t.prompt.messages).content =~ "Tunnel vision"
+      assert Repo.exists?(
+               from(e in SessionEvent,
+                 where: e.game_session_id == ^session.id and e.kind == "turn.outcome"
+               )
+             )
     end
 
-    test "the details go into the outcome record", %{session: session} do
-      high = %MechanicalResolution{
-        skill: "insight",
-        roll: 3,
-        effective_skill: 70,
-        outcome: "success"
-      }
+    test "a stored gut reaction does not go into the GM prompt", %{session: session} do
+      row = TalesForge.Characters.Store.get_by_slug(session.id, "innkeep")
+      reaction = %{"emotion" => "simmering dread", "stance" => "cool"}
 
-      t = noticed(session, high, %{skill_detail_level: true, turn_outcome_in_prompt: true})
-      assert t.outcome.board.outcome["notice"] == %{"level" => "high", "details" => [@wary]}
-    end
+      row
+      |> Ecto.Changeset.change(runtime: Map.put(row.runtime || %{}, "reaction", reaction))
+      |> Repo.update!()
 
-    test "with the flag off the stage passes the turn through", %{session: session} do
-      high = %MechanicalResolution{
-        skill: "insight",
-        roll: 3,
-        effective_skill: 70,
-        outcome: "success"
-      }
+      {result, prompt} = run_turn(session, "I study Brenna's face")
 
-      t = noticed(session, high, %{})
-      assert t.notice == nil
-      refute List.last(t.prompt.messages).content =~ "## Noticing"
+      assert {:ok, _payload} = result
+      assert prompt =~ "Brenna Holt"
+      refute prompt =~ "simmering dread"
     end
   end
 end

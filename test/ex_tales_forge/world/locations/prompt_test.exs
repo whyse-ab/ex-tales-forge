@@ -42,7 +42,6 @@ defmodule TalesForge.World.Locations.PromptTest do
 
   test "the section renders the surroundings, and nothing without them" do
     ctx = %TalesForge.AI.Prompt.Ctx{
-      flags: %{},
       data: %{surroundings: "ahead: open hearth 6 m"}
     }
 

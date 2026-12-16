@@ -28,8 +28,7 @@ defmodule TalesForge.Game.Resolution do
   narrate the character waking surer of them.
 
   The board step writes an outcome record (`TalesForge.Game.OutcomeRecord`).
-  The record goes to the turn as a `turn.outcome` event. With
-  `TURN_OUTCOME_IN_PROMPT=on` it also goes to the per-turn GM prompt.
+  The record goes to the turn as a `turn.outcome` event.
   """
 
   alias TalesForge.Characters

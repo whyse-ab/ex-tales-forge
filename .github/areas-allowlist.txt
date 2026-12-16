@@ -19,7 +19,6 @@ lib/ex_tales_forge/ai/jev/intent/read.ex -> TalesForge.World.Clock
 lib/ex_tales_forge/ai/prompt/assemble.ex -> TalesForge.Game.Context
 lib/ex_tales_forge/ai/prompt/sections.ex -> TalesForge.Game.Checks.StateFacts
 lib/ex_tales_forge/ai/prompt/sections.ex -> TalesForge.Game.Context
-lib/ex_tales_forge/ai/prompt/sections.ex -> TalesForge.Game.OutcomeRecord
 lib/ex_tales_forge/ai/prompt/sections.ex -> TalesForge.Game.Rules.Combat
 
 # The playtest admin pages call Ops on the admin lane.
@@ -181,7 +180,6 @@ lib/ex_tales_forge/game/tales.ex -> TalesForge.Characters.Drafts.Listing
 lib/ex_tales_forge/game/checks/premise_check.ex -> TalesForge.Characters.Cast
 lib/ex_tales_forge/game/checks/state_facts.ex -> TalesForge.Characters.Creation.Sex
 lib/ex_tales_forge/game/context.ex -> TalesForge.Characters.Cast
-lib/ex_tales_forge/game/notice.ex -> TalesForge.Characters.Cast
 lib/ex_tales_forge/game/play_panel.ex -> TalesForge.Characters.Cast
 lib/ex_tales_forge/game/rules/combat.ex -> TalesForge.Characters.Cast
 lib/ex_tales_forge/game/records/persist.ex -> TalesForge.Characters.Memory.Compression
@@ -223,7 +221,6 @@ lib/ex_tales_forge/game/prompt.ex -> TalesForge.AI.Calls.Steps
 lib/ex_tales_forge/game/prompt.ex -> TalesForge.AI.Prompt.Assemble
 lib/ex_tales_forge/game/prompt.ex -> TalesForge.AI.Prompt.Files.GmTurn
 lib/ex_tales_forge/game/turn/state.ex -> TalesForge.AI.LLM
-lib/ex_tales_forge/game/turn/state.ex -> TalesForge.AI.Prompt.Ctx
 lib/ex_tales_forge/game/sessions.ex -> TalesForge.AI.Calls.Steps
 lib/ex_tales_forge/game/sessions.ex -> TalesForge.AI.Calls.Tags
 lib/ex_tales_forge/game/records/persist.ex -> TalesForge.AI.GMReasoning
