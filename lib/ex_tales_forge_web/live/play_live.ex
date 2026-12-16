@@ -105,10 +105,12 @@ defmodule TalesForgeWeb.PlayLive do
 
     {:noreply,
      socket
-     |> assign(:scene_loading, false)
-     |> assign(:session, session)
-     |> assign(:cast, Characters.cast(session.id))
-     |> assign(:scene_image_url, payload.image_url)
+     |> assign(
+       scene_loading: false,
+       session: session,
+       cast: Characters.cast(session.id),
+       scene_image_url: payload.image_url
+     )
      |> append_entries(payload.entries)}
   end
 
@@ -226,8 +228,8 @@ defmodule TalesForgeWeb.PlayLive do
       <%!-- Below lg the page scrolls: the story panel fills the screen under the
            header (calc on dvh, so the phone toolbars do not cover the input),
            and Visuals and the character state come after it. From lg the
-           panels sit side by side and the page does not scroll. --%>
-      <div class="flex flex-none flex-col gap-3 px-2 py-2 sm:px-4 sm:py-3 lg:min-h-0 lg:flex-1 lg:flex-row lg:overflow-hidden">
+           panels sit side by side, in the center, and the page does not scroll. --%>
+      <div class="flex flex-none flex-col gap-3 px-2 py-2 sm:px-4 sm:py-3 lg:min-h-0 lg:flex-1 lg:flex-row lg:justify-center lg:overflow-hidden">
         <div
           id="story-column"
           class="flex h-[calc(100dvh-5.5rem)] min-w-0 flex-none flex-col lg:h-auto lg:min-h-0 lg:flex-1"
@@ -365,11 +367,11 @@ defmodule TalesForgeWeb.PlayLive do
   defp drop_pending_action(socket),
     do: stream_delete_by_dom_id(socket, :entries, "entries-" <> @pending_action_id)
 
-  defp refresh_scenes(session), do: Repo.preload(session, :scenes, force: true)
+  # The scene payload's character has its sheet from its row, which holds no
+  # coins or inventory (#921). The goods come from the chronicle, as they do
+  # when the page loads the session (#988).
+  defp refresh_scenes(session),
+    do: session |> Repo.preload(:scenes, force: true) |> Game.put_goods()
 
-  defp append_entries(socket, entries) do
-    Enum.reduce(entries, socket, fn entry, sock ->
-      stream_insert(sock, :entries, entry)
-    end)
-  end
+  defp append_entries(socket, entries), do: stream(socket, :entries, entries)
 end
