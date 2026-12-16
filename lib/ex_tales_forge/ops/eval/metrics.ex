@@ -44,7 +44,8 @@ defmodule TalesForge.Ops.Eval.Metrics do
   @spec evaluate(atom(), [map()], keyword()) :: map()
   def evaluate(reader, scored, opts \\ [])
 
-  def evaluate(:chronicle, scored, _opts), do: TalesForge.Ops.Eval.Chronicle.evaluate(scored)
+  def evaluate(:chronicle, scored, _opts),
+    do: TalesForge.Ops.Eval.Chronicle.Report.evaluate(scored)
 
   def evaluate(reader, scored, opts) do
     pairs =

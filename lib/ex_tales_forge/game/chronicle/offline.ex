@@ -7,6 +7,7 @@ defmodule TalesForge.Game.Chronicle.Offline do
 
   alias TalesForge.AI.Jev
   alias TalesForge.Game.Chronicle
+  alias TalesForge.Game.Chronicle.Allowed
   alias TalesForge.Game.Chronicle.Commands
   alias TalesForge.Game.Chronicle.Facts
   alias TalesForge.Game.Chronicle.Start
@@ -24,20 +25,24 @@ defmodule TalesForge.Game.Chronicle.Offline do
     do: Chronicle.rows(Start.scene(Start.Places.of(world), characters) ++ facts)
 
   @doc """
-  The Jev request of the live free-text pick (`Talk.Models.read/3`) for
-  `text` and `commands`, with no session: the same question and options.
+  The Jev request of the live free-text read (`Talk.Models.read/3`) for
+  `text` and `menu`, with no session: the same slot questions.
   """
-  @spec pick_request(String.t(), [String.t()]) :: {:ok, map()} | :none
-  def pick_request(text, commands),
-    do:
-      Jev.pick_request(text, commands,
-        question: Talk.Models.question(),
-        purpose: "chronicle_read"
-      )
+  @spec pick_request(String.t(), Allowed.menu()) :: {:ok, map()} | :none
+  def pick_request(text, menu),
+    do: Jev.pick_request(text, Talk.Read.questions(menu), purpose: "chronicle_read")
+
+  @doc "The command line that Elixir builds from the slot `answers` (`Talk.Read.line/2`)."
+  @spec assemble(Allowed.menu(), %{atom() => String.t() | nil}) :: {:ok, String.t()} | :none
+  def assemble(menu, answers), do: Talk.Read.line(menu, answers)
+
+  @doc "`/accept` or `/decline` for a short yes or no to an open offer, else nil (`Talk.Read.answer/3`)."
+  @spec answer([Chronicle.row()], String.t(), String.t()) :: String.t() | nil
+  def answer(rows, actor, text), do: Talk.Read.answer(rows, actor, text)
 
   @doc """
-  The catalogue line of the slash input `input` of `actor` on `rows`, as
-  `Allowed.commands/3` writes it. A `/say` or `'` input is the
+  The command line of the slash input `input` of `actor` on `rows`, as
+  `Talk.Read.line/2` builds it. A `/say` or `'` input is the
   `/say to <person>` line of the listener that the engine finds, or `"none"`
   when the engine refuses. Other input is its own line, in lower case.
   """

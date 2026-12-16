@@ -187,7 +187,7 @@ defmodule TalesForge.Game.ChronicleTest do
              Enum.find(Instance.chronicle(id, {:allowed, "brenna"}), &(&1.verb == "/offer"))
 
     assert Facts.wares(rows(id), "brenna") == [%{item: "stew", copper: 5}]
-    assert "/offer rope" in Allowed.commands(rows(id), "brenna")
+    assert TalesForge.ChronicleMenu.line?(Allowed.commands(rows(id), "brenna"), "/offer rope")
   end
 
   test "facts survive a restart of Game.Instance", %{id: id} do

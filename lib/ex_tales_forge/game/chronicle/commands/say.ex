@@ -48,11 +48,13 @@ defmodule TalesForge.Game.Chronicle.Commands.Say do
   end
 
   @doc """
-  The `/say` command for the line `command` that Jev picked, with the
-  speaker's own `text` as the words: `/say to brenna` becomes
-  `/say Good evening, mam to brenna`. Any other command stays as it is.
+  The `/say` command for the line `command` that the free-text read built
+  (`TalesForge.Game.Chronicle.Talk.Read`), with the speaker's own `text` as
+  the words: `/say to brenna` becomes `/say Good evening, mam to brenna`, and
+  `/say` becomes `/say Good evening, mam`. Any other command stays as it is.
   """
   @spec with_words(String.t(), String.t()) :: String.t()
+  def with_words("/say", text), do: "/say #{String.trim(text)}"
   def with_words("/say to " <> person, text), do: "/say #{String.trim(text)} to #{person}"
   def with_words(command, _text), do: command
 

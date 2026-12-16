@@ -1,0 +1,172 @@
+defmodule TalesForge.Game.Chronicle.Talk.Read do
+  @moduledoc """
+  The free-text read of players and NPCs (#977, decision 0050). Pure.
+
+    * `answer/3`: while an offer to the actor is open, a short yes ("ok",
+      "yes", "yeah", "yep", "aye", "sure") is `/accept`, and a short no
+      ("no", "nah", "nope", "no thanks") is `/decline`, with no Jev call.
+      Known structured input is an Elixir function (the call-type rule).
+      With no open offer, these words are speech.
+    * `questions/1`: the slot questions of one Jev call. "What verb?" has one
+      option for each offered verb, with example phrasings. "Directed at
+      whom?", "What item?", and the hook and place questions are asked only
+      when an offered verb uses that slot type. The options add up instead
+      of multiplying.
+    * `line/2`: Elixir builds the command from the grammar of the verb and
+      the slot answers, in the grammar's order and with its prepositions. A
+      slot answer that the verb does not use is ignored. A missing argument
+      stays out, so the engine asks or refuses. A person argument with no
+      answer takes the fallback person of the menu (the seller of the open
+      offer, or the one other person here). The words of `/say` stay out;
+      `Commands.Say.with_words/2` fills them.
+  """
+
+  alias TalesForge.Game.Chronicle.Allowed
+  alias TalesForge.Game.Chronicle.Commands
+  alias TalesForge.Game.Chronicle.Commands.Grammar
+  alias TalesForge.Game.Chronicle.Facts
+  alias TalesForge.Game.Chronicle.Offers
+
+  @yes ~w(ok yes yeah yep aye sure)
+  @no ["no", "nah", "nope", "no thanks"]
+
+  @verb "The player typed this text in a text adventure. Which game command does the text ask for? " <>
+          "Talking to someone is /say: a greeting, a question, a remark, or a reply such as hmm or ok."
+  @no_verb "None: a gesture (such as :nods or waves) or an action that has no command " <>
+             "(such as sits by the fire)."
+
+  @examples %{
+    "/look" => ~s("look around", "what is on the ground?"),
+    "/leads" => ~s("what leads do I have?", "my leads"),
+    "/pick up" => ~s("pick up the axe", "take the pouch"),
+    "/drop" => ~s("drop the rope", "put my axe down"),
+    "/offer" => ~s("a bowl of stew is 5 copper", "I can sell you ale"),
+    "/give" => ~s("give 2 rations to Brenna", "hand her a coin"),
+    "/buy" => ~s("buy ale", "I'll take a stew", "I buy a stew from Brenna"),
+    "/sell" => ~s("sell my axe to Brenna", "want these arrows?"),
+    "/accept" => ~s("deal", "agreed, here is the coin"),
+    "/decline" => ~s("no deal", "too much for me"),
+    "/ask" => ~s("ask Brenna about the nest", "what do you know about the mine?"),
+    "offer_lead" => ~s("old Osric needs help with the nest up the hill"),
+    "/say" =>
+      ~s(talking, such as "Hello", "Brenna, any bread?", "'Good evening" or "The night was cold."),
+    "/go" => ~s("go to the market square", "walk to the inn")
+  }
+
+  @slots [
+    person:
+      {"Who is the text directed at, or who does it act on? For example " <>
+         ~s("Brenna, any bread?" is Brenna and "give 2 rations to Cobb" is Cobb.),
+       "Nobody: the text names no person."},
+    item:
+      {"Which item does the text name? For example " <>
+         ~s("buy ale" is ale and "give her a coin" is 1 copper.),
+       "Nothing: the text names no item."},
+    hook:
+      {"Which lead or topic does the text name? For example " <>
+         ~s("ask about the nest" is the nest lead.), "No lead: the text names no lead."},
+    place:
+      {"Which place does the text name? For example " <>
+         ~s("go to the market square" is the market square.),
+       "No place: the text names no place."}
+  ]
+
+  @doc """
+  `/accept` or `/decline` when `text` is a short yes or no and an offer to
+  `actor` is open, else nil.
+  """
+  @spec answer([Facts.row()], String.t(), String.t()) :: String.t() | nil
+  def answer(rows, actor, text) do
+    words =
+      text
+      |> String.downcase()
+      |> String.replace(~r/[^\p{L}\s]/u, "")
+      |> String.split()
+      |> Enum.join(" ")
+
+    if Offers.open(rows, actor) != nil do
+      cond do
+        words in @yes -> "/accept"
+        words in @no -> "/decline"
+        true -> nil
+      end
+    end
+  end
+
+  @doc """
+  The slash command that the free text `text` of `actor` asks for on `rows`
+  (`{rows, actor}`),
+  or nil for none. A short yes or no to an open offer is `answer/3`. Else
+  `reader` (the Jev call of the adapter) reads the text against the menu
+  (`Allowed.commands/3`), and `Commands.Say.with_words/2` fills the words of
+  a `/say`.
+  """
+  @spec pick({[Facts.row()], String.t()}, String.t(), (Allowed.menu() ->
+                                                         {:ok, String.t()} | :none)) ::
+          String.t() | nil
+  def pick({rows, actor}, text, reader) do
+    answer(rows, actor, text) ||
+      case reader.(Allowed.commands(rows, actor)) do
+        {:ok, line} -> Commands.Say.with_words(line, text)
+        :none -> nil
+      end
+  end
+
+  @doc """
+  The questions of one Jev call for `menu` (`TalesForge.AI.Jev.pick/3`): the
+  verb question, then one question for each slot type that has options.
+  """
+  @spec questions(Allowed.menu()) :: keyword(map())
+  def questions(menu) do
+    verb = %{
+      question: @verb,
+      options: Enum.map(menu.verbs, &{&1.verb, label(&1)}),
+      none: @no_verb
+    }
+
+    slots =
+      for {slot, {question, none}} <- @slots,
+          options = Map.get(menu.slots, slot, []),
+          options != [],
+          do: {slot, %{question: question, options: Enum.map(options, &{&1, &1}), none: none}}
+
+    [{:verb, verb} | slots]
+  end
+
+  defp label(grammar) do
+    case @examples[grammar.verb] do
+      nil -> "#{grammar.verb}: #{grammar.help}"
+      examples -> "#{grammar.verb}: #{grammar.help} For example #{examples}."
+    end
+  end
+
+  @doc """
+  The command line that Elixir builds from the slot `answers` of Jev
+  (`%{verb: "/give", person: "brenna", item: "axe"}` gives
+  `"/give axe to brenna"`), or `:none` when the verb is none or not in
+  `menu`.
+  """
+  @spec line(Allowed.menu(), %{atom() => String.t() | nil}) :: {:ok, String.t()} | :none
+  def line(menu, answers) do
+    case Enum.find(menu.verbs, &(&1.verb == answers[:verb])) do
+      nil ->
+        :none
+
+      grammar ->
+        {:ok,
+         Enum.reduce(grammar.args, grammar.verb, &(&2 <> phrase(&1, value(&1, menu, answers))))}
+    end
+  end
+
+  defp value(arg, menu, answers) do
+    case Grammar.slot(arg.type) do
+      nil -> nil
+      :person -> answers[:person] || menu.person
+      slot -> answers[slot]
+    end
+  end
+
+  defp phrase(_arg, nil), do: ""
+  defp phrase(%{prep: nil}, value), do: " " <> value
+  defp phrase(%{prep: prep}, value), do: " #{prep} #{value}"
+end

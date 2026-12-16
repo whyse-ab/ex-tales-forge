@@ -2,8 +2,8 @@ defmodule TalesForge.Game.Chronicle.Commands.Grammar do
   @moduledoc """
   The grammar of one slash command, and the one parser that reads it.
   Each command module of `TalesForge.Game.Chronicle.Commands` declares its
-  grammar. The parser, Jev's catalogue
-  (`TalesForge.Game.Chronicle.Allowed`) and the slash chips
+  grammar. The parser, Jev's slot questions
+  (`TalesForge.Game.Chronicle.Talk.Read`) and the slash chips
   (`TalesForge.Game.Chronicle.Layers.Stack`) all read that one declaration.
 
   A command is a verb, then arguments in order. An argument can start with a
@@ -26,13 +26,19 @@ defmodule TalesForge.Game.Chronicle.Commands.Grammar do
   The parser reads the verb, the prepositions and the other types in lower
   case.
 
-  A command can have a condition for Jev's catalogue (`:needs`):
+  Each argument type except `:words` is filled by one slot question to Jev
+  (`slot/1`): the three item types share the item question.
+
+  A command can have a condition for Jev's verb question (`:needs`):
   `:open_offer` (an offer to the actor is open) or `:layers` (the merged
   layers of allowed commands name the argument values).
   """
 
   @typedoc "The type of an argument."
   @type type :: :item | :count_and_item | :item_or_coins | :person | :hook | :place | :words
+
+  @typedoc "The slot question of Jev that fills an argument (#977)."
+  @type slot :: :person | :item | :hook | :place
 
   @typedoc "One argument: its name, type, preposition (or nil) and if it is optional."
   @type arg :: %{name: atom(), type: type(), prep: String.t() | nil, optional: boolean()}
@@ -68,6 +74,12 @@ defmodule TalesForge.Game.Chronicle.Commands.Grammar do
   @spec arg(atom(), type(), keyword()) :: arg()
   def arg(name, type, opts \\ []),
     do: %{name: name, type: type, prep: opts[:prep], optional: opts[:optional] == true}
+
+  @doc "The slot question that fills an argument of type `type`, or nil for free text."
+  @spec slot(type()) :: slot() | nil
+  def slot(:words), do: nil
+  def slot(type) when type in [:item, :count_and_item, :item_or_coins], do: :item
+  def slot(type), do: type
 
   @doc "A grammar with no aliases and no condition (set `:aliases` and `:needs` on the map)."
   @spec new(String.t(), String.t(), [arg()]) :: t()

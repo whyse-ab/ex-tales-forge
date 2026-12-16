@@ -44,19 +44,21 @@ defmodule TalesForge.AI.Jev do
   defdelegate post(state, questions, opts \\ []), to: Jev.HTTP
 
   @doc """
-  Picks the option that a text asks for, or `:none`
+  Answers the questions of a pick about a text in one call, or `:none`
   (`TalesForge.AI.Jev.Pick.pick/3`).
   """
-  @spec pick(String.t(), [String.t()], keyword()) :: {:ok, String.t()} | :none
-  defdelegate pick(text, options, opts), to: Pick
+  @spec pick(String.t(), keyword(Pick.Question.t()), keyword()) ::
+          {:ok, %{atom() => String.t() | nil}} | :none
+  defdelegate pick(text, questions, opts), to: Pick
 
   @doc "The Jev request of a pick (`TalesForge.AI.Jev.Pick.Request.new/3`)."
-  @spec pick_request(String.t(), [String.t()], keyword()) :: {:ok, Pick.Request.t()} | :none
-  defdelegate pick_request(text, options, opts), to: Pick.Request, as: :new
+  @spec pick_request(String.t(), keyword(Pick.Question.t()), keyword()) ::
+          {:ok, Pick.Request.t()} | :none
+  defdelegate pick_request(text, questions, opts), to: Pick.Request, as: :new
 
-  @doc "The option of a Jev reply to a pick request (`TalesForge.AI.Jev.Pick.Request.picked/2`)."
-  @spec picked({:ok, map()} | {:error, term()}, %{atom() => String.t()}) ::
-          {:ok, String.t()} | :none
+  @doc "The answers of a Jev reply to a pick request (`TalesForge.AI.Jev.Pick.Request.picked/2`)."
+  @spec picked({:ok, map()} | {:error, term()}, %{atom() => %{atom() => String.t()}}) ::
+          {:ok, %{atom() => String.t() | nil}} | :none
   defdelegate picked(reply, labels), to: Pick.Request
 
   # --- gate, failure and boot log ---------------------------------------------

@@ -6,7 +6,7 @@
 ## Decision
 
 - Each slash command is a module under `TalesForge.Game.Ledger.Commands`. It declares its grammar (`grammar/0`: verb, aliases, arguments with their types, the preposition before each argument, one line of help). It reads words with `parse/1` and checks them with `run/3`.
-- `Commands.all/0` is the one registry. The parser, Jev's catalogue (`Allowed.commands/3`) and the slash chips (`Layers.Stack`) all read it. No other list of verbs exists.
+- `Commands.all/0` is the one registry. The parser, Jev's menu (`Allowed.commands/3`, slot questions since 0050) and the slash chips (`Layers.Stack`) all read it. No other list of verbs exists.
 - The grammar uses prepositions, not flags: `/sell 2 rations to brenna`, `/ask brenna about osric`. Never `--to`.
 - A known verb with a missing or unclear argument gives `{:clarify, %{verb, argument, problem, given}}`. `problem` is `:missing` or `:unclear`. The engine books nothing and uses no tick. The LLM voices the question in character from the player's words, the help of the verb and the argument.
 - An unknown verb is still the refusal "unknown command".

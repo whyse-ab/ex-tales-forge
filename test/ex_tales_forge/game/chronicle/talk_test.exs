@@ -65,7 +65,7 @@ defmodule TalesForge.Game.Chronicle.TalkTest do
     said = Talk.player(id, "gavin", @buy_text)
 
     assert_received {:jev_read, @buy_text, commands}
-    assert "/buy stew from brenna" in commands
+    assert TalesForge.ChronicleMenu.line?(commands, "/buy stew from brenna")
     assert said.command == "/buy stew from brenna"
     assert {:ok, _} = said.outcome
 
@@ -94,7 +94,7 @@ defmodule TalesForge.Game.Chronicle.TalkTest do
     said = Talk.player(id, "gavin", "Good evening, mam")
 
     assert_received {:jev_read, "Good evening, mam", commands}
-    assert "/say to brenna" in commands
+    assert TalesForge.ChronicleMenu.line?(commands, "/say to brenna")
     assert said.command == "/say Good evening, mam to brenna"
     assert {:said, _reply} = said.outcome
     assert said.prose == nil
@@ -135,7 +135,7 @@ defmodule TalesForge.Game.Chronicle.TalkTest do
     said = Talk.Npc.offer({id, Chronicle.load(id)}, "brenna", "gavin")
 
     assert_received {:jev_read, @offer_line, commands}
-    assert "/offer stew" in commands
+    assert TalesForge.ChronicleMenu.line?(commands, "/offer stew")
     assert said.line == @offer_line
     assert said.command == "/offer stew"
     assert {:ok, "Brenna offers the stew for 5 copper."} = said.outcome

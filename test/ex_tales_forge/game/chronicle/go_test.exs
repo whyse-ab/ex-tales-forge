@@ -191,8 +191,8 @@ defmodule TalesForge.Game.Chronicle.GoTest do
 
     test "Jev's catalogue offers /go for each place the actor can name", %{id: id, me: me} do
       lines = Allowed.commands(rows(id), me)
-      assert "/go market square" in lines
-      assert "/go valley inn" in lines
+      assert TalesForge.ChronicleMenu.line?(lines, "/go market square")
+      assert TalesForge.ChronicleMenu.line?(lines, "/go valley inn")
     end
   end
 
