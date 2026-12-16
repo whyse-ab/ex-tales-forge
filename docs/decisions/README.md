@@ -74,3 +74,4 @@ Each file has:
 - [0057, Scene setups live in the pack](0057-scene-setups-live-in-the-pack.md)
 - [0058, Swords of Tin Valley starts at the Valley Inn](0058-swords-of-tin-valley-starts-at-the-valley-inn.md)
 - [0059, A command is a verb, slots and a time cost](0059-a-command-is-a-verb-slots-and-a-time-cost.md)
+- [0060, Out-of-sight things are hidden until revealed](0060-out-of-sight-things-are-hidden-until-revealed.md)
