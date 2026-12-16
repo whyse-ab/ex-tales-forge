@@ -83,6 +83,7 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
       "Tam has seen Maude's grandson Pip riding with Rusk's crew on the west road. Brenna thinks someone should tell Maude at her cottage, or ask her what the boy has said."
     ],
     "id": "innkeep",
+    "meeting": "first_meeting",
     "mood": "cheerful",
     "name": "Brenna Holt",
     "personality": "Warm, chatty and a born host who genuinely enjoys running the tavern. She greets newcomers like regulars, remembers names and orders, and fills a quiet moment with gossip and news. Kind to civil guests, but she runs a business on thin margins: ale and stew are paid for, and a free plate is earned (a hand on a busy night, a favour, a regular's tab), never a reflex. Her gossip is free; her goods are not. Tired of Guild politics but happy to talk about them. Only a threat to her guests or her inn brings out her steel.",
@@ -117,6 +118,10 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
     ]
   }
 ]
+
+## Meeting the character
+First meeting: Brenna Holt has never met the character. They do not know the character and have never talked with them. No "back again", no "as I said", no "still thinking on" and no earlier offer. They may know the character by rumour or reputation, but they do not speak as if they talked before.
+Hooks are things an NPC can offer or say now. They are not things the NPC said to the character before.
 
 
 ===== scene messages =====

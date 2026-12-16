@@ -4,7 +4,7 @@ Card A1b of the admin epic (`docs/plans`, Case's epic plan #804). The next card,
 
 **Decisions** (Case and Fredrik, 2026-12-09)
 - Recording is always on and never changes what the GM is sent. It has no flag and needs no `fly.toml` change.
-- `TURN_OUTCOME_RECORD` had two jobs. The recording job is deleted. The other job, the outcome record in the GM prompt, stays behind a flag, default off, now named `TURN_OUTCOME_IN_PROMPT`. A later gameplay card, with an eval, decides it.
+- `TURN_OUTCOME_RECORD` had two jobs. The recording job is deleted. The other job, the outcome record in the GM prompt, stayed behind a flag, default off. Issue #936 removed that flag and the prompt path (decision 0051).
 
 **Schema** (add-only migration, no backfill)
 - New table `turn_records`: session, `turn_number` (unique together), `gm_prompt` jsonb (`{"messages": [...]}`), `npc_purses` jsonb (slug to location and coins, after the turn). It is not on `turns`, because the play page loads all turns.

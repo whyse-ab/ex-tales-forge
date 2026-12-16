@@ -5,8 +5,7 @@ defmodule TalesForge.Game.Turn.State do
   `Plug.Conn` and Kalevala's `Conn`, each step reads and writes only the
   fields it cares about. `TalesForge.Game.Turn.run/3` runs two lists of steps:
 
-      decide:   PremiseCheck.Step.check, Game.Rolls.apply, Game.Place.settle,
-                Game.Notice.select
+      decide:   PremiseCheck.Step.check, Game.Rolls.apply, Game.Place.settle
       describe: Game.Prompt.build, Game.Gm.narrate, Chronicle.NpcLead.follow,
                 Game.Outcome.persist
 
@@ -15,10 +14,10 @@ defmodule TalesForge.Game.Turn.State do
   The intent step (`Jev.classify`, `TalesForge.AI.Jev.Intent.Read`) runs before
   the turn job, and its result is the `intent` field.
 
-  Each stage writes its own field: `premise`, `outcome`, `notice`, `prompt`,
+  Each stage writes its own field: `premise`, `outcome`, `prompt`,
   `narration` and `result`. When the narration guard replaced the GM text,
   `gm_text` keeps the GM's own text, and `gm_streamed` tells whether the GM
-  streamed (`TalesForge.Game.Checks.NarrationGuard.Step`). The feature flags and the role are read one time,
+  streamed (`TalesForge.Game.Checks.NarrationGuard.Step`). The role is read one time,
   in `new/3`. IO goes through `adapters` (`TalesForge.Game.Effects`).
 
   A step can halt the conn (`halt/2`). `halted` is nil, `{:refused, reason}`
@@ -29,8 +28,7 @@ defmodule TalesForge.Game.Turn.State do
 
   `cast` is the session's GM characters as the turn loaded them
   (`TalesForge.Characters.Cast`, from their rows); the board carries them on
-  through the turn (`board.cast`: a wound, a new minor foe, a gut reaction)
-  to the store.
+  through the turn (`board.cast`: a wound, a new minor foe) to the store.
 
   `chronicle` is the session's chronicle rows, loaded one time when the turn
   starts. `facts` are the chronicle rows this turn books (`book/2`). The steps
@@ -55,7 +53,6 @@ defmodule TalesForge.Game.Turn.State do
     :intention,
     :role,
     :outcome,
-    :notice,
     :prompt,
     :narration,
     :result,
@@ -64,7 +61,6 @@ defmodule TalesForge.Game.Turn.State do
     gm_streamed: false,
     cast: %{},
     opts: [],
-    flags: %{},
     adapters: %Effects{},
     premise: %{findings: []},
     chronicle: [],
@@ -83,7 +79,6 @@ defmodule TalesForge.Game.Turn.State do
           intention: Intention.t(),
           role: atom(),
           outcome: map() | nil,
-          notice: %{level: atom(), details: [String.t()]} | nil,
           prompt: map() | nil,
           narration: {:ok, struct()} | {:error, term()} | nil,
           result: {:ok, map()} | {:error, term()} | nil,
@@ -92,7 +87,6 @@ defmodule TalesForge.Game.Turn.State do
           gm_streamed: boolean(),
           cast: Cast.t(),
           opts: keyword(),
-          flags: %{atom() => boolean()},
           adapters: Effects.t(),
           premise: %{findings: [map()]},
           chronicle: [Chronicle.row()],
@@ -101,9 +95,9 @@ defmodule TalesForge.Game.Turn.State do
         }
 
   @doc """
-  A new turn. Reads the feature flags and the role one time. `opts` are the
-  intent options of `TalesForge.Game.Turn.run/3` plus `:adapters`,
-  `:flags` and `:cast` (for tests; else `TalesForge.Characters.cast/1`).
+  A new turn. Reads the role one time. `opts` are the
+  intent options of `TalesForge.Game.Turn.run/3` plus `:adapters`
+  and `:cast` (for tests; else `TalesForge.Characters.cast/1`).
   The session's `world_state["character"]`
   is the acting character, from its `characters` row
   (`TalesForge.Characters.put_sheets/1`, when the session is loaded); the
@@ -117,8 +111,7 @@ defmodule TalesForge.Game.Turn.State do
       raw_action: raw_action,
       intent: intent,
       intention: Intention.human(actor_id(session.world_state), intent),
-      opts: opts,
-      flags: Keyword.get_lazy(opts, :flags, &read_flags/0)
+      opts: opts
     }
     |> struct!(from_opts(opts, session.id))
     |> Facts.load()
@@ -139,15 +132,6 @@ defmodule TalesForge.Game.Turn.State do
       adapters: Keyword.get(opts, :adapters, %Effects{})
     ]
   end
-
-  @doc "The feature flags of a turn (`TalesForge.AI.Prompt.Ctx.read_flags/0`)."
-  @spec read_flags() :: %{atom() => boolean()}
-  def read_flags, do: TalesForge.AI.Prompt.Ctx.read_flags()
-
-  @doc "True when `flag` is on."
-  @spec flag?(t() | map(), atom()) :: boolean()
-  def flag?(%__MODULE__{flags: flags}, flag), do: flag?(flags, flag)
-  def flag?(flags, flag) when is_map(flags), do: Map.get(flags, flag, false) == true
 
   @doc "The world state before the turn (`%{}` when the session has none)."
   @spec world_before(t()) :: map()

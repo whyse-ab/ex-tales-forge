@@ -20,17 +20,8 @@ defmodule TalesForge.Game.Rules.TurnRulesTest do
   doctest TalesForge.Game.Rules.TurnRules
   doctest TalesForge.Game.Checks.ProseCheck
 
-  @env ~w(TURN_OUTCOME_IN_PROMPT)
-
   setup do
-    saved = Map.new(@env, &{&1, System.get_env(&1)})
-
     on_exit(fn ->
-      Enum.each(saved, fn
-        {key, nil} -> System.delete_env(key)
-        {key, value} -> System.put_env(key, value)
-      end)
-
       System.put_env("LLM_PROVIDER", "mock")
       System.delete_env("XAI_API_KEY")
     end)
@@ -40,7 +31,6 @@ defmodule TalesForge.Game.Rules.TurnRulesTest do
       _kind, _user, _system -> :default
     end)
 
-    System.put_env("TURN_OUTCOME_IN_PROMPT", "on")
     :ok
   end
 

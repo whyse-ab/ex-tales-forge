@@ -4,8 +4,8 @@ defmodule TalesForge.Characters.Cast do
   the NPCs and the minor foes (refactor step 10f PR 4). It replaces
   `world_state["npc_state"]` and `"npc_moods"`, which are no longer read or
   written. `TalesForge.Characters.cast/1` loads it from the `characters`
-  rows (a pack NPC's state is its row since step 10f PR 5); the turn changes it (a wound, a new minor foe, a gut
-  reaction) and `TalesForge.Characters.persist_turn/2` saves it on the rows.
+  rows (a pack NPC's state is its row since step 10f PR 5); the turn changes it (a wound, a new minor
+  foe) and `TalesForge.Characters.persist_turn/2` saves it on the rows.
 
   A leaf module of pure helpers: a minor foe is a character like any other
   here, and nothing reads its `lifetime`.
@@ -58,26 +58,6 @@ defmodule TalesForge.Characters.Cast do
         slug not in except,
         do: slug
   end
-
-  @doc """
-  The stored gut reaction (`runtime["reaction"]`) of each character that
-  has one.
-
-      iex> cast = %{"innkeep" => %TalesForge.Characters.GameCharacter{runtime: %{"reaction" => %{"emotion" => "wary"}}},
-      ...>   "smith" => %TalesForge.Characters.GameCharacter{}}
-      iex> TalesForge.Characters.Cast.reactions(cast)
-      %{"innkeep" => %{"emotion" => "wary"}}
-  """
-  @spec reactions(t()) :: %{String.t() => map()}
-  def reactions(cast) do
-    for {id, %GameCharacter{runtime: %{"reaction" => %{} = reaction}}} <- cast,
-        into: %{},
-        do: {id, reaction}
-  end
-
-  @doc "The gut reaction of `id`, or nil."
-  @spec reaction(t(), String.t()) :: map() | nil
-  def reaction(cast, id), do: Map.get(reactions(Map.take(cast, [id])), id)
 
   @doc """
   The character as the intent context and the play page show it: id, name,

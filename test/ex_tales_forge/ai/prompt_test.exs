@@ -6,9 +6,7 @@ defmodule TalesForge.AI.PromptTest do
   alias TalesForge.AI.Prompt.{Ctx, Profile, Sections}
 
   doctest Sections.Gestures
-  doctest Sections.OutcomeRecord
   doctest Sections.Premise
-  doctest Sections.NoticedDetails
 
   defmodule StaticA do
     @moduledoc false
@@ -84,39 +82,13 @@ defmodule TalesForge.AI.PromptTest do
 
   describe "Profile.ids/1" do
     @static ~w(narrator rules task)a
-    @off %{
-      turn_outcome_in_prompt: false,
-      skill_detail_level: false
-    }
 
-    defp ids(call, flags),
-      do: Profile.ids(%Ctx{call: call, flags: Map.merge(@off, flags)})
-
-    test "every flag off" do
-      assert ids(:gm, %{}) ==
+    test "the GM and scene sections, with no noticed details and no outcome record" do
+      assert Profile.ids(%Ctx{call: :gm}) ==
                @static ++
                  ~w(character_sheet opening perceived_facts intent_context npcs character_memory gestures scene_now surroundings premise combat fallen rest_growth player_request state_facts gm_turn_action)a
 
-      assert ids(:scene, %{}) == ids(:gm, %{}) -- [:gm_turn_action]
-    end
-
-    test "each flag adds its own sections" do
-      base = ids(:gm, %{})
-
-      for {flag, added} <- [
-            turn_outcome_in_prompt: [:outcome_record],
-            skill_detail_level: [:noticed_details]
-          ] do
-        assert Enum.sort(ids(:gm, %{flag => true}) -- base) == Enum.sort(added)
-      end
-    end
-
-    test "every flag on keeps the prompt order" do
-      on = Map.new(@off, fn {k, _} -> {k, true} end)
-
-      assert ids(:gm, on) ==
-               @static ++
-                 ~w(character_sheet opening perceived_facts intent_context npcs character_memory gestures scene_now surroundings outcome_record noticed_details premise combat fallen rest_growth player_request state_facts gm_turn_action)a
+      assert Profile.ids(%Ctx{call: :scene}) == Profile.ids(%Ctx{call: :gm}) -- [:gm_turn_action]
     end
   end
 end

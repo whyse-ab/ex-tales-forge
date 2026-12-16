@@ -5,17 +5,15 @@ defmodule TalesForge.AI.Prompt.Ctx do
     * `call` — the call type: `:gm`, `:scene` or `:intent`;
     * `role` — the app role (`TalesForge.Ops.Admin.AppRole`): `:production`,
       `:playtest` or `:local`;
-    * `flags` — the feature flags that change the prompt (`read_flags/0`);
     * `data` — the call's data (for a GM turn, the GM context of
       `TalesForge.Game.Context.build_gm_context/1` plus the turn values).
   """
 
-  defstruct call: :gm, role: :local, flags: %{}, data: %{}
+  defstruct call: :gm, role: :local, data: %{}
 
   @type t :: %__MODULE__{
           call: :gm | :scene | :intent,
           role: atom(),
-          flags: map(),
           data: map()
         }
 
@@ -25,27 +23,9 @@ defmodule TalesForge.AI.Prompt.Ctx do
     %__MODULE__{
       call: call,
       role: Keyword.get_lazy(opts, :role, &TalesForge.Ops.Admin.AppRole.role/0),
-      flags: Keyword.get_lazy(opts, :flags, &read_flags/0),
       data: Map.merge(gm_context, Map.new(Keyword.get(opts, :data, [])))
     }
   end
-
-  @doc """
-  The feature flags that change the prompt, read from `TalesForge.Ops.Config`.
-  A turn reads them once, at its start.
-  """
-  @spec read_flags() :: %{atom() => boolean()}
-  def read_flags do
-    %{
-      turn_outcome_in_prompt: TalesForge.Ops.Config.turn_outcome_in_prompt?(),
-      npc_first_meeting: TalesForge.Ops.Config.npc_first_meeting?(),
-      skill_detail_level: TalesForge.Ops.Config.skill_detail_level?()
-    }
-  end
-
-  @doc "True when `flag` is on in `ctx`."
-  @spec flag?(t(), atom()) :: boolean()
-  def flag?(%__MODULE__{flags: flags}, flag), do: Map.get(flags, flag, false) == true
 end
 
 defmodule TalesForge.AI.Prompt do

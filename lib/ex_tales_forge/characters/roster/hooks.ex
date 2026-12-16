@@ -4,8 +4,8 @@ defmodule TalesForge.Characters.Roster.Hooks do
   (`TalesForge.Game.Chronicle.Hooks.View`) gives, by slug, the hook texts the
   NPC can tell the player character now and its allowed moves, and what the
   player said to the NPC this turn (`heard`, `/say`, #964), with the facts
-  of a price question (#989). Without a
-  view (the notice profiles), the prompt shows the text of each pack hook.
+  of a price question (#989). Without a view, the prompt shows the text of
+  each pack hook.
   """
 
   @doc "The NPC `context` with its hooks and allowed moves from the chronicle `hooks` view."

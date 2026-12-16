@@ -27,7 +27,7 @@ defmodule TalesForge.Game.IntentInventoryTargetTest do
 
     turn =
       {session, 1}
-      |> State.new({text, action}, flags: State.read_flags(), role: :playtest)
+      |> State.new({text, action}, role: :playtest)
       |> PremiseCheck.Step.check()
       |> Rolls.apply()
 

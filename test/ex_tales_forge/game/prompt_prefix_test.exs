@@ -265,15 +265,12 @@ defmodule TalesForge.Game.PromptPrefixTest do
 
     session
     |> Context.build_gm_context()
-    |> Assemble.gm_messages(
-      %Files.GmTurn{
-        mechanical: %MechanicalResolution{skill: "insight", roll: 14, outcome: "success"},
-        player_action: player_action,
-        handler: handler,
-        turn_number: turn_number
-      },
-      flags: %{}
-    )
+    |> Assemble.gm_messages(%Files.GmTurn{
+      mechanical: %MechanicalResolution{skill: "insight", roll: 14, outcome: "success"},
+      player_action: player_action,
+      handler: handler,
+      turn_number: turn_number
+    })
   end
 
   defp action(text) do

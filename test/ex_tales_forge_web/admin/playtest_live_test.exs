@@ -289,7 +289,7 @@ defmodule TalesForgeWeb.AdminLive.PlaytestLiveTest do
   test "run detail and list show the commit and the flags the run was played under",
        %{conn: conn} do
     sha = "00c370d1a2b3c4d5e6f708192a3b4c5d6e7f8091"
-    flags = %{"skill_detail_level" => "on", "variant" => "default"}
+    flags = %{"inn_world" => "on", "variant" => "default"}
     run = seed_run(git_sha: sha, flags: flags)
     bare = seed_run(persona: "lars")
 
@@ -301,7 +301,7 @@ defmodule TalesForgeWeb.AdminLive.PlaytestLiveTest do
              "00c370d"
            )
 
-    assert has_element?(view, "#run-flags li", "skill_detail_level=on")
+    assert has_element?(view, "#run-flags li", "inn_world=on")
     assert has_element?(view, "#run-flags li", "variant=default")
 
     {:ok, view, _html} = live(conn, ~p"/admin/play/runs/#{bare.id}")

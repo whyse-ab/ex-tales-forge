@@ -25,19 +25,10 @@ defmodule TalesForge.Game.TurnRecordTest do
   alias TalesForge.Repo
 
   @fixture Path.expand("../../fixtures/turn_replay/gorim_c716026a.json", __DIR__)
-  @env ~w(TURN_OUTCOME_IN_PROMPT)
   @buy_text "how about both the stew and the bread? I smile - my stomach says there is room for both"
 
   setup do
-    saved = Map.new(@env, &{&1, System.get_env(&1)})
-    Enum.each(@env, &System.delete_env/1)
-
     on_exit(fn ->
-      Enum.each(saved, fn
-        {key, nil} -> System.delete_env(key)
-        {key, value} -> System.put_env(key, value)
-      end)
-
       System.put_env("LLM_PROVIDER", "mock")
       System.delete_env("XAI_API_KEY")
     end)
