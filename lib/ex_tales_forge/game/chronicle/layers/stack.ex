@@ -21,7 +21,7 @@ defmodule TalesForge.Game.Chronicle.Layers.Stack do
     [
       %{mode: :add, commands: Layers.verb(Commands.Look) ++ Layers.verb(Commands.Leads)},
       %{mode: :add, commands: Places.go_verbs(rows, actor)},
-      %{mode: :add, commands: seen_verbs(rows, actor, seen)},
+      %{mode: :add, commands: seen_verbs(rows, actor, seen) ++ say_verb(seen)},
       %{mode: :add, commands: open_offer_verbs(rows, actor)},
       %{mode: :remove, commands: Layers.Hooks.offered(rows, actor, character)}
     ]
@@ -46,6 +46,11 @@ defmodule TalesForge.Game.Chronicle.Layers.Stack do
       Layers.verb(Commands.Offer, wares(rows, actor)) ++
       Layers.Hooks.visible(rows, actor, seen.people)
   end
+
+  # `/say` while a person is here (#964). The words are free text, so the
+  # chip is the verb only.
+  defp say_verb(%{people: []}), do: []
+  defp say_verb(_seen), do: [%{verb: Commands.Say.grammar().verb, targets: []}]
 
   defp wares(rows, actor), do: Enum.map(Facts.wares(rows, actor), & &1.item)
 
