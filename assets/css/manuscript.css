@@ -492,16 +492,20 @@
 
 /* Laptop: one open book. The story is the left page, #play-sheet is the right
    page, a dark leather cover shows around both, and the leather tabs sit on
-   the right edge of the right page. The story is at most 70ch. */
+   the right edge of the right page. The two pages share one width,
+   --ms-page (#1019), so they stay the same size. The padding is the same on
+   the left and the right, so the book is in the centre of the room. */
 @media (width >= 64rem) {
   .ui-manuscript #play-book {
+    --ms-page: 70ch;
     gap: 0;
-    padding: 1rem 3.5rem 1rem 1.25rem;
+    padding: 1rem 3.5rem;
   }
 
-  .ui-manuscript #story-column {
-    max-width: 70ch;
-    flex: 1 1 70ch;
+  .ui-manuscript #story-column,
+  .ui-manuscript #play-sheet {
+    flex: 0 1 var(--ms-page);
+    max-width: var(--ms-page);
   }
 
   .ui-manuscript #story-column > .play-panel,
@@ -523,9 +527,6 @@
 
   .ui-manuscript #play-sheet {
     position: relative;
-    flex: 0 1 24rem;
-    min-width: 16rem;
-    max-width: 28rem;
     background-color: var(--ms-vellum);
     background-image: linear-gradient(to right, rgb(42 32 22 / 18%), transparent 7%), var(--ms-parchment);
     border: 1px solid var(--ms-leather);
@@ -579,9 +580,11 @@
     overflow: hidden;
   }
 
+  /* The tab content fills the full width of the right page (#1019). */
   .ui-manuscript #play-sheet [role="tabpanel"] > .play-panel {
     flex: 1 1 auto;
     min-height: 0;
+    max-width: none;
     overflow-y: auto;
   }
 }
