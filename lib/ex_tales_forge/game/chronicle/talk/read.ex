@@ -27,8 +27,11 @@ defmodule TalesForge.Game.Chronicle.Talk.Read do
   alias TalesForge.Game.Chronicle.Facts
   alias TalesForge.Game.Chronicle.Offers
 
-  @yes ~w(ok yes yeah yep aye sure)
-  @no ["no", "nah", "nope", "no thanks"]
+  # A short yes or no to an open offer, and its command.
+  @replies Map.merge(
+             Map.new(~w(ok yes yeah yep aye sure), &{&1, "/accept"}),
+             Map.new(["no", "nah", "nope", "no thanks"], &{&1, "/decline"})
+           )
 
   @verb "The player typed this text in a text adventure. Which game command does the text ask for? " <>
           "Talking to someone is /say: a greeting, a question, a remark, or a reply such as hmm or ok. " <>
@@ -86,13 +89,7 @@ defmodule TalesForge.Game.Chronicle.Talk.Read do
       |> String.split()
       |> Enum.join(" ")
 
-    if Offers.open(rows, actor) != nil do
-      cond do
-        words in @yes -> "/accept"
-        words in @no -> "/decline"
-        true -> nil
-      end
-    end
+    if Offers.open(rows, actor), do: @replies[words]
   end
 
   @doc """
