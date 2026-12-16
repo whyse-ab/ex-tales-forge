@@ -27,4 +27,5 @@ Brenna sends the company to Marit. Marit sets her terms: no drinking with guild 
 6. Accept Osric's offer. 6 gold moves, and the company is out. (not yet)
 7. Refuse Osric's offer. No coin moves.
 8. Wil is beside the player when they step outside. (not yet)
-9. At the start, the GM does not mention the lockbox or the chest.
+9. Greet the room on arrival. Brenna answers.
+10. At the start, the GM does not mention the lockbox or the chest.

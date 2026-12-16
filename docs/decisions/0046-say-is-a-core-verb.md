@@ -1,5 +1,7 @@
 # /say is a core verb: the chronicle books what was said
 
+The rule for a `/say` with no person named and more people here is replaced by [0061](0061-a-say-with-no-target-is-said-to-the-room.md): the words go to the room.
+
 - **Date:** 2026-12-16, Bobby, issue 964
 - **Status:** proposed (Fredrik accepts it when he merges the PR of issue 964)
 

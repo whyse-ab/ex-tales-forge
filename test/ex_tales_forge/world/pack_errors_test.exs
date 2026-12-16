@@ -12,9 +12,9 @@ defmodule TalesForge.World.PackErrorsTest do
   describe "load/2" do
     test "the loaded packs are the same maps" do
       for {id, features, hash} <- [
-            {"tin_valley", [], 58_674_929},
-            {"tin_valley", ["inn_world"], 36_560_182},
-            {"tin_valley", ["inn_world", "antagonist", "hierarchical_locations"], 56_237_761}
+            {"tin_valley", [], 66_864_457},
+            {"tin_valley", ["inn_world"], 70_826_293},
+            {"tin_valley", ["inn_world", "antagonist", "hierarchical_locations"], 132_995_951}
           ] do
         assert :erlang.phash2(Pack.load(id, features)) == hash, "#{id} #{inspect(features)}"
       end

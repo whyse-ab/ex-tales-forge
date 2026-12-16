@@ -60,7 +60,7 @@ Each file has:
 - [0043, The turn has no world agents, and prices come from the ledger](0043-remove-world-agents-flag.md)
 - [0044, The turn has no NPC reactions and no NPC dialogue memory](0044-npc-reactions-flags-removed.md)
 - [0045, Player commands follow the traditional MUD core verb list](0045-core-verb-list.md)
-- [0046, /say is a core verb: the chronicle books what was said](0046-say-is-a-core-verb.md)
+- [0046, /say is a core verb: the chronicle books what was said (the rule for more people here replaced by 0061)](0046-say-is-a-core-verb.md)
 - [0047, The old Workflow board is removed from Tales Forge](0047-workflow-board-removed.md)
 - [0048, A skill action rolls one time: the skill split is removed](0048-skill-split-flag-removed.md)
 - [0049, A stored eval set of MUD-speak lines checks the live Jev pick](0049-jev-mud-speak-eval-set.md)
@@ -75,3 +75,4 @@ Each file has:
 - [0058, Swords of Tin Valley starts at the Valley Inn](0058-swords-of-tin-valley-starts-at-the-valley-inn.md)
 - [0059, A command is a verb, slots and a time cost](0059-a-command-is-a-verb-slots-and-a-time-cost.md)
 - [0060, Out-of-sight things are hidden until revealed](0060-out-of-sight-things-are-hidden-until-revealed.md)
+- [0061, A /say with no target is said to the room](0061-a-say-with-no-target-is-said-to-the-room.md)

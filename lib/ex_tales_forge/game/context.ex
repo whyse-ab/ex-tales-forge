@@ -313,8 +313,9 @@ defmodule TalesForge.Game.Context do
   @doc """
   The note that tells the GM to decline the player's request in character
   (`context[:player_request]` is `"decline_nefarious"`, set by the Jev intent
-  path when the safety read labels the message `nefarious`), or nil, which adds
-  nothing to the prompt.
+  path when the safety read labels the message `nefarious`), the question of
+  an unclear turn, the group reaction to words to the room (#1010), or nil,
+  which adds nothing to the prompt.
   """
   @spec player_request_section(map()) :: String.t() | nil
   def player_request_section(%{player_request: "decline_nefarious"}) do
@@ -325,6 +326,15 @@ defmodule TalesForge.Game.Context do
   end
 
   def player_request_section(%{clarify: %{} = clarify}), do: clarify_section(clarify)
+
+  # Words to the room that no one person answers (`Chronicle.Say`, #1010).
+  def player_request_section(%{npc_hooks: %{ask: %{npc: nil, words: words}}}) do
+    """
+    ## The player speaks to the room
+    The player said to the room: "#{words}" No one person answers. The room answers with a short group reaction, in character: for example nods, a murmur or a raised mug. Name no person as the one who answers.
+    """
+  end
+
   def player_request_section(_context), do: nil
 
   # The player's intent was unclear (`TalesForge.Game.Intent.Clarify`): nothing

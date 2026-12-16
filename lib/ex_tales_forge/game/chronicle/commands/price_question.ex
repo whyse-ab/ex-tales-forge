@@ -29,8 +29,10 @@ defmodule TalesForge.Game.Chronicle.Commands.PriceQuestion do
   @typedoc "The reply to a price question."
   @type reply :: {:offer, String.t()} | :wares | nil
 
-  @doc "The reply of `listener` to the `words` of a `/say`, on `rows`."
-  @spec reply([Facts.row()], String.t(), String.t()) :: reply()
+  @doc "The reply of `listener` to the `words` of a `/say`, on `rows`. Words to the room with no listener get nil."
+  @spec reply([Facts.row()], String.t() | nil, String.t()) :: reply()
+  def reply(_rows, nil, _words), do: nil
+
   def reply(rows, listener, words) do
     text = normalize(words)
     wares = ware_ids(rows, listener)
