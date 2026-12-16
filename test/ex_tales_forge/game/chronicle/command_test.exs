@@ -116,7 +116,7 @@ defmodule TalesForge.Game.Chronicle.CommandTest do
 
     test "a booked command costs at least 1 tick", %{id: id, me: me} do
       before = tick(id)
-      assert {:said, _} = ChronicleTyped.run(id, me, "/say Hello")
+      assert {:said, _} = ChronicleTyped.run(id, me, "/say Hello to brenna")
       assert tick(id) >= before + 1
     end
 
