@@ -50,6 +50,17 @@ defmodule TalesForge.Ops.Eval.MudSpeakTest do
            )
   end
 
+  test "the row lists all the people at its place: an NPC who starts there and is not listed is nowhere" do
+    place = &TalesForge.Game.Chronicle.Facts.place(Scene.rows(&1), &2)
+    alone = %{"location_id" => "valley_inn", "present_npcs" => []}
+    listed = %{alone | "present_npcs" => [%{"id" => "innkeep"}]}
+
+    assert place.(alone, "innkeep") == nil
+    assert place.(listed, "innkeep") == "valley_inn"
+    # An NPC who starts at another place stays at its start place.
+    assert place.(alone, "guild_steward") == "market_square"
+  end
+
   test "a leading ' goes to the parser and makes no Jev call" do
     test = self()
 
