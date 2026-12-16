@@ -69,7 +69,7 @@ defmodule TalesForge.Game.Qa0857Test do
 
       t =
         combat_turn(session, text, nil,
-          combat_rolls: %{attack: 60, counter_chance: 0.0, counter: 1}
+          combat_rolls: %{attack: 12, counter_chance: 0.0, counter: 1}
         )
 
       assert t.outcome.combat["defender_id"] == "foe_miner"
@@ -80,9 +80,9 @@ defmodule TalesForge.Game.Qa0857Test do
       assert mech.combat["defender_id"] == "foe_miner"
 
       assert mech.notes =~
-               ~r/^Attack: d100 60 vs \d+ \(melee_combat \d+, a miner's Parry \d+\): miss\./
+               ~r/^Attack: d20 12 vs \d+ \(melee_combat \d+, a miner's Parry \d+\): miss\./
 
-      assert mech.notes =~ "Counterattack: d100 1 vs"
+      assert mech.notes =~ "Counterattack: d20 1 vs"
       assert MechanicalResolution.encode(mech)["combat"]["defender_id"] == "foe_miner"
 
       assert t.outcome.board.world["combat_last"]["text"] == mech.notes
@@ -118,7 +118,7 @@ defmodule TalesForge.Game.Qa0857Test do
     world = %{
       "location_id" => "valley_inn",
       "present_npcs" => ["innkeep"],
-      "combat_last" => %{"text" => "Attack: d100 3 vs 1: miss."}
+      "combat_last" => %{"text" => "Attack: d20 3 vs 1: miss."}
     }
 
     gc = &struct(%TalesForge.Characters.GameCharacter{slug: &1}, &2)
@@ -142,7 +142,7 @@ defmodule TalesForge.Game.Qa0857Test do
              %{id: "foe_miner", wounds_label: "down · 1/1 wounds"}
            ] = PlayComponents.present_npcs(world, cast)
 
-    assert PlayComponents.last_exchange(world) == "Attack: d100 3 vs 1: miss."
+    assert PlayComponents.last_exchange(world) == "Attack: d20 3 vs 1: miss."
   end
 
   describe "a1bed2f5 time and price" do

@@ -436,10 +436,10 @@ defmodule TalesForge.Characters.Creation do
   The price of raising a skill from level `from` to level `to` (0 when `to`
   is not above `from`), from `creation.json` `level_costs`.
 
-      iex> TalesForge.Characters.Creation.level_cost("tin_valley", 0, 25)
-      35
-      iex> TalesForge.Characters.Creation.level_cost("tin_valley", 15, 35)
-      50
+      iex> TalesForge.Characters.Creation.level_cost("tin_valley", 0, 5)
+      7
+      iex> TalesForge.Characters.Creation.level_cost("tin_valley", 3, 7)
+      10
   """
   @spec level_cost(String.t(), non_neg_integer(), non_neg_integer()) :: non_neg_integer()
   def level_cost(adventure_id, from, to),

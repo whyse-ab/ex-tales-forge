@@ -32,8 +32,8 @@ defmodule TalesForgeWeb.AdminLive.TurnViewLiveTest do
           narrative: "Brenna asks: the stew, or the stew and the bread?",
           mechanical_resolution: %{
             "skill" => "persuasion",
-            "roll" => 42,
-            "effective_skill" => 30,
+            "roll" => 8,
+            "effective_skill" => 6,
             "outcome" => "success"
           }
         },
@@ -139,7 +139,7 @@ defmodule TalesForgeWeb.AdminLive.TurnViewLiveTest do
     assert reply =~ "Brenna asks: the stew, or the stew and the bread?"
     assert reply =~ "Brenna asks back."
 
-    assert has_element?(view, "#turn-roll", "Persuasion: d100 42 vs 30: success.")
+    assert has_element?(view, "#turn-roll", "Persuasion: d20 8 vs 6: success.")
     assert has_element?(view, ~s(#turn-npc-purses [data-purse="#{npc.npc_id}"]))
 
     assert has_element?(

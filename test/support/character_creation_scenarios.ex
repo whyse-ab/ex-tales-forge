@@ -42,7 +42,7 @@ defmodule TalesForge.CharacterCreationScenarios do
     d = draft("g-elf")
     d = d |> CC.choose_race("elf") |> ok!() |> CC.choose_class("ranger") |> ok!()
     d = d |> CC.choose_occupation("hunter") |> ok!() |> CC.set_stat("DEX", 16) |> ok!()
-    d |> CC.set_skill("stealth", 20) |> ok!() |> CC.set_name("Mira Vale") |> ok!()
+    d |> CC.set_skill("stealth", 4) |> ok!() |> CC.set_name("Mira Vale") |> ok!()
   end
 
   defp half_elf do
@@ -69,12 +69,12 @@ defmodule TalesForge.CharacterCreationScenarios do
   defp many_errors do
     d = draft("g-bad")
     stats = Map.new(~w(STR DEX CON INT WIS CHA), &{&1, 18})
-    %{d | base_stats: stats, race: "half_elf", race_picks: ["STR"], skills: %{"stealth" => 90}}
+    %{d | base_stats: stats, race: "half_elf", race_picks: ["STR"], skills: %{"stealth" => 18}}
   end
 
   defp over_caps do
     d = draft("g-caps") |> CC.set_name("Cap") |> ok!()
-    %{d | skills: %{"stealth" => 45, "arcana" => 45, "lockpicking" => 45, "history" => 60}}
+    %{d | skills: %{"stealth" => 9, "arcana" => 9, "lockpicking" => 9, "history" => 12}}
   end
 
   @doc "What the public functions return for each draft and input."
@@ -133,7 +133,7 @@ defmodule TalesForge.CharacterCreationScenarios do
   defp merge do
     defaults = %{
       "stats" => %{"STR" => 10, "DEX" => 12},
-      "skills" => %{"stealth" => 20, "arcana" => 10},
+      "skills" => %{"stealth" => 4, "arcana" => 2},
       "ocean" => %{"openness" => 1},
       "name" => "x",
       "coins" => %{"gold" => 1}
@@ -141,7 +141,7 @@ defmodule TalesForge.CharacterCreationScenarios do
 
     overrides = [
       %{},
-      %{"stats" => %{"STR" => 14}, "skills" => %{"arcana" => 0, "history" => 5}},
+      %{"stats" => %{"STR" => 14}, "skills" => %{"arcana" => 0, "history" => 1}},
       %{"ocean" => %{"neuroticism" => -1}, "coins" => %{"silver" => 2}, "name" => "y"},
       %{"skills" => "none"},
       %{"stats" => nil}

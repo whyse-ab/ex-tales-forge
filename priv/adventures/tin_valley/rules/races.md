@@ -1,37 +1,37 @@
 # Racial Mechanics Summary for Skill-Based Fantasy RPG
 
 ## Overview
-This document outlines racial options for a skill-based fantasy RPG where progression is driven by learning from failures, using a 1d100 skill roll system (skills 1 to 100, success on ≤ skill level, LP-driven improvement, stats 3-18). Races (Humans, Elves, Dwarves, Halflings, Half-Elves) provide starting stat modifiers, skill bonuses, and traits to enhance role-playing and build diversity without overshadowing skill progression. Modifiers are modest (+1 or +2, occasional -1) to maintain balance, and skill bonuses align with the 100-150 point starting pool, capped at novice levels (≤25). Traits encourage narrative adventures (e.g., trainer quests) and integrate with failure-driven growth.
+This document outlines racial options for a skill-based fantasy RPG where progression is driven by learning from failures, using a 1d20 skill roll system (success on ≤ skill level, no skill cap, LP-driven improvement, stats 3-18). Races (Humans, Elves, Dwarves, Halflings, Half-Elves) provide starting stat modifiers, skill bonuses, and traits to enhance role-playing and build diversity without overshadowing skill progression. Modifiers are modest (+1 or +2, occasional -1) to maintain balance, and skill bonuses align with the 20-30 point starting pool, capped at novice levels (≤5). Traits encourage narrative adventures (e.g., trainer quests) and integrate with failure-driven growth.
 
 ## Human
 - **Description**: Versatile and resilient, humans adapt quickly, thriving on trial and error.
 - **Stat Modifiers**: +1 to any two stats (player choice).
-- **Skill Bonuses**: +25 starting skill points (freely distributed).
+- **Skill Bonuses**: +5 starting skill points (freely distributed).
 - **Traits**: **Adaptability** – Reroll one failed skill check per session (+1 LP if reroll fails).
 
 ## Elf
 - **Description**: Graceful, long-lived, and attuned to nature/magic, elves learn from subtle mistakes.
 - **Stat Modifiers**: +2 DEX, +1 INT or WIS (choice), -1 CON.
-- **Skill Bonuses**: +15 to Ranged Combat or Arcana, +10 to Survival or Tracking.
-- **Traits**: **Keen Senses** – +10 to Perception-based skills (e.g., Insight, Tracking) in natural settings; **Elven Grace** – Turn one critical failure into a normal failure once per session on DEX-linked skills (+1 LP).
+- **Skill Bonuses**: +3 to Ranged Combat or Arcana, +2 to Survival or Tracking.
+- **Traits**: **Keen Senses** – +2 to Perception-based skills (e.g., Insight, Tracking) in natural settings; **Elven Grace** – Turn one natural 20 fumble into a normal failure once per session on DEX-linked skills (+1 LP).
 
 ## Dwarf
 - **Description**: Sturdy craftsmen, dwarves endure failures in harsh conditions, forging strength.
 - **Stat Modifiers**: +2 CON, +1 STR, -1 CHA.
-- **Skill Bonuses**: +15 to Melee Combat or Crafting, +10 to Survival or Alchemy.
-- **Traits**: **Stonecunning** – +10 to skills involving stone/earth (e.g., Climbing caves, Herbalism for minerals); **Resilience** – Reduce wounds taken by 1 (min 0) once per combat (+1 LP per wound absorbed).
+- **Skill Bonuses**: +3 to Melee Combat or Crafting, +2 to Survival or Alchemy.
+- **Traits**: **Stonecunning** – +2 to skills involving stone/earth (e.g., Climbing caves, Herbalism for minerals); **Resilience** – Reduce wounds taken by 1 (min 0) once per combat (+1 LP per wound absorbed).
 
 ## Halfling
 - **Description**: Cheerful, social, and resilient, halflings find joy in simple pleasures and navigate danger with surprising luck.
 - **Stat Modifiers**: +2 DEX, +1 CHA, -1 STR.
-- **Skill Bonuses**: +15 to Stealth or Cooking, +10 to Persuasion or Trading.
-- **Traits**: **Lucky** – Reroll one critical failure per session (+1 LP if the reroll fails); **Brave** – +10 to resist fear effects and intimidation.
+- **Skill Bonuses**: +3 to Stealth or Cooking, +2 to Persuasion or Trading.
+- **Traits**: **Lucky** – Reroll one natural 20 fumble per session (+1 LP if the reroll fails); **Brave** – +2 to resist fear effects and intimidation.
 
 ## Half-Elf
 - **Description**: Bridging two worlds, half-elves combine human adaptability with elven grace, though they sometimes struggle with identity.
 - **Stat Modifiers**: +1 DEX, +1 CHA.
-- **Skill Bonuses**: +10 to any two skills (player choice).
-- **Traits**: **Versatile Heritage** – Choose one Human or Elf trait at character creation; **Social Chameleon** – +10 to social skills when interacting with either humans or elves.
+- **Skill Bonuses**: +2 to any two skills (player choice).
+- **Traits**: **Versatile Heritage** – Choose one Human or Elf trait at character creation; **Social Chameleon** – +2 to social skills when interacting with either humans or elves.
 
 ---
 

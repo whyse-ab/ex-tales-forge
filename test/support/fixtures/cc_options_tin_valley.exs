@@ -2,21 +2,21 @@
 # Characterization fixture: regenerate only for an intended behaviour change.
 %{
   skills: %{
-    "budget" => 125,
-    "cap" => 25,
-    "class_package" => [15, 10, 5],
+    "budget" => 25,
+    "cap" => 5,
+    "class_package" => [3, 2, 1],
     "level_costs" => [1, 1, 1, 2, 2, 3, 3],
-    "level_step" => 5,
+    "level_step" => 1,
     "min_skills" => 5,
     "race_bonuses" => %{
-      "dwarf" => %{"fixed" => %{"melee_combat" => 15, "survival" => 10}},
-      "elf" => %{"fixed" => %{"ranged_combat" => 15, "survival" => 10}},
-      "gnome" => %{"fixed" => %{"arcana" => 15, "lockpicking" => 10}},
-      "half_elf" => %{"pool" => 15},
-      "halfling" => %{"fixed" => %{"lockpicking" => 10, "stealth" => 15}},
-      "human" => %{"pool" => 25}
+      "dwarf" => %{"fixed" => %{"melee_combat" => 3, "survival" => 2}},
+      "elf" => %{"fixed" => %{"ranged_combat" => 3, "survival" => 2}},
+      "gnome" => %{"fixed" => %{"arcana" => 3, "lockpicking" => 2}},
+      "half_elf" => %{"pool" => 3},
+      "halfling" => %{"fixed" => %{"lockpicking" => 2, "stealth" => 3}},
+      "human" => %{"pool" => 5}
     },
-    "signature_cap" => 35,
+    "signature_cap" => 7,
     "signature_max" => 2
   },
   classes: [
@@ -31,42 +31,42 @@
       id: "herbalist",
       description: "Knows the land and its remedies: herbs, tracks and survival.",
       stats: %{"CON" => 1, "WIS" => 2},
-      skills: %{"arcana" => 10, "survival" => 15, "tracking" => 5},
+      skills: %{"arcana" => 2, "survival" => 3, "tracking" => 1},
       occupation: "herbalist"
     },
     %{
       id: "priest",
       description: "A voice of faith: insight, persuasion and old stories.",
       stats: %{"CHA" => 1, "WIS" => 2},
-      skills: %{"history" => 5, "insight" => 15, "persuasion" => 10},
+      skills: %{"history" => 1, "insight" => 3, "persuasion" => 2},
       occupation: "priest"
     },
     %{
       id: "ranger",
       description: "At home in the wild: bow, tracks and survival.",
       stats: %{"DEX" => 2, "WIS" => 1},
-      skills: %{"ranged_combat" => 15, "survival" => 5, "tracking" => 10},
+      skills: %{"ranged_combat" => 3, "survival" => 1, "tracking" => 2},
       occupation: "hunter"
     },
     %{
       id: "scholar",
       description: "A student of old books, older languages and strange lore.",
       stats: %{"INT" => 2, "WIS" => 1},
-      skills: %{"arcana" => 15, "history" => 10, "insight" => 5},
+      skills: %{"arcana" => 3, "history" => 2, "insight" => 1},
       occupation: "scholar"
     },
     %{
       id: "thief",
       description: "Quiet hands and a quick tongue: stealth, locks and lies.",
       stats: %{"DEX" => 2, "INT" => 1},
-      skills: %{"deception" => 5, "lockpicking" => 10, "stealth" => 15},
+      skills: %{"deception" => 1, "lockpicking" => 2, "stealth" => 3},
       occupation: "thief"
     },
     %{
       id: "warrior",
       description: "Trained to fight: melee, tactics and a hard stare.",
       stats: %{"CON" => 1, "STR" => 2},
-      skills: %{"intimidation" => 5, "melee_combat" => 15, "tactics" => 10},
+      skills: %{"intimidation" => 1, "melee_combat" => 3, "tactics" => 2},
       occupation: "soldier"
     }
   ],
@@ -75,126 +75,126 @@
     %{
       id: "laborer",
       description: "Hauled, dug and built for a day's wage.",
-      skills: %{"climbing" => 10, "survival" => 5, "unarmed_combat" => 10}
+      skills: %{"climbing" => 2, "survival" => 1, "unarmed_combat" => 2}
     },
     %{
       id: "innkeep",
       description: "Kept an inn: rooms, rumours and regulars.",
-      skills: %{"etiquette" => 5, "insight" => 10, "persuasion" => 10}
+      skills: %{"etiquette" => 1, "insight" => 2, "persuasion" => 2}
     },
     %{
       id: "barkeep",
       description: "Poured drinks and kept the peace across the bar.",
       skills: %{
-        "insight" => 10,
-        "intimidation" => 5,
-        "persuasion" => 10,
-        "unarmed_combat" => 5
+        "insight" => 2,
+        "intimidation" => 1,
+        "persuasion" => 2,
+        "unarmed_combat" => 1
       }
     },
     %{
       id: "merchant",
       description: "Bought cheap, sold dear and read every buyer.",
       skills: %{
-        "deception" => 10,
-        "etiquette" => 5,
-        "insight" => 5,
-        "persuasion" => 10
+        "deception" => 2,
+        "etiquette" => 1,
+        "insight" => 1,
+        "persuasion" => 2
       }
     },
     %{
       id: "guard",
       description: "Stood watch on a gate, a wall or someone important.",
       skills: %{
-        "insight" => 5,
-        "intimidation" => 10,
-        "melee_combat" => 10,
-        "tactics" => 5
+        "insight" => 1,
+        "intimidation" => 2,
+        "melee_combat" => 2,
+        "tactics" => 1
       }
     },
     %{
       id: "soldier",
       description: "Marched, drilled and fought in someone's war.",
       skills: %{
-        "melee_combat" => 10,
-        "ranged_combat" => 5,
-        "survival" => 5,
-        "tactics" => 10
+        "melee_combat" => 2,
+        "ranged_combat" => 1,
+        "survival" => 1,
+        "tactics" => 2
       }
     },
     %{
       id: "hunter",
       description: "Tracked game through the wilds to feed a village.",
       skills: %{
-        "ranged_combat" => 10,
-        "stealth" => 5,
-        "survival" => 5,
-        "tracking" => 10
+        "ranged_combat" => 2,
+        "stealth" => 1,
+        "survival" => 1,
+        "tracking" => 2
       }
     },
     %{
       id: "miner",
       description: "Worked the dark seams under the hills.",
-      skills: %{"climbing" => 10, "melee_combat" => 10, "survival" => 5}
+      skills: %{"climbing" => 2, "melee_combat" => 2, "survival" => 1}
     },
     %{
       id: "prospector",
       description: "Walked the hills with a pick, looking for the next vein.",
       skills: %{
-        "climbing" => 10,
-        "melee_combat" => 5,
-        "survival" => 10,
-        "tracking" => 5
+        "climbing" => 2,
+        "melee_combat" => 1,
+        "survival" => 2,
+        "tracking" => 1
       }
     },
     %{
       id: "smith",
       description: "Worked iron at a forge: tools, blades and long hot days.",
-      skills: %{"insight" => 5, "melee_combat" => 10, "persuasion" => 10}
+      skills: %{"insight" => 1, "melee_combat" => 2, "persuasion" => 2}
     },
     %{
       id: "priest",
       description: "Served a temple, its rites and its people.",
       skills: %{
-        "etiquette" => 5,
-        "history" => 10,
-        "insight" => 10,
-        "persuasion" => 5
+        "etiquette" => 1,
+        "history" => 2,
+        "insight" => 2,
+        "persuasion" => 1
       }
     },
     %{
       id: "scholar",
       description: "Studied old books, older languages and stranger lore.",
-      skills: %{"arcana" => 10, "history" => 10, "insight" => 5}
+      skills: %{"arcana" => 2, "history" => 2, "insight" => 1}
     },
     %{
       id: "herbalist",
       description: "Gathered herbs and made remedies for the sick.",
       skills: %{
-        "history" => 5,
-        "insight" => 10,
-        "survival" => 10,
-        "tracking" => 5
+        "history" => 1,
+        "insight" => 2,
+        "survival" => 2,
+        "tracking" => 1
       }
     },
     %{
       id: "thief",
       description: "Lived off locks, pockets and shadows.",
       skills: %{
-        "deception" => 5,
-        "dodge" => 5,
-        "lockpicking" => 10,
-        "stealth" => 10
+        "deception" => 1,
+        "dodge" => 1,
+        "lockpicking" => 2,
+        "stealth" => 2
       }
     },
     %{
       id: "noble",
       description: "Grew up at court among titles, manners and feuds.",
       skills: %{
-        "etiquette" => 10,
-        "history" => 5,
-        "insight" => 5,
-        "persuasion" => 10
+        "etiquette" => 2,
+        "history" => 1,
+        "insight" => 1,
+        "persuasion" => 2
       }
     }
   ],
@@ -211,7 +211,7 @@
         "replaces" => %{}
       },
       stats: %{},
-      skill_bonus: %{"pool" => 25}
+      skill_bonus: %{"pool" => 5}
     },
     %{
       id: "dwarf",
@@ -219,7 +219,7 @@
         "Sturdy craftsfolk who endure harsh conditions. +2 CON, +1 STR, -1 CHA; Melee Combat +3, Survival +2.",
       choice: nil,
       stats: %{"CHA" => -1, "CON" => 2, "STR" => 1},
-      skill_bonus: %{"fixed" => %{"melee_combat" => 15, "survival" => 10}}
+      skill_bonus: %{"fixed" => %{"melee_combat" => 3, "survival" => 2}}
     },
     %{
       id: "elf",
@@ -232,7 +232,7 @@
         "replaces" => %{"INT" => 1}
       },
       stats: %{"CON" => -1, "DEX" => 2, "INT" => 1},
-      skill_bonus: %{"fixed" => %{"ranged_combat" => 15, "survival" => 10}}
+      skill_bonus: %{"fixed" => %{"ranged_combat" => 3, "survival" => 2}}
     },
     %{
       id: "half_elf",
@@ -240,7 +240,7 @@
         "Bridging two worlds, with human adaptability and elven grace. +1 DEX, +1 CHA, +3 skill points.",
       choice: nil,
       stats: %{"CHA" => 1, "DEX" => 1},
-      skill_bonus: %{"pool" => 15}
+      skill_bonus: %{"pool" => 3}
     },
     %{
       id: "halfling",
@@ -248,7 +248,7 @@
         "Cheerful, social and lucky in danger. +2 DEX, +1 CHA, -1 STR; Stealth +3, Lockpicking +2.",
       choice: nil,
       stats: %{"CHA" => 1, "DEX" => 2, "STR" => -1},
-      skill_bonus: %{"fixed" => %{"lockpicking" => 10, "stealth" => 15}}
+      skill_bonus: %{"fixed" => %{"lockpicking" => 2, "stealth" => 3}}
     }
   ],
   skill_list: [

@@ -18,14 +18,14 @@
     ],
     "occupation": "soldier",
     "skills": {
-      "tactics": 30,
-      "melee_combat": 25,
-      "survival": 25,
-      "insight": 20,
-      "ranged_combat": 20,
-      "climbing": 20,
-      "tracking": 15,
-      "intimidation": 15
+      "tactics": 6,
+      "melee_combat": 5,
+      "survival": 5,
+      "insight": 4,
+      "ranged_combat": 4,
+      "climbing": 4,
+      "tracking": 3,
+      "intimidation": 3
     },
     "concept": "A sellsword who survives by reading the ground before a fight and never walks in without a plan."
   },
@@ -43,12 +43,12 @@
     },
     "occupation": "priest",
     "skills": {
-      "persuasion": 35,
-      "insight": 25,
-      "deception": 25,
-      "etiquette": 25,
-      "history": 25,
-      "intimidation": 5
+      "persuasion": 7,
+      "insight": 5,
+      "deception": 5,
+      "etiquette": 5,
+      "history": 5,
+      "intimidation": 1
     },
     "concept": "A wandering lay preacher with a silver tongue and a taste for a good scene, who would rather talk a fight down than draw steel."
   },
@@ -66,14 +66,14 @@
     },
     "occupation": "miner",
     "skills": {
-      "survival": 30,
-      "tracking": 25,
-      "arcana": 25,
-      "melee_combat": 25,
-      "insight": 25,
-      "climbing": 20,
-      "intimidation": 15,
-      "unarmed_combat": 5
+      "survival": 6,
+      "tracking": 5,
+      "arcana": 5,
+      "melee_combat": 5,
+      "insight": 5,
+      "climbing": 4,
+      "intimidation": 3,
+      "unarmed_combat": 1
     },
     "concept": "A gruff, plain-spoken dwarf herbalist, an outsider in a human mining valley, quietly hoping the valley will come to see who she really is."
   },
@@ -94,14 +94,14 @@
     ],
     "occupation": "hunter",
     "skills": {
-      "ranged_combat": 35,
-      "tracking": 25,
-      "survival": 25,
-      "stealth": 25,
-      "dodge": 25,
-      "melee_combat": 20,
-      "climbing": 20,
-      "insight": 5
+      "ranged_combat": 7,
+      "tracking": 5,
+      "survival": 5,
+      "stealth": 5,
+      "dodge": 5,
+      "melee_combat": 4,
+      "climbing": 4,
+      "insight": 1
     },
     "concept": "A ranger and tracker who wants a real quest, a fight worth winning and a name the Guild will remember."
   },
@@ -123,12 +123,12 @@
     ],
     "occupation": "soldier",
     "skills": {
-      "melee_combat": 35,
-      "dodge": 35,
-      "tactics": 25,
-      "intimidation": 25,
-      "survival": 15,
-      "ranged_combat": 10
+      "melee_combat": 7,
+      "dodge": 7,
+      "tactics": 5,
+      "intimidation": 5,
+      "survival": 3,
+      "ranged_combat": 2
     },
     "concept": "The strongest build the rules allow: maxed strength and toughness, everything else dumped, here for the loot."
   }

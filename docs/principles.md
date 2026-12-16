@@ -15,7 +15,7 @@ Good design is design that is easier to change than the alternative. Every decis
    Logic is plain data in, plain data out. Saving, sending, calling an API or an LLM happen at the edges, where they are easy to see, test and replace.
 
 4. Irreversible decisions → Reversibility.
-   No decision is final. Hide vendors, services and formats behind a small boundary so they can be swapped. Ship risky behaviour behind a switch.
+   No decision is final. Hide vendors, services and formats behind a small boundary so they can be swapped. New code replaces old code in the same PR, with tests as the safety net; no feature flags.
 
 5. Decay → No broken windows.
    One tolerated mess invites the next. The code health ratchet makes today the worst the code may ever be: no metric may get worse, and every improvement becomes the new floor.

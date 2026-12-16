@@ -7,10 +7,10 @@ defmodule TalesForge.Game.Rules.ProgressionCharacterizationTest do
 
   alias TalesForge.Game.Rules.Progression
 
-  # Skills below and at or above the reflection level (50), banked LP as a
+  # Skills below and at or above the reflection level (10), banked LP as a
   # float, an integer, a string and zero, and a skill with LP but no level.
   @character %{
-    "skills" => %{"climbing" => 25, "stealth" => 60, "lore" => 55, "dodge" => 10, "zeal" => 70},
+    "skills" => %{"climbing" => 5, "stealth" => 12, "lore" => 11, "dodge" => 2, "zeal" => 14},
     "learning_points" => %{
       "climbing" => 5.0,
       "stealth" => 3,
@@ -22,9 +22,9 @@ defmodule TalesForge.Game.Rules.ProgressionCharacterizationTest do
   }
 
   @rolls %{
-    "climbing" => [3, {55, 5}],
-    "stealth" => [90, 91],
-    "swim" => [{99, 4}],
+    "climbing" => [3, 11],
+    "stealth" => [18, 19],
+    "swim" => [19],
     "lore" => [10]
   }
 
@@ -41,42 +41,42 @@ defmodule TalesForge.Game.Rules.ProgressionCharacterizationTest do
                     "zeal" => 2.0
                   },
                   "skills" => %{
-                    "climbing" => 30,
-                    "dodge" => 10,
-                    "lore" => 55,
-                    "stealth" => 60,
-                    "swim" => 4,
-                    "zeal" => 70
+                    "climbing" => 6,
+                    "dodge" => 2,
+                    "lore" => 11,
+                    "stealth" => 12,
+                    "swim" => 1,
+                    "zeal" => 14
                   }
                 },
                 [
                   %{
                     "improved" => false,
                     "lp_spent" => 2,
-                    "raw_skill" => 25,
+                    "raw_skill" => 5,
                     "roll" => 3,
                     "skill" => "climbing"
                   },
                   %{
-                    "effective_after" => 30,
-                    "effective_before" => 25,
-                    "gain" => 5,
+                    "effective_after" => 6,
+                    "effective_before" => 5,
+                    "gain" => 1,
                     "improved" => true,
                     "lp_cleared" => 1,
                     "lp_spent" => 2,
-                    "raw_skill" => 25,
-                    "roll" => 55,
+                    "raw_skill" => 5,
+                    "roll" => 11,
                     "skill" => "climbing"
                   },
                   %{
-                    "effective_after" => 4,
-                    "effective_before" => 15,
-                    "gain" => 4,
+                    "effective_after" => 1,
+                    "effective_before" => 3,
+                    "gain" => 1,
                     "improved" => true,
                     "lp_cleared" => 1,
                     "lp_spent" => 1,
                     "raw_skill" => 0,
-                    "roll" => 99,
+                    "roll" => 19,
                     "skill" => "swim"
                   }
                 ], ["lore", "stealth", "zeal"]}
@@ -94,50 +94,50 @@ defmodule TalesForge.Game.Rules.ProgressionCharacterizationTest do
                     "zeal" => 2.0
                   },
                   "skills" => %{
-                    "climbing" => 30,
-                    "dodge" => 10,
-                    "lore" => 55,
-                    "stealth" => 60,
-                    "swim" => 4,
-                    "zeal" => 70
+                    "climbing" => 6,
+                    "dodge" => 2,
+                    "lore" => 11,
+                    "stealth" => 12,
+                    "swim" => 1,
+                    "zeal" => 14
                   }
                 },
                 [
                   %{
                     "improved" => false,
                     "lp_spent" => 2,
-                    "raw_skill" => 25,
+                    "raw_skill" => 5,
                     "roll" => 3,
                     "skill" => "climbing"
                   },
                   %{
-                    "effective_after" => 30,
-                    "effective_before" => 25,
-                    "gain" => 5,
+                    "effective_after" => 6,
+                    "effective_before" => 5,
+                    "gain" => 1,
                     "improved" => true,
                     "lp_cleared" => 1,
                     "lp_spent" => 2,
-                    "raw_skill" => 25,
-                    "roll" => 55,
+                    "raw_skill" => 5,
+                    "roll" => 11,
                     "skill" => "climbing"
                   },
                   %{
                     "improved" => false,
                     "lp_cleared" => 0,
                     "lp_spent" => 4,
-                    "raw_skill" => 55,
+                    "raw_skill" => 11,
                     "roll" => 10,
                     "skill" => "lore"
                   },
                   %{
-                    "effective_after" => 4,
-                    "effective_before" => 15,
-                    "gain" => 4,
+                    "effective_after" => 1,
+                    "effective_before" => 3,
+                    "gain" => 1,
                     "improved" => true,
                     "lp_cleared" => 1,
                     "lp_spent" => 1,
                     "raw_skill" => 0,
-                    "roll" => 99,
+                    "roll" => 19,
                     "skill" => "swim"
                   }
                 ], ["stealth", "zeal"]}
@@ -155,30 +155,30 @@ defmodule TalesForge.Game.Rules.ProgressionCharacterizationTest do
                     "zeal" => 2.0
                   },
                   "skills" => %{
-                    "climbing" => 30,
-                    "dodge" => 10,
-                    "lore" => 55,
-                    "stealth" => 60,
-                    "zeal" => 70
+                    "climbing" => 6,
+                    "dodge" => 2,
+                    "lore" => 11,
+                    "stealth" => 12,
+                    "zeal" => 14
                   }
                 },
                 [
                   %{
                     "improved" => false,
                     "lp_spent" => 2,
-                    "raw_skill" => 25,
+                    "raw_skill" => 5,
                     "roll" => 3,
                     "skill" => "climbing"
                   },
                   %{
-                    "effective_after" => 30,
-                    "effective_before" => 25,
-                    "gain" => 5,
+                    "effective_after" => 6,
+                    "effective_before" => 5,
+                    "gain" => 1,
                     "improved" => true,
                     "lp_cleared" => 1,
                     "lp_spent" => 2,
-                    "raw_skill" => 25,
-                    "roll" => 55,
+                    "raw_skill" => 5,
+                    "roll" => 11,
                     "skill" => "climbing"
                   }
                 ], ["stealth", "zeal"]}
@@ -196,11 +196,11 @@ defmodule TalesForge.Game.Rules.ProgressionCharacterizationTest do
                     "zeal" => 2.0
                   },
                   "skills" => %{
-                    "climbing" => 25,
-                    "dodge" => 10,
-                    "lore" => 55,
-                    "stealth" => 60,
-                    "zeal" => 70
+                    "climbing" => 5,
+                    "dodge" => 2,
+                    "lore" => 11,
+                    "stealth" => 12,
+                    "zeal" => 14
                   }
                 }, [], []}
     end

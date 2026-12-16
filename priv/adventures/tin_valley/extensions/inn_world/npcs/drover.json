@@ -6,8 +6,8 @@
     "occupation": "merchant"
   },
   "skills": {
-    "persuasion": 35,
-    "survival": 30
+    "persuasion": 7,
+    "survival": 6
   },
   "fee_copper": 30,
   "motivations": {
