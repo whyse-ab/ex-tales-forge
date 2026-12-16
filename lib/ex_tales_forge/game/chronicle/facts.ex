@@ -5,10 +5,15 @@ defmodule TalesForge.Game.Chronicle.Facts do
   tick, open offers and what a character perceives come from the facts
   here. Nothing here writes.
 
-  A stack is the quantity of one item at one place. The quantity is stored
-  on the `at` fact, so one item id can have stacks at many places.
+  A stack is the quantity of one item at one holder. The quantity is stored
+  on the `at` fact, so one item id can have stacks at many holders.
+
+  Since #990 every item is in exactly one place in an object tree: a room
+  (on its ground), a container, a person, or `"gone"`. The `at` fact holds
+  that one holder in `"place"`.
   """
 
+  alias TalesForge.Game.Chronicle.Containers
   alias TalesForge.World.Prices
 
   @typedoc "A chronicle row: `kind` is `chronicle.fact` or `chronicle.refusal`, `tick` its game time tick."
@@ -29,8 +34,6 @@ defmodule TalesForge.Game.Chronicle.Facts do
           copper: integer()
         }
 
-  @fact "chronicle.fact"
-
   @doc "The game time tick: the tick of the last row, 0 for an empty chronicle."
   @spec tick([row()]) :: integer()
   def tick([]), do: 0
@@ -43,20 +46,25 @@ defmodule TalesForge.Game.Chronicle.Facts do
     for id <- items(rows), q = Map.get(stacks, {id, who}, 0), q > 0, do: stack(rows, id, q)
   end
 
-  @doc "The items on the ground at `place`, with their quantities, in chronicle order."
+  @doc "The items on the ground of the room `place`, with their quantities, in chronicle order. A container on the ground is not an item here."
   @spec ground([row()], String.t() | nil) :: [stack()]
-  def ground(rows, place) do
-    stacks = stacks(rows)
+  def ground(rows, place),
+    do: for(s <- Containers.contents(rows, place), s.id in items(rows), do: s)
 
-    for id <- items(rows),
-        q = Map.get(stacks, {id, {:ground, place}}, 0),
-        q > 0,
-        do: stack(rows, id, q)
+  @doc "How many of `item` are at `holder`: a room id, a container id, a person id or `\"gone\"`."
+  @spec quantity([row()], String.t(), String.t() | nil) :: non_neg_integer()
+  def quantity(rows, item, holder), do: Map.get(stacks(rows), {item, holder}, 0)
+
+  @doc "The items in the stock container of the seller `seller`, with their quantities, in chronicle order. This is the one stock read."
+  @spec stock([row()], String.t()) :: [stack()]
+  def stock(rows, seller) do
+    container = Containers.stock_container(rows, seller)
+    for s <- Containers.contents(rows, container), s.id in items(rows), do: s
   end
 
-  @doc "How many of `item` are at `place`: a person id, `{:ground, place}` or `\"gone\"`."
-  @spec quantity([row()], String.t(), term()) :: non_neg_integer()
-  def quantity(rows, item, place), do: Map.get(stacks(rows), {item, place}, 0)
+  @doc "The holder that a seller's stock moves from and to: its stock container."
+  @spec stock_holder([row()], String.t()) :: String.t() | nil
+  def stock_holder(rows, seller), do: Containers.stock_container(rows, seller)
 
   @doc "The copper in the purse of `who`: the last `purse` fact, 0 when there is none."
   @spec purse([row()], String.t()) :: integer()
@@ -75,19 +83,22 @@ defmodule TalesForge.Game.Chronicle.Facts do
   @doc "The items `seller` has in stock and sells, with the price of each: the seller's allowed moves."
   @spec wares([row()], String.t()) :: [%{item: String.t(), copper: integer()}]
   def wares(rows, seller) do
-    for %{id: item, name: name} <- inventory(rows, seller),
+    for %{id: item, name: name} <- stock(rows, seller),
         price = price(rows, seller, item),
         price != nil,
         do: %{item: name, copper: price}
   end
 
-  @doc "What `actor` perceives, by name: the items on the ground and the other people at its place."
+  @doc """
+  What `actor` perceives, by name: the visible items and the visible
+  containers (`items`), and the other people at its place (`people`).
+  """
   @spec perceives([row()], String.t()) :: %{items: [String.t()], people: [String.t()]}
   def perceives(rows, actor) do
     seen = perceived(rows, actor)
 
     %{
-      items: Enum.map(seen.ground, &name(rows, &1)),
+      items: Enum.map(seen.items ++ seen.containers, &name(rows, &1)),
       people: Enum.map(seen.people, &name(rows, &1))
     }
   end
@@ -110,29 +121,23 @@ defmodule TalesForge.Game.Chronicle.Facts do
 
   @doc "The place of the person `id`, or nil."
   @spec place([row()], String.t()) :: String.t() | nil
-  def place(rows, id) do
-    rows
-    |> facts("at")
-    |> Enum.filter(&(&1["thing"] == id))
-    |> List.last(%{})
-    |> Map.get("place")
-  end
+  defdelegate place(rows, id), to: Containers, as: :holder
 
-  @doc "What `actor` perceives, by id: the items on the ground at its place (`ground`) and the other people at its place (`people`)."
-  @spec perceived([row()], String.t()) :: %{ground: [String.t()], people: [String.t()]}
-  def perceived(rows, actor) do
-    here = place(rows, actor)
+  @doc """
+  What `actor` perceives, by id, from the object tree: the visible items
+  (`items`), the visible containers (`containers`), and the other people at
+  its place (`people`).
 
-    %{
-      ground: Enum.map(ground(rows, here), & &1.id),
-      people:
-        for(
-          {id, %{"kind" => "person"}} <- things(rows),
-          id != actor and place(rows, id) == here,
-          do: id
-        )
-    }
-  end
+  The visible things are the things and containers in the room, the
+  contents of open containers in the room (and in open containers carried by
+  people here), recursively. Nothing inside a closed container is visible.
+  """
+  @spec perceived([row()], String.t()) :: %{
+          items: [String.t()],
+          containers: [String.t()],
+          people: [String.t()]
+        }
+  defdelegate perceived(rows, actor), to: Containers, as: :visible
 
   @doc """
   The places of the chronicle as a world map for the movement and travel rules
@@ -153,11 +158,9 @@ defmodule TalesForge.Game.Chronicle.Facts do
   @spec people([row()]) :: [String.t()]
   def people(rows), do: for({id, %{"kind" => "person"}} <- things(rows), do: id)
 
-  # The things the chronicle knows, by id, in the order they were added.
   @doc false
   @spec things([row()]) :: [{String.t(), map()}]
-  def things(rows),
-    do: rows |> facts("thing") |> Enum.map(&{&1["id"], &1}) |> Enum.uniq_by(&elem(&1, 0))
+  defdelegate things(rows), to: Containers
 
   @doc false
   @spec items([row()]) :: [String.t()]
@@ -165,23 +168,8 @@ defmodule TalesForge.Game.Chronicle.Facts do
 
   defp stack(rows, id, quantity), do: %{id: id, name: name(rows, id), quantity: quantity}
 
-  # The stacks: `%{{item, place} => quantity}`. An `at` fact with a quantity
-  # sets the stack of the item at that place. An `at` fact without one moves
-  # the whole item: the item leaves every other place, and 1 is here.
-  defp stacks(rows) do
-    rows
-    |> facts("at")
-    |> Enum.reduce(%{}, fn at, stacks ->
-      item = at["thing"]
-      key = if at["place"] == "ground", do: {:ground, at["in"]}, else: at["place"]
-
-      stacks = if Map.has_key?(at, "quantity"), do: stacks, else: leave(stacks, item)
-      Map.put(stacks, {item, key}, Map.get(at, "quantity", 1))
-    end)
-  end
-
-  # The stacks without `item`: it leaves every place.
-  defp leave(stacks, item), do: Map.filter(stacks, fn {{id, _place}, _q} -> id != item end)
+  # The stacks `%{{thing, holder} => quantity}` (`Containers.stacks/1`).
+  defp stacks(rows), do: Containers.stacks(rows)
 
   @doc "The ids of the items that `npc` has a price for."
   @spec sold([row()], String.t()) :: [String.t()]
@@ -242,7 +230,5 @@ defmodule TalesForge.Game.Chronicle.Facts do
 
   @doc false
   @spec facts([row()], String.t()) :: [map()]
-  def facts(rows, fact) do
-    for %{kind: @fact, payload: %{"fact" => ^fact} = payload} <- rows, do: payload
-  end
+  defdelegate facts(rows, fact), to: Containers
 end

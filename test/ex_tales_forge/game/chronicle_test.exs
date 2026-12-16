@@ -18,10 +18,13 @@ defmodule TalesForge.Game.ChronicleTest do
     %{"fact" => "thing", "id" => "rope", "name" => "rope", "kind" => "item"},
     %{"fact" => "at", "thing" => "gavin", "place" => "inn"},
     %{"fact" => "at", "thing" => "brenna", "place" => "inn"},
-    %{"fact" => "at", "thing" => "axe", "place" => "ground", "in" => "inn"},
-    %{"fact" => "at", "thing" => "pouch", "place" => "ground", "in" => "inn"},
-    %{"fact" => "at", "thing" => "stew", "place" => "brenna"},
-    %{"fact" => "at", "thing" => "rope", "place" => "ground", "in" => "cellar"},
+    %{"fact" => "at", "thing" => "axe", "place" => "inn"},
+    %{"fact" => "at", "thing" => "pouch", "place" => "inn"},
+    %{"fact" => "thing", "id" => "bar_counter", "name" => "bar counter", "kind" => "container"},
+    %{"fact" => "at", "thing" => "bar_counter", "place" => "inn"},
+    %{"fact" => "stock_in", "seller" => "brenna", "container" => "bar_counter"},
+    %{"fact" => "at", "thing" => "stew", "place" => "bar_counter"},
+    %{"fact" => "at", "thing" => "rope", "place" => "cellar"},
     %{"fact" => "purse", "who" => "gavin", "copper" => 10},
     %{"fact" => "purse", "who" => "brenna", "copper" => 20},
     %{"fact" => "price", "seller" => "brenna", "item" => "stew", "copper" => 5},
@@ -68,13 +71,18 @@ defmodule TalesForge.Game.ChronicleTest do
   defp refusals(id), do: for(%{kind: "chronicle.refusal"} = row <- rows(id), do: row.payload)
 
   test "/look lists what Gavin perceives", %{id: id} do
-    assert {:ok, "you see: - axe - small pouch"} = cmd(id, "/look")
+    assert {:ok,
+            "You are in inn. People here: Brenna. On the ground: axe, small pouch. The bar counter is open. On the bar counter: stew."} =
+             cmd(id, "/look")
   end
 
   test "/pick up axe moves the axe to Gavin's derived inventory", %{id: id} do
     assert {:ok, _} = cmd(id, "/pick up axe")
     assert Chronicle.inventory(rows(id), "gavin") == [stack("axe")]
-    assert {:ok, "you see: - small pouch"} = cmd(id, "/look")
+
+    assert {:ok,
+            "You are in inn. People here: Brenna. On the ground: small pouch. The bar counter is open. On the bar counter: stew."} =
+             cmd(id, "/look")
   end
 
   test "/buy stew from brenna books the facts and moves the coins", %{id: id} do
@@ -91,7 +99,7 @@ defmodule TalesForge.Game.ChronicleTest do
              ]
 
     assert Enum.map(Enum.take(new, 2), & &1.payload) == [
-             %{"fact" => "at", "thing" => "stew", "place" => "brenna", "quantity" => 0},
+             %{"fact" => "at", "thing" => "stew", "place" => "bar_counter", "quantity" => 0},
              %{"fact" => "at", "thing" => "stew", "place" => "gone", "quantity" => 1}
            ]
 
@@ -119,7 +127,7 @@ defmodule TalesForge.Game.ChronicleTest do
 
     assert {:refused, _} = cmd(id, "/buy stew from brenna")
     assert [%{"reason" => "you have too little coin"}] = refusals(id)
-    assert Chronicle.inventory(rows(id), "brenna") == [stack("stew")]
+    assert Facts.stock(rows(id), "brenna") == [stack("stew")]
     assert Chronicle.purse(rows(id), "gavin") == 2
     assert Chronicle.purse(rows(id), "brenna") == 20
     assert Chronicle.tick(rows(id)) == 0
@@ -138,12 +146,12 @@ defmodule TalesForge.Game.ChronicleTest do
   end
 
   test "allowed commands offer /pick up axe only while the axe is perceivable", %{id: id} do
-    assert %{verb: "/pick up", targets: ["axe", "small pouch"]} =
+    assert %{verb: "/pick up", targets: ["axe", "small pouch", "stew"]} =
              Enum.find(Instance.chronicle(id, {:allowed, "gavin"}), &(&1.verb == "/pick up"))
 
     cmd(id, "/pick up axe")
 
-    assert %{targets: ["small pouch"]} =
+    assert %{targets: ["small pouch", "stew"]} =
              Enum.find(Instance.chronicle(id, {:allowed, "gavin"}), &(&1.verb == "/pick up"))
   end
 
@@ -168,7 +176,7 @@ defmodule TalesForge.Game.ChronicleTest do
              "copper" => 5
            }
 
-    assert Chronicle.inventory(rows(id), "brenna") == [stack("stew")]
+    assert Facts.stock(rows(id), "brenna") == [stack("stew")]
     assert Chronicle.purse(rows(id), "gavin") == 10
   end
 
@@ -179,7 +187,7 @@ defmodule TalesForge.Game.ChronicleTest do
     assert {:refused, _} = Instance.chronicle(id, {:command, "gavin", "/offer axe"})
 
     assert Enum.map(refusals(id), & &1["reason"]) ==
-             ["Brenna has no rope", "Gavin has no axe", "Gavin does not sell axe"]
+             ["Brenna has no rope", "Gavin has no axe", "Gavin has no axe"]
   end
 
   test "Brenna's allowed moves offer only her stock with a price", %{id: id} do

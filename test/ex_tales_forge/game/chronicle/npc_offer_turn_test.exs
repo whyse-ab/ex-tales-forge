@@ -115,14 +115,14 @@ defmodule TalesForge.Game.Chronicle.NpcOfferTurnTest do
        %{id: id, me: me, brenna: brenna} do
     say(id, "/say what does ale cost? to brenna")
     purse = Chronicle.purse(rows(id), me)
-    ale = Facts.quantity(rows(id), "ale_mug", brenna)
+    ale = Facts.quantity(rows(id), "ale_mug", Facts.stock_holder(rows(id), brenna))
 
     assert {:ok, %{status: :chronicle, said: said}} = Sessions.submit_message(id, "ok")
     assert said.command == "/accept"
     assert {:ok, _bought} = said.outcome
 
     assert Chronicle.purse(rows(id), me) == purse - 2
-    assert Facts.quantity(rows(id), "ale_mug", brenna) == ale - 1
+    assert Facts.quantity(rows(id), "ale_mug", Facts.stock_holder(rows(id), brenna)) == ale - 1
     assert Chronicle.open_offer(rows(id), me) == nil
   end
 
@@ -141,7 +141,15 @@ defmodule TalesForge.Game.Chronicle.NpcOfferTurnTest do
        %{id: id, me: me, brenna: brenna} do
     Chronicle.run(
       id,
-      {:seed, [%{"fact" => "at", "thing" => "bread_cheese", "place" => brenna, "quantity" => 0}]}
+      {:seed,
+       [
+         %{
+           "fact" => "at",
+           "thing" => "bread_cheese",
+           "place" => Facts.stock_holder(rows(id), brenna),
+           "quantity" => 0
+         }
+       ]}
     )
 
     before = {goods(id, me), goods(id, brenna)}

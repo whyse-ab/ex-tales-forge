@@ -33,7 +33,10 @@ defmodule TalesForge.Game.Chronicle.GoodsTest do
     %{"fact" => "at", "thing" => "marta", "place" => "cellar"},
     %{"fact" => "at", "thing" => "arrows", "place" => "gavin", "quantity" => 5},
     %{"fact" => "at", "thing" => "axe", "place" => "gavin", "quantity" => 1},
-    %{"fact" => "at", "thing" => "stew", "place" => "brenna", "quantity" => 3},
+    %{"fact" => "thing", "id" => "bar_counter", "name" => "bar counter", "kind" => "container"},
+    %{"fact" => "at", "thing" => "bar_counter", "place" => "inn"},
+    %{"fact" => "stock_in", "seller" => "brenna", "container" => "bar_counter"},
+    %{"fact" => "at", "thing" => "stew", "place" => "bar_counter", "quantity" => 3},
     %{"fact" => "purse", "who" => "gavin", "copper" => 523},
     %{"fact" => "purse", "who" => "brenna", "copper" => 20},
     %{"fact" => "price", "seller" => "brenna", "item" => "stew", "copper" => 5},
@@ -70,7 +73,7 @@ defmodule TalesForge.Game.Chronicle.GoodsTest do
                cmd(id, "gavin", "/sell 2 arrows to brenna")
 
       assert held(id, "gavin") == [{"arrows", 3}, {"axe", 1}]
-      assert held(id, "brenna") == [{"arrows", 2}, {"stew", 3}]
+      assert stock(id, "brenna") == [{"arrows", 2}, {"stew", 3}]
       assert purse(id, "gavin") == 529
       assert purse(id, "brenna") == 14
       assert tick(id) == 1
@@ -79,7 +82,7 @@ defmodule TalesForge.Game.Chronicle.GoodsTest do
     test "/sell with no number sells the whole stack, at the item's value when the NPC has no stock price",
          %{id: id} do
       assert {:ok, _} = cmd(id, "gavin", "/sell axe to brenna")
-      assert held(id, "brenna") == [{"axe", 1}, {"stew", 3}]
+      assert stock(id, "brenna") == [{"axe", 1}, {"stew", 3}]
       assert purse(id, "gavin") == 529
     end
 
@@ -115,7 +118,11 @@ defmodule TalesForge.Game.Chronicle.GoodsTest do
       assert {:ok, "You drop 2 arrows."} = cmd(id, "gavin", "/drop 2 arrows")
       assert held(id, "gavin") == [{"arrows", 3}, {"axe", 1}]
       assert Facts.ground(rows(id), "inn") |> Enum.map(&{&1.id, &1.quantity}) == [{"arrows", 2}]
-      assert {:ok, "you see: - 2 arrows"} = cmd(id, "gavin", "/look")
+
+      assert {:ok,
+              "You are in inn. People here: Brenna. On the ground: 2 arrows. The bar counter is open. On the bar counter: 3 stew."} =
+               cmd(id, "gavin", "/look")
+
       assert tick(id) == 1
     end
 
@@ -144,7 +151,7 @@ defmodule TalesForge.Game.Chronicle.GoodsTest do
     test "/give moves an item to a present person", %{id: id} do
       assert {:ok, "You give the axe to Brenna."} = cmd(id, "gavin", "/give axe to brenna")
       assert held(id, "gavin") == [{"arrows", 5}]
-      assert held(id, "brenna") == [{"axe", 1}, {"stew", 3}]
+      assert held(id, "brenna") == [{"axe", 1}]
       assert tick(id) == 1
     end
 
@@ -202,7 +209,7 @@ defmodule TalesForge.Game.Chronicle.GoodsTest do
   describe "buy with quantities" do
     test "/buy 2 stew from brenna buys two", %{id: id} do
       assert {:ok, _} = cmd(id, "gavin", "/buy 2 stew from brenna")
-      assert held(id, "brenna") == [{"stew", 1}]
+      assert stock(id, "brenna") == [{"stew", 1}]
       assert purse(id, "gavin") == 513
       assert purse(id, "brenna") == 30
     end
@@ -210,7 +217,7 @@ defmodule TalesForge.Game.Chronicle.GoodsTest do
     test "/buy more than the stock is refused", %{id: id} do
       assert {:refused, _} = cmd(id, "gavin", "/buy 4 stew from brenna")
       assert refusals(id) == ["Brenna has no stew"]
-      assert held(id, "brenna") == [{"stew", 3}]
+      assert stock(id, "brenna") == [{"stew", 3}]
       assert tick(id) == 0
     end
   end
@@ -290,7 +297,7 @@ defmodule TalesForge.Game.Chronicle.GoodsTest do
     test "/accept buys the offered goods through the checks of a buy", %{id: id} do
       cmd(id, "brenna", "/offer stew")
       assert {:ok, _} = cmd(id, "gavin", "/accept")
-      assert held(id, "brenna") == [{"stew", 2}]
+      assert stock(id, "brenna") == [{"stew", 2}]
       assert purse(id, "gavin") == 518
       assert purse(id, "brenna") == 25
       assert Chronicle.open_offer(rows(id), "gavin") == nil
@@ -314,7 +321,7 @@ defmodule TalesForge.Game.Chronicle.GoodsTest do
 
       assert {:refused, _} = cmd(id, "gavin", "/accept")
       assert refusals(id) == ["you have too little coin"]
-      assert held(id, "brenna") == [{"stew", 3}]
+      assert stock(id, "brenna") == [{"stew", 3}]
       assert tick(id) == 0
     end
 
@@ -322,7 +329,7 @@ defmodule TalesForge.Game.Chronicle.GoodsTest do
       cmd(id, "brenna", "/offer stew")
       assert {:ok, _} = cmd(id, "gavin", "/decline")
       assert Chronicle.open_offer(rows(id), "gavin") == nil
-      assert held(id, "brenna") == [{"stew", 3}]
+      assert stock(id, "brenna") == [{"stew", 3}]
       assert purse(id, "gavin") == 523
       assert {:refused, _} = cmd(id, "gavin", "/accept")
       assert refusals(id) == ["no offer is open"]
@@ -348,7 +355,7 @@ defmodule TalesForge.Game.Chronicle.GoodsTest do
       cmd(id, "brenna", "/offer stew")
       said = Talk.player(id, "gavin", "Yes.")
       assert said.command == "/accept"
-      assert held(id, "brenna") == [{"stew", 2}]
+      assert stock(id, "brenna") == [{"stew", 2}]
       assert purse(id, "gavin") == 518
     end
 
@@ -375,7 +382,9 @@ defmodule TalesForge.Game.Chronicle.GoodsTest do
         assert Facts.place(rows, c.id) == c.location_id
         assert Chronicle.purse(rows, c.id) == Coins.coin_total_copper(starting(c)["coins"] || %{})
 
-        assert held_rows(rows, c.id) ==
+        held = if seller?(c), do: stock_rows(rows, c.id), else: held_rows(rows, c.id)
+
+        assert held ==
                  for(
                    i <- starting(c)[Chronicle.Start.goods_key(starting(c))] || [],
                    (i["quantity"] || 1) > 0,
@@ -390,7 +399,7 @@ defmodule TalesForge.Game.Chronicle.GoodsTest do
       marta = Enum.find(characters, &(&1.slug == "marta_kellen"))
       assert Facts.price(rows, marta.id, "ale_mug") == 2
       assert Facts.served?(rows, marta.id, "ale_mug")
-      assert Facts.quantity(rows, "ale_mug", marta.id) == 99
+      assert Facts.quantity(rows, "ale_mug", Facts.stock_holder(rows, marta.id)) == 99
 
       # A second read adds nothing.
       assert Instance.chronicle(id, :chronicle) == rows
@@ -426,13 +435,21 @@ defmodule TalesForge.Game.Chronicle.GoodsTest do
       assert length(later) > length(rows)
       assert npc.id in Facts.people(later)
       assert Chronicle.purse(later, npc.id) == 30
-      assert Facts.quantity(later, "torch", npc.id) == 4
+      assert Facts.quantity(later, "torch", Facts.stock_holder(later, npc.id)) == 4
       assert Facts.price(later, npc.id, "torch") == 1
     end
   end
 
   defp held_rows(rows, who),
     do: rows |> Chronicle.inventory(who) |> Enum.map(&{&1.id, &1.quantity}) |> Enum.sort()
+
+  defp stock(id, who),
+    do: for(s <- Facts.stock(rows(id), who), do: {s.id, s.quantity})
+
+  defp stock_rows(rows, who),
+    do: rows |> Facts.stock(who) |> Enum.map(&{&1.id, &1.quantity}) |> Enum.sort()
+
+  defp seller?(c), do: Chronicle.Start.goods_key(starting(c)) == "stock"
 
   # The starting goods and coins of a character are in its definition (#921).
   defp starting(c), do: c.definition || %{}

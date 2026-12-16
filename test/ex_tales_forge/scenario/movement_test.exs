@@ -16,15 +16,13 @@ defmodule TalesForge.Scenario.MovementTest do
     %{
       "fact" => "at",
       "thing" => "scenario_bell",
-      "place" => "ground",
-      "in" => "market_square",
+      "place" => "market_square",
       "quantity" => 1
     },
     %{
       "fact" => "at",
       "thing" => "scenario_mug",
-      "place" => "ground",
-      "in" => "valley_inn",
+      "place" => "valley_inn",
       "quantity" => 1
     }
   ]

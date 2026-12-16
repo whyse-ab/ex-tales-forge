@@ -141,31 +141,6 @@ defmodule TalesForge.Game.Chronicle.Commands do
     end
   end
 
-  defmodule Look do
-    @moduledoc "`/look`: the items on the ground here. Books nothing."
-
-    alias TalesForge.Game.Chronicle.Commands.Grammar
-    alias TalesForge.Game.Chronicle.Facts
-
-    @behaviour Grammar
-
-    @impl true
-    def grammar, do: Grammar.new("/look", "See the items on the ground here.", [])
-
-    @impl true
-    def parse(words), do: Grammar.parse(grammar(), words)
-
-    # "you see: - axe - small pouch"
-    @impl true
-    def run(rows, actor, _args) do
-      items = Enum.map(Facts.ground(rows, Facts.place(rows, actor)), &shown/1)
-      {:ok, [], Enum.join(["you see:" | Enum.map(items, &"- #{&1}")], " ")}
-    end
-
-    defp shown(%{name: name, quantity: 1}), do: name
-    defp shown(%{name: name, quantity: q}), do: "#{q} #{name}"
-  end
-
   defmodule Leads do
     @moduledoc "`/leads`: the hooks the actor was offered, read from the `hook.offered` facts. Books nothing."
 
@@ -190,10 +165,11 @@ defmodule TalesForge.Game.Chronicle.Commands do
   end
 
   defmodule PickUp do
-    @moduledoc "`/pick up <item>`: the actor takes items from the ground here."
+    @moduledoc "`/pick up <item>`: the actor takes items from the ground or from an open container here (#990)."
 
     alias TalesForge.Game.Chronicle.Commands.Checks
     alias TalesForge.Game.Chronicle.Commands.Grammar
+    alias TalesForge.Game.Chronicle.Containers
     alias TalesForge.Game.Chronicle.Facts
 
     @behaviour Grammar
@@ -201,7 +177,7 @@ defmodule TalesForge.Game.Chronicle.Commands do
     @impl true
     def grammar,
       do:
-        Grammar.new("/pick up", "Pick up an item from the ground.", [
+        Grammar.new("/pick up", "Pick up an item from the ground or an open container here.", [
           Grammar.arg(:item, :count_and_item)
         ])
 
@@ -210,17 +186,34 @@ defmodule TalesForge.Game.Chronicle.Commands do
 
     @impl true
     def run(rows, actor, %{item: {want, word}}) do
-      here = {:ground, Facts.place(rows, actor)}
+      seen = Facts.perceived(rows, actor).items
 
-      case Facts.resolve(rows, Facts.perceived(rows, actor).ground, word) do
-        nil ->
-          {:refused, "you see no #{word} here"}
+      case Facts.resolve(rows, seen, word) do
+        nil -> not_seen(rows, actor, word)
+        item -> take(rows, actor, {item, want})
+      end
+    end
 
-        item ->
-          with {:ok, n} <- Checks.amount(rows, {item, here, want}) do
-            {:ok, Checks.move(rows, {item, n}, {here, actor}),
-             "You pick up #{Checks.what(rows, {item, n}, want)}."}
-          end
+    defp take(rows, actor, {item, want}) do
+      holder = Containers.takeable(rows, actor, item)
+
+      with {:ok, n} <- Checks.amount(rows, {item, holder, want}) do
+        {:ok, Checks.move(rows, {item, n}, {holder, actor}),
+         "You pick up #{Checks.what(rows, {item, n}, want)}#{from(rows, holder)}."}
+      end
+    end
+
+    defp from(rows, holder) do
+      if Containers.container?(rows, holder),
+        do: " from the #{Facts.name(rows, holder)}",
+        else: ""
+    end
+
+    # An item in a closed container here is refused with the reason.
+    defp not_seen(rows, actor, word) do
+      case Containers.closed_holder(rows, actor, word) do
+        nil -> {:refused, "you see no #{word} here"}
+        container -> {:refused, "the #{Facts.name(rows, container)} is closed"}
       end
     end
   end
@@ -247,7 +240,7 @@ defmodule TalesForge.Game.Chronicle.Commands do
     @impl true
     def run(rows, actor, %{item: {want, word}}) do
       with {:ok, item, n} <- Checks.carried(rows, actor, {word, want}) do
-        ground = {:ground, Facts.place(rows, actor)}
+        ground = Facts.place(rows, actor)
 
         {:ok, Checks.move(rows, {item, n}, {actor, ground}),
          "You drop #{Checks.what(rows, {item, n}, want)}."}
@@ -386,7 +379,8 @@ defmodule TalesForge.Game.Chronicle.Commands do
         to = if Facts.served?(rows, npc, item), do: "gone", else: actor
 
         facts =
-          Checks.move(rows, {item, n}, {npc, to}) ++ Checks.pay(rows, {actor, npc}, price * n)
+          Checks.move(rows, {item, n}, {Checks.stock_holder(rows, npc), to}) ++
+            Checks.pay(rows, {actor, npc}, price * n)
 
         {:ok, facts,
          "You buy #{Checks.some(rows, item, n)} from #{Facts.name(rows, npc)} for #{price * n} copper."}
@@ -436,7 +430,8 @@ defmodule TalesForge.Game.Chronicle.Commands do
            :ok <-
              Checks.coin(rows, {npc, price * n}, "#{Facts.name(rows, npc)} has too little coin") do
         facts =
-          Checks.move(rows, {item, n}, {actor, npc}) ++ Checks.pay(rows, {npc, actor}, price * n)
+          Checks.move(rows, {item, n}, {actor, Checks.stock_holder(rows, npc)}) ++
+            Checks.pay(rows, {npc, actor}, price * n)
 
         {:ok, facts,
          "You sell #{Checks.some(rows, item, n)} to #{Facts.name(rows, npc)} for #{price * n} copper."}
@@ -474,7 +469,8 @@ defmodule TalesForge.Game.Chronicle.Commands do
         to = if Facts.served?(rows, seller, item), do: "gone", else: buyer
 
         facts =
-          Checks.move(rows, {item, n}, {seller, to}) ++ Checks.pay(rows, {buyer, seller}, copper)
+          Checks.move(rows, {item, n}, {Checks.stock_holder(rows, seller), to}) ++
+            Checks.pay(rows, {buyer, seller}, copper)
 
         {:ok, [Checks.close_offer(offer) | facts],
          "You buy #{Checks.some(rows, item, n)} from #{Facts.name(rows, seller)} for #{copper} copper."}

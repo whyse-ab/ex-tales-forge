@@ -18,8 +18,15 @@ defmodule TalesForge.Game.Chronicle.Commands.PriceQuestionTest do
             "name" => "Bread and Cheese",
             "kind" => "item"
           },
-          %{"fact" => "at", "thing" => "ale_mug", "place" => "brenna", "quantity" => 9},
-          %{"fact" => "at", "thing" => "stew_bowl", "place" => "brenna", "quantity" => 3},
+          %{
+            "fact" => "thing",
+            "id" => "bar_counter",
+            "name" => "bar counter",
+            "kind" => "container"
+          },
+          %{"fact" => "stock_in", "seller" => "brenna", "container" => "bar_counter"},
+          %{"fact" => "at", "thing" => "ale_mug", "place" => "bar_counter", "quantity" => 9},
+          %{"fact" => "at", "thing" => "stew_bowl", "place" => "bar_counter", "quantity" => 3},
           %{"fact" => "at", "thing" => "bread_cheese", "place" => "gone"},
           %{"fact" => "price", "seller" => "brenna", "item" => "ale_mug", "copper" => 2},
           %{"fact" => "price", "seller" => "brenna", "item" => "stew_bowl", "copper" => 5},

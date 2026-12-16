@@ -1,0 +1,150 @@
+defmodule TalesForge.Game.Chronicle.ObjectTreeTest do
+  @moduledoc """
+  Issue #990: items live in an object tree. A thing is on the ground of a
+  room, in a container, with a person, or gone. Containers are open or
+  closed. A seller's stock is in its stock container. No Jev, no LLM.
+  """
+  use TalesForge.DataCase, async: false
+
+  import TalesForge.Scenario
+
+  alias TalesForge.Game.Chronicle.Containers
+  alias TalesForge.Game.Chronicle.Facts
+
+  # The player (gavin), Brenna and a shelf at the inn. The shelf is open and
+  # holds a rope. A closed chest holds a torch. Brenna's stock is 3 stew on
+  # the bar counter.
+  @world [
+    %{"fact" => "thing", "id" => "gavin", "name" => "Gavin", "kind" => "person"},
+    %{"fact" => "thing", "id" => "brenna", "name" => "Brenna", "kind" => "person"},
+    %{"fact" => "thing", "id" => "rope", "name" => "rope", "kind" => "item"},
+    %{"fact" => "thing", "id" => "torch", "name" => "torch", "kind" => "item"},
+    %{"fact" => "thing", "id" => "axe", "name" => "axe", "kind" => "item", "copper_value" => 6},
+    %{"fact" => "thing", "id" => "stew", "name" => "stew", "kind" => "item"},
+    %{"fact" => "thing", "id" => "shelf", "name" => "shelf", "kind" => "container"},
+    %{"fact" => "thing", "id" => "chest", "name" => "chest", "kind" => "container"},
+    %{"fact" => "thing", "id" => "bar_counter", "name" => "bar counter", "kind" => "container"},
+    %{"fact" => "at", "thing" => "gavin", "place" => "inn"},
+    %{"fact" => "at", "thing" => "brenna", "place" => "inn"},
+    %{"fact" => "at", "thing" => "shelf", "place" => "inn"},
+    %{"fact" => "at", "thing" => "chest", "place" => "inn"},
+    %{"fact" => "at", "thing" => "bar_counter", "place" => "inn"},
+    %{"fact" => "closed", "thing" => "chest"},
+    %{"fact" => "at", "thing" => "rope", "place" => "shelf", "quantity" => 1},
+    %{"fact" => "at", "thing" => "torch", "place" => "chest", "quantity" => 1},
+    %{"fact" => "at", "thing" => "axe", "place" => "gavin", "quantity" => 1},
+    %{"fact" => "at", "thing" => "stew", "place" => "bar_counter", "quantity" => 3},
+    %{"fact" => "stock_in", "seller" => "brenna", "container" => "bar_counter"},
+    %{"fact" => "purse", "who" => "gavin", "copper" => 50},
+    %{"fact" => "purse", "who" => "brenna", "copper" => 50},
+    %{"fact" => "price", "seller" => "brenna", "item" => "stew", "copper" => 5},
+    %{"fact" => "place", "id" => "inn", "name" => "Inn", "exits" => []}
+  ]
+
+  # The holders of each stack of `item` with a quantity above 0.
+  defp holders(s, item) do
+    s
+    |> rows()
+    |> Containers.stacks()
+    |> Enum.filter(fn {{id, _holder}, q} -> id == item and q > 0 end)
+    |> Enum.map(fn {{_id, holder}, _q} -> holder end)
+    |> Enum.sort()
+  end
+
+  defp old_form?(s) do
+    Enum.any?(rows(s), &(&1.payload["fact"] == "at" and &1.payload["place"] == "ground"))
+  end
+
+  defp last_booked(s), do: List.last(s.steps).booked
+
+  defp look(s), do: elem(List.last(s.steps).outcome, 1)
+
+  test "an item is in exactly one place after pick up, drop, give, buy and sell" do
+    s = new(@world, as: "gavin")
+    brenna = id(s, "brenna")
+
+    s = play(s, ["/pick up rope"])
+    assert_reply(s, "You pick up the rope from the shelf.")
+    assert holders(s, "rope") == ["gavin"]
+
+    s = play(s, ["/drop rope"])
+    assert holders(s, "rope") == ["inn"]
+
+    s = play(s, ["/pick up rope", "/give rope to brenna"])
+    assert holders(s, "rope") == [brenna]
+
+    s = play(s, ["/buy stew from brenna"])
+    assert_reply(s, "for 5 copper")
+    assert holders(s, "stew") == ["bar_counter", "gavin"]
+
+    s = play(s, ["/sell axe to brenna"])
+    assert_reply(s, "You sell the axe to Brenna for 6 copper.")
+    assert holders(s, "axe") == ["bar_counter"]
+
+    refute old_form?(s)
+  end
+
+  test "/pick up from an open container here moves the item to the actor" do
+    s = new(@world, as: "gavin")
+    s = play(s, ["/pick up rope"])
+    assert_reply(s, "You pick up the rope from the shelf.")
+    assert_holds(s, :actor, [{"rope", 1}])
+    assert Facts.quantity(rows(s), "rope", "shelf") == 0
+  end
+
+  test "/pick up from a closed container is refused and books nothing" do
+    s = new(@world, as: "gavin")
+    s = play(s, ["/pick up torch"])
+    assert_refused(s, "the chest is closed")
+    assert Enum.all?(last_booked(s), &(&1.kind == "chronicle.refusal"))
+    assert holders(s, "torch") == ["chest"]
+  end
+
+  test "/look lists the room, the people, the ground, the containers and open contents, not the closed chest" do
+    s = new(@world, as: "gavin") |> play(["/drop axe", "/look"])
+    text = look(s)
+
+    assert text =~ "You are in Inn."
+    assert text =~ "People here: Brenna."
+    assert text =~ "On the ground: axe."
+    assert text =~ "The shelf is open."
+    assert text =~ "On the shelf: rope."
+    assert text =~ "The bar counter is open."
+    assert text =~ "On the bar counter: 3 stew."
+    assert text =~ "The chest is closed."
+    refute text =~ "torch"
+    assert_no_booking(s)
+  end
+
+  test "the GM's visible facts exclude items inside closed containers" do
+    s = new(@world, as: "gavin")
+    seen = Facts.perceived(rows(s), id(s, "gavin"))
+
+    assert "rope" in seen.items
+    assert "stew" in seen.items
+    refute "torch" in seen.items
+    assert "chest" in seen.containers
+    refute "torch" in Facts.perceives(rows(s), id(s, "gavin")).items
+  end
+
+  test "at the start of a Tin Valley tale, Brenna's stock is in the bar counter, and a buy keeps its price" do
+    s = new(:tin_valley)
+    brenna = id(s, "innkeep")
+    r = rows(s)
+
+    assert Facts.stock_holder(r, brenna) == "bar_counter"
+
+    assert r |> Facts.stock(brenna) |> Enum.map(&{&1.id, &1.quantity}) |> Enum.sort() ==
+             [{"ale_mug", 72}, {"bread_cheese", 12}, {"stew_bowl", 20}]
+
+    assert Facts.inventory(r, brenna) == []
+    assert Facts.quantity(r, "torch", "chest") == 1
+
+    purse = Facts.purse(r, s.actor)
+    s = play(s, ["/buy ale from brenna holt"])
+    assert_reply(s, "You buy the Ale from Brenna Holt for 2 copper.")
+    assert_stock(s, "innkeep", [{"ale_mug", 71}])
+    assert_purse(s, :actor, purse - 2)
+    assert_purse(s, "innkeep", 1002)
+  end
+end
