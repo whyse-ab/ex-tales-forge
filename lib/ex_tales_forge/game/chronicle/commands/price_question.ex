@@ -49,6 +49,22 @@ defmodule TalesForge.Game.Chronicle.Commands.PriceQuestion do
   end
 
   @doc """
+  The rows that the `said` fact `said` adds after it, and the words that the
+  reply adds: the listener's offer when the words ask the price of one of
+  its wares, else none.
+  """
+  @spec book([Facts.row()], map()) :: {[map()], String.t()}
+  def book(rows, %{"speaker" => speaker, "listener" => listener, "words" => words}) do
+    with {:offer, item} <- reply(rows, listener, words),
+         %{} = offer <- offer(rows, {listener, speaker}, item) do
+      {[offer],
+       " #{Facts.name(rows, listener)} offers the #{Facts.name(rows, item)} for #{offer["copper"]} copper."}
+    else
+      _no_offer -> {[], ""}
+    end
+  end
+
+  @doc """
   The open `offer` fact of `seller` to `to` for one `item`, at the stock
   price, or nil when the seller has no price for it.
   """

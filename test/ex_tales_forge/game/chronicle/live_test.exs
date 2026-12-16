@@ -10,7 +10,6 @@ defmodule TalesForge.Game.Chronicle.LiveTest do
   alias TalesForge.Game.Checks.StateFacts
   alias TalesForge.Game.Chronicle
   alias TalesForge.Game.Chronicle.Facts
-  alias TalesForge.Game.Chronicle.Talk
   alias TalesForge.Game.Schemas.SessionEvent
   alias TalesForge.Game.Sessions
   alias TalesForge.TurnPipeline.Replay

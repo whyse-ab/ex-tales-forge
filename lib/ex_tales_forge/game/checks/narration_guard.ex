@@ -12,10 +12,9 @@ defmodule TalesForge.Game.Checks.NarrationGuard do
       copper"), passes;
     * offer or serve goods that are neither in the stock of the present
       traders nor in the turn's trade outcome ("bread and cheese instead");
-    * on a price question to a seller (`:trade`, #989, decision 0053): quote
-      a price that is not the open offer's (or, with no offer, not one of the
-      seller's wares), tell a payment, or hand over goods. The engine opened
-      the offer, and the player pays only with `/accept`.
+    * on a price question to a seller (`:trade`, #989), break its facts
+      (`TalesForge.Game.Checks.NarrationGuard.Trade`). A price question
+      always applies, and its replacement is the offer or the wares.
 
   Number words count too ("thirty copper", "ninety-seven copper").
 
@@ -23,8 +22,7 @@ defmodule TalesForge.Game.Checks.NarrationGuard do
   in-character line from the trader: the clarify question with the priced
   candidates from real stock, said as the price line says them
   (`TalesForge.World.money/1`), or a neutral line with no amounts and no
-  goods. On a price question the line is the seller's offer or wares, from
-  the facts. Pure: no Repo, no file, no LLM. The caller gives the item
+  goods. Pure: no Repo, no file, no LLM. The caller gives the item
   catalogue in `facts`.
   """
 
@@ -34,8 +32,7 @@ defmodule TalesForge.Game.Checks.NarrationGuard do
   after the turn, in copper), `:stock` (the stock of the present traders),
   `:trader` (the name of the trader who speaks, or nil), `:catalogue` (the
   item catalogue, `TalesForge.Characters.item_catalogue/0`), `:trade` (the
-  reply of a seller to a price question, `t:TalesForge.Game.Chronicle.Say.trade/0`,
-  or nil).
+  facts of a price question, `TalesForge.Game.Chronicle.Say.Trade`, or nil).
   """
   @type facts :: %{
           optional(:clarify) => map() | nil,
@@ -115,9 +112,6 @@ defmodule TalesForge.Game.Checks.NarrationGuard do
   # Goods offered or served.
   @offer_re ~r/\b(?:instead|offers?|offered|offering|serve[sd]?|serving|rather|how\s+about|what\s+about|recommend|would\s+you\s+like|care\s+for)\b/
 
-  # On a price question, any told payment: the player pays only with `/accept`.
-  @paid_re ~r/\b(?:pays?|paid|payment|counts?\s+out|counted\s+out|your\s+change)\b/
-
   @priced_candidate_re ~r/^(.+?)\s+\((\d+)c\)$/
 
   @neutral "waits, and asks what you mean."
@@ -139,13 +133,15 @@ defmodule TalesForge.Game.Checks.NarrationGuard do
 
   @doc """
   The findings of the check on `prose`, or `[]` when the check does not
-  apply to the turn. A price question (`:trade`) always applies.
+  apply to the turn.
   """
   @spec check(String.t() | nil, facts()) :: [finding()]
   def check(prose, facts) when is_binary(prose) do
-    if facts[:trade] != nil or applies?(facts[:clarify], facts[:record]) do
+    if facts[:trade] || applies?(facts[:clarify], facts[:record]) do
       text = prose |> String.downcase() |> String.replace(["’", "‘"], "'")
-      coins(text, facts) ++ goods(text, facts) ++ trade(text, facts)
+
+      coins(text, facts) ++
+        goods(text, facts) ++ __MODULE__.Trade.check(amounts(text), text, facts[:trade])
     else
       []
     end
@@ -158,7 +154,7 @@ defmodule TalesForge.Game.Checks.NarrationGuard do
   question with the priced candidates from real stock, or a neutral line.
   """
   @spec replacement(facts()) :: String.t()
-  def replacement(%{trade: %{} = trade}), do: trade_line(trade)
+  def replacement(%{trade: %{} = trade}), do: __MODULE__.Trade.replacement(trade)
 
   def replacement(facts) do
     clarify = facts[:clarify] || %{}
@@ -170,24 +166,6 @@ defmodule TalesForge.Game.Checks.NarrationGuard do
       clarify["style"] == "brusque" -> "#{who} #{@brusque}"
       priced == [] -> "#{who} #{@neutral}"
       true -> "#{who} asks, \"#{question(priced)}\""
-    end
-  end
-
-  defp trade_line(%{seller: who, offer: %{item: item, copper: copper}}),
-    do: "#{who} says, \"#{String.capitalize(item)}, #{TalesForge.World.money(copper)}.\""
-
-  defp trade_line(%{seller: who, wares: [_ | _] = wares}),
-    do: "#{who} says, \"I have #{wares(wares)}.\""
-
-  defp trade_line(%{seller: who}), do: "#{who} #{@neutral}"
-
-  defp wares(wares) do
-    said =
-      Enum.map(wares, &"#{String.downcase(&1.item)} for #{TalesForge.World.money(&1.copper)}")
-
-    case Enum.split(said, -1) do
-      {[], [one]} -> one
-      {first, [last]} -> Enum.join(first, ", ") <> " and " <> last
     end
   end
 
@@ -215,6 +193,17 @@ defmodule TalesForge.Game.Checks.NarrationGuard do
   end
 
   # --- coins -------------------------------------------------------------------
+
+  # The coin amounts of `text`: each phrase, its copper, and true when its
+  # sentence tells the player's own coins.
+  defp amounts(text) do
+    lists = spans(Regex.scan(@list_re, text, return: :index))
+    singles = spans(Regex.scan(@coin_re, text, return: :index))
+
+    for {start, stop} <- lists ++ Enum.reject(singles, &inside?(elem(&1, 0), lists)),
+        phrase = binary_part(text, start, stop - start),
+        do: {phrase, parts_copper(phrase), Regex.match?(@own_re, sentence_at(text, start))}
+  end
 
   defp coins(text, facts) do
     balance = facts[:balance] || 0
@@ -294,40 +283,6 @@ defmodule TalesForge.Game.Checks.NarrationGuard do
       _ -> 0
     end
   end
-
-  # --- trade -------------------------------------------------------------------
-
-  # A price question (#989): only the facts' prices, no payment, no goods handed over.
-  defp trade(text, %{trade: %{} = trade} = facts) do
-    allowed = allowed_prices(trade)
-    lists = spans(Regex.scan(@list_re, text, return: :index))
-    singles = spans(Regex.scan(@coin_re, text, return: :index))
-    amounts = lists ++ Enum.reject(singles, fn {start, _stop} -> inside?(start, lists) end)
-
-    prices =
-      for {start, stop} <- amounts,
-          phrase = binary_part(text, start, stop - start),
-          not Regex.match?(@own_re, sentence_at(text, start)),
-          parts_copper(phrase) not in allowed,
-          do: %{kind: :price, detail: phrase}
-
-    paid = for [phrase] <- Regex.scan(@paid_re, text), do: %{kind: :coins, detail: phrase}
-    known = (facts[:stock] || []) ++ (facts[:catalogue] || [])
-
-    handed =
-      for [_ | names] <- handed(text),
-          name <- names,
-          name != "",
-          named_items(name, known) != [],
-          do: %{kind: :goods, detail: String.trim(name)}
-
-    prices ++ paid ++ handed
-  end
-
-  defp trade(_text, _facts), do: []
-
-  defp allowed_prices(%{offer: %{copper: copper}}), do: [copper]
-  defp allowed_prices(%{wares: wares}), do: Enum.map(wares, & &1.copper)
 
   # --- goods -------------------------------------------------------------------
 
@@ -412,12 +367,13 @@ defmodule TalesForge.Game.Checks.NarrationGuard.Step do
   alias TalesForge.World.Coins
 
   @doc """
-  True when the guard applies to `turn`: it is a clarify turn, a turn with
-  no booked trade, or a price question to a seller (#989).
+  True when the guard applies to `turn`: it is a clarify turn or a turn with
+  no booked trade.
   """
   @spec guarded?(State.t()) :: boolean()
   def guarded?(%State{} = turn) do
-    NarrationGuard.applies?(turn.intent.clarify, record(turn)) or trade(turn) != nil
+    NarrationGuard.applies?(turn.intent.clarify, record(turn)) or
+      NarrationGuard.Trade.of(turn) != nil
   end
 
   @doc """
@@ -458,7 +414,7 @@ defmodule TalesForge.Game.Checks.NarrationGuard.Step do
   defp failed(turn), do: turn
 
   defp guarded_check(%State{narration: {:ok, gm_result}} = turn) do
-    facts = facts(turn)
+    facts = turn |> facts() |> NarrationGuard.Trade.put(turn)
 
     case NarrationGuard.check(gm_result.narrative, facts) do
       [] ->
@@ -487,27 +443,15 @@ defmodule TalesForge.Game.Checks.NarrationGuard.Step do
     clarify = if is_map(turn.intent.clarify), do: turn.intent.clarify, else: %{}
     stock = Chronicle.Cast.stock(turn.session.id, List.wrap(board.world["present_npcs"]))
     speaker = if Map.has_key?(stock, clarify["npc_id"]), do: clarify["npc_id"]
-    trade = trade(turn)
 
     %{
       clarify: turn.intent.clarify,
       record: Map.get(board, :outcome),
       balance: Coins.coin_total_copper(get_in(board.world, ["character", "coins"]) || %{}),
       stock: wares(stock, speaker),
-      trader:
-        (trade && trade.seller) || clarify["npc"] ||
-          trader_name(speaker || seller(stock), turn.cast),
-      catalogue: Characters.item_catalogue(),
-      trade: trade
+      trader: clarify["npc"] || trader_name(speaker || seller(stock), turn.cast),
+      catalogue: Characters.item_catalogue()
     }
-  end
-
-  # The seller's reply to a price question in this turn's `/say` (#989), or nil.
-  defp trade(%State{} = turn) do
-    case Chronicle.Say.read(turn) do
-      %{trade: trade} -> trade
-      _no_say -> nil
-    end
   end
 
   # The trader who speaks: the clarify trader, else the first present NPC

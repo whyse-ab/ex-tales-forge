@@ -1,0 +1,74 @@
+defmodule TalesForge.Game.Chronicle.Say.Trade do
+  @moduledoc """
+  The facts of a price question in a `/say` (#989, decision 0053), as the GM
+  narrates them: the offer that the engine opened, or the seller's wares and
+  prices (`TalesForge.Game.Chronicle.Commands.PriceQuestion`). `heard` is the
+  text that the seller's GM context adds after the words. The narration
+  guard keeps the narration to these facts.
+  """
+
+  alias TalesForge.Game.Chronicle
+  alias TalesForge.Game.Chronicle.Commands.PriceQuestion
+  alias TalesForge.Game.Chronicle.Facts
+  alias TalesForge.Game.Chronicle.Offers
+  alias TalesForge.World
+
+  @typedoc """
+  The reply of the seller `seller` (its name): the open `offer` (item name
+  and copper), or no offer and the `wares` with prices.
+  """
+  @type t :: %{
+          seller: String.t(),
+          offer: %{item: String.t(), copper: integer()} | nil,
+          wares: [%{item: String.t(), copper: integer()}],
+          heard: String.t()
+        }
+
+  @doc "The facts of the `said` fact `said` on `rows`, or nil when its words are no price question."
+  @spec of([Chronicle.row()], map()) :: t() | nil
+  def of(rows, %{"speaker" => speaker, "listener" => listener, "words" => words}) do
+    case PriceQuestion.reply(rows, listener, words) do
+      {:offer, _item} -> offered(rows, Offers.open(rows, speaker), listener)
+      :wares -> wares(Facts.name(rows, listener), Facts.wares(rows, listener))
+      nil -> nil
+    end
+  end
+
+  defp offered(rows, %{seller: listener, item: item, copper: copper}, listener) do
+    item = Facts.name(rows, item)
+
+    %{
+      seller: Facts.name(rows, listener),
+      offer: %{item: item, copper: copper},
+      wares: [],
+      heard:
+        " You offered the character #{item} for #{World.money(copper)}. The offer is open. " <>
+          "Say this price and no other. The character pays and gets the goods only " <>
+          "after accepting."
+    }
+  end
+
+  defp offered(_rows, _no_offer, _listener), do: nil
+
+  defp wares(seller, wares) do
+    %{
+      seller: seller,
+      offer: nil,
+      wares: wares,
+      heard:
+        " You sell these goods at these prices: #{list(wares)}. Tell them in character, " <>
+          "with these prices only. No offer is open yet: the character names an item first."
+    }
+  end
+
+  @doc "The wares and prices as a line says them: \"ale for 2 copper and bowl of stew for 5 copper\"."
+  @spec list([%{item: String.t(), copper: integer()}]) :: String.t()
+  def list(wares) do
+    said = Enum.map(wares, &"#{String.downcase(&1.item)} for #{World.money(&1.copper)}")
+
+    case Enum.split(said, -1) do
+      {[], last} -> Enum.join(last)
+      {first, [last]} -> Enum.join(first, ", ") <> " and " <> last
+    end
+  end
+end

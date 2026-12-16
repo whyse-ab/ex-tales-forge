@@ -68,11 +68,11 @@ defmodule TalesForge.Game.Chronicle.NpcOfferTurnTest do
   defp offers(id), do: for(%{payload: %{"fact" => "offer"} = f} <- rows(id), do: f)
   defp goods(id, who), do: {Chronicle.inventory(rows(id), who), Chronicle.purse(rows(id), who)}
 
-  # The `trade` line of the NPC `slug` in the GM prompt, or nil.
-  defp trade_line(prompt, slug) do
+  # What the NPC `slug` heard, in the GM prompt: the words and the facts of a price question.
+  defp heard(prompt, slug) do
     [_, npcs] = String.split(prompt, "## Present NPCs (merged definition + runtime)", parts: 2)
     [json | _] = String.split(npcs, "\n## ", parts: 2)
-    json |> Jason.decode!() |> Enum.find(&(&1["id"] == slug)) |> Map.get("trade")
+    json |> Jason.decode!() |> Enum.find(&(&1["id"] == slug)) |> Map.get("heard")
   end
 
   defp narrative(id) do
@@ -98,7 +98,7 @@ defmodule TalesForge.Game.Chronicle.NpcOfferTurnTest do
              Chronicle.open_offer(rows(id), me)
 
     assert {goods(id, me), goods(id, brenna)} == before
-    assert trade_line(prompt, "innkeep") =~ "Ale for 2 copper"
+    assert heard(prompt, "innkeep") =~ "You offered the character Ale for 2 copper."
     # No model reads the offer: the engine opens it from the stock facts.
     refute_received {:jev_read, "what does ale cost?" <> _, _menu}
   end
@@ -151,10 +151,12 @@ defmodule TalesForge.Game.Chronicle.NpcOfferTurnTest do
     assert offers(id) == []
     assert Chronicle.open_offer(rows(id), me) == nil
     assert {goods(id, me), goods(id, brenna)} == before
-    line = trade_line(prompt, "innkeep")
-    assert line =~ "Ale for 2 copper"
-    assert line =~ "Bowl of Stew for 5 copper"
-    refute line =~ "Bread"
+    line = heard(prompt, "innkeep")
+
+    assert line =~
+             "You sell these goods at these prices: ale for 2 copper and bowl of stew for 5 copper."
+
+    refute line =~ "bread and cheese for"
   end
 
   test "\"Hello\" to Brenna opens no offer", %{id: id, me: me} do
@@ -162,7 +164,7 @@ defmodule TalesForge.Game.Chronicle.NpcOfferTurnTest do
 
     assert offers(id) == []
     assert Chronicle.open_offer(rows(id), me) == nil
-    assert trade_line(prompt, "innkeep") == nil
+    assert heard(prompt, "innkeep") == ~s(The character said to you: "Hello")
   end
 
   test "a question to Rusk, who sells nothing, opens no offer", %{id: id, me: me, rusk: rusk} do
@@ -185,7 +187,7 @@ defmodule TalesForge.Game.Chronicle.NpcOfferTurnTest do
 
     prompt = say(id, "/say what does ale cost? to brenna")
     assert [%{"seller" => ^brenna, "to" => ^me, "copper" => 2}] = offers(id)
-    assert trade_line(prompt, "innkeep") =~ "Ale for 2 copper"
+    assert heard(prompt, "innkeep") =~ "Ale for 2 copper"
 
     assert {:ok, %{said: %{command: "/accept"}}} = Sessions.submit_message(id, "yes")
     assert Chronicle.open_offer(rows(id), me) == nil
