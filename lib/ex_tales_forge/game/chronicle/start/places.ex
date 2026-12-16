@@ -13,8 +13,9 @@ defmodule TalesForge.Game.Chronicle.Start.Places do
   alias TalesForge.Repo
   alias TalesForge.World
 
-  # The keys of a place that the movement and travel rules read.
-  @place_keys ~w(name aliases exits parent door checkpoint at scale cell_m fixtures)
+  # The keys of a place that the movement and travel rules read, and the
+  # containers that `Start.Containers.room/1` books.
+  @place_keys ~w(name aliases exits parent door checkpoint at scale cell_m fixtures containers)
 
   @doc """
   The places of the session's world on the chronicle (#947): one `place` fact

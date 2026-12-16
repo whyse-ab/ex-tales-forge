@@ -62,9 +62,13 @@ defmodule TalesForge.Game.Chronicle.Facts do
     for s <- Containers.contents(rows, container), s.id in items(rows), do: s
   end
 
-  @doc "The holder that a seller's stock moves from and to: its stock container."
-  @spec stock_holder([row()], String.t()) :: String.t() | nil
-  def stock_holder(rows, seller), do: Containers.stock_container(rows, seller)
+  @doc """
+  The holder that the stock of `seller` moves from and to: its stock
+  container. A seller with no stock container holds its stock itself, so
+  the holder is `seller`. This is the one stock holder.
+  """
+  @spec stock_holder([row()], String.t()) :: String.t()
+  def stock_holder(rows, seller), do: Containers.stock_container(rows, seller) || seller
 
   @doc "The copper in the purse of `who`: the last `purse` fact, 0 when there is none."
   @spec purse([row()], String.t()) :: integer()

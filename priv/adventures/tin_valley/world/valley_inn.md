@@ -9,6 +9,9 @@ exits:
 fixtures:
   - hearth
   - bar counter
+containers:
+  - bar counter
+  - closed chest: torch
 aliases:
   - the inn
   - valley inn

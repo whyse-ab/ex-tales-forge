@@ -5,7 +5,6 @@ defmodule TalesForge.Game.Chronicle.Commands.Checks do
   or `{:refused, reason}`. Pure: nothing here writes.
   """
 
-  alias TalesForge.Game.Chronicle.Containers
   alias TalesForge.Game.Chronicle.Facts
   alias TalesForge.Game.Chronicle.Offers
   alias TalesForge.World.Coins
@@ -32,10 +31,6 @@ defmodule TalesForge.Game.Chronicle.Commands.Checks do
     end
   end
 
-  @doc "The holder that the stock of `seller` moves from and to: its stock container, or `seller` when it has none."
-  @spec stock_holder([Facts.row()], String.t()) :: String.t()
-  def stock_holder(rows, seller), do: Containers.stock_container(rows, seller) || seller
-
   @doc """
   The item `word` names among the stock of the seller and what the seller
   sells, so a sold-out item is refused for no stock.
@@ -55,7 +50,7 @@ defmodule TalesForge.Game.Chronicle.Commands.Checks do
   @spec stock([Facts.row()], String.t(), {String.t(), :all | pos_integer()}) ::
           {:ok, pos_integer()} | {:refused, String.t()}
   def stock(rows, seller, {item, want}) do
-    case amount(rows, {item, stock_holder(rows, seller), want}) do
+    case amount(rows, {item, Facts.stock_holder(rows, seller), want}) do
       {:ok, n} ->
         {:ok, n}
 

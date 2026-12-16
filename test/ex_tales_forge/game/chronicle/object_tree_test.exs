@@ -8,6 +8,7 @@ defmodule TalesForge.Game.Chronicle.ObjectTreeTest do
 
   import TalesForge.Scenario
 
+  alias TalesForge.Game.Chronicle.Allowed
   alias TalesForge.Game.Chronicle.Containers
   alias TalesForge.Game.Chronicle.Facts
 
@@ -138,6 +139,9 @@ defmodule TalesForge.Game.Chronicle.ObjectTreeTest do
              [{"ale_mug", 72}, {"bread_cheese", 12}, {"stew_bowl", 20}]
 
     assert Facts.inventory(r, brenna) == []
+    assert Containers.holder(r, "bar_counter") == "valley_inn"
+    assert Containers.holder(r, "chest") == "valley_inn"
+    refute Containers.open?(r, "chest")
     assert Facts.quantity(r, "torch", "chest") == 1
 
     purse = Facts.purse(r, s.actor)
@@ -146,5 +150,89 @@ defmodule TalesForge.Game.Chronicle.ObjectTreeTest do
     assert_stock(s, "innkeep", [{"ale_mug", 71}])
     assert_purse(s, :actor, purse - 2)
     assert_purse(s, "innkeep", 1002)
+  end
+
+  # Issue #997: a trader's stock stays the trader's until a player buys it.
+
+  defp pick_up_chips(s, actor) do
+    s
+    |> rows()
+    |> Allowed.allowed(actor)
+    |> Enum.find_value([], &(&1.verb == "/pick up" && &1.targets))
+  end
+
+  test "/pick up of a seller's stock is refused with a plain reason and moves nothing" do
+    s = new(:tin_valley) |> play(["/pick up ale"])
+
+    assert_refused(s, "that is Brenna Holt's; ask Brenna Holt for it")
+    assert_stock(s, "innkeep", [{"ale_mug", 72}])
+    assert Facts.quantity(rows(s), "ale_mug", s.actor) == 0
+  end
+
+  # Brenna serves the ale, so the player drinks it at once: it goes to "gone".
+  test "/buy and an accepted offer move the ale from the bar counter and the coins to Brenna" do
+    s = new(:tin_valley)
+    purse = Facts.purse(rows(s), s.actor)
+
+    s = play(s, ["/buy ale from brenna holt"])
+    assert_reply(s, "You buy the Ale from Brenna Holt for 2 copper.")
+    assert Facts.quantity(rows(s), "ale_mug", "bar_counter") == 71
+    assert_purse(s, "innkeep", 1002)
+
+    s = play(s, [{"innkeep", "/offer ale"}, "/accept"])
+    assert Facts.quantity(rows(s), "ale_mug", "bar_counter") == 70
+    assert Facts.quantity(rows(s), "ale_mug", "gone") == 2
+    assert_purse(s, :actor, purse - 4)
+    assert_purse(s, "innkeep", 1004)
+  end
+
+  test "/pick up from an open container that another person carries is refused" do
+    satchel = [
+      %{"fact" => "thing", "id" => "satchel", "name" => "satchel", "kind" => "container"},
+      %{"fact" => "thing", "id" => "bread", "name" => "bread", "kind" => "item"},
+      %{"fact" => "at", "thing" => "satchel", "place" => "brenna"},
+      %{"fact" => "at", "thing" => "bread", "place" => "satchel", "quantity" => 1}
+    ]
+
+    s = new(@world ++ satchel, as: "gavin")
+    assert "bread" in Facts.perceived(rows(s), "gavin").items
+
+    s = play(s, ["/pick up bread"])
+    assert_refused(s, "that is Brenna's; ask Brenna for it")
+    assert Facts.quantity(rows(s), "bread", "satchel") == 1
+  end
+
+  test "the /pick up chips leave out a seller's stock and what another person carries" do
+    satchel = [
+      %{"fact" => "thing", "id" => "satchel", "name" => "satchel", "kind" => "container"},
+      %{"fact" => "thing", "id" => "bread", "name" => "bread", "kind" => "item"},
+      %{"fact" => "at", "thing" => "satchel", "place" => "brenna"},
+      %{"fact" => "at", "thing" => "bread", "place" => "satchel", "quantity" => 1}
+    ]
+
+    s = new(@world ++ satchel, as: "gavin")
+    assert pick_up_chips(s, "gavin") == ["rope"]
+    assert pick_up_chips(s, "brenna") == ["rope", "bread"]
+
+    tin = new(:tin_valley)
+
+    refute Enum.any?(
+             pick_up_chips(tin, tin.actor),
+             &(&1 in ["Ale", "Bowl of Stew", "Bread and Cheese"])
+           )
+  end
+
+  test "lib has one stock_holder, and the start code names no place" do
+    defs =
+      for path <- Path.wildcard("lib/**/*.ex"),
+          line <- path |> File.read!() |> String.split("\n"),
+          line =~ ~r/^\s*def stock_holder\(/,
+          do: path
+
+    assert defs == ["lib/ex_tales_forge/game/chronicle/facts.ex"]
+
+    for path <- Path.wildcard("lib/ex_tales_forge/game/chronicle/start/**/*.ex") do
+      refute File.read!(path) =~ "valley_inn", path
+    end
   end
 end

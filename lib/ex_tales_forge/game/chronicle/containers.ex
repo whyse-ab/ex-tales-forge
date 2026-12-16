@@ -14,7 +14,9 @@ defmodule TalesForge.Game.Chronicle.Containers do
   is open and unlocked.
 
   A seller's stock is in the seller's stock container
-  (`%{"fact" => "stock_in", "seller" => id, "container" => id}`).
+  (`%{"fact" => "stock_in", "seller" => id, "container" => id}`). The seller
+  owns it, and a person owns the containers it carries
+  (`TalesForge.Game.Chronicle.Containers.Take`, #997).
 
   This module reads the raw rows and calls no other chronicle module.
   Pure: nothing here writes.
@@ -172,33 +174,5 @@ defmodule TalesForge.Game.Chronicle.Containers do
         else: []
 
     walk(rows, inside ++ rest, [thing | seen])
-  end
-
-  @doc """
-  Where `actor` can take the item `item` from: the holder here with the item
-  that `actor` sees, or nil. The holder is the ground of the room or an open
-  container here.
-  """
-  @spec takeable([row()], String.t(), String.t()) :: String.t() | nil
-  def takeable(rows, actor, item) do
-    stacks = stacks(rows)
-    open = for id <- visible(rows, actor).containers, open?(rows, id), do: id
-
-    Enum.find([holder(rows, actor) | open], &(Map.get(stacks, {item, &1}, 0) > 0))
-  end
-
-  @doc "The closed container here that holds an item whose name or id is `word`, or nil."
-  @spec closed_holder([row()], String.t(), String.t()) :: String.t() | nil
-  def closed_holder(rows, actor, word) do
-    names =
-      Map.new(things(rows), fn {id, thing} -> {id, String.downcase(thing["name"] || id)} end)
-
-    rows
-    |> visible(actor)
-    |> Map.fetch!(:containers)
-    |> Enum.reject(&open?(rows, &1))
-    |> Enum.find(fn container ->
-      Enum.any?(contents(rows, container), &(word in [&1.id, Map.fetch!(names, &1.id)]))
-    end)
   end
 end

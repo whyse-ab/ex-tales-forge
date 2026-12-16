@@ -19,8 +19,8 @@ defmodule TalesForge.Game.Chronicle.Start do
   `/go` reads them back as a world map.
 
   Since #990 a seller's stock is booked in the seller's stock container, not
-  with the seller (`Start.Containers`). The Valley Inn gets its bar counter
-  (Brenna's stock container) and a closed chest with a torch.
+  with the seller (`Start.Containers`). Since #997 each place gets the
+  containers that its world data in `priv/` authors (`Start.Rooms`).
   """
 
   import Ecto.Query
@@ -31,6 +31,7 @@ defmodule TalesForge.Game.Chronicle.Start do
   alias TalesForge.Game.Chronicle.Start.Containers
   alias TalesForge.Game.Chronicle.Start.Hooks
   alias TalesForge.Game.Chronicle.Start.Places
+  alias TalesForge.Game.Chronicle.Start.Rooms
   alias TalesForge.Repo
   alias TalesForge.World.Coins
 
@@ -71,7 +72,7 @@ defmodule TalesForge.Game.Chronicle.Start do
   """
   @spec scene([map()], [character()]) :: [map()]
   def scene(places, characters) do
-    room = Containers.room(places)
+    room = Rooms.facts(places)
     [%{"fact" => "started"} | places] ++ room ++ people(characters, [], room)
   end
 

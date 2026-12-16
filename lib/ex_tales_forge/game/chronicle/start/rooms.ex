@@ -1,0 +1,53 @@
+defmodule TalesForge.Game.Chronicle.Start.Rooms do
+  @moduledoc """
+  Issue #997 (decision 0056): the containers that the places of the world
+  author in `priv/adventures/<id>/world/`, as starting facts. No place id is
+  in this code.
+  """
+
+  alias TalesForge.Characters
+  alias TalesForge.Game.Chronicle.Start.Containers
+
+  @doc """
+  The facts of the containers that the places author: the `"containers"` key
+  of a place in `priv/adventures/<id>/world/<place>.md` (decision 0056).
+  One entry is `[closed ]<name>[: <item>, <item>]`, for example
+  `closed chest: torch`. The container id is the name with `_` for each
+  space. Each item is an item catalogue id, one of each.
+  """
+  @spec facts([map()]) :: [map()]
+  def facts(places) do
+    catalogue = Map.new(Characters.item_catalogue(), &{&1["id"], &1})
+
+    for %{"fact" => "place", "id" => place} = fact <- places,
+        entry <- fact["containers"] || [],
+        authored <- authored(entry, place, catalogue),
+        do: authored
+  end
+
+  defp authored(entry, place, catalogue) do
+    [what | items] = String.split(entry, ~r/\s*[:,]\s*/, trim: true)
+    {closed, name} = closed(String.trim(what))
+    id = String.replace(name, " ", "_")
+
+    Containers.container(id, name, place) ++
+      if(closed, do: [%{"fact" => "closed", "thing" => id}], else: []) ++
+      Enum.flat_map(items, &item(Map.fetch!(catalogue, &1), id))
+  end
+
+  defp closed("closed " <> name), do: {true, name}
+  defp closed(name), do: {false, name}
+
+  defp item(item, container) do
+    [
+      %{
+        "fact" => "thing",
+        "id" => item["id"],
+        "name" => item["name"],
+        "kind" => "item",
+        "copper_value" => item["copper_value"]
+      },
+      %{"fact" => "at", "thing" => item["id"], "place" => container, "quantity" => 1}
+    ]
+  end
+end

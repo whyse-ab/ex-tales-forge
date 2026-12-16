@@ -87,7 +87,7 @@ defmodule TalesForgeWeb.PlayLive.SlashTest do
 
   test "after a verb, the chips are its valid targets", %{view: view} do
     type(view, "/pick up ")
-    assert chips(view) == ["axe", "small pouch", "stew"]
+    assert chips(view) == ["axe", "small pouch"]
 
     type(view, "/buy ")
     assert chips(view) == ["stew from brenna"]
@@ -101,7 +101,7 @@ defmodule TalesForgeWeb.PlayLive.SlashTest do
            ]
 
     type(view, "/pick up ")
-    assert chips(view) == ["small pouch", "stew"]
+    assert chips(view) == ["small pouch"]
   end
 
   test "the chips narrow as the player types more letters", %{view: view} do
@@ -109,7 +109,7 @@ defmodule TalesForgeWeb.PlayLive.SlashTest do
     assert chips(view) == ["/pick up"]
 
     type(view, "/pick up s")
-    assert chips(view) == ["small pouch", "stew"]
+    assert chips(view) == ["small pouch"]
 
     type(view, "/pick up x")
     refute has_element?(view, "#slash-suggestions")
@@ -127,11 +127,11 @@ defmodule TalesForgeWeb.PlayLive.SlashTest do
 
     render_hook(view, "slash_key", %{"key" => "Enter"})
     assert_push_event(view, "slash_fill", %{text: "/pick up "})
-    assert chips(view) == ["axe", "small pouch", "stew"]
+    assert chips(view) == ["axe", "small pouch"]
 
     render_hook(view, "slash_key", %{"key" => "ArrowUp"})
     render_hook(view, "slash_key", %{"key" => "Tab"})
-    assert_push_event(view, "slash_fill", %{text: "/pick up stew"})
+    assert_push_event(view, "slash_fill", %{text: "/pick up small pouch"})
   end
 
   test "a tap on a chip fills the input", %{view: view} do

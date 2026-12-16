@@ -145,13 +145,14 @@ defmodule TalesForge.Game.ChronicleTest do
     assert rows(id) == before
   end
 
+  # Brenna's stew is her stock, so /pick up leaves it out (#997).
   test "allowed commands offer /pick up axe only while the axe is perceivable", %{id: id} do
-    assert %{verb: "/pick up", targets: ["axe", "small pouch", "stew"]} =
+    assert %{verb: "/pick up", targets: ["axe", "small pouch"]} =
              Enum.find(Instance.chronicle(id, {:allowed, "gavin"}), &(&1.verb == "/pick up"))
 
     cmd(id, "/pick up axe")
 
-    assert %{targets: ["small pouch", "stew"]} =
+    assert %{targets: ["small pouch"]} =
              Enum.find(Instance.chronicle(id, {:allowed, "gavin"}), &(&1.verb == "/pick up"))
   end
 

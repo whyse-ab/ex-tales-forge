@@ -69,3 +69,4 @@ Each file has:
 - [0053, Asking a trader's price opens a real offer](0053-price-question-opens-an-offer.md)
 - [0054, Items live in an object tree](0054-items-live-in-an-object-tree.md)
 - [0055, Skills and checks go back to d20](0055-skills-back-to-d20.md)
+- [0056, Places author their containers in the world data](0056-places-author-their-containers.md)
