@@ -3,8 +3,8 @@ defmodule TalesForge.Game.Chronicle.Offline.Line do
   The command lines that the eval compares with the gold lines
   (`TalesForge.Game.Chronicle.Offline`): the eval rules on top of
   `Command.line/2`. A `/say` names its listener. Words to the room name
-  the person who answers, or are `/say` when the room answers as a group
-  (#1010). A refused `/say` is `"none"`, or `/say` for a free-text read. A clarify or
+  the person who answers, or are `/say` when nobody answers
+  (#1010, #1015). A refused `/say` is `"none"`, or `/say` for a free-text read. A clarify or
   an unknown verb is the input, trimmed and in lower case. Pure.
   """
 

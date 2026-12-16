@@ -5,8 +5,8 @@ defmodule TalesForge.Game.Chronicle.Say do
   The listener gets the words in its NPC context for this one turn, so it
   answers in character. A price question to a seller adds `trade`
   (`TalesForge.Game.Chronicle.Say.Trade`, #989). For words to the room
-  that no one person answers, `npc` is nil, and the GM gives a group
-  reaction (`TalesForge.Game.Context.player_request_section/1`, #1010).
+  that nobody answers, `npc` is nil, and the words fall flat
+  (`TalesForge.Game.Context.player_request_section/1`, #1015).
   """
 
   alias TalesForge.Game.Chronicle

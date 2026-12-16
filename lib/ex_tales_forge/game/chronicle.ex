@@ -59,8 +59,8 @@ defmodule TalesForge.Game.Chronicle do
       the engine charged a cost.
     * `%{"fact" => "said", "speaker" => id, "listener" => id | nil, "words" => text}`:
       the speaker said the words to the listener (`/say`, #964). For words to
-      the room, the listener is the person who answers, or nil when the room
-      answers as a group (#1010).
+      the room, the listener is the person who answers, or nil when nobody
+      answers (#1010, #1015).
     * `%{"fact" => "traits", "who" => id, "occupation" => text, "extraversion" => n,
       "agreeableness" => n}`: the occupation and the social traits of a
       person, from its definition (#1010).

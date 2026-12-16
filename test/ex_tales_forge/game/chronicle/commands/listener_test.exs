@@ -1,11 +1,12 @@
 defmodule TalesForge.Game.Chronicle.Commands.ListenerTest do
-  @moduledoc "#1010 (decision 0061): who answers a `/say` with no person named. Pure."
+  @moduledoc "#1010, #1015 (decisions 0061, 0062): who answers a `/say` with no person named. Pure."
   use ExUnit.Case, async: true
 
   alias TalesForge.Game.Chronicle
   alias TalesForge.Game.Chronicle.Command
   alias TalesForge.Game.Chronicle.Commands
   alias TalesForge.Game.Chronicle.Commands.Listener
+  alias TalesForge.Game.Chronicle.Commands.Responder
   alias TalesForge.Game.Chronicle.Commands.Say
 
   defp person(id, name, place, traits) do
@@ -55,11 +56,30 @@ defmodule TalesForge.Game.Chronicle.Commands.ListenerTest do
     shy = {"tam", "Tam Holt", %{traits | "extraversion" => 4}}
     kind = {"ada", "Ada Holt", %{traits | "agreeableness" => 9}}
 
-    assert Listener.answerer(inn([shy, @brenna]), "valley_inn", ["tam", "brenna"]) == "brenna"
-    assert Listener.answerer(inn([@brenna, kind]), "valley_inn", ["brenna", "ada"]) == "ada"
+    assert Responder.keeper(inn([shy, @brenna]), "valley_inn", ["tam", "brenna"]) == "brenna"
+    assert Responder.keeper(inn([@brenna, kind]), "valley_inn", ["brenna", "ada"]) == "ada"
   end
 
-  test "with no person of a fitting occupation, the room answers as a group" do
+  # #1015: the person who spoke to me most recently answers the room first.
+  defp said(rows, speaker, listener),
+    do:
+      Chronicle.rows(
+        Enum.map(rows, & &1.payload) ++
+          [%{"fact" => "said", "speaker" => speaker, "listener" => listener, "words" => "Hi"}]
+      )
+
+  test "the person who spoke to me most recently answers the room, before the keeper" do
+    rows = inn([@marit, @wil, @brenna])
+    assert listener(said(rows, "wil", "me")) == {:room, "wil"}
+    assert listener(rows |> said("wil", "me") |> said("me", "marit")) == {:room, "marit"}
+  end
+
+  test "a person who spoke to me but has left does not answer the room" do
+    rows = inn([@marit, @wil, @brenna]) |> said("gone", "me")
+    assert listener(rows) == {:room, "brenna"}
+  end
+
+  test "with nobody who spoke to me and no keeper, nobody answers and the words fall flat" do
     rows = inn([@marit, @wil])
     assert listener(rows) == {:room, nil}
 
@@ -69,16 +89,16 @@ defmodule TalesForge.Game.Chronicle.Commands.ListenerTest do
     assert reply == "You say to the room: \"Is the stew hot?\""
   end
 
-  test "a place with no keeper has no answerer" do
+  test "a place with no keeper has no keeper to answer" do
     rows = inn([@brenna, @wil])
-    assert Listener.answerer(rows, "market_square", ["brenna", "wil"]) == nil
+    assert Responder.keeper(rows, "market_square", ["brenna", "wil"]) == nil
   end
 
   test "with nobody here, the words are refused in plain words" do
     assert listener(inn([])) == {:refused, "nobody here hears you"}
   end
 
-  test "the eval line names the person who answers the room, or is /say for a group" do
+  test "the eval line names the person who answers the room, or is /say when nobody answers" do
     assert Chronicle.Offline.line(inn([@marit, @brenna]), "me", "'evening") ==
              "/say to brenna holt"
 

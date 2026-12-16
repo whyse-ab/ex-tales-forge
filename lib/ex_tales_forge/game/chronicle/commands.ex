@@ -67,7 +67,8 @@ defmodule TalesForge.Game.Chronicle.Commands do
   @doc """
   The reply and the new chronicle rows for `result`, the check of the input
   `input` of `actor` on `rows`: the facts at the next tick, or one
-  `chronicle.refusal` row at this tick.
+  `chronicle.refusal` row at this tick. A refusal replies its plain reason
+  (#1015); the story never shows it, the narration tells it in the world.
   """
   @spec booked([Facts.row()], {String.t() | nil, String.t()} | Command.t(), term()) ::
           {term(), [Facts.row()]}
@@ -95,7 +96,7 @@ defmodule TalesForge.Game.Chronicle.Commands do
       payload: %{"actor" => actor, "input" => input, "reason" => reason}
     }
 
-    {{:refused, "The engine refuses: #{reason}."}, [refusal]}
+    {{:refused, reason}, [refusal]}
   end
 
   # The NPC answers an ask in a turn: nothing is booked here.
