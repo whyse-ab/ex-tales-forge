@@ -31,7 +31,7 @@ defmodule TalesForgeWeb.CreationLiveTest do
   describe "the prologue" do
     test "a new player reads it first, with Turn the page", %{conn: conn} do
       {:ok, view, html} = live(conn, @path)
-      assert html =~ "This is a tale of tin country"
+      assert html =~ "Elin Harrow found you"
       assert has_element?(view, "#creation-prologue.ms-prologue")
       assert has_element?(view, "#creation-prologue button", "Turn the page")
       refute has_element?(view, "#creation-form")

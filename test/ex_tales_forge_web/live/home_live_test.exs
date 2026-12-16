@@ -9,20 +9,20 @@ defmodule TalesForgeWeb.HomeLiveTest do
 
   test "GET / renders the home live view for a team member", %{conn: conn} do
     conn = conn |> log_in_admin() |> get(~p"/")
-    assert html_response(conn, 200) =~ "Tin Valley"
+    assert html_response(conn, 200) =~ "Swords of Tin Valley"
   end
 
-  test "offers only Tin Valley, with its blurb and both ways in", %{conn: conn} do
+  test "offers only Swords of Tin Valley, with its blurb and both ways in", %{conn: conn} do
     {:ok, view, html} = conn |> log_in_admin() |> live(~p"/")
 
     assert Regex.scan(~r/id="new-([a-z_]+)"/, html, capture: :all_but_first) == [["tin_valley"]]
 
-    assert has_element?(view, "#new-tin_valley", "Tin Valley")
+    assert has_element?(view, "#new-tin_valley", "Swords of Tin Valley")
 
     assert has_element?(
              view,
              "#new-tin_valley",
-             "A mining valley on the border of Vallombre, and a guild in a hurry."
+             "The widows of Tin Valley must get their tin over the pass before winter. They hired you to see it through."
            )
 
     assert has_element?(
@@ -52,8 +52,26 @@ defmodule TalesForgeWeb.HomeLiveTest do
     "/play/" <> session_id = path
 
     session = Sessions.get_session!(session_id)
-    assert session.name == "Tin Valley"
+    assert session.name == "Swords of Tin Valley"
     assert session.world_state["adventure_id"] == "tin_valley"
+  end
+
+  test "a new tin_valley tale is named Swords of Tin Valley and starts in valley_inn",
+       %{conn: conn} do
+    {:ok, view, _html} = conn |> log_in_admin() |> live(~p"/")
+
+    view |> element("#quick-tin_valley") |> render_click()
+    {"/play/" <> session_id, _flash} = assert_redirect(view)
+
+    session = Sessions.get_session!(session_id)
+    world = session.world_state
+    assert session.name == "Swords of Tin Valley"
+    assert world["location_id"] == "valley_inn"
+    assert world["character"]["location_id"] == "valley_inn"
+
+    assert world["situation_lines"] == [
+             "It is the evening of your fourth day on the road. You have just come in from the cold."
+           ]
   end
 
   test "a world that is not offered starts no new tale", %{conn: conn} do

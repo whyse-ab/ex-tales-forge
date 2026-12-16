@@ -4,10 +4,10 @@ name: Tin Valley
 starting_location_id: valley_inn
 initial_present_npc_ids: [innkeep]
 situation_lines:
-  - You have just pushed through the inn door.
+  - It is the evening of your fourth day on the road. You have just come in from the cold.
 unskilled_wage_copper_per_hour: 3
-title: Tin Valley
-blurb: A mining valley on the border of Vallombre, and a guild in a hurry.
+title: Swords of Tin Valley
+blurb: The widows of Tin Valley must get their tin over the pass before winter. They hired you to see it through.
 home_order: 1
 ---
 

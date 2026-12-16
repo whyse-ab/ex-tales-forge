@@ -1,8 +1,14 @@
 ---
 player_safe: true
-title: Tin Valley
+title: Swords of Tin Valley
 ---
 
-This is a tale of tin country: a narrow valley of hills, and a miners' village on the road that runs through it. In this world there are human folk and older peoples, inns and workings, and skills as old as the hills themselves. The valley you enter is a working place, of hearth and timber and the smell of the road.
+In Ferrow, the market town beyond the pass, Elin Harrow found you. She is sixteen, and she came over the mountains alone with the widows' purse under her coat. Her mother, Marit, is headwoman of Tin Valley. Last spring a cave-in killed ten of the twelve men who worked the mine, Elin's father among them. The widows must get their tin to Ferrow before the pass closes for the winter, or the bank takes the mine. The road is not safe, so they need swords.
 
-The tale begins at the Valley Inn, a timber inn at the foot of the tin road, where miners come to drink. The valley road runs out from the door, east toward the cut. You have just pushed through that door.
+You took the widows' terms: board, a share of the sale, and pay only after the tin is sold. Then you hired fighters, and the company set out with Old Rook's wagon.
+
+Three days on the pass road. Cold wind, wet wool, creaking wheels. Snow lay on the high peaks. You passed the Narrows, a tight cut between rocks.
+
+On the evening of the fourth day you came down into Tin Valley and pushed open the door of the Valley Inn. Smoke and ale met you. The fire was lit. The fighters bedded down with the wagon in the yard.
+
+Twenty-six days to the reckoning.

@@ -143,7 +143,9 @@ defmodule TalesForge.World.PackTest do
       assert world["public_facts"] == []
 
       # The Osric hook lives only in Brenna's hook list (#899).
-      assert world["situation_lines"] == ["You have just pushed through the inn door."]
+      assert world["situation_lines"] == [
+               "It is the evening of your fourth day on the road. You have just come in from the cold."
+             ]
 
       assert "market_square" in world["locations"]["valley_inn"]["exits"]
 
