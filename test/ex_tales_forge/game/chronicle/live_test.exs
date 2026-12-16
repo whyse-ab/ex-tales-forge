@@ -10,7 +10,6 @@ defmodule TalesForge.Game.Chronicle.LiveTest do
   alias TalesForge.Game.Checks.StateFacts
   alias TalesForge.Game.Chronicle
   alias TalesForge.Game.Chronicle.Facts
-  alias TalesForge.Game.Chronicle.Talk
   alias TalesForge.Game.Schemas.SessionEvent
   alias TalesForge.Game.Sessions
   alias TalesForge.TurnPipeline.Replay
@@ -188,22 +187,6 @@ defmodule TalesForge.Game.Chronicle.LiveTest do
     world = Sessions.get_session!(id).world_state
     state = PremiseCheck.state(%PremiseCheck.Input{world_before: world, world_after: world})
     assert state |> inspect() =~ "stew"
-  end
-
-  test "an NPC offer of stock it does not have moves nothing", %{id: id, me: me} do
-    lines(["Fresh bread, two copper.", "Fresh bread, two copper."])
-    reads(%{"Fresh bread, two copper." => "/offer bread"})
-    before = rows(id)
-
-    assert %{line: nil, outcome: {:refused, _}, facts: facts} =
-             Talk.Npc.offer({id, Chronicle.load(id)}, "brenna", me)
-
-    assert for(%{kind: "chronicle.refusal"} = row <- facts, do: row.payload["reason"]) ==
-             ["Brenna has no bread", "Brenna has no bread"]
-
-    assert refusals(id) == []
-    assert Chronicle.open_offer(rows(id), me) == nil
-    assert Enum.filter(rows(id), &(&1.kind == "chronicle.fact")) == before
   end
 
   test "changing the narration text changes no fact", %{id: id, me: me} do

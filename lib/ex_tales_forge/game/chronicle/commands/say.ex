@@ -10,9 +10,13 @@ defmodule TalesForge.Game.Chronicle.Commands.Say do
   words ("Welcome to the inn"). With no person named, the listener is the
   one other person here. With more people here, or nobody, the engine
   refuses. A person who is not here is refused too.
+
+  A price question to a seller also books the seller's offer, after the
+  `said` fact (#989, decision 0053, `Commands.PriceQuestion`). Nothing moves.
   """
 
   alias TalesForge.Game.Chronicle.Commands.Grammar
+  alias TalesForge.Game.Chronicle.Commands.PriceQuestion
   alias TalesForge.Game.Chronicle.Facts
 
   @behaviour Grammar
@@ -81,6 +85,7 @@ defmodule TalesForge.Game.Chronicle.Commands.Say do
 
   defp said(rows, actor, {words, listener}) do
     fact = %{"fact" => "said", "speaker" => actor, "listener" => listener, "words" => words}
-    {:said, [fact], "You say to #{Facts.name(rows, listener)}: \"#{words}\""}
+    {offer, offered} = PriceQuestion.book(rows, fact)
+    {:said, [fact | offer], "You say to #{Facts.name(rows, listener)}: \"#{words}\"#{offered}"}
   end
 end

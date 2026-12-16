@@ -3,13 +3,15 @@ defmodule TalesForge.Game.Chronicle.Say do
   The `/say` of a turn (#964, decision 0046). The turn plays the `/say`
   command, which booked its `said` fact first (facts first, decision 0025).
   The listener gets the words in its NPC context for this one turn, so it
-  answers in character.
+  answers in character. A price question to a seller adds `trade`
+  (`TalesForge.Game.Chronicle.Say.Trade`, #989).
   """
 
   alias TalesForge.Game.Chronicle
   alias TalesForge.Game.Chronicle.Cast
   alias TalesForge.Game.Chronicle.Commands
   alias TalesForge.Game.Chronicle.Facts
+  alias TalesForge.Game.Chronicle.Say.Trade
   alias TalesForge.Game.Chronicle.Session
   alias TalesForge.Game.Turn.State
 
@@ -18,15 +20,21 @@ defmodule TalesForge.Game.Chronicle.Say do
   `hook` is always nil: the GM prompt reads a say in the place of an ask
   (`TalesForge.Game.Chronicle.Hooks.View.for_turn/2`).
   """
-  @type t :: %{npc: String.t() | nil, hook: nil, words: String.t()}
+  @type t :: %{npc: String.t() | nil, hook: nil, words: String.t(), trade: Trade.t() | nil}
 
   @doc "The `/say` of the turn: the last `said` fact of the player, or nil."
   @spec read(State.t()) :: t() | nil
   def read(%State{session: session, raw_action: raw}) when is_binary(raw) do
     with {:ok, {Commands.Say, _args}} <- Commands.parse(String.trim(raw)),
          player when is_binary(player) <- Cast.player(session.id),
-         %{"listener" => listener, "words" => words} <- last(Chronicle.load(session.id), player) do
-      %{npc: Session.slug(session.id, listener), hook: nil, words: words}
+         rows = Chronicle.load(session.id),
+         %{"listener" => listener, "words" => words} = said <- last(rows, player) do
+      %{
+        npc: Session.slug(session.id, listener),
+        hook: nil,
+        words: words,
+        trade: Trade.of(rows, said)
+      }
     else
       _no_say -> nil
     end

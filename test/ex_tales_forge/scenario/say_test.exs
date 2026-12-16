@@ -4,6 +4,7 @@ defmodule TalesForge.Scenario.SayTest do
 
   import TalesForge.Scenario, except: [last: 1]
 
+  alias TalesForge.Game.Chronicle.Facts
   alias TalesForge.Scenario
 
   defp brenna(s), do: id(s, "innkeep")
@@ -80,5 +81,42 @@ defmodule TalesForge.Scenario.SayTest do
 
     s = play(s, ["/say"])
     assert_clarify(s, %{verb: "say", argument: :words, problem: :missing})
+  end
+
+  describe "a price question to a seller (#989, decision 0053)" do
+    test "opens the seller's offer of the item at the stock price, after the said fact" do
+      s = play(new(:tin_valley), ["/say what does ale cost? to brenna"])
+
+      assert_booked(s, [
+        %{"fact" => "said", "listener" => brenna(s), "words" => "what does ale cost?"},
+        %{
+          "fact" => "offer",
+          "seller" => brenna(s),
+          "to" => s.actor,
+          "item" => "ale_mug",
+          "quantity" => 1,
+          "copper" => 2
+        }
+      ])
+
+      assert Scenario.last(s).tick == Scenario.last(s).tick_before + 1
+      assert {:said, reply} = Scenario.last(s).outcome
+      assert reply =~ "Brenna Holt offers the Ale for 2 copper."
+    end
+
+    test "then /accept buys it at that price" do
+      s = new(:tin_valley)
+      purse = Facts.purse(rows(s), s.actor)
+      s = play(s, ["/say what does ale cost? to brenna", "/accept"])
+
+      assert {:ok, _bought} = Scenario.last(s).outcome
+      assert_purse(s, :actor, purse - 2)
+    end
+
+    test "a question that names no ware books only the said fact" do
+      s = play(new(:tin_valley), ["/say what do you sell? to brenna"])
+      assert_booked(s, [%{"fact" => "said", "words" => "what do you sell?"}])
+      assert length(Scenario.last(s).booked) == 1
+    end
   end
 end
