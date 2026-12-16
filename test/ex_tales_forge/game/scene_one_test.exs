@@ -8,6 +8,8 @@ defmodule TalesForge.Game.SceneOneTest do
 
   import TalesForge.Scenario
 
+  alias TalesForge.Game
+  alias TalesForge.Game.Chronicle
   alias TalesForge.Game.Chronicle.Containers
   alias TalesForge.Game.Chronicle.Facts
   alias TalesForge.Scenario
@@ -21,19 +23,58 @@ defmodule TalesForge.Game.SceneOneTest do
     assert place(s, "stable_lad") == "inn_yard"
   end
 
-  test "the lockbox is in the Valley Inn, closed and locked, and holds Quill's letter that /look does not show" do
-    s = new(:tin_valley)
-    r = rows(s)
+  test "the lockbox is in the Valley Inn, hidden, closed and locked, and holds Quill's letter" do
+    r = rows(new(:tin_valley))
 
     assert Containers.holder(r, "lockbox") == "valley_inn"
     refute Containers.open?(r, "lockbox")
     assert Containers.locked?(r, "lockbox")
     assert Facts.quantity(r, "quills_letter", "lockbox") == 1
+  end
+
+  test "at the start the player does not perceive the lockbox or the chest, also after /look" do
+    s = new(:tin_valley)
+    refute_hidden_seen(s)
+
+    s = play(s, ["/look"])
+    refute_hidden_seen(s)
+    {:ok, text} = Scenario.last(s).outcome
+    refute text =~ "lockbox"
+    refute text =~ "chest"
+  end
+
+  test "at the start the GM narration does not get the lockbox or the chest" do
+    s = new(:tin_valley)
+    %{narration: narration} = Game.slash_command(s.session, s.actor, "/look")
+
+    assert "bar counter" in narration.perceives.items
+    refute "lockbox" in narration.perceives.items
+    refute "chest" in narration.perceives.items
+  end
+
+  test "after Brenna shows the lockbox and the chest, the player perceives them and /look lists them" do
+    s = new(:tin_valley)
+    brenna = id(s, "innkeep")
+
+    for thing <- ~w(lockbox chest),
+        do: Chronicle.run(s.session, {:reveal, brenna, thing, s.actor})
+
+    seen = Facts.perceives(rows(s), s.actor).items
+    assert "lockbox" in seen
+    assert "chest" in seen
+    refute "Quill's letter" in seen
 
     s = play(s, ["/look"])
     {:ok, text} = Scenario.last(s).outcome
     assert text =~ "The lockbox is closed and locked."
+    assert text =~ "The chest is closed."
     refute text =~ "letter"
+  end
+
+  defp refute_hidden_seen(s) do
+    seen = Facts.perceives(rows(s), s.actor).items
+    refute "lockbox" in seen
+    refute "chest" in seen
   end
 
   test "Brenna carries the lockbox key; it is not on the bar counter and not for sale" do
@@ -62,14 +103,26 @@ defmodule TalesForge.Game.SceneOneTest do
     assert Containers.holder(rows(s), "lockbox") == "valley_inn"
 
     s = play(s, ["/pick up quill's letter"])
+    assert {:refused, _reason} = Scenario.last(s).outcome
+    assert Facts.quantity(rows(s), "quills_letter", "lockbox") == 1
+  end
+
+  test "when Brenna shows the lockbox, /pick up of the letter is refused: the lockbox is closed" do
+    s = new(:tin_valley)
+    Chronicle.run(s.session, {:reveal, id(s, "innkeep"), "lockbox", s.actor})
+
+    s = play(s, ["/pick up quill's letter"])
     assert_refused(s, "the lockbox is closed")
     assert Facts.quantity(rows(s), "quills_letter", "lockbox") == 1
   end
 
   test "Quill's letter is Brenna's: in an open lockbox, /pick up of it is refused" do
+    s = new(:tin_valley)
+
     s =
-      new(:tin_valley)
+      s
       |> seed([
+        %{"fact" => "revealed", "thing" => "lockbox", "who" => s.actor},
         %{"fact" => "unlocked", "thing" => "lockbox"},
         %{"fact" => "open", "thing" => "lockbox"}
       ])

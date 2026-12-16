@@ -135,6 +135,7 @@ defmodule TalesForge.Game.Chronicle.Facts do
   The visible things are the things and containers in the room, the
   contents of open containers in the room (and in open containers carried by
   people here), recursively. Nothing inside a closed container is visible.
+  A hidden container is visible only after it is revealed to `actor` (#1009).
   """
   @spec perceived([row()], String.t()) :: %{
           items: [String.t()],

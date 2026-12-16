@@ -11,16 +11,20 @@ defmodule TalesForge.Game.Chronicle.Containers do
   an item or a fixture, and it is `at` a room, a container or a person. Its
   state is two facts: `open` or `closed` (`%{"fact" => "open" | "closed",
   "thing" => id}`), and `locked` or `unlocked`. A container with no such fact
-  is open and unlocked.
+  is open and unlocked. A hidden container is out of sight until it is
+  revealed (`TalesForge.Game.Chronicle.Containers.Sight`, #1009).
 
   A seller's stock is in the seller's stock container
   (`%{"fact" => "stock_in", "seller" => id, "container" => id}`). The seller
   owns it, and a person owns the containers it carries
   (`TalesForge.Game.Chronicle.Containers.Take`, #997).
 
-  This module reads the raw rows and calls no other chronicle module.
+  This module reads the raw rows and calls no other chronicle module
+  except `Containers.Sight`.
   Pure: nothing here writes.
   """
+
+  alias TalesForge.Game.Chronicle.Containers.Sight
 
   @fact "chronicle.fact"
 
@@ -48,13 +52,8 @@ defmodule TalesForge.Game.Chronicle.Containers do
 
   @doc "The holder of `thing`: the room, container or person it is `at`, `\"gone\"`, or nil."
   @spec holder([row()], String.t()) :: String.t() | nil
-  def holder(rows, thing) do
-    rows
-    |> facts("at")
-    |> Enum.filter(&(&1["thing"] == thing))
-    |> List.last(%{})
-    |> Map.get("place")
-  end
+  def holder(rows, thing),
+    do: List.last(for %{"thing" => ^thing, "place" => place} <- facts(rows, "at"), do: place)
 
   @doc "True when the container `id` is open: its last open or closed fact is not `closed`."
   @spec open?([row()], String.t()) :: boolean()
@@ -64,17 +63,12 @@ defmodule TalesForge.Game.Chronicle.Containers do
   @spec locked?([row()], String.t()) :: boolean()
   def locked?(rows, id), do: state(rows, {id, ~w(locked unlocked)}, "unlocked") == "locked"
 
-  defp state(rows, {id, facts}, default) do
-    for(
-      %{"fact" => fact, "thing" => ^id} <- Enum.flat_map(rows, &payload/1),
-      fact in facts,
-      do: fact
-    )
-    |> List.last(default)
-  end
-
-  defp payload(%{kind: @fact, payload: payload}), do: [payload]
-  defp payload(_row), do: []
+  defp state(rows, {id, facts}, default),
+    do:
+      List.last(
+        for(%{kind: @fact, payload: %{"fact" => f, "thing" => ^id}} <- rows, f in facts, do: f),
+        default
+      )
 
   @doc """
   The stacks: `%{{thing, holder} => quantity}`. An `at` fact with a quantity
@@ -101,12 +95,12 @@ defmodule TalesForge.Game.Chronicle.Containers do
         ]
   def contents(rows, holder) do
     stacks = stacks(rows)
-    held = ids(rows, "item") ++ ids(rows, "container")
-    names = Map.new(things(rows), fn {id, thing} -> {id, thing["name"] || id} end)
 
-    for id <- held, q = Map.get(stacks, {id, holder}, 0), q > 0 do
-      %{id: id, name: Map.fetch!(names, id), quantity: q}
-    end
+    for {id, %{"kind" => kind} = thing} <- things(rows),
+        kind in ~w(item container),
+        q = Map.get(stacks, {id, holder}, 0),
+        q > 0,
+        do: %{id: id, name: thing["name"] || id, quantity: q}
   end
 
   @doc "The containers `at` the holder `holder`, in chronicle order."
@@ -116,13 +110,8 @@ defmodule TalesForge.Game.Chronicle.Containers do
 
   @doc "The stock container of the seller `seller`, or nil when the seller has none."
   @spec stock_container([row()], String.t()) :: String.t() | nil
-  def stock_container(rows, seller) do
-    rows
-    |> facts("stock_in")
-    |> Enum.filter(&(&1["seller"] == seller))
-    |> List.last(%{})
-    |> Map.get("container")
-  end
+  def stock_container(rows, seller),
+    do: List.last(for %{"seller" => ^seller, "container" => c} <- facts(rows, "stock_in"), do: c)
 
   @doc """
   What the person `actor` sees from the object tree, by id: the visible items
@@ -132,7 +121,8 @@ defmodule TalesForge.Game.Chronicle.Containers do
   The visible things are the things and containers in the room, the
   contents of open containers in the room, recursively, and open containers
   carried by people here with their contents. Nothing inside a closed
-  container is visible.
+  container is visible. A hidden container that is not revealed to `actor`,
+  and what is in it, is not visible.
   """
   @spec visible([row()], String.t()) :: %{
           items: [String.t()],
@@ -143,7 +133,8 @@ defmodule TalesForge.Game.Chronicle.Containers do
     here = holder(rows, actor)
     people = people_here(rows, actor, here)
     carried = Enum.flat_map([actor | people], &carried_open(rows, &1))
-    seen = walk(rows, contents(rows, here) ++ carried, [])
+    hidden = Sight.hidden(rows, actor)
+    seen = walk(rows, contents(rows, here) ++ carried, hidden) -- hidden
 
     %{
       items: of_kind(rows, seen, "item"),
@@ -157,22 +148,24 @@ defmodule TalesForge.Game.Chronicle.Containers do
 
   defp of_kind(rows, seen, kind) do
     ids = ids(rows, kind)
-    for(%{id: id} <- seen, id in ids, uniq: true, do: id)
+    for(id <- seen, id in ids, do: id)
   end
 
   # The open containers that `person` carries, as things to see.
   defp carried_open(rows, person),
     do: for(id <- at(rows, person), open?(rows, id), do: %{id: id})
 
-  # The things `todo` and, for each open container among them, what is inside it.
+  # The ids of the things `todo` and, for each open container among them,
+  # of what is inside it, after `seen`. A thing in `seen` (seen already, or
+  # out of sight) is left out.
   defp walk(_rows, [], seen), do: Enum.reverse(seen)
 
-  defp walk(rows, [%{id: id} = thing | rest], seen) do
-    inside =
-      if container?(rows, id) and open?(rows, id) and not Enum.any?(seen, &(&1.id == id)),
-        do: contents(rows, id),
-        else: []
-
-    walk(rows, inside ++ rest, [thing | seen])
+  defp walk(rows, [%{id: id} | rest], seen) do
+    if id in seen,
+      do: walk(rows, rest, seen),
+      else: walk(rows, inside(rows, id) ++ rest, [id | seen])
   end
+
+  defp inside(rows, id),
+    do: if(container?(rows, id) and open?(rows, id), do: contents(rows, id), else: [])
 end

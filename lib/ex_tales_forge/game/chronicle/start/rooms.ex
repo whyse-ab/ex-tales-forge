@@ -11,16 +11,18 @@ defmodule TalesForge.Game.Chronicle.Start.Rooms do
   @doc """
   The facts of the containers that the places author: the `"containers"` key
   of a place in `priv/adventures/<id>/world/<place>.md` (decision 0056).
-  One entry is `[closed |locked ]<name>[: <item>, <item>]`, for example
-  `closed chest: torch`. `locked` books `closed` and `locked` (#980). The container id is the name with `_` for each
-  space. Each item is an item catalogue id, one of each.
+  One entry is `[hidden ][closed |locked ]<name>[: <item>, <item>]`, for
+  example `closed chest: torch`. `locked` books `closed` and `locked` (#980).
+  `hidden` books `hidden`: the container is out of sight until it is revealed
+  (#1009). The container id is the name with `_` for each space. Each item
+  is an item catalogue id, one of each.
   """
   @spec facts([map()]) :: [map()]
   def facts(places) do
     catalogue = Map.new(Characters.item_catalogue(), &{&1["id"], &1})
 
     for %{"fact" => "place", "id" => place} = fact <- places,
-        entry <- fact["containers"] || [],
+        entry <- Map.get(fact, "containers", []),
         authored <- authored(entry, place, catalogue),
         do: authored
   end
@@ -33,6 +35,11 @@ defmodule TalesForge.Game.Chronicle.Start.Rooms do
     Containers.container(id, name, place) ++
       Enum.map(states, &%{"fact" => &1, "thing" => id}) ++
       Enum.flat_map(items, &item(Map.fetch!(catalogue, &1), id))
+  end
+
+  defp states("hidden " <> what) do
+    {states, name} = states(what)
+    {["hidden" | states], name}
   end
 
   defp states("closed " <> name), do: {["closed"], name}

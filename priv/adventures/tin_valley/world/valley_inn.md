@@ -11,8 +11,8 @@ fixtures:
   - bar counter
 containers:
   - bar counter
-  - closed chest: torch
-  - locked lockbox: quills_letter
+  - hidden closed chest: torch
+  - hidden locked lockbox: quills_letter
 aliases:
   - the inn
   - valley inn

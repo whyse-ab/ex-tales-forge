@@ -36,6 +36,10 @@ defmodule TalesForge.Game.Chronicle do
     * `%{"fact" => "open" | "closed" | "locked" | "unlocked", "thing" => id}`: the
       state of a container. A container with no such fact is open and unlocked
       (`TalesForge.Game.Chronicle.Containers`).
+    * `%{"fact" => "hidden", "thing" => id}` and
+      `%{"fact" => "revealed", "thing" => id, "who" => id}`: a thing out of
+      sight, until it is revealed to the person
+      (`TalesForge.Game.Chronicle.Containers.Sight`, #1009).
     * `%{"fact" => "stock_in", "seller" => id, "container" => id}`: the stock
       container of a seller. The seller's stock is in that container.
     * `%{"fact" => "owns", "owner" => id, "container" => id}`: the person owns
@@ -85,6 +89,7 @@ defmodule TalesForge.Game.Chronicle do
   alias TalesForge.Game.Chronicle.Allowed
   alias TalesForge.Game.Chronicle.Command
   alias TalesForge.Game.Chronicle.Commands
+  alias TalesForge.Game.Chronicle.Containers.Sight
   alias TalesForge.Game.Chronicle.Facts
   alias TalesForge.Game.Chronicle.Move
   alias TalesForge.Game.Chronicle.Offers
@@ -154,6 +159,8 @@ defmodule TalesForge.Game.Chronicle do
       the purse of `actor`, paid to `payee` (a person id, or nil).
     * `{:earn, actor, copper, why}`: the engine pays `copper` to `actor`, for
       example a wage.
+    * `{:reveal, actor, thing, who}`: the NPC `actor` shows or tells of the
+      hidden thing `thing` to `who`, and `who` sees it from now on (#1009).
     * `{:refuse, actor, input, reason}`: the engine refuses a goods action
       that has no chronicle command (#920). Nothing moves.
     * `:start`: appends the starting facts of the session's characters that
@@ -214,6 +221,9 @@ defmodule TalesForge.Game.Chronicle do
 
   def decide(rows, {:earn, actor, copper, why}),
     do: Commands.booked(rows, {actor, "earn"}, Commands.earn(rows, {actor, copper, why}))
+
+  def decide(rows, {:reveal, actor, thing, who}),
+    do: Commands.booked(rows, {actor, "reveal"}, Sight.reveal(thing, who))
 
   def decide(rows, {:refuse, actor, input, reason}),
     do: Commands.booked(rows, {actor, input}, {:refused, reason})
