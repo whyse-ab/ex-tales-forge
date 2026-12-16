@@ -6,8 +6,8 @@
     "occupation": "thief"
   },
   "skills": {
-    "stealth": 35,
-    "insight": 25
+    "stealth": 7,
+    "insight": 5
   },
   "fee_copper": 0,
   "motivations": {

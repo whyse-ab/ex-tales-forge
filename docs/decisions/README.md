@@ -67,3 +67,4 @@ Each file has:
 - [0050, Jev reads free text with slot questions in one call](0050-jev-slot-questions.md)
 - [0051, The turn and the GM prompt have no flags](0051-last-turn-flags-removed.md)
 - [0053, Asking a trader's price opens a real offer](0053-price-question-opens-an-offer.md)
+- [0055, Skills and checks go back to d20](0055-skills-back-to-d20.md)

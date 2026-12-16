@@ -6,7 +6,7 @@
       "coins" => %{"gold" => 1},
       "name" => "x",
       "ocean" => %{"openness" => 1},
-      "skills" => %{"arcana" => 10, "stealth" => 20},
+      "skills" => %{"arcana" => 2, "stealth" => 4},
       "stats" => %{"DEX" => 12, "STR" => 10}
     },
     %{"skills" => "none"} => %{
@@ -20,14 +20,14 @@
       "coins" => %{"gold" => 1},
       "name" => "x",
       "ocean" => %{"openness" => 1},
-      "skills" => %{"arcana" => 10, "stealth" => 20},
+      "skills" => %{"arcana" => 2, "stealth" => 4},
       "stats" => nil
     },
-    %{"skills" => %{"arcana" => 0, "history" => 5}, "stats" => %{"STR" => 14}} => %{
+    %{"skills" => %{"arcana" => 0, "history" => 1}, "stats" => %{"STR" => 14}} => %{
       "coins" => %{"gold" => 1},
       "name" => "x",
       "ocean" => %{"openness" => 1},
-      "skills" => %{"history" => 5, "stealth" => 20},
+      "skills" => %{"history" => 1, "stealth" => 4},
       "stats" => %{"DEX" => 12, "STR" => 14}
     },
     %{
@@ -38,7 +38,7 @@
       "coins" => %{"silver" => 2},
       "name" => "y",
       "ocean" => %{"neuroticism" => -1, "openness" => 1},
-      "skills" => %{"arcana" => 10, "stealth" => 20},
+      "skills" => %{"arcana" => 2, "stealth" => 4},
       "stats" => %{"DEX" => 12, "STR" => 10}
     }
   },
@@ -60,7 +60,7 @@
         "neuroticism" => 5,
         "openness" => 5
       },
-      "skills" => %{"climbing" => 40, "survival" => 20, "unarmed_combat" => 40},
+      "skills" => %{"climbing" => 8, "survival" => 4, "unarmed_combat" => 8},
       "stats" => %{
         "CHA" => 11,
         "CON" => 9,
@@ -87,7 +87,7 @@
         "neuroticism" => 5,
         "openness" => 4
       },
-      "skills" => %{"climbing" => 40, "survival" => 20, "unarmed_combat" => 40},
+      "skills" => %{"climbing" => 8, "survival" => 4, "unarmed_combat" => 8},
       "stats" => %{
         "CHA" => 9,
         "CON" => 11,
@@ -114,7 +114,7 @@
         "neuroticism" => 6,
         "openness" => 4
       },
-      "skills" => %{"climbing" => 40, "survival" => 20, "unarmed_combat" => 40},
+      "skills" => %{"climbing" => 8, "survival" => 4, "unarmed_combat" => 8},
       "stats" => %{
         "CHA" => 10,
         "CON" => 9,
@@ -141,7 +141,7 @@
         "neuroticism" => 5,
         "openness" => 5
       },
-      "skills" => %{"etiquette" => 20, "insight" => 40, "persuasion" => 40},
+      "skills" => %{"etiquette" => 4, "insight" => 8, "persuasion" => 8},
       "stats" => %{
         "CHA" => 11,
         "CON" => 9,
@@ -168,7 +168,7 @@
         "neuroticism" => 5,
         "openness" => 4
       },
-      "skills" => %{"etiquette" => 20, "insight" => 40, "persuasion" => 40},
+      "skills" => %{"etiquette" => 4, "insight" => 8, "persuasion" => 8},
       "stats" => %{
         "CHA" => 9,
         "CON" => 11,
@@ -195,7 +195,7 @@
         "neuroticism" => 6,
         "openness" => 4
       },
-      "skills" => %{"etiquette" => 20, "insight" => 40, "persuasion" => 40},
+      "skills" => %{"etiquette" => 4, "insight" => 8, "persuasion" => 8},
       "stats" => %{
         "CHA" => 10,
         "CON" => 9,
@@ -228,12 +228,12 @@
         "openness" => 5
       },
       "skills" => %{
-        "arcana" => 15,
-        "climbing" => 40,
-        "history" => 15,
-        "insight" => 15,
-        "survival" => 20,
-        "unarmed_combat" => 40
+        "arcana" => 3,
+        "climbing" => 8,
+        "history" => 3,
+        "insight" => 3,
+        "survival" => 4,
+        "unarmed_combat" => 8
       },
       "stats" => %{
         "CHA" => 11,
@@ -267,12 +267,12 @@
         "openness" => 4
       },
       "skills" => %{
-        "arcana" => 15,
-        "climbing" => 40,
-        "history" => 15,
-        "insight" => 15,
-        "survival" => 20,
-        "unarmed_combat" => 40
+        "arcana" => 3,
+        "climbing" => 8,
+        "history" => 3,
+        "insight" => 3,
+        "survival" => 4,
+        "unarmed_combat" => 8
       },
       "stats" => %{
         "CHA" => 9,
@@ -306,12 +306,12 @@
         "openness" => 4
       },
       "skills" => %{
-        "arcana" => 15,
-        "climbing" => 40,
-        "history" => 15,
-        "insight" => 15,
-        "survival" => 20,
-        "unarmed_combat" => 40
+        "arcana" => 3,
+        "climbing" => 8,
+        "history" => 3,
+        "insight" => 3,
+        "survival" => 4,
+        "unarmed_combat" => 8
       },
       "stats" => %{
         "CHA" => 10,
@@ -344,10 +344,10 @@
         "openness" => 5
       },
       "skills" => %{
-        "climbing" => 40,
-        "melee_combat" => 20,
-        "survival" => 40,
-        "tracking" => 20
+        "climbing" => 8,
+        "melee_combat" => 4,
+        "survival" => 8,
+        "tracking" => 4
       },
       "stats" => %{
         "CHA" => 10,
@@ -380,10 +380,10 @@
         "openness" => 4
       },
       "skills" => %{
-        "climbing" => 40,
-        "melee_combat" => 20,
-        "survival" => 40,
-        "tracking" => 20
+        "climbing" => 8,
+        "melee_combat" => 4,
+        "survival" => 8,
+        "tracking" => 4
       },
       "stats" => %{
         "CHA" => 8,
@@ -416,10 +416,10 @@
         "openness" => 4
       },
       "skills" => %{
-        "climbing" => 40,
-        "melee_combat" => 20,
-        "survival" => 40,
-        "tracking" => 20
+        "climbing" => 8,
+        "melee_combat" => 4,
+        "survival" => 8,
+        "tracking" => 4
       },
       "stats" => %{
         "CHA" => 9,
@@ -453,10 +453,10 @@
         "openness" => 7
       },
       "skills" => %{
-        "ranged_combat" => 60,
-        "stealth" => 30,
-        "survival" => 30,
-        "tracking" => 60
+        "ranged_combat" => 12,
+        "stealth" => 6,
+        "survival" => 6,
+        "tracking" => 12
       },
       "stats" => %{
         "CHA" => 11,
@@ -490,10 +490,10 @@
         "openness" => 6
       },
       "skills" => %{
-        "ranged_combat" => 60,
-        "stealth" => 30,
-        "survival" => 30,
-        "tracking" => 60
+        "ranged_combat" => 12,
+        "stealth" => 6,
+        "survival" => 6,
+        "tracking" => 12
       },
       "stats" => %{
         "CHA" => 9,
@@ -527,10 +527,10 @@
         "openness" => 6
       },
       "skills" => %{
-        "ranged_combat" => 60,
-        "stealth" => 30,
-        "survival" => 30,
-        "tracking" => 60
+        "ranged_combat" => 12,
+        "stealth" => 6,
+        "survival" => 6,
+        "tracking" => 12
       },
       "stats" => %{
         "CHA" => 10,
@@ -545,6 +545,7 @@
   drafts: %{
     "default" => %{
       validate: {:error, [name: "type a name"]},
+      finalize: {:error, [name: "type a name"]},
       draft: %TalesForge.Characters.Creation.Draft{
         adventure_id: "tin_valley",
         seed_key: "g-default",
@@ -567,13 +568,13 @@
         approved: false,
         race_picks: ["STR", "DEX"],
         skills: %{
-          "climbing" => 25,
-          "dodge" => 20,
-          "lockpicking" => 20,
-          "melee_combat" => 20,
-          "ranged_combat" => 5,
-          "survival" => 25,
-          "unarmed_combat" => 20
+          "climbing" => 5,
+          "dodge" => 4,
+          "lockpicking" => 4,
+          "melee_combat" => 4,
+          "ranged_combat" => 1,
+          "survival" => 5,
+          "unarmed_combat" => 4
         },
         edited: MapSet.new([]),
         conversation: nil,
@@ -587,7 +588,6 @@
         cleared: [],
         filled_at: nil
       },
-      finalize: {:error, [name: "type a name"]},
       final_stats: %{
         "CHA" => 12,
         "CON" => 12,
@@ -598,79 +598,31 @@
       },
       race_modifiers: %{"DEX" => 1, "STR" => 1},
       points_left: 3,
-      free_skills: %{"climbing" => 10, "survival" => 5, "unarmed_combat" => 10},
+      free_skills: %{"climbing" => 2, "survival" => 1, "unarmed_combat" => 2},
       skill_levels: %{
-        "climbing" => 25,
-        "dodge" => 20,
-        "lockpicking" => 20,
-        "melee_combat" => 20,
-        "ranged_combat" => 5,
-        "survival" => 25,
-        "unarmed_combat" => 20
+        "climbing" => 5,
+        "dodge" => 4,
+        "lockpicking" => 4,
+        "melee_combat" => 4,
+        "ranged_combat" => 1,
+        "survival" => 5,
+        "unarmed_combat" => 4
       },
-      skill_budget: 150,
-      skill_points_spent: 150,
+      skill_budget: 30,
+      skill_points_spent: 30,
       signature_skills: [],
       suggested: %{
-        "climbing" => 25,
-        "dodge" => 20,
-        "lockpicking" => 20,
-        "melee_combat" => 20,
-        "ranged_combat" => 5,
-        "survival" => 25,
-        "unarmed_combat" => 20
+        "climbing" => 5,
+        "dodge" => 4,
+        "lockpicking" => 4,
+        "melee_combat" => 4,
+        "ranged_combat" => 1,
+        "survival" => 5,
+        "unarmed_combat" => 4
       }
     },
     "dwarf warrior rolled" => %{
       validate: :ok,
-      draft: %TalesForge.Characters.Creation.Draft{
-        adventure_id: "tin_valley",
-        seed_key: "g-roll",
-        name: "Brokk",
-        race: "dwarf",
-        class: "warrior",
-        occupation: "soldier",
-        model: "stat_roll",
-        base_stats: %{
-          "CHA" => 15,
-          "CON" => 15,
-          "DEX" => 11,
-          "INT" => 12,
-          "STR" => 12,
-          "WIS" => 11
-        },
-        rolled_stats: %{
-          "CHA" => 15,
-          "CON" => 15,
-          "DEX" => 11,
-          "INT" => 12,
-          "STR" => 12,
-          "WIS" => 11
-        },
-        rerolls_left: 1,
-        text_labels: nil,
-        approved: false,
-        race_picks: [],
-        skills: %{
-          "deception" => 25,
-          "etiquette" => 15,
-          "intimidation" => 25,
-          "ranged_combat" => 25,
-          "survival" => 25,
-          "tactics" => 25
-        },
-        edited: MapSet.new([:stats]),
-        conversation: nil,
-        adjustments: %TalesForge.Characters.Creation.Adjustments.Net{
-          stats: %{},
-          ocean: %{}
-        },
-        parts: %{},
-        declined: %{},
-        reasked: nil,
-        cleared: [],
-        filled_at: nil
-      },
       finalize:
         {:ok,
          %{
@@ -703,14 +655,14 @@
              "race_picks" => [],
              "seed_key" => "g-roll",
              "skill_choices" => %{
-               "deception" => 25,
-               "etiquette" => 15,
-               "intimidation" => 25,
-               "ranged_combat" => 25,
-               "survival" => 25,
-               "tactics" => 25
+               "deception" => 5,
+               "etiquette" => 3,
+               "intimidation" => 5,
+               "ranged_combat" => 5,
+               "survival" => 5,
+               "tactics" => 5
              },
-             "skill_points_spent" => 140
+             "skill_points_spent" => 28
            },
            "id" => "pc_brokk",
            "inventory" => [
@@ -764,13 +716,13 @@
            },
            "race" => "dwarf",
            "skills" => %{
-             "deception" => 25,
-             "etiquette" => 15,
-             "intimidation" => 25,
-             "melee_combat" => 35,
-             "ranged_combat" => 25,
-             "survival" => 25,
-             "tactics" => 25
+             "deception" => 5,
+             "etiquette" => 3,
+             "intimidation" => 5,
+             "melee_combat" => 7,
+             "ranged_combat" => 5,
+             "survival" => 5,
+             "tactics" => 5
            },
            "stats" => %{
              "CHA" => 14,
@@ -784,6 +736,54 @@
            "wound_max" => 6,
            "wounds" => 0
          }},
+      draft: %TalesForge.Characters.Creation.Draft{
+        adventure_id: "tin_valley",
+        seed_key: "g-roll",
+        name: "Brokk",
+        race: "dwarf",
+        class: "warrior",
+        occupation: "soldier",
+        model: "stat_roll",
+        base_stats: %{
+          "CHA" => 15,
+          "CON" => 15,
+          "DEX" => 11,
+          "INT" => 12,
+          "STR" => 12,
+          "WIS" => 11
+        },
+        rolled_stats: %{
+          "CHA" => 15,
+          "CON" => 15,
+          "DEX" => 11,
+          "INT" => 12,
+          "STR" => 12,
+          "WIS" => 11
+        },
+        rerolls_left: 1,
+        text_labels: nil,
+        approved: false,
+        race_picks: [],
+        skills: %{
+          "deception" => 5,
+          "etiquette" => 3,
+          "intimidation" => 5,
+          "ranged_combat" => 5,
+          "survival" => 5,
+          "tactics" => 5
+        },
+        edited: MapSet.new([:stats]),
+        conversation: nil,
+        adjustments: %TalesForge.Characters.Creation.Adjustments.Net{
+          stats: %{},
+          ocean: %{}
+        },
+        parts: %{},
+        declined: %{},
+        reasked: nil,
+        cleared: [],
+        filled_at: nil
+      },
       final_stats: %{
         "CHA" => 14,
         "CON" => 17,
@@ -795,35 +795,36 @@
       race_modifiers: %{"CHA" => -1, "CON" => 2, "STR" => 1},
       points_left: -1,
       free_skills: %{
-        "intimidation" => 5,
-        "melee_combat" => 35,
-        "ranged_combat" => 5,
-        "survival" => 15,
-        "tactics" => 20
+        "intimidation" => 1,
+        "melee_combat" => 7,
+        "ranged_combat" => 1,
+        "survival" => 3,
+        "tactics" => 4
       },
       skill_levels: %{
-        "deception" => 25,
-        "etiquette" => 15,
-        "intimidation" => 25,
-        "melee_combat" => 35,
-        "ranged_combat" => 25,
-        "survival" => 25,
-        "tactics" => 25
+        "deception" => 5,
+        "etiquette" => 3,
+        "intimidation" => 5,
+        "melee_combat" => 7,
+        "ranged_combat" => 5,
+        "survival" => 5,
+        "tactics" => 5
       },
-      skill_budget: 140,
-      skill_points_spent: 140,
+      skill_budget: 28,
+      skill_points_spent: 28,
       signature_skills: ["melee_combat"],
       suggested: %{
-        "deception" => 25,
-        "etiquette" => 15,
-        "intimidation" => 25,
-        "ranged_combat" => 25,
-        "survival" => 25,
-        "tactics" => 25
+        "deception" => 5,
+        "etiquette" => 3,
+        "intimidation" => 5,
+        "ranged_combat" => 5,
+        "survival" => 5,
+        "tactics" => 5
       }
     },
     "elf ranger hunter" => %{
       validate: {:error, [stats: "75 points at most; 77 spent"]},
+      finalize: {:error, [stats: "75 points at most; 77 spent"]},
       draft: %TalesForge.Characters.Creation.Draft{
         adventure_id: "tin_valley",
         seed_key: "g-elf",
@@ -846,13 +847,13 @@
         approved: false,
         race_picks: ["WIS"],
         skills: %{
-          "arcana" => 5,
-          "dodge" => 25,
-          "insight" => 15,
-          "lockpicking" => 25,
-          "stealth" => 20,
-          "survival" => 25,
-          "tracking" => 25
+          "arcana" => 1,
+          "dodge" => 5,
+          "insight" => 3,
+          "lockpicking" => 5,
+          "stealth" => 4,
+          "survival" => 5,
+          "tracking" => 5
         },
         edited: MapSet.new([:stats, :skills, :occupation]),
         conversation: nil,
@@ -866,7 +867,6 @@
         cleared: [],
         filled_at: nil
       },
-      finalize: {:error, [stats: "75 points at most; 77 spent"]},
       final_stats: %{
         "CHA" => 12,
         "CON" => 11,
@@ -878,76 +878,36 @@
       race_modifiers: %{"CON" => -1, "DEX" => 2, "WIS" => 1},
       points_left: -2,
       free_skills: %{
-        "ranged_combat" => 35,
-        "stealth" => 5,
-        "survival" => 20,
-        "tracking" => 20
+        "ranged_combat" => 7,
+        "stealth" => 1,
+        "survival" => 4,
+        "tracking" => 4
       },
       skill_levels: %{
-        "arcana" => 5,
-        "dodge" => 25,
-        "insight" => 15,
-        "lockpicking" => 25,
-        "ranged_combat" => 35,
-        "stealth" => 20,
-        "survival" => 25,
-        "tracking" => 25
+        "arcana" => 1,
+        "dodge" => 5,
+        "insight" => 3,
+        "lockpicking" => 5,
+        "ranged_combat" => 7,
+        "stealth" => 4,
+        "survival" => 5,
+        "tracking" => 5
       },
-      skill_budget: 140,
-      skill_points_spent: 130,
+      skill_budget: 28,
+      skill_points_spent: 26,
       signature_skills: ["ranged_combat"],
       suggested: %{
-        "arcana" => 5,
-        "dodge" => 25,
-        "insight" => 15,
-        "lockpicking" => 25,
-        "stealth" => 25,
-        "survival" => 25,
-        "tracking" => 25
+        "arcana" => 1,
+        "dodge" => 5,
+        "insight" => 3,
+        "lockpicking" => 5,
+        "stealth" => 5,
+        "survival" => 5,
+        "tracking" => 5
       }
     },
     "half-elf picks" => %{
       validate: :ok,
-      draft: %TalesForge.Characters.Creation.Draft{
-        adventure_id: "tin_valley",
-        seed_key: "g-half",
-        name: "Ilse",
-        race: "half_elf",
-        class: "scholar",
-        occupation: "scholar",
-        model: "point_buy",
-        base_stats: %{
-          "CHA" => 12,
-          "CON" => 12,
-          "DEX" => 12,
-          "INT" => 14,
-          "STR" => 12,
-          "WIS" => 13
-        },
-        rolled_stats: nil,
-        rerolls_left: 0,
-        text_labels: nil,
-        approved: false,
-        race_picks: [],
-        skills: %{
-          "deception" => 25,
-          "dodge" => 25,
-          "history" => 25,
-          "insight" => 25,
-          "tactics" => 25
-        },
-        edited: MapSet.new([]),
-        conversation: nil,
-        adjustments: %TalesForge.Characters.Creation.Adjustments.Net{
-          stats: %{},
-          ocean: %{}
-        },
-        parts: %{},
-        declined: %{},
-        reasked: nil,
-        cleared: [],
-        filled_at: nil
-      },
       finalize:
         {:ok,
          %{
@@ -980,13 +940,13 @@
              "race_picks" => [],
              "seed_key" => "g-half",
              "skill_choices" => %{
-               "deception" => 25,
-               "dodge" => 25,
-               "history" => 25,
-               "insight" => 25,
-               "tactics" => 25
+               "deception" => 5,
+               "dodge" => 5,
+               "history" => 5,
+               "insight" => 5,
+               "tactics" => 5
              },
-             "skill_points_spent" => 140
+             "skill_points_spent" => 28
            },
            "id" => "pc_ilse",
            "inventory" => [
@@ -1046,12 +1006,12 @@
            },
            "race" => "half_elf",
            "skills" => %{
-             "arcana" => 25,
-             "deception" => 25,
-             "dodge" => 25,
-             "history" => 25,
-             "insight" => 25,
-             "tactics" => 25
+             "arcana" => 5,
+             "deception" => 5,
+             "dodge" => 5,
+             "history" => 5,
+             "insight" => 5,
+             "tactics" => 5
            },
            "stats" => %{
              "CHA" => 13,
@@ -1065,6 +1025,46 @@
            "wound_max" => 4,
            "wounds" => 0
          }},
+      draft: %TalesForge.Characters.Creation.Draft{
+        adventure_id: "tin_valley",
+        seed_key: "g-half",
+        name: "Ilse",
+        race: "half_elf",
+        class: "scholar",
+        occupation: "scholar",
+        model: "point_buy",
+        base_stats: %{
+          "CHA" => 12,
+          "CON" => 12,
+          "DEX" => 12,
+          "INT" => 14,
+          "STR" => 12,
+          "WIS" => 13
+        },
+        rolled_stats: nil,
+        rerolls_left: 0,
+        text_labels: nil,
+        approved: false,
+        race_picks: [],
+        skills: %{
+          "deception" => 5,
+          "dodge" => 5,
+          "history" => 5,
+          "insight" => 5,
+          "tactics" => 5
+        },
+        edited: MapSet.new([]),
+        conversation: nil,
+        adjustments: %TalesForge.Characters.Creation.Adjustments.Net{
+          stats: %{},
+          ocean: %{}
+        },
+        parts: %{},
+        declined: %{},
+        reasked: nil,
+        cleared: [],
+        filled_at: nil
+      },
       final_stats: %{
         "CHA" => 13,
         "CON" => 12,
@@ -1075,24 +1075,24 @@
       },
       race_modifiers: %{"CHA" => 1, "DEX" => 1},
       points_left: 0,
-      free_skills: %{"arcana" => 25, "history" => 20, "insight" => 10},
+      free_skills: %{"arcana" => 5, "history" => 4, "insight" => 2},
       skill_levels: %{
-        "arcana" => 25,
-        "deception" => 25,
-        "dodge" => 25,
-        "history" => 25,
-        "insight" => 25,
-        "tactics" => 25
+        "arcana" => 5,
+        "deception" => 5,
+        "dodge" => 5,
+        "history" => 5,
+        "insight" => 5,
+        "tactics" => 5
       },
-      skill_budget: 140,
-      skill_points_spent: 140,
+      skill_budget: 28,
+      skill_points_spent: 28,
       signature_skills: [],
       suggested: %{
-        "deception" => 25,
-        "dodge" => 25,
-        "history" => 25,
-        "insight" => 25,
-        "tactics" => 25
+        "deception" => 5,
+        "dodge" => 5,
+        "history" => 5,
+        "insight" => 5,
+        "tactics" => 5
       }
     },
     "many errors" => %{
@@ -1103,8 +1103,19 @@
            stats: "75 points at most; 108 spent",
            stats: "CHA would be 19 after the half_elf modifier (+1); it must be 3–18",
            stats: "DEX would be 19 after the half_elf modifier (+1); it must be 3–18",
-           skills: "140 skill points at most; 230 spent",
-           skills: "a skill goes up to 35 at most",
+           skills: "28 skill points at most; 46 spent",
+           skills: "a skill goes up to 7 at most",
+           skills: "choose at least 5 skills; 4 so far"
+         ]},
+      finalize:
+        {:error,
+         [
+           name: "type a name",
+           stats: "75 points at most; 108 spent",
+           stats: "CHA would be 19 after the half_elf modifier (+1); it must be 3–18",
+           stats: "DEX would be 19 after the half_elf modifier (+1); it must be 3–18",
+           skills: "28 skill points at most; 46 spent",
+           skills: "a skill goes up to 7 at most",
            skills: "choose at least 5 skills; 4 so far"
          ]},
       draft: %TalesForge.Characters.Creation.Draft{
@@ -1128,7 +1139,7 @@
         text_labels: nil,
         approved: false,
         race_picks: ["STR"],
-        skills: %{"stealth" => 90},
+        skills: %{"stealth" => 18},
         edited: MapSet.new([]),
         conversation: nil,
         adjustments: %TalesForge.Characters.Creation.Adjustments.Net{
@@ -1141,17 +1152,6 @@
         cleared: [],
         filled_at: nil
       },
-      finalize:
-        {:error,
-         [
-           name: "type a name",
-           stats: "75 points at most; 108 spent",
-           stats: "CHA would be 19 after the half_elf modifier (+1); it must be 3–18",
-           stats: "DEX would be 19 after the half_elf modifier (+1); it must be 3–18",
-           skills: "140 skill points at most; 230 spent",
-           skills: "a skill goes up to 35 at most",
-           skills: "choose at least 5 skills; 4 so far"
-         ]},
       final_stats: %{
         "CHA" => 19,
         "CON" => 18,
@@ -1162,70 +1162,28 @@
       },
       race_modifiers: %{"CHA" => 1, "DEX" => 1},
       points_left: -33,
-      free_skills: %{"climbing" => 10, "survival" => 5, "unarmed_combat" => 10},
+      free_skills: %{"climbing" => 2, "survival" => 1, "unarmed_combat" => 2},
       skill_levels: %{
-        "climbing" => 10,
-        "stealth" => 90,
-        "survival" => 5,
-        "unarmed_combat" => 10
+        "climbing" => 2,
+        "stealth" => 18,
+        "survival" => 1,
+        "unarmed_combat" => 2
       },
-      skill_budget: 140,
-      skill_points_spent: 230,
+      skill_budget: 28,
+      skill_points_spent: 46,
       signature_skills: ["stealth"],
       suggested: %{
-        "climbing" => 25,
-        "deception" => 20,
-        "dodge" => 20,
-        "etiquette" => 20,
-        "intimidation" => 5,
-        "survival" => 20,
-        "unarmed_combat" => 20
+        "climbing" => 5,
+        "deception" => 4,
+        "dodge" => 4,
+        "etiquette" => 4,
+        "intimidation" => 1,
+        "survival" => 4,
+        "unarmed_combat" => 4
       }
     },
     "named human" => %{
       validate: :ok,
-      draft: %TalesForge.Characters.Creation.Draft{
-        adventure_id: "tin_valley",
-        seed_key: "g-human",
-        name: "Ada Lovelace",
-        race: "human",
-        class: "none",
-        occupation: "laborer",
-        model: "point_buy",
-        base_stats: %{
-          "CHA" => 12,
-          "CON" => 12,
-          "DEX" => 12,
-          "INT" => 12,
-          "STR" => 12,
-          "WIS" => 12
-        },
-        rolled_stats: nil,
-        rerolls_left: 0,
-        text_labels: nil,
-        approved: false,
-        race_picks: ["STR", "DEX"],
-        skills: %{
-          "climbing" => 25,
-          "dodge" => 20,
-          "lockpicking" => 20,
-          "melee_combat" => 20,
-          "ranged_combat" => 5,
-          "survival" => 25,
-          "unarmed_combat" => 20
-        },
-        edited: MapSet.new([]),
-        conversation: nil,
-        adjustments: %TalesForge.Characters.Creation.Adjustments.Net{
-          stats: %{},
-          ocean: %{}
-        },
-        parts: %{},
-        declined: %{},
-        reasked: nil,
-        cleared: [],
-        filled_at: nil
-      },
       finalize:
         {:ok,
          %{
@@ -1258,15 +1216,15 @@
              "race_picks" => ["STR", "DEX"],
              "seed_key" => "g-human",
              "skill_choices" => %{
-               "climbing" => 25,
-               "dodge" => 20,
-               "lockpicking" => 20,
-               "melee_combat" => 20,
-               "ranged_combat" => 5,
-               "survival" => 25,
-               "unarmed_combat" => 20
+               "climbing" => 5,
+               "dodge" => 4,
+               "lockpicking" => 4,
+               "melee_combat" => 4,
+               "ranged_combat" => 1,
+               "survival" => 5,
+               "unarmed_combat" => 4
              },
-             "skill_points_spent" => 150
+             "skill_points_spent" => 30
            },
            "id" => "pc_ada_lovelace",
            "inventory" => [
@@ -1338,13 +1296,13 @@
            },
            "race" => "human",
            "skills" => %{
-             "climbing" => 25,
-             "dodge" => 20,
-             "lockpicking" => 20,
-             "melee_combat" => 20,
-             "ranged_combat" => 5,
-             "survival" => 25,
-             "unarmed_combat" => 20
+             "climbing" => 5,
+             "dodge" => 4,
+             "lockpicking" => 4,
+             "melee_combat" => 4,
+             "ranged_combat" => 1,
+             "survival" => 5,
+             "unarmed_combat" => 4
            },
            "stats" => %{
              "CHA" => 12,
@@ -1358,6 +1316,48 @@
            "wound_max" => 4,
            "wounds" => 0
          }},
+      draft: %TalesForge.Characters.Creation.Draft{
+        adventure_id: "tin_valley",
+        seed_key: "g-human",
+        name: "Ada Lovelace",
+        race: "human",
+        class: "none",
+        occupation: "laborer",
+        model: "point_buy",
+        base_stats: %{
+          "CHA" => 12,
+          "CON" => 12,
+          "DEX" => 12,
+          "INT" => 12,
+          "STR" => 12,
+          "WIS" => 12
+        },
+        rolled_stats: nil,
+        rerolls_left: 0,
+        text_labels: nil,
+        approved: false,
+        race_picks: ["STR", "DEX"],
+        skills: %{
+          "climbing" => 5,
+          "dodge" => 4,
+          "lockpicking" => 4,
+          "melee_combat" => 4,
+          "ranged_combat" => 1,
+          "survival" => 5,
+          "unarmed_combat" => 4
+        },
+        edited: MapSet.new([]),
+        conversation: nil,
+        adjustments: %TalesForge.Characters.Creation.Adjustments.Net{
+          stats: %{},
+          ocean: %{}
+        },
+        parts: %{},
+        declined: %{},
+        reasked: nil,
+        cleared: [],
+        filled_at: nil
+      },
       final_stats: %{
         "CHA" => 12,
         "CON" => 12,
@@ -1368,31 +1368,32 @@
       },
       race_modifiers: %{"DEX" => 1, "STR" => 1},
       points_left: 3,
-      free_skills: %{"climbing" => 10, "survival" => 5, "unarmed_combat" => 10},
+      free_skills: %{"climbing" => 2, "survival" => 1, "unarmed_combat" => 2},
       skill_levels: %{
-        "climbing" => 25,
-        "dodge" => 20,
-        "lockpicking" => 20,
-        "melee_combat" => 20,
-        "ranged_combat" => 5,
-        "survival" => 25,
-        "unarmed_combat" => 20
+        "climbing" => 5,
+        "dodge" => 4,
+        "lockpicking" => 4,
+        "melee_combat" => 4,
+        "ranged_combat" => 1,
+        "survival" => 5,
+        "unarmed_combat" => 4
       },
-      skill_budget: 150,
-      skill_points_spent: 150,
+      skill_budget: 30,
+      skill_points_spent: 30,
       signature_skills: [],
       suggested: %{
-        "climbing" => 25,
-        "dodge" => 20,
-        "lockpicking" => 20,
-        "melee_combat" => 20,
-        "ranged_combat" => 5,
-        "survival" => 25,
-        "unarmed_combat" => 20
+        "climbing" => 5,
+        "dodge" => 4,
+        "lockpicking" => 4,
+        "melee_combat" => 4,
+        "ranged_combat" => 1,
+        "survival" => 5,
+        "unarmed_combat" => 4
       }
     },
     "rolled then edited" => %{
       validate: {:error, [stats: "the stats must be the rolled stats"]},
+      finalize: {:error, [stats: "the stats must be the rolled stats"]},
       draft: %TalesForge.Characters.Creation.Draft{
         adventure_id: "tin_valley",
         seed_key: "g-roll",
@@ -1422,12 +1423,12 @@
         approved: false,
         race_picks: [],
         skills: %{
-          "deception" => 25,
-          "etiquette" => 15,
-          "intimidation" => 25,
-          "ranged_combat" => 25,
-          "survival" => 25,
-          "tactics" => 25
+          "deception" => 5,
+          "etiquette" => 3,
+          "intimidation" => 5,
+          "ranged_combat" => 5,
+          "survival" => 5,
+          "tactics" => 5
         },
         edited: MapSet.new([:stats]),
         conversation: nil,
@@ -1441,7 +1442,6 @@
         cleared: [],
         filled_at: nil
       },
-      finalize: {:error, [stats: "the stats must be the rolled stats"]},
       final_stats: %{
         "CHA" => 14,
         "CON" => 17,
@@ -1453,40 +1453,47 @@
       race_modifiers: %{"CHA" => -1, "CON" => 2, "STR" => 1},
       points_left: 8,
       free_skills: %{
-        "intimidation" => 5,
-        "melee_combat" => 35,
-        "ranged_combat" => 5,
-        "survival" => 15,
-        "tactics" => 20
+        "intimidation" => 1,
+        "melee_combat" => 7,
+        "ranged_combat" => 1,
+        "survival" => 3,
+        "tactics" => 4
       },
       skill_levels: %{
-        "deception" => 25,
-        "etiquette" => 15,
-        "intimidation" => 25,
-        "melee_combat" => 35,
-        "ranged_combat" => 25,
-        "survival" => 25,
-        "tactics" => 25
+        "deception" => 5,
+        "etiquette" => 3,
+        "intimidation" => 5,
+        "melee_combat" => 7,
+        "ranged_combat" => 5,
+        "survival" => 5,
+        "tactics" => 5
       },
-      skill_budget: 140,
-      skill_points_spent: 140,
+      skill_budget: 28,
+      skill_points_spent: 28,
       signature_skills: ["melee_combat"],
       suggested: %{
-        "deception" => 25,
-        "etiquette" => 15,
-        "intimidation" => 25,
-        "ranged_combat" => 25,
-        "survival" => 25,
-        "tactics" => 25
+        "deception" => 5,
+        "etiquette" => 3,
+        "intimidation" => 5,
+        "ranged_combat" => 5,
+        "survival" => 5,
+        "tactics" => 5
       }
     },
     "skills over the caps" => %{
       validate:
         {:error,
          [
-           skills: "150 skill points at most; 425 spent",
-           skills: "2 signature skills at most (above 25); 4 chosen",
-           skills: "a skill goes up to 35 at most"
+           skills: "30 skill points at most; 85 spent",
+           skills: "2 signature skills at most (above 5); 4 chosen",
+           skills: "a skill goes up to 7 at most"
+         ]},
+      finalize:
+        {:error,
+         [
+           skills: "30 skill points at most; 85 spent",
+           skills: "2 signature skills at most (above 5); 4 chosen",
+           skills: "a skill goes up to 7 at most"
          ]},
       draft: %TalesForge.Characters.Creation.Draft{
         adventure_id: "tin_valley",
@@ -1510,10 +1517,10 @@
         approved: false,
         race_picks: ["STR", "DEX"],
         skills: %{
-          "arcana" => 45,
-          "history" => 60,
-          "lockpicking" => 45,
-          "stealth" => 45
+          "arcana" => 9,
+          "history" => 12,
+          "lockpicking" => 9,
+          "stealth" => 9
         },
         edited: MapSet.new([]),
         conversation: nil,
@@ -1527,13 +1534,6 @@
         cleared: [],
         filled_at: nil
       },
-      finalize:
-        {:error,
-         [
-           skills: "150 skill points at most; 425 spent",
-           skills: "2 signature skills at most (above 25); 4 chosen",
-           skills: "a skill goes up to 35 at most"
-         ]},
       final_stats: %{
         "CHA" => 12,
         "CON" => 12,
@@ -1544,27 +1544,27 @@
       },
       race_modifiers: %{"DEX" => 1, "STR" => 1},
       points_left: 3,
-      free_skills: %{"climbing" => 10, "survival" => 5, "unarmed_combat" => 10},
+      free_skills: %{"climbing" => 2, "survival" => 1, "unarmed_combat" => 2},
       skill_levels: %{
-        "arcana" => 45,
-        "climbing" => 10,
-        "history" => 60,
-        "lockpicking" => 45,
-        "stealth" => 45,
-        "survival" => 5,
-        "unarmed_combat" => 10
+        "arcana" => 9,
+        "climbing" => 2,
+        "history" => 12,
+        "lockpicking" => 9,
+        "stealth" => 9,
+        "survival" => 1,
+        "unarmed_combat" => 2
       },
-      skill_budget: 150,
-      skill_points_spent: 425,
+      skill_budget: 30,
+      skill_points_spent: 85,
       signature_skills: ["arcana", "history", "lockpicking", "stealth"],
       suggested: %{
-        "climbing" => 25,
-        "dodge" => 20,
-        "lockpicking" => 20,
-        "melee_combat" => 20,
-        "ranged_combat" => 5,
-        "survival" => 25,
-        "unarmed_combat" => 20
+        "climbing" => 5,
+        "dodge" => 4,
+        "lockpicking" => 4,
+        "melee_combat" => 4,
+        "ranged_combat" => 1,
+        "survival" => 5,
+        "unarmed_combat" => 4
       }
     }
   },
@@ -1601,13 +1601,13 @@
          approved: false,
          race_picks: ["INT"],
          skills: %{
-           "climbing" => 20,
-           "dodge" => 20,
-           "lockpicking" => 20,
-           "ranged_combat" => 25,
-           "stealth" => 5,
-           "survival" => 25,
-           "unarmed_combat" => 20
+           "climbing" => 4,
+           "dodge" => 4,
+           "lockpicking" => 4,
+           "ranged_combat" => 5,
+           "stealth" => 1,
+           "survival" => 5,
+           "unarmed_combat" => 4
          },
          edited: MapSet.new([:race_picks]),
          conversation: nil,
@@ -1651,13 +1651,13 @@
          approved: false,
          race_picks: ["WIS"],
          skills: %{
-           "climbing" => 20,
-           "dodge" => 20,
-           "lockpicking" => 20,
-           "ranged_combat" => 25,
-           "stealth" => 5,
-           "survival" => 25,
-           "unarmed_combat" => 20
+           "climbing" => 4,
+           "dodge" => 4,
+           "lockpicking" => 4,
+           "ranged_combat" => 5,
+           "stealth" => 1,
+           "survival" => 5,
+           "unarmed_combat" => 4
          },
          edited: MapSet.new([:race_picks]),
          conversation: nil,
@@ -1707,13 +1707,13 @@
          approved: false,
          race_picks: ["STR", "DEX"],
          skills: %{
-           "climbing" => 25,
-           "dodge" => 20,
-           "lockpicking" => 20,
-           "melee_combat" => 20,
-           "ranged_combat" => 5,
-           "survival" => 25,
-           "unarmed_combat" => 20
+           "climbing" => 5,
+           "dodge" => 4,
+           "lockpicking" => 4,
+           "melee_combat" => 4,
+           "ranged_combat" => 1,
+           "survival" => 5,
+           "unarmed_combat" => 4
          },
          edited: MapSet.new([:race_picks]),
          conversation: nil,

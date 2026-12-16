@@ -6,9 +6,9 @@
     "occupation": "herbalist"
   },
   "skills": {
-    "history": 45,
-    "insight": 40,
-    "arcana": 25
+    "history": 9,
+    "insight": 8,
+    "arcana": 5
   },
   "fee_copper": 20,
   "motivations": {

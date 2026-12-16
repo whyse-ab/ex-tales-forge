@@ -6,9 +6,9 @@
     "occupation": "laborer"
   },
   "skills": {
-    "melee_combat": 35,
-    "unarmed_combat": 40,
-    "intimidation": 30
+    "melee_combat": 7,
+    "unarmed_combat": 8,
+    "intimidation": 6
   },
   "fee_copper": 0,
   "motivations": {

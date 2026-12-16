@@ -17,10 +17,10 @@ defmodule TalesForge.Game.Rules.MechanicsTest do
   @character %{
     "stats" => %{"STR" => 10, "DEX" => 10, "WIS" => 12, "CHA" => 14},
     "skills" => %{
-      "insight" => 10,
-      "persuasion" => 15,
-      "climbing" => 15,
-      "melee_combat" => 5
+      "insight" => 2,
+      "persuasion" => 3,
+      "climbing" => 3,
+      "melee_combat" => 1
     },
     "learning_points" => %{},
     "learning_failures" => %{}
@@ -36,28 +36,28 @@ defmodule TalesForge.Game.Rules.MechanicsTest do
 
   describe "the untrained floor" do
     test "is max(stat div 3, the stat bonus)" do
-      assert Mechanics.untrained_floor(3) == 5
-      assert Mechanics.untrained_floor(10) == 15
-      assert Mechanics.untrained_floor(14) == 20
-      assert Mechanics.untrained_floor(18) == 30
+      assert Mechanics.untrained_floor(3) == 1
+      assert Mechanics.untrained_floor(10) == 3
+      assert Mechanics.untrained_floor(14) == 4
+      assert Mechanics.untrained_floor(18) == 6
     end
 
     test "an untrained skill (level 0) rolls against stat div 3" do
-      # stealth is DEX 10: untrained it is 5 × (10 div 3) = 15, not 0
+      # stealth is DEX 10: untrained it is 10 div 3 = 3, not 0
       {_c, r} = Mechanics.perform_and_apply(@character, "stealth", roll: 3)
-      assert {r.effective_skill, r.outcome} == {15, "success"}
-      assert r.notes =~ "vs stealth 15 (untrained: stat ÷ 3)"
+      assert {r.effective_skill, r.outcome} == {3, "success"}
+      assert r.notes =~ "vs stealth 3 (untrained: stat ÷ 3)"
     end
 
     test "a trained skill uses level + stat bonus, even below the untrained level" do
-      # melee_combat 5 with STR 10 is 5 + 0 = 5: every level counts, no floor
+      # melee_combat 1 with STR 10 is 1 + 0 = 1: every level counts, no floor
       {_c, low} = Mechanics.perform_and_apply(@character, "melee_combat", roll: 10)
-      assert low.effective_skill == 5
-      assert low.notes =~ "vs melee_combat 5 (base 5)"
+      assert low.effective_skill == 1
+      assert low.notes =~ "vs melee_combat 1 (base 1)"
 
-      # persuasion 15 with CHA 14 is 15 + 10 = 25
+      # persuasion 3 with CHA 14 is 3 + 2 = 5
       {_c, high} = Mechanics.perform_and_apply(@character, "persuasion", roll: 10)
-      assert high.effective_skill == 25
+      assert high.effective_skill == 5
     end
   end
 
@@ -65,17 +65,22 @@ defmodule TalesForge.Game.Rules.MechanicsTest do
     {updated, resolution} = Mechanics.perform_and_apply(@character, "insight")
 
     assert resolution.skill == "insight"
-    assert resolution.roll in 1..100
+    assert resolution.roll in 1..20
 
-    assert resolution.outcome in ~w(critical_success success partial_success failure critical_failure)
+    assert resolution.outcome in ~w(success partial_success failure)
 
-    expected = if resolution.outcome in ~w(failure partial_success), do: 1.0, else: 0
+    # A failure, a partial success and a natural 20 bank one LP.
+    expected =
+      if resolution.outcome in ~w(failure partial_success) or resolution.roll == 20,
+        do: 1.0,
+        else: 0
+
     assert Map.get(updated["learning_points"], "insight", 0) == expected
   end
 
   describe "learn only from failure, only in that skill" do
-    test "a failure banks one chance, counted as a failure" do
-      {updated, resolution} = Mechanics.perform_and_apply(@character, "insight", roll: 80)
+    test "a failure banks one chance (natural 20 too), counted as a failure" do
+      {updated, resolution} = Mechanics.perform_and_apply(@character, "insight", roll: 20)
 
       assert resolution.outcome == "failure"
       assert resolution.lp_awarded == 1.0
@@ -85,15 +90,15 @@ defmodule TalesForge.Game.Rules.MechanicsTest do
     end
 
     test "a partial success banks one chance" do
-      {updated, resolution} = Mechanics.perform_and_apply(@character, "insight", roll: 20)
+      {updated, resolution} = Mechanics.perform_and_apply(@character, "insight", roll: 5)
 
       assert resolution.outcome == "partial_success"
       assert resolution.lp_awarded == 1.0
       assert updated["learning_points"] == %{"insight" => 1.0}
     end
 
-    test "a success earns nothing, critical success included, and leaves the sheet alone" do
-      for {roll, outcome} <- [{1, "critical_success"}, {2, "critical_success"}, {10, "success"}] do
+    test "a success earns nothing, natural 1 included, and leaves the sheet alone" do
+      for {roll, outcome} <- [{1, "success"}, {2, "success"}] do
         {updated, resolution} = Mechanics.perform_and_apply(@character, "insight", roll: roll)
 
         assert resolution.outcome == outcome
@@ -105,7 +110,7 @@ defmodule TalesForge.Game.Rules.MechanicsTest do
 
     test "the linked stat adds no LP" do
       # persuasion is CHA 14, which gave +1 LP per roll before 2026-10-09
-      {updated, resolution} = Mechanics.perform_and_apply(@character, "persuasion", roll: 80)
+      {updated, resolution} = Mechanics.perform_and_apply(@character, "persuasion", roll: 20)
 
       assert resolution.lp_awarded == 1.0
       assert updated["learning_points"]["persuasion"] == 1.0
@@ -124,7 +129,11 @@ defmodule TalesForge.Game.Rules.MechanicsTest do
           %ActionResult{handler: "skill_check", skill: "climbing"}
         )
 
-      expected = if resolution.outcome in ~w(failure partial_success), do: 1.0, else: nil
+      expected =
+        if resolution.outcome in ~w(failure partial_success) or resolution.roll == 20,
+          do: 1.0,
+          else: nil
+
       assert updated["learning_points"]["climbing"] == expected
       assert updated["learning_points"]["melee_combat"] == 0.5
     end
@@ -168,7 +177,7 @@ defmodule TalesForge.Game.Rules.MechanicsTest do
       |> put_in(["learning_points", "melee_combat"], 1.5)
       |> put_in(["learning_failures", "melee_combat"], 2)
 
-    {updated, resolution} = Mechanics.perform_and_apply(character, "climbing", roll: 80)
+    {updated, resolution} = Mechanics.perform_and_apply(character, "climbing", roll: 20)
 
     assert resolution.skill == "climbing"
     assert resolution.outcome == "failure"

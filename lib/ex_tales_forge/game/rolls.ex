@@ -5,7 +5,7 @@ defmodule TalesForge.Game.Combat do
 
     * `target/3` — before the roll: finds the person that the attack is aimed
       at. An unclear target blocks the action, and the turn asks the player.
-    * `exchange/3` — after the roll: the player's d100 is the attack, and the
+    * `exchange/3` — after the roll: the player's d20 is the attack, and the
       defender may counterattack.
     * `book/2` — after the board: writes the defender's wounds to its
       character in the turn's cast (`board.cast`, a new minor foe joins
@@ -93,7 +93,7 @@ defmodule TalesForge.Game.Combat do
   end
 
   @doc """
-  The exchange for `target`, with the player's d100 from `mechanical`, in
+  The exchange for `target`, with the player's d20 from `mechanical`, in
   a `Fight`. Its `foe` is the minor foe fighter when the server made one.
   For an unclear target the exchange is `%{"target_unclear" => names}`; it
   is nil without a target or a roll.
@@ -160,31 +160,31 @@ defmodule TalesForge.Game.Combat do
     %{
       attack: Map.get(injected, :attack, mechanical.roll),
       counter_chance: Map.get_lazy(injected, :counter_chance, &:rand.uniform/0),
-      counter: Map.get_lazy(injected, :counter, fn -> :rand.uniform(100) end),
-      death: Map.get_lazy(injected, :death, fn -> :rand.uniform(100) end),
+      counter: Map.get_lazy(injected, :counter, fn -> :rand.uniform(20) end),
+      death: Map.get_lazy(injected, :death, fn -> :rand.uniform(20) end),
       qa_forced: forced != %{}
     }
   end
 
   @doc """
   The forced combat rolls for QA, playtest only (QA 2026-10-15: Gentry could
-  not test critical hits and misses). An admin sets them in the session's
+  not test exceptional hits and fumbles). An admin sets them in the session's
   world_state JSON (admin, session page):
 
-      "qa_rolls": {"attack": 1, "death": 100}
+      "qa_rolls": {"attack": 1, "death": 20}
 
-  `attack` is the player's attack d100 (1 is a critical hit when the attack
-  target is above 10; 100 is a critical miss), `death` the death roll on a
-  downed defender. Each value must be 1 to 100. They stay until the admin
+  `attack` is the player's attack d20 (1 is an exceptional hit; 20 is a
+  fumble), `death` the death roll on a
+  downed defender. Each value must be 1 to 20. They stay until the admin
   removes them. On any other role than playtest they do nothing.
   """
-  @spec qa_rolls(State.t()) :: %{optional(:attack | :death) => 1..100}
+  @spec qa_rolls(State.t()) :: %{optional(:attack | :death) => 1..20}
   def qa_rolls(%State{role: :playtest} = turn) do
     case Map.get(State.world_before(turn), "qa_rolls") do
       %{} = rolls ->
         for {key, atom} <- [{"attack", :attack}, {"death", :death}],
             value = rolls[key],
-            is_integer(value) and value in 1..100,
+            is_integer(value) and value in 1..20,
             into: %{},
             do: {atom, value}
 
@@ -392,7 +392,7 @@ defmodule TalesForge.Game.Rolls do
   end
 
   # QA 2026-10-14 08:57, #270: the mechanical resolution
-  # shows the exchange (the d100 against the Parry and the counterattack), and
+  # shows the exchange (the d20 against the Parry and the counterattack), and
   # the outcome is the hit or the miss of the attack, not the flat skill roll.
   defp with_exchange(mechanical, %{"attack" => attack} = exchange) do
     %{
@@ -405,8 +405,8 @@ defmodule TalesForge.Game.Rolls do
 
   defp with_exchange(mechanical, _exchange), do: mechanical
 
-  # QA 2026-10-14 21:15: the outcome keeps the d100 band of the attack
-  # (critical success, near miss, critical failure), not only hit or miss.
+  # QA 2026-10-14 21:15: the outcome keeps the d20 result of the attack
+  # (success, failure or fumble), not only hit or miss.
   defp attack_outcome(%{"result" => result}) when is_binary(result), do: result
   defp attack_outcome(%{"hit" => true}), do: "success"
   defp attack_outcome(_attack), do: "failure"

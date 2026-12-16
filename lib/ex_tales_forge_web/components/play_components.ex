@@ -592,7 +592,7 @@ defmodule TalesForgeWeb.PlayComponents do
                   <span class="play-label text-[var(--paper-accent)]">lesson pending</span>
                 </span>
                 <span :if={not lesson_pending?(@character, row.skill)}>{row.label}</span>
-                <span class="font-mono">{row.effective}%</span>
+                <span class="font-mono">{row.effective}</span>
               </li>
             </ul>
             <p :if={skill_rows(@character) == []} class="text-sm text-[var(--paper-muted)]">
@@ -723,8 +723,8 @@ defmodule TalesForgeWeb.PlayComponents do
   trained level (`raw`) and the level that rolls use (`effective`, with the
   stat bonus; `TalesForge.Game.effective_level/2`).
 
-      iex> TalesForgeWeb.PlayComponents.skill_rows(%{"stats" => %{"DEX" => 10}, "skills" => %{"stealth" => 25, "melee_combat" => 0}})
-      [%{skill: "stealth", label: "Stealth", raw: 25, effective: 25}]
+      iex> TalesForgeWeb.PlayComponents.skill_rows(%{"stats" => %{"DEX" => 10}, "skills" => %{"stealth" => 5, "melee_combat" => 0}})
+      [%{skill: "stealth", label: "Stealth", raw: 5, effective: 5}]
   """
   def skill_rows(character) when is_map(character) do
     character

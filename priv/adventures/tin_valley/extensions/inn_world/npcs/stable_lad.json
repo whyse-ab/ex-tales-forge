@@ -6,8 +6,8 @@
     "occupation": "laborer"
   },
   "skills": {
-    "stealth": 40,
-    "insight": 30
+    "stealth": 8,
+    "insight": 6
   },
   "fee_copper": 10,
   "motivations": {

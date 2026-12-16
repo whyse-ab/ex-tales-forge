@@ -159,11 +159,11 @@ defmodule TalesForge.Game.QaD100Qa3Test do
     end
   end
 
-  describe "a critical miss wounds the attacker" do
+  describe "a fumble wounds the attacker" do
     test "the exchange books the self wound" do
-      attacker = %{"id" => "player", "name" => "Elara", "skills" => %{"melee_combat" => 10}}
-      defender = %{"id" => "marta_kellen", "name" => "Marta Kellen", "skills" => %{"dodge" => 40}}
-      rolls = %{attack: 100, counter_chance: 1.0, counter: 99, death: 1}
+      attacker = %{"id" => "player", "name" => "Elara", "skills" => %{"melee_combat" => 2}}
+      defender = %{"id" => "marta_kellen", "name" => "Marta Kellen", "skills" => %{"dodge" => 8}}
+      rolls = %{attack: 20, counter_chance: 1.0, counter: 19, death: 1}
 
       ex =
         Combat.exchange(
@@ -173,7 +173,7 @@ defmodule TalesForge.Game.QaD100Qa3Test do
           rolls
         )
 
-      assert ex["attack"]["result"] == "critical_failure"
+      assert ex["attack"]["result"] == "fumble"
       assert ex["self_wound"]
       assert ex["attacker_wounded"]
       assert Combat.summary(ex) =~ "Elara takes 1 wound."
@@ -183,7 +183,7 @@ defmodule TalesForge.Game.QaD100Qa3Test do
       assert booked["character"]["wounds"] == 1
     end
 
-    test "a crit miss and a counter hit give two wounds" do
+    test "a fumble and a counter hit give two wounds" do
       world = %{"character" => %{"wounds" => 0, "stats" => %{"CON" => 10}}}
       ex = %{"attacker_wounds" => 2, "attacker_wounded" => true}
       booked = Mechanics.apply_vitality(world, nil, combat: ex)

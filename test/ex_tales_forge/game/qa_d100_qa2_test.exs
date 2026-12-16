@@ -82,10 +82,10 @@ defmodule TalesForge.Game.QaD100Qa2Test do
       ex = %{
         "attacker" => "You",
         "defender" => "Marta Kellen",
-        "death" => %{"roll" => 83, "kills_above" => 27, "dead" => true}
+        "death" => %{"roll" => 17, "kills_above" => 5, "dead" => true}
       }
 
-      assert Combat.death_text(ex) =~ "Death roll: d100 83, above 27 kills: Marta Kellen dies."
+      assert Combat.death_text(ex) =~ "Death roll: d20 17, above 5 kills: Marta Kellen dies."
       assert Combat.death_text(%{}) == nil
     end
 
@@ -104,11 +104,13 @@ defmodule TalesForge.Game.QaD100Qa2Test do
   end
 
   describe "QA forced rolls" do
-    test "work only on playtest and only for 1..100" do
-      world = %{"qa_rolls" => %{"attack" => 1, "death" => 100, "bogus" => 5}}
+    test "work only on playtest and only for 1..20" do
+      world = %{"qa_rolls" => %{"attack" => 1, "death" => 20, "bogus" => 5}}
       turn = %State{session: %GameSession{world_state: world}, role: :playtest}
 
-      assert TurnCombat.qa_rolls(turn) == %{attack: 1, death: 100}
+      assert TurnCombat.qa_rolls(turn) == %{attack: 1, death: 20}
+      over = %{turn | session: %GameSession{world_state: %{"qa_rolls" => %{"attack" => 21}}}}
+      assert TurnCombat.qa_rolls(over) == %{}
       assert TurnCombat.qa_rolls(%{turn | role: :prod}) == %{}
 
       bad = %{turn | session: %GameSession{world_state: %{"qa_rolls" => %{"attack" => 0}}}}

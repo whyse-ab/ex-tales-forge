@@ -6,10 +6,10 @@
     "occupation": "soldier"
   },
   "skills": {
-    "melee_combat": 40,
-    "deception": 35,
-    "intimidation": 35,
-    "tactics": 30
+    "melee_combat": 8,
+    "deception": 7,
+    "intimidation": 7,
+    "tactics": 6
   },
   "fee_copper": 0,
   "motivations": {

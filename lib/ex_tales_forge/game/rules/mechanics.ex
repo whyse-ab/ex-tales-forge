@@ -2,15 +2,15 @@ defmodule TalesForge.Game.Rules.Mechanics do
   @moduledoc """
   Server-side dice rolls and Learning Points.
 
-  A skill check rolls 1d100 against the effective skill (raw level plus the
+  A skill check rolls 1d20 against the effective skill (raw level plus the
   linked stat's bonus, or the untrained floor at level 0): equal or under
-  succeeds. The outcome order is critical success, success, critical failure,
-  near miss, failure (`resolve_check/2`).
+  succeeds. Natural 1 always succeeds. Natural 20 always fails, but for a
+  raw skill of 15 or more it is a partial success. A roll above the skill
+  and at most skill + 3 is a partial success (`resolve_check/3`).
 
   What a roll earns (decision 2026-10-09): only a failure or a partial
   success earns, and only for the skill rolled: 1 LP, one banked improvement
-  chance (`growth_lp/1`). A success or a critical success earns nothing, a critical failure earns
-  nothing, and
+  chance (`growth_lp/1`). A success, natural 1 included, earns nothing, and
   the linked stat adds nothing. `TalesForge.Game.Rules.Progression` resolves the
   banked chances on a long rest. Failures are counted in
   `learning_failures`.
@@ -20,7 +20,7 @@ defmodule TalesForge.Game.Rules.Mechanics do
 
   defmodule Roll do
     @moduledoc false
-    # One d100 check: the normalized skill, the effective level and an
+    # One d20 check: the normalized skill, the effective level and an
     # injected roll (tests, replays) or nil.
     @enforce_keys [:skill, :effective]
     defstruct [:skill, :effective, :injected]
@@ -30,7 +30,7 @@ defmodule TalesForge.Game.Rules.Mechanics do
     @moduledoc """
     The harm step of a turn (`TalesForge.Game.Rules.Mechanics.apply_character_vitality/3`):
     the mechanical resolution (its LP go on a fatal death roll) and an
-    injected death roll (1..100) or nil.
+    injected death roll (1..20) or nil.
     """
     defstruct [:mechanical, :death_roll]
     @type t :: %__MODULE__{}
@@ -107,8 +107,6 @@ defmodule TalesForge.Game.Rules.Mechanics do
     {~r/\b(fight\w*|attack\w*|strike|strikes|striking|swing\w*|stab\w*|lunge\w*|slash\w*|thrust\w*|hack\w*|(?<!the )cut(?:s|ting)? (?:at|down)|charg(?:e|es|ing)|club\w*|bash\w*|hit|hits|kill\w*|slay\w*|parr(?:y|ies|ying)|disarm\w*|take (?:down|out))\b/i,
      "melee_combat"}
   ]
-
-  @combat_skills ~w(melee_combat ranged_combat unarmed_combat)
 
   @doc ~S"""
   The stat linked to each valid skill, e.g. `"stealth" => "DEX"`; unlisted
@@ -245,11 +243,10 @@ defmodule TalesForge.Game.Rules.Mechanics do
   end
 
   @doc """
-  Rolls 1d100 for `skill`, adds the LP it earns and counts a failure. LP are
+  Rolls 1d20 for `skill`, adds the LP it earns and counts a failure. LP are
   only earned here; spending them is `TalesForge.Game.Rules.Progression`.
 
-  `opts`: `:roll` injects the roll (1..100, or a list for a re-roll at 100)
-  in tests and replays.
+  `opts`: `:roll` injects the roll (1..20) in tests and replays.
   """
   @spec perform_and_apply(map(), String.t() | nil, keyword()) ::
           {map(), MechanicalResolution.t()}
@@ -277,8 +274,14 @@ defmodule TalesForge.Game.Rules.Mechanics do
 
   defp roll_at(character, %Roll{skill: normalized, effective: effective, injected: injected}) do
     raw_level = character |> get_in(["skills", normalized]) |> Coerce.parse_int(0)
-    {roll, outcome} = roll_outcome(effective, injected)
-    {updated, lp} = award(character, normalized, outcome)
+    roll = roll_value(injected)
+    outcome = resolve_check(roll, effective, raw_level)
+    {awarded, lp} = award(character, normalized, outcome)
+
+    updated =
+      if roll == 20 and outcome != "failure",
+        do: count_failure(awarded, normalized),
+        else: awarded
 
     resolution = %MechanicalResolution{
       skill: normalized,
@@ -288,7 +291,7 @@ defmodule TalesForge.Game.Rules.Mechanics do
       lp_awarded: lp,
       notes:
         "Rolled #{roll} vs #{normalized} #{effective} (#{base_note(raw_level)}). " <>
-          lp_note(outcome) <> nat_notes(outcome) <> critical_effect(outcome, normalized)
+          lp_note(outcome) <> nat_notes(roll)
     }
 
     {updated, resolution}
@@ -311,29 +314,8 @@ defmodule TalesForge.Game.Rules.Mechanics do
     {updated, lp}
   end
 
-  # At skill 100 or above, a roll of 100 rolls again. A failure on the second
-  # roll is a critical failure; any other second outcome stands.
-  defp roll_outcome(effective, injected) do
-    {roll, rest} = take_roll(injected)
-    outcome = resolve_check(roll, effective)
-
-    if outcome == :reroll do
-      {second, _rest} = take_roll(rest)
-      {roll, reroll_outcome(resolve_check(second, effective))}
-    else
-      {roll, outcome}
-    end
-  end
-
-  # A second 100 is a failed second roll.
-  defp reroll_outcome(:reroll), do: "critical_failure"
-  defp reroll_outcome("failure"), do: "critical_failure"
-  defp reroll_outcome("critical_failure"), do: "critical_failure"
-  defp reroll_outcome(outcome), do: outcome
-
-  defp take_roll([roll | rest]) when is_integer(roll), do: {roll, rest}
-  defp take_roll(roll) when is_integer(roll), do: {roll, nil}
-  defp take_roll(_injected), do: {:rand.uniform(100), nil}
+  defp roll_value(roll) when is_integer(roll), do: roll
+  defp roll_value(_injected), do: :rand.uniform(20)
 
   @doc """
   The LP a roll's outcome earns for the skill rolled, one
@@ -357,7 +339,6 @@ defmodule TalesForge.Game.Rules.Mechanics do
   defp lp_note(outcome) when outcome in ["failure", "partial_success"],
     do: "+1 banked improvement chance (resolved on sleep)."
 
-  defp lp_note("critical_failure"), do: "Critical failure: nothing to learn."
   defp lp_note(_outcome), do: "Success: nothing to learn."
 
   @doc """
@@ -375,11 +356,11 @@ defmodule TalesForge.Game.Rules.Mechanics do
   @doc """
   One wound on any character, player or NPC (refactor step 10c): below
   the cap it adds a wound (`"hurt"`, or `"down"` at the cap); at the cap it
-  makes the death roll of `combat.md`, a d100 (`death_roll`, else random)
-  greater than CON × 2.5 kills. A dead character stays as it is. Wounds
+  makes the death roll of `combat.md`, a d20 (`death_roll`, else random)
+  greater than CON/2 kills. A dead character stays as it is. Wounds
   below 0 count as 0.
   """
-  @spec wound(GameCharacter.t(), 1..100 | nil) :: GameCharacter.t()
+  @spec wound(GameCharacter.t(), 1..20 | nil) :: GameCharacter.t()
   def wound(%GameCharacter{vitality: "dead"} = character, _death_roll), do: character
 
   def wound(%GameCharacter{} = character, death_roll) do
@@ -417,12 +398,12 @@ defmodule TalesForge.Game.Rules.Mechanics do
 
   @doc """
   Apply at most one wound or one death roll after the perception snapshot.
-  Inject `opts[:death_roll]` (1..100) in tests.
+  Inject `opts[:death_roll]` (1..20) in tests.
 
   The exchange in
   `opts[:combat]` (`TalesForge.Game.Rules.Combat.exchange/3`) decides the wounds:
   the character takes a wound only from a counterattack hit (or its own
-  critical miss), never from a failed combat roll alone.
+  fumble), never from a failed combat roll alone.
   """
   @spec apply_vitality(map(), MechanicalResolution.t() | nil, keyword()) :: map()
   def apply_vitality(world, mechanical, opts \\ []) when is_map(world) do
@@ -474,8 +455,8 @@ defmodule TalesForge.Game.Rules.Mechanics do
 
   defp fatal_death_roll?(%GameCharacter{stats: stats}, death_roll) do
     con = %{"stats" => stats} |> get_in(["stats", "CON"]) |> Coerce.parse_int(10)
-    roll = death_roll || :rand.uniform(100)
-    roll > con * 2.5
+    roll = death_roll || :rand.uniform(20)
+    roll > div(con, 2)
   end
 
   defp strip_turn_lp(%GameCharacter{} = character, %MechanicalResolution{
@@ -490,7 +471,7 @@ defmodule TalesForge.Game.Rules.Mechanics do
 
   defp strip_turn_lp(character, _), do: character
 
-  # Opposed combat: a counterattack hit and a critical miss (the attacker's
+  # Opposed combat: a counterattack hit and a fumble (the attacker's
   # own wound) each give one wound.
   defp opposed_hits(%{"attacker_wounds" => n}) when is_integer(n) and n > 0, do: n
   defp opposed_hits(%{"attacker_wounded" => true}), do: 1
@@ -516,21 +497,24 @@ defmodule TalesForge.Game.Rules.Mechanics do
     %MechanicalResolution{outcome: "none", notes: "No skill check required."}
   end
 
-  defp maybe_count_failure(character, skill, outcome) do
-    if outcome in ["failure", "critical_failure"] do
-      failures =
-        character
-        |> Map.get("learning_failures", %{})
-        |> Map.update(skill, 1, fn current -> Coerce.parse_int(current, 0) + 1 end)
+  # A natural 20 counts as a failure, also when it is a partial success
+  # (raw skill 15 or more). `roll_at/2` counts it. A plain failure is
+  # counted in `award/3`.
 
-      Map.put(character, "learning_failures", failures)
-    else
+  defp maybe_count_failure(character, skill, "failure"), do: count_failure(character, skill)
+  defp maybe_count_failure(character, _skill, _outcome), do: character
+
+  defp count_failure(character, skill) do
+    failures =
       character
-    end
+      |> Map.get("learning_failures", %{})
+      |> Map.update(skill, 1, fn current -> Coerce.parse_int(current, 0) + 1 end)
+
+    Map.put(character, "learning_failures", failures)
   end
 
-  # A trained skill: level plus the linked stat's bonus (5 × ((stat - 10) div 2)).
-  # An untrained one (level 0) uses the untrained floor 5 × max(stat div 3, bonus):
+  # A trained skill: level plus the linked stat's bonus ((stat - 10) div 2).
+  # An untrained one (level 0) uses the untrained floor max(stat div 3, bonus):
   # anyone can try with raw talent (old rules, 2026-10-07).
   defp effective_skill_level(character, skill) do
     base = character |> get_in(["skills", skill]) |> Coerce.parse_int(0)
@@ -543,123 +527,64 @@ defmodule TalesForge.Game.Rules.Mechanics do
   end
 
   @doc """
-  The untrained roll level for a stat on the d100 scale:
-  `5 × max(stat div 3, (stat - 10) div 2)`. A skill at level 0 rolls against
+  The untrained roll level for a stat on the d20 scale:
+  `max(stat div 3, (stat - 10) div 2)`. A skill at level 0 rolls against
   it; a trained skill uses its level plus the stat bonus, so every level counts.
 
       iex> TalesForge.Game.Rules.Mechanics.untrained_floor(12)
-      20
+      4
       iex> TalesForge.Game.Rules.Mechanics.untrained_floor(18)
-      30
+      6
   """
   @spec untrained_floor(integer()) :: non_neg_integer()
   def untrained_floor(stat) when is_integer(stat),
-    do: 5 * max(0, max(div(stat, 3), div(stat - 10, 2)))
+    do: max(0, max(div(stat, 3), div(stat - 10, 2)))
 
   @doc """
-  The stat bonus added to a trained skill on the d100 scale:
-  `5 × ((stat - 10) div 2)`.
+  The stat bonus added to a trained skill on the d20 scale:
+  `(stat - 10) div 2`.
 
       iex> Enum.map([8, 10, 12, 16], &TalesForge.Game.Rules.Mechanics.stat_bonus/1)
-      [-5, 0, 5, 15]
+      [-1, 0, 1, 3]
   """
   @spec stat_bonus(integer()) :: integer()
-  def stat_bonus(stat) when is_integer(stat), do: 5 * div(stat - 10, 2)
+  def stat_bonus(stat) when is_integer(stat), do: div(stat - 10, 2)
 
   @doc """
-  The outcome of one d100 roll against the effective skill, in this order:
-  critical success, success, critical failure, near miss, failure.
+  The outcome of one d20 `roll` against the `effective` skill, with the
+  `raw` skill level (the level on the sheet, 0 when untrained):
 
-  - Critical success: rolls `1..ceil(skill / 10)`. Not possible at skill 10 or
-    below.
-  - Success: a roll at most the skill.
-  - Critical failure: the top `floor((100 - skill) / 10)` rolls. A roll of 100
-    is always in the band. At skill 100 or above, a roll of 100 is not decided
-    here: the caller rolls again (`:reroll`).
-  - Near miss: a roll 1 to 15 above the skill.
+  - Natural 1: always a success (exceptional success).
+  - Natural 20: always a failure, but a partial success for a raw skill of
+    15 or more.
+  - A roll at most the effective skill: success.
+  - A roll above the skill and at most skill + 3: partial success.
+  - Any other roll: failure.
 
-      iex> Enum.map([1, 3, 4, 25, 26, 40, 41, 93, 94], &TalesForge.Game.Rules.Mechanics.resolve_check(&1, 25))
-      ["critical_success", "critical_success", "success", "success", "partial_success",
-       "partial_success", "failure", "failure", "critical_failure"]
-      iex> TalesForge.Game.Rules.Mechanics.resolve_check(1, 10)
+      iex> Enum.map([1, 5, 6, 8, 9, 20], &TalesForge.Game.Rules.Mechanics.resolve_check(&1, 5, 5))
+      ["success", "success", "partial_success", "partial_success", "failure", "failure"]
+      iex> TalesForge.Game.Rules.Mechanics.resolve_check(20, 16, 15)
+      "partial_success"
+      iex> TalesForge.Game.Rules.Mechanics.resolve_check(1, 0, 0)
       "success"
-      iex> TalesForge.Game.Rules.Mechanics.resolve_check(100, 100)
-      :reroll
   """
-  @spec resolve_check(1..100, integer()) :: String.t() | :reroll
-  def resolve_check(roll, skill) when roll in 1..100 and is_integer(skill) do
-    skill = max(skill, 0)
+  @spec resolve_check(1..20, integer(), integer()) :: String.t()
+  def resolve_check(1, _effective, _raw), do: "success"
+  def resolve_check(20, _effective, raw) when raw >= 15, do: "partial_success"
+  def resolve_check(20, _effective, _raw), do: "failure"
+  def resolve_check(roll, effective, _raw) when roll <= effective, do: "success"
 
-    cond do
-      roll == 100 and skill >= 100 -> :reroll
-      roll <= critical_success_max(skill) -> "critical_success"
-      roll <= skill -> "success"
-      roll > critical_failure_floor(skill) -> "critical_failure"
-      roll <= skill + 15 -> "partial_success"
-      true -> "failure"
-    end
-  end
+  def resolve_check(roll, effective, _raw) when roll <= effective + 3,
+    do: "partial_success"
 
-  @doc """
-  The highest roll that is a critical success at `skill`: `ceil(skill / 10)`,
-  and 0 when skill is 10 or below (critical success is not possible).
-
-      iex> Enum.map([5, 10, 11, 25, 95], &TalesForge.Game.Rules.Mechanics.critical_success_max/1)
-      [0, 0, 2, 3, 10]
-  """
-  @spec critical_success_max(integer()) :: non_neg_integer()
-  def critical_success_max(skill) when is_integer(skill) and skill <= 10, do: 0
-  def critical_success_max(skill) when is_integer(skill), do: div(skill + 9, 10)
-
-  @doc """
-  The roll a critical failure must be above: `100 - floor((100 - skill) / 10)`,
-  so the band is the top `floor((100 - skill) / 10)` rolls and a roll of 100
-  is always in it. At skill 100 or above the band is empty (a roll of 100 is a
-  reroll instead).
-
-      iex> Enum.map([5, 50, 90, 95, 100], &TalesForge.Game.Rules.Mechanics.critical_failure_floor/1)
-      [91, 95, 99, 99, 100]
-  """
-  @spec critical_failure_floor(integer()) :: non_neg_integer()
-  def critical_failure_floor(skill) when is_integer(skill) and skill >= 100, do: 100
-
-  def critical_failure_floor(skill) when is_integer(skill),
-    do: min(99, 100 - div(100 - max(skill, 0), 10))
+  def resolve_check(_roll, _effective, _raw), do: "failure"
 
   defp base_note(raw) when raw <= 0, do: "untrained: stat ÷ 3"
   defp base_note(raw), do: "base #{raw}"
 
-  defp nat_notes("critical_success"), do: " Critical success."
-  defp nat_notes("critical_failure"), do: " Critical failure."
+  defp nat_notes(1), do: " Natural 1: exceptional success."
+  defp nat_notes(20), do: " Natural 20."
   defp nat_notes(_), do: ""
-
-  @doc """
-  The effect of a critical result for `skill`, as a note for the GM (locked
-  answer 8 of the d100 switch). Empty for other outcomes.
-
-      iex> TalesForge.Game.Rules.Mechanics.critical_effect("critical_success", "lockpicking")
-      " The lock opens in half the time and without a sound."
-      iex> TalesForge.Game.Rules.Mechanics.critical_effect("success", "lockpicking")
-      ""
-  """
-  @spec critical_effect(String.t(), String.t() | nil) :: String.t()
-  def critical_effect("critical_success", skill) when skill in @combat_skills,
-    do: " The blow lands with full damage and every bonus."
-
-  def critical_effect("critical_success", skill)
-      when skill in ~w(athletics acrobatics climbing running),
-      do: " About 50% faster than normal."
-
-  def critical_effect("critical_success", "lockpicking"),
-    do: " The lock opens in half the time and without a sound."
-
-  def critical_effect("critical_success", "persuasion"),
-    do: " The other side agrees to more than expected."
-
-  def critical_effect("critical_failure", skill) when skill in @combat_skills,
-    do: " The attack goes wrong: the attacker takes normal weapon damage."
-
-  def critical_effect(_outcome, _skill), do: ""
 
   defp to_float(value) when is_float(value), do: value
   defp to_float(value) when is_integer(value), do: value * 1.0

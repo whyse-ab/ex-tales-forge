@@ -41,7 +41,7 @@ defmodule TalesForge.Characters.StoreTest do
       assert elara.location_id == "valley_inn"
       assert elara.owner_player_id == nil
       assert elara.stats.dex == 14 and elara.stats.cha == 14
-      assert elara.skills["persuasion"] == 15
+      assert elara.skills["persuasion"] == 3
       assert elara.ocean.openness == 7
       assert elara.maslow_level == "esteem"
       assert [%{text: "Make a name for herself on the road", status: "open"}] = elara.concerns
@@ -73,7 +73,7 @@ defmodule TalesForge.Characters.StoreTest do
              ] = innkeep.definition["stock"]
 
       # Derived defaults: skills on the PC scale, authored OCEAN kept, stats within ±1 of 10.
-      assert innkeep.skills == %{"persuasion" => 40, "insight" => 40, "etiquette" => 20}
+      assert innkeep.skills == %{"persuasion" => 8, "insight" => 8, "etiquette" => 4}
       assert innkeep.ocean.conscientiousness == 7
       assert innkeep.stats.str in 9..11
     end

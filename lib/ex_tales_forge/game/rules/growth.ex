@@ -23,15 +23,15 @@ defmodule TalesForge.Game.Rules.Progression do
     `TalesForge.Game.Turn`).
   - **Higher levels need more failures:** one improvement roll costs
     `lp_per_roll/1` banked LP, `ceil(level / 3)` (at least 1): 1 LP up to
-    level 15, 2 up to 30, 3 up to 45, 4 up to 60 and so on.
-  - **The roll:** 1d100; the skill gains 1d6+1 when the roll is **at least 51 and
+    level 3, 2 up to 6, 3 up to 9, 4 up to 12 and so on.
+  - **The roll:** 1d20; the skill gains +1 when the roll is **at least 11 and
     at least the skill's level** (`improves?/3`), a chance of
-    `(101 − max(level, 51)) / 100`: at most 50%, 1% at 100, nothing past 100
+    `(21 − max(level, 11)) / 20`: at most 50%, 5% at 20, nothing past 20
     without a trainer.
-  - **At most one success per skill per night, and nothing carries over:** the rolls
+  - **At most +1 per skill per night, and nothing carries over:** the rolls
     stop at the first success, and every banked LP of that skill is then gone,
     whether a roll succeeded, all failed, or the LP were too few for one roll.
-  - **Reflection from level 50 (`reflection_level`):** a skill at that level or
+  - **Reflection from level 10 (`reflection_level`):** a skill at that level or
     higher is only resolved on a rest where the character reflected on it,
     practised or studied it, or trained it with a trainer since the last long
     rest (`TalesForge.Game.Rules.Reflection`). Otherwise its LP **stay banked** (the
@@ -41,13 +41,13 @@ defmodule TalesForge.Game.Rules.Progression do
     skills in `immediate_skills/0` (melee, ranged and unarmed combat, dodge,
     climbing, lockpicking) are resolved at the end of the turn of the failure
     (`resolve_turn/3`) with the same LP-per-roll cost, roll and reflection
-    gate. They too gain **at most once per long-rest cycle**: once one improves,
+    gate. They too gain **at most +1 per long-rest cycle**: once one improves,
     it is listed in the character's `"improved_since_rest"` and any LP it banks
     are dropped until the next long rest, so it cannot be spammed. LP too few
     for a roll wait for more failures within the cycle; the long rest then
     clears them like any other skill's.
   - **Trainers:** a training session is one **free** attempt (no LP) with
-    **+25** on the roll (`train/3`), paid for in coin and days
+    **+5** on the roll (`train/3`), paid for in coin and days
     (`TalesForge.Game.Rules.Train`).
 
   The numbers (`attempt_floor`, `lp_per_roll_divisor`, `reflection_level`,
@@ -65,7 +65,7 @@ defmodule TalesForge.Game.Rules.Progression do
   alias TalesForge.Game.Rules.Progression.RestAcc
   alias TalesForge.World.Clock
 
-  @trainer_bonus 25
+  @trainer_bonus 5
 
   defmodule Run do
     @moduledoc false
@@ -75,19 +75,15 @@ defmodule TalesForge.Game.Rules.Progression do
 
   defmodule Attempt do
     @moduledoc false
-    # One improvement roll: the d100 `roll`, an injected `gain` (or nil) and
-    # the `bonus` on the roll.
-    defstruct [:skill, :roll, :gain, bonus: 0]
+    # One improvement roll: the d20 `roll` and the `bonus` on the roll.
+    defstruct [:skill, :roll, bonus: 0]
   end
 
   @defaults [
-    attempt_floor: 51,
-    lp_per_roll_divisor: 15,
-    reflection_level: 50,
-    long_rest_hours: 6,
-    gain_die: 6,
-    gain_flat: 1,
-    skill_cap: 100
+    attempt_floor: 11,
+    lp_per_roll_divisor: 3,
+    reflection_level: 10,
+    long_rest_hours: 6
   ]
 
   # Skills resolved at the end of the turn of the failure instead of waiting
@@ -101,13 +97,13 @@ defmodule TalesForge.Game.Rules.Progression do
   @type attempt :: %{required(String.t()) => term()}
 
   @typedoc """
-  Injected d100 results for tests, per skill: one integer for every attempt, or
+  Injected d20 results for tests, per skill: one integer for every attempt, or
   a list used in order (then random once it runs out).
   """
   @type rolls :: %{optional(String.t()) => roll() | [roll()]}
 
-  @typedoc "A d100 result, or `{roll, gain}` to fix the improvement gain in tests."
-  @type roll :: 1..100 | {1..100, pos_integer() | nil}
+  @typedoc "A d20 result."
+  @type roll :: 1..20
 
   @typedoc "What a rest did: the updated sheet, its rolls, and skills that need reflection."
   @type rest_result :: {character(), [attempt()], [String.t()]}
@@ -118,7 +114,7 @@ defmodule TalesForge.Game.Rules.Progression do
   `:long_rest_hours`).
 
       iex> TalesForge.Game.Rules.Progression.setting(:reflection_level)
-      50
+      10
   """
   @spec setting(atom()) :: pos_integer()
   def setting(key) when is_atom(key) do
@@ -129,30 +125,30 @@ defmodule TalesForge.Game.Rules.Progression do
 
   @doc """
   The chance that one roll raises a skill at `level`:
-  `(101 − max(level, 51)) / 100`, between 0 and 0.5.
+  `(21 − max(level, 11)) / 20`, between 0 and 0.5.
 
-      iex> Enum.map([0, 50, 51, 55, 95, 100, 101], &TalesForge.Game.Rules.Progression.success_chance/1)
-      [0.5, 0.5, 0.5, 0.46, 0.06, 0.01, 0.0]
+      iex> Enum.map([0, 10, 11, 12, 16, 20, 21], &TalesForge.Game.Rules.Progression.success_chance/1)
+      [0.5, 0.5, 0.5, 0.45, 0.25, 0.05, 0.0]
   """
   @spec success_chance(integer()) :: float()
   def success_chance(level) when is_integer(level),
     do:
-      ((101 - max(level, setting(:attempt_floor))) / 100)
+      ((21 - max(level, setting(:attempt_floor))) / 20)
       |> max(0.0)
       |> min(1.0)
       |> Float.round(4)
 
   @doc """
   Whether a roll raises the skill: `roll + bonus` must reach both the floor of
-  51 and the skill's level, so no roll is a sure thing.
+  11 and the skill's level, so no roll is a sure thing.
 
-      iex> TalesForge.Game.Rules.Progression.improves?(51, 0)
+      iex> TalesForge.Game.Rules.Progression.improves?(11, 0)
       true
-      iex> TalesForge.Game.Rules.Progression.improves?(50, 0)
+      iex> TalesForge.Game.Rules.Progression.improves?(10, 0)
       false
-      iex> TalesForge.Game.Rules.Progression.improves?(60, 65)
+      iex> TalesForge.Game.Rules.Progression.improves?(12, 13)
       false
-      iex> TalesForge.Game.Rules.Progression.improves?(75, 100, 25)
+      iex> TalesForge.Game.Rules.Progression.improves?(15, 20, 5)
       true
   """
   @spec improves?(integer(), integer(), integer()) :: boolean()
@@ -164,15 +160,15 @@ defmodule TalesForge.Game.Rules.Progression do
   The lowest roll (with any trainer bonus) that can raise a skill.
 
       iex> TalesForge.Game.Rules.Progression.attempt_floor()
-      51
+      11
   """
   @spec attempt_floor() :: pos_integer()
   def attempt_floor, do: setting(:attempt_floor)
 
   @doc """
-  Banked LP one improvement roll costs at `level`: `ceil(level / 15)`, at least 1.
+  Banked LP one improvement roll costs at `level`: `ceil(level / 3)`, at least 1.
 
-      iex> Enum.map([0, 15, 16, 30, 31, 50, 65, 80, 95], &TalesForge.Game.Rules.Progression.lp_per_roll/1)
+      iex> Enum.map([0, 3, 4, 6, 7, 10, 13, 16, 19], &TalesForge.Game.Rules.Progression.lp_per_roll/1)
       [1, 1, 2, 2, 3, 4, 5, 6, 7]
   """
   @spec lp_per_roll(integer()) :: pos_integer()
@@ -184,7 +180,7 @@ defmodule TalesForge.Game.Rules.Progression do
   @doc """
   Whether a skill at `level` needs reflection before it can grow.
 
-      iex> {TalesForge.Game.Rules.Progression.needs_reflection?(49), TalesForge.Game.Rules.Progression.needs_reflection?(50)}
+      iex> {TalesForge.Game.Rules.Progression.needs_reflection?(9), TalesForge.Game.Rules.Progression.needs_reflection?(10)}
       {false, true}
   """
   @spec needs_reflection?(integer()) :: boolean()
@@ -217,7 +213,7 @@ defmodule TalesForge.Game.Rules.Progression do
   The bonus a trainer adds to the attempt roll.
 
       iex> TalesForge.Game.Rules.Progression.trainer_bonus()
-      25
+      5
   """
   @spec trainer_bonus() :: pos_integer()
   def trainer_bonus, do: @trainer_bonus
@@ -230,13 +226,13 @@ defmodule TalesForge.Game.Rules.Progression do
   `opts[:reflected]` keeps its LP and is returned in the third element.
   `opts[:only]` limits the rest to those skills.
 
-      iex> character = %{"skills" => %{"climbing" => 25}, "learning_points" => %{"climbing" => 5.0}}
+      iex> character = %{"skills" => %{"climbing" => 5}, "learning_points" => %{"climbing" => 5.0}}
       iex> {rested, attempts, []} =
-      ...>   TalesForge.Game.Rules.Progression.resolve_rest(character, %{"climbing" => [3, {55, 5}]})
+      ...>   TalesForge.Game.Rules.Progression.resolve_rest(character, %{"climbing" => [3, 11]})
       iex> {rested["skills"]["climbing"], rested["learning_points"]["climbing"]}
-      {30, 0.0}
+      {6, 0.0}
       iex> Enum.map(attempts, &{&1["roll"], &1["improved"], &1["lp_spent"]})
-      [{3, false, 2}, {55, true, 2}]
+      [{3, false, 2}, {11, true, 2}]
       iex> List.last(attempts)["lp_cleared"]
       1
   """
@@ -285,15 +281,15 @@ defmodule TalesForge.Game.Rules.Progression do
     joins `"improved_since_rest"`. If no roll succeeds, the spent LP are gone
     and the remainder (too few for a roll) stays banked for later this cycle.
 
-      iex> character = %{"skills" => %{"climbing" => 25}, "learning_points" => %{"climbing" => 3.0}}
-      iex> {now, attempts} = TalesForge.Game.Rules.Progression.resolve_turn(character, %{"climbing" => [{60, 4}]})
+      iex> character = %{"skills" => %{"climbing" => 5}, "learning_points" => %{"climbing" => 3.0}}
+      iex> {now, attempts} = TalesForge.Game.Rules.Progression.resolve_turn(character, %{"climbing" => [12]})
       iex> {now["skills"]["climbing"], now["learning_points"]["climbing"], now["improved_since_rest"]}
-      {29, 0.0, ["climbing"]}
+      {6, 0.0, ["climbing"]}
       iex> Enum.map(attempts, &{&1["roll"], &1["improved"], &1["lp_spent"], &1["lp_cleared"]})
-      [{60, true, 2, 1}]
+      [{12, true, 2, 1}]
       iex> {again, []} = TalesForge.Game.Rules.Progression.resolve_turn(put_in(now, ["learning_points", "climbing"], 4.0))
       iex> {again["skills"]["climbing"], again["learning_points"]["climbing"]}
-      {29, 0.0}
+      {6, 0.0}
   """
   @spec resolve_turn(character(), rolls(), keyword()) :: {character(), [attempt()]}
   def resolve_turn(character, rolls \\ %{}, opts \\ [])
@@ -327,18 +323,18 @@ defmodule TalesForge.Game.Rules.Progression do
   the roll. Whether the session may happen at all (trainer present, skill gap,
   fee, vitality) is `TalesForge.Game.Rules.Train.qualify/3`.
 
-      iex> character = %{"skills" => %{"persuasion" => 60}, "learning_points" => %{}}
-      iex> {trained, attempt} = TalesForge.Game.Rules.Progression.train(character, "persuasion", %{"persuasion" => {35, 3}})
+      iex> character = %{"skills" => %{"persuasion" => 12}, "learning_points" => %{}}
+      iex> {trained, attempt} = TalesForge.Game.Rules.Progression.train(character, "persuasion", %{"persuasion" => 7})
       iex> {trained["skills"]["persuasion"], attempt["bonus"], attempt["lp_spent"]}
-      {63, 25, 0}
+      {13, 5, 0}
   """
   @spec train(character(), String.t(), rolls()) :: {character(), attempt()}
   def train(character, skill, rolls \\ %{})
       when is_map(character) and is_binary(skill) and is_map(rolls) do
-    {{roll, gain}, _rolls} = next_roll(rolls, skill)
+    {roll, _rolls} = next_roll(rolls, skill)
 
     {updated, entry} =
-      attempt(character, %Attempt{skill: skill, roll: roll, gain: gain, bonus: @trainer_bonus})
+      attempt(character, %Attempt{skill: skill, roll: roll, bonus: @trainer_bonus})
 
     {updated, entry |> Map.put("bonus", @trainer_bonus) |> Map.put("lp_spent", 0)}
   end
@@ -412,8 +408,8 @@ defmodule TalesForge.Game.Rules.Progression do
   defp roll_until_success(character, %Run{left: 0}, rolls), do: {character, [], rolls}
 
   defp roll_until_success(character, %Run{skill: skill, cost: cost} = run, rolls) do
-    {{roll, gain}, rolls} = next_roll(rolls, skill)
-    {updated, result} = attempt(character, %Attempt{skill: skill, roll: roll, gain: gain})
+    {roll, rolls} = next_roll(rolls, skill)
+    {updated, result} = attempt(character, %Attempt{skill: skill, roll: roll})
     entry = Map.put(result, "lp_spent", cost)
 
     if entry["improved"] do
@@ -424,17 +420,17 @@ defmodule TalesForge.Game.Rules.Progression do
     end
   end
 
-  defp attempt(character, %Attempt{skill: skill, roll: roll, gain: gain, bonus: bonus}) do
+  # A successful improvement adds 1.
+  defp attempt(character, %Attempt{skill: skill, roll: roll, bonus: bonus}) do
     level = character |> get_in(["skills", skill]) |> Coerce.to_int(0)
     improved = improves?(roll, level, bonus)
-    gain = if improved, do: gain || improvement_gain(), else: 0
-    new_level = min(setting(:skill_cap), level + gain)
+    new_level = level + 1
 
     updated = sheet(character, skill, if(improved, do: new_level))
 
     # The sheet shows the effective level (with the stat bonus or the
     # untrained floor), so the entry also has it before and after (QA
-    # 2026-10-15: "melee combat +5 (5 to 10)" while the sheet went 10% to 15%).
+    # 2026-10-15: the growth marker and the sheet showed different numbers).
     entry =
       %{"skill" => skill, "roll" => roll, "raw_skill" => level, "improved" => improved}
       |> then(&if improved, do: Map.put(&1, "gain", new_level - level), else: &1)
@@ -460,25 +456,13 @@ defmodule TalesForge.Game.Rules.Progression do
     }
   end
 
-  @doc """
-  Points a successful improvement adds: `1d6 + 1` (2 to 7). The skill never
-  passes `skill_cap` (100). Tests inject `{roll, gain}` pairs as rolls.
-  """
-  @spec improvement_gain() :: pos_integer()
-  def improvement_gain,
-    do: :rand.uniform(setting(:gain_die)) + setting(:gain_flat)
-
-  # An injected roll is a d100 result or a `{roll, gain}` pair.
   defp next_roll(rolls, skill) do
     case Map.get(rolls, skill) do
-      [roll | rest] -> {pair(roll), Map.put(rolls, skill, rest)}
-      roll when is_integer(roll) or is_tuple(roll) -> {pair(roll), rolls}
-      _ -> {{:rand.uniform(100), nil}, rolls}
+      [roll | rest] -> {roll, Map.put(rolls, skill, rest)}
+      roll when is_integer(roll) -> {roll, rolls}
+      _ -> {:rand.uniform(20), rolls}
     end
   end
-
-  defp pair({roll, gain}) when is_integer(roll), do: {roll, gain}
-  defp pair(roll) when is_integer(roll), do: {roll, nil}
 
   defp to_float(value) when is_number(value), do: value * 1.0
 
@@ -578,7 +562,7 @@ defmodule TalesForge.Game.Rules.Train do
   down or dead.
 
   The session is **one free improvement attempt** (no LP spent) with **+5**
-  on the d100 (`TalesForge.Game.Rules.Progression.train/3`, decision 2026-10-07).
+  on the d20 (`TalesForge.Game.Rules.Progression.train/3`, decision 2026-10-07).
   No LP or failures are needed.
   """
 
@@ -607,7 +591,7 @@ defmodule TalesForge.Game.Rules.Train do
   Runs a training action. Returns the character, the attempts (tagged with
   `trainer_npc_id` and the `fee_copper` the turn pays on the chronicle,
   #920), `"took_place"` or `"declined"`, and the ticks that pass (one when
-  declined). Option: `:improvement_rolls` (injected d100s for
+  declined). Option: `:improvement_rolls` (injected d20s for
   tests).
   """
   @spec apply(Session.t(), struct(), keyword()) ::
