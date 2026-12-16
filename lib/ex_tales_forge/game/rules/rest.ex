@@ -173,11 +173,9 @@ defmodule TalesForge.Game.Rules.TurnRules do
       does not move the clock.
     * `cap_actions/1` — at most 3 ordered actions. A 4th action is dropped,
       and the GM gets a note.
-    * `same_line?/2` — an NPC repeat is an exact match after the server
-      lowers the case and collapses the whitespace.
 
-  The catalogue (design §8 step 5) and NPC memory (step 4) wire in the rules
-  for the new actions and the repeat guard. This module holds the values now.
+  The catalogue (design §8 step 5) wires in the rules for the new actions.
+  This module holds the values now.
   """
 
   alias TalesForge.World.Clock
@@ -224,18 +222,4 @@ defmodule TalesForge.Game.Rules.TurnRules do
   end
 
   def cap_actions(actions), do: {actions, nil}
-
-  @doc """
-  True when two NPC lines are the same after the server lowers the case and
-  collapses the whitespace.
-
-      iex> TalesForge.Game.Rules.TurnRules.same_line?("Bring the  LEDGER back.", "bring the ledger back.")
-      true
-      iex> TalesForge.Game.Rules.TurnRules.same_line?("Bring the ledger.", "Bring the ledger back.")
-      false
-  """
-  @spec same_line?(String.t(), String.t()) :: boolean()
-  def same_line?(a, b) when is_binary(a) and is_binary(b), do: normalise(a) == normalise(b)
-
-  defp normalise(line), do: line |> String.downcase() |> String.split() |> Enum.join(" ")
 end

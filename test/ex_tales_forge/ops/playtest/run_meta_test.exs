@@ -1,10 +1,10 @@
 defmodule TalesForge.Ops.Playtest.RunMetaTest do
-  # Touches process-wide env vars (GIT_SHA, NPC_REACTIONS, models).
+  # Touches process-wide env vars (GIT_SHA, models).
   use ExUnit.Case, async: false
 
   alias TalesForge.Ops.Playtest.{JevScorer, RunMeta}
 
-  @env ~w(GIT_SHA NPC_REACTIONS TIER1_MODEL TIER2_MODEL)
+  @env ~w(GIT_SHA TIER1_MODEL TIER2_MODEL)
 
   setup do
     saved = Map.new(@env, &{&1, System.get_env(&1)})
@@ -33,12 +33,10 @@ defmodule TalesForge.Ops.Playtest.RunMetaTest do
   end
 
   test "flags record the switches, the models and the rubric" do
-    System.put_env("NPC_REACTIONS", "on")
     System.put_env("TIER2_MODEL", "gm-model")
 
     flags = RunMeta.flags("hawk", %{})
 
-    assert flags["npc_reactions"] == "on"
     assert flags["gm_model"] == "gm-model"
     assert flags["intent_model"] == TalesForge.Ops.Config.xai_model()
     assert flags["jev_rubric"] == JevScorer.rubric_version("hawk")

@@ -17,7 +17,6 @@ defmodule TalesForge.LocationTurns do
   alias TalesForge.Game.Outcome
   alias TalesForge.Game.Place
   alias TalesForge.Game.Prompt
-  alias TalesForge.Game.Reactions
   alias TalesForge.Game.Sessions
   alias TalesForge.Game.Turn.State
 
@@ -47,7 +46,6 @@ defmodule TalesForge.LocationTurns do
       |> State.new({text, action}, role: :playtest, adapters: adapters)
       |> PremiseCheck.Step.check()
       |> Rolls.apply()
-      |> Reactions.react()
       |> Place.settle()
       |> Prompt.build()
       |> Gm.narrate()

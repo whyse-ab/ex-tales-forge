@@ -1,53 +1,3 @@
-defmodule TalesForge.Game.Reactions do
-  @moduledoc """
-  Stage 4 of a turn: the NPC reactions (prototype, `NPC_REACTIONS=on`), before the GM call. Each reaction is a `{:feel, mood}`
-  Intention that this stage applies, so the moods carry over on the NPCs'
-  characters in the turn's cast (`runtime["reaction"]`); this turn's reactions go to the per-turn prompt.
-  The reactions come from the `npc` adapter (the Jev call and its 600 ms
-  timeout).
-
-  The premise check runs before this stage, so the NPCs get its findings
-  (`premise.findings`). Writes `npcs` and the board of `outcome`.
-  """
-
-  alias TalesForge.AI.Calls.Steps
-  alias TalesForge.Characters.Reactions, as: CharacterReactions
-  alias TalesForge.Game.Intention.Apply
-  alias TalesForge.Game.Turn.State
-
-  @doc "Writes `npcs.reactions`."
-  @spec react(State.t()) :: State.t()
-  def react(%State{outcome: %{board: board} = outcome} = turn) do
-    {reactions, board} = reactions(turn, board, turn.premise.findings)
-    %{turn | outcome: %{outcome | board: board}, npcs: %{reactions: reactions}}
-  end
-
-  defp reactions(turn, board, findings) do
-    if enabled?(turn) do
-      Steps.time(:npc_reactions, fn ->
-        reactions =
-          turn.adapters.npc.(%CharacterReactions.Moment{
-            session_id: turn.session.id,
-            world: board.world,
-            cast: board.cast,
-            turn_number: turn.number,
-            raw_action: turn.raw_action,
-            mechanical: turn.outcome.mechanical,
-            findings: findings
-          })
-
-        cast = Apply.feel(board.cast, CharacterReactions.intentions(reactions))
-        {reactions, Map.put(board, :cast, cast)}
-      end)
-    else
-      {[], board}
-    end
-  end
-
-  defp enabled?(turn),
-    do: State.flag?(turn, :npc_reactions) and CharacterReactions.configured?()
-end
-
 defmodule TalesForge.Game.Outcome do
   @moduledoc """
   Stage 7 of a turn: the checks on the narration and the persistence.
@@ -60,8 +10,6 @@ defmodule TalesForge.Game.Outcome do
     * On a turn with no trade and no gift (no coin change and no item
       gained), it also runs for `:item`: goods the prose hands over are
       logged with the turn number (#847). Log only.
-    * `NPC_DIALOGUE_MEMORY=on`: the server (never the GM) writes the lines
-      that the NPCs spoke, and the repetition guard counts each repeat.
     * Always: the outcome record goes to the turn as a `turn.outcome` event.
       `TURN_OUTCOME_IN_PROMPT=on` also puts it in the GM prompt.
     * The spent gestures the GM used anyway are logged.
@@ -73,7 +21,6 @@ defmodule TalesForge.Game.Outcome do
   require Logger
 
   alias TalesForge.AI.Calls.Steps
-  alias TalesForge.Characters.Memory.Dialogue
   alias TalesForge.Game.Checks.Gestures
   alias TalesForge.Game.Checks.PremiseCheck
   alias TalesForge.Game.Checks.ProseCheck
@@ -86,30 +33,22 @@ defmodule TalesForge.Game.Outcome do
   @spec persist(State.t()) :: State.t()
   def persist(%State{narration: {:ok, gm_result}} = turn) do
     %{board: booked, handler: handler, mechanical: mechanical} = turn.outcome
-    {board, checks} = checked(turn, booked, gm_result.narrative)
+    # The prose check reads the GM's own text, also when the guard replaced it.
+    checks = List.wrap(prose_check(turn, turn.gm_text || gm_result.narrative, booked))
     log_gestures(turn, gm_result.narrative)
 
     result =
       Steps.time(:persist, fn ->
-        write(turn, board, %{
+        write(turn, booked, %{
           handler: handler,
           mechanical: mechanical,
           gm_result: gm_result,
           gm_prompt: turn.prompt.messages,
-          events: turn_events(turn, board, checks)
+          events: turn_events(turn, booked, checks)
         })
       end)
 
     %{turn | result: result}
-  end
-
-  # The prose check's mismatches and the NPC memory step's repeats, with the
-  # board after the memory step.
-  defp checked(turn, booked, narrative) do
-    # The prose check reads the GM's own text, also when the guard replaced it.
-    mismatches = prose_check(turn, turn.gm_text || narrative, booked)
-    {board, repeats} = npc_memory(turn, booked, narrative)
-    {board, List.wrap(mismatches) ++ List.wrap(repeats)}
   end
 
   defp log_gestures(turn, narrative) do
@@ -120,7 +59,7 @@ defmodule TalesForge.Game.Outcome do
   end
 
   # The events of the turn: the board's, the premise findings, the outcome
-  # record's and the prose and repeat checks.
+  # record's and the prose check.
   defp turn_events(turn, board, checks) do
     board.events ++
       PremiseCheck.Step.events(turn.premise.findings, board.world) ++
@@ -167,32 +106,6 @@ defmodule TalesForge.Game.Outcome do
           )
 
       ProseCheck.event(mismatches, record)
-    end
-  end
-
-  defp npc_memory(turn, board, narrative) do
-    if State.flag?(turn, :npc_dialogue_memory) do
-      npcs = Dialogue.present_npcs(turn.prompt.context.intent_context)
-
-      {memory, repeats} =
-        Dialogue.put(
-          board.world["npc_memory"] || %{},
-          Dialogue.lines(narrative, npcs)
-        )
-
-      if repeats != [],
-        do:
-          Logger.warning(
-            "npc repeat session=#{turn.session.id} turn=#{turn.number} count=#{length(repeats)} " <>
-              "npcs=#{inspect(Enum.map(repeats, &elem(&1, 0)))}"
-          )
-
-      world = Map.put(board.world, "npc_memory", memory)
-
-      {%{board | world: world},
-       Dialogue.event(repeats, world["world_tick"] || 0, world["location_id"])}
-    else
-      {board, nil}
     end
   end
 end

@@ -431,16 +431,9 @@ defmodule TalesForgeWeb.AdminLive.PlaytestLive.Index do
   defp usd(nil), do: "—"
   defp usd(value), do: "$" <> :erlang.float_to_binary(value / 1, decimals: 2)
 
-  # The flags that tell runs apart at a glance; the run page lists them all.
-  # Runs from before 2026-10-14 also carry their A/B "variant".
-  defp flags_line(flags) do
-    [
-      flags["variant"],
-      flags["npc_reactions"] == "on" && "reactions"
-    ]
-    |> Enum.filter(&is_binary/1)
-    |> Enum.join(" · ")
-  end
+  # The A/B "variant" of runs from before 2026-10-14; the run page lists all
+  # the flags.
+  defp flags_line(flags), do: flags["variant"] || ""
 
   defp overall(nil), do: "—"
   defp overall(%{overall: nil}), do: "n/a"

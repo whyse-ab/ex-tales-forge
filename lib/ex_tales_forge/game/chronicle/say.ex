@@ -1,6 +1,6 @@
 defmodule TalesForge.Game.Chronicle.Say do
   @moduledoc """
-  The `/say` of a turn (#964, decision 0044). The turn plays the `/say`
+  The `/say` of a turn (#964, decision 0046). The turn plays the `/say`
   command, which booked its `said` fact first (facts first, decision 0025).
   The listener gets the words in its NPC context for this one turn, so it
   answers in character.

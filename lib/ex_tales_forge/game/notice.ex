@@ -218,7 +218,7 @@ end
 
 defmodule TalesForge.Game.Notice do
   @moduledoc """
-  The stage after the mechanics and the NPC reactions, before the prompt
+  The stage after the mechanics and the place, before the prompt
   (`SKILL_DETAIL_LEVEL=on`): the skill sets how much the character notices
   (`TalesForge.Game.Notice.Detail`). Writes `notice` (`level` and `details`) and adds
   it to the outcome record, so the turn log shows it. With the flag off the

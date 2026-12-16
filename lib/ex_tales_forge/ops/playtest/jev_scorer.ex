@@ -501,7 +501,6 @@ defmodule TalesForge.Ops.Playtest.RunMeta do
   @doc """
   The flags in force for a run of `persona_id` in a session with `world_state`:
 
-  - `npc_reactions`: `"on"` / `"off"` (the env switch);
   - `inn_world`, `world_antagonist`: `"on"` / `"off"`, the session's world
     features (`TalesForge.World.Features`).
     Taken from the session, not the env, because they are fixed when the
@@ -513,7 +512,6 @@ defmodule TalesForge.Ops.Playtest.RunMeta do
   @spec flags(String.t(), map() | nil) :: %{String.t() => String.t()}
   def flags(persona_id, world_state \\ %{}) when is_binary(persona_id) do
     %{
-      "npc_reactions" => on_off(Config.npc_reactions?()),
       "inn_world" => on_off(Features.on?(world_state, "inn_world")),
       "world_antagonist" => on_off(Features.on?(world_state, "antagonist")),
       "intent_jev" => Atom.to_string(Config.intent_jev_mode()),

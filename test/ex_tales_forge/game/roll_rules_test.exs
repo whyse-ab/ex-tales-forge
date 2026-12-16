@@ -7,7 +7,6 @@ defmodule TalesForge.Game.RollRulesTest do
   use TalesForge.DataCase, async: false
 
   alias TalesForge.AI.Prompt.Files
-  alias TalesForge.Characters.Reactions
   alias TalesForge.Game.Actions.IntentExtraction
   alias TalesForge.Game.Actions.MechanicalResolution
   alias TalesForge.Game.Actions.SingleAction
@@ -106,14 +105,6 @@ defmodule TalesForge.Game.RollRulesTest do
 
     observe = player_action(:observe)
     assert %{handler: "narrate", skill: nil} = Actions.resolve(observe)
-  end
-
-  test "an NPC never sees a failed read; she does see a failed lie" do
-    failed_read = %MechanicalResolution{skill: "insight", outcome: "failure", roll: 17}
-    failed_lie = %MechanicalResolution{skill: "deception", outcome: "failure", roll: 17}
-
-    assert Reactions.visible_outcome(failed_read, %{}) == nil
-    assert Reactions.visible_outcome(failed_lie, %{}) == failed_lie
   end
 
   test "the GM prompt says a failed check means learning nothing extra, not a colder NPC" do

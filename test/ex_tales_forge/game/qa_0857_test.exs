@@ -21,8 +21,6 @@ defmodule TalesForge.Game.Qa0857Test do
 
   @flags %{
     turn_outcome_in_prompt: true,
-    npc_dialogue_memory: false,
-    npc_reactions: false,
     skill_detail_level: false
   }
 

@@ -5,7 +5,6 @@ defmodule TalesForge.AI.PromptTest do
   alias TalesForge.AI.Prompt
   alias TalesForge.AI.Prompt.{Ctx, Profile, Sections}
 
-  doctest Sections.CharacterReactions
   doctest Sections.Gestures
   doctest Sections.OutcomeRecord
   doctest Sections.Premise
@@ -87,8 +86,6 @@ defmodule TalesForge.AI.PromptTest do
     @static ~w(narrator rules task)a
     @off %{
       turn_outcome_in_prompt: false,
-      npc_dialogue_memory: false,
-      npc_reactions: false,
       skill_detail_level: false
     }
 
@@ -108,8 +105,6 @@ defmodule TalesForge.AI.PromptTest do
 
       for {flag, added} <- [
             turn_outcome_in_prompt: [:outcome_record],
-            npc_dialogue_memory: [:npc_memory],
-            npc_reactions: [:npc_reactions],
             skill_detail_level: [:noticed_details]
           ] do
         assert Enum.sort(ids(:gm, %{flag => true}) -- base) == Enum.sort(added)
@@ -121,7 +116,7 @@ defmodule TalesForge.AI.PromptTest do
 
       assert ids(:gm, on) ==
                @static ++
-                 ~w(character_sheet opening perceived_facts intent_context npcs npc_reactions npc_memory character_memory gestures scene_now surroundings outcome_record noticed_details premise combat fallen rest_growth player_request state_facts gm_turn_action)a
+                 ~w(character_sheet opening perceived_facts intent_context npcs character_memory gestures scene_now surroundings outcome_record noticed_details premise combat fallen rest_growth player_request state_facts gm_turn_action)a
     end
   end
 end

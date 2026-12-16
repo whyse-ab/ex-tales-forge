@@ -9,7 +9,7 @@ defmodule TalesForge.Game.Chronicle.Commands do
   `OfferLead` and `Go`. `/go <place>` (alias `/walk`, #947) moves the actor
   to a place: it checks the route on the `place` facts, books a `move` fact
   and an `at` fact, and costs the travel ticks of the route. `/say <words>
-  [to <person>]` (#964, decision 0044) books a `said` fact; the listener
+  [to <person>]` (#964, decision 0046) books a `said` fact; the listener
   answers in a turn.
   A command module has three functions
   (`TalesForge.Game.Chronicle.Commands.Grammar`):

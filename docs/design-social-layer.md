@@ -6,7 +6,7 @@ status: design (rev. 2; hearing decisions recorded 2026-10-19; no code yet)
 
 # Design: social layer
 
-**Status:** design note, 2026-10-19, rev. 2 after Case's review. Docs only, no
+**Status:** the NPC reaction call that §3 builds on is removed 2026-12-15 ([decision 0044](decisions/0044-npc-reactions-flags-removed.md)); the text below is history. Earlier: design note, 2026-10-19, rev. 2 after Case's review. Docs only, no
 code. Scope set by Fredrik (via Case). Code:
 [whyse-ab/ex-tales-forge](https://github.com/whyse-ab/ex-tales-forge), main
 `d41554c`. Inputs:

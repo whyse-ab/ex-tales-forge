@@ -1,6 +1,6 @@
 defmodule TalesForge.Game.Chronicle.Commands.Say do
   @moduledoc """
-  `/say <words> [to <person>]` (#964, decision 0044): the actor says the
+  `/say <words> [to <person>]` (#964, decision 0046): the actor says the
   words to a person here. The engine books one `said` fact (`speaker`,
   `listener`, `words`) and uses one tick. The listener answers in a turn,
   as for `/ask`.

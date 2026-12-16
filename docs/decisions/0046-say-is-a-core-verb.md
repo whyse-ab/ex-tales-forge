@@ -1,4 +1,4 @@
-# /say is a core verb: the chronicle books what was said
+# 0046, /say is a core verb: the chronicle books what was said
 
 - **Date:** 2026-12-15, Bobby, issue 964
 - **Status:** proposed (Fredrik accepts it when he merges the PR of issue 964)

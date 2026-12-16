@@ -38,9 +38,7 @@ defmodule TalesForge.AI.Prompt.Ctx do
   def read_flags do
     %{
       turn_outcome_in_prompt: TalesForge.Ops.Config.turn_outcome_in_prompt?(),
-      npc_dialogue_memory: TalesForge.Ops.Config.npc_dialogue_memory?(),
       npc_first_meeting: TalesForge.Ops.Config.npc_first_meeting?(),
-      npc_reactions: TalesForge.Ops.Config.npc_reactions?(),
       skill_detail_level: TalesForge.Ops.Config.skill_detail_level?(),
       skill_split: TalesForge.Ops.Config.skill_split?()
     }
