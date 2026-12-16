@@ -5,45 +5,54 @@ defmodule TalesForge.Game.Chronicle.Commands.Checks do
   or `{:refused, reason}`. Pure: nothing here writes.
   """
 
+  alias TalesForge.Game.Chronicle.Command
   alias TalesForge.Game.Chronicle.Facts
   alias TalesForge.Game.Chronicle.Offers
   alias TalesForge.World.Coins
 
-  @doc "The person `word` names among the people `actor` perceives, or a refusal."
-  @spec person([Facts.row()], String.t(), String.t()) ::
+  @doc """
+  The person in `who` of `command` among the people `actor` perceives, or a
+  refusal. `who` is a person id, or the words as typed when they name no
+  person.
+  """
+  @spec person([Facts.row()], String.t(), Command.t()) ::
           {:ok, String.t()} | {:refused, String.t()}
-  def person(rows, actor, word) do
-    case Facts.resolve(rows, Facts.perceived(rows, actor).people, word) do
-      nil -> {:refused, "you see no #{word} here"}
-      person -> {:ok, person}
-    end
+  def person(rows, actor, %Command{who: who} = command) do
+    if who in Facts.perceived(rows, actor).people,
+      do: {:ok, who},
+      else: {:refused, "you see no #{Command.typed(command, :who)} here"}
   end
 
-  @doc "The item `word` names among what `actor` carries, and how many move."
-  @spec carried([Facts.row()], String.t(), {String.t(), :all | pos_integer()}) ::
+  @doc """
+  The item in `what` of `command` among what `actor` carries, and how many
+  move.
+  """
+  @spec carried([Facts.row()], String.t(), Command.t()) ::
           {:ok, String.t(), pos_integer()} | {:refused, String.t()}
-  def carried(rows, actor, {word, want}) do
+  def carried(rows, actor, %Command{what: {want, item}} = command) do
     ids = Enum.map(Facts.inventory(rows, actor), & &1.id)
+    {_want, word} = Command.typed(command, :what)
 
-    case Facts.resolve(rows, ids, word) do
-      nil -> {:refused, "you carry no #{word}"}
-      item -> with {:ok, n} <- amount(rows, {item, actor, want}), do: {:ok, item, n}
+    if item in ids do
+      with {:ok, n} <- amount(rows, {item, actor, want}), do: {:ok, item, n}
+    else
+      {:refused, "you carry no #{word}"}
     end
   end
 
   @doc """
-  The item `word` names among the stock of the seller and what the seller
-  sells, so a sold-out item is refused for no stock.
+  The item in `what` of `command` among the stock of the seller and what the
+  seller sells, so a sold-out item is refused for no stock.
   """
-  @spec stocked([Facts.row()], String.t(), String.t()) ::
+  @spec stocked([Facts.row()], String.t(), Command.t()) ::
           {:ok, String.t()} | {:refused, String.t()}
-  def stocked(rows, seller, word) do
+  def stocked(rows, seller, %Command{what: {_want, item}} = command) do
     ids = Enum.map(Facts.stock(rows, seller), & &1.id)
+    {_want, word} = Command.typed(command, :what)
 
-    case Facts.resolve(rows, ids, word) || Facts.resolve(rows, Facts.sold(rows, seller), word) do
-      nil -> {:refused, "#{Facts.name(rows, seller)} has no #{word}"}
-      item -> {:ok, item}
-    end
+    if item in ids or item in Facts.sold(rows, seller),
+      do: {:ok, item},
+      else: {:refused, "#{Facts.name(rows, seller)} has no #{word}"}
   end
 
   @doc "How many of `item` the seller has, when the buyer wants `want`."

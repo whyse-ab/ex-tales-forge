@@ -105,10 +105,12 @@ defmodule TalesForgeWeb.PlayLive do
 
     {:noreply,
      socket
-     |> assign(:scene_loading, false)
-     |> assign(:session, session)
-     |> assign(:cast, Characters.cast(session.id))
-     |> assign(:scene_image_url, payload.image_url)
+     |> assign(
+       scene_loading: false,
+       session: session,
+       cast: Characters.cast(session.id),
+       scene_image_url: payload.image_url
+     )
      |> append_entries(payload.entries)}
   end
 
@@ -365,7 +367,11 @@ defmodule TalesForgeWeb.PlayLive do
   defp drop_pending_action(socket),
     do: stream_delete_by_dom_id(socket, :entries, "entries-" <> @pending_action_id)
 
-  defp refresh_scenes(session), do: Repo.preload(session, :scenes, force: true)
+  # The scene payload's character has its sheet from its row, which holds no
+  # coins or inventory (#921). The goods come from the chronicle, as they do
+  # when the page loads the session (#988).
+  defp refresh_scenes(session),
+    do: session |> Repo.preload(:scenes, force: true) |> Game.put_goods()
 
   defp append_entries(socket, entries), do: stream(socket, :entries, entries)
 end

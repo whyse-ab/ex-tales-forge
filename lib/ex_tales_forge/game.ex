@@ -223,10 +223,12 @@ defmodule TalesForge.Game do
 
   @doc """
   The command line built from the slot answers of Jev
-  (`TalesForge.Game.Chronicle.Offline.assemble/2`).
+  (`TalesForge.Game.Chronicle.Offline.assemble/3`).
   """
-  @spec chronicle_assemble(Allowed.menu(), map()) :: {:ok, String.t()} | :none
-  defdelegate chronicle_assemble(menu, answers), to: Chronicle.Offline, as: :assemble
+  @spec chronicle_assemble({[Chronicle.row()], String.t()}, String.t(), map()) :: String.t()
+  defdelegate chronicle_assemble(who, text, answers),
+    to: Chronicle.Offline,
+    as: :assemble
 
   @doc """
   The command that Elixir reads before Jev for the free text of `actor` on

@@ -8,9 +8,12 @@ defmodule TalesForge.Game.Chronicle.Talk.Adapter do
 
   alias TalesForge.Game.Chronicle.Allowed
 
-  @doc "The command line that `text` asks for, read against `menu` (`Allowed.commands/3`), or `:none`."
+  @doc """
+  The slot answers for `text`, read against `menu` (`Allowed.commands/3`):
+  `%{verb: verb, person: person, ...}`, or `:none`.
+  """
   @callback read(text :: String.t(), menu :: Allowed.menu(), opts :: keyword()) ::
-              {:ok, String.t()} | :none
+              {:ok, map()} | :none
 
   @doc "Writes prose for the `system` and `user` prompts."
   @callback speak(system :: String.t(), user :: String.t(), opts :: keyword()) ::
@@ -21,7 +24,7 @@ defmodule TalesForge.Game.Chronicle.Talk.Models do
   @moduledoc """
   The model adapter of `TalesForge.Game.Chronicle.Talk`: Jev answers the slot
   questions in one call (`TalesForge.AI.Jev.pick/3`), Elixir builds the
-  command (`TalesForge.Game.Chronicle.Talk.Read`), and the LLM writes the
+  `Command` from the answers (`TalesForge.Game.Chronicle.Talk.Read`), and the LLM writes the
   prose (`TalesForge.AI.LLM.Prose.complete/3`).
   """
 
@@ -36,7 +39,7 @@ defmodule TalesForge.Game.Chronicle.Talk.Models do
              purpose: "chronicle_read",
              session_id: opts[:session_id]
            ),
-         do: Read.line(menu, answers)
+         do: {:ok, answers}
   end
 
   @impl true

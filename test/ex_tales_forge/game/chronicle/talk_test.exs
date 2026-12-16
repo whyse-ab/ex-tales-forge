@@ -6,6 +6,7 @@ defmodule TalesForge.Game.Chronicle.TalkTest do
 
   alias TalesForge.Game.Instance
   alias TalesForge.Game.Chronicle
+  alias TalesForge.Game.Chronicle.Command
   alias TalesForge.Game.Chronicle.Talk
   alias TalesForge.Game.Sessions
 
@@ -61,8 +62,8 @@ defmodule TalesForge.Game.Chronicle.TalkTest do
     said = Talk.player(id, "gavin", @buy_text)
 
     assert_received {:jev_read, @buy_text, commands}
-    assert TalesForge.ChronicleMenu.line?(commands, "/buy stew from brenna")
-    assert said.command == "/buy stew from brenna"
+    assert TalesForge.ChronicleMenu.line?(rows(id), "gavin", commands, "/buy stew from brenna")
+    assert %Command{verb: :buy, what: {:all, "stew"}, who: "brenna"} = said.command
     assert {:ok, _} = said.outcome
 
     assert Enum.map(said.facts, & &1.payload) == [
@@ -90,8 +91,8 @@ defmodule TalesForge.Game.Chronicle.TalkTest do
     said = Talk.player(id, "gavin", "Good evening, mam")
 
     assert_received {:jev_read, "Good evening, mam", commands}
-    assert TalesForge.ChronicleMenu.line?(commands, "/say to brenna")
-    assert said.command == "/say Good evening, mam to brenna"
+    assert TalesForge.ChronicleMenu.line?(rows(id), "gavin", commands, "/say to brenna")
+    assert %Command{verb: :say, words: "Good evening, mam", who: "brenna"} = said.command
     assert {:said, _reply} = said.outcome
     assert said.prose == nil
 
@@ -103,7 +104,7 @@ defmodule TalesForge.Game.Chronicle.TalkTest do
     said = Talk.player(id, "gavin", "/pick up axe")
 
     refute_received {:jev_read, _, _}
-    assert said.command == "/pick up axe"
+    assert %Command{verb: :pick_up, what: {:all, "axe"}} = said.command
     assert Chronicle.inventory(rows(id), "gavin") == [%{id: "axe", name: "axe", quantity: 1}]
   end
 

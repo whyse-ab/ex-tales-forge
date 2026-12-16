@@ -4,6 +4,7 @@ defmodule TalesForge.Game.Chronicle.TalkReadTest do
 
   alias TalesForge.AI.Jev
   alias TalesForge.Game.Chronicle.Allowed
+  alias TalesForge.Game.Chronicle.Command
   alias TalesForge.Game.Chronicle.Talk.Read
 
   @inn [
@@ -47,18 +48,18 @@ defmodule TalesForge.Game.Chronicle.TalkReadTest do
     ]
 
   # The words that the stub "Jev" answers for every slot question.
-  defp jev(answers), do: fn menu -> Read.line(menu, answers) end
+  defp jev(answers), do: fn _menu -> {:ok, answers} end
 
   describe "the yes/no rule" do
     test "while an offer is open, a short yes is /accept and a short no is /decline" do
       rows = rows(@inn ++ [@offer])
 
       for text <- ["ok", "yes", "Yes.", "yeah", "yep", "aye", "sure"] do
-        assert Read.answer(rows, "gavin", text) == "/accept", text
+        assert %Command{verb: :accept, actor: "gavin"} = Read.answer(rows, "gavin", text)
       end
 
       for text <- ["no", "nah", "nope", "no thanks", "No, thanks!"] do
-        assert Read.answer(rows, "gavin", text) == "/decline", text
+        assert %Command{verb: :decline, actor: "gavin"} = Read.answer(rows, "gavin", text)
       end
 
       assert Read.answer(rows, "gavin", "hmm") == nil
@@ -99,22 +100,46 @@ defmodule TalesForge.Game.Chronicle.TalkReadTest do
     end
   end
 
-  describe "the command that Elixir builds" do
-    test "a verb with an item and a person, in the grammar's order and with its prepositions" do
-      menu = Allowed.commands(rows(@inn ++ cobb()), "gavin")
+  describe "the Command that Elixir builds" do
+    defp built(rows, answers, text \\ ""), do: Read.command({rows, "gavin"}, text, answers)
 
-      assert Read.line(menu, %{verb: "/give", person: "cobb", item: "axe"}) ==
-               {:ok, "/give axe to cobb"}
+    defp slots({:ok, %Command{} = c}),
+      do: {:ok, Map.take(c, [:verb, :who, :what, :where, :about, :words])}
 
-      assert Read.line(menu, %{verb: "/give", person: "cobb", item: "1 copper"}) ==
-               {:ok, "/give 1 copper to cobb"}
+    defp slots(other), do: other
 
-      assert Read.line(menu, %{verb: "/ask", person: "brenna", hook: "osric_nest"}) ==
-               {:ok, "/ask brenna about osric_nest"}
+    test "a verb with an item and a person fills who and what with ids" do
+      rows = rows(@inn ++ cobb())
+
+      assert slots(built(rows, %{verb: "/give", person: "cobb", item: "axe"})) ==
+               {:ok,
+                %{
+                  verb: :give,
+                  who: "cobb",
+                  what: {:all, "axe"},
+                  where: nil,
+                  about: nil,
+                  words: nil
+                }}
+
+      assert slots(built(rows, %{verb: "/give", person: "cobb", item: "1 copper"})) ==
+               {:ok,
+                %{verb: :give, who: "cobb", what: {:coins, 1}, where: nil, about: nil, words: nil}}
+
+      assert slots(built(rows, %{verb: "/ask", person: "brenna", hook: "osric_nest"})) ==
+               {:ok,
+                %{
+                  verb: :ask,
+                  who: "brenna",
+                  what: nil,
+                  where: nil,
+                  about: "osric_nest",
+                  words: nil
+                }}
     end
 
     test "a slot answer that the verb does not use is ignored" do
-      menu = Allowed.commands(rows(@inn), "gavin")
+      rows = rows(@inn)
 
       answers = %{
         verb: "/look",
@@ -124,69 +149,72 @@ defmodule TalesForge.Game.Chronicle.TalkReadTest do
         place: "square"
       }
 
-      assert Read.line(menu, answers) == {:ok, "/look"}
-      assert Read.line(menu, %{answers | verb: "/go"}) == {:ok, "/go square"}
+      assert slots(built(rows, answers)) ==
+               {:ok, %{verb: :look, who: nil, what: nil, where: nil, about: nil, words: nil}}
+
+      assert {:ok, %Command{verb: :go, where: "square", who: nil}} =
+               built(rows, %{answers | verb: "/go"})
     end
 
     test "none, or a verb that is not offered, builds no command" do
-      menu = Allowed.commands(rows(@inn), "gavin")
-      assert Read.line(menu, %{verb: nil, person: "brenna"}) == :none
-      assert Read.line(menu, %{verb: "/accept"}) == :none
-      assert Read.pick({rows(@inn), "gavin"}, "sits by the fire", jev(%{verb: nil})) == nil
+      rows = rows(@inn)
+      assert built(rows, %{verb: nil, person: "brenna"}) == nil
+      assert built(rows, %{verb: "/accept"}) == nil
+      assert Read.pick({rows, "gavin"}, "sits by the fire", jev(%{verb: nil})) == nil
     end
 
-    test "a missing argument stays out, so the engine asks" do
-      menu = Allowed.commands(rows(@inn ++ cobb()), "gavin")
+    test "a missing argument is a clarify" do
+      rows = rows(@inn ++ cobb())
 
-      assert Read.line(menu, %{verb: "/give", person: "cobb", item: nil}) ==
-               {:ok, "/give to cobb"}
+      assert {:clarify, %{verb: "give", argument: :item, problem: :missing}} =
+               built(rows, %{verb: "/give", person: "cobb", item: nil})
     end
 
     test "/say gets the speaker's own words, and the one other person here when Jev names nobody" do
-      assert Read.pick(
-               {rows(@inn), "gavin"},
-               " Good evening, mam ",
-               jev(%{verb: "/say", person: nil})
-             ) ==
-               "/say Good evening, mam to brenna"
+      assert {:ok, %Command{verb: :say, words: "Good evening, mam", who: "brenna"}} =
+               Read.pick(
+                 {rows(@inn), "gavin"},
+                 " Good evening, mam ",
+                 jev(%{verb: "/say", person: nil})
+               )
     end
 
     test "/say goes to the person Jev names, and names nobody when more people are here" do
       rows = rows(@inn ++ cobb())
 
-      assert Read.pick({rows, "gavin"}, "Evening", jev(%{verb: "/say", person: "cobb"})) ==
-               "/say Evening to cobb"
+      assert {:ok, %Command{words: "Evening", who: "cobb"}} =
+               Read.pick({rows, "gavin"}, "Evening", jev(%{verb: "/say", person: "cobb"}))
 
-      assert Read.pick({rows, "gavin"}, "Evening", jev(%{verb: "/say", person: nil})) ==
-               "/say Evening"
+      assert {:ok, %Command{words: "Evening", who: nil}} =
+               Read.pick({rows, "gavin"}, "Evening", jev(%{verb: "/say", person: nil}))
     end
 
     test "with three people here, /say goes to the person Jev names, also when not the first" do
       rows = rows(@inn ++ cobb() ++ rusk())
 
-      assert Read.pick({rows, "gavin"}, "Rusk, any work?", jev(%{verb: "/say", person: "rusk"})) ==
-               "/say Rusk, any work? to rusk"
+      assert {:ok, %Command{words: "Rusk, any work?", who: "rusk"}} =
+               Read.pick({rows, "gavin"}, "Rusk, any work?", jev(%{verb: "/say", person: "rusk"}))
     end
 
     test "with three people here and no open offer, /say has no listener when Jev names nobody" do
       rows = rows(@inn ++ cobb() ++ rusk())
 
-      assert Read.pick({rows, "gavin"}, "rusk any work?", jev(%{verb: "/say", person: nil})) ==
-               "/say rusk any work?"
+      assert {:ok, %Command{words: "rusk any work?", who: nil}} =
+               Read.pick({rows, "gavin"}, "rusk any work?", jev(%{verb: "/say", person: nil}))
     end
 
     test "with three people here and an open offer, /say goes to the seller when Jev names nobody" do
       rows = rows(@inn ++ cobb() ++ rusk() ++ [@offer])
 
-      assert Read.pick({rows, "gavin"}, "any work?", jev(%{verb: "/say", person: nil})) ==
-               "/say any work? to brenna"
+      assert {:ok, %Command{words: "any work?", who: "brenna"}} =
+               Read.pick({rows, "gavin"}, "any work?", jev(%{verb: "/say", person: nil}))
     end
 
     test "with an open offer, a person Jev does not name is the seller" do
       rows = rows(@inn ++ cobb() ++ [@offer])
 
-      assert Read.pick({rows, "gavin"}, "I'll buy the axe", jev(%{verb: "/buy", item: "axe"})) ==
-               "/buy axe from brenna"
+      assert {:ok, %Command{verb: :buy, what: {:all, "axe"}, who: "brenna"}} =
+               Read.pick({rows, "gavin"}, "I'll buy the axe", jev(%{verb: "/buy", item: "axe"}))
     end
   end
 end

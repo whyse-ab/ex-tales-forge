@@ -200,7 +200,7 @@ defmodule TalesForge.Game.Chronicle.HooksTest do
       assert Enum.any?(first["hooks"], &(&1 =~ @osric))
       assert "offer_lead osric_nest" in first["allowed_moves"]
       assert_received {:jev_read, @pitch, commands}
-      assert TalesForge.ChronicleMenu.line?(commands, "offer_lead osric_nest")
+      assert TalesForge.ChronicleMenu.line?(rows(id), brenna, commands, "offer_lead osric_nest")
 
       assert [%{"character" => ^me, "hook" => "osric_nest", "npc" => ^brenna}] = offered(id)
 
@@ -322,7 +322,7 @@ defmodule TalesForge.Game.Chronicle.HooksTest do
 
       chips = for %{verb: "/go", targets: targets} <- Game.slash_commands(id, me), do: targets
       assert "old adit" in List.flatten(chips)
-      assert TalesForge.ChronicleMenu.line?(Allowed.commands(rows, me), "/go old adit")
+      assert TalesForge.ChronicleMenu.line?(rows, me, Allowed.commands(rows, me), "/go old adit")
     end
   end
 
@@ -330,12 +330,12 @@ defmodule TalesForge.Game.Chronicle.HooksTest do
     test "/leads lists exactly the offered hooks, and appears in the allowed commands",
          %{id: id, me: me, brenna: brenna} do
       assert Enum.any?(Game.slash_commands(id, me), &(&1.verb == "/leads"))
-      assert {:ok, "You have no leads yet."} = Chronicle.run(id, {:command, me, "/leads"})
+      assert {:ok, "You have no leads yet."} = ChronicleTyped.run(id, me, "/leads")
 
       Chronicle.run(id, {:offer_lead, brenna, me, "osric_nest"})
       Chronicle.run(id, {:offer_lead, brenna, me, "caldern_shaft"})
 
-      assert {:ok, reply} = Chronicle.run(id, {:command, me, "/leads"})
+      assert {:ok, reply} = ChronicleTyped.run(id, me, "/leads")
       texts = Enum.map(Hooks.leads(rows(id), me), & &1.text)
       assert length(texts) == 2
       assert reply == "Your leads: " <> Enum.map_join(texts, " ", &"- #{&1}")

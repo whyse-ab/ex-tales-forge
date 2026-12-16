@@ -15,6 +15,7 @@ defmodule TalesForge.Game.Chronicle.Commands.Say do
   `said` fact (#989, decision 0053, `Commands.PriceQuestion`). Nothing moves.
   """
 
+  alias TalesForge.Game.Chronicle.Command
   alias TalesForge.Game.Chronicle.Commands.Grammar
   alias TalesForge.Game.Chronicle.Commands.PriceQuestion
   alias TalesForge.Game.Chronicle.Facts
@@ -33,55 +34,35 @@ defmodule TalesForge.Game.Chronicle.Commands.Say do
   def parse(words), do: Grammar.parse(grammar(), words)
 
   @impl true
-  def run(rows, actor, %{words: text}) do
-    here = Facts.perceived(rows, actor).people
-
-    case {addressed(rows, text), here} do
-      {{words, person}, _here} ->
-        if person in here, do: said(rows, actor, {words, person}), else: absent(rows, person)
-
-      {nil, [one]} ->
-        said(rows, actor, {text, one})
-
-      {nil, []} ->
-        {:refused, "nobody here hears you"}
-
-      {nil, many} ->
-        {:refused, "say who you speak to: #{Enum.map_join(many, " or ", &Facts.name(rows, &1))}"}
+  def run(rows, actor, %Command{} = command) do
+    case listener(rows, command) do
+      {:ok, person} -> said(rows, actor, {command.words, person})
+      {:refused, _reason} = refused -> refused
     end
   end
 
   @doc """
-  The `/say` command for the line `command` that the free-text read built
-  (`TalesForge.Game.Chronicle.Talk.Read`), with the speaker's own `text` as
-  the words: `/say to brenna` becomes `/say Good evening, mam to brenna`, and
-  `/say` becomes `/say Good evening, mam`. Any other command stays as it is.
+  The listener of the `/say` `command` on `rows`: `{:ok, person}`, or a
+  refusal. The listener is `who` when that person is here. With no `who`,
+  it is the one other person here.
   """
-  @spec with_words(String.t(), String.t()) :: String.t()
-  def with_words("/say", text), do: "/say #{String.trim(text)}"
-  def with_words("/say to " <> person, text), do: "/say #{String.trim(text)} to #{person}"
-  def with_words(command, _text), do: command
+  @spec listener([Facts.row()], Command.t()) :: {:ok, String.t()} | {:refused, String.t()}
+  def listener(rows, %Command{actor: actor, who: who} = command) do
+    here = Facts.perceived(rows, actor).people
 
-  # The words and the person of "<words> to <person>", split at the last
-  # "to", when the text after it names a person of the chronicle.
-  defp addressed(rows, text) do
-    with [_, words, word] <- Regex.run(~r/^(.+)\s+to\s+(\S.*)$/isu, String.trim(text)),
-         person when is_binary(person) <- person(rows, String.downcase(String.trim(word))) do
-      {String.trim(words), person}
-    else
-      _words_only -> nil
+    cond do
+      who == nil -> alone(rows, here)
+      who in here -> {:ok, who}
+      who in Facts.people(rows) -> {:refused, "you see no #{Facts.word(rows, who)} here"}
+      true -> {:refused, "you see no #{Command.typed(command, :who)} here"}
     end
   end
 
-  # The person that `word` names: its id, its name or its first name ("brenna").
-  defp person(rows, word) do
-    Enum.find(Facts.people(rows), fn id ->
-      name = Facts.word(rows, id)
-      word in [id, name, hd(String.split(name))]
-    end)
-  end
+  defp alone(_rows, [one]), do: {:ok, one}
+  defp alone(_rows, []), do: {:refused, "nobody here hears you"}
 
-  defp absent(rows, person), do: {:refused, "you see no #{Facts.word(rows, person)} here"}
+  defp alone(rows, many),
+    do: {:refused, "say who you speak to: #{Enum.map_join(many, " or ", &Facts.name(rows, &1))}"}
 
   defp said(rows, actor, {words, listener}) do
     fact = %{"fact" => "said", "speaker" => actor, "listener" => listener, "words" => words}

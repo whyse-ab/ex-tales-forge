@@ -9,6 +9,7 @@ defmodule TalesForge.Game.Chronicle.GoodsTest do
   alias TalesForge.Characters.Schemas.GameCharacter
   alias TalesForge.Game.Instance
   alias TalesForge.Game.Chronicle
+  alias TalesForge.Game.Chronicle.Command
   alias TalesForge.Game.Chronicle.Allowed
   alias TalesForge.Game.Chronicle.Facts
   alias TalesForge.Game.Chronicle.Talk
@@ -53,7 +54,7 @@ defmodule TalesForge.Game.Chronicle.GoodsTest do
   end
 
   defp rows(id), do: Instance.chronicle(id, :chronicle)
-  defp cmd(id, actor, input), do: Instance.chronicle(id, {:command, actor, input})
+  defp cmd(id, actor, input), do: ChronicleTyped.run(id, actor, input)
   defp held(id, who), do: for(s <- Chronicle.inventory(rows(id), who), do: {s.id, s.quantity})
   defp purse(id, who), do: Chronicle.purse(rows(id), who)
   defp tick(id), do: Chronicle.tick(rows(id))
@@ -266,14 +267,26 @@ defmodule TalesForge.Game.Chronicle.GoodsTest do
 
     test "commands/2 names the new verbs, and /accept only while an offer is open", %{id: id} do
       commands = Allowed.commands(rows(id), "gavin")
-      assert TalesForge.ChronicleMenu.line?(commands, "/sell axe to brenna")
-      assert TalesForge.ChronicleMenu.line?(commands, "/drop arrows")
-      assert TalesForge.ChronicleMenu.line?(commands, "/give axe to brenna")
-      refute TalesForge.ChronicleMenu.line?(commands, "/accept")
+      assert TalesForge.ChronicleMenu.line?(rows(id), "gavin", commands, "/sell axe to brenna")
+      assert TalesForge.ChronicleMenu.line?(rows(id), "gavin", commands, "/drop arrows")
+      assert TalesForge.ChronicleMenu.line?(rows(id), "gavin", commands, "/give axe to brenna")
+      refute TalesForge.ChronicleMenu.line?(rows(id), "gavin", commands, "/accept")
 
       cmd(id, "brenna", "/offer stew")
-      assert TalesForge.ChronicleMenu.line?(Allowed.commands(rows(id), "gavin"), "/accept")
-      assert TalesForge.ChronicleMenu.line?(Allowed.commands(rows(id), "gavin"), "/decline")
+
+      assert TalesForge.ChronicleMenu.line?(
+               rows(id),
+               "gavin",
+               Allowed.commands(rows(id), "gavin"),
+               "/accept"
+             )
+
+      assert TalesForge.ChronicleMenu.line?(
+               rows(id),
+               "gavin",
+               Allowed.commands(rows(id), "gavin"),
+               "/decline"
+             )
     end
   end
 
@@ -354,7 +367,7 @@ defmodule TalesForge.Game.Chronicle.GoodsTest do
     test "\"Yes.\" with an open offer accepts, and the goods and coin move", %{id: id} do
       cmd(id, "brenna", "/offer stew")
       said = Talk.player(id, "gavin", "Yes.")
-      assert said.command == "/accept"
+      assert %Command{verb: :accept} = said.command
       assert stock(id, "brenna") == [{"stew", 2}]
       assert purse(id, "gavin") == 518
     end

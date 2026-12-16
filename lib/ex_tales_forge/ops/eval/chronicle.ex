@@ -65,11 +65,12 @@ defmodule TalesForge.Ops.Eval.Chronicle do
     end
   end
 
-  defp pick(item, {menu, request}, jev_opts) do
+  defp pick(item, {_menu, request}, jev_opts) do
     case JevCall.post(Map.take(request, [:state, :questions]), jev_opts) do
       {:ok, reply, meta} ->
         {:ok, answers} = Jev.picked({:ok, reply}, request.labels)
-        {_ok, command} = with :none <- Game.chronicle_assemble(menu, answers), do: {:ok, "none"}
+        rows = Scene.rows(item["context"] || %{})
+        command = Game.chronicle_assemble({rows, Scene.actor()}, item["text"], answers)
         cost = get_in(reply, [:usage, :cost]) || 0.0
         reading(:jev, command, Map.merge(meta, %{called: true, cost: cost}))
 
