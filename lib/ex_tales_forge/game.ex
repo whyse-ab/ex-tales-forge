@@ -206,11 +206,11 @@ defmodule TalesForge.Game do
   @spec chronicle_scene(map(), [map()], [map()]) :: [Chronicle.row()]
   defdelegate chronicle_scene(world, characters, facts), to: Chronicle.Offline, as: :rows
 
-  @doc "Jev's catalogue for `actor` on `rows` (`TalesForge.Game.Chronicle.Allowed.commands/3`)."
-  @spec chronicle_commands([Chronicle.row()], String.t()) :: [String.t()]
+  @doc "Jev's menu for `actor` on `rows` (`TalesForge.Game.Chronicle.Allowed.commands/3`)."
+  @spec chronicle_commands([Chronicle.row()], String.t()) :: Allowed.menu()
   defdelegate chronicle_commands(rows, actor), to: Allowed, as: :commands
 
-  @doc "The catalogue line of a slash input (`TalesForge.Game.Chronicle.Offline.line/3`)."
+  @doc "The command line of a slash input (`TalesForge.Game.Chronicle.Offline.line/3`)."
   @spec chronicle_line([Chronicle.row()], String.t(), String.t()) :: String.t()
   defdelegate chronicle_line(rows, actor, input), to: Chronicle.Offline, as: :line
 
@@ -218,11 +218,18 @@ defmodule TalesForge.Game do
   The Jev request of the live free-text pick, with no session
   (`TalesForge.Game.Chronicle.Offline.pick_request/2`).
   """
-  @spec chronicle_pick_request(String.t(), [String.t()]) :: {:ok, map()} | :none
-  defdelegate chronicle_pick_request(text, commands), to: Chronicle.Offline, as: :pick_request
+  @spec chronicle_pick_request(String.t(), Allowed.menu()) :: {:ok, map()} | :none
+  defdelegate chronicle_pick_request(text, menu), to: Chronicle.Offline, as: :pick_request
 
   @doc """
-  The command that Elixir picks before Jev for the free text of `actor` on
+  The command line built from the slot answers of Jev
+  (`TalesForge.Game.Chronicle.Offline.assemble/2`).
+  """
+  @spec chronicle_assemble(Allowed.menu(), map()) :: {:ok, String.t()} | :none
+  defdelegate chronicle_assemble(menu, answers), to: Chronicle.Offline, as: :assemble
+
+  @doc """
+  The command that Elixir reads before Jev for the free text of `actor` on
   `rows`, or nil (`TalesForge.Game.Chronicle.Offline.answer/3`).
   """
   @spec chronicle_answer([Chronicle.row()], String.t(), String.t()) :: String.t() | nil

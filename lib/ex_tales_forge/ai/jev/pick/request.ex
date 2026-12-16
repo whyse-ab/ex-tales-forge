@@ -1,45 +1,42 @@
 defmodule TalesForge.AI.Jev.Pick.Request do
   @moduledoc """
-  The Jev request of one pick (`TalesForge.AI.Jev.Pick`) and the option of
-  its reply. The eval (#974) posts the same request with its own key and
+  The Jev request of one pick (`TalesForge.AI.Jev.Pick`) and the answers of
+  its reply. One request holds one or more questions
+  (`TalesForge.AI.Jev.Pick.Question`), and Jev answers all of them in one
+  call (#977). The eval (#974) posts the same request with its own key and
   cache.
   """
 
   require Logger
 
-  @max_options 254
-  @none "A gesture (such as a nod, a wave or a sigh) or an action that has no command."
+  alias TalesForge.AI.Jev.Pick.Question
 
-  @typedoc "The text, the `pick` question and the option of each label."
-  @type t :: %{state: String.t(), questions: keyword(), labels: %{atom() => String.t()}}
+  @typedoc "The text, the Jev questions, and the value of each label of each question."
+  @type t :: %{
+          state: String.t(),
+          questions: keyword(),
+          labels: %{atom() => %{atom() => String.t()}}
+        }
 
   @doc """
-  The request for `text` and `options`: one `pick` question (`opts[:question]`)
-  with a label for each option and `none`. With no options or more than
-  #{@max_options} options it is `:none`, and no call is made.
+  The request for `text` and `questions`. With no questions, or a question
+  with too many options, it is `:none`, and no call is made.
   """
-  @spec new(String.t(), [String.t()], keyword()) :: {:ok, t()} | :none
-  def new(_text, [], _opts), do: :none
-
-  # A Jev choice takes at most 255 options, `none` included (#964).
-  def new(_text, options, opts) when length(options) > @max_options do
-    Logger.error("jev pick skipped purpose=#{opts[:purpose]} options=#{length(options)}")
-    :none
+  @spec new(String.t(), keyword(Question.t()), keyword()) :: {:ok, t()} | :none
+  def new(text, questions, opts) do
+    with {:ok, jev, labels} <- Question.labelled(questions, opts[:purpose]),
+         do: {:ok, %{state: text, questions: jev, labels: labels}}
   end
 
-  def new(text, options, opts) do
-    labels = options |> Enum.with_index(1) |> Map.new(fn {option, i} -> {:"o#{i}", option} end)
-    question = {opts[:question], Map.put(labels, :none, @none)}
-    {:ok, %{state: text, questions: [pick: question], labels: labels}}
-  end
-
-  @doc "The option of the Jev reply `result` to a request with `labels`, or `:none`."
-  @spec picked({:ok, map()} | {:error, term()}, %{atom() => String.t()}) ::
-          {:ok, String.t()} | :none
-  def picked({:ok, %{pick: label}}, labels) when is_map_key(labels, label),
-    do: {:ok, Map.fetch!(labels, label)}
-
-  def picked({:ok, _reply}, _labels), do: :none
+  @doc """
+  The answers of the Jev reply `result` to a request with `labels`: the
+  value of the option picked for each question, or nil for `none`. A failed
+  call is `:none`.
+  """
+  @spec picked({:ok, map()} | {:error, term()}, %{atom() => %{atom() => String.t()}}) ::
+          {:ok, %{atom() => String.t() | nil}} | :none
+  def picked({:ok, reply}, labels),
+    do: {:ok, Question.answers(labels, reply)}
 
   def picked({:error, reason}, _labels) do
     Logger.warning("jev pick failed reason=#{inspect(reason)}")

@@ -3,18 +3,17 @@ defmodule TalesForge.Game.Chronicle.Talk do
   Words on top of the chronicle (`TalesForge.Game.Chronicle`), decision 0025
   (facts first, prose after). The live game plays goods through it (#920).
 
-  Players and NPCs use the same path: words, then Jev, then a typed command,
-  then the engine. Input that starts with `/` is a slash command and goes
-  straight to the engine, and so does input that starts with `'` (the
-  shortcut for `/say`). While an offer to the actor is open, a short yes or
-  no is `/accept` or `/decline`, in Elixir before Jev (#977). When Jev picks
-  the `/say` line, the code adds the speaker's own words, unchanged (#964).
-  The catalogue leaves the person out of the lines of `/ask`, `/buy`,
-  `/give`, `/sell` and `/say`, and the code fills the person
-  (`TalesForge.Game.Chronicle.Talk.Read`). The commands and their
-  grammar are the modules of
-  `TalesForge.Game.Chronicle.Commands`, and Jev's catalogue is generated from them
-  (`Allowed.commands/3`). A known verb with a missing or unclear argument
+  Players and NPCs use the same path: words, then the free-text read
+  (`TalesForge.Game.Chronicle.Talk.Read`), then a typed command, then the
+  engine. Input that starts with `/` is a slash command and goes straight to
+  the engine, and so does input that starts with `'` (the shortcut for
+  `/say`). A short yes or no to an open offer is `/accept` or `/decline` in
+  Elixir. Other text gets one Jev call with slot questions (#977): the
+  verb, the person, the item and the other slot types that the offered
+  verbs use. Elixir builds the command from the grammar of the verb, and a
+  `/say` gets the speaker's own words, unchanged (#964). The commands and
+  their grammar are the modules of `TalesForge.Game.Chronicle.Commands`,
+  and Jev's menu is generated from them (`Allowed.commands/3`). A known verb with a missing or unclear argument
   gives `outcome: {:clarify, reason}` in `said`: the engine books nothing and
   uses no tick, and the LLM voices the question in character from the
   player's words, the help of the verb and the missing argument (`prose`). The LLM writes prose only: the narration from the
@@ -35,7 +34,6 @@ defmodule TalesForge.Game.Chronicle.Talk do
   """
 
   alias TalesForge.Game.Chronicle
-  alias TalesForge.Game.Chronicle.Allowed
   alias TalesForge.Game.Chronicle.Facts
   alias TalesForge.Game.Chronicle.Talk.Question
   alias TalesForge.Game.Chronicle.Talk.Read
@@ -55,9 +53,9 @@ defmodule TalesForge.Game.Chronicle.Talk do
 
   @doc """
   Plays one line of player text for `actor`. Slash input goes straight to the
-  engine. Other text goes to Jev, which picks a command or none (a gesture
-  or an action with no command). The LLM narrates the resolved facts.
-  `narration` is the narrator input.
+  engine. Other text goes to the free-text read, which gives a command or
+  none (speech).
+  The LLM narrates the resolved facts. `narration` is the narrator input.
   """
   @spec player(Ecto.UUID.t(), String.t(), String.t()) :: said()
   def player(session_id, actor, <<lead, _::binary>> = input) when lead in [?/, ?'],
@@ -65,15 +63,13 @@ defmodule TalesForge.Game.Chronicle.Talk do
 
   def player(session_id, actor, text), do: session_id |> read(actor, text) |> narrate()
 
-  # The one path for player words: a short yes or no to an open offer is
-  # `/accept` or `/decline` (#977). Else Jev picks a catalogue line, the
-  # code fills the words and the person, and the engine checks it.
+  # The one path for player and NPC words (`Read.pick/3`): Elixir or Jev
+  # reads a command, the engine checks it. Two-step rule (#922): `/accept`
+  # and `/decline` are offered only while an offer to `actor` is open.
   defp read(session_id, actor, text) do
     rows = Chronicle.load(session_id)
-    commands = Allowed.commands(rows, actor)
-    picked = Read.pick({rows, actor}, text, &adapter().read(&1, commands, session_id: session_id))
 
-    case picked do
+    case Read.pick({rows, actor}, text, &adapter().read(text, &1, session_id: session_id)) do
       nil -> %{session_id: session_id, actor: actor, command: nil, outcome: :speech, facts: []}
       command -> resolve(session_id, actor, command)
     end

@@ -11,8 +11,8 @@ defmodule TalesForge.Ops.Eval.Scene do
     * An `open_offer` (`giver`, `price`, `items`) is an open `offer` fact
       from the giver to the player.
 
-  Jev's catalogue for the row is `commands/1`: the catalogue of the live
-  game (`TalesForge.Game.chronicle_commands/2`), not a second builder.
+  Jev's menu for the row is `commands/1`: the menu of the live game
+  (`TalesForge.Game.chronicle_commands/2`), not a second builder.
   """
 
   alias TalesForge.Game
@@ -40,8 +40,8 @@ defmodule TalesForge.Ops.Eval.Scene do
     )
   end
 
-  @doc "Jev's catalogue for the player in the scene of `context`."
-  @spec commands(map()) :: [String.t()]
+  @doc "Jev's menu for the player in the scene of `context`."
+  @spec commands(map()) :: TalesForge.Game.Chronicle.Allowed.menu()
   def commands(context), do: context |> rows() |> Game.chronicle_commands(@actor)
 
   defp player(context, place) do

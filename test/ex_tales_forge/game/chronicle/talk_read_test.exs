@@ -1,108 +1,165 @@
 defmodule TalesForge.Game.Chronicle.TalkReadTest do
-  # Issue #977: the Elixir part of the free-text read. No test makes a Jev call.
+  # Issue #977: the free-text read with slot questions. No test makes a Jev call.
   use ExUnit.Case, async: true
 
+  alias TalesForge.AI.Jev
   alias TalesForge.Game.Chronicle.Allowed
   alias TalesForge.Game.Chronicle.Talk.Read
-  alias TalesForge.Ops.Eval
-  alias TalesForge.Ops.Eval.Scene
 
-  @path "test/fixtures/intent_eval/mud_speak/items.jsonl"
+  @inn [
+    %{"fact" => "thing", "id" => "gavin", "name" => "Gavin", "kind" => "person"},
+    %{"fact" => "thing", "id" => "brenna", "name" => "Brenna", "kind" => "person"},
+    %{"fact" => "thing", "id" => "axe", "name" => "axe", "kind" => "item"},
+    %{"fact" => "at", "thing" => "gavin", "place" => "inn"},
+    %{"fact" => "at", "thing" => "brenna", "place" => "inn"},
+    %{
+      "fact" => "hook",
+      "id" => "osric_nest",
+      "text" => "Osric has a nest.",
+      "names" => ["osric"]
+    },
+    %{"fact" => "place", "id" => "inn", "name" => "Inn", "exits" => ["square"]},
+    %{"fact" => "place", "id" => "square", "name" => "Square", "exits" => ["inn"]}
+  ]
 
-  defp context(id) do
-    @path |> Eval.load_items() |> Enum.find(&(&1["id"] == id)) |> Map.fetch!("context")
-  end
+  @offer %{
+    "fact" => "offer",
+    "seller" => "brenna",
+    "to" => "gavin",
+    "item" => "axe",
+    "quantity" => 1,
+    "copper" => 1
+  }
 
-  # The Valley Inn scene of `id` with `extra` more NPCs of the pack here.
-  defp busy(id, extra) do
-    context = context(id)
-    present = Enum.map(context["present_npcs"], & &1["id"])
-    more = ~w(prospector drover herb_wife) |> Enum.reject(&(&1 in present)) |> Enum.take(extra)
-    npcs = context["present_npcs"] ++ Enum.map(more, &%{"id" => &1, "name" => &1})
-    Scene.rows(Map.put(context, "present_npcs", npcs))
-  end
+  defp rows(facts),
+    do: Enum.map(facts, &%{kind: "chronicle.fact", tick: 0, actor: nil, payload: &1})
+
+  defp cobb,
+    do: [
+      %{"fact" => "thing", "id" => "cobb", "name" => "Cobb", "kind" => "person"},
+      %{"fact" => "at", "thing" => "cobb", "place" => "inn"}
+    ]
+
+  # The words that the stub "Jev" answers for every slot question.
+  defp jev(answers), do: fn menu -> Read.line(menu, answers) end
 
   describe "the yes/no rule" do
     test "while an offer is open, a short yes is /accept and a short no is /decline" do
-      rows = Scene.rows(context("ms-br05"))
+      rows = rows(@inn ++ [@offer])
 
       for text <- ["ok", "yes", "Yes.", "yeah", "yep", "aye", "sure"] do
-        assert Read.answer(rows, "player", text) == "/accept", text
+        assert Read.answer(rows, "gavin", text) == "/accept", text
       end
 
       for text <- ["no", "nah", "nope", "no thanks", "No, thanks!"] do
-        assert Read.answer(rows, "player", text) == "/decline", text
+        assert Read.answer(rows, "gavin", text) == "/decline", text
       end
 
-      assert Read.answer(rows, "player", "hmm") == nil
-      assert Read.answer(rows, "player", "yes, but how much?") == nil
+      assert Read.answer(rows, "gavin", "hmm") == nil
+      assert Read.answer(rows, "gavin", "yes, but how much?") == nil
     end
 
-    test "with no open offer, a short yes or no goes to Jev as speech" do
-      rows = Scene.rows(context("ms-br03"))
+    test "with no open offer, a short yes or no is speech for Jev" do
+      rows = rows(@inn)
 
       for text <- ["ok", "yes", "sure", "no", "nah", "no thanks"] do
-        assert Read.answer(rows, "player", text) == nil, text
+        assert Read.answer(rows, "gavin", text) == nil, text
       end
     end
   end
 
-  test "a busy scene with 6 people has at most 254 catalogue lines" do
-    rows = busy("ms-ds04", 3)
-    assert length(TalesForge.Game.Chronicle.Facts.perceived(rows, "player").people) == 6
-    assert length(Allowed.commands(rows, "player")) <= 254
-  end
+  test "a scene with 10 people and 20 items builds one Jev request, each question at most 254 options" do
+    people =
+      for i <- 1..10,
+          fact <- [
+            %{"fact" => "thing", "id" => "p#{i}", "name" => "Person #{i}", "kind" => "person"},
+            %{"fact" => "at", "thing" => "p#{i}", "place" => "inn"}
+          ],
+          do: fact
 
-  describe "the listener" do
-    test "is the person the line names" do
-      rows = Scene.rows(context("ms-ds04"))
+    items =
+      for i <- 1..20,
+          do: %{"fact" => "thing", "id" => "i#{i}", "name" => "item #{i}", "kind" => "item"}
 
-      for {text, person} <- [
-            {"Rusk: what do you want?", "rusk"},
-            {"Cobb, put the club down.", "cobb"},
-            {"`Rusk leave her alone", "rusk"},
-            {"hello Rusk", "rusk"},
-            {"bye Cobb", "cobb"},
-            {~s("Evening, Brenna"), "innkeep"},
-            {"Brenna, is Rusk a regular here?", "innkeep"}
-          ] do
-        assert Read.listener(rows, "player", text) == person, text
+    menu = Allowed.commands(rows(@inn ++ people ++ items), "gavin")
 
-        assert String.ends_with?(
-                 Read.command({rows, "player"}, "/say", text),
-                 " to " <> TalesForge.Game.Chronicle.Facts.word(rows, person)
-               ),
-               text
-      end
-    end
+    assert length(menu.slots.person) == 11
+    assert length(menu.slots.item) == 22
+    assert {:ok, request} = Jev.pick_request("Hello", Read.questions(menu), purpose: "test")
+    assert Keyword.keys(request.questions) == [:verb, :person, :item, :hook, :place]
 
-    test "is the one other person here when the line names nobody" do
-      rows = Scene.rows(context("ms-ps01"))
-      assert Read.listener(rows, "player", "Good evening, mam") == "innkeep"
-
-      assert Read.command({rows, "player"}, "/say", ~s("Hello there")) ==
-               "/say Hello there to brenna holt"
+    for {_key, {_question, labels}} <- request.questions do
+      assert map_size(labels) <= 255
     end
   end
 
-  test "the code fills the person of a trade or ask line" do
-    rows = Scene.rows(context("ms-ds04"))
+  describe "the command that Elixir builds" do
+    test "a verb with an item and a person, in the grammar's order and with its prepositions" do
+      menu = Allowed.commands(rows(@inn ++ cobb()), "gavin")
 
-    assert Read.command({rows, "player"}, "/give rations", "give 2 rations to brenna") ==
-             "/give rations to brenna holt"
+      assert Read.line(menu, %{verb: "/give", person: "cobb", item: "axe"}) ==
+               {:ok, "/give axe to cobb"}
 
-    assert Read.command(
-             {rows, "player"},
-             "/ask about busy_nights",
-             "ask brenna about busy nights"
-           ) ==
-             "/ask brenna holt about busy_nights"
+      assert Read.line(menu, %{verb: "/give", person: "cobb", item: "1 copper"}) ==
+               {:ok, "/give 1 copper to cobb"}
 
-    assert Read.command({rows, "player"}, "/buy Bowl of Stew", "buy stew from brenna") ==
-             "/buy Bowl of Stew from brenna holt"
+      assert Read.line(menu, %{verb: "/ask", person: "brenna", hook: "osric_nest"}) ==
+               {:ok, "/ask brenna about osric_nest"}
+    end
 
-    alone = Scene.rows(context("ms-bc02"))
-    assert Read.command({alone, "player"}, "/buy Ale", "buy ale") == "/buy Ale from brenna holt"
-    assert Read.command({alone, "player"}, "/look", "look") == "/look"
+    test "a slot answer that the verb does not use is ignored" do
+      menu = Allowed.commands(rows(@inn), "gavin")
+
+      answers = %{
+        verb: "/look",
+        person: "brenna",
+        item: "axe",
+        hook: "osric_nest",
+        place: "square"
+      }
+
+      assert Read.line(menu, answers) == {:ok, "/look"}
+      assert Read.line(menu, %{answers | verb: "/go"}) == {:ok, "/go square"}
+    end
+
+    test "none, or a verb that is not offered, builds no command" do
+      menu = Allowed.commands(rows(@inn), "gavin")
+      assert Read.line(menu, %{verb: nil, person: "brenna"}) == :none
+      assert Read.line(menu, %{verb: "/accept"}) == :none
+      assert Read.pick({rows(@inn), "gavin"}, "sits by the fire", jev(%{verb: nil})) == nil
+    end
+
+    test "a missing argument stays out, so the engine asks" do
+      menu = Allowed.commands(rows(@inn ++ cobb()), "gavin")
+
+      assert Read.line(menu, %{verb: "/give", person: "cobb", item: nil}) ==
+               {:ok, "/give to cobb"}
+    end
+
+    test "/say gets the speaker's own words, and the one other person here when Jev names nobody" do
+      assert Read.pick(
+               {rows(@inn), "gavin"},
+               " Good evening, mam ",
+               jev(%{verb: "/say", person: nil})
+             ) ==
+               "/say Good evening, mam to brenna"
+    end
+
+    test "/say goes to the person Jev names, and names nobody when more people are here" do
+      rows = rows(@inn ++ cobb())
+
+      assert Read.pick({rows, "gavin"}, "Evening", jev(%{verb: "/say", person: "cobb"})) ==
+               "/say Evening to cobb"
+
+      assert Read.pick({rows, "gavin"}, "Evening", jev(%{verb: "/say", person: nil})) ==
+               "/say Evening"
+    end
+
+    test "with an open offer, a person Jev does not name is the seller" do
+      rows = rows(@inn ++ cobb() ++ [@offer])
+
+      assert Read.pick({rows, "gavin"}, "I'll buy the axe", jev(%{verb: "/buy", item: "axe"})) ==
+               "/buy axe from brenna"
+    end
   end
 end

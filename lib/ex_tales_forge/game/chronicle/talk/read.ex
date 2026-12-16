@@ -1,34 +1,75 @@
 defmodule TalesForge.Game.Chronicle.Talk.Read do
   @moduledoc """
-  The Elixir part of the free-text read (#977). Known structured input is an
-  Elixir function (the call-type rule), so Jev only picks the catalogue line.
+  The free-text read of players and NPCs (#977, decision 0050). Pure.
 
     * `answer/3`: while an offer to the actor is open, a short yes ("ok",
       "yes", "yeah", "yep", "aye", "sure") is `/accept`, and a short no
-      ("no", "nah", "nope", "no thanks") is `/decline`. With no open offer,
-      these words go to Jev as speech.
-    * `options/1`: the option text that Jev sees for each catalogue line. A
-      `/say` line becomes "say these words to someone here", so it looks like
-      speech. `line/2` maps the picked option back to its catalogue line.
-    * `command/3`: the slash command for the catalogue line that Jev picked.
-      The code fills the player's own words for `/say`, and the person for a line that leaves the
-      person out (`/ask`, `/buy`, `/give`, `/sell`, `/say`).
-
-  The person is the person here that the text names. With no person named,
-  it is the seller of the open offer (`/buy`), or the one other person here.
-  With no person found, the line goes to the engine as it is, and the engine
-  asks or refuses. Pure.
+      ("no", "nah", "nope", "no thanks") is `/decline`, with no Jev call.
+      Known structured input is an Elixir function (the call-type rule).
+      With no open offer, these words are speech.
+    * `questions/1`: the slot questions of one Jev call. "What verb?" has one
+      option for each offered verb, with example phrasings. "Directed at
+      whom?", "What item?", and the hook and place questions are asked only
+      when an offered verb uses that slot type. The options add up instead
+      of multiplying.
+    * `line/2`: Elixir builds the command from the grammar of the verb and
+      the slot answers, in the grammar's order and with its prepositions. A
+      slot answer that the verb does not use is ignored. A missing argument
+      stays out, so the engine asks or refuses. A person argument with no
+      answer takes the fallback person of the menu (the seller of the open
+      offer, or the one other person here). The words of `/say` stay out;
+      `Commands.Say.with_words/2` fills them.
   """
 
+  alias TalesForge.Game.Chronicle.Allowed
   alias TalesForge.Game.Chronicle.Commands
+  alias TalesForge.Game.Chronicle.Commands.Grammar
   alias TalesForge.Game.Chronicle.Facts
   alias TalesForge.Game.Chronicle.Offers
 
   @yes ~w(ok yes yeah yep aye sure)
   @no ["no", "nah", "nope", "no thanks"]
 
-  @typedoc "The options that Jev sees, and the catalogue line of each option."
-  @type options :: %{String.t() => String.t()}
+  @verb "The player typed this text in a text adventure. Which game command does the text ask for? " <>
+          "Talking to someone is /say: a greeting, a question, a remark, or a reply such as hmm or ok."
+  @no_verb "None: a gesture (such as :nods or waves) or an action that has no command " <>
+             "(such as sits by the fire)."
+
+  @examples %{
+    "/look" => ~s("look around", "what is on the ground?"),
+    "/leads" => ~s("what leads do I have?", "my leads"),
+    "/pick up" => ~s("pick up the axe", "take the pouch"),
+    "/drop" => ~s("drop the rope", "put my axe down"),
+    "/offer" => ~s("a bowl of stew is 5 copper", "I can sell you ale"),
+    "/give" => ~s("give 2 rations to Brenna", "hand her a coin"),
+    "/buy" => ~s("buy ale", "I'll take a stew", "I buy a stew from Brenna"),
+    "/sell" => ~s("sell my axe to Brenna", "want these arrows?"),
+    "/accept" => ~s("deal", "agreed, here is the coin"),
+    "/decline" => ~s("no deal", "too much for me"),
+    "/ask" => ~s("ask Brenna about the nest", "what do you know about the mine?"),
+    "offer_lead" => ~s("old Osric needs help with the nest up the hill"),
+    "/say" =>
+      ~s(talking, such as "Hello", "Brenna, any bread?", "'Good evening" or "The night was cold."),
+    "/go" => ~s("go to the market square", "walk to the inn")
+  }
+
+  @slots [
+    person:
+      {"Who is the text directed at, or who does it act on? For example " <>
+         ~s("Brenna, any bread?" is Brenna and "give 2 rations to Cobb" is Cobb.),
+       "Nobody: the text names no person."},
+    item:
+      {"Which item does the text name? For example " <>
+         ~s("buy ale" is ale and "give her a coin" is 1 copper.),
+       "Nothing: the text names no item."},
+    hook:
+      {"Which lead or topic does the text name? For example " <>
+         ~s("ask about the nest" is the nest lead.), "No lead: the text names no lead."},
+    place:
+      {"Which place does the text name? For example " <>
+         ~s("go to the market square" is the market square.),
+       "No place: the text names no place."}
+  ]
 
   @doc """
   `/accept` or `/decline` when `text` is a short yes or no and an offer to
@@ -53,192 +94,79 @@ defmodule TalesForge.Game.Chronicle.Talk.Read do
   end
 
   @doc """
-  The option text of each catalogue line in `commands`, in the same order,
-  mapped to its line: `{option texts, option => line}`. The `/say` line
-  becomes "say these words to someone here".
+  The slash command that the free text `text` of `actor` asks for on `rows`
+  (`{rows, actor}`),
+  or nil for none. A short yes or no to an open offer is `answer/3`. Else
+  `reader` (the Jev call of the adapter) reads the text against the menu
+  (`Allowed.commands/3`), and `Commands.Say.with_words/2` fills the words of
+  a `/say`.
   """
-  @spec options([String.t()]) :: {[String.t()], options()}
-  def options(commands) do
-    pairs = Enum.map(commands, &{option(&1), &1})
-    {Enum.map(pairs, &elem(&1, 0)), Map.new(pairs)}
-  end
-
-  defp option("/say"), do: "say these words to someone here"
-  defp option(line), do: line
-
-  @doc "The catalogue line of the option `option` that Jev picked."
-  @spec line(options(), String.t()) :: String.t()
-  def line(options, option), do: Map.get(options, option, option)
-
-  @doc """
-  The slash command that the free text `text` of the actor asks for, or nil
-  for none. A short yes or no to an open offer is `answer/3`. Else `jev`
-  reads the text and picks a catalogue line, and the code fills the words
-  and the person (`command/3`).
-  """
-  @spec pick(
-          {[Facts.row()], String.t()},
-          String.t(),
-          (String.t() -> {:ok, String.t()} | :none)
-        ) :: String.t() | nil
-  def pick({rows, actor} = who, text, jev) do
+  @spec pick({[Facts.row()], String.t()}, String.t(), (Allowed.menu() ->
+                                                         {:ok, String.t()} | :none)) ::
+          String.t() | nil
+  def pick({rows, actor}, text, reader) do
     answer(rows, actor, text) ||
-      case jev.(text) do
-        {:ok, line} -> command(who, line, text)
+      case reader.(Allowed.commands(rows, actor)) do
+        {:ok, line} -> Commands.Say.with_words(line, text)
         :none -> nil
       end
   end
 
-  @doc "The slash command for the catalogue `line` that Jev picked for `text` of `actor`."
-  @spec command({[Facts.row()], String.t()}, String.t(), String.t()) :: String.t()
-  def command({rows, actor}, "/say", text) do
-    words = "/say " <> said(text)
+  @doc """
+  The questions of one Jev call for `menu` (`TalesForge.AI.Jev.pick/3`): the
+  verb question, then one question for each slot type that has options.
+  """
+  @spec questions(Allowed.menu()) :: keyword(map())
+  def questions(menu) do
+    verb = %{
+      question: @verb,
+      options: Enum.map(menu.verbs, &{&1.verb, label(&1)}),
+      none: @no_verb
+    }
 
-    case listener(rows, actor, text) do
-      nil -> words
-      person -> words <> " to " <> Facts.word(rows, person)
+    slots =
+      for {slot, {question, none}} <- @slots,
+          options = Map.get(menu.slots, slot, []),
+          options != [],
+          do: {slot, %{question: question, options: Enum.map(options, &{&1, &1}), none: none}}
+
+    [{:verb, verb} | slots]
+  end
+
+  defp label(grammar) do
+    case @examples[grammar.verb] do
+      nil -> "#{grammar.verb}: #{grammar.help}"
+      examples -> "#{grammar.verb}: #{grammar.help} For example #{examples}."
     end
   end
 
-  def command({rows, _actor} = who, line, text) do
-    case person_arg(line) do
+  @doc """
+  The command line that Elixir builds from the slot `answers` of Jev
+  (`%{verb: "/give", person: "brenna", item: "axe"}` gives
+  `"/give axe to brenna"`), or `:none` when the verb is none or not in
+  `menu`.
+  """
+  @spec line(Allowed.menu(), %{atom() => String.t() | nil}) :: {:ok, String.t()} | :none
+  def line(menu, answers) do
+    case Enum.find(menu.verbs, &(&1.verb == answers[:verb])) do
       nil ->
-        line
+        :none
 
-      {grammar, arg} ->
-        case person(who, line, text) do
-          nil -> line
-          person -> put_person(line, {grammar, arg}, Facts.word(rows, person))
-        end
+      grammar ->
+        {:ok,
+         Enum.reduce(grammar.args, grammar.verb, &(&2 <> phrase(&1, value(&1, menu, answers))))}
     end
   end
 
-  @doc """
-  The Jev request of the eval, with each option mapped back to its catalogue
-  line. `:none` stays `:none`.
-  """
-  @spec relabel({:ok, map()} | :none, [String.t()]) :: {:ok, map()} | :none
-  def relabel(:none, _commands), do: :none
-
-  def relabel({:ok, request}, commands) do
-    {_texts, options} = options(commands)
-    {:ok, %{request | labels: Map.new(request.labels, fn {k, o} -> {k, line(options, o)} end)}}
-  end
-
-  @doc """
-  The listener of the free-text line `text` of `actor`: the person here that
-  the line addresses, else the one other person here, else nil.
-  """
-  @spec listener([Facts.row()], String.t(), String.t()) :: String.t() | nil
-  def listener(rows, actor, text) do
-    addressed(rows, actor, text) || only_other(rows, actor)
-  end
-
-  # The player's words as `/say` takes them: a leading "`" (a MUD tell) and
-  # quotes around the line are not words.
-  defp said(text) do
-    text = text |> String.trim() |> String.trim_leading("`") |> String.trim()
-
-    case Regex.run(~r/^"(.*)"$/su, text) do
-      [_, inner] -> String.trim(inner)
-      nil -> text
-    end
-  end
-
-  # The person here that the line addresses: a name at the start
-  # ("Brenna, any bread?", "Rusk: ..."), at the end ("hello Rusk"), or after
-  # "to" at the end ("evening to rusk").
-  defp addressed(rows, actor, text) do
-    here = Facts.perceived(rows, actor).people
-    words = text |> said() |> String.downcase() |> String.split(~r/[^\p{L}\p{N}'-]+/u, trim: true)
-
-    Enum.find(here, &starts_with_name?(rows, &1, words)) ||
-      Enum.find(here, &ends_with_name?(rows, &1, drop_to(words)))
-  end
-
-  defp drop_to(words) do
-    case Enum.split(words, -2) do
-      {front, ["to", _name]} -> front ++ [List.last(words)]
-      _other -> words
-    end
-  end
-
-  defp starts_with_name?(_rows, _person, []), do: false
-
-  defp starts_with_name?(rows, person, [first | _rest]),
-    do: first in names(rows, person)
-
-  defp ends_with_name?(_rows, _person, []), do: false
-
-  defp ends_with_name?(rows, person, words) do
-    # A name at the end is an address only when words come before it.
-    length(words) > 1 and List.last(words) in names(rows, person)
-  end
-
-  # The id, the name and the first name of a person, in lower case.
-  defp names(rows, person) do
-    name = Facts.word(rows, person)
-    [person, name, hd(String.split(name))]
-  end
-
-  defp only_other(rows, actor) do
-    case Facts.perceived(rows, actor).people do
-      [one] -> one
-      _none_or_many -> nil
-    end
-  end
-
-  # The grammar and the person argument of the command of `line`, when the
-  # line leaves the person out.
-  defp person_arg(line) do
-    Enum.find_value(Commands.all(), fn command ->
-      grammar = command.grammar()
-
-      with true <- line == grammar.verb or String.starts_with?(line, grammar.verb <> " "),
-           %{} = arg <- Enum.find(grammar.args, &(&1.type == :person)) do
-        {grammar, arg}
-      end
-    end)
-  end
-
-  # The person of a trade or ask line: the person here that the text names,
-  # else the seller of the open offer for a buy, else the one other person.
-  defp person({rows, actor} = who, line, text) do
-    here = Facts.perceived(rows, actor).people
-    words = text |> String.downcase() |> String.split(~r/[^\p{L}\p{N}'-]+/u, trim: true)
-
-    case Enum.filter(here, fn person -> Enum.any?(names(rows, person), &(&1 in words)) end) do
-      [one] -> one
-      _none_or_many -> fallback(who, line, here)
-    end
-  end
-
-  # With no person named, or more than one: the seller of the open offer
-  # for a buy, else the one other person here.
-  defp fallback({rows, actor} = who, line, _here),
-    do: offer_seller(who, line) || only_other(rows, actor)
-
-  defp offer_seller({rows, actor}, "/buy" <> _item) do
-    here = Facts.perceived(rows, actor).people
-
-    case Offers.open(rows, actor) do
-      %{seller: seller} -> if seller in here, do: seller
+  defp value(arg, menu, answers) do
+    case Grammar.slot(arg.type) do
       nil -> nil
+      :person -> answers[:person] || menu.person
+      slot -> answers[slot]
     end
   end
 
-  defp offer_seller(_who, _line), do: nil
-
-  # Puts `person` where the grammar has its person argument.
-  defp put_person(line, {grammar, arg}, person) do
-    phrase = if arg.prep, do: " #{arg.prep} #{person}", else: " #{person}"
-
-    if hd(grammar.args).name == arg.name do
-      verb = grammar.verb
-      rest = String.replace_prefix(line, verb, "")
-      verb <> phrase <> rest
-    else
-      line <> phrase
-    end
-  end
+  defp phrase(_arg, nil), do: ""
+  defp phrase(%{prep: nil}, value), do: " " <> value
+  defp phrase(%{prep: prep}, value), do: " #{prep} #{value}"
 end

@@ -6,11 +6,12 @@ defmodule TalesForge.Ops.Eval.Chronicle do
 
   Input that starts with `/` or `'` goes to the parser. A short yes or no
   to an open offer is `/accept` or `/decline` in Elixir, as in the live game
-  (#977). Other text goes to
-  the Jev catalogue pick of the row's scene (`TalesForge.Ops.Eval.Scene`),
-  posted through `TalesForge.Ops.Eval.JevCall` (`--cache`, `--api-key`).
-  The reading is a catalogue line or `"none"`, and it is right when it is
-  `gold.command`. The LLM narration does not run.
+  (#977). Other text gets the one Jev call with the slot questions of the
+  row's scene (`TalesForge.Ops.Eval.Scene`), posted through
+  `TalesForge.Ops.Eval.JevCall` (`--cache`, `--api-key`), and Elixir builds
+  the command line from the answers. The reading is that line (with no
+  `/say` words) or `"none"`, and it is right when it is `gold.command`. The
+  LLM narration does not run.
   """
 
   require Logger
@@ -23,7 +24,7 @@ defmodule TalesForge.Ops.Eval.Chronicle do
   @pick_timeout_ms 15_000
 
   @typedoc """
-  The reading of one row: the catalogue line (or `"none"`), the path
+  The reading of one row: the command line (or `"none"`), the path
   (`:parser` or `:jev`), if Jev was asked and if the reply came from the cache.
   """
   @type reading :: %{
@@ -53,21 +54,22 @@ defmodule TalesForge.Ops.Eval.Chronicle do
   end
 
   defp jev(item, context, jev_opts) do
-    commands = Scene.commands(context)
+    menu = Scene.commands(context)
 
-    case Game.chronicle_pick_request(item["text"], commands) do
+    case Game.chronicle_pick_request(item["text"], menu) do
       {:ok, request} ->
-        pick(item, request, Keyword.put_new(jev_opts, :timeout_ms, @pick_timeout_ms))
+        pick(item, {menu, request}, Keyword.put_new(jev_opts, :timeout_ms, @pick_timeout_ms))
 
       :none ->
         reading(:jev, "none", %{})
     end
   end
 
-  defp pick(item, request, jev_opts) do
+  defp pick(item, {menu, request}, jev_opts) do
     case JevCall.post(Map.take(request, [:state, :questions]), jev_opts) do
       {:ok, reply, meta} ->
-        {_ok, command} = with :none <- Jev.picked({:ok, reply}, request.labels), do: {:ok, "none"}
+        {:ok, answers} = Jev.picked({:ok, reply}, request.labels)
+        {_ok, command} = with :none <- Game.chronicle_assemble(menu, answers), do: {:ok, "none"}
         cost = get_in(reply, [:usage, :cost]) || 0.0
         reading(:jev, command, Map.merge(meta, %{called: true, cost: cost}))
 

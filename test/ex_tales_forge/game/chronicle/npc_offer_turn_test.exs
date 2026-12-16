@@ -64,8 +64,8 @@ defmodule TalesForge.Game.Chronicle.NpcOfferTurnTest do
     Application.put_env(:ex_tales_forge, :chronicle_talk_reads, %{"Yes." => "/accept"})
     assert {:ok, %{status: :chronicle, said: said}} = Sessions.submit_message(id, "Yes.")
     assert said.command == "/accept"
-    # A short yes to an open offer is /accept in Elixir, before Jev (#977).
-    refute_received {:jev_read, "Yes.", _commands}
+    # A short yes to an open offer is read in Elixir, with no Jev call (#977).
+    refute_received {:jev_read, "Yes.", _menu}
 
     # Brenna serves the stew, so the player eats it on the spot: it leaves
     # her stock and goes to "gone", and the player pays for it.

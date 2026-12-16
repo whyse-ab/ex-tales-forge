@@ -12,7 +12,6 @@ defmodule TalesForge.Game.Chronicle.Talk.Npc do
   """
 
   alias TalesForge.Game.Chronicle
-  alias TalesForge.Game.Chronicle.Allowed
   alias TalesForge.Game.Chronicle.Facts
   alias TalesForge.Game.Chronicle.Talk.Read
 
@@ -57,18 +56,16 @@ defmodule TalesForge.Game.Chronicle.Talk.Npc do
   defp next(said, {_seen, _npc, spoken}, _prompt),
     do: said |> Map.put(:line, spoken) |> Map.take([:line, :command, :outcome, :facts])
 
-  # The NPC's line: Jev picks a command, and the engine decides it on
-  # `rows`, giving the rows after it.
+  # The NPC's line: the free-text read gives a command (`Read.pick/3`), and
+  # the engine decides it on `rows`, giving the rows after it.
   defp read_line({session_id, rows}, npc, text) do
-    case adapter().read(text, Allowed.commands(rows, npc), session_id: session_id) do
-      {:ok, line} ->
-        {{outcome, _new}, facts} =
-          Chronicle.decide(rows, {:resolve, npc, Read.command({rows, npc}, line, text)})
-
-        %{command: line, outcome: outcome, facts: facts, rows: rows ++ facts}
-
-      :none ->
+    case Read.pick({rows, npc}, text, &adapter().read(text, &1, session_id: session_id)) do
+      nil ->
         %{command: nil, outcome: :speech, facts: [], rows: rows}
+
+      command ->
+        {{outcome, _new}, facts} = Chronicle.decide(rows, {:resolve, npc, command})
+        %{command: command, outcome: outcome, facts: facts, rows: rows ++ facts}
     end
   end
 

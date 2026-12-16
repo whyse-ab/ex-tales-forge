@@ -30,17 +30,24 @@ defmodule TalesForge.Ops.Eval.MudSpeakTest do
     assert items |> Enum.map(& &1["category"]) |> Enum.uniq() |> Enum.sort() == Enum.sort(@shapes)
   end
 
-  test "each gold command is none or a line of the catalogue of its scene" do
+  test "each gold command is none or a line that the menu of its scene builds" do
     for item <- items() do
       gold = item["gold"]["command"]
-      assert gold == "none" or gold in Scene.commands(item["context"]), "#{item["id"]}: #{gold}"
+
+      assert gold == "none" or
+               TalesForge.ChronicleMenu.line?(Scene.commands(item["context"]), gold),
+             "#{item["id"]}: #{gold}"
     end
   end
 
-  test "an open offer puts /accept and /decline in the catalogue" do
+  test "an open offer puts /accept and /decline in the menu" do
     [offered | _] = Enum.filter(items(), & &1["context"]["open_offer"])
-    assert "/accept" in Scene.commands(offered["context"])
-    refute "/accept" in Scene.commands(Map.delete(offered["context"], "open_offer"))
+    assert TalesForge.ChronicleMenu.line?(Scene.commands(offered["context"]), "/accept")
+
+    refute TalesForge.ChronicleMenu.line?(
+             Scene.commands(Map.delete(offered["context"], "open_offer")),
+             "/accept"
+           )
   end
 
   test "a leading ' goes to the parser and makes no Jev call" do
@@ -48,7 +55,7 @@ defmodule TalesForge.Ops.Eval.MudSpeakTest do
 
     Req.Test.stub(Jev.HTTP, fn conn ->
       send(test, :jev_called)
-      Jev.Test.respond(conn, pick: :none)
+      Jev.Test.respond(conn, verb: :none)
     end)
 
     quoted = Enum.filter(items(), &String.starts_with?(&1["text"], "'"))
@@ -64,7 +71,7 @@ defmodule TalesForge.Ops.Eval.MudSpeakTest do
   end
 
   test "the report shows accuracy overall and per shape, and the misses" do
-    Req.Test.stub(Jev.HTTP, &Jev.Test.respond(&1, pick: :none))
+    Req.Test.stub(Jev.HTTP, &Jev.Test.respond(&1, verb: :none))
 
     {report, %{metrics: %{chronicle: m}}} = run([])
 
@@ -73,7 +80,7 @@ defmodule TalesForge.Ops.Eval.MudSpeakTest do
     assert report =~ "| emote | 7/7 (100.0%) | 100.0% |"
 
     assert report =~
-             "| ms-ps01 | plain_speech | Good evening, mam | `/say` | `none` |"
+             "| ms-ps01 | plain_speech | Good evening, mam | `/say to brenna holt` | `none` |"
 
     assert Enum.map(m.shapes, &elem(&1, 0)) == Enum.sort(@shapes)
     # A short yes or no to an open offer is read in Elixir, with no Jev call (#977).

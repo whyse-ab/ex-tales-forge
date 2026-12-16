@@ -1,6 +1,6 @@
 defmodule TalesForge.Game.Chronicle.CommandsTest do
   # Issue #937: each command declares its grammar. The parser, Jev's
-  # catalogue and the slash chips read the registry.
+  # menu (#977) and the slash chips read the registry.
   use TalesForge.DataCase, async: false
 
   alias TalesForge.Game.Chronicle
@@ -8,6 +8,7 @@ defmodule TalesForge.Game.Chronicle.CommandsTest do
   alias TalesForge.Game.Chronicle.Cast
   alias TalesForge.Game.Chronicle.Commands
   alias TalesForge.Game.Chronicle.Commands.Grammar
+  alias TalesForge.Game.Chronicle.Talk.Read
   alias TalesForge.Game.Sessions
 
   defmodule Wave do
@@ -48,36 +49,30 @@ defmodule TalesForge.Game.Chronicle.CommandsTest do
 
   defp rows, do: Enum.map(@world, &%{kind: "chronicle.fact", tick: 0, actor: nil, payload: &1})
 
-  # The verb a catalogue line starts with: the longest verb of the registry.
-  defp verb_of(line) do
-    verbs = Enum.map(Commands.all(), & &1.grammar().verb)
-
-    verbs
-    |> Enum.filter(&(line == &1 or String.starts_with?(line, &1 <> " ")))
-    |> Enum.max_by(&String.length/1, fn -> nil end)
-  end
-
   describe "the catalogue" do
     test "has every verb of the registry, and no verb that a module does not declare" do
-      lines = Allowed.commands(rows(), "gavin")
+      verbs = Enum.map(Allowed.commands(rows(), "gavin").verbs, & &1.verb)
       declared = MapSet.new(Commands.all(), & &1.grammar().verb)
 
       for command <- Commands.all(), command.grammar().needs == nil do
-        assert Enum.any?(lines, &(verb_of(&1) == command.grammar().verb)),
-               "no line for #{command.grammar().verb}"
+        assert command.grammar().verb in verbs, "no verb #{command.grammar().verb}"
       end
 
-      assert Enum.all?(lines, &(verb_of(&1) in declared))
+      assert Enum.all?(verbs, &(&1 in declared))
     end
 
     test "offers /ask and offer_lead lines, and /accept only while an offer is open" do
-      lines = Allowed.commands(rows(), "gavin")
-      assert "/ask about osric_nest" in lines
-      assert "/pick up axe" in lines
-      assert "/give 1 copper" in lines
-      refute "/accept" in lines
-      refute Enum.any?(lines, &String.starts_with?(&1, "offer_lead"))
-      assert "offer_lead osric_nest" in Allowed.commands(rows(), "brenna", "gavin")
+      menu = Allowed.commands(rows(), "gavin")
+      assert TalesForge.ChronicleMenu.line?(menu, "/ask brenna about osric_nest")
+      assert TalesForge.ChronicleMenu.line?(menu, "/pick up axe")
+      assert TalesForge.ChronicleMenu.line?(menu, "/give 1 copper to brenna")
+      refute TalesForge.ChronicleMenu.line?(menu, "/accept")
+      refute "offer_lead" in Enum.map(menu.verbs, & &1.verb)
+
+      assert TalesForge.ChronicleMenu.line?(
+               Allowed.commands(rows(), "brenna", "gavin"),
+               "offer_lead osric_nest"
+             )
 
       offer = %{
         "fact" => "offer",
@@ -89,12 +84,11 @@ defmodule TalesForge.Game.Chronicle.CommandsTest do
       }
 
       open = rows() ++ [%{kind: "chronicle.fact", tick: 1, actor: "brenna", payload: offer}]
-      assert "/accept" in Allowed.commands(open, "gavin")
-      assert "/decline" in Allowed.commands(open, "gavin")
+      assert TalesForge.ChronicleMenu.line?(Allowed.commands(open, "gavin"), "/accept")
+      assert TalesForge.ChronicleMenu.line?(Allowed.commands(open, "gavin"), "/decline")
     end
 
-    # #977: the catalogue leaves the person out, so it does not grow with people.
-    test "lists one /say line, and no line names a person" do
+    test "offers /say to each person here, not for the actor or a person elsewhere" do
       osric = [
         %{"fact" => "thing", "id" => "osric", "name" => "Osric", "kind" => "person"},
         %{"fact" => "at", "thing" => "osric", "place" => "square"}
@@ -103,21 +97,23 @@ defmodule TalesForge.Game.Chronicle.CommandsTest do
       rows =
         rows() ++ Enum.map(osric, &%{kind: "chronicle.fact", tick: 0, actor: nil, payload: &1})
 
-      lines = Allowed.commands(rows, "gavin")
+      menu = Allowed.commands(rows, "gavin")
 
-      assert "/say" in lines
-      refute Enum.any?(lines, &(&1 =~ ~r/\b(brenna|gavin|osric)\b/))
-      assert "/say" in Allowed.commands(rows, "brenna")
+      assert TalesForge.ChronicleMenu.line?(menu, "/say to brenna")
+      refute TalesForge.ChronicleMenu.line?(menu, "/say to gavin")
+      refute "osric" in menu.slots.person
+      assert TalesForge.ChronicleMenu.line?(Allowed.commands(rows, "brenna"), "/say to gavin")
     end
 
     # #964: with every person of the world, the Tin Valley catalogue had 707
-    # lines, and the Jev pick raised in the play page.
-    test "the Tin Valley catalogue fits in one Jev pick" do
+    # lines, and the Jev pick raised in the play page. #977: each slot
+    # question of the one Jev call has its own limit.
+    test "each Tin Valley slot question fits in one Jev call" do
       {:ok, session} = Sessions.create_session(%{name: "Catalogue", adventure_id: "tin_valley"})
       _ = Chronicle.run(session.id, :start)
-      rows = Chronicle.load(session.id)
+      menu = Allowed.commands(Chronicle.load(session.id), Cast.player(session.id))
 
-      assert length(Allowed.commands(rows, Cast.player(session.id))) <= 254
+      for {_key, question} <- Read.questions(menu), do: assert(length(question.options) <= 254)
     end
 
     test "a command module added to the registry shows up in the catalogue and parses" do
@@ -125,7 +121,7 @@ defmodule TalesForge.Game.Chronicle.CommandsTest do
       on_exit(fn -> Application.delete_env(:ex_tales_forge, :extra_chronicle_commands) end)
 
       assert Wave in Commands.all()
-      assert "/wave" in Allowed.commands(rows(), "gavin")
+      assert TalesForge.ChronicleMenu.line?(Allowed.commands(rows(), "gavin"), "/wave at brenna")
       assert {:ok, {Wave, %{person: "brenna"}}} = Commands.parse("/wave at brenna")
 
       assert {:clarify, %{verb: "wave", argument: :person, problem: :missing}} =

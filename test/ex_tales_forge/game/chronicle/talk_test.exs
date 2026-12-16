@@ -37,7 +37,7 @@ defmodule TalesForge.Game.Chronicle.TalkTest do
     Application.put_env(:ex_tales_forge, :chronicle_talk_pid, self())
 
     Application.put_env(:ex_tales_forge, :chronicle_talk_reads, %{
-      @buy_text => "/buy stew",
+      @buy_text => "/buy stew from brenna",
       @offer_line => "/offer stew",
       @wrong_line => "/offer rope"
     })
@@ -65,7 +65,7 @@ defmodule TalesForge.Game.Chronicle.TalkTest do
     said = Talk.player(id, "gavin", @buy_text)
 
     assert_received {:jev_read, @buy_text, commands}
-    assert "/buy stew" in commands
+    assert TalesForge.ChronicleMenu.line?(commands, "/buy stew from brenna")
     assert said.command == "/buy stew from brenna"
     assert {:ok, _} = said.outcome
 
@@ -86,15 +86,15 @@ defmodule TalesForge.Game.Chronicle.TalkTest do
     assert purses(id) == {5, 25}
   end
 
-  test "Jev picks /say and the code adds the player's own words, unchanged", %{id: id} do
+  test "Jev picks /say to brenna and the code adds the player's own words, unchanged", %{id: id} do
     Application.put_env(:ex_tales_forge, :chronicle_talk_reads, %{
-      "Good evening, mam" => "/say"
+      "Good evening, mam" => "/say to brenna"
     })
 
     said = Talk.player(id, "gavin", "Good evening, mam")
 
     assert_received {:jev_read, "Good evening, mam", commands}
-    assert "/say" in commands
+    assert TalesForge.ChronicleMenu.line?(commands, "/say to brenna")
     assert said.command == "/say Good evening, mam to brenna"
     assert {:said, _reply} = said.outcome
     assert said.prose == nil
@@ -135,7 +135,7 @@ defmodule TalesForge.Game.Chronicle.TalkTest do
     said = Talk.Npc.offer({id, Chronicle.load(id)}, "brenna", "gavin")
 
     assert_received {:jev_read, @offer_line, commands}
-    assert "/offer stew" in commands
+    assert TalesForge.ChronicleMenu.line?(commands, "/offer stew")
     assert said.line == @offer_line
     assert said.command == "/offer stew"
     assert {:ok, "Brenna offers the stew for 5 copper."} = said.outcome

@@ -200,7 +200,7 @@ defmodule TalesForge.Game.Chronicle.HooksTest do
       assert Enum.any?(first["hooks"], &(&1 =~ @osric))
       assert "offer_lead osric_nest" in first["allowed_moves"]
       assert_received {:jev_read, @pitch, commands}
-      assert "offer_lead osric_nest" in commands
+      assert TalesForge.ChronicleMenu.line?(commands, "offer_lead osric_nest")
 
       assert [%{"character" => ^me, "hook" => "osric_nest", "npc" => ^brenna}] = offered(id)
 
@@ -238,7 +238,7 @@ defmodule TalesForge.Game.Chronicle.HooksTest do
       gm_prompt(self(), "Brenna nods.")
 
       Application.put_env(:ex_tales_forge, :chronicle_talk_reads, %{
-        "Brenna, what was that about Osric?" => "/ask about osric_nest"
+        "Brenna, what was that about Osric?" => "/ask brenna holt about osric_nest"
       })
 
       assert {:ok, %{status: :processing}} =
@@ -322,7 +322,7 @@ defmodule TalesForge.Game.Chronicle.HooksTest do
 
       chips = for %{verb: "/go", targets: targets} <- Game.slash_commands(id, me), do: targets
       assert "old adit" in List.flatten(chips)
-      assert "/go old adit" in Allowed.commands(rows, me)
+      assert TalesForge.ChronicleMenu.line?(Allowed.commands(rows, me), "/go old adit")
     end
   end
 
