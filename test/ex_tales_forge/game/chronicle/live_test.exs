@@ -32,8 +32,11 @@ defmodule TalesForge.Game.Chronicle.LiveTest do
       },
       %{"fact" => "at", "thing" => me, "place" => "inn"},
       %{"fact" => "at", "thing" => "brenna", "place" => "inn"},
-      %{"fact" => "at", "thing" => "axe", "place" => "ground", "in" => "inn"},
-      %{"fact" => "at", "thing" => "stew", "place" => "brenna", "quantity" => 3},
+      %{"fact" => "at", "thing" => "axe", "place" => "inn"},
+      %{"fact" => "thing", "id" => "bar_counter", "name" => "bar counter", "kind" => "container"},
+      %{"fact" => "at", "thing" => "bar_counter", "place" => "inn"},
+      %{"fact" => "stock_in", "seller" => "brenna", "container" => "bar_counter"},
+      %{"fact" => "at", "thing" => "stew", "place" => "bar_counter", "quantity" => 3},
       %{"fact" => "at", "thing" => "bread", "place" => "gone"},
       %{"fact" => "at", "thing" => "knife", "place" => me, "quantity" => 2},
       %{"fact" => "purse", "who" => me, "copper" => 10},
@@ -66,6 +69,8 @@ defmodule TalesForge.Game.Chronicle.LiveTest do
   defp held(id, who),
     do: Enum.sort(for(s <- Chronicle.inventory(rows(id), who), do: {s.id, s.quantity}))
 
+  defp stock(id, who), do: Enum.sort(for(s <- Facts.stock(rows(id), who), do: {s.id, s.quantity}))
+
   defp purse(id, who), do: Chronicle.purse(rows(id), who)
   defp tick(id), do: Chronicle.tick(rows(id))
   defp say(id, text), do: Sessions.submit_message(id, text)
@@ -81,7 +86,7 @@ defmodule TalesForge.Game.Chronicle.LiveTest do
       assert [_ | _] = said.facts
       assert Enum.all?(said.facts, &(&1.kind == "chronicle.fact"))
       assert held(id, me) == [{"knife", 2}, {"stew", 1}]
-      assert held(id, "brenna") == [{"stew", 2}]
+      assert stock(id, "brenna") == [{"stew", 2}]
       assert purse(id, me) == 5
       assert purse(id, "brenna") == 25
       assert tick(id) == 1
@@ -114,7 +119,7 @@ defmodule TalesForge.Game.Chronicle.LiveTest do
       assert {:ok, %{said: %{outcome: {:refused, _}}}} = say(id, "/buy stew from brenna")
       assert refusals(id) == ["you have too little coin"]
       assert purse(id, me) == 3
-      assert held(id, "brenna") == [{"stew", 3}]
+      assert stock(id, "brenna") == [{"stew", 3}]
       assert tick(id) == 0
     end
   end
@@ -209,10 +214,10 @@ defmodule TalesForge.Game.Chronicle.LiveTest do
       assert {:ok, %{said: %{outcome: {:ok, _}}}} = say(id, "/sell 1 knife to brenna")
       assert {:ok, %{said: %{outcome: {:ok, _}}}} = say(id, "/drop knife")
       assert held(id, me) == []
-      assert Facts.quantity(rows(id), "knife", {:ground, "inn"}) == 1
+      assert Facts.quantity(rows(id), "knife", "inn") == 1
       assert {:ok, %{said: %{outcome: {:ok, _}}}} = say(id, "/give 3 copper to brenna")
       assert purse(id, me) == 10 + 4 - 3
-      assert held(id, "brenna") == [{"knife", 1}, {"stew", 3}]
+      assert stock(id, "brenna") == [{"knife", 1}, {"stew", 3}]
     end
 
     test "as free text", %{id: id, me: me} do
@@ -237,9 +242,10 @@ defmodule TalesForge.Game.Chronicle.LiveTest do
       end
 
       assert held(id, me) == []
-      assert held(id, "brenna") == [{"axe", 1}, {"knife", 2}, {"stew", 2}]
+      assert held(id, "brenna") == [{"axe", 1}]
+      assert stock(id, "brenna") == [{"knife", 2}, {"stew", 2}]
       assert purse(id, me) == 10 + 8 - 5
-      assert Facts.quantity(rows(id), "stew", {:ground, "inn"}) == 1
+      assert Facts.quantity(rows(id), "stew", "inn") == 1
     end
 
     test "the engine books a spend on the chronicle", %{id: id, me: me} do

@@ -97,8 +97,9 @@ defmodule TalesForge.Game.Chronicle.Cast do
   end
 
   # The stock of `seller` as a sheet holds it, with "price_copper" when it has one.
+  # The stock is in the seller's stock container (#990).
   defp priced(rows, seller) do
-    for item <- sheet(rows, seller)["inventory"] do
+    for item <- Enum.map(Facts.stock(rows, seller), &sheet_item(rows, &1)) do
       if price = Facts.price(rows, seller, item["id"]),
         do: Map.put(item, "price_copper", price),
         else: item

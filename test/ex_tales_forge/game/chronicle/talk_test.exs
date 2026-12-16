@@ -17,9 +17,12 @@ defmodule TalesForge.Game.Chronicle.TalkTest do
     %{"fact" => "thing", "id" => "rope", "name" => "rope", "kind" => "item"},
     %{"fact" => "at", "thing" => "gavin", "place" => "inn"},
     %{"fact" => "at", "thing" => "brenna", "place" => "inn"},
-    %{"fact" => "at", "thing" => "axe", "place" => "ground", "in" => "inn"},
-    %{"fact" => "at", "thing" => "stew", "place" => "brenna"},
-    %{"fact" => "at", "thing" => "rope", "place" => "ground", "in" => "cellar"},
+    %{"fact" => "at", "thing" => "axe", "place" => "inn"},
+    %{"fact" => "thing", "id" => "bar_counter", "name" => "bar counter", "kind" => "container"},
+    %{"fact" => "at", "thing" => "bar_counter", "place" => "inn"},
+    %{"fact" => "stock_in", "seller" => "brenna", "container" => "bar_counter"},
+    %{"fact" => "at", "thing" => "stew", "place" => "bar_counter"},
+    %{"fact" => "at", "thing" => "rope", "place" => "cellar"},
     %{"fact" => "purse", "who" => "gavin", "copper" => 10},
     %{"fact" => "purse", "who" => "brenna", "copper" => 20},
     %{"fact" => "price", "seller" => "brenna", "item" => "stew", "copper" => 5},
@@ -63,7 +66,7 @@ defmodule TalesForge.Game.Chronicle.TalkTest do
     assert {:ok, _} = said.outcome
 
     assert Enum.map(said.facts, & &1.payload) == [
-             %{"fact" => "at", "thing" => "stew", "place" => "brenna", "quantity" => 0},
+             %{"fact" => "at", "thing" => "stew", "place" => "bar_counter", "quantity" => 0},
              %{"fact" => "at", "thing" => "stew", "place" => "gone", "quantity" => 1},
              %{"fact" => "purse", "who" => "gavin", "copper" => 5},
              %{"fact" => "purse", "who" => "brenna", "copper" => 25}
@@ -71,7 +74,7 @@ defmodule TalesForge.Game.Chronicle.TalkTest do
 
     assert said.facts == Enum.take(rows(id), -4)
     assert said.narration.facts == said.facts
-    assert said.narration.perceives == %{items: ["axe"], people: ["Brenna"]}
+    assert said.narration.perceives == %{items: ["axe", "bar counter"], people: ["Brenna"]}
     assert_received {:llm_speak, _narrator, user}
     assert user =~ ~s("place":"gone")
     assert user =~ ~s("copper":25)

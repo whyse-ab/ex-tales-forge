@@ -181,6 +181,17 @@ defmodule TalesForge.Scenario do
   def assert_tick(scenario, n),
     do: check(scenario, Facts.tick(rows(scenario)) == n, "tick #{n}")
 
+  @doc "The stock of the seller `who`, in its stock container (#990), holds `items`."
+  def assert_stock(scenario, who, items) do
+    stock = for s <- Facts.stock(rows(scenario), who(scenario, who)), do: {s.id, s.quantity}
+
+    check(
+      scenario,
+      Enum.all?(items, &(&1 in stock)),
+      "#{who} has #{inspect(items)} in stock, has #{inspect(stock)}"
+    )
+  end
+
   @doc "The person `who` (a slug, or `:actor`) carries `items`, a list of `{item_id, quantity}`."
   def assert_holds(scenario, who, items) do
     held = for s <- Facts.inventory(rows(scenario), who(scenario, who)), do: {s.id, s.quantity}

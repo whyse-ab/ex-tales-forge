@@ -24,14 +24,20 @@ defmodule TalesForge.Game.Chronicle do
 
   A fact payload is one of:
 
-    * `%{"fact" => "thing", "id" => id, "name" => name, "kind" => "item" | "person"}`,
+    * `%{"fact" => "thing", "id" => id, "name" => name, "kind" => "item" | "person" | "container"}`,
       with an optional `"copper_value"` for an item.
-    * `%{"fact" => "at", "thing" => id, "place" => place}`: where an item or a person is.
-      The place of a person is a place id. The place of an item is a person id
-      (the person carries it), `"ground"` (it lies on the ground of the place in
-      `"in"`) or `"gone"` (eaten or used up). An item `at` fact with a
-      `"quantity"` sets how many of the item are at that place; without one,
-      it moves the whole item (1) there.
+    * `%{"fact" => "at", "thing" => id, "place" => holder, "quantity" => n}`: where
+      a thing is (#990). Every item and person is in exactly one place in an
+      object tree. The holder of a person is a place id. The holder of an item
+      or a container is a place id (on the ground of that room), a container
+      id, a person id (carried or worn) or `"gone"` (eaten or used up). An item
+      `at` fact with a `"quantity"` sets how many of the item are at that
+      holder; without one, it moves the whole thing (1) there.
+    * `%{"fact" => "open" | "closed" | "locked" | "unlocked", "thing" => id}`: the
+      state of a container. A container with no such fact is open and unlocked
+      (`TalesForge.Game.Chronicle.Containers`).
+    * `%{"fact" => "stock_in", "seller" => id, "container" => id}`: the stock
+      container of a seller. The seller's stock is in that container.
     * `%{"fact" => "purse", "who" => id, "copper" => copper}`: the purse after a change.
       The purse is stored in copper and shown as gold, silver and copper.
     * `%{"fact" => "price", "seller" => id, "item" => id, "copper" => copper}`

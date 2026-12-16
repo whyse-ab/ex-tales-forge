@@ -38,7 +38,7 @@ defmodule TalesForge.Game.Chronicle.Layers.Stack do
     carried = Enum.map(Facts.inventory(rows, actor), & &1.name)
     people = Enum.map(seen.people, &Facts.name(rows, &1))
 
-    Layers.verb(Commands.PickUp, Enum.map(seen.ground, &Facts.name(rows, &1))) ++
+    Layers.verb(Commands.PickUp, Enum.map(seen.items, &Facts.name(rows, &1))) ++
       Layers.verb(Commands.Buy, buy_targets(rows, actor, seen.people)) ++
       Layers.verb(Commands.Sell, sell_targets(rows, actor, seen.people)) ++
       Layers.verb(Commands.Drop, carried) ++
@@ -65,7 +65,7 @@ defmodule TalesForge.Game.Chronicle.Layers.Stack do
   # has in stock, sells, and the actor can pay for.
   defp buy_targets(rows, actor, people) do
     for npc <- people,
-        %{id: item, name: name} <- Facts.inventory(rows, npc),
+        %{id: item, name: name} <- Facts.stock(rows, npc),
         price = Facts.price(rows, npc, item),
         price != nil and Facts.purse(rows, actor) >= price,
         do: "#{name} from #{Facts.word(rows, npc)}"

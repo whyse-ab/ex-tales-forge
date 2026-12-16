@@ -37,11 +37,14 @@ defmodule TalesForgeWeb.PlayLive.SlashTest do
       %{"fact" => "thing", "id" => "rope", "name" => "rope", "kind" => "item"},
       %{"fact" => "at", "thing" => me, "place" => "inn"},
       %{"fact" => "at", "thing" => "brenna", "place" => "inn"},
-      %{"fact" => "at", "thing" => "axe", "place" => "ground", "in" => "inn"},
-      %{"fact" => "at", "thing" => "pouch", "place" => "ground", "in" => "inn"},
-      %{"fact" => "at", "thing" => "stew", "place" => "brenna"},
+      %{"fact" => "at", "thing" => "axe", "place" => "inn"},
+      %{"fact" => "at", "thing" => "pouch", "place" => "inn"},
+      %{"fact" => "thing", "id" => "bar_counter", "name" => "bar counter", "kind" => "container"},
+      %{"fact" => "at", "thing" => "bar_counter", "place" => "inn"},
+      %{"fact" => "stock_in", "seller" => "brenna", "container" => "bar_counter"},
+      %{"fact" => "at", "thing" => "stew", "place" => "bar_counter"},
       %{"fact" => "at", "thing" => "bread", "place" => "gone"},
-      %{"fact" => "at", "thing" => "rope", "place" => "ground", "in" => "cellar"},
+      %{"fact" => "at", "thing" => "rope", "place" => "cellar"},
       %{"fact" => "purse", "who" => me, "copper" => 10},
       %{"fact" => "purse", "who" => "brenna", "copper" => 20},
       %{"fact" => "price", "seller" => "brenna", "item" => "stew", "copper" => 5},
@@ -84,7 +87,7 @@ defmodule TalesForgeWeb.PlayLive.SlashTest do
 
   test "after a verb, the chips are its valid targets", %{view: view} do
     type(view, "/pick up ")
-    assert chips(view) == ["axe", "small pouch"]
+    assert chips(view) == ["axe", "small pouch", "stew"]
 
     type(view, "/buy ")
     assert chips(view) == ["stew from brenna"]
@@ -98,7 +101,7 @@ defmodule TalesForgeWeb.PlayLive.SlashTest do
            ]
 
     type(view, "/pick up ")
-    assert chips(view) == ["small pouch"]
+    assert chips(view) == ["small pouch", "stew"]
   end
 
   test "the chips narrow as the player types more letters", %{view: view} do
@@ -106,7 +109,7 @@ defmodule TalesForgeWeb.PlayLive.SlashTest do
     assert chips(view) == ["/pick up"]
 
     type(view, "/pick up s")
-    assert chips(view) == ["small pouch"]
+    assert chips(view) == ["small pouch", "stew"]
 
     type(view, "/pick up x")
     refute has_element?(view, "#slash-suggestions")
@@ -124,11 +127,11 @@ defmodule TalesForgeWeb.PlayLive.SlashTest do
 
     render_hook(view, "slash_key", %{"key" => "Enter"})
     assert_push_event(view, "slash_fill", %{text: "/pick up "})
-    assert chips(view) == ["axe", "small pouch"]
+    assert chips(view) == ["axe", "small pouch", "stew"]
 
     render_hook(view, "slash_key", %{"key" => "ArrowUp"})
     render_hook(view, "slash_key", %{"key" => "Tab"})
-    assert_push_event(view, "slash_fill", %{text: "/pick up small pouch"})
+    assert_push_event(view, "slash_fill", %{text: "/pick up stew"})
   end
 
   test "a tap on a chip fills the input", %{view: view} do

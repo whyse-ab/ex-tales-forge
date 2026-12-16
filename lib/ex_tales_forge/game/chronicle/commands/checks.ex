@@ -5,6 +5,7 @@ defmodule TalesForge.Game.Chronicle.Commands.Checks do
   or `{:refused, reason}`. Pure: nothing here writes.
   """
 
+  alias TalesForge.Game.Chronicle.Containers
   alias TalesForge.Game.Chronicle.Facts
   alias TalesForge.Game.Chronicle.Offers
   alias TalesForge.World.Coins
@@ -31,6 +32,10 @@ defmodule TalesForge.Game.Chronicle.Commands.Checks do
     end
   end
 
+  @doc "The holder that the stock of `seller` moves from and to: its stock container, or `seller` when it has none."
+  @spec stock_holder([Facts.row()], String.t()) :: String.t()
+  def stock_holder(rows, seller), do: Containers.stock_container(rows, seller) || seller
+
   @doc """
   The item `word` names among the stock of the seller and what the seller
   sells, so a sold-out item is refused for no stock.
@@ -38,7 +43,7 @@ defmodule TalesForge.Game.Chronicle.Commands.Checks do
   @spec stocked([Facts.row()], String.t(), String.t()) ::
           {:ok, String.t()} | {:refused, String.t()}
   def stocked(rows, seller, word) do
-    ids = Enum.map(Facts.inventory(rows, seller), & &1.id)
+    ids = Enum.map(Facts.stock(rows, seller), & &1.id)
 
     case Facts.resolve(rows, ids, word) || Facts.resolve(rows, Facts.sold(rows, seller), word) do
       nil -> {:refused, "#{Facts.name(rows, seller)} has no #{word}"}
@@ -50,7 +55,7 @@ defmodule TalesForge.Game.Chronicle.Commands.Checks do
   @spec stock([Facts.row()], String.t(), {String.t(), :all | pos_integer()}) ::
           {:ok, pos_integer()} | {:refused, String.t()}
   def stock(rows, seller, {item, want}) do
-    case amount(rows, {item, seller, want}) do
+    case amount(rows, {item, stock_holder(rows, seller), want}) do
       {:ok, n} ->
         {:ok, n}
 
@@ -101,11 +106,8 @@ defmodule TalesForge.Game.Chronicle.Commands.Checks do
     ]
   end
 
-  defp at(item, {:ground, place}, n),
-    do: %{"fact" => "at", "thing" => item, "place" => "ground", "in" => place, "quantity" => n}
-
-  defp at(item, place, n),
-    do: %{"fact" => "at", "thing" => item, "place" => place, "quantity" => n}
+  defp at(item, holder, n),
+    do: %{"fact" => "at", "thing" => item, "place" => holder, "quantity" => n}
 
   @doc "`copper` moves from `from` to `to`: the two `purse` facts."
   @spec pay([Facts.row()], {String.t(), String.t()}, integer()) :: [map()]

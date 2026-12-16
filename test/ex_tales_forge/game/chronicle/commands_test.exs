@@ -34,7 +34,7 @@ defmodule TalesForge.Game.Chronicle.CommandsTest do
     %{"fact" => "thing", "id" => "axe", "name" => "axe", "kind" => "item"},
     %{"fact" => "at", "thing" => "gavin", "place" => "inn"},
     %{"fact" => "at", "thing" => "brenna", "place" => "inn"},
-    %{"fact" => "at", "thing" => "axe", "place" => "ground", "in" => "inn"},
+    %{"fact" => "at", "thing" => "axe", "place" => "inn"},
     %{
       "fact" => "hook",
       "id" => "osric_nest",

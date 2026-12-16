@@ -20,7 +20,7 @@ defmodule TalesForge.Scenario.TradeTest do
     s = new(:tin_valley)
 
     s = play(s, ["/look"])
-    assert_reply(s, "you see")
+    assert_reply(s, "You are in Valley Inn.")
     assert_no_booking(s)
     assert_tick(s, 0)
 
@@ -31,7 +31,7 @@ defmodule TalesForge.Scenario.TradeTest do
       %{"fact" => "at", "thing" => "stew_bowl", "place" => "gone", "quantity" => 1}
     ])
 
-    assert_holds(s, "innkeep", [{"stew_bowl", 19}])
+    assert_stock(s, "innkeep", [{"stew_bowl", 19}])
     assert_purse(s, :actor, 1095)
     assert_purse(s, "innkeep", 1005)
     assert_tick(s, 1)

@@ -17,6 +17,10 @@ defmodule TalesForge.Game.Chronicle.Start do
   Since #947 the starting facts also hold the places of the world: one
   `place` fact for each place, and one `features` fact (`Places.facts/1`).
   `/go` reads them back as a world map.
+
+  Since #990 a seller's stock is booked in the seller's stock container, not
+  with the seller (`Start.Containers`). The Valley Inn gets its bar counter
+  (Brenna's stock container) and a closed chest with a torch.
   """
 
   import Ecto.Query
@@ -24,6 +28,7 @@ defmodule TalesForge.Game.Chronicle.Start do
   alias TalesForge.Characters
   alias TalesForge.Characters.Schemas.GameCharacter
   alias TalesForge.Game.Chronicle.Facts
+  alias TalesForge.Game.Chronicle.Start.Containers
   alias TalesForge.Game.Chronicle.Start.Hooks
   alias TalesForge.Game.Chronicle.Start.Places
   alias TalesForge.Repo
@@ -53,7 +58,7 @@ defmodule TalesForge.Game.Chronicle.Start do
 
       started? ->
         known = Facts.people(rows)
-        session_id |> characters() |> Enum.reject(&(&1.id in known)) |> people(rows)
+        session_id |> characters() |> Enum.reject(&(&1.id in known)) |> people(rows, rows)
 
       true ->
         []
@@ -65,10 +70,15 @@ defmodule TalesForge.Game.Chronicle.Start do
   (`Places.of/1`) and the facts of each of `characters`.
   """
   @spec scene([map()], [character()]) :: [map()]
-  def scene(places, characters), do: [%{"fact" => "started"} | places] ++ people(characters, [])
+  def scene(places, characters) do
+    room = Containers.room(places)
+    [%{"fact" => "started"} | places] ++ room ++ people(characters, [], room)
+  end
 
   # The facts of `characters`, with no hook that `rows` has already.
-  defp people(characters, rows), do: characters |> Enum.flat_map(&facts_of/1) |> Hooks.once(rows)
+  defp people(characters, rows, booked) do
+    characters |> Enum.flat_map(&facts_of(&1, booked)) |> Hooks.once(rows)
+  end
 
   defp characters(session_id) do
     Repo.all(
@@ -85,8 +95,8 @@ defmodule TalesForge.Game.Chronicle.Start do
   end
 
   @doc "The starting facts of one character."
-  @spec facts_of(character()) :: [map()]
-  def facts_of(character) do
+  @spec facts_of(character(), [map()]) :: [map()]
+  def facts_of(character, booked \\ []) do
     id = character.id
     values = values()
     definition = character.definition || %{}
@@ -97,6 +107,8 @@ defmodule TalesForge.Game.Chronicle.Start do
       |> Enum.map(&goods(&1, values))
       |> Enum.filter(&(&1.quantity > 0))
 
+    {stock, holder} = Containers.stock(character, booked)
+
     [
       %{"fact" => "thing", "id" => id, "name" => character.name || id, "kind" => "person"},
       %{"fact" => "at", "thing" => id, "place" => character.location_id},
@@ -106,7 +118,8 @@ defmodule TalesForge.Game.Chronicle.Start do
         "copper" => Coins.coin_total_copper(definition["coins"] || %{})
       }
     ] ++
-      Enum.flat_map(goods, &item_facts(id, &1)) ++
+      stock ++
+      Enum.flat_map(goods, &item_facts({id, holder}, &1)) ++
       trade_facts(character, goods)
   end
 
@@ -136,14 +149,14 @@ defmodule TalesForge.Game.Chronicle.Start do
     }
   end
 
-  defp item_facts(who, goods) do
+  defp item_facts({who, holder}, goods) do
     thing =
       %{"fact" => "thing", "id" => goods.id, "name" => goods.name, "kind" => "item"}
       |> then(&if goods.value, do: Map.put(&1, "copper_value", goods.value), else: &1)
 
     [
       thing,
-      %{"fact" => "at", "thing" => goods.id, "place" => who, "quantity" => goods.quantity}
+      %{"fact" => "at", "thing" => goods.id, "place" => holder, "quantity" => goods.quantity}
     ] ++
       if goods.price,
         do: [

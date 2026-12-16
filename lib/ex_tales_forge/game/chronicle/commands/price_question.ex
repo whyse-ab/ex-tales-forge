@@ -84,7 +84,7 @@ defmodule TalesForge.Game.Chronicle.Commands.PriceQuestion do
 
   # The items `seller` has in stock and has a price for.
   defp ware_ids(rows, seller) do
-    for %{id: id} <- Facts.inventory(rows, seller), Facts.price(rows, seller, id), do: id
+    for %{id: id} <- Facts.stock(rows, seller), Facts.price(rows, seller, id), do: id
   end
 
   defp question?(words, text) do
