@@ -32,7 +32,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
        %{conn: conn} do
     # 1. The prologue comes first; the quill is not there yet.
     {:ok, view, html} = live(conn, "/new/tin_valley")
-    assert html =~ "This is a tale of tin country"
+    assert html =~ "Elin Harrow found you"
     assert has_element?(view, "#creation-prologue button", "Turn the page")
     refute has_element?(view, "#creation-form")
 
@@ -61,7 +61,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
     assert Repo.aggregate(StoredDraft, :count) == 0
 
     session = Sessions.get_session!(id)
-    assert session.name == "Tin Valley · Senn"
+    assert session.name == "Swords of Tin Valley · Senn"
     assert session.world_state["adventure_id"] == "tin_valley"
     sheet = session.world_state["character"]
     assert sheet["name"] == "Senn" and sheet["race"] == "dwarf"

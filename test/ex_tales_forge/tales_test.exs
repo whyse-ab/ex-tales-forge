@@ -93,14 +93,14 @@ defmodule TalesForge.TalesTest do
     set_world!(session, " Merrin ", "Market Square")
     from(s in GameSession, where: s.id == ^session.id) |> Repo.update_all(set: [status: "dead"])
 
-    assert [%{name: "Merrin", place: "Tin Valley · Market Square", status: :dead}] =
+    assert [%{name: "Merrin", place: "Swords of Tin Valley · Market Square", status: :dead}] =
              Tales.list(@team)
   end
 
   test "an unnamed hero has no name, and a place named for the nest is left out" do
     "Tin Valley" |> session!(~U[2026-12-05 10:00:00Z]) |> set_world!(nil, "Orc nest")
 
-    assert [%{name: nil, place: "Tin Valley", status: :active}] = Tales.list(@team)
+    assert [%{name: nil, place: "Swords of Tin Valley", status: :active}] = Tales.list(@team)
   end
 
   test "at most 50 are listed, newest first" do

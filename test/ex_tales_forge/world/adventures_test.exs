@@ -5,14 +5,14 @@ defmodule TalesForge.World.AdventuresTest do
 
   test "lists the two shipped adventures in home order, as the home page showed them" do
     assert Enum.map(Adventures.list(), &{&1.id, &1.title, &1.blurb}) == [
-             {"tin_valley", "Tin Valley",
-              "A mining valley on the border of Vallombre, and a guild in a hurry."},
+             {"tin_valley", "Swords of Tin Valley",
+              "The widows of Tin Valley must get their tin over the pass before winter. They hired you to see it through."},
              {"crossroads_ledger", "Crossroads Hamlet", "A missing ledger at a roadside inn."}
            ]
   end
 
   test "fetch/1 finds a listed adventure and nothing else" do
-    assert {:ok, %Adventures{id: "tin_valley", title: "Tin Valley"}} =
+    assert {:ok, %Adventures{id: "tin_valley", title: "Swords of Tin Valley"}} =
              Adventures.fetch("tin_valley")
 
     assert Adventures.fetch("generic-demo") == :error
@@ -21,7 +21,7 @@ defmodule TalesForge.World.AdventuresTest do
   end
 
   test "title/1 names a listed adventure and refuses any other id" do
-    assert Adventures.title("tin_valley") == "Tin Valley"
+    assert Adventures.title("tin_valley") == "Swords of Tin Valley"
     assert Adventures.title("crossroads_ledger") == "Crossroads Hamlet"
     assert_raise KeyError, fn -> Adventures.title("nope") end
   end

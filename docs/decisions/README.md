@@ -72,4 +72,5 @@ Each file has:
 - [0055, Skills and checks go back to d20](0055-skills-back-to-d20.md)
 - [0056, Places author their containers in the world data](0056-places-author-their-containers.md)
 - [0057, Scene setups live in the pack](0057-scene-setups-live-in-the-pack.md)
+- [0058, Swords of Tin Valley starts at the Valley Inn](0058-swords-of-tin-valley-starts-at-the-valley-inn.md)
 - [0059, A command is a verb, slots and a time cost](0059-a-command-is-a-verb-slots-and-a-time-cost.md)

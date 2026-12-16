@@ -717,7 +717,7 @@ says where they are and who is with them, and it wins over this scene.
 
 A timber inn at the foot of the tin road. Miners drink here. The valley road runs east toward the cut.
 
-You have just pushed through the inn door.
+It is the evening of your fourth day on the road. You have just come in from the cold.
 
 
 _Mock GM: set XAI_API_KEY for full scene narration._
@@ -732,7 +732,7 @@ hearth, bar counter
 Ground items:
 []
 Situation:
-You have just pushed through the inn door.
+It is the evening of your fourth day on the road. You have just come in from the cold.
 Character:
 {
   "name": "Elara Voss",

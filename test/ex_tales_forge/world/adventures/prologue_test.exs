@@ -62,9 +62,12 @@ defmodule TalesForge.World.Adventures.PrologueTest do
     end
 
     test "the shipped titles and opening lines are the reviewed texts" do
-      assert {:ok, %Prologue{title: "Tin Valley", body: body}} = Prologue.fetch("tin_valley")
-      assert body =~ "This is a tale of tin country"
-      assert body =~ "You have just pushed through that door."
+      assert {:ok, %Prologue{title: "Swords of Tin Valley", body: body}} =
+               Prologue.fetch("tin_valley")
+
+      assert body =~ "In Ferrow, the market town beyond the pass, Elin Harrow found you."
+      assert body =~ "The fire was lit. The fighters bedded down with the wagon in the yard."
+      assert body =~ "Twenty-six days to the reckoning."
 
       assert {:ok, %Prologue{title: "Crossroads Hamlet", body: body}} =
                Prologue.fetch("crossroads_ledger")

@@ -355,7 +355,7 @@ defmodule TalesForge.Game.Chronicle.HooksTest do
       session = Sessions.get_session!(id)
 
       assert session.world_state["situation_lines"] == [
-               "You have just pushed through the inn door."
+               "It is the evening of your fourth day on the road. You have just come in from the cold."
              ]
     end
   end
