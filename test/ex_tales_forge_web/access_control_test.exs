@@ -91,7 +91,6 @@ defmodule TalesForgeWeb.AccessControlTest do
         TalesForgeWeb.Router
         |> Phoenix.Router.routes()
         |> Enum.reject(&({&1.verb, &1.path} in @public))
-        |> Enum.reject(&(&1.plug == TalesForgeWeb.WorkflowRedirectController))
         # The old decision path goes to the Workflow app, which signs in.
         |> Enum.reject(&String.starts_with?(&1.path, "/admin/decisions"))
 
@@ -102,23 +101,6 @@ defmodule TalesForgeWeb.AccessControlTest do
 
         assert redirected_to(conn) =~ sign_in(path),
                "#{verb |> to_string() |> String.upcase()} #{path} is reachable logged out"
-      end
-    end
-
-    # The old Workflow paths redirect to the Workflow app for 30 days
-    # (TalesForgeWeb.WorkflowRedirectController). The Workflow app signs in.
-    test "the old Workflow paths redirect to the Workflow app, signed out too" do
-      routes =
-        TalesForgeWeb.Router
-        |> Phoenix.Router.routes()
-        |> Enum.filter(&(&1.plug == TalesForgeWeb.WorkflowRedirectController))
-
-      assert length(routes) == 2 * length(TalesForge.Ops.Admin.AppRole.workflow_paths())
-
-      for %{path: path} <- routes, verb <- [:get, :post] do
-        conn = dispatch(build_conn(), @endpoint, verb, concrete(path), %{})
-        assert conn.status == 307
-        assert redirected_to(conn, 307) == "https://whyse-workflow.fly.dev" <> concrete(path)
       end
     end
 
