@@ -1,8 +1,8 @@
 defmodule TalesForge.Game.Chronicle.Commands.Look do
   @moduledoc """
   `/look`: the room, the people here, the things on the ground, each
-  container here with open or closed, and the contents of open containers
-  (#990). Books nothing.
+  container here with open, closed, or closed and locked (#980), and the
+  contents of open containers (#990). Books nothing.
   """
 
   alias TalesForge.Game.Chronicle.Commands.Grammar
@@ -52,7 +52,7 @@ defmodule TalesForge.Game.Chronicle.Commands.Look do
       ["The #{name} is open."] ++
         line("On the #{name}", Enum.map(Containers.contents(rows, container), &shown/1))
     else
-      ["The #{name} is closed."]
+      ["The #{name} is closed#{if Containers.locked?(rows, container), do: " and locked"}."]
     end
   end
 

@@ -10,6 +10,8 @@ fixtures:
   - old carvings
   - tarped crates
   - rotten timbers
+containers:
+  - locked crate: rope_coil, lamp_oil
 aliases:
   - the adit
   - old adit

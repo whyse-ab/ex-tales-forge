@@ -42,7 +42,9 @@ defmodule TalesForge.Game.Chronicle.Talk.Read do
   @examples %{
     "/look" => ~s("look around", "what is on the ground?"),
     "/leads" => ~s("what leads do I have?", "my leads"),
+    "/skills" => ~s("what skills do I have?", "my skills"),
     "/pick up" => ~s("pick up the axe", "take the pouch"),
+    "/pick" => ~s("pick the lock", "try my lockpicks on the crate"),
     "/drop" => ~s("drop the rope", "put my axe down"),
     "/offer" => ~s("a bowl of stew is 5 copper", "I can sell you ale"),
     "/give" => ~s("give 2 rations to Brenna", "hand her a coin"),

@@ -82,7 +82,7 @@ defmodule TalesForgeWeb.PlayLive.SlashTest do
 
   test "typing / shows the verbs allowed now, and nothing else", %{view: view} do
     type(view, "/")
-    assert chips(view) == ["/look", "/leads", "/pick up", "/buy", "/give", "/say"]
+    assert chips(view) == ["/look", "/leads", "/skills", "/pick up", "/buy", "/give", "/say"]
   end
 
   test "after a verb, the chips are its valid targets", %{view: view} do
@@ -121,6 +121,9 @@ defmodule TalesForgeWeb.PlayLive.SlashTest do
 
     render_hook(view, "slash_key", %{"key" => "ArrowDown"})
     assert has_element?(view, ~s(#slash-suggestions [aria-selected="true"]), "/leads")
+
+    render_hook(view, "slash_key", %{"key" => "ArrowDown"})
+    assert has_element?(view, ~s(#slash-suggestions [aria-selected="true"]), "/skills")
 
     render_hook(view, "slash_key", %{"key" => "ArrowDown"})
     assert has_element?(view, ~s(#slash-suggestions [aria-selected="true"]), "/pick up")

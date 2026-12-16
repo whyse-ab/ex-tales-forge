@@ -5,7 +5,7 @@ defmodule TalesForge.Ops.Eval.Scene do
   with the scene of the row's `context` on top.
 
     * The player (`actor/0`) is at `location_id`, with the row's
-      `inventory`, `coins` and `character_name`.
+      `inventory`, `coins`, `skills` (optional, #980) and `character_name`.
     * Each NPC of `present_npcs` is at `location_id`. Each other NPC of the
       pack is at its own start place.
     * An `open_offer` (`giver`, `price`, `items`) is an open `offer` fact
@@ -49,7 +49,11 @@ defmodule TalesForge.Ops.Eval.Scene do
       id: @actor,
       name: context["character_name"] || "the traveller",
       location_id: place,
-      definition: %{"inventory" => context["inventory"] || [], "coins" => context["coins"] || %{}}
+      definition: %{
+        "inventory" => context["inventory"] || [],
+        "coins" => context["coins"] || %{},
+        "skills" => context["skills"] || %{}
+      }
     }
   end
 

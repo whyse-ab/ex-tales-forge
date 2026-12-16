@@ -11,6 +11,7 @@ defmodule TalesForge.Game.Chronicle.Layers.Stack do
   alias TalesForge.Game.Chronicle.Facts
   alias TalesForge.Game.Chronicle.Layers
   alias TalesForge.Game.Chronicle.Layers.Places
+  alias TalesForge.Game.Chronicle.Objects
   alias TalesForge.Game.Chronicle.Offers
 
   @doc "The layers of the commands `actor` can use now, for the player `character`."
@@ -20,10 +21,19 @@ defmodule TalesForge.Game.Chronicle.Layers.Stack do
     seen = Facts.perceived(rows, actor)
 
     [
-      %{mode: :add, commands: Layers.verb(Commands.Look) ++ Layers.verb(Commands.Leads)},
+      %{
+        mode: :add,
+        commands:
+          Layers.verb(Commands.Look) ++
+            Layers.verb(Commands.Leads) ++ Layers.verb(Commands.Skills)
+      },
       %{mode: :add, commands: Places.go_verbs(rows, actor)},
       %{mode: :add, commands: seen_verbs(rows, actor, seen) ++ say_verb(seen)},
       %{mode: :add, commands: open_offer_verbs(rows, actor)},
+      %{
+        mode: :add,
+        commands: for(verb <- Objects.verbs(rows, actor), do: %{verb: verb, targets: []})
+      },
       %{mode: :remove, commands: Layers.Hooks.offered(rows, actor, character)}
     ]
   end

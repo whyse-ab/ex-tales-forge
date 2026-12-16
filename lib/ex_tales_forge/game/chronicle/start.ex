@@ -4,7 +4,8 @@ defmodule TalesForge.Game.Chronicle.Start do
   built from its characters, and the engine-charged spend.
 
   The starting facts hold, for each character: the person and its place,
-  its purse in copper, and its goods with their quantities. A player
+  its purse in copper, its skills and stats (one `skills` fact, #980), and
+  its goods with their quantities. A player
   character's goods are its inventory (the shared basics and the class kit,
   `TalesForge.Characters.Creation.Kit`). An NPC's goods are its stock, with
   a `price` fact for each stock price and a `buys` fact when its definition
@@ -28,6 +29,7 @@ defmodule TalesForge.Game.Chronicle.Start do
   alias TalesForge.Characters
   alias TalesForge.Characters.Schemas.GameCharacter
   alias TalesForge.Game.Chronicle.Facts
+  alias TalesForge.Game.Chronicle.Skills
   alias TalesForge.Game.Chronicle.Start.Containers
   alias TalesForge.Game.Chronicle.Start.Hooks
   alias TalesForge.Game.Chronicle.Start.Places
@@ -37,6 +39,8 @@ defmodule TalesForge.Game.Chronicle.Start do
 
   @typedoc "A character row as the starting facts read it."
   @type character :: %{
+          optional(:skills) => map() | nil,
+          optional(:stats) => struct() | nil,
           id: String.t(),
           name: String.t() | nil,
           location_id: String.t() | nil,
@@ -90,7 +94,9 @@ defmodule TalesForge.Game.Chronicle.Start do
           id: c.id,
           name: c.name,
           location_id: c.location_id,
-          definition: c.definition
+          definition: c.definition,
+          skills: c.skills,
+          stats: c.stats
         }
     )
   end
@@ -117,7 +123,8 @@ defmodule TalesForge.Game.Chronicle.Start do
         "fact" => "purse",
         "who" => id,
         "copper" => Coins.coin_total_copper(definition["coins"] || %{})
-      }
+      },
+      Skills.fact(character)
     ] ++
       stock ++
       Enum.flat_map(goods, &item_facts({id, holder}, &1)) ++
