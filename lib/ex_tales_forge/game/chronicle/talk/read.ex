@@ -8,8 +8,8 @@ defmodule TalesForge.Game.Chronicle.Talk.Read do
       Known structured input is an Elixir function (the call-type rule).
       With no open offer, these words are speech.
     * `questions/1`: the slot questions of one Jev call. "What verb?" has one
-      option for each offered verb, with example phrasings. "Directed at
-      whom?", "What item?", and the hook and place questions are asked only
+      option for each offered verb, with example phrasings. "Who does the
+      speaker talk to?", "What item?", and the hook and place questions are asked only
       when an offered verb uses that slot type. The options add up instead
       of multiplying.
     * `line/2`: Elixir builds the command from the grammar of the verb and
@@ -31,7 +31,8 @@ defmodule TalesForge.Game.Chronicle.Talk.Read do
   @no ["no", "nah", "nope", "no thanks"]
 
   @verb "The player typed this text in a text adventure. Which game command does the text ask for? " <>
-          "Talking to someone is /say: a greeting, a question, a remark, or a reply such as hmm or ok."
+          "Talking to someone is /say: a greeting, a question, a remark, or a reply such as hmm or ok. " <>
+          "A wish said to a named person is /say too."
   @no_verb "None: a gesture (such as :nods or waves) or an action that has no command " <>
              "(such as sits by the fire)."
 
@@ -49,14 +50,15 @@ defmodule TalesForge.Game.Chronicle.Talk.Read do
     "/ask" => ~s("ask Brenna about the nest", "what do you know about the mine?"),
     "offer_lead" => ~s("old Osric needs help with the nest up the hill"),
     "/say" =>
-      ~s(talking, such as "Hello", "Brenna, any bread?", "'Good evening" or "The night was cold."),
+      ~s(talking, such as "Hello", "Cobb, I'd like a drink", "'Good evening" or "The night was cold."),
     "/go" => ~s("go to the market square", "walk to the inn")
   }
 
   @slots [
     person:
-      {"Who is the text directed at, or who does it act on? For example " <>
-         ~s("Brenna, any bread?" is Brenna and "give 2 rations to Cobb" is Cobb.),
+      {"Who does the speaker talk to? The person that the text names or addresses, " <>
+         "not the person who sells what the text names. For example " <>
+         ~s("Rusk, a word?" is Rusk, "how much, Brenna?" is Brenna and "cobb come here" is Cobb.),
        "Nobody: the text names no person."},
     item:
       {"Which item does the text name? For example " <>

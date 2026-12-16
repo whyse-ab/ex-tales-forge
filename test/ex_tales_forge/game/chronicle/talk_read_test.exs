@@ -40,6 +40,12 @@ defmodule TalesForge.Game.Chronicle.TalkReadTest do
       %{"fact" => "at", "thing" => "cobb", "place" => "inn"}
     ]
 
+  defp rusk,
+    do: [
+      %{"fact" => "thing", "id" => "rusk", "name" => "Rusk", "kind" => "person"},
+      %{"fact" => "at", "thing" => "rusk", "place" => "inn"}
+    ]
+
   # The words that the stub "Jev" answers for every slot question.
   defp jev(answers), do: fn menu -> Read.line(menu, answers) end
 
@@ -153,6 +159,27 @@ defmodule TalesForge.Game.Chronicle.TalkReadTest do
 
       assert Read.pick({rows, "gavin"}, "Evening", jev(%{verb: "/say", person: nil})) ==
                "/say Evening"
+    end
+
+    test "with three people here, /say goes to the person Jev names, also when not the first" do
+      rows = rows(@inn ++ cobb() ++ rusk())
+
+      assert Read.pick({rows, "gavin"}, "Rusk, any work?", jev(%{verb: "/say", person: "rusk"})) ==
+               "/say Rusk, any work? to rusk"
+    end
+
+    test "with three people here and no open offer, /say has no listener when Jev names nobody" do
+      rows = rows(@inn ++ cobb() ++ rusk())
+
+      assert Read.pick({rows, "gavin"}, "rusk any work?", jev(%{verb: "/say", person: nil})) ==
+               "/say rusk any work?"
+    end
+
+    test "with three people here and an open offer, /say goes to the seller when Jev names nobody" do
+      rows = rows(@inn ++ cobb() ++ rusk() ++ [@offer])
+
+      assert Read.pick({rows, "gavin"}, "any work?", jev(%{verb: "/say", person: nil})) ==
+               "/say any work? to brenna"
     end
 
     test "with an open offer, a person Jev does not name is the seller" do
