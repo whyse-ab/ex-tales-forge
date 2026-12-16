@@ -120,7 +120,7 @@ defmodule TalesForgeWeb.PlayComponents do
               data-ms-role={entry.role}
             >
               <.thought_entry :if={entry.role == "thought"} id={dom_id} entry={entry} />
-              <p :if={entry.role != "thought"} class={entry_heading_class(entry)}>
+              <p :if={story_heading(entry)} class={entry_heading_class(entry)}>
                 {story_heading(entry)}
               </p>
               <div :if={entry.role != "thought"} class={entry_body_class(entry)}>
@@ -670,7 +670,8 @@ defmodule TalesForgeWeb.PlayComponents do
   def entry_heading(%{role: "thought"}), do: "Thought"
   def entry_heading(%{role: "player"}), do: "You"
   def entry_heading(%{role: "npc", npc_name: name}) when is_binary(name), do: name
-  def entry_heading(_), do: "Narrator"
+  # The engine's reply (`PlayLive.Said`) is plain story prose: no heading (#1016).
+  def entry_heading(_), do: nil
 
   defp entry_heading_class(%{role: "scene"}),
     do: "play-label text-[var(--paper-accent)]"
@@ -701,8 +702,7 @@ defmodule TalesForgeWeb.PlayComponents do
     do:
       "rounded border border-[var(--paper-accent)]/30 bg-[var(--paper-panel)] px-3 py-2 text-sm italic text-[var(--paper-ink)] shadow-sm"
 
-  defp entry_body_class(_),
-    do: "rounded bg-[var(--paper-panel)] px-3 py-2 text-sm text-[var(--paper-ink)]"
+  defp entry_body_class(_), do: "text-sm text-[var(--paper-ink)]"
 
   # `name` is the character's name; with no name the placeholder is generic.
   defp input_placeholder(_scene_loading, "dead", _name), do: "You are dead."
@@ -714,6 +714,7 @@ defmodule TalesForgeWeb.PlayComponents do
   defp input_placeholder(_, _status, _name), do: "What do you do?"
 
   defp story_heading(%{role: "player"}), do: "You said"
+  defp story_heading(%{role: "thought"}), do: nil
   defp story_heading(entry), do: entry_heading(entry)
 
   def format_mechanical(_), do: nil
@@ -726,19 +727,13 @@ defmodule TalesForgeWeb.PlayComponents do
       iex> TalesForgeWeb.PlayComponents.skill_rows(%{"stats" => %{"DEX" => 10}, "skills" => %{"stealth" => 5, "melee_combat" => 0}})
       [%{skill: "stealth", label: "Stealth", raw: 5, effective: 5}]
   """
-  def skill_rows(character) when is_map(character) do
-    character
-    |> trained_skills()
-    |> Enum.sort_by(fn {skill, _level} -> skill end)
-    |> Enum.map(&skill_row(character, &1))
+  def skill_rows(%{"skills" => skills} = character) when is_map(skills) do
+    for {skill, level} <- Enum.sort(skills),
+        is_integer(level) and level > 0,
+        do: skill_row(character, {skill, level})
   end
 
   def skill_rows(_character), do: []
-
-  defp trained_skills(%{"skills" => skills}) when is_map(skills),
-    do: for({skill, level} <- skills, is_integer(level) and level > 0, do: {skill, level})
-
-  defp trained_skills(_character), do: []
 
   defp skill_row(character, {skill, level}) do
     %{

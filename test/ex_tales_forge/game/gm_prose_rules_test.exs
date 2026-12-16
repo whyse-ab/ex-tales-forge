@@ -41,4 +41,14 @@ defmodule TalesForge.Game.GmProseRulesTest do
     assert gm =~ ~s|Sometimes the per-turn state has "Gestures already used (recent turns)"|
     assert gm =~ "nor the same motion with the same body part or prop"
   end
+
+  # #1016: a person without a name gets a label from one feature, never a
+  # number, and the prose names one object, not a list of props.
+  test "the GM and scene prompts ask for feature labels and one object" do
+    for prompt <- [Files.gm_system(), Files.scene_system()] do
+      assert prompt =~ "A person without a name gets a short label from one feature"
+      assert prompt =~ ~s|Never tell two people apart by a number ("the second guild man")|
+      assert prompt =~ "Name one object only: the one detail that matters"
+    end
+  end
 end

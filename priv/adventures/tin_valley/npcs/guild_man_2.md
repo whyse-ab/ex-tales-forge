@@ -1,18 +1,18 @@
 ---
 id: guild_man_2
-name: Second guild man
+name: Scarred guild man
 race: human
 role: guild man
 default_location_id: valley_inn
 ---
 
-# Second guild man
+# Scarred guild man
 
 A Miners Guild man who drinks in the Valley Inn common room.
 
 ## Appearance
 
-A guild badge on his coat and a mug in his hand.
+A guild badge on his coat, a mug in his hand and an old scar across his cheek.
 
 ## Personality
 

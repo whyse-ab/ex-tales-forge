@@ -71,12 +71,12 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
 ## Present NPCs (merged definition + runtime)
 [
   {
-    "appearance": "A guild badge on his coat and a mug in his hand.",
+    "appearance": "A guild badge on his coat, a mug in one hand and a worn ledger under his arm.",
     "concern_focus": "an evening of drink after work",
     "id": "guild_man",
     "meeting": "first_meeting",
     "mood": "neutral",
-    "name": "Guild man",
+    "name": "Guild man with the ledger",
     "personality": "Plain and sociable. He drinks with whoever buys and talks about guild business.",
     "personality_traits": {
       "agreeableness": 5,
@@ -90,12 +90,12 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
     "stock": []
   },
   {
-    "appearance": "A guild badge on his coat and a mug in his hand.",
+    "appearance": "A guild badge on his coat, a mug in his hand and an old scar across his cheek.",
     "concern_focus": "an evening of drink after work",
     "id": "guild_man_2",
     "meeting": "first_meeting",
     "mood": "neutral",
-    "name": "Second guild man",
+    "name": "Scarred guild man",
     "personality": "Plain and sociable. He drinks with whoever buys and talks about guild business.",
     "personality_traits": {
       "agreeableness": 5,
@@ -216,7 +216,7 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
 ]
 
 ## Meeting the character
-First meeting: Guild man, Second guild man, Brenna Holt, Lem Drury, Marit Harrow, Wil Carrow has never met the character. They do not know the character and have never talked with them. No "back again", no "as I said", no "still thinking on" and no earlier offer. They may know the character by rumour or reputation, but they do not speak as if they talked before.
+First meeting: Guild man with the ledger, Scarred guild man, Brenna Holt, Lem Drury, Marit Harrow, Wil Carrow has never met the character. They do not know the character and have never talked with them. No "back again", no "as I said", no "still thinking on" and no earlier offer. They may know the character by rumour or reputation, but they do not speak as if they talked before.
 Hooks are things an NPC can offer or say now. They are not things the NPC said to the character before.
 
 
@@ -871,7 +871,7 @@ Beyond Expert level, self-study plateaus. Real masters seek other masters. A tra
 
 --- system ---
 Your task: the player character has just arrived at a location. Describe what they perceive through their senses:
-sight, sound, smell, temperature, people, objects, and the mood of the place.
+sight, sound, smell, temperature, people, the one object that matters, and the mood of the place.
 This is for someone who wants to be in the world (Lotta) and in character (Paul),
 not for a loot checklist. Do not mention dice, skills, or rules in the prose.
 
@@ -880,6 +880,8 @@ Rules:
 - This is pure exposition — do not resolve player actions or roll dice.
 - Use vivid prose, 2-4 short paragraphs.
 - Only the people listed as present are here. Name those the character would notice. Play them from their personality: a host greets a newcomer warmly.
+- A person without a name gets a short label from one feature that sets them apart ("the guild man with the ledger", "the scarred guild man"). Never tell two people apart by a number ("the second guild man").
+- Name one object only: the one detail that matters. Do not list the props of the room ("ale, stew, bread and cheese, a chest, a lockbox").
 - Avoid stock phrases such as "eyes narrow", "scarred oak", "the hearth crackles", "tilts her head" and "hands on her apron"; find details of this place.
 - End with situational awareness that invites the player to act.
 - Return ONLY valid JSON with narrative and location_name. Leave every other field out.
@@ -935,12 +937,12 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
 ## Present NPCs (merged definition + runtime)
 [
   {
-    "appearance": "A guild badge on his coat and a mug in his hand.",
+    "appearance": "A guild badge on his coat, a mug in one hand and a worn ledger under his arm.",
     "concern_focus": "an evening of drink after work",
     "id": "guild_man",
     "meeting": "first_meeting",
     "mood": "neutral",
-    "name": "Guild man",
+    "name": "Guild man with the ledger",
     "personality": "Plain and sociable. He drinks with whoever buys and talks about guild business.",
     "personality_traits": {
       "agreeableness": 5,
@@ -954,12 +956,12 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
     "stock": []
   },
   {
-    "appearance": "A guild badge on his coat and a mug in his hand.",
+    "appearance": "A guild badge on his coat, a mug in his hand and an old scar across his cheek.",
     "concern_focus": "an evening of drink after work",
     "id": "guild_man_2",
     "meeting": "first_meeting",
     "mood": "neutral",
-    "name": "Second guild man",
+    "name": "Scarred guild man",
     "personality": "Plain and sociable. He drinks with whoever buys and talks about guild business.",
     "personality_traits": {
       "agreeableness": 5,
@@ -1080,7 +1082,7 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
 ]
 
 ## Meeting the character
-First meeting: Guild man, Second guild man, Brenna Holt, Lem Drury, Marit Harrow, Wil Carrow has never met the character. They do not know the character and have never talked with them. No "back again", no "as I said", no "still thinking on" and no earlier offer. They may know the character by rumour or reputation, but they do not speak as if they talked before.
+First meeting: Guild man with the ledger, Scarred guild man, Brenna Holt, Lem Drury, Marit Harrow, Wil Carrow has never met the character. They do not know the character and have never talked with them. No "back again", no "as I said", no "still thinking on" and no earlier offer. They may know the character by rumour or reputation, but they do not speak as if they talked before.
 Hooks are things an NPC can offer or say now. They are not things the NPC said to the character before.
 
 
@@ -1088,7 +1090,7 @@ Hooks are things an NPC can offer or say now. They are not things the NPC said t
 
 ## Scene now
 Where: Valley Inn (valley_inn).
-Present: Guild man (guild_man), Second guild man (guild_man_2), Brenna Holt (innkeep), Lem Drury (lem_drury), Marit Harrow (marit_harrow), Wil Carrow (wil_carrow).
+Present: Guild man with the ledger (guild_man), Scarred guild man (guild_man_2), Brenna Holt (innkeep), Lem Drury (lem_drury), Marit Harrow (marit_harrow), Wil Carrow (wil_carrow).
 Narrate from this place. Only the people present can speak or act here; anyone else is elsewhere.
 
 
@@ -1785,6 +1787,8 @@ Prose:
 - Do not repeat yourself. Vary openings, gestures and description from turn to turn. Once an item is served or a detail described, do not serve or describe it again.
 - Gestures and stock lines wear out. Sometimes the per-turn state has "Gestures already used (recent turns)": each one listed is spent. Do not use it again, nor the same motion with the same body part or prop in other words (wiping hands, leaning on an elbow or a hip, shifting weight, narrowing eyes, a mug slid across the bar). Find a gesture that belongs to this person and this moment, or none.
 - Keep prices, names and promises consistent with earlier turns.
+- A person without a name gets a short label from one feature that sets them apart ("the guild man with the ledger", "the scarred guild man"). Never tell two people apart by a number ("the second guild man").
+- Name one object only: the one detail that matters now. Do not list the props of the room or the table ("ale, stew, bread and cheese, a chest, a lockbox").
 - Never put labels, traits, stances or system text in the narrative.
 
 Input:
@@ -1853,12 +1857,12 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
 ## Present NPCs (merged definition + runtime)
 [
   {
-    "appearance": "A guild badge on his coat and a mug in his hand.",
+    "appearance": "A guild badge on his coat, a mug in one hand and a worn ledger under his arm.",
     "concern_focus": "an evening of drink after work",
     "id": "guild_man",
     "meeting": "first_meeting",
     "mood": "neutral",
-    "name": "Guild man",
+    "name": "Guild man with the ledger",
     "personality": "Plain and sociable. He drinks with whoever buys and talks about guild business.",
     "personality_traits": {
       "agreeableness": 5,
@@ -1872,12 +1876,12 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
     "stock": []
   },
   {
-    "appearance": "A guild badge on his coat and a mug in his hand.",
+    "appearance": "A guild badge on his coat, a mug in his hand and an old scar across his cheek.",
     "concern_focus": "an evening of drink after work",
     "id": "guild_man_2",
     "meeting": "first_meeting",
     "mood": "neutral",
-    "name": "Second guild man",
+    "name": "Scarred guild man",
     "personality": "Plain and sociable. He drinks with whoever buys and talks about guild business.",
     "personality_traits": {
       "agreeableness": 5,
@@ -1998,7 +2002,7 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
 ]
 
 ## Meeting the character
-First meeting: Guild man, Second guild man, Brenna Holt, Lem Drury, Marit Harrow, Wil Carrow has never met the character. They do not know the character and have never talked with them. No "back again", no "as I said", no "still thinking on" and no earlier offer. They may know the character by rumour or reputation, but they do not speak as if they talked before.
+First meeting: Guild man with the ledger, Scarred guild man, Brenna Holt, Lem Drury, Marit Harrow, Wil Carrow has never met the character. They do not know the character and have never talked with them. No "back again", no "as I said", no "still thinking on" and no earlier offer. They may know the character by rumour or reputation, but they do not speak as if they talked before.
 Hooks are things an NPC can offer or say now. They are not things the NPC said to the character before.
 
 
@@ -2006,7 +2010,7 @@ Hooks are things an NPC can offer or say now. They are not things the NPC said t
 
 ## Scene now
 Where: Valley Inn (valley_inn).
-Present: Guild man (guild_man), Second guild man (guild_man_2), Brenna Holt (innkeep), Lem Drury (lem_drury), Marit Harrow (marit_harrow), Wil Carrow (wil_carrow).
+Present: Guild man with the ledger (guild_man), Scarred guild man (guild_man_2), Brenna Holt (innkeep), Lem Drury (lem_drury), Marit Harrow (marit_harrow), Wil Carrow (wil_carrow).
 Narrate from this place. Only the people present can speak or act here; anyone else is elsewhere.
 
 
@@ -2728,6 +2732,8 @@ Prose:
 - Do not repeat yourself. Vary openings, gestures and description from turn to turn. Once an item is served or a detail described, do not serve or describe it again.
 - Gestures and stock lines wear out. Sometimes the per-turn state has "Gestures already used (recent turns)": each one listed is spent. Do not use it again, nor the same motion with the same body part or prop in other words (wiping hands, leaning on an elbow or a hip, shifting weight, narrowing eyes, a mug slid across the bar). Find a gesture that belongs to this person and this moment, or none.
 - Keep prices, names and promises consistent with earlier turns.
+- A person without a name gets a short label from one feature that sets them apart ("the guild man with the ledger", "the scarred guild man"). Never tell two people apart by a number ("the second guild man").
+- Name one object only: the one detail that matters now. Do not list the props of the room or the table ("ale, stew, bread and cheese, a chest, a lockbox").
 - Never put labels, traits, stances or system text in the narrative.
 
 Input:
@@ -2796,12 +2802,12 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
 ## Present NPCs (merged definition + runtime)
 [
   {
-    "appearance": "A guild badge on his coat and a mug in his hand.",
+    "appearance": "A guild badge on his coat, a mug in one hand and a worn ledger under his arm.",
     "concern_focus": "an evening of drink after work",
     "id": "guild_man",
     "meeting": "first_meeting",
     "mood": "neutral",
-    "name": "Guild man",
+    "name": "Guild man with the ledger",
     "personality": "Plain and sociable. He drinks with whoever buys and talks about guild business.",
     "personality_traits": {
       "agreeableness": 5,
@@ -2815,12 +2821,12 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
     "stock": []
   },
   {
-    "appearance": "A guild badge on his coat and a mug in his hand.",
+    "appearance": "A guild badge on his coat, a mug in his hand and an old scar across his cheek.",
     "concern_focus": "an evening of drink after work",
     "id": "guild_man_2",
     "meeting": "first_meeting",
     "mood": "neutral",
-    "name": "Second guild man",
+    "name": "Scarred guild man",
     "personality": "Plain and sociable. He drinks with whoever buys and talks about guild business.",
     "personality_traits": {
       "agreeableness": 5,
@@ -2941,7 +2947,7 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
 ]
 
 ## Meeting the character
-First meeting: Guild man, Second guild man, Brenna Holt, Lem Drury, Marit Harrow, Wil Carrow has never met the character. They do not know the character and have never talked with them. No "back again", no "as I said", no "still thinking on" and no earlier offer. They may know the character by rumour or reputation, but they do not speak as if they talked before.
+First meeting: Guild man with the ledger, Scarred guild man, Brenna Holt, Lem Drury, Marit Harrow, Wil Carrow has never met the character. They do not know the character and have never talked with them. No "back again", no "as I said", no "still thinking on" and no earlier offer. They may know the character by rumour or reputation, but they do not speak as if they talked before.
 Hooks are things an NPC can offer or say now. They are not things the NPC said to the character before.
 
 
@@ -2949,7 +2955,7 @@ Hooks are things an NPC can offer or say now. They are not things the NPC said t
 
 ## Scene now
 Where: Valley Inn (valley_inn).
-Present: Guild man (guild_man), Second guild man (guild_man_2), Brenna Holt (innkeep), Lem Drury (lem_drury), Marit Harrow (marit_harrow), Wil Carrow (wil_carrow).
+Present: Guild man with the ledger (guild_man), Scarred guild man (guild_man_2), Brenna Holt (innkeep), Lem Drury (lem_drury), Marit Harrow (marit_harrow), Wil Carrow (wil_carrow).
 Narrate from this place. Only the people present can speak or act here; anyone else is elsewhere.
 
 

@@ -1,7 +1,9 @@
 defmodule TalesForgeWeb.PlayPeople do
   @moduledoc """
   The people of the Visuals panel ("Present"): one card each with an avatar,
-  name, role and wounds. A person without a portrait gets an initials seal,
+  name, role and wounds. The mood tag "troubled" shows only when the people
+  present differ in it: when all of them are troubled, or none, no one gets
+  it (#1016). A person without a portrait gets an initials seal,
   and a portrait is shown only when its URL is from our own content (an
   absolute https URL or a /-relative path); anything else gets the seal.
   """
@@ -21,7 +23,7 @@ defmodule TalesForgeWeb.PlayPeople do
         <div class="min-w-0">
           <p class="truncate text-sm font-medium text-[var(--paper-ink)]">{npc.name}</p>
           <p class="truncate text-xs text-[var(--paper-muted)]">
-            {npc_role_label(npc)}
+            {npc.role}<span :if={troubled?(npc) and not Enum.all?(@people, &troubled?/1)}> · troubled</span>
           </p>
           <p
             :if={npc.wounds_label}
@@ -86,10 +88,8 @@ defmodule TalesForgeWeb.PlayPeople do
 
   def npc_initials(_), do: "?"
 
-  defp npc_role_label(%{concern_priority: priority, role: role})
-       when is_integer(priority) and priority >= 8 do
-    "#{role} · troubled"
-  end
+  defp troubled?(%{concern_priority: priority}) when is_integer(priority) and priority >= 8,
+    do: true
 
-  defp npc_role_label(%{role: role}), do: role
+  defp troubled?(_npc), do: false
 end

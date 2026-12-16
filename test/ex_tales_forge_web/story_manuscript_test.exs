@@ -74,4 +74,15 @@ defmodule TalesForgeWeb.StoryManuscriptTest do
     assert html =~ "You arrive at Tin Valley"
     assert html =~ "Game Master"
   end
+
+  # #1016: the engine's reply is plain story prose, with no "Narrator" heading
+  # and no grey box.
+  test "the engine's reply is plain prose with no Narrator box" do
+    engine = {"entries-6", %{id: 6, role: "engine", text: "You buy the stew for 5 copper."}}
+    html = story(streams: %{entries: [engine]}, thinking: false)
+
+    assert html =~ "You buy the stew for 5 copper."
+    refute html =~ "Narrator"
+    assert html =~ ~r/data-ms-role="engine">\s*<div class="text-sm text-\[var\(--paper-ink\)\]">/
+  end
 end
