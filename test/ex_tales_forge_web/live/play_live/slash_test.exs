@@ -79,7 +79,7 @@ defmodule TalesForgeWeb.PlayLive.SlashTest do
 
   test "typing / shows the verbs allowed now, and nothing else", %{view: view} do
     type(view, "/")
-    assert chips(view) == ["/look", "/leads", "/pick up", "/buy", "/give"]
+    assert chips(view) == ["/look", "/leads", "/pick up", "/buy", "/give", "/say"]
   end
 
   test "after a verb, the chips are its valid targets", %{view: view} do

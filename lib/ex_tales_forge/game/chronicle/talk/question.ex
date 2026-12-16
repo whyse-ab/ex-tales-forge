@@ -13,8 +13,9 @@ defmodule TalesForge.Game.Chronicle.Talk.Question do
            "part. Echo the player's words. Add no items, coins or outcomes."
 
   @doc """
-  The `said` of an `/ask` or a clarify outcome. An ask has no prose (the turn
-  answers it). A clarify has the question as its prose, written by the
+  The `said` of an `/ask`, a `/say` or a clarify outcome. An ask and a say
+  have no prose (the turn answers them). A clarify has the question as its
+  prose, written by the
   `adapter` (`TalesForge.Game.Chronicle.Talk.Adapter`); a plain question stands
   in when the LLM fails.
   """
@@ -23,7 +24,7 @@ defmodule TalesForge.Game.Chronicle.Talk.Question do
     prose =
       case said.outcome do
         {:clarify, reason} -> ask(adapter, reason, {said.command, session_id})
-        {:ask, _args} -> nil
+        _turn_answers -> nil
       end
 
     said |> Map.merge(%{narration: nil, prose: prose}) |> Map.drop([:session_id, :actor])

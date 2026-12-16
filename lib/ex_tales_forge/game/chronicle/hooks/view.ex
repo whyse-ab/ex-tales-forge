@@ -3,7 +3,7 @@ defmodule TalesForge.Game.Chronicle.Hooks.View do
   The hooks part of the GM prompt (#899): for each person, by slug, the
   hook texts the NPC can tell the player character now and the NPC's
   allowed moves from the merged layers (`Hooks.Moves`), plus this turn's
-  `/ask`.
+  `/ask` or `/say`.
   """
 
   alias TalesForge.Game.Chronicle

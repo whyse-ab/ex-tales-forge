@@ -55,13 +55,13 @@ defmodule TalesForgeWeb.PlayLive do
   end
 
   @impl true
-  # `/ask` is answered by the NPC in a turn (#899), so it goes the usual way.
+  # The NPC answers `/ask` (#899) and `/say` (#964) in a turn, so they go the usual way.
   def handle_event(
         "send_message",
         %{"message" => "/" <> _ = text},
         %{assigns: %{slash: %{}}} = socket
       ) do
-    if Slash.ask?(text),
+    if Slash.turn?(text),
       do: submit_action(socket, text, []),
       else: {:noreply, Slash.submit(socket, text)}
   end

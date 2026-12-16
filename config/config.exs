@@ -107,8 +107,7 @@ config :ex_tales_forge, TalesForge.Ops.Admin.AppRole,
   playtest_url: "https://tales-forge-playtest.fly.dev"
 
 # The Workflow app (whyse-ab/workflow). The product app sends work-log turn
-# events to it (TalesForge.Ops.WorkflowClient.Http) and redirects the old Workflow
-# paths to it for 30 days (TalesForgeWeb.WorkflowRedirectController).
+# events to it (TalesForge.Ops.WorkflowClient.Http).
 config :ex_tales_forge, :workflow_client, base_url: "https://whyse-workflow.fly.dev"
 
 # Admin costs page (/admin/costs). Edit cost figures HERE, in one place.

@@ -32,8 +32,8 @@ defmodule TalesForgeWeb.AdminLive.HomeAppTest do
   describe "on playtest" do
     setup do: as_app("tales-forge-playtest")
 
-    test "the founders' pages, decisions and docs redirect to the Workflow app", %{conn: conn} do
-      assert_workflow_redirects(conn)
+    test "the old Workflow pages are not found here", %{conn: conn} do
+      assert_old_workflow_paths_not_found(conn)
     end
 
     test "the nav marks production-only pages by their home", %{conn: conn} do
@@ -73,8 +73,8 @@ defmodule TalesForgeWeb.AdminLive.HomeAppTest do
   describe "on production" do
     setup do: as_app("tales-forge")
 
-    test "the founders' pages, decisions and docs redirect to the Workflow app", %{conn: conn} do
-      assert_workflow_redirects(conn)
+    test "the old Workflow pages are not found here", %{conn: conn} do
+      assert_old_workflow_paths_not_found(conn)
     end
 
     test "playtest run pages redirect to the same path on playtest", %{conn: conn} do
@@ -129,23 +129,27 @@ defmodule TalesForgeWeb.AdminLive.HomeAppTest do
     end
   end
 
-  # The Workflow pages moved to the Workflow app (card 5/5): a 307 to the
-  # same path there for 30 days, signed in or not, with the query kept.
-  defp assert_workflow_redirects(conn) do
-    for {path, to} <- [
-          {"/team", "/team"},
-          {"/admin/founders/decisions", "/admin/founders/decisions"},
-          {"/admin/founders/decisions/some-slug", "/admin/founders/decisions/some-slug"},
-          {"/admin/docs", "/admin/docs"},
-          {"/admin/docs/personas.md", "/admin/docs/personas.md"},
-          {"/admin/docs-files/images/a.png", "/admin/docs-files/images/a.png"}
+  # The Workflow pages live on the Workflow app (card 5/5). The redirects of
+  # their old URLs are removed (issue 963), so this app gives 404, signed in
+  # or not. The frozen presentation stays here.
+  defp assert_old_workflow_paths_not_found(conn) do
+    for path <- [
+          "/team",
+          "/admin/founders/decisions",
+          "/admin/founders/decisions/some-slug",
+          "/admin/docs",
+          "/admin/docs/personas.md",
+          "/admin/docs-files/images/a.png",
+          "/internal/board/ideas"
         ] do
-      assert redirected_to(get(conn, path), 307) == @workflow <> to, path
-      assert redirected_to(get(build_conn(), path), 307) == @workflow <> to, path
+      assert response(get(conn, path), 404), path
+      assert response(get(build_conn(), path), 404), path
     end
 
-    # The old decision path (before the 2026-10-10 regrouping) goes across in
-    # one step too (HomeApp, 302).
+    assert redirected_to(get(build_conn(), "/team/presentation")) == "/admin/team/presentation"
+
+    # The old decision path (before the 2026-10-10 regrouping) still goes
+    # across in one step (HomeApp, 302).
     assert redirected_to(get(conn, "/admin/decisions")) ==
              @workflow <> "/admin/founders/decisions"
   end

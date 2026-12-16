@@ -60,3 +60,5 @@ Each file has:
 - [0043, The turn has no world agents, and prices come from the ledger](0043-remove-world-agents-flag.md)
 - [0044, The turn has no NPC reactions and no NPC dialogue memory](0044-npc-reactions-flags-removed.md)
 - [0045, Player commands follow the traditional MUD core verb list](0045-core-verb-list.md)
+- [0046, /say is a core verb: the chronicle books what was said](0046-say-is-a-core-verb.md)
+- [0047, The old Workflow board is removed from Tales Forge](0047-workflow-board-removed.md)

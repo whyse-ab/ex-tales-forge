@@ -5,10 +5,12 @@ defmodule TalesForge.Game.Chronicle.Commands do
   earn.
 
   Each command is a module in this file: `Look`, `Leads`, `PickUp`, `Drop`,
-  `Give`, `Buy`, `Sell`, `Offer`, `Accept`, `Decline`, `Ask`, `OfferLead` and
-  `Go`. `/go <place>` (alias `/walk`, #947) moves the actor to a place: it
-  checks the route on the `place` facts, books a `move` fact and an `at`
-  fact, and costs the travel ticks of the route.
+  `Give`, `Buy`, `Sell`, `Offer`, `Accept`, `Decline`, `Ask`, `Say`,
+  `OfferLead` and `Go`. `/go <place>` (alias `/walk`, #947) moves the actor
+  to a place: it checks the route on the `place` facts, books a `move` fact
+  and an `at` fact, and costs the travel ticks of the route. `/say <words>
+  [to <person>]` (#964, decision 0046) books a `said` fact; the listener
+  answers in a turn.
   A command module has three functions
   (`TalesForge.Game.Chronicle.Commands.Grammar`):
 
@@ -42,6 +44,7 @@ defmodule TalesForge.Game.Chronicle.Commands do
     __MODULE__.Decline,
     __MODULE__.OfferLead,
     __MODULE__.Ask,
+    __MODULE__.Say,
     __MODULE__.Go
   ]
 
@@ -58,14 +61,16 @@ defmodule TalesForge.Game.Chronicle.Commands do
   `chronicle.refusal` row at this tick.
   """
   @spec booked([Facts.row()], {String.t() | nil, String.t()}, term()) :: {term(), [Facts.row()]}
-  def booked(rows, who, {:ok, facts, reply}), do: booked(rows, who, {:ok, facts, reply, 1})
+  def booked(rows, who, {kind, facts, reply}), do: booked(rows, who, {kind, facts, reply, 1})
 
   # A command gives its tick cost (#947): a move costs the travel ticks of
-  # its route. Every booked command uses at least 1 chronicle tick.
-  def booked(rows, {actor, _input}, {:ok, facts, reply, cost}) do
+  # its route. Every booked command uses at least 1 chronicle tick. A
+  # `:said` outcome books its fact first, and the listener answers in a
+  # turn (#964).
+  def booked(rows, {actor, _input}, {kind, facts, reply, cost}) do
     tick = Facts.tick(rows) + max(cost, 1)
 
-    {{:ok, reply},
+    {{kind, reply},
      Enum.map(facts, &%{kind: "chronicle.fact", tick: tick, actor: actor, payload: &1})}
   end
 
@@ -85,11 +90,14 @@ defmodule TalesForge.Game.Chronicle.Commands do
 
   @doc """
   The command of a slash input: `{:ok, {module, args}}`, `{:clarify, reason}`
-  for a known verb with a missing or unclear argument, or `:error`.
+  for a known verb with a missing or unclear argument, or `:error`. A leading
+  `'` is a shortcut for `/say` (#964): `'Hello` is `/say Hello`.
   """
   @spec parse(String.t()) :: {:ok, {module(), map()}} | {:clarify, map()} | :error
+  def parse("'" <> words), do: parse("/say " <> words)
+
   def parse(input) do
-    words = input |> String.downcase() |> String.split()
+    words = String.split(input)
 
     Enum.find_value(all(), :error, fn command ->
       case command.parse(words) do

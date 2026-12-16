@@ -19,6 +19,12 @@ defmodule TalesForge.Game.Chronicle.Commands.Grammar do
     * `:person`: person words.
     * `:hook`: hook words.
     * `:place`: place words. A leading "to" is dropped (`/go to the tavern`).
+    * `:words`: free text (`/say Good evening, mam to brenna`). It takes all
+      the words that follow, with the case and the punctuation as typed. The
+      command finds the person in them (`/say`).
+
+  The parser reads the verb, the prepositions and the other types in lower
+  case.
 
   A command can have a condition for Jev's catalogue (`:needs`):
   `:open_offer` (an offer to the actor is open) or `:layers` (the merged
@@ -26,7 +32,7 @@ defmodule TalesForge.Game.Chronicle.Commands.Grammar do
   """
 
   @typedoc "The type of an argument."
-  @type type :: :item | :count_and_item | :item_or_coins | :person | :hook | :place
+  @type type :: :item | :count_and_item | :item_or_coins | :person | :hook | :place | :words
 
   @typedoc "One argument: its name, type, preposition (or nil) and if it is optional."
   @type arg :: %{name: atom(), type: type(), prep: String.t() | nil, optional: boolean()}
@@ -51,7 +57,7 @@ defmodule TalesForge.Game.Chronicle.Commands.Grammar do
   @doc "The grammar of the command module."
   @callback grammar() :: t()
 
-  @doc "Reads the lowercase `words` of an input: its args, a clarify reason, or `:error` for another verb."
+  @doc "Reads the `words` of an input as typed: its args, a clarify reason, or `:error` for another verb."
   @callback parse([String.t()]) :: {:ok, map()} | {:clarify, reason()} | :error
 
   @doc "Checks the command against the chronicle rows: the facts and the reply, or a refusal."
@@ -74,12 +80,12 @@ defmodule TalesForge.Game.Chronicle.Commands.Grammar do
   missing or unclear, or `:error` when the words are not this verb.
   """
   @spec parse(t(), [String.t()]) :: {:ok, map()} | {:clarify, reason()} | :error
-  def parse(grammar, words) do
-    case after_verb(grammar, words) do
+  def parse(grammar, typed) do
+    case after_verb(grammar, Enum.map(typed, &String.downcase/1)) do
       nil -> :error
       [] when grammar.args == [] -> {:ok, %{}}
       _rest when grammar.args == [] -> :error
-      rest -> fill(grammar, rest)
+      rest -> fill(grammar, rest, typed)
     end
   end
 
@@ -94,13 +100,14 @@ defmodule TalesForge.Game.Chronicle.Commands.Grammar do
   end
 
   # Each argument takes the words up to the preposition of the next one.
-  defp fill(grammar, rest) do
+  # `typed` is the input as typed.
+  defp fill(grammar, rest, typed) do
     nexts = tl(grammar.args) ++ [nil]
 
     result =
       grammar.args
       |> Enum.zip(nexts)
-      |> Enum.reduce_while({rest, %{}}, &step({grammar, rest}, &1, &2))
+      |> Enum.reduce_while({rest, %{}}, &step({grammar, rest, typed}, &1, &2))
 
     case result do
       {:clarify, _reason} = clarify -> clarify
@@ -108,8 +115,8 @@ defmodule TalesForge.Game.Chronicle.Commands.Grammar do
     end
   end
 
-  defp step({grammar, given}, {arg, next}, {words, args}) do
-    {mine, left} = take(skip_prep(words, arg.prep), next && next.prep)
+  defp step({grammar, given, typed}, {arg, next}, {words, args}) do
+    {mine, left} = take(arg, skip_prep(words, arg.prep), {next && next.prep, typed})
 
     case value(arg, mine) do
       :skip -> {:cont, {left, args}}
@@ -122,8 +129,10 @@ defmodule TalesForge.Game.Chronicle.Commands.Grammar do
   defp skip_prep([prep | words], prep), do: words
   defp skip_prep(_words, _prep), do: []
 
-  defp take(words, nil), do: {words, []}
-  defp take(words, prep), do: Enum.split_while(words, &(&1 != prep))
+  # A free text argument takes all the words that follow, as typed.
+  defp take(%{type: :words}, words, {_prep, typed}), do: {Enum.take(typed, -length(words)), []}
+  defp take(_arg, words, {nil, _given}), do: {words, []}
+  defp take(_arg, words, {prep, _given}), do: Enum.split_while(words, &(&1 != prep))
 
   defp reason(grammar, arg, {problem, given}) do
     %{
@@ -136,7 +145,10 @@ defmodule TalesForge.Game.Chronicle.Commands.Grammar do
 
   defp value(%{optional: true}, []), do: :skip
   defp value(_arg, []), do: :missing
-  defp value(%{type: type}, words) when type in [:person, :hook, :item], do: {:ok, join(words)}
+
+  defp value(%{type: type}, words) when type in [:person, :hook, :item, :words],
+    do: {:ok, join(words)}
+
   defp value(%{type: :place}, ["to"]), do: :missing
   defp value(%{type: :place}, ["to" | words]), do: {:ok, join(words)}
   defp value(%{type: :place}, words), do: {:ok, join(words)}

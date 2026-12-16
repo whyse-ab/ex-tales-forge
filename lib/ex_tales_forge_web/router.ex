@@ -19,8 +19,8 @@ defmodule TalesForgeWeb.Router do
   `/terms`, logout, the Fly health check (`/health`), the web app manifest
   (`/manifest.webmanifest`), the `/team/presentation` redirect (the admin page
   then does the sign-in) and the token-guarded machine-to-machine
-  `/internal/costs`, `/internal/version` and `/internal/product/*`. The Workflow paths
-  (`TalesForge.Ops.Admin.AppRole.workflow_paths/0`) redirect to the Workflow app for 30 days. Static assets are served by the endpoint before the router.
+  `/internal/costs`, `/internal/version` and `/internal/product/*`. Static
+  assets are served by the endpoint before the router.
   """
 
   use TalesForgeWeb, :router
@@ -237,22 +237,8 @@ defmodule TalesForgeWeb.Router do
   end
 
   # Old bookmarks for the presentation; the admin page does the sign-in.
-  # Declared before the Workflow catch-all, which would otherwise take
-  # `/team/presentation` as `/team/*rest`.
   scope "/", TalesForgeWeb do
     get "/team/presentation", TeamPresentationController, :legacy
-  end
-
-  # Workflow moved to its own app (whyse-workflow, board card "Workflow split
-  # 5/5"). For 30 days, its old URLs here redirect to the same path and query
-  # there (307, so a POST stays a POST). Workflow does its own sign-in.
-  # Remove this scope after the 30 days (docs/decisions.md). `/team` stays
-  # here; `/team/presentation` is handled above.
-  scope "/", TalesForgeWeb do
-    for path <- TalesForge.Ops.Admin.AppRole.workflow_paths() do
-      match :*, path, WorkflowRedirectController, :show
-      match :*, path <> "/*rest", WorkflowRedirectController, :show
-    end
   end
 
   # Swoosh mailbox preview in development (LiveDashboard lives at /admin/operate/telemetry)
