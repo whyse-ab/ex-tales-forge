@@ -29,13 +29,6 @@ defmodule TalesForge.Ops.Admin.AppRole do
   @default_playtest_url "https://tales-forge-playtest.fly.dev"
   @default_workflow_url "https://whyse-workflow.fly.dev"
 
-  # The paths that Workflow (whyse-workflow) serves. The product app
-  # redirects them there for 30 days (TalesForgeWeb.WorkflowRedirectController).
-  @workflow_paths ~w(/team /admin/founders/decisions /admin/docs /admin/docs-files
-                     /internal/board /internal/chat /internal/images /internal/work-log
-                     /internal/workflow
-                     /webhooks/github)
-
   @doc "This app's name (Fly's FLY_APP_NAME), or \"local\" off Fly."
   @spec app_name() :: String.t()
   def app_name do
@@ -115,10 +108,6 @@ defmodule TalesForge.Ops.Admin.AppRole do
       home -> role == :local or role == home
     end
   end
-
-  @doc "The paths that Workflow serves; the product app redirects them there."
-  @spec workflow_paths() :: [String.t()]
-  def workflow_paths, do: @workflow_paths
 
   @doc """
   The area an admin path belongs to, or nil: `/admin/play/runs` and
