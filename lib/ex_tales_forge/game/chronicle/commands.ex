@@ -28,6 +28,7 @@ defmodule TalesForge.Game.Chronicle.Commands do
   and uses no tick. Pure: nothing here writes.
   """
 
+  alias TalesForge.Game.Chronicle.Command
   alias TalesForge.Game.Chronicle.Commands.Checks
   alias TalesForge.Game.Chronicle.Facts
   alias TalesForge.World.Prices
@@ -56,20 +57,29 @@ defmodule TalesForge.Game.Chronicle.Commands do
   module with `config :ex_tales_forge, :extra_chronicle_commands, [module]`.
   """
   @spec all() :: [module()]
+
   def all, do: @commands ++ Application.get_env(:ex_tales_forge, :extra_chronicle_commands, [])
+
+  @doc "The command module of the verb `verb`, or nil."
+  @spec module(atom() | nil) :: module() | nil
+  def module(verb), do: Enum.find(all(), &(Command.verb(&1.grammar().verb) == verb))
 
   @doc """
   The reply and the new chronicle rows for `result`, the check of the input
   `input` of `actor` on `rows`: the facts at the next tick, or one
   `chronicle.refusal` row at this tick.
   """
-  @spec booked([Facts.row()], {String.t() | nil, String.t()}, term()) :: {term(), [Facts.row()]}
+  @spec booked([Facts.row()], {String.t() | nil, String.t()} | Command.t(), term()) ::
+          {term(), [Facts.row()]}
   def booked(rows, who, {kind, facts, reply}), do: booked(rows, who, {kind, facts, reply, 1})
 
   # A command gives its tick cost (#947): a move costs the travel ticks of
   # its route. Every booked command uses at least 1 chronicle tick. A
   # `:said` outcome books its fact first, and the listener answers in a
   # turn (#964).
+  def booked(rows, %Command{actor: actor, input: input}, result),
+    do: booked(rows, {actor, input}, result)
+
   def booked(rows, {actor, _input}, {kind, facts, reply, cost}) do
     tick = Facts.tick(rows) + max(cost, 1)
 
@@ -92,23 +102,41 @@ defmodule TalesForge.Game.Chronicle.Commands do
   def booked(_rows, _who, {:ask, _args} = ask), do: {ask, []}
 
   @doc """
-  The command of a slash input: `{:ok, {module, args}}`, `{:clarify, reason}`
-  for a known verb with a missing or unclear argument, or `:error`. A leading
-  `'` is a shortcut for `/say` (#964): `'Hello` is `/say Hello`.
+  The `Command` of the slash `input` of `actor` on `rows`
+  (`{rows, actor}`): `{:ok, %Command{}}`, `{:clarify, reason}` for a known
+  verb with a missing or unclear argument, or `:error`. A leading `'` is a
+  shortcut for `/say` (#964): `'Hello` is `/say Hello`. The slots hold the
+  ids of things in the world (`TalesForge.Game.Chronicle.Command`).
   """
-  @spec parse(String.t()) :: {:ok, {module(), map()}} | {:clarify, map()} | :error
-  def parse("'" <> words), do: parse("/say " <> words)
+  @spec parse({[Facts.row()], String.t()}, String.t()) ::
+          {:ok, Command.t()} | {:clarify, map()} | :error
+  def parse(who, "'" <> words), do: parse(who, "/say " <> words)
 
-  def parse(input) do
+  def parse({rows, actor}, input) do
     words = String.split(input)
 
     Enum.find_value(all(), :error, fn command ->
       case command.parse(words) do
         :error -> nil
-        {:ok, args} -> {:ok, {command, args}}
+        {:ok, args} -> {:ok, build({rows, actor}, command, {args, input})}
         clarify -> clarify
       end
     end)
+  end
+
+  defp build(who, module, {args, input}),
+    do: Command.new(who, module.grammar(), {args, input})
+
+  @doc """
+  Runs the `command` of its actor on `rows` and books the result
+  (`booked/3`): `{reply, new_rows}`.
+  """
+  @spec run([Facts.row()], Command.t()) :: {term(), [Facts.row()]}
+  def run(rows, %Command{verb: verb, actor: actor} = command) do
+    case module(verb) do
+      nil -> booked(rows, command, {:refused, "unknown command"})
+      module -> booked(rows, command, module.run(rows, actor, command))
+    end
   end
 
   @doc "The engine pays `copper` to `actor` from outside the chronicle's purses, for example a wage."
@@ -187,8 +215,8 @@ defmodule TalesForge.Game.Chronicle.Commands do
     def parse(words), do: Grammar.parse(grammar(), words)
 
     @impl true
-    def run(rows, actor, %{item: {want, word}}) do
-      with {:ok, item, n} <- Checks.carried(rows, actor, {word, want}) do
+    def run(rows, actor, %Command{what: {want, _item}} = command) do
+      with {:ok, item, n} <- Checks.carried(rows, actor, command) do
         ground = Facts.place(rows, actor)
 
         {:ok, Checks.move(rows, {item, n}, {actor, ground}),
@@ -218,8 +246,8 @@ defmodule TalesForge.Game.Chronicle.Commands do
 
     # An offer with no number is for one (decision 0028).
     @impl true
-    def run(rows, seller, %{item: {want, word}}) do
-      with {:ok, item} <- Checks.stocked(rows, seller, word),
+    def run(rows, seller, %Command{what: {want, _item}} = command) do
+      with {:ok, item} <- Checks.stocked(rows, seller, command),
            {:ok, n} <- Checks.stock(rows, seller, {item, Checks.one(want)}),
            price = Facts.price(rows, seller, item),
            :ok <- Checks.priced(rows, {seller, item}, price) do
@@ -272,17 +300,17 @@ defmodule TalesForge.Game.Chronicle.Commands do
     def parse(words), do: Grammar.parse(grammar(), words)
 
     @impl true
-    def run(rows, actor, %{item: {:coins, copper}, person: person_word}) do
-      with {:ok, person} <- Checks.person(rows, actor, person_word),
+    def run(rows, actor, %Command{what: {:coins, copper}} = command) do
+      with {:ok, person} <- Checks.person(rows, actor, command),
            :ok <- Checks.coin(rows, {actor, copper}, "you have too little coin") do
         {:ok, Checks.pay(rows, {actor, person}, copper),
          "You give #{Prices.money(copper)} to #{Facts.name(rows, person)}."}
       end
     end
 
-    def run(rows, actor, %{item: {want, word}, person: person_word}) do
-      with {:ok, person} <- Checks.person(rows, actor, person_word),
-           {:ok, item, n} <- Checks.carried(rows, actor, {word, want}) do
+    def run(rows, actor, %Command{what: {_want, _item}} = command) do
+      with {:ok, person} <- Checks.person(rows, actor, command),
+           {:ok, item, n} <- Checks.carried(rows, actor, command) do
         facts = Checks.move(rows, {item, n}, {actor, person})
         {:ok, facts, "You give #{Checks.some(rows, item, n)} to #{Facts.name(rows, person)}."}
       end
@@ -312,9 +340,9 @@ defmodule TalesForge.Game.Chronicle.Commands do
     # A buy with no number is for one (decision 0028): a seller's stock is
     # not the buyer's stack.
     @impl true
-    def run(rows, actor, %{item: {want, word}, person: npc_word}) do
-      with {:ok, npc} <- Checks.person(rows, actor, npc_word),
-           {:ok, item} <- Checks.stocked(rows, npc, word),
+    def run(rows, actor, %Command{what: {want, _item}} = command) do
+      with {:ok, npc} <- Checks.person(rows, actor, command),
+           {:ok, item} <- Checks.stocked(rows, npc, command),
            {:ok, n} <- Checks.stock(rows, npc, {item, Checks.one(want)}) do
         bought(rows, actor, {npc, item, n})
       end
@@ -358,9 +386,9 @@ defmodule TalesForge.Game.Chronicle.Commands do
     def parse(words), do: Grammar.parse(grammar(), words)
 
     @impl true
-    def run(rows, actor, %{item: {want, word}, person: npc_word}) do
-      with {:ok, npc} <- Checks.person(rows, actor, npc_word),
-           {:ok, item, n} <- Checks.carried(rows, actor, {word, want}),
+    def run(rows, actor, %Command{what: {_want, _item}} = command) do
+      with {:ok, npc} <- Checks.person(rows, actor, command),
+           {:ok, item, n} <- Checks.carried(rows, actor, command),
            :ok <- buys(rows, npc, item) do
         sold(rows, actor, {npc, item, n})
       end
@@ -485,7 +513,7 @@ defmodule TalesForge.Game.Chronicle.Commands do
     def parse(words), do: Grammar.parse(grammar(), words)
 
     @impl true
-    def run(_rows, _actor, args), do: {:ask, args}
+    def run(_rows, _actor, %Command{} = command), do: {:ask, command}
   end
 
   defmodule OfferLead do
@@ -518,7 +546,7 @@ defmodule TalesForge.Game.Chronicle.Commands do
     def parse(words), do: Grammar.parse(grammar(), words)
 
     @impl true
-    def run(rows, actor, %{hook: hook, character: character, offerable: offerable}) do
+    def run(rows, actor, %Command{about: hook, who: character, offerable: offerable}) do
       cond do
         hook not in Hooks.known(rows, actor) ->
           {:refused, "#{Facts.name(rows, actor)} does not know the lead #{hook}"}

@@ -1,6 +1,7 @@
 defmodule TalesForge.Game.Chronicle.Commands.PickUp do
   @moduledoc "`/pick up <item>`: the actor takes items from the ground or from an open container here (#990)."
 
+  alias TalesForge.Game.Chronicle.Command
   alias TalesForge.Game.Chronicle.Commands.Checks
   alias TalesForge.Game.Chronicle.Commands.Grammar
   alias TalesForge.Game.Chronicle.Containers
@@ -20,13 +21,13 @@ defmodule TalesForge.Game.Chronicle.Commands.PickUp do
   def parse(words), do: Grammar.parse(grammar(), words)
 
   @impl true
-  def run(rows, actor, %{item: {want, word}}) do
+  def run(rows, actor, %Command{what: {want, item}} = command) do
     seen = Facts.perceived(rows, actor).items
+    {_want, word} = Command.typed(command, :what)
 
-    case Facts.resolve(rows, seen, word) do
-      nil -> not_seen(rows, actor, word)
-      item -> take(rows, actor, {item, want})
-    end
+    if item in seen,
+      do: take(rows, actor, {item, want}),
+      else: not_seen(rows, actor, word)
   end
 
   defp take(rows, actor, {item, want}) do

@@ -36,7 +36,7 @@ defmodule TalesForge.Game.Chronicle.NpcLead do
     commands = Allowed.commands(State.rows(turn), npc, player)
 
     case adapter().read(text, commands, session_id: session.id) do
-      {:ok, "offer_lead " <> hook} ->
+      {:ok, %{verb: "offer_lead", hook: hook}} when is_binary(hook) ->
         {_reply, turn} = State.book(turn, {:offer_lead, npc, player, String.trim(hook)})
         turn
 

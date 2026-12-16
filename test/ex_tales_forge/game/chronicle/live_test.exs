@@ -9,6 +9,7 @@ defmodule TalesForge.Game.Chronicle.LiveTest do
   alias TalesForge.Game.Checks.PremiseCheck
   alias TalesForge.Game.Checks.StateFacts
   alias TalesForge.Game.Chronicle
+  alias TalesForge.Game.Chronicle.Command
   alias TalesForge.Game.Chronicle.Facts
   alias TalesForge.Game.Schemas.SessionEvent
   alias TalesForge.Game.Sessions
@@ -97,7 +98,7 @@ defmodule TalesForge.Game.Chronicle.LiveTest do
 
       assert {:ok, %{status: :chronicle, said: said}} = say(id, "I buy a stew from Brenna.")
       assert_received {:jev_read, "I buy a stew from Brenna.", _commands}
-      assert said.command == "/buy stew from brenna"
+      assert %Command{verb: :buy, what: {:all, "stew"}, who: "brenna"} = said.command
       assert held(id, me) == [{"knife", 2}, {"stew", 1}]
       assert purse(id, me) == 5
       assert tick(id) == 1
@@ -136,7 +137,7 @@ defmodule TalesForge.Game.Chronicle.LiveTest do
 
       assert {:ok, %{status: :chronicle, said: said}} = say(id, "/sell")
       assert {:clarify, %{verb: "sell", argument: :item, problem: :missing}} = said.outcome
-      assert said.command == "/sell"
+      assert %Command{verb: :sell, input: "/sell"} = said.command
       assert said.prose == "Sell what, friend?"
       assert said.facts == []
 
@@ -258,10 +259,10 @@ defmodule TalesForge.Game.Chronicle.LiveTest do
   test "\"Yes.\" to an NPC's open offer completes the trade through the chronicle",
        %{id: id, me: me} do
     reads(%{"Yes." => "/accept"})
-    assert {:ok, _} = Chronicle.run(id, {:command, "brenna", "/offer stew"})
+    assert {:ok, _} = ChronicleTyped.run(id, "brenna", "/offer stew")
 
     assert {:ok, %{status: :chronicle, said: said}} = say(id, "Yes.")
-    assert said.command == "/accept"
+    assert %Command{verb: :accept} = said.command
     assert held(id, me) == [{"knife", 2}, {"stew", 1}]
     assert purse(id, me) == 5
   end

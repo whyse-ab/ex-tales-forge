@@ -8,6 +8,7 @@ defmodule TalesForge.Game.Chronicle.Commands.Go do
   `chronicle.refusal` and uses no tick. Players and NPCs use the same checks.
   """
 
+  alias TalesForge.Game.Chronicle.Command
   alias TalesForge.Game.Chronicle.Commands.Grammar
   alias TalesForge.Game.Chronicle.Facts
   alias TalesForge.Game.Rules.Movement
@@ -31,7 +32,7 @@ defmodule TalesForge.Game.Chronicle.Commands.Go do
   def parse(words), do: Grammar.parse(grammar(), words)
 
   @impl true
-  def run(rows, actor, %{place: words}) do
+  def run(rows, actor, %Command{where: words}) do
     world = Facts.world(rows)
     from = Facts.place(rows, actor)
 

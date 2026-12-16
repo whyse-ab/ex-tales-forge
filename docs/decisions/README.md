@@ -71,3 +71,4 @@ Each file has:
 - [0054, Items live in an object tree](0054-items-live-in-an-object-tree.md)
 - [0055, Skills and checks go back to d20](0055-skills-back-to-d20.md)
 - [0056, Places author their containers in the world data](0056-places-author-their-containers.md)
+- [0059, A command is a verb, slots and a time cost](0059-a-command-is-a-verb-slots-and-a-time-cost.md)

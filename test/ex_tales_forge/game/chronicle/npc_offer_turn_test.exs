@@ -9,6 +9,7 @@ defmodule TalesForge.Game.Chronicle.NpcOfferTurnTest do
   import TalesForge.PlaytestHelpers, only: [stub_llm: 1]
 
   alias TalesForge.Game.Chronicle
+  alias TalesForge.Game.Chronicle.Command
   alias TalesForge.Game.Chronicle.Facts
   alias TalesForge.Game.Chronicle.Session
   alias TalesForge.Game.Instance
@@ -118,7 +119,7 @@ defmodule TalesForge.Game.Chronicle.NpcOfferTurnTest do
     ale = Facts.quantity(rows(id), "ale_mug", Facts.stock_holder(rows(id), brenna))
 
     assert {:ok, %{status: :chronicle, said: said}} = Sessions.submit_message(id, "ok")
-    assert said.command == "/accept"
+    assert %Command{verb: :accept} = said.command
     assert {:ok, _bought} = said.outcome
 
     assert Chronicle.purse(rows(id), me) == purse - 2
@@ -130,7 +131,7 @@ defmodule TalesForge.Game.Chronicle.NpcOfferTurnTest do
     say(id, "/say what does ale cost? to brenna")
     before = goods(id, me)
 
-    assert {:ok, %{status: :chronicle, said: %{command: "/decline"}}} =
+    assert {:ok, %{status: :chronicle, said: %{command: %Command{verb: :decline}}}} =
              Sessions.submit_message(id, "nah")
 
     assert Chronicle.open_offer(rows(id), me) == nil
@@ -197,7 +198,9 @@ defmodule TalesForge.Game.Chronicle.NpcOfferTurnTest do
     assert [%{"seller" => ^brenna, "to" => ^me, "copper" => 2}] = offers(id)
     assert heard(prompt, "innkeep") =~ "Ale for 2 copper"
 
-    assert {:ok, %{said: %{command: "/accept"}}} = Sessions.submit_message(id, "yes")
+    assert {:ok, %{said: %{command: %Command{verb: :accept}}}} =
+             Sessions.submit_message(id, "yes")
+
     assert Chronicle.open_offer(rows(id), me) == nil
   end
 

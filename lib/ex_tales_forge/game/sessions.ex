@@ -34,6 +34,7 @@ defmodule TalesForge.Game.Sessions do
   alias TalesForge.AI.Jev
   alias TalesForge.Game.Actions.PlayerAction
   alias TalesForge.Game.Chronicle
+  alias TalesForge.Game.Chronicle.Command
   alias TalesForge.Game.Chronicle.Talk
   alias TalesForge.Game.CoinLine
   alias TalesForge.Game.Context
@@ -260,11 +261,14 @@ defmodule TalesForge.Game.Sessions do
   defp chronicle_command(session_id, text, opts) do
     with nil <- opts[:clarification_id],
          actor when is_binary(actor) <- Chronicle.Cast.player(session_id),
-         %{command: command} = said when is_binary(command) <-
+         %{command: %Command{} = command} = said <-
            Talk.player(session_id, actor, text) do
       case said.outcome do
-        {kind, _args} when kind in [:ask, :said] -> {:turn, command}
-        _chronicle -> {:ok, %{status: :chronicle, said: said}}
+        {kind, _args} when kind in [:ask, :said] ->
+          {:turn, Command.turn_line(Chronicle.load(session_id), command, text)}
+
+        _chronicle ->
+          {:ok, %{status: :chronicle, said: said}}
       end
     else
       _turn -> {:turn, text}

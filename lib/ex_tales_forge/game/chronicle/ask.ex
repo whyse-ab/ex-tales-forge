@@ -27,8 +27,8 @@ defmodule TalesForge.Game.Chronicle.Ask do
   """
   @spec read(State.t()) :: t() | nil
   def read(%State{session: session, raw_action: command}) when is_binary(command) do
-    with {:ok, {Commands.Ask, %{person: person, hook: word}}} <-
-           Commands.parse(String.trim(command)),
+    with {:ok, %{person: person, hook: word}} <-
+           Commands.Ask.parse(String.split(command)),
          player when is_binary(player) <- Cast.player(session.id) do
       answer(%{id: session.id, player: player, command: command, person: person, word: word})
     else
