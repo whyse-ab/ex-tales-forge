@@ -67,7 +67,7 @@ Environment variable **names** (see `.env.example` and `config/runtime.exs`; nev
 
 The front door is public at `/`. Playing locally needs Sign in with X configured.
 
-Run `mix ci` once, right before opening the PR, not on each push. Do not open the PR until it is green. It runs the checks of the CI Test and Dialyzer jobs. While working, run only the affected tests with `/workspace/bobby/bin/test.sh --changed` (the test files touched on the branch, plus the tests that mirror touched `lib/` files) or `mix test <files>`, even when many tests fail. Rerun the full suite only after a code change that is meant to fix full-suite failures. CI stays the safety net for every push. `mix ci --fast` skips Dialyzer and the docs for quick loops.
+Run `mix ci` once, right before opening the PR, not on each push. Do not open the PR until it is green. It runs the checks of the CI Test and Dialyzer jobs. While working, run only the affected tests with `/workspace/bobby/bin/test.sh --changed` (the test files touched on the branch, plus the tests that mirror touched `lib/` files) or `mix test <files>`, even when many tests fail. Rerun the full suite only after a code change that is meant to fix full-suite failures. After a CI failure or review rework, rerun only the affected tests plus `mix compile --warnings-as-errors`, and let GitHub CI run the full suite. CI stays the safety net for every push. `mix ci --fast` skips Dialyzer and the docs for quick loops.
 
 ## License
 
