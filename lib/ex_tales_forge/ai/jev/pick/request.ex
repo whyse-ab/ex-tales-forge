@@ -8,6 +8,7 @@ defmodule TalesForge.AI.Jev.Pick.Request do
   require Logger
 
   @max_options 254
+  @none "A gesture (such as a nod, a wave or a sigh) or an action that has no command."
 
   @typedoc "The text, the `pick` question and the option of each label."
   @type t :: %{state: String.t(), questions: keyword(), labels: %{atom() => String.t()}}
@@ -28,7 +29,7 @@ defmodule TalesForge.AI.Jev.Pick.Request do
 
   def new(text, options, opts) do
     labels = options |> Enum.with_index(1) |> Map.new(fn {option, i} -> {:"o#{i}", option} end)
-    question = {opts[:question], Map.put(labels, :none, "None of these.")}
+    question = {opts[:question], Map.put(labels, :none, @none)}
     {:ok, %{state: text, questions: [pick: question], labels: labels}}
   end
 

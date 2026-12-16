@@ -73,9 +73,15 @@ defmodule TalesForge.Ops.Eval.MudSpeakTest do
     assert report =~ "| emote | 7/7 (100.0%) | 100.0% |"
 
     assert report =~
-             "| ms-ps01 | plain_speech | Good evening, mam | `/say to brenna holt` | `none` |"
+             "| ms-ps01 | plain_speech | Good evening, mam | `/say` | `none` |"
 
     assert Enum.map(m.shapes, &elem(&1, 0)) == Enum.sort(@shapes)
-    assert m.jev_calls == Enum.count(items(), &(not String.starts_with?(&1["text"], "'")))
+    # A short yes or no to an open offer is read in Elixir, with no Jev call (#977).
+    assert m.jev_calls ==
+             Enum.count(
+               items(),
+               &(not String.starts_with?(&1["text"], "'") and
+                   &1["id"] not in ~w(ms-br05 ms-br06 ms-br07 ms-br10))
+             )
   end
 end

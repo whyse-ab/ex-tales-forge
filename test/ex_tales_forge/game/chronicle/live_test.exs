@@ -89,7 +89,7 @@ defmodule TalesForge.Game.Chronicle.LiveTest do
     end
 
     test "the same buy as free text plays on the chronicle, not as a turn", %{id: id, me: me} do
-      reads(%{"I buy a stew from Brenna." => "/buy stew from brenna"})
+      reads(%{"I buy a stew from Brenna." => "/buy stew"})
 
       assert {:ok, %{status: :chronicle, said: said}} = say(id, "I buy a stew from Brenna.")
       assert_received {:jev_read, "I buy a stew from Brenna.", _commands}
@@ -236,10 +236,10 @@ defmodule TalesForge.Game.Chronicle.LiveTest do
       # Jev picks one of the allowed commands, so "a knife" sells the stack:
       # the allowed /sell names no number.
       reads(%{
-        "I sell my knives to Brenna." => "/sell knife to brenna",
+        "I sell my knives to Brenna." => "/sell knife",
         "I pick up the axe." => "/pick up axe",
-        "I give Brenna the axe." => "/give axe to brenna",
-        "I buy a stew." => "/buy stew from brenna",
+        "I give Brenna the axe." => "/give axe",
+        "I buy a stew." => "/buy stew",
         "I drop the stew." => "/drop stew"
       })
 

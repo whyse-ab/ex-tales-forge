@@ -1,20 +1,3 @@
-defmodule TalesForge.Game.Chronicle.Talk.Adapter do
-  @moduledoc """
-  The behaviour of a `TalesForge.Game.Chronicle.Talk` adapter (the model
-  adapter, the test stub). `read/3` is the Jev call: words in, one command
-  out. `speak/3` is the LLM call: prose out. The call-type rule keeps them
-  apart: the LLM gives no structured output.
-  """
-
-  @doc "Picks the command in `commands` that `text` asks for, or `:none`."
-  @callback read(text :: String.t(), commands :: [String.t()], opts :: keyword()) ::
-              {:ok, String.t()} | :none
-
-  @doc "Writes prose for the `system` and `user` prompts."
-  @callback speak(system :: String.t(), user :: String.t(), opts :: keyword()) ::
-              {:ok, String.t()} | {:error, term()}
-end
-
 defmodule TalesForge.Game.Chronicle.Talk do
   @moduledoc """
   Words on top of the chronicle (`TalesForge.Game.Chronicle`), decision 0025
@@ -23,8 +6,12 @@ defmodule TalesForge.Game.Chronicle.Talk do
   Players and NPCs use the same path: words, then Jev, then a typed command,
   then the engine. Input that starts with `/` is a slash command and goes
   straight to the engine, and so does input that starts with `'` (the
-  shortcut for `/say`). When Jev picks a `/say to <person>` line, the code
-  adds the speaker's own words, unchanged (#964). The commands and their
+  shortcut for `/say`). While an offer to the actor is open, a short yes or
+  no is `/accept` or `/decline`, in Elixir before Jev (#977). When Jev picks
+  the `/say` line, the code adds the speaker's own words, unchanged (#964).
+  The catalogue leaves the person out of the lines of `/ask`, `/buy`,
+  `/give`, `/sell` and `/say`, and the code fills the person
+  (`TalesForge.Game.Chronicle.Talk.Read`). The commands and their
   grammar are the modules of
   `TalesForge.Game.Chronicle.Commands`, and Jev's catalogue is generated from them
   (`Allowed.commands/3`). A known verb with a missing or unclear argument
@@ -49,9 +36,9 @@ defmodule TalesForge.Game.Chronicle.Talk do
 
   alias TalesForge.Game.Chronicle
   alias TalesForge.Game.Chronicle.Allowed
-  alias TalesForge.Game.Chronicle.Commands
   alias TalesForge.Game.Chronicle.Facts
   alias TalesForge.Game.Chronicle.Talk.Question
+  alias TalesForge.Game.Chronicle.Talk.Read
 
   @narrator "You are the narrator of a fantasy tale. Narrate in two or three sentences, " <>
               "in the second person, what the character does and perceives. " <>
@@ -68,8 +55,9 @@ defmodule TalesForge.Game.Chronicle.Talk do
 
   @doc """
   Plays one line of player text for `actor`. Slash input goes straight to the
-  engine. Other text goes to Jev, which picks a command or none (speech).
-  The LLM narrates the resolved facts. `narration` is the narrator input.
+  engine. Other text goes to Jev, which picks a command or none (a gesture
+  or an action with no command). The LLM narrates the resolved facts.
+  `narration` is the narrator input.
   """
   @spec player(Ecto.UUID.t(), String.t(), String.t()) :: said()
   def player(session_id, actor, <<lead, _::binary>> = input) when lead in [?/, ?'],
@@ -77,16 +65,17 @@ defmodule TalesForge.Game.Chronicle.Talk do
 
   def player(session_id, actor, text), do: session_id |> read(actor, text) |> narrate()
 
-  # The one path for player and NPC words: Jev picks a command, the engine checks it.
-  # Two-step rule (#922): game code offers `/accept` and `/decline` to Jev
-  # only while an offer to `actor` is open (`Allowed.commands/2`). Jev reads
-  # "Yes." as one of them. With no open offer, "Yes." is just talk.
+  # The one path for player words: a short yes or no to an open offer is
+  # `/accept` or `/decline` (#977). Else Jev picks a catalogue line, the
+  # code fills the words and the person, and the engine checks it.
   defp read(session_id, actor, text) do
     rows = Chronicle.load(session_id)
+    commands = Allowed.commands(rows, actor)
+    picked = Read.pick({rows, actor}, text, &adapter().read(&1, commands, session_id: session_id))
 
-    case adapter().read(text, Allowed.commands(rows, actor), session_id: session_id) do
-      {:ok, command} -> resolve(session_id, actor, Commands.Say.with_words(command, text))
-      :none -> %{session_id: session_id, actor: actor, command: nil, outcome: :speech, facts: []}
+    case picked do
+      nil -> %{session_id: session_id, actor: actor, command: nil, outcome: :speech, facts: []}
+      command -> resolve(session_id, actor, command)
     end
   end
 
@@ -140,33 +129,4 @@ defmodule TalesForge.Game.Chronicle.Talk do
   defp adapter,
     do:
       Application.get_env(:ex_tales_forge, :chronicle_talk, TalesForge.Game.Chronicle.Talk.Models)
-end
-
-defmodule TalesForge.Game.Chronicle.Talk.Models do
-  @moduledoc """
-  The model adapter of `TalesForge.Game.Chronicle.Talk`: Jev reads the words
-  (`TalesForge.AI.Jev.pick/3`) and the LLM writes the prose
-  (`TalesForge.AI.LLM.Prose.complete/3`).
-  """
-
-  @behaviour TalesForge.Game.Chronicle.Talk.Adapter
-
-  @question "Which game command does this text ask for? Pick none for talk that asks for " <>
-              "no command."
-
-  @impl true
-  def read(text, commands, opts),
-    do:
-      TalesForge.AI.Jev.pick(text, commands,
-        question: @question,
-        purpose: "chronicle_read",
-        session_id: opts[:session_id]
-      )
-
-  @doc "The question of `read/3` to Jev. The eval (#974) asks the same question."
-  @spec question() :: String.t()
-  def question, do: @question
-
-  @impl true
-  def speak(system, user, opts), do: TalesForge.AI.LLM.Prose.complete(system, user, opts)
 end

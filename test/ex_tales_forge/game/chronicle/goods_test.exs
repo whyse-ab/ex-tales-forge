@@ -259,9 +259,9 @@ defmodule TalesForge.Game.Chronicle.GoodsTest do
 
     test "commands/2 names the new verbs, and /accept only while an offer is open", %{id: id} do
       commands = Allowed.commands(rows(id), "gavin")
-      assert "/sell axe to brenna" in commands
+      assert "/sell axe" in commands
       assert "/drop arrows" in commands
-      assert "/give axe to brenna" in commands
+      assert "/give axe" in commands
       refute "/accept" in commands
 
       cmd(id, "brenna", "/offer stew")

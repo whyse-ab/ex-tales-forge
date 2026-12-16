@@ -238,7 +238,7 @@ defmodule TalesForge.Game.Chronicle.HooksTest do
       gm_prompt(self(), "Brenna nods.")
 
       Application.put_env(:ex_tales_forge, :chronicle_talk_reads, %{
-        "Brenna, what was that about Osric?" => "/ask brenna holt about osric_nest"
+        "Brenna, what was that about Osric?" => "/ask about osric_nest"
       })
 
       assert {:ok, %{status: :processing}} =

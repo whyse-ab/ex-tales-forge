@@ -47,15 +47,6 @@ defmodule TalesForge.Game.Chronicle.Commands.Say do
     end
   end
 
-  @doc """
-  The `/say` command for the line `command` that Jev picked, with the
-  speaker's own `text` as the words: `/say to brenna` becomes
-  `/say Good evening, mam to brenna`. Any other command stays as it is.
-  """
-  @spec with_words(String.t(), String.t()) :: String.t()
-  def with_words("/say to " <> person, text), do: "/say #{String.trim(text)} to #{person}"
-  def with_words(command, _text), do: command
-
   # The words and the person of "<words> to <person>", split at the last
   # "to", when the text after it names a person of the chronicle.
   defp addressed(rows, text) do

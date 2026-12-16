@@ -13,8 +13,8 @@ defmodule TalesForge.Game.Chronicle.Talk.Npc do
 
   alias TalesForge.Game.Chronicle
   alias TalesForge.Game.Chronicle.Allowed
-  alias TalesForge.Game.Chronicle.Commands
   alias TalesForge.Game.Chronicle.Facts
+  alias TalesForge.Game.Chronicle.Talk.Read
 
   @tries 2
 
@@ -61,10 +61,11 @@ defmodule TalesForge.Game.Chronicle.Talk.Npc do
   # `rows`, giving the rows after it.
   defp read_line({session_id, rows}, npc, text) do
     case adapter().read(text, Allowed.commands(rows, npc), session_id: session_id) do
-      {:ok, command} ->
-        command = Commands.Say.with_words(command, text)
-        {{outcome, _new}, facts} = Chronicle.decide(rows, {:resolve, npc, command})
-        %{command: command, outcome: outcome, facts: facts, rows: rows ++ facts}
+      {:ok, line} ->
+        {{outcome, _new}, facts} =
+          Chronicle.decide(rows, {:resolve, npc, Read.command({rows, npc}, line, text)})
+
+        %{command: line, outcome: outcome, facts: facts, rows: rows ++ facts}
 
       :none ->
         %{command: nil, outcome: :speech, facts: [], rows: rows}

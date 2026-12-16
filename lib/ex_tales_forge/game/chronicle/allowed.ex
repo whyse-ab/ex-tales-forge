@@ -35,13 +35,13 @@ defmodule TalesForge.Game.Chronicle.Allowed do
   @doc """
   Every command that `actor` can name, for Jev to pick from (#915). The
   catalogue is generated: each command module of `Commands.all/0` gives its
-  grammar, and the grammar is filled with the items and hooks of the
-  chronicle and the people here (#964: with every person of the world the
-  list grew past the 254 options that one Jev pick takes). The
+  grammar, and the grammar is filled with the items, hooks and places of the
+  chronicle. A person argument gets no slot (#977): the list does not grow
+  with the number of people, and the code fills the person from the text or
+  the people here (`TalesForge.Game.Chronicle.Talk.Read`). The
   list also holds commands that the engine refuses, so the engine decides and
   Jev only reads the words. A free text argument (`:words`) gets no slot:
-  `/say to <person>` is one line for each person here, and the code adds the
-  words (`TalesForge.Game.Chronicle.Commands.Say.with_words/2`). `/accept` and `/decline` are
+  `/say` is one line, and the code adds the words and the listener (`TalesForge.Game.Chronicle.Talk.Read`). `/accept` and `/decline` are
   in it only while an offer to `actor` is open (the two-step rule). An NPC
   move `offer_lead <hook>` is in the list only while it is an allowed move
   for `actor` and `character` (the merged layers).
@@ -70,7 +70,6 @@ defmodule TalesForge.Game.Chronicle.Allowed do
   defp values(rows, actor, character) do
     %{
       items: Enum.map(Facts.items(rows), &Facts.name(rows, &1)),
-      people: Enum.map(Facts.perceived(rows, actor).people, &Facts.word(rows, &1)),
       hooks: Enum.map(Hooks.hooks(rows), & &1.id),
       open_offer: Offers.open(rows, actor) != nil,
       offerable: offerable(rows, actor, character),
@@ -82,10 +81,11 @@ defmodule TalesForge.Game.Chronicle.Allowed do
   defp offered?(_grammar, _values), do: true
 
   # The grammar with every combination of the values of its arguments. A
-  # free text argument has no values: the line leaves it out.
+  # free text argument and a person argument have no values: the line
+  # leaves them out (#977).
   defp lines(grammar, values) do
     grammar.args
-    |> Enum.reject(&(&1.type == :words))
+    |> Enum.reject(&(&1.type in [:words, :person]))
     |> Enum.reduce([grammar.verb], fn arg, lines ->
       for line <- lines, value <- slot(grammar, arg, values), do: line <> phrase(arg, value)
     end)
@@ -94,7 +94,6 @@ defmodule TalesForge.Game.Chronicle.Allowed do
   defp phrase(%{prep: nil}, value), do: " " <> value
   defp phrase(%{prep: prep}, value), do: " #{prep} #{value}"
 
-  defp slot(_grammar, %{type: :person}, values), do: values.people
   defp slot(_grammar, %{type: :place}, values), do: values.places
   defp slot(%{needs: :layers}, %{type: :hook}, values), do: values.offerable
   defp slot(_grammar, %{type: :hook}, values), do: values.hooks

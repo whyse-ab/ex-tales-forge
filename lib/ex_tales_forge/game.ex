@@ -220,4 +220,11 @@ defmodule TalesForge.Game do
   """
   @spec chronicle_pick_request(String.t(), [String.t()]) :: {:ok, map()} | :none
   defdelegate chronicle_pick_request(text, commands), to: Chronicle.Offline, as: :pick_request
+
+  @doc """
+  The command that Elixir picks before Jev for the free text of `actor` on
+  `rows`, or nil (`TalesForge.Game.Chronicle.Offline.answer/3`).
+  """
+  @spec chronicle_answer([Chronicle.row()], String.t(), String.t()) :: String.t() | nil
+  defdelegate chronicle_answer(rows, actor, text), to: Chronicle.Offline, as: :answer
 end

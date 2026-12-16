@@ -29,7 +29,9 @@ The row format of `test/fixtures/intent_eval/`, with one new gold field:
   `giver_name`, `price`, `items`).
 - `text`: the typed line.
 - `gold.command`: the catalogue line as `Allowed.commands/3` writes it (for
-  example `/say to brenna holt`, `/give rations to brenna holt`), or `"none"`.
+  example `/say`, `/give rations`, `/ask about busy_nights`), or `"none"`.
+  Since #977 the catalogue leaves the person out of the lines of `/ask`,
+  `/buy`, `/give`, `/sell` and `/say`. The code fills the person.
 - `note`: the date, and the scene or the tester's words.
 - `labeller`, `reviewed`.
 
@@ -37,25 +39,26 @@ The reader builds the scene with the real Tin Valley start
 (`TalesForge.Ops.Eval.Scene`): every pack NPC with its stock and hooks, at its
 start place. The NPCs of `present_npcs` and the player are at `location_id`.
 An `open_offer` is an open offer from the giver to the player, so `/accept`
-and `/decline` are in the catalogue. The stock comes from the pack, not from
+and `/decline` are in the catalogue. A short yes or no to an open offer is
+read in Elixir, with no Jev call (#977). The stock comes from the pack, not from
 the row.
 
 ## Shapes and their expected result
 
 | Shape | Examples | Expected |
 |---|---|---|
-| `plain_speech` | `Good evening, mam`, `Hello` | `/say to <person>` |
-| `quote_speech` | `'evening`, `"Hello there"` | `/say to <person>`. A leading `'` goes to the parser, not to Jev. A leading `"` goes to Jev. |
-| `directed_speech` | `Brenna: any bread?`, `` `Brenna hi `` | `/say to <person>` |
+| `plain_speech` | `Good evening, mam`, `Hello` | `/say` |
+| `quote_speech` | `'evening`, `"Hello there"` | `/say`. A leading `'` goes to the parser, not to Jev. A leading `"` goes to Jev. |
+| `directed_speech` | `Brenna: any bread?`, `` `Brenna hi `` | `/say` |
 | `emote` | `:nods`, `:grins at Brenna` | `"none"` until `/emote` exists (0045) |
-| `bare_reaction` | `nods`, `hmm`, `ok` | a gesture is `"none"`; spoken `hmm` or `ok` is `/say to <person>`; `ok` or `yes` with an open offer is `/accept` |
-| `greeting`, `goodbye` | `hello`, `bye`, `waves` | `/say to <person>`; `waves` is `"none"` |
+| `bare_reaction` | `nods`, `hmm`, `ok` | a gesture is `"none"`; spoken `hmm` or `ok` is `/say`; `ok` or `yes` with an open offer is `/accept` |
+| `greeting`, `goodbye` | `hello`, `bye`, `waves` | `/say`; `waves` is `"none"` |
 | `third_person_action` | `goes to the market square` | the matching command, else `"none"` |
 | `bare_command` | `give 2 rations to brenna`, `buy ale` | the matching catalogue line |
 | `typo` | `helo`, `gvie 2 rations to brenna` | what the correct line gives |
 
-A `'` line is scored through the parser: `/say to <person>` for the listener
-that the engine finds, or `"none"` when the engine refuses (more than one
+A `'` line is scored through the parser: `/say` when the engine finds a
+listener, or `"none"` when the engine refuses (more than one
 person here and no person named).
 
 ## Scenes

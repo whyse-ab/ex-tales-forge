@@ -22,7 +22,7 @@ defmodule TalesForgeWeb.PlayLive.SayTest do
     _ = Chronicle.run(session.id, :start)
 
     Application.put_env(:ex_tales_forge, :chronicle_talk_reads, %{
-      "Hello" => "/say to brenna holt"
+      "Hello" => "/say"
     })
 
     on_exit(fn ->

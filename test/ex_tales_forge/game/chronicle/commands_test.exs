@@ -72,9 +72,9 @@ defmodule TalesForge.Game.Chronicle.CommandsTest do
 
     test "offers /ask and offer_lead lines, and /accept only while an offer is open" do
       lines = Allowed.commands(rows(), "gavin")
-      assert "/ask brenna about osric_nest" in lines
+      assert "/ask about osric_nest" in lines
       assert "/pick up axe" in lines
-      assert "/give 1 copper to brenna" in lines
+      assert "/give 1 copper" in lines
       refute "/accept" in lines
       refute Enum.any?(lines, &String.starts_with?(&1, "offer_lead"))
       assert "offer_lead osric_nest" in Allowed.commands(rows(), "brenna", "gavin")
@@ -93,7 +93,8 @@ defmodule TalesForge.Game.Chronicle.CommandsTest do
       assert "/decline" in Allowed.commands(open, "gavin")
     end
 
-    test "lists /say to <person> for each person here, not for the actor or a person elsewhere" do
+    # #977: the catalogue leaves the person out, so it does not grow with people.
+    test "lists one /say line, and no line names a person" do
       osric = [
         %{"fact" => "thing", "id" => "osric", "name" => "Osric", "kind" => "person"},
         %{"fact" => "at", "thing" => "osric", "place" => "square"}
@@ -104,10 +105,9 @@ defmodule TalesForge.Game.Chronicle.CommandsTest do
 
       lines = Allowed.commands(rows, "gavin")
 
-      assert "/say to brenna" in lines
-      refute "/say to gavin" in lines
-      refute Enum.any?(lines, &String.ends_with?(&1, "osric"))
-      assert "/say to gavin" in Allowed.commands(rows, "brenna")
+      assert "/say" in lines
+      refute Enum.any?(lines, &(&1 =~ ~r/\b(brenna|gavin|osric)\b/))
+      assert "/say" in Allowed.commands(rows, "brenna")
     end
 
     # #964: with every person of the world, the Tin Valley catalogue had 707
@@ -125,7 +125,7 @@ defmodule TalesForge.Game.Chronicle.CommandsTest do
       on_exit(fn -> Application.delete_env(:ex_tales_forge, :extra_chronicle_commands) end)
 
       assert Wave in Commands.all()
-      assert "/wave at brenna" in Allowed.commands(rows(), "gavin")
+      assert "/wave" in Allowed.commands(rows(), "gavin")
       assert {:ok, {Wave, %{person: "brenna"}}} = Commands.parse("/wave at brenna")
 
       assert {:clarify, %{verb: "wave", argument: :person, problem: :missing}} =
