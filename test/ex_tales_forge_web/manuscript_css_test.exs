@@ -164,6 +164,19 @@ defmodule TalesForgeWeb.ManuscriptCssTest do
     end
   end
 
+  test "a laptop: the two book pages share one width, and the book is in the centre (#1019)" do
+    laptop = "@media (width >= 64rem)"
+    book = rule(@manuscript, ".ui-manuscript #play-book", laptop)
+    assert book["--ms-page"] == "70ch"
+    assert book["padding"] == "1rem 3.5rem"
+
+    for page <- [".ui-manuscript #story-column", ".ui-manuscript #play-sheet"] do
+      rule = rule(@manuscript, page, laptop)
+      assert rule["flex"] == "0 1 var(--ms-page)", page
+      assert rule["max-width"] == "var(--ms-page)", page
+    end
+  end
+
   test "the reader sees a loose rule, a loose list item and a bare at-rule" do
     css =
       ".ui-manuscript a, :is(b, c) { color: red } @media (min-width: 1px) { p { x: y } } @keyframes spin { to { x: y } }"
