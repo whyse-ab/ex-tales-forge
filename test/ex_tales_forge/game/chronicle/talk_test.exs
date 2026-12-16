@@ -86,6 +86,23 @@ defmodule TalesForge.Game.Chronicle.TalkTest do
     assert purses(id) == {5, 25}
   end
 
+  test "Jev picks /say to brenna and the code adds the player's own words, unchanged", %{id: id} do
+    Application.put_env(:ex_tales_forge, :chronicle_talk_reads, %{
+      "Good evening, mam" => "/say to brenna"
+    })
+
+    said = Talk.player(id, "gavin", "Good evening, mam")
+
+    assert_received {:jev_read, "Good evening, mam", commands}
+    assert "/say to brenna" in commands
+    assert said.command == "/say Good evening, mam to brenna"
+    assert {:said, _reply} = said.outcome
+    assert said.prose == nil
+
+    assert [%{"speaker" => "gavin", "listener" => "brenna", "words" => "Good evening, mam"}] =
+             for(%{payload: %{"fact" => "said"} = fact} <- rows(id), do: fact)
+  end
+
   test "slash input goes straight to the engine, with no Jev read", %{id: id} do
     said = Talk.player(id, "gavin", "/pick up axe")
 

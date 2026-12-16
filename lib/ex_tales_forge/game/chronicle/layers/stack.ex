@@ -44,8 +44,14 @@ defmodule TalesForge.Game.Chronicle.Layers.Stack do
       Layers.verb(Commands.Drop, carried) ++
       Layers.verb(Commands.Give, give_targets({rows, actor}, {carried, people})) ++
       Layers.verb(Commands.Offer, wares(rows, actor)) ++
-      Layers.Hooks.visible(rows, actor, seen.people)
+      Layers.Hooks.visible(rows, actor, seen.people) ++
+      say_verb(seen)
   end
+
+  # `/say` while a person is here (#964). The words are free text, so the
+  # chip is the verb only.
+  defp say_verb(%{people: []}), do: []
+  defp say_verb(_seen), do: [%{verb: Commands.Say.grammar().verb, targets: []}]
 
   defp wares(rows, actor), do: Enum.map(Facts.wares(rows, actor), & &1.item)
 

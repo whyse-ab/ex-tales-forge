@@ -1,0 +1,35 @@
+defmodule TalesForge.Game.Chronicle.Say do
+  @moduledoc """
+  The `/say` of a turn (#964, decision 0044). The turn plays the `/say`
+  command, which booked its `said` fact first (facts first, decision 0025).
+  The listener gets the words in its NPC context for this one turn, so it
+  answers in character.
+  """
+
+  alias TalesForge.Game.Chronicle
+  alias TalesForge.Game.Chronicle.Cast
+  alias TalesForge.Game.Chronicle.Commands
+  alias TalesForge.Game.Chronicle.Facts
+  alias TalesForge.Game.Chronicle.Session
+  alias TalesForge.Game.Turn.State
+
+  @typedoc "What the player said this turn: the slug of the listener and the words."
+  @type t :: %{npc: String.t() | nil, words: String.t()}
+
+  @doc "The `/say` of the turn: the last `said` fact of the player, or nil."
+  @spec read(State.t()) :: t() | nil
+  def read(%State{session: session, raw_action: raw}) when is_binary(raw) do
+    with {:ok, {Commands.Say, _args}} <- Commands.parse(String.trim(raw)),
+         player when is_binary(player) <- Cast.player(session.id),
+         %{"listener" => listener, "words" => words} <- last(Chronicle.load(session.id), player) do
+      %{npc: Session.slug(session.id, listener), words: words}
+    else
+      _no_say -> nil
+    end
+  end
+
+  def read(_turn), do: nil
+
+  defp last(rows, speaker),
+    do: rows |> Facts.facts("said") |> Enum.filter(&(&1["speaker"] == speaker)) |> List.last()
+end

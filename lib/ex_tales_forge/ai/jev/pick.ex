@@ -12,15 +12,23 @@ defmodule TalesForge.AI.Jev.Pick do
 
   @model "jev-1.13.0"
   @timeout_ms 15_000
+  @max_options 254
 
   @doc """
   Picks the option in `options` that `text` asks for. Replies `{:ok, option}`,
   or `:none` when no option fits, there are no options or the call fails.
+  More than #{@max_options} options make no call and reply `:none`.
   Options: `:question` (the instruction to Jev), `:purpose` (the ai_calls
   purpose) and `:session_id`.
   """
   @spec pick(String.t(), [String.t()], keyword()) :: {:ok, String.t()} | :none
   def pick(_text, [], _opts), do: :none
+
+  # A Jev choice takes at most 255 options, `none` included (#964).
+  def pick(_text, options, opts) when length(options) > @max_options do
+    Logger.error("jev pick skipped purpose=#{opts[:purpose]} options=#{length(options)}")
+    :none
+  end
 
   def pick(text, options, opts) do
     labels = options |> Enum.with_index(1) |> Map.new(fn {option, i} -> {:"o#{i}", option} end)

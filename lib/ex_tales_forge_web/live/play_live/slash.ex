@@ -35,9 +35,9 @@ defmodule TalesForgeWeb.PlayLive.Slash do
   def event(socket, "slash_key", %{"key" => key}), do: key(socket, key)
   def event(socket, _event, _params), do: socket
 
-  @doc "True when the input is an `/ask` command, which plays a turn (#899)."
-  @spec ask?(String.t()) :: boolean()
-  def ask?(text), do: text |> String.trim() |> String.downcase() |> String.starts_with?("/ask ")
+  @doc "True when the input is an `/ask` (#899) or a `/say` (#964) command, which plays a turn."
+  @spec turn?(String.t()) :: boolean()
+  def turn?(text), do: List.first(String.split(String.downcase(text))) in ["/ask", "/say"]
 
   @doc "Runs a submitted slash command on the chronicle and shows its narration in the story."
   @spec submit(Phoenix.LiveView.Socket.t(), String.t()) :: Phoenix.LiveView.Socket.t()

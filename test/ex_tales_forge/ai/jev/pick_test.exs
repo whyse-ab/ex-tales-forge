@@ -46,4 +46,9 @@ defmodule TalesForge.AI.Jev.PickTest do
   test "makes no call for no options" do
     assert :none = pick("Good evening", [])
   end
+
+  # #964: Jev takes at most 255 options, none included; more raised in the play page.
+  test "makes no call and does not raise for more than 254 options" do
+    assert :none = pick("Hello", Enum.map(1..255, &"/go place #{&1}"))
+  end
 end

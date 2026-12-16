@@ -11,6 +11,7 @@ defmodule TalesForge.Game.Prompt do
   alias TalesForge.Game.Actions.PlayerAction
   alias TalesForge.Game.Chronicle.Ask
   alias TalesForge.Game.Chronicle.Hooks
+  alias TalesForge.Game.Chronicle.Say
   alias TalesForge.Game.Context
   alias TalesForge.Game.NarratedArrival
   alias TalesForge.Game.Rules.Actions
@@ -100,8 +101,10 @@ defmodule TalesForge.Game.Prompt do
   defp put_clarify(context, _none), do: context
 
   # The hooks and allowed moves of each present NPC for the player character,
-  # from the chronicle (#899), and this turn's `/ask` (`Chronicle.Ask`).
-  defp npc_hooks(%State{} = turn), do: Hooks.View.for_turn(turn, Ask.read(turn))
+  # from the chronicle (#899), this turn's `/ask` (`Chronicle.Ask`) and this
+  # turn's `/say` (`Chronicle.Say`, #964).
+  defp npc_hooks(%State{} = turn),
+    do: turn |> Hooks.View.for_turn(Ask.read(turn)) |> Map.put(:said, Say.read(turn))
 
   # INTENT_JEV=on: the GM's quote replaces overall_intent in the prompt only.
   defp gm_action(player_action, quote) when is_binary(quote) and quote != "",

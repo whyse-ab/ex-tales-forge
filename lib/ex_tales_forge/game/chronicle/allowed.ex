@@ -35,9 +35,13 @@ defmodule TalesForge.Game.Chronicle.Allowed do
   @doc """
   Every command that `actor` can name, for Jev to pick from (#915). The
   catalogue is generated: each command module of `Commands.all/0` gives its
-  grammar, and the grammar is filled with the items, people and hooks of the
-  chronicle. The list also holds commands that the engine refuses, so the
-  engine decides and Jev only reads the words. `/accept` and `/decline` are
+  grammar, and the grammar is filled with the items and hooks of the
+  chronicle and the people here (#964: with every person of the world the
+  list grew past the 254 options that one Jev pick takes). The
+  list also holds commands that the engine refuses, so the engine decides and
+  Jev only reads the words. A free text argument (`:words`) gets no slot:
+  `/say to <person>` is one line for each person here, and the code adds the
+  words (`TalesForge.Game.Chronicle.Commands.Say.with_words/2`). `/accept` and `/decline` are
   in it only while an offer to `actor` is open (the two-step rule). An NPC
   move `offer_lead <hook>` is in the list only while it is an allowed move
   for `actor` and `character` (the merged layers).
@@ -66,7 +70,7 @@ defmodule TalesForge.Game.Chronicle.Allowed do
   defp values(rows, actor, character) do
     %{
       items: Enum.map(Facts.items(rows), &Facts.name(rows, &1)),
-      people: for(id <- Facts.people(rows), id != actor, do: Facts.word(rows, id)),
+      people: Enum.map(Facts.perceived(rows, actor).people, &Facts.word(rows, &1)),
       hooks: Enum.map(Hooks.hooks(rows), & &1.id),
       open_offer: Offers.open(rows, actor) != nil,
       offerable: offerable(rows, actor, character),
@@ -77,9 +81,12 @@ defmodule TalesForge.Game.Chronicle.Allowed do
   defp offered?(%{needs: :open_offer}, values), do: values.open_offer
   defp offered?(_grammar, _values), do: true
 
-  # The grammar with every combination of the values of its arguments.
+  # The grammar with every combination of the values of its arguments. A
+  # free text argument has no values: the line leaves it out.
   defp lines(grammar, values) do
-    Enum.reduce(grammar.args, [grammar.verb], fn arg, lines ->
+    grammar.args
+    |> Enum.reject(&(&1.type == :words))
+    |> Enum.reduce([grammar.verb], fn arg, lines ->
       for line <- lines, value <- slot(grammar, arg, values), do: line <> phrase(arg, value)
     end)
   end

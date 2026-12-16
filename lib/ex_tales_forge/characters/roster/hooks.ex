@@ -2,7 +2,8 @@ defmodule TalesForge.Characters.Roster.Hooks do
   @moduledoc """
   The hooks of an NPC in the GM prompt (#899). The chronicle view
   (`TalesForge.Game.Chronicle.Hooks.View`) gives, by slug, the hook texts the
-  NPC can tell the player character now and its allowed moves. Without a
+  NPC can tell the player character now and its allowed moves, and what the
+  player said to the NPC this turn (`heard`, #964). Without a
   view (the notice profiles), the prompt shows the text of each pack hook.
   """
 
@@ -12,7 +13,14 @@ defmodule TalesForge.Characters.Roster.Hooks do
     context
     |> put_hooks(definition_hooks, hooks && hooks.views[context["id"]])
     |> put_asked(hooks && hooks.ask)
+    |> put_heard(hooks && hooks[:said])
   end
+
+  # The player said something to this NPC this turn (`/say`, #964).
+  defp put_heard(%{"id" => id} = context, %{npc: id, words: words}),
+    do: Map.put(context, "heard", "The character said to you: \"#{words}\"")
+
+  defp put_heard(context, _said), do: context
 
   # The player asked this NPC about a hook it does not know, or about no
   # known lead: the NPC turns the question down in character.

@@ -1,0 +1,71 @@
+defmodule TalesForgeWeb.PlayLive.SayTest do
+  # #964: the player talks to the people around them with /say. Jev is the
+  # stub (`TalesForge.Game.Chronicle.TalkStub`) and the GM is a stubbed LLM.
+  use TalesForgeWeb.ConnCase, async: false
+
+  import Phoenix.LiveViewTest
+  import TalesForge.PlaytestHelpers, only: [stub_llm: 1]
+
+  alias TalesForge.Game.Chronicle
+  alias TalesForge.Game.Instance
+  alias TalesForge.Game.Sessions
+
+  @reply ~s(Brenna Holt wipes her hands. "Evening, love. What will it be?")
+
+  setup %{conn: conn} do
+    on_exit(fn ->
+      System.put_env("LLM_PROVIDER", "mock")
+      System.delete_env("XAI_API_KEY")
+    end)
+
+    {:ok, session} = Sessions.create_session(%{name: "Say", adventure_id: "tin_valley"})
+    _ = Chronicle.run(session.id, :start)
+
+    Application.put_env(:ex_tales_forge, :chronicle_talk_reads, %{
+      "Hello" => "/say to brenna holt"
+    })
+
+    on_exit(fn ->
+      Application.delete_env(:ex_tales_forge, :chronicle_talk_reads)
+      if pid = Instance.whereis(session.id), do: GenServer.stop(pid)
+    end)
+
+    test_pid = self()
+
+    stub_llm(fn
+      :gm, user, _system ->
+        send(test_pid, {:gm_prompt, user})
+        %{"narrative" => @reply}
+
+      _kind, _user, _system ->
+        :default
+    end)
+
+    {:ok, view, _html} = live(log_in_admin(conn), ~p"/play/#{session.id}")
+    %{view: view, id: session.id}
+  end
+
+  defp said(id), do: for(%{payload: %{"fact" => "said"} = f} <- Chronicle.load(id), do: f)
+
+  defp brenna_heard(prompt) do
+    [_, npcs] = String.split(prompt, "## Present NPCs (merged definition + runtime)", parts: 2)
+    [json | _] = String.split(npcs, "\n## ", parts: 2)
+    json |> Jason.decode!() |> Enum.find(&(&1["id"] == "innkeep")) |> Map.get("heard")
+  end
+
+  for text <- ["Hello", "/say Hello"] do
+    test "#{text} books what was said and Brenna answers in the story, with no error",
+         %{view: view, id: id} do
+      view |> form("#action-form", %{message: unquote(text)}) |> render_submit()
+      render(view)
+
+      assert [%{"words" => "Hello"}] = said(id)
+      assert_received {:gm_prompt, prompt}
+      assert brenna_heard(prompt) =~ ~s("Hello")
+
+      assert has_element?(view, ~s([id$="-player"]), "Hello")
+      assert has_element?(view, ~s([id$="-gm"]), "Evening, love.")
+      refute has_element?(view, "#flash-error")
+    end
+  end
+end

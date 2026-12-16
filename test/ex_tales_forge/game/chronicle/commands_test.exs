@@ -5,8 +5,10 @@ defmodule TalesForge.Game.Chronicle.CommandsTest do
 
   alias TalesForge.Game.Chronicle
   alias TalesForge.Game.Chronicle.Allowed
+  alias TalesForge.Game.Chronicle.Cast
   alias TalesForge.Game.Chronicle.Commands
   alias TalesForge.Game.Chronicle.Commands.Grammar
+  alias TalesForge.Game.Sessions
 
   defmodule Wave do
     @moduledoc "A throwaway command for the registry test."
@@ -89,6 +91,33 @@ defmodule TalesForge.Game.Chronicle.CommandsTest do
       open = rows() ++ [%{kind: "chronicle.fact", tick: 1, actor: "brenna", payload: offer}]
       assert "/accept" in Allowed.commands(open, "gavin")
       assert "/decline" in Allowed.commands(open, "gavin")
+    end
+
+    test "lists /say to <person> for each person here, not for the actor or a person elsewhere" do
+      osric = [
+        %{"fact" => "thing", "id" => "osric", "name" => "Osric", "kind" => "person"},
+        %{"fact" => "at", "thing" => "osric", "place" => "square"}
+      ]
+
+      rows =
+        rows() ++ Enum.map(osric, &%{kind: "chronicle.fact", tick: 0, actor: nil, payload: &1})
+
+      lines = Allowed.commands(rows, "gavin")
+
+      assert "/say to brenna" in lines
+      refute "/say to gavin" in lines
+      refute Enum.any?(lines, &String.ends_with?(&1, "osric"))
+      assert "/say to gavin" in Allowed.commands(rows, "brenna")
+    end
+
+    # #964: with every person of the world, the Tin Valley catalogue had 905
+    # lines, and the Jev pick raised in the play page.
+    test "the Tin Valley catalogue fits in one Jev pick" do
+      {:ok, session} = Sessions.create_session(%{name: "Catalogue", adventure_id: "tin_valley"})
+      _ = Chronicle.run(session.id, :start)
+      rows = Chronicle.load(session.id)
+
+      assert length(Allowed.commands(rows, Cast.player(session.id))) <= 254
     end
 
     test "a command module added to the registry shows up in the catalogue and parses" do

@@ -231,8 +231,8 @@ defmodule TalesForge.Game.Sessions do
       with {:ok, session} <- get_session(session_id),
            :ok <- reject_if_dead(session),
            {:ok, action_text} <- action_text(session, trimmed, opts),
-           :turn <- ready_turn(session, action_text, opts) do
-        resolve_and_enqueue(session, action_text, opts)
+           {:turn, played} <- ready_turn(session, action_text, opts) do
+        resolve_and_enqueue(session, played, opts)
       end
     end
   end
@@ -253,19 +253,21 @@ defmodule TalesForge.Game.Sessions do
     with :ok <- require_scene_ready(session), do: chronicle_command(session.id, text, opts)
   end
 
-  # Words that Jev reads as a chronicle command play on the chronicle (#920); `:turn` otherwise.
-  # A clarify reason (#937) is a chronicle result too: the words start no turn.
+  # Words that Jev reads as a chronicle command play on the chronicle (#920);
+  # else `{:turn, text}`, the text the turn plays. A clarify reason (#937) is a
+  # chronicle result too: the words start no turn. The NPC answers an `/ask`
+  # (#899) and a `/say` (#964) in a turn that plays the command.
   defp chronicle_command(session_id, text, opts) do
     with nil <- opts[:clarification_id],
          actor when is_binary(actor) <- Chronicle.Cast.player(session_id),
          %{command: command} = said when is_binary(command) <-
            Talk.player(session_id, actor, text) do
-      # `/ask` is answered by the NPC in a turn (#899).
-      if match?({:ask, _args}, said.outcome),
-        do: :turn,
-        else: {:ok, %{status: :chronicle, said: said}}
+      case said.outcome do
+        {kind, _args} when kind in [:ask, :said] -> {:turn, command}
+        _chronicle -> {:ok, %{status: :chronicle, said: said}}
+      end
     else
-      _turn -> :turn
+      _turn -> {:turn, text}
     end
   end
 
@@ -337,8 +339,6 @@ defmodule TalesForge.Game.Sessions do
   defp thought_rows(_turn), do: []
 
   defp resolve_and_enqueue(%GameSession{} = session, raw_action, opts) do
-    # An `/ask` turn plays its ask command (#899).
-    raw_action = Chronicle.Ask.Turn.action(session.id, raw_action, opts)
     req = %Request{session: session, raw_action: raw_action, opts: opts}
 
     case Config.intent_jev_mode() do

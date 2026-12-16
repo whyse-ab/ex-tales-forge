@@ -5,10 +5,12 @@ defmodule TalesForge.Game.Chronicle.Commands do
   earn.
 
   Each command is a module in this file: `Look`, `Leads`, `PickUp`, `Drop`,
-  `Give`, `Buy`, `Sell`, `Offer`, `Accept`, `Decline`, `Ask`, `OfferLead` and
-  `Go`. `/go <place>` (alias `/walk`, #947) moves the actor to a place: it
-  checks the route on the `place` facts, books a `move` fact and an `at`
-  fact, and costs the travel ticks of the route.
+  `Give`, `Buy`, `Sell`, `Offer`, `Accept`, `Decline`, `Ask`, `Say`,
+  `OfferLead` and `Go`. `/go <place>` (alias `/walk`, #947) moves the actor
+  to a place: it checks the route on the `place` facts, books a `move` fact
+  and an `at` fact, and costs the travel ticks of the route. `/say <words>
+  [to <person>]` (#964, decision 0044) books a `said` fact; the listener
+  answers in a turn.
   A command module has three functions
   (`TalesForge.Game.Chronicle.Commands.Grammar`):
 
@@ -42,6 +44,7 @@ defmodule TalesForge.Game.Chronicle.Commands do
     __MODULE__.Decline,
     __MODULE__.OfferLead,
     __MODULE__.Ask,
+    __MODULE__.Say,
     __MODULE__.Go
   ]
 
@@ -80,6 +83,12 @@ defmodule TalesForge.Game.Chronicle.Commands do
     {{:refused, "The engine refuses: #{reason}."}, [refusal]}
   end
 
+  # The listener answers in a turn: the said fact is booked first (#964).
+  def booked(rows, who, {:said, facts, reply}) do
+    {{:ok, reply}, new} = booked(rows, who, {:ok, facts, reply})
+    {{:said, reply}, new}
+  end
+
   # The NPC answers an ask in a turn: nothing is booked here.
   def booked(_rows, _who, {:ask, _args} = ask), do: {ask, []}
 
@@ -89,7 +98,7 @@ defmodule TalesForge.Game.Chronicle.Commands do
   """
   @spec parse(String.t()) :: {:ok, {module(), map()}} | {:clarify, map()} | :error
   def parse(input) do
-    words = input |> String.downcase() |> String.split()
+    words = String.split(input)
 
     Enum.find_value(all(), :error, fn command ->
       case command.parse(words) do
