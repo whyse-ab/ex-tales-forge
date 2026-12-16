@@ -80,6 +80,7 @@ defmodule TalesForge.Game.Chronicle do
   import Ecto.Query
 
   alias TalesForge.Game.Chronicle.Allowed
+  alias TalesForge.Game.Chronicle.Command
   alias TalesForge.Game.Chronicle.Commands
   alias TalesForge.Game.Chronicle.Facts
   alias TalesForge.Game.Chronicle.Move
@@ -138,11 +139,11 @@ defmodule TalesForge.Game.Chronicle do
   Answers one chronicle `request` of `Game.Instance` on the chronicle `rows`, and
   returns `{reply, rows}`:
 
-    * `{:command, actor, input}`: runs one slash command of `actor`. Input that
-      starts with no `/` is speech or free text for Jev
-      (`TalesForge.Game.Chronicle.Talk`) and changes nothing. A known verb with
-      a missing or unclear argument replies `{:clarify, reason}`.
-    * `{:resolve, actor, input}`: as `:command`, but replies `{reply, rows}`
+    * `{:command, %Command{}}`: runs one `Command`
+      (`TalesForge.Game.Chronicle.Command`). The slash parser and the
+      free-text read build it. Speech or free text for Jev
+      (`TalesForge.Game.Chronicle.Talk`) changes nothing.
+    * `{:resolve, %Command{}}`: as `:command`, but replies `{reply, rows}`
       with the new chronicle rows of the command, for the narration.
     * `{:offer_lead, actor, character, hook}`: the NPC `actor` offers the hook
       `hook` to the player character `character` (#899).
@@ -183,39 +184,24 @@ defmodule TalesForge.Game.Chronicle do
   requests with `TalesForge.Game.Turn.State.book/2`.
   """
   @spec decide([row()], term()) :: {term(), [row()]}
-  def decide(rows, {:command, actor, <<lead, _::binary>> = input}) when lead in [?/, ?'] do
-    case Commands.parse(input) do
-      {:ok, {command, args}} ->
-        Commands.booked(rows, {actor, input}, command.run(rows, actor, args))
+  def decide(rows, {:command, %Command{} = command}), do: Commands.run(rows, command)
 
-      {:clarify, reason} ->
-        {{:clarify, reason}, []}
-
-      :error ->
-        Commands.booked(rows, {actor, input}, {:refused, "unknown command"})
-    end
-  end
-
-  def decide(_rows, {:command, _actor, _input}),
-    do: {{:error, "Only a slash command goes to the engine."}, []}
-
-  def decide(rows, {:resolve, actor, input}) do
-    {reply, new} = decide(rows, {:command, actor, input})
+  def decide(rows, {:resolve, %Command{} = command}) do
+    {reply, new} = decide(rows, {:command, command})
     {{reply, new}, new}
   end
 
   def decide(rows, {:offer_lead, actor, character, hook}) do
-    args = %{
-      hook: hook,
-      character: character,
+    command = %Command{
+      verb: :offer_lead,
+      actor: actor,
+      who: character,
+      about: hook,
+      input: "offer_lead #{hook}",
       offerable: Allowed.offerable(rows, actor, character)
     }
 
-    Commands.booked(
-      rows,
-      {actor, "offer_lead #{hook}"},
-      Commands.OfferLead.run(rows, actor, args)
-    )
+    Commands.booked(rows, command, Commands.OfferLead.run(rows, actor, command))
   end
 
   def decide(rows, {:spend, actor, copper, payee, why}) do

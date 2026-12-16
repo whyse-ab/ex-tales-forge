@@ -4,6 +4,7 @@ defmodule TalesForge.Scenario.HooksTest do
 
   import TalesForge.Scenario, except: [last: 1]
 
+  alias TalesForge.Game.Chronicle.Command
   alias TalesForge.Scenario
 
   defp offered(s), do: for(%{payload: %{"fact" => "hook.offered"}} = r <- rows(s), do: r)
@@ -27,7 +28,10 @@ defmodule TalesForge.Scenario.HooksTest do
     assert length(offered(s)) == 1
 
     s = play(s, ["/ask brenna about osric"])
-    assert {:ask, %{person: "brenna", hook: "osric"}} = Scenario.last(s).outcome
+
+    assert {:ask, %Command{verb: :ask, who: "brenna", about: "osric_nest"}} =
+             Scenario.last(s).outcome
+
     assert_no_booking(s)
   end
 end

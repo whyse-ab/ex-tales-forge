@@ -32,6 +32,7 @@ defmodule TalesForge.Game.Chronicle.Talk do
   """
 
   alias TalesForge.Game.Chronicle
+  alias TalesForge.Game.Chronicle.Command
   alias TalesForge.Game.Chronicle.Facts
   alias TalesForge.Game.Chronicle.Talk.Question
   alias TalesForge.Game.Chronicle.Talk.Read
@@ -42,7 +43,7 @@ defmodule TalesForge.Game.Chronicle.Talk do
 
   @typedoc "What the engine resolved for one line, and the prose on top of it."
   @type said :: %{
-          command: String.t() | nil,
+          command: Command.t() | nil,
           outcome: term(),
           facts: [Chronicle.row()],
           narration: map() | nil,
@@ -56,26 +57,47 @@ defmodule TalesForge.Game.Chronicle.Talk do
   The LLM narrates the resolved facts. `narration` is the narrator input.
   """
   @spec player(Ecto.UUID.t(), String.t(), String.t()) :: said()
-  def player(session_id, actor, <<lead, _::binary>> = input) when lead in [?/, ?'],
-    do: session_id |> resolve(actor, input) |> narrate()
-
-  def player(session_id, actor, text), do: session_id |> read(actor, text) |> narrate()
-
-  # The one path for player and NPC words (`Read.pick/3`): Elixir or Jev
-  # reads a command, the engine checks it. Two-step rule (#922): `/accept`
-  # and `/decline` are offered only while an offer to `actor` is open.
-  defp read(session_id, actor, text) do
+  def player(session_id, actor, input) do
     rows = Chronicle.load(session_id)
 
-    case Read.pick({rows, actor}, text, &adapter().read(text, &1, session_id: session_id)) do
-      nil -> %{session_id: session_id, actor: actor, command: nil, outcome: :speech, facts: []}
-      command -> resolve(session_id, actor, command)
-    end
+    said =
+      played(
+        session_id,
+        Read.pick({rows, actor}, input, reader(input, session_id)),
+        {actor, input}
+      )
+
+    narrate(%{said | session_id: session_id})
   end
 
-  defp resolve(session_id, actor, command) do
-    {outcome, facts} = Chronicle.run(session_id, {:resolve, actor, command})
-    %{session_id: session_id, actor: actor, command: command, outcome: outcome, facts: facts}
+  defp reader(text, session_id), do: &adapter().read(text, &1, session_id: session_id)
+
+  # The one path for player and NPC words (`Read.request/2`): Elixir or Jev
+  # reads a command, the engine checks it. Two-step rule (#922): `/accept`
+  # and `/decline` are offered only while an offer to `actor` is open.
+  # Speech has no command and changes nothing. A clarify books nothing: the
+  # `Command` holds the verb and the words as typed.
+  defp played(_session_id, nil, _who),
+    do: %{session_id: nil, actor: nil, command: nil, outcome: :speech, facts: []}
+
+  defp played(session_id, {:ok, command}, _who), do: resolve(session_id, command)
+
+  # A clarify books nothing: the `Command` holds the verb and the words as typed.
+  defp played(_session_id, {:clarify, reason}, {actor, input}) do
+    command = %Command{verb: String.to_atom(reason.verb), actor: actor, input: input}
+    %{session_id: nil, actor: nil, command: command, outcome: {:clarify, reason}, facts: []}
+  end
+
+  defp resolve(session_id, command) do
+    {outcome, facts} = Chronicle.run(session_id, {:resolve, command})
+
+    %{
+      session_id: session_id,
+      actor: command.actor,
+      command: command,
+      outcome: outcome,
+      facts: facts
+    }
   end
 
   # `/ask` is answered by the NPC in a turn (#899): the command goes back

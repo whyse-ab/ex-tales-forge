@@ -67,7 +67,7 @@ defmodule TalesForge.Game.ChronicleTest do
 
   defp stack(id), do: %{id: id, name: id, quantity: 1}
   defp rows(id), do: Instance.chronicle(id, :chronicle)
-  defp cmd(id, input), do: Instance.chronicle(id, {:command, "gavin", input})
+  defp cmd(id, input), do: ChronicleTyped.run(id, "gavin", input)
   defp refusals(id), do: for(%{kind: "chronicle.refusal"} = row <- rows(id), do: row.payload)
 
   test "/look lists what Gavin perceives", %{id: id} do
@@ -141,7 +141,9 @@ defmodule TalesForge.Game.ChronicleTest do
 
   test "text without a slash does not go to the engine", %{id: id} do
     before = rows(id)
-    assert {:error, _} = cmd(id, "I look around")
+    # The engine takes a `Command` only (#995): typed words that are no
+    # slash command never reach it.
+    assert catch_exit(Instance.chronicle(id, {:command, "gavin", "I look around"}))
     assert rows(id) == before
   end
 
@@ -166,7 +168,7 @@ defmodule TalesForge.Game.ChronicleTest do
 
   test "/offer stew from Brenna is an offer fact at her price; nothing moves", %{id: id} do
     assert {{:ok, "Brenna offers the stew for 5 copper."}, [row]} =
-             Instance.chronicle(id, {:resolve, "brenna", "/offer stew"})
+             ChronicleTyped.resolve(id, "brenna", "/offer stew")
 
     assert row.payload == %{
              "fact" => "offer",
@@ -182,10 +184,10 @@ defmodule TalesForge.Game.ChronicleTest do
   end
 
   test "/offer is refused for an item the seller does not have or does not sell", %{id: id} do
-    assert {:refused, _} = Instance.chronicle(id, {:command, "brenna", "/offer rope"})
-    assert {:refused, _} = Instance.chronicle(id, {:command, "gavin", "/offer axe"})
+    assert {:refused, _} = ChronicleTyped.run(id, "brenna", "/offer rope")
+    assert {:refused, _} = ChronicleTyped.run(id, "gavin", "/offer axe")
     cmd(id, "/pick up axe")
-    assert {:refused, _} = Instance.chronicle(id, {:command, "gavin", "/offer axe"})
+    assert {:refused, _} = ChronicleTyped.run(id, "gavin", "/offer axe")
 
     assert Enum.map(refusals(id), & &1["reason"]) ==
              ["Brenna has no rope", "Gavin has no axe", "Gavin has no axe"]
@@ -196,7 +198,13 @@ defmodule TalesForge.Game.ChronicleTest do
              Enum.find(Instance.chronicle(id, {:allowed, "brenna"}), &(&1.verb == "/offer"))
 
     assert Facts.wares(rows(id), "brenna") == [%{item: "stew", copper: 5}]
-    assert TalesForge.ChronicleMenu.line?(Allowed.commands(rows(id), "brenna"), "/offer rope")
+
+    assert TalesForge.ChronicleMenu.line?(
+             rows(id),
+             "brenna",
+             Allowed.commands(rows(id), "brenna"),
+             "/offer rope"
+           )
   end
 
   test "facts survive a restart of Game.Instance", %{id: id} do

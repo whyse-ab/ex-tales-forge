@@ -191,8 +191,8 @@ defmodule TalesForge.Game.Chronicle.GoTest do
 
     test "Jev's catalogue offers /go for each place the actor can name", %{id: id, me: me} do
       lines = Allowed.commands(rows(id), me)
-      assert TalesForge.ChronicleMenu.line?(lines, "/go market square")
-      assert TalesForge.ChronicleMenu.line?(lines, "/go valley inn")
+      assert TalesForge.ChronicleMenu.line?(rows(id), me, lines, "/go market square")
+      assert TalesForge.ChronicleMenu.line?(rows(id), me, lines, "/go valley inn")
     end
   end
 
@@ -221,14 +221,14 @@ defmodule TalesForge.Game.Chronicle.GoTest do
         )
 
       assert place(id, npc) == "market_square"
-      assert {{:ok, _}, _} = Chronicle.run(id, {:resolve, npc, "/go valley inn"})
+      assert {{:ok, _}, _} = ChronicleTyped.resolve(id, npc, "/go valley inn")
       assert place(id, npc) == "valley_inn"
       assert row_place(id, npc) == "valley_inn"
 
-      assert {{:refused, said}, _} = Chronicle.run(id, {:resolve, npc, "/go valley inn"})
+      assert {{:refused, said}, _} = ChronicleTyped.resolve(id, npc, "/go valley inn")
       assert said =~ "you are already at Valley Inn"
 
-      assert {{:refused, said}, _} = Chronicle.run(id, {:resolve, npc, "/go dragon"})
+      assert {{:refused, said}, _} = ChronicleTyped.resolve(id, npc, "/go dragon")
       assert said =~ "there's no dragon you know of"
     end
   end

@@ -10,7 +10,8 @@ defmodule TalesForge.Scenario do
   Free text that Jev reads and the narration are other test layers.
 
   Each step plays through `TalesForge.Game.Chronicle.run/2` with
-  `{:command, actor, input}`. An NPC line `offer_lead <hook>` (an NPC move, not
+  the `Command` that the slash parser builds from its typed input
+  (`ChronicleTyped`). An NPC line `offer_lead <hook>` (an NPC move, not
   a slash command) plays as `{:offer_lead, npc, player, hook}`, offered to the
   actor of the scenario.
 
@@ -69,7 +70,13 @@ defmodule TalesForge.Scenario do
 
   defp step(scenario, actor, input) do
     before = rows(scenario)
-    outcome = Chronicle.run(scenario.session, request(scenario, actor, input))
+
+    outcome =
+      case request(scenario, actor, input) do
+        {:reply, reply} -> reply
+        request -> Chronicle.run(scenario.session, request)
+      end
+
     after_rows = rows(scenario)
 
     step = %{
@@ -87,7 +94,13 @@ defmodule TalesForge.Scenario do
   defp request(scenario, npc, "offer_lead " <> hook),
     do: {:offer_lead, npc, scenario.actor, String.trim(hook)}
 
-  defp request(_scenario, actor, input), do: {:command, actor, input}
+  defp request(scenario, actor, input) do
+    case ChronicleTyped.request(rows(scenario), actor, input) do
+      {:play, %Chronicle.Command{} = command} -> {:command, command}
+      {:play, refuse} -> refuse
+      {:reply, reply} -> {:reply, reply}
+    end
+  end
 
   @doc "Adds the facts `facts` to the world (at tick 0, as the engine seeds)."
   @spec seed(t(), [map()]) :: t()

@@ -6,6 +6,7 @@ defmodule TalesForge.Game.Chronicle.CommandsTest do
   alias TalesForge.Game.Chronicle
   alias TalesForge.Game.Chronicle.Allowed
   alias TalesForge.Game.Chronicle.Cast
+  alias TalesForge.Game.Chronicle.Command
   alias TalesForge.Game.Chronicle.Commands
   alias TalesForge.Game.Chronicle.Commands.Grammar
   alias TalesForge.Game.Chronicle.Talk.Read
@@ -63,13 +64,15 @@ defmodule TalesForge.Game.Chronicle.CommandsTest do
 
     test "offers /ask and offer_lead lines, and /accept only while an offer is open" do
       menu = Allowed.commands(rows(), "gavin")
-      assert TalesForge.ChronicleMenu.line?(menu, "/ask brenna about osric_nest")
-      assert TalesForge.ChronicleMenu.line?(menu, "/pick up axe")
-      assert TalesForge.ChronicleMenu.line?(menu, "/give 1 copper to brenna")
-      refute TalesForge.ChronicleMenu.line?(menu, "/accept")
+      assert TalesForge.ChronicleMenu.line?(rows(), "gavin", menu, "/ask brenna about osric_nest")
+      assert TalesForge.ChronicleMenu.line?(rows(), "gavin", menu, "/pick up axe")
+      assert TalesForge.ChronicleMenu.line?(rows(), "gavin", menu, "/give 1 copper to brenna")
+      refute TalesForge.ChronicleMenu.line?(rows(), "gavin", menu, "/accept")
       refute "offer_lead" in Enum.map(menu.verbs, & &1.verb)
 
       assert TalesForge.ChronicleMenu.line?(
+               rows(),
+               "brenna",
                Allowed.commands(rows(), "brenna", "gavin"),
                "offer_lead osric_nest"
              )
@@ -84,8 +87,20 @@ defmodule TalesForge.Game.Chronicle.CommandsTest do
       }
 
       open = rows() ++ [%{kind: "chronicle.fact", tick: 1, actor: "brenna", payload: offer}]
-      assert TalesForge.ChronicleMenu.line?(Allowed.commands(open, "gavin"), "/accept")
-      assert TalesForge.ChronicleMenu.line?(Allowed.commands(open, "gavin"), "/decline")
+
+      assert TalesForge.ChronicleMenu.line?(
+               open,
+               "gavin",
+               Allowed.commands(open, "gavin"),
+               "/accept"
+             )
+
+      assert TalesForge.ChronicleMenu.line?(
+               open,
+               "gavin",
+               Allowed.commands(open, "gavin"),
+               "/decline"
+             )
     end
 
     test "offers /say to each person here, not for the actor or a person elsewhere" do
@@ -99,10 +114,16 @@ defmodule TalesForge.Game.Chronicle.CommandsTest do
 
       menu = Allowed.commands(rows, "gavin")
 
-      assert TalesForge.ChronicleMenu.line?(menu, "/say to brenna")
-      refute TalesForge.ChronicleMenu.line?(menu, "/say to gavin")
+      assert TalesForge.ChronicleMenu.line?(rows(), "gavin", menu, "/say to brenna")
+      refute TalesForge.ChronicleMenu.line?(rows(), "gavin", menu, "/say to gavin")
       refute "osric" in menu.slots.person
-      assert TalesForge.ChronicleMenu.line?(Allowed.commands(rows, "brenna"), "/say to gavin")
+
+      assert TalesForge.ChronicleMenu.line?(
+               rows,
+               "brenna",
+               Allowed.commands(rows, "brenna"),
+               "/say to gavin"
+             )
     end
 
     # #964: with every person of the world, the Tin Valley catalogue had 707
@@ -121,11 +142,19 @@ defmodule TalesForge.Game.Chronicle.CommandsTest do
       on_exit(fn -> Application.delete_env(:ex_tales_forge, :extra_chronicle_commands) end)
 
       assert Wave in Commands.all()
-      assert TalesForge.ChronicleMenu.line?(Allowed.commands(rows(), "gavin"), "/wave at brenna")
-      assert {:ok, {Wave, %{person: "brenna"}}} = Commands.parse("/wave at brenna")
+
+      assert TalesForge.ChronicleMenu.line?(
+               rows(),
+               "gavin",
+               Allowed.commands(rows(), "gavin"),
+               "/wave at brenna"
+             )
+
+      assert {:ok, %Command{verb: :wave, who: "brenna"}} =
+               Commands.parse({rows(), "gavin"}, "/wave at brenna")
 
       assert {:clarify, %{verb: "wave", argument: :person, problem: :missing}} =
-               Commands.parse("/wave")
+               Commands.parse({rows(), "gavin"}, "/wave")
     end
   end
 
@@ -146,54 +175,55 @@ defmodule TalesForge.Game.Chronicle.CommandsTest do
 
   describe "parse" do
     test "reads the words of each command" do
-      assert {:ok, {Commands.Sell, %{item: {2, "rations"}, person: "brenna"}}} =
-               Commands.parse("/sell 2 rations to brenna")
+      assert {:ok, %Command{verb: :sell, actor: "gavin", what: {2, "rations"}, who: "brenna"}} =
+               Commands.parse({rows(), "gavin"}, "/sell 2 rations to brenna")
 
-      assert {:ok, {Commands.PickUp, %{item: {:all, "small pouch"}}}} =
-               Commands.parse("/pick up small pouch")
+      assert {:ok, %Command{verb: :pick_up, what: {:all, "small pouch"}}} =
+               Commands.parse({rows(), "gavin"}, "/pick up small pouch")
 
-      assert {:ok, {Commands.Give, %{item: {:coins, 20}, person: "brenna"}}} =
-               Commands.parse("/give 2 silver to brenna")
+      assert {:ok, %Command{verb: :give, what: {:coins, 20}, who: "brenna"}} =
+               Commands.parse({rows(), "gavin"}, "/give 2 silver to brenna")
 
-      assert {:ok, {Commands.Ask, %{person: "brenna", hook: "osric"}}} =
-               Commands.parse("/ask brenna about osric")
+      assert {:ok, %Command{verb: :ask, who: "brenna", about: "osric_nest"}} =
+               Commands.parse({rows(), "gavin"}, "/ask brenna about osric")
 
-      assert {:ok, {Commands.Look, %{}}} = Commands.parse("/look")
+      assert {:ok, %Command{verb: :look, who: nil, what: nil}} =
+               Commands.parse({rows(), "gavin"}, "/look")
     end
 
     test "an unknown verb, or words after a verb with no arguments, is an error" do
-      assert :error = Commands.parse("/dance")
-      assert :error = Commands.parse("/look around")
-      assert :error = Commands.parse("/pick axe")
+      assert :error = Commands.parse({rows(), "gavin"}, "/dance")
+      assert :error = Commands.parse({rows(), "gavin"}, "/look around")
+      assert :error = Commands.parse({rows(), "gavin"}, "/pick axe")
     end
   end
 
   describe "clarify reasons" do
     test "name the missing argument" do
       assert {:clarify, %{verb: "sell", argument: :item, problem: :missing}} =
-               Commands.parse("/sell")
+               Commands.parse({rows(), "gavin"}, "/sell")
 
       assert {:clarify, %{verb: "sell", argument: :person, problem: :missing, given: ["axe"]}} =
-               Commands.parse("/sell axe")
+               Commands.parse({rows(), "gavin"}, "/sell axe")
 
       assert {:clarify, %{verb: "ask", argument: :hook, problem: :missing}} =
-               Commands.parse("/ask brenna")
+               Commands.parse({rows(), "gavin"}, "/ask brenna")
 
       assert {:clarify, %{verb: "pick up", argument: :item, problem: :missing}} =
-               Commands.parse("/pick up")
+               Commands.parse({rows(), "gavin"}, "/pick up")
 
       assert {:clarify, %{verb: "buy", argument: :item, problem: :missing}} =
-               Commands.parse("/buy from brenna")
+               Commands.parse({rows(), "gavin"}, "/buy from brenna")
     end
 
     test "a number alone is an unclear item" do
       assert {:clarify, %{verb: "drop", argument: :item, problem: :unclear}} =
-               Commands.parse("/drop 2")
+               Commands.parse({rows(), "gavin"}, "/drop 2")
     end
 
     test "book nothing and use no tick" do
       for input <- ["/sell", "/sell axe", "/ask brenna", "/pick up"] do
-        assert {{:clarify, %{}}, []} = Chronicle.decide(rows(), {:command, "gavin", input})
+        assert {:clarify, %{}} = Commands.parse({rows(), "gavin"}, input)
       end
     end
   end

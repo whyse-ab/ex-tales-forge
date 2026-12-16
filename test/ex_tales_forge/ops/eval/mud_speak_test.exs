@@ -35,16 +35,29 @@ defmodule TalesForge.Ops.Eval.MudSpeakTest do
       gold = item["gold"]["command"]
 
       assert gold == "none" or
-               TalesForge.ChronicleMenu.line?(Scene.commands(item["context"]), gold),
+               TalesForge.ChronicleMenu.line?(
+                 Scene.rows(item["context"]),
+                 Scene.actor(),
+                 Scene.commands(item["context"]),
+                 gold
+               ),
              "#{item["id"]}: #{gold}"
     end
   end
 
   test "an open offer puts /accept and /decline in the menu" do
     [offered | _] = Enum.filter(items(), & &1["context"]["open_offer"])
-    assert TalesForge.ChronicleMenu.line?(Scene.commands(offered["context"]), "/accept")
+
+    assert TalesForge.ChronicleMenu.line?(
+             Scene.rows(offered["context"]),
+             Scene.actor(),
+             Scene.commands(offered["context"]),
+             "/accept"
+           )
 
     refute TalesForge.ChronicleMenu.line?(
+             Scene.rows(offered["context"]),
+             Scene.actor(),
              Scene.commands(Map.delete(offered["context"], "open_offer")),
              "/accept"
            )

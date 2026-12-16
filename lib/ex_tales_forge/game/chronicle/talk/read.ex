@@ -12,18 +12,20 @@ defmodule TalesForge.Game.Chronicle.Talk.Read do
       speaker talk to?", "What item?", and the hook and place questions are asked only
       when an offered verb uses that slot type. The options add up instead
       of multiplying.
-    * `line/2`: Elixir builds the command from the grammar of the verb and
-      the slot answers, in the grammar's order and with its prepositions. A
-      slot answer that the verb does not use is ignored. A missing argument
-      stays out, so the engine asks or refuses. A person argument with no
-      answer takes the fallback person of the menu (the seller of the open
-      offer, or the one other person here). The words of `/say` stay out;
-      `Commands.Say.with_words/2` fills them.
+    * `command/3`: Elixir builds the `Command`
+      (`TalesForge.Game.Chronicle.Command`) from the grammar of the verb and
+      the slot answers. The slots hold the ids of things in the world. A
+      slot answer that the verb does not use is ignored. A person argument
+      with no answer takes the fallback person of the menu (the seller of
+      the open offer, or the one other person here). `/say` takes its words
+      from the player's text, and `who` from the person answer.
+    * `pick/3`: the `Command` that Elixir or Jev reads from free text:
+      `{:ok, command}`, `{:clarify, reason}`, or nil for speech.
   """
 
   alias TalesForge.Game.Chronicle.Allowed
+  alias TalesForge.Game.Chronicle.Command
   alias TalesForge.Game.Chronicle.Commands
-  alias TalesForge.Game.Chronicle.Commands.Grammar
   alias TalesForge.Game.Chronicle.Facts
   alias TalesForge.Game.Chronicle.Offers
 
@@ -82,7 +84,7 @@ defmodule TalesForge.Game.Chronicle.Talk.Read do
   `/accept` or `/decline` when `text` is a short yes or no and an offer to
   `actor` is open, else nil.
   """
-  @spec answer([Facts.row()], String.t(), String.t()) :: String.t() | nil
+  @spec answer([Facts.row()], String.t(), String.t()) :: Command.t() | nil
   def answer(rows, actor, text) do
     words =
       text
@@ -91,27 +93,58 @@ defmodule TalesForge.Game.Chronicle.Talk.Read do
       |> String.split()
       |> Enum.join(" ")
 
-    if Offers.open(rows, actor), do: @replies[words]
+    with verb when is_binary(verb) <- Offers.open(rows, actor) && @replies[words] do
+      %Command{verb: Command.verb(verb), actor: actor, input: text}
+    end
   end
 
   @doc """
-  The slash command that the free text `text` of `actor` asks for on `rows`
-  (`{rows, actor}`),
-  or nil for none. A short yes or no to an open offer is `answer/3`. Else
-  `reader` (the Jev call of the adapter) reads the text against the menu
-  (`Allowed.commands/3`), and `Commands.Say.with_words/2` fills the words of
-  a `/say`.
+  The `Command` that the free text `text` of `actor` asks for on `rows`
+  (`{rows, actor}`), `{:clarify, reason}` for a verb with a missing
+  argument, or nil for none (speech). A short yes or no to an open offer is
+  `answer/3`. Else `reader` (the Jev call of the adapter) answers the slot
+  questions against the menu (`Allowed.commands/3`), and `command/3` builds
+  the `Command`.
   """
   @spec pick({[Facts.row()], String.t()}, String.t(), (Allowed.menu() ->
-                                                         {:ok, String.t()} | :none)) ::
-          String.t() | nil
-  def pick({rows, actor}, text, reader) do
-    answer(rows, actor, text) ||
-      case reader.(Allowed.commands(rows, actor)) do
-        {:ok, line} -> Commands.Say.with_words(line, text)
-        :none -> nil
-      end
+                                                         {:ok, map()} | :none)) ::
+          {:ok, Command.t()} | {:clarify, map()} | nil
+  def pick({rows, actor}, <<lead, _::binary>> = input, _reader) when lead in [?/, ?'] do
+    with :error <- Commands.parse({rows, actor}, input),
+         do: {:ok, %Command{actor: actor, input: input}}
   end
+
+  def pick({rows, actor} = who, text, reader) do
+    case answer(rows, actor, text) do
+      %Command{} = command ->
+        {:ok, command}
+
+      nil ->
+        case reader.(Allowed.commands(rows, actor)) do
+          {:ok, answers} -> command(who, text, answers)
+          :none -> nil
+        end
+    end
+  end
+
+  @doc """
+  The `Command` that Elixir builds from the slot `answers` of Jev
+  (`%{verb: "/give", person: "brenna", item: "axe"}`) for the free `text` of
+  `actor` on `rows` (`{rows, actor}`): `{:ok, command}`, `{:clarify, reason}`
+  when a required argument has no answer, or nil when the verb is none or
+  not offered. The grammar of the verb tells which slots it uses. A slot
+  answer that the verb does not use is ignored. A person argument with no
+  answer takes the fallback person of the menu (the seller of the open
+  offer, or the one other person here). `/say` takes `words` from `text`.
+  """
+  @spec command({[Facts.row()], String.t()}, String.t(), map()) ::
+          {:ok, Command.t()} | {:clarify, map()} | nil
+  def command({rows, actor}, text, answers),
+    do: command({rows, actor, Allowed.commands(rows, actor)}, text, answers)
+
+  @spec command({[Facts.row()], String.t(), Allowed.menu()}, String.t(), map()) ::
+          {:ok, Command.t()} | {:clarify, map()} | nil
+  def command(who, text, answers), do: Command.from_answers(who, text, answers)
 
   @doc """
   The questions of one Jev call for `menu` (`TalesForge.AI.Jev.pick/3`): the
@@ -140,34 +173,4 @@ defmodule TalesForge.Game.Chronicle.Talk.Read do
       examples -> "#{grammar.verb}: #{grammar.help} For example #{examples}."
     end
   end
-
-  @doc """
-  The command line that Elixir builds from the slot `answers` of Jev
-  (`%{verb: "/give", person: "brenna", item: "axe"}` gives
-  `"/give axe to brenna"`), or `:none` when the verb is none or not in
-  `menu`.
-  """
-  @spec line(Allowed.menu(), %{atom() => String.t() | nil}) :: {:ok, String.t()} | :none
-  def line(menu, answers) do
-    case Enum.find(menu.verbs, &(&1.verb == answers[:verb])) do
-      nil ->
-        :none
-
-      grammar ->
-        {:ok,
-         Enum.reduce(grammar.args, grammar.verb, &(&2 <> phrase(&1, value(&1, menu, answers))))}
-    end
-  end
-
-  defp value(arg, menu, answers) do
-    case Grammar.slot(arg.type) do
-      nil -> nil
-      :person -> answers[:person] || menu.person
-      slot -> answers[slot]
-    end
-  end
-
-  defp phrase(_arg, nil), do: ""
-  defp phrase(%{prep: nil}, value), do: " " <> value
-  defp phrase(%{prep: prep}, value), do: " #{prep} #{value}"
 end

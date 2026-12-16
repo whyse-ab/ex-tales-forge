@@ -25,7 +25,7 @@ defmodule TalesForge.Game.Chronicle.Say do
   @doc "The `/say` of the turn: the last `said` fact of the player, or nil."
   @spec read(State.t()) :: t() | nil
   def read(%State{session: session, raw_action: raw}) when is_binary(raw) do
-    with {:ok, {Commands.Say, _args}} <- Commands.parse(String.trim(raw)),
+    with true <- say?(raw),
          player when is_binary(player) <- Cast.player(session.id),
          rows = Chronicle.load(session.id),
          %{"listener" => listener, "words" => words} = said <- last(rows, player) do
@@ -44,4 +44,9 @@ defmodule TalesForge.Game.Chronicle.Say do
 
   defp last(rows, speaker),
     do: rows |> Facts.facts("said") |> Enum.filter(&(&1["speaker"] == speaker)) |> List.last()
+
+  # The turn of a `/say`, or of the shortcut `'<words>`.
+  defp say?("'" <> _words), do: true
+
+  defp say?(raw), do: match?({:ok, _args}, Commands.Say.parse(String.split(raw)))
 end
