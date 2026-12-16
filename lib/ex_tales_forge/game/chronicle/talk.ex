@@ -22,8 +22,10 @@ defmodule TalesForge.Game.Chronicle.Talk do
 
   Players and NPCs use the same path: words, then Jev, then a typed command,
   then the engine. Input that starts with `/` is a slash command and goes
-  straight to the engine. When Jev picks a `/say to <person>` line, the code
-  adds the speaker's own words, unchanged (#964). The commands and their grammar are the modules of
+  straight to the engine, and so does input that starts with `'` (the
+  shortcut for `/say`). When Jev picks a `/say to <person>` line, the code
+  adds the speaker's own words, unchanged (#964). The commands and their
+  grammar are the modules of
   `TalesForge.Game.Chronicle.Commands`, and Jev's catalogue is generated from them
   (`Allowed.commands/3`). A known verb with a missing or unclear argument
   gives `outcome: {:clarify, reason}` in `said`: the engine books nothing and
@@ -70,7 +72,7 @@ defmodule TalesForge.Game.Chronicle.Talk do
   The LLM narrates the resolved facts. `narration` is the narrator input.
   """
   @spec player(Ecto.UUID.t(), String.t(), String.t()) :: said()
-  def player(session_id, actor, "/" <> _ = input),
+  def player(session_id, actor, <<lead, _::binary>> = input) when lead in [?/, ?'],
     do: session_id |> resolve(actor, input) |> narrate()
 
   def player(session_id, actor, text), do: session_id |> read(actor, text) |> narrate()

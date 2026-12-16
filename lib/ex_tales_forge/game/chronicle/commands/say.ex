@@ -43,8 +43,7 @@ defmodule TalesForge.Game.Chronicle.Commands.Say do
         {:refused, "nobody here hears you"}
 
       {nil, many} ->
-        {:refused,
-         "say who you speak to: #{Enum.map_join(many, " or ", &Facts.name(rows, &1))}"}
+        {:refused, "say who you speak to: #{Enum.map_join(many, " or ", &Facts.name(rows, &1))}"}
     end
   end
 
@@ -61,12 +60,19 @@ defmodule TalesForge.Game.Chronicle.Commands.Say do
   # "to", when the text after it names a person of the chronicle.
   defp addressed(rows, text) do
     with [_, words, word] <- Regex.run(~r/^(.+)\s+to\s+(\S.*)$/isu, String.trim(text)),
-         person when is_binary(person) <-
-           Facts.resolve(rows, Facts.people(rows), String.downcase(String.trim(word))) do
+         person when is_binary(person) <- person(rows, String.downcase(String.trim(word))) do
       {String.trim(words), person}
     else
       _words_only -> nil
     end
+  end
+
+  # The person that `word` names: its id, its name or its first name ("brenna").
+  defp person(rows, word) do
+    Enum.find(Facts.people(rows), fn id ->
+      name = Facts.word(rows, id)
+      word in [id, name, hd(String.split(name))]
+    end)
   end
 
   defp absent(rows, person), do: {:refused, "you see no #{Facts.word(rows, person)} here"}

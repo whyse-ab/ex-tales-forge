@@ -61,14 +61,16 @@ defmodule TalesForge.Game.Chronicle.Commands do
   `chronicle.refusal` row at this tick.
   """
   @spec booked([Facts.row()], {String.t() | nil, String.t()}, term()) :: {term(), [Facts.row()]}
-  def booked(rows, who, {:ok, facts, reply}), do: booked(rows, who, {:ok, facts, reply, 1})
+  def booked(rows, who, {kind, facts, reply}), do: booked(rows, who, {kind, facts, reply, 1})
 
   # A command gives its tick cost (#947): a move costs the travel ticks of
-  # its route. Every booked command uses at least 1 chronicle tick.
-  def booked(rows, {actor, _input}, {:ok, facts, reply, cost}) do
+  # its route. Every booked command uses at least 1 chronicle tick. A
+  # `:said` outcome books its fact first, and the listener answers in a
+  # turn (#964).
+  def booked(rows, {actor, _input}, {kind, facts, reply, cost}) do
     tick = Facts.tick(rows) + max(cost, 1)
 
-    {{:ok, reply},
+    {{kind, reply},
      Enum.map(facts, &%{kind: "chronicle.fact", tick: tick, actor: actor, payload: &1})}
   end
 
@@ -83,20 +85,17 @@ defmodule TalesForge.Game.Chronicle.Commands do
     {{:refused, "The engine refuses: #{reason}."}, [refusal]}
   end
 
-  # The listener answers in a turn: the said fact is booked first (#964).
-  def booked(rows, who, {:said, facts, reply}) do
-    {{:ok, reply}, new} = booked(rows, who, {:ok, facts, reply})
-    {{:said, reply}, new}
-  end
-
   # The NPC answers an ask in a turn: nothing is booked here.
   def booked(_rows, _who, {:ask, _args} = ask), do: {ask, []}
 
   @doc """
   The command of a slash input: `{:ok, {module, args}}`, `{:clarify, reason}`
-  for a known verb with a missing or unclear argument, or `:error`.
+  for a known verb with a missing or unclear argument, or `:error`. A leading
+  `'` is a shortcut for `/say` (#964): `'Hello` is `/say Hello`.
   """
   @spec parse(String.t()) :: {:ok, {module(), map()}} | {:clarify, map()} | :error
+  def parse("'" <> words), do: parse("/say " <> words)
+
   def parse(input) do
     words = String.split(input)
 

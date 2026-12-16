@@ -53,7 +53,7 @@ defmodule TalesForgeWeb.PlayLive.SayTest do
     json |> Jason.decode!() |> Enum.find(&(&1["id"] == "innkeep")) |> Map.get("heard")
   end
 
-  for text <- ["Hello", "/say Hello"] do
+  for text <- ["Hello", "/say Hello", "'Hello"] do
     test "#{text} books what was said and Brenna answers in the story, with no error",
          %{view: view, id: id} do
       view |> form("#action-form", %{message: unquote(text)}) |> render_submit()

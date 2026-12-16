@@ -9,7 +9,7 @@ defmodule TalesForge.Scenario.SayTest do
   defp brenna(s), do: id(s, "innkeep")
 
   test "/say books one said fact with the words as typed and uses one tick" do
-    s = play(new(:tin_valley), ["/say Good evening, mam to brenna holt"])
+    s = play(new(:tin_valley), ["/say Good evening, mam to brenna"])
 
     assert_booked(s, [
       %{
@@ -46,6 +46,32 @@ defmodule TalesForge.Scenario.SayTest do
 
     s = play(s, ["/say Hello to osric vane"])
     assert_booked(s, [%{"fact" => "said", "listener" => id(s, "guild_steward")}])
+  end
+
+  test "the full name names the listener too" do
+    s = play(new(:tin_valley), ["/say Good evening, mam to brenna holt"])
+
+    assert_booked(s, [
+      %{"fact" => "said", "listener" => brenna(s), "words" => "Good evening, mam"}
+    ])
+  end
+
+  for {short, long} <- [
+        {"'Good evening", "/say Good evening"},
+        {"'Hello to brenna", "/say Hello to brenna"}
+      ] do
+    test "the ' shortcut: #{short} books the same said fact as #{long}" do
+      short = play(new(:tin_valley), [unquote(short)])
+      long = play(new(:tin_valley), [unquote(long)])
+      [said] = Scenario.last(long).booked
+
+      assert_booked(short, [
+        %{"fact" => "said", "listener" => brenna(short), "words" => said.payload["words"]}
+      ])
+
+      assert said.payload["listener"] == brenna(long)
+      assert Scenario.last(short).tick == Scenario.last(short).tick_before + 1
+    end
   end
 
   test "a listener who is not here is refused, and a bare /say asks what to say" do

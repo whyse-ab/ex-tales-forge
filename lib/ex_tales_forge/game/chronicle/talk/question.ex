@@ -14,7 +14,8 @@ defmodule TalesForge.Game.Chronicle.Talk.Question do
 
   @doc """
   The `said` of an `/ask`, a `/say` or a clarify outcome. An ask and a say
-  have no prose (the turn answers them). A clarify has the question as its prose, written by the
+  have no prose (the turn answers them). A clarify has the question as its
+  prose, written by the
   `adapter` (`TalesForge.Game.Chronicle.Talk.Adapter`); a plain question stands
   in when the LLM fails.
   """
@@ -23,7 +24,7 @@ defmodule TalesForge.Game.Chronicle.Talk.Question do
     prose =
       case said.outcome do
         {:clarify, reason} -> ask(adapter, reason, {said.command, session_id})
-        {kind, _args} when kind in [:ask, :said] -> nil
+        _turn_answers -> nil
       end
 
     said |> Map.merge(%{narration: nil, prose: prose}) |> Map.drop([:session_id, :actor])

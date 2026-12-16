@@ -110,7 +110,7 @@ defmodule TalesForge.Game.Chronicle.CommandsTest do
       assert "/say to gavin" in Allowed.commands(rows, "brenna")
     end
 
-    # #964: with every person of the world, the Tin Valley catalogue had 905
+    # #964: with every person of the world, the Tin Valley catalogue had 707
     # lines, and the Jev pick raised in the play page.
     test "the Tin Valley catalogue fits in one Jev pick" do
       {:ok, session} = Sessions.create_session(%{name: "Catalogue", adventure_id: "tin_valley"})

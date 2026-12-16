@@ -1,6 +1,6 @@
-# 0046, /say is a core verb: the chronicle books what was said
+# /say is a core verb: the chronicle books what was said
 
-- **Date:** 2026-12-15, Bobby, issue 964
+- **Date:** 2026-12-16, Bobby, issue 964
 - **Status:** proposed (Fredrik accepts it when he merges the PR of issue 964)
 
 ## Decision
@@ -12,6 +12,7 @@
 - The listener answers in a turn, as for `/ask` ([#899](https://github.com/whyse-ab/ex-tales-forge/issues/899)). The said fact is booked first ([0025](0025-facts-first-prose-after.md)), and the turn puts the words in the listener's NPC context. There is no second reply engine.
 - Jev's catalogue has one line `/say to <person>` for each person here. When Jev picks it, the code adds the speaker's own words, unchanged. Jev never writes or edits the words.
 - Jev's catalogue lists only the people here. With every person of the world, the Tin Valley catalogue had more than 800 lines. One Jev pick takes at most 254 options, so the pick raised and the play page crashed on every free text line.
+- A leading `'` is a shortcut for `/say`: `'Good evening` is `/say Good evening`, and `'Hello to brenna` is `/say Hello to brenna` ([0045](0045-core-verb-list.md), PR #966).
 - Players and NPCs use the same command.
 
 ## Why
@@ -19,3 +20,4 @@
 - The chronicle knows what was said, so NPC memory and exchange history can read it later. Speech is not a side effect of the turn.
 - Fredrik's bug report (2026-12-15): "Good evening, mam" and "Hello" to Brenna started no turn and showed a brief error.
 - Case, 2026-12-15, from that report and the design agreed in chat.
+- Fredrik, 2026-12-16: add the `'` shortcut.

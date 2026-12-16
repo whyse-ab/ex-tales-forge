@@ -59,7 +59,8 @@ defmodule TalesForge.Game.Chronicle do
   The commands are `/look`, `/leads`, `/pick up`, `/buy <item> from <npc>`,
   `/sell <item> to <npc>`, `/drop <item>`, `/give <item> to <person>`,
   `/give <amount> to <person>`, `/offer <item>`, `/accept`, `/decline`,
-  `/ask <person> about <hook>` and `/say <words> [to <person>]`. Each is a module of
+  `/ask <person> about <hook>` and `/say <words> [to <person>]` (shortcut
+  `'<words>`). Each is a module of
   `TalesForge.Game.Chronicle.Commands` that declares its grammar (#937).
   `/pick up`, `/buy`, `/sell`, `/drop` and `/give` take a number before the
   item (`/drop 2 arrows`) to move part of a stack, or move the whole stack.
@@ -174,7 +175,7 @@ defmodule TalesForge.Game.Chronicle do
   requests with `TalesForge.Game.Turn.State.book/2`.
   """
   @spec decide([row()], term()) :: {term(), [row()]}
-  def decide(rows, {:command, actor, "/" <> _ = input}) do
+  def decide(rows, {:command, actor, <<lead, _::binary>> = input}) when lead in [?/, ?'] do
     case Commands.parse(input) do
       {:ok, {command, args}} ->
         Commands.booked(rows, {actor, input}, command.run(rows, actor, args))

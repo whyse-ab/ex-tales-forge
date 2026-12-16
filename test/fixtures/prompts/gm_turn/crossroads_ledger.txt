@@ -751,7 +751,8 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
       "/give 1 copper to Elara Voss",
       "/offer Mug of Ale",
       "/offer Bread and Cheese",
-      "/offer Bottle of Common Wine"
+      "/offer Bottle of Common Wine",
+      "/say"
     ],
     "appearance": "Sharp-eyed woman in her forties, sleeves rolled, hands never far from a club or towel.",
     "concern_focus": "missing ledger",
