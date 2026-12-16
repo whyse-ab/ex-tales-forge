@@ -1,8 +1,8 @@
 defmodule TalesForgeWeb.PlaySheet do
   @moduledoc """
-  The Living Manuscript side column (laptop) and bottom sheet (phone).
-  Each `:tab` slot is one entry; later slices (Bookmarks, Memories) add a
-  slot.
+  The Living Manuscript right page of the open book (laptop) and bottom
+  sheet (phone). Each `:tab` slot is one leather tab on the page edge;
+  only the open tab's content shows.
   """
   use TalesForgeWeb, :html
 
@@ -12,9 +12,9 @@ defmodule TalesForgeWeb.PlaySheet do
   end
 
   @doc """
-  The Living Manuscript side column (laptop) and bottom sheet (phone). Each
-  `:tab` slot is one entry; later slices (Bookmarks, Memories) add a slot.
-  The first tab is selected. A colocated
+  The Living Manuscript right page of the open book (laptop) and bottom
+  sheet (phone). Each `:tab` slot is one leather tab: Scene, Character and
+  Bookmarks. The first tab is selected, and only its content shows. A colocated
   hook (`.SheetTabs`) does APG keyboard: arrows, Home/End, roving tabindex.
   """
   def play_sheet(assigns) do
@@ -25,7 +25,7 @@ defmodule TalesForgeWeb.PlaySheet do
       <div
         id="play-sheet-tabs"
         role="tablist"
-        aria-label="Character and scene"
+        aria-label="Scene, character and bookmarks"
         aria-orientation="horizontal"
       >
         <button
@@ -62,7 +62,9 @@ defmodule TalesForgeWeb.PlaySheet do
           this.onClick = (e) => {
             const tab = e.target.closest("[role=tab]")
             if (!tab || !this.el.contains(tab)) return
-            if (tab.dataset.tab === this.current) this.open = !this.open
+            // On a phone the open tab closes the sheet; on a laptop the
+            // page always shows one tab, so the open tab stays open.
+            if (tab.dataset.tab === this.current) this.open = this.phone() ? !this.open : true
             else { this.current = tab.dataset.tab; this.open = true }
             this.apply()
             tab.focus()
@@ -72,8 +74,8 @@ defmodule TalesForgeWeb.PlaySheet do
             const i = tabs.indexOf(document.activeElement)
             if (i < 0) return
             let next = -1
-            if (e.key === "ArrowRight") next = (i + 1) % tabs.length
-            else if (e.key === "ArrowLeft") next = (i - 1 + tabs.length) % tabs.length
+            if (e.key === "ArrowRight" || e.key === "ArrowDown") next = (i + 1) % tabs.length
+            else if (e.key === "ArrowLeft" || e.key === "ArrowUp") next = (i - 1 + tabs.length) % tabs.length
             else if (e.key === "Home") next = 0
             else if (e.key === "End") next = tabs.length - 1
             else if (e.key === "Enter" || e.key === " ") {
@@ -98,6 +100,7 @@ defmodule TalesForgeWeb.PlaySheet do
           this.el.removeEventListener("click", this.onClick)
           this.el.removeEventListener("keydown", this.onKey)
         },
+        phone() { return window.matchMedia("(width < 64rem)").matches },
         tabs() { return [...this.el.querySelectorAll("[role=tab]")] },
         selectedId() {
           const on = this.tabs().find((t) => t.getAttribute("aria-selected") === "true")
@@ -108,6 +111,8 @@ defmodule TalesForgeWeb.PlaySheet do
           // re-renders #play-sheet without the class, is followed by
           // updated() and this restores it from this.open.
           this.el.classList.toggle("is-open", this.open)
+          // The ribbon takes the colour of the open tab.
+          if (this.current) this.el.dataset.openTab = this.current
           this.tabs().forEach((tab) => {
             const on = tab.dataset.tab === this.current
             tab.setAttribute("aria-selected", on ? "true" : "false")

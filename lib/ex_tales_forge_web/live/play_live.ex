@@ -200,7 +200,8 @@ defmodule TalesForgeWeb.PlayLive do
 
   @impl true
   def render(assigns) do
-    world = assigns.session.world_state || %{}
+    # world_state is NOT NULL with default {}, so it is always a map.
+    world = assigns.session.world_state
     character = Map.get(world, "character", %{})
 
     assigns =
@@ -225,11 +226,15 @@ defmodule TalesForgeWeb.PlayLive do
         admin_email={@admin_email}
       />
 
-      <%!-- Below lg the page scrolls: the story panel fills the screen under the
-           header (calc on dvh, so the phone toolbars do not cover the input),
-           and Visuals and the character state come after it. From lg the
-           panels sit side by side, in the center, and the page does not scroll. --%>
-      <div class="flex flex-none flex-col gap-3 px-2 py-2 sm:px-4 sm:py-3 lg:min-h-0 lg:flex-1 lg:flex-row lg:justify-center lg:overflow-hidden">
+      <%!-- Below lg the story panel fills the screen under the header (calc on
+           dvh, so the phone toolbars do not cover the input), and the Scene,
+           Character and Bookmarks tabs sit in a bottom sheet. From lg the play
+           screen is one open book: the story on the left page, one tabbed page
+           on the right, in the center, and the page does not scroll. --%>
+      <div
+        id="play-book"
+        class="flex flex-none flex-col gap-3 px-2 py-2 sm:px-4 sm:py-3 lg:min-h-0 lg:flex-1 lg:flex-row lg:justify-center lg:overflow-hidden"
+      >
         <div
           id="story-column"
           class="flex h-[calc(100dvh-5.5rem)] min-w-0 flex-none flex-col lg:h-auto lg:min-h-0 lg:flex-1"
@@ -247,16 +252,16 @@ defmodule TalesForgeWeb.PlayLive do
           />
         </div>
         <.play_sheet>
-          <:tab id="character" label="Character">
-            <.state_panel character={@character} />
-          </:tab>
-          <:tab id="visuals" label="Visuals">
+          <:tab id="scene" label="Scene">
             <.visual_panel
               location_name={@location_name}
               scene_image_url={@scene_image_url}
               present_npcs={@present_npcs}
               last_exchange={@last_exchange}
             />
+          </:tab>
+          <:tab id="character" label="Character">
+            <.state_panel character={@character} />
           </:tab>
           <:tab id="bookmarks" label="Bookmarks">
             <.bookmarks_panel bookmarks={@bookmarks} />

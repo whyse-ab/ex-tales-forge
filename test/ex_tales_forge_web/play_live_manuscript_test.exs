@@ -120,14 +120,15 @@ defmodule TalesForgeWeb.PlayLiveManuscriptTest do
     end
   end
 
-  describe "the character sheet" do
-    test "the sheet has Character, Visuals then Bookmarks, stats, and no Memories tab", %{
+  describe "the tabbed book page" do
+    test "the right page has the tabs Scene, Character and Bookmarks, and no Memories tab", %{
       conn: conn,
       session: session
     } do
       {html, connected} = play_html(conn, session, "fpahlen")
 
       for page <- [html, connected] do
+        assert page =~ ~s(id="play-book")
         assert page =~ ~s(id="play-sheet")
         assert page =~ ~s(role="tablist")
 
@@ -136,14 +137,45 @@ defmodule TalesForgeWeb.PlayLiveManuscriptTest do
           |> Regex.scan(page)
           |> Enum.map(&List.last/1)
 
-        assert tabs == ["character", "visuals", "bookmarks"]
+        assert tabs == ["scene", "character", "bookmarks"]
+
+        labels =
+          ~r/<button[^>]*role="tab"[^>]*>\s*(\w+)\s*<\/button>/
+          |> Regex.scan(page)
+          |> Enum.map(&List.last/1)
+
+        assert labels == ["Scene", "Character", "Bookmarks"]
         refute page =~ "Memories"
         assert page =~ ~s(id="character-stats")
         assert page =~ "STR"
-        # The in-flow Visuals and Character of the flag-off page are gone:
-        # they live only inside the sheet.
-        assert length(Regex.scan(~r/id="play-sheet"/, page)) == 1
       end
+    end
+
+    test "Scene is open, and Character and Bookmarks are hidden until their tab opens", %{
+      conn: conn,
+      session: session
+    } do
+      {_html, page} = play_html(conn, session, "fpahlen")
+
+      assert page =~ ~r/id="play-sheet-tab-scene"[^>]*aria-selected="true"/
+      assert page =~ ~r/id="play-sheet-tab-character"[^>]*aria-selected="false"/
+      refute page =~ ~r/id="play-sheet-panel-scene"[^>]*hidden/
+      assert page =~ ~r/id="play-sheet-panel-character"[^>]*hidden/
+      assert page =~ ~r/id="play-sheet-panel-bookmarks"[^>]*hidden/
+    end
+
+    test "the old stack of separate cards is gone", %{conn: conn, session: session} do
+      {_html, page} = play_html(conn, session, "fpahlen")
+
+      # The panels live only inside the one tabbed page.
+      assert length(Regex.scan(~r/id="play-sheet"/, page)) == 1
+
+      # The laptop CSS no longer shows every panel at once as a card stack,
+      # and it no longer hides the tabs.
+      css = File.read!("assets/css/manuscript.css")
+      refute css =~ ~r/\[role="tabpanel"\]\[hidden\]\s*\{[^}]*display:\s*flex/
+      refute css =~ ~r/#play-sheet-tabs\s*\{\s*display:\s*none/
+      refute css =~ "play-sheet-panel-visuals"
     end
   end
 
