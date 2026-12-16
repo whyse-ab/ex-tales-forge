@@ -1,7 +1,7 @@
 defmodule TalesForgeWeb.PlaySheetTest do
   @moduledoc """
-  `PlaySheet.play_sheet/1` is the Living Manuscript side column and
-  phone bottom sheet. Tabs come from the `:tab` slot, so a later slice adds
+  `PlaySheet.play_sheet/1` is the Living Manuscript right page of the open
+  book and the phone bottom sheet. Tabs come from the `:tab` slot, so a later slice adds
   one entry. It is only rendered with the skin on.
   """
   use ExUnit.Case, async: true
@@ -16,40 +16,40 @@ defmodule TalesForgeWeb.PlaySheetTest do
 
     rendered_to_string(~H"""
     <PlaySheet.play_sheet>
+      <:tab id="scene" label="Scene">
+        <p id="in-scene">scene</p>
+      </:tab>
       <:tab id="character" label="Character">
         <p id="in-character">sheet</p>
-      </:tab>
-      <:tab id="visuals" label="Visuals">
-        <p id="in-visuals">scene</p>
       </:tab>
     </PlaySheet.play_sheet>
     """)
   end
 
-  test "the tablist is Character, then Visuals, and the first tab is selected" do
+  test "the tablist is Scene, then Character, and the first tab is selected" do
     html = sheet()
 
     assert html =~ ~s(role="tablist")
     assert html =~ ~s(aria-orientation="horizontal")
     tabs = ~r/role="tab"[^>]*data-tab="(\w+)"/ |> Regex.scan(html) |> Enum.map(&List.last/1)
-    assert tabs == ["character", "visuals"]
-    assert html =~ ~s(id="play-sheet-tab-character")
-    assert html =~ ~s(aria-controls="play-sheet-panel-character")
+    assert tabs == ["scene", "character"]
+    assert html =~ ~s(id="play-sheet-tab-scene")
+    assert html =~ ~s(aria-controls="play-sheet-panel-scene")
     assert html =~ ~s(aria-selected="true")
     assert html =~ ~s(aria-selected="false")
-    assert html =~ ~s(id="play-sheet-panel-character")
-    assert html =~ ~s(aria-labelledby="play-sheet-tab-character")
+    assert html =~ ~s(id="play-sheet-panel-scene")
+    assert html =~ ~s(aria-labelledby="play-sheet-tab-scene")
     refute html =~ "Memories"
     refute html =~ "Bookmarks"
   end
 
-  test "the character panel is shown and the visuals panel is hidden" do
+  test "the scene panel is shown and the character panel is hidden" do
     html = sheet()
 
     assert html =~ ~s(id="in-character")
-    assert html =~ ~s(id="in-visuals")
-    assert html =~ ~r/id="play-sheet-panel-visuals"[^>]*hidden/
-    refute html =~ ~r/id="play-sheet-panel-character"[^>]*hidden/
+    assert html =~ ~s(id="in-scene")
+    assert html =~ ~r/id="play-sheet-panel-character"[^>]*hidden/
+    refute html =~ ~r/id="play-sheet-panel-scene"[^>]*hidden/
   end
 
   test "a LiveView patch keeps an open sheet open" do

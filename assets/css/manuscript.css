@@ -193,7 +193,7 @@
    keep the input on the first screen. */
 @media (width < 64rem) {
   .ui-manuscript #story-column {
-    /* 2.75rem is the 44px peek of the character/visuals sheet, so Write sits
+    /* 2.75rem is the 44px peek of the tabbed bottom sheet, so Write sits
        just above it. */
     height: calc(
       100dvh - 8rem - var(--ms-tap) - env(safe-area-inset-top) - env(safe-area-inset-bottom)
@@ -330,46 +330,84 @@
   outline-offset: 2px;
 }
 
-/* Slice 4: the character sheet beside the story on a laptop, and a bottom
-   sheet with Character | Visuals tabs on a phone. #play-sheet exists only
-   with the skin on. */
+/* The tabbed book page (#1012, mocks in docs/ui-suggestions/2026-12-16-tabbed-book):
+   the right page of the open book on a laptop, and a bottom sheet on a phone.
+   Both have the same three leather tabs, Scene, Character and Bookmarks, and
+   only the open tab's content shows. #play-sheet exists only with the skin on. */
+.ui-manuscript {
+  --ms-tab-scene: #8e2a22;
+  --ms-tab-character: #3f5f3a;
+  --ms-tab-bookmarks: #34466e;
+  --ms-tab-ink: #fff4dc;
+  --ms-leather: #3a2416;
+}
+
 .ui-manuscript #play-sheet {
+  --ms-ribbon: var(--ms-tab-scene);
   display: flex;
   flex-direction: column;
   min-width: 0;
   min-height: 0;
 }
 
+.ui-manuscript #play-sheet[data-open-tab="character"] {
+  --ms-ribbon: var(--ms-tab-character);
+}
+
+.ui-manuscript #play-sheet[data-open-tab="bookmarks"] {
+  --ms-ribbon: var(--ms-tab-bookmarks);
+}
+
 .ui-manuscript #play-sheet-tabs {
   display: flex;
   flex: none;
-  height: var(--ms-tap);
-  border-bottom: 1px solid var(--paper-rule);
 }
 
+/* A leather tab: rounded outer corners and a dashed stitch line. */
 .ui-manuscript #play-sheet-tabs [role="tab"] {
-  flex: 1 1 0;
+  position: relative;
   min-width: var(--ms-tap);
   min-height: var(--ms-tap);
   margin: 0;
-  padding: 0 0.5rem;
-  border: 0;
-  background: transparent;
-  color: var(--paper-muted);
+  padding: 0.25rem 0.5rem;
+  border: 1px solid rgb(0 0 0 / 35%);
+  color: var(--ms-tab-ink);
   font-family: var(--ms-font-label);
-  font-size: 0.95rem;
-  letter-spacing: 0.1em;
+  font-size: 1rem;
+  letter-spacing: 0.12em;
   cursor: pointer;
+  filter: brightness(0.82) saturate(0.85);
 }
 
+.ui-manuscript #play-sheet-tab-scene {
+  background-color: var(--ms-tab-scene);
+}
+
+.ui-manuscript #play-sheet-tab-character {
+  background-color: var(--ms-tab-character);
+}
+
+.ui-manuscript #play-sheet-tab-bookmarks {
+  background-color: var(--ms-tab-bookmarks);
+}
+
+.ui-manuscript #play-sheet-tabs [role="tab"]::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border: 1px dashed rgb(255 244 220 / 55%);
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+/* The open tab is pulled out and keeps its full colour. */
 .ui-manuscript #play-sheet-tabs [role="tab"][aria-selected="true"] {
-  color: var(--ms-ink);
-  box-shadow: inset 0 -2px 0 var(--paper-accent);
+  filter: none;
 }
 
 .ui-manuscript #play-sheet-tabs [role="tab"]:focus-visible {
-  outline: 2px solid var(--paper-accent);
-  outline-offset: -2px;
+  outline: 2px solid var(--ms-gold);
+  outline-offset: 2px;
 }
 
 .ui-manuscript #character-stats {
@@ -381,14 +419,23 @@
   color: var(--paper-muted);
 }
 
-/* Keep "lesson pending" on one line in the narrow laptop column. */
+/* Keep "lesson pending" on one line in the narrow right page. */
 .ui-manuscript #play-sheet-panel-character .play-label {
   white-space: nowrap;
 }
 
-/* Phone: a fixed 44px peek above the home bar. Write sits above it (the
-   story column is shortened by --ms-tap). The selected panel opens over
-   the story, not over Write. */
+/* Inner pages drop their own frame: the right page or the sheet is the page. */
+.ui-manuscript #play-sheet .play-panel {
+  background: transparent;
+  background-image: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* Phone: a bottom sheet. A fixed 44px peek of the three leather tabs sits
+   above the home bar, and Write sits above it. The open tab's content opens
+   over the story, not over Write. */
 @media (width < 64rem) {
   .ui-manuscript #play-sheet {
     position: fixed;
@@ -403,14 +450,21 @@
     background-image: var(--ms-parchment);
     border: 1px solid rgb(42 32 22 / 35%);
     border-bottom: 0;
-    border-radius: 0.375rem 0.375rem 0 0;
+    border-radius: 0.5rem 0.5rem 0 0;
     box-shadow: var(--ms-shadow), inset 0 0 0 1px rgb(212 176 106 / 35%);
   }
 
   .ui-manuscript #play-sheet-tabs {
-    border-bottom: 0;
-    border-top: 1px solid var(--paper-rule);
     order: 1;
+    gap: 0.375rem;
+    padding: 0.25rem 0.5rem 0;
+    border-top: 1px solid var(--paper-rule);
+  }
+
+  .ui-manuscript #play-sheet-tabs [role="tab"] {
+    flex: 1 1 0;
+    border-bottom: 0;
+    border-radius: 0.5rem 0.5rem 0 0;
   }
 
   .ui-manuscript #play-sheet:not(.is-open) [role="tabpanel"] {
@@ -434,112 +488,101 @@
         env(safe-area-inset-bottom)
     );
   }
-
-  /* Inner pages drop their own frame: the sheet is the page. */
-  .ui-manuscript #play-sheet .play-panel {
-    background: transparent;
-    background-image: none;
-    border: 0;
-    border-radius: 0;
-    box-shadow: none;
-  }
 }
 
-/* Laptop: Visuals above Character in the right column; no tablist. The story
-   is at most 70ch. */
+/* Laptop: one open book. The story is the left page, #play-sheet is the right
+   page, a dark leather cover shows around both, and the leather tabs sit on
+   the right edge of the right page. The story is at most 70ch. */
 @media (width >= 64rem) {
+  .ui-manuscript #play-book {
+    gap: 0;
+    padding: 1rem 3.5rem 1rem 1.25rem;
+  }
+
   .ui-manuscript #story-column {
     max-width: 70ch;
     flex: 1 1 70ch;
   }
 
+  .ui-manuscript #story-column > .play-panel,
   .ui-manuscript #play-sheet {
+    border-color: var(--ms-leather);
+    border-radius: 0;
+    box-shadow:
+      0 0 0 0.5rem var(--ms-leather),
+      0 0 0 calc(0.5rem + 1px) rgb(212 176 106 / 45%),
+      var(--ms-shadow);
+  }
+
+  /* The gutter: each page darkens toward the fold. */
+  .ui-manuscript #story-column > .play-panel {
+    border-right: 0;
+    border-radius: 0.25rem 0 0 0.25rem;
+    background-image: linear-gradient(to left, rgb(42 32 22 / 18%), transparent 7%), var(--ms-parchment);
+  }
+
+  .ui-manuscript #play-sheet {
+    position: relative;
     flex: 0 1 24rem;
     min-width: 16rem;
     max-width: 28rem;
+    background-color: var(--ms-vellum);
+    background-image: linear-gradient(to right, rgb(42 32 22 / 18%), transparent 7%), var(--ms-parchment);
+    border: 1px solid var(--ms-leather);
+    border-left: 0;
+    border-radius: 0 0.25rem 0.25rem 0;
+  }
+
+  /* The tabs hang from the right edge, stacked from the top. */
+  .ui-manuscript #play-sheet-tabs {
+    position: absolute;
+    z-index: 2;
+    top: 2.5rem;
+    left: calc(100% + 0.5rem);
+    flex-direction: column;
     gap: 0.75rem;
   }
 
-  .ui-manuscript #play-sheet-tabs {
-    display: none;
+  .ui-manuscript #play-sheet-tabs [role="tab"] {
+    width: 2.25rem;
+    min-height: 7rem;
+    padding: 0.75rem 0.25rem;
+    border-left: 0;
+    border-radius: 0 0.5rem 0.5rem 0;
+    writing-mode: vertical-rl;
   }
 
-  /* All panels show (Visuals first). flex stays here.
-     display is set in @layer base below: Tailwind's preflight
-     `[hidden] { display: none !important }` is also in base, and
-     layered !important beats unlayered !important. */
-  .ui-manuscript #play-sheet [role="tabpanel"],
-  .ui-manuscript #play-sheet [role="tabpanel"][hidden] {
+  .ui-manuscript #play-sheet-tabs [role="tab"][aria-selected="true"] {
+    width: 2.75rem;
+  }
+
+  /* A silk ribbon with a notched end hangs from the top of the right page,
+     in the colour of the open tab. */
+  .ui-manuscript #play-sheet::before {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    top: -0.5rem;
+    right: 1.5rem;
+    width: 1rem;
+    height: 3.25rem;
+    background-color: var(--ms-ribbon);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%);
+    pointer-events: none;
+  }
+
+  .ui-manuscript #play-sheet [role="tabpanel"] {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
     min-height: 0;
     overflow: hidden;
-  }
-
-  /* These ids beat `#play-sheet [role=tabpanel] { min-height: 0 }`, which
-     is more specific than a single #id and was crushing Character to 56px. */
-  /* Visuals is as tall as its content (the scene plate and everyone present),
-     and only shrinks if Visuals + a minimum Character + Bookmarks would
-     overflow the column. */
-  .ui-manuscript #play-sheet #play-sheet-panel-visuals {
-    order: -1;
-    flex: 0 1 auto;
-  }
-
-  .ui-manuscript #play-sheet #play-sheet-panel-visuals > .play-panel {
-    overflow-y: auto;
-  }
-
-  /* Character takes what is left (at least 8rem), scrolls inside, and fades
-     at the bottom so it is clear there is more. Bookmarks stays at the foot,
-     above the fold. */
-  .ui-manuscript #play-sheet #play-sheet-panel-character {
-    flex: 1 1 0;
-    min-height: 8rem;
-    position: relative;
-  }
-
-  .ui-manuscript #play-sheet #play-sheet-panel-character > .play-panel {
-    overflow-y: auto;
-  }
-
-  .ui-manuscript #play-sheet #play-sheet-panel-character > .play-panel::after {
-    content: "";
-    position: sticky;
-    bottom: 0;
-    display: block;
-    height: 1.75rem;
-    margin-top: -1.75rem;
-    pointer-events: none;
-    background: linear-gradient(to bottom, transparent, var(--paper-panel));
-  }
-
-  /* Bookmarks keeps its natural height, capped so a long list cannot push it
-     off the fold; the list then scrolls inside. */
-  .ui-manuscript #play-sheet #play-sheet-panel-bookmarks {
-    flex: 0 0 auto;
-    max-height: 18rem;
   }
 
   .ui-manuscript #play-sheet [role="tabpanel"] > .play-panel {
     flex: 1 1 auto;
     min-height: 0;
-  }
-
-  .ui-manuscript #play-sheet-panel-bookmarks .play-panel > div:last-child {
     overflow-y: auto;
-  }
-
-  .ui-manuscript #play-sheet {
-    overflow: hidden;
-  }
-}
-
-/* Same layer as Tailwind preflight so this !important can win on laptop. */
-@layer base {
-  @media (width >= 64rem) {
-    .ui-manuscript #play-sheet [role="tabpanel"],
-    .ui-manuscript #play-sheet [role="tabpanel"][hidden] {
-      display: flex !important;
-    }
   }
 }
 
