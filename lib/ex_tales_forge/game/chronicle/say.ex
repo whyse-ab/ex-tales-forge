@@ -13,8 +13,12 @@ defmodule TalesForge.Game.Chronicle.Say do
   alias TalesForge.Game.Chronicle.Session
   alias TalesForge.Game.Turn.State
 
-  @typedoc "What the player said this turn: the slug of the listener and the words."
-  @type t :: %{npc: String.t() | nil, words: String.t()}
+  @typedoc """
+  What the player said this turn: the slug of the listener and the words.
+  `hook` is always nil: the GM prompt reads a say in the place of an ask
+  (`TalesForge.Game.Chronicle.Hooks.View.for_turn/2`).
+  """
+  @type t :: %{npc: String.t() | nil, hook: nil, words: String.t()}
 
   @doc "The `/say` of the turn: the last `said` fact of the player, or nil."
   @spec read(State.t()) :: t() | nil
@@ -22,7 +26,7 @@ defmodule TalesForge.Game.Chronicle.Say do
     with {:ok, {Commands.Say, _args}} <- Commands.parse(String.trim(raw)),
          player when is_binary(player) <- Cast.player(session.id),
          %{"listener" => listener, "words" => words} <- last(Chronicle.load(session.id), player) do
-      %{npc: Session.slug(session.id, listener), words: words}
+      %{npc: Session.slug(session.id, listener), hook: nil, words: words}
     else
       _no_say -> nil
     end
