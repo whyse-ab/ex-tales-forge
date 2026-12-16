@@ -4,6 +4,7 @@ name: Valley Inn
 parent: tin_valley_village
 at: [2, 3]
 scale: building
+keeper: innkeep
 exits:
   - market_square
 fixtures:

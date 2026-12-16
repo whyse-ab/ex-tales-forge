@@ -494,6 +494,7 @@ defmodule TalesForge.World.Pack do
     }
     |> put_movement_keys(attrs)
     |> maybe_put_location("containers", attrs["containers"] && List.wrap(attrs["containers"]))
+    |> maybe_put_location("keeper", attrs["keeper"])
   end
 
   # Optional movement keys (`TalesForge.Game.Rules.Movement`): other names for the

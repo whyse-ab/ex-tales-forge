@@ -53,8 +53,13 @@ defmodule TalesForge.Game.Chronicle do
       it, or a newer offer to the same listener replaces it. Nothing moves.
     * `%{"fact" => "spend", "who" => id, "to" => id | nil, "copper" => copper, "why" => text}`:
       the engine charged a cost.
-    * `%{"fact" => "said", "speaker" => id, "listener" => id, "words" => text}`:
-      the speaker said the words to the listener (`/say`, #964).
+    * `%{"fact" => "said", "speaker" => id, "listener" => id | nil, "words" => text}`:
+      the speaker said the words to the listener (`/say`, #964). For words to
+      the room, the listener is the person who answers, or nil when the room
+      answers as a group (#1010).
+    * `%{"fact" => "traits", "who" => id, "occupation" => text, "extraversion" => n,
+      "agreeableness" => n}`: the occupation and the social traits of a
+      person, from its definition (#1010).
     * `%{"fact" => "started"}`: the chronicle started from its characters
       (`TalesForge.Game.Chronicle.Start`).
 

@@ -7,9 +7,9 @@ defmodule TalesForge.Game.Chronicle.Commands.Say do
 
   The words keep the case and the punctuation as typed. The person is the
   text after the last "to" when it names a person; else all the text is
-  words ("Welcome to the inn"). With no person named, the listener is the
-  one other person here. With more people here, or nobody, the engine
-  refuses. A person who is not here is refused too.
+  words ("Welcome to the inn"). With no person named, the words go to the
+  room (#1010, decision 0061). `Commands.Listener` gives the listener, or
+  the refusal.
 
   A price question to a seller also books the seller's offer, after the
   `said` fact (#989, decision 0053, `Commands.PriceQuestion`). Nothing moves.
@@ -17,6 +17,7 @@ defmodule TalesForge.Game.Chronicle.Commands.Say do
 
   alias TalesForge.Game.Chronicle.Command
   alias TalesForge.Game.Chronicle.Commands.Grammar
+  alias TalesForge.Game.Chronicle.Commands.Listener
   alias TalesForge.Game.Chronicle.Commands.PriceQuestion
   alias TalesForge.Game.Chronicle.Facts
 
@@ -34,39 +35,17 @@ defmodule TalesForge.Game.Chronicle.Commands.Say do
   def parse(words), do: Grammar.parse(grammar(), words)
 
   @impl true
-  def run(rows, actor, %Command{} = command) do
-    case listener(rows, command) do
-      {:ok, person} -> said(rows, actor, {command.words, person})
+  def run(rows, actor, %Command{words: words} = command) do
+    case Listener.of(rows, command) do
+      {:ok, person} -> said(rows, actor, {words, person, Facts.name(rows, person)})
+      {:room, person} -> said(rows, actor, {words, person, "the room"})
       {:refused, _reason} = refused -> refused
     end
   end
 
-  @doc """
-  The listener of the `/say` `command` on `rows`: `{:ok, person}`, or a
-  refusal. The listener is `who` when that person is here. With no `who`,
-  it is the one other person here.
-  """
-  @spec listener([Facts.row()], Command.t()) :: {:ok, String.t()} | {:refused, String.t()}
-  def listener(rows, %Command{actor: actor, who: who} = command) do
-    here = Facts.perceived(rows, actor).people
-
-    cond do
-      who == nil -> alone(rows, here)
-      who in here -> {:ok, who}
-      who in Facts.people(rows) -> {:refused, "you see no #{Facts.word(rows, who)} here"}
-      true -> {:refused, "you see no #{Command.typed(command, :who)} here"}
-    end
-  end
-
-  defp alone(_rows, [one]), do: {:ok, one}
-  defp alone(_rows, []), do: {:refused, "nobody here hears you"}
-
-  defp alone(rows, many),
-    do: {:refused, "say who you speak to: #{Enum.map_join(many, " or ", &Facts.name(rows, &1))}"}
-
-  defp said(rows, actor, {words, listener}) do
+  defp said(rows, actor, {words, listener, to}) do
     fact = %{"fact" => "said", "speaker" => actor, "listener" => listener, "words" => words}
     {offer, offered} = PriceQuestion.book(rows, fact)
-    {:said, [fact | offer], "You say to #{Facts.name(rows, listener)}: \"#{words}\"#{offered}"}
+    {:said, [fact | offer], "You say to #{to}: \"#{words}\"#{offered}"}
   end
 end

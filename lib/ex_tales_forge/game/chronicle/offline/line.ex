@@ -2,8 +2,9 @@ defmodule TalesForge.Game.Chronicle.Offline.Line do
   @moduledoc """
   The command lines that the eval compares with the gold lines
   (`TalesForge.Game.Chronicle.Offline`): the eval rules on top of
-  `Command.line/2`. A `/say` names its listener, or is `"none"`, or
-  `/say` for a free-text read, when the engine refuses it. A clarify or
+  `Command.line/2`. A `/say` names its listener. Words to the room name
+  the person who answers, or are `/say` when the room answers as a group
+  (#1010). A refused `/say` is `"none"`, or `/say` for a free-text read. A clarify or
   an unknown verb is the input, trimmed and in lower case. Pure.
   """
 
@@ -48,11 +49,11 @@ defmodule TalesForge.Game.Chronicle.Offline.Line do
   end
 
   # The line of `command`. A `/say` names its listener
-  # (`Commands.Say.listener/2`), or is nil when the engine refuses.
+  # (`Commands.Listener.of/2`), or is nil when the engine refuses.
   defp said_line(rows, %Command{verb: :say} = command) do
-    case Commands.Say.listener(rows, command) do
-      {:ok, who} -> Command.line(rows, %{command | who: who})
+    case Commands.Listener.of(rows, command) do
       {:refused, _reason} -> nil
+      {_to, who} -> Command.line(rows, %{command | who: who})
     end
   end
 

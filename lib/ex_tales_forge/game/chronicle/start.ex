@@ -4,8 +4,9 @@ defmodule TalesForge.Game.Chronicle.Start do
   built from its characters, and the engine-charged spend.
 
   The starting facts hold, for each character: the person and its place,
-  its purse in copper, its skills and stats (one `skills` fact, #980), and
-  its goods with their quantities. A player
+  its purse in copper, its skills and stats (one `skills` fact, #980), its
+  occupation and social traits (one `traits` fact, #1010), and its goods
+  with their quantities. A player
   character's goods are its inventory (the shared basics and the class kit,
   `TalesForge.Characters.Creation.Kit`). An NPC's goods are its stock, with
   a `price` fact for each stock price and a `buys` fact when its definition
@@ -36,6 +37,7 @@ defmodule TalesForge.Game.Chronicle.Start do
   alias TalesForge.Game.Chronicle.Start.Hooks
   alias TalesForge.Game.Chronicle.Start.Places
   alias TalesForge.Game.Chronicle.Start.Rooms
+  alias TalesForge.Game.Chronicle.Traits
   alias TalesForge.Repo
   alias TalesForge.World.Coins
 
@@ -119,7 +121,8 @@ defmodule TalesForge.Game.Chronicle.Start do
         "who" => id,
         "copper" => Coins.coin_total_copper(definition["coins"] || %{})
       },
-      Skills.fact(character)
+      Skills.fact(character),
+      Traits.fact(id, definition)
     ] ++
       stock ++
       Goods.facts(id, goods) ++

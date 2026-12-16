@@ -81,4 +81,40 @@ defmodule TalesForgeWeb.PlayLive.SayTest do
       refute has_element?(view, "#flash-error")
     end
   end
+
+  # #1010: the five who start in the common room come back.
+  defp full_room(id, brenna_place) do
+    back =
+      for slug <- ~w(marit_harrow wil_carrow lem_drury guild_man guild_man_2),
+          do: %{"fact" => "at", "thing" => Session.id(id, slug), "place" => "valley_inn"}
+
+    brenna = %{"fact" => "at", "thing" => Session.id(id, "innkeep"), "place" => brenna_place}
+    _ = Chronicle.run(id, {:seed, back ++ [brenna]})
+  end
+
+  test "in the full common room, words to the room start Brenna's turn, with no engine text",
+       %{view: view, id: id} do
+    full_room(id, "valley_inn")
+    view |> form("#action-form", %{message: "'evening! cold night isnt?"}) |> render_submit()
+    html = render(view)
+
+    assert [%{"listener" => listener, "words" => "evening! cold night isnt?"}] = said(id)
+    assert listener == Session.id(id, "innkeep")
+    assert_received {:gm_prompt, prompt}
+    assert brenna_heard(prompt) =~ ~s("evening! cold night isnt?")
+    refute prompt =~ "## The player speaks to the room"
+    assert has_element?(view, ~s([id$="-gm"]), "Evening, love.")
+    refute html =~ ~r/engine/i
+  end
+
+  test "with no keeper in the room, the room answers as a group", %{view: view, id: id} do
+    full_room(id, "market_square")
+    view |> form("#action-form", %{message: "'evening! cold night isnt?"}) |> render_submit()
+    html = render(view)
+
+    assert [%{"listener" => nil}] = said(id)
+    assert_received {:gm_prompt, prompt}
+    assert prompt =~ ~s(The player said to the room: "evening! cold night isnt?")
+    refute html =~ ~r/engine/i
+  end
 end

@@ -50,15 +50,46 @@ defmodule TalesForge.Scenario.SayTest do
     ])
   end
 
-  test "with two people here and no listener named, the engine refuses" do
+  test "at the Tin Valley start, words to the room go to Brenna, with no engine text" do
+    s = play(new(:tin_valley), ["'evening! cold night isnt?"])
+
+    assert_booked(s, [
+      %{
+        "fact" => "said",
+        "speaker" => s.actor,
+        "listener" => brenna(s),
+        "words" => "evening! cold night isnt?"
+      }
+    ])
+
+    assert {:said, reply} = Scenario.last(s).outcome
+    assert reply == "You say to the room: \"evening! cold night isnt?\""
+    refute reply =~ ~r/engine/i
+  end
+
+  test "a price question to the room goes to Brenna and opens her offer" do
+    s = play(new(:tin_valley), ["'what does ale cost?"])
+
+    assert_booked(s, [
+      %{"fact" => "said", "listener" => brenna(s)},
+      %{"fact" => "offer", "seller" => brenna(s), "item" => "ale_mug", "copper" => 2}
+    ])
+  end
+
+  test "a named listener still gets the words when more people are here" do
     s = brenna_alone()
     s = seed(s, [%{"fact" => "at", "thing" => id(s, "guild_steward"), "place" => "valley_inn"}])
 
-    s = play(s, ["/say Hello"])
-    assert_refused(s, "say who you speak to: Osric Vane or Brenna Holt")
-
     s = play(s, ["/say Hello to osric vane"])
     assert_booked(s, [%{"fact" => "said", "listener" => id(s, "guild_steward")}])
+  end
+
+  test "with nobody here, /say is refused in plain words" do
+    s = brenna_alone()
+    s = seed(s, [%{"fact" => "at", "thing" => brenna(s), "place" => "market_square"}])
+
+    s = play(s, ["/say Hello"])
+    assert_refused(s, "nobody here hears you")
   end
 
   test "the full name names the listener too" do
