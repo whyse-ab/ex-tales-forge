@@ -157,15 +157,24 @@ defmodule TalesForge.Game.Chronicle.Commands.Grammar do
   end
 
   defp value(%{optional: true}, []), do: :skip
-  defp value(_arg, []), do: :missing
+  defp value(%{type: type}, words), do: read(type, words)
 
-  defp value(%{type: type}, words) when type in [:person, :hook, :item, :words],
+  @doc """
+  Reads one argument of type `type` from `words`, in lower case:
+  `{:ok, value}`, `:missing` when there are no words, or `:unclear`. The
+  slash parser and the free-text read (`TalesForge.Game.Chronicle.Command`)
+  use it, so one place reads a quantity and an item (`2 rations`).
+  """
+  @spec read(type(), [String.t()]) :: {:ok, term()} | :missing | :unclear
+  def read(_type, []), do: :missing
+
+  def read(type, words) when type in [:person, :hook, :item, :words],
     do: {:ok, join(words)}
 
-  defp value(%{type: :place}, ["to"]), do: :missing
-  defp value(%{type: :place}, ["to" | words]), do: {:ok, join(words)}
-  defp value(%{type: :place}, words), do: {:ok, join(words)}
-  defp value(%{type: type}, words), do: counted(type, words)
+  def read(:place, ["to"]), do: :missing
+  def read(:place, ["to" | words]), do: {:ok, join(words)}
+  def read(:place, words), do: {:ok, join(words)}
+  def read(type, words), do: counted(type, words)
 
   defp join(words), do: Enum.join(words, " ")
 

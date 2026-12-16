@@ -35,11 +35,34 @@ defmodule TalesForge.Game.Chronicle.Commands.Say do
 
   @impl true
   def run(rows, actor, %Command{} = command) do
-    case Command.listener(rows, command) do
+    case listener(rows, command) do
       {:ok, person} -> said(rows, actor, {command.words, person})
       {:refused, _reason} = refused -> refused
     end
   end
+
+  @doc """
+  The listener of the `/say` `command` on `rows`: `{:ok, person}`, or a
+  refusal. The listener is `who` when that person is here. With no `who`,
+  it is the one other person here.
+  """
+  @spec listener([Facts.row()], Command.t()) :: {:ok, String.t()} | {:refused, String.t()}
+  def listener(rows, %Command{actor: actor, who: who} = command) do
+    here = Facts.perceived(rows, actor).people
+
+    cond do
+      who == nil -> alone(rows, here)
+      who in here -> {:ok, who}
+      who in Facts.people(rows) -> {:refused, "you see no #{Facts.word(rows, who)} here"}
+      true -> {:refused, "you see no #{Command.typed(command, :who)} here"}
+    end
+  end
+
+  defp alone(_rows, [one]), do: {:ok, one}
+  defp alone(_rows, []), do: {:refused, "nobody here hears you"}
+
+  defp alone(rows, many),
+    do: {:refused, "say who you speak to: #{Enum.map_join(many, " or ", &Facts.name(rows, &1))}"}
 
   defp said(rows, actor, {words, listener}) do
     fact = %{"fact" => "said", "speaker" => actor, "listener" => listener, "words" => words}

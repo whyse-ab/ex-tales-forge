@@ -109,6 +109,11 @@ defmodule TalesForge.Game.Chronicle.CommandTest do
       assert Chronicle.load(id) == before
     end
 
+    test "a clarify of /pick up carries the verb :pick_up", %{id: id, me: me} do
+      assert %{command: %Command{verb: :pick_up}, outcome: {:clarify, _}} =
+               Talk.player(id, me, "/pick up")
+    end
+
     test "a booked command costs at least 1 tick", %{id: id, me: me} do
       before = tick(id)
       assert {:said, _} = ChronicleTyped.run(id, me, "/say Hello")

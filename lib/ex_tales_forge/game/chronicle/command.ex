@@ -174,18 +174,14 @@ defmodule TalesForge.Game.Chronicle.Command do
   @doc """
   The command line of `command` on `rows`. A slash command (`input` starts
   with `/` or `'`) is its input, trimmed and in lower case. A `/say` line
-  names its listener and leaves the words out (`/say to brenna holt`), or is
-  `/say` when it names nobody. A command from free text is the verb, then
+  names its `who` and leaves the words out (`/say to brenna holt`), or is
+  `/say` when `who` is nil. The line does not check the world. A command from free text is the verb, then
   each slot in the grammar's order with its preposition, with the slot words
   as Jev answered them. A slot with no value stays out.
   """
   @spec line([Facts.row()], t()) :: String.t()
-  def line(rows, %__MODULE__{verb: :say} = command) do
-    case listener(rows, command) do
-      {:ok, who} -> "/say to " <> Facts.word(rows, who)
-      {:refused, _reason} -> "/say"
-    end
-  end
+  def line(_rows, %__MODULE__{verb: :say, who: nil}), do: "/say"
+  def line(rows, %__MODULE__{verb: :say, who: who}), do: "/say to " <> Facts.word(rows, who)
 
   def line(_rows, %__MODULE__{grammar: nil, verb: verb}), do: verb_text(verb)
 
@@ -246,28 +242,6 @@ defmodule TalesForge.Game.Chronicle.Command do
 
   defp verb_text(:offer_lead), do: "offer_lead"
   defp verb_text(verb), do: "/" <> (verb |> Atom.to_string() |> String.replace("_", " "))
-
-  @doc """
-  The listener of the `/say` `command`: `{:ok, person}`, or a refusal. The
-  listener is `who`; with no `who`, it is the one other person here.
-  """
-  @spec listener([Facts.row()], t()) :: {:ok, String.t()} | {:refused, String.t()}
-  def listener(rows, %__MODULE__{actor: actor, who: who} = command) do
-    here = Facts.perceived(rows, actor).people
-
-    cond do
-      who == nil -> alone(rows, here)
-      who in here -> {:ok, who}
-      who in Facts.people(rows) -> {:refused, "you see no #{Facts.word(rows, who)} here"}
-      true -> {:refused, "you see no #{typed(command, :who)} here"}
-    end
-  end
-
-  defp alone(_rows, [one]), do: {:ok, one}
-  defp alone(_rows, []), do: {:refused, "nobody here hears you"}
-
-  defp alone(rows, many),
-    do: {:refused, "say who you speak to: #{Enum.map_join(many, " or ", &Facts.name(rows, &1))}"}
 
   @doc """
   The spoken words and the listener of the `/say` text `text` of a slash
@@ -384,12 +358,9 @@ defmodule TalesForge.Game.Chronicle.Command do
   end
 
   defp count(type, value) do
-    case Grammar.parse(
-           Grammar.new("/x", "", [Grammar.arg(:item, type)]),
-           ["/x" | String.split(value)]
-         ) do
-      {:ok, %{item: {:coins, _copper} = coins}} -> coins
-      {:ok, %{item: {want, item}}} -> {want, cased(value, item)}
+    case Grammar.read(type, value |> String.downcase() |> String.split()) do
+      {:ok, {:coins, _copper} = coins} -> coins
+      {:ok, {want, item}} -> {want, cased(value, item)}
       _unclear -> {:all, value}
     end
   end
@@ -423,30 +394,6 @@ defmodule TalesForge.Game.Chronicle.Command do
       slot -> answers[slot]
     end
   end
-
-  @doc """
-  The command line for the eval of the slash `input` of `actor` on `rows`,
-  from the reply of the slash parser. A `/say` that the engine refuses is
-  `"none"`. A clarify or an unknown verb is the input, trimmed and in lower
-  case.
-  """
-  @spec slash_line([Facts.row()], term(), String.t()) :: String.t()
-  def slash_line(rows, {:ok, %__MODULE__{verb: :say} = command}, _input) do
-    case listener(rows, command) do
-      {:ok, _who} -> line(rows, command)
-      {:refused, _reason} -> "none"
-    end
-  end
-
-  def slash_line(rows, {:ok, %__MODULE__{} = command}, _input), do: line(rows, command)
-
-  def slash_line(_rows, _clarify_or_error, input),
-    do: input |> String.trim() |> String.downcase()
-
-  @doc "The command line of a read result of from_answers or pick, or none."
-  @spec read_line([Facts.row()], term()) :: String.t()
-  def read_line(rows, {:ok, %__MODULE__{} = command}), do: line(rows, command)
-  def read_line(_rows, _clarify_or_none), do: "none"
 
   @doc """
   The command line the turn of `/ask` or `/say` plays. A `/say` line keeps

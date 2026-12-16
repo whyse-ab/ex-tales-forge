@@ -84,7 +84,7 @@ defmodule TalesForge.Game.Chronicle.Talk do
 
   # A clarify books nothing: the `Command` holds the verb and the words as typed.
   defp played(_session_id, {:clarify, reason}, {actor, input}) do
-    command = %Command{verb: String.to_atom(reason.verb), actor: actor, input: input}
+    command = %Command{verb: Command.verb(reason.verb), actor: actor, input: input}
     %{session_id: nil, actor: nil, command: command, outcome: {:clarify, reason}, facts: []}
   end
 
