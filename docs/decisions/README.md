@@ -65,3 +65,4 @@ Each file has:
 - [0048, A skill action rolls one time: the skill split is removed](0048-skill-split-flag-removed.md)
 - [0049, A stored eval set of MUD-speak lines checks the live Jev pick](0049-jev-mud-speak-eval-set.md)
 - [0050, Jev reads free text with slot questions in one call](0050-jev-slot-questions.md)
+- [0055, Skills and checks go back to d20](0055-skills-back-to-d20.md)

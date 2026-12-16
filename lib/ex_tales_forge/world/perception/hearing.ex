@@ -80,7 +80,7 @@ defmodule TalesForge.World.Perception.Hearing do
   @keep_low 0.3
   @keep_high 0.9
   @race_db %{"elf" => 3, "half_elf" => 1}
-  @perception_step 25
+  @perception_step 5
   @perception_max_db 4
   @gap "…"
 
@@ -131,10 +131,10 @@ defmodule TalesForge.World.Perception.Hearing do
 
   @doc """
   The hearing modifier of a character in dB: race (elf +3, half-elf +1) plus
-  the `perception` skill level / 25 rounded down (0..+4). No branch on PC or
+  the `perception` skill level / 5 rounded down (0..+4). No branch on PC or
   NPC; without the `perception` skill (skill list v1) it adds 0.
 
-      iex> TalesForge.World.Perception.Hearing.modifier(%TalesForge.Characters.GameCharacter{race: "elf", skills: %{"perception" => 30}})
+      iex> TalesForge.World.Perception.Hearing.modifier(%TalesForge.Characters.GameCharacter{race: "elf", skills: %{"perception" => 6}})
       4
   """
   @spec modifier(GameCharacter.t()) :: integer()

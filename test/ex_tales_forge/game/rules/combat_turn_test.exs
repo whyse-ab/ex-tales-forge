@@ -74,33 +74,42 @@ defmodule TalesForge.Game.Rules.CombatTurnTest do
   end
 
   test "a miss with no counterattack gives the player no wound", %{session: session} do
-    t = turn(session, "I attack the miner", combat_rolls: %{attack: 20, counter_chance: 0.99})
+    t = turn(session, "I attack the miner", combat_rolls: %{attack: 19, counter_chance: 0.99})
 
     refute t.outcome.combat["attack"]["hit"]
     assert t.outcome.combat["counter"] == nil
     assert t.outcome.board.world["character"]["wounds"] in [0, nil]
   end
 
-  describe "d100 bands (QA 2026-10-14 21:15)" do
-    test "the outcome keeps the band of the attack roll", %{session: session} do
-      t = turn(session, "I attack the miner", combat_rolls: %{attack: 100, counter_chance: 0.99})
-      assert t.outcome.combat["attack"]["result"] == "critical_failure"
-      assert t.outcome.mechanical.outcome == "critical_failure"
-      assert t.outcome.mechanical.notes =~ "critical miss"
-    end
-
-    test "a roll just above the target is a near miss", %{session: session} do
-      t = turn(session, "I attack the miner", combat_rolls: %{attack: 2, counter_chance: 0.99})
-      target = t.outcome.combat["attack"]["target"]
-
+  describe "d20 attack results" do
+    test "a natural 20 is a fumble, and the outcome keeps it", %{session: session} do
       t =
         turn(session, "I attack the miner",
-          combat_rolls: %{attack: target + 1, counter_chance: 0.99}
+          combat_rolls: %{attack: 20, counter_chance: 0.99, death: 1}
         )
 
-      assert t.outcome.mechanical.outcome == "partial_success"
+      assert t.outcome.combat["attack"]["result"] == "fumble"
+      assert t.outcome.mechanical.outcome == "fumble"
+      assert t.outcome.combat["self_wound"]
+    end
+
+    test "a miss is a failure with no partial success", %{session: session} do
+      t = turn(session, "I attack the miner", combat_rolls: %{attack: 2, counter_chance: 0.99})
+      target = t.outcome.combat["attack"]["target"]
+      miss = if target + 1 == 20, do: 19, else: target + 1
+
+      t =
+        turn(session, "I attack the miner", combat_rolls: %{attack: miss, counter_chance: 0.99})
+
+      assert t.outcome.mechanical.outcome == "failure"
       refute t.outcome.combat["attack"]["hit"]
-      assert t.outcome.mechanical.notes =~ "near miss"
+      assert t.outcome.combat["attack"]["result"] == "failure"
+    end
+
+    test "a natural 1 hits", %{session: session} do
+      t = turn(session, "I attack the miner", combat_rolls: %{attack: 1, counter_chance: 0.99})
+      assert t.outcome.combat["attack"]["hit"]
+      assert t.outcome.mechanical.outcome == "success"
     end
   end
 

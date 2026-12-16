@@ -6,8 +6,8 @@
     "occupation": "prospector"
   },
   "skills": {
-    "climbing": 45,
-    "melee_combat": 40
+    "climbing": 9,
+    "melee_combat": 8
   },
   "fee_copper": 50,
   "motivations": {

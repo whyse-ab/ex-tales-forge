@@ -6,8 +6,8 @@
     "occupation": "smith"
   },
   "skills": {
-    "melee_combat": 30,
-    "history": 25
+    "melee_combat": 6,
+    "history": 5
   },
   "fee_copper": 40,
   "motivations": {

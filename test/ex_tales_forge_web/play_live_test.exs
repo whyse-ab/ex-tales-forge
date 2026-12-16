@@ -50,8 +50,8 @@ defmodule TalesForgeWeb.PlayLiveTest do
     refute_sheet(html)
   end
 
-  describe "d100 rolls and skills (QA 2026-10-14 21:15)" do
-    test "the GM text shows the roll line, the panel shows the skills and the coins converted up",
+  describe "d20 rolls and skills" do
+    test "the GM text shows the roll line, the panel shows the skills with no percent and the coins",
          %{conn: conn} do
       {:ok, session} =
         Sessions.create_session(%{name: "Rolla", adventure_id: "tin_valley"})
@@ -59,7 +59,7 @@ defmodule TalesForgeWeb.PlayLiveTest do
       world =
         session.world_state
         |> put_in(["character", "coins"], %{"gold" => 0, "silver" => 20, "copper" => 300})
-        |> put_in(["character", "skills"], %{"climbing" => 25, "stealth" => 5})
+        |> put_in(["character", "skills"], %{"climbing" => 5, "stealth" => 1})
 
       session |> GameSession.changeset(%{world_state: world}) |> save_session!()
 
@@ -70,16 +70,16 @@ defmodule TalesForgeWeb.PlayLiveTest do
         narrative: "Your boot slips on the wet timber.",
         mechanical_resolution: %{
           "skill" => "climbing",
-          "roll" => 85,
-          "effective_skill" => 25,
+          "roll" => 17,
+          "effective_skill" => 5,
           "outcome" => "failure",
           "improvements" => [
             %{
               "skill" => "climbing",
-              "roll" => 70,
-              "raw_skill" => 20,
+              "roll" => 14,
+              "raw_skill" => 4,
               "improved" => true,
-              "gain" => 5
+              "gain" => 1
             }
           ]
         }
@@ -87,12 +87,15 @@ defmodule TalesForgeWeb.PlayLiveTest do
 
       {:ok, view, html} = live(conn, ~p"/play/#{session.id}")
 
-      assert has_element?(view, "[data-roll-line]", "Climbing: d100 85 vs 25: failure.")
-      assert has_element?(view, "[data-roll-line]", "Skill improved: climbing +5 (20 to 25)")
+      assert has_element?(view, "[data-roll-line]", "Climbing: d20 17 vs 5: failure.")
+      assert has_element?(view, "[data-roll-line]", "Skill improved: climbing +1 (4 to 5)")
       assert has_element?(view, "#character-skills [data-skill=climbing]")
       assert has_element?(view, "#character-skills [data-skill=stealth]")
       assert html =~ "1g 0s 0c"
       refute html =~ "300c"
+      panel = view |> element("#character-skills") |> render()
+      refute panel =~ "%"
+      assert panel =~ ~s(<span class="font-mono">6</span>)
     end
   end
 

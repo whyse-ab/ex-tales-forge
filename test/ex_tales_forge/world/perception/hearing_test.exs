@@ -116,12 +116,12 @@ defmodule TalesForge.World.Perception.HearingTest do
       assert Hearing.modifier(%GameCharacter{race: "dwarf"}) == 0
     end
 
-    test "perception level / 25 rounded down, 0..+4; no perception adds 0" do
-      assert Hearing.modifier(%GameCharacter{race: "human", skills: %{"perception" => 24}}) == 0
-      assert Hearing.modifier(%GameCharacter{race: "human", skills: %{"perception" => 25}}) == 1
-      assert Hearing.modifier(%GameCharacter{race: "human", skills: %{"perception" => 99}}) == 3
-      assert Hearing.modifier(%GameCharacter{race: "human", skills: %{"perception" => 100}}) == 4
-      assert Hearing.modifier(%GameCharacter{race: "elf", skills: %{"insight" => 80}}) == 3
+    test "perception level / 5 rounded down, 0..+4; no perception adds 0" do
+      assert Hearing.modifier(%GameCharacter{race: "human", skills: %{"perception" => 4}}) == 0
+      assert Hearing.modifier(%GameCharacter{race: "human", skills: %{"perception" => 5}}) == 1
+      assert Hearing.modifier(%GameCharacter{race: "human", skills: %{"perception" => 19}}) == 3
+      assert Hearing.modifier(%GameCharacter{race: "human", skills: %{"perception" => 20}}) == 4
+      assert Hearing.modifier(%GameCharacter{race: "elf", skills: %{"insight" => 16}}) == 3
       assert Hearing.modifier(%GameCharacter{race: nil, skills: nil}) == 0
     end
   end

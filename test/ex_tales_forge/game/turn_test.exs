@@ -260,14 +260,14 @@ defmodule TalesForge.Game.TurnTest do
       high = %MechanicalResolution{
         skill: "insight",
         roll: 3,
-        effective_skill: 70,
+        effective_skill: 14,
         outcome: "success"
       }
 
       low = %MechanicalResolution{
         skill: "insight",
         roll: 3,
-        effective_skill: 20,
+        effective_skill: 4,
         outcome: "success"
       }
 
@@ -286,7 +286,7 @@ defmodule TalesForge.Game.TurnTest do
       high = %MechanicalResolution{
         skill: "insight",
         roll: 3,
-        effective_skill: 70,
+        effective_skill: 14,
         outcome: "success"
       }
 
@@ -298,7 +298,7 @@ defmodule TalesForge.Game.TurnTest do
       high = %MechanicalResolution{
         skill: "insight",
         roll: 3,
-        effective_skill: 70,
+        effective_skill: 14,
         outcome: "success"
       }
 

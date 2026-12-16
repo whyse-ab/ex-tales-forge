@@ -5,10 +5,11 @@ defmodule TalesForge.Game.Rules.Combat do
 
   One exchange has two steps:
 
-    1. The attack. The attacker rolls a d100 for the combat skill against the
+    1. The attack. The attacker rolls a d20 for the combat skill against the
        defender's Parry (`parry/1`). The roll hits when it is equal to or
-       less than `attack_target/2` and is not in the critical failure band.
-       A roll of 1 always hits. A hit gives the defender one wound.
+       less than `attack_target/2`, and is not a natural 20. A natural 1
+       always hits (exceptional hit). A natural 20 is a fumble. A hit gives
+       the defender one wound.
     2. The counterattack. A defender that is still up fights back when the
        chance roll is less than `counter_chance/1`. It rolls its own combat
        skill against the attacker's Parry. A hit gives the attacker one wound.
@@ -21,7 +22,7 @@ defmodule TalesForge.Game.Rules.Combat do
   The defender's wounds go on its character in the session's cast
   (`book/3`, `TalesForge.Characters.Cast`), and so to its `characters` row. An NPC
   at the wound cap is down. A hit on an NPC that is down makes the death
-  roll of `combat.md`: a d100 greater than CON × 2.5 kills it. The death
+  roll of `combat.md`: a d20 greater than CON/2 kills it. The death
   stays in the session. A minor foe (`minor_foe/3`) has 1 wound and the
   untrained floor; it joins the cast for its scene (`lifetime: :scene`).
   """
@@ -30,7 +31,7 @@ defmodule TalesForge.Game.Rules.Combat do
     @moduledoc """
     One attack on the defender, as `TalesForge.Game.Rules.Combat.exchange/3` books
     it: whether it hit, the defender's wounds, wound cap and vitality before
-    it, the defender and the death roll (d100).
+    it, the defender and the death roll (d20).
     """
 
     @enforce_keys [:hit, :wounds, :cap, :vitality, :defender, :roll]
@@ -65,10 +66,10 @@ defmodule TalesForge.Game.Rules.Combat do
 
   @type fighter :: GameCharacter.t()
   @type rolls :: %{
-          required(:attack) => 1..100,
+          required(:attack) => 1..20,
           optional(:counter_chance) => float(),
-          optional(:counter) => 1..100,
-          optional(:death) => 1..100,
+          optional(:counter) => 1..20,
+          optional(:death) => 1..20,
           optional(:qa_forced) => boolean()
         }
   @type target ::
@@ -79,73 +80,63 @@ defmodule TalesForge.Game.Rules.Combat do
   def combat_skills, do: @combat_skills
 
   @doc """
-  Parry from `combat.md`: Dodge/2 + 50 + 5 × ((DEX - 10)/2), rounded down. Dodge is
+  Parry from `combat.md`: Dodge/2 + 10 + (DEX - 10)/2, rounded down. Dodge is
   the effective dodge level (`Mechanics.effective_level/2`), so an untrained
   fighter uses the untrained floor.
 
-      iex> TalesForge.Game.Rules.Combat.parry(%TalesForge.Characters.GameCharacter{stats: %{"DEX" => 10}, skills: %{"dodge" => 20}})
-      60
+      iex> TalesForge.Game.Rules.Combat.parry(%TalesForge.Characters.GameCharacter{stats: %{"DEX" => 10}, skills: %{"dodge" => 4}})
+      12
   """
   @spec parry(fighter()) :: integer()
   def parry(%GameCharacter{} = fighter) do
     dodge = Mechanics.effective_level(levels(fighter), "dodge")
     dex = fighter |> stat("DEX") |> Coerce.parse_int(10)
-    div(dodge, 2) + 50 + 5 * Integer.floor_div(dex - 10, 2)
+    div(dodge, 2) + 10 + Integer.floor_div(dex - 10, 2)
   end
 
   @doc """
-  The highest roll that hits: the skill level less the Parry above 50, at
-  least 1. Parry 50 gives the skill level.
+  The highest roll that hits: the skill level less the Parry above 10, at
+  least 1. Parry 10 gives the skill level.
 
-      iex> TalesForge.Game.Rules.Combat.attack_target(40, 60)
-      30
-      iex> TalesForge.Game.Rules.Combat.attack_target(10, 70)
+      iex> TalesForge.Game.Rules.Combat.attack_target(8, 12)
+      6
+      iex> TalesForge.Game.Rules.Combat.attack_target(2, 14)
       1
   """
   @spec attack_target(integer(), integer()) :: pos_integer()
-  def attack_target(level, parry), do: max(1, level - (parry - 50))
+  def attack_target(level, parry), do: max(1, level - (parry - 10))
 
   @doc """
-  True when the d100 `roll` hits `target`: a success or a critical success
-  from `Mechanics.resolve_check/2`. A roll of 1 always hits; a roll in the
-  critical failure band always misses.
+  True when the d20 `roll` hits `target`: a natural 1, or equal to or less
+  than the target and not 20.
   """
-  @spec hit?(1..100, pos_integer()) :: boolean()
+  @spec hit?(1..20, pos_integer()) :: boolean()
   def hit?(1, _target), do: true
-
-  def hit?(roll, target),
-    do: Mechanics.resolve_check(roll, target) in ~w(success critical_success)
+  def hit?(20, _target), do: false
+  def hit?(roll, target), do: roll <= target
 
   @doc """
-  The d100 band of an attack roll against `target` (QA 2026-10-14 21:15):
-  `critical_success`, `success`, `partial_success` (a near miss: a miss that
-  was 1 to 15 above the target), `failure` or `critical_failure`. The band
-  agrees with `hit?/2`: the first two hit, the others miss.
+  The result of a d20 attack roll against `target`: `"success"` for a hit,
+  `"fumble"` for a natural 20, else `"failure"` (a miss). A natural 1 is
+  always a success. The result agrees with `hit?/2`.
 
-      iex> Enum.map([1, 3, 30, 31, 45, 46, 100], &TalesForge.Game.Rules.Combat.result(&1, 30))
-      ["critical_success", "critical_success", "success", "partial_success", "partial_success", "failure", "critical_failure"]
-      iex> TalesForge.Game.Rules.Combat.result(1, 8)
-      "success"
+      iex> Enum.map([1, 6, 7, 20], &TalesForge.Game.Rules.Combat.result(&1, 6))
+      ["success", "success", "failure", "fumble"]
   """
-  @spec result(1..100, pos_integer()) :: String.t()
-  def result(roll, target) do
-    case Mechanics.resolve_check(roll, target) do
-      :reroll -> "failure"
-      band -> band
-    end
-  end
+  @spec result(1..20, pos_integer()) :: String.t()
+  def result(1, _target), do: "success"
+  def result(20, _target), do: "fumble"
+  def result(roll, target), do: if(roll <= target, do: "success", else: "failure")
 
   @doc """
-  The word for an attack band, as the player reads it.
+  The word for an attack result, as the player reads it.
 
-      iex> Enum.map(~w(critical_success success partial_success failure critical_failure), &TalesForge.Game.Rules.Combat.result_word/1)
-      ["critical hit", "hit", "miss (near miss)", "miss", "critical miss"]
+      iex> Enum.map(~w(success failure fumble), &TalesForge.Game.Rules.Combat.result_word/1)
+      ["hit", "miss", "fumble"]
   """
   @spec result_word(String.t() | nil) :: String.t()
-  def result_word("critical_success"), do: "critical hit"
   def result_word("success"), do: "hit"
-  def result_word("partial_success"), do: "miss (near miss)"
-  def result_word("critical_failure"), do: "critical miss"
+  def result_word("fumble"), do: "fumble"
   def result_word(_), do: "miss"
 
   @doc """
@@ -191,7 +182,7 @@ defmodule TalesForge.Game.Rules.Combat do
 
     # Summed left to right in the order of the rule, so the float is the same.
     chance =
-      (0.5 + 0.006 * (min(lvl, 70) - 20))
+      (0.5 + 0.03 * (min(lvl, 14) - 4))
       |> add_ocean(npc.ocean || %{})
       |> Kernel.+(maslow_shift(npc.maslow_level))
       |> Kernel.+(concern_shift(npc))
@@ -232,19 +223,18 @@ defmodule TalesForge.Game.Rules.Combat do
 
   @doc """
   One exchange: `attacker` attacks `defender` with `skill`, and the
-  defender may counterattack. `rolls.attack` is the attacker's d100,
+  defender may counterattack. `rolls.attack` is the attacker's d20,
   `rolls.counter_chance` (0 to 1) decides the counterattack, `rolls.counter`
-  is the defender's d100 and `rolls.death` the defender's death roll.
+  is the defender's d20 and `rolls.death` the defender's death roll.
 
   Returns a string-keyed map: `attacker`, `defender`, `attack`, `counter`
   (nil without a counterattack), `defender_wounds`, `defender_wound_max`,
   `defender_vitality` (`ok`, `hurt`, `down` or `dead`), `self_wound` and
   `attacker_wounded`.
 
-  A critical miss wounds the attacker (`combat.md`: the attack goes wrong and
-  the attacker takes normal weapon damage), so `self_wound` and
-  `attacker_wounded` are true (QA 2026-10-15 retest: the prose told the
-  wound and the sheet stayed at 0/3).
+  A fumble wounds the attacker (`combat.md`: a natural 20 is a fumble), so
+  `self_wound` and `attacker_wounded` are true (QA 2026-10-15 retest: the
+  prose told the wound and the sheet stayed at 0/3).
   """
   @spec exchange({fighter(), fighter()}, String.t() | nil, rolls()) :: map()
   def exchange({%GameCharacter{} = attacker, %GameCharacter{} = defender} = pair, skill, rolls) do
@@ -259,7 +249,7 @@ defmodule TalesForge.Game.Rules.Combat do
         counterattack(attacker, %{defender | wounds: wounds}, rolls)
       end
 
-    self_wound = result == "critical_failure"
+    self_wound = result == "fumble"
     attacker_wounds = attacker_wounds(self_wound, counter)
 
     %{
@@ -281,7 +271,7 @@ defmodule TalesForge.Game.Rules.Combat do
     }
   end
 
-  # A critical miss and a counterattack that hit each wound the attacker once.
+  # A fumble and a counterattack that hit each wound the attacker once.
   defp attacker_wounds(self_wound, counter),
     do: Enum.count([self_wound, counter_hit?(counter)], & &1)
 
@@ -319,12 +309,12 @@ defmodule TalesForge.Game.Rules.Combat do
   end
 
   # QA 2026-10-15: the death roll of a hit on a downed defender, so the line
-  # can show it. The defender dies when the d100 is above CON × 2.5
+  # can show it. The defender dies when the d20 is above CON/2
   # (`combat.md`), so `"kills_above"` is that number, rounded down.
   defp death_roll(%Hit{hit: true, wounds: wounds, cap: cap, vitality: vitality, roll: roll} = hit)
        when wounds >= cap and vitality != "dead" do
     con = con(hit)
-    %{"roll" => roll, "kills_above" => trunc(con * 2.5), "dead" => roll > con * 2.5}
+    %{"roll" => roll, "kills_above" => div(con, 2), "dead" => roll > div(con, 2)}
   end
 
   defp death_roll(%Hit{}), do: nil
@@ -347,7 +337,7 @@ defmodule TalesForge.Game.Rules.Combat do
   defp con(%Hit{defender: defender}), do: defender |> stat("CON") |> Coerce.parse_int(10)
 
   defp self_wound_line(%{"self_wound" => true} = ex),
-    do: "- #{ex["attacker"]} takes 1 wound from the critical miss. The server books it."
+    do: "- #{ex["attacker"]} takes 1 wound from the fumble. The server books it."
 
   defp self_wound_line(_ex), do: nil
 
@@ -627,7 +617,7 @@ defmodule TalesForge.Game.Rules.Combat do
   def prompt_section(%{"attack" => attack} = ex) do
     lines =
       [
-        "- #{ex["attacker"]} attacks #{ex["defender"]} (#{level_text(attack)}, #{ex["defender"]}'s Parry #{attack["parry"]}): d100 #{attack["roll"]} against #{attack["target"]}. #{sentence(band_word(attack))}.#{critical_note(attack)}",
+        "- #{ex["attacker"]} attacks #{ex["defender"]} (#{level_text(attack)}, #{ex["defender"]}'s Parry #{attack["parry"]}): d20 #{attack["roll"]} against #{attack["target"]}. #{sentence(band_word(attack))}.",
         self_wound_line(ex),
         death_line(ex),
         defender_line(ex),
@@ -645,22 +635,22 @@ defmodule TalesForge.Game.Rules.Combat do
 
   @doc """
   A one-line text of the exchange for the mechanical resolution and the UI:
-  the d100 against the target number with the Parry, the wounds and the
+  the d20 against the target number with the Parry, the wounds and the
   counterattack. Returns nil without an attack.
 
       iex> ex = %{"attacker" => "Ezzor", "defender" => "Brenna",
-      ...>   "attack" => %{"skill" => "melee_combat", "level" => 15, "parry" => 60, "roll" => 15, "target" => 5, "hit" => false},
+      ...>   "attack" => %{"skill" => "melee_combat", "level" => 3, "parry" => 12, "roll" => 15, "target" => 1, "hit" => false},
       ...>   "defender_wounds" => 0, "defender_wound_max" => 3, "defender_vitality" => "ok",
-      ...>   "counter" => %{"skill" => "melee_combat", "level" => 45, "parry" => 50, "roll" => 20, "target" => 45, "hit" => true}}
+      ...>   "counter" => %{"skill" => "melee_combat", "level" => 9, "parry" => 10, "roll" => 4, "target" => 9, "hit" => true}}
       iex> TalesForge.Game.Rules.Combat.summary(ex)
-      "Attack: d100 15 vs 5 (melee_combat 15, Brenna's Parry 60): miss. Brenna: 0/3 wounds. Counterattack: d100 20 vs 45 (melee_combat 45, Ezzor's Parry 50): hit, Ezzor takes 1 wound."
-      iex> TalesForge.Game.Rules.Combat.summary(put_in(ex, ["attack", "result"], "partial_success"))
-      "Attack: d100 15 vs 5 (melee_combat 15, Brenna's Parry 60): miss (near miss). Brenna: 0/3 wounds. Counterattack: d100 20 vs 45 (melee_combat 45, Ezzor's Parry 50): hit, Ezzor takes 1 wound."
+      "Attack: d20 15 vs 1 (melee_combat 3, Brenna's Parry 12): miss. Brenna: 0/3 wounds. Counterattack: d20 4 vs 9 (melee_combat 9, Ezzor's Parry 10): hit, Ezzor takes 1 wound."
+      iex> TalesForge.Game.Rules.Combat.summary(put_in(ex, ["attack", "result"], "fumble"))
+      "Attack: d20 15 vs 1 (melee_combat 3, Brenna's Parry 12): fumble. Brenna: 0/3 wounds. Counterattack: d20 4 vs 9 (melee_combat 9, Ezzor's Parry 10): hit, Ezzor takes 1 wound."
   """
   @spec summary(map() | nil) :: String.t() | nil
   def summary(%{"attack" => a} = ex) do
     attack =
-      "Attack: d100 #{a["roll"]}#{forced_tail(ex)} vs #{a["target"]} (#{level_text(a)}, #{ex["defender"]}'s Parry #{a["parry"]}): #{band_word(a)}."
+      "Attack: d20 #{a["roll"]}#{forced_tail(ex)} vs #{a["target"]} (#{level_text(a)}, #{ex["defender"]}'s Parry #{a["parry"]}): #{band_word(a)}."
 
     wounds =
       "#{ex["defender"]}: #{ex["defender_wounds"]}/#{ex["defender_wound_max"]} wounds#{vitality_tail(ex["defender_vitality"])}."
@@ -673,7 +663,7 @@ defmodule TalesForge.Game.Rules.Combat do
               do: "#{band_word(c)}, #{ex["attacker"]} takes 1 wound.",
               else: "#{band_word(c)}."
 
-          "Counterattack: d100 #{c["roll"]} vs #{c["target"]} (#{level_text(c)}, #{ex["attacker"]}'s Parry #{c["parry"]}): " <>
+          "Counterattack: d20 #{c["roll"]} vs #{c["target"]} (#{level_text(c)}, #{ex["attacker"]}'s Parry #{c["parry"]}): " <>
             tail
 
         _ ->
@@ -689,8 +679,8 @@ defmodule TalesForge.Game.Rules.Combat do
 
   def summary(_exchange), do: nil
 
-  # "unarmed_combat 20 untrained": level 0 in the skill rolls the untrained
-  # floor, 5 × (stat ÷ 3) (QA 2026-10-15: "unarmed_combat 20" with skill 0).
+  # "unarmed_combat 4 untrained": level 0 in the skill rolls the untrained
+  # floor, stat ÷ 3 (QA 2026-10-15: "unarmed_combat 20" with skill 0).
   defp level_text(%{"untrained" => true} = a), do: "#{a["skill"]} #{a["level"]} untrained"
   defp level_text(a), do: "#{a["skill"]} #{a["level"]}"
 
@@ -701,16 +691,16 @@ defmodule TalesForge.Game.Rules.Combat do
   The death roll text of an exchange, or nil when the hit made no death roll.
 
       iex> TalesForge.Game.Rules.Combat.death_text(%{"defender" => "Marta Kellen",
-      ...>   "death" => %{"roll" => 83, "kills_above" => 27, "dead" => true}})
-      "Death roll: d100 83, above 27 kills: Marta Kellen dies."
+      ...>   "death" => %{"roll" => 17, "kills_above" => 5, "dead" => true}})
+      "Death roll: d20 17, above 5 kills: Marta Kellen dies."
       iex> TalesForge.Game.Rules.Combat.death_text(%{"defender" => "Marta Kellen",
-      ...>   "death" => %{"roll" => 12, "kills_above" => 27, "dead" => false}})
-      "Death roll: d100 12, above 27 kills: Marta Kellen lives, still down."
+      ...>   "death" => %{"roll" => 3, "kills_above" => 5, "dead" => false}})
+      "Death roll: d20 3, above 5 kills: Marta Kellen lives, still down."
   """
   @spec death_text(map()) :: String.t() | nil
   def death_text(%{"death" => %{"roll" => roll, "kills_above" => above} = d} = ex) do
     fate = if d["dead"], do: "dies", else: "lives, still down"
-    "Death roll: d100 #{roll}, above #{above} kills: #{ex["defender"]} #{fate}."
+    "Death roll: d20 #{roll}, above #{above} kills: #{ex["defender"]} #{fate}."
   end
 
   def death_text(_ex), do: nil
@@ -765,21 +755,12 @@ defmodule TalesForge.Game.Rules.Combat do
 
   defp body_place(_world, _id), do: "the place of the fight"
 
-  # The locked effect of a critical attack (card 26706846, answer 4) for the GM.
-  defp critical_note(%{"result" => "critical_success", "skill" => skill}),
-    do: Mechanics.critical_effect("critical_success", skill)
-
-  defp critical_note(%{"result" => "critical_failure", "skill" => skill}),
-    do: Mechanics.critical_effect("critical_failure", skill)
-
-  defp critical_note(_attack), do: ""
-
   defp vitality_tail("down"), do: ", down"
   defp vitality_tail("dead"), do: ", dead"
   defp vitality_tail(_), do: ""
 
-  # The band word of an attack or counterattack map. A map from before the
-  # bands (no "result") falls back to hit or miss.
+  # The result word of an attack or counterattack map. A map with no
+  # "result" falls back to hit or miss.
   defp band_word(%{"result" => result}) when is_binary(result), do: result_word(result)
   defp band_word(%{"hit" => true}), do: "hit"
   defp band_word(_), do: "miss"
@@ -816,7 +797,7 @@ defmodule TalesForge.Game.Rules.Combat do
         do: "#{sentence(band_word(c))}: #{ex["attacker"]} takes 1 wound.",
         else: "#{sentence(band_word(c))}: #{ex["attacker"]} takes no wound."
 
-    "- #{ex["defender"]} counterattacks #{ex["attacker"]} (#{level_text(c)}, Parry #{c["parry"]}): d100 #{c["roll"]} against #{c["target"]}. #{result}"
+    "- #{ex["defender"]} counterattacks #{ex["attacker"]} (#{level_text(c)}, Parry #{c["parry"]}): d20 #{c["roll"]} against #{c["target"]}. #{result}"
   end
 
   defp name(%GameCharacter{name: name, slug: slug}), do: name || slug || "the character"
@@ -831,7 +812,7 @@ defmodule TalesForge.Game.Rules.RollLine do
   It reads the stored `mechanical_resolution` (string keys,
   `MechanicalResolution.encode/1`): the combat exchange when there is one
   (`TalesForge.Game.Rules.Combat.summary/1`), otherwise the skill check with its
-  d100 band. An improvement of a skill on this turn adds a marker. A turn
+  d20 result. An improvement of a skill on this turn adds a marker. A turn
   with no roll and no improvement has no line (nil).
   """
 
@@ -840,15 +821,15 @@ defmodule TalesForge.Game.Rules.RollLine do
   @doc """
   The roll line of `mechanical`, or nil.
 
-      iex> TalesForge.Game.Rules.RollLine.text(%{"skill" => "climbing", "roll" => 85, "effective_skill" => 20, "outcome" => "failure"})
-      "Climbing: d100 85 vs 20: failure."
-      iex> TalesForge.Game.Rules.RollLine.text(%{"skill" => "stealth", "roll" => 2, "effective_skill" => 40, "outcome" => "critical_success"})
-      "Stealth: d100 2 vs 40: critical success."
-      iex> TalesForge.Game.Rules.RollLine.text(%{"skill" => "insight", "roll" => 50, "effective_skill" => 40, "outcome" => "partial_success"})
-      "Insight: d100 50 vs 40: near miss."
-      iex> TalesForge.Game.Rules.RollLine.text(%{"skill" => "melee_combat", "roll" => 90, "effective_skill" => 10, "outcome" => "failure",
-      ...>   "improvements" => [%{"skill" => "melee_combat", "roll" => 70, "raw_skill" => 5, "improved" => true, "gain" => 6}]})
-      "Melee combat: d100 90 vs 10: failure. Skill improved: melee combat +6 (5 to 11)."
+      iex> TalesForge.Game.Rules.RollLine.text(%{"skill" => "climbing", "roll" => 17, "effective_skill" => 4, "outcome" => "failure"})
+      "Climbing: d20 17 vs 4: failure."
+      iex> TalesForge.Game.Rules.RollLine.text(%{"skill" => "stealth", "roll" => 1, "effective_skill" => 8, "outcome" => "success"})
+      "Stealth: d20 1 vs 8: success."
+      iex> TalesForge.Game.Rules.RollLine.text(%{"skill" => "insight", "roll" => 10, "effective_skill" => 8, "outcome" => "partial_success"})
+      "Insight: d20 10 vs 8: partial success."
+      iex> TalesForge.Game.Rules.RollLine.text(%{"skill" => "melee_combat", "roll" => 18, "effective_skill" => 2, "outcome" => "failure",
+      ...>   "improvements" => [%{"skill" => "melee_combat", "roll" => 14, "raw_skill" => 1, "improved" => true, "gain" => 1}]})
+      "Melee combat: d20 18 vs 2: failure. Skill improved: melee combat +1 (1 to 2)."
       iex> TalesForge.Game.Rules.RollLine.text(%{"outcome" => "none", "improvements" => []})
       nil
   """
@@ -868,7 +849,7 @@ defmodule TalesForge.Game.Rules.RollLine do
 
   defp roll_text(%{"skill" => skill, "roll" => roll, "outcome" => outcome} = m)
        when is_binary(skill) and is_integer(roll) do
-    "#{String.capitalize(skill_name(skill))}: d100 #{roll} vs #{m["effective_skill"]}: #{outcome_word(outcome)}."
+    "#{String.capitalize(skill_name(skill))}: d20 #{roll} vs #{m["effective_skill"]}: #{outcome_word(outcome)}."
   end
 
   defp roll_text(_mechanical), do: nil
@@ -899,14 +880,12 @@ defmodule TalesForge.Game.Rules.RollLine do
   @doc """
   The player word for a check outcome.
 
-      iex> Enum.map(~w(critical_success success partial_success failure critical_failure), &TalesForge.Game.Rules.RollLine.outcome_word/1)
-      ["critical success", "success", "near miss", "failure", "critical failure"]
+      iex> Enum.map(~w(success partial_success failure), &TalesForge.Game.Rules.RollLine.outcome_word/1)
+      ["success", "partial success", "failure"]
   """
   @spec outcome_word(String.t() | nil) :: String.t()
-  def outcome_word("critical_success"), do: "critical success"
   def outcome_word("success"), do: "success"
-  def outcome_word("partial_success"), do: "near miss"
-  def outcome_word("critical_failure"), do: "critical failure"
+  def outcome_word("partial_success"), do: "partial success"
   def outcome_word(_), do: "failure"
 
   defp skill_name(skill), do: skill |> to_string() |> String.replace("_", " ")

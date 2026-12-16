@@ -303,8 +303,8 @@ defmodule TalesForge.AI.Calls.Tags do
 
   - `adventure_id`: the adventure pack the session plays (`world_state["adventure_id"]`,
     e.g. `tin_valley`), the "module" layer.
-  - `game_system`: the rules system. Every pack uses the built-in 1d100
-    roll-under skill system today (`#{inspect("skill_d100")}`, see
+  - `game_system`: the rules system. Every pack uses the built-in 1d20
+    roll-under skill system today (`#{inspect("skill_d20")}`, see
     `TalesForge.Game.Rules.DiceSystem`); a session whose world_state carries
     `"game_system"` overrides it.
 

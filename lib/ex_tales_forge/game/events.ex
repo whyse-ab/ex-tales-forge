@@ -92,7 +92,7 @@ defmodule TalesForge.Game.Events do
 
   defp combat_event(turn, trigger, outcome) do
     kind =
-      if outcome in ~w(success critical_success),
+      if outcome == "success",
         do: trigger["event_on_success"],
         else: trigger["event_on_failure"]
 

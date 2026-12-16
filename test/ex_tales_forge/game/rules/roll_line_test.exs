@@ -8,7 +8,7 @@ defmodule TalesForge.Game.Rules.RollLineTest do
   doctest TalesForge.World.Coins
   doctest TalesForge.AI.Jev.Intent.Read, only: [text_skill: 2]
 
-  test "a combat turn shows the exchange with its band and the improvement" do
+  test "a combat turn shows the exchange and the improvement" do
     mechanical = %{
       "skill" => "melee_combat",
       "roll" => 14,
@@ -18,12 +18,12 @@ defmodule TalesForge.Game.Rules.RollLineTest do
         "defender" => "Marta Kellen",
         "attack" => %{
           "skill" => "melee_combat",
-          "level" => 10,
-          "parry" => 52,
+          "level" => 2,
+          "parry" => 10,
           "target" => 8,
           "roll" => 14,
           "hit" => false,
-          "result" => "partial_success"
+          "result" => "failure"
         },
         "defender_wounds" => 0,
         "defender_wound_max" => 3,
@@ -33,30 +33,30 @@ defmodule TalesForge.Game.Rules.RollLineTest do
       "improvements" => [
         %{
           "skill" => "melee_combat",
-          "roll" => 77,
-          "raw_skill" => 5,
+          "roll" => 15,
+          "raw_skill" => 1,
           "improved" => true,
-          "gain" => 6
+          "gain" => 1
         }
       ]
     }
 
     assert RollLine.text(mechanical) ==
-             "Attack: d100 14 vs 8 (melee_combat 10, Marta Kellen's Parry 52): miss (near miss). " <>
-               "Marta Kellen: 0/3 wounds. No counterattack. Skill improved: melee combat +6 (5 to 11)."
+             "Attack: d20 14 vs 8 (melee_combat 2, Marta Kellen's Parry 10): miss. " <>
+               "Marta Kellen: 0/3 wounds. No counterattack. Skill improved: melee combat +1 (1 to 2)."
   end
 
   test "a failed improvement roll adds no marker" do
     mechanical = %{
       "skill" => "climbing",
-      "roll" => 85,
-      "effective_skill" => 20,
+      "roll" => 17,
+      "effective_skill" => 4,
       "outcome" => "failure",
       "improvements" => [
-        %{"skill" => "climbing", "roll" => 47, "raw_skill" => 0, "improved" => false}
+        %{"skill" => "climbing", "roll" => 9, "raw_skill" => 0, "improved" => false}
       ]
     }
 
-    assert RollLine.text(mechanical) == "Climbing: d100 85 vs 20: failure."
+    assert RollLine.text(mechanical) == "Climbing: d20 17 vs 4: failure."
   end
 end
