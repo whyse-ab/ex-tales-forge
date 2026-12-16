@@ -10,6 +10,7 @@ defmodule TalesForge.Game.Chronicle.Allowed.Menu do
   alias TalesForge.Game.Chronicle.Commands.Grammar
   alias TalesForge.Game.Chronicle.Facts
   alias TalesForge.Game.Chronicle.Hooks
+  alias TalesForge.Game.Chronicle.Objects
   alias TalesForge.Game.Chronicle.Offers
   alias TalesForge.Game.Chronicle.Places
 
@@ -34,6 +35,7 @@ defmodule TalesForge.Game.Chronicle.Allowed.Menu do
       people: Enum.map(here, &Facts.word(rows, &1)),
       hooks: Enum.map(Hooks.hooks(rows), & &1.id),
       offerable: offerable,
+      objects: Objects.verbs(rows, actor),
       places: Places.names(rows)
     }
 
@@ -48,6 +50,7 @@ defmodule TalesForge.Game.Chronicle.Allowed.Menu do
 
   defp offered?(%{needs: :open_offer}, open, _values), do: open != nil
   defp offered?(%{needs: :layers}, _open, values), do: values.offerable != []
+  defp offered?(%{needs: :object, verb: verb}, _open, values), do: verb in values.objects
   defp offered?(_grammar, _open, _values), do: true
 
   # The options of each slot question that an offered verb uses. The lists

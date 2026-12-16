@@ -728,6 +728,7 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
     "allowed_moves": [
       "/look",
       "/leads",
+      "/skills",
       "/go crossroads square",
       "/go pilgrim cellar",
       "/give 1 copper to Elara Voss",

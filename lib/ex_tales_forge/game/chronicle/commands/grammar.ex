@@ -30,8 +30,9 @@ defmodule TalesForge.Game.Chronicle.Commands.Grammar do
   (`slot/1`): the three item types share the item question.
 
   A command can have a condition for Jev's verb question (`:needs`):
-  `:open_offer` (an offer to the actor is open) or `:layers` (the merged
-  layers of allowed commands name the argument values).
+  `:open_offer` (an offer to the actor is open), `:layers` (the merged
+  layers of allowed commands name the argument values) or `:object` (a smart
+  object here offers the verb to the actor, `TalesForge.Game.Chronicle.Objects`).
   """
 
   @typedoc "The type of an argument."
@@ -49,7 +50,7 @@ defmodule TalesForge.Game.Chronicle.Commands.Grammar do
           aliases: [String.t()],
           args: [arg()],
           help: String.t(),
-          needs: nil | :open_offer | :layers
+          needs: nil | :open_offer | :layers | :object
         }
 
   @typedoc "Why a known verb needs more words."
