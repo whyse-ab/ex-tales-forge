@@ -8,8 +8,6 @@ defmodule TalesForge.Game.Chronicle.Offline do
   alias TalesForge.AI.Jev
   alias TalesForge.Game.Chronicle
   alias TalesForge.Game.Chronicle.Allowed
-  alias TalesForge.Game.Chronicle.Command
-  alias TalesForge.Game.Chronicle.Commands
   alias TalesForge.Game.Chronicle.Start
   alias TalesForge.Game.Chronicle.Talk
 
@@ -35,52 +33,23 @@ defmodule TalesForge.Game.Chronicle.Offline do
   @doc """
   The command line of the `Command` that Elixir builds from the slot
   `answers` of the free `text` of `actor` on `rows`, or `"none"`
-  (`Talk.Read.command/3`, `Command.line/2`). A `/say` names its listener,
-  or is `/say` when the engine refuses.
+  (`Offline.Line.assemble/3`).
   """
   @spec assemble({[Chronicle.row()], String.t()}, String.t(), %{atom() => String.t() | nil}) ::
           String.t()
-  def assemble({rows, actor}, text, answers) do
-    case Talk.Read.command({rows, actor}, text, answers) do
-      {:ok, command} -> said_line(rows, command) || "/say"
-      _clarify_or_none -> "none"
-    end
-  end
+  defdelegate assemble(who, text, answers), to: __MODULE__.Line
 
   @doc """
   The command line of `/accept` or `/decline` for a short yes or no to an
-  open offer, else nil (`Talk.Read.answer/3`).
+  open offer, else nil (`Offline.Line.answer/3`).
   """
   @spec answer([Chronicle.row()], String.t(), String.t()) :: String.t() | nil
-  def answer(rows, actor, text) do
-    case Talk.Read.answer(rows, actor, text) do
-      nil -> nil
-      command -> Command.line(rows, command)
-    end
-  end
+  defdelegate answer(rows, actor, text), to: __MODULE__.Line
 
   @doc """
   The command line of the slash input `input` of `actor` on `rows`
-  (`Command.line/2`). A `/say` or `'` input is the `/say to <person>` line
-  of its listener, or `"none"` when the engine refuses. A clarify or an
-  unknown verb is the input, trimmed and in lower case.
+  (`Offline.Line.line/3`).
   """
   @spec line([Chronicle.row()], String.t(), String.t()) :: String.t()
-  def line(rows, actor, input) do
-    case Commands.parse({rows, actor}, input) do
-      {:ok, command} -> said_line(rows, command) || "none"
-      _clarify_or_error -> input |> String.trim() |> String.downcase()
-    end
-  end
-
-  # The line of `command`. A `/say` names its listener
-  # (`Commands.Say.listener/2`), or is nil when the engine refuses.
-  defp said_line(rows, %Command{verb: :say} = command) do
-    case Commands.Say.listener(rows, command) do
-      {:ok, who} -> Command.line(rows, %{command | who: who})
-      {:refused, _reason} -> nil
-    end
-  end
-
-  defp said_line(rows, command), do: Command.line(rows, command)
+  defdelegate line(rows, actor, input), to: __MODULE__.Line
 end
