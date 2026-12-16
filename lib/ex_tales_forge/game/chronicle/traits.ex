@@ -5,7 +5,7 @@ defmodule TalesForge.Game.Chronicle.Traits do
   `%{"fact" => "traits", "who" => id, "occupation" => text,
   "extraversion" => n, "agreeableness" => n}`. The start books it for
   players and NPCs alike, from the character definition. Words to the room
-  read it to choose who answers (`Commands.Listener.answerer/3`). Pure.
+  read it to choose who answers (`Commands.Responder.keeper/3`). Pure.
   """
 
   alias TalesForge.Game.Chronicle.Facts

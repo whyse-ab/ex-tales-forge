@@ -140,6 +140,7 @@ defmodule TalesForge.Game.Chronicle.Talk do
     """
   end
 
+  defp outcome_text({:refused, reason}), do: "refused: #{reason}"
   defp outcome_text({_status, text}), do: text
 
   defp adapter,

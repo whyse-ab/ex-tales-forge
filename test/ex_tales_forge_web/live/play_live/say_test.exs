@@ -107,7 +107,8 @@ defmodule TalesForgeWeb.PlayLive.SayTest do
     refute html =~ ~r/engine/i
   end
 
-  test "with no keeper in the room, the room answers as a group", %{view: view, id: id} do
+  test "with no keeper and nobody who spoke to the player, the words fall flat",
+       %{view: view, id: id} do
     full_room(id, "market_square")
     view |> form("#action-form", %{message: "'evening! cold night isnt?"}) |> render_submit()
     html = render(view)
@@ -115,6 +116,8 @@ defmodule TalesForgeWeb.PlayLive.SayTest do
     assert [%{"listener" => nil}] = said(id)
     assert_received {:gm_prompt, prompt}
     assert prompt =~ ~s(The player said to the room: "evening! cold night isnt?")
+    assert prompt =~ "Nobody answers: the words fall flat."
+    refute prompt =~ "group reaction"
     refute html =~ ~r/engine/i
   end
 end

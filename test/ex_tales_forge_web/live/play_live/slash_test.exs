@@ -161,6 +161,15 @@ defmodule TalesForgeWeb.PlayLive.SlashTest do
     assert Chronicle.tick(rows) == 1
   end
 
+  # #1015: a refusal is never in the story; the narration tells it.
+  test "a refused slash command shows no engine text in the story", %{view: view} do
+    html = view |> form("#action-form", %{message: "/give axe to nobody"}) |> render_submit()
+
+    assert has_element?(view, "[id$='-player']", "/give axe to nobody")
+    refute has_element?(view, "[id$='-engine']")
+    refute html =~ ~r/engine|refuses/i
+  end
+
   test "input without a leading / shows no chips and plays a normal turn", %{view: view} do
     type(view, "I look around the inn.")
     refute has_element?(view, "#slash-suggestions")

@@ -76,3 +76,4 @@ Each file has:
 - [0059, A command is a verb, slots and a time cost](0059-a-command-is-a-verb-slots-and-a-time-cost.md)
 - [0060, Out-of-sight things are hidden until revealed](0060-out-of-sight-things-are-hidden-until-revealed.md)
 - [0061, A /say with no target is said to the room](0061-a-say-with-no-target-is-said-to-the-room.md)
+- [0062, A line to the room goes to the most likely responder](0062-a-room-line-goes-to-the-most-likely-responder.md)

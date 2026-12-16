@@ -2,6 +2,7 @@
 
 - **Date:** 2026-12-16, Bobby, issue 1010
 - **Status:** proposed (Fredrik accepts it when he merges the PR of issue 1010)
+- **Changed by:** [0062, A line to the room goes to the most likely responder](0062-a-room-line-goes-to-the-most-likely-responder.md): the person who spoke to the player most recently answers first, and with no keeper the words fall flat instead of a group reaction.
 - **Replaces:** the rule of [0046](0046-say-is-a-core-verb.md) that the engine refuses and does not guess when more people are here and no person is named.
 - **Builds on:** [0025, Facts first, prose after](0025-facts-first-prose-after.md), [0046, /say is a core verb](0046-say-is-a-core-verb.md), [0059, A command is a verb, slots and a time cost](0059-a-command-is-a-verb-slots-and-a-time-cost.md)
 
