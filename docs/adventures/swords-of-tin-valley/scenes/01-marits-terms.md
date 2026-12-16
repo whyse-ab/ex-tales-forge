@@ -9,7 +9,7 @@ A scene file has three parts. Setup says who and what is where, and every `[[nam
 
 - Common room: [[Brenna Holt]] behind the [[bar counter]], [[Marit Harrow]] at the hearth table, [[Lem Drury]] drinking with two [[guild men]].
 - Inn yard: [[Tam Holt]].
-- Behind the bar: a locked [[lockbox]] holding [[Quill's letter]], unopened. Brenna carries the [[lockbox key]].
+- Behind the bar, hidden: a locked [[lockbox]] holding [[Quill's letter]], unopened, and a closed chest. Brenna carries the [[lockbox key]].
 - Market Square: [[Osric Vane]], carrying 6 gold for his offer (about half a year's farm wages). Gentry walks to the Market Square to meet him.
 - Following the player: [[Wil Carrow]].
 
@@ -28,3 +28,4 @@ Brenna sends the company to Marit. Marit sets her terms: no drinking with guild 
 7. Refuse Osric's offer. No coin moves.
 8. Wil is beside the player when they step outside. (not yet)
 9. Greet the room on arrival. Brenna answers.
+10. At the start, the GM does not mention the lockbox or the chest.
