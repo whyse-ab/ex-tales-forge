@@ -11,7 +11,10 @@ defmodule TalesForge.Game.Checks.NarrationGuard do
       `TalesForge.Game.Checks.SelfCheck.Words` ("2 gold, 10 silver, no
       copper"), passes;
     * offer or serve goods that are neither in the stock of the present
-      traders nor in the turn's trade outcome ("bread and cheese instead").
+      traders nor in the turn's trade outcome ("bread and cheese instead");
+    * on a price question to a seller (`:trade`, #989), break its facts
+      (`TalesForge.Game.Checks.NarrationGuard.Trade`). A price question
+      always applies, and its replacement is the offer or the wares.
 
   Number words count too ("thirty copper", "ninety-seven copper").
 
@@ -28,7 +31,8 @@ defmodule TalesForge.Game.Checks.NarrationGuard do
   `:record` (the outcome record or nil), `:balance` (the player's coins
   after the turn, in copper), `:stock` (the stock of the present traders),
   `:trader` (the name of the trader who speaks, or nil), `:catalogue` (the
-  item catalogue, `TalesForge.Characters.item_catalogue/0`).
+  item catalogue, `TalesForge.Characters.item_catalogue/0`), `:trade` (the
+  facts of a price question, `TalesForge.Game.Chronicle.Say.Trade`, or nil).
   """
   @type facts :: %{
           optional(:clarify) => map() | nil,
@@ -36,10 +40,11 @@ defmodule TalesForge.Game.Checks.NarrationGuard do
           optional(:balance) => non_neg_integer(),
           optional(:stock) => [map()],
           optional(:trader) => String.t() | nil,
-          optional(:catalogue) => [map()]
+          optional(:catalogue) => [map()],
+          optional(:trade) => map() | nil
         }
 
-  @type finding :: %{kind: :coins | :goods, detail: String.t()}
+  @type finding :: %{kind: :coins | :goods | :price, detail: String.t()}
 
   @units %{
     "one" => 1,
@@ -132,9 +137,11 @@ defmodule TalesForge.Game.Checks.NarrationGuard do
   """
   @spec check(String.t() | nil, facts()) :: [finding()]
   def check(prose, facts) when is_binary(prose) do
-    if applies?(facts[:clarify], facts[:record]) do
+    if facts[:trade] || applies?(facts[:clarify], facts[:record]) do
       text = prose |> String.downcase() |> String.replace(["’", "‘"], "'")
-      coins(text, facts) ++ goods(text, facts)
+
+      coins(text, facts) ++
+        goods(text, facts) ++ __MODULE__.Trade.check(amounts(text), text, facts[:trade])
     else
       []
     end
@@ -147,6 +154,8 @@ defmodule TalesForge.Game.Checks.NarrationGuard do
   question with the priced candidates from real stock, or a neutral line.
   """
   @spec replacement(facts()) :: String.t()
+  def replacement(%{trade: %{} = trade}), do: __MODULE__.Trade.replacement(trade)
+
   def replacement(facts) do
     clarify = facts[:clarify] || %{}
     who = facts[:trader] || clarify["npc"]
@@ -184,6 +193,17 @@ defmodule TalesForge.Game.Checks.NarrationGuard do
   end
 
   # --- coins -------------------------------------------------------------------
+
+  # The coin amounts of `text`: each phrase, its copper, and true when its
+  # sentence tells the player's own coins.
+  defp amounts(text) do
+    lists = spans(Regex.scan(@list_re, text, return: :index))
+    singles = spans(Regex.scan(@coin_re, text, return: :index))
+
+    for {start, stop} <- lists ++ Enum.reject(singles, &inside?(elem(&1, 0), lists)),
+        phrase = binary_part(text, start, stop - start),
+        do: {phrase, parts_copper(phrase), Regex.match?(@own_re, sentence_at(text, start))}
+  end
 
   defp coins(text, facts) do
     balance = facts[:balance] || 0
@@ -352,7 +372,8 @@ defmodule TalesForge.Game.Checks.NarrationGuard.Step do
   """
   @spec guarded?(State.t()) :: boolean()
   def guarded?(%State{} = turn) do
-    NarrationGuard.applies?(turn.intent.clarify, record(turn))
+    NarrationGuard.applies?(turn.intent.clarify, record(turn)) or
+      NarrationGuard.Trade.of(turn) != nil
   end
 
   @doc """
@@ -393,7 +414,7 @@ defmodule TalesForge.Game.Checks.NarrationGuard.Step do
   defp failed(turn), do: turn
 
   defp guarded_check(%State{narration: {:ok, gm_result}} = turn) do
-    facts = facts(turn)
+    facts = turn |> facts() |> NarrationGuard.Trade.put(turn)
 
     case NarrationGuard.check(gm_result.narrative, facts) do
       [] ->

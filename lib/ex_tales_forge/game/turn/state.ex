@@ -6,8 +6,8 @@ defmodule TalesForge.Game.Turn.State do
   fields it cares about. `TalesForge.Game.Turn.run/3` runs two lists of steps:
 
       decide:   PremiseCheck.Step.check, Game.Rolls.apply, Game.Place.settle
-      describe: Game.Prompt.build, Game.Gm.narrate, Chronicle.NpcOffer.follow,
-                Chronicle.NpcLead.follow, Game.Outcome.persist
+      describe: Game.Prompt.build, Game.Gm.narrate, Chronicle.NpcLead.follow,
+                Game.Outcome.persist
 
   and then `result/1`.
 

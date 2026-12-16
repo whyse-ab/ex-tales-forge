@@ -49,7 +49,8 @@ defmodule TalesForge.Game.Chronicle.Offline do
   @spec line([Chronicle.row()], String.t(), String.t()) :: String.t()
   def line(rows, actor, input) do
     with {:ok, {Commands.Say, args}} <- Commands.parse(input),
-         {:said, [%{"listener" => listener}], _reply} <- Commands.Say.run(rows, actor, args) do
+         {:said, [%{"listener" => listener} | _offer], _reply} <-
+           Commands.Say.run(rows, actor, args) do
       "/say to " <> Facts.word(rows, listener)
     else
       {:refused, _reason} -> "none"
