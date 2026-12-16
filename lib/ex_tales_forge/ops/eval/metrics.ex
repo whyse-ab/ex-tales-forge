@@ -42,7 +42,11 @@ defmodule TalesForge.Ops.Eval.Metrics do
   `Game.Intent.Clarify`'s defaults for the selected set.
   """
   @spec evaluate(atom(), [map()], keyword()) :: map()
-  def evaluate(reader, scored, opts \\ []) do
+  def evaluate(reader, scored, opts \\ [])
+
+  def evaluate(:chronicle, scored, _opts), do: TalesForge.Ops.Eval.Chronicle.evaluate(scored)
+
+  def evaluate(reader, scored, opts) do
     pairs =
       scored
       |> Enum.map(fn %{item: item, readings: readings} ->
@@ -313,7 +317,7 @@ defmodule TalesForge.Ops.Eval.Metrics do
         Game.band(r, row_opts) == :clarify
       end)
 
-    justified = Enum.count(asks, fn {item, r} -> not action_correct?(item, r) end)
+    justified = length(asks) - correct(asks)
 
     %{
       ask_below: row_opts[:ask_below],
@@ -334,13 +338,12 @@ defmodule TalesForge.Ops.Eval.Metrics do
     rows =
       Enum.map([:act, :best_guess, :clarify], fn band ->
         group = Map.get(by_band, band, [])
-        correct = Enum.count(group, fn {item, r} -> action_correct?(item, r) end)
 
         %{
           band: band,
           n: length(group),
           share: safe_div(length(group), length(read)),
-          accuracy: safe_div(correct, length(group))
+          accuracy: safe_div(correct(group), length(group))
         }
       end)
 
@@ -350,12 +353,14 @@ defmodule TalesForge.Ops.Eval.Metrics do
       n: length(read),
       opts: band_opts,
       rows: rows,
-      played_accuracy:
-        safe_div(Enum.count(played, fn {item, r} -> action_correct?(item, r) end), length(played))
+      played_accuracy: safe_div(correct(played), length(played))
     }
   end
 
   # --- helpers -----------------------------------------------------------------
+
+  # The pairs whose action read is right (`action_correct?/2`).
+  defp correct(pairs), do: Enum.count(pairs, fn {item, r} -> action_correct?(item, r) end)
 
   defp gold(item, key), do: get_in(item, ["gold", key])
 

@@ -101,9 +101,11 @@ defmodule TalesForge.Game.Chronicle do
 
   @doc "Appends the facts `facts` at tick 0, and returns the chronicle with them."
   @spec seed(Ecto.UUID.t(), [row()], [map()]) :: [row()]
-  def seed(session_id, rows, facts),
-    do:
-      append(session_id, rows, Enum.map(facts, &%{kind: @fact, tick: 0, actor: nil, payload: &1}))
+  def seed(session_id, rows, facts), do: append(session_id, rows, rows(facts))
+
+  @doc "The chronicle rows of the facts `facts` at tick 0, with no database."
+  @spec rows([map()]) :: [row()]
+  def rows(facts), do: Enum.map(facts, &%{kind: @fact, tick: 0, actor: nil, payload: &1})
 
   @doc "The `seq` of the session's last chronicle row, or nil when it has none."
   @spec last_seq(Ecto.UUID.t()) :: integer() | nil

@@ -26,6 +26,12 @@ defmodule TalesForge.Game.Chronicle.Start.Places do
     world =
       Repo.one(from s in GameSession, where: s.id == ^session_id, select: s.world_state) || %{}
 
+    of(world)
+  end
+
+  @doc "The `place` facts and the `features` fact of the world state `world`."
+  @spec of(map()) :: [map()]
+  def of(world) do
     places =
       world
       |> Movement.places()

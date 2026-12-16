@@ -4,9 +4,10 @@ defmodule TalesForge.Ops.Eval.Readers do
   `TalesForge.Ops.Eval.Metrics` can score them side by side:
 
     * `:jev` — the proposed one-call TypeSafe read (`TalesForge.AI.Jev`);
-    * `:heuristic` — the rule-based fallback (`TalesForge.Game.heuristic_intent/2`).
+    * `:heuristic` — the rule-based fallback (`TalesForge.Game.heuristic_intent/2`);
+    * `:chronicle` — the live free-text read (#974, `TalesForge.Ops.Eval.Chronicle`).
 
-  The `:jev` reader is the only one that calls the network, through
+  The `:jev` and `:chronicle` readers call the network, through
   `TalesForge.AI.Jev.post/3`; in tests `Req.Test` stubs it. The `:heuristic` reader is
   pure.
   """
@@ -18,7 +19,7 @@ defmodule TalesForge.Ops.Eval.Readers do
   alias TalesForge.Game.Actions.IntentExtraction
   alias TalesForge.Game.Actions.SingleAction
   alias TalesForge.Game.Checks.SelfCheck
-  alias TalesForge.Ops.Eval.{JevCall, JevRequest}
+  alias TalesForge.Ops.Eval.{Chronicle, JevCall, JevRequest}
 
   defmodule Input do
     @moduledoc """
@@ -32,7 +33,10 @@ defmodule TalesForge.Ops.Eval.Readers do
   end
 
   @typedoc "A reader's normalised reading of one item."
-  @type reading :: %{
+  @type reading :: intent_reading() | Chronicle.reading()
+
+  @typedoc "The reading of an intent reader (`:jev`, `:heuristic`)."
+  @type intent_reading :: %{
           required(:reader) => atom(),
           required(:status) => :ok | :error | :unavailable,
           required(:action) => atom() | nil,
@@ -60,6 +64,9 @@ defmodule TalesForge.Ops.Eval.Readers do
 
   def read(:jev, %Input{item: item, context: context}, opts),
     do: jev(item, context, Keyword.get(opts, :jev, []))
+
+  def read(:chronicle, %Input{item: item}, opts),
+    do: Chronicle.read(item, Keyword.get(opts, :jev, []))
 
   # --- heuristic ---------------------------------------------------------------
 

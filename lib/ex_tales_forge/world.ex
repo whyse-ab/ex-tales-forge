@@ -159,6 +159,18 @@ defmodule TalesForge.World do
   @spec advance_clock(map(), integer()) :: map()
   defdelegate advance_clock(world, delta), to: TalesForge.World.Clock, as: :advance
 
+  @doc "The pack `adventure_id` with `features` (`TalesForge.World.Pack.load/2`)."
+  @spec pack(String.t(), [String.t()]) :: map()
+  defdelegate pack(adventure_id, features), to: TalesForge.World.Pack, as: :load
+
+  @doc "The world state of a new session of a pack (`TalesForge.World.Pack.materialize/2`)."
+  @spec pack_world(String.t(), [String.t()]) :: map()
+  defdelegate pack_world(adventure_id, features), to: TalesForge.World.Pack, as: :materialize
+
+  @doc "The features of a new session (`TalesForge.World.Features.for_new_session/0`)."
+  @spec new_session_features() :: [String.t()]
+  defdelegate new_session_features, to: TalesForge.World.Features, as: :for_new_session
+
   @doc "One world-sim tick of the fronts and people (`TalesForge.World.Tick.tick/1`)."
   @spec tick(map()) :: {:ok, map()}
   defdelegate tick(input), to: TalesForge.World.Tick

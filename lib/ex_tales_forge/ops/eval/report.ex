@@ -89,6 +89,7 @@ defmodule TalesForge.Ops.Eval.Report do
   end
 
   defp reader_section(reader, nil), do: "## #{reader}\n\n(no metrics)"
+  defp reader_section(:chronicle, m), do: TalesForge.Ops.Eval.Chronicle.section(m)
 
   defp reader_section(reader, m) do
     [

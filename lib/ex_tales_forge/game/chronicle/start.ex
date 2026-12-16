@@ -49,24 +49,26 @@ defmodule TalesForge.Game.Chronicle.Start do
 
     cond do
       rows == [] ->
-        [%{"fact" => "started"} | Places.facts(session_id)] ++
-          character_facts(session_id, rows, [])
+        scene(Places.facts(session_id), characters(session_id))
 
       started? ->
-        character_facts(session_id, rows, Facts.people(rows))
+        known = Facts.people(rows)
+        session_id |> characters() |> Enum.reject(&(&1.id in known)) |> people(rows)
 
       true ->
         []
     end
   end
 
-  defp character_facts(session_id, rows, known) do
-    session_id
-    |> characters()
-    |> Enum.reject(&(&1.id in known))
-    |> Enum.flat_map(&facts_of/1)
-    |> Hooks.once(rows)
-  end
+  @doc """
+  The facts of a new chronicle: the `started` fact, the `places` facts
+  (`Places.of/1`) and the facts of each of `characters`.
+  """
+  @spec scene([map()], [character()]) :: [map()]
+  def scene(places, characters), do: [%{"fact" => "started"} | places] ++ people(characters, [])
+
+  # The facts of `characters`, with no hook that `rows` has already.
+  defp people(characters, rows), do: characters |> Enum.flat_map(&facts_of/1) |> Hooks.once(rows)
 
   defp characters(session_id) do
     Repo.all(
