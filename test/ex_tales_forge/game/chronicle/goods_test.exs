@@ -395,15 +395,14 @@ defmodule TalesForge.Game.Chronicle.GoodsTest do
         assert Facts.place(rows, c.id) == c.location_id
         assert Chronicle.purse(rows, c.id) == Coins.coin_total_copper(starting(c)["coins"] || %{})
 
-        held = if seller?(c), do: stock_rows(rows, c.id), else: held_rows(rows, c.id)
+        # Start.Goods splits the goods: the stock at the holder, the rest with the character.
+        {held, stock} =
+          starting(c)
+          |> Chronicle.Start.Goods.of(c.id, "stock")
+          |> Enum.split_with(&(&1.holder == c.id))
 
-        assert held ==
-                 for(
-                   i <- starting(c)[Chronicle.Start.goods_key(starting(c))] || [],
-                   (i["quantity"] || 1) > 0,
-                   do: {i["id"], i["quantity"] || 1}
-                 )
-                 |> Enum.sort()
+        assert held_rows(rows, c.id) == goods_rows(held)
+        assert stock_rows(rows, c.id) == goods_rows(stock)
       end
 
       player = Enum.find(characters, &(&1.controller in ~w(player bot)))
@@ -462,7 +461,7 @@ defmodule TalesForge.Game.Chronicle.GoodsTest do
   defp stock_rows(rows, who),
     do: rows |> Facts.stock(who) |> Enum.map(&{&1.id, &1.quantity}) |> Enum.sort()
 
-  defp seller?(c), do: Chronicle.Start.goods_key(starting(c)) == "stock"
+  defp goods_rows(goods), do: goods |> Enum.map(&{&1.id, &1.quantity}) |> Enum.sort()
 
   # The starting goods and coins of a character are in its definition (#921).
   defp starting(c), do: c.definition || %{}

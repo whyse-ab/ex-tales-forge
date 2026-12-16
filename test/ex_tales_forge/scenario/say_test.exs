@@ -9,6 +9,18 @@ defmodule TalesForge.Scenario.SayTest do
 
   defp brenna(s), do: id(s, "innkeep")
 
+  # Since #1001 a new tale has five more people in the common room. These
+  # tests need Brenna as the only other person there, so the five go out.
+  defp brenna_alone do
+    s = new(:tin_valley)
+    out = ~w(marit_harrow wil_carrow lem_drury guild_man guild_man_2)
+
+    seed(
+      s,
+      for(slug <- out, do: %{"fact" => "at", "thing" => id(s, slug), "place" => "market_square"})
+    )
+  end
+
   test "/say books one said fact with the words as typed and uses one tick" do
     s = play(new(:tin_valley), ["/say Good evening, mam to brenna"])
 
@@ -26,12 +38,12 @@ defmodule TalesForge.Scenario.SayTest do
   end
 
   test "with Brenna the only other person here, /say Hello speaks to her" do
-    s = play(new(:tin_valley), ["/say Hello"])
+    s = play(brenna_alone(), ["/say Hello"])
     assert_booked(s, [%{"fact" => "said", "listener" => brenna(s), "words" => "Hello"}])
   end
 
   test "\"to\" that names no person is part of the words" do
-    s = play(new(:tin_valley), ["/say Welcome to the inn"])
+    s = play(brenna_alone(), ["/say Welcome to the inn"])
 
     assert_booked(s, [
       %{"fact" => "said", "listener" => brenna(s), "words" => "Welcome to the inn"}
@@ -39,7 +51,7 @@ defmodule TalesForge.Scenario.SayTest do
   end
 
   test "with two people here and no listener named, the engine refuses" do
-    s = new(:tin_valley)
+    s = brenna_alone()
     s = seed(s, [%{"fact" => "at", "thing" => id(s, "guild_steward"), "place" => "valley_inn"}])
 
     s = play(s, ["/say Hello"])
@@ -62,8 +74,8 @@ defmodule TalesForge.Scenario.SayTest do
         {"'Hello to brenna", "/say Hello to brenna"}
       ] do
     test "the ' shortcut: #{short} books the same said fact as #{long}" do
-      short = play(new(:tin_valley), [unquote(short)])
-      long = play(new(:tin_valley), [unquote(long)])
+      short = play(brenna_alone(), [unquote(short)])
+      long = play(brenna_alone(), [unquote(long)])
       [said] = Scenario.last(long).booked
 
       assert_booked(short, [

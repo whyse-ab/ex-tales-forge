@@ -19,6 +19,7 @@
       "neuroticism": 4
     }
   },
+  "coins": {"gold": 6},
   "resources": {
     "coin": 12
   },

@@ -35,7 +35,7 @@ defmodule TalesForge.Characters.PsycheTest do
   describe "every authored file" do
     test "pack NPCs and player characters load with valid levers" do
       pack = Pack.load("tin_valley")
-      assert length(pack.npcs) == 3
+      assert length(pack.npcs) == 8
       assert pack.player_character["id"] == "elara_voss"
 
       for adventure <- ["crossroads_ledger", "tin_valley"] do

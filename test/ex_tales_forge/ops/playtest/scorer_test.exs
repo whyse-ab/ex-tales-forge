@@ -80,8 +80,9 @@ defmodule TalesForge.Ops.Playtest.ScorerTest do
     assert prompt =~ "[Scene] Rain drums on the inn's shutters."
     assert prompt =~ "T1 [Player] Evening! Are you not aware of the new regulations?"
     assert prompt =~ "T1 [GM] The lamp gutters as the innkeeper eyes you."
-    # The turn's code-layer session events, hidden from the player.
-    assert prompt =~ ~r/^T1 \(events\) time\.passed/m
+    # The turn's code-layer session events, hidden from the player. Events of
+    # one turn share a timestamp, so their order in the line is not fixed.
+    assert prompt =~ ~r/^T1 \(events\) .*\btime\.passed:/m
     refute prompt =~ "GM notes"
     assert prompt =~ "stopped by turn_limit"
 

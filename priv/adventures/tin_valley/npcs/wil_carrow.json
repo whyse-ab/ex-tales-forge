@@ -1,0 +1,19 @@
+{
+  "id": "wil_carrow",
+  "derive": {"race": "human", "standing": "commoner", "occupation": "laborer"},
+  "motivations": {
+    "mood": "eager",
+    "personality_traits": {
+      "openness": 8,
+      "conscientiousness": 3,
+      "extraversion": 8,
+      "agreeableness": 8,
+      "neuroticism": 5
+    }
+  },
+  "maslow": "belonging",
+  "concerns": [
+    {"text": "His father is gone and his mother does not talk", "focus": "his family", "priority": 7},
+    {"text": "Be taught to fight and be taken along, so that he matters", "focus": "to matter", "priority": 8}
+  ]
+}

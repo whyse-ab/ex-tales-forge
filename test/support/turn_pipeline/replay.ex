@@ -107,7 +107,7 @@ defmodule TalesForge.TurnPipeline.Replay do
 
     TalesForge.DataCase.reset_chronicle!(
       session_id,
-      Map.new(ids, fn {slug, id} -> {id, %{"inventory" => stock[slug]}} end)
+      Map.new(ids, fn {slug, id} -> {id, %{"stock" => stock[slug]}} end)
       |> Map.put(player, Map.take(sheet, ~w(inventory coins)))
     )
   end

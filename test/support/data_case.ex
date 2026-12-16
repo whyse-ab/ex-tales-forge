@@ -110,9 +110,10 @@ defmodule TalesForge.DataCase do
   @doc """
   Writes the session's chronicle again from its characters (#920): the
   chronicle is the only store of goods, so a test that sets a sheet's
-  `"inventory"` or `"coins"` (or an NPC's stock as `"inventory"`) sets the
-  starting facts. `goods` is `%{character_id => %{"inventory" => _, "coins" => _}}`;
-  a character not in it keeps the goods of its row.
+  `"inventory"` or `"coins"` (or a seller's `"stock"`) sets the starting
+  facts (`Chronicle.Start.Goods`). `goods` is
+  `%{character_id => %{"stock" => _, "inventory" => _, "coins" => _}}`; a
+  character not in it keeps the goods of its row.
   """
   def reset_chronicle!(session_id, goods \\ %{}) do
     import Ecto.Query
@@ -127,12 +128,8 @@ defmodule TalesForge.DataCase do
       |> TalesForge.Repo.all()
       |> Enum.flat_map(fn c ->
         own = Map.get(goods, c.id, %{})
-        items = Chronicle.Start.goods_key(c.definition || %{})
-
-        definition =
-          (c.definition || %{})
-          |> then(&if own["inventory"], do: Map.put(&1, items, own["inventory"]), else: &1)
-          |> then(&if own["coins"], do: Map.put(&1, "coins", own["coins"]), else: &1)
+        given = for {k, v} <- Map.take(own, ~w(stock inventory coins)), v, into: %{}, do: {k, v}
+        definition = Map.merge(c.definition || %{}, given)
 
         Chronicle.Start.facts_of(%{
           id: c.id,

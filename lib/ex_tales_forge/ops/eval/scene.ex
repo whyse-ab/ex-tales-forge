@@ -7,7 +7,8 @@ defmodule TalesForge.Ops.Eval.Scene do
     * The player (`actor/0`) is at `location_id`, with the row's
       `inventory`, `coins`, `skills` (optional, #980) and `character_name`.
     * Each NPC of `present_npcs` is at `location_id`. Each other NPC of the
-      pack is at its own start place.
+      pack is at its own start place, or nowhere when that is `location_id`:
+      the row lists all the people at its place (#1001).
     * An `open_offer` (`giver`, `price`, `items`) is an open `offer` fact
       from the giver to the player.
 
@@ -59,7 +60,8 @@ defmodule TalesForge.Ops.Eval.Scene do
 
   defp npc(definition, place, present) do
     id = definition["id"]
-    here = if id in present, do: place, else: definition["default_location_id"]
+    start = definition["default_location_id"]
+    here = if id in present, do: place, else: if(start != place, do: start)
     %{id: id, name: definition["name"], location_id: here, definition: definition}
   end
 

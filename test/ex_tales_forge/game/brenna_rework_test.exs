@@ -28,7 +28,7 @@ defmodule TalesForge.Game.BrennaReworkTest do
     refute brenna["motivations"]["current_concern"]["focus"] =~ "strangers"
     assert brenna["maslow"] == "belonging"
     assert [%{"focus" => "a lively, safe common room"}] = brenna["concerns"]
-    assert length(brenna["hooks"]) == 4
+    assert length(brenna["hooks"]) == 5
   end
 
   test "a session's GM sections carry Brenna with her hooks" do

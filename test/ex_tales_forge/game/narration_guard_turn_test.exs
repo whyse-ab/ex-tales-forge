@@ -146,7 +146,7 @@ defmodule TalesForge.Game.NarrationGuardTurnTest do
 
     # Brenna's stock is on the chronicle (#920).
     brenna = Store.get_by_slug(session.id, "innkeep")
-    reset_chronicle!(session.id, %{brenna.id => %{"inventory" => fixture["brenna_stock"]}})
+    reset_chronicle!(session.id, %{brenna.id => %{"stock" => fixture["brenna_stock"]}})
     session
   end
 end

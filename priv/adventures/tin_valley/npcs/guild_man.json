@@ -1,0 +1,18 @@
+{
+  "id": "guild_man",
+  "aliases": ["guild men"],
+  "derive": {"race": "human", "standing": "commoner", "occupation": "miner"},
+  "motivations": {
+    "personality_traits": {
+      "openness": 5,
+      "conscientiousness": 5,
+      "extraversion": 6,
+      "agreeableness": 5,
+      "neuroticism": 5
+    }
+  },
+  "maslow": "safety",
+  "concerns": [
+    {"text": "Keep his guild wage", "focus": "wages", "priority": 5}
+  ]
+}
