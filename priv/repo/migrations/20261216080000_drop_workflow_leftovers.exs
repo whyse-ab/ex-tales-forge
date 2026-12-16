@@ -5,7 +5,10 @@ defmodule TalesForge.Repo.Migrations.DropWorkflowLeftovers do
 
   On a fresh database the tables are in `public`. On prod, an October
   migration moved most of them to the schema `workflow`. So each table is
-  dropped in both schemas, then the schema `workflow` goes.
+  dropped in `public`, then the schema `workflow` goes with CASCADE. The
+  schema also holds the old Oban enum type `oban_job_state` and a sequence,
+  so a plain DROP SCHEMA fails (issue #971). The `public` Oban tables of
+  this app stay.
 
   `down` is irreversible: hobby mode, old data may be dropped (Fredrik,
   2026-12-14).
@@ -21,25 +24,15 @@ defmodule TalesForge.Repo.Migrations.DropWorkflowLeftovers do
     team_chat_threads team_chat_messages team_chat_reads team_images
     work_log_events work_log_entries
     collab_decisions collab_comments collab_docs collab_interests
-    inbox_items admin_magic_tokens
+    inbox_items admin_magic_tokens workflow_schema_migrations
   )
 
-  # The other Workflow tables. They exist only in the schema `workflow`.
-  # The `public` Oban tables of this app stay.
-  @workflow_only_tables ~w(oban_jobs oban_peers push_subscriptions scheduled_runs)
-
-  def up do
-    for schema <- ["public", "workflow"], table <- @tables do
-      execute ~s(DROP TABLE IF EXISTS "#{schema}"."#{table}" CASCADE)
-    end
-
-    for table <- @workflow_only_tables do
-      execute ~s(DROP TABLE IF EXISTS "workflow"."#{table}" CASCADE)
-    end
-
-    execute ~s(DROP TABLE IF EXISTS "public"."workflow_schema_migrations" CASCADE)
-    execute "DROP SCHEMA IF EXISTS workflow"
+  def statements do
+    Enum.map(@tables, &~s(DROP TABLE IF EXISTS "public"."#{&1}" CASCADE)) ++
+      ["DROP SCHEMA IF EXISTS workflow CASCADE"]
   end
+
+  def up, do: Enum.each(statements(), &execute/1)
 
   def down do
     raise Ecto.MigrationError,
