@@ -103,6 +103,7 @@ defmodule TalesForge.World.Pack do
       "live_fronts" => live_fronts,
       "public_facts" => []
     }
+    |> maybe_put("objective", pack.objective)
     |> put_features(features)
   end
 
@@ -347,6 +348,7 @@ defmodule TalesForge.World.Pack do
       initial_present_npc_ids: List.wrap(adventure["initial_present_npc_ids"]),
       known_at_start: List.wrap(adventure["known_at_start"]),
       situation_lines: List.wrap(adventure["situation_lines"]),
+      objective: adventure["objective"],
       economy: economy(adventure),
       locations: areas_for(raw.locations, features),
       npcs: raw.npcs,
@@ -506,7 +508,7 @@ defmodule TalesForge.World.Pack do
     }
     |> Map.merge(Map.take(attrs, @plain_location_keys))
     |> put_movement_keys(attrs)
-    |> maybe_put_location("containers", attrs["containers"] && List.wrap(attrs["containers"]))
+    |> maybe_put("containers", attrs["containers"] && List.wrap(attrs["containers"]))
   end
 
   # Optional movement keys (`TalesForge.Game.Rules.Movement`) that need a
@@ -515,10 +517,10 @@ defmodule TalesForge.World.Pack do
   # (`cell_m`), see TalesForge.Game.Rules.Travel.
   defp put_movement_keys(location, attrs) do
     location
-    |> maybe_put_location("aliases", attrs["aliases"] && List.wrap(attrs["aliases"]))
-    |> maybe_put_location("checkpoint", if(attrs["checkpoint"] == true, do: true))
-    |> maybe_put_location("at", attrs["at"] && attrs["at"] |> List.wrap() |> Enum.map(&number/1))
-    |> maybe_put_location("cell_m", attrs["cell_m"] && number(attrs["cell_m"]))
+    |> maybe_put("aliases", attrs["aliases"] && List.wrap(attrs["aliases"]))
+    |> maybe_put("checkpoint", if(attrs["checkpoint"] == true, do: true))
+    |> maybe_put("at", attrs["at"] && attrs["at"] |> List.wrap() |> Enum.map(&number/1))
+    |> maybe_put("cell_m", attrs["cell_m"] && number(attrs["cell_m"]))
   end
 
   # The frontmatter parser gives strings: "-4" and "2.5" become numbers; any
@@ -540,8 +542,8 @@ defmodule TalesForge.World.Pack do
 
   defp number(value), do: value
 
-  defp maybe_put_location(location, _key, nil), do: location
-  defp maybe_put_location(location, key, value), do: Map.put(location, key, value)
+  defp maybe_put(map, _key, nil), do: map
+  defp maybe_put(map, key, value), do: Map.put(map, key, value)
 
   defp load_npc_dir!(npc_dir) do
     if File.dir?(npc_dir) do
@@ -589,21 +591,8 @@ defmodule TalesForge.World.Pack do
   end
 
   defp merge_npc_json(markdown, json_by_id) do
-    merged =
-      Enum.map(markdown, fn npc ->
-        case Map.get(json_by_id, npc["id"]) do
-          nil -> npc
-          extra -> deep_merge_npc(npc, extra)
-        end
-      end)
-
-    md_ids = MapSet.new(merged, & &1["id"])
-
-    json_only =
-      json_by_id
-      |> Map.values()
-      |> Enum.reject(&MapSet.member?(md_ids, &1["id"]))
-
+    merged = Enum.map(markdown, &deep_merge_npc(&1, Map.get(json_by_id, &1["id"], %{})))
+    json_only = json_by_id |> Map.drop(Enum.map(markdown, & &1["id"])) |> Map.values()
     merged ++ json_only
   end
 
@@ -618,9 +607,6 @@ defmodule TalesForge.World.Pack do
     Map.merge(from_body, normalize_motivations(from_frontmatter))
   end
 
-  defp normalize_motivations(nil), do: %{}
-  defp normalize_motivations(""), do: %{}
-
   defp normalize_motivations(map) when is_map(map) do
     map
     |> stringify_keys()
@@ -631,8 +617,8 @@ defmodule TalesForge.World.Pack do
 
   defp normalize_motivations(text) when is_binary(text) do
     %{}
-    |> maybe_put_motivation("primary_need", capture_need(text))
-    |> maybe_put_motivation("current_concern", normalize_concern(capture_concern(text)))
+    |> maybe_put("primary_need", capture_need(text))
+    |> maybe_put("current_concern", normalize_concern(capture_concern(text)))
   end
 
   defp normalize_motivations(_), do: %{}
@@ -662,9 +648,6 @@ defmodule TalesForge.World.Pack do
       _ -> nil
     end
   end
-
-  defp maybe_put_motivation(map, _key, nil), do: map
-  defp maybe_put_motivation(map, key, value), do: Map.put(map, key, value)
 
   defp stringify_keys(map) when is_map(map) do
     Map.new(map, fn
