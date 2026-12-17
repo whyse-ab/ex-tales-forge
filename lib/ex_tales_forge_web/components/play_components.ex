@@ -92,7 +92,8 @@ defmodule TalesForgeWeb.PlayComponents do
   "Write".
 
   With `slash` set (`TalesForgeWeb.PlayLive.Slash`), input that starts with
-  `/` shows the allowed commands as chips above the input (spike #916).
+  `/` shows the allowed commands as chips above the input (spike #916). The
+  `/` button beside the input fills "/" and shows the chips (#1033).
   """
   @spec narrative_panel(map()) :: Phoenix.LiveView.Rendered.t()
   def narrative_panel(assigns) do
@@ -222,15 +223,28 @@ defmodule TalesForgeWeb.PlayComponents do
         </div>
 
         <%!-- min-w-0 lets the input shrink below its intrinsic width (~255px) and
-             shrink-0 keeps Write whole, so both fit a 320px phone. --%>
+             shrink-0 keeps the / button and Write whole, so all fit a 320px phone.
+             The / button opens the command chips: "/" is hard to find on a phone keyboard. --%>
         <.form
           for={%{}}
           id="action-form"
           phx-submit="send_message"
           phx-change={@slash && "slash_type"}
-          phx-hook={@slash && ".SlashInput"}
+          phx-hook={@slash && "#{inspect(__MODULE__)}.SlashInput"}
           class="flex w-full min-w-0 items-stretch gap-2"
         >
+          <button
+            :if={@slash}
+            id="slash-open"
+            type="button"
+            phx-click="slash_pick"
+            phx-value-fill="/"
+            disabled={@input_disabled}
+            aria-label="Show commands"
+            class="shrink-0 rounded border border-[var(--paper-rule)] bg-[var(--paper-panel)] px-3 py-2 font-mono text-[var(--paper-ink)] hover:bg-[var(--paper-margin)] disabled:opacity-50"
+          >
+            /
+          </button>
           <input
             type="text"
             name="message"
@@ -655,8 +669,8 @@ defmodule TalesForgeWeb.PlayComponents do
       iex> TalesForgeWeb.PlayComponents.last_exchange(%{world | "location_id" => "inn"})
       "Attack"
   """
-  def last_exchange(world_state) when is_map(world_state),
-    do: world_state |> Map.get("combat_last") |> exchange_text(world_state["location_id"])
+  def last_exchange(%{"combat_last" => combat_last} = world_state),
+    do: exchange_text(combat_last, world_state["location_id"])
 
   def last_exchange(_world_state), do: nil
 
@@ -721,8 +735,6 @@ defmodule TalesForgeWeb.PlayComponents do
   defp story_heading(%{role: "player"}), do: "You said"
   defp story_heading(%{role: "thought"}), do: nil
   defp story_heading(entry), do: entry_heading(entry)
-
-  def format_mechanical(_), do: nil
 
   @doc "The skill rows of the Character tab, the same rows as `/skills` (`TalesForge.Game.skill_rows/1`, #1028)."
   defdelegate skill_rows(character), to: Game
