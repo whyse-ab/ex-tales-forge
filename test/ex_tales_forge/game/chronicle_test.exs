@@ -72,7 +72,7 @@ defmodule TalesForge.Game.ChronicleTest do
 
   test "/look is a glance at what Gavin perceives, with no contents of the bar counter", %{id: id} do
     assert {:ok,
-            "You are in inn. People here: Brenna. You see: bar counter. On the ground: axe; small pouch."} =
+            "You are in inn. People here: a stranger. You see: bar counter. On the ground: axe; small pouch."} =
              cmd(id, "/look")
   end
 
@@ -81,7 +81,7 @@ defmodule TalesForge.Game.ChronicleTest do
     assert Chronicle.inventory(rows(id), "gavin") == [stack("axe")]
 
     assert {:ok,
-            "You are in inn. People here: Brenna. You see: bar counter. On the ground: small pouch."} =
+            "You are in inn. People here: a stranger. You see: bar counter. On the ground: small pouch."} =
              cmd(id, "/look")
   end
 

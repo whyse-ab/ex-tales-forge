@@ -25,6 +25,22 @@ defmodule TalesForge.Game.Chronicle.Commands.LookTest do
         do: refute(text =~ shown, shown)
   end
 
+  test "/look names a person that the character knows, and gives an unknown person by appearance (#1023)" do
+    s = new(:tin_valley)
+    brenna = TalesForge.Game.Chronicle.Session.id(s.session, "innkeep")
+
+    text =
+      s
+      |> seed([%{"fact" => "knows", "who" => s.actor, "person" => brenna}])
+      |> play(["/look"])
+      |> reply()
+
+    assert text =~ "Brenna Holt"
+    refute text =~ "Flour on her sleeves"
+    assert text =~ "A grey shawl, ink on her thumb"
+    refute text =~ "Marit Harrow"
+  end
+
   test "/look at the Valley Inn start names neither the chest nor the lockbox (decision 0060)" do
     text = :tin_valley |> new() |> play(["/look"]) |> reply()
 

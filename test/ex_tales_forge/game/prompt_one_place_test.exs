@@ -57,7 +57,7 @@ defmodule TalesForge.Game.PromptOnePlaceTest do
     assert count(prompt, "valley_inn") == 1
     assert count(per_turn, "Valley Inn") == 1
     assert count(prompt, "Present: ") == 1
-    assert count(prompt, "Brenna Holt (innkeep)") == 1
+    assert count(prompt, "Brenna Holt") == 1
     assert count(prompt, @memory) == 1
     assert count(prompt, @gm_memory) == 0
     refute prompt =~ "Elsewhere"

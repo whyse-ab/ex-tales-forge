@@ -3,7 +3,8 @@ defmodule TalesForge.Game.Chronicle.Hooks.View do
   The hooks part of the GM prompt (#899): for each person, by slug, the
   hook texts the NPC can tell the player character now and the NPC's
   allowed moves from the merged layers (`Hooks.Moves`), plus this turn's
-  `/ask` or `/say`.
+  `/ask` or `/say`. In the moves, a person that the player character does
+  not know by name has a handle, not the name (`Names.mask/2`, #1023).
   """
 
   alias TalesForge.Game.Chronicle
@@ -12,6 +13,7 @@ defmodule TalesForge.Game.Chronicle.Hooks.View do
   alias TalesForge.Game.Chronicle.Facts
   alias TalesForge.Game.Chronicle.Hooks
   alias TalesForge.Game.Chronicle.Layers
+  alias TalesForge.Game.Chronicle.Names
   alias TalesForge.Game.Chronicle.Session
   alias TalesForge.Game.Turn.State
 
@@ -41,6 +43,9 @@ defmodule TalesForge.Game.Chronicle.Hooks.View do
     open =
       for id <- Layers.Hooks.offerable(allowed), hook = Hooks.hook(rows, id), do: hook.text
 
-    %{hooks: Enum.uniq(open ++ List.wrap(asked)), moves: Hooks.Moves.lines(rows, npc, allowed)}
+    %{
+      hooks: Enum.uniq(open ++ List.wrap(asked)),
+      moves: Names.mask(Hooks.Moves.lines(rows, npc, allowed), Names.strangers(rows, character))
+    }
   end
 end

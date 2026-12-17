@@ -12,29 +12,37 @@ defmodule TalesForge.Game.PlayPanel do
 
   @doc """
   The people of the Present panel, from the world and the session's cast
-  (`TalesForge.Characters.Cast`). See TalesForgeWeb.PlayComponents.present_npcs/2.
+  (`TalesForge.Characters.Cast`). A person in `strangers` (by slug,
+  `TalesForge.Game.Chronicle.Strangers.of/1`) shows the appearance, not
+  the name (#1023). See TalesForgeWeb.PlayComponents.present_npcs/3.
   """
-  def present_npcs(world_state, cast) when is_map(world_state) and is_map(cast) do
+  @spec present_npcs(map(), map(), map()) :: [map()]
+  def present_npcs(world_state, cast, strangers)
+      when is_map(world_state) and is_map(cast) and is_map(strangers) do
     listed = world_state |> Map.get("present_npcs", []) |> List.wrap()
     living = Enum.reject(listed, &Cast.dead?(cast, &1))
     others = Cast.others_here(cast, world_state["location_id"], listed)
-    Enum.map(living ++ others, &person(&1, cast[&1]))
+    Enum.map(living ++ others, &person(&1, cast[&1], strangers[&1]))
   end
 
-  defp person(npc_id, nil), do: person(npc_id, %TalesForge.Characters.GameCharacter{slug: npc_id})
+  defp person(npc_id, nil, stranger),
+    do: person(npc_id, %TalesForge.Characters.GameCharacter{slug: npc_id}, stranger)
 
-  defp person(npc_id, member) do
+  defp person(npc_id, member, stranger) do
     detail = Cast.details(member)
 
     %{
       id: npc_id,
-      name: detail["name"],
+      name: shown_name(detail, stranger),
       role: detail["role"],
       concern_priority: detail["concern_priority"],
       portrait_url: detail["portrait_url"],
       wounds_label: wounds_label(member)
     }
   end
+
+  defp shown_name(detail, nil), do: detail["name"]
+  defp shown_name(_detail, stranger), do: stranger["appearance"]
 
   defp wounds_label(%{vitality: "dead"}), do: "dead"
 

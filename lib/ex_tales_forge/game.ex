@@ -114,9 +114,13 @@ defmodule TalesForge.Game do
 
   # The play page
 
-  @doc "The people of the Present panel (`TalesForge.Game.PlayPanel.present_npcs/2`)."
-  @spec present_npcs(map(), map()) :: [map()]
-  defdelegate present_npcs(world_state, cast), to: PlayPanel
+  @doc "The people of the Present panel (`TalesForge.Game.PlayPanel.present_npcs/3`)."
+  @spec present_npcs(map(), map(), map()) :: [map()]
+  defdelegate present_npcs(world_state, cast, strangers), to: PlayPanel
+
+  @doc "The people the player character does not know by name, by slug (`TalesForge.Game.Chronicle.Strangers.of/1`)."
+  @spec strangers(Ecto.UUID.t()) :: %{String.t() => map()}
+  defdelegate strangers(session_id), to: Chronicle.Strangers, as: :of
 
   @doc "The wounds, vitality and coins line (`TalesForge.Game.PlayPanel.quick_stats/1`)."
   @spec quick_stats(map()) :: String.t()

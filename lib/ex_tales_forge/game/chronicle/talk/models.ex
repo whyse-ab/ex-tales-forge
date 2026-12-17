@@ -15,6 +15,14 @@ defmodule TalesForge.Game.Chronicle.Talk.Adapter do
   @callback read(text :: String.t(), menu :: Allowed.menu(), opts :: keyword()) ::
               {:ok, map()} | :none
 
+  @doc """
+  The name in `names` that the text tells the player character: a person
+  gives their own name, or someone names a person (#1023). `:none` when
+  the text tells no name of `names`.
+  """
+  @callback introduced(text :: String.t(), names :: [String.t()], opts :: keyword()) ::
+              {:ok, String.t()} | :none
+
   @doc "Writes prose for the `system` and `user` prompts."
   @callback speak(system :: String.t(), user :: String.t(), opts :: keyword()) ::
               {:ok, String.t()} | {:error, term()}
@@ -41,6 +49,11 @@ defmodule TalesForge.Game.Chronicle.Talk.Models do
            ),
          do: {:ok, answers}
   end
+
+  @impl true
+  defdelegate introduced(text, names, opts),
+    to: TalesForge.Game.Chronicle.Talk.Introduced,
+    as: :read
 
   @impl true
   def speak(system, user, opts), do: TalesForge.AI.LLM.Prose.complete(system, user, opts)

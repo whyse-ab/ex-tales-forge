@@ -27,6 +27,11 @@ defmodule TalesForge.Game.Chronicle.Start do
   `"owns"` list books the containers a character owns (`Start.Goods`).
   Since #1022 the `thing` and `place` facts carry the appearance that
   `/look` reads, when the world data has one.
+  Since #1023 a pack declares in `known_at_start` of `adventure.md` the NPCs
+  whose names the player character knows at the start, by slug. The
+  starting facts hold one `knows` fact for each. A pack with no
+  `known_at_start` (as Swords of Tin Valley) starts with no known name
+  (`Start.Known`).
   """
 
   import Ecto.Query
@@ -38,6 +43,7 @@ defmodule TalesForge.Game.Chronicle.Start do
   alias TalesForge.Game.Chronicle.Start.Containers
   alias TalesForge.Game.Chronicle.Start.Goods
   alias TalesForge.Game.Chronicle.Start.Hooks
+  alias TalesForge.Game.Chronicle.Start.Known
   alias TalesForge.Game.Chronicle.Start.Places
   alias TalesForge.Game.Chronicle.Start.Rooms
   alias TalesForge.Game.Chronicle.Traits
@@ -66,7 +72,7 @@ defmodule TalesForge.Game.Chronicle.Start do
 
     cond do
       rows == [] ->
-        scene(Places.facts(session_id), characters(session_id))
+        scene(Places.facts(session_id), characters(session_id)) ++ Known.facts(session_id)
 
       started? ->
         known = Facts.people(rows)

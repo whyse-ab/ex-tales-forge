@@ -79,3 +79,4 @@ Each file has:
 - [0062, A line to the room goes to the most likely responder](0062-a-room-line-goes-to-the-most-likely-responder.md)
 - [0063, A mood tag shows only when the moods differ](0063-a-mood-tag-shows-only-when-moods-differ.md)
 - [0064, Appearance on entities, and /look as a casual glance](0064-appearance-and-look.md)
+- [0065, A name is a fact: the character knows a name only after a knows fact](0065-names-are-facts.md)

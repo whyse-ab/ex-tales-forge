@@ -22,8 +22,6 @@ defmodule TalesForge.Game.Context do
   alias TalesForge.Game.Actions.MechanicalResolution
   alias TalesForge.Game.Checks.Gestures
   alias TalesForge.Game.Chronicle
-  alias TalesForge.Game.NarratedArrival
-  alias TalesForge.Game.Rules.Arrivals
   alias TalesForge.Game.Rules.Mechanics
   alias TalesForge.Game.Schemas.GameSession
   alias TalesForge.Game.Schemas.Turn
@@ -186,7 +184,8 @@ defmodule TalesForge.Game.Context do
       world_state: world,
       cast: cast,
       opening_scene: opening,
-      recent_gestures: recent_gestures(session)
+      recent_gestures: recent_gestures(session),
+      strangers: Chronicle.Strangers.of(session.id)
     }
   end
 
@@ -356,42 +355,9 @@ defmodule TalesForge.Game.Context do
   defp asker(%{"npc" => name}) when is_binary(name), do: name
   defp asker(_clarify), do: "The person the player addressed (or the narrator)"
 
-  @doc """
-  Where the character is and who is with them, plus the move when this
-  turn changed the location (`context[:moved_from]`, set by the turn). The
-  GM narrates from this place
-  and voices only the people present, so it can't answer Osric as Brenna
-  after the character has left the inn.
-  """
+  @doc "The \"Scene now\" section of the GM prompt (`TalesForge.Game.Context.SceneNow.section/1`)."
   @spec scene_now_section(map()) :: String.t() | nil
-  def scene_now_section(context) do
-    world = context.world_state || %{}
-    intent = context.intent_context
-    here = intent["location_name"] || intent["location_id"]
-
-    [
-      "## Scene now",
-      "Where: #{here} (#{intent["location_id"]}).",
-      "Present: #{present_names(intent)}.",
-      NarratedArrival.line(world, Map.get(context, :moved_from), here),
-      Arrivals.line(Map.get(context, :arrived), intent),
-      "Narrate from this place. Only the people present can speak or act here; anyone else is elsewhere."
-    ]
-    |> Enum.reject(&is_nil/1)
-    |> Enum.map_join(&(&1 <> "\n"))
-  end
-
-  defp present_names(intent) do
-    case intent["present_npcs"] do
-      [] ->
-        "nobody you need to voice"
-
-      ids ->
-        Enum.map_join(ids, ", ", fn id ->
-          "#{get_in(intent, ["npc_details", id, "name"]) || id} (#{id})"
-        end)
-    end
-  end
+  defdelegate scene_now_section(context), to: __MODULE__.SceneNow, as: :section
 
   @doc false
   @spec character_sheet(map() | nil) :: String.t() | nil

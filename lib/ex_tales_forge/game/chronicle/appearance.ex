@@ -12,11 +12,13 @@ defmodule TalesForge.Game.Chronicle.Appearance do
   fixtures and containers, and the loose things on the ground here, each by
   appearance. It shows no moods, no counts, no open or closed state and no
   contents of containers. A hidden thing stays out of sight (decision 0060).
-  Pure: nothing here writes.
+  A person shows a name only to a viewer that knows it
+  (`TalesForge.Game.Chronicle.Names`, #1023). Pure: nothing here writes.
   """
 
   alias TalesForge.Game.Chronicle.Containers
   alias TalesForge.Game.Chronicle.Facts
+  alias TalesForge.Game.Chronicle.Names
 
   @typedoc "What a glance sees: the room, and the appearances of the people, the fixtures and containers, and the ground."
   @type glance :: %{
@@ -56,7 +58,7 @@ defmodule TalesForge.Game.Chronicle.Appearance do
     %{
       room:
         Enum.join(["You are in #{place["name"] || here}." | List.wrap(place["appearance"])], " "),
-      people: Enum.map(seen.people, &of(rows, &1)),
+      people: Enum.map(seen.people, &Names.shown(rows, actor, &1)),
       things: things(rows, here, seen.containers),
       ground: Enum.map(Facts.ground(rows, here), &of(rows, &1.id))
     }
@@ -82,10 +84,5 @@ defmodule TalesForge.Game.Chronicle.Appearance do
     |> Enum.map(fn {id, _thing} -> of(rows, id) end)
   end
 
-  defp of(rows, id) do
-    case List.keyfind(Facts.things(rows), id, 0) do
-      {_, %{"appearance" => appearance}} -> appearance
-      _other -> Facts.name(rows, id)
-    end
-  end
+  defp of(rows, id), do: Names.appearance(rows, id) || Facts.name(rows, id)
 end

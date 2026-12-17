@@ -35,6 +35,7 @@ defmodule TalesForge.Game.Chronicle.Talk do
   alias TalesForge.Game.Chronicle.Appearance
   alias TalesForge.Game.Chronicle.Command
   alias TalesForge.Game.Chronicle.Facts
+  alias TalesForge.Game.Chronicle.Names
   alias TalesForge.Game.Chronicle.Talk.Question
   alias TalesForge.Game.Chronicle.Talk.Read
 
@@ -133,9 +134,12 @@ defmodule TalesForge.Game.Chronicle.Talk do
   end
 
   # A `/look` gives the narrator only the glance: appearances, no contents
-  # and no counts (#1022, decision 0064).
+  # and no counts (#1022, decision 0064). A person that the character does
+  # not know by name is given by appearance (#1023).
   defp perceives(%Command{verb: :look}, rows, actor), do: Appearance.perceives(rows, actor)
-  defp perceives(_command, rows, actor), do: Facts.perceives(rows, actor)
+
+  defp perceives(_command, rows, actor),
+    do: Map.put(Facts.perceives(rows, actor), :people, Names.people(rows, actor))
 
   defp narration_text(narration) do
     """

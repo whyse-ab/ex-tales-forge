@@ -653,23 +653,23 @@ defmodule TalesForge.Game.Rules.Arrivals do
   The GM line for the people who walked in on the last tick (the
   `"arrived_npcs"` of the world before this turn) still present, or nil
   (playtest v392: Rusk "strode into" the inn the player went back to).
+  `people` are the present people, each as the GM names them (#1023).
 
-      iex> intent = %{"present_npcs" => ["rusk"], "npc_details" => %{"rusk" => %{"name" => "Rusk"}}}
-      iex> TalesForge.Game.Rules.Arrivals.line(["rusk"], intent)
-      "Just arrived: Rusk walked in here since the last turn. Narrate them as newly here."
-      iex> TalesForge.Game.Rules.Arrivals.line(["rusk"], %{intent | "present_npcs" => ["innkeep"]})
+      iex> TalesForge.Game.Rules.Arrivals.line(["rusk"], %{"rusk" => "Rusk (rusk)"})
+      "Just arrived: Rusk (rusk) walked in here since the last turn. Narrate them as newly here."
+      iex> TalesForge.Game.Rules.Arrivals.line(["rusk"], %{"innkeep" => "Brenna Holt (innkeep)"})
       nil
       iex> TalesForge.Game.Rules.Arrivals.line(nil, %{})
       nil
   """
-  @spec line([String.t()] | nil, map()) :: String.t() | nil
-  def line(ids, intent) do
-    case Enum.filter(ids || [], &(&1 in intent["present_npcs"])) do
+  @spec line([String.t()] | nil, %{String.t() => String.t()}) :: String.t() | nil
+  def line(ids, people) do
+    case Enum.filter(ids || [], &Map.has_key?(people, &1)) do
       [] ->
         nil
 
       here ->
-        "Just arrived: #{Enum.map_join(here, " and ", &get_in(intent, ["npc_details", &1, "name"]))} walked in here since the last turn. Narrate them as newly here."
+        "Just arrived: #{Enum.map_join(here, " and ", &people[&1])} walked in here since the last turn. Narrate them as newly here."
     end
   end
 

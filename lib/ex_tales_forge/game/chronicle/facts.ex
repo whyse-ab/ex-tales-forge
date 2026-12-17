@@ -95,16 +95,13 @@ defmodule TalesForge.Game.Chronicle.Facts do
 
   @doc """
   What `actor` perceives, by name: the visible items and the visible
-  containers (`items`), and the other people at its place (`people`).
+  containers (`items`). The people are by name or by appearance
+  (`TalesForge.Game.Chronicle.Names.people/2`).
   """
-  @spec perceives([row()], String.t()) :: %{items: [String.t()], people: [String.t()]}
+  @spec perceives([row()], String.t()) :: %{items: [String.t()]}
   def perceives(rows, actor) do
     seen = perceived(rows, actor)
-
-    %{
-      items: Enum.map(seen.items ++ seen.containers, &name(rows, &1)),
-      people: Enum.map(seen.people, &name(rows, &1))
-    }
+    %{items: Enum.map(seen.items ++ seen.containers, &name(rows, &1))}
   end
 
   @doc "The name of the thing `id`, or the id when the chronicle has no name for it."

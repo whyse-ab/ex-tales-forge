@@ -80,7 +80,8 @@ defmodule TalesForge.AI.Prompt.Sections.Characters do
         Map.get(ctx.data.intent_context, "present_npcs", []),
         character: get_in(ctx.data, [:world_state, "character", "name"]),
         stock: Map.get(ctx.data.intent_context, "npc_stock", %{}),
-        hooks: Map.get(ctx.data, :npc_hooks)
+        hooks: Map.get(ctx.data, :npc_hooks),
+        strangers: Map.get(ctx.data, :strangers)
       )
 end
 

@@ -11,7 +11,7 @@ defmodule TalesForgeWeb.PlayPeople do
 
   attr :people, :list, required: true
 
-  @doc "The grid of people present (`TalesForge.Game.present_npcs/2`)."
+  @doc "The grid of people present (`TalesForge.Game.present_npcs/3`)."
   def present_people(assigns) do
     ~H"""
     <ul class="grid grid-cols-2 gap-2">

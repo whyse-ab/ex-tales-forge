@@ -79,7 +79,10 @@ defmodule TalesForge.Game.Chronicle.HooksTest do
   defp brenna_section(prompt) do
     [_, npcs] = String.split(prompt, "## Present NPCs (merged definition + runtime)", parts: 2)
     [json | _] = String.split(npcs, "\n## ", parts: 2)
-    json |> Jason.decode!() |> Enum.find(&(&1["id"] == "innkeep"))
+
+    json
+    |> Jason.decode!()
+    |> Enum.find(&String.starts_with?(&1["own_name"] || "", "Brenna Holt"))
   end
 
   describe "hooks as chronicle facts" do

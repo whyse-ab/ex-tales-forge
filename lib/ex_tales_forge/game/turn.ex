@@ -10,8 +10,9 @@ defmodule TalesForge.Game.Gm do
   to a seller (#989), the GM text is held back, and the narration guard checks
   it before the player sees it (`TalesForge.Game.Checks.NarrationGuard.Step`).
 
-  The step after it in the turn: the lead offers of the present NPCs
-  (`TalesForge.Game.Chronicle.NpcLead`). A seller's offer is not a turn
+  The steps after it in the turn: the lead offers of the present NPCs
+  (`TalesForge.Game.Chronicle.NpcLead`), and the names that the player
+  character hears (`TalesForge.Game.Chronicle.Introductions`, #1023). A seller's offer is not a turn
   step: the `/say` of a price question opens it on the chronicle (decision 0053).
   """
 
@@ -69,6 +70,7 @@ defmodule TalesForge.Game.Turn do
 
   alias TalesForge.AI.LLM
   alias TalesForge.Game.Chronicle
+  alias TalesForge.Game.Chronicle.Introductions
   alias TalesForge.Game.Chronicle.NpcLead
   alias TalesForge.Game.Gm
   alias TalesForge.Game.Intention
@@ -96,6 +98,7 @@ defmodule TalesForge.Game.Turn do
     &Prompt.build/1,
     &Gm.narrate/1,
     &NpcLead.follow/1,
+    &Introductions.follow/1,
     &Outcome.persist/1
   ]
 

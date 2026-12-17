@@ -106,7 +106,7 @@ defmodule TalesForge.Game.Chronicle.ObjectTreeTest do
     text = look(s)
 
     assert text =~ "You are in Inn."
-    assert text =~ "People here: Brenna."
+    assert text =~ "People here: a stranger."
     assert text =~ "On the ground: axe."
     assert text =~ "shelf"
     assert text =~ "bar counter"

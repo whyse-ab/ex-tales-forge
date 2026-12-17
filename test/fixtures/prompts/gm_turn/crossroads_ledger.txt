@@ -741,10 +741,10 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
     ],
     "appearance": "Sharp-eyed woman in her forties, sleeves rolled, hands never far from a club or towel.",
     "concern_focus": "missing ledger",
-    "id": "marta_kellen",
+    "id": "person_2",
     "meeting": "first_meeting",
     "mood": "cautious",
-    "name": "Marta Kellen",
+    "own_name": "Marta Kellen. The character does not know this name yet. Say it only when this person gives their own name.",
     "personality": "Practical, protective of her regulars, slow to trust strangers.",
     "personality_traits": {
       "agreeableness": 5,
@@ -779,14 +779,14 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
 ]
 
 ## Meeting the character
-First meeting: Marta Kellen has never met the character. They do not know the character and have never talked with them. No "back again", no "as I said", no "still thinking on" and no earlier offer. They may know the character by rumour or reputation, but they do not speak as if they talked before.
+First meeting: Sharp-eyed woman in her forties, sleeves rolled, hands never far from a club or towel. (person_2) has never met the character. They do not know the character and have never talked with them. No "back again", no "as I said", no "still thinking on" and no earlier offer. They may know the character by rumour or reputation, but they do not speak as if they talked before.
 
 
 ---
 
 ## Scene now
 Where: The Weary Pilgrim (weary_pilgrim).
-Present: Marta Kellen (marta_kellen).
+Present: Sharp-eyed woman in her forties, sleeves rolled, hands never far from a club or towel. (person_2).
 Narrate from this place. Only the people present can speak or act here; anyone else is elsewhere.
 
 

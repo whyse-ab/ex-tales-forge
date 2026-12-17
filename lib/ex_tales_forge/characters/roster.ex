@@ -16,6 +16,7 @@ defmodule TalesForge.Characters.Roster do
   alias TalesForge.Characters.{Memory, People, Person}
   alias TalesForge.Characters.Memory.Relationships
   alias TalesForge.Characters.Roster.Hooks
+  alias TalesForge.Characters.Roster.Strangers
   alias TalesForge.Game.Schemas.GameSession
   alias TalesForge.Repo
 
@@ -157,12 +158,15 @@ defmodule TalesForge.Characters.Roster do
   The GM prompt sections for the present NPCs. Each NPC gets `"meeting"`
   (`TalesForge.Characters.Cast.FirstMeeting`: first meeting or has met) and the GM
   gets the first-meeting rule. `:character` is the character's name. `:stock`
-  is each NPC's stock on the chronicle, by slug (#920).
+  is each NPC's stock on the chronicle, by slug (#920). `:strangers` are the
+  people that the character does not know by name, by slug (#1023): the
+  block of a stranger has its handle as `"id"` and its real name only in
+  `"own_name"`, and the first-meeting rule gives it by appearance.
   """
   @spec format_gm_sections(Ecto.UUID.t(), [String.t()], keyword()) :: String.t()
   def format_gm_sections(session_id, present_npc_ids, opts \\ []) do
     present = present(session_id, present_npc_ids)
-
+    strangers = opts[:strangers] || %{}
     meeting = FirstMeeting.mark(present, opts[:character])
 
     contexts =
@@ -176,19 +180,8 @@ defmodule TalesForge.Characters.Roster do
 
     """
     ## Present NPCs (merged definition + runtime)
-    #{Jason.encode!(contexts, pretty: true)}
-    """ <> meeting_rule(contexts, meeting)
-  end
-
-  # The GM's first-meeting rule, as its own block.
-  defp meeting_rule(contexts, meeting) do
-    contexts
-    |> Enum.map(&{&1["name"], meeting[&1["id"]], Map.has_key?(&1, "hooks")})
-    |> FirstMeeting.rule()
-    |> case do
-      nil -> ""
-      rule -> "\n" <> rule <> "\n"
-    end
+    #{Jason.encode!(Strangers.blocks(contexts, strangers), pretty: true)}
+    """ <> Strangers.meeting_rule(contexts, meeting, strangers)
   end
 
   defp persist_memory(%Person{} = inst, %Note{summary: summary, tick: world_tick, about: about}) do
