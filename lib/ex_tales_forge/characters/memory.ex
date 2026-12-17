@@ -242,42 +242,6 @@ defmodule TalesForge.Characters.Memory.Log do
     |> Repo.all()
   end
 
-  @doc """
-  The recall of the present NPCs about each other and `about` (the place
-  and the acting character): `[{slug, [memory]}]`, NPCs without recall left
-  out.
-  """
-  @spec recall_for_scene(Ecto.UUID.t(), [String.t()], [String.t() | nil]) :: [
-          {String.t(), list()}
-        ]
-  def recall_for_scene(session_id, present, about) do
-    chars = Store.list_for_session(session_id)
-    ids = Enum.reject(about ++ present, &is_nil/1)
-
-    for c <- chars, c.slug in present, (mems = recall(c, ids)) != [], do: {c.slug, mems}
-  end
-
-  @doc """
-  The ids a scene memory is about: the place and the acting character.
-
-      iex> TalesForge.Characters.Memory.Log.scene_about(%{"location_id" => "inn", "character" => %{"id" => "pc"}})
-      ["inn", "pc"]
-  """
-  @spec scene_about(map()) :: [String.t()]
-  def scene_about(world),
-    do: Enum.reject([world["location_id"], get_in(world, ["character", "id"])], &is_nil/1)
-
-  @doc "The prompt section for a scene recall, or nil when it is empty."
-  @spec section([{String.t(), list()}]) :: String.t() | nil
-  def section([]), do: nil
-
-  def section(recall) do
-    lines =
-      for {slug, mems} <- recall, m <- mems, do: "- #{slug} remembers: #{m.text}"
-
-    Enum.join(["## What the NPCs remember (from earlier scenes)" | lines], "\n")
-  end
-
   @doc "Per character: interests and row count per tier, for the playtest view."
   @spec overview(Ecto.UUID.t()) :: [map()]
   def overview(session_id) do

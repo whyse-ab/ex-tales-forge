@@ -146,7 +146,7 @@ defmodule TalesForge.Characters do
   @spec combat_profile(String.t(), String.t()) :: map() | nil
   defdelegate combat_profile(session_id, npc_id), to: Roster
 
-  @doc "The GM prompt sections of the present NPCs."
+  @doc "The GM prompt section of the present people, as the player character sees them."
   @spec gm_sections(Ecto.UUID.t(), [String.t()], keyword()) :: String.t()
   defdelegate gm_sections(session_id, npc_ids, opts), to: Roster, as: :format_gm_sections
 
@@ -216,18 +216,6 @@ defmodule TalesForge.Characters do
   defdelegate broadcast_initiative(session_id, payload), to: Initiative, as: :broadcast
 
   # -- Memory ----------------------------------------------------------------
-
-  @doc """
-  The prompt section of what the `present` NPCs recall about the scene in
-  `world`, or nil when no one is present or no one recalls anything.
-  """
-  @spec recall_for_prompt(Ecto.UUID.t(), map(), [String.t()]) :: String.t() | nil
-  def recall_for_prompt(session_id, world, present), do: recall(session_id, world, present)
-
-  defp recall(_session_id, _world, []), do: nil
-
-  defp recall(session_id, world, present),
-    do: session_id |> Log.recall_for_scene(present, Log.scene_about(world)) |> Log.section()
 
   @doc "Per character: interests and row count per memory tier."
   @spec memory_overview(Ecto.UUID.t()) :: [map()]

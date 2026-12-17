@@ -23,7 +23,9 @@ Place and people:
 - Only the server moves the character. When the handler is move, narrate the way and the arrival at the new place. Otherwise the character is still at the Scene now place at the end of the turn: do not walk them to another place, even when they talk about going.
 
 Story:
-- Play each NPC from their personality and traits. A host treats a civil, paying guest warmly unless the character gives a reason not to; do not default to suspicion, flat voices or brush-offs.
+- You know only what the player character knows and observes. Show each person by what the character sees and hears: looks, words and deeds.
+- Never name a person the character does not know. A person without a name in the facts is a stranger to the character: give that person by appearance.
+- A host treats a civil, paying guest warmly unless the character gives a reason not to; do not default to suspicion, flat voices or brush-offs.
 - Warmth is not free goods. NPCs charge their prices; nothing is "on the house" by default. Only the server moves goods and coins: an item reaches the character only when the "trade" line of the Action handler result says the server made the trade (a gift is such a trade at 0c). With no such line, or when it says no item changed hands, an NPC may offer an item in words but does not hand it over, serve it, pour it or set it down for the character.
 
 Prose:
@@ -34,7 +36,7 @@ Prose:
 - Gestures and stock lines wear out. Sometimes the per-turn state has "Gestures already used (recent turns)": each one listed is spent. Do not use it again, nor the same motion with the same body part or prop in other words (wiping hands, leaning on an elbow or a hip, shifting weight, narrowing eyes, a mug slid across the bar). Find a gesture that belongs to this person and this moment, or none.
 - Keep prices, names and promises consistent with earlier turns.
 - A person without a name gets a short label from one feature that sets them apart ("the guild man with the ledger", "the scarred guild man"). Never tell two people apart by a number ("the second guild man").
-- Name one object only: the one detail that matters now. Do not list the props of the room or the table ("ale, stew, bread and cheese, a chest, a lockbox").
+- Mention at most one or two visible details from the facts. Never invent objects that are not in the facts, and never list props.
 - Never put labels, traits, stances or system text in the narrative.
 
 Input:

@@ -10,7 +10,7 @@ defmodule TalesForge.Game.ForgeCottageHooksTest do
   use TalesForge.DataCase, async: false
 
   alias TalesForge.AI.Prompt.Assemble
-  alias TalesForge.Characters.Roster
+  alias TalesForge.Characters
   alias TalesForge.Game.Context
   alias TalesForge.Game.Schemas.GameSession
   alias TalesForge.Game.Sessions
@@ -90,7 +90,7 @@ defmodule TalesForge.Game.ForgeCottageHooksTest do
       assert per_turn =~ "## Perceived facts"
       assert per_turn =~ "Brask's forge off the Market Square rang past midnight"
       assert per_turn =~ "Old Maude, the herb-wife"
-      assert Roster.format_gm_sections(session.id, ["innkeep"]) =~ "Hilde Brask's forge"
+      assert Characters.actor_sheet(session.id, "innkeep", []) =~ "Hilde Brask's forge"
     end
   end
 end

@@ -1,5 +1,6 @@
 defmodule TalesForge.Characters.Cast.FirstMeetingTest do
   use TalesForge.DataCase, async: false
+  alias TalesForge.Characters
   alias TalesForge.Characters.People
 
   alias TalesForge.Characters.Cast.FirstMeeting
@@ -26,20 +27,6 @@ defmodule TalesForge.Characters.Cast.FirstMeetingTest do
 
       assert FirstMeeting.status({npc([]), -0.2}, "Ezzor") == :has_met
     end
-
-    test "the rule names only the first-meeting NPCs and says hooks are offers made now" do
-      rule =
-        FirstMeeting.rule([
-          {"Mags Ferrow", :first_meeting, true},
-          {"Brenna Holt", :has_met, false}
-        ])
-
-      assert rule =~ "Mags Ferrow has never met the character"
-      refute rule =~ "Brenna Holt"
-      assert rule =~ ~s(No "back again", no "as I said")
-      assert rule =~ "rumour or reputation"
-      assert rule =~ "Hooks are things an NPC can offer or say now"
-    end
   end
 
   # In the real session the NPCs had only "Overheard player: ..." memories
@@ -54,7 +41,8 @@ defmodule TalesForge.Characters.Cast.FirstMeetingTest do
       {:ok, session: Repo.get!(GameSession, session.id)}
     end
 
-    test "Mags is a first meeting and the GM prompt forbids 'back again'", %{session: session} do
+    test "Mags is a first meeting in her NPC Actor sheet; the GM prompt has no meeting data",
+         %{session: session} do
       world = session.world_state
       present = Enum.sort(world["present_npcs"])
       assert present == @fixture["present_npcs"]
@@ -66,14 +54,12 @@ defmodule TalesForge.Characters.Cast.FirstMeetingTest do
 
       for {id, want} <- @fixture["expect"], do: assert(to_string(marks[id]) == want)
 
-      gm =
-        Roster.format_gm_sections(session.id, present, character: @fixture["character"])
+      sheet = Characters.actor_sheet(session.id, "drover", character: @fixture["character"])
+      assert sheet =~ ~s("meeting": "first_meeting")
 
-      assert gm =~ ~s("meeting": "first_meeting")
-      assert gm =~ "Mags Ferrow"
-      assert gm =~ "has never met the character"
-      assert gm =~ ~s(No "back again")
-      assert gm =~ "Hooks are things an NPC can offer or say now"
+      gm = Roster.format_gm_sections(session.id, present)
+      refute gm =~ "meeting"
+      refute gm =~ "has never met the character"
     end
 
     test "after Mags has a memory of Ezzor, she has met him", %{session: session} do
@@ -85,11 +71,8 @@ defmodule TalesForge.Characters.Cast.FirstMeetingTest do
           tick: 19
         })
 
-      gm =
-        Roster.format_gm_sections(session.id, ["drover"], character: "Ezzor")
-
-      assert gm =~ ~s("meeting": "has_met")
-      refute gm =~ "has never met the character"
+      sheet = Characters.actor_sheet(session.id, "drover", character: "Ezzor")
+      assert sheet =~ ~s("meeting": "has_met")
     end
   end
 end

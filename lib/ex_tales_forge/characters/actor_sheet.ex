@@ -32,7 +32,7 @@ defmodule TalesForge.Characters.ActorSheet do
 
     inst
     |> NpcBlock.of(score, opts)
-    |> Map.drop(["personality_traits", "allowed_moves", "heard", "asked"])
+    |> Map.drop(["personality_traits", "allowed_moves"])
     |> Map.merge(psyche(inst.personality))
     |> Map.merge(%{
       "inventory" => Enum.map(List.wrap(opts[:inventory]), &Map.take(&1, [:name, :quantity])),

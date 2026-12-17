@@ -155,13 +155,12 @@ defmodule TalesForge.Game.PeopleAgencyTest do
     assert scene =~ @blades
   end
 
-  test "Crossroads GM prompt still Marta/ledger/ale with no blades" do
+  # #1029: the GM gets Marta by appearance only.
+  test "Crossroads GM prompt has Marta by appearance and no blades" do
     {:ok, session} = Sessions.create_session(%{name: "Crossroads"})
     prompt = Assemble.format_gm_prompt(Context.build_gm_context(session))
 
-    assert prompt =~ "Marta"
-    assert prompt =~ "missing ledger"
-    assert prompt =~ "ale" or prompt =~ "Mug of Ale"
+    assert prompt =~ "Sharp-eyed woman in her forties"
     refute prompt =~ @blades
   end
 

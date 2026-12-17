@@ -43,12 +43,14 @@ defmodule TalesForge.Game.GmProseRulesTest do
   end
 
   # #1016: a person without a name gets a label from one feature, never a
-  # number, and the prose names one object, not a list of props.
-  test "the GM and scene prompts ask for feature labels and one object" do
+  # number. #1029: the prose mentions one or two visible details from the
+  # facts, and invents no object.
+  test "the GM and scene prompts ask for feature labels and grounded details" do
     for prompt <- [Files.gm_system(), Files.scene_system()] do
       assert prompt =~ "A person without a name gets a short label from one feature"
       assert prompt =~ ~s|Never tell two people apart by a number ("the second guild man")|
-      assert prompt =~ "Name one object only: the one detail that matters"
+      assert prompt =~ "Mention at most one or two visible details from the facts."
+      refute prompt =~ "the one detail that matters"
     end
   end
 end

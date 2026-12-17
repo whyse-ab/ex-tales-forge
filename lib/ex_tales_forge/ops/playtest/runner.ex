@@ -829,9 +829,12 @@ defmodule TalesForge.Ops.Playtest.PlayerView do
            Game.strangers(session_id)
          ) do
       [] -> "nobody"
-      npcs -> Enum.map_join(npcs, ", ", &"#{&1.name} (#{&1.role})")
+      npcs -> Enum.map_join(npcs, ", ", &seen_npc/1)
     end
   end
+
+  defp seen_npc(%{role: nil, name: name}), do: name
+  defp seen_npc(npc), do: "#{npc.name} (#{npc.role})"
 
   defp transcript(session, opening) do
     opening_id = opening && Game.scene_entry(opening).id

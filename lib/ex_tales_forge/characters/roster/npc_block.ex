@@ -1,10 +1,9 @@
 defmodule TalesForge.Characters.Roster.NpcBlock do
   @moduledoc """
   The prompt block of one NPC: its definition and its runtime state, merged.
-  The GM prompt has one block for each present NPC
-  (`TalesForge.Characters.Roster.format_gm_sections/3`). The NPC Actor
-  prompt has the block of its one NPC (`TalesForge.Characters.ActorSheet`,
-  decision 0068).
+  Only the NPC Actor prompt has it, for its one NPC
+  (`TalesForge.Characters.ActorSheet`, decision 0068). The GM prompt has the
+  people as the character sees them (`TalesForge.Characters.Roster.Seen`).
   """
 
   alias TalesForge.Characters.Person

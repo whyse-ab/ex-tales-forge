@@ -78,9 +78,7 @@ defmodule TalesForge.AI.Prompt.Sections.Characters do
       TalesForge.Characters.gm_sections(
         ctx.data.session_id,
         Map.get(ctx.data.intent_context, "present_npcs", []),
-        character: get_in(ctx.data, [:world_state, "character", "name"]),
-        stock: Map.get(ctx.data.intent_context, "npc_stock", %{}),
-        hooks: Map.get(ctx.data, :npc_hooks),
+        ask: get_in(ctx.data, [:npc_hooks, :ask]),
         strangers: Map.get(ctx.data, :strangers)
       )
 end
@@ -276,24 +274,6 @@ defmodule TalesForge.AI.Prompt.Sections.GmTurnAction do
         "narrate no payment and no handover."
 
   defp trade_line(_trade), do: nil
-end
-
-defmodule TalesForge.AI.Prompt.Sections.CharacterMemory do
-  @moduledoc """
-  What the present NPCs recall from earlier scenes, by association
-  (`TalesForge.Characters.recall_for_prompt/3`, board card fc3c9371). Renders
-  nothing when no one present recalls anything.
-  """
-  use TalesForge.AI.Prompt.Section, id: :character_memory, slot: :turn
-
-  @impl true
-  def render(ctx) do
-    TalesForge.Characters.recall_for_prompt(
-      ctx.data.session_id,
-      Map.get(ctx.data, :world_state) || %{},
-      Map.get(ctx.data.intent_context, "present_npcs", [])
-    )
-  end
 end
 
 defmodule TalesForge.AI.Prompt.Sections.StateFacts do

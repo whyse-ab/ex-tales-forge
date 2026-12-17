@@ -1,8 +1,9 @@
 defmodule TalesForge.Game.PromptOnePlaceTest do
   @moduledoc """
   Decision 0009: one place per fact in a prompt. On turn 3 the GM prompt has
-  the current line, the opening text, the place, who is present and each NPC
-  memory one time, and no list of the people elsewhere. A memory that the GM
+  the current line, the opening text, the place and who is present one time,
+  and no list of the people elsewhere. The GM prompt has no NPC memory: it
+  gets only what the player character knows (#1029). A memory that the GM
   reply offers is not in the prompt: the GM writes no state. An earlier turn with
   the same words as the current line keeps its outcome.
   """
@@ -57,9 +58,11 @@ defmodule TalesForge.Game.PromptOnePlaceTest do
     assert count(prompt, "valley_inn") == 1
     assert count(per_turn, "Valley Inn") == 1
     assert count(prompt, "Present: ") == 1
-    assert count(prompt, "Brenna Holt") == 1
-    assert count(prompt, @memory) == 1
+    assert count(prompt, "rolled sleeves dusted with flour") == 2
+    assert count(prompt, "Brenna Holt") == 0
+    assert count(prompt, @memory) == 0
     assert count(prompt, @gm_memory) == 0
+    refute prompt =~ "## What the NPCs remember"
     refute prompt =~ "Elsewhere"
     refute prompt =~ "Present NPCs:"
     refute prompt =~ "Current location:"

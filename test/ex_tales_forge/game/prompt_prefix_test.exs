@@ -28,7 +28,7 @@ defmodule TalesForge.Game.PromptPrefixTest do
     "## Your character now",
     "Situation:",
     "Earlier turns (already resolved):",
-    "## Present NPCs"
+    "## Present people"
   ]
 
   setup do

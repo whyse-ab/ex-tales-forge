@@ -83,3 +83,4 @@ Each file has:
 - [0066, /skills shows the Character tab rows, and the narrator gets each NPC role](0066-skills-and-roles-have-one-view.md)
 - [0067, A / button opens the command chips, and a chip tap fills the input](0067-a-slash-button-opens-the-command-chips.md)
 - [0068, The GM narrates the world, and the NPC Actor answers addressed talk](0068-gm-and-npc-actor-split.md)
+- [0069, The GM narrator gets only what the player character knows and observes](0069-gm-gets-only-what-the-character-knows.md)

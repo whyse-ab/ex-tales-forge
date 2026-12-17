@@ -16,7 +16,8 @@ defmodule TalesForgeWeb.PlayPeopleTest do
       role: "innkeep",
       concern_priority: 2,
       portrait_url: url,
-      wounds_label: nil
+      wounds_label: nil,
+      known?: true
     }
   end
 
@@ -75,6 +76,31 @@ defmodule TalesForgeWeb.PlayPeopleTest do
     assert PlayPeople.npc_initials("Aurelia Marguerite Cruz") == "AM"
     assert PlayPeople.npc_initials("rusk") == "R"
     assert PlayPeople.npc_initials(nil) == "?"
+  end
+
+  # #1029: a stranger shows the appearance, a "?" seal and no occupation.
+  describe "a stranger" do
+    @looks "A stout woman in her forties behind the bar, rolled sleeves dusted with flour."
+
+    defp stranger,
+      do: %{person(nil, @looks) | id: "person_8", role: nil, known?: false}
+
+    test "shows a ? seal, the appearance and no role line" do
+      html = render_component(&PlayPeople.present_people/1, people: [stranger()])
+
+      assert html =~ ~r/<span[^>]*aria-hidden="true"[^>]*>\s*\?\s*<\/span>/
+      refute html =~ ~r/>\s*AS\s*</
+      assert html =~ "rolled sleeves dusted with flour"
+      refute html =~ "innkeep"
+    end
+
+    test "a known person next to a stranger keeps the name, the role and the initials" do
+      html = render_component(&PlayPeople.present_people/1, people: [stranger(), person(nil)])
+
+      assert html =~ "Brenna Holt"
+      assert html =~ ~r/<span[^>]*aria-hidden="true"[^>]*>\s*BH\s*<\/span>/
+      assert length(Regex.scan(~r/>\s*innkeep\s*</, html)) == 1
+    end
   end
 
   # #1016: a mood tag shows only when the people present differ in it.

@@ -9,8 +9,6 @@ defmodule TalesForge.Game.Chronicle.HooksTest do
 
   alias TalesForge.AI.Prompt.Files
   alias TalesForge.Game
-  alias TalesForge.Game.Actions.PlayerAction
-  alias TalesForge.Game.Actions.SingleAction
   alias TalesForge.Game.Chronicle
   alias TalesForge.Game.Chronicle.Allowed
   alias TalesForge.Game.Chronicle.Cast
@@ -20,7 +18,6 @@ defmodule TalesForge.Game.Chronicle.HooksTest do
   alias TalesForge.Game.Chronicle.Layers
   alias TalesForge.Game.Chronicle.Start
   alias TalesForge.Game.Sessions
-  alias TalesForge.Game.Turn
   alias TalesForge.Game.Turn.State
 
   @osric "Osric Vane, the Guild steward in the Market Square"
@@ -48,15 +45,6 @@ defmodule TalesForge.Game.Chronicle.HooksTest do
 
   defp rows(id), do: Chronicle.load(id)
 
-  defp speak(id, text, target) do
-    action = %PlayerAction{
-      overall_intent: text,
-      action: %SingleAction{action_type: :speak, target: target}
-    }
-
-    Turn.run(id, {text, PlayerAction.encode(action)})
-  end
-
   defp offered(id), do: Hooks.offered(rows(id))
 
   defp refusals(id), do: for(%{kind: "chronicle.refusal"} = r <- rows(id), do: r.payload)
@@ -80,14 +68,18 @@ defmodule TalesForge.Game.Chronicle.HooksTest do
     end)
   end
 
-  defp brenna_section(prompt) do
-    [_, npcs] = String.split(prompt, "## Present NPCs (merged definition + runtime)", parts: 2)
-    [json | _] = String.split(npcs, "\n## ", parts: 2)
+  # The GM prompt block of the person that the character asked (#1029).
+  defp asked_block(prompt) do
+    [_, people] = String.split(prompt, "## Present people (as the character sees them)", parts: 2)
+    [json | _] = String.split(people, "\n\n", parts: 2)
 
     json
     |> Jason.decode!()
-    |> Enum.find(&String.starts_with?(&1["own_name"] || "", "Brenna Holt"))
+    |> Enum.find(&Map.has_key?(&1, "asked"))
   end
+
+  # Words to Brenna: she answers through the NPC Actor call (decision 0068).
+  defp say(id, words), do: Sessions.submit_message(id, "/say #{words} to brenna")
 
   describe "hooks as chronicle facts" do
     test "the tin_valley start books a hook fact for osric_nest and a knows_hook fact for Brenna",
@@ -193,7 +185,7 @@ defmodule TalesForge.Game.Chronicle.HooksTest do
   end
 
   describe "turns" do
-    test "Jev reads a Brenna line that offers the Osric lead, the turn books hook.offered, and the next prompt has neither the move nor the hook text",
+    test "Jev reads a Brenna line that offers the Osric lead, the turn books hook.offered, and her next prompt has no Osric hook text",
          %{id: id, me: me, brenna: brenna} do
       gm_prompt(self(), @pitch)
 
@@ -201,22 +193,19 @@ defmodule TalesForge.Game.Chronicle.HooksTest do
         @pitch => "offer_lead osric_nest"
       })
 
-      assert {:ok, _} = speak(id, "Any work around here?", "innkeep")
-      assert_received {:gm_prompt, first}
-      first = brenna_section(first)
-      assert Enum.any?(first["hooks"], &(&1 =~ @osric))
-      assert "offer_lead osric_nest" in first["allowed_moves"]
+      assert {:ok, _} = say(id, "Any work around here?")
+      assert_received {:npc_actor_prompt, first}
+      assert first =~ @osric
       assert_received {:jev_read, @pitch, commands}
       assert TalesForge.ChronicleMenu.line?(rows(id), brenna, commands, "offer_lead osric_nest")
 
       assert [%{"character" => ^me, "hook" => "osric_nest", "npc" => ^brenna}] = offered(id)
+      refute "osric_nest" in offer_moves(id, brenna, me)
 
-      assert {:ok, _} = speak(id, "Tell me more.", "innkeep")
-      assert_received {:gm_prompt, second}
-      second = brenna_section(second)
-      refute Enum.any?(second["hooks"] || [], &(&1 =~ @osric))
-      refute "offer_lead osric_nest" in (second["allowed_moves"] || [])
-      assert Enum.any?(second["hooks"], &(&1 =~ "Caldern Voss"))
+      assert {:ok, _} = say(id, "Tell me more.")
+      assert_received {:npc_actor_prompt, second}
+      refute second =~ @osric
+      assert second =~ "Caldern Voss"
     end
 
     test "/ask brenna about osric after it was offered puts the hook text in that turn's context and books no new fact",
@@ -236,9 +225,9 @@ defmodule TalesForge.Game.Chronicle.HooksTest do
       assert length(rows(id)) == facts_before
 
       # The hook text is there for that one turn only.
-      assert {:ok, _} = speak(id, "Thanks.", "innkeep")
-      assert_received {:gm_prompt, next}
-      refute Enum.any?(brenna_section(next)["hooks"] || [], &(&1 =~ @osric))
+      assert {:ok, _} = say(id, "Thanks.")
+      assert_received {:npc_actor_prompt, next}
+      refute next =~ @osric
     end
 
     test "free text that Jev reads as /ask plays the ask turn", %{id: id, me: me, brenna: brenna} do
@@ -271,15 +260,10 @@ defmodule TalesForge.Game.Chronicle.HooksTest do
       for hook <- Hooks.known(rows(id), brenna),
           do: assert({:ok, _} = Chronicle.run(id, {:offer_lead, brenna, me, hook}))
 
-      assert {:ok, _} = speak(id, "Anything else?", "innkeep")
-      assert_received {:gm_prompt, prompt}
-      brenna = brenna_section(prompt)
+      assert {:ok, _} = say(id, "Anything else?")
+      assert_received {:npc_actor_prompt, prompt}
 
-      refute Map.has_key?(brenna, "hooks")
-
-      refute Map.has_key?(brenna, "allowed_moves") and
-               Enum.any?(brenna["allowed_moves"], &(&1 =~ "offer_lead"))
-
+      refute prompt =~ ~s("hooks")
       for text <- texts, do: refute(prompt =~ text)
       refute prompt =~ "Osric Vane"
     end
@@ -298,7 +282,7 @@ defmodule TalesForge.Game.Chronicle.HooksTest do
 
       assert_received {:gm_prompt, prompt}
       assert [%{"input" => "/ask brenna about " <> ^other}] = refusals(id)
-      assert brenna_section(prompt)["asked"] =~ "in character"
+      assert asked_block(prompt)["asked"] =~ "This person says so, briefly."
       assert offered(id) == []
     end
   end

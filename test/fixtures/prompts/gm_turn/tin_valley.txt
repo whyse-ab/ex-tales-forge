@@ -670,7 +670,9 @@ Place and people:
 - Only the server moves the character. When the handler is move, narrate the way and the arrival at the new place. Otherwise the character is still at the Scene now place at the end of the turn: do not walk them to another place, even when they talk about going.
 
 Story:
-- Play each NPC from their personality and traits. A host treats a civil, paying guest warmly unless the character gives a reason not to; do not default to suspicion, flat voices or brush-offs.
+- You know only what the player character knows and observes. Show each person by what the character sees and hears: looks, words and deeds.
+- Never name a person the character does not know. A person without a name in the facts is a stranger to the character: give that person by appearance.
+- A host treats a civil, paying guest warmly unless the character gives a reason not to; do not default to suspicion, flat voices or brush-offs.
 - Warmth is not free goods. NPCs charge their prices; nothing is "on the house" by default. Only the server moves goods and coins: an item reaches the character only when the "trade" line of the Action handler result says the server made the trade (a gift is such a trade at 0c). With no such line, or when it says no item changed hands, an NPC may offer an item in words but does not hand it over, serve it, pour it or set it down for the character.
 
 Prose:
@@ -681,7 +683,7 @@ Prose:
 - Gestures and stock lines wear out. Sometimes the per-turn state has "Gestures already used (recent turns)": each one listed is spent. Do not use it again, nor the same motion with the same body part or prop in other words (wiping hands, leaning on an elbow or a hip, shifting weight, narrowing eyes, a mug slid across the bar). Find a gesture that belongs to this person and this moment, or none.
 - Keep prices, names and promises consistent with earlier turns.
 - A person without a name gets a short label from one feature that sets them apart ("the guild man with the ledger", "the scarred guild man"). Never tell two people apart by a number ("the second guild man").
-- Name one object only: the one detail that matters now. Do not list the props of the room or the table ("ale, stew, bread and cheese, a chest, a lockbox").
+- Mention at most one or two visible details from the facts. Never invent objects that are not in the facts, and never list props.
 - Never put labels, traits, stances or system text in the narrative.
 
 Input:
@@ -745,325 +747,33 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
 
 ---
 
-## Present NPCs (merged definition + runtime)
+## Present people (as the character sees them)
 [
   {
-    "allowed_moves": [
-      "/look",
-      "/leads",
-      "/skills",
-      "/go market square",
-      "/go inn yard",
-      "/go tin valley village",
-      "/buy Ale from person_8",
-      "/buy Bowl of Stew from person_8",
-      "/buy Bread and Cheese from person_8",
-      "/give 1 copper to Elara Voss",
-      "/give 1 copper to person_5",
-      "/give 1 copper to person_8",
-      "/give 1 copper to person_9",
-      "/give 1 copper to person_10",
-      "/give 1 copper to person_16",
-      "/ask person_8 about osric_nest",
-      "/ask person_8 about caldern_shaft",
-      "/ask person_8 about orc_loot",
-      "/ask person_8 about marit_work",
-      "/ask person_8 about busy_nights",
-      "/ask person_8 about hilde_forge",
-      "/ask person_8 about maude_cottage",
-      "/ask person_8 about pip_with_rusk",
-      "/say"
-    ],
     "appearance": "A man in his thirties in a dark coat with a tin badge, a worn ledger under his arm.",
-    "concern_focus": "an evening of drink after work",
-    "id": "person_4",
-    "meeting": "first_meeting",
-    "mood": "neutral",
-    "own_name": "Guild man with the ledger. The character does not know this name yet. Say it only when this person gives their own name.",
-    "personality": "Plain and sociable. He drinks with whoever buys and talks about guild business.",
-    "personality_traits": {
-      "agreeableness": 5,
-      "conscientiousness": 5,
-      "extraversion": 6,
-      "neuroticism": 5,
-      "openness": 5
-    },
-    "relationship": 0.0,
-    "role": "guild man",
-    "stock": []
+    "id": "person_4"
   },
   {
-    "allowed_moves": [
-      "/look",
-      "/leads",
-      "/skills",
-      "/go market square",
-      "/go inn yard",
-      "/go tin valley village",
-      "/buy Ale from person_8",
-      "/buy Bowl of Stew from person_8",
-      "/buy Bread and Cheese from person_8",
-      "/give 1 copper to Elara Voss",
-      "/give 1 copper to person_4",
-      "/give 1 copper to person_8",
-      "/give 1 copper to person_9",
-      "/give 1 copper to person_10",
-      "/give 1 copper to person_16",
-      "/ask person_8 about osric_nest",
-      "/ask person_8 about caldern_shaft",
-      "/ask person_8 about orc_loot",
-      "/ask person_8 about marit_work",
-      "/ask person_8 about busy_nights",
-      "/ask person_8 about hilde_forge",
-      "/ask person_8 about maude_cottage",
-      "/ask person_8 about pip_with_rusk",
-      "/say"
-    ],
     "appearance": "A man in his thirties in a dark coat with a tin badge and an old scar across his cheek.",
-    "concern_focus": "an evening of drink after work",
-    "id": "person_5",
-    "meeting": "first_meeting",
-    "mood": "neutral",
-    "own_name": "Scarred guild man. The character does not know this name yet. Say it only when this person gives their own name.",
-    "personality": "Plain and sociable. He drinks with whoever buys and talks about guild business.",
-    "personality_traits": {
-      "agreeableness": 5,
-      "conscientiousness": 5,
-      "extraversion": 6,
-      "neuroticism": 5,
-      "openness": 5
-    },
-    "relationship": 0.0,
-    "role": "guild man",
-    "stock": []
+    "id": "person_5"
   },
   {
-    "allowed_moves": [
-      "/look",
-      "/leads",
-      "/skills",
-      "/go market square",
-      "/go inn yard",
-      "/go tin valley village",
-      "/sell lockbox key to elara voss",
-      "/sell lockbox key to person_4",
-      "/sell lockbox key to person_5",
-      "/sell lockbox key to person_9",
-      "/sell lockbox key to person_10",
-      "/sell lockbox key to person_16",
-      "/drop lockbox key",
-      "/give lockbox key to Elara Voss",
-      "/give lockbox key to person_4",
-      "/give lockbox key to person_5",
-      "/give lockbox key to person_9",
-      "/give lockbox key to person_10",
-      "/give lockbox key to person_16",
-      "/give 1 copper to Elara Voss",
-      "/give 1 copper to person_4",
-      "/give 1 copper to person_5",
-      "/give 1 copper to person_9",
-      "/give 1 copper to person_10",
-      "/give 1 copper to person_16",
-      "/offer Ale",
-      "/offer Bowl of Stew",
-      "/offer Bread and Cheese",
-      "offer_lead osric_nest",
-      "offer_lead caldern_shaft",
-      "offer_lead orc_loot",
-      "offer_lead marit_work",
-      "offer_lead busy_nights",
-      "offer_lead hilde_forge",
-      "offer_lead maude_cottage",
-      "offer_lead pip_with_rusk",
-      "/say"
-    ],
     "appearance": "A stout woman in her forties behind the bar, rolled sleeves dusted with flour and a heavy apron.",
-    "concern_focus": "keeping her guests fed, talking and safe while the hills are restless",
-    "hooks": [
-      "Osric Vane, the Guild steward in the Market Square, pays good coin for steel to clear the orc nest off the cut.",
-      "Caldern Voss, a Guild pick at the tin shaft, drinks here when he has copper; he knows the hill and is frightened of what lies under it.",
-      "The orcs on the cut sit on goods taken off the valley road; drovers at her tables have lost loads to them.",
-      "Anyone asking for work with a sword, Brenna sends to Marit Harrow, the headwoman, at the hearth table: Marit leads the widows since Tomas died in the cave-in, and she hires fighters for the village.",
-      "She is short-handed on busy nights: a guest who lends a hand eats free and hears all the miners' gossip.",
-      "Anyone carrying steel or asking for work, Brenna sends to Hilde Brask's forge off the Market Square: Hilde puts an honest edge on a blade for 2 copper, pays a strong arm at the bellows, and reads the stamps on any tin or tool.",
-      "The hurt and the curious, Brenna sends to Old Maude's cottage off the Market Square, often with a loaf for Maude: Maude stitches cuts for a few coppers and remembers what the first miners found under the hill.",
-      "Tam has seen Maude's grandson Pip riding with Rusk's crew on the west road. Brenna thinks someone should tell Maude at her cottage, or ask her what the boy has said."
-    ],
-    "id": "person_8",
-    "meeting": "first_meeting",
-    "mood": "cheerful",
-    "own_name": "Brenna Holt. The character does not know this name yet. Say it only when this person gives their own name.",
-    "personality": "Warm, chatty and a born host who genuinely enjoys running the tavern. She greets newcomers like regulars, remembers names and orders, and fills a quiet moment with gossip and news. Kind to civil guests, but she runs a business on thin margins: ale and stew are paid for, and a free plate is earned (a hand on a busy night, a favour, a regular's tab), never a reflex. Her gossip is free; her goods are not. Tired of Guild politics but happy to talk about them. Only a threat to her guests or her inn brings out her steel.",
-    "personality_traits": {
-      "agreeableness": 8,
-      "conscientiousness": 7,
-      "extraversion": 8,
-      "neuroticism": 3,
-      "openness": 6
-    },
-    "relationship": 0.0,
-    "role": "innkeep",
-    "stock": [
-      {
-        "id": "ale_mug",
-        "name": "Ale",
-        "price_copper": 2,
-        "quantity": 72
-      },
-      {
-        "id": "stew_bowl",
-        "name": "Bowl of Stew",
-        "price_copper": 5,
-        "quantity": 20
-      },
-      {
-        "id": "bread_cheese",
-        "name": "Bread and Cheese",
-        "price_copper": 2,
-        "quantity": 12
-      }
-    ]
+    "id": "person_8"
   },
   {
-    "allowed_moves": [
-      "/look",
-      "/leads",
-      "/skills",
-      "/go market square",
-      "/go inn yard",
-      "/go tin valley village",
-      "/buy Ale from person_8",
-      "/buy Bowl of Stew from person_8",
-      "/buy Bread and Cheese from person_8",
-      "/give 1 copper to Elara Voss",
-      "/give 1 copper to person_4",
-      "/give 1 copper to person_5",
-      "/give 1 copper to person_8",
-      "/give 1 copper to person_10",
-      "/give 1 copper to person_16",
-      "/ask person_8 about osric_nest",
-      "/ask person_8 about caldern_shaft",
-      "/ask person_8 about orc_loot",
-      "/ask person_8 about marit_work",
-      "/ask person_8 about busy_nights",
-      "/ask person_8 about hilde_forge",
-      "/ask person_8 about maude_cottage",
-      "/ask person_8 about pip_with_rusk",
-      "/say"
-    ],
     "appearance": "A stocky middle-aged man in a grit-dusted wool coat, ore dust in the creases of his hands.",
-    "concern_focus": "a full wage, and a drink paid by someone else",
-    "id": "person_9",
-    "meeting": "first_meeting",
-    "mood": "easy",
-    "own_name": "Lem Drury. The character does not know this name yet. Say it only when this person gives their own name.",
-    "personality": "Talkative and easy. He gossips with the guild men for drink.",
-    "personality_traits": {
-      "agreeableness": 6,
-      "conscientiousness": 3,
-      "extraversion": 7,
-      "neuroticism": 4,
-      "openness": 5
-    },
-    "relationship": 0.0,
-    "role": "day-man",
-    "stock": []
+    "id": "person_9"
   },
   {
-    "allowed_moves": [
-      "/look",
-      "/leads",
-      "/skills",
-      "/go market square",
-      "/go inn yard",
-      "/go tin valley village",
-      "/buy Ale from person_8",
-      "/buy Bowl of Stew from person_8",
-      "/buy Bread and Cheese from person_8",
-      "/give 1 copper to Elara Voss",
-      "/give 1 copper to person_4",
-      "/give 1 copper to person_5",
-      "/give 1 copper to person_8",
-      "/give 1 copper to person_9",
-      "/give 1 copper to person_16",
-      "/ask person_8 about osric_nest",
-      "/ask person_8 about caldern_shaft",
-      "/ask person_8 about orc_loot",
-      "/ask person_8 about marit_work",
-      "/ask person_8 about busy_nights",
-      "/ask person_8 about hilde_forge",
-      "/ask person_8 about maude_cottage",
-      "/ask person_8 about pip_with_rusk",
-      "/say"
-    ],
     "appearance": "A straight-backed woman in her fifties in a grey shawl, ink on her thumb.",
-    "concern_focus": "the loan, and the widows who doubt her",
-    "id": "person_10",
-    "meeting": "first_meeting",
-    "mood": "guarded",
-    "own_name": "Marit Harrow. The character does not know this name yet. Say it only when this person gives their own name.",
-    "personality": "Hard, careful and proud. She sets her terms and holds to them: no drinking with guild men, no promises to the widows behind her back, and pay only after the tin is sold. She changes her terms only for a real offer. She does not trust outsiders with swords, and she remembers kept and broken terms.",
-    "personality_traits": {
-      "agreeableness": 3,
-      "conscientiousness": 8,
-      "extraversion": 5,
-      "neuroticism": 8,
-      "openness": 3
-    },
-    "relationship": 0.0,
-    "role": "headwoman",
-    "stock": []
+    "id": "person_10"
   },
   {
-    "allowed_moves": [
-      "/look",
-      "/leads",
-      "/skills",
-      "/go market square",
-      "/go inn yard",
-      "/go tin valley village",
-      "/buy Ale from person_8",
-      "/buy Bowl of Stew from person_8",
-      "/buy Bread and Cheese from person_8",
-      "/give 1 copper to Elara Voss",
-      "/give 1 copper to person_4",
-      "/give 1 copper to person_5",
-      "/give 1 copper to person_8",
-      "/give 1 copper to person_9",
-      "/give 1 copper to person_10",
-      "/ask person_8 about osric_nest",
-      "/ask person_8 about caldern_shaft",
-      "/ask person_8 about orc_loot",
-      "/ask person_8 about marit_work",
-      "/ask person_8 about busy_nights",
-      "/ask person_8 about hilde_forge",
-      "/ask person_8 about maude_cottage",
-      "/ask person_8 about pip_with_rusk",
-      "/say"
-    ],
     "appearance": "A thin teenage boy in too-short sleeves, a silver coin on a string around his neck.",
-    "concern_focus": "to be taught to fight and to be taken along",
-    "id": "person_16",
-    "meeting": "first_meeting",
-    "mood": "eager",
-    "own_name": "Wil Carrow. The character does not know this name yet. Say it only when this person gives their own name.",
-    "personality": "Eager, open and loud. He likes everyone at once and wants to be in the middle of things. He asks to be taught to fight and to be taken along.",
-    "personality_traits": {
-      "agreeableness": 8,
-      "conscientiousness": 3,
-      "extraversion": 8,
-      "neuroticism": 5,
-      "openness": 8
-    },
-    "relationship": 0.0,
-    "role": "village boy",
-    "stock": []
+    "id": "person_16"
   }
 ]
-
-## Meeting the character
-First meeting: A man in his thirties in a dark coat with a tin badge, a worn ledger under his arm. (person_4), A man in his thirties in a dark coat with a tin badge and an old scar across his cheek. (person_5), A stout woman in her forties behind the bar, rolled sleeves dusted with flour and a heavy apron. (person_8), A stocky middle-aged man in a grit-dusted wool coat, ore dust in the creases of his hands. (person_9), A straight-backed woman in her fifties in a grey shawl, ink on her thumb. (person_10), A thin teenage boy in too-short sleeves, a silver coin on a string around his neck. (person_16) has never met the character. They do not know the character and have never talked with them. No "back again", no "as I said", no "still thinking on" and no earlier offer. They may know the character by rumour or reputation, but they do not speak as if they talked before.
-Hooks are things an NPC can offer or say now. They are not things the NPC said to the character before.
 
 
 ---

@@ -131,8 +131,8 @@ defmodule TalesForge.CharactersTest do
     end
   end
 
-  describe "after_turn/1 and recall_for_prompt/3" do
-    test "write the same memories and read the same prompt section as the old calls" do
+  describe "after_turn/1" do
+    test "writes the same memories as the old calls" do
       old = session("Memory old")
       new = session("Memory new")
 
@@ -149,18 +149,6 @@ defmodule TalesForge.CharactersTest do
 
       assert overview.(new.id) == overview.(old.id)
       assert Enum.any?(overview.(new.id), &(&1.short > 0))
-
-      world = %{"location_id" => "inn"}
-      present = old.id |> Characters.list() |> Enum.map(& &1.npc_id)
-
-      expected =
-        old.id
-        |> Memory.Log.recall_for_scene(present, Memory.Log.scene_about(world))
-        |> Memory.Log.section()
-
-      assert is_binary(expected)
-      assert Characters.recall_for_prompt(old.id, world, present) == expected
-      assert Characters.recall_for_prompt(old.id, world, []) == nil
     end
   end
 

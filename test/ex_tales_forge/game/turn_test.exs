@@ -241,13 +241,13 @@ defmodule TalesForge.Game.TurnTest do
       {result, prompt}
     end
 
-    test "the turn is stored, and the GM prompt has the first-meeting marks and no noticed details or outcome record",
+    test "the turn is stored, and the GM prompt has no meeting marks, noticed details or outcome record",
          %{session: session} do
       {result, prompt} = run_turn(session, "look around")
 
       assert {:ok, _payload} = result
-      assert prompt =~ ~s("meeting": "first_meeting")
-      assert prompt =~ "## Meeting the character"
+      refute prompt =~ ~s("meeting":)
+      refute prompt =~ "## Meeting the character"
       refute prompt =~ "## Noticing"
       refute prompt =~ "## Outcome record"
 
@@ -271,7 +271,7 @@ defmodule TalesForge.Game.TurnTest do
       {result, prompt} = run_turn(session, "I study Brenna's face")
 
       assert {:ok, _payload} = result
-      assert prompt =~ "Brenna Holt"
+      assert prompt =~ "## Present people (as the character sees them)"
       refute prompt =~ "simmering dread"
     end
   end

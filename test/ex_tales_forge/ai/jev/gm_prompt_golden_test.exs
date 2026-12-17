@@ -10,6 +10,8 @@ defmodule TalesForge.AI.Jev.GmPromptGoldenTest do
   inline in tests) changes nothing the GM sees. The LLM is stubbed with `Req.Test` (xAI wire
   shape) and the dice are seeded, so no network and no keys. The tin_valley golden
   gained the "Around the character" section when its flag was retired (the only change).
+  Issue #1029 rewrote both goldens: the present people are now only what the
+  player character sees (no NPC sheet).
   """
   use TalesForge.DataCase, async: false
 
