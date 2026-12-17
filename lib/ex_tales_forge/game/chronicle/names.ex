@@ -47,15 +47,18 @@ defmodule TalesForge.Game.Chronicle.Names do
   appearance only, with no role (#1031).
   """
   @spec people([Facts.row()], String.t()) :: [String.t()]
-  def people(rows, actor),
-    do: Enum.map(Facts.perceived(rows, actor).people, &person(rows, actor, &1))
-
-  defp person(rows, actor, id) do
-    case {knows?(rows, actor, id), List.keyfind(Facts.things(rows), id, 0)} do
-      {true, {_id, %{"role" => role}}} -> "#{shown(rows, actor, id)}, the #{role}"
-      _stranger_or_no_role -> shown(rows, actor, id)
-    end
+  def people(rows, actor) do
+    Enum.map(Facts.perceived(rows, actor).people, fn id ->
+      with_role(
+        shown(rows, actor, id),
+        knows?(rows, actor, id),
+        List.keyfind(Facts.things(rows), id, 0)
+      )
+    end)
   end
+
+  defp with_role(text, true, {_id, %{"role" => role}}), do: "#{text}, the #{role}"
+  defp with_role(text, _known, _thing), do: text
 
   @doc """
   The people of the chronicle that `viewer` does not know by name, by id:
