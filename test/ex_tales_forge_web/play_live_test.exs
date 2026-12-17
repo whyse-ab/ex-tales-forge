@@ -23,7 +23,8 @@ defmodule TalesForgeWeb.PlayLiveTest do
     assert html =~ "wounds"
     assert html =~ "Coins"
     assert html =~ "Inventory"
-    assert html =~ "Brenna"
+    assert html =~ "Flour on her sleeves"
+    refute html =~ "Brenna Holt"
     refute html =~ "fee_copper"
 
     refute_sheet(html)
@@ -141,6 +142,25 @@ defmodule TalesForgeWeb.PlayLiveTest do
 
     send(view.pid, {:turn_failed, "boom"})
     refute has_element?(view, "#gm-streaming")
+  end
+
+  test "the line of an NPC that the character does not know by name has the appearance as heading (#1023)",
+       %{conn: conn} do
+    {:ok, session} =
+      Sessions.create_session(%{name: "Stranger Tin Valley", adventure_id: "tin_valley"})
+
+    {:ok, view, _html} = live(conn, ~p"/play/#{session.id}")
+
+    send(
+      view.pid,
+      {:npc_initiative,
+       %{npc_id: "innkeep", npc_name: "Brenna Holt", world_tick: 1, text: "Come in, come in."}}
+    )
+
+    html = render(view)
+    assert html =~ "Come in, come in."
+    assert html =~ "Flour on her sleeves"
+    refute html =~ "Brenna Holt"
   end
 
   describe "the streamed GM reply (docs/design-gm-streaming.md, PR 2)" do

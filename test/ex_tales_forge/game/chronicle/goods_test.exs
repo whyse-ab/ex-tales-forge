@@ -121,7 +121,7 @@ defmodule TalesForge.Game.Chronicle.GoodsTest do
       assert Facts.ground(rows(id), "inn") |> Enum.map(&{&1.id, &1.quantity}) == [{"arrows", 2}]
 
       assert {:ok,
-              "You are in inn. People here: Brenna. You see: bar counter. On the ground: arrows."} =
+              "You are in inn. People here: a stranger. You see: bar counter. On the ground: arrows."} =
                cmd(id, "gavin", "/look")
 
       assert tick(id) == 1

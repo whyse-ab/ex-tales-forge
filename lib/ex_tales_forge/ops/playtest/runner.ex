@@ -797,7 +797,7 @@ defmodule TalesForge.Ops.Playtest.PlayerView do
       "Where: #{Map.get(world, "location_name", "Unknown")} · Time: #{Map.get(world, "world_clock", "—")}",
       "Character: #{Map.get(character, "name", "—")} · #{Game.quick_stats(character)}",
       "Inventory: #{inventory(character)}",
-      "Here: #{npcs(world, TalesForge.Characters.cast(session.id))}",
+      "Here: #{npcs(world, session.id)}",
       "Story since the opening (latest last):\n" <> transcript(session, opening),
       question(clarification)
     ]
@@ -821,8 +821,13 @@ defmodule TalesForge.Ops.Playtest.PlayerView do
     if quantity > 1, do: "#{name} ×#{quantity}", else: name
   end
 
-  defp npcs(world, cast) do
-    case Game.present_npcs(world, cast) do
+  # The people here as the player character sees them: a stranger by appearance (#1023).
+  defp npcs(world, session_id) do
+    case Game.present_npcs(
+           world,
+           TalesForge.Characters.cast(session_id),
+           Game.strangers(session_id)
+         ) do
       [] -> "nobody"
       npcs -> Enum.map_join(npcs, ", ", &"#{&1.name} (#{&1.role})")
     end

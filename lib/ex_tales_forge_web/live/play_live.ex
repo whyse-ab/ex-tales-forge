@@ -13,11 +13,10 @@ defmodule TalesForgeWeb.PlayLive do
   import TalesForgeWeb.PlayComponents
   import TalesForgeWeb.PlaySheet
 
-  alias TalesForge.Characters
   alias TalesForge.Game
   alias TalesForge.Game.Tales
   alias TalesForge.Repo
-  alias TalesForgeWeb.PlayLive.{BookmarkEvents, GmReveal, Said, SceneImage, Slash}
+  alias TalesForgeWeb.PlayLive.{BookmarkEvents, GmReveal, People, Said, SceneImage, Slash}
 
   @impl true
   def mount(%{"id" => id}, _session, socket) do
@@ -42,7 +41,6 @@ defmodule TalesForgeWeb.PlayLive do
      |> assign(
        page_title: session.name,
        session: session,
-       cast: Characters.cast(session.id),
        connected: connected?(socket),
        thinking: false,
        gm_reveal: GmReveal.from_config(),
@@ -51,6 +49,7 @@ defmodule TalesForgeWeb.PlayLive do
        clarification: Game.pending_clarification(session.world_state),
        slash: Slash.init(session.id, marks.character_id)
      )
+     |> People.assign(session.id)
      |> stream(:entries, entries, reset: true)}
   end
 
@@ -108,9 +107,9 @@ defmodule TalesForgeWeb.PlayLive do
      |> assign(
        scene_loading: false,
        session: session,
-       cast: Characters.cast(session.id),
        scene_image_url: payload.image_url
      )
+     |> People.assign(session.id)
      |> append_entries(payload.entries)}
   end
 
@@ -164,7 +163,7 @@ defmodule TalesForgeWeb.PlayLive do
       |> drop_pending_action()
       |> assign(:clarification, nil)
       |> assign(:session, session)
-      |> assign(:cast, Characters.cast(session.id))
+      |> People.assign(session.id)
       |> append_entries(payload.entries)
       |> maybe_start_scene_after_travel(payload, session)
 
@@ -191,7 +190,7 @@ defmodule TalesForgeWeb.PlayLive do
     entry = %{
       id: "npc-initiative-#{payload.npc_id}-#{payload.world_tick}",
       role: "npc",
-      npc_name: payload.npc_name,
+      npc_name: People.heading(socket.assigns.strangers, payload),
       text: payload.text
     }
 
@@ -209,7 +208,7 @@ defmodule TalesForgeWeb.PlayLive do
         location_name: Map.get(world, "location_name", "Unknown"),
         world_clock: Map.get(world, "world_clock", "—"),
         character: character,
-        present_npcs: present_npcs(world, assigns.cast),
+        present_npcs: present_npcs(world, assigns.cast, assigns.strangers),
         last_exchange: last_exchange(world),
         quick_stats: quick_stats(character),
         input_disabled: input_disabled?(assigns)

@@ -60,13 +60,13 @@ defmodule TalesForge.Game.QaD100Qa3Test do
       world = %{"location_id" => "weary_pilgrim", "present_npcs" => []}
       cast = %{"marta_kellen" => @dead_marta}
 
-      assert PlayComponents.present_npcs(world, cast) == []
+      assert PlayComponents.present_npcs(world, cast, %{}) == []
 
       listed = Map.put(world, "present_npcs", ["marta_kellen"])
-      assert PlayComponents.present_npcs(listed, cast) == []
+      assert PlayComponents.present_npcs(listed, cast, %{}) == []
 
       alive = %{"marta_kellen" => %{@dead_marta | vitality: "hurt"}}
-      assert [%{id: "marta_kellen"}] = PlayComponents.present_npcs(world, alive)
+      assert [%{id: "marta_kellen"}] = PlayComponents.present_npcs(world, alive, %{})
     end
   end
 

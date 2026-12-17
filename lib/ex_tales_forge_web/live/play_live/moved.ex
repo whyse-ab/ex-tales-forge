@@ -7,7 +7,7 @@ defmodule TalesForgeWeb.PlayLive.Moved do
 
   alias TalesForge.Game
 
-  @doc "The socket with the session and the cast read again after a booked `move`."
+  @doc "The socket with the session and the people read again after a booked `move`."
   @spec reload(Phoenix.LiveView.Socket.t(), map()) :: Phoenix.LiveView.Socket.t()
   def reload(socket, %{facts: facts}) when is_list(facts) do
     if Enum.any?(facts, &match?(%{payload: %{"fact" => "move"}}, &1)) do
@@ -15,7 +15,7 @@ defmodule TalesForgeWeb.PlayLive.Moved do
 
       socket
       |> Phoenix.Component.assign(:session, Game.get_session!(id))
-      |> Phoenix.Component.assign(:cast, TalesForge.Characters.cast(id))
+      |> TalesForgeWeb.PlayLive.People.assign(id)
     else
       socket
     end

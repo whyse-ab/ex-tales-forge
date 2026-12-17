@@ -12,7 +12,13 @@ defmodule TalesForge.Game.Chronicle.TalkTest do
 
   @world [
     %{"fact" => "thing", "id" => "gavin", "name" => "Gavin", "kind" => "person"},
-    %{"fact" => "thing", "id" => "brenna", "name" => "Brenna", "kind" => "person"},
+    %{
+      "fact" => "thing",
+      "id" => "brenna",
+      "name" => "Brenna",
+      "kind" => "person",
+      "appearance" => "a woman with flour on her sleeves"
+    },
     %{"fact" => "thing", "id" => "axe", "name" => "axe", "kind" => "item"},
     %{"fact" => "thing", "id" => "stew", "name" => "stew", "kind" => "item"},
     %{"fact" => "thing", "id" => "rope", "name" => "rope", "kind" => "item"},
@@ -75,8 +81,14 @@ defmodule TalesForge.Game.Chronicle.TalkTest do
 
     assert said.facts == Enum.take(rows(id), -4)
     assert said.narration.facts == said.facts
-    assert said.narration.perceives == %{items: ["axe", "bar counter"], people: ["Brenna"]}
+
+    assert said.narration.perceives == %{
+             items: ["axe", "bar counter"],
+             people: ["a woman with flour on her sleeves"]
+           }
+
     assert_received {:llm_speak, _narrator, user}
+    assert user =~ "The character sees people: a woman with flour on her sleeves"
     assert user =~ ~s("place":"gone")
     assert user =~ ~s("copper":25)
     assert said.prose == "The stub narrates."
@@ -87,11 +99,28 @@ defmodule TalesForge.Game.Chronicle.TalkTest do
        %{id: id} do
     said = Talk.player(id, "gavin", "/look")
 
-    assert said.narration.perceives == %{items: ["bar counter", "axe"], people: ["Brenna"]}
+    assert said.narration.perceives == %{
+             items: ["bar counter", "axe"],
+             people: ["a woman with flour on her sleeves"]
+           }
+
     assert_received {:llm_speak, narrator, user}
     assert narrator =~ "When the character looks around, survey the scene"
     refute user =~ "stew"
     refute user =~ ~r/\d/
+  end
+
+  test "after a knows fact, the narrator gets the person by name (#1023)", %{id: id} do
+    Instance.chronicle(
+      id,
+      {:seed, [%{"fact" => "knows", "who" => "gavin", "person" => "brenna"}]}
+    )
+
+    said = Talk.player(id, "gavin", @buy_text)
+
+    assert said.narration.perceives.people == ["Brenna"]
+    assert_received {:llm_speak, _narrator, user}
+    assert user =~ "The character sees people: Brenna"
   end
 
   test "Jev picks /say to brenna and the code adds the player's own words, unchanged", %{id: id} do

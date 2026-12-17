@@ -254,8 +254,10 @@ defmodule TalesForge.Game.SceneChangeTest do
       per_turn = List.last(messages).content
 
       assert per_turn =~ "Where: Market Square (market_square)."
-      assert per_turn =~ "Present: Osric Vane (guild_steward)."
-      refute per_turn =~ "Brenna Holt (innkeep)"
+      # The character does not know Osric by name yet: appearance and handle (#1023).
+      assert per_turn =~ ~r/Present: [^\n(]+ \(person_\d+\)\.\n/
+      refute per_turn =~ "(guild_steward)"
+      refute per_turn =~ "(innkeep)"
       refute per_turn =~ "Elsewhere"
       refute per_turn =~ "short-handed on busy nights"
       refute per_turn =~ "Just now:"

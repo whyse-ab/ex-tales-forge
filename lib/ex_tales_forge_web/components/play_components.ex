@@ -626,18 +626,23 @@ defmodule TalesForgeWeb.PlayComponents do
   foe (#270). Each person has a `wounds_label` when the person has a wound
   or is down (QA 2026-10-14 08:57). A dead person is never present (QA
   2026-10-15 retest, session 9a1ff8c2: a dead Marta, kept as a minor foe,
-  stayed in the panel with an empty `present_npcs`).
+  stayed in the panel with an empty `present_npcs`). A person in
+  `strangers` shows the appearance, not the name (#1023).
 
       iex> cast = %{"marta_kellen" => %TalesForge.Characters.GameCharacter{slug: "marta_kellen",
       ...>   name: "Marta Kellen", minor: true, location_id: "inn", vitality: "dead"}}
-      iex> TalesForgeWeb.PlayComponents.present_npcs(%{"location_id" => "inn", "present_npcs" => []}, cast)
+      iex> TalesForgeWeb.PlayComponents.present_npcs(%{"location_id" => "inn", "present_npcs" => []}, cast, %{})
       []
       iex> cast = put_in(cast["marta_kellen"].vitality, "down")
-      iex> [marta] = TalesForgeWeb.PlayComponents.present_npcs(%{"location_id" => "inn"}, cast)
+      iex> [marta] = TalesForgeWeb.PlayComponents.present_npcs(%{"location_id" => "inn"}, cast, %{})
       iex> {marta.name, marta.wounds_label}
       {"Marta Kellen", "down · 0/3 wounds"}
+      iex> strangers = %{"marta_kellen" => %{"appearance" => "a woman with a lamp"}}
+      iex> [marta] = TalesForgeWeb.PlayComponents.present_npcs(%{"location_id" => "inn"}, cast, strangers)
+      iex> marta.name
+      "a woman with a lamp"
   """
-  defdelegate present_npcs(world_state, cast), to: Game
+  defdelegate present_npcs(world_state, cast, strangers), to: Game
 
   @doc """
   The last combat exchange text of the world (`combat_last`), or nil. The

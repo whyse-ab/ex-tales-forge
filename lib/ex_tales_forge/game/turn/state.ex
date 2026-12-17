@@ -7,7 +7,7 @@ defmodule TalesForge.Game.Turn.State do
 
       decide:   PremiseCheck.Step.check, Game.Rolls.apply, Game.Place.settle
       describe: Game.Prompt.build, Game.Gm.narrate, Chronicle.NpcLead.follow,
-                Game.Outcome.persist
+                Chronicle.Introductions.follow, Game.Outcome.persist
 
   and then `result/1`.
 

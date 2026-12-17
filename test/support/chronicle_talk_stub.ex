@@ -11,7 +11,10 @@ defmodule TalesForge.Game.Chronicle.TalkStub do
     * `speak/3` sends `{:llm_speak, system, user}` to that pid and replies
       the next line of the `:chronicle_talk_lines` list (the last line stays),
       or `"The stub narrates."`.
-    * Both send `{:talk_opts, opts}` too, so a test can check the session id
+    * `introduced/3` sends `{:jev_names, text, names}` to that pid and
+      replies the name for `text` in the `:chronicle_talk_names` map when it
+      is one of `names`, or `:none`.
+    * All send `{:talk_opts, opts}` too, so a test can check the session id
       that the model call carries.
   """
 
@@ -67,6 +70,14 @@ defmodule TalesForge.Game.Chronicle.TalkStub do
         {slot, value} -> Map.put(answers, slot, value)
       end
     end)
+  end
+
+  @impl true
+  def introduced(text, names, opts) do
+    notify({:jev_names, text, names})
+    notify({:talk_opts, opts})
+    name = Map.get(Application.get_env(:ex_tales_forge, :chronicle_talk_names, %{}), text)
+    if name in names, do: {:ok, name}, else: :none
   end
 
   @impl true

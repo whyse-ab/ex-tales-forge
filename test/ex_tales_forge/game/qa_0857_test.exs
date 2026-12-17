@@ -140,7 +140,7 @@ defmodule TalesForge.Game.Qa0857Test do
     assert [
              %{id: "innkeep", wounds_label: "1/3 wounds"},
              %{id: "foe_miner", wounds_label: "down · 1/1 wounds"}
-           ] = PlayComponents.present_npcs(world, cast)
+           ] = PlayComponents.present_npcs(world, cast, %{})
 
     assert PlayComponents.last_exchange(world) == "Attack: d20 3 vs 1: miss."
   end
