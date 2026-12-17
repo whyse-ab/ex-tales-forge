@@ -12,7 +12,7 @@ Face of the Miners Guild in the square — not the front itself. He hires his ow
 
 ## Appearance
 
-Ink-stained fingers, a tin badge on a grey coat.
+A lean older man in a grey coat with a tin badge and ink-stained fingers.
 
 ## Personality
 

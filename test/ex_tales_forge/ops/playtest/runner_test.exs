@@ -253,7 +253,7 @@ defmodule TalesForge.Ops.Playtest.RunnerTest do
     assert second =~ "The lamp gutters as the innkeeper eyes you."
     assert second =~ "Character: Corvin Ashdown"
     refute second =~ "SECRET"
-    refute second =~ ~r/\broll|difficulty|context_summary/i
+    refute second =~ ~r/\brolls?\b|difficulty|context_summary/i
   end
 
   test "the GM opens the scene before the persona's first move, and the persona sees it first" do

@@ -8,6 +8,7 @@
 
 - An entity keeps its internal truth (name, mood, stock counts, container contents) apart from its observable `appearance`.
   - A person: the `## Appearance` section of its pack file.
+  - An NPC's `## Appearance` stands alone as a person. It uses age, sex, physical attributes and clothing only: no names, no occupations and no loose fragments of detail.
   - A place: the `appearance:` line of its frontmatter, else its blurb.
   - A fixture or a container: its line in the `appearances:` list of its place, else its name.
   - An item: its `"appearance"` in `priv/characters/items.json`, else its name.

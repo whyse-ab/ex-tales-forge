@@ -71,7 +71,7 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
 ## Present NPCs (merged definition + runtime)
 [
   {
-    "appearance": "A guild badge on his coat, a mug in one hand and a worn ledger under his arm.",
+    "appearance": "A man in his thirties in a dark coat with a tin badge, a worn ledger under his arm.",
     "concern_focus": "an evening of drink after work",
     "id": "guild_man",
     "meeting": "first_meeting",
@@ -90,7 +90,7 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
     "stock": []
   },
   {
-    "appearance": "A guild badge on his coat, a mug in his hand and an old scar across his cheek.",
+    "appearance": "A man in his thirties in a dark coat with a tin badge and an old scar across his cheek.",
     "concern_focus": "an evening of drink after work",
     "id": "guild_man_2",
     "meeting": "first_meeting",
@@ -109,7 +109,7 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
     "stock": []
   },
   {
-    "appearance": "Flour on her sleeves, a laugh that carries across the common room, a butcher's knife never far from the board.",
+    "appearance": "A stout woman in her forties behind the bar, rolled sleeves dusted with flour and a heavy apron.",
     "concern_focus": "keeping her guests fed, talking and safe while the hills are restless",
     "hooks": [
       "Osric Vane, the Guild steward in the Market Square, pays good coin for steel to clear the orc nest off the cut.",
@@ -157,7 +157,7 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
     ]
   },
   {
-    "appearance": "Ore dust in the creases of his hands and a mug that is never empty for long.",
+    "appearance": "A stocky middle-aged man in a grit-dusted wool coat, ore dust in the creases of his hands.",
     "concern_focus": "a full wage, and a drink paid by someone else",
     "id": "lem_drury",
     "meeting": "first_meeting",
@@ -176,7 +176,7 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
     "stock": []
   },
   {
-    "appearance": "A grey shawl, ink on her thumb from the tally book, and a straight back at the hearth table.",
+    "appearance": "A straight-backed woman in her fifties in a grey shawl, ink on her thumb.",
     "concern_focus": "the loan, and the widows who doubt her",
     "id": "marit_harrow",
     "meeting": "first_meeting",
@@ -195,7 +195,7 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
     "stock": []
   },
   {
-    "appearance": "Thin, quick, too-short sleeves, and his father's silver coin on a string around his neck.",
+    "appearance": "A thin teenage boy in too-short sleeves, a silver coin on a string around his neck.",
     "concern_focus": "to be taught to fight and to be taken along",
     "id": "wil_carrow",
     "meeting": "first_meeting",
@@ -937,7 +937,7 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
 ## Present NPCs (merged definition + runtime)
 [
   {
-    "appearance": "A guild badge on his coat, a mug in one hand and a worn ledger under his arm.",
+    "appearance": "A man in his thirties in a dark coat with a tin badge, a worn ledger under his arm.",
     "concern_focus": "an evening of drink after work",
     "id": "person_4",
     "meeting": "first_meeting",
@@ -956,7 +956,7 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
     "stock": []
   },
   {
-    "appearance": "A guild badge on his coat, a mug in his hand and an old scar across his cheek.",
+    "appearance": "A man in his thirties in a dark coat with a tin badge and an old scar across his cheek.",
     "concern_focus": "an evening of drink after work",
     "id": "person_5",
     "meeting": "first_meeting",
@@ -975,7 +975,7 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
     "stock": []
   },
   {
-    "appearance": "Flour on her sleeves, a laugh that carries across the common room, a butcher's knife never far from the board.",
+    "appearance": "A stout woman in her forties behind the bar, rolled sleeves dusted with flour and a heavy apron.",
     "concern_focus": "keeping her guests fed, talking and safe while the hills are restless",
     "hooks": [
       "Osric Vane, the Guild steward in the Market Square, pays good coin for steel to clear the orc nest off the cut.",
@@ -1023,7 +1023,7 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
     ]
   },
   {
-    "appearance": "Ore dust in the creases of his hands and a mug that is never empty for long.",
+    "appearance": "A stocky middle-aged man in a grit-dusted wool coat, ore dust in the creases of his hands.",
     "concern_focus": "a full wage, and a drink paid by someone else",
     "id": "person_9",
     "meeting": "first_meeting",
@@ -1042,7 +1042,7 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
     "stock": []
   },
   {
-    "appearance": "A grey shawl, ink on her thumb from the tally book, and a straight back at the hearth table.",
+    "appearance": "A straight-backed woman in her fifties in a grey shawl, ink on her thumb.",
     "concern_focus": "the loan, and the widows who doubt her",
     "id": "person_10",
     "meeting": "first_meeting",
@@ -1061,7 +1061,7 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
     "stock": []
   },
   {
-    "appearance": "Thin, quick, too-short sleeves, and his father's silver coin on a string around his neck.",
+    "appearance": "A thin teenage boy in too-short sleeves, a silver coin on a string around his neck.",
     "concern_focus": "to be taught to fight and to be taken along",
     "id": "person_16",
     "meeting": "first_meeting",
@@ -1082,7 +1082,7 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
 ]
 
 ## Meeting the character
-First meeting: A guild badge on his coat, a mug in one hand and a worn ledger under his arm. (person_4), A guild badge on his coat, a mug in his hand and an old scar across his cheek. (person_5), Flour on her sleeves, a laugh that carries across the common room, a butcher's knife never far from the board. (person_8), Ore dust in the creases of his hands and a mug that is never empty for long. (person_9), A grey shawl, ink on her thumb from the tally book, and a straight back at the hearth table. (person_10), Thin, quick, too-short sleeves, and his father's silver coin on a string around his neck. (person_16) has never met the character. They do not know the character and have never talked with them. No "back again", no "as I said", no "still thinking on" and no earlier offer. They may know the character by rumour or reputation, but they do not speak as if they talked before.
+First meeting: A man in his thirties in a dark coat with a tin badge, a worn ledger under his arm. (person_4), A man in his thirties in a dark coat with a tin badge and an old scar across his cheek. (person_5), A stout woman in her forties behind the bar, rolled sleeves dusted with flour and a heavy apron. (person_8), A stocky middle-aged man in a grit-dusted wool coat, ore dust in the creases of his hands. (person_9), A straight-backed woman in her fifties in a grey shawl, ink on her thumb. (person_10), A thin teenage boy in too-short sleeves, a silver coin on a string around his neck. (person_16) has never met the character. They do not know the character and have never talked with them. No "back again", no "as I said", no "still thinking on" and no earlier offer. They may know the character by rumour or reputation, but they do not speak as if they talked before.
 Hooks are things an NPC can offer or say now. They are not things the NPC said to the character before.
 
 
@@ -1090,7 +1090,7 @@ Hooks are things an NPC can offer or say now. They are not things the NPC said t
 
 ## Scene now
 Where: Valley Inn (valley_inn).
-Present: A guild badge on his coat, a mug in one hand and a worn ledger under his arm. (person_4), A guild badge on his coat, a mug in his hand and an old scar across his cheek. (person_5), Flour on her sleeves, a laugh that carries across the common room, a butcher's knife never far from the board. (person_8), Ore dust in the creases of his hands and a mug that is never empty for long. (person_9), A grey shawl, ink on her thumb from the tally book, and a straight back at the hearth table. (person_10), Thin, quick, too-short sleeves, and his father's silver coin on a string around his neck. (person_16).
+Present: A man in his thirties in a dark coat with a tin badge, a worn ledger under his arm. (person_4), A man in his thirties in a dark coat with a tin badge and an old scar across his cheek. (person_5), A stout woman in her forties behind the bar, rolled sleeves dusted with flour and a heavy apron. (person_8), A stocky middle-aged man in a grit-dusted wool coat, ore dust in the creases of his hands. (person_9), A straight-backed woman in her fifties in a grey shawl, ink on her thumb. (person_10), A thin teenage boy in too-short sleeves, a silver coin on a string around his neck. (person_16).
 Narrate from this place. Only the people present can speak or act here; anyone else is elsewhere.
 
 
@@ -1857,7 +1857,7 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
 ## Present NPCs (merged definition + runtime)
 [
   {
-    "appearance": "A guild badge on his coat, a mug in one hand and a worn ledger under his arm.",
+    "appearance": "A man in his thirties in a dark coat with a tin badge, a worn ledger under his arm.",
     "concern_focus": "an evening of drink after work",
     "id": "person_4",
     "meeting": "first_meeting",
@@ -1876,7 +1876,7 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
     "stock": []
   },
   {
-    "appearance": "A guild badge on his coat, a mug in his hand and an old scar across his cheek.",
+    "appearance": "A man in his thirties in a dark coat with a tin badge and an old scar across his cheek.",
     "concern_focus": "an evening of drink after work",
     "id": "person_5",
     "meeting": "first_meeting",
@@ -1895,7 +1895,7 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
     "stock": []
   },
   {
-    "appearance": "Flour on her sleeves, a laugh that carries across the common room, a butcher's knife never far from the board.",
+    "appearance": "A stout woman in her forties behind the bar, rolled sleeves dusted with flour and a heavy apron.",
     "concern_focus": "keeping her guests fed, talking and safe while the hills are restless",
     "hooks": [
       "Osric Vane, the Guild steward in the Market Square, pays good coin for steel to clear the orc nest off the cut.",
@@ -1943,7 +1943,7 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
     ]
   },
   {
-    "appearance": "Ore dust in the creases of his hands and a mug that is never empty for long.",
+    "appearance": "A stocky middle-aged man in a grit-dusted wool coat, ore dust in the creases of his hands.",
     "concern_focus": "a full wage, and a drink paid by someone else",
     "id": "person_9",
     "meeting": "first_meeting",
@@ -1962,7 +1962,7 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
     "stock": []
   },
   {
-    "appearance": "A grey shawl, ink on her thumb from the tally book, and a straight back at the hearth table.",
+    "appearance": "A straight-backed woman in her fifties in a grey shawl, ink on her thumb.",
     "concern_focus": "the loan, and the widows who doubt her",
     "id": "person_10",
     "meeting": "first_meeting",
@@ -1981,7 +1981,7 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
     "stock": []
   },
   {
-    "appearance": "Thin, quick, too-short sleeves, and his father's silver coin on a string around his neck.",
+    "appearance": "A thin teenage boy in too-short sleeves, a silver coin on a string around his neck.",
     "concern_focus": "to be taught to fight and to be taken along",
     "id": "person_16",
     "meeting": "first_meeting",
@@ -2002,7 +2002,7 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
 ]
 
 ## Meeting the character
-First meeting: A guild badge on his coat, a mug in one hand and a worn ledger under his arm. (person_4), A guild badge on his coat, a mug in his hand and an old scar across his cheek. (person_5), Flour on her sleeves, a laugh that carries across the common room, a butcher's knife never far from the board. (person_8), Ore dust in the creases of his hands and a mug that is never empty for long. (person_9), A grey shawl, ink on her thumb from the tally book, and a straight back at the hearth table. (person_10), Thin, quick, too-short sleeves, and his father's silver coin on a string around his neck. (person_16) has never met the character. They do not know the character and have never talked with them. No "back again", no "as I said", no "still thinking on" and no earlier offer. They may know the character by rumour or reputation, but they do not speak as if they talked before.
+First meeting: A man in his thirties in a dark coat with a tin badge, a worn ledger under his arm. (person_4), A man in his thirties in a dark coat with a tin badge and an old scar across his cheek. (person_5), A stout woman in her forties behind the bar, rolled sleeves dusted with flour and a heavy apron. (person_8), A stocky middle-aged man in a grit-dusted wool coat, ore dust in the creases of his hands. (person_9), A straight-backed woman in her fifties in a grey shawl, ink on her thumb. (person_10), A thin teenage boy in too-short sleeves, a silver coin on a string around his neck. (person_16) has never met the character. They do not know the character and have never talked with them. No "back again", no "as I said", no "still thinking on" and no earlier offer. They may know the character by rumour or reputation, but they do not speak as if they talked before.
 Hooks are things an NPC can offer or say now. They are not things the NPC said to the character before.
 
 
@@ -2010,7 +2010,7 @@ Hooks are things an NPC can offer or say now. They are not things the NPC said t
 
 ## Scene now
 Where: Valley Inn (valley_inn).
-Present: A guild badge on his coat, a mug in one hand and a worn ledger under his arm. (person_4), A guild badge on his coat, a mug in his hand and an old scar across his cheek. (person_5), Flour on her sleeves, a laugh that carries across the common room, a butcher's knife never far from the board. (person_8), Ore dust in the creases of his hands and a mug that is never empty for long. (person_9), A grey shawl, ink on her thumb from the tally book, and a straight back at the hearth table. (person_10), Thin, quick, too-short sleeves, and his father's silver coin on a string around his neck. (person_16).
+Present: A man in his thirties in a dark coat with a tin badge, a worn ledger under his arm. (person_4), A man in his thirties in a dark coat with a tin badge and an old scar across his cheek. (person_5), A stout woman in her forties behind the bar, rolled sleeves dusted with flour and a heavy apron. (person_8), A stocky middle-aged man in a grit-dusted wool coat, ore dust in the creases of his hands. (person_9), A straight-backed woman in her fifties in a grey shawl, ink on her thumb. (person_10), A thin teenage boy in too-short sleeves, a silver coin on a string around his neck. (person_16).
 Narrate from this place. Only the people present can speak or act here; anyone else is elsewhere.
 
 
@@ -2802,7 +2802,7 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
 ## Present NPCs (merged definition + runtime)
 [
   {
-    "appearance": "A guild badge on his coat, a mug in one hand and a worn ledger under his arm.",
+    "appearance": "A man in his thirties in a dark coat with a tin badge, a worn ledger under his arm.",
     "concern_focus": "an evening of drink after work",
     "id": "person_4",
     "meeting": "first_meeting",
@@ -2821,7 +2821,7 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
     "stock": []
   },
   {
-    "appearance": "A guild badge on his coat, a mug in his hand and an old scar across his cheek.",
+    "appearance": "A man in his thirties in a dark coat with a tin badge and an old scar across his cheek.",
     "concern_focus": "an evening of drink after work",
     "id": "person_5",
     "meeting": "first_meeting",
@@ -2840,7 +2840,7 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
     "stock": []
   },
   {
-    "appearance": "Flour on her sleeves, a laugh that carries across the common room, a butcher's knife never far from the board.",
+    "appearance": "A stout woman in her forties behind the bar, rolled sleeves dusted with flour and a heavy apron.",
     "concern_focus": "keeping her guests fed, talking and safe while the hills are restless",
     "hooks": [
       "Osric Vane, the Guild steward in the Market Square, pays good coin for steel to clear the orc nest off the cut.",
@@ -2888,7 +2888,7 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
     ]
   },
   {
-    "appearance": "Ore dust in the creases of his hands and a mug that is never empty for long.",
+    "appearance": "A stocky middle-aged man in a grit-dusted wool coat, ore dust in the creases of his hands.",
     "concern_focus": "a full wage, and a drink paid by someone else",
     "id": "person_9",
     "meeting": "first_meeting",
@@ -2907,7 +2907,7 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
     "stock": []
   },
   {
-    "appearance": "A grey shawl, ink on her thumb from the tally book, and a straight back at the hearth table.",
+    "appearance": "A straight-backed woman in her fifties in a grey shawl, ink on her thumb.",
     "concern_focus": "the loan, and the widows who doubt her",
     "id": "person_10",
     "meeting": "first_meeting",
@@ -2926,7 +2926,7 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
     "stock": []
   },
   {
-    "appearance": "Thin, quick, too-short sleeves, and his father's silver coin on a string around his neck.",
+    "appearance": "A thin teenage boy in too-short sleeves, a silver coin on a string around his neck.",
     "concern_focus": "to be taught to fight and to be taken along",
     "id": "person_16",
     "meeting": "first_meeting",
@@ -2947,7 +2947,7 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
 ]
 
 ## Meeting the character
-First meeting: A guild badge on his coat, a mug in one hand and a worn ledger under his arm. (person_4), A guild badge on his coat, a mug in his hand and an old scar across his cheek. (person_5), Flour on her sleeves, a laugh that carries across the common room, a butcher's knife never far from the board. (person_8), Ore dust in the creases of his hands and a mug that is never empty for long. (person_9), A grey shawl, ink on her thumb from the tally book, and a straight back at the hearth table. (person_10), Thin, quick, too-short sleeves, and his father's silver coin on a string around his neck. (person_16) has never met the character. They do not know the character and have never talked with them. No "back again", no "as I said", no "still thinking on" and no earlier offer. They may know the character by rumour or reputation, but they do not speak as if they talked before.
+First meeting: A man in his thirties in a dark coat with a tin badge, a worn ledger under his arm. (person_4), A man in his thirties in a dark coat with a tin badge and an old scar across his cheek. (person_5), A stout woman in her forties behind the bar, rolled sleeves dusted with flour and a heavy apron. (person_8), A stocky middle-aged man in a grit-dusted wool coat, ore dust in the creases of his hands. (person_9), A straight-backed woman in her fifties in a grey shawl, ink on her thumb. (person_10), A thin teenage boy in too-short sleeves, a silver coin on a string around his neck. (person_16) has never met the character. They do not know the character and have never talked with them. No "back again", no "as I said", no "still thinking on" and no earlier offer. They may know the character by rumour or reputation, but they do not speak as if they talked before.
 Hooks are things an NPC can offer or say now. They are not things the NPC said to the character before.
 
 
@@ -2955,7 +2955,7 @@ Hooks are things an NPC can offer or say now. They are not things the NPC said t
 
 ## Scene now
 Where: Valley Inn (valley_inn).
-Present: A guild badge on his coat, a mug in one hand and a worn ledger under his arm. (person_4), A guild badge on his coat, a mug in his hand and an old scar across his cheek. (person_5), Flour on her sleeves, a laugh that carries across the common room, a butcher's knife never far from the board. (person_8), Ore dust in the creases of his hands and a mug that is never empty for long. (person_9), A grey shawl, ink on her thumb from the tally book, and a straight back at the hearth table. (person_10), Thin, quick, too-short sleeves, and his father's silver coin on a string around his neck. (person_16).
+Present: A man in his thirties in a dark coat with a tin badge, a worn ledger under his arm. (person_4), A man in his thirties in a dark coat with a tin badge and an old scar across his cheek. (person_5), A stout woman in her forties behind the bar, rolled sleeves dusted with flour and a heavy apron. (person_8), A stocky middle-aged man in a grit-dusted wool coat, ore dust in the creases of his hands. (person_9), A straight-backed woman in her fifties in a grey shawl, ink on her thumb. (person_10), A thin teenage boy in too-short sleeves, a silver coin on a string around his neck. (person_16).
 Narrate from this place. Only the people present can speak or act here; anyone else is elsewhere.
 
 

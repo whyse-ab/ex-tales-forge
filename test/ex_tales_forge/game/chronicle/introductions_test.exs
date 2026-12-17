@@ -127,7 +127,7 @@ defmodule TalesForge.Game.Chronicle.IntroductionsTest do
       text = gm_people(tin_valley())
       [scene, npcs] = String.split(text, "## Present NPCs", parts: 2)
 
-      assert scene =~ "Flour on her sleeves"
+      assert scene =~ "rolled sleeves dusted with flour"
       assert scene =~ ~r/\(person_\d+\)/
 
       for name <- ["Brenna Holt", "Marit Harrow", "(innkeep)", "(marit_harrow)"],
@@ -171,7 +171,7 @@ defmodule TalesForge.Game.Chronicle.IntroductionsTest do
       end
 
       brenna = Enum.find(panel.(), &(&1.id == "innkeep"))
-      assert brenna.name =~ "Flour on her sleeves"
+      assert brenna.name =~ "rolled sleeves dusted with flour"
       refute Enum.any?(panel.(), &(&1.name == "Brenna Holt"))
 
       Chronicle.run(
