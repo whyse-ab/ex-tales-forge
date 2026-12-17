@@ -77,3 +77,4 @@ Each file has:
 - [0060, Out-of-sight things are hidden until revealed](0060-out-of-sight-things-are-hidden-until-revealed.md)
 - [0061, A /say with no target is said to the room](0061-a-say-with-no-target-is-said-to-the-room.md)
 - [0062, A line to the room goes to the most likely responder](0062-a-room-line-goes-to-the-most-likely-responder.md)
+- [0063, A mood tag shows only when the moods differ](0063-a-mood-tag-shows-only-when-moods-differ.md)

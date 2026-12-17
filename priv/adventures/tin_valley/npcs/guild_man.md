@@ -1,18 +1,18 @@
 ---
 id: guild_man
-name: Guild man
+name: Guild man with the ledger
 race: human
 role: guild man
 default_location_id: valley_inn
 ---
 
-# Guild man
+# Guild man with the ledger
 
 A Miners Guild man who drinks in the Valley Inn common room.
 
 ## Appearance
 
-A guild badge on his coat and a mug in his hand.
+A guild badge on his coat, a mug in one hand and a worn ledger under his arm.
 
 ## Personality
 

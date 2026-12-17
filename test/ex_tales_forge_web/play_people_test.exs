@@ -76,4 +76,29 @@ defmodule TalesForgeWeb.PlayPeopleTest do
     assert PlayPeople.npc_initials("rusk") == "R"
     assert PlayPeople.npc_initials(nil) == "?"
   end
+
+  # #1016: a mood tag shows only when the people present differ in it.
+  describe "mood tags" do
+    defp people(priorities) do
+      for {priority, n} <- Enum.with_index(priorities),
+          do: %{person(nil, "Person #{n}") | id: "p#{n}", concern_priority: priority}
+    end
+
+    defp tagged(priorities) do
+      html = render_component(&PlayPeople.present_people/1, people: people(priorities))
+      length(Regex.scan(~r/innkeep<span> · troubled<\/span>/, html))
+    end
+
+    test "all troubled: no one gets the tag" do
+      assert tagged([9, 8, 9]) == 0
+    end
+
+    test "all calm: no tag" do
+      assert tagged([2, 3]) == 0
+    end
+
+    test "the moods differ: the troubled person gets the tag" do
+      assert tagged([9, 2, 3]) == 1
+    end
+  end
 end

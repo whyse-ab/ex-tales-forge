@@ -680,6 +680,8 @@ Prose:
 - Do not repeat yourself. Vary openings, gestures and description from turn to turn. Once an item is served or a detail described, do not serve or describe it again.
 - Gestures and stock lines wear out. Sometimes the per-turn state has "Gestures already used (recent turns)": each one listed is spent. Do not use it again, nor the same motion with the same body part or prop in other words (wiping hands, leaning on an elbow or a hip, shifting weight, narrowing eyes, a mug slid across the bar). Find a gesture that belongs to this person and this moment, or none.
 - Keep prices, names and promises consistent with earlier turns.
+- A person without a name gets a short label from one feature that sets them apart ("the guild man with the ledger", "the scarred guild man"). Never tell two people apart by a number ("the second guild man").
+- Name one object only: the one detail that matters now. Do not list the props of the room or the table ("ale, stew, bread and cheese, a chest, a lockbox").
 - Never put labels, traits, stances or system text in the narrative.
 
 Input:
@@ -757,7 +759,7 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
       "/buy Bowl of Stew from brenna holt",
       "/buy Bread and Cheese from brenna holt",
       "/give 1 copper to Elara Voss",
-      "/give 1 copper to Second guild man",
+      "/give 1 copper to Scarred guild man",
       "/give 1 copper to Brenna Holt",
       "/give 1 copper to Lem Drury",
       "/give 1 copper to Marit Harrow",
@@ -772,12 +774,12 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
       "/ask brenna holt about pip_with_rusk",
       "/say"
     ],
-    "appearance": "A guild badge on his coat and a mug in his hand.",
+    "appearance": "A guild badge on his coat, a mug in one hand and a worn ledger under his arm.",
     "concern_focus": "an evening of drink after work",
     "id": "guild_man",
     "meeting": "first_meeting",
     "mood": "neutral",
-    "name": "Guild man",
+    "name": "Guild man with the ledger",
     "personality": "Plain and sociable. He drinks with whoever buys and talks about guild business.",
     "personality_traits": {
       "agreeableness": 5,
@@ -802,7 +804,7 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
       "/buy Bowl of Stew from brenna holt",
       "/buy Bread and Cheese from brenna holt",
       "/give 1 copper to Elara Voss",
-      "/give 1 copper to Guild man",
+      "/give 1 copper to Guild man with the ledger",
       "/give 1 copper to Brenna Holt",
       "/give 1 copper to Lem Drury",
       "/give 1 copper to Marit Harrow",
@@ -817,12 +819,12 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
       "/ask brenna holt about pip_with_rusk",
       "/say"
     ],
-    "appearance": "A guild badge on his coat and a mug in his hand.",
+    "appearance": "A guild badge on his coat, a mug in his hand and an old scar across his cheek.",
     "concern_focus": "an evening of drink after work",
     "id": "guild_man_2",
     "meeting": "first_meeting",
     "mood": "neutral",
-    "name": "Second guild man",
+    "name": "Scarred guild man",
     "personality": "Plain and sociable. He drinks with whoever buys and talks about guild business.",
     "personality_traits": {
       "agreeableness": 5,
@@ -844,21 +846,21 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
       "/go inn yard",
       "/go tin valley village",
       "/sell lockbox key to elara voss",
-      "/sell lockbox key to guild man",
-      "/sell lockbox key to second guild man",
+      "/sell lockbox key to guild man with the ledger",
+      "/sell lockbox key to scarred guild man",
       "/sell lockbox key to lem drury",
       "/sell lockbox key to marit harrow",
       "/sell lockbox key to wil carrow",
       "/drop lockbox key",
       "/give lockbox key to Elara Voss",
-      "/give lockbox key to Guild man",
-      "/give lockbox key to Second guild man",
+      "/give lockbox key to Guild man with the ledger",
+      "/give lockbox key to Scarred guild man",
       "/give lockbox key to Lem Drury",
       "/give lockbox key to Marit Harrow",
       "/give lockbox key to Wil Carrow",
       "/give 1 copper to Elara Voss",
-      "/give 1 copper to Guild man",
-      "/give 1 copper to Second guild man",
+      "/give 1 copper to Guild man with the ledger",
+      "/give 1 copper to Scarred guild man",
       "/give 1 copper to Lem Drury",
       "/give 1 copper to Marit Harrow",
       "/give 1 copper to Wil Carrow",
@@ -934,8 +936,8 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
       "/buy Bowl of Stew from brenna holt",
       "/buy Bread and Cheese from brenna holt",
       "/give 1 copper to Elara Voss",
-      "/give 1 copper to Guild man",
-      "/give 1 copper to Second guild man",
+      "/give 1 copper to Guild man with the ledger",
+      "/give 1 copper to Scarred guild man",
       "/give 1 copper to Brenna Holt",
       "/give 1 copper to Marit Harrow",
       "/give 1 copper to Wil Carrow",
@@ -979,8 +981,8 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
       "/buy Bowl of Stew from brenna holt",
       "/buy Bread and Cheese from brenna holt",
       "/give 1 copper to Elara Voss",
-      "/give 1 copper to Guild man",
-      "/give 1 copper to Second guild man",
+      "/give 1 copper to Guild man with the ledger",
+      "/give 1 copper to Scarred guild man",
       "/give 1 copper to Brenna Holt",
       "/give 1 copper to Lem Drury",
       "/give 1 copper to Wil Carrow",
@@ -1024,8 +1026,8 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
       "/buy Bowl of Stew from brenna holt",
       "/buy Bread and Cheese from brenna holt",
       "/give 1 copper to Elara Voss",
-      "/give 1 copper to Guild man",
-      "/give 1 copper to Second guild man",
+      "/give 1 copper to Guild man with the ledger",
+      "/give 1 copper to Scarred guild man",
       "/give 1 copper to Brenna Holt",
       "/give 1 copper to Lem Drury",
       "/give 1 copper to Marit Harrow",
@@ -1060,7 +1062,7 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
 ]
 
 ## Meeting the character
-First meeting: Guild man, Second guild man, Brenna Holt, Lem Drury, Marit Harrow, Wil Carrow has never met the character. They do not know the character and have never talked with them. No "back again", no "as I said", no "still thinking on" and no earlier offer. They may know the character by rumour or reputation, but they do not speak as if they talked before.
+First meeting: Guild man with the ledger, Scarred guild man, Brenna Holt, Lem Drury, Marit Harrow, Wil Carrow has never met the character. They do not know the character and have never talked with them. No "back again", no "as I said", no "still thinking on" and no earlier offer. They may know the character by rumour or reputation, but they do not speak as if they talked before.
 Hooks are things an NPC can offer or say now. They are not things the NPC said to the character before.
 
 
@@ -1068,7 +1070,7 @@ Hooks are things an NPC can offer or say now. They are not things the NPC said t
 
 ## Scene now
 Where: Valley Inn (valley_inn).
-Present: Guild man (guild_man), Second guild man (guild_man_2), Brenna Holt (innkeep), Lem Drury (lem_drury), Marit Harrow (marit_harrow), Wil Carrow (wil_carrow).
+Present: Guild man with the ledger (guild_man), Scarred guild man (guild_man_2), Brenna Holt (innkeep), Lem Drury (lem_drury), Marit Harrow (marit_harrow), Wil Carrow (wil_carrow).
 Narrate from this place. Only the people present can speak or act here; anyone else is elsewhere.
 
 

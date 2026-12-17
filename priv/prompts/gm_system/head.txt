@@ -33,6 +33,8 @@ Prose:
 - Do not repeat yourself. Vary openings, gestures and description from turn to turn. Once an item is served or a detail described, do not serve or describe it again.
 - Gestures and stock lines wear out. Sometimes the per-turn state has "Gestures already used (recent turns)": each one listed is spent. Do not use it again, nor the same motion with the same body part or prop in other words (wiping hands, leaning on an elbow or a hip, shifting weight, narrowing eyes, a mug slid across the bar). Find a gesture that belongs to this person and this moment, or none.
 - Keep prices, names and promises consistent with earlier turns.
+- A person without a name gets a short label from one feature that sets them apart ("the guild man with the ledger", "the scarred guild man"). Never tell two people apart by a number ("the second guild man").
+- Name one object only: the one detail that matters now. Do not list the props of the room or the table ("ale, stew, bread and cheese, a chest, a lockbox").
 - Never put labels, traits, stances or system text in the narrative.
 
 Input:
