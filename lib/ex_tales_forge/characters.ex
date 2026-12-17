@@ -150,6 +150,12 @@ defmodule TalesForge.Characters do
   @spec gm_sections(Ecto.UUID.t(), [String.t()], keyword()) :: String.t()
   defdelegate gm_sections(session_id, npc_ids, opts), to: Roster, as: :format_gm_sections
 
+  @doc "The NPC Actor sheet of one NPC (`TalesForge.Characters.ActorSheet.format/3`, decision 0068)."
+  @spec actor_sheet(Ecto.UUID.t(), String.t(), keyword()) :: String.t() | nil
+  defdelegate actor_sheet(session_id, npc_id, opts),
+    to: TalesForge.Characters.ActorSheet,
+    as: :format
+
   # -- The turn --------------------------------------------------------------
 
   @doc """

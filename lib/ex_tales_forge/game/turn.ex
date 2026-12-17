@@ -1,7 +1,9 @@
 defmodule TalesForge.Game.Gm do
   @moduledoc """
-  Stage 6 of a turn: the GM narration. It starts after
-  `TalesForge.Game.Prompt.build/1` and streams each text chunk to the
+  Stage 6 of a turn: the GM narration, or the NPC Actor reply when
+  `TalesForge.Game.Prompt.build/1` set `context.npc_actor` (decision 0068).
+  Both use the `gm` adapter with the turn's messages, and both write the
+  reply to `narration`. It streams each text chunk to the
   `stream` adapter. Writes `narration`: `{:ok, gm_result}`. A failed GM call
   writes `narration`: `{:error, reason}` and also halts the turn with
   `{:failed, reason}`.
@@ -25,17 +27,23 @@ defmodule TalesForge.Game.Gm do
   @spec narrate(State.t()) :: State.t()
   def narrate(%State{adapters: adapters, session: session} = turn) do
     NarrationGuard.Step.narrate(turn, fn on_text ->
-      Steps.time(:gm, fn ->
+      Steps.time(step(turn), fn ->
         adapters.gm.(%GmTurn{
           messages: turn.prompt.messages,
           player_action: turn.intent,
           handler: turn.outcome.handler,
           turn_number: turn.number,
-          opts: [session_id: session.id, on_text: on_text]
+          opts: [session_id: session.id, on_text: on_text] ++ actor_opts(turn)
         })
       end)
     end)
   end
+
+  defp step(%State{prompt: %{context: %{npc_actor: npc}}}) when is_binary(npc), do: :npc_actor
+  defp step(_turn), do: :gm
+
+  # The NPC Actor reply has only the narrative (the lean reply).
+  defp actor_opts(turn), do: if(step(turn) == :npc_actor, do: [variant: :lean], else: [])
 end
 
 defmodule TalesForge.Game.Turn do

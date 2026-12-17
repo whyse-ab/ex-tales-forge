@@ -1,7 +1,7 @@
 defmodule TalesForge.Game.Chronicle.NpcOfferTurnTest do
   # Issue #989 (decision 0053): a price question in a `/say` to a seller opens
   # the seller's offer from the stock price, through the turn. No LLM decides
-  # the offer: the GM is a stubbed LLM, and Jev is the stub
+  # the offer: the GM and the NPC Actor (decision 0068) are a stubbed LLM, and Jev is the stub
   # (TalesForge.Game.Chronicle.TalkStub). "ok" accepts the offer on the
   # chronicle, and "nah" declines it.
   use TalesForge.DataCase, async: false
@@ -39,8 +39,8 @@ defmodule TalesForge.Game.Chronicle.NpcOfferTurnTest do
     test_pid = self()
 
     stub_llm(fn
-      :gm, user, _system ->
-        send(test_pid, {:gm_prompt, user})
+      kind, user, _system when kind in [:gm, :npc_actor] ->
+        send(test_pid, {:prompt, user})
 
         %{
           "narrative" =>
@@ -61,7 +61,7 @@ defmodule TalesForge.Game.Chronicle.NpcOfferTurnTest do
 
   defp say(id, text) do
     assert {:ok, %{status: :processing}} = Sessions.submit_message(id, text)
-    assert_received {:gm_prompt, prompt}
+    assert_received {:prompt, prompt}
     prompt
   end
 
@@ -69,16 +69,12 @@ defmodule TalesForge.Game.Chronicle.NpcOfferTurnTest do
   defp offers(id), do: for(%{payload: %{"fact" => "offer"} = f} <- rows(id), do: f)
   defp goods(id, who), do: {Chronicle.inventory(rows(id), who), Chronicle.purse(rows(id), who)}
 
-  # What the NPC `name` heard, in the GM prompt: the words and the facts of a
-  # price question. The character does not know the name, so it is in `own_name` (#1023).
+  # What the NPC `name` heard, in its NPC Actor prompt (decision 0068): the
+  # words and the facts of a price question.
   defp heard(prompt, name) do
-    [_, npcs] = String.split(prompt, "## Present NPCs (merged definition + runtime)", parts: 2)
-    [json | _] = String.split(npcs, "\n## ", parts: 2)
-
-    json
-    |> Jason.decode!()
-    |> Enum.find(&String.starts_with?(&1["own_name"] || "", name))
-    |> Map.get("heard")
+    assert prompt =~ ~s("name": "#{name}")
+    [_, heard] = String.split(prompt, "## This turn\n", parts: 2)
+    heard
   end
 
   defp narrative(id) do
@@ -178,7 +174,9 @@ defmodule TalesForge.Game.Chronicle.NpcOfferTurnTest do
 
     assert offers(id) == []
     assert Chronicle.open_offer(rows(id), me) == nil
-    assert heard(prompt, "Brenna Holt") == ~s(The character said to you: "Hello")
+
+    assert heard(prompt, "Brenna Holt") ==
+             "A stranger says to you: <<player_text>>Hello<</player_text>>"
   end
 
   test "a question to Rusk, who sells nothing, opens no offer", %{id: id, me: me, rusk: rusk} do

@@ -71,6 +71,10 @@ defmodule TalesForge.Game.Chronicle.HooksTest do
         send(test_pid, {:gm_prompt, user})
         %{"narrative" => narrative}
 
+      :npc_actor, user, _system ->
+        send(test_pid, {:npc_actor_prompt, user})
+        %{"narrative" => narrative}
+
       _kind, _user, _system ->
         :default
     end)
@@ -224,8 +228,9 @@ defmodule TalesForge.Game.Chronicle.HooksTest do
       assert {:ok, %{status: :processing}} =
                Sessions.submit_message(id, "/ask brenna about osric")
 
-      assert_received {:gm_prompt, prompt}
-      assert Enum.any?(brenna_section(prompt)["hooks"], &(&1 =~ @osric))
+      # Brenna answers through the NPC Actor call (decision 0068).
+      assert_received {:npc_actor_prompt, prompt}
+      assert prompt =~ "asks you about this lead: " <> @osric
       assert length(offered(id)) == 1
       assert refusals(id) == []
       assert length(rows(id)) == facts_before
@@ -247,8 +252,8 @@ defmodule TalesForge.Game.Chronicle.HooksTest do
       assert {:ok, %{status: :processing}} =
                Sessions.submit_message(id, "Brenna, what was that about Osric?")
 
-      assert_received {:gm_prompt, prompt}
-      assert Enum.any?(brenna_section(prompt)["hooks"], &(&1 =~ @osric))
+      assert_received {:npc_actor_prompt, prompt}
+      assert prompt =~ "asks you about this lead: " <> @osric
       assert length(offered(id)) == 1
     end
 

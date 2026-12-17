@@ -53,7 +53,8 @@ defmodule TalesForge.PlaytestHelpers do
     end
   end
 
-  # Answers every LLM call like xAI would, 2000 micro-USD each. `reply.(kind, user)`
+  # Answers every LLM call like xAI would, 2000 micro-USD each. The kind of
+  # the NPC Actor call (decision 0068) is `:npc_actor`. `reply.(kind, user)`
   # (or `reply.(kind, user, system)`) returns the JSON for that call, or :default,
   # or `{:transport_error, reason}` for a dropped connection.
   def stub_llm(reply) do
@@ -99,6 +100,7 @@ defmodule TalesForge.PlaytestHelpers do
     cond do
       system =~ "You are the judge" -> :scorer
       system =~ "You are a playtest bot" -> :persona
+      system =~ "You play one person of the world" -> :npc_actor
       user =~ ~r/(Validated|Unclear) player action/ -> :gm
       get_in(request, ["response_format", "json_schema", "name"]) == "narration" -> :scene
       user =~ "overall_intent" -> :intent
@@ -121,6 +123,7 @@ defmodule TalesForge.PlaytestHelpers do
   defp default_reply(:scorer), do: judge_reply()
   defp default_reply(:persona), do: %{"action" => "I look around the inn.", "option_id" => nil}
   defp default_reply(:gm), do: @gm_reply
+  defp default_reply(:npc_actor), do: @gm_reply
 
   defp default_reply(:scene),
     do: %{"location_name" => "Valley Inn", "narrative" => "Rain drums on the inn's shutters."}
