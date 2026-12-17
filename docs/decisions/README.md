@@ -68,7 +68,7 @@ Each file has:
 - [0051, The turn and the GM prompt have no flags](0051-last-turn-flags-removed.md)
 - [0052, Skills are passive or come from smart objects](0052-skills-passive-and-smart-objects.md)
 - [0053, Asking a trader's price opens a real offer](0053-price-question-opens-an-offer.md)
-- [0054, Items live in an object tree](0054-items-live-in-an-object-tree.md)
+- [0054, Items live in an object tree (the /look rule replaced by 0064)](0054-items-live-in-an-object-tree.md)
 - [0055, Skills and checks go back to d20](0055-skills-back-to-d20.md)
 - [0056, Places author their containers in the world data](0056-places-author-their-containers.md)
 - [0057, Scene setups live in the pack](0057-scene-setups-live-in-the-pack.md)
@@ -78,3 +78,4 @@ Each file has:
 - [0061, A /say with no target is said to the room](0061-a-say-with-no-target-is-said-to-the-room.md)
 - [0062, A line to the room goes to the most likely responder](0062-a-room-line-goes-to-the-most-likely-responder.md)
 - [0063, A mood tag shows only when the moods differ](0063-a-mood-tag-shows-only-when-moods-differ.md)
+- [0064, Appearance on entities, and /look as a casual glance](0064-appearance-and-look.md)

@@ -88,9 +88,10 @@ defmodule TalesForge.Game.Chronicle.SkillsPickTest do
     end
   end
 
-  test "/look shows the crate closed and locked" do
+  test "/look shows the crate, and not its lock" do
     s = new(world(), as: "gavin") |> play(["/look"])
-    assert_reply(s, "The crate is closed and locked.")
+    assert_reply(s, "You see: crate.")
+    refute elem(TalesForge.Scenario.last(s).outcome, 1) =~ "locked"
   end
 
   test "a good roll unlocks and opens the crate; then it offers nothing and its rope can be taken" do
@@ -113,7 +114,7 @@ defmodule TalesForge.Game.Chronicle.SkillsPickTest do
     refute "/pick" in chips(s, "rusk")
 
     s = play(s, ["/look"])
-    assert_reply(s, "The crate is open. On the crate: rope.")
+    assert_reply(s, "You see: crate.")
 
     s = play(s, ["/pick up rope"])
     assert_reply(s, "You pick up the rope from the crate.")

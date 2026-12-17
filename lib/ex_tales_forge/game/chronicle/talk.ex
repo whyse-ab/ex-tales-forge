@@ -32,6 +32,7 @@ defmodule TalesForge.Game.Chronicle.Talk do
   """
 
   alias TalesForge.Game.Chronicle
+  alias TalesForge.Game.Chronicle.Appearance
   alias TalesForge.Game.Chronicle.Command
   alias TalesForge.Game.Chronicle.Facts
   alias TalesForge.Game.Chronicle.Talk.Question
@@ -39,7 +40,9 @@ defmodule TalesForge.Game.Chronicle.Talk do
 
   @narrator "You are the narrator of a fantasy tale. Narrate in two or three sentences, " <>
               "in the second person, what the character does and perceives. " <>
-              "Use only the facts below. Add no items, coins or outcomes."
+              "Use only the facts below. Add no items, coins or outcomes. " <>
+              "When the character looks around, survey the scene in plain sentences: " <>
+              "the room, the people and what stands out. Never list items or stock."
 
   @typedoc "What the engine resolved for one line, and the prose on top of it."
   @type said :: %{
@@ -117,7 +120,7 @@ defmodule TalesForge.Game.Chronicle.Talk do
       actor: Facts.name(rows, actor),
       outcome: said.outcome,
       facts: said.facts,
-      perceives: Facts.perceives(rows, actor)
+      perceives: perceives(said.command, rows, actor)
     }
 
     prose =
@@ -128,6 +131,11 @@ defmodule TalesForge.Game.Chronicle.Talk do
 
     said |> Map.merge(%{narration: narration, prose: prose}) |> Map.drop([:session_id, :actor])
   end
+
+  # A `/look` gives the narrator only the glance: appearances, no contents
+  # and no counts (#1022, decision 0064).
+  defp perceives(%Command{verb: :look}, rows, actor), do: Appearance.perceives(rows, actor)
+  defp perceives(_command, rows, actor), do: Facts.perceives(rows, actor)
 
   defp narration_text(narration) do
     """

@@ -25,11 +25,14 @@ defmodule TalesForge.Game.Chronicle.Start do
   containers that its world data in `priv/` authors (`Start.Rooms`). Since
   #1001 a seller carries its `"inventory"` apart from its stock, and an
   `"owns"` list books the containers a character owns (`Start.Goods`).
+  Since #1022 the `thing` and `place` facts carry the appearance that
+  `/look` reads, when the world data has one.
   """
 
   import Ecto.Query
 
   alias TalesForge.Characters.Schemas.GameCharacter
+  alias TalesForge.Game.Chronicle.Appearance
   alias TalesForge.Game.Chronicle.Facts
   alias TalesForge.Game.Chronicle.Skills
   alias TalesForge.Game.Chronicle.Start.Containers
@@ -114,7 +117,10 @@ defmodule TalesForge.Game.Chronicle.Start do
     goods = Goods.of(definition, id, holder)
 
     [
-      %{"fact" => "thing", "id" => id, "name" => character.name || id, "kind" => "person"},
+      Appearance.put(
+        %{"fact" => "thing", "id" => id, "name" => character.name || id, "kind" => "person"},
+        definition["appearance"]
+      ),
       %{"fact" => "at", "thing" => id, "place" => character.location_id},
       %{
         "fact" => "purse",

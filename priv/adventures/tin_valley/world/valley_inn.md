@@ -14,6 +14,10 @@ containers:
   - bar counter
   - hidden closed chest: torch
   - hidden locked lockbox: quills_letter
+appearance: A smoky common room with low beams, long tables and a fire in the hearth. It smells of ale and stew.
+appearances:
+  - hearth: a wide stone hearth with a crackling fire and a table beside it
+  - bar counter: a worn bar lined with mugs, with a steaming stew pot behind it
 aliases:
   - the inn
   - valley inn

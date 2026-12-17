@@ -47,12 +47,11 @@ defmodule TalesForge.Game.SceneOneTest do
     s = new(:tin_valley)
     %{narration: narration} = Game.slash_command(s.session, s.actor, "/look")
 
-    assert "bar counter" in narration.perceives.items
-    refute "lockbox" in narration.perceives.items
-    refute "chest" in narration.perceives.items
+    assert Enum.any?(narration.perceives.items, &(&1 =~ "worn bar"))
+    refute Enum.any?(narration.perceives.items, &(&1 =~ ~r/lockbox|chest/))
   end
 
-  test "after Brenna shows the lockbox and the chest, the player perceives them and /look lists them" do
+  test "after Brenna shows the lockbox and the chest, the player perceives them and /look shows them" do
     s = new(:tin_valley)
     brenna = id(s, "innkeep")
 
@@ -66,8 +65,8 @@ defmodule TalesForge.Game.SceneOneTest do
 
     s = play(s, ["/look"])
     {:ok, text} = Scenario.last(s).outcome
-    assert text =~ "The lockbox is closed and locked."
-    assert text =~ "The chest is closed."
+    assert text =~ "lockbox"
+    assert text =~ "chest"
     refute text =~ "letter"
   end
 

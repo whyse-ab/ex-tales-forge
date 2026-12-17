@@ -8,15 +8,18 @@ defmodule TalesForge.Game.Chronicle.Start.Places do
 
   import Ecto.Query
 
+  alias TalesForge.Game.Chronicle.Appearance
   alias TalesForge.Game.Rules.Movement
   alias TalesForge.Game.Schemas.GameSession
   alias TalesForge.Repo
   alias TalesForge.World
 
   # The keys of a place that the movement and travel rules read, the
-  # containers that `Start.Containers.room/1` books, and the occupation that
-  # keeps the place (`keeper`, #1010).
-  @place_keys ~w(name aliases exits parent door checkpoint at scale cell_m fixtures containers keeper)
+  # containers that `Start.Containers.room/1` books, the occupation that
+  # keeps the place (`keeper`, #1010), and the appearances of its fixtures
+  # and containers (#1022).
+  @place_keys ~w(name aliases exits parent door checkpoint at scale cell_m fixtures containers keeper
+                 appearances)
 
   @doc """
   The places of the session's world on the chronicle (#947): one `place` fact
@@ -42,6 +45,7 @@ defmodule TalesForge.Game.Chronicle.Start.Places do
         location
         |> Map.take(@place_keys)
         |> Map.merge(%{"fact" => "place", "id" => id})
+        |> Appearance.place(location)
       end)
 
     [%{"fact" => "features", "features" => World.features(world)} | places]

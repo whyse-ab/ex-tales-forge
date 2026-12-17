@@ -193,6 +193,21 @@ defmodule TalesForgeWeb.PlayLive.SlashTest do
     assert TalesForge.Repo.aggregate(TalesForge.Game.Schemas.Turn, :count) == 0
   end
 
+  # #1022: /look is a casual glance, with no stock counts in the story.
+  test "the story after /look on a real tin_valley session shows the glance and no stock",
+       %{conn: conn} do
+    {:ok, session} = Sessions.create_session(%{name: "Look", adventure_id: "tin_valley"})
+    on_exit(fn -> stop(session.id) end)
+    {:ok, view, _html} = live(log_in_admin(conn), ~p"/play/#{session.id}")
+
+    view |> form("#action-form", %{message: "/look"}) |> render_submit()
+
+    text = view |> element("[id$='-engine']") |> render()
+    assert text =~ "A smoky common room"
+    assert text =~ "a worn bar lined with mugs"
+    for stock <- ["72", "Ale", "Bowl of Stew", "On the bar counter"], do: refute(text =~ stock)
+  end
+
   describe "a /go on a real tin_valley session (#947)" do
     test "the play panel shows the new place after /go market square", %{conn: conn} do
       {:ok, session} = Sessions.create_session(%{name: "Go panel", adventure_id: "tin_valley"})
