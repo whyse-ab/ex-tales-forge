@@ -724,30 +724,8 @@ defmodule TalesForgeWeb.PlayComponents do
 
   def format_mechanical(_), do: nil
 
-  @doc """
-  The trained skills of `character` for the character panel, by name: the
-  trained level (`raw`) and the level that rolls use (`effective`, with the
-  stat bonus; `TalesForge.Game.effective_level/2`).
-
-      iex> TalesForgeWeb.PlayComponents.skill_rows(%{"stats" => %{"DEX" => 10}, "skills" => %{"stealth" => 5, "melee_combat" => 0}})
-      [%{skill: "stealth", label: "Stealth", raw: 5, effective: 5}]
-  """
-  def skill_rows(%{"skills" => skills} = character) when is_map(skills) do
-    for {skill, level} <- Enum.sort(skills),
-        is_integer(level) and level > 0,
-        do: skill_row(character, {skill, level})
-  end
-
-  def skill_rows(_character), do: []
-
-  defp skill_row(character, {skill, level}) do
-    %{
-      skill: skill,
-      label: skill |> String.replace("_", " ") |> String.capitalize(),
-      raw: level,
-      effective: Game.effective_level(character, skill)
-    }
-  end
+  @doc "The skill rows of the Character tab, the same rows as `/skills` (`TalesForge.Game.skill_rows/1`, #1028)."
+  defdelegate skill_rows(character), to: Game
 
   defp lesson_pending?(character, skill) do
     n = get_in(character, ["learning_failures", skill])

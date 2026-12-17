@@ -40,10 +40,22 @@ defmodule TalesForge.Game.Chronicle.Names do
       else: appearance(rows, id) || "a stranger"
   end
 
-  @doc "The other people at the place of `actor`, each as `actor` sees them (`shown/3`)."
+  @doc """
+  The other people at the place of `actor`, each as `actor` sees them
+  (`shown/3`), with the role on the `thing` fact when there is one: "Brenna
+  Holt, the innkeep". The narrator then names each person by the true role
+  (#1028).
+  """
   @spec people([Facts.row()], String.t()) :: [String.t()]
   def people(rows, actor),
-    do: Enum.map(Facts.perceived(rows, actor).people, &shown(rows, actor, &1))
+    do:
+      Enum.map(
+        Facts.perceived(rows, actor).people,
+        &with_role(shown(rows, actor, &1), List.keyfind(Facts.things(rows), &1, 0))
+      )
+
+  defp with_role(text, {_id, %{"role" => role}}), do: "#{text}, the #{role}"
+  defp with_role(text, _thing), do: text
 
   @doc """
   The people of the chronicle that `viewer` does not know by name, by id:

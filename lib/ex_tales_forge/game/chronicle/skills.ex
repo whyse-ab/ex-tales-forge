@@ -4,6 +4,9 @@ defmodule TalesForge.Game.Chronicle.Skills do
   holds the skill levels and the stats that a skill check reads:
   `%{"fact" => "skills", "who" => id, "skills" => levels, "stats" => scores}`.
   The start books it for players and NPCs alike. Pure.
+
+  `TalesForge.Game.Chronicle.SkillRows` is the one view of the levels:
+  `/skills` and the Character tab both show it (#1028).
   """
 
   @doc """

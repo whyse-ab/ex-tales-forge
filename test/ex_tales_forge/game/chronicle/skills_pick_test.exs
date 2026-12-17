@@ -7,6 +7,8 @@ defmodule TalesForge.Game.Chronicle.SkillsPickTest do
 
   import TalesForge.Scenario
 
+  doctest TalesForge.Game.Chronicle.SkillRows
+
   alias TalesForge.Game.Chronicle.Allowed
   alias TalesForge.Game.Chronicle.Containers
   alias TalesForge.Game.Chronicle.Facts
@@ -61,11 +63,34 @@ defmodule TalesForge.Game.Chronicle.SkillsPickTest do
 
   test "/skills lists the skills of the actor, and of an NPC, and books nothing" do
     s = new(world(), as: "gavin") |> play(["/skills"])
-    assert_reply(s, "Your skills: lockpicking 12, stealth 9.")
+    assert_reply(s, "Your skills: Lockpicking 14, Stealth 11.")
     assert_no_booking(s)
 
     s = play(s, [{"cobb", "/skills"}])
-    assert_reply(s, "Your skills: haggle 6.")
+    assert_reply(s, "Your skills: Haggle 6.")
+  end
+
+  test "/skills shows the same labels and levels as the Character tab (#1028)" do
+    # Elara Voss at the start of a fresh tale (crossroads_ledger).
+    elara = %{
+      "skills" => %{"insight" => 2, "persuasion" => 3, "stealth" => 2, "melee_combat" => 1},
+      "stats" => %{"STR" => 12, "DEX" => 14, "CON" => 11, "INT" => 13, "WIS" => 12, "CHA" => 14}
+    }
+
+    s =
+      new(person("elara", "adit", elara["skills"], elara["stats"]), as: "elara")
+      |> play(["/skills"])
+
+    assert_reply(s, "Your skills: Insight 3, Melee combat 2, Persuasion 5, Stealth 4.")
+
+    tab =
+      Enum.map_join(
+        TalesForgeWeb.PlayComponents.skill_rows(elara),
+        ", ",
+        &"#{&1.label} #{&1.effective}"
+      )
+
+    assert_reply(s, "Your skills: #{tab}.")
   end
 
   test "/skills is always in the menu and the chips" do

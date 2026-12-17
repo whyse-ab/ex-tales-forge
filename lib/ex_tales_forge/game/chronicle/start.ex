@@ -126,10 +126,11 @@ defmodule TalesForge.Game.Chronicle.Start do
     goods = Goods.of(definition, id, holder)
 
     [
-      Appearance.put(
-        %{"fact" => "thing", "id" => id, "name" => character.name || id, "kind" => "person"},
-        definition["appearance"]
-      ),
+      # The role of an NPC (for example `innkeep`) is on its `thing` fact,
+      # so the narrator names the person by the true role (#1028).
+      %{"fact" => "thing", "id" => id, "name" => character.name || id, "kind" => "person"}
+      |> Map.merge(Map.take(definition, ["role"]))
+      |> Appearance.put(definition["appearance"]),
       %{"fact" => "at", "thing" => id, "place" => character.location_id},
       %{
         "fact" => "purse",
