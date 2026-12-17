@@ -7,6 +7,7 @@ defmodule TalesForge.Game.Chronicle.TalkTest do
   alias TalesForge.Game.Instance
   alias TalesForge.Game.Chronicle
   alias TalesForge.Game.Chronicle.Command
+  alias TalesForge.Game.Chronicle.Start
   alias TalesForge.Game.Chronicle.Talk
   alias TalesForge.Game.Sessions
 
@@ -121,6 +122,26 @@ defmodule TalesForge.Game.Chronicle.TalkTest do
     assert said.narration.perceives.people == ["Brenna"]
     assert_received {:llm_speak, _narrator, user}
     assert user =~ "The character sees people: Brenna"
+  end
+
+  test "the start books the NPC role, and the narrator gets each person with the role (#1028)",
+       %{id: id} do
+    marit = %{id: "marit", name: "Marit", location_id: "inn", definition: %{"role" => "innkeep"}}
+    [thing | _facts] = Start.facts_of(marit)
+    assert thing["role"] == "innkeep"
+
+    Instance.chronicle(
+      id,
+      {:seed,
+       [Map.put(thing, "appearance", "a grey-haired woman")] ++
+         [%{"fact" => "at", "thing" => "marit", "place" => "inn"}]}
+    )
+
+    said = Talk.player(id, "gavin", "/skills")
+
+    assert "a grey-haired woman, the innkeep" in said.narration.perceives.people
+    assert_received {:llm_speak, _narrator, user}
+    assert user =~ "a grey-haired woman, the innkeep"
   end
 
   test "Jev picks /say to brenna and the code adds the player's own words, unchanged", %{id: id} do

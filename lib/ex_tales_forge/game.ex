@@ -132,9 +132,9 @@ defmodule TalesForge.Game do
 
   # Rules
 
-  @doc "The skill level with its modifiers (`TalesForge.Game.Rules.Mechanics.effective_level/2`)."
-  @spec effective_level(map(), String.t()) :: non_neg_integer()
-  defdelegate effective_level(character, skill), to: Mechanics
+  @doc "The skill rows of a character: label, trained and effective level (`TalesForge.Game.Chronicle.SkillRows.of/1`)."
+  @spec skill_rows(map()) :: [map()]
+  defdelegate skill_rows(character), to: Chronicle.SkillRows, as: :of
 
   @doc "The stat of each skill (`TalesForge.Game.Rules.Mechanics.skill_stat_map/0`)."
   @spec skill_stat_map() :: %{String.t() => String.t()}
