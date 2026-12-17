@@ -64,7 +64,7 @@ defmodule TalesForge.Game.Chronicle.IntroductionsTest do
     {:ok, _payload} = Turn.run(session.id, {"Hello", action}, adapters: adapters, role: :playtest)
   end
 
-  # "Scene now" and "Present NPCs" of the GM prompt of `session`.
+  # "Scene now" and "Present people" of the GM prompt of `session`.
   defp gm_people(session) do
     context = Context.build_gm_context(session)
     present = context.intent_context["present_npcs"]
@@ -123,9 +123,9 @@ defmodule TalesForge.Game.Chronicle.IntroductionsTest do
   end
 
   describe "the GM prompt" do
-    test "a new Tin Valley session has no unknown name in Scene now or in the Present NPCs, except own_name" do
+    test "a new Tin Valley session has no unknown name in Scene now or in the Present people" do
       text = gm_people(tin_valley())
-      [scene, npcs] = String.split(text, "## Present NPCs", parts: 2)
+      [scene, people] = String.split(text, "## Present people", parts: 2)
 
       assert scene =~ "rolled sleeves dusted with flour"
       assert scene =~ ~r/\(person_\d+\)/
@@ -133,17 +133,14 @@ defmodule TalesForge.Game.Chronicle.IntroductionsTest do
       for name <- ["Brenna Holt", "Marit Harrow", "(innkeep)", "(marit_harrow)"],
           do: refute(scene =~ name, name)
 
-      blocks = npcs |> String.split("\n", parts: 2) |> List.last() |> json()
-      brenna = Enum.find(blocks, &String.starts_with?(&1["own_name"] || "", "Brenna Holt"))
+      blocks = people |> String.split("\n", parts: 2) |> List.last() |> json()
+      brenna = Enum.find(blocks, &(&1["appearance"] =~ "rolled sleeves dusted with flour"))
 
+      assert Map.keys(brenna) == ["appearance", "id"]
       assert brenna["id"] =~ ~r/^person_\d+$/
-      refute Map.has_key?(brenna, "name")
-      assert brenna["own_name"] =~ "Say it only when this person gives their own name."
-
-      others = Enum.reject(blocks, &(&1 == brenna))
-      refute Jason.encode!(others) =~ "Brenna Holt"
-      refute Jason.encode!(others) =~ ~r/brenna holt/i
-      refute npcs =~ ~s("id": "innkeep")
+      refute people =~ ~r/brenna holt/i
+      refute people =~ "own_name"
+      refute people =~ ~s("id": "innkeep")
     end
 
     test "after knows, the name is in Scene now and in the block" do
@@ -153,7 +150,7 @@ defmodule TalesForge.Game.Chronicle.IntroductionsTest do
       assert text =~ "Present: "
       assert text =~ "Brenna Holt (innkeep)"
       assert text =~ ~s("name": "Brenna Holt")
-      refute text =~ "own_name\": \"Brenna Holt"
+      refute text =~ "own_name"
     end
   end
 
@@ -172,6 +169,7 @@ defmodule TalesForge.Game.Chronicle.IntroductionsTest do
 
       brenna = Enum.find(panel.(), &(&1.id == "innkeep"))
       assert brenna.name =~ "rolled sleeves dusted with flour"
+      assert %{role: nil, known?: false} = brenna
       refute Enum.any?(panel.(), &(&1.name == "Brenna Holt"))
 
       Chronicle.run(
@@ -179,7 +177,8 @@ defmodule TalesForge.Game.Chronicle.IntroductionsTest do
         {:know, Cast.player(session.id), Session.id(session.id, "innkeep")}
       )
 
-      assert Enum.find(panel.(), &(&1.id == "innkeep")).name == "Brenna Holt"
+      assert %{name: "Brenna Holt", role: "innkeep", known?: true} =
+               Enum.find(panel.(), &(&1.id == "innkeep"))
     end
   end
 

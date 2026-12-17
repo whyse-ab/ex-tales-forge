@@ -186,39 +186,4 @@ defmodule TalesForge.Characters.Cast.FirstMeeting do
       {id, status(npc, character_name)}
     end)
   end
-
-  @doc """
-  The GM rule for the present NPCs, or nil when no NPC meets the character
-  for the first time and no NPC has hooks. `npcs` are `{name, status,
-  hooks?}`.
-
-      iex> TalesForge.Characters.Cast.FirstMeeting.rule([{"Brenna Holt", :has_met, false}])
-      nil
-      iex> TalesForge.Characters.Cast.FirstMeeting.rule([{"Mags Ferrow", :first_meeting, true}]) =~ "Mags Ferrow"
-      true
-  """
-  @spec rule([{String.t(), status(), boolean()}]) :: String.t() | nil
-  def rule(npcs) do
-    first = for {name, :first_meeting, _} <- npcs, do: name
-    hooks? = Enum.any?(npcs, fn {_, _, h} -> h end)
-
-    lines =
-      if(first != [],
-        do: [
-          "First meeting: #{Enum.join(first, ", ")} has never met the character. " <>
-            "They do not know the character and have never talked with them. " <>
-            ~s(No "back again", no "as I said", no "still thinking on" and no earlier offer. ) <>
-            "They may know the character by rumour or reputation, but they do not speak as if they talked before."
-        ],
-        else: []
-      ) ++
-        if(hooks?,
-          do: [
-            "Hooks are things an NPC can offer or say now. They are not things the NPC said to the character before."
-          ],
-          else: []
-        )
-
-    if lines != [], do: Enum.join(["## Meeting the character" | lines], "\n")
-  end
 end

@@ -6,13 +6,14 @@ defmodule TalesForge.World.Perception.VisionTest do
   alias TalesForge.Game.Sessions
   alias TalesForge.World.Perception
 
-  test "Crossroads GM prompt keeps Marta focus and stock, drops initiative internals" do
+  # #1029: the GM gets Marta as the character sees her, with no focus or stock.
+  test "Crossroads GM prompt has Marta by appearance, no focus, stock or initiative internals" do
     {:ok, session} = Sessions.create_session(%{name: "Perception Crossroads"})
     prompt = Assemble.format_gm_prompt(Context.build_gm_context(session))
 
-    assert prompt =~ "Marta"
-    assert prompt =~ "missing ledger"
-    assert prompt =~ "ale" or prompt =~ "Mug of Ale"
+    assert prompt =~ "Sharp-eyed woman in her forties"
+    refute prompt =~ "missing ledger"
+    refute prompt =~ ~s("stock":)
     refute prompt =~ "initiative_emitted"
     refute prompt =~ "concern_wait_ticks"
     refute prompt =~ "runtime_state"

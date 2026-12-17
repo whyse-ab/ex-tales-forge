@@ -7,7 +7,7 @@ defmodule TalesForge.Game.BrennaReworkTest do
   use TalesForge.DataCase, async: false
 
   alias TalesForge.AI.Prompt.Files
-  alias TalesForge.Characters.Roster
+  alias TalesForge.Characters
   alias TalesForge.Game.Sessions
   alias TalesForge.World.Pack
 
@@ -31,10 +31,10 @@ defmodule TalesForge.Game.BrennaReworkTest do
     assert length(brenna["hooks"]) == 5
   end
 
-  test "a session's GM sections carry Brenna with her hooks" do
+  test "a session's NPC Actor sheet carries Brenna with her hooks" do
     {:ok, default} = Sessions.create_session(%{adventure_id: "tin_valley"})
 
-    new = Roster.format_gm_sections(default.id, ["innkeep"])
+    new = Characters.actor_sheet(default.id, "innkeep", [])
     assert new =~ ~s("hooks")
     assert new =~ "Osric Vane"
     assert new =~ ~s("mood": "cheerful")
@@ -54,6 +54,6 @@ defmodule TalesForge.Game.BrennaReworkTest do
     assert gm =~ "Gestures and stock lines wear out"
 
     scene = Files.scene_system()
-    assert scene =~ "a host greets a newcomer warmly"
+    assert scene =~ "Never name a person the character does not know"
   end
 end

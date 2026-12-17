@@ -11,12 +11,9 @@ defmodule TalesForge.Characters.Roster do
   transaction, so the turn's NPC updates commit with the turn.
   """
 
-  alias TalesForge.Characters.Cast.FirstMeeting
   alias TalesForge.Characters.GameCharacter
   alias TalesForge.Characters.{Memory, People, Person}
-  alias TalesForge.Characters.Memory.Relationships
-  alias TalesForge.Characters.Roster.NpcBlock
-  alias TalesForge.Characters.Roster.Strangers
+  alias TalesForge.Characters.Roster.Seen
   alias TalesForge.Game.Schemas.GameSession
   alias TalesForge.Repo
 
@@ -52,16 +49,6 @@ defmodule TalesForge.Characters.Roster do
     session
     |> GameSession.changeset(%{world_state: world_state})
     |> Repo.update()
-  end
-
-  # The present NPCs, each with its score toward the player character. The
-  # score is read from its fact when the prompt is built.
-  defp present(session_id, present_npc_ids) do
-    player = Relationships.player_id(session_id)
-
-    for %Person{npc_id: id, row: row} = inst <- People.list(session_id),
-        id in present_npc_ids,
-        do: {inst, Relationships.score(row.id, player)}
   end
 
   @doc """
@@ -155,31 +142,20 @@ defmodule TalesForge.Characters.Roster do
   defp portrait(url), do: %{"portrait_url" => url}
 
   @doc """
-  The GM prompt sections for the present NPCs. Each NPC gets `"meeting"`
-  (`TalesForge.Characters.Cast.FirstMeeting`: first meeting or has met) and the GM
-  gets the first-meeting rule. `:character` is the character's name. `:stock`
-  is each NPC's stock on the chronicle, by slug (#920). `:strangers` are the
-  people that the character does not know by name, by slug (#1023): the
-  block of a stranger has its handle as `"id"` and its real name only in
-  `"own_name"`, and the first-meeting rule gives it by appearance.
+  The GM prompt section of the present people, as the player character sees
+  them (`TalesForge.Characters.Roster.Seen`, #1029). `:strangers` are the
+  people that the character does not know by name, by slug (#1023). `:ask`
+  is the `/ask` of the turn, for the refused ask of an NPC.
   """
   @spec format_gm_sections(Ecto.UUID.t(), [String.t()], keyword()) :: String.t()
   def format_gm_sections(session_id, present_npc_ids, opts \\ []) do
-    present = present(session_id, present_npc_ids)
-    strangers = opts[:strangers] || %{}
-    meeting = FirstMeeting.mark(present, opts[:character])
-
-    contexts =
-      Enum.map(present, fn {inst, score} ->
-        inst
-        |> NpcBlock.of(score, opts)
-        |> Map.put("meeting", to_string(meeting[inst.npc_id]))
-      end)
+    people =
+      for %Person{npc_id: id} = inst <- People.list(session_id), id in present_npc_ids, do: inst
 
     """
-    ## Present NPCs (merged definition + runtime)
-    #{Jason.encode!(Strangers.blocks(contexts, strangers), pretty: true)}
-    """ <> Strangers.meeting_rule(contexts, meeting, strangers)
+    ## Present people (as the character sees them)
+    #{Jason.encode!(Seen.blocks(people, opts[:strangers] || %{}, opts[:ask]), pretty: true)}
+    """
   end
 
   defp persist_memory(%Person{} = inst, %Note{summary: summary, tick: world_tick, about: about}) do

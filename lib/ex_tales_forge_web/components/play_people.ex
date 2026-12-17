@@ -3,9 +3,10 @@ defmodule TalesForgeWeb.PlayPeople do
   The people of the Visuals panel ("Present"): one card each with an avatar,
   name, role and wounds. The mood tag "troubled" shows only when the people
   present differ in it: when all of them are troubled, or none, no one gets
-  it (#1016). A person without a portrait gets an initials seal,
-  and a portrait is shown only when its URL is from our own content (an
-  absolute https URL or a /-relative path); anything else gets the seal.
+  it (#1016). A stranger gets a "?" seal and no role line (#1029). A known
+  person without a portrait gets an initials seal, and a portrait is shown
+  only when its URL is from our own content (an absolute https URL or a
+  /-relative path); anything else gets the seal.
   """
   use TalesForgeWeb, :html
 
@@ -22,7 +23,7 @@ defmodule TalesForgeWeb.PlayPeople do
         <.npc_avatar npc={npc} />
         <div class="min-w-0">
           <p class="truncate text-sm font-medium text-[var(--paper-ink)]">{npc.name}</p>
-          <p class="truncate text-xs text-[var(--paper-muted)]">
+          <p :if={npc.role} class="truncate text-xs text-[var(--paper-muted)]">
             {npc.role}<span :if={troubled?(npc) and not Enum.all?(@people, &troubled?/1)}> · troubled</span>
           </p>
           <p
@@ -63,7 +64,7 @@ defmodule TalesForgeWeb.PlayPeople do
         class="text-xs font-semibold uppercase text-[var(--paper-muted)]"
         aria-hidden="true"
       >
-        {npc_initials(@npc.name)}
+        {seal(@npc)}
       </span>
     </div>
     """
@@ -76,6 +77,10 @@ defmodule TalesForgeWeb.PlayPeople do
 
   defp own_content?(url) when is_binary(url), do: Regex.match?(@own_url, url)
   defp own_content?(_url), do: false
+
+  # A stranger gets "?": initials of the appearance tell nothing (#1029).
+  defp seal(%{known?: false}), do: "?"
+  defp seal(npc), do: npc_initials(npc.name)
 
   @doc "Up to two initials of a name; \"?\" without one."
   def npc_initials(name) when is_binary(name) do

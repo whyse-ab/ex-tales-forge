@@ -14,7 +14,7 @@ defmodule TalesForge.Game.PlayPanel do
   The people of the Present panel, from the world and the session's cast
   (`TalesForge.Characters.Cast`). A person in `strangers` (by slug,
   `TalesForge.Game.Chronicle.Strangers.of/1`) shows the appearance, not
-  the name (#1023). See TalesForgeWeb.PlayComponents.present_npcs/3.
+  the name (#1023), has `role: nil` and `known?: false` (#1029). See TalesForgeWeb.PlayComponents.present_npcs/3.
   """
   @spec present_npcs(map(), map(), map()) :: [map()]
   def present_npcs(world_state, cast, strangers)
@@ -31,18 +31,17 @@ defmodule TalesForge.Game.PlayPanel do
   defp person(npc_id, member, stranger) do
     detail = Cast.details(member)
 
-    %{
+    Map.merge(seen(detail, stranger), %{
       id: npc_id,
-      name: shown_name(detail, stranger),
-      role: detail["role"],
       concern_priority: detail["concern_priority"],
       portrait_url: detail["portrait_url"],
       wounds_label: wounds_label(member)
-    }
+    })
   end
 
-  defp shown_name(detail, nil), do: detail["name"]
-  defp shown_name(_detail, stranger), do: stranger["appearance"]
+  # A stranger shows the appearance, and no name or occupation (#1029).
+  defp seen(detail, nil), do: %{name: detail["name"], role: detail["role"], known?: true}
+  defp seen(_detail, stranger), do: %{name: stranger["appearance"], role: nil, known?: false}
 
   defp wounds_label(%{vitality: "dead"}), do: "dead"
 

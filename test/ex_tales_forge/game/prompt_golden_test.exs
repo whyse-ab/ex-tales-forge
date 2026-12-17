@@ -93,7 +93,7 @@ defmodule TalesForge.Game.PromptGoldenTest do
       {"intent context",
        session |> Context.build_intent_context() |> Context.format_intent_context()},
       {"npc gm sections",
-       Roster.format_gm_sections(session.id, present, stock: context.intent_context["npc_stock"])},
+       Roster.format_gm_sections(session.id, present, strangers: context.strangers)},
       {"scene messages", messages(Assemble.scene_messages(context))},
       {"gm turn 1", messages(gm_messages(context, 1, "look around"))},
       {"gm turn 4", messages(gm_messages(context, 4, "ask about the road"))}
