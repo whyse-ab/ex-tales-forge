@@ -184,6 +184,40 @@ defmodule TalesForge.Characters.Roster do
     """ <> Strangers.meeting_rule(contexts, meeting, strangers)
   end
 
+  @doc """
+  The NPC Actor sheet of the one NPC `npc_id` (decision 0068), or nil when the
+  session has no such NPC. The sheet has only this NPC's own mind: its name,
+  looks, OCEAN traits, Maslow level, mood, concerns, stock, hooks, memories
+  (secret memories too) and whether it has met the character. The options are
+  as in `format_gm_sections/3`, plus `:inventory`, the items that the NPC
+  carries.
+  """
+  @spec format_actor_sheet(Ecto.UUID.t(), String.t(), keyword()) :: String.t() | nil
+  def format_actor_sheet(session_id, npc_id, opts \\ []) do
+    case present(session_id, [npc_id]) do
+      [{inst, score}] -> "## You\n" <> Jason.encode!(actor_sheet(inst, score, opts), pretty: true)
+      [] -> nil
+    end
+  end
+
+  defp actor_sheet(%Person{} = inst, score, opts) do
+    definition = inst.personality
+    meeting = FirstMeeting.mark([{inst, score}], opts[:character])
+
+    inst
+    |> prompt_npc_context(score, {stock_of(opts, inst.npc_id), opts[:hooks]})
+    |> Map.drop(["personality_traits", "allowed_moves", "heard", "asked"])
+    |> Map.merge(%{
+      "ocean" => definition["ocean"] || get_in(definition, ["motivations", "personality_traits"]),
+      "maslow" => definition["maslow"],
+      "concerns" => Enum.map(List.wrap(definition["concerns"]), & &1["text"]),
+      "inventory" => Enum.map(List.wrap(opts[:inventory]), &Map.take(&1, [:name, :quantity])),
+      "memories" =>
+        Enum.map(inst.runtime_state["memories"] || [], &Map.take(&1, ~w(summary felt secret))),
+      "meeting" => to_string(meeting[inst.npc_id])
+    })
+  end
+
   defp persist_memory(%Person{} = inst, %Note{summary: summary, tick: world_tick, about: about}) do
     entry = %{
       "summary" => summary,

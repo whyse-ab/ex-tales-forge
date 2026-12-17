@@ -1,0 +1,191 @@
+defmodule TalesForge.Game.NpcActorTest do
+  @moduledoc """
+  Decision 0068 (#1036): an addressed `/say` or `/ask` goes to the NPC Actor
+  call of that one NPC. All other turns go to the GM narrator. The NPC Actor
+  prompt has only that NPC's mind. Jev is the stub
+  (`TalesForge.Game.Chronicle.TalkStub`) and the LLM is stubbed.
+  """
+  use TalesForge.DataCase, async: false
+
+  @moduletag :capture_log
+
+  import TalesForge.PlaytestHelpers, only: [stub_llm: 1]
+
+  alias TalesForge.Characters.People
+  alias TalesForge.Game.Actions.PlayerAction
+  alias TalesForge.Game.Actions.SingleAction
+  alias TalesForge.Game.Chronicle
+  alias TalesForge.Game.Chronicle.Cast
+  alias TalesForge.Game.Chronicle.Hooks
+  alias TalesForge.Game.Chronicle.Names
+  alias TalesForge.Game.Chronicle.Session
+  alias TalesForge.Game.Sessions
+  alias TalesForge.Game.Turn
+
+  @intro ~s(She sets down a mug. "Brenna Holt. This is my inn, and you are welcome in it.")
+  @brenna_secret "I keep a second ledger under the floor of the cellar"
+  @marit_secret "I owe the Ferrow house more than the widows know"
+
+  setup do
+    on_exit(fn ->
+      System.put_env("LLM_PROVIDER", "mock")
+      System.delete_env("XAI_API_KEY")
+
+      for key <- [:chronicle_talk_names, :chronicle_talk_reads],
+          do: Application.delete_env(:ex_tales_forge, key)
+    end)
+
+    {:ok, session} = Sessions.create_session(%{name: "Actor", adventure_id: "tin_valley"})
+    _ = Chronicle.run(session.id, :start)
+
+    test_pid = self()
+
+    stub_llm(fn
+      kind, user, _system when kind in [:gm, :npc_actor] ->
+        send(test_pid, {:llm, kind, user})
+        %{"narrative" => @intro}
+
+      _kind, _user, _system ->
+        :default
+    end)
+
+    %{id: session.id}
+  end
+
+  defp submit(id, text), do: assert({:ok, _} = Sessions.submit_message(id, text))
+
+  defp turn(id, text, action) do
+    action = PlayerAction.encode(%PlayerAction{overall_intent: text, action: action})
+    assert {:ok, _} = Turn.run(id, {text, action})
+  end
+
+  defp call_kind do
+    assert_received {:llm, kind, _user}
+    refute_received {:llm, _other, _user}
+    kind
+  end
+
+  defp secret!(id, slug, text) do
+    person = People.get(id, slug)
+
+    People.update!(
+      person,
+      Map.put(person.runtime_state, "memories", [%{"summary" => text, "secret" => true}])
+    )
+  end
+
+  describe "routing" do
+    test "an addressed /say goes to the NPC Actor", %{id: id} do
+      submit(id, "/say Good evening to brenna")
+      assert call_kind() == :npc_actor
+    end
+
+    test "an addressed /ask goes to the NPC Actor", %{id: id} do
+      submit(id, "/ask brenna about osric")
+      assert call_kind() == :npc_actor
+    end
+
+    test "an /ask that the engine refuses goes to the GM narrator", %{id: id} do
+      brenna = Session.id(id, "innkeep")
+      rows = Chronicle.load(id)
+      [%{id: other} | _] = Enum.reject(Hooks.hooks(rows), &(&1.id in Hooks.known(rows, brenna)))
+
+      submit(id, "/ask brenna about #{other}")
+      assert call_kind() == :gm
+    end
+
+    test "words to the room that nobody answers go to the GM narrator", %{id: id} do
+      brenna = %{"fact" => "at", "thing" => Session.id(id, "innkeep"), "place" => "market_square"}
+      _ = Chronicle.run(id, {:seed, [brenna]})
+
+      submit(id, "'evening! cold night isnt?")
+      assert_received {:llm, :gm, prompt}
+      assert prompt =~ "Nobody answers: the words fall flat."
+    end
+
+    test "a move goes to the GM narrator", %{id: id} do
+      turn(id, "I walk to the market square", %SingleAction{
+        action_type: :move,
+        target: "market_square"
+      })
+
+      assert call_kind() == :gm
+    end
+
+    test "/look goes to the GM narrator", %{id: id} do
+      turn(id, "/look", %SingleAction{action_type: :observe})
+      assert call_kind() == :gm
+    end
+
+    test "a solo action goes to the GM narrator", %{id: id} do
+      turn(id, "I sit by the fire and warm my hands", %SingleAction{action_type: :other})
+      assert call_kind() == :gm
+    end
+  end
+
+  describe "the NPC Actor prompt" do
+    test "Brenna's prompt has her own name, sheet and secrets, and no sheet of another person here",
+         %{id: id} do
+      secret!(id, "innkeep", @brenna_secret)
+      secret!(id, "marit_harrow", @marit_secret)
+      rows = Chronicle.load(id)
+      marit = Session.id(id, "marit_harrow")
+      present = Chronicle.Facts.perceived(rows, Session.id(id, "innkeep")).people
+      assert marit in present
+
+      submit(id, "/say Good evening to brenna")
+      assert_received {:llm, :npc_actor, prompt}
+
+      assert prompt =~ ~s("name": "Brenna Holt")
+      assert prompt =~ "rolled sleeves dusted with flour"
+      assert prompt =~ "Osric Vane, the Guild steward"
+      assert prompt =~ @brenna_secret
+      assert prompt =~ ~s("maslow": "belonging")
+      assert prompt =~ "Ale"
+      assert prompt =~ "## The room as you see it"
+      assert prompt =~ "<<player_text>>Good evening<</player_text>>"
+
+      refute prompt =~ ~s("name": "Marit Harrow")
+      refute prompt =~ @marit_secret
+      refute prompt =~ "Hard, careful and proud"
+      refute prompt =~ "Ferrow loan"
+      refute prompt =~ "guarded"
+
+      brenna_hooks = Hooks.known(rows, Session.id(id, "innkeep"))
+
+      for %{id: hook, text: text} <- Hooks.hooks(rows),
+          hook in Hooks.known(rows, marit),
+          hook not in brenna_hooks,
+          do: refute(prompt =~ text, hook)
+
+      for person <- present -- [marit],
+          slug = Session.slug(id, person),
+          %{"id" => item} <- Map.get(Cast.stock(id, [slug]), slug, []),
+          do: refute(prompt =~ ~s("id": "#{item}"), item)
+    end
+
+    test "the recent talk has the earlier turns between the character and Brenna", %{id: id} do
+      submit(id, "/say Good evening to brenna")
+      assert_received {:llm, :npc_actor, _first}
+
+      submit(id, "/say Any rooms free tonight? to brenna")
+      assert_received {:llm, :npc_actor, prompt}
+
+      assert prompt =~ "## Your recent talk with the character"
+      assert prompt =~ "/say Good evening to brenna"
+      assert prompt =~ "<<player_text>>Any rooms free tonight?<</player_text>>"
+    end
+  end
+
+  test "when the NPC Actor reply gives Brenna's name, the character knows it", %{id: id} do
+    Application.put_env(:ex_tales_forge, :chronicle_talk_names, %{@intro => "Brenna Holt"})
+    player = Cast.player(id)
+    brenna = Session.id(id, "innkeep")
+    refute Names.knows?(Chronicle.load(id), player, brenna)
+
+    submit(id, "/say What is your name? to brenna")
+    assert_received {:llm, :npc_actor, _prompt}
+
+    assert Names.knows?(Chronicle.load(id), player, brenna)
+  end
+end

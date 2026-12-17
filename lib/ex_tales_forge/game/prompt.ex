@@ -1,8 +1,13 @@
 defmodule TalesForge.Game.Prompt do
   @moduledoc """
-  Stage 5 of a turn: the GM context and the GM messages
-  (`TalesForge.AI.Prompt.Assemble.gm_messages/3`, built by `TalesForge.AI.Prompt`).
+  Stage 5 of a turn: the GM context and the messages of the turn's call.
   Writes `prompt`: `context` and `messages`.
+
+  On a `/say` or `/ask` turn with one NPC as the listener, the messages are
+  the NPC Actor messages of that NPC (`TalesForge.Game.NpcActor`, decision
+  0068), and `context.npc_actor` is its slug. On all other turns they are
+  the GM messages (`TalesForge.AI.Prompt.Assemble.gm_messages/3`), and
+  `context.npc_actor` is nil.
   """
 
   alias TalesForge.AI.Calls.Steps
@@ -14,6 +19,7 @@ defmodule TalesForge.Game.Prompt do
   alias TalesForge.Game.Chronicle.Say
   alias TalesForge.Game.Context
   alias TalesForge.Game.NarratedArrival
+  alias TalesForge.Game.NpcActor
   alias TalesForge.Game.Rules.Actions
   alias TalesForge.Game.Rules.Progression
   alias TalesForge.Game.Turn.State
@@ -31,12 +37,16 @@ defmodule TalesForge.Game.Prompt do
         |> put_clarify(turn.intent.clarify)
         |> Map.put(:npc_hooks, npc_hooks(turn))
 
-      messages =
-        Assemble.gm_messages(context, gm_turn(turn), role: turn.role)
+      context = Map.put(context, :npc_actor, NpcActor.npc(context.npc_hooks.ask))
 
-      %{turn | prompt: %{context: context, messages: messages}}
+      %{turn | prompt: %{context: context, messages: messages(turn, context)}}
     end)
   end
+
+  defp messages(turn, %{npc_actor: nil} = context),
+    do: Assemble.gm_messages(context, gm_turn(turn), role: turn.role)
+
+  defp messages(turn, %{npc_actor: npc} = context), do: NpcActor.messages(turn, context, npc)
 
   # What this turn adds to the GM context: the move, the premise findings,
   # the rest growth and the combat exchange.

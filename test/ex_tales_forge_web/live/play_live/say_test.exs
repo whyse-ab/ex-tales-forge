@@ -1,6 +1,7 @@
 defmodule TalesForgeWeb.PlayLive.SayTest do
   # #964: the player talks to the people around them with /say. Jev is the
-  # stub (`TalesForge.Game.Chronicle.TalkStub`) and the GM is a stubbed LLM.
+  # stub (`TalesForge.Game.Chronicle.TalkStub`), and the GM and the NPC Actor
+  # (decision 0068) are a stubbed LLM.
   use TalesForgeWeb.ConnCase, async: false
 
   import Phoenix.LiveViewTest
@@ -46,8 +47,8 @@ defmodule TalesForgeWeb.PlayLive.SayTest do
     test_pid = self()
 
     stub_llm(fn
-      :gm, user, _system ->
-        send(test_pid, {:gm_prompt, user})
+      kind, user, _system when kind in [:gm, :npc_actor] ->
+        send(test_pid, {:prompt, kind, user})
         %{"narrative" => @reply}
 
       _kind, _user, _system ->
@@ -60,14 +61,11 @@ defmodule TalesForgeWeb.PlayLive.SayTest do
 
   defp said(id), do: for(%{payload: %{"fact" => "said"} = f} <- Chronicle.load(id), do: f)
 
+  # What Brenna hears this turn in her NPC Actor prompt (decision 0068).
   defp brenna_heard(prompt) do
-    [_, npcs] = String.split(prompt, "## Present NPCs (merged definition + runtime)", parts: 2)
-    [json | _] = String.split(npcs, "\n## ", parts: 2)
-
-    json
-    |> Jason.decode!()
-    |> Enum.find(&String.starts_with?(&1["own_name"] || "", "Brenna Holt"))
-    |> Map.get("heard")
+    assert prompt =~ ~s("name": "Brenna Holt")
+    [_, heard] = String.split(prompt, "## This turn\n", parts: 2)
+    heard
   end
 
   for text <- ["Hello", "/say Hello", "'Hello"] do
@@ -77,8 +75,8 @@ defmodule TalesForgeWeb.PlayLive.SayTest do
       render(view)
 
       assert [%{"words" => "Hello"}] = said(id)
-      assert_received {:gm_prompt, prompt}
-      assert brenna_heard(prompt) =~ ~s("Hello")
+      assert_received {:prompt, :npc_actor, prompt}
+      assert brenna_heard(prompt) =~ "<<player_text>>Hello<</player_text>>"
 
       assert has_element?(view, ~s([id$="-player"]), "Hello")
       assert has_element?(view, ~s([id$="-gm"]), "Evening, love.")
@@ -104,8 +102,8 @@ defmodule TalesForgeWeb.PlayLive.SayTest do
 
     assert [%{"listener" => listener, "words" => "evening! cold night isnt?"}] = said(id)
     assert listener == Session.id(id, "innkeep")
-    assert_received {:gm_prompt, prompt}
-    assert brenna_heard(prompt) =~ ~s("evening! cold night isnt?")
+    assert_received {:prompt, :npc_actor, prompt}
+    assert brenna_heard(prompt) =~ "evening! cold night isnt?"
     refute prompt =~ "## The player speaks to the room"
     assert has_element?(view, ~s([id$="-gm"]), "Evening, love.")
     refute html =~ ~r/engine/i
@@ -118,7 +116,7 @@ defmodule TalesForgeWeb.PlayLive.SayTest do
     html = render(view)
 
     assert [%{"listener" => nil}] = said(id)
-    assert_received {:gm_prompt, prompt}
+    assert_received {:prompt, :gm, prompt}
     assert prompt =~ ~s(The player said to the room: "evening! cold night isnt?")
     assert prompt =~ "Nobody answers: the words fall flat."
     refute prompt =~ "group reaction"
