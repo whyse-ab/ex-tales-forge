@@ -210,8 +210,9 @@ defmodule TalesForgeWeb.PlayLive.SlashTest do
     assert TalesForge.Repo.aggregate(TalesForge.Game.Schemas.Turn, :count) == 0
   end
 
-  # #1022: /look is a casual glance, with no stock counts in the story.
-  test "the story after /look on a real tin_valley session shows the glance and no stock",
+  # #1022, #1031: /look shows the Game Master prose only. The engine line
+  # stays the narrator input and is not in the story.
+  test "the story after /look on a real tin_valley session shows the prose and no engine line",
        %{conn: conn} do
     {:ok, session} = Sessions.create_session(%{name: "Look", adventure_id: "tin_valley"})
     on_exit(fn -> stop(session.id) end)
@@ -219,10 +220,9 @@ defmodule TalesForgeWeb.PlayLive.SlashTest do
 
     view |> form("#action-form", %{message: "/look"}) |> render_submit()
 
-    text = view |> element("[id$='-engine']") |> render()
-    assert text =~ "A smoky common room"
-    assert text =~ "a worn bar lined with mugs"
-    for stock <- ["72", "Ale", "Bowl of Stew", "On the bar counter"], do: refute(text =~ stock)
+    assert has_element?(view, "[id$='-gm']", "The stub narrates.")
+    refute has_element?(view, "[id$='-engine']")
+    refute render(view) =~ "People here:"
   end
 
   describe "a /go on a real tin_valley session (#947)" do

@@ -12,7 +12,7 @@ A hired day-man from Ferrow who lodges at the Valley Inn.
 
 ## Appearance
 
-Ore dust in the creases of his hands and a mug that is never empty for long.
+A stocky middle-aged man in a grit-dusted wool coat, ore dust in the creases of his hands.
 
 ## Personality
 

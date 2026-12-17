@@ -12,7 +12,7 @@ A Guild-hired pick at the tin shaft. He is a man, not the Guild.
 
 ## Appearance
 
-Dust in the creases of his face, a cracked lamp, fingers stained grey-green.
+A wiry older man in a dusty coat, fingers stained grey-green, carrying a cracked lamp.
 
 ## Personality
 

@@ -17,7 +17,7 @@ defmodule TalesForge.Game.Chronicle.Commands.LookTest do
     text = :tin_valley |> new() |> play(["/look"]) |> reply()
 
     assert text =~ "A smoky common room with low beams"
-    assert text =~ "Flour on her sleeves"
+    assert text =~ "rolled sleeves dusted with flour"
     assert text =~ "a worn bar lined with mugs"
     assert text =~ "a wide stone hearth"
 
@@ -36,8 +36,8 @@ defmodule TalesForge.Game.Chronicle.Commands.LookTest do
       |> reply()
 
     assert text =~ "Brenna Holt"
-    refute text =~ "Flour on her sleeves"
-    assert text =~ "A grey shawl, ink on her thumb"
+    refute text =~ "rolled sleeves dusted with flour"
+    assert text =~ "in a grey shawl, ink on her thumb"
     refute text =~ "Marit Harrow"
   end
 

@@ -12,7 +12,7 @@ Headwoman of Tin Valley and Tomas Harrow's widow. She keeps the tally and leads 
 
 ## Appearance
 
-A grey shawl, ink on her thumb from the tally book, and a straight back at the hearth table.
+A straight-backed woman in her fifties in a grey shawl, ink on her thumb.
 
 ## Personality
 

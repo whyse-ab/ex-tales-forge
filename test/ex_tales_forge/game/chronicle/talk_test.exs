@@ -124,7 +124,7 @@ defmodule TalesForge.Game.Chronicle.TalkTest do
     assert user =~ "The character sees people: Brenna"
   end
 
-  test "the start books the NPC role, and the narrator gets each person with the role (#1028)",
+  test "the start books the NPC role, and the narrator gets a stranger with no role (#1031)",
        %{id: id} do
     marit = %{id: "marit", name: "Marit", location_id: "inn", definition: %{"role" => "innkeep"}}
     [thing | _facts] = Start.facts_of(marit)
@@ -139,9 +139,9 @@ defmodule TalesForge.Game.Chronicle.TalkTest do
 
     said = Talk.player(id, "gavin", "/skills")
 
-    assert "a grey-haired woman, the innkeep" in said.narration.perceives.people
+    assert "a grey-haired woman" in said.narration.perceives.people
     assert_received {:llm_speak, _narrator, user}
-    assert user =~ "a grey-haired woman, the innkeep"
+    refute user =~ "the innkeep"
   end
 
   test "Jev picks /say to brenna and the code adds the player's own words, unchanged", %{id: id} do

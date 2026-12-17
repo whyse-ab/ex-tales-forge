@@ -23,7 +23,7 @@ defmodule TalesForgeWeb.PlayLiveTest do
     assert html =~ "wounds"
     assert html =~ "Coins"
     assert html =~ "Inventory"
-    assert html =~ "Flour on her sleeves"
+    assert html =~ "rolled sleeves dusted with flour"
     refute html =~ "Brenna Holt"
     refute html =~ "fee_copper"
 
@@ -159,7 +159,7 @@ defmodule TalesForgeWeb.PlayLiveTest do
 
     html = render(view)
     assert html =~ "Come in, come in."
-    assert html =~ "Flour on her sleeves"
+    assert html =~ "rolled sleeves dusted with flour"
     refute html =~ "Brenna Holt"
   end
 

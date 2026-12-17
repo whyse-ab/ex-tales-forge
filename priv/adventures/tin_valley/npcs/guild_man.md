@@ -12,7 +12,7 @@ A Miners Guild man who drinks in the Valley Inn common room.
 
 ## Appearance
 
-A guild badge on his coat, a mug in one hand and a worn ledger under his arm.
+A man in his thirties in a dark coat with a tin badge, a worn ledger under his arm.
 
 ## Personality
 

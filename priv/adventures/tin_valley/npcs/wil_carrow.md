@@ -12,7 +12,7 @@ A village boy of twelve. He watches every sword that comes into the inn.
 
 ## Appearance
 
-Thin, quick, too-short sleeves, and his father's silver coin on a string around his neck.
+A thin teenage boy in too-short sleeves, a silver coin on a string around his neck.
 
 ## Personality
 
