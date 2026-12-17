@@ -4,9 +4,9 @@ defmodule TalesForge.Game.Chronicle.Appearance do
   from its internal truth (name, mood, stock counts, container contents).
 
   A `thing` or `place` fact can carry an `"appearance"`. A thing with no
-  appearance shows its name. A place fact lists the appearances of its
-  fixtures and containers in `"appearances"`, one `<name>: <appearance>`
-  line each; a fixture or container with no line shows its name.
+  appearance shows its name. The fixtures and containers of a place get
+  their appearance at start from the `appearances` lines of the place, one
+  `<name>: <appearance>` line each (`Start.Rooms`).
 
   `glance/2` is the casual look (`/look`): the room, and the people, the
   fixtures and containers, and the loose things on the ground here, each by
@@ -57,7 +57,7 @@ defmodule TalesForge.Game.Chronicle.Appearance do
       room:
         Enum.join(["You are in #{place["name"] || here}." | List.wrap(place["appearance"])], " "),
       people: Enum.map(seen.people, &of(rows, &1)),
-      things: things(rows, place, seen.containers),
+      things: things(rows, here, seen.containers),
       ground: Enum.map(Facts.ground(rows, here), &of(rows, &1.id))
     }
   end
@@ -69,26 +69,17 @@ defmodule TalesForge.Game.Chronicle.Appearance do
     %{items: seen.things ++ seen.ground, people: seen.people}
   end
 
-  # The fixtures and the visible containers of `place`, by the appearances
-  # of the place. A fixture that is a hidden container stays out of sight.
-  defp things(rows, place, seen) do
-    {shown, hidden} = containers(rows, place["id"], seen)
-
-    (Map.get(place, "fixtures", []) ++ shown)
-    |> Enum.uniq()
-    |> Enum.reject(&(&1 in hidden))
-    |> Enum.map(&(named(place["appearances"], &1) || &1))
-  end
-
-  # The names of the containers at `place`: the ones in `seen`, and the others.
-  defp containers(rows, place, seen) do
-    {shown, hidden} =
-      rows
-      |> Containers.ids("container")
-      |> Enum.filter(&(Containers.holder(rows, &1) == place))
-      |> Enum.split_with(&(&1 in seen))
-
-    {Enum.map(shown, &Facts.name(rows, &1)), Enum.map(hidden, &Facts.name(rows, &1))}
+  # The fixtures and the visible containers at the place `here`, each by the
+  # appearance on its `thing` fact. A hidden container stays out of sight.
+  defp things(rows, here, seen) do
+    rows
+    |> Facts.things()
+    |> Enum.filter(fn {id, thing} ->
+      Containers.holder(rows, id) == here and
+        (thing["kind"] == "fixture" or (thing["kind"] == "container" and id in seen))
+    end)
+    |> Enum.sort_by(fn {_id, thing} -> thing["kind"] != "fixture" end)
+    |> Enum.map(fn {id, _thing} -> of(rows, id) end)
   end
 
   defp of(rows, id) do

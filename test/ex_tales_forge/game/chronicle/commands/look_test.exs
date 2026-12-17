@@ -44,4 +44,26 @@ defmodule TalesForge.Game.Chronicle.Commands.LookTest do
 
     assert reply(s) == "You are in Inn yard. Mud and straw. You see: barrel."
   end
+
+  test "the thing facts of fixtures and containers carry their appearance, not the place fact" do
+    world = %{
+      "locations" => %{
+        "yard" => %{
+          "name" => "Inn yard",
+          "fixtures" => ["well", "barrel"],
+          "containers" => ["barrel"],
+          "appearances" => ["well: a mossy stone well", "barrel: a rain barrel"]
+        }
+      }
+    }
+
+    facts = world |> Places.of() |> Start.scene([])
+    thing = fn id -> Enum.find(facts, &(&1["fact"] == "thing" and &1["id"] == id)) end
+
+    assert thing.("yard_well")["appearance"] == "a mossy stone well"
+    assert thing.("yard_well")["kind"] == "fixture"
+    assert thing.("barrel")["appearance"] == "a rain barrel"
+    refute thing.("yard_barrel")
+    refute Enum.any?(facts, &(&1["fact"] == "place" and Map.has_key?(&1, "appearances")))
+  end
 end

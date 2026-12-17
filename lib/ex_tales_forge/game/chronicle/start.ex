@@ -79,12 +79,15 @@ defmodule TalesForge.Game.Chronicle.Start do
 
   @doc """
   The facts of a new chronicle: the `started` fact, the `places` facts
-  (`Places.of/1`) and the facts of each of `characters`.
+  (`Places.of/1`) and the facts of each of `characters`. The `appearances`
+  lines of a place go on the `thing` facts of its fixtures and containers
+  (`Rooms.facts/1`), not on the booked `place` fact (#1022).
   """
   @spec scene([map()], [character()]) :: [map()]
   def scene(places, characters) do
     room = Rooms.facts(places)
-    [%{"fact" => "started"} | places] ++ room ++ people(characters, [], room)
+    booked = Enum.map(places, &Map.delete(&1, "appearances"))
+    [%{"fact" => "started"} | booked] ++ room ++ people(characters, [], room)
   end
 
   # The facts of `characters`, with no hook that `rows` has already.

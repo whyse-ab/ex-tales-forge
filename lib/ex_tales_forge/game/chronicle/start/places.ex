@@ -17,7 +17,7 @@ defmodule TalesForge.Game.Chronicle.Start.Places do
   # The keys of a place that the movement and travel rules read, the
   # containers that `Start.Containers.room/1` books, the occupation that
   # keeps the place (`keeper`, #1010), and the appearances of its fixtures
-  # and containers (#1022).
+  # and containers that `Start.Rooms` books on their `thing` facts (#1022).
   @place_keys ~w(name aliases exits parent door checkpoint at scale cell_m fixtures containers keeper
                  appearances)
 
