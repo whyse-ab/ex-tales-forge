@@ -32,6 +32,7 @@ defmodule TalesForge.Game.Chronicle.Start do
   import Ecto.Query
 
   alias TalesForge.Characters.Schemas.GameCharacter
+  alias TalesForge.Game.Chronicle.Appearance
   alias TalesForge.Game.Chronicle.Facts
   alias TalesForge.Game.Chronicle.Skills
   alias TalesForge.Game.Chronicle.Start.Containers
@@ -116,7 +117,7 @@ defmodule TalesForge.Game.Chronicle.Start do
     goods = Goods.of(definition, id, holder)
 
     [
-      Containers.put_appearance(
+      Appearance.put(
         %{"fact" => "thing", "id" => id, "name" => character.name || id, "kind" => "person"},
         definition["appearance"]
       ),

@@ -38,9 +38,4 @@ defmodule TalesForge.Game.Chronicle.Start.Containers do
     facts = for(f <- booked, do: Map.get(f, :payload, f))
     for(%{"fact" => "thing", "kind" => "container", "id" => id} <- facts, do: id)
   end
-
-  @doc "The `thing` fact with `appearance`, or the fact as it is when `appearance` is nil."
-  @spec put_appearance(map(), String.t() | nil) :: map()
-  def put_appearance(thing, nil), do: thing
-  def put_appearance(thing, appearance), do: Map.put(thing, "appearance", appearance)
 end

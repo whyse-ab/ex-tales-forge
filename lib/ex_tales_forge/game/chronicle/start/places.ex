@@ -8,6 +8,7 @@ defmodule TalesForge.Game.Chronicle.Start.Places do
 
   import Ecto.Query
 
+  alias TalesForge.Game.Chronicle.Appearance
   alias TalesForge.Game.Rules.Movement
   alias TalesForge.Game.Schemas.GameSession
   alias TalesForge.Repo
@@ -16,7 +17,7 @@ defmodule TalesForge.Game.Chronicle.Start.Places do
   # The keys of a place that the movement and travel rules read, the
   # containers that `Start.Containers.room/1` books, the occupation that
   # keeps the place (`keeper`, #1010), and the appearances of its fixtures
-  # and containers that `/look` reads (#1022).
+  # and containers (#1022).
   @place_keys ~w(name aliases exits parent door checkpoint at scale cell_m fixtures containers keeper
                  appearances)
 
@@ -44,17 +45,9 @@ defmodule TalesForge.Game.Chronicle.Start.Places do
         location
         |> Map.take(@place_keys)
         |> Map.merge(%{"fact" => "place", "id" => id})
-        |> appearance(location)
+        |> Appearance.place(location)
       end)
 
     [%{"fact" => "features", "features" => World.features(world)} | places]
-  end
-
-  # The appearance of a place is its `appearance`, else its blurb (#1022).
-  defp appearance(fact, location) do
-    case location["appearance"] || location["blurb"] do
-      text when text in [nil, ""] -> fact
-      text -> Map.put(fact, "appearance", text)
-    end
   end
 end

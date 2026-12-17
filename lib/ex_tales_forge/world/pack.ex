@@ -46,6 +46,13 @@ defmodule TalesForge.World.Pack do
 
   @sheet_keys ~w(id name race stats skills)
 
+  # The optional place keys that are read as they are: the exit "leave" means
+  # (`door`), the place it is in (`parent`) and the size of its cells
+  # (`scale`) for `TalesForge.Game.Rules.Movement`, the occupation that keeps
+  # it (`keeper`), and what a character sees of it (`appearance`,
+  # `appearances`, #1022).
+  @plain_location_keys ~w(door parent scale keeper appearance appearances)
+
   @doc """
   Loads and validates a pack with the extensions of `features`. Raises
   `ArgumentError` on a broken pack.
@@ -495,36 +502,20 @@ defmodule TalesForge.World.Pack do
       "fixtures" => List.wrap(attrs["fixtures"]),
       "ground_items" => List.wrap(attrs["ground_items"])
     }
+    |> Map.merge(Map.take(attrs, @plain_location_keys))
     |> put_movement_keys(attrs)
     |> maybe_put_location("containers", attrs["containers"] && List.wrap(attrs["containers"]))
-    |> maybe_put_location("keeper", attrs["keeper"])
-    |> maybe_put_location("appearance", attrs["appearance"])
-    |> maybe_put_location(
-      "appearances",
-      attrs["appearances"] && appearances(attrs["appearances"])
-    )
   end
 
-  # `appearances:` lines `<name>: <appearance>` as a map of name to appearance.
-  defp appearances(lines) do
-    Map.new(List.wrap(lines), fn line ->
-      [name, text] = String.split(line, ":", parts: 2)
-      {String.trim(name), String.trim(text)}
-    end)
-  end
-
-  # Optional movement keys (`TalesForge.Game.Rules.Movement`): other names for the
-  # place, the exit "leave" means, whether travel through it stops here, and
-  # the place it is in (`parent`), with its position there (`at`) and the
-  # size of its own cells (`scale`, `cell_m`), see TalesForge.Game.Rules.Travel.
+  # Optional movement keys (`TalesForge.Game.Rules.Movement`) that need a
+  # change: other names for the place, whether travel through it stops here,
+  # its position in its parent (`at`) and the size of its own cells
+  # (`cell_m`), see TalesForge.Game.Rules.Travel.
   defp put_movement_keys(location, attrs) do
     location
     |> maybe_put_location("aliases", attrs["aliases"] && List.wrap(attrs["aliases"]))
-    |> maybe_put_location("door", attrs["door"])
     |> maybe_put_location("checkpoint", if(attrs["checkpoint"] == true, do: true))
-    |> maybe_put_location("parent", attrs["parent"])
     |> maybe_put_location("at", attrs["at"] && attrs["at"] |> List.wrap() |> Enum.map(&number/1))
-    |> maybe_put_location("scale", attrs["scale"])
     |> maybe_put_location("cell_m", attrs["cell_m"] && number(attrs["cell_m"]))
   end
 

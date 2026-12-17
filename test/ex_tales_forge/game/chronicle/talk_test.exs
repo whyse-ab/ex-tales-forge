@@ -89,7 +89,7 @@ defmodule TalesForge.Game.Chronicle.TalkTest do
 
     assert said.narration.perceives == %{items: ["bar counter", "axe"], people: ["Brenna"]}
     assert_received {:llm_speak, narrator, user}
-    assert narrator =~ "Survey the scene in two or three plain sentences"
+    assert narrator =~ "When the character looks around, survey the scene"
     refute user =~ "stew"
     refute user =~ ~r/\d/
   end

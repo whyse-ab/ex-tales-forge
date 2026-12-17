@@ -6,6 +6,7 @@ defmodule TalesForge.Game.Chronicle.Start.Rooms do
   """
 
   alias TalesForge.Characters
+  alias TalesForge.Game.Chronicle.Appearance
   alias TalesForge.Game.Chronicle.Start.Containers
 
   @doc """
@@ -15,8 +16,8 @@ defmodule TalesForge.Game.Chronicle.Start.Rooms do
   example `closed chest: torch`. `locked` books `closed` and `locked` (#980).
   `hidden` books `hidden`: the container is out of sight until it is revealed
   (#1009). The container id is the name with `_` for each space. Each item
-  is an item catalogue id, one of each. A container and an item carry their
-  appearance when the place's `"appearances"` or the catalogue has one (#1022).
+  is an item catalogue id, one of each. An item carries the appearance that
+  the catalogue gives (#1022).
   """
   @spec facts([map()]) :: [map()]
   def facts(places) do
@@ -24,17 +25,16 @@ defmodule TalesForge.Game.Chronicle.Start.Rooms do
 
     for %{"fact" => "place", "id" => place} = fact <- places,
         entry <- Map.get(fact, "containers", []),
-        authored <- authored(entry, {place, fact["appearances"] || %{}}, catalogue),
+        authored <- authored(entry, place, catalogue),
         do: authored
   end
 
-  defp authored(entry, {place, appearances}, catalogue) do
+  defp authored(entry, place, catalogue) do
     [what | items] = String.split(entry, ~r/\s*[:,]\s*/, trim: true)
     {states, name} = states(String.trim(what))
     id = String.replace(name, " ", "_")
-    [thing, at] = Containers.container(id, name, place)
 
-    [Containers.put_appearance(thing, appearances[name]), at] ++
+    Containers.container(id, name, place) ++
       Enum.map(states, &%{"fact" => &1, "thing" => id}) ++
       Enum.flat_map(items, &item(Map.fetch!(catalogue, &1), id))
   end
@@ -50,7 +50,7 @@ defmodule TalesForge.Game.Chronicle.Start.Rooms do
 
   defp item(item, container) do
     [
-      Containers.put_appearance(
+      Appearance.put(
         %{
           "fact" => "thing",
           "id" => item["id"],

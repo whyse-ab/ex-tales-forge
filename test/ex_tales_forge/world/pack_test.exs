@@ -4,6 +4,7 @@ defmodule TalesForge.World.PackTest do
   alias TalesForge.Characters.People
 
   alias TalesForge.Characters.Roster
+  alias TalesForge.Game.Chronicle.Appearance
   alias TalesForge.Game.Sessions
   alias TalesForge.Repo
   alias TalesForge.World.Crossroads
@@ -21,8 +22,12 @@ defmodule TalesForge.World.PackTest do
       inn = Pack.load("tin_valley").locations["valley_inn"]
 
       assert inn["appearance"] =~ "A smoky common room"
-      assert inn["appearances"]["bar counter"] =~ "a worn bar lined with mugs"
-      assert inn["appearances"]["hearth"] =~ "a wide stone hearth"
+
+      assert "bar counter: a worn bar lined with mugs, with a steaming stew pot behind it" in inn[
+               "appearances"
+             ]
+
+      assert Appearance.named(inn["appearances"], "hearth") =~ "a wide stone hearth"
 
       ale = Enum.find(TalesForge.Characters.item_catalogue(), &(&1["id"] == "ale_mug"))
       assert ale["appearance"] == "a foaming mug of ale"

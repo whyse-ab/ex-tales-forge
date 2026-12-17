@@ -11,7 +11,7 @@
   - A place: the `appearance:` line of its frontmatter, else its blurb.
   - A fixture or a container: its line in the `appearances:` list of its place, else its name.
   - An item: its `"appearance"` in `priv/characters/items.json`, else its name.
-  - The `thing` and `place` facts that a new tale books carry the appearance.
+  - A new tale books the appearance on the `thing` facts of people and items, and on the `place` facts. A `place` fact also carries the `appearances:` lines of its fixtures and containers.
 - `/look` is casual. It gives the room, the people, the fixtures and containers, and the loose things on the ground, by appearance. It gives no moods, no counts, no contents of containers and no hidden things. The narrator surveys the scene from this glance only.
 - `/search` is thorough. A later issue adds it.
 - Names stay behind the appearance until a `knows` fact is booked. The next issue adds this.

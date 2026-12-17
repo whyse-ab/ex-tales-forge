@@ -11,7 +11,7 @@ defmodule TalesForge.Game.Chronicle.Start.Goods do
   """
 
   alias TalesForge.Characters
-  alias TalesForge.Game.Chronicle.Start.Containers
+  alias TalesForge.Game.Chronicle.Appearance
 
   @typedoc "One stack of starting goods and its holder."
   @type goods :: %{
@@ -71,7 +71,7 @@ defmodule TalesForge.Game.Chronicle.Start.Goods do
     thing =
       %{"fact" => "thing", "id" => goods.id, "name" => goods.name, "kind" => "item"}
       |> then(&if goods.value, do: Map.put(&1, "copper_value", goods.value), else: &1)
-      |> Containers.put_appearance(goods.appearance)
+      |> Appearance.put(goods.appearance)
 
     at = %{
       "fact" => "at",
