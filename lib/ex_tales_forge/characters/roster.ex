@@ -15,7 +15,7 @@ defmodule TalesForge.Characters.Roster do
   alias TalesForge.Characters.GameCharacter
   alias TalesForge.Characters.{Memory, People, Person}
   alias TalesForge.Characters.Memory.Relationships
-  alias TalesForge.Characters.Roster.Hooks
+  alias TalesForge.Characters.Roster.NpcBlock
   alias TalesForge.Characters.Roster.Strangers
   alias TalesForge.Game.Schemas.GameSession
   alias TalesForge.Repo
@@ -171,10 +171,8 @@ defmodule TalesForge.Characters.Roster do
 
     contexts =
       Enum.map(present, fn {inst, score} ->
-        stock = {stock_of(opts, inst.npc_id), opts[:hooks]}
-
         inst
-        |> prompt_npc_context(score, stock)
+        |> NpcBlock.of(score, opts)
         |> Map.put("meeting", to_string(meeting[inst.npc_id]))
       end)
 
@@ -182,40 +180,6 @@ defmodule TalesForge.Characters.Roster do
     ## Present NPCs (merged definition + runtime)
     #{Jason.encode!(Strangers.blocks(contexts, strangers), pretty: true)}
     """ <> Strangers.meeting_rule(contexts, meeting, strangers)
-  end
-
-  @doc """
-  The NPC Actor sheet of the one NPC `npc_id` (decision 0068), or nil when the
-  session has no such NPC. The sheet has only this NPC's own mind: its name,
-  looks, OCEAN traits, Maslow level, mood, concerns, stock, hooks, memories
-  (secret memories too) and whether it has met the character. The options are
-  as in `format_gm_sections/3`, plus `:inventory`, the items that the NPC
-  carries.
-  """
-  @spec format_actor_sheet(Ecto.UUID.t(), String.t(), keyword()) :: String.t() | nil
-  def format_actor_sheet(session_id, npc_id, opts \\ []) do
-    case present(session_id, [npc_id]) do
-      [{inst, score}] -> "## You\n" <> Jason.encode!(actor_sheet(inst, score, opts), pretty: true)
-      [] -> nil
-    end
-  end
-
-  defp actor_sheet(%Person{} = inst, score, opts) do
-    definition = inst.personality
-    meeting = FirstMeeting.mark([{inst, score}], opts[:character])
-
-    inst
-    |> prompt_npc_context(score, {stock_of(opts, inst.npc_id), opts[:hooks]})
-    |> Map.drop(["personality_traits", "allowed_moves", "heard", "asked"])
-    |> Map.merge(%{
-      "ocean" => definition["ocean"] || get_in(definition, ["motivations", "personality_traits"]),
-      "maslow" => definition["maslow"],
-      "concerns" => Enum.map(List.wrap(definition["concerns"]), & &1["text"]),
-      "inventory" => Enum.map(List.wrap(opts[:inventory]), &Map.take(&1, [:name, :quantity])),
-      "memories" =>
-        Enum.map(inst.runtime_state["memories"] || [], &Map.take(&1, ~w(summary felt secret))),
-      "meeting" => to_string(meeting[inst.npc_id])
-    })
   end
 
   defp persist_memory(%Person{} = inst, %Note{summary: summary, tick: world_tick, about: about}) do
@@ -233,40 +197,5 @@ defmodule TalesForge.Characters.Roster do
 
     %Person{row: row} = People.update!(inst, Map.put(inst.runtime_state, "memories", memories))
     Memory.Rows.add!(row, entry, about)
-  end
-
-  defp stock_of(opts, npc_id), do: opts |> Keyword.get(:stock, %{}) |> Map.get(npc_id, [])
-
-  # `stock` is the NPC's stock on the chronicle (#920): a list, or
-  # `{list, hooks}`, where `hooks` is the chronicle view of the NPC's hooks and
-  # allowed moves (#899, `Roster.Hooks`).
-  defp prompt_npc_context(%Person{} = inst, score, {stock, hooks}),
-    do: inst |> prompt_npc_context(score, stock) |> Hooks.put(inst.personality["hooks"], hooks)
-
-  defp prompt_npc_context(%Person{} = inst, score, stock) do
-    definition = inst.personality
-    runtime = inst.runtime_state
-    concern = runtime["current_concern"] || %{}
-    motivations = definition["motivations"] || %{}
-
-    %{
-      "id" => inst.npc_id,
-      "name" => Map.get(definition, "name", inst.npc_id),
-      "role" => Map.get(definition, "role"),
-      "appearance" => Map.get(definition, "appearance"),
-      "personality" => Map.get(definition, "personality"),
-      "personality_traits" => motivations["personality_traits"],
-      "mood" => runtime["mood"],
-      "relationship" => score,
-      "stock" => visible_stock(stock),
-      "concern_focus" => concern["focus"]
-    }
-    |> Hooks.put(definition["hooks"], nil)
-  end
-
-  defp visible_stock(stock) do
-    stock
-    |> List.wrap()
-    |> Enum.map(&Map.take(&1, ["id", "name", "price_copper", "quantity"]))
   end
 end

@@ -11,7 +11,6 @@ defmodule TalesForge.Game.NpcActor do
 
   import Ecto.Query
 
-  alias TalesForge.AI.Prompt.Files
   alias TalesForge.Characters
   alias TalesForge.Game.Chronicle.Cast
   alias TalesForge.Game.Chronicle.Commands
@@ -58,8 +57,12 @@ defmodule TalesForge.Game.NpcActor do
       |> Enum.reject(&(&1 in [nil, ""]))
       |> Enum.map_join("\n\n", &String.trim/1)
 
-    [%{role: "system", content: Files.npc_actor_system()}, %{role: "user", content: user}]
+    [%{role: "system", content: system()}, %{role: "user", content: user}]
   end
+
+  # The template, read at runtime: a release has priv in another place.
+  defp system,
+    do: File.read!(Path.join(:code.priv_dir(:ex_tales_forge), "prompts/npc_actor_system.txt"))
 
   defp sheet(context, npc, inventory) do
     Characters.actor_sheet(context.session_id, npc,

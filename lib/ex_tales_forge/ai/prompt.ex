@@ -222,10 +222,6 @@ defmodule TalesForge.AI.Prompt.Files do
   @spec narrator_system() :: String.t()
   def narrator_system, do: read_prompt("narrator_system.txt")
 
-  @doc "System prompt of the NPC Actor call (`npc_actor_system.txt`, decision 0068)."
-  @spec npc_actor_system() :: String.t()
-  def npc_actor_system, do: read_prompt("npc_actor_system.txt")
-
   @doc """
   Task prompt of a GM turn, message 3, for an app role. The
   prompt is the fragments in `priv/prompts/gm_system/` that
