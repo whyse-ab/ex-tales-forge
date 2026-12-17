@@ -3,7 +3,7 @@ player_safe: true
 title: Swords of Tin Valley
 ---
 
-In Ferrow, the market town beyond the pass, Elin Harrow found you. She is sixteen, and she came over the mountains alone with the widows' purse under her coat. Her mother, Marit, is headwoman of Tin Valley. Last spring a cave-in killed ten of the twelve men who worked the mine, Elin's father among them. The widows must get their tin to Ferrow before the pass closes for the winter, or the bank takes the mine. The road is not safe, so they need swords.
+In Ferrow, the market town beyond the pass, Elin Harrow found you. She is young, and she came over the mountains alone with the widows' purse under her coat. Her mother, Marit, is headwoman of Tin Valley. Last spring a cave-in killed ten of the twelve men who worked the mine, Elin's father among them. The widows must get their tin to Ferrow before the pass closes for the winter, or the bank takes the mine. The road is not safe, so they need swords.
 
 You took the widows' terms: board, a share of the sale, and pay only after the tin is sold. Then you hired fighters, and the company set out with Old Rook's wagon.
 
