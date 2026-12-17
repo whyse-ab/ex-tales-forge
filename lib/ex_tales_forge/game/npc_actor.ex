@@ -9,8 +9,6 @@ defmodule TalesForge.Game.NpcActor do
   another person.
   """
 
-  import Ecto.Query
-
   alias TalesForge.Characters
   alias TalesForge.Game.Chronicle.Cast
   alias TalesForge.Game.Chronicle.Commands
@@ -18,12 +16,9 @@ defmodule TalesForge.Game.NpcActor do
   alias TalesForge.Game.Chronicle.Names
   alias TalesForge.Game.Chronicle.Session
   alias TalesForge.Game.Context
-  alias TalesForge.Game.Schemas.Turn
   alias TalesForge.Game.Turn.State
-  alias TalesForge.Repo
 
-  # The saved turns that the recent talk reads, and the most it shows.
-  @scan 12
+  # The most earlier words the recent talk shows.
   @talk 3
 
   @doc """
@@ -50,7 +45,7 @@ defmodule TalesForge.Game.NpcActor do
       [
         sheet(context, npc, Facts.inventory(rows, me)),
         room(rows, me),
-        talk(session.id, rows, {me, npc, player}),
+        talk(rows, {me, player}, context.npc_hooks.ask),
         Context.player_request_section(context),
         this_turn(context.npc_hooks.ask, Names.shown(rows, me, player))
       ]
@@ -80,53 +75,29 @@ defmodule TalesForge.Game.NpcActor do
     "## The room as you see it\n" <> text
   end
 
-  # The last saved turns in which the character spoke to this NPC: a `/say`
-  # with words of a `said` fact to the NPC, or an `/ask` that names the NPC.
-  defp talk(session_id, rows, {me, npc, player}) do
+  # The last words the character said to this NPC, from the `said` facts.
+  # This turn's `/say` booked its `said` fact first, and "This turn" shows
+  # those words, so the recent talk leaves them out.
+  defp talk(rows, {me, player}, ask) do
     said =
       for %{"speaker" => ^player, "listener" => ^me, "words" => words} <-
             Facts.facts(rows, "said"),
           do: words
 
-    names = names(rows, me, npc)
-
-    Turn
-    |> where([t], t.game_session_id == ^session_id)
-    |> order_by([t], desc: t.turn_number)
-    |> limit(@scan)
-    |> Repo.all()
-    |> Enum.filter(&(said_to?(&1.player_action, said) or asked?(&1.player_action, names)))
-    |> Enum.take(@talk)
-    |> Enum.reverse()
+    said
+    |> earlier(ask)
+    |> Enum.take(-@talk)
     |> talk_section()
   end
 
-  defp names(rows, me, npc) do
-    name = Facts.word(rows, me)
-    [npc, name, name |> String.split() |> List.first()]
-  end
-
-  defp said_to?("'" <> _rest = action, said), do: Enum.any?(said, &String.contains?(action, &1))
-
-  defp said_to?("/say " <> _rest = action, said),
-    do: Enum.any?(said, &String.contains?(action, &1))
-
-  defp said_to?(_action, _said), do: false
-
-  defp asked?(action, names) do
-    case Commands.Ask.parse(String.split(action || "")) do
-      {:ok, %{person: person}} -> String.downcase(person) in names
-      _no_ask -> false
-    end
-  end
+  defp earlier(words, %{words: _}), do: Enum.drop(words, -1)
+  defp earlier(words, _ask), do: words
 
   defp talk_section([]), do: nil
 
-  defp talk_section(turns) do
+  defp talk_section(words) do
     lines =
-      Enum.map_join(turns, "\n", fn turn ->
-        "- The character: #{turn.player_action}\n  What happened: #{turn.narrative}"
-      end)
+      Enum.map_join(words, "\n", &"- The character said: <<player_text>>#{&1}<</player_text>>")
 
     "## Your recent talk with the character (already done)\n" <> lines
   end
