@@ -137,10 +137,27 @@ defmodule TalesForgeWeb.PlayLive.SlashTest do
     assert_push_event(view, "slash_fill", %{text: "/pick up small pouch"})
   end
 
+  # #1033: the hook name must be the full module name, or the hook does not mount.
+  test "the action form mounts the SlashInput hook by its full name", %{view: view} do
+    assert has_element?(
+             view,
+             ~s(#action-form[phx-hook="TalesForgeWeb.PlayComponents.SlashInput"])
+           )
+
+    refute has_element?(view, ~s(#action-form[phx-hook=".SlashInput"]))
+  end
+
+  test "a tap on the / button fills / and shows the verbs allowed now", %{view: view} do
+    view |> element("#slash-open") |> render_click()
+    assert_push_event(view, "slash_fill", %{text: "/"})
+    assert chips(view) == ["/look", "/leads", "/skills", "/pick up", "/buy", "/give", "/say"]
+  end
+
   test "a tap on a chip fills the input", %{view: view} do
     type(view, "/b")
     view |> element("#slash-suggestions button", "/buy") |> render_click()
     assert_push_event(view, "slash_fill", %{text: "/buy "})
+    assert chips(view) == ["stew from brenna"]
 
     view |> element("#slash-suggestions button", "stew from brenna") |> render_click()
     assert_push_event(view, "slash_fill", %{text: "/buy stew from brenna"})
