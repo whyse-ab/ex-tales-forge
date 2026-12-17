@@ -33,6 +33,7 @@ defmodule TalesForge.Game.Chronicle.Talk do
 
   alias TalesForge.Game.Chronicle
   alias TalesForge.Game.Chronicle.Command
+  alias TalesForge.Game.Chronicle.Commands.Look
   alias TalesForge.Game.Chronicle.Facts
   alias TalesForge.Game.Chronicle.Talk.Question
   alias TalesForge.Game.Chronicle.Talk.Read
@@ -40,6 +41,12 @@ defmodule TalesForge.Game.Chronicle.Talk do
   @narrator "You are the narrator of a fantasy tale. Narrate in two or three sentences, " <>
               "in the second person, what the character does and perceives. " <>
               "Use only the facts below. Add no items, coins or outcomes."
+
+  # `/look` is a casual glance (#1022, decision 0064): the narrator surveys the scene.
+  @survey "You are the narrator of a fantasy tale. The character looks around. " <>
+            "Survey the scene in two or three plain sentences, in the second person: " <>
+            "the room, the people and what stands out. Use only what the character sees below. " <>
+            "Never list items or stock, and add no coins or outcomes."
 
   @typedoc "What the engine resolved for one line, and the prose on top of it."
   @type said :: %{
@@ -113,21 +120,31 @@ defmodule TalesForge.Game.Chronicle.Talk do
   defp narrate(%{session_id: session_id, actor: actor} = said) do
     rows = Chronicle.load(session_id)
 
+    {prompt, perceives} = seen(said.command, rows, actor)
+
     narration = %{
       actor: Facts.name(rows, actor),
       outcome: said.outcome,
       facts: said.facts,
-      perceives: Facts.perceives(rows, actor)
+      perceives: perceives
     }
 
     prose =
-      case adapter().speak(@narrator, narration_text(narration), session_id: session_id) do
+      case adapter().speak(prompt, narration_text(narration), session_id: session_id) do
         {:ok, prose} -> prose
         {:error, _reason} -> nil
       end
 
     said |> Map.merge(%{narration: narration, prose: prose}) |> Map.drop([:session_id, :actor])
   end
+
+  # A `/look` gives the narrator only the glance: appearances, no contents and no counts.
+  defp seen(%Command{verb: :look}, rows, actor) do
+    glance = Look.glance(rows, actor)
+    {@survey, %{items: glance.things ++ glance.ground, people: glance.people}}
+  end
+
+  defp seen(_command, rows, actor), do: {@narrator, Facts.perceives(rows, actor)}
 
   defp narration_text(narration) do
     """

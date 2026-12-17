@@ -17,6 +17,17 @@ defmodule TalesForge.World.PackTest do
   end
 
   describe "Pack.load/1 tin_valley" do
+    test "reads appearance: and appearances: from a place file, and the item appearance (#1022)" do
+      inn = Pack.load("tin_valley").locations["valley_inn"]
+
+      assert inn["appearance"] =~ "A smoky common room"
+      assert inn["appearances"]["bar counter"] =~ "a worn bar lined with mugs"
+      assert inn["appearances"]["hearth"] =~ "a wide stone hearth"
+
+      ale = Enum.find(TalesForge.Characters.item_catalogue(), &(&1["id"] == "ale_mug"))
+      assert ale["appearance"] == "a foaming mug of ale"
+    end
+
     test "loads connected graph, pack NPCs, and three fronts" do
       pack = Pack.load("tin_valley")
 

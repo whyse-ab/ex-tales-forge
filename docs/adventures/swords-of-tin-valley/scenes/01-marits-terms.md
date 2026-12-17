@@ -29,3 +29,4 @@ Brenna sends the company to Marit. Marit sets her terms: no drinking with guild 
 8. Wil is beside the player when they step outside. (not yet)
 9. Greet the room on arrival. Brenna answers.
 10. At the start, the GM does not mention the lockbox or the chest.
+11. When the player looks around the Valley Inn, the story surveys the room and the people. It does not list what is on the bar or count stock.

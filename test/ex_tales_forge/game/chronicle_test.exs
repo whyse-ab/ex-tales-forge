@@ -70,9 +70,9 @@ defmodule TalesForge.Game.ChronicleTest do
   defp cmd(id, input), do: ChronicleTyped.run(id, "gavin", input)
   defp refusals(id), do: for(%{kind: "chronicle.refusal"} = row <- rows(id), do: row.payload)
 
-  test "/look lists what Gavin perceives", %{id: id} do
+  test "/look is a glance at what Gavin perceives, with no contents of the bar counter", %{id: id} do
     assert {:ok,
-            "You are in inn. People here: Brenna. On the ground: axe, small pouch. The bar counter is open. On the bar counter: stew."} =
+            "You are in inn. People here: Brenna. You see: bar counter. On the ground: axe; small pouch."} =
              cmd(id, "/look")
   end
 
@@ -81,7 +81,7 @@ defmodule TalesForge.Game.ChronicleTest do
     assert Chronicle.inventory(rows(id), "gavin") == [stack("axe")]
 
     assert {:ok,
-            "You are in inn. People here: Brenna. On the ground: small pouch. The bar counter is open. On the bar counter: stew."} =
+            "You are in inn. People here: Brenna. You see: bar counter. On the ground: small pouch."} =
              cmd(id, "/look")
   end
 

@@ -1,0 +1,47 @@
+defmodule TalesForge.Game.Chronicle.Commands.LookTest do
+  @moduledoc """
+  Issue #1022 (decision 0064): `/look` is a casual glance. It shows
+  appearances, never the contents of a container, stock counts, moods or
+  hidden things. No Jev, no LLM.
+  """
+  use TalesForge.DataCase, async: false
+
+  import TalesForge.Scenario
+
+  alias TalesForge.Game.Chronicle.Start
+  alias TalesForge.Game.Chronicle.Start.Places
+
+  defp reply(s), do: elem(TalesForge.Scenario.last(s).outcome, 1)
+
+  test "/look at the Valley Inn start gives the room, the people and the bar counter by appearance" do
+    text = :tin_valley |> new() |> play(["/look"]) |> reply()
+
+    assert text =~ "A smoky common room with low beams"
+    assert text =~ "Flour on her sleeves"
+    assert text =~ "a worn bar lined with mugs"
+    assert text =~ "a wide stone hearth"
+
+    for shown <- ["On the bar counter", "72", "Ale", "Bowl of Stew", "troubled"],
+        do: refute(text =~ shown, shown)
+  end
+
+  test "/look at the Valley Inn start names neither the chest nor the lockbox (decision 0060)" do
+    text = :tin_valley |> new() |> play(["/look"]) |> reply()
+
+    refute text =~ "chest"
+    refute text =~ "lockbox"
+  end
+
+  test "a place with no appearance uses its blurb, and a container with no appearance uses its name" do
+    world = %{
+      "locations" => %{
+        "yard" => %{"name" => "Inn yard", "blurb" => "Mud and straw.", "containers" => ["barrel"]}
+      }
+    }
+
+    gavin = %{id: "gavin", name: "Gavin", location_id: "yard", definition: %{}}
+    s = world |> Places.of() |> Start.scene([gavin]) |> new(as: "gavin") |> play(["/look"])
+
+    assert reply(s) == "You are in Inn yard. Mud and straw. You see: barrel."
+  end
+end

@@ -33,6 +33,9 @@ defmodule TalesForge.World.Pack do
   `"npc_hooks"` appends hooks to NPCs already loaded.
 
   A location's blurb is the first paragraph of its body under the heading.
+  An optional `appearance:` line is what a character sees of the place, and
+  an optional `appearances:` list of `<name>: <appearance>` lines is what a
+  character sees of its fixtures and containers (#1022).
   """
 
   alias TalesForge.Characters.{Defaults, Psyche}
@@ -495,6 +498,19 @@ defmodule TalesForge.World.Pack do
     |> put_movement_keys(attrs)
     |> maybe_put_location("containers", attrs["containers"] && List.wrap(attrs["containers"]))
     |> maybe_put_location("keeper", attrs["keeper"])
+    |> maybe_put_location("appearance", attrs["appearance"])
+    |> maybe_put_location(
+      "appearances",
+      attrs["appearances"] && appearances(attrs["appearances"])
+    )
+  end
+
+  # `appearances:` lines `<name>: <appearance>` as a map of name to appearance.
+  defp appearances(lines) do
+    Map.new(List.wrap(lines), fn line ->
+      [name, text] = String.split(line, ":", parts: 2)
+      {String.trim(name), String.trim(text)}
+    end)
   end
 
   # Optional movement keys (`TalesForge.Game.Rules.Movement`): other names for the

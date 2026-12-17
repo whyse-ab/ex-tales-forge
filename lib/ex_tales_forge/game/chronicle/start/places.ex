@@ -14,9 +14,11 @@ defmodule TalesForge.Game.Chronicle.Start.Places do
   alias TalesForge.World
 
   # The keys of a place that the movement and travel rules read, the
-  # containers that `Start.Containers.room/1` books, and the occupation that
-  # keeps the place (`keeper`, #1010).
-  @place_keys ~w(name aliases exits parent door checkpoint at scale cell_m fixtures containers keeper)
+  # containers that `Start.Containers.room/1` books, the occupation that
+  # keeps the place (`keeper`, #1010), and the appearances of its fixtures
+  # and containers that `/look` reads (#1022).
+  @place_keys ~w(name aliases exits parent door checkpoint at scale cell_m fixtures containers keeper
+                 appearances)
 
   @doc """
   The places of the session's world on the chronicle (#947): one `place` fact
@@ -42,8 +44,17 @@ defmodule TalesForge.Game.Chronicle.Start.Places do
         location
         |> Map.take(@place_keys)
         |> Map.merge(%{"fact" => "place", "id" => id})
+        |> appearance(location)
       end)
 
     [%{"fact" => "features", "features" => World.features(world)} | places]
+  end
+
+  # The appearance of a place is its `appearance`, else its blurb (#1022).
+  defp appearance(fact, location) do
+    case location["appearance"] || location["blurb"] do
+      text when text in [nil, ""] -> fact
+      text -> Map.put(fact, "appearance", text)
+    end
   end
 end

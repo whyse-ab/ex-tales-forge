@@ -1,5 +1,5 @@
 {
-  "_doc": "The item catalogue: the one id, name and copper_value (the listed value) of each item. Starting kits (creation.json starting_kit) and the items a player names in their own Carry text read it. An NPC stock row keeps its own price_copper as the trader's ask.",
+  "_doc": "The item catalogue: the one id, name and copper_value (the listed value) of each item, and an optional appearance (what a character sees; else the name). Starting kits (creation.json starting_kit) and the items a player names in their own Carry text read it. An NPC stock row keeps its own price_copper as the trader's ask.",
   "items": [
     {
       "id": "quills_letter",
@@ -14,12 +14,14 @@
     {
       "id": "ale_mug",
       "name": "Ale",
-      "copper_value": 2
+      "copper_value": 2,
+      "appearance": "a foaming mug of ale"
     },
     {
       "id": "bread_cheese",
       "name": "Bread and Cheese",
-      "copper_value": 2
+      "copper_value": 2,
+      "appearance": "a heel of bread with a wedge of cheese"
     },
     {
       "id": "lamp_oil",
@@ -34,12 +36,14 @@
     {
       "id": "stew_bowl",
       "name": "Bowl of Stew",
-      "copper_value": 5
+      "copper_value": 5,
+      "appearance": "a steaming bowl of stew"
     },
     {
       "id": "torch",
       "name": "torch",
-      "copper_value": 1
+      "copper_value": 1,
+      "appearance": "a pitch-soaked torch"
     },
     {
       "id": "sling",

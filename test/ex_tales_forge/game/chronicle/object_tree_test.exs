@@ -101,19 +101,20 @@ defmodule TalesForge.Game.Chronicle.ObjectTreeTest do
     assert holders(s, "torch") == ["chest"]
   end
 
-  test "/look lists the room, the people, the ground, the containers and open contents, not the closed chest" do
+  test "/look gives the room, the people, the ground and the containers, with no contents and no state" do
     s = new(@world, as: "gavin") |> play(["/drop axe", "/look"])
     text = look(s)
 
     assert text =~ "You are in Inn."
     assert text =~ "People here: Brenna."
     assert text =~ "On the ground: axe."
-    assert text =~ "The shelf is open."
-    assert text =~ "On the shelf: rope."
-    assert text =~ "The bar counter is open."
-    assert text =~ "On the bar counter: 3 stew."
-    assert text =~ "The chest is closed."
-    refute text =~ "torch"
+    assert text =~ "shelf"
+    assert text =~ "bar counter"
+    assert text =~ "chest"
+
+    for hidden <- ["rope", "stew", "torch", "3", "open", "closed"],
+        do: refute(text =~ hidden, hidden)
+
     assert_no_booking(s)
   end
 

@@ -83,6 +83,17 @@ defmodule TalesForge.Game.Chronicle.TalkTest do
     assert purses(id) == {5, 25}
   end
 
+  test "/look gives the narrator the glance with no contents or counts, and asks for a survey",
+       %{id: id} do
+    said = Talk.player(id, "gavin", "/look")
+
+    assert said.narration.perceives == %{items: ["bar counter", "axe"], people: ["Brenna"]}
+    assert_received {:llm_speak, narrator, user}
+    assert narrator =~ "Survey the scene in two or three plain sentences"
+    refute user =~ "stew"
+    refute user =~ ~r/\d/
+  end
+
   test "Jev picks /say to brenna and the code adds the player's own words, unchanged", %{id: id} do
     Application.put_env(:ex_tales_forge, :chronicle_talk_reads, %{
       "Good evening, mam" => "/say to brenna"
