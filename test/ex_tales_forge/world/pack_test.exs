@@ -163,6 +163,9 @@ defmodule TalesForge.World.PackTest do
                "It is the evening of your fourth day on the road. You have just come in from the cold."
              ]
 
+      assert world["objective"] ==
+               "See the widows' tin safe to Ferrow before the pass closes."
+
       assert "market_square" in world["locations"]["valley_inn"]["exits"]
 
       assert world["character"]["id"] == elara["id"]
@@ -265,6 +268,7 @@ defmodule TalesForge.World.PackTest do
       assert {:ok, session} = Sessions.create_session(%{})
 
       assert session.world_state["adventure_id"] == "crossroads_ledger"
+      refute Map.has_key?(session.world_state, "objective")
       square = session.world_state["locations"]["crossroads_square"]
       assert square
 

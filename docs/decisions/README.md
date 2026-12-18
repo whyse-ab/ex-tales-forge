@@ -84,3 +84,4 @@ Each file has:
 - [0067, A / button opens the command chips, and a chip tap fills the input](0067-a-slash-button-opens-the-command-chips.md)
 - [0068, The GM narrates the world, and the NPC Actor answers addressed talk](0068-gm-and-npc-actor-split.md)
 - [0069, The GM narrator gets only what the player character knows and observes](0069-gm-gets-only-what-the-character-knows.md)
+- [0070, A static starting mission line shows under the Play header](0070-starting-mission-line-in-play.md)

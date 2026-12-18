@@ -168,6 +168,16 @@
   text-transform: none;
 }
 
+/* The pinned starting mission line sits in the room right under the header. */
+.ui-manuscript .play-objective {
+  --paper-ink: var(--ms-room-ink);
+  --paper-muted: var(--ms-room-muted);
+  --paper-accent: var(--ms-room-gold);
+  background: transparent;
+  border-bottom: 1px solid color-mix(in srgb, var(--ms-room-gold) 30%, transparent);
+  line-height: 1.35;
+}
+
 .ui-manuscript .play-roll-line {
   font-style: italic;
 }
@@ -197,6 +207,12 @@
        just above it. */
     height: calc(
       100dvh - 8rem - var(--ms-tap) - env(safe-area-inset-top) - env(safe-area-inset-bottom)
+    );
+  }
+
+  .ui-manuscript:has(#play-objective) #story-column {
+    height: calc(
+      100dvh - 10.5rem - var(--ms-tap) - env(safe-area-inset-top) - env(safe-area-inset-bottom)
     );
   }
 }

@@ -207,6 +207,7 @@ defmodule TalesForgeWeb.PlayLive do
       assign(assigns,
         location_name: Map.get(world, "location_name", "Unknown"),
         world_clock: Map.get(world, "world_clock", "—"),
+        objective: Map.get(world, "objective"),
         character: character,
         present_npcs: present_npcs(world, assigns.cast, assigns.strangers),
         last_exchange: last_exchange(world),
@@ -224,6 +225,7 @@ defmodule TalesForgeWeb.PlayLive do
         quick_stats={@quick_stats}
         admin_email={@admin_email}
       />
+      <.play_objective objective={@objective} />
 
       <%!-- Below lg the story panel fills the screen under the header (calc on
            dvh, so the phone toolbars do not cover the input), and the Scene,

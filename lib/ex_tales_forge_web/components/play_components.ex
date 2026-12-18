@@ -59,6 +59,27 @@ defmodule TalesForgeWeb.PlayComponents do
     """
   end
 
+  attr :objective, :string, default: nil
+
+  @doc """
+  The starting mission of the adventure (`world_state["objective"]`, #1037):
+  one compact line under `play_header/1`, so a phone shows it without the
+  Scene sheet. With no objective, it shows nothing.
+  """
+  @spec play_objective(map()) :: Phoenix.LiveView.Rendered.t()
+  def play_objective(assigns) do
+    ~H"""
+    <p
+      :if={@objective}
+      id="play-objective"
+      class="play-objective flex shrink-0 items-baseline gap-2 px-3 py-1 text-xs leading-snug sm:px-6 sm:text-sm"
+    >
+      <span class="play-label shrink-0">Goal</span>
+      <span class="min-w-0 text-[var(--paper-ink)]">{@objective}</span>
+    </p>
+    """
+  end
+
   attr :streams, :map, required: true
   attr :scene_loading, :boolean, required: true
   attr :thinking, :boolean, required: true

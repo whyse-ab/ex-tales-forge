@@ -522,6 +522,33 @@ defmodule TalesForgeWeb.PlayLiveTest do
     |> LazyHTML.text(separator: " ")
   end
 
+  describe "starting mission line (#1037)" do
+    test "a new Tin Valley game shows the Goal line under the header", %{conn: conn} do
+      {:ok, session} =
+        Sessions.create_session(%{name: "Mission", adventure_id: "tin_valley"})
+
+      {:ok, view, _html} = live(conn, ~p"/play/#{session.id}")
+
+      assert has_element?(view, "header + #play-objective", "Goal")
+
+      line = view |> element("#play-objective") |> render()
+      assert line =~ "See the widows&#39; tin safe to Ferrow before the pass closes."
+
+      for name <- ~w(Brenna Marit Lem Wil) do
+        refute line =~ name
+      end
+    end
+
+    test "a pack with no objective shows no mission line", %{conn: conn} do
+      {:ok, session} = Sessions.create_session(%{name: "No goal"})
+      refute Map.has_key?(session.world_state, "objective")
+
+      {:ok, view, _html} = live(conn, ~p"/play/#{session.id}")
+
+      refute has_element?(view, "#play-objective")
+    end
+  end
+
   describe "Admin link" do
     test "a team member sees the Admin link and no environment badge", %{conn: conn} do
       {:ok, session} =
