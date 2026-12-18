@@ -45,3 +45,4 @@ Good design is design that is easier to change than the alternative. Every decis
 - LLM replies use structured JSON with a strict schema.
 - Turn history is auditable: every turn is a `Turn` row.
 - Design, UX and plan docs live in docs/ on GitHub, never only on the bot box.
+- Domain words live in [docs/vocabulary.md](vocabulary.md). New code uses those words.
