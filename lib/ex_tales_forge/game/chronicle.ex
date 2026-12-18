@@ -99,6 +99,7 @@ defmodule TalesForge.Game.Chronicle do
   alias TalesForge.Game.Chronicle.Commands
   alias TalesForge.Game.Chronicle.Containers.Sight
   alias TalesForge.Game.Chronicle.Facts
+  alias TalesForge.Game.Chronicle.GridAsk
   alias TalesForge.Game.Chronicle.Move
   alias TalesForge.Game.Chronicle.Names
   alias TalesForge.Game.Chronicle.Offers
@@ -189,23 +190,9 @@ defmodule TalesForge.Game.Chronicle do
     {rows, rows}
   end
 
-  def ask(session_id, rows, {kind, %Command{verb: verb} = command})
-      when kind in [:command, :resolve] and verb in [:go, :look] do
-    opts = world_opts(session_id, rows, command.actor)
-
-    case Commands.check(rows, command, opts) do
-      {:walk, pos, reply} ->
-        Move.save_position(session_id, command.actor, pos)
-        outcome = {:ok, reply}
-        {if(kind == :resolve, do: {outcome, []}, else: outcome), rows}
-
-      result ->
-        {reply, new} = Commands.booked(rows, command, result)
-        rows = append(session_id, rows, new)
-        Move.follow(session_id, rows, new)
-        {if(kind == :resolve, do: {reply, new}, else: reply), rows}
-    end
-  end
+  def ask(session_id, rows, {kind, %Command{verb: verb}} = request)
+      when kind in [:command, :resolve] and verb in [:go, :look],
+      do: GridAsk.ask(session_id, rows, request)
 
   def ask(session_id, rows, request) do
     {reply, new} = decide(rows, request)
@@ -213,13 +200,6 @@ defmodule TalesForge.Game.Chronicle do
     # A booked move (#947): the stored places follow the chronicle.
     Move.follow(session_id, rows, new)
     {reply, rows}
-  end
-
-  defp world_opts(session_id, rows, actor) do
-    case Move.world_for(session_id, actor, Facts.place(rows, actor)) do
-      {world, pos_key} -> [world: world, pos_key: pos_key]
-      nil -> []
-    end
   end
 
   @doc """

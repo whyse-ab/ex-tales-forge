@@ -226,7 +226,7 @@ defmodule TalesForge.World.Locations.VillageGridTest do
       assert chronicle_tick(id) == tick_before
     end
 
-    test "Walk.resolve walks directly onto a child door named by child name" do
+    test "GridWalk.walk_to_doors walks directly onto a child door named by child name" do
       grid = LocationPack.grid(LocationPack.grids("tin_valley"), "tin_valley_village", 0)
       start = %Position{grid_id: "tin_valley_village", cell: {2, 3, 0}, facing: :s}
 
@@ -239,7 +239,11 @@ defmodule TalesForge.World.Locations.VillageGridTest do
       }
 
       assert {:moved, %Position{cell: {4, 4, 0}}} =
-               Walk.resolve_with_doors({grid, start}, "market square", doors)
+               TalesForge.World.Locations.GridWalk.walk_to_doors(
+                 {grid, start},
+                 "market square",
+                 doors
+               )
     end
 
     test "position survives reload from Postgres", %{id: id, me: me, pc: pc} do

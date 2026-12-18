@@ -99,18 +99,18 @@ defmodule TalesForge.World do
 
   @doc """
   The world with character `id` moved from `from` to `to`
-  (`TalesForge.World.Locations.Positions.land/3`).
+  (`TalesForge.World.Locations.ChildDoors.land/3`).
   """
   @spec land_position(
           map(),
           %{String.t() => [Locations.Grid.t()]},
           {String.t(), String.t() | nil, String.t() | nil}
         ) :: map()
-  defdelegate land_position(world, grids, move), to: Locations.Positions, as: :land
+  defdelegate land_position(world, grids, move), to: Locations.ChildDoors, as: :land
 
   @doc """
   Walks in compass direction `facing` on `grid` until blocked or on a child door
-  (`TalesForge.World.Locations.Move.walk_direction/3`).
+  (`TalesForge.World.Locations.GridWalk.walk_direction/3`).
   """
   @spec walk_direction(
           {Locations.Grid.t(), Locations.Position.t()},
@@ -118,7 +118,7 @@ defmodule TalesForge.World do
           MapSet.t(Locations.Grid.coord())
         ) :: {:ok, Locations.Position.t()} | {:blocked, String.t()}
   defdelegate walk_direction(view, facing, door_coords \\ MapSet.new()),
-    to: Locations.Move
+    to: Locations.GridWalk
 
   @doc """
   Where a walk from `position` toward `words` ends in `grid`: `{:moved, position}`
@@ -130,11 +130,11 @@ defmodule TalesForge.World do
 
   @doc """
   Where a walk from `{grid, position}` toward `words` ends, treating `doors` as
-  child doors (`TalesForge.World.Locations.Walk.resolve_with_doors/3`).
+  child doors (`TalesForge.World.Locations.GridWalk.walk_to_doors/3`).
   """
   @spec walk_to_doors({Locations.Grid.t(), Locations.Position.t()}, String.t(), map()) ::
           {:moved, Locations.Position.t()} | {:no_move, String.t()}
-  defdelegate walk_to_doors(view, words, doors), to: Locations.Walk, as: :resolve_with_doors
+  defdelegate walk_to_doors(view, words, doors), to: Locations.GridWalk
 
   @doc "The cell at `coord` of `grid`, or nil (`TalesForge.World.Locations.Grid.at/2`)."
   @spec cell_at(Locations.Grid.t(), Locations.Grid.coord()) :: Locations.Cell.t() | nil
@@ -158,7 +158,7 @@ defmodule TalesForge.World do
   @spec around_line(Locations.Grid.t(), Locations.Position.t(), %{
           Locations.Grid.coord() => String.t()
         }) :: String.t() | nil
-  defdelegate around_line(grid, position, doors \\ %{}), to: Locations.Surroundings
+  defdelegate around_line(grid, position, doors \\ %{}), to: Locations.Around
 
   # Prices
 

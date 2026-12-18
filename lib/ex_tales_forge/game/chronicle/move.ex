@@ -18,6 +18,7 @@ defmodule TalesForge.Game.Chronicle.Move do
   alias TalesForge.Characters
   alias TalesForge.Characters.Schemas.GameCharacter
   alias TalesForge.Game.Chronicle.Facts
+  alias TalesForge.Game.Chronicle.GridPositions
   alias TalesForge.Game.Events
   alias TalesForge.Game.NarratedArrival
   alias TalesForge.Game.Records.Events, as: EventRows
@@ -91,89 +92,17 @@ defmodule TalesForge.Game.Chronicle.Move do
     |> settle_positions(session_id, move)
   end
 
-  @doc """
-  The session's world_state (with `actor`'s position settled on `here` when
-  `here` has a grid) and the key `actor` uses in `world_state["positions"]`.
-  """
-  @spec world_for(Ecto.UUID.t(), String.t(), String.t() | nil) :: {map(), String.t()} | nil
-  def world_for(session_id, actor, here) do
-    case Repo.get(GameSession, session_id) do
-      nil ->
-        nil
-
-      session ->
-        session = Characters.put_sheets(session)
-        world = session.world_state || %{}
-        key = position_key(session_id, world, actor)
-        {settle_one(world, key, here), key}
-    end
-  end
-
-  @doc ~s(Persists `pos` for `actor` in the session's `world_state["positions"]`.)
-  @spec save_position(Ecto.UUID.t(), String.t(), struct()) :: :ok
-  def save_position(session_id, actor, pos) do
-    session = Repo.get!(GameSession, session_id) |> Characters.put_sheets()
-    world = session.world_state || %{}
-    key = position_key(session_id, world, actor)
-    updated = World.put_position(world, key, pos)
-    session |> GameSession.changeset(%{world_state: updated}) |> Repo.update!()
-    :ok
-  end
-
-  defp settle_one(world, key, here) when is_binary(here) do
-    case Map.get(world, "adventure_id") do
-      adv when is_binary(adv) -> World.settle_position(world, World.grids(adv), {key, here})
-      _none -> world
-    end
-  end
-
-  defp settle_one(world, _key, _here), do: world
-
-  defp position_key(session_id, world, actor) do
-    if actor == player(session_id) do
-      get_in(world, ["character", "id"]) || actor
-    else
-      case Ecto.UUID.cast(actor) do
-        {:ok, _uuid} ->
-          Repo.one(
-            from c in GameCharacter,
-              where: c.game_session_id == ^session_id and c.id == ^actor,
-              select: c.slug
-          ) || actor
-
-        :error ->
-          actor
-      end
-    end
-  end
-
   defp put_player_place(%{"character" => %{} = sheet} = world, here),
     do: %{world | "character" => Map.put(sheet, "location_id", here)}
 
   defp put_player_place(world, _here), do: world
 
-  # Each person stands on the main door (or child door / first walkable cell)
-  # of its place when its grid position is from another place. When the person
-  # who moved left a child for its parent, it lands on the child's `at` cell.
+  # Each person stands on the main door of its place, facing in, when its
+  # grid position is from another place, as `TalesForge.Game.Place.settle/1`
+  # puts it on a turn.
   defp settle_positions(world, session_id, move) do
     grids = World.grids(Map.get(world, "adventure_id") || "crossroads_ledger")
-    pc = get_in(world, ["character", "id"])
-    player = player(session_id)
-
-    placed =
-      for c <- Repo.all(from c in GameCharacter, where: c.game_session_id == ^session_id),
-          is_binary(c.location_id) do
-        key = if(c.id == player, do: pc || c.id, else: c.slug || c.id)
-        {c.id, key, c.location_id}
-      end
-
-    Enum.reduce(placed, world, fn {cid, key, loc}, acc ->
-      if cid == move["who"] do
-        World.land_position(acc, grids, {key, move["from"], loc})
-      else
-        World.settle_position(acc, grids, {key, loc})
-      end
-    end)
+    GridPositions.land_all(world, {grids, session_id, player(session_id)}, move)
   end
 
   # The world step of a move, as a move turn did it: the turn's own events

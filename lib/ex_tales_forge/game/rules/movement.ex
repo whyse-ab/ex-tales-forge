@@ -236,14 +236,14 @@ defmodule TalesForge.Game.Rules.Movement do
         if Map.has_key?(locations, door), do: door
 
       place ->
-        if(tree?(world), do: parent(world, from)) || only_exit(place)
+        if(tree?(world), do: parent(world, from)) || only_route(place)
     end
   end
 
   def way_out(_world, _from), do: nil
 
-  defp only_exit(%{"exits" => [only]}), do: only
-  defp only_exit(_place), do: nil
+  defp only_route(%{"exits" => [only]}), do: only
+  defp only_route(_place), do: nil
 
   @doc """
   The child place "go in" means from `from` (hierarchical locations only):
