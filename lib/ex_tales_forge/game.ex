@@ -72,6 +72,10 @@ defmodule TalesForge.Game do
   @spec submit_message(String.t(), String.t(), keyword()) :: {:ok, map()} | {:error, term()}
   defdelegate submit_message(session_id, text, opts \\ []), to: Sessions
 
+  @doc "True when the session has a turn job that is not finished yet (#676)."
+  @spec turn_unfinished?(String.t()) :: boolean()
+  defdelegate turn_unfinished?(session_id), to: Sessions
+
   @doc "The story so far of a session (`TalesForge.Game.Sessions.transcript/1`)."
   @spec transcript(GameSession.t()) :: [map()]
   defdelegate transcript(session), to: Sessions

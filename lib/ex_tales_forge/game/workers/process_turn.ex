@@ -12,7 +12,17 @@ defmodule TalesForge.Workers.ProcessTurn do
   Act again). The player retries by acting again. The GM call keeps its own
   JSON-correction retry inside the attempt (`TalesForge.AI.LLM`).
   """
-  use Oban.Worker, queue: :llm, max_attempts: 1
+  # One unfinished turn job per session (#676): a second submit or tab gets
+  # the unfinished job back (conflict?: true) and starts no new turn.
+  use Oban.Worker,
+    queue: :llm,
+    max_attempts: 1,
+    unique: [
+      period: :infinity,
+      fields: [:worker, :args],
+      keys: [:session_id],
+      states: :incomplete
+    ]
 
   alias TalesForge.Game.Instance
   alias TalesForge.Game.Instance.Request

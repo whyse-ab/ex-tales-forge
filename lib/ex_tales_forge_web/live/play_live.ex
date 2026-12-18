@@ -16,7 +16,7 @@ defmodule TalesForgeWeb.PlayLive do
   alias TalesForge.Game
   alias TalesForge.Game.Tales
   alias TalesForge.Repo
-  alias TalesForgeWeb.PlayLive.{BookmarkEvents, GmReveal, People, Said, SceneImage, Slash}
+  alias TalesForgeWeb.PlayLive.{BookmarkEvents, GmReveal, People, SceneImage, Slash, Submit}
 
   @impl true
   def mount(%{"id" => id}, _session, socket) do
@@ -32,6 +32,8 @@ defmodule TalesForgeWeb.PlayLive do
     {:ok, _} = Game.ensure_scene(session)
 
     status = Game.scene_status(id)
+    # A reload while a turn runs keeps the input disabled until the turn ends (#676).
+    turn_unfinished = Game.turn_unfinished?(session.id)
     marks = BookmarkEvents.init(session.id)
     entries = session |> Game.transcript() |> BookmarkEvents.mark_entries(marks.marked)
 
@@ -42,7 +44,7 @@ defmodule TalesForgeWeb.PlayLive do
        page_title: session.name,
        session: session,
        connected: connected?(socket),
-       thinking: false,
+       thinking: turn_unfinished,
        gm_reveal: GmReveal.from_config(),
        scene_loading: status.needs_scene,
        scene_image_url: SceneImage.current(session),
@@ -60,13 +62,17 @@ defmodule TalesForgeWeb.PlayLive do
         %{"message" => "/" <> _ = text},
         %{assigns: %{slash: %{}}} = socket
       ) do
+    socket = Submit.arrived(socket)
+
     if Slash.turn?(text),
-      do: submit_action(socket, text, []),
+      do: Submit.action(socket, text, []),
       else: {:noreply, Slash.submit(socket, text)}
   end
 
   def handle_event("send_message", %{"message" => message}, socket) do
-    submit_action(socket, message, [])
+    socket
+    |> Submit.arrived()
+    |> Submit.action(message, [])
   end
 
   def handle_event("slash_" <> _ = event, params, socket),
@@ -79,7 +85,10 @@ defmodule TalesForgeWeb.PlayLive do
         %{"option_id" => option_id},
         %{assigns: %{clarification: %{"clarification_id" => clarification_id}}} = socket
       ),
-      do: submit_action(socket, "", clarification_id: clarification_id, option_id: option_id)
+      do:
+        socket
+        |> Submit.arrived()
+        |> Submit.action("", clarification_id: clarification_id, option_id: option_id)
 
   def handle_event("pick_clarification", _params, socket), do: {:noreply, socket}
 
@@ -113,19 +122,11 @@ defmodule TalesForgeWeb.PlayLive do
      |> append_entries(payload.entries)}
   end
 
-  def handle_info({:scene_failed, {:spend_cap, kind}}, socket) do
-    {:noreply,
-     socket
-     |> assign(:scene_loading, false)
-     |> put_flash(:info, spend_cap_message(kind))}
-  end
+  def handle_info({:scene_failed, {:spend_cap, kind}}, socket),
+    do: {:noreply, scene_failed(socket, :info, spend_cap_message(kind))}
 
-  def handle_info({:scene_failed, reason}, socket) do
-    {:noreply,
-     socket
-     |> assign(:scene_loading, false)
-     |> put_flash(:error, "Scene failed: #{reason}")}
-  end
+  def handle_info({:scene_failed, reason}, socket),
+    do: {:noreply, scene_failed(socket, :error, "Scene failed: #{reason}")}
 
   def handle_info({:turn_processing, _}, socket) do
     {:noreply, assign(socket, :thinking, true)}
@@ -147,7 +148,7 @@ defmodule TalesForgeWeb.PlayLive do
     {:noreply,
      socket
      |> assign(:thinking, false)
-     |> drop_pending_action()
+     |> Submit.drop_pending_action()
      |> assign(:clarification, clarification)}
   end
 
@@ -160,7 +161,7 @@ defmodule TalesForgeWeb.PlayLive do
     socket =
       socket
       |> assign(:thinking, false)
-      |> drop_pending_action()
+      |> Submit.drop_pending_action()
       |> assign(:clarification, nil)
       |> assign(:session, session)
       |> People.assign(session.id)
@@ -170,21 +171,11 @@ defmodule TalesForgeWeb.PlayLive do
     {:noreply, socket}
   end
 
-  def handle_info({:turn_failed, {:spend_cap, kind}}, socket) do
-    {:noreply,
-     socket
-     |> assign(:thinking, false)
-     |> drop_pending_action()
-     |> put_flash(:info, spend_cap_message(kind))}
-  end
+  def handle_info({:turn_failed, {:spend_cap, kind}}, socket),
+    do: {:noreply, turn_failed(socket, :info, spend_cap_message(kind))}
 
-  def handle_info({:turn_failed, reason}, socket) do
-    {:noreply,
-     socket
-     |> assign(:thinking, false)
-     |> drop_pending_action()
-     |> put_flash(:error, "Turn failed: #{reason}")}
-  end
+  def handle_info({:turn_failed, reason}, socket),
+    do: {:noreply, turn_failed(socket, :error, "Turn failed: #{reason}")}
 
   def handle_info({:npc_initiative, payload}, socket) do
     entry = %{
@@ -286,6 +277,19 @@ defmodule TalesForgeWeb.PlayLive do
     get_in(session.world_state || %{}, ["character", "vitality"]) == "dead"
   end
 
+  defp turn_failed(socket, kind, message) do
+    socket
+    |> assign(:thinking, false)
+    |> Submit.drop_pending_action()
+    |> put_flash(kind, message)
+  end
+
+  defp scene_failed(socket, kind, message) do
+    socket
+    |> assign(:scene_loading, false)
+    |> put_flash(kind, message)
+  end
+
   defp maybe_start_scene_after_travel(socket, %{needs_scene: true}, session) do
     {:ok, _} = Game.ensure_scene(session.id)
     assign(socket, :scene_loading, true)
@@ -300,78 +304,6 @@ defmodule TalesForgeWeb.PlayLive do
   defp spend_cap_message(:day),
     do:
       "The Game Master is resting until tomorrow: today's AI budget is used up. Your progress is saved; come back after midnight (Swedish time)."
-
-  defp submit_action(socket, message, opts) do
-    session_id = socket.assigns.session.id
-    socket = assign(socket, :thinking, true)
-
-    opts = Keyword.put(opts, :founder, socket.assigns[:admin_email])
-
-    case Game.submit_message(session_id, message, opts) do
-      {:ok, %{status: :processing}} ->
-        {:noreply, show_pending_action(socket, pending_action_text(socket, message, opts))}
-
-      {:ok, %{status: :clarification}} ->
-        {:noreply, assign(socket, :thinking, false)}
-
-      {:ok, %{status: :chronicle, said: said}} ->
-        {:noreply, socket |> assign(:thinking, false) |> Said.show(String.trim(message), said)}
-
-      {:error, reason} ->
-        {:noreply, submit_failed(socket, reason)}
-    end
-  end
-
-  defp submit_failed(socket, reason) do
-    socket
-    |> assign(:thinking, false)
-    |> drop_pending_action()
-    |> forget_expired_question(reason)
-    |> put_flash(flash_kind(reason), submit_error(reason))
-  end
-
-  # An empty submit is a hint, so it is an info toast, which closes itself
-  # (Layouts.flash_group); the other failures are errors that stay.
-  defp flash_kind(:empty_message), do: :info
-  defp flash_kind(_reason), do: :error
-
-  defp forget_expired_question(socket, :clarification_expired),
-    do: assign(socket, :clarification, nil)
-
-  defp forget_expired_question(socket, _reason), do: socket
-
-  defp submit_error(:empty_message), do: "Say something first."
-  defp submit_error(:clarification_expired), do: "That question has passed. Say what you do."
-  defp submit_error(:needs_scene), do: "Wait for the GM to describe the scene before you act."
-  defp submit_error(:dead), do: "You are dead."
-  defp submit_error(_reason), do: "Could not process that action."
-
-  # The player's action shows in the story as soon as the server takes it, so
-  # it sits above the GM text that streams next. The entry has a fixed id;
-  # the turn's own entries replace it when the turn completes, and it goes
-  # away when the turn fails.
-  @pending_action_id "pending-player"
-
-  defp show_pending_action(socket, ""), do: socket
-
-  defp show_pending_action(socket, text) do
-    stream_insert(socket, :entries, %{id: @pending_action_id, role: "player", text: text})
-  end
-
-  # An option pick sends no text: it plays the words of the pending question.
-  defp pending_action_text(socket, message, opts) do
-    message
-    |> String.trim()
-    |> pending_text(socket.assigns.clarification, Keyword.get(opts, :clarification_id))
-  end
-
-  defp pending_text("", %{"clarification_id" => id} = pending, id) when not is_nil(id),
-    do: String.trim(pending["player_text"] || pending["raw_action"] || "")
-
-  defp pending_text(text, _pending, _id), do: text
-
-  defp drop_pending_action(socket),
-    do: stream_delete_by_dom_id(socket, :entries, "entries-" <> @pending_action_id)
 
   # The scene payload's character has its sheet from its row, which holds no
   # coins or inventory (#921). The goods come from the chronicle, as they do

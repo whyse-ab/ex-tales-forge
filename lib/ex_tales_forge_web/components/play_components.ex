@@ -246,6 +246,15 @@ defmodule TalesForgeWeb.PlayComponents do
         <%!-- min-w-0 lets the input shrink below its intrinsic width (~255px) and
              shrink-0 keeps the / button and Write whole, so all fit a 320px phone.
              The / button opens the command chips: "/" is hard to find on a phone keyboard. --%>
+        <%!-- The lost submit watchdog (assets/js/submit_watch.js) shows this line. --%>
+        <p
+          id="submit-not-sent"
+          role="status"
+          hidden
+          class="text-sm text-[var(--paper-muted)]"
+        >
+          Not sent, try again
+        </p>
         <.form
           for={%{}}
           id="action-form"
