@@ -89,7 +89,7 @@ defmodule TalesForge.Game.Chronicle.TalkTest do
            }
 
     assert_received {:llm_speak, _narrator, user}
-    assert user =~ "The character sees people: a woman with flour on her sleeves"
+    assert user =~ "The character sees people, one per line:\n- a woman with flour on her sleeves"
     assert user =~ ~s("place":"gone")
     assert user =~ ~s("copper":25)
     assert said.prose == "The stub narrates."
@@ -119,9 +119,9 @@ defmodule TalesForge.Game.Chronicle.TalkTest do
 
     said = Talk.player(id, "gavin", @buy_text)
 
-    assert said.narration.perceives.people == ["Brenna"]
+    assert said.narration.perceives.people == ["a woman with flour on her sleeves (Brenna)"]
     assert_received {:llm_speak, _narrator, user}
-    assert user =~ "The character sees people: Brenna"
+    assert user =~ "- a woman with flour on her sleeves (Brenna)"
   end
 
   test "the start books the NPC role, and the narrator gets a stranger with no role (#1031)",
@@ -142,6 +142,72 @@ defmodule TalesForge.Game.Chronicle.TalkTest do
     assert "a grey-haired woman" in said.narration.perceives.people
     assert_received {:llm_speak, _narrator, user}
     refute user =~ "the innkeep"
+  end
+
+  test "an ale purchase lists each present person on one line with their own appearance, and names the known seller (#1030)",
+       %{id: id} do
+    people = [
+      %{
+        "fact" => "thing",
+        "id" => "lem",
+        "name" => "Lem Drury",
+        "kind" => "person",
+        "appearance" => "a stocky man with a scar across his cheek"
+      },
+      %{
+        "fact" => "thing",
+        "id" => "marit",
+        "name" => "Marit Harrow",
+        "kind" => "person",
+        "role" => "headwoman",
+        "appearance" => "a woman in her fifties in a grey shawl"
+      },
+      %{"fact" => "at", "thing" => "lem", "place" => "inn"},
+      %{"fact" => "at", "thing" => "marit", "place" => "inn"},
+      %{"fact" => "knows", "who" => "gavin", "person" => "brenna"},
+      %{"fact" => "knows", "who" => "gavin", "person" => "marit"},
+      %{
+        "fact" => "offer",
+        "seller" => "brenna",
+        "to" => "gavin",
+        "item" => "stew",
+        "quantity" => 1,
+        "copper" => 5,
+        "open" => true
+      }
+    ]
+
+    Instance.chronicle(id, {:seed, people})
+    said = Talk.player(id, "gavin", "/accept")
+
+    assert {:ok, _} = said.outcome
+
+    assert said.narration.perceives.people == [
+             "a woman with flour on her sleeves (Brenna)",
+             "a stocky man with a scar across his cheek",
+             "a woman in her fifties in a grey shawl (Marit Harrow, the headwoman)"
+           ]
+
+    assert_received {:llm_speak, narrator, user}
+    assert narrator =~ "Keep each person's gender, seat and clothing as given."
+    assert narrator =~ "Keep each trait with its own person."
+
+    assert user =~
+             "The character sees people, one per line:\n" <>
+               "- a woman with flour on her sleeves (Brenna)\n" <>
+               "- a stocky man with a scar across his cheek\n" <>
+               "- a woman in her fifties in a grey shawl (Marit Harrow, the headwoman)\n"
+
+    assert user =~ "The seller who serves the character: Brenna\n"
+  end
+
+  test "a buy from a seller the character does not know names no seller (#1030)", %{id: id} do
+    said = Talk.player(id, "gavin", @buy_text)
+
+    assert {:ok, _} = said.outcome
+    assert said.narration.seller == nil
+    assert_received {:llm_speak, _narrator, user}
+    refute user =~ "seller who serves"
   end
 
   test "Jev picks /say to brenna and the code adds the player's own words, unchanged", %{id: id} do
