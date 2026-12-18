@@ -122,4 +122,33 @@ defmodule TalesForgeWeb.PlayLive.SayTest do
     refute prompt =~ "group reaction"
     refute html =~ ~r/engine/i
   end
+
+  test "after talk with the guild man, /say to brenna holt: ... goes to Brenna (#1041)",
+       %{conn: conn, view: view, id: id} do
+    full_room(id, "valley_inn")
+    guild = Session.id(id, "guild_man")
+    brenna = Session.id(id, "innkeep")
+
+    view
+    |> form("#action-form", %{message: "/say good evening to guild man with the ledger"})
+    |> render_submit()
+
+    render(view)
+    assert [%{"listener" => ^guild}] = said(id)
+    assert_received {:prompt, :npc_actor, _}
+
+    # In tests Oban runs inline, so `turn_processing` arrives after
+    # `turn_completed` and the input stays off. A new page load turns it on.
+    {:ok, view, _html} = live(log_in_admin(conn), ~p"/play/#{id}")
+
+    view
+    |> form("#action-form", %{message: "/say to brenna holt: who sells ale here?"})
+    |> render_submit()
+
+    render(view)
+    assert [_, %{"listener" => ^brenna, "words" => "who sells ale here?"}] = said(id)
+    assert_received {:prompt, :npc_actor, prompt}
+    assert brenna_heard(prompt) =~ "who sells ale here?"
+    refute has_element?(view, "#flash-error")
+  end
 end
