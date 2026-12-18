@@ -16,7 +16,16 @@ defmodule TalesForgeWeb.PlayLive do
   alias TalesForge.Game
   alias TalesForge.Game.Tales
   alias TalesForge.Repo
-  alias TalesForgeWeb.PlayLive.{BookmarkEvents, GmReveal, People, SceneImage, Slash, Submit}
+
+  alias TalesForgeWeb.PlayLive.{
+    BookmarkEvents,
+    GmReveal,
+    People,
+    SceneImage,
+    Slash,
+    Submit,
+    SubmitResult
+  }
 
   @impl true
   def mount(%{"id" => id}, _session, socket) do
@@ -32,8 +41,9 @@ defmodule TalesForgeWeb.PlayLive do
     {:ok, _} = Game.ensure_scene(session)
 
     status = Game.scene_status(id)
-    # A reload while a turn runs keeps the input disabled until the turn ends (#676).
-    turn_unfinished = Game.turn_unfinished?(session.id)
+    # A reload while a submit or a turn runs keeps the input disabled until it ends (#676, #1053).
+    # Interrupted work writes its failure line into the story, so read this first.
+    pending = Game.pending_submit(session.id)
     marks = BookmarkEvents.init(session.id)
     entries = session |> Game.transcript() |> BookmarkEvents.mark_entries(marks.marked)
 
@@ -44,7 +54,7 @@ defmodule TalesForgeWeb.PlayLive do
        page_title: session.name,
        session: session,
        connected: connected?(socket),
-       thinking: turn_unfinished,
+       thinking: match?({:running, _text}, pending) or Game.turn_unfinished?(session.id),
        gm_reveal: GmReveal.from_config(),
        scene_loading: status.needs_scene,
        scene_image_url: SceneImage.current(session),
@@ -52,8 +62,12 @@ defmodule TalesForgeWeb.PlayLive do
        slash: Slash.init(session.id, marks.character_id)
      )
      |> People.assign(session.id)
-     |> stream(:entries, entries, reset: true)}
+     |> stream(:entries, entries, reset: true)
+     |> show_running_action(pending)}
   end
+
+  defp show_running_action(socket, {:running, text}), do: Submit.show_pending_action(socket, text)
+  defp show_running_action(socket, _none_or_interrupted), do: socket
 
   @impl true
   # The NPC answers `/ask` (#899) and `/say` (#964) in a turn, so they go the usual way.
@@ -64,9 +78,12 @@ defmodule TalesForgeWeb.PlayLive do
       ) do
     socket = Submit.arrived(socket)
 
-    if Slash.turn?(text),
-      do: Submit.action(socket, text, []),
-      else: {:noreply, Slash.submit(socket, text)}
+    if Slash.turn?(text) do
+      Submit.action(socket, text, [])
+    else
+      {:noreply, replied} = Submit.action(socket, text, slash: true)
+      {:noreply, push_event(replied, "slash_fill", %{text: ""})}
+    end
   end
 
   def handle_event("send_message", %{"message" => message}, socket) do
@@ -176,6 +193,15 @@ defmodule TalesForgeWeb.PlayLive do
 
   def handle_info({:turn_failed, reason}, socket),
     do: {:noreply, turn_failed(socket, :error, "Turn failed: #{reason}")}
+
+  def handle_info({:submit_resolved, result}, socket),
+    do: {:noreply, SubmitResult.resolved(socket, result)}
+
+  # The submit task died without finishing (#1053): show its failure line.
+  def handle_info({:DOWN, _ref, :process, _pid, reason}, socket) when reason != :normal,
+    do: {:noreply, SubmitResult.interrupted(socket)}
+
+  def handle_info({:DOWN, _ref, :process, _pid, _normal}, socket), do: {:noreply, socket}
 
   def handle_info({:npc_initiative, payload}, socket) do
     entry = %{

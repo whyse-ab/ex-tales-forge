@@ -24,6 +24,8 @@ defmodule TalesForge.Game.Chronicle.TalkStub do
 
   @impl true
   def read(text, menu, opts) do
+    notify({:jev_read_started, text})
+    Process.sleep(Application.get_env(:ex_tales_forge, :chronicle_talk_delay_ms, 0))
     notify({:jev_read, text, menu})
     notify({:talk_opts, opts})
 

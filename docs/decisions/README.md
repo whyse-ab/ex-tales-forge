@@ -89,3 +89,4 @@ Each file has:
 - [0072, Chronicle-only story entries survive reload](0072-chronicle-entries-survive-reload.md)
 - [0073, The innkeep lets a room for the night as served stock](0073-innkeep-lets-a-room-for-the-night.md)
 - [0074, Domain vocabulary](0074-domain-vocabulary.md)
+- [0075, A play page submit runs outside the LiveView process](0075-play-submit-runs-outside-the-liveview.md)

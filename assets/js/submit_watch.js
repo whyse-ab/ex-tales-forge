@@ -1,53 +1,52 @@
-// Lost submit watchdog for the play input (#672).
+// Lost submit watchdog for the play input (#672, #1053).
 //
-// The page locks the input on submit and waits for the server. When the
-// submit never reaches the server, nothing unlocks the input. The watchdog
-// starts on each submit of #action-form and on each clarification pick.
-// The server pushes "submit_received" when the submit arrives; that, or a
-// later turn event, stops the watchdog. When no reply or progress comes
-// within WAIT_MS, or the socket disconnects while the watchdog runs, the
-// watchdog unlocks the input and shows "Not sent, try again".
+// On submit of #action-form, or on a clarification pick, the page locks the
+// input, the / button and the Write button, and waits for the server. The
+// server pushes "submit_received" as soon as the submit arrives, before it
+// does the slow work; that stops the watchdog, and the server keeps the
+// input locked while data-busy is "true". If data-busy stays "false" (for
+// example an empty or refused submit), the controls unlock at once. A submit
+// counts as lost only when the server never received it: the socket was down
+// on submit, or no acknowledgement came within WAIT_MS. Then the watchdog
+// unlocks the input and shows "Not sent, try again". A disconnect after the
+// acknowledgement is not a lost submit: the reconnected page shows the turn
+// state from the server.
 
 const WAIT_MS = 35000
 const FORM = "#action-form"
 const NOTICE = "#submit-not-sent"
-const LOCK_ATTRS = ["data-phx-disabled", "data-phx-readonly"]
 
 let timer = null
-const NOT_SENT_KEY = "tf:submit-not-sent"
+let lockSeq = 0
 
-// sessionStorage keeps the flag across the reload that LiveView does after a push timeout.
-function notSentShown() {
-  try {
-    return sessionStorage.getItem(NOT_SENT_KEY) === location.pathname
-  } catch (_e) {
-    return false
+// The controls this script disabled, so it unlocks only those.
+let locked = []
+
+function controls() {
+  const form = document.querySelector(FORM)
+  if (!form) return []
+  return [form.querySelector("input[name=message]"), form.querySelector("#slash-open"),
+    form.querySelector("#act-button")].filter(Boolean)
+}
+
+function lock() {
+  for (const el of controls()) {
+    if (el.disabled) continue
+    el.disabled = true
+    locked.push(el)
   }
 }
 
-function setNotSentShown(shown) {
-  try {
-    if (shown) sessionStorage.setItem(NOT_SENT_KEY, location.pathname)
-    else sessionStorage.removeItem(NOT_SENT_KEY)
-  } catch (_e) {
-    // Storage is off: the notice still shows until the next page load.
+function unlock() {
+  lockSeq += 1
+  for (const el of locked) el.disabled = false
+  locked = []
+  const button = document.querySelector("#act-button")
+  const text = button && button.getAttribute("data-phx-disable-with-restore")
+  if (text !== null && text !== undefined) {
+    button.textContent = text
+    button.removeAttribute("data-phx-disable-with-restore")
   }
-}
-
-function unlockControl(el) {
-  for (const attr of LOCK_ATTRS) {
-    const was = el.getAttribute(attr)
-    if (was === null) continue
-    if (attr === "data-phx-readonly") el.readOnly = was === "true"
-    else el.disabled = was === "true"
-    el.removeAttribute(attr)
-  }
-  const text = el.getAttribute("data-phx-disable-with-restore")
-  if (text !== null) {
-    el.textContent = text
-    el.removeAttribute("data-phx-disable-with-restore")
-  }
-  el.classList.remove("phx-submit-loading")
 }
 
 function stop() {
@@ -56,31 +55,36 @@ function stop() {
 }
 
 function hideNotice() {
-  setNotSentShown(false)
   const notice = document.querySelector(NOTICE)
   if (notice) notice.hidden = true
 }
 
 function notSent() {
   stop()
-  const form = document.querySelector(FORM)
-  if (!form) return
-  unlockControl(form)
-  form.classList.remove("phx-submit-loading")
-  for (const el of form.elements) unlockControl(el)
+  unlock()
   const notice = document.querySelector(NOTICE)
   if (notice) notice.hidden = false
-  setNotSentShown(true)
+}
+
+function isBusy() {
+  const form = document.querySelector(FORM)
+  return Boolean(form && form.dataset.busy === "true")
 }
 
 function start() {
   stop()
   hideNotice()
+  const id = ++lockSeq
   if (disconnected()) {
     // The socket is down already: LiveView does not send the submit.
     setTimeout(notSent, 0)
     return
   }
+  // Lock after the submit event finishes bubbling so LiveView reads
+  // input[name=message] into FormData before it is disabled.
+  setTimeout(() => {
+    if (lockSeq === id) lock()
+  }, 0)
   timer = setTimeout(notSent, WAIT_MS)
 }
 
@@ -101,22 +105,30 @@ export function watchSubmits() {
     if (pick && !pick.disabled) start()
   }, true)
 
-  for (const name of ["submit_received", "gm_text"]) {
-    window.addEventListener(`phx:${name}`, stop)
-  }
-
+  // The form carries data-busy while the server works on a submit. When it
+  // goes back to false, the server ended the turn or refused the submit, and
+  // the client lock ends too.
+  let wasBusy = false
   new MutationObserver(() => {
-    if (timer !== null && disconnected()) notSent()
-  }).observe(document.documentElement, {attributes: true, attributeFilter: ["class"], subtree: true})
-
-  // A reconnect patches the page and hides the notice again. Show it until the next submit.
-  const keepNotice = () => {
-    const notice = document.querySelector(NOTICE)
-    if (notSentShown() && notice && notice.hidden) notice.hidden = false
-  }
-  window.addEventListener("phx:update", keepNotice)
-  keepNotice()
-  new MutationObserver(keepNotice).observe(document.documentElement, {
-    attributes: true, attributeFilter: ["hidden"], childList: true, subtree: true
+    const form = document.querySelector(FORM)
+    if (!form) return
+    const busy = form.dataset.busy === "true"
+    if (wasBusy && !busy) {
+      stop()
+      unlock()
+    }
+    wasBusy = busy
+  }).observe(document.documentElement, {
+    attributes: true, attributeFilter: ["data-busy"], childList: true, subtree: true
   })
+
+  // LiveView applies the DOM patch (updating data-busy) before dispatching
+  // push_event. If data-busy is still false (for example an empty or refused
+  // submit), unlock the controls at once.
+  window.addEventListener("phx:submit_received", () => {
+    stop()
+    if (!isBusy()) unlock()
+  })
+
+  window.addEventListener("phx:gm_text", stop)
 }

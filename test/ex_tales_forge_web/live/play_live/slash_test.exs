@@ -232,7 +232,9 @@ defmodule TalesForgeWeb.PlayLive.SlashTest do
       {:ok, view, html} = live(log_in_admin(conn), ~p"/play/#{session.id}")
       assert panel_location(html) == "Valley Inn"
 
-      html = view |> form("#action-form", %{message: "/go market square"}) |> render_submit()
+      view |> form("#action-form", %{message: "/go market square"}) |> render_submit()
+      # The reply comes back over PubSub after the submit event (#1053).
+      html = render(view)
 
       assert panel_location(html) == "Market Square"
       assert Sessions.get_session!(session.id).world_state["location_id"] == "market_square"

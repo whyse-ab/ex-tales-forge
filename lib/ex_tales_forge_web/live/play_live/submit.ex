@@ -1,8 +1,10 @@
 defmodule TalesForgeWeb.PlayLive.Submit do
   @moduledoc """
-  The player's submit on the play page: sends the words to the turn
-  (`TalesForge.Game.submit_message/3`), tells the lost submit watchdog that
-  the submit arrived (#672), and shows or drops the pending action.
+  The player's submit on the play page: stores the words as a job
+  (`TalesForge.Game.start_submit/3`, #1053) so the page answers at once,
+  tells the lost submit watchdog that the submit arrived (#672), and shows
+  or drops the pending action. The result comes back over PubSub
+  (`{:submit_resolved, result}`, or the turn and clarification events).
   """
 
   import Phoenix.Component, only: [assign: 3]
@@ -13,7 +15,6 @@ defmodule TalesForgeWeb.PlayLive.Submit do
   require Logger
 
   alias TalesForge.Game
-  alias TalesForgeWeb.PlayLive.Said
 
   # The lost submit watchdog on the client waits for this push (#672).
   @doc "Logs the submit and pushes `submit_received` for the lost submit watchdog (#672)."
@@ -23,35 +24,35 @@ defmodule TalesForgeWeb.PlayLive.Submit do
     push_event(socket, "submit_received", %{})
   end
 
-  @doc "Sends the player's words to the turn and updates the page from the result."
+  @doc """
+  Stores the player's words as a job and shows them as the pending action.
+  `opts[:slash]` is true for a slash command that the chronicle plays directly.
+  """
   @spec action(Phoenix.LiveView.Socket.t(), String.t(), keyword()) ::
           {:noreply, Phoenix.LiveView.Socket.t()}
   def action(socket, message, opts) do
-    session_id = socket.assigns.session.id
-    socket = assign(socket, :thinking, true)
+    if String.trim(message) == "" and is_nil(opts[:option_id]) do
+      {:noreply, submit_failed(socket, :empty_message)}
+    else
+      opts = Keyword.put(opts, :founder, socket.assigns[:admin_email])
 
-    opts = Keyword.put(opts, :founder, socket.assigns[:admin_email])
+      case Game.start_submit(socket.assigns.session.id, message, opts) do
+        {:ok, {:started, pid}} ->
+          # A task killed from outside ends with a visible failure (#1053).
+          Process.monitor(pid)
+          socket = assign(socket, :thinking, true)
+          {:noreply, show_pending_action(socket, pending_action_text(socket, message, opts))}
 
-    case Game.submit_message(session_id, message, opts) do
-      {:ok, %{status: :processing}} ->
-        {:noreply, show_pending_action(socket, pending_action_text(socket, message, opts))}
-
-      {:ok, %{status: :clarification}} ->
-        {:noreply, assign(socket, :thinking, false)}
-
-      {:ok, %{status: :chronicle, said: said}} ->
-        {:noreply, socket |> assign(:thinking, false) |> Said.show(String.trim(message), said)}
-
-      # Another turn of the session still runs: keep the input disabled (#676).
-      {:error, :turn_in_progress} ->
-        {:noreply, socket}
-
-      {:error, reason} ->
-        {:noreply, submit_failed(socket, reason)}
+        # Another submit or turn of the session still runs: keep the input disabled (#676).
+        {:error, :turn_in_progress} ->
+          {:noreply, assign(socket, :thinking, true)}
+      end
     end
   end
 
-  defp submit_failed(socket, reason) do
+  @doc "Shows a refused or crashed submit and unlocks the input."
+  @spec submit_failed(Phoenix.LiveView.Socket.t(), term()) :: Phoenix.LiveView.Socket.t()
+  def submit_failed(socket, reason) do
     socket
     |> assign(:thinking, false)
     |> drop_pending_action()
@@ -81,9 +82,12 @@ defmodule TalesForgeWeb.PlayLive.Submit do
   # away when the turn fails.
   @pending_action_id "pending-player"
 
-  defp show_pending_action(socket, ""), do: socket
+  @doc "Shows the player's `text` as the pending action in the story."
+  @spec show_pending_action(Phoenix.LiveView.Socket.t(), String.t()) ::
+          Phoenix.LiveView.Socket.t()
+  def show_pending_action(socket, ""), do: socket
 
-  defp show_pending_action(socket, text) do
+  def show_pending_action(socket, text) do
     stream_insert(socket, :entries, %{id: @pending_action_id, role: "player", text: text})
   end
 

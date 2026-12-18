@@ -4,9 +4,11 @@
 
 Needs the server of test/webkit/serve.exs and a play session id. The check
 drops the "send_message" frame on the LiveView socket, so the submit never
-reaches the server. On a phone (390x844) the input must unlock and show
-"Not sent, try again" within about 35 seconds. A normal submit must keep
-the notice hidden. Prints one JSON report; with --strict it exits 1 when a
+reaches the server. On a phone (390x844) the input and the / button lock at
+once, and the input must unlock and show "Not sent, try again" within about
+35 seconds. A normal submit must keep the notice hidden. A disconnect after
+the server acknowledged the submit is not a lost submit (#1053): the notice
+stays hidden and the input stays locked until the server ends the turn. Prints one JSON report; with --strict it exits 1 when a
 check fails.
 """
 import json, sys, time
@@ -63,10 +65,32 @@ with sync_playwright() as p:
     page.wait_for_selector("#action-form input[name=message]:not([disabled])")
     page.fill("#action-form input[name=message]", "look around")
     page.click("#act-button")
+    time.sleep(0.3)
+    s = page.evaluate(STATE)
+    check("normal submit locks the input at once", s["input_disabled"] or s["input_readonly"], s)
     page.wait_for_selector("#action-form input[name=message]:not([disabled])", timeout=60000)
     time.sleep(1)
     s = page.evaluate(STATE)
     check("normal submit keeps the notice hidden", not s["notice_shown"], s)
+    ctx.close()
+
+    # 1b. An acknowledged submit, then the socket drops: not a lost submit (#1053).
+    ctx = browser.new_context(**phone)
+    ctx.add_cookies([{"name": "_ex_tales_forge_key", "value": cookie, "url": base}])
+    page = ctx.new_page()
+    page.goto(f"{base}/play/{session_id}")
+    page.wait_for_selector("#action-form input[name=message]:not([disabled])")
+    page.fill("#action-form input[name=message]", "look around")
+    page.click("#act-button")
+    time.sleep(1)
+    page.evaluate("window.liveSocket.disconnect()")
+    time.sleep(2)
+    s = page.evaluate(STATE)
+    check("disconnect after an acknowledged submit shows no notice", not s["notice_shown"], s)
+    page.evaluate("window.liveSocket.connect()")
+    page.wait_for_selector("#action-form input[name=message]:not([disabled])", timeout=60000)
+    s = page.evaluate(STATE)
+    check("after the reconnect the notice stays hidden", not s["notice_shown"], s)
     ctx.close()
 
     # 2. A dropped submit: the input unlocks with "Not sent, try again".
@@ -81,7 +105,7 @@ with sync_playwright() as p:
     page.click("#act-button")
     time.sleep(1)
     s = page.evaluate(STATE)
-    check("dropped submit locks the input at first", s["button_disabled"], s)
+    check("dropped submit locks the input at first", s["input_disabled"] and s["button_disabled"], s)
     page.screenshot(path=f"{shots}/phone-dropped-waiting.png")
 
     shown = False
@@ -98,13 +122,12 @@ with sync_playwright() as p:
     check("input unlocked", not s["input_disabled"] and not s["input_readonly"], s)
     check("button unlocked", not s["button_disabled"], s)
     check("button reads Write", s["button_text"] == "Write", s["button_text"])
-    # LiveView ends an unanswered push after 30 s and drops the socket, so the
-    # notice comes from the disconnect, before the 35 s timer.
-    check("notice within about 35 s", 0 < elapsed <= 40, elapsed)
-    time.sleep(12)
+    # The submit never reached the server, so the 35 s watchdog shows the notice.
+    check("notice within about 35 s", 30 < elapsed <= 40, elapsed)
+    page.reload()
+    page.wait_for_timeout(2000)
     s = page.evaluate(STATE)
-    check("notice stays after the reconnect", s["notice_shown"], s)
-    page.screenshot(path=f"{shots}/phone-not-sent-after-reconnect.png")
+    check("reload shows the page from the server, no kept notice", not s["notice_shown"], s)
     page.screenshot(path=f"{shots}/phone-not-sent.png")
     ctx.close()
 
