@@ -98,8 +98,54 @@ with sync_playwright() as p:
     check("input unlocked", not s["input_disabled"] and not s["input_readonly"], s)
     check("button unlocked", not s["button_disabled"], s)
     check("button reads Write", s["button_text"] == "Write", s["button_text"])
-    check("notice after about 35 s", 34 <= elapsed <= 40, elapsed)
+    # LiveView ends an unanswered push after 30 s and drops the socket, so the
+    # notice comes from the disconnect, before the 35 s timer.
+    check("notice within about 35 s", 0 < elapsed <= 40, elapsed)
+    time.sleep(12)
+    s = page.evaluate(STATE)
+    check("notice stays after the reconnect", s["notice_shown"], s)
+    page.screenshot(path=f"{shots}/phone-not-sent-after-reconnect.png")
     page.screenshot(path=f"{shots}/phone-not-sent.png")
+    ctx.close()
+
+    # 3. A dropped submit, then the socket drops: the notice shows at once.
+    ctx = browser.new_context(**phone)
+    ctx.add_cookies([{"name": "_ex_tales_forge_key", "value": cookie, "url": base}])
+    ctx.route_web_socket("**/live/websocket*", drop_submits)
+    page = ctx.new_page()
+    page.goto(f"{base}/play/{session_id}")
+    page.wait_for_selector("#action-form input[name=message]:not([disabled])")
+    page.fill("#action-form input[name=message]", "look around")
+    page.click("#act-button")
+    time.sleep(1)
+    page.evaluate("window.liveSocket.disconnect()")
+    started = time.time()
+    shown = False
+    while time.time() - started < 10:
+        if page.evaluate(STATE)["notice_shown"]:
+            shown = True
+            break
+        time.sleep(0.2)
+    s = page.evaluate(STATE)
+    check("disconnect after dropped submit shows the notice", shown, round(time.time() - started, 1))
+    check("disconnect unlocks the input", not s["input_disabled"] and not s["input_readonly"] and not s["button_disabled"], s)
+    page.screenshot(path=f"{shots}/phone-disconnect-not-sent.png")
+
+    # 4. A submit while the socket is already down shows the notice.
+    page.reload()
+    page.wait_for_selector("#action-form input[name=message]:not([disabled])")
+    page.evaluate("window.liveSocket.disconnect()")
+    time.sleep(0.5)
+    page.evaluate("""() => {
+      const input = document.querySelector('#action-form input[name=message]');
+      input.disabled = false; input.readOnly = false; input.value = 'look around';
+      document.querySelector('#act-button').disabled = false;
+    }""")
+    page.click("#act-button")
+    time.sleep(1)
+    s = page.evaluate(STATE)
+    check("submit while disconnected shows the notice", s["notice_shown"], s)
+    ctx.close()
     browser.close()
 
 report["failures"] = failures

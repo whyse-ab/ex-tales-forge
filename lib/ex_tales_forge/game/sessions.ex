@@ -622,9 +622,12 @@ defmodule TalesForge.Game.Sessions do
     end
   end
 
-  defp turn_enqueued({:ok, job}, session_id) do
-    # The unique check lost a race with another submit: that turn runs.
-    if !job.conflict?, do: SessionPubSub.broadcast(session_id, {:turn_processing, %{}})
+  # The unique check lost a race with another submit: that turn runs (#676).
+  defp turn_enqueued({:ok, %Oban.Job{conflict?: true}}, _session_id),
+    do: {:error, :turn_in_progress}
+
+  defp turn_enqueued({:ok, _job}, session_id) do
+    SessionPubSub.broadcast(session_id, {:turn_processing, %{}})
     {:ok, %{status: :processing}}
   end
 

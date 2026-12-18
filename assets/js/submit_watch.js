@@ -14,6 +14,25 @@ const NOTICE = "#submit-not-sent"
 const LOCK_ATTRS = ["data-phx-disabled", "data-phx-readonly"]
 
 let timer = null
+const NOT_SENT_KEY = "tf:submit-not-sent"
+
+// sessionStorage keeps the flag across the reload that LiveView does after a push timeout.
+function notSentShown() {
+  try {
+    return sessionStorage.getItem(NOT_SENT_KEY) === location.pathname
+  } catch (_e) {
+    return false
+  }
+}
+
+function setNotSentShown(shown) {
+  try {
+    if (shown) sessionStorage.setItem(NOT_SENT_KEY, location.pathname)
+    else sessionStorage.removeItem(NOT_SENT_KEY)
+  } catch (_e) {
+    // Storage is off: the notice still shows until the next page load.
+  }
+}
 
 function unlockControl(el) {
   for (const attr of LOCK_ATTRS) {
@@ -37,6 +56,7 @@ function stop() {
 }
 
 function hideNotice() {
+  setNotSentShown(false)
   const notice = document.querySelector(NOTICE)
   if (notice) notice.hidden = true
 }
@@ -50,17 +70,25 @@ function notSent() {
   for (const el of form.elements) unlockControl(el)
   const notice = document.querySelector(NOTICE)
   if (notice) notice.hidden = false
+  setNotSentShown(true)
 }
 
 function start() {
   stop()
   hideNotice()
+  if (disconnected()) {
+    // The socket is down already: LiveView does not send the submit.
+    setTimeout(notSent, 0)
+    return
+  }
   timer = setTimeout(notSent, WAIT_MS)
 }
 
+// LiveView puts phx-error on the LiveView root ([data-phx-main]) when the socket drops.
 function disconnected() {
-  const body = document.body
-  return body.classList.contains("phx-client-error") || body.classList.contains("phx-server-error")
+  const root = document.querySelector("[data-phx-main]")
+  if (root && root.classList.contains("phx-error")) return true
+  return !window.liveSocket.isConnected()
 }
 
 export function watchSubmits() {
@@ -77,8 +105,18 @@ export function watchSubmits() {
     window.addEventListener(`phx:${name}`, stop)
   }
 
-  // LiveView puts phx-client-error or phx-server-error on <body> when the socket drops.
   new MutationObserver(() => {
     if (timer !== null && disconnected()) notSent()
-  }).observe(document.body, {attributes: true, attributeFilter: ["class"]})
+  }).observe(document.documentElement, {attributes: true, attributeFilter: ["class"], subtree: true})
+
+  // A reconnect patches the page and hides the notice again. Show it until the next submit.
+  const keepNotice = () => {
+    const notice = document.querySelector(NOTICE)
+    if (notSentShown() && notice && notice.hidden) notice.hidden = false
+  }
+  window.addEventListener("phx:update", keepNotice)
+  keepNotice()
+  new MutationObserver(keepNotice).observe(document.documentElement, {
+    attributes: true, attributeFilter: ["hidden"], childList: true, subtree: true
+  })
 }
