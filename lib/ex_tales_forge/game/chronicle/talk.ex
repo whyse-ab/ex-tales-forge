@@ -36,6 +36,7 @@ defmodule TalesForge.Game.Chronicle.Talk do
   alias TalesForge.Game.Chronicle.Command
   alias TalesForge.Game.Chronicle.Facts
   alias TalesForge.Game.Chronicle.Names
+  alias TalesForge.Game.Chronicle.Story
   alias TalesForge.Game.Chronicle.Talk.Question
   alias TalesForge.Game.Chronicle.Talk.Read
 
@@ -64,14 +65,11 @@ defmodule TalesForge.Game.Chronicle.Talk do
   def player(session_id, actor, input) do
     rows = Chronicle.load(session_id)
 
-    said =
-      played(
-        session_id,
-        Read.pick({rows, actor}, input, reader(input, session_id)),
-        {actor, input}
-      )
-
-    narrate(%{said | session_id: session_id})
+    session_id
+    |> played(Read.pick({rows, actor}, input, reader(input, session_id)), {actor, input})
+    |> Map.put(:session_id, session_id)
+    |> narrate()
+    |> Story.record({session_id, actor, rows}, input)
   end
 
   defp reader(text, session_id), do: &adapter().read(text, &1, session_id: session_id)
