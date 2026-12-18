@@ -66,6 +66,22 @@ defmodule TalesForgeWeb.StoryManuscriptTest do
              ~s(placeholder="Wait for the scene…")
   end
 
+  test "the input carries a short placeholder for narrow screens when a character is present" do
+    html = story(character_name: "Elara Voss")
+
+    assert html =~ ~s(data-short-placeholder="Speak as Elara Voss…")
+    assert html =~ ~s(data-full-placeholder="Speak as Elara Voss, or describe what you do…")
+  end
+
+  test "the short placeholder is absent when the scene loads, the player is dead, or there is no name" do
+    refute story(character_name: "Elara", scene_loading: true) =~ "data-short-placeholder"
+    refute story(character_name: "Elara", session_status: "dead") =~ "data-short-placeholder"
+
+    for name <- [nil, ""] do
+      refute story(character_name: name) =~ "data-short-placeholder"
+    end
+  end
+
   test "the roll line and the heading text are still there for the skin to style" do
     html = story()
 

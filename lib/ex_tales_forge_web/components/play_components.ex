@@ -275,10 +275,15 @@ defmodule TalesForgeWeb.PlayComponents do
           >
             /
           </button>
+          <% placeholder = input_placeholder(@scene_loading, @session_status, @character_name) %>
           <input
             type="text"
             name="message"
-            placeholder={input_placeholder(@scene_loading, @session_status, @character_name)}
+            placeholder={placeholder}
+            data-full-placeholder={placeholder}
+            data-short-placeholder={
+              short_input_placeholder(@scene_loading, @session_status, @character_name)
+            }
             autocomplete="off"
             aria-label="Your action"
             class="min-w-0 flex-1 rounded border border-[var(--paper-rule)] bg-[var(--paper-panel)] px-3 py-2 text-[var(--paper-ink)] placeholder:text-[var(--paper-muted)]"
@@ -302,6 +307,24 @@ defmodule TalesForgeWeb.PlayComponents do
                 input.value = text
                 input.focus()
               })
+              // Narrow screens (#1044): show the short placeholder so it fits before Write.
+              this.mobileMq = window.matchMedia("(max-width: 639px)")
+              this.syncPlaceholder = () => {
+                const el = this.el.querySelector("input[name=message]")
+                if (!el) return
+                el.placeholder =
+                  (this.mobileMq.matches && el.dataset.shortPlaceholder) ||
+                  el.dataset.fullPlaceholder ||
+                  el.placeholder
+              }
+              this.syncPlaceholder()
+              this.mobileMq.addEventListener("change", this.syncPlaceholder)
+            },
+            updated() {
+              this.syncPlaceholder()
+            },
+            destroyed() {
+              this.mobileMq?.removeEventListener("change", this.syncPlaceholder)
             }
           }
         </script>
@@ -519,9 +542,10 @@ defmodule TalesForgeWeb.PlayComponents do
   """
   def thought_entry(assigns) do
     assigns =
-      assigns
-      |> assign(:about, Map.get(assigns.entry, :about_name))
-      |> assign(:long, String.length(assigns.entry.text || "") > @thought_clamp_chars)
+      assign(assigns,
+        about: assigns.entry[:about_name],
+        long: String.length(assigns.entry.text || "") > @thought_clamp_chars
+      )
 
     ~H"""
     <div
@@ -761,6 +785,13 @@ defmodule TalesForgeWeb.PlayComponents do
     do: "Speak as #{name}, or describe what you do…"
 
   defp input_placeholder(_, _status, _name), do: "What do you do?"
+
+  # The placeholder for narrow screens (#1044), or nil when there is no short form.
+  defp short_input_placeholder(false, status, name)
+       when status != "dead" and is_binary(name) and name != "",
+       do: "Speak as #{name}…"
+
+  defp short_input_placeholder(_, _, _), do: nil
 
   defp story_heading(%{role: "player"}), do: "You said"
   defp story_heading(%{role: "thought"}), do: nil
