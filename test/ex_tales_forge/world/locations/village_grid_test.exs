@@ -18,7 +18,6 @@ defmodule TalesForge.World.Locations.VillageGridTest do
   alias TalesForge.World.Locations.Pack, as: LocationPack
   alias TalesForge.World.Locations.Position
   alias TalesForge.World.Locations.Positions
-  alias TalesForge.World.Locations.Walk
   alias TalesForge.World.Pack
 
   defp go(id, me, command), do: Game.slash_command(id, me, command)
