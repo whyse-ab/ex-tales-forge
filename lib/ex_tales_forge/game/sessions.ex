@@ -294,29 +294,14 @@ defmodule TalesForge.Game.Sessions do
     end
   end
 
-  @doc "What the play page shows as the story so far. Needs `:turns` and `:scenes` preloaded."
+  @doc """
+  What the play page shows as the story so far: scenes, turns and stored
+  chronicle-only entries (`TalesForge.Game.Chronicle.Story`), merged by
+  `inserted_at`. Needs `:turns` and `:scenes` preloaded.
+  """
   def transcript(%GameSession{} = session) do
-    scene_rows =
-      Enum.map(session.scenes, fn scene ->
-        {scene.inserted_at, Scene.build_entry(scene)}
-      end)
-
     outcomes = Records.outcomes(session.id)
-
-    turn_rows =
-      session.turns
-      |> Enum.sort_by(& &1.turn_number)
-      |> Enum.flat_map(fn turn ->
-        [
-          {turn.inserted_at,
-           %{id: "#{turn.id}-player", role: "player", text: turn.player_action}},
-          {turn.inserted_at, gm_entry(turn, outcomes[turn.turn_number])}
-        ] ++ thought_rows(turn)
-      end)
-
-    (scene_rows ++ turn_rows)
-    |> Enum.sort_by(fn {inserted_at, _} -> inserted_at end, DateTime)
-    |> Enum.map(fn {_inserted_at, entry} -> entry end)
+    Chronicle.Story.transcript(session, &gm_entry(&1, outcomes[&1.turn_number]))
   end
 
   @doc "The story entry of a turn's GM narrative (`entries-<turn_id>-gm` on the page)."
@@ -335,12 +320,6 @@ defmodule TalesForge.Game.Sessions do
       coins: CoinLine.text(record)
     }
   end
-
-  # Board card 845b6b15: a stored thought follows its GM entry (flag on only).
-  defp thought_rows(%{thought: %{"text" => text} = thought} = turn) when is_binary(text),
-    do: [{turn.inserted_at, Characters.thought_entry(turn.id, thought)}]
-
-  defp thought_rows(_turn), do: []
 
   defp resolve_and_enqueue(%GameSession{} = session, raw_action, opts) do
     req = %Request{session: session, raw_action: raw_action, opts: opts}
