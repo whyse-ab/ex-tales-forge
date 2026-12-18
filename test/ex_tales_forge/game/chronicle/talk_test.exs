@@ -20,7 +20,7 @@ defmodule TalesForge.Game.Chronicle.TalkTest do
       "kind" => "person",
       "appearance" => "a woman with flour on her sleeves"
     },
-    %{"fact" => "thing", "id" => "axe", "name" => "axe", "kind" => "item"},
+    %{"fact" => "thing", "id" => "axe", "name" => "axe", "kind" => "item", "copper_value" => 3},
     %{"fact" => "thing", "id" => "stew", "name" => "stew", "kind" => "item"},
     %{"fact" => "thing", "id" => "rope", "name" => "rope", "kind" => "item"},
     %{"fact" => "at", "thing" => "gavin", "place" => "inn"},
@@ -203,6 +203,113 @@ defmodule TalesForge.Game.Chronicle.TalkTest do
 
   test "a buy from a seller the character does not know names no seller (#1030)", %{id: id} do
     said = Talk.player(id, "gavin", @buy_text)
+
+    assert {:ok, _} = said.outcome
+    assert said.narration.seller == nil
+    assert_received {:llm_speak, _narrator, user}
+    refute user =~ "seller who serves"
+  end
+
+  test "a buy from a known seller names the seller who serves (#1030)", %{id: id} do
+    Instance.chronicle(
+      id,
+      {:seed, [%{"fact" => "knows", "who" => "gavin", "person" => "brenna"}]}
+    )
+
+    said = Talk.player(id, "gavin", @buy_text)
+
+    assert {:ok, _} = said.outcome
+    assert said.narration.seller == "Brenna"
+    assert_received {:llm_speak, _narrator, user}
+    assert user =~ "The seller who serves the character: Brenna\n"
+  end
+
+  test "an /accept from a seller the character does not know names no seller (#1030)", %{id: id} do
+    Instance.chronicle(
+      id,
+      {:seed,
+       [
+         %{
+           "fact" => "offer",
+           "seller" => "brenna",
+           "to" => "gavin",
+           "item" => "stew",
+           "quantity" => 1,
+           "copper" => 5,
+           "open" => true
+         }
+       ]}
+    )
+
+    said = Talk.player(id, "gavin", "/accept")
+
+    assert {:ok, _} = said.outcome
+    assert said.narration.seller == nil
+    assert_received {:llm_speak, _narrator, user}
+    refute user =~ "seller who serves"
+  end
+
+  # Only a completed purchase names a seller who serves: on `/sell` the other
+  # party is the buyer, and `/decline` and `/offer` complete no purchase.
+  test "/sell to a known buyer names no seller who serves (#1030)", %{id: id} do
+    Instance.chronicle(
+      id,
+      {:seed,
+       [
+         %{"fact" => "knows", "who" => "gavin", "person" => "brenna"},
+         %{"fact" => "at", "thing" => "axe", "place" => "gavin"}
+       ]}
+    )
+
+    said = Talk.player(id, "gavin", "/sell axe to brenna")
+
+    assert {:ok, _} = said.outcome
+    assert said.narration.seller == nil
+    assert_received {:llm_speak, _narrator, user}
+    refute user =~ "seller who serves"
+  end
+
+  test "/decline of a known seller's offer names no seller who serves (#1030)", %{id: id} do
+    Instance.chronicle(
+      id,
+      {:seed,
+       [
+         %{"fact" => "knows", "who" => "gavin", "person" => "brenna"},
+         %{
+           "fact" => "offer",
+           "seller" => "brenna",
+           "to" => "gavin",
+           "item" => "stew",
+           "quantity" => 1,
+           "copper" => 5,
+           "open" => true
+         }
+       ]}
+    )
+
+    said = Talk.player(id, "gavin", "/decline")
+
+    assert {:ok, _} = said.outcome
+    assert said.narration.seller == nil
+    assert_received {:llm_speak, _narrator, user}
+    refute user =~ "seller who serves"
+  end
+
+  test "/offer by the character names no seller who serves (#1030)", %{id: id} do
+    Instance.chronicle(
+      id,
+      {:seed,
+       [
+         %{"fact" => "knows", "who" => "gavin", "person" => "brenna"},
+         %{"fact" => "at", "thing" => "axe", "place" => "gavin_pack"},
+         %{"fact" => "thing", "id" => "gavin_pack", "name" => "pack", "kind" => "container"},
+         %{"fact" => "at", "thing" => "gavin_pack", "place" => "gavin"},
+         %{"fact" => "stock_in", "seller" => "gavin", "container" => "gavin_pack"},
+         %{"fact" => "price", "seller" => "gavin", "item" => "axe", "copper" => 3}
+       ]}
+    )
+
+    said = Talk.player(id, "gavin", "/offer axe")
 
     assert {:ok, _} = said.outcome
     assert said.narration.seller == nil

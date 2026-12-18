@@ -2,9 +2,9 @@ defmodule TalesForge.Game.Chronicle.Talk.Narration do
   @moduledoc """
   The input of the chronicle narrator (#1030): the character, the engine
   outcome, the new facts, and the items and people the character sees. Each
-  present person is one line that keeps their looks together. After a trade,
-  the input also names the seller as the one who serves, when the character
-  knows the seller. Pure: nothing here writes.
+  present person is one line that keeps their looks together. After a completed
+  purchase (`/buy` or `/accept`), the input also names the seller as the one
+  who serves, when the character knows the seller. Pure: nothing here writes.
   """
 
   alias TalesForge.Game.Chronicle.Appearance
@@ -12,7 +12,7 @@ defmodule TalesForge.Game.Chronicle.Talk.Narration do
   alias TalesForge.Game.Chronicle.Facts
   alias TalesForge.Game.Chronicle.Names
 
-  @trades [:buy, :sell, :accept, :decline, :offer]
+  @purchases [:buy, :accept]
 
   @doc """
   What the character sees. A `/look` gives the narrator only the glance:
@@ -54,16 +54,16 @@ defmodule TalesForge.Game.Chronicle.Talk.Narration do
   end
 
   @doc """
-  The seller of a trade, as `actor` sees them, when the trade succeeded, the
-  character knows the seller and the seller is here. Else nil. A `/buy` or
-  `/sell` names the other party in `who`. `/accept`, `/decline` and `/offer`
-  use the last offer with a seller that is open to the actor: `/accept` and
-  `/decline` close the offer.
+  The seller of a completed purchase, as `actor` sees them, when the purchase
+  succeeded, the character knows the seller and the seller is here. Else nil.
+  A `/buy` names the seller in `who`. An `/accept` buys the open offer, so
+  it uses the last offer with a seller that is open to the actor. Other
+  commands, such as `/sell`, `/decline` and `/offer`, name no seller.
   """
   @spec seller(map(), [Facts.row()], String.t()) :: String.t() | nil
   def seller(%{outcome: {:ok, _}, command: %Command{verb: verb} = c}, rows, actor)
-      when verb in @trades do
-    id = if verb in [:buy, :sell], do: c.who, else: offer_seller(rows, actor)
+      when verb in @purchases do
+    id = if verb == :buy, do: c.who, else: offer_seller(rows, actor)
     known(rows, actor, id)
   end
 
