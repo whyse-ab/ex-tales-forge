@@ -75,7 +75,7 @@ defmodule TalesForge.Game.Chronicle.TalkTest do
 
     assert Enum.map(said.facts, & &1.payload) == [
              %{"fact" => "at", "thing" => "stew", "place" => "bar_counter", "quantity" => 0},
-             %{"fact" => "at", "thing" => "stew", "place" => "gone", "quantity" => 1},
+             %{"fact" => "at", "thing" => "stew", "place" => "gavin", "quantity" => 1},
              %{"fact" => "purse", "who" => "gavin", "copper" => 5},
              %{"fact" => "purse", "who" => "brenna", "copper" => 25}
            ]
@@ -90,7 +90,7 @@ defmodule TalesForge.Game.Chronicle.TalkTest do
 
     assert_received {:llm_speak, _narrator, user}
     assert user =~ "The character sees people, one per line:\n- a woman with flour on her sleeves"
-    assert user =~ ~s("place":"gone")
+    assert user =~ ~s("place":"gavin")
     assert user =~ ~s("copper":25)
     assert said.prose == "The stub narrates."
     assert purses(id) == {5, 25}
@@ -137,7 +137,8 @@ defmodule TalesForge.Game.Chronicle.TalkTest do
          [%{"fact" => "at", "thing" => "marit", "place" => "inn"}]}
     )
 
-    said = Talk.player(id, "gavin", "/skills")
+    # `/look`, because `/skills` calls no narrator (#1055).
+    said = Talk.player(id, "gavin", "/look")
 
     assert "a grey-haired woman" in said.narration.perceives.people
     assert_received {:llm_speak, _narrator, user}

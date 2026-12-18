@@ -170,7 +170,7 @@ defmodule TalesForge.Game.Chronicle.ObjectTreeTest do
     assert Facts.quantity(rows(s), "ale_mug", s.actor) == 0
   end
 
-  # Brenna serves the ale, so the player drinks it at once: it goes to "gone".
+  # Brenna serves the ale, and it goes into the player's inventory (#1056).
   test "/buy and an accepted offer move the ale from the bar counter and the coins to Brenna" do
     s = new(:tin_valley)
     purse = Facts.purse(rows(s), s.actor)
@@ -182,7 +182,8 @@ defmodule TalesForge.Game.Chronicle.ObjectTreeTest do
 
     s = play(s, [{"innkeep", "/offer ale"}, "/accept"])
     assert Facts.quantity(rows(s), "ale_mug", "bar_counter") == 70
-    assert Facts.quantity(rows(s), "ale_mug", "gone") == 2
+    assert Facts.quantity(rows(s), "ale_mug", s.actor) == 2
+    assert Facts.quantity(rows(s), "ale_mug", "gone") == 0
     assert_purse(s, :actor, purse - 4)
     assert_purse(s, "innkeep", 1004)
   end

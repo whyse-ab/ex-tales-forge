@@ -271,7 +271,9 @@ defmodule TalesForge.Game.Sessions do
   defp option_pick?(opts), do: opts[:option_id] != nil and opts[:clarification_id] != nil
 
   defp ready_turn(session, text, opts) do
-    with :ok <- require_scene_ready(session), do: chronicle_command(session.id, text, opts)
+    with :play <- Chronicle.Hint.check(session.id, text, opts[:option_id]),
+         :ok <- require_scene_ready(session),
+         do: chronicle_command(session.id, text, opts)
   end
 
   # Words that Jev reads as a chronicle command play on the chronicle (#920);

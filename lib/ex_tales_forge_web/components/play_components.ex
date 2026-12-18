@@ -307,6 +307,10 @@ defmodule TalesForgeWeb.PlayComponents do
               this.handleEvent("slash_fill", ({text}) => {
                 input.value = text
                 input.focus()
+                // The chips follow the text in the input (#1054): send it as a
+                // change, so a stale change with the old text that reached the
+                // server after the pick cannot keep the chips closed.
+                input.dispatchEvent(new Event("input", {bubbles: true}))
               })
               // Narrow screens (#1044): show the short placeholder so it fits before Write.
               this.mobileMq = window.matchMedia("(max-width: 639px)")

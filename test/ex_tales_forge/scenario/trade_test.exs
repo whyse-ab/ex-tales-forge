@@ -26,9 +26,9 @@ defmodule TalesForge.Scenario.TradeTest do
 
     s = play(s, ["/buy bowl of stew from brenna holt"])
     assert_reply(s, "You buy the Bowl of Stew from Brenna Holt for 5 copper.")
-    # Brenna serves the stew: it is eaten on the spot.
+    # Brenna serves the stew: it goes into the buyer's inventory (#1056).
     assert_booked(s, [
-      %{"fact" => "at", "thing" => "stew_bowl", "place" => "gone", "quantity" => 1}
+      %{"fact" => "at", "thing" => "stew_bowl", "place" => s.actor, "quantity" => 1}
     ])
 
     assert_stock(s, "innkeep", [{"stew_bowl", 19}])
