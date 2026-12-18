@@ -137,7 +137,7 @@ defmodule TalesForge.Game.Chronicle.ObjectTreeTest do
     assert Facts.stock_holder(r, brenna) == "bar_counter"
 
     assert r |> Facts.stock(brenna) |> Enum.map(&{&1.id, &1.quantity}) |> Enum.sort() ==
-             [{"ale_mug", 72}, {"bread_cheese", 12}, {"stew_bowl", 20}]
+             [{"ale_mug", 72}, {"bread_cheese", 12}, {"room_night", 999}, {"stew_bowl", 20}]
 
     assert r |> Facts.inventory(brenna) |> Enum.map(& &1.id) == ["lockbox_key"]
     assert Containers.holder(r, "bar_counter") == "valley_inn"

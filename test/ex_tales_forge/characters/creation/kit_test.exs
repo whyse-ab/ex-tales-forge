@@ -74,6 +74,7 @@ defmodule TalesForge.Characters.Creation.KitTest do
              {"lamp_oil", 3},
              {"lantern", 25},
              {"poultice", 4},
+             {"room_night", 30},
              {"rope_coil", 8},
              {"short_sword", 60},
              {"spearhead", 20},

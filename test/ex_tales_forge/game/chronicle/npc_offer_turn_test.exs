@@ -164,7 +164,7 @@ defmodule TalesForge.Game.Chronicle.NpcOfferTurnTest do
     line = heard(prompt, "Brenna Holt")
 
     assert line =~
-             "You sell these goods at these prices: ale for 2 copper and bowl of stew for 5 copper."
+             "You sell these goods at these prices: ale for 2 copper, bowl of stew for 5 copper and room and bed for 3 silver."
 
     refute line =~ "bread and cheese for"
   end
@@ -218,5 +218,51 @@ defmodule TalesForge.Game.Chronicle.NpcOfferTurnTest do
     say(id, "/say what does ale cost? to brenna")
 
     assert narrative(id).narrative == ~s(Brenna Holt says, "Ale, 2 copper.")
+  end
+
+  # Issue #985: the innkeep lets a room for the night at the pack price, 3 silver.
+  defp rooms(id, brenna),
+    do: Facts.quantity(rows(id), "room_night", Facts.stock_holder(rows(id), brenna))
+
+  test "How much is a room for the night? to Brenna opens a room offer at 3 silver, twice the same",
+       %{id: id, me: me, brenna: brenna} do
+    prompt = say(id, "/say How much is a room for the night? to brenna")
+
+    assert %{seller: ^brenna, to: ^me, item: "room_night", quantity: 1, copper: 30} =
+             Chronicle.open_offer(rows(id), me)
+
+    assert heard(prompt, "Brenna Holt") =~ "You offered the character Room and Bed for 3 silver."
+
+    say(id, "/say how much for a bed? to brenna")
+    assert [%{"copper" => 30}, %{"copper" => 30}] = offers(id)
+    assert %{item: "room_night", copper: 30} = Chronicle.open_offer(rows(id), me)
+  end
+
+  test "then ok pays 30 copper for the room, books it as served, and puts nothing in the inventory",
+       %{id: id, me: me, brenna: brenna} do
+    say(id, "/say How much is a room for the night? to brenna")
+    purse = Chronicle.purse(rows(id), me)
+    inventory = Chronicle.inventory(rows(id), me)
+    left = rooms(id, brenna)
+
+    assert {:ok, %{status: :chronicle, said: %{command: %Command{verb: :accept}} = said}} =
+             Sessions.submit_message(id, "ok")
+
+    assert {:ok, _booked} = said.outcome
+    assert Chronicle.purse(rows(id), me) == purse - 30
+    assert Chronicle.inventory(rows(id), me) == inventory
+    assert rooms(id, brenna) == left - 1
+    assert Chronicle.open_offer(rows(id), me) == nil
+  end
+
+  test "then 'no thanks' declines the room offer, and nothing moves", %{id: id, me: me} do
+    say(id, "/say How much is a room for the night? to brenna")
+    before = goods(id, me)
+
+    assert {:ok, %{status: :chronicle, said: %{command: %Command{verb: :decline}}}} =
+             Sessions.submit_message(id, "no thanks")
+
+    assert Chronicle.open_offer(rows(id), me) == nil
+    assert goods(id, me) == before
   end
 end

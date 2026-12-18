@@ -74,7 +74,8 @@ defmodule TalesForge.Characters.StoreTest do
       assert [
                %{"id" => "ale_mug", "price_copper" => 2},
                %{"id" => "stew_bowl", "price_copper" => 5},
-               %{"id" => "bread_cheese", "price_copper" => 2}
+               %{"id" => "bread_cheese", "price_copper" => 2},
+               %{"id" => "room_night", "price_copper" => 30}
              ] = innkeep.definition["stock"]
 
       # Derived defaults: skills on the PC scale, authored OCEAN kept, stats within ±1 of 10.

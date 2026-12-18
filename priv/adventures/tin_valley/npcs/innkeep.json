@@ -37,6 +37,12 @@
       "name": "Bread and Cheese",
       "price_copper": 2,
       "quantity": 12
+    },
+    {
+      "id": "room_night",
+      "name": "Room and Bed",
+      "price_copper": 30,
+      "quantity": 999
     }
   ],
   "stock_in": "bar_counter",
@@ -44,7 +50,7 @@
     {"id": "lockbox_key", "name": "lockbox key", "quantity": 1}
   ],
   "owns": ["lockbox"],
-  "serves": ["ale_mug", "stew_bowl", "bread_cheese"],
+  "serves": ["ale_mug", "stew_bowl", "bread_cheese", "room_night"],
   "lends": ["mug"],
   "buys": [],
   "coins": {"gold": 2},
