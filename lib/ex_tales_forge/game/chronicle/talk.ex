@@ -32,11 +32,10 @@ defmodule TalesForge.Game.Chronicle.Talk do
   """
 
   alias TalesForge.Game.Chronicle
-  alias TalesForge.Game.Chronicle.Appearance
   alias TalesForge.Game.Chronicle.Command
   alias TalesForge.Game.Chronicle.Facts
-  alias TalesForge.Game.Chronicle.Names
   alias TalesForge.Game.Chronicle.Story
+  alias TalesForge.Game.Chronicle.Talk.Narration
   alias TalesForge.Game.Chronicle.Talk.Question
   alias TalesForge.Game.Chronicle.Talk.Read
 
@@ -44,7 +43,9 @@ defmodule TalesForge.Game.Chronicle.Talk do
               "in the second person, what the character does and perceives. " <>
               "Use only the facts below. Add no items, coins or outcomes. " <>
               "When the character looks around, survey the scene in plain sentences: " <>
-              "the room, the people and what stands out. Never list items or stock."
+              "the room, the people and what stands out. Never list items or stock. " <>
+              "Keep each person's gender, seat and clothing as given. " <>
+              "Keep each trait with its own person."
 
   @typedoc "What the engine resolved for one line, and the prose on top of it."
   @type said :: %{
@@ -119,39 +120,18 @@ defmodule TalesForge.Game.Chronicle.Talk do
       actor: Facts.name(rows, actor),
       outcome: said.outcome,
       facts: said.facts,
-      perceives: perceives(said.command, rows, actor)
+      perceives: Narration.perceives(said.command, rows, actor),
+      seller: Narration.seller(said, rows, actor)
     }
 
     prose =
-      case adapter().speak(@narrator, narration_text(narration), session_id: session_id) do
+      case adapter().speak(@narrator, Narration.text(narration), session_id: session_id) do
         {:ok, prose} -> prose
         {:error, _reason} -> nil
       end
 
     said |> Map.merge(%{narration: narration, prose: prose}) |> Map.drop([:session_id, :actor])
   end
-
-  # A `/look` gives the narrator only the glance: appearances, no contents
-  # and no counts (#1022, decision 0064). A person that the character does
-  # not know by name is given by appearance (#1023).
-  defp perceives(%Command{verb: :look}, rows, actor), do: Appearance.perceives(rows, actor)
-
-  defp perceives(_command, rows, actor),
-    do: Map.put(Facts.perceives(rows, actor), :people, Names.people(rows, actor))
-
-  defp narration_text(narration) do
-    """
-    Character: #{narration.actor}
-    Engine outcome: #{outcome_text(narration.outcome)}
-    New facts:
-    #{Enum.map_join(narration.facts, "\n", &"- #{&1.kind}: #{Jason.encode!(&1.payload)}")}
-    The character sees items: #{Enum.join(narration.perceives.items, ", ")}
-    The character sees people: #{Enum.join(narration.perceives.people, ", ")}
-    """
-  end
-
-  defp outcome_text({:refused, reason}), do: "refused: #{reason}"
-  defp outcome_text({_status, text}), do: text
 
   defp adapter,
     do:

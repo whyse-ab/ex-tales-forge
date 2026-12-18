@@ -20,7 +20,7 @@ defmodule TalesForge.Game.Chronicle.TalkTest do
       "kind" => "person",
       "appearance" => "a woman with flour on her sleeves"
     },
-    %{"fact" => "thing", "id" => "axe", "name" => "axe", "kind" => "item"},
+    %{"fact" => "thing", "id" => "axe", "name" => "axe", "kind" => "item", "copper_value" => 3},
     %{"fact" => "thing", "id" => "stew", "name" => "stew", "kind" => "item"},
     %{"fact" => "thing", "id" => "rope", "name" => "rope", "kind" => "item"},
     %{"fact" => "at", "thing" => "gavin", "place" => "inn"},
@@ -89,7 +89,7 @@ defmodule TalesForge.Game.Chronicle.TalkTest do
            }
 
     assert_received {:llm_speak, _narrator, user}
-    assert user =~ "The character sees people: a woman with flour on her sleeves"
+    assert user =~ "The character sees people, one per line:\n- a woman with flour on her sleeves"
     assert user =~ ~s("place":"gone")
     assert user =~ ~s("copper":25)
     assert said.prose == "The stub narrates."
@@ -119,9 +119,9 @@ defmodule TalesForge.Game.Chronicle.TalkTest do
 
     said = Talk.player(id, "gavin", @buy_text)
 
-    assert said.narration.perceives.people == ["Brenna"]
+    assert said.narration.perceives.people == ["a woman with flour on her sleeves (Brenna)"]
     assert_received {:llm_speak, _narrator, user}
-    assert user =~ "The character sees people: Brenna"
+    assert user =~ "- a woman with flour on her sleeves (Brenna)"
   end
 
   test "the start books the NPC role, and the narrator gets a stranger with no role (#1031)",
@@ -142,6 +142,179 @@ defmodule TalesForge.Game.Chronicle.TalkTest do
     assert "a grey-haired woman" in said.narration.perceives.people
     assert_received {:llm_speak, _narrator, user}
     refute user =~ "the innkeep"
+  end
+
+  test "an ale purchase lists each present person on one line with their own appearance, and names the known seller (#1030)",
+       %{id: id} do
+    people = [
+      %{
+        "fact" => "thing",
+        "id" => "lem",
+        "name" => "Lem Drury",
+        "kind" => "person",
+        "appearance" => "a stocky man with a scar across his cheek"
+      },
+      %{
+        "fact" => "thing",
+        "id" => "marit",
+        "name" => "Marit Harrow",
+        "kind" => "person",
+        "role" => "headwoman",
+        "appearance" => "a woman in her fifties in a grey shawl"
+      },
+      %{"fact" => "at", "thing" => "lem", "place" => "inn"},
+      %{"fact" => "at", "thing" => "marit", "place" => "inn"},
+      %{"fact" => "knows", "who" => "gavin", "person" => "brenna"},
+      %{"fact" => "knows", "who" => "gavin", "person" => "marit"},
+      %{
+        "fact" => "offer",
+        "seller" => "brenna",
+        "to" => "gavin",
+        "item" => "stew",
+        "quantity" => 1,
+        "copper" => 5,
+        "open" => true
+      }
+    ]
+
+    Instance.chronicle(id, {:seed, people})
+    said = Talk.player(id, "gavin", "/accept")
+
+    assert {:ok, _} = said.outcome
+
+    assert said.narration.perceives.people == [
+             "a woman with flour on her sleeves (Brenna)",
+             "a stocky man with a scar across his cheek",
+             "a woman in her fifties in a grey shawl (Marit Harrow, the headwoman)"
+           ]
+
+    assert_received {:llm_speak, narrator, user}
+    assert narrator =~ "Keep each person's gender, seat and clothing as given."
+    assert narrator =~ "Keep each trait with its own person."
+
+    assert user =~
+             "The character sees people, one per line:\n" <>
+               "- a woman with flour on her sleeves (Brenna)\n" <>
+               "- a stocky man with a scar across his cheek\n" <>
+               "- a woman in her fifties in a grey shawl (Marit Harrow, the headwoman)\n"
+
+    assert user =~ "The seller who serves the character: Brenna\n"
+  end
+
+  test "a buy from a seller the character does not know names no seller (#1030)", %{id: id} do
+    said = Talk.player(id, "gavin", @buy_text)
+
+    assert {:ok, _} = said.outcome
+    assert said.narration.seller == nil
+    assert_received {:llm_speak, _narrator, user}
+    refute user =~ "seller who serves"
+  end
+
+  test "a buy from a known seller names the seller who serves (#1030)", %{id: id} do
+    Instance.chronicle(
+      id,
+      {:seed, [%{"fact" => "knows", "who" => "gavin", "person" => "brenna"}]}
+    )
+
+    said = Talk.player(id, "gavin", @buy_text)
+
+    assert {:ok, _} = said.outcome
+    assert said.narration.seller == "Brenna"
+    assert_received {:llm_speak, _narrator, user}
+    assert user =~ "The seller who serves the character: Brenna\n"
+  end
+
+  test "an /accept from a seller the character does not know names no seller (#1030)", %{id: id} do
+    Instance.chronicle(
+      id,
+      {:seed,
+       [
+         %{
+           "fact" => "offer",
+           "seller" => "brenna",
+           "to" => "gavin",
+           "item" => "stew",
+           "quantity" => 1,
+           "copper" => 5,
+           "open" => true
+         }
+       ]}
+    )
+
+    said = Talk.player(id, "gavin", "/accept")
+
+    assert {:ok, _} = said.outcome
+    assert said.narration.seller == nil
+    assert_received {:llm_speak, _narrator, user}
+    refute user =~ "seller who serves"
+  end
+
+  # Only a completed purchase names a seller who serves: on `/sell` the other
+  # party is the buyer, and `/decline` and `/offer` complete no purchase.
+  test "/sell to a known buyer names no seller who serves (#1030)", %{id: id} do
+    Instance.chronicle(
+      id,
+      {:seed,
+       [
+         %{"fact" => "knows", "who" => "gavin", "person" => "brenna"},
+         %{"fact" => "at", "thing" => "axe", "place" => "gavin"}
+       ]}
+    )
+
+    said = Talk.player(id, "gavin", "/sell axe to brenna")
+
+    assert {:ok, _} = said.outcome
+    assert said.narration.seller == nil
+    assert_received {:llm_speak, _narrator, user}
+    refute user =~ "seller who serves"
+  end
+
+  test "/decline of a known seller's offer names no seller who serves (#1030)", %{id: id} do
+    Instance.chronicle(
+      id,
+      {:seed,
+       [
+         %{"fact" => "knows", "who" => "gavin", "person" => "brenna"},
+         %{
+           "fact" => "offer",
+           "seller" => "brenna",
+           "to" => "gavin",
+           "item" => "stew",
+           "quantity" => 1,
+           "copper" => 5,
+           "open" => true
+         }
+       ]}
+    )
+
+    said = Talk.player(id, "gavin", "/decline")
+
+    assert {:ok, _} = said.outcome
+    assert said.narration.seller == nil
+    assert_received {:llm_speak, _narrator, user}
+    refute user =~ "seller who serves"
+  end
+
+  test "/offer by the character names no seller who serves (#1030)", %{id: id} do
+    Instance.chronicle(
+      id,
+      {:seed,
+       [
+         %{"fact" => "knows", "who" => "gavin", "person" => "brenna"},
+         %{"fact" => "at", "thing" => "axe", "place" => "gavin_pack"},
+         %{"fact" => "thing", "id" => "gavin_pack", "name" => "pack", "kind" => "container"},
+         %{"fact" => "at", "thing" => "gavin_pack", "place" => "gavin"},
+         %{"fact" => "stock_in", "seller" => "gavin", "container" => "gavin_pack"},
+         %{"fact" => "price", "seller" => "gavin", "item" => "axe", "copper" => 3}
+       ]}
+    )
+
+    said = Talk.player(id, "gavin", "/offer axe")
+
+    assert {:ok, _} = said.outcome
+    assert said.narration.seller == nil
+    assert_received {:llm_speak, _narrator, user}
+    refute user =~ "seller who serves"
   end
 
   test "Jev picks /say to brenna and the code adds the player's own words, unchanged", %{id: id} do
