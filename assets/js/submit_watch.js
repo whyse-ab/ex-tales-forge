@@ -4,17 +4,20 @@
 // input, the / button and the Write button, and waits for the server. The
 // server pushes "submit_received" as soon as the submit arrives, before it
 // does the slow work; that stops the watchdog, and the server keeps the
-// input locked until the turn ends. A submit counts as lost only when the
-// server never received it: the socket was down on submit, or no
-// acknowledgement came within WAIT_MS. Then the watchdog unlocks the input
-// and shows "Not sent, try again". A disconnect after the acknowledgement is
-// not a lost submit: the reconnected page shows the turn state from the server.
+// input locked while data-busy is "true". If data-busy stays "false" (for
+// example an empty or refused submit), the controls unlock at once. A submit
+// counts as lost only when the server never received it: the socket was down
+// on submit, or no acknowledgement came within WAIT_MS. Then the watchdog
+// unlocks the input and shows "Not sent, try again". A disconnect after the
+// acknowledgement is not a lost submit: the reconnected page shows the turn
+// state from the server.
 
 const WAIT_MS = 35000
 const FORM = "#action-form"
 const NOTICE = "#submit-not-sent"
 
 let timer = null
+let lockSeq = 0
 
 // The controls this script disabled, so it unlocks only those.
 let locked = []
@@ -35,6 +38,7 @@ function lock() {
 }
 
 function unlock() {
+  lockSeq += 1
   for (const el of locked) el.disabled = false
   locked = []
   const button = document.querySelector("#act-button")
@@ -62,15 +66,25 @@ function notSent() {
   if (notice) notice.hidden = false
 }
 
+function isBusy() {
+  const form = document.querySelector(FORM)
+  return Boolean(form && form.dataset.busy === "true")
+}
+
 function start() {
   stop()
   hideNotice()
-  lock()
+  const id = ++lockSeq
   if (disconnected()) {
     // The socket is down already: LiveView does not send the submit.
     setTimeout(notSent, 0)
     return
   }
+  // Lock after the submit event finishes bubbling so LiveView reads
+  // input[name=message] into FormData before it is disabled.
+  setTimeout(() => {
+    if (lockSeq === id) lock()
+  }, 0)
   timer = setTimeout(notSent, WAIT_MS)
 }
 
@@ -108,8 +122,13 @@ export function watchSubmits() {
     attributes: true, attributeFilter: ["data-busy"], childList: true, subtree: true
   })
 
-  for (const name of ["submit_received", "gm_text"]) {
-    window.addEventListener(`phx:${name}`, stop)
-  }
+  // LiveView applies the DOM patch (updating data-busy) before dispatching
+  // push_event. If data-busy is still false (for example an empty or refused
+  // submit), unlock the controls at once.
+  window.addEventListener("phx:submit_received", () => {
+    stop()
+    if (!isBusy()) unlock()
+  })
 
+  window.addEventListener("phx:gm_text", stop)
 }

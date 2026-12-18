@@ -87,9 +87,14 @@ defmodule TalesForgeWeb.PlayLive.SubmitAckTest do
 
   test "a reply interrupted by a killed task shows a failure line after the reload",
        %{conn: conn, session: session} do
+    Application.put_env(:ex_tales_forge, :chronicle_talk_pid, self())
+    on_exit(fn -> Application.delete_env(:ex_tales_forge, :chronicle_talk_pid) end)
     slow_reply()
     {:ok, view, _html} = live(conn, ~p"/play/#{session.id}")
     view |> form("#action-form", %{message: "look"}) |> render_submit()
+    # Wait until the task has left the Repo and is sleeping in the slow model
+    # call; killing it mid-query tears down the shared SQL sandbox owner.
+    assert_receive {:jev_read_started, "look"}, 2_000
     [{task, _}] = Registry.lookup(TalesForge.World.Registry, {:play_submit, session.id})
     ref = Process.monitor(task)
     GenServer.stop(view.pid)
