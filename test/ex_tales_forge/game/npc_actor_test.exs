@@ -199,4 +199,12 @@ defmodule TalesForge.Game.NpcActorTest do
 
     assert Names.knows?(Chronicle.load(id), player, brenna)
   end
+
+  test "the NPC Actor template writes the NPC in the third person, not as the player (#1041)" do
+    template =
+      File.read!(Path.join(:code.priv_dir(:ex_tales_forge), "prompts/npc_actor_system.txt"))
+
+    assert template =~ "third person"
+    refute template =~ "second person"
+  end
 end

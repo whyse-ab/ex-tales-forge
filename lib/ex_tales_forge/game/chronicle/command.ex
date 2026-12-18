@@ -245,31 +245,10 @@ defmodule TalesForge.Game.Chronicle.Command do
 
   @doc """
   The spoken words and the listener of the `/say` text `text` of a slash
-  command: the text splits at the last "to" when the text after it names a
-  person of the chronicle. Else all the text is words, and the listener is
-  nil.
+  command (#1041): `TalesForge.Game.Chronicle.SayWords.split/2`.
   """
   @spec split([Facts.row()], String.t()) :: {String.t(), String.t() | nil}
-  def split(rows, text), do: addressed(rows, text) || {text, nil}
-
-  # The words and the person of "<words> to <person>", split at the last
-  # "to", when the text after it names a person of the chronicle.
-  defp addressed(rows, text) do
-    with [_, words, word] <- Regex.run(~r/^(.+)\s+to\s+(\S.*)$/isu, String.trim(text)),
-         person when is_binary(person) <- person(rows, String.downcase(String.trim(word))) do
-      {String.trim(words), person}
-    else
-      _words_only -> nil
-    end
-  end
-
-  # The person that `word` names: its id, its name or its first name ("brenna").
-  defp person(rows, word) do
-    Enum.find(Facts.people(rows), fn id ->
-      name = Facts.word(rows, id)
-      word in [id, name, hd(String.split(name))]
-    end)
-  end
+  defdelegate split(rows, text), to: TalesForge.Game.Chronicle.SayWords
 
   defp phrase(_arg, nil), do: ""
   defp phrase(%{prep: nil}, value), do: " " <> value

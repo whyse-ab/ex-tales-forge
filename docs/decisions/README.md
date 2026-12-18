@@ -85,3 +85,4 @@ Each file has:
 - [0068, The GM narrates the world, and the NPC Actor answers addressed talk](0068-gm-and-npc-actor-split.md)
 - [0069, The GM narrator gets only what the player character knows and observes](0069-gm-gets-only-what-the-character-knows.md)
 - [0070, A static starting mission line shows under the Play header](0070-starting-mission-line-in-play.md)
+- [0071, The prefix form /say to <person>: <words> names its listener, and the NPC Actor writes the NPC in the third person](0071-say-prefix-form-and-npc-third-person.md)

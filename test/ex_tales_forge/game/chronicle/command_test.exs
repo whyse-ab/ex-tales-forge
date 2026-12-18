@@ -53,6 +53,70 @@ defmodule TalesForge.Game.Chronicle.CommandTest do
       assert %Command{verb: :say, who: ^brenna, words: "Good evening, mam"} = slash
     end
 
+    test "/say to <person>: <words> names that person (#1041)", %{
+      rows: rows,
+      me: me,
+      brenna: brenna
+    } do
+      for {line, words} <- [
+            {"/say to brenna holt: who sells ale here?", "who sells ale here?"},
+            {"/say to brenna holt, who sells ale here?", "who sells ale here?"},
+            {"/say to Brenna Holt: Who sells ale here?", "Who sells ale here?"},
+            {"/say to brenna: who sells ale here?", "who sells ale here?"},
+            {"/say  to   Brenna   holt :  who sells ale here? ", "who sells ale here?"},
+            {"/say to brenna holt:", ""}
+          ] do
+        assert %Command{verb: :say, who: ^brenna, words: ^words} = from_slash(rows, me, line)
+      end
+    end
+
+    test "the suffix form /say <words> to <person> still names that person (#1041)", %{
+      rows: rows,
+      me: me,
+      brenna: brenna
+    } do
+      assert %Command{verb: :say, who: ^brenna, words: "who sells ale here?"} =
+               from_slash(rows, me, "/say who sells ale here? to brenna holt")
+    end
+
+    test "a leading \"to\" with no person or no colon or comma is words to the room (#1041)", %{
+      rows: rows,
+      me: me
+    } do
+      for line <- [
+            "/say to the market we go",
+            "/say to the market we go: now",
+            "/say to nobody here: hello"
+          ] do
+        assert %Command{verb: :say, who: nil, words: words} = from_slash(rows, me, line)
+        assert words == line |> String.replace_prefix("/say ", "") |> String.trim()
+      end
+    end
+
+    test "the longest leading name wins when two names share a prefix (#1041)", %{
+      s: s,
+      me: me,
+      brenna: brenna
+    } do
+      s =
+        Scenario.seed(s, [
+          %{"fact" => "thing", "id" => "brenna_reed", "name" => "Brenna Reed", "kind" => "person"}
+        ])
+
+      rows = Scenario.rows(s)
+
+      assert %Command{who: ^brenna, words: "hello"} =
+               from_slash(rows, me, "/say to brenna holt: hello")
+
+      assert %Command{who: "brenna_reed", words: "hello"} =
+               from_slash(rows, me, "/say to brenna reed, hello")
+
+      guild = Scenario.id(s, "guild_man")
+
+      assert %Command{who: ^guild} =
+               from_slash(rows, me, "/say to guild man with the ledger: hi")
+    end
+
     test "/go", %{rows: rows, me: me} do
       slash = from_slash(rows, me, "/go market square")
       jev = from_jev(rows, me, "go to the market square", %{verb: "/go", place: "market square"})
