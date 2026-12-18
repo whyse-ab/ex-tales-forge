@@ -11,6 +11,7 @@ defmodule TalesForge.Game.Chronicle.Commands.Go do
   alias TalesForge.Game.Chronicle.Command
   alias TalesForge.Game.Chronicle.Commands.Grammar
   alias TalesForge.Game.Chronicle.Facts
+  alias TalesForge.Game.Chronicle.GridWalk
   alias TalesForge.Game.Rules.Movement
   alias TalesForge.Game.Rules.Travel
   alias TalesForge.World
@@ -39,8 +40,7 @@ defmodule TalesForge.Game.Chronicle.Commands.Go do
     case target(world, from, words) do
       {:ok, ^from} -> {:refused, "you are already at #{Movement.name(world, from)}"}
       {:ok, to} -> route(world, actor, {from, to})
-      :spot -> {:refused, "you see no #{words} to go to from here"}
-      :unknown -> {:refused, "there's no #{words} you know of"}
+      other -> GridWalk.walk({rows, from}, words, other)
     end
   end
 

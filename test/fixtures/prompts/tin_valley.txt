@@ -61,7 +61,6 @@ Character:
 Earlier turns (already resolved):
 - none
 Available exits:
-- market_square (Market Square)
 - inn_yard (Inn yard)
 - tin_valley_village (Tin Valley village)
 - none
@@ -804,7 +803,6 @@ Character:
 Earlier turns (already resolved):
 - none
 Available exits:
-- market_square (Market Square)
 - inn_yard (Inn yard)
 - tin_valley_village (Tin Valley village)
 - none
@@ -1603,7 +1601,6 @@ Character:
 Earlier turns (already resolved):
 - none
 Available exits:
-- market_square (Market Square)
 - inn_yard (Inn yard)
 - tin_valley_village (Tin Valley village)
 - none
@@ -2427,7 +2424,6 @@ Character:
 Earlier turns (already resolved):
 - none
 Available exits:
-- market_square (Market Square)
 - inn_yard (Inn yard)
 - tin_valley_village (Tin Valley village)
 - none

@@ -47,13 +47,13 @@ defmodule TalesForge.World.Locations.MoveTurnsTest do
     assert Grid.at(grid, Position.neighbour(pos.cell, pos.facing)).item == "open hearth"
   end
 
-  test "/go out from the inn ends in the market square", %{id: id} do
+  test "/go out from the inn ends in the village", %{id: id} do
     assert %{outcome: {:ok, _}} = go(id, "/go out")
 
-    assert stored_world(id)["location_id"] == "market_square"
-    assert travels(id) == [%{"from" => "valley_inn", "to" => "market_square"}]
+    assert stored_world(id)["location_id"] == "tin_valley_village"
+    assert travels(id) == [%{"from" => "valley_inn", "to" => "tin_valley_village"}]
 
-    assert [%{"from" => "valley_inn", "to" => "market_square"}] =
+    assert [%{"from" => "valley_inn", "to" => "tin_valley_village"}] =
              Enum.map(chronicle_facts(id, "move"), &Map.take(&1, ["from", "to"]))
   end
 
@@ -90,8 +90,8 @@ defmodule TalesForge.World.Locations.MoveTurnsTest do
     before = scenes.()
     go(id, "/go out")
     world = stored_world(id)
-    assert world["location_id"] == "market_square"
-    assert world["last_scene_location"] == "market_square"
+    assert world["location_id"] == "tin_valley_village"
+    assert world["last_scene_location"] == "tin_valley_village"
 
     refute SceneProcessor.needs_scene?(world)
     SceneProcessor.run(id)
@@ -151,9 +151,9 @@ defmodule TalesForge.World.Locations.MoveTurnsTest do
     assert Grid.at(grid, Position.neighbour(pos.cell, pos.facing)).item == "bar desk"
   end
 
-  test "back to the inn from the square (39fcbc9d turn 5) ends in the inn", %{id: id} do
+  test "back to the inn from the village (39fcbc9d turn 5) ends in the inn", %{id: id} do
     go(id, "/go out")
-    assert stored_world(id)["location_id"] == "market_square"
+    assert stored_world(id)["location_id"] == "tin_valley_village"
 
     go(id, "/go inn")
     assert stored_world(id)["location_id"] == "valley_inn"

@@ -91,3 +91,4 @@ Each file has:
 - [0074, Domain vocabulary](0074-domain-vocabulary.md)
 - [0075, A play page submit runs outside the LiveView process](0075-play-submit-runs-outside-the-liveview.md)
 - [0076, Bought items, also served stock, go into the character inventory](0076-bought-items-go-into-the-inventory.md)
+- [0077, Tin Valley village 20×20 grid and parent-first exits](0077-tin-valley-village-grid.md)

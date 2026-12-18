@@ -13,6 +13,7 @@ defmodule TalesForge.World.Locations.Positions do
   has no grid has no position.
   """
 
+  alias TalesForge.World.Locations.ChildDoors
   alias TalesForge.World.Locations.Grid
   alias TalesForge.World.Locations.Pack
   alias TalesForge.World.Locations.Position
@@ -42,14 +43,7 @@ defmodule TalesForge.World.Locations.Positions do
   def settle(world, grids, {id, location_id}) do
     case get(world, id) do
       %Position{grid_id: ^location_id} -> world
-      _other -> put(world, id, start(grids, location_id))
-    end
-  end
-
-  defp start(grids, location_id) do
-    case Pack.grid(grids, location_id, 0) do
-      %Grid{} = grid -> Position.start(grid)
-      nil -> nil
+      _other -> put(world, id, ChildDoors.start(world, grids, location_id))
     end
   end
 end

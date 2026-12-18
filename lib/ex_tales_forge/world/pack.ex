@@ -89,6 +89,7 @@ defmodule TalesForge.World.Pack do
 
     %{
       "adventure_id" => pack.adventure_id,
+      "starting_location_id" => start_id,
       "location_id" => start_id,
       "location_name" => start["name"],
       "present_npcs" => pack.initial_present_npc_ids,

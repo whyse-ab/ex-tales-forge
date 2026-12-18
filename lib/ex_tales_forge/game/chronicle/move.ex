@@ -18,6 +18,7 @@ defmodule TalesForge.Game.Chronicle.Move do
   alias TalesForge.Characters
   alias TalesForge.Characters.Schemas.GameCharacter
   alias TalesForge.Game.Chronicle.Facts
+  alias TalesForge.Game.Chronicle.GridPositions
   alias TalesForge.Game.Events
   alias TalesForge.Game.NarratedArrival
   alias TalesForge.Game.Records.Events, as: EventRows
@@ -88,7 +89,7 @@ defmodule TalesForge.Game.Chronicle.Move do
     |> put_player_place(here)
     |> World.advance_clock(move["ticks"] || 1)
     |> NarratedArrival.mark(world)
-    |> settle_positions(session_id)
+    |> settle_positions(session_id, move)
   end
 
   defp put_player_place(%{"character" => %{} = sheet} = world, here),
@@ -99,18 +100,9 @@ defmodule TalesForge.Game.Chronicle.Move do
   # Each person stands on the main door of its place, facing in, when its
   # grid position is from another place, as `TalesForge.Game.Place.settle/1`
   # puts it on a turn.
-  defp settle_positions(world, session_id) do
+  defp settle_positions(world, session_id, move) do
     grids = World.grids(Map.get(world, "adventure_id") || "crossroads_ledger")
-    pc = get_in(world, ["character", "id"])
-    player = player(session_id)
-
-    placed =
-      for c <- Repo.all(from c in GameCharacter, where: c.game_session_id == ^session_id),
-          is_binary(c.location_id) do
-        {if(c.id == player, do: pc || c.id, else: c.slug || c.id), c.location_id}
-      end
-
-    Enum.reduce(placed, world, &World.settle_position(&2, grids, &1))
+    GridPositions.land_all(world, {grids, session_id, player(session_id)}, move)
   end
 
   # The world step of a move, as a move turn did it: the turn's own events

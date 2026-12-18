@@ -61,8 +61,7 @@ defmodule TalesForge.Scenario.MovementTest do
     world = world(s)
 
     for {input, reason} <- [
-          {"/go dragon", "there's no dragon you know of"},
-          {"/go hearth", "you see no hearth to go to from here"}
+          {"/go dragon", "there's no dragon you know of"}
         ] do
       s = play(s, [input])
       assert_refused(s, reason)
@@ -80,10 +79,10 @@ defmodule TalesForge.Scenario.MovementTest do
     assert world(s) == world
   end
 
-  test "/go out leaves the inn for Market Square" do
+  test "/go out leaves the inn for Tin Valley village" do
     s = new(:tin_valley) |> play(["/go out"])
-    assert_reply(s, "You go to Market Square.")
-    assert place(s, :actor) == "market_square"
+    assert_reply(s, "You go to Tin Valley village.")
+    assert place(s, :actor) == "tin_valley_village"
   end
 
   test "a character who moved can buy from a person at the new place" do

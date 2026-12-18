@@ -99,6 +99,7 @@ defmodule TalesForge.Game.Chronicle do
   alias TalesForge.Game.Chronicle.Commands
   alias TalesForge.Game.Chronicle.Containers.Sight
   alias TalesForge.Game.Chronicle.Facts
+  alias TalesForge.Game.Chronicle.GridAsk
   alias TalesForge.Game.Chronicle.Move
   alias TalesForge.Game.Chronicle.Names
   alias TalesForge.Game.Chronicle.Offers
@@ -188,6 +189,10 @@ defmodule TalesForge.Game.Chronicle do
     rows = seed(session_id, rows, facts)
     {rows, rows}
   end
+
+  def ask(session_id, rows, {kind, %Command{verb: verb}} = request)
+      when kind in [:command, :resolve] and verb in [:go, :look],
+      do: GridAsk.ask(session_id, rows, request)
 
   def ask(session_id, rows, request) do
     {reply, new} = decide(rows, request)

@@ -28,7 +28,8 @@ defmodule TalesForge.Game.HierarchicalLocationsTest do
       w = world([])
       refute Map.has_key?(w["locations"], "tin_valley_village")
       refute Map.has_key?(w["locations"], "tin_valley_region")
-      assert Movement.exits(w, "valley_inn") == ["market_square"]
+      assert Movement.exits(w, "valley_inn") == []
+      assert Movement.exits(w, "market_square") == ["orc_approach", "mine_workings"]
       assert Movement.way_out(w, "market_square") == nil
     end
 
@@ -36,7 +37,7 @@ defmodule TalesForge.Game.HierarchicalLocationsTest do
       w = world([@tree])
       assert Map.has_key?(w["locations"], "tin_valley_village")
       assert Features.on?(w, @tree)
-      assert Movement.exits(w, "valley_inn") == ["market_square", "tin_valley_village"]
+      assert Movement.exits(w, "valley_inn") == ["tin_valley_village"]
       assert "valley_inn" in Movement.exits(w, "tin_valley_village")
     end
   end
@@ -44,8 +45,8 @@ defmodule TalesForge.Game.HierarchicalLocationsTest do
   describe "movement with the tree" do
     setup do: {:ok, w: world([@tree])}
 
-    test "leave uses the only exit, then the parent", %{w: w} do
-      assert Movement.way_out(w, "valley_inn") == "market_square"
+    test "leave uses the parent before the only exit", %{w: w} do
+      assert Movement.way_out(w, "valley_inn") == "tin_valley_village"
       assert Movement.way_out(w, "market_square") == "tin_valley_village"
       assert Movement.way_out(w, "tin_valley_village") == "tin_valley_region"
       assert Movement.way_out(w, "tin_valley_region") == nil
@@ -84,11 +85,11 @@ defmodule TalesForge.Game.HierarchicalLocationsTest do
         "places" => w["locations"],
         "features" => w["features"],
         "exits" => Movement.exits(w, "market_square"),
-        "exit_names" => %{"valley_inn" => "Valley Inn"}
+        "exit_names" => %{"tin_valley_village" => "Tin Valley village"}
       }
 
       texts = ctx |> TalesForge.AI.Jev.Intent.Read.candidates() |> Enum.map(& &1.text)
-      assert "Valley Inn (exit, in Tin Valley village)" in texts
+      assert "Tin Valley village (exit, in Tin Valley)" in texts
     end
   end
 

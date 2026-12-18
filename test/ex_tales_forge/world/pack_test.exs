@@ -41,7 +41,7 @@ defmodule TalesForge.World.PackTest do
       assert pack.initial_present_npc_ids == ["innkeep"]
 
       assert Map.has_key?(pack.locations, "valley_inn")
-      assert "market_square" in pack.locations["valley_inn"]["exits"]
+      assert pack.locations["valley_inn"]["parent"] == "tin_valley_village"
       assert "orc_approach" in pack.locations["market_square"]["exits"]
       assert "orc_nest" in pack.locations["orc_approach"]["exits"]
 
@@ -166,7 +166,7 @@ defmodule TalesForge.World.PackTest do
       assert world["objective"] ==
                "See the widows' tin safe to Ferrow before the pass closes."
 
-      assert "market_square" in world["locations"]["valley_inn"]["exits"]
+      assert world["locations"]["valley_inn"]["parent"] == "tin_valley_village"
 
       assert world["character"]["id"] == elara["id"]
       assert world["character"]["stats"] == elara["stats"]

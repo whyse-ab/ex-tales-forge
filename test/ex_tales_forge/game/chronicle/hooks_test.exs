@@ -307,14 +307,20 @@ defmodule TalesForge.Game.Chronicle.HooksTest do
       assert "innkeep" in present
       moves = Enum.flat_map(present, &views[&1].moves)
 
-      for far <- ["/go orc nest", "/go old adit"], do: refute(far in moves)
+      for far <- ["/go orc nest", "/go mine workings"], do: refute(far in moves)
 
-      for exit <- ["/go market square", "/go inn yard", "/go tin valley village"],
+      for exit <- ["/go inn yard", "/go tin valley village"],
           do: assert(exit in moves)
 
       chips = for %{verb: "/go", targets: targets} <- Game.slash_commands(id, me), do: targets
-      assert "old adit" in List.flatten(chips)
-      assert TalesForge.ChronicleMenu.line?(rows, me, Allowed.commands(rows, me), "/go old adit")
+      assert "mine workings" in List.flatten(chips)
+
+      assert TalesForge.ChronicleMenu.line?(
+               rows,
+               me,
+               Allowed.commands(rows, me),
+               "/go mine workings"
+             )
     end
   end
 

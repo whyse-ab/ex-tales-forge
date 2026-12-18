@@ -459,14 +459,26 @@ defmodule TalesForge.Game.Intent do
   # Caldern's table" is a walk across the room the GM put him in, not a trip.
   defp sought_npc_location(lowered, context) do
     location = absent_npc_location(lowered, context, :seek)
-    if location in List.wrap(context["exits"]), do: location
+    if nearby_place?(context, location), do: location
   end
 
-  # Only someone one exit away: speaking to them by name means the player
-  # thinks they are here (the GM may have walked the character there).
+  # Only someone one exit or one sibling away: speaking to them by name means
+  # the player thinks they are here (the GM may have walked the character there).
   defp addressed_npc_location(lowered, context) do
     location = absent_npc_location(lowered, context, :vocative)
-    if location in List.wrap(context["exits"]), do: location
+    if nearby_place?(context, location), do: location
+  end
+
+  defp nearby_place?(context, location) when is_binary(location) do
+    location in List.wrap(context["exits"]) or sibling_place?(context, location)
+  end
+
+  defp nearby_place?(_context, _location), do: false
+
+  defp sibling_place?(context, location) do
+    world = movement_world(context)
+    parent = Movement.parent(world, context["location_id"])
+    Movement.tree?(world) and is_binary(parent) and location in Movement.children(world, parent)
   end
 
   # The location of a person who is not here, named in `lowered` right after

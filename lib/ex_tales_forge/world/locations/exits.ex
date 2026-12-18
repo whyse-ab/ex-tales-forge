@@ -27,15 +27,8 @@ defmodule TalesForge.World.Locations.Exits do
     if Regex.match?(@out, words), do: through_door(world, from)
   end
 
-  # The place's `door` when it names one, else its first hand-written exit
-  # (the street, not the village it is in), else the place tree's way out.
-  defp through_door(world, from) do
-    place = Map.get(Movement.places(world), from, %{})
-
-    if place["door"],
-      do: Movement.way_out(world, from),
-      else: List.first(List.wrap(place["exits"])) || Movement.way_out(world, from)
-  end
+  # The place tree's way out: `door`, then `parent`, then the only exit.
+  defp through_door(world, from), do: Movement.way_out(world, from)
 end
 
 defmodule TalesForge.World.Locations.NoMove do
