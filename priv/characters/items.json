@@ -56,6 +56,11 @@
       "copper_value": 8
     },
     {
+      "id": "room_night",
+      "name": "Room and Bed",
+      "copper_value": 30
+    },
+    {
       "id": "waterskin",
       "name": "waterskin",
       "copper_value": 8

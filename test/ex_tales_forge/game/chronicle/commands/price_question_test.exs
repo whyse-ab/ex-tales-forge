@@ -5,7 +5,7 @@ defmodule TalesForge.Game.Chronicle.Commands.PriceQuestionTest do
   alias TalesForge.Game.Chronicle
   alias TalesForge.Game.Chronicle.Commands.PriceQuestion
 
-  # Brenna sells ale and stew, and has a price for bread but no bread. Rusk sells nothing.
+  # Brenna sells ale, stew and a room for the night, and has a price for bread but no bread. Rusk sells nothing.
   @rows Chronicle.rows([
           %{"fact" => "thing", "id" => "me", "name" => "Me", "kind" => "person"},
           %{"fact" => "thing", "id" => "brenna", "name" => "Brenna", "kind" => "person"},
@@ -28,9 +28,17 @@ defmodule TalesForge.Game.Chronicle.Commands.PriceQuestionTest do
           %{"fact" => "at", "thing" => "ale_mug", "place" => "bar_counter", "quantity" => 9},
           %{"fact" => "at", "thing" => "stew_bowl", "place" => "bar_counter", "quantity" => 3},
           %{"fact" => "at", "thing" => "bread_cheese", "place" => "gone"},
+          %{
+            "fact" => "thing",
+            "id" => "room_night",
+            "name" => "Room and Bed",
+            "kind" => "item"
+          },
+          %{"fact" => "at", "thing" => "room_night", "place" => "bar_counter", "quantity" => 999},
           %{"fact" => "price", "seller" => "brenna", "item" => "ale_mug", "copper" => 2},
           %{"fact" => "price", "seller" => "brenna", "item" => "stew_bowl", "copper" => 5},
-          %{"fact" => "price", "seller" => "brenna", "item" => "bread_cheese", "copper" => 2}
+          %{"fact" => "price", "seller" => "brenna", "item" => "bread_cheese", "copper" => 2},
+          %{"fact" => "price", "seller" => "brenna", "item" => "room_night", "copper" => 30}
         ])
 
   for words <- [
@@ -75,5 +83,22 @@ defmodule TalesForge.Game.Chronicle.Commands.PriceQuestionTest do
            }
 
     assert PriceQuestion.offer(@rows, {"rusk", "me"}, "ale_mug") == nil
+  end
+
+  # Issue #985: the innkeep lets a room for the night, so a room or a bed is a ware.
+  for words <- [
+        "How much is a room for the night?",
+        "how much for a bed?",
+        "What does a room cost?",
+        "a room?"
+      ] do
+    test "#{inspect(words)} to Brenna asks the price of a room" do
+      assert PriceQuestion.reply(@rows, "brenna", unquote(words)) == {:offer, "room_night"}
+    end
+  end
+
+  test "the room offer is at the stock price, 30 copper" do
+    assert %{"item" => "room_night", "copper" => 30} =
+             PriceQuestion.offer(@rows, {"brenna", "me"}, "room_night")
   end
 end
