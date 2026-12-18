@@ -40,9 +40,10 @@ defmodule TalesForge.World.Locations.Move do
   @moduledoc """
   Neighbour steps inside one grid (docs/design-locations.md §5). Pure.
 
-  A step goes one cell ahead, back, left or right of the facing and turns
-  the character that way. Cells whose legend item `blocks` (walls, tables,
-  the hearth) can't be entered; chairs, doors and stairs can.
+  A step goes one cell ahead, back, left or right of the facing (or in a
+  compass direction) and turns the character that way. Cells whose legend item
+  `blocks` (walls, tables, the hearth) can't be entered; chairs, doors and
+  stairs can.
   """
 
   alias TalesForge.World.Locations.Grid
@@ -53,16 +54,51 @@ defmodule TalesForge.World.Locations.Move do
 
   @turns %{ahead: 0, right: 1, back: 2, left: 3}
 
-  @doc "One step toward `dir`; `{:blocked, item}` into a blocking cell or off the grid (`\"edge\"`)."
+  @doc ~s[One step toward `dir`; `{:blocked, item}` into a blocking cell or off the grid (`"edge"`).]
   @spec step(Grid.t(), Position.t(), dir()) :: {:ok, Position.t()} | {:blocked, String.t()}
   def step(%Grid{} = grid, %Position{} = pos, dir) do
     facing = rotate(pos.facing, Map.fetch!(@turns, dir))
+    step_compass(grid, pos, facing)
+  end
+
+  @doc "One step in compass direction `facing`; sets `facing` and updates `cell`."
+  @spec step_compass(Grid.t(), Position.t(), Position.facing()) ::
+          {:ok, Position.t()} | {:blocked, String.t()}
+  def step_compass(%Grid{} = grid, %Position{} = pos, facing) do
     to = Position.neighbour(pos.cell, facing)
 
     case Grid.at(grid, to) do
       nil -> {:blocked, "edge"}
       %{blocks: true} = cell -> {:blocked, cell.item}
       _cell -> {:ok, %Position{pos | cell: to, facing: facing}}
+    end
+  end
+
+  @doc """
+  Walks in compass direction `facing` until the next cell blocks, is off the
+  grid, or is in `door_coords` (stops on a child door). A blocked first step
+  returns `{:blocked, item}`.
+  """
+  @spec walk_direction(
+          {Grid.t(), Position.t()},
+          Position.facing(),
+          MapSet.t(Grid.coord())
+        ) :: {:ok, Position.t()} | {:blocked, String.t()}
+  def walk_direction({%Grid{} = grid, %Position{} = pos}, facing, door_coords \\ MapSet.new()) do
+    case step_compass(grid, pos, facing) do
+      {:blocked, item} -> {:blocked, item}
+      {:ok, next} -> {:ok, continue_direction({grid, next}, facing, door_coords)}
+    end
+  end
+
+  defp continue_direction({grid, pos}, facing, door_coords) do
+    if MapSet.member?(door_coords, pos.cell) do
+      pos
+    else
+      case step_compass(grid, pos, facing) do
+        {:ok, next} -> continue_direction({grid, next}, facing, door_coords)
+        {:blocked, _item} -> pos
+      end
     end
   end
 
@@ -95,6 +131,28 @@ defmodule TalesForge.World.Locations.Move do
     end
   end
 
+  @doc """
+  Walks the shortest way onto one of `targets` (walkable cells such as child
+  doors). Returns the end position and the compass steps taken, or
+  `:unreachable`.
+  """
+  @spec approach_on(Grid.t(), Position.t(), MapSet.t(Grid.coord())) ::
+          {:ok, Position.t(), [Position.facing()]} | :unreachable
+  def approach_on(%Grid{} = grid, %Position{} = pos, targets) do
+    search = %Search{
+      grid: grid,
+      targets: targets,
+      queue: [{pos.cell, []}],
+      seen: MapSet.new([pos.cell])
+    }
+
+    case search_on(search) do
+      {cell, []} -> {:ok, %Position{pos | cell: cell}, []}
+      {cell, steps} -> {:ok, %Position{pos | cell: cell, facing: List.last(steps)}, steps}
+      nil -> :unreachable
+    end
+  end
+
   # Breadth-first over free cells; the first cell with a target next to it wins.
   defp search(%Search{queue: []}), do: nil
 
@@ -112,6 +170,21 @@ defmodule TalesForge.World.Locations.Move do
     end
   end
 
+  # Breadth-first over free cells; the first cell in `targets` wins.
+  defp search_on(%Search{queue: []}), do: nil
+
+  defp search_on(%Search{queue: [{cell, steps} | queue]} = search) do
+    if MapSet.member?(search.targets, cell) do
+      {cell, steps}
+    else
+      search
+      |> Search.expand(cell, steps)
+      |> Map.put(:queue, queue)
+      |> Search.push()
+      |> search_on()
+    end
+  end
+
   defp rotate(facing, quarter_turns) do
     compass = Position.compass()
     index = Enum.find_index(compass, &(&1 == facing))
@@ -123,10 +196,11 @@ defmodule TalesForge.World.Locations.Walk do
   @moduledoc """
   A walk inside one grid (docs/design-locations.md, step 2). Pure.
 
-  The target words resolve to an item on the grid
-  (`TalesForge.World.Locations.Target`, the legend aliases); the character walks
-  the shortest way next to it and ends facing it (`Move.approach/3`). Words
-  for nothing on the grid, or an item it cannot reach, move nothing.
+  The target words resolve to a child door (standing on the door cell) or an
+  item on the grid (`TalesForge.World.Locations.Target`, the legend aliases);
+  the character walks the shortest way to it (`Move.approach_on/3` or
+  `Move.approach/3`). Words for nothing on the grid, or an item it cannot
+  reach, move nothing.
   """
 
   alias TalesForge.World.Locations.Grid
@@ -140,13 +214,57 @@ defmodule TalesForge.World.Locations.Walk do
   @doc "Where a walk toward `words` ends: `{:moved, pos}`, or `{:no_move, words}`."
   @spec resolve(Grid.t(), Position.t(), String.t()) ::
           {:moved, Position.t()} | {:no_move, String.t()}
-  def resolve(%Grid{} = grid, %Position{} = pos, words) do
-    with {:ok, item} <- Target.resolve(grid, words),
-         {:ok, to, _steps} <- Move.approach(grid, pos, item) do
+  def resolve(%Grid{} = grid, %Position{} = pos, words),
+    do: resolve_with_doors({grid, pos}, words, %{})
+
+  @doc "Where a walk toward `words` ends, treating `doors` as child door cells to stand on."
+  @spec resolve_with_doors({Grid.t(), Position.t()}, String.t(), map()) ::
+          {:moved, Position.t()} | {:no_move, String.t()}
+  def resolve_with_doors({%Grid{} = grid, %Position{} = pos}, words, doors) do
+    case resolve_door({grid, pos}, words, doors) do
+      {:moved, to} ->
+        {:moved, to}
+
+      :none ->
+        with {:ok, item} <- Target.resolve(grid, words),
+             {:ok, to, _steps} <- Move.approach(grid, pos, item) do
+          {:moved, to}
+        else
+          _none -> {:no_move, phrase(words)}
+        end
+    end
+  end
+
+  defp resolve_door(_view, _words, doors) when map_size(doors) == 0, do: :none
+
+  defp resolve_door({grid, pos}, words, doors) do
+    names = door_names(doors)
+
+    with {:ok, coord} <- Target.among(names, words),
+         {:ok, to, _steps} <- Move.approach_on(grid, pos, MapSet.new([coord])) do
       {:moved, to}
     else
-      _none -> {:no_move, phrase(words)}
+      _none -> :none
     end
+  end
+
+  defp door_names(doors) do
+    for {coord, %{name: name, terms: terms}} <- doors,
+        raw <- [name | terms],
+        term <- [raw, raw <> " door"],
+        norm = normalize(term),
+        norm != "",
+        into: %{},
+        do: {norm, coord}
+  end
+
+  defp normalize(words) do
+    words
+    |> String.downcase()
+    |> String.replace(~r/[^\p{L}\p{N}]+/u, " ")
+    |> String.split()
+    |> Enum.reject(&(&1 in ~w(the a an that this my his her its their)))
+    |> Enum.join(" ")
   end
 
   @doc """

@@ -98,12 +98,47 @@ defmodule TalesForge.World do
   defdelegate grid_position(world, id), to: Locations.View, as: :of
 
   @doc """
+  The world with character `id` moved from `from` to `to`
+  (`TalesForge.World.Locations.Positions.land/3`).
+  """
+  @spec land_position(
+          map(),
+          %{String.t() => [Locations.Grid.t()]},
+          {String.t(), String.t() | nil, String.t() | nil}
+        ) :: map()
+  defdelegate land_position(world, grids, move), to: Locations.Positions, as: :land
+
+  @doc """
+  Walks in compass direction `facing` on `grid` until blocked or on a child door
+  (`TalesForge.World.Locations.Move.walk_direction/3`).
+  """
+  @spec walk_direction(
+          {Locations.Grid.t(), Locations.Position.t()},
+          Locations.Position.facing(),
+          MapSet.t(Locations.Grid.coord())
+        ) :: {:ok, Locations.Position.t()} | {:blocked, String.t()}
+  defdelegate walk_direction(view, facing, door_coords \\ MapSet.new()),
+    to: Locations.Move
+
+  @doc """
   Where a walk from `position` toward `words` ends in `grid`: `{:moved, position}`
   or `{:no_move, words}` (`TalesForge.World.Locations.Walk.resolve/3`).
   """
   @spec walk_to(Locations.Grid.t(), Locations.Position.t(), String.t()) ::
           {:moved, Locations.Position.t()} | {:no_move, String.t()}
   defdelegate walk_to(grid, position, words), to: Locations.Walk, as: :resolve
+
+  @doc """
+  Where a walk from `{grid, position}` toward `words` ends, treating `doors` as
+  child doors (`TalesForge.World.Locations.Walk.resolve_with_doors/3`).
+  """
+  @spec walk_to_doors({Locations.Grid.t(), Locations.Position.t()}, String.t(), map()) ::
+          {:moved, Locations.Position.t()} | {:no_move, String.t()}
+  defdelegate walk_to_doors(view, words, doors), to: Locations.Walk, as: :resolve_with_doors
+
+  @doc "The cell at `coord` of `grid`, or nil (`TalesForge.World.Locations.Grid.at/2`)."
+  @spec cell_at(Locations.Grid.t(), Locations.Grid.coord()) :: Locations.Cell.t() | nil
+  defdelegate cell_at(grid, coord), to: Locations.Grid, as: :at
 
   @doc "The world with character `id` at `position`, or without a position (nil)."
   @spec put_position(map(), String.t(), Locations.Position.t() | nil) :: map()
@@ -118,6 +153,12 @@ defmodule TalesForge.World do
   @doc "What the player character sees, as prompt lines; nil when it has no position. Never the grid."
   @spec surroundings(map()) :: String.t() | nil
   defdelegate surroundings(world), to: Locations.Prompt
+
+  @doc "One 'Around you' line for `/look` from `grid`, `position` and `doors`."
+  @spec around_line(Locations.Grid.t(), Locations.Position.t(), %{
+          Locations.Grid.coord() => String.t()
+        }) :: String.t() | nil
+  defdelegate around_line(grid, position, doors \\ %{}), to: Locations.Surroundings
 
   # Prices
 

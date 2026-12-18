@@ -75,10 +75,10 @@ defmodule TalesForge.Game.Chronicle.GoTest do
       assert %{outcome: {:ok, _}} = go(id, me, "/look")
     end
 
-    test "/go out from the inn goes to Market Square", %{id: id, me: me} do
+    test "/go out from the inn goes to Tin Valley village", %{id: id, me: me} do
       assert %{outcome: {:ok, _}} = go(id, me, "/go out")
-      assert place(id, me) == "market_square"
-      assert world(id)["location_id"] == "market_square"
+      assert place(id, me) == "tin_valley_village"
+      assert world(id)["location_id"] == "tin_valley_village"
     end
 
     test "a move advances the world clock by the ticks of the move fact", %{id: id, me: me} do
@@ -102,6 +102,7 @@ defmodule TalesForge.Game.Chronicle.GoTest do
     end
 
     test "a route past a checkpoint stops at the checkpoint", %{id: id, me: me} do
+      assert %{outcome: {:ok, _}} = go(id, me, "/go out")
       assert %{outcome: {:ok, _}} = go(id, me, "/go orc nest")
       assert place(id, me) == "orc_approach"
     end
@@ -132,8 +133,7 @@ defmodule TalesForge.Game.Chronicle.GoTest do
   describe "a refusal" do
     for {command, reason} <- [
           {"/go dragon", "there's no dragon you know of"},
-          {"/go valley inn", "you are already at Valley Inn"},
-          {"/go hearth", "you see no hearth to go to from here"}
+          {"/go valley inn", "you are already at Valley Inn"}
         ] do
       test "#{command} books one refusal, moves nothing and uses no tick", %{id: id, me: me} do
         chronicle_before = chronicle_tick(id)

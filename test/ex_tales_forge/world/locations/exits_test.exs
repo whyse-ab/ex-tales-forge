@@ -15,9 +15,8 @@ defmodule TalesForge.World.Locations.ExitsTest do
 
   doctest TalesForge.World.Locations.Exits
 
-  @items "test/fixtures/intent_eval/items.jsonl"
-  # Out of the inn's door (h-qa06/h-qa09 gold: either is acceptable).
-  @street ["market_square", "inn_yard"]
+  # Out of the inn's door lands on the village street (#1059).
+  @street ["tin_valley_village"]
   @door %Position{grid_id: "valley_inn", cell: {9, 0, 0}, facing: :s}
 
   setup do
@@ -47,13 +46,12 @@ defmodule TalesForge.World.Locations.ExitsTest do
   end
 
   describe "Gentry's eval cases" do
-    test "h-qa09 and h-qa06: /go out of the inn leaves it" do
+    test "h-qa09 and h-qa06: /go out of the inn leaves it for the village" do
       for item_id <- ["h-qa09", "h-qa06"] do
-        item = item(item_id)
         {:ok, session} = Sessions.create_session(%{name: item_id, adventure_id: "tin_valley"})
         go(session.id, "/go out")
         location = Sessions.get_session!(session.id).world_state["location_id"]
-        assert location in item["gold"]["acceptable_targets"], "#{item_id}: #{location}"
+        assert location == "tin_valley_village", "#{item_id}: #{location}"
       end
     end
 
@@ -69,13 +67,6 @@ defmodule TalesForge.World.Locations.ExitsTest do
       assert world["location_id"] == "valley_inn"
       assert Positions.get(world, pc) == @door
     end
-  end
-
-  defp item(id) do
-    @items
-    |> File.stream!()
-    |> Enum.map(&Jason.decode!/1)
-    |> Enum.find(&(&1["id"] == id))
   end
 
   # A move to a place is the typed command `/go <place>` (#947).

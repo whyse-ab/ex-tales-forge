@@ -4,7 +4,6 @@ name: Market Square
 parent: tin_valley_village
 at: [4, 4]
 exits:
-  - valley_inn
   - orc_approach
   - mine_workings
 fixtures:

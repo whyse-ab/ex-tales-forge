@@ -1,0 +1,87 @@
+{
+  "scale": "settlement",
+  "cell_m": 20,
+  "items": {
+    ".": {
+      "item": "muddy street",
+      "aliases": [
+        "street",
+        "mud"
+      ]
+    },
+    "=": {
+      "item": "road",
+      "aliases": [
+        "tin road",
+        "east road"
+      ]
+    },
+    ",": {
+      "item": "village edge",
+      "aliases": [
+        "edge",
+        "grass",
+        "scrub"
+      ]
+    },
+    "I": {
+      "item": "Valley Inn",
+      "aliases": [
+        "inn",
+        "inn door",
+        "tavern"
+      ]
+    },
+    "Q": {
+      "item": "Market Square",
+      "aliases": [
+        "square",
+        "market",
+        "guild square"
+      ]
+    },
+    "Y": {
+      "item": "Inn yard",
+      "aliases": [
+        "yard",
+        "stable",
+        "stables"
+      ]
+    },
+    "F": {
+      "item": "Brask's forge",
+      "aliases": [
+        "forge",
+        "smithy",
+        "smith"
+      ]
+    },
+    "C": {
+      "item": "Maude's cottage",
+      "aliases": [
+        "cottage",
+        "herb cottage",
+        "healer"
+      ]
+    },
+    "#": {
+      "item": "house",
+      "blocks": true,
+      "opaque": true,
+      "aliases": [
+        "houses",
+        "wall",
+        "building"
+      ]
+    },
+    "O": {
+      "item": "ore cart",
+      "blocks": true,
+      "aliases": [
+        "ore carts",
+        "cart",
+        "carts"
+      ]
+    }
+  }
+}

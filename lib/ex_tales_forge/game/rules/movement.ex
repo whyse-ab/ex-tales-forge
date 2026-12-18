@@ -215,15 +215,15 @@ defmodule TalesForge.Game.Rules.Movement do
 
   @doc """
   The exit "leave" or "go outside" means from `from`: the location's `door`,
-  or its only exit, or (hierarchical locations) its parent. nil when the
-  place has several exits, no door and no parent.
+  then (hierarchical locations) its parent, then its only exit. nil when the
+  place has no door, no parent and not a single exit.
 
       iex> world = %{"locations" => %{"inn" => %{"exits" => ["square"]}, "square" => %{}}}
       iex> TalesForge.Game.Rules.Movement.way_out(world, "inn")
       "square"
       iex> tree = %{"features" => ["hierarchical_locations"], "locations" => %{
-      ...>   "village" => %{}, "yard" => %{}, "cellar" => %{},
-      ...>   "inn" => %{"parent" => "village", "exits" => ["yard", "cellar"]}}}
+      ...>   "village" => %{}, "square" => %{},
+      ...>   "inn" => %{"parent" => "village", "exits" => ["square"]}}}
       iex> TalesForge.Game.Rules.Movement.way_out(tree, "inn")
       "village"
   """
@@ -235,15 +235,15 @@ defmodule TalesForge.Game.Rules.Movement do
       %{"door" => door} when is_binary(door) and door != "" ->
         if Map.has_key?(locations, door), do: door
 
-      %{"exits" => [only]} ->
-        only
-
-      _ ->
-        if tree?(world), do: parent(world, from)
+      place ->
+        if(tree?(world), do: parent(world, from)) || only_exit(place)
     end
   end
 
   def way_out(_world, _from), do: nil
+
+  defp only_exit(%{"exits" => [only]}), do: only
+  defp only_exit(_place), do: nil
 
   @doc """
   The child place "go in" means from `from` (hierarchical locations only):

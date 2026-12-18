@@ -102,6 +102,9 @@ defmodule TalesForge.Game.Chronicle.Commands do
   # The NPC answers an ask in a turn: nothing is booked here.
   def booked(_rows, _who, {:ask, _args} = ask), do: {ask, []}
 
+  # A grid walk updates the stored position only: nothing is booked here.
+  def booked(_rows, _who, {:walk, _pos, reply}), do: {{:ok, reply}, []}
+
   @doc """
   The `Command` of the slash `input` of `actor` on `rows`
   (`{rows, actor}`): `{:ok, %Command{}}`, `{:clarify, reason}` for a known
@@ -132,11 +135,22 @@ defmodule TalesForge.Game.Chronicle.Commands do
   Runs the `command` of its actor on `rows` and books the result
   (`booked/3`): `{reply, new_rows}`.
   """
-  @spec run([Facts.row()], Command.t()) :: {term(), [Facts.row()]}
-  def run(rows, %Command{verb: verb, actor: actor} = command) do
+  @spec run([Facts.row()], Command.t(), keyword()) :: {term(), [Facts.row()]}
+  def run(rows, %Command{} = command, opts \\ []) do
+    booked(rows, command, check(rows, command, opts))
+  end
+
+  @doc "Checks `command` against `rows` without booking; returns the module's raw result."
+  @spec check([Facts.row()], Command.t(), keyword()) :: term()
+  def check(rows, %Command{verb: verb, actor: actor} = command, opts \\ []) do
     case module(verb) do
-      nil -> booked(rows, command, {:refused, "unknown command"})
-      module -> booked(rows, command, module.run(rows, actor, command))
+      nil ->
+        {:refused, "unknown command"}
+
+      module ->
+        if opts != [] and function_exported?(module, :run_with, 3),
+          do: module.run_with(rows, command, opts),
+          else: module.run(rows, actor, command)
     end
   end
 

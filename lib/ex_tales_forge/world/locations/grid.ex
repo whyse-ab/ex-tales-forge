@@ -237,6 +237,33 @@ defmodule TalesForge.World.Locations.Position do
   @spec compass() :: [facing()]
   def compass, do: [:n, :e, :s, :w]
 
+  @doc """
+  Stands on `coord` of `grid`, facing the first walkable neighbour in order
+  south, east, west, north (fallback south).
+  """
+  @spec land(Grid.t(), Grid.coord()) :: t()
+  def land(%Grid{} = grid, coord) do
+    facing =
+      Enum.find([:s, :e, :w, :n], :s, fn dir ->
+        match?(%{blocks: false}, Grid.at(grid, neighbour(coord, dir)))
+      end)
+
+    %__MODULE__{grid_id: grid.id, cell: coord, facing: facing}
+  end
+
+  @doc "The first walkable cell of `grid` in reading order, or nil."
+  @spec first_walkable(Grid.t()) :: t() | nil
+  def first_walkable(%Grid{cells: cells} = grid) do
+    cells
+    |> Enum.filter(fn {_coord, cell} -> not cell.blocks end)
+    |> Enum.map(&elem(&1, 0))
+    |> Enum.sort_by(fn {x, y, z} -> {z, y, x} end)
+    |> case do
+      [coord | _] -> land(grid, coord)
+      [] -> nil
+    end
+  end
+
   defp inward({_x, 0, _z}), do: :s
   defp inward({_x, 19, _z}), do: :n
   defp inward({0, _y, _z}), do: :e
