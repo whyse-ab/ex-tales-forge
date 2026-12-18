@@ -316,7 +316,7 @@
   border-radius: 0;
   font-family: var(--ms-font-body);
   font-size: 1.1875rem;
-  padding-inline: 0.25rem;
+  padding-inline: 0.25rem 0.5rem;
   text-overflow: ellipsis; /* a long "Speak as <name>, ..." ends in an ellipsis */
 }
 
