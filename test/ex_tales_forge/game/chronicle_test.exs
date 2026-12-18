@@ -100,11 +100,11 @@ defmodule TalesForge.Game.ChronicleTest do
 
     assert Enum.map(Enum.take(new, 2), & &1.payload) == [
              %{"fact" => "at", "thing" => "stew", "place" => "bar_counter", "quantity" => 0},
-             %{"fact" => "at", "thing" => "stew", "place" => "gone", "quantity" => 1}
+             %{"fact" => "at", "thing" => "stew", "place" => "gavin", "quantity" => 1}
            ]
 
     assert Chronicle.inventory(rows(id), "brenna") == []
-    assert Chronicle.inventory(rows(id), "gavin") == []
+    assert Chronicle.inventory(rows(id), "gavin") == [stack("stew")]
     assert Chronicle.purse(rows(id), "gavin") == 5
     assert Chronicle.purse(rows(id), "brenna") == 25
     assert Chronicle.tick(rows(id)) == 1
@@ -218,7 +218,7 @@ defmodule TalesForge.Game.ChronicleTest do
     assert await_stopped(id)
 
     assert {Chronicle.inventory(rows(id), "gavin"), Chronicle.purse(rows(id), "gavin")} == before
-    assert before == {[stack("axe")], 5}
+    assert before == {[stack("axe"), stack("stew")], 5}
     assert Instance.whereis(id) != pid
     assert rows(id) == Chronicle.load(id)
   end

@@ -354,7 +354,7 @@ defmodule TalesForge.Game.Chronicle.Commands do
 
       with :ok <- Checks.priced(rows, {npc, item}, price),
            :ok <- Checks.coin(rows, {actor, price * n}, "you have too little coin") do
-        to = if Facts.served?(rows, npc, item), do: "gone", else: actor
+        to = if item == "room_night", do: "gone", else: actor
 
         facts =
           Checks.move(rows, {item, n}, {Facts.stock_holder(rows, npc), to}) ++
@@ -444,7 +444,7 @@ defmodule TalesForge.Game.Chronicle.Commands do
 
       with {:ok, ^n} <- Checks.stock(rows, seller, {item, n}),
            :ok <- Checks.coin(rows, {buyer, copper}, "you have too little coin") do
-        to = if Facts.served?(rows, seller, item), do: "gone", else: buyer
+        to = if item == "room_night", do: "gone", else: buyer
 
         facts =
           Checks.move(rows, {item, n}, {Facts.stock_holder(rows, seller), to}) ++

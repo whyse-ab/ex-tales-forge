@@ -110,8 +110,10 @@ defmodule TalesForge.Game.Chronicle.Talk do
   defp narrate(%{outcome: {kind, _}} = said) when kind in [:ask, :said, :clarify],
     do: Question.finish(said, adapter())
 
-  defp narrate(%{command: nil} = said),
-    do: said |> Map.merge(%{narration: nil, prose: nil}) |> Map.drop([:session_id, :actor])
+  # Speech, and `/skills`, which only lists the skills (#1055): no narrator.
+  defp narrate(%{command: command} = said)
+       when is_nil(command) or command.verb == :skills,
+       do: said |> Map.merge(%{narration: nil, prose: nil}) |> Map.drop([:session_id, :actor])
 
   defp narrate(%{session_id: session_id, actor: actor} = said) do
     rows = Chronicle.load(session_id)

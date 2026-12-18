@@ -48,7 +48,6 @@ defmodule TalesForgeWeb.PlayLive.ChronicleReloadTest do
 
     Application.put_env(:ex_tales_forge, :chronicle_talk_lines, [
       "Lanterns sway over the worn oak bar.",
-      "You take stock of your craft.",
       "You slide two copper across the counter and lift the foaming mug."
     ])
 
@@ -77,7 +76,6 @@ defmodule TalesForgeWeb.PlayLive.ChronicleReloadTest do
              {"gm", "Lanterns sway over the worn oak bar."},
              {"player", "/skills"},
              {"engine", skills_engine_line(story)},
-             {"gm", "You take stock of your craft."},
              {"player", "ok"},
              {"engine", "You buy the ale from Brenna for 2 copper."},
              {"gm", "You slide two copper across the counter and lift the foaming mug."},
