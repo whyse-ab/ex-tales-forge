@@ -230,7 +230,7 @@ defmodule TalesForge.Game.Sessions do
       {:error, :empty_message}
     else
       with {:ok, session} <- get_session(session_id),
-           :ok <- reject_if_dead(session),
+           :ok <- reject_if_dead_or_busy(session),
            {:ok, action_text} <- action_text(session, trimmed, opts),
            {:turn, played} <- ready_turn(session, action_text, opts) do
         resolve_and_enqueue(session, played, opts)
@@ -247,6 +247,26 @@ defmodule TalesForge.Game.Sessions do
     do: pending
 
   def pending_clarification(_world_state), do: nil
+
+  @doc "True when the session has a turn job that is not finished yet (#676)."
+  @spec turn_unfinished?(String.t()) :: boolean()
+  def turn_unfinished?(session_id) do
+    Repo.exists?(
+      from(j in Oban.Job,
+        where: j.worker == "TalesForge.Workers.ProcessTurn",
+        where: j.state in ~w(suspended scheduled available executing retryable),
+        where: fragment("?->>'session_id'", j.args) == ^session_id
+      )
+    )
+  end
+
+  # A turn job of the session is not finished yet (#676): a reload or a second
+  # tab starts no second turn. The submit counts as a turn in progress.
+  defp reject_if_dead_or_busy(session) do
+    with :ok <- reject_if_dead(session) do
+      if turn_unfinished?(session.id), do: {:error, :turn_in_progress}, else: :ok
+    end
+  end
 
   defp option_pick?(opts), do: opts[:option_id] != nil and opts[:clarification_id] != nil
 
@@ -598,16 +618,17 @@ defmodule TalesForge.Game.Sessions do
         |> put_founder(Keyword.get(opts, :founder))
         |> ProcessTurn.new()
         |> Oban.insert()
-        |> case do
-          {:ok, _job} ->
-            SessionPubSub.broadcast(session.id, {:turn_processing, %{}})
-            {:ok, %{status: :processing}}
-
-          {:error, reason} ->
-            {:error, reason}
-        end
+        |> turn_enqueued(session.id)
     end
   end
+
+  defp turn_enqueued({:ok, job}, session_id) do
+    # The unique check lost a race with another submit: that turn runs.
+    if !job.conflict?, do: SessionPubSub.broadcast(session_id, {:turn_processing, %{}})
+    {:ok, %{status: :processing}}
+  end
+
+  defp turn_enqueued({:error, reason}, _session_id), do: {:error, reason}
 
   defp put_founder(args, founder) when is_binary(founder), do: Map.put(args, :founder, founder)
   defp put_founder(args, _founder), do: args

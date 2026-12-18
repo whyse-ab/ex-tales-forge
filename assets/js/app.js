@@ -30,6 +30,7 @@ import {Slider} from "./slider"
 import {InlineEdit} from "./inline_edit"
 import {RadioGroup} from "./radio_group"
 import {StoryScroll} from "./story_scroll"
+import {watchSubmits} from "./submit_watch"
 
 const csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute("content")
 const liveSocket = new LiveSocket("/live", Socket, {
@@ -62,6 +63,8 @@ window.addEventListener("phx:scroll-into-view", ({detail}) => {
   const el = document.getElementById(detail.id)
   if (el) requestAnimationFrame(() => el.scrollIntoView({behavior: "smooth", block: "start"}))
 })
+
+watchSubmits()
 
 // connect if there are any LiveViews on the page
 liveSocket.connect()

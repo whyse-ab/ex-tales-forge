@@ -16,9 +16,11 @@ defmodule TalesForge.Application do
       {Registry, keys: :unique, name: TalesForge.World.Registry},
       {DynamicSupervisor, name: TalesForge.World.Supervisor, strategy: :one_for_one},
       {Task.Supervisor, name: TalesForge.TaskSupervisor},
+      # PubSub starts before Oban, so it stops after Oban: a turn job in its
+      # shutdown grace period can still broadcast its result (#675).
+      {Phoenix.PubSub, name: TalesForge.PubSub},
       {Oban, Application.fetch_env!(:ex_tales_forge, Oban)},
       {DNSCluster, query: Application.get_env(:ex_tales_forge, :dns_cluster_query) || :ignore},
-      {Phoenix.PubSub, name: TalesForge.PubSub},
       TalesForge.Presence,
       TalesForge.Ops.Admin.Online.Peer,
       {Task.Supervisor, name: TalesForge.Ops.Playtest.Supervisor},
