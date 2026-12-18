@@ -105,6 +105,49 @@ defmodule TalesForgeWeb.PlayLive.LostSubmitTest do
     end)
   end
 
+  test "a unique conflict at insert is a turn in progress and adds no pending entry",
+       %{conn: conn, session: session} do
+    {:ok, view, _html} = live(conn, ~p"/play/#{session.id}")
+
+    # Another submit inserts the turn job after the unfinished check and
+    # before this insert. The unique check then stops this insert (#676).
+    test_pid = self()
+    handler = "lost-submit-conflict-#{System.unique_integer()}"
+
+    :telemetry.attach(
+      handler,
+      [:tales_forge, :repo, :query],
+      fn _event, _measurements, %{query: query}, _config ->
+        if String.starts_with?(query, "SELECT TRUE FROM \"oban_jobs\"") and
+             Process.delete(:conflict_job_inserted) != true do
+          Process.put(:conflict_job_inserted, true)
+          # Keep this LiveView process in manual mode, so its own insert stays queued.
+          Process.put(:oban_testing, :manual)
+
+          {:ok, job} =
+            %{session_id: session.id, raw_action: "look", player_action: %{}}
+            |> ProcessTurn.new()
+            |> Oban.insert()
+
+          send(test_pid, {:conflict_job, job})
+        end
+      end,
+      nil
+    )
+
+    on_exit(fn -> :telemetry.detach(handler) end)
+
+    Oban.Testing.with_testing_mode(:manual, fn ->
+      render_submit(view, "send_message", %{"message" => "look around"})
+    end)
+
+    :telemetry.detach(handler)
+    assert_received {:conflict_job, %Oban.Job{conflict?: false}}
+    assert turn_jobs(session) == 1
+    refute has_element?(view, "#entries-pending-player")
+    assert has_element?(view, "input[name=message][disabled]")
+  end
+
   test "a submit tells the page that it arrived", %{conn: conn, session: session} do
     {:ok, view, _html} = live(conn, ~p"/play/#{session.id}")
     view |> form("#action-form", %{message: "look around"}) |> render_submit()
