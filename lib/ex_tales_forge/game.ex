@@ -72,6 +72,17 @@ defmodule TalesForge.Game do
   @spec submit_message(String.t(), String.t(), keyword()) :: {:ok, map()} | {:error, term()}
   defdelegate submit_message(session_id, text, opts \\ []), to: Sessions
 
+  @doc "Stores a play page submit as a job and returns at once (#1053) (`TalesForge.Workers.ProcessSubmit.start/3`)."
+  @spec start_submit(String.t(), String.t(), keyword()) ::
+          {:ok, {:started, pid()}} | {:error, term()}
+  defdelegate start_submit(session_id, text, opts),
+    to: TalesForge.Workers.ProcessSubmit,
+    as: :start
+
+  @doc "The player action the session still works on, or nil (#1053) (`TalesForge.Workers.ProcessSubmit.pending/1`)."
+  @spec pending_submit(String.t()) :: {:running, String.t()} | {:interrupted, String.t()} | nil
+  defdelegate pending_submit(session_id), to: TalesForge.Workers.ProcessSubmit, as: :pending
+
   @doc "True when the session has a turn job that is not finished yet (#676)."
   @spec turn_unfinished?(String.t()) :: boolean()
   defdelegate turn_unfinished?(session_id), to: Sessions

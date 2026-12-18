@@ -259,6 +259,7 @@ defmodule TalesForgeWeb.PlayComponents do
           for={%{}}
           id="action-form"
           phx-submit="send_message"
+          data-busy={to_string(@thinking)}
           phx-change={@slash && "slash_type"}
           phx-hook={@slash && "#{inspect(__MODULE__)}.SlashInput"}
           class="flex w-full min-w-0 items-stretch gap-2"

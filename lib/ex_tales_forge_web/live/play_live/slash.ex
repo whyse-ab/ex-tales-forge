@@ -15,7 +15,6 @@ defmodule TalesForgeWeb.PlayLive.Slash do
   import Phoenix.LiveView, only: [push_event: 3]
 
   alias TalesForge.Game
-  alias TalesForgeWeb.PlayLive.Said
 
   @typedoc "One chip: the text it shows and the input text it fills in."
   @type option :: %{label: String.t(), fill: String.t()}
@@ -38,16 +37,6 @@ defmodule TalesForgeWeb.PlayLive.Slash do
   @doc "True when the input is an `/ask` (#899) or a `/say` (#964) command, which plays a turn."
   @spec turn?(String.t()) :: boolean()
   def turn?(text), do: List.first(String.split(String.downcase(text))) in ["/ask", "/say"]
-
-  @doc "Runs a submitted slash command on the chronicle and shows its narration in the story."
-  @spec submit(Phoenix.LiveView.Socket.t(), String.t()) :: Phoenix.LiveView.Socket.t()
-  def submit(%{assigns: %{slash: slash}} = socket, text) do
-    text = String.trim(text)
-
-    socket
-    |> Said.show(text, Game.slash_command(slash.session_id, slash.actor, text))
-    |> fill("")
-  end
 
   @doc """
   The chips for the input `text`. Before a whole verb, the chips are the
