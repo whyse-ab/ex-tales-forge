@@ -178,9 +178,9 @@ defmodule TalesForgeWeb.PlayLive do
 
     socket =
       socket
-      |> assign(:thinking, false)
+      |> assign(thinking: false, clarification: nil)
+      |> clear_flash(:error)
       |> Submit.drop_pending_action()
-      |> assign(:clarification, nil)
       |> assign(:session, session)
       |> People.assign(session.id)
       |> append_entries(payload.entries)
@@ -189,11 +189,8 @@ defmodule TalesForgeWeb.PlayLive do
     {:noreply, socket}
   end
 
-  def handle_info({:turn_failed, {:spend_cap, kind}}, socket),
-    do: {:noreply, turn_failed(socket, :info, spend_cap_message(kind))}
-
   def handle_info({:turn_failed, reason}, socket),
-    do: {:noreply, turn_failed(socket, :error, "Turn failed: #{reason}")}
+    do: {:noreply, turn_failed(socket, failed_message(reason))}
 
   def handle_info({:submit_resolved, result}, socket),
     do: {:noreply, SubmitResult.resolved(socket, result)}
@@ -307,12 +304,21 @@ defmodule TalesForgeWeb.PlayLive do
     get_in(session.world_state || %{}, ["character", "vitality"]) == "dead"
   end
 
-  defp turn_failed(socket, kind, message) do
+  defp turn_failed(socket, {kind, message}) do
     socket
     |> assign(:thinking, false)
     |> Submit.drop_pending_action()
     |> put_flash(kind, message)
   end
+
+  # A player sentence for a failed turn, never the raw reason (#1093).
+  defp failed_message({:spend_cap, kind}), do: {:info, spend_cap_message(kind)}
+
+  defp failed_message(:chronicle_moved),
+    do: {:error, "The world moved on while you acted. Please try again."}
+
+  defp failed_message(_reason),
+    do: {:error, "Something went wrong with that turn. Please try again."}
 
   defp scene_failed(socket, kind, message) do
     socket

@@ -10,7 +10,6 @@ defmodule TalesForge.Game.Chronicle.Ask do
   Jev read the free text as.
   """
 
-  alias TalesForge.Game.Chronicle
   alias TalesForge.Game.Chronicle.Cast
   alias TalesForge.Game.Chronicle.Commands
   alias TalesForge.Game.Chronicle.Facts
@@ -22,50 +21,49 @@ defmodule TalesForge.Game.Chronicle.Ask do
   @type t :: %{npc: String.t() | nil, hook: String.t() | nil, refused: String.t() | nil}
 
   @doc """
-  The ask of the turn, or nil. Books a refusal when the NPC does not know
-  the hook.
+  The ask of the turn, or nil, and the turn. When the NPC does not know the
+  hook, books a refusal on the turn (`TalesForge.Game.Turn.State.book/2`):
+  the persist step writes it with the turn row (#930, #1093).
   """
-  @spec read(State.t()) :: t() | nil
-  def read(%State{session: session, raw_action: command}) when is_binary(command) do
-    with {:ok, %{person: person, hook: word}} <-
-           Commands.Ask.parse(String.split(command)),
-         player when is_binary(player) <- Cast.player(session.id) do
-      answer(%{id: session.id, player: player, command: command, person: person, word: word})
+  @spec read(State.t()) :: {t() | nil, State.t()}
+  def read(%State{session: %{id: id}, raw_action: command} = turn) when is_binary(command) do
+    with {:ok, parsed} <- Commands.Ask.parse(String.split(command)),
+         player when is_binary(player) <- Cast.player(id) do
+      answer(turn, Map.merge(parsed, %{id: id, player: player, command: command}))
     else
-      _no_ask -> nil
+      _no_ask -> {nil, turn}
     end
   end
 
-  def read(_turn), do: nil
+  def read(turn), do: {nil, turn}
 
-  defp answer(%{id: id, player: player, person: person, word: word} = ask) do
-    rows = Chronicle.load(id)
-    npc = person_id(id, rows, {player, person})
+  defp answer(turn, %{id: id, player: player, hook: word} = ask) do
+    rows = State.rows(turn)
+    npc = person_id(rows, ask)
     hook = Hooks.resolve(rows, Enum.map(Hooks.hooks(rows), & &1.id), word)
-    found = %{ask: ask, rows: rows, npc: npc, hook: hook, slug: npc && Session.slug(id, npc)}
+    slug = npc && Session.slug(id, npc)
 
-    case refusal(found, person, word) do
-      nil -> %{npc: found.slug, hook: hook.text, refused: nil}
-      reason -> refuse(ask, reason, found.slug)
+    case refusal(%{rows: rows, npc: npc, hook: hook}, ask) do
+      nil ->
+        {%{npc: slug, hook: hook.text, refused: nil}, turn}
+
+      reason ->
+        {_reply, turn} = State.book(turn, {:refuse, player, ask.command, reason})
+        {%{npc: slug, hook: nil, refused: reason}, turn}
     end
   end
 
-  defp refusal(%{npc: nil}, person, _word), do: "you see no #{person} here"
-  defp refusal(%{hook: nil}, _person, word), do: "there is no lead #{word}"
+  defp refusal(%{npc: nil}, ask), do: "you see no #{ask.person} here"
+  defp refusal(%{hook: nil}, ask), do: "there is no lead #{ask.hook}"
 
-  defp refusal(%{rows: rows, npc: npc, hook: hook}, _person, _word) do
+  defp refusal(%{rows: rows, npc: npc, hook: hook}, _ask) do
     if hook.id in Hooks.known(rows, npc),
       do: nil,
       else: "#{Facts.name(rows, npc)} does not know the lead #{hook.id}"
   end
 
-  defp refuse(%{id: id, player: player, command: command}, reason, slug) do
-    Chronicle.run(id, {:refuse, player, command, reason})
-    %{npc: slug, hook: nil, refused: reason}
-  end
-
-  # The perceived person `word` names: its slug, its name, or its first name.
-  defp person_id(id, rows, {player, word}) do
+  # The perceived person the ask names: its slug, its name, or its first name.
+  defp person_id(rows, %{id: id, player: player, person: word}) do
     word = String.downcase(word)
 
     Enum.find(Facts.perceived(rows, player).people, fn npc ->
