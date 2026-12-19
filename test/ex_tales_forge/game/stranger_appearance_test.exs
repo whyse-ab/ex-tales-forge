@@ -6,6 +6,7 @@ defmodule TalesForge.Game.StrangerAppearanceTest do
   """
   use TalesForge.DataCase, async: false
 
+  import Phoenix.LiveViewTest, only: [render_component: 2]
   import TalesForge.Scenario
 
   alias TalesForge.Characters.Store
@@ -44,6 +45,10 @@ defmodule TalesForge.Game.StrangerAppearanceTest do
       refute text =~ person.name
       refute panel[person.slug].name =~ person.name
       assert panel[person.slug].role == nil
+
+      if role = person.role do
+        unless looks =~ role, do: refute(text =~ role, person.slug)
+      end
     end
 
     refute text =~ "a stranger"
@@ -65,10 +70,45 @@ defmodule TalesForge.Game.StrangerAppearanceTest do
     refute Map.has_key?(panel["innkeep"], :title)
   end
 
-  test "a person with a blank appearance shows a stranger" do
-    strangers = %{"ghost" => %{"appearance" => "a stranger"}}
+  test "a person with a blank appearance shows a stranger in /look and in the Present panel" do
+    s =
+      new(
+        [
+          %{"fact" => "thing", "id" => "me", "name" => "Me", "kind" => "person"},
+          Appearance.put(
+            %{"fact" => "thing", "id" => "ghost", "name" => "Ghost", "kind" => "person"},
+            ""
+          ),
+          %{"fact" => "at", "thing" => "me", "place" => "inn"},
+          %{"fact" => "at", "thing" => "ghost", "place" => "inn"}
+        ],
+        as: "me"
+      )
+
+    text = s |> play(["/look"]) |> reply()
+    strangers = Game.strangers(s.session)
     [ghost] = Game.present_npcs(%{"present_npcs" => ["ghost"]}, %{}, strangers)
 
+    assert text =~ "a stranger"
+    refute text =~ "Ghost"
+    assert strangers["ghost"]["appearance"] == "a stranger"
     assert ghost.name == "a stranger"
+  end
+
+  test "the Present panel gives a stranger the full appearance as the title" do
+    s = new(:tin_valley)
+    {world, cast, _people} = inn_people(s)
+    panel = Game.present_npcs(world, cast, Game.strangers(s.session))
+    innkeep = Enum.find(panel, &(&1.id == "innkeep"))
+
+    html =
+      render_component(&TalesForgeWeb.PlayPeople.present_people/1,
+        people: panel
+      )
+
+    assert html =~
+             ~s(title="#{Phoenix.HTML.html_escape(innkeep.title) |> Phoenix.HTML.safe_to_string()}")
+
+    refute html =~ "Brenna Holt"
   end
 end
