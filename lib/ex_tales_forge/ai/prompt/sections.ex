@@ -83,12 +83,12 @@ defmodule TalesForge.AI.Prompt.Sections.Characters do
       )
 end
 
-defmodule TalesForge.AI.Prompt.Sections.Exchange do
+defmodule TalesForge.AI.Prompt.Sections.RecentTurns do
   @moduledoc false
-  use TalesForge.AI.Prompt.Section, id: :exchange, slot: :turn
+  use TalesForge.AI.Prompt.Section, id: :recent_turns, slot: :turn
 
   @impl true
-  def render(ctx), do: TalesForge.Game.Context.exchange_section(ctx.data)
+  def render(ctx), do: TalesForge.Game.Context.recent_turns_section(ctx.data)
 end
 
 defmodule TalesForge.AI.Prompt.Sections.SceneNow do

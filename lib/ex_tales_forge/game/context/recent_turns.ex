@@ -1,16 +1,16 @@
-defmodule TalesForge.Game.Context.Exchange do
+defmodule TalesForge.Game.Context.RecentTurns do
   @moduledoc """
   The recent exchange between the player character and the NPC they talk to,
-  for the GM prompt (#848). Each exchange is one stored turn: the player's
+  for the GM prompt (#848). Each item is one stored turn: the player's
   line and the GM narration (the NPC's reply). Oldest first.
 
   The NPC is the one the player asks this turn (`npc_hooks.ask`). The
   section shows the last four turns of the session. The game owns this history (decision 0017); `TalesForge.AI.Jev`
   keeps its own window.
 
-      iex> TalesForge.Game.Context.Exchange.text("Brenna", [])
+      iex> TalesForge.Game.Context.RecentTurns.text("Brenna", [])
       nil
-      iex> TalesForge.Game.Context.Exchange.text("Brenna", [%{player: "Hi.", reply: "She nods."}]) =~ "Reply: She nods."
+      iex> TalesForge.Game.Context.RecentTurns.text("Brenna", [%{player: "Hi.", reply: "She nods."}]) =~ "Reply: She nods."
       true
   """
 
@@ -19,34 +19,34 @@ defmodule TalesForge.Game.Context.Exchange do
   alias TalesForge.Game.Schemas.Turn
   alias TalesForge.Repo
 
-  @exchanges 4
+  @turns 4
 
-  @typedoc "One exchange: the player's line and the reply."
+  @typedoc "One turn: the player's line and the reply."
   @type t :: %{player: String.t(), reply: String.t()}
 
   @doc "The section for the GM context `context`, or nil before the first turn."
   @spec section(map()) :: String.t() | nil
   def section(context), do: text(label(context), load(context.session_id))
 
-  @doc "The last #{@exchanges} turns of the session, oldest first."
+  @doc "The last #{@turns} turns of the session, oldest first."
   @spec load(String.t()) :: [t()]
   def load(session_id) do
     Turn
     |> where([t], t.game_session_id == ^session_id)
     |> order_by([t], desc: t.turn_number)
-    |> limit(@exchanges)
+    |> limit(@turns)
     |> select([t], %{player: t.player_action, reply: t.narrative})
     |> Repo.all()
     |> Enum.reverse()
   end
 
-  @doc "The section text with the NPC label `label` (nil: no NPC is asked), or nil when there are no exchanges."
+  @doc "The section text with the NPC label `label` (nil: no NPC is asked), or nil when there are no turns."
   @spec text(String.t() | nil, [t()]) :: String.t() | nil
   def text(_label, []), do: nil
 
-  def text(label, exchanges) do
+  def text(label, turns) do
     lines =
-      Enum.map_join(exchanges, "\n", fn e ->
+      Enum.map_join(turns, "\n", fn e ->
         "- Player: #{String.trim(e.player || "")}\n  Reply: #{String.trim(e.reply || "")}"
       end)
 

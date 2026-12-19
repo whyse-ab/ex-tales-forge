@@ -17,7 +17,7 @@ defmodule TalesForge.Game.CurrentTurnPromptTest do
   alias TalesForge.Game.Actions.PlayerAction
   alias TalesForge.Game.Actions.SingleAction
   alias TalesForge.Game.Context
-  alias TalesForge.Game.Context.Exchange
+  alias TalesForge.Game.Context.RecentTurns
   alias TalesForge.Game.Intent.PlayerQuote
 
   # The three lag reports: the question asked, and the earlier turns before it.
@@ -129,9 +129,10 @@ defmodule TalesForge.Game.CurrentTurnPromptTest do
       turn_number: 4
     }
 
-    exchange = Exchange.text("Marta", Enum.map(earlier, &%{player: &1, reply: "Marta nods."}))
+    recent_turns =
+      RecentTurns.text("Marta", Enum.map(earlier, &%{player: &1, reply: "Marta nods."}))
 
-    (exchange || "") <>
+    (recent_turns || "") <>
       Context.format_intent_context(context) <> GmTurnAction.render(%{data: turn})
   end
 

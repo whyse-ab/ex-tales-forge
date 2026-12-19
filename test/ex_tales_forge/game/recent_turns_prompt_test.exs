@@ -1,4 +1,4 @@
-defmodule TalesForge.Game.ExchangePromptTest do
+defmodule TalesForge.Game.RecentTurnsPromptTest do
   @moduledoc """
   #848: the GM prompt shows the recent exchange with the NPC, both sides,
   oldest first. It replaces the old "Earlier turns" list and the
@@ -12,7 +12,7 @@ defmodule TalesForge.Game.ExchangePromptTest do
   alias TalesForge.Game.Context
   alias TalesForge.Game.Sessions
 
-  doctest TalesForge.Game.Context.Exchange
+  doctest TalesForge.Game.Context.RecentTurns
 
   setup do
     mode = Application.get_env(:ex_tales_forge, :intent_jev)
@@ -46,7 +46,7 @@ defmodule TalesForge.Game.ExchangePromptTest do
 
   @lines ["I ask about the road", "I ask about the mine", "I order the stew", "I ask the price"]
 
-  test "turn 5 shows both sides of the last 4 exchanges, in order, once" do
+  test "turn 5 shows both sides of the last 4 turns, in order, once" do
     {:ok, session} = Sessions.create_session(%{adventure_id: "tin_valley"})
 
     log =
@@ -80,7 +80,7 @@ defmodule TalesForge.Game.ExchangePromptTest do
     asked = %{session_id: session.id, npc_hooks: %{ask: %{npc: "innkeep"}}}
     strangers = %{"innkeep" => %{"handle" => "person_8"}}
 
-    assert Context.exchange_section(Map.put(asked, :strangers, strangers)) =~
+    assert Context.recent_turns_section(Map.put(asked, :strangers, strangers)) =~
              "## Recent exchange with person_8 (oldest first, already told)\n- Player: I ask about the mine"
   end
 end

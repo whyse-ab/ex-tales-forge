@@ -352,9 +352,9 @@ defmodule TalesForge.Game.Context do
   defp asker(%{"npc" => name}) when is_binary(name), do: name
   defp asker(_clarify), do: "The person the player addressed (or the narrator)"
 
-  @doc "The recent exchange with the NPC (`TalesForge.Game.Context.Exchange.section/1`)."
-  @spec exchange_section(map()) :: String.t() | nil
-  defdelegate exchange_section(context), to: __MODULE__.Exchange, as: :section
+  @doc "The recent exchange with the NPC (`TalesForge.Game.Context.RecentTurns.section/1`)."
+  @spec recent_turns_section(map()) :: String.t() | nil
+  defdelegate recent_turns_section(context), to: __MODULE__.RecentTurns, as: :section
 
   @doc "The \"Scene now\" section of the GM prompt (`TalesForge.Game.Context.SceneNow.section/1`)."
   @spec scene_now_section(map()) :: String.t() | nil

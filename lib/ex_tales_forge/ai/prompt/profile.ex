@@ -47,7 +47,7 @@ defmodule TalesForge.AI.Prompt.Profile do
       Sections.PerceivedFacts,
       Sections.IntentContext,
       Sections.Characters,
-      Sections.Exchange,
+      Sections.RecentTurns,
       Sections.SceneNow,
       Sections.Surroundings,
       Sections.Premise,
