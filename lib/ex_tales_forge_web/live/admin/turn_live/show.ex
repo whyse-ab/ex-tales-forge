@@ -26,6 +26,7 @@ defmodule TalesForgeWeb.AdminLive.TurnLive.Show do
   import TalesForgeWeb.AdminLive.TurnLive.Changes
 
   alias TalesForge.Ops.Admin
+  alias TalesForge.World
   alias TalesForgeWeb.AdminLive.TurnLive.Changes
 
   @impl true
@@ -572,7 +573,7 @@ defmodule TalesForgeWeb.AdminLive.TurnLive.Show do
   defp action_text(other), do: display(other)
 
   defp coins_moved(%{"before_copper" => before_copper, "after_copper" => after_copper}) do
-    "#{before_copper} → #{after_copper} copper"
+    "#{World.money(before_copper)} → #{World.money(after_copper)}"
   end
 
   defp coins_moved(_coins), do: nil

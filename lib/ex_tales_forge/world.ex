@@ -160,6 +160,19 @@ defmodule TalesForge.World do
         }) :: String.t() | nil
   defdelegate around_line(grid, position, doors \\ %{}), to: Locations.Around
 
+  @doc "Deterministic grounded terrain event roll (`TalesForge.World.Locations.TerrainEvents.roll/1`)."
+  @spec roll_terrain_event(Locations.TerrainEvents.input()) ::
+          :quiet | {:event, Locations.TerrainEvents.kind()}
+  defdelegate roll_terrain_event(input), to: Locations.TerrainEvents, as: :roll
+
+  @doc "Grounded description of a terrain event kind (`TalesForge.World.Locations.TerrainEvents.describe/1`)."
+  @spec terrain_event_text(Locations.TerrainEvents.kind() | String.t()) :: String.t() | nil
+  defdelegate terrain_event_text(kind), to: Locations.TerrainEvents, as: :describe
+
+  @doc "The time of day for `tick` (`TalesForge.World.Clock.period/1`)."
+  @spec clock_period(non_neg_integer()) :: String.t()
+  defdelegate clock_period(tick), to: TalesForge.World.Clock, as: :period
+
   # Prices
 
   @doc "Copper as the price line says it, for example \"3 silver\" (`TalesForge.World.Prices.money/1`)."

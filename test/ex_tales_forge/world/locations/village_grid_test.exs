@@ -96,7 +96,12 @@ defmodule TalesForge.World.Locations.VillageGridTest do
     } do
       assert %{outcome: {:ok, _}} = go(id, me, "/go tin valley")
       assert world(id)["location_id"] == "tin_valley_region"
-      assert Positions.get(world(id), pc) == nil
+
+      assert Positions.get(world(id), pc) == %Position{
+               grid_id: "tin_valley_region",
+               cell: {5, 10, 0},
+               facing: :s
+             }
 
       assert %{outcome: {:ok, _}} = go(id, me, "/go tin valley village")
       w = world(id)

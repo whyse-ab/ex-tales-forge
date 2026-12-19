@@ -24,7 +24,6 @@ defmodule TalesForge.Game.Chronicle.Command do
   plays it, and the eval compares it with the gold line. Pure.
   """
 
-  alias TalesForge.Game.Chronicle.Commands.Grammar
   alias TalesForge.Game.Chronicle.Facts
 
   @enforce_keys [:actor]
@@ -253,126 +252,6 @@ defmodule TalesForge.Game.Chronicle.Command do
   defp phrase(_arg, nil), do: ""
   defp phrase(%{prep: nil}, value), do: " " <> value
   defp phrase(%{prep: prep}, value), do: " #{prep} #{value}"
-
-  @doc """
-  The `Command` that Elixir builds from the slot `answers` of Jev
-  (`%{verb: "/give", person: "brenna", item: "axe"}`) for the free `text` of
-  `actor` on `rows`, with Jev's `menu`: `{:ok, command}`, `{:clarify, reason}`
-  when a required argument has no answer, or nil when the verb is none or
-  not offered.
-  """
-  @spec from_answers({[Facts.row()], String.t(), map()}, String.t(), map()) ::
-          {:ok, t()} | {:clarify, map()} | nil
-  def from_answers({rows, actor, menu}, text, answers) do
-    with grammar when is_map(grammar) <- Enum.find(menu.verbs, &(&1.verb == answers[:verb])) do
-      built({rows, actor, text}, grammar, filled(grammar, {menu, answers, text}))
-    end
-  end
-
-  defp built({rows, actor, text}, grammar, filled) do
-    case missing(grammar, filled) do
-      nil ->
-        args = Map.new(filled, fn {arg, value} -> {slot(arg.type), value} end)
-        {:ok, said({rows, actor}, grammar, {args, text})}
-
-      arg ->
-        {:clarify,
-         %{
-           verb: String.trim_leading(grammar.verb, "/"),
-           argument: arg.name,
-           problem: :missing,
-           given: String.split(text)
-         }}
-    end
-  end
-
-  # The answered values of the arguments that `grammar` uses.
-  defp filled(grammar, answers) do
-    for arg <- grammar.args,
-        value = value(arg, answers),
-        value != nil,
-        do: {arg, value}
-  end
-
-  # The first required argument with no value, or nil.
-  defp missing(grammar, filled) do
-    Enum.find(grammar.args, fn arg ->
-      not arg.optional and not List.keymember?(filled, arg, 0)
-    end)
-  end
-
-  defp said({rows, actor}, %{verb: "/say"} = grammar, {args, text}) do
-    %__MODULE__{
-      verb: :say,
-      grammar: grammar,
-      actor: actor,
-      words: String.trim(text),
-      who: resolved(rows, :who, args[:who]),
-      input: text
-    }
-    |> put_typed(rows, args[:who])
-  end
-
-  defp said(who, grammar, {args, text}) do
-    args = counted(grammar, args)
-    new(who, grammar, {named(grammar, args), text})
-  end
-
-  # `Command.new/3` reads args by the grammar's argument names.
-  defp named(grammar, args) do
-    Map.new(grammar.args, fn arg -> {arg.name, args[slot(arg.type)]} end)
-    |> Map.reject(fn {_name, value} -> is_nil(value) end)
-  end
-
-  # An item answer is item words with an optional number, as the parser reads
-  # it. The words keep their case, as Jev answered them.
-  defp counted(grammar, args) do
-    case {Enum.find(grammar.args, &(slot(&1.type) == :what)), args[:what]} do
-      {%{type: type}, value} when is_binary(value) ->
-        Map.put(args, :what, count(type, value))
-
-      _other ->
-        args
-    end
-  end
-
-  defp count(type, value) do
-    case Grammar.read(type, value |> String.downcase() |> String.split()) do
-      {:ok, {:coins, _copper} = coins} -> coins
-      {:ok, {want, item}} -> {want, cased(value, item)}
-      _unclear -> {:all, value}
-    end
-  end
-
-  # `item` in the case of `value`.
-  defp cased(value, item) do
-    case Regex.run(~r/#{Regex.escape(item)}/iu, value) do
-      [match] -> match
-      _none -> item
-    end
-  end
-
-  defp resolved(_rows, _slot, nil), do: nil
-  defp resolved(rows, slot, word), do: rows |> resolve(slot, word) |> elem(0)
-
-  defp put_typed(command, _rows, nil), do: command
-
-  defp put_typed(command, rows, word) do
-    case resolve(rows, :who, word) do
-      {_id, nil} -> command
-      {_id, typed} -> %{command | typed: %{who: typed}}
-    end
-  end
-
-  defp value(%{type: :words}, {_menu, _answers, text}), do: String.trim(text)
-
-  defp value(arg, {menu, answers, _text}) do
-    case Grammar.slot(arg.type) do
-      nil -> nil
-      :person -> answers[:person] || menu.person
-      slot -> answers[slot]
-    end
-  end
 
   @doc """
   The command line the turn of `/ask` or `/say` plays. A `/say` line keeps

@@ -2,7 +2,7 @@
 id: mine_workings
 name: Mine workings
 parent: tin_valley_region
-at: [5, 3]
+at: [10, 13]
 exits:
   - market_square
 fixtures:

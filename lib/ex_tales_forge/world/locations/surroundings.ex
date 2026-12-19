@@ -31,7 +31,18 @@ defmodule TalesForge.World.Locations.Surroundings do
   alias TalesForge.World.Locations.Seen
   alias TalesForge.World.Locations.Sight
 
-  @unlisted ["floor", "wall", "house", "muddy street", "village edge"]
+  @unlisted [
+    "floor",
+    "wall",
+    "house",
+    "muddy street",
+    "village edge",
+    "valley road",
+    "tin hills",
+    "pine woods",
+    "creek",
+    "scree"
+  ]
 
   @doc "The items the character at `pos` sees, nearest first in each direction."
   @spec of(Grid.t(), Position.t()) :: [Seen.t()]
@@ -77,26 +88,6 @@ defmodule TalesForge.World.Locations.Surroundings do
       distance_m: distance,
       cell: cell
     }
-  end
-end
-
-defmodule TalesForge.World.Locations.Prompt do
-  @moduledoc """
-  The surroundings line block for the GM prompt (docs/design-locations.md):
-  what the player character sees from its stored position
-  (`TalesForge.World.Locations.Positions`), recomputed every turn.
-  """
-
-  alias TalesForge.World.Locations.Surroundings
-  alias TalesForge.World.Locations.View
-
-  @doc "What the player character sees, as prompt lines; nil when it has no position."
-  @spec surroundings(map()) :: String.t() | nil
-  def surroundings(world) do
-    case View.of(world, get_in(world, ["character", "id"])) do
-      {grid, pos} -> grid |> Surroundings.of(pos) |> Surroundings.text()
-      nil -> nil
-    end
   end
 end
 

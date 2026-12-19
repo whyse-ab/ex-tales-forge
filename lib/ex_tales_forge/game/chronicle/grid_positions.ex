@@ -32,14 +32,21 @@ defmodule TalesForge.Game.Chronicle.GridPositions do
 
   @doc "Persists `pos` for `actor` in the session's `world_state[\"positions\"]`."
   @spec save_position(Ecto.UUID.t(), String.t(), struct()) :: :ok
-  def save_position(session_id, actor, pos) do
+  def save_position(session_id, actor, pos), do: save_walk(session_id, actor, {pos, 0})
+
+  @doc "Persists `pos` for `actor` and advances the clock by `ticks`."
+  @spec save_walk(Ecto.UUID.t(), String.t(), {struct(), non_neg_integer()}) :: :ok
+  def save_walk(session_id, actor, {pos, ticks}) do
     session = Repo.get!(GameSession, session_id) |> Characters.put_sheets()
     world = session.world_state || %{}
     key = position_key(session_id, world, actor)
-    updated = World.put_position(world, key, pos)
+    updated = world |> World.put_position(key, pos) |> advance_if_positive(ticks)
     session |> GameSession.changeset(%{world_state: updated}) |> Repo.update!()
     :ok
   end
+
+  defp advance_if_positive(world, ticks) when ticks > 0, do: World.advance_clock(world, ticks)
+  defp advance_if_positive(world, _ticks), do: world
 
   @doc """
   The world with each placed character settled on its place's grid. The

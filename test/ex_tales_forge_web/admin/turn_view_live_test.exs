@@ -133,7 +133,7 @@ defmodule TalesForgeWeb.AdminLive.TurnViewLiveTest do
 
     moved = view |> element("#turn-what-moved") |> render()
     assert moved =~ "Rejected: buy (innkeep). Reason: Premise check: unclear which goods"
-    assert moved =~ "300 → 300 copper"
+    assert moved =~ "30 silver → 30 silver"
 
     reply = view |> element("#turn-gm-reply") |> render()
     assert reply =~ "Brenna asks: the stew, or the stew and the bread?"
@@ -418,5 +418,28 @@ defmodule TalesForgeWeb.AdminLive.TurnViewLiveTest do
     refute source =~ "handle_event"
     refute source =~ "pushEvent"
     refute source =~ "phx-click"
+  end
+
+  test "coin moves format copper amounts as silver instead of raw copper", %{
+    conn: conn,
+    session: session
+  } do
+    turn!(session, 4)
+
+    event!(session, "turn.outcome", %{
+      turn_number: 4,
+      payload: %{
+        "actions" => [%{"type" => "buy", "target" => "room", "status" => "applied"}],
+        "coins" => %{"before_copper" => 60, "after_copper" => 30, "delta_copper" => -30},
+        "items" => %{"gained" => [], "lost" => []},
+        "clock" => %{"tick_before" => 8, "tick_after" => 9, "time" => nil},
+        "location" => %{"from" => "valley_inn", "to" => "valley_inn"}
+      }
+    })
+
+    {:ok, view, _html} = live(conn, "/admin/play/sessions/#{session.id}/turns/4")
+    moved = view |> element("#turn-what-moved") |> render()
+    assert moved =~ "6 silver → 3 silver"
+    refute moved =~ "30 copper"
   end
 end

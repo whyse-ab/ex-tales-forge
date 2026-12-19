@@ -28,6 +28,7 @@ defmodule TalesForge.Game.Intent do
   alias TalesForge.Game.Actions.PlayerAction
   alias TalesForge.Game.Actions.SingleAction
   alias TalesForge.Game.Intent.Quoted
+  alias TalesForge.Game.Intent.WayOut
   alias TalesForge.Game.Rules.Mechanics
   alias TalesForge.Game.Rules.Movement
   alias TalesForge.Game.Rules.Rest
@@ -40,12 +41,9 @@ defmodule TalesForge.Game.Intent do
   # there", the ways out of a place, and words that make a move a plan for
   # later rather than this turn's action (those get a low confidence).
   @move_verbs ~r/\b(go|goes|going|head|heads|heading|walk|walks|walking|travel|move|moving|enter|enters|leave|leaves|leaving|step|steps|stepping|run|runs|proceed|return|returns|returning|set off|set out|make (?:my|our) way|lead the way|follow|climb|climbs|descend|hike|hurry|stride|strides|cross|seek|find|join|visit|approach|approaches|press on|push on|continue|slip out|duck out)\b/iu
-  @way_out ~r/\b(?:leave|leaves|leaving|exit|exits|quit) (?:the )?(?:inn|tavern|common room|place|building|bar)\b|\b(?:take my leave|step(?:s|ping)? out(?:side)?|head(?:s|ing)? out(?:side)?|go(?:es|ing)? out(?:side)?|walk(?:s|ing)? out(?:side)?|slip(?:s|ping)? out|duck(?:s|ing)? out|out of the inn|push(?:es|ing)? (?:open )?the (?:inn )?door)\b/iu
   # "go in", "step inside": into a child place (hierarchical locations,
   # `TalesForge.Game.Rules.Movement.way_in/3`).
   @way_in ~r/\b(?:go(?:es|ing)?|step(?:s|ping)?|head(?:s|ing)?|walk(?:s|ing)?|duck(?:s|ing)?|slip(?:s|ping)?|come(?:s)?) (?:back )?in(?:side|doors)?\b/iu
-  # "for the door", "outside": the way out only right after a verb of motion.
-  @way_out_after_verb ~r/\b(?:outside|out the door|for the door|through the door|out into|out the back)\b/iu
   @seek_npc ~r/\b(?:find|seek out|seek|look for|go to|go see|head to|head for|make for|head over to|track down|visit)\s+(?:(?:the|master|mistress|sir|ser|old|good)\s+)*$/iu
   @vocative_lead ~r/^\s*(?:(?:good|master|mistress|sir|ser|oi|hey|ah|well|evening|morning|greetings|hail|steward|so)[\s,!.\x{2014}-]+)*$/iu
   @plan_words ~r/\b(i shall|i'll|i will|i would|i'd|i might|perhaps|i should|i must|i mean to|i plan to|i intend to|we'll|we shall|let me|let's)\b/iu
@@ -117,7 +115,8 @@ defmodule TalesForge.Game.Intent do
   """
   @spec extract_intent(String.t(), map()) :: PlayerAction.t()
   def extract_intent(raw_action, context) when is_binary(raw_action) do
-    {bundle, _source} = resolve_bundle(raw_action, context)
+    {raw_bundle, _source} = resolve_bundle(raw_action, context)
+    bundle = resolve_way_out(raw_bundle, context)
 
     if should_clarify?(bundle) do
       raise ClarificationNeeded, extraction: bundle
@@ -125,6 +124,18 @@ defmodule TalesForge.Game.Intent do
 
     validate_player_action(bundle, context)
   end
+
+  @doc "Sets parent destination and drops clarify on a way-out move (`TalesForge.Game.Intent.WayOut.resolve/2`)."
+  @spec resolve_way_out(IntentExtraction.t(), map()) :: IntentExtraction.t()
+  defdelegate resolve_way_out(extraction, context), to: WayOut, as: :resolve
+
+  @doc ~s(True when `text` is a way-out phrase such as "step outside", "go outside" or "leave".)
+  @spec way_out_text?(String.t() | nil) :: boolean()
+  defdelegate way_out_text?(text), to: WayOut
+
+  @doc "The parent place when `text` is a way-out phrase and the current place has a way out."
+  @spec way_out_destination(String.t() | nil, map()) :: String.t() | nil
+  defdelegate way_out_destination(text, context), to: WayOut, as: :destination
 
   @doc "True when the extraction is too unclear to act on and the player should be asked."
   @spec needs_clarification?(IntentExtraction.t()) :: boolean()
@@ -202,30 +213,12 @@ defmodule TalesForge.Game.Intent do
   # one way to change place. A move to a spot in the room still walks there
   # (`parameters["walk_to"]`, `TalesForge.Game.Walk`). Any other move plays
   # as words and moves nothing.
-  defp normalize_move(%SingleAction{action_type: :move} = action, context) do
-    words = action.target || context["overall_intent"]
-
-    if spot?(words, context),
-      do: %SingleAction{
-        action
-        | action_type: :other,
-          target: nil,
-          parameters: Map.put(action.parameters || %{}, "walk_to", words)
-      },
-      else: %SingleAction{action | action_type: :other}
-  end
-
-  defp normalize_move(action, _context), do: action
+  defp normalize_move(action, context), do: WayOut.normalize_move(action, context)
 
   defp movement_world(context) do
     %{"locations" => Map.get(context, "places") || %{}}
     |> Map.merge(Map.take(context, ["features"]))
   end
-
-  defp spot?(words, %{"spot_names" => %{} = names}) when is_binary(words),
-    do: match?({:ok, _item}, TalesForge.World.spot_among(names, words))
-
-  defp spot?(_words, _context), do: false
 
   @doc "The clarification payload shown to the player (question, options, original text)."
   @spec build_clarification(IntentExtraction.t(), String.t()) :: map()
@@ -428,12 +421,7 @@ defmodule TalesForge.Game.Intent do
     end
   end
 
-  defp way_out?(text, lowered) do
-    Regex.match?(@way_out, text) or
-      @way_out_after_verb
-      |> Regex.scan(lowered, return: :index)
-      |> Enum.any?(fn [{pos, _}] -> verb_before?(lowered, pos) end)
-  end
+  defp way_out?(text, lowered), do: WayOut.matches?(text, lowered)
 
   defp verb_before?(lowered, pos) do
     start = max(pos - @verb_reach, 0)

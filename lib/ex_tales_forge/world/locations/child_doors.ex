@@ -49,6 +49,7 @@ defmodule TalesForge.World.Locations.ChildDoors do
   defp child_coord(world, from, to) when is_binary(from) and is_binary(to) do
     case get_in(world, ["locations", from]) do
       %{"parent" => ^to, "at" => [x, y]} when is_integer(x) and is_integer(y) -> {:ok, {x, y, 0}}
+      %{"parent" => parent} when is_binary(parent) -> child_coord(world, parent, to)
       _other -> :error
     end
   end

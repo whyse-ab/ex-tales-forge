@@ -13,6 +13,7 @@ defmodule TalesForge.Game.Chronicle.GridWalk do
   """
 
   alias TalesForge.Game.Chronicle.Facts
+  alias TalesForge.Game.Chronicle.TerrainEvents
   alias TalesForge.Game.Rules.Movement
   alias TalesForge.World
 
@@ -107,7 +108,7 @@ defmodule TalesForge.Game.Chronicle.GridWalk do
 
   defp grid_spot({grid, pos, doors}, words) do
     case World.walk_to_doors({grid, pos}, words, doors) do
-      {:moved, to} -> {:walk, to, spot_reply({grid, doors}, to, words)}
+      {:moved, to} -> {:walk, to, spot_reply({grid, doors}, to, words), walk_meta(grid, pos, to)}
       {:no_move, _what} -> nil
     end
   end
@@ -118,9 +119,12 @@ defmodule TalesForge.Game.Chronicle.GridWalk do
 
     case World.walk_direction({grid, pos}, facing, door_coords) do
       {:blocked, item} -> {:refused, "the way #{dir} is blocked by #{item}"}
-      {:ok, to} -> {:walk, to, direction_reply({grid, doors}, to, dir)}
+      {:ok, to} -> {:walk, to, direction_reply({grid, doors}, to, dir), walk_meta(grid, pos, to)}
     end
   end
+
+  defp walk_meta(grid, from, to),
+    do: TerrainEvents.walk_meta(grid, from, {to, cell_item(grid, to.cell)})
 
   defp direction_reply({grid, doors}, to, dir) do
     case Map.get(doors, to.cell) do
