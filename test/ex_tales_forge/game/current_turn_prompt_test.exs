@@ -2,7 +2,7 @@ defmodule TalesForge.Game.CurrentTurnPromptTest do
   @moduledoc """
   The GM answers the current turn, not the previous one (card 1, h-qa13/14/16).
 
-  What the GM reads of a turn: the intent context (with the earlier turns) and
+  What the GM reads of a turn: the recent exchange, the intent context and
   the validated action, whose `overall_intent` is the Jev quote
   (`TalesForge.Game.Intent.PlayerQuote`). Whatever the safety read, the earlier turns
   are labelled as resolved and the current turn is marked as the one to answer;
@@ -17,6 +17,7 @@ defmodule TalesForge.Game.CurrentTurnPromptTest do
   alias TalesForge.Game.Actions.PlayerAction
   alias TalesForge.Game.Actions.SingleAction
   alias TalesForge.Game.Context
+  alias TalesForge.Game.Context.RecentTurns
   alias TalesForge.Game.Intent.PlayerQuote
 
   # The three lag reports: the question asked, and the earlier turns before it.
@@ -100,7 +101,8 @@ defmodule TalesForge.Game.CurrentTurnPromptTest do
 
   defp assert_turn_marked(text, earlier) do
     [context, turn] = String.split(text, "Validated player action (turn 4)")
-    assert context =~ "Earlier turns (already resolved):"
+    refute context =~ "Earlier turns (already resolved):"
+    if earlier != [], do: assert(context =~ "## Recent exchange with Marta")
     refute context =~ "Recent turns:"
     assert Enum.all?(earlier, &(context =~ &1))
     assert turn =~ ", to answer now in the story:"
@@ -115,7 +117,6 @@ defmodule TalesForge.Game.CurrentTurnPromptTest do
 
     context = %{
       "player_inventory" => [],
-      "recent_turns" => Enum.map(earlier, &%{"action" => &1, "outcome" => "none"}),
       "valid_skills" => [],
       "exits" => [],
       "present_npcs" => []
@@ -128,7 +129,11 @@ defmodule TalesForge.Game.CurrentTurnPromptTest do
       turn_number: 4
     }
 
-    Context.format_intent_context(context) <> GmTurnAction.render(%{data: turn})
+    recent_turns =
+      RecentTurns.text("Marta", Enum.map(earlier, &%{player: &1, reply: "Marta nods."}))
+
+    (recent_turns || "") <>
+      Context.format_intent_context(context) <> GmTurnAction.render(%{data: turn})
   end
 
   defp safety(label, c), do: %{label: label, confidence: c, benign_probability: c}

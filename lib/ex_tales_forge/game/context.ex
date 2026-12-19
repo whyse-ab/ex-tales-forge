@@ -61,7 +61,6 @@ defmodule TalesForge.Game.Context do
       "character" => character_summary(character),
       "player_inventory" => Map.get(character, "inventory", []),
       "situation_lines" => Map.get(world, "situation_lines", []),
-      "recent_turns" => recent_turns(session.id),
       "valid_skills" => valid_skills(),
       # For movement (not printed in the prompt): every place.
       "places" => Map.get(world, "locations") || Crossroads.locations()
@@ -124,7 +123,7 @@ defmodule TalesForge.Game.Context do
 
   @doc """
   The intent context as prompt text (fixtures, ground items, situation,
-  character, earlier turns, exits, skills). The place and the people are in
+  character, exits, skills). The place and the people are in
   `scene_now_section/1`. The coins and the pack are in `TalesForge.Game.Checks.StateFacts`.
   """
   @spec format_intent_context(map()) :: String.t()
@@ -135,8 +134,6 @@ defmodule TalesForge.Game.Context do
          Enum.join(context["situation_lines"] || ["(none)"], "\n"),
          "Character:",
          Jason.encode!(Map.delete(context["character"] || %{}, "location_id"), pretty: true),
-         "Earlier turns (already resolved):",
-         listed(context["recent_turns"], &"- #{&1["action"]} → #{&1["outcome"]}"),
          "Available exits:",
          listed(context["exits"], &exit_line(context, &1)),
          "Valid skills: #{Enum.join(context["valid_skills"], ", ")}"
@@ -355,6 +352,10 @@ defmodule TalesForge.Game.Context do
   defp asker(%{"npc" => name}) when is_binary(name), do: name
   defp asker(_clarify), do: "The person the player addressed (or the narrator)"
 
+  @doc "The recent exchange with the NPC (`TalesForge.Game.Context.RecentTurns.section/1`)."
+  @spec recent_turns_section(map()) :: String.t() | nil
+  defdelegate recent_turns_section(context), to: __MODULE__.RecentTurns, as: :section
+
   @doc "The \"Scene now\" section of the GM prompt (`TalesForge.Game.Context.SceneNow.section/1`)."
   @spec scene_now_section(map()) :: String.t() | nil
   defdelegate scene_now_section(context), to: __MODULE__.SceneNow, as: :section
@@ -502,22 +503,4 @@ defmodule TalesForge.Game.Context do
 
   # The last saved turns. The turn saves after its GM prompt, so the current
   # turn is not in this list: the prompt quotes its line once.
-  defp recent_turns(session_id) do
-    import Ecto.Query
-
-    Turn
-    |> where([t], t.game_session_id == ^session_id)
-    |> order_by([t], desc: t.turn_number)
-    |> limit(2)
-    |> Repo.all()
-    |> Enum.reverse()
-    |> Enum.map(fn turn ->
-      outcome =
-        turn.mechanical_resolution
-        |> Kernel.||(%{})
-        |> Map.get("outcome", "none")
-
-      %{"action" => String.slice(turn.player_action, 0, 120), "outcome" => outcome}
-    end)
-  end
 end

@@ -38,7 +38,7 @@ defmodule TalesForge.Game.GmProseRulesTest do
 
     refute gm =~ "Banned stock phrases"
     for phrase <- @banned -- ["on the house"], do: refute(gm =~ ~s("#{phrase}"))
-    assert gm =~ ~s|Sometimes the per-turn state has "Gestures already used (recent turns)"|
+    assert gm =~ ~s|Sometimes the per-turn state has "Recent exchange": those replies are told|
     assert gm =~ "nor the same motion with the same body part or prop"
   end
 

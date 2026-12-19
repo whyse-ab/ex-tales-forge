@@ -58,8 +58,6 @@ Character:
   "wound_max": 3,
   "wounds": 0
 }
-Earlier turns (already resolved):
-- none
 Available exits:
 - inn_yard (Inn yard)
 - tin_valley_village (Tin Valley village)
@@ -800,8 +798,6 @@ Character:
   "wound_max": 3,
   "wounds": 0
 }
-Earlier turns (already resolved):
-- none
 Available exits:
 - inn_yard (Inn yard)
 - tin_valley_village (Tin Valley village)
@@ -1540,7 +1536,7 @@ Prose:
 - React, do not restate. Never open by echoing, quoting or paraphrasing what the player character just said or did; the player knows. Start with the reply, the reaction or what changes, and go on from there.
 - The one exception is a deliberate move by a character, used rarely: echoing the last two or three words of the player character's line as a question, to draw them out ("...the old shaft?"). It is dialogue, never the narration's opening, and not every turn.
 - Do not repeat yourself. Vary openings, gestures and description from turn to turn. Once an item is served or a detail described, do not serve or describe it again.
-- Gestures and stock lines wear out. Sometimes the per-turn state has "Gestures already used (recent turns)": each one listed is spent. Do not use it again, nor the same motion with the same body part or prop in other words (wiping hands, leaning on an elbow or a hip, shifting weight, narrowing eyes, a mug slid across the bar). Find a gesture that belongs to this person and this moment, or none.
+- Gestures and stock lines wear out. Sometimes the per-turn state has "Recent exchange": those replies are told. Do not use their lines or gestures again, nor the same motion with the same body part or prop in other words (wiping hands, leaning on an elbow or a hip, shifting weight, narrowing eyes, a mug slid across the bar). Find a gesture that belongs to this person and this moment, or none.
 - Keep prices, names and promises consistent with earlier turns.
 - A person without a name gets a short label from one feature that sets them apart ("the guild man with the ledger", "the scarred guild man"). Never tell two people apart by a number ("the second guild man").
 - Mention at most one or two visible details from the facts. Never invent objects that are not in the facts, and never list props.
@@ -1598,8 +1594,6 @@ Character:
   "wound_max": 3,
   "wounds": 0
 }
-Earlier turns (already resolved):
-- none
 Available exits:
 - inn_yard (Inn yard)
 - tin_valley_village (Tin Valley village)
@@ -2363,7 +2357,7 @@ Prose:
 - React, do not restate. Never open by echoing, quoting or paraphrasing what the player character just said or did; the player knows. Start with the reply, the reaction or what changes, and go on from there.
 - The one exception is a deliberate move by a character, used rarely: echoing the last two or three words of the player character's line as a question, to draw them out ("...the old shaft?"). It is dialogue, never the narration's opening, and not every turn.
 - Do not repeat yourself. Vary openings, gestures and description from turn to turn. Once an item is served or a detail described, do not serve or describe it again.
-- Gestures and stock lines wear out. Sometimes the per-turn state has "Gestures already used (recent turns)": each one listed is spent. Do not use it again, nor the same motion with the same body part or prop in other words (wiping hands, leaning on an elbow or a hip, shifting weight, narrowing eyes, a mug slid across the bar). Find a gesture that belongs to this person and this moment, or none.
+- Gestures and stock lines wear out. Sometimes the per-turn state has "Recent exchange": those replies are told. Do not use their lines or gestures again, nor the same motion with the same body part or prop in other words (wiping hands, leaning on an elbow or a hip, shifting weight, narrowing eyes, a mug slid across the bar). Find a gesture that belongs to this person and this moment, or none.
 - Keep prices, names and promises consistent with earlier turns.
 - A person without a name gets a short label from one feature that sets them apart ("the guild man with the ledger", "the scarred guild man"). Never tell two people apart by a number ("the second guild man").
 - Mention at most one or two visible details from the facts. Never invent objects that are not in the facts, and never list props.
@@ -2421,8 +2415,6 @@ Character:
   "wound_max": 3,
   "wounds": 0
 }
-Earlier turns (already resolved):
-- none
 Available exits:
 - inn_yard (Inn yard)
 - tin_valley_village (Tin Valley village)
