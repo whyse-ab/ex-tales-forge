@@ -41,7 +41,7 @@ defmodule TalesForge.World do
     Repo.all(
       from e in SessionEvent,
         where: e.game_session_id == ^session_id and e.kind == ^@fact_event,
-        order_by: [asc: e.inserted_at],
+        order_by: [asc: e.inserted_at, asc: e.id],
         select: e.payload
     )
     |> Enum.group_by(& &1["entity_id"], & &1["fact"])
