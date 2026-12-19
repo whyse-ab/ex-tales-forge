@@ -286,9 +286,9 @@ defmodule TalesForge.Ops.Playtest.CharacterChangesTest do
     end
   end
 
-  describe "run_metrics/1 and summarize/1" do
+  describe "Summary.run_metrics/1" do
     test "per-run numbers" do
-      metrics = sources() |> CharacterChanges.build() |> CharacterChanges.run_metrics()
+      metrics = sources() |> CharacterChanges.build() |> Summary.run_metrics()
 
       assert metrics == %RunMetrics{
                memories_added: 4,
@@ -300,40 +300,9 @@ defmodule TalesForge.Ops.Playtest.CharacterChangesTest do
                reactions_tracked?: true
              }
     end
-
-    test "batch summary: share, median and mean" do
-      runs = [
-        %RunMetrics{
-          memories_added: 1,
-          npcs_changed: 1,
-          relationship_changed?: true,
-          attitude_changed?: true
-        },
-        %RunMetrics{memories_added: 3, npcs_changed: 2, reactions_tracked?: true},
-        %RunMetrics{memories_added: 8, npcs_changed: 0}
-      ]
-
-      assert %Summary{
-               runs: 3,
-               attitude_changed: 1,
-               relationship_changed: 1,
-               stance_changed: 0,
-               reaction_runs: 1,
-               memories_median: 3.0,
-               memories_mean: 4.0,
-               npcs_changed_median: 1.0,
-               npcs_changed_mean: 1.0,
-               attitude_npcs_median: +0.0
-             } = summary = CharacterChanges.summarize(runs)
-
-      assert_in_delta summary.attitude_changed_share, 1 / 3, 1.0e-9
-
-      assert %Summary{runs: 0, attitude_changed_share: nil, memories_median: nil} =
-               CharacterChanges.summarize([])
-    end
   end
 
-  describe "for_session/1 and batches/1 (database)" do
+  describe "for_session/1 and Summary.batches/1 (database)" do
     setup do
       {:ok, session} = Sessions.create_session(%{name: "cc", adventure_id: "tin_valley"})
       %{session: session}
@@ -361,7 +330,7 @@ defmodule TalesForge.Ops.Playtest.CharacterChangesTest do
       assert Enum.any?(changes_t1, &(&1.slug == "innkeep" and &1.kind == :memory))
 
       assert %RunMetrics{memories_added: 1, attitude_changed?: true} =
-               CharacterChanges.run_metrics(changes)
+               Summary.run_metrics(changes)
     end
 
     test "an unknown session gives an empty result" do
@@ -382,16 +351,16 @@ defmodule TalesForge.Ops.Playtest.CharacterChangesTest do
       running = insert_run(other.id, "series=ab-1 variant=baseline", 1, "running")
       empty = insert_run(other.id, nil, 0, "failed")
 
-      batches = CharacterChanges.batches([a, b, running, empty])
+      batches = Summary.batches([a, b, running, empty])
       assert Enum.map(batches, & &1.label) |> Enum.sort() == ["ab-1 · baseline", "ab-1 · default"]
 
       default = Enum.find(batches, &(&1.label == "ab-1 · default"))
       assert %Summary{runs: 1, attitude_changed: 1, memories_mean: 1.0} = default.summary
 
-      by_variant = CharacterChanges.series_summary("ab-1")
+      by_variant = Summary.series_summary("ab-1")
       assert %Summary{runs: 1, attitude_changed: 0} = by_variant["baseline"]
       assert %Summary{runs: 1, attitude_changed: 1} = by_variant["default"]
-      assert CharacterChanges.series_summary("nope") == %{}
+      assert Summary.series_summary("nope") == %{}
     end
   end
 

@@ -10,8 +10,9 @@ defmodule TalesForge.Ops.Playtest do
   grouped by what callers need: runs, the run page, the Jev headline,
   personas, the commit and the focus group.
 
-  The playtest admin pages call `TalesForge.Ops.Playtest.Summary` and
-  `TalesForge.Ops.Playtest.CharacterChanges` directly. These two files and the
+  The playtest admin pages call `TalesForge.Ops.Playtest.Summary`,
+  `TalesForge.Ops.Playtest.CharacterChanges` and
+  `TalesForge.Ops.Playtest.CharacterChanges.Summary` directly. These files and the
   pages are on the `[admin]` deploy lane (`.github/deploy-lanes.txt`). This
   module is not on that lane, so it does not call them.
 
