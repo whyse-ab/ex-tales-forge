@@ -1,6 +1,7 @@
 defmodule TalesForge.Game.PlayPanelTest do
   @moduledoc """
-  The Present panel (#1029): a stranger shows the appearance, no
+  The Present panel (#1029, #1104): a stranger shows the cue of the
+  appearance, the full appearance as the title, no
   occupation and `known?: false`. A known person shows the name, the role
   and `known?: true`.
   """
@@ -22,11 +23,12 @@ defmodule TalesForge.Game.PlayPanelTest do
     PlayPanel.present_npcs(%{"present_npcs" => ["innkeep", "guild_man"]}, cast(), strangers)
   end
 
-  test "a stranger has the appearance, role nil and known? false" do
+  test "a stranger has the cue of the appearance, the full appearance as the title, role nil and known? false" do
     strangers = %{"innkeep" => %{"appearance" => @looks, "handle" => "person_8"}}
     brenna = Enum.find(panel(strangers), &(&1.id == "innkeep"))
 
-    assert %{name: @looks, role: nil, known?: false} = brenna
+    assert %{name: "A stout woman in her forties behind the bar", title: @looks} = brenna
+    assert %{role: nil, known?: false} = brenna
   end
 
   test "a known person has the name, the role and known? true" do

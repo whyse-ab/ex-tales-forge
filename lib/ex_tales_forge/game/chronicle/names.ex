@@ -41,6 +41,24 @@ defmodule TalesForge.Game.Chronicle.Names do
   end
 
   @doc """
+  The short cue of an appearance: the text up to the first comma, for a
+  short label such as the Present panel (#1104). A blank appearance gives
+  "a stranger".
+
+      iex> TalesForge.Game.Chronicle.Names.cue("A stout woman behind the bar, rolled sleeves.")
+      "A stout woman behind the bar"
+      iex> TalesForge.Game.Chronicle.Names.cue(nil)
+      "a stranger"
+  """
+  @spec cue(String.t() | nil) :: String.t()
+  def cue(appearance) do
+    case appearance |> to_string() |> String.split(",", parts: 2) |> hd() |> String.trim() do
+      "" -> "a stranger"
+      text -> text
+    end
+  end
+
+  @doc """
   The other people at the place of `actor`, each as `actor` sees them
   (`shown/3`). A person that `actor` knows gets the role on the `thing` fact
   when there is one: "Brenna Holt, the innkeep" (#1028). A stranger gets the

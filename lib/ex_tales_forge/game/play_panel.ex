@@ -8,6 +8,7 @@ defmodule TalesForge.Game.PlayPanel do
   """
 
   alias TalesForge.Characters.Cast
+  alias TalesForge.Game.Chronicle.Names
   alias TalesForge.World.Coins
 
   @doc """
@@ -39,9 +40,13 @@ defmodule TalesForge.Game.PlayPanel do
     })
   end
 
-  # A stranger shows the appearance, and no name or occupation (#1029).
-  defp seen(detail, nil), do: %{name: detail["name"], role: detail["role"], known?: true}
-  defp seen(_detail, stranger), do: %{name: stranger["appearance"], role: nil, known?: false}
+  # A stranger shows the cue of the appearance, the full appearance as the
+  # title, and no name or occupation (#1029, #1104).
+  defp seen(detail, nil),
+    do: %{name: detail["name"], title: nil, role: detail["role"], known?: true}
+
+  defp seen(_detail, %{"appearance" => full}),
+    do: %{name: Names.cue(full), title: full, role: nil, known?: false}
 
   defp wounds_label(%{vitality: "dead"}), do: "dead"
 
