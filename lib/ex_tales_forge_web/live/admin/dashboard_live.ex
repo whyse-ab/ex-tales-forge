@@ -87,24 +87,14 @@ defmodule TalesForgeWeb.AdminLive.DashboardLive do
     <ul class="mt-2 -mx-1 flex flex-wrap gap-x-1 text-sm">
       <li :for={item <- @items} class="min-w-0">
         <.link
-          navigate={
-            if item.kind == :live and not AdminSections.elsewhere?(item, @role),
-              do: AdminSections.href(item, @role)
-          }
-          href={
-            if item.kind != :live or AdminSections.elsewhere?(item, @role),
-              do: AdminSections.href(item, @role)
-          }
+          navigate={if item.kind == :live, do: AdminSections.href(item)}
+          href={if item.kind != :live, do: AdminSections.href(item)}
           target={item.kind == :external && "_blank"}
           rel={item.kind == :external && "noopener noreferrer"}
-          aria-label={AdminSections.link_label(item, @role)}
-          data-cross-app={AdminSections.cross_app?(item, @role)}
-          class={[
-            "inline-flex min-h-11 items-center rounded px-1 text-[var(--paper-accent)] underline-offset-2 hover:underline",
-            AdminSections.cross_app?(item, @role) && "font-semibold"
-          ]}
+          aria-label={AdminSections.link_label(item)}
+          class="inline-flex min-h-11 items-center rounded px-1 text-[var(--paper-accent)] underline-offset-2 hover:underline"
         >
-          {AdminSections.link_label(item, @role)}
+          {AdminSections.link_label(item)}
         </.link>
       </li>
     </ul>

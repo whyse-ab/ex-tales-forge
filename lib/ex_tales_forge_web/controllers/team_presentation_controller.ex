@@ -13,8 +13,6 @@ defmodule TalesForgeWeb.TeamPresentationController do
 
   use TalesForgeWeb, :controller
 
-  alias TalesForge.Ops.Admin.AppRole
-
   @legacy_to "/admin/team/presentation"
   @allowed_ext ~w(.html .css .jpg .jpeg .webp .png .svg .ico)
 
@@ -24,7 +22,7 @@ defmodule TalesForgeWeb.TeamPresentationController do
   """
   @spec legacy(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def legacy(conn, _params) do
-    redirect(conn, to: AppRole.with_query(@legacy_to, conn.query_string))
+    redirect(conn, to: with_query(@legacy_to, conn.query_string))
   end
 
   @doc """
@@ -80,4 +78,7 @@ defmodule TalesForgeWeb.TeamPresentationController do
 
   defp not_found(conn),
     do: conn |> put_resp_content_type("text/plain") |> send_resp(404, "Not Found")
+
+  defp with_query(path, query) when query in [nil, ""], do: path
+  defp with_query(path, query), do: path <> "?" <> query
 end

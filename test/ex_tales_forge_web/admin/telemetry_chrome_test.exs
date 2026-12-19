@@ -31,43 +31,22 @@ defmodule TalesForgeWeb.TelemetryChromeTest do
     assert "/admin#section-operate" in LazyHTML.attribute(LazyHTML.query(crumbs, "a"), "href")
   end
 
-  test "the logs of the other app look like every other cross-app link", %{conn: conn} do
+  test "the admin links stay on this app: no cross-app links, both logs named", %{conn: conn} do
     items = Enum.flat_map(AdminSections.sections(), & &1.items)
-    playtest_logs = Enum.find(items, &(&1[:app] == :playtest))
-    runs = Enum.find(items, &(&1[:area] == :playtest_runs))
+    playtest_logs = Enum.find(items, &(&1.label == "Logs (playtest)"))
 
-    assert AdminSections.link_label(playtest_logs, :production) == "Logs (playtest) ↗"
-    assert AdminSections.cross_app?(playtest_logs, :production)
-    assert AdminSections.cross_app?(runs, :production)
-    refute AdminSections.cross_app?(playtest_logs, :playtest)
+    assert AdminSections.link_label(playtest_logs) == "Logs (playtest) ↗"
+    refute Enum.any?(items, &(Map.has_key?(&1, :area) or Map.has_key?(&1, :app)))
 
     Application.put_env(:ex_tales_forge, :app_name, "tales-forge")
     on_exit(fn -> Application.delete_env(:ex_tales_forge, :app_name) end)
     {:ok, _view, html} = live(log_in_admin(conn), "/admin")
-
-    # The same look: the other app's logs on the home have the class of the
-    # other cross-app links.
-    doc0 = LazyHTML.from_document(html)
-
-    class_of = fn t ->
-      doc0
-      |> LazyHTML.query("main a[data-cross-app]")
-      |> Enum.find(&(LazyHTML.text(&1) =~ t))
-      |> LazyHTML.attribute("class")
-    end
-
-    assert class_of.("Logs (playtest)") == class_of.("Playtest runs (")
     doc = LazyHTML.from_document(html)
 
-    for {selector, text} <- [{"#admin-nav", "Playtest runs ("}, {"main", "Logs (playtest) ↗"}] do
-      cross =
-        doc
-        |> LazyHTML.query("#{selector} a[data-cross-app]")
-        |> Enum.map(&String.trim(LazyHTML.text(&1)))
-
-      assert Enum.any?(cross, &(&1 =~ text)),
-             "#{selector}: no #{text} in #{inspect(cross)}"
-    end
+    assert Enum.empty?(LazyHTML.query(doc, "#admin-nav a[data-cross-app]"))
+    assert html =~ ~s(href="/admin/play/runs")
+    assert html =~ "Logs (production) ↗"
+    assert html =~ "Logs (playtest) ↗"
   end
 
   test "the old '← Admin › Operate' menu page goes to the admin home's Operate section", %{

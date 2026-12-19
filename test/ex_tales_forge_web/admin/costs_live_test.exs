@@ -385,10 +385,7 @@ defmodule TalesForgeWeb.AdminLive.CostsLiveTest do
                "Playtest run details on playtest ↗"
              )
 
-      assert has_element?(
-               view,
-               ~s(#other-app-link[href="https://tales-forge-playtest.fly.dev/admin/operate/costs"])
-             )
+      refute render(view) =~ "Same page on"
 
       refute has_element?(view, "#costs-total-on-production")
     end

@@ -11,12 +11,9 @@ defmodule TalesForgeWeb.AdminSections do
   - **Develop**: the code docs.
 
   Each item is a page or a place on a page. `nav: true` items are also in the
-  nav; the home lists them all. An item with an `area` lives on one app only
-  (`TalesForge.Ops.Admin.AppRole`): on the other app its link goes there (`href/1`) and
-  its label names that app. Other items get their area from their path (`TalesForge.Ops.Admin.AppRole.area_for_path/1`).
+  nav; the home lists them all. Every item links to a page on the app you
+  are on (decision 0084).
   """
-
-  alias TalesForge.Ops.Admin.AppRole
 
   @typedoc "A section's id."
   @type id :: :team | :play | :operate | :develop
@@ -33,15 +30,13 @@ defmodule TalesForgeWeb.AdminSections do
           required(:kind) => :live | :page | :external,
           optional(:key) => String.t(),
           optional(:fragment) => String.t(),
-          optional(:area) => AppRole.area(),
-          optional(:app) => :production | :playtest,
           optional(:nav) => boolean()
         }
 
   @typedoc "A section: a card on the home, a group in the nav."
   @type section :: %{id: id(), title: String.t(), line: String.t(), items: [item()]}
 
-  @plain_sections [
+  @sections [
     %{
       id: :team,
       title: "Team",
@@ -66,15 +61,13 @@ defmodule TalesForgeWeb.AdminSections do
           path: "/admin/play/runs",
           kind: :page,
           key: "playtest",
-          area: :playtest_runs,
           nav: true
         },
         %{
           label: "Character changes",
           path: "/admin/play/runs",
           fragment: "batch-character-changes",
-          kind: :page,
-          area: :playtest_runs
+          kind: :page
         },
         %{
           label: "Game sessions",
@@ -120,16 +113,14 @@ defmodule TalesForgeWeb.AdminSections do
         },
         %{label: "Health check", path: "/health", kind: :page},
         %{
-          label: "Logs",
+          label: "Logs (production)",
           path: "https://fly.io/apps/tales-forge/monitoring",
-          kind: :external,
-          app: :production
+          kind: :external
         },
         %{
-          label: "Logs",
+          label: "Logs (playtest)",
           path: "https://fly.io/apps/tales-forge-playtest/monitoring",
-          kind: :external,
-          app: :playtest
+          kind: :external
         }
       ]
     },
@@ -148,22 +139,6 @@ defmodule TalesForgeWeb.AdminSections do
       ]
     }
   ]
-
-  # Every item that lives on one app gets that app's area from its path
-  # (TalesForge.Ops.Admin.AppRole.area_for_path/1, the one map of path to home), so the
-  # nav marks it by home and links there from the other app.
-  @sections Enum.map(@plain_sections, fn section ->
-              items =
-                Enum.map(section.items, fn item ->
-                  case {item, AppRole.area_for_path(item.path)} do
-                    {%{area: _}, _area} -> item
-                    {_item, nil} -> item
-                    {_item, area} -> Map.put(item, :area, area)
-                  end
-                end)
-
-              %{section | items: items}
-            end)
 
   @doc """
   Every section, in order.
@@ -207,8 +182,8 @@ defmodule TalesForgeWeb.AdminSections do
       iex> TalesForgeWeb.AdminSections.breadcrumbs("unknown", "Some page")
       [{"Admin", "/admin"}, {"Some page", nil}]
   """
-  @spec breadcrumbs(String.t() | nil, String.t() | nil, AppRole.role()) :: [crumb()]
-  def breadcrumbs(active, page \\ nil, role \\ AppRole.role()) do
+  @spec breadcrumbs(String.t() | nil, String.t() | nil) :: [crumb()]
+  def breadcrumbs(active, page \\ nil) do
     case {section_of(active), page} do
       {nil, nil} ->
         [{"Admin", nil}]
@@ -223,7 +198,7 @@ defmodule TalesForgeWeb.AdminSections do
 
         if title in [nil, label],
           do: trail ++ [{label, nil}],
-          else: trail ++ [{label, href(item, role)}, {title, nil}]
+          else: trail ++ [{label, href(item)}, {title, nil}]
     end
   end
 
@@ -232,82 +207,25 @@ defmodule TalesForgeWeb.AdminSections do
     do: label |> String.replace(~r/\s*\([^)]*\)|\s*↗/u, "") |> String.trim()
 
   @doc """
-  The URL of `item` on this app: its path (and `#fragment`), or for a page
-  that lives on the other app the full URL there (`TalesForge.Ops.Admin.AppRole.link/3`).
-  """
-  @spec href(item(), AppRole.role()) :: String.t()
-  def href(item, role \\ AppRole.role()) do
-    base =
-      case item do
-        %{area: area} -> AppRole.link(area, item.path, role)
-        _ -> item.path
-      end
+  The URL of `item`: its path, and `#fragment` when it has one.
 
-    case item do
-      %{fragment: fragment} -> base <> "#" <> fragment
-      _ -> base
-    end
-  end
+      iex> TalesForgeWeb.AdminSections.href(%{label: "Costs", path: "/admin/operate/costs", kind: :live, fragment: "x"})
+      "/admin/operate/costs#x"
+  """
+  @spec href(item()) :: String.t()
+  def href(%{fragment: fragment} = item), do: item.path <> "#" <> fragment
+  def href(item), do: item.path
 
   @doc """
-  True when `item` is a page on the other app (its label then says which).
+  The link text of `item`: its label, then "↗" for a link to another site.
 
-      iex> item = %{label: "Playtest runs", path: "/admin/play/runs", kind: :page, area: :playtest_runs}
-      iex> TalesForgeWeb.AdminSections.elsewhere?(item, :production)
-      true
-      iex> TalesForgeWeb.AdminSections.elsewhere?(item, :playtest)
-      false
-  """
-  @spec elsewhere?(item(), AppRole.role()) :: boolean()
-  def elsewhere?(item, role \\ AppRole.role())
-  def elsewhere?(%{area: area}, role), do: not AppRole.here?(area, role)
-  def elsewhere?(_item, _role), do: false
-
-  @doc """
-  True when `item` belongs to the other app: a page that lives there
-  (`elsewhere?/2`), or an outside link about the other app (`:app`, for
-  example the playtest logs on production). These links get the cross-app
-  look in the nav and on the admin home.
-
-      iex> logs = %{label: "Logs", path: "https://fly.io/apps/tales-forge-playtest/monitoring", kind: :external, app: :playtest}
-      iex> TalesForgeWeb.AdminSections.cross_app?(logs, :production)
-      true
-      iex> TalesForgeWeb.AdminSections.cross_app?(logs, :playtest)
-      false
-  """
-  @spec cross_app?(item(), AppRole.role()) :: boolean()
-  def cross_app?(item, role \\ AppRole.role())
-  def cross_app?(%{app: app}, role), do: role != :local and app != role
-  def cross_app?(item, role), do: elsewhere?(item, role)
-
-  @doc """
-  The link text of `item`: its label, then the app in brackets for a page on
-  the other app or a link about one app, then "↗" for a link that leaves the
-  page's app or the site.
-
-      iex> logs = %{label: "Logs", path: "https://fly.io/apps/tales-forge-playtest/monitoring", kind: :external, app: :playtest}
-      iex> TalesForgeWeb.AdminSections.link_label(logs, :production)
+      iex> logs = %{label: "Logs (playtest)", path: "https://fly.io/apps/tales-forge-playtest/monitoring", kind: :external}
+      iex> TalesForgeWeb.AdminSections.link_label(logs)
       "Logs (playtest) ↗"
-      iex> runs = %{label: "Playtest runs", path: "/admin/play/runs", kind: :live, area: :playtest_runs}
-      iex> TalesForgeWeb.AdminSections.link_label(runs, :production)
-      "Playtest runs (playtest) ↗"
-      iex> TalesForgeWeb.AdminSections.link_label(runs, :playtest)
+      iex> TalesForgeWeb.AdminSections.link_label(%{label: "Playtest runs", path: "/admin/play/runs", kind: :page})
       "Playtest runs"
   """
-  @spec link_label(item(), AppRole.role()) :: String.t()
-  def link_label(item, role \\ AppRole.role()) do
-    cond do
-      Map.has_key?(item, :app) ->
-        "#{item.label} (#{item.app}) ↗"
-
-      elsewhere?(item, role) ->
-        "#{String.trim_trailing(item.label, " ↗")} (#{AppRole.home_label(item.area)}) ↗"
-
-      item.kind == :external ->
-        item.label <> " ↗"
-
-      true ->
-        item.label
-    end
-  end
+  @spec link_label(item()) :: String.t()
+  def link_label(%{kind: :external} = item), do: item.label <> " ↗"
+  def link_label(item), do: item.label
 end

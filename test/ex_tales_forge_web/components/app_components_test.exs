@@ -1,6 +1,6 @@
 defmodule TalesForgeWeb.AppComponentsTest do
   @moduledoc false
-  # The environment badge and the cross-app links (admin split, 2026-10-10).
+  # The environment badge and the lives-on link (admin split, 2026-10-10).
   # Sets the global app name, so not async.
   use TalesForgeWeb.ConnCase, async: false
 
@@ -55,95 +55,21 @@ defmodule TalesForgeWeb.AppComponentsTest do
     end
   end
 
-  describe "other_app_link/1" do
-    test "same page on the other app; nothing locally" do
-      html =
-        render_component(&AppComponents.other_app_link/1,
-          path: "/admin/play/sessions",
-          role: :production
-        )
-
-      assert html =~ ~s(href="https://tales-forge-playtest.fly.dev/admin/play/sessions")
-      assert html =~ "Same page on playtest ↗"
-
-      html =
-        render_component(&AppComponents.other_app_link/1,
-          path: "/admin/play/sessions",
-          role: :playtest
-        )
-
-      assert html =~ "Same page on production ↗"
-
-      assert render_component(&AppComponents.other_app_link/1, path: "/admin", role: :local) =~
-               ~r/^\s*$/
-    end
-  end
-
-  describe "the badge switches to the other app" do
+  describe "the badge is a label, with no switch to the other app" do
     setup %{conn: conn}, do: {:ok, conn: log_in_admin(conn)}
 
-    test "on production the badge links to the same page on playtest", %{conn: conn} do
-      Application.put_env(:ex_tales_forge, :app_name, "tales-forge")
+    test "on production and playtest the badge has no link", %{conn: conn} do
+      for app <- ["tales-forge", "tales-forge-playtest"] do
+        Application.put_env(:ex_tales_forge, :app_name, app)
 
-      for path <- ["/admin/play/sessions", "/admin/operate/costs"] do
-        {:ok, view, _html} = live(conn, path)
-
-        assert has_element?(
-                 view,
-                 ~s(a#env-badge[href="https://tales-forge-playtest.fly.dev#{path}"][title="You are on production. Switch to playtest."]),
-                 "PRODUCTION"
-               )
-
-        assert has_element?(
-                 view,
-                 "#env-badge .sr-only",
-                 "You are on production. Switch to playtest."
-               )
-
-        assert has_element?(view, "#env-badge", "⇄")
-        assert has_element?(view, "#env-badge.min-h-11")
+        for path <- ["/admin", "/admin/play/sessions", "/admin/operate/costs"] do
+          {:ok, view, _html} = live(conn, path)
+          assert has_element?(view, "span#env-badge")
+          refute has_element?(view, "a#env-badge")
+          refute has_element?(view, "#env-badge", "⇄")
+          refute render(view) =~ "Same page on"
+        end
       end
-    end
-
-    test "on playtest the badge links to the same page on production", %{conn: conn} do
-      Application.put_env(:ex_tales_forge, :app_name, "tales-forge-playtest")
-      {:ok, view, _html} = live(conn, ~p"/admin/play/sessions")
-
-      assert has_element?(
-               view,
-               ~s(a#env-badge[href="https://tales-forge.fly.dev/admin/play/sessions"]),
-               "PLAYTEST"
-             )
-
-      assert has_element?(
-               view,
-               "#env-badge .sr-only",
-               "You are on playtest. Switch to production."
-             )
-    end
-
-    test "other admin pages open the other app's admin start page", %{conn: conn} do
-      Application.put_env(:ex_tales_forge, :app_name, "tales-forge")
-
-      for path <- ["/admin", "/admin/operate/code-heat"] do
-        {:ok, view, _html} = live(conn, path)
-
-        assert has_element?(
-                 view,
-                 ~s(a#env-badge[href="https://tales-forge-playtest.fly.dev/admin"])
-               )
-      end
-
-      Application.put_env(:ex_tales_forge, :app_name, "tales-forge-playtest")
-      {:ok, view, _html} = live(conn, ~p"/admin")
-      assert has_element?(view, ~s(a#env-badge[href="https://tales-forge.fly.dev/admin"]))
-    end
-
-    test "locally the badge is a label without a link", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/admin/play/sessions")
-      assert has_element?(view, "span#env-badge", "LOCAL")
-      refute has_element?(view, "a#env-badge")
-      refute has_element?(view, "#env-badge", "⇄")
     end
 
     test "the player home and play header have no playtest link, even for a team member", %{
@@ -170,18 +96,10 @@ defmodule TalesForgeWeb.AppComponentsTest do
   describe "on the pages" do
     setup %{conn: conn}, do: {:ok, conn: log_in_admin(conn)}
 
-    test "every admin page has the badge; sessions link to the same page on the other app", %{
-      conn: conn
-    } do
+    test "every admin page has the badge, and the home links to playtest runs", %{conn: conn} do
       Application.put_env(:ex_tales_forge, :app_name, "tales-forge")
       {:ok, view, _html} = live(conn, ~p"/admin/play/sessions")
       assert has_element?(view, ~s(#env-badge[data-role="production"]), "PRODUCTION")
-
-      assert has_element?(
-               view,
-               ~s(#other-app-link[href="https://tales-forge-playtest.fly.dev/admin/play/sessions"]),
-               "Same page on playtest ↗"
-             )
 
       {:ok, view, _html} = live(conn, ~p"/admin")
       assert has_element?(view, "#env-badge", "PRODUCTION")
@@ -189,7 +107,7 @@ defmodule TalesForgeWeb.AppComponentsTest do
 
       assert has_element?(
                view,
-               ~s(#lives-on-runs[href="https://tales-forge-playtest.fly.dev/admin/playtest"]),
+               ~s(#lives-on-runs[href="https://tales-forge-playtest.fly.dev/admin/play/runs"]),
                "Playtest runs lives on playtest ↗"
              )
     end
@@ -203,12 +121,12 @@ defmodule TalesForgeWeb.AppComponentsTest do
       refute has_element?(view, "#lives-on-board")
     end
 
-    test "telemetry links to the same page on the other app", %{conn: conn} do
+    test "telemetry has no link to the other app", %{conn: conn} do
       Application.put_env(:ex_tales_forge, :app_name, "tales-forge")
       html = conn |> get("/admin/operate/telemetry/home") |> html_response(200)
 
-      assert html =~
-               ~s(id="telemetry-other-app" data-cross-app href="https://tales-forge-playtest.fly.dev/admin/operate/telemetry/home")
+      refute html =~ "telemetry-other-app"
+      refute html =~ "Same page on"
     end
   end
 end

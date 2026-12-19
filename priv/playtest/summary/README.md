@@ -5,7 +5,7 @@ The founder-readable summary on top of `/admin/play/runs` comes from two files h
 
 - `summary.md`: plain-language Markdown. Above the `<!-- batches -->` line: what we test
   and how. Below it: the main findings. Link example runs with their full playtest URL,
-  `https://tales-forge-playtest.fly.dev/admin/playtest/<run id>` (add `#turn-<n>` to open a
+  `https://tales-forge-playtest.fly.dev/admin/play/runs/<run id>` (add `#turn-<n>` to open a
   turn), so the links also work on production, which has no runs.
 - `batches.json`: one entry per batch, oldest first.
 

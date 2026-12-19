@@ -95,22 +95,19 @@ defmodule TalesForgeWeb.AdminComponents do
   @doc """
   A link to one `TalesForgeWeb.AdminSections` item: `navigate` for a LiveView
   in the admin live session, a plain `href` for any other page, a new tab for
-  another site, and the full URL with the app's name for a page that lives on
-  the other app (`TalesForge.Ops.Admin.AppRole`).
+  another site.
   """
   @spec section_link(map()) :: Phoenix.LiveView.Rendered.t()
   def section_link(assigns) do
     item = assigns.item
-    elsewhere = AdminSections.elsewhere?(item, assigns.role)
 
     assigns =
       assign(assigns,
-        href: AdminSections.href(item, assigns.role),
-        label: AdminSections.link_label(item, assigns.role),
-        cross_app: AdminSections.cross_app?(item, assigns.role),
-        external: elsewhere or item.kind != :live,
+        href: AdminSections.href(item),
+        label: AdminSections.link_label(item),
+        external: item.kind != :live,
         new_tab: item.kind == :external,
-        current: not elsewhere and item[:key] != nil and item[:key] == assigns.active
+        current: item[:key] != nil and item[:key] == assigns.active
       )
 
     ~H"""
@@ -120,7 +117,6 @@ defmodule TalesForgeWeb.AdminComponents do
       active={@current}
       external={@external}
       new_tab={@new_tab}
-      cross_app={@cross_app}
     />
     """
   end
@@ -130,7 +126,6 @@ defmodule TalesForgeWeb.AdminComponents do
   attr :active, :boolean, default: false
   attr :external, :boolean, default: false, doc: "non-LiveView page: plain href"
   attr :new_tab, :boolean, default: false, doc: "another site: opens in a new tab"
-  attr :cross_app, :boolean, default: false, doc: "belongs to the other app: highlighted"
 
   defp nav_link(assigns) do
     ~H"""
@@ -141,13 +136,10 @@ defmodule TalesForgeWeb.AdminComponents do
       rel={@new_tab && "noopener noreferrer"}
       aria-current={@active && "page"}
       aria-label={@label}
-      data-cross-app={@cross_app}
       class={[
         "block min-h-11 rounded px-2.5 py-2.5 leading-snug lg:min-h-0 lg:px-3 lg:py-1.5",
         @active && "bg-[var(--paper-accent)] text-[var(--paper-on-accent)]",
-        !@active && !@cross_app && "text-[var(--paper-ink)] hover:bg-[var(--paper-bg)]",
-        !@active && @cross_app &&
-          "font-semibold text-[var(--paper-accent)] hover:bg-[var(--paper-bg)]"
+        !@active && "text-[var(--paper-ink)] hover:bg-[var(--paper-bg)]"
       ]}
     >
       {@label}

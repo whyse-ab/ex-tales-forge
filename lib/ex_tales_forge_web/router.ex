@@ -4,7 +4,7 @@ defmodule TalesForgeWeb.Router do
   team member. Everything else requires a signed-in member of the
   ADMIN_GITHUB_TEAM GitHub team (`TalesForge.Accounts.AdminAuth`): the play pages (the character creation
   screen at /new/:adventure, a game), the admin area (with LiveDashboard at
-  /admin/oban, the ExDoc code docs at /admin/code-docs and the frozen team
+  /admin/operate/telemetry, the ExDoc code docs at /admin/code-docs and the frozen team
   presentation at /admin/team/presentation) and anything added later under the
   `:browser` pipeline. Any team member gets the admin pages; there is no
   separate admin login. `/team/presentation` redirects to that admin page.
@@ -26,7 +26,6 @@ defmodule TalesForgeWeb.Router do
   use TalesForgeWeb, :router
 
   alias TalesForgeWeb.AdminLive.Hooks
-  alias TalesForgeWeb.Plugs.HomeApp
   alias TalesForgeWeb.Plugs.RequirePlayer
   alias TalesForgeWeb.Plugs.RequireTeamMember
 
@@ -40,15 +39,12 @@ defmodule TalesForgeWeb.Router do
     plug :put_secure_browser_headers
   end
 
-  # The default for every page: pages that live on the other app (playtest
-  # runs on playtest; TalesForge.Ops.Admin.AppRole) redirect there,
-  # then a signed-in GitHub team member, otherwise a redirect to the sign-in
+  # The default for every page: a signed-in GitHub team member, otherwise a redirect to the sign-in
   # card (/admin/login for /admin/*, /sign-in for the rest). LiveViews are also checked on mount (the
   # live_sessions below plus `TalesForgeWeb.LiveAuth` in every `:live_view`), so
   # a websocket connect can't skip this plug.
   pipeline :browser do
     plug :public_browser
-    plug HomeApp
     plug RequireTeamMember
   end
 
@@ -56,7 +52,6 @@ defmodule TalesForgeWeb.Router do
   # also come in (TalesForge.Accounts.PlayerAuth).
   pipeline :player do
     plug :public_browser
-    plug HomeApp
     plug RequirePlayer
   end
 
@@ -138,10 +133,8 @@ defmodule TalesForgeWeb.Router do
       live "/operate/code-heat", CodeHeatLive, :index
     end
 
-    # Pages that live on one app only (TalesForge.Ops.Admin.AppRole): playtest runs on
-    # playtest; decisions and docs on Workflow. Their own live_sessions, so navigating to
-    # them is a full page load through the :browser pipeline, where HomeApp
-    # sends them to the other app when they don't live here.
+    # Playtest runs have their own live_session, so navigating to them is a
+    # full page load through the :browser pipeline.
     live_session :admin_playtest,
       on_mount: [{TalesForgeWeb.AssignPageTitle, :compose}, {Hooks, :require_team_member}] do
       live "/play/runs", PlaytestLive.Index, :index
@@ -162,25 +155,6 @@ defmodule TalesForgeWeb.Router do
       # A dashboard menu entry can only link to a dashboard page, so it can't
       # point at /admin#section-operate itself.
       on_mount: [TalesForgeWeb.LiveAuth]
-  end
-
-  # The old admin URLs (before the 2026-10-10 regrouping) and everything below
-  # them redirect to where the page lives now (TalesForge.Accounts.AdminPaths), query
-  # kept. Behind the sign-in like every admin page; on the wrong app, HomeApp
-  # sends the old path across first.
-  scope "/admin", TalesForgeWeb do
-    pipe_through :browser
-
-    # The section roots (/admin/play, ...) have no page of their own: they
-    # open that section on the admin home.
-    for {segment, _anchor} <- TalesForge.Accounts.AdminPaths.section_roots() do
-      get "/#{segment}", AdminRedirectController, :section
-    end
-
-    for old <- TalesForge.Accounts.AdminPaths.old_segments() do
-      get "/#{old}", AdminRedirectController, :show
-      get "/#{old}/*rest", AdminRedirectController, :show
-    end
   end
 
   # ExDoc site built into the release (CodeDocsController) and the images of

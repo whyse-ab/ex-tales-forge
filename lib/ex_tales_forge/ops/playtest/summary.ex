@@ -239,19 +239,18 @@ defmodule TalesForge.Ops.Playtest.Summary do
   @doc """
   Where a summary run link goes: the run page on this server when the run is
   here (`local_ids`, from `local_run_ids/1`), otherwise the run page on the
-  playtest server, where the series run (by its old path, which every
-  version of the playtest app understands; `TalesForge.Accounts.AdminPaths.legacy/1`).
+  playtest server, where the series run.
 
       iex> TalesForge.Ops.Playtest.Summary.run_url("abc", MapSet.new(["abc"]))
       "/admin/play/runs/abc"
       iex> TalesForge.Ops.Playtest.Summary.run_url("abc", MapSet.new())
-      "https://tales-forge-playtest.fly.dev/admin/playtest/abc"
+      "https://tales-forge-playtest.fly.dev/admin/play/runs/abc"
   """
   @spec run_url(String.t(), MapSet.t(String.t())) :: String.t()
   def run_url(id, local_ids) do
     if MapSet.member?(local_ids, id),
       do: "/admin/play/runs/" <> id,
-      else: @playtest_server <> "/admin/playtest/" <> id
+      else: @playtest_server <> "/admin/play/runs/" <> id
   end
 
   @doc ~S(Display name for a persona id: `"hawk"` → `"Hawk"`.)

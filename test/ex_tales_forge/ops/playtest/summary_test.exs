@@ -7,7 +7,7 @@ defmodule TalesForge.Ops.Playtest.SummaryTest do
 
   doctest Summary
 
-  @run_link ~r{/admin/playtest/([0-9a-f-]+)}
+  @run_link ~r{/admin/play/runs/([0-9a-f-]+)}
 
   # The shipped files, by path: the page tests may point the app env elsewhere.
   @shipped Application.app_dir(:ex_tales_forge, "priv/playtest/summary")

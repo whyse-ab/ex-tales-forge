@@ -91,8 +91,6 @@ defmodule TalesForgeWeb.AccessControlTest do
         TalesForgeWeb.Router
         |> Phoenix.Router.routes()
         |> Enum.reject(&({&1.verb, &1.path} in @public))
-        # The old decision path goes to the Workflow app, which signs in.
-        |> Enum.reject(&String.starts_with?(&1.path, "/admin/decisions"))
 
       assert length(routes) > 15
 

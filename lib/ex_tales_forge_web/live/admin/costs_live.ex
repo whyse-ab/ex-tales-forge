@@ -109,7 +109,6 @@ defmodule TalesForgeWeb.AdminLive.CostsLive do
       socket={@socket}
       flash={@flash}
       active="costs"
-      other_app_path="/admin/operate/costs"
     >
       <.page_header rate={@rate}>
         This is the playtest app: only the AI spend of playtest runs (persona bot sessions) is
@@ -146,7 +145,6 @@ defmodule TalesForgeWeb.AdminLive.CostsLive do
       socket={@socket}
       flash={@flash}
       active="costs"
-      other_app_path="/admin/operate/costs"
     >
       <.page_header rate={@rate}>
         All AI spend: this app's own calls and, read live from the playtest app, its playtest

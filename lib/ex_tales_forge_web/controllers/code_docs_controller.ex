@@ -4,7 +4,7 @@ defmodule TalesForgeWeb.CodeDocsController do
 
   The route sits in the `:browser` pipeline (`TalesForgeWeb.Plugs.RequireTeamMember`),
   so every page and asset under `/admin/code-docs` needs a signed-in GitHub team
-  member; anyone else is redirected to `/admin/login`, just like `/admin/costs`.
+  member; anyone else is redirected to `/admin/login`, just like `/admin/operate/costs`.
   The docs are not in `TalesForgeWeb.static_paths/0`, so the public
   `Plug.Static` never serves them.
 
