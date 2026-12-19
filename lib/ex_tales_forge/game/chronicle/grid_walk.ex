@@ -58,7 +58,7 @@ defmodule TalesForge.Game.Chronicle.GridWalk do
     with session_world when is_map(session_world) <- opts[:world],
          pos_key when is_binary(pos_key) <- opts[:pos_key],
          {grid, pos} when grid.id == here <- World.grid_position(session_world, pos_key) do
-      {grid, pos, child_doors(world, here)}
+      {grid, pos, entrances(world, here)}
     else
       _none -> nil
     end
@@ -67,8 +67,8 @@ defmodule TalesForge.Game.Chronicle.GridWalk do
   @doc """
   The child doors of `from`, as `%{{x, y, 0} => %{id: id, name: name, terms: terms}}`.
   """
-  @spec child_doors(map(), String.t() | nil) :: %{tuple() => map()}
-  def child_doors(world, from) do
+  @spec entrances(map(), String.t() | nil) :: %{tuple() => map()}
+  def entrances(world, from) do
     places = Movement.places(world)
 
     for child <- Movement.children(world, from),

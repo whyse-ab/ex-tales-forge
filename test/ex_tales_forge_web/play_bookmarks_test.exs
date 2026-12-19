@@ -63,7 +63,7 @@ defmodule TalesForgeWeb.PlayBookmarksTest do
       tabs =
         ~r/data-tab="(\w+)"/ |> Regex.scan(render(view)) |> Enum.map(&List.last/1) |> Enum.uniq()
 
-      assert tabs == ["scene", "character", "bookmarks"]
+      assert tabs == ["scene", "character", "bookmarks", "map"]
 
       assert has_element?(
                view,

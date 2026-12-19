@@ -13,8 +13,8 @@ defmodule TalesForgeWeb.PlaySheet do
 
   @doc """
   The Living Manuscript right page of the open book (laptop) and bottom
-  sheet (phone). Each `:tab` slot is one leather tab: Scene, Character and
-  Bookmarks. The first tab is selected, and only its content shows. A colocated
+  sheet (phone). Each `:tab` slot is one leather tab: Scene, Character,
+  Bookmarks and Map. The first tab is selected, and only its content shows. A colocated
   hook (`.SheetTabs`) does APG keyboard: arrows, Home/End, roving tabindex.
   """
   def play_sheet(assigns) do
@@ -25,7 +25,7 @@ defmodule TalesForgeWeb.PlaySheet do
       <div
         id="play-sheet-tabs"
         role="tablist"
-        aria-label="Scene, character and bookmarks"
+        aria-label="Scene, character, bookmarks and map"
         aria-orientation="horizontal"
       >
         <button

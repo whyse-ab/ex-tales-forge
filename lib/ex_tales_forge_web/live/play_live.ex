@@ -11,6 +11,7 @@ defmodule TalesForgeWeb.PlayLive do
 
   import TalesForgeWeb.PlayBookmarks, only: [bookmarks_panel: 1]
   import TalesForgeWeb.PlayComponents
+  import TalesForgeWeb.PlayMap, only: [map_panel: 1, map_of: 2]
   import TalesForgeWeb.PlaySheet
 
   alias TalesForge.Game
@@ -246,7 +247,7 @@ defmodule TalesForgeWeb.PlayLive do
 
       <%!-- Below lg the story panel fills the screen under the header (calc on
            dvh, so the phone toolbars do not cover the input), and the Scene,
-           Character and Bookmarks tabs sit in a bottom sheet. From lg the play
+           Character, Bookmarks and Map tabs sit in a bottom sheet. From lg the play
            screen is one open book: the story on the left page, one tabbed page
            on the right, in the center, and the page does not scroll. --%>
       <div
@@ -283,6 +284,9 @@ defmodule TalesForgeWeb.PlayLive do
           </:tab>
           <:tab id="bookmarks" label="Bookmarks">
             <.bookmarks_panel bookmarks={@bookmarks} />
+          </:tab>
+          <:tab id="map" label="Map">
+            <.map_panel map={map_of(@session.world_state, @present_npcs)} />
           </:tab>
         </.play_sheet>
       </div>

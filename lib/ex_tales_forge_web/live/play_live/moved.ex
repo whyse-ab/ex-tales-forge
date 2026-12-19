@@ -1,21 +1,22 @@
 defmodule TalesForgeWeb.PlayLive.Moved do
   @moduledoc """
-  The play panel after a chronicle command (#947). After a booked `move` the
-  stored session has the new place, the people present and the clock, so
-  the play panel reads them again.
+  The play panel after a chronicle command (#947). A command can move the
+  player character: a booked `move` changes the place, the characters present
+  and the clock, and a walk on the grid changes only the stored position
+  (#1066). So the play panel reads the session again after each command, and
+  the characters again after a booked `move`.
   """
 
   alias TalesForge.Game
 
-  @doc "The socket with the session and the people read again after a booked `move`."
+  @doc "The socket with the session read again, and the characters too after a booked `move`."
   @spec reload(Phoenix.LiveView.Socket.t(), map()) :: Phoenix.LiveView.Socket.t()
   def reload(socket, %{facts: facts}) when is_list(facts) do
-    if Enum.any?(facts, &match?(%{payload: %{"fact" => "move"}}, &1)) do
-      id = socket.assigns.session.id
+    id = socket.assigns.session.id
+    socket = Phoenix.Component.assign(socket, :session, Game.get_session!(id))
 
-      socket
-      |> Phoenix.Component.assign(:session, Game.get_session!(id))
-      |> TalesForgeWeb.PlayLive.People.assign(id)
+    if Enum.any?(facts, &match?(%{payload: %{"fact" => "move"}}, &1)) do
+      TalesForgeWeb.PlayLive.People.assign(socket, id)
     else
       socket
     end

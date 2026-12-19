@@ -1,4 +1,4 @@
-defmodule TalesForge.World.Locations.ChildDoors do
+defmodule TalesForge.World.Locations.Entrance do
   @moduledoc """
   Child places as doors on their parent's grid (#1059). A child's cell comes
   from the place tree (`parent` + `at`). Pure.
