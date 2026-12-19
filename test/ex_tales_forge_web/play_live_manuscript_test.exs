@@ -121,10 +121,11 @@ defmodule TalesForgeWeb.PlayLiveManuscriptTest do
   end
 
   describe "the tabbed book page" do
-    test "the right page has the tabs Scene, Character and Bookmarks, and no Memories tab", %{
-      conn: conn,
-      session: session
-    } do
+    test "the right page has the tabs Scene, Character, Bookmarks and Map, and no Memories tab",
+         %{
+           conn: conn,
+           session: session
+         } do
       {html, connected} = play_html(conn, session, "fpahlen")
 
       for page <- [html, connected] do
@@ -137,14 +138,14 @@ defmodule TalesForgeWeb.PlayLiveManuscriptTest do
           |> Regex.scan(page)
           |> Enum.map(&List.last/1)
 
-        assert tabs == ["scene", "character", "bookmarks"]
+        assert tabs == ["scene", "character", "bookmarks", "map"]
 
         labels =
           ~r/<button[^>]*role="tab"[^>]*>\s*(\w+)\s*<\/button>/
           |> Regex.scan(page)
           |> Enum.map(&List.last/1)
 
-        assert labels == ["Scene", "Character", "Bookmarks"]
+        assert labels == ["Scene", "Character", "Bookmarks", "Map"]
         refute page =~ "Memories"
         assert page =~ ~s(id="character-stats")
         assert page =~ "STR"

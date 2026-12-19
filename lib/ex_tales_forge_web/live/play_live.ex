@@ -11,6 +11,7 @@ defmodule TalesForgeWeb.PlayLive do
 
   import TalesForgeWeb.PlayBookmarks, only: [bookmarks_panel: 1]
   import TalesForgeWeb.PlayComponents
+  import TalesForgeWeb.PlayMap, only: [map_panel: 1]
   import TalesForgeWeb.PlaySheet
 
   alias TalesForge.Game
@@ -220,15 +221,22 @@ defmodule TalesForgeWeb.PlayLive do
     world = assigns.session.world_state
     character = Map.get(world, "character", %{})
 
+    present = present_npcs(world, assigns.cast, assigns.strangers)
+
     assigns =
       assign(assigns,
+        present_npcs: present,
         location_name: Map.get(world, "location_name", "Unknown"),
         world_clock: Map.get(world, "world_clock", "—"),
         objective: Map.get(world, "objective"),
         character: character,
-        present_npcs: present_npcs(world, assigns.cast, assigns.strangers),
         last_exchange: last_exchange(world),
         quick_stats: quick_stats(character),
+        map:
+          TalesForge.World.map_view(
+            world,
+            for(p <- present, p.known?, into: %{}, do: {p.id, p.name})
+          ),
         input_disabled: input_disabled?(assigns)
       )
 
@@ -246,7 +254,7 @@ defmodule TalesForgeWeb.PlayLive do
 
       <%!-- Below lg the story panel fills the screen under the header (calc on
            dvh, so the phone toolbars do not cover the input), and the Scene,
-           Character and Bookmarks tabs sit in a bottom sheet. From lg the play
+           Character, Bookmarks and Map tabs sit in a bottom sheet. From lg the play
            screen is one open book: the story on the left page, one tabbed page
            on the right, in the center, and the page does not scroll. --%>
       <div
@@ -283,6 +291,9 @@ defmodule TalesForgeWeb.PlayLive do
           </:tab>
           <:tab id="bookmarks" label="Bookmarks">
             <.bookmarks_panel bookmarks={@bookmarks} />
+          </:tab>
+          <:tab id="map" label="Map">
+            <.map_panel map={@map} />
           </:tab>
         </.play_sheet>
       </div>

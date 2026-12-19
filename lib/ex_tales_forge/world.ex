@@ -160,6 +160,10 @@ defmodule TalesForge.World do
         }) :: String.t() | nil
   defdelegate around_line(grid, position, doors \\ %{}), to: Locations.Around
 
+  @doc "The Map tab read model of the player character's grid, or nil (`TalesForge.World.Locations.MapView.of/2`)."
+  @spec map_view(map(), %{String.t() => String.t()}) :: Locations.MapView.t() | nil
+  defdelegate map_view(world, known), to: Locations.MapView, as: :of
+
   @doc "Deterministic grounded terrain event roll (`TalesForge.World.Locations.TerrainEvents.roll/1`)."
   @spec roll_terrain_event(Locations.TerrainEvents.input()) ::
           :quiet | {:event, Locations.TerrainEvents.kind()}
