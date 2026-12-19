@@ -49,6 +49,31 @@ defmodule TalesForgeWeb.PlayLive.MapTabTest do
     assert grid(view) == "valley_inn"
   end
 
+  test "the sheet has four tabs with full labels", %{view: view} do
+    for {id, label} <- [
+          {"scene", "Scene"},
+          {"character", "Character"},
+          {"bookmarks", "Bookmarks"},
+          {"map", "Map"}
+        ] do
+      assert has_element?(view, "#play-sheet-tab-#{id}", label)
+    end
+
+    assert view |> render() |> tab_ids() |> length() == 4
+  end
+
+  test "every sheet tab has a background colour in manuscript.css", %{view: view} do
+    css = File.read!("assets/css/manuscript.css")
+
+    for id <- view |> render() |> tab_ids() do
+      assert css =~ ~r/#play-sheet-tab-#{id}\s*\{\s*background-color:/,
+             "#play-sheet-tab-#{id} has no background-color rule"
+    end
+  end
+
+  defp tab_ids(html),
+    do: ~r/id="play-sheet-tab-(\w+)"/ |> Regex.scan(html) |> Enum.map(&List.last/1)
+
   test "/go east moves the marker and /go out shows the village grid", %{view: view} do
     # The door at [9, 0] has walls east and west, so step in first.
     go(view, "/go south")
