@@ -354,6 +354,7 @@
   --ms-tab-scene: #8e2a22;
   --ms-tab-character: #3f5f3a;
   --ms-tab-bookmarks: #34466e;
+  --ms-tab-map: #6b4a1e;
   --ms-tab-ink: #fff4dc;
   --ms-leather: #3a2416;
 }
@@ -405,6 +406,10 @@
 
 .ui-manuscript #play-sheet-tab-bookmarks {
   background-color: var(--ms-tab-bookmarks);
+}
+
+.ui-manuscript #play-sheet-tab-map {
+  background-color: var(--ms-tab-map);
 }
 
 .ui-manuscript #play-sheet-tabs [role="tab"]::before {
@@ -477,10 +482,17 @@
     border-top: 1px solid var(--paper-rule);
   }
 
+  /* Four full labels fit at 390px: 356px for four tabs is 89px each, and
+     BOOKMARKS at 0.8rem is about 70px. */
   .ui-manuscript #play-sheet-tabs [role="tab"] {
     flex: 1 1 0;
+    min-width: var(--ms-tap);
+    padding-inline: 0.25rem;
     border-bottom: 0;
     border-radius: 0.5rem 0.5rem 0 0;
+    font-size: 0.8rem;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
   }
 
   .ui-manuscript #play-sheet:not(.is-open) [role="tabpanel"] {
