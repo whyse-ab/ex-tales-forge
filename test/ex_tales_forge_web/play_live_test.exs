@@ -522,10 +522,10 @@ defmodule TalesForgeWeb.PlayLiveTest do
     |> LazyHTML.text(separator: " ")
   end
 
-  describe "starting mission line (#1037)" do
+  describe "starting goal line (#1037)" do
     test "a new Tin Valley game shows the Goal line under the header", %{conn: conn} do
       {:ok, session} =
-        Sessions.create_session(%{name: "Mission", adventure_id: "tin_valley"})
+        Sessions.create_session(%{name: "Goal", adventure_id: "tin_valley"})
 
       {:ok, view, _html} = live(conn, ~p"/play/#{session.id}")
 
@@ -539,7 +539,7 @@ defmodule TalesForgeWeb.PlayLiveTest do
       end
     end
 
-    test "a pack with no objective shows no mission line", %{conn: conn} do
+    test "a pack with no objective shows no goal line", %{conn: conn} do
       {:ok, session} = Sessions.create_session(%{name: "No goal"})
       refute Map.has_key?(session.world_state, "objective")
 
