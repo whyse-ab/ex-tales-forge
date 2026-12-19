@@ -152,7 +152,6 @@ lib/ex_tales_forge/game/rules/combat.ex -> TalesForge.World.Crossroads
 lib/ex_tales_forge/game/rules/growth.ex -> TalesForge.World.Clock
 lib/ex_tales_forge/game/rules/mechanics.ex -> TalesForge.World.Crossroads
 lib/ex_tales_forge/game/rules/movement.ex -> TalesForge.World.Clock
-lib/ex_tales_forge/game/rules/movement.ex -> TalesForge.World.Features
 lib/ex_tales_forge/game/rules/rest.ex -> TalesForge.World.Clock
 lib/ex_tales_forge/game/rules/rest.ex -> TalesForge.World.Crossroads
 lib/ex_tales_forge/game/schemas.ex -> TalesForge.World.Schemas.FrontInstance

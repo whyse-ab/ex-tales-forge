@@ -2,6 +2,7 @@ defmodule TalesForge.Game.Rules.TravelTest do
   @moduledoc "Travel time from the place tree (board card 7aba0394, PR 2)."
   use TalesForge.DataCase, async: false
 
+  alias TalesForge.Game.Rules.Movement
   alias TalesForge.Game.Rules.Travel
   alias TalesForge.Game.Schemas.GameSession
   alias TalesForge.Game.Sessions
@@ -9,9 +10,11 @@ defmodule TalesForge.Game.Rules.TravelTest do
   alias TalesForge.World.Pack
 
   doctest TalesForge.Game.Rules.Travel
-  doctest TalesForge.World.Pack, only: [validate_positions!: 1]
+  doctest TalesForge.World.Pack, only: [validate_positions!: 1, validate_tree!: 1]
 
-  @tree ["inn_world", "hierarchical_locations"]
+  @tree ["inn_world"]
+
+  defp world(features), do: Pack.materialize("tin_valley", features)
 
   describe "Tin Valley positions" do
     setup do: {:ok, w: Pack.materialize("tin_valley", @tree)}
@@ -39,15 +42,8 @@ defmodule TalesForge.Game.Rules.TravelTest do
       assert w["locations"]["tin_valley_region"]["scale"] == "region"
     end
 
-    test "without the feature there is no travel time", %{w: w} do
-      assert Travel.ticks(Map.delete(w, "features"), "valley_inn", "orc_approach") == nil
-    end
-
     test "a place with no position keeps the old cost" do
-      world = %{
-        "features" => ["hierarchical_locations"],
-        "locations" => %{"a" => %{}, "b" => %{}}
-      }
+      world = %{"locations" => %{"a" => %{}, "b" => %{}}}
 
       assert Travel.ticks(world, "a", "b") == nil
     end
@@ -68,31 +64,113 @@ defmodule TalesForge.Game.Rules.TravelTest do
   end
 
   describe "a turn" do
-    setup do
-      previous =
-        for k <- ~w(HIERARCHICAL_LOCATIONS), into: %{}, do: {k, System.get_env(k)}
-
-      on_exit(fn ->
-        for {k, v} <- previous, do: if(v, do: System.put_env(k, v), else: System.delete_env(k))
-      end)
-
-      :ok
-    end
-
-    defp walk(env) do
-      System.put_env("HIERARCHICAL_LOCATIONS", env)
+    test "a short walk inside the village costs no tick" do
       {:ok, session} = Sessions.create_session(%{adventure_id: "tin_valley"})
       before = session.world_state["world_tick"]
       # A move is the typed command `/go <place>` (#947).
       me = TalesForge.Game.Chronicle.Cast.player(session.id)
       TalesForge.Game.slash_command(session.id, me, "/go market square")
       world = Repo.get!(GameSession, session.id).world_state
-      {world["location_id"], world["world_tick"] - before}
+      assert {world["location_id"], world["world_tick"] - before} == {"market_square", 0}
+    end
+  end
+
+  describe "the Tin Valley place tree" do
+    test "the place files hold the tree" do
+      w = world(["inn_world", "antagonist"])
+      parents = Map.new(w["locations"], fn {id, loc} -> {id, loc["parent"]} end)
+
+      assert parents["valley_inn"] == "tin_valley_village"
+      assert parents["tin_valley_village"] == "tin_valley_region"
+      assert parents["tin_valley_region"] == nil
+      assert parents["orc_nest"] == "orc_approach"
+      assert parents["inn_yard"] == "tin_valley_village"
     end
 
-    test "a short walk costs no tick with the feature, and one tick without" do
-      assert walk("on") == {"market_square", 0}
-      assert walk("off") == {"market_square", 1}
+    test "the areas are places and link to their children" do
+      w = world([])
+      assert Map.has_key?(w["locations"], "tin_valley_village")
+      assert Movement.exits(w, "valley_inn") == ["tin_valley_village"]
+      assert "valley_inn" in Movement.exits(w, "tin_valley_village")
+    end
+  end
+
+  describe "movement with the tree" do
+    setup do: {:ok, w: world([])}
+
+    test "leave uses the parent before the only exit", %{w: w} do
+      assert Movement.way_out(w, "valley_inn") == "tin_valley_village"
+      assert Movement.way_out(w, "market_square") == "tin_valley_village"
+      assert Movement.way_out(w, "tin_valley_village") == "tin_valley_region"
+      assert Movement.way_out(w, "tin_valley_region") == nil
+    end
+
+    test "go in selects a child by name or the only child", %{w: w} do
+      assert Movement.way_in(w, "tin_valley_village", "I go into the tavern") == "valley_inn"
+      assert Movement.way_in(w, "tin_valley_village", "I go inside") == nil
+      assert Movement.way_in(w, "orc_approach", "I go in") == "orc_nest"
+    end
+
+    test "travel goes up the tree and down again within 3 steps", %{w: w} do
+      assert Movement.route(w, "valley_inn", "mine_workings") == {:ok, "mine_workings"}
+      assert Movement.route(w, "valley_inn", "tin_valley_region") == {:ok, "tin_valley_region"}
+    end
+
+    test "checkpoints still stop travel", %{w: w} do
+      assert Movement.route(w, "tin_valley_region", "orc_nest") == {:ok, "orc_approach"}
+    end
+
+    test "the intent step reads go out, go in and go back to the village", %{w: w} do
+      ctx = fn here ->
+        %{"location_id" => here, "places" => w["locations"], "features" => w["features"]}
+      end
+
+      assert TalesForge.Game.Intent.resolve_move_target("the village", ctx.("valley_inn")) ==
+               {:ok, "tin_valley_village"}
+
+      assert TalesForge.Game.Intent.resolve_move_target("Valley Inn", ctx.("tin_valley_region")) ==
+               {:ok, "valley_inn"}
+    end
+
+    test "Jev sees the parent in the place candidates", %{w: w} do
+      ctx = %{
+        "location_id" => "market_square",
+        "places" => w["locations"],
+        "features" => w["features"],
+        "exits" => Movement.exits(w, "market_square"),
+        "exit_names" => %{"tin_valley_village" => "Tin Valley village"}
+      }
+
+      texts = ctx |> TalesForge.AI.Jev.Intent.Read.candidates() |> Enum.map(& &1.text)
+      assert "Tin Valley village (exit, in Tin Valley)" in texts
+    end
+  end
+
+  describe "validate_tree!/1" do
+    test "a missing parent fails" do
+      assert_raise ArgumentError, ~r/parent "nowhere" missing/, fn ->
+        Pack.validate_tree!(%{"inn" => %{"parent" => "nowhere"}})
+      end
+    end
+
+    test "a loop fails" do
+      assert_raise ArgumentError, ~r/loop/, fn ->
+        Pack.validate_tree!(%{
+          "a" => %{"parent" => "b"},
+          "b" => %{"parent" => "c"},
+          "c" => %{"parent" => "a"}
+        })
+      end
+    end
+
+    test "a chain of more than 5 places fails" do
+      deep =
+        for n <- 1..6,
+            into: %{},
+            do: {"p#{n}", if(n > 1, do: %{"parent" => "p#{n - 1}"}, else: %{})}
+
+      assert_raise ArgumentError, ~r/more than 5/, fn -> Pack.validate_tree!(deep) end
+      assert Pack.validate_tree!(Map.delete(deep, "p6")) == :ok
     end
   end
 end

@@ -61,7 +61,7 @@ defmodule TalesForge.World.Pack do
   def load(adventure_id, features \\ [])
 
   def load(adventure_id, features) when is_binary(adventure_id) and adventure_id != "" do
-    adventure_id |> read!(features) |> validate!() |> build(features)
+    adventure_id |> read!(features) |> validate!() |> build()
   end
 
   @spec load(term(), term(), term()) :: no_return()
@@ -280,22 +280,6 @@ defmodule TalesForge.World.Pack do
 
   defp at_error!(id, message), do: raise(ArgumentError, "location #{id}: #{message}")
 
-  # Areas (a village, a region) are places that only the tree reaches: no
-  # exits of their own and no exit to them. Without the feature
-  # "hierarchical_locations" the session does not get them, so movement and
-  # the prompts stay as before.
-  defp areas_for(locations, features) do
-    if "hierarchical_locations" in TalesForge.World.Features.normalize(features),
-      do: locations,
-      else: Map.reject(locations, &area?(&1, locations))
-  end
-
-  defp area?({id, loc}, locations) do
-    List.wrap(loc["exits"]) == [] and
-      not Enum.any?(locations, fn {_other, o} -> id in List.wrap(o["exits"]) end) and
-      Enum.any?(locations, fn {_other, o} -> o["parent"] == id end)
-  end
-
   # The files of a pack, read in order; a broken file raises.
   defp read!(adventure_id, features) do
     dir = Path.join(Adventures.root(), adventure_id)
@@ -341,7 +325,7 @@ defmodule TalesForge.World.Pack do
     raw
   end
 
-  defp build(%Raw{adventure: adventure} = raw, features) do
+  defp build(%Raw{adventure: adventure} = raw) do
     %{
       adventure_id: adventure["adventure_id"] || raw.adventure_id,
       name: adventure["name"] || raw.adventure_id,
@@ -351,7 +335,7 @@ defmodule TalesForge.World.Pack do
       situation_lines: List.wrap(adventure["situation_lines"]),
       objective: adventure["objective"],
       economy: economy(adventure),
-      locations: areas_for(raw.locations, features),
+      locations: raw.locations,
       npcs: raw.npcs,
       player_character: raw.player_character,
       fronts: raw.fronts

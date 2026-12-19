@@ -11,7 +11,7 @@ defmodule TalesForge.World.Locations.MapViewTest do
 
   defp world(grid_id, cell, facing) do
     "tin_valley"
-    |> Pack.materialize(["hierarchical_locations"])
+    |> Pack.materialize([])
     |> Map.put("adventure_id", "tin_valley")
     |> Map.put("character", %{"id" => "pc"})
     |> Map.put("location_id", grid_id)

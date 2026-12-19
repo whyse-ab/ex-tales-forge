@@ -27,21 +27,6 @@ defmodule TalesForge.Game.TinjacksTest do
 
   doctest TalesForge.Game.Rules.Arrivals
 
-  setup do
-    previous = System.get_env("HIERARCHICAL_LOCATIONS")
-
-    on_exit(fn ->
-      if previous,
-        do: System.put_env("HIERARCHICAL_LOCATIONS", previous),
-        else: System.delete_env("HIERARCHICAL_LOCATIONS")
-    end)
-
-    # These tests read the world without the place tree (default on).
-    System.put_env("HIERARCHICAL_LOCATIONS", "off")
-
-    :ok
-  end
-
   defp pack, do: Pack.load("tin_valley", @features)
 
   defp front do

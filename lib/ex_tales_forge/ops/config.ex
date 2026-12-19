@@ -136,17 +136,6 @@ defmodule TalesForge.Ops.Config do
   @spec jev_clarify_v2?() :: boolean()
   def jev_clarify_v2?, do: on?("JEV_CLARIFY_V2")
 
-  @doc """
-  Hierarchical locations (board card 7aba0394): each place can name its
-  `parent`, and "go in", "go out", "leave" and travel use the tree
-  (`TalesForge.Game.Rules.Movement`). A session feature, read when a session is
-  created. Default on, in every app (founder approval 16 Oct, after the
-  playtest pass). HIERARCHICAL_LOCATIONS=off turns it off.
-  """
-  @spec hierarchical_locations?() :: boolean()
-  def hierarchical_locations?,
-    do: System.get_env("HIERARCHICAL_LOCATIONS", "on") not in ~w(off false 0)
-
   def ollama_api_base, do: System.get_env("OLLAMA_API_BASE", "http://localhost:11434")
 
   defp auto_provider do

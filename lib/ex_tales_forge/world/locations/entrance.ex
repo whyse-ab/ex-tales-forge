@@ -18,7 +18,7 @@ defmodule TalesForge.World.Locations.Entrance do
   def start(world, grids, location_id) do
     case Pack.grid(grids, location_id, 0) do
       %Grid{} = grid ->
-        Position.start(grid) || first_child_start(world, grid, location_id) ||
+        Position.start(grid) || first_inside_start(world, grid, location_id) ||
           Landing.first_walkable(grid)
 
       nil ->
@@ -56,19 +56,19 @@ defmodule TalesForge.World.Locations.Entrance do
 
   defp child_coord(_world, _from, _to), do: :error
 
-  defp first_child_start(world, grid, parent_id) do
-    case chosen_child(world, grid, parent_id) do
+  defp first_inside_start(world, grid, place_id) do
+    case chosen_inside(world, grid, place_id) do
       {_id, coord} -> Landing.land(grid, coord)
       nil -> nil
     end
   end
 
-  defp chosen_child(world, grid, parent_id) do
+  defp chosen_inside(world, grid, place_id) do
     locations = Map.get(world, "locations", %{})
     preferred = Map.get(world, "starting_location_id")
 
     children =
-      for {id, %{"parent" => ^parent_id, "at" => [x, y]}} <- locations,
+      for {id, %{"parent" => ^place_id, "at" => [x, y]}} <- locations,
           is_integer(x) and is_integer(y),
           match?(%{blocks: false}, Grid.at(grid, {x, y, 0})),
           do: {id, {x, y, 0}}

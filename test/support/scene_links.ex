@@ -49,7 +49,7 @@ defmodule TalesForge.SceneLinks do
         do: "#{path}:#{n}: [[#{name}]]"
   end
 
-  defp features, do: ~w(inn_world antagonist hierarchical_locations)
+  defp features, do: ~w(inn_world antagonist)
 
   defp without_code(line), do: String.replace(line, ~r/`[^`]*`/, "")
 
