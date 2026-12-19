@@ -144,7 +144,7 @@ defmodule TalesForge.Game.Chronicle.Talk.Read do
 
   @spec command({[Facts.row()], String.t(), Allowed.menu()}, String.t(), map()) ::
           {:ok, Command.t()} | {:clarify, map()} | nil
-  def command(who, text, answers), do: Command.from_answers(who, text, answers)
+  def command(who, text, answers), do: Command.FromAnswers.build(who, text, answers)
 
   @doc """
   The questions of one Jev call for `menu` (`TalesForge.AI.Jev.pick/3`): the

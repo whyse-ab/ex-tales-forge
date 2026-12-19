@@ -66,7 +66,13 @@ defmodule TalesForge.World.Locations.GridWalk do
           Position.facing(),
           MapSet.t(Grid.coord())
         ) :: {:ok, Position.t()} | {:blocked, String.t()}
-  def walk_direction({%Grid{} = grid, %Position{} = pos}, facing, door_coords \\ MapSet.new()) do
+  def walk_direction(view, facing, door_coords \\ MapSet.new())
+
+  def walk_direction({%Grid{scale: "region"} = grid, %Position{} = pos}, facing, _door_coords) do
+    step_compass(grid, pos, facing)
+  end
+
+  def walk_direction({%Grid{} = grid, %Position{} = pos}, facing, door_coords) do
     case step_compass(grid, pos, facing) do
       {:blocked, item} -> {:blocked, item}
       {:ok, next} -> {:ok, continue_direction({grid, next}, facing, door_coords)}

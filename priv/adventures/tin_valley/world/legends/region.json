@@ -1,0 +1,84 @@
+{
+  "scale": "region",
+  "cell_m": 200,
+  "items": {
+    "=": {
+      "item": "valley road",
+      "aliases": [
+        "road",
+        "tin road",
+        "path"
+      ]
+    },
+    ",": {
+      "item": "tin hills",
+      "aliases": [
+        "hills",
+        "hillside",
+        "slopes"
+      ]
+    },
+    "T": {
+      "item": "pine woods",
+      "aliases": [
+        "woods",
+        "pines",
+        "forest",
+        "trees"
+      ]
+    },
+    "~": {
+      "item": "creek",
+      "aliases": [
+        "stream",
+        "water",
+        "ford",
+        "brook"
+      ]
+    },
+    "^": {
+      "item": "scree",
+      "aliases": [
+        "high pass",
+        "pass",
+        "ridge",
+        "rocks"
+      ]
+    },
+    "V": {
+      "item": "Tin Valley village",
+      "aliases": [
+        "village",
+        "tin valley village",
+        "the village"
+      ]
+    },
+    "M": {
+      "item": "Mine workings",
+      "aliases": [
+        "mine",
+        "mines",
+        "shaft",
+        "tin shaft",
+        "workings"
+      ]
+    },
+    "O": {
+      "item": "Cut above the nest",
+      "aliases": [
+        "cut",
+        "high cut",
+        "goat path",
+        "orc approach"
+      ]
+    },
+    "W": {
+      "item": "West road",
+      "aliases": [
+        "west road",
+        "west path",
+        "drovers' road"
+      ]
+    }
+  }
+}

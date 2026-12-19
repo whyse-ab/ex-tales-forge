@@ -1,9 +1,10 @@
 defmodule TalesForge.Game.Chronicle.GridAsk do
   @moduledoc """
   Answers `/go` and `/look` of a session with the session's stored grid
-  positions (#1059). A grid walk (`/go` direction or spot) saves the new
-  position and books nothing. `/look` adds the "Around you" line. Other
-  results are booked as `TalesForge.Game.Chronicle.ask/3` books them.
+  positions (#1059, #1062). A grid walk (`/go` direction or spot) saves the
+  new position, advances the clock at region scale, and reads or books any
+  grounded terrain event. `/look` adds the "Around you" line. Other results
+  are booked as `TalesForge.Game.Chronicle.ask/3` books them.
   """
 
   alias TalesForge.Game.Chronicle.Command
@@ -12,6 +13,7 @@ defmodule TalesForge.Game.Chronicle.GridAsk do
   alias TalesForge.Game.Chronicle.GridPositions
   alias TalesForge.Game.Chronicle.GridWalk
   alias TalesForge.Game.Chronicle.Move
+  alias TalesForge.Game.Chronicle.TerrainEvents
   alias TalesForge.Game.Schemas.SessionEvent
   alias TalesForge.Repo
 
@@ -21,10 +23,12 @@ defmodule TalesForge.Game.Chronicle.GridAsk do
     opts = world_opts(session_id, rows, command.actor)
 
     case check(rows, command, opts) do
-      {:walk, pos, reply} ->
-        GridPositions.save_position(session_id, command.actor, pos)
-        outcome = {:ok, reply}
-        {if(kind == :resolve, do: {outcome, []}, else: outcome), rows}
+      {:walk, pos, reply, meta} ->
+        TerrainEvents.after_walk(
+          {session_id, rows, kind, command.actor},
+          {pos, reply, meta},
+          opts
+        )
 
       result ->
         {reply, new} = Commands.booked(rows, command, result)

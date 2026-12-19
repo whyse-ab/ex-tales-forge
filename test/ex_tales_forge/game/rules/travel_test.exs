@@ -34,7 +34,7 @@ defmodule TalesForge.Game.Rules.TravelTest do
     end
 
     test "the pack gives numbers for at and cell_m", %{w: w} do
-      assert w["locations"]["west_road"]["at"] == [-4, 0]
+      assert w["locations"]["west_road"]["at"] == [1, 10]
       assert w["locations"]["west_road"]["cell_m"] == 200
       assert w["locations"]["tin_valley_region"]["scale"] == "region"
     end

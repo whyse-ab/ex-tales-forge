@@ -355,8 +355,12 @@ defmodule TalesForge.AI.Jev.Intent do
   # A move whose words name a place or a spot of the room exactly ("back to
   # the inn", "to the bar") is clear: the words settle it, so nothing is asked
   # (playtest session 39fcbc9d, 2026-10-21: both were asked and did not move).
-  defp named_move(:clarify, %Read{reading: %{action: :move}} = read),
-    do: if(World.place_or_spot?(read.context, read.raw_action), do: :act, else: :clarify)
+  defp named_move(:clarify, %Read{reading: %{action: :move}} = read) do
+    if World.place_or_spot?(read.context, read.raw_action) or
+         not is_nil(Intent.way_out_destination(read.raw_action, read.context)),
+       do: :act,
+       else: :clarify
+  end
 
   defp named_move(band, _read), do: band
 

@@ -17,13 +17,13 @@ defmodule TalesForge.Game.Prompt do
   alias TalesForge.Game.Chronicle.Ask
   alias TalesForge.Game.Chronicle.Hooks
   alias TalesForge.Game.Chronicle.Say
+  alias TalesForge.Game.Chronicle.TerrainEvents
   alias TalesForge.Game.Context
   alias TalesForge.Game.NarratedArrival
   alias TalesForge.Game.NpcActor
   alias TalesForge.Game.Rules.Actions
   alias TalesForge.Game.Rules.Progression
   alias TalesForge.Game.Turn.State
-  alias TalesForge.World
 
   @doc "Writes `prompt`."
   @spec build(State.t()) :: State.t()
@@ -57,7 +57,7 @@ defmodule TalesForge.Game.Prompt do
       premise_findings: turn.premise.findings,
       rest_growth: rest_growth(outcome),
       combat: Map.get(outcome, :combat),
-      surroundings: World.surroundings(outcome.board.world)
+      surroundings: TerrainEvents.surroundings(session.id, outcome.board.world)
     }
   end
 

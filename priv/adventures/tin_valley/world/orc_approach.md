@@ -2,7 +2,7 @@
 id: orc_approach
 name: Cut above the nest
 parent: tin_valley_region
-at: [10, 2]
+at: [15, 12]
 cell_m: 100
 exits:
   - market_square

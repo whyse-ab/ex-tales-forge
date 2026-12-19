@@ -14,24 +14,36 @@ defmodule TalesForge.World.Locations.Around do
   alias TalesForge.World.Locations.Position
   alias TalesForge.World.Locations.Seen
   alias TalesForge.World.Locations.Sight
+  alias TalesForge.World.Locations.TerrainEvents
 
-  @unlisted ["floor", "wall", "house", "muddy street", "village edge"]
+  @unlisted [
+    "floor",
+    "wall",
+    "house",
+    "muddy street",
+    "village edge",
+    "valley road",
+    "tin hills",
+    "pine woods",
+    "creek",
+    "scree"
+  ]
 
   @doc """
   One "Around you: ..." line for `/look`, with compass direction and distance
-  in metres. `doors` maps grid coords to child place names. Nil when nothing
-  is listed.
+  in metres. `doors` maps grid coords to child place names. At region scale,
+  also names the terrain underfoot. Nil when nothing is listed.
   """
   @spec around_line(Grid.t(), Position.t(), %{Grid.coord() => String.t()}) :: String.t() | nil
   def around_line(%Grid{} = grid, %Position{} = pos, doors \\ %{}) do
-    case of(grid, pos, doors) do
-      [] ->
-        nil
+    TerrainEvents.with_underfoot(grid, pos, format_around(of(grid, pos, doors), pos.cell))
+  end
 
-      seen ->
-        parts = Enum.map_join(seen, "; ", &around_item(&1, pos.cell))
-        "Around you: " <> parts <> "."
-    end
+  defp format_around([], _origin), do: nil
+
+  defp format_around(seen, origin) do
+    parts = Enum.map_join(seen, "; ", &around_item(&1, origin))
+    "Around you: " <> parts <> "."
   end
 
   @doc """
