@@ -62,7 +62,7 @@ defmodule TalesForgeWeb.PlayComponents do
   attr :objective, :string, default: nil
 
   @doc """
-  The starting mission of the adventure (`world_state["objective"]`, #1037):
+  The starting goal of the adventure (`world_state["objective"]`, #1037):
   one compact line under `play_header/1`, so a phone shows it without the
   Scene sheet. With no objective, it shows nothing.
   """
