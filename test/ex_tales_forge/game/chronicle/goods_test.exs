@@ -221,6 +221,15 @@ defmodule TalesForge.Game.Chronicle.GoodsTest do
       assert stock(id, "brenna") == [{"stew", 3}]
       assert tick(id) == 0
     end
+
+    test "/buy more than a seller has moves no stock and no coin", %{id: id} do
+      assert {:refused, _} = cmd(id, "gavin", "/buy 5 stew from brenna")
+      assert refusals(id) == ["Brenna has no stew"]
+      assert stock(id, "brenna") == [{"stew", 3}]
+      assert purse(id, "gavin") == 523
+      assert purse(id, "brenna") == 20
+      assert tick(id) == 0
+    end
   end
 
   describe "coins" do
@@ -325,6 +334,23 @@ defmodule TalesForge.Game.Chronicle.GoodsTest do
       assert {:refused, _} = cmd(id, "gavin", "/accept")
       assert refusals(id) == ["Brenna has no stew"]
       assert purse(id, "gavin") == 523
+      assert tick(id) == tick
+    end
+
+    test "/accept is refused when the stock falls below the offer, and nothing moves", %{id: id} do
+      cmd(id, "brenna", "/offer 3 stew")
+
+      Instance.chronicle(
+        id,
+        {:seed, [%{"fact" => "at", "thing" => "stew", "place" => "bar_counter", "quantity" => 2}]}
+      )
+
+      tick = tick(id)
+
+      assert {:refused, _} = cmd(id, "gavin", "/accept")
+      assert refusals(id) == ["Brenna has no stew"]
+      assert purse(id, "gavin") == 523
+      assert purse(id, "brenna") == 20
       assert tick(id) == tick
     end
 
@@ -465,4 +491,41 @@ defmodule TalesForge.Game.Chronicle.GoodsTest do
 
   # The starting goods and coins of a character are in its definition (#921).
   defp starting(c), do: c.definition || %{}
+  # Issue #1084 (decision 0081): every trade line states the price in the fewest coins.
+  describe "trade lines in the fewest coins" do
+    defp price(id, item, copper),
+      do:
+        Instance.chronicle(
+          id,
+          {:seed,
+           [%{"fact" => "price", "seller" => "brenna", "item" => item, "copper" => copper}]}
+        )
+
+    test "/buy at 30 copper says 3 silver, and at 512 copper says 1 gold 1 silver 2 copper",
+         %{id: id} do
+      price(id, "stew", 30)
+      assert {:ok, "You buy " <> line} = cmd(id, "gavin", "/buy stew from brenna")
+      assert line =~ ~r/ for 3 silver\.$/
+      price(id, "stew", 512)
+      Instance.chronicle(id, {:seed, [%{"fact" => "purse", "who" => "gavin", "copper" => 600}]})
+      assert {:ok, "You buy " <> line} = cmd(id, "gavin", "/buy stew from brenna")
+      assert line =~ ~r/ for 1 gold 1 silver 2 copper\.$/
+    end
+
+    test "/sell for 512 copper says 1 gold 1 silver 2 copper", %{id: id} do
+      price(id, "arrows", 256)
+      Instance.chronicle(id, {:seed, [%{"fact" => "purse", "who" => "brenna", "copper" => 600}]})
+
+      assert {:ok, "You sell 2 arrows to Brenna for 1 gold 1 silver 2 copper."} =
+               cmd(id, "gavin", "/sell 2 arrows to brenna")
+    end
+
+    test "/offer and /accept at 30 copper say 3 silver", %{id: id} do
+      price(id, "stew", 30)
+      assert {:ok, offer} = cmd(id, "brenna", "/offer stew")
+      assert offer =~ ~r/ for 3 silver\.$/
+      assert {:ok, accept} = cmd(id, "gavin", "/accept")
+      assert accept =~ ~r/ for 3 silver\.$/
+    end
+  end
 end

@@ -17,6 +17,7 @@ defmodule TalesForge.Game.Chronicle.Commands.PriceQuestion do
   """
 
   alias TalesForge.Game.Chronicle.Facts
+  alias TalesForge.World
 
   @question_words ~w(what whats how any anything do does have got is are can could
                      may will would which where who)
@@ -60,7 +61,7 @@ defmodule TalesForge.Game.Chronicle.Commands.PriceQuestion do
     with {:offer, item} <- reply(rows, listener, words),
          %{} = offer <- offer(rows, {listener, speaker}, item) do
       {[offer],
-       " #{Facts.name(rows, listener)} offers the #{Facts.name(rows, item)} for #{offer["copper"]} copper."}
+       " #{Facts.name(rows, listener)} offers the #{Facts.name(rows, item)} for #{World.money(offer["copper"])}."}
     else
       _no_offer -> {[], ""}
     end

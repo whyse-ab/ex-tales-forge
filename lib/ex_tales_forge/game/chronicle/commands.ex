@@ -31,7 +31,7 @@ defmodule TalesForge.Game.Chronicle.Commands do
   alias TalesForge.Game.Chronicle.Command
   alias TalesForge.Game.Chronicle.Commands.Checks
   alias TalesForge.Game.Chronicle.Facts
-  alias TalesForge.World.Prices
+  alias TalesForge.World
 
   @commands [
     __MODULE__.Look,
@@ -147,7 +147,7 @@ defmodule TalesForge.Game.Chronicle.Commands do
     fact = %{"fact" => "earn", "who" => actor, "copper" => copper, "why" => why}
 
     {:ok, [fact, Checks.purse_fact(actor, Checks.change(Facts.purse(rows, actor), copper))],
-     "You earn #{Prices.money(copper)}#{if why, do: " for #{why}", else: ""}."}
+     "You earn #{World.money(copper)}#{if why, do: " for #{why}", else: ""}."}
   end
 
   def earn(_rows, _earning), do: {:refused, "the pay is not a positive amount"}
@@ -166,7 +166,7 @@ defmodule TalesForge.Game.Chronicle.Commands do
       fact = %{"fact" => "spend", "who" => actor, "to" => payee, "copper" => copper, "why" => why}
 
       {:ok, [fact | paid],
-       "You pay #{Prices.money(copper)}#{if why, do: " for #{why}", else: ""}."}
+       "You pay #{World.money(copper)}#{if why, do: " for #{why}", else: ""}."}
     else
       false -> {:refused, "the cost is not a positive amount"}
       refused -> refused
@@ -232,6 +232,7 @@ defmodule TalesForge.Game.Chronicle.Commands do
     alias TalesForge.Game.Chronicle.Commands.Checks
     alias TalesForge.Game.Chronicle.Commands.Grammar
     alias TalesForge.Game.Chronicle.Facts
+    alias TalesForge.World
 
     @behaviour Grammar
 
@@ -256,7 +257,7 @@ defmodule TalesForge.Game.Chronicle.Commands do
         offer = offer_fact(rows, seller, {item, n, copper})
 
         {:ok, [offer],
-         "#{Facts.name(rows, seller)} offers #{Checks.some(rows, item, n)} for #{copper} copper."}
+         "#{Facts.name(rows, seller)} offers #{Checks.some(rows, item, n)} for #{World.money(copper)}."}
       end
     end
 
@@ -285,7 +286,7 @@ defmodule TalesForge.Game.Chronicle.Commands do
     alias TalesForge.Game.Chronicle.Commands.Checks
     alias TalesForge.Game.Chronicle.Commands.Grammar
     alias TalesForge.Game.Chronicle.Facts
-    alias TalesForge.World.Prices
+    alias TalesForge.World
 
     @behaviour Grammar
 
@@ -305,7 +306,7 @@ defmodule TalesForge.Game.Chronicle.Commands do
       with {:ok, person} <- Checks.person(rows, actor, command),
            :ok <- Checks.coin(rows, {actor, copper}, "you have too little coin") do
         {:ok, Checks.pay(rows, {actor, person}, copper),
-         "You give #{Prices.money(copper)} to #{Facts.name(rows, person)}."}
+         "You give #{World.money(copper)} to #{Facts.name(rows, person)}."}
       end
     end
 
@@ -321,6 +322,7 @@ defmodule TalesForge.Game.Chronicle.Commands do
   defmodule Buy do
     @moduledoc "`/buy <item> from <person>`: the actor buys at the price of the seller."
 
+    alias TalesForge.Game.Chronicle.Commands.Accept
     alias TalesForge.Game.Chronicle.Commands.Checks
     alias TalesForge.Game.Chronicle.Commands.Grammar
     alias TalesForge.Game.Chronicle.Facts
@@ -340,29 +342,30 @@ defmodule TalesForge.Game.Chronicle.Commands do
 
     # A buy with no number is for one (decision 0028): a seller's stock is
     # not the buyer's stack.
+    # A buy from the seller of the open offer settles that offer when it names
+    # the offered item or no stocked item ("the room", decision 0081).
     @impl true
     def run(rows, actor, %Command{what: {want, _item}} = command) do
-      with {:ok, npc} <- Checks.person(rows, actor, command),
-           {:ok, item} <- Checks.stocked(rows, npc, command),
-           {:ok, n} <- Checks.stock(rows, npc, {item, Checks.one(want)}) do
-        bought(rows, actor, {npc, item, n})
+      with {:ok, npc} <- Checks.person(rows, actor, command) do
+        stocked = Checks.stocked(rows, npc, command)
+
+        case Checks.open_offer(rows, actor) do
+          {:ok, %{seller: ^npc, item: item} = offer}
+          when stocked == {:ok, item} or elem(stocked, 0) == :refused ->
+            Accept.settle(rows, actor, offer)
+
+          _no_offer ->
+            buy(rows, actor, {npc, want, stocked})
+        end
       end
     end
 
-    defp bought(rows, actor, {npc, item, n}) do
-      price = Facts.price(rows, npc, item)
-
-      with :ok <- Checks.priced(rows, {npc, item}, price),
-           :ok <- Checks.coin(rows, {actor, price * n}, "you have too little coin") do
-        to = if item == "room_night", do: "gone", else: actor
-
-        facts =
-          Checks.move(rows, {item, n}, {Facts.stock_holder(rows, npc), to}) ++
-            Checks.pay(rows, {actor, npc}, price * n)
-
-        {:ok, facts,
-         "You buy #{Checks.some(rows, item, n)} from #{Facts.name(rows, npc)} for #{price * n} copper."}
-      end
+    defp buy(rows, actor, {npc, want, stocked}) do
+      with {:ok, item} <- stocked,
+           {:ok, n} <- Checks.stock(rows, npc, {item, Checks.one(want)}),
+           price = Facts.price(rows, npc, item),
+           :ok <- Checks.priced(rows, {npc, item}, price),
+           do: Accept.sale(rows, actor, {npc, item, n, price * n})
     end
   end
 
@@ -372,6 +375,7 @@ defmodule TalesForge.Game.Chronicle.Commands do
     alias TalesForge.Game.Chronicle.Commands.Checks
     alias TalesForge.Game.Chronicle.Commands.Grammar
     alias TalesForge.Game.Chronicle.Facts
+    alias TalesForge.World
 
     @behaviour Grammar
 
@@ -412,52 +416,7 @@ defmodule TalesForge.Game.Chronicle.Commands do
             Checks.pay(rows, {npc, actor}, price * n)
 
         {:ok, facts,
-         "You sell #{Checks.some(rows, item, n)} to #{Facts.name(rows, npc)} for #{price * n} copper."}
-      end
-    end
-  end
-
-  defmodule Accept do
-    @moduledoc "`/accept`: the actor buys the goods of the open offer (the checks of a buy)."
-
-    alias TalesForge.Game.Chronicle.Commands.Checks
-    alias TalesForge.Game.Chronicle.Commands.Grammar
-    alias TalesForge.Game.Chronicle.Facts
-
-    @behaviour Grammar
-
-    @impl true
-    def grammar,
-      do:
-        Map.put(Grammar.new("/accept", "Accept the offer made to you.", []), :needs, :open_offer)
-
-    @impl true
-    def parse(words), do: Grammar.parse(grammar(), words)
-
-    @impl true
-    def run(rows, buyer, _args) do
-      with {:ok, offer} <- Checks.open_offer(rows, buyer), do: accept(rows, buyer, offer)
-    end
-
-    defp accept(rows, buyer, offer) do
-      %{seller: seller, item: item, quantity: n, copper: copper} = offer
-
-      with {:ok, ^n} <- Checks.stock(rows, seller, {item, n}),
-           :ok <- Checks.coin(rows, {buyer, copper}, "you have too little coin") do
-        to = if item == "room_night", do: "gone", else: buyer
-
-        facts =
-          Checks.move(rows, {item, n}, {Facts.stock_holder(rows, seller), to}) ++
-            Checks.pay(rows, {buyer, seller}, copper)
-
-        {:ok, [Checks.close_offer(offer) | facts],
-         "You buy #{Checks.some(rows, item, n)} from #{Facts.name(rows, seller)} for #{copper} copper."}
-      else
-        {:ok, _less} ->
-          {:refused, "#{Facts.name(rows, seller)} has no #{Facts.name(rows, item)}"}
-
-        refused ->
-          refused
+         "You sell #{Checks.some(rows, item, n)} to #{Facts.name(rows, npc)} for #{World.money(price * n)}."}
       end
     end
   end

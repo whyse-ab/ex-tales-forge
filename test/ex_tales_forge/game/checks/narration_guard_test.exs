@@ -81,6 +81,12 @@ defmodule TalesForge.Game.Checks.NarrationGuardTest do
     assert NarrationGuard.check("Your purse holds 1 gold.", facts()) == []
   end
 
+  test "3 silver and thirty copper are the same balance of 30 copper" do
+    assert NarrationGuard.check("You have 3 silver.", facts(%{balance: 30})) == []
+    assert NarrationGuard.check("You have thirty copper.", facts(%{balance: 30})) == []
+    assert [%{kind: :coins}] = NarrationGuard.check("You have 3 silver.", facts(%{balance: 31}))
+  end
+
   test "a wrong player balance is flagged" do
     assert [%{kind: :coins}] =
              NarrationGuard.check("You have 2 gold, 10 silver, no copper.", facts())

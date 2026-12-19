@@ -39,6 +39,7 @@ defmodule TalesForge.Game.OutcomeRecord do
   alias TalesForge.Game.Actions.SingleAction
   alias TalesForge.Game.OutcomeRecord.Input
   alias TalesForge.Items.Words
+  alias TalesForge.World
   alias TalesForge.World.Coins
 
   # Reason codes for a rejected action, from the reason text of stage 3. The
@@ -196,13 +197,13 @@ defmodule TalesForge.Game.OutcomeRecord do
   defp target_words(_action), do: ""
 
   defp coins_line(%{"delta_copper" => 0, "after_copper" => after_copper}),
-    do: "Coins: no change (#{after_copper} copper in total)."
+    do: "Coins: no change (#{World.money(after_copper)} in total)."
 
   defp coins_line(%{"delta_copper" => delta, "after_copper" => after_copper}) when delta > 0,
-    do: "Coins: +#{delta} copper (#{after_copper} copper in total)."
+    do: "Coins: +#{World.money(delta)} (#{World.money(after_copper)} in total)."
 
   defp coins_line(%{"delta_copper" => delta, "after_copper" => after_copper}),
-    do: "Coins: #{delta} copper (#{after_copper} copper in total)."
+    do: "Coins: -#{World.money(-delta)} (#{World.money(after_copper)} in total)."
 
   defp items_line(%{"gained" => [], "lost" => []}), do: "Items: no change."
 
