@@ -10,18 +10,27 @@ defmodule TalesForgeWeb.PlayLive.Submit do
   import Phoenix.Component, only: [assign: 3]
 
   import Phoenix.LiveView,
-    only: [push_event: 3, put_flash: 3, stream_insert: 3, stream_delete_by_dom_id: 3]
+    only: [
+      clear_flash: 2,
+      push_event: 3,
+      put_flash: 3,
+      stream_insert: 3,
+      stream_delete_by_dom_id: 3
+    ]
 
   require Logger
 
   alias TalesForge.Game
 
   # The lost submit watchdog on the client waits for this push (#672).
-  @doc "Logs the submit and pushes `submit_received` for the lost submit watchdog (#672)."
+  @doc """
+  Logs the submit and pushes `submit_received` for the lost submit watchdog (#672).
+  Clears the error of an earlier turn (#1093).
+  """
   @spec arrived(Phoenix.LiveView.Socket.t()) :: Phoenix.LiveView.Socket.t()
   def arrived(socket) do
     Logger.info("play submit arrived session=#{socket.assigns.session.id}")
-    push_event(socket, "submit_received", %{})
+    socket |> clear_flash(:error) |> push_event("submit_received", %{})
   end
 
   @doc """

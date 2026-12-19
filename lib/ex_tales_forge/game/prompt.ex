@@ -27,20 +27,19 @@ defmodule TalesForge.Game.Prompt do
 
   @doc "Writes `prompt`."
   @spec build(State.t()) :: State.t()
-  def build(%State{outcome: outcome, session: session} = turn) do
-    Steps.time(:prompt, fn ->
-      context =
-        %{session | world_state: outcome.board.world}
-        |> Context.build_gm_context(outcome.board.cast)
-        |> Map.merge(turn_context(turn))
-        |> put_player_request(turn.opts[:gm_note])
-        |> put_clarify(turn.intent.clarify)
-        |> Map.put(:npc_hooks, npc_hooks(turn))
+  def build(%State{} = turn), do: Steps.time(:prompt, fn -> turn |> Ask.read() |> prompt() end)
 
-      context = Map.put(context, :npc_actor, NpcActor.npc(context.npc_hooks.ask))
+  # The ask can book a refusal on the turn, so the turn comes from Ask.read/1.
+  defp prompt({ask, %State{outcome: outcome, session: session} = turn}) do
+    context =
+      %{session | world_state: outcome.board.world}
+      |> Context.build_gm_context(outcome.board.cast)
+      |> Map.merge(turn_context(turn))
+      |> put_player_request(turn.opts[:gm_note])
+      |> put_clarify(turn.intent.clarify)
+      |> put_npc_hooks(turn, ask)
 
-      %{turn | prompt: %{context: context, messages: messages(turn, context)}}
-    end)
+    %{turn | prompt: %{context: context, messages: messages(turn, context)}}
   end
 
   defp messages(turn, %{npc_actor: nil} = context),
@@ -109,7 +108,11 @@ defmodule TalesForge.Game.Prompt do
   # The hooks and allowed moves of each present NPC for the player character,
   # from the chronicle (#899), and this turn's `/ask` (`Chronicle.Ask`) or
   # `/say` (`Chronicle.Say`, #964).
-  defp npc_hooks(%State{} = turn), do: Hooks.View.for_turn(turn, Ask.read(turn) || Say.read(turn))
+  # The NPC Actor is the NPC of the ask or the say.
+  defp put_npc_hooks(context, %State{} = turn, ask) do
+    hooks = Hooks.View.for_turn(turn, ask || Say.read(turn))
+    Map.merge(context, %{npc_hooks: hooks, npc_actor: NpcActor.npc(hooks.ask)})
+  end
 
   # INTENT_JEV=on: the GM's quote replaces overall_intent in the prompt only.
   defp gm_action(player_action, quote) when is_binary(quote) and quote != "",

@@ -137,6 +137,18 @@ defmodule TalesForge.Game.Turn.FactsOnceTest do
     assert Chronicle.tick(Chronicle.load(s.id)) == tick
   end
 
+  test "a turn whose /ask is refused writes the refusal row and the turn row, with no chronicle_moved" do
+    s = marta()
+    before = chronicle_rows(s.id)
+    ask = %SingleAction{action_type: :speak, target: "marta_kellen"}
+
+    assert {:ok, _payload} = play(s, "/ask marta about nosuchlead", ask)
+
+    assert [%{kind: "chronicle.refusal", payload: refusal}] = new_rows(s.id, before)
+    assert inspect(refusal) =~ "nosuchlead"
+    assert Repo.exists?(from t in TalesForge.Game.Schemas.Turn, where: t.game_session_id == ^s.id)
+  end
+
   test "a turn whose GM call fails writes no chronicle row" do
     s = marta()
     before = chronicle_rows(s.id)

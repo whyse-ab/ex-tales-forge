@@ -448,6 +448,26 @@ defmodule TalesForgeWeb.PlayLiveTest do
     assert has_element?(view, "#act-button:not([disabled])", "Write")
   end
 
+  test "a failed turn shows a player sentence, and the next turn clears it (#1093)",
+       %{conn: conn} do
+    {:ok, session} =
+      Sessions.create_session(%{name: "Moved Tin Valley", adventure_id: "tin_valley"})
+
+    {:ok, view, _html} = live(conn, ~p"/play/#{session.id}")
+
+    send(view.pid, {:turn_failed, :chronicle_moved})
+    html = render(view)
+    assert html =~ "The world moved on while you acted. Please try again."
+    refute html =~ "chronicle_moved"
+
+    send(
+      view.pid,
+      {:turn_completed, %{world_state: session.world_state, llm_source: "mock", entries: []}}
+    )
+
+    refute render(view) =~ "The world moved on while you acted."
+  end
+
   test "on a wide screen the story and the side panels sit in the center", %{conn: conn} do
     {:ok, session} =
       Sessions.create_session(%{name: "Wide Tin Valley", adventure_id: "tin_valley"})
