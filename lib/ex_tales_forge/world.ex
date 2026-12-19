@@ -38,13 +38,15 @@ defmodule TalesForge.World do
   @doc "The session's stored facts by entity id, oldest first."
   @spec stored_facts(String.t()) :: %{String.t() => [fact()]}
   def stored_facts(session_id) do
-    Repo.all(
-      from e in SessionEvent,
-        where: e.game_session_id == ^session_id and e.kind == ^@fact_event,
-        order_by: [asc: e.inserted_at, asc: e.id],
-        select: e.payload
+    from(e in SessionEvent,
+      where: [game_session_id: ^session_id, kind: @fact_event],
+      group_by: e.payload["entity_id"],
+      select:
+        {e.payload["entity_id"],
+         fragment("array_agg(? ORDER BY ?, ?)", e.payload["fact"], e.inserted_at, e.id)}
     )
-    |> Enum.group_by(& &1["entity_id"], & &1["fact"])
+    |> Repo.all()
+    |> Map.new()
   end
 
   # --- Public API for other areas (decision 0012) -----------------------------------
