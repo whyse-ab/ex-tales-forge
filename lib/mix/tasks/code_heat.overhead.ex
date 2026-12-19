@@ -32,7 +32,7 @@ defmodule Mix.Tasks.CodeHeat.Overhead do
 
     workloads = [
       {"small", fn -> TalesForge.Ops.Admin.AppRole.playtest?("tales-forge-playtest") end},
-      {"page", fn -> TalesForgeWeb.AdminSections.breadcrumbs("costs", nil, :local) end}
+      {"page", fn -> TalesForgeWeb.AdminSections.breadcrumbs("costs", nil) end}
     ]
 
     Mix.shell().info("modules=#{length(modules)} runs=#{runs}")
@@ -54,7 +54,7 @@ defmodule Mix.Tasks.CodeHeat.Overhead do
 
     {start_us, {:ok, session}} = :timer.tc(fn -> Maintenance.start_trace(modules) end)
 
-    Enum.each(1..10_000, fn _ -> TalesForgeWeb.AdminSections.breadcrumbs("costs", nil, :local) end)
+    Enum.each(1..10_000, fn _ -> TalesForgeWeb.AdminSections.breadcrumbs("costs", nil) end)
 
     {read_us, rows} = :timer.tc(fn -> Maintenance.read_trace(session, modules) end)
     {stop_us, :ok} = :timer.tc(fn -> Maintenance.stop_trace(session) end)

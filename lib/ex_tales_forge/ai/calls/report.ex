@@ -1,6 +1,6 @@
 defmodule TalesForge.AI.Calls.Metrics do
   @moduledoc """
-  Derived metrics over `ai_calls`, for `/admin/costs` and playtest run reports.
+  Derived metrics over `ai_calls`, for `/admin/operate/costs` and playtest run reports.
 
   - **Breakdown:** count, total and average cost, p50/p90 latency per
     `call_type` and `purpose`, in sections: `"game"`, then the playtest bots

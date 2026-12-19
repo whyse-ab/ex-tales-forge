@@ -2,7 +2,7 @@ defmodule TalesForgeWeb.AdminBreadcrumbsTest do
   @moduledoc """
   Every admin page shows the breadcrumbs, Admin > Section > Page
   (`TalesForgeWeb.Layouts.admin_breadcrumbs/1`), drawn from the regroup's
-  section map (`TalesForgeWeb.AdminSections.breadcrumbs/3`).
+  section map (`TalesForgeWeb.AdminSections.breadcrumbs/2`).
   """
   use TalesForgeWeb.ConnCase, async: false
 

@@ -83,9 +83,6 @@ public TalesForge.AI.LLM.Prose
 files lib/ex_tales_forge/accounts.ex
 files lib/ex_tales_forge/accounts/
 public TalesForge.Accounts
-# The router and its redirect controller read the old admin paths. Before
-# issue 896 the module was in no area (decision 0021, issue 896).
-public TalesForge.Accounts.AdminPaths
 
 [ops]
 files lib/ex_tales_forge/ops.ex

@@ -1,6 +1,6 @@
 defmodule TalesForge.Accounts do
   @moduledoc """
-  Owns: Sign-in with GitHub, X and the reviewer code. Players, the waitlist and admission. The bearer token of the `/internal/*` endpoints. The old admin paths.
+  Owns: Sign-in with GitHub, X and the reviewer code. Players, the waitlist and admission. The bearer token of the `/internal/*` endpoints.
 
   Does not belong here: Characters, also the character of a player (use Characters). Game sessions and turns (use Game). Pages, plugs and controllers (use Web). Which app this is, and other tooling (use Ops).
 
@@ -15,8 +15,6 @@ defmodule TalesForge.Accounts do
       rules.
     * `TalesForge.Accounts.BearerToken`: the token of the machine-to-machine
       `/internal/*` endpoints.
-    * `TalesForge.Accounts.AdminPaths`: the old admin paths and where they
-      redirect.
 
   This module has no functions yet. Other areas still call the modules
   above. Each of these calls is in `.github/areas-allowlist.txt`. A later

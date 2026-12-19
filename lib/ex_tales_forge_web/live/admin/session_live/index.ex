@@ -33,7 +33,6 @@ defmodule TalesForgeWeb.AdminLive.SessionLive.Index do
       socket={@socket}
       flash={@flash}
       active="sessions"
-      other_app_path="/admin/play/sessions"
     >
       <header class="flex items-center justify-between gap-4">
         <div>

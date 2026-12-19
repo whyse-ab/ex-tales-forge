@@ -58,7 +58,6 @@ defmodule Mix.Tasks.Health.Check.Renames do
     {"TalesForge.Items.Goods.Words", "TalesForge.Items.Words"},
     {"TalesForge.GameDebug", "TalesForge.Ops.Admin.Debug"},
     {"TalesForge.AdminAuth", "TalesForge.Accounts.AdminAuth"},
-    {"TalesForge.AdminPaths", "TalesForge.Accounts.AdminPaths"},
     {"TalesForge.BearerToken", "TalesForge.Accounts.BearerToken"},
     {"TalesForge.PlayerAuth", "TalesForge.Accounts.PlayerAuth"},
     {"TalesForge.Players", "TalesForge.Accounts.Players"},

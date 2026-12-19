@@ -80,7 +80,7 @@ defmodule TalesForgeWeb.AdminLive.PlaytestLiveTest do
     # The curated runs are not on this server: their links open them on playtest.
     assert has_element?(
              view,
-             ~s(#batch-baseline-2026-10-07-hawk a[href="https://tales-forge-playtest.fly.dev/admin/playtest/5dc4bfff-db85-42ad-8eba-5044246a427d"]),
+             ~s(#batch-baseline-2026-10-07-hawk a[href="https://tales-forge-playtest.fly.dev/admin/play/runs/5dc4bfff-db85-42ad-8eba-5044246a427d"]),
              "4.86"
            )
 
@@ -110,12 +110,12 @@ defmodule TalesForgeWeb.AdminLive.PlaytestLiveTest do
     # production too), to the turn they talk about where they name one.
     assert has_element?(
              view,
-             ~s(#summary-findings a[href="https://tales-forge-playtest.fly.dev/admin/playtest/761713eb-b3cd-4460-b4d0-34c7ba6f777c"])
+             ~s(#summary-findings a[href="https://tales-forge-playtest.fly.dev/admin/play/runs/761713eb-b3cd-4460-b4d0-34c7ba6f777c"])
            )
 
     assert has_element?(
              view,
-             ~s(#summary-findings a[href="https://tales-forge-playtest.fly.dev/admin/playtest/72d7292e-5df7-4ffa-bd02-1277cc9d081c#turn-4"])
+             ~s(#summary-findings a[href="https://tales-forge-playtest.fly.dev/admin/play/runs/72d7292e-5df7-4ffa-bd02-1277cc9d081c#turn-4"])
            )
 
     # The post-rework batch links its written analysis.
