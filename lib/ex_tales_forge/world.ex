@@ -99,14 +99,14 @@ defmodule TalesForge.World do
 
   @doc """
   The world with character `id` moved from `from` to `to`
-  (`TalesForge.World.Locations.ChildDoors.land/3`).
+  (`TalesForge.World.Locations.Entrance.land/3`).
   """
   @spec land_position(
           map(),
           %{String.t() => [Locations.Grid.t()]},
           {String.t(), String.t() | nil, String.t() | nil}
         ) :: map()
-  defdelegate land_position(world, grids, move), to: Locations.ChildDoors, as: :land
+  defdelegate land_position(world, grids, move), to: Locations.Entrance, as: :land
 
   @doc """
   Walks in compass direction `facing` on `grid` until blocked or on a child door

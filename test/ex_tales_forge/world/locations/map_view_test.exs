@@ -73,7 +73,7 @@ defmodule TalesForge.World.Locations.MapViewTest do
 
     map = World.map_view(w, %{"brenna" => "Brenna Holt"})
 
-    assert Enum.sort_by(map.people, & &1.x) == [
+    assert Enum.sort_by(map.characters, & &1.x) == [
              %{x: 8, y: 5, initial: nil},
              %{x: 10, y: 5, initial: "B"}
            ]

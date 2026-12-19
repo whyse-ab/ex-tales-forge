@@ -926,7 +926,7 @@
   border: 1px solid var(--paper-rule);
 }
 .play-map-you { color: var(--paper-accent); font-weight: 700; }
-.play-map-person {
+.play-map-character {
   display: flex;
   align-items: center;
   justify-content: center;

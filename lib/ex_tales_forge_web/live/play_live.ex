@@ -11,7 +11,7 @@ defmodule TalesForgeWeb.PlayLive do
 
   import TalesForgeWeb.PlayBookmarks, only: [bookmarks_panel: 1]
   import TalesForgeWeb.PlayComponents
-  import TalesForgeWeb.PlayMap, only: [map_panel: 1]
+  import TalesForgeWeb.PlayMap, only: [map_panel: 1, map_of: 2]
   import TalesForgeWeb.PlaySheet
 
   alias TalesForge.Game
@@ -221,22 +221,15 @@ defmodule TalesForgeWeb.PlayLive do
     world = assigns.session.world_state
     character = Map.get(world, "character", %{})
 
-    present = present_npcs(world, assigns.cast, assigns.strangers)
-
     assigns =
       assign(assigns,
-        present_npcs: present,
         location_name: Map.get(world, "location_name", "Unknown"),
         world_clock: Map.get(world, "world_clock", "—"),
         objective: Map.get(world, "objective"),
         character: character,
+        present_npcs: present_npcs(world, assigns.cast, assigns.strangers),
         last_exchange: last_exchange(world),
         quick_stats: quick_stats(character),
-        map:
-          TalesForge.World.map_view(
-            world,
-            for(p <- present, p.known?, into: %{}, do: {p.id, p.name})
-          ),
         input_disabled: input_disabled?(assigns)
       )
 
@@ -293,7 +286,7 @@ defmodule TalesForgeWeb.PlayLive do
             <.bookmarks_panel bookmarks={@bookmarks} />
           </:tab>
           <:tab id="map" label="Map">
-            <.map_panel map={@map} />
+            <.map_panel map={map_of(@session.world_state, @present_npcs)} />
           </:tab>
         </.play_sheet>
       </div>

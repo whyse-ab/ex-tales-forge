@@ -9,6 +9,15 @@ defmodule TalesForgeWeb.PlayMap do
   @arrows %{n: "↑", e: "→", s: "↓", w: "←"}
   @tones 6
 
+  @doc """
+  The map read model of `world`. Only the names of the known characters in
+  `present` show as initials.
+  """
+  @spec map_of(map(), [map()]) :: TalesForge.World.Locations.MapView.t() | nil
+  def map_of(world, present) do
+    TalesForge.World.map_view(world, for(c <- present, c.known?, into: %{}, do: {c.id, c.name}))
+  end
+
   attr :map, :any, required: true, doc: "a TalesForge.World.Locations.MapView, or nil"
 
   @doc "The map of the player character's place, or a short line when the place has no grid."
@@ -25,10 +34,14 @@ defmodule TalesForgeWeb.PlayMap do
       |> Enum.with_index()
       |> Map.new(fn {e, i} -> {e.kind, rem(i, @tones)} end)
 
-    people = Map.new(assigns.map.people, &{{&1.x, &1.y}, &1})
+    characters = Map.new(assigns.map.characters, &{{&1.x, &1.y}, &1})
 
     assigns =
-      assign(assigns, tones: tones, people: people, arrow: @arrows[assigns.map.player.facing])
+      assign(assigns,
+        tones: tones,
+        characters: characters,
+        arrow: @arrows[assigns.map.player.facing]
+      )
 
     ~H"""
     <div id="play-map" data-grid={@map.grid_id} class="mx-auto w-full max-w-[22rem]">
@@ -44,7 +57,7 @@ defmodule TalesForgeWeb.PlayMap do
             cell.label && "play-map-place"
           ]}
         >
-          <.marker cell={cell} map={@map} arrow={@arrow} person={@people[{cell.x, cell.y}]} />
+          <.marker cell={cell} map={@map} arrow={@arrow} character={@characters[{cell.x, cell.y}]} />
         </div>
       </div>
       <ul
@@ -69,7 +82,7 @@ defmodule TalesForgeWeb.PlayMap do
   attr :cell, :map, required: true
   attr :map, :map, required: true
   attr :arrow, :string, required: true
-  attr :person, :map, default: nil
+  attr :character, :map, default: nil
 
   defp marker(%{cell: %{x: x, y: y}, map: %{player: %{x: x, y: y}}} = assigns) do
     ~H"""
@@ -77,9 +90,9 @@ defmodule TalesForgeWeb.PlayMap do
     """
   end
 
-  defp marker(%{person: %{}} = assigns) do
+  defp marker(%{character: %{}} = assigns) do
     ~H"""
-    <span class="play-map-person" data-person>{@person.initial}</span>
+    <span class="play-map-character" data-character>{@character.initial}</span>
     """
   end
 

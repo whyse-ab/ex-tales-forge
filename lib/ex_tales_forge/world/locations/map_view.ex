@@ -18,7 +18,13 @@ defmodule TalesForge.World.Locations.MapView do
   alias TalesForge.World.Locations.Sight
   alias TalesForge.World.Locations.View
 
-  defstruct grid_id: nil, scale: nil, cells: [], player: nil, places: [], people: [], legend: []
+  defstruct grid_id: nil,
+            scale: nil,
+            cells: [],
+            player: nil,
+            places: [],
+            characters: [],
+            legend: []
 
   @type cell :: %{
           x: integer(),
@@ -33,7 +39,7 @@ defmodule TalesForge.World.Locations.MapView do
           cells: [cell()],
           player: %{x: integer(), y: integer(), facing: Position.facing()},
           places: [%{id: String.t(), name: String.t(), x: integer(), y: integer()}],
-          people: [%{x: integer(), y: integer(), initial: String.t() | nil}],
+          characters: [%{x: integer(), y: integer(), initial: String.t() | nil}],
           legend: [%{char: String.t(), kind: String.t()}]
         }
 
@@ -72,7 +78,7 @@ defmodule TalesForge.World.Locations.MapView do
       cells: cells,
       player: %{x: x, y: y, facing: pos.facing},
       places: places,
-      people: people(world, {grid, pos}, who),
+      characters: characters(world, {grid, pos}, who),
       legend: cells |> Enum.map(&%{char: &1.char, kind: &1.kind}) |> Enum.uniq()
     }
   end
@@ -94,7 +100,7 @@ defmodule TalesForge.World.Locations.MapView do
 
   defp places(_world, _grid), do: []
 
-  defp people(world, {grid, pos}, {pc, known}) do
+  defp characters(world, {grid, pos}, {pc, known}) do
     seen = grid |> Sight.view(pos.cell) |> MapSet.new()
 
     for {id, other} <- Map.get(world, "positions", %{}),
