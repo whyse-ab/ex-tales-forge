@@ -326,7 +326,6 @@ defmodule TalesForge.Game.Chronicle.Commands do
     alias TalesForge.Game.Chronicle.Commands.Checks
     alias TalesForge.Game.Chronicle.Commands.Grammar
     alias TalesForge.Game.Chronicle.Facts
-    alias TalesForge.World
 
     @behaviour Grammar
 
@@ -363,9 +362,9 @@ defmodule TalesForge.Game.Chronicle.Commands do
 
     defp buy(rows, actor, {npc, want, stocked}) do
       with {:ok, item} <- stocked,
+           {:ok, n} <- Checks.stock(rows, npc, {item, Checks.one(want)}),
            price = Facts.price(rows, npc, item),
            :ok <- Checks.priced(rows, {npc, item}, price),
-           n = Checks.one(want),
            do: Accept.sale(rows, actor, {npc, item, n, price * n})
     end
   end

@@ -221,6 +221,15 @@ defmodule TalesForge.Game.Chronicle.GoodsTest do
       assert stock(id, "brenna") == [{"stew", 3}]
       assert tick(id) == 0
     end
+
+    test "/buy more than a seller has moves no stock and no coin", %{id: id} do
+      assert {:refused, _} = cmd(id, "gavin", "/buy 5 stew from brenna")
+      assert refusals(id) == ["Brenna has no stew"]
+      assert stock(id, "brenna") == [{"stew", 3}]
+      assert purse(id, "gavin") == 523
+      assert purse(id, "brenna") == 20
+      assert tick(id) == 0
+    end
   end
 
   describe "coins" do
@@ -325,6 +334,23 @@ defmodule TalesForge.Game.Chronicle.GoodsTest do
       assert {:refused, _} = cmd(id, "gavin", "/accept")
       assert refusals(id) == ["Brenna has no stew"]
       assert purse(id, "gavin") == 523
+      assert tick(id) == tick
+    end
+
+    test "/accept is refused when the stock falls below the offer, and nothing moves", %{id: id} do
+      cmd(id, "brenna", "/offer 3 stew")
+
+      Instance.chronicle(
+        id,
+        {:seed, [%{"fact" => "at", "thing" => "stew", "place" => "bar_counter", "quantity" => 2}]}
+      )
+
+      tick = tick(id)
+
+      assert {:refused, _} = cmd(id, "gavin", "/accept")
+      assert refusals(id) == ["Brenna has no stew"]
+      assert purse(id, "gavin") == 523
+      assert purse(id, "brenna") == 20
       assert tick(id) == tick
     end
 

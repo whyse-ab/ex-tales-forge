@@ -48,6 +48,9 @@ defmodule TalesForge.Game.Chronicle.Commands.Accept do
 
       {:ok, facts ++ Checks.pay(rows, {buyer, seller}, copper),
        "You buy #{Checks.some(rows, item, n)} from #{Facts.name(rows, seller)} for #{World.money(copper)}."}
+    else
+      {:ok, _less} -> {:refused, "#{Facts.name(rows, seller)} has no #{Facts.name(rows, item)}"}
+      refused -> refused
     end
   end
 end
