@@ -20,8 +20,9 @@ defmodule TalesForge.WorldTest do
   test "stored_facts reads the world_fact rows of the session by entity, oldest first" do
     {:ok, session} = Sessions.create_session(%{name: "World", adventure_id: "tin_valley"})
 
-    for text <- ["The inn has a blue door.", "The inn smells of stew."] do
-      %SessionEvent{}
+    # inserted_at has second precision, so each row gets its own second.
+    for {text, second} <- [{"The inn has a blue door.", 0}, {"The inn smells of stew.", 1}] do
+      %SessionEvent{inserted_at: DateTime.add(~U[2026-12-19 10:00:00Z], second)}
       |> SessionEvent.changeset(%{
         game_session_id: session.id,
         kind: "world_fact",
