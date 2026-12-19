@@ -37,7 +37,7 @@ defmodule TalesForge.Ops.Playtest.ReportsTest do
 
       assert t2.events == [
                "(hidden) turn.outcome: Rejected: sell (smith). Reason: not in inventory " <>
-                 "Coins: no change (30 copper in total). Items: no change. " <>
+                 "Coins: no change (3 silver in total). Items: no change. " <>
                  "Time: no change. Location: inn (no move)."
              ]
 

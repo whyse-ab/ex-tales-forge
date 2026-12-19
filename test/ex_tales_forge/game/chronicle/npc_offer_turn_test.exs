@@ -265,4 +265,46 @@ defmodule TalesForge.Game.Chronicle.NpcOfferTurnTest do
     assert Chronicle.open_offer(rows(id), me) == nil
     assert goods(id, me) == before
   end
+
+  # Issue #1084 (#1078, #1080, decision 0081): a buy that names the offered
+  # room settles the open offer, and the line states the fewest coins.
+  describe "Valley Inn room quote, then a buy in natural words" do
+    setup %{id: id} do
+      Application.put_env(:ex_tales_forge, :chronicle_talk_reads, %{
+        "I'll take the room for the night." => %{verb: "/buy", item: "room"}
+      })
+
+      say(id, "/say How much is a room for the night? to brenna")
+      :ok
+    end
+
+    test ~s("I'll take the room for the night." buys the room for 3 silver),
+         %{id: id, me: me, brenna: brenna} do
+      assert coins(id, me) == "2g 10s 0c"
+      left = rooms(id, brenna)
+
+      assert {:ok, %{status: :chronicle, said: said}} =
+               Sessions.submit_message(id, "I'll take the room for the night.")
+
+      assert %Command{verb: :buy} = said.command
+      assert {:ok, line} = said.outcome
+      assert line =~ "for 3 silver."
+      refute line =~ "30 copper"
+      assert coins(id, me) == "2g 7s 0c"
+      assert rooms(id, brenna) == left - 1
+      assert Chronicle.open_offer(rows(id), me) == nil
+    end
+
+    test ~s("ok" gives the same buy and the same line), %{id: id, me: me} do
+      assert {:ok, %{status: :chronicle, said: said}} = Sessions.submit_message(id, "ok")
+      assert %Command{verb: :accept} = said.command
+      assert {:ok, line} = said.outcome
+      assert line =~ "for 3 silver."
+      assert coins(id, me) == "2g 7s 0c"
+    end
+  end
+
+  defp coins(id, me) do
+    TalesForge.Game.PlayPanel.format_coins(%{"copper" => Chronicle.purse(rows(id), me)})
+  end
 end
