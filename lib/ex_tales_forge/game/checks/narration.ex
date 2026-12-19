@@ -275,8 +275,7 @@ defmodule TalesForge.Game.Checks.Gestures do
   count as the same gesture, and the `phrase` as written.
 
   `TalesForge.Game.Context` reads the narration of the last four turns
-  (`recent_turns/0`), and `prompt_section/1` lists their gestures in the per-turn part of
-  the GM prompt as spent. After the GM replies, `repeats/2` finds the ones it
+  (`recent_turns/0`). After the GM replies, `repeats/2` finds the ones it
   used anyway and `log_repeats/3` logs them. Nothing here calls a model or
   touches the database.
   """

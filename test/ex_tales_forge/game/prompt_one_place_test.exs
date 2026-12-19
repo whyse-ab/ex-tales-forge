@@ -5,7 +5,7 @@ defmodule TalesForge.Game.PromptOnePlaceTest do
   and no list of the people elsewhere. The GM prompt has no NPC memory: it
   gets only what the player character knows (#1029). A memory that the GM
   reply offers is not in the prompt: the GM writes no state. An earlier turn with
-  the same words as the current line keeps its outcome.
+  the same words as the current line keeps its reply.
   """
   use TalesForge.DataCase, async: false
 
@@ -53,7 +53,7 @@ defmodule TalesForge.Game.PromptOnePlaceTest do
 
     assert count(prompt, @line) == 1
     assert prompt =~ ~s("overall_intent": "#{@line}")
-    assert prompt =~ "- I order an ale → none"
+    assert prompt =~ "- Player: I order an ale\n  Reply: The innkeeper nods."
     assert count(prompt, @blurb) == 1
     assert count(prompt, "valley_inn") == 1
     assert count(per_turn, "Valley Inn") == 1
@@ -69,10 +69,10 @@ defmodule TalesForge.Game.PromptOnePlaceTest do
     refute prompt =~ "## NPC Memories"
   end
 
-  test "an earlier turn with the same words keeps its outcome", %{session: session} do
+  test "an earlier turn with the same words keeps its reply", %{session: session} do
     prompt = last_prompt(session, ["I order an ale", @line, @line])
 
-    assert count(prompt, "- #{@line} → none") == 1
+    assert count(prompt, "- Player: #{@line}") == 1
     assert prompt =~ ~s("overall_intent": "#{@line}")
   end
 

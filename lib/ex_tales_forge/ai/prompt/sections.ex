@@ -83,30 +83,12 @@ defmodule TalesForge.AI.Prompt.Sections.Characters do
       )
 end
 
-defmodule TalesForge.AI.Prompt.Sections.Gestures do
-  @moduledoc """
-  The gestures the GM used in recent turns (`TalesForge.Game.Checks.Gestures`).
-
-      iex> TalesForge.AI.Prompt.Sections.Gestures.text([])
-      nil
-  """
-  use TalesForge.AI.Prompt.Section, id: :gestures, slot: :turn
+defmodule TalesForge.AI.Prompt.Sections.Exchange do
+  @moduledoc false
+  use TalesForge.AI.Prompt.Section, id: :exchange, slot: :turn
 
   @impl true
-  def render(ctx), do: text(Map.get(ctx.data, :recent_gestures))
-
-  @doc "The section listing spent gestures, or nil when there are none."
-  @spec text([TalesForge.Game.Checks.Gestures.t()] | nil) :: String.t() | nil
-  def text(nil), do: nil
-  def text([]), do: nil
-
-  def text(gestures) do
-    lines = Enum.map_join(gestures, "\n", &"- #{&1.phrase}")
-
-    "## Gestures already used (recent turns)\n" <>
-      lines <>
-      "\nThese are spent: do not use them again, nor the same motion with the same body part or prop."
-  end
+  def render(ctx), do: TalesForge.Game.Context.exchange_section(ctx.data)
 end
 
 defmodule TalesForge.AI.Prompt.Sections.SceneNow do
