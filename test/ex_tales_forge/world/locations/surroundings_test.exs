@@ -14,7 +14,7 @@ defmodule TalesForge.World.Locations.SurroundingsTest do
   test "from the main door: the hearth ahead, the kitchen hidden behind the brickwork" do
     seen = Surroundings.of(inn(), Position.start(inn()))
 
-    assert %{distance_m: 6.0, cell: {9, 6, 0}} =
+    assert %{distance_m: 6, cell: {9, 6, 0}} =
              Enum.find(seen, &(&1.item == "open hearth" and &1.dir == :ahead))
 
     assert [%{dir: :left}] = find(seen, "stairs up")
@@ -34,10 +34,10 @@ defmodule TalesForge.World.Locations.SurroundingsTest do
     facing = Surroundings.of(grid, at_hearth)
     turned = Surroundings.of(grid, Move.turn(at_hearth, :around))
 
-    assert %{distance_m: 1.0} =
+    assert %{distance_m: 1} =
              Enum.find(facing, &(&1.item == "open hearth" and &1.dir == :ahead))
 
-    assert %{distance_m: 1.0} =
+    assert %{distance_m: 1} =
              Enum.find(turned, &(&1.item == "open hearth" and &1.dir == :behind))
 
     assert [%{dir: :behind}] = find(facing, "main door")
@@ -69,5 +69,25 @@ defmodule TalesForge.World.Locations.SurroundingsTest do
 
     assert [_] = find(Surroundings.of(window, Position.start(grid)), "window")
     assert Surroundings.of(wall, Position.start(grid)) == []
+  end
+
+  # Issue #1068: whole metres below 10 m, the nearest 5 m from 10 m up.
+  test "round_m/1 gives plain whole metres" do
+    assert Surroundings.round_m(44.5) == 45
+    assert Surroundings.round_m(6.3) == 6
+    assert Surroundings.round_m(12.4) == 10
+    assert Surroundings.round_m(9.4) == 9
+  end
+
+  test "text/1 has no decimals" do
+    seen = [
+      %TalesForge.World.Locations.Seen{
+        item: "creek",
+        dir: :ahead,
+        distance_m: Surroundings.round_m(44.5)
+      }
+    ]
+
+    assert Surroundings.text(seen) == "ahead: creek 45 m"
   end
 end

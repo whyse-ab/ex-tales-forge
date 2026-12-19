@@ -14,6 +14,7 @@ defmodule TalesForge.World.Locations.Around do
   alias TalesForge.World.Locations.Position
   alias TalesForge.World.Locations.Seen
   alias TalesForge.World.Locations.Sight
+  alias TalesForge.World.Locations.Surroundings
   alias TalesForge.World.Locations.TerrainEvents
 
   @unlisted [
@@ -63,7 +64,7 @@ defmodule TalesForge.World.Locations.Around do
     do: "#{item} door behind you, 0 m"
 
   defp around_item(%Seen{item: item, distance_m: dist, cell: cell}, origin),
-    do: "#{item} to the #{compass_dir(origin, cell)}, #{metres(dist)} m"
+    do: "#{item} to the #{compass_dir(origin, cell)}, #{dist} m"
 
   defp compass_dir({px, py, _pz}, {x, y, _z}) do
     {dx, dy} = {x - px, y - py}
@@ -81,13 +82,10 @@ defmodule TalesForge.World.Locations.Around do
       (cell != pos.cell and Grid.at(grid, cell).item not in @unlisted)
   end
 
-  defp metres(m) when m == trunc(m), do: Integer.to_string(trunc(m))
-  defp metres(m), do: Float.to_string(m)
-
   defp seen({grid, pos}, {x, y, _z} = cell, doors) do
     {px, py, _pz} = pos.cell
     {dx, dy} = {x - px, y - py}
-    distance = Float.round(:math.sqrt(dx * dx + dy * dy) * grid.cell_m * 2) / 2
+    distance = Surroundings.round_m(:math.sqrt(dx * dx + dy * dy) * grid.cell_m)
 
     %Seen{
       item: item(grid, cell, doors),

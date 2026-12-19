@@ -902,7 +902,8 @@
   max-width: none;
 }
 
-/* Play page Map tab (#1066): one tone per legend kind, from the paper palette. */
+/* Play page Map tab (#1066, #1068): parchment-atlas tones by terrain meaning,
+   light cell borders, lettered entrances and numbered characters. */
 .play-map-cell {
   position: relative;
   display: flex;
@@ -911,13 +912,18 @@
   min-width: 0;
   font-size: 0.7rem;
   line-height: 1;
+  box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.35);
 }
-.play-map-tone-0 { background: var(--paper-panel); }
-.play-map-tone-1 { background: var(--paper-rule); }
-.play-map-tone-2 { background: var(--paper-margin); }
-.play-map-tone-3 { background: color-mix(in srgb, var(--paper-muted) 45%, var(--paper-bg)); }
-.play-map-tone-4 { background: color-mix(in srgb, var(--paper-ok-bg) 70%, var(--paper-bg)); }
-.play-map-tone-5 { background: color-mix(in srgb, var(--paper-info-bg) 70%, var(--paper-bg)); }
+.play-map-tone-paper { background: var(--paper-panel); }
+.play-map-tone-timber { background: #6b5344; }
+.play-map-tone-ochre { background: #a88e68; }
+.play-map-tone-road { background: #cbb38a; }
+.play-map-tone-sage { background: #c9d1b8; }
+.play-map-tone-olive { background: #6f8463; }
+.play-map-tone-stone { background: #9b9488; }
+.play-map-tone-slate { background: #7e9eb0; }
+.play-map-tone-ember { background: #c25934; }
+.play-map-tone-walnut { background: #5a4232; }
 .play-map-place { box-shadow: inset 0 0 0 2px var(--paper-accent); }
 .play-map-swatch {
   display: inline-block;
@@ -925,15 +931,42 @@
   height: 0.75rem;
   border: 1px solid var(--paper-rule);
 }
-.play-map-you { color: var(--paper-accent); font-weight: 700; }
-.play-map-character {
-  display: flex;
+.play-map-you {
+  color: #8b1e1e;
+  font-weight: 800;
+  font-size: 0.85rem;
+  text-shadow: 0 0 2px #fffdf6, 0 0 2px #fffdf6, 0 0 3px #fffdf6;
+}
+.play-map-letter {
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 80%;
-  height: 80%;
-  border-radius: 9999px;
-  background: var(--paper-ink);
-  color: var(--paper-panel);
+  min-width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 2px;
+  background: #fffdf6;
+  color: #2b1d14;
   font-size: 0.55rem;
+  font-weight: 700;
+}
+.play-map-letter-corner {
+  position: absolute;
+  top: 0;
+  left: 0;
+  min-width: 0.5rem;
+  height: 0.5rem;
+  font-size: 0.4rem;
+}
+.play-map-character {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 9999px;
+  background: #2b1d14;
+  color: #fffdf6;
+  box-shadow: 0 0 0 1px #fffdf6;
+  font-size: 0.55rem;
+  font-weight: 700;
 }

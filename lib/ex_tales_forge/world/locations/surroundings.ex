@@ -1,13 +1,13 @@
 defmodule TalesForge.World.Locations.Seen do
   @moduledoc "One item a character sees, which way and how far (`TalesForge.World.Locations.Surroundings`)."
 
-  defstruct item: nil, dir: nil, distance_m: 0.0, cell: nil
+  defstruct item: nil, dir: nil, distance_m: 0, cell: nil
 
   @type dir :: :ahead | :right | :behind | :left
   @type t :: %__MODULE__{
           item: String.t(),
           dir: dir(),
-          distance_m: float(),
+          distance_m: non_neg_integer(),
           cell: TalesForge.World.Locations.Grid.coord()
         }
 end
@@ -60,7 +60,7 @@ defmodule TalesForge.World.Locations.Surroundings do
   @doc """
   The surroundings as prompt lines.
 
-      iex> TalesForge.World.Locations.Surroundings.text([%TalesForge.World.Locations.Seen{item: "open hearth", dir: :ahead, distance_m: 6.0}])
+      iex> TalesForge.World.Locations.Surroundings.text([%TalesForge.World.Locations.Seen{item: "open hearth", dir: :ahead, distance_m: 6}])
       "ahead: open hearth 6 m"
   """
   @spec text([Seen.t()]) :: String.t()
@@ -72,15 +72,23 @@ defmodule TalesForge.World.Locations.Surroundings do
     end)
   end
 
-  defp item_text(seen), do: "#{seen.item} #{metres(seen.distance_m)} m"
+  defp item_text(seen), do: "#{seen.item} #{seen.distance_m} m"
 
-  defp metres(m) when m == trunc(m), do: Integer.to_string(trunc(m))
-  defp metres(m), do: Float.to_string(m)
+  @doc """
+  A distance in whole metres below 10 m and to the nearest 5 m from 10 m up
+  (#1068), so prose reads "45 m", not "44.5 m".
+
+      iex> Enum.map([6.3, 12.4, 44.5], &TalesForge.World.Locations.Surroundings.round_m/1)
+      [6, 10, 45]
+  """
+  @spec round_m(number()) :: non_neg_integer()
+  def round_m(m) when m < 9.5, do: round(m)
+  def round_m(m), do: round(m / 5) * 5
 
   defp seen(grid, pos, {x, y, _z} = cell) do
     {px, py, _pz} = pos.cell
     {dx, dy} = {x - px, y - py}
-    distance = Float.round(:math.sqrt(dx * dx + dy * dy) * grid.cell_m * 2) / 2
+    distance = round_m(:math.sqrt(dx * dx + dy * dy) * grid.cell_m)
 
     %Seen{
       item: Grid.at(grid, cell).item,

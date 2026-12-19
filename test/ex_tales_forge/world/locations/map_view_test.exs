@@ -32,7 +32,7 @@ defmodule TalesForge.World.Locations.MapViewTest do
       assert length(map.cells) == 400
       assert map.player == %{x: unquote(x), y: unquote(y), facing: unquote(facing)}
 
-      used = map.cells |> Enum.map(& &1.kind) |> Enum.uniq() |> Enum.sort()
+      used = for(c <- map.cells, c.label == nil, uniq: true, do: c.kind) |> Enum.sort()
       assert map.legend |> Enum.map(& &1.kind) |> Enum.sort() == used
 
       for %{x: px, y: py} = place <- map.places do
@@ -44,6 +44,26 @@ defmodule TalesForge.World.Locations.MapViewTest do
         {id, dx, dy} -> assert %{id: ^id, x: ^dx, y: ^dy} = Enum.find(map.places, &(&1.id == id))
         nil -> :ok
       end
+    end
+  end
+
+  test "the village entrances get letters in a fixed order and show once in the legend" do
+    w = world("tin_valley_village", {2, 4, 0}, :e)
+    map = World.map_view(w, %{})
+
+    assert Enum.map(map.places, &{&1.letter, &1.name}) ==
+             Enum.map(World.map_view(w, %{}).places, &{&1.letter, &1.name})
+
+    letters = Enum.map(map.places, & &1.letter)
+    assert letters == Enum.map(0..(length(letters) - 1), &<<?A + &1>>)
+    assert Enum.map(map.places, &{&1.y, &1.x}) == Enum.sort(Enum.map(map.places, &{&1.y, &1.x}))
+
+    kinds = Enum.map(map.legend, & &1.kind)
+    assert kinds == Enum.uniq(kinds)
+
+    for name <- ["Valley Inn", "Market Square", "Inn yard", "Brask's forge", "Maude's cottage"] do
+      assert Enum.count(map.places, &(&1.name == name)) == 1
+      refute name in kinds
     end
   end
 
@@ -59,7 +79,7 @@ defmodule TalesForge.World.Locations.MapViewTest do
     assert World.map_view(w, %{}) == nil
   end
 
-  test "a stranger has no name, a known character has an initial, and hidden things never show" do
+  test "characters get numbers in {y, x} order, a stranger has no name, and hidden things never show" do
     w =
       world("valley_inn", {9, 5, 0}, :s)
       |> Positions.put("brenna", %Position{grid_id: "valley_inn", cell: {10, 5, 0}, facing: :w})
@@ -74,12 +94,12 @@ defmodule TalesForge.World.Locations.MapViewTest do
     map = World.map_view(w, %{"brenna" => "Brenna Holt"})
 
     assert Enum.sort_by(map.characters, & &1.x) == [
-             %{x: 8, y: 5, initial: nil},
-             %{x: 10, y: 5, initial: "B"}
+             %{x: 8, y: 5, number: 1, name: nil},
+             %{x: 10, y: 5, number: 2, name: "Brenna Holt"}
            ]
 
     refute inspect(map) =~ "chest"
-    refute inspect(map) =~ "Brenna"
+    refute inspect(World.map_view(w, %{})) =~ "Brenna"
   end
 
   test "it reads positions in their stored JSON form" do

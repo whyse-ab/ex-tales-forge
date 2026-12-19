@@ -1,16 +1,23 @@
 defmodule TalesForge.World.Locations.MapView do
   @moduledoc """
   The read model of the play page Map tab (#1066): the grid that the player
-  character stands in, with its position and facing, the child places on
-  their door cells, the other characters that it sees, and the legend kinds
-  that the map uses. Pure.
+  character stands in, with its position and facing, the lettered entrances,
+  the numbered characters that it sees, and the terrain legend kinds that the
+  map uses (#1068). Pure.
+
+  Entrances come from `TalesForge.World.Locations.Entrances`. Each other character in sight gets a number `1`, `2`, `3` ... in
+  `{y, x}` order, then by id. Numbers are per map view, not stable ids. The
+  terrain legend leaves out the kinds that show only on entrance cells, so
+  each entrance shows once in the legend, as its letter.
 
   The map shows only grid cells and characters. Containers, items and
   secrets are not on the grid, so the map never draws them. A character
   shows only on a cell that the player character sees (`Sight.view/2`).
-  A character that the player character does not know has no initial.
+  A character that the player character does not know has no name: the page
+  shows it as a stranger (decision 0068).
   """
 
+  alias TalesForge.World.Locations.Entrances
   alias TalesForge.World.Locations.Grid
   alias TalesForge.World.Locations.Pack
   alias TalesForge.World.Locations.Position
@@ -38,8 +45,12 @@ defmodule TalesForge.World.Locations.MapView do
           scale: String.t(),
           cells: [cell()],
           player: %{x: integer(), y: integer(), facing: Position.facing()},
-          places: [%{id: String.t(), name: String.t(), x: integer(), y: integer()}],
-          characters: [%{x: integer(), y: integer(), initial: String.t() | nil}],
+          places: [
+            %{id: String.t(), name: String.t(), letter: String.t(), x: integer(), y: integer()}
+          ],
+          characters: [
+            %{x: integer(), y: integer(), number: pos_integer(), name: String.t() | nil}
+          ],
           legend: [%{char: String.t(), kind: String.t()}]
         }
 
@@ -68,7 +79,7 @@ defmodule TalesForge.World.Locations.MapView do
   defp settle(world, _pc), do: world
 
   defp build(world, {grid, %Position{cell: {x, y, _z}} = pos}, who) do
-    places = places(world, grid)
+    places = Entrances.of(world, grid)
     labels = Map.new(places, &{{&1.x, &1.y}, &1.name})
     cells = cells(grid, labels)
 
@@ -79,7 +90,7 @@ defmodule TalesForge.World.Locations.MapView do
       player: %{x: x, y: y, facing: pos.facing},
       places: places,
       characters: characters(world, {grid, pos}, who),
-      legend: cells |> Enum.map(&%{char: &1.char, kind: &1.kind}) |> Enum.uniq()
+      legend: legend(cells)
     }
   end
 
@@ -90,31 +101,25 @@ defmodule TalesForge.World.Locations.MapView do
     end
   end
 
-  defp places(%{"locations" => %{} = locations}, %Grid{id: id, z: 0}) do
-    for {child, %{"parent" => ^id, "at" => [x, y]} = place} <- locations,
-        is_integer(x) and is_integer(y) do
-      %{id: child, name: Map.get(place, "name", child), x: x, y: y}
-    end
-    |> Enum.sort_by(&{&1.y, &1.x})
-  end
-
-  defp places(_world, _grid), do: []
+  # Terrain kinds only: an entrance shows in the legend as its letter.
+  defp legend(cells),
+    do: for(cell <- cells, cell.label == nil, uniq: true, do: %{char: cell.char, kind: cell.kind})
 
   defp characters(world, {grid, pos}, {pc, known}) do
     seen = grid |> Sight.view(pos.cell) |> MapSet.new()
 
-    for {id, other} <- Map.get(world, "positions", %{}),
-        id != pc and in_sight?(other, grid, seen),
-        do: marker(other, known[id])
+    for {id, %Position{cell: {x, y, _z}} = other} <- Map.get(world, "positions", %{}),
+        id != pc and in_sight?(other, grid, seen) do
+      {{y, x, id}, known[id]}
+    end
+    |> Enum.sort()
+    |> Enum.with_index(&number/2)
   end
 
-  defp marker(%Position{cell: {x, y, _z}}, name), do: %{x: x, y: y, initial: initial(name)}
+  defp number({{y, x, _id}, name}, i), do: %{x: x, y: y, number: i + 1, name: name}
 
   defp in_sight?(%Position{grid_id: id, cell: cell}, %Grid{id: id}, seen),
     do: MapSet.member?(seen, cell)
 
   defp in_sight?(_other, _grid, _seen), do: false
-
-  defp initial(name) when is_binary(name) and name != "", do: String.first(name)
-  defp initial(_unknown), do: nil
 end
