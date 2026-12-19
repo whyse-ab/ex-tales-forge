@@ -85,8 +85,8 @@ defmodule TalesForge.Game.Chronicle.Facts do
   def coins(rows, who), do: Prices.money(purse(rows, who))
 
   @doc "The items `seller` has in stock and sells, with the price of each: the seller's allowed moves."
-  @spec wares([row()], String.t()) :: [%{item: String.t(), copper: integer()}]
-  def wares(rows, seller) do
+  @spec items_for_sale([row()], String.t()) :: [%{item: String.t(), copper: integer()}]
+  def items_for_sale(rows, seller) do
     for %{id: item, name: name} <- stock(rows, seller),
         price = price(rows, seller, item),
         price != nil,

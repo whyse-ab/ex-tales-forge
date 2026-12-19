@@ -139,7 +139,7 @@ defmodule TalesForge.Game.Chronicle.NpcOfferTurnTest do
     assert goods(id, me) == before
   end
 
-  test "\"any bread?\" when Brenna has no bread lists her wares, opens no offer and moves nothing",
+  test "\"any bread?\" when Brenna has no bread lists her inventory, opens no offer and moves nothing",
        %{id: id, me: me, brenna: brenna} do
     Chronicle.run(
       id,
@@ -181,7 +181,7 @@ defmodule TalesForge.Game.Chronicle.NpcOfferTurnTest do
 
   test "a question to Rusk, who sells nothing, opens no offer", %{id: id, me: me, rusk: rusk} do
     assert is_binary(rusk)
-    assert Facts.wares(rows(id), rusk) == []
+    assert Facts.items_for_sale(rows(id), rusk) == []
     here(id, [rusk])
 
     say(id, "/say what does ale cost? to rusk")

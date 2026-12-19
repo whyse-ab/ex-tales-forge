@@ -54,7 +54,7 @@ defmodule TalesForge.Game.Chronicle.Layers.Stack do
       Layers.verb(Commands.Sell, sell_targets(rows, actor, seen.people)) ++
       Layers.verb(Commands.Drop, carried) ++
       Layers.verb(Commands.Give, give_targets({rows, actor}, {carried, people})) ++
-      Layers.verb(Commands.Offer, wares(rows, actor)) ++
+      Layers.verb(Commands.Offer, items_for_sale(rows, actor)) ++
       Layers.Hooks.visible(rows, actor, seen.people)
   end
 
@@ -71,7 +71,7 @@ defmodule TalesForge.Game.Chronicle.Layers.Stack do
   defp say_verb(%{people: []}), do: []
   defp say_verb(_seen), do: [%{verb: Commands.Say.grammar().verb, targets: []}]
 
-  defp wares(rows, actor), do: Enum.map(Facts.wares(rows, actor), & &1.item)
+  defp items_for_sale(rows, actor), do: Enum.map(Facts.items_for_sale(rows, actor), & &1.item)
 
   # The targets of /give: each carried item to each present person, and
   # "1 copper" to each present person when the actor has coin.

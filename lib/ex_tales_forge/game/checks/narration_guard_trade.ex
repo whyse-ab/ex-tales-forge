@@ -2,9 +2,9 @@ defmodule TalesForge.Game.Checks.NarrationGuard.Trade do
   @moduledoc """
   The narration guard on a price question to a seller (#989, decision 0053,
   `TalesForge.Game.Checks.NarrationGuard`). The engine opened the offer, or
-  the seller tells the wares. The narration may quote only those prices,
+  the seller tells the inventory. The narration may quote only those prices,
   and it may not tell a payment or hand over goods: the player pays only
-  with `/accept`. The replacement line is the offer, or the wares and prices.
+  with `/accept`. The replacement line is the offer, or the inventory and prices.
   """
 
   alias TalesForge.Game.Chronicle.Say
@@ -53,14 +53,14 @@ defmodule TalesForge.Game.Checks.NarrationGuard.Trade do
       for [phrase] <- Regex.scan(@handed_re, text), do: %{kind: :goods, detail: phrase}
   end
 
-  @doc "The line that replaces a flagged narration: the seller says the offer, or the wares."
+  @doc "The line that replaces a flagged narration: the seller says the offer, or the inventory."
   @spec replacement(Facts.t()) :: String.t()
   def replacement(%{seller: who, offer: %{item: item, copper: copper}}),
     do: "#{who} says, \"#{String.capitalize(item)}, #{TalesForge.World.money(copper)}.\""
 
-  def replacement(%{seller: who, wares: wares}),
-    do: "#{who} says, \"I have #{Facts.list(wares)}.\""
+  def replacement(%{seller: who, items: inventory}),
+    do: "#{who} says, \"I have #{Facts.list(inventory)}.\""
 
   defp prices(%{offer: %{copper: copper}}), do: [copper]
-  defp prices(%{wares: wares}), do: Enum.map(wares, & &1.copper)
+  defp prices(%{items: inventory}), do: Enum.map(inventory, & &1.copper)
 end

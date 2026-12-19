@@ -65,7 +65,7 @@ defmodule TalesForge.Game.Chronicle.Cast do
           select: c.id
       )
 
-    if id && Facts.wares(Chronicle.load(session_id), id) != [], do: id
+    if id && Facts.items_for_sale(Chronicle.load(session_id), id) != [], do: id
   end
 
   @doc "The chronicle id of the session's player character: its row id, or nil."

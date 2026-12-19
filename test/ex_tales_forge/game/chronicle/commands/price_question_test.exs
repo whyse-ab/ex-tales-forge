@@ -57,8 +57,8 @@ defmodule TalesForge.Game.Chronicle.Commands.PriceQuestionTest do
   end
 
   for words <- ["any bread?", "what do you sell?", "ale or stew?", "What's on the menu?"] do
-    test "#{inspect(words)} names no single ware: Brenna tells her wares" do
-      assert PriceQuestion.reply(@rows, "brenna", unquote(words)) == :wares
+    test "#{inspect(words)} names no single item: Brenna tells her inventory" do
+      assert PriceQuestion.reply(@rows, "brenna", unquote(words)) == :inventory
     end
   end
 

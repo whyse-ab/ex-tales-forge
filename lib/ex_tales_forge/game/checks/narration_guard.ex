@@ -14,7 +14,7 @@ defmodule TalesForge.Game.Checks.NarrationGuard do
       traders nor in the turn's trade outcome ("bread and cheese instead");
     * on a price question to a seller (`:trade`, #989), break its facts
       (`TalesForge.Game.Checks.NarrationGuard.Trade`). A price question
-      always applies, and its replacement is the offer or the wares.
+      always applies, and its replacement is the offer or the inventory.
 
   Number words count too ("thirty copper", "ninety-seven copper").
 
@@ -448,7 +448,7 @@ defmodule TalesForge.Game.Checks.NarrationGuard.Step do
       clarify: turn.intent.clarify,
       record: Map.get(board, :outcome),
       balance: Coins.coin_total_copper(get_in(board.world, ["character", "coins"]) || %{}),
-      stock: wares(stock, speaker),
+      stock: inventory(stock, speaker),
       trader: clarify["npc"] || trader_name(speaker || seller(stock), turn.cast),
       catalogue: Characters.item_catalogue()
     }
@@ -456,8 +456,8 @@ defmodule TalesForge.Game.Checks.NarrationGuard.Step do
 
   # The trader who speaks: the clarify trader, else the first present NPC
   # with stock on the chronicle (#920), else nil (then the narrator speaks).
-  defp wares(stock, nil), do: Enum.concat(Map.values(stock))
-  defp wares(stock, speaker), do: stock[speaker]
+  defp inventory(stock, nil), do: Enum.concat(Map.values(stock))
+  defp inventory(stock, speaker), do: stock[speaker]
 
   defp seller(stock), do: Enum.find_value(stock, fn {id, items} -> items != [] && id end)
 
