@@ -31,30 +31,6 @@ defmodule TalesForgeWeb.AppComponentsTest do
     end
   end
 
-  describe "lives_on/1" do
-    test "links to the home app, and shows nothing where the page lives" do
-      for role <- [:playtest, :production] do
-        html =
-          render_component(&AppComponents.lives_on/1,
-            area: :board,
-            path: "/admin/founders/decisions",
-            what: "The decision queue",
-            role: role
-          )
-
-        assert html =~ ~s(href="https://whyse-workflow.fly.dev/admin/founders/decisions")
-        assert html =~ "The decision queue lives on Workflow ↗"
-      end
-
-      assert render_component(&AppComponents.lives_on/1,
-               area: :playtest_runs,
-               path: "/admin/play/runs",
-               what: "Playtest runs",
-               role: :playtest
-             ) =~ ~r/^\s*$/
-    end
-  end
-
   describe "the badge is a label, with no switch to the other app" do
     setup %{conn: conn}, do: {:ok, conn: log_in_admin(conn)}
 
@@ -96,7 +72,7 @@ defmodule TalesForgeWeb.AppComponentsTest do
   describe "on the pages" do
     setup %{conn: conn}, do: {:ok, conn: log_in_admin(conn)}
 
-    test "every admin page has the badge, and the home links to playtest runs", %{conn: conn} do
+    test "every admin page has the badge", %{conn: conn} do
       Application.put_env(:ex_tales_forge, :app_name, "tales-forge")
       {:ok, view, _html} = live(conn, ~p"/admin/play/sessions")
       assert has_element?(view, ~s(#env-badge[data-role="production"]), "PRODUCTION")
@@ -104,12 +80,7 @@ defmodule TalesForgeWeb.AppComponentsTest do
       {:ok, view, _html} = live(conn, ~p"/admin")
       assert has_element?(view, "#env-badge", "PRODUCTION")
       refute has_element?(view, "#lives-on-board")
-
-      assert has_element?(
-               view,
-               ~s(#lives-on-runs[href="https://tales-forge-playtest.fly.dev/admin/play/runs"]),
-               "Playtest runs lives on playtest ↗"
-             )
+      refute has_element?(view, "#lives-on-runs")
     end
 
     test "on playtest the badge says so and the home does not link to the idea board", %{

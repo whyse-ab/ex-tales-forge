@@ -57,19 +57,6 @@ defmodule TalesForgeWeb.AdminSections do
       line: "Bot playtests, how they scored, and the games themselves.",
       items: [
         %{
-          label: "Playtest runs",
-          path: "/admin/play/runs",
-          kind: :page,
-          key: "playtest",
-          nav: true
-        },
-        %{
-          label: "Character changes",
-          path: "/admin/play/runs",
-          fragment: "batch-character-changes",
-          kind: :page
-        },
-        %{
           label: "Game sessions",
           path: "/admin/play/sessions",
           kind: :live,
@@ -102,13 +89,6 @@ defmodule TalesForgeWeb.AdminSections do
           path: "/admin/operate/telemetry",
           kind: :page,
           key: "oban",
-          nav: true
-        },
-        %{
-          label: "Code heat map",
-          path: "/admin/operate/code-heat",
-          kind: :live,
-          key: "code_heat",
           nav: true
         },
         %{label: "Health check", path: "/health", kind: :page},
@@ -177,8 +157,8 @@ defmodule TalesForgeWeb.AdminSections do
       [{"Admin", nil}]
       iex> TalesForgeWeb.AdminSections.breadcrumbs("costs")
       [{"Admin", "/admin"}, {"Operate", "/admin#section-operate"}, {"Costs", nil}]
-      iex> TalesForgeWeb.AdminSections.breadcrumbs("playtest", "Paul, Tin Valley")
-      [{"Admin", "/admin"}, {"Play and test", "/admin#section-play"}, {"Playtest runs", "/admin/play/runs"}, {"Paul, Tin Valley", nil}]
+      iex> TalesForgeWeb.AdminSections.breadcrumbs("sessions", "Session 7")
+      [{"Admin", "/admin"}, {"Play and test", "/admin#section-play"}, {"Game sessions", "/admin/play/sessions"}, {"Session 7", nil}]
       iex> TalesForgeWeb.AdminSections.breadcrumbs("unknown", "Some page")
       [{"Admin", "/admin"}, {"Some page", nil}]
   """
@@ -222,8 +202,8 @@ defmodule TalesForgeWeb.AdminSections do
       iex> logs = %{label: "Logs (playtest)", path: "https://fly.io/apps/tales-forge-playtest/monitoring", kind: :external}
       iex> TalesForgeWeb.AdminSections.link_label(logs)
       "Logs (playtest) ↗"
-      iex> TalesForgeWeb.AdminSections.link_label(%{label: "Playtest runs", path: "/admin/play/runs", kind: :page})
-      "Playtest runs"
+      iex> TalesForgeWeb.AdminSections.link_label(%{label: "Costs", path: "/admin/operate/costs", kind: :live})
+      "Costs"
   """
   @spec link_label(item()) :: String.t()
   def link_label(%{kind: :external} = item), do: item.label <> " ↗"

@@ -5,8 +5,6 @@ defmodule TalesForgeWeb.AppComponents do
 
   - `env_badge/1`: a pill with this app's role (PRODUCTION, PLAYTEST or
     LOCAL) and the short commit it runs. The admin top bar shows it.
-  - `lives_on/1`: "<what> lives on playtest ↗", a link to a one-home page
-    (`TalesForge.Ops.Admin.AppRole` area) on the app that owns it.
 
   The role comes from `TalesForge.Ops.Admin.AppRole.role/1`; tests can pass `role`.
   """
@@ -89,40 +87,6 @@ defmodule TalesForgeWeb.AppComponents do
 
   defp short_sha(sha) when is_binary(sha), do: String.slice(sha, 0, 7)
   defp short_sha(_sha), do: nil
-
-  @doc """
-  A link to a page that lives on one app only. Shows nothing when that page
-  lives here. Example: "The idea board lives on production ↗".
-  """
-  attr :id, :string, default: nil
-  attr :area, :atom, required: true
-  attr :path, :string, required: true
-  attr :what, :string, required: true
-  attr :role, :atom, default: nil
-
-  @spec lives_on(map()) :: Phoenix.LiveView.Rendered.t()
-  def lives_on(assigns) do
-    role = assigns.role || AppRole.role()
-
-    assigns =
-      assign(assigns,
-        here?: AppRole.here?(assigns.area, role),
-        href: AppRole.link(assigns.area, assigns.path, role),
-        home: AppRole.home_label(assigns.area)
-      )
-
-    ~H"""
-    <a
-      :if={not @here?}
-      id={@id}
-      href={@href}
-      data-cross-app
-      class="inline-flex min-h-11 items-center gap-1 font-semibold text-[var(--paper-accent)] underline"
-    >
-      {@what} lives on {@home} ↗
-    </a>
-    """
-  end
 
   @doc """
   The display name of a role.

@@ -1,7 +1,6 @@
 defmodule TalesForge.Ops.Playtest.Summary do
   @moduledoc """
-  The founder-readable summary at the top of the admin playtest page
-  (`TalesForgeWeb.AdminLive.PlaytestLive.Index`).
+  The founder-readable summary of the playtest batches.
 
   Two curated files in `priv/playtest/summary/`, edited in git like the other
   authored content:

@@ -24,7 +24,6 @@ lib/ex_tales_forge/ai/prompt/sections.ex -> TalesForge.Game.Rules.Combat
 # The playtest admin pages call Ops on the admin lane.
 # These lines stay until Fredrik decides the lane question.
 lib/ex_tales_forge_web/controllers/game_debug_controller.ex -> TalesForge.Ops.Admin.Debug
-lib/ex_tales_forge_web/live/admin/playtest_live/index.ex -> TalesForge.Ops.Playtest.Summary
 
 # This call closes a compile-time cycle through world.ex.
 # The line stays until that cycle is cut.

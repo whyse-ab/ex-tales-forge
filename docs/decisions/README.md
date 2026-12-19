@@ -98,3 +98,4 @@ Each file has:
 - [0081, Prices are copper in code and said in the fewest coins, and a buy that names an open offer settles it](0081-prices-in-fewest-coins-and-one-settle-path.md)
 - [0082, A buy with no seller named goes to the one person here who fits](0082-buy-infers-the-one-fitting-seller.md)
 - [0083, The admin keeps Team Presentation and drops the other founders pages and doc links](0083-delete-founders-admin-pages.md)
+- [0085, The admin drops the Playtest runs and Code heat pages and keeps their backend](0085-delete-playtest-runs-and-code-heat-admin-pages.md)

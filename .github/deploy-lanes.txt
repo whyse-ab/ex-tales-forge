@@ -68,16 +68,13 @@ test/ex_tales_forge_web/admin/costs_live_test.exs
 # Playtest admin pages: /admin/play/runs/* and the summary on top of them (the
 # persona runner, scorers, personas and reports read side drive the bot batch,
 # so they stay in the normal lane)
-lib/ex_tales_forge_web/live/admin/playtest_live/
 lib/ex_tales_forge/ops/playtest/summary.ex
 lib/ex_tales_forge/ops/playtest/character_changes.ex
 lib/ex_tales_forge/ops/playtest/character_changes/
-lib/ex_tales_forge_web/components/character_changes_components.ex
 priv/playtest/summary/
 test/ex_tales_forge/ops/playtest/summary_test.exs
 test/ex_tales_forge/ops/playtest/character_changes_test.exs
 test/ex_tales_forge/ops/playtest/character_changes/
-test/ex_tales_forge_web/admin/playtest_live_test.exs
 
 # Founders' pages: /team, /team/presentation and the live PR feed (the routes
 # are in the router and the signed-out GET /internal/version is a controller,

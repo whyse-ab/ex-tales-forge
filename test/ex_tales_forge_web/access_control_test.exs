@@ -73,7 +73,6 @@ defmodule TalesForgeWeb.AccessControlTest do
             "/play/#{@id}",
             "/admin",
             "/admin/operate/costs",
-            "/admin/play/runs",
             "/admin/play/sessions",
             "/admin/operate/telemetry",
             "/admin/code-docs",

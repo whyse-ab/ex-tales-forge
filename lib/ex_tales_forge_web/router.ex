@@ -130,15 +130,6 @@ defmodule TalesForgeWeb.Router do
       live "/play/players", PlayersLive, :index
       # Operate
       live "/operate/costs", CostsLive, :index
-      live "/operate/code-heat", CodeHeatLive, :index
-    end
-
-    # Playtest runs have their own live_session, so navigating to them is a
-    # full page load through the :browser pipeline.
-    live_session :admin_playtest,
-      on_mount: [{TalesForgeWeb.AssignPageTitle, :compose}, {Hooks, :require_team_member}] do
-      live "/play/runs", PlaytestLive.Index, :index
-      live "/play/runs/:id", PlaytestLive.Show, :show
     end
   end
 

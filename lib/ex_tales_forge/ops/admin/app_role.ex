@@ -6,8 +6,8 @@ defmodule TalesForge.Ops.Admin.AppRole do
   (`/admin/team/presentation`) lives on this app, the idea board on `/team`
   lives on Workflow (decision 2026-10-10, admin split; presentation moved
   back 2026-12-02), the founders' decisions and docs live on Workflow, and
-  playtest runs only on playtest. The other app links to them
-  (`TalesForgeWeb.AppComponents.lives_on/1`) and refuses to start a playtest run here (`TalesForge.Ops.Config.playtest_runner?/0`).
+  playtest runs only on playtest. The other app refuses to start a playtest
+  run (`TalesForge.Ops.Config.playtest_runner?/0`).
 
   The role comes from the app name (`FLY_APP_NAME`, set by Fly; config
   `:app_name`, `app_name/0`): a name containing
