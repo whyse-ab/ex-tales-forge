@@ -34,7 +34,7 @@ defmodule TalesForgeWeb.AdminBreadcrumbsTest do
     paths = admin_live_paths() |> Enum.reject(&String.contains?(&1, ":"))
     paths = Enum.reject(paths, &String.contains?(&1, "*"))
     assert "/admin" in paths
-    assert length(paths) > 5
+    assert length(paths) >= 4
 
     for path <- paths do
       assert_crumbs(conn, path)
@@ -46,25 +46,13 @@ defmodule TalesForgeWeb.AdminBreadcrumbsTest do
     {:ok, session} = TalesForge.Game.Sessions.create_session(%{name: "Crumbs"})
     [npc | _] = People.list(session.id)
 
-    run =
-      TalesForge.Repo.insert!(%TalesForge.Schemas.PlaytestRun{
-        game_session_id: session.id,
-        persona: "paul",
-        module: "tin_valley",
-        build: "0.1.0",
-        turn_limit: 1,
-        status: "finished",
-        started_at: ~U[2026-10-06 15:00:00Z]
-      })
-
     paths = %{
       "/admin/play/sessions/:id" => "/admin/play/sessions/#{session.id}",
       "/admin/play/sessions/:id/characters" => "/admin/play/sessions/#{session.id}/characters",
       "/admin/play/sessions/:id/characters/:character_id" =>
         "/admin/play/sessions/#{session.id}/characters/#{npc.npc_id}",
       "/admin/play/sessions/:id/turns" => "/admin/play/sessions/#{session.id}/turns",
-      "/admin/play/sessions/:id/turns/:n" => "/admin/play/sessions/#{session.id}/turns/1",
-      "/admin/play/runs/:id" => "/admin/play/runs/#{run.id}"
+      "/admin/play/sessions/:id/turns/:n" => "/admin/play/sessions/#{session.id}/turns/1"
     }
 
     with_params = Enum.filter(admin_live_paths(), &String.contains?(&1, [":", "*"]))

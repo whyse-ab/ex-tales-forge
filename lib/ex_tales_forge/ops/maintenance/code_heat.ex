@@ -6,10 +6,8 @@ defmodule TalesForge.Ops.Maintenance.CodeHeat do
   `TalesForge.Ops.Maintenance.CodeHeat.Sampler` traces the app's modules with BEAM call-time
   tracing (`TalesForge.Ops.Maintenance.CodeHeat.Tracer`). Each hour it writes one sample with
   the counts of that hour (`TalesForge.Schemas.CodeHeatSnapshot`). It also
-  writes one sample when it stops. The admin page `/admin/operate/code-heat`
-  (`TalesForgeWeb.AdminLive.CodeHeatLive`) merges the samples of the last
-  24 hours (`window/1`, `merge/3`) and shows them as a heat map of apps,
-  modules or functions.
+  writes one sample when it stops. `window/1` and `merge/3` merge the samples
+  of the last 24 hours into a heat map of apps, modules or functions.
 
   The heat map always runs, on every app including production (`config/config.exs`
   sets `:enabled`; `config/test.exs` turns it off). `config(:enabled)` says whether it runs.

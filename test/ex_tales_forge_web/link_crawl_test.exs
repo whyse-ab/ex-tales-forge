@@ -42,11 +42,9 @@ defmodule TalesForgeWeb.LinkCrawlTest do
 
     # The crawl really reached the pages that carry the most links.
     for page <-
-          ~w(/admin/play/runs /admin/play/sessions /admin/operate/costs) do
+          ~w(/admin/play/sessions /admin/operate/costs) do
       assert Map.has_key?(visited, page), "crawl never reached #{page}"
     end
-
-    assert Enum.any?(Map.keys(visited), &String.starts_with?(&1, "/admin/play/runs/"))
   end
 
   defp seed do

@@ -40,8 +40,6 @@ defmodule TalesForge.Ops.Admin.Online do
     "TalesForgeWeb.AdminLive.CharacterLive.Show" => "Characters",
     "TalesForgeWeb.AdminLive.TurnLive.Index" => "Turns",
     "TalesForgeWeb.AdminLive.CostsLive" => "Costs",
-    "TalesForgeWeb.AdminLive.PlaytestLive.Index" => "Playtest runs",
-    "TalesForgeWeb.AdminLive.PlaytestLive.Show" => "Playtest runs",
     "TalesForgeWeb.AdminLive.DecisionLive.Index" => "Decisions",
     "TalesForgeWeb.AdminLive.DecisionLive.Show" => "Decisions",
     "TalesForgeWeb.AdminLive.DocLive.Index" => "Docs",

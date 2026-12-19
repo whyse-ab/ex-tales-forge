@@ -44,7 +44,8 @@ defmodule TalesForgeWeb.TelemetryChromeTest do
     doc = LazyHTML.from_document(html)
 
     assert Enum.empty?(LazyHTML.query(doc, "#admin-nav a[data-cross-app]"))
-    assert html =~ ~s(href="/admin/play/runs")
+    assert html =~ ~s(href="/admin/play/sessions")
+    refute html =~ ~s(href="/admin/play/runs")
     assert html =~ "Logs (production) ↗"
     assert html =~ "Logs (playtest) ↗"
   end
