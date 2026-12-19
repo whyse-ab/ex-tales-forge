@@ -8,6 +8,7 @@ defmodule TalesForge.Characters.Roster.NpcBlock do
 
   alias TalesForge.Characters.Person
   alias TalesForge.Characters.Roster.Hooks
+  alias TalesForge.World
 
   @doc """
   The block of the NPC `inst`, with `score`, its relationship to the
@@ -38,9 +39,9 @@ defmodule TalesForge.Characters.Roster.NpcBlock do
     |> Hooks.put(definition["hooks"], opts[:hooks])
   end
 
+  # The GM sees each price in the fewest coins, never raw copper (decision 0081).
   defp visible_stock(stock) do
-    stock
-    |> List.wrap()
-    |> Enum.map(&Map.take(&1, ["id", "name", "price_copper", "quantity"]))
+    for %{"price_copper" => copper} = item <- stock,
+        do: item |> Map.take(["id", "name", "quantity"]) |> Map.put("price", World.money(copper))
   end
 end

@@ -96,3 +96,4 @@ Each file has:
 - [0079, The player Map tab shows the current place's 20×20 grid](0079-player-map-tab.md)
 - [0080, The Map tab uses lettered entrances, numbered characters and named tones](0080-map-tab-letters-numbers-and-tones.md)
 - [0081, Prices are copper in code and said in the fewest coins, and a buy that names an open offer settles it](0081-prices-in-fewest-coins-and-one-settle-path.md)
+- [0082, A buy with no seller named goes to the one person here who fits](0082-buy-infers-the-one-fitting-seller.md)

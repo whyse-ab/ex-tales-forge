@@ -37,6 +37,11 @@ defmodule TalesForge.Game.Chronicle.Talk.Question do
     end
   end
 
+  defp options(%{options: [_ | _] = names}),
+    do: "The people here who have it: #{Enum.join(names, ", ")}\n"
+
+  defp options(_reason), do: ""
+
   defp text(reason, words) do
     help =
       Enum.find_value(Commands.all(), "", fn command ->
@@ -48,6 +53,6 @@ defmodule TalesForge.Game.Chronicle.Talk.Question do
     The player wrote: #{words}
     The command: #{reason.verb}. #{help}
     The argument that is #{reason.problem}: #{reason.argument}
-    """
+    """ <> options(reason)
   end
 end
