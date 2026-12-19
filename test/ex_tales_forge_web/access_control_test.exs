@@ -256,6 +256,12 @@ defmodule TalesForgeWeb.AccessControlTest do
       assert {:ok, _view, _html} = live(conn, "/admin/operate/telemetry/home")
     end
 
+    test "gets the team presentation, and the removed review page answers 404", %{conn: conn} do
+      assert conn |> get("/admin/team/presentation") |> response(200)
+
+      assert conn |> get("/admin/founders/canon-review") |> response(404)
+    end
+
     test "is sent on from the sign-in card", %{conn: conn} do
       assert {:error, {:live_redirect, %{to: "/"}}} = live(conn, "/sign-in")
       assert {:error, {:live_redirect, %{to: "/admin"}}} = live(conn, "/admin/login")

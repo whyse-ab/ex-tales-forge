@@ -90,16 +90,22 @@ defmodule TalesForgeWeb.AdminLive.AdminReorgTest do
       {:ok, view, _html} = live(conn, ~p"/admin/play/sessions")
 
       for {group, label} <- [
-            {"founders", "Decision queue"},
+            {"team", "Presentation"},
             {"play", "Playtest runs"},
             {"play", "Game sessions"},
             {"operate", "Costs"},
             {"operate", "Telemetry and AI calls"},
-            {"develop", "Code docs"},
-            {"docs", "All docs"}
+            {"develop", "Code docs"}
           ] do
         assert has_element?(view, "#admin-nav-#{group} a", label), "#{label} not in #{group}"
       end
+
+      html = render(view)
+
+      for gone <- ["Decision queue", "Decision log", "Roadmap 2027", "Session versus canon"],
+          do: refute(html =~ gone)
+
+      refute has_element?(view, ~s(#admin-nav a[href*="/admin/docs"]))
 
       assert has_element?(view, ~s(#admin-nav-play a[aria-current="page"]), "Game sessions")
     end

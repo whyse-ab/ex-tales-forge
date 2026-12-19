@@ -4,24 +4,22 @@ defmodule TalesForgeWeb.AdminSections do
   both the admin nav (the `nav` component in `Layouts.admin`) and the admin
   home's cards (`TalesForgeWeb.AdminLive.DashboardLive`) are drawn from.
 
-  - **Founders**: the founders' pages and the decisions.
+  - **Team**: the team presentation.
   - **Play and test**: playtest runs and what they measure (personas, Jev's
     scoring, character changes), and the game sessions.
   - **Operate**: costs and Jev intent latency, telemetry, health, logs.
-  - **Develop**: code docs, architecture, the call types.
-  - **Docs**: the shared docs (rules, world, design notes).
+  - **Develop**: the code docs.
 
   Each item is a page or a place on a page. `nav: true` items are also in the
   nav; the home lists them all. An item with an `area` lives on one app only
   (`TalesForge.Ops.Admin.AppRole`): on the other app its link goes there (`href/1`) and
-  its label names that app. The decisions and the docs get their area from
-  their path (`TalesForge.Ops.Admin.AppRole.area_for_path/1`).
+  its label names that app. Other items get their area from their path (`TalesForge.Ops.Admin.AppRole.area_for_path/1`).
   """
 
   alias TalesForge.Ops.Admin.AppRole
 
   @typedoc "A section's id."
-  @type id :: :founders | :play | :operate | :develop | :docs
+  @type id :: :team | :play | :operate | :develop
 
   @typedoc """
   One link. `key` is the `active` name a page passes to `Layouts.admin`
@@ -45,9 +43,9 @@ defmodule TalesForgeWeb.AdminSections do
 
   @plain_sections [
     %{
-      id: :founders,
-      title: "Founders",
-      line: "Who we are, and what we have decided.",
+      id: :team,
+      title: "Team",
+      line: "Who we are.",
       items: [
         %{
           label: "Presentation",
@@ -55,32 +53,6 @@ defmodule TalesForgeWeb.AdminSections do
           kind: :page,
           key: "team_presentation",
           nav: true
-        },
-        %{
-          label: "Decision queue (page)",
-          path: "/admin/founders/decisions",
-          area: :board,
-          kind: :live,
-          key: "decisions",
-          nav: true
-        },
-        %{
-          label: "Decision log (doc)",
-          path: "/admin/docs/decisions.md",
-          area: :collab,
-          kind: :live
-        },
-        %{
-          label: "Session versus canon",
-          path: "/admin/founders/canon-review",
-          kind: :live,
-          key: "canon_review",
-          nav: true
-        },
-        %{
-          label: "Roadmap 2027",
-          path: "https://github.com/whyse-ab/team/blob/main/tales-forge/docs/roadmap-2027.md",
-          kind: :external
         }
       ]
     },
@@ -104,8 +76,6 @@ defmodule TalesForgeWeb.AdminSections do
           kind: :page,
           area: :playtest_runs
         },
-        %{label: "Personas", path: "/admin/docs/personas.md", area: :collab, kind: :live},
-        %{label: "Jev scoring", path: "/admin/docs/jev-scoring.md", area: :collab, kind: :live},
         %{
           label: "Game sessions",
           path: "/admin/play/sessions",
@@ -166,7 +136,7 @@ defmodule TalesForgeWeb.AdminSections do
     %{
       id: :develop,
       title: "Develop",
-      line: "How the code is built and how each turn's AI calls are split.",
+      line: "How the code is built.",
       items: [
         %{
           label: "Code docs",
@@ -174,65 +144,6 @@ defmodule TalesForgeWeb.AdminSections do
           kind: :page,
           key: "code_docs",
           nav: true
-        },
-        %{
-          label: "Architecture",
-          path: "/admin/docs/architecture-baseline-2026-10-09.md",
-          area: :collab,
-          kind: :live
-        },
-        %{label: "Call types", path: "/admin/docs/call-types.md", area: :collab, kind: :live},
-        %{
-          label: "Coding standards",
-          path: "/admin/docs/coding-standards.md",
-          area: :collab,
-          kind: :live
-        },
-        %{label: "Environments", path: "/admin/docs/environments.md", area: :collab, kind: :live}
-      ]
-    },
-    %{
-      id: :docs,
-      title: "Docs",
-      line: "The shared docs: rules, the world, and design notes.",
-      items: [
-        %{
-          label: "All docs",
-          path: "/admin/docs",
-          area: :collab,
-          kind: :live,
-          key: "docs",
-          nav: true
-        },
-        %{
-          label: "Rules: skills economy",
-          path: "/admin/docs/design-skills-economy.md",
-          area: :collab,
-          kind: :live
-        },
-        %{
-          label: "World: Tin Valley",
-          path: "/admin/docs/design-tin-valley-world.md",
-          area: :collab,
-          kind: :live
-        },
-        %{
-          label: "World: stateful world",
-          path: "/admin/docs/design-stateful-world.md",
-          area: :collab,
-          kind: :live
-        },
-        %{
-          label: "Examples of play",
-          path: "/admin/docs/examples-of-play.md",
-          area: :collab,
-          kind: :live
-        },
-        %{
-          label: "Design: playtest loop",
-          path: "/admin/docs/design-playtest-loop.md",
-          area: :collab,
-          kind: :live
         }
       ]
     }
@@ -258,7 +169,7 @@ defmodule TalesForgeWeb.AdminSections do
   Every section, in order.
 
       iex> TalesForgeWeb.AdminSections.sections() |> Enum.map(& &1.title)
-      ["Founders", "Play and test", "Operate", "Develop", "Docs"]
+      ["Team", "Play and test", "Operate", "Develop"]
   """
   @spec sections() :: [section()]
   def sections, do: @sections
