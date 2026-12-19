@@ -2,7 +2,7 @@ defmodule TalesForge.Game.Checks.NarrationGuardTradeTest do
   @moduledoc """
   #989 (decision 0053): on a price question to a seller, the narration guard
   keeps the narration to the facts: the open offer's price, or the seller's
-  wares and prices. A told payment or goods handed over are replaced too.
+  inventory and prices. A told payment or goods handed over are replaced too.
   """
   use ExUnit.Case, async: true
 
@@ -13,11 +13,11 @@ defmodule TalesForge.Game.Checks.NarrationGuardTradeTest do
     %{"id" => "stew_bowl", "name" => "Bowl of Stew", "price_copper" => 5, "quantity" => 20}
   ]
 
-  @offer %{seller: "Brenna Holt", offer: %{item: "Ale", copper: 2}, wares: []}
-  @wares %{
+  @offer %{seller: "Brenna Holt", offer: %{item: "Ale", copper: 2}, items: []}
+  @inventory %{
     seller: "Brenna Holt",
     offer: nil,
-    wares: [%{item: "Ale", copper: 2}, %{item: "Bowl of Stew", copper: 5}]
+    items: [%{item: "Ale", copper: 2}, %{item: "Bowl of Stew", copper: 5}]
   }
 
   defp facts(trade),
@@ -52,17 +52,17 @@ defmodule TalesForge.Game.Checks.NarrationGuardTradeTest do
              NarrationGuard.check("Brenna hands you an ale.", facts(@offer))
   end
 
-  test "with no offer, the wares' prices pass and another price is flagged" do
-    assert NarrationGuard.check(~s("Ale for two copper, stew for five."), facts(@wares)) == []
+  test "with no offer, the inventory's prices pass and another price is flagged" do
+    assert NarrationGuard.check(~s("Ale for two copper, stew for five."), facts(@inventory)) == []
 
     assert [%{kind: :price}] =
-             NarrationGuard.check(~s("Stew is three copper."), facts(@wares))
+             NarrationGuard.check(~s("Stew is three copper."), facts(@inventory))
   end
 
-  test "the replacement says the offer, or the wares and prices" do
+  test "the replacement says the offer, or the inventory and prices" do
     assert NarrationGuard.replacement(facts(@offer)) == ~s(Brenna Holt says, "Ale, 2 copper.")
 
-    assert NarrationGuard.replacement(facts(@wares)) ==
+    assert NarrationGuard.replacement(facts(@inventory)) ==
              ~s(Brenna Holt says, "I have ale for 2 copper and bowl of stew for 5 copper.")
   end
 end

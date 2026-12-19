@@ -3,14 +3,14 @@ defmodule TalesForge.Game.Chronicle.Commands.PriceQuestion do
   A price question in a `/say` (#989, decision 0053). Pure: Elixir reads the
   words, and no LLM decides the reply.
 
-  When the listener sells goods (it has wares, as `Cast.seller/2` reads it)
+  When the listener sells goods (it has inventory, as `Cast.seller/2` reads it)
   and the words are a question:
 
-    * a question that names one item of the listener's wares is `{:offer, item}`:
+    * a question that names one item of the listener's inventory is `{:offer, item}`:
       the engine opens the listener's offer of one item, at the stock price
       (`Facts.price/3`), to the speaker. Nothing moves.
     * a question about trade that names no ware, or names more than one, is
-      `:wares`: the listener tells its wares and prices (`Facts.wares/2`).
+      `:inventory`: the listener tells its inventory and prices (`Facts.items_for_sale/2`).
       No offer opens.
 
   Other words ("Hello", "Is the road safe?") give nil.
@@ -21,13 +21,13 @@ defmodule TalesForge.Game.Chronicle.Commands.PriceQuestion do
   @question_words ~w(what whats how any anything do does have got is are can could
                      may will would which where who)
 
-  @trade ~r/\b(?:cost|costs|price|prices|priced|how\s+much|sell|sells|selling|buy|wares|goods|for\s+sale|menu)\b/u
+  @trade ~r/\b(?:cost|costs|price|prices|priced|how\s+much|sell|sells|selling|buy|ware(?:s)|goods|for\s+sale|menu)\b/u
 
   # Words of an item name that do not name the item ("Bowl of Stew" is stew).
   @generic ~w(a an the of and bowl mug cup flask bottle coil quiver piece plate)
 
   @typedoc "The reply to a price question."
-  @type reply :: {:offer, String.t()} | :wares | nil
+  @type reply :: {:offer, String.t()} | :inventory | nil
 
   @doc "The reply of `listener` to the `words` of a `/say`, on `rows`. Words to the room with no listener get nil."
   @spec reply([Facts.row()], String.t() | nil, String.t()) :: reply()
@@ -35,25 +35,25 @@ defmodule TalesForge.Game.Chronicle.Commands.PriceQuestion do
 
   def reply(rows, listener, words) do
     text = normalize(words)
-    wares = ware_ids(rows, listener)
+    inventory = item_ids(rows, listener)
 
-    if wares != [] and question?(words, text), do: named(rows, wares, text)
+    if inventory != [] and question?(words, text), do: named(rows, inventory, text)
   end
 
   # One named ware is its offer. More than one, or a trade question that
-  # names none, is the wares list.
-  defp named(rows, wares, text) do
-    case Enum.filter(wares, &names?(text, Facts.name(rows, &1))) do
+  # names none, is the inventory list.
+  defp named(rows, inventory, text) do
+    case Enum.filter(inventory, &names?(text, Facts.name(rows, &1))) do
       [item] -> {:offer, item}
-      [] -> if trade?(rows, text), do: :wares
-      _many -> :wares
+      [] -> if trade?(rows, text), do: :inventory
+      _many -> :inventory
     end
   end
 
   @doc """
   The rows that the `said` fact `said` adds after it, and the words that the
   reply adds: the listener's offer when the words ask the price of one of
-  its wares, else none.
+  its inventory, else none.
   """
   @spec book([Facts.row()], map()) :: {[map()], String.t()}
   def book(rows, %{"speaker" => speaker, "listener" => listener, "words" => words}) do
@@ -85,7 +85,7 @@ defmodule TalesForge.Game.Chronicle.Commands.PriceQuestion do
   end
 
   # The items `seller` has in stock and has a price for.
-  defp ware_ids(rows, seller) do
+  defp item_ids(rows, seller) do
     for %{id: id} <- Facts.stock(rows, seller), Facts.price(rows, seller, id), do: id
   end
 
@@ -117,8 +117,7 @@ defmodule TalesForge.Game.Chronicle.Commands.PriceQuestion do
     text
     |> String.downcase()
     |> String.replace(["’", "'"], "")
-    |> String.replace(~r/[^\p{L}\p{N}\s]/u, " ")
-    |> String.split()
+    |> String.split(~r/[^\p{L}\p{N}]+/u, trim: true)
     |> Enum.join(" ")
   end
 end

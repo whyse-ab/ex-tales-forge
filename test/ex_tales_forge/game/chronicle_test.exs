@@ -197,7 +197,7 @@ defmodule TalesForge.Game.ChronicleTest do
     assert %{targets: ["stew"]} =
              Enum.find(Instance.chronicle(id, {:allowed, "brenna"}), &(&1.verb == "/offer"))
 
-    assert Facts.wares(rows(id), "brenna") == [%{item: "stew", copper: 5}]
+    assert Facts.items_for_sale(rows(id), "brenna") == [%{item: "stew", copper: 5}]
 
     assert TalesForge.ChronicleMenu.line?(
              rows(id),
