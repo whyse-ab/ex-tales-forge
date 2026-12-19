@@ -95,13 +95,10 @@ defmodule TalesForge.Game.Context do
     }
   end
 
-  # With hierarchical locations the exits include the parent and the
-  # children (TalesForge.Game.Rules.Movement.exits/2).
-  defp exits(world, location_id, location) do
-    if TalesForge.Game.Rules.Movement.tree?(world),
-      do: TalesForge.Game.Rules.Movement.exits(world, location_id),
-      else: Map.get(location, "exits", [])
-  end
+  # The exits include the parent and the children
+  # (TalesForge.Game.Rules.Movement.exits/2).
+  defp exits(world, location_id, _location),
+    do: TalesForge.Game.Rules.Movement.exits(world, location_id)
 
   # What each present NPC has in stock, from the chronicle (#920).
   defp npc_stock(session_id, present_npcs), do: Chronicle.Cast.stock(session_id, present_npcs)

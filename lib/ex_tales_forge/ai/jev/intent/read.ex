@@ -317,17 +317,18 @@ defmodule TalesForge.AI.Jev.Intent.Read do
     exit_cands ++ other
   end
 
-  # With hierarchical locations a place candidate names the place it is in,
+  # A place candidate names the place it is in,
   # for example "Valley Inn (exit, in Tin Valley village)" (board card
   # 7aba0394). Jev still selects only from the list.
   defp where(context, id, label) do
     world = %{"locations" => Map.get(context, "places", %{}), "features" => context["features"]}
 
-    with true <- TalesForge.Game.Rules.Movement.tree?(world),
-         parent when is_binary(parent) <- TalesForge.Game.Rules.Movement.parent(world, id) do
-      "#{label}, in #{TalesForge.Game.Rules.Movement.name(world, parent)}"
-    else
-      _ -> label
+    case TalesForge.Game.Rules.Movement.parent(world, id) do
+      parent when is_binary(parent) ->
+        "#{label}, in #{TalesForge.Game.Rules.Movement.name(world, parent)}"
+
+      _ ->
+        label
     end
   end
 

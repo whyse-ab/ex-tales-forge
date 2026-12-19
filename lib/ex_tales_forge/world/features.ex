@@ -8,30 +8,23 @@ defmodule TalesForge.World.Features do
     around the Valley Inn, from the pack extension `extensions/inn_world/`.
   - `"antagonist"` (every new Tin Valley session, needs `inn_world`): the
     Tinjacks, from `extensions/antagonist/`.
-  - `"hierarchical_locations"` (default on; `HIERARCHICAL_LOCATIONS=off`
-    turns it off): movement uses
-    the place tree (`parent`), see `TalesForge.Game.Rules.Movement`.
 
   Design: ex-tales-forge
   `docs/design-tin-valley-world.md`.
   """
 
-  alias TalesForge.Ops.Config
-
-  @known ~w(inn_world antagonist hierarchical_locations)
+  @known ~w(inn_world antagonist)
   @requires %{"antagonist" => "inn_world"}
 
   @typedoc "A known feature name."
   @type t :: String.t()
 
   @doc """
-  The features a new session gets: `inn_world` and `antagonist` always,
-  `hierarchical_locations` from its env flag.
+  The features a new session gets: `inn_world` and `antagonist`.
   """
   @spec for_new_session() :: [t()]
   def for_new_session do
-    tree = if Config.hierarchical_locations?(), do: ["hierarchical_locations"], else: []
-    normalize(["inn_world", "antagonist" | tree])
+    normalize(["inn_world", "antagonist"])
   end
 
   @doc ~S"""

@@ -19,30 +19,8 @@ defmodule TalesForge.Game.InnWorldTest do
   @new_people ~w(drover herb_wife smith stable_lad)
   @scene_one ~w(guild_man guild_man_2 lem_drury marit_harrow wil_carrow)
 
-  setup do
-    previous = System.get_env("HIERARCHICAL_LOCATIONS")
-
-    on_exit(fn ->
-      if previous,
-        do: System.put_env("HIERARCHICAL_LOCATIONS", previous),
-        else: System.delete_env("HIERARCHICAL_LOCATIONS")
-    end)
-
-    # These tests read the world without the place tree (default on).
-    System.put_env("HIERARCHICAL_LOCATIONS", "off")
-    :ok
-  end
-
   describe "Features" do
     test "new sessions always get the inn world and the antagonist" do
-      assert Features.for_new_session() == ["inn_world", "antagonist"]
-    end
-
-    test "hierarchical locations are on by default; HIERARCHICAL_LOCATIONS=off turns them off" do
-      System.delete_env("HIERARCHICAL_LOCATIONS")
-      assert Features.for_new_session() == ["inn_world", "antagonist", "hierarchical_locations"]
-
-      System.put_env("HIERARCHICAL_LOCATIONS", "off")
       assert Features.for_new_session() == ["inn_world", "antagonist"]
     end
 
@@ -57,7 +35,7 @@ defmodule TalesForge.Game.InnWorldTest do
       base = Pack.load("tin_valley")
       pack = Pack.load("tin_valley", ["inn_world"])
 
-      assert map_size(base.locations) == 5
+      assert map_size(base.locations) == 7
 
       assert pack.locations |> Map.keys() |> Enum.sort() ==
                Enum.sort(Map.keys(base.locations) ++ @new_places)
@@ -126,7 +104,7 @@ defmodule TalesForge.Game.InnWorldTest do
       old = TalesForge.LegacySession.create([])
 
       refute Map.has_key?(old.world_state, "features")
-      assert map_size(old.world_state["locations"]) == 5
+      assert map_size(old.world_state["locations"]) == 7
       assert length(People.list(old.id)) == 8
 
       assert {:ok, _} = Sessions.submit_message(old.id, "I walk out to the inn yard.")

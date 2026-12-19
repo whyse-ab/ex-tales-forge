@@ -466,7 +466,7 @@ defmodule TalesForge.Game.Intent do
   defp sibling_place?(context, location) do
     world = movement_world(context)
     parent = Movement.parent(world, context["location_id"])
-    Movement.tree?(world) and is_binary(parent) and location in Movement.children(world, parent)
+    is_binary(parent) and location in Movement.children(world, parent)
   end
 
   # The location of a person who is not here, named in `lowered` right after

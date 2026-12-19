@@ -31,8 +31,8 @@ defmodule TalesForge.World.Locations.RegionGridTest do
 
   describe "region grid, legend and shifted coordinates" do
     for features <- [
-          ["hierarchical_locations"],
-          ["inn_world", "antagonist", "hierarchical_locations"]
+          [],
+          ["inn_world", "antagonist"]
         ] do
       test "every child of tin_valley_region has a walkable door cell (#{inspect(features)})" do
         w = Pack.materialize("tin_valley", unquote(features))
@@ -52,7 +52,7 @@ defmodule TalesForge.World.Locations.RegionGridTest do
     end
 
     test "shifted coordinates keep the original relative offsets" do
-      w = Pack.materialize("tin_valley", ["inn_world", "hierarchical_locations"])
+      w = Pack.materialize("tin_valley", ["inn_world"])
       locs = w["locations"]
 
       assert [vx, vy] = locs["tin_valley_village"]["at"]

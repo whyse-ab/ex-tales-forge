@@ -30,10 +30,8 @@ defmodule TalesForge.Game.Rules.Movement do
 
   Travel reaches places up to three exits away in one turn.
 
-  **Hierarchical locations** (board card 7aba0394, session feature
-  `"hierarchical_locations"`, flag HIERARCHICAL_LOCATIONS). A place can name
-  the place it is in with `parent` (an inn is in a village, a village is in a
-  region). With the feature on:
+  **Place tree** (board card 7aba0394). A place can name the place it is in
+  with `parent` (an inn is in a village, a village is in a region). Thus:
 
   - each place links to its parent and to its children (`exits/2`), in
     addition to the hand-written exits, so travel goes up the tree and back
@@ -42,8 +40,6 @@ defmodule TalesForge.Game.Rules.Movement do
   - "leave" and "go out" use the `door`, then the only exit, then the parent
     (`way_out/2`);
   - "go in" selects a child by name or alias, or the only child (`way_in/3`).
-
-  With the feature off, movement uses only the hand-written exits.
   """
 
   alias TalesForge.Game.Rules.Movement.PlaceHit
@@ -64,30 +60,24 @@ defmodule TalesForge.Game.Rules.Movement do
   def places(%{"locations" => locations}) when is_map(locations), do: locations
   def places(_world), do: %{}
 
-  @doc "True when the world (a world_state or a movement world) has hierarchical locations."
-  @spec tree?(map() | nil) :: boolean()
-  def tree?(world), do: TalesForge.World.Features.on?(world, "hierarchical_locations")
-
   @doc """
   The ids a character can go to from `id` in one step: the hand-written
-  exits, and with hierarchical locations also the parent and the children.
+  exits, the parent and the children.
   Only known places.
 
-      iex> world = %{"features" => ["hierarchical_locations"], "locations" => %{
+      iex> world = %{"locations" => %{
       ...>   "region" => %{}, "village" => %{"parent" => "region"},
       ...>   "inn" => %{"parent" => "village", "exits" => ["yard"]}, "yard" => %{"exits" => ["inn"]}}}
       iex> TalesForge.Game.Rules.Movement.exits(world, "inn")
       ["yard", "village"]
       iex> TalesForge.Game.Rules.Movement.exits(world, "village")
       ["region", "inn"]
-      iex> TalesForge.Game.Rules.Movement.exits(Map.delete(world, "features"), "village")
-      []
   """
   @spec exits(map(), String.t() | nil) :: [String.t()]
   def exits(world, id) when is_binary(id) do
     locations = places(world)
     hand = locations |> Map.get(id, %{}) |> Map.get("exits", []) |> List.wrap()
-    tree = if tree?(world), do: List.wrap(parent(world, id)) ++ children(world, id), else: []
+    tree = List.wrap(parent(world, id)) ++ children(world, id)
 
     (hand ++ tree)
     |> Enum.filter(&Map.has_key?(locations, &1))
@@ -215,13 +205,13 @@ defmodule TalesForge.Game.Rules.Movement do
 
   @doc """
   The exit "leave" or "go outside" means from `from`: the location's `door`,
-  then (hierarchical locations) its parent, then its only exit. nil when the
+  then its parent, then its only exit. nil when the
   place has no door, no parent and not a single exit.
 
       iex> world = %{"locations" => %{"inn" => %{"exits" => ["square"]}, "square" => %{}}}
       iex> TalesForge.Game.Rules.Movement.way_out(world, "inn")
       "square"
-      iex> tree = %{"features" => ["hierarchical_locations"], "locations" => %{
+      iex> tree = %{"locations" => %{
       ...>   "village" => %{}, "square" => %{},
       ...>   "inn" => %{"parent" => "village", "exits" => ["square"]}}}
       iex> TalesForge.Game.Rules.Movement.way_out(tree, "inn")
@@ -236,7 +226,7 @@ defmodule TalesForge.Game.Rules.Movement do
         if Map.has_key?(locations, door), do: door
 
       place ->
-        if(tree?(world), do: parent(world, from)) || only_route(place)
+        parent(world, from) || only_route(place)
     end
   end
 
@@ -246,11 +236,11 @@ defmodule TalesForge.Game.Rules.Movement do
   defp only_route(_place), do: nil
 
   @doc """
-  The child place "go in" means from `from` (hierarchical locations only):
-  the child that `text` names by name or alias, else the only child. nil
-  with the feature off, or with several children and none named.
+  The child place "go in" means from `from`: the child that `text` names
+  by name or alias, else the only child. nil with several children and none
+  named.
 
-      iex> world = %{"features" => ["hierarchical_locations"], "locations" => %{
+      iex> world = %{"locations" => %{
       ...>   "village" => %{},
       ...>   "inn" => %{"name" => "Valley Inn", "parent" => "village", "aliases" => ["the tavern"]},
       ...>   "smithy" => %{"name" => "Smithy", "parent" => "village"}}}
@@ -263,20 +253,18 @@ defmodule TalesForge.Game.Rules.Movement do
   """
   @spec way_in(map(), String.t() | nil, String.t()) :: String.t() | nil
   def way_in(world, from, text) when is_binary(from) and is_binary(text) do
-    if tree?(world) do
-      lowered = normalize(text)
-      locations = places(world)
-      kids = children(world, from)
+    lowered = normalize(text)
+    locations = places(world)
+    kids = children(world, from)
 
-      named =
-        Enum.find(kids, fn id ->
-          id
-          |> match_terms(Map.get(locations, id, %{}))
-          |> Enum.any?(&Regex.match?(~r/(?<![\w])#{Regex.escape(&1)}(?![\w])/u, lowered))
-        end)
+    named =
+      Enum.find(kids, fn id ->
+        id
+        |> match_terms(Map.get(locations, id, %{}))
+        |> Enum.any?(&Regex.match?(~r/(?<![\w])#{Regex.escape(&1)}(?![\w])/u, lowered))
+      end)
 
-      named || only(kids)
-    end
+    named || only(kids)
   end
 
   def way_in(_world, _from, _text), do: nil
@@ -435,8 +423,7 @@ end
 
 defmodule TalesForge.Game.Rules.Travel do
   @moduledoc """
-  Game time for a move from the place tree (board card 7aba0394, PR 2; flag
-  HIERARCHICAL_LOCATIONS, session feature `"hierarchical_locations"`).
+  Game time for a move from the place tree (board card 7aba0394, PR 2).
 
   A place can carry three optional keys in its frontmatter:
 
@@ -493,24 +480,20 @@ defmodule TalesForge.Game.Rules.Travel do
 
   @doc """
   The ticks a move costs: the walk time rounded to the nearest tick, or nil
-  when the feature is off or a position is missing.
+  when a position is missing.
 
-      iex> world = %{"features" => ["hierarchical_locations"], "locations" => %{
+      iex> world = %{"locations" => %{
       ...>   "region" => %{"cell_m" => 500},
       ...>   "village" => %{"parent" => "region", "at" => [0, 0]},
       ...>   "mine" => %{"parent" => "region", "at" => [3, 4]}}}
       iex> TalesForge.Game.Rules.Travel.ticks(world, "village", "mine")
       2
-      iex> TalesForge.Game.Rules.Travel.ticks(Map.delete(world, "features"), "village", "mine")
-      nil
   """
   @spec ticks(map(), String.t() | nil, String.t() | nil) :: non_neg_integer() | nil
   def ticks(world, from, to) do
-    with true <- Movement.tree?(world),
-         minutes when is_integer(minutes) <- minutes(world, from, to) do
-      round(minutes / Clock.minutes_per_tick())
-    else
-      _ -> nil
+    case minutes(world, from, to) do
+      minutes when is_integer(minutes) -> round(minutes / Clock.minutes_per_tick())
+      nil -> nil
     end
   end
 
