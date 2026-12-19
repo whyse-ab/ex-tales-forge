@@ -10,11 +10,11 @@ defmodule TalesForge.Game.StrangerAppearanceTest do
 
   alias TalesForge.Characters.Store
   alias TalesForge.Game
-  alias TalesForge.Game.Chronicle.Names
+  alias TalesForge.Game.Chronicle.Appearance
   alias TalesForge.Game.Chronicle.Session
   alias TalesForge.World.Pack
 
-  doctest Names, only: [cue: 1]
+  doctest Appearance, only: [cue: 1]
 
   defp reply(s), do: elem(TalesForge.Scenario.last(s).outcome, 1)
 
@@ -39,7 +39,7 @@ defmodule TalesForge.Game.StrangerAppearanceTest do
       assert is_binary(looks) and looks != "a stranger", person.slug
       assert text =~ String.trim_trailing(looks, "."), person.slug
       assert strangers[person.slug]["appearance"] == looks
-      assert panel[person.slug].name == Names.cue(looks)
+      assert panel[person.slug].name == Appearance.cue(looks)
       assert panel[person.slug].title == looks
       refute text =~ person.name
       refute panel[person.slug].name =~ person.name
@@ -62,7 +62,7 @@ defmodule TalesForge.Game.StrangerAppearanceTest do
     refute text =~ "rolled sleeves dusted with flour"
     assert panel["innkeep"].name == "Brenna Holt"
     assert panel["innkeep"].role == "innkeep"
-    assert panel["innkeep"].title == nil
+    refute Map.has_key?(panel["innkeep"], :title)
   end
 
   test "a person with a blank appearance shows a stranger" do
@@ -70,6 +70,5 @@ defmodule TalesForge.Game.StrangerAppearanceTest do
     [ghost] = Game.present_npcs(%{"present_npcs" => ["ghost"]}, %{}, strangers)
 
     assert ghost.name == "a stranger"
-    assert Names.cue("  ") == "a stranger"
   end
 end

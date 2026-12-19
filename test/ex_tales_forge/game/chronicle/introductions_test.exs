@@ -168,7 +168,8 @@ defmodule TalesForge.Game.Chronicle.IntroductionsTest do
       end
 
       brenna = Enum.find(panel.(), &(&1.id == "innkeep"))
-      assert brenna.name =~ "rolled sleeves dusted with flour"
+      assert brenna.name == "A stout woman in her forties behind the bar"
+      assert brenna.title =~ "rolled sleeves dusted with flour"
       assert %{role: nil, known?: false} = brenna
       refute Enum.any?(panel.(), &(&1.name == "Brenna Holt"))
 

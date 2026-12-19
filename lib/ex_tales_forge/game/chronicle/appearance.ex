@@ -33,6 +33,16 @@ defmodule TalesForge.Game.Chronicle.Appearance do
   def put(fact, text) when text in [nil, ""], do: fact
   def put(fact, text), do: Map.put(fact, "appearance", text)
 
+  @doc """
+  The short cue of an appearance: the text up to the first comma, for a
+  short label such as the Present panel (#1104).
+
+      iex> TalesForge.Game.Chronicle.Appearance.cue("A stout woman behind the bar, rolled sleeves.")
+      "A stout woman behind the bar"
+  """
+  @spec cue(String.t()) :: String.t()
+  def cue(text), do: text |> String.split(",") |> hd()
+
   @doc "The appearance of `name` in the `<name>: <appearance>` lines of a place, or nil."
   @spec named([String.t()] | nil, String.t()) :: String.t() | nil
   def named(lines, name) do
