@@ -21,9 +21,21 @@ defmodule TalesForge.Game.Chronicle.Command.FromAnswers do
           {:ok, Command.t()} | {:clarify, map()} | nil
   def build({rows, actor, menu}, text, answers) do
     with grammar when is_map(grammar) <- Enum.find(menu.verbs, &(&1.verb == answers[:verb])) do
+      grammar = speech_unless_lead(grammar, {menu, answers, text})
       built({rows, actor, text}, grammar, filled(grammar, {menu, answers, text}))
     end
   end
+
+  # An `/ask` that names no lead the character has is a plain question to the
+  # person (#1079): "Brenna, who knows about the mine?" is `/say`, so she
+  # answers it in a turn. A clarify would ask the player back about a lead.
+  defp speech_unless_lead(%{verb: "/ask"} = ask, {menu, _answers, _text} = given) do
+    if match?(%{type: :hook}, missing(ask, filled(ask, given))),
+      do: Enum.find(menu.verbs, ask, &(&1.verb == "/say")),
+      else: ask
+  end
+
+  defp speech_unless_lead(grammar, _given), do: grammar
 
   defp built({rows, actor, text}, grammar, filled) do
     case missing(grammar, filled) do
@@ -39,19 +51,12 @@ defmodule TalesForge.Game.Chronicle.Command.FromAnswers do
   end
 
   defp fill_way_out({rows, actor, text}, grammar, {filled, arg}) do
-    case way_out_place(rows, actor, text) do
-      place when is_binary(place) ->
-        ok_command({rows, actor, text}, grammar, [{arg, place} | filled])
+    place =
+      Intent.way_out_text?(text) && Movement.way_out(Facts.world(rows), Facts.place(rows, actor))
 
-      nil ->
-        missing_clarify(grammar, arg, text)
-    end
-  end
-
-  defp way_out_place(rows, actor, text) do
-    if Intent.way_out_text?(text) do
-      Movement.way_out(Facts.world(rows), Facts.place(rows, actor))
-    end
+    if is_binary(place),
+      do: ok_command({rows, actor, text}, grammar, [{arg, place} | filled]),
+      else: missing_clarify(grammar, arg, text)
   end
 
   defp missing_clarify(grammar, arg, text) do
@@ -78,15 +83,17 @@ defmodule TalesForge.Game.Chronicle.Command.FromAnswers do
   end
 
   defp said({rows, actor}, %{verb: "/say"} = grammar, {args, text}) do
+    {who, typed} = Command.resolve(rows, :who, args[:who])
+
     %Command{
       verb: :say,
       grammar: grammar,
       actor: actor,
       words: String.trim(text),
-      who: resolved(rows, :who, args[:who]),
+      who: who,
+      typed: if(typed, do: %{who: typed}, else: %{}),
       input: text
     }
-    |> put_typed(rows, args[:who])
   end
 
   defp said(who, grammar, {args, text}) do
@@ -121,18 +128,6 @@ defmodule TalesForge.Game.Chronicle.Command.FromAnswers do
     case Regex.run(~r/#{Regex.escape(item)}/iu, value) do
       [match] -> match
       _none -> item
-    end
-  end
-
-  defp resolved(_rows, _slot, nil), do: nil
-  defp resolved(rows, slot, word), do: rows |> Command.resolve(slot, word) |> elem(0)
-
-  defp put_typed(command, _rows, nil), do: command
-
-  defp put_typed(command, rows, word) do
-    case Command.resolve(rows, :who, word) do
-      {_id, nil} -> command
-      {_id, typed} -> %{command | typed: %{who: typed}}
     end
   end
 

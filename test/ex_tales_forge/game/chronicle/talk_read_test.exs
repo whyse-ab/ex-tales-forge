@@ -170,6 +170,22 @@ defmodule TalesForge.Game.Chronicle.TalkReadTest do
                built(rows, %{verb: "/give", person: "cobb", item: nil})
     end
 
+    test "#1079: a question to Brenna that names no lead is /say to her, not a clarify" do
+      text = "Brenna, who around here knows about the silver mine or the tin cut?"
+
+      # Speech plays a turn, so the GM answers it and RecentTurns keeps it
+      # for the follow-up ("the first person you just mentioned").
+      assert {:ok, %Command{verb: :say, who: "brenna", words: ^text}} =
+               Read.pick(
+                 {rows(@inn), "gavin"},
+                 text,
+                 jev(%{verb: "/ask", person: "brenna", hook: nil})
+               )
+
+      assert {:ok, %Command{verb: :ask, who: "brenna"}} =
+               built(rows(@inn), %{verb: "/ask", person: "brenna", hook: "osric_nest"})
+    end
+
     test "/say gets the speaker's own words, and the one other person here when Jev names nobody" do
       assert {:ok, %Command{verb: :say, words: "Good evening, mam", who: "brenna"}} =
                Read.pick(
