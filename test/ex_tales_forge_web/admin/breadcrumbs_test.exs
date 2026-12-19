@@ -58,7 +58,6 @@ defmodule TalesForgeWeb.AdminBreadcrumbsTest do
       })
 
     paths = %{
-      "/admin/founders/canon-review/:id" => "/admin/founders/canon-review/#{session.id}",
       "/admin/play/sessions/:id" => "/admin/play/sessions/#{session.id}",
       "/admin/play/sessions/:id/characters" => "/admin/play/sessions/#{session.id}/characters",
       "/admin/play/sessions/:id/characters/:character_id" =>

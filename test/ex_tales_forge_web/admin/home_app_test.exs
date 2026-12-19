@@ -39,17 +39,7 @@ defmodule TalesForgeWeb.AdminLive.HomeAppTest do
     test "the nav marks production-only pages by their home", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/admin/play/sessions")
 
-      assert has_element?(
-               view,
-               ~s(#admin-nav a[href="#{@workflow}/admin/founders/decisions"][data-cross-app]),
-               "Decision queue (page) (Workflow) ↗"
-             )
-
-      assert has_element?(
-               view,
-               ~s(#admin-nav a[href="#{@workflow}/admin/docs"]),
-               "All docs (Workflow) ↗"
-             )
+      refute has_element?(view, ~s(#admin-nav a[href^="#{@workflow}/admin/"]))
 
       refute has_element?(view, ~s(#admin-nav a[href="#{@workflow}/team"]))
       refute has_element?(view, ~s(#admin-nav a[href="#{@workflow}/team/presentation"]))

@@ -117,8 +117,8 @@ defmodule TalesForgeWeb.Router do
   end
 
   # The admin area, grouped by purpose (decision 2026-10-10; the nav and the
-  # home's cards come from TalesForgeWeb.AdminSections): Founders, Play and
-  # test, Operate, Develop and Docs.
+  # home's cards come from TalesForgeWeb.AdminSections): Team, Play and
+  # test, Operate and Develop.
   scope "/admin", TalesForgeWeb.AdminLive do
     pipe_through :browser
 
@@ -133,9 +133,6 @@ defmodule TalesForgeWeb.Router do
       live "/play/sessions/:id/turns", TurnLive.Index, :index
       live "/play/sessions/:id/turns/:n", TurnLive.Show, :show
       live "/play/players", PlayersLive, :index
-      # Founders: session versus canon (a review per session, on a button)
-      live "/founders/canon-review", CanonReviewLive.Index, :index
-      live "/founders/canon-review/:id", CanonReviewLive.Show, :show
       # Operate
       live "/operate/costs", CostsLive, :index
       live "/operate/code-heat", CodeHeatLive, :index

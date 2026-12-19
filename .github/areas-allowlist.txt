@@ -162,8 +162,6 @@ lib/ex_tales_forge/game/sessions.ex -> TalesForge.World.Features
 lib/ex_tales_forge/game/sessions.ex -> TalesForge.World.Pack
 lib/ex_tales_forge_web/components/creation_prologue.ex -> TalesForge.World.Adventures.Prologue
 lib/ex_tales_forge_web/components/home_components.ex -> TalesForge.World.Adventures
-lib/ex_tales_forge_web/live/admin/canon_review_live/show.ex -> TalesForge.World.Canon
-lib/ex_tales_forge_web/live/admin/canon_review_live/show.ex -> TalesForge.World.Canon.Decision.Ruling
 lib/ex_tales_forge_web/live/creation_live.ex -> TalesForge.World.Adventures
 lib/ex_tales_forge_web/live/creation_live/page.ex -> TalesForge.World.Adventures
 lib/ex_tales_forge_web/live/creation_live/page.ex -> TalesForge.World.Adventures.Canon
