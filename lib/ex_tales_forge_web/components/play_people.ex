@@ -3,7 +3,8 @@ defmodule TalesForgeWeb.PlayPeople do
   The people of the Visuals panel ("Present"): one card each with an avatar,
   name, role and wounds. The mood tag "troubled" shows only when the people
   present differ in it: when all of them are troubled, or none, no one gets
-  it (#1016). A stranger gets a "?" seal and no role line (#1029). A known
+  it (#1016). A stranger gets a "?" seal, the short cue of the appearance with the full
+  appearance as the title, and no role line (#1029, #1104). A known
   person without a portrait gets an initials seal, and a portrait is shown
   only when its URL is from our own content (an absolute https URL or a
   /-relative path); anything else gets the seal.
@@ -22,7 +23,9 @@ defmodule TalesForgeWeb.PlayPeople do
       >
         <.npc_avatar npc={npc} />
         <div class="min-w-0">
-          <p class="truncate text-sm font-medium text-[var(--paper-ink)]">{npc.name}</p>
+          <p class="truncate text-sm font-medium text-[var(--paper-ink)]" title={npc[:title]}>
+            {npc.name}
+          </p>
           <p :if={npc.role} class="truncate text-xs text-[var(--paper-muted)]">
             {npc.role}<span :if={troubled?(npc) and not Enum.all?(@people, &troubled?/1)}> · troubled</span>
           </p>

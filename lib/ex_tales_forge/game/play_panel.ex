@@ -8,7 +8,11 @@ defmodule TalesForge.Game.PlayPanel do
   """
 
   alias TalesForge.Characters.Cast
+  alias TalesForge.Characters.GameCharacter
+  alias TalesForge.Game.Chronicle.Appearance
   alias TalesForge.World.Coins
+
+  @stats_defaults %{"wounds" => 0, "wound_max" => 3, "coins" => %{}, "vitality" => "ok"}
 
   @doc """
   The people of the Present panel, from the world and the session's cast
@@ -22,11 +26,12 @@ defmodule TalesForge.Game.PlayPanel do
     listed = world_state |> Map.get("present_npcs", []) |> List.wrap()
     living = Enum.reject(listed, &Cast.dead?(cast, &1))
     others = Cast.others_here(cast, world_state["location_id"], listed)
-    Enum.map(living ++ others, &person(&1, cast[&1], strangers[&1]))
-  end
 
-  defp person(npc_id, nil, stranger),
-    do: person(npc_id, %TalesForge.Characters.GameCharacter{slug: npc_id}, stranger)
+    Enum.map(
+      living ++ others,
+      &person(&1, Map.get(cast, &1, %GameCharacter{slug: &1}), strangers[&1])
+    )
+  end
 
   defp person(npc_id, member, stranger) do
     detail = Cast.details(member)
@@ -39,9 +44,12 @@ defmodule TalesForge.Game.PlayPanel do
     })
   end
 
-  # A stranger shows the appearance, and no name or occupation (#1029).
+  # A stranger shows the cue of the appearance, the full appearance as the
+  # title, and no name or occupation (#1029, #1104).
   defp seen(detail, nil), do: %{name: detail["name"], role: detail["role"], known?: true}
-  defp seen(_detail, stranger), do: %{name: stranger["appearance"], role: nil, known?: false}
+
+  defp seen(_detail, %{"appearance" => full}),
+    do: %{name: Appearance.cue(full), title: full, role: nil, known?: false}
 
   defp wounds_label(%{vitality: "dead"}), do: "dead"
 
@@ -59,15 +67,11 @@ defmodule TalesForge.Game.PlayPanel do
 
   @doc "The wounds, vitality and coins line of the character."
   def quick_stats(character) when is_map(character) do
-    wounds = Map.get(character, "wounds", 0)
-    wound_max = Map.get(character, "wound_max", 3)
-    coins = format_coins(Map.get(character, "coins", %{}))
-    wounds_part = "#{wounds}/#{wound_max} wounds · #{coins}"
+    %{"wounds" => wounds, "wound_max" => max, "coins" => coins, "vitality" => vitality} =
+      Map.merge(@stats_defaults, character)
 
-    case Map.get(character, "vitality", "ok") do
-      "ok" -> wounds_part
-      vitality -> "#{vitality} · #{wounds_part}"
-    end
+    line = "#{wounds}/#{max} wounds · #{format_coins(coins)}"
+    if vitality == "ok", do: line, else: "#{vitality} · #{line}"
   end
 
   @doc "The coins as gold, silver and copper. See TalesForgeWeb.PlayComponents.format_coins/1."
