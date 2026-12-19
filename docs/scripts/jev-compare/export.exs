@@ -68,7 +68,7 @@ out =
         if Code.ensure_loaded?(TalesForge.Ops.Playtest.CharacterChanges) do
           gs
           |> TalesForge.Ops.Playtest.CharacterChanges.for_session()
-          |> TalesForge.Ops.Playtest.CharacterChanges.run_metrics()
+          |> TalesForge.Ops.Playtest.CharacterChanges.Summary.run_metrics()
           |> Map.from_struct()
         end
     }

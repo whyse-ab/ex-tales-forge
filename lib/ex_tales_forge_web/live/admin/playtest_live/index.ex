@@ -1,7 +1,7 @@
 defmodule TalesForgeWeb.AdminLive.PlaytestLive.Index do
   @moduledoc """
   Admin: playtest runs, a form to start a new run with a persona, and the
-  character changes per batch (`TalesForge.Ops.Playtest.CharacterChanges.batches/1`).
+  character changes per batch (`TalesForge.Ops.Playtest.CharacterChanges.Summary.batches/1`).
 
   On top, a founder-readable summary (`TalesForge.Ops.Playtest.Summary`): what we
   test and how, every batch of runs with its headline numbers per persona and
@@ -18,7 +18,8 @@ defmodule TalesForgeWeb.AdminLive.PlaytestLive.Index do
   alias TalesForgeWeb.Markdown
 
   alias TalesForge.Ops.Playtest
-  alias TalesForge.Ops.Playtest.{CharacterChanges, Summary}
+  alias TalesForge.Ops.Playtest.CharacterChanges.Summary, as: BatchSummary
+  alias TalesForge.Ops.Playtest.Summary
 
   alias TalesForgeWeb.TimeAgo
 
@@ -51,7 +52,7 @@ defmodule TalesForgeWeb.AdminLive.PlaytestLive.Index do
   defp assign_rows(socket, rows) do
     socket
     |> assign(:rows, rows)
-    |> assign(:batches, CharacterChanges.batches(Enum.map(rows, & &1.run)))
+    |> assign(:batches, BatchSummary.batches(Enum.map(rows, & &1.run)))
   end
 
   @impl true
