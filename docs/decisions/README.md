@@ -94,3 +94,4 @@ Each file has:
 - [0077, Tin Valley village 20×20 grid and parent-first exits](0077-tin-valley-village-grid.md)
 - [0078, Tin Valley region 20×20 grid and deterministic terrain events](0078-tin-valley-region-grid.md)
 - [0079, The player Map tab shows the current place's 20×20 grid](0079-player-map-tab.md)
+- [0080, The Map tab uses lettered entrances, numbered characters and named tones](0080-map-tab-letters-numbers-and-tones.md)

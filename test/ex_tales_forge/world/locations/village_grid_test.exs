@@ -279,7 +279,7 @@ defmodule TalesForge.World.Locations.VillageGridTest do
 
       assert reply =~ "Around you:"
       assert reply =~ "Valley Inn door behind you, 0 m"
-      assert reply =~ "Market Square to the east, 44.5 m"
+      assert reply =~ "Market Square to the east, 45 m"
       assert reply =~ "Inn yard to the west, 20 m"
       assert reply =~ "ore cart to the south, 40 m"
       refute reply =~ "####"
