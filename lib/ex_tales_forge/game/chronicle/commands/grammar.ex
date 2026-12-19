@@ -55,10 +55,11 @@ defmodule TalesForge.Game.Chronicle.Commands.Grammar do
 
   @typedoc "Why a known verb needs more words."
   @type reason :: %{
-          verb: String.t(),
-          argument: atom(),
-          problem: :missing | :unclear,
-          given: [String.t()]
+          required(:verb) => String.t(),
+          required(:argument) => atom(),
+          required(:problem) => :missing | :unclear,
+          required(:given) => [String.t()],
+          optional(:options) => [String.t()]
         }
 
   @doc "The grammar of the command module."

@@ -6,6 +6,7 @@ defmodule TalesForge.Game.Chronicle.Command.FromAnswers do
 
   alias TalesForge.Game.Chronicle.Command
   alias TalesForge.Game.Chronicle.Commands.Grammar
+  alias TalesForge.Game.Chronicle.Commands.Seller
   alias TalesForge.Game.Chronicle.Facts
   alias TalesForge.Game.Intent
   alias TalesForge.Game.Rules.Movement
@@ -47,7 +48,7 @@ defmodule TalesForge.Game.Chronicle.Command.FromAnswers do
 
   defp ok_command({rows, actor, text}, grammar, filled) do
     args = Map.new(filled, fn {arg, value} -> {Command.slot(arg.type), value} end)
-    {:ok, said({rows, actor}, grammar, {args, text})}
+    Seller.fill(rows, said({rows, actor}, grammar, {args, text}))
   end
 
   defp fill_way_out({rows, actor, text}, grammar, {filled, arg}) do

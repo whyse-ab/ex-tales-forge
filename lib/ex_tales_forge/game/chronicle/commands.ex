@@ -119,7 +119,7 @@ defmodule TalesForge.Game.Chronicle.Commands do
     Enum.find_value(all(), :error, fn command ->
       case command.parse(words) do
         :error -> nil
-        {:ok, args} -> {:ok, build({rows, actor}, command, {args, input})}
+        {:ok, args} -> __MODULE__.Seller.fill(rows, build({rows, actor}, command, {args, input}))
         clarify -> clarify
       end
     end)
@@ -147,7 +147,7 @@ defmodule TalesForge.Game.Chronicle.Commands do
     fact = %{"fact" => "earn", "who" => actor, "copper" => copper, "why" => why}
 
     {:ok, [fact, Checks.purse_fact(actor, Checks.change(Facts.purse(rows, actor), copper))],
-     "You earn #{World.money(copper)}#{if why, do: " for #{why}", else: ""}."}
+     "You earn #{World.money(copper)}#{for_why(why)}."}
   end
 
   def earn(_rows, _earning), do: {:refused, "the pay is not a positive amount"}
@@ -155,23 +155,26 @@ defmodule TalesForge.Game.Chronicle.Commands do
   @doc "The engine charges `copper` to `actor`, paid to `payee` when there is one."
   @spec spend([Facts.row()], {String.t(), integer(), String.t() | nil, String.t() | nil}) ::
           {:ok, [map()], String.t()} | {:refused, String.t()}
-  def spend(rows, {actor, copper, payee, why}) do
-    with true <- is_integer(copper) and copper > 0,
-         :ok <- Checks.coin(rows, {actor, copper}, "you have too little coin") do
-      paid =
-        if payee,
-          do: Checks.pay(rows, {actor, payee}, copper),
-          else: [Checks.purse_fact(actor, Checks.change(Facts.purse(rows, actor), -copper))]
+  def spend(_rows, {_actor, copper, _payee, _why}) when not is_integer(copper) or copper <= 0,
+    do: {:refused, "the cost is not a positive amount"}
 
+  def spend(rows, {actor, copper, payee, why}) do
+    with :ok <- Checks.coin(rows, {actor, copper}, "you have too little coin") do
       fact = %{"fact" => "spend", "who" => actor, "to" => payee, "copper" => copper, "why" => why}
 
-      {:ok, [fact | paid],
-       "You pay #{World.money(copper)}#{if why, do: " for #{why}", else: ""}."}
-    else
-      false -> {:refused, "the cost is not a positive amount"}
-      refused -> refused
+      {:ok, [fact | paid(rows, {actor, payee}, copper)],
+       "You pay #{World.money(copper)}#{for_why(why)}."}
     end
   end
+
+  # With no payee, the coins leave the chronicle's purses.
+  defp paid(rows, {actor, nil}, copper),
+    do: [Checks.purse_fact(actor, Checks.change(Facts.purse(rows, actor), -copper))]
+
+  defp paid(rows, who, copper), do: Checks.pay(rows, who, copper)
+
+  defp for_why(nil), do: ""
+  defp for_why(why), do: " for #{why}"
 
   defmodule Leads do
     @moduledoc "`/leads`: the hooks the actor was offered, read from the `hook.offered` facts. Books nothing."
@@ -320,7 +323,11 @@ defmodule TalesForge.Game.Chronicle.Commands do
   end
 
   defmodule Buy do
-    @moduledoc "`/buy <item> from <person>`: the actor buys at the price of the seller."
+    @moduledoc """
+    `/buy <item> [from <person>]`: the actor buys at the price of the seller.
+    With no person named, the parse finds the seller
+    (`TalesForge.Game.Chronicle.Commands.Seller`, decision 0082).
+    """
 
     alias TalesForge.Game.Chronicle.Commands.Accept
     alias TalesForge.Game.Chronicle.Commands.Checks
@@ -334,7 +341,7 @@ defmodule TalesForge.Game.Chronicle.Commands do
       do:
         Grammar.new("/buy", "Buy an item from a person here.", [
           Grammar.arg(:item, :count_and_item),
-          Grammar.arg(:person, :person, prep: "from")
+          Grammar.arg(:person, :person, prep: "from", optional: true)
         ])
 
     @impl true
