@@ -1,8 +1,8 @@
 defmodule TalesForge.Game.Chronicle.Start.Memories do
   @moduledoc """
-  What the player character remembers at the start of a tale (#1108): one
+  What the player character remembers at the start of a game (#1108): one
   `memory` fact for each player character and each entry in
-  `starting_memories` of the pack's `adventure.md`. A pack with no
+  `starting_memories` of the adventure's `adventure.md`. An adventure with no
   `starting_memories` gives no fact.
   """
 
@@ -12,15 +12,15 @@ defmodule TalesForge.Game.Chronicle.Start.Memories do
   alias TalesForge.Game.Schemas.GameSession
   alias TalesForge.Repo
 
-  @doc "The `memory` facts of the session `session_id` at the start, from `starting_memories` of its world state."
+  @doc "The `memory` facts of the game `game_id` at the start, from `starting_memories` of its world state."
   @spec facts(Ecto.UUID.t()) :: [map()]
-  def facts(session_id) do
+  def facts(game_id) do
     world =
-      Repo.one(from s in GameSession, where: s.id == ^session_id, select: s.world_state) || %{}
+      Repo.one(from g in GameSession, where: g.id == ^game_id, select: g.world_state) || %{}
 
     case List.wrap(world["starting_memories"]) do
       [] -> []
-      memories -> of(players(session_id), memories)
+      memories -> of(players(game_id), memories)
     end
   end
 
@@ -47,10 +47,10 @@ defmodule TalesForge.Game.Chronicle.Start.Memories do
     end
   end
 
-  defp players(session_id) do
+  defp players(game_id) do
     Repo.all(
       from c in GameCharacter,
-        where: c.game_session_id == ^session_id and c.controller in ~w(player bot),
+        where: c.game_session_id == ^game_id and c.controller in ~w(player bot),
         order_by: [asc: c.slug],
         select: c.id
     )

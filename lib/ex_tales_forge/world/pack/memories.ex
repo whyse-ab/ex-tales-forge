@@ -1,6 +1,6 @@
 defmodule TalesForge.World.Pack.Memories do
   @moduledoc """
-  The `starting_memories` of a pack's `adventure.md` (#1108): what the
+  The `starting_memories` of an adventure's `adventure.md` (#1108): what the
   player character remembers at the start. Each line of the list is
   `Title: text`; the first `": "` splits them.
   """
