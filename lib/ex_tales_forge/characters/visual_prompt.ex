@@ -10,6 +10,12 @@ defmodule TalesForge.Characters.VisualPrompt do
 
   @required ["race", "appearance", "role", "demeanor/mood"]
 
+  @style "Grounded adult heroic fantasy, realistic."
+
+  @attire "Pre-industrial medieval-fantasy clothing: hand-stitched linen, roughspun wool, leather, tunics, cloaks, lacing, ties, and forged buckles; strictly no modern clothing, tailored lapels, modern shirt collars, zippers, or factory-made boots."
+
+  @scene_era "Pre-industrial medieval-fantasy setting and attire; light only from candlelight, hearth firelight, or iron lanterns; strictly no modern clothing, tailored lapels, electric or shaded lamps, or modern props."
+
   @doc "The visual fields that a character must have."
   @spec required_fields() :: [String.t()]
   def required_fields, do: @required
@@ -32,6 +38,15 @@ defmodule TalesForge.Characters.VisualPrompt do
     end
   end
 
+  @doc """
+  The scene prompt: the caller's `description`, then the shared style and era guard.
+
+      iex> TalesForge.Characters.VisualPrompt.scene("Elin at the inn door") =~ "Elin at the inn door"
+      true
+  """
+  @spec scene(String.t()) :: String.t()
+  def scene(description), do: "#{String.trim(description)} #{@style} #{@scene_era}"
+
   defp fields(c) do
     %{
       "name" => c["name"] || c["id"],
@@ -46,23 +61,22 @@ defmodule TalesForge.Characters.VisualPrompt do
   defp prompt(f) do
     [
       "Character turnaround sheet of #{f["name"]}, a #{f["race"]} #{f["role"]}.",
-      "Grounded adult heroic fantasy, realistic.",
-      race_cue(String.downcase(f["race"])),
-      "Appearance: #{String.trim(f["appearance"])}",
+      @style,
+      @attire,
+      "#{race_cue(String.downcase(f["race"]))}Appearance: #{String.trim(f["appearance"])}",
       "Demeanor: #{f["demeanor/mood"]}.",
       "Clean face; #{gear(f["conscientiousness"])}.",
       "Three distinct full-body views side by side, the same character and clothes in each: left: straight-on front view; center: 45-degree three-quarter view; right: full side profile.",
       "The character stands alone on empty ground with only their clothes and personal items; no furniture, tables, counters, walls, or background props.",
       "Hard directional light. Plain neutral grey background. Image only, without text or labels."
     ]
-    |> Enum.reject(&(&1 == ""))
     |> Enum.join(" ")
   end
 
   defp race_cue("dwarf"),
-    do: "Dwarf build: short, stocky and broad, seldom above 1.5 m; dwarf women have beards."
+    do: "Dwarf build: short, stocky and broad, seldom above 1.5 m; dwarf women have beards. "
 
-  defp race_cue("elf"), do: "Elf build: tall and slender, seldom below 1.75 m."
+  defp race_cue("elf"), do: "Elf build: tall and slender, seldom below 1.75 m. "
   defp race_cue(_race), do: ""
 
   defp gear(c) when is_integer(c) and c >= 7, do: "clothes and gear well kept, clean and mended"
