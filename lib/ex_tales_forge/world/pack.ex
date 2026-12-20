@@ -42,7 +42,7 @@ defmodule TalesForge.World.Pack do
   alias TalesForge.World.Adventures
   alias TalesForge.World.Clock
   alias TalesForge.World.Fronts.Play
-  alias TalesForge.World.Pack.{Frontmatter, Raw}
+  alias TalesForge.World.Pack.{Frontmatter, Memories, Raw}
 
   @sheet_keys ~w(id name race stats skills)
 
@@ -94,6 +94,7 @@ defmodule TalesForge.World.Pack do
       "location_name" => start["name"],
       "present_npcs" => pack.initial_present_npc_ids,
       "known_at_start" => pack.known_at_start,
+      "starting_memories" => pack.starting_memories,
       "world_tick" => tick,
       "world_clock" => Clock.format(tick),
       "last_scene_location" => nil,
@@ -332,6 +333,7 @@ defmodule TalesForge.World.Pack do
       starting_location_id: adventure["starting_location_id"],
       initial_present_npc_ids: List.wrap(adventure["initial_present_npc_ids"]),
       known_at_start: List.wrap(adventure["known_at_start"]),
+      starting_memories: Memories.parse(adventure["starting_memories"]),
       situation_lines: List.wrap(adventure["situation_lines"]),
       objective: adventure["objective"],
       economy: economy(adventure),
@@ -343,12 +345,10 @@ defmodule TalesForge.World.Pack do
   end
 
   # The world config of the economy: the unskilled wage in copper per hour.
-  defp economy(adventure) do
-    case adventure["unskilled_wage_copper_per_hour"] do
-      wage when is_integer(wage) -> %{"unskilled_wage_copper_per_hour" => wage}
-      _ -> %{}
-    end
-  end
+  defp economy(%{"unskilled_wage_copper_per_hour" => wage}) when is_integer(wage),
+    do: %{"unskilled_wage_copper_per_hour" => wage}
+
+  defp economy(_adventure), do: %{}
 
   defp load_adventure!(dir) do
     path = Path.join(dir, "adventure.md")
@@ -407,7 +407,7 @@ defmodule TalesForge.World.Pack do
 
     %{
       feature: feature,
-      locations: if(File.dir?(world_dir), do: load_location_dir(world_dir), else: %{}),
+      locations: load_location_dir(world_dir),
       npcs: load_npc_dir!(Path.join(ext_dir, "npcs")),
       fronts: if(File.dir?(fronts_dir), do: parse_fronts(fronts_dir), else: []),
       meta:
@@ -439,9 +439,7 @@ defmodule TalesForge.World.Pack do
   defp add_return_exit(places, exit_id, id) do
     case Map.get(places, exit_id) do
       %{"exits" => back} = other when is_list(back) ->
-        if id in back,
-          do: places,
-          else: Map.put(places, exit_id, %{other | "exits" => back ++ [id]})
+        Map.put(places, exit_id, %{other | "exits" => Enum.uniq(back ++ [id])})
 
       _ ->
         places

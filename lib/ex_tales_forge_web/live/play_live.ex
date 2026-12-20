@@ -277,7 +277,10 @@ defmodule TalesForgeWeb.PlayLive do
             />
           </:tab>
           <:tab id="character" label="Character">
-            <.state_panel character={@character} />
+            <.state_panel
+              character={@character}
+              memories={List.wrap(@session.world_state["starting_memories"])}
+            />
           </:tab>
           <:tab id="bookmarks" label="Bookmarks">
             <.bookmarks_panel bookmarks={@bookmarks} />

@@ -63,7 +63,13 @@ defmodule TalesForge.Characters.Roster.SeenTest do
     {text(Assemble.scene_messages(context)), text(Assemble.gm_messages(context, turn)), context}
   end
 
-  defp text(messages), do: Enum.map_join(messages, "\n", & &1.content)
+  # The starting memories (#1108) name people that the character knows of
+  # from the road, so the checks below skip that section.
+  defp text(messages),
+    do:
+      messages
+      |> Enum.map_join("\n", & &1.content)
+      |> String.replace(~r/## Starting memories.*?(?=\n## |\z)/s, "")
 
   defp present(context) do
     slugs = context.intent_context["present_npcs"]

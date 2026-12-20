@@ -32,6 +32,10 @@ defmodule TalesForge.Game.Chronicle.Start do
   starting facts hold one `knows` fact for each. A pack with no
   `known_at_start` (as Swords of Tin Valley) starts with no known name
   (`Start.Known`).
+  Since #1108 a pack declares in `starting_memories` of `adventure.md` what
+  the player character remembers at the start, each with a `title` and a
+  `text`. The starting facts hold one `memory` fact for each
+  (`Start.Memories`).
   """
 
   import Ecto.Query
@@ -44,6 +48,7 @@ defmodule TalesForge.Game.Chronicle.Start do
   alias TalesForge.Game.Chronicle.Start.Goods
   alias TalesForge.Game.Chronicle.Start.Hooks
   alias TalesForge.Game.Chronicle.Start.Known
+  alias TalesForge.Game.Chronicle.Start.Memories
   alias TalesForge.Game.Chronicle.Start.Places
   alias TalesForge.Game.Chronicle.Start.Rooms
   alias TalesForge.Game.Chronicle.Traits
@@ -72,7 +77,9 @@ defmodule TalesForge.Game.Chronicle.Start do
 
     cond do
       rows == [] ->
-        scene(Places.facts(session_id), characters(session_id)) ++ Known.facts(session_id)
+        scene(Places.facts(session_id), characters(session_id)) ++
+          Known.facts(session_id) ++
+          Memories.facts(session_id)
 
       started? ->
         known = Facts.people(rows)
