@@ -1,5 +1,5 @@
-defmodule TalesForge.World.TinValleyStartCastTest do
-  @moduledoc "Issue #1107: the Tin Valley prologue, the cast in the inn and who the player knows at start."
+defmodule TalesForge.World.TinValleyStartCharactersTest do
+  @moduledoc "Issue #1107: the Tin Valley prologue, the characters in the inn and the characters that the player knows at start."
   use TalesForge.DataCase, async: false
 
   @moduletag :capture_log
@@ -22,13 +22,13 @@ defmodule TalesForge.World.TinValleyStartCastTest do
     refute text =~ "reckoning"
   end
 
-  test "the pack starts with seven people in the inn and three known names" do
-    pack = Pack.load("tin_valley")
-    assert Enum.sort(pack.initial_present_npc_ids) == Enum.sort(@inn)
-    assert pack.known_at_start == @newcomers
+  test "the adventure starts with seven characters in the inn and three known names" do
+    adventure = Pack.load("tin_valley")
+    assert Enum.sort(adventure.initial_present_npc_ids) == Enum.sort(@inn)
+    assert adventure.known_at_start == @newcomers
   end
 
-  test "the inn holds seven people and the market holds Lem and the scarred guild man" do
+  test "the inn holds seven characters and the market holds Lem and the scarred guild man" do
     at = fn id ->
       [_, loc] =
         Regex.run(~r/default_location_id: (\w+)/, File.read!(Path.join(@dir, "npcs/#{id}.md")))
@@ -40,7 +40,7 @@ defmodule TalesForge.World.TinValleyStartCastTest do
     for id <- ~w(guild_man_2 lem_drury), do: assert(at.(id) == "market_square", id)
   end
 
-  test "each newcomer has its Appearance line in the pack" do
+  test "each newcomer has its Appearance line in the adventure" do
     looks = Map.new(Pack.load("tin_valley").npcs, &{&1["id"], &1["appearance"]})
 
     assert looks["elin_harrow"] ==
@@ -54,7 +54,7 @@ defmodule TalesForge.World.TinValleyStartCastTest do
   end
 
   test "a new game knows Elin, Ness and Aldo and not Marit" do
-    {:ok, session} = Sessions.create_session(%{name: "Cast", adventure_id: "tin_valley"})
+    {:ok, session} = Sessions.create_session(%{name: "Characters", adventure_id: "tin_valley"})
     _started = Chronicle.run(session.id, :start)
     chronicle = Chronicle.load(session.id)
     knows? = &Names.knows?(chronicle, Cast.player(session.id), Session.id(session.id, &1))
