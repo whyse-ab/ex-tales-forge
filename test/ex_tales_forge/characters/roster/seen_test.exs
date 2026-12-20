@@ -1,4 +1,5 @@
 defmodule TalesForge.Characters.Roster.SeenTest do
+  @known ~w(elin_harrow ness_corrow aldo_of_brennick)
   @moduledoc """
   Issue #1029 (decision 0069): the GM narrator gets only what the player
   character knows and observes. The opening scene prompt and the GM turn
@@ -90,7 +91,8 @@ defmodule TalesForge.Characters.Roster.SeenTest do
       refute prompt =~ "## What the NPCs remember"
 
       for %{personality: definition, npc_id: slug} <- people do
-        refute prompt =~ definition["name"], definition["name"]
+        # The three hired swords are known by name at start (#1107).
+        unless slug in @known, do: refute(prompt =~ definition["name"], definition["name"])
         if definition["personality"], do: refute(prompt =~ definition["personality"], slug)
 
         for %{"id" => item} <- Map.get(Cast.stock(id, [slug]), slug, []),

@@ -3,7 +3,7 @@ id: lem_drury
 name: Lem Drury
 race: human
 role: day-man
-default_location_id: valley_inn
+default_location_id: market_square
 ---
 
 # Lem Drury
@@ -16,11 +16,11 @@ A stocky middle-aged man in a grit-dusted wool coat, ore dust in the creases of 
 
 ## Personality
 
-Talkative and easy. He gossips with the guild men for drink.
+Talkative and easy. He gossips with the guild men for drink. He resents Marit Harrow for paying him in tin and board instead of a wage while she expects family loyalty.
 
 ## Backstory
 
-The widows hired him in Ferrow for tin and board. He wants a full wage.
+The widows hired him in Ferrow for tin and board. He wants a full wage. He thinks sending Elin to Ferrow was desperate, and he doubts the widows' purse is real.
 
 ## Motivations
 

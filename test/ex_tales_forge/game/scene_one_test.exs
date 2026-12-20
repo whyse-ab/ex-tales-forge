@@ -14,12 +14,13 @@ defmodule TalesForge.Game.SceneOneTest do
   alias TalesForge.Game.Chronicle.Facts
   alias TalesForge.Scenario
 
-  @common_room ~w(marit_harrow wil_carrow lem_drury guild_man guild_man_2)
+  @common_room ~w(marit_harrow wil_carrow guild_man elin_harrow ness_corrow aldo_of_brennick)
 
-  test "Marit, Wil, Lem and two guild men are in the Valley Inn, and Tam is in the inn yard" do
+  test "Marit, Wil, a guild man and the three swords are in the Valley Inn; Lem and the scarred guild man are in the square" do
     s = new(:tin_valley)
 
     for slug <- @common_room, do: assert(place(s, slug) == "valley_inn", slug)
+    for slug <- ~w(lem_drury guild_man_2), do: assert(place(s, slug) == "market_square", slug)
     assert place(s, "stable_lad") == "inn_yard"
   end
 

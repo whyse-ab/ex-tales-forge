@@ -3,7 +3,7 @@ id: guild_man_2
 name: Scarred guild man
 race: human
 role: guild man
-default_location_id: valley_inn
+default_location_id: market_square
 ---
 
 # Scarred guild man
@@ -16,7 +16,7 @@ A man in his thirties in a dark coat with a tin badge and an old scar across his
 
 ## Personality
 
-Plain and sociable. He drinks with whoever buys and talks about guild business.
+Plain and sociable. He drinks with whoever buys and talks about guild business. He has grudging respect for Marit Harrow, who is hard as old iron and does not fold to bluster. He does not laugh Elin off, and he noticed that Ness is a real sellsword.
 
 ## Backstory
 

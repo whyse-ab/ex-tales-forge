@@ -16,11 +16,11 @@ A lean older man in a grey coat with a tin badge and ink-stained fingers.
 
 ## Personality
 
-Impatient, fond of progress, counts coin twice.
+Impatient, fond of progress, counts coin twice. To him Marit Harrow is a proud obstacle that the winter calendar will break.
 
 ## Backstory
 
-He was sent to clear delays. The orcs are a delay.
+He was sent to clear delays. The orcs are a delay. Elin's trip to Ferrow shows him the widows still have fight, so he must delay the wagons without making martyrs.
 
 ## Motivations
 

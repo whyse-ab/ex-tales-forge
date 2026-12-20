@@ -71,7 +71,7 @@ defmodule TalesForge.Game.Chronicle.GoTest do
       me: me
     } do
       go(id, me, "/go market square")
-      assert world(id)["present_npcs"] == ["guild_steward"]
+      assert world(id)["present_npcs"] == ~w(guild_man_2 guild_steward lem_drury)
       assert %{outcome: {:ok, _}} = go(id, me, "/look")
     end
 

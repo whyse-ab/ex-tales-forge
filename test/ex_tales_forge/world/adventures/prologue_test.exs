@@ -65,9 +65,10 @@ defmodule TalesForge.World.Adventures.PrologueTest do
       assert {:ok, %Prologue{title: "Swords of Tin Valley", body: body}} =
                Prologue.fetch("tin_valley")
 
-      assert body =~ "In Ferrow, the market town beyond the pass, Elin Harrow found you."
-      assert body =~ "The fire was lit. The fighters bedded down with the wagon in the yard."
-      assert body =~ "Twenty-six days to the reckoning."
+      assert body =~ "You were the last one Elin Harrow hired."
+      assert body =~ "Four days on the pass road taught you who you were riding with."
+      assert body =~ "her mother, **Marit Harrow**."
+      refute body =~ "reckoning"
 
       assert {:ok, %Prologue{title: "Crossroads Hamlet", body: body}} =
                Prologue.fetch("crossroads_ledger")

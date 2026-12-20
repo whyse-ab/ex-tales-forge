@@ -33,7 +33,13 @@ defmodule TalesForge.Game.StrangerAppearanceTest do
     panel = Map.new(Game.present_npcs(world, cast, strangers), &{&1.id, &1})
     pack_looks = Map.new(Pack.load("tin_valley").npcs, &{&1["id"], &1["appearance"]})
 
-    assert length(people) == 6
+    # Elin, Ness and Aldo are known at start (#1107); the other four are strangers.
+    {known, people} =
+      Enum.split_with(people, &(&1.slug in ~w(elin_harrow ness_corrow aldo_of_brennick)))
+
+    assert length(known) == 3
+    assert length(people) == 4
+    for person <- known, do: assert(text =~ person.name, person.slug)
 
     for person <- people do
       looks = pack_looks[person.slug]

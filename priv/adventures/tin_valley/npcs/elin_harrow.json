@@ -1,0 +1,51 @@
+{
+  "id": "elin_harrow",
+  "derive": {
+    "race": "human",
+    "standing": "commoner",
+    "occupation": "laborer"
+  },
+  "motivations": {
+    "mood": "tense",
+    "personality_traits": {
+      "openness": 7,
+      "conscientiousness": 6,
+      "extraversion": 6,
+      "agreeableness": 6,
+      "neuroticism": 7
+    }
+  },
+  "inventory": [
+    {
+      "id": "widows_purse",
+      "name": "widows' purse",
+      "quantity": 1
+    },
+    {
+      "id": "hiring_tally",
+      "name": "hiring tally",
+      "quantity": 1
+    }
+  ],
+  "coins": {
+    "silver": 4
+  },
+  "maslow": "esteem",
+  "concerns": [
+    {
+      "text": "Keep the lost gold hidden until she can make the tally whole",
+      "focus": "the light purse",
+      "priority": 8
+    },
+    {
+      "text": "Be treated as the widows' voice, not a child",
+      "focus": "respect",
+      "priority": 7
+    },
+    {
+      "text": "Hand command back to her mother without losing face",
+      "focus": "her mother's judgement",
+      "priority": 6
+    }
+  ]
+}
