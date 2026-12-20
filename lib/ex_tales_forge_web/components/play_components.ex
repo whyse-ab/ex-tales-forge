@@ -614,6 +614,7 @@ defmodule TalesForgeWeb.PlayComponents do
   end
 
   attr :character, :map, required: true
+  attr :memories, :list, default: [], doc: "what the character remembers at the start (#1108)"
 
   def state_panel(assigns) do
     ~H"""
@@ -688,6 +689,15 @@ defmodule TalesForgeWeb.PlayComponents do
             </li>
           </ul>
         </div>
+      </div>
+      <div :if={@memories != []} id="character-memories" class="mt-4">
+        <h3 class="play-label mb-2">What you remember</h3>
+        <dl class="space-y-2 text-sm text-[var(--paper-ink)]">
+          <div :for={memory <- @memories}>
+            <dt class="font-semibold">{memory["title"]}</dt>
+            <dd class="text-[var(--paper-muted)]">{memory["text"]}</dd>
+          </div>
+        </dl>
       </div>
     </section>
     """

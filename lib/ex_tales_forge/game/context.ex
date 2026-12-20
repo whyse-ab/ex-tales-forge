@@ -22,6 +22,7 @@ defmodule TalesForge.Game.Context do
   alias TalesForge.Game.Actions.MechanicalResolution
   alias TalesForge.Game.Checks.Gestures
   alias TalesForge.Game.Chronicle
+  alias TalesForge.Game.Chronicle.Start.Memories
   alias TalesForge.Game.Rules.Mechanics
   alias TalesForge.Game.Schemas.GameSession
   alias TalesForge.Game.Schemas.Turn
@@ -367,6 +368,7 @@ defmodule TalesForge.Game.Context do
     ## Session (fixed for this session)
     adventure: #{adventure_id(world)}
     character: #{Map.get(character, "name", "unknown")} (#{Map.get(character, "race", "unknown")})
+    #{Memories.prompt(world["starting_memories"])}
     """
     |> String.trim()
   end
