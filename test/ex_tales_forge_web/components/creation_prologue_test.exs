@@ -12,15 +12,15 @@ defmodule TalesForgeWeb.CreationPrologueTest do
     render_component(&CreationPrologue.page/1, prologue: prologue)
   end
 
-  test "the Swords of Tin Valley page has the title, the body, the initial and Turn the page" do
+  test "the Swords of Tin Valley page has the title, the body, the initial Y and Turn the page" do
     page = html("tin_valley")
 
     assert page =~ "Swords of Tin Valley"
     assert page =~ "The prologue"
-    assert page =~ "Elin Harrow found you"
-    assert page =~ "Twenty-six days to the reckoning."
+    assert page =~ "You were the last one Elin Harrow hired."
+    assert page =~ "her mother, **Marit Harrow**."
     assert page =~ "Valley Inn"
-    assert page =~ ">I</p>"
+    assert page =~ ">Y</p>"
     assert page =~ "Turn the page"
     assert page =~ ~s(phx-click="turn_page")
     assert page =~ ~s(phx-hook="PrologueInk")

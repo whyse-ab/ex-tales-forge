@@ -38,7 +38,9 @@ defmodule TalesForge.World.PackTest do
 
       assert pack.adventure_id == "tin_valley"
       assert pack.starting_location_id == "valley_inn"
-      assert pack.initial_present_npc_ids == ["innkeep"]
+
+      assert pack.initial_present_npc_ids ==
+               ~w(innkeep marit_harrow wil_carrow guild_man elin_harrow ness_corrow aldo_of_brennick)
 
       assert Map.has_key?(pack.locations, "valley_inn")
       assert pack.locations["valley_inn"]["parent"] == "tin_valley_village"
@@ -48,7 +50,8 @@ defmodule TalesForge.World.PackTest do
       npc_ids = Enum.map(pack.npcs, & &1["id"]) |> Enum.sort()
 
       assert npc_ids ==
-               ~w(guild_man guild_man_2 guild_steward innkeep lem_drury marit_harrow prospector wil_carrow)
+               ~w(aldo_of_brennick elin_harrow guild_man guild_man_2 guild_steward innkeep lem_drury) ++
+                 ~w(marit_harrow ness_corrow prospector wil_carrow)
 
       by_npc = Map.new(pack.npcs, &{&1["id"], &1})
 
@@ -160,7 +163,7 @@ defmodule TalesForge.World.PackTest do
 
       # The Osric hook lives only in Brenna's hook list (#899).
       assert world["situation_lines"] == [
-               "It is the evening of your fourth day on the road. You have just come in from the cold."
+               "It is the evening of your fourth day on the road. You have just come in from the cold behind Elin Harrow, with Ness Corrow and Aldo of Brennick."
              ]
 
       assert world["objective"] ==
@@ -176,11 +179,11 @@ defmodule TalesForge.World.PackTest do
       npc_ids = session.id |> People.list() |> Enum.map(& &1.npc_id)
 
       assert npc_ids ==
-               ~w(cobb drover guild_man guild_man_2 guild_steward herb_wife innkeep lem_drury) ++
-                 ~w(marit_harrow pip prospector rusk smith stable_lad wil_carrow)
+               ~w(aldo_of_brennick cobb drover elin_harrow guild_man guild_man_2 guild_steward herb_wife) ++
+                 ~w(innkeep lem_drury marit_harrow ness_corrow pip prospector rusk smith stable_lad wil_carrow)
 
       assert world["present_npcs"] ==
-               ~w(guild_man guild_man_2 innkeep lem_drury marit_harrow wil_carrow)
+               ~w(aldo_of_brennick elin_harrow guild_man innkeep marit_harrow ness_corrow wil_carrow)
 
       brenna = People.get(session.id, "innkeep")
       osric = People.get(session.id, "guild_steward")

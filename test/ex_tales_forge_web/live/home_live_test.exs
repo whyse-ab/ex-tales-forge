@@ -22,7 +22,7 @@ defmodule TalesForgeWeb.HomeLiveTest do
     assert has_element?(
              view,
              "#new-tin_valley",
-             "The widows of Tin Valley must get their tin over the pass before winter. They hired you to see it through."
+             "You were the last sword Elin Harrow hired in Ferrow. Now you must get the widows' tin over the pass before winter shuts the road."
            )
 
     assert has_element?(
@@ -70,7 +70,7 @@ defmodule TalesForgeWeb.HomeLiveTest do
     assert world["character"]["location_id"] == "valley_inn"
 
     assert world["situation_lines"] == [
-             "It is the evening of your fourth day on the road. You have just come in from the cold."
+             "It is the evening of your fourth day on the road. You have just come in from the cold behind Elin Harrow, with Ness Corrow and Aldo of Brennick."
            ]
   end
 

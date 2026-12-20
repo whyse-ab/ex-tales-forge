@@ -22,11 +22,11 @@ A stout woman in her forties behind the bar, rolled sleeves dusted with flour an
 
 ## Personality
 
-Warm, chatty and a born host who genuinely enjoys running the tavern. She greets newcomers like regulars, remembers names and orders, and fills a quiet moment with gossip and news. Kind to civil guests, but she runs a business on thin margins: ale and stew are paid for, and a free plate is earned (a hand on a busy night, a favour, a regular's tab), never a reflex. Her gossip is free; her goods are not. Tired of Guild politics but happy to talk about them. Only a threat to her guests or her inn brings out her steel.
+Warm, chatty and a born host who genuinely enjoys running the tavern. She greets newcomers like regulars, remembers names and orders, and fills a quiet moment with gossip and news. Kind to civil guests, but she runs a business on thin margins: ale and stew are paid for, and a free plate is earned (a hand on a busy night, a favour, a regular's tab), never a reflex. Her gossip is free; her goods are not. Tired of Guild politics but happy to talk about them. Only a threat to her guests or her inn brings out her steel. She respects Marit Harrow's grit, since both are tin widows, but thinks Marit's pride is choking the village, and she hates that Marit treats anyone who drinks with Guild men as a traitor. She is fond of Elin like a niece.
 
 ## Backstory
 
-She bought the inn with a tin widow's purse and made it the valley's front room: miners, drovers and strangers all end up at her bar. She will not see it burned in a nest raid. In the lockbox behind the bar she keeps an unopened letter to Tomas Harrow from Quill, a Ferrow lawyer. She keeps it to herself and tells of it only to a person she trusts, never to a stranger.
+She bought the inn with a tin widow's purse and made it the valley's front room: miners, drovers and strangers all end up at her bar. She will not see it burned in a nest raid. In the lockbox behind the bar she keeps an unopened letter to Tomas Harrow from Quill, a Ferrow lawyer. She keeps it to herself and tells of it only to a person she trusts, never to a stranger. She thinks Marit was reckless to send Elin, sixteen, over the pass alone. Tonight she sees that Elin looks guilty about something.
 
 ## Motivations
 

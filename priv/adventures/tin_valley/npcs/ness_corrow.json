@@ -1,0 +1,56 @@
+{
+  "id": "ness_corrow",
+  "derive": {
+    "race": "human",
+    "standing": "commoner",
+    "occupation": "adventurer"
+  },
+  "motivations": {
+    "mood": "guarded",
+    "personality_traits": {
+      "openness": 3,
+      "conscientiousness": 7,
+      "extraversion": 4,
+      "agreeableness": 3,
+      "neuroticism": 4
+    }
+  },
+  "inventory": [
+    {
+      "id": "longsword",
+      "name": "well-oiled longsword",
+      "quantity": 1
+    },
+    {
+      "id": "whetstone",
+      "name": "whetstone",
+      "quantity": 1
+    },
+    {
+      "id": "leather_jerkin",
+      "name": "leather jerkin",
+      "quantity": 1
+    }
+  ],
+  "coins": {
+    "silver": 2
+  },
+  "maslow": "safety",
+  "concerns": [
+    {
+      "text": "Get paid in full so she can send coin to her sick sister",
+      "focus": "her pay",
+      "priority": 8
+    },
+    {
+      "text": "Find out if the widows' purse is light",
+      "focus": "the purse",
+      "priority": 7
+    },
+    {
+      "text": "Not die for a charity job",
+      "focus": "her own skin",
+      "priority": 5
+    }
+  ]
+}

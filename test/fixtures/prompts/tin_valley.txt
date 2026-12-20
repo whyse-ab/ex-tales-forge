@@ -50,7 +50,7 @@ hearth, bar counter
 Ground items:
 []
 Situation:
-It is the evening of your fourth day on the road. You have just come in from the cold.
+It is the evening of your fourth day on the road. You have just come in from the cold behind Elin Harrow, with Ness Corrow and Aldo of Brennick.
 Character:
 {
   "name": "Elara Voss",
@@ -68,28 +68,35 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
 ## Present people (as the character sees them)
 [
   {
-    "appearance": "A man in his thirties in a dark coat with a tin badge, a worn ledger under his arm.",
-    "id": "person_4"
+    "appearance": "A broad-shouldered man in his late forties with a grey-streaked beard, a faded soldier's cloak, and steady, tired eyes.",
+    "id": "aldo_of_brennick",
+    "name": "Aldo of Brennick"
   },
   {
-    "appearance": "A man in his thirties in a dark coat with a tin badge and an old scar across his cheek.",
-    "id": "person_5"
+    "appearance": "A wiry sixteen-year-old girl in an oversized wool coat and mud-caked boots, dark hair wind-tangled and a stubborn set to her jaw.",
+    "id": "elin_harrow",
+    "name": "Elin Harrow"
+  },
+  {
+    "appearance": "A man in his thirties in a dark coat with a tin badge, a worn ledger under his arm.",
+    "id": "person_6"
   },
   {
     "appearance": "A stout woman in her forties behind the bar, rolled sleeves dusted with flour and a heavy apron.",
-    "id": "person_8"
-  },
-  {
-    "appearance": "A stocky middle-aged man in a grit-dusted wool coat, ore dust in the creases of his hands.",
-    "id": "person_9"
-  },
-  {
-    "appearance": "A straight-backed woman in her fifties in a grey shawl, ink on her thumb.",
     "id": "person_10"
   },
   {
+    "appearance": "A straight-backed woman in her fifties in a grey shawl, ink on her thumb.",
+    "id": "person_12"
+  },
+  {
+    "appearance": "A lean woman in her early thirties with close-cropped dark hair, scarred knuckles, and a well-oiled blade at her hip.",
+    "id": "ness_corrow",
+    "name": "Ness Corrow"
+  },
+  {
     "appearance": "A thin teenage boy in too-short sleeves, a silver coin on a string around his neck.",
-    "id": "person_16"
+    "id": "person_19"
   }
 ]
 
@@ -775,7 +782,7 @@ says where they are and who is with them, and it wins over this scene.
 
 A timber inn at the foot of the tin road. Miners drink here. The valley road runs east toward the cut.
 
-It is the evening of your fourth day on the road. You have just come in from the cold.
+It is the evening of your fourth day on the road. You have just come in from the cold behind Elin Harrow, with Ness Corrow and Aldo of Brennick.
 
 
 _Mock GM: set XAI_API_KEY for full scene narration._
@@ -790,7 +797,7 @@ hearth, bar counter
 Ground items:
 []
 Situation:
-It is the evening of your fourth day on the road. You have just come in from the cold.
+It is the evening of your fourth day on the road. You have just come in from the cold behind Elin Harrow, with Ness Corrow and Aldo of Brennick.
 Character:
 {
   "name": "Elara Voss",
@@ -809,28 +816,35 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
 ## Present people (as the character sees them)
 [
   {
-    "appearance": "A man in his thirties in a dark coat with a tin badge, a worn ledger under his arm.",
-    "id": "person_4"
+    "appearance": "A broad-shouldered man in his late forties with a grey-streaked beard, a faded soldier's cloak, and steady, tired eyes.",
+    "id": "aldo_of_brennick",
+    "name": "Aldo of Brennick"
   },
   {
-    "appearance": "A man in his thirties in a dark coat with a tin badge and an old scar across his cheek.",
-    "id": "person_5"
+    "appearance": "A wiry sixteen-year-old girl in an oversized wool coat and mud-caked boots, dark hair wind-tangled and a stubborn set to her jaw.",
+    "id": "elin_harrow",
+    "name": "Elin Harrow"
+  },
+  {
+    "appearance": "A man in his thirties in a dark coat with a tin badge, a worn ledger under his arm.",
+    "id": "person_6"
   },
   {
     "appearance": "A stout woman in her forties behind the bar, rolled sleeves dusted with flour and a heavy apron.",
-    "id": "person_8"
-  },
-  {
-    "appearance": "A stocky middle-aged man in a grit-dusted wool coat, ore dust in the creases of his hands.",
-    "id": "person_9"
-  },
-  {
-    "appearance": "A straight-backed woman in her fifties in a grey shawl, ink on her thumb.",
     "id": "person_10"
   },
   {
+    "appearance": "A straight-backed woman in her fifties in a grey shawl, ink on her thumb.",
+    "id": "person_12"
+  },
+  {
+    "appearance": "A lean woman in her early thirties with close-cropped dark hair, scarred knuckles, and a well-oiled blade at her hip.",
+    "id": "ness_corrow",
+    "name": "Ness Corrow"
+  },
+  {
     "appearance": "A thin teenage boy in too-short sleeves, a silver coin on a string around his neck.",
-    "id": "person_16"
+    "id": "person_19"
   }
 ]
 
@@ -839,7 +853,7 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
 
 ## Scene now
 Where: Valley Inn (valley_inn).
-Present: A man in his thirties in a dark coat with a tin badge, a worn ledger under his arm. (person_4), A man in his thirties in a dark coat with a tin badge and an old scar across his cheek. (person_5), A stout woman in her forties behind the bar, rolled sleeves dusted with flour and a heavy apron. (person_8), A stocky middle-aged man in a grit-dusted wool coat, ore dust in the creases of his hands. (person_9), A straight-backed woman in her fifties in a grey shawl, ink on her thumb. (person_10), A thin teenage boy in too-short sleeves, a silver coin on a string around his neck. (person_16).
+Present: Aldo of Brennick (aldo_of_brennick), Elin Harrow (elin_harrow), A man in his thirties in a dark coat with a tin badge, a worn ledger under his arm. (person_6), A stout woman in her forties behind the bar, rolled sleeves dusted with flour and a heavy apron. (person_10), A straight-backed woman in her fifties in a grey shawl, ink on her thumb. (person_12), Ness Corrow (ness_corrow), A thin teenage boy in too-short sleeves, a silver coin on a string around his neck. (person_19).
 Narrate from this place. Only the people present can speak or act here; anyone else is elsewhere.
 
 
@@ -1571,7 +1585,7 @@ says where they are and who is with them, and it wins over this scene.
 
 A timber inn at the foot of the tin road. Miners drink here. The valley road runs east toward the cut.
 
-It is the evening of your fourth day on the road. You have just come in from the cold.
+It is the evening of your fourth day on the road. You have just come in from the cold behind Elin Harrow, with Ness Corrow and Aldo of Brennick.
 
 
 _Mock GM: set XAI_API_KEY for full scene narration._
@@ -1586,7 +1600,7 @@ hearth, bar counter
 Ground items:
 []
 Situation:
-It is the evening of your fourth day on the road. You have just come in from the cold.
+It is the evening of your fourth day on the road. You have just come in from the cold behind Elin Harrow, with Ness Corrow and Aldo of Brennick.
 Character:
 {
   "name": "Elara Voss",
@@ -1605,28 +1619,35 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
 ## Present people (as the character sees them)
 [
   {
-    "appearance": "A man in his thirties in a dark coat with a tin badge, a worn ledger under his arm.",
-    "id": "person_4"
+    "appearance": "A broad-shouldered man in his late forties with a grey-streaked beard, a faded soldier's cloak, and steady, tired eyes.",
+    "id": "aldo_of_brennick",
+    "name": "Aldo of Brennick"
   },
   {
-    "appearance": "A man in his thirties in a dark coat with a tin badge and an old scar across his cheek.",
-    "id": "person_5"
+    "appearance": "A wiry sixteen-year-old girl in an oversized wool coat and mud-caked boots, dark hair wind-tangled and a stubborn set to her jaw.",
+    "id": "elin_harrow",
+    "name": "Elin Harrow"
+  },
+  {
+    "appearance": "A man in his thirties in a dark coat with a tin badge, a worn ledger under his arm.",
+    "id": "person_6"
   },
   {
     "appearance": "A stout woman in her forties behind the bar, rolled sleeves dusted with flour and a heavy apron.",
-    "id": "person_8"
-  },
-  {
-    "appearance": "A stocky middle-aged man in a grit-dusted wool coat, ore dust in the creases of his hands.",
-    "id": "person_9"
-  },
-  {
-    "appearance": "A straight-backed woman in her fifties in a grey shawl, ink on her thumb.",
     "id": "person_10"
   },
   {
+    "appearance": "A straight-backed woman in her fifties in a grey shawl, ink on her thumb.",
+    "id": "person_12"
+  },
+  {
+    "appearance": "A lean woman in her early thirties with close-cropped dark hair, scarred knuckles, and a well-oiled blade at her hip.",
+    "id": "ness_corrow",
+    "name": "Ness Corrow"
+  },
+  {
     "appearance": "A thin teenage boy in too-short sleeves, a silver coin on a string around his neck.",
-    "id": "person_16"
+    "id": "person_19"
   }
 ]
 
@@ -1635,7 +1656,7 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
 
 ## Scene now
 Where: Valley Inn (valley_inn).
-Present: A man in his thirties in a dark coat with a tin badge, a worn ledger under his arm. (person_4), A man in his thirties in a dark coat with a tin badge and an old scar across his cheek. (person_5), A stout woman in her forties behind the bar, rolled sleeves dusted with flour and a heavy apron. (person_8), A stocky middle-aged man in a grit-dusted wool coat, ore dust in the creases of his hands. (person_9), A straight-backed woman in her fifties in a grey shawl, ink on her thumb. (person_10), A thin teenage boy in too-short sleeves, a silver coin on a string around his neck. (person_16).
+Present: Aldo of Brennick (aldo_of_brennick), Elin Harrow (elin_harrow), A man in his thirties in a dark coat with a tin badge, a worn ledger under his arm. (person_6), A stout woman in her forties behind the bar, rolled sleeves dusted with flour and a heavy apron. (person_10), A straight-backed woman in her fifties in a grey shawl, ink on her thumb. (person_12), Ness Corrow (ness_corrow), A thin teenage boy in too-short sleeves, a silver coin on a string around his neck. (person_19).
 Narrate from this place. Only the people present can speak or act here; anyone else is elsewhere.
 
 
@@ -2392,7 +2413,7 @@ says where they are and who is with them, and it wins over this scene.
 
 A timber inn at the foot of the tin road. Miners drink here. The valley road runs east toward the cut.
 
-It is the evening of your fourth day on the road. You have just come in from the cold.
+It is the evening of your fourth day on the road. You have just come in from the cold behind Elin Harrow, with Ness Corrow and Aldo of Brennick.
 
 
 _Mock GM: set XAI_API_KEY for full scene narration._
@@ -2407,7 +2428,7 @@ hearth, bar counter
 Ground items:
 []
 Situation:
-It is the evening of your fourth day on the road. You have just come in from the cold.
+It is the evening of your fourth day on the road. You have just come in from the cold behind Elin Harrow, with Ness Corrow and Aldo of Brennick.
 Character:
 {
   "name": "Elara Voss",
@@ -2426,28 +2447,35 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
 ## Present people (as the character sees them)
 [
   {
-    "appearance": "A man in his thirties in a dark coat with a tin badge, a worn ledger under his arm.",
-    "id": "person_4"
+    "appearance": "A broad-shouldered man in his late forties with a grey-streaked beard, a faded soldier's cloak, and steady, tired eyes.",
+    "id": "aldo_of_brennick",
+    "name": "Aldo of Brennick"
   },
   {
-    "appearance": "A man in his thirties in a dark coat with a tin badge and an old scar across his cheek.",
-    "id": "person_5"
+    "appearance": "A wiry sixteen-year-old girl in an oversized wool coat and mud-caked boots, dark hair wind-tangled and a stubborn set to her jaw.",
+    "id": "elin_harrow",
+    "name": "Elin Harrow"
+  },
+  {
+    "appearance": "A man in his thirties in a dark coat with a tin badge, a worn ledger under his arm.",
+    "id": "person_6"
   },
   {
     "appearance": "A stout woman in her forties behind the bar, rolled sleeves dusted with flour and a heavy apron.",
-    "id": "person_8"
-  },
-  {
-    "appearance": "A stocky middle-aged man in a grit-dusted wool coat, ore dust in the creases of his hands.",
-    "id": "person_9"
-  },
-  {
-    "appearance": "A straight-backed woman in her fifties in a grey shawl, ink on her thumb.",
     "id": "person_10"
   },
   {
+    "appearance": "A straight-backed woman in her fifties in a grey shawl, ink on her thumb.",
+    "id": "person_12"
+  },
+  {
+    "appearance": "A lean woman in her early thirties with close-cropped dark hair, scarred knuckles, and a well-oiled blade at her hip.",
+    "id": "ness_corrow",
+    "name": "Ness Corrow"
+  },
+  {
     "appearance": "A thin teenage boy in too-short sleeves, a silver coin on a string around his neck.",
-    "id": "person_16"
+    "id": "person_19"
   }
 ]
 
@@ -2456,7 +2484,7 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
 
 ## Scene now
 Where: Valley Inn (valley_inn).
-Present: A man in his thirties in a dark coat with a tin badge, a worn ledger under his arm. (person_4), A man in his thirties in a dark coat with a tin badge and an old scar across his cheek. (person_5), A stout woman in her forties behind the bar, rolled sleeves dusted with flour and a heavy apron. (person_8), A stocky middle-aged man in a grit-dusted wool coat, ore dust in the creases of his hands. (person_9), A straight-backed woman in her fifties in a grey shawl, ink on her thumb. (person_10), A thin teenage boy in too-short sleeves, a silver coin on a string around his neck. (person_16).
+Present: Aldo of Brennick (aldo_of_brennick), Elin Harrow (elin_harrow), A man in his thirties in a dark coat with a tin badge, a worn ledger under his arm. (person_6), A stout woman in her forties behind the bar, rolled sleeves dusted with flour and a heavy apron. (person_10), A straight-backed woman in her fifties in a grey shawl, ink on her thumb. (person_12), Ness Corrow (ness_corrow), A thin teenage boy in too-short sleeves, a silver coin on a string around his neck. (person_19).
 Narrate from this place. Only the people present can speak or act here; anyone else is elsewhere.
 
 

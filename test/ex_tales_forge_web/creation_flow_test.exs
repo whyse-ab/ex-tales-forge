@@ -32,7 +32,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
        %{conn: conn} do
     # 1. The prologue comes first; the quill is not there yet.
     {:ok, view, html} = live(conn, "/new/tin_valley")
-    assert html =~ "Elin Harrow found you"
+    assert html =~ "You were the last one Elin Harrow hired."
     assert has_element?(view, "#creation-prologue button", "Turn the page")
     refute has_element?(view, "#creation-form")
 

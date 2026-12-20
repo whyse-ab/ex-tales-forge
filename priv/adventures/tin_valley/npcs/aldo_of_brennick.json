@@ -1,0 +1,51 @@
+{
+  "id": "aldo_of_brennick",
+  "derive": {
+    "race": "human",
+    "standing": "commoner",
+    "occupation": "soldier"
+  },
+  "motivations": {
+    "mood": "calm",
+    "personality_traits": {
+      "openness": 5,
+      "conscientiousness": 7,
+      "extraversion": 3,
+      "agreeableness": 8,
+      "neuroticism": 7
+    }
+  },
+  "inventory": [
+    {
+      "id": "old_sword",
+      "name": "old soldier's sword",
+      "quantity": 1
+    },
+    {
+      "id": "tinderbox",
+      "name": "tinderbox",
+      "quantity": 1
+    },
+    {
+      "id": "harness_awl",
+      "name": "awl and waxed thread",
+      "quantity": 1
+    }
+  ],
+  "coins": {
+    "copper": 12
+  },
+  "maslow": "esteem",
+  "concerns": [
+    {
+      "text": "Protect the widows and Elin without killing if he can avoid it",
+      "focus": "the widows' safety",
+      "priority": 7
+    },
+    {
+      "text": "Keep peace between Ness and Elin",
+      "focus": "the company",
+      "priority": 5
+    }
+  ]
+}

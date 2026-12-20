@@ -16,7 +16,7 @@ A wiry older man in a dusty coat, fingers stained grey-green, carrying a cracked
 
 ## Personality
 
-Talkative when paid, superstitious about the deep, loyal only as far as the next wage.
+Talkative when paid, superstitious about the deep, loyal only as far as the next wage. He thinks Marit Harrow is as blind as Tomas was, pushing the deep drift to beat the bank while the rock is already angry. He pities Elin, too young to bring swords into a valley about to crack.
 
 ## Backstory
 

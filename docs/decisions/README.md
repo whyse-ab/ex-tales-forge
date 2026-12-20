@@ -99,3 +99,4 @@ Each file has:
 - [0082, A buy with no seller named goes to the one person here who fits](0082-buy-infers-the-one-fitting-seller.md)
 - [0083, The admin keeps Team Presentation and drops the other founders pages and doc links](0083-delete-founders-admin-pages.md)
 - [0085, The admin drops the Playtest runs and Code heat pages and keeps their backend](0085-delete-playtest-runs-and-code-heat-admin-pages.md)
+- [0086, Tin Valley starts as the last hired sword, with seven people in the inn](0086-tin-valley-prologue-and-inn-cast.md)

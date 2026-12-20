@@ -74,10 +74,15 @@ defmodule TalesForge.Game.Chronicle.IntroductionsTest do
   end
 
   describe "at the start" do
-    test "Swords of Tin Valley has no known_at_start: the character knows no one" do
+    test "Swords of Tin Valley knows the three hired swords at start, and no one else here" do
       session = tin_valley()
 
-      assert TalesForge.World.Pack.materialize("tin_valley")["known_at_start"] == []
+      assert TalesForge.World.Pack.materialize("tin_valley")["known_at_start"] ==
+               ~w(elin_harrow ness_corrow aldo_of_brennick)
+
+      for slug <- ~w(elin_harrow ness_corrow aldo_of_brennick),
+          do: assert(knows?(session, slug), slug)
+
       for slug <- @people, do: refute(knows?(session, slug), slug)
     end
 
