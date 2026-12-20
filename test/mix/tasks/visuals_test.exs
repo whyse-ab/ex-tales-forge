@@ -13,7 +13,7 @@ defmodule Mix.Tasks.VisualsTest do
     text
   end
 
-  test "visuals.character --dry-run prints the prompt of a complete pack NPC" do
+  test "visuals.character --dry-run prints the prompt of a complete adventure character" do
     Character.run(["Elin Harrow", "--dry-run"])
     text = info()
     assert text =~ "Elin Harrow, a human recruiter"
@@ -31,7 +31,7 @@ defmodule Mix.Tasks.VisualsTest do
   end
 
   test "visuals.character stops on an unknown name" do
-    assert_raise Mix.Error, ~r/no pack character/, fn ->
+    assert_raise Mix.Error, ~r/no adventure character/, fn ->
       Character.run(["Nobody Here", "--dry-run"])
     end
   end

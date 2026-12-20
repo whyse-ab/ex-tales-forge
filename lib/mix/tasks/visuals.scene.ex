@@ -11,7 +11,7 @@ defmodule Mix.Tasks.Visuals.Scene do
 
     * `--prompt` - the scene text (required).
     * `--out` - the file to write (required).
-    * `--character` - a pack character id or name. Repeat for more.
+    * `--character` - an adventure character id or name. Repeat for more.
     * `--ref` - a reference image path. Repeat for more.
     * `--aspect` - the aspect ratio (default `16:9`).
     * `--dry-run` - check the references and print the plan. No xAI call.

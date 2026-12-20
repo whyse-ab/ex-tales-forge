@@ -1,7 +1,7 @@
 defmodule TalesForge.Characters.VisualPrompt do
   @moduledoc """
   Builds the image prompt of a character turnaround sheet from the character
-  data (decision 0088). It works on a pack NPC map, a player character map and
+  data (decision 0088). It works on an adventure character map, a player character map and
   a `TalesForge.Characters.GameCharacter`.
 
   The character data is the one source. A blank or missing visual field gives

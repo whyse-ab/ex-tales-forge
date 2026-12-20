@@ -1,9 +1,9 @@
 defmodule Mix.Tasks.Visuals.Character do
-  @shortdoc "Makes the turnaround sheet of a pack character"
+  @shortdoc "Makes the turnaround sheet of an adventure character"
 
   @moduledoc """
   Makes a turnaround sheet (front, three-quarter and profile views on a plain
-  background) of a pack character from its data only (decision 0088).
+  background) of an adventure character from its data only (decision 0088).
 
       mix visuals.character "Elin Harrow" --dry-run
       mix visuals.character elin_harrow --adventure tin_valley --out tmp/elin.png
@@ -60,7 +60,7 @@ defmodule Mix.Tasks.Visuals.Character do
         found
 
       {:error, {:not_found, _}} ->
-        Mix.raise("Alert: no pack character has the id or name #{inspect(query)}.")
+        Mix.raise("Alert: no adventure character has the id or name #{inspect(query)}.")
     end
   end
 

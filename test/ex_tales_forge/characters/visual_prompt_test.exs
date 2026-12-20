@@ -5,7 +5,7 @@ defmodule TalesForge.Characters.VisualPromptTest do
   alias TalesForge.Characters.GameCharacter
   alias TalesForge.Characters.VisualPrompt
 
-  @npc %{
+  @character %{
     "id" => "brakka",
     "name" => "Brakka",
     "race" => "dwarf",
@@ -14,8 +14,8 @@ defmodule TalesForge.Characters.VisualPromptTest do
     "motivations" => %{"mood" => "gruff", "personality_traits" => %{"conscientiousness" => 8}}
   }
 
-  test "a complete pack NPC gives a turnaround prompt with race and gear cues" do
-    assert {:ok, prompt} = VisualPrompt.turnaround(@npc)
+  test "a complete adventure character gives a turnaround prompt with race and gear cues" do
+    assert {:ok, prompt} = VisualPrompt.turnaround(@character)
     assert prompt =~ "Brakka, a dwarf smith"
     assert prompt =~ "seldom above 1.5 m; dwarf women have beards"
     assert prompt =~ "braided red beard"
@@ -50,10 +50,10 @@ defmodule TalesForge.Characters.VisualPromptTest do
   test "each missing or blank visual field is named" do
     for {key, field} <- [{"appearance", "appearance"}, {"race", "race"}, {"role", "role"}] do
       assert {:error, {:missing_visual_fields, [^field]}} =
-               VisualPrompt.turnaround(Map.put(@npc, key, " "))
+               VisualPrompt.turnaround(Map.put(@character, key, " "))
     end
 
-    no_mood = Map.put(@npc, "motivations", %{})
+    no_mood = Map.put(@character, "motivations", %{})
 
     assert {:error, {:missing_visual_fields, ["demeanor/mood"]}} =
              VisualPrompt.turnaround(no_mood)

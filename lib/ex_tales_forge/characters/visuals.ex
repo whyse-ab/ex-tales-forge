@@ -1,6 +1,6 @@
 defmodule TalesForge.Characters.Visuals do
   @moduledoc """
-  Finds a pack character (NPC or player character) by id or name, for the
+  Finds an adventure character (any character or the player character) by id or name, for the
   visual tasks (decision 0088).
   """
 
@@ -41,27 +41,27 @@ defmodule TalesForge.Characters.Visuals do
 
   defp adventures(id), do: [id]
 
-  # A pack that does not load is logged and skipped, so the other packs stay searchable.
+  # An adventure that does not load is logged and skipped, so the other adventures stay searchable.
   defp characters(adventure) do
-    pack_characters(adventure, World.pack(adventure, []))
+    adventure_characters(adventure, World.pack(adventure, []))
   rescue
     error in ArgumentError ->
-      Logger.warning("Pack #{adventure} does not load: #{Exception.message(error)}")
+      Logger.warning("Adventure #{adventure} does not load: #{Exception.message(error)}")
       []
   end
 
-  defp pack_characters(adventure, pack) do
+  defp adventure_characters(adventure, data) do
     dir = Path.join("priv/adventures", adventure)
-    npcs = Enum.map(pack.npcs, &found(adventure, &1, npc_path(dir, &1["id"])))
-    pc = pack.player_character
-    npcs ++ [found(adventure, pc, Path.join([dir, "characters", pc["id"] <> ".json"]))]
+    characters = Enum.map(data.npcs, &found(adventure, &1, character_path(dir, &1["id"])))
+    pc = data.player_character
+    characters ++ [found(adventure, pc, Path.join([dir, "characters", pc["id"] <> ".json"]))]
   end
 
   defp found(adventure, character, path),
     do: %{adventure: adventure, character: character, path: path}
 
   # The source path, for messages.
-  defp npc_path(dir, id) do
+  defp character_path(dir, id) do
     md = Path.join([Path.join(root(), Path.basename(dir)), "npcs", id <> ".md"])
     Path.join([dir, "npcs", id <> if(File.exists?(md), do: ".md", else: ".json")])
   end
