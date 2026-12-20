@@ -27,8 +27,8 @@ defmodule TalesForgeWeb.CreationUnsavedTest do
   defp talk(conn, path) do
     {:ok, view, _html} = live(conn, path)
 
-    if has_element?(view, "#creation-prologue button"),
-      do: render_click(element(view, "#creation-prologue button"))
+    if has_element?(view, "#creation-prologue .ms-prologue-skip"),
+      do: render_click(element(view, "#creation-prologue .ms-prologue-skip"))
 
     view
   end

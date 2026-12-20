@@ -19,8 +19,8 @@ defmodule TalesForgeWeb.CreationQueueTest do
   defp talk(conn, path \\ "/new/tin_valley") do
     {:ok, view, _html} = live(conn, path)
 
-    if has_element?(view, "#creation-prologue button"),
-      do: render_click(element(view, "#creation-prologue button"))
+    if has_element?(view, "#creation-prologue .ms-prologue-skip"),
+      do: render_click(element(view, "#creation-prologue .ms-prologue-skip"))
 
     view
   end

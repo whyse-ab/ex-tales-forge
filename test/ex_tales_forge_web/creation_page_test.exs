@@ -22,7 +22,7 @@ defmodule TalesForgeWeb.CreationPageTest do
 
   defp talk(conn) do
     {:ok, view, _html} = live(conn, "/new/tin_valley")
-    render_click(element(view, "#creation-prologue button"))
+    render_click(element(view, "#creation-prologue .ms-prologue-skip"))
     view
   end
 
