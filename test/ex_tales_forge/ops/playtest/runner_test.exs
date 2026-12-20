@@ -108,25 +108,28 @@ defmodule TalesForge.Ops.Playtest.RunnerTest do
   test "stores persona totals apart from the game, and game time without the bot's thinking" do
     stub_llm(fn
       :persona, _user ->
-        Process.sleep(600)
+        Process.sleep(250)
         :default
 
       :gm, _user ->
-        Process.sleep(100)
+        Process.sleep(50)
         :default
 
       _kind, _user ->
         :default
     end)
 
+    started = System.monotonic_time(:millisecond)
     {:ok, run_id} = Runner.start("paul", "tin_valley", turn_limit: 1)
     assert {:ok, run} = await(run_id)
+    wall_ms = System.monotonic_time(:millisecond) - started
 
     assert %{persona_calls: 1, persona_input_tokens: 2000, persona_output_tokens: 100} = run
     assert run.persona_cost_micro_usd == 2_000
-    assert run.persona_ms >= 600
-    assert run.game_ms >= 100
-    assert run.game_ms < 600
+    assert run.persona_ms >= 250
+    assert run.game_ms >= 50
+    # Game time and persona time do not overlap, so together they fit in the wall time.
+    assert run.game_ms + run.persona_ms <= wall_ms + 50
     # Opening scene and GM turn only; the persona's call and the scorer's are separate.
     assert run.game_cost_usd == 0.004
   end
