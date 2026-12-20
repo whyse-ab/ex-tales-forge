@@ -33,11 +33,11 @@ defmodule TalesForgeWeb.CreationFlowTest do
     # 1. The prologue comes first; the quill is not there yet.
     {:ok, view, html} = live(conn, "/new/tin_valley")
     assert html =~ "You were the last one Elin Harrow hired."
-    assert has_element?(view, "#creation-prologue button", "Turn the page")
+    assert has_element?(view, "#creation-prologue .ms-prologue-turn[phx-click=turn_page]")
     refute has_element?(view, "#creation-form")
 
     # 2. Turn the page: the GM's fixed opening line, an empty page; no Begin yet.
-    view |> element("#creation-prologue button") |> render_click()
+    view |> element("#creation-prologue .ms-prologue-skip") |> render_click()
     assert has_element?(view, ~s([data-turn="gm"]), "Here begins a tale. Who will you be?")
     assert has_element?(view, "#part-title", "Not yet named")
     refute has_element?(view, "#creation-begin")
@@ -109,7 +109,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
     CreationGmStub.install([CreationGmStub.fill()])
 
     {:ok, view, _html} = live(conn, "/new/tin_valley")
-    view |> element("#creation-prologue button") |> render_click()
+    view |> element("#creation-prologue .ms-prologue-skip") |> render_click()
     say(view, "An elven male ranger, once a hunter. Senn.")
 
     "/play/" <> id = begin_tale(view)
@@ -124,7 +124,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
   } do
     CreationGmStub.install([CreationGmStub.say()])
     {:ok, view, _html} = live(conn, "/new/tin_valley")
-    view |> element("#creation-prologue button") |> render_click()
+    view |> element("#creation-prologue .ms-prologue-skip") |> render_click()
     say(view, "Hello")
 
     refute has_element?(view, "#creation-begin")
@@ -141,7 +141,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
     conn: conn
   } do
     {:ok, view, _html} = live(conn, "/new/tin_valley")
-    view |> element("#creation-prologue button") |> render_click()
+    view |> element("#creation-prologue .ms-prologue-skip") |> render_click()
     say(view, "I am Senn, a human man, a warrior.")
     say(view, "I used to be a scholar.")
 
@@ -155,7 +155,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
   } do
     CreationGmStub.install([CreationGmStub.fill()])
     {:ok, view, _html} = live(conn, "/new/tin_valley")
-    view |> element("#creation-prologue button") |> render_click()
+    view |> element("#creation-prologue .ms-prologue-skip") |> render_click()
     say(view, "I am Senn, a human man, a warrior, a miner.")
     "/play/" <> id = path = begin_tale(view)
 
@@ -179,7 +179,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
        %{conn: conn} do
     CreationGmStub.install([CreationGmStub.fill()])
     {:ok, old, _html} = live(conn, "/new/tin_valley")
-    old |> element("#creation-prologue button") |> render_click()
+    old |> element("#creation-prologue .ms-prologue-skip") |> render_click()
     say(old, "I am Senn, a human man, a warrior miner.")
     id = Path.basename(assert_patch(old))
 
@@ -208,7 +208,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
     CreationGmStub.install([CreationGmStub.fill()])
 
     {:ok, view, _html} = live(conn, "/new/tin_valley")
-    view |> element("#creation-prologue button") |> render_click()
+    view |> element("#creation-prologue .ms-prologue-skip") |> render_click()
     say(view, "I am Senn, a human man, a warrior, a miner.")
     begun = Path.basename(assert_patch(view))
 
@@ -224,7 +224,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
        %{conn: conn} do
     CreationGmStub.install(List.duplicate(CreationGmStub.say(), 25))
     {:ok, view, _html} = live(conn, "/new/tin_valley")
-    view |> element("#creation-prologue button") |> render_click()
+    view |> element("#creation-prologue .ms-prologue-skip") |> render_click()
     say(view, "line 1")
     {first_id, _} = Drafts.latest("tf-tester", "tin_valley")
     for i <- 2..25, do: say(view, "line #{i}")
@@ -242,7 +242,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
        %{conn: conn} do
     CreationGmStub.install([CreationGmStub.say(), CreationGmStub.say()])
     {:ok, view, _html} = live(conn, "/new/tin_valley")
-    view |> element("#creation-prologue button") |> render_click()
+    view |> element("#creation-prologue .ms-prologue-skip") |> render_click()
     say(view, "I am a human.")
     gone = Path.basename(assert_patch(view))
 
@@ -281,7 +281,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
       ])
 
       {:ok, view, _html} = live(conn, "/new/tin_valley")
-      view |> element("#creation-prologue button") |> render_click()
+      view |> element("#creation-prologue .ms-prologue-skip") |> render_click()
 
       say(view, "I am Senn, a human man, a warrior miner.")
       assert has_element?(view, "#part-story-value", "Senn came off the west road")
@@ -322,7 +322,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
     test "a character with no cues has no empty cue keys", %{conn: conn} do
       CreationGmStub.install([CreationGmStub.fill()])
       {:ok, view, _html} = live(conn, "/new/tin_valley")
-      view |> element("#creation-prologue button") |> render_click()
+      view |> element("#creation-prologue .ms-prologue-skip") |> render_click()
       say(view, "I am Senn, a human man, a warrior miner.")
 
       "/play/" <> id = begin_tale(view)
@@ -338,7 +338,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
       ])
 
       {:ok, view, _html} = live(conn, "/new/tin_valley")
-      view |> element("#creation-prologue button") |> render_click()
+      view |> element("#creation-prologue .ms-prologue-skip") |> render_click()
       say(view, "I am Senn, a human man, a warrior miner.")
       assert has_element?(view, "#creation-begin")
 
@@ -369,7 +369,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
       ])
 
       {:ok, view, _html} = live(conn, "/new/tin_valley")
-      view |> element("#creation-prologue button") |> render_click()
+      view |> element("#creation-prologue .ms-prologue-skip") |> render_click()
       say(view, "I am Senn, a human man, a warrior miner.")
       assert has_element?(view, "#creation-begin")
       assert has_element?(view, "#part-name", "Senn")
@@ -407,7 +407,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
       ])
 
       {:ok, view, _html} = live(conn, "/new/tin_valley")
-      view |> element("#creation-prologue button") |> render_click()
+      view |> element("#creation-prologue .ms-prologue-skip") |> render_click()
       say(view, "Hello")
 
       assert has_element?(
@@ -449,7 +449,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
       ])
 
       {:ok, view, _html} = live(conn, "/new/tin_valley")
-      view |> element("#creation-prologue button") |> render_click()
+      view |> element("#creation-prologue .ms-prologue-skip") |> render_click()
 
       say(view, "I am Senn, a wise human man, a warrior miner.")
       wise = shown_stats(view)["WIS"]
@@ -469,7 +469,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
       ])
 
       {:ok, view, _html} = live(conn, "/new/tin_valley")
-      view |> element("#creation-prologue button") |> render_click()
+      view |> element("#creation-prologue .ms-prologue-skip") |> render_click()
       say(view, "I am Senn, a quiet, careful human man, a warrior miner.")
 
       carriage = view |> element("#sheet-carriage") |> render()
@@ -556,7 +556,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
     defp ready_view(conn, replies \\ [CreationGmStub.fill()]) do
       CreationGmStub.install(replies)
       {:ok, view, _html} = live(conn, "/new/tin_valley")
-      view |> element("#creation-prologue button") |> render_click()
+      view |> element("#creation-prologue .ms-prologue-skip") |> render_click()
       say(view, "I am Senn, a human man, a warrior miner.")
       view
     end
@@ -568,7 +568,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
     } do
       CreationGmStub.install([CreationGmStub.say()])
       {:ok, view, _html} = live(conn, "/new/tin_valley")
-      view |> element("#creation-prologue button") |> render_click()
+      view |> element("#creation-prologue .ms-prologue-skip") |> render_click()
       say(view, "Hello")
 
       refute has_element?(view, "#sheet-stat-STR")

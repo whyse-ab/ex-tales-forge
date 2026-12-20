@@ -19,7 +19,7 @@ defmodule TalesForgeWeb.CreationLiveTest do
 
   defp talk(conn) do
     {:ok, view, _html} = live(conn, @path)
-    render_click(element(view, "#creation-prologue button"))
+    render_click(element(view, "#creation-prologue .ms-prologue-skip"))
     view
   end
 
@@ -33,7 +33,7 @@ defmodule TalesForgeWeb.CreationLiveTest do
       {:ok, view, html} = live(conn, @path)
       assert html =~ "You were the last one Elin Harrow hired."
       assert has_element?(view, "#creation-prologue.ms-prologue")
-      assert has_element?(view, "#creation-prologue button", "Turn the page")
+      assert has_element?(view, "#creation-prologue .ms-prologue-turn[phx-click=turn_page]")
       refute has_element?(view, "#creation-form")
     end
 
@@ -171,7 +171,7 @@ defmodule TalesForgeWeb.CreationLiveTest do
 
     test "a visit alone makes no row, not even after the prologue", %{conn: conn} do
       {:ok, view, _html} = live(conn, @path)
-      render_click(element(view, "#creation-prologue button"))
+      render_click(element(view, "#creation-prologue .ms-prologue-skip"))
       {:ok, _again, _html} = live(conn, @path)
 
       assert Repo.aggregate(StoredDraft, :count) == 0
@@ -225,7 +225,7 @@ defmodule TalesForgeWeb.CreationLiveTest do
       assert has_element?(view, "#creation-continue", "Continue where you left off")
       assert has_element?(view, ~s(#creation-continue[href="#{ctx.old_path}"]))
 
-      render_click(element(view, "#creation-prologue button"))
+      render_click(element(view, "#creation-prologue .ms-prologue-skip"))
       assert length(:binary.matches(render(view), "data-turn")) == 1
       refute has_element?(view, ~s([data-turn="player"]))
       assert has_element?(view, "#part-title", "Not yet named")
@@ -236,7 +236,7 @@ defmodule TalesForgeWeb.CreationLiveTest do
     test "the first line of the fresh draft makes a second row with its own spend cap", ctx do
       CreationGmStub.install([CreationGmStub.say()])
       {:ok, view, _html} = live(ctx.conn, @path)
-      render_click(element(view, "#creation-prologue button"))
+      render_click(element(view, "#creation-prologue .ms-prologue-skip"))
       say(view, "Another hero")
 
       assert {new_id, _} = Drafts.latest("tf-tester", "tin_valley")

@@ -23,7 +23,7 @@ defmodule TalesForgeWeb.CreationPartsTest do
 
   defp open(conn) do
     {:ok, view, _html} = live(conn, "/new/tin_valley")
-    view |> element("#creation-prologue button") |> render_click()
+    view |> element("#creation-prologue .ms-prologue-skip") |> render_click()
     view
   end
 

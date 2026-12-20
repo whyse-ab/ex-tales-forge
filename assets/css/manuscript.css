@@ -710,8 +710,9 @@
 
 /* Character creation slice 2a: the illuminated narrator prologue
    (docs/ui-suggestions/2026-12-03-character-creation). The page lives in the
-   room; the card is a play-panel. Ink reveals sentence by sentence over about
-   four seconds; a first tap, or prefers-reduced-motion, shows it all at once. */
+   room; the card is a play-panel. The page shows one beat
+   (paragraph) at a time. Ink reveals each sentence at a steady reading pace;
+   a first tap, or prefers-reduced-motion, shows the beat at once. */
 @keyframes ms-prologue-ink {
   from {
     opacity: 0;
@@ -804,8 +805,42 @@
 }
 
 .ui-manuscript .ms-prologue-ink {
-  animation: ms-prologue-ink 0.55s ease both;
-  animation-delay: calc(var(--ms-ink-i, 0) * var(--ms-ink-step, 0.65s));
+  animation: ms-prologue-ink var(--ms-ink-fade, 0.75s) ease both;
+  animation-delay: var(--ms-ink-delay, 0s);
+}
+
+.ui-manuscript .ms-prologue-beat[hidden] {
+  display: none;
+}
+
+.ui-manuscript .ms-prologue-count {
+  margin: 0 0 0.75rem;
+  color: var(--paper-muted);
+  font-size: 0.75rem;
+  text-align: center;
+  opacity: 1;
+}
+
+.ui-manuscript .ms-prologue-skip {
+  display: block;
+  margin: 0.75rem auto 0;
+  padding: 0.25rem 0.75rem;
+  border: 0;
+  background: none;
+  color: var(--paper-muted);
+  font-size: 0.75rem;
+  opacity: 1;
+  cursor: pointer;
+}
+
+.ui-manuscript .ms-prologue-skip:hover {
+  color: var(--paper-ink, var(--ms-ink));
+  text-decoration: underline;
+}
+
+.ui-manuscript .ms-prologue-skip:focus-visible {
+  outline: 2px solid var(--paper-accent);
+  outline-offset: 2px;
 }
 
 .ui-manuscript .ms-prologue[data-ms-ink="done"] .ms-prologue-ink {
