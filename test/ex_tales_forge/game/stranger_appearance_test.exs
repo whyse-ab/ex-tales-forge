@@ -58,7 +58,7 @@ defmodule TalesForge.Game.StrangerAppearanceTest do
     end
 
     refute text =~ "a stranger"
-    assert panel["innkeep"].name == "A stout woman in her forties behind the bar"
+    assert panel["innkeep"].name == "A stout woman in her forties"
   end
 
   test "a known person shows the name in /look, and the name and the role in the Present panel" do

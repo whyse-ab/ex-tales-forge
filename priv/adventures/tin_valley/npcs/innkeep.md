@@ -18,7 +18,7 @@ Keeps the Valley Inn and loves it. Hears everything and enjoys passing a good st
 
 ## Appearance
 
-A stout woman in her forties behind the bar, rolled sleeves dusted with flour and a heavy apron.
+A stout woman in her forties, rolled sleeves dusted with flour and a heavy apron.
 
 ## Personality
 

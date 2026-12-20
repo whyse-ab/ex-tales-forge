@@ -51,7 +51,8 @@ defmodule TalesForge.Characters.VisualPrompt do
       "Appearance: #{String.trim(f["appearance"])}",
       "Demeanor: #{f["demeanor/mood"]}.",
       "Clean face; #{gear(f["conscientiousness"])}.",
-      "Three full-body views side by side: front, three-quarter and profile, the same person and clothes in each.",
+      "Three distinct full-body views side by side, the same character and clothes in each: left: straight-on front view; center: 45-degree three-quarter view; right: full side profile.",
+      "The character stands alone on empty ground with only their clothes and personal items; no furniture, tables, counters, walls, or background props.",
       "Hard directional light. Plain neutral grey background. Image only, without text or labels."
     ]
     |> Enum.reject(&(&1 == ""))
