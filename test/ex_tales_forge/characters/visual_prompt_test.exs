@@ -73,4 +73,26 @@ defmodule TalesForge.Characters.VisualPromptTest do
     assert {:error, {:missing_visual_fields, missing}} = VisualPrompt.turnaround(%{})
     assert missing == VisualPrompt.required_fields()
   end
+
+  test "turnaround adds the medieval-fantasy attire guard and keeps style, angle and no-furniture cues" do
+    assert {:ok, prompt} = VisualPrompt.turnaround(@character)
+    assert prompt =~ "Grounded adult heroic fantasy, realistic."
+    assert prompt =~ "Pre-industrial medieval-fantasy clothing"
+    assert prompt =~ "hand-stitched linen, roughspun wool, leather"
+    assert prompt =~ "forged buckles"
+    assert prompt =~ "strictly no modern clothing, tailored lapels, modern shirt collars, zippers"
+    assert prompt =~ "factory-made boots"
+    assert prompt =~ "left: straight-on front view"
+    assert prompt =~ "no furniture, tables, counters, walls, or background props"
+  end
+
+  test "scene keeps the description and adds the medieval-fantasy era guard" do
+    prompt = VisualPrompt.scene("  Elin at the inn door  ")
+    assert String.starts_with?(prompt, "Elin at the inn door ")
+    assert prompt =~ "Grounded adult heroic fantasy, realistic."
+    assert prompt =~ "Pre-industrial medieval-fantasy setting and attire"
+    assert prompt =~ "candlelight, hearth firelight, or iron lanterns"
+    assert prompt =~ "strictly no modern clothing, tailored lapels, electric or shaded lamps"
+    assert prompt =~ "modern props"
+  end
 end

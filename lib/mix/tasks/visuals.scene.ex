@@ -3,6 +3,8 @@ defmodule Mix.Tasks.Visuals.Scene do
 
   @moduledoc """
   Makes a scene image from a prompt and reference images (decision 0088).
+  The prompt gets the shared style and medieval-fantasy era guard of
+  `TalesForge.Characters.VisualPrompt.scene/1` (decision 0090).
   Each `--character` adds the turnaround sheet of that character.
 
       mix visuals.scene --prompt "Elin at the inn door" --out tmp/door.jpg --character "Elin Harrow"
@@ -23,6 +25,7 @@ defmodule Mix.Tasks.Visuals.Scene do
   use Mix.Task
 
   alias Mix.Tasks.Visuals.{Character, Output}
+  alias TalesForge.Characters.VisualPrompt
 
   @switches [
     prompt: :string,
@@ -42,14 +45,15 @@ defmodule Mix.Tasks.Visuals.Scene do
     Mix.Task.run("app.config")
     refs = sheets!(opts) ++ Enum.map(Keyword.get_values(opts, :ref), &ref!/1)
     base = Path.join(opts[:scenes_dir] || @scenes_dir, "scene")
+    prompt = VisualPrompt.scene(opts[:prompt])
 
     if opts[:dry_run],
       do:
         Mix.shell().info(
-          "Dry run. Prompt:\n#{opts[:prompt]}\nReferences: #{Enum.join(refs, ", ")}\nOut: #{Output.display_out(opts[:out], base)}"
+          "Dry run. Prompt:\n#{prompt}\nReferences: #{Enum.join(refs, ", ")}\nOut: #{Output.display_out(opts[:out], base)}"
         ),
       else:
-        Output.generate!(opts[:prompt], Output.target(opts[:out], base),
+        Output.generate!(prompt, Output.target(opts[:out], base),
           references: refs,
           aspect_ratio: opts[:aspect] || "16:9"
         )

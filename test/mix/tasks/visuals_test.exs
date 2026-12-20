@@ -146,4 +146,28 @@ defmodule Mix.Tasks.VisualsTest do
     assert warning =~ ".jpg"
     assert info() =~ "Wrote #{out} (image/jpeg"
   end
+
+  test "visuals.scene --dry-run prints the guarded scene prompt" do
+    Scene.run(~w(--prompt door --dry-run))
+    text = info()
+    assert text =~ "Prompt:\ndoor Grounded adult heroic fantasy, realistic."
+    assert text =~ "Pre-industrial medieval-fantasy setting and attire"
+  end
+
+  @tag :tmp_dir
+  test "visuals.scene sends the guarded scene prompt to the adapter", %{tmp_dir: dir} do
+    test_pid = self()
+
+    Req.Test.stub(TalesForge.AI.Image.XAI, fn conn ->
+      {:ok, body, conn} = Plug.Conn.read_body(conn)
+      send(test_pid, {:request_body, body})
+      Req.Test.json(conn, %{"data" => [%{"b64_json" => Base.encode64(@jpeg)}]})
+    end)
+
+    Scene.run(~w(--prompt door --scenes-dir #{dir}))
+    assert_received {:request_body, body}
+    assert body =~ "door Grounded adult heroic fantasy, realistic."
+    assert body =~ "Pre-industrial medieval-fantasy setting and attire"
+    assert body =~ "strictly no modern clothing"
+  end
 end
