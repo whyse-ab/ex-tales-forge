@@ -20,6 +20,8 @@ files lib/ex_tales_forge/characters.ex
 files lib/ex_tales_forge/characters/
 public TalesForge.Characters
 public TalesForge.Characters.Memory.Relationships
+public TalesForge.Characters.VisualPrompt
+public TalesForge.Characters.Visuals
 type TalesForge.Characters.GameCharacter
 type TalesForge.Characters.Schemas.GameCharacter
 type TalesForge.Characters.Memory.Entry
@@ -78,6 +80,7 @@ public TalesForge.AI.Jev
 # The door for a plain prose call to the LLM (call-type rule: prose is the
 # LLM, a read to structured data is Jev; PR #918 review).
 public TalesForge.AI.LLM.Prose
+public TalesForge.AI.Image
 
 [accounts]
 files lib/ex_tales_forge/accounts.ex

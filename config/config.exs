@@ -7,6 +7,9 @@
 # General application configuration
 import Config
 
+# The image supplier of TalesForge.AI.Image (decision 0088).
+config :ex_tales_forge, :image_adapter, TalesForge.AI.Image.XAI
+
 config :ex_tales_forge,
   namespace: TalesForge,
   ecto_repos: [TalesForge.Repo],
