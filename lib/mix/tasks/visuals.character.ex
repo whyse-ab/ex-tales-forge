@@ -6,13 +6,14 @@ defmodule Mix.Tasks.Visuals.Character do
   background) of an adventure character from its data only (decision 0088).
 
       mix visuals.character "Elin Harrow" --dry-run
-      mix visuals.character elin_harrow --adventure tin_valley --out tmp/elin.png
+      mix visuals.character elin_harrow --adventure tin_valley --out tmp/elin.jpg
 
   Options:
 
     * `--adventure` - look only in this adventure.
     * `--out` - the file to write (default
-      `priv/static/images/characters/<adventure>/<id>_sheet.png`).
+      `priv/static/images/characters/<adventure>/<id>_sheet.<ext>`, where
+      `<ext>` matches the returned image MIME type).
     * `--aspect` - the aspect ratio (default `16:9`).
     * `--dry-run` - check the fields and print the prompt. No xAI call.
 
@@ -22,7 +23,7 @@ defmodule Mix.Tasks.Visuals.Character do
 
   use Mix.Task
 
-  alias TalesForge.AI.Image
+  alias Mix.Tasks.Visuals.Output
   alias TalesForge.Characters.{VisualPrompt, Visuals}
 
   @switches [
@@ -32,7 +33,6 @@ defmodule Mix.Tasks.Visuals.Character do
     dry_run: :boolean,
     sheets_dir: :string
   ]
-  @sheets_dir "priv/static/images/characters"
 
   @impl Mix.Task
   def run(args) do
@@ -40,17 +40,18 @@ defmodule Mix.Tasks.Visuals.Character do
     Mix.Task.run("app.config")
     found = find!(query, opts[:adventure])
     prompt = prompt!(found)
-    out = opts[:out] || sheet_path(found, opts[:sheets_dir])
+    base = Output.sheet_base_path(found, opts[:sheets_dir])
 
     if opts[:dry_run],
-      do: Mix.shell().info("Dry run. Prompt:\n#{prompt}\nOut: #{out}"),
-      else: generate!(prompt, out, aspect_ratio: opts[:aspect] || "16:9")
+      do:
+        Mix.shell().info(
+          "Dry run. Prompt:\n#{prompt}\nOut: #{Output.display_out(opts[:out], base)}"
+        ),
+      else:
+        Output.generate!(prompt, Output.target(opts[:out], base),
+          aspect_ratio: opts[:aspect] || "16:9"
+        )
   end
-
-  @doc false
-  @spec sheet_path(map(), String.t() | nil) :: String.t()
-  def sheet_path(%{adventure: adventure, character: c}, dir \\ nil),
-    do: Path.join([dir || @sheets_dir, adventure, c["id"] <> "_sheet.png"])
 
   @doc false
   @spec find!(String.t(), String.t() | nil) :: map()
@@ -61,22 +62,6 @@ defmodule Mix.Tasks.Visuals.Character do
 
       {:error, {:not_found, _}} ->
         Mix.raise("Alert: no adventure character has the id or name #{inspect(query)}.")
-    end
-  end
-
-  @doc false
-  @spec generate!(String.t(), String.t(), keyword()) :: :ok
-  def generate!(prompt, out, opts) do
-    {:ok, _} = Application.ensure_all_started(:req)
-
-    case Image.generate(prompt, opts) do
-      {:ok, image} ->
-        File.mkdir_p!(Path.dirname(out))
-        File.write!(out, image.bytes)
-        Mix.shell().info("Wrote #{out} (#{image.mime}, #{image.elapsed_ms} ms).")
-
-      {:error, reason} ->
-        Mix.raise("Alert: the image call failed: #{inspect(reason)}")
     end
   end
 

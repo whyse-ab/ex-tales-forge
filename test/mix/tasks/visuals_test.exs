@@ -3,9 +3,22 @@ defmodule Mix.Tasks.VisualsTest do
 
   alias Mix.Tasks.Visuals.{Character, Scene}
 
+  @png <<0x89, "PNG", 13, 10, 26, 10, "png-data">>
+  @jpeg <<0xFF, 0xD8, 0xFF, 0xE0, "jpeg-data">>
+  @webp <<"RIFF", 0, 0, 0, 0, "WEBP", "webp-data">>
+
   setup do
     Mix.shell(Mix.Shell.Process)
-    on_exit(fn -> Mix.shell(Mix.Shell.IO) end)
+    prev_key = System.get_env("XAI_API_KEY")
+    System.put_env("XAI_API_KEY", "test-key")
+
+    on_exit(fn ->
+      Mix.shell(Mix.Shell.IO)
+
+      if prev_key,
+        do: System.put_env("XAI_API_KEY", prev_key),
+        else: System.delete_env("XAI_API_KEY")
+    end)
   end
 
   defp info do
@@ -13,11 +26,22 @@ defmodule Mix.Tasks.VisualsTest do
     text
   end
 
+  defp error_output do
+    assert_received {:mix_shell, :error, [text]}
+    text
+  end
+
+  defp stub_image(bytes) do
+    Req.Test.stub(TalesForge.AI.Image.XAI, fn conn ->
+      Req.Test.json(conn, %{"data" => [%{"b64_json" => Base.encode64(bytes)}]})
+    end)
+  end
+
   test "visuals.character --dry-run prints the prompt of a complete adventure character" do
     Character.run(["Elin Harrow", "--dry-run"])
     text = info()
     assert text =~ "Elin Harrow, a human recruiter"
-    assert text =~ "Out: priv/static/images/characters/tin_valley/elin_harrow_sheet.png"
+    assert text =~ "Out: priv/static/images/characters/tin_valley/elin_harrow_sheet.<ext>"
   end
 
   test "visuals.character stops with an alert that names the missing fields" do
@@ -37,13 +61,46 @@ defmodule Mix.Tasks.VisualsTest do
   end
 
   @tag :tmp_dir
+  test "visuals.character defaults output extension to match returned MIME type", %{tmp_dir: dir} do
+    for {bytes, ext, mime} <- [
+          {@jpeg, ".jpg", "image/jpeg"},
+          {@png, ".png", "image/png"},
+          {@webp, ".webp", "image/webp"}
+        ] do
+      stub_image(bytes)
+      Character.run(["elin_harrow", "--adventure", "tin_valley", "--sheets-dir", dir])
+      expected = Path.join([dir, "tin_valley", "elin_harrow_sheet" <> ext])
+      assert File.read!(expected) == bytes
+      assert info() =~ "Wrote #{expected} (#{mime}"
+      refute_received {:mix_shell, :error, _}
+    end
+  end
+
+  @tag :tmp_dir
+  test "visuals.character warns when explicit --out extension does not match MIME type", %{
+    tmp_dir: dir
+  } do
+    stub_image(@jpeg)
+    out = Path.join(dir, "elin.png")
+    Character.run(["elin_harrow", "--adventure", "tin_valley", "--out", out])
+
+    assert File.read!(out) == @jpeg
+    warning = error_output()
+    assert warning =~ "Warning:"
+    assert warning =~ ".png"
+    assert warning =~ "image/jpeg"
+    assert warning =~ ".jpg"
+    assert info() =~ "Wrote #{out} (image/jpeg"
+  end
+
+  @tag :tmp_dir
   test "visuals.scene --dry-run uses an existing sheet", %{tmp_dir: dir} do
-    sheet = Path.join([dir, "tin_valley", "elin_harrow_sheet.png"])
+    sheet = Path.join([dir, "tin_valley", "elin_harrow_sheet.jpg"])
     File.mkdir_p!(Path.dirname(sheet))
-    File.write!(sheet, "png")
+    File.write!(sheet, @jpeg)
 
     Scene.run(
-      ~w(--prompt door --out tmp/door.png --character elin_harrow --sheets-dir #{dir} --dry-run)
+      ~w(--prompt door --out tmp/door.jpg --character elin_harrow --sheets-dir #{dir} --dry-run)
     )
 
     assert info() =~ "References: #{sheet}"
@@ -59,5 +116,34 @@ defmodule Mix.Tasks.VisualsTest do
       end
 
     assert error.message =~ "Run: mix visuals.character elin_harrow --adventure tin_valley"
+  end
+
+  @tag :tmp_dir
+  test "visuals.scene defaults output extension to match returned MIME type", %{tmp_dir: dir} do
+    for {bytes, ext, mime} <- [{@jpeg, ".jpg", "image/jpeg"}, {@png, ".png", "image/png"}] do
+      stub_image(bytes)
+      Scene.run(~w(--prompt door --scenes-dir #{dir}))
+      expected = Path.join(dir, "scene" <> ext)
+      assert File.read!(expected) == bytes
+      assert info() =~ "Wrote #{expected} (#{mime}"
+      refute_received {:mix_shell, :error, _}
+    end
+  end
+
+  @tag :tmp_dir
+  test "visuals.scene warns when explicit --out extension does not match MIME type", %{
+    tmp_dir: dir
+  } do
+    stub_image(@jpeg)
+    out = Path.join(dir, "door.png")
+    Scene.run(~w(--prompt door --out #{out}))
+
+    assert File.read!(out) == @jpeg
+    warning = error_output()
+    assert warning =~ "Warning:"
+    assert warning =~ ".png"
+    assert warning =~ "image/jpeg"
+    assert warning =~ ".jpg"
+    assert info() =~ "Wrote #{out} (image/jpeg"
   end
 end
