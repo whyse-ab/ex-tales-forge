@@ -101,3 +101,4 @@ Each file has:
 - [0085, The admin drops the Playtest runs and Code heat pages and keeps their backend](0085-delete-playtest-runs-and-code-heat-admin-pages.md)
 - [0086, Tin Valley starts as the last hired sword, with seven people in the inn](0086-tin-valley-prologue-and-inn-cast.md)
 - [0087, The prologue shows one beat at a time, steps in the browser and renders safe inline Markdown](0087-prologue-beat-by-beat.md)
+- [0088, Character visuals come from the character data, fail loudly and use a supplier adapter](0088-character-visuals-from-character-data.md)

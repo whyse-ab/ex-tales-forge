@@ -59,6 +59,7 @@ config :ex_tales_forge, :reviewer_failure_delay_ms, 0
 
 # LLM HTTP goes to Req.Test stubs (tests that switch LLM_PROVIDER away from mock).
 config :ex_tales_forge, :llm_req_options, plug: {Req.Test, TalesForge.AI.LLM}
+config :ex_tales_forge, :image_req_options, plug: {Req.Test, TalesForge.AI.Image.XAI}
 
 # Admin costs page peer HTTP goes to Req.Test stubs; the peer URL/token are
 # unset unless a test puts them.
