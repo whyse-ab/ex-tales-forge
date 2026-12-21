@@ -10,11 +10,11 @@ defmodule TalesForge.Characters.VisualPrompt do
 
   @required ["race", "appearance", "role", "demeanor/mood"]
 
-  @style "Grounded adult heroic fantasy, realistic."
+  @style "Grounded adult heroic fantasy, realistic oil-and-ink book-plate illustration with subtle matte brushwork and natural chiaroscuro, not cartoonish, not a modern photograph."
 
-  @attire "Pre-industrial medieval-fantasy clothing: hand-stitched linen, roughspun wool, leather, tunics, cloaks, lacing, ties, and forged buckles; strictly no modern clothing, tailored lapels, modern shirt collars, zippers, or factory-made boots."
+  @attire "Pre-industrial medieval-fantasy clothing: hand-stitched linen, roughspun wool, leather, collarless laced or belted wool cloaks, surcoats, and tunics, ties, forged buckles, and flat-soled turned-leather boots; strictly no modern clothing, notched lapels, modern collars, zippers, chunky treaded combat soles, or modern factory-made boots."
 
-  @scene_era "Pre-industrial medieval-fantasy setting and attire; light only from candlelight, hearth firelight, or iron lanterns; strictly no modern clothing, tailored lapels, electric or shaded lamps, or modern props."
+  @scene_era "Pre-industrial medieval-fantasy setting and attire: collarless laced or belted wool cloaks, surcoats, and tunics, and flat-soled turned-leather boots; light only from candlelight, hearth firelight, or iron lanterns; strictly no modern clothing, notched lapels, modern collars, zippers, chunky treaded combat soles, modern factory-made boots, electric or shaded lamps, or modern props."
 
   @doc "The visual fields that a character must have."
   @spec required_fields() :: [String.t()]
@@ -32,7 +32,7 @@ defmodule TalesForge.Characters.VisualPrompt do
   def turnaround(character) do
     fields = fields(stringify(character))
 
-    case Enum.filter(@required, &blank?(fields[&1])) do
+    case Enum.reject(@required, &present?(fields[&1])) do
       [] -> {:ok, prompt(fields)}
       missing -> {:error, {:missing_visual_fields, missing}}
     end
@@ -88,9 +88,10 @@ defmodule TalesForge.Characters.VisualPrompt do
     |> Enum.find_value(&(is_map(&1) && &1["conscientiousness"]))
   end
 
-  defp first(values), do: Enum.find(values, &(not blank?(&1)))
+  defp first(values), do: Enum.find(values, &present?/1)
 
-  defp blank?(value), do: not is_binary(value) or String.trim(value) == ""
+  defp present?(value) when is_binary(value), do: String.trim(value) != ""
+  defp present?(_value), do: false
 
   defp stringify(%_{} = struct), do: struct |> Map.from_struct() |> stringify()
 

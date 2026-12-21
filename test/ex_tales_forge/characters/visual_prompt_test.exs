@@ -4,6 +4,8 @@ defmodule TalesForge.Characters.VisualPromptTest do
 
   alias TalesForge.Characters.{GameCharacter, VisualPrompt, Visuals}
 
+  @style_line "Grounded adult heroic fantasy, realistic oil-and-ink book-plate illustration with subtle matte brushwork and natural chiaroscuro, not cartoonish, not a modern photograph."
+
   @character %{
     "id" => "brakka",
     "name" => "Brakka",
@@ -16,7 +18,7 @@ defmodule TalesForge.Characters.VisualPromptTest do
   test "a complete adventure character gives a turnaround prompt with race, gear, angle and no-prop cues" do
     assert {:ok, prompt} = VisualPrompt.turnaround(@character)
     assert prompt =~ "Brakka, a dwarf smith"
-    assert prompt =~ "Grounded adult heroic fantasy, realistic."
+    assert prompt =~ @style_line
     assert prompt =~ "seldom above 1.5 m; dwarf women have beards"
     assert prompt =~ "braided red beard"
     assert prompt =~ "Demeanor: gruff."
@@ -74,25 +76,35 @@ defmodule TalesForge.Characters.VisualPromptTest do
     assert missing == VisualPrompt.required_fields()
   end
 
-  test "turnaround adds the medieval-fantasy attire guard and keeps style, angle and no-furniture cues" do
+  test "turnaround adds the painterly oil-plate style and tightened medieval-fantasy wardrobe guard" do
     assert {:ok, prompt} = VisualPrompt.turnaround(@character)
-    assert prompt =~ "Grounded adult heroic fantasy, realistic."
+    assert prompt =~ @style_line
+    assert prompt =~ "not cartoonish, not a modern photograph"
     assert prompt =~ "Pre-industrial medieval-fantasy clothing"
     assert prompt =~ "hand-stitched linen, roughspun wool, leather"
+    assert prompt =~ "collarless laced or belted wool cloaks, surcoats, and tunics"
     assert prompt =~ "forged buckles"
-    assert prompt =~ "strictly no modern clothing, tailored lapels, modern shirt collars, zippers"
-    assert prompt =~ "factory-made boots"
+    assert prompt =~ "flat-soled turned-leather boots"
+    assert prompt =~ "strictly no modern clothing, notched lapels, modern collars, zippers"
+    assert prompt =~ "chunky treaded combat soles"
+    assert prompt =~ "modern factory-made boots"
     assert prompt =~ "left: straight-on front view"
     assert prompt =~ "no furniture, tables, counters, walls, or background props"
   end
 
-  test "scene keeps the description and adds the medieval-fantasy era guard" do
+  test "scene keeps the description and adds the painterly style and tightened medieval-fantasy era guard" do
     prompt = VisualPrompt.scene("  Elin at the inn door  ")
     assert String.starts_with?(prompt, "Elin at the inn door ")
-    assert prompt =~ "Grounded adult heroic fantasy, realistic."
+    assert prompt =~ @style_line
+    assert prompt =~ "not cartoonish, not a modern photograph"
     assert prompt =~ "Pre-industrial medieval-fantasy setting and attire"
+    assert prompt =~ "collarless laced or belted wool cloaks, surcoats, and tunics"
+    assert prompt =~ "flat-soled turned-leather boots"
     assert prompt =~ "candlelight, hearth firelight, or iron lanterns"
-    assert prompt =~ "strictly no modern clothing, tailored lapels, electric or shaded lamps"
+    assert prompt =~ "strictly no modern clothing, notched lapels, modern collars, zippers"
+    assert prompt =~ "chunky treaded combat soles"
+    assert prompt =~ "modern factory-made boots"
+    assert prompt =~ "electric or shaded lamps"
     assert prompt =~ "modern props"
   end
 end
