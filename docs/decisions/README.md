@@ -104,4 +104,5 @@ Each file has:
 - [0088, Character visuals come from the character data, fail loudly and use a supplier adapter](0088-character-visuals-from-character-data.md)
 - [0089, Character Appearance describes only the character, clothing and personal items](0089-character-appearance-describes-only-the-character.md)
 - [0090, Visual prompts enforce pre-industrial medieval-fantasy clothing and props](0090-visual-prompts-enforce-medieval-fantasy-era.md)
-- [0091, Visual prompts lock in light painterly oil-plate realism and tightened wardrobe guard](0091-visual-prompts-painterly-oil-plate-style.md)
+- [0091, Place visuals come from the place description and its grid](0091-place-visuals-from-place-and-grid.md)
+- [0092, Visual prompts lock in light painterly oil-plate realism and tightened wardrobe guard](0092-visual-prompts-painterly-oil-plate-style.md)

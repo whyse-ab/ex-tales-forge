@@ -8,13 +8,19 @@ defmodule TalesForge.Characters.VisualPrompt do
   `{:error, {:missing_visual_fields, fields}}`, so an incomplete file is seen at once.
   """
 
-  @required ["race", "appearance", "role", "demeanor/mood"]
+  alias TalesForge.VisualStyle
 
-  @style "Grounded adult heroic fantasy, realistic oil-and-ink book-plate illustration with subtle matte brushwork and natural chiaroscuro, not cartoonish, not a modern photograph."
+  @required ["race", "appearance", "role", "demeanor/mood"]
 
   @attire "Pre-industrial medieval-fantasy clothing: hand-stitched linen, roughspun wool, leather, collarless laced or belted wool cloaks, surcoats, and tunics, ties, forged buckles, and flat-soled turned-leather boots; strictly no modern clothing, notched lapels, modern collars, zippers, chunky treaded combat soles, or modern factory-made boots."
 
-  @scene_era "Pre-industrial medieval-fantasy setting and attire: collarless laced or belted wool cloaks, surcoats, and tunics, and flat-soled turned-leather boots; light only from candlelight, hearth firelight, or iron lanterns; strictly no modern clothing, notched lapels, modern collars, zippers, chunky treaded combat soles, modern factory-made boots, electric or shaded lamps, or modern props."
+  @doc "The shared style line of all visual prompts (`TalesForge.VisualStyle`)."
+  @spec style() :: String.t()
+  defdelegate style, to: VisualStyle
+
+  @doc "The shared pre-industrial era guard of scene and place prompts."
+  @spec scene_era() :: String.t()
+  defdelegate scene_era, to: VisualStyle
 
   @doc "The visual fields that a character must have."
   @spec required_fields() :: [String.t()]
@@ -45,7 +51,7 @@ defmodule TalesForge.Characters.VisualPrompt do
       true
   """
   @spec scene(String.t()) :: String.t()
-  def scene(description), do: "#{String.trim(description)} #{@style} #{@scene_era}"
+  def scene(description), do: "#{String.trim(description)} #{style()} #{scene_era()}"
 
   defp fields(c) do
     %{
@@ -61,7 +67,7 @@ defmodule TalesForge.Characters.VisualPrompt do
   defp prompt(f) do
     [
       "Character turnaround sheet of #{f["name"]}, a #{f["race"]} #{f["role"]}.",
-      @style,
+      style(),
       @attire,
       "#{race_cue(String.downcase(f["race"]))}Appearance: #{String.trim(f["appearance"])}",
       "Demeanor: #{f["demeanor/mood"]}.",
@@ -84,8 +90,8 @@ defmodule TalesForge.Characters.VisualPrompt do
   defp gear(_c), do: "clothes and gear show honest daily wear"
 
   defp conscientiousness(c) do
-    [c["ocean"], get_in(c, ["motivations", "personality_traits"]), get_in(c, ["psyche", "ocean"])]
-    |> Enum.find_value(&(is_map(&1) && &1["conscientiousness"]))
+    [["ocean"], ["motivations", "personality_traits"], ["psyche", "ocean"]]
+    |> Enum.find_value(&get_in(c, &1 ++ ["conscientiousness"]))
   end
 
   defp first(values), do: Enum.find(values, &present?/1)

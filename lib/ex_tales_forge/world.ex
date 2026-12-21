@@ -78,6 +78,11 @@ defmodule TalesForge.World do
   @spec grids(String.t()) :: %{String.t() => [Locations.Grid.t()]}
   defdelegate grids(adventure_id), to: Locations.Pack
 
+  @doc "The grid of `place_id` at level `z` in `grids`, or nil (`TalesForge.World.Locations.Pack.grid/3`)."
+  @spec place_grid(%{String.t() => [Locations.Grid.t()]}, String.t(), integer()) ::
+          Locations.Grid.t() | nil
+  defdelegate place_grid(grids, place_id, z), to: Locations.Pack, as: :grid
+
   @doc """
   The world with a grid position for one character. `placed` is the
   character id and its location id (`TalesForge.World.Locations.Positions.settle/3`).

@@ -1,4 +1,4 @@
-# 0091, Visual prompts lock in light painterly oil-plate realism and tightened wardrobe guard
+# 0092, Visual prompts lock in light painterly oil-plate realism and tightened wardrobe guard
 
 - **Date:** 2026-12-21, Fredrik, issue 1121
 - **Status:** accepted (Fredrik 2026-12-21)
