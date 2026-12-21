@@ -10,6 +10,7 @@ defmodule TalesForge.Game.PlayPanel do
   alias TalesForge.Characters.Cast
   alias TalesForge.Characters.GameCharacter
   alias TalesForge.Game.Chronicle.Appearance
+  alias TalesForge.Visuals
   alias TalesForge.World.Coins
 
   @stats_defaults %{"wounds" => 0, "wound_max" => 3, "coins" => %{}, "vitality" => "ok"}
@@ -26,20 +27,21 @@ defmodule TalesForge.Game.PlayPanel do
     listed = world_state |> Map.get("present_npcs", []) |> List.wrap()
     living = Enum.reject(listed, &Cast.dead?(cast, &1))
     others = Cast.others_here(cast, world_state["location_id"], listed)
+    adventure_id = world_state["adventure_id"]
 
     Enum.map(
       living ++ others,
-      &person(&1, Map.get(cast, &1, %GameCharacter{slug: &1}), strangers[&1])
+      &person(adventure_id, Map.get(cast, &1, %GameCharacter{slug: &1}), strangers[&1])
     )
   end
 
-  defp person(npc_id, member, stranger) do
+  defp person(adventure_id, member, stranger) do
     detail = Cast.details(member)
 
     Map.merge(seen(detail, stranger), %{
-      id: npc_id,
+      id: member.slug,
       concern_priority: detail["concern_priority"],
-      portrait_url: detail["portrait_url"],
+      portrait_url: Visuals.portrait_for(detail["portrait_url"], adventure_id, member.slug),
       wounds_label: wounds_label(member)
     })
   end
@@ -53,17 +55,13 @@ defmodule TalesForge.Game.PlayPanel do
 
   defp wounds_label(%{vitality: "dead"}), do: "dead"
 
-  defp wounds_label(%{wounds: wounds} = member) when is_integer(wounds) do
-    max = member.wound_max || 3
+  defp wounds_label(%{vitality: "down", wounds: wounds} = member) when is_integer(wounds),
+    do: "down · #{wounds}/#{member.wound_max || 3} wounds"
 
-    case {member.vitality, wounds} do
-      {"down", _} -> "down · #{wounds}/#{max} wounds"
-      {_, 0} -> nil
-      _ -> "#{wounds}/#{max} wounds"
-    end
-  end
+  defp wounds_label(%{wounds: wounds} = member) when is_integer(wounds) and wounds > 0,
+    do: "#{wounds}/#{member.wound_max || 3} wounds"
 
-  defp wounds_label(_detail), do: nil
+  defp wounds_label(_member), do: nil
 
   @doc "The wounds, vitality and coins line of the character."
   def quick_stats(character) when is_map(character) do
@@ -76,9 +74,8 @@ defmodule TalesForge.Game.PlayPanel do
 
   @doc "The coins as gold, silver and copper. See TalesForgeWeb.PlayComponents.format_coins/1."
   def format_coins(coins) when is_map(coins) do
-    normal = Coins.normalize_coins(coins)
-
-    "#{Map.get(normal, "gold", 0)}g #{Map.get(normal, "silver", 0)}s #{Map.get(normal, "copper", 0)}c"
+    %{"gold" => g, "silver" => s, "copper" => c} = Coins.normalize_coins(coins)
+    "#{g}g #{s}s #{c}c"
   end
 
   def format_coins(_), do: "—"

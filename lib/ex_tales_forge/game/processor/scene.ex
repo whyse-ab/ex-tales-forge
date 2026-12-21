@@ -15,7 +15,7 @@ defmodule TalesForge.Game.Processor.Scene do
   alias TalesForge.Game.Schemas.GameSession
   alias TalesForge.Game.Sessions.PubSub, as: SessionPubSub
   alias TalesForge.Repo
-  alias TalesForge.World.Crossroads
+  alias TalesForge.Visuals
   alias TalesForge.World.Schemas.Scene
 
   def needs_scene?(world_state) when is_map(world_state) do
@@ -86,7 +86,7 @@ defmodule TalesForge.Game.Processor.Scene do
            session_id: session.id
          ) do
       {:ok, %{location_name: location_name, narrative: narrative}} ->
-        image_url = Crossroads.scene_image_url(location_id)
+        image_url = Visuals.place_for_world(session.world_state, location_id)
 
         attrs = %{
           game_session_id: session.id,
@@ -115,6 +115,12 @@ defmodule TalesForge.Game.Processor.Scene do
 
     with {:ok, session} <- persist_world_state(session, world_state),
          {:ok, session} <- Characters.refresh_world(session) do
+      scene = %{
+        scene
+        | image_url:
+            Visuals.place_for_world(session.world_state, scene.location_id, scene.image_url)
+      }
+
       payload = %{
         session_id: session.id,
         location_id: scene.location_id,

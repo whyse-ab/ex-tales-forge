@@ -16,6 +16,7 @@ defmodule TalesForge.Characters.Roster do
   alias TalesForge.Characters.Roster.Seen
   alias TalesForge.Game.Schemas.GameSession
   alias TalesForge.Repo
+  alias TalesForge.Visuals
 
   defmodule Note do
     @moduledoc """
@@ -120,11 +121,13 @@ defmodule TalesForge.Characters.Roster do
   its definition, its place and mood (`"neutral"` when unset) and its
   current concern.
   """
-  @spec cast_member(Person.t(), GameCharacter.t() | nil) :: GameCharacter.t()
-  def cast_member(%Person{} = inst, row) do
+  @spec cast_member(Person.t(), GameCharacter.t() | nil, String.t() | nil) :: GameCharacter.t()
+  def cast_member(%Person{} = inst, row, adventure_id \\ nil) do
     definition = inst.personality
     runtime = inst.runtime_state
     member = row || %GameCharacter{}
+
+    portrait_url = Visuals.portrait_for(definition["portrait_url"], adventure_id, inst.npc_id)
 
     %GameCharacter{
       member
@@ -134,7 +137,7 @@ defmodule TalesForge.Characters.Roster do
         location_id: Map.get(runtime, "location_id"),
         mood: Map.get(runtime, "mood", "neutral"),
         runtime: Map.take(runtime, ["current_concern"]),
-        extra: portrait(definition["portrait_url"])
+        extra: portrait(portrait_url)
     }
   end
 

@@ -134,7 +134,7 @@ defmodule TalesForgeWeb.PlayLive do
      |> assign(
        scene_loading: false,
        session: session,
-       scene_image_url: payload.image_url
+       scene_image_url: payload.image_url || SceneImage.current(session)
      )
      |> People.assign(session.id)
      |> append_entries(payload.entries)}
@@ -181,7 +181,7 @@ defmodule TalesForgeWeb.PlayLive do
       |> assign(thinking: false, clarification: nil)
       |> clear_flash(:error)
       |> Submit.drop_pending_action()
-      |> assign(:session, session)
+      |> assign(session: session, scene_image_url: SceneImage.current(session))
       |> People.assign(session.id)
       |> append_entries(payload.entries)
       |> maybe_start_scene_after_travel(payload, session)

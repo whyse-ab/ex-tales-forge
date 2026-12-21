@@ -34,6 +34,7 @@ defmodule TalesForge.Characters.Thought do
   alias TalesForge.Game.Schemas.SessionEvent
   alias TalesForge.Game.Schemas.Turn
   alias TalesForge.Repo
+  alias TalesForge.Visuals
 
   @max_chars 220
   @rows 5
@@ -60,7 +61,7 @@ defmodule TalesForge.Characters.Thought do
          scene = scene_key(session_id, moment.world),
          trigger when not is_nil(trigger) <- trigger(moment, pc, scene),
          {:ok, text} <- text(pc, trigger, moment) do
-      build(trigger, text, scene)
+      build(trigger, text, {scene, moment.world["adventure_id"]})
     else
       _ -> nil
     end
@@ -71,14 +72,15 @@ defmodule TalesForge.Characters.Thought do
   end
 
   @doc "The stream entry of a stored thought; it goes right after the turn's GM entry."
-  @spec entry(String.t(), map()) :: map()
-  def entry(turn_id, thought) do
+  @spec entry(String.t(), map(), String.t() | nil) :: map()
+  def entry(turn_id, thought, adventure_id \\ nil) do
     %{
       id: "#{turn_id}-thought",
       role: "thought",
       text: thought["text"],
       about_name: thought["about_name"],
-      about_portrait: thought["about_portrait"]
+      about_portrait:
+        Visuals.portrait_for(thought["about_portrait"], adventure_id, thought["about_slug"])
     }
   end
 
@@ -216,16 +218,21 @@ defmodule TalesForge.Characters.Thought do
     |> Kernel.<>("…")
   end
 
-  defp build({:person, npc, _mems}, text, scene),
+  defp build({:person, npc, _mems}, text, {scene, adventure_id}),
     do: %{
       "text" => text,
       "trigger" => "person",
       "scene" => scene,
       "about_slug" => npc.slug,
       "about_name" => npc.name,
-      "about_portrait" => (npc.definition || %{})["portrait_url"]
+      "about_portrait" =>
+        Visuals.portrait_for(
+          get_in(npc.definition || %{}, ["portrait_url"]),
+          adventure_id,
+          npc.slug
+        )
     }
 
-  defp build({:sleep, _mems}, text, scene),
+  defp build({:sleep, _mems}, text, {scene, _adventure_id}),
     do: %{"text" => text, "trigger" => "sleep", "scene" => scene}
 end

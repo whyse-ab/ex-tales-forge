@@ -132,16 +132,32 @@ defmodule TalesForge.Characters.Store do
   def cast(nil), do: %{}
 
   def cast(session_id) do
+    adventure_id = session_adventure_id(session_id)
+
     Characters.Schemas.GameCharacter
     |> where([c], c.game_session_id == ^session_id and c.controller == "gm")
     |> Repo.all()
-    |> Map.new(fn row -> {row.slug, cast_member(row)} end)
+    |> Map.new(fn row -> {row.slug, cast_member(row, adventure_id)} end)
   end
 
-  defp cast_member(%Characters.Schemas.GameCharacter{origin: %{"source" => "pack"}} = row),
-    do: row |> Person.from_row() |> Roster.cast_member(GameCharacter.from_schema(row))
+  defp session_adventure_id(session_id) do
+    GameSession
+    |> where([s], s.id == ^session_id)
+    |> select([s], fragment("?->>'adventure_id'", s.world_state))
+    |> Repo.one()
+  end
 
-  defp cast_member(%Characters.Schemas.GameCharacter{} = row), do: GameCharacter.from_schema(row)
+  defp cast_member(
+         %Characters.Schemas.GameCharacter{origin: %{"source" => "pack"}} = row,
+         adventure_id
+       ),
+       do:
+         row
+         |> Person.from_row()
+         |> Roster.cast_member(GameCharacter.from_schema(row), adventure_id)
+
+  defp cast_member(%Characters.Schemas.GameCharacter{} = row, _adventure_id),
+    do: GameCharacter.from_schema(row)
 
   @doc """
   Saves a session changeset and its characters in one transaction
