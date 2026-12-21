@@ -7,7 +7,7 @@
   "features": ["INN_WORLD"],
   "character": "Ezzor",
   "action": "I walk out to the inn yard.",
-  "present_npcs": ["drover", "stable_lad"],
+  "present_npcs": ["drover", "old_rook", "stable_lad"],
   "npc_memory": {},
   "bad_gm_line": "Back again? If you're still thinking on that salt of mine, two silver gets it done.",
   "expect": {"drover": "first_meeting", "stable_lad": "first_meeting"}

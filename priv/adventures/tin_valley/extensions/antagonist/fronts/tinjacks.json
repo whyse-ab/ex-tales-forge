@@ -89,6 +89,16 @@
         "insight"
       ],
       "event": "tinjacks.lookout_turned"
+    },
+    {
+      "id": "back_door_fencing",
+      "on": "interact",
+      "location_id": "smithy",
+      "event": "tinjacks.back_door_fenced",
+      "target_in": [
+        "back door",
+        "tin"
+      ]
     }
   ],
   "rules": [

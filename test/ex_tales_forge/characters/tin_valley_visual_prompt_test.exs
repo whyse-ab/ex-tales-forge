@@ -11,8 +11,8 @@ defmodule TalesForge.Characters.TinValleyVisualPromptTest do
            |> Enum.map(&Path.rootname/1)
            |> Enum.sort()
 
-  test "Tin Valley has 12 NPCs, Old Rook included" do
-    assert length(@npc_ids) == 12
+  test "Tin Valley has 13 NPCs, Old Rook included" do
+    assert length(@npc_ids) == 13
     assert "old_rook" in @npc_ids
   end
 

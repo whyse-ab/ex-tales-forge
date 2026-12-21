@@ -1,0 +1,41 @@
+{
+  "id": "jessop_wray",
+  "derive": {
+    "race": "human",
+    "standing": "commoner",
+    "occupation": "laborer"
+  },
+  "motivations": {
+    "mood": "guarded",
+    "personality_traits": {
+      "openness": 3,
+      "conscientiousness": 9,
+      "extraversion": 4,
+      "agreeableness": 5,
+      "neuroticism": 6
+    }
+  },
+  "hooks": [
+    {
+      "id": "props_done_right",
+      "text": "He wants every pit prop cut right this time. Caldern Voss pushes the Guild's hurry, and Jessop will not let him cut props thin the way Tomas did."
+    },
+    {
+      "id": "fire_setting",
+      "text": "Only he and Ansel can lay a fire that cracks the face and not the roof. He asks why Osric Vane wants the deep drift opened before the props are set."
+    }
+  ],
+  "maslow": "safety",
+  "concerns": [
+    {
+      "text": "Get the pit props cut right this time",
+      "focus": "the pit props",
+      "priority": 8
+    },
+    {
+      "text": "Stop the Guild hurry before it kills another crew",
+      "focus": "the Guild hurry",
+      "priority": 6
+    }
+  ]
+}

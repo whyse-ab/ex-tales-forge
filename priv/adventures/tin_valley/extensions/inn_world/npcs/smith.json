@@ -21,12 +21,40 @@
     }
   },
   "hooks": [
-    {"id": "sells_mends", "text": "She sells and mends: a hunting knife 15 copper, a spearhead 20, a short sword 6 silver; sharpening 2 copper. A blade bought here is honest steel."},
-    {"id": "bellows_work", "text": "She needs a strong pair of arms at the bellows for an evening. She pays in coin or in work on your gear, and talks while she hammers."},
-    {"id": "reads_marks", "text": "She reads the marks on tin and tools: Guild stamps, old miners' tallies, the hand sign cut above the old workings."},
-    {"id": "back_door_tin", "text": "She has been buying cheap tin at her back door after dark. Asked kindly she will admit it; pushed hard she shuts the forge."}
+    {
+      "id": "sells_mends",
+      "text": "She sells and mends: a hunting knife 15 copper, a spearhead 20, a short sword 6 silver; sharpening 2 copper. A blade bought here is honest steel."
+    },
+    {
+      "id": "bellows_work",
+      "text": "She needs a strong pair of arms at the bellows for an evening. She pays in coin or in work on your gear, and talks while she hammers."
+    },
+    {
+      "id": "reads_marks",
+      "text": "She reads the marks on tin and tools: Guild stamps, old miners' tallies, the hand sign cut above the old workings."
+    },
+    {
+      "id": "back_door_tin",
+      "text": "She has been buying cheap tin at her back door after dark. Asked kindly she will admit it; pushed hard she shuts the forge."
+    },
+    {
+      "id": "guild_wage_offer",
+      "text": "Osric Vane offered her a Guild wage at the Market Square if she shuts her back door and works only Guild iron."
+    },
+    {
+      "id": "guild_charter",
+      "text": "She has seen the Guild stamp and the old charter posted at the Market Square. She notes that the old charter omits tin."
+    },
+    {
+      "id": "tin_trail",
+      "text": "The back-door tin comes in on Mags Ferrow's wagon and goes out past Maude's cottage after dark."
+    }
   ],
-  "buys": ["hunting_knife", "spearhead", "short_sword"],
+  "buys": [
+    "hunting_knife",
+    "spearhead",
+    "short_sword"
+  ],
   "stock": [
     {
       "id": "hunting_knife",
