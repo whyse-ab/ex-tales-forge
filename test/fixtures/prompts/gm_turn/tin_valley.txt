@@ -724,7 +724,7 @@ says where they are and who is with them, and it wins over this scene.
 
 Rain drums on the inn's shutters.
 ## Perceived facts
-- Drovers grumble that another salt cart vanished on the west road; folk blame the orcs, though orcs never come down that far.
+- Drovers grumble that another salt cart vanished on the west road; villagers blame Guild toughs, and the Guild blames desperate locals.
 - Old Maude, the herb-wife in the cottage off the Market Square, asks every drover for news from the west road, and says the old adit up there has been knocking again, as it did before the miners sealed it.
 - Brask's forge off the Market Square rang past midnight again. Hilde Brask wants a strong arm at the bellows, and folk whisper that the tin she works these nights carries no Guild stamp.
 
@@ -771,11 +771,11 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
   },
   {
     "appearance": "A stout woman in her forties, rolled sleeves dusted with flour and a heavy apron.",
-    "id": "person_12"
+    "id": "person_13"
   },
   {
     "appearance": "A straight-backed, forceful woman in her sixties with grey hair pinned back, in a grey shawl, ink on her thumb.",
-    "id": "person_14"
+    "id": "person_16"
   },
   {
     "appearance": "A lean woman in her early thirties with long blonde hair in tight fighting braids pulled back close to her scalp, scarred knuckles, and a well-oiled blade at her hip.",
@@ -784,7 +784,7 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
   },
   {
     "appearance": "A thin teenage boy in too-short sleeves, a silver coin on a string around his neck.",
-    "id": "person_22"
+    "id": "person_24"
   }
 ]
 
@@ -793,7 +793,7 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
 
 ## Scene now
 Where: Valley Inn (valley_inn).
-Present: Aldo of Brennick (aldo_of_brennick), Elin Harrow (elin_harrow), A man in his thirties in a dark coat with a tin badge, a worn ledger under his arm. (person_8), A stout woman in her forties, rolled sleeves dusted with flour and a heavy apron. (person_12), A straight-backed, forceful woman in her sixties with grey hair pinned back, in a grey shawl, ink on her thumb. (person_14), Ness Corrow (ness_corrow), A thin teenage boy in too-short sleeves, a silver coin on a string around his neck. (person_22).
+Present: Aldo of Brennick (aldo_of_brennick), Elin Harrow (elin_harrow), A man in his thirties in a dark coat with a tin badge, a worn ledger under his arm. (person_8), A stout woman in her forties, rolled sleeves dusted with flour and a heavy apron. (person_13), A straight-backed, forceful woman in her sixties with grey hair pinned back, in a grey shawl, ink on her thumb. (person_16), Ness Corrow (ness_corrow), A thin teenage boy in too-short sleeves, a silver coin on a string around his neck. (person_24).
 Narrate from this place. Only the people present can speak or act here; anyone else is elsewhere.
 
 

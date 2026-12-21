@@ -4,7 +4,7 @@ name: Old Rook
 race: human
 role: teamster
 cue: Weathered old teamster
-default_location_id: tin_valley_village
+default_location_id: inn_yard
 ---
 
 # Old Rook

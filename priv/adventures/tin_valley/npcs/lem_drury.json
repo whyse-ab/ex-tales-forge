@@ -1,6 +1,10 @@
 {
   "id": "lem_drury",
-  "derive": {"race": "human", "standing": "commoner", "occupation": "laborer"},
+  "derive": {
+    "race": "human",
+    "standing": "commoner",
+    "occupation": "laborer"
+  },
   "motivations": {
     "mood": "easy",
     "personality_traits": {
@@ -13,6 +17,20 @@
   },
   "maslow": "physiological",
   "concerns": [
-    {"text": "Get a full wage for his work", "focus": "wages", "priority": 7}
+    {
+      "text": "Get a full wage for his work",
+      "focus": "wages",
+      "priority": 7
+    }
+  ],
+  "hooks": [
+    {
+      "id": "inn_lodger",
+      "text": "He lodges at the Valley Inn and owes Brenna Holt two nights' board."
+    },
+    {
+      "id": "wage_talk",
+      "text": "He hears Osric Vane's men talk about the wage board, and he sells what he hears for a drink."
+    }
   ]
 }

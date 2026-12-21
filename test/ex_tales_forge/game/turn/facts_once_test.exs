@@ -175,11 +175,11 @@ defmodule TalesForge.Game.Turn.FactsOnceTest do
   end
 
   describe "a lead the GM offers (NpcLead)" do
-    @pitch ~s(Brenna grins. "Osric Vane up in the Market Square pays good silver to clear that orc nest off the cut.")
+    @pitch ~s(Brenna grins. "Osric Vane up in the Market Square buys village shares in the mine and pays good coin to hire steel.")
 
     setup do
       Application.put_env(:ex_tales_forge, :chronicle_talk_reads, %{
-        @pitch => "offer_lead osric_nest"
+        @pitch => "offer_lead osric_shares"
       })
 
       on_exit(fn -> Application.delete_env(:ex_tales_forge, :chronicle_talk_reads) end)
@@ -197,11 +197,11 @@ defmodule TalesForge.Game.Turn.FactsOnceTest do
 
       assert_received {:store_called, rows_at_store, facts}
 
-      assert [%{"hook" => "osric_nest"}] =
+      assert [%{"hook" => "osric_shares"}] =
                for(%{payload: %{"fact" => "hook.offered"} = fact} <- facts, do: fact)
 
       assert Hooks.offered(rows_at_store) == []
-      assert [%{"hook" => "osric_nest"}] = Hooks.offered(Chronicle.load(s.id))
+      assert [%{"hook" => "osric_shares"}] = Hooks.offered(Chronicle.load(s.id))
     end
   end
 

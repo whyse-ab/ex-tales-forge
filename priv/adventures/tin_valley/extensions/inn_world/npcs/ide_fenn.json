@@ -1,0 +1,41 @@
+{
+  "id": "ide_fenn",
+  "derive": {
+    "race": "human",
+    "standing": "commoner",
+    "occupation": "laborer"
+  },
+  "motivations": {
+    "mood": "uneasy",
+    "personality_traits": {
+      "openness": 2,
+      "conscientiousness": 5,
+      "extraversion": 7,
+      "agreeableness": 2,
+      "neuroticism": 9
+    }
+  },
+  "hooks": [
+    {
+      "id": "steel_edged",
+      "text": "She has brought her dead husband's knife to Hilde Brask to have it edged, and asks who in the valley will hit the Guild store with her."
+    },
+    {
+      "id": "guild_store",
+      "text": "She once tried to fire the Guild store off the Market Square and failed. She wants a sword hand that hits Osric Vane where it hurts."
+    }
+  ],
+  "maslow": "esteem",
+  "concerns": [
+    {
+      "text": "Prove that the Guild killed her husband",
+      "focus": "proof",
+      "priority": 8
+    },
+    {
+      "text": "Hit the Guild store and make the Guild pay",
+      "focus": "revenge",
+      "priority": 7
+    }
+  ]
+}

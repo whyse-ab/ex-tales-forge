@@ -96,7 +96,7 @@ defmodule TalesForge.Game.InnWorldTest do
 
       assert npc_ids ==
                Enum.sort(
-                 ~w(guild_steward innkeep old_rook prospector cobb pip rusk) ++
+                 ~w(guild_steward innkeep jessop_wray old_rook prospector cobb pip rusk ide_fenn) ++
                    @scene_one ++ @new_people
                )
     end
@@ -106,7 +106,7 @@ defmodule TalesForge.Game.InnWorldTest do
 
       refute Map.has_key?(old.world_state, "features")
       assert map_size(old.world_state["locations"]) == 7
-      assert length(People.list(old.id)) == 12
+      assert length(People.list(old.id)) == 13
 
       assert {:ok, _} = Sessions.submit_message(old.id, "I walk out to the inn yard.")
       world = Repo.get!(GameSession, old.id).world_state
@@ -114,7 +114,7 @@ defmodule TalesForge.Game.InnWorldTest do
       refute Map.has_key?(world, "features")
     end
 
-    test "walking into the yard finds Tam and Mags there, and Brenna stays at the inn" do
+    test "walking into the yard finds Tam, Mags and Old Rook there, and Brenna stays at the inn" do
       {:ok, session} = Sessions.create_session(%{adventure_id: "tin_valley"})
 
       me = TalesForge.Game.Chronicle.Cast.player(session.id)
@@ -122,7 +122,7 @@ defmodule TalesForge.Game.InnWorldTest do
 
       world = Repo.get!(GameSession, session.id).world_state
       assert world["location_id"] == "inn_yard"
-      assert Enum.sort(world["present_npcs"]) == ["drover", "stable_lad"]
+      assert Enum.sort(world["present_npcs"]) == ["drover", "old_rook", "stable_lad"]
     end
   end
 end
