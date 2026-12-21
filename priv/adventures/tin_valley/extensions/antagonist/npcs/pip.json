@@ -23,7 +23,9 @@
   },
   "hooks": [
     {"id": "whistle_warning", "text": "He whistles to warn the adit when strangers come up the west road."},
-    {"id": "wants_out", "text": "He wants out; a kind word about his grandmother, or a real threat, could turn him, and then he would tell where Rusk sleeps and keeps the loot."}
+    {"id": "wants_out", "text": "He wants out; a kind word about his grandmother, or a real threat, could turn him, and then he would tell where Rusk sleeps and keeps the loot."},
+    {"id": "grandmother_maude", "text": "He brings moss and roots to his grandmother, Old Maude, and he is ashamed that she knows what he does on the road."},
+    {"id": "word_through_tam", "text": "Tam Holt is his friend from the inn yard. Pip sends a warning through Tam when Rusk plans to stop a cart."}
   ],
   "maslow": "safety",
   "concerns": [

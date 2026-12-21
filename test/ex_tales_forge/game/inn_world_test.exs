@@ -16,7 +16,7 @@ defmodule TalesForge.Game.InnWorldTest do
   doctest TalesForge.World.Features
 
   @new_places ~w(herb_cottage inn_yard old_adit smithy west_road)
-  @new_people ~w(drover herb_wife smith stable_lad)
+  @new_people ~w(agnes_pell drover elias_crane herb_wife smith stable_lad)
   @scene_one ~w(guild_man guild_man_2 lem_drury marit_harrow wil_carrow elin_harrow ness_corrow aldo_of_brennick)
 
   describe "Features" do

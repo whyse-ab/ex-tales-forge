@@ -24,7 +24,7 @@
   "hooks": [
     {"id": "stitches_wounds", "text": "She stitches wounds and sells salves: a poultice for 4 copper, a night on her sickbed for a silver or a favour."},
     {"id": "old_stories", "text": "She tells the old stories: the old adit was closed when the miners heard knocking from below; the open hand cut above it means 'go no deeper'."},
-    {"id": "orc_ways", "text": "She knows orc ways from her girlhood: they raid for food and iron and leave sign on what they take."},
+    {"id": "charter_memory", "text": "She remembers that the Guild tried once before, and the Margrave's men sent them home. She tells people to look in the Market Square and to ask Brenna Holt about the Ferrow lawyer's letter that she has not opened."},
     {"id": "gathering_help", "text": "She would pay in salves for help gathering moss and roots on the west road, where she no longer goes alone."}
   ],
   "buys": ["poultice"],
