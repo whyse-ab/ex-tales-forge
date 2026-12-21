@@ -76,16 +76,6 @@ defmodule TalesForge.World.Crossroads do
     get_in(world_state, ["locations", location_id]) || location(location_id) || %{}
   end
 
-  @spec scene_image_url(term()) :: String.t() | nil
-  def scene_image_url(location_id) do
-    location_id
-    |> location()
-    |> case do
-      %{"scene_image_url" => url} when is_binary(url) and url != "" -> url
-      _ -> nil
-    end
-  end
-
   @spec default_world_state() :: map()
   def default_world_state do
     %{

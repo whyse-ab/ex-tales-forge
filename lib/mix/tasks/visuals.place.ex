@@ -10,8 +10,8 @@ defmodule Mix.Tasks.Visuals.Place do
   Options:
 
     * `--out` - the file to write (default
-      `priv/visuals/<adventure>/places/<place_id>.<ext>`, where `<ext>` matches
-      the returned image MIME type).
+      `priv/static/images/places/<adventure>/<place_id>.<ext>`, where `<ext>`
+      matches the returned image MIME type).
     * `--z` - the grid level (default `0`).
     * `--aspect` - the aspect ratio (default `16:9`).
 
@@ -24,14 +24,14 @@ defmodule Mix.Tasks.Visuals.Place do
   alias TalesForge.World
   alias TalesForge.World.VisualPrompt
 
-  @switches [out: :string, z: :integer, aspect: :string, visuals_dir: :string]
-  @visuals_dir "priv/visuals"
+  @switches [out: :string, z: :integer, aspect: :string, places_dir: :string]
+  @places_dir "priv/static/images/places"
 
   @impl Mix.Task
   def run(args) do
     {opts, adventure, place_id} = parse!(args)
     Mix.Task.run("app.config")
-    base = Path.join([opts[:visuals_dir] || @visuals_dir, adventure, "places", place_id])
+    base = Path.join([opts[:places_dir] || @places_dir, adventure, place_id])
 
     adventure
     |> prompt!(place_id, opts[:z] || 0)

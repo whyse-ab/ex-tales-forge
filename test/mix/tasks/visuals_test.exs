@@ -1,7 +1,7 @@
 defmodule Mix.Tasks.VisualsTest do
   use ExUnit.Case, async: false
 
-  alias Mix.Tasks.Visuals.{Character, Scene}
+  alias Mix.Tasks.Visuals.{Character, Place, Portrait, Scene}
 
   @png <<0x89, "PNG", 13, 10, 26, 10, "png-data">>
   @jpeg <<0xFF, 0xD8, 0xFF, 0xE0, "jpeg-data">>
@@ -188,19 +188,151 @@ defmodule Mix.Tasks.VisualsTest do
       Req.Test.json(conn, %{"data" => [%{"b64_json" => Base.encode64(@png)}]})
     end)
 
-    Mix.Tasks.Visuals.Place.run(~w(tin_valley valley_inn --visuals-dir #{dir}))
+    Place.run(~w(tin_valley valley_inn --places-dir #{dir}))
 
     assert_received {:prompt, prompt}
     assert prompt =~ "looking in from the main door on the north wall"
     assert prompt =~ "20 m wide"
-    out = Path.join([dir, "tin_valley", "places", "valley_inn.png"])
+    out = Path.join([dir, "tin_valley", "valley_inn.png"])
     assert File.read!(out) == @png
     assert info() =~ "Wrote #{out}"
   end
 
+  test "visuals.place documents served priv/static/images/places default path" do
+    {:docs_v1, _, _, _, %{"en" => doc}, _, _} = Code.fetch_docs(Place)
+    assert doc =~ "priv/static/images/places/<adventure>/<place_id>.<ext>"
+  end
+
   test "visuals.place stops on a place with no appearance" do
     assert_raise Mix.Error, ~r/tin_valley_village has no appearance/, fn ->
-      Mix.Tasks.Visuals.Place.run(~w(tin_valley tin_valley_village))
+      Place.run(~w(tin_valley tin_valley_village))
+    end
+  end
+
+  defp make_fixture_sheet!(path) do
+    File.mkdir_p!(Path.dirname(path))
+
+    cond do
+      magick = System.find_executable("magick") ->
+        {_, 0} = System.cmd(magick, ["-size", "600x336", "xc:gray", path])
+
+      ffmpeg = System.find_executable("ffmpeg") ->
+        {_, 0} =
+          System.cmd(ffmpeg, [
+            "-y",
+            "-loglevel",
+            "error",
+            "-f",
+            "lavfi",
+            "-i",
+            "color=c=gray:s=600x336:d=1",
+            "-frames:v",
+            "1",
+            path
+          ])
+
+      true ->
+        flunk("neither magick nor ffmpeg is installed for fixture generation")
+    end
+  end
+
+  @tag :tmp_dir
+  test "visuals.portrait crops a turnaround sheet into a square WebP", %{tmp_dir: dir} do
+    sheet = Path.join([dir, "tin_valley", "elin_harrow_sheet.png"])
+    make_fixture_sheet!(sheet)
+
+    Portrait.run([
+      "elin_harrow",
+      "--adventure",
+      "tin_valley",
+      "--sheets-dir",
+      dir,
+      "--size",
+      "128"
+    ])
+
+    out = Path.join([dir, "tin_valley", "elin_harrow_portrait.webp"])
+    assert File.regular?(out)
+    assert <<"RIFF", _::binary-size(4), "WEBP", _::binary>> = File.read!(out)
+    assert info() =~ "Wrote #{out} (128x128 webp"
+
+    if magick = System.find_executable("magick") do
+      {dims, 0} = System.cmd(magick, ["identify", "-format", "%wx%h", out])
+      assert String.trim(dims) == "128x128"
+    end
+  end
+
+  @tag :tmp_dir
+  test "visuals.portrait --all crops every sheet in an adventure", %{tmp_dir: dir} do
+    make_fixture_sheet!(Path.join([dir, "tin_valley", "elin_harrow_sheet.png"]))
+    make_fixture_sheet!(Path.join([dir, "tin_valley", "innkeep_sheet.jpg"]))
+
+    Portrait.run([
+      "--all",
+      "--adventure",
+      "tin_valley",
+      "--sheets-dir",
+      dir,
+      "--size",
+      "96"
+    ])
+
+    assert File.regular?(Path.join([dir, "tin_valley", "elin_harrow_portrait.webp"]))
+    assert File.regular?(Path.join([dir, "tin_valley", "innkeep_portrait.webp"]))
+  end
+
+  @tag :tmp_dir
+  test "visuals.portrait raises a clear alert when the sheet is missing", %{tmp_dir: dir} do
+    error =
+      assert_raise Mix.Error, fn ->
+        Portrait.run(["elin_harrow", "--adventure", "tin_valley", "--sheets-dir", dir])
+      end
+
+    assert error.message =~ "no turnaround sheet for elin_harrow"
+    assert error.message =~ "mix visuals.character elin_harrow --adventure tin_valley"
+  end
+
+  @tag :tmp_dir
+  test "visuals.portrait raises a clear alert when no local image tool is available", %{
+    tmp_dir: dir
+  } do
+    error =
+      assert_raise Mix.Error, fn ->
+        Portrait.run([
+          "elin_harrow",
+          "--adventure",
+          "tin_valley",
+          "--sheets-dir",
+          dir,
+          "--tool",
+          "none"
+        ])
+      end
+
+    assert error.message =~ "no local image tool found"
+  end
+
+  @tag :tmp_dir
+  test "visuals.portrait crops with ffmpeg when selected", %{tmp_dir: dir} do
+    if System.find_executable("ffmpeg") do
+      sheet = Path.join([dir, "tin_valley", "elin_harrow_sheet.png"])
+      make_fixture_sheet!(sheet)
+
+      Portrait.run([
+        "elin_harrow",
+        "--adventure",
+        "tin_valley",
+        "--sheets-dir",
+        dir,
+        "--size",
+        "96",
+        "--tool",
+        "ffmpeg"
+      ])
+
+      out = Path.join([dir, "tin_valley", "elin_harrow_portrait.webp"])
+      assert File.regular?(out)
+      assert <<"RIFF", _::binary-size(4), "WEBP", _::binary>> = File.read!(out)
     end
   end
 end
