@@ -27,6 +27,7 @@ Rename **DB** and **Data** names in a separate issue per name, not as a sweep.
 | `place` | A spot in the world that holds characters, items and other places. | `location`, `room`, `area` | `location`: **DB** `characters.location_id`, `scenes.location_id`, `scenes.location_name`, `session_events.location_id`; **Data** front-matter `starting_location_id`, `default_location_id`, JSON `location_id` in adventure files; **Code**. `room`: **Data** `world/grids/room/`, `world/legends/room.json`; **Code**. `area`: **Data** JSON `"area"` in front files; **Code**. |
 | `route` | The way from one place to another. | `exit`, `path` | `exit`: **Data** `exits:` front-matter in place files; **Code**. `path`: **Code**. |
 | `entrance` | The cell on a parent place's grid where a child place starts. A character steps on it to go into the child place. | `child door`, `child_doors` | **Code**. |
+| `thickness` | How much story a place holds: characters with concerns, hooks that point on, and live fronts that push back (decision 0097). | | |
 
 ## Characters
 
