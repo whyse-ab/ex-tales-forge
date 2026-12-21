@@ -20,7 +20,9 @@
       "neuroticism": 4
     }
   },
-  "coins": {"gold": 6},
+  "coins": {
+    "gold": 6
+  },
   "resources": {
     "coin": 12
   },
@@ -89,6 +91,24 @@
       "text": "Keep the Guild's standing in the valley",
       "focus": "Guild standing",
       "priority": 5
+    }
+  ],
+  "hooks": [
+    {
+      "id": "wage_offer",
+      "text": "He offers Hilde Brask a Guild wage if she shuts her back door."
+    },
+    {
+      "id": "buyout_offer",
+      "text": "He offers Agnes Pell 4 gold to buy out her claim, and he will raise it for Brenna Holt's help."
+    },
+    {
+      "id": "press_the_dig",
+      "text": "He wants Caldern Voss to push the crew harder at the Mine workings, props or no props."
+    },
+    {
+      "id": "wage_board",
+      "text": "The Guild wage board quotes the charter: 'iron, copper and lead'. The charter omits tin, and Hilde Brask has seen it."
     }
   ]
 }

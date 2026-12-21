@@ -33,5 +33,19 @@
       "focus": "noises below",
       "priority": 4
     }
+  ],
+  "hooks": [
+    {
+      "id": "fresh_smoke",
+      "text": "He smelled fresh smoke in the deep drift the morning of the cave-in, when no fire was set. He saw Osric Vane's man at the Market Square that dawn."
+    },
+    {
+      "id": "dull_picks",
+      "text": "The picks are dull and Guild pay is late at Brask's forge; Hilde Brask will not point picks on credit much longer."
+    },
+    {
+      "id": "deep_superstition",
+      "text": "The miners say the deep knocks for the dead. Old Maude knows the old tales of what lies under the shaft."
+    }
   ]
 }
