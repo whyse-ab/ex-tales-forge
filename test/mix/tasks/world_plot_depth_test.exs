@@ -1,9 +1,9 @@
-defmodule Mix.Tasks.World.ThicknessTest do
+defmodule Mix.Tasks.World.PlotDepthTest do
   use ExUnit.Case, async: true
 
   import ExUnit.CaptureIO
 
-  alias Mix.Tasks.World.Thickness
+  alias Mix.Tasks.World.PlotDepth
 
   setup do
     Mix.shell(Mix.Shell.IO)
@@ -11,7 +11,7 @@ defmodule Mix.Tasks.World.ThicknessTest do
   end
 
   test "the table names the Tin Valley places and the summary" do
-    out = capture_io(fn -> Thickness.run([]) end)
+    out = capture_io(fn -> PlotDepth.run([]) end)
 
     assert out =~ "Valley Inn (valley_inn)"
     assert out =~ "Old adit (old_adit)"
@@ -19,7 +19,7 @@ defmodule Mix.Tasks.World.ThicknessTest do
   end
 
   test "--mermaid prints a graph with each place and its band" do
-    out = capture_io(fn -> Thickness.run(["tin_valley", "--mermaid"]) end)
+    out = capture_io(fn -> PlotDepth.run(["tin_valley", "--mermaid"]) end)
 
     assert out =~ "graph LR"
     assert out =~ ~s(valley_inn["Valley Inn)
@@ -27,6 +27,6 @@ defmodule Mix.Tasks.World.ThicknessTest do
   end
 
   test "an unknown adventure lists the available adventures" do
-    assert capture_io(fn -> Thickness.run(["nowhere"]) end) =~ "tin_valley"
+    assert capture_io(fn -> PlotDepth.run(["nowhere"]) end) =~ "tin_valley"
   end
 end

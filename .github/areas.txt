@@ -38,8 +38,8 @@ public TalesForge.World.Prices
 public TalesForge.World.Coins
 # Place visual prompts (issue 1122, decision 0091).
 public TalesForge.World.VisualPrompt
-# Plot thickness report (issue 1148, decision 0097).
-public TalesForge.World.Thickness
+# Plot plot depth report (issue 1148, decision 0097).
+public TalesForge.World.PlotDepth
 type TalesForge.World.Locations.Position
 type TalesForge.World.Locations.Grid
 type TalesForge.World.Locations.Seen

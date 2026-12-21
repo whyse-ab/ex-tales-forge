@@ -1,6 +1,6 @@
-defmodule TalesForge.World.Thickness do
+defmodule TalesForge.World.PlotDepth do
   @moduledoc """
-  Scores the plot thickness of each place in an adventure. Read only.
+  Scores the plot plot depth of each place in an adventure. Read only.
 
   The input is the adventure map from `TalesForge.World.Pack.load/2`. The
   functions are pure: no LLM, no database, no processes.
@@ -18,16 +18,16 @@ defmodule TalesForge.World.Thickness do
 
   The band rule (decision 0097) uses the limits in `@bands`:
 
-    * `:thin`: no agenda and no pushback.
-    * `:thick`: an agenda of at least `:thick_agenda`, and at least
-      `:thick_hooks` of pull plus pushback.
+    * `:shallow`: no agenda and no pushback.
+    * `:deep`: an agenda of at least `:deep_agenda`, and at least
+      `:deep_hooks` of pull plus pushback.
     * `:medium`: all other places.
   """
 
-  @bands %{thick_agenda: 2, thick_hooks: 1}
+  @bands %{deep_agenda: 2, deep_hooks: 1}
 
   defmodule Place do
-    @moduledoc "The thickness signals of one place."
+    @moduledoc "The plot depth signals of one place."
     @enforce_keys [:place, :name]
     defstruct place: nil,
               name: nil,
@@ -40,7 +40,7 @@ defmodule TalesForge.World.Thickness do
               collision?: false,
               pull: 0,
               pushback: 0,
-              band: :thin
+              band: :shallow
 
     @type t :: %__MODULE__{
             place: String.t(),
@@ -54,7 +54,7 @@ defmodule TalesForge.World.Thickness do
             collision?: boolean(),
             pull: non_neg_integer(),
             pushback: non_neg_integer(),
-            band: :thick | :medium | :thin
+            band: :deep | :medium | :shallow
           }
   end
 
@@ -62,7 +62,7 @@ defmodule TalesForge.World.Thickness do
           places: non_neg_integer(),
           unreachable: non_neg_integer(),
           dead_ends: non_neg_integer(),
-          thin: non_neg_integer()
+          shallow: non_neg_integer()
         }
 
   @doc "The ids of the listed adventures (`TalesForge.World.Adventures.list/0`)."
@@ -73,7 +73,7 @@ defmodule TalesForge.World.Thickness do
   @spec bands() :: map()
   def bands, do: @bands
 
-  @doc "The thickness of each place in `adventure`, sorted by hops, then by place id."
+  @doc "The plot depth of each place in `adventure`, sorted by hops, then by place id."
   @spec places(map()) :: [Place.t()]
   def places(adventure) do
     world = boundary(adventure)
@@ -94,17 +94,17 @@ defmodule TalesForge.World.Thickness do
       places: length(places),
       unreachable: Enum.count(places, & &1.unreachable?),
       dead_ends: Enum.count(places, & &1.dead_end?),
-      thin: Enum.count(places, &(&1.band == :thin))
+      shallow: Enum.count(places, &(&1.band == :shallow))
     }
   end
 
   @doc "The band for the four signals of a place, with the limits in `@bands`."
-  @spec band(Place.t()) :: :thick | :medium | :thin
-  def band(%Place{agenda: 0, pushback: 0}), do: :thin
+  @spec band(Place.t()) :: :deep | :medium | :shallow
+  def band(%Place{agenda: 0, pushback: 0}), do: :shallow
 
   def band(%Place{agenda: agenda, pull: pull, pushback: pushback}) do
-    if agenda >= @bands.thick_agenda and pull + pushback >= @bands.thick_hooks,
-      do: :thick,
+    if agenda >= @bands.deep_agenda and pull + pushback >= @bands.deep_hooks,
+      do: :deep,
       else: :medium
   end
 
