@@ -232,8 +232,8 @@ defmodule TalesForge.Game.Sessions do
       with {:ok, session} <- get_session(session_id),
            :ok <- reject_if_dead_or_busy(session),
            {:ok, action_text} <- action_text(session, trimmed, opts),
-           {:turn, played} <- ready_turn(session, action_text, opts) do
-        resolve_and_enqueue(session, played, opts)
+           {:turn, played, turn_opts} <- ready_turn(session, action_text, opts) do
+        resolve_and_enqueue(session, played, turn_opts)
       end
     end
   end
@@ -277,23 +277,28 @@ defmodule TalesForge.Game.Sessions do
   end
 
   # Words that Jev reads as a chronicle command play on the chronicle (#920);
-  # else `{:turn, text}`, the text the turn plays. A clarify reason (#937) is a
-  # chronicle result too: the words start no turn. The NPC answers an `/ask`
-  # (#899) and a `/say` (#964) in a turn that plays the command.
+  # else `{:turn, text, opts}`, the text the turn plays. A clarify reason (#937)
+  # is a chronicle result too: the words start no turn. The NPC answers an `/ask`
+  # (#899) and a `/say` (#964) in a turn that plays the command; free-text `/say`
+  # keeps the player's own trimmed prose (#1141) and marks `said: true` in opts.
   defp chronicle_command(session_id, text, opts) do
     with nil <- opts[:clarification_id],
          actor when is_binary(actor) <- Chronicle.Cast.player(session_id),
          %{command: %Command{} = command} = said <-
            Talk.player(session_id, actor, text) do
       case said.outcome do
-        {kind, _args} when kind in [:ask, :said] ->
-          {:turn, Command.turn_line(Chronicle.load(session_id), command, text)}
+        {:said, _args} ->
+          {:turn, Command.turn_line(Chronicle.load(session_id), command, text),
+           Keyword.put(opts, :said, true)}
+
+        {:ask, _args} ->
+          {:turn, Command.turn_line(Chronicle.load(session_id), command, text), opts}
 
         _chronicle ->
           {:ok, %{status: :chronicle, said: said}}
       end
     else
-      _turn -> {:turn, text}
+      _turn -> {:turn, text, opts}
     end
   end
 
@@ -618,6 +623,7 @@ defmodule TalesForge.Game.Sessions do
         }
         |> put_gm_args(gm)
         |> put_founder(Keyword.get(opts, :founder))
+        |> put_said(Keyword.get(opts, :said))
         |> ProcessTurn.new()
         |> Oban.insert()
         |> turn_enqueued(session.id)
@@ -637,6 +643,9 @@ defmodule TalesForge.Game.Sessions do
 
   defp put_founder(args, founder) when is_binary(founder), do: Map.put(args, :founder, founder)
   defp put_founder(args, _founder), do: args
+
+  defp put_said(args, true), do: Map.put(args, :said, true)
+  defp put_said(args, _said), do: args
 
   defp put_gm_args(args, nil), do: args
 

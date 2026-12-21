@@ -39,7 +39,12 @@ defmodule TalesForge.Workers.ProcessTurn do
     # gm_quote / gm_note: set only by the Jev intent path (INTENT_JEV=on,
     # TalesForge.AI.Jev.Intent); absent otherwise, so the turn is exactly today's.
     # founder: the signed-in founder who played the turn (work log), or absent.
-    gm = [gm_quote: args["gm_quote"], gm_note: args["gm_note"], founder: args["founder"]]
+    gm = [
+      gm_quote: args["gm_quote"],
+      gm_note: args["gm_note"],
+      founder: args["founder"],
+      said: args["said"] == true
+    ]
 
     request = Request.new(session_id, {raw_action, player_action}, gm)
 

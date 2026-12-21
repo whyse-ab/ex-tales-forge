@@ -14,6 +14,7 @@ defmodule TalesForge.Game.Chronicle.Ask do
   alias TalesForge.Game.Chronicle.Commands
   alias TalesForge.Game.Chronicle.Facts
   alias TalesForge.Game.Chronicle.Hooks
+  alias TalesForge.Game.Chronicle.Names
   alias TalesForge.Game.Chronicle.Session
   alias TalesForge.Game.Turn.State
 
@@ -62,13 +63,14 @@ defmodule TalesForge.Game.Chronicle.Ask do
       else: "#{Facts.name(rows, npc)} does not know the lead #{hook.id}"
   end
 
-  # The perceived person the ask names: its slug, its name, or its first name.
+  # The perceived person the ask names: its slug, name, first name, or shown label.
   defp person_id(rows, %{id: id, player: player, person: word}) do
     word = String.downcase(word)
 
     Enum.find(Facts.perceived(rows, player).people, fn npc ->
       name = String.downcase(Facts.name(rows, npc))
-      word in [npc, Session.slug(id, npc), name, name |> String.split() |> hd()]
+      shown = String.downcase(Names.shown(rows, player, npc))
+      word in [npc, Session.slug(id, npc), name, name |> String.split() |> hd(), shown]
     end)
   end
 end
