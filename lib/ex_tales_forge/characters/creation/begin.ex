@@ -68,14 +68,12 @@ defmodule TalesForge.Characters.Creation.Begin.Character do
 
   @doc "The character for `draft`, or `{:error, :not_ready}` before its parts are ready."
   @spec build(Draft.t()) :: {:ok, map()} | {:error, term()}
-  def build(%{conversation: %{} = talk, parts: parts} = draft) do
+  def build(%{conversation: talk, parts: parts} = draft) do
     with true <- Parts.ready?(parts) || {:error, :not_ready},
          {:ok, sheet} <- Derive.character(draft.adventure_id, LiveSheet.picks(draft)) do
       {:ok, Map.merge(Kit.with_carry(sheet, parts), Story.build(parts, talk))}
     end
   end
-
-  def build(_draft), do: {:error, :not_ready}
 end
 
 defmodule TalesForge.Characters.Creation.Begin.Session do
@@ -100,11 +98,13 @@ defmodule TalesForge.Characters.Creation.Begin.Session do
            {:ok, session} <- Game.create_session(attrs) do
         session
       else
-        :stale -> Repo.rollback(:stale)
-        {:error, reason} -> Repo.rollback(reason)
+        failed -> Repo.rollback(reason(failed))
       end
     end)
   end
+
+  defp reason({:error, reason}), do: reason
+  defp reason(:stale), do: :stale
 end
 
 defmodule TalesForge.Characters.Creation.Story do
@@ -123,15 +123,17 @@ defmodule TalesForge.Characters.Creation.Story do
   @texts [{"appearance", "look"}, {"personality", "carry"}, {"sex", "sex"}]
 
   @doc "The keys to merge into the character map, from the draft's `parts` and its `talk`."
-  @spec build(Parts.t(), map()) :: %{optional(String.t()) => term()}
+  @spec build(Parts.t(), map() | nil) :: %{optional(String.t()) => term()}
   def build(parts, talk) do
-    texts =
-      for {name, key} <- @texts, value = Parts.value(parts, key), into: %{}, do: {name, value}
-
-    Map.merge(texts, %{
-      "backstory" => Parts.value(parts, "paragraph"),
-      "transcript" =>
-        for({role, text} <- talk.turns, do: %{"role" => to_string(role), "text" => text})
-    })
+    for {name, key} <- @texts,
+        value = Parts.value(parts, key),
+        into: %{"backstory" => Parts.value(parts, "paragraph"), "transcript" => transcript(talk)},
+        do: {name, value}
   end
+
+  # A draft made only with the form and the GM suggestions has no conversation.
+  defp transcript(nil), do: []
+
+  defp transcript(talk),
+    do: for({role, text} <- talk.turns, do: %{"role" => to_string(role), "text" => text})
 end
