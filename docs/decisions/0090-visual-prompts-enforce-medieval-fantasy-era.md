@@ -1,7 +1,7 @@
 # 0090, Visual prompts enforce pre-industrial medieval-fantasy clothing and props
 
 - **Date:** 2026-12-20, Fredrik, issue 1119
-- **Status:** accepted (Fredrik 2026-12-20)
+- **Status:** accepted (Fredrik 2026-12-20); style line and wardrobe guard superseded by [0092](0092-visual-prompts-painterly-oil-plate-style.md)
 - **Decision:**
   - `TalesForge.Characters.VisualPrompt` holds one shared style line and era guard for all visual prompts.
   - `turnaround/1` adds a pre-industrial medieval-fantasy attire clause: hand-stitched linen, roughspun wool, leather, tunics, cloaks, lacing, ties, and forged buckles; no modern clothing, tailored lapels, modern shirt collars, zippers, or factory-made boots.

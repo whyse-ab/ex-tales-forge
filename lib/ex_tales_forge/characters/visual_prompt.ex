@@ -12,7 +12,7 @@ defmodule TalesForge.Characters.VisualPrompt do
 
   @required ["race", "appearance", "role", "demeanor/mood"]
 
-  @attire "Pre-industrial medieval-fantasy clothing: hand-stitched linen, roughspun wool, leather, tunics, cloaks, lacing, ties, and forged buckles; strictly no modern clothing, tailored lapels, modern shirt collars, zippers, or factory-made boots."
+  @attire "Pre-industrial medieval-fantasy clothing: hand-stitched linen, roughspun wool, leather, collarless laced or belted wool cloaks, surcoats, and tunics, ties, forged buckles, and flat-soled turned-leather boots; strictly no modern clothing, notched lapels, modern collars, zippers, chunky treaded combat soles, or modern factory-made boots."
 
   @doc "The shared style line of all visual prompts (`TalesForge.VisualStyle`)."
   @spec style() :: String.t()
@@ -38,7 +38,7 @@ defmodule TalesForge.Characters.VisualPrompt do
   def turnaround(character) do
     fields = fields(stringify(character))
 
-    case Enum.filter(@required, &blank?(fields[&1])) do
+    case Enum.reject(@required, &present?(fields[&1])) do
       [] -> {:ok, prompt(fields)}
       missing -> {:error, {:missing_visual_fields, missing}}
     end
@@ -94,9 +94,10 @@ defmodule TalesForge.Characters.VisualPrompt do
     |> Enum.find_value(&get_in(c, &1 ++ ["conscientiousness"]))
   end
 
-  defp first(values), do: Enum.find(values, &(not blank?(&1)))
+  defp first(values), do: Enum.find(values, &present?/1)
 
-  defp blank?(value), do: not is_binary(value) or String.trim(value) == ""
+  defp present?(value) when is_binary(value), do: String.trim(value) != ""
+  defp present?(_value), do: false
 
   defp stringify(%_{} = struct), do: struct |> Map.from_struct() |> stringify()
 

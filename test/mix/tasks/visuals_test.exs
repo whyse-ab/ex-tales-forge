@@ -150,7 +150,10 @@ defmodule Mix.Tasks.VisualsTest do
   test "visuals.scene --dry-run prints the guarded scene prompt" do
     Scene.run(~w(--prompt door --dry-run))
     text = info()
-    assert text =~ "Prompt:\ndoor Grounded adult heroic fantasy, realistic."
+
+    assert text =~
+             "Prompt:\ndoor Grounded adult heroic fantasy, realistic oil-and-ink book-plate illustration"
+
     assert text =~ "Pre-industrial medieval-fantasy setting and attire"
   end
 
@@ -166,7 +169,10 @@ defmodule Mix.Tasks.VisualsTest do
 
     Scene.run(~w(--prompt door --scenes-dir #{dir}))
     assert_received {:request_body, body}
-    assert body =~ "door Grounded adult heroic fantasy, realistic."
+
+    assert body =~
+             "door Grounded adult heroic fantasy, realistic oil-and-ink book-plate illustration"
+
     assert body =~ "Pre-industrial medieval-fantasy setting and attire"
     assert body =~ "strictly no modern clothing"
   end
