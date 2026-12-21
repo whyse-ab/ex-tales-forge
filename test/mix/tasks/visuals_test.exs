@@ -170,4 +170,31 @@ defmodule Mix.Tasks.VisualsTest do
     assert body =~ "Pre-industrial medieval-fantasy setting and attire"
     assert body =~ "strictly no modern clothing"
   end
+
+  @tag :tmp_dir
+  test "visuals.place builds the prompt from the place and its grid and writes the image",
+       %{tmp_dir: dir} do
+    me = self()
+
+    Req.Test.stub(TalesForge.AI.Image.XAI, fn conn ->
+      {:ok, body, conn} = Plug.Conn.read_body(conn)
+      send(me, {:prompt, Jason.decode!(body)["prompt"]})
+      Req.Test.json(conn, %{"data" => [%{"b64_json" => Base.encode64(@png)}]})
+    end)
+
+    Mix.Tasks.Visuals.Place.run(~w(tin_valley valley_inn --visuals-dir #{dir}))
+
+    assert_received {:prompt, prompt}
+    assert prompt =~ "looking in from the main door on the north wall"
+    assert prompt =~ "20 m wide"
+    out = Path.join([dir, "tin_valley", "places", "valley_inn.png"])
+    assert File.read!(out) == @png
+    assert info() =~ "Wrote #{out}"
+  end
+
+  test "visuals.place stops on a place with no appearance" do
+    assert_raise Mix.Error, ~r/tin_valley_village has no appearance/, fn ->
+      Mix.Tasks.Visuals.Place.run(~w(tin_valley tin_valley_village))
+    end
+  end
 end
