@@ -11,7 +11,7 @@ She found you in Ferrow, in the noise of the Drover's Rest, with rain drumming o
 
 She laid out the terms the way someone recites a lesson they dare not get wrong: board in Tin Valley, a share of the sale, and coin only after the tin is sold in Ferrow. When you asked who else had taken that bargain, she nodded toward a corner bench.
 
-Three were already signed on. **Ness Corrow**, a lean sellsword in her early thirties with close-cropped dark hair, scarred knuckles, and a well-oiled blade across her knees, gave you one flat look and went back to her ale. Beside her sat **Aldo of Brennick**, broad-shouldered, late forties, with a grey-streaked beard, a faded soldier's cloak, and steady, tired eyes; he lifted two fingers in quiet greeting. Across from them sat **Old Rook**, a weathered teamster with a crooked nose and knotted hands, nursing a mug of cider. You took the terms, and at dawn the five of you rolled out of Ferrow with Rook's supply wagon.
+Three were already signed on. **Ness Corrow**, a lean sellsword in her early thirties with long blonde hair in tight fighting braids, scarred knuckles, and a well-oiled blade across her knees, gave you one flat look and went back to her ale. Beside her sat **Aldo of Brennick**, broad-shouldered, late forties, with a grey-streaked beard, a faded soldier's cloak, and steady, tired eyes; he lifted two fingers in quiet greeting. Across from them sat **Old Rook**, a weathered teamster with a crooked nose and knotted hands, nursing a mug of cider. You took the terms, and at dawn the five of you rolled out of Ferrow with Rook's supply wagon.
 
 Four days on the pass road taught you who you were riding with.
 

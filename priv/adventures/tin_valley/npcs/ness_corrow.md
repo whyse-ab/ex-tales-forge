@@ -12,7 +12,7 @@ A sellsword from Ferrow. The best blade of the three swords Elin hired.
 
 ## Appearance
 
-A lean woman in her early thirties with close-cropped dark hair, scarred knuckles, and a well-oiled blade at her hip.
+A lean woman in her early thirties with long blonde hair in tight fighting braids pulled back close to her scalp, scarred knuckles, and a well-oiled blade at her hip.
 
 ## Personality
 
