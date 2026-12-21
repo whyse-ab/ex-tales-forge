@@ -716,7 +716,7 @@ character: Elara Voss (human)
 The player knows these memories. Keep to them and build on them.
 - The job & terms: Elin Harrow hired you last at the Drover's Rest in Ferrow. Ten of Tin Valley's twelve miners died in a spring cave-in, and the widows are working the seam themselves. Your job is to keep the village safe and get their tin back over the pass before winter closes the road, with the Miners Guild waiting for them to slip. Elin said time is tight and that her mother Marit will lay out the rest in the valley. Pay: board in Tin Valley, a share of the sale, and coin only after the tin sells in Ferrow.
 - Elin Harrow: Sixteen, Marit's daughter, wiry in an oversized wool coat. She ran the four-day march over the pass by sheer nerve and bristles if treated like a child. Twice, when Ness asked what was left in the widows' purse under her coat, Elin's jaw tightened and she snapped that the tally was her mother's business.
-- Ness Corrow: Already signed on before you. Lean sellsword with close-cropped dark hair and scarred knuckles. She walked point through the Narrows, never missed a watch, and grumbled the whole road about thin pay, thin stew, and fools who fight for charity.
+- Ness Corrow: Already signed on before you. Lean sellsword with long blonde hair in tight fighting braids and scarred knuckles. She walked point through the Narrows, never missed a watch, and grumbled the whole road about thin pay, thin stew, and fools who fight for charity.
 - Aldo of Brennick: Already signed on before you. Broad-shouldered ex-soldier with a grey-streaked beard and faded cloak. Quiet and steady: took the cold watches, mended Rook's harness, smoothed over rows between Ness and Elin, said nothing about his old soldiering days, and stamped out stray campfire sparks before anyone else noticed.
 - Old Rook: Weathered teamster who drove the supply wagon over the pass and stayed out in the Valley Inn yard with the mules. Knows every bend of the road, though in the flat dusk on the third evening you saw him squinting hard at a fork until Elin called the turn.
 - Who we're meeting: Elin's mother, Marit Harrow, headwoman of Tin Valley, waiting inside the Valley Inn to take charge of the company now that Elin has brought you down from the pass.
@@ -782,11 +782,11 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
     "id": "person_10"
   },
   {
-    "appearance": "A straight-backed woman in her fifties in a grey shawl, ink on her thumb.",
+    "appearance": "A straight-backed, forceful woman in her sixties with grey hair pinned back, in a grey shawl, ink on her thumb.",
     "id": "person_12"
   },
   {
-    "appearance": "A lean woman in her early thirties with close-cropped dark hair, scarred knuckles, and a well-oiled blade at her hip.",
+    "appearance": "A lean woman in her early thirties with long blonde hair in tight fighting braids pulled back close to her scalp, scarred knuckles, and a well-oiled blade at her hip.",
     "id": "ness_corrow",
     "name": "Ness Corrow"
   },
@@ -801,7 +801,7 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
 
 ## Scene now
 Where: Valley Inn (valley_inn).
-Present: Aldo of Brennick (aldo_of_brennick), Elin Harrow (elin_harrow), A man in his thirties in a dark coat with a tin badge, a worn ledger under his arm. (person_6), A stout woman in her forties, rolled sleeves dusted with flour and a heavy apron. (person_10), A straight-backed woman in her fifties in a grey shawl, ink on her thumb. (person_12), Ness Corrow (ness_corrow), A thin teenage boy in too-short sleeves, a silver coin on a string around his neck. (person_19).
+Present: Aldo of Brennick (aldo_of_brennick), Elin Harrow (elin_harrow), A man in his thirties in a dark coat with a tin badge, a worn ledger under his arm. (person_6), A stout woman in her forties, rolled sleeves dusted with flour and a heavy apron. (person_10), A straight-backed, forceful woman in her sixties with grey hair pinned back, in a grey shawl, ink on her thumb. (person_12), Ness Corrow (ness_corrow), A thin teenage boy in too-short sleeves, a silver coin on a string around his neck. (person_19).
 Narrate from this place. Only the people present can speak or act here; anyone else is elsewhere.
 
 
