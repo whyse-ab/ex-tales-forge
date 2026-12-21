@@ -3,6 +3,7 @@
   "aliases": ["guild men"],
   "derive": {"race": "human", "standing": "commoner", "occupation": "miner"},
   "motivations": {
+    "mood": "watchful",
     "personality_traits": {
       "openness": 5,
       "conscientiousness": 5,

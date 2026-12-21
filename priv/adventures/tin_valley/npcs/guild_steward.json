@@ -10,6 +10,7 @@
   },
   "fee_copper": 80,
   "motivations": {
+    "mood": "smug",
     "agency_tier": "actor",
     "personality_traits": {
       "openness": 4,

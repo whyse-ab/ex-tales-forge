@@ -791,7 +791,7 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
   },
   {
     "appearance": "A thin teenage boy in too-short sleeves, a silver coin on a string around his neck.",
-    "id": "person_19"
+    "id": "person_20"
   }
 ]
 
@@ -800,7 +800,7 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
 
 ## Scene now
 Where: Valley Inn (valley_inn).
-Present: Aldo of Brennick (aldo_of_brennick), Elin Harrow (elin_harrow), A man in his thirties in a dark coat with a tin badge, a worn ledger under his arm. (person_6), A stout woman in her forties, rolled sleeves dusted with flour and a heavy apron. (person_10), A straight-backed woman in her fifties in a grey shawl, ink on her thumb. (person_12), Ness Corrow (ness_corrow), A thin teenage boy in too-short sleeves, a silver coin on a string around his neck. (person_19).
+Present: Aldo of Brennick (aldo_of_brennick), Elin Harrow (elin_harrow), A man in his thirties in a dark coat with a tin badge, a worn ledger under his arm. (person_6), A stout woman in her forties, rolled sleeves dusted with flour and a heavy apron. (person_10), A straight-backed woman in her fifties in a grey shawl, ink on her thumb. (person_12), Ness Corrow (ness_corrow), A thin teenage boy in too-short sleeves, a silver coin on a string around his neck. (person_20).
 Narrate from this place. Only the people present can speak or act here; anyone else is elsewhere.
 
 

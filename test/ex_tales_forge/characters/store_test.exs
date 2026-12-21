@@ -36,6 +36,7 @@ defmodule TalesForge.Characters.StoreTest do
                {"lem_drury", "gm"},
                {"marit_harrow", "gm"},
                {"ness_corrow", "gm"},
+               {"old_rook", "gm"},
                {"pip", "gm"},
                {"prospector", "gm"},
                {"rusk", "gm"},
@@ -145,7 +146,7 @@ defmodule TalesForge.Characters.StoreTest do
     test "seeding again is a no-op" do
       session = create(%{adventure_id: "tin_valley"})
       assert :ok = Store.seed_session(session)
-      assert length(Store.list_for_session(session.id)) == 19
+      assert length(Store.list_for_session(session.id)) == 20
     end
 
     test "the session's character map is the pack sheet without levers" do

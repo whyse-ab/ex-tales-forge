@@ -51,7 +51,7 @@ defmodule TalesForge.World.PackTest do
 
       assert npc_ids ==
                ~w(aldo_of_brennick elin_harrow guild_man guild_man_2 guild_steward innkeep lem_drury) ++
-                 ~w(marit_harrow ness_corrow prospector wil_carrow)
+                 ~w(marit_harrow ness_corrow old_rook prospector wil_carrow)
 
       by_npc = Map.new(pack.npcs, &{&1["id"], &1})
 
@@ -180,7 +180,7 @@ defmodule TalesForge.World.PackTest do
 
       assert npc_ids ==
                ~w(aldo_of_brennick cobb drover elin_harrow guild_man guild_man_2 guild_steward herb_wife) ++
-                 ~w(innkeep lem_drury marit_harrow ness_corrow pip prospector rusk smith stable_lad wil_carrow)
+                 ~w(innkeep lem_drury marit_harrow ness_corrow old_rook pip prospector rusk smith stable_lad wil_carrow)
 
       assert world["present_npcs"] ==
                ~w(aldo_of_brennick elin_harrow guild_man innkeep marit_harrow ness_corrow wil_carrow)

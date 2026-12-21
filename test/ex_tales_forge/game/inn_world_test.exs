@@ -96,7 +96,8 @@ defmodule TalesForge.Game.InnWorldTest do
 
       assert npc_ids ==
                Enum.sort(
-                 ~w(guild_steward innkeep prospector cobb pip rusk) ++ @scene_one ++ @new_people
+                 ~w(guild_steward innkeep old_rook prospector cobb pip rusk) ++
+                   @scene_one ++ @new_people
                )
     end
 
@@ -105,7 +106,7 @@ defmodule TalesForge.Game.InnWorldTest do
 
       refute Map.has_key?(old.world_state, "features")
       assert map_size(old.world_state["locations"]) == 7
-      assert length(People.list(old.id)) == 11
+      assert length(People.list(old.id)) == 12
 
       assert {:ok, _} = Sessions.submit_message(old.id, "I walk out to the inn yard.")
       world = Repo.get!(GameSession, old.id).world_state
