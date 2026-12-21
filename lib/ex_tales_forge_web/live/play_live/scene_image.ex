@@ -5,5 +5,5 @@ defmodule TalesForgeWeb.PlayLive.SceneImage do
 
   @doc "The served image URL of the session's current place, or `nil`."
   @spec current(map()) :: String.t() | nil
-  defdelegate current(session), to: Visuals, as: :place_for_session
+  defdelegate current(session), to: Visuals, as: :place_for_game
 end

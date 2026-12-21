@@ -7,5 +7,9 @@ System.put_env("LLM_PROVIDER", "mock")
 # `mix test --include pending`.
 # capture_log: logs from a test show only when that test fails, so a clean run
 # prints only the dots and the summary.
-ExUnit.start(exclude: [:pending], capture_log: true)
+# Tests with the :image_tool tag need magick or ffmpeg on PATH. They run only
+# when one of these tools is installed.
+image_tool? = Enum.any?(["magick", "ffmpeg"], &System.find_executable/1)
+exclude = if image_tool?, do: [:pending], else: [:pending, :image_tool]
+ExUnit.start(exclude: exclude, capture_log: true)
 Ecto.Adapters.SQL.Sandbox.mode(TalesForge.Repo, :manual)

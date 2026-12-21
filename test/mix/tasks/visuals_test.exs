@@ -236,6 +236,7 @@ defmodule Mix.Tasks.VisualsTest do
     end
   end
 
+  @tag :image_tool
   @tag :tmp_dir
   test "visuals.portrait crops a turnaround sheet into a square WebP", %{tmp_dir: dir} do
     sheet = Path.join([dir, "tin_valley", "elin_harrow_sheet.png"])
@@ -262,6 +263,7 @@ defmodule Mix.Tasks.VisualsTest do
     end
   end
 
+  @tag :image_tool
   @tag :tmp_dir
   test "visuals.portrait --all crops every sheet in an adventure", %{tmp_dir: dir} do
     make_fixture_sheet!(Path.join([dir, "tin_valley", "elin_harrow_sheet.png"]))
@@ -281,6 +283,7 @@ defmodule Mix.Tasks.VisualsTest do
     assert File.regular?(Path.join([dir, "tin_valley", "innkeep_portrait.webp"]))
   end
 
+  @tag :image_tool
   @tag :tmp_dir
   test "visuals.portrait raises a clear alert when the sheet is missing", %{tmp_dir: dir} do
     error =
