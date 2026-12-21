@@ -1,4 +1,4 @@
-# 0097, A read-only analyzer scores the plot plot depth of places
+# 0097, A read-only analyzer scores the plot depth of places
 
 - **Date:** 2026-12-21, issue 1148
 - **Status:** accepted (2026-12-21)

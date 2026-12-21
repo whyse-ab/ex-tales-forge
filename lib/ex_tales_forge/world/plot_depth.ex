@@ -1,6 +1,6 @@
 defmodule TalesForge.World.PlotDepth do
   @moduledoc """
-  Scores the plot plot depth of each place in an adventure. Read only.
+  Scores the plot depth of each place in an adventure. Read only.
 
   The input is the adventure map from `TalesForge.World.Pack.load/2`. The
   functions are pure: no LLM, no database, no processes.

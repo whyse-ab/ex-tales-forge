@@ -1,7 +1,7 @@
 defmodule Mix.Tasks.World.PlotDepth do
-  @shortdoc "Prints the plot plot depth of each place in an adventure"
+  @shortdoc "Prints the plot depth of each place in an adventure"
   @moduledoc """
-  Prints the plot plot depth of each place in an adventure
+  Prints the plot depth of each place in an adventure
   (`TalesForge.World.PlotDepth`). Read only; informational.
 
       mix world.plot_depth
