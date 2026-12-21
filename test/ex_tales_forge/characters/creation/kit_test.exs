@@ -113,6 +113,25 @@ defmodule TalesForge.Characters.Creation.KitTest do
            ]
   end
 
+  test "at Begin, a ready draft with no conversation makes a character with an empty transcript" do
+    parts =
+      Parts.put_all(
+        %{},
+        [
+          {"people", "dwarf", nil},
+          {"class", "warrior", nil},
+          {"origin", "smith", nil},
+          {"name", "Brin Ashby", nil},
+          {"sex", "female", nil}
+        ],
+        :player
+      )
+
+    draft = %{CC.new(@adventure, seed_key: "kit-begin-no-talk") | conversation: nil, parts: parts}
+
+    assert {:ok, %{"name" => "Brin Ashby", "transcript" => []}} = Begin.Character.build(draft)
+  end
+
   test "Carry the GM or the fill wrote adds nothing, and unknown words add nothing" do
     kit = %{"inventory" => Kit.inventory(CC.rules(@adventure)["creation"], "warrior")}
 
