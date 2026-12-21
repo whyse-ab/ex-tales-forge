@@ -47,7 +47,7 @@ defmodule TalesForge.World.TinValleyStartCharactersTest do
              "A wiry sixteen-year-old girl in an oversized wool coat and mud-caked boots, dark hair wind-tangled and a stubborn set to her jaw."
 
     assert looks["ness_corrow"] ==
-             "A lean woman in her early thirties with close-cropped dark hair, scarred knuckles, and a well-oiled blade at her hip."
+             "A lean woman in her early thirties with long blonde hair in tight fighting braids pulled back close to her scalp, scarred knuckles, and a well-oiled blade at her hip."
 
     assert looks["aldo_of_brennick"] ==
              "A broad-shouldered man in his late forties with a grey-streaked beard, a faded soldier's cloak, and steady, tired eyes."
