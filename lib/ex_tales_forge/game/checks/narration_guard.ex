@@ -115,7 +115,7 @@ defmodule TalesForge.Game.Checks.NarrationGuard do
   @priced_candidate_re ~r/^(.+?)\s+\((\d+)c\)$/
 
   @neutral "waits, and asks what you mean."
-  @brusque "says, \"Speak plainly.\""
+  @brusque "asks shortly, \"What is it you want?\""
   # With no trader to speak, the narrator asks.
   @narrator "The moment passes. What do you want to do?"
 

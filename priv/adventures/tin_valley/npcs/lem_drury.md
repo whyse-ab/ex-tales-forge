@@ -3,6 +3,7 @@ id: lem_drury
 name: Lem Drury
 race: human
 role: day-man
+cue: Stocky man in a grit-dusted coat
 default_location_id: market_square
 ---
 

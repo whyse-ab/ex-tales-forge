@@ -33,15 +33,22 @@ defmodule TalesForge.Game.Chronicle.Appearance do
   def put(fact, text) when text in [nil, ""], do: fact
   def put(fact, text), do: Map.put(fact, "appearance", text)
 
+  @cue_re ~r/^\s*((?:[^.\s]+\s+){2,}?[^,.]*|[^.]+)/
+
   @doc """
-  The short cue of an appearance: the text up to the first comma, for a
-  short label such as the Present panel (#1104).
+  The fallback short cue of an appearance when no explicit `cue:` is set (#1104, #1137).
+  Keeps comma-separated parts of the first sentence until at least 3 words are reached.
 
       iex> TalesForge.Game.Chronicle.Appearance.cue("A stout woman behind the bar, rolled sleeves.")
       "A stout woman behind the bar"
+
+      iex> TalesForge.Game.Chronicle.Appearance.cue("A straight-backed, forceful woman in her sixties, grey shawl.")
+      "A straight-backed, forceful woman in her sixties"
   """
   @spec cue(String.t()) :: String.t()
-  def cue(text), do: text |> String.split(",") |> hd()
+  def cue(text) when is_binary(text) do
+    (Regex.run(@cue_re, text) || [text]) |> List.last() |> String.trim()
+  end
 
   @doc "The appearance of `name` in the `<name>: <appearance>` lines of a place, or nil."
   @spec named([String.t()] | nil, String.t()) :: String.t() | nil

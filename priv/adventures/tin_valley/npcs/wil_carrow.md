@@ -3,6 +3,7 @@ id: wil_carrow
 name: Wil Carrow
 race: human
 role: village boy
+cue: Thin boy with a coin on a string
 default_location_id: valley_inn
 ---
 

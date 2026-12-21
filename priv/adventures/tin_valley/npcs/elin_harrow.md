@@ -3,6 +3,7 @@ id: elin_harrow
 name: Elin Harrow
 race: human
 role: recruiter
+cue: Wiry girl in an oversized wool coat
 default_location_id: valley_inn
 ---
 

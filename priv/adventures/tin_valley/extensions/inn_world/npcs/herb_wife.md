@@ -3,6 +3,7 @@ id: herb_wife
 name: Old Maude
 race: human
 role: herb-wife
+cue: Small bent herb-wife
 default_location_id: herb_cottage
 ---
 

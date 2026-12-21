@@ -3,6 +3,7 @@ id: cobb
 name: Cobb
 race: human
 role: Rusk's brute
+cue: Huge man with a knotted club
 default_location_id: old_adit
 ---
 

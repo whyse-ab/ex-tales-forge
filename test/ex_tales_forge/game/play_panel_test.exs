@@ -23,7 +23,22 @@ defmodule TalesForge.Game.PlayPanelTest do
     PlayPanel.present_npcs(%{"present_npcs" => ["innkeep", "guild_man"]}, cast(), strangers)
   end
 
-  test "a stranger has the cue of the appearance, the full appearance as the title, role nil and known? false" do
+  test "a stranger shows the explicit cue first, with the full appearance as the title" do
+    strangers = %{
+      "innkeep" => %{
+        "appearance" => @looks,
+        "cue" => "Stout woman in a flour-dusted apron",
+        "handle" => "person_8"
+      }
+    }
+
+    brenna = Enum.find(panel(strangers), &(&1.id == "innkeep"))
+
+    assert %{name: "Stout woman in a flour-dusted apron", title: @looks} = brenna
+    assert %{role: nil, known?: false} = brenna
+  end
+
+  test "a stranger without an explicit cue falls back to Appearance.cue/1" do
     strangers = %{"innkeep" => %{"appearance" => @looks, "handle" => "person_8"}}
     brenna = Enum.find(panel(strangers), &(&1.id == "innkeep"))
 

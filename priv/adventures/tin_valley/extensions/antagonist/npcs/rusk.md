@@ -3,6 +3,7 @@ id: rusk
 name: Rusk
 race: human
 role: road thief
+cue: Lean man in a levy coat
 default_location_id: old_adit
 ---
 

@@ -67,7 +67,9 @@ defmodule TalesForgeWeb.PlayMap do
   @spec map_panel(map()) :: Phoenix.LiveView.Rendered.t()
   def map_panel(%{map: nil} = assigns) do
     ~H"""
-    <p id="play-map-empty" class="text-sm text-[var(--paper-muted)]">No map for this place yet.</p>
+    <p id="play-map-empty" class="p-4 text-sm text-[var(--paper-muted)]">
+      No map for this place yet.
+    </p>
     """
   end
 

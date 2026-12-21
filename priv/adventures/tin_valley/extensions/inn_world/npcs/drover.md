@@ -3,6 +3,7 @@ id: drover
 name: Mags Ferrow
 race: human
 role: drover
+cue: Broad sunburnt drover
 default_location_id: inn_yard
 ---
 

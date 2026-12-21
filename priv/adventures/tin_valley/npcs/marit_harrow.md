@@ -3,6 +3,7 @@ id: marit_harrow
 name: Marit Harrow
 race: human
 role: headwoman
+cue: Straight-backed headwoman
 default_location_id: valley_inn
 ---
 

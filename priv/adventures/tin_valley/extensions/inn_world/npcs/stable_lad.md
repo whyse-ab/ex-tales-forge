@@ -3,6 +3,7 @@ id: stable_lad
 name: Tam Holt
 race: human
 role: stable lad
+cue: Stable lad in a too-big coat
 default_location_id: inn_yard
 ---
 

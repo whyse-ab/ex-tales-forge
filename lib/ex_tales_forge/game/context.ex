@@ -336,7 +336,7 @@ defmodule TalesForge.Game.Context do
   defp clarify_section(%{"style" => "brusque"} = clarify) do
     """
     ## Player's intent: unclear, nothing happened
-    The player said: "#{clarify["words"]}" It was unclear what they meant, so nothing happened: no item and no coins changed hands, and nobody did anything for them. #{asker(clarify)} has little patience for it: give a short, in-character brush-off (e.g. "Speak plainly or move on."), with no list of options. Do not narrate any of the possible meanings as done.
+    The player said: "#{clarify["words"]}" It was unclear what they meant, so nothing happened: no item and no coins changed hands, and nobody did anything for them. #{asker(clarify)} is short on time: give a brief, terse in-character prompt to be clearer (e.g. "What is it you want?"), with no list of options. Do not narrate any of the possible meanings as done.
     """
   end
 

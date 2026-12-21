@@ -3,6 +3,7 @@ id: ness_corrow
 name: Ness Corrow
 race: human
 role: sellsword
+cue: Lean woman in tight fighting braids
 default_location_id: valley_inn
 ---
 

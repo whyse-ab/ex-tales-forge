@@ -19,7 +19,7 @@ defmodule TalesForge.Game.Intent.Clarify do
   (`patience/1`, pure: her OCEAN agreeableness and conscientiousness, the
   Maslow level she lives at, and her mood): a patient one is `:helpful`
   (she echoes the player's words and offers the candidates); an impatient
-  one is `:brusque` (a short brush-off: "Speak plainly or move on").
+  one is `:brusque` (a brief, terse prompt: "What is it you want?").
   Either way nothing moves. Jev only reports its
   confidence and candidates; it never picks the style.
 
