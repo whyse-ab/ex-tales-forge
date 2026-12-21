@@ -768,6 +768,33 @@
   text-align: center;
 }
 
+.ui-manuscript .ms-prologue-plate {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 13rem;
+  margin: 0 0 1.25rem;
+  overflow: hidden;
+  border: 1px solid var(--ms-ink);
+  border-radius: 0;
+  background: var(--paper-bg);
+}
+
+.ui-manuscript .ms-prologue-plate-img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 350ms ease;
+}
+
+.ui-manuscript .ms-prologue-plate-img[data-ms-plate-active="true"] {
+  opacity: 1;
+}
+
 .ui-manuscript .ms-prologue-title {
   margin: 0;
   color: var(--paper-accent);
@@ -853,6 +880,10 @@
     animation: none;
     opacity: 1;
   }
+
+  .ui-manuscript .ms-prologue-plate-img {
+    transition: none;
+  }
 }
 
 .ui-manuscript .ms-prologue-fleuron {
@@ -906,6 +937,10 @@
 
   .ui-manuscript .ms-prologue-page {
     padding: 2.75rem 3.25rem 2rem;
+  }
+
+  .ui-manuscript .ms-prologue-plate {
+    max-height: none;
   }
 
   .ui-manuscript .ms-prologue-turn {

@@ -1,8 +1,9 @@
 defmodule TalesForge.Visuals do
   @moduledoc """
-  Convention-based lookup for served static place images and character portraits
-  (decision 0093). Checks `priv/static/images/` under the application directory
-  and returns a `/images/...` URL, or `nil` when no file exists.
+  Convention-based lookup for served static place images, character portraits
+  and prologue chapter plates (decisions 0093 and 0094). Checks
+  `priv/static/images/` under the application directory and returns a
+  `/images/...` URL, or `nil` when no file exists.
   """
 
   @extensions [".webp", ".jpg", ".jpeg", ".png"]
@@ -16,9 +17,7 @@ defmodule TalesForge.Visuals do
   """
   @spec place_image_url(term(), term(), keyword()) :: String.t() | nil
   def place_image_url(adventure, place_id, opts \\ []) do
-    if safe_slug?(adventure) and safe_slug?(place_id) do
-      lookup(images_dir(opts), ["places", adventure], place_id)
-    end
+    static_url({"places", adventure, place_id}, "", opts)
   end
 
   @doc """
@@ -29,9 +28,18 @@ defmodule TalesForge.Visuals do
   """
   @spec portrait_url(term(), term(), keyword()) :: String.t() | nil
   def portrait_url(adventure, character_id, opts \\ []) do
-    if safe_slug?(adventure) and safe_slug?(character_id) do
-      lookup(images_dir(opts), ["characters", adventure], character_id <> "_portrait")
-    end
+    static_url({"characters", adventure, character_id}, "_portrait", opts)
+  end
+
+  @doc """
+  The served URL of a prologue chapter plate, or `nil` when no file exists.
+
+  Checks `priv/static/images/prologue/<adventure>/<slug>.<ext>` with
+  extensions in order `.webp`, `.jpg`, `.jpeg`, `.png`.
+  """
+  @spec prologue_plate_url(term(), term(), keyword()) :: String.t() | nil
+  def prologue_plate_url(adventure, slug, opts \\ []) do
+    static_url({"prologue", adventure, slug}, "", opts)
   end
 
   @doc """
@@ -80,6 +88,12 @@ defmodule TalesForge.Visuals do
 
   defp non_empty(url) when is_binary(url) and url != "", do: url
   defp non_empty(_url), do: nil
+
+  defp static_url({kind, adventure, slug}, suffix, opts) do
+    if safe_slug?(adventure) and safe_slug?(slug) do
+      lookup(images_dir(opts), [kind, adventure], slug <> suffix)
+    end
+  end
 
   defp lookup(root, segments, stem) do
     Enum.find_value(@extensions, fn ext ->
