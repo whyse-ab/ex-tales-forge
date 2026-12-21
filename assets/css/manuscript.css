@@ -761,6 +761,10 @@
   padding: 1.25rem 1rem 1.5rem;
 }
 
+.ui-manuscript .ms-prologue-stage:has(.ms-prologue-plate) {
+  align-items: flex-start;
+}
+
 .ui-manuscript .ms-prologue-page {
   width: 100%;
   max-width: 40rem;
@@ -772,7 +776,6 @@
   position: relative;
   width: 100%;
   aspect-ratio: 16 / 9;
-  max-height: 13rem;
   margin: 0 0 1.25rem;
   overflow: hidden;
   border: 1px solid var(--ms-ink);
@@ -924,6 +927,12 @@
 .ui-manuscript .ms-prologue-turn:focus-visible {
   outline: 2px solid var(--paper-accent);
   outline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+  .ui-manuscript .ms-prologue-plate {
+    max-height: 13rem;
+  }
 }
 
 @media (width >= 64rem) {
