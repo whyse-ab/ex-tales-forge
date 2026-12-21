@@ -11,6 +11,10 @@ defmodule TalesForgeWeb.CreationPrologue do
   page" and sends `phx-click="turn_page"` to the parent. "Skip" sends
   `turn_page` at once. `prefers-reduced-motion` shows each beat at once.
 
+  When `prologue.plates` is non-empty, a fixed top 16:9 chapter plate slot
+  renders inside the page and holds each plate across subsequent beats until
+  the next anchor beat arrives (decision 0094).
+
   The ink keeps a steady reading pace: about 190 words a minute, from
   0.9 to 2.5 seconds for each sentence. Inline `**bold**` and `*italic*`
   become `<strong>` and `<em>`. All other text is HTML-escaped.
@@ -18,6 +22,7 @@ defmodule TalesForgeWeb.CreationPrologue do
   use TalesForgeWeb, :html
 
   alias TalesForge.World.Adventures.Prologue
+  alias TalesForgeWeb.CreationPrologue.Plates
   alias TalesForgeWeb.CreationPrologue.Text
 
   attr :prologue, Prologue, required: true
@@ -25,13 +30,17 @@ defmodule TalesForgeWeb.CreationPrologue do
 
   def page(assigns) do
     beats = Text.beats(assigns.prologue.body)
+    plates = assigns.prologue.plates
 
     assigns =
-      assigns
-      |> assign(:initial, Text.initial(assigns.prologue.body))
-      |> assign(:beats, beats)
-      |> assign(:count, length(beats))
-      |> assign(:fade, Text.fade())
+      assign(assigns,
+        initial: Text.initial(assigns.prologue.body),
+        beats: beats,
+        plates: plates,
+        initial_plate_beat: Plates.initial_beat(plates),
+        count: length(beats),
+        fade: Text.fade()
+      )
 
     ~H"""
     <div
@@ -48,6 +57,17 @@ defmodule TalesForgeWeb.CreationPrologue do
       </header>
       <div class="ms-prologue-stage">
         <article class="play-panel ms-prologue-page">
+          <div :if={@plates != []} class="ms-prologue-plate" aria-hidden="true">
+            <img
+              :for={plate <- @plates}
+              src={plate.url}
+              alt=""
+              class="ms-prologue-plate-img"
+              data-ms-plate-beat={plate.beat}
+              data-ms-plate-active={if plate.beat == @initial_plate_beat, do: "true", else: "false"}
+              decoding="async"
+            />
+          </div>
           <h1 class="play-label ms-prologue-title">{@prologue.title}</h1>
           <section
             :for={{sentences, b} <- Enum.with_index(@beats)}

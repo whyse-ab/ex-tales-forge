@@ -4,13 +4,15 @@
 // the next beat. On the last beat, the button reads "Turn the page" and its
 // phx-click="turn_page" goes to the server. "Skip" also sends turn_page.
 // When the player prefers reduced motion, each beat shows at once and taps
-// still step through the beats.
+// still step through the beats. When chapter plates are present, each plate
+// holds across beats until the next anchor beat arrives.
 const REDUCED = "(prefers-reduced-motion: reduce)"
 
 export const PrologueInk = {
   mounted() {
     this.reduced = window.matchMedia(REDUCED).matches
     this.beats = Array.from(this.el.querySelectorAll(".ms-prologue-beat"))
+    this.plates = Array.from(this.el.querySelectorAll(".ms-prologue-plate-img"))
     this.index = 0
     this.show(0)
 
@@ -58,12 +60,23 @@ export const PrologueInk = {
     this.beats.forEach((beat, i) => {
       beat.hidden = i !== index
     })
+    this.showPlate(index + 1)
     const now = this.el.querySelector(".ms-prologue-count-now")
     if (now) now.textContent = String(index + 1)
     const button = this.el.querySelector(".ms-prologue-turn")
     if (button && this.isLast()) button.textContent = button.dataset.msLastLabel || "Turn the page"
     this.done = this.reduced
     this.el.dataset.msInk = this.done ? "done" : "pending"
+  },
+  showPlate(beatNumber) {
+    if (!this.plates.length) return
+    let active = null
+    for (const img of this.plates) {
+      if (Number(img.dataset.msPlateBeat) <= beatNumber) active = img
+    }
+    for (const img of this.plates) {
+      img.dataset.msPlateActive = img === active ? "true" : "false"
+    }
   },
   maybeFinish(span) {
     const beat = this.beats[this.index]

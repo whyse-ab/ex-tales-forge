@@ -46,6 +46,30 @@ defmodule TalesForgeWeb.CreationPrologueTest do
     refute page =~ "theft"
   end
 
+  test "renders the chapter plate slot with all three Tin Valley plates when present" do
+    page = html("tin_valley")
+
+    assert page =~ ~s(class="ms-prologue-plate")
+    assert page =~ ~s(src="/images/prologue/tin_valley/drovers_rest.webp")
+    assert page =~ ~s(data-ms-plate-beat="1" data-ms-plate-active="true")
+    assert page =~ ~s(src="/images/prologue/tin_valley/the_narrows.webp")
+    assert page =~ ~s(data-ms-plate-beat="6" data-ms-plate-active="false")
+    assert page =~ ~s(src="/images/prologue/tin_valley/valley_inn_doorway.webp")
+    assert page =~ ~s(data-ms-plate-beat="9" data-ms-plate-active="false")
+  end
+
+  test "omits the chapter plate slot when a prologue has no plates" do
+    page = html("crossroads_ledger")
+    refute page =~ "ms-prologue-plate"
+
+    bare =
+      render_component(&CreationPrologue.page/1,
+        prologue: %Prologue{adventure_id: "bare", title: "Bare", body: "Rain falls."}
+      )
+
+    refute bare =~ "ms-prologue-plate"
+  end
+
   test "a missing or unsafe prologue is not rendered; the packs themselves fetch" do
     assert Prologue.fetch("tin_valley") != :none
     assert Prologue.fetch("crossroads_ledger") != :none

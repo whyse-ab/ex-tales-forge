@@ -68,6 +68,38 @@ defmodule TalesForge.VisualsTest do
     assert Visuals.place_image_url("", "valley_inn", images_dir: dir) == nil
     assert Visuals.place_image_url("../etc", "passwd", images_dir: dir) == nil
     assert Visuals.portrait_url("tin_valley", "../elin", images_dir: dir) == nil
+    assert Visuals.prologue_plate_url("tin_valley", "../drovers_rest", images_dir: dir) == nil
+    assert Visuals.prologue_plate_url(nil, "drovers_rest", images_dir: dir) == nil
+  end
+
+  @tag :tmp_dir
+  test "prologue_plate_url returns served URL with extension precedence and nil when absent", %{
+    tmp_dir: dir
+  } do
+    assert Visuals.prologue_plate_url("tin_valley", "drovers_rest", images_dir: dir) == nil
+
+    plate_dir = Path.join([dir, "prologue", "tin_valley"])
+    File.mkdir_p!(plate_dir)
+
+    File.write!(Path.join(plate_dir, "drovers_rest.png"), "png")
+
+    assert Visuals.prologue_plate_url("tin_valley", "drovers_rest", images_dir: dir) ==
+             "/images/prologue/tin_valley/drovers_rest.png"
+
+    File.write!(Path.join(plate_dir, "drovers_rest.jpeg"), "jpeg")
+
+    assert Visuals.prologue_plate_url("tin_valley", "drovers_rest", images_dir: dir) ==
+             "/images/prologue/tin_valley/drovers_rest.jpeg"
+
+    File.write!(Path.join(plate_dir, "drovers_rest.jpg"), "jpg")
+
+    assert Visuals.prologue_plate_url("tin_valley", "drovers_rest", images_dir: dir) ==
+             "/images/prologue/tin_valley/drovers_rest.jpg"
+
+    File.write!(Path.join(plate_dir, "drovers_rest.webp"), "webp")
+
+    assert Visuals.prologue_plate_url("tin_valley", "drovers_rest", images_dir: dir) ==
+             "/images/prologue/tin_valley/drovers_rest.webp"
   end
 
   describe "Tin Valley shipped visuals" do
@@ -106,6 +138,21 @@ defmodule TalesForge.VisualsTest do
         )
 
       assert File.regular?(file), "Expected place image file to exist: #{file}"
+    end
+
+    test "Tin Valley prologue plates resolve and all three WebP files exist" do
+      for slug <- ~w(drovers_rest the_narrows valley_inn_doorway) do
+        url = Visuals.prologue_plate_url("tin_valley", slug)
+        assert url == "/images/prologue/tin_valley/#{slug}.webp"
+
+        file =
+          Path.join(
+            Application.app_dir(:ex_tales_forge, "priv/static"),
+            String.trim_leading(url, "/")
+          )
+
+        assert File.regular?(file), "Expected prologue plate file to exist: #{file}"
+      end
     end
   end
 end

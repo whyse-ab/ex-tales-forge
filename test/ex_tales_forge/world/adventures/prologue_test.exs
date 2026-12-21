@@ -19,8 +19,51 @@ defmodule TalesForge.World.Adventures.PrologueTest do
   test "a player_safe prologue is returned with its title and trimmed body" do
     id = install("---\nplayer_safe: true\ntitle: The Pass\n---\n\nFirst.\n\nSecond.\n")
 
-    assert {:ok, %Prologue{adventure_id: ^id, title: "The Pass", body: "First.\n\nSecond."}} =
+    assert {:ok,
+            %Prologue{adventure_id: ^id, title: "The Pass", body: "First.\n\nSecond.", plates: []}} =
              Prologue.fetch(id)
+  end
+
+  @tag :tmp_dir
+  test "plates frontmatter resolves existing files in beat order and drops missing files", %{
+    tmp_dir: dir
+  } do
+    id =
+      install("""
+      ---
+      player_safe: true
+      title: The Pass
+      plates:
+        - 6: second_plate
+        - 1: first_plate
+        - 9: missing_plate
+        - 0: zero_beat
+        - bad_line
+      ---
+
+      First.
+      """)
+
+    plate_dir = Path.join([dir, "prologue", id])
+    File.mkdir_p!(plate_dir)
+    File.write!(Path.join(plate_dir, "first_plate.webp"), "webp")
+    File.write!(Path.join(plate_dir, "second_plate.jpg"), "jpg")
+
+    prev = Application.get_env(:ex_tales_forge, :visuals_images_dir)
+    Application.put_env(:ex_tales_forge, :visuals_images_dir, dir)
+
+    on_exit(fn ->
+      if prev,
+        do: Application.put_env(:ex_tales_forge, :visuals_images_dir, prev),
+        else: Application.delete_env(:ex_tales_forge, :visuals_images_dir)
+    end)
+
+    assert {:ok, %Prologue{plates: plates}} = Prologue.fetch(id)
+
+    assert plates == [
+             %{beat: 1, slug: "first_plate", url: "/images/prologue/#{id}/first_plate.webp"},
+             %{beat: 6, slug: "second_plate", url: "/images/prologue/#{id}/second_plate.jpg"}
+           ]
   end
 
   test "anything but the boolean true is not shown" do
@@ -77,10 +120,38 @@ defmodule TalesForge.World.Adventures.PrologueTest do
       assert body =~ "You are inside, at the start of the road."
     end
 
+    test "Tin Valley resolves all three shipped WebP prologue plates and Crossroads has none" do
+      assert {:ok, %Prologue{plates: plates}} = Prologue.fetch("tin_valley")
+
+      assert plates == [
+               %{
+                 beat: 1,
+                 slug: "drovers_rest",
+                 url: "/images/prologue/tin_valley/drovers_rest.webp"
+               },
+               %{
+                 beat: 6,
+                 slug: "the_narrows",
+                 url: "/images/prologue/tin_valley/the_narrows.webp"
+               },
+               %{
+                 beat: 9,
+                 slug: "valley_inn_doorway",
+                 url: "/images/prologue/tin_valley/valley_inn_doorway.webp"
+               }
+             ]
+
+      assert {:ok, %Prologue{plates: []}} = Prologue.fetch("crossroads_ledger")
+    end
+
     test "the files carry no reviewer field; git history records the review" do
+      allowed = ["plates", "player_safe", "title"]
+
       for %Adventures{id: id} <- Adventures.list() do
         {fm, _body} = id |> Adventures.dir() |> Path.join("prologue.md") |> Frontmatter.read!()
-        assert Map.keys(fm) |> Enum.sort() == ["player_safe", "title"]
+        assert Map.has_key?(fm, "player_safe")
+        assert Map.has_key?(fm, "title")
+        assert Map.keys(fm) -- allowed == []
       end
     end
   end

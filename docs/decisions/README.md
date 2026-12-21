@@ -107,3 +107,4 @@ Each file has:
 - [0091, Place visuals come from the place description and its grid](0091-place-visuals-from-place-and-grid.md)
 - [0092, Visual prompts lock in light painterly oil-plate realism and tightened wardrobe guard](0092-visual-prompts-painterly-oil-plate-style.md)
 - [0093, Serve place shots and portraits by static path convention and crop portraits from turnaround sheets](0093-static-visual-lookup-and-sheet-portrait-crop.md)
+- [0094, Add illustrated chapter plates to the Tin Valley prologue](0094-tin-valley-prologue-chapter-plates.md)

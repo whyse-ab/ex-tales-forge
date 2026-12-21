@@ -1,6 +1,10 @@
 ---
 player_safe: true
 title: Swords of Tin Valley
+plates:
+  - 1: drovers_rest
+  - 6: the_narrows
+  - 9: valley_inn_doorway
 ---
 
 You were the last one Elin Harrow hired.
