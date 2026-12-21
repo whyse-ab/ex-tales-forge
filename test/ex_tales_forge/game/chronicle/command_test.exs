@@ -6,6 +6,7 @@ defmodule TalesForge.Game.Chronicle.CommandTest do
   alias TalesForge.Game.Chronicle.Command
   alias TalesForge.Game.Chronicle.Commands
   alias TalesForge.Game.Chronicle.Facts
+  alias TalesForge.Game.Chronicle.Names
   alias TalesForge.Game.Chronicle.Talk
   alias TalesForge.Game.Chronicle.Talk.Read
   alias TalesForge.Scenario
@@ -214,6 +215,83 @@ defmodule TalesForge.Game.Chronicle.CommandTest do
 
       s = Scenario.play(s, ["/go dragon"])
       Scenario.assert_refused(s, "there's no dragon you know of")
+    end
+  end
+
+  describe "turn_line/3 (#1141)" do
+    setup do
+      s = Scenario.new(:tin_valley)
+      %{s: s, rows: Scenario.rows(s), me: s.actor, brenna: Scenario.id(s, "innkeep")}
+    end
+
+    test "free-text /say to an unknown stranger keeps trimmed prose with no /say or name leak", %{
+      rows: rows,
+      me: me,
+      brenna: brenna
+    } do
+      refute Names.knows?(rows, me, brenna)
+
+      jev =
+        from_jev(rows, me, "  Good evening, any rooms free?  ", %{
+          verb: "/say",
+          person: "brenna holt"
+        })
+
+      line = Command.turn_line(rows, jev, "  Good evening, any rooms free?  ")
+      assert line == "Good evening, any rooms free?"
+      refute line =~ "/say"
+      refute String.downcase(line) =~ "brenna"
+    end
+
+    test "free-text /say to a known character keeps trimmed prose with no /say prefix", %{
+      s: s,
+      me: me,
+      brenna: brenna
+    } do
+      s = Scenario.seed(s, [%{"fact" => "knows", "who" => me, "person" => brenna}])
+      rows = Scenario.rows(s)
+      assert Names.knows?(rows, me, brenna)
+
+      jev = from_jev(rows, me, "Good evening, Brenna.", %{verb: "/say", person: "brenna holt"})
+      assert Command.turn_line(rows, jev, "Good evening, Brenna.") == "Good evening, Brenna."
+    end
+
+    test "explicit slash /say and quote shortcut keep the typed command line", %{
+      rows: rows,
+      me: me
+    } do
+      slash = from_slash(rows, me, "/say Good evening to brenna")
+
+      assert Command.turn_line(rows, slash, "/say Good evening to brenna") ==
+               "/say Good evening to brenna"
+
+      quote_say = from_slash(rows, me, "'Good evening")
+      assert Command.turn_line(rows, quote_say, "'Good evening") == "/say Good evening"
+    end
+
+    test "system-generated /ask turn line hides an unknown stranger's canonical name", %{
+      s: s,
+      rows: rows,
+      me: me,
+      brenna: brenna
+    } do
+      refute Names.knows?(rows, me, brenna)
+
+      ask =
+        from_jev(rows, me, "ask the innkeep about osric", %{
+          verb: "/ask",
+          person: "brenna holt",
+          hook: "osric_nest"
+        })
+
+      unknown_line = Command.turn_line(rows, ask, "ask the innkeep about osric")
+      refute String.downcase(unknown_line) =~ "brenna"
+      assert unknown_line == "/ask #{Names.shown(rows, me, brenna)} about osric_nest"
+
+      s = Scenario.seed(s, [%{"fact" => "knows", "who" => me, "person" => brenna}])
+      known_rows = Scenario.rows(s)
+      known_line = Command.turn_line(known_rows, ask, "ask the innkeep about osric")
+      assert known_line == "/ask brenna holt about osric_nest"
     end
   end
 end

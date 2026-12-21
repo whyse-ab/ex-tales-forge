@@ -8,6 +8,8 @@ defmodule TalesForgeWeb.PlayLive.SayTest do
   import TalesForge.PlaytestHelpers, only: [stub_llm: 1]
 
   alias TalesForge.Game.Chronicle
+  alias TalesForge.Game.Chronicle.Cast
+  alias TalesForge.Game.Chronicle.Names
   alias TalesForge.Game.Chronicle.Session
   alias TalesForge.Game.Instance
   alias TalesForge.Game.Sessions
@@ -150,5 +152,72 @@ defmodule TalesForgeWeb.PlayLive.SayTest do
     assert_received {:prompt, :npc_actor, prompt}
     assert brenna_heard(prompt) =~ "who sells ale here?"
     refute has_element?(view, "#flash-error")
+  end
+
+  test "free-text speech to an unknown stranger keeps player prose in YOU SAID and hides the canonical name (#1141)",
+       %{view: view, id: id} do
+    brenna = Session.id(id, "innkeep")
+    player = Cast.player(id)
+    refute Names.knows?(Chronicle.load(id), player, brenna)
+
+    prose = "Good evening, any hot stew left?"
+
+    Application.put_env(:ex_tales_forge, :chronicle_talk_reads, %{
+      prose => "/say to brenna holt"
+    })
+
+    view |> form("#action-form", %{message: prose}) |> render_submit()
+    render(view)
+
+    assert [%{"listener" => ^brenna, "words" => ^prose}] = said(id)
+    assert_received {:prompt, :npc_actor, prompt}
+    assert brenna_heard(prompt) =~ "<<player_text>>#{prose}<</player_text>>"
+
+    player_html = view |> element(~s([id$="-player"])) |> render()
+    assert player_html =~ prose
+    refute player_html =~ "/say"
+    refute String.downcase(player_html) =~ "brenna"
+  end
+
+  test "free-text speech to a known character keeps player prose in YOU SAID with no /say prefix (#1141)",
+       %{view: view, id: id} do
+    brenna = Session.id(id, "innkeep")
+    player = Cast.player(id)
+    _ = Chronicle.run(id, {:seed, [%{"fact" => "knows", "who" => player, "person" => brenna}]})
+    assert Names.knows?(Chronicle.load(id), player, brenna)
+
+    prose = "Evening, Brenna! Pour me an ale?"
+
+    Application.put_env(:ex_tales_forge, :chronicle_talk_reads, %{
+      prose => "/say to brenna holt"
+    })
+
+    view |> form("#action-form", %{message: prose}) |> render_submit()
+    render(view)
+
+    assert [%{"listener" => ^brenna, "words" => ^prose}] = said(id)
+    assert_received {:prompt, :npc_actor, prompt}
+    assert brenna_heard(prompt) =~ "<<player_text>>#{prose}<</player_text>>"
+
+    player_html = view |> element(~s([id$="-player"])) |> render()
+    assert player_html =~ prose
+    refute player_html =~ "/say"
+    refute player_html =~ "to brenna holt"
+  end
+
+  test "explicit /say slash command keeps its typed syntax in YOU SAID (#1141)",
+       %{view: view, id: id} do
+    brenna = Session.id(id, "innkeep")
+    typed = "/say Good evening to brenna"
+
+    view |> form("#action-form", %{message: typed}) |> render_submit()
+    render(view)
+
+    assert [%{"listener" => ^brenna, "words" => "Good evening"}] = said(id)
+    assert_received {:prompt, :npc_actor, prompt}
+    assert brenna_heard(prompt) =~ "<<player_text>>Good evening<</player_text>>"
+
+    player_html = view |> element(~s([id$="-player"])) |> render()
+    assert player_html =~ typed
   end
 end

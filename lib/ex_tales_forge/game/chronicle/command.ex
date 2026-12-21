@@ -24,6 +24,7 @@ defmodule TalesForge.Game.Chronicle.Command do
   plays it, and the eval compares it with the gold line. Pure.
   """
 
+  alias TalesForge.Game.Chronicle.Command.Line
   alias TalesForge.Game.Chronicle.Facts
 
   @enforce_keys [:actor]
@@ -171,76 +172,13 @@ defmodule TalesForge.Game.Chronicle.Command do
     do: Map.get(typed, slot, Map.fetch!(command, slot))
 
   @doc """
-  The command line of `command` on `rows`. A slash command (`input` starts
-  with `/` or `'`) is its input, trimmed and in lower case. A `/say` line
-  names its `who` and leaves the words out (`/say to brenna holt`), or is
-  `/say` when `who` is nil. The line does not check the world. A command from free text is the verb, then
-  each slot in the grammar's order with its preposition, with the slot words
-  as Jev answered them. A slot with no value stays out.
+  The command line of `command` on `rows` (`TalesForge.Game.Chronicle.Command.Line.line/2`).
   """
   @spec line([Facts.row()], t()) :: String.t()
-  def line(_rows, %__MODULE__{verb: :say, who: nil}), do: "/say"
-  def line(rows, %__MODULE__{verb: :say, who: who}), do: "/say to " <> Facts.word(rows, who)
-
-  def line(_rows, %__MODULE__{grammar: nil, verb: verb}), do: verb_text(verb)
-
-  def line(rows, %__MODULE__{grammar: grammar} = command) do
-    Enum.reduce(grammar.args, grammar.verb, &(&2 <> phrase(&1, shown(rows, command, &1))))
-  end
-
-  defp shown(rows, command, %{type: :person}), do: command.who && word(rows, command, :who)
-
-  defp shown(_rows, command, %{type: :hook}), do: command.about && typed(command, :about)
-
-  defp shown(_rows, command, %{type: :place}) when is_binary(command.where) do
-    if slash?(command), do: String.downcase(command.where), else: command.where
-  end
-
-  defp shown(_rows, _command, %{type: :place}), do: nil
-  defp shown(_rows, command, %{type: :words}), do: command.words
-
-  defp shown(_rows, command, _item) do
-    case command.what do
-      nil ->
-        nil
-
-      {:coins, copper} ->
-        coins(copper)
-
-      {want, item} ->
-        item =
-          if slash?(command) do
-            String.downcase(item)
-          else
-            {_want, typed} = typed(command, :what)
-            typed
-          end
-
-        if want == :all, do: item, else: "#{want} #{item}"
-    end
-  end
-
-  # The person words as answered, or the lowercase name of the person.
-  defp word(rows, command, :who) do
-    case typed(command, :who) do
-      who when who == command.who -> Facts.word(rows, who)
-      typed -> typed
-    end
-  end
-
-  @units [{"gold", 500}, {"silver", 10}, {"copper", 1}]
-
-  defp coins(copper) do
-    {unit, size} = Enum.find(@units, fn {_unit, size} -> rem(copper, size) == 0 end)
-    n = div(copper, size)
-    "#{n} #{unit}#{if n > 1, do: "s", else: ""}"
-  end
+  defdelegate line(rows, command), to: Line
 
   defp slash?(%__MODULE__{input: <<lead, _::binary>>}) when lead in [?/, ?'], do: true
   defp slash?(_command), do: false
-
-  defp verb_text(:offer_lead), do: "offer_lead"
-  defp verb_text(verb), do: "/" <> (verb |> Atom.to_string() |> String.replace("_", " "))
 
   @doc """
   The spoken words and the listener of the `/say` text `text` of a slash
@@ -249,26 +187,10 @@ defmodule TalesForge.Game.Chronicle.Command do
   @spec split([Facts.row()], String.t()) :: {String.t(), String.t() | nil}
   defdelegate split(rows, text), to: TalesForge.Game.Chronicle.SayWords
 
-  defp phrase(_arg, nil), do: ""
-  defp phrase(%{prep: nil}, value), do: " " <> value
-  defp phrase(%{prep: prep}, value), do: " #{prep} #{value}"
-
   @doc """
-  The command line the turn of `/ask` or `/say` plays. A `/say` line keeps
-  the words said, as before: the typed line for a slash command, and the
-  player's own `text` for free text.
+  The command line the turn of `/ask` or `/say` plays
+  (`TalesForge.Game.Chronicle.Command.Line.turn_line/3`).
   """
   @spec turn_line([Facts.row()], t(), String.t()) :: String.t()
-  def turn_line(_rows, %__MODULE__{verb: :say, input: <<lead, _::binary>>} = c, _text)
-      when lead in [?/, ?'],
-      do: c.input
-
-  def turn_line(rows, %__MODULE__{verb: :say} = c, text) do
-    case line(rows, c) do
-      "/say to " <> who -> "/say #{String.trim(text)} to #{who}"
-      "/say" -> "/say #{String.trim(text)}"
-    end
-  end
-
-  def turn_line(rows, command, _text), do: line(rows, command)
+  defdelegate turn_line(rows, command, text), to: Line
 end

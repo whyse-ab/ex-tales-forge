@@ -26,8 +26,8 @@ defmodule TalesForge.Game.Chronicle.Say do
 
   @doc "The `/say` of the turn: the last `said` fact of the player, or nil."
   @spec read(State.t()) :: t() | nil
-  def read(%State{session: session, raw_action: raw}) when is_binary(raw) do
-    with true <- say?(raw),
+  def read(%State{session: session, raw_action: raw, opts: opts}) when is_binary(raw) do
+    with true <- opts[:said] == true or say?(raw),
          player when is_binary(player) <- Cast.player(session.id),
          rows = Chronicle.load(session.id),
          %{"listener" => listener, "words" => words} = said <- last(rows, player) do
