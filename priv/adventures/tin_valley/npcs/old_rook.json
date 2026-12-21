@@ -1,0 +1,51 @@
+{
+  "id": "old_rook",
+  "derive": {
+    "race": "human",
+    "standing": "commoner",
+    "occupation": "laborer"
+  },
+  "motivations": {
+    "mood": "weary",
+    "personality_traits": {
+      "openness": 3,
+      "conscientiousness": 7,
+      "extraversion": 2,
+      "agreeableness": 5,
+      "neuroticism": 5
+    }
+  },
+  "inventory": [
+    {
+      "id": "drover_whip",
+      "name": "drover's whip",
+      "quantity": 1
+    },
+    {
+      "id": "cider_flask",
+      "name": "flask of cider",
+      "quantity": 1
+    },
+    {
+      "id": "harness_grease",
+      "name": "pot of harness grease",
+      "quantity": 1
+    }
+  ],
+  "coins": {
+    "copper": 9
+  },
+  "maslow": "safety",
+  "concerns": [
+    {
+      "text": "Keep his failing dusk sight from costing him the road work",
+      "focus": "his livelihood",
+      "priority": 7
+    },
+    {
+      "text": "Keep the mules and wagon fit for the trip back over the pass",
+      "focus": "the mules",
+      "priority": 6
+    }
+  ]
+}

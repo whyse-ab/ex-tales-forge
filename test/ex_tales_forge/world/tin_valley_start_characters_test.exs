@@ -22,10 +22,10 @@ defmodule TalesForge.World.TinValleyStartCharactersTest do
     refute text =~ "reckoning"
   end
 
-  test "the adventure starts with seven characters in the inn and three known names" do
+  test "the adventure starts with seven characters in the inn and four known names" do
     adventure = Pack.load("tin_valley")
     assert Enum.sort(adventure.initial_present_npc_ids) == Enum.sort(@inn)
-    assert adventure.known_at_start == @newcomers
+    assert adventure.known_at_start == @newcomers ++ ["old_rook"]
   end
 
   test "the inn holds seven characters and the market holds Lem and the scarred guild man" do

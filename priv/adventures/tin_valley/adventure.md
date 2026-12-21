@@ -3,7 +3,7 @@ adventure_id: tin_valley
 name: Tin Valley
 starting_location_id: valley_inn
 initial_present_npc_ids: [innkeep, marit_harrow, wil_carrow, guild_man, elin_harrow, ness_corrow, aldo_of_brennick]
-known_at_start: [elin_harrow, ness_corrow, aldo_of_brennick]
+known_at_start: [elin_harrow, ness_corrow, aldo_of_brennick, old_rook]
 starting_memories:
   - The job & terms: Elin Harrow hired you last at the Drover's Rest in Ferrow. Ten of Tin Valley's twelve miners died in a spring cave-in, and the widows are working the seam themselves. Your job is to keep the village safe and get their tin back over the pass before winter closes the road, with the Miners Guild waiting for them to slip. Elin said time is tight and that her mother Marit will lay out the rest in the valley. Pay: board in Tin Valley, a share of the sale, and coin only after the tin sells in Ferrow.
   - Elin Harrow: Sixteen, Marit's daughter, wiry in an oversized wool coat. She ran the four-day march over the pass by sheer nerve and bristles if treated like a child. Twice, when Ness asked what was left in the widows' purse under her coat, Elin's jaw tightened and she snapped that the tally was her mother's business.

@@ -11,6 +11,7 @@
   },
   "fee_copper": 50,
   "motivations": {
+    "mood": "guarded",
     "agency_tier": "normal",
     "personality_traits": {
       "openness": 6,
