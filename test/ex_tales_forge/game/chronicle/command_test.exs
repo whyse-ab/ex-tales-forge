@@ -132,11 +132,11 @@ defmodule TalesForge.Game.Chronicle.CommandTest do
         from_jev(rows, me, "ask brenna about osric", %{
           verb: "/ask",
           person: "brenna holt",
-          hook: "osric_nest"
+          hook: "osric_shares"
         })
 
       assert slots(slash) == slots(jev)
-      assert %Command{verb: :ask, who: ^brenna, about: "osric_nest"} = slash
+      assert %Command{verb: :ask, who: ^brenna, about: "osric_shares"} = slash
     end
 
     test ~s("ok" to an open offer and /accept), %{s: s, me: me, brenna: brenna} do
@@ -281,17 +281,17 @@ defmodule TalesForge.Game.Chronicle.CommandTest do
         from_jev(rows, me, "ask the innkeep about osric", %{
           verb: "/ask",
           person: "brenna holt",
-          hook: "osric_nest"
+          hook: "osric_shares"
         })
 
       unknown_line = Command.turn_line(rows, ask, "ask the innkeep about osric")
       refute String.downcase(unknown_line) =~ "brenna"
-      assert unknown_line == "/ask #{Names.shown(rows, me, brenna)} about osric_nest"
+      assert unknown_line == "/ask #{Names.shown(rows, me, brenna)} about osric_shares"
 
       s = Scenario.seed(s, [%{"fact" => "knows", "who" => me, "person" => brenna}])
       known_rows = Scenario.rows(s)
       known_line = Command.turn_line(known_rows, ask, "ask the innkeep about osric")
-      assert known_line == "/ask brenna holt about osric_nest"
+      assert known_line == "/ask brenna holt about osric_shares"
     end
   end
 end

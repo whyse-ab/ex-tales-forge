@@ -21,7 +21,7 @@ Cold, patient, reasonable-sounding. Prefers a deal to a fight and a threat to a 
 
 ## Backstory
 
-Walked away from a losing war with two friends' pay. Found the old adit, found that the valley blames the orcs for everything, and found that fear pays.
+Walked away from a losing war with two friends' pay. Found the old adit, found a valley where the village and the Guild blame each other for everything, and found that fear pays.
 
 ## Motivations
 

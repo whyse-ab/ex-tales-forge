@@ -22,7 +22,7 @@ home_order: 1
 
 # Tin Valley
 
-A cut of tin country under two plans: the orc nest that holds stolen goods, and the Miners Guild that wants the hill.
+A cut of tin country in a 26-day race against winter: the widows must get their tin over the pass before it closes, and the Miners Guild wants the mine.
 
 Every session starts the same: the door of the [[Valley Inn]], Brenna at the bar. The rest is an instance. You might kill [[Caldern Voss]] at the shaft — a man, not the Guild. Breaking the Guild is an epic.
 

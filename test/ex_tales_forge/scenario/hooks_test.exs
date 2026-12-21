@@ -16,20 +16,20 @@ defmodule TalesForge.Scenario.HooksTest do
     assert_reply(s, "You have no leads yet.")
     assert_no_booking(s)
 
-    s = play(s, [{"innkeep", "offer_lead osric_nest"}])
-    assert_booked(s, [%{"fact" => "hook.offered", "hook" => "osric_nest"}])
+    s = play(s, [{"innkeep", "offer_lead osric_shares"}])
+    assert_booked(s, [%{"fact" => "hook.offered", "hook" => "osric_shares"}])
 
     s = play(s, ["/leads"])
     assert_reply(s, "Osric")
     assert_no_booking(s)
 
-    s = play(s, [{"innkeep", "offer_lead osric_nest"}])
-    assert_refused(s, "Elara Voss was already offered the lead osric_nest")
+    s = play(s, [{"innkeep", "offer_lead osric_shares"}])
+    assert_refused(s, "Elara Voss was already offered the lead osric_shares")
     assert length(offered(s)) == 1
 
     s = play(s, ["/ask brenna about osric"])
 
-    assert {:ask, %Command{verb: :ask, who: "brenna", about: "osric_nest"}} =
+    assert {:ask, %Command{verb: :ask, who: "brenna", about: "osric_shares"}} =
              Scenario.last(s).outcome
 
     assert_no_booking(s)

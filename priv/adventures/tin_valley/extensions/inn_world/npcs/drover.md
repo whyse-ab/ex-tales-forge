@@ -17,7 +17,7 @@ Broad, sunburnt, a mule whip coiled at her belt and a ledger stuffed in her coat
 
 ## Personality
 
-Loud, practical, haggles for sport and pays her debts. Furious about her lost cart and done with being told it was orcs.
+Loud, practical, haggles for sport and pays her debts. Furious about her lost cart and done with being told it was Guild toughs or desperate locals.
 
 ## Backstory
 
