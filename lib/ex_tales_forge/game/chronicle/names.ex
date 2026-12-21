@@ -25,12 +25,7 @@ defmodule TalesForge.Game.Chronicle.Names do
 
   @doc "The `\"appearance\"` on the `thing` fact of `id`, or nil."
   @spec appearance([Facts.row()], String.t()) :: String.t() | nil
-  def appearance(rows, id) do
-    case List.keyfind(Facts.things(rows), id, 0) do
-      {_, %{"appearance" => appearance}} -> appearance
-      _other -> nil
-    end
-  end
+  def appearance(rows, id), do: get_in(Map.new(Facts.things(rows)), [id, "appearance"])
 
   @doc "The person `id` as `viewer` sees them: the name when `viewer` knows it, else the appearance, else \"a stranger\"."
   @spec shown([Facts.row()], String.t() | nil, String.t()) :: String.t()
@@ -67,15 +62,17 @@ defmodule TalesForge.Game.Chronicle.Names do
   """
   @spec strangers([Facts.row()], String.t() | nil) :: %{String.t() => stranger()}
   def strangers(rows, viewer) do
+    things = Map.new(Facts.things(rows))
+
     for {id, n} <- Enum.with_index(Facts.people(rows), 1),
         not knows?(rows, viewer, id),
         into: %{} do
       {id,
-       %{
+       Map.merge(Map.take(things[id] || %{}, ["cue"]), %{
          "handle" => "person_#{n}",
          "appearance" => shown(rows, viewer, id),
          "name" => Facts.name(rows, id)
-       }}
+       })}
     end
   end
 

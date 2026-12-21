@@ -3,6 +3,7 @@ id: guild_steward
 name: Osric Vane
 race: human
 role: guild_steward
+cue: Lean guild steward with ink-stained fingers
 default_location_id: market_square
 ---
 

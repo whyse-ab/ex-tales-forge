@@ -31,7 +31,7 @@ defmodule TalesForge.Game.StrangerAppearanceTest do
     text = s |> play(["/look"]) |> reply()
     strangers = Game.strangers(s.session)
     panel = Map.new(Game.present_npcs(world, cast, strangers), &{&1.id, &1})
-    pack_looks = Map.new(Pack.load("tin_valley").npcs, &{&1["id"], &1["appearance"]})
+    pack_npcs = Map.new(Pack.load("tin_valley").npcs, &{&1["id"], &1})
 
     # Elin, Ness and Aldo are known at start (#1107); the other four are strangers.
     {known, people} =
@@ -42,11 +42,14 @@ defmodule TalesForge.Game.StrangerAppearanceTest do
     for person <- known, do: assert(text =~ person.name, person.slug)
 
     for person <- people do
-      looks = pack_looks[person.slug]
+      looks = pack_npcs[person.slug]["appearance"]
+      cue = pack_npcs[person.slug]["cue"]
       assert is_binary(looks) and looks != "a stranger", person.slug
+      assert is_binary(cue) and cue != "", person.slug
       assert text =~ String.trim_trailing(looks, "."), person.slug
       assert strangers[person.slug]["appearance"] == looks
-      assert panel[person.slug].name == Appearance.cue(looks)
+      assert strangers[person.slug]["cue"] == cue
+      assert panel[person.slug].name == cue
       assert panel[person.slug].title == looks
       refute text =~ person.name
       refute panel[person.slug].name =~ person.name
@@ -58,7 +61,21 @@ defmodule TalesForge.Game.StrangerAppearanceTest do
     end
 
     refute text =~ "a stranger"
-    assert panel["innkeep"].name == "A stout woman in her forties"
+    assert panel["innkeep"].name == "Stout woman in a flour-dusted apron"
+    assert panel["marit_harrow"].name == "Straight-backed headwoman"
+    assert panel["guild_man"].name == "Guild man with a ledger"
+  end
+
+  test "Appearance.cue/1 fallback does not chop coordinate-adjective openings on the first comma" do
+    assert Appearance.cue(
+             "A straight-backed, forceful woman in her sixties with grey hair pinned back, in a grey shawl."
+           ) == "A straight-backed, forceful woman in her sixties with grey hair pinned back"
+
+    assert Appearance.cue("Huge, slow-moving, a knotted club and a broken nose set crooked.") ==
+             "Huge, slow-moving, a knotted club and a broken nose set crooked"
+
+    assert Appearance.cue("Lean, weathered, a levy coat with the badge cut off, a long knife.") ==
+             "Lean, weathered, a levy coat with the badge cut off"
   end
 
   test "a known person shows the name in /look, and the name and the role in the Present panel" do

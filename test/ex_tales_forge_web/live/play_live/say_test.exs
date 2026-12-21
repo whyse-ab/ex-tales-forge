@@ -132,7 +132,7 @@ defmodule TalesForgeWeb.PlayLive.SayTest do
     brenna = Session.id(id, "innkeep")
 
     view
-    |> form("#action-form", %{message: "/say good evening to guild man with the ledger"})
+    |> form("#action-form", %{message: "/say good evening to giles fenwick"})
     |> render_submit()
 
     render(view)

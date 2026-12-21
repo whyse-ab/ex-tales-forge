@@ -1,12 +1,13 @@
 ---
 id: guild_man
-name: Guild man with the ledger
+name: Giles Fenwick
 race: human
 role: guild man
+cue: Guild man with a ledger
 default_location_id: valley_inn
 ---
 
-# Guild man with the ledger
+# Giles Fenwick
 
 A Miners Guild man who drinks in the Valley Inn common room.
 

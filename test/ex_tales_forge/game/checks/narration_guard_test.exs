@@ -140,6 +140,13 @@ defmodule TalesForge.Game.Checks.NarrationGuardTest do
     refute line =~ ~r/\d|stew|ale/i
   end
 
+  test "brusque replacement uses terse in-character wording, not Speak plainly" do
+    clarify = Map.put(@clarify, "style", "brusque")
+    line = NarrationGuard.replacement(facts(%{clarify: clarify, trader: "Hilde Brask"}))
+    assert line == ~s(Hilde Brask asks shortly, "What is it you want?")
+    refute line =~ ~r/speak plainly/i
+  end
+
   test "with no trader the narrator asks, and no line names a trader" do
     line = NarrationGuard.replacement(facts(%{clarify: nil}))
     assert line == "The moment passes. What do you want to do?"

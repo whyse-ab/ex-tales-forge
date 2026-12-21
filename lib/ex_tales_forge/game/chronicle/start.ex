@@ -136,7 +136,7 @@ defmodule TalesForge.Game.Chronicle.Start do
       # The role of an NPC (for example `innkeep`) is on its `thing` fact,
       # so the narrator names the person by the true role (#1028).
       %{"fact" => "thing", "id" => id, "name" => character.name || id, "kind" => "person"}
-      |> Map.merge(Map.take(definition, ["role"]))
+      |> Map.merge(Map.take(definition, ["role", "cue"]))
       |> Appearance.put(definition["appearance"]),
       %{"fact" => "at", "thing" => id, "place" => character.location_id},
       %{

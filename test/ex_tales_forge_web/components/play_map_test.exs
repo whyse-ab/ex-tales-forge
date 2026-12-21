@@ -55,6 +55,14 @@ defmodule TalesForgeWeb.PlayMapTest do
     assert q(html, "#play-map-legend-you") |> LazyHTML.text() =~ "(at #{inn.letter} Valley Inn)"
   end
 
+  test "empty map panel renders #play-map-empty with padding" do
+    html = render_component(&PlayMap.map_panel/1, map: nil)
+    empty = q(html, "#play-map-empty")
+    assert Enum.count(empty) == 1
+    assert LazyHTML.text(empty) =~ "No map for this place yet."
+    assert html =~ ~r/id="play-map-empty"[^>]*class="[^"]*\bp-4\b/
+  end
+
   test "every legend kind on every scale maps to a named tone" do
     for {_id, [grid | _]} <- LocationPack.grids("tin_valley"),
         {_c, %{item: kind}} <- grid.cells,

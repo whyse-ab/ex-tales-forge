@@ -511,16 +511,14 @@ defmodule TalesForge.World.Pack do
   defp number(value) when is_number(value), do: value
 
   defp number(value) when is_binary(value) do
-    case Integer.parse(String.trim(value)) do
-      {n, ""} ->
-        n
+    trimmed = String.trim(value)
 
-      _ ->
-        case Float.parse(String.trim(value)) do
-          {f, ""} -> f
-          _ -> value
-        end
-    end
+    Enum.find_value([&Integer.parse/1, &Float.parse/1], value, fn parse ->
+      case parse.(trimmed) do
+        {n, ""} -> n
+        _ -> nil
+      end
+    end)
   end
 
   defp number(value), do: value
@@ -565,6 +563,7 @@ defmodule TalesForge.World.Pack do
       "backstory" => attrs["backstory"] || extract_section(body, "Backstory"),
       "motivations" => npc_motivations(attrs["motivations"], body)
     }
+    |> maybe_put("cue", attrs["cue"])
   end
 
   defp parse_npc_json!(path) do
@@ -600,8 +599,14 @@ defmodule TalesForge.World.Pack do
 
   defp normalize_motivations(text) when is_binary(text) do
     %{}
-    |> maybe_put("primary_need", capture_need(text))
-    |> maybe_put("current_concern", normalize_concern(capture_concern(text)))
+    |> maybe_put(
+      "primary_need",
+      capture(text, ~r/Primary need:\s*(.+?)(?:\.?\s*Current concern:|$)/is)
+    )
+    |> maybe_put(
+      "current_concern",
+      normalize_concern(capture(text, ~r/Current concern:\s*(.+)/is))
+    )
   end
 
   defp normalize_motivations(_), do: %{}
@@ -618,26 +623,15 @@ defmodule TalesForge.World.Pack do
 
   defp normalize_concern(_), do: nil
 
-  defp capture_need(text) do
-    case Regex.run(~r/Primary need:\s*(.+?)(?:\.?\s*Current concern:|$)/is, text) do
-      [_, need] -> need |> String.trim() |> String.trim_trailing(".")
+  defp capture(text, regex) do
+    case Regex.run(regex, text) do
+      [_, value] -> value |> String.trim() |> String.trim_trailing(".")
       _ -> nil
     end
   end
 
-  defp capture_concern(text) do
-    case Regex.run(~r/Current concern:\s*(.+)/is, text) do
-      [_, focus] -> String.trim(focus)
-      _ -> nil
-    end
-  end
-
-  defp stringify_keys(map) when is_map(map) do
-    Map.new(map, fn
-      {k, v} when is_atom(k) -> {Atom.to_string(k), stringify_keys(v)}
-      {k, v} -> {to_string(k), stringify_keys(v)}
-    end)
-  end
+  defp stringify_keys(map) when is_map(map),
+    do: Map.new(map, fn {k, v} -> {to_string(k), stringify_keys(v)} end)
 
   defp stringify_keys(list) when is_list(list), do: Enum.map(list, &stringify_keys/1)
   defp stringify_keys(other), do: other

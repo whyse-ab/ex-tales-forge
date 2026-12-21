@@ -41,6 +41,17 @@ defmodule TalesForge.Game.Intent.ClarifyTest do
       assert Clarify.style(hungry) == :brusque
     end
 
+    test "brusque clarify prompt section uses terse in-character wording, not Speak plainly" do
+      section =
+        TalesForge.Game.Context.player_request_section(%{
+          clarify: %{"style" => "brusque", "words" => "Yes.", "npc" => "Hilde Brask"}
+        })
+
+      assert section =~ "Hilde Brask is short on time"
+      assert section =~ "What is it you want?"
+      refute section =~ ~r/speak plainly/i
+    end
+
     test "mood shifts it a little, and a missing mood is neutral" do
       assert Clarify.patience(Map.delete(brenna(), "disposition")) == 7.6
       assert Clarify.patience(%{hilde() | "disposition" => "cheerful"}) == 4.6

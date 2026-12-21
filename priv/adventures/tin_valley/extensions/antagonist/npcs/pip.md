@@ -3,6 +3,7 @@ id: pip
 name: Pip
 race: human
 role: lookout
+cue: Thin freckled lad with a whistle
 default_location_id: west_road
 ---
 

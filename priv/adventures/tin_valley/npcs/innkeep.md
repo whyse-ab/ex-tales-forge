@@ -3,6 +3,7 @@ id: innkeep
 name: Brenna Holt
 race: human
 role: innkeep
+cue: Stout woman in a flour-dusted apron
 default_location_id: valley_inn
 # Barkeep rework (decision 2026-10-07, Fredrik via Case): warm, chatty, a good
 # host who enjoys running the tavern. OCEAN in innkeep.json: extraverted and

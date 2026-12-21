@@ -3,6 +3,7 @@ id: aldo_of_brennick
 name: Aldo of Brennick
 race: human
 role: ex-soldier
+cue: Broad-shouldered ex-soldier
 default_location_id: valley_inn
 ---
 

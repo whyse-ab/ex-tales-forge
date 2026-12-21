@@ -18,6 +18,27 @@ defmodule TalesForge.World.PackTest do
   end
 
   describe "Pack.load/1 tin_valley" do
+    test "reads explicit cue: on every Tin Valley NPC, gives Brask woman wording, and gives Guild men real names (#1142)" do
+      pack = Pack.load("tin_valley", ~w(inn_world antagonist))
+      by_id = Map.new(pack.npcs, &{&1["id"], &1})
+
+      for npc <- pack.npcs do
+        assert is_binary(npc["cue"]) and String.trim(npc["cue"]) != "",
+               "missing cue on #{npc["id"]}"
+      end
+
+      assert by_id["marit_harrow"]["cue"] == "Straight-backed headwoman"
+      assert by_id["smith"]["appearance"] =~ ~r/\bwoman\b/i
+
+      assert by_id["guild_man"]["name"] == "Giles Fenwick"
+      assert by_id["guild_man"]["cue"] == "Guild man with a ledger"
+      refute by_id["guild_man"]["name"] =~ ~r/guild man/i
+
+      assert by_id["guild_man_2"]["name"] == "Bram Corbel"
+      assert by_id["guild_man_2"]["cue"] == "Scarred guild man"
+      refute by_id["guild_man_2"]["name"] =~ ~r/guild man/i
+    end
+
     test "reads appearance: and appearances: from a place file, and the item appearance (#1022)" do
       inn = Pack.load("tin_valley").locations["valley_inn"]
 

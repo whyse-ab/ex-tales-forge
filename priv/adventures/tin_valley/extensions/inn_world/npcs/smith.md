@@ -3,6 +3,7 @@ id: smith
 name: Hilde Brask
 race: human
 role: smith
+cue: Short-haired woman in a leather apron
 default_location_id: smithy
 ---
 
@@ -12,7 +13,7 @@ The village smith. She points the Guild's picks and makes the only decent blades
 
 ## Appearance
 
-Forearms scarred by sparks, a leather apron, grey hair cropped short against the heat.
+A stout-armed woman with forearms scarred by sparks, a leather apron, and grey hair cropped short against the heat.
 
 ## Personality
 

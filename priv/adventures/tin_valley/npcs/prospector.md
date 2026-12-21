@@ -3,6 +3,7 @@ id: prospector
 name: Caldern Voss
 race: human
 role: prospector
+cue: Wiry man with a cracked lamp
 default_location_id: mine_workings
 ---
 

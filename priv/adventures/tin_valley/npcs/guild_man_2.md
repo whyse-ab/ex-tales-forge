@@ -1,12 +1,13 @@
 ---
 id: guild_man_2
-name: Scarred guild man
+name: Bram Corbel
 race: human
 role: guild man
+cue: Scarred guild man
 default_location_id: market_square
 ---
 
-# Scarred guild man
+# Bram Corbel
 
 A Miners Guild man who drinks in the Valley Inn common room.
 
