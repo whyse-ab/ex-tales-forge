@@ -118,7 +118,7 @@ defmodule TalesForge.Game.GorimClarifyReplayTest do
     stub_gm(step["recorded_narrative"])
     session = session(fixture, step["world"])
     before = front_clocks(session.id)
-    assert %{trouble: 0, clear_orcs: 0} = before
+    assert %{trouble: 0, delay_wagons: 0} = before
 
     assert {:ok, _} = Turn.run(session.id, {step["text"], step["player_action"]})
 
@@ -163,7 +163,7 @@ defmodule TalesForge.Game.GorimClarifyReplayTest do
 
     assert {:ok, _} = Turn.run(session.id, {text, wait})
 
-    assert front_clocks(session.id) == %{trouble: 4, clear_orcs: 4}
+    assert front_clocks(session.id) == %{trouble: 4, delay_wagons: 4}
   end
 
   defp front_clocks(session_id) do
@@ -173,7 +173,10 @@ defmodule TalesForge.Game.GorimClarifyReplayTest do
       |> get_in([Access.key(:runtime_state), "clocks", name, "value"])
     end
 
-    %{trouble: clock.("tinjacks", "trouble"), clear_orcs: clock.("miners_guild", "clear_orcs")}
+    %{
+      trouble: clock.("tinjacks", "trouble"),
+      delay_wagons: clock.("miners_guild", "delay_wagons")
+    }
   end
 
   defp memories(session_id, npc_id),

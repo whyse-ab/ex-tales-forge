@@ -80,7 +80,7 @@ defmodule TalesForge.World.PackTest do
                "hills are restless"
 
       assert get_in(by_npc["guild_steward"], ["motivations", "current_concern", "focus"]) =~
-               "nest on the cut"
+               "stall the wagons"
 
       assert get_in(by_npc["guild_steward"], ["resources", "coin"]) == 12
 
@@ -96,7 +96,7 @@ defmodule TalesForge.World.PackTest do
       assert by_npc["guild_steward"]["name"] == "Osric Vane"
 
       assert get_in(by_npc["prospector"], ["motivations", "current_concern", "focus"]) =~
-               "orcs on the hill"
+               "angry deep drift"
 
       assert get_in(by_npc["prospector"], ["motivations", "personality_traits", "agreeableness"]) ==
                6
@@ -211,8 +211,8 @@ defmodule TalesForge.World.PackTest do
       caldern = People.get(session.id, "prospector")
 
       assert get_in(brenna.runtime_state, ["current_concern", "focus"]) =~ "hills are restless"
-      assert get_in(osric.runtime_state, ["current_concern", "focus"]) =~ "nest on the cut"
-      assert get_in(caldern.runtime_state, ["current_concern", "focus"]) =~ "orcs on the hill"
+      assert get_in(osric.runtime_state, ["current_concern", "focus"]) =~ "stall the wagons"
+      assert get_in(caldern.runtime_state, ["current_concern", "focus"]) =~ "angry deep drift"
       assert get_in(osric.personality, ["resources", "coin"]) == 12
       assert get_in(osric.runtime_state, ["resources", "coin"]) == 12
       assert get_in(osric.personality, ["rules"]) != []
@@ -273,7 +273,7 @@ defmodule TalesForge.World.PackTest do
       assert by_id["miners_guild"].status == "live"
       assert by_id["thing_below"].status == "dormant"
       assert by_id["orc_nest"].runtime_state["clocks"]["alert"]["value"] == "asleep"
-      assert by_id["miners_guild"].runtime_state["clocks"]["clear_orcs"]["threshold"] == 8
+      assert by_id["miners_guild"].runtime_state["clocks"]["delay_wagons"]["threshold"] == 8
       assert Enum.sort(world["live_fronts"]) == ["miners_guild", "orc_nest", "tinjacks"]
 
       ale =

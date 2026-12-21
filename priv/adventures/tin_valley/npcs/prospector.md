@@ -25,4 +25,4 @@ The Miners Guild sent him to prove the vein runs under the cut. He sleeps in the
 
 ## Motivations
 
-Primary need: wages and a way out if the shaft goes bad. Current concern: orcs on the hill and the Guild's hurry to dig.
+Primary need: wages and a way out if the shaft goes bad. Current concern: the angry deep drift, the fresh smoke on the morning of the cave-in, and the Guild's hurry to dig.

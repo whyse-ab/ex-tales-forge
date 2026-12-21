@@ -2,17 +2,17 @@
   "id": "miners_guild",
   "name": "Miners Guild of Tin Valley",
   "status": "live",
-  "goal": "Clear the orcs and expand the tin mine.",
+  "goal": "Delay the widows' tin wagons until winter closes the pass, then take the mine at auction.",
   "personality": "Greedy, impatient, progress at any cost.",
   "resources": {
     "coin": 40,
     "hirelings": 0
   },
   "beliefs": {
-    "orcs_are_a_pest": true
+    "winter_breaks_the_widows": true
   },
   "clocks": {
-    "clear_orcs": {
+    "delay_wagons": {
       "value": 0,
       "threshold": 8,
       "on_threshold": "hiring_steel"
@@ -45,9 +45,9 @@
   ],
   "rules": [
     {
-      "id": "tick_clear_orcs",
+      "id": "tick_delay_wagons",
       "on_event": "player.dawdled",
-      "clock": "clear_orcs",
+      "clock": "delay_wagons",
       "delta": 1
     }
   ],

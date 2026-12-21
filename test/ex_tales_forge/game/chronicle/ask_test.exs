@@ -29,10 +29,10 @@ defmodule TalesForge.Game.Chronicle.AskTest do
     refute Names.knows?(rows, s.actor, brenna)
 
     text = "ask the innkeep about osric"
-    answers = %{verb: "/ask", person: "brenna holt", hook: "osric_nest"}
+    answers = %{verb: "/ask", person: "brenna holt", hook: "osric_shares"}
     {:ok, ask} = Read.command({rows, s.actor}, text, answers)
     line = Command.turn_line(rows, ask, text)
-    assert line == "/ask #{Names.shown(rows, s.actor, brenna)} about osric_nest"
+    assert line == "/ask #{Names.shown(rows, s.actor, brenna)} about osric_shares"
 
     {read, _turn} = Ask.read(turn(s, line))
     assert read.npc == Session.slug(s.session, brenna)

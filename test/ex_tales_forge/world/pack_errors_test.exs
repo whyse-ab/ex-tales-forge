@@ -2,7 +2,7 @@ defmodule TalesForge.World.PackErrorsTest do
   @moduledoc """
   Characterization of `TalesForge.World.Pack` before round 2 PR 5: the
   loaded packs (a hash of the whole map, from main; #1023 added
-  `known_at_start`; #1037 added `objective`; #985 added the innkeep room; #1108 added starting_memories; #1126 changed Ness and Marit appearance; #1142 added NPC cues, Brask woman wording and Guild men real names; #1153 added Jessop Wray, Ide Fenn, plot hooks and moved Old Rook to the inn yard) and every error message
+  `known_at_start`; #1037 added `objective`; #985 added the innkeep room; #1108 added starting_memories; #1126 changed Ness and Marit appearance; #1142 added NPC cues, Brask woman wording and Guild men real names; #1153 added Jessop Wray, Ide Fenn, plot hooks and moved Old Rook to the inn yard; #1155 rewrote the orc backstory) and every error message
   of `load/2`, `validate_graph!/2`, `validate_tree!/1` and
   `validate_positions!/1`, as exact strings.
   """
@@ -13,8 +13,8 @@ defmodule TalesForge.World.PackErrorsTest do
   describe "load/2" do
     test "the loaded packs are the same maps" do
       for {id, features, hash} <- [
-            {"tin_valley", [], 35_772_704},
-            {"tin_valley", ["inn_world"], 66_944_741}
+            {"tin_valley", [], 89_921_131},
+            {"tin_valley", ["inn_world"], 6_626_627}
           ] do
         assert :erlang.phash2(Pack.load(id, features)) == hash, "#{id} #{inspect(features)}"
       end

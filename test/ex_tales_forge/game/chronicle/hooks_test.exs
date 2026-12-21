@@ -21,7 +21,7 @@ defmodule TalesForge.Game.Chronicle.HooksTest do
   alias TalesForge.Game.Turn.State
 
   @osric "Osric Vane, the Guild steward in the Market Square"
-  @pitch ~s(Brenna grins. "Osric Vane up in the Market Square pays good silver to clear that orc nest off the cut.")
+  @pitch ~s(Brenna grins. "Osric Vane up in the Market Square buys village shares in the mine and pays good coin to hire steel.")
 
   setup do
     on_exit(fn ->
@@ -82,40 +82,40 @@ defmodule TalesForge.Game.Chronicle.HooksTest do
   defp say(id, words), do: Sessions.submit_message(id, "/say #{words} to brenna")
 
   describe "hooks as chronicle facts" do
-    test "the tin_valley start books a hook fact for osric_nest and a knows_hook fact for Brenna",
+    test "the tin_valley start books a hook fact for osric_shares and a knows_hook fact for Brenna",
          %{id: id, brenna: brenna} do
       hooks = Facts.facts(rows(id), "hook")
-      assert Enum.count(hooks, &(&1["id"] == "osric_nest")) == 1
+      assert Enum.count(hooks, &(&1["id"] == "osric_shares")) == 1
 
       assert %{"text" => @osric <> _, "names" => ["Osric"]} =
-               Enum.find(hooks, &(&1["id"] == "osric_nest"))
+               Enum.find(hooks, &(&1["id"] == "osric_shares"))
 
-      assert %{"npc" => ^brenna, "hook" => "osric_nest"} =
-               Enum.find(Facts.facts(rows(id), "knows_hook"), &(&1["hook"] == "osric_nest"))
+      assert %{"npc" => ^brenna, "hook" => "osric_shares"} =
+               Enum.find(Facts.facts(rows(id), "knows_hook"), &(&1["hook"] == "osric_shares"))
 
-      assert "osric_nest" in Hooks.known(rows(id), brenna)
+      assert "osric_shares" in Hooks.known(rows(id), brenna)
     end
   end
 
   describe "offer_lead as an allowed move" do
     test "allowed for Brenna before hook.offered for this character, not after; still for a second character",
          %{id: id, me: me, brenna: brenna} do
-      assert "osric_nest" in offer_moves(id, brenna, me)
+      assert "osric_shares" in offer_moves(id, brenna, me)
 
-      Chronicle.run(id, {:offer_lead, brenna, me, "osric_nest"})
+      Chronicle.run(id, {:offer_lead, brenna, me, "osric_shares"})
 
-      assert [%{"character" => ^me, "hook" => "osric_nest", "npc" => ^brenna}] = offered(id)
-      refute "osric_nest" in offer_moves(id, brenna, me)
+      assert [%{"character" => ^me, "hook" => "osric_shares", "npc" => ^brenna}] = offered(id)
+      refute "osric_shares" in offer_moves(id, brenna, me)
       assert "caldern_shaft" in offer_moves(id, brenna, me)
 
       second = Ecto.UUID.generate()
-      assert "osric_nest" in offer_moves(id, brenna, second)
+      assert "osric_shares" in offer_moves(id, brenna, second)
     end
 
     test "a second offer of the same hook to the same character is refused",
          %{id: id, me: me, brenna: brenna} do
-      assert {:ok, _} = Chronicle.run(id, {:offer_lead, brenna, me, "osric_nest"})
-      assert {:refused, _} = Chronicle.run(id, {:offer_lead, brenna, me, "osric_nest"})
+      assert {:ok, _} = Chronicle.run(id, {:offer_lead, brenna, me, "osric_shares"})
+      assert {:refused, _} = Chronicle.run(id, {:offer_lead, brenna, me, "osric_shares"})
       assert length(offered(id)) == 1
     end
   end
@@ -149,7 +149,7 @@ defmodule TalesForge.Game.Chronicle.HooksTest do
     test "a remove layer from a hook.offered fact drops offer_lead for that character only",
          %{id: id, me: me, brenna: brenna} do
       Chronicle.seed(id, rows(id), [
-        %{"fact" => "hook.offered", "character" => me, "hook" => "osric_nest", "npc" => brenna}
+        %{"fact" => "hook.offered", "character" => me, "hook" => "osric_shares", "npc" => brenna}
       ])
 
       targets = fn character ->
@@ -158,8 +158,8 @@ defmodule TalesForge.Game.Chronicle.HooksTest do
         |> Map.fetch!(:targets)
       end
 
-      refute "osric_nest" in targets.(me)
-      assert "osric_nest" in targets.(Ecto.UUID.generate())
+      refute "osric_shares" in targets.(me)
+      assert "osric_shares" in targets.(Ecto.UUID.generate())
     end
 
     test "the same merge gives a player and an NPC their commands with no controller check",
@@ -169,12 +169,12 @@ defmodule TalesForge.Game.Chronicle.HooksTest do
 
       assert %{verb: "/look", targets: []} in player and %{verb: "/leads", targets: []} in player
       assert %{verb: "/look", targets: []} in npc and %{verb: "/leads", targets: []} in npc
-      assert Enum.find(npc, &(&1.verb == "offer_lead")).targets |> Enum.member?("osric_nest")
+      assert Enum.find(npc, &(&1.verb == "offer_lead")).targets |> Enum.member?("osric_shares")
       refute Enum.any?(player, &(&1.verb == "offer_lead"))
 
       assert Enum.any?(
                player,
-               &(&1.verb == "/ask" and "brenna holt about osric_nest" in &1.targets)
+               &(&1.verb == "/ask" and "brenna holt about osric_shares" in &1.targets)
              )
 
       # Slash autocomplete reads the merged result.
@@ -190,17 +190,17 @@ defmodule TalesForge.Game.Chronicle.HooksTest do
       gm_prompt(self(), @pitch)
 
       Application.put_env(:ex_tales_forge, :chronicle_talk_reads, %{
-        @pitch => "offer_lead osric_nest"
+        @pitch => "offer_lead osric_shares"
       })
 
       assert {:ok, _} = say(id, "Any work around here?")
       assert_received {:npc_actor_prompt, first}
       assert first =~ @osric
       assert_received {:jev_read, @pitch, commands}
-      assert TalesForge.ChronicleMenu.line?(rows(id), brenna, commands, "offer_lead osric_nest")
+      assert TalesForge.ChronicleMenu.line?(rows(id), brenna, commands, "offer_lead osric_shares")
 
-      assert [%{"character" => ^me, "hook" => "osric_nest", "npc" => ^brenna}] = offered(id)
-      refute "osric_nest" in offer_moves(id, brenna, me)
+      assert [%{"character" => ^me, "hook" => "osric_shares", "npc" => ^brenna}] = offered(id)
+      refute "osric_shares" in offer_moves(id, brenna, me)
 
       assert {:ok, _} = say(id, "Tell me more.")
       assert_received {:npc_actor_prompt, second}
@@ -210,7 +210,7 @@ defmodule TalesForge.Game.Chronicle.HooksTest do
 
     test "/ask brenna about osric after it was offered puts the hook text in that turn's context and books no new fact",
          %{id: id, me: me, brenna: brenna} do
-      Chronicle.run(id, {:offer_lead, brenna, me, "osric_nest"})
+      Chronicle.run(id, {:offer_lead, brenna, me, "osric_shares"})
       gm_prompt(self(), "Brenna nods.")
       facts_before = length(rows(id))
 
@@ -231,11 +231,11 @@ defmodule TalesForge.Game.Chronicle.HooksTest do
     end
 
     test "free text that Jev reads as /ask plays the ask turn", %{id: id, me: me, brenna: brenna} do
-      Chronicle.run(id, {:offer_lead, brenna, me, "osric_nest"})
+      Chronicle.run(id, {:offer_lead, brenna, me, "osric_shares"})
       gm_prompt(self(), "Brenna nods.")
 
       Application.put_env(:ex_tales_forge, :chronicle_talk_reads, %{
-        "Brenna, what was that about Osric?" => "/ask brenna holt about osric_nest"
+        "Brenna, what was that about Osric?" => "/ask brenna holt about osric_shares"
       })
 
       assert {:ok, %{status: :processing}} =
@@ -330,7 +330,7 @@ defmodule TalesForge.Game.Chronicle.HooksTest do
       assert Enum.any?(Game.slash_commands(id, me), &(&1.verb == "/leads"))
       assert {:ok, "You have no leads yet."} = ChronicleTyped.run(id, me, "/leads")
 
-      Chronicle.run(id, {:offer_lead, brenna, me, "osric_nest"})
+      Chronicle.run(id, {:offer_lead, brenna, me, "osric_shares"})
       Chronicle.run(id, {:offer_lead, brenna, me, "caldern_shaft"})
 
       assert {:ok, reply} = ChronicleTyped.run(id, me, "/leads")

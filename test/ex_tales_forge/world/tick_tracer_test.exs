@@ -84,7 +84,7 @@ defmodule TalesForge.World.TickTracerTest do
   test "cumulative dawdle writes hiring_steel; leaving town does not reset", %{session: session} do
     session = Enum.reduce(1..3, session, fn _, s -> look(s) end)
     guild = Fronts.get_instance(session.id, "miners_guild")
-    assert get_in(guild.runtime_state, ["clocks", "clear_orcs", "value"]) == 3
+    assert get_in(guild.runtime_state, ["clocks", "delay_wagons", "value"]) == 3
 
     prompt = Assemble.format_gm_prompt(Context.build_gm_context(session))
     refute prompt =~ @hiring
@@ -93,7 +93,7 @@ defmodule TalesForge.World.TickTracerTest do
     # is not town.
     session = session |> move("market_square") |> move("mine_workings")
     guild = Fronts.get_instance(session.id, "miners_guild")
-    assert get_in(guild.runtime_state, ["clocks", "clear_orcs", "value"]) == 3
+    assert get_in(guild.runtime_state, ["clocks", "delay_wagons", "value"]) == 3
 
     # Back in town: the move to market_square costs 1 tick and each look 1.
     session =
@@ -102,7 +102,7 @@ defmodule TalesForge.World.TickTracerTest do
       |> then(&Enum.reduce(1..4, &1, fn _, s -> look(s) end))
 
     guild = Fronts.get_instance(session.id, "miners_guild")
-    assert get_in(guild.runtime_state, ["clocks", "clear_orcs", "value"]) == 8
+    assert get_in(guild.runtime_state, ["clocks", "delay_wagons", "value"]) == 8
 
     prompt = Assemble.format_gm_prompt(Context.build_gm_context(session))
     scene = Assemble.build_scene_user(session)
@@ -121,7 +121,7 @@ defmodule TalesForge.World.TickTracerTest do
 
     session = Enum.reduce(1..8, session, fn _, s -> look(s) end)
     guild = Fronts.get_instance(session.id, "miners_guild")
-    assert get_in(guild.runtime_state, ["clocks", "clear_orcs", "value"]) == 8
+    assert get_in(guild.runtime_state, ["clocks", "delay_wagons", "value"]) == 8
     refute Enum.any?(guild.runtime_state["public_facts"] || [], &(&1["id"] == "hiring_steel"))
 
     prompt = Assemble.format_gm_prompt(Context.build_gm_context(session))
@@ -140,7 +140,7 @@ defmodule TalesForge.World.TickTracerTest do
 
     guild = Fronts.get_instance(session.id, "miners_guild")
     refute Enum.any?(guild.runtime_state["public_facts"] || [], &(&1["id"] == "hiring_steel"))
-    assert get_in(guild.runtime_state, ["clocks", "clear_orcs", "value"]) == 0
+    assert get_in(guild.runtime_state, ["clocks", "delay_wagons", "value"]) == 0
   end
 
   test "this-turn wait GM prompt contains hiring_steel before persist", %{session: session} do
@@ -180,7 +180,7 @@ defmodule TalesForge.World.TickTracerTest do
     assert session.world_state["world_tick"] == start + 288
 
     guild = Fronts.get_instance(session.id, "miners_guild")
-    assert get_in(guild.runtime_state, ["clocks", "clear_orcs", "value"]) == 288
+    assert get_in(guild.runtime_state, ["clocks", "delay_wagons", "value"]) == 288
     assert Enum.any?(guild.runtime_state["public_facts"], &(&1["id"] == "hiring_steel"))
     refute Enum.any?(guild.runtime_state["public_facts"], &(&1["harm"] == "wound"))
     assert get_in(session.world_state, ["character", "wounds"]) == 0
