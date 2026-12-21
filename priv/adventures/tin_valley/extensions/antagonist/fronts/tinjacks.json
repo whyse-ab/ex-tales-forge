@@ -3,7 +3,7 @@
   "name": "The Tinjacks",
   "area": "tin_valley",
   "status": "live",
-  "goal": "Grow rich on the valley's fear: rob drovers on the west road and let the orcs take the blame, sell the loads through the forge's back door, and squeeze the village for a road toll while the Guild looks at the cut.",
+  "goal": "Grow rich on the valley's fear: rob drovers on the west road and let the village–Guild feud take the blame, sell the loads through the forge's back door, and squeeze the village for a road toll while the Guild looks at the cut.",
   "personality": "Patient, greedy, cowardly when the odds turn.",
   "resources": {
     "blades": 2,
@@ -12,7 +12,7 @@
   },
   "beliefs": {
     "village_will_pay": true,
-    "orcs_take_the_blame": true
+    "feud_takes_the_blame": true
   },
   "clocks": {
     "trouble": {
@@ -124,7 +124,7 @@
     "incident": {
       "public_fact": {
         "id": "tinjacks_watchman",
-        "text": "Last night someone clubbed the Guild's night watchman and took tin ingots from the weighing shed. Muddy boot prints lead west along the road, and there is no orc sign.",
+        "text": "Last night someone clubbed the Guild's night watchman and took tin ingots from the weighing shed. Muddy levy boots lead west into the pines. They are not the iron-shod soles of Guild men.",
         "visibility": [
           "market_square",
           "valley_inn",
@@ -295,7 +295,7 @@
   "public_facts": [
     {
       "id": "tinjacks_rumour",
-      "text": "Drovers grumble that another salt cart vanished on the west road; folk blame the orcs, though orcs never come down that far.",
+      "text": "Drovers grumble that another salt cart vanished on the west road; villagers blame Guild toughs, and the Guild blames desperate locals.",
       "visibility": [
         "valley_inn",
         "inn_yard",

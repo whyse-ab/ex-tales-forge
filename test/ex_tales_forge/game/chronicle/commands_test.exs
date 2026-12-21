@@ -38,11 +38,11 @@ defmodule TalesForge.Game.Chronicle.CommandsTest do
     %{"fact" => "at", "thing" => "axe", "place" => "inn"},
     %{
       "fact" => "hook",
-      "id" => "osric_nest",
+      "id" => "osric_shares",
       "text" => "Osric has a nest.",
       "names" => ["osric"]
     },
-    %{"fact" => "knows_hook", "npc" => "brenna", "hook" => "osric_nest"},
+    %{"fact" => "knows_hook", "npc" => "brenna", "hook" => "osric_shares"},
     %{"fact" => "purse", "who" => "gavin", "copper" => 10},
     %{"fact" => "place", "id" => "inn", "name" => "Inn", "exits" => ["square"]},
     %{"fact" => "place", "id" => "square", "name" => "Square", "exits" => ["inn"]}
@@ -64,7 +64,14 @@ defmodule TalesForge.Game.Chronicle.CommandsTest do
 
     test "offers /ask and offer_lead lines, and /accept only while an offer is open" do
       menu = Allowed.commands(rows(), "gavin")
-      assert TalesForge.ChronicleMenu.line?(rows(), "gavin", menu, "/ask brenna about osric_nest")
+
+      assert TalesForge.ChronicleMenu.line?(
+               rows(),
+               "gavin",
+               menu,
+               "/ask brenna about osric_shares"
+             )
+
       assert TalesForge.ChronicleMenu.line?(rows(), "gavin", menu, "/pick up axe")
       assert TalesForge.ChronicleMenu.line?(rows(), "gavin", menu, "/give 1 copper to brenna")
       refute TalesForge.ChronicleMenu.line?(rows(), "gavin", menu, "/accept")
@@ -74,7 +81,7 @@ defmodule TalesForge.Game.Chronicle.CommandsTest do
                rows(),
                "brenna",
                Allowed.commands(rows(), "brenna", "gavin"),
-               "offer_lead osric_nest"
+               "offer_lead osric_shares"
              )
 
       offer = %{
@@ -184,7 +191,7 @@ defmodule TalesForge.Game.Chronicle.CommandsTest do
       assert {:ok, %Command{verb: :give, what: {:coins, 20}, who: "brenna"}} =
                Commands.parse({rows(), "gavin"}, "/give 2 silver to brenna")
 
-      assert {:ok, %Command{verb: :ask, who: "brenna", about: "osric_nest"}} =
+      assert {:ok, %Command{verb: :ask, who: "brenna", about: "osric_shares"}} =
                Commands.parse({rows(), "gavin"}, "/ask brenna about osric")
 
       assert {:ok, %Command{verb: :look, who: nil, what: nil}} =

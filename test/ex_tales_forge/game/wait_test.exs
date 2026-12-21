@@ -93,7 +93,7 @@ defmodule TalesForge.Game.WaitTest do
       })
 
     [guild] = sim.fronts
-    assert get_in(guild.runtime_state, ["clocks", "clear_orcs", "value"]) == 288
+    assert get_in(guild.runtime_state, ["clocks", "delay_wagons", "value"]) == 288
 
     assert Enum.any?(guild.runtime_state["public_facts"], &(&1["id"] == "hiring_steel"))
   end
@@ -146,9 +146,9 @@ defmodule TalesForge.Game.WaitTest do
         ],
         "rules" => [
           %{
-            "id" => "tick_clear_orcs",
+            "id" => "tick_delay_wagons",
             "on_event" => "player.dawdled",
-            "clock" => "clear_orcs",
+            "clock" => "delay_wagons",
             "delta" => 1
           }
         ],
@@ -161,7 +161,7 @@ defmodule TalesForge.Game.WaitTest do
       },
       runtime_state: %{
         "clocks" => %{
-          "clear_orcs" => %{"value" => 0, "threshold" => 8, "on_threshold" => "hiring_steel"}
+          "delay_wagons" => %{"value" => 0, "threshold" => 8, "on_threshold" => "hiring_steel"}
         },
         "resources" => %{"coin" => 40},
         "public_facts" => []

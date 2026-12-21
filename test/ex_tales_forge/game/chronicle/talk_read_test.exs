@@ -15,7 +15,7 @@ defmodule TalesForge.Game.Chronicle.TalkReadTest do
     %{"fact" => "at", "thing" => "brenna", "place" => "inn"},
     %{
       "fact" => "hook",
-      "id" => "osric_nest",
+      "id" => "osric_shares",
       "text" => "Osric has a nest.",
       "names" => ["osric"]
     },
@@ -126,14 +126,14 @@ defmodule TalesForge.Game.Chronicle.TalkReadTest do
                {:ok,
                 %{verb: :give, who: "cobb", what: {:coins, 1}, where: nil, about: nil, words: nil}}
 
-      assert slots(built(rows, %{verb: "/ask", person: "brenna", hook: "osric_nest"})) ==
+      assert slots(built(rows, %{verb: "/ask", person: "brenna", hook: "osric_shares"})) ==
                {:ok,
                 %{
                   verb: :ask,
                   who: "brenna",
                   what: nil,
                   where: nil,
-                  about: "osric_nest",
+                  about: "osric_shares",
                   words: nil
                 }}
     end
@@ -145,7 +145,7 @@ defmodule TalesForge.Game.Chronicle.TalkReadTest do
         verb: "/look",
         person: "brenna",
         item: "axe",
-        hook: "osric_nest",
+        hook: "osric_shares",
         place: "square"
       }
 
@@ -183,7 +183,7 @@ defmodule TalesForge.Game.Chronicle.TalkReadTest do
                )
 
       assert {:ok, %Command{verb: :ask, who: "brenna"}} =
-               built(rows(@inn), %{verb: "/ask", person: "brenna", hook: "osric_nest"})
+               built(rows(@inn), %{verb: "/ask", person: "brenna", hook: "osric_shares"})
     end
 
     test "/say gets the speaker's own words, and the one other person here when Jev names nobody" do

@@ -21,8 +21,8 @@ Impatient, fond of progress, counts coin twice. To him Marit Harrow is a proud o
 
 ## Backstory
 
-He was sent to clear delays. The orcs are a delay. Elin's trip to Ferrow shows him the widows still have fight, so he must delay the wagons without making martyrs.
+He was sent to clear delays. Elin's trip to Ferrow shows him the widows still have fight, so he must delay the wagons without making martyrs.
 
 ## Motivations
 
-Primary need: expand the tin mine. Current concern: the nest on the cut.
+Primary need: expand the tin mine. Current concern: stall the wagons without making martyrs, buy out wavering households like Agnes Pell, and keep eyes off the charter.
