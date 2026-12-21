@@ -69,4 +69,43 @@ defmodule TalesForge.VisualsTest do
     assert Visuals.place_image_url("../etc", "passwd", images_dir: dir) == nil
     assert Visuals.portrait_url("tin_valley", "../elin", images_dir: dir) == nil
   end
+
+  describe "Tin Valley shipped visuals" do
+    @npc_dir Path.join(:code.priv_dir(:ex_tales_forge), "adventures/tin_valley/npcs")
+    @npc_ids @npc_dir
+             |> File.ls!()
+             |> Enum.filter(&String.ends_with?(&1, ".json"))
+             |> Enum.map(&Path.rootname/1)
+             |> Enum.sort()
+
+    test "all 12 Tin Valley characters resolve a portrait_url and the file exists" do
+      assert length(@npc_ids) == 12
+
+      for id <- @npc_ids do
+        url = Visuals.portrait_url("tin_valley", id)
+        assert url == "/images/characters/tin_valley/#{id}_portrait.webp"
+
+        file =
+          Path.join(
+            Application.app_dir(:ex_tales_forge, "priv/static"),
+            String.trim_leading(url, "/")
+          )
+
+        assert File.regular?(file), "Expected portrait file to exist: #{file}"
+      end
+    end
+
+    test "valley_inn resolves its place_image_url and the file exists" do
+      url = Visuals.place_image_url("tin_valley", "valley_inn")
+      assert url == "/images/places/tin_valley/valley_inn.webp"
+
+      file =
+        Path.join(
+          Application.app_dir(:ex_tales_forge, "priv/static"),
+          String.trim_leading(url, "/")
+        )
+
+      assert File.regular?(file), "Expected place image file to exist: #{file}"
+    end
+  end
 end
