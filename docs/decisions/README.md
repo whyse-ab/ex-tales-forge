@@ -110,4 +110,4 @@ Each file has:
 - [0094, Add illustrated chapter plates to the Tin Valley prologue](0094-tin-valley-prologue-chapter-plates.md)
 - [0095, Keep player prose in YOU SAID and hide unknown names](0095-keep-player-prose-in-you-said.md)
 - [0096, Explicit stranger cue frontmatter](0096-explicit-stranger-cue-frontmatter.md)
-- [0097, A read-only analyzer scores the plot thickness of places](0097-world-thickness-analyzer.md)
+- [0097, A read-only analyzer scores the plot depth of places](0097-world-plot-depth-analyzer.md)

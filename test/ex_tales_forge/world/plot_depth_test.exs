@@ -1,9 +1,9 @@
-defmodule TalesForge.World.ThicknessTest do
+defmodule TalesForge.World.PlotDepthTest do
   use ExUnit.Case, async: true
 
   alias TalesForge.World.Features
   alias TalesForge.World.Pack
-  alias TalesForge.World.Thickness
+  alias TalesForge.World.PlotDepth
 
   @adventure %{
     starting_location_id: "hall",
@@ -53,33 +53,33 @@ defmodule TalesForge.World.ThicknessTest do
 
   defp by_place(places), do: Map.new(places, &{&1.place, &1})
 
-  test "scores a thick place, a thin dead end and an unreachable place" do
-    places = @adventure |> Thickness.places() |> by_place()
+  test "scores a deep place, a shallow dead end and an unreachable place" do
+    places = @adventure |> PlotDepth.places() |> by_place()
 
-    assert %{hops: 0, agenda: 2, collision?: true, pull: 1, pushback: 1, band: :thick} =
+    assert %{hops: 0, agenda: 2, collision?: true, pull: 1, pushback: 1, band: :deep} =
              places["hall"]
 
-    assert %{hops: 1, dead_end?: true, agenda: 0, pushback: 0, band: :thin} = places["cellar"]
+    assert %{hops: 1, dead_end?: true, agenda: 0, pushback: 0, band: :shallow} = places["cellar"]
     assert %{hops: 1, band: :medium} = places["gate"]
     assert %{hops: 1, agenda: 1, collision?: false, band: :medium} = places["yard"]
     assert %{hops: nil, unreachable?: true} = places["tower"]
   end
 
   test "sorts by hops and counts the summary" do
-    places = Thickness.places(@adventure)
+    places = PlotDepth.places(@adventure)
 
     assert Enum.map(places, & &1.place) == ["hall", "cellar", "gate", "yard", "tower"]
 
-    assert Thickness.summary(places) == %{places: 5, unreachable: 1, dead_ends: 1, thin: 1}
+    assert PlotDepth.summary(places) == %{places: 5, unreachable: 1, dead_ends: 1, shallow: 1}
   end
 
-  test "the Tin Valley routes reach every place and the Valley Inn is thick" do
-    places = "tin_valley" |> Pack.load(Features.for_new_session()) |> Thickness.places()
-    rank = %{thin: 0, medium: 1, thick: 2}
+  test "the Tin Valley routes reach every place and the Valley Inn is deep" do
+    places = "tin_valley" |> Pack.load(Features.for_new_session()) |> PlotDepth.places()
+    rank = %{shallow: 0, medium: 1, deep: 2}
     inn = Enum.find(places, &(&1.place == "valley_inn"))
     single = Enum.filter(places, &(length(&1.characters) == 1))
 
-    assert Thickness.summary(places).unreachable == 0
+    assert PlotDepth.summary(places).unreachable == 0
     assert single != []
     assert Enum.any?(single, &(rank[inn.band] > rank[&1.band]))
   end

@@ -1,11 +1,11 @@
-defmodule Mix.Tasks.World.Thickness do
-  @shortdoc "Prints the plot thickness of each place in an adventure"
+defmodule Mix.Tasks.World.PlotDepth do
+  @shortdoc "Prints the plot depth of each place in an adventure"
   @moduledoc """
-  Prints the plot thickness of each place in an adventure
-  (`TalesForge.World.Thickness`). Read only; informational.
+  Prints the plot depth of each place in an adventure
+  (`TalesForge.World.PlotDepth`). Read only; informational.
 
-      mix world.thickness
-      mix world.thickness tin_valley --mermaid
+      mix world.plot_depth
+      mix world.plot_depth tin_valley --mermaid
 
   The adventure id is `tin_valley` when you do not give one. The task loads
   the adventure with the features of a new session.
@@ -19,7 +19,7 @@ defmodule Mix.Tasks.World.Thickness do
   use Mix.Task
 
   alias TalesForge.World
-  alias TalesForge.World.Thickness
+  alias TalesForge.World.PlotDepth
 
   @default "tin_valley"
   @columns ["hops", "band", "agenda", "pull", "pushback", "flags", "place"]
@@ -29,10 +29,10 @@ defmodule Mix.Tasks.World.Thickness do
     {opts, ids, _} = OptionParser.parse(args, strict: [mermaid: :boolean])
     Mix.Task.run("app.config")
     id = List.first(ids) || @default
-    known = Thickness.adventure_ids()
+    known = PlotDepth.adventure_ids()
 
     if id in known do
-      places = id |> World.pack(World.new_session_features()) |> Thickness.places()
+      places = id |> World.pack(World.new_session_features()) |> PlotDepth.places()
       Mix.shell().info(if opts[:mermaid], do: mermaid(places), else: table(places))
     else
       Mix.shell().info("No adventure #{id}. Available adventures: #{Enum.join(known, ", ")}")
@@ -40,18 +40,18 @@ defmodule Mix.Tasks.World.Thickness do
   end
 
   @doc "The report table, sorted by hops, then the summary."
-  @spec table([Thickness.Place.t()]) :: String.t()
+  @spec table([PlotDepth.Place.t()]) :: String.t()
   def table(places) do
     rows = Enum.map(places, &row/1)
-    summary = Thickness.summary(places)
+    summary = PlotDepth.summary(places)
 
     Enum.join([line(@columns) | Enum.map(rows, &line/1)], "\n") <>
       "\n\nplaces #{summary.places}, unreachable #{summary.unreachable}, " <>
-      "dead ends #{summary.dead_ends}, thin #{summary.thin}"
+      "dead ends #{summary.dead_ends}, shallow #{summary.shallow}"
   end
 
   @doc "A Mermaid graph of the routes, each place labelled with its band."
-  @spec mermaid([Thickness.Place.t()]) :: String.t()
+  @spec mermaid([PlotDepth.Place.t()]) :: String.t()
   def mermaid(places) do
     nodes = Enum.map(places, &mermaid_place/1)
 
@@ -85,7 +85,7 @@ defmodule Mix.Tasks.World.Thickness do
   end
 
   defp line(cells) do
-    widths = [4, 6, 6, 4, 8, 20]
+    widths = [4, 7, 6, 4, 8, 20]
     {head, [last]} = Enum.split(cells, 6)
     (Enum.zip_with(head, widths, &String.pad_trailing/2) ++ [last]) |> Enum.join(" ")
   end
