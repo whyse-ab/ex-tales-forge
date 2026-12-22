@@ -168,7 +168,7 @@ defmodule TalesForge.Characters.Creation.ConversationTest do
       {:ok, draft} =
         Turn.said(
           TalesForge.Characters.Creation.new("tin_valley"),
-          "I am Senn, a human warrior, once a miner."
+          "A human warrior, once a miner."
         )
 
       Turn.answer(draft, adapter: CreationGmStub)

@@ -69,16 +69,6 @@ member `tf-tester`. The check prints a JSON report and saves screenshots as
   shows the earlier one struck through until the GM's next line
   (`<prefix>-<phone|laptop>-picks.png`, `-picked.png`, `-struck.png`).
 
-- Slice 7c: the first click of Begin fills the blank text parts. The scripted
-  fill (`TalesForge.Webkit.ScriptedFill`, delay `WEBKIT_FILL_DELAY_MS`, default
-  1500) lets the check see the busy, disabled Begin button, "Writing the
-  rest…" (`<prefix>-<phone|laptop>-fill-busy.png`), then the look and story
-  shown as "GM's suggestion" with the note
-  (`<prefix>-<phone|laptop>-fill-parts.png`). While `<cookie-file>.fillfail`
-  exists the fill fails with a 503: the blanks stay "Not yet set", the note
-  says the page shows the defaults (`<prefix>-<phone|laptop>-fill-failed.png`),
-  and the next click begins the tale.
-
 - Sex: the line "I am Kit Vale, a human thief, once a miner." names no sex, so
   there is no Begin and the checklist at the end of the page links to "a sex".
   The Male and Female words are at least 44px, with no sideways scroll
@@ -89,7 +79,7 @@ member `tf-tester`. The check prints a JSON report and saves screenshots as
   (`<prefix>-phone-keyboard-ready.png`).
 
 - Sheet PR 2, inline edit: the first line is a quote with no "In your words"
-  label; no part has a "your words" or "your change" stamp. After the fill the
+  label; no part has a "your words" or "your change" stamp. The
   look is the GM's, with a quiet mark (small, italic, muted, the control's
   description) (`<prefix>-<phone|laptop>-edit-gm-look.png`). A tap on the value
   row (44px, with a pencil) opens the field, focused, at least 16px, with a 44px

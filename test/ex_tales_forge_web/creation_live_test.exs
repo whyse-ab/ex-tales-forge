@@ -37,6 +37,21 @@ defmodule TalesForgeWeb.CreationLiveTest do
       refute has_element?(view, "#creation-form")
     end
 
+    test "a patch keeps the beat: the page is phx-update=ignore, and Turn the page opens the talk (#1168)",
+         %{conn: conn} do
+      {:ok, view, _html} = live(conn, @path)
+
+      assert has_element?(
+               view,
+               ~s(#creation-prologue[phx-update="ignore"][phx-hook="PrologueInk"])
+             )
+
+      view |> element("#creation-prologue .ms-prologue-turn") |> render_click()
+      assert_push_event(view, "prologue_done", %{})
+      refute has_element?(view, "#creation-prologue")
+      assert has_element?(view, "#creation-form")
+    end
+
     test "Turn the page opens the conversation on the fixed opening line", %{conn: conn} do
       view = talk(conn)
       refute has_element?(view, "#creation-prologue")
@@ -224,12 +239,13 @@ defmodule TalesForgeWeb.CreationLiveTest do
       refute html =~ "Hello there, I am broke."
       assert has_element?(view, "#creation-continue", "Continue where you left off")
       assert has_element?(view, ~s(#creation-continue[href="#{ctx.old_path}"]))
+      assert has_element?(view, ".ms-prologue-header a#creation-continue.ms-creation-continue")
 
       render_click(element(view, "#creation-prologue .ms-prologue-skip"))
       assert length(:binary.matches(render(view), "data-turn")) == 1
       refute has_element?(view, ~s([data-turn="player"]))
       assert has_element?(view, "#part-title", "Not yet named")
-      assert has_element?(view, "#creation-continue")
+      assert has_element?(view, ".ms-creation-bar a#creation-continue.ms-creation-continue")
       assert Repo.aggregate(StoredDraft, :count) == 1
     end
 

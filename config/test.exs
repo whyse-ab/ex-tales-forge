@@ -111,8 +111,3 @@ config :ex_tales_forge, :character_memory_compress, :sync
 config :ex_tales_forge,
        :creation_gm_adapter,
        TalesForge.Characters.Creation.Conversation.StubAdapter
-
-# The fill on Begin writes nothing in tests unless a test scripts it.
-config :ex_tales_forge,
-       :creation_fill_adapter,
-       TalesForge.Characters.Creation.Fill.StubAdapter

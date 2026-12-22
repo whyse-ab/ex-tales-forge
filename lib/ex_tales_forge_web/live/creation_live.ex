@@ -18,11 +18,11 @@ defmodule TalesForgeWeb.CreationLive do
   (`TalesForgeWeb.CreationLive.Talk`). While the tale is beginning every
   event is ignored and logged (`TalesForgeWeb.CreationLive.Beginning`).
 
-  Only "Begin the tale" ends the talk, once the parts are ready. Its first click
-  fills the text parts still blank, once, and shows them as the GM's
-  suggestions (`TalesForgeWeb.CreationLive.FillOnBegin`); the next click makes
-  the character with `TalesForge.Characters.Creation.Derive` and opens the game
-  (`TalesForge.Characters.Creation.Begin`). There is no line cap: spend is
+  Only "Begin the tale" ends the talk, once the parts are ready. One click
+  makes the character with `TalesForge.Characters.Creation.Derive` and opens
+  the game at once (`TalesForgeWeb.CreationLive.BeginTale`). A blank look,
+  bearing or story gets the Elixir defaults; no model call waits (decision
+  0103). There is no line cap: spend is
   guarded by the draft and day caps, and when a cap is hit the GM rests, the
   page stays editable and Begin still works.
 
@@ -41,7 +41,7 @@ defmodule TalesForgeWeb.CreationLive do
 
   alias TalesForge.World.Adventures
   alias TalesForgeWeb.CreationFoot
-  alias TalesForgeWeb.CreationLive.{Beginning, Edits, FillOnBegin, Page, Struck, Talk, Tweaks}
+  alias TalesForgeWeb.CreationLive.{Beginning, Edits, Page, Struck, Talk, Tweaks}
   alias TalesForgeWeb.{CreationMargin, CreationPage}
   alias TalesForgeWeb.CreationPrologue
   alias TalesForgeWeb.CreationResume
@@ -71,7 +71,8 @@ defmodule TalesForgeWeb.CreationLive do
   def handle_params(_params, _uri, socket), do: {:noreply, socket}
 
   @impl true
-  def handle_event("turn_page", _params, socket), do: {:noreply, assign(socket, :stage, :talk)}
+  def handle_event("turn_page", _params, socket),
+    do: {:noreply, socket |> assign(:stage, :talk) |> push_event("prologue_done", %{})}
 
   def handle_event(event, params, %{assigns: %{beginning: true}} = socket),
     do: {:noreply, Beginning.ignore(socket, event, params)}
@@ -90,18 +91,13 @@ defmodule TalesForgeWeb.CreationLive do
 
   def handle_async(:gm, {:exit, _reason}, socket), do: {:noreply, Talk.failed(socket)}
 
-  def handle_async(:fill, {:ok, result}, socket),
-    do: {:noreply, FillOnBegin.filled(socket, result)}
-
-  def handle_async(:fill, {:exit, _reason}, socket),
-    do: {:noreply, FillOnBegin.filled(socket, {:error, :crashed})}
-
   @impl true
   def render(assigns) do
     ~H"""
     <Layouts.play flash={@flash} class="ms-creation-room">
-      <CreationResume.continue_link adventure={@adventure} draft_id={@resume_id} />
-      <CreationPrologue.page :if={@stage == :prologue} prologue={@prologue} />
+      <CreationPrologue.page :if={@stage == :prologue} prologue={@prologue}>
+        <CreationResume.continue_link adventure={@adventure} draft_id={@resume_id} />
+      </CreationPrologue.page>
       <.talk :if={@stage == :talk} {assigns} />
     </Layouts.play>
     """
@@ -111,6 +107,7 @@ defmodule TalesForgeWeb.CreationLive do
     ~H"""
     <header class="ms-creation-bar">
       <.link navigate={~p"/"} class="ms-home-brand">Tales Forge</.link>
+      <CreationResume.continue_link adventure={@adventure} draft_id={@resume_id} />
       <.link navigate={~p"/"} class="ms-creation-bar-link">Your tales</.link>
     </header>
     <div class="ms-creation-intro">
@@ -132,8 +129,6 @@ defmodule TalesForgeWeb.CreationLive do
           budget={@budget}
           parked={@parked}
           range={@stat_range}
-          fill={@fill}
-          fill_note={@fill_note}
         />
 
         <div class="ms-creation-side">
@@ -146,7 +141,6 @@ defmodule TalesForgeWeb.CreationLive do
             line={@line}
             beginning={@beginning}
             begin_after={@begin_after}
-            fill={@fill}
           />
         </div>
       </div>

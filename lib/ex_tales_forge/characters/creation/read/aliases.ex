@@ -81,7 +81,7 @@ defmodule TalesForge.Characters.Creation.Read.Aliases do
            "thief" => ["thieves"]
          })
   @negation ~r/\b(?:not|no|never|nor)\b|n't\b/iu
-  @name ~r/\b(?i:my name is|his name is|her name is|their name is|name (?:him|her|them)|named|called)\s+(\p{Lu}[\p{L}'’-]+(?:\s+\p{Lu}[\p{L}'’-]+)?)/u
+  @name ~r/\b(?:(?i:my name is|his name is|her name is|their name is|name (?:him|her|them)|named|called)|I am|I'm|I’m)\s+(\p{Lu}[\p{L}'’-]+(?:\s+\p{Lu}[\p{L}'’-]+)?)/u
 
   @doc """
   The writes the line names: `{key, id, words}` for `"people"`, `"class"`,

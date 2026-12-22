@@ -48,8 +48,6 @@ defmodule TalesForgeWeb.CreationPage do
   attr :budget, :map, default: nil, doc: "`TalesForge.Characters.Creation.Derive.budget/2`"
   attr :parked, :list, default: [], doc: "the parked tweak steps (`Adjustments.parked()`)"
   attr :range, :any, default: {3, 18}
-  attr :fill, :map, default: nil, doc: "the fill in flight, or nil"
-  attr :fill_note, :any, default: nil, doc: "what the last fill did"
 
   def page(assigns) do
     assigns =
@@ -203,7 +201,7 @@ defmodule TalesForgeWeb.CreationPage do
         </:edit>
       </Part.part>
 
-      <CreationChecklist.checklist parts={@parts} fill={@fill} fill_note={@fill_note} />
+      <CreationChecklist.checklist parts={@parts} />
     </article>
     """
   end

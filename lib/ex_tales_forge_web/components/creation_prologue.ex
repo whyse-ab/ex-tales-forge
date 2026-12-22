@@ -11,6 +11,11 @@ defmodule TalesForgeWeb.CreationPrologue do
   page" and sends `phx-click="turn_page"` to the parent. "Skip" sends
   `turn_page` at once. `prefers-reduced-motion` shows each beat at once.
 
+  The page has `phx-update="ignore"`: the beat belongs to the browser, so a
+  LiveView patch does not move it back to beat 1. The hook keeps the beat in
+  `sessionStorage`, so a reconnect opens on the same beat (#1168). The
+  inner block (for example "Continue where you left off") sits in the header.
+
   When `prologue.plates` is non-empty, a fixed top 16:9 chapter plate slot
   renders inside the page and holds each plate across subsequent beats until
   the next anchor beat arrives (decision 0094).
@@ -27,6 +32,7 @@ defmodule TalesForgeWeb.CreationPrologue do
 
   attr :prologue, Prologue, required: true
   attr :id, :string, default: "creation-prologue"
+  slot :inner_block
 
   def page(assigns) do
     beats = Text.beats(assigns.prologue.body)
@@ -47,6 +53,7 @@ defmodule TalesForgeWeb.CreationPrologue do
       id={@id}
       class="ms-prologue"
       phx-hook="PrologueInk"
+      phx-update="ignore"
       data-ms-ink="pending"
       data-ms-beats={@count}
       style={"--ms-ink-fade: #{@fade}s"}
@@ -54,6 +61,7 @@ defmodule TalesForgeWeb.CreationPrologue do
       <header class="ms-prologue-header">
         <p class="play-label ms-prologue-kicker">{@prologue.title}</p>
         <p class="play-label ms-prologue-kicker ms-prologue-kicker-muted">The prologue</p>
+        {render_slot(@inner_block)}
       </header>
       <div class="ms-prologue-stage">
         <article class="play-panel ms-prologue-page">
