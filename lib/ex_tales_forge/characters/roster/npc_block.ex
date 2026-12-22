@@ -13,7 +13,7 @@ defmodule TalesForge.Characters.Roster.NpcBlock do
   @doc """
   The block of the NPC `inst`, with `score`, its relationship to the
   character. `opts`: `:stock`, the stock on the chronicle of each NPC by slug
-  (#920), and `:hooks`, the chronicle view of the hooks and allowed moves
+  (#920), `:inventory`, the items that the NPC carries, and `:hooks`, the chronicle view of the hooks and allowed moves
   (#899, `TalesForge.Characters.Roster.Hooks`).
   """
   @spec of(Person.t(), number(), keyword()) :: map()
@@ -32,7 +32,10 @@ defmodule TalesForge.Characters.Roster.NpcBlock do
       "personality_traits" => motivations["personality_traits"],
       "mood" => runtime["mood"],
       "relationship" => score,
-      "stock" => visible_stock(opts |> Keyword.get(:stock, %{}) |> Map.get(inst.npc_id, [])),
+      # One inventory: the carried items, then the goods for sale (#1138).
+      "inventory" =>
+        List.wrap(opts[:inventory]) ++
+          visible_stock(opts |> Keyword.get(:stock, %{}) |> Map.get(inst.npc_id, [])),
       "concern_focus" => concern["focus"]
     }
     |> Hooks.put(definition["hooks"], nil)

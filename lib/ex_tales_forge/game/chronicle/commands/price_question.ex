@@ -13,59 +13,70 @@ defmodule TalesForge.Game.Chronicle.Commands.PriceQuestion do
       `:inventory`: the listener tells its inventory and prices (`Facts.items_for_sale/2`).
       No offer opens.
 
-  Other words ("Hello", "Is the road safe?") give nil.
+  Trade words that are no question stay grounded too (#1138, #983,
+  `Commands.TradeWords`):
+
+    * "Show me the short sword" is `{:offer, item}`, as a question.
+    * "I'll take the short sword" is `{:buy, item}`: the engine settles the
+      open offer of that item, or sells it at the stock price.
+    * "Here's six silver for it" is `{:pay, copper}`: the coins settle the
+      open offer of the listener, or go to the listener as a gift.
+
+  `Commands.TradeBooking` books the reply. Other words ("Hello", "Is the
+  road safe?") give nil.
   """
 
+  alias TalesForge.Game.Chronicle.Commands.TradeBooking
+  alias TalesForge.Game.Chronicle.Commands.TradeWords
   alias TalesForge.Game.Chronicle.Facts
-  alias TalesForge.World
 
   @question_words ~w(what whats how any anything do does have got is are can could
                      may will would which where who)
 
   @trade ~r/\b(?:cost|costs|price|prices|priced|how\s+much|sell|sells|selling|buy|ware(?:s)|goods|for\s+sale|menu)\b/u
 
-  # Words of an item name that do not name the item ("Bowl of Stew" is stew).
-  @generic ~w(a an the of and bowl mug cup flask bottle coil quiver piece plate)
-
   @typedoc "The reply to a price question."
-  @type reply :: {:offer, String.t()} | :inventory | nil
+  @type reply :: TradeBooking.reply()
 
   @doc "The reply of `listener` to the `words` of a `/say`, on `rows`. Words to the room with no listener get nil."
   @spec reply([Facts.row()], String.t() | nil, String.t()) :: reply()
   def reply(_rows, nil, _words), do: nil
 
   def reply(rows, listener, words) do
-    text = normalize(words)
+    text = TradeWords.normalize(words)
     inventory = item_ids(rows, listener)
 
-    if inventory != [] and question?(words, text), do: named(rows, inventory, text)
+    cond do
+      inventory == [] -> nil
+      copper = TradeWords.paid(text) -> {:pay, copper}
+      question?(words, text) -> named(rows, wares(rows, inventory, text), text)
+      true -> intended(TradeWords.intent(text), wares(rows, inventory, text))
+    end
   end
+
+  # The wares of `inventory` that `text` names.
+  defp wares(rows, inventory, text),
+    do: Enum.filter(inventory, &TradeWords.names?(text, Facts.name(rows, &1)))
+
+  # One named ware that the words show or take.
+  defp intended(:show, [item]), do: {:offer, item}
+  defp intended(:buy, [item]), do: {:buy, item}
+  defp intended(_intent, _wares), do: nil
 
   # One named ware is its offer. More than one, or a trade question that
   # names none, is the inventory list.
-  defp named(rows, inventory, text) do
-    case Enum.filter(inventory, &names?(text, Facts.name(rows, &1))) do
-      [item] -> {:offer, item}
-      [] -> if trade?(rows, text), do: :inventory
-      _many -> :inventory
-    end
-  end
+  defp named(_rows, [item], _text), do: {:offer, item}
+  defp named(rows, [], text), do: if(trade?(rows, text), do: :inventory)
+  defp named(_rows, _many, _text), do: :inventory
 
   @doc """
   The rows that the `said` fact `said` adds after it, and the words that the
-  reply adds: the listener's offer when the words ask the price of one of
-  its inventory, else none.
+  reply adds (`Commands.TradeBooking`): the listener's offer, a buy, a
+  payment or a gift of coins, else none.
   """
   @spec book([Facts.row()], map()) :: {[map()], String.t()}
-  def book(rows, %{"speaker" => speaker, "listener" => listener, "words" => words}) do
-    with {:offer, item} <- reply(rows, listener, words),
-         %{} = offer <- offer(rows, {listener, speaker}, item) do
-      {[offer],
-       " #{Facts.name(rows, listener)} offers the #{Facts.name(rows, item)} for #{World.money(offer["copper"])}."}
-    else
-      _no_offer -> {[], ""}
-    end
-  end
+  def book(rows, %{"speaker" => speaker, "listener" => listener, "words" => words}),
+    do: TradeBooking.book(rows, {speaker, listener}, reply(rows, listener, words))
 
   @doc """
   The open `offer` fact of `seller` to `to` for one `item`, at the stock
@@ -99,26 +110,5 @@ defmodule TalesForge.Game.Chronicle.Commands.PriceQuestion do
   defp trade?(rows, text),
     do:
       Regex.match?(@trade, text) or
-        Enum.any?(Facts.items(rows), &names?(text, Facts.name(rows, &1)))
-
-  # True when `text` names the item `name`: its whole name, or one of its
-  # own words ("bread" names "Bread and Cheese"), also with a plural "s".
-  defp names?(text, name) do
-    name = normalize(name)
-    own = String.split(name) -- @generic
-
-    [name | own]
-    |> Enum.reject(&(&1 == ""))
-    |> Enum.any?(fn word ->
-      Regex.match?(~r/\b#{Regex.escape(word)}s?\b/u, text)
-    end)
-  end
-
-  defp normalize(text) do
-    text
-    |> String.downcase()
-    |> String.replace(["’", "'"], "")
-    |> String.split(~r/[^\p{L}\p{N}]+/u, trim: true)
-    |> Enum.join(" ")
-  end
+        Enum.any?(Facts.items(rows), &TradeWords.names?(text, Facts.name(rows, &1)))
 end
