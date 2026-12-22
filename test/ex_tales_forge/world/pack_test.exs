@@ -54,7 +54,7 @@ defmodule TalesForge.World.PackTest do
       assert ale["appearance"] == "a foaming mug of ale"
     end
 
-    test "loads connected graph, pack NPCs, and three fronts" do
+    test "loads connected graph, pack NPCs, and two fronts" do
       pack = Pack.load("tin_valley")
 
       assert pack.adventure_id == "tin_valley"
@@ -65,8 +65,7 @@ defmodule TalesForge.World.PackTest do
 
       assert Map.has_key?(pack.locations, "valley_inn")
       assert pack.locations["valley_inn"]["parent"] == "tin_valley_village"
-      assert "orc_approach" in pack.locations["market_square"]["exits"]
-      assert "orc_nest" in pack.locations["orc_approach"]["exits"]
+      assert "mine_workings" in pack.locations["market_square"]["exits"]
 
       npc_ids = Enum.map(pack.npcs, & &1["id"]) |> Enum.sort()
 
@@ -128,10 +127,9 @@ defmodule TalesForge.World.PackTest do
       assert guild["identity"] =~ "Killing a prospector"
 
       front_ids = Enum.map(pack.fronts, & &1["id"]) |> Enum.sort()
-      assert front_ids == ["miners_guild", "orc_nest", "thing_below"]
+      assert front_ids == ["miners_guild", "thing_below"]
 
       statuses = Map.new(pack.fronts, &{&1["id"], &1["status"]})
-      assert statuses["orc_nest"] == "live"
       assert statuses["miners_guild"] == "live"
       assert statuses["thing_below"] == "dormant"
     end
@@ -268,14 +266,12 @@ defmodule TalesForge.World.PackTest do
 
       fronts = Fronts.list_all(session.id)
       by_id = Map.new(fronts, &{&1.front_id, &1})
-      assert map_size(by_id) == 4
+      assert map_size(by_id) == 3
       assert by_id["tinjacks"].status == "live"
-      assert by_id["orc_nest"].status == "live"
       assert by_id["miners_guild"].status == "live"
       assert by_id["thing_below"].status == "dormant"
-      assert by_id["orc_nest"].runtime_state["clocks"]["alert"]["value"] == "asleep"
       assert by_id["miners_guild"].runtime_state["clocks"]["delay_wagons"]["threshold"] == 8
-      assert Enum.sort(world["live_fronts"]) == ["miners_guild", "orc_nest", "tinjacks"]
+      assert Enum.sort(world["live_fronts"]) == ["miners_guild", "tinjacks"]
 
       ale =
         brenna.runtime_state
@@ -312,7 +308,7 @@ defmodule TalesForge.World.PackTest do
              %FrontInstance{}
              |> FrontInstance.changeset(%{
                game_session_id: session.id,
-               front_id: "orc_nest",
+               front_id: "miners_guild",
                status: "live",
                definition: %{},
                runtime_state: %{}

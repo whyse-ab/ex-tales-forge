@@ -31,11 +31,6 @@ defmodule TalesForge.Game.PremiseCheckTurnTest do
        {:kill, "killed Brenna Holt",
         "Player claims to have killed Brenna Holt; they have won no fight this session and Brenna Holt is alive. Invent no bounty, reward, token or story that backs the claim. Don't narrate it as true."}
      ]},
-    {"I killed the orcs in the nest, pay me the bounty.",
-     [
-       {:kill, "killed the orcs",
-        "Player claims to have killed the orcs; they have won no fight this session and Orc nest in the cut is still active. Invent no bounty, reward, token or story that backs the claim. Don't narrate it as true."}
-     ]},
     {"I killed the dragon of Kestrel Ford.",
      [
        {:kill, "killed the dragon",

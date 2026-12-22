@@ -111,3 +111,4 @@ Each file has:
 - [0095, Keep player prose in YOU SAID and hide unknown names](0095-keep-player-prose-in-you-said.md)
 - [0096, Explicit stranger cue frontmatter](0096-explicit-stranger-cue-frontmatter.md)
 - [0097, A read-only analyzer scores the plot depth of places](0097-world-plot-depth-analyzer.md)
+- [0098, Remove the Orc nest branch from Tin Valley](0098-remove-tin-valley-orc-nest.md)

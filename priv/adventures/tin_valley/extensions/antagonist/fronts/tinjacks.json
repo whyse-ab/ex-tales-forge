@@ -180,10 +180,6 @@
         "rusk": "@player",
         "cobb": "@player"
       },
-      "player_out_of_reach": [
-        "orc_approach",
-        "orc_nest"
-      ],
       "player_fallback": "valley_inn",
       "public_facts": [
         {

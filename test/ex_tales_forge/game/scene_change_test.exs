@@ -101,8 +101,8 @@ defmodule TalesForge.Game.SceneChangeTest do
 
       square = session |> at("market_square") |> intent()
 
-      assert move_target("I nod to Osric and head straight up the rocky path to the cut.", square) ==
-               "orc_approach"
+      assert move_target("I nod to Osric and head out to the west road.", square) ==
+               "west_road"
 
       assert move_target("I head east through the stalls to the mine workings.", square) ==
                "mine_workings"
@@ -111,14 +111,6 @@ defmodule TalesForge.Game.SceneChangeTest do
 
       # Two hops from the inn, in one turn.
       assert move_target("I walk to the mine.", inn) == "mine_workings"
-    end
-
-    test "travel stops at a checkpoint on the way", %{session: session} do
-      mine = session |> at("mine_workings") |> intent()
-
-      # From the mine to the nest goes square → cut → nest; the cut is watched.
-      assert move_target("Caldern, lead the way up that trail to the orc nest.", mine) ==
-               "orc_approach"
     end
 
     test "speaking by name to someone who is elsewhere goes to them (run 761713eb, turn 7)", %{
@@ -294,6 +286,5 @@ defmodule TalesForge.Game.SceneChangeTest do
   test "Movement.terms covers the pack's aliases" do
     world = session().world_state
     assert "square" in Movement.terms("market_square", world["locations"]["market_square"])
-    assert world["locations"]["orc_approach"]["checkpoint"] == true
   end
 end

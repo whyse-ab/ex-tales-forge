@@ -93,18 +93,12 @@ defmodule TalesForge.Game.Chronicle.GoTest do
       chronicle_before = chronicle_tick(id)
       world_before = world(id)["world_tick"]
 
-      assert %{outcome: {:ok, _}} = go(id, me, "/go cut above the nest")
+      assert %{outcome: {:ok, _}} = go(id, me, "/go mine workings")
       move = List.last(facts(id, "move"))
-      assert move["to"] == "orc_approach"
-      assert move["ticks"] >= 2
+      assert move["to"] == "mine_workings"
+      assert move["ticks"] >= 1
       assert chronicle_tick(id) == chronicle_before + move["ticks"]
       assert world(id)["world_tick"] == world_before + move["ticks"]
-    end
-
-    test "a route past a checkpoint stops at the checkpoint", %{id: id, me: me} do
-      assert %{outcome: {:ok, _}} = go(id, me, "/go out")
-      assert %{outcome: {:ok, _}} = go(id, me, "/go orc nest")
-      assert place(id, me) == "orc_approach"
     end
 
     test "the next scene step asks for no second arrival scene", %{id: id, me: me} do

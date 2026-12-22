@@ -30,10 +30,10 @@ defmodule TalesForge.Game.Rules.TravelTest do
 
     test "travel at region scale costs ticks by distance", %{w: w} do
       assert Travel.ticks(w, "market_square", "mine_workings") == 1
-      assert Travel.ticks(w, "valley_inn", "orc_approach") == 2
+      assert Travel.ticks(w, "valley_inn", "west_road") == 1
 
-      assert Travel.minutes(w, "valley_inn", "orc_approach") >
-               Travel.minutes(w, "valley_inn", "mine_workings")
+      assert Travel.minutes(w, "valley_inn", "mine_workings") >
+               Travel.minutes(w, "valley_inn", "west_road")
     end
 
     test "the pack gives numbers for at and cell_m", %{w: w} do
@@ -83,7 +83,7 @@ defmodule TalesForge.Game.Rules.TravelTest do
       assert parents["valley_inn"] == "tin_valley_village"
       assert parents["tin_valley_village"] == "tin_valley_region"
       assert parents["tin_valley_region"] == nil
-      assert parents["orc_nest"] == "orc_approach"
+      assert parents["old_adit"] == "west_road"
       assert parents["inn_yard"] == "tin_valley_village"
     end
 
@@ -108,7 +108,7 @@ defmodule TalesForge.Game.Rules.TravelTest do
     test "go in selects a child by name or the only child", %{w: w} do
       assert Movement.way_in(w, "tin_valley_village", "I go into the tavern") == "valley_inn"
       assert Movement.way_in(w, "tin_valley_village", "I go inside") == nil
-      assert Movement.way_in(w, "orc_approach", "I go in") == "orc_nest"
+      assert Movement.way_in(world(@tree), "west_road", "I go in") == "old_adit"
     end
 
     test "travel goes up the tree and down again within 3 steps", %{w: w} do
@@ -116,8 +116,9 @@ defmodule TalesForge.Game.Rules.TravelTest do
       assert Movement.route(w, "valley_inn", "tin_valley_region") == {:ok, "tin_valley_region"}
     end
 
-    test "checkpoints still stop travel", %{w: w} do
-      assert Movement.route(w, "tin_valley_region", "orc_nest") == {:ok, "orc_approach"}
+    test "checkpoints still stop travel" do
+      w = put_in(world(@tree), ["locations", "west_road", "checkpoint"], true)
+      assert Movement.route(w, "tin_valley_region", "old_adit") == {:ok, "west_road"}
     end
 
     test "the intent step reads go out, go in and go back to the village", %{w: w} do
