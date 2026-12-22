@@ -13,7 +13,7 @@ defmodule TalesForge.Characters.Roster.NpcBlock do
   @doc """
   The block of the NPC `inst`, with `score`, its relationship to the
   character. `opts`: `:stock`, the stock on the chronicle of each NPC by slug
-  (#920), `:inventory`, the items that the NPC carries, and `:hooks`, the chronicle view of the hooks and allowed moves
+  (#920), `:inventory`, the items that the character carries, and `:hooks`, the chronicle view of the hooks and allowed moves
   (#899, `TalesForge.Characters.Roster.Hooks`).
   """
   @spec of(Person.t(), number(), keyword()) :: map()

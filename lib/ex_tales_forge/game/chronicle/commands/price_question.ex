@@ -3,13 +3,16 @@ defmodule TalesForge.Game.Chronicle.Commands.PriceQuestion do
   A price question in a `/say` (#989, decision 0053). Pure: Elixir reads the
   words, and no LLM decides the reply.
 
-  When the listener sells goods (it has inventory, as `Cast.seller/2` reads it)
+  Coins handed over with no question ("Here's a silver") are a payment or a
+  gift, also when the listener sells nothing. A question never books coins.
+
+  When the listener sells items (it has inventory, as `Cast.seller/2` reads it)
   and the words are a question:
 
     * a question that names one item of the listener's inventory is `{:offer, item}`:
       the engine opens the listener's offer of one item, at the stock price
       (`Facts.price/3`), to the speaker. Nothing moves.
-    * a question about trade that names no ware, or names more than one, is
+    * a question about trade that names no item, or names more than one, is
       `:inventory`: the listener tells its inventory and prices (`Facts.items_for_sale/2`).
       No offer opens.
 
@@ -47,23 +50,24 @@ defmodule TalesForge.Game.Chronicle.Commands.PriceQuestion do
     inventory = item_ids(rows, listener)
 
     cond do
-      inventory == [] -> nil
+      question?(words, text) and inventory == [] -> nil
+      question?(words, text) -> named(rows, items(rows, inventory, text), text)
       copper = TradeWords.paid(text) -> {:pay, copper}
-      question?(words, text) -> named(rows, wares(rows, inventory, text), text)
-      true -> intended(TradeWords.intent(text), wares(rows, inventory, text))
+      inventory == [] -> nil
+      true -> intended(TradeWords.intent(text), items(rows, inventory, text))
     end
   end
 
-  # The wares of `inventory` that `text` names.
-  defp wares(rows, inventory, text),
+  # The items of `inventory` that `text` names.
+  defp items(rows, inventory, text),
     do: Enum.filter(inventory, &TradeWords.names?(text, Facts.name(rows, &1)))
 
-  # One named ware that the words show or take.
+  # One named item that the words show or take.
   defp intended(:show, [item]), do: {:offer, item}
   defp intended(:buy, [item]), do: {:buy, item}
-  defp intended(_intent, _wares), do: nil
+  defp intended(_intent, _items), do: nil
 
-  # One named ware is its offer. More than one, or a trade question that
+  # One named item is its offer. More than one, or a trade question that
   # names none, is the inventory list.
   defp named(_rows, [item], _text), do: {:offer, item}
   defp named(rows, [], text), do: if(trade?(rows, text), do: :inventory)

@@ -1,5 +1,5 @@
 defmodule TalesForge.Characters.ActorSheetTest do
-  @moduledoc "#1138: the NPC Actor sheet has one inventory with the goods for sale."
+  @moduledoc "#1138: the NPC Actor sheet has one inventory with the items for sale."
   use TalesForge.DataCase, async: false
 
   alias TalesForge.Characters
@@ -34,7 +34,7 @@ defmodule TalesForge.Characters.ActorSheetTest do
     refute Map.has_key?(sheet, "stock")
   end
 
-  test "carried items and goods for sale are in the same inventory" do
+  test "carried items and items for sale are in the same inventory" do
     {:ok, session} = Sessions.create_session(%{adventure_id: "tin_valley"})
     sheet = sheet(session, [%{name: "Hammer", quantity: 1}])
 

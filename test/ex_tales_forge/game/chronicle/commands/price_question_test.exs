@@ -180,6 +180,40 @@ defmodule TalesForge.Game.Chronicle.Commands.PriceQuestionTest do
       assert purse(@forge, facts, "me") == 490
     end
 
+    test "handing coins to a character who sells nothing gives them (#983)" do
+      rows =
+        @forge ++
+          Chronicle.rows([
+            %{"fact" => "thing", "id" => "rusk", "name" => "Rusk", "kind" => "person"},
+            %{"fact" => "purse", "who" => "rusk", "copper" => 0}
+          ])
+
+      assert PriceQuestion.reply(rows, "rusk", "I hand you a silver") == {:pay, 10}
+
+      {facts, line} =
+        PriceQuestion.book(rows, %{
+          "speaker" => "me",
+          "listener" => "rusk",
+          "words" => "I hand you a silver"
+        })
+
+      assert line == " You give 1 silver to Rusk."
+      assert purse(rows, facts, "me") == 490
+      assert purse(rows, facts, "rusk") == 10
+    end
+
+    test "a payment question books no coins" do
+      rows = @forge ++ Chronicle.rows([@offer])
+      assert PriceQuestion.reply(rows, "smith", "Can I pay 2 silver for it?") != {:pay, 20}
+      {facts, _line} = PriceQuestion.book(rows, said(rows, "Can I pay 2 silver for it?"))
+      assert purse(rows, facts, "me") == 500
+      assert purse(rows, facts, "smith") == 0
+    end
+
+    test "a payment question to a character who sells nothing gives no reply" do
+      assert PriceQuestion.reply(@rows, "rusk", "Can I pay 2 silver for it?") == nil
+    end
+
     test "small talk books nothing" do
       assert PriceQuestion.book(@forge, said(@forge, "Fine work, smith.")) == {[], ""}
     end
