@@ -107,11 +107,10 @@ defmodule TalesForge.Game.Context do
 
   # Where the living people who are not here are.
   defp npc_locations(cast, present_npcs) do
-    cast
-    |> Cast.sorted()
-    |> Enum.reject(&(&1.slug in present_npcs or &1.vitality == "dead"))
-    |> Enum.filter(&is_binary(&1.location_id))
-    |> Map.new(&{&1.slug, %{"name" => &1.name || &1.slug, "location_id" => &1.location_id}})
+    for m <- Cast.sorted(cast),
+        m.slug not in present_npcs and m.vitality != "dead" and is_binary(m.location_id),
+        into: %{},
+        do: {m.slug, %{"name" => m.name || m.slug, "location_id" => m.location_id}}
   end
 
   @doc """
@@ -253,19 +252,13 @@ defmodule TalesForge.Game.Context do
     growth = Map.get(context, :rest_growth) || %{}
 
     improved =
-      growth
-      |> Map.get(:attempts, [])
-      |> Enum.filter(&(&1["improved"] == true))
-      |> Enum.map(&skill_words(&1["skill"]))
-      |> Enum.uniq()
+      for %{"improved" => true, "skill" => skill} <- Map.get(growth, :attempts, []),
+          uniq: true,
+          do: skill_words(skill)
 
-    pending = growth |> Map.get(:needs_reflection, []) |> Enum.map(&skill_words/1)
+    pending = Enum.map(Map.get(growth, :needs_reflection, []), &skill_words/1)
 
-    if growth[:now] do
-      growth_now_section(improved)
-    else
-      rest_lines(improved, pending)
-    end
+    if growth[:now], do: growth_now_section(improved), else: rest_lines(improved, pending)
   end
 
   # A physical skill that improved at the end of this turn (decision
@@ -279,24 +272,25 @@ defmodule TalesForge.Game.Context do
       ".\n" <> @growth_hint
   end
 
-  defp rest_lines(improved, pending) do
-    lines =
-      [
-        improved != [] &&
-          "While the character slept, past failures sank in. They wake a little surer at: " <>
-            Enum.join(improved, ", ") <> ".",
-        pending != [] &&
-          Enum.map_join(pending, "\n", fn skill ->
-            "Their #{skill} has outgrown simple practice; they need to reflect on it " <>
-              "(think it over, practise or study it deliberately, or train with someone better)."
-          end)
-      ]
-      |> Enum.filter(&is_binary/1)
+  defp rest_lines([], []), do: nil
 
-    if lines == [],
-      do: nil,
-      else: "## Rest: what sank in\n" <> Enum.join(lines, "\n") <> "\n" <> @growth_hint
+  defp rest_lines(improved, pending) do
+    lines = slept(improved) ++ Enum.map(pending, &reflect/1)
+    "## Rest: what sank in\n" <> Enum.join(lines, "\n") <> "\n" <> @growth_hint
   end
+
+  defp slept([]), do: []
+
+  defp slept(improved),
+    do: [
+      "While the character slept, past failures sank in. They wake a little surer at: " <>
+        Enum.join(improved, ", ") <> "."
+    ]
+
+  defp reflect(skill),
+    do:
+      "Their #{skill} has outgrown simple practice; they need to reflect on it " <>
+        "(think it over, practise or study it deliberately, or train with someone better)."
 
   defp skill_words(skill), do: String.replace(to_string(skill), "_", " ")
 

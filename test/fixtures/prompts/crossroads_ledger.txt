@@ -728,6 +728,9 @@ Rules:
 adventure: crossroads_ledger
 character: Elara Voss (human)
 
+## Reasoning (INT)
+When the character inspects a clue or an odd detail, add one short inner observation about what looks odd or deliberate.
+
 ---
 
 ## Opening scene (The Weary Pilgrim) — already told to the player
@@ -1486,6 +1489,9 @@ Output:
 ## Session (fixed for this session)
 adventure: crossroads_ledger
 character: Elara Voss (human)
+
+## Reasoning (INT)
+When the character inspects a clue or an odd detail, add one short inner observation about what looks odd or deliberate.
 
 ---
 
@@ -2270,6 +2276,9 @@ Output:
 ## Session (fixed for this session)
 adventure: crossroads_ledger
 character: Elara Voss (human)
+
+## Reasoning (INT)
+When the character inspects a clue or an odd detail, add one short inner observation about what looks odd or deliberate.
 
 ---
 

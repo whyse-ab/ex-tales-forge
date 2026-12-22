@@ -27,17 +27,21 @@ defmodule TalesForge.Game.Chronicle.Memories do
 
   def earned(rows, new) do
     all = rows ++ new
-    seen = MapSet.new(Facts.facts(all, "memory"), &{&1["who"], &1["key"]})
     facts = for %{kind: @fact, payload: p} <- new, do: p
 
-    all
-    |> players()
-    |> Enum.flat_map(
-      &for(m <- beats(context({all, rows}, facts, &1), facts), do: Map.put(m, "who", &1))
+    for(
+      who <- players(all),
+      m <- beats(context({all, rows}, facts, who), facts),
+      do: Map.put(m, "who", who)
     )
-    |> Enum.uniq()
-    |> Enum.reject(&MapSet.member?(seen, {&1["who"], &1["key"]}))
+    |> fresh(all)
     |> Enum.map(&row(List.last(new).tick, &1))
+  end
+
+  # The memories with a key that the chronicle does not have yet, once each.
+  defp fresh(memories, all) do
+    seen = MapSet.new(Facts.facts(all, "memory"), &{&1["who"], &1["key"]})
+    memories |> Enum.uniq() |> Enum.reject(&MapSet.member?(seen, {&1["who"], &1["key"]}))
   end
 
   @doc """

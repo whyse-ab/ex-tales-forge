@@ -711,6 +711,9 @@ Output:
 adventure: tin_valley
 character: Elara Voss (human)
 
+## Reasoning (INT)
+When the character inspects a clue or an odd detail, add one short inner observation about what looks odd or deliberate.
+
 ## Starting memories — the character remembers this
 The player knows these memories. Keep to them and build on them.
 - The job & terms: Elin Harrow hired you last at the Drover's Rest in Ferrow. Ten of Tin Valley's twelve miners died in a spring cave-in, and the widows are working the seam themselves. Your job is to keep the village safe and get their tin back over the pass before winter closes the road, with the Miners Guild waiting for them to slip. Elin said time is tight and that her mother Marit will lay out the rest in the valley. Pay: board in Tin Valley, a share of the sale, and coin only after the tin sells in Ferrow.
