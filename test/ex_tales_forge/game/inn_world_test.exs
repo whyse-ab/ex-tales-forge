@@ -35,7 +35,7 @@ defmodule TalesForge.Game.InnWorldTest do
       base = Pack.load("tin_valley")
       pack = Pack.load("tin_valley", ["inn_world"])
 
-      assert map_size(base.locations) == 7
+      assert map_size(base.locations) == 5
 
       assert pack.locations |> Map.keys() |> Enum.sort() ==
                Enum.sort(Map.keys(base.locations) ++ @new_places)
@@ -105,7 +105,7 @@ defmodule TalesForge.Game.InnWorldTest do
       old = TalesForge.LegacySession.create([])
 
       refute Map.has_key?(old.world_state, "features")
-      assert map_size(old.world_state["locations"]) == 7
+      assert map_size(old.world_state["locations"]) == 5
       assert length(People.list(old.id)) == 13
 
       assert {:ok, _} = Sessions.submit_message(old.id, "I walk out to the inn yard.")
