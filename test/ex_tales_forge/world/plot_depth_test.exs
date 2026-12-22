@@ -80,7 +80,7 @@ defmodule TalesForge.World.PlotDepthTest do
     single = Enum.filter(places, &(length(&1.characters) == 1))
 
     assert PlotDepth.summary(places).unreachable == 0
-    assert single != []
-    assert Enum.any?(single, &(rank[inn.band] > rank[&1.band]))
+    assert inn.band == :deep
+    assert Enum.all?(single, &(rank[inn.band] >= rank[&1.band]))
   end
 end

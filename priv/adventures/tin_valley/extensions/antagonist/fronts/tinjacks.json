@@ -68,6 +68,16 @@
       "event_on_notice": "tinjacks.unseen"
     },
     {
+      "id": "road_watch",
+      "on": "enter",
+      "location_id": "west_road",
+      "unless_skill": [
+        "stealth"
+      ],
+      "event": "tinjacks.road_watched",
+      "event_on_notice": "tinjacks.unseen"
+    },
+    {
       "id": "fight_the_tinjacks",
       "on": "combat",
       "target_in": [
@@ -105,6 +115,12 @@
     {
       "id": "trouble_grows",
       "on_event": "time.passed",
+      "clock": "trouble",
+      "delta": 1
+    },
+    {
+      "id": "road_watched",
+      "on_event": "tinjacks.road_watched",
       "clock": "trouble",
       "delta": 1
     },

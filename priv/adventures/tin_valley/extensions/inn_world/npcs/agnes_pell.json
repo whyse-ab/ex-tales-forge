@@ -1,0 +1,49 @@
+{
+  "id": "agnes_pell",
+  "derive": {
+    "race": "human",
+    "standing": "commoner",
+    "occupation": "laborer"
+  },
+  "motivations": {
+    "mood": "anxious",
+    "personality_traits": {
+      "openness": 5,
+      "conscientiousness": 7,
+      "extraversion": 3,
+      "agreeableness": 8,
+      "neuroticism": 8
+    }
+  },
+  "hooks": [
+    {
+      "id": "salve_visit",
+      "text": "She comes to Old Maude for a salve for her youngest, and she stays long to hear Maude talk about the old days."
+    },
+    {
+      "id": "buyout_offer",
+      "text": "She keeps Osric's offer of 4 gold for her share folded in her apron. She has not said no, and she has told no one in the Market Square."
+    },
+    {
+      "id": "sister_brenna",
+      "text": "Her sister Brenna Holt backs her quietly. Agnes wants Brenna at her side when she asks the widows to sell."
+    },
+    {
+      "id": "shares_gone",
+      "text": "She has no one to send down the mine workings, so her share of the tin is almost gone. She wants a fair price and food for the winter."
+    }
+  ],
+  "maslow": "safety",
+  "concerns": [
+    {
+      "text": "Feed her three children through the winter",
+      "focus": "food for the winter",
+      "priority": 8
+    },
+    {
+      "text": "Get a fair price for her share before it is gone",
+      "focus": "a fair price",
+      "priority": 7
+    }
+  ]
+}

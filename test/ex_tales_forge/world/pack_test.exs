@@ -200,8 +200,9 @@ defmodule TalesForge.World.PackTest do
       npc_ids = session.id |> People.list() |> Enum.map(& &1.npc_id)
 
       assert npc_ids ==
-               ~w(aldo_of_brennick cobb drover elin_harrow guild_man guild_man_2 guild_steward herb_wife ide_fenn) ++
-                 ~w(innkeep jessop_wray lem_drury marit_harrow ness_corrow old_rook pip prospector rusk smith stable_lad wil_carrow)
+               ~w(agnes_pell aldo_of_brennick cobb drover elias_crane elin_harrow guild_man guild_man_2) ++
+                 ~w(guild_steward herb_wife ide_fenn innkeep jessop_wray lem_drury marit_harrow ness_corrow) ++
+                 ~w(old_rook pip prospector rusk smith stable_lad wil_carrow)
 
       assert world["present_npcs"] ==
                ~w(aldo_of_brennick elin_harrow guild_man innkeep marit_harrow ness_corrow wil_carrow)

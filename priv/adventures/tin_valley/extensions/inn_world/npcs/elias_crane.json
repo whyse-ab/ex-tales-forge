@@ -1,0 +1,45 @@
+{
+  "id": "elias_crane",
+  "derive": {
+    "race": "human",
+    "standing": "commoner",
+    "occupation": "soldier"
+  },
+  "motivations": {
+    "mood": "withdrawn",
+    "personality_traits": {
+      "openness": 3,
+      "conscientiousness": 2,
+      "extraversion": 2,
+      "agreeableness": 7,
+      "neuroticism": 9
+    }
+  },
+  "hooks": [
+    {
+      "id": "survey_stake",
+      "text": "He found a Guild survey stake in the rubble when he dug out the dead. He keeps it hidden in his saddlebag and tells no one in the Market Square."
+    },
+    {
+      "id": "watches_pip",
+      "text": "He sees Pip whistle from the rocks above the road. He knows the boy is Rusk's lookout, and he lets it go to avoid a choice."
+    },
+    {
+      "id": "drinks_with_hob",
+      "text": "He drinks the Valley Inn's ale out here, away from the widows. He says the cave-in was an accident, because murder would make him act."
+    }
+  ],
+  "maslow": "safety",
+  "concerns": [
+    {
+      "text": "Stay out of the fight between the widows and the Guild",
+      "focus": "not choosing a side",
+      "priority": 8
+    },
+    {
+      "text": "Keep the survey stake hidden until he knows what it means",
+      "focus": "the survey stake",
+      "priority": 6
+    }
+  ]
+}
