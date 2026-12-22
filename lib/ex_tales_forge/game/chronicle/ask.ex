@@ -27,8 +27,9 @@ defmodule TalesForge.Game.Chronicle.Ask do
   the persist step writes it with the turn row (#930, #1093).
   """
   @spec read(State.t()) :: {t() | nil, State.t()}
-  def read(%State{session: %{id: id}, raw_action: command} = turn) when is_binary(command) do
-    with {:ok, parsed} <- Commands.Ask.parse(String.split(command)),
+  def read(%State{session: %{id: id}, raw_action: command, opts: opts} = turn)
+      when is_binary(command) do
+    with {:ok, parsed} <- parse_ask(opts[:ask], command),
          player when is_binary(player) <- Cast.player(id) do
       answer(turn, Map.merge(parsed, %{id: id, player: player, command: command}))
     else
@@ -37,6 +38,12 @@ defmodule TalesForge.Game.Chronicle.Ask do
   end
 
   def read(turn), do: {nil, turn}
+
+  defp parse_ask(%{"person" => person, "hook" => hook}, _command)
+       when is_binary(person) and is_binary(hook),
+       do: {:ok, %{person: person, hook: hook}}
+
+  defp parse_ask(_ask, command), do: Commands.Ask.parse(String.split(command))
 
   defp answer(turn, %{id: id, player: player, hook: word} = ask) do
     rows = State.rows(turn)

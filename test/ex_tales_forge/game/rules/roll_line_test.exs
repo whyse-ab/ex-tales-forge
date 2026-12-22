@@ -57,6 +57,17 @@ defmodule TalesForge.Game.Rules.RollLineTest do
       ]
     }
 
-    assert RollLine.text(mechanical) == "Climbing: d20 17 vs 4: failure."
+    assert RollLine.text(mechanical) == "Climbing: rolled 17, needed 4 or under — failure."
+  end
+
+  test "a roll-under failure line explains the target clearly (#1171)" do
+    mechanical = %{
+      "skill" => "persuasion",
+      "roll" => 19,
+      "effective_skill" => 3,
+      "outcome" => "failure"
+    }
+
+    assert RollLine.text(mechanical) == "Persuasion: rolled 19, needed 3 or under — failure."
   end
 end

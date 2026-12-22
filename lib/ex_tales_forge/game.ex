@@ -48,6 +48,7 @@ defmodule TalesForge.Game do
   alias TalesForge.Game.Intent.Bands
   alias TalesForge.Game.Intent.Calibration
   alias TalesForge.Game.Intent.Clarify
+  alias TalesForge.Game.Labels
   alias TalesForge.Game.OutcomeRecord
   alias TalesForge.Game.PlayPanel
   alias TalesForge.Game.Processor.Scene
@@ -144,6 +145,10 @@ defmodule TalesForge.Game do
   @doc "The coins as gold, silver and copper (`TalesForge.Game.PlayPanel.format_coins/1`)."
   @spec format_coins(term()) :: String.t()
   defdelegate format_coins(coins), to: PlayPanel
+
+  @doc "Turns an internal snake_case key into a plain-English label (`TalesForge.Game.Labels.humanize/1`)."
+  @spec humanize(String.t() | atom() | nil) :: String.t() | nil
+  defdelegate humanize(value), to: Labels
 
   # Rules
 

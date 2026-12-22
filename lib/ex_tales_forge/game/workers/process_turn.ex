@@ -43,7 +43,8 @@ defmodule TalesForge.Workers.ProcessTurn do
       gm_quote: args["gm_quote"],
       gm_note: args["gm_note"],
       founder: args["founder"],
-      said: args["said"] == true
+      said: args["said"] == true,
+      ask: args["ask"]
     ]
 
     request = Request.new(session_id, {raw_action, player_action}, gm)

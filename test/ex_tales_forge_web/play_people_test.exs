@@ -99,7 +99,7 @@ defmodule TalesForgeWeb.PlayPeopleTest do
 
       assert html =~ "Brenna Holt"
       assert html =~ ~r/<span[^>]*aria-hidden="true"[^>]*>\s*BH\s*<\/span>/
-      assert length(Regex.scan(~r/>\s*innkeep\s*</, html)) == 1
+      assert length(Regex.scan(~r/>\s*Innkeep\s*</, html)) == 1
     end
   end
 
@@ -112,7 +112,7 @@ defmodule TalesForgeWeb.PlayPeopleTest do
 
     defp tagged(priorities) do
       html = render_component(&PlayPeople.present_people/1, people: people(priorities))
-      length(Regex.scan(~r/innkeep<span> · troubled<\/span>/, html))
+      length(Regex.scan(~r/Innkeep<span> · troubled<\/span>/, html))
     end
 
     test "all troubled: no one gets the tag" do
@@ -126,5 +126,13 @@ defmodule TalesForgeWeb.PlayPeopleTest do
     test "the moods differ: the troubled person gets the tag" do
       assert tagged([9, 2, 3]) == 1
     end
+  end
+
+  test "humanizes raw snake_case roles in the Present panel (#1169)" do
+    steward = %{person(nil, "Osric Vane") | id: "osric", role: "guild_steward"}
+    html = render_component(&PlayPeople.present_people/1, people: [steward])
+
+    assert html =~ "Guild steward"
+    refute html =~ "guild_steward"
   end
 end

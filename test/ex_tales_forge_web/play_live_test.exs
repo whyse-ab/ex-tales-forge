@@ -88,7 +88,12 @@ defmodule TalesForgeWeb.PlayLiveTest do
 
       {:ok, view, html} = live(conn, ~p"/play/#{session.id}")
 
-      assert has_element?(view, "[data-roll-line]", "Climbing: d20 17 vs 5: failure.")
+      assert has_element?(
+               view,
+               "[data-roll-line]",
+               "Climbing: rolled 17, needed 5 or under — failure."
+             )
+
       assert has_element?(view, "[data-roll-line]", "Skill improved: climbing +1 (4 to 5)")
       assert has_element?(view, "#character-skills [data-skill=climbing]")
       assert has_element?(view, "#character-skills [data-skill=stealth]")

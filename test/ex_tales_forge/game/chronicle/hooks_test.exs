@@ -172,10 +172,17 @@ defmodule TalesForge.Game.Chronicle.HooksTest do
       assert Enum.find(npc, &(&1.verb == "offer_lead")).targets |> Enum.member?("osric_shares")
       refute Enum.any?(player, &(&1.verb == "offer_lead"))
 
+      refute Enum.any?(player, &(&1.verb == "/ask"))
+
+      Chronicle.seed(id, rows(id), [%{"fact" => "knows", "who" => me, "person" => brenna}])
+      known_player = Allowed.allowed(rows(id), me, me)
+
       assert Enum.any?(
-               player,
-               &(&1.verb == "/ask" and "brenna holt about osric_shares" in &1.targets)
+               known_player,
+               &(&1.verb == "/ask" and "brenna holt about osric shares" in &1.targets)
              )
+
+      player = known_player
 
       # Slash autocomplete reads the merged result.
       assert Game.slash_commands(id, me) == player

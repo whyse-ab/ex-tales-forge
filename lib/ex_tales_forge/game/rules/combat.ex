@@ -822,14 +822,14 @@ defmodule TalesForge.Game.Rules.RollLine do
   The roll line of `mechanical`, or nil.
 
       iex> TalesForge.Game.Rules.RollLine.text(%{"skill" => "climbing", "roll" => 17, "effective_skill" => 4, "outcome" => "failure"})
-      "Climbing: d20 17 vs 4: failure."
+      "Climbing: rolled 17, needed 4 or under — failure."
       iex> TalesForge.Game.Rules.RollLine.text(%{"skill" => "stealth", "roll" => 1, "effective_skill" => 8, "outcome" => "success"})
-      "Stealth: d20 1 vs 8: success."
+      "Stealth: rolled 1, needed 8 or under — success."
       iex> TalesForge.Game.Rules.RollLine.text(%{"skill" => "insight", "roll" => 10, "effective_skill" => 8, "outcome" => "partial_success"})
-      "Insight: d20 10 vs 8: partial success."
+      "Insight: rolled 10, needed 8 or under — partial success."
       iex> TalesForge.Game.Rules.RollLine.text(%{"skill" => "melee_combat", "roll" => 18, "effective_skill" => 2, "outcome" => "failure",
       ...>   "improvements" => [%{"skill" => "melee_combat", "roll" => 14, "raw_skill" => 1, "improved" => true, "gain" => 1}]})
-      "Melee combat: d20 18 vs 2: failure. Skill improved: melee combat +1 (1 to 2)."
+      "Melee combat: rolled 18, needed 2 or under — failure. Skill improved: melee combat +1 (1 to 2)."
       iex> TalesForge.Game.Rules.RollLine.text(%{"outcome" => "none", "improvements" => []})
       nil
   """
@@ -849,7 +849,7 @@ defmodule TalesForge.Game.Rules.RollLine do
 
   defp roll_text(%{"skill" => skill, "roll" => roll, "outcome" => outcome} = m)
        when is_binary(skill) and is_integer(roll) do
-    "#{String.capitalize(skill_name(skill))}: d20 #{roll} vs #{m["effective_skill"]}: #{outcome_word(outcome)}."
+    "#{String.capitalize(skill_name(skill))}: rolled #{roll}, needed #{m["effective_skill"]} or under — #{outcome_word(outcome)}."
   end
 
   defp roll_text(_mechanical), do: nil

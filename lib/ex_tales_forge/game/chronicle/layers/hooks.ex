@@ -9,21 +9,25 @@ defmodule TalesForge.Game.Chronicle.Layers.Hooks do
   alias TalesForge.Game.Chronicle.Facts
   alias TalesForge.Game.Chronicle.Hooks
   alias TalesForge.Game.Chronicle.Layers
+  alias TalesForge.Game.Chronicle.Names
 
   @doc "The hook commands of the visible layer: `/ask` and `offer_lead`."
   @spec visible([Facts.row()], String.t(), [String.t()]) :: [Facts.allowed()]
   def visible(rows, actor, people) do
-    Layers.verb(Commands.Ask, ask_targets(rows, people)) ++
+    Layers.verb(Commands.Ask, ask_targets(rows, actor, people)) ++
       Layers.verb(Commands.OfferLead, Hooks.known(rows, actor))
   end
 
-  # The targets of /ask: "<person> about <hook>" for each perceived person
-  # and each hook that person knows.
-  defp ask_targets(rows, people) do
+  # The targets of /ask: "<person> about <topic>" for each perceived person
+  # whose name `actor` knows and each hook that person knows.
+  defp ask_targets(rows, actor, people) do
     for person <- people,
+        Names.knows?(rows, actor, person),
         hook <- Hooks.known(rows, person),
-        do: "#{Facts.word(rows, person)} about #{hook}"
+        do: "#{Facts.word(rows, person)} about #{topic_label(hook)}"
   end
+
+  defp topic_label(hook), do: String.replace(hook, "_", " ")
 
   @doc """
   "Hook already offered to this character": the `offer_lead <hook>` moves
