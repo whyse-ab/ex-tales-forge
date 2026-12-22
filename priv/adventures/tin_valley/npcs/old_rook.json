@@ -47,5 +47,19 @@
       "focus": "the mules",
       "priority": 6
     }
+  ],
+  "hooks": [
+    {
+      "id": "forge_repairs",
+      "text": "Before the Day 26 roll-out he needs Brask's forge to check the wagon axles and tighten the iron tires; he asks anyone heading past the yard to tell Hilde Brask he is bringing the heavy wain over at first light."
+    },
+    {
+      "id": "pass_snow_clock",
+      "text": "He watches the grey cloud banks building over the West road and mutters that an early snow on the pass will trap the tin wagons if they lose even two days."
+    },
+    {
+      "id": "missing_wagon_pin",
+      "text": "He noticed Aldo of Brennick hovering alone around the wagons and harness at dusk, and now a removable wagon pin is missing — pulled clean without breaking the axle, stalling loading."
+    }
   ]
 }

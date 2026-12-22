@@ -31,7 +31,11 @@
   "hooks": [
     {
       "id": "dusk_watcher",
-      "text": "For a copper a stranger can help him muck out the stable, and he talks while he works. From the inn yard he sees who slips out of the inn's back door at dusk: twice a broad-shouldered man in a faded cloak took the lane toward the west road and came back after dark. He knows the back ways from the yard to the forge, the cottage and the west road."
+      "text": "For a copper a stranger can help him muck out the stable, and he talks while he works. From the inn yard he sees who slips out of the inn's back door at dusk: twice a broad-shouldered man in a faded soldier's cloak took the lane toward the West road and the Old mine tunnel turnoff, and came back after dark. He knows the back ways from the yard to Brask's forge, Maude's cottage and the West road."
+    },
+    {
+      "id": "mine_timbers",
+      "text": "Before his father died in the collapse, he grumbled about thin timber props down in the Mine workings. Wil wants someone to check in with Jessop Wray and ask whether the new bracing holds."
     }
   ]
 }

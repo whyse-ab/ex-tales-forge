@@ -33,6 +33,17 @@
       "event": "player.dawdled"
     },
     {
+      "id": "inn_yard_tampering",
+      "on": "interact",
+      "location_id": "inn_yard",
+      "target_in": [
+        "drovers' wagons",
+        "stable",
+        "back door"
+      ],
+      "event": "player.dawdled"
+    },
+    {
       "id": "survey_interference",
       "on": "interact",
       "location_id": "mine_workings",
@@ -75,7 +86,7 @@
       "location_id": "old_adit",
       "target_in": [
         "loose timber",
-        "adit mouth"
+        "tunnel mouth"
       ],
       "event": "player.dawdled"
     }

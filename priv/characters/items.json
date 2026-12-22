@@ -12,6 +12,24 @@
       "copper_value": 0
     },
     {
+      "id": "water_gate_pin",
+      "name": "Iron water-gate pin",
+      "copper_value": 4,
+      "appearance": "an oiled iron water-gate pin wrapped in waxed cloth"
+    },
+    {
+      "id": "wagon_pin",
+      "name": "Wagon pin",
+      "copper_value": 3,
+      "appearance": "an oiled iron wagon pin wrapped in waxed cloth"
+    },
+    {
+      "id": "guild_tally_slip",
+      "name": "Stamped Guild tally slip",
+      "copper_value": 0,
+      "appearance": "a waxed tally slip stamped with the Miners' Guild seal and wagon dates in Osric Vane's hand"
+    },
+    {
       "id": "lockbox_key",
       "name": "lockbox key",
       "copper_value": 1
