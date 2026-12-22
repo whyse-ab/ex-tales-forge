@@ -22,6 +22,7 @@ defmodule TalesForge.Game.Context do
   alias TalesForge.Game.Actions.MechanicalResolution
   alias TalesForge.Game.Checks.Gestures
   alias TalesForge.Game.Chronicle
+  alias TalesForge.Game.Chronicle.Memories, as: EarnedMemories
   alias TalesForge.Game.Chronicle.Start.Memories
   alias TalesForge.Game.Rules.Mechanics
   alias TalesForge.Game.Schemas.GameSession
@@ -180,8 +181,16 @@ defmodule TalesForge.Game.Context do
       cast: cast,
       opening_scene: opening,
       recent_gestures: recent_gestures(session),
-      strangers: Chronicle.Strangers.of(session.id)
+      strangers: Chronicle.Strangers.of(session.id),
+      memories: earned_memories(session)
     }
+  end
+
+  # The active earned memories of the player character, newest first (#1173).
+  defp earned_memories(session) do
+    int = get_in(session.world_state || %{}, ["character", "stats", "INT"])
+    who = Chronicle.Cast.player(session.id)
+    EarnedMemories.active(Chronicle.load(session.id), who, int).earned
   end
 
   # The opening already told the place's blurb: the GM gets it once.
@@ -371,7 +380,57 @@ defmodule TalesForge.Game.Context do
     #{Memories.prompt(world["starting_memories"])}
     """
     |> String.trim()
+    |> Kernel.<>("\n\n" <> reasoning_cue(get_in(character, ["stats", "INT"])))
   end
+
+  @doc """
+  The GM cue for how deep the player character thinks when it inspects a
+  clue or an odd detail, from its INT (3 to 18, #1173). The cue asks
+  questions and never solves the mystery.
+
+      iex> TalesForge.Game.Context.reasoning_cue(10) =~ "raw physical facts"
+      true
+      iex> TalesForge.Game.Context.reasoning_cue(16) =~ "who benefits"
+      true
+  """
+  @spec reasoning_cue(term()) :: String.t()
+  def reasoning_cue(int) do
+    "## Reasoning (INT)
+" <> reasoning_band(EarnedMemories.int(int))
+  end
+
+  defp reasoning_band(int) when int <= 11,
+    do:
+      "When the character inspects a clue or an odd detail, give the raw physical facts only. Give no deduction."
+
+  defp reasoning_band(int) when int <= 13,
+    do:
+      "When the character inspects a clue or an odd detail, add one short inner observation about what looks odd or deliberate."
+
+  defp reasoning_band(int) when int <= 15,
+    do:
+      "When the character inspects a clue or an odd detail, add one short inner observation about what looks odd or deliberate, " <>
+        "and one short inner \"why\" question about what the physical facts imply (for example: why were the missing parts kept freshly oiled, not destroyed?)."
+
+  defp reasoning_band(_int),
+    do:
+      "When the character inspects a clue or an odd detail, add one short inner observation about what looks odd or deliberate, " <>
+        "one short inner \"why\" question about what the physical facts imply, and one sharp open question about motive or who benefits. " <>
+        "Never name a suspect and never solve the mystery for the player."
+
+  @doc "The earned memories of the GM context as a per-turn prompt section, or nil with none (#1173)."
+  @spec memories_section(map()) :: String.t() | nil
+  def memories_section(%{memories: [_ | _] = memories}) do
+    lines = Enum.map_join(memories, "
+", &"- #{&1["title"]}: #{&1["text"]}")
+
+    "## Earned memories — newest first
+" <>
+      "The character remembers these things from play. Keep to them and build on them.
+" <> lines
+  end
+
+  def memories_section(_context), do: nil
 
   # Already told to the player before turn 1. Keep it on every GM turn so the
   # model doesn't re-narrate the arrival as if it just happened (humans and bots).

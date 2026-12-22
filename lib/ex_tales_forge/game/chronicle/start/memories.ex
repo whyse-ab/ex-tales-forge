@@ -47,6 +47,21 @@ defmodule TalesForge.Game.Chronicle.Start.Memories do
     end
   end
 
+  @doc """
+  The facts with "player" => true on the thing fact of each player
+  character of the game, so the engine books its earned memories (#1173).
+  """
+  @spec mark_players([map()], Ecto.UUID.t()) :: [map()]
+  def mark_players(facts, game_id) do
+    players = players(game_id)
+
+    for fact <- facts do
+      if fact["fact"] == "thing" and fact["id"] in players,
+        do: Map.put(fact, "player", true),
+        else: fact
+    end
+  end
+
   defp players(game_id) do
     Repo.all(
       from c in GameCharacter,

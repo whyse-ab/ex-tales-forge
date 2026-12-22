@@ -99,6 +99,14 @@ defmodule TalesForge.AI.Prompt.Sections.SceneNow do
   def render(ctx), do: TalesForge.Game.Context.scene_now_section(ctx.data)
 end
 
+defmodule TalesForge.AI.Prompt.Sections.Memories do
+  @moduledoc false
+  use TalesForge.AI.Prompt.Section, id: :memories, slot: :turn
+
+  @impl true
+  def render(ctx), do: TalesForge.Game.Context.memories_section(ctx.data)
+end
+
 defmodule TalesForge.AI.Prompt.Sections.Premise do
   @moduledoc """
   The claims in the player's words that the session state contradicts

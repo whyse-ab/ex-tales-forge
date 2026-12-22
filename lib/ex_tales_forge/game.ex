@@ -128,6 +128,18 @@ defmodule TalesForge.Game do
   @spec goods(Ecto.UUID.t()) :: %{String.t() => map()}
   defdelegate goods(session_id), to: Chronicle.Cast
 
+  @doc "The active memories of the session's player character: every starting memory, then the newest max(8, INT) earned memories (#1173)."
+  @spec memories(GameSession.t()) :: [map()]
+  def memories(%GameSession{} = session) do
+    int = get_in(session.world_state || %{}, ["character", "stats", "INT"])
+    who = Chronicle.Cast.player(session.id)
+
+    %{starting: starting, earned: earned} =
+      Chronicle.Memories.active(Chronicle.load(session.id), who, int)
+
+    starting ++ earned
+  end
+
   # The play page
 
   @doc "The people of the Present panel (`TalesForge.Game.PlayPanel.present_npcs/3`)."
