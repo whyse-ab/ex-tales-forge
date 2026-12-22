@@ -44,11 +44,11 @@ defmodule TalesForgeWeb.CreationFlowTest do
     assert has_element?(view, "#creation-needed", "Still needed")
 
     # 3. The stub asks one question; then the proposal fills the page.
-    say(view, "I am Senn, a dwarf man, a warrior who was a miner.")
+    say(view, "A dwarf man, a warrior who was a miner.")
     assert has_element?(view, ~s([data-turn="gm"]), "What name are you known by")
     refute has_element?(view, "#creation-begin")
 
-    say(view, "A hard hand off the west road.")
+    say(view, "I am Senn, a hard hand off the west road.")
     assert has_element?(view, "#part-name", "Senn")
     assert has_element?(view, "#part-origin", "Miner")
     assert has_element?(view, "#part-story-value", "Senn came in from the road")
@@ -135,6 +135,21 @@ defmodule TalesForgeWeb.CreationFlowTest do
     render_hook(view, "begin", %{})
     refute_redirected(view)
     assert Repo.aggregate(GameSession, :count) == 0
+  end
+
+  test "one click on Begin with a blank look and bearing opens /play at once, with no fill call",
+       %{conn: conn} do
+    {:ok, view, _html} = live(conn, "/new/tin_valley")
+    view |> element("#creation-prologue .ms-prologue-skip") |> render_click()
+    say(view, "I am Senn, a human man, a warrior.")
+    say(view, "I used to be a scholar.")
+
+    for id <- ~w(part-look part-carry) do
+      assert has_element?(view, "#" <> id, "Not yet set")
+    end
+
+    view |> element("#creation-begin") |> render_click()
+    assert {"/play/" <> _id, _flash} = assert_redirect(view)
   end
 
   test "Begin makes exactly one session", %{

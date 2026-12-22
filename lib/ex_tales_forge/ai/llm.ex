@@ -341,46 +341,6 @@ defmodule TalesForge.AI.LLM do
     end
   end
 
-  @creation_fill_max_tokens 400
-
-  @doc """
-  The fill on "Begin the tale" (`TalesForge.Characters.Creation.Fill`): one call
-  for the text parts still blank. `messages` and the strict `schema` come from
-  `TalesForge.Characters.Creation.Fill.LLMAdapter`. Tier 2 model, purpose
-  `creation_fill`, xAI `json_schema` (name `creation_fill`), at most
-  #{@creation_fill_max_tokens} output tokens and no retry on an unusable reply.
-  Options: `:draft_id` (tags the ai_calls row; the draft and day caps are
-  checked before the call, as for `complete_creation_gm/3`) and
-  `:receive_timeout` in milliseconds (the call gives up after it; default
-  120_000). A capped call returns `{:error, {:spend_cap, kind}}`; with no
-  model configured (mock) it returns `{:error, :mock_model}` and writes no row.
-  """
-  @spec complete_creation_fill([map()], map(), keyword()) :: result(map())
-  def complete_creation_fill(messages, schema, opts) do
-    model = tier2_model()
-
-    if mock?(model) do
-      {:error, :mock_model}
-    else
-      complete_json(
-        %Request{
-          model: model,
-          messages: messages,
-          temperature: Config.tier2_temperature(),
-          opts: [
-            tier: :creation_fill,
-            max_tokens: @creation_fill_max_tokens,
-            structured_output: "creation_fill",
-            draft_id: opts[:draft_id],
-            receive_timeout: opts[:receive_timeout],
-            retry: false
-          ]
-        },
-        schema
-      )
-    end
-  end
-
   @thought_schema %{
     "type" => "object",
     "required" => ["thought"],

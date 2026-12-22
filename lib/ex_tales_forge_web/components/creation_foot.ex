@@ -19,10 +19,8 @@ defmodule TalesForgeWeb.CreationFoot do
   a calling and a past (`TalesForge.Characters.Creation.Parts.ready?/1`); what
   is still needed is the checklist at the end of the page
   (`TalesForgeWeb.CreationChecklist`). The look, the bearing and the story
-  may stay blank: the first press has the GM write them
-  (`TalesForgeWeb.CreationLive.FillOnBegin`), and the button is busy and
-  disabled meanwhile ("Writing the rest…"). Pressed while the GM thinks, it
-  begins after the answer. Its wrapper is a status region that is always in
+  may stay blank: they get the Elixir defaults, and one press begins at once.
+  Pressed while the GM thinks, it begins after the answer. Its wrapper is a status region that is always in
   the dock, so its arrival is announced.
   """
   use TalesForgeWeb, :html
@@ -37,7 +35,6 @@ defmodule TalesForgeWeb.CreationFoot do
   attr :line, :string, default: ""
   attr :beginning, :boolean, required: true
   attr :begin_after, :boolean, default: false
-  attr :fill, :map, default: nil, doc: "the fill in flight, or nil"
 
   def foot(assigns) do
     ~H"""
@@ -105,10 +102,9 @@ defmodule TalesForgeWeb.CreationFoot do
           id="creation-begin"
           class="ms-creation-begin"
           phx-click="begin"
-          disabled={@beginning or @begin_after or @fill != nil}
-          aria-busy={to_string(@fill != nil)}
+          disabled={@beginning or @begin_after}
         >
-          {Note.label(@begin_after, @fill)}
+          {Note.label(@begin_after)}
         </button>
       </div>
     </div>

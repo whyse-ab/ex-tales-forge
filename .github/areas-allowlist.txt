@@ -54,9 +54,6 @@ lib/ex_tales_forge_web/components/creation_page.ex -> TalesForge.Characters.Crea
 lib/ex_tales_forge_web/components/creation_page/picks.ex -> TalesForge.Characters.Creation.Sex
 lib/ex_tales_forge_web/components/creation_sheet.ex -> TalesForge.Characters.Creation.Derive.Leaned
 lib/ex_tales_forge_web/live/creation_live/begin_tale.ex -> TalesForge.Characters.Creation.Begin
-lib/ex_tales_forge_web/live/creation_live/fill_on_begin.ex -> TalesForge.Characters.Creation.Fill
-lib/ex_tales_forge_web/live/creation_live/fill_on_begin.ex -> TalesForge.Characters.Creation.Fill.LLMAdapter
-lib/ex_tales_forge_web/live/creation_live/fill_on_begin/remember.ex -> TalesForge.Characters.Creation.Fill
 lib/ex_tales_forge_web/live/creation_live/flow.ex -> TalesForge.Characters.Creation.Conversation.LLMAdapter
 lib/ex_tales_forge_web/live/creation_live/flow.ex -> TalesForge.Characters.Creation.Turn
 lib/ex_tales_forge_web/live/creation_live/page.ex -> TalesForge.Characters.Creation
@@ -121,8 +118,6 @@ lib/ex_tales_forge/characters.ex -> TalesForge.World.Fronts
 lib/ex_tales_forge/characters/creation/conversation.ex -> TalesForge.World.Adventures.Canon
 lib/ex_tales_forge/characters/creation/conversation/prompt.ex -> TalesForge.World.Adventures
 lib/ex_tales_forge/characters/creation/edit.ex -> TalesForge.World.Adventures.Canon
-lib/ex_tales_forge/characters/creation/fill.ex -> TalesForge.World.Adventures
-lib/ex_tales_forge/characters/creation/fill.ex -> TalesForge.World.Adventures.Canon
 lib/ex_tales_forge/characters/creation/proposal.ex -> TalesForge.World.Adventures.Canon
 lib/ex_tales_forge/characters/creation/read/aliases.ex -> TalesForge.World.Adventures.Canon
 lib/ex_tales_forge/characters/creation/read/jev.ex -> TalesForge.World.Adventures.Canon
@@ -186,7 +181,6 @@ lib/ex_tales_forge/world/pack.ex -> TalesForge.Characters.Psyche
 # Not yet moved behind TalesForge.AI.Jev.
 # To remove, call TalesForge.AI.Jev and delete the line.
 lib/ex_tales_forge/characters/creation/conversation.ex -> TalesForge.AI.LLM
-lib/ex_tales_forge/characters/creation/fill.ex -> TalesForge.AI.LLM
 lib/ex_tales_forge/characters/creation/read/jev.ex -> TalesForge.AI.Calls
 lib/ex_tales_forge/characters/creation/read/jev.ex -> TalesForge.AI.Calls.Draft
 lib/ex_tales_forge/characters/memory/compression.ex -> TalesForge.AI.Calls

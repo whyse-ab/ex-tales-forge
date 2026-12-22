@@ -80,11 +80,10 @@ defmodule TalesForgeWeb.ConnCase do
   @doc """
   Clicks "Begin the tale" and waits for the live redirect to `/play`.
 
-  The first click often starts the fill-on-begin task. An empty fill saves
-  `filled_at`, which `push_patch`es the draft URL, and only then begins.
-  `assert_redirect/1` treats that patch as a failed redirect, or times out
-  at 100ms before the async task has finished. This waits for the redirect
-  itself, and ignores patches in between.
+  A Begin pressed while the GM thinks begins after the answer, and a save
+  can `push_patch` the draft URL first. `assert_redirect/1` treats that
+  patch as a failed redirect. This waits for the redirect itself, and
+  ignores patches in between.
   """
   @spec begin_the_tale(%Phoenix.LiveViewTest.View{}) :: String.t()
   def begin_the_tale(view) do

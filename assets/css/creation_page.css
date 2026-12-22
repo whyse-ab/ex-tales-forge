@@ -74,6 +74,29 @@
   text-underline-offset: 0.25em;
 }
 
+.ui-manuscript .ms-creation-continue {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--ms-tap);
+  padding: 0 0.9rem;
+  border: 1px solid color-mix(in srgb, var(--ms-room-gold) 70%, transparent);
+  border-radius: 0.2rem;
+  color: var(--ms-room-ink);
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.ui-manuscript .ms-creation-continue:hover {
+  background: color-mix(in srgb, var(--ms-room-gold) 18%, transparent);
+}
+
+.ui-manuscript .ms-creation-continue:focus-visible {
+  outline: 2px solid var(--ms-room-gold);
+  outline-offset: 3px;
+}
+
 .ui-manuscript :is(.ms-creation-bar a, .ms-needed a):focus-visible {
   outline: 2px solid var(--ms-room-gold);
   outline-offset: 3px;

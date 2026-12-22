@@ -6,15 +6,27 @@
 // When the player prefers reduced motion, each beat shows at once and taps
 // still step through the beats. When chapter plates are present, each plate
 // holds across beats until the next anchor beat arrives.
+// The server renders the page with phx-update="ignore", so a patch does not
+// reset the beat. The beat is also kept in sessionStorage for this path, so a
+// remount (a reconnect) opens on the same beat, for example 10 / 10.
+// The beat is cleared only when the server confirms turn_page with the
+// "prologue_done" event, so a reconnect while turn_page waits keeps the beat.
 const REDUCED = "(prefers-reduced-motion: reduce)"
+const KEY = "ms-prologue-beat:"
+
+if (typeof window !== "undefined") {
+  window.addEventListener("phx:prologue_done", () =>
+    window.sessionStorage.removeItem(KEY + window.location.pathname),
+  )
+}
 
 export const PrologueInk = {
   mounted() {
     this.reduced = window.matchMedia(REDUCED).matches
     this.beats = Array.from(this.el.querySelectorAll(".ms-prologue-beat"))
     this.plates = Array.from(this.el.querySelectorAll(".ms-prologue-plate-img"))
-    this.index = 0
-    this.show(0)
+    this.key = KEY + window.location.pathname
+    this.show(this.stored())
 
     this.onEnd = (event) => {
       if (event.animationName === "ms-prologue-ink") this.maybeFinish(event.target)
@@ -44,6 +56,10 @@ export const PrologueInk = {
     this.el.removeEventListener("animationend", this.onEnd)
     this.el.removeEventListener("click", this.onClick, true)
   },
+  stored() {
+    const beat = Number(window.sessionStorage.getItem(this.key))
+    return Number.isInteger(beat) && beat > 0 ? Math.min(beat, this.beats.length - 1) : 0
+  },
   isLast() {
     return this.index >= this.beats.length - 1
   },
@@ -57,6 +73,7 @@ export const PrologueInk = {
   },
   show(index) {
     this.index = index
+    window.sessionStorage.setItem(this.key, String(index))
     this.beats.forEach((beat, i) => {
       beat.hidden = i !== index
     })

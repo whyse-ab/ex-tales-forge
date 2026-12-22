@@ -42,10 +42,9 @@ defmodule TalesForge.Characters.Creation.Draft do
   * `reasked` is the player turn whose lost GM answer was asked again once
     (`TalesForgeWeb.CreationLive.Queue`), so a reconnect cannot loop.
   * `cleared` is the fillable parts the player deliberately cleared (a blank
-    save). The fill on Begin does not write them again
-    (`TalesForge.Characters.Creation.Fill`).
-  * `filled_at` is the stamp of the fill on Begin once it has been shown (or
-    failed, or filled nothing). A reload does not fill again.
+    save). Begin keeps them blank.
+  * `filled_at` is from the old fill on Begin (removed, decision 0103). Old
+    rows can hold it; nothing writes it now.
   """
 
   @enforce_keys [:adventure_id, :seed_key]

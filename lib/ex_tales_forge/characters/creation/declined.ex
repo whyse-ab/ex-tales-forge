@@ -11,7 +11,7 @@ defmodule TalesForge.Characters.Creation.Declined do
   `TalesForge.Characters.Creation.Parts.put_all/3`, and notes each GM value
   a player write replaced or cleared (a GM write that changes its own
   value declines nothing). A player's blank save is also kept on
-  `Draft.cleared`, so the fill on Begin does not write that part back.
+  `Draft.cleared`, so a GM write does not put that part back.
   The last #{@keep} per part are kept.
   Comparison ignores case, surrounding whitespace and trailing punctuation.
   """
@@ -98,8 +98,7 @@ end
 defmodule TalesForge.Characters.Creation.Declined.Cleared do
   @moduledoc """
   The parts a player deliberately cleared (a blank save), kept on
-  `Draft.cleared` so the fill on Begin does not write them back
-  (`TalesForge.Characters.Creation.Fill`).
+  `Draft.cleared` so a GM write does not put them back.
   """
   alias TalesForge.Characters.Creation.Draft
   alias TalesForge.Characters.Creation.Parts

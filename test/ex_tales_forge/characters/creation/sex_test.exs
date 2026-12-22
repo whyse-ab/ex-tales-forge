@@ -145,5 +145,26 @@ defmodule TalesForge.Characters.Creation.SexTest do
       assert {"name", "Brin", "Brin"} in writes
       assert Enum.any?(writes, &match?({"people", "dwarf", _}, &1))
     end
+
+    test "Gentry's first line sets the name and the sex (#1139)" do
+      canon = Canon.load("tin_valley")
+
+      writes =
+        Read.aliases(
+          "I am Kell Marrow, a human man, a former soldier turned sellsword. Warrior calling.",
+          canon
+        )
+
+      assert Enum.any?(writes, &match?({"name", "Kell Marrow", _}, &1))
+      assert Enum.any?(writes, &match?({"sex", "male", _}, &1))
+    end
+
+    test "a calling or a past after \"I am\" is not a name" do
+      canon = Canon.load("tin_valley")
+
+      for line <- ["I am a warrior", "I'm a former soldier"] do
+        refute Enum.any?(Read.aliases(line, canon), &match?({"name", _, _}, &1)), line
+      end
+    end
   end
 end

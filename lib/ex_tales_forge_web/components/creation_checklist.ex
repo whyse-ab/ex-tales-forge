@@ -2,8 +2,8 @@ defmodule TalesForgeWeb.CreationChecklist do
   @moduledoc """
   The end of the creation page (`TalesForgeWeb.CreationPage`): what Begin
   still needs, as links to those parts (`TalesForgeWeb.CreationFoot.Note.needed/1`),
-  and a note: that the look, bearing and story can stay blank, that nothing
-  more is needed, or what the GM's fill did. "Begin the tale" itself is in
+  and a note: that the look, bearing and story can stay blank, or that nothing
+  more is needed. "Begin the tale" itself is in
   the dock (`TalesForgeWeb.CreationFoot`), only once nothing is needed.
 
   The status region is always in the page, so a change is announced and
@@ -14,8 +14,6 @@ defmodule TalesForgeWeb.CreationChecklist do
   alias TalesForgeWeb.CreationFoot.Note
 
   attr :parts, :map, required: true
-  attr :fill, :map, default: nil, doc: "the fill in flight, or nil"
-  attr :fill_note, :any, default: nil, doc: "what the last fill did"
 
   def checklist(assigns) do
     assigns = assign(assigns, :needed, Note.needed(assigns.parts))
@@ -29,7 +27,7 @@ defmodule TalesForgeWeb.CreationChecklist do
             <a :for={{id, words} <- @needed} href={"##{id}"}>{words}</a>
           </span>
         </p>
-        <p id="creation-begin-note" class="ms-note">{Note.text(@parts, @fill, @fill_note)}</p>
+        <p id="creation-begin-note" class="ms-note">{Note.text(@parts)}</p>
       </div>
     </footer>
     """
