@@ -46,7 +46,7 @@ defmodule TalesForge.Ops.Eval.MudSpeakTest do
     end
   end
 
-  test "a line with a person who is not in the scene is not on the menu" do
+  test "a line with a character who is not in the scene is not on the menu" do
     [item | _] = items()
 
     refute TalesForge.ChronicleMenu.line?(
