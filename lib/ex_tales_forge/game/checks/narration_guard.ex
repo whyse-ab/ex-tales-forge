@@ -134,11 +134,13 @@ defmodule TalesForge.Game.Checks.NarrationGuard do
 
   @doc """
   The findings of the check on `prose`, or `[]` when the check does not
-  apply to the turn.
+  apply to the turn. On a turn with no clarify and no price question, the
+  check applies only when a trader speaks (#1170). A character who is not a
+  trader always gets the reply, also when it tells of a tip paid before.
   """
   @spec check(String.t() | nil, facts()) :: [finding()]
   def check(prose, facts) when is_binary(prose) do
-    if facts[:trade] || applies?(facts[:clarify], facts[:record]) do
+    if guards?(facts) do
       text = prose |> String.downcase() |> String.replace(["’", "‘"], "'")
 
       coins(text, facts) ++
@@ -149,6 +151,10 @@ defmodule TalesForge.Game.Checks.NarrationGuard do
   end
 
   def check(_prose, _facts), do: []
+
+  defp guards?(%{trade: %{}}), do: true
+  defp guards?(%{clarify: %{}}), do: true
+  defp guards?(facts), do: facts[:trader] != nil and applies?(nil, facts[:record])
 
   @doc """
   The server-built line that replaces a flagged narration: the clarify

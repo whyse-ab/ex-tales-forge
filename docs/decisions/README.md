@@ -115,3 +115,4 @@ Each file has:
 - [0099, Trade words in a /say book coins and items in the Chronicle](0099-trade-words-book-coins-in-the-chronicle.md)
 - [0100, Plain-English Old mine tunnel, oiled-parts stash and enclosing places in PlotDepth](0100-tin-valley-inn-yard-mine-tunnel-and-enclosing-places.md)
 - [0101, Picking up an open unowned container takes its items](0101-pick-up-open-container-takes-its-items.md)
+- [0102, The narration guard guards traders only](0102-narration-guard-guards-traders-only.md)
