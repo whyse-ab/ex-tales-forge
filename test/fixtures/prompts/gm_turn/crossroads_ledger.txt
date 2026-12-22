@@ -687,6 +687,9 @@ Output:
 adventure: crossroads_ledger
 character: Elara Voss (human)
 
+## Reasoning (INT)
+When the character inspects a clue or an odd detail, add one short inner observation about what looks odd or deliberate.
+
 ---
 
 ## Opening scene (Valley Inn) — already told to the player

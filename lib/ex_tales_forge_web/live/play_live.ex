@@ -279,7 +279,7 @@ defmodule TalesForgeWeb.PlayLive do
           <:tab id="character" label="Character">
             <.state_panel
               character={@character}
-              memories={List.wrap(@session.world_state["starting_memories"])}
+              memories={@memories}
             />
           </:tab>
           <:tab id="bookmarks" label="Bookmarks">

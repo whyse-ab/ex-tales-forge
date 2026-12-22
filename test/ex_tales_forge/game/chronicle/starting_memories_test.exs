@@ -70,10 +70,12 @@ defmodule TalesForge.Game.Chronicle.StartingMemoriesTest do
   end
 
   test "the GM prompt has the memories" do
-    sheet = Context.character_sheet(tin_valley().world_state)
+    context = Context.build_gm_context(tin_valley())
+    sheet = Context.character_sheet(context.world_state, context.starting_memories)
     assert sheet =~ "## Starting memories"
     assert sheet =~ "- Old Rook: Weathered teamster"
     refute Context.character_sheet(%{"character" => %{}}) =~ "Starting memories"
+    refute Context.character_sheet(context.world_state) =~ "Starting memories"
   end
 
   test "the Character tab lists the memories" do

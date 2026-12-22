@@ -40,7 +40,7 @@ defmodule TalesForge.AI.Prompt.Sections.CharacterSheet do
   use TalesForge.AI.Prompt.Section, id: :character_sheet, slot: :session
 
   @impl true
-  def render(ctx), do: TalesForge.Game.Context.character_sheet(ctx.data.world_state)
+  def render(ctx), do: TalesForge.Game.Context.sheet_section(ctx.data)
 end
 
 defmodule TalesForge.AI.Prompt.Sections.Opening do
@@ -97,6 +97,14 @@ defmodule TalesForge.AI.Prompt.Sections.SceneNow do
 
   @impl true
   def render(ctx), do: TalesForge.Game.Context.scene_now_section(ctx.data)
+end
+
+defmodule TalesForge.AI.Prompt.Sections.Memories do
+  @moduledoc false
+  use TalesForge.AI.Prompt.Section, id: :memories, slot: :turn
+
+  @impl true
+  def render(ctx), do: TalesForge.Game.Context.memories_section(ctx.data)
 end
 
 defmodule TalesForge.AI.Prompt.Sections.Premise do

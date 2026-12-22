@@ -1,7 +1,8 @@
 defmodule TalesForge.Game.Chronicle.Start.Memories do
   @moduledoc """
   What the player character remembers at the start of a game (#1108): one
-  `memory` fact for each player character and each entry in
+  `player` fact for each player character, and one `memory` fact for each
+  player character and each entry in
   `starting_memories` of the adventure's `adventure.md`. An adventure with no
   `starting_memories` gives no fact.
   """
@@ -18,10 +19,10 @@ defmodule TalesForge.Game.Chronicle.Start.Memories do
     world =
       Repo.one(from g in GameSession, where: g.id == ^game_id, select: g.world_state) || %{}
 
-    case List.wrap(world["starting_memories"]) do
-      [] -> []
-      memories -> of(players(game_id), memories)
-    end
+    players = players(game_id)
+    # The player fact marks whose earned memories the engine books (#1173).
+    for(who <- players, do: %{"fact" => "player", "who" => who}) ++
+      of(players, List.wrap(world["starting_memories"]))
   end
 
   @doc "One `memory` fact for each of `players` and each of `memories`."

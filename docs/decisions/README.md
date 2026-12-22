@@ -117,3 +117,4 @@ Each file has:
 - [0101, Picking up an open unowned container takes its items](0101-pick-up-open-container-takes-its-items.md)
 - [0102, The narration guard guards traders only](0102-narration-guard-guards-traders-only.md)
 - [0103, Begin the tale is instant: no fill on Begin](0103-begin-the-tale-is-instant.md)
+- [0104, INT matters: earned memories in the chronicle and a reasoning cue in the GM prompt](0104-int-earned-memories-and-reasoning-cue.md)

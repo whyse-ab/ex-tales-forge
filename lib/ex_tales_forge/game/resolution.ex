@@ -44,6 +44,7 @@ defmodule TalesForge.Game.Resolution do
   alias TalesForge.Game.Actions.PlayerAction
   alias TalesForge.Game.Actions.SingleAction
 
+  alias TalesForge.Game.Resolution.FrontMemories
   alias TalesForge.Game.Resolution.Goods
   alias TalesForge.Game.Resolution.WorldStep
   alias TalesForge.Game.Rules.Train
@@ -92,6 +93,7 @@ defmodule TalesForge.Game.Resolution do
         handler: board.handler
       }
       |> tick(paused, world_before)
+      |> FrontMemories.book()
       |> perceive(paused)
 
     outcome =

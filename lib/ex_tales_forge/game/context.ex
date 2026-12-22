@@ -22,7 +22,9 @@ defmodule TalesForge.Game.Context do
   alias TalesForge.Game.Actions.MechanicalResolution
   alias TalesForge.Game.Checks.Gestures
   alias TalesForge.Game.Chronicle
-  alias TalesForge.Game.Chronicle.Start.Memories
+  alias TalesForge.Game.Chronicle.Start.Memories, as: StartingMemories
+  alias TalesForge.Game.Context.Reasoning
+  alias TalesForge.Game.Memories
   alias TalesForge.Game.Rules.Mechanics
   alias TalesForge.Game.Schemas.GameSession
   alias TalesForge.Game.Schemas.Turn
@@ -50,7 +52,7 @@ defmodule TalesForge.Game.Context do
     location_id = Map.get(world, "location_id", "weary_pilgrim")
     location = Crossroads.runtime_location(world, location_id)
     character = Map.get(world, "character", %{})
-    exits = exits(world, location_id, location)
+    exits = TalesForge.Game.Rules.Movement.exits(world, location_id)
 
     world
     |> location_fields(location_id, location)
@@ -78,7 +80,8 @@ defmodule TalesForge.Game.Context do
   defp people_fields(session_id, present_npcs, cast) do
     %{
       "present_npcs" => present_npcs,
-      "npc_stock" => npc_stock(session_id, present_npcs),
+      # What each present NPC has in stock, from the chronicle (#920).
+      "npc_stock" => Chronicle.Cast.stock(session_id, present_npcs),
       "npc_details" => npc_details(present_npcs, cast),
       "npc_locations" => npc_locations(cast, present_npcs)
     }
@@ -95,14 +98,6 @@ defmodule TalesForge.Game.Context do
     }
   end
 
-  # The exits include the parent and the children
-  # (TalesForge.Game.Rules.Movement.exits/2).
-  defp exits(world, location_id, _location),
-    do: TalesForge.Game.Rules.Movement.exits(world, location_id)
-
-  # What each present NPC has in stock, from the chronicle (#920).
-  defp npc_stock(session_id, present_npcs), do: Chronicle.Cast.stock(session_id, present_npcs)
-
   # Session features that change movement (hierarchical locations), only
   # when the session has any, so other contexts stay as before.
   defp put_features(context, %{"features" => [_ | _] = features}),
@@ -112,11 +107,10 @@ defmodule TalesForge.Game.Context do
 
   # Where the living people who are not here are.
   defp npc_locations(cast, present_npcs) do
-    cast
-    |> Cast.sorted()
-    |> Enum.reject(&(&1.slug in present_npcs or &1.vitality == "dead"))
-    |> Enum.filter(&is_binary(&1.location_id))
-    |> Map.new(&{&1.slug, %{"name" => &1.name || &1.slug, "location_id" => &1.location_id}})
+    for m <- Cast.sorted(cast),
+        m.slug not in present_npcs and m.vitality != "dead" and is_binary(m.location_id),
+        into: %{},
+        do: {m.slug, %{"name" => m.name || m.slug, "location_id" => m.location_id}}
   end
 
   @doc """
@@ -170,6 +164,7 @@ defmodule TalesForge.Game.Context do
     world = session.world_state || %{}
     adventure_id = Map.get(world, "adventure_id")
     opening = TalesForge.World.opening_scene(session.id)
+    memories = Memories.active(session.id)
 
     %{
       session_id: session.id,
@@ -180,7 +175,9 @@ defmodule TalesForge.Game.Context do
       cast: cast,
       opening_scene: opening,
       recent_gestures: recent_gestures(session),
-      strangers: Chronicle.Strangers.of(session.id)
+      strangers: Chronicle.Strangers.of(session.id),
+      memories: memories.earned,
+      starting_memories: memories.starting
     }
   end
 
@@ -257,19 +254,13 @@ defmodule TalesForge.Game.Context do
     growth = Map.get(context, :rest_growth) || %{}
 
     improved =
-      growth
-      |> Map.get(:attempts, [])
-      |> Enum.filter(&(&1["improved"] == true))
-      |> Enum.map(&skill_words(&1["skill"]))
-      |> Enum.uniq()
+      for %{"improved" => true, "skill" => skill} <- Map.get(growth, :attempts, []),
+          uniq: true,
+          do: skill_words(skill)
 
-    pending = growth |> Map.get(:needs_reflection, []) |> Enum.map(&skill_words/1)
+    pending = Enum.map(Map.get(growth, :needs_reflection, []), &skill_words/1)
 
-    if growth[:now] do
-      growth_now_section(improved)
-    else
-      rest_lines(improved, pending)
-    end
+    if growth[:now], do: growth_now_section(improved), else: rest_lines(improved, pending)
   end
 
   # A physical skill that improved at the end of this turn (decision
@@ -283,24 +274,25 @@ defmodule TalesForge.Game.Context do
       ".\n" <> @growth_hint
   end
 
-  defp rest_lines(improved, pending) do
-    lines =
-      [
-        improved != [] &&
-          "While the character slept, past failures sank in. They wake a little surer at: " <>
-            Enum.join(improved, ", ") <> ".",
-        pending != [] &&
-          Enum.map_join(pending, "\n", fn skill ->
-            "Their #{skill} has outgrown simple practice; they need to reflect on it " <>
-              "(think it over, practise or study it deliberately, or train with someone better)."
-          end)
-      ]
-      |> Enum.filter(&is_binary/1)
+  defp rest_lines([], []), do: nil
 
-    if lines == [],
-      do: nil,
-      else: "## Rest: what sank in\n" <> Enum.join(lines, "\n") <> "\n" <> @growth_hint
+  defp rest_lines(improved, pending) do
+    lines = slept(improved) ++ Enum.map(pending, &reflect/1)
+    "## Rest: what sank in\n" <> Enum.join(lines, "\n") <> "\n" <> @growth_hint
   end
+
+  defp slept([]), do: []
+
+  defp slept(improved),
+    do: [
+      "While the character slept, past failures sank in. They wake a little surer at: " <>
+        Enum.join(improved, ", ") <> "."
+    ]
+
+  defp reflect(skill),
+    do:
+      "Their #{skill} has outgrown simple practice; they need to reflect on it " <>
+        "(think it over, practise or study it deliberately, or train with someone better)."
 
   defp skill_words(skill), do: String.replace(to_string(skill), "_", " ")
 
@@ -358,9 +350,17 @@ defmodule TalesForge.Game.Context do
   @spec scene_now_section(map()) :: String.t() | nil
   defdelegate scene_now_section(context), to: __MODULE__.SceneNow, as: :section
 
-  @doc false
-  @spec character_sheet(map() | nil) :: String.t() | nil
-  def character_sheet(world) do
+  @doc "The earned memories as a per-turn GM prompt section (`TalesForge.Game.Memories.section/1`)."
+  @spec memories_section(map()) :: String.t() | nil
+  defdelegate memories_section(context), to: Memories, as: :section
+
+  @doc "The fixed character part of the GM prompt of the GM context `data` (`character_sheet/2`)."
+  @spec sheet_section(map()) :: String.t() | nil
+  def sheet_section(data), do: character_sheet(data.world_state, data[:starting_memories])
+
+  @doc "The fixed character part of the GM prompt. `starting` is the starting `memory` facts on the chronicle."
+  @spec character_sheet(map() | nil, [map()] | nil) :: String.t() | nil
+  def character_sheet(world, starting \\ nil) do
     world = world || %{}
     character = Map.get(world, "character", %{})
 
@@ -368,7 +368,8 @@ defmodule TalesForge.Game.Context do
     ## Session (fixed for this session)
     adventure: #{adventure_id(world)}
     character: #{Map.get(character, "name", "unknown")} (#{Map.get(character, "race", "unknown")})
-    #{Memories.prompt(world["starting_memories"])}
+    #{Reasoning.cue(get_in(character, ["stats", "INT"]))}
+    #{StartingMemories.prompt(starting)}
     """
     |> String.trim()
   end
@@ -464,17 +465,8 @@ defmodule TalesForge.Game.Context do
     id |> String.split("_", trim: true) |> Enum.map_join(" ", &String.capitalize/1)
   end
 
-  defp exit_names(world, exits) do
-    Enum.into(exits, %{}, fn exit_id ->
-      name =
-        world
-        |> Crossroads.runtime_location(exit_id)
-        |> Map.get("name")
-        |> Kernel.||(place_name(exit_id))
-
-      {exit_id, name}
-    end)
-  end
+  defp exit_names(world, exits),
+    do: Map.new(exits, &{&1, Crossroads.runtime_location(world, &1)["name"] || place_name(&1)})
 
   # A session with no cast (an old session with no NPCs) falls back
   # to the default NPCs of the world.
@@ -490,15 +482,15 @@ defmodule TalesForge.Game.Context do
     end)
   end
 
-  defp character_summary(character) do
-    %{
-      "name" => Map.get(character, "name"),
-      "vitality" => Map.get(character, "vitality", "ok"),
-      "wounds" => Map.get(character, "wounds", 0),
-      "wound_max" => Map.get(character, "wound_max", 3),
-      "location_id" => Map.get(character, "location_id")
-    }
-  end
+  @summary %{
+    "name" => nil,
+    "vitality" => "ok",
+    "wounds" => 0,
+    "wound_max" => 3,
+    "location_id" => nil
+  }
+  defp character_summary(character),
+    do: Map.merge(@summary, Map.take(character, Map.keys(@summary)))
 
   # The last saved turns. The turn saves after its GM prompt, so the current
   # turn is not in this list: the prompt quotes its line once.

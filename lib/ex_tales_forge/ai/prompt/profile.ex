@@ -49,6 +49,7 @@ defmodule TalesForge.AI.Prompt.Profile do
       Sections.Characters,
       Sections.RecentTurns,
       Sections.SceneNow,
+      Sections.Memories,
       Sections.Surroundings,
       Sections.Premise,
       Sections.Combat,

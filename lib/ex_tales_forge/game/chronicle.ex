@@ -100,6 +100,7 @@ defmodule TalesForge.Game.Chronicle do
   alias TalesForge.Game.Chronicle.Containers.Sight
   alias TalesForge.Game.Chronicle.Facts
   alias TalesForge.Game.Chronicle.GridAsk
+  alias TalesForge.Game.Chronicle.Memories
   alias TalesForge.Game.Chronicle.Move
   alias TalesForge.Game.Chronicle.Names
   alias TalesForge.Game.Chronicle.Offers
@@ -210,14 +211,19 @@ defmodule TalesForge.Game.Chronicle do
   requests with `TalesForge.Game.Turn.State.book/2`.
   """
   @spec decide([row()], term()) :: {term(), [row()]}
-  def decide(rows, {:command, %Command{} = command}), do: Commands.run(rows, command)
+  def decide(rows, request) do
+    {reply, new} = choose(rows, request)
+    {reply, new ++ Memories.earned(rows, new)}
+  end
 
-  def decide(rows, {:resolve, %Command{} = command}) do
+  defp choose(rows, {:command, %Command{} = command}), do: Commands.run(rows, command)
+
+  defp choose(rows, {:resolve, %Command{} = command}) do
     {reply, new} = decide(rows, {:command, command})
     {{reply, new}, new}
   end
 
-  def decide(rows, {:offer_lead, actor, character, hook}) do
+  defp choose(rows, {:offer_lead, actor, character, hook}) do
     command = %Command{
       verb: :offer_lead,
       actor: actor,
@@ -230,25 +236,25 @@ defmodule TalesForge.Game.Chronicle do
     Commands.booked(rows, command, Commands.OfferLead.run(rows, actor, command))
   end
 
-  def decide(rows, {:spend, actor, copper, payee, why}) do
+  defp choose(rows, {:spend, actor, copper, payee, why}) do
     input = "spend #{copper} copper"
     Commands.booked(rows, {actor, input}, Commands.spend(rows, {actor, copper, payee, why}))
   end
 
-  def decide(rows, {:earn, actor, copper, why}),
+  defp choose(rows, {:earn, actor, copper, why}),
     do: Commands.booked(rows, {actor, "earn"}, Commands.earn(rows, {actor, copper, why}))
 
-  def decide(rows, {:reveal, actor, thing, who}),
+  defp choose(rows, {:reveal, actor, thing, who}),
     do: Commands.booked(rows, {actor, "reveal"}, Sight.reveal(thing, who))
 
-  def decide(rows, {:know, who, person}),
+  defp choose(rows, {:know, who, person}),
     do: Commands.booked(rows, {who, "know"}, Names.know(rows, who, person))
 
-  def decide(rows, {:refuse, actor, input, reason}),
+  defp choose(rows, {:refuse, actor, input, reason}),
     do: Commands.booked(rows, {actor, input}, {:refused, reason})
 
-  def decide(rows, :chronicle), do: {rows, []}
-  def decide(rows, {:allowed, actor}), do: {Allowed.allowed(rows, actor), []}
+  defp choose(rows, :chronicle), do: {rows, []}
+  defp choose(rows, {:allowed, actor}), do: {Allowed.allowed(rows, actor), []}
 
   @doc "The game time tick (`TalesForge.Game.Chronicle.Facts.tick/1`)."
   @spec tick([row()]) :: integer()
