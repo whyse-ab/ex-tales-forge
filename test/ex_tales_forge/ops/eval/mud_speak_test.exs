@@ -33,16 +33,28 @@ defmodule TalesForge.Ops.Eval.MudSpeakTest do
   test "each gold command is none or a line that the menu of its scene builds" do
     for item <- items() do
       gold = item["gold"]["command"]
+      rows = Scene.rows(item["context"])
 
       assert gold == "none" or
                TalesForge.ChronicleMenu.line?(
-                 Scene.rows(item["context"]),
+                 rows,
                  Scene.actor(),
                  Scene.commands(item["context"]),
                  gold
                ),
              "#{item["id"]}: #{gold}"
     end
+  end
+
+  test "a line with a person who is not in the scene is not on the menu" do
+    [item | _] = items()
+
+    refute TalesForge.ChronicleMenu.line?(
+             Scene.rows(item["context"]),
+             Scene.actor(),
+             Scene.commands(item["context"]),
+             "/say to nobody here"
+           )
   end
 
   test "an open offer puts /accept and /decline in the menu" do
