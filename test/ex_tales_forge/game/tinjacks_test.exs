@@ -172,15 +172,6 @@ defmodule TalesForge.Game.TinjacksTest do
       assert location(p, "rusk") == "west_road"
     end
 
-    test "they do not follow the player into orc country; they wait at the inn" do
-      {f, p} = tick([front()], people(), [time_passed(6, "orc_approach")])
-      assert "tinjacks_toll_taken" in fact_ids(f)
-      assert location(p, "rusk") == "valley_inn"
-
-      seek = Enum.find(f.runtime_state["public_facts"], &(&1["id"] == "tinjacks_seek"))
-      assert seek["visibility"] == ["valley_inn"]
-    end
-
     test "at the inn or in the yard the toll is the old confrontation" do
       for here <- ~w(valley_inn inn_yard) do
         {f, p} = tick([front()], people(), [time_passed(6, here)])

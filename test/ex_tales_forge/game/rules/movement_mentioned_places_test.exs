@@ -41,7 +41,7 @@ defmodule TalesForge.Game.Rules.MovementMentionedPlacesTest do
     # not read as `/go` plays as words (#947): the turn narrates it and
     # moves no one. The heuristic reading still names the place.
     for {text, type, target} <- [
-          {"I head up to the cut", :move, "orc_approach"},
+          {"I head out to the west road", :move, "west_road"},
           {"I throw a log on the fire to cut off the chill", :other, nil},
           {"I step out into the square", :move, "market_square"},
           {"I head out toward the market square to claim the orc nest job", :move,

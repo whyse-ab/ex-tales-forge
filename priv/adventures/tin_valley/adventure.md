@@ -26,4 +26,4 @@ A cut of tin country in a 26-day race against winter: the widows must get their 
 
 Every session starts the same: the door of the [[Valley Inn]], Brenna at the bar. The rest is an instance. You might kill [[Caldern Voss]] at the shaft — a man, not the Guild. Breaking the Guild is an epic.
 
-The [[Market Square]] leads to the [[Cut above the nest]] and the [[Mine workings]].
+The [[Market Square]] leads to the [[Mine workings]].

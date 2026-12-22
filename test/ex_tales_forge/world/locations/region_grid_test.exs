@@ -57,16 +57,13 @@ defmodule TalesForge.World.Locations.RegionGridTest do
 
       assert [vx, vy] = locs["tin_valley_village"]["at"]
       assert [mx, my] = locs["mine_workings"]["at"]
-      assert [ox, oy] = locs["orc_approach"]["at"]
       assert [wx, wy] = locs["west_road"]["at"]
 
       assert [vx, vy] == [5, 10]
       assert [mx, my] == [10, 13]
-      assert [ox, oy] == [15, 12]
       assert [wx, wy] == [1, 10]
 
       assert {mx - vx, my - vy} == {5, 3}
-      assert {ox - vx, oy - vy} == {10, 2}
       assert {wx - vx, wy - vy} == {-4, 0}
     end
   end

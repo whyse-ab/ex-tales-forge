@@ -9,7 +9,6 @@ defmodule TalesForge.World.TickTracerTest do
   alias TalesForge.Game.Turn
   alias TalesForge.Game.Resolution
   alias TalesForge.Game.Rules.Actions
-  alias TalesForge.Game.Schemas.SessionEvent
   alias TalesForge.Game.Sessions
   alias TalesForge.Repo
   alias TalesForge.World.Clock
@@ -26,59 +25,6 @@ defmodule TalesForge.World.TickTracerTest do
       Sessions.create_session(%{name: "Tin Valley", adventure_id: "tin_valley"})
 
     %{session: session}
-  end
-
-  test "plain move onto orc_approach inserts hidden failed_notice and prepares nest", %{
-    session: session
-  } do
-    session = session |> move("market_square") |> move("orc_approach")
-
-    hidden =
-      SessionEvent
-      |> where([e], e.game_session_id == ^session.id and e.kind == "player.failed_notice")
-      |> Repo.all()
-
-    assert [%SessionEvent{player_aware: false, location_id: "orc_approach"}] = hidden
-
-    nest = Fronts.get_instance(session.id, "orc_nest")
-    assert get_in(nest.runtime_state, ["clocks", "alert", "value"]) == "prepared"
-    assert Enum.any?(nest.runtime_state["memories"], &(&1["what"] =~ "approached"))
-    assert Enum.any?(nest.runtime_state["public_facts"], &(&1["id"] == "nest_standing_to_arms"))
-
-    prompt = Assemble.format_gm_prompt(Context.build_gm_context(session))
-    scene = Assemble.build_scene_user(session)
-    refute_leaked(prompt)
-    refute_leaked(scene)
-    refute prompt =~ @arms
-    refute scene =~ @arms
-
-    session = move(session, "orc_nest")
-    prompt = Assemble.format_gm_prompt(Context.build_gm_context(session))
-    scene = Assemble.build_scene_user(session)
-    assert prompt =~ @arms
-    assert scene =~ @arms
-    assert get_in(session.world_state, ["character", "wounds"]) == 1
-    assert get_in(session.world_state, ["character", "vitality"]) == "hurt"
-    refute prompt =~ ~r/"clocks"/
-    refute prompt =~ ~r/"alert"/
-    refute prompt =~ "resources.coin"
-    refute scene =~ ~r/"clocks"/
-  end
-
-  # `/go` has no roll (#947): sneaking past the nest with a stealth roll is
-  # out of scope, so a `/go` onto the approach is a plain move.
-  test "a /go onto orc_approach is a plain move and prepares the nest", %{session: session} do
-    session = session |> move("market_square") |> move("orc_approach")
-
-    nest = Fronts.get_instance(session.id, "orc_nest")
-    assert get_in(nest.runtime_state, ["clocks", "alert", "value"]) == "prepared"
-
-    hidden =
-      SessionEvent
-      |> where([e], e.game_session_id == ^session.id and e.kind == "player.failed_notice")
-      |> Repo.one()
-
-    refute hidden.player_aware
   end
 
   test "cumulative dawdle writes hiring_steel; leaving town does not reset", %{session: session} do
@@ -289,12 +235,5 @@ defmodule TalesForge.World.TickTracerTest do
     id
     |> Sessions.get_session!()
     |> Repo.preload([:front_instances])
-  end
-
-  defp refute_leaked(text) do
-    down = String.downcase(text)
-    refute down =~ "prepared"
-    refute down =~ "alert"
-    refute down =~ "scout"
   end
 end
