@@ -240,4 +240,49 @@ defmodule TalesForgeWeb.PlayLive.SlashTest do
       assert Sessions.get_session!(session.id).world_state["location_id"] == "market_square"
     end
   end
+
+  test "/ask options show plain topic labels and only names the player knows (#1136)", %{
+    view: view,
+    id: id,
+    me: me
+  } do
+    Instance.chronicle(
+      id,
+      {:seed,
+       [
+         %{"fact" => "knows", "who" => me, "person" => "brenna"},
+         %{"fact" => "thing", "id" => "jessop", "name" => "Jessop Wray", "kind" => "person"},
+         %{"fact" => "at", "thing" => "jessop", "place" => "inn"},
+         %{
+           "fact" => "hook",
+           "id" => "maude_cottage",
+           "text" => "Maude lives up the lane.",
+           "names" => ["Maude"]
+         },
+         %{
+           "fact" => "hook",
+           "id" => "osric_shares",
+           "text" => "Osric buys shares.",
+           "names" => ["Osric"]
+         },
+         %{
+           "fact" => "hook",
+           "id" => "props_done_right",
+           "text" => "Props must be cut right.",
+           "names" => []
+         },
+         %{"fact" => "knows_hook", "npc" => "brenna", "hook" => "maude_cottage"},
+         %{"fact" => "knows_hook", "npc" => "brenna", "hook" => "osric_shares"},
+         %{"fact" => "knows_hook", "npc" => "jessop", "hook" => "props_done_right"}
+       ]}
+    )
+
+    type(view, "/ask ")
+    options = chips(view)
+
+    assert "brenna about maude cottage" in options
+    assert "brenna about osric shares" in options
+    assert Enum.all?(options, &(not String.contains?(&1, "_")))
+    assert Enum.all?(options, &(not String.contains?(String.downcase(&1), "jessop")))
+  end
 end

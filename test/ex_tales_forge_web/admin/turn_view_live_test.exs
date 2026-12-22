@@ -139,7 +139,7 @@ defmodule TalesForgeWeb.AdminLive.TurnViewLiveTest do
     assert reply =~ "Brenna asks: the stew, or the stew and the bread?"
     assert reply =~ "Brenna asks back."
 
-    assert has_element?(view, "#turn-roll", "Persuasion: d20 8 vs 6: success.")
+    assert has_element?(view, "#turn-roll", "Persuasion: rolled 8, needed 6 or under — success.")
     assert has_element?(view, ~s(#turn-npc-purses [data-purse="#{npc.npc_id}"]))
 
     assert has_element?(

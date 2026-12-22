@@ -11,6 +11,8 @@ defmodule TalesForgeWeb.PlayPeople do
   """
   use TalesForgeWeb, :html
 
+  alias TalesForge.Game
+
   attr :people, :list, required: true
 
   @doc "The grid of people present (`TalesForge.Game.present_npcs/3`)."
@@ -27,7 +29,9 @@ defmodule TalesForgeWeb.PlayPeople do
             {npc.name}
           </p>
           <p :if={npc.role} class="truncate text-xs text-[var(--paper-muted)]">
-            {npc.role}<span :if={troubled?(npc) and not Enum.all?(@people, &troubled?/1)}> · troubled</span>
+            {Game.humanize(npc.role)}<span :if={
+              troubled?(npc) and not Enum.all?(@people, &troubled?/1)
+            }> · troubled</span>
           </p>
           <p
             :if={npc.wounds_label}

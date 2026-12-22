@@ -292,7 +292,8 @@ defmodule TalesForge.Game.Sessions do
            Keyword.put(opts, :said, true)}
 
         {:ask, _args} ->
-          {:turn, Command.turn_line(Chronicle.load(session_id), command, text), opts}
+          {:turn, Command.turn_line(Chronicle.load(session_id), command, text),
+           Keyword.put(opts, :ask, %{"person" => command.who, "hook" => command.about})}
 
         _chronicle ->
           {:ok, %{status: :chronicle, said: said}}
@@ -624,6 +625,7 @@ defmodule TalesForge.Game.Sessions do
         |> put_gm_args(gm)
         |> put_founder(Keyword.get(opts, :founder))
         |> put_said(Keyword.get(opts, :said))
+        |> put_ask(Keyword.get(opts, :ask))
         |> ProcessTurn.new()
         |> Oban.insert()
         |> turn_enqueued(session.id)
@@ -646,6 +648,12 @@ defmodule TalesForge.Game.Sessions do
 
   defp put_said(args, true), do: Map.put(args, :said, true)
   defp put_said(args, _said), do: args
+
+  defp put_ask(args, %{"person" => person, "hook" => hook})
+       when is_binary(person) and is_binary(hook),
+       do: Map.put(args, :ask, %{"person" => person, "hook" => hook})
+
+  defp put_ask(args, _ask), do: args
 
   defp put_gm_args(args, nil), do: args
 

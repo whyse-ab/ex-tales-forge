@@ -5,7 +5,6 @@ defmodule TalesForge.Game.Chronicle.Command.Line do
   """
 
   alias TalesForge.Game.Chronicle.Facts
-  alias TalesForge.Game.Chronicle.Names
 
   @units [{"gold", 500}, {"silver", 10}, {"copper", 1}]
 
@@ -29,28 +28,12 @@ defmodule TalesForge.Game.Chronicle.Command.Line do
   end
 
   @doc """
-  The command line the turn of `/ask` or `/say` plays. A slash `/say` or `'`
-  keeps the typed line. Free-text `/say` keeps the player's own trimmed prose.
-  Any other command with a target person hides the canonical name when the
-  actor does not know them (`TalesForge.Game.Chronicle.Names.knows?/3`).
+  The player-facing line for an `/ask` or `/say` turn: the player's own
+  trimmed words, never rewritten into `/say` or `/ask` syntax and never
+  revealing an unlearned character name.
   """
   @spec turn_line([Facts.row()], struct(), String.t()) :: String.t()
-  def turn_line(_rows, %{verb: :say, input: <<lead, _::binary>>} = c, _text)
-      when lead in [?/, ?'],
-      do: c.input
-
-  def turn_line(_rows, %{verb: :say}, text), do: String.trim(text)
-
-  def turn_line(rows, %{who: who} = command, _text) when is_binary(who) do
-    if who in Facts.people(rows) and not Names.knows?(rows, command.actor, who) do
-      shown = Names.shown(rows, command.actor, who)
-      line(rows, %{command | typed: Map.put(command.typed, :who, shown)})
-    else
-      line(rows, command)
-    end
-  end
-
-  def turn_line(rows, command, _text), do: line(rows, command)
+  def turn_line(_rows, _command, text), do: String.trim(text)
 
   defp typed(%{typed: typed} = command, slot),
     do: Map.get(typed, slot, Map.fetch!(command, slot))

@@ -17,12 +17,17 @@ defmodule TalesForge.Game.Chronicle.AskTest do
   alias TalesForge.Game.Turn.State
   alias TalesForge.Scenario
 
-  defp turn(s, line) do
+  defp turn(s, line, opts \\ []) do
     action = %PlayerAction{overall_intent: line, action: %SingleAction{action_type: :other}}
-    State.new({Sessions.get_session!(s.session), 1}, {line, action}, role: :playtest)
+
+    State.new(
+      {Sessions.get_session!(s.session), 1},
+      {line, action},
+      Keyword.put_new(opts, :role, :playtest)
+    )
   end
 
-  test "resolves an unknown stranger from a masked /ask turn line (#1141)" do
+  test "keeps player prose in turn_line and resolves an unknown stranger via ask opts (#1136)" do
     s = Scenario.new(:tin_valley)
     rows = Scenario.rows(s)
     brenna = Scenario.id(s, "innkeep")
@@ -32,9 +37,26 @@ defmodule TalesForge.Game.Chronicle.AskTest do
     answers = %{verb: "/ask", person: "brenna holt", hook: "osric_shares"}
     {:ok, ask} = Read.command({rows, s.actor}, text, answers)
     line = Command.turn_line(rows, ask, text)
-    assert line == "/ask #{Names.shown(rows, s.actor, brenna)} about osric_shares"
+    assert line == text
+    refute line =~ "/ask"
+    refute line =~ "osric_shares"
+    refute String.downcase(line) =~ "brenna"
+
+    {read, _turn} =
+      Ask.read(turn(s, line, ask: %{"person" => ask.who, "hook" => ask.about}))
+
+    assert read.npc == Session.slug(s.session, brenna)
+    assert is_binary(read.hook)
+  end
+
+  test "still resolves an explicit /ask slash line by shown label" do
+    s = Scenario.new(:tin_valley)
+    rows = Scenario.rows(s)
+    brenna = Scenario.id(s, "innkeep")
+    line = "/ask #{Names.shown(rows, s.actor, brenna)} about osric shares"
 
     {read, _turn} = Ask.read(turn(s, line))
     assert read.npc == Session.slug(s.session, brenna)
+    assert is_binary(read.hook)
   end
 end
