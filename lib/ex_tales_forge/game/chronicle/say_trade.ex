@@ -30,7 +30,7 @@ defmodule TalesForge.Game.Chronicle.Say.Trade do
     case PriceQuestion.reply(rows, listener, words) do
       {:offer, _item} -> offered(rows, Offers.open(rows, speaker), listener)
       :inventory -> inventory(Facts.name(rows, listener), Facts.items_for_sale(rows, listener))
-      nil -> nil
+      _no_price_question -> nil
     end
   end
 

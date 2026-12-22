@@ -106,8 +106,9 @@ defmodule TalesForge.Game.Checks.NarrationGuard do
   # An NPC price or offer is not an amount of the player.
   @price_re ~r/\b(?:for|costs?|priced?|each|apiece|per)\b/
 
-  # Coins handed over or taken with no amount (ProseCheck's `:paid`).
-  @handover_re ~r/\bcoins?\s+you\s+(?:slide|slid|hand|pass|give|count|lay|set|put|push)\b|\b(?:sweeps|scoops|takes|pockets|collects|accepts|tucks)\s+(?:up\s+)?(?:the|your)\s+(?:coins?|coppers|silvers?|gold)\b/
+  # Coins handed over or taken with no amount (ProseCheck's `:paid`): "pocketing
+  # the coin", "slides the coin across", "drops the copper into" (#983).
+  @handover_re ~r/\bcoins?\s+you\s+(?:slide|slid|hand|pass|give|count|lay|set|put|push)\b|\b(?:sweep(?:s|ing)?|scoop(?:s|ing)?|tak(?:es|ing)|pocket(?:s|ing|ed)?|collect(?:s|ing)?|accept(?:s|ing)?|tuck(?:s|ing)?|slid(?:es|ing)?|drop(?:s|ping|ped)?)\s+(?:up\s+)?(?:the|your|a|his|her)\s+(?:coins?|coppers?|silvers?|gold)\b/
 
   # Goods offered or served.
   @offer_re ~r/\b(?:instead|offers?|offered|offering|serve[sd]?|serving|rather|how\s+about|what\s+about|recommend|would\s+you\s+like|care\s+for)\b/
@@ -238,15 +239,8 @@ defmodule TalesForge.Game.Checks.NarrationGuard do
   # A payment told on a turn that booked none, or the player's own balance
   # told wrong. A price or an offer of an NPC counts for neither.
   defp wrong_amount?(sentence, amount, balance) do
-    own? = Regex.match?(@own_re, sentence)
-    payment? = Regex.match?(@payment_re, sentence)
-    price? = Regex.match?(@price_re, sentence)
-
-    cond do
-      payment? and not price? -> true
-      own? -> amount != balance
-      true -> false
-    end
+    (Regex.match?(@payment_re, sentence) and not Regex.match?(@price_re, sentence)) or
+      (Regex.match?(@own_re, sentence) and amount != balance)
   end
 
   defp sentence_at(text, position) do

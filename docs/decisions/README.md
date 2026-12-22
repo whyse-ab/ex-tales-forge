@@ -112,3 +112,4 @@ Each file has:
 - [0096, Explicit stranger cue frontmatter](0096-explicit-stranger-cue-frontmatter.md)
 - [0097, A read-only analyzer scores the plot depth of places](0097-world-plot-depth-analyzer.md)
 - [0098, Remove the Orc nest branch from Tin Valley](0098-remove-tin-valley-orc-nest.md)
+- [0099, Trade words in a /say book coins and items in the Chronicle](0099-trade-words-book-coins-in-the-chronicle.md)

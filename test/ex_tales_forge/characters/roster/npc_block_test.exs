@@ -21,7 +21,7 @@ defmodule TalesForge.Characters.Roster.NpcBlockTest do
 
     block = NpcBlock.of(brenna, 0, stock: %{"innkeep" => [room]})
 
-    assert [%{"name" => "Room for the night", "price" => "3 silver"}] = block["stock"]
+    assert [%{"name" => "Room for the night", "price" => "3 silver"}] = block["inventory"]
     text = Jason.encode!(block)
     refute text =~ "price_copper"
     refute text =~ "30"

@@ -4,6 +4,8 @@ defmodule TalesForge.Game.Chronicle.Commands.PriceQuestionTest do
 
   alias TalesForge.Game.Chronicle
   alias TalesForge.Game.Chronicle.Commands.PriceQuestion
+  alias TalesForge.Game.Chronicle.Commands.TradeBooking
+  alias TalesForge.Game.Chronicle.Facts
 
   # Brenna sells ale, stew and a room for the night, and has a price for bread but no bread. Rusk sells nothing.
   @rows Chronicle.rows([
@@ -73,7 +75,7 @@ defmodule TalesForge.Game.Chronicle.Commands.PriceQuestionTest do
   end
 
   test "the offer is for one item, from the seller to the speaker, at the stock price" do
-    assert PriceQuestion.offer(@rows, {"brenna", "me"}, "stew_bowl") == %{
+    assert TradeBooking.offer(@rows, {"brenna", "me"}, "stew_bowl") == %{
              "fact" => "offer",
              "seller" => "brenna",
              "to" => "me",
@@ -82,7 +84,7 @@ defmodule TalesForge.Game.Chronicle.Commands.PriceQuestionTest do
              "copper" => 5
            }
 
-    assert PriceQuestion.offer(@rows, {"rusk", "me"}, "ale_mug") == nil
+    assert TradeBooking.offer(@rows, {"rusk", "me"}, "ale_mug") == nil
   end
 
   # Issue #985: the innkeep lets a room for the night, so a room or a bed is a ware.
@@ -99,6 +101,121 @@ defmodule TalesForge.Game.Chronicle.Commands.PriceQuestionTest do
 
   test "the room offer is at the stock price, 30 copper" do
     assert %{"item" => "room_night", "copper" => 30} =
-             PriceQuestion.offer(@rows, {"brenna", "me"}, "room_night")
+             TradeBooking.offer(@rows, {"brenna", "me"}, "room_night")
+  end
+
+  describe "trade words that are no question (#1138, #983)" do
+    # Brask sells a short sword for 60 copper; the player has 1 gold (500 copper).
+    @forge Chronicle.rows([
+             %{"fact" => "thing", "id" => "me", "name" => "Me", "kind" => "person"},
+             %{"fact" => "thing", "id" => "smith", "name" => "Hilde Brask", "kind" => "person"},
+             %{
+               "fact" => "thing",
+               "id" => "short_sword",
+               "name" => "Short Sword",
+               "kind" => "item"
+             },
+             %{"fact" => "thing", "id" => "rack", "name" => "rack", "kind" => "container"},
+             %{"fact" => "stock_in", "seller" => "smith", "container" => "rack"},
+             %{"fact" => "at", "thing" => "short_sword", "place" => "rack", "quantity" => 2},
+             %{"fact" => "price", "seller" => "smith", "item" => "short_sword", "copper" => 60},
+             %{"fact" => "purse", "who" => "me", "copper" => 500},
+             %{"fact" => "purse", "who" => "smith", "copper" => 0}
+           ])
+
+    @offer %{
+      "fact" => "offer",
+      "seller" => "smith",
+      "to" => "me",
+      "item" => "short_sword",
+      "quantity" => 1,
+      "copper" => 60
+    }
+
+    defp said(_rows, words),
+      do: %{"fact" => "said", "speaker" => "me", "listener" => "smith", "words" => words}
+
+    defp purse(rows, facts, who),
+      do: rows |> Kernel.++(Chronicle.rows(facts)) |> Facts.purse(who)
+
+    test "\"Show me the short sword\" opens the offer at the real price" do
+      assert PriceQuestion.reply(@forge, "smith", "Show me the short sword") ==
+               {:offer, "short_sword"}
+
+      assert {[%{"copper" => 60}], " Hilde Brask offers the Short Sword for 6 silver."} =
+               PriceQuestion.book(@forge, said(@forge, "Show me the short sword"))
+    end
+
+    test "\"I'll take the short sword\" after the quote settles the offer in copper" do
+      rows = @forge ++ Chronicle.rows([@offer])
+
+      assert PriceQuestion.reply(rows, "smith", "I'll take the short sword") ==
+               {:buy, "short_sword"}
+
+      {facts, line} = PriceQuestion.book(rows, said(rows, "I'll take the short sword"))
+      assert line == " You buy the Short Sword from Hilde Brask for 6 silver."
+      assert purse(rows, facts, "me") == 440
+      assert purse(rows, facts, "smith") == 60
+    end
+
+    test "\"Here's six silver for it\" pays the open offer" do
+      rows = @forge ++ Chronicle.rows([@offer])
+      assert PriceQuestion.reply(rows, "smith", "Here's six silver for it") == {:pay, 60}
+
+      {facts, line} = PriceQuestion.book(rows, said(rows, "Here's six silver for it"))
+      assert line =~ "for 6 silver"
+      assert TalesForge.World.money(purse(rows, facts, "me")) == "44 silver"
+    end
+
+    test "too few coins for the open offer books nothing" do
+      rows = @forge ++ Chronicle.rows([@offer])
+
+      assert {[], " No trade: the price is 6 silver, not 2 silver."} =
+               PriceQuestion.book(rows, said(rows, "Here's two silver"))
+    end
+
+    test "handing coins with no offer open gives them, in copper" do
+      {facts, line} = PriceQuestion.book(@forge, said(@forge, "I hand you a silver"))
+      assert line == " You give 1 silver to Hilde Brask."
+      assert purse(@forge, facts, "me") == 490
+    end
+
+    test "handing coins to a character who sells nothing gives them (#983)" do
+      rows =
+        @forge ++
+          Chronicle.rows([
+            %{"fact" => "thing", "id" => "rusk", "name" => "Rusk", "kind" => "person"},
+            %{"fact" => "purse", "who" => "rusk", "copper" => 0}
+          ])
+
+      assert PriceQuestion.reply(rows, "rusk", "I hand you a silver") == {:pay, 10}
+
+      {facts, line} =
+        PriceQuestion.book(rows, %{
+          "speaker" => "me",
+          "listener" => "rusk",
+          "words" => "I hand you a silver"
+        })
+
+      assert line == " You give 1 silver to Rusk."
+      assert purse(rows, facts, "me") == 490
+      assert purse(rows, facts, "rusk") == 10
+    end
+
+    test "a payment question books no coins" do
+      rows = @forge ++ Chronicle.rows([@offer])
+      assert PriceQuestion.reply(rows, "smith", "Can I pay 2 silver for it?") != {:pay, 20}
+      {facts, _line} = PriceQuestion.book(rows, said(rows, "Can I pay 2 silver for it?"))
+      assert purse(rows, facts, "me") == 500
+      assert purse(rows, facts, "smith") == 0
+    end
+
+    test "a payment question to a character who sells nothing gives no reply" do
+      assert PriceQuestion.reply(@rows, "rusk", "Can I pay 2 silver for it?") == nil
+    end
+
+    test "small talk books nothing" do
+      assert PriceQuestion.book(@forge, said(@forge, "Fine work, smith.")) == {[], ""}
+    end
   end
 end

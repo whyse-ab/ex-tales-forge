@@ -169,4 +169,26 @@ defmodule TalesForge.Game.Checks.NarrationGuardTest do
 
     assert CoinLine.text(%{"coins" => %{"delta_copper" => 0}}) == nil
   end
+
+  # #983: prose that hands coins over on a turn that booked no coins.
+  for prose <- [
+        ~s("Two ales, then," Caldern says, pocketing the coin.),
+        "Rusk takes your silver and waves you through.",
+        "Brenna slides the coin across the counter.",
+        "Cobb drops the copper into his apron."
+      ] do
+    test "#{inspect(prose)} is flagged when delta_copper is 0" do
+      assert [%{kind: :coins} | _] = NarrationGuard.check(unquote(prose), facts(%{clarify: nil}))
+    end
+  end
+
+  test "handover prose on a turn that booked the coins is not flagged" do
+    booked = %{"coins" => %{"delta_copper" => -4}, "items" => %{"gained" => [], "lost" => []}}
+
+    assert NarrationGuard.check(
+             ~s(Caldern says, pocketing the coin.),
+             facts(%{clarify: nil, record: booked})
+           ) ==
+             []
+  end
 end
