@@ -128,9 +128,9 @@ defmodule TalesForge.Game do
   @spec goods(Ecto.UUID.t()) :: %{String.t() => map()}
   defdelegate goods(session_id), to: Chronicle.Cast
 
-  @doc "The active memories of the session's player character (`TalesForge.Game.Memories.of_session/1`, #1173)."
+  @doc "The active memories of the game's player character (`TalesForge.Game.Memories.of_game/1`, #1173)."
   @spec memories(Ecto.UUID.t()) :: [map()]
-  defdelegate memories(session_id), to: TalesForge.Game.Memories, as: :of_session
+  defdelegate memories(game_id), to: TalesForge.Game.Memories, as: :of_game
 
   # The play page
 

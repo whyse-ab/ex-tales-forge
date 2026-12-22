@@ -2,9 +2,9 @@ defmodule TalesForge.Game.Chronicle.Memories do
   @moduledoc """
   Earned memories (#1173, decision 0104). The engine books a `memory` fact for
   the player character when a chronicle event is worth keeping: a plot
-  discovery (an item picked up, a lead from a person) or a social beat (a first
-  meeting, coin or an item given, a deal). Code writes the title and the text.
-  It calls no AI. Pure.
+  discovery (an item picked up, a lead from a character, a front that moves in
+  view of the player) or a social beat (a first meeting, coin or an item given,
+  a deal). Code writes the title and the text. It calls no AI. Pure.
 
   A `player` fact (`%{"fact" => "player", "who" => id}`) marks the player
   character. An earned memory has a stable `"key"`, so the same event books
@@ -42,6 +42,27 @@ defmodule TalesForge.Game.Chronicle.Memories do
   defp fresh(memories, all) do
     seen = MapSet.new(Facts.facts(all, "memory"), &{&1["who"], &1["key"]})
     memories |> Enum.uniq() |> Enum.reject(&MapSet.member?(seen, {&1["who"], &1["key"]}))
+  end
+
+  @doc """
+  The `memory` rows of each player character for the front `front` (id, name and
+  definition) that made the move `move`, with no duplicate key. Only a move with a
+  public fact (`public_facts_on`) books a memory: the player sees it, and a hidden
+  move stays hidden.
+  """
+  @spec front([Facts.row()], map(), String.t()) :: [Facts.row()]
+  def front(rows, %{id: id, name: name, definition: definition}, move) do
+    case get_in(definition, ["public_facts_on", move, "text"]) do
+      text when is_binary(text) ->
+        memory = %{"key" => "front:#{id}:#{move}", "title" => capitalize(name), "text" => text}
+
+        for(who <- players(rows), do: Map.put(memory, "who", who))
+        |> fresh(rows)
+        |> Enum.map(&row(Facts.tick(rows), &1))
+
+      _no_public_fact ->
+        []
+    end
   end
 
   @doc """
@@ -88,21 +109,23 @@ defmodule TalesForge.Game.Chronicle.Memories do
   end
 
   defp beats(%{who: who} = c, facts) do
-    for(%{"fact" => "knows", "who" => ^who, "person" => p} <- facts, do: met(c, p)) ++
+    for(%{"fact" => "knows", "who" => ^who, "person" => other} <- facts, do: met(c, other)) ++
       for(%{"fact" => "hook.offered", "character" => ^who, "hook" => h} <- facts, do: lead(c, h)) ++
-      for(
-        %{"fact" => "at", "thing" => t, "place" => to} <- facts,
-        kind(c, t) == "item",
-        m = item(c, t, to),
-        do: m
-      ) ++
+      for(%{"thing" => t, "place" => to} <- moved_items(c, facts), m = item(c, t, to), do: m) ++
       coin(c, facts)
   end
 
-  defp met(c, person) do
-    name = name(c, person)
-    text = "You met #{name}#{at(c.all, person)}."
-    %{"key" => "met:#{person}", "title" => "Met #{name}", "text" => text}
+  # The `at` facts that move an item to a holder. A stack of 0 is an item that left.
+  defp moved_items(c, facts) do
+    for %{"fact" => "at", "thing" => t} = at <- facts,
+        Map.get(at, "quantity", 1) > 0 and kind(c, t) == "item",
+        do: at
+  end
+
+  defp met(c, character) do
+    name = name(c, character)
+    text = "You met #{name}#{at(c.all, character)}."
+    %{"key" => "met:#{character}", "title" => "Met #{name}", "text" => text}
   end
 
   defp lead(c, id) do

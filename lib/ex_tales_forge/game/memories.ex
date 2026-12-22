@@ -8,16 +8,12 @@ defmodule TalesForge.Game.Memories do
   alias TalesForge.Game.Chronicle
   alias TalesForge.Game.Chronicle.Memories
 
-  @doc "The active memories of the player character of `session_id`: every starting memory, then the newest earned memories."
-  @spec of_session(Ecto.UUID.t()) :: [map()]
-  def of_session(session_id) do
-    %{starting: starting, earned: earned} = active(session_id)
+  @doc "The active memories of the player character of `game_id`: every starting memory, then the newest earned memories."
+  @spec of_game(Ecto.UUID.t()) :: [map()]
+  def of_game(game_id) do
+    %{starting: starting, earned: earned} = active(game_id)
     starting ++ earned
   end
-
-  @doc "The active earned memories of the player character of `session_id`, newest first."
-  @spec earned(Ecto.UUID.t()) :: [map()]
-  def earned(session_id), do: active(session_id).earned
 
   @doc "The earned memories of a GM context as a per-turn prompt section, or nil with none."
   @spec section(map()) :: String.t() | nil
@@ -33,6 +29,8 @@ defmodule TalesForge.Game.Memories do
 
   def section(_context), do: nil
 
-  defp active(session_id),
-    do: Memories.active(Chronicle.load(session_id), Chronicle.Cast.player(session_id))
+  @doc "The starting memories and the active earned memories (newest first) of the player character of `game_id`."
+  @spec active(Ecto.UUID.t()) :: %{starting: [map()], earned: [map()]}
+  def active(game_id),
+    do: Memories.active(Chronicle.load(game_id), Chronicle.Cast.player(game_id))
 end

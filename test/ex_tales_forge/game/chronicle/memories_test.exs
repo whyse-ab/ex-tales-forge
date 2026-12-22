@@ -9,9 +9,11 @@ defmodule TalesForge.Game.Chronicle.MemoriesTest do
 
   alias TalesForge.Game
   alias TalesForge.Game.Chronicle
+  alias TalesForge.Game.Chronicle.Commands
   alias TalesForge.Game.Chronicle.Memories
   alias TalesForge.Game.Context
   alias TalesForge.Game.Context.Reasoning
+  alias TalesForge.Game.Resolution.FrontMemories
   alias TalesForge.Game.Sessions
   alias TalesForgeWeb.PlayComponents
 
@@ -88,6 +90,72 @@ defmodule TalesForge.Game.Chronicle.MemoriesTest do
     assert text == "You bought the guild tally slip from Elin Harrow for 5 copper."
   end
 
+  # The memories that `request` books with `Chronicle.decide/2`, and the rows after it.
+  defp decide(rows, request) do
+    {_reply, new} = Chronicle.decide(rows, request)
+    {for(%{payload: %{"fact" => "memory"} = m} <- new, do: m), rows ++ new}
+  end
+
+  defp command(rows, line) do
+    {:ok, command} = Commands.parse({rows, "pc"}, line)
+    {:command, command}
+  end
+
+  test "Chronicle.decide/2 books an earned memory once" do
+    {[memory], rows} = decide(rows(@start), {:know, "pc", "elin"})
+    assert memory["key"] == "met:elin"
+    assert {[], _rows} = decide(rows, {:know, "pc", "elin"})
+  end
+
+  test "Chronicle.decide/2 books giving an item" do
+    carried =
+      rows(@start) ++ rows([%{"fact" => "at", "thing" => "guild_tally_slip", "place" => "pc"}])
+
+    assert {[%{"title" => "Gave guild tally slip to Elin Harrow", "text" => text}], _rows} =
+             decide(carried, command(carried, "/give guild tally slip to elin"))
+
+    assert text == "You gave the guild tally slip to Elin Harrow."
+  end
+
+  test "Chronicle.decide/2 books selling an item" do
+    price = %{"fact" => "price", "seller" => "elin", "item" => "guild_tally_slip", "copper" => 4}
+
+    carried =
+      rows(@start) ++
+        rows([%{"fact" => "at", "thing" => "guild_tally_slip", "place" => "pc"}, price])
+
+    assert {[%{"title" => "Deal with Elin Harrow", "text" => text}], _rows} =
+             decide(carried, command(carried, "/sell guild tally slip to elin"))
+
+    assert text =~ ~r/^You sold the guild tally slip to Elin Harrow for \d+ copper\.$/
+  end
+
+  @front %{
+    id: "miners_guild",
+    name: "Miners Guild of Tin Valley",
+    definition: %{
+      "public_facts_on" => %{"hiring_steel" => %{"text" => "The Miners Guild is hiring steel."}}
+    }
+  }
+
+  test "a front that advances in view books one plain-English memory on the turn, once" do
+    front = %{
+      front_id: "miners_guild",
+      definition: Map.put(@front.definition, "name", @front.name)
+    }
+
+    sim = %{fronts: [front], applied: [%{id: "miners_guild", move: "hiring_steel"}]}
+    turn = %TalesForge.Game.Turn.State{chronicle: rows(@start), facts: []}
+
+    turn = FrontMemories.book(turn, sim)
+
+    assert [%{payload: %{"fact" => "memory", "key" => "front:miners_guild:hiring_steel"}}] =
+             turn.facts
+
+    assert FrontMemories.book(turn, sim).facts == turn.facts
+    assert FrontMemories.book(nil, sim) == nil
+  end
+
   test "an NPC event books no memory" do
     assert earned(rows(@start), [%{"fact" => "knows", "who" => "elin", "person" => "pc"}]) == []
   end
@@ -134,11 +202,12 @@ defmodule TalesForge.Game.Chronicle.MemoriesTest do
 
   test "the fixed prefix has the cue and the starting memories; the turn has the earned memories" do
     world = %{
-      "character" => %{"name" => "Tam", "stats" => %{"INT" => 16}},
-      "starting_memories" => [%{"title" => "The job", "text" => "Guard the wagon."}]
+      "character" => %{"name" => "Tam", "stats" => %{"INT" => 16}}
     }
 
-    sheet = Context.character_sheet(world)
+    sheet =
+      Context.character_sheet(world, [%{"title" => "The job", "text" => "Guard the wagon."}])
+
     assert sheet =~ "## Starting memories"
     assert sheet =~ "who benefits"
     refute sheet =~ "Earned memories"

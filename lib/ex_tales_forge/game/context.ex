@@ -164,6 +164,7 @@ defmodule TalesForge.Game.Context do
     world = session.world_state || %{}
     adventure_id = Map.get(world, "adventure_id")
     opening = TalesForge.World.opening_scene(session.id)
+    memories = Memories.active(session.id)
 
     %{
       session_id: session.id,
@@ -175,7 +176,8 @@ defmodule TalesForge.Game.Context do
       opening_scene: opening,
       recent_gestures: recent_gestures(session),
       strangers: Chronicle.Strangers.of(session.id),
-      memories: Memories.earned(session.id)
+      memories: memories.earned,
+      starting_memories: memories.starting
     }
   end
 
@@ -352,9 +354,13 @@ defmodule TalesForge.Game.Context do
   @spec memories_section(map()) :: String.t() | nil
   defdelegate memories_section(context), to: Memories, as: :section
 
-  @doc false
-  @spec character_sheet(map() | nil) :: String.t() | nil
-  def character_sheet(world) do
+  @doc "The fixed character part of the GM prompt of the GM context `data` (`character_sheet/2`)."
+  @spec sheet_section(map()) :: String.t() | nil
+  def sheet_section(data), do: character_sheet(data.world_state, data[:starting_memories])
+
+  @doc "The fixed character part of the GM prompt. `starting` is the starting `memory` facts on the chronicle."
+  @spec character_sheet(map() | nil, [map()] | nil) :: String.t() | nil
+  def character_sheet(world, starting \\ nil) do
     world = world || %{}
     character = Map.get(world, "character", %{})
 
@@ -363,7 +369,7 @@ defmodule TalesForge.Game.Context do
     adventure: #{adventure_id(world)}
     character: #{Map.get(character, "name", "unknown")} (#{Map.get(character, "race", "unknown")})
     #{Reasoning.cue(get_in(character, ["stats", "INT"]))}
-    #{StartingMemories.prompt(world["starting_memories"])}
+    #{StartingMemories.prompt(starting)}
     """
     |> String.trim()
   end
