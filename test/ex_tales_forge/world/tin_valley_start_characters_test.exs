@@ -62,4 +62,10 @@ defmodule TalesForge.World.TinValleyStartCharactersTest do
     for id <- @newcomers, do: assert(knows?.(id), id)
     refute knows?.("marit_harrow")
   end
+
+  test "Caldern Voss starts with the Guild survey writ and the never_write_tin hook" do
+    prospector = Enum.find(Pack.load("tin_valley").npcs, &(&1["id"] == "prospector"))
+    assert Enum.any?(prospector["inventory"], &(&1["id"] == "guild_survey_writ"))
+    assert Enum.any?(prospector["hooks"], &(&1["id"] == "never_write_tin"))
+  end
 end

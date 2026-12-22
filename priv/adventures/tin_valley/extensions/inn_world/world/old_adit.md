@@ -11,7 +11,7 @@ fixtures:
   - loose timber
   - rotten timbers
 containers:
-  - locked crate: quills_letter, lamp_oil
+  - locked crate: guild_orders, lamp_oil
 aliases:
   - the adit
   - old adit
