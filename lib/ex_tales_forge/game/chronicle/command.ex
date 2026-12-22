@@ -26,6 +26,7 @@ defmodule TalesForge.Game.Chronicle.Command do
 
   alias TalesForge.Game.Chronicle.Command.Line
   alias TalesForge.Game.Chronicle.Facts
+  alias TalesForge.Game.Chronicle.ItemWords
 
   @enforce_keys [:actor]
   defstruct [
@@ -147,7 +148,7 @@ defmodule TalesForge.Game.Chronicle.Command do
   end
 
   def resolve(rows, :what, {want, word}) do
-    case Facts.resolve(rows, Facts.items(rows), word) do
+    case ItemWords.resolve(rows, Facts.items(rows), word) do
       nil -> {{want, word}, nil}
       ^word -> {{want, word}, nil}
       id -> {{want, id}, {want, word}}

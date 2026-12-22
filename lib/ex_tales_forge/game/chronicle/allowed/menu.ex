@@ -8,6 +8,7 @@ defmodule TalesForge.Game.Chronicle.Allowed.Menu do
 
   alias TalesForge.Game.Chronicle.Commands
   alias TalesForge.Game.Chronicle.Commands.Grammar
+  alias TalesForge.Game.Chronicle.Commands.PickUp.Many
   alias TalesForge.Game.Chronicle.Facts
   alias TalesForge.Game.Chronicle.Hooks
   alias TalesForge.Game.Chronicle.Objects
@@ -28,10 +29,11 @@ defmodule TalesForge.Game.Chronicle.Allowed.Menu do
   @spec of([Facts.row()], String.t(), [String.t()]) :: t()
   def of(rows, actor, offerable) do
     open = Offers.open(rows, actor)
-    here = Facts.perceived(rows, actor).people
+    seen = Facts.perceived(rows, actor)
+    here = seen.people
 
     values = %{
-      items: Enum.map(Facts.items(rows), &Facts.name(rows, &1)),
+      items: Many.menu_items(rows, actor, seen.containers),
       people: Enum.map(here, &Facts.word(rows, &1)),
       hooks: Enum.map(Hooks.hooks(rows), & &1.id),
       offerable: offerable,
