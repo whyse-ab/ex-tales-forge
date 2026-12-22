@@ -12,7 +12,7 @@ defmodule TalesForge.World.TinValleyStartCharactersTest do
   alias TalesForge.World.Pack
 
   @dir Path.join(:code.priv_dir(:ex_tales_forge), "adventures/tin_valley")
-  @inn ~w(innkeep marit_harrow wil_carrow guild_man elin_harrow ness_corrow aldo_of_brennick)
+  @inn ~w(innkeep marit_harrow elin_harrow ness_corrow aldo_of_brennick)
   @newcomers ~w(elin_harrow ness_corrow aldo_of_brennick)
 
   test "the prologue opens with the last hire and ends with Marit" do
@@ -22,13 +22,13 @@ defmodule TalesForge.World.TinValleyStartCharactersTest do
     refute text =~ "reckoning"
   end
 
-  test "the adventure starts with seven characters in the inn and four known names" do
+  test "the adventure starts with five characters in the inn and four known names" do
     adventure = Pack.load("tin_valley")
     assert Enum.sort(adventure.initial_present_npc_ids) == Enum.sort(@inn)
     assert adventure.known_at_start == @newcomers ++ ["old_rook"]
   end
 
-  test "the inn holds seven characters and the market holds Lem and the scarred guild man" do
+  test "the inn holds five characters, the yard holds Wil and the market holds Lem" do
     at = fn id ->
       [_, loc] =
         Regex.run(~r/default_location_id: (\w+)/, File.read!(Path.join(@dir, "npcs/#{id}.md")))
@@ -37,7 +37,8 @@ defmodule TalesForge.World.TinValleyStartCharactersTest do
     end
 
     for id <- @inn, do: assert(at.(id) == "valley_inn", id)
-    for id <- ~w(guild_man_2 lem_drury), do: assert(at.(id) == "market_square", id)
+    assert at.("wil_carrow") == "inn_yard"
+    assert at.("lem_drury") == "market_square"
   end
 
   test "each newcomer has its Appearance line in the adventure" do

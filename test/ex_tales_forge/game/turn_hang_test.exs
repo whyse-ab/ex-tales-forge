@@ -307,7 +307,7 @@ defmodule TalesForge.Game.TurnHangTest do
     {:ok, run_id} = Runner.start("paul", "tin_valley", turn_limit: 1)
     assert {:ok, _run} = await(run_id)
 
-    assert %{"inn_world" => "on", "world_antagonist" => "on"} =
+    assert %{"inn_world" => "on"} =
              Repo.get!(PlaytestRun, run_id).flags
   end
 end

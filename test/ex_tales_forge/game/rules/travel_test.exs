@@ -77,7 +77,7 @@ defmodule TalesForge.Game.Rules.TravelTest do
 
   describe "the Tin Valley place tree" do
     test "the place files hold the tree" do
-      w = world(["inn_world", "antagonist"])
+      w = world(["inn_world"])
       parents = Map.new(w["locations"], fn {id, loc} -> {id, loc["parent"]} end)
 
       assert parents["valley_inn"] == "tin_valley_village"

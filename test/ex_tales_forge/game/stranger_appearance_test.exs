@@ -33,12 +33,12 @@ defmodule TalesForge.Game.StrangerAppearanceTest do
     panel = Map.new(Game.present_npcs(world, cast, strangers), &{&1.id, &1})
     pack_npcs = Map.new(Pack.load("tin_valley").npcs, &{&1["id"], &1})
 
-    # Elin, Ness and Aldo are known at start (#1107); the other four are strangers.
+    # Elin, Ness and Aldo are known at start (#1107); Brenna and Marit are strangers.
     {known, people} =
       Enum.split_with(people, &(&1.slug in ~w(elin_harrow ness_corrow aldo_of_brennick)))
 
     assert length(known) == 3
-    assert length(people) == 4
+    assert length(people) == 2
     for person <- known, do: assert(text =~ person.name, person.slug)
 
     for person <- people do
@@ -63,7 +63,6 @@ defmodule TalesForge.Game.StrangerAppearanceTest do
     refute text =~ "a stranger"
     assert panel["innkeep"].name == "Stout woman in a flour-dusted apron"
     assert panel["marit_harrow"].name == "Straight-backed headwoman"
-    assert panel["guild_man"].name == "Guild man with a ledger"
   end
 
   test "Appearance.cue/1 fallback does not chop coordinate-adjective openings on the first comma" do

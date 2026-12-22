@@ -28,7 +28,7 @@ defmodule TalesForge.World.Locations.VillageGridTest do
   describe "village grid and child doors" do
     for features <- [
           [],
-          ["inn_world", "antagonist"]
+          ["inn_world"]
         ] do
       test "every child of tin_valley_village has its at cell on a walkable cell (#{inspect(features)})" do
         w = Pack.materialize("tin_valley", unquote(features))

@@ -566,16 +566,16 @@ end
 defmodule TalesForge.Game.Rules.Arrivals do
   @moduledoc """
   People the world tick moved to the player's place (a front's
-  `move_people` with `"@player"`, e.g. the Tinjacks coming for their share):
+  `move_people` with `"@player"`, e.g. a front sends people to the player):
   one `npc.arrived` session event each, and `"arrived_npcs"` in the world so
   that the GM prompt of the next turn says who walked in (playtest session
   39fcbc9d, 2026-10-21: Rusk and Cobb appeared at the player's side and the
   GM was told nothing).
 
-      iex> before = [%{npc_id: "rusk", runtime_state: %{"location_id" => "valley_inn"}}]
-      iex> after_tick = [%{npc_id: "rusk", runtime_state: %{"location_id" => "smithy"}}]
+      iex> before = [%{npc_id: "ness_corrow", runtime_state: %{"location_id" => "valley_inn"}}]
+      iex> after_tick = [%{npc_id: "ness_corrow", runtime_state: %{"location_id" => "smithy"}}]
       iex> TalesForge.Game.Rules.Arrivals.of(before, after_tick, "smithy")
-      ["rusk"]
+      ["ness_corrow"]
       iex> TalesForge.Game.Rules.Arrivals.of(after_tick, after_tick, "smithy")
       []
   """
@@ -620,7 +620,7 @@ defmodule TalesForge.Game.Rules.Arrivals do
   def put(world, _sim), do: Map.delete(world, "arrived_npcs")
 
   @doc """
-  People a front moved this tick (e.g. the Tinjacks walking into the inn) are
+  People a front moved this tick (e.g. a front sends people into the inn) are
   present this turn, not only from the next one.
   """
   @spec present(map(), [map()]) :: map()
@@ -638,9 +638,9 @@ defmodule TalesForge.Game.Rules.Arrivals do
   (playtest v392: Rusk "strode into" the inn the player went back to).
   `people` are the present people, each as the GM names them (#1023).
 
-      iex> TalesForge.Game.Rules.Arrivals.line(["rusk"], %{"rusk" => "Rusk (rusk)"})
-      "Just arrived: Rusk (rusk) walked in here since the last turn. Narrate them as newly here."
-      iex> TalesForge.Game.Rules.Arrivals.line(["rusk"], %{"innkeep" => "Brenna Holt (innkeep)"})
+      iex> TalesForge.Game.Rules.Arrivals.line(["ness_corrow"], %{"ness_corrow" => "Ness Corrow (ness_corrow)"})
+      "Just arrived: Ness Corrow (ness_corrow) walked in here since the last turn. Narrate them as newly here."
+      iex> TalesForge.Game.Rules.Arrivals.line(["ness_corrow"], %{"innkeep" => "Brenna Holt (innkeep)"})
       nil
       iex> TalesForge.Game.Rules.Arrivals.line(nil, %{})
       nil

@@ -24,7 +24,7 @@ defmodule TalesForge.Game.Chronicle.IntroductionsTest do
   alias TalesForge.Game.Sessions
   alias TalesForge.Game.Turn
 
-  @people ~w(innkeep marit_harrow guild_man guild_man_2)
+  @people ~w(innkeep marit_harrow)
   @intro ~s(The woman at the bar wipes her hands. "I'm Brenna Holt. This is my inn.")
   @other ~s(The woman nods to the hearth. "That is Marit Harrow, our headwoman.")
   @nothing "The woman at the bar wipes a mug and smiles."

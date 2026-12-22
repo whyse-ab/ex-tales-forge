@@ -187,7 +187,7 @@ defmodule TalesForge.Game.Chronicle.SkillsPickTest do
     assert Containers.holder(r, "crate") == "old_adit"
     assert Containers.locked?(r, "crate")
     refute Containers.open?(r, "crate")
-    assert Facts.quantity(r, "rope_coil", "crate") == 1
+    assert Facts.quantity(r, "quills_letter", "crate") == 1
 
     for who <- Facts.people(r), do: assert(map_size(Skills.sheet(r, who)["stats"]) > 0)
     assert Enum.any?(Facts.people(r), &(Skills.sheet(r, &1)["skills"] != %{}))

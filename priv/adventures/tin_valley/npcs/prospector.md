@@ -21,7 +21,9 @@ Talkative when paid, superstitious about the deep, loyal only as far as the next
 
 ## Backstory
 
-The Miners Guild sent him to prove the vein runs under the cut. He sleeps in the workings and drinks at the inn when he has copper.
+The Miners Guild sent him to prove the vein runs under the cut. He sleeps in the workings and drinks at the inn when he has copper. He carries a tattered Guild survey writ for his assay work. Its header quotes the Guild charter: "for the working of iron, copper and lead and the ores thereof". The charter does not name tin. Osric Vane strictly forbids him to write the word "tin" on his survey tallies, only "copper-vein trial". For a drink, a silver, or good talk, he mentions the odd rule and shows or trades the writ.
+
+If he drinks at the Valley Inn and talks loosely about "never write tin" or the fresh smoke in the deep drift, he is in danger: Aldo of Brennick can stage an accidental fall for him in the shaft. If he dies, the writ stays on his body or in his lamp-box at the mine workings.
 
 ## Motivations
 

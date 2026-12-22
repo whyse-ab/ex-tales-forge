@@ -1,6 +1,10 @@
 {
   "id": "wil_carrow",
-  "derive": {"race": "human", "standing": "commoner", "occupation": "laborer"},
+  "derive": {
+    "race": "human",
+    "standing": "commoner",
+    "occupation": "laborer"
+  },
   "motivations": {
     "mood": "eager",
     "personality_traits": {
@@ -13,7 +17,21 @@
   },
   "maslow": "belonging",
   "concerns": [
-    {"text": "His father is gone and his mother does not talk", "focus": "his family", "priority": 7},
-    {"text": "Be taught to fight and be taken along, so that he matters", "focus": "to matter", "priority": 8}
+    {
+      "text": "His father is gone and his mother does not talk",
+      "focus": "his family",
+      "priority": 7
+    },
+    {
+      "text": "Be taught to fight and be taken along, so that he matters",
+      "focus": "to matter",
+      "priority": 8
+    }
+  ],
+  "hooks": [
+    {
+      "id": "dusk_watcher",
+      "text": "For a copper a stranger can help him muck out the stable, and he talks while he works. From the inn yard he sees who slips out of the inn's back door at dusk: twice a broad-shouldered man in a faded cloak took the lane toward the west road and came back after dark. He knows the back ways from the yard to the forge, the cottage and the west road."
+    }
   ]
 }

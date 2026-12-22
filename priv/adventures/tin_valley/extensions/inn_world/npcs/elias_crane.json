@@ -21,8 +21,11 @@
       "text": "He found a Guild survey stake in the rubble when he dug out the dead. He keeps it hidden in his saddlebag and tells no one in the Market Square."
     },
     {
-      "id": "watches_pip",
-      "text": "He sees Pip whistle from the rocks above the road. He knows the boy is Rusk's lookout, and he lets it go to avoid a choice."
+      "id": "cloak_in_the_pines",
+      "text": "At dusk he has seen a broad-shouldered man in a faded soldier's cloak slip into the pines near the Old Adit turnoff, and come out with empty hands. He lets it go to avoid a choice.",
+      "names": [
+        "Old Adit"
+      ]
     },
     {
       "id": "drinks_with_hob",

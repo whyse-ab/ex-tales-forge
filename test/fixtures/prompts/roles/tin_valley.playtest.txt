@@ -774,25 +774,17 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
     "name": "Elin Harrow"
   },
   {
-    "appearance": "A man in his thirties in a dark coat with a tin badge, a worn ledger under his arm.",
-    "id": "person_8"
-  },
-  {
     "appearance": "A stout woman in her forties, rolled sleeves dusted with flour and a heavy apron.",
-    "id": "person_13"
+    "id": "person_9"
   },
   {
     "appearance": "A straight-backed, forceful woman in her sixties with grey hair pinned back, in a grey shawl, ink on her thumb.",
-    "id": "person_16"
+    "id": "person_12"
   },
   {
     "appearance": "A lean woman in her early thirties with long blonde hair in tight fighting braids pulled back close to her scalp, scarred knuckles, and a well-oiled blade at her hip.",
     "id": "ness_corrow",
     "name": "Ness Corrow"
-  },
-  {
-    "appearance": "A thin teenage boy in too-short sleeves, a silver coin on a string around his neck.",
-    "id": "person_24"
   }
 ]
 
@@ -801,7 +793,7 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
 
 ## Scene now
 Where: Valley Inn (valley_inn).
-Present: Aldo of Brennick (aldo_of_brennick), Elin Harrow (elin_harrow), A man in his thirties in a dark coat with a tin badge, a worn ledger under his arm. (person_8), A stout woman in her forties, rolled sleeves dusted with flour and a heavy apron. (person_13), A straight-backed, forceful woman in her sixties with grey hair pinned back, in a grey shawl, ink on her thumb. (person_16), Ness Corrow (ness_corrow), A thin teenage boy in too-short sleeves, a silver coin on a string around his neck. (person_24).
+Present: Aldo of Brennick (aldo_of_brennick), Elin Harrow (elin_harrow), A stout woman in her forties, rolled sleeves dusted with flour and a heavy apron. (person_9), A straight-backed, forceful woman in her sixties with grey hair pinned back, in a grey shawl, ink on her thumb. (person_12), Ness Corrow (ness_corrow).
 Narrate from this place. Only the people present can speak or act here; anyone else is elsewhere.
 
 

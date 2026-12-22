@@ -3,8 +3,8 @@ defmodule TalesForge.Game.ForgeCottageHooksTest do
   The inn world: rumours and hooks pull players toward Brask's forge and Maude's
   cottage (decision 2026-10-08 "The forge and Maude's cottage pull players in
   through rumours and hooks"). Hilde and Maude carry a rumour each that is
-  heard at the inn, in the yard and in the square; Brenna and Tam send people
-  there; with the Tinjacks, Brenna also points at Maude because of Pip. Pack
+  heard at the inn, in the yard and in the square; Brenna and Wil send people
+  there. Pack
   data only; sessions without the flag are unchanged.
   """
   use TalesForge.DataCase, async: false
@@ -44,20 +44,15 @@ defmodule TalesForge.Game.ForgeCottageHooksTest do
   end
 
   describe "the pack" do
-    test "Brenna and Tam send people to the forge and the cottage" do
+    test "Brenna and Wil send people to the forge and the cottage" do
       pack = Pack.load("tin_valley", ["inn_world"])
       brenna = Enum.join(hooks(pack, "innkeep"), "\n")
-      tam = Enum.join(hooks(pack, "stable_lad"), "\n")
+      wil = Enum.join(hooks(pack, "wil_carrow"), "\n")
 
       assert brenna =~ "Hilde Brask's forge off the Market Square"
       assert brenna =~ "Old Maude's cottage off the Market Square"
-      assert tam =~ "runs bread to Maude's cottage and coal to the forge"
+      assert wil =~ "runs bread to Maude's cottage and coal to the forge"
       refute brenna =~ "Pip"
-    end
-
-    test "with the Tinjacks, Brenna also points at Maude because of Pip" do
-      pack = Pack.load("tin_valley", ["inn_world", "antagonist"])
-      assert Enum.any?(hooks(pack, "innkeep"), &(&1 =~ "tell Maude at her cottage"))
     end
 
     test "without the inn world, Brenna's hooks are as before" do

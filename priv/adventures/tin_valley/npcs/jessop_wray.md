@@ -21,7 +21,7 @@ Careful, quiet and stubborn. He trusts timber that he measured himself. He speak
 
 ## Backstory
 
-Jessop was foreman before Tomas. He watched Tomas cut the props thin to keep the Guild's pace. Now he is back underground, and he wants the props done right this time. Caldern Voss wants the Guild's hurry, and the two men clash at the shaft head each morning.
+Jessop was foreman before Tomas. He watched Tomas cut the props thin to keep the Guild's pace. Now he is back underground, and he wants the props done right this time. Caldern Voss wants the Guild's hurry, and the two men clash at the shaft head each morning. Jessop checks the shaft ladder every morning. If Caldern falls, Jessop swears the ladder rung was sound that morning.
 
 ## Motivations
 

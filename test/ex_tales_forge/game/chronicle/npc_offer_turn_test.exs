@@ -55,7 +55,7 @@ defmodule TalesForge.Game.Chronicle.NpcOfferTurnTest do
       id: id,
       me: Chronicle.Cast.player(id),
       brenna: Session.id(id, "innkeep"),
-      rusk: Session.id(id, "rusk")
+      aldo: Session.id(id, "aldo_of_brennick")
     }
   end
 
@@ -179,22 +179,22 @@ defmodule TalesForge.Game.Chronicle.NpcOfferTurnTest do
              "A stranger says to you: <<player_text>>Hello<</player_text>>"
   end
 
-  test "a question to Rusk, who sells nothing, opens no offer", %{id: id, me: me, rusk: rusk} do
-    assert is_binary(rusk)
-    assert Facts.items_for_sale(rows(id), rusk) == []
-    here(id, [rusk])
+  test "a question to Aldo, who sells nothing, opens no offer", %{id: id, me: me, aldo: aldo} do
+    assert is_binary(aldo)
+    assert Facts.items_for_sale(rows(id), aldo) == []
+    here(id, [aldo])
 
-    say(id, "/say what does ale cost? to rusk")
+    say(id, "/say what does ale cost? to aldo")
 
     assert offers(id) == []
     assert Chronicle.open_offer(rows(id), me) == nil
   end
 
   test "with three people here, the offer goes from the person addressed to the player",
-       %{id: id, me: me, brenna: brenna, rusk: rusk} do
-    here(id, [rusk, Session.id(id, "guild_steward")])
+       %{id: id, me: me, brenna: brenna, aldo: aldo} do
+    here(id, [aldo, Session.id(id, "guild_steward")])
 
-    say(id, "/say what does ale cost? to rusk")
+    say(id, "/say what does ale cost? to aldo")
     assert offers(id) == []
 
     prompt = say(id, "/say what does ale cost? to brenna")

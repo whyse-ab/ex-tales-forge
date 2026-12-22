@@ -1,6 +1,10 @@
 {
   "id": "marit_harrow",
-  "derive": {"race": "human", "standing": "commoner", "occupation": "miner"},
+  "derive": {
+    "race": "human",
+    "standing": "commoner",
+    "occupation": "miner"
+  },
   "motivations": {
     "mood": "guarded",
     "personality_traits": {
@@ -13,8 +17,20 @@
   },
   "maslow": "esteem",
   "concerns": [
-    {"text": "Pay the Ferrow loan before the winter reckoning", "focus": "the loan", "priority": 8},
-    {"text": "Keep the widows behind her when some of them doubt her", "focus": "the widows' trust", "priority": 7},
-    {"text": "Keep the outsiders with swords to her terms", "focus": "obedience to her terms", "priority": 6}
+    {
+      "text": "Pay the Ferrow loan before the winter reckoning",
+      "focus": "the loan",
+      "priority": 8
+    },
+    {
+      "text": "Hold the three-wagon schedule and guard the three days of slack before the pass shuts",
+      "focus": "the three-wagon schedule",
+      "priority": 8
+    },
+    {
+      "text": "Keep the widows behind her when some of them doubt her",
+      "focus": "the widows' trust",
+      "priority": 7
+    }
   ]
 }

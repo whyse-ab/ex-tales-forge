@@ -21,8 +21,8 @@ Hard, careful and proud. She sets her terms and holds to them: no drinking with 
 
 ## Backstory
 
-Last spring a cave-in killed her husband Tomas and nine other men. Tomas borrowed 60 gold from a Ferrow counting house for the water-wheel pump, and the loan falls due at the winter reckoning. Some widows doubt her. In the first scene she explains the loan, and the days left before it falls due, to the hired swords, because nobody told them before.
+Last spring a cave-in killed her husband Tomas and nine other men. Tomas borrowed 60 gold from a Ferrow counting house for the water-wheel pump, and the loan falls due at the winter reckoning. Some widows doubt her. In the first scene she explains the loan, and the days left before it falls due, to the hired swords, because nobody told them before. The loan needs three wagons of tin at 20 gold each. Wagon 1 is smelted and stacked in the tin sheds. Wagon 2 is raw ore on the sorting floor; sorting, a week-long charcoal burn and smelting finish around Day 17. Wagon 3 is still in the rock beside the cave-in; with all seven underground hands from Day 5, digging finishes on Day 18 and smelting on Day 22. Loading and wagon checks take Days 23 to 25, and the wagons roll out on Day 26 for the three-day pass run. Snow portents start on Day 24, and the pass shuts on Day 30. She has three days of slack, about 21 underground worker-days; four lost days break the deadline.
 
 ## Motivations
 
-Primary need: to be the leader Tomas was. Current concern: the loan, and the widows who doubt her.
+Primary need: to be the leader Tomas was. Current concern: the loan, the three-wagon schedule, and the widows who doubt her.

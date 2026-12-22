@@ -28,7 +28,7 @@ defmodule TalesForgeWeb.PlayLive.SayTest do
     # Since #1001 five more people start in the common room. These tests need
     # Brenna as the only other person there, so the five go out.
     out =
-      for slug <- ~w(marit_harrow wil_carrow lem_drury guild_man guild_man_2),
+      for slug <- ~w(marit_harrow wil_carrow lem_drury),
           do: %{
             "fact" => "at",
             "thing" => Session.id(session.id, slug),
@@ -89,7 +89,7 @@ defmodule TalesForgeWeb.PlayLive.SayTest do
   # #1010: the five who start in the common room come back.
   defp full_room(id, brenna_place) do
     back =
-      for slug <- ~w(marit_harrow wil_carrow lem_drury guild_man guild_man_2),
+      for slug <- ~w(marit_harrow wil_carrow lem_drury),
           do: %{"fact" => "at", "thing" => Session.id(id, slug), "place" => "valley_inn"}
 
     brenna = %{"fact" => "at", "thing" => Session.id(id, "innkeep"), "place" => brenna_place}
@@ -125,18 +125,18 @@ defmodule TalesForgeWeb.PlayLive.SayTest do
     refute html =~ ~r/engine/i
   end
 
-  test "after talk with the guild man, /say to brenna holt: ... goes to Brenna (#1041)",
+  test "after talk with Marit, /say to brenna holt: ... goes to Brenna (#1041)",
        %{conn: conn, view: view, id: id} do
     full_room(id, "valley_inn")
-    guild = Session.id(id, "guild_man")
+    marit = Session.id(id, "marit_harrow")
     brenna = Session.id(id, "innkeep")
 
     view
-    |> form("#action-form", %{message: "/say good evening to giles fenwick"})
+    |> form("#action-form", %{message: "/say good evening to marit harrow"})
     |> render_submit()
 
     render(view)
-    assert [%{"listener" => ^guild}] = said(id)
+    assert [%{"listener" => ^marit}] = said(id)
     assert_received {:prompt, :npc_actor, _}
 
     # In tests Oban runs inline, so `turn_processing` arrives after

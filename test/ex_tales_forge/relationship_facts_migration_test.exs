@@ -35,7 +35,7 @@ defmodule TalesForge.RelationshipFactsMigrationTest do
 
     set_old(session.id, "innkeep", %{"elara_voss" => 0.7}, %{"relationship_score" => 0.1})
     set_old(session.id, "smith", %{}, %{"relationship_score" => 0.3})
-    set_old(session.id, "cobb", %{}, %{})
+    set_old(session.id, "wil_carrow", %{}, %{})
 
     run = fn -> Enum.each(mod.backfill_statements(), &Repo.query!/1) end
     run.()
@@ -49,7 +49,7 @@ defmodule TalesForge.RelationshipFactsMigrationTest do
     scores = Map.new(People.list(session.id), &{&1.npc_id, npc_score(session.id, &1.npc_id)})
     assert scores["innkeep"] == 0.7
     assert scores["smith"] == 0.3
-    assert scores["cobb"] == 0.0
+    assert scores["wil_carrow"] == 0.0
 
     elara = Store.get_by_slug(session.id, "elara_voss")
     assert Relationships.score(Store.get_by_slug(session.id, "innkeep").id, elara.id) == 0.7

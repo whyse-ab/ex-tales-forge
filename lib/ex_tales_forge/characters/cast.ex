@@ -176,9 +176,9 @@ defmodule TalesForge.Characters.Cast.FirstMeeting do
   `TalesForge.Characters.Person` or a map with its `npc_id` and
   `runtime_state`) and its relationship score.
 
-      iex> TalesForge.Characters.Cast.FirstMeeting.mark([{%{npc_id: "drover", runtime_state: %{}}, 0.0},
+      iex> TalesForge.Characters.Cast.FirstMeeting.mark([{%{npc_id: "wil_carrow", runtime_state: %{}}, 0.0},
       ...>   {%{npc_id: "innkeep", runtime_state: %{}}, 1.0}], "Ezzor")
-      %{"drover" => :first_meeting, "innkeep" => :has_met}
+      %{"wil_carrow" => :first_meeting, "innkeep" => :has_met}
   """
   @spec mark([{map(), number()}], String.t() | nil) :: %{String.t() => status()}
   def mark(npcs, character_name) do

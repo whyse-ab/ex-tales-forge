@@ -41,7 +41,7 @@ defmodule TalesForge.Characters.Cast.FirstMeetingTest do
       {:ok, session: Repo.get!(GameSession, session.id)}
     end
 
-    test "Mags is a first meeting in her NPC Actor sheet; the GM prompt has no meeting data",
+    test "Wil is a first meeting in his NPC Actor sheet; the GM prompt has no meeting data",
          %{session: session} do
       world = session.world_state
       present = Enum.sort(world["present_npcs"])
@@ -54,7 +54,7 @@ defmodule TalesForge.Characters.Cast.FirstMeetingTest do
 
       for {id, want} <- @fixture["expect"], do: assert(to_string(marks[id]) == want)
 
-      sheet = Characters.actor_sheet(session.id, "drover", character: @fixture["character"])
+      sheet = Characters.actor_sheet(session.id, "wil_carrow", character: @fixture["character"])
       assert sheet =~ ~s("meeting": "first_meeting")
 
       gm = Roster.format_gm_sections(session.id, present)
@@ -62,16 +62,16 @@ defmodule TalesForge.Characters.Cast.FirstMeetingTest do
       refute gm =~ "has never met the character"
     end
 
-    test "after Mags has a memory of Ezzor, she has met him", %{session: session} do
+    test "after Wil has a memory of Ezzor, he has met him", %{session: session} do
       :ok =
         Roster.record_memory(%Roster.Note{
           session_id: session.id,
-          npc_id: "drover",
-          summary: "Ezzor asked about the stolen salt.",
+          npc_id: "wil_carrow",
+          summary: "Ezzor asked about the mules.",
           tick: 19
         })
 
-      sheet = Characters.actor_sheet(session.id, "drover", character: "Ezzor")
+      sheet = Characters.actor_sheet(session.id, "wil_carrow", character: "Ezzor")
       assert sheet =~ ~s("meeting": "has_met")
     end
   end
