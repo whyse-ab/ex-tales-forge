@@ -110,8 +110,8 @@ defmodule TalesForge.VisualsTest do
              |> Enum.map(&Path.rootname/1)
              |> Enum.sort()
 
-    test "all 13 Tin Valley characters resolve a portrait_url and the file exists" do
-      assert length(@npc_ids) == 13
+    test "all 11 Tin Valley characters resolve a portrait_url and the file exists" do
+      assert length(@npc_ids) == 11
 
       for id <- @npc_ids do
         url = Visuals.portrait_url("tin_valley", id)

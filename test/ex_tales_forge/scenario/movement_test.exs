@@ -86,9 +86,12 @@ defmodule TalesForge.Scenario.MovementTest do
   end
 
   test "a character who moved can buy from a person at the new place" do
-    s = new(:tin_valley) |> play(["/go inn yard", "/buy coil of rope from mags ferrow"])
-    assert_reply(s, "You buy the Coil of rope from Mags Ferrow for 8 copper.")
-    assert_holds(s, :actor, [{"rope_coil", 1}])
-    assert_purse(s, :actor, 1092)
+    s =
+      new(:tin_valley)
+      |> play(["/go market square", "/go forge", "/buy hunting knife from hilde brask"])
+
+    assert_reply(s, "You buy the hunting knife from Hilde Brask for 1 silver 5 copper.")
+    assert_holds(s, :actor, [{"hunting_knife", 2}])
+    assert_purse(s, :actor, 1085)
   end
 end

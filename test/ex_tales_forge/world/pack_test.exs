@@ -18,8 +18,8 @@ defmodule TalesForge.World.PackTest do
   end
 
   describe "Pack.load/1 tin_valley" do
-    test "reads explicit cue: on every Tin Valley NPC, gives Brask woman wording, and gives Guild men real names (#1142)" do
-      pack = Pack.load("tin_valley", ~w(inn_world antagonist))
+    test "reads explicit cue: on every Tin Valley NPC, and gives Brask woman wording (#1142)" do
+      pack = Pack.load("tin_valley", ~w(inn_world))
       by_id = Map.new(pack.npcs, &{&1["id"], &1})
 
       for npc <- pack.npcs do
@@ -29,14 +29,6 @@ defmodule TalesForge.World.PackTest do
 
       assert by_id["marit_harrow"]["cue"] == "Straight-backed headwoman"
       assert by_id["smith"]["appearance"] =~ ~r/\bwoman\b/i
-
-      assert by_id["guild_man"]["name"] == "Giles Fenwick"
-      assert by_id["guild_man"]["cue"] == "Guild man with a ledger"
-      refute by_id["guild_man"]["name"] =~ ~r/guild man/i
-
-      assert by_id["guild_man_2"]["name"] == "Bram Corbel"
-      assert by_id["guild_man_2"]["cue"] == "Scarred guild man"
-      refute by_id["guild_man_2"]["name"] =~ ~r/guild man/i
     end
 
     test "reads appearance: and appearances: from a place file, and the item appearance (#1022)" do
@@ -61,7 +53,7 @@ defmodule TalesForge.World.PackTest do
       assert pack.starting_location_id == "valley_inn"
 
       assert pack.initial_present_npc_ids ==
-               ~w(innkeep marit_harrow wil_carrow guild_man elin_harrow ness_corrow aldo_of_brennick)
+               ~w(innkeep marit_harrow elin_harrow ness_corrow aldo_of_brennick)
 
       assert Map.has_key?(pack.locations, "valley_inn")
       assert pack.locations["valley_inn"]["parent"] == "tin_valley_village"
@@ -70,7 +62,7 @@ defmodule TalesForge.World.PackTest do
       npc_ids = Enum.map(pack.npcs, & &1["id"]) |> Enum.sort()
 
       assert npc_ids ==
-               ~w(aldo_of_brennick elin_harrow guild_man guild_man_2 guild_steward innkeep jessop_wray lem_drury) ++
+               ~w(aldo_of_brennick elin_harrow guild_steward innkeep jessop_wray lem_drury) ++
                  ~w(marit_harrow ness_corrow old_rook prospector wil_carrow)
 
       by_npc = Map.new(pack.npcs, &{&1["id"], &1})
@@ -198,12 +190,12 @@ defmodule TalesForge.World.PackTest do
       npc_ids = session.id |> People.list() |> Enum.map(& &1.npc_id)
 
       assert npc_ids ==
-               ~w(agnes_pell aldo_of_brennick cobb drover elias_crane elin_harrow guild_man guild_man_2) ++
-                 ~w(guild_steward herb_wife ide_fenn innkeep jessop_wray lem_drury marit_harrow ness_corrow) ++
-                 ~w(old_rook pip prospector rusk smith stable_lad wil_carrow)
+               ~w(agnes_pell aldo_of_brennick elias_crane elin_harrow guild_steward herb_wife ide_fenn) ++
+                 ~w(innkeep jessop_wray lem_drury marit_harrow ness_corrow old_rook prospector smith) ++
+                 ~w(wil_carrow)
 
       assert world["present_npcs"] ==
-               ~w(aldo_of_brennick elin_harrow guild_man innkeep marit_harrow ness_corrow wil_carrow)
+               ~w(aldo_of_brennick elin_harrow innkeep marit_harrow ness_corrow)
 
       brenna = People.get(session.id, "innkeep")
       osric = People.get(session.id, "guild_steward")
@@ -266,12 +258,11 @@ defmodule TalesForge.World.PackTest do
 
       fronts = Fronts.list_all(session.id)
       by_id = Map.new(fronts, &{&1.front_id, &1})
-      assert map_size(by_id) == 3
-      assert by_id["tinjacks"].status == "live"
+      assert map_size(by_id) == 2
       assert by_id["miners_guild"].status == "live"
       assert by_id["thing_below"].status == "dormant"
       assert by_id["miners_guild"].runtime_state["clocks"]["delay_wagons"]["threshold"] == 8
-      assert Enum.sort(world["live_fronts"]) == ["miners_guild", "tinjacks"]
+      assert Enum.sort(world["live_fronts"]) == ["miners_guild"]
 
       ale =
         brenna.runtime_state

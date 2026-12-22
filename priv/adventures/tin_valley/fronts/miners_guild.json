@@ -41,6 +41,43 @@
         "sluice"
       ],
       "event": "player.dawdled"
+    },
+    {
+      "id": "poach_the_smith",
+      "on": "interact",
+      "location_id": "smithy",
+      "target_in": [
+        "forge",
+        "anvil",
+        "back door"
+      ],
+      "event": "player.dawdled"
+    },
+    {
+      "id": "maude_pressed",
+      "on": "interact",
+      "location_id": "herb_cottage",
+      "target_in": [
+        "sickbed",
+        "drying herbs"
+      ],
+      "event": "player.dawdled"
+    },
+    {
+      "id": "west_road_handoff",
+      "on": "enter",
+      "location_id": "west_road",
+      "event": "player.dawdled"
+    },
+    {
+      "id": "dead_drop",
+      "on": "interact",
+      "location_id": "old_adit",
+      "target_in": [
+        "loose timber",
+        "adit mouth"
+      ],
+      "event": "player.dawdled"
     }
   ],
   "rules": [

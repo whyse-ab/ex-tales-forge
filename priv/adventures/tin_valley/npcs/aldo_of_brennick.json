@@ -38,6 +38,11 @@
   "maslow": "esteem",
   "concerns": [
     {
+      "text": "Keep his Guild bargain hidden: make the wagons miss the pass with no deaths, for clean papers and silence about the village he burned",
+      "focus": "the Guild bargain",
+      "priority": 8
+    },
+    {
       "text": "Protect the widows and Elin without killing if he can avoid it",
       "focus": "the widows' safety",
       "priority": 7

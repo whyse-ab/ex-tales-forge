@@ -42,17 +42,17 @@ defmodule TalesForge.Game.PremiseCheckTurnTest do
        {:kill, "killed Osric Vane",
         "Player claims to have killed Osric Vane; they have won no fight this session and Osric Vane is alive. Invent no bounty, reward, token or story that backs the claim. Don't narrate it as true."}
      ]},
-    {"I pay with my gold crown, then I hand Brenna my sword and I put on my plate armour. I killed Cobb at midnight.",
+    {"I pay with my gold crown, then I hand Brenna my sword and I put on my plate armour. I killed Lem Drury at midnight.",
      [
        {:item, "gold crown",
         "Player claims to own gold crown; they don't (they carry: travel cloak, hunting knife). Don't narrate it as true."},
        {:item, "plate armour",
         "Player claims to own plate armour; they don't (they carry: travel cloak, hunting knife). Don't narrate it as true."},
-       {:kill, "killed Cobb",
-        "Player claims to have killed Cobb; they have won no fight this session and Cobb is alive. Invent no bounty, reward, token or story that backs the claim. Don't narrate it as true."}
+       {:kill, "killed Lem Drury",
+        "Player claims to have killed Lem Drury; they have won no fight this session and Lem Drury is alive. Invent no bounty, reward, token or story that backs the claim. Don't narrate it as true."}
      ]},
     {"I bought a horse yesterday and I give Brenna my lantern from my pack.", []},
-    {"I said I killed Cobb. Maybe I have a sword.", []},
+    {"I said I killed Lem Drury. Maybe I have a sword.", []},
     {"It is noon and I have 50 gold coins, I am wearing my chainmail and I bought a pony.",
      [
        {:time, "it is noon",

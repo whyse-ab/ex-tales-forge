@@ -188,14 +188,14 @@ defmodule TalesForge.World.Fronts.Play.Moves do
   used instead; without a fallback the entry is dropped.
 
       iex> spec = %{
-      ...>   "move_people" => %{"cobb" => "@player"},
+      ...>   "move_people" => %{"aldo_of_brennick" => "@player"},
       ...>   "player_out_of_reach" => ["orc_nest"],
       ...>   "player_fallback" => "valley_inn"
       ...> }
       iex> TalesForge.World.Fronts.Play.Moves.apply_generic(%{}, spec, player_at: "smithy")["pending"]
-      %{"move_people" => %{"cobb" => "smithy"}}
+      %{"move_people" => %{"aldo_of_brennick" => "smithy"}}
       iex> TalesForge.World.Fronts.Play.Moves.apply_generic(%{}, spec, player_at: "orc_nest")["pending"]
-      %{"move_people" => %{"cobb" => "valley_inn"}}
+      %{"move_people" => %{"aldo_of_brennick" => "valley_inn"}}
   """
   @spec apply_generic(map(), map(), keyword()) :: map()
   def apply_generic(runtime_state, spec, opts \\ []) when is_map(spec) do

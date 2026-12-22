@@ -16,8 +16,8 @@ defmodule TalesForge.World.Tick do
       these places (it fires on a later tick);
     * `"away_move"` with `"present_at"`: when the player is not at one of the
       `present_at` places, the stage fires `away_move` instead of `move`. It
-      still fires once. The Tinjacks use this to take the road toll at the inn
-      while the player is out, then come to the player for their share.
+      still fires once. For example, a front can act at the inn while the
+      player is out, then come to the player.
 
   Moves get the player's place, so `"@player"` in a pack move means "where
   the player is" (`TalesForge.World.Fronts.Play.Moves.apply_generic/3`).

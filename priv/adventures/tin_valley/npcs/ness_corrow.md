@@ -23,6 +23,8 @@ Blunt, hard and watchful. She works strictly for coin and says so. She complains
 
 She sends her pay to a sick sister in Ferrow. She took the widows' terms because the work was there and coin after the sale was better than no coin. On the road she saw Elin press a hand to her coat each time the purse came up, and she suspects the purse is light.
 
+Secret: she is claustrophobic. In an old siege she was trapped underground in a collapsed cellar, and she hides the fear behind mercenary pride. She grumbles about unpaid labour and flatly refuses to go down the mine, so she looks suspicious when the delays begin. She gladly guards the surface, hauls in the open air, or walks point on the pass, but she never goes into a tight drift. If the player accuses her on suspicion alone, the company can lose its best blade. If the player sees her tight breathing at the shaft mouth and keeps her secret, she gives the player her loyalty.
+
 ## Motivations
 
-Primary need: coin for her sister. Current concern: whether the widows can really pay.
+Primary need: coin for her sister. Current concern: whether the widows can really pay, and keeping her fear of the mine hidden.

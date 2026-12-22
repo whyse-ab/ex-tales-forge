@@ -110,22 +110,21 @@ defmodule TalesForge.Game.GorimClarifyReplayTest do
   end
 
   # Front clocks (Case's card after #802): a zero-tick turn moves no front
-  # clock either. New Tin Valley sessions have the tinjacks front (the
-  # antagonist extension) and the miners' guild front.
-  test "Gorim turn 1: a clarify turn leaves the tinjacks and guild clocks unchanged" do
+  # clock either. New Tin Valley sessions have the miners' guild front.
+  test "Gorim turn 1: a clarify turn leaves the guild clock unchanged" do
     fixture = @fixture |> File.read!() |> Jason.decode!()
     step = Enum.find(fixture["turns"], &(&1["turn"] == 1))
     stub_gm(step["recorded_narrative"])
     session = session(fixture, step["world"])
     before = front_clocks(session.id)
-    assert %{trouble: 0, delay_wagons: 0} = before
+    assert %{delay_wagons: 0} = before
 
     assert {:ok, _} = Turn.run(session.id, {step["text"], step["player_action"]})
 
     assert front_clocks(session.id) == before
   end
 
-  test "a refused move leaves the tinjacks and guild clocks unchanged" do
+  test "a refused move leaves the guild clock unchanged" do
     fixture = @fixture |> File.read!() |> Jason.decode!()
     session = session(fixture, %{})
     before = front_clocks(session.id)
@@ -149,7 +148,7 @@ defmodule TalesForge.Game.GorimClarifyReplayTest do
     assert front_clocks(session.id) == before
   end
 
-  test "a wait advances the tinjacks and guild clocks by the ticks waited" do
+  test "a wait advances the guild clock by the ticks waited" do
     fixture = @fixture |> File.read!() |> Jason.decode!()
     session = session(fixture, %{})
     text = "I wait for an hour"
@@ -163,7 +162,7 @@ defmodule TalesForge.Game.GorimClarifyReplayTest do
 
     assert {:ok, _} = Turn.run(session.id, {text, wait})
 
-    assert front_clocks(session.id) == %{trouble: 4, delay_wagons: 4}
+    assert front_clocks(session.id) == %{delay_wagons: 4}
   end
 
   defp front_clocks(session_id) do
@@ -174,7 +173,6 @@ defmodule TalesForge.Game.GorimClarifyReplayTest do
     end
 
     %{
-      trouble: clock.("tinjacks", "trouble"),
       delay_wagons: clock.("miners_guild", "delay_wagons")
     }
   end

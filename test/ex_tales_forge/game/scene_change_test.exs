@@ -227,7 +227,7 @@ defmodule TalesForge.Game.SceneChangeTest do
       assert payload.world_state["location_id"] == "market_square"
       assert payload.world_state["character"]["location_id"] == "market_square"
       assert payload.world_state["location_name"] == "Market Square"
-      assert payload.world_state["present_npcs"] == ~w(guild_man_2 guild_steward lem_drury)
+      assert payload.world_state["present_npcs"] == ~w(guild_steward lem_drury)
       refute TalesForge.Game.Processor.Scene.needs_scene?(payload.world_state)
 
       # Turn 7: Paul speaks to Osric. Brenna is not in the scene any more.
@@ -247,8 +247,8 @@ defmodule TalesForge.Game.SceneChangeTest do
 
       assert per_turn =~ "Where: Market Square (market_square)."
       # The character does not know Osric by name yet: appearance and handle (#1023).
-      # Lem and the scarred guild man are in the square too (#1107).
-      assert per_turn =~ ~r/Present: ([^\n(]+ \(person_\d+\)(, |\.\n)){3}/
+      # Lem is in the square too (#1107).
+      assert per_turn =~ ~r/Present: ([^\n(]+ \(person_\d+\)(, |\.\n)){2}/
       refute per_turn =~ "(guild_steward)"
       refute per_turn =~ "(innkeep)"
       refute per_turn =~ "Elsewhere"
@@ -279,7 +279,7 @@ defmodule TalesForge.Game.SceneChangeTest do
       assert world["location_id"] == "valley_inn"
 
       assert world["present_npcs"] ==
-               ~w(aldo_of_brennick elin_harrow guild_man innkeep marit_harrow ness_corrow wil_carrow)
+               ~w(aldo_of_brennick elin_harrow innkeep marit_harrow ness_corrow)
     end
   end
 

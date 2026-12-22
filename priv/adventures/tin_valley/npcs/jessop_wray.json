@@ -23,6 +23,13 @@
     {
       "id": "fire_setting",
       "text": "Only he and Ansel can lay a fire that cracks the face and not the roof. He asks why Osric Vane wants the deep drift opened before the props are set."
+    },
+    {
+      "id": "sound_rung",
+      "names": [
+        "Caldern"
+      ],
+      "text": "He checks every ladder rung in the shaft each morning. If Caldern Voss falls, he swears the rung was sound that morning, so someone pried it loose."
     }
   ],
   "maslow": "safety",

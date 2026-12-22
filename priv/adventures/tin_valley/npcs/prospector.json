@@ -21,6 +21,13 @@
       "neuroticism": 5
     }
   },
+  "inventory": [
+    {
+      "id": "guild_survey_writ",
+      "name": "tattered Guild survey writ",
+      "quantity": 1
+    }
+  ],
   "maslow": "physiological",
   "concerns": [
     {
@@ -46,6 +53,13 @@
     {
       "id": "deep_superstition",
       "text": "The miners say the deep knocks for the dead. Old Maude knows the old tales of what lies under the shaft."
+    },
+    {
+      "id": "never_write_tin",
+      "names": [
+        "Osric"
+      ],
+      "text": "Osric Vane strictly forbids him to write the word \"tin\" on his survey tallies, only \"copper-vein trial\". For a drink, a silver, or good talk, he mentions the odd rule and shows or trades his Guild survey writ, whose charter header names iron, copper and lead but not tin."
     }
   ]
 }

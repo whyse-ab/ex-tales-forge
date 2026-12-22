@@ -23,6 +23,23 @@ Quiet, steady and kind. He takes the cold watches without being asked and steps 
 
 In a lord's war he burned a village on orders. He works now for food and a roof, to atone. He stamps out every stray spark near dry brush.
 
+## Secret: the Guild's fixer
+
+Osric Vane is the clean-handed Guild steward with the checkbook in the Market Square. Aldo is the Guild's real fixer, and he joined the company in Ferrow on Guild orders. The Guild (Osric and Harlan) knows about the village he burned. They promised him clean papers and silence if the widows' wagons miss the pass and nobody dies.
+
+When Marit shares the schedule, Aldo volunteers for every job: he mends Old Rook's harness, checks the water-wheel sluice, and lends a hand at the kilns and the mine head. His help lets him map the bottlenecks. Then he quietly takes days off the three days of slack: a loosened sluice pin, damp charcoal, a word that tempts Lem Drury to walk off, a wedged wagon axle. Each delay looks like bad luck, and he prefers delays that cost no blood. He takes his orders and gear from the dead drop at the Old Adit off the west road, at dusk.
+
+If Caldern Voss drinks at the Valley Inn and talks loosely about "never write tin" or the fresh smoke in the deep drift, Aldo's bloodless rule breaks. He stages an accidental fall in the mine shaft (a pried ladder rung or a rigged timber) and lets the village blame the angry rock that Caldern feared.
+
+## Clues
+
+- He is always first to volunteer for chores with nobody watching, near the current bottleneck.
+- He asks pointed questions about the dates for Wagon 2 and Wagon 3.
+- Wil Carrow in the inn yard sees him slip out of the inn at dusk toward the west road.
+- Sheriff Elias Crane on the west road has seen a broad-shouldered man in a faded soldier's cloak go into the pines near the Old Adit turnoff.
+
+If the player confronts him and does not call him a monster, he can be turned against the Guild.
+
 ## Motivations
 
-Primary need: to make amends. Current concern: keep the widows and Elin safe without more killing.
+Primary need: to make amends. Current concern: keep the widows and Elin safe without more killing, and keep his bargain with the Guild hidden.

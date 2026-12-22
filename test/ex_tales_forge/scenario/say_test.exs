@@ -15,7 +15,7 @@ defmodule TalesForge.Scenario.SayTest do
     s = new(:tin_valley)
 
     out =
-      ~w(marit_harrow wil_carrow lem_drury guild_man guild_man_2 elin_harrow ness_corrow aldo_of_brennick)
+      ~w(marit_harrow wil_carrow lem_drury elin_harrow ness_corrow aldo_of_brennick)
 
     seed(
       s,

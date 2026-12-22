@@ -2,7 +2,7 @@
 adventure_id: tin_valley
 name: Tin Valley
 starting_location_id: valley_inn
-initial_present_npc_ids: [innkeep, marit_harrow, wil_carrow, guild_man, elin_harrow, ness_corrow, aldo_of_brennick]
+initial_present_npc_ids: [innkeep, marit_harrow, elin_harrow, ness_corrow, aldo_of_brennick]
 known_at_start: [elin_harrow, ness_corrow, aldo_of_brennick, old_rook]
 starting_memories:
   - The job & terms: Elin Harrow hired you last at the Drover's Rest in Ferrow. Ten of Tin Valley's twelve miners died in a spring cave-in, and the widows are working the seam themselves. Your job is to keep the village safe and get their tin back over the pass before winter closes the road, with the Miners Guild waiting for them to slip. Elin said time is tight and that her mother Marit will lay out the rest in the valley. Pay: board in Tin Valley, a share of the sale, and coin only after the tin sells in Ferrow.
@@ -27,3 +27,18 @@ A cut of tin country in a 26-day race against winter: the widows must get their 
 Every session starts the same: the door of the [[Valley Inn]], Brenna at the bar. The rest is an instance. You might kill [[Caldern Voss]] at the shaft — a man, not the Guild. Breaking the Guild is an epic.
 
 The [[Market Square]] leads to the [[Mine workings]].
+
+## The three-wagon schedule
+
+The company cannot load the tin and leave on Day 5. The Ferrow counting-house loan is 60 gold, and one wagon of tin sells for 20 gold. The widows need three wagons, and two-thirds of the tin is not ready yet. Marit lays out the schedule:
+
+- **Wagon 1:** Smelted and stacked in the tin sheds now. One wagon alone does not pay the loan; if the company leaves with one wagon, the widows still lose the mine.
+- **Wagon 2:** Raw ore from before the spring cave-in, unsorted on the sorting floor. Sorting, a week-long charcoal burn, and smelting finish around **Day 17**.
+- **Wagon 3:** Still in the rock beside the spring cave-in. All seven underground hands dig from Day 5; digging finishes on **Day 18** and smelting on **Day 22**.
+- **Days 23–25:** Loading, and checks of the wagons and harness.
+- **Day 26:** The wagons roll out for the three-day run over the pass. Snow portents start on **Day 24**, and the pass shuts on **Day 30**.
+
+The schedule has **three days of slack**, about 21 underground worker-days. If the company loses four days, the wagons miss the pass.
+
+When Marit has laid out the schedule, the player and the company choose where to help: dig, haul and sort ore, guard the bottlenecks, or train villagers to fight (each day of training costs a day of tin work and buys defence).
+

@@ -32,7 +32,7 @@ defmodule TalesForge.World.Locations.RegionGridTest do
   describe "region grid, legend and shifted coordinates" do
     for features <- [
           [],
-          ["inn_world", "antagonist"]
+          ["inn_world"]
         ] do
       test "every child of tin_valley_region has a walkable door cell (#{inspect(features)})" do
         w = Pack.materialize("tin_valley", unquote(features))

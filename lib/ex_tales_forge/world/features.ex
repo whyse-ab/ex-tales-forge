@@ -6,44 +6,38 @@ defmodule TalesForge.World.Features do
 
   - `"inn_world"` (every new Tin Valley session): the places and people
     around the Valley Inn, from the pack extension `extensions/inn_world/`.
-  - `"antagonist"` (every new Tin Valley session, needs `inn_world`): the
-    Tinjacks, from `extensions/antagonist/`.
 
   Design: ex-tales-forge
   `docs/design-tin-valley-world.md`.
   """
 
-  @known ~w(inn_world antagonist)
-  @requires %{"antagonist" => "inn_world"}
+  @known ~w(inn_world)
 
   @typedoc "A known feature name."
   @type t :: String.t()
 
   @doc """
-  The features a new session gets: `inn_world` and `antagonist`.
+  The features a new session gets: `inn_world`.
   """
   @spec for_new_session() :: [t()]
   def for_new_session do
-    normalize(["inn_world", "antagonist"])
+    normalize(["inn_world"])
   end
 
   @doc ~S"""
-  Known features in load order, without duplicates and without features whose
-  requirement is missing.
+  Known features in load order, without duplicates and without unknown
+  features.
 
-      iex> TalesForge.World.Features.normalize(["antagonist", "inn_world", "nope"])
-      ["inn_world", "antagonist"]
-      iex> TalesForge.World.Features.normalize(["antagonist"])
+      iex> TalesForge.World.Features.normalize(["nope", "inn_world", "inn_world"])
+      ["inn_world"]
+      iex> TalesForge.World.Features.normalize(["nope"])
       []
   """
   @spec normalize([String.t()] | nil) :: [t()]
   def normalize(features) do
     wanted = MapSet.new(List.wrap(features))
 
-    Enum.filter(@known, fn feature ->
-      MapSet.member?(wanted, feature) and
-        (is_nil(@requires[feature]) or MapSet.member?(wanted, @requires[feature]))
-    end)
+    Enum.filter(@known, &MapSet.member?(wanted, &1))
   end
 
   @doc ~S"""

@@ -72,7 +72,6 @@ defmodule TalesForge.Characters.Creation.KitTest do
              {"common_wine", 15},
              {"hunting_knife", 15},
              {"lamp_oil", 3},
-             {"lantern", 25},
              {"poultice", 4},
              {"room_night", 30},
              {"rope_coil", 8},

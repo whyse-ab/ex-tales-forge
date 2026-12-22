@@ -112,10 +112,10 @@ defmodule TalesForge.Game.Chronicle.CommandTest do
       assert %Command{who: "brenna_reed", words: "hello"} =
                from_slash(rows, me, "/say to brenna reed, hello")
 
-      guild = Scenario.id(s, "guild_man")
+      marit = Scenario.id(s, "marit_harrow")
 
-      assert %Command{who: ^guild} =
-               from_slash(rows, me, "/say to giles fenwick: hi")
+      assert %Command{who: ^marit} =
+               from_slash(rows, me, "/say to marit harrow: hi")
     end
 
     test "/go", %{rows: rows, me: me} do
