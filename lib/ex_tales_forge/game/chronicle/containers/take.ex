@@ -9,6 +9,7 @@ defmodule TalesForge.Game.Chronicle.Containers.Take do
   """
 
   alias TalesForge.Game.Chronicle.Containers
+  alias TalesForge.Game.Chronicle.ItemWords
 
   @doc """
   Where `actor` can take the item `item` from: the holder here with the item
@@ -56,23 +57,19 @@ defmodule TalesForge.Game.Chronicle.Containers.Take do
     end
   end
 
-  @doc "The closed container here that holds an item whose name or id is `word`, or nil."
+  @doc "The closed container here that holds an item whose name or id matches `word`, or nil."
   @spec closed_holder([Containers.row()], String.t(), String.t()) :: String.t() | nil
   def closed_holder(rows, actor, word) do
-    names =
-      Map.new(Containers.things(rows), fn {id, thing} ->
-        {id, String.downcase(thing["name"] || id)}
-      end)
+    things = Map.new(Containers.things(rows))
 
     rows
     |> Containers.visible(actor)
     |> Map.fetch!(:containers)
     |> Enum.reject(&Containers.open?(rows, &1))
     |> Enum.find(fn container ->
-      Enum.any?(
-        Containers.contents(rows, container),
-        &(word in [&1.id, Map.fetch!(names, &1.id)])
-      )
+      Enum.any?(Containers.contents(rows, container), fn %{id: id} ->
+        ItemWords.matches_entry?(id, things[id]["name"] || id, word)
+      end)
     end)
   end
 end

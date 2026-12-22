@@ -8,6 +8,7 @@ defmodule TalesForge.Game.Chronicle.Command.FromAnswers do
   alias TalesForge.Game.Chronicle.Commands.Grammar
   alias TalesForge.Game.Chronicle.Commands.Seller
   alias TalesForge.Game.Chronicle.Facts
+  alias TalesForge.Game.Chronicle.ItemWords
   alias TalesForge.Game.Intent
   alias TalesForge.Game.Rules.Movement
 
@@ -23,7 +24,15 @@ defmodule TalesForge.Game.Chronicle.Command.FromAnswers do
   def build({rows, actor, menu}, text, answers) do
     with grammar when is_map(grammar) <- Enum.find(menu.verbs, &(&1.verb == answers[:verb])) do
       grammar = speech_unless_lead(grammar, {menu, answers, text})
-      built({rows, actor, text}, grammar, filled(grammar, {menu, answers, text}))
+
+      filled =
+        ItemWords.adjust_pick_up(
+          {rows, actor, text},
+          grammar,
+          filled(grammar, {menu, answers, text})
+        )
+
+      built({rows, actor, text}, grammar, filled)
     end
   end
 
