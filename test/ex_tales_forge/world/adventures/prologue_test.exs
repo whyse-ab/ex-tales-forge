@@ -130,12 +130,12 @@ defmodule TalesForge.World.Adventures.PrologueTest do
                  url: "/images/prologue/tin_valley/drovers_rest.webp"
                },
                %{
-                 beat: 6,
+                 beat: 3,
                  slug: "the_narrows",
                  url: "/images/prologue/tin_valley/the_narrows.webp"
                },
                %{
-                 beat: 9,
+                 beat: 5,
                  slug: "valley_inn_doorway",
                  url: "/images/prologue/tin_valley/valley_inn_doorway.webp"
                }
