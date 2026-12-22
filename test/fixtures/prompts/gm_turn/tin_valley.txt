@@ -706,6 +706,9 @@ Output:
 adventure: tin_valley
 character: Elara Voss (human)
 
+## Reasoning (INT)
+When the character inspects a clue or an odd detail, add one short inner observation about what looks odd or deliberate.
+
 ## Starting memories — the character remembers this
 The player knows these memories. Keep to them and build on them.
 - The job & terms: Elin Harrow hired you last at the Drover's Rest in Ferrow. Ten of Tin Valley's twelve miners died in a spring cave-in, and the widows are working the seam themselves. Your job is to keep the village safe and get their tin back over the pass before winter closes the road, with the Miners Guild waiting for them to slip. Elin said time is tight and that her mother Marit will lay out the rest in the valley. Pay: board in Tin Valley, a share of the sale, and coin only after the tin sells in Ferrow.
@@ -714,9 +717,6 @@ The player knows these memories. Keep to them and build on them.
 - Aldo of Brennick: Already signed on before you. Broad-shouldered ex-soldier with a grey-streaked beard and faded cloak. Quiet and steady: took the cold watches, mended Rook's harness, smoothed over rows between Ness and Elin, said nothing about his old soldiering days, and stamped out stray campfire sparks before anyone else noticed.
 - Old Rook: Weathered teamster who drove the supply wagon over the pass and stayed out in the Valley Inn yard with the mules. Knows every bend of the road, though in the flat dusk on the third evening you saw him squinting hard at a fork until Elin called the turn.
 - Who we're meeting: Elin's mother, Marit Harrow, headwoman of Tin Valley, waiting inside the Valley Inn to take charge of the company now that Elin has brought you down from the pass.
-
-## Reasoning (INT)
-When the character inspects a clue or an odd detail, add one short inner observation about what looks odd or deliberate.
 
 ---
 

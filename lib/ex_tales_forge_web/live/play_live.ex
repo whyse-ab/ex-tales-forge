@@ -63,7 +63,6 @@ defmodule TalesForgeWeb.PlayLive do
        slash: Slash.init(session.id, marks.character_id)
      )
      |> People.assign(session.id)
-     |> assign(:memories, Game.memories(session))
      |> stream(:entries, entries, reset: true)
      |> show_running_action(pending)}
   end
@@ -138,7 +137,6 @@ defmodule TalesForgeWeb.PlayLive do
        scene_image_url: payload.image_url || SceneImage.current(session)
      )
      |> People.assign(session.id)
-     |> assign(:memories, Game.memories(session))
      |> append_entries(payload.entries)}
   end
 
@@ -185,7 +183,6 @@ defmodule TalesForgeWeb.PlayLive do
       |> Submit.drop_pending_action()
       |> assign(session: session, scene_image_url: SceneImage.current(session))
       |> People.assign(session.id)
-      |> assign(:memories, Game.memories(session))
       |> append_entries(payload.entries)
       |> maybe_start_scene_after_travel(payload, session)
 

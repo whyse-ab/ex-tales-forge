@@ -1,7 +1,8 @@
 defmodule TalesForge.Game.Chronicle.Start.Memories do
   @moduledoc """
   What the player character remembers at the start of a game (#1108): one
-  `memory` fact for each player character and each entry in
+  `player` fact for each player character, and one `memory` fact for each
+  player character and each entry in
   `starting_memories` of the adventure's `adventure.md`. An adventure with no
   `starting_memories` gives no fact.
   """
@@ -18,10 +19,10 @@ defmodule TalesForge.Game.Chronicle.Start.Memories do
     world =
       Repo.one(from g in GameSession, where: g.id == ^game_id, select: g.world_state) || %{}
 
-    case List.wrap(world["starting_memories"]) do
-      [] -> []
-      memories -> of(players(game_id), memories)
-    end
+    players = players(game_id)
+    # The player fact marks whose earned memories the engine books (#1173).
+    for(who <- players, do: %{"fact" => "player", "who" => who}) ++
+      of(players, List.wrap(world["starting_memories"]))
   end
 
   @doc "One `memory` fact for each of `players` and each of `memories`."
@@ -44,21 +45,6 @@ defmodule TalesForge.Game.Chronicle.Start.Memories do
 
         "\n## Starting memories — the character remembers this\n" <>
           "The player knows these memories. Keep to them and build on them.\n" <> lines
-    end
-  end
-
-  @doc """
-  The facts with "player" => true on the thing fact of each player
-  character of the game, so the engine books its earned memories (#1173).
-  """
-  @spec mark_players([map()], Ecto.UUID.t()) :: [map()]
-  def mark_players(facts, game_id) do
-    players = players(game_id)
-
-    for fact <- facts do
-      if fact["fact"] == "thing" and fact["id"] in players,
-        do: Map.put(fact, "player", true),
-        else: fact
     end
   end
 

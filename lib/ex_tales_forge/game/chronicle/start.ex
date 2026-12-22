@@ -77,19 +77,13 @@ defmodule TalesForge.Game.Chronicle.Start do
 
     cond do
       rows == [] ->
-        (scene(Places.facts(session_id), characters(session_id)) ++
-           Known.facts(session_id) ++
-           Memories.facts(session_id))
-        |> Memories.mark_players(session_id)
+        scene(Places.facts(session_id), characters(session_id)) ++
+          Known.facts(session_id) ++
+          Memories.facts(session_id)
 
       started? ->
         known = Facts.people(rows)
-
-        session_id
-        |> characters()
-        |> Enum.reject(&(&1.id in known))
-        |> people(rows, rows)
-        |> Memories.mark_players(session_id)
+        session_id |> characters() |> Enum.reject(&(&1.id in known)) |> people(rows, rows)
 
       true ->
         []

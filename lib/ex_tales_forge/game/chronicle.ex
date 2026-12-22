@@ -99,8 +99,8 @@ defmodule TalesForge.Game.Chronicle do
   alias TalesForge.Game.Chronicle.Commands
   alias TalesForge.Game.Chronicle.Containers.Sight
   alias TalesForge.Game.Chronicle.Facts
-  alias TalesForge.Game.Chronicle.Memories
   alias TalesForge.Game.Chronicle.GridAsk
+  alias TalesForge.Game.Chronicle.Memories
   alias TalesForge.Game.Chronicle.Move
   alias TalesForge.Game.Chronicle.Names
   alias TalesForge.Game.Chronicle.Offers

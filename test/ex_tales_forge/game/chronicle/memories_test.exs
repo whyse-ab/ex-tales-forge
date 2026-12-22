@@ -11,14 +11,17 @@ defmodule TalesForge.Game.Chronicle.MemoriesTest do
   alias TalesForge.Game.Chronicle
   alias TalesForge.Game.Chronicle.Memories
   alias TalesForge.Game.Context
+  alias TalesForge.Game.Context.Reasoning
   alias TalesForge.Game.Sessions
   alias TalesForgeWeb.PlayComponents
 
   doctest Memories
+  doctest Reasoning
 
   @start [
     %{"fact" => "place", "id" => "inn", "name" => "Valley Inn"},
-    %{"fact" => "thing", "id" => "pc", "name" => "Tam", "kind" => "person", "player" => true},
+    %{"fact" => "thing", "id" => "pc", "name" => "Tam", "kind" => "person"},
+    %{"fact" => "player", "who" => "pc"},
     %{"fact" => "thing", "id" => "elin", "name" => "Elin Harrow", "kind" => "person"},
     %{
       "fact" => "thing",
@@ -107,24 +110,26 @@ defmodule TalesForge.Game.Chronicle.MemoriesTest do
             "text" => "t"
           }
 
-    rows = rows([start | earned])
+    skills = %{"fact" => "skills", "who" => "pc", "skills" => %{}, "stats" => %{"INT" => 5}}
+    rows = rows([skills, start | earned])
 
-    low = Memories.active(rows, "pc", 5)
+    low = Memories.active(rows, "pc")
     assert low.starting == [start]
     assert Enum.map(low.earned, & &1["title"]) == for(n <- 20..13//-1, do: "M#{n}")
-    assert length(Memories.active(rows, "pc", 14).earned) == 14
+    sharp = rows ++ rows([put_in(skills, ["stats", "INT"], 14)])
+    assert length(Memories.active(sharp, "pc").earned) == 14
     assert length(Chronicle.Facts.facts(rows, "memory")) == 21
   end
 
   test "the INT reasoning cue has one band for each INT range" do
-    assert Context.reasoning_cue(3) =~ "raw physical facts only"
-    assert Context.reasoning_cue(11) =~ "raw physical facts only"
-    assert Context.reasoning_cue(12) =~ "one short inner observation"
-    refute Context.reasoning_cue(13) =~ "why"
-    assert Context.reasoning_cue(14) =~ ~s("why" question)
-    refute Context.reasoning_cue(15) =~ "who benefits"
-    assert Context.reasoning_cue(16) =~ "who benefits"
-    assert Context.reasoning_cue(18) =~ "Never name a suspect"
+    assert Reasoning.cue(3) =~ "raw physical facts only"
+    assert Reasoning.cue(11) =~ "raw physical facts only"
+    assert Reasoning.cue(12) =~ "one short inner observation"
+    refute Reasoning.cue(13) =~ "why"
+    assert Reasoning.cue(14) =~ ~s("why" question)
+    refute Reasoning.cue(15) =~ "who benefits"
+    assert Reasoning.cue(16) =~ "who benefits"
+    assert Reasoning.cue(18) =~ "Never name a suspect"
   end
 
   test "the fixed prefix has the cue and the starting memories; the turn has the earned memories" do
@@ -153,7 +158,7 @@ defmodule TalesForge.Game.Chronicle.MemoriesTest do
     game = Sessions.get_session!(game.id)
     player = Chronicle.Cast.player(game.id)
     rows = Chronicle.load(game.id)
-    assert Enum.any?(Chronicle.Facts.things(rows), fn {id, t} -> id == player and t["player"] end)
+    assert %{"fact" => "player", "who" => player} in Chronicle.Facts.facts(rows, "player")
 
     Chronicle.seed(game.id, rows, [
       %{
@@ -165,7 +170,7 @@ defmodule TalesForge.Game.Chronicle.MemoriesTest do
       }
     ])
 
-    memories = Game.memories(game)
+    memories = Game.memories(game.id)
     assert hd(memories)["title"] == "The job & terms"
     assert List.last(memories)["title"] == "Met Old Rook"
     assert Context.build_gm_context(game).memories |> Enum.map(& &1["title"]) == ["Met Old Rook"]

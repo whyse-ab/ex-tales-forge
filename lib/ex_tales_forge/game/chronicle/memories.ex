@@ -4,18 +4,20 @@ defmodule TalesForge.Game.Chronicle.Memories do
   the player character when a chronicle event is worth keeping: a plot
   discovery (an item picked up, a lead from a person) or a social beat (a first
   meeting, coin or an item given, a deal). Code writes the title and the text.
-  It calls no AI.
+  It calls no AI. Pure.
 
-  An earned memory has a stable `"key"`, so the same event books one
-  memory only. A starting memory (`TalesForge.Game.Chronicle.Start.Memories`)
+  A `player` fact (`%{"fact" => "player", "who" => id}`) marks the player
+  character. An earned memory has a stable `"key"`, so the same event books
+  one memory only. A starting memory (`TalesForge.Game.Chronicle.Start.Memories`)
   has no key.
 
-  The chronicle keeps every memory. The active window (`active/3`) is all
+  The chronicle keeps every memory. The active window (`active/2`) is all
   starting memories and the newest `max(8, INT)` earned memories.
   """
 
   alias TalesForge.Game.Chronicle.Facts
   alias TalesForge.Game.Chronicle.Hooks
+  alias TalesForge.Game.Chronicle.Skills
 
   @fact "chronicle.fact"
 
@@ -25,28 +27,27 @@ defmodule TalesForge.Game.Chronicle.Memories do
 
   def earned(rows, new) do
     all = rows ++ new
-
-    seen =
-      for m <- Facts.facts(all, "memory"), m["key"], into: MapSet.new(), do: {m["who"], m["key"]}
-
-    tick = List.last(new).tick
+    seen = MapSet.new(Facts.facts(all, "memory"), &{&1["who"], &1["key"]})
     facts = for %{kind: @fact, payload: p} <- new, do: p
 
-    for who <- players(all),
-        memory <- beats(all, rows, facts, who),
-        not MapSet.member?(seen, {who, memory["key"]}),
-        uniq: true do
-      payload = Map.merge(%{"fact" => "memory", "who" => who}, memory)
-      %{kind: @fact, tick: tick, actor: nil, payload: payload}
-    end
+    all
+    |> players()
+    |> Enum.flat_map(
+      &for(m <- beats(context({all, rows}, facts, &1), facts), do: Map.put(m, "who", &1))
+    )
+    |> Enum.uniq()
+    |> Enum.reject(&MapSet.member?(seen, {&1["who"], &1["key"]}))
+    |> Enum.map(&row(List.last(new).tick, &1))
   end
 
   @doc """
-  The active memories of `who` with the INT score `int`: every starting
-  memory, then the newest `max(8, int)` earned memories, newest first.
+  The active memories of `who`: every starting memory, then the newest
+  `max(8, INT)` earned memories, newest first. The INT is on the `skills` fact.
   """
-  @spec active([Facts.row()], String.t() | nil, term()) :: %{starting: [map()], earned: [map()]}
-  def active(rows, who, int) do
+  @spec active([Facts.row()], String.t() | nil) :: %{starting: [map()], earned: [map()]}
+  def active(rows, who) do
+    int = get_in(Skills.sheet(rows, who), ["stats", "INT"])
+
     {earned, starting} =
       rows
       |> Facts.facts("memory")
@@ -57,153 +58,132 @@ defmodule TalesForge.Game.Chronicle.Memories do
   end
 
   @doc """
-  How many earned memories stay active: `max(8, INT)`.
+  How many earned memories stay active: `max(8, INT)`, with INT 10 when there is none.
 
       iex> TalesForge.Game.Chronicle.Memories.capacity(14)
       14
       iex> TalesForge.Game.Chronicle.Memories.capacity(5)
       8
-      iex> TalesForge.Game.Chronicle.Memories.capacity(nil)
-      10
   """
   @spec capacity(term()) :: pos_integer()
-  def capacity(int), do: max(8, int(int))
+  def capacity(int) when is_integer(int), do: max(8, int)
+  def capacity(_int), do: 10
 
-  @doc "The INT score of a play sheet, 10 when it has none."
-  @spec int(term()) :: integer()
-  def int(n) when is_integer(n), do: n
+  defp row(tick, memory),
+    do: %{kind: @fact, tick: tick, actor: nil, payload: Map.put(memory, "fact", "memory")}
 
-  def int(n) when is_binary(n) do
-    case Integer.parse(n) do
-      {i, _} -> i
-      :error -> 10
-    end
+  defp players(rows), do: for(%{"who" => who} <- Facts.facts(rows, "player"), uniq: true, do: who)
+
+  defp context({all, before}, facts, who) do
+    purses =
+      for %{"fact" => "purse", "who" => p, "copper" => c} <- facts,
+          into: %{},
+          do: {p, c - Facts.purse(before, p)}
+
+    %{all: all, before: before, things: Map.new(Facts.things(all)), purses: purses, who: who}
   end
 
-  def int(_), do: 10
-
-  defp players(rows),
-    do: for({id, %{"kind" => "person", "player" => true}} <- Facts.things(rows), do: id)
-
-  defp beats(all, before, facts, who) do
-    things = Map.new(Facts.things(all))
-    purses = purse_changes(before, facts)
-
-    for(%{"fact" => "knows", "who" => ^who, "person" => p} <- facts, do: met(all, p)) ++
+  defp beats(%{who: who} = c, facts) do
+    for(%{"fact" => "knows", "who" => ^who, "person" => p} <- facts, do: met(c, p)) ++
+      for(%{"fact" => "hook.offered", "character" => ^who, "hook" => h} <- facts, do: lead(c, h)) ++
       for(
-        %{"fact" => "hook.offered", "character" => ^who, "hook" => h} <- facts,
-        do: lead(all, h)
+        %{"fact" => "at", "thing" => t, "place" => to} <- facts,
+        kind(c, t) == "item",
+        m = item(c, t, to),
+        do: m
       ) ++
-      items(before, facts, things, purses, who) ++
-      coin(facts, things, purses, who)
+      coin(c, facts)
   end
 
-  defp met(all, person) do
-    name = Facts.name(all, person)
-
-    text =
-      case place_name(all, person) do
-        nil -> "You met #{name}."
-        place -> "You met #{name} at #{place}."
-      end
-
+  defp met(c, person) do
+    name = name(c, person)
+    text = "You met #{name}#{at(c.all, person)}."
     %{"key" => "met:#{person}", "title" => "Met #{name}", "text" => text}
   end
 
-  defp lead(all, id) do
-    hook = Hooks.hook(all, id) || %{id: id, text: words(id), names: []}
+  defp lead(c, id) do
+    hook = Hooks.hook(c.all, id) || %{text: words(id), names: []}
     title = hook.names |> List.first(words(id)) |> capitalize()
     %{"key" => "hook:#{id}", "title" => "Lead: #{title}", "text" => hook.text}
   end
 
-  defp items(before, facts, things, purses, who) do
-    for %{"fact" => "at", "thing" => item, "place" => to} <- facts,
-        get_in(things, [item, "kind"]) == "item",
-        memory = item_beat(before, {item, to}, things, purses, who),
-        do: memory
+  defp item(%{who: who} = c, item, who) do
+    paid = Map.get(c.purses, who, 0)
+    other = other(c)
+
+    if paid < 0 and other,
+      do:
+        deal(
+          c,
+          "bought:#{item}:#{other}",
+          "You bought the #{name(c, item)} from #{name(c, other)} for #{-paid} copper."
+        ),
+      else: found(c, item)
   end
 
-  defp item_beat(before, {item, to}, things, purses, who) do
-    name = name(things, item)
-    other = counterpart(purses, who)
-    paid = Map.get(purses, who, 0)
+  defp item(c, item, to) do
+    if Facts.quantity(c.before, item, c.who) > 0 and kind(c, to) == "person",
+      do: handed(c, item, to)
+  end
 
-    cond do
-      to == who and paid < 0 and other ->
-        o = name(things, other)
+  defp found(c, item) do
+    name = name(c, item)
 
-        deal(
-          "bought:#{item}:#{other}",
-          o,
-          "You bought the #{name} from #{o} for #{-paid} copper."
-        )
+    %{
+      "key" => "item:#{item}",
+      "title" => capitalize(name),
+      "text" => "You picked up the #{name}#{at(c.before, c.who)}."
+    }
+  end
 
-      to == who ->
-        place = place_name(before, who)
-        where = if place, do: " at #{place}", else: ""
+  defp handed(c, item, to) do
+    {name, o} = {name(c, item), name(c, to)}
 
+    case Map.get(c.purses, c.who, 0) do
+      paid when paid > 0 ->
+        deal(c, "sold:#{item}:#{to}", "You sold the #{name} to #{o} for #{paid} copper.")
+
+      _ ->
         %{
-          "key" => "item:#{item}",
-          "title" => capitalize(name),
-          "text" => "You picked up the #{name}#{where}."
+          "key" => "gave:#{item}:#{to}",
+          "title" => "Gave #{name} to #{o}",
+          "text" => "You gave the #{name} to #{o}."
         }
-
-      Facts.quantity(before, item, who) > 0 and get_in(things, [to, "kind"]) == "person" ->
-        o = name(things, to)
-
-        if paid > 0,
-          do: deal("sold:#{item}:#{to}", o, "You sold the #{name} to #{o} for #{paid} copper."),
-          else: %{
-            "key" => "gave:#{item}:#{to}",
-            "title" => "Gave #{name} to #{o}",
-            "text" => "You gave the #{name} to #{o}."
-          }
-
-      true ->
-        nil
     end
   end
 
-  defp deal(key, other, text),
-    do: %{"key" => key, "title" => "Deal with #{other}", "text" => text}
+  defp deal(c, key, text),
+    do: %{"key" => key, "title" => "Deal with #{name(c, other(c))}", "text" => text}
 
-  defp coin(facts, things, purses, who) do
-    moved? =
-      Enum.any?(facts, &(&1["fact"] == "at" and get_in(things, [&1["thing"], "kind"]) == "item"))
+  defp coin(c, facts) do
+    moved? = Enum.any?(facts, &(&1["fact"] == "at" and kind(c, &1["thing"]) == "item"))
+    {paid, other} = {Map.get(c.purses, c.who, 0), other(c)}
 
-    paid = Map.get(purses, who, 0)
-    other = counterpart(purses, who)
-
-    if (not moved? and paid < 0 and other) && Map.get(purses, other, 0) > 0 do
-      o = name(things, other)
-
-      [
+    if not moved? and paid < 0 and Map.get(c.purses, other, 0) > 0,
+      do: [
         %{
           "key" => "coin:#{other}",
-          "title" => "Coin for #{o}",
-          "text" => "You gave #{-paid} copper to #{o}."
+          "title" => "Coin for #{name(c, other)}",
+          "text" => "You gave #{-paid} copper to #{name(c, other)}."
         }
-      ]
-    else
-      []
+      ],
+      else: []
+  end
+
+  defp other(c), do: c.purses |> Map.keys() |> Enum.find(&(&1 != c.who))
+
+  # " at <place name>" for the place of `who` on `rows`, or "" with no place name.
+  defp at(rows, who) do
+    place = List.last(for %{"thing" => ^who, "place" => p} <- Facts.facts(rows, "at"), do: p)
+
+    case get_in(Facts.world(rows), ["locations", place, "name"]) do
+      nil -> ""
+      name -> " at #{name}"
     end
   end
 
-  # The change of each purse in `facts`, by person.
-  defp purse_changes(before, facts) do
-    for %{"fact" => "purse", "who" => p, "copper" => c} <- facts, reduce: %{} do
-      acc -> Map.put(acc, p, c - Facts.purse(before, p))
-    end
-  end
-
-  defp counterpart(purses, who), do: purses |> Map.keys() |> Enum.find(&(&1 != who))
-
-  defp place_name(rows, who) do
-    place = for(%{"thing" => ^who, "place" => p} <- Facts.facts(rows, "at"), do: p) |> List.last()
-    if place, do: get_in(Facts.world(rows), ["locations", place, "name"])
-  end
-
-  defp name(things, id), do: get_in(things, [id, "name"]) || words(id)
+  defp kind(c, id), do: get_in(c.things, [id, "kind"])
+  defp name(c, id), do: get_in(c.things, [id, "name"]) || words(id)
   defp words(id), do: String.replace(to_string(id), "_", " ")
   defp capitalize(<<first::utf8, rest::binary>>), do: String.upcase(<<first::utf8>>) <> rest
   defp capitalize(text), do: text

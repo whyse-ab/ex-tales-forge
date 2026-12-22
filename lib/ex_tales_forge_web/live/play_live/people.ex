@@ -8,12 +8,13 @@ defmodule TalesForgeWeb.PlayLive.People do
 
   alias TalesForge.Game
 
-  @doc "The socket with `:cast` and `:strangers` of the session `session_id` read again."
+  @doc "The socket with `:cast`, `:strangers` and `:memories` of the session `session_id` read again."
   @spec assign(Phoenix.LiveView.Socket.t(), Ecto.UUID.t()) :: Phoenix.LiveView.Socket.t()
   def assign(socket, session_id) do
     Phoenix.Component.assign(socket,
       cast: TalesForge.Characters.cast(session_id),
-      strangers: Game.strangers(session_id)
+      strangers: Game.strangers(session_id),
+      memories: Game.memories(session_id)
     )
   end
 

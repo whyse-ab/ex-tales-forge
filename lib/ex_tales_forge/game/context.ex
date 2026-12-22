@@ -22,8 +22,9 @@ defmodule TalesForge.Game.Context do
   alias TalesForge.Game.Actions.MechanicalResolution
   alias TalesForge.Game.Checks.Gestures
   alias TalesForge.Game.Chronicle
-  alias TalesForge.Game.Chronicle.Memories, as: EarnedMemories
-  alias TalesForge.Game.Chronicle.Start.Memories
+  alias TalesForge.Game.Chronicle.Start.Memories, as: StartingMemories
+  alias TalesForge.Game.Context.Reasoning
+  alias TalesForge.Game.Memories
   alias TalesForge.Game.Rules.Mechanics
   alias TalesForge.Game.Schemas.GameSession
   alias TalesForge.Game.Schemas.Turn
@@ -51,7 +52,7 @@ defmodule TalesForge.Game.Context do
     location_id = Map.get(world, "location_id", "weary_pilgrim")
     location = Crossroads.runtime_location(world, location_id)
     character = Map.get(world, "character", %{})
-    exits = exits(world, location_id, location)
+    exits = TalesForge.Game.Rules.Movement.exits(world, location_id)
 
     world
     |> location_fields(location_id, location)
@@ -79,7 +80,8 @@ defmodule TalesForge.Game.Context do
   defp people_fields(session_id, present_npcs, cast) do
     %{
       "present_npcs" => present_npcs,
-      "npc_stock" => npc_stock(session_id, present_npcs),
+      # What each present NPC has in stock, from the chronicle (#920).
+      "npc_stock" => Chronicle.Cast.stock(session_id, present_npcs),
       "npc_details" => npc_details(present_npcs, cast),
       "npc_locations" => npc_locations(cast, present_npcs)
     }
@@ -95,14 +97,6 @@ defmodule TalesForge.Game.Context do
       "ground_items" => Map.get(location, "ground_items", [])
     }
   end
-
-  # The exits include the parent and the children
-  # (TalesForge.Game.Rules.Movement.exits/2).
-  defp exits(world, location_id, _location),
-    do: TalesForge.Game.Rules.Movement.exits(world, location_id)
-
-  # What each present NPC has in stock, from the chronicle (#920).
-  defp npc_stock(session_id, present_npcs), do: Chronicle.Cast.stock(session_id, present_npcs)
 
   # Session features that change movement (hierarchical locations), only
   # when the session has any, so other contexts stay as before.
@@ -182,15 +176,8 @@ defmodule TalesForge.Game.Context do
       opening_scene: opening,
       recent_gestures: recent_gestures(session),
       strangers: Chronicle.Strangers.of(session.id),
-      memories: earned_memories(session)
+      memories: Memories.earned(session.id)
     }
-  end
-
-  # The active earned memories of the player character, newest first (#1173).
-  defp earned_memories(session) do
-    int = get_in(session.world_state || %{}, ["character", "stats", "INT"])
-    who = Chronicle.Cast.player(session.id)
-    EarnedMemories.active(Chronicle.load(session.id), who, int).earned
   end
 
   # The opening already told the place's blurb: the GM gets it once.
@@ -367,6 +354,10 @@ defmodule TalesForge.Game.Context do
   @spec scene_now_section(map()) :: String.t() | nil
   defdelegate scene_now_section(context), to: __MODULE__.SceneNow, as: :section
 
+  @doc "The earned memories as a per-turn GM prompt section (`TalesForge.Game.Memories.section/1`)."
+  @spec memories_section(map()) :: String.t() | nil
+  defdelegate memories_section(context), to: Memories, as: :section
+
   @doc false
   @spec character_sheet(map() | nil) :: String.t() | nil
   def character_sheet(world) do
@@ -377,60 +368,11 @@ defmodule TalesForge.Game.Context do
     ## Session (fixed for this session)
     adventure: #{adventure_id(world)}
     character: #{Map.get(character, "name", "unknown")} (#{Map.get(character, "race", "unknown")})
-    #{Memories.prompt(world["starting_memories"])}
+    #{Reasoning.cue(get_in(character, ["stats", "INT"]))}
+    #{StartingMemories.prompt(world["starting_memories"])}
     """
     |> String.trim()
-    |> Kernel.<>("\n\n" <> reasoning_cue(get_in(character, ["stats", "INT"])))
   end
-
-  @doc """
-  The GM cue for how deep the player character thinks when it inspects a
-  clue or an odd detail, from its INT (3 to 18, #1173). The cue asks
-  questions and never solves the mystery.
-
-      iex> TalesForge.Game.Context.reasoning_cue(10) =~ "raw physical facts"
-      true
-      iex> TalesForge.Game.Context.reasoning_cue(16) =~ "who benefits"
-      true
-  """
-  @spec reasoning_cue(term()) :: String.t()
-  def reasoning_cue(int) do
-    "## Reasoning (INT)
-" <> reasoning_band(EarnedMemories.int(int))
-  end
-
-  defp reasoning_band(int) when int <= 11,
-    do:
-      "When the character inspects a clue or an odd detail, give the raw physical facts only. Give no deduction."
-
-  defp reasoning_band(int) when int <= 13,
-    do:
-      "When the character inspects a clue or an odd detail, add one short inner observation about what looks odd or deliberate."
-
-  defp reasoning_band(int) when int <= 15,
-    do:
-      "When the character inspects a clue or an odd detail, add one short inner observation about what looks odd or deliberate, " <>
-        "and one short inner \"why\" question about what the physical facts imply (for example: why were the missing parts kept freshly oiled, not destroyed?)."
-
-  defp reasoning_band(_int),
-    do:
-      "When the character inspects a clue or an odd detail, add one short inner observation about what looks odd or deliberate, " <>
-        "one short inner \"why\" question about what the physical facts imply, and one sharp open question about motive or who benefits. " <>
-        "Never name a suspect and never solve the mystery for the player."
-
-  @doc "The earned memories of the GM context as a per-turn prompt section, or nil with none (#1173)."
-  @spec memories_section(map()) :: String.t() | nil
-  def memories_section(%{memories: [_ | _] = memories}) do
-    lines = Enum.map_join(memories, "
-", &"- #{&1["title"]}: #{&1["text"]}")
-
-    "## Earned memories — newest first
-" <>
-      "The character remembers these things from play. Keep to them and build on them.
-" <> lines
-  end
-
-  def memories_section(_context), do: nil
 
   # Already told to the player before turn 1. Keep it on every GM turn so the
   # model doesn't re-narrate the arrival as if it just happened (humans and bots).
@@ -523,17 +465,8 @@ defmodule TalesForge.Game.Context do
     id |> String.split("_", trim: true) |> Enum.map_join(" ", &String.capitalize/1)
   end
 
-  defp exit_names(world, exits) do
-    Enum.into(exits, %{}, fn exit_id ->
-      name =
-        world
-        |> Crossroads.runtime_location(exit_id)
-        |> Map.get("name")
-        |> Kernel.||(place_name(exit_id))
-
-      {exit_id, name}
-    end)
-  end
+  defp exit_names(world, exits),
+    do: Map.new(exits, &{&1, Crossroads.runtime_location(world, &1)["name"] || place_name(&1)})
 
   # A session with no cast (an old session with no NPCs) falls back
   # to the default NPCs of the world.
@@ -549,15 +482,15 @@ defmodule TalesForge.Game.Context do
     end)
   end
 
-  defp character_summary(character) do
-    %{
-      "name" => Map.get(character, "name"),
-      "vitality" => Map.get(character, "vitality", "ok"),
-      "wounds" => Map.get(character, "wounds", 0),
-      "wound_max" => Map.get(character, "wound_max", 3),
-      "location_id" => Map.get(character, "location_id")
-    }
-  end
+  @summary %{
+    "name" => nil,
+    "vitality" => "ok",
+    "wounds" => 0,
+    "wound_max" => 3,
+    "location_id" => nil
+  }
+  defp character_summary(character),
+    do: Map.merge(@summary, Map.take(character, Map.keys(@summary)))
 
   # The last saved turns. The turn saves after its GM prompt, so the current
   # turn is not in this list: the prompt quotes its line once.
