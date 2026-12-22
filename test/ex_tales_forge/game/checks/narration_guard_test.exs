@@ -177,8 +177,9 @@ defmodule TalesForge.Game.Checks.NarrationGuardTest do
         "Brenna slides the coin across the counter.",
         "Cobb drops the copper into his apron."
       ] do
-    test "#{inspect(prose)} is flagged when delta_copper is 0" do
-      assert [%{kind: :coins} | _] = NarrationGuard.check(unquote(prose), facts(%{clarify: nil}))
+    test "#{inspect(prose)} by a trader is flagged when delta_copper is 0" do
+      assert [%{kind: :coins} | _] =
+               NarrationGuard.check(unquote(prose), facts(%{clarify: nil, trader: "Brenna Holt"}))
     end
   end
 
@@ -190,5 +191,30 @@ defmodule TalesForge.Game.Checks.NarrationGuardTest do
              facts(%{clarify: nil, record: booked})
            ) ==
              []
+  end
+
+  describe "#1170: a character who is not a trader" do
+    @tip ~s(Caldern nods. "The silver you gave me buys you this much: ask your question.")
+
+    test "a reply that tells of a tip paid before passes unchanged" do
+      assert NarrationGuard.check(@tip, facts(%{clarify: nil, trader: nil, stock: []})) == []
+    end
+
+    test "Gentry's Mine workings turns: Caldern answers" do
+      prose =
+        ~s(Caldern Voss pockets the coin you slid across. "The deep drift? Ask the foreman who set the fire.")
+
+      assert NarrationGuard.check(prose, facts(%{clarify: nil, trader: nil, stock: []})) == []
+    end
+
+    test "a trader who tells of an unpaid sale is still guarded" do
+      assert [_ | _] =
+               NarrationGuard.check(@gavin3, facts(%{clarify: nil, trader: "Brenna Holt"}))
+    end
+
+    test "a trader who offers goods that are not in stock is still guarded" do
+      found = NarrationGuard.check(@gavin2, facts(%{clarify: nil, trader: "Brenna Holt"}))
+      assert Enum.any?(found, &(&1.kind == :goods))
+    end
   end
 end
