@@ -25,4 +25,4 @@ He dug the bodies out of the drift. In the rubble he found a Guild survey stake,
 
 ## Motivations
 
-Primary need: safety. Current concern: to stay out of the fight. He drinks on the west road so that no one asks him to choose a side, and from there he watches the road. At dusk he has seen a broad-shouldered man in a faded soldier's cloak slip into the pines near the Old Adit turnoff.
+Primary need: safety. Current concern: to stay out of the fight. He drinks on the west road so that no one asks him to choose a side, and from there he watches the road. At dusk he has seen a broad-shouldered man in a faded soldier's cloak slip into the pines near the Old mine tunnel turnoff.

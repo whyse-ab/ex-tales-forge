@@ -9,9 +9,11 @@ defmodule TalesForge.World.PlotDepthTest do
     starting_location_id: "hall",
     initial_present_npc_ids: ["ada"],
     locations: %{
+      "keep" => %{"id" => "keep", "name" => "Keep", "exits" => []},
       "hall" => %{
         "id" => "hall",
         "name" => "Hall",
+        "parent" => "keep",
         "exits" => ["cellar", "gate", "yard"],
         "keeper" => "bo"
       },
@@ -53,34 +55,72 @@ defmodule TalesForge.World.PlotDepthTest do
 
   defp by_place(places), do: Map.new(places, &{&1.place, &1})
 
-  test "scores a deep place, a shallow dead end and an unreachable place" do
+  test "scores a deep place, a shallow dead end, an enclosing place and an unreachable place" do
     places = @adventure |> PlotDepth.places() |> by_place()
 
     assert %{hops: 0, agenda: 2, collision?: true, pull: 1, pushback: 1, band: :deep} =
              places["hall"]
 
-    assert %{hops: 1, dead_end?: true, agenda: 0, pushback: 0, band: :shallow} = places["cellar"]
+    assert %{hops: 1, dead_end?: true, enclosing?: false, agenda: 0, pushback: 0, band: :shallow} =
+             places["cellar"]
+
+    assert %{hops: 1, enclosing?: true, characters: [], agenda: 0, pushback: 0} = places["keep"]
     assert %{hops: 1, band: :medium} = places["gate"]
     assert %{hops: 1, agenda: 1, collision?: false, band: :medium} = places["yard"]
     assert %{hops: nil, unreachable?: true} = places["tower"]
   end
 
-  test "sorts by hops and counts the summary" do
+  test "excludes pure enclosing places from shallow count while counting empty playable places" do
     places = PlotDepth.places(@adventure)
 
-    assert Enum.map(places, & &1.place) == ["hall", "cellar", "gate", "yard", "tower"]
+    assert Enum.map(places, & &1.place) == ["hall", "cellar", "gate", "keep", "yard", "tower"]
 
-    assert PlotDepth.summary(places) == %{places: 5, unreachable: 1, dead_ends: 1, shallow: 1}
+    assert PlotDepth.summary(places) == %{places: 6, unreachable: 1, dead_ends: 2, shallow: 1}
   end
 
-  test "the Tin Valley routes reach every place and the Valley Inn is deep" do
-    places = "tin_valley" |> Pack.load(Features.for_new_session()) |> PlotDepth.places()
+  test "an enclosing place with a character of its own is scored as a playable place" do
+    adventure =
+      update_in(@adventure, [:npcs], fn characters ->
+        [
+          %{"id" => "dan", "name" => "Dan", "default_location_id" => "keep", "concerns" => []}
+          | characters
+        ]
+      end)
+
+    places = adventure |> PlotDepth.places() |> by_place()
+
+    assert %{enclosing?: false, characters: ["dan"], band: :shallow} = places["keep"]
+    assert PlotDepth.summary(Map.values(places)).shallow == 2
+  end
+
+  test "the Tin Valley routes reach every place, Inn yard is deep, and Old mine tunnel holds Aldo's stash" do
+    adventure = Pack.load("tin_valley", Features.for_new_session())
+    places = PlotDepth.places(adventure)
+    by_id = by_place(places)
     rank = %{shallow: 0, medium: 1, deep: 2}
-    inn = Enum.find(places, &(&1.place == "valley_inn"))
+    inn = by_id["valley_inn"]
     single = Enum.filter(places, &(length(&1.characters) == 1))
 
     assert PlotDepth.summary(places).unreachable == 0
+    assert PlotDepth.summary(places).shallow == 0
     assert inn.band == :deep
     assert Enum.all?(single, &(rank[inn.band] >= rank[&1.band]))
+
+    assert %{band: :deep, pull: pull, pushback: pushback} = by_id["inn_yard"]
+    assert pull >= 4
+    assert pushback >= 1
+
+    assert by_id["tin_valley_village"].enclosing?
+    assert by_id["tin_valley_region"].enclosing?
+
+    assert %{name: "Old mine tunnel", characters: [], band: :medium} = by_id["old_adit"]
+
+    old_mine_tunnel = adventure.locations["old_adit"]
+    containers_text = Enum.join(old_mine_tunnel["containers"] || [], "\n")
+
+    assert old_mine_tunnel["name"] == "Old mine tunnel"
+    assert containers_text =~ "water_gate_pin"
+    assert containers_text =~ "wagon_pin"
+    assert containers_text =~ "guild_tally_slip"
   end
 end

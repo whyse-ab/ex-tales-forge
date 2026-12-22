@@ -23,12 +23,13 @@ defmodule Mix.Tasks.World.PlotDepth do
 
   @default "tin_valley"
   @columns ["hops", "band", "agenda", "pull", "pushback", "flags", "place"]
+  @widths [4, 7, 6, 4, 8, 20]
 
   @impl Mix.Task
   def run(args) do
     {opts, ids, _} = OptionParser.parse(args, strict: [mermaid: :boolean])
     Mix.Task.run("app.config")
-    id = List.first(ids) || @default
+    id = List.first(ids, @default)
     known = PlotDepth.adventure_ids()
 
     if id in known do
@@ -42,10 +43,10 @@ defmodule Mix.Tasks.World.PlotDepth do
   @doc "The report table, sorted by hops, then the summary."
   @spec table([PlotDepth.Place.t()]) :: String.t()
   def table(places) do
-    rows = Enum.map(places, &row/1)
     summary = PlotDepth.summary(places)
+    lines = Enum.map([@columns | Enum.map(places, &row/1)], &line/1)
 
-    Enum.join([line(@columns) | Enum.map(rows, &line/1)], "\n") <>
+    Enum.join(lines, "\n") <>
       "\n\nplaces #{summary.places}, unreachable #{summary.unreachable}, " <>
       "dead ends #{summary.dead_ends}, shallow #{summary.shallow}"
   end
@@ -64,12 +65,15 @@ defmodule Mix.Tasks.World.PlotDepth do
     Enum.join(["graph LR" | nodes ++ edges], "\n")
   end
 
-  defp mermaid_place(place), do: "  #{place.place}[\"#{place.name} (#{place.band})\"]"
+  defp mermaid_place(%{enclosing?: true} = place),
+    do: ~s|  #{place.place}["#{place.name} (enclosing)"]|
+
+  defp mermaid_place(place), do: ~s|  #{place.place}["#{place.name} (#{place.band})"]|
 
   defp row(place) do
     [
-      (place.hops || "-") |> to_string(),
-      to_string(place.band),
+      to_string(place.hops || "-"),
+      band_cell(place),
       to_string(place.agenda),
       to_string(place.pull),
       to_string(place.pushback),
@@ -78,15 +82,23 @@ defmodule Mix.Tasks.World.PlotDepth do
     ]
   end
 
+  defp band_cell(%{enclosing?: true}), do: "-"
+  defp band_cell(%{band: band}), do: to_string(band)
+
   defp flags(place) do
-    [unreachable: place.unreachable?, dead_end: place.dead_end?, collision: place.collision?]
-    |> Enum.filter(&elem(&1, 1))
-    |> Enum.map_join(",", &(&1 |> elem(0) |> to_string()))
+    for {flag, true} <- [
+          unreachable: place.unreachable?,
+          dead_end: place.dead_end?,
+          enclosing: place.enclosing?,
+          collision: place.collision?
+        ] do
+      Atom.to_string(flag)
+    end
+    |> Enum.join(",")
   end
 
   defp line(cells) do
-    widths = [4, 7, 6, 4, 8, 20]
     {head, [last]} = Enum.split(cells, 6)
-    (Enum.zip_with(head, widths, &String.pad_trailing/2) ++ [last]) |> Enum.join(" ")
+    Enum.join(Enum.zip_with(head, @widths, &String.pad_trailing/2) ++ [last], " ")
   end
 end
