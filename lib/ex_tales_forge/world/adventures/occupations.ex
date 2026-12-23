@@ -37,7 +37,7 @@ defmodule TalesForge.World.Adventures.Occupations do
   def load(adventure_id) when is_binary(adventure_id),
     do: %{(adventure_id |> Adventures.dir() |> load_dir()) | adventure_id: adventure_id}
 
-  @doc "The occupations and character aliases of the adventure pack in `dir`."
+  @doc "The occupations and character aliases of the adventure in `dir`."
   @spec load_dir(String.t()) :: t()
   def load_dir(dir) do
     path = Path.join(dir, "occupations.json")

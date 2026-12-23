@@ -1,5 +1,5 @@
 {
-  "_doc": "The occupations of Tin Valley (#1205). Each id is an occupation of this pack's characters or an origin of canon.json. creation_aliases are other words a player may use for the occupation in character creation. address_aliases are words that address a character of that occupation in speech. A character definition may add its own \"aliases\" list for titles or nicknames of that one character.",
+  "_doc": "The occupations of Tin Valley (#1205). Each id is an occupation of this adventure's characters or an origin of canon.json. creation_aliases are other words a player may use for the occupation in character creation. address_aliases are words that address a character of that occupation in speech. A character definition may add its own \"aliases\" list for titles or nicknames of that one character.",
   "occupations": [
     {
       "id": "laborer",

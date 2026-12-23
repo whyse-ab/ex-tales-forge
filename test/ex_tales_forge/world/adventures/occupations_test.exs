@@ -18,11 +18,11 @@ defmodule TalesForge.World.Adventures.OccupationsTest do
     assert TalesForge.World.occupations("tin_valley") == data
   end
 
-  test "every listed adventure pack has a valid occupations.json" do
+  test "every listed adventure has a valid occupations.json" do
     for %{id: id} <- Adventures.list(), do: assert(%Occupations{} = Occupations.load(id))
   end
 
-  test "reads a synthetic non-fantasy pack, with character aliases by definition id" do
+  test "reads a synthetic non-fantasy adventure, with character aliases by definition id" do
     data = Occupations.load_dir(@fixture)
     assert data.creation["netrunner"] == ["hacker", "decker"]
     assert {"broker", "fixer"} in data.address
