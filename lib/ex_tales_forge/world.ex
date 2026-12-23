@@ -255,4 +255,8 @@ defmodule TalesForge.World do
   @doc "The offered adventures that belong to `world_id` (`TalesForge.World.Adventures.for_world/1`)."
   @spec world_adventures(term()) :: [TalesForge.World.Adventures.t()]
   defdelegate world_adventures(world_id), to: TalesForge.World.Adventures, as: :for_world
+
+  @doc "The occupations and character aliases of the adventure `adventure_id` (`TalesForge.World.Adventures.Occupations.load/1`, #1205)."
+  @spec occupations(String.t()) :: TalesForge.World.Adventures.Occupations.t()
+  defdelegate occupations(adventure_id), to: TalesForge.World.Adventures.Occupations, as: :load
 end
