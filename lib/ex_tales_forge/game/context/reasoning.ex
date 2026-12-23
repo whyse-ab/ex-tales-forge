@@ -1,7 +1,7 @@
 defmodule TalesForge.Game.Context.Reasoning do
   @moduledoc """
-  The GM cue for how deep the player character thinks when it inspects a
-  clue or an odd detail, from its INT (3 to 18, #1173, decision 0104). The
+  The GM cue for how deep the player character thinks when it inspects or
+  picks up a clue, a notable item or an odd detail, from its INT (3 to 18, #1173, decision 0104). The
   cue asks questions and never solves the mystery. It is static for a game,
   so it stays in the fixed prompt prefix.
 
@@ -11,7 +11,7 @@ defmodule TalesForge.Game.Context.Reasoning do
       true
   """
 
-  @look "When the character inspects a clue or an odd detail, "
+  @look "When the character inspects or picks up a clue, a notable item or an odd detail, "
   @odd "add one short inner observation about what looks odd or deliberate"
   @why "one short inner \"why\" question about what the physical facts imply"
 

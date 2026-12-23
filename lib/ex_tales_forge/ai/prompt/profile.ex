@@ -50,6 +50,7 @@ defmodule TalesForge.AI.Prompt.Profile do
       Sections.RecentTurns,
       Sections.SceneNow,
       Sections.Memories,
+      Sections.Clues,
       Sections.Surroundings,
       Sections.Premise,
       Sections.Combat,

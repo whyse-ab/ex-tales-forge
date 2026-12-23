@@ -350,6 +350,10 @@ defmodule TalesForge.Game.Context do
   @spec scene_now_section(map()) :: String.t() | nil
   defdelegate scene_now_section(context), to: __MODULE__.SceneNow, as: :section
 
+  @doc "The items of the turn as a per-turn GM prompt section (`TalesForge.Game.Context.Clues.section/1`)."
+  @spec clues_section(map()) :: String.t() | nil
+  defdelegate clues_section(context), to: TalesForge.Game.Context.Clues, as: :section
+
   @doc "The earned memories as a per-turn GM prompt section (`TalesForge.Game.Memories.section/1`)."
   @spec memories_section(map()) :: String.t() | nil
   defdelegate memories_section(context), to: Memories, as: :section

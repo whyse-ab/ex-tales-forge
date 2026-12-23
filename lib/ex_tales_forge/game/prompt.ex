@@ -19,6 +19,7 @@ defmodule TalesForge.Game.Prompt do
   alias TalesForge.Game.Chronicle.Say
   alias TalesForge.Game.Chronicle.TerrainEvents
   alias TalesForge.Game.Context
+  alias TalesForge.Game.Context.Clues
   alias TalesForge.Game.NarratedArrival
   alias TalesForge.Game.NpcActor
   alias TalesForge.Game.Rules.Actions
@@ -35,8 +36,8 @@ defmodule TalesForge.Game.Prompt do
       %{session | world_state: outcome.board.world}
       |> Context.build_gm_context(outcome.board.cast)
       |> Map.merge(turn_context(turn))
-      |> put_player_request(turn.opts[:gm_note])
-      |> put_clarify(turn.intent.clarify)
+      |> put_given(:player_request, turn.opts[:gm_note])
+      |> put_given(:clarify, turn.intent.clarify)
       |> put_npc_hooks(turn, ask)
 
     %{turn | prompt: %{context: context, messages: messages(turn, context)}}
@@ -48,7 +49,7 @@ defmodule TalesForge.Game.Prompt do
   defp messages(turn, %{npc_actor: npc} = context), do: NpcActor.messages(turn, context, npc)
 
   # What this turn adds to the GM context: the move, the premise findings,
-  # the rest growth and the combat exchange.
+  # the rest growth, the combat exchange and the items of the turn.
   defp turn_context(%State{outcome: outcome, session: session} = turn) do
     %{
       moved_from: NarratedArrival.from(session.world_state, outcome.board.world),
@@ -56,7 +57,8 @@ defmodule TalesForge.Game.Prompt do
       premise_findings: turn.premise.findings,
       rest_growth: rest_growth(outcome),
       combat: Map.get(outcome, :combat),
-      surroundings: TerrainEvents.surroundings(session.id, outcome.board.world)
+      surroundings: TerrainEvents.surroundings(session.id, outcome.board.world),
+      clues: Clues.of_turn(turn)
     }
   end
 
@@ -96,14 +98,10 @@ defmodule TalesForge.Game.Prompt do
 
   defp long_rest?(_handler), do: false
 
-  defp put_player_request(context, nil), do: context
-
-  defp put_player_request(context, note) when is_binary(note),
-    do: Map.put(context, :player_request, note)
-
-  # An unclear turn: the question the GM voices (`TalesForge.Game.Intent.Clarify`).
-  defp put_clarify(context, %{} = clarify), do: Map.put(context, :clarify, clarify)
-  defp put_clarify(context, _none), do: context
+  # The GM note (a player request) or the question of an unclear turn
+  # (`TalesForge.Game.Intent.Clarify`), when the turn has one.
+  defp put_given(context, _key, nil), do: context
+  defp put_given(context, key, value), do: Map.put(context, key, value)
 
   # The hooks and allowed moves of each present NPC for the player character,
   # from the chronicle (#899), and this turn's `/ask` (`Chronicle.Ask`) or
