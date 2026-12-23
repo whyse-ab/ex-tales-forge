@@ -123,3 +123,4 @@ Each file has:
 - [0108, Test health: rules in principles and a test/ ratchet in health.check](0108-test-health-ratchet.md)
 - [0109, Game.Instance works on its caller's behalf and is temporary; CI tests run in parallel](0109-instance-callers-temporary.md)
 - [0110, Choose a World shelf and data-driven worlds layer](0110-choose-a-world-shelf-and-data-driven-worlds.md)
+- [0111, Adventure occupations and address aliases live in adventure data](0111-adventure-occupations-and-aliases.md)

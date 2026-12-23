@@ -1,59 +1,3 @@
-defmodule TalesForge.Characters.Creation.Read.PastCue do
-  @moduledoc """
-  The one list of words that put a canon entry in the character's past
-  ("ex-miner", "former miner", "used to be a miner"), shared by the exact read
-  (`TalesForge.Characters.Creation.Read.Aliases`) and by what Jev may keep
-  (`TalesForge.Characters.Creation.Read.Jev.Writes`). A past phrase counts only
-  when it names the origin entry itself; "on the run from the Grey Consortium"
-  names none.
-  """
-
-  # Regex sources: a cue, and the article that may follow it.
-  @article ~S"(?:an?\s+)?"
-  @cues [
-    ~S"ex-",
-    ~S"former\s+",
-    ~S"retired\s+",
-    ~S"once\s+" <> @article,
-    ~S"used\s+to\s+be\s+" <> @article,
-    ~S"past\s+as\s+" <> @article,
-    ~S"worked\s+as\s+" <> @article
-  ]
-  @any Enum.join(@cues, "|")
-  @ending Regex.compile!("(?<!\\p{L})(?:" <> @any <> ")$", "iu")
-  @starting Regex.compile!("^(?:" <> @any <> ")", "iu")
-
-  @doc """
-  Where the cue that ends `before` (the text ahead of a named word) starts, or
-  `nil` when the word has no cue right before it.
-
-      iex> TalesForge.Characters.Creation.Read.PastCue.start_in("a surly ex-")
-      {:ok, 8}
-      iex> TalesForge.Characters.Creation.Read.PastCue.start_in("he worked as an ")
-      {:ok, 3}
-      iex> TalesForge.Characters.Creation.Read.PastCue.start_in("a surly ")
-      nil
-  """
-  @spec start_in(String.t()) :: {:ok, non_neg_integer()} | nil
-  def start_in(before) do
-    case Regex.run(@ending, before, return: :index) do
-      [{at, _len}] -> {:ok, at}
-      nil -> nil
-    end
-  end
-
-  @doc """
-  True when `words`, the words that named an entry, open with a past cue.
-
-      iex> TalesForge.Characters.Creation.Read.PastCue.starts?("used to be a miner")
-      true
-      iex> TalesForge.Characters.Creation.Read.PastCue.starts?("miner")
-      false
-  """
-  @spec starts?(String.t()) :: boolean()
-  def starts?(words), do: Regex.match?(@starting, words)
-end
-
 defmodule TalesForge.Characters.Creation.Read.Aliases do
   @moduledoc """
   The exact, free first read of the player's line: the canon people, class
@@ -68,18 +12,10 @@ defmodule TalesForge.Characters.Creation.Read.Aliases do
   in the line wins for each kind.
   """
 
+  alias TalesForge.Characters.Creation.Read.Aliases.Forms
   alias TalesForge.Characters.Creation.Read.PastCue
   alias TalesForge.World.Adventures.Canon
 
-  @forms Map.merge(TalesForge.Characters.Class.words(), %{
-           "dwarf" => ["dwarven", "dwarvish", "dwarves"],
-           "elf" => ["elven", "elvish", "elves"],
-           "half_elf" => ["half-elf", "half-elven", "half elf"],
-           "halfling" => ["hobbit"],
-           "innkeep" => ["innkeeper"],
-           "laborer" => ["labourer", "labor", "labour"],
-           "thief" => ["thieves"]
-         })
   @negation ~r/\b(?:not|no|never|nor)\b|n't\b/iu
   @name ~r/\b(?:(?i:my name is|his name is|her name is|their name is|name (?:him|her|them)|named|called)|I am|I'm|I’m)\s+(\p{Lu}[\p{L}'’-]+(?:\s+\p{Lu}[\p{L}'’-]+)?)/u
 
@@ -116,7 +52,7 @@ defmodule TalesForge.Characters.Creation.Read.Aliases do
 
     [{"people", canon.peoples}, {"class", canon.classes}, {"origin", canon.origins}]
     |> Enum.flat_map(fn {kind, entries} -> for e <- entries, e.id != "none", do: {kind, e} end)
-    |> Enum.flat_map(&find(line, &1))
+    |> Enum.flat_map(&find(line, &1, canon))
     |> Enum.reject(&wrong_side?(&1, both))
     |> Enum.sort_by(&elem(&1, 3))
   end
@@ -127,16 +63,16 @@ defmodule TalesForge.Characters.Creation.Read.Aliases do
   defp wrong_side?({kind, id, words, _at}, both),
     do: MapSet.member?(both, id) and kind == "origin" != PastCue.starts?(words)
 
-  defp find(line, {_kind, entry} = named) do
-    terms(entry)
+  defp find(line, {kind, entry} = named, canon) do
+    terms(entry, Forms.of(canon, kind, entry.id))
     |> Enum.flat_map(&matches(line, &1))
     |> Enum.take(1)
     |> Enum.map(&hit(&1, named, line))
   end
 
-  defp terms(entry) do
+  defp terms(entry, more) do
     base = [String.downcase(entry.label), String.replace(entry.id, "_", " ")]
-    forms = base ++ Map.get(@forms, entry.id, [])
+    forms = base ++ more
     Enum.uniq(forms ++ Enum.map(forms, &(&1 <> "s")))
   end
 

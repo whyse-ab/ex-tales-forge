@@ -1,0 +1,9 @@
+{
+  "id": "vex",
+  "aliases": [
+    "Ghost of Sector 7"
+  ],
+  "derive": {
+    "occupation": "netrunner"
+  }
+}

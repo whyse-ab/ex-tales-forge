@@ -1,0 +1,25 @@
+{
+  "occupations": [
+    {
+      "id": "netrunner",
+      "creation_aliases": [
+        "hacker",
+        "decker"
+      ],
+      "address_aliases": [
+        "netrunner",
+        "hacker"
+      ]
+    },
+    {
+      "id": "fixer",
+      "creation_aliases": [
+        "broker"
+      ],
+      "address_aliases": [
+        "fixer",
+        "broker"
+      ]
+    }
+  ]
+}

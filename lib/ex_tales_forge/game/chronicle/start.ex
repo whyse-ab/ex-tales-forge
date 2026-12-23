@@ -44,6 +44,7 @@ defmodule TalesForge.Game.Chronicle.Start do
   alias TalesForge.Game.Chronicle.Appearance
   alias TalesForge.Game.Chronicle.Facts
   alias TalesForge.Game.Chronicle.Skills
+  alias TalesForge.Game.Chronicle.Start.Adventure
   alias TalesForge.Game.Chronicle.Start.Containers
   alias TalesForge.Game.Chronicle.Start.Goods
   alias TalesForge.Game.Chronicle.Start.Hooks
@@ -77,7 +78,7 @@ defmodule TalesForge.Game.Chronicle.Start do
 
     cond do
       rows == [] ->
-        scene(Places.facts(session_id), characters(session_id)) ++
+        scene(Adventure.put_id(Places.facts(session_id), session_id), characters(session_id)) ++
           Known.facts(session_id) ++
           Memories.facts(session_id)
 
@@ -145,7 +146,7 @@ defmodule TalesForge.Game.Chronicle.Start do
         "copper" => Coins.coin_total_copper(definition["coins"] || %{})
       },
       Skills.fact(character),
-      Traits.fact(id, definition)
+      Traits.fact(id, definition) |> Adventure.put_aliases(definition)
     ] ++
       stock ++
       Goods.facts(id, goods) ++

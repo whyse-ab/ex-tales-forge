@@ -1,0 +1,129 @@
+{
+  "_doc": "The occupations of Crossroads Ledger (#1205). Each id is an occupation of this pack's characters or an origin of canon.json. creation_aliases are other words a player may use for the occupation in character creation. address_aliases are words that address a character of that occupation in speech. A character definition may add its own \"aliases\" list for titles or nicknames of that one character.",
+  "occupations": [
+    {
+      "id": "laborer",
+      "creation_aliases": [
+        "labourer",
+        "labor",
+        "labour"
+      ],
+      "address_aliases": [
+        "drover",
+        "stable lad",
+        "laborer"
+      ]
+    },
+    {
+      "id": "innkeep",
+      "creation_aliases": [
+        "innkeeper"
+      ],
+      "address_aliases": [
+        "goodwife",
+        "innkeeper",
+        "innkeep",
+        "barkeep",
+        "barkeeper",
+        "host",
+        "hostess",
+        "headwoman"
+      ]
+    },
+    {
+      "id": "barkeep",
+      "creation_aliases": [],
+      "address_aliases": []
+    },
+    {
+      "id": "merchant",
+      "creation_aliases": [],
+      "address_aliases": []
+    },
+    {
+      "id": "guard",
+      "creation_aliases": [],
+      "address_aliases": []
+    },
+    {
+      "id": "soldier",
+      "creation_aliases": [],
+      "address_aliases": [
+        "soldier",
+        "guard"
+      ]
+    },
+    {
+      "id": "hunter",
+      "creation_aliases": [],
+      "address_aliases": []
+    },
+    {
+      "id": "miner",
+      "creation_aliases": [],
+      "address_aliases": [
+        "miner"
+      ]
+    },
+    {
+      "id": "prospector",
+      "creation_aliases": [],
+      "address_aliases": [
+        "prospector"
+      ]
+    },
+    {
+      "id": "smith",
+      "creation_aliases": [],
+      "address_aliases": [
+        "smith",
+        "blacksmith"
+      ]
+    },
+    {
+      "id": "priest",
+      "creation_aliases": [],
+      "address_aliases": []
+    },
+    {
+      "id": "scholar",
+      "creation_aliases": [],
+      "address_aliases": []
+    },
+    {
+      "id": "herbalist",
+      "creation_aliases": [],
+      "address_aliases": [
+        "herb-wife",
+        "herbwife",
+        "herbalist"
+      ]
+    },
+    {
+      "id": "thief",
+      "creation_aliases": [
+        "thieves"
+      ],
+      "address_aliases": []
+    },
+    {
+      "id": "noble",
+      "creation_aliases": [],
+      "address_aliases": []
+    },
+    {
+      "id": "guild_steward",
+      "creation_aliases": [],
+      "address_aliases": [
+        "guild man",
+        "guildman",
+        "steward"
+      ]
+    },
+    {
+      "id": "adventurer",
+      "creation_aliases": [],
+      "address_aliases": []
+    }
+  ]
+}
