@@ -121,3 +121,4 @@ Each file has:
 - [0106, Character view on the right page](0106-character-view-right-page.md)
 - [0107, Fast crossfade and steady plates in the prologue](0107-fast-crossfade-steady-plates.md)
 - [0108, Test health: rules in principles and a test/ ratchet in health.check](0108-test-health-ratchet.md)
+- [0109, Game.Instance works on its caller's behalf and is temporary; CI tests run in parallel](0109-instance-callers-temporary.md)

@@ -53,11 +53,15 @@ defmodule TalesForge.Game.Instance.Request do
       raw_action: raw_action,
       player_action: player_action,
       opts: opts,
-      callers: [self() | Process.get(:"$callers", [])],
+      callers: callers(),
       rand: :rand.export_seed(),
       logger: Logger.metadata()
     }
   end
+
+  @doc "The calling process and its `$callers`."
+  @spec callers() :: [pid()]
+  def callers, do: [self() | Process.get(:"$callers", [])]
 end
 
 defmodule TalesForge.Game.Instance do
@@ -75,7 +79,8 @@ defmodule TalesForge.Game.Instance do
   error. The turn job does not retry it (`TalesForge.Workers.ProcessTurn`).
 
   The instance is started on the first `run_turn/2` under
-  `TalesForge.World.Supervisor` (`restart: :transient`), registered in
+  `TalesForge.World.Supervisor` (`restart: :temporary`: a crash does not restart it,
+  so it cannot take the supervisor down; the next call starts it again), registered in
   `TalesForge.World.Registry` as `{:instance, session_id}`, and stops after
   15 minutes without work (`config :ex_tales_forge, :world_instance_idle_ms`).
   It is not started at boot.
@@ -127,15 +132,17 @@ defmodule TalesForge.Game.Instance do
   def child_spec(session_id) do
     %{
       id: {__MODULE__, session_id},
-      start: {__MODULE__, :start_link, [session_id]},
-      restart: :transient
+      start: {__MODULE__, :start_link, [session_id, Request.callers()]},
+      restart: :temporary
     }
   end
 
+  # `callers`: the process that starts the instance (`child_spec/1` runs in it)
+  # and its `$callers`, so the instance works on its behalf (Ecto sandbox in tests).
   @doc false
-  @spec start_link(Ecto.UUID.t()) :: GenServer.on_start()
-  def start_link(session_id),
-    do: GenServer.start_link(__MODULE__, session_id, name: via(session_id))
+  @spec start_link(Ecto.UUID.t(), [pid()]) :: GenServer.on_start()
+  def start_link(session_id, callers),
+    do: GenServer.start_link(__MODULE__, {session_id, callers}, name: via(session_id))
 
   @doc "The instance's registered name."
   @spec via(Ecto.UUID.t()) :: {:via, Registry, {module(), {:instance, Ecto.UUID.t()}}}
@@ -195,7 +202,8 @@ defmodule TalesForge.Game.Instance do
   end
 
   @impl true
-  def init(session_id) do
+  def init({session_id, callers}) do
+    Process.put(:"$callers", callers)
     Process.flag(:trap_exit, true)
     {:ok, %__MODULE__{session_id: session_id}, {:continue, :load}}
   end
@@ -277,7 +285,7 @@ defmodule TalesForge.Game.Instance do
       %GameSession{world_state: world} ->
         %{
           state
-          | world_tick: Map.get(world || %{}, "world_tick"),
+          | world_tick: world["world_tick"],
             characters: Characters.list(session_id, all: true)
         }
 
@@ -287,10 +295,9 @@ defmodule TalesForge.Game.Instance do
   end
 
   defp idle(state) do
-    state = cancel_idle(state)
-    idle_ms = Application.get_env(:ex_tales_forge, :world_instance_idle_ms, @idle_ms)
     ref = make_ref()
-    %{state | idle_timer: {ref, Process.send_after(self(), {:idle, ref}, idle_ms)}}
+    idle_ms = Application.get_env(:ex_tales_forge, :world_instance_idle_ms, @idle_ms)
+    %{cancel_idle(state) | idle_timer: {ref, Process.send_after(self(), {:idle, ref}, idle_ms)}}
   end
 
   defp cancel_idle(%__MODULE__{idle_timer: nil} = state), do: state
