@@ -31,7 +31,7 @@ defmodule Mix.Tasks.Ci do
     "areas.check --base <base>",
     "credo --strict",
     "health.check --base <base>",
-    "test --warnings-as-errors",
+    "test --warnings-as-errors --slowest-modules 10",
     "docs --warnings-as-errors",
     "docs.check_links doc",
     "hex.audit",

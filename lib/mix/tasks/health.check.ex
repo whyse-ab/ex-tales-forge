@@ -41,7 +41,10 @@ defmodule Mix.Tasks.Health.Check do
     * the touched `lib/` files that exist at the base do not score at least
       1 lower in total Credo ABC size, or one of them scores more than 10%
       (and more than 3) above its base score (`Mix.Tasks.Health.Check.Files`). New files are
-      left out of that net and only keep to the limits above.
+      left out of that net and only keep to the limits above;
+    * a changed `test/` file becomes `async: false` without a
+      `# async: false - <reason>` comment, or has more `Process.sleep`
+      calls than at the base (`Mix.Tasks.Health.Check.Tests`).
 
   "The baseline" below is the base's numbers, with the function names of
   moved modules renamed (`Mix.Tasks.Health.Check.Renames`, a temporary
@@ -54,7 +57,7 @@ defmodule Mix.Tasks.Health.Check do
   """
   use Mix.Task
 
-  alias Mix.Tasks.Health.Check.{Files, LiveViews, Params, Renames, Schemas, Specs}
+  alias Mix.Tasks.Health.Check.{Files, LiveViews, Params, Renames, Schemas, Specs, Tests}
 
   # The committed baseline that bases from before the base run still carry.
   @old_baseline "docs/health/baseline.json"
@@ -86,7 +89,12 @@ defmodule Mix.Tasks.Health.Check do
     else
       ref = opts[:base] || "origin/main"
       base = base_numbers(ref)
-      report(check(base, collect()) ++ limit_errors(base, @limits) ++ Files.check(ref), ref)
+
+      report(
+        check(base, collect()) ++
+          limit_errors(base, @limits) ++ Files.check(ref) ++ Tests.check(ref),
+        ref
+      )
     end
   end
 
@@ -110,7 +118,7 @@ defmodule Mix.Tasks.Health.Check do
     dir =
       Path.join(
         System.tmp_dir!(),
-        "health-base-#{System.pid()}-#{System.unique_integer([:positive])}"
+        "health-base-#{System.unique_integer([:positive])}"
       )
 
     out = dir <> ".json"
@@ -197,17 +205,9 @@ defmodule Mix.Tasks.Health.Check do
     out
     |> String.split(~r/^Cycle of length \d+:$/m)
     |> Enum.drop(1)
-    |> Enum.map(fn chunk ->
-      for line <- String.split(chunk, "\n"),
-          line = String.trim(line),
-          String.starts_with?(line, "lib/"),
-          do: line |> String.split(" ") |> hd()
-    end)
+    |> Enum.map(&(Regex.scan(~r/^\s*(lib\/\S+)/m, &1, capture: :all_but_first) |> List.flatten()))
     |> Enum.reject(&Schemas.exempt?(&1, assoc))
-    |> Enum.map(fn members ->
-      members = Enum.sort(members)
-      %{"size" => length(members), "members" => members}
-    end)
+    |> Enum.map(&%{"size" => length(&1), "members" => Enum.sort(&1)})
     |> Enum.sort_by(&{-&1["size"], &1["members"]})
   end
 
@@ -374,8 +374,10 @@ defmodule Mix.Tasks.Health.Check do
         &Map.update(&2, name_of(&1), &1["params"], fn n -> max(n, &1["params"]) end)
       )
 
-    for fun <- current["wide_functions"], fun["params"] > Map.get(most, name_of(fun), 0) do
-      if Map.has_key?(most, name_of(fun)),
+    for fun <- current["wide_functions"],
+        old = Map.get(most, name_of(fun), 0),
+        fun["params"] > old do
+      if old > 0,
         do: "#{fun["function"]}: gained parameters, now #{fun["params"]} (#{fun["file"]})",
         else: "new function with #{Params.min()}+ parameters: #{fun["function"]} (#{fun["file"]})"
     end
