@@ -4,7 +4,7 @@ defmodule TalesForgeWeb.PlayBookmarksTest do
   everyone: the mark toggles, the Bookmarks tab lists the passages and the jump
   brings an entry into view.
   """
-  use TalesForgeWeb.ConnCase, async: false
+  use TalesForgeWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
 

@@ -1,5 +1,5 @@
 defmodule TalesForge.Characters.StoreSyncTest do
-  use TalesForge.DataCase, async: false
+  use TalesForge.DataCase, async: true
 
   import ExUnit.CaptureLog
   alias TalesForge.Characters

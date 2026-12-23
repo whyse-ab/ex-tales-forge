@@ -1,5 +1,5 @@
 defmodule TalesForge.World.Perception.VisionTest do
-  use TalesForge.DataCase, async: false
+  use TalesForge.DataCase, async: true
 
   alias TalesForge.AI.Prompt.Assemble
   alias TalesForge.Game.Context

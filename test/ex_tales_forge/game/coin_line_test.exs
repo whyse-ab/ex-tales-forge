@@ -4,7 +4,7 @@ defmodule TalesForge.Game.CoinLineTest do
   live payload (`TalesForge.Game.Records.Persist`) and when the story loads again
   (`TalesForge.Game.Sessions`).
   """
-  use TalesForge.DataCase, async: false
+  use TalesForge.DataCase, async: true
 
   alias TalesForge.Game
   alias TalesForge.Game.Actions.GMReply

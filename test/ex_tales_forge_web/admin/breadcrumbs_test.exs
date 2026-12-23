@@ -4,7 +4,7 @@ defmodule TalesForgeWeb.AdminBreadcrumbsTest do
   (`TalesForgeWeb.Layouts.admin_breadcrumbs/1`), drawn from the regroup's
   section map (`TalesForgeWeb.AdminSections.breadcrumbs/2`).
   """
-  use TalesForgeWeb.ConnCase, async: false
+  use TalesForgeWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
   alias TalesForge.Characters.People

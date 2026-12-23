@@ -6,7 +6,7 @@ defmodule TalesForge.Game.Rules.MovementMentionedPlacesTest do
   `State.new/3`, `PremiseCheck.Step.check/1`, `Game.Rolls.apply/1`) from the
   Valley Inn in tin_valley.
   """
-  use TalesForge.DataCase, async: false
+  use TalesForge.DataCase, async: true
 
   alias TalesForge.Game.Checks.PremiseCheck
   alias TalesForge.Game.Context

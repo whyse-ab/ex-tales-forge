@@ -1,6 +1,6 @@
 defmodule TalesForge.Scenario.MovementTest do
   @moduledoc "Moving with /go as a script of typed commands (#946, decision 0037)."
-  use TalesForge.DataCase, async: false
+  use TalesForge.DataCase, async: true
 
   import TalesForge.Scenario, except: [last: 1]
 

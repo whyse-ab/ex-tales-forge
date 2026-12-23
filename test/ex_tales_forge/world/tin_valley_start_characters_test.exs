@@ -1,6 +1,6 @@
 defmodule TalesForge.World.TinValleyStartCharactersTest do
   @moduledoc "Issue #1107: the Tin Valley prologue, the characters in the inn and the characters that the player knows at start."
-  use TalesForge.DataCase, async: false
+  use TalesForge.DataCase, async: true
 
   @moduletag :capture_log
 

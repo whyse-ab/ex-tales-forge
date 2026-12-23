@@ -3,7 +3,7 @@ defmodule TalesForgeWeb.PlayLiveSceneGoodsTest do
   Issue #988: the character panel keeps the real coins and pack when the
   scene completes while the play page is open.
   """
-  use TalesForgeWeb.ConnCase, async: false
+  use TalesForgeWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
 

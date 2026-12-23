@@ -2,7 +2,7 @@ defmodule TalesForgeWeb.AdminLive.TurnViewLiveTest do
   @moduledoc """
   Card A1 (#812): the read-only turn view `/admin/play/sessions/:id/turns/:n`.
   """
-  use TalesForgeWeb.ConnCase, async: false
+  use TalesForgeWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
 

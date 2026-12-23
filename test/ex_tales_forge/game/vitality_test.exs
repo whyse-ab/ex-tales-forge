@@ -1,5 +1,5 @@
 defmodule TalesForge.Game.VitalityTest do
-  use TalesForge.DataCase, async: false
+  use TalesForge.DataCase, async: true
 
   alias TalesForge.AI.Prompt.Files
   alias TalesForge.Game.Actions.MechanicalResolution

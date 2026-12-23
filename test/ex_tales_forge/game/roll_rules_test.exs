@@ -4,7 +4,7 @@ defmodule TalesForge.Game.RollRulesTest do
   ordinary talk; roll only when the outcome is uncertain and failing matters.
   A failed read means learning nothing extra, never a colder NPC.
   """
-  use TalesForge.DataCase, async: false
+  use TalesForge.DataCase, async: true
 
   alias TalesForge.AI.Prompt.Files
   alias TalesForge.Game.Actions.IntentExtraction
