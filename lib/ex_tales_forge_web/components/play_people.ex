@@ -20,27 +20,27 @@ defmodule TalesForgeWeb.PlayPeople do
   def present_people(assigns) do
     ~H"""
     <ul class="grid grid-cols-2 gap-2">
-      <li :for={npc <- @people}>
+      <li :for={character <- @people}>
         <.character_button
-          npc={npc}
+          character={character}
           class="flex w-full items-center gap-2 rounded-lg border border-[var(--paper-rule)] bg-[var(--paper-panel)] p-2 text-left"
         >
-          <.npc_avatar npc={npc} />
+          <.npc_avatar npc={character} />
           <div class="min-w-0">
-            <p class="truncate text-sm font-medium text-[var(--paper-ink)]" title={npc[:title]}>
-              {npc.name}
+            <p class="truncate text-sm font-medium text-[var(--paper-ink)]" title={character[:title]}>
+              {character.name}
             </p>
-            <p :if={npc.role} class="truncate text-xs text-[var(--paper-muted)]">
-              {Game.humanize(npc.role)}<span :if={
-                troubled?(npc) and not Enum.all?(@people, &troubled?/1)
+            <p :if={character.role} class="truncate text-xs text-[var(--paper-muted)]">
+              {Game.humanize(character.role)}<span :if={
+                troubled?(character) and not Enum.all?(@people, &troubled?/1)
               }> · troubled</span>
             </p>
             <p
-              :if={npc.wounds_label}
+              :if={character.wounds_label}
               class="truncate text-xs text-[var(--paper-accent)]"
-              data-npc-wounds={npc.id}
+              data-npc-wounds={character.id}
             >
-              {npc.wounds_label}
+              {character.wounds_label}
             </p>
           </div>
         </.character_button>
@@ -49,19 +49,19 @@ defmodule TalesForgeWeb.PlayPeople do
     """
   end
 
-  attr :npc, :map, required: true
+  attr :character, :map, required: true
   attr :class, :string, default: nil
   slot :inner_block, required: true
 
-  @doc "A button that opens the Character view of `npc`."
+  @doc "A button that opens the Character view of `character`."
   @spec character_button(map()) :: Phoenix.LiveView.Rendered.t()
   def character_button(assigns) do
     ~H"""
     <button
       type="button"
       phx-click="open_character"
-      phx-value-id={@npc.id}
-      data-character={@npc.id}
+      phx-value-id={@character.id}
+      data-character={@character.id}
       class={@class}
     >
       {render_slot(@inner_block)}

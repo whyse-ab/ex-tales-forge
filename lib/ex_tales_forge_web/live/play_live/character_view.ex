@@ -19,12 +19,12 @@ defmodule TalesForgeWeb.PlayLive.CharacterView do
 
   def event(socket, "back_to_scene", _params), do: assign(socket, :dossier, nil)
 
-  @doc "The render assigns with `:known_characters` and `:dossier_npc` (the open character, or nil)."
+  @doc "The render assigns with `:known_characters` and `:dossier_character` (the open character, or nil)."
   @spec put(map(), map()) :: map()
   def put(assigns, world) do
     known = known(world, assigns)
-    npc = Enum.find(assigns.present_npcs ++ known, &(&1.id == assigns[:dossier]))
-    assigns |> assign(:known_characters, known) |> assign(:dossier_npc, npc)
+    character = Enum.find(assigns.present_npcs ++ known, &(&1.id == assigns[:dossier]))
+    assigns |> assign(:known_characters, known) |> assign(:dossier_character, character)
   end
 
   defp known(world, %{cast: cast, strangers: strangers} = assigns) do
@@ -34,9 +34,10 @@ defmodule TalesForgeWeb.PlayLive.CharacterView do
     world
     |> Map.put("present_npcs", slugs)
     |> Game.present_npcs(cast, strangers)
-    |> Enum.filter(fn npc ->
-      npc.id in slugs and
-        (MapSet.member?(here, npc.id) or PlayCharacterView.about(assigns.memories, npc) != [])
+    |> Enum.filter(fn character ->
+      character.id in slugs and
+        (MapSet.member?(here, character.id) or
+           PlayCharacterView.about(assigns.memories, character) != [])
     end)
   end
 end

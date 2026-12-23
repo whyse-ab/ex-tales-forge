@@ -108,7 +108,7 @@ defmodule TalesForgeWeb.PlayLive.CharacterViewTest do
   end
 
   test "What you know shows starting and earned memories, never another character's" do
-    npc = %{
+    character = %{
       id: "ness_corrow",
       name: "Ness Corrow",
       role: "sellsword",
@@ -122,7 +122,11 @@ defmodule TalesForgeWeb.PlayLive.CharacterViewTest do
       %{"title" => "Old Rook", "text" => "Hidden plan of the guild."}
     ]
 
-    html = render_component(&PlayCharacterView.character_view/1, npc: npc, memories: memories)
+    html =
+      render_component(&PlayCharacterView.character_view/1,
+        character: character,
+        memories: memories
+      )
 
     assert html =~ "Lean sellsword."
     assert html =~ "You paid her."

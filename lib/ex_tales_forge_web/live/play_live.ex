@@ -276,12 +276,12 @@ defmodule TalesForgeWeb.PlayLive do
         <.play_sheet>
           <:tab id="scene" label="Scene">
             <TalesForgeWeb.PlayCharacterView.character_view
-              :if={@dossier_npc}
-              npc={@dossier_npc}
+              :if={@dossier_character}
+              character={@dossier_character}
               memories={@memories}
             />
             <.visual_panel
-              :if={!@dossier_npc}
+              :if={!@dossier_character}
               location_name={@location_name}
               scene_image_url={@scene_image_url}
               present_npcs={@present_npcs}

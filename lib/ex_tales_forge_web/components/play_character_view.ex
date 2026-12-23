@@ -11,20 +11,21 @@ defmodule TalesForgeWeb.PlayCharacterView do
   alias TalesForge.Game
   alias TalesForgeWeb.PlayPeople
 
-  attr :npc, :map, required: true
+  attr :character, :map, required: true
   attr :memories, :list, required: true
 
-  @doc "The Character view of `npc` with `memories` (the player character's), and \"← Back to scene\"."
+  @doc "The Character view of `character` with `memories` (the player character's), and \"← Back to scene\"."
   @spec character_view(map()) :: Phoenix.LiveView.Rendered.t()
   def character_view(assigns) do
-    npc = assigns.npc
+    character = assigns.character
 
     assigns =
       assign(assigns,
-        src: if(npc.known?, do: PlayPeople.portrait_src(npc.portrait_url)),
-        seal: if(npc.known?, do: PlayPeople.npc_initials(npc.name), else: "?"),
-        heading: if(npc.known?, do: npc.name, else: npc[:title] || npc.name),
-        known: about(assigns.memories, npc)
+        src: if(character.known?, do: PlayPeople.portrait_src(character.portrait_url)),
+        seal: if(character.known?, do: PlayPeople.npc_initials(character.name), else: "?"),
+        heading:
+          if(character.known?, do: character.name, else: character[:title] || character.name),
+        known: about(assigns.memories, character)
       )
 
     ~H"""
@@ -41,7 +42,7 @@ defmodule TalesForgeWeb.PlayCharacterView do
         <img
           :if={@src}
           src={@src}
-          alt={@npc.name}
+          alt={@character.name}
           class="mx-auto aspect-square w-40 rounded-lg border border-[var(--paper-rule)] object-cover"
         />
         <div
@@ -54,8 +55,8 @@ defmodule TalesForgeWeb.PlayCharacterView do
         </div>
         <div class="text-center">
           <h2 id="character-name" class="font-serif text-lg text-[var(--paper-ink)]">{@heading}</h2>
-          <p :if={@npc.role} id="character-role" class="text-sm text-[var(--paper-muted)]">
-            {Game.humanize(@npc.role)}
+          <p :if={@character.role} id="character-role" class="text-sm text-[var(--paper-muted)]">
+            {Game.humanize(@character.role)}
           </p>
         </div>
         <div id="character-known">
@@ -76,7 +77,7 @@ defmodule TalesForgeWeb.PlayCharacterView do
   end
 
   @doc """
-  The memories of the player character about `npc`: the memories that name
+  The memories of the player character about `character`: the memories that name
   a known character in the title or the text. A stranger gets none, so no
   memory shows a name that the player has not learned.
 
@@ -93,5 +94,5 @@ defmodule TalesForgeWeb.PlayCharacterView do
     Enum.filter(memories, &Regex.match?(pattern, "#{&1["title"]} #{&1["text"]}"))
   end
 
-  def about(_memories, _npc), do: []
+  def about(_memories, _character), do: []
 end

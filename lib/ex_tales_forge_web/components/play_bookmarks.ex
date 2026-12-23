@@ -51,12 +51,12 @@ defmodule TalesForgeWeb.PlayBookmarks do
         <div :if={@characters != []} id="bookmarks-characters" class="mb-4">
           <h3 class="play-label mb-2">Characters you know</h3>
           <ul class="flex flex-wrap gap-2">
-            <li :for={npc <- @characters}>
+            <li :for={character <- @characters}>
               <TalesForgeWeb.PlayPeople.character_button
-                npc={npc}
+                character={character}
                 class="rounded-lg border border-[var(--paper-rule)] bg-[var(--paper-panel)] px-2 py-1 text-sm text-[var(--paper-ink)]"
               >
-                {npc.name}
+                {character.name}
               </TalesForgeWeb.PlayPeople.character_button>
             </li>
           </ul>
