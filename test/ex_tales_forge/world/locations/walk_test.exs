@@ -1,5 +1,5 @@
 defmodule TalesForge.World.Locations.WalkTest do
-  use TalesForge.DataCase, async: false
+  use TalesForge.DataCase, async: true
 
   alias TalesForge.AI.Jev.Intent.Read
   alias TalesForge.Game.Sessions

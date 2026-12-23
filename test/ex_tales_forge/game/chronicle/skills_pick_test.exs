@@ -3,7 +3,7 @@ defmodule TalesForge.Game.Chronicle.SkillsPickTest do
   Issue #980: `/skills`, and a locked crate (a smart object) that offers
   `/pick` to a character with lockpicking and lockpicks. No Jev, no LLM.
   """
-  use TalesForge.DataCase, async: false
+  use TalesForge.DataCase, async: true
 
   import TalesForge.Scenario
 

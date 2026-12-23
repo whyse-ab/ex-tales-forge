@@ -4,7 +4,7 @@ defmodule TalesForge.Game.Chronicle.Commands.LookTest do
   appearances, never the contents of a container, stock counts, moods or
   hidden things. No Jev, no LLM.
   """
-  use TalesForge.DataCase, async: false
+  use TalesForge.DataCase, async: true
 
   import TalesForge.Scenario
 

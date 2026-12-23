@@ -1,5 +1,5 @@
 defmodule TalesForge.CharacterCreationSessionTest do
-  use TalesForge.DataCase, async: false
+  use TalesForge.DataCase, async: true
 
   alias TalesForge.Characters
   alias TalesForge.Characters.Creation, as: CC

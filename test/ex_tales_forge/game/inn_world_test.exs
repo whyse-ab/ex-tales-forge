@@ -4,7 +4,7 @@ defmodule TalesForge.Game.InnWorldTest do
   `docs/design-tin-valley-world.md`), loaded as a pack extension for every new
   Tin Valley session (and not for a session made before the feature existed).
   """
-  use TalesForge.DataCase, async: false
+  use TalesForge.DataCase, async: true
   alias TalesForge.Characters.People
 
   alias TalesForge.Game.Schemas.GameSession

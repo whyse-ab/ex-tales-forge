@@ -6,7 +6,7 @@ defmodule TalesForge.Game.PremiseCheckTurnTest do
   `PremiseCheck.Step.check/1`) in a fresh tin_valley session, and pin every
   finding's claim and correction.
   """
-  use TalesForge.DataCase, async: false
+  use TalesForge.DataCase, async: true
 
   alias TalesForge.Game.Actions.PlayerAction
   alias TalesForge.Game.Actions.SingleAction

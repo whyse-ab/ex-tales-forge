@@ -6,7 +6,7 @@ defmodule TalesForge.World.Locations.ExitsTest do
   of the inn) and h-qa09 (flee out the door) as regressions, read from
   `test/fixtures/intent_eval/items.jsonl`.
   """
-  use TalesForge.DataCase, async: false
+  use TalesForge.DataCase, async: true
 
   alias TalesForge.Game.Sessions
   alias TalesForge.LocationTurns

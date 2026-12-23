@@ -5,7 +5,7 @@ defmodule TalesForge.World.Locations.RegionGridTest do
   clock advancement, grounded terrain events booked once per cell, and
   region /look output.
   """
-  use TalesForge.DataCase, async: false
+  use TalesForge.DataCase, async: true
 
   alias TalesForge.Game
   alias TalesForge.Game.Chronicle

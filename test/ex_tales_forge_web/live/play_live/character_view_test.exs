@@ -1,6 +1,6 @@
 defmodule TalesForgeWeb.PlayLive.CharacterViewTest do
   # Issue #1184: a click on a character opens the Character view of the right page.
-  use TalesForgeWeb.ConnCase, async: false
+  use TalesForgeWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
 

@@ -1,5 +1,5 @@
 defmodule TalesForgeWeb.AdminLive.SessionLiveTest do
-  use TalesForgeWeb.ConnCase, async: false
+  use TalesForgeWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
 

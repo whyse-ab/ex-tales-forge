@@ -3,7 +3,7 @@ defmodule TalesForge.CharactersTest do
   The public functions of `TalesForge.Characters` that hold moved logic give
   the same result as the internal calls that the callers made before.
   """
-  use TalesForge.DataCase, async: false
+  use TalesForge.DataCase, async: true
 
   alias TalesForge.Characters
   alias TalesForge.Characters.{Bookmarks, Initiative, Memory, Moment, Roster, Seeding, Store}

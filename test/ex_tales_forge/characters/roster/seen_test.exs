@@ -7,7 +7,7 @@ defmodule TalesForge.Characters.Roster.SeenTest do
   and no psyche, mood, stock, hooks, secrets or memories of an NPC. After a
   `knows` fact, that NPC shows by name.
   """
-  use TalesForge.DataCase, async: false
+  use TalesForge.DataCase, async: true
 
   @moduletag :capture_log
 

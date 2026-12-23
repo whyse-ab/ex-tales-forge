@@ -6,7 +6,7 @@ defmodule TalesForgeWeb.AccessControlTest do
   `/sign-in`. No game LiveView can be mounted (so nothing can start an AI call).
   """
 
-  use TalesForgeWeb.ConnCase, async: false
+  use TalesForgeWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
 

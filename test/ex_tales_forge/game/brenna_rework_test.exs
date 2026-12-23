@@ -4,7 +4,7 @@ defmodule TalesForge.Game.BrennaReworkTest do
   who enjoys running the tavern, without the default brush-off; a lead by
   turn 2; GM prose cleanup.
   """
-  use TalesForge.DataCase, async: false
+  use TalesForge.DataCase, async: true
 
   alias TalesForge.AI.Prompt.Files
   alias TalesForge.Characters

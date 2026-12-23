@@ -2,7 +2,7 @@ defmodule TalesForgeWeb.PlayLive.LostSubmitTest do
   # Issues #672, #676 and #675: a reload while a turn runs keeps the input
   # disabled and shows the turn when it ends; a second submit while a turn
   # job is unfinished starts no other turn; PubSub starts before Oban.
-  use TalesForgeWeb.ConnCase, async: false
+  use TalesForgeWeb.ConnCase, async: true
 
   import Ecto.Query
   import Phoenix.LiveViewTest

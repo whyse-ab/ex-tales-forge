@@ -1,5 +1,5 @@
 defmodule TalesForgeWeb.AdminLive.CharacterLiveTest do
-  use TalesForgeWeb.ConnCase, async: false
+  use TalesForgeWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
   alias TalesForge.Characters.People

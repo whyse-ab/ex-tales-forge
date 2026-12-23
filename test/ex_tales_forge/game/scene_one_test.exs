@@ -4,7 +4,7 @@ defmodule TalesForge.Game.SceneOneTest do
   (`docs/adventures/swords-of-tin-valley/scenes/01-marits-terms.md`), is in a
   new Tin Valley tale. No Jev, no LLM.
   """
-  use TalesForge.DataCase, async: false
+  use TalesForge.DataCase, async: true
 
   import TalesForge.Scenario
 

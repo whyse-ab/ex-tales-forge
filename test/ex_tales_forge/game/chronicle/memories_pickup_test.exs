@@ -4,7 +4,7 @@ defmodule TalesForge.Game.Chronicle.MemoriesPickupTest do
   tunnel books an earned memory and puts the item appearance and the INT cue
   nudge in the per-turn GM context. Coin memories use the fewest coins.
   """
-  use TalesForge.DataCase, async: false
+  use TalesForge.DataCase, async: true
 
   import TalesForge.Scenario, except: [last: 1]
 

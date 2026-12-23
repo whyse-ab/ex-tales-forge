@@ -4,7 +4,7 @@ defmodule TalesForge.Game.Rules.ActionsTurnTest do
   `PremiseCheck.Step.check/1` and `Game.Rolls.apply/1`) for the action handler.
   No LLM calls.
   """
-  use TalesForge.DataCase, async: false
+  use TalesForge.DataCase, async: true
 
   alias TalesForge.Game.Actions.IntentExtraction
   alias TalesForge.Game.Actions.SingleAction

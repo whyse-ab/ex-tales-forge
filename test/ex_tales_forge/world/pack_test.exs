@@ -1,5 +1,5 @@
 defmodule TalesForge.World.PackTest do
-  use TalesForge.DataCase, async: false
+  use TalesForge.DataCase, async: true
 
   alias TalesForge.Characters.People
 

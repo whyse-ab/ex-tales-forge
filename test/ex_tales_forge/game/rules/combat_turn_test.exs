@@ -1,6 +1,6 @@
 defmodule TalesForge.Game.Rules.CombatTurnTest do
   @moduledoc "The opposed combat steps in the turn pipe."
-  use TalesForge.DataCase, async: false
+  use TalesForge.DataCase, async: true
 
   alias TalesForge.Game.Actions.PlayerAction
   alias TalesForge.Game.Actions.SingleAction
