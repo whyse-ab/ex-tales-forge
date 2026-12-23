@@ -1,168 +1,198 @@
 defmodule TalesForgeWeb.HomeComponents do
   @moduledoc """
-  The signed-in home (`TalesForgeWeb.HomeLive`): the page frame, the Tin Valley
-  card and the "Your tales" list. Styles are in `assets/css/home.css`.
+  The signed-in Choose a World shelf (`TalesForgeWeb.HomeLive`): header,
+  returning-player bookmark ribbon and world folio cards. Styles are in
+  `assets/css/home.css`.
   """
   use TalesForgeWeb, :html
-
-  alias TalesForge.Game.Tales.Tale
-  alias TalesForge.World.Adventures
-  alias TalesForgeWeb.LastPlayed
 
   attr :flash, :map, required: true
   attr :admin_email, :string, default: nil, doc: "set for a team member"
   attr :player, :string, required: true
-  attr :adventures, :list, required: true
-  attr :tales, :list, required: true
+  attr :worlds, :list, required: true, doc: "list of `{world, tale_count}` tuples"
+  attr :latest_tale, :map, default: nil, doc: "resumable tale for the bookmark ribbon"
 
   @doc """
-  The whole page: the room, a header with the wordmark, the player and Sign
-  out, and the card with "Your tales" (or the inn-door line for a new player).
-  Only a team member (`admin_email`) sees the Admin link, and only in the header.
+  The signed-in Choose a World page: dark manuscript room, header with brand,
+  player, Admin (team members only) and Sign out, optional bookmark ribbon,
+  and two-up world folio cards.
   """
+  @spec home_page(map()) :: Phoenix.LiveView.Rendered.t()
   def home_page(assigns) do
-    assigns = assign(assigns, :now, DateTime.utc_now())
-
     ~H"""
     <div class="ui-manuscript ms-home">
-      <div class="ms-home-wrap">
-        <header class="ms-home-bar">
-          <.link navigate={~p"/"} class="ms-home-brand">Tales Forge</.link>
-          <div class="ms-home-bar-end">
-            <span class="ms-home-who">
-              <span class="ms-home-seal" aria-hidden="true">{initial(@player)}</span>
-              {@player}
-            </span>
-            <.link :if={@admin_email} href={~p"/admin"} class="ms-home-link">Admin</.link>
-            <.link href={~p"/admin/logout"} method="delete" class="ms-home-link ms-home-signout">
-              Sign out
-            </.link>
-          </div>
-        </header>
+      <header class="ms-home-bar">
+        <.link navigate={~p"/"} class="ms-home-brand">
+          <span class="ms-home-mono" aria-hidden="true">TF</span> Tales Forge
+        </.link>
+        <div class="ms-home-bar-end">
+          <span class="ms-home-who">{@player}</span>
+          <.link :if={@admin_email} href={~p"/admin"} class="ms-home-link">Admin</.link>
+          <.link href={~p"/admin/logout"} method="delete" class="ms-home-link ms-home-signout">
+            Sign out
+          </.link>
+        </div>
+      </header>
 
-        <main>
-          <div class="ms-home-grid" data-empty={to_string(@tales == [])}>
-            <div>
-              <p :if={@tales != []} class="ms-home-pitch">
-                A fantasy world that keeps moving while you decide.
-              </p>
-              <p :if={@tales == []} class="ms-home-welcome">
-                You haven’t yet pushed through the inn door.
-              </p>
-              <.adventure_card :for={adventure <- @adventures} adventure={adventure} />
-            </div>
-            <.your_tales :if={@tales != []} tales={@tales} now={@now} />
-          </div>
-        </main>
-      </div>
+      <main class="ms-home-main">
+        <.resume_ribbon :if={@latest_tale} tale={@latest_tale} />
+
+        <div class="ms-home-title">
+          <h1>Choose a World</h1>
+          <p>Pick a setting to explore its tales.</p>
+          <div class="ms-home-rule" aria-hidden="true"></div>
+        </div>
+
+        <div class="ms-home-grid">
+          <.world_folio
+            :for={{world, tale_count} <- @worlds}
+            world={world}
+            tale_count={tale_count}
+          />
+        </div>
+      </main>
 
       <Layouts.flash_group flash={@flash} />
     </div>
     """
   end
 
-  attr :adventure, Adventures, required: true
+  attr :tale, :map, required: true
 
-  @doc "The card of an offered adventure: its map, blurb, Create a character, and a quick start."
-  def adventure_card(assigns) do
+  @doc "Returning-player bookmark ribbon for the most recent resumable tale."
+  @spec resume_ribbon(map()) :: Phoenix.LiveView.Rendered.t()
+  def resume_ribbon(assigns) do
     ~H"""
-    <article id={"new-#{@adventure.id}"} class="ms-home-card">
-      <img
-        src={"/images/adventures/#{@adventure.id}.jpg"}
-        alt={"Map of #{@adventure.title}"}
-        width="1280"
-        height="649"
-      />
-      <div class="ms-home-card-body">
-        <h1>{@adventure.title}</h1>
-        <p class="ms-home-blurb">{@adventure.blurb}</p>
-        <.link
-          navigate={~p"/new/#{@adventure.id}"}
-          id={"create-#{@adventure.id}"}
-          class="ms-home-create"
-        >
-          Create a character
-        </.link>
-        <button
-          type="button"
-          phx-click="new_session"
-          phx-value-adventure={@adventure.id}
-          id={"quick-#{@adventure.id}"}
-          class="ms-home-quick"
-        >
-          or start at once as Elara Voss
-        </button>
+    <div id="resume-ribbon" class="ms-home-ribbon">
+      <span class="ms-home-ribbon-lbl">Continue your tale</span>
+      <span class="ms-home-ribbon-t">
+        <b>{@tale.name || "Unnamed hero"}</b> — <i>{@tale.adventure_title}</i>
+      </span>
+      <.link navigate={tale_path(@tale)} id="resume-tale" class="ms-home-btn">
+        Resume →
+      </.link>
+    </div>
+    """
+  end
+
+  attr :world, :map, required: true
+  attr :tale_count, :integer, required: true
+
+  @doc "One world folio card on the Choose a World shelf."
+  @spec world_folio(map()) :: Phoenix.LiveView.Rendered.t()
+  def world_folio(%{world: %{status: :playable}} = assigns) do
+    ~H"""
+    <article id={"world-#{@world.id}"} class="ms-home-folio" data-status="playable">
+      <div class="ms-home-plate">
+        <img
+          :if={@world.cover_image}
+          src={@world.cover_image}
+          alt={@world.name}
+          class="ms-home-plate-img"
+        />
+      </div>
+      <div class="ms-home-folio-body">
+        <div class="ms-home-eyebrow">{@world.tag}</div>
+        <h2>{@world.name}</h2>
+        <div class="ms-home-sub">{@world.subtitle}</div>
+        <p class="ms-home-blurb">{@world.blurb}</p>
+        <div class="ms-home-foot">
+          <span>{tale_count_label(@tale_count)}</span>
+          <.link
+            navigate={~p"/worlds/#{@world.id}"}
+            id={"enter-#{@world.id}"}
+            class="ms-home-btn"
+          >
+            {@world.cta_label} →
+          </.link>
+        </div>
       </div>
     </article>
     """
   end
 
-  attr :tales, :list, required: true
-  attr :now, DateTime, required: true
-
-  @doc """
-  "Your tales": every row, the ones after the fifth hidden until "Show older
-  tales" (a client-side toggle) shows them.
-  """
-  def your_tales(assigns) do
+  def world_folio(assigns) do
     ~H"""
-    <section id="your-tales" class="ms-home-tales">
-      <h2>Your tales</h2>
-      <ul class="ms-home-list">
-        <li :for={{tale, index} <- Enum.with_index(@tales)} hidden={index >= shown()}>
-          <.link navigate={path(tale)} id={"tale-#{tale.id}"} class="ms-home-tale">
-            <span class="ms-home-tale-seal" aria-hidden="true">
-              <.quill :if={!tale.name} />
-              <span :if={tale.name}>{initial(tale.name)}</span>
-            </span>
-            <span>
-              <span class="ms-home-name" data-unnamed={to_string(!tale.name)}>
-                {tale.name || "Unnamed hero"}
-              </span>
-              <span :if={!tale.name} class="ms-home-nudge">Name them when you return</span>
-              <span class="ms-home-where">{tale.place}</span>
-              <span class="ms-home-when">
-                {LastPlayed.words(tale.updated_at, @now)} · {status_words(tale.status)}
-              </span>
-            </span>
-            <span class="ms-home-chev" aria-hidden="true">›</span>
-          </.link>
-        </li>
-      </ul>
-      <button
-        :if={length(@tales) > shown()}
-        type="button"
-        phx-click={
-          JS.remove_attribute("hidden", to: "#your-tales li[hidden]") |> JS.hide(to: "#show-older")
-        }
-        id="show-older"
-        class="ms-home-older"
+    <article
+      id={"world-#{@world.id}"}
+      class="ms-home-folio ms-home-folio-soon"
+      data-status="coming_soon"
+    >
+      <div class="ms-home-plate">
+        <.coming_soon_art art={@world.cover_art} />
+        <div :if={@world.badge_label} class="ms-home-seal">
+          <span>{@world.badge_label}</span>
+        </div>
+      </div>
+      <div class="ms-home-folio-body">
+        <div class="ms-home-eyebrow ms-home-eyebrow-soon">{@world.tag}</div>
+        <h2 class="ms-home-h2-soon">{@world.name}</h2>
+        <div class="ms-home-sub">{@world.subtitle}</div>
+        <p class="ms-home-blurb ms-home-blurb-soon">{@world.blurb}</p>
+        <div class="ms-home-foot">
+          <span class="ms-home-soon-lbl">{@world.coming_soon_label}</span>
+          <span></span>
+        </div>
+      </div>
+    </article>
+    """
+  end
+
+  attr :art, :string, default: nil
+
+  defp coming_soon_art(%{art: "london_1888_gaslamp"} = assigns) do
+    ~H"""
+    <div class="ms-home-muted">
+      <svg
+        viewBox="0 0 400 230"
+        preserveAspectRatio="xMidYMid slice"
+        class="ms-home-plate-svg"
+        aria-hidden="true"
       >
-        Show older tales
-      </button>
-    </section>
+        <defs>
+          <linearGradient id="london-sky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#2a2f3f" />
+            <stop offset=".55" stop-color="#5b4a4a" />
+            <stop offset="1" stop-color="#8a6a52" />
+          </linearGradient>
+          <radialGradient id="london-halo">
+            <stop offset="0" stop-color="#ffe2a0" stop-opacity=".95" />
+            <stop offset=".25" stop-color="#f0b860" stop-opacity=".5" />
+            <stop offset="1" stop-color="#f0b860" stop-opacity="0" />
+          </radialGradient>
+          <linearGradient id="london-fog" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#b8a894" stop-opacity="0" />
+            <stop offset="1" stop-color="#cbbca6" stop-opacity=".7" />
+          </linearGradient>
+        </defs>
+        <rect width="400" height="230" fill="url(#london-sky)" />
+        <path
+          d="M0 150 L30 150 L30 120 L38 120 L38 110 L44 110 L44 120 L70 120 L70 135 L95 135 L95 100 L100 100 L104 40 L108 100 L113 100 L113 135 L140 135 L140 118 L150 118 L150 108 L156 108 L156 118 L180 118 L180 140 L400 140 L400 230 L0 230Z"
+          fill="#3a3540"
+          opacity=".75"
+        />
+        <path
+          d="M200 230 L200 120 L215 120 L215 105 L222 105 L222 120 L250 120 L250 95 L262 95 L262 80 L268 62 L274 80 L274 95 L286 95 L286 125 L310 125 L310 108 L318 108 L318 125 L345 125 L345 112 L352 112 L352 125 L400 125 L400 230Z"
+          fill="#1b1a22"
+        />
+        <rect x="0" y="130" width="400" height="100" fill="url(#london-fog)" />
+        <circle cx="120" cy="128" r="70" fill="url(#london-halo)" />
+        <rect x="118" y="132" width="4" height="98" fill="#141218" />
+        <path d="M111 116 h18 l-3 16 h-12z" fill="#141218" />
+        <rect x="114" y="119" width="12" height="11" fill="#ffd98a" />
+        <rect x="0" y="175" width="400" height="55" fill="#d6c7ae" opacity=".35" />
+        <path d="M150 230 l6 -40 h8 l4 40z" fill="#141218" opacity=".85" />
+        <circle cx="160" cy="185" r="5" fill="#141218" opacity=".85" />
+      </svg>
+    </div>
     """
   end
 
-  defp shown, do: 5
+  defp coming_soon_art(assigns), do: ~H""
 
-  defp quill(assigns) do
-    ~H"""
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <ellipse cx="14.8" cy="8.2" rx="8.2" ry="2.05" transform="rotate(-48 14.8 8.2)" />
-      <path d="M9.6 12.2 5.4 21.6 6.7 21.8 10.6 13.2Z" />
-    </svg>
-    """
-  end
+  defp tale_count_label(1), do: "1 tale available"
+  defp tale_count_label(n), do: "#{n} tales available"
 
-  defp path(%Tale{kind: :session, id: id}), do: ~p"/play/#{id}"
-  defp path(%Tale{kind: :draft, adventure_id: adventure, id: id}), do: ~p"/new/#{adventure}/#{id}"
-
-  defp initial(name), do: name |> String.first() |> String.upcase()
-
-  defp status_words(:unfinished), do: "Character not finished"
-  defp status_words(:active), do: "In the middle of a scene"
-  defp status_words(:paused), do: "Set aside"
-  defp status_words(:ended), do: "Ended"
-  defp status_words(:dead), do: "The character has died"
+  defp tale_path(%{kind: :session, id: id}), do: ~p"/play/#{id}"
+  defp tale_path(%{kind: :draft, adventure_id: adv, id: id}), do: ~p"/new/#{adv}/#{id}"
 end

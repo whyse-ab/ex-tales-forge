@@ -154,12 +154,10 @@ lib/ex_tales_forge/game/sessions.ex -> TalesForge.World.Crossroads
 lib/ex_tales_forge/game/sessions.ex -> TalesForge.World.Features
 lib/ex_tales_forge/game/sessions.ex -> TalesForge.World.Pack
 lib/ex_tales_forge_web/components/creation_prologue.ex -> TalesForge.World.Adventures.Prologue
-lib/ex_tales_forge_web/components/home_components.ex -> TalesForge.World.Adventures
 lib/ex_tales_forge_web/live/creation_live.ex -> TalesForge.World.Adventures
 lib/ex_tales_forge_web/live/creation_live/page.ex -> TalesForge.World.Adventures
 lib/ex_tales_forge_web/live/creation_live/page.ex -> TalesForge.World.Adventures.Canon
 lib/ex_tales_forge_web/live/creation_live/page.ex -> TalesForge.World.Adventures.Prologue
-lib/ex_tales_forge_web/live/home_live.ex -> TalesForge.World.Adventures
 lib/mix/tasks/e2e.smoke.ex -> TalesForge.World.Schemas.Scene
 
 # Not yet moved behind TalesForge.Characters.

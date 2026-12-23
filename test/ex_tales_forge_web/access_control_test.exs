@@ -140,8 +140,8 @@ defmodule TalesForgeWeb.AccessControlTest do
       assert has_element?(view, ~s(a#front-sign-in[href="/sign-in"]))
       assert has_element?(view, ~s(a#begin-top[href="/sign-in?return_to=%2Fnew%2Ftin_valley"]))
 
-      # The quick start event does nothing for a visitor.
-      render_hook(view, "new_session", %{"adventure" => "tin_valley"})
+      # A signed-out visitor cannot mount a world frontispiece either.
+      assert build_conn() |> get(~p"/worlds/merovingia") |> redirected_to() =~ "/sign-in"
 
       assert Repo.aggregate(TalesForge.Game.Schemas.GameSession, :count) == sessions
       assert Repo.aggregate(Oban.Job, :count) == jobs
@@ -246,7 +246,7 @@ defmodule TalesForgeWeb.AccessControlTest do
 
     test "gets the player and admin pages with no second admin step", %{conn: conn} do
       html = conn |> get("/") |> html_response(200)
-      assert html =~ ~s(id="new-tin_valley")
+      assert html =~ ~s(id="world-merovingia")
       refute html =~ "Some faces from Merovingia"
       assert conn |> get("/admin") |> html_response(200)
       assert conn |> get("/admin/operate/costs") |> html_response(200)

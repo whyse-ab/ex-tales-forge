@@ -1,27 +1,14 @@
-/* The signed-in home in the Living Manuscript skin (docs/ui-suggestions: Slick's
-   signed-in home spec). The room follows html[data-theme] through the skin's
-   --ms-room-* tokens; the Tin Valley card is a parchment page. Every control is
-   at least 44px (--ms-tap). Every rule starts with .ui-manuscript. */
+/* The signed-in Choose a World shelf (TalesForgeWeb.HomeLive) and the world
+   frontispiece (TalesForgeWeb.WorldLive) in the Living Manuscript skin,
+   matching Slick's signed-off mockups. Every rule starts with .ui-manuscript. */
+
 .ui-manuscript.ms-home {
   min-height: 100dvh;
-  background-color: #d3ccbe;
-  background-image: var(--ms-room);
-  color: var(--ms-room-ink);
+  background: radial-gradient(ellipse at 50% 0, #1d2636, #161d29 70%);
+  color: #efe4c8;
   font-family: var(--ms-font-body);
-  font-size: var(--ms-body-size);
-  line-height: 1.55;
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
     env(safe-area-inset-left);
-}
-
-.ui-manuscript.ms-home:where([data-theme="dark"] *) {
-  background-color: #141920;
-}
-
-.ui-manuscript .ms-home-wrap {
-  max-width: 72rem;
-  margin: 0 auto;
-  padding: 0 1.25rem 3rem;
 }
 
 .ui-manuscript .ms-home-bar {
@@ -29,19 +16,35 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0 1rem;
-  min-height: 4.5rem;
-  padding-block: 0.5rem;
-  border-bottom: 1px solid color-mix(in srgb, var(--ms-room-gold) 27%, transparent);
+  gap: 0.5rem 1rem;
+  padding: 18px 48px;
+  border-bottom: 1px solid rgba(201, 162, 85, 0.25);
 }
 
 .ui-manuscript .ms-home-brand {
-  font-family: var(--ms-font-label);
-  font-size: 1.35rem;
-  letter-spacing: 0.14em;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: var(--ms-tap);
+  letter-spacing: 0.22em;
+  font-size: 15px;
   text-transform: uppercase;
-  color: var(--ms-room-gold);
+  color: #e8d9b0;
   text-decoration: none;
+}
+
+.ui-manuscript .ms-home-mono {
+  width: 34px;
+  height: 34px;
+  border: 1px solid #c9a255;
+  outline: 1px solid rgba(201, 162, 85, 0.4);
+  outline-offset: 2px;
+  display: grid;
+  place-items: center;
+  color: #c9a255;
+  font-size: 15px;
+  letter-spacing: 0;
+  font-weight: 600;
 }
 
 .ui-manuscript .ms-home-bar-end {
@@ -54,265 +57,526 @@
 .ui-manuscript .ms-home-who {
   display: inline-flex;
   align-items: center;
-  gap: 0.6rem;
   min-height: var(--ms-tap);
-  color: var(--ms-room-ink);
+  color: #b9ad8f;
+  font-size: 16px;
 }
 
-.ui-manuscript .ms-home-seal {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  width: 2rem;
-  height: 2rem;
-  border: 1px solid var(--ms-room-gold);
-  border-radius: 50%;
-  font-family: var(--ms-font-label);
-  font-size: 0.85rem;
-  letter-spacing: 0.08em;
-  color: var(--ms-room-gold);
-}
-
-.ui-manuscript .ms-home-link {
+.ui-manuscript .ms-home-link,
+.ui-manuscript .ms-home-back {
   display: inline-flex;
   align-items: center;
   min-height: var(--ms-tap);
-  color: var(--ms-room-muted);
+  color: #b9ad8f;
+  font-size: 16px;
+  text-decoration: none;
   text-underline-offset: 0.25em;
+}
+
+.ui-manuscript .ms-home-link:hover,
+.ui-manuscript .ms-home-back:hover {
+  color: #efe4c8;
 }
 
 .ui-manuscript .ms-home-signout {
   text-decoration: underline;
 }
 
-.ui-manuscript .ms-home-pitch {
-  margin: 1.25rem 0 0;
-  max-width: 36ch;
-  font-style: italic;
-  color: var(--ms-room-muted);
+.ui-manuscript .ms-home-main {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 36px 48px 64px;
 }
 
-.ui-manuscript .ms-home-welcome {
-  margin: 1.5rem 0 0;
-  max-width: 28ch;
-  font-size: 1.25rem;
-  font-style: italic;
-  color: var(--ms-room-ink);
+.ui-manuscript .ms-home-ribbon {
+  position: relative;
+  background: linear-gradient(#f5ecd6, #efe4c8);
+  color: #231d16;
+  padding: 14px 22px 14px 40px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border-radius: 2px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
 }
 
-.ui-manuscript .ms-home-card {
-  margin: 1.5rem 0 0;
+.ui-manuscript .ms-home-ribbon::before {
+  content: "";
+  position: absolute;
+  left: 14px;
+  top: -6px;
+  width: 12px;
+  height: calc(100% + 18px);
+  background: #8e2a22;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 85%, 0 100%);
+}
+
+.ui-manuscript .ms-home-ribbon-lbl {
+  font-variant: small-caps;
+  letter-spacing: 0.08em;
+  color: #8e2a22;
+  font-size: 16px;
+  white-space: nowrap;
+}
+
+.ui-manuscript .ms-home-ribbon-t {
+  flex: 1;
+  font-size: 17px;
+}
+
+.ui-manuscript .ms-home-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--ms-tap);
+  background: linear-gradient(#d6b468, #b8913f);
+  color: #231d16;
+  border: 1px solid #7d6128;
+  padding: 9px 18px;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  border-radius: 2px;
+  white-space: nowrap;
+  text-decoration: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.ui-manuscript .ms-home-btn:hover {
+  filter: brightness(1.04);
+}
+
+.ui-manuscript .ms-home-title {
+  text-align: center;
+  margin: 46px 0 30px;
+}
+
+.ui-manuscript .ms-home-title h1 {
+  font-variant: small-caps;
+  letter-spacing: 0.24em;
+  font-weight: 500;
+  font-size: 30px;
+  color: #d6a34a;
+}
+
+.ui-manuscript .ms-home-title p {
+  font-style: italic;
+  color: #b9ad8f;
+  font-size: 18px;
+  margin-top: 6px;
+}
+
+.ui-manuscript .ms-home-rule {
+  width: 180px;
+  height: 5px;
+  border-top: 1px solid #c9a255;
+  border-bottom: 1px solid #c9a255;
+  margin: 12px auto 0;
+  opacity: 0.6;
+}
+
+.ui-manuscript .ms-home-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px;
+}
+
+.ui-manuscript .ms-home-folio {
+  background: linear-gradient(#f5ecd6, #efe4c8);
+  color: #231d16;
+  padding: 14px;
+  border-radius: 2px;
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.45);
+  display: flex;
+  flex-direction: column;
+}
+
+.ui-manuscript .ms-home-plate {
+  height: 230px;
+  border: 1px solid #231d16;
+  outline: 1px solid rgba(35, 29, 22, 0.35);
+  outline-offset: 3px;
+  position: relative;
   overflow: hidden;
-  background-color: var(--ms-vellum);
-  background-image: var(--ms-parchment);
-  border: 1px solid var(--paper-rule);
-  color: var(--ms-ink);
 }
 
-.ui-manuscript .ms-home-card img {
-  display: block;
+.ui-manuscript .ms-home-plate-img,
+.ui-manuscript .ms-home-plate-svg {
   width: 100%;
-  aspect-ratio: 16 / 8;
+  height: 100%;
   object-fit: cover;
-  object-position: 50% 42%;
-  border-bottom: 1px solid var(--paper-rule);
+  display: block;
 }
 
-.ui-manuscript .ms-home-card-body {
-  padding: 1.25rem 1.25rem 1.5rem;
+.ui-manuscript .ms-home-folio-body {
+  padding: 20px 12px 8px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
 }
 
-.ui-manuscript .ms-home-card h1 {
-  font-family: var(--ms-font-label);
-  font-size: 1.75rem;
-  font-weight: 400;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--paper-accent);
+.ui-manuscript .ms-home-eyebrow {
+  font-size: 13px;
+  letter-spacing: 0.2em;
+  color: #8e2a22;
+}
+
+.ui-manuscript .ms-home-eyebrow-soon {
+  color: #7a4a44;
+}
+
+.ui-manuscript .ms-home-folio h2 {
+  font-size: 34px;
+  font-weight: 500;
+  margin: 4px 0 2px;
+}
+
+.ui-manuscript .ms-home-h2-soon {
+  color: #3d3428;
+}
+
+.ui-manuscript .ms-home-sub {
+  font-style: italic;
+  font-size: 19px;
+  color: #4a3d2c;
 }
 
 .ui-manuscript .ms-home-blurb {
-  margin: 0.5rem 0 1.25rem;
-  color: #3b2e1f;
+  font-size: 17.5px;
+  line-height: 1.5;
+  margin: 12px 0 18px;
 }
 
-.ui-manuscript .ms-home-create {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  min-height: var(--ms-tap);
-  padding: 0 1.5rem;
-  border: 1px solid rgb(42 32 22 / 35%);
-  border-radius: 0.2rem;
-  background: var(--ms-gold);
-  color: var(--ms-write-ink);
-  font-family: var(--ms-font-label);
-  font-size: 1.125rem;
-  letter-spacing: 0.08em;
-  text-decoration: none;
+.ui-manuscript .ms-home-blurb-soon {
+  color: #4a3f33;
 }
 
-.ui-manuscript .ms-home-quick {
+.ui-manuscript .ms-home-foot {
+  margin-top: auto;
   display: flex;
+  justify-content: space-between;
   align-items: center;
-  justify-content: center;
-  width: 100%;
-  min-height: var(--ms-tap);
-  margin-top: 0.15rem;
-  background: none;
-  border: 0;
-  font: inherit;
+  border-top: 3px double rgba(35, 29, 22, 0.35);
+  padding-top: 14px;
+  font-size: 16px;
+  color: #5a4b37;
+  min-height: 56px;
+}
+
+.ui-manuscript .ms-home-soon-lbl {
   font-style: italic;
-  color: var(--paper-muted);
-  text-decoration: underline;
-  text-underline-offset: 0.25em;
-  cursor: pointer;
+  color: #8a7a62;
 }
 
-.ui-manuscript .ms-home-tales {
-  margin: 2.25rem 0 0;
+.ui-manuscript .ms-home-muted {
+  height: 100%;
+  filter: saturate(0.55);
 }
 
-.ui-manuscript .ms-home-tales h2 {
-  margin-bottom: 1rem;
-  font-family: var(--ms-font-label);
-  font-size: 1.25rem;
-  font-weight: 400;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--ms-room-gold);
-}
-
-.ui-manuscript .ms-home-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  border-top: 1px solid color-mix(in srgb, var(--ms-room-gold) 27%, transparent);
-}
-
-.ui-manuscript .ms-home-list li {
-  border-bottom: 1px solid color-mix(in srgb, var(--ms-room-gold) 27%, transparent);
-}
-
-.ui-manuscript .ms-home-tale {
-  display: grid;
-  grid-template-columns: 2.75rem 1fr 1.25rem;
-  gap: 0.85rem;
-  align-items: center;
-  min-height: 4rem;
-  padding: 0.7rem 0;
-  color: inherit;
-  text-decoration: none;
-}
-
-.ui-manuscript .ms-home-tale-seal {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  border: 1px solid color-mix(in srgb, var(--ms-room-gold) 53%, transparent);
+.ui-manuscript .ms-home-seal {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  width: 96px;
+  height: 96px;
   border-radius: 50%;
-  font-family: var(--ms-font-label);
-  font-size: 1.1rem;
+  background: radial-gradient(circle at 38% 34%, #b8403a, #7a1e18 60%, #4f100c);
+  box-shadow:
+    0 4px 10px rgba(0, 0, 0, 0.6),
+    inset 0 0 0 5px rgba(0, 0, 0, 0.15);
+  display: grid;
+  place-items: center;
+  color: #f2d6c2;
+  font-size: 11.5px;
+  letter-spacing: 0.14em;
+  text-align: center;
+  line-height: 1.25;
+  transform: rotate(-8deg);
+}
+
+.ui-manuscript .ms-home-seal span {
+  border: 1px dashed rgba(242, 214, 194, 0.5);
+  border-radius: 50%;
+  width: 74px;
+  height: 74px;
+  padding: 0 6px;
+  display: grid;
+  place-items: center;
+}
+
+/* World Frontispiece (/worlds/:world) */
+
+.ui-manuscript .ms-world-front {
+  background: linear-gradient(#f5ecd6, #efe4c8);
+  color: #231d16;
+  padding: 56px 80px 64px;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.5);
+  border-radius: 2px;
+}
+
+.ui-manuscript .ms-world-pano {
+  height: 260px;
+  border: 1px solid #231d16;
+  outline: 1px solid rgba(35, 29, 22, 0.35);
+  outline-offset: 4px;
+  overflow: hidden;
+}
+
+.ui-manuscript .ms-world-pano-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 40%;
+  display: block;
+}
+
+.ui-manuscript .ms-world-eyebrow {
+  margin-top: 34px;
+  text-align: center;
+}
+
+.ui-manuscript .ms-world-front h1 {
+  text-align: center;
+  font-size: 52px;
+  font-weight: 500;
+  margin: 4px 0;
+}
+
+.ui-manuscript .ms-world-epi {
+  text-align: center;
+  font-style: italic;
+  font-size: 21px;
+  color: #4a3d2c;
+}
+
+.ui-manuscript .ms-world-intro {
+  font-size: 19px;
+  line-height: 1.6;
+  max-width: 640px;
+  margin: 26px auto 0;
+}
+
+.ui-manuscript .ms-world-pills {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 22px 0;
+}
+
+.ui-manuscript .ms-world-pills span {
+  border: 1px solid rgba(35, 29, 22, 0.45);
+  padding: 3px 12px;
+  font-size: 15px;
+  font-variant: small-caps;
+  letter-spacing: 0.06em;
+  color: #4a3d2c;
+}
+
+.ui-manuscript .ms-world-how {
+  max-width: 640px;
+  margin: 0 auto;
+  border-top: 1px solid rgba(142, 42, 34, 0.5);
+  border-bottom: 1px solid rgba(142, 42, 34, 0.5);
+  padding: 12px 0;
+  text-align: center;
+  font-style: italic;
+  font-size: 18px;
+}
+
+.ui-manuscript .ms-world-how b {
+  font-style: normal;
+  font-variant: small-caps;
+  color: #8e2a22;
   letter-spacing: 0.08em;
-  color: var(--ms-room-gold);
+  font-weight: 500;
+  margin-right: 8px;
 }
 
-.ui-manuscript .ms-home-tale-seal svg {
-  width: 1.35rem;
-  height: 1.35rem;
-  fill: var(--ms-room-gold);
+.ui-manuscript .ms-world-sec {
+  text-align: center;
+  margin: 44px 0 22px;
+  font-size: 15px;
+  letter-spacing: 0.24em;
+  color: #8e2a22;
 }
 
-.ui-manuscript .ms-home-name {
+.ui-manuscript .ms-world-sec::after {
+  content: "";
   display: block;
-  font-size: 1.2rem;
-  color: var(--ms-room-ink);
+  width: 140px;
+  height: 5px;
+  border-top: 1px solid #8e2a22;
+  border-bottom: 1px solid #8e2a22;
+  margin: 10px auto 0;
+  opacity: 0.5;
 }
 
-.ui-manuscript .ms-home-name[data-unnamed="true"] {
-  font-style: italic;
-  color: var(--ms-room-muted);
+.ui-manuscript .ms-world-adv {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 28px;
 }
 
-.ui-manuscript .ms-home-nudge,
-.ui-manuscript .ms-home-where,
-.ui-manuscript .ms-home-when {
+.ui-manuscript .ms-world-card {
+  border: 1px solid rgba(35, 29, 22, 0.4);
+  padding: 12px;
+  background: #f7efdc;
+  display: flex;
+  flex-direction: column;
+}
+
+.ui-manuscript .ms-world-card-th {
+  height: 170px;
+  border: 1px solid #231d16;
+  overflow: hidden;
+}
+
+.ui-manuscript .ms-world-card-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
   display: block;
-  color: var(--ms-room-muted);
 }
 
-.ui-manuscript .ms-home-nudge {
-  font-style: italic;
+.ui-manuscript .ms-world-card h3 {
+  font-size: 26px;
+  font-weight: 500;
+  margin: 14px 0 6px;
 }
 
-.ui-manuscript .ms-home-chev {
-  justify-self: end;
-  font-size: 1.35rem;
-  color: var(--ms-room-gold);
+.ui-manuscript .ms-world-card p {
+  font-size: 17px;
+  line-height: 1.5;
+  margin-bottom: 16px;
 }
 
-.ui-manuscript .ms-home-older {
-  display: inline-flex;
+.ui-manuscript .ms-world-card .ms-home-btn {
+  align-self: flex-start;
+  margin-top: auto;
+}
+
+.ui-manuscript .ms-world-ph {
+  border: 1.5px dashed rgba(35, 29, 22, 0.35);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
   align-items: center;
-  min-height: var(--ms-tap);
-  margin-top: 0.25rem;
-  padding: 0;
-  background: none;
-  border: 0;
-  font: inherit;
-  color: var(--ms-room-muted);
-  text-decoration: underline;
-  text-underline-offset: 0.25em;
-  cursor: pointer;
+  text-align: center;
+  padding: 30px;
+  color: #6a5a44;
 }
 
-.ui-manuscript :is(.ms-home-tale, .ms-home-create, .ms-home-quick, .ms-home-older, .ms-home-link, .ms-home-brand):focus-visible {
-  outline: 2px solid var(--ms-room-gold);
-  outline-offset: 3px;
+.ui-manuscript .ms-world-ph h3 {
+  font-size: 22px;
+  font-weight: 500;
+  font-style: italic;
+  margin-bottom: 8px;
 }
 
-.ui-manuscript .ms-home-quick:focus-visible {
-  outline-color: var(--paper-accent);
+.ui-manuscript .ms-world-ph p {
+  font-size: 16.5px;
+  line-height: 1.5;
+  max-width: 300px;
 }
 
-@media (width >= 60rem) {
-  .ui-manuscript .ms-home-signout {
-    padding-left: 1rem;
-    border-left: 1px solid color-mix(in srgb, var(--ms-room-gold) 27%, transparent);
-    text-decoration: none;
+@media (max-width: 600px) {
+  .ui-manuscript .ms-home-bar {
+    padding: 14px 18px;
+  }
+
+  .ui-manuscript .ms-home-brand {
+    font-size: 13px;
+  }
+
+  .ui-manuscript .ms-home-main {
+    padding: 20px 16px 40px;
+  }
+
+  .ui-manuscript .ms-home-ribbon {
+    flex-wrap: wrap;
+    padding: 12px 14px 12px 34px;
+    gap: 6px 10px;
+  }
+
+  .ui-manuscript .ms-home-ribbon-t {
+    flex-basis: 100%;
+    font-size: 16px;
+  }
+
+  .ui-manuscript .ms-home-ribbon::before {
+    left: 12px;
+  }
+
+  .ui-manuscript .ms-home-title {
+    margin: 30px 0 20px;
+  }
+
+  .ui-manuscript .ms-home-title h1 {
+    font-size: 22px;
+  }
+
+  .ui-manuscript .ms-home-title p {
+    font-size: 16px;
   }
 
   .ui-manuscript .ms-home-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 3rem;
-    align-items: start;
-    padding: 1.5rem 0 0;
-  }
-
-  .ui-manuscript .ms-home-grid .ms-home-pitch {
-    margin-top: 0;
-  }
-
-  .ui-manuscript .ms-home-grid .ms-home-card {
-    margin-top: 1.25rem;
-  }
-
-  .ui-manuscript .ms-home-tales {
-    margin: 0;
-  }
-
-  .ui-manuscript .ms-home-grid[data-empty="true"] {
     grid-template-columns: 1fr;
-    max-width: 36rem;
-    margin: 2rem auto 4rem;
+    gap: 22px;
   }
 
-  .ui-manuscript .ms-home-grid[data-empty="true"] .ms-home-welcome {
-    margin-top: 0;
+  .ui-manuscript .ms-home-plate {
+    height: 170px;
+  }
+
+  .ui-manuscript .ms-home-folio h2 {
+    font-size: 28px;
+  }
+
+  .ui-manuscript .ms-home-blurb {
+    font-size: 16.5px;
+  }
+
+  .ui-manuscript .ms-home-seal {
+    width: 78px;
+    height: 78px;
+    font-size: 9.5px;
+  }
+
+  .ui-manuscript .ms-home-seal span {
+    width: 60px;
+    height: 60px;
+  }
+
+  .ui-manuscript .ms-world-front {
+    padding: 22px 18px 30px;
+  }
+
+  .ui-manuscript .ms-world-pano {
+    height: 150px;
+  }
+
+  .ui-manuscript .ms-world-front h1 {
+    font-size: 38px;
+  }
+
+  .ui-manuscript .ms-world-epi {
+    font-size: 18px;
+  }
+
+  .ui-manuscript .ms-world-intro {
+    font-size: 17px;
+  }
+
+  .ui-manuscript .ms-world-how {
+    font-size: 16.5px;
+  }
+
+  .ui-manuscript .ms-world-adv {
+    grid-template-columns: 1fr;
+  }
+
+  .ui-manuscript .ms-world-card-th {
+    height: 140px;
   }
 }

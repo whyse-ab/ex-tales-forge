@@ -6,9 +6,20 @@ defmodule TalesForge.World.AdventuresTest do
   test "lists the two shipped adventures in home order, as the home page showed them" do
     assert Enum.map(Adventures.list(), &{&1.id, &1.title, &1.blurb}) == [
              {"tin_valley", "Swords of Tin Valley",
-              "You were the last sword Elin Harrow hired in Ferrow. Now you must get the widows' tin over the pass before winter shuts the road."},
+              "Escort a widows' mine through a winter squeeze before the Miners Guild takes it cheap."},
              {"crossroads_ledger", "Crossroads Hamlet", "A missing ledger at a roadside inn."}
            ]
+  end
+
+  test "exposes world and card_image and filters offered adventures by world" do
+    {:ok, tin} = Adventures.fetch("tin_valley")
+    assert tin.world == "merovingia"
+    assert tin.card_image == "/images/prologue/tin_valley/valley_inn_doorway.webp"
+
+    assert Enum.map(Adventures.for_world("merovingia"), & &1.id) == ["tin_valley"]
+    assert Adventures.for_world("london_1888") == []
+    assert Adventures.for_world("nope") == []
+    assert Adventures.for_world(nil) == []
   end
 
   test "fetch/1 finds a listed adventure and nothing else" do
