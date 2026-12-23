@@ -16,6 +16,7 @@ defmodule TalesForge.Game.NpcActor do
   alias TalesForge.Game.Chronicle.Names
   alias TalesForge.Game.Chronicle.Session
   alias TalesForge.Game.Context
+  alias TalesForge.Game.NpcActor.Speaker
   alias TalesForge.Game.NpcActor.Talk
   alias TalesForge.Game.Turn.State
 
@@ -42,10 +43,11 @@ defmodule TalesForge.Game.NpcActor do
     user =
       [
         sheet(context, npc, Facts.inventory(rows, me)),
+        Speaker.line(rows, me, {player, get_in(context, [:world_state, "character"])}),
         room(rows, me),
         Talk.section(session.id, me, player),
         Context.player_request_section(context),
-        this_turn(context.npc_hooks.ask, Names.shown(rows, me, player))
+        Speaker.this_turn(context.npc_hooks.ask, Names.shown(rows, me, player))
       ]
       |> Enum.reject(&(&1 in [nil, ""]))
       |> Enum.map_join("\n\n", &String.trim/1)
@@ -72,15 +74,4 @@ defmodule TalesForge.Game.NpcActor do
     {:ok, [], text} = Commands.Look.run(rows, me, [])
     "## The room as you see it\n" <> text
   end
-
-  # What the character says or asks this turn. `who` is the character as
-  # this NPC sees them.
-  defp this_turn(%{words: words} = said, who) do
-    "## This turn\n#{upper_first(who)} says to you: <<player_text>>#{words}<</player_text>>#{said[:trade][:heard]}"
-  end
-
-  defp this_turn(%{hook: hook}, who) when is_binary(hook),
-    do: "## This turn\n#{upper_first(who)} asks you about this lead: #{hook}"
-
-  defp upper_first(<<first::utf8, rest::binary>>), do: String.upcase(<<first::utf8>>) <> rest
 end

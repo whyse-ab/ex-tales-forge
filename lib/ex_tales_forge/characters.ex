@@ -150,6 +150,13 @@ defmodule TalesForge.Characters do
   @spec gm_sections(Ecto.UUID.t(), [String.t()], keyword()) :: String.t()
   defdelegate gm_sections(session_id, npc_ids, opts), to: Roster, as: :format_gm_sections
 
+  @doc """
+  The sex of a character definition: `"male"`, `"female"` or nil
+  (`TalesForge.Characters.Creation.Sex.of_definition/1`).
+  """
+  @spec sex(map()) :: String.t() | nil
+  defdelegate sex(definition), to: TalesForge.Characters.Creation.Sex, as: :of_definition
+
   @doc "The NPC Actor sheet of one NPC (`TalesForge.Characters.ActorSheet.format/3`, decision 0068)."
   @spec actor_sheet(Ecto.UUID.t(), String.t(), keyword()) :: String.t() | nil
   defdelegate actor_sheet(session_id, npc_id, opts),

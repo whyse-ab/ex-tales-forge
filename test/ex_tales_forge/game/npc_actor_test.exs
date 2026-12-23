@@ -11,6 +11,7 @@ defmodule TalesForge.Game.NpcActorTest do
 
   import TalesForge.PlaytestHelpers, only: [stub_llm: 1]
 
+  alias TalesForge.Characters.Creation, as: CC
   alias TalesForge.Characters.People
   alias TalesForge.Game.Actions.PlayerAction
   alias TalesForge.Game.Actions.SingleAction
@@ -273,6 +274,67 @@ defmodule TalesForge.Game.NpcActorTest do
       assert talk =~ "<<player_text>>Yes<</player_text>>\n  You replied: Reply three."
       assert talk =~ "<<player_text>>Yes, please<</player_text>>\n  You replied: Reply four."
       refute talk =~ "Reply two."
+    end
+  end
+
+  describe "how the NPC sees the character (#1204)" do
+    defp maren(extra) do
+      {:ok, d} = CC.new("tin_valley", seed_key: "s1") |> CC.choose_class("thief")
+      {:ok, d} = CC.choose_race(d, "human")
+      {:ok, d} = CC.set_name(d, "Maren Hald")
+      {:ok, character} = CC.finalize(d)
+
+      {:ok, session} =
+        Sessions.create_session(%{
+          adventure_id: "tin_valley",
+          character: Map.merge(character, extra)
+        })
+
+      session.id
+    end
+
+    test "before the introduction: the sex and no name; after: the name and the sex" do
+      id = maren(%{"sex" => "female"})
+      submit(id, "/say Good evening to brenna")
+      assert_received {:llm, :npc_actor, prompt}
+      assert prompt =~ "woman (she/her)"
+      refute prompt =~ "Maren Hald"
+
+      submit(id, "/say I'm Maren Hald, hired by Elin. to brenna")
+      assert_received {:llm, :npc_actor, _prompt}
+      rows = Chronicle.load(id)
+      assert Names.knows?(rows, Session.id(id, "innkeep"), Cast.player(id))
+
+      submit(id, "/say Any rooms free? to brenna")
+      assert_received {:llm, :npc_actor, prompt}
+      assert prompt =~ "The person speaking to you is Maren Hald, a woman (she/her)."
+      assert prompt =~ "Maren Hald says to you"
+      refute prompt =~ "A stranger"
+    end
+
+    test "a first name in the words is enough, and other words book nothing" do
+      id = maren(%{"sex" => "female"})
+      brenna = Session.id(id, "innkeep")
+      submit(id, "/say Where is the maren road? to brenna")
+      assert Names.knows?(Chronicle.load(id), brenna, Cast.player(id))
+
+      id = maren(%{})
+      submit(id, "/say Marenhald is a word to brenna")
+      refute Names.knows?(Chronicle.load(id), Session.id(id, "innkeep"), Cast.player(id))
+    end
+
+    test "a man is he/him, an unset sex makes no claim, and the appearance shows" do
+      id = maren(%{"sex" => "male"})
+      submit(id, "/say Good evening to brenna")
+      assert_received {:llm, :npc_actor, prompt}
+      assert prompt =~ "a man (he/him)"
+
+      id = maren(%{"appearance" => "a tall woman with a scar over one eye"})
+      submit(id, "/say Good evening to brenna")
+      assert_received {:llm, :npc_actor, prompt}
+      refute prompt =~ "(he/him)"
+      refute prompt =~ "(she/her)"
+      assert prompt =~ "scar over one eye"
     end
   end
 end

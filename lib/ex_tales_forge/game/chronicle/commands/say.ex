@@ -12,11 +12,14 @@ defmodule TalesForge.Game.Chronicle.Commands.Say do
   the refusal.
 
   A price question to a seller also books the seller's offer, after the
-  `said` fact (#989, decision 0053, `Commands.PriceQuestion`). Nothing moves.
+  `said` fact (#989, decision 0053, `Commands.PriceQuestion`). Words with the
+  name of the actor book `knows` for the listener (`Commands.Introduced`,
+  #1204). Nothing moves.
   """
 
   alias TalesForge.Game.Chronicle.Command
   alias TalesForge.Game.Chronicle.Commands.Grammar
+  alias TalesForge.Game.Chronicle.Commands.Introduced
   alias TalesForge.Game.Chronicle.Commands.Listener
   alias TalesForge.Game.Chronicle.Commands.PriceQuestion
   alias TalesForge.Game.Chronicle.Facts
@@ -46,6 +49,8 @@ defmodule TalesForge.Game.Chronicle.Commands.Say do
   defp said(rows, actor, {words, listener, to}) do
     fact = %{"fact" => "said", "speaker" => actor, "listener" => listener, "words" => words}
     {offer, offered} = PriceQuestion.book(rows, fact)
-    {:said, [fact | offer], "You say to #{to}: \"#{words}\"#{offered}"}
+
+    {:said, [fact | offer] ++ Introduced.book(rows, fact),
+     "You say to #{to}: \"#{words}\"#{offered}"}
   end
 end
