@@ -80,8 +80,8 @@ defmodule TalesForgeWeb.PlayCharacterView do
   The memories of the player character about `character`: the memories with a
   title that names a known character by the full name, as whole words.
   Only the full name matches, so "Old Rook" does not match "Old mine
-  tunnel". A blank name gets none. The text is not read, because a memory about one character can name another
-  character in passing (#1190). A stranger gets none, so no memory shows a
+  tunnel". A blank name gets none. The text is not read, because a memory
+  about one character can name another character in passing (#1190). A stranger gets none, so no memory shows a
   name that the player has not learned.
 
       iex> memories = [%{"title" => "Old Rook", "text" => "A teamster."}, %{"title" => "Pay", "text" => "Coin later."}]
@@ -97,8 +97,7 @@ defmodule TalesForgeWeb.PlayCharacterView do
         []
 
       trimmed ->
-        pattern = ~r/\b#{Regex.escape(trimmed)}\b/u
-        Enum.filter(memories, &Regex.match?(pattern, &1["title"] || ""))
+        Enum.filter(memories, &("#{&1["title"]}" =~ ~r/\b#{Regex.escape(trimmed)}\b/u))
     end
   end
 
