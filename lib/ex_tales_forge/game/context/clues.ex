@@ -14,8 +14,8 @@ defmodule TalesForge.Game.Context.Clues do
 
   @doc """
   The items of the turn `turn` (a turn state): the items that the facts of
-  the turn move to a player character, then the item target of the player
-  action. Each is a map with `"name"` and `"appearance"`, once each.
+  the turn move to a player character, then the item that the player action
+  inspects (`:observe`). Each is a map with `"name"` and `"appearance"`, once each.
   """
   @spec of_turn(map()) :: [map()]
   def of_turn(%{chronicle: chronicle, facts: new, intent: intent}),
@@ -40,7 +40,9 @@ defmodule TalesForge.Game.Context.Clues do
         do: t
   end
 
-  defp target(%{action: %{target: target}}), do: target
+  # Only an inspect action (`:observe`) makes its target a clue. Drop, give,
+  # sell and other item actions do not.
+  defp target(%{action: %{action_type: :observe, target: target}}), do: target
   defp target(_intent), do: nil
 
   @doc "The items of a GM context as a per-turn prompt section, or nil with none."

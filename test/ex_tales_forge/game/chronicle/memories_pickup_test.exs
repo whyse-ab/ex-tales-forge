@@ -50,6 +50,23 @@ defmodule TalesForge.Game.Chronicle.MemoriesPickupTest do
     assert Clues.items(rows, ["old_adit"]) == []
   end
 
+  test "of_turn/1 keeps the target of an inspect action and drops other item actions" do
+    rows = rows(at_old_adit())
+
+    turn =
+      &%{
+        chronicle: rows,
+        facts: [],
+        intent: %{action: %{action_type: &1, target: "guild_tally_slip"}}
+      }
+
+    assert [%{"name" => "Stamped Guild tally slip"}] = Clues.of_turn(turn.(:observe))
+
+    for type <- [:drop, :give, :sell] do
+      assert Clues.of_turn(turn.(type)) == []
+    end
+  end
+
   test "the INT cue covers inspect and pickup" do
     for int <- [8, 12, 14, 17] do
       assert Reasoning.cue(int) =~ "inspects or picks up a clue, a notable item"
