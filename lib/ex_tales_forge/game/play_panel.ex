@@ -10,6 +10,7 @@ defmodule TalesForge.Game.PlayPanel do
   alias TalesForge.Characters.Cast
   alias TalesForge.Characters.GameCharacter
   alias TalesForge.Game.Chronicle.Appearance
+  alias TalesForge.Game.ShortLabel
   alias TalesForge.Visuals
   alias TalesForge.World.Coins
 
@@ -48,13 +49,14 @@ defmodule TalesForge.Game.PlayPanel do
 
   # A stranger shows the explicit cue when authored, else the appearance cue,
   # the full appearance as the title, and no name or occupation (#1029, #1104, #1137).
+  # The label has 6 words or fewer (#1184).
   defp seen(detail, nil), do: %{name: detail["name"], role: detail["role"], known?: true}
 
   defp seen(_detail, %{"cue" => cue, "appearance" => full}) when is_binary(cue) and cue != "",
-    do: %{name: cue, title: full, role: nil, known?: false}
+    do: %{name: ShortLabel.of(cue), title: full, role: nil, known?: false}
 
   defp seen(_detail, %{"appearance" => full}),
-    do: %{name: Appearance.cue(full), title: full, role: nil, known?: false}
+    do: %{name: ShortLabel.of(Appearance.cue(full)), title: full, role: nil, known?: false}
 
   defp wounds_label(%{vitality: "dead"}), do: "dead"
 

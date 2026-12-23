@@ -90,6 +90,8 @@ defmodule TalesForgeWeb.PlaySheet do
             tabs[next].focus()
           }
           this.onClose = () => { this.open = false; this.apply() }
+          // The server opens a tab, for example the Character view (#1184).
+          this.handleEvent("ms:open-tab", ({ tab }) => { this.current = tab; this.open = true; this.apply() })
           this.el.addEventListener("ms:close-sheet", this.onClose)
           this.el.addEventListener("click", this.onClick)
           this.el.addEventListener("keydown", this.onKey)

@@ -31,8 +31,12 @@ defmodule TalesForgeWeb.PlayBookmarks do
   defp turn_id(_entry), do: nil
 
   attr :bookmarks, :list, required: true
+  attr :characters, :list, default: [], doc: "the known characters (#1184)"
 
-  @doc "The Bookmarks panel: the marked passages in story order, each one jumps to its place."
+  @doc """
+  The Bookmarks panel: the known characters, each one opens its Character
+  view (#1184), and the marked passages in story order, each one jumps to its place.
+  """
   def bookmarks_panel(assigns) do
     ~H"""
     <section
@@ -44,6 +48,19 @@ defmodule TalesForgeWeb.PlayBookmarks do
         <h2 class="play-label">Bookmarks</h2>
       </div>
       <div class="min-h-0 flex-1 overflow-y-auto p-4">
+        <div :if={@characters != []} id="bookmarks-characters" class="mb-4">
+          <h3 class="play-label mb-2">Characters you know</h3>
+          <ul class="flex flex-wrap gap-2">
+            <li :for={character <- @characters}>
+              <TalesForgeWeb.PlayPeople.character_button
+                character={character}
+                class="rounded-lg border border-[var(--paper-rule)] bg-[var(--paper-panel)] px-2 py-1 text-sm text-[var(--paper-ink)]"
+              >
+                {character.name}
+              </TalesForgeWeb.PlayPeople.character_button>
+            </li>
+          </ul>
+        </div>
         <p :if={@bookmarks == []} id="bookmarks-empty" class="text-sm text-[var(--paper-muted)]">
           Passages you mark in the story will appear here.
         </p>

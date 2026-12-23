@@ -38,11 +38,11 @@ defmodule TalesForge.Game.PlayPanelTest do
     assert %{role: nil, known?: false} = brenna
   end
 
-  test "a stranger without an explicit cue falls back to Appearance.cue/1" do
+  test "a stranger without an explicit cue falls back to a short Appearance.cue/1 (#1184)" do
     strangers = %{"innkeep" => %{"appearance" => @looks, "handle" => "person_8"}}
     brenna = Enum.find(panel(strangers), &(&1.id == "innkeep"))
 
-    assert %{name: "A stout woman in her forties behind the bar", title: @looks} = brenna
+    assert %{name: "Stout woman in her forties", title: @looks} = brenna
     assert %{role: nil, known?: false} = brenna
   end
 

@@ -188,7 +188,8 @@ defmodule TalesForgeWeb.PlayLiveManuscriptTest do
       {html, connected} = play_html(conn, session, "fpahlen")
 
       for page <- [html, connected] do
-        people = length(Regex.scan(~r/<li[^>]*>\s*<div[^>]*data-ms-avatar/, page))
+        people =
+          length(Regex.scan(~r/<li[^>]*>\s*(?:<button[^>]*>\s*)?<div[^>]*data-ms-avatar/, page))
 
         marks =
           length(Regex.scan(~r/data-ms-avatar[^>]*>\s*(<span[^>]*aria-hidden="true"|<img)/, page))
