@@ -15,13 +15,15 @@ defmodule TalesForge.World.Adventures do
 
   @id_format ~r/\A[a-z0-9_]+\z/
 
-  defstruct [:id, :title, :blurb, :order]
+  defstruct [:id, :title, :blurb, :order, :world, :card_image]
 
   @type t :: %__MODULE__{
           id: String.t(),
           title: String.t(),
           blurb: String.t(),
-          order: integer()
+          order: integer(),
+          world: String.t() | nil,
+          card_image: String.t() | nil
         }
 
   # Resolved at runtime (not a module attribute): in a release priv is not at its build path.
@@ -65,6 +67,13 @@ defmodule TalesForge.World.Adventures do
     Enum.filter(list(), &(&1.id in ids))
   end
 
+  @doc "The offered adventures that belong to `world_id`, in `home_order`."
+  @spec for_world(term()) :: [t()]
+  def for_world(world_id) when is_binary(world_id),
+    do: Enum.filter(offered(), &(&1.world == world_id))
+
+  def for_world(_), do: []
+
   @doc "The offered adventure with this id."
   @spec fetch(term()) :: {:ok, t()} | :error
   def fetch(adventure_id) do
@@ -84,9 +93,18 @@ defmodule TalesForge.World.Adventures do
     path = Path.join([root(), id, "adventure.md"])
 
     with true <- File.regular?(path),
-         {%{"title" => title, "blurb" => blurb, "home_order" => order}, _body} <-
+         {%{"title" => title, "blurb" => blurb, "home_order" => order} = meta, _body} <-
            Frontmatter.read!(path) do
-      [%__MODULE__{id: id, title: title, blurb: blurb, order: order}]
+      [
+        %__MODULE__{
+          id: id,
+          title: title,
+          blurb: blurb,
+          order: order,
+          world: meta["world"],
+          card_image: meta["card_image"]
+        }
+      ]
     else
       _ -> []
     end

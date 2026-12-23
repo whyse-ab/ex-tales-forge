@@ -6,8 +6,8 @@ defmodule TalesForge.Game.Tales.Tale do
   where the tale stands; the home page turns it into words.
   """
 
-  @enforce_keys [:kind, :id, :place, :status, :updated_at]
-  defstruct [:kind, :id, :adventure_id, :name, :place, :status, :updated_at]
+  @enforce_keys [:kind, :id, :adventure_title, :place, :status, :updated_at]
+  defstruct [:kind, :id, :adventure_id, :adventure_title, :name, :place, :status, :updated_at]
 
   @type status :: :active | :paused | :ended | :dead | :unfinished
 
@@ -15,6 +15,7 @@ defmodule TalesForge.Game.Tales.Tale do
           kind: :session | :draft,
           id: Ecto.UUID.t(),
           adventure_id: String.t() | nil,
+          adventure_title: String.t(),
           name: String.t() | nil,
           place: String.t(),
           status: status(),
@@ -41,8 +42,8 @@ defmodule TalesForge.Game.Tales do
   alias TalesForge.Characters
   alias TalesForge.Characters.Creation.Parts
   alias TalesForge.Characters.Drafts.Listing
-  alias TalesForge.Game
   alias TalesForge.Game.Schemas.GameSession
+  alias TalesForge.Game.Sessions
   alias TalesForge.Game.Tales.Tale
   alias TalesForge.Repo
   alias TalesForge.World.Adventures
@@ -58,15 +59,17 @@ defmodule TalesForge.Game.Tales do
     @type t :: %__MODULE__{owner: String.t(), team?: boolean(), label: String.t() | nil}
   end
 
-  @doc "Starts a tale for `owner` at once as the pack's ready-made character; `:error` when the adventure is not offered or the session cannot start."
-  @spec quick_start(String.t(), String.t()) :: {:ok, Ecto.UUID.t()} | :error
-  def quick_start(adventure, owner) do
-    with {:ok, %Adventures{id: id}} <- Adventures.fetch(adventure),
-         {:ok, session} <- Game.create_session(%{adventure_id: id, owner: owner}) do
-      {:ok, session.id}
-    else
-      _ -> :error
-    end
+  @resumable [:active, :paused, :unfinished]
+
+  @doc """
+  The viewer's most recent resumable tale (`:active` or `:paused` session,
+  or `:unfinished` character draft), or `nil` when there is none.
+  """
+  @spec latest_active(Viewer.t()) :: Tale.t() | nil
+  def latest_active(%Viewer{} = viewer) do
+    viewer
+    |> list()
+    |> Enum.find(&(&1.status in @resumable))
   end
 
   defmodule NotFound do
@@ -77,7 +80,7 @@ defmodule TalesForge.Game.Tales do
   @doc "The session with `id` when `viewer` may open it (a team member, or the session's owner). Raises a 404 otherwise."
   @spec open!(Ecto.UUID.t(), Viewer.t()) :: GameSession.t()
   def open!(id, viewer) do
-    session = Game.get_session!(id)
+    session = Sessions.get_session!(id)
     if visible?(session, viewer), do: session, else: raise(NotFound)
   end
 
@@ -110,11 +113,15 @@ defmodule TalesForge.Game.Tales do
   defp scope(query, %Viewer{owner: owner}), do: where(query, [s], s.owner == ^owner)
 
   defp session_tale(%GameSession{world_state: world} = session, titles) do
+    adventure_id = world["adventure_id"]
+
     %Tale{
       kind: :session,
       id: session.id,
+      adventure_id: adventure_id,
+      adventure_title: Map.get(titles, adventure_id, "A tale"),
       name: blank_to_nil(get_in(world, ["character", "name"])),
-      place: place(titles, world["adventure_id"], world["location_name"]),
+      place: place(titles, adventure_id, world["location_name"]),
       status: status(session.status),
       updated_at: session.updated_at
     }
@@ -126,6 +133,7 @@ defmodule TalesForge.Game.Tales do
         kind: :draft,
         id: id,
         adventure_id: draft.adventure_id,
+        adventure_title: Map.get(titles, draft.adventure_id, "A tale"),
         name: blank_to_nil(Parts.value(draft.parts, "name")),
         place: place(titles, draft.adventure_id, nil),
         status: :unfinished,

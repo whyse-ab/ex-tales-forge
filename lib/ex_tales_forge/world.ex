@@ -239,4 +239,20 @@ defmodule TalesForge.World do
   @doc "One world-sim tick of the fronts and people (`TalesForge.World.Tick.tick/1`)."
   @spec tick(map()) :: {:ok, map()}
   defdelegate tick(input), to: TalesForge.World.Tick
+
+  @doc "All worlds sorted by order (`TalesForge.World.Worlds.list/0`)."
+  @spec worlds() :: [TalesForge.World.Worlds.t()]
+  defdelegate worlds, to: TalesForge.World.Worlds, as: :list
+
+  @doc "Fetches one world by id (`TalesForge.World.Worlds.fetch/1`)."
+  @spec fetch_world(term()) :: {:ok, TalesForge.World.Worlds.t()} | :error
+  defdelegate fetch_world(world_id), to: TalesForge.World.Worlds, as: :fetch
+
+  @doc "Whether `term` is shaped like a world id (`TalesForge.World.Worlds.id?/1`)."
+  @spec world_id?(term()) :: boolean()
+  defdelegate world_id?(term), to: TalesForge.World.Worlds, as: :id?
+
+  @doc "The offered adventures that belong to `world_id` (`TalesForge.World.Adventures.for_world/1`)."
+  @spec world_adventures(term()) :: [TalesForge.World.Adventures.t()]
+  defdelegate world_adventures(world_id), to: TalesForge.World.Adventures, as: :for_world
 end

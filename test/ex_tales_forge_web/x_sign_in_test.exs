@@ -263,9 +263,9 @@ defmodule TalesForgeWeb.XSignInTest do
 
       {:ok, view, html} = live(conn, ~p"/")
       assert html =~ "@p801"
-      assert has_element?(view, "#tale-#{mine.id}")
-      refute has_element?(view, "#tale-#{team.id}")
-      refute has_element?(view, "#tale-#{other.id}")
+      assert has_element?(view, ~s(#resume-tale[href="/play/#{mine.id}"]))
+      refute has_element?(view, ~s(#resume-tale[href="/play/#{team.id}"]))
+      refute has_element?(view, ~s(#resume-tale[href="/play/#{other.id}"]))
       refute html =~ ~s(href="/admin")
     end
 
@@ -286,10 +286,12 @@ defmodule TalesForgeWeb.XSignInTest do
       assert {:error, {:redirect, _}} = live(conn, ~p"/admin/play/players")
     end
 
-    test "a quick start belongs to the player", %{conn: conn, player: player} do
+    test "a signed-in player sees the Choose a World shelf and can enter Merovingia", %{
+      conn: conn
+    } do
       {:ok, view, _html} = live(conn, ~p"/")
-      render_hook(view, "new_session", %{"adventure" => "tin_valley"})
-      assert Repo.get_by!(TalesForge.Game.Schemas.GameSession, owner: player.id)
+      assert has_element?(view, ~s(#enter-merovingia[href="/worlds/merovingia"]))
+      assert {:ok, _world, _html} = live(conn, ~p"/worlds/merovingia")
     end
 
     test "a revoke ends the session at the next request", %{conn: conn, player: player} do
@@ -358,10 +360,10 @@ defmodule TalesForgeWeb.XSignInTest do
       {:ok, tale} = Sessions.create_session(%{adventure_id: "tin_valley", owner: owner1})
 
       {:ok, view, _html} = live(recycle(conn1), ~p"/")
-      assert has_element?(view, "#tale-#{tale.id}")
+      assert has_element?(view, ~s(#resume-tale[href="/play/#{tale.id}"]))
 
       {:ok, view, _html} = live(recycle(conn2), ~p"/")
-      refute has_element?(view, "#tale-#{tale.id}")
+      refute has_element?(view, "#resume-ribbon")
 
       assert_error_sent 404, fn -> get(recycle(conn2), ~p"/play/#{tale.id}") end
       assert {:ok, _view, _html} = live(recycle(conn1), ~p"/play/#{tale.id}")

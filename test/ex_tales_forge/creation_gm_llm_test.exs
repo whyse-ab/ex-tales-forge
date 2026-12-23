@@ -331,7 +331,10 @@ defmodule TalesForge.CreationGmLLMTest do
 
     test "the tin_valley prompt has the opening premise and tells the story to fit it (#1204)" do
       system = Prompt.system(Canon.load("tin_valley"))
-      assert system =~ "You were the last sword Elin Harrow hired in Ferrow"
+
+      assert system =~
+               "Escort a widows' mine through a winter squeeze before the Miners Guild takes it cheap."
+
       assert system =~ "The story of the character must fit this opening premise."
       assert system =~ "It must not contradict how the character arrives in the adventure."
     end

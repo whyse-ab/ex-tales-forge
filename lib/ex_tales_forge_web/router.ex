@@ -105,6 +105,7 @@ defmodule TalesForgeWeb.Router do
     # The play LiveViews check the viewer themselves (TalesForgeWeb.PlayerGate).
     live_session :play,
       on_mount: [{TalesForgeWeb.AssignPageTitle, :compose}, {Hooks, :maybe_team_member}] do
+      live "/worlds/:world", WorldLive, :show
       live "/new/:adventure", CreationLive, :new
       live "/new/:adventure/:draft_id", CreationLive, :draft
       live "/play/:id", PlayLive, :show

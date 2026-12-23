@@ -44,7 +44,7 @@ defmodule TalesForgeWeb.ManuscriptCssTest do
   test "every selector in home.css starts with .ui-manuscript" do
     selectors = @home |> File.read!() |> strip_comments() |> blocks() |> selectors()
 
-    assert ".ui-manuscript .ms-home-tale" in selectors
+    assert ".ui-manuscript .ms-home-folio" in selectors
 
     loose = Enum.reject(selectors, &String.starts_with?(&1, ".ui-manuscript"))
     assert loose == [], "rules outside .ui-manuscript: #{inspect(loose)}"

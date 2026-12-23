@@ -264,4 +264,11 @@ defmodule TalesForge.Game do
   """
   @spec chronicle_answer([Chronicle.row()], String.t(), String.t()) :: String.t() | nil
   defdelegate chronicle_answer(rows, actor, text), to: Chronicle.Offline, as: :answer
+
+  @doc """
+  The viewer's most recent resumable tale (`TalesForge.Game.Tales.latest_active/1`).
+  """
+  @spec latest_active_tale(TalesForge.Game.Tales.Viewer.t()) ::
+          TalesForge.Game.Tales.Tale.t() | nil
+  defdelegate latest_active_tale(viewer), to: TalesForge.Game.Tales, as: :latest_active
 end

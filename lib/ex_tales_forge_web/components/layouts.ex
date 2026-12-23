@@ -194,7 +194,12 @@ defmodule TalesForgeWeb.Layouts do
   """
   @spec viewport_content(map()) :: String.t()
   def viewport_content(%{live_module: page})
-      when page in [TalesForgeWeb.PlayLive, TalesForgeWeb.CreationLive, TalesForgeWeb.HomeLive],
+      when page in [
+             TalesForgeWeb.PlayLive,
+             TalesForgeWeb.CreationLive,
+             TalesForgeWeb.HomeLive,
+             TalesForgeWeb.WorldLive
+           ],
       do: "#{@viewport}, viewport-fit=cover"
 
   def viewport_content(_assigns), do: @viewport
