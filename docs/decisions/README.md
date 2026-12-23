@@ -119,3 +119,4 @@ Each file has:
 - [0103, Begin the tale is instant: no fill on Begin](0103-begin-the-tale-is-instant.md)
 - [0104, INT matters: earned memories in the chronicle and a reasoning cue in the GM prompt](0104-int-earned-memories-and-reasoning-cue.md)
 - [0106, Character view on the right page](0106-character-view-right-page.md)
+- [0107, Fast crossfade and steady plates in the prologue](0107-fast-crossfade-steady-plates.md)
