@@ -202,6 +202,13 @@
    text, 44px links, up to three rows at 390px), so the column is shortened to
    keep the input on the first screen. */
 @media (width < 64rem) {
+  /* Phone margins scale with the screen (#1183): 12px at 390px, never more
+     than 24px. The story and the input bar share the same inline padding. */
+  .ui-manuscript #story-column > .play-panel > div,
+  .ui-manuscript #story-scroll {
+    padding-inline: clamp(0.75rem, 3vw, 1.5rem);
+  }
+
   .ui-manuscript #story-column {
     /* 2.75rem is the 44px peek of the tabbed bottom sheet, so Write sits
        just above it. */
@@ -525,9 +532,27 @@
    the left and the right, so the book is in the centre of the room. */
 @media (width >= 64rem) {
   .ui-manuscript #play-book {
-    --ms-page: 70ch;
+    --ms-page: 84ch;
+    /* Printed-book margins (#1183): the outer margin is 15% of a page, the
+       gutter at the fold is 10%, so the text column is 75% of a page, about
+       56 characters of story text per line. */
+    --ms-outer: clamp(2.5rem, 15%, 4.5rem);
+    --ms-gutter: clamp(1.5rem, 10%, 3rem);
+    --ms-top: 3.25rem;
+    --ms-bottom: 3.75rem;
     gap: 0;
     padding: 1rem 3.5rem;
+  }
+
+  .ui-manuscript #story-column > .play-panel {
+    padding: var(--ms-top) var(--ms-gutter) var(--ms-bottom) var(--ms-outer);
+  }
+
+  /* The heading, the story and the input bar share one text column, so the
+     input bar has the width of the story text. */
+  .ui-manuscript #story-column > .play-panel > div,
+  .ui-manuscript #story-scroll {
+    padding-inline: 0;
   }
 
   .ui-manuscript #story-column,
@@ -560,6 +585,7 @@
     border: 1px solid var(--ms-leather);
     border-left: 0;
     border-radius: 0 0.25rem 0.25rem 0;
+    padding: var(--ms-top) var(--ms-outer) var(--ms-bottom) var(--ms-gutter);
   }
 
   /* The tabs hang from the right edge, stacked from the top. */
