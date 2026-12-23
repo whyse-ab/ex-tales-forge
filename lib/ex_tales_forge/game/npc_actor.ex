@@ -43,7 +43,7 @@ defmodule TalesForge.Game.NpcActor do
       [
         sheet(context, npc, Facts.inventory(rows, me)),
         room(rows, me),
-        Talk.section(rows, {me, player, session.id}, context.npc_hooks.ask),
+        Talk.section(session.id, me, player),
         Context.player_request_section(context),
         this_turn(context.npc_hooks.ask, Names.shown(rows, me, player))
       ]

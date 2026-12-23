@@ -1,14 +1,18 @@
 defmodule TalesForge.Game.NpcActor.Talk do
   @moduledoc """
   The recent talk of the NPC Actor prompt (#1203): the last words the
-  character said to this NPC, from the `said` facts, each with the reply of
-  this NPC, from the stored turns. Thus the NPC remembers what it said, also
-  its own name. This turn's `/say` booked its `said` fact first, and
-  "This turn" shows those words, so the recent talk leaves them out.
+  character said to this NPC, each with the reply of the turn that booked
+  them. A `said` fact keeps its turn number, so the reply is always the
+  reply of this NPC to these words. Thus the NPC remembers what it said,
+  also its own name. This turn's words are not stored yet, and
+  "This turn" shows them.
   """
 
-  alias TalesForge.Game.Chronicle.Facts
-  alias TalesForge.Game.Context.RecentTurns
+  import Ecto.Query
+
+  alias TalesForge.Game.Schemas.SessionEvent
+  alias TalesForge.Game.Schemas.Turn
+  alias TalesForge.Repo
 
   # The most earlier words the recent talk shows.
   @talk 3
@@ -17,35 +21,32 @@ defmodule TalesForge.Game.NpcActor.Talk do
   The section for the NPC `me` and the character `player` of the session
   `session_id`, or nil when they did not talk.
   """
-  @spec section([map()], {String.t(), String.t() | nil, String.t()}, map() | nil) ::
-          String.t() | nil
-  def section(rows, {me, player, session_id}, ask) do
-    for(
-      %{"speaker" => ^player, "listener" => ^me, "words" => words} <- Facts.facts(rows, "said"),
-      do: words
+  @spec section(String.t(), String.t(), String.t() | nil) :: String.t() | nil
+  def section(_session_id, _me, nil), do: nil
+  def section(session_id, me, player), do: session_id |> load(me, player) |> text()
+
+  # The stored words of `player` to `me` and the reply of the same turn, oldest first.
+  defp load(session_id, me, player) do
+    from(e in SessionEvent,
+      join: t in Turn,
+      on: t.game_session_id == e.game_session_id and t.turn_number == e.turn_number,
+      where: e.game_session_id == ^session_id and e.kind == "chronicle.fact",
+      where: fragment("?->>'fact'", e.payload) == "said",
+      where: fragment("?->>'speaker'", e.payload) == ^player,
+      where: fragment("?->>'listener'", e.payload) == ^me,
+      order_by: [desc: e.turn_number],
+      limit: @talk,
+      select: {fragment("?->>'words'", e.payload), t.narrative}
     )
-    |> earlier(ask)
-    |> Enum.take(-@talk)
-    |> text(session_id)
+    |> Repo.all()
+    |> Enum.reverse()
   end
 
-  defp earlier(words, %{words: _}), do: Enum.drop(words, -1)
-  defp earlier(words, _ask), do: words
+  defp text([]), do: nil
 
-  defp text([], _session_id), do: nil
-
-  defp text(words, session_id) do
-    turns = RecentTurns.load(session_id)
-    lines = Enum.map_join(words, "\n", &line(&1, reply(turns, &1)))
+  defp text(talk) do
+    lines = Enum.map_join(talk, "\n", fn {words, reply} -> line(words, reply) end)
     "## Your recent talk with the character (already done)\n" <> lines
-  end
-
-  # The reply of the last stored turn whose player line has `words`, or nil.
-  defp reply(turns, words) do
-    turns
-    |> Enum.filter(&String.contains?(&1.player || "", words))
-    |> List.last(%{})
-    |> Map.get(:reply)
   end
 
   defp line(words, reply) when is_binary(reply) and reply != "",
