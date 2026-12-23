@@ -3,8 +3,8 @@ defmodule TalesForgeWeb.PlayCharacterView do
   The Character view of the right page (#1184, decision 0106): a large
   portrait, or a sketch silhouette for a stranger, the name and role (or the
   appearance of a stranger), and "What you know": the memories of the player
-  character about the character (`about/2`). It shows nothing from the
-  psyche or GM notes.
+  character about the character. It shows nothing from the psyche or GM
+  notes.
   """
   use TalesForgeWeb, :html
 
