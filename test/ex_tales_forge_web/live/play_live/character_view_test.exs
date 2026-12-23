@@ -132,4 +132,22 @@ defmodule TalesForgeWeb.PlayLive.CharacterViewTest do
     assert html =~ "You paid her."
     refute html =~ "Hidden plan"
   end
+
+  test "What you know skips a memory that names the character only in the text (#1190)" do
+    memories = [
+      %{"title" => "Ness Corrow", "text" => "Lean sellsword."},
+      %{"title" => "Elin Harrow", "text" => "She went quiet when Ness asked."},
+      %{"title" => "Aldo of Brennick", "text" => "He stood between Ness and Elin."},
+      %{"title" => "Met Marit Harrow", "text" => "Elin's mother."}
+    ]
+
+    ness = PlayCharacterView.about(memories, %{name: "Ness Corrow", known?: true})
+    assert Enum.map(ness, & &1["title"]) == ["Ness Corrow"]
+
+    elin = PlayCharacterView.about(memories, %{name: "Elin Harrow", known?: true})
+    assert Enum.map(elin, & &1["title"]) == ["Elin Harrow"]
+
+    marit = PlayCharacterView.about(memories, %{name: "Marit Harrow", known?: true})
+    assert Enum.map(marit, & &1["title"]) == ["Met Marit Harrow"]
+  end
 end

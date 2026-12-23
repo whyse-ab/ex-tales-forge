@@ -77,9 +77,11 @@ defmodule TalesForgeWeb.PlayCharacterView do
   end
 
   @doc """
-  The memories of the player character about `character`: the memories that name
-  a known character in the title or the text. A stranger gets none, so no
-  memory shows a name that the player has not learned.
+  The memories of the player character about `character`: the memories with a
+  title that names a known character by the first name. The
+  text is not read, because a memory about one character can name another
+  character in passing (#1190). A stranger gets none, so no memory shows a
+  name that the player has not learned.
 
       iex> memories = [%{"title" => "Old Rook", "text" => "A teamster."}, %{"title" => "Pay", "text" => "Coin later."}]
       iex> TalesForgeWeb.PlayCharacterView.about(memories, %{name: "Old Rook", known?: true})
@@ -89,9 +91,9 @@ defmodule TalesForgeWeb.PlayCharacterView do
   """
   @spec about([map()], map()) :: [map()]
   def about(memories, %{known?: true, name: name}) when is_binary(name) do
-    words = name |> String.split() |> Enum.reject(&(String.length(&1) < 3))
-    pattern = ~r/\b(#{Enum.map_join([name | words], "|", &Regex.escape/1)})\b/u
-    Enum.filter(memories, &Regex.match?(pattern, "#{&1["title"]} #{&1["text"]}"))
+    [first | _] = String.split(name)
+    pattern = ~r/\b#{Regex.escape(first)}\b/u
+    Enum.filter(memories, &Regex.match?(pattern, &1["title"] || ""))
   end
 
   def about(_memories, _character), do: []
