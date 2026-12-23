@@ -167,7 +167,7 @@ defmodule TalesForgeWeb.ManuscriptCssTest do
   test "a laptop: the two book pages share one width, and the book is in the centre (#1019)" do
     laptop = "@media (width >= 64rem)"
     book = rule(@manuscript, ".ui-manuscript #play-book", laptop)
-    assert book["--ms-page"] == "70ch"
+    assert book["--ms-page"] == "84ch"
     assert book["padding"] == "1rem 3.5rem"
 
     for page <- [".ui-manuscript #story-column", ".ui-manuscript #play-sheet"] do
@@ -301,5 +301,18 @@ defmodule TalesForgeWeb.ManuscriptCssTest do
       end
 
     split_list(rest, depth, current <> <<char::utf8>>, acc)
+  end
+
+  test "the laptop book spread has printed-book margins and one text column (#1183)" do
+    css = File.read!(@manuscript)
+
+    assert css =~ "--ms-page: 84ch;"
+    assert css =~ "--ms-outer: clamp(2.5rem, 15%, 4.5rem);"
+    assert css =~ "--ms-gutter: clamp(1.5rem, 10%, 3rem);"
+    assert css =~ "--ms-top: 3.25rem;"
+    assert css =~ "--ms-bottom: 3.75rem;"
+    assert css =~ "padding: var(--ms-top) var(--ms-gutter) var(--ms-bottom) var(--ms-outer);"
+    assert css =~ "padding: var(--ms-top) var(--ms-outer) var(--ms-bottom) var(--ms-gutter);"
+    assert css =~ "padding-inline: clamp(0.75rem, 3vw, 1.5rem);"
   end
 end
