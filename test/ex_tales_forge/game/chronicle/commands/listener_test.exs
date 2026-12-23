@@ -5,6 +5,7 @@ defmodule TalesForge.Game.Chronicle.Commands.ListenerTest do
   alias TalesForge.Game.Chronicle
   alias TalesForge.Game.Chronicle.Command
   alias TalesForge.Game.Chronicle.Commands
+  alias TalesForge.Game.Chronicle.Commands.Epithet
   alias TalesForge.Game.Chronicle.Commands.Listener
   alias TalesForge.Game.Chronicle.Commands.Responder
   alias TalesForge.Game.Chronicle.Commands.Say
@@ -108,5 +109,44 @@ defmodule TalesForge.Game.Chronicle.Commands.ListenerTest do
   defp command(rows, words) do
     {:ok, %Command{} = command} = Commands.parse({rows, "me"}, "/say " <> words)
     command
+  end
+
+  # #1144: a role or an epithet in the words picks the character it names.
+  @guild {"tomas", "Tomas Vell",
+          %{"occupation" => "guild_steward", "extraversion" => 6, "agreeableness" => 5}}
+
+  test "#983: \"Not you, Tomas. Goodwife, ...\" goes to the innkeeper, not the recent speaker" do
+    rows = inn([@guild, @marit, @brenna]) |> said("tomas", "me")
+    words = "\"Not you, Tomas. Goodwife, what is your name and what do you serve here?\""
+    assert listener(rows, words) == {:room, "brenna"}
+  end
+
+  test "#1144: \"Innkeeper, ...\" goes to the innkeeper, not the recent speaker" do
+    rows = inn([@marit, @wil, @brenna]) |> said("me", "marit")
+
+    words =
+      ~s(I turn to the innkeeper at the bar. "Innkeeper, what is your name? ) <>
+        ~s(And have you heard anything about trouble at the mine?")
+
+    assert listener(rows, words) == {:room, "brenna"}
+  end
+
+  test "with more characters of the named occupation, the higher extraversion answers" do
+    other = {"ola", "Ola Brand", %{"occupation" => "miner", "extraversion" => 9}}
+    rows = inn([@marit, other, @brenna]) |> said("me", "brenna")
+    assert Epithet.addressed(rows, ["marit", "ola", "brenna"], "Miner, a word?") == "ola"
+    assert listener(rows, "Miner, a word?") == {:room, "ola"}
+  end
+
+  test "an epithet with nobody of that occupation here falls back to the recent speaker" do
+    rows = inn([@marit, @wil, @brenna]) |> said("wil", "me")
+    assert listener(rows, "Smith, is the forge hot?") == {:room, "wil"}
+  end
+
+  test "unaddressed words go to the recent speaker, then the keeper, then nobody" do
+    rows = inn([@marit, @wil, @brenna])
+    assert listener(said(rows, "marit", "me"), "Fine weather") == {:room, "marit"}
+    assert listener(rows, "Fine weather") == {:room, "brenna"}
+    assert Responder.of(rows, "me", ["marit", "wil"]) == nil
   end
 end

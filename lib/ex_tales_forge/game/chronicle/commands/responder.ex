@@ -6,6 +6,9 @@ defmodule TalesForge.Game.Chronicle.Commands.Responder do
     1. The person who spoke to the speaker most recently (`recent/3`).
     2. Else the keeper of the room (`keeper/3`).
     3. Else nobody: the words fall flat.
+
+  A role or an epithet in the words comes before all of them
+  (`TalesForge.Game.Chronicle.Commands.Epithet`, #1144).
   """
 
   alias TalesForge.Game.Chronicle.Facts
@@ -36,18 +39,25 @@ defmodule TalesForge.Game.Chronicle.Commands.Responder do
   defp other(_said, _actor), do: nil
 
   @doc """
-  The keeper of the room at `place` among `people`, or nil: the person
-  whose occupation is the `keeper` of the place (at the inn, the innkeeper
-  greets newcomers). When more people have that occupation, the person with
-  the highest extraversion answers, then the highest agreeableness
-  (`TalesForge.Game.Chronicle.Traits`).
+  The keeper of `place` among `characters`, or nil: the character whose
+  occupation is the `keeper` of the place (at the inn, the innkeeper greets
+  newcomers), by `likeliest/3`.
   """
   @spec keeper([Facts.row()], String.t() | nil, [String.t()]) :: String.t() | nil
-  def keeper(rows, place, people) do
-    keeper = Facts.world(rows)["locations"][place]["keeper"]
+  def keeper(rows, place, characters),
+    do: likeliest(rows, characters, Facts.world(rows)["locations"][place]["keeper"])
 
-    people
-    |> Enum.filter(&(keeper != nil and Traits.of(rows, &1)["occupation"] == keeper))
+  @doc """
+  The character of `characters` with the occupation `occupation`, or nil.
+  When more characters have it, the highest extraversion answers, then the
+  highest agreeableness.
+  """
+  @spec likeliest([Facts.row()], [String.t()], String.t() | nil) :: String.t() | nil
+  def likeliest(_rows, _characters, nil), do: nil
+
+  def likeliest(rows, characters, occupation) do
+    characters
+    |> Enum.filter(&(Traits.of(rows, &1)["occupation"] == occupation))
     |> Enum.max_by(&social(Traits.of(rows, &1)), fn -> nil end)
   end
 
