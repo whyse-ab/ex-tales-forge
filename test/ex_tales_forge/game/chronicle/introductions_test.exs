@@ -127,7 +127,46 @@ defmodule TalesForge.Game.Chronicle.IntroductionsTest do
     end
   end
 
+  describe "only a person here (#1203)" do
+    @absent ~s(The woman nods to the door. "Wil Carrow works the yard out there.")
+    @osric ~s(The man in the guild coat bows. "Osric Vane, steward of the guild.")
+
+    defp met?(session, name),
+      do: Enum.any?(TalesForge.Game.memories(session.id), &(&1["title"] =~ "Met #{name}"))
+
+    test "a name of an absent person books no knows and no Met memory" do
+      session = tin_valley()
+      names(%{@absent => "Wil Carrow"})
+
+      play(session, @absent)
+
+      refute knows?(session, "wil_carrow")
+      refute met?(session, "Wil Carrow")
+    end
+
+    test "a person here who gives the name: knows and the Met memory are booked" do
+      session = tin_valley()
+      at = %{"fact" => "at", "thing" => Cast.player(session.id), "place" => "market_square"}
+      _ = Chronicle.run(session.id, {:seed, [at]})
+      names(%{@osric => "Osric Vane"})
+
+      play(session, @osric)
+
+      assert knows?(session, "guild_steward")
+
+      assert Enum.any?(
+               TalesForge.Game.memories(session.id),
+               &(&1["title"] == "Met Osric Vane" and &1["text"] =~ "Market Square")
+             )
+    end
+  end
+
   describe "the GM prompt" do
+    test "the GM system prompt forbids a made-up name for a stranger" do
+      assert TalesForge.AI.Prompt.Files.gm_system() =~
+               "Never invent a name or alias for a stranger whose name is not in the facts."
+    end
+
     test "a new Tin Valley session has no unknown name in Scene now or in the Present people" do
       text = gm_people(tin_valley())
       [scene, people] = String.split(text, "## Present people", parts: 2)

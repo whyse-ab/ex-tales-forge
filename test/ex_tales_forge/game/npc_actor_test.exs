@@ -207,4 +207,72 @@ defmodule TalesForge.Game.NpcActorTest do
     assert template =~ "third person"
     refute template =~ "second person"
   end
+
+  describe "the recent talk (#1203)" do
+    test "shows the character's line and this NPC's own reply, and the system forbids other names",
+         %{id: id} do
+      test_pid = self()
+
+      stub_llm(fn
+        :npc_actor, user, system ->
+          send(test_pid, {:actor, user, system})
+          %{"narrative" => @intro}
+
+        _kind, _user, _system ->
+          :default
+      end)
+
+      submit(id, "/say Good evening to brenna")
+      assert_received {:actor, _first, _system}
+
+      submit(id, "/say Are you Mara to brenna")
+      assert_received {:actor, user, system}
+
+      [_, talk] = String.split(user, "## Your recent talk with the character", parts: 2)
+      assert talk =~ "Good evening"
+      assert talk =~ "You replied: " <> @intro
+      assert system =~ ~s(Your only true name is the name in "## You".)
+      assert system =~ "Never invent a different name or alias."
+      assert system =~ "never agree to the wrong name and never take it."
+    end
+
+    test "ties each line to the reply of its own turn, never to another NPC's reply",
+         %{id: id} do
+      test_pid = self()
+
+      {:ok, replies} =
+        Agent.start_link(fn ->
+          ["Reply one.", "Reply two.", "Reply three.", "Reply four.", "Reply five."]
+        end)
+
+      stub_llm(fn
+        :npc_actor, user, _system ->
+          send(test_pid, {:actor, user})
+          %{"narrative" => Agent.get_and_update(replies, fn [r | rest] -> {r, rest} end)}
+
+        _kind, _user, _system ->
+          :default
+      end)
+
+      for line <- [
+            "/say Hello to brenna",
+            "/say Hello to marit",
+            "/say Yes to brenna",
+            "/say Yes, please to brenna"
+          ] do
+        submit(id, line)
+        assert_received {:actor, _user}
+      end
+
+      submit(id, "/say Go on to brenna")
+      assert_received {:actor, user}
+
+      [_, talk] = String.split(user, "## Your recent talk with the character", parts: 2)
+      [talk, _this_turn] = String.split(talk, "## This turn", parts: 2)
+      assert talk =~ "<<player_text>>Hello<</player_text>>\n  You replied: Reply one."
+      assert talk =~ "<<player_text>>Yes<</player_text>>\n  You replied: Reply three."
+      assert talk =~ "<<player_text>>Yes, please<</player_text>>\n  You replied: Reply four."
+      refute talk =~ "Reply two."
+    end
+  end
 end

@@ -106,6 +106,7 @@ defmodule TalesForge.Game.Chronicle do
   alias TalesForge.Game.Chronicle.Offers
   alias TalesForge.Game.Chronicle.Start
   alias TalesForge.Game.Schemas.SessionEvent
+  alias TalesForge.Game.Schemas.Turn
   alias TalesForge.Repo
 
   @fact "chronicle.fact"
@@ -273,13 +274,24 @@ defmodule TalesForge.Game.Chronicle do
   defdelegate open_offer(rows, listener), to: Offers, as: :open
 
   # Inserts new rows and returns the chronicle with them.
+  # The next turn answers the new rows, so they get its number (#1203).
   defp append(session_id, rows, new) do
+    ids = %{game_session_id: session_id, turn_number: next_turn_number(session_id)}
+
     Enum.each(new, fn row ->
       %SessionEvent{player_aware: false}
-      |> SessionEvent.changeset(Map.put(row, :game_session_id, session_id))
+      |> SessionEvent.changeset(Map.merge(row, ids))
       |> Repo.insert!()
     end)
 
     rows ++ new
+  end
+
+  defp next_turn_number(session_id) do
+    Repo.one(
+      from t in Turn,
+        where: t.game_session_id == ^session_id,
+        select: coalesce(max(t.turn_number), 0) + 1
+    )
   end
 end
