@@ -1,6 +1,6 @@
 defmodule TalesForgeWeb.PlayLive.MovedTest do
   # Issue #1201: a pickup that earns memories shows them in What you remember at once.
-  use TalesForge.DataCase, async: false
+  use TalesForge.DataCase, async: true
 
   import TalesForge.Scenario, except: [last: 1]
 

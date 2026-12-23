@@ -3,6 +3,7 @@ defmodule TalesForge.Game.Chronicle.TalkPickupTest do
   Issue #1201: a pickup through Talk gives the narrator the INT reasoning cue
   and the item appearances, and no memory rows. The adapter is the Talk stub.
   """
+  # async: false - sets :chronicle_talk_pid in Application env
   use TalesForge.DataCase, async: false
 
   import TalesForge.Scenario, except: [last: 1]
