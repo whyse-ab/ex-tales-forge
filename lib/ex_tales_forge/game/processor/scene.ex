@@ -11,6 +11,7 @@ defmodule TalesForge.Game.Processor.Scene do
   alias TalesForge.AI.Prompt.Assemble
   alias TalesForge.Characters
   alias TalesForge.Game.Context
+  alias TalesForge.Game.Prose
   alias TalesForge.Game.Rules.Mechanics
   alias TalesForge.Game.Schemas.GameSession
   alias TalesForge.Game.Sessions.PubSub, as: SessionPubSub
@@ -161,7 +162,7 @@ defmodule TalesForge.Game.Processor.Scene do
       id: "#{scene.id}-scene",
       role: "scene",
       location_name: scene.location_name,
-      text: scene.narrative,
+      text: Prose.plain(scene.narrative),
       image_url: scene.image_url
     }
   end

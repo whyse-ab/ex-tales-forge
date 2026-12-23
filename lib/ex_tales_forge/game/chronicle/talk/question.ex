@@ -7,6 +7,7 @@ defmodule TalesForge.Game.Chronicle.Talk.Question do
   """
 
   alias TalesForge.Game.Chronicle.Commands
+  alias TalesForge.Game.Prose
 
   @asker "You are the narrator of a fantasy tale. The player gave a command with a missing " <>
            "or unclear part. Ask the player one short question in character about that " <>
@@ -32,7 +33,7 @@ defmodule TalesForge.Game.Chronicle.Talk.Question do
 
   defp ask(adapter, reason, {words, session_id}) do
     case adapter.speak(@asker, text(reason, words), session_id: session_id) do
-      {:ok, prose} -> prose
+      {:ok, prose} -> Prose.plain(prose)
       {:error, _reason} -> "#{String.capitalize(reason.verb)} which #{reason.argument}?"
     end
   end

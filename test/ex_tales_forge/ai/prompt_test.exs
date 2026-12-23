@@ -90,4 +90,17 @@ defmodule TalesForge.AI.PromptTest do
       assert Profile.ids(%Ctx{call: :scene}) == Profile.ids(%Ctx{call: :gm}) -- [:gm_turn_action]
     end
   end
+
+  test "GM system text asks for plain prose and not markdown prose" do
+    ctx = %Ctx{call: :gm, data: %{rules: ""}}
+
+    system_text =
+      ctx
+      |> Prompt.new()
+      |> Prompt.add_all(Profile.static_sections(ctx))
+      |> Prompt.render_slot(:static)
+
+    assert system_text =~ "plain prose"
+    refute system_text =~ "markdown prose"
+  end
 end

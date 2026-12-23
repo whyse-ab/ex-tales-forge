@@ -38,6 +38,7 @@ defmodule TalesForge.Game.Chronicle.Talk do
   alias TalesForge.Game.Chronicle.Talk.Narration
   alias TalesForge.Game.Chronicle.Talk.Question
   alias TalesForge.Game.Chronicle.Talk.Read
+  alias TalesForge.Game.Prose
 
   @narrator "You are the narrator of a fantasy tale. Narrate in two or three sentences, " <>
               "in the second person, what the character does and perceives. " <>
@@ -45,7 +46,8 @@ defmodule TalesForge.Game.Chronicle.Talk do
               "When the character looks around, survey the scene in plain sentences: " <>
               "the room, the people and what stands out. Never list items or stock. " <>
               "Keep each person's gender, seat and clothing as given. " <>
-              "Keep each trait with its own person."
+              "Keep each trait with its own person. " <>
+              "Write plain prose, with no Markdown marks."
 
   @typedoc "What the engine resolved for one line, and the prose on top of it."
   @type said :: %{
@@ -129,7 +131,7 @@ defmodule TalesForge.Game.Chronicle.Talk do
 
     prose =
       case adapter().speak(@narrator, Narration.text(narration), session_id: session_id) do
-        {:ok, prose} -> prose
+        {:ok, prose} -> Prose.plain(prose)
         {:error, _reason} -> nil
       end
 

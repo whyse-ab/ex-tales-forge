@@ -38,6 +38,7 @@ defmodule TalesForge.Game.Records.Persist do
   alias TalesForge.Game.CoinLine
   alias TalesForge.Game.Intention.Apply
   alias TalesForge.Game.Processor.Scene
+  alias TalesForge.Game.Prose
   alias TalesForge.Game.Records
   alias TalesForge.Game.Records.Events
   alias TalesForge.Game.Records.Persist.Facts
@@ -211,7 +212,7 @@ defmodule TalesForge.Game.Records.Persist do
       game_session_id: session.id,
       turn_number: store.number,
       player_action: store.raw_action,
-      narrative: ctx.gm_result.narrative,
+      narrative: Prose.plain(ctx.gm_result.narrative),
       mechanical_resolution: MechanicalResolution.encode(ctx.mechanical),
       founder: Map.get(ctx, :founder)
     })
@@ -274,7 +275,7 @@ defmodule TalesForge.Game.Records.Persist do
       %{
         id: "#{turn_id}-gm",
         role: "gm",
-        text: ctx.gm_result.narrative,
+        text: Prose.plain(ctx.gm_result.narrative),
         roll: RollLine.text(mechanical),
         coins: ctx.events |> CoinLine.record() |> CoinLine.text()
       }

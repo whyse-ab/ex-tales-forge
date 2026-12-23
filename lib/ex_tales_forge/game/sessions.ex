@@ -32,7 +32,6 @@ defmodule TalesForge.Game.Sessions do
 
   alias TalesForge.AI.Calls.{Steps, Tags}
   alias TalesForge.AI.Jev
-  alias TalesForge.Game.Actions.PlayerAction
   alias TalesForge.Game.Chronicle
   alias TalesForge.Game.Chronicle.Command
   alias TalesForge.Game.Chronicle.Talk
@@ -40,15 +39,16 @@ defmodule TalesForge.Game.Sessions do
   alias TalesForge.Game.Context
   alias TalesForge.Game.Intent
   alias TalesForge.Game.Processor.Scene
+  alias TalesForge.Game.Prose
   alias TalesForge.Game.Records
   alias TalesForge.Game.Records.Persist
   alias TalesForge.Game.Rules.Mechanics
   alias TalesForge.Game.Schemas.GameSession
+  alias TalesForge.Game.Sessions.Enqueue
   alias TalesForge.Game.Sessions.PubSub, as: SessionPubSub
   alias TalesForge.Game.Sessions.Request
   alias TalesForge.Ops.Config
   alias TalesForge.Repo
-  alias TalesForge.Workers.{ProcessScene, ProcessTurn}
   alias TalesForge.World.Adventures
   alias TalesForge.World.Crossroads
   alias TalesForge.World.Features
@@ -179,7 +179,7 @@ defmodule TalesForge.Game.Sessions do
 
   def ensure_scene(%GameSession{} = session) do
     if Scene.needs_scene?(session.world_state) do
-      enqueue_scene(session.id)
+      Enqueue.scene(session.id)
     else
       {:ok, :scene_ready}
     end
@@ -343,7 +343,7 @@ defmodule TalesForge.Game.Sessions do
     %{
       id: "#{turn.id}-gm",
       role: "gm",
-      text: turn.narrative || "",
+      text: Prose.plain(turn.narrative || ""),
       roll: TalesForge.Game.Rules.RollLine.text(turn.mechanical_resolution),
       coins: CoinLine.text(record)
     }
@@ -371,11 +371,11 @@ defmodule TalesForge.Game.Sessions do
           "intent resolved session=#{session.id} duration_ms=#{timing.elapsed_ms} source=#{intent_source}"
         )
 
-        enqueue_turn(req, player_action, nil)
+        Enqueue.turn(req, player_action, nil)
 
       {:ask, extraction} ->
         clarification = Intent.build_clarification(extraction, req.raw_action)
-        save_clarification(session, clarification, req.raw_action)
+        Enqueue.save_clarification(session, clarification, req.raw_action)
         ask_player(session, clarification)
     end
   end
@@ -421,7 +421,7 @@ defmodule TalesForge.Game.Sessions do
   # An attack with no clear target: the player picks whom.
   defp ask_jev(%Request{session: session} = req, timing, clarification) do
     record_intent_step(session, timing)
-    save_clarification(session, clarification, req.raw_action)
+    Enqueue.save_clarification(session, clarification, req.raw_action)
     ask_player(session, clarification)
   end
 
@@ -432,7 +432,7 @@ defmodule TalesForge.Game.Sessions do
       "intent resolved session=#{session.id} duration_ms=#{timing.elapsed_ms} source=#{timing.meta["source"]}"
     )
 
-    enqueue_turn(req, player_action, gm)
+    Enqueue.turn(req, player_action, gm)
   end
 
   defp jev_context(session) do
@@ -590,94 +590,5 @@ defmodule TalesForge.Game.Sessions do
     else
       :ok
     end
-  end
-
-  defp enqueue_scene(session_id) do
-    %{session_id: session_id}
-    |> ProcessScene.new()
-    |> Oban.insert()
-    |> case do
-      {:ok, _job} ->
-        SessionPubSub.broadcast(session_id, {:scene_processing, %{}})
-        {:ok, :processing}
-
-      {:error, reason} ->
-        {:error, reason}
-    end
-  end
-
-  # `gm` (INTENT_JEV=on only) adds the GM's quote and an optional note to the
-  # job args; without it the args are exactly today's.
-  defp enqueue_turn(
-         %Request{session: session, raw_action: raw_action, opts: opts},
-         %PlayerAction{} = player_action,
-         gm
-       ) do
-    session
-    |> clear_clarification()
-    |> case do
-      {:ok, session} ->
-        %{
-          session_id: session.id,
-          raw_action: raw_action,
-          player_action: PlayerAction.encode(player_action)
-        }
-        |> put_gm_args(gm)
-        |> put_founder(Keyword.get(opts, :founder))
-        |> put_said(Keyword.get(opts, :said))
-        |> put_ask(Keyword.get(opts, :ask))
-        |> ProcessTurn.new()
-        |> Oban.insert()
-        |> turn_enqueued(session.id)
-    end
-  end
-
-  # The unique check lost a race with another submit: that turn runs (#676).
-  defp turn_enqueued({:ok, %Oban.Job{conflict?: true}}, _session_id),
-    do: {:error, :turn_in_progress}
-
-  defp turn_enqueued({:ok, _job}, session_id) do
-    SessionPubSub.broadcast(session_id, {:turn_processing, %{}})
-    {:ok, %{status: :processing}}
-  end
-
-  defp turn_enqueued({:error, reason}, _session_id), do: {:error, reason}
-
-  defp put_founder(args, founder) when is_binary(founder), do: Map.put(args, :founder, founder)
-  defp put_founder(args, _founder), do: args
-
-  defp put_said(args, true), do: Map.put(args, :said, true)
-  defp put_said(args, _said), do: args
-
-  defp put_ask(args, %{"person" => person, "hook" => hook})
-       when is_binary(person) and is_binary(hook),
-       do: Map.put(args, :ask, %{"person" => person, "hook" => hook})
-
-  defp put_ask(args, _ask), do: args
-
-  defp put_gm_args(args, nil), do: args
-
-  defp put_gm_args(args, %{gm_quote: quote} = gm) do
-    args = Map.put(args, :gm_quote, quote)
-    if note = gm[:gm_note], do: Map.put(args, :gm_note, note), else: args
-  end
-
-  # The stored copy also keeps the player's own words (`"player_text"`), which
-  # a picked option plays; the broadcast question is unchanged.
-  defp save_clarification(%GameSession{} = session, clarification, raw_action) do
-    pending = Map.put(clarification, "player_text", raw_action)
-    world_state = Map.put(session.world_state || %{}, "pending_clarification", pending)
-
-    session
-    |> GameSession.changeset(%{world_state: world_state})
-    |> Repo.update()
-  end
-
-  defp clear_clarification(%GameSession{} = session) do
-    world_state = Map.delete(session.world_state || %{}, "pending_clarification")
-
-    session
-    |> GameSession.changeset(%{world_state: world_state})
-    |> Repo.update()
   end
 end
