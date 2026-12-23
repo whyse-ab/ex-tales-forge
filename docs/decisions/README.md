@@ -120,3 +120,4 @@ Each file has:
 - [0104, INT matters: earned memories in the chronicle and a reasoning cue in the GM prompt](0104-int-earned-memories-and-reasoning-cue.md)
 - [0106, Character view on the right page](0106-character-view-right-page.md)
 - [0107, Fast crossfade and steady plates in the prologue](0107-fast-crossfade-steady-plates.md)
+- [0108, Test health: rules in principles and a test/ ratchet in health.check](0108-test-health-ratchet.md)

@@ -46,3 +46,12 @@ Good design is design that is easier to change than the alternative. Every decis
 - Turn history is auditable: every turn is a `Turn` row.
 - Design, UX and plan docs live in docs/ on GitHub, never only on the bot box.
 - Domain words live in [docs/vocabulary.md](vocabulary.md). New code uses those words.
+
+## Testing practices
+Tests are code too, and they have health. Test health is speed, clarity and signal. It is not DRYness or the `lib/` complexity scores. A little repetition is better than a clever test helper.
+
+- Start every new test file with `async: true`. Use `async: false` only when the test changes shared global state (`Application.put_env`, named processes, shared files). Then write the reason on the line above the `use` line: `# async: false - <reason>`.
+- Test pure domain logic directly, without the database or LiveView, when you can. Pure core, effects at the edges.
+- Do not use `Process.sleep` in tests. Synchronize with messages, `assert_receive` or LiveView events.
+- Test observable behaviour, not private internals.
+- `mix health.check` keeps the floor: a changed test file must not become `async: false` without a reason comment, and must not get more `Process.sleep` calls than at the base. CI shows the 10 slowest test modules in each log.
