@@ -53,9 +53,9 @@ defmodule TalesForgeWeb.CreationPrologueTest do
     assert page =~ ~s(src="/images/prologue/tin_valley/drovers_rest.webp")
     assert page =~ ~s(data-ms-plate-beat="1" data-ms-plate-active="true")
     assert page =~ ~s(src="/images/prologue/tin_valley/the_narrows.webp")
-    assert page =~ ~s(data-ms-plate-beat="6" data-ms-plate-active="false")
+    assert page =~ ~s(data-ms-plate-beat="3" data-ms-plate-active="false")
     assert page =~ ~s(src="/images/prologue/tin_valley/valley_inn_doorway.webp")
-    assert page =~ ~s(data-ms-plate-beat="9" data-ms-plate-active="false")
+    assert page =~ ~s(data-ms-plate-beat="5" data-ms-plate-active="false")
   end
 
   test "omits the chapter plate slot when a prologue has no plates" do
@@ -80,14 +80,14 @@ defmodule TalesForgeWeb.CreationPrologueTest do
     page = html("tin_valley")
     sections = page |> String.split("<section") |> tl()
 
-    assert length(sections) == 10
+    assert length(sections) == 5
     refute hd(sections) =~ ~r/^[^>]*hidden/
     assert sections |> tl() |> Enum.all?(&(&1 =~ ~r/^[^>]*hidden/))
     assert hd(sections) =~ "You were the last one Elin Harrow hired."
     assert List.last(sections) =~ "Marit Harrow"
     refute page =~ "ms-prologue-cap"
     assert hd(sections) =~ ~r/ms-prologue-copy">\s*You were the last/
-    assert page =~ ~r/ms-prologue-count[^>]*>.*1.*\/ 10/s
+    assert page =~ ~r/ms-prologue-count[^>]*>.*1.*\/ 5/s
 
     assert page =~
              ~r/ms-prologue-turn[^>]*phx-click="turn_page"[^>]*data-ms-last-label="Turn the page"[^>]*>\s*Next\s*</
