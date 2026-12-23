@@ -43,7 +43,14 @@ defmodule TalesForgeWeb.HomeLiveTest do
     assert has_element?(view, "#world-london_1888", "London, 1888")
     assert has_element?(view, "#world-london_1888", "COMING SOON")
     assert has_element?(view, "#world-london_1888", "Coming soon")
-    assert has_element?(view, "#world-london_1888 svg")
+
+    assert has_element?(
+             view,
+             ~s(#world-london_1888 img[src="/images/worlds/london_1888.webp"])
+           )
+
+    assert has_element?(view, "#world-london_1888 .ms-home-seal", "COMING SOON")
+    refute has_element?(view, "#world-london_1888 svg")
     refute has_element?(view, "#world-london_1888 a")
     refute has_element?(view, "#world-london_1888 button")
 

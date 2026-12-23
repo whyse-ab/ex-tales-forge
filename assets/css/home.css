@@ -200,8 +200,7 @@
   overflow: hidden;
 }
 
-.ui-manuscript .ms-home-plate-img,
-.ui-manuscript .ms-home-plate-svg {
+.ui-manuscript .ms-home-plate-img {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -268,15 +267,10 @@
   color: #8a7a62;
 }
 
-.ui-manuscript .ms-home-muted {
-  height: 100%;
-  filter: saturate(0.55);
-}
-
 .ui-manuscript .ms-home-seal {
   position: absolute;
-  right: 16px;
-  bottom: 16px;
+  top: 12px;
+  left: 12px;
   width: 96px;
   height: 96px;
   border-radius: 50%;

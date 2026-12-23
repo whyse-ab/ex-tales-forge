@@ -19,7 +19,12 @@ defmodule TalesForge.World.WorldsTest do
     assert merovingia.banner_image == "/images/prologue/tin_valley/the_narrows.webp"
 
     assert london.tag == "VICTORIAN GOTHIC HORROR"
-    assert london.cover_art == "london_1888_gaslamp"
+    assert london.cover_image == "/images/worlds/london_1888.webp"
+
+    assert File.exists?(
+             Path.join(:code.priv_dir(:ex_tales_forge), "static" <> london.cover_image)
+           )
+
     assert london.badge_label == "COMING SOON"
   end
 

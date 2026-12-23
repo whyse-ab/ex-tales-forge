@@ -20,7 +20,7 @@ defmodule TalesForge.World.Worlds do
     :placeholder_body
   ]
 
-  @nullable_fields [:cover_image, :banner_image, :cover_art, :badge_label, :coming_soon_label]
+  @nullable_fields [:cover_image, :banner_image, :badge_label, :coming_soon_label]
 
   defstruct [
     :id,
@@ -37,7 +37,6 @@ defmodule TalesForge.World.Worlds do
     :how_it_plays,
     :cover_image,
     :banner_image,
-    :cover_art,
     :badge_label,
     :coming_soon_label,
     :tales_heading,
@@ -63,7 +62,6 @@ defmodule TalesForge.World.Worlds do
           how_it_plays: String.t(),
           cover_image: String.t() | nil,
           banner_image: String.t() | nil,
-          cover_art: String.t() | nil,
           badge_label: String.t() | nil,
           coming_soon_label: String.t() | nil,
           tales_heading: String.t(),
