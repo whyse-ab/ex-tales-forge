@@ -275,4 +275,50 @@ defmodule TalesForge.Game.TurnTest do
       refute prompt =~ "simmering dread"
     end
   end
+
+  test "Gm.narrate/1 holds back streamed pieces that copy the player's words and streams the reaction",
+       %{session: session} do
+    confrontation =
+      ~s("Steward," I say sharply, holding up the tally slip. "This slip bears the Guild seal and wagon dates in your own hand — and it was hidden in a waxed bundle in the old tunnel beside these two oiled pins. Care to explain?")
+
+    reaction =
+      ~s(Osric Vane looks at the slip with a small, smug smile, ink-stained fingers folding together once.)
+
+    me = self()
+
+    adapters = %Effects{
+      gm: fn %TalesForge.AI.LLM.GmTurn{opts: opts} ->
+        on_text = opts[:on_text]
+        on_text.({:text, ~s("Steward," I say sharply,)})
+        on_text.({:text, confrontation})
+        on_text.({:text, confrontation <> " Osric Vane looks"})
+        on_text.({:text, confrontation <> " " <> reaction})
+        {:ok, %GMReply{narrative: confrontation <> " " <> reaction}}
+      end,
+      stream: fn _id, chunk -> send(me, {:chunk, chunk}) end
+    }
+
+    t =
+      session
+      |> turn(confrontation, adapters: adapters)
+      |> PremiseCheck.Step.check()
+      |> Rolls.apply()
+      |> Prompt.build()
+      |> then(fn state -> put_in(state.outcome.board.outcome, nil) end)
+      |> Gm.narrate()
+
+    chunks =
+      Stream.repeatedly(fn ->
+        receive do
+          {:chunk, {:text, text}} -> text
+        after
+          0 -> :done
+        end
+      end)
+      |> Enum.take_while(&(&1 != :done))
+
+    assert chunks == ["Osric Vane looks", reaction]
+    refute Enum.any?(chunks, &String.starts_with?(&1, ~s("Steward,")))
+    assert {:ok, %GMReply{narrative: ^reaction}} = t.narration
+  end
 end
