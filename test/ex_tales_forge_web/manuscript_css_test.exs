@@ -304,15 +304,31 @@ defmodule TalesForgeWeb.ManuscriptCssTest do
   end
 
   test "the laptop book spread has printed-book margins and one text column (#1183)" do
-    css = File.read!(@manuscript)
+    laptop = "@media (width >= 64rem)"
+    phone = "@media (width < 64rem)"
+    book = rule(@manuscript, ".ui-manuscript #play-book", laptop)
 
-    assert css =~ "--ms-page: 84ch;"
-    assert css =~ "--ms-outer: clamp(2.5rem, 15%, 4.5rem);"
-    assert css =~ "--ms-gutter: clamp(1.5rem, 10%, 3rem);"
-    assert css =~ "--ms-top: 3.25rem;"
-    assert css =~ "--ms-bottom: 3.75rem;"
-    assert css =~ "padding: var(--ms-top) var(--ms-gutter) var(--ms-bottom) var(--ms-outer);"
-    assert css =~ "padding: var(--ms-top) var(--ms-outer) var(--ms-bottom) var(--ms-gutter);"
-    assert css =~ "padding-inline: clamp(0.75rem, 3vw, 1.5rem);"
+    assert book["--ms-page"] == "84ch"
+    assert book["--ms-outer"] == "clamp(2.5rem, 15%, 4.5rem)"
+    assert book["--ms-gutter"] == "clamp(1.5rem, 10%, 3rem)"
+    assert book["--ms-top"] == "3.25rem"
+    assert book["--ms-bottom"] == "3.75rem"
+
+    assert rule(@manuscript, ".ui-manuscript #story-column > .play-panel", laptop)["padding"] ==
+             "var(--ms-top) var(--ms-gutter) var(--ms-bottom) var(--ms-outer)"
+
+    assert File.read!(@manuscript) =~
+             "padding: var(--ms-top) var(--ms-outer) var(--ms-bottom) var(--ms-gutter);"
+
+    for selector <- [
+          ".ui-manuscript #story-column > .play-panel > div",
+          ".ui-manuscript #story-scroll"
+        ] do
+      assert rule(@manuscript, selector, laptop)["padding-inline"] == "0", selector
+
+      assert rule(@manuscript, selector, phone)["padding-inline"] ==
+               "clamp(0.75rem, 3vw, 1.5rem)",
+             selector
+    end
   end
 end
