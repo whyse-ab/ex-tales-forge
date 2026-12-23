@@ -118,7 +118,7 @@ defmodule TalesForgeWeb.PlayLive.CharacterViewTest do
 
     memories = [
       %{"title" => "Ness Corrow", "text" => "Lean sellsword."},
-      %{"key" => "coin:ness", "title" => "Coin for Ness", "text" => "You paid her."},
+      %{"key" => "coin:ness", "title" => "Coin for Ness Corrow", "text" => "You paid her."},
       %{"title" => "Old Rook", "text" => "Hidden plan of the guild."}
     ]
 
@@ -149,5 +149,22 @@ defmodule TalesForgeWeb.PlayLive.CharacterViewTest do
 
     marit = PlayCharacterView.about(memories, %{name: "Marit Harrow", known?: true})
     assert Enum.map(marit, & &1["title"]) == ["Met Marit Harrow"]
+  end
+
+  test "What you know matches the full name, not the first word (#1190)" do
+    memories = [
+      %{"title" => "Old Rook", "text" => "A teamster."},
+      %{"title" => "Old mine tunnel", "text" => "Dark and wet."}
+    ]
+
+    rook = PlayCharacterView.about(memories, %{name: "Old Rook", known?: true})
+    assert Enum.map(rook, & &1["title"]) == ["Old Rook"]
+  end
+
+  test "What you know is empty for a blank name (#1190)" do
+    memories = [%{"title" => "Old Rook", "text" => "A teamster."}]
+
+    assert PlayCharacterView.about(memories, %{name: "", known?: true}) == []
+    assert PlayCharacterView.about(memories, %{name: "   ", known?: true}) == []
   end
 end
