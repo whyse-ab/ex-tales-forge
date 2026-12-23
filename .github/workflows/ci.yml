@@ -203,7 +203,7 @@ jobs:
       # (test_coverage). The HTML report is uploaded as an artifact.
       - name: Test (with coverage)
         if: needs.changes.outputs.code != 'false'
-        run: mix test --cover --warnings-as-errors --slowest-modules 10
+        run: mix test --cover --warnings-as-errors
 
       - name: Upload coverage report
         if: always() && needs.changes.outputs.code != 'false'

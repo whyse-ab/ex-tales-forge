@@ -31,7 +31,7 @@ defmodule Mix.Tasks.Ci do
     "areas.check --base <base>",
     "credo --strict",
     "health.check --base <base>",
-    "test --warnings-as-errors --slowest-modules 10",
+    "test --warnings-as-errors",
     "docs --warnings-as-errors",
     "docs.check_links doc",
     "hex.audit",
@@ -63,21 +63,22 @@ defmodule Mix.Tasks.Ci do
   def run_all(checks, runner) do
     results = Enum.map(checks, &{&1, runner.(&1)})
     Mix.shell().info("\nmix ci summary:")
-    Enum.each(results, fn {check, status} -> Mix.shell().info(line(check, status)) end)
+    Enum.each(results, &Mix.shell().info(line(&1)))
 
-    case Enum.count(results, fn {_, status} -> status != 0 end) do
-      0 -> Mix.shell().info("mix ci: all #{length(results)} checks passed")
-      failed -> Mix.raise("mix ci: #{failed} of #{length(results)} checks failed")
+    case Enum.reject(results, &match?({_, 0}, &1)) do
+      [] -> Mix.shell().info("mix ci: all #{length(results)} checks passed")
+      failed -> Mix.raise("mix ci: #{length(failed)} of #{length(results)} checks failed")
     end
   end
 
-  defp line(check, 0), do: "ok      mix #{check}"
-  defp line(check, _), do: "failed  mix #{check}"
+  defp line({check, 0}), do: "ok      mix #{check}"
+  defp line({check, _}), do: "failed  mix #{check}"
 
   defp mix(check, base) do
     command = "mix " <> String.replace(check, "<base>", base)
-    Mix.shell().info("\n==> #{command}")
-    Mix.shell().cmd(command, env: [{"MIX_ENV", "test"}])
+    shell = Mix.shell()
+    shell.info("\n==> #{command}")
+    shell.cmd(command, env: [{"MIX_ENV", "test"}])
   end
 
   defp merge_base do

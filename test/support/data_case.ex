@@ -38,8 +38,10 @@ defmodule TalesForge.DataCase do
   def setup_sandbox(tags) do
     pid = Ecto.Adapters.SQL.Sandbox.start_owner!(TalesForge.Repo, shared: not tags[:async])
 
+    test_pid = self()
+
     on_exit(fn ->
-      stop_world_instances()
+      stop_world_instances(if tags[:async], do: test_pid)
       Ecto.Adapters.SQL.Sandbox.stop_owner(pid)
     end)
   end
@@ -158,10 +160,21 @@ defmodule TalesForge.DataCase do
   end
 
   # The test's TalesForge.Game.Instance processes, before the sandbox owner
-  # goes (they read the database when they start and after each turn).
-  defp stop_world_instances do
+  # goes (they read the database when they start and after each turn). An
+  # async test stops only the instances it started (`$callers` holds its
+  # pid), so it does not stop the instances of other tests; a sync test
+  # stops all.
+  defp stop_world_instances(test_pid) do
     TalesForge.World.Registry
     |> Registry.select([{{{:instance, :_}, :"$1", :_}, [], [:"$1"]}])
+    |> Enum.filter(&(test_pid == nil or test_pid in callers(&1)))
     |> Enum.each(&DynamicSupervisor.terminate_child(TalesForge.World.Supervisor, &1))
+  end
+
+  defp callers(pid) do
+    case Process.info(pid, :dictionary) do
+      {:dictionary, dict} -> Keyword.get(dict, :"$callers", [])
+      nil -> []
+    end
   end
 end
