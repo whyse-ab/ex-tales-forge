@@ -118,7 +118,7 @@ defmodule TalesForgeWeb.PlayLive.CharacterViewTest do
 
     memories = [
       %{"title" => "Ness Corrow", "text" => "Lean sellsword."},
-      %{"key" => "coin:ness", "title" => "Coin for Ness", "text" => "You paid her."},
+      %{"key" => "coin:ness", "title" => "Coin for Ness Corrow", "text" => "You paid her."},
       %{"title" => "Old Rook", "text" => "Hidden plan of the guild."}
     ]
 
@@ -131,5 +131,40 @@ defmodule TalesForgeWeb.PlayLive.CharacterViewTest do
     assert html =~ "Lean sellsword."
     assert html =~ "You paid her."
     refute html =~ "Hidden plan"
+  end
+
+  test "What you know skips a memory that names the character only in the text (#1190)" do
+    memories = [
+      %{"title" => "Ness Corrow", "text" => "Lean sellsword."},
+      %{"title" => "Elin Harrow", "text" => "She went quiet when Ness asked."},
+      %{"title" => "Aldo of Brennick", "text" => "He stood between Ness and Elin."},
+      %{"title" => "Met Marit Harrow", "text" => "Elin's mother."}
+    ]
+
+    ness = PlayCharacterView.about(memories, %{name: "Ness Corrow", known?: true})
+    assert Enum.map(ness, & &1["title"]) == ["Ness Corrow"]
+
+    elin = PlayCharacterView.about(memories, %{name: "Elin Harrow", known?: true})
+    assert Enum.map(elin, & &1["title"]) == ["Elin Harrow"]
+
+    marit = PlayCharacterView.about(memories, %{name: "Marit Harrow", known?: true})
+    assert Enum.map(marit, & &1["title"]) == ["Met Marit Harrow"]
+  end
+
+  test "What you know matches the full name, not the first word (#1190)" do
+    memories = [
+      %{"title" => "Old Rook", "text" => "A teamster."},
+      %{"title" => "Old mine tunnel", "text" => "Dark and wet."}
+    ]
+
+    rook = PlayCharacterView.about(memories, %{name: "Old Rook", known?: true})
+    assert Enum.map(rook, & &1["title"]) == ["Old Rook"]
+  end
+
+  test "What you know is empty for a blank name (#1190)" do
+    memories = [%{"title" => "Old Rook", "text" => "A teamster."}]
+
+    assert PlayCharacterView.about(memories, %{name: "", known?: true}) == []
+    assert PlayCharacterView.about(memories, %{name: "   ", known?: true}) == []
   end
 end
