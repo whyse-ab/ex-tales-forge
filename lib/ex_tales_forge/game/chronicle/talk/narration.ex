@@ -11,8 +11,8 @@ defmodule TalesForge.Game.Chronicle.Talk.Narration do
   alias TalesForge.Game.Chronicle.Command
   alias TalesForge.Game.Chronicle.Facts
   alias TalesForge.Game.Chronicle.Names
-
-  @purchases [:buy, :accept]
+  alias TalesForge.Game.Chronicle.Talk.Narration.Seller
+  alias TalesForge.Game.Chronicle.Talk.Narration.Text
 
   @doc """
   What the character sees. A `/look` gives the narrator only the glance:
@@ -53,55 +53,12 @@ defmodule TalesForge.Game.Chronicle.Talk.Narration do
     end
   end
 
-  @doc """
-  The seller of a completed purchase, as `actor` sees them, when the purchase
-  succeeded, the character knows the seller and the seller is here. Else nil.
-  A `/buy` names the seller in `who`. An `/accept` buys the open offer, so
-  it uses the last offer with a seller that is open to the actor. Other
-  commands, such as `/sell`, `/decline` and `/offer`, name no seller.
-  """
-  @spec seller(map(), [Facts.row()], String.t()) :: String.t() | nil
-  def seller(%{outcome: {:ok, _}, command: %Command{verb: verb} = c}, rows, actor)
-      when verb in @purchases do
-    id = if verb == :buy, do: c.who, else: offer_seller(rows, actor)
-    known(rows, actor, id)
-  end
+  @doc "The seller of a completed purchase (`TalesForge.Game.Chronicle.Talk.Narration.Seller.seller/3`)."
+  defdelegate seller(said, rows, actor), to: Seller
 
-  def seller(_said, _rows, _actor), do: nil
+  @doc "The items that the new facts move to `actor` (`TalesForge.Game.Chronicle.Talk.Narration.Text.clues/3`)."
+  defdelegate clues(facts, rows, actor), to: Text
 
-  defp offer_seller(rows, actor) do
-    rows
-    |> Facts.facts("offer")
-    |> Enum.filter(&(&1["seller"] && (&1["to"] == actor or is_nil(&1["to"]))))
-    |> List.last(%{})
-    |> Map.get("seller")
-  end
-
-  defp known(_rows, _actor, nil), do: nil
-
-  defp known(rows, actor, id) do
-    if id != actor and Names.knows?(rows, actor, id) and
-         id in Facts.perceived(rows, actor).people,
-       do: Names.shown(rows, actor, id)
-  end
-
-  @doc "The narrator input `narration` as text."
-  @spec text(map()) :: String.t()
-  def text(narration) do
-    """
-    Character: #{narration.actor}
-    Engine outcome: #{outcome(narration.outcome)}
-    New facts:
-    #{Enum.map_join(narration.facts, "\n", &"- #{&1.kind}: #{Jason.encode!(&1.payload)}")}
-    The character sees items: #{Enum.join(narration.perceives.items, ", ")}
-    The character sees people, one per line:
-    #{Enum.map_join(narration.perceives.people, "\n", &"- #{&1}")}
-    """ <> seller_line(narration.seller)
-  end
-
-  defp seller_line(nil), do: ""
-  defp seller_line(seller), do: "The seller who serves the character: #{seller}\n"
-
-  defp outcome({:refused, reason}), do: "refused: #{reason}"
-  defp outcome({_status, text}), do: text
+  @doc "The narrator input `narration` as text (`TalesForge.Game.Chronicle.Talk.Narration.Text.text/1`)."
+  defdelegate text(narration), to: Text
 end
