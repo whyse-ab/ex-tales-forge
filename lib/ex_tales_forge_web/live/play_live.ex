@@ -20,6 +20,8 @@ defmodule TalesForgeWeb.PlayLive do
 
   alias TalesForgeWeb.PlayLive.{
     BookmarkEvents,
+    CharacterView,
+    Failures,
     GmReveal,
     People,
     SceneImage,
@@ -110,6 +112,9 @@ defmodule TalesForgeWeb.PlayLive do
 
   def handle_event("pick_clarification", _params, socket), do: {:noreply, socket}
 
+  def handle_event(event, params, socket) when event in ~w(open_character back_to_scene),
+    do: {:noreply, CharacterView.event(socket, event, params)}
+
   def handle_event("toggle_bookmark", %{"turn_id" => turn_id}, socket) do
     {:noreply, BookmarkEvents.toggle(socket, turn_id)}
   end
@@ -141,10 +146,10 @@ defmodule TalesForgeWeb.PlayLive do
   end
 
   def handle_info({:scene_failed, {:spend_cap, kind}}, socket),
-    do: {:noreply, scene_failed(socket, :info, spend_cap_message(kind))}
+    do: {:noreply, Failures.scene_failed(socket, :info, Failures.spend_cap_message(kind))}
 
   def handle_info({:scene_failed, reason}, socket),
-    do: {:noreply, scene_failed(socket, :error, "Scene failed: #{reason}")}
+    do: {:noreply, Failures.scene_failed(socket, :error, "Scene failed: #{reason}")}
 
   def handle_info({:turn_processing, _}, socket) do
     {:noreply, assign(socket, :thinking, true)}
@@ -190,7 +195,7 @@ defmodule TalesForgeWeb.PlayLive do
   end
 
   def handle_info({:turn_failed, reason}, socket),
-    do: {:noreply, turn_failed(socket, failed_message(reason))}
+    do: {:noreply, Failures.turn_failed(socket, Failures.failed_message(reason))}
 
   def handle_info({:submit_resolved, result}, socket),
     do: {:noreply, SubmitResult.resolved(socket, result)}
@@ -229,6 +234,7 @@ defmodule TalesForgeWeb.PlayLive do
         quick_stats: quick_stats(character),
         input_disabled: input_disabled?(assigns)
       )
+      |> CharacterView.put(world)
 
     ~H"""
     <Layouts.play flash={@flash}>
@@ -269,7 +275,13 @@ defmodule TalesForgeWeb.PlayLive do
         </div>
         <.play_sheet>
           <:tab id="scene" label="Scene">
+            <TalesForgeWeb.PlayCharacterView.character_view
+              :if={@dossier_npc}
+              npc={@dossier_npc}
+              memories={@memories}
+            />
             <.visual_panel
+              :if={!@dossier_npc}
               location_name={@location_name}
               scene_image_url={@scene_image_url}
               present_npcs={@present_npcs}
@@ -283,7 +295,7 @@ defmodule TalesForgeWeb.PlayLive do
             />
           </:tab>
           <:tab id="bookmarks" label="Bookmarks">
-            <.bookmarks_panel bookmarks={@bookmarks} />
+            <.bookmarks_panel bookmarks={@bookmarks} characters={@known_characters} />
           </:tab>
           <:tab id="map" label="Map">
             <.map_panel map={map_of(@session.world_state, @present_npcs)} />
@@ -307,42 +319,12 @@ defmodule TalesForgeWeb.PlayLive do
     get_in(session.world_state || %{}, ["character", "vitality"]) == "dead"
   end
 
-  defp turn_failed(socket, {kind, message}) do
-    socket
-    |> assign(:thinking, false)
-    |> Submit.drop_pending_action()
-    |> put_flash(kind, message)
-  end
-
-  # A player sentence for a failed turn, never the raw reason (#1093).
-  defp failed_message({:spend_cap, kind}), do: {:info, spend_cap_message(kind)}
-
-  defp failed_message(:chronicle_moved),
-    do: {:error, "The world moved on while you acted. Please try again."}
-
-  defp failed_message(_reason),
-    do: {:error, "Something went wrong with that turn. Please try again."}
-
-  defp scene_failed(socket, kind, message) do
-    socket
-    |> assign(:scene_loading, false)
-    |> put_flash(kind, message)
-  end
-
   defp maybe_start_scene_after_travel(socket, %{needs_scene: true}, session) do
     {:ok, _} = Game.ensure_scene(session.id)
     assign(socket, :scene_loading, true)
   end
 
   defp maybe_start_scene_after_travel(socket, _payload, _session), do: socket
-
-  defp spend_cap_message(:session),
-    do:
-      "The Game Master lays down the dice: this session has used its AI budget, so the story pauses here. Your progress is saved."
-
-  defp spend_cap_message(:day),
-    do:
-      "The Game Master is resting until tomorrow: today's AI budget is used up. Your progress is saved; come back after midnight (Swedish time)."
 
   # The scene payload's character has its sheet from its row, which holds no
   # coins or inventory (#921). The goods come from the chronicle, as they do

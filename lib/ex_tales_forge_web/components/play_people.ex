@@ -7,7 +7,8 @@ defmodule TalesForgeWeb.PlayPeople do
   appearance as the title, and no role line (#1029, #1104). A known
   person without a portrait gets an initials seal, and a portrait is shown
   only when its URL is from our own content (an absolute https URL or a
-  /-relative path); anything else gets the seal.
+  /-relative path); anything else gets the seal. A card opens the Character
+  view (`TalesForgeWeb.PlayCharacterView`, #1184).
   """
   use TalesForgeWeb, :html
 
@@ -19,30 +20,52 @@ defmodule TalesForgeWeb.PlayPeople do
   def present_people(assigns) do
     ~H"""
     <ul class="grid grid-cols-2 gap-2">
-      <li
-        :for={npc <- @people}
-        class="flex items-center gap-2 rounded-lg border border-[var(--paper-rule)] bg-[var(--paper-panel)] p-2"
-      >
-        <.npc_avatar npc={npc} />
-        <div class="min-w-0">
-          <p class="truncate text-sm font-medium text-[var(--paper-ink)]" title={npc[:title]}>
-            {npc.name}
-          </p>
-          <p :if={npc.role} class="truncate text-xs text-[var(--paper-muted)]">
-            {Game.humanize(npc.role)}<span :if={
-              troubled?(npc) and not Enum.all?(@people, &troubled?/1)
-            }> · troubled</span>
-          </p>
-          <p
-            :if={npc.wounds_label}
-            class="truncate text-xs text-[var(--paper-accent)]"
-            data-npc-wounds={npc.id}
-          >
-            {npc.wounds_label}
-          </p>
-        </div>
+      <li :for={npc <- @people}>
+        <.character_button
+          npc={npc}
+          class="flex w-full items-center gap-2 rounded-lg border border-[var(--paper-rule)] bg-[var(--paper-panel)] p-2 text-left"
+        >
+          <.npc_avatar npc={npc} />
+          <div class="min-w-0">
+            <p class="truncate text-sm font-medium text-[var(--paper-ink)]" title={npc[:title]}>
+              {npc.name}
+            </p>
+            <p :if={npc.role} class="truncate text-xs text-[var(--paper-muted)]">
+              {Game.humanize(npc.role)}<span :if={
+                troubled?(npc) and not Enum.all?(@people, &troubled?/1)
+              }> · troubled</span>
+            </p>
+            <p
+              :if={npc.wounds_label}
+              class="truncate text-xs text-[var(--paper-accent)]"
+              data-npc-wounds={npc.id}
+            >
+              {npc.wounds_label}
+            </p>
+          </div>
+        </.character_button>
       </li>
     </ul>
+    """
+  end
+
+  attr :npc, :map, required: true
+  attr :class, :string, default: nil
+  slot :inner_block, required: true
+
+  @doc "A button that opens the Character view of `npc`."
+  @spec character_button(map()) :: Phoenix.LiveView.Rendered.t()
+  def character_button(assigns) do
+    ~H"""
+    <button
+      type="button"
+      phx-click="open_character"
+      phx-value-id={@npc.id}
+      data-character={@npc.id}
+      class={@class}
+    >
+      {render_slot(@inner_block)}
+    </button>
     """
   end
 
@@ -78,7 +101,9 @@ defmodule TalesForgeWeb.PlayPeople do
   end
 
   # Only our own content: an absolute https URL or a /-relative path.
-  defp portrait_src(url), do: if(own_content?(url), do: url)
+  @doc "The portrait URL when it is our own content, else nil."
+  @spec portrait_src(term()) :: String.t() | nil
+  def portrait_src(url), do: if(own_content?(url), do: url)
 
   @own_url ~r{\A(https://[^\s/\\@?#]+([/?#][^\s\\]*)?|/[^\s/\\][^\s\\]*|/)\z}
 
