@@ -73,7 +73,12 @@ defmodule TalesForge.World.Adventures do
 
   @doc "The title of a listed adventure. Raises `KeyError` for an id that is not listed."
   @spec title(String.t()) :: String.t()
-  def title(adventure_id), do: Map.fetch!(Map.new(list(), &{&1.id, &1.title}), adventure_id)
+  def title(adventure_id), do: get!(adventure_id).title
+
+  @doc "The listed adventure with this id. Raises `KeyError` for an id that is not listed."
+  @spec get!(String.t()) :: t()
+  def get!(adventure_id),
+    do: Enum.find(list(), &(&1.id == adventure_id)) || raise(KeyError, key: adventure_id)
 
   defp read(id) do
     path = Path.join([root(), id, "adventure.md"])
