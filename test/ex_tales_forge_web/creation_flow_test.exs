@@ -5,6 +5,9 @@ defmodule TalesForgeWeb.CreationFlowTest do
   page, "Begin the tale", and the game opens. No model is called.
   """
   use TalesForgeWeb.ConnCase, async: true
+  # render_async/1 waits only 100ms; busy parallel CI runners can need more.
+  # It returns as soon as the task ends, so a higher ceiling adds no wait.
+  @async_timeout 5_000
 
   import Phoenix.LiveViewTest
 
@@ -23,7 +26,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
 
   defp say(view, text) do
     view |> form("#creation-form", %{"line" => text}) |> render_submit()
-    render_async(view)
+    render_async(view, @async_timeout)
   end
 
   defp begin_tale(view), do: begin_the_tale(view)
@@ -859,7 +862,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
       assert stat_of(view, "STR") == before + 1
 
       send(gm, :release)
-      render_async(view)
+      render_async(view, @async_timeout)
 
       assert stat_of(view, "STR") == before + 1
       {_id, draft} = Drafts.latest("tf-tester", "tin_valley")
