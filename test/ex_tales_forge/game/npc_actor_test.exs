@@ -207,4 +207,33 @@ defmodule TalesForge.Game.NpcActorTest do
     assert template =~ "third person"
     refute template =~ "second person"
   end
+
+  describe "the recent talk (#1203)" do
+    test "shows the character's line and this NPC's own reply, and the system forbids other names",
+         %{id: id} do
+      test_pid = self()
+
+      stub_llm(fn
+        :npc_actor, user, system ->
+          send(test_pid, {:actor, user, system})
+          %{"narrative" => @intro}
+
+        _kind, _user, _system ->
+          :default
+      end)
+
+      submit(id, "/say Good evening to brenna")
+      assert_received {:actor, _first, _system}
+
+      submit(id, "/say Are you Mara to brenna")
+      assert_received {:actor, user, system}
+
+      [_, talk] = String.split(user, "## Your recent talk with the character", parts: 2)
+      assert talk =~ "Good evening"
+      assert talk =~ "You replied: " <> @intro
+      assert system =~ ~s(Your only true name is the name in "## You".)
+      assert system =~ "Never invent a different name or alias."
+      assert system =~ "never agree to the wrong name and never take it."
+    end
+  end
 end

@@ -4,12 +4,14 @@ defmodule TalesForge.Game.Chronicle.Introductions do
   reads the turn's reply for a name that the player character hears: a
   person gives their own name, or someone names another person. The
   options are the names of the people that the character does not know yet
-  (`TalesForge.Game.Chronicle.Names.strangers/2`). When Jev picks one, the
+  (`TalesForge.Game.Chronicle.Names.strangers/2`) who are at the place of
+  the character (#1203): a name of an absent person books nothing. When Jev picks one, the
   engine books `knows` (`{:know, character, person}`). Code matches no name
   in the prose, as in `TalesForge.Game.Chronicle.NpcLead`.
   """
 
   alias TalesForge.Game.Chronicle.Cast
+  alias TalesForge.Game.Chronicle.Facts
   alias TalesForge.Game.Chronicle.Names
   alias TalesForge.Game.Turn.State
 
@@ -26,7 +28,9 @@ defmodule TalesForge.Game.Chronicle.Introductions do
 
   # The id of the stranger whose name Jev reads in `text`, or nil.
   defp heard(%State{session: session} = turn, player, text) do
-    ids = Map.new(Names.strangers(State.rows(turn), player), fn {id, s} -> {s["name"], id} end)
+    rows = State.rows(turn)
+    here = Map.take(Names.strangers(rows, player), Facts.perceived(rows, player).people)
+    ids = Map.new(here, fn {id, s} -> {s["name"], id} end)
 
     case ids != %{} && adapter().introduced(text, Map.keys(ids), session_id: session.id) do
       {:ok, name} -> ids[name]
