@@ -15,6 +15,7 @@ defmodule TalesForge.Game.Chronicle.Story do
   alias TalesForge.Game.Chronicle
   alias TalesForge.Game.Chronicle.Command
   alias TalesForge.Game.Processor.Scene
+  alias TalesForge.Game.Prose
   alias TalesForge.Game.Schemas.{GameSession, SessionEvent, Turn}
   alias TalesForge.Repo
 
@@ -143,7 +144,7 @@ defmodule TalesForge.Game.Chronicle.Story do
     entries =
       [%{id: "#{prefix}-player", role: "player", text: payload["player_text"] || ""}] ++
         optional_entry("#{prefix}-engine", "engine", payload["engine_line"]) ++
-        optional_entry("#{prefix}-gm", "gm", payload["prose"])
+        optional_entry("#{prefix}-gm", "gm", Prose.plain(payload["prose"]))
 
     Enum.map(entries, &{key, &1})
   end

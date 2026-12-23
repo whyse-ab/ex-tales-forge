@@ -27,9 +27,14 @@ defmodule TalesForge.Game.Chronicle.TalkPickupTest do
     %{s: s}
   end
 
-  defp prompt(s, input) do
+  defp capture(s, input) do
     _said = Talk.player(s.session, s.actor, input)
     assert_received {:llm_speak, system, user}
+    {system, user}
+  end
+
+  defp prompt(s, input) do
+    {system, user} = capture(s, input)
     system <> "\n" <> user
   end
 
@@ -63,6 +68,31 @@ defmodule TalesForge.Game.Chronicle.TalkPickupTest do
     assert text =~ Reasoning.cue(17)
     assert text =~ "## Items the character picks up or inspects now"
     refute text =~ ~s("fact":"memory")
+  end
+
+  test "picking up the guild tally slip has the visible appearance, asks for plain prose and does not name Osric",
+       %{s: s} do
+    {system, user} = capture(s, "/pick up guild tally slip")
+    text = system <> "\n" <> user
+
+    assert system =~ "Write plain prose, with no Markdown marks."
+
+    assert user =~
+             "a waxed tally slip stamped with the Miners' Guild seal and several wagon dates in a neat hand"
+
+    refute text =~ "Osric"
+  end
+
+  test "picking up the bundle asks for plain prose and does not name Osric", %{s: s} do
+    {system, user} = capture(s, "/pick up the bundle")
+    text = system <> "\n" <> user
+
+    assert system =~ "Write plain prose, with no Markdown marks."
+
+    assert user =~
+             "a waxed tally slip stamped with the Miners' Guild seal and several wagon dates in a neat hand"
+
+    refute text =~ "Osric"
   end
 
   test "a command that picks up no item has no clue section", %{s: s} do

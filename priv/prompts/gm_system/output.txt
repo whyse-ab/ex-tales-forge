@@ -1,2 +1,2 @@
 
-- Narrative: vivid markdown prose, 2-5 short paragraphs. Spend your words here.
+- Narrative: vivid plain prose, with no Markdown marks, 2-5 short paragraphs. Spend your words here.

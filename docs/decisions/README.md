@@ -124,3 +124,4 @@ Each file has:
 - [0109, Game.Instance works on its caller's behalf and is temporary; CI tests run in parallel](0109-instance-callers-temporary.md)
 - [0110, Choose a World shelf and data-driven worlds layer](0110-choose-a-world-shelf-and-data-driven-worlds.md)
 - [0111, Adventure occupations and address aliases live in adventure data](0111-adventure-occupations-and-aliases.md)
+- [0112, Plain story prose and visible item appearances](0112-plain-story-prose-and-visible-item-appearances.md)

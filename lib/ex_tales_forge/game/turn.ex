@@ -21,6 +21,7 @@ defmodule TalesForge.Game.Gm do
   alias TalesForge.AI.Calls.Steps
   alias TalesForge.AI.LLM.GmTurn
   alias TalesForge.Game.Checks.NarrationGuard
+  alias TalesForge.Game.Prose
   alias TalesForge.Game.Turn.State
 
   @doc "Writes `narration`."
@@ -33,8 +34,9 @@ defmodule TalesForge.Game.Gm do
           player_action: turn.intent,
           handler: turn.outcome.handler,
           turn_number: turn.number,
-          opts: [session_id: session.id, on_text: on_text] ++ actor_opts(turn)
+          opts: [session_id: session.id, on_text: Prose.wrap_stream(on_text)] ++ actor_opts(turn)
         })
+        |> Prose.clean_gm_result()
       end)
     end)
   end

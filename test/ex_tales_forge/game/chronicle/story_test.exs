@@ -194,6 +194,36 @@ defmodule TalesForge.Game.Chronicle.StoryTest do
              Story.transcript_rows(session.id)
   end
 
+  test "transcript/1 strips Markdown emphasis marks from stored story entries and turns" do
+    {:ok, session} =
+      Sessions.create_session(%{name: "Old Markdown", adventure_id: "tin_valley"})
+
+    t1 = ~U[2026-06-01 10:00:00Z]
+    t2 = ~U[2026-06-01 10:01:00Z]
+
+    insert_entry!(session.id, t1, 0, %{
+      "player_text" => "/pick up guild tally slip",
+      "engine_line" => nil,
+      "prose" => "**Why** does this slip sit here?",
+      "outcome" => "ok"
+    })
+
+    Repo.insert!(%Turn{
+      game_session_id: session.id,
+      turn_number: 1,
+      player_action: "look around",
+      narrative: "She speaks in **bold** and __plain__ words.",
+      inserted_at: t2
+    })
+
+    session = Repo.preload(session, [:turns, :scenes], force: true)
+    gm_texts = for %{role: "gm", text: text} <- Sessions.transcript(session), do: text
+
+    assert "Why does this slip sit here?" in gm_texts
+    assert "She speaks in bold and plain words." in gm_texts
+    refute Enum.any?(gm_texts, &(&1 =~ "**" or &1 =~ "__"))
+  end
+
   defp insert_entry!(session_id, inserted_at, turn_number, payload) do
     Repo.insert!(%SessionEvent{
       game_session_id: session_id,
