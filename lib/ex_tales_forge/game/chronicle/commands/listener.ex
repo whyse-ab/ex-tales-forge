@@ -7,8 +7,8 @@ defmodule TalesForge.Game.Chronicle.Commands.Listener do
   is not here is refused. With no person named, the words go to the room:
 
     * with one other person here, that person is the listener;
-    * with more people here, the person a role or an epithet in the words
-      addresses (`TalesForge.Game.Chronicle.Commands.Epithet`), else the
+    * with more characters here, the character a role or an epithet in the
+      words addresses (`TalesForge.Game.Chronicle.Commands.Epithet`), else the
       most likely responder
       (`TalesForge.Game.Chronicle.Commands.Responder`) is the listener, or
       nil: nobody answers and the words fall flat;

@@ -1,10 +1,10 @@
 defmodule TalesForge.Game.Chronicle.Commands.Epithet do
   @moduledoc """
-  The person that words address by a role or an epithet (#1144), such as
+  The character that words address by a role or an epithet (#1144), such as
   "Innkeeper, ..." or "Goodwife, ...". Pure. No model call.
 
   Each epithet names an occupation. The last epithet in the words with a
-  person of that occupation here wins, so in "Not you, Tomas. Goodwife, ..."
+  character of that occupation here wins, so in "Not you, Tomas. Goodwife, ..."
   the goodwife answers and Tomas does not.
   """
 
@@ -26,27 +26,30 @@ defmodule TalesForge.Game.Chronicle.Commands.Epithet do
   @pairs for {occupation, names} <- @epithets, name <- names, do: {name, occupation}
 
   @doc """
-  The person of `people` who answers the room words of `command`, or nil:
-  the person an epithet addresses, else `Responder.of/3`.
+  The character of `characters` who answers the words to the place in
+  `command`, or nil: the character an epithet addresses, else `Responder.of/3`.
   """
   @spec answerer([Facts.row()], Command.t(), [String.t()]) :: String.t() | nil
-  def answerer(rows, %Command{actor: actor, words: words}, people),
-    do: addressed(rows, people, words) || Responder.of(rows, actor, people)
+  def answerer(rows, %Command{actor: speaker, words: words}, characters),
+    do: addressed(rows, characters, words) || Responder.of(rows, speaker, characters)
 
   @doc """
-  The person of `people` that `words` address by a role or an epithet, or
-  nil. More people with the occupation: `Responder.likeliest/3` picks one.
+  The character of `characters` that `words` address by a role or an epithet,
+  or nil. More characters with the occupation: `Responder.likeliest/3` picks
+  one.
   """
   @spec addressed([Facts.row()], [String.t()], String.t() | nil) :: String.t() | nil
-  def addressed(_rows, _people, nil), do: nil
+  def addressed(_rows, _characters, nil), do: nil
 
-  def addressed(rows, people, words) do
+  def addressed(rows, characters, words) do
     text = String.downcase(words)
 
     @pairs
     |> Enum.flat_map(fn {name, occupation} -> at(text, name, occupation) end)
     |> Enum.sort(:desc)
-    |> Enum.find_value(fn {_at, occupation} -> Responder.likeliest(rows, people, occupation) end)
+    |> Enum.find_value(fn {_at, occupation} ->
+      Responder.likeliest(rows, characters, occupation)
+    end)
   end
 
   defp at(text, name, occupation) do

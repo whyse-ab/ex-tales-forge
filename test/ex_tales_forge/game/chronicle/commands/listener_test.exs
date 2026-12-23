@@ -111,7 +111,7 @@ defmodule TalesForge.Game.Chronicle.Commands.ListenerTest do
     command
   end
 
-  # #1144: a role or an epithet in the words picks the person it names.
+  # #1144: a role or an epithet in the words picks the character it names.
   @guild {"tomas", "Tomas Vell",
           %{"occupation" => "guild_steward", "extraversion" => 6, "agreeableness" => 5}}
 
@@ -131,7 +131,7 @@ defmodule TalesForge.Game.Chronicle.Commands.ListenerTest do
     assert listener(rows, words) == {:room, "brenna"}
   end
 
-  test "with more people of the named occupation, the higher extraversion answers" do
+  test "with more characters of the named occupation, the higher extraversion answers" do
     other = {"ola", "Ola Brand", %{"occupation" => "miner", "extraversion" => 9}}
     rows = inn([@marit, other, @brenna]) |> said("me", "brenna")
     assert Epithet.addressed(rows, ["marit", "ola", "brenna"], "Miner, a word?") == "ola"
