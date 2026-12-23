@@ -123,7 +123,8 @@ defmodule TalesForge.Game.Chronicle.Talk do
       outcome: said.outcome,
       facts: said.facts,
       perceives: Narration.perceives(said.command, rows, actor),
-      seller: Narration.seller(said, rows, actor)
+      seller: Narration.seller(said, rows, actor),
+      clues: Narration.clues(said.facts, rows, actor)
     }
 
     prose =

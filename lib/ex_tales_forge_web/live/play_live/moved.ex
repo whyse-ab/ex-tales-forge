@@ -22,7 +22,7 @@ defmodule TalesForgeWeb.PlayLive.Moved do
         scene_image_url: SceneImage.current(session)
       )
 
-    if Enum.any?(facts, &match?(%{payload: %{"fact" => "move"}}, &1)) do
+    if Enum.any?(facts, &people_fact?/1) do
       TalesForgeWeb.PlayLive.People.assign(socket, id)
     else
       socket
@@ -30,4 +30,8 @@ defmodule TalesForgeWeb.PlayLive.Moved do
   end
 
   def reload(socket, _said), do: socket
+
+  # A move changes who is near. A memory or knows fact changes What you remember.
+  defp people_fact?(%{payload: %{"fact" => fact}}), do: fact in ~w(move memory knows)
+  defp people_fact?(_row), do: false
 end
