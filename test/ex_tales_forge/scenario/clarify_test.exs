@@ -1,6 +1,6 @@
 defmodule TalesForge.Scenario.ClarifyTest do
   @moduledoc "A missing argument asks back and books nothing (#946, decision 0035)."
-  use TalesForge.DataCase, async: false
+  use TalesForge.DataCase, async: true
 
   import TalesForge.Scenario
 

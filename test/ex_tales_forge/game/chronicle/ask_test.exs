@@ -4,7 +4,7 @@ defmodule TalesForge.Game.Chronicle.AskTest do
   turn line hides the name of an unknown stranger (#1141), so the ask finds
   the person by the shown label (`TalesForge.Game.Chronicle.Names.shown/3`).
   """
-  use TalesForge.DataCase, async: false
+  use TalesForge.DataCase, async: true
 
   alias TalesForge.Game.Actions.PlayerAction
   alias TalesForge.Game.Actions.SingleAction

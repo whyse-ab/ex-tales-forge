@@ -729,7 +729,7 @@ adventure: crossroads_ledger
 character: Elara Voss (human)
 
 ## Reasoning (INT)
-When the character inspects a clue or an odd detail, add one short inner observation about what looks odd or deliberate.
+When the character inspects or picks up a clue, a notable item or an odd detail, add one short inner observation about what looks odd or deliberate.
 
 ---
 
@@ -1491,7 +1491,7 @@ adventure: crossroads_ledger
 character: Elara Voss (human)
 
 ## Reasoning (INT)
-When the character inspects a clue or an odd detail, add one short inner observation about what looks odd or deliberate.
+When the character inspects or picks up a clue, a notable item or an odd detail, add one short inner observation about what looks odd or deliberate.
 
 ---
 
@@ -2278,7 +2278,7 @@ adventure: crossroads_ledger
 character: Elara Voss (human)
 
 ## Reasoning (INT)
-When the character inspects a clue or an odd detail, add one short inner observation about what looks odd or deliberate.
+When the character inspects or picks up a clue, a notable item or an odd detail, add one short inner observation about what looks odd or deliberate.
 
 ---
 

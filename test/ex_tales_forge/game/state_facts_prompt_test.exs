@@ -5,7 +5,7 @@ defmodule TalesForge.Game.StateFactsPromptTest do
   dodged "what does my pack contain?" though the sheet held a travel cloak and
   a hunting knife.
   """
-  use TalesForge.DataCase, async: false
+  use TalesForge.DataCase, async: true
 
   alias TalesForge.AI.Prompt.Assemble
   alias TalesForge.AI.Prompt.Files.GmTurn

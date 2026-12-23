@@ -18,6 +18,7 @@ defmodule TalesForge.Game.Chronicle.Memories do
   alias TalesForge.Game.Chronicle.Facts
   alias TalesForge.Game.Chronicle.Hooks
   alias TalesForge.Game.Chronicle.Skills
+  alias TalesForge.World
 
   @fact "chronicle.fact"
 
@@ -143,7 +144,7 @@ defmodule TalesForge.Game.Chronicle.Memories do
         deal(
           c,
           "bought:#{item}:#{other}",
-          "You bought the #{name(c, item)} from #{name(c, other)} for #{-paid} copper."
+          "You bought the #{name(c, item)} from #{name(c, other)} for #{World.money(-paid)}."
         ),
       else: found(c, item)
   end
@@ -168,7 +169,7 @@ defmodule TalesForge.Game.Chronicle.Memories do
 
     case Map.get(c.purses, c.who, 0) do
       paid when paid > 0 ->
-        deal(c, "sold:#{item}:#{to}", "You sold the #{name} to #{o} for #{paid} copper.")
+        deal(c, "sold:#{item}:#{to}", "You sold the #{name} to #{o} for #{World.money(paid)}.")
 
       _ ->
         %{
@@ -191,7 +192,7 @@ defmodule TalesForge.Game.Chronicle.Memories do
         %{
           "key" => "coin:#{other}",
           "title" => "Coin for #{name(c, other)}",
-          "text" => "You gave #{-paid} copper to #{name(c, other)}."
+          "text" => "You gave #{World.money(-paid)} to #{name(c, other)}."
         }
       ],
       else: []

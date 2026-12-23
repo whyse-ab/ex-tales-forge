@@ -1,6 +1,6 @@
 defmodule TalesForge.Characters.ActorSheetTest do
   @moduledoc "#1138: the NPC Actor sheet has one inventory with the items for sale."
-  use TalesForge.DataCase, async: false
+  use TalesForge.DataCase, async: true
 
   alias TalesForge.Characters
   alias TalesForge.Game.Sessions

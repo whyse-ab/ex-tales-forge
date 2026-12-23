@@ -1,6 +1,6 @@
 defmodule TalesForgeWeb.PlayLive.MapTabTest do
   # Issue #1066: the Map tab draws the player character's grid and follows it.
-  use TalesForgeWeb.ConnCase, async: false
+  use TalesForgeWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
 

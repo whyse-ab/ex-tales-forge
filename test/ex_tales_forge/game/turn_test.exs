@@ -3,7 +3,7 @@ defmodule TalesForge.Game.TurnTest do
   The turn pipe (`TalesForge.Game.Turn.State`). The adapters are plain functions,
   so the tests need no mocks.
   """
-  use TalesForge.DataCase, async: false
+  use TalesForge.DataCase, async: true
 
   alias TalesForge.Game.Checks.PremiseCheck
 

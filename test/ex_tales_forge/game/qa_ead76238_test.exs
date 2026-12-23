@@ -5,7 +5,7 @@ defmodule TalesForge.Game.QaEad76238Test do
   `test/fixtures/qa/gentry_ead76238.json` has the player text, the Jev read
   and the stored GM prose of each turn.
   """
-  use TalesForge.DataCase, async: false
+  use TalesForge.DataCase, async: true
 
   alias TalesForge.Game.Checks.PremiseCheck
   alias TalesForge.Game.Checks.ProseCheck

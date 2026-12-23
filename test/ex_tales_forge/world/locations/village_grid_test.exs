@@ -4,7 +4,7 @@ defmodule TalesForge.World.Locations.VillageGridTest do
   the parent, walking by direction or spot on the village grid, grid-aware
   /look, and position persistence across reload.
   """
-  use TalesForge.DataCase, async: false
+  use TalesForge.DataCase, async: true
 
   alias TalesForge.Game
   alias TalesForge.Game.Chronicle

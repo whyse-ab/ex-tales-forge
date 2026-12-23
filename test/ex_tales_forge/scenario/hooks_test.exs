@@ -1,6 +1,6 @@
 defmodule TalesForge.Scenario.HooksTest do
   @moduledoc "Hooks as a script of typed commands (#946). No Jev, no LLM."
-  use TalesForge.DataCase, async: false
+  use TalesForge.DataCase, async: true
 
   import TalesForge.Scenario, except: [last: 1]
 

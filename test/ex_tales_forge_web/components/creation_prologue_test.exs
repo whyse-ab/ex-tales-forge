@@ -13,7 +13,7 @@ defmodule TalesForgeWeb.CreationPrologueTest do
     render_component(&CreationPrologue.page/1, prologue: prologue)
   end
 
-  test "the Swords of Tin Valley page has the title, the body, the initial Y and Turn the page" do
+  test "the Swords of Tin Valley page has the title, the body, no boxed initial and Turn the page" do
     page = html("tin_valley")
 
     assert page =~ "Swords of Tin Valley"
@@ -22,24 +22,24 @@ defmodule TalesForgeWeb.CreationPrologueTest do
     assert page =~ "her mother, <strong>Marit Harrow</strong>."
     refute page =~ "**"
     assert page =~ "Valley Inn"
-    assert page =~ ~r/ms-prologue-cap[^>]*>\s*Y\s*</
+    refute page =~ "ms-prologue-cap"
     assert page =~ "Turn the page"
     assert page =~ ~s(phx-click="turn_page")
     assert page =~ ~s(phx-hook="PrologueInk")
-    assert page =~ ~s(data-ms-ink="pending")
+    refute page =~ "data-ms-ink"
+    refute page =~ "--ms-ink-delay"
     assert page =~ "ms-prologue-turn"
     refute page =~ "Draft"
     refute page =~ "needs Fredrik"
     refute page =~ "reviewed_by"
   end
 
-  test "the Crossroads Hamlet page has its own title, body and initial" do
+  test "the Crossroads Hamlet page has its own title and body" do
     page = html("crossroads_ledger")
 
     assert page =~ "Crossroads Hamlet"
     assert page =~ "The Weary Pilgrim"
     assert page =~ "You are inside, at the start of the road."
-    assert page =~ ~r/ms-prologue-cap[^>]*>\s*T\s*</
     assert page =~ "Turn the page"
     refute page =~ "Tin Valley"
     refute page =~ "ledger"
@@ -76,7 +76,7 @@ defmodule TalesForgeWeb.CreationPrologueTest do
     assert Prologue.fetch("zz_no_such_pack") == :none
   end
 
-  test "the body shows beat by beat: in order, the initial on beat 1 only, Next, Skip and Turn the page" do
+  test "the body shows beat by beat: in order, no boxed initial, Next, Skip and Turn the page" do
     page = html("tin_valley")
     sections = page |> String.split("<section") |> tl()
 
@@ -85,8 +85,8 @@ defmodule TalesForgeWeb.CreationPrologueTest do
     assert sections |> tl() |> Enum.all?(&(&1 =~ ~r/^[^>]*hidden/))
     assert hd(sections) =~ "You were the last one Elin Harrow hired."
     assert List.last(sections) =~ "Marit Harrow"
-    assert length(String.split(page, "ms-prologue-cap")) == 2
-    assert hd(sections) =~ "ms-prologue-cap"
+    refute page =~ "ms-prologue-cap"
+    assert hd(sections) =~ ~r/ms-prologue-copy">\s*You were the last/
     assert page =~ ~r/ms-prologue-count[^>]*>.*1.*\/ 5/s
 
     assert page =~
@@ -95,7 +95,7 @@ defmodule TalesForgeWeb.CreationPrologueTest do
     assert page =~ ~r/ms-prologue-skip[^>]*phx-click="turn_page"[^>]*>\s*Skip\s*</
   end
 
-  test "a one-beat body shows Turn the page and the initial, with no count" do
+  test "a one-beat body shows Turn the page, with no count" do
     beats = Text.beats("**Rain** falls. You wait.")
     assert length(beats) == 1
 
@@ -104,7 +104,7 @@ defmodule TalesForgeWeb.CreationPrologueTest do
         prologue: %Prologue{adventure_id: "one", title: "One", body: "**Rain** falls. You wait."}
       )
 
-    assert page =~ ~r/ms-prologue-cap[^>]*>\s*R\s*</
+    refute page =~ "ms-prologue-cap"
     assert page =~ "<strong>Rain</strong> falls."
     assert page =~ "Turn the page"
     refute page =~ "ms-prologue-count"
@@ -122,35 +122,32 @@ defmodule TalesForgeWeb.CreationPrologueTest do
     assert html.("lone * star") == "lone  star"
   end
 
-  test "sentences split beside emphasis and quotes" do
-    [sentences] = Text.beats(~s(She ran. *He hid.* "Go!" **Done.** End))
-    texts = Enum.map(sentences, fn {s, _} -> Phoenix.HTML.safe_to_string(s) end)
+  test "a five-beat prologue: each beat is one section, and shared plates sit outside the beats" do
+    body = Enum.map_join(1..5, "\n\n", &"Beat **#{&1}** text.")
 
-    assert texts == [
-             "She ran.",
-             "<em>He hid.</em>",
-             ~s(&quot;Go!&quot;),
-             "<strong>Done.</strong>",
-             "End"
-           ]
-  end
+    plates = [
+      %{beat: 1, url: "/images/prologue/tin_valley/drovers_rest.webp"},
+      %{beat: 3, url: "/images/prologue/tin_valley/the_narrows.webp"},
+      %{beat: 5, url: "/images/prologue/tin_valley/valley_inn_doorway.webp"}
+    ]
 
-  test "the pace is steady per sentence, not four seconds in total" do
-    {:ok, prologue} = Prologue.fetch("tin_valley")
-    beats = Text.beats(prologue.body)
+    page =
+      render_component(&CreationPrologue.page/1,
+        prologue: %Prologue{adventure_id: "five", title: "Five", body: body, plates: plates}
+      )
 
-    total =
-      beats
-      |> Enum.map(fn sentences -> sentences |> Enum.map(&elem(&1, 1)) |> List.last() end)
-      |> Enum.sum()
+    [before_beats | sections] = String.split(page, "<section")
 
-    assert total > 20
-    assert Text.sentence_seconds("Go.") == 0.9
-    assert Text.sentence_seconds(String.duplicate("word ", 40)) == 2.5
+    assert length(sections) == 5
+    assert page =~ ~r/ms-prologue-count[^>]*>.*1.*\/ 5/s
+    assert before_beats =~ ~s(data-ms-plate-beat="1" data-ms-plate-active="true")
+    assert before_beats =~ ~s(data-ms-plate-beat="3" data-ms-plate-active="false")
+    refute Enum.any?(sections, &(&1 =~ "ms-prologue-plate"))
 
-    for sentences <- beats, [{_, a}, {_, b} | _] <- [sentences] do
-      assert a == 0.0
-      assert b >= 0.9
+    for {section, n} <- Enum.with_index(sections, 1) do
+      assert section =~ "Beat <strong>#{n}</strong> text."
     end
+
+    assert length(Regex.scan(~r/<img/, page)) == 3
   end
 end

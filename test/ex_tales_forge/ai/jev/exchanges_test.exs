@@ -1,5 +1,5 @@
 defmodule TalesForge.AI.Jev.ExchangesTest do
-  use TalesForge.DataCase, async: false
+  use TalesForge.DataCase, async: true
 
   import Ecto.Query
 

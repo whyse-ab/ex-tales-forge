@@ -4,7 +4,7 @@ defmodule TalesForge.Game.IntentWayOutTest do
   "leave", "leave the inn", "leave the village") resolve to the parent place
   via Movement.way_out/2 and drop clarification on both Jev and heuristic paths.
   """
-  use TalesForge.DataCase, async: false
+  use TalesForge.DataCase, async: true
 
   alias TalesForge.AI.Jev.Intent, as: JevIntent
   alias TalesForge.AI.Jev.Intent.Read

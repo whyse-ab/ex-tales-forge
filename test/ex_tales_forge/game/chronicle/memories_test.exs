@@ -3,7 +3,7 @@ defmodule TalesForge.Game.Chronicle.MemoriesTest do
   Issue #1173: the engine books earned memories from chronicle events, keeps
   the newest max(8, INT) active, and the GM gets an INT reasoning cue.
   """
-  use TalesForge.DataCase, async: false
+  use TalesForge.DataCase, async: true
 
   import Phoenix.LiveViewTest, only: [render_component: 2]
 

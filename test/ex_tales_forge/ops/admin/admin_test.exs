@@ -1,5 +1,5 @@
 defmodule TalesForge.Ops.AdminTest do
-  use TalesForge.DataCase, async: false
+  use TalesForge.DataCase, async: true
 
   import Ecto.Query
   alias TalesForge.Characters

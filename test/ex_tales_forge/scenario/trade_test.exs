@@ -1,6 +1,6 @@
 defmodule TalesForge.Scenario.TradeTest do
   @moduledoc "Trade as a script of typed commands (#946). No Jev, no LLM."
-  use TalesForge.DataCase, async: false
+  use TalesForge.DataCase, async: true
 
   import TalesForge.Scenario
 

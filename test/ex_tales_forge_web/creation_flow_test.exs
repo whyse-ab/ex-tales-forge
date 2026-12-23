@@ -4,7 +4,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
   (config `:creation_gm_adapter` in test): prologue, conversation, the
   page, "Begin the tale", and the game opens. No model is called.
   """
-  use TalesForgeWeb.ConnCase, async: false
+  use TalesForgeWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
 

@@ -1,5 +1,5 @@
 defmodule TalesForge.Characters.ThoughtTest do
-  use TalesForge.DataCase, async: false
+  use TalesForge.DataCase, async: true
 
   alias TalesForge.Characters.{Moment, Store, Thought}
   alias TalesForge.Game.Schemas.Turn

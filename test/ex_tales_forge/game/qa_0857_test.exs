@@ -4,7 +4,7 @@ defmodule TalesForge.Game.Qa0857Test do
   sessions a1bed2f5 and 6ab77f0f). The fixture is
   test/fixtures/qa/gentry_0857.json.
   """
-  use TalesForge.DataCase, async: false
+  use TalesForge.DataCase, async: true
 
   alias TalesForge.Characters.Defaults
   alias TalesForge.Game.Actions.MechanicalResolution

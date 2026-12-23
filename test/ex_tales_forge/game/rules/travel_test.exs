@@ -1,6 +1,6 @@
 defmodule TalesForge.Game.Rules.TravelTest do
   @moduledoc "Travel time from the place tree (board card 7aba0394, PR 2)."
-  use TalesForge.DataCase, async: false
+  use TalesForge.DataCase, async: true
 
   alias TalesForge.Game.Rules.Movement
   alias TalesForge.Game.Rules.Travel

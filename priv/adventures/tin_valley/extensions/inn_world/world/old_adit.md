@@ -35,6 +35,6 @@ This is the Guild's dead drop. Aldo of Brennick meets Osric Vane here at dusk. T
 
 Behind a loose timber inside the tunnel mouth sits a small locked crate with sealed orders and lamp oil. Beside it, on a dry timber ledge, lies a neat waxed cloth bundle holding three recoverable pieces:
 
-- **Iron water-gate pin** — oiled and wrapped; pulling it floods the lower mine cut until Jessop Wray or Hilde Brask makes a replacement, costing two or three days (points back to Mine workings and Brask's forge).
+- **Iron water-gate pin** — already pulled from the water gate, oiled and wrapped in the waxed cloth bundle; it is not in the rock. Its removal floods the lower mine cut until Jessop Wray or Hilde Brask makes a replacement, costing two or three days (points back to Mine workings and Brask's forge).
 - **Wagon pin** — pulled from Inn yard to stall loading without breaking Old Rook's axle (points back to Inn yard).
 - **Stamped Guild tally slip** — tucked beside the parts in Osric Vane's hand listing the three-wagon dates, making clear why the parts are kept oiled and intact (points back to Market Square and Valley Inn).

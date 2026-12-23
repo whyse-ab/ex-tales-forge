@@ -4,7 +4,7 @@ defmodule TalesForge.Characters.MinorFoeTest do
   `gm` and `lifetime: :scene`, removed when its scene ends. Rows that live
   on (`:persistent`, the default) stay.
   """
-  use TalesForge.DataCase, async: false
+  use TalesForge.DataCase, async: true
 
   alias TalesForge.Characters
 

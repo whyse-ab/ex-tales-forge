@@ -8,7 +8,7 @@ defmodule TalesForgeWeb.UnauthenticatedAIEventsTest do
 
   A LiveView that refuses the signed-out mount takes no events.
   """
-  use TalesForgeWeb.ConnCase, async: false
+  use TalesForgeWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
 
