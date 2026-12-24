@@ -87,7 +87,9 @@ defmodule TalesForge.Game.Chronicle.Memories do
       |> Enum.filter(&(&1["who"] == who))
       |> Enum.split_with(& &1["key"])
 
-    %{starting: starting, earned: earned |> Enum.reverse() |> Enum.take(capacity(int))}
+    shown = earned |> Enum.reverse() |> TalesForge.Game.Chronicle.Memories.MindNotes.shown()
+
+    %{starting: starting, earned: Enum.take(shown, capacity(int))}
   end
 
   @doc """

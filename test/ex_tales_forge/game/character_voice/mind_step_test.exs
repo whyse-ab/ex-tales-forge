@@ -552,7 +552,7 @@ defmodule TalesForge.Game.CharacterVoice.MindStepTest do
       game_drop = open(%{items: @pins})
       _ = say(game_drop, "Aldo, explain these pins.")
       [mem] = mind_memories(game_drop)
-      assert mem["title"] == "Aldo of Brennick"
+      assert mem["title"] =~ ~r/^Aldo of Brennick \w+/
       assert mem["text"] =~ "Aldo of Brennick"
       refute mem["text"] =~ ~r/\d/
 
@@ -560,14 +560,14 @@ defmodule TalesForge.Game.CharacterVoice.MindStepTest do
       game_3 = open(%{trust: 0.25})
       _ = say(game_3, "Good evening, Aldo.")
       [mem3] = mind_memories(game_3)
-      assert mem3["title"] == "Aldo of Brennick"
+      assert mem3["title"] == "Aldo of Brennick loosened up"
       assert mem3["text"] =~ "Aldo of Brennick"
 
       # Upward crossing of 0.6 (0.55 -> 0.60)
       game_6 = open(%{trust: 0.55})
       _ = say(game_6, "Good evening, Aldo.")
       [mem6] = mind_memories(game_6)
-      assert mem6["title"] == "Aldo of Brennick"
+      assert mem6["title"] == "Aldo of Brennick spoke with ease"
       assert mem6["text"] =~ "Aldo of Brennick"
     end
 
