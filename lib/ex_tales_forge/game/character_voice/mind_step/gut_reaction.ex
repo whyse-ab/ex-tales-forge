@@ -55,7 +55,11 @@ defmodule TalesForge.Game.CharacterVoice.MindStep.GutReaction do
   def put_gut(move, {turn, ask, character_id}) do
     questions = [gut: %{question: @question, options: @options, none: "No move to read."}]
 
-    case GutReason.resolve(text(turn, ask, {character_id, move}), questions, turn.session.id) do
+    case GutReason.resolve(
+           fn -> text(turn, ask, {character_id, move}) end,
+           questions,
+           turn.session.id
+         ) do
       {tag, nil} when is_binary(tag) -> move |> Map.put(:gut, tag) |> Map.put(:gut_reason, nil)
       {nil, reason} -> Map.put(move, :gut_reason, reason)
     end

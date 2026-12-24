@@ -7,7 +7,7 @@ defmodule TalesForge.AI.Jev.Pick.Result do
 
   require Logger
 
-  alias TalesForge.AI.Jev.Pick
+  alias TalesForge.AI.Calls
   alias TalesForge.AI.Jev.Pick.Question
   alias TalesForge.AI.Jev.Pick.Request
 
@@ -29,7 +29,7 @@ defmodule TalesForge.AI.Jev.Pick.Result do
           receive_timeout: Keyword.get(opts, :receive_timeout, @timeout_ms)
         )
 
-      Pick.record(opts, System.monotonic_time(:millisecond) - started, result)
+      record(opts, System.monotonic_time(:millisecond) - started, result)
       decode(result, request.labels)
     end
   end
@@ -39,5 +39,25 @@ defmodule TalesForge.AI.Jev.Pick.Result do
   defp decode({:error, reason}, _labels) do
     Logger.warning("jev pick failed reason=#{inspect(reason)}")
     {:error, reason}
+  end
+
+  defp record(opts, latency_ms, result) do
+    {status, reply} =
+      case result do
+        {:ok, reply} -> {"ok", reply}
+        {:error, _} -> {"error", %{}}
+      end
+
+    input = get_in(reply, [:usage, :input_tokens]) || 0
+
+    Calls.record(%{
+      purpose: opts[:purpose],
+      call_type: "jev",
+      model: Map.get(reply, :model) || @model,
+      status: status,
+      latency_ms: latency_ms,
+      game_session_id: opts[:session_id],
+      usage: %{input_tokens: input, output_tokens: 0, cost_ticks: round(input * 0.042) * 10_000}
+    })
   end
 end

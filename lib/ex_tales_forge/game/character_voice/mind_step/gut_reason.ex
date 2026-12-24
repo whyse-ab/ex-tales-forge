@@ -9,9 +9,14 @@ defmodule TalesForge.Game.CharacterVoice.MindStep.GutReason do
 
   @default_timeout_ms 1500
 
-  @doc "Resolves `{tag, nil}` or `{nil, reason}` for `text` and `questions`."
-  @spec resolve(String.t(), keyword(), Ecto.UUID.t()) :: {String.t() | nil, String.t() | nil}
-  def resolve(text, questions, session_id) do
+  @doc """
+  Resolves `{tag, nil}` or `{nil, reason}` for the text that `build_text`
+  returns and `questions`. `build_text` runs only after `INTENT_JEV` is on,
+  Jev is configured and the gate allows the call.
+  """
+  @spec resolve((-> String.t()), keyword(), Ecto.UUID.t()) ::
+          {String.t() | nil, String.t() | nil}
+  def resolve(build_text, questions, session_id) when is_function(build_text, 0) do
     cond do
       Application.get_env(:ex_tales_forge, :intent_jev, :off) != :on ->
         {nil, "INTENT_JEV off"}
@@ -20,7 +25,7 @@ defmodule TalesForge.Game.CharacterVoice.MindStep.GutReason do
         {nil, "Jev not configured"}
 
       true ->
-        checked_call(text, questions, session_id)
+        checked_call(build_text, questions, session_id)
     end
   rescue
     _exception -> {nil, "error"}
@@ -28,9 +33,9 @@ defmodule TalesForge.Game.CharacterVoice.MindStep.GutReason do
     _kind, _reason -> {nil, "error"}
   end
 
-  defp checked_call(text, questions, session_id) do
+  defp checked_call(build_text, questions, session_id) do
     case Jev.check("gut_reaction") do
-      :ok -> call_jev(text, questions, session_id)
+      :ok -> call_jev(build_text.(), questions, session_id)
       {:error, reason} -> {nil, "gate refused (#{reason})"}
     end
   end
