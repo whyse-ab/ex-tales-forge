@@ -9,6 +9,8 @@ defmodule TalesForge.Characters.Mind.Roll do
   rules, and they never pick `confess`.
   """
 
+  alias TalesForge.Characters.Mind.Ladder
+
   @skills ~w(persuasion deception intimidation)
   @outcomes ~w(success partial_success failure)
   @small_step 0.05
@@ -45,7 +47,7 @@ defmodule TalesForge.Characters.Mind.Roll do
   # Winning intimidation: the character blinks one rung up the ladder, and
   # the mood moves to tense, or to cornered when it is already tense.
   defp change(deltas, %{skill: "intimidation", outcome: "success"}, {posture, _previous}) do
-    strategy = step_up(posture, deltas.strategy, deltas.trust)
+    strategy = Ladder.step_up(posture, deltas.strategy, deltas.trust)
 
     deltas
     |> Map.put(:strategy, strategy)
@@ -73,7 +75,7 @@ defmodule TalesForge.Characters.Mind.Roll do
   # Winning deception: a bluff that lands moves like pressure that is not
   # hard evidence: one rung up the ladder, and the mood moves toward tense.
   defp change(deltas, %{skill: "deception", outcome: "success"}, {posture, _previous}) do
-    strategy = step_up(posture, deltas.strategy, deltas.trust)
+    strategy = Ladder.step_up(posture, deltas.strategy, deltas.trust)
 
     deltas
     |> Map.put(:strategy, strategy)
@@ -103,7 +105,7 @@ defmodule TalesForge.Characters.Mind.Roll do
   end
 
   defp harden(%{strategy: "confess"}, strategy, _trust), do: strategy
-  defp harden(posture, strategy, trust), do: step_up(posture, strategy, trust)
+  defp harden(posture, strategy, trust), do: Ladder.step_up(posture, strategy, trust)
 
   defp intimidation_mood(mood) when mood in ["calm", "warm", "guarded"], do: "tense"
   defp intimidation_mood("tense"), do: "cornered"
@@ -135,45 +137,6 @@ defmodule TalesForge.Characters.Mind.Roll do
   end
 
   defp guard_secret(deltas, _posture), do: deltas
-
-  # The ladder of each starting strategy, as in Mind.Strategy: rung 0 is the start.
-  @ladders %{
-    "deny" => ["deny", "obfuscate", "threaten_quietly"],
-    "deflect" => ["deflect", "stall", "threaten_quietly"]
-  }
-
-  # One rung up the posture's ladder from current. A current that is not
-  # on the ladder steps to the rung after the start. The top rung stays.
-  defp step_up(%{strategy: "confess"}, _current, _trust), do: "confess"
-  defp step_up(_posture, "leave", _trust), do: "leave"
-  defp step_up(%{strategy: "bargain"}, _current, _trust), do: "bargain"
-
-  defp step_up(posture, current, trust) do
-    ladder = Map.get(@ladders, posture.strategy) || fallback_ladder(trust)
-    top = length(ladder) - 1
-    held = rung_of(ladder, current)
-    rung = if held < 0, do: min(1, top), else: min(held + 1, top)
-
-    case Enum.at(ladder, rung) do
-      "threaten_quietly" when trust <= -0.6 -> "leave"
-      strategy -> strategy
-    end
-  end
-
-  defp fallback_ladder(trust) when trust >= 0.3, do: ["bargain"]
-  defp fallback_ladder(trust) when trust <= 0.0, do: @ladders["deny"]
-  defp fallback_ladder(_trust), do: ["obfuscate", "stall", "threaten_quietly"]
-
-  defp rung_of(ladder, current) do
-    top = length(ladder) - 1
-
-    case Enum.find_index(ladder, &(&1 == current)) do
-      nil when current in ["threaten_quietly", "leave"] -> top
-      nil when current in ["obfuscate", "stall"] -> min(1, top)
-      nil -> -1
-      index -> index
-    end
-  end
 
   @doc "The short tail line of the roll, or nil."
   @spec line(t() | nil) :: String.t() | nil
