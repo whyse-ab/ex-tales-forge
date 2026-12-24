@@ -333,7 +333,7 @@ defmodule TalesForge.CreationGmLLMTest do
       system = Prompt.system(Canon.load("tin_valley"))
 
       assert system =~
-               "Escort a widows' mine through a winter squeeze before the Miners Guild takes it cheap."
+               "A small mining village on the border of Vallombre is running out of time, money, and men. Someone has to get the ore over the pass before the snow comes."
 
       assert system =~ "The story of the character must fit this opening premise."
       assert system =~ "It must not contradict how the character arrives in the adventure."

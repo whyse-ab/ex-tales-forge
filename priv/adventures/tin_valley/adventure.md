@@ -16,7 +16,7 @@ situation_lines:
 objective: See the widows' tin safe to Ferrow before the pass closes.
 unskilled_wage_copper_per_hour: 3
 title: Swords of Tin Valley
-blurb: Escort a widows' mine through a winter squeeze before the Miners Guild takes it cheap.
+blurb: A small mining village on the border of Vallombre is running out of time, money, and men. Someone has to get the ore over the pass before the snow comes.
 home_order: 1
 world: merovingia
 card_image: /images/prologue/tin_valley/valley_inn_doorway.webp
