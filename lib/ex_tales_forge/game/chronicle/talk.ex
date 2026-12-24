@@ -112,9 +112,10 @@ defmodule TalesForge.Game.Chronicle.Talk do
   defp narrate(%{outcome: {kind, _}} = said) when kind in [:ask, :said, :clarify],
     do: Question.finish(said, adapter())
 
-  # Speech, and `/skills`, which only lists the skills (#1055): no narrator.
+  # Speech, and the commands that only list (`/skills`, #1055, and `/leads`,
+  # #1241): no narrator. A narration of a list would describe the scene again.
   defp narrate(%{command: command} = said)
-       when is_nil(command) or command.verb == :skills,
+       when is_nil(command) or command.verb in [:skills, :leads],
        do: said |> Map.merge(%{narration: nil, prose: nil}) |> Map.drop([:session_id, :actor])
 
   defp narrate(%{session_id: session_id, actor: actor} = said) do
@@ -130,13 +131,13 @@ defmodule TalesForge.Game.Chronicle.Talk do
     }
 
     prose =
-      case adapter().speak(@narrator, Narration.text(narration), session_id: session_id) do
-        {:ok, prose} -> Prose.plain(prose)
-        {:error, _reason} -> nil
-      end
+      spoken(adapter().speak(@narrator, Narration.text(narration), session_id: session_id))
 
     said |> Map.merge(%{narration: narration, prose: prose}) |> Map.drop([:session_id, :actor])
   end
+
+  defp spoken({:ok, prose}), do: Prose.plain(prose)
+  defp spoken({:error, _reason}), do: nil
 
   defp adapter,
     do:

@@ -87,6 +87,30 @@ defmodule TalesForgeWeb.PlayLive.TinValleyPolishTest do
     end
   end
 
+  describe "/leads (#1241)" do
+    test "shows the leads only, calls no narrator, and stays the same after reload", %{
+      conn: conn,
+      view: view,
+      id: id
+    } do
+      view |> form("#action-form", %{message: "/leads"}) |> render_submit()
+      first = story(render(view))
+
+      assert [{"player", said}, {"engine", "You have no leads yet."}] =
+               Enum.drop_while(first, fn {_role, text} ->
+                 not String.ends_with?(text, "/leads")
+               end)
+
+      assert String.ends_with?(said, "/leads")
+
+      refute_received {:llm_speak, _system, _user}
+      refute_received {:jev_read, "/leads", _menu}
+
+      {:ok, _reloaded, html} = live(conn, ~p"/play/#{id}")
+      assert story(html) == first
+    end
+  end
+
   describe "the / button (#1054)" do
     test "a stale slash_type after the / button is undone by the change the fill sends", %{
       view: view

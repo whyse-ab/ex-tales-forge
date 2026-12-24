@@ -299,8 +299,15 @@ defmodule TalesForgeWeb.PlayComponents do
             mounted() {
               const input = this.el.querySelector("input[name=message]")
               const keys = ["ArrowDown", "ArrowUp", "Tab", "Enter"]
+              // Enter on a chip that only repeats the input submits the input
+              // (#1241): the chips can lag one change behind fast typing.
+              const repeatsInput = (chip) =>
+                chip.getAttribute("phx-value-fill").trim().toLowerCase() ===
+                input.value.trim().toLowerCase()
               input.addEventListener("keydown", (e) => {
-                if (!keys.includes(e.key) || !document.querySelector("[data-slash-fill]")) return
+                const chips = [...document.querySelectorAll("[data-slash-fill]")]
+                if (!keys.includes(e.key) || chips.length === 0) return
+                if (e.key === "Enter" && chips.some(repeatsInput)) return
                 e.preventDefault()
                 this.pushEvent("slash_key", {key: e.key})
               })
