@@ -129,3 +129,4 @@ Each file has:
 - [0114, Smoke check: structure, not prose](0114-smoke-check-structure-not-prose.md)
 - [0115, Data-driven character postures from live Chronicle facts](0115-data-driven-character-postures.md)
 - [0116, Character mind loop](0116-character-mind-loop.md)
+- [0117, Adventure blurb and premise are separate](0117-adventure-blurb-and-premise-are-separate.md)

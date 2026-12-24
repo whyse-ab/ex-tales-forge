@@ -17,6 +17,7 @@ objective: See the widows' tin safe to Ferrow before the pass closes.
 unskilled_wage_copper_per_hour: 3
 title: Swords of Tin Valley
 blurb: Escort a widows' mine through a winter squeeze before the Miners Guild takes it cheap.
+premise: You are the last sword that Elin Harrow hired in Ferrow. You travel with her company over the pass to Tin Valley, where the widows work their mine, and you arrive at the Valley Inn on the fourth evening.
 home_order: 1
 world: merovingia
 card_image: /images/prologue/tin_valley/valley_inn_doorway.webp
