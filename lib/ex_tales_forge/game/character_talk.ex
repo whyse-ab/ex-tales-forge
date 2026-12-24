@@ -1,7 +1,7 @@
 defmodule TalesForge.Game.CharacterTalk do
   @moduledoc """
   The game side of the character talk harness (#1218,
-  `TalesForge.Ops.CharacterTalk`). It starts a temporary session of an
+  `TalesForge.Ops.CharacterTalk`). It starts a temporary game of an
   adventure, sets up a scene on its chronicle, and plays one line of the
   player to one character through the real turn: the chronicle `/say`, the
   turn steps and the character voice call (`TalesForge.Game.CharacterVoice`).
@@ -10,7 +10,6 @@ defmodule TalesForge.Game.CharacterTalk do
 
   import Ecto.Query
 
-  alias TalesForge.Characters.Schemas.GameCharacter
   alias TalesForge.Game.Actions.GMReply
   alias TalesForge.Game.Actions.PlayerAction
   alias TalesForge.Game.Actions.SingleAction
@@ -33,7 +32,7 @@ defmodule TalesForge.Game.CharacterTalk do
   @type scene :: %{optional(atom()) => term()}
 
   @typedoc "One played line: the character's reply and the messages of its call."
-  @type exchange :: %{
+  @type turn :: %{
           reply: String.t() | nil,
           messages: [%{role: String.t(), content: String.t()}]
         }
@@ -41,34 +40,23 @@ defmodule TalesForge.Game.CharacterTalk do
   @typedoc "Gets the messages of the character voice call and returns the reply."
   @type caller :: ([map()] -> {:ok, String.t()} | {:error, term()}) | nil
 
-  @doc "Starts a temporary session of `adventure_id`, or says that the adventure is unknown."
+  @doc "Starts a temporary game of `adventure_id`, or says that the adventure is unknown."
   @spec open(String.t()) :: {:ok, Ecto.UUID.t()} | {:error, String.t()}
   def open(adventure_id) do
-    packs = Path.join(:code.priv_dir(:ex_tales_forge), "adventures")
+    adventures = Path.join(:code.priv_dir(:ex_tales_forge), "adventures")
 
     if is_binary(adventure_id) and Regex.match?(~r/^[a-z0-9_-]+$/, adventure_id) and
-         File.dir?(Path.join(packs, adventure_id)) do
-      {:ok, session} = Sessions.create_session(%{adventure_id: adventure_id})
-      {:ok, session.id}
+         File.dir?(Path.join(adventures, adventure_id)) do
+      {:ok, game} = Sessions.create_session(%{adventure_id: adventure_id})
+      {:ok, game.id}
     else
       {:error, "unknown adventure #{inspect(adventure_id)}"}
     end
   end
 
-  @doc "Sets up `scene` for the character `slug` in the session, or says what is unknown."
+  @doc "Sets up `scene` for the character `slug` in the game, or says what is unknown."
   @spec setup(Ecto.UUID.t(), String.t(), scene()) :: :ok | {:error, String.t()}
-  defdelegate setup(session_id, slug, scene), to: Scene
-
-  @doc "The people of the session, by slug."
-  @spec people(Ecto.UUID.t()) :: [%{slug: String.t(), name: String.t(), gm?: boolean()}]
-  def people(session_id) do
-    Repo.all(
-      from c in GameCharacter,
-        where: c.game_session_id == ^session_id,
-        order_by: [asc: c.slug],
-        select: %{slug: c.slug, name: c.name, gm?: c.controller == "gm"}
-    )
-  end
+  defdelegate setup(game_id, slug, scene), to: Scene
 
   @doc """
   Plays the player's `words` to the character `slug` as one real turn.
@@ -79,21 +67,21 @@ defmodule TalesForge.Game.CharacterTalk do
   the prompt and calls nothing; the reply is nil. The turn is stored, so the
   next turn's prompt has this talk in its recent talk.
   """
-  @spec say(%{session_id: Ecto.UUID.t(), slug: String.t(), words: String.t()}, keyword()) ::
-          {:ok, exchange()} | {:error, String.t()}
-  def say(%{session_id: session_id, slug: slug, words: words}, opts \\ []) do
+  @spec say(%{game_id: Ecto.UUID.t(), slug: String.t(), words: String.t()}, keyword()) ::
+          {:ok, turn()} | {:error, String.t()}
+  def say(%{game_id: game_id, slug: slug, words: words}, opts \\ []) do
     caller = opts[:caller]
-    line = "/say #{words} to #{name(session_id, slug)}"
-    player = Cast.player(session_id)
+    line = "/say #{words} to #{name(game_id, slug)}"
+    player = Cast.player(game_id)
 
-    case Talk.player(session_id, player, line) do
-      %{outcome: {:said, _text}} -> turn(%{id: session_id, caller: caller, opts: opts}, line)
+    case Talk.player(game_id, player, line) do
+      %{outcome: {:said, _text}} -> turn(%{id: game_id, caller: caller, opts: opts}, line)
       %{outcome: {:refused, reason}} -> {:error, "#{slug} does not hear you: #{reason}"}
       other -> {:error, "#{slug} does not hear you: #{inspect(Map.get(other, :outcome))}"}
     end
   end
 
-  defp turn(%{id: session_id, caller: caller, opts: opts}, line) do
+  defp turn(%{id: game_id, caller: caller, opts: opts}, line) do
     me = self()
     dry_run? = opts[:dry_run] == true
 
@@ -115,9 +103,9 @@ defmodule TalesForge.Game.CharacterTalk do
         action: %SingleAction{action_type: :talk}
       })
 
-    case Turn.run(session_id, {line, action}, said: true, adapters: adapters) do
+    case Turn.run(game_id, {line, action}, said: true, adapters: adapters) do
       {:ok, _payload} ->
-        reply = if dry_run?, do: nil, else: narrative(session_id)
+        reply = if dry_run?, do: nil, else: narrative(game_id)
         {:ok, %{reply: reply, messages: last_messages([])}}
 
       {:error, reason} ->
@@ -147,26 +135,26 @@ defmodule TalesForge.Game.CharacterTalk do
     end
   end
 
-  defp narrative(session_id) do
+  defp narrative(game_id) do
     Repo.one(
       from t in TurnRow,
-        where: t.game_session_id == ^session_id,
+        where: t.game_session_id == ^game_id,
         order_by: [desc: t.turn_number],
         limit: 1,
         select: t.narrative
     )
   end
 
-  @doc "Deletes the temporary session and its records, and the AI call rows of the session."
+  @doc "Deletes the temporary game and its records, and the AI call rows of the game."
   @spec close(Ecto.UUID.t()) :: :ok
-  def close(session_id) do
-    Repo.delete_all(from a in AICall, where: a.game_session_id == ^session_id)
-    Repo.delete_all(from s in GameSession, where: s.id == ^session_id)
+  def close(game_id) do
+    Repo.delete_all(from a in AICall, where: a.game_session_id == ^game_id)
+    Repo.delete_all(from s in GameSession, where: s.id == ^game_id)
     :ok
   end
 
-  defp name(session_id, slug) do
-    rows = TalesForge.Game.Chronicle.load(session_id)
-    Facts.name(rows, TalesForge.Game.Chronicle.Session.id(session_id, slug) || slug)
+  defp name(game_id, slug) do
+    rows = TalesForge.Game.Chronicle.load(game_id)
+    Facts.name(rows, TalesForge.Game.Chronicle.Session.id(game_id, slug) || slug)
   end
 end

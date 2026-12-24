@@ -11,7 +11,7 @@ defmodule Mix.Tasks.Character.Talk do
   The first form is interactive: it reads player lines from stdin until
   `/quit` or the end of input, and prints the character's reply after each
   line. The second form runs every turn of a JSON scene file in order and
-  prints a Markdown transcript.
+  prints a Markdown text.
 
   ## Options
 
@@ -27,7 +27,7 @@ defmodule Mix.Tasks.Character.Talk do
     * `--dry-run` — builds the scene and prints the assembled prompt of each
       turn, and calls no LLM.
     * `--scene` — the JSON scene file of the scripted runner.
-    * `--out` — writes the Markdown transcript to this file.
+    * `--out` — writes the Markdown text to this file.
   """
 
   use Mix.Task
@@ -73,8 +73,8 @@ defmodule Mix.Tasks.Character.Talk do
 
   defp scripted(opts) do
     with {:ok, scene} <- CharacterTalk.read_scene(opts[:scene]),
-         {:ok, exchanges} <- CharacterTalk.run_file(opts[:scene], run_opts(opts)) do
-      unless opts[:dry_run], do: output(opts, CharacterTalk.markdown(scene, exchanges))
+         {:ok, turns} <- CharacterTalk.run_file(opts[:scene], run_opts(opts)) do
+      unless opts[:dry_run], do: output(opts, CharacterTalk.markdown(scene, turns))
       :ok
     end
   end
@@ -96,7 +96,7 @@ defmodule Mix.Tasks.Character.Talk do
       |> put_list(:witnesses, opts[:witnesses])
 
     case CharacterTalk.repl(scene, &read_line/0, run_opts(opts)) do
-      {:ok, _exchanges} -> :ok
+      {:ok, _turns} -> :ok
       error -> error
     end
   end

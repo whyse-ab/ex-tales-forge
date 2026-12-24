@@ -7,8 +7,8 @@ defmodule TalesForge.Ops.CharacterTalk do
   (`TalesForge.Game.CharacterTalk.open/1`), sets up the scene on its
   chronicle (place, trust, items, witnesses, known, player name and sex),
   and plays each player line to the character through the real turn and the
-  character voice call (`TalesForge.Game.CharacterVoice`). Each exchange is
-  stored in the chronicle talk history, so a later turn has the earlier talk.
+  character voice call (`TalesForge.Game.CharacterVoice`). Each turn is
+  stored in the chronicle talk record, so a later turn has the earlier talk.
   The temporary game is deleted when the run ends, also on an error.
 
   `mix character.talk` is the command line of this module.
@@ -23,8 +23,8 @@ defmodule TalesForge.Ops.CharacterTalk do
   """
   @type scene :: %{optional(atom()) => term()}
 
-  @typedoc "One exchange: the player line, the reply (nil on a dry run) and the messages of the call."
-  @type exchange :: %{player: String.t(), reply: String.t() | nil, messages: [map()]}
+  @typedoc "One turn: the player line, the reply (nil on a dry run) and the messages of the call."
+  @type turn :: %{player: String.t(), reply: String.t() | nil, messages: [map()]}
 
   @typedoc """
   Run options: `:caller` (the LLM caller, nil for the configured adapter),
@@ -35,10 +35,10 @@ defmodule TalesForge.Ops.CharacterTalk do
   @scene_keys ~w(place trust items witnesses known player_name player_sex)
 
   @doc """
-  Runs the scripted `scene` and returns the exchanges. The scene is a map
+  Runs the scripted `scene` and returns the turns. The scene is a map
   with string or atom keys.
   """
-  @spec run_scene(map(), opts()) :: {:ok, [exchange()]} | {:error, String.t()}
+  @spec run_scene(map(), opts()) :: {:ok, [turn()]} | {:error, String.t()}
   def run_scene(scene, opts \\ []) do
     scene = normalize(scene)
 
@@ -50,7 +50,7 @@ defmodule TalesForge.Ops.CharacterTalk do
   end
 
   @doc "Reads a JSON scene file and runs it (`run_scene/2`)."
-  @spec run_file(Path.t(), opts()) :: {:ok, [exchange()]} | {:error, String.t()}
+  @spec run_file(Path.t(), opts()) :: {:ok, [turn()]} | {:error, String.t()}
   def run_file(path, opts \\ []) do
     with {:ok, scene} <- read_scene(path), do: run_scene(scene, opts)
   end
@@ -84,10 +84,10 @@ defmodule TalesForge.Ops.CharacterTalk do
   @doc """
   Starts the scene and plays lines read with `read_line` (a function that
   returns the next line, or `:eof`) until `/quit` or the end of input.
-  Returns the exchanges.
+  Returns the turns.
   """
   @spec repl(scene(), (-> String.t() | :eof), opts()) ::
-          {:ok, [exchange()]} | {:error, String.t()}
+          {:ok, [turn()]} | {:error, String.t()}
   def repl(scene, read_line, opts \\ []) do
     scene = normalize(scene)
 
@@ -118,7 +118,7 @@ defmodule TalesForge.Ops.CharacterTalk do
     turns
     |> Enum.reduce_while({:ok, []}, fn line, {:ok, done} ->
       case play(run, line) do
-        {:ok, exchange} -> {:cont, {:ok, [exchange | done]}}
+        {:ok, turn} -> {:cont, {:ok, [turn | done]}}
         {:error, message} -> {:halt, {:error, message}}
       end
     end)
@@ -144,10 +144,10 @@ defmodule TalesForge.Ops.CharacterTalk do
 
   defp repl_turn(run, text, done) do
     case play(run, text) do
-      {:ok, exchange} ->
-        unless run.opts[:dry_run], do: print(run.opts, (exchange.reply || "") <> "
+      {:ok, turn} ->
+        unless run.opts[:dry_run], do: print(run.opts, (turn.reply || "") <> "
 ")
-        loop(run, [exchange | done])
+        loop(run, [turn | done])
 
       {:error, message} ->
         {:error, message}
@@ -159,13 +159,13 @@ defmodule TalesForge.Ops.CharacterTalk do
     say_opts = [dry_run: opts[:dry_run] == true, caller: opts[:caller]]
 
     case GameTalk.say(
-           %{session_id: run.id, slug: run.scene[:character], words: line},
+           %{game_id: run.id, slug: run.scene[:character], words: line},
            say_opts
          ) do
       {:ok, %{reply: reply, messages: messages}} ->
-        exchange = %{player: line, reply: reply, messages: messages}
+        turn = %{player: line, reply: reply, messages: messages}
         if opts[:show_prompt] || opts[:dry_run], do: print(opts, prompt_text(messages))
-        {:ok, exchange}
+        {:ok, turn}
 
       {:error, message} ->
         {:error, message}
@@ -184,10 +184,10 @@ defmodule TalesForge.Ops.CharacterTalk do
   defp print(opts, text), do: (opts[:print] || (&IO.write/1)).(text)
 
   @doc """
-  The Markdown transcript of a scripted `scene` and its `exchanges`.
+  The Markdown text of a scripted `scene` and its `turns`.
   """
-  @spec markdown(map(), [exchange()]) :: String.t()
-  def markdown(scene, exchanges) do
+  @spec markdown(map(), [turn()]) :: String.t()
+  def markdown(scene, turns) do
     scene = normalize(scene)
 
     head = [
@@ -212,15 +212,15 @@ defmodule TalesForge.Ops.CharacterTalk do
 
     known = if scene[:known], do: ["- Known: the character knows the player's name"], else: []
 
-    turns =
-      exchanges
+    blocks =
+      turns
       |> Enum.with_index(1)
-      |> Enum.flat_map(fn {exchange, n} ->
-        reply = if exchange.reply in [nil, ""], do: "_(dry run: no reply)_", else: exchange.reply
-        ["", "## Turn #{n}", "", "**Player:** #{exchange.player}", "", "**Reply:** #{reply}"]
+      |> Enum.flat_map(fn {turn, n} ->
+        reply = if turn.reply in [nil, ""], do: "_(dry run: no reply)_", else: turn.reply
+        ["", "## Turn #{n}", "", "**Player:** #{turn.player}", "", "**Reply:** #{reply}"]
       end)
 
-    Enum.join(head ++ details ++ known ++ turns, "\n") <> "\n"
+    Enum.join(head ++ details ++ known ++ blocks, "\n") <> "\n"
   end
 
   defp show(list) when is_list(list), do: Enum.join(list, ", ")
@@ -234,7 +234,7 @@ defmodule TalesForge.Ops.CharacterTalk do
     end
   end
 
-  # String keys to atoms, and the `player` object to `player_name` and `player_sex`.
+  # String keys to atoms, and the `player` map to `player_name` and `player_sex`.
   defp normalize(scene) do
     scene
     |> Enum.map(fn {k, v} -> {key(k), v} end)

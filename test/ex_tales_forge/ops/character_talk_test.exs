@@ -3,8 +3,7 @@ defmodule TalesForge.Ops.CharacterTalkTest do
   The character talk harness (#1218). The LLM caller is a stub, so no test
   calls the network.
   """
-  # async: false - the stub records prompts in the test process, and the
-  # harness starts sessions of its own.
+  # async: false - the stub records prompts in the test process, and the harness starts games of its own.
   use TalesForge.DataCase, async: false
 
   alias TalesForge.Characters.Schemas.GameCharacter
@@ -17,7 +16,7 @@ defmodule TalesForge.Ops.CharacterTalkTest do
 
   defp counts do
     %{
-      sessions: Repo.aggregate(GameSession, :count),
+      games: Repo.aggregate(GameSession, :count),
       events: Repo.aggregate(SessionEvent, :count),
       turns: Repo.aggregate(Turn, :count),
       characters: Repo.aggregate(GameCharacter, :count)
@@ -43,7 +42,7 @@ defmodule TalesForge.Ops.CharacterTalkTest do
   end
 
   describe "scene setup" do
-    test "the prompt has the place, witnesses, items, trust, player identity and turn 2 talk history" do
+    test "the prompt has the place, witnesses, items, trust, player identity and turn 2 talk record" do
       scene = %{
         adventure: "tin_valley",
         character: "aldo_of_brennick",
@@ -57,9 +56,9 @@ defmodule TalesForge.Ops.CharacterTalkTest do
         turns: ["I found this wagon pin by the old tunnel.", "Where did you go at dusk?"]
       }
 
-      assert {:ok, exchanges} = CharacterTalk.run_scene(scene, caller: stub())
-      assert length(exchanges) == 2
-      assert Enum.all?(exchanges, &(&1.reply == "Aldo says little."))
+      assert {:ok, turns} = CharacterTalk.run_scene(scene, caller: stub())
+      assert length(turns) == 2
+      assert Enum.all?(turns, &(&1.reply == "Aldo says little."))
 
       [first, second] = prompts()
 
@@ -88,7 +87,7 @@ defmodule TalesForge.Ops.CharacterTalkTest do
         turns: ["Hello."]
       }
 
-      assert {:ok, _exchanges} = CharacterTalk.run_scene(scene, caller: stub())
+      assert {:ok, _turns} = CharacterTalk.run_scene(scene, caller: stub())
       [prompt] = prompts()
       assert prompt =~ "a man (he/him)"
       refute prompt =~ "speaking to you is Tom"
@@ -103,26 +102,26 @@ defmodule TalesForge.Ops.CharacterTalkTest do
 
       caller = fn _messages -> flunk("the dry run called the LLM") end
 
-      assert {:ok, exchanges} =
+      assert {:ok, turns} =
                CharacterTalk.run_scene(scene,
                  caller: caller,
                  dry_run: true,
                  print: fn _ -> :ok end
                )
 
-      assert Enum.map(exchanges, & &1.reply) == [nil, nil]
-      assert List.last(exchanges).messages |> List.last() |> Map.get(:content) =~ "Again."
+      assert Enum.map(turns, & &1.reply) == [nil, nil]
+      assert List.last(turns).messages |> List.last() |> Map.get(:content) =~ "Again."
     end
   end
 
   describe "scripted scene file" do
-    test "runs the starter scene and writes the Markdown transcript" do
+    test "runs the starter scene and writes the Markdown text" do
       assert {:ok, scene} = CharacterTalk.read_scene(@scene_file)
 
-      assert {:ok, exchanges} =
+      assert {:ok, turns} =
                CharacterTalk.run_file(@scene_file, caller: stub("Aldo looks away."))
 
-      assert CharacterTalk.markdown(scene, exchanges) == """
+      assert CharacterTalk.markdown(scene, turns) == """
              # Character talk: aldo_of_brennick
 
              - Adventure: tin_valley
@@ -170,8 +169,8 @@ defmodule TalesForge.Ops.CharacterTalkTest do
       print = fn text -> Agent.update(out, &[text | &1]) end
 
       scene = %{adventure: "tin_valley", character: "aldo_of_brennick"}
-      assert {:ok, exchanges} = CharacterTalk.repl(scene, read_line, caller: stub(), print: print)
-      assert Enum.map(exchanges, & &1.player) == ["Hello.", "Who are you?"]
+      assert {:ok, turns} = CharacterTalk.repl(scene, read_line, caller: stub(), print: print)
+      assert Enum.map(turns, & &1.player) == ["Hello.", "Who are you?"]
 
       assert Agent.get(out, & &1) |> Enum.reverse() == [
                "Aldo says little.\n",

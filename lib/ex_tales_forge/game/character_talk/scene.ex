@@ -1,12 +1,12 @@
 defmodule TalesForge.Game.CharacterTalk.Scene do
   @moduledoc """
-  Sets up the scene of a character talk session (#1218) on its chronicle:
+  Sets up the scene of a character talk game (#1218) on its chronicle:
 
     * `:place`: the player, the character and the witnesses are at this place
       (default: the place where the character starts);
-    * `:witnesses`: only these people, the player and the character are at the
-      place; every other person there goes to no place. Without it, and
-      without a place, the people stay where they are;
+    * `:witnesses`: only these characters, the player and the character are at the
+      place; every other character there goes to no place. Without it, and
+      without a place, the characters stay where they are;
     * `:items`: these items lie in the scene place, where the character sees
       them (a new `thing` fact names an item that the chronicle does not know
       yet);
@@ -28,49 +28,49 @@ defmodule TalesForge.Game.CharacterTalk.Scene do
 
   @doc "Sets up `scene` for the character `slug`, or says what is unknown."
   @spec setup(Ecto.UUID.t(), String.t(), map()) :: :ok | {:error, String.t()}
-  def setup(session_id, slug, scene) do
-    people = people(session_id)
-    rows = Chronicle.load(session_id)
+  def setup(game_id, slug, scene) do
+    characters = characters(game_id)
+    rows = Chronicle.load(game_id)
 
-    with {:ok, character} <- character(people, slug),
-         :ok <- known_people(people, scene[:witnesses] || []),
+    with {:ok, character} <- character(characters, slug),
+         :ok <- known_characters(characters, scene[:witnesses] || []),
          {:ok, place} <- place(rows, scene[:place], character),
          :ok <- player_sex(scene[:player_sex]) do
       ctx = %{
-        session_id: session_id,
+        game_id: game_id,
         rows: rows,
-        people: people,
+        characters: characters,
         character: character,
-        player: Cast.player(session_id),
+        player: Cast.player(game_id),
         place: place,
         scene: scene
       }
 
       facts = move_facts(ctx) ++ item_facts(ctx) ++ knows(ctx)
-      _rows = Chronicle.run(session_id, {:seed, facts})
+      _rows = Chronicle.run(game_id, {:seed, facts})
       trust(ctx, slug)
       player_identity(ctx)
       :ok
     end
   end
 
-  defp people(session_id) do
+  defp characters(game_id) do
     Repo.all(
       from c in GameCharacter,
-        where: c.game_session_id == ^session_id,
+        where: c.game_session_id == ^game_id,
         select: %{id: c.id, slug: c.slug, gm?: c.controller == "gm"}
     )
   end
 
-  defp character(people, slug) do
-    case Enum.find(people, &(&1.slug == slug and &1.gm?)) do
+  defp character(characters, slug) do
+    case Enum.find(characters, &(&1.slug == slug and &1.gm?)) do
       nil -> {:error, "unknown character slug #{inspect(slug)}"}
-      person -> {:ok, person}
+      character -> {:ok, character}
     end
   end
 
-  defp known_people(people, witnesses) do
-    slugs = for p <- people, p.gm?, do: p.slug
+  defp known_characters(characters, witnesses) do
+    slugs = for p <- characters, p.gm?, do: p.slug
 
     case Enum.reject(witnesses, &(&1 in slugs)) do
       [] -> :ok
@@ -93,7 +93,7 @@ defmodule TalesForge.Game.CharacterTalk.Scene do
   defp scene_place(%{place: :keep} = ctx), do: Containers.holder(ctx.rows, ctx.character.id)
   defp scene_place(%{place: place}), do: place
 
-  # Without a place and without witnesses, the people stay where they are.
+  # Without a place and without witnesses, the characters stay where they are.
   defp move_facts(%{place: :keep, scene: scene}) when not is_map_key(scene, :witnesses), do: []
 
   defp move_facts(ctx) do
@@ -104,7 +104,7 @@ defmodule TalesForge.Game.CharacterTalk.Scene do
   end
 
   defp stay(ctx) do
-    ids = Map.new(ctx.people, &{&1.slug, &1.id})
+    ids = Map.new(ctx.characters, &{&1.slug, &1.id})
     witnesses = Enum.map(ctx.scene[:witnesses] || [], &ids[&1])
     Enum.uniq([ctx.player, ctx.character.id | witnesses])
   end
@@ -148,7 +148,7 @@ defmodule TalesForge.Game.CharacterTalk.Scene do
 
   defp trust(%{scene: scene} = ctx, slug) do
     if is_number(scene[:trust]) do
-      {:ok, _score} = Relationships.put(ctx.session_id, slug, scene[:trust])
+      {:ok, _score} = Relationships.put(ctx.game_id, slug, scene[:trust])
     end
 
     :ok
@@ -160,7 +160,7 @@ defmodule TalesForge.Game.CharacterTalk.Scene do
     :ok
   end
 
-  # The chronicle keeps a person's name on its `thing` fact. The chronicle is
+  # The chronicle keeps a character's name on its `thing` fact. The chronicle is
   # append-only, and the name read takes the first `thing` fact of an id, so
   # the old fact is deleted and booked again with the new name.
   defp rename(ctx, name) do
@@ -170,14 +170,14 @@ defmodule TalesForge.Game.CharacterTalk.Scene do
     events =
       Repo.all(
         from e in SessionEvent,
-          where: e.game_session_id == ^ctx.session_id and e.kind == "chronicle.fact",
+          where: e.game_session_id == ^ctx.game_id and e.kind == "chronicle.fact",
           where: fragment("?->>'fact'", e.payload) == "thing",
           where: fragment("?->>'id'", e.payload) == ^player
       )
 
     Enum.each(events, fn event ->
       Repo.delete_all(from e in SessionEvent, where: e.id == ^event.id)
-      _rows = Chronicle.run(ctx.session_id, {:seed, [Map.put(event.payload, "name", name)]})
+      _rows = Chronicle.run(ctx.game_id, {:seed, [Map.put(event.payload, "name", name)]})
     end)
   end
 
