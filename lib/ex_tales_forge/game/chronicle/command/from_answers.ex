@@ -5,6 +5,7 @@ defmodule TalesForge.Game.Chronicle.Command.FromAnswers do
   """
 
   alias TalesForge.Game.Chronicle.Command
+  alias TalesForge.Game.Chronicle.Command.FromAnswers.Answers
   alias TalesForge.Game.Chronicle.Commands.Grammar
   alias TalesForge.Game.Chronicle.Commands.Seller
   alias TalesForge.Game.Chronicle.Facts
@@ -23,7 +24,8 @@ defmodule TalesForge.Game.Chronicle.Command.FromAnswers do
           {:ok, Command.t()} | {:clarify, map()} | nil
   def build({rows, actor, menu}, text, answers) do
     with grammar when is_map(grammar) <- Enum.find(menu.verbs, &(&1.verb == answers[:verb])) do
-      grammar = speech_unless_lead(grammar, {menu, answers, text})
+      chosen = speech_unless_lead(grammar, {menu, answers, text})
+      grammar = Answers.travel_first(chosen, {menu, answers, text}, {rows, actor})
 
       filled =
         ItemWords.adjust_pick_up(
@@ -57,7 +59,7 @@ defmodule TalesForge.Game.Chronicle.Command.FromAnswers do
 
   defp ok_command({rows, actor, text}, grammar, filled) do
     args = Map.new(filled, fn {arg, value} -> {Command.slot(arg.type), value} end)
-    Seller.fill(rows, said({rows, actor}, grammar, {args, text}))
+    Seller.fill(rows, Answers.said({rows, actor}, grammar, {args, text}))
   end
 
   defp fill_way_out({rows, actor, text}, grammar, {filled, arg}) do
@@ -90,55 +92,6 @@ defmodule TalesForge.Game.Chronicle.Command.FromAnswers do
     Enum.find(grammar.args, fn arg ->
       not arg.optional and not List.keymember?(filled, arg, 0)
     end)
-  end
-
-  defp said({rows, actor}, %{verb: "/say"} = grammar, {args, text}) do
-    {who, typed} = Command.resolve(rows, :who, args[:who])
-
-    %Command{
-      verb: :say,
-      grammar: grammar,
-      actor: actor,
-      words: String.trim(text),
-      who: who,
-      typed: if(typed, do: %{who: typed}, else: %{}),
-      input: text
-    }
-  end
-
-  defp said(who, grammar, {args, text}) do
-    args = counted(grammar, args)
-    Command.new(who, grammar, {named(grammar, args), text})
-  end
-
-  defp named(grammar, args) do
-    Map.new(grammar.args, fn arg -> {arg.name, args[Command.slot(arg.type)]} end)
-    |> Map.reject(fn {_name, value} -> is_nil(value) end)
-  end
-
-  defp counted(grammar, args) do
-    case {Enum.find(grammar.args, &(Command.slot(&1.type) == :what)), args[:what]} do
-      {%{type: type}, value} when is_binary(value) ->
-        Map.put(args, :what, count(type, value))
-
-      _other ->
-        args
-    end
-  end
-
-  defp count(type, value) do
-    case Grammar.read(type, value |> String.downcase() |> String.split()) do
-      {:ok, {:coins, _copper} = coins} -> coins
-      {:ok, {want, item}} -> {want, cased(value, item)}
-      _unclear -> {:all, value}
-    end
-  end
-
-  defp cased(value, item) do
-    case Regex.run(~r/#{Regex.escape(item)}/iu, value) do
-      [match] -> match
-      _none -> item
-    end
   end
 
   defp value(%{type: :words}, {_menu, _answers, text}), do: String.trim(text)
