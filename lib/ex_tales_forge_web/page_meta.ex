@@ -62,7 +62,7 @@ defmodule TalesForgeWeb.PageMeta do
       assign(assigns,
         title: assigns[:page_title] || @default_title,
         description: description(assigns[:page_description]),
-        url: page_url(assigns[:path] || "/"),
+        url: page_url(assigns[:path]),
         image: image_url(),
         theme: @theme_color
       )
