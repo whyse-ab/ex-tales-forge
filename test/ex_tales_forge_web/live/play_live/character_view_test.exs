@@ -167,4 +167,52 @@ defmodule TalesForgeWeb.PlayLive.CharacterViewTest do
     assert PlayCharacterView.about(memories, %{name: "", known?: true}) == []
     assert PlayCharacterView.about(memories, %{name: "   ", known?: true}) == []
   end
+
+  test "What you know shows a mind observation for Aldo and never shows Secret, Tells or When pressed (#1238)",
+       %{
+         conn: conn,
+         session: session
+       } do
+    alias TalesForge.Game.Chronicle.Cast
+    alias TalesForge.Game.Chronicle.Memories
+    alias TalesForge.Game.Chronicle.Session, as: ChronicleSession
+
+    player = Cast.player(session.id)
+    aldo_id = ChronicleSession.id(session.id, "aldo_of_brennick")
+
+    rows = Chronicle.load(session.id)
+
+    obs =
+      Memories.mind(rows, %{
+        character_id: "aldo_of_brennick",
+        name: "Aldo of Brennick",
+        turn_number: 1,
+        text: "Aldo of Brennick went cold when pressed."
+      })
+
+    _ =
+      Chronicle.run(
+        session.id,
+        {:seed, [%{"fact" => "knows", "who" => player, "person" => aldo_id}]}
+      )
+
+    for row <- obs do
+      _ = Chronicle.run(session.id, {:seed, [row.payload]})
+    end
+
+    {:ok, fresh_view, _html} = live(log_in_admin(conn), ~p"/play/#{session.id}")
+    open(fresh_view, "#play-sheet-panel-scene", "aldo_of_brennick")
+    html = fresh_view |> element("#character-view") |> render()
+
+    assert has_element?(
+             fresh_view,
+             "#character-known",
+             "Aldo of Brennick went cold when pressed."
+           )
+
+    refute html =~ "## Secret"
+    refute html =~ "## Tells"
+    refute html =~ "## When pressed"
+    refute html =~ "Guild"
+  end
 end

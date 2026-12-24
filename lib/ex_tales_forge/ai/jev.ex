@@ -51,6 +51,14 @@ defmodule TalesForge.AI.Jev do
           {:ok, %{atom() => String.t() | nil}} | :none
   defdelegate pick(text, questions, opts), to: Pick
 
+  @doc """
+  Same as `pick/3`, returning `{:error, reason}` when the call fails
+  (`TalesForge.AI.Jev.Pick.Result.pick/3`).
+  """
+  @spec pick_result(String.t(), keyword(Pick.Question.t()), keyword()) ::
+          {:ok, %{atom() => String.t() | nil}} | {:error, term()} | :none
+  defdelegate pick_result(text, questions, opts), to: TalesForge.AI.Jev.Pick.Result, as: :pick
+
   @doc "The Jev request of a pick (`TalesForge.AI.Jev.Pick.Request.new/3`)."
   @spec pick_request(String.t(), keyword(Pick.Question.t()), keyword()) ::
           {:ok, Pick.Request.t()} | :none

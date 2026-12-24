@@ -139,17 +139,53 @@ defmodule TalesForge.Ops.CharacterTalkTest do
 
              **Reply:** Aldo looks away.
 
+             **Trace:**
+
+             ```text
+             gut: fallback (INTENT_JEV off)
+             move: pressure
+             trust: 0.00 -> -0.15
+             mood: calm -> tense
+             posture: default -> confronted_privately_guarded
+             pressure: 1 | strategy: deny
+             witnesses: none (posture witness: no) | evidence: yes
+             ```
+
              ## Turn 2
 
              **Player:** Old Rook saw a broad-shouldered man in a soldier's cloak walk toward the west road at dusk. Was that you?
 
              **Reply:** Aldo looks away.
 
+             **Trace:**
+
+             ```text
+             gut: fallback (INTENT_JEV off)
+             move: pressure
+             trust: -0.15 -> -0.30
+             mood: tense -> guarded
+             posture: confronted_privately_guarded -> confronted_privately_guarded
+             pressure: 2 | strategy: obfuscate
+             witnesses: none (posture witness: no) | evidence: yes
+             ```
+
              ## Turn 3
 
              **Player:** I only want the wagons to roll on time. Tell me the truth and I will keep it between us.
 
              **Reply:** Aldo looks away.
+
+             **Trace:**
+
+             ```text
+             gut: fallback (INTENT_JEV off)
+             move: pressure
+             trust: -0.30 -> -0.45
+             mood: guarded -> angry
+             posture: confronted_privately_guarded -> confronted_privately_guarded
+             pressure: 3 | strategy: threaten_quietly
+             witnesses: none (posture witness: no) | evidence: yes
+             ```
              """
     end
   end
@@ -172,10 +208,14 @@ defmodule TalesForge.Ops.CharacterTalkTest do
       assert {:ok, turns} = CharacterTalk.repl(scene, read_line, caller: stub(), print: print)
       assert Enum.map(turns, & &1.player) == ["Hello.", "Who are you?"]
 
-      assert Agent.get(out, & &1) |> Enum.reverse() == [
-               "Aldo says little.\n",
-               "Aldo says little.\n"
-             ]
+      printed = Agent.get(out, & &1) |> Enum.reverse()
+      assert length(printed) == 4
+      assert Enum.at(printed, 0) == "Aldo says little.\n"
+      assert Enum.at(printed, 1) =~ "[trace]"
+      assert Enum.at(printed, 1) =~ "trust: 0.00 -> 0.05"
+      assert Enum.at(printed, 2) == "Aldo says little.\n"
+      assert Enum.at(printed, 3) =~ "[trace]"
+      assert Enum.at(printed, 3) =~ "trust: 0.05 -> 0.10"
     end
   end
 
@@ -240,6 +280,171 @@ defmodule TalesForge.Ops.CharacterTalkTest do
     test "missing scene file" do
       assert {:error, "missing scene file priv/evals/scenes/missing.json"} =
                CharacterTalk.run_file("priv/evals/scenes/missing.json")
+    end
+  end
+
+  describe "turn trace and eval scenes (#1238)" do
+    setup do
+      endpoints = Application.get_env(:jev, :endpoints)
+      mode = Application.get_env(:ex_tales_forge, :intent_jev)
+
+      on_exit(fn ->
+        Application.put_env(:jev, :endpoints, endpoints)
+
+        if mode,
+          do: Application.put_env(:ex_tales_forge, :intent_jev, mode),
+          else: Application.delete_env(:ex_tales_forge, :intent_jev)
+      end)
+
+      :ok
+    end
+
+    defp with_jev_key do
+      Application.put_env(:ex_tales_forge, :intent_jev, :on)
+
+      Application.put_env(:jev, :endpoints,
+        intent: [base_url: "https://api.typesafe.ai", api_key: "test-key", model: "jev-1.13.0"]
+      )
+    end
+
+    defp stub_jev_counted(reply) do
+      me = self()
+
+      Req.Test.stub(Jev.HTTP, fn conn ->
+        send(me, :jev_call)
+        reply.(conn)
+      end)
+    end
+
+    defp count_msg(tag, acc \\ 0) do
+      receive do
+        ^tag -> count_msg(tag, acc + 1)
+      after
+        0 -> acc
+      end
+    end
+
+    test "stubbed Jev tag prints tag, facts floor, before -> after values, and makes no extra calls" do
+      with_jev_key()
+      # :o5 is polite_inquiry; pins in the scene trigger the structured-facts floor.
+      stub_jev_counted(&Jev.Test.respond(&1, gut: :o5))
+
+      me = self()
+
+      caller = fn _messages ->
+        send(me, :llm_call)
+        {:ok, "Aldo says nothing."}
+      end
+
+      scene = %{
+        adventure: "tin_valley",
+        character: "aldo_of_brennick",
+        place: "valley_inn",
+        trust: 0,
+        items: ["wagon_pin", "water_gate_pin"],
+        witnesses: ["marit_harrow"],
+        known: true,
+        turns: ["Good evening, Aldo.", "Wait, what about these pins?"]
+      }
+
+      assert {:ok, [t1, t2] = turns} = CharacterTalk.run_scene(scene, caller: caller)
+
+      # Exact call counts: 1 Jev call and 1 LLM call per turn.
+      assert count_msg(:jev_call) == 2
+      assert count_msg(:llm_call) == 2
+
+      md = CharacterTalk.markdown(scene, turns)
+      assert md =~ "gut: polite_inquiry"
+      assert md =~ "move: exposed (facts floor)"
+      assert md =~ "witnesses: marit_harrow (posture witness: yes) | evidence: yes"
+
+      # Before values on turn 2 match after values on turn 1.
+      assert t2.mind_step.deltas.trust_before == t1.mind_step.deltas.trust
+      assert t2.mind_step.deltas.mood_before == t1.mind_step.deltas.mood
+      assert t2.mind_step.deltas.posture_before == t1.mind_step.deltas.posture_id
+    end
+
+    test "fallback reasons appear in trace for Jev off, not configured, timeout, 403 and none" do
+      scene = %{
+        adventure: "tin_valley",
+        character: "aldo_of_brennick",
+        place: "valley_inn",
+        items: ["wagon_pin"],
+        witnesses: [],
+        turns: ["Are these yours?"]
+      }
+
+      # 1. INTENT_JEV off
+      Application.put_env(:ex_tales_forge, :intent_jev, :off)
+      {:ok, [t_off]} = CharacterTalk.run_scene(scene, caller: stub())
+      assert CharacterTalk.trace(t_off.mind_step) =~ "gut: fallback (INTENT_JEV off)"
+      assert CharacterTalk.trace(t_off.mind_step) =~ "move: pressure"
+
+      # 2. Jev not configured
+      Application.put_env(:ex_tales_forge, :intent_jev, :on)
+
+      Application.put_env(:jev, :endpoints,
+        intent: [base_url: "https://api.typesafe.ai", api_key: nil, model: "jev-1.13.0"]
+      )
+
+      {:ok, [t_nocfg]} = CharacterTalk.run_scene(scene, caller: stub())
+      assert CharacterTalk.trace(t_nocfg.mind_step) =~ "gut: fallback (Jev not configured)"
+
+      # 3. Timeout, 403, none
+      with_jev_key()
+
+      cases = [
+        {&Req.Test.transport_error(&1, :timeout), "gut: fallback (timeout)"},
+        {&Jev.Test.error(&1, 403, "forbidden"), "gut: fallback (error (HTTP 403))"},
+        {&Jev.Test.respond(&1, gut: :none), "gut: fallback (none)"}
+      ]
+
+      for {reply, expected} <- cases do
+        stub_jev_counted(reply)
+        {:ok, [t]} = CharacterTalk.run_scene(scene, caller: stub())
+        assert CharacterTalk.trace(t.mind_step) =~ expected
+        assert CharacterTalk.trace(t.mind_step) =~ "move: pressure"
+        assert count_msg(:jev_call) == 1
+      end
+    end
+
+    test "dry run prints the trace and calls no LLM, and nil mind_step prints no mind step" do
+      {:ok, out} = Agent.start_link(fn -> [] end)
+      print = fn text -> Agent.update(out, &[text | &1]) end
+      caller = fn _messages -> flunk("the dry run called the LLM") end
+
+      scene = %{
+        adventure: "tin_valley",
+        character: "aldo_of_brennick",
+        turns: ["Good evening, Aldo."]
+      }
+
+      assert {:ok, [turn]} =
+               CharacterTalk.run_scene(scene, caller: caller, dry_run: true, print: print)
+
+      printed = Agent.get(out, & &1) |> Enum.reverse() |> Enum.join()
+      assert printed =~ "[trace]"
+      assert printed =~ "trust: 0.00 -> 0.05"
+      assert turn.reply == nil
+
+      assert CharacterTalk.trace(nil) == "no mind step"
+
+      assert CharacterTalk.markdown(scene, [%{player: "Hello", reply: "Hi", mind_step: nil}]) =~
+               "**Trace:** no mind step"
+    end
+
+    test "every scene file in priv/evals/scenes/ loads and runs under dry_run without error" do
+      files = Path.wildcard("priv/evals/scenes/*.json") |> Enum.sort()
+      assert length(files) >= 6
+
+      for file <- files do
+        assert {:ok, turns} =
+                 CharacterTalk.run_file(file, dry_run: true, print: fn _ -> :ok end),
+               "scene #{file} failed"
+
+        assert turns != [], "scene #{file} had no turns"
+        assert Enum.all?(turns, &is_map(&1.mind_step)), "scene #{file} missing mind_step"
+      end
     end
   end
 end

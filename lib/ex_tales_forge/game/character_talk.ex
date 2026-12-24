@@ -10,14 +10,13 @@ defmodule TalesForge.Game.CharacterTalk do
 
   import Ecto.Query
 
-  alias TalesForge.Game.Actions.GMReply
   alias TalesForge.Game.Actions.PlayerAction
   alias TalesForge.Game.Actions.SingleAction
+  alias TalesForge.Game.CharacterTalk.Capture
   alias TalesForge.Game.CharacterTalk.Scene
   alias TalesForge.Game.Chronicle.Cast
   alias TalesForge.Game.Chronicle.Facts
   alias TalesForge.Game.Chronicle.Talk
-  alias TalesForge.Game.Effects
   alias TalesForge.Game.Schemas.GameSession
   alias TalesForge.Game.Schemas.Turn, as: TurnRow
   alias TalesForge.Game.Sessions
@@ -31,10 +30,11 @@ defmodule TalesForge.Game.CharacterTalk do
   """
   @type scene :: %{optional(atom()) => term()}
 
-  @typedoc "One played line: the character's reply and the messages of its call."
+  @typedoc "One played line: the character's reply, the messages of its call and its mind step."
   @type turn :: %{
           reply: String.t() | nil,
-          messages: [%{role: String.t(), content: String.t()}]
+          messages: [%{role: String.t(), content: String.t()}],
+          mind_step: map() | nil
         }
 
   @typedoc "Gets the messages of the character voice call and returns the reply."
@@ -82,20 +82,8 @@ defmodule TalesForge.Game.CharacterTalk do
   end
 
   defp turn(%{id: game_id, caller: caller, opts: opts}, line) do
-    me = self()
     dry_run? = opts[:dry_run] == true
-
-    gm = fn gm_turn ->
-      send(me, {:character_talk_messages, gm_turn.messages})
-
-      cond do
-        dry_run? -> {:ok, %GMReply{narrative: ""}}
-        is_nil(caller) -> configured(gm_turn)
-        true -> call(caller, gm_turn.messages)
-      end
-    end
-
-    adapters = %Effects{gm: gm, stream: fn _id, _chunk -> :ok end}
+    adapters = Capture.adapters(dry_run?, caller)
 
     action =
       PlayerAction.encode(%PlayerAction{
@@ -105,33 +93,12 @@ defmodule TalesForge.Game.CharacterTalk do
 
     case Turn.run(game_id, {line, action}, said: true, adapters: adapters) do
       {:ok, _payload} ->
+        {messages, mind_step} = Capture.drain()
         reply = if dry_run?, do: nil, else: narrative(game_id)
-        {:ok, %{reply: reply, messages: last_messages([])}}
+        {:ok, %{reply: reply, messages: messages, mind_step: mind_step}}
 
       {:error, reason} ->
         {:error, "the turn failed: #{inspect(reason)}"}
-    end
-  end
-
-  # The configured LLM adapter, as a live turn calls it (lean reply).
-  defp configured(gm_turn) do
-    %Effects{}.gm.(gm_turn)
-  end
-
-  defp call(caller, messages) do
-    case caller.(messages) do
-      {:ok, text} when is_binary(text) -> {:ok, %GMReply{narrative: text}}
-      {:error, reason} -> {:error, reason}
-      other -> {:error, {:bad_reply, other}}
-    end
-  end
-
-  # The messages of the last call of this turn.
-  defp last_messages(acc) do
-    receive do
-      {:character_talk_messages, messages} -> last_messages(messages)
-    after
-      0 -> acc
     end
   end
 

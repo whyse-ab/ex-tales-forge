@@ -529,4 +529,127 @@ defmodule TalesForge.Game.CharacterVoice.MindStepTest do
       assert prefix(user1) == prefix(user2)
     end
   end
+
+  describe "dossier observation memories (#1238)" do
+    alias TalesForge.Game
+    alias TalesForge.Game.Chronicle
+    alias TalesForge.Game.Chronicle.Facts
+    alias TalesForge.Game.Records.Persist.Mind, as: PersistMind
+    alias TalesForge.Game.Schemas.GameSession
+    alias TalesForgeWeb.PlayCharacterView
+
+    defp mind_memories(game_id) do
+      game_id
+      |> Chronicle.load()
+      |> Facts.facts("memory")
+      |> Enum.filter(&String.starts_with?(to_string(&1["key"]), "mind:"))
+    end
+
+    test "books one observation memory on a big trust drop and on crossing 0.3 or 0.6 upward" do
+      without_key()
+
+      # Big drop (-0.15 with pins)
+      game_drop = open(%{items: @pins})
+      _ = say(game_drop, "Aldo, explain these pins.")
+      [mem] = mind_memories(game_drop)
+      assert mem["title"] == "Aldo of Brennick"
+      assert mem["text"] =~ "Aldo of Brennick"
+      refute mem["text"] =~ ~r/\d/
+
+      # Upward crossing of 0.3 (0.25 -> 0.30)
+      game_3 = open(%{trust: 0.25})
+      _ = say(game_3, "Good evening, Aldo.")
+      [mem3] = mind_memories(game_3)
+      assert mem3["title"] == "Aldo of Brennick"
+      assert mem3["text"] =~ "Aldo of Brennick"
+
+      # Upward crossing of 0.6 (0.55 -> 0.60)
+      game_6 = open(%{trust: 0.55})
+      _ = say(game_6, "Good evening, Aldo.")
+      [mem6] = mind_memories(game_6)
+      assert mem6["title"] == "Aldo of Brennick"
+      assert mem6["text"] =~ "Aldo of Brennick"
+    end
+
+    test "books no observation memory on a small +0.05 step or a neutral turn" do
+      with_key()
+      stub_jev(answer("polite_inquiry"))
+      game_polite = open(%{trust: 0.0})
+      _ = say(game_polite, "Good evening, Aldo.")
+      assert mind_memories(game_polite) == []
+
+      stub_jev(answer("neutral"))
+      game_neutral = open(%{trust: 0.0})
+      _ = say(game_neutral, "Hmm.")
+      assert mind_memories(game_neutral) == []
+    end
+
+    test "applying the same turn number again books no second observation memory" do
+      without_key()
+      game_id = open(%{items: @pins})
+      _ = say(game_id, "Aldo, explain these pins.")
+      assert length(mind_memories(game_id)) == 1
+
+      game = Repo.get!(GameSession, game_id)
+      [existing] = mind_memories(game_id)
+      [_, _, turn_str] = String.split(existing["key"], ":")
+      turn_number = String.to_integer(turn_str)
+
+      fake_deltas = %{
+        changed?: true,
+        trust_before: 0.0,
+        trust: -0.15,
+        trust_delta: -0.15,
+        mood_before: "calm",
+        mood: "tense",
+        posture_before: "default",
+        posture: %{
+          id: "confronted_privately_guarded",
+          maslow: "safety",
+          concerns: [],
+          stance: nil,
+          strategy: "deny"
+        },
+        posture_id: "confronted_privately_guarded",
+        strategy: "deny",
+        pressure: 1,
+        move_kind: :pressure,
+        facts_floor?: false,
+        witnesses: [],
+        posture_witness?: false,
+        evidence?: true,
+        turn_number: turn_number
+      }
+
+      store = %{
+        world: game.world_state,
+        number: turn_number,
+        ctx: %{mind_step: %{character_id: @aldo, deltas: fake_deltas}}
+      }
+
+      multi =
+        Ecto.Multi.new()
+        |> Ecto.Multi.put(:session, game)
+        |> PersistMind.apply_multi(store)
+
+      assert {:ok, _} = Repo.transaction(multi)
+      assert length(mind_memories(game_id)) == 1
+    end
+
+    test "What you know shows the observation for Aldo and never shows Secret, Tells or When pressed" do
+      without_key()
+      game_id = open(%{items: @pins})
+      _ = say(game_id, "Aldo, explain these pins.")
+
+      memories = Game.memories(game_id)
+      shown = PlayCharacterView.about(memories, %{name: "Aldo of Brennick", known?: true})
+      texts = Enum.map_join(shown, "\n", & &1["text"])
+
+      assert texts =~ "Aldo of Brennick"
+      refute texts =~ "## Secret"
+      refute texts =~ "## Tells"
+      refute texts =~ "## When pressed"
+      refute texts =~ "Guild"
+    end
+  end
 end

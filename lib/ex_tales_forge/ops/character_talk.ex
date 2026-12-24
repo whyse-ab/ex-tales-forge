@@ -15,6 +15,7 @@ defmodule TalesForge.Ops.CharacterTalk do
   """
 
   alias TalesForge.Game.CharacterTalk, as: GameTalk
+  alias TalesForge.Ops.CharacterTalk.Trace
 
   @typedoc """
   A scene: `:adventure`, `:character`, and optionally `:place`, `:trust`,
@@ -23,8 +24,13 @@ defmodule TalesForge.Ops.CharacterTalk do
   """
   @type scene :: %{optional(atom()) => term()}
 
-  @typedoc "One turn: the player line, the reply (nil on a dry run) and the messages of the call."
-  @type turn :: %{player: String.t(), reply: String.t() | nil, messages: [map()]}
+  @typedoc "One turn: the player line, the reply (nil on a dry run), the messages and the mind step."
+  @type turn :: %{
+          player: String.t(),
+          reply: String.t() | nil,
+          messages: [map()],
+          mind_step: map() | nil
+        }
 
   @typedoc """
   Run options: `:caller` (the LLM caller, nil for the configured adapter),
@@ -145,8 +151,11 @@ defmodule TalesForge.Ops.CharacterTalk do
   defp repl_turn(run, text, done) do
     case play(run, text) do
       {:ok, turn} ->
-        unless run.opts[:dry_run], do: print(run.opts, (turn.reply || "") <> "
-")
+        unless run.opts[:dry_run] do
+          print(run.opts, (turn.reply || "") <> "\n")
+          print(run.opts, Trace.block(turn.mind_step))
+        end
+
         loop(run, [turn | done])
 
       {:error, message} ->
@@ -162,15 +171,20 @@ defmodule TalesForge.Ops.CharacterTalk do
            %{game_id: run.id, slug: run.scene[:character], words: line},
            say_opts
          ) do
-      {:ok, %{reply: reply, messages: messages}} ->
-        turn = %{player: line, reply: reply, messages: messages}
+      {:ok, %{reply: reply, messages: messages, mind_step: mind_step}} ->
+        turn = %{player: line, reply: reply, messages: messages, mind_step: mind_step}
         if opts[:show_prompt] || opts[:dry_run], do: print(opts, prompt_text(messages))
+        if opts[:dry_run], do: print(opts, Trace.block(mind_step))
         {:ok, turn}
 
       {:error, message} ->
         {:error, message}
     end
   end
+
+  @doc "One-block mind trace for a turn, or \"no mind step\" when none ran."
+  @spec trace(map() | nil) :: String.t()
+  defdelegate trace(mind_step), to: Trace, as: :format
 
   @doc "The assembled character voice prompt: the system message, then the user message."
   @spec prompt_text([map()]) :: String.t()
@@ -217,7 +231,17 @@ defmodule TalesForge.Ops.CharacterTalk do
       |> Enum.with_index(1)
       |> Enum.flat_map(fn {turn, n} ->
         reply = if turn.reply in [nil, ""], do: "_(dry run: no reply)_", else: turn.reply
-        ["", "## Turn #{n}", "", "**Player:** #{turn.player}", "", "**Reply:** #{reply}"]
+
+        [
+          "",
+          "## Turn #{n}",
+          "",
+          "**Player:** #{turn.player}",
+          "",
+          "**Reply:** #{reply}",
+          "",
+          Trace.markdown(turn[:mind_step])
+        ]
       end)
 
     Enum.join(head ++ details ++ known ++ blocks, "\n") <> "\n"

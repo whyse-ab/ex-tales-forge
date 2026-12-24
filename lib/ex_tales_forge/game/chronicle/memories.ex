@@ -67,6 +67,13 @@ defmodule TalesForge.Game.Chronicle.Memories do
   end
 
   @doc """
+  The `memory` rows of each player character for a sharp trust shift with a
+  character on `turn_number`, with no duplicate key.
+  """
+  @spec mind([Facts.row()], map()) :: [Facts.row()]
+  defdelegate mind(rows, info), to: TalesForge.Game.Chronicle.Memories.Mind, as: :build
+
+  @doc """
   The active memories of `who`: every starting memory, then the newest
   `max(8, INT)` earned memories, newest first. The INT is on the `skills` fact.
   """

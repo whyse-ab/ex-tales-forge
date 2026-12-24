@@ -1,7 +1,7 @@
 # Character mind loop
 
 - **Date:** 2026-12-24, Bobby, issue 1231
-- **Status:** proposed (Fredrik accepts it when he merges the PR of issue 1231)
+- **Status:** complete (three-PR loop finished with issue 1238)
 
 ## Decision
 
@@ -43,6 +43,17 @@ Rules for the mind loop:
 - **Confess gate:** `confess` comes only from a posture whose starting strategy is `confess` (exposed before a witness at high trust). Pressure, a bluff, fishing or a jailbreak never reaches `confess`.
 - **Varied tells:** the tail (`## Your mind right now`) asks the character not to repeat the physical tell from its last reply, and to use another cue from `## Tells` or plain stillness. The static `## You` prefix stays byte-identical between turns.
 
+## PR 3 choices (issue 1238)
+
+- **Full turn trace in `mix character.talk`:** `TalesForge.Game.CharacterTalk.say/2` returns the turn's `mind_step` alongside `reply` and `messages`, read from the turn's `store` step with no extra Jev or LLM call. `TalesForge.Ops.CharacterTalk` prints one trace block per turn in both scripted Markdown (`markdown/2`) and the interactive REPL (`repl/3`), including on `--dry-run`. An ambient or unaddressed turn (`mind_step == nil`) prints `no mind step`.
+- **Trace fields and sources:**
+  - Jev gut-reaction tag or fallback reason (`INTENT_JEV off`, `Jev not configured`, `gate refused (<reason>)`, `timeout`, `error (HTTP <status>)`, `none`, or `outside tag set (<tag>)`): recorded by `TalesForge.Game.CharacterVoice.MindStep.GutReaction.put_gut/2` from the same `TalesForge.AI.Jev.pick_result/3` call.
+  - Move kind and structured-facts floor flag: returned by `TalesForge.Characters.Mind.Moves.classify_with_floor/2` on `deltas`.
+  - Before and after values for `trust`, `mood` and `posture`, plus `pressure`, `strategy`, `witnesses`, `posture_witness?` and `evidence?`: returned on `deltas` by pure `TalesForge.Characters.Mind.step/2` from the state and move it already reads.
+- **Scripted multi-turn eval scenes:** four new JSON scenes under `priv/evals/scenes/` beside the two existing ones: `aldo_trusted_privately.json`, `aldo_exposed_publicly_trusted.json`, `aldo_secret_fishing.json` and `aldo_pressure_escalation.json`.
+- **Player-facing observation on sharp trust shifts:** pure `TalesForge.Characters.Mind.observation/2` builds a one-line plain-English note when trust drops by `0.15` or more in one turn (every `:pressure`, `:exposed` or `:hostile` turn) or crosses `0.3` or `0.6` upward. Small `+0.05` steps and neutral turns produce no note. The text uses only the character's name and plain prose: no digits, no mood labels, no posture ids, no strategy names and no secret.
+- **Earned memory storage and dossier display:** booked inside the turn transaction by `TalesForge.Game.Records.Persist.Mind` via `TalesForge.Game.Chronicle.Memories.mind/2` as a chronicle `memory` fact with key `"mind:<character id>:<turn number>"` (idempotent per turn number) and `title` set to the character's full name (for example `"Aldo of Brennick"`). Shown in `TalesForgeWeb.PlayCharacterView.about/2` under "What you know" with the existing `max(8, INT)` window. No new table and no migration.
+
 ## Why
 
 - One pure step gives confidence that trust, mood, posture and strategy change in one place and stay testable without LLM calls.
@@ -60,3 +71,4 @@ Rules for the mind loop:
 
 - Issue #1231
 - Issue #1235
+- Issue #1238

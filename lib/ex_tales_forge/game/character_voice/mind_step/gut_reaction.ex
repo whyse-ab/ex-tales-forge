@@ -1,18 +1,14 @@
 defmodule TalesForge.Game.CharacterVoice.MindStep.GutReaction do
   @moduledoc """
-  The gut-reaction tag of an addressed turn (#1235, decision 0116): one Jev
-  choice that reads what the player's words did to the addressed character.
-  The question text and option labels carry game meaning, so they live here
-  in game, not in ai (decision 0017).
-
-  The call reuses the public Jev pick with a short receive timeout
-  (INTENT_JEV_TIMEOUT_MS, default 1500 ms). It returns one tag of the closed
-  set of gut-reaction tags, or nil when Jev gives no valid tag.
+  The gut-reaction tag of an addressed turn (#1235, #1238, decision 0116):
+  one Jev choice that reads what the player's words did to the addressed
+  character. The question text and option labels carry game meaning, so they
+  live here in game, not in ai (decision 0017).
   """
 
   import Ecto.Query
 
-  alias TalesForge.AI.Jev
+  alias TalesForge.Game.CharacterVoice.MindStep.GutReason
   alias TalesForge.Game.CharacterVoice.PostureFacts
   alias TalesForge.Game.Chronicle.Cast
   alias TalesForge.Game.Chronicle.Session
@@ -20,8 +16,6 @@ defmodule TalesForge.Game.CharacterVoice.MindStep.GutReaction do
   alias TalesForge.Game.Schemas.Turn
   alias TalesForge.Game.Turn.State
   alias TalesForge.Repo
-
-  @default_timeout_ms 1500
 
   @question "Read what the character says to the person in front of them. " <>
               "What does the character's move do to that person?"
@@ -54,43 +48,18 @@ defmodule TalesForge.Game.CharacterVoice.MindStep.GutReaction do
   defp command(_ask), do: nil
 
   @doc """
-  The move with the gut-reaction tag as `:gut`, or the move unchanged when
-  Jev is switched off (`INTENT_JEV`), not configured, refused by the gate,
-  fails, or gives no valid tag. The turn never fails.
+  The move with the gut-reaction tag as `:gut` (and `:gut_reason` nil), or
+  the move with `:gut_reason` explaining why Jev gave no valid tag.
   """
   @spec put_gut(map(), {State.t(), map() | nil, String.t()}) :: map()
   def put_gut(move, {turn, ask, character_id}) do
-    with :on <- Application.get_env(:ex_tales_forge, :intent_jev, :off),
-         true <- Jev.configured?(),
-         :ok <- Jev.check("gut_reaction"),
-         tag when is_binary(tag) <- tag(turn, ask, {character_id, move}) do
-      Map.put(move, :gut, tag)
-    else
-      _fallback -> move
-    end
-  rescue
-    _exception -> move
-  catch
-    _kind, _reason -> move
-  end
-
-  @doc """
-  The gut-reaction tag for the addressed character, or nil. The move holds
-  the structured facts of the mind step (evidence items, witnesses).
-  """
-  @spec tag(State.t(), map() | nil, {String.t(), map()}) :: String.t() | nil
-  def tag(%State{} = turn, ask, {character_id, move}) do
     questions = [gut: %{question: @question, options: @options, none: "No move to read."}]
-    opts = [purpose: "gut_reaction", session_id: turn.session.id, receive_timeout: timeout_ms()]
 
-    case Jev.pick(text(turn, ask, {character_id, move}), questions, opts) do
-      {:ok, %{gut: gut}} when is_binary(gut) -> gut
-      _none_or_failed -> nil
+    case GutReason.resolve(text(turn, ask, {character_id, move}), questions, turn.session.id) do
+      {tag, nil} when is_binary(tag) -> move |> Map.put(:gut, tag) |> Map.put(:gut_reason, nil)
+      {nil, reason} -> Map.put(move, :gut_reason, reason)
     end
   end
-
-  defp timeout_ms,
-    do: Application.get_env(:ex_tales_forge, :intent_jev_timeout_ms, @default_timeout_ms)
 
   defp text(%State{session: game} = turn, ask, {character_id, move}) do
     items = List.wrap(move[:items]) ++ List.wrap(move[:shown_items])
@@ -116,7 +85,6 @@ defmodule TalesForge.Game.CharacterVoice.MindStep.GutReaction do
     end
   end
 
-  # The reply of the last turn in which the player said something to this character.
   defp last_reply(game_id, character_id) do
     me = Session.id(game_id, character_id) || character_id
     player = Cast.player(game_id)

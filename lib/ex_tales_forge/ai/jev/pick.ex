@@ -41,7 +41,9 @@ defmodule TalesForge.AI.Jev.Pick do
     end
   end
 
-  defp record(opts, latency_ms, result) do
+  @doc false
+  @spec record(keyword(), integer(), {:ok, map()} | {:error, term()}) :: term()
+  def record(opts, latency_ms, result) do
     {status, reply} =
       case result do
         {:ok, reply} -> {"ok", reply}
