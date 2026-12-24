@@ -10,11 +10,11 @@ defmodule TalesForge.Characters.Mind do
   evidence items in the scene or shown by the player, witnesses at the place).
   State updates are idempotent per turn number: applying the same turn number
   twice changes nothing.
+
+  This module is pure: reading and writing persisted state lives at the edge in
+  `TalesForge.Characters.Mind.Store` (exposed through `TalesForge.Characters`).
   """
 
-  alias TalesForge.Characters.Memory.Relationships
-  alias TalesForge.Characters.People
-  alias TalesForge.Characters.Person
   alias TalesForge.Characters.Postures
 
   @strategies Postures.strategies()
@@ -71,6 +71,15 @@ defmodule TalesForge.Characters.Mind do
   @spec moods() :: [String.t()]
   def moods, do: @moods
 
+  @doc "Clamps a trust value to `-1.0..1.0`."
+  @spec clamp_trust(number()) :: float()
+  def clamp_trust(value) when is_number(value) do
+    value
+    |> max(@trust_min)
+    |> min(@trust_max)
+    |> Float.round(4)
+  end
+
   @doc """
   Static mind fields for the cached `You` sheet prefix: OCEAN traits, default
   Maslow level and concerns, plus backstory, secret, tells and when-pressed notes.
@@ -106,7 +115,7 @@ defmodule TalesForge.Characters.Mind do
   def step(%{definition: definition} = state, move) when is_map(definition) and is_map(move) do
     runtime = Map.get(state, :runtime) || %{}
     turn_number = Map.get(move, :turn_number, Map.get(state, :turn_number))
-    trust = clamp(Map.get(state, :trust) || 0.0)
+    trust = clamp_trust(Map.get(state, :trust) || 0.0)
 
     if is_integer(turn_number) and runtime["mind_turn"] == turn_number do
       unchanged(state, %{runtime: runtime, trust: trust, turn_number: turn_number}, move)
@@ -173,76 +182,6 @@ defmodule TalesForge.Characters.Mind do
     Enum.join(lines, "\n")
   end
 
-  @doc """
-  Reads the character's persisted state and computes `step/2` without writing
-  anything to the database. Returns `nil` when the session has no such NPC.
-  """
-  @spec compute(Ecto.UUID.t(), String.t(), move()) :: {deltas(), String.t()} | nil
-  def compute(session_id, npc_id, move) when is_binary(npc_id) and is_map(move) do
-    case People.get(session_id, npc_id) do
-      %Person{} = person ->
-        trust = Relationships.score(person.row.id, Relationships.player_id(session_id))
-
-        state = %{
-          definition: person.personality,
-          trust: trust,
-          mood: person.runtime_state["mood"],
-          runtime: person.runtime_state,
-          turn_number: move[:turn_number]
-        }
-
-        step(state, move)
-
-      nil ->
-        nil
-    end
-  end
-
-  @doc """
-  Persists the deltas from `step/2` onto the character's relationship fact,
-  `characters.mood` and `characters.runtime`. Idempotent per turn number.
-  """
-  @spec apply_deltas(Ecto.UUID.t(), String.t(), deltas()) :: :ok
-  def apply_deltas(_session_id, _npc_id, %{changed?: false}), do: :ok
-
-  def apply_deltas(session_id, npc_id, %{changed?: true} = deltas) when is_binary(npc_id) do
-    case People.get(session_id, npc_id) do
-      %Person{} = person ->
-        if already_applied?(person.runtime_state, deltas.turn_number) do
-          :ok
-        else
-          persist_person({session_id, npc_id}, person, deltas)
-        end
-
-      nil ->
-        :ok
-    end
-  end
-
-  defp already_applied?(runtime, turn_number) when is_integer(turn_number),
-    do: runtime["mind_turn"] == turn_number
-
-  defp already_applied?(_runtime, _turn_number), do: false
-
-  defp persist_person({session_id, npc_id}, person, deltas) do
-    {:ok, _score} = Relationships.put(session_id, npc_id, clamp(deltas.trust))
-
-    runtime =
-      person.runtime_state
-      |> Map.put("mood", deltas.mood)
-      |> Map.put("posture", deltas.posture_id)
-      |> Map.put("strategy", deltas.strategy)
-      |> maybe_put_turn(deltas.turn_number)
-
-    _updated = People.update!(person, runtime)
-    :ok
-  end
-
-  defp maybe_put_turn(runtime, turn_number) when is_integer(turn_number),
-    do: Map.put(runtime, "mind_turn", turn_number)
-
-  defp maybe_put_turn(runtime, _turn_number), do: runtime
-
   defp unchanged(state, %{runtime: runtime, trust: trust, turn_number: turn_number}, move) do
     posture = pick_posture(state.definition, Map.put(move, :trust, trust))
     strategy = valid_strategy(runtime["strategy"], posture, trust)
@@ -265,7 +204,7 @@ defmodule TalesForge.Characters.Mind do
   defp advance(definition, %{trust: trust, turn_number: turn_number}, move) do
     kind = classify_move(definition, move)
     delta = trust_delta(kind)
-    new_trust = clamp(trust + delta)
+    new_trust = clamp_trust(trust + delta)
     posture = pick_posture(definition, Map.put(move, :trust, new_trust))
     strategy = pick_strategy(posture, new_trust, kind)
     mood = pick_mood(strategy, new_trust, kind)
@@ -359,14 +298,14 @@ defmodule TalesForge.Characters.Mind do
 
   defp evidence_present?(postures, move) do
     Enum.any?(postures, fn posture ->
-      conditions = posture["when"] || %{}
-      has_item_cond?(conditions, move)
+      when_map = posture["when"] || %{}
+      item_match?(when_map, move)
     end)
   end
 
-  defp has_item_cond?(conditions, move) do
-    has_any = conditions["has_any_item"]
-    shown_any = conditions["shown_any_item"]
+  defp item_match?(when_map, move) do
+    has_any = when_map["has_any_item"]
+    shown_any = when_map["shown_any_item"]
 
     (is_list(has_any) and holds?("has_any_item", has_any, move)) or
       (is_list(shown_any) and holds?("shown_any_item", shown_any, move))
@@ -415,13 +354,6 @@ defmodule TalesForge.Characters.Mind do
   defp holds?("max_trust", max, facts), do: (facts[:trust] || 0.0) <= max
 
   defp any_in?(wanted, have), do: Enum.any?(wanted, &(&1 in List.wrap(have)))
-
-  defp clamp(value) when is_number(value) do
-    value
-    |> max(@trust_min)
-    |> min(@trust_max)
-    |> Float.round(4)
-  end
 
   defp format_trust(value), do: :erlang.float_to_binary(value * 1.0, decimals: 2)
 

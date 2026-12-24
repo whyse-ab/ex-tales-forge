@@ -3,12 +3,9 @@ defmodule TalesForge.Characters.MindTest do
   #1231 (decision 0116): pure mind step, bounded signed trust, idempotent
   turn application, rescaled Aldo postures, and closed mood/strategy sets.
   """
-  use TalesForge.DataCase, async: true
+  use ExUnit.Case, async: true
 
-  alias TalesForge.Characters.Memory.Relationships
   alias TalesForge.Characters.Mind
-  alias TalesForge.Characters.People
-  alias TalesForge.Game.Sessions
 
   @aldo "priv/adventures/tin_valley/npcs/aldo_of_brennick.json"
   @pins ["wagon_pin", "water_gate_pin"]
@@ -180,33 +177,6 @@ defmodule TalesForge.Characters.MindTest do
       assert second.mood == first.mood
       assert second.posture_id == first.posture_id
       assert second_strategy == strategy
-    end
-
-    test "apply_deltas/3 for the same turn number twice changes persisted state only once" do
-      {:ok, session} = Sessions.create_session(%{adventure_id: "tin_valley"})
-
-      move = %{items: @pins, witnesses: ["marit_harrow"], command: :say, turn_number: 3}
-      {deltas, strategy} = Mind.compute(session.id, "aldo_of_brennick", move)
-
-      assert :ok == Mind.apply_deltas(session.id, "aldo_of_brennick", deltas)
-      aldo_after_first = People.get(session.id, "aldo_of_brennick")
-
-      trust_after_first =
-        Relationships.score(aldo_after_first.row.id, Relationships.player_id(session.id))
-
-      # Applying the same deltas (same turn_number) a second time is a no-op.
-      assert :ok == Mind.apply_deltas(session.id, "aldo_of_brennick", deltas)
-      aldo_after_second = People.get(session.id, "aldo_of_brennick")
-
-      trust_after_second =
-        Relationships.score(aldo_after_second.row.id, Relationships.player_id(session.id))
-
-      assert trust_after_first < 0.0
-      assert trust_after_second == trust_after_first
-      assert aldo_after_second.row.mood == deltas.mood
-      assert aldo_after_second.row.runtime["posture"] == "exposed_publicly_cornered"
-      assert aldo_after_second.row.runtime["strategy"] == strategy
-      assert aldo_after_second.row.runtime["mind_turn"] == 3
     end
   end
 end

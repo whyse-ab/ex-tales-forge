@@ -53,12 +53,12 @@ defmodule TalesForge.Characters.Memory.RelationshipsTest do
     alias TalesForge.Characters.Mind
 
     {:ok, 0.5} = Relationships.put(session.id, "innkeep", 0.5)
-    {deltas_pos, _} = Mind.compute(session.id, "innkeep", %{kind: :neutral})
+    {deltas_pos, _} = Characters.compute_mind(session.id, "innkeep", %{kind: :neutral})
     assert Mind.tail(deltas_pos) =~ "Trust toward speaker: 0.50"
     refute Characters.sheet(session.id, "innkeep", []) =~ ~s("relationship")
 
     {:ok, -0.5} = Relationships.put(session.id, "innkeep", -0.5)
-    {deltas_neg, _} = Mind.compute(session.id, "innkeep", %{kind: :neutral})
+    {deltas_neg, _} = Characters.compute_mind(session.id, "innkeep", %{kind: :neutral})
     assert Mind.tail(deltas_neg) =~ "Trust toward speaker: -0.50"
   end
 
