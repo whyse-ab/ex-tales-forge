@@ -38,11 +38,7 @@ defmodule TalesForge.World.Pack do
   character sees of its fixtures and containers (#1022).
   """
 
-  alias TalesForge.Characters
-  alias TalesForge.Characters.{Defaults, Psyche}
-
-  # Where the character definition was read from; removed before the pack is built.
-  @source_key "__source"
+  alias TalesForge.Characters.{Defaults, Postures, Psyche}
   alias TalesForge.World.Adventures
   alias TalesForge.World.Clock
   alias TalesForge.World.Fronts.Play
@@ -151,13 +147,13 @@ defmodule TalesForge.World.Pack do
     end)
 
     Psyche.validate!(character, source)
-    Characters.validate_postures!(character, source)
+    Postures.validate!(character, source)
     character
   end
 
   defp validate_npc!(npc, defaults, source) do
     Psyche.validate!(npc, source)
-    Characters.validate_postures!(npc, Map.get(npc, @source_key, source))
+    Postures.validate!(npc, source)
 
     case npc["derive"] do
       nil -> :ok
@@ -310,7 +306,7 @@ defmodule TalesForge.World.Pack do
     npcs = dir |> Path.join("npcs") |> load_npc_dir!() |> merge_npcs!(extensions)
     defaults = Defaults.rules(adventure_id)
     Enum.each(npcs, &validate_npc!(&1, defaults, "#{adventure_id} NPC #{&1["id"]}"))
-    Enum.map(npcs, &Map.delete(&1, @source_key))
+    npcs
   end
 
   defp fronts!(dir, extensions) do
@@ -570,15 +566,13 @@ defmodule TalesForge.World.Pack do
       "motivations" => npc_motivations(attrs["motivations"], body)
     }
     |> maybe_put("cue", attrs["cue"])
-    |> Map.put(@source_key, source_name(path))
   end
 
   defp parse_npc_json!(path) do
     attrs = path |> File.read!() |> Jason.decode!() |> stringify_keys()
 
-    attrs
-    |> Map.update("motivations", %{}, &normalize_motivations/1)
-    |> Map.put(@source_key, source_name(path))
+    Postures.validate!(attrs, source_name(path))
+    Map.update(attrs, "motivations", %{}, &normalize_motivations/1)
   end
 
   # The file name of a character definition, from `priv/`, for load errors.

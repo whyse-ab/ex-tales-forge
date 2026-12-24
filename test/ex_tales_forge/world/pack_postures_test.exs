@@ -1,5 +1,6 @@
 defmodule TalesForge.World.PackPosturesTest do
   @moduledoc "#1224: a malformed postures list fails when the adventure loads, and the error names the file."
+  # async: false - writes a temporary adventure copy under priv/adventures
   use ExUnit.Case, async: false
 
   alias TalesForge.World.{Adventures, Pack}
