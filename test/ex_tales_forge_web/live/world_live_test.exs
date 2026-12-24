@@ -39,7 +39,7 @@ defmodule TalesForgeWeb.WorldLiveTest do
     assert has_element?(
              view,
              "#adventure-tin_valley",
-             "Escort a widows' mine through a winter squeeze before the Miners Guild takes it cheap."
+             "A small mining village on the border of Vallombre is running out of time, money, and men. Someone has to get the ore over the pass before the snow comes."
            )
 
     assert has_element?(view, ~s(#begin-tin_valley[href="/new/tin_valley"]), "Begin the tale")
