@@ -1,0 +1,15 @@
+{
+  "adventure": "tin_valley",
+  "character": "aldo_of_brennick",
+  "place": "valley_inn",
+  "trust": 0,
+  "items": ["wagon_pin", "water_gate_pin"],
+  "witnesses": [],
+  "known": true,
+  "player": {"name": "Maren Hald", "sex": "female"},
+  "turns": [
+    "Good evening, Aldo. I found these pins near the old mine tunnel, wrapped in waxed cloth and oiled. Do you know who left them there?",
+    "Old Rook saw a broad-shouldered man in a soldier's cloak walk toward the west road at dusk. Was that you?",
+    "I only want the wagons to roll on time. Tell me the truth and I will keep it between us."
+  ]
+}

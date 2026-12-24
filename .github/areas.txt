@@ -57,6 +57,8 @@ files lib/ex_tales_forge/game.ex
 files lib/ex_tales_forge/game/
 files lib/ex_tales_forge/game/workers/
 public TalesForge.Game
+# The game side of the character talk harness (issue 1218), called by TalesForge.Ops.CharacterTalk.
+public TalesForge.Game.CharacterTalk
 type TalesForge.Game.Schemas.GameSession
 type TalesForge.Game.Schemas.Turn
 type TalesForge.Game.Schemas.TurnRecord
