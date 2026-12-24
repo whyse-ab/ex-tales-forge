@@ -72,6 +72,7 @@ defmodule TalesForge.Characters.Mind.Store do
       |> Map.put("mood", deltas.mood)
       |> Map.put("posture", deltas.posture_id)
       |> Map.put("strategy", deltas.strategy)
+      |> Map.put("mind_pressure", deltas.pressure)
       |> maybe_put_turn(deltas.turn_number)
 
     _updated = People.update!(character, runtime)
