@@ -62,7 +62,7 @@ defmodule TalesForge.Characters.InitiativeTest do
   defp speak(target), do: %{handler: "speak", target: target, skill: "persuasion", notes: "test"}
   defp freeform, do: %{handler: "freeform", target: nil, skill: nil, notes: "test"}
 
-  test "a turn gives each present NPC a wait and a speak-up, then warms the one spoken to" do
+  test "a turn gives each present NPC a wait and a speak-up (trust moves live in Mind)" do
     {:ok, session} = Sessions.create_session(%{name: "NPC Intentions"})
     tick = Map.get(session.world_state, "world_tick")
     present = session.world_state["present_npcs"]
@@ -74,20 +74,18 @@ defmodule TalesForge.Characters.InitiativeTest do
 
     time = Enum.flat_map(present, &[{&1, {:wait, 2}}, {&1, :speak_up}])
 
-    assert Enum.map(intentions, &{&1.character_id, &1.action}) ==
-             time ++ [{"marta_kellen", {:warm, 0.05}}]
+    assert Enum.map(intentions, &{&1.character_id, &1.action}) == time
   end
 
   # Issue #840, decision 0009: NPC memories are short facts from engine
   # events, not copies of what the player said.
-  test "speaking to an NPC warms it and keeps no copy of the words" do
+  test "speaking to an NPC keeps no copy of the words in NPC memories" do
     {:ok, session} = Sessions.create_session(%{name: "NPC Speak Only"})
     words = "Marta, tell me about the ledger"
 
     assert [] = play(session, turn(session, speak("marta_kellen"), words))
 
     assert_no_copy(session, words)
-    assert npc_score(session.id, "marta_kellen") == 0.05
   end
 
   test "freeform words leave no memory in the present NPCs" do

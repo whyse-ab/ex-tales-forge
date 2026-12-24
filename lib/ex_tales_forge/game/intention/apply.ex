@@ -5,7 +5,7 @@ defmodule TalesForge.Game.Intention.Apply do
   nothing.
 
   `apply_all/2`, in the turn transaction (`TalesForge.Game.Records.Persist`):
-  how the NPCs warm to a speaker and how long their concerns waited
+  how long each present NPC's concerns waited
   (`TalesForge.Characters.intentions/1`), on their character rows. It
   returns the initiative payloads, which the store broadcasts after the
   commit.
@@ -41,10 +41,5 @@ defmodule TalesForge.Game.Intention.Apply do
     else
       _ -> {out, ready}
     end
-  end
-
-  defp apply_one(session_id, %Intention{character_id: id, action: {:warm, delta}}, acc) do
-    {:ok, _score} = Characters.bump_relationship(session_id, id, delta)
-    acc
   end
 end

@@ -5,7 +5,10 @@ defmodule TalesForge.World.Adventures do
   screen and the session name use.
 
   A pack is listed when its `adventure.md` frontmatter has a `title`, a
-  `blurb` and a `home_order` (the home page sorts by it). The pack's
+  `blurb` and a `home_order` (the home page sorts by it).
+  The `blurb` is the player-facing copy. The optional `premise` is the
+  brief for the character-creation GM, and it is separate from the `blurb`.
+  An adventure with no `premise` has `premise: nil`. The pack's
   `name` is the adventure's own name and stays what `TalesForge.World.Pack`
   reads; `title` is what the player sees. An id that is not listed has no
   files to read, so `dir/1` rejects anything but a plain pack id.
@@ -15,12 +18,13 @@ defmodule TalesForge.World.Adventures do
 
   @id_format ~r/\A[a-z0-9_]+\z/
 
-  defstruct [:id, :title, :blurb, :order, :world, :card_image]
+  defstruct [:id, :title, :blurb, :premise, :order, :world, :card_image]
 
   @type t :: %__MODULE__{
           id: String.t(),
           title: String.t(),
           blurb: String.t(),
+          premise: String.t() | nil,
           order: integer(),
           world: String.t() | nil,
           card_image: String.t() | nil
@@ -92,23 +96,24 @@ defmodule TalesForge.World.Adventures do
   defp read(id) do
     path = Path.join([root(), id, "adventure.md"])
 
-    with true <- File.regular?(path),
-         {%{"title" => title, "blurb" => blurb, "home_order" => order} = meta, _body} <-
-           Frontmatter.read!(path) do
-      [
-        %__MODULE__{
-          id: id,
-          title: title,
-          blurb: blurb,
-          order: order,
-          world: meta["world"],
-          card_image: meta["card_image"]
-        }
-      ]
-    else
-      _ -> []
-    end
+    if File.regular?(path), do: listed(id, Frontmatter.read!(path)), else: []
   end
+
+  defp listed(id, {%{"title" => title, "blurb" => blurb, "home_order" => order} = meta, _body}) do
+    [
+      %__MODULE__{
+        id: id,
+        title: title,
+        blurb: blurb,
+        premise: meta["premise"],
+        order: order,
+        world: meta["world"],
+        card_image: meta["card_image"]
+      }
+    ]
+  end
+
+  defp listed(_id, _frontmatter), do: []
 end
 
 defmodule TalesForge.World.Adventures.Canon do

@@ -11,6 +11,21 @@ defmodule TalesForge.World.AdventuresTest do
            ]
   end
 
+  test "reads the character-creation premise apart from the player-facing blurb (#1234)" do
+    tin = Adventures.get!("tin_valley")
+    crossroads = Adventures.get!("crossroads_ledger")
+
+    assert tin.premise ==
+             "You are the last sword that Elin Harrow hired in Ferrow. You travel with her company over the pass to Tin Valley, where the widows work their mine, and you arrive at the Valley Inn on the fourth evening."
+
+    assert crossroads.premise ==
+             "The tale begins at The Weary Pilgrim, a roadside tavern in Crossroads Hamlet, where a merchant's ledger has gone missing."
+
+    for adventure <- Adventures.list() do
+      assert adventure.premise != adventure.blurb
+    end
+  end
+
   test "exposes world and card_image and filters offered adventures by world" do
     {:ok, tin} = Adventures.fetch("tin_valley")
     assert tin.world == "merovingia"

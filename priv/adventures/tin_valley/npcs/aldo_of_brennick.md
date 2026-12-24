@@ -23,7 +23,7 @@ Quiet, steady and kind. He takes the cold watches without being asked and steps 
 
 In a lord's war he burned a village on orders. He works now for food and a roof, to atone. He stamps out every stray spark near dry brush.
 
-## Secret: the Guild's fixer
+## Secret
 
 Osric Vane is the clean-handed Guild steward with the checkbook in the Market Square. Aldo is the Guild's real fixer, and he joined the company in Ferrow on Guild orders. The Guild (Osric and Harlan) knows about the village he burned. They promised him clean papers and silence if the widows' wagons miss the pass and nobody dies.
 
@@ -43,3 +43,17 @@ If the player confronts him and does not call him a monster, he can be turned ag
 ## Motivations
 
 Primary need: to make amends. Current concern: keep the widows and Elin safe without more killing, and keep his bargain with the Guild hidden.
+
+## Tells
+
+- When a question touches the pins or the west road, his thumb stops moving along the harness strap or awl in his hand.
+- Before he answers a sharp question, he checks the doorway or glances once toward Marit or Elin.
+- Under pressure his voice drops half a tone and his sentences grow shorter, like a soldier giving a report.
+
+## When pressed
+
+- With no hard proof in front of him, he tests what the speaker knows and keeps to plain chores.
+- Confronted alone with tunnel pins and low trust, he denies involvement and holds a tight cover without inventing witnesses.
+- Confronted alone with tunnel pins by someone he trusts, he bargains quietly for protection from the Guild in return for the truth.
+- Exposed before Marit or Elin with low trust, he deflects the accusation sharply and looks for a way out.
+- Exposed before Marit or Elin by someone he trusts, he stops denying, confesses his bargain with the Guild, and asks to keep the widows safe.

@@ -330,13 +330,31 @@ defmodule TalesForge.CreationGmLLMTest do
     end
 
     test "the tin_valley prompt has the opening premise and tells the story to fit it (#1204)" do
+      adventure = Adventures.get!("tin_valley")
       system = Prompt.system(Canon.load("tin_valley"))
 
-      assert system =~
-               "A small mining village on the border of Vallombre is running out of time, money, and men. Someone has to get the ore over the pass before the snow comes."
+      assert is_binary(adventure.premise)
+      assert system =~ "The opening premise of the adventure: #{adventure.premise}"
 
       assert system =~ "The story of the character must fit this opening premise."
       assert system =~ "It must not contradict how the character arrives in the adventure."
+    end
+
+    test "the creation GM prompt uses the premise, and the player-facing blurb stays out of it (#1234)" do
+      for adventure <- Adventures.list() do
+        system = Prompt.system(Canon.load(adventure.id))
+
+        assert is_binary(adventure.premise), "#{adventure.id} has no premise"
+        assert system =~ "The opening premise of the adventure: #{adventure.premise}"
+
+        refute system =~ adventure.blurb,
+               "#{adventure.id}: the GM prompt holds the player-facing blurb"
+      end
+    end
+
+    test "the tin_valley premise gives no Guild plot away during character creation (#1234)" do
+      premise = Adventures.get!("tin_valley").premise
+      refute premise =~ "Guild"
     end
 
     test "the table note holds the parts once the tale can begin, and never a line cap" do

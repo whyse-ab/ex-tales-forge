@@ -6,6 +6,7 @@ initial_present_npc_ids: [marta_kellen]
 unskilled_wage_copper_per_hour: 3
 title: Crossroads Hamlet
 blurb: A missing ledger at a roadside inn.
+premise: The tale begins at The Weary Pilgrim, a roadside tavern in Crossroads Hamlet, where a merchant's ledger has gone missing.
 home_order: 2
 ---
 

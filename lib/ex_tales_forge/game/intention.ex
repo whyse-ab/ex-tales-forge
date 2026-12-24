@@ -8,14 +8,13 @@ defmodule TalesForge.Game.Intention do
       `PlayerAction`. The persona runner (`bot`) comes in this way too.
     * `by: :gm` — the GM's updates (not yet an Intention).
     * `by: :system` — the rules: a concern that waits
-      (`Characters.Actions.ReactToTime`), how an NPC warms to a speaker
-      (`Characters.Actions.OnPlayerTalked`) and its initiative (`Initiative`).
+      (`Characters.Actions.ReactToTime`) and its initiative (`Initiative`).
 
   The turn applies them (`TalesForge.Game.Intention.Apply`); nothing that
   makes an Intention writes state.
 
-      iex> TalesForge.Game.Intention.system("innkeep", {:warm, 0.05}, 48)
-      %TalesForge.Game.Intention{character_id: "innkeep", by: :system, action: {:warm, 0.05}, tick: 48}
+      iex> TalesForge.Game.Intention.system("innkeep", {:wait, 2}, 48)
+      %TalesForge.Game.Intention{character_id: "innkeep", by: :system, action: {:wait, 2}, tick: 48}
   """
 
   alias TalesForge.Game.Actions.PlayerAction
@@ -28,14 +27,13 @@ defmodule TalesForge.Game.Intention do
 
   @typedoc """
   The action: the player's `PlayerAction`, or one of the rule actions
-  `{:wait, delta_ticks}`, `:speak_up` and `{:warm, delta}`.
+  `{:wait, delta_ticks}` and `:speak_up`.
   """
   @type action ::
           PlayerAction.t()
           | nil
           | {:wait, integer()}
           | :speak_up
-          | {:warm, number()}
 
   @type t :: %__MODULE__{
           character_id: String.t() | nil,

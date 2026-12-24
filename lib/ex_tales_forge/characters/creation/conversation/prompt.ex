@@ -29,9 +29,7 @@ defmodule TalesForge.Characters.Creation.Conversation.Prompt do
     #{File.read!(path)}
     The adventure: #{adventure.title}
 
-    The opening premise of the adventure: #{adventure.blurb}
-    The story of the character must fit this opening premise. It must not contradict how the character arrives in the adventure.
-
+    #{opening_premise(adventure.premise)}
     #{list("peoples", canon.peoples)}
 
     #{list("classes", canon.classes)}
@@ -39,6 +37,18 @@ defmodule TalesForge.Characters.Creation.Conversation.Prompt do
     #{list("origins", canon.origins)}
     """
   end
+
+  # The brief for the GM is the adventure's own `premise`. The player-facing
+  # `blurb` never enters this prompt. An adventure with no `premise` gets no
+  # opening-premise lines.
+  defp opening_premise(premise) when is_binary(premise) and premise != "" do
+    """
+    The opening premise of the adventure: #{premise}
+    The story of the character must fit this opening premise. It must not contradict how the character arrives in the adventure.
+    """
+  end
+
+  defp opening_premise(_premise), do: ""
 
   defp list(kind, entries) do
     lines = Enum.map_join(entries, "\n", &"- #{&1.id}: #{&1.label}. #{&1.blurb}")

@@ -37,7 +37,7 @@ defmodule TalesForge.Game.BrennaReworkTest do
     new = Characters.sheet(default.id, "innkeep", [])
     assert new =~ ~s("hooks")
     assert new =~ "Osric Vane"
-    assert new =~ ~s("mood": "cheerful")
+    refute new =~ ~s("mood")
     refute new =~ "armed strangers"
   end
 

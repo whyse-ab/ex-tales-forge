@@ -15,6 +15,7 @@ defmodule TalesForge.Game.Prompt do
   alias TalesForge.AI.Prompt.Files
   alias TalesForge.Game.Actions.PlayerAction
   alias TalesForge.Game.CharacterVoice
+  alias TalesForge.Game.CharacterVoice.MindStep
   alias TalesForge.Game.Chronicle.Ask
   alias TalesForge.Game.Chronicle.Hooks
   alias TalesForge.Game.Chronicle.Say
@@ -110,7 +111,13 @@ defmodule TalesForge.Game.Prompt do
   # The NPC Actor is the NPC of the ask or the say.
   defp put_npc_hooks(context, %State{} = turn, ask) do
     hooks = Hooks.View.for_turn(turn, ask || Say.read(turn))
-    Map.merge(context, %{npc_hooks: hooks, character_voice: CharacterVoice.character(hooks.ask)})
+    npc = CharacterVoice.character(hooks.ask)
+
+    Map.merge(context, %{
+      npc_hooks: hooks,
+      character_voice: npc,
+      mind_step: MindStep.for_turn(turn, hooks.ask, npc)
+    })
   end
 
   # INTENT_JEV=on: the GM's quote replaces overall_intent in the prompt only.

@@ -17,6 +17,7 @@ objective: See the widows' tin safe to Ferrow before the pass closes.
 unskilled_wage_copper_per_hour: 3
 title: Swords of Tin Valley
 blurb: A small mining village on the border of Vallombre is running out of time, money, and men. Someone has to get the ore over the pass before the snow comes.
+premise: You are the last sword that Elin Harrow hired in Ferrow. You travel with her company over the pass to Tin Valley, where the widows work their mine, and you arrive at the Valley Inn on the fourth evening.
 home_order: 1
 world: merovingia
 card_image: /images/prologue/tin_valley/valley_inn_doorway.webp
