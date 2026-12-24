@@ -10,13 +10,16 @@ defmodule TalesForge.Characters.Sheet do
   alias TalesForge.Characters.Memory.Relationships
   alias TalesForge.Characters.People
   alias TalesForge.Characters.Person
+  alias TalesForge.Characters.Postures
   alias TalesForge.Characters.Roster.Block
 
   @doc """
   The sheet of the NPC `npc_id` as prompt text, or nil when the session has
   no such NPC. `opts`: `:character` (the character's name), `:stock` and
   `:hooks` (as in `TalesForge.Characters.Roster.Block.of/3`), and
-  `:inventory`, the items that the character carries (as in `Block.of/3`).
+  `:inventory`, the items that the character carries (as in `Block.of/3`),
+  and `:facts`, the live Chronicle facts of the scene for the posture
+  (`TalesForge.Characters.Postures`).
   """
   @spec format(Ecto.UUID.t(), String.t(), keyword()) :: String.t() | nil
   def format(session_id, npc_id, opts) do
@@ -33,7 +36,7 @@ defmodule TalesForge.Characters.Sheet do
     inst
     |> Block.of(score, Keyword.update(opts, :inventory, [], &carried/1))
     |> Map.drop(["personality_traits", "allowed_moves"])
-    |> Map.merge(psyche(inst.personality))
+    |> Map.merge(Postures.levers(inst.personality, {opts[:facts], score}))
     |> Map.merge(%{
       "memories" => Enum.map(memories(inst), &Map.take(&1, ~w(summary felt secret))),
       "meeting" => to_string(meeting[inst.npc_id])
@@ -41,15 +44,6 @@ defmodule TalesForge.Characters.Sheet do
   end
 
   defp carried(items), do: Enum.map(List.wrap(items), &Map.take(&1, [:name, :quantity]))
-
-  # OCEAN, the Maslow level and the concerns of the definition.
-  defp psyche(definition) do
-    %{
-      "ocean" => definition["ocean"] || get_in(definition, ["motivations", "personality_traits"]),
-      "maslow" => definition["maslow"],
-      "concerns" => Enum.map(List.wrap(definition["concerns"]), & &1["text"])
-    }
-  end
 
   defp memories(%Person{runtime_state: runtime}), do: runtime["memories"] || []
 end

@@ -38,6 +38,8 @@ Rename **DB** and **Data** names in a separate issue per name, not as a sweep.
 | `stranger` | A character that the player character knows by appearance only, not by name. | | |
 | `psyche` | The mind of a character: its OCEAN traits, Maslow level and concerns. | | |
 | `appearance` | What others can see of a character, place or item. | | |
+| `posture` | A data-driven shift of a character's Maslow level, concerns and stance. The engine picks it from the optional `postures` list of the character definition by live Chronicle facts (decision 0115). | | |
+| `stance` | The sentence of a matched posture that says how the character acts in that posture. | | |
 
 ## Things and trade
 

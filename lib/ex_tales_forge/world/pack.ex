@@ -38,7 +38,7 @@ defmodule TalesForge.World.Pack do
   character sees of its fixtures and containers (#1022).
   """
 
-  alias TalesForge.Characters.{Defaults, Psyche}
+  alias TalesForge.Characters.{Defaults, Postures, Psyche}
   alias TalesForge.World.Adventures
   alias TalesForge.World.Clock
   alias TalesForge.World.Fronts.Play
@@ -123,7 +123,7 @@ defmodule TalesForge.World.Pack do
 
     case Path.wildcard(Path.join(dir, "*.json")) do
       [path] ->
-        path |> File.read!() |> Jason.decode!() |> validate_player_character!(path)
+        path |> File.read!() |> Jason.decode!() |> validate_player_character!(source_name(path))
 
       [] ->
         raise ArgumentError, "no player character in #{dir}"
@@ -147,11 +147,13 @@ defmodule TalesForge.World.Pack do
     end)
 
     Psyche.validate!(character, source)
+    Postures.validate!(character, source)
     character
   end
 
   defp validate_npc!(npc, defaults, source) do
     Psyche.validate!(npc, source)
+    Postures.validate!(npc, source)
 
     case npc["derive"] do
       nil -> :ok
@@ -569,8 +571,12 @@ defmodule TalesForge.World.Pack do
   defp parse_npc_json!(path) do
     attrs = path |> File.read!() |> Jason.decode!() |> stringify_keys()
 
+    Postures.validate!(attrs, source_name(path))
     Map.update(attrs, "motivations", %{}, &normalize_motivations/1)
   end
+
+  # The file name of a character definition, from `priv/`, for load errors.
+  defp source_name(path), do: "priv/" <> Path.relative_to(path, :code.priv_dir(:ex_tales_forge))
 
   defp merge_npc_json(markdown, json_by_id) do
     merged = Enum.map(markdown, &deep_merge_npc(&1, Map.get(json_by_id, &1["id"], %{})))
