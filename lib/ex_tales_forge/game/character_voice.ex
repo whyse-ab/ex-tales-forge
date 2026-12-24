@@ -9,12 +9,11 @@ defmodule TalesForge.Game.CharacterVoice do
   another person.
   """
 
-  alias TalesForge.Characters
+  alias TalesForge.Game.CharacterVoice.PostureFacts
   alias TalesForge.Game.CharacterVoice.Speaker
   alias TalesForge.Game.CharacterVoice.Talk
   alias TalesForge.Game.Chronicle.Cast
   alias TalesForge.Game.Chronicle.Commands
-  alias TalesForge.Game.Chronicle.Facts
   alias TalesForge.Game.Chronicle.Names
   alias TalesForge.Game.Chronicle.Session
   alias TalesForge.Game.Context
@@ -42,7 +41,7 @@ defmodule TalesForge.Game.CharacterVoice do
 
     user =
       [
-        sheet(context, npc, Facts.inventory(rows, me)),
+        PostureFacts.sheet(context, npc, {rows, {me, player}}),
         Speaker.line(rows, me, {player, get_in(context, [:world_state, "character"])}),
         room(rows, me),
         Talk.section(session.id, me, player),
@@ -59,15 +58,6 @@ defmodule TalesForge.Game.CharacterVoice do
   defp system,
     do:
       File.read!(Path.join(:code.priv_dir(:ex_tales_forge), "prompts/character_voice_system.txt"))
-
-  defp sheet(context, npc, inventory) do
-    Characters.sheet(context.session_id, npc,
-      character: get_in(context, [:world_state, "character", "name"]),
-      stock: Map.get(context.intent_context, "npc_stock", %{}),
-      hooks: context.npc_hooks,
-      inventory: inventory
-    )
-  end
 
   # `/look` from the NPC's place: the room, the people and the things, as
   # this NPC sees them.

@@ -52,5 +52,123 @@
       "focus": "the company",
       "priority": 5
     }
+  ],
+  "postures": [
+    {
+      "id": "exposed_publicly_trusted",
+      "when": {
+        "has_any_item": [
+          "wagon_pin",
+          "water_gate_pin",
+          "guild_tally_slip"
+        ],
+        "witnesses_present": [
+          "marit_harrow",
+          "elin_harrow"
+        ],
+        "min_trust": 2
+      },
+      "maslow": "belonging",
+      "concerns": [
+        {
+          "text": "Stop denying: tell the truth about the pins and the Guild bargain, because the widows already hear it",
+          "focus": "the truth before the widows",
+          "priority": 9
+        },
+        {
+          "text": "Keep Marit and Elin safe from the Guild after the truth is out",
+          "focus": "the widows' safety",
+          "priority": 8
+        }
+      ],
+      "stance": "Aldo stops denying, confesses what he did for the Guild, and asks to keep the widows safe."
+    },
+    {
+      "id": "exposed_publicly_cornered",
+      "when": {
+        "has_any_item": [
+          "wagon_pin",
+          "water_gate_pin",
+          "guild_tally_slip"
+        ],
+        "witnesses_present": [
+          "marit_harrow",
+          "elin_harrow"
+        ],
+        "max_trust": 1
+      },
+      "maslow": "safety",
+      "concerns": [
+        {
+          "text": "Turn the blame away sharply in front of Marit and Elin, without naming people who were not there",
+          "focus": "the accusation",
+          "priority": 9
+        },
+        {
+          "text": "Look for a way out of the room before the widows learn the whole truth",
+          "focus": "a way out",
+          "priority": 8
+        }
+      ],
+      "stance": "Aldo deflects the accusation sharply and looks for a way out."
+    },
+    {
+      "id": "confronted_privately_trusted",
+      "when": {
+        "has_any_item": [
+          "wagon_pin",
+          "water_gate_pin",
+          "guild_tally_slip"
+        ],
+        "witnesses_absent": [
+          "marit_harrow",
+          "elin_harrow"
+        ],
+        "min_trust": 1
+      },
+      "maslow": "safety",
+      "concerns": [
+        {
+          "text": "Bargain quietly: offer the truth about the pins in return for protection from the Guild",
+          "focus": "a quiet bargain",
+          "priority": 9
+        },
+        {
+          "text": "Keep the widows and Elin safe and out of the Guild's reach",
+          "focus": "the widows' safety",
+          "priority": 7
+        }
+      ],
+      "stance": "Aldo bargains quietly for protection from the Guild in return for the truth."
+    },
+    {
+      "id": "confronted_privately_guarded",
+      "when": {
+        "has_any_item": [
+          "wagon_pin",
+          "water_gate_pin",
+          "guild_tally_slip"
+        ],
+        "witnesses_absent": [
+          "marit_harrow",
+          "elin_harrow"
+        ],
+        "max_trust": 0
+      },
+      "maslow": "safety",
+      "concerns": [
+        {
+          "text": "Hold a tight cover: admit nothing, and name only people and places that are real",
+          "focus": "his cover",
+          "priority": 9
+        },
+        {
+          "text": "Learn how much the character knows about the pins and the tunnel",
+          "focus": "what the character knows",
+          "priority": 6
+        }
+      ],
+      "stance": "Aldo holds a tight cover, admits nothing, and invents no witnesses or alibis."
+    }
   ]
 }
