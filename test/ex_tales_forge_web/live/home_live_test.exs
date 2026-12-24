@@ -16,14 +16,20 @@ defmodule TalesForgeWeb.HomeLiveTest do
     {:ok, view, html} = conn |> log_in_admin() |> live(~p"/")
 
     assert html =~ "Choose a World"
-    assert html =~ "Pick a setting to explore its tales."
+    assert html =~ "Step into a world and take up a tale."
     assert Sessions.list_sessions() == []
 
     # Merovingia (playable)
     assert has_element?(view, ~s(#world-merovingia[data-status="playable"]))
     assert has_element?(view, "#world-merovingia", "LOW-MAGIC FRONTIER")
     assert has_element?(view, "#world-merovingia", "Merovingia")
-    assert has_element?(view, "#world-merovingia", "Iron, mud, and a fragile balance of power.")
+
+    assert has_element?(
+             view,
+             "#world-merovingia",
+             "Twelve rival baronies beneath a crown too heavy for the boy who wears it."
+           )
+
     assert has_element?(view, "#world-merovingia", "1 tale available")
 
     assert has_element?(

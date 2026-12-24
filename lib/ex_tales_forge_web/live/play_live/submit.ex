@@ -83,7 +83,7 @@ defmodule TalesForgeWeb.PlayLive.Submit do
   defp submit_error(:clarification_expired), do: "That question has passed. Say what you do."
   defp submit_error(:needs_scene), do: "Wait for the GM to describe the scene before you act."
   defp submit_error(:dead), do: "You are dead."
-  defp submit_error(_reason), do: "Could not process that action."
+  defp submit_error(_reason), do: "The moment slipped by. Say what you do again."
 
   # The player's action shows in the story as soon as the server takes it, so
   # it sits above the GM text that streams next. The entry has a fixed id;

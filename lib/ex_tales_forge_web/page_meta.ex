@@ -9,7 +9,7 @@ defmodule TalesForgeWeb.PageMeta do
   use TalesForgeWeb, :html
 
   @default_title "Tales Forge"
-  @default_description "A fantasy world that keeps moving while you decide."
+  @default_description "Walk your own road in a realm that remembers."
   @theme_color "#141920"
   @image_path "/images/og-card.png"
 

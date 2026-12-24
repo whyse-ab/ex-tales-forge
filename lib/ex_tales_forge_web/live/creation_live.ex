@@ -61,7 +61,10 @@ defmodule TalesForgeWeb.CreationLive do
         end
 
       :error ->
-        {:ok, socket |> put_flash(:error, "Unknown adventure.") |> push_navigate(to: ~p"/")}
+        {:ok,
+         socket
+         |> put_flash(:error, "That tale isn't on the shelf yet.")
+         |> push_navigate(to: ~p"/")}
     end
   end
 

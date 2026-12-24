@@ -14,19 +14,18 @@ defmodule TalesForgeWeb.WorldLiveTest do
     assert has_element?(view, ~s(img[src="/images/prologue/tin_valley/the_narrows.webp"]))
     assert html =~ "WORLD · MEROVINGIA"
     assert has_element?(view, "h1", "Merovingia")
-    assert html =~ "Iron, mud, and a fragile balance of power."
-    assert html =~ "Power here rests on thin ice."
+    assert html =~ "Twelve rival baronies beneath a crown too heavy for the boy who wears it."
+    assert html =~ "Across Merovingia, twelve baronies circle a weak throne."
 
-    for pill <- ["Rare, costly magic", "Human factions", "Hard choices"] do
-      assert has_element?(view, ".ms-world-pills span", pill)
-    end
+    refute has_element?(view, ".ms-world-pills")
+    assert html =~ "Old Aurelian aqueducts and flooded temples"
 
     assert has_element?(view, ".ms-world-how", "How it plays")
 
     assert has_element?(
              view,
              ".ms-world-how",
-             "No dialogue trees—write what you do, and the world pushes back."
+             "Speak and act in your own words. Every person in Merovingia keeps their own plans, and they remember what you did."
            )
 
     assert html =~ "TALES IN MEROVINGIA"
@@ -43,7 +42,7 @@ defmodule TalesForgeWeb.WorldLiveTest do
              "Escort a widows' mine through a winter squeeze before the Miners Guild takes it cheap."
            )
 
-    assert has_element?(view, ~s(#begin-tin_valley[href="/new/tin_valley"]), "Begin tale")
+    assert has_element?(view, ~s(#begin-tin_valley[href="/new/tin_valley"]), "Begin the tale")
     assert has_element?(view, "#more-tales-placeholder", "More tales in Merovingia")
 
     assert has_element?(
@@ -61,7 +60,8 @@ defmodule TalesForgeWeb.WorldLiveTest do
 
   test "unknown or invalid world redirects to / with a flash error", %{conn: conn} do
     for bad <- ["nope", "crossroads_ledger"] do
-      assert {:error, {:live_redirect, %{to: "/", flash: %{"error" => "Unknown world."}}}} =
+      assert {:error,
+              {:live_redirect, %{to: "/", flash: %{"error" => "That road isn't on the map yet."}}}} =
                conn |> log_in_admin() |> live("/worlds/" <> bad)
     end
   end

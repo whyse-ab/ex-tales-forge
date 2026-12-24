@@ -32,8 +32,11 @@ defmodule TalesForgeWeb.CreationFoot.Note do
   @spec text(map()) :: String.t()
   def text(parts) do
     case needed(parts) do
-      [] -> "Nothing more is needed. Change what you like, or keep talking."
-      _missing -> "Look, bearing and story can stay blank. Begin gives them a plain default."
+      [] ->
+        "Nothing more is needed. Change what you like, or keep talking."
+
+      _missing ->
+        "Look, bearing and story are optional; leave them blank and we'll fill in plain details when you begin."
     end
   end
 end

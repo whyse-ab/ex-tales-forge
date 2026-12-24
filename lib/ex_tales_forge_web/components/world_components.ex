@@ -33,7 +33,7 @@ defmodule TalesForgeWeb.WorldComponents do
           <div class="ms-home-eyebrow ms-world-eyebrow">{@world.eyebrow}</div>
           <h1>{@world.name}</h1>
           <div class="ms-world-epi">{@world.subtitle}</div>
-          <p class="ms-world-intro">{@world.intro}</p>
+          <p :for={para <- intro_paragraphs(@world.intro)} class="ms-world-intro">{para}</p>
 
           <div :if={@world.pills != []} class="ms-world-pills">
             <span :for={pill <- @world.pills}>{pill}</span>
@@ -66,7 +66,7 @@ defmodule TalesForgeWeb.WorldComponents do
                 id={"begin-#{adventure.id}"}
                 class="ms-home-btn"
               >
-                Begin tale
+                Begin the tale
               </.link>
             </article>
 
@@ -86,4 +86,7 @@ defmodule TalesForgeWeb.WorldComponents do
     </div>
     """
   end
+
+  # The intro may hold several paragraphs, separated by a blank line.
+  defp intro_paragraphs(intro), do: String.split(intro, ~r/\n\s*\n/, trim: true)
 end

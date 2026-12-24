@@ -110,7 +110,7 @@ defmodule TalesForgeWeb.CreationPage do
         <h3 id="part-sheet-label" class="ms-lbl ms-part-label">The sheet</h3>
         <div class="ms-part-body">
           <p :if={!@numbers} id="part-sheet-empty" class="ms-help">
-            The numbers appear once a people, a calling and a past are set.
+            Your abilities take shape once you pick a people, a calling, and a past.
           </p>
           <CreationSheetStats.points :if={@numbers} sheet={@sheet} budget={@budget} />
           <CreationSheetStats.stats

@@ -61,7 +61,7 @@ defmodule TalesForgeWeb.PageMetaTest do
 
     assert html =~ ~s(property="og:title")
     assert html =~ ~s(property="og:description")
-    assert html =~ "A fantasy world that keeps moving while you decide."
+    assert html =~ "Walk your own road in a realm that remembers."
     assert html =~ ~s(property="og:type" content="website")
     assert html =~ ~s(name="twitter:card" content="summary_large_image")
     assert html =~ ~s(name="theme-color" content="#141920")

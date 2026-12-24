@@ -20,8 +20,8 @@ defmodule TalesForgeWeb.CreationLive.Keep do
   alias TalesForge.Characters.Creation.Draft
   alias TalesForgeWeb.CreationLive.{Save, Unsaved}
 
-  @new_draft_note "That draft was already used, so your talk continues as a new draft."
-  @stale_note "This draft changed in another window, so the page shows the latest."
+  @new_draft_note "That character sheet was already used, so your talk continues on a new one."
+  @stale_note "This character sheet changed in another tab, so the page shows the latest."
 
   @doc "Saves `draft` and shows it; see `try_store/3`."
   @spec store(Socket.t(), Draft.t(), keyword()) :: Socket.t()

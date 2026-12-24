@@ -18,7 +18,7 @@ defmodule TalesForgeWeb.CreationLive.BeginTale do
   alias TalesForge.Characters.Creation.Begin
   alias TalesForgeWeb.CreationLive.Shown
 
-  @changed "This draft changed in another window, so the tale has not begun. The page shows the latest; begin again when it is right."
+  @changed "Your character sheet changed in another tab, so the tale hasn't begun yet. We loaded the latest version. Begin when you're ready."
 
   @doc "Begin the tale from the page's draft, or say why not."
   @spec run(Socket.t()) :: Socket.t()

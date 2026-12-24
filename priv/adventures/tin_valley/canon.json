@@ -4,64 +4,64 @@
     {
       "id": "human",
       "label": "Human",
-      "blurb": "Versatile and resilient; humans adapt quickly, thriving on trial and error."
+      "blurb": "Most of Merovingia is human, and humans are found in every trade, from the baron's hall to the tanner's yard, always ready to try their luck somewhere new."
     },
     {
       "id": "dwarf",
       "label": "Dwarf",
-      "blurb": "Sturdy craftsfolk who endure harsh conditions."
+      "blurb": "Dwarves keep to their own halls in the mountains, where they work stone and metal with a patience that outlasts most human grudges."
     },
     {
       "id": "elf",
       "label": "Elf",
-      "blurb": "Graceful, long-lived and attuned to nature and magic."
+      "blurb": "Elves live for centuries in forests few humans enter, and those who leave carry an old grace and a long memory into the world outside."
     },
     {
       "id": "half_elf",
       "label": "Half-elf",
-      "blurb": "Bridging two worlds, with human adaptability and elven grace."
+      "blurb": "Half-elves grow up between human towns and elven forests, at ease in company and carrying something of both peoples wherever they go."
     },
     {
       "id": "halfling",
       "label": "Halfling",
-      "blurb": "Cheerful, social and lucky in danger."
+      "blurb": "Halflings are small, sociable folk who make friends easily and have a knack for slipping out of trouble with a smile."
     }
   ],
   "classes": [
     {
       "id": "none",
       "label": "No calling",
-      "blurb": "No trade of arms or magic: your past and your choices speak for you."
+      "blurb": "You follow no sworn trade. Your past and the choices you make on the road will show the world who you are."
     },
     {
       "id": "herbalist",
       "label": "Herbalist",
-      "blurb": "Knows the land and its remedies: herbs, tracks and survival."
+      "blurb": "You know the hedgerows and woods well enough to find remedies for fever and wounds, and to read the tracks of whatever passed before you."
     },
     {
       "id": "priest",
       "label": "Priest",
-      "blurb": "A voice of faith: insight, persuasion and old stories."
+      "blurb": "You serve a faith, and people listen when you speak. You read hearts well, persuade gently, and know the old stories."
     },
     {
       "id": "ranger",
       "label": "Ranger",
-      "blurb": "At home in the wild: bow, tracks and survival."
+      "blurb": "You are at home beyond the town walls, with a bow in hand, a trail to follow, and the skill to live off the land."
     },
     {
       "id": "scholar",
       "label": "Scholar",
-      "blurb": "A student of old books, older languages and strange lore."
+      "blurb": "You have spent years among old books and older languages, and you know lore that most people have forgotten."
     },
     {
       "id": "thief",
       "label": "Thief",
-      "blurb": "Quiet hands and a quick tongue: stealth, locks and lies."
+      "blurb": "You live by quiet hands and a quick tongue, getting past locks and watchmen and talking your way out when you are caught."
     },
     {
       "id": "warrior",
       "label": "Warrior",
-      "blurb": "Trained to fight: melee, tactics and a hard stare."
+      "blurb": "You have trained with arms and know how a fight turns. When others break, you hold your ground."
     }
   ],
   "origins": [
