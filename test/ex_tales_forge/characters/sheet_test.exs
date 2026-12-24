@@ -1,4 +1,4 @@
-defmodule TalesForge.Characters.ActorSheetTest do
+defmodule TalesForge.Characters.SheetTest do
   @moduledoc "#1138: the NPC Actor sheet has one inventory with the items for sale."
   use TalesForge.DataCase, async: true
 
@@ -13,7 +13,7 @@ defmodule TalesForge.Characters.ActorSheetTest do
 
   defp sheet(session, inventory) do
     "## You\n" <> json =
-      Characters.actor_sheet(session.id, "smith", stock: @stock, inventory: inventory)
+      Characters.sheet(session.id, "smith", stock: @stock, inventory: inventory)
 
     Jason.decode!(json)
   end

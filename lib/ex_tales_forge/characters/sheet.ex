@@ -1,7 +1,7 @@
-defmodule TalesForge.Characters.ActorSheet do
+defmodule TalesForge.Characters.Sheet do
   @moduledoc """
-  The sheet of one NPC in its NPC Actor prompt (decision 0068). The sheet has
-  only this NPC's own mind: its name, looks, OCEAN traits, Maslow level,
+  The sheet of one character in its CharacterVoice prompt (decision 0068). The sheet has
+  only this character's own mind: its name, looks, OCEAN traits, Maslow level,
   mood, concerns, inventory (the carried items and the items for sale, #1138), hooks, memories (secret memories too)
   and whether it has met the character. It has nothing of another person.
   """

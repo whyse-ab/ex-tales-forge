@@ -54,7 +54,7 @@ defmodule TalesForge.Characters.Cast.FirstMeetingTest do
 
       for {id, want} <- @fixture["expect"], do: assert(to_string(marks[id]) == want)
 
-      sheet = Characters.actor_sheet(session.id, "wil_carrow", character: @fixture["character"])
+      sheet = Characters.sheet(session.id, "wil_carrow", character: @fixture["character"])
       assert sheet =~ ~s("meeting": "first_meeting")
 
       gm = Roster.format_gm_sections(session.id, present)
@@ -71,7 +71,7 @@ defmodule TalesForge.Characters.Cast.FirstMeetingTest do
           tick: 19
         })
 
-      sheet = Characters.actor_sheet(session.id, "wil_carrow", character: "Ezzor")
+      sheet = Characters.sheet(session.id, "wil_carrow", character: "Ezzor")
       assert sheet =~ ~s("meeting": "has_met")
     end
   end

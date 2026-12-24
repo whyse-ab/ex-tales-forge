@@ -3,7 +3,7 @@ defmodule TalesForge.Game.CharacterVoice do
   The NPC Actor call (decision 0068). On a `/say` or `/ask` turn with one
   NPC as the listener, that NPC answers through its own call, in place of
   the GM call. The prompt has only this NPC's mind
-  (`TalesForge.Characters.actor_sheet/3`), the room as this NPC sees it,
+  (`TalesForge.Characters.sheet/3`), the room as this NPC sees it,
   the recent talk between the character and this NPC, and the words or the
   lead of this turn. It has no sheet, stock, hooks, secrets or memories of
   another person.
@@ -61,7 +61,7 @@ defmodule TalesForge.Game.CharacterVoice do
       File.read!(Path.join(:code.priv_dir(:ex_tales_forge), "prompts/character_voice_system.txt"))
 
   defp sheet(context, npc, inventory) do
-    Characters.actor_sheet(context.session_id, npc,
+    Characters.sheet(context.session_id, npc,
       character: get_in(context, [:world_state, "character", "name"]),
       stock: Map.get(context.intent_context, "npc_stock", %{}),
       hooks: context.npc_hooks,

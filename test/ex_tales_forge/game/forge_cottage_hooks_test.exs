@@ -85,7 +85,7 @@ defmodule TalesForge.Game.ForgeCottageHooksTest do
       assert per_turn =~ "## Perceived facts"
       assert per_turn =~ "Brask's forge off the Market Square rang past midnight"
       assert per_turn =~ "Old Maude, the herb-wife"
-      assert Characters.actor_sheet(session.id, "innkeep", []) =~ "Hilde Brask's forge"
+      assert Characters.sheet(session.id, "innkeep", []) =~ "Hilde Brask's forge"
     end
   end
 end

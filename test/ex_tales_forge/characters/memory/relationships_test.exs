@@ -48,7 +48,7 @@ defmodule TalesForge.Characters.Memory.RelationshipsTest do
   # Issue 856: the fact is the only store. Changing it alone changes the
   # score in the NPC Actor sheet. The GM prompt has no score (#1029).
   test "the fact alone sets the score in the NPC Actor sheet", %{session: session} do
-    gm = fn -> Characters.actor_sheet(session.id, "innkeep", []) end
+    gm = fn -> Characters.sheet(session.id, "innkeep", []) end
 
     {:ok, 0.5} = Relationships.put(session.id, "innkeep", 0.5)
     assert gm.() =~ ~s("relationship": 0.5)

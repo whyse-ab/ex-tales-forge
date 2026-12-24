@@ -157,10 +157,10 @@ defmodule TalesForge.Characters do
   @spec sex(map()) :: String.t() | nil
   defdelegate sex(definition), to: TalesForge.Characters.Creation.Sex, as: :of_definition
 
-  @doc "The NPC Actor sheet of one NPC (`TalesForge.Characters.ActorSheet.format/3`, decision 0068)."
-  @spec actor_sheet(Ecto.UUID.t(), String.t(), keyword()) :: String.t() | nil
-  defdelegate actor_sheet(session_id, npc_id, opts),
-    to: TalesForge.Characters.ActorSheet,
+  @doc "The NPC Actor sheet of one NPC (`TalesForge.Characters.Sheet.format/3`, decision 0068)."
+  @spec sheet(Ecto.UUID.t(), String.t(), keyword()) :: String.t() | nil
+  defdelegate sheet(session_id, npc_id, opts),
+    to: TalesForge.Characters.Sheet,
     as: :format
 
   # -- The turn --------------------------------------------------------------

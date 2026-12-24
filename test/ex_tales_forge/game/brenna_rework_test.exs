@@ -34,7 +34,7 @@ defmodule TalesForge.Game.BrennaReworkTest do
   test "a session's NPC Actor sheet carries Brenna with her hooks" do
     {:ok, default} = Sessions.create_session(%{adventure_id: "tin_valley"})
 
-    new = Characters.actor_sheet(default.id, "innkeep", [])
+    new = Characters.sheet(default.id, "innkeep", [])
     assert new =~ ~s("hooks")
     assert new =~ "Osric Vane"
     assert new =~ ~s("mood": "cheerful")
