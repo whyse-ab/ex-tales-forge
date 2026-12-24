@@ -66,7 +66,7 @@
           "marit_harrow",
           "elin_harrow"
         ],
-        "min_trust": 2
+        "min_trust": 0.6
       },
       "maslow": "belonging",
       "concerns": [
@@ -81,7 +81,8 @@
           "priority": 8
         }
       ],
-      "stance": "Aldo stops denying, confesses what he did for the Guild, and asks to keep the widows safe."
+      "stance": "Aldo stops denying, confesses what he did for the Guild, and asks to keep the widows safe.",
+      "strategy": "confess"
     },
     {
       "id": "exposed_publicly_cornered",
@@ -95,7 +96,7 @@
           "marit_harrow",
           "elin_harrow"
         ],
-        "max_trust": 1
+        "max_trust": 0.6
       },
       "maslow": "safety",
       "concerns": [
@@ -110,7 +111,8 @@
           "priority": 8
         }
       ],
-      "stance": "Aldo deflects the accusation sharply and looks for a way out."
+      "stance": "Aldo deflects the accusation sharply and looks for a way out.",
+      "strategy": "deflect"
     },
     {
       "id": "confronted_privately_trusted",
@@ -124,7 +126,7 @@
           "marit_harrow",
           "elin_harrow"
         ],
-        "min_trust": 1
+        "min_trust": 0.3
       },
       "maslow": "safety",
       "concerns": [
@@ -139,7 +141,8 @@
           "priority": 7
         }
       ],
-      "stance": "Aldo bargains quietly for protection from the Guild in return for the truth."
+      "stance": "Aldo bargains quietly for protection from the Guild in return for the truth.",
+      "strategy": "bargain"
     },
     {
       "id": "confronted_privately_guarded",
@@ -153,7 +156,7 @@
           "marit_harrow",
           "elin_harrow"
         ],
-        "max_trust": 0
+        "max_trust": 0.3
       },
       "maslow": "safety",
       "concerns": [
@@ -168,7 +171,8 @@
           "priority": 6
         }
       ],
-      "stance": "Aldo holds a tight cover, admits nothing, and invents no witnesses or alibis."
+      "stance": "Aldo holds a tight cover, admits nothing, and invents no witnesses or alibis.",
+      "strategy": "deny"
     }
   ]
 }

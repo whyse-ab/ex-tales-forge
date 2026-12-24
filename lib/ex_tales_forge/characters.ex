@@ -35,6 +35,7 @@ defmodule TalesForge.Characters do
     GameCharacter,
     Initiative,
     Intentions,
+    Mind,
     Moment,
     People,
     Person,
@@ -45,6 +46,7 @@ defmodule TalesForge.Characters do
   }
 
   alias TalesForge.Characters.Memory.{Log, Relationships}
+  alias TalesForge.Characters.Mind.Store, as: MindStore
 
   @typedoc "One pack NPC of a session, read from its character row."
   @type person :: Person.t()
@@ -221,6 +223,24 @@ defmodule TalesForge.Characters do
   @doc "Sends an initiative payload to the session's play page."
   @spec broadcast_initiative(Ecto.UUID.t(), Initiative.payload()) :: :ok
   defdelegate broadcast_initiative(session_id, payload), to: Initiative, as: :broadcast
+
+  # -- Mind ------------------------------------------------------------------
+
+  @doc """
+  Reads a character's persisted state and computes `Mind.step/2` without writing
+  to the database. Returns `nil` when the game has no such character.
+  """
+  @spec compute_mind(Ecto.UUID.t(), String.t(), Mind.move()) :: {Mind.deltas(), String.t()} | nil
+  defdelegate compute_mind(game_id, character_id, move), to: MindStore, as: :compute
+
+  @doc """
+  Persists `Mind.step/2` deltas onto the character's relationship fact,
+  `characters.mood` and `characters.runtime`. Idempotent per turn number.
+  """
+  @spec apply_mind_deltas(Ecto.UUID.t(), String.t(), Mind.deltas()) :: :ok
+  defdelegate apply_mind_deltas(game_id, character_id, deltas),
+    to: MindStore,
+    as: :apply_deltas
 
   # -- Memory ----------------------------------------------------------------
 

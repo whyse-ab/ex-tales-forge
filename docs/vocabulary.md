@@ -37,6 +37,11 @@ Rename **DB** and **Data** names in a separate issue per name, not as a sweep.
 | `character` | A being in the game with the same data and rules. A human or the system gives its intentions. | `npc`, `person`, `people`, `persona`, `actor`, `cast`, `roster` | `npc`: **DB** `turn_records.npc_purses`; **Data** `initial_present_npc_ids`, JSON `"npc_hooks"`, folders `priv/adventures/*/npcs/`; **Code**. `persona`: **DB** `playtest_runs.persona`, `persona_calls`, `persona_ms`, `persona_input_tokens`, `persona_output_tokens`, `persona_cost_micro_usd` (playtest tooling, not game data); **Data** route `/internal/product/persona-scores`; **Code**. `actor`: **DB** `session_events.actor`; **Code**. `people`: **Data** JSON `"move_people"`, `"people_memories"` in front files; **Code**. `person`, `cast`, `roster`: **Code**. |
 | `stranger` | A character that the player character knows by appearance only, not by name. | | |
 | `psyche` | The mind of a character: its OCEAN traits, Maslow level and concerns. | | |
+| `mind` | The per-turn loop of a character that updates trust, mood and posture and picks one strategy from structured turn facts (decision 0116). | | |
+| `trust` | A signed score (`-1.0` to `1.0`) that records how much one character trusts another. It drops sharply on pressure or hostility and recovers slowly on polite or helpful turns (decision 0116). | | |
+| `mood` | The current emotional state of a character, from a closed set (`calm`, `warm`, `guarded`, `tense`, `cornered`, `angry`, `resigned`), updated by its mind loop (decision 0116). | | |
+| `strategy` | The single social move that a character's mind picks for a turn, from a closed set (`deny`, `deflect`, `obfuscate`, `stall`, `test`, `threaten_quietly`, `bargain`, `confess`, `leave`), for CharacterVoice to play (decision 0116). | | |
+| `tell` | A small physical or verbal sign that shows a character's inner state in prose and body language, with no numbers or labels (decision 0116). | | |
 | `appearance` | What others can see of a character, place or item. | | |
 | `posture` | A data-driven shift of a character's Maslow level, concerns and stance. The engine picks it from the optional `postures` list of the character definition by live Chronicle facts (decision 0115). | | |
 | `stance` | The sentence of a matched posture that says how the character acts in that posture. | | |

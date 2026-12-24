@@ -554,6 +554,12 @@ defmodule TalesForge.World.Pack do
     attrs = stringify_keys(raw_fm)
     id = attrs["id"] || Path.rootname(Path.basename(path))
 
+    npc_base(id, attrs, body)
+    |> maybe_put("cue", attrs["cue"])
+    |> put_character_sections(attrs, body)
+  end
+
+  defp npc_base(id, attrs, body) do
     %{
       "id" => id,
       "name" => attrs["name"] || id,
@@ -565,7 +571,6 @@ defmodule TalesForge.World.Pack do
       "backstory" => attrs["backstory"] || extract_section(body, "Backstory"),
       "motivations" => npc_motivations(attrs["motivations"], body)
     }
-    |> maybe_put("cue", attrs["cue"])
   end
 
   defp parse_npc_json!(path) do
@@ -657,8 +662,16 @@ defmodule TalesForge.World.Pack do
     |> String.trim()
   end
 
+  @character_sections [{"secret", "Secret"}, {"tells", "Tells"}, {"when_pressed", "When pressed"}]
+
+  defp put_character_sections(npc, attrs, body) do
+    Enum.reduce(@character_sections, npc, fn {key, heading}, acc ->
+      maybe_put(acc, key, attrs[key] || extract_section(body, heading))
+    end)
+  end
+
   defp extract_section(body, heading) do
-    pattern = ~r/^##\s+#{Regex.escape(heading)}\s*\n+([^#]*)/m
+    pattern = ~r/^##\s+#{Regex.escape(heading)}(?:\b[^\n]*)?\n+([^#]*)/m
 
     case Regex.run(pattern, body, capture: :all_but_first) do
       [text] -> String.trim(text)

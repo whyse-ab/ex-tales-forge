@@ -24,6 +24,8 @@ public TalesForge.Characters.VisualPrompt
 public TalesForge.Characters.Visuals
 # Data-driven character postures (issue 1224, decision 0115).
 public TalesForge.Characters.Postures
+# Character mind loop (issue 1231, decision 0116).
+public TalesForge.Characters.Mind
 type TalesForge.Characters.GameCharacter
 type TalesForge.Characters.Schemas.GameCharacter
 type TalesForge.Characters.Memory.Entry

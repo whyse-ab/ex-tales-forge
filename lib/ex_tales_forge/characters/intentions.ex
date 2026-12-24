@@ -60,54 +60,23 @@ defmodule TalesForge.Characters.Intentions do
   @moduledoc """
   What a finished turn means for the present NPCs, as Intentions
   (`TalesForge.Game.Intention`, `by: :system`) for the turn to apply
-  (`TalesForge.Game.Intention.Apply.apply_all/2`), in this order:
+  (`TalesForge.Game.Intention.Apply.apply_all/2`): time passed for every
+  present NPC (`Characters.Actions.ReactToTime`).
 
-    1. time passed, for every present NPC (`Characters.Actions.ReactToTime`);
-    2. the player spoke to a present NPC (`Characters.Actions.OnPlayerTalked`).
-
-  Before refactor step 10e these were Jido signals to the NPC agents, which
-  wrote after the commit; a missing agent dropped its signal.
+  Signed trust, mood, posture and strategy updates on talk turns live in
+  `TalesForge.Characters.Mind` (decision 0116).
   """
 
-  alias TalesForge.Characters.Actions.{OnPlayerTalked, ReactToTime}
+  alias TalesForge.Characters.Actions.ReactToTime
   alias TalesForge.Characters.Intentions.Turn
   alias TalesForge.Game.Intention
 
-  @doc "The present NPCs' Intentions after `turn`: time passed and talked to."
+  @doc "The present NPCs' Intentions after `turn`: time passed and speak-up checks."
   @spec intentions(Turn.t()) :: [Intention.t()]
-  def intentions(%Turn{handler: handler} = turn) do
+  def intentions(%Turn{} = turn) do
     present = Map.get(turn.world_state, "present_npcs", [])
-    target = if speak_to_npc?(handler), do: handler.target
-
-    Enum.flat_map(present, &ReactToTime.intentions(&1, turn)) ++
-      talked(target in present && target, turn)
+    Enum.flat_map(present, &ReactToTime.intentions(&1, turn))
   end
-
-  # Only a present NPC hears it, as only present NPCs had agents before.
-  defp talked(false, _turn), do: []
-  defp talked(npc_id, turn), do: OnPlayerTalked.intentions(npc_id, turn)
-
-  defp speak_to_npc?(%{handler: "speak", target: target}) when is_binary(target), do: true
-  defp speak_to_npc?(_), do: false
-end
-
-defmodule TalesForge.Characters.Actions.OnPlayerTalked do
-  @moduledoc """
-  The acting character spoke to this NPC: the NPC warms a little to the
-  speaker. The turn applies it
-  (`TalesForge.Game.Intention.Apply.apply_all/2`). The NPC keeps no copy of
-  the words: memories are short facts from engine events (decision 0009).
-  """
-
-  alias TalesForge.Characters.Intentions.Turn
-  alias TalesForge.Game.Intention
-
-  @relationship_bump 0.05
-
-  @doc "The Intentions of NPC `npc_id` when the player of `turn` spoke to it."
-  @spec intentions(String.t(), Turn.t()) :: [Intention.t()]
-  def intentions(npc_id, %Turn{} = turn),
-    do: [Intention.system(npc_id, {:warm, @relationship_bump}, Turn.world_tick(turn))]
 end
 
 defmodule TalesForge.Characters.Actions.ReactToTime do

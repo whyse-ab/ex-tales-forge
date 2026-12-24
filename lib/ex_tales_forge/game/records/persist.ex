@@ -42,6 +42,7 @@ defmodule TalesForge.Game.Records.Persist do
   alias TalesForge.Game.Records
   alias TalesForge.Game.Records.Events
   alias TalesForge.Game.Records.Persist.Facts
+  alias TalesForge.Game.Records.Persist.Mind, as: PersistMind
   alias TalesForge.Game.Rules.Mechanics
   alias TalesForge.Game.Rules.RollLine
   alias TalesForge.Game.Schemas.GameSession
@@ -185,6 +186,7 @@ defmodule TalesForge.Game.Records.Persist do
     |> insert_events(store)
     |> World.persist_fronts(session.id, ctx.sim)
     |> Characters.persist_turn(character_steps(session, ctx))
+    |> PersistMind.apply_multi(store)
     |> npc_intentions(store)
     |> Records.multi_upsert(store)
   end
