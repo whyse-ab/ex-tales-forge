@@ -4,7 +4,8 @@ defmodule TalesForgeWeb.CreationFlowTest do
   (config `:creation_gm_adapter` in test): prologue, conversation, the
   page, "Begin the tale", and the game opens. No model is called.
   """
-  use TalesForgeWeb.ConnCase, async: true
+  # async: false - CreationGmStub keeps its script and pid in global state, which is not async-safe
+  use TalesForgeWeb.ConnCase, async: false
   # render_async/1 waits only 100ms; busy parallel CI runners can need more.
   # It returns as soon as the task ends, so a higher ceiling adds no wait.
   @async_timeout 5_000
