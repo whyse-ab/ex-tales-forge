@@ -337,4 +337,78 @@ defmodule TalesForge.Game.NpcActorTest do
       assert prompt =~ "scar over one eye"
     end
   end
+
+  describe "react, do not restate (#1215)" do
+    @confrontation ~s("Steward," I say sharply, holding up the tally slip. "This slip bears the Guild seal and wagon dates in your own hand — and it was hidden in a waxed bundle in the old tunnel beside these two oiled pins. Care to explain?")
+    @osric_reply ~s(Osric Vane looks at the slip with a small, smug smile, ink-stained fingers folding together once. "Those are old notes, nothing more.")
+
+    defp setup_osric_confrontation!(id) do
+      player = Cast.player(id)
+
+      _ =
+        Chronicle.run(
+          id,
+          {:seed, [%{"fact" => "at", "thing" => player, "place" => "market_square"}]}
+        )
+
+      Application.put_env(:ex_tales_forge, :chronicle_talk_reads, %{
+        @confrontation => "/say #{@confrontation} to osric"
+      })
+    end
+
+    test "assembled character prompt to Osric Vane carries the react rule and player_text", %{
+      id: id
+    } do
+      setup_osric_confrontation!(id)
+      test_pid = self()
+
+      stub_llm(fn
+        :npc_actor, user, system ->
+          send(test_pid, {:actor, user, system})
+          %{"narrative" => @osric_reply}
+
+        _kind, _user, _system ->
+          :default
+      end)
+
+      submit(id, @confrontation)
+      assert_received {:actor, user, system}
+
+      assert system =~
+               "React, do not restate. Never repeat, quote or retell what the character just said or did. Start with your own reaction or reply."
+
+      assert user =~ "<<player_text>>#{@confrontation}<</player_text>>"
+    end
+
+    test "full turn strips a leading copy of the confrontation from stored turn and play story",
+         %{id: id} do
+      setup_osric_confrontation!(id)
+
+      stub_llm(fn
+        :npc_actor, _user, _system ->
+          %{"narrative" => @confrontation <> " " <> @osric_reply}
+
+        _kind, _user, _system ->
+          :default
+      end)
+
+      submit(id, @confrontation)
+
+      session =
+        id |> Sessions.get_session!() |> TalesForge.Repo.preload([:turns, :scenes], force: true)
+
+      stored_turn = List.last(session.turns)
+      assert String.starts_with?(stored_turn.narrative, "Osric Vane looks at the slip")
+      refute stored_turn.narrative =~ @confrontation
+
+      gm_entry =
+        session
+        |> Sessions.transcript()
+        |> Enum.filter(&(&1.role == "gm"))
+        |> List.last()
+
+      assert String.starts_with?(gm_entry.text, "Osric Vane looks at the slip")
+      refute gm_entry.text =~ @confrontation
+    end
+  end
 end

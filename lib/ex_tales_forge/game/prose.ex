@@ -1,11 +1,14 @@
 defmodule TalesForge.Game.Prose do
   @moduledoc """
-  Plain story prose (issue #1214).
+  Plain story prose (issues #1214 and #1215).
 
-  Removes Markdown emphasis marks (`**` and `__`) from finished story prose
-  and keeps the words. Prompts ask for plain prose; this function is the
-  safety net before prose is streamed, stored or read back.
+  Removes Markdown emphasis marks (`**` and `__`) from story prose and removes
+  a leading word-for-word copy of the player's own words from a character or GM
+  reply. Prompts ask for plain prose and direct reactions; these functions are
+  the safety net before prose is streamed, stored or read back.
   """
+
+  alias TalesForge.Game.Prose.LeadingCopy
 
   @bold_star ~r/\*\*(?=\S)(.+?)(?<=\S)\*\*/
   @bold_under ~r/__(?=\S)(.+?)(?<=\S)__/
@@ -18,25 +21,19 @@ defmodule TalesForge.Game.Prose do
   @spec plain(nil) :: nil
   def plain(nil), do: nil
 
-  def plain(text) when is_binary(text) do
-    text
-    |> then(&Regex.replace(@bold_star, &1, "\\1"))
-    |> then(&Regex.replace(@bold_under, &1, "\\1"))
-  end
+  def plain(text) when is_binary(text),
+    do: Enum.reduce([@bold_star, @bold_under], text, &Regex.replace(&1, &2, "\\1"))
 
-  @doc "Wraps a GM stream callback so each `{:text, prose}` chunk is cleaned before streaming."
-  @spec wrap_stream((term() -> term())) :: (term() -> term())
-  def wrap_stream(on_text) do
-    fn
-      {:text, text} -> on_text.({:text, plain(text)})
-      other -> on_text.(other)
-    end
-  end
+  @doc "Removes a leading word-for-word copy of `player_words` from `reply`."
+  defdelegate strip_leading_copy(reply, player_words), to: LeadingCopy, as: :strip
+
+  @doc "Wraps a GM stream callback so each `{:text, prose}` event is cleaned before streaming."
+  @spec wrap_stream((term() -> term()), map() | String.t() | nil) :: (term() -> term())
+  def wrap_stream(on_text, player_words \\ nil),
+    do: LeadingCopy.wrap_stream(on_text, &plain/1, player_words)
 
   @doc "Cleans the narrative of a `{:ok, gm_result}` reply."
-  @spec clean_gm_result(term()) :: term()
-  def clean_gm_result({:ok, %{narrative: narrative} = gm_result}),
-    do: {:ok, %{gm_result | narrative: plain(narrative)}}
-
-  def clean_gm_result(other), do: other
+  @spec clean_gm_result(term(), map() | String.t() | nil) :: term()
+  def clean_gm_result(result, player_words \\ nil),
+    do: LeadingCopy.clean_gm_result(result, &plain/1, player_words)
 end
