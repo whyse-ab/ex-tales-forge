@@ -48,7 +48,7 @@ defmodule TalesForgeWeb.WorldLiveTest do
     assert has_element?(
              view,
              "#more-tales-placeholder",
-             "New adventures in the valleys and passes of Merovingia are in the forge."
+             "More tales across the twelve baronies are being written."
            )
   end
 

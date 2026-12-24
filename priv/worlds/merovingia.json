@@ -3,7 +3,7 @@
   "name": "Merovingia",
   "order": 1,
   "status": "playable",
-  "tag": "LOW-MAGIC FRONTIER",
+  "tag": "RIVAL BARONIES",
   "eyebrow": "WORLD · MEROVINGIA",
   "subtitle": "Twelve rival baronies beneath a crown too heavy for the boy who wears it.",
   "blurb": "Among crumbling Aurelian arches and walled market towns, proud lords and three foreign guilds trade favors by day and quietly undermine each other by night. Ride where you will, deal with whom you dare, and find out who still trusts your name when the tide turns.",
@@ -18,5 +18,5 @@
   "tales_heading": "TALES IN MEROVINGIA",
   "cta_label": "Enter Merovingia",
   "placeholder_title": "More tales in Merovingia",
-  "placeholder_body": "New adventures in the valleys and passes of Merovingia are in the forge."
+  "placeholder_body": "More tales across the twelve baronies are being written."
 }

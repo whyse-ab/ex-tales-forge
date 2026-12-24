@@ -12,7 +12,7 @@ defmodule TalesForge.World.WorldsTest do
            ]
 
     [merovingia, london] = worlds
-    assert merovingia.tag == "LOW-MAGIC FRONTIER"
+    assert merovingia.tag == "RIVAL BARONIES"
     assert merovingia.eyebrow == "WORLD · MEROVINGIA"
     assert merovingia.pills == []
     assert merovingia.cover_image == "/images/prologue/tin_valley/the_narrows.webp"
