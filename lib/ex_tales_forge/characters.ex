@@ -230,6 +230,15 @@ defmodule TalesForge.Characters do
 
   # -- Rules and defaults ----------------------------------------------------
 
+  @doc """
+  Checks the optional `postures` list of a character `definition` and raises
+  `ArgumentError` naming `source` (`TalesForge.Characters.Postures.validate!/2`).
+  """
+  @spec validate_postures!(map(), term()) :: :ok
+  defdelegate validate_postures!(definition, source),
+    to: TalesForge.Characters.Postures,
+    as: :validate!
+
   @doc "The character rules of the adventure."
   @spec rules(String.t() | nil) :: rules()
   defdelegate rules(adventure_id), to: Defaults

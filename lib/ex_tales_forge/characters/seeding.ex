@@ -6,7 +6,7 @@ defmodule TalesForge.Characters.Seeding do
   """
 
   alias TalesForge.Characters
-  alias TalesForge.Characters.{Defaults, Person, Psyche, Seed}
+  alias TalesForge.Characters.{Defaults, Person, Postures, Psyche, Seed}
   alias TalesForge.Game.Schemas.GameSession
   alias TalesForge.Repo
   alias TalesForge.World.Clock
@@ -55,6 +55,7 @@ defmodule TalesForge.Characters.Seeding do
       source = "priv/npcs/#{file}"
       definition = load_definition_file(file)
       Psyche.validate!(definition, source)
+      Postures.validate!(definition, source)
       validate_derive!(definition, rules, source)
       definition
     end)

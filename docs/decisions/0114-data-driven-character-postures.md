@@ -15,7 +15,7 @@
 
 - Picking a posture from structured facts is a deterministic check, so Elixir does it with confidence and with no extra LLM call.
 - The postures live in the character JSON, so `lib/` stays free of genre and character data. Other characters can adopt postures with data only.
-- One character and two `mix character.talk` scenes show if moving agendas make a character react to play before we change the rest of the cast.
+- One character and two `mix character.talk` scenes show if moving agendas make a character react to play before we change the rest of the characters.
 
 ## Alternatives rejected
 

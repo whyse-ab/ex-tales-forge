@@ -38,7 +38,11 @@ defmodule TalesForge.World.Pack do
   character sees of its fixtures and containers (#1022).
   """
 
+  alias TalesForge.Characters
   alias TalesForge.Characters.{Defaults, Psyche}
+
+  # Where the character definition was read from; removed before the pack is built.
+  @source_key "__source"
   alias TalesForge.World.Adventures
   alias TalesForge.World.Clock
   alias TalesForge.World.Fronts.Play
@@ -123,7 +127,7 @@ defmodule TalesForge.World.Pack do
 
     case Path.wildcard(Path.join(dir, "*.json")) do
       [path] ->
-        path |> File.read!() |> Jason.decode!() |> validate_player_character!(path)
+        path |> File.read!() |> Jason.decode!() |> validate_player_character!(source_name(path))
 
       [] ->
         raise ArgumentError, "no player character in #{dir}"
@@ -147,11 +151,13 @@ defmodule TalesForge.World.Pack do
     end)
 
     Psyche.validate!(character, source)
+    Characters.validate_postures!(character, source)
     character
   end
 
   defp validate_npc!(npc, defaults, source) do
     Psyche.validate!(npc, source)
+    Characters.validate_postures!(npc, Map.get(npc, @source_key, source))
 
     case npc["derive"] do
       nil -> :ok
@@ -304,7 +310,7 @@ defmodule TalesForge.World.Pack do
     npcs = dir |> Path.join("npcs") |> load_npc_dir!() |> merge_npcs!(extensions)
     defaults = Defaults.rules(adventure_id)
     Enum.each(npcs, &validate_npc!(&1, defaults, "#{adventure_id} NPC #{&1["id"]}"))
-    npcs
+    Enum.map(npcs, &Map.delete(&1, @source_key))
   end
 
   defp fronts!(dir, extensions) do
@@ -564,13 +570,19 @@ defmodule TalesForge.World.Pack do
       "motivations" => npc_motivations(attrs["motivations"], body)
     }
     |> maybe_put("cue", attrs["cue"])
+    |> Map.put(@source_key, source_name(path))
   end
 
   defp parse_npc_json!(path) do
     attrs = path |> File.read!() |> Jason.decode!() |> stringify_keys()
 
-    Map.update(attrs, "motivations", %{}, &normalize_motivations/1)
+    attrs
+    |> Map.update("motivations", %{}, &normalize_motivations/1)
+    |> Map.put(@source_key, source_name(path))
   end
+
+  # The file name of a character definition, from `priv/`, for load errors.
+  defp source_name(path), do: "priv/" <> Path.relative_to(path, :code.priv_dir(:ex_tales_forge))
 
   defp merge_npc_json(markdown, json_by_id) do
     merged = Enum.map(markdown, &deep_merge_npc(&1, Map.get(json_by_id, &1["id"], %{})))

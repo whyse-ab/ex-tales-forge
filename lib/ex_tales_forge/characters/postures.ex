@@ -21,7 +21,7 @@ defmodule TalesForge.Characters.Postures do
   come in as a map `%{items: ids, shown_items: ids, witnesses: slugs, trust: number}`.
 
   `validate!/2` raises `ArgumentError` naming the source for a malformed
-  `postures` list, so a bad pack fails at load time.
+  `postures` list, so a bad adventure fails at load time.
   """
 
   alias TalesForge.Characters.Psyche
