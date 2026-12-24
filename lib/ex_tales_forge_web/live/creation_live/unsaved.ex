@@ -15,7 +15,7 @@ defmodule TalesForgeWeb.CreationLive.Unsaved do
   alias Phoenix.LiveView.Socket
   alias TalesForge.Characters.Creation.Turn
 
-  @note "Not saved: this draft changed in another window, so the page shows the latest."
+  @note "Not saved: this character sheet changed in another tab, so the page shows the latest."
 
   @doc "The options of a line (`text`) the player sent."
   @spec line(String.t()) :: keyword()

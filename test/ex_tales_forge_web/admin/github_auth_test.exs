@@ -135,7 +135,7 @@ defmodule TalesForgeWeb.AdminGithubAuthTest do
     refute signed_in?(conn)
 
     assert conn |> recycle() |> get(~p"/") |> html_response(200) =~
-             "keeps moving while you decide"
+             "Walk your own road in a realm that remembers"
   end
 
   test "a verified email no longer gets anyone in without the team" do

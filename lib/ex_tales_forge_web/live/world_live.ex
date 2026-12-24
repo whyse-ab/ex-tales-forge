@@ -33,7 +33,7 @@ defmodule TalesForgeWeb.WorldLive do
       :error ->
         {:ok,
          socket
-         |> put_flash(:error, "Unknown world.")
+         |> put_flash(:error, "That road isn't on the map yet.")
          |> push_navigate(to: ~p"/")}
     end
   end

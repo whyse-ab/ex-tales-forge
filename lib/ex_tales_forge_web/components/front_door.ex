@@ -46,9 +46,9 @@ defmodule TalesForgeWeb.FrontDoor do
         <main class="ms-front-hero">
           <div>
             <h1>Tales Forge</h1>
-            <p class="ms-front-pitch">A fantasy world that keeps moving while you decide.</p>
+            <p class="ms-front-pitch">Walk your own road in a realm that remembers.</p>
             <p class="ms-front-sub">
-              Play with a game master who never tires. It helps you create your character, then runs a world where guilds, rivals and rumours have plans of their own.
+              Tales Forge is an open story run by a Game Master who answers whatever you choose to say or do. Every place you visit has its own history, and the people you meet are already chasing their own ambitions when you walk through the door. Help someone today and they may stand by you later; cross them and your name travels ahead of you.
             </p>
             <div class="ms-front-cta">
               <a href={@begin} id="begin-top" class="ms-front-btn">Begin a tale</a>
@@ -74,21 +74,21 @@ defmodule TalesForgeWeb.FrontDoor do
           <h2>How it works</h2>
           <ol class="ms-front-steps">
             <li>
-              <b>You talk</b>
+              <b>Go where you please</b>
               <span>
-                Say who you want to be, in your own words. No forms to fill in, no numbers to pick first.
+                Talk your way past a gate, slip out before dawn, or take a road nobody recommended. Your own words decide what happens next.
               </span>
             </li>
             <li>
-              <b>The GM writes your character</b>
+              <b>Everyone keeps their own plans</b>
               <span>
-                Race, craft, strengths and a face come from what you said. Change anything you don't like.
+                Merchants guard their debts, lords watch their rivals, and old soldiers hold loyalties that started long before your tale began. They act whether you step in or leave them to it.
               </span>
             </li>
             <li>
-              <b>The world answers</b>
+              <b>Your name travels ahead of you</b>
               <span>
-                Wait, and the world moves on without you. Fail, and you learn. The plot isn't fixed.
+                People remember who paid them, who lied to them, and who stood beside them when things turned ugly. Whatever you set in motion follows you down the road.
               </span>
             </li>
           </ol>

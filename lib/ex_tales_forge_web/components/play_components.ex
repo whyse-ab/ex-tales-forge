@@ -663,7 +663,7 @@ defmodule TalesForgeWeb.PlayComponents do
               >
                 <span :if={lesson_pending?(@character, row.skill)}>
                   {row.label}
-                  <span class="play-label text-[var(--paper-accent)]">lesson pending</span>
+                  <span class="play-label text-[var(--paper-accent)]">still practicing</span>
                 </span>
                 <span :if={not lesson_pending?(@character, row.skill)}>{row.label}</span>
                 <span class="font-mono">{row.effective}</span>

@@ -90,8 +90,8 @@ defmodule TalesForgeWeb.StatePanelManuscriptTest do
     assert html =~ ~s(id="character-stats")
     for stat <- ~w(STR DEX CON INT WIS CHA), do: assert(html =~ stat)
     assert html =~ "14"
-    assert html =~ "lesson pending"
+    assert html =~ "still practicing"
     # stealth has a zero count, so no mark on that row
-    refute html =~ ~r/Stealth[^<]*lesson pending/
+    refute html =~ ~r/Stealth[^<]*still practicing/
   end
 end

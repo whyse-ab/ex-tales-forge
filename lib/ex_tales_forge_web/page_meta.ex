@@ -9,7 +9,7 @@ defmodule TalesForgeWeb.PageMeta do
   use TalesForgeWeb, :html
 
   @default_title "Tales Forge"
-  @default_description "A fantasy world that keeps moving while you decide."
+  @default_description "Walk your own road in a realm that remembers."
   @theme_color "#141920"
   @image_path "/images/og-card.png"
 
@@ -62,7 +62,7 @@ defmodule TalesForgeWeb.PageMeta do
       assign(assigns,
         title: assigns[:page_title] || @default_title,
         description: description(assigns[:page_description]),
-        url: page_url(assigns[:path] || "/"),
+        url: page_url(assigns[:path]),
         image: image_url(),
         theme: @theme_color
       )

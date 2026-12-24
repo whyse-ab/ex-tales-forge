@@ -124,8 +124,8 @@ defmodule TalesForgeWeb.AccessControlTest do
       jobs = Repo.aggregate(Oban.Job, :count)
 
       html = build_conn() |> get(~p"/") |> html_response(200)
-      assert html =~ "A fantasy world that keeps moving while you decide."
-      assert html =~ "The plot isn't fixed."
+      assert html =~ "Walk your own road in a realm that remembers."
+      assert html =~ "Your name travels ahead of you"
       assert html =~ "Built with Grok"
       assert html =~ "Merovingia"
       assert html =~ ~r/<title[^>]*>Tales Forge<\/title>/
@@ -236,7 +236,7 @@ defmodule TalesForgeWeb.AccessControlTest do
       end
 
       html = conn |> get("/") |> html_response(200)
-      assert html =~ "A fantasy world that keeps moving while you decide."
+      assert html =~ "Walk your own road in a realm that remembers."
       refute html =~ "Your tales"
     end
   end
@@ -270,7 +270,7 @@ defmodule TalesForgeWeb.AccessControlTest do
       assert redirected_to(conn) == "/"
 
       html = conn |> recycle() |> get("/") |> html_response(200)
-      assert html =~ "A fantasy world that keeps moving while you decide."
+      assert html =~ "Walk your own road in a realm that remembers."
       refute html =~ ~s(id="new-tin_valley")
     end
   end

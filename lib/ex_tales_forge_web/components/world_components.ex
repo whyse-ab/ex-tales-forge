@@ -66,7 +66,7 @@ defmodule TalesForgeWeb.WorldComponents do
                 id={"begin-#{adventure.id}"}
                 class="ms-home-btn"
               >
-                Begin tale
+                Begin the tale
               </.link>
             </article>
 

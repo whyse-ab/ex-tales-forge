@@ -39,7 +39,7 @@ defmodule TalesForgeWeb.HomeComponents do
 
         <div class="ms-home-title">
           <h1>Choose a World</h1>
-          <p>Pick a setting to explore its tales.</p>
+          <p>Step into a world and take up a tale.</p>
           <div class="ms-home-rule" aria-hidden="true"></div>
         </div>
 

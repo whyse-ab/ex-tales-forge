@@ -212,7 +212,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
     assert {:ok, row} = Drafts.fetch("tf-tester", id, "tin_valley")
     assert CC.Parts.value(row.parts, "name") == "Brin"
     assert has_element?(old, "#part-name-value", "Brin")
-    assert render(old) =~ ~r/the tale has not begun|the page shows the latest/
+    assert render(old) =~ ~r/begun yet|the page shows the latest/
 
     # Seen now, it begins.
     path = begin_the_tale(old)
@@ -276,7 +276,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
     assert_patch(view, "/new/tin_valley/#{fresh}")
     assert has_element?(view, ~s([data-turn="player"]), "I am a human.")
     assert has_element?(view, ~s([data-turn="player"]), "A scar on my palm.")
-    assert render(view) =~ "continues as a new draft"
+    assert render(view) =~ "continues on a new one"
 
     # A reload of the new URL resumes the new draft.
     {:ok, _view, html} = live(conn, "/new/tin_valley/#{fresh}")
@@ -431,7 +431,7 @@ defmodule TalesForgeWeb.CreationFlowTest do
       assert has_element?(
                view,
                "#part-sheet-empty",
-               "The numbers appear once a people, a calling and a past are set."
+               "Your abilities take shape once you pick a people, a calling, and a past."
              )
 
       refute has_element?(view, "#sheet-stats, #sheet-carriage, .ms-scale-empty")

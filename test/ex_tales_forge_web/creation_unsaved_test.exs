@@ -82,9 +82,9 @@ defmodule TalesForgeWeb.CreationUnsavedTest do
     RivalWriter.stop(:test)
 
     refute "From the old page." in lines(id)
-    assert html =~ "Not saved: this draft changed in another window"
+    assert html =~ "Not saved: this character sheet changed in another tab"
     assert html =~ "Your words are back in the box."
-    refute html =~ "This draft changed in another window"
+    refute html =~ "This character sheet changed in another tab"
     assert has_element?(old, ~s(#creation-line[value="From the old page."]))
     refute has_element?(old, "#creation-thinking")
 
@@ -106,7 +106,7 @@ defmodule TalesForgeWeb.CreationUnsavedTest do
     RivalWriter.stop(:test)
 
     assert Parts.value(stored(id).parts, "name") == "Brin"
-    assert html =~ "Not saved: this draft changed in another window"
+    assert html =~ "Not saved: this character sheet changed in another tab"
     assert html =~ "Your words are back in the form."
     assert has_element?(old, ~s(#part-name-form input[name="text"][value="Tam"]))
 
@@ -127,7 +127,7 @@ defmodule TalesForgeWeb.CreationUnsavedTest do
     RivalWriter.stop(:test)
 
     assert html =~
-             "Not saved: this draft changed in another window, so the page shows the latest. " <>
+             "Not saved: this character sheet changed in another tab, so the page shows the latest. " <>
                "Please make that change again."
 
     assert stored(id).adjustments == before
@@ -159,7 +159,7 @@ defmodule TalesForgeWeb.CreationUnsavedTest do
     assert RivalWriter.bumps(bumps) >= 3
     assert Repo.aggregate(GameSession, :count) == 0
     assert {:ok, _row} = Drafts.fetch("tf-tester", id, "tin_valley")
-    assert render(view) =~ ~r/the tale has not begun|the page shows the latest/
+    assert render(view) =~ ~r/begun yet|the page shows the latest/
 
     # The page last read the row before the rival's final save; that Begin
     # shows the row, and the next one begins.
