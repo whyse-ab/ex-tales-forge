@@ -9,17 +9,11 @@ defmodule TalesForge.Characters.Mind.Strategy do
   time and never steps back down while pressure continues.
   """
 
+  alias TalesForge.Characters.Mind.Ladder
   alias TalesForge.Characters.Mind.Moves
   alias TalesForge.Characters.Postures
 
   @strategies Postures.strategies()
-
-  # The ladder of each starting strategy: rung 0 is the start.
-  @ladders %{
-    "deny" => ["deny", "obfuscate", "threaten_quietly"],
-    "deflect" => ["deflect", "stall", "threaten_quietly"],
-    "bargain" => ["bargain"]
-  }
 
   @typedoc "The pressure count, the new trust and the move kind of this turn."
   @type turn :: {non_neg_integer(), float(), Moves.kind()}
@@ -59,11 +53,20 @@ defmodule TalesForge.Characters.Mind.Strategy do
 
     cond do
       # A trusted bargain never steps down into denial.
-      bargain?(posture, previous) -> "bargain"
-      Moves.pressing?(kind) or pressure > 0 -> climb(start, previous, {pressure, trust, kind})
-      start in @strategies -> start
-      trust < 0.0 -> "stall"
-      true -> "test"
+      bargain?(posture, previous) ->
+        "bargain"
+
+      Moves.pressing?(kind) or pressure > 0 ->
+        Ladder.climb(start, previous, {pressure, trust, kind})
+
+      start in @strategies ->
+        start
+
+      trust < 0.0 ->
+        "stall"
+
+      true ->
+        "test"
     end
   end
 
@@ -74,34 +77,4 @@ defmodule TalesForge.Characters.Mind.Strategy do
   def saved(_other, _posture, trust), do: if(trust < 0.0, do: "stall", else: "test")
 
   defp bargain?(posture, previous), do: previous == "bargain" or posture.strategy == "bargain"
-
-  # Steps up the ladder one rung at a time with the pressure count, and never
-  # steps back down while pressure continues.
-  defp climb(start, previous, {pressure, trust, kind}) do
-    ladder = Map.get(@ladders, start) || fallback_ladder(trust, kind)
-    top = length(ladder) - 1
-    held = rung_of(ladder, previous)
-    target = min(max(pressure - 1, 0), top)
-    rung = (held + 1) |> min(target) |> max(held) |> max(0) |> min(top)
-
-    case Enum.at(ladder, rung) do
-      "threaten_quietly" when trust <= -0.6 -> "leave"
-      strategy -> strategy
-    end
-  end
-
-  defp fallback_ladder(trust, :pressure) when trust >= 0.3, do: ["bargain"]
-  defp fallback_ladder(trust, _kind) when trust <= 0.0, do: @ladders["deny"]
-  defp fallback_ladder(_trust, _kind), do: ["obfuscate", "stall", "threaten_quietly"]
-
-  defp rung_of(ladder, previous) do
-    top = length(ladder) - 1
-
-    case Enum.find_index(ladder, &(&1 == previous)) do
-      nil when previous in ["threaten_quietly", "leave"] -> top
-      nil when previous in ["obfuscate", "stall"] -> min(1, top)
-      nil -> -1
-      index -> index
-    end
-  end
 end

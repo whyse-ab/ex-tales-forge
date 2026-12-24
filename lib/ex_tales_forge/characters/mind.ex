@@ -25,7 +25,9 @@ defmodule TalesForge.Characters.Mind do
 
   alias TalesForge.Characters.Mind.Moves
   alias TalesForge.Characters.Mind.Observation
+  alias TalesForge.Characters.Mind.Roll
   alias TalesForge.Characters.Mind.Strategy
+  alias TalesForge.Characters.Mind.Tail
   alias TalesForge.Characters.Mind.Trace
   alias TalesForge.Characters.Postures
 
@@ -44,7 +46,8 @@ defmodule TalesForge.Characters.Mind do
           optional(:items) => [String.t()],
           optional(:shown_items) => [String.t()],
           optional(:witnesses) => [String.t()],
-          optional(:turn_number) => integer() | nil
+          optional(:turn_number) => integer() | nil,
+          optional(:roll) => Roll.t() | nil
         }
 
   @typedoc "The active posture picked for this turn."
@@ -83,7 +86,8 @@ defmodule TalesForge.Characters.Mind do
           witnesses: [String.t()],
           posture_witness?: boolean(),
           evidence?: boolean(),
-          turn_number: integer() | nil
+          turn_number: integer() | nil,
+          roll: Roll.t() | nil
         }
 
   @doc "The closed set of strategy names."
@@ -186,24 +190,7 @@ defmodule TalesForge.Characters.Mind do
   @spec tail(deltas() | nil) :: String.t() | nil
   def tail(nil), do: nil
 
-  def tail(%{posture: posture} = deltas) do
-    lines =
-      [
-        "## Your mind right now",
-        "Mood: #{deltas.mood}",
-        "Trust toward speaker: #{format_trust(deltas.trust)}",
-        "Posture: #{deltas.posture_id}",
-        posture.maslow && "Maslow: #{posture.maslow}",
-        posture.stance && "Stance: #{posture.stance}",
-        concerns_line(posture.concerns),
-        "Strategy: #{deltas.strategy}",
-        "Play this strategy in your reply. Show your tells only in prose and body language; never mention numbers, labels or scores.",
-        "Do not repeat the physical tell from your last reply, shown in the talk above; use another cue from ## Tells, or plain stillness when it fits better."
-      ]
-      |> Enum.reject(&is_nil/1)
-
-    Enum.join(lines, "\n")
-  end
+  def tail(%{posture: _} = deltas), do: Tail.format(deltas)
 
   @doc """
   One plain-English observation for the player's dossier when trust shifts
@@ -232,6 +219,7 @@ defmodule TalesForge.Characters.Mind do
         turn_number: turn_number
       }
       |> Trace.enrich({definition, move}, {%{before | posture_id: posture_id}, classified})
+      |> Map.put(:roll, Roll.of(move))
 
     {deltas, strategy}
   end
@@ -258,8 +246,9 @@ defmodule TalesForge.Characters.Mind do
         turn_number: turn_number
       }
       |> Trace.enrich({definition, move}, {before, classified})
+      |> Roll.apply(Roll.of(move), {posture, runtime["strategy"]})
 
-    {deltas, strategy}
+    {deltas, deltas.strategy}
   end
 
   defp trust_delta(:helpful), do: 0.05
@@ -310,21 +299,5 @@ defmodule TalesForge.Characters.Mind do
       stance: found["stance"],
       strategy: found["strategy"]
     }
-  end
-
-  defp format_trust(value), do: :erlang.float_to_binary(value * 1.0, decimals: 2)
-
-  defp concerns_line([]), do: nil
-
-  defp concerns_line(concerns) do
-    texts =
-      concerns
-      |> Enum.map(& &1["text"])
-      |> Enum.reject(&(&1 in [nil, ""]))
-
-    case texts do
-      [] -> nil
-      list -> "Concerns: " <> Enum.join(list, "; ")
-    end
   end
 end

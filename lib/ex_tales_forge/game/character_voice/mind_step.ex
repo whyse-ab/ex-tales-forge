@@ -6,10 +6,16 @@ defmodule TalesForge.Game.CharacterVoice.MindStep do
   On an addressed turn it also reads the character's gut reaction to the
   player's words (`TalesForge.Game.CharacterVoice.MindStep.GutReaction`)
   and passes the tag as `:gut`. Ambient turns make no such call.
+
+  The move also carries the turn's resolved social roll (#1244), so `Mind`
+  can react to a win or a loss. A social roll at a present character that
+  the turn addresses in no other way counts as an addressed turn for that
+  character (`TalesForge.Game.CharacterVoice.MindStep.SocialRoll`).
   """
 
   alias TalesForge.Characters
   alias TalesForge.Game.CharacterVoice.MindStep.GutReaction
+  alias TalesForge.Game.CharacterVoice.MindStep.SocialRoll
   alias TalesForge.Game.Turn.State
 
   @doc """
@@ -22,25 +28,18 @@ defmodule TalesForge.Game.CharacterVoice.MindStep do
   end
 
   def for_turn(%State{outcome: outcome} = turn, _ask, nil) do
-    case speak_target(outcome) do
+    case SocialRoll.target(turn, outcome) do
       target when is_binary(target) -> addressed(turn, %{words: turn.raw_action}, target)
       nil -> nil
     end
   end
-
-  # The direct speak target when it is present at the place, else nil.
-  defp speak_target(%{handler: %{handler: "speak", target: target}, board: %{world: world}})
-       when is_binary(target) do
-    if target in Map.get(world, "present_npcs", []), do: target
-  end
-
-  defp speak_target(_outcome), do: nil
 
   defp addressed(%State{session: game} = turn, ask, character_id) do
     move =
       turn
       |> GutReaction.move(ask, character_id)
       |> GutReaction.put_gut({turn, ask, character_id})
+      |> SocialRoll.put(turn)
 
     case Characters.compute_mind(game.id, character_id, move) do
       {deltas, strategy} ->

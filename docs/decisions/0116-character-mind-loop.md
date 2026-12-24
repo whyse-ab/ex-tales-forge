@@ -72,3 +72,23 @@ Rules for the mind loop:
 - Issue #1231
 - Issue #1235
 - Issue #1238
+
+## Social roll outcomes (issue 1244)
+
+- **Roll source:** `TalesForge.Game.CharacterVoice.MindStep.for_turn/3` reads the roll that stage 3 already resolved (`turn.outcome.mechanical`). The mind never rolls again and makes no extra Jev or LLM call. When `mechanical.roll` is a d20 and `mechanical.skill` is a social skill, `MindStep` puts `roll: %{skill: skill, outcome: outcome}` on the move. `Mind.move` has this optional `:roll` field, and `Mind` stays pure.
+- **Skill list:** only `persuasion`, `deception` and `intimidation` (`TalesForge.Game.Rules.TargetCheck.social_skills/0`) reach `Mind`. A roll of `insight`, `etiquette`, a combat skill or stealth, and a turn with outcome `none`, change nothing.
+- **Addressed turn check:** a live "I intimidate Osric" rolls `intimidation`, but it is not a `/say`, an `/ask` or a speak, so on `main` it ran no mind step. In this change, a turn with no addressed character that rolled a social skill counts as an addressed turn for the one present character that the line names (by slug, full name or a name word). The present characters come from the chronicle, as the people the player perceives. A line that names no present character, or more than one, runs no mind step.
+- **Order:** the roll rules run after the move-kind, pressure and ladder rules. The structured-facts floor still holds for the move kind. The rules live in the pure module `TalesForge.Characters.Mind.Roll`.
+- **Winning intimidation (`success`):** the strategy steps one rung up the posture's ladder from its current rung (`deny` -> `obfuscate`, `deflect` -> `stall`), so the character blinks. A strategy that is not on the ladder steps to the rung after the start. The mood moves to `tense`, or to `cornered` when it is already `tense`. Trust does not rise: a positive trust change of the turn goes back to zero.
+- **Winning persuasion (`success`):** the stance softens. The strategy becomes `bargain` when the posture or the last strategy is `bargain`, else `test`. Trust rises by the small polite step (`+0.05`), clamped to `-1.0..1.0`.
+- **Deception:** a winning deception is a bluff that lands and moves like pressure that is not hard evidence: one rung up the ladder, the mood toward `tense` or `cornered`, and no trust rise. A losing deception is caught and backfires like a lost social roll.
+- **Partial success:** half the effect of a win. Intimidation and deception move the mood one step toward `tense` (`calm` or `warm` -> `guarded`, `guarded` -> `tense`) and keep the strategy. Persuasion softens the strategy as a win does and gives no trust rise.
+- **Losing a social roll (`failure`):** the stance hardens. The strategy steps one rung up the ladder, or stays at the top rung. Trust drops by a small extra `-0.05`, clamped.
+- **Secret guard:** a roll never picks `confess`. `confess` still comes only from a posture whose starting strategy is `confess`. A won roll forces a visible reaction, never a confession.
+- **Idempotent:** the roll rules run only when the turn number is new, so the same turn number applied twice changes nothing.
+- **Tail line:** `deltas.roll` carries the roll that the step used. `Mind.tail/1` adds one short line inside `## Your mind right now`, for example "The speaker's intimidation worked: you flinch, but you do not give anything away." The line names no numbers, labels or scores and never names the secret. The static `## You` prefix stays byte-identical between turns, and the tail stays right before `## This turn`.
+- **Trace:** `TalesForge.Ops.CharacterTalk.Trace.format/1` prints one line, for example `roll: intimidation success`, when the step had a social roll, in both the Markdown and the REPL output.
+
+### Link
+
+- Issue #1244
