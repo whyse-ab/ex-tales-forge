@@ -24,7 +24,9 @@ defmodule TalesForge.Characters.Mind do
   """
 
   alias TalesForge.Characters.Mind.Moves
+  alias TalesForge.Characters.Mind.Observation
   alias TalesForge.Characters.Mind.Strategy
+  alias TalesForge.Characters.Mind.Trace
   alias TalesForge.Characters.Postures
 
   @strategies Postures.strategies()
@@ -37,6 +39,7 @@ defmodule TalesForge.Characters.Mind do
   @type move :: %{
           optional(:kind) => :polite | :helpful | :neutral | :pressure | :exposed | :hostile,
           optional(:gut) => String.t() | nil,
+          optional(:gut_reason) => String.t() | nil,
           optional(:command) => :say | :ask | nil,
           optional(:items) => [String.t()],
           optional(:shown_items) => [String.t()],
@@ -65,13 +68,21 @@ defmodule TalesForge.Characters.Mind do
   @typedoc "The state deltas returned by `step/2`."
   @type deltas :: %{
           changed?: boolean(),
+          trust_before: float(),
           trust: float(),
           trust_delta: float(),
+          mood_before: String.t(),
           mood: String.t(),
+          posture_before: String.t(),
           posture: posture(),
           posture_id: String.t(),
           strategy: String.t(),
           pressure: non_neg_integer(),
+          move_kind: Moves.kind(),
+          facts_floor?: boolean(),
+          witnesses: [String.t()],
+          posture_witness?: boolean(),
+          evidence?: boolean(),
           turn_number: integer() | nil
         }
 
@@ -90,7 +101,7 @@ defmodule TalesForge.Characters.Mind do
   @doc "Clamps a trust value to `-1.0..1.0`."
   @spec clamp_trust(number()) :: float()
   def clamp_trust(value) when is_number(value) do
-    value
+    (value * 1.0)
     |> max(@trust_min)
     |> min(@trust_max)
     |> Float.round(4)
@@ -133,10 +144,18 @@ defmodule TalesForge.Characters.Mind do
     turn_number = Map.get(move, :turn_number, Map.get(state, :turn_number))
     trust = clamp_trust(Map.get(state, :trust) || 0.0)
 
+    before = %{
+      runtime: runtime,
+      trust: trust,
+      mood: valid_mood(state[:mood] || runtime["mood"]),
+      posture_id: runtime["posture"] || "default",
+      turn_number: turn_number
+    }
+
     if is_integer(turn_number) and runtime["mind_turn"] == turn_number do
-      unchanged(state, %{runtime: runtime, trust: trust, turn_number: turn_number}, move)
+      unchanged(definition, before, move)
     else
-      advance(definition, %{runtime: runtime, trust: trust, turn_number: turn_number}, move)
+      advance(definition, before, move)
     end
   end
 
@@ -186,46 +205,59 @@ defmodule TalesForge.Characters.Mind do
     Enum.join(lines, "\n")
   end
 
-  defp unchanged(state, %{runtime: runtime, trust: trust, turn_number: turn_number}, move) do
-    posture = pick_posture(state.definition, Map.put(move, :trust, trust))
-    strategy = Strategy.saved(runtime["strategy"], posture, trust)
-    mood = valid_mood(state[:mood] || runtime["mood"])
+  @doc """
+  One plain-English observation for the player's dossier when trust shifts
+  sharply in one turn, or `nil` for small or neutral steps.
+  """
+  @spec observation(deltas(), String.t()) :: String.t() | nil
+  defdelegate observation(deltas, name), to: Observation, as: :for_deltas
 
-    deltas = %{
-      changed?: false,
-      trust: trust,
-      trust_delta: 0.0,
-      mood: mood,
-      posture: posture,
-      posture_id: runtime["posture"] || posture.id,
-      strategy: strategy,
-      pressure: Strategy.pressure_of(runtime),
-      turn_number: turn_number
-    }
+  defp unchanged(definition, before, move) do
+    %{runtime: runtime, trust: trust, mood: mood, turn_number: turn_number} = before
+    classified = Moves.classify_with_floor(definition, move)
+    posture = pick_posture(definition, Map.put(move, :trust, trust))
+    strategy = Strategy.saved(runtime["strategy"], posture, trust)
+    posture_id = runtime["posture"] || posture.id
+
+    deltas =
+      %{
+        changed?: false,
+        trust: trust,
+        trust_delta: 0.0,
+        mood: mood,
+        posture: posture,
+        posture_id: posture_id,
+        strategy: strategy,
+        pressure: Strategy.pressure_of(runtime),
+        turn_number: turn_number
+      }
+      |> Trace.enrich({definition, move}, {%{before | posture_id: posture_id}, classified})
 
     {deltas, strategy}
   end
 
-  defp advance(definition, %{runtime: runtime, trust: trust, turn_number: turn_number}, move) do
-    kind = classify_move(definition, move)
+  defp advance(definition, before, move) do
+    %{runtime: runtime, trust: trust, turn_number: turn_number} = before
+    {kind, _floor?} = classified = Moves.classify_with_floor(definition, move)
     delta = trust_delta(kind)
     new_trust = clamp_trust(trust + delta)
     posture = pick_posture(definition, Map.put(move, :trust, new_trust))
     pressure = Strategy.next_pressure(Strategy.pressure_of(runtime), kind)
     strategy = Strategy.pick(posture, runtime["strategy"], {pressure, new_trust, kind})
-    mood = pick_mood(strategy, new_trust, kind)
 
-    deltas = %{
-      changed?: true,
-      trust: new_trust,
-      trust_delta: delta,
-      mood: mood,
-      posture: posture,
-      posture_id: posture.id,
-      strategy: strategy,
-      pressure: pressure,
-      turn_number: turn_number
-    }
+    deltas =
+      %{
+        changed?: true,
+        trust: new_trust,
+        trust_delta: delta,
+        mood: pick_mood(strategy, new_trust, kind),
+        posture: posture,
+        posture_id: posture.id,
+        strategy: strategy,
+        pressure: pressure,
+        turn_number: turn_number
+      }
+      |> Trace.enrich({definition, move}, {before, classified})
 
     {deltas, strategy}
   end

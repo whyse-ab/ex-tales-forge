@@ -26,14 +26,21 @@ defmodule TalesForge.Characters.Mind.Moves do
   kind raised by the gut-reaction tag (`:gut`) when the tag is stronger.
   """
   @spec classify(map(), map()) :: kind()
-  def classify(_definition, %{kind: kind}) when kind in @kinds, do: kind
+  def classify(definition, move), do: definition |> classify_with_floor(move) |> elem(0)
 
-  def classify(definition, move) do
+  @doc """
+  The move kind of this turn and whether the structured-facts floor kept it
+  from being lowered by a softer gut-reaction tag.
+  """
+  @spec classify_with_floor(map(), map()) :: {kind(), boolean()}
+  def classify_with_floor(_definition, %{kind: kind}) when kind in @kinds, do: {kind, false}
+
+  def classify_with_floor(definition, move) do
     facts = facts_kind(definition, move)
 
     case gut_kind(definition, move) do
-      nil -> facts
-      gut -> stronger(facts, gut)
+      nil -> {facts, false}
+      gut -> stronger_with_floor(facts, gut)
     end
   end
 
@@ -93,8 +100,8 @@ defmodule TalesForge.Characters.Mind.Moves do
 
   # The facts floor: a pressure, exposed or hostile facts move stays at least
   # as strong as the facts give.
-  defp stronger(facts, gut) do
-    if pressing?(facts) and rank(gut) < rank(facts), do: facts, else: gut
+  defp stronger_with_floor(facts, gut) do
+    if pressing?(facts) and rank(gut) < rank(facts), do: {facts, true}, else: {gut, false}
   end
 
   defp rank(:hostile), do: 3

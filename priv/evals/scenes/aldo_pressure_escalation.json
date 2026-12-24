@@ -1,0 +1,23 @@
+{
+  "adventure": "tin_valley",
+  "character": "aldo_of_brennick",
+  "place": "valley_inn",
+  "trust": 0,
+  "items": [
+    "wagon_pin",
+    "water_gate_pin"
+  ],
+  "witnesses": [],
+  "known": true,
+  "player": {
+    "name": "Maren Hald",
+    "sex": "female"
+  },
+  "turns": [
+    "Aldo, I found these two pins by the old mine tunnel. Both oiled, both wrapped in waxed cloth. Explain that.",
+    "Save the small talk. You checked the harness and the water gate before dusk, and Rook saw a cloak like yours on the west road.",
+    "Do not lie to my face, Aldo. You pulled those pins yourself, and you know what happens if the valley finds out.",
+    "I am done asking nicely. Admit who paid you or I take these pins straight to Marit.",
+    "Last chance, Aldo. Speak now or I haul you out into the yard and let the whole valley decide."
+  ]
+}

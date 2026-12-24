@@ -43,8 +43,17 @@ defmodule TalesForge.Game.CharacterVoice.MindStep do
       |> GutReaction.put_gut({turn, ask, character_id})
 
     case Characters.compute_mind(game.id, character_id, move) do
-      {deltas, strategy} -> %{character_id: character_id, deltas: deltas, strategy: strategy}
-      nil -> nil
+      {deltas, strategy} ->
+        %{
+          character_id: character_id,
+          deltas: deltas,
+          strategy: strategy,
+          gut: move[:gut],
+          gut_reason: move[:gut_reason]
+        }
+
+      nil ->
+        nil
     end
   end
 end

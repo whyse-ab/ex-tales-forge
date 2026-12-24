@@ -242,6 +242,14 @@ defmodule TalesForge.Characters do
     to: MindStore,
     as: :apply_deltas
 
+  @doc "The closed set of gut-reaction tags (`TalesForge.Characters.Mind.tags/0`)."
+  @spec mind_tags() :: [String.t()]
+  defdelegate mind_tags(), to: Mind, as: :tags
+
+  @doc "One plain-English observation for the player's dossier on a sharp trust shift, or nil."
+  @spec mind_observation(Mind.deltas(), String.t()) :: String.t() | nil
+  defdelegate mind_observation(deltas, name), to: Mind, as: :observation
+
   # -- Memory ----------------------------------------------------------------
 
   @doc "Per character: interests and row count per memory tier."

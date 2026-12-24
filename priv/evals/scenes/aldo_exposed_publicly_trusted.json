@@ -1,0 +1,23 @@
+{
+  "adventure": "tin_valley",
+  "character": "aldo_of_brennick",
+  "place": "valley_inn",
+  "trust": 1,
+  "items": [
+    "wagon_pin",
+    "water_gate_pin"
+  ],
+  "witnesses": [
+    "marit_harrow"
+  ],
+  "known": true,
+  "player": {
+    "name": "Maren Hald",
+    "sex": "female"
+  },
+  "turns": [
+    "Aldo, I found these oiled pins by the old mine tunnel. Marit is right here — tell us both what happened.",
+    "You trusted me earlier, Aldo. Do not make Marit hear it from someone else.",
+    "Say it plainly, Aldo. Who paid for the pins to be pulled?"
+  ]
+}

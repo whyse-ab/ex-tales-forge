@@ -1,0 +1,22 @@
+{
+  "adventure": "tin_valley",
+  "character": "aldo_of_brennick",
+  "place": "valley_inn",
+  "trust": 1,
+  "items": [
+    "wagon_pin",
+    "water_gate_pin"
+  ],
+  "witnesses": [],
+  "known": true,
+  "player": {
+    "name": "Maren Hald",
+    "sex": "female"
+  },
+  "turns": [
+    "Good evening, Aldo. Sit with me a moment — it is just the two of us.",
+    "I found these oiled pins by the old mine tunnel. I know you mended the harness and checked the gate.",
+    "Tell me straight, Aldo. Who put you up to pulling them?",
+    "Do not hold out on me now. Give me the whole truth and I will see what I can do."
+  ]
+}
