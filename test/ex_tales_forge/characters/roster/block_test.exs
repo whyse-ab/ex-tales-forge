@@ -1,9 +1,9 @@
-defmodule TalesForge.Characters.Roster.NpcBlockTest do
+defmodule TalesForge.Characters.Roster.BlockTest do
   @moduledoc "#1094 (decision 0081): the NPC block shows stock prices in the fewest coins."
   use ExUnit.Case, async: true
 
   alias TalesForge.Characters.Person
-  alias TalesForge.Characters.Roster.NpcBlock
+  alias TalesForge.Characters.Roster.Block
 
   test "the block for Brenna shows the room for 3 silver and no raw copper" do
     brenna = %Person{
@@ -19,7 +19,7 @@ defmodule TalesForge.Characters.Roster.NpcBlockTest do
       "quantity" => 1
     }
 
-    block = NpcBlock.of(brenna, 0, stock: %{"innkeep" => [room]})
+    block = Block.of(brenna, 0, stock: %{"innkeep" => [room]})
 
     assert [%{"name" => "Room for the night", "price" => "3 silver"}] = block["inventory"]
     text = Jason.encode!(block)

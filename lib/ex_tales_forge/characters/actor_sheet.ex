@@ -10,13 +10,13 @@ defmodule TalesForge.Characters.ActorSheet do
   alias TalesForge.Characters.Memory.Relationships
   alias TalesForge.Characters.People
   alias TalesForge.Characters.Person
-  alias TalesForge.Characters.Roster.NpcBlock
+  alias TalesForge.Characters.Roster.Block
 
   @doc """
   The sheet of the NPC `npc_id` as prompt text, or nil when the session has
   no such NPC. `opts`: `:character` (the character's name), `:stock` and
-  `:hooks` (as in `TalesForge.Characters.Roster.NpcBlock.of/3`), and
-  `:inventory`, the items that the character carries (as in `NpcBlock.of/3`).
+  `:hooks` (as in `TalesForge.Characters.Roster.Block.of/3`), and
+  `:inventory`, the items that the character carries (as in `Block.of/3`).
   """
   @spec format(Ecto.UUID.t(), String.t(), keyword()) :: String.t() | nil
   def format(session_id, npc_id, opts) do
@@ -31,7 +31,7 @@ defmodule TalesForge.Characters.ActorSheet do
     meeting = FirstMeeting.mark([{inst, score}], opts[:character])
 
     inst
-    |> NpcBlock.of(score, Keyword.update(opts, :inventory, [], &carried/1))
+    |> Block.of(score, Keyword.update(opts, :inventory, [], &carried/1))
     |> Map.drop(["personality_traits", "allowed_moves"])
     |> Map.merge(psyche(inst.personality))
     |> Map.merge(%{

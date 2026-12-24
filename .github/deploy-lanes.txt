@@ -105,7 +105,7 @@ lib/ex_tales_forge/characters/people.ex
 lib/ex_tales_forge/characters/rules_check.ex
 lib/ex_tales_forge/characters/schemas.ex
 lib/ex_tales_forge/characters/seeding.ex
-lib/ex_tales_forge/characters/npc_intentions.ex
+lib/ex_tales_forge/characters/intentions.ex
 lib/ex_tales_forge/characters/store.ex
 lib/ex_tales_forge/characters/thought.ex
 lib/ex_tales_forge/characters/cast.ex

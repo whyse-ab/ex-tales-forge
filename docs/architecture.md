@@ -103,10 +103,10 @@ submit_message
        describe (a refused conn runs them, so the GM narrates the refusal; a failed conn skips them):
          Rolls.refused (a refused conn gets the outcome with no roll and no change)
          Prompt.build, Gm.narrate (a failed GM call halts the conn: {:failed, reason})
-         NpcLead.follow
+         Lead.follow
          Outcome.persist (persist GameSession + Turn, and in the same transaction
            Characters.write_multi (the cast to the rows) and end_scene_multi (scene rows go)
-           NpcIntentions.intentions → Turn.Intentions.apply_all (present NPCs only))
+           Intentions.intentions → Turn.Intentions.apply_all (present NPCs only))
        State.result: {:ok, payload}, or {:error, reason} for a failed conn
        PubSub {:turn_completed, payload}, or {:turn_failed, reason}
      → Turn.Instance, once the turn has committed:
@@ -261,7 +261,7 @@ The hole: there is no `outcome_bounds` structure. Social skills (intimidation, p
 ```mermaid
 flowchart LR
   TP[TurnProcessor] --> Persist
-  Persist --> Sig[NpcIntentions.intentions]
+  Persist --> Sig[Intentions.intentions]
   Sig -->|"time passed"| RT[ReactToTime]
   Sig -->|"spoken to"| Talk[OnPlayerTalked]
   Sig -->|"overheard"| Over[OnOverheard]

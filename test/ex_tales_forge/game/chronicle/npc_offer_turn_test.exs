@@ -39,7 +39,7 @@ defmodule TalesForge.Game.Chronicle.NpcOfferTurnTest do
     test_pid = self()
 
     stub_llm(fn
-      kind, user, _system when kind in [:gm, :npc_actor] ->
+      kind, user, _system when kind in [:gm, :character_voice] ->
         send(test_pid, {:prompt, user})
 
         %{

@@ -74,7 +74,7 @@ defmodule TalesForgeWeb.PlayLive.PlainProseTest do
     end)
 
     stub_llm(fn
-      kind, _user, _system when kind in [:gm, :npc_actor] ->
+      kind, _user, _system when kind in [:gm, :character_voice] ->
         %{"narrative" => "Brenna sets a **heavy** mug down and whispers __softly__."}
 
       _kind, _user, _system ->

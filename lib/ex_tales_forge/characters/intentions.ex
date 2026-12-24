@@ -1,6 +1,6 @@
-defmodule TalesForge.Characters.NpcIntentions.Turn do
+defmodule TalesForge.Characters.Intentions.Turn do
   @moduledoc """
-  A finished turn as `TalesForge.Characters.NpcIntentions.intentions/1` sees it:
+  A finished turn as `TalesForge.Characters.Intentions.intentions/1` sees it:
   the session, the world after the turn, the action handler, the player's
   words and, when known, the world before the turn (for the tick delta).
   """
@@ -56,7 +56,7 @@ defmodule TalesForge.Characters.Moment do
         }
 end
 
-defmodule TalesForge.Characters.NpcIntentions do
+defmodule TalesForge.Characters.Intentions do
   @moduledoc """
   What a finished turn means for the present NPCs, as Intentions
   (`TalesForge.Game.Intention`, `by: :system`) for the turn to apply
@@ -70,7 +70,7 @@ defmodule TalesForge.Characters.NpcIntentions do
   """
 
   alias TalesForge.Characters.Actions.{OnPlayerTalked, ReactToTime}
-  alias TalesForge.Characters.NpcIntentions.Turn
+  alias TalesForge.Characters.Intentions.Turn
   alias TalesForge.Game.Intention
 
   @doc "The present NPCs' Intentions after `turn`: time passed and talked to."
@@ -99,7 +99,7 @@ defmodule TalesForge.Characters.Actions.OnPlayerTalked do
   the words: memories are short facts from engine events (decision 0009).
   """
 
-  alias TalesForge.Characters.NpcIntentions.Turn
+  alias TalesForge.Characters.Intentions.Turn
   alias TalesForge.Game.Intention
 
   @relationship_bump 0.05
@@ -118,7 +118,7 @@ defmodule TalesForge.Characters.Actions.ReactToTime do
   (`TalesForge.Game.Intention.Apply.apply_all/2`).
   """
 
-  alias TalesForge.Characters.NpcIntentions.Turn
+  alias TalesForge.Characters.Intentions.Turn
   alias TalesForge.Game.Intention
 
   @doc "The Intentions of NPC `npc_id` when the time of `turn` passed."

@@ -1,4 +1,4 @@
-defmodule TalesForge.Characters.Roster.NpcBlock do
+defmodule TalesForge.Characters.Roster.Block do
   @moduledoc """
   The prompt block of one NPC: its definition and its runtime state, merged.
   Only the NPC Actor prompt has it, for its one NPC
