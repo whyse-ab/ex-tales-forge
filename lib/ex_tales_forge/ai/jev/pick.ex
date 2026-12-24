@@ -19,7 +19,8 @@ defmodule TalesForge.AI.Jev.Pick do
   the value of the picked option of each question, or nil for none. It is
   `:none` when there are no questions or the call fails. A question with
   more than 254 options makes no call and replies `:none`.
-  Options: `:purpose` (the ai_calls purpose) and `:session_id`.
+  Options: `:purpose` (the ai_calls purpose), `:session_id` and
+  `:receive_timeout` (milliseconds, default #{@timeout_ms}).
   """
   @spec pick(String.t(), keyword(Question.t()), keyword()) ::
           {:ok, %{atom() => String.t() | nil}} | :none
@@ -32,7 +33,7 @@ defmodule TalesForge.AI.Jev.Pick do
           endpoint: :intent,
           model: @model,
           max_retries: 0,
-          receive_timeout: @timeout_ms
+          receive_timeout: Keyword.get(opts, :receive_timeout, @timeout_ms)
         )
 
       record(opts, System.monotonic_time(:millisecond) - started, result)
