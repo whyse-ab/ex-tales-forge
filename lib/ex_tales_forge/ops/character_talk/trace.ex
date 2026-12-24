@@ -20,17 +20,22 @@ defmodule TalesForge.Ops.CharacterTalk.Trace do
     posture_witness = if d.posture_witness?, do: "yes", else: "no"
     evidence = if d.evidence?, do: "yes", else: "no"
 
-    [
-      "gut: #{gut}",
-      "move: #{d.move_kind}#{floor}",
-      "trust: #{fmt_float(d.trust_before)} -> #{fmt_float(d.trust)}",
-      "mood: #{d.mood_before} -> #{d.mood}",
-      "posture: #{d.posture_before} -> #{d.posture_id}",
-      "pressure: #{d.pressure} | strategy: #{d.strategy}",
-      "witnesses: #{witnesses} (posture witness: #{posture_witness}) | evidence: #{evidence}"
-    ]
+    ([
+       "gut: #{gut}",
+       "move: #{d.move_kind}#{floor}",
+       "trust: #{fmt_float(d.trust_before)} -> #{fmt_float(d.trust)}",
+       "mood: #{d.mood_before} -> #{d.mood}",
+       "posture: #{d.posture_before} -> #{d.posture_id}",
+       "pressure: #{d.pressure} | strategy: #{d.strategy}",
+       "witnesses: #{witnesses} (posture witness: #{posture_witness}) | evidence: #{evidence}"
+     ] ++ roll_lines(d))
     |> Enum.join("\n")
   end
+
+  defp roll_lines(%{roll: %{skill: skill, outcome: outcome}}),
+    do: ["roll: #{skill} #{outcome}"]
+
+  defp roll_lines(_deltas), do: []
 
   @doc "REPL trace block."
   @spec block(map() | nil) :: String.t()
