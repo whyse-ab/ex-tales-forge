@@ -6,8 +6,9 @@
 Checks, in order:
   1. GET /health answers 200 "ok" (retries for up to 5 minutes while the new
      machine starts).
-  2. GET / shows a signed-out visitor the front door (200, the pitch line,
-     no redirect).
+  2. GET / shows a signed-out visitor the front door (200, no redirect, a
+     <title> with "Tales Forge", and a link to /sign-in). The check looks at
+     the page structure, never at marketing copy, so copy edits do not fail it.
   3. GET /admin still sends a signed-out visitor to the sign-in card (302 to
      /admin/login).
   4. GET /sign-in renders the LiveView page (200, data-phx-session).
@@ -28,9 +29,6 @@ import time
 import urllib.error
 import urllib.request
 from http.cookiejar import CookieJar
-
-
-PITCH = "A fantasy world that keeps moving while you decide."
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -75,8 +73,11 @@ def main(base):
     # 2. A signed-out visitor gets the front door.
     status, headers, html = get("/")
     location = headers.get("location") or headers.get("Location") or ""
-    pitch = PITCH in html
-    record("GET / (front door)", status == 200 and pitch, f"{status}, pitch {'yes' if pitch else 'no'}{' -> ' + location if location else ''}")
+    title = re.search(r"<title\b[^>]*>[^<]*Tales Forge[^<]*</title>", html)
+    sign_in = re.search(r"""<a\b[^>]*\shref=["']/sign-in(?:[?"'#][^"']*)?["']""", html)
+    ok = status == 200 and not location and bool(title) and bool(sign_in)
+    detail = f"{status}, title {'yes' if title else 'no'}, sign-in link {'yes' if sign_in else 'no'}"
+    record("GET / (front door)", ok, detail + (f" -> {location}" if location else ""))
 
     # 3. The admin pages still need a sign-in.
     status, headers, _ = get("/admin")
