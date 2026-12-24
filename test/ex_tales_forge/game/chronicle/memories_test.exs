@@ -248,4 +248,59 @@ defmodule TalesForge.Game.Chronicle.MemoriesTest do
     assert html =~ "The job &amp; terms"
     assert html =~ "You met Old Rook."
   end
+
+  test "a mind shift books a title that names the change, and the same shift books once (#1240)" do
+    base = rows([%{"fact" => "player", "who" => "pc"}])
+    cold = "Osric Vane went cold when pressed."
+
+    info = %{character_id: "osric", name: "Osric Vane", turn_number: 3, text: cold}
+    [row] = Memories.mind(base, info)
+    assert row.payload["title"] == "Osric Vane went cold"
+
+    stored = base ++ rows([row.payload])
+    assert Memories.mind(stored, %{info | turn_number: 4}) == []
+
+    pulled = %{info | turn_number: 5, text: "Osric Vane pulled back sharply at your words."}
+    [other] = Memories.mind(stored, pulled)
+    assert other.payload["title"] == "Osric Vane pulled back"
+  end
+
+  test "stored duplicate mind shifts show once, with a title that names the change (#1240)" do
+    mind = fn turn, title, text ->
+      %{
+        "fact" => "memory",
+        "who" => "pc",
+        "key" => "mind:osric:#{turn}",
+        "title" => title,
+        "text" => text
+      }
+    end
+
+    met = %{
+      "fact" => "memory",
+      "who" => "pc",
+      "key" => "met:osric",
+      "title" => "Met Osric Vane",
+      "text" => "You met Osric Vane at Market Square."
+    }
+
+    cold = "Osric Vane went cold when pressed."
+
+    rows =
+      rows([
+        %{"fact" => "player", "who" => "pc"},
+        met,
+        mind.(2, "Osric Vane", cold),
+        mind.(3, "Osric Vane", cold),
+        mind.(4, "Osric Vane", "Osric Vane pulled back sharply at your words.")
+      ])
+
+    shown = Memories.active(rows, "pc").earned
+
+    assert Enum.map(shown, &{&1["title"], &1["text"]}) == [
+             {"Osric Vane pulled back", "Osric Vane pulled back sharply at your words."},
+             {"Osric Vane went cold", cold},
+             {"Met Osric Vane", "You met Osric Vane at Market Square."}
+           ]
+  end
 end

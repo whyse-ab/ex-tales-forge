@@ -17,6 +17,7 @@ defmodule TalesForge.Game.Chronicle.Memories do
 
   alias TalesForge.Game.Chronicle.Facts
   alias TalesForge.Game.Chronicle.Hooks
+  alias TalesForge.Game.Chronicle.Memories.Mind
   alias TalesForge.Game.Chronicle.Skills
   alias TalesForge.World
 
@@ -41,8 +42,13 @@ defmodule TalesForge.Game.Chronicle.Memories do
 
   # The memories with a key that the chronicle does not have yet, once each.
   defp fresh(memories, all) do
-    seen = MapSet.new(Facts.facts(all, "memory"), &{&1["who"], &1["key"]})
-    memories |> Enum.uniq() |> Enum.reject(&MapSet.member?(seen, {&1["who"], &1["key"]}))
+    memories
+    |> Enum.uniq()
+    |> Enum.reject(
+      &Enum.any?(Facts.facts(all, "memory"), fn s ->
+        {s["who"], s["key"]} == {&1["who"], &1["key"]}
+      end)
+    )
   end
 
   @doc """
@@ -82,12 +88,14 @@ defmodule TalesForge.Game.Chronicle.Memories do
     int = get_in(Skills.sheet(rows, who), ["stats", "INT"])
 
     {earned, starting} =
-      rows
-      |> Facts.facts("memory")
-      |> Enum.filter(&(&1["who"] == who))
-      |> Enum.split_with(& &1["key"])
+      Enum.split_with(
+        for(m = %{"who" => ^who} <- Facts.facts(rows, "memory"), do: m),
+        & &1["key"]
+      )
 
-    %{starting: starting, earned: earned |> Enum.reverse() |> Enum.take(capacity(int))}
+    shown = earned |> Enum.reverse() |> Enum.uniq_by(&shown_key/1) |> Enum.map(&retitle/1)
+
+    %{starting: starting, earned: Enum.take(shown, capacity(int))}
   end
 
   @doc """
@@ -101,6 +109,14 @@ defmodule TalesForge.Game.Chronicle.Memories do
   @spec capacity(term()) :: pos_integer()
   def capacity(int) when is_integer(int), do: max(8, int)
   def capacity(_int), do: 10
+
+  defp shown_key(%{"key" => "mind:" <> _, "text" => text}), do: {text}
+  defp shown_key(memory), do: memory["key"]
+
+  defp retitle(%{"key" => "mind:" <> _, "text" => text} = memory),
+    do: %{memory | "title" => Mind.title(text)}
+
+  defp retitle(memory), do: memory
 
   defp row(tick, memory),
     do: %{kind: @fact, tick: tick, actor: nil, payload: Map.put(memory, "fact", "memory")}
@@ -131,9 +147,11 @@ defmodule TalesForge.Game.Chronicle.Memories do
   end
 
   defp met(c, character) do
-    name = name(c, character)
-    text = "You met #{name}#{at(c.all, character)}."
-    %{"key" => "met:#{character}", "title" => "Met #{name}", "text" => text}
+    %{
+      "key" => "met:#{character}",
+      "title" => "Met #{name(c, character)}",
+      "text" => "You met #{name(c, character)}#{at(c.all, character)}."
+    }
   end
 
   defp lead(c, id) do
@@ -172,19 +190,20 @@ defmodule TalesForge.Game.Chronicle.Memories do
   end
 
   defp handed(c, item, to) do
-    {name, o} = {name(c, item), name(c, to)}
+    paid = Map.get(c.purses, c.who, 0)
 
-    case Map.get(c.purses, c.who, 0) do
-      paid when paid > 0 ->
-        deal(c, "sold:#{item}:#{to}", "You sold the #{name} to #{o} for #{World.money(paid)}.")
-
-      _ ->
-        %{
-          "key" => "gave:#{item}:#{to}",
-          "title" => "Gave #{name} to #{o}",
-          "text" => "You gave the #{name} to #{o}."
-        }
-    end
+    if paid > 0,
+      do:
+        deal(
+          c,
+          "sold:#{item}:#{to}",
+          "You sold the #{name(c, item)} to #{name(c, to)} for #{World.money(paid)}."
+        ),
+      else: %{
+        "key" => "gave:#{item}:#{to}",
+        "title" => "Gave #{name(c, item)} to #{name(c, to)}",
+        "text" => "You gave the #{name(c, item)} to #{name(c, to)}."
+      }
   end
 
   defp deal(c, key, text),
@@ -192,9 +211,10 @@ defmodule TalesForge.Game.Chronicle.Memories do
 
   defp coin(c, facts) do
     moved? = Enum.any?(facts, &(&1["fact"] == "at" and kind(c, &1["thing"]) == "item"))
-    {paid, other} = {Map.get(c.purses, c.who, 0), other(c)}
+    paid = Map.get(c.purses, c.who, 0)
+    other = other(c)
 
-    if not moved? and paid < 0 and Map.get(c.purses, other, 0) > 0,
+    if moved? == false and paid < 0 and Map.get(c.purses, other, 0) > 0,
       do: [
         %{
           "key" => "coin:#{other}",
@@ -211,10 +231,8 @@ defmodule TalesForge.Game.Chronicle.Memories do
   defp at(rows, who) do
     place = List.last(for %{"thing" => ^who, "place" => p} <- Facts.facts(rows, "at"), do: p)
 
-    case get_in(Facts.world(rows), ["locations", place, "name"]) do
-      nil -> ""
-      name -> " at #{name}"
-    end
+    name = get_in(Facts.world(rows), ["locations", place, "name"])
+    if name, do: " at #{name}", else: ""
   end
 
   defp kind(c, id), do: get_in(c.things, [id, "kind"])
