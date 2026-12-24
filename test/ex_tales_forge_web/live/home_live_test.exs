@@ -21,7 +21,7 @@ defmodule TalesForgeWeb.HomeLiveTest do
 
     # Merovingia (playable)
     assert has_element?(view, ~s(#world-merovingia[data-status="playable"]))
-    assert has_element?(view, "#world-merovingia", "LOW-MAGIC FRONTIER")
+    assert has_element?(view, "#world-merovingia", "RIVAL BARONIES")
     assert has_element?(view, "#world-merovingia", "Merovingia")
 
     assert has_element?(
