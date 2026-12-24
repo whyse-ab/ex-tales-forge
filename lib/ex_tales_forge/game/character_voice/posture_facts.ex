@@ -1,10 +1,9 @@
 defmodule TalesForge.Game.CharacterVoice.PostureFacts do
   @moduledoc """
-  The live Chronicle facts that pick a character's posture (#1224,
-  `TalesForge.Characters.Postures`): the items the character sees or carries,
+  The live Chronicle facts for a character's mind step (#1224, #1231,
+  `TalesForge.Characters.Mind`): the items the character sees or carries,
   the items the player carries (shown), and the other characters at the
-  character's place, by slug. The trust is the character's relationship
-  score, which the sheet reads itself.
+  character's place by slug.
   """
 
   alias TalesForge.Characters
@@ -12,24 +11,22 @@ defmodule TalesForge.Game.CharacterVoice.PostureFacts do
   alias TalesForge.Game.Chronicle.Session
 
   @doc """
-  The character sheet of `character` (`TalesForge.Characters.sheet/3`) with its
-  carried inventory and the posture facts of `{me, player}` on `rows`.
+  The static character sheet of `character` (`TalesForge.Characters.sheet/3`)
+  with its carried inventory.
   """
   @spec sheet(map(), String.t(), {[Facts.row()], {String.t(), String.t() | nil}}) ::
           String.t() | nil
-  def sheet(context, character, {rows, {me, _player} = ids}) do
+  def sheet(context, character, {rows, {me, _player}}) do
     Characters.sheet(context.session_id, character,
       character: get_in(context, [:world_state, "character", "name"]),
       stock: Map.get(context.intent_context, "npc_stock", %{}),
       hooks: context.npc_hooks,
-      inventory: Facts.inventory(rows, me),
-      facts: of(context.session_id, rows, ids)
+      inventory: Facts.inventory(rows, me)
     )
   end
 
   @doc "The facts of the character `me` toward the player `player`, both chronicle ids."
-  @spec of(Ecto.UUID.t(), [Facts.row()], {String.t(), String.t() | nil}) ::
-          TalesForge.Characters.Postures.facts()
+  @spec of(Ecto.UUID.t(), [Facts.row()], {String.t(), String.t() | nil}) :: map()
   def of(session_id, rows, {me, player}) do
     seen = Facts.perceived(rows, me)
     carried = ids(Facts.inventory(rows, me))

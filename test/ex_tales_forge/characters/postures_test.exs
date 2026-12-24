@@ -1,106 +1,29 @@
 defmodule TalesForge.Characters.PosturesTest do
-  @moduledoc "#1224: the pure posture evaluator picks Aldo's posture from live Chronicle facts."
+  @moduledoc "#1224 / #1231: load-time validation for a character definition's postures list."
   use ExUnit.Case, async: true
 
   alias TalesForge.Characters.Postures
 
   @aldo "priv/adventures/tin_valley/npcs/aldo_of_brennick.json"
-  @pins ["wagon_pin", "water_gate_pin"]
 
-  setup_all do
-    path = Path.join(File.cwd!(), @aldo)
-    %{aldo: path |> File.read!() |> Jason.decode!()}
-  end
-
-  defp facts(opts) do
-    %{
-      items: Keyword.get(opts, :items, []),
-      shown_items: Keyword.get(opts, :shown, []),
-      witnesses: Keyword.get(opts, :witnesses, []),
-      trust: Keyword.get(opts, :trust, 0)
-    }
-  end
-
-  test "falls back to the default esteem posture when no posture matches", %{aldo: aldo} do
-    posture = Postures.pick(aldo, facts(trust: 3))
-
-    assert posture.id == "default"
-    assert posture.maslow == "esteem"
-    assert posture.concerns == aldo["concerns"]
-    assert posture.stance == nil
-  end
-
-  test "a character without postures always gets its default maslow and concerns" do
-    definition = %{"maslow" => "safety", "concerns" => [%{"text" => "Stay warm"}]}
-    posture = Postures.pick(definition, facts(items: @pins, witnesses: ["marit_harrow"]))
-
-    assert %{id: "default", maslow: "safety", concerns: [%{"text" => "Stay warm"}]} = posture
-  end
-
-  test "private confrontation with tunnel pins and trust 0 holds a tight cover", %{aldo: aldo} do
-    posture = Postures.pick(aldo, facts(items: @pins, trust: 0))
-
-    assert posture.id == "confronted_privately_guarded"
-    assert posture.maslow == "safety"
-    assert posture.stance =~ "invents no witnesses"
-  end
-
-  test "private confrontation with tunnel pins and trust 2 bargains quietly", %{aldo: aldo} do
-    posture = Postures.pick(aldo, facts(items: @pins, trust: 2))
-
-    assert posture.id == "confronted_privately_trusted"
-    assert posture.maslow == "safety"
-    assert posture.stance =~ "bargains quietly"
-  end
-
-  test "a shown tally slip alone is tunnel evidence too", %{aldo: aldo} do
-    assert Postures.pick(aldo, facts(shown: ["guild_tally_slip"], trust: 1)).id ==
-             "confronted_privately_trusted"
-  end
-
-  test "public confrontation with Marit present and trust 0 deflects and looks for a way out", %{
-    aldo: aldo
-  } do
-    posture = Postures.pick(aldo, facts(items: @pins, witnesses: ["marit_harrow"], trust: 0))
-
-    assert posture.id == "exposed_publicly_cornered"
-    assert posture.maslow == "safety"
-    assert posture.stance =~ "way out"
-  end
-
-  test "public confrontation with Elin present and trust 2 confesses to keep the widows safe", %{
-    aldo: aldo
-  } do
-    posture = Postures.pick(aldo, facts(items: @pins, witnesses: ["elin_harrow"], trust: 2))
-
-    assert posture.id == "exposed_publicly_trusted"
-    assert posture.maslow == "belonging"
-    assert posture.stance =~ "confesses"
-  end
-
-  test "witnesses without tunnel evidence keep the default posture", %{aldo: aldo} do
-    assert Postures.pick(aldo, facts(witnesses: ["marit_harrow"], trust: 0)).id == "default"
-  end
-
-  test "the first matching posture wins" do
-    definition = %{
-      "maslow" => "esteem",
-      "concerns" => [],
-      "postures" => [
-        posture("first", %{"min_trust" => 1}),
-        posture("second", %{})
-      ]
-    }
-
-    assert Postures.pick(definition, facts(trust: 2)).id == "first"
-    assert Postures.pick(definition, facts(trust: 0)).id == "second"
+  test "Aldo's postures pass load-time validation" do
+    aldo = Path.join(File.cwd!(), @aldo) |> File.read!() |> Jason.decode!()
+    assert :ok == Postures.validate!(aldo, @aldo)
   end
 
   test "an invalid posture maslow fails loudly" do
     definition = %{"postures" => [posture("bad", %{}) |> Map.put("maslow", "hungry")]}
 
     assert_raise ArgumentError, ~r/posture bad: maslow must be one of/, fn ->
-      Postures.pick(definition, facts([]))
+      Postures.validate!(definition, "npc.json")
+    end
+  end
+
+  test "an invalid posture strategy fails loudly" do
+    definition = %{"postures" => [posture("bad", %{}) |> Map.put("strategy", "shout")]}
+
+    assert_raise ArgumentError, ~r/posture bad: strategy must be one of/, fn ->
+      Postures.validate!(definition, "npc.json")
     end
   end
 

@@ -1,24 +1,12 @@
 defmodule TalesForge.Characters.Postures do
   @moduledoc """
-  The active posture of one character (#1224): a data-driven shift of its
-  Maslow level, concerns and stance, picked from the optional `postures`
-  list of its definition by live Chronicle facts.
+  Load-time validation for a character definition's optional `postures` list
+  (#1224, decision 0115). Per-turn posture picking lives in
+  `TalesForge.Characters.Mind` (decision 0116).
 
   Each posture has an `id`, a `when` map of conditions (all must hold), a
-  `maslow` level, 1–3 `concerns` and a `stance` sentence. The conditions:
-
-    * `has_any_item`: one of these item ids is in the scene (the character
-      sees it or carries it, or the player carries or shows it);
-    * `shown_any_item`: the player carries or shows one of these item ids;
-    * `witnesses_present`: one of these character slugs is at the place;
-    * `witnesses_absent`: none of these character slugs is at the place;
-    * `min_trust`: the trust of the character toward the player is at least this;
-    * `max_trust`: the trust of the character toward the player is at most this.
-
-  `pick/2` takes the first posture whose conditions hold. When none holds,
-  or the definition has no postures, it gives the default posture: the
-  definition's own `maslow` and `concerns`, with no stance. Pure: the facts
-  come in as a map `%{items: ids, shown_items: ids, witnesses: slugs, trust: number}`.
+  `maslow` level, 1–3 `concerns`, a `stance` sentence, and an optional
+  `strategy` from the closed set of Mind strategies.
 
   `validate!/2` raises `ArgumentError` naming the source for a malformed
   `postures` list, so a bad adventure fails at load time.
@@ -29,64 +17,11 @@ defmodule TalesForge.Characters.Postures do
   @levels Psyche.maslow_levels()
   @when_keys ~w(has_any_item shown_any_item witnesses_present witnesses_absent min_trust max_trust)
   @list_keys ~w(has_any_item shown_any_item witnesses_present witnesses_absent)
+  @strategies ~w(deny deflect obfuscate stall test threaten_quietly bargain confess leave)
 
-  @typedoc "The live Chronicle facts of one scene, from the character's side."
-  @type facts :: %{
-          optional(:items) => [String.t()],
-          optional(:shown_items) => [String.t()],
-          optional(:witnesses) => [String.t()],
-          optional(:trust) => number()
-        }
-
-  @typedoc "The active posture: its id, Maslow level, concerns and stance (nil for the default)."
-  @type posture :: %{
-          id: String.t(),
-          maslow: String.t() | nil,
-          concerns: [map()],
-          stance: String.t() | nil
-        }
-
-  @doc "The first posture of `definition` that `facts` meets, else the default posture."
-  @spec pick(map(), facts()) :: posture()
-  def pick(definition, facts) when is_map(definition) do
-    validate!(definition, "character definition")
-
-    definition
-    |> Map.get("postures")
-    |> List.wrap()
-    |> Enum.find(&matches?(&1["when"] || %{}, facts))
-    |> posture(definition)
-  end
-
-  @doc """
-  The mind levers of the sheet for the active posture: OCEAN, the posture's
-  `maslow` and concern texts, and, for a matched posture, its id and
-  `stance`. A matched posture's first concern focus replaces the stored
-  concern focus, so the default hidden posture does not contradict it.
-  """
-  @spec levers(map(), {facts() | nil, number()}) :: map()
-  def levers(definition, {facts, trust}) when is_map(definition) do
-    posture = pick(definition, Map.put(facts || %{}, :trust, trust))
-
-    %{
-      "ocean" => definition["ocean"] || get_in(definition, ["motivations", "personality_traits"]),
-      "maslow" => posture.maslow,
-      "concerns" => Enum.map(posture.concerns, & &1["text"])
-    }
-    |> put_posture(posture)
-  end
-
-  defp put_posture(sheet, %{id: "default"}), do: sheet
-
-  defp put_posture(sheet, posture) do
-    sheet
-    |> Map.put("posture", posture.id)
-    |> Map.put("stance", posture.stance)
-    |> put_focus(posture.concerns |> List.first(%{}) |> Map.get("focus"))
-  end
-
-  defp put_focus(sheet, nil), do: sheet
-  defp put_focus(sheet, focus), do: Map.put(sheet, "concern_focus", focus)
+  @doc "The closed set of valid strategy names."
+  @spec strategies() :: [String.t()]
+  def strategies, do: @strategies
 
   @doc "Checks the optional `postures` list of `definition` and raises `ArgumentError` naming `source`."
   @spec validate!(map(), term()) :: :ok
@@ -98,39 +33,6 @@ defmodule TalesForge.Characters.Postures do
     end
   end
 
-  defp posture(nil, definition) do
-    %{
-      id: "default",
-      maslow: definition["maslow"],
-      concerns: List.wrap(definition["concerns"]),
-      stance: nil
-    }
-  end
-
-  defp posture(found, _definition) do
-    %{
-      id: found["id"],
-      maslow: found["maslow"],
-      concerns: found["concerns"],
-      stance: found["stance"]
-    }
-  end
-
-  defp matches?(conditions, facts) do
-    Enum.all?(conditions, fn {key, value} -> holds?(key, value, facts) end)
-  end
-
-  defp holds?("has_any_item", ids, facts),
-    do: any_in?(ids, List.wrap(facts[:items]) ++ List.wrap(facts[:shown_items]))
-
-  defp holds?("shown_any_item", ids, facts), do: any_in?(ids, facts[:shown_items])
-  defp holds?("witnesses_present", slugs, facts), do: any_in?(slugs, facts[:witnesses])
-  defp holds?("witnesses_absent", slugs, facts), do: not any_in?(slugs, facts[:witnesses])
-  defp holds?("min_trust", min, facts), do: (facts[:trust] || 0) >= min
-  defp holds?("max_trust", max, facts), do: (facts[:trust] || 0) <= max
-
-  defp any_in?(wanted, have), do: Enum.any?(wanted, &(&1 in List.wrap(have)))
-
   defp validate_posture!(%{} = posture, source) do
     unless is_binary(posture["id"]) and posture["id"] != "",
       do: fail!(source, "each posture needs a non-empty id, got #{inspect(posture["id"])}")
@@ -140,6 +42,7 @@ defmodule TalesForge.Characters.Postures do
     validate_maslow!(posture["maslow"], where)
     validate_concerns!(posture["concerns"], where)
     validate_stance!(posture["stance"], where)
+    validate_strategy!(posture["strategy"], where)
   end
 
   defp validate_posture!(other, source),
@@ -158,6 +61,16 @@ defmodule TalesForge.Characters.Postures do
 
   defp validate_stance!(_stance, {source, id}),
     do: fail!(source, "posture #{id}: stance must be one non-empty sentence")
+
+  defp validate_strategy!(nil, _where), do: :ok
+  defp validate_strategy!(strategy, _where) when strategy in @strategies, do: :ok
+
+  defp validate_strategy!(strategy, {source, id}) do
+    fail!(
+      source,
+      "posture #{id}: strategy must be one of #{Enum.join(@strategies, ", ")}, got #{inspect(strategy)}"
+    )
+  end
 
   defp validate_concerns!(concerns, where)
        when is_list(concerns) and concerns != [] and length(concerns) <= 3 do

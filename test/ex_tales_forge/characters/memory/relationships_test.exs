@@ -45,16 +45,21 @@ defmodule TalesForge.Characters.Memory.RelationshipsTest do
     assert npc_score(session.id, "innkeep") == 0.6
   end
 
-  # Issue 856: the fact is the only store. Changing it alone changes the
-  # score in the NPC Actor sheet. The GM prompt has no score (#1029).
-  test "the fact alone sets the score in the NPC Actor sheet", %{session: session} do
-    gm = fn -> Characters.sheet(session.id, "innkeep", []) end
+  # Issue 856 / #1231: the fact is the only store. Changing it alone changes the
+  # score in the Mind tail (and stays out of the static sheet prefix).
+  test "the fact alone sets the score in the Mind tail and stays out of the static sheet", %{
+    session: session
+  } do
+    alias TalesForge.Characters.Mind
 
     {:ok, 0.5} = Relationships.put(session.id, "innkeep", 0.5)
-    assert gm.() =~ ~s("relationship": 0.5)
+    {deltas_pos, _} = Mind.compute(session.id, "innkeep", %{kind: :neutral})
+    assert Mind.tail(deltas_pos) =~ "Trust toward speaker: 0.50"
+    refute Characters.sheet(session.id, "innkeep", []) =~ ~s("relationship")
 
     {:ok, -0.5} = Relationships.put(session.id, "innkeep", -0.5)
-    assert gm.() =~ ~s("relationship": -0.5)
+    {deltas_neg, _} = Mind.compute(session.id, "innkeep", %{kind: :neutral})
+    assert Mind.tail(deltas_neg) =~ "Trust toward speaker: -0.50"
   end
 
   test "peer_id names a character of the same session by slug", %{session: session} do
