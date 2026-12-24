@@ -1,4 +1,4 @@
-defmodule TalesForge.Game.NpcActor do
+defmodule TalesForge.Game.CharacterVoice do
   @moduledoc """
   The NPC Actor call (decision 0068). On a `/say` or `/ask` turn with one
   NPC as the listener, that NPC answers through its own call, in place of
@@ -10,14 +10,14 @@ defmodule TalesForge.Game.NpcActor do
   """
 
   alias TalesForge.Characters
+  alias TalesForge.Game.CharacterVoice.Speaker
+  alias TalesForge.Game.CharacterVoice.Talk
   alias TalesForge.Game.Chronicle.Cast
   alias TalesForge.Game.Chronicle.Commands
   alias TalesForge.Game.Chronicle.Facts
   alias TalesForge.Game.Chronicle.Names
   alias TalesForge.Game.Chronicle.Session
   alias TalesForge.Game.Context
-  alias TalesForge.Game.NpcActor.Speaker
-  alias TalesForge.Game.NpcActor.Talk
   alias TalesForge.Game.Turn.State
 
   @doc """
@@ -25,9 +25,9 @@ defmodule TalesForge.Game.NpcActor do
   listener of an addressed `/say`, or the NPC of an `/ask` that the engine
   did not refuse. `ask` is the turn's `Chronicle.Ask` or `Chronicle.Say`.
   """
-  @spec npc(map() | nil) :: String.t() | nil
-  def npc(%{npc: npc} = ask) when is_binary(npc), do: if(ask[:refused], do: nil, else: npc)
-  def npc(_ask), do: nil
+  @spec character(map() | nil) :: String.t() | nil
+  def character(%{npc: npc} = ask) when is_binary(npc), do: if(ask[:refused], do: nil, else: npc)
+  def character(_ask), do: nil
 
   @doc """
   The NPC Actor messages for the NPC `npc` (its slug): the system template,
@@ -57,7 +57,8 @@ defmodule TalesForge.Game.NpcActor do
 
   # The template, read at runtime: a release has priv in another place.
   defp system,
-    do: File.read!(Path.join(:code.priv_dir(:ex_tales_forge), "prompts/npc_actor_system.txt"))
+    do:
+      File.read!(Path.join(:code.priv_dir(:ex_tales_forge), "prompts/character_voice_system.txt"))
 
   defp sheet(context, npc, inventory) do
     Characters.actor_sheet(context.session_id, npc,

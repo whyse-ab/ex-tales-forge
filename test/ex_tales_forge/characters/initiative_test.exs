@@ -1,13 +1,13 @@
 defmodule TalesForge.Characters.InitiativeTest do
   # Refactor 10e: what a turn means for the present NPCs comes in as
-  # Intentions (TalesForge.Characters.NpcIntentions.intentions/1) that the turn applies
+  # Intentions (TalesForge.Characters.Intentions.intentions/1) that the turn applies
   # (TalesForge.Game.Intention.Apply.apply_all/2). Before 10e these were
   # Jido signals to the NPC agents.
   use TalesForge.DataCase, async: false
   alias TalesForge.Characters.People
 
   alias TalesForge.Characters.Cast.FirstMeeting
-  alias TalesForge.Characters.{Initiative, NpcIntentions, Roster}
+  alias TalesForge.Characters.{Initiative, Intentions, Roster}
   alias TalesForge.Characters.Memory
   alias TalesForge.Game.Intention
   alias TalesForge.Game.Intention.Apply
@@ -19,7 +19,7 @@ defmodule TalesForge.Characters.InitiativeTest do
     world = session.world_state
     tick = Map.get(world, "world_tick")
 
-    %NpcIntentions.Turn{
+    %Intentions.Turn{
       session_id: session.id,
       world_state: world,
       handler: handler,
@@ -28,8 +28,8 @@ defmodule TalesForge.Characters.InitiativeTest do
     }
   end
 
-  defp play(session, %NpcIntentions.Turn{} = turn),
-    do: Apply.apply_all(session.id, NpcIntentions.intentions(turn))
+  defp play(session, %Intentions.Turn{} = turn),
+    do: Apply.apply_all(session.id, Intentions.intentions(turn))
 
   defp memories(session, npc_id),
     do: People.get(session.id, npc_id).runtime_state |> Map.get("memories", [])
@@ -68,7 +68,7 @@ defmodule TalesForge.Characters.InitiativeTest do
     present = session.world_state["present_npcs"]
     assert "marta_kellen" in present
 
-    intentions = NpcIntentions.intentions(turn(session, speak("marta_kellen"), "hello marta", 2))
+    intentions = Intentions.intentions(turn(session, speak("marta_kellen"), "hello marta", 2))
 
     assert Enum.all?(intentions, &match?(%Intention{by: :system, tick: ^tick}, &1))
 
@@ -121,7 +121,7 @@ defmodule TalesForge.Characters.InitiativeTest do
   test "an NPC that is not present hears nothing" do
     {:ok, session} = Sessions.create_session(%{name: "NPC Absent"})
 
-    intentions = NpcIntentions.intentions(turn(session, speak("ghost"), "hello?"))
+    intentions = Intentions.intentions(turn(session, speak("ghost"), "hello?"))
     refute Enum.any?(intentions, &(&1.character_id == "ghost"))
   end
 

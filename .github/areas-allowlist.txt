@@ -38,9 +38,9 @@ lib/ex_tales_forge/characters/creation/sheet.ex -> TalesForge.Game.Rules.Mechani
 lib/ex_tales_forge/characters/creation/skills.ex -> TalesForge.Game.Rules.Mechanics
 lib/ex_tales_forge/characters/memory.ex -> TalesForge.Game.Rules.Progression
 lib/ex_tales_forge/characters/rules_check.ex -> TalesForge.Game.Rules.Mechanics
-lib/ex_tales_forge/characters/npc_intentions.ex -> TalesForge.Game.Rules.Actions
-lib/ex_tales_forge/characters/npc_intentions.ex -> TalesForge.Game.Intention
-lib/ex_tales_forge/characters/npc_intentions.ex -> TalesForge.Game.Sessions.PubSub
+lib/ex_tales_forge/characters/intentions.ex -> TalesForge.Game.Rules.Actions
+lib/ex_tales_forge/characters/intentions.ex -> TalesForge.Game.Intention
+lib/ex_tales_forge/characters/intentions.ex -> TalesForge.Game.Sessions.PubSub
 lib/ex_tales_forge/world/locations/destination.ex -> TalesForge.Game.Rules.Movement
 lib/ex_tales_forge/world/locations/exits.ex -> TalesForge.Game.Rules.Movement
 

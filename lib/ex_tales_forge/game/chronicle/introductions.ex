@@ -7,7 +7,7 @@ defmodule TalesForge.Game.Chronicle.Introductions do
   (`TalesForge.Game.Chronicle.Names.strangers/2`) who are at the place of
   the character (#1203): a name of an absent person books nothing. When Jev picks one, the
   engine books `knows` (`{:know, character, person}`). Code matches no name
-  in the prose, as in `TalesForge.Game.Chronicle.NpcLead`.
+  in the prose, as in `TalesForge.Game.Chronicle.Lead`.
   """
 
   alias TalesForge.Game.Chronicle.Cast

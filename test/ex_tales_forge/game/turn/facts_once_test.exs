@@ -174,7 +174,7 @@ defmodule TalesForge.Game.Turn.FactsOnceTest do
     assert Enum.count(chronicle_rows(s.id), &(&1.payload["fact"] == "spend")) == 0
   end
 
-  describe "a lead the GM offers (NpcLead)" do
+  describe "a lead the GM offers (Lead)" do
     @pitch ~s(Brenna grins. "Osric Vane up in the Market Square buys village shares in the mine and pays good coin to hire steel.")
 
     setup do

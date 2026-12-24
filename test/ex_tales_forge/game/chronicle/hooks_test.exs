@@ -59,8 +59,8 @@ defmodule TalesForge.Game.Chronicle.HooksTest do
         send(test_pid, {:gm_prompt, user})
         %{"narrative" => narrative}
 
-      :npc_actor, user, _system ->
-        send(test_pid, {:npc_actor_prompt, user})
+      :character_voice, user, _system ->
+        send(test_pid, {:character_voice_prompt, user})
         %{"narrative" => narrative}
 
       _kind, _user, _system ->
@@ -201,7 +201,7 @@ defmodule TalesForge.Game.Chronicle.HooksTest do
       })
 
       assert {:ok, _} = say(id, "Any work around here?")
-      assert_received {:npc_actor_prompt, first}
+      assert_received {:character_voice_prompt, first}
       assert first =~ @osric
       assert_received {:jev_read, @pitch, commands}
       assert TalesForge.ChronicleMenu.line?(rows(id), brenna, commands, "offer_lead osric_shares")
@@ -210,7 +210,7 @@ defmodule TalesForge.Game.Chronicle.HooksTest do
       refute "osric_shares" in offer_moves(id, brenna, me)
 
       assert {:ok, _} = say(id, "Tell me more.")
-      assert_received {:npc_actor_prompt, second}
+      assert_received {:character_voice_prompt, second}
       refute second =~ @osric
       assert second =~ "Caldern Voss"
     end
@@ -225,7 +225,7 @@ defmodule TalesForge.Game.Chronicle.HooksTest do
                Sessions.submit_message(id, "/ask brenna about osric")
 
       # Brenna answers through the NPC Actor call (decision 0068).
-      assert_received {:npc_actor_prompt, prompt}
+      assert_received {:character_voice_prompt, prompt}
       assert prompt =~ "asks you about this lead: " <> @osric
       assert length(offered(id)) == 1
       assert refusals(id) == []
@@ -233,7 +233,7 @@ defmodule TalesForge.Game.Chronicle.HooksTest do
 
       # The hook text is there for that one turn only.
       assert {:ok, _} = say(id, "Thanks.")
-      assert_received {:npc_actor_prompt, next}
+      assert_received {:character_voice_prompt, next}
       refute next =~ @osric
     end
 
@@ -248,7 +248,7 @@ defmodule TalesForge.Game.Chronicle.HooksTest do
       assert {:ok, %{status: :processing}} =
                Sessions.submit_message(id, "Brenna, what was that about Osric?")
 
-      assert_received {:npc_actor_prompt, prompt}
+      assert_received {:character_voice_prompt, prompt}
       assert prompt =~ "asks you about this lead: " <> @osric
       assert length(offered(id)) == 1
     end
@@ -268,7 +268,7 @@ defmodule TalesForge.Game.Chronicle.HooksTest do
           do: assert({:ok, _} = Chronicle.run(id, {:offer_lead, brenna, me, hook}))
 
       assert {:ok, _} = say(id, "Anything else?")
-      assert_received {:npc_actor_prompt, prompt}
+      assert_received {:character_voice_prompt, prompt}
 
       refute prompt =~ ~s("hooks")
       for text <- texts, do: refute(prompt =~ text)

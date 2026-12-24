@@ -1,4 +1,4 @@
-defmodule TalesForge.Game.Chronicle.NpcLead do
+defmodule TalesForge.Game.Chronicle.Lead do
   @moduledoc """
   Offering a hook is an NPC move (#899, decisions 0025 and 0026). After the
   GM wrote the turn, Jev reads the turn's reply, as it reads an NPC offer

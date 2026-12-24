@@ -1,7 +1,7 @@
 defmodule TalesForge.Game.Gm do
   @moduledoc """
   Stage 6 of a turn: the GM narration, or the NPC Actor reply when
-  `TalesForge.Game.Prompt.build/1` set `context.npc_actor` (decision 0068).
+  `TalesForge.Game.Prompt.build/1` set `context.character_voice` (decision 0068).
   Both use the `gm` adapter with the turn's messages, and both write the
   reply to `narration`. It streams each text chunk to the
   `stream` adapter. Writes `narration`: `{:ok, gm_result}`. A failed GM call
@@ -13,7 +13,7 @@ defmodule TalesForge.Game.Gm do
   it before the player sees it (`TalesForge.Game.Checks.NarrationGuard.Step`).
 
   The steps after it in the turn: the lead offers of the present NPCs
-  (`TalesForge.Game.Chronicle.NpcLead`), and the names that the player
+  (`TalesForge.Game.Chronicle.Lead`), and the names that the player
   character hears (`TalesForge.Game.Chronicle.Introductions`, #1023). A seller's offer is not a turn
   step: the `/say` of a price question opens it on the chronicle (decision 0053).
   """
@@ -43,11 +43,13 @@ defmodule TalesForge.Game.Gm do
     end)
   end
 
-  defp step(%State{prompt: %{context: %{npc_actor: npc}}}) when is_binary(npc), do: :npc_actor
+  defp step(%State{prompt: %{context: %{character_voice: npc}}}) when is_binary(npc),
+    do: :character_voice
+
   defp step(_turn), do: :gm
 
   # The NPC Actor reply has only the narrative (the lean reply).
-  defp actor_opts(turn), do: if(step(turn) == :npc_actor, do: [variant: :lean], else: [])
+  defp actor_opts(turn), do: if(step(turn) == :character_voice, do: [variant: :lean], else: [])
 end
 
 defmodule TalesForge.Game.Turn do
@@ -83,7 +85,7 @@ defmodule TalesForge.Game.Turn do
   alias TalesForge.AI.LLM
   alias TalesForge.Game.Chronicle
   alias TalesForge.Game.Chronicle.Introductions
-  alias TalesForge.Game.Chronicle.NpcLead
+  alias TalesForge.Game.Chronicle.Lead
   alias TalesForge.Game.Gm
   alias TalesForge.Game.Intention
   alias TalesForge.Game.Outcome
@@ -109,7 +111,7 @@ defmodule TalesForge.Game.Turn do
     &Rolls.refused/1,
     &Prompt.build/1,
     &Gm.narrate/1,
-    &NpcLead.follow/1,
+    &Lead.follow/1,
     &Introductions.follow/1,
     &Outcome.persist/1
   ]

@@ -1,4 +1,4 @@
-defmodule TalesForge.Game.NpcActor.Speaker do
+defmodule TalesForge.Game.CharacterVoice.Speaker do
   @moduledoc """
   How the NPC of the NPC Actor call sees the character (#1204): the name
   only when the NPC knows it (`TalesForge.Game.Chronicle.Names.knows?/3`),

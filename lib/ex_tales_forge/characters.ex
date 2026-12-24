@@ -34,8 +34,8 @@ defmodule TalesForge.Characters do
     Defaults,
     GameCharacter,
     Initiative,
+    Intentions,
     Moment,
-    NpcIntentions,
     People,
     Person,
     Roster,
@@ -184,7 +184,7 @@ defmodule TalesForge.Characters do
   `:world_state`, `:handler`, `:raw_action` and `:world_before`.
   """
   @spec intentions(map()) :: [TalesForge.Game.Intention.t()]
-  def intentions(heard), do: NpcIntentions.intentions(struct!(NpcIntentions.Turn, heard))
+  def intentions(heard), do: Intentions.intentions(struct!(Intentions.Turn, heard))
 
   @doc """
   Character memory after a saved turn. `moment` has `:session_id`,

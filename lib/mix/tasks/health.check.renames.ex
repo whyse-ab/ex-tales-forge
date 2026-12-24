@@ -73,7 +73,7 @@ defmodule Mix.Tasks.Health.Check.Renames do
     {"TalesForge.Tales", "TalesForge.Game.Tales"},
     {"TalesForge.Characters.Levers", "TalesForge.Characters.Psyche"},
     {"TalesForge.Characters.Rows", "TalesForge.Characters.People"},
-    {"TalesForge.Characters.Signals", "TalesForge.Characters.NpcIntentions"},
+    {"TalesForge.Characters.Signals", "TalesForge.Characters.Intentions"},
     {"TalesForge.Characters.Agency", "TalesForge.Characters.Initiative"},
     {"TalesForge.Turn", "TalesForge.Game"},
     {"TalesForge.Game.Run", "TalesForge.Game.Turn.State"},
@@ -113,7 +113,7 @@ defmodule Mix.Tasks.Health.Check.Renames do
     {"TalesForge.Game.Ledger.Layers.Places", "TalesForge.Game.Chronicle.Layers.Places"},
     {"TalesForge.Game.Ledger.Layers.Stack", "TalesForge.Game.Chronicle.Layers.Stack"},
     {"TalesForge.Game.Ledger.Move", "TalesForge.Game.Chronicle.Move"},
-    {"TalesForge.Game.Ledger.NpcLead", "TalesForge.Game.Chronicle.NpcLead"},
+    {"TalesForge.Game.Ledger.NpcLead", "TalesForge.Game.Chronicle.Lead"},
     {"TalesForge.Game.Ledger.NpcOffer", "TalesForge.Game.Chronicle.NpcOffer"},
     {"TalesForge.Game.Ledger.NpcOffer.Line", "TalesForge.Game.Chronicle.NpcOffer.Line"},
     {"TalesForge.Game.Ledger.Offers", "TalesForge.Game.Chronicle.Offers"},
@@ -126,7 +126,11 @@ defmodule Mix.Tasks.Health.Check.Renames do
     {"TalesForge.Game.Ledger.Talk.Adapter", "TalesForge.Game.Chronicle.Talk.Adapter"},
     {"TalesForge.Game.Ledger.Talk.Models", "TalesForge.Game.Chronicle.Talk.Models"},
     {"TalesForge.Game.Ledger.Talk.Npc", "TalesForge.Game.Chronicle.Talk.Npc"},
-    {"TalesForge.Game.Ledger.Talk.Question", "TalesForge.Game.Chronicle.Talk.Question"}
+    {"TalesForge.Game.Ledger.Talk.Question", "TalesForge.Game.Chronicle.Talk.Question"},
+    {"TalesForge.Game.NpcActor", "TalesForge.Game.CharacterVoice"},
+    {"TalesForge.Characters.NpcIntentions", "TalesForge.Characters.Intentions"},
+    {"TalesForge.Characters.Roster.NpcBlock", "TalesForge.Characters.Roster.Block"},
+    {"TalesForge.Game.Chronicle.NpcLead", "TalesForge.Game.Chronicle.Lead"}
   ]
 
   @doc "The base's function names, with modules renamed as in the list."

@@ -1,4 +1,4 @@
-defmodule TalesForge.Game.NpcActor.Talk do
+defmodule TalesForge.Game.CharacterVoice.Talk do
   @moduledoc """
   The recent talk of the NPC Actor prompt (#1203): the last words the
   character said to this NPC, each with the reply of the turn that booked

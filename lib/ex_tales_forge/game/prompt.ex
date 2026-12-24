@@ -4,16 +4,17 @@ defmodule TalesForge.Game.Prompt do
   Writes `prompt`: `context` and `messages`.
 
   On a `/say` or `/ask` turn with one NPC as the listener, the messages are
-  the NPC Actor messages of that NPC (`TalesForge.Game.NpcActor`, decision
-  0068), and `context.npc_actor` is its slug. On all other turns they are
+  the NPC Actor messages of that NPC (`TalesForge.Game.CharacterVoice`, decision
+  0068), and `context.character_voice` is its slug. On all other turns they are
   the GM messages (`TalesForge.AI.Prompt.Assemble.gm_messages/3`), and
-  `context.npc_actor` is nil.
+  `context.character_voice` is nil.
   """
 
   alias TalesForge.AI.Calls.Steps
   alias TalesForge.AI.Prompt.Assemble
   alias TalesForge.AI.Prompt.Files
   alias TalesForge.Game.Actions.PlayerAction
+  alias TalesForge.Game.CharacterVoice
   alias TalesForge.Game.Chronicle.Ask
   alias TalesForge.Game.Chronicle.Hooks
   alias TalesForge.Game.Chronicle.Say
@@ -21,7 +22,6 @@ defmodule TalesForge.Game.Prompt do
   alias TalesForge.Game.Context
   alias TalesForge.Game.Context.Clues
   alias TalesForge.Game.NarratedArrival
-  alias TalesForge.Game.NpcActor
   alias TalesForge.Game.Rules.Actions
   alias TalesForge.Game.Rules.Progression
   alias TalesForge.Game.Turn.State
@@ -43,10 +43,11 @@ defmodule TalesForge.Game.Prompt do
     %{turn | prompt: %{context: context, messages: messages(turn, context)}}
   end
 
-  defp messages(turn, %{npc_actor: nil} = context),
+  defp messages(turn, %{character_voice: nil} = context),
     do: Assemble.gm_messages(context, gm_turn(turn), role: turn.role)
 
-  defp messages(turn, %{npc_actor: npc} = context), do: NpcActor.messages(turn, context, npc)
+  defp messages(turn, %{character_voice: npc} = context),
+    do: CharacterVoice.messages(turn, context, npc)
 
   # What this turn adds to the GM context: the move, the premise findings,
   # the rest growth, the combat exchange and the items of the turn.
@@ -109,7 +110,7 @@ defmodule TalesForge.Game.Prompt do
   # The NPC Actor is the NPC of the ask or the say.
   defp put_npc_hooks(context, %State{} = turn, ask) do
     hooks = Hooks.View.for_turn(turn, ask || Say.read(turn))
-    Map.merge(context, %{npc_hooks: hooks, npc_actor: NpcActor.npc(hooks.ask)})
+    Map.merge(context, %{npc_hooks: hooks, character_voice: CharacterVoice.character(hooks.ask)})
   end
 
   # INTENT_JEV=on: the GM's quote replaces overall_intent in the prompt only.

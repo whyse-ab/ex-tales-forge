@@ -49,7 +49,7 @@ defmodule TalesForgeWeb.PlayLive.SayTest do
     test_pid = self()
 
     stub_llm(fn
-      kind, user, _system when kind in [:gm, :npc_actor] ->
+      kind, user, _system when kind in [:gm, :character_voice] ->
         send(test_pid, {:prompt, kind, user})
         %{"narrative" => @reply}
 
@@ -77,7 +77,7 @@ defmodule TalesForgeWeb.PlayLive.SayTest do
       render(view)
 
       assert [%{"words" => "Hello"}] = said(id)
-      assert_received {:prompt, :npc_actor, prompt}
+      assert_received {:prompt, :character_voice, prompt}
       assert brenna_heard(prompt) =~ "<<player_text>>Hello<</player_text>>"
 
       assert has_element?(view, ~s([id$="-player"]), "Hello")
@@ -104,7 +104,7 @@ defmodule TalesForgeWeb.PlayLive.SayTest do
 
     assert [%{"listener" => listener, "words" => "evening! cold night isnt?"}] = said(id)
     assert listener == Session.id(id, "innkeep")
-    assert_received {:prompt, :npc_actor, prompt}
+    assert_received {:prompt, :character_voice, prompt}
     assert brenna_heard(prompt) =~ "evening! cold night isnt?"
     refute prompt =~ "## The player speaks to the room"
     assert has_element?(view, ~s([id$="-gm"]), "Evening, love.")
@@ -137,7 +137,7 @@ defmodule TalesForgeWeb.PlayLive.SayTest do
 
     render(view)
     assert [%{"listener" => ^marit}] = said(id)
-    assert_received {:prompt, :npc_actor, _}
+    assert_received {:prompt, :character_voice, _}
 
     # In tests Oban runs inline, so `turn_processing` arrives after
     # `turn_completed` and the input stays off. A new page load turns it on.
@@ -149,7 +149,7 @@ defmodule TalesForgeWeb.PlayLive.SayTest do
 
     render(view)
     assert [_, %{"listener" => ^brenna, "words" => "who sells ale here?"}] = said(id)
-    assert_received {:prompt, :npc_actor, prompt}
+    assert_received {:prompt, :character_voice, prompt}
     assert brenna_heard(prompt) =~ "who sells ale here?"
     refute has_element?(view, "#flash-error")
   end
@@ -170,7 +170,7 @@ defmodule TalesForgeWeb.PlayLive.SayTest do
     render(view)
 
     assert [%{"listener" => ^brenna, "words" => ^prose}] = said(id)
-    assert_received {:prompt, :npc_actor, prompt}
+    assert_received {:prompt, :character_voice, prompt}
     assert brenna_heard(prompt) =~ "<<player_text>>#{prose}<</player_text>>"
 
     player_html = view |> element(~s([id$="-player"])) |> render()
@@ -196,7 +196,7 @@ defmodule TalesForgeWeb.PlayLive.SayTest do
     render(view)
 
     assert [%{"listener" => ^brenna, "words" => ^prose}] = said(id)
-    assert_received {:prompt, :npc_actor, prompt}
+    assert_received {:prompt, :character_voice, prompt}
     assert brenna_heard(prompt) =~ "<<player_text>>#{prose}<</player_text>>"
 
     player_html = view |> element(~s([id$="-player"])) |> render()
@@ -214,7 +214,7 @@ defmodule TalesForgeWeb.PlayLive.SayTest do
     render(view)
 
     assert [%{"listener" => ^brenna, "words" => "Good evening"}] = said(id)
-    assert_received {:prompt, :npc_actor, prompt}
+    assert_received {:prompt, :character_voice, prompt}
     assert brenna_heard(prompt) =~ "<<player_text>>Good evening<</player_text>>"
 
     player_html = view |> element(~s([id$="-player"])) |> render()
