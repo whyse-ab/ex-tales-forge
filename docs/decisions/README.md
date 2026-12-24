@@ -126,3 +126,4 @@ Each file has:
 - [0111, Adventure occupations and address aliases live in adventure data](0111-adventure-occupations-and-aliases.md)
 - [0112, Plain story prose and visible item appearances](0112-plain-story-prose-and-visible-item-appearances.md)
 - [0113, Start a character's reply with its reaction, not a copy of the player's words](0113-strip-leading-copy-of-player-words.md)
+- [0114, Smoke check: structure, not prose](0114-smoke-check-structure-not-prose.md)
