@@ -1,7 +1,8 @@
 defmodule TalesForge.Game.Chronicle.CompoundTravelTest do
   # Issue #1202: a compound turn that names another place and an action for a
-  # person who is not here goes to the named place first.
+  # character who is not here goes to the named place first.
   # The adapter is TalesForge.Game.Chronicle.TalkStub: no model call.
+  # async: false - sets global Application env keys for TalkStub
   use TalesForge.DataCase, async: false
 
   alias TalesForge.Game.Chronicle
@@ -43,8 +44,8 @@ defmodule TalesForge.Game.Chronicle.CompoundTravelTest do
     assert place(id, me) == "market_square"
   end
 
-  # Lem Drury leaves the square, so Osric Vane is the one other person here
-  # and the fallback person of the menu.
+  # Lem Drury leaves the square, so Osric Vane is the one other character here
+  # and the fallback character of the menu.
   defp only_osric(id) do
     lem =
       Repo.one!(
@@ -67,7 +68,7 @@ defmodule TalesForge.Game.Chronicle.CompoundTravelTest do
     do: Application.put_env(:ex_tales_forge, :chronicle_talk_reads, %{@text => answers})
 
   describe "compound travel and give" do
-    test "with two other people here, the turn goes to the Valley Inn", %{id: id, me: me} do
+    test "with two other characters here, the turn goes to the Valley Inn", %{id: id, me: me} do
       at_square(id, me)
       assert Allowed.commands(rows(id), me).person == nil
 
@@ -80,7 +81,7 @@ defmodule TalesForge.Game.Chronicle.CompoundTravelTest do
       assert place(id, me) == "valley_inn"
     end
 
-    test "with one other person here, the turn goes to the Valley Inn, not to that person",
+    test "with one other character here, the turn goes to the Valley Inn, not to that character",
          %{id: id, me: me} do
       at_square(id, me)
       only_osric(id)
@@ -90,12 +91,13 @@ defmodule TalesForge.Game.Chronicle.CompoundTravelTest do
       read(@answers)
       said = Talk.player(id, me, @text)
       assert %Command{verb: :go} = said.command
+      assert {:ok, _} = said.outcome
       assert place(id, me) == "valley_inn"
     end
   end
 
   describe "control cases" do
-    test "/give with no person and no place is a clarify", %{id: id, me: me} do
+    test "/give with no character and no place is a clarify", %{id: id, me: me} do
       at_square(id, me)
       answers = %{@answers | place: nil}
 
@@ -107,7 +109,7 @@ defmodule TalesForge.Game.Chronicle.CompoundTravelTest do
       assert place(id, me) == "market_square"
     end
 
-    test "/give to a person here builds /give, also when a place is named", %{id: id, me: me} do
+    test "/give to a character here builds /give, also when a place is named", %{id: id, me: me} do
       at_square(id, me)
 
       assert {:ok, %Command{verb: :give}} = built(id, me, %{@answers | person: "Osric Vane"})

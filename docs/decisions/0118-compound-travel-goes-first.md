@@ -5,17 +5,17 @@
 
 ## Decision
 
-When free text names another place and an action for a person who is not here, `TalesForge.Game.Chronicle.Command.FromAnswers` builds `/go` to the named place.
+When free text names another place and an action for a character who is not here, `TalesForge.Game.Chronicle.Command.FromAnswers` builds `/go` to the named place.
 
-- The rule applies when Jev answers a place, `/go` is offered, the place is a known place other than the actor's place, the chosen verb requires a person, and Jev answers no person.
-- The turn keeps the chosen verb when Jev answers no place, the place is the actor's place, or Jev answers a person.
+- The rule applies when Jev answers a place, `/go` is offered, the place is a known place other than the character's place, the chosen verb requires a character, and Jev answers no character.
+- The turn keeps the chosen verb when Jev answers no place, the place is the character's place, or Jev answers a character.
 - Elixir decides this from the slot answers. It makes no extra Jev or LLM call.
 
 ## Why
 
 - A chronicle turn plays one command. Travel first keeps that rule and takes the player to the place of the action.
-- Before, the turn asked "Give them to whom?" and left the player at the old place, so the next line reached the wrong person.
-- With one other person here, the person fallback could give the item to the wrong person.
+- Before, the turn asked "Give them to whom?" and left the player at the old place, so the next line reached the wrong character.
+- With one other character here, the character fallback could give the item to the wrong character.
 
 ## Alternatives rejected
 
