@@ -25,7 +25,7 @@ defmodule TalesForge.Characters.Memory.RelationshipsTest do
   test "two facts of one pair hold different scores, and each read is the holder's own",
        %{session: session} do
     brenna = Store.get_by_slug(session.id, "innkeep")
-    elara = Store.get_by_slug(session.id, "elara_voss")
+    elara = Store.get_by_slug(session.id, "elara_hald")
 
     {:ok, 0.6} = Relationships.put(session.id, "innkeep", 0.6)
 
@@ -64,22 +64,22 @@ defmodule TalesForge.Characters.Memory.RelationshipsTest do
 
   test "peer_id names a character of the same session by slug", %{session: session} do
     brenna = Store.get_by_slug(session.id, "innkeep")
-    elara = Store.get_by_slug(session.id, "elara_voss")
+    elara = Store.get_by_slug(session.id, "elara_hald")
 
-    assert Relationships.peer_id(brenna.id, "elara_voss") == elara.id
+    assert Relationships.peer_id(brenna.id, "elara_hald") == elara.id
     assert Relationships.peer_id(brenna.id, "nobody") == nil
-    assert Relationships.peer_id(nil, "elara_voss") == nil
+    assert Relationships.peer_id(nil, "elara_hald") == nil
     assert Relationships.score(brenna.id, nil) == 0.0
   end
 
   test "a pair with no fact seeds trust from the target's CHA", %{session: session} do
     brenna = Store.get_by_slug(session.id, "innkeep")
-    elara = Store.get_by_slug(session.id, "elara_voss")
+    elara = Store.get_by_slug(session.id, "elara_hald")
 
-    # Elara has CHA 14 (high -> +0.25); Brenna has default CHA 10 (average -> 0.0).
-    assert Relationships.score(brenna.id, elara.id) == 0.25
+    # Elara Hald has CHA 13 (average -> 0.0); Brenna has default CHA 10 (average -> 0.0).
+    assert Relationships.score(brenna.id, elara.id) == 0.0
     assert Relationships.score(elara.id, brenna.id) == 0.0
-    assert npc_score(session.id, "innkeep") == 0.25
+    assert npc_score(session.id, "innkeep") == 0.0
   end
 
   test "bump adds to one fact per pair starting from CHA first-impression trust", %{
@@ -87,15 +87,15 @@ defmodule TalesForge.Characters.Memory.RelationshipsTest do
   } do
     brenna = Store.get_by_slug(session.id, "innkeep")
 
-    assert {:ok, 0.5} = Relationships.bump(session.id, "innkeep", 0.25)
+    assert {:ok, 0.25} = Relationships.bump(session.id, "innkeep", 0.25)
     assert {:ok, score} = Relationships.bump(session.id, "innkeep", 0.25)
-    assert_in_delta score, 0.75, 1.0e-9
+    assert_in_delta score, 0.5, 1.0e-9
     assert [%{score: ^score, tier: "fact"}] = facts(brenna.id)
   end
 
   test "bump of an unknown NPC does nothing", %{session: session} do
     assert Relationships.bump(session.id, "nobody", 1.0) == {:ok, 0.0}
-    assert Relationships.bump(session.id, "elara_voss", 1.0) == {:ok, 0.0}
+    assert Relationships.bump(session.id, "elara_hald", 1.0) == {:ok, 0.0}
   end
 
   test "memory reads leave out the facts", %{session: session} do

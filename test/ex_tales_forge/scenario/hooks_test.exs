@@ -24,7 +24,7 @@ defmodule TalesForge.Scenario.HooksTest do
     assert_no_booking(s)
 
     s = play(s, [{"innkeep", "offer_lead osric_shares"}])
-    assert_refused(s, "Elara Voss was already offered the lead osric_shares")
+    assert_refused(s, "Elara Hald was already offered the lead osric_shares")
     assert length(offered(s)) == 1
 
     s = play(s, ["/ask brenna about osric"])

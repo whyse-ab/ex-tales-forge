@@ -71,7 +71,7 @@ defmodule TalesForge.Characters.StoreSyncTest do
       session = wait_turn(session, %{"climbing" => 11})
       assert get_in(session.world_state, ["character", "skills", "climbing"]) == 4
 
-      elara = Store.get_by_slug(session.id, "elara_voss")
+      elara = Store.get_by_slug(session.id, "elara_hald")
       assert elara.skills["climbing"] == 4
       assert elara.learning_points == %{"climbing" => 0.0}
       # Levers set at seeding are not overwritten by the mirror.
@@ -79,7 +79,7 @@ defmodule TalesForge.Characters.StoreSyncTest do
       assert elara.controller == "player"
 
       innkeep = Store.get_by_slug(session.id, "innkeep")
-      assert_in_delta Relationships.score(innkeep.id, elara.id), 0.65, 0.001
+      assert_in_delta Relationships.score(innkeep.id, elara.id), 0.40, 0.001
 
       # The sleep ends the scene, so character memory also writes its own rows;
       # the noted memory is the one under test.
@@ -112,7 +112,7 @@ defmodule TalesForge.Characters.StoreSyncTest do
                |> Repo.transaction()
 
       # The turn failed, so the row kept its wounds.
-      refute Store.get_by_slug(session.id, "elara_voss").wounds == 2
+      refute Store.get_by_slug(session.id, "elara_hald").wounds == 2
 
       assert {:ok, %{characters: :ok}} =
                Ecto.Multi.new()
@@ -120,7 +120,7 @@ defmodule TalesForge.Characters.StoreSyncTest do
                |> Store.write_multi(Store.cast(session.id))
                |> Repo.transaction()
 
-      assert Store.get_by_slug(session.id, "elara_voss").wounds == 2
+      assert Store.get_by_slug(session.id, "elara_hald").wounds == 2
     end
 
     test "a sheet that doesn't validate skips the write and never fails the turn",
@@ -128,7 +128,7 @@ defmodule TalesForge.Characters.StoreSyncTest do
       broken = %{
         session
         | world_state:
-            Map.put(session.world_state, "character", %{"id" => "elara_voss", "name" => nil})
+            Map.put(session.world_state, "character", %{"id" => "elara_hald", "name" => nil})
       }
 
       log =
@@ -140,8 +140,8 @@ defmodule TalesForge.Characters.StoreSyncTest do
                    |> Repo.transaction()
         end)
 
-      assert log =~ "characters write skipped session=#{session.id} slugs=elara_voss"
-      assert Store.get_by_slug(session.id, "elara_voss").name == "Elara Voss"
+      assert log =~ "characters write skipped session=#{session.id} slugs=elara_hald"
+      assert Store.get_by_slug(session.id, "elara_hald").name == "Elara Hald"
     end
   end
 
@@ -164,9 +164,9 @@ defmodule TalesForge.Characters.StoreSyncTest do
                Store.list_memories(innkeep)
 
       {:ok, score} = Relationships.bump(session.id, "innkeep", 0.25)
-      assert score == 0.5
+      assert score == 0.25
 
-      assert npc_score(session.id, "innkeep") == 0.5
+      assert npc_score(session.id, "innkeep") == 0.25
     end
 
     test "a row from before PR 5 reads its memories from its memory rows", %{session: session} do
@@ -211,7 +211,7 @@ defmodule TalesForge.Characters.StoreSyncTest do
                |> Ecto.Multi.run(:boom, fn _repo, _ -> {:error, :failed} end)
                |> Repo.transaction()
 
-      assert npc_score(session.id, "innkeep") == 0.25
+      assert npc_score(session.id, "innkeep") == 0.0
     end
 
     test "the characters step keeps the NPC updates before it and writes no reaction",

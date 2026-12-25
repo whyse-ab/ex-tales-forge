@@ -33,7 +33,7 @@ defmodule TalesForge.RelationshipFactsMigrationTest do
     {:ok, session} = Sessions.create_session(%{name: "Backfill", adventure_id: "tin_valley"})
     Repo.delete_all(from m in Memory.Entry, where: m.kind == "relationship")
 
-    set_old(session.id, "innkeep", %{"elara_voss" => 0.7}, %{"relationship_score" => 0.1})
+    set_old(session.id, "innkeep", %{"elara_hald" => 0.7}, %{"relationship_score" => 0.1})
     set_old(session.id, "smith", %{}, %{"relationship_score" => 0.3})
     set_old(session.id, "wil_carrow", %{}, %{})
 
@@ -51,7 +51,7 @@ defmodule TalesForge.RelationshipFactsMigrationTest do
     assert scores["smith"] == 0.3
     assert scores["wil_carrow"] == 0.0
 
-    elara = Store.get_by_slug(session.id, "elara_voss")
+    elara = Store.get_by_slug(session.id, "elara_hald")
     assert Relationships.score(Store.get_by_slug(session.id, "innkeep").id, elara.id) == 0.7
     refute Map.has_key?(Store.get_by_slug(session.id, "smith").runtime, "relationship_score")
   end

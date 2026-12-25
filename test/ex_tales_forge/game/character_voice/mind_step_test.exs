@@ -150,12 +150,12 @@ defmodule TalesForge.Game.CharacterVoice.MindStepTest do
       with_key()
 
       expected = %{
-        "threat" => -0.1875,
-        "evidence" => -0.1125,
-        "public_pressure" => -0.1125,
-        "bluff" => -0.1125,
-        "appeal_to_trust" => 0.0625,
-        "polite_inquiry" => 0.0625,
+        "threat" => -0.25,
+        "evidence" => -0.15,
+        "public_pressure" => -0.15,
+        "bluff" => -0.15,
+        "appeal_to_trust" => 0.05,
+        "polite_inquiry" => 0.05,
         "neutral" => 0.0
       }
 
@@ -175,7 +175,7 @@ defmodule TalesForge.Game.CharacterVoice.MindStepTest do
       game_id = open(%{witnesses: ["marit_harrow"]})
       say(game_id, "Aldo, I know about the pins.")
 
-      assert_in_delta mind(game_id).trust, -0.1125, 0.0001
+      assert_in_delta mind(game_id).trust, -0.15, 0.0001
     end
 
     test "a public_pressure tag with a witness present is exposed" do
@@ -184,7 +184,7 @@ defmodule TalesForge.Game.CharacterVoice.MindStepTest do
       game_id = open(%{witnesses: ["marit_harrow"]})
       say(game_id, "Aldo, everyone here knows what you did.")
 
-      assert_in_delta mind(game_id).trust, -0.15, 0.0001
+      assert_in_delta mind(game_id).trust, -0.2, 0.0001
     end
   end
 
@@ -210,13 +210,13 @@ defmodule TalesForge.Game.CharacterVoice.MindStepTest do
       game_id = open(%{items: @pins})
       user = say(game_id, "Aldo, are these your pins?")
       assert tail(user) =~ "Strategy: deny"
-      assert_in_delta mind(game_id).trust, -0.1125, 0.0001
+      assert_in_delta mind(game_id).trust, -0.15, 0.0001
 
       # No pins: PR 1 polite, trust +0.05, test.
       game_id = open(%{})
       user = say(game_id, "Good evening, Aldo.")
       assert tail(user) =~ "Strategy: test"
-      assert_in_delta mind(game_id).trust, 0.0625, 0.0001
+      assert_in_delta mind(game_id).trust, 0.05, 0.0001
     end
 
     test "stubbed forbidden gives the PR 1 move and the turn completes" do
@@ -228,13 +228,13 @@ defmodule TalesForge.Game.CharacterVoice.MindStepTest do
       game_id = open(%{items: @pins})
       user = say(game_id, "Aldo, are these your pins?")
       assert tail(user) =~ "Strategy: deny"
-      assert_in_delta mind(game_id).trust, -0.1125, 0.0001
+      assert_in_delta mind(game_id).trust, -0.15, 0.0001
 
       # No pins: PR 1 polite, trust +0.05, test.
       game_id = open(%{})
       user = say(game_id, "Good evening, Aldo.")
       assert tail(user) =~ "Strategy: test"
-      assert_in_delta mind(game_id).trust, 0.0625, 0.0001
+      assert_in_delta mind(game_id).trust, 0.05, 0.0001
     end
 
     test "stubbed server_error gives the PR 1 move and the turn completes" do
@@ -246,13 +246,13 @@ defmodule TalesForge.Game.CharacterVoice.MindStepTest do
       game_id = open(%{items: @pins})
       user = say(game_id, "Aldo, are these your pins?")
       assert tail(user) =~ "Strategy: deny"
-      assert_in_delta mind(game_id).trust, -0.1125, 0.0001
+      assert_in_delta mind(game_id).trust, -0.15, 0.0001
 
       # No pins: PR 1 polite, trust +0.05, test.
       game_id = open(%{})
       user = say(game_id, "Good evening, Aldo.")
       assert tail(user) =~ "Strategy: test"
-      assert_in_delta mind(game_id).trust, 0.0625, 0.0001
+      assert_in_delta mind(game_id).trust, 0.05, 0.0001
     end
 
     test "stubbed malformed gives the PR 1 move and the turn completes" do
@@ -264,13 +264,13 @@ defmodule TalesForge.Game.CharacterVoice.MindStepTest do
       game_id = open(%{items: @pins})
       user = say(game_id, "Aldo, are these your pins?")
       assert tail(user) =~ "Strategy: deny"
-      assert_in_delta mind(game_id).trust, -0.1125, 0.0001
+      assert_in_delta mind(game_id).trust, -0.15, 0.0001
 
       # No pins: PR 1 polite, trust +0.05, test.
       game_id = open(%{})
       user = say(game_id, "Good evening, Aldo.")
       assert tail(user) =~ "Strategy: test"
-      assert_in_delta mind(game_id).trust, 0.0625, 0.0001
+      assert_in_delta mind(game_id).trust, 0.05, 0.0001
     end
 
     test "stubbed none gives the PR 1 move and the turn completes" do
@@ -282,13 +282,13 @@ defmodule TalesForge.Game.CharacterVoice.MindStepTest do
       game_id = open(%{items: @pins})
       user = say(game_id, "Aldo, are these your pins?")
       assert tail(user) =~ "Strategy: deny"
-      assert_in_delta mind(game_id).trust, -0.1125, 0.0001
+      assert_in_delta mind(game_id).trust, -0.15, 0.0001
 
       # No pins: PR 1 polite, trust +0.05, test.
       game_id = open(%{})
       user = say(game_id, "Good evening, Aldo.")
       assert tail(user) =~ "Strategy: test"
-      assert_in_delta mind(game_id).trust, 0.0625, 0.0001
+      assert_in_delta mind(game_id).trust, 0.05, 0.0001
     end
 
     test "a tag outside the set gives the PR 1 move" do
@@ -310,7 +310,7 @@ defmodule TalesForge.Game.CharacterVoice.MindStepTest do
       game_id = open(%{items: @pins})
       say(game_id, "Aldo, are these your pins?")
       assert mind(game_id).strategy == "deny"
-      assert_in_delta mind(game_id).trust, -0.1125, 0.0001
+      assert_in_delta mind(game_id).trust, -0.15, 0.0001
     end
 
     test "no key makes no call and gives the PR 1 move" do
@@ -320,7 +320,7 @@ defmodule TalesForge.Game.CharacterVoice.MindStepTest do
       game_id = open(%{})
       user = say(game_id, "Good evening, Aldo.")
       assert tail(user) =~ "Strategy: test"
-      assert_in_delta mind(game_id).trust, 0.0625, 0.0001
+      assert_in_delta mind(game_id).trust, 0.05, 0.0001
       assert gut_calls() == 0
     end
   end
@@ -333,7 +333,7 @@ defmodule TalesForge.Game.CharacterVoice.MindStepTest do
       say(game_id, "Aldo, could you tell me about these pins, please?")
 
       m = mind(game_id)
-      assert_in_delta m.trust, -0.1125, 0.0001
+      assert_in_delta m.trust, -0.15, 0.0001
       assert m.pressure == 1
       assert m.strategy == "deny"
     end
@@ -345,7 +345,7 @@ defmodule TalesForge.Game.CharacterVoice.MindStepTest do
       say(game_id, "Aldo, nice weather today.")
 
       m = mind(game_id)
-      assert_in_delta m.trust, -0.15, 0.0001
+      assert_in_delta m.trust, -0.2, 0.0001
       assert m.strategy == "deflect"
     end
   end

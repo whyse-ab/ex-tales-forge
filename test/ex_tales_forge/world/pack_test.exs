@@ -163,7 +163,6 @@ defmodule TalesForge.World.PackTest do
     test "materializes start, Elara, pack NPCs, and front rows" do
       assert {:ok, session} = create_tin_valley_session()
       world = session.world_state
-      elara = Crossroads.default_world_state()["character"]
 
       assert session.name == "Tin Valley"
       assert world["adventure_id"] == "tin_valley"
@@ -182,10 +181,29 @@ defmodule TalesForge.World.PackTest do
 
       assert world["locations"]["valley_inn"]["parent"] == "tin_valley_village"
 
-      assert world["character"]["id"] == elara["id"]
-      assert world["character"]["stats"] == elara["stats"]
-      assert world["character"]["inventory"] == elara["inventory"]
-      assert world["character"]["skills"] == elara["skills"]
+      assert world["character"]["id"] == "elara_hald"
+      assert world["character"]["name"] == "Elara Hald"
+
+      assert world["character"]["stats"] == %{
+               "STR" => 12,
+               "DEX" => 13,
+               "CON" => 12,
+               "INT" => 13,
+               "WIS" => 12,
+               "CHA" => 13
+             }
+
+      assert Enum.map(world["character"]["inventory"], & &1["id"]) ==
+               ~w(travel_cloak hunting_knife oilskin_tool_roll tally_book hemp_cord)
+
+      assert world["character"]["skills"] == %{
+               "persuasion" => 2,
+               "insight" => 2,
+               "stealth" => 2,
+               "melee_combat" => 2,
+               "lockpicking" => 1,
+               "tactics" => 1
+             }
 
       npc_ids = session.id |> People.list() |> Enum.map(& &1.npc_id)
 

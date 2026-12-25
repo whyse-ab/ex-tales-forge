@@ -72,7 +72,7 @@ defmodule TalesForge.Game.Rules.TrainTest do
     session = reload(session.id)
     character = session.world_state["character"]
 
-    assert get_in(character, ["skills", "persuasion"]) == 4
+    assert get_in(character, ["skills", "persuasion"]) == 3
     assert Map.get(character["learning_points"], "persuasion") == 0
     assert Map.get(character["learning_failures"], "persuasion") == 0
     assert Coins.coin_total_copper(character["coins"]) == before_coins - 50
@@ -83,7 +83,7 @@ defmodule TalesForge.Game.Rules.TrainTest do
              %{
                "skill" => "persuasion",
                "roll" => 6,
-               "raw_skill" => 3,
+               "raw_skill" => 2,
                "improved" => true,
                "bonus" => 5,
                "lp_spent" => 0,
@@ -183,7 +183,7 @@ defmodule TalesForge.Game.Rules.TrainTest do
 
     assert payload.mechanical_resolution["training"] == "took_place"
     assert [%{"improved" => true, "lp_spent" => 0}] = turn.mechanical_resolution["improvements"]
-    assert get_in(reload(session.id).world_state, ["character", "skills", "persuasion"]) == 4
+    assert get_in(reload(session.id).world_state, ["character", "skills", "persuasion"]) == 3
   end
 
   test "declined when Brenna has no authored stealth", %{session: session} do

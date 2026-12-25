@@ -37,7 +37,7 @@ defmodule TalesForge.Scenario.TradeTest do
     assert_tick(s, 1)
 
     s = play(s, ["/sell travel cloak to brenna holt"])
-    assert_refused(s, "Brenna Holt does not buy travel cloak")
+    assert_refused(s, "Brenna Holt does not buy worn green wool travel cloak")
     assert_holds(s, :actor, [{"travel_cloak", 1}])
     assert_purse(s, :actor, 1095)
     assert_tick(s, 1)

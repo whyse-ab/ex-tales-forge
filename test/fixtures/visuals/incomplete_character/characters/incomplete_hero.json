@@ -1,0 +1,16 @@
+{
+  "id": "incomplete_hero",
+  "name": "Incomplete Hero",
+  "race": "human",
+  "stats": {},
+  "skills": {},
+  "maslow": "safety",
+  "concerns": [],
+  "ocean": {
+    "openness": 5,
+    "conscientiousness": 5,
+    "extraversion": 5,
+    "agreeableness": 5,
+    "neuroticism": 5
+  }
+}

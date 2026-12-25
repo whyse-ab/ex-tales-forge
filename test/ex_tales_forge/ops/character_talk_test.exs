@@ -67,7 +67,7 @@ defmodule TalesForge.Ops.CharacterTalkTest do
       refute first =~ "fighting braids"
       assert first =~ "On the ground: an oiled iron water-gate pin"
       assert first =~ "wagon pin wrapped in waxed cloth"
-      assert first =~ "Trust toward speaker: 0.89"
+      assert first =~ "Trust toward speaker: 0.85"
       assert first =~ "The person speaking to you is Maren Hald, a woman (she/her)."
       assert first =~ "Maren Hald says to you: <<player_text>>I found this wagon pin"
       refute first =~ "recent talk"
@@ -144,7 +144,7 @@ defmodule TalesForge.Ops.CharacterTalkTest do
              ```text
              gut: fallback (INTENT_JEV off)
              move: pressure
-             trust: 0.00 -> -0.11
+             trust: 0.00 -> -0.15
              mood: calm -> tense
              posture: default -> confronted_privately_guarded
              pressure: 1 | strategy: deny
@@ -162,7 +162,7 @@ defmodule TalesForge.Ops.CharacterTalkTest do
              ```text
              gut: fallback (INTENT_JEV off)
              move: pressure
-             trust: -0.11 -> -0.23
+             trust: -0.15 -> -0.30
              mood: tense -> guarded
              posture: confronted_privately_guarded -> confronted_privately_guarded
              pressure: 2 | strategy: obfuscate
@@ -180,7 +180,7 @@ defmodule TalesForge.Ops.CharacterTalkTest do
              ```text
              gut: fallback (INTENT_JEV off)
              move: pressure
-             trust: -0.23 -> -0.34
+             trust: -0.30 -> -0.45
              mood: guarded -> angry
              posture: confronted_privately_guarded -> confronted_privately_guarded
              pressure: 3 | strategy: threaten_quietly
@@ -212,10 +212,10 @@ defmodule TalesForge.Ops.CharacterTalkTest do
       assert length(printed) == 4
       assert Enum.at(printed, 0) == "Aldo says little.\n"
       assert Enum.at(printed, 1) =~ "[trace]"
-      assert Enum.at(printed, 1) =~ "trust: 0.25 -> 0.31"
+      assert Enum.at(printed, 1) =~ "trust: 0.00 -> 0.05"
       assert Enum.at(printed, 2) == "Aldo says little.\n"
       assert Enum.at(printed, 3) =~ "[trace]"
-      assert Enum.at(printed, 3) =~ "trust: 0.31 -> 0.38"
+      assert Enum.at(printed, 3) =~ "trust: 0.05 -> 0.10"
     end
   end
 
@@ -424,7 +424,7 @@ defmodule TalesForge.Ops.CharacterTalkTest do
 
       printed = Agent.get(out, & &1) |> Enum.reverse() |> Enum.join()
       assert printed =~ "[trace]"
-      assert printed =~ "trust: 0.25 -> 0.31"
+      assert printed =~ "trust: 0.00 -> 0.05"
       assert turn.reply == nil
 
       assert CharacterTalk.trace(nil) == "no mind step"

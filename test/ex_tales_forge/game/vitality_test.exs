@@ -190,8 +190,8 @@ defmodule TalesForge.Game.VitalityTest do
     character =
       session.world_state["character"]
       |> Map.merge(%{
-        "wounds" => 3,
-        "wound_max" => 3,
+        "wounds" => 4,
+        "wound_max" => 4,
         "vitality" => "down",
         "learning_points" => %{"melee_combat" => 1.0}
       })
@@ -233,7 +233,7 @@ defmodule TalesForge.Game.VitalityTest do
     assert payload.needs_scene == false
     assert session.status == "dead"
     assert get_in(session.world_state, ["character", "vitality"]) == "dead"
-    assert get_in(session.world_state, ["character", "wounds"]) == 3
+    assert get_in(session.world_state, ["character", "wounds"]) == 4
     assert get_in(session.world_state, ["character", "learning_points", "melee_combat"]) == 0.0
     assert {:error, :dead} = Sessions.submit_message(session.id, "look around")
   end
