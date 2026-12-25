@@ -39,6 +39,7 @@ defmodule TalesForge.Characters do
     Moment,
     People,
     Person,
+    Psyche,
     Roster,
     Seeding,
     Store,
@@ -223,6 +224,10 @@ defmodule TalesForge.Characters do
   @doc "Sends an initiative payload to the session's play page."
   @spec broadcast_initiative(Ecto.UUID.t(), Initiative.payload()) :: :ok
   defdelegate broadcast_initiative(session_id, payload), to: Initiative, as: :broadcast
+
+  @doc false
+  @spec ocean_source(map()) :: map()
+  defdelegate ocean_source(definition), to: Psyche
 
   # -- Mind ------------------------------------------------------------------
 

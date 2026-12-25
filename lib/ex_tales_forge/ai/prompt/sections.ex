@@ -115,6 +115,14 @@ defmodule TalesForge.AI.Prompt.Sections.Leave do
   def render(ctx), do: TalesForge.Game.Context.leave_section(ctx.data)
 end
 
+defmodule TalesForge.AI.Prompt.Sections.Interjection do
+  @moduledoc false
+  use TalesForge.AI.Prompt.Section, id: :interjection, slot: :turn
+
+  @impl true
+  def render(ctx), do: TalesForge.Game.Context.interjection_section(ctx.data)
+end
+
 defmodule TalesForge.AI.Prompt.Sections.Clues do
   @moduledoc false
   use TalesForge.AI.Prompt.Section, id: :clues, slot: :turn

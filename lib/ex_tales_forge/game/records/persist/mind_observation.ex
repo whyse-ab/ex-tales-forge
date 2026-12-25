@@ -6,6 +6,7 @@ defmodule TalesForge.Game.Records.Persist.MindObservation do
   """
 
   alias TalesForge.Characters
+  alias TalesForge.Game.CharacterVoice.MindStep.Interjection
   alias TalesForge.Game.Chronicle
   alias TalesForge.Game.Chronicle.Facts
   alias TalesForge.Game.Chronicle.Memories
@@ -22,6 +23,7 @@ defmodule TalesForge.Game.Records.Persist.MindObservation do
           {:ok, :skipped}
         else
           :ok = Characters.apply_mind_deltas(game.id, character_id, deltas)
+          :ok = Interjection.record(repo, game, %{ctx: ctx})
           book(repo, game.id, %{character_id: character_id, deltas: deltas, number: number})
           {:ok, :ok}
         end
