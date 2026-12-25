@@ -47,6 +47,7 @@ defmodule TalesForge.Characters do
   }
 
   alias TalesForge.Characters.Charisma
+  alias TalesForge.Characters.Wisdom
   alias TalesForge.Characters.Memory.{Log, Relationships}
   alias TalesForge.Characters.Mind.Store, as: MindStore
 
@@ -225,6 +226,9 @@ defmodule TalesForge.Characters do
 
   @spec charisma_cue(term()) :: String.t()
   defdelegate charisma_cue(cha), to: Charisma, as: :cue
+
+  @spec wis_tell_section(map()) :: String.t() | nil
+  defdelegate wis_tell_section(context), to: Wisdom, as: :place_section
 
   @doc "Marks the NPC's initiative as spoken and returns its payload, or `:none`."
   @spec speak_up(Ecto.UUID.t(), String.t(), integer() | nil) ::

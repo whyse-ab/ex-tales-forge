@@ -59,6 +59,7 @@ defmodule TalesForge.AI.Prompt.Profile do
       Sections.PlayerRequest,
       Sections.Leave,
       Sections.FirstImpression,
+      Sections.WisTells,
       Sections.Interjection,
       Sections.StateFacts
     ]

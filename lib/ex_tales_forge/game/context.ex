@@ -337,6 +337,10 @@ defmodule TalesForge.Game.Context do
 
   def first_impression_section(_context), do: nil
 
+  @doc false
+  @spec wis_tell_section(map()) :: String.t() | nil
+  defdelegate wis_tell_section(context), to: Characters
+
   @doc "The earned memories as a per-turn GM prompt section (`TalesForge.Game.Memories.section/1`)."
   @spec memories_section(map()) :: String.t() | nil
   defdelegate memories_section(context), to: Memories, as: :section

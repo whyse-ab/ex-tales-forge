@@ -123,6 +123,14 @@ defmodule TalesForge.AI.Prompt.Sections.FirstImpression do
   def render(ctx), do: TalesForge.Game.Context.first_impression_section(ctx.data)
 end
 
+defmodule TalesForge.AI.Prompt.Sections.WisTells do
+  @moduledoc false
+  use TalesForge.AI.Prompt.Section, id: :wis_tells, slot: :turn
+
+  @impl true
+  def render(ctx), do: TalesForge.Game.Context.wis_tell_section(ctx.data)
+end
+
 defmodule TalesForge.AI.Prompt.Sections.Interjection do
   @moduledoc false
   use TalesForge.AI.Prompt.Section, id: :interjection, slot: :turn
