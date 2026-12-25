@@ -331,7 +331,12 @@ defmodule TalesForge.Game.Context do
 
   @doc false
   @spec first_impression_section(map()) :: String.t() | nil
-  defdelegate first_impression_section(context), to: Characters, as: :wis_gm_section
+  def first_impression_section(%{world_state: %{"character" => %{"stats" => %{"CHA" => cha}}}})
+      when is_integer(cha),
+      do: "## First impression
+" <> Characters.charisma_cue(cha)
+
+  def first_impression_section(_context), do: nil
 
   @doc "The earned memories as a per-turn GM prompt section (`TalesForge.Game.Memories.section/1`)."
   @spec memories_section(map()) :: String.t() | nil
@@ -384,16 +389,12 @@ defmodule TalesForge.Game.Context do
   """
   @spec mechanical_bounds(MechanicalResolution.t() | term()) :: String.t()
   def mechanical_bounds(%MechanicalResolution{} = mechanical) do
-    skill = mechanical.skill || "none"
-    roll = mechanical.roll || "none"
-    outcome = mechanical.outcome || "none"
-
     bounds = """
 
     ## Server resolution (tone bounds only)
-    skill: #{skill}
-    roll: #{roll}
-    outcome: #{outcome}
+    skill: #{mechanical.skill || "none"}
+    roll: #{mechanical.roll || "none"}
+    outcome: #{mechanical.outcome || "none"}
     """
 
     if mechanical.training in ["took_place", "declined"],
@@ -422,9 +423,9 @@ defmodule TalesForge.Game.Context do
   # here. Only a world with no list at all (an old session) falls back to
   # Marta. A dead person is never present: the GM must not play them.
   defp present_npcs_for(world, cast) do
-    world
-    |> Map.get("present_npcs", fallback_present(world))
-    |> Enum.reject(&Cast.dead?(cast, &1))
+    present = world["present_npcs"] || fallback_present(world)
+
+    Enum.reject(present, &Cast.dead?(cast, &1))
   end
 
   defp fallback_present(world) do

@@ -230,9 +230,6 @@ defmodule TalesForge.Characters do
   @spec wis_tell_section(map()) :: String.t() | nil
   defdelegate wis_tell_section(context), to: Wisdom, as: :place_section
 
-  @spec wis_gm_section(map()) :: String.t() | nil
-  defdelegate wis_gm_section(context), to: Wisdom, as: :gm_section
-
   @doc "Marks the NPC's initiative as spoken and returns its payload, or `:none`."
   @spec speak_up(Ecto.UUID.t(), String.t(), integer() | nil) ::
           {:ok, Initiative.payload()} | :none
