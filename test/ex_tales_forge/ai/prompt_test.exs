@@ -85,7 +85,7 @@ defmodule TalesForge.AI.PromptTest do
     test "the GM and scene sections, with no noticed details and no outcome record" do
       assert Profile.ids(%Ctx{call: :gm}) ==
                @static ++
-                 ~w(character_sheet opening perceived_facts intent_context npcs recent_turns scene_now memories clues surroundings premise combat fallen rest_growth player_request leave interjection state_facts gm_turn_action)a
+                 ~w(character_sheet opening perceived_facts intent_context npcs recent_turns scene_now memories clues surroundings premise combat fallen rest_growth player_request leave first_impression interjection state_facts gm_turn_action)a
 
       assert Profile.ids(%Ctx{call: :scene}) == Profile.ids(%Ctx{call: :gm}) -- [:gm_turn_action]
     end

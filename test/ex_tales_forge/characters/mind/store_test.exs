@@ -31,7 +31,7 @@ defmodule TalesForge.Characters.Mind.StoreTest do
       trust_after_second =
         Relationships.score(aldo_after_second.row.id, Relationships.player_id(game.id))
 
-      assert trust_after_first < 0.0
+      assert trust_after_first < deltas.trust_before
       assert trust_after_second == trust_after_first
       assert aldo_after_second.row.mood == deltas.mood
       assert aldo_after_second.row.runtime["posture"] == "exposed_publicly_cornered"

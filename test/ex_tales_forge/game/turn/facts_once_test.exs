@@ -144,7 +144,9 @@ defmodule TalesForge.Game.Turn.FactsOnceTest do
 
     assert {:ok, _payload} = play(s, "/ask marta about nosuchlead", ask)
 
-    assert [%{kind: "chronicle.refusal", payload: refusal}] = new_rows(s.id, before)
+    assert [%{kind: "chronicle.refusal", payload: refusal}] =
+             Enum.reject(new_rows(s.id, before), &match?(%{payload: %{"fact" => "memory"}}, &1))
+
     assert inspect(refusal) =~ "nosuchlead"
     assert Repo.exists?(from t in TalesForge.Game.Schemas.Turn, where: t.game_session_id == ^s.id)
   end

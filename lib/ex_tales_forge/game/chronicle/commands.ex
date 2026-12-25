@@ -235,6 +235,7 @@ defmodule TalesForge.Game.Chronicle.Commands do
     alias TalesForge.Game.Chronicle.Commands.Checks
     alias TalesForge.Game.Chronicle.Commands.Grammar
     alias TalesForge.Game.Chronicle.Facts
+    alias TalesForge.Game.Chronicle.Pricing
     alias TalesForge.World
 
     @behaviour Grammar
@@ -252,35 +253,37 @@ defmodule TalesForge.Game.Chronicle.Commands do
     # An offer with no number is for one (decision 0028).
     @impl true
     def run(rows, seller, %Command{what: {want, _item}} = command) do
+      to = single_listener(rows, seller)
+
       with {:ok, item} <- Checks.stocked(rows, seller, command),
            {:ok, n} <- Checks.stock(rows, seller, {item, Checks.one(want)}),
-           price = Facts.price(rows, seller, item),
+           price = offer_price(rows, {seller, to}, item),
            :ok <- Checks.priced(rows, {seller, item}, price) do
         copper = price * n
-        offer = offer_fact(rows, seller, {item, n, copper})
+
+        offer = %{
+          "fact" => "offer",
+          "seller" => seller,
+          "to" => to,
+          "item" => item,
+          "quantity" => n,
+          "copper" => copper
+        }
 
         {:ok, [offer],
          "#{Facts.name(rows, seller)} offers #{Checks.some(rows, item, n)} for #{World.money(copper)}."}
       end
     end
 
-    # The offer goes to the one other person here, or to nobody when more are here.
-    defp offer_fact(rows, seller, {item, n, copper}) do
-      to =
-        case Facts.perceived(rows, seller).people do
-          [one] -> one
-          _none_or_many -> nil
-        end
-
-      %{
-        "fact" => "offer",
-        "seller" => seller,
-        "to" => to,
-        "item" => item,
-        "quantity" => n,
-        "copper" => copper
-      }
+    defp single_listener(rows, seller) do
+      case Facts.perceived(rows, seller).people do
+        [one] -> one
+        _none_or_many -> nil
+      end
     end
+
+    defp offer_price(rows, {seller, nil}, item), do: Facts.price(rows, seller, item)
+    defp offer_price(rows, {seller, to}, item), do: Pricing.price(rows, {seller, to}, item)
   end
 
   defmodule Give do
@@ -333,6 +336,7 @@ defmodule TalesForge.Game.Chronicle.Commands do
     alias TalesForge.Game.Chronicle.Commands.Checks
     alias TalesForge.Game.Chronicle.Commands.Grammar
     alias TalesForge.Game.Chronicle.Facts
+    alias TalesForge.Game.Chronicle.Pricing
 
     @behaviour Grammar
 
@@ -370,7 +374,7 @@ defmodule TalesForge.Game.Chronicle.Commands do
     defp buy(rows, actor, {npc, want, stocked}) do
       with {:ok, item} <- stocked,
            {:ok, n} <- Checks.stock(rows, npc, {item, Checks.one(want)}),
-           price = Facts.price(rows, npc, item),
+           price = Pricing.price(rows, {npc, actor}, item),
            :ok <- Checks.priced(rows, {npc, item}, price),
            do: Accept.sale(rows, actor, {npc, item, n, price * n})
     end

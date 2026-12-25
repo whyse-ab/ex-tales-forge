@@ -9,6 +9,7 @@ defmodule TalesForge.Characters.Mind.Roll do
   rules, and they never pick `confess`.
   """
 
+  alias TalesForge.Characters.Charisma
   alias TalesForge.Characters.Mind.Ladder
 
   @skills ~w(persuasion deception intimidation)
@@ -124,7 +125,8 @@ defmodule TalesForge.Characters.Mind.Roll do
   defp no_rise(deltas), do: deltas
 
   defp trust_by(deltas, step) do
-    trust = clamp(deltas.trust + step)
+    scaled = Charisma.scale_delta(step, Map.get(deltas, :player_cha))
+    trust = clamp(deltas.trust + scaled)
     %{deltas | trust: trust, trust_delta: Float.round(trust - deltas.trust_before, 4)}
   end
 

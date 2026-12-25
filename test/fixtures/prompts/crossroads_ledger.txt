@@ -792,6 +792,11 @@ Narrate from this place. Only the people present can speak or act here; anyone e
 
 ---
 
+## First impression
+First impression: they come across as poised and winning; meet them warm and receptive.
+
+---
+
 ## Your character now (from the server; when the player asks about their own coins or pack, answer from these facts and do not invent)
 - The player character is Elara Voss.
 - Coins: 2g 10s 0c
@@ -1552,6 +1557,11 @@ Where: The Weary Pilgrim (weary_pilgrim).
 Present: Sharp-eyed woman in her forties, sleeves rolled, hands never far from a club or towel. (person_2).
 Narrate from this place. Only the people present can speak or act here; anyone else is elsewhere.
 
+
+---
+
+## First impression
+First impression: they come across as poised and winning; meet them warm and receptive.
 
 ---
 
@@ -2340,6 +2350,11 @@ Where: The Weary Pilgrim (weary_pilgrim).
 Present: Sharp-eyed woman in her forties, sleeves rolled, hands never far from a club or towel. (person_2).
 Narrate from this place. Only the people present can speak or act here; anyone else is elsewhere.
 
+
+---
+
+## First impression
+First impression: they come across as poised and winning; meet them warm and receptive.
 
 ---
 

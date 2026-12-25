@@ -27,7 +27,7 @@ defmodule TalesForge.NPCTest do
     assert inst.personality["name"] == "Marta Kellen"
     assert inst.runtime_state["location_id"] == "weary_pilgrim"
     refute Map.has_key?(inst.runtime_state, "relationship_score")
-    assert npc_score(session.id, "marta_kellen") == 0.0
+    assert npc_score(session.id, "marta_kellen") == 0.25
     assert "marta_kellen" in session.world_state["present_npcs"]
 
     henrik = People.get(session.id, "worried_merchant")

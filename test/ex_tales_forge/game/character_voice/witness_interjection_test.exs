@@ -172,7 +172,7 @@ defmodule TalesForge.Game.CharacterVoice.WitnessInterjectionTest do
       for _n <- 1..3 do
         turn = say(game_id, @press)
         refute user(turn) =~ "Someone steps in"
-        assert turn.mind_step.interjection == nil
+        assert Map.get(turn.mind_step, :interjection) == nil
         refute Trace.format(turn.mind_step) =~ "interjection"
       end
     end

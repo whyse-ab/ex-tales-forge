@@ -135,3 +135,4 @@ Each file has:
 - [0120, Prefer boundary behaviour tests over internal unit tests](0120-prefer-boundary-behaviour-tests.md)
 - [0121, Drop the @doc requirement and ratchet down untestable prose](0121-untestable-prose-ratchet.md)
 - [0122, Witness interjection: one present character steps in when the player pushes another hard](0122-witness-interjection.md)
+- [0123, CHA matters: first-impression trust, trust drift, and trust-driven prices](0123-cha-first-impression-trust-and-prices.md)

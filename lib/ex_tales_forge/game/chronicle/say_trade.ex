@@ -11,6 +11,7 @@ defmodule TalesForge.Game.Chronicle.Say.Trade do
   alias TalesForge.Game.Chronicle.Commands.PriceQuestion
   alias TalesForge.Game.Chronicle.Facts
   alias TalesForge.Game.Chronicle.Offers
+  alias TalesForge.Game.Chronicle.Pricing
   alias TalesForge.World
 
   @typedoc """
@@ -28,9 +29,14 @@ defmodule TalesForge.Game.Chronicle.Say.Trade do
   @spec of([Chronicle.row()], map()) :: t() | nil
   def of(rows, %{"speaker" => speaker, "listener" => listener, "words" => words}) do
     case PriceQuestion.reply(rows, listener, words) do
-      {:offer, _item} -> offered(rows, Offers.open(rows, speaker), listener)
-      :inventory -> inventory(Facts.name(rows, listener), Facts.items_for_sale(rows, listener))
-      _no_price_question -> nil
+      {:offer, _item} ->
+        offered(rows, Offers.open(rows, speaker), listener)
+
+      :inventory ->
+        inventory(Facts.name(rows, listener), Pricing.items_for_sale(rows, listener, speaker))
+
+      _no_price_question ->
+        nil
     end
   end
 

@@ -190,6 +190,10 @@ defmodule TalesForge.World do
   @spec money(non_neg_integer()) :: String.t()
   defdelegate money(copper), to: Prices
 
+  @doc false
+  @spec price_for_trust(non_neg_integer(), number()) :: pos_integer()
+  defdelegate price_for_trust(base_copper, trust), to: Prices, as: :for_trust
+
   # Fronts
 
   @doc "The session's fronts for the world simulation (`TalesForge.World.Fronts.sim_fronts/1`)."

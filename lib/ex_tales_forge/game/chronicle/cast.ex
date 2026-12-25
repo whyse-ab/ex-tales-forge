@@ -12,6 +12,7 @@ defmodule TalesForge.Game.Chronicle.Cast do
   alias TalesForge.Characters.Schemas.GameCharacter
   alias TalesForge.Game.Chronicle
   alias TalesForge.Game.Chronicle.Facts
+  alias TalesForge.Game.Chronicle.Pricing
   alias TalesForge.Game.Schemas.GameSession
   alias TalesForge.Repo
   alias TalesForge.World.Coins
@@ -46,13 +47,14 @@ defmodule TalesForge.Game.Chronicle.Cast do
   @spec stock(Ecto.UUID.t(), [String.t()]) :: %{String.t() => [map()]}
   def stock(session_id, slugs) do
     rows = Chronicle.load(session_id)
+    buyer = player(session_id)
 
     from(c in GameCharacter,
       where: c.game_session_id == ^session_id and c.slug in ^slugs,
       select: {c.slug, c.id}
     )
     |> Repo.all()
-    |> Map.new(fn {slug, id} -> {slug, priced(rows, id)} end)
+    |> Map.new(fn {slug, id} -> {slug, priced(rows, id, buyer)} end)
   end
 
   @doc "The chronicle id of the person `slug` of the session when it has goods for sale, else nil."
@@ -98,9 +100,9 @@ defmodule TalesForge.Game.Chronicle.Cast do
 
   # The stock of `seller` as a sheet holds it, with "price_copper" when it has one.
   # The stock is in the seller's stock container (#990).
-  defp priced(rows, seller) do
+  defp priced(rows, seller, buyer) do
     for item <- Enum.map(Facts.stock(rows, seller), &sheet_item(rows, &1)) do
-      if price = Facts.price(rows, seller, item["id"]),
+      if price = Pricing.price(rows, {seller, buyer}, item["id"]),
         do: Map.put(item, "price_copper", price),
         else: item
     end
