@@ -14,6 +14,12 @@ defmodule TalesForge.Game.CharacterVoice.WitnessInterjectionTest do
   alias TalesForge.Game.CharacterTalk, as: GameTalk
   alias TalesForge.Game.CharacterTalk.Capture
   alias TalesForge.Game.CharacterVoice.MindStep.Interjection
+  alias TalesForge.Game.Checks.PremiseCheck
+  alias TalesForge.Game.Place
+  alias TalesForge.Game.Prompt
+  alias TalesForge.Game.Rolls
+  alias TalesForge.Game.Sessions
+  alias TalesForge.Game.Turn.State
   alias TalesForge.Game.Turn
   alias TalesForge.Ops.CharacterTalk.Trace
 
@@ -237,16 +243,25 @@ defmodule TalesForge.Game.CharacterVoice.WitnessInterjectionTest do
       assert first.mind_step.interjection.slug == @brenna
       assert character(game_id, @brenna).runtime["interjected_turn"] == 1
 
-      brenna = character(game_id, @brenna)
-      marit = character(game_id, @marit)
+      line = "/say " <> @press <> " to Aldo of Brennick"
 
-      candidates = [
-        witness(@brenna, %{extraversion: 8, interjected_turn: brenna.runtime["interjected_turn"]}),
-        witness(@marit, %{extraversion: 5, interjected_turn: marit.runtime["interjected_turn"]})
-      ]
+      intent = %PlayerAction{
+        overall_intent: line,
+        action: %SingleAction{action_type: :talk}
+      }
 
-      assert Interjection.pick(candidates, 1).slug == @brenna
-      assert Interjection.pick(candidates, 1).slug == first.mind_step.interjection.slug
+      again =
+        {Sessions.get_session!(game_id), 1}
+        |> State.new({line, intent}, said: true)
+        |> PremiseCheck.Step.check()
+        |> Rolls.apply()
+        |> Place.settle()
+        |> Prompt.build()
+
+      assert %{slug: slug, turn: 1} = again.prompt.context.mind_step.interjection
+      assert slug == first.mind_step.interjection.slug
+      text = Enum.map_join(again.prompt.messages, "\n", & &1.content)
+      assert text =~ "## Someone steps in\nBrenna Holt is here and steps in"
     end
   end
 

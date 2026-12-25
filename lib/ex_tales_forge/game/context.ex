@@ -325,14 +325,9 @@ defmodule TalesForge.Game.Context do
 
   @doc false
   @spec interjection_section(map()) :: String.t() | nil
-  def interjection_section(%{mind_step: %{interjection: %{name: name}}}) do
-    """
-    ## Someone steps in
-    #{name} is here and steps in: after your reply, #{name} says one short line in #{name}'s own voice, in character, about what #{name} sees. Keep it to one sentence from #{name}. #{name} does not hand over items or coins, or move anyone to another place.
-    """
-  end
-
-  def interjection_section(_context), do: nil
+  defdelegate interjection_section(context),
+    to: TalesForge.Game.CharacterVoice.MindStep.Interjection,
+    as: :section
 
   @doc "The earned memories as a per-turn GM prompt section (`TalesForge.Game.Memories.section/1`)."
   @spec memories_section(map()) :: String.t() | nil

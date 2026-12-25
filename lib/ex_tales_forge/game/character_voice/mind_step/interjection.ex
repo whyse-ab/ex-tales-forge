@@ -63,8 +63,7 @@ defmodule TalesForge.Game.CharacterVoice.MindStep.Interjection do
         []
 
       %{personality: definition, runtime_state: runtime, row: row} ->
-        ocean =
-          definition["ocean"] || get_in(definition, ["motivations", "personality_traits"]) || %{}
+        ocean = Characters.ocean_source(definition)
 
         [
           %{
@@ -83,14 +82,6 @@ defmodule TalesForge.Game.CharacterVoice.MindStep.Interjection do
 
   defp extraversion(n) when is_number(n), do: n
   defp extraversion(_none), do: 0
-
-  @spec tail(map()) :: String.t()
-  def tail(step) do
-    case section(%{mind_step: step}) do
-      nil -> ""
-      text -> "\n\n" <> text
-    end
-  end
 
   @spec section(map()) :: String.t() | nil
   def section(%{mind_step: %{interjection: %{name: name}}}) do
