@@ -35,6 +35,7 @@ defmodule TalesForge.Game.Records.Persist do
   alias TalesForge.AI.LLM
   alias TalesForge.Characters
   alias TalesForge.Game.Actions.MechanicalResolution
+  alias TalesForge.Game.CharacterVoice.MindStep.Leave
   alias TalesForge.Game.CoinLine
   alias TalesForge.Game.Intention.Apply
   alias TalesForge.Game.Processor.Scene
@@ -72,6 +73,7 @@ defmodule TalesForge.Game.Records.Persist do
            transaction(store),
          moment = moment(store, turn),
          :ok <- after_commit(moment, session),
+         :ok <- Leave.follow(session.id, elem(Map.get(store.ctx, :chronicle, {[], []}), 1)),
          thought = store_thought(moment, turn) do
       {:ok,
        store
@@ -247,7 +249,8 @@ defmodule TalesForge.Game.Records.Persist do
     |> where([t], t.game_session_id == ^session_id)
     |> select([t], max(t.turn_number))
     |> Repo.one()
-    |> then(&((&1 || 0) + 1))
+    |> Kernel.||(0)
+    |> Kernel.+(1)
   end
 
   # Board card 845b6b15, PR 3: the player character's thought, stored on the

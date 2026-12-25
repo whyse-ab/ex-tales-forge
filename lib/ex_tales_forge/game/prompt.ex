@@ -16,6 +16,7 @@ defmodule TalesForge.Game.Prompt do
   alias TalesForge.Game.Actions.PlayerAction
   alias TalesForge.Game.CharacterVoice
   alias TalesForge.Game.CharacterVoice.MindStep
+  alias TalesForge.Game.CharacterVoice.MindStep.Leave
   alias TalesForge.Game.Chronicle.Ask
   alias TalesForge.Game.Chronicle.Hooks
   alias TalesForge.Game.Chronicle.Say
@@ -41,7 +42,7 @@ defmodule TalesForge.Game.Prompt do
       |> put_given(:clarify, turn.intent.clarify)
       |> put_npc_hooks(turn, ask)
 
-    %{turn | prompt: %{context: context, messages: messages(turn, context)}}
+    Leave.book(%{turn | prompt: %{context: context, messages: messages(turn, context)}})
   end
 
   defp messages(turn, %{character_voice: nil} = context),

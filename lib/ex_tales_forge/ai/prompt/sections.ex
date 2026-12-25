@@ -107,6 +107,14 @@ defmodule TalesForge.AI.Prompt.Sections.Memories do
   def render(ctx), do: TalesForge.Game.Context.memories_section(ctx.data)
 end
 
+defmodule TalesForge.AI.Prompt.Sections.Leave do
+  @moduledoc false
+  use TalesForge.AI.Prompt.Section, id: :leave, slot: :turn
+
+  @impl true
+  def render(ctx), do: TalesForge.Game.Context.leave_section(ctx.data)
+end
+
 defmodule TalesForge.AI.Prompt.Sections.Clues do
   @moduledoc false
   use TalesForge.AI.Prompt.Section, id: :clues, slot: :turn

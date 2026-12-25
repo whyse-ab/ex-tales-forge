@@ -10,6 +10,7 @@ defmodule TalesForge.Game.CharacterVoice do
   """
 
   alias TalesForge.Characters.Mind
+  alias TalesForge.Game.CharacterVoice.MindStep.Leave
   alias TalesForge.Game.CharacterVoice.PostureFacts
   alias TalesForge.Game.CharacterVoice.Speaker
   alias TalesForge.Game.CharacterVoice.Talk
@@ -47,7 +48,7 @@ defmodule TalesForge.Game.CharacterVoice do
         room(rows, me),
         Talk.section(session.id, me, player),
         Context.player_request_section(context),
-        Mind.tail(mind_deltas(context)),
+        mind_tail(context),
         Speaker.this_turn(context.npc_hooks.ask, Names.shown(rows, me, player))
       ]
       |> Enum.reject(&(&1 in [nil, ""]))
@@ -63,8 +64,11 @@ defmodule TalesForge.Game.CharacterVoice do
 
   # `/look` from the NPC's place: the room, the people and the things, as
   # this NPC sees them.
-  defp mind_deltas(%{mind_step: %{deltas: deltas}}), do: deltas
-  defp mind_deltas(_context), do: nil
+  # The mind tail, plus the destination line when the character leaves now (#1250).
+  defp mind_tail(%{mind_step: %{deltas: deltas} = step}),
+    do: Mind.tail(deltas) <> Leave.line(step)
+
+  defp mind_tail(_context), do: nil
 
   defp room(rows, me) do
     {:ok, [], text} = Commands.Look.run(rows, me, [])
