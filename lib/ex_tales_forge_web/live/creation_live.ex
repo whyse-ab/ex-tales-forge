@@ -43,6 +43,7 @@ defmodule TalesForgeWeb.CreationLive do
   alias TalesForgeWeb.CreationFoot
   alias TalesForgeWeb.CreationLive.{Beginning, Edits, Page, Struck, Talk, Tweaks}
   alias TalesForgeWeb.{CreationMargin, CreationPage}
+  alias TalesForgeWeb.CreationPlayAs
   alias TalesForgeWeb.CreationPrologue
   alias TalesForgeWeb.CreationResume
 
@@ -61,10 +62,7 @@ defmodule TalesForgeWeb.CreationLive do
         end
 
       :error ->
-        {:ok,
-         socket
-         |> put_flash(:error, "That tale isn't on the shelf yet.")
-         |> push_navigate(to: ~p"/")}
+        TalesForgeWeb.CreationLive.Premade.not_on_shelf(socket)
     end
   end
 
@@ -101,6 +99,16 @@ defmodule TalesForgeWeb.CreationLive do
       <CreationPrologue.page :if={@stage == :prologue} prologue={@prologue}>
         <CreationResume.continue_link adventure={@adventure} draft_id={@resume_id} />
       </CreationPrologue.page>
+      <.live_component
+        :if={@stage == :prologue}
+        module={CreationPlayAs}
+        id="creation-play-as-prologue"
+        premade={TalesForge.Characters.Premade.fetch(@adventure)}
+        owner={@owner}
+        adventure={@adventure}
+        adventure_name={@adventure_name}
+        beginning={@beginning}
+      />
       <.talk :if={@stage == :talk} {assigns} />
     </Layouts.play>
     """
@@ -116,6 +124,15 @@ defmodule TalesForgeWeb.CreationLive do
     <div class="ms-creation-intro">
       <h1 class="ms-creation-room-head">{@adventure_name}</h1>
       <p class="ms-creation-ask">Who will you be?</p>
+      <.live_component
+        module={CreationPlayAs}
+        id="creation-play-as"
+        premade={TalesForge.Characters.Premade.fetch(@adventure)}
+        owner={@owner}
+        adventure={@adventure}
+        adventure_name={@adventure_name}
+        beginning={@beginning}
+      />
     </div>
 
     <main id="creation" class="ms-creation">
