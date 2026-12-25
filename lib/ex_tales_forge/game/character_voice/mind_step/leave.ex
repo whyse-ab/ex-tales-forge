@@ -18,10 +18,13 @@ defmodule TalesForge.Game.CharacterVoice.MindStep.Leave do
 
   alias TalesForge.Characters
   alias TalesForge.Game.Chronicle
+  alias TalesForge.Game.Chronicle.Cast
   alias TalesForge.Game.Chronicle.Facts
   alias TalesForge.Game.Chronicle.Move
   alias TalesForge.Game.Chronicle.Session
   alias TalesForge.Game.Rules.Movement
+  alias TalesForge.Game.Schemas.GameSession
+  alias TalesForge.Repo
 
   @typedoc "The destination of a leave, or `:stays` when no adjacent place exists."
   @type leave ::
@@ -83,12 +86,7 @@ defmodule TalesForge.Game.CharacterVoice.MindStep.Leave do
 
   defp home_or_way_out(world, {from, home}, exits) do
     way_out = Movement.way_out(world, from)
-
-    cond do
-      is_binary(home) and home != from and home in exits -> home
-      is_binary(way_out) and way_out in exits -> way_out
-      true -> hd(exits)
-    end
+    Enum.find([home, way_out], &(&1 != from and &1 in exits)) || hd(exits)
   end
 
   defp home(game_id, slug) do
@@ -100,7 +98,9 @@ defmodule TalesForge.Game.CharacterVoice.MindStep.Leave do
 
   @doc "The destination line for the mind tail, or an empty string."
   @spec line(map()) :: String.t()
-  def line(%{leave: %{name: name}}), do: "\nYou leave now and go to #{name}."
+  def line(%{leave: %{name: name}}),
+    do: "\nYou leave now and go to #{name}. Name #{name} in your reply as you walk out."
+
   def line(_step), do: ""
 
   @doc """
@@ -146,16 +146,25 @@ defmodule TalesForge.Game.CharacterVoice.MindStep.Leave do
 
   @doc """
   After the turn commits: the stored places follow a leave move that the
-  turn booked (`facts`). The move has 0 ticks, so the world clock stays,
-  and the character is not the player, so the player's world step stays off.
+  turn booked (`facts`), returning the refreshed world state (or `world`).
   """
-  @spec follow(Ecto.UUID.t(), [map()]) :: :ok
-  def follow(session_id, facts) do
+  @spec follow(Ecto.UUID.t(), map(), [map()]) :: map()
+  def follow(session_id, world, facts) do
     if Enum.any?(facts, &leave_move?/1) do
-      Move.follow(session_id, Chronicle.load(session_id), facts)
+      rows = Chronicle.load(session_id)
+      :ok = Move.follow(session_id, rows, facts)
+      refreshed_world(session_id, rows)
     else
-      :ok
+      world
     end
+  end
+
+  defp refreshed_world(session_id, rows) do
+    GameSession
+    |> Repo.get!(session_id)
+    |> Characters.put_sheets()
+    |> Map.fetch!(:world_state)
+    |> Cast.put_goods(rows, Cast.player(session_id))
   end
 
   defp leave_move?(%{payload: %{"fact" => "move", "ticks" => 0}}), do: true

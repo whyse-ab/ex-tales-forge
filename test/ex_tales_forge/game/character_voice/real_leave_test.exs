@@ -196,6 +196,7 @@ defmodule TalesForge.Game.CharacterVoice.RealLeaveTest do
 
       user = List.last(last.messages).content
       assert tail(user) =~ "You leave now and go to Tin Valley village."
+      assert tail(user) =~ "Name Tin Valley village in your reply as you walk out."
       refute tail(List.last(before.messages).content) =~ "You leave now"
       assert prefix(user) == prefix(List.last(before.messages).content)
 
@@ -224,6 +225,34 @@ defmodule TalesForge.Game.CharacterVoice.RealLeaveTest do
       assert Facts.place(rows, aldo) == "tin_valley_village"
       assert aldo in Facts.perceived(rows, player).people
       assert @aldo in (world(game_id)["present_npcs"] || [])
+    end
+
+    test "the leave turn result already excludes the departed character from present_npcs (#1259)" do
+      game_id = open()
+
+      for n <- 1..3 do
+        {:ok, _} =
+          say(game_id, "Aldo, turn #{n}: these pins came from the tunnel. Tell me the truth.")
+      end
+
+      line =
+        "/say Aldo, turn 4: these pins came from the tunnel. Tell me the truth. to Aldo of Brennick"
+
+      assert %{outcome: {:said, _}} = Talk.player(game_id, Cast.player(game_id), line)
+
+      action =
+        PlayerAction.encode(%PlayerAction{
+          overall_intent: line,
+          action: %SingleAction{action_type: :talk}
+        })
+
+      {:ok, payload} =
+        Turn.run(game_id, {line, action}, said: true, adapters: Capture.adapters(true, nil))
+
+      {_messages, step} = Capture.drain()
+      assert step.strategy == "leave"
+      refute @aldo in (payload.world_state["present_npcs"] || [])
+      assert is_map(payload.world_state["character"])
     end
 
     test "a failed reply books no move" do
@@ -261,8 +290,9 @@ defmodule TalesForge.Game.CharacterVoice.RealLeaveTest do
           }
         })
 
-      {:ok, _} = Turn.run(game_id, {line, action}, adapters: Capture.adapters(true, nil))
-      Capture.drain()
+      {:ok, payload} = Turn.run(game_id, {line, action}, adapters: Capture.adapters(true, nil))
+      {messages, step} = Capture.drain()
+      {messages, step, payload}
     end
 
     test "a social roll turn gives the GM the same destination fact" do
@@ -273,17 +303,19 @@ defmodule TalesForge.Game.CharacterVoice.RealLeaveTest do
           say(game_id, "Aldo, turn #{n}: these pins came from the tunnel. Tell me the truth.")
       end
 
-      {messages, step} = social(game_id)
+      {messages, step, payload} = social(game_id)
       assert step.strategy == "leave"
       assert %{place: "tin_valley_village"} = step.leave
       text = Enum.map_join(messages, "\n", & &1.content)
       assert text =~ "Aldo of Brennick leaves now and goes to Tin Valley village."
+      assert text =~ "Name Tin Valley village in the narration as Aldo of Brennick walks out."
+      refute @aldo in (payload.world_state["present_npcs"] || [])
       assert length(moves(game_id, id(game_id, @aldo))) == 1
     end
 
     test "a social roll turn with no leave has no leave section" do
       game_id = open()
-      {messages, step} = social(game_id)
+      {messages, step, _payload} = social(game_id)
       refute step.strategy == "leave"
       text = Enum.map_join(messages, "\n", & &1.content)
       refute text =~ "A character leaves now"

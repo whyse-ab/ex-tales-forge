@@ -73,10 +73,15 @@ defmodule TalesForge.Game.Records.Persist do
            transaction(store),
          moment = moment(store, turn),
          :ok <- after_commit(moment, session),
-         :ok <- Leave.follow(session.id, elem(Map.get(store.ctx, :chronicle, {[], []}), 1)),
+         world =
+           Leave.follow(
+             session.id,
+             store.world,
+             elem(Map.get(store.ctx, :chronicle, {[], []}), 1)
+           ),
          thought = store_thought(moment, turn) do
       {:ok,
-       store
+       %{store | world: world}
        |> payload(%{session: session, turn: turn}, thought)
        |> Map.put(:npc_initiatives, initiatives)}
     end
@@ -113,14 +118,15 @@ defmodule TalesForge.Game.Records.Persist do
          thought
        ) do
     mechanical = MechanicalResolution.encode(ctx.mechanical)
+    provider = LLM.provider()
 
     %{
       session_id: session.id,
       turn_count: store.number,
       entries: build_entries(store, turn.id, mechanical) ++ thought_entries(turn.id, thought),
       mechanical_resolution: mechanical,
-      llm_provider: LLM.provider(),
-      llm_source: LLM.llm_source(LLM.provider()),
+      llm_provider: provider,
+      llm_source: LLM.llm_source(provider),
       location_name: Map.get(world, "location_name"),
       world_state: world,
       session_status: session.status,
