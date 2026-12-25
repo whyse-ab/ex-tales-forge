@@ -7,7 +7,7 @@ defmodule TalesForge.Scenario.TradeTest do
   alias TalesForge.AdventureIds, as: Ids
 
   @keeper Ids.keeper_id()
-  @stew Ids.stock_item_id(@keeper, "Bowl of Stew")
+  @stew Ids.inventory_item_id(@keeper, "Bowl of Stew")
   @cloak hd(Ids.player_item_ids())
 
   @seed_world [

@@ -19,7 +19,7 @@ defmodule TalesForge.Game.Rules.TrainTest do
   alias TalesForge.World.Clock
 
   @keeper Ids.keeper_id()
-  @absent_trainer (Ids.character_ids(Ids.session_features()) -- Ids.present_character_ids())
+  @absent_trainer (Ids.character_ids(Ids.game_features()) -- Ids.present_character_ids())
                   |> Enum.sort()
                   |> hd()
 

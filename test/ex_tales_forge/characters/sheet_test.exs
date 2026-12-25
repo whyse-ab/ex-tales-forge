@@ -6,9 +6,9 @@ defmodule TalesForge.Characters.SheetTest do
   alias TalesForge.Characters
   alias TalesForge.Game.Sessions
 
-  @smith Ids.character_ids(Ids.session_features())
+  @smith Ids.character_ids(Ids.game_features())
          |> Enum.find(
-           &(Ids.character(&1, Ids.session_features())["default_location_id"] ==
+           &(Ids.character(&1, Ids.game_features())["default_location_id"] ==
                Ids.place_id_called("the forge"))
          )
 

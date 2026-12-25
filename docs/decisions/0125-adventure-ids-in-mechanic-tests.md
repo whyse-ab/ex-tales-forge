@@ -6,7 +6,7 @@
 ## Decision
 
 - In generic mechanic tests, read adventure content ids (player character, start place, characters, items) from the loaded adventure or from shared test helpers.
-- Keep literal Tin Valley ids only in tests that verify Swords of Tin Valley content: adventure pack checks, prompt fixtures, and Tin Valley acceptance scenarios.
+- Keep literal Tin Valley ids only in tests that verify Swords of Tin Valley content: adventure content checks, prompt fixtures, and Tin Valley acceptance scenarios.
 
 ## Why
 

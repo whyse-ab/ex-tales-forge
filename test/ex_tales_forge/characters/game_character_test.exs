@@ -26,7 +26,7 @@ defmodule TalesForge.Characters.GameCharacterTest do
   alias TalesForge.Repo
 
   @keeper Ids.keeper_id()
-  @ale Ids.stock_item_id(@keeper, "Ale")
+  @ale Ids.inventory_item_id(@keeper, "Ale")
   @knife Ids.player_item_id("hunting knife")
   @square Ids.place_id_called("the square")
   @start Ids.start_place_id()

@@ -14,7 +14,7 @@ defmodule TalesForge.Scenario.SayTest do
              &(Ids.character(&1)["default_location_id"] == Ids.sibling_place_id() and
                  &1 != @keeper)
            )
-  @ale Ids.stock_item_id(@keeper, "Ale")
+  @ale Ids.inventory_item_id(@keeper, "Ale")
 
   defp brenna(s), do: id(s, @keeper)
 

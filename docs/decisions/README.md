@@ -137,4 +137,4 @@ Each file has:
 - [0122, Witness interjection: one present character steps in when the player pushes another hard](0122-witness-interjection.md)
 - [0123, CHA matters: first-impression trust, trust drift, and trust-driven prices](0123-cha-first-impression-trust-and-prices.md)
 - [0124, WIS matters: free social and place tells from character psyche](0124-wis-free-tells-from-character-psyche.md)
-- [0125, Generic mechanic tests read adventure content ids from the adventure](0125-pack-backed-ids-in-mechanic-tests.md)
+- [0125, Generic mechanic tests read adventure content ids from the adventure](0125-adventure-ids-in-mechanic-tests.md)
