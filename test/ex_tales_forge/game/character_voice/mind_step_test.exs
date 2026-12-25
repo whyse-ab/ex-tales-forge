@@ -16,6 +16,7 @@ defmodule TalesForge.Game.CharacterVoice.MindStepTest do
   alias TalesForge.Game.Actions.PlayerAction
   alias TalesForge.Game.Actions.SingleAction
   alias TalesForge.Game.CharacterTalk, as: GameTalk
+  alias TalesForge.Game.Chronicle
   alias TalesForge.Game.Turn
   alias TalesForge.Schemas.AICall
 
@@ -84,6 +85,16 @@ defmodule TalesForge.Game.CharacterVoice.MindStepTest do
   defp open(scene) do
     {:ok, game_id} = GameTalk.open("tin_valley")
     on_exit(fn -> GameTalk.close(game_id) end)
+
+    # Real leave (#1250): in a room with no adjacent place, Aldo stays when his
+    # mind picks leave, so the pressure can go on for all turns of the test.
+    if scene[:place] == "sealed_room" do
+      Chronicle.ask(
+        game_id,
+        Chronicle.load(game_id),
+        {:seed, [%{"fact" => "place", "id" => "sealed_room", "name" => "Sealed Room"}]}
+      )
+    end
 
     :ok =
       GameTalk.setup(
@@ -330,7 +341,7 @@ defmodule TalesForge.Game.CharacterVoice.MindStepTest do
     test "evidence items and a witness plus a stubbed neutral tag still gives an exposed move" do
       with_key()
       stub_jev(answer("neutral"))
-      game_id = open(%{items: @pins, witnesses: ["marit_harrow"]})
+      game_id = open(%{items: @pins, witnesses: ["marit_harrow"], place: "sealed_room"})
       say(game_id, "Aldo, nice weather today.")
 
       m = mind(game_id)
@@ -370,7 +381,7 @@ defmodule TalesForge.Game.CharacterVoice.MindStepTest do
   describe "strategy escalation" do
     test "private: escalating pressure moves Aldo from deny to obfuscate or stall, then threaten_quietly or leave" do
       without_key()
-      game_id = open(%{items: @pins})
+      game_id = open(%{items: @pins, place: "sealed_room"})
 
       strategies =
         for n <- 1..5 do
@@ -396,7 +407,7 @@ defmodule TalesForge.Game.CharacterVoice.MindStepTest do
 
     test "public: escalating pressure with Marit present moves Aldo from deflect to stall, then threaten_quietly or leave" do
       without_key()
-      game_id = open(%{items: @pins, witnesses: ["marit_harrow"]})
+      game_id = open(%{items: @pins, witnesses: ["marit_harrow"], place: "sealed_room"})
 
       strategies =
         for n <- 1..5 do
@@ -413,7 +424,7 @@ defmodule TalesForge.Game.CharacterVoice.MindStepTest do
 
     test "strategy never steps back down a rung while pressure continues" do
       without_key()
-      game_id = open(%{items: @pins})
+      game_id = open(%{items: @pins, place: "sealed_room"})
 
       rungs = %{
         "deny" => 0,

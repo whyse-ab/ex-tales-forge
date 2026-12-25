@@ -183,9 +183,9 @@ defmodule TalesForge.Game.Context do
 
   # The opening already told the place's blurb: the GM gets it once.
   defp drop_told_blurb(intent, %Scene{narrative: narrative}) when is_binary(narrative) do
-    blurb = intent["location_blurb"]
+    blurb = intent["location_blurb"] || ""
 
-    if is_binary(blurb) and blurb != "" and String.contains?(narrative, blurb),
+    if blurb != "" and String.contains?(narrative, blurb),
       do: Map.delete(intent, "location_blurb"),
       else: intent
   end
@@ -354,6 +354,22 @@ defmodule TalesForge.Game.Context do
   @spec clues_section(map()) :: String.t() | nil
   defdelegate clues_section(context), to: TalesForge.Game.Context.Clues, as: :section
 
+  @doc """
+  The leave of the addressed character as a per-turn GM prompt section (#1250),
+  or nil when no character leaves to a destination on this turn. A social roll
+  turn gets its reply from the GM, so the GM learns the same destination that
+  the character voice gets.
+  """
+  @spec leave_section(map()) :: String.t() | nil
+  def leave_section(%{mind_step: %{leave: %{who_name: who, name: name}}}) do
+    """
+    ## A character leaves now
+    #{who} leaves now and goes to #{name}. Narrate that #{who} goes to #{name}.
+    """
+  end
+
+  def leave_section(_context), do: nil
+
   @doc "The earned memories as a per-turn GM prompt section (`TalesForge.Game.Memories.section/1`)."
   @spec memories_section(map()) :: String.t() | nil
   defdelegate memories_section(context), to: Memories, as: :section
@@ -406,7 +422,7 @@ defmodule TalesForge.Game.Context do
   @spec mechanical_bounds(MechanicalResolution.t() | term()) :: String.t()
   def mechanical_bounds(%MechanicalResolution{} = mechanical) do
     skill = mechanical.skill || "none"
-    roll = if is_nil(mechanical.roll), do: "none", else: mechanical.roll
+    roll = mechanical.roll || "none"
     outcome = mechanical.outcome || "none"
 
     bounds = """
@@ -417,13 +433,9 @@ defmodule TalesForge.Game.Context do
     outcome: #{outcome}
     """
 
-    case mechanical.training do
-      training when training in ["took_place", "declined"] ->
-        bounds <> "training: #{training}\n"
-
-      _ ->
-        bounds
-    end
+    if mechanical.training in ["took_place", "declined"],
+      do: bounds <> "training: #{mechanical.training}\n",
+      else: bounds
   end
 
   def mechanical_bounds(_), do: ""
@@ -447,13 +459,13 @@ defmodule TalesForge.Game.Context do
   # here. Only a world with no list at all (an old session) falls back to
   # Marta. A dead person is never present: the GM must not play them.
   defp present_npcs_for(world, cast) do
-    present =
-      case Map.get(world, "present_npcs") do
-        list when is_list(list) -> list
-        _ -> if adventure_id(world) == "tin_valley", do: [], else: ["marta_kellen"]
-      end
+    present = world["present_npcs"] || fallback_present(world)
 
     Enum.reject(present, &Cast.dead?(cast, &1))
+  end
+
+  defp fallback_present(world) do
+    if adventure_id(world) == "tin_valley", do: [], else: ["marta_kellen"]
   end
 
   # QA 2026-10-15: an exit with no location entry ("kings_road") showed its

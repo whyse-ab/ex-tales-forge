@@ -11,10 +11,15 @@ defmodule TalesForge.Game.CharacterVoice.MindStep do
   can react to a win or a loss. A social roll at a present character that
   the turn addresses in no other way counts as an addressed turn for that
   character (`TalesForge.Game.CharacterVoice.MindStep.SocialRoll`).
+
+  When the strategy is `leave`, the mind step also carries the adjacent
+  place the character leaves to (`:leave`, #1250,
+  `TalesForge.Game.CharacterVoice.MindStep.Leave`).
   """
 
   alias TalesForge.Characters
   alias TalesForge.Game.CharacterVoice.MindStep.GutReaction
+  alias TalesForge.Game.CharacterVoice.MindStep.Leave
   alias TalesForge.Game.CharacterVoice.MindStep.SocialRoll
   alias TalesForge.Game.Turn.State
 
@@ -43,13 +48,16 @@ defmodule TalesForge.Game.CharacterVoice.MindStep do
 
     case Characters.compute_mind(game.id, character_id, move) do
       {deltas, strategy} ->
-        %{
-          character_id: character_id,
-          deltas: deltas,
-          strategy: strategy,
-          gut: move[:gut],
-          gut_reason: move[:gut_reason]
-        }
+        Leave.put(
+          %{
+            character_id: character_id,
+            deltas: deltas,
+            strategy: strategy,
+            gut: move[:gut],
+            gut_reason: move[:gut_reason]
+          },
+          turn
+        )
 
       nil ->
         nil
