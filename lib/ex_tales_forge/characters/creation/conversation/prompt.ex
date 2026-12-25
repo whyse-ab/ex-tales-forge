@@ -30,6 +30,7 @@ defmodule TalesForge.Characters.Creation.Conversation.Prompt do
     The adventure: #{adventure.title}
 
     #{opening_premise(adventure.premise)}
+    #{TalesForge.Characters.Premade.prompt_line(adventure.id)}
     #{list("peoples", canon.peoples)}
 
     #{list("classes", canon.classes)}
