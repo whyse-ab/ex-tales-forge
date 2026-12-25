@@ -50,6 +50,7 @@ defmodule Mix.Tasks.VisualsTest do
     root = Path.join(:code.priv_dir(:ex_tales_forge), "adventures")
     File.cp_r!("test/fixtures/visuals/incomplete_character", dir)
     File.cp_r!(dir, Path.join(root, fixture))
+    for sub <- ~w(fronts npcs), do: File.mkdir_p!(Path.join([root, fixture, sub]))
     on_exit(fn -> File.rm_rf!(Path.join(root, fixture)) end)
 
     error =
