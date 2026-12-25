@@ -8,6 +8,16 @@ defmodule TalesForge.Characters.MindTest do
   alias TalesForge.Characters.Mind
 
   @aldo "priv/adventures/tin_valley/npcs/aldo_of_brennick.json"
+  @witness_ids @aldo
+               |> then(&Path.join(File.cwd!(), &1))
+               |> File.read!()
+               |> Jason.decode!()
+               |> Map.fetch!("postures")
+               |> hd()
+               |> get_in(["when", "witnesses_present"])
+  @public_witness [hd(@witness_ids)]
+  @public_witness_2 [List.last(@witness_ids)]
+
   @pins ["wagon_pin", "water_gate_pin"]
 
   setup_all do
@@ -46,7 +56,7 @@ defmodule TalesForge.Characters.MindTest do
 
     test "a character without postures always gets its default maslow and concerns" do
       definition = %{"maslow" => "safety", "concerns" => [%{"text" => "Stay warm"}]}
-      posture = Mind.pick_posture(definition, facts(items: @pins, witnesses: ["marit_harrow"]))
+      posture = Mind.pick_posture(definition, facts(items: @pins, witnesses: @public_witness))
 
       assert %{id: "default", maslow: "safety", concerns: [%{"text" => "Stay warm"}]} = posture
     end
@@ -79,7 +89,7 @@ defmodule TalesForge.Characters.MindTest do
            aldo: aldo
          } do
       posture =
-        Mind.pick_posture(aldo, facts(items: @pins, witnesses: ["marit_harrow"], trust: 0.0))
+        Mind.pick_posture(aldo, facts(items: @pins, witnesses: @public_witness, trust: 0.0))
 
       assert posture.id == "exposed_publicly_cornered"
       assert posture.maslow == "safety"
@@ -92,7 +102,7 @@ defmodule TalesForge.Characters.MindTest do
            aldo: aldo
          } do
       posture =
-        Mind.pick_posture(aldo, facts(items: @pins, witnesses: ["elin_harrow"], trust: 0.6))
+        Mind.pick_posture(aldo, facts(items: @pins, witnesses: @public_witness_2, trust: 0.6))
 
       assert posture.id == "exposed_publicly_trusted"
       assert posture.maslow == "belonging"
@@ -101,7 +111,7 @@ defmodule TalesForge.Characters.MindTest do
     end
 
     test "witnesses without tunnel evidence keep the default posture", %{aldo: aldo} do
-      assert Mind.pick_posture(aldo, facts(witnesses: ["marit_harrow"], trust: 0.0)).id ==
+      assert Mind.pick_posture(aldo, facts(witnesses: @public_witness, trust: 0.0)).id ==
                "default"
     end
   end
@@ -146,7 +156,7 @@ defmodule TalesForge.Characters.MindTest do
       {first, strategy} =
         Mind.step(state(aldo, trust: 0.0, turn_number: 5), %{
           items: @pins,
-          witnesses: ["marit_harrow"],
+          witnesses: @public_witness,
           command: :say,
           turn_number: 5
         })
@@ -165,7 +175,7 @@ defmodule TalesForge.Characters.MindTest do
           state(aldo, trust: first.trust, mood: first.mood, runtime: runtime, turn_number: 5),
           %{
             items: @pins,
-            witnesses: ["marit_harrow"],
+            witnesses: @public_witness,
             command: :say,
             turn_number: 5
           }
@@ -187,7 +197,7 @@ defmodule TalesForge.Characters.MindTest do
       {d1, _} =
         Mind.step(state(aldo, trust: 0.0, mood: "calm"), %{
           items: @pins,
-          witnesses: ["marit_harrow"],
+          witnesses: @public_witness,
           command: :say,
           gut: "polite_inquiry",
           turn_number: 1
@@ -201,7 +211,7 @@ defmodule TalesForge.Characters.MindTest do
       assert d1.posture_id == "exposed_publicly_cornered"
       assert d1.move_kind == :exposed
       assert d1.facts_floor? == true
-      assert d1.witnesses == ["marit_harrow"]
+      assert d1.witnesses == @public_witness
       assert d1.posture_witness? == true
       assert d1.evidence? == true
 
@@ -215,7 +225,7 @@ defmodule TalesForge.Characters.MindTest do
       {d2, _} =
         Mind.step(state(aldo, trust: d1.trust, mood: d1.mood, runtime: runtime), %{
           items: @pins,
-          witnesses: ["marit_harrow"],
+          witnesses: @public_witness,
           command: :say,
           turn_number: 2
         })

@@ -4,7 +4,13 @@ defmodule TalesForge.Scenario.MovementTest do
 
   import TalesForge.Scenario, except: [last: 1]
 
+  alias TalesForge.AdventureIds, as: Ids
   alias TalesForge.Scenario
+
+  @start Ids.start_place_id()
+  @square Ids.sibling_place_id()
+  @village Ids.parent_place_id()
+  @knife Ids.player_item_id("hunting knife")
 
   # A place with no exit and no way to it from the valley.
   @vault %{"fact" => "place", "id" => "sunken_vault", "name" => "Sunken vault", "exits" => []}
@@ -16,13 +22,13 @@ defmodule TalesForge.Scenario.MovementTest do
     %{
       "fact" => "at",
       "thing" => "scenario_bell",
-      "place" => "market_square",
+      "place" => @square,
       "quantity" => 1
     },
     %{
       "fact" => "at",
       "thing" => "scenario_mug",
-      "place" => "valley_inn",
+      "place" => @start,
       "quantity" => 1
     }
   ]
@@ -37,8 +43,8 @@ defmodule TalesForge.Scenario.MovementTest do
     assert_reply(s, "You go to Market Square.")
 
     assert_booked(s, [
-      %{"fact" => "move", "who" => me, "from" => "valley_inn", "to" => "market_square"},
-      %{"fact" => "at", "thing" => me, "place" => "market_square"}
+      %{"fact" => "move", "who" => me, "from" => @start, "to" => @square},
+      %{"fact" => "at", "thing" => me, "place" => @square}
     ])
 
     assert %{"ticks" => ticks} =
@@ -46,7 +52,7 @@ defmodule TalesForge.Scenario.MovementTest do
 
     assert is_integer(ticks)
     assert_tick(s, 1)
-    assert place(s, :actor) == "market_square"
+    assert place(s, :actor) == @square
 
     s = play(s, ["/look"])
     assert_reply(s, "scenario bell")
@@ -65,13 +71,13 @@ defmodule TalesForge.Scenario.MovementTest do
         ] do
       s = play(s, [input])
       assert_refused(s, reason)
-      assert place(s, :actor) == "valley_inn"
+      assert place(s, :actor) == @start
       assert world(s) == world
     end
 
     s = s |> seed([@vault]) |> play(["/go sunken vault"])
     assert_refused(s, "there is no way to Sunken vault from here")
-    assert place(s, :actor) == "valley_inn"
+    assert place(s, :actor) == @start
     assert world(s) == world
 
     s = play(s, ["/go"])
@@ -82,7 +88,7 @@ defmodule TalesForge.Scenario.MovementTest do
   test "/go out leaves the inn for Tin Valley village" do
     s = new(:tin_valley) |> play(["/go out"])
     assert_reply(s, "You go to Tin Valley village.")
-    assert place(s, :actor) == "tin_valley_village"
+    assert place(s, :actor) == @village
   end
 
   test "a character who moved can buy from a person at the new place" do
@@ -91,7 +97,7 @@ defmodule TalesForge.Scenario.MovementTest do
       |> play(["/go market square", "/go forge", "/buy hunting knife from hilde brask"])
 
     assert_reply(s, "You buy the hunting knife from Hilde Brask for 1 silver 5 copper.")
-    assert_holds(s, :actor, [{"hunting_knife", 2}])
+    assert_holds(s, :actor, [{@knife, 2}])
     assert_purse(s, :actor, 1085)
   end
 end

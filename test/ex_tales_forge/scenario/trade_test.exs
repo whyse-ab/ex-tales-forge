@@ -4,6 +4,12 @@ defmodule TalesForge.Scenario.TradeTest do
 
   import TalesForge.Scenario
 
+  alias TalesForge.AdventureIds, as: Ids
+
+  @keeper Ids.keeper_id()
+  @stew Ids.stock_item_id(@keeper, "Bowl of Stew")
+  @cloak hd(Ids.player_item_ids())
+
   @seed_world [
     %{"fact" => "thing", "id" => "gavin", "name" => "Gavin", "kind" => "person"},
     %{"fact" => "thing", "id" => "hilde", "name" => "Hilde", "kind" => "person"},
@@ -28,17 +34,17 @@ defmodule TalesForge.Scenario.TradeTest do
     assert_reply(s, "You buy the Bowl of Stew from Brenna Holt for 5 copper.")
     # Brenna serves the stew: it goes into the buyer's inventory (#1056).
     assert_booked(s, [
-      %{"fact" => "at", "thing" => "stew_bowl", "place" => s.actor, "quantity" => 1}
+      %{"fact" => "at", "thing" => @stew, "place" => s.actor, "quantity" => 1}
     ])
 
-    assert_stock(s, "innkeep", [{"stew_bowl", 19}])
+    assert_stock(s, @keeper, [{@stew, 19}])
     assert_purse(s, :actor, 1095)
-    assert_purse(s, "innkeep", 1005)
+    assert_purse(s, @keeper, 1005)
     assert_tick(s, 1)
 
     s = play(s, ["/sell travel cloak to brenna holt"])
     assert_refused(s, "Brenna Holt does not buy worn green wool travel cloak")
-    assert_holds(s, :actor, [{"travel_cloak", 1}])
+    assert_holds(s, :actor, [{@cloak, 1}])
     assert_purse(s, :actor, 1095)
     assert_tick(s, 1)
   end

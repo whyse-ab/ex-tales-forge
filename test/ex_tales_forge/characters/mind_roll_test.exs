@@ -8,6 +8,15 @@ defmodule TalesForge.Characters.MindRollTest do
   alias TalesForge.Characters.Mind
 
   @aldo "priv/adventures/tin_valley/npcs/aldo_of_brennick.json"
+  @witness_ids @aldo
+               |> then(&Path.join(File.cwd!(), &1))
+               |> File.read!()
+               |> Jason.decode!()
+               |> Map.fetch!("postures")
+               |> hd()
+               |> get_in(["when", "witnesses_present"])
+  @public_witness [hd(@witness_ids)]
+
   @pins ["wagon_pin", "water_gate_pin"]
 
   setup_all do
@@ -31,7 +40,7 @@ defmodule TalesForge.Characters.MindRollTest do
 
   # Public confrontation at low trust: Aldo starts on deflect.
   defp deflect_move(extra),
-    do: Map.merge(%{items: @pins, witnesses: ["marit_harrow"], turn_number: 1}, extra)
+    do: Map.merge(%{items: @pins, witnesses: @public_witness, turn_number: 1}, extra)
 
   describe "rolls that do not count" do
     test "a nil roll, a non-social skill and outcome none give the step without a roll", %{

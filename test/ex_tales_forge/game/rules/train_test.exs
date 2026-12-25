@@ -15,13 +15,19 @@ defmodule TalesForge.Game.Rules.TrainTest do
   alias TalesForge.Game.Sessions
   alias TalesForge.World.Coins
   alias TalesForge.Repo
+  alias TalesForge.AdventureIds, as: Ids
   alias TalesForge.World.Clock
 
+  @keeper Ids.keeper_id()
+  @absent_trainer (Ids.character_ids(Ids.session_features()) -- Ids.present_character_ids())
+                  |> Enum.sort()
+                  |> hd()
+
   @inn_context %{
-    "exits" => ["market_square"],
-    "exit_names" => %{"market_square" => "Market Square"},
-    "present_npcs" => ["innkeep"],
-    "npc_details" => %{"innkeep" => %{"name" => "Brenna Holt", "role" => "innkeep"}}
+    "exits" => ["square"],
+    "exit_names" => %{"square" => "Market Square"},
+    "present_npcs" => [@keeper],
+    "npc_details" => %{@keeper => %{"name" => "Brenna Holt", "role" => "innkeep"}}
   }
 
   setup do
@@ -36,7 +42,7 @@ defmodule TalesForge.Game.Rules.TrainTest do
     action = hd(bundle.actions)
 
     assert action.action_type == :train
-    assert action.target == "innkeep"
+    assert action.target == @keeper
     assert action.parameters["skill"] == "persuasion"
     assert action.parameters["ticks"] == 96
   end
@@ -87,7 +93,7 @@ defmodule TalesForge.Game.Rules.TrainTest do
                "improved" => true,
                "bonus" => 5,
                "lp_spent" => 0,
-               "trainer_npc_id" => "innkeep"
+               "trainer_npc_id" => @keeper
              }
            ] = turn.mechanical_resolution["improvements"]
   end
@@ -313,7 +319,7 @@ defmodule TalesForge.Game.Rules.TrainTest do
       overall_intent: "I train persuasion with Osric for a day",
       action: %SingleAction{
         action_type: :train,
-        target: "guild_steward",
+        target: @absent_trainer,
         parameters: %{"skill" => "persuasion", "ticks" => 96}
       }
     }

@@ -5,7 +5,11 @@ defmodule TalesForge.Scenario.HooksTest do
   import TalesForge.Scenario, except: [last: 1]
 
   alias TalesForge.Game.Chronicle.Command
+  alias TalesForge.AdventureIds, as: Ids
   alias TalesForge.Scenario
+
+  @keeper Ids.keeper_id()
+  @lead hd(Ids.character(@keeper)["hooks"])["id"]
 
   defp offered(s), do: for(%{payload: %{"fact" => "hook.offered"}} = r <- rows(s), do: r)
 
@@ -16,20 +20,20 @@ defmodule TalesForge.Scenario.HooksTest do
     assert_reply(s, "You have no leads yet.")
     assert_no_booking(s)
 
-    s = play(s, [{"innkeep", "offer_lead osric_shares"}])
-    assert_booked(s, [%{"fact" => "hook.offered", "hook" => "osric_shares"}])
+    s = play(s, [{@keeper, "offer_lead #{@lead}"}])
+    assert_booked(s, [%{"fact" => "hook.offered", "hook" => @lead}])
 
     s = play(s, ["/leads"])
     assert_reply(s, "Osric")
     assert_no_booking(s)
 
-    s = play(s, [{"innkeep", "offer_lead osric_shares"}])
-    assert_refused(s, "Elara Hald was already offered the lead osric_shares")
+    s = play(s, [{@keeper, "offer_lead #{@lead}"}])
+    assert_refused(s, "Elara Hald was already offered the lead #{@lead}")
     assert length(offered(s)) == 1
 
     s = play(s, ["/ask brenna about osric"])
 
-    assert {:ask, %Command{verb: :ask, who: "brenna", about: "osric_shares"}} =
+    assert {:ask, %Command{verb: :ask, who: "brenna", about: @lead}} =
              Scenario.last(s).outcome
 
     assert_no_booking(s)

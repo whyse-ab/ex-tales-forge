@@ -2,12 +2,21 @@ defmodule TalesForge.Game.Rules.TravelTest do
   @moduledoc "Travel time from the place tree (board card 7aba0394, PR 2)."
   use TalesForge.DataCase, async: true
 
+  alias TalesForge.AdventureIds, as: Ids
   alias TalesForge.Game.Rules.Movement
   alias TalesForge.Game.Rules.Travel
   alias TalesForge.Game.Schemas.GameSession
   alias TalesForge.Game.Sessions
   alias TalesForge.Repo
   alias TalesForge.World.Pack
+
+  @start Ids.start_place_id()
+  @square Ids.place_id_called("the square")
+  @village Ids.parent_place_id()
+  @region Ids.parent_place_id(@village)
+  @mine Ids.place_id_called("the mine")
+  @west_road Ids.place_id_called("west road")
+  @old_adit Ids.place_id_called("old mine tunnel")
 
   doctest TalesForge.Game.Rules.Travel
   doctest TalesForge.World.Pack, only: [validate_positions!: 1, validate_tree!: 1]
@@ -69,9 +78,15 @@ defmodule TalesForge.Game.Rules.TravelTest do
       before = session.world_state["world_tick"]
       # A move is the typed command `/go <place>` (#947).
       me = TalesForge.Game.Chronicle.Cast.player(session.id)
-      TalesForge.Game.slash_command(session.id, me, "/go market square")
+
+      TalesForge.Game.slash_command(
+        session.id,
+        me,
+        "/go #{String.downcase(Ids.place_name(@square))}"
+      )
+
       world = Repo.get!(GameSession, session.id).world_state
-      assert {world["location_id"], world["world_tick"] - before} == {"market_square", 0}
+      assert {world["location_id"], world["world_tick"] - before} == {@square, 0}
     end
   end
 
@@ -99,26 +114,26 @@ defmodule TalesForge.Game.Rules.TravelTest do
     setup do: {:ok, w: world([])}
 
     test "leave uses the parent before the only exit", %{w: w} do
-      assert Movement.way_out(w, "valley_inn") == "tin_valley_village"
-      assert Movement.way_out(w, "market_square") == "tin_valley_village"
-      assert Movement.way_out(w, "tin_valley_village") == "tin_valley_region"
-      assert Movement.way_out(w, "tin_valley_region") == nil
+      assert Movement.way_out(w, @start) == @village
+      assert Movement.way_out(w, @square) == @village
+      assert Movement.way_out(w, @village) == @region
+      assert Movement.way_out(w, @region) == nil
     end
 
     test "go in selects a child by name or the only child", %{w: w} do
-      assert Movement.way_in(w, "tin_valley_village", "I go into the tavern") == "valley_inn"
-      assert Movement.way_in(w, "tin_valley_village", "I go inside") == nil
-      assert Movement.way_in(world(@tree), "west_road", "I go in") == "old_adit"
+      assert Movement.way_in(w, @village, "I go into the tavern") == @start
+      assert Movement.way_in(w, @village, "I go inside") == nil
+      assert Movement.way_in(world(@tree), @west_road, "I go in") == @old_adit
     end
 
     test "travel goes up the tree and down again within 3 steps", %{w: w} do
-      assert Movement.route(w, "valley_inn", "mine_workings") == {:ok, "mine_workings"}
-      assert Movement.route(w, "valley_inn", "tin_valley_region") == {:ok, "tin_valley_region"}
+      assert Movement.route(w, @start, @mine) == {:ok, @mine}
+      assert Movement.route(w, @start, @region) == {:ok, @region}
     end
 
     test "checkpoints still stop travel" do
-      w = put_in(world(@tree), ["locations", "west_road", "checkpoint"], true)
-      assert Movement.route(w, "tin_valley_region", "old_adit") == {:ok, "west_road"}
+      w = put_in(world(@tree), ["locations", @west_road, "checkpoint"], true)
+      assert Movement.route(w, @region, @old_adit) == {:ok, @west_road}
     end
 
     test "the intent step reads go out, go in and go back to the village", %{w: w} do
@@ -126,20 +141,20 @@ defmodule TalesForge.Game.Rules.TravelTest do
         %{"location_id" => here, "places" => w["locations"], "features" => w["features"]}
       end
 
-      assert TalesForge.Game.Intent.resolve_move_target("the village", ctx.("valley_inn")) ==
-               {:ok, "tin_valley_village"}
+      assert TalesForge.Game.Intent.resolve_move_target("the village", ctx.(@start)) ==
+               {:ok, @village}
 
-      assert TalesForge.Game.Intent.resolve_move_target("Valley Inn", ctx.("tin_valley_region")) ==
-               {:ok, "valley_inn"}
+      assert TalesForge.Game.Intent.resolve_move_target("Valley Inn", ctx.(@region)) ==
+               {:ok, @start}
     end
 
     test "Jev sees the parent in the place candidates", %{w: w} do
       ctx = %{
-        "location_id" => "market_square",
+        "location_id" => @square,
         "places" => w["locations"],
         "features" => w["features"],
-        "exits" => Movement.exits(w, "market_square"),
-        "exit_names" => %{"tin_valley_village" => "Tin Valley village"}
+        "exits" => Movement.exits(w, @square),
+        "exit_names" => %{@village => "Tin Valley village"}
       }
 
       texts = ctx |> TalesForge.AI.Jev.Intent.Read.candidates() |> Enum.map(& &1.text)

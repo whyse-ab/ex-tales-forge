@@ -2,18 +2,25 @@ defmodule TalesForge.Characters.SheetTest do
   @moduledoc "#1138: the NPC Actor sheet has one inventory with the items for sale."
   use TalesForge.DataCase, async: true
 
+  alias TalesForge.AdventureIds, as: Ids
   alias TalesForge.Characters
   alias TalesForge.Game.Sessions
 
+  @smith Ids.character_ids(Ids.session_features())
+         |> Enum.find(
+           &(Ids.character(&1, Ids.session_features())["default_location_id"] ==
+               Ids.place_id_called("the forge"))
+         )
+
   @stock %{
-    "smith" => [
+    @smith => [
       %{"id" => "short_sword", "name" => "Short Sword", "price_copper" => 60, "quantity" => 1}
     ]
   }
 
   defp sheet(session, inventory) do
     "## You\n" <> json =
-      Characters.sheet(session.id, "smith", stock: @stock, inventory: inventory)
+      Characters.sheet(session.id, @smith, stock: @stock, inventory: inventory)
 
     Jason.decode!(json)
   end

@@ -17,12 +17,21 @@ defmodule TalesForge.Characters.GameCharacterTest do
 
   import TalesForge.PlaytestHelpers, only: [stub_llm: 1]
 
+  alias TalesForge.AdventureIds, as: Ids
   alias TalesForge.Characters.GameCharacter
   alias TalesForge.Characters.Store
   alias TalesForge.Game.Turn
   alias TalesForge.Game.Schemas.GameSession
   alias TalesForge.Game.Sessions
   alias TalesForge.Repo
+
+  @keeper Ids.keeper_id()
+  @ale Ids.stock_item_id(@keeper, "Ale")
+  @knife Ids.player_item_id("hunting knife")
+  @square Ids.place_id_called("the square")
+  @start Ids.start_place_id()
+  @steward Ids.character_ids()
+           |> Enum.find(&(Ids.character(&1)["default_location_id"] == @square))
 
   doctest TalesForge.Characters.GameCharacter
 
@@ -31,13 +40,13 @@ defmodule TalesForge.Characters.GameCharacterTest do
   # (move), rest growth (sleep) and wounds (a fight).
   @script [
     {"I study the regulars", :observe, nil, %{"skill" => "insight"}},
-    {"I buy a mug of ale", :buy, "innkeep", %{"item_id" => "ale_mug"}},
-    {"I ask the innkeep about the orcs", :speak, "innkeep", %{}},
-    {"I ready my hunting knife", :equip, "hunting_knife", %{}},
-    {"I head out to the market square", :move, "market_square", %{}},
+    {"I buy a mug of ale", :buy, @keeper, %{"item_id" => @ale}},
+    {"I ask the innkeep about the orcs", :speak, @keeper, %{}},
+    {"I ready my hunting knife", :equip, @knife, %{}},
+    {"I head out to the market square", :move, @square, %{}},
     {"I try to climb the market cross", :other, nil, %{"skill" => "climbing"}},
-    {"I punch the steward", :combat, "guild_steward", %{}},
-    {"I go back to the inn", :move, "valley_inn", %{}},
+    {"I punch the steward", :combat, @steward, %{}},
+    {"I go back to the inn", :move, @start, %{}},
     {"I sleep until morning", :rest, nil, %{"sleep_ticks" => 32}}
   ]
 

@@ -4,22 +4,33 @@ defmodule TalesForge.Scenario.SayTest do
 
   import TalesForge.Scenario, except: [last: 1]
 
+  alias TalesForge.AdventureIds, as: Ids
   alias TalesForge.Game.Chronicle.Facts
   alias TalesForge.Scenario
 
-  defp brenna(s), do: id(s, "innkeep")
+  @keeper Ids.keeper_id()
+  @steward Ids.character_ids()
+           |> Enum.find(
+             &(Ids.character(&1)["default_location_id"] == Ids.sibling_place_id() and
+                 &1 != @keeper)
+           )
+  @ale Ids.stock_item_id(@keeper, "Ale")
+
+  defp brenna(s), do: id(s, @keeper)
 
   # Since #1001 a new tale has five more people in the common room. These
   # tests need Brenna as the only other person there, so the five go out.
   defp brenna_alone do
     s = new(:tin_valley)
 
-    out =
-      ~w(marit_harrow wil_carrow lem_drury elin_harrow ness_corrow aldo_of_brennick)
+    out = Ids.character_ids() -- [@keeper]
 
     seed(
       s,
-      for(slug <- out, do: %{"fact" => "at", "thing" => id(s, slug), "place" => "market_square"})
+      for(
+        slug <- out,
+        do: %{"fact" => "at", "thing" => id(s, slug), "place" => Ids.sibling_place_id()}
+      )
     )
   end
 
@@ -74,21 +85,21 @@ defmodule TalesForge.Scenario.SayTest do
 
     assert_booked(s, [
       %{"fact" => "said", "listener" => brenna(s)},
-      %{"fact" => "offer", "seller" => brenna(s), "item" => "ale_mug", "copper" => 2}
+      %{"fact" => "offer", "seller" => brenna(s), "item" => @ale, "copper" => 2}
     ])
   end
 
   test "a named listener still gets the words when more people are here" do
     s = brenna_alone()
-    s = seed(s, [%{"fact" => "at", "thing" => id(s, "guild_steward"), "place" => "valley_inn"}])
+    s = seed(s, [%{"fact" => "at", "thing" => id(s, @steward), "place" => Ids.start_place_id()}])
 
     s = play(s, ["/say Hello to osric vane"])
-    assert_booked(s, [%{"fact" => "said", "listener" => id(s, "guild_steward")}])
+    assert_booked(s, [%{"fact" => "said", "listener" => id(s, @steward)}])
   end
 
   test "with nobody here, /say is refused in plain words" do
     s = brenna_alone()
-    s = seed(s, [%{"fact" => "at", "thing" => brenna(s), "place" => "market_square"}])
+    s = seed(s, [%{"fact" => "at", "thing" => brenna(s), "place" => Ids.sibling_place_id()}])
 
     s = play(s, ["/say Hello"])
     assert_refused(s, "nobody here hears you")
@@ -138,7 +149,7 @@ defmodule TalesForge.Scenario.SayTest do
           "fact" => "offer",
           "seller" => brenna(s),
           "to" => s.actor,
-          "item" => "ale_mug",
+          "item" => @ale,
           "quantity" => 1,
           "copper" => 2
         }

@@ -1,11 +1,14 @@
 defmodule TalesForge.Characters.Memory.LogTest do
   use TalesForge.DataCase, async: true
 
+  alias TalesForge.AdventureIds, as: Ids
   alias TalesForge.Characters
   alias TalesForge.Characters.{Memory, Moment, Store}
   alias TalesForge.Game.Schemas.SessionEvent
   alias TalesForge.Game.Sessions
   alias TalesForge.Repo
+
+  @keeper Ids.keeper_id()
 
   doctest Memory.Log
 
@@ -101,7 +104,7 @@ defmodule TalesForge.Characters.Memory.LogTest do
   # so two sessions with the same memories send the GM the same rows.
   test "recall breaks ties on weight and tick by text" do
     {:ok, session} = Sessions.create_session(%{name: "Mem ties", adventure_id: "tin_valley"})
-    pc = Store.get_by_slug(session.id, "innkeep")
+    pc = Store.get_by_slug(session.id, @keeper)
 
     for text <- ~w(f d b e a c) do
       %Memory.Entry{}

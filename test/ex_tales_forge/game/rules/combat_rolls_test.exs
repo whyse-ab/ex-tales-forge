@@ -14,10 +14,10 @@ defmodule TalesForge.Game.Rules.CombatRollsTest do
   doctest TalesForge.Game.Rules.Mechanics, only: [first_combat_skill: 1]
 
   @context %{
-    "exits" => ["market_square"],
-    "exit_names" => %{"market_square" => "Market Square"},
-    "present_npcs" => ["innkeep"],
-    "npc_details" => %{"innkeep" => %{"name" => "Brenna Holt", "role" => "innkeep"}}
+    "exits" => ["square"],
+    "exit_names" => %{"square" => "Market Square"},
+    "present_npcs" => ["keeper"],
+    "npc_details" => %{"keeper" => %{"name" => "Brenna Holt", "role" => "innkeep"}}
   }
 
   defp primary(text, context \\ @context) do

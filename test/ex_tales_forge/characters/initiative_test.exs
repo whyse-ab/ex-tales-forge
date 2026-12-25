@@ -4,6 +4,7 @@ defmodule TalesForge.Characters.InitiativeTest do
   # (TalesForge.Game.Intention.Apply.apply_all/2). Before 10e these were
   # Jido signals to the NPC agents.
   use TalesForge.DataCase, async: false
+  alias TalesForge.AdventureIds, as: Ids
   alias TalesForge.Characters.People
 
   alias TalesForge.Characters.Cast.FirstMeeting
@@ -13,6 +14,8 @@ defmodule TalesForge.Characters.InitiativeTest do
   alias TalesForge.Game.Intention.Apply
   alias TalesForge.Game.Sessions
   alias TalesForge.Game.Sessions.PubSub, as: SessionPubSub
+
+  @keeper Ids.keeper_id()
 
   # A finished turn of `session` in which `delta` ticks passed.
   defp turn(session, handler, raw_action, delta \\ 0) do
@@ -143,12 +146,12 @@ defmodule TalesForge.Characters.InitiativeTest do
     {:ok, session} =
       Sessions.create_session(%{name: "Tin Valley Wait", adventure_id: "tin_valley"})
 
-    before = People.get(session.id, "innkeep")
+    before = People.get(session.id, @keeper)
     assert get_in(before.runtime_state, ["current_concern", "focus"]) =~ "hills are restless"
 
     play(session, turn(session, freeform(), "", 288))
 
-    assert get_in(People.get(session.id, "innkeep").runtime_state, [
+    assert get_in(People.get(session.id, @keeper).runtime_state, [
              "current_concern",
              "priority"
            ]) >
@@ -181,9 +184,9 @@ defmodule TalesForge.Characters.InitiativeTest do
     payloads =
       Enum.flat_map([288, 1, 1, 1, 1, 1], &play(session, turn(session, freeform(), "", &1)))
 
-    assert People.get(session.id, "innkeep").runtime_state["initiative_emitted"]
-    assert Initiative.initiative_text(People.get(session.id, "innkeep")) == nil
-    refute Enum.any?(payloads, &(&1.npc_id == "innkeep"))
+    assert People.get(session.id, @keeper).runtime_state["initiative_emitted"]
+    assert Initiative.initiative_text(People.get(session.id, @keeper)) == nil
+    refute Enum.any?(payloads, &(&1.npc_id == @keeper))
     refute Enum.any?(payloads, &(&1.text =~ "as if a worry has been pressing"))
   end
 
