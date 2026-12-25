@@ -317,7 +317,7 @@ defmodule TalesForge.Game.Context do
   def leave_section(%{mind_step: %{leave: %{who_name: who, name: name}}}) do
     """
     ## A character leaves now
-    #{who} leaves now and goes to #{name}. Narrate that #{who} goes to #{name}.
+    #{who} leaves now and goes to #{name}. Name #{name} in the narration as #{who} walks out.
     """
   end
 
