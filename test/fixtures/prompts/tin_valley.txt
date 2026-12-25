@@ -855,6 +855,11 @@ Narrate from this place. Only the people present can speak or act here; anyone e
 
 ---
 
+## First impression
+First impression: they come across as poised and winning; meet them warm and receptive.
+
+---
+
 ## Your character now (from the server; when the player asks about their own coins or pack, answer from these facts and do not invent)
 - The player character is Elara Voss.
 - Coins: 2g 10s 0c
@@ -1660,6 +1665,11 @@ Where: Valley Inn (valley_inn).
 Present: Aldo of Brennick (aldo_of_brennick), Elin Harrow (elin_harrow), A stout woman in her forties, rolled sleeves dusted with flour and a heavy apron. (person_9), A straight-backed, forceful woman in her sixties with grey hair pinned back, in a grey shawl, ink on her thumb. (person_12), Ness Corrow (ness_corrow).
 Narrate from this place. Only the people present can speak or act here; anyone else is elsewhere.
 
+
+---
+
+## First impression
+First impression: they come across as poised and winning; meet them warm and receptive.
 
 ---
 
@@ -2493,6 +2503,11 @@ Where: Valley Inn (valley_inn).
 Present: Aldo of Brennick (aldo_of_brennick), Elin Harrow (elin_harrow), A stout woman in her forties, rolled sleeves dusted with flour and a heavy apron. (person_9), A straight-backed, forceful woman in her sixties with grey hair pinned back, in a grey shawl, ink on her thumb. (person_12), Ness Corrow (ness_corrow).
 Narrate from this place. Only the people present can speak or act here; anyone else is elsewhere.
 
+
+---
+
+## First impression
+First impression: they come across as poised and winning; meet them warm and receptive.
 
 ---
 

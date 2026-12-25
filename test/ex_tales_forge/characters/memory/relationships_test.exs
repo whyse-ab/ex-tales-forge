@@ -72,20 +72,24 @@ defmodule TalesForge.Characters.Memory.RelationshipsTest do
     assert Relationships.score(brenna.id, nil) == 0.0
   end
 
-  test "a pair with no fact scores 0.0", %{session: session} do
+  test "a pair with no fact seeds trust from the target's CHA", %{session: session} do
     brenna = Store.get_by_slug(session.id, "innkeep")
     elara = Store.get_by_slug(session.id, "elara_voss")
 
-    assert Relationships.score(brenna.id, elara.id) == 0.0
-    assert npc_score(session.id, "innkeep") == 0.0
+    # Elara has CHA 14 (high -> +0.25); Brenna has default CHA 10 (average -> 0.0).
+    assert Relationships.score(brenna.id, elara.id) == 0.25
+    assert Relationships.score(elara.id, brenna.id) == 0.0
+    assert npc_score(session.id, "innkeep") == 0.25
   end
 
-  test "bump adds to one fact per pair", %{session: session} do
+  test "bump adds to one fact per pair starting from CHA first-impression trust", %{
+    session: session
+  } do
     brenna = Store.get_by_slug(session.id, "innkeep")
 
-    assert {:ok, 0.25} = Relationships.bump(session.id, "innkeep", 0.25)
+    assert {:ok, 0.5} = Relationships.bump(session.id, "innkeep", 0.25)
     assert {:ok, score} = Relationships.bump(session.id, "innkeep", 0.25)
-    assert_in_delta score, 0.5, 1.0e-9
+    assert_in_delta score, 0.75, 1.0e-9
     assert [%{score: ^score, tier: "fact"}] = facts(brenna.id)
   end
 

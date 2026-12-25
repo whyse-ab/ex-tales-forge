@@ -1,15 +1,11 @@
 defmodule TalesForge.Game.Chronicle.Offers do
   @moduledoc """
-  The open offer of the chronicle (#915). Pure reads of the `offer` facts.
+  The open offer of the chronicle (#915). Reads `offer` facts with trust pricing.
   """
 
   alias TalesForge.Game.Chronicle.Facts
+  alias TalesForge.Game.Chronicle.Pricing
 
-  @doc """
-  The open offer to `listener`, or nil. An offer with no listener is open
-  to everyone but its seller. An offer is open until an `offer` fact closes
-  it or a newer offer to the same listener replaces it.
-  """
   @spec open([Facts.row()], String.t()) :: Facts.offer() | nil
   def open(rows, listener) do
     offers =
@@ -21,17 +17,17 @@ defmodule TalesForge.Game.Chronicle.Offers do
     case List.last(offers) do
       %{"open" => false} -> nil
       nil -> nil
-      offer -> offer(offer)
+      offer -> offer(rows, listener, offer)
     end
   end
 
-  defp offer(offer) do
+  defp offer(rows, listener, offer) do
     %{
       seller: offer["seller"],
       to: offer["to"],
       item: offer["item"],
       quantity: Map.get(offer, "quantity", 1),
-      copper: offer["copper"]
+      copper: Pricing.offer_copper(rows, listener, offer)
     }
   end
 end

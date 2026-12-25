@@ -10,6 +10,7 @@ defmodule TalesForge.Game.Chronicle.Commands.TradeBooking do
   alias TalesForge.Game.Chronicle.Commands.Checks
   alias TalesForge.Game.Chronicle.Facts
   alias TalesForge.Game.Chronicle.Offers
+  alias TalesForge.Game.Chronicle.Pricing
   alias TalesForge.World
 
   @typedoc "A reply to trade words (`Commands.PriceQuestion.reply/3`)."
@@ -37,8 +38,15 @@ defmodule TalesForge.Game.Chronicle.Commands.TradeBooking do
 
   defp booked(rows, {speaker, listener}, {:buy, item}) do
     case Offers.open(rows, speaker) do
-      %{seller: ^listener, item: ^item} = open -> Accept.settle(rows, speaker, open)
-      _other -> Accept.sale(rows, speaker, {listener, item, 1, Facts.price(rows, listener, item)})
+      %{seller: ^listener, item: ^item} = open ->
+        Accept.settle(rows, speaker, open)
+
+      _other ->
+        Accept.sale(
+          rows,
+          speaker,
+          {listener, item, 1, Pricing.price(rows, {listener, speaker}, item)}
+        )
     end
   end
 
@@ -63,7 +71,7 @@ defmodule TalesForge.Game.Chronicle.Commands.TradeBooking do
   """
   @spec offer([Facts.row()], {String.t(), String.t()}, String.t()) :: map() | nil
   def offer(rows, {seller, to}, item) do
-    if copper = Facts.price(rows, seller, item) do
+    if copper = Pricing.price(rows, {seller, to}, item) do
       %{
         "fact" => "offer",
         "seller" => seller,

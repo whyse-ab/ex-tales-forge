@@ -49,7 +49,17 @@ defmodule TalesForge.Characters.Cast.FirstMeetingTest do
 
       marks =
         present
-        |> Enum.map(&{People.get(session.id, &1), npc_score(session.id, &1)})
+        |> Enum.map(fn slug ->
+          inst = People.get(session.id, slug)
+
+          recorded =
+            TalesForge.Characters.Memory.Relationships.recorded_score(
+              inst.row.id,
+              TalesForge.Characters.Memory.Relationships.player_id(session.id)
+            ) || 0.0
+
+          {inst, recorded}
+        end)
         |> FirstMeeting.mark(@fixture["character"])
 
       for {id, want} <- @fixture["expect"], do: assert(to_string(marks[id]) == want)

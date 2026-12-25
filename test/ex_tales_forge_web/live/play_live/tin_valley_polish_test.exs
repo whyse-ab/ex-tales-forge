@@ -209,7 +209,7 @@ defmodule TalesForgeWeb.PlayLive.TinValleyPolishTest do
       Sessions.submit_message(id, "/accept")
       html = render(view)
 
-      assert Chronicle.purse(rows(id), me) == purse - 30
+      assert Chronicle.purse(rows(id), me) == purse - 27
       refute Enum.any?(Chronicle.inventory(rows(id), me), &(&1.id == "room_night"))
       refute html =~ "Room and Bed"
       _ = brenna

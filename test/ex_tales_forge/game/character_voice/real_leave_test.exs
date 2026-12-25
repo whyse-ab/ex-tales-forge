@@ -230,7 +230,7 @@ defmodule TalesForge.Game.CharacterVoice.RealLeaveTest do
     test "the leave turn result already excludes the departed character from present_npcs (#1259)" do
       game_id = open()
 
-      for n <- 1..3 do
+      for n <- 1..5 do
         {:ok, _} =
           say(game_id, "Aldo, turn #{n}: these pins came from the tunnel. Tell me the truth.")
       end
@@ -259,7 +259,7 @@ defmodule TalesForge.Game.CharacterVoice.RealLeaveTest do
       game_id = open()
       aldo = id(game_id, @aldo)
 
-      for n <- 1..3 do
+      for n <- 1..5 do
         {:ok, _} =
           say(game_id, "Aldo, turn #{n}: these pins came from the tunnel. Tell me the truth.")
       end
@@ -298,7 +298,7 @@ defmodule TalesForge.Game.CharacterVoice.RealLeaveTest do
     test "a social roll turn gives the GM the same destination fact" do
       game_id = open()
 
-      for n <- 1..3 do
+      for n <- 1..5 do
         {:ok, _} =
           say(game_id, "Aldo, turn #{n}: these pins came from the tunnel. Tell me the truth.")
       end
@@ -353,7 +353,7 @@ defmodule TalesForge.Game.CharacterVoice.RealLeaveTest do
     test "applying the same turn number twice books one move" do
       game_id = open()
 
-      for n <- 1..3 do
+      for n <- 1..5 do
         {:ok, _} =
           say(game_id, "Aldo, turn #{n}: these pins came from the tunnel. Tell me the truth.")
       end

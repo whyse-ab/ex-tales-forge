@@ -82,23 +82,8 @@ defmodule TalesForge.Game.Chronicle.Commands.PriceQuestion do
   def book(rows, %{"speaker" => speaker, "listener" => listener, "words" => words}),
     do: TradeBooking.book(rows, {speaker, listener}, reply(rows, listener, words))
 
-  @doc """
-  The open `offer` fact of `seller` to `to` for one `item`, at the stock
-  price, or nil when the seller has no price for it.
-  """
   @spec offer([Facts.row()], {String.t(), String.t()}, String.t()) :: map() | nil
-  def offer(rows, {seller, to}, item) do
-    if copper = Facts.price(rows, seller, item) do
-      %{
-        "fact" => "offer",
-        "seller" => seller,
-        "to" => to,
-        "item" => item,
-        "quantity" => 1,
-        "copper" => copper
-      }
-    end
-  end
+  defdelegate offer(rows, who, item), to: TradeBooking
 
   # The items `seller` has in stock and has a price for.
   defp item_ids(rows, seller) do

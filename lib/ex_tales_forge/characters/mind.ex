@@ -23,6 +23,7 @@ defmodule TalesForge.Characters.Mind do
   `TalesForge.Characters.Mind.Store` (exposed through `TalesForge.Characters`).
   """
 
+  alias TalesForge.Characters.Charisma
   alias TalesForge.Characters.Mind.Moves
   alias TalesForge.Characters.Mind.Observation
   alias TalesForge.Characters.Mind.Roll
@@ -63,6 +64,7 @@ defmodule TalesForge.Characters.Mind do
   @type state :: %{
           required(:definition) => map(),
           optional(:trust) => number(),
+          optional(:player_cha) => integer() | nil,
           optional(:mood) => String.t() | nil,
           optional(:runtime) => map(),
           optional(:turn_number) => integer() | nil
@@ -87,7 +89,8 @@ defmodule TalesForge.Characters.Mind do
           posture_witness?: boolean(),
           evidence?: boolean(),
           turn_number: integer() | nil,
-          roll: Roll.t() | nil
+          roll: Roll.t() | nil,
+          player_cha: integer() | nil
         }
 
   @doc "The closed set of strategy names."
@@ -153,7 +156,8 @@ defmodule TalesForge.Characters.Mind do
       trust: trust,
       mood: valid_mood(state[:mood] || runtime["mood"]),
       posture_id: runtime["posture"] || "default",
-      turn_number: turn_number
+      turn_number: turn_number,
+      player_cha: Map.get(state, :player_cha)
     }
 
     if is_integer(turn_number) and runtime["mind_turn"] == turn_number do
@@ -216,7 +220,8 @@ defmodule TalesForge.Characters.Mind do
         posture_id: posture_id,
         strategy: strategy,
         pressure: Strategy.pressure_of(runtime),
-        turn_number: turn_number
+        turn_number: turn_number,
+        player_cha: before.player_cha
       }
       |> Trace.enrich({definition, move}, {%{before | posture_id: posture_id}, classified})
       |> Map.put(:roll, Roll.of(move))
@@ -227,7 +232,7 @@ defmodule TalesForge.Characters.Mind do
   defp advance(definition, before, move) do
     %{runtime: runtime, trust: trust, turn_number: turn_number} = before
     {kind, _floor?} = classified = Moves.classify_with_floor(definition, move)
-    delta = trust_delta(kind)
+    delta = kind |> trust_delta() |> Charisma.scale_delta(before.player_cha)
     new_trust = clamp_trust(trust + delta)
     posture = pick_posture(definition, Map.put(move, :trust, new_trust))
     pressure = Strategy.next_pressure(Strategy.pressure_of(runtime), kind)
@@ -243,7 +248,8 @@ defmodule TalesForge.Characters.Mind do
         posture_id: posture.id,
         strategy: strategy,
         pressure: pressure,
-        turn_number: turn_number
+        turn_number: turn_number,
+        player_cha: before.player_cha
       }
       |> Trace.enrich({definition, move}, {before, classified})
       |> Roll.apply(Roll.of(move), {posture, runtime["strategy"]})

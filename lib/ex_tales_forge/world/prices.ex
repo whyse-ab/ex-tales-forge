@@ -1,19 +1,12 @@
 defmodule TalesForge.World.Prices do
   @moduledoc """
-  Copper as the coins a person says. The price of a thing comes from the
-  ledger and the NPC's `price` facts (decisions 0025 and 0028).
-
-  A price is an integer in copper everywhere in code. `money/1` is the only
-  way to state a price to a person or a prompt. Call it as
-  `TalesForge.World.money/1` from outside `TalesForge.World`. It always
-  states the fewest coins (decision 0081).
+  Copper as the coins a person says, and trust-driven price margins.
   """
 
   alias TalesForge.World.Coins
+  alias TalesForge.World.Prices.Margin
 
   @doc """
-  Copper as the coins a person would say, in the fewest coins.
-
       iex> TalesForge.World.Prices.money(30)
       "3 silver"
       iex> TalesForge.World.Prices.money(0)
@@ -34,4 +27,8 @@ defmodule TalesForge.World.Prices do
 
     if said == [], do: "0 copper", else: Enum.join(said, " ")
   end
+
+  @doc false
+  @spec for_trust(non_neg_integer(), number()) :: pos_integer()
+  defdelegate for_trust(base_copper, trust), to: Margin
 end

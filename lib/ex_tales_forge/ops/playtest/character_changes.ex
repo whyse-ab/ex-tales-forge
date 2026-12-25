@@ -188,7 +188,7 @@ defmodule TalesForge.Ops.Playtest.CharacterChanges do
           start_mood: get_in(definition, ["motivations", "mood"]),
           start_concern: get_in(definition, ["motivations", "current_concern"]),
           runtime: npc.runtime_state,
-          relationship: Relationships.score(row.id, player)
+          relationship: Relationships.recorded_score(row.id, player) || 0.0
         }
       end
     end)

@@ -46,6 +46,7 @@ defmodule TalesForge.Characters do
     Thought
   }
 
+  alias TalesForge.Characters.Charisma
   alias TalesForge.Characters.Memory.{Log, Relationships}
   alias TalesForge.Characters.Mind.Store, as: MindStore
 
@@ -215,6 +216,15 @@ defmodule TalesForge.Characters do
   @doc "Changes the NPC's relationship score toward the player character by `delta`."
   @spec bump_relationship(Ecto.UUID.t(), String.t(), number()) :: {:ok, number()}
   defdelegate bump_relationship(session_id, npc_id, delta), to: Relationships, as: :bump
+
+  @spec relationship_score(Ecto.UUID.t() | nil, Ecto.UUID.t() | nil) :: float()
+  defdelegate relationship_score(holder_id, target_id), to: Relationships, as: :score
+
+  @spec starting_trust(term()) :: float()
+  defdelegate starting_trust(cha), to: Charisma
+
+  @spec charisma_cue(term()) :: String.t()
+  defdelegate charisma_cue(cha), to: Charisma, as: :cue
 
   @doc "Marks the NPC's initiative as spoken and returns its payload, or `:none`."
   @spec speak_up(Ecto.UUID.t(), String.t(), integer() | nil) ::

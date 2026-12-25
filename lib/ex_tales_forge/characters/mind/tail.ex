@@ -5,6 +5,7 @@ defmodule TalesForge.Characters.Mind.Tail do
   decision 0116). Pure.
   """
 
+  alias TalesForge.Characters.Charisma
   alias TalesForge.Characters.Mind.Roll
 
   @doc "The tail text for the deltas of one mind step."
@@ -14,6 +15,7 @@ defmodule TalesForge.Characters.Mind.Tail do
       "## Your mind right now",
       "Mood: #{deltas.mood}",
       "Trust toward speaker: #{format_trust(deltas.trust)}",
+      Charisma.cue_line(deltas[:player_cha]),
       "Posture: #{deltas.posture_id}",
       posture.maslow && "Maslow: #{posture.maslow}",
       posture.stance && "Stance: #{posture.stance}",

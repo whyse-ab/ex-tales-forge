@@ -20,11 +20,12 @@ defmodule TalesForge.Characters.Mind.Store do
   def compute(game_id, character_id, move) when is_binary(character_id) and is_map(move) do
     case People.get(game_id, character_id) do
       %Person{} = character ->
-        trust = Relationships.score(character.row.id, Relationships.player_id(game_id))
+        player_id = Relationships.player_id(game_id)
 
         state = %{
           definition: character.personality,
-          trust: trust,
+          trust: Relationships.score(character.row.id, player_id),
+          player_cha: Relationships.character_cha(player_id),
           mood: character.runtime_state["mood"],
           runtime: character.runtime_state,
           turn_number: move[:turn_number]

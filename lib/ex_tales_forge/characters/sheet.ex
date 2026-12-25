@@ -36,8 +36,8 @@ defmodule TalesForge.Characters.Sheet do
   end
 
   defp sheet(session_id, %Person{} = inst, opts) do
-    score = Relationships.score(inst.row.id, Relationships.player_id(session_id))
-    meeting = FirstMeeting.mark([{inst, score}], opts[:character])
+    {score, recorded} = Relationships.sheet_scores(session_id, inst.row.id)
+    meeting = FirstMeeting.mark([{inst, recorded}], opts[:character])
 
     inst
     |> Block.of(score, Keyword.update(opts, :inventory, [], &carried/1))

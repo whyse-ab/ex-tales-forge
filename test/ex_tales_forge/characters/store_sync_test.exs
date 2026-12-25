@@ -79,7 +79,7 @@ defmodule TalesForge.Characters.StoreSyncTest do
       assert elara.controller == "player"
 
       innkeep = Store.get_by_slug(session.id, "innkeep")
-      assert_in_delta Relationships.score(innkeep.id, elara.id), 0.4, 0.001
+      assert_in_delta Relationships.score(innkeep.id, elara.id), 0.65, 0.001
 
       # The sleep ends the scene, so character memory also writes its own rows;
       # the noted memory is the one under test.
@@ -164,9 +164,9 @@ defmodule TalesForge.Characters.StoreSyncTest do
                Store.list_memories(innkeep)
 
       {:ok, score} = Relationships.bump(session.id, "innkeep", 0.25)
-      assert score == 0.25
+      assert score == 0.5
 
-      assert npc_score(session.id, "innkeep") == 0.25
+      assert npc_score(session.id, "innkeep") == 0.5
     end
 
     test "a row from before PR 5 reads its memories from its memory rows", %{session: session} do
@@ -211,7 +211,7 @@ defmodule TalesForge.Characters.StoreSyncTest do
                |> Ecto.Multi.run(:boom, fn _repo, _ -> {:error, :failed} end)
                |> Repo.transaction()
 
-      assert npc_score(session.id, "innkeep") == 0.0
+      assert npc_score(session.id, "innkeep") == 0.25
     end
 
     test "the characters step keeps the NPC updates before it and writes no reaction",

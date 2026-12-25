@@ -329,6 +329,14 @@ defmodule TalesForge.Game.Context do
     to: TalesForge.Game.CharacterVoice.MindStep.Interjection,
     as: :section
 
+  @doc false
+  @spec first_impression_section(map()) :: String.t() | nil
+  def first_impression_section(%{world_state: %{"character" => %{"stats" => %{"CHA" => cha}}}})
+      when is_integer(cha),
+      do: "## First impression\n" <> Characters.charisma_cue(cha)
+
+  def first_impression_section(_context), do: nil
+
   @doc "The earned memories as a per-turn GM prompt section (`TalesForge.Game.Memories.section/1`)."
   @spec memories_section(map()) :: String.t() | nil
   defdelegate memories_section(context), to: Memories, as: :section

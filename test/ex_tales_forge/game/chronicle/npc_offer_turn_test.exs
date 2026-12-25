@@ -164,7 +164,7 @@ defmodule TalesForge.Game.Chronicle.NpcOfferTurnTest do
     line = heard(prompt, "Brenna Holt")
 
     assert line =~
-             "You sell these goods at these prices: ale for 2 copper, bowl of stew for 5 copper and room and bed for 3 silver."
+             "You sell these goods at these prices: ale for 2 copper, bowl of stew for 5 copper and room and bed for 2 silver 7 copper."
 
     refute line =~ "bread and cheese for"
   end
@@ -228,14 +228,15 @@ defmodule TalesForge.Game.Chronicle.NpcOfferTurnTest do
        %{id: id, me: me, brenna: brenna} do
     prompt = say(id, "/say How much is a room for the night? to brenna")
 
-    assert %{seller: ^brenna, to: ^me, item: "room_night", quantity: 1, copper: 30} =
+    assert %{seller: ^brenna, to: ^me, item: "room_night", quantity: 1, copper: 27} =
              Chronicle.open_offer(rows(id), me)
 
-    assert heard(prompt, "Brenna Holt") =~ "You offered the character Room and Bed for 3 silver."
+    assert heard(prompt, "Brenna Holt") =~
+             "You offered the character Room and Bed for 2 silver 7 copper."
 
     say(id, "/say how much for a bed? to brenna")
-    assert [%{"copper" => 30}, %{"copper" => 30}] = offers(id)
-    assert %{item: "room_night", copper: 30} = Chronicle.open_offer(rows(id), me)
+    assert [%{"copper" => 27}, %{"copper" => 27}] = offers(id)
+    assert %{item: "room_night", copper: 27} = Chronicle.open_offer(rows(id), me)
   end
 
   test "then ok pays 30 copper for the room, books it as served, and puts nothing in the inventory",
@@ -249,7 +250,7 @@ defmodule TalesForge.Game.Chronicle.NpcOfferTurnTest do
              Sessions.submit_message(id, "ok")
 
     assert {:ok, _booked} = said.outcome
-    assert Chronicle.purse(rows(id), me) == purse - 30
+    assert Chronicle.purse(rows(id), me) == purse - 27
     assert Chronicle.inventory(rows(id), me) == inventory
     assert rooms(id, brenna) == left - 1
     assert Chronicle.open_offer(rows(id), me) == nil
@@ -288,9 +289,9 @@ defmodule TalesForge.Game.Chronicle.NpcOfferTurnTest do
 
       assert %Command{verb: :buy} = said.command
       assert {:ok, line} = said.outcome
-      assert line =~ "for 3 silver."
+      assert line =~ "for 2 silver 7 copper."
       refute line =~ "30 copper"
-      assert coins(id, me) == "2g 7s 0c"
+      assert coins(id, me) == "2g 7s 3c"
       assert rooms(id, brenna) == left - 1
       assert Chronicle.open_offer(rows(id), me) == nil
     end
@@ -299,8 +300,8 @@ defmodule TalesForge.Game.Chronicle.NpcOfferTurnTest do
       assert {:ok, %{status: :chronicle, said: said}} = Sessions.submit_message(id, "ok")
       assert %Command{verb: :accept} = said.command
       assert {:ok, line} = said.outcome
-      assert line =~ "for 3 silver."
-      assert coins(id, me) == "2g 7s 0c"
+      assert line =~ "for 2 silver 7 copper."
+      assert coins(id, me) == "2g 7s 3c"
     end
   end
 

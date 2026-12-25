@@ -202,7 +202,7 @@ defmodule TalesForge.Characters.InitiativeTest do
     assert_no_copy(session, "Hello, Marta.")
     marta = People.get(session.id, "marta_kellen")
     score = npc_score(session.id, "marta_kellen")
-    assert score == 0.05
+    assert score == 0.3125
     assert FirstMeeting.status({marta, score}, nil) == :has_met
   end
 

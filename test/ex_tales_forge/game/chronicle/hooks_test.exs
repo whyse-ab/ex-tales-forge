@@ -219,7 +219,12 @@ defmodule TalesForge.Game.Chronicle.HooksTest do
          %{id: id, me: me, brenna: brenna} do
       Chronicle.run(id, {:offer_lead, brenna, me, "osric_shares"})
       gm_prompt(self(), "Brenna nods.")
-      facts_before = length(rows(id))
+
+      non_memory = fn list ->
+        Enum.reject(list, &match?(%{payload: %{"fact" => "memory"}}, &1))
+      end
+
+      facts_before = length(non_memory.(rows(id)))
 
       assert {:ok, %{status: :processing}} =
                Sessions.submit_message(id, "/ask brenna about osric")
@@ -229,7 +234,7 @@ defmodule TalesForge.Game.Chronicle.HooksTest do
       assert prompt =~ "asks you about this lead: " <> @osric
       assert length(offered(id)) == 1
       assert refusals(id) == []
-      assert length(rows(id)) == facts_before
+      assert length(non_memory.(rows(id))) == facts_before
 
       # The hook text is there for that one turn only.
       assert {:ok, _} = say(id, "Thanks.")
