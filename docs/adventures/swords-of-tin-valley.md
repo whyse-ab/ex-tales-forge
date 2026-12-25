@@ -348,7 +348,7 @@ The guild's existing `dawdle_in_town` trigger ticks while the player waits in th
 **Day 1, Ferrow.** The player is at the Drover's Rest, a carters' inn by the Ferrow market. Elin Harrow is there too. She is 16, she carries the widows' purse under her coat, and two sellswords have already laughed at her.
 
 - **Option A: the inn.** Elin comes to the player's table. She has rehearsed a speech, and it comes out wrong. She offers Marit's terms: board, a share of the sale, and pay only after the tin is sold. The player can bargain, ask questions or say no. Insight shows she is hiding something (the lost gold).
-- **Option B: the robbery (fallback).** If option A does not take (the player refuses, ignores her or is elsewhere), Elin leaves at dusk. Two footpads, Rafe and Dob Coker, saw her purse at the card table. They corner her in the inn yard, in sight of the player. Helping her opens the hook again, now with gratitude. If the player walks past, Elin loses half the purse, and a further refusal leads to the ending "The Stranger Who Rode On".
+- **Option B: the robbery (fallback).** If option A does not take (the player refuses, ignores her or is elsewhere), Elin leaves at dusk. Two footpads, Rafe and Dob Coker, saw her purse at the card table. They corner her in the inn yard, in sight of the player. Helping her opens the hook again, now with gratitude. If the player walks past, Elin loses half the purse, and a further refusal ends the tale early, as "Paid to Walk".
 
 Once the player says yes, the rest of day 1 is recruitment in Ferrow. Ness, Aldo, Gid and Old Rook are there. Tobin turns up in the evening. Elin may also go to the Coldwater counting house to ask Malwick for more time. He says no, politely. The player can go with her and meet him early.
 
@@ -404,8 +404,6 @@ The wagons go. The player chooses who rides with them and who stays. Three wagon
 
 At the same time, Osric moves on the mine. The defenders are the villagers the player trained, and whoever stayed behind.
 
-The orc nest is not part of the core run. It is held in reserve (see "The orc nest" below).
-
 Results follow the relationships:
 
 - Villagers the player trained hold the line. Villagers the player ignored break.
@@ -419,33 +417,32 @@ Results follow the relationships:
 
 ### 6. Reckoning (days 29 to 30, then epilogue)
 
-The player meets Malwick at Coldwater. With tin, the loan is paid. Without tin, the player can still argue: the charter, the guild's pressure, the bank's own interest. The auction happens or it does not.
+The wagons reach Ferrow, or they do not. The pass shuts on day 30, and the loan falls due at the winter reckoning.
 
-The epilogue says what became of each named NPC, in plain lines. Then it ends.
+With three wagons sold, the loan is paid. With one or two wagons, or with a lease or an extension, the village gets through the winter at a price. If the village voted to sell, the Guild buys the mine. If the tin is still in the sheds when the pass shuts, the counting house forecloses in spring.
 
-- **Callback:** an end-of-arc letter from an NPC who matters to the player. Usually Wil or Marit.
+Then the player's input closes, and the book turns to the closing spread (see "Endings").
+
+- **Callback:** a last word from an NPC who matters to the player. Usually Wil or Marit.
 
 ## Endings
 
-Every ending is a real ending. The world stores it, and later adventures in Tin Valley read it.
+Every ending is a real ending. The spring cave-in stays unsolved, and the GM never confirms murder or accident, not even in the epilogue. Each ending closes on a cost line: who survived, what happened to Aldo, and who trusts the player. The world stores the ending, and later adventures read it.
 
-### Success variants
+1. **Over the Pass** (win). All three wagons reach Ferrow before day 30. The loan is paid, and the widows keep the mine. The Miners Guild is still hungry.
+2. **A Half-Load Bargain** (mixed). One or two wagons make it, or the player brokers a lease or a debt extension. The village survives the winter, but someone pays for it: a debt in Ferrow, a Guild share, or Ide Fenn, who never forgives the player.
+3. **Sold** (bitter compromise). The village sides with Agnes Pell and takes the Guild's buyout. The children eat, and no one dies on the road. Marit Harrow leaves the valley.
+4. **Snow on the Sheds** (quiet failure). Day 30 arrives, and the pass shuts with tin still in the sheds. The counting house forecloses in spring. Brenna gives the player a room for free, which is worse.
+5. **Ash on the Road** (hard failure). The wagons burn, the run breaks, or the player falls. Survivors remember who stood with them.
+6. **Paid to Walk** (betrayal). The player takes the Guild's silver, from Aldo of Brennick or the Guild steward, or rides out early. The player leaves with coin, and their name is poison in Tin Valley.
 
-- **The Iron Road.** The wagons arrive in time. The loan is paid. The village keeps the mine. The guild is still hungry, and the next adventure knows it.
-- **The Banker's Word.** Malwick extends the loan to spring. The player found his fear and gave him cover. He remembers this as a debt. He also remembers who knows his secret.
-- **The Charter.** The guild cannot bid. The mine is safe. Harlan's people face a hard winter. Some of them come to the valley looking for work.
-- **The Lease.** Harlan and Marit sign. The widows keep the mine and a share. Ide never forgives the player. Agnes's children eat.
+### The closing spread
 
-Variants combine. A road run that loses one wagon can still win with the banker.
+When the tale ends, the input closes and the book turns to a closing spread.
 
-Each success has a cost line: who died, who left, what Wil became.
-
-### Failure modes
-
-- **The Stranger Who Rode On.** The player refuses Elin in Ferrow, takes Osric's silver, or leaves before the run. Elin goes home with whoever she could hire. The guild buys the mine in spring. Elin remembers the player's face, and Marit remembers it through Elin's telling. In later adventures neither of them will open her door.
-- **Snow on the Sheds.** The player idles or spends the days badly. The pass closes with tin in the sheds. The bank forecloses. The village does not blame the player loudly. Brenna gives them a room for free, which is worse.
-- **Ash on the Road.** The player loses the run. The wagons burn or arrive late, or the mine falls. Survivors remember who stood with them. Some NPCs die, and their memories end with them.
-- **Sold.** The vote goes to Agnes, and the player does not stop it, or helps it. Not a pure failure. The village eats, and the mine is gone. Marit leaves the valley.
+- **Epilogue.** Four to six plain lines say what became of the named NPCs the player dealt with, such as Marit, Elin, Ness, Aldo, Wil and Agnes. The village tells the spring cave-in the way the player left it.
+- **Chronicle entry.** The ending title, the day count, the surviving NPC relationships and the character's state (skills, coin, scars, reputation) are saved to the character and the world.
+- **Next step.** The player returns to the Merovingia world shelf with the same character, or starts a new tale.
 
 ## NPC memory and relationships
 
@@ -481,15 +478,13 @@ Relationship values per NPC drive the finale. The player sees their effect, neve
 - Dice visibility is a player setting.
 - Each NPC is an agent with OCEAN traits, a Maslow level and current concerns. NPCs act between scenes. Osric, Dace, Agnes and Harlan each have their own plans per day.
 
-## The orc nest (in reserve)
+## Where endings lead
 
-The orc nest in the cut is east of the village, off the planned route (see `world/orc_approach.md` and `fronts/orc_nest.md`). The pass road runs west, so the core run never goes near it.
+The same character carries their skills, coin, scars and reputation into the next tale, and the world remembers the ending.
 
-The GM triggers the nest only if the player strays far off the map or off the planned route. Examples: the player takes the wagons east to dodge Dace's men, or goes hunting in the cut. Then the warband treats the player as it treats any stranger in its cut.
-
-## Possible spin-offs
-
-- **What the mine woke.** The world's dormant front `thing_below` and the portent `they_dig_too_deep` are not used in this adventure. They could carry a later adventure about the deep drift. In this adventure the GM does not hint that something below caused the cave-in.
+- **Ferrow and Vallombre.** The natural sequel. The player comes off the pass into Ferrow with coin, a debt or a Guild grudge. The Brethren of the Deep Vein, the Miners Guild, remember whether the player cost them a mine or took their silver.
+- **The Deep Drift.** A spring return to Tin Valley, once the mine pushes past the cave-in. It uses the dormant front `thing_below` ("What the mine woke") and the portent `they_dig_too_deep`, which this adventure leaves unused. In this adventure the GM gives no hint that something below caused the cave-in.
+- **Another barony or world.** The same weathered character can enter another Merovingia tale, or the player can start fresh in another world, such as *London, 1888*.
 
 ## Persona fit
 
