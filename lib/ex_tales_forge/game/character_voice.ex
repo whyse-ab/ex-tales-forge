@@ -50,6 +50,7 @@ defmodule TalesForge.Game.CharacterVoice do
         Talk.section(session.id, me, player),
         Context.player_request_section(context),
         mind_tail(context),
+        TalesForge.Characters.wis_tell_section(context),
         Interjection.section(context),
         Speaker.this_turn(context.npc_hooks.ask, Names.shown(rows, me, player))
       ]

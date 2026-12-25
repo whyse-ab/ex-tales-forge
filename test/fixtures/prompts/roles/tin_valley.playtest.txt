@@ -808,6 +808,12 @@ First impression: they come across as poised and winning; meet them warm and rec
 
 ---
 
+## What you notice
+- Elin Harrow is visibly agitated.
+Show these tells in prose and body language; never mention numbers, labels or scores.
+
+---
+
 ## Your character now (from the server; when the player asks about their own coins or pack, answer from these facts and do not invent)
 - The player character is Elara Voss.
 - Coins: 2g 10s 0c

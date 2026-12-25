@@ -182,9 +182,9 @@ defmodule TalesForge.Game.Context do
   end
 
   # The opening already told the place's blurb: the GM gets it once.
-  defp drop_told_blurb(intent, %Scene{narrative: narrative}) when is_binary(narrative) do
-    blurb = intent["location_blurb"] || ""
-
+  defp drop_told_blurb(%{"location_blurb" => "" <> blurb} = intent, %Scene{
+         narrative: "" <> narrative
+       }) do
     if blurb != "" and String.contains?(narrative, blurb),
       do: Map.delete(intent, "location_blurb"),
       else: intent
@@ -333,7 +333,8 @@ defmodule TalesForge.Game.Context do
   @spec first_impression_section(map()) :: String.t() | nil
   def first_impression_section(%{world_state: %{"character" => %{"stats" => %{"CHA" => cha}}}})
       when is_integer(cha),
-      do: "## First impression\n" <> Characters.charisma_cue(cha)
+      do: "## First impression
+" <> Characters.charisma_cue(cha)
 
   def first_impression_section(_context), do: nil
 
@@ -388,16 +389,12 @@ defmodule TalesForge.Game.Context do
   """
   @spec mechanical_bounds(MechanicalResolution.t() | term()) :: String.t()
   def mechanical_bounds(%MechanicalResolution{} = mechanical) do
-    skill = mechanical.skill || "none"
-    roll = mechanical.roll || "none"
-    outcome = mechanical.outcome || "none"
-
     bounds = """
 
     ## Server resolution (tone bounds only)
-    skill: #{skill}
-    roll: #{roll}
-    outcome: #{outcome}
+    skill: #{mechanical.skill || "none"}
+    roll: #{mechanical.roll || "none"}
+    outcome: #{mechanical.outcome || "none"}
     """
 
     if mechanical.training in ["took_place", "declined"],
