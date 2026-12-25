@@ -27,7 +27,7 @@ defmodule TalesForge.Ops.Admin do
   alias TalesForge.Characters
   alias TalesForge.Game.Schemas.GameSession
   alias TalesForge.Game.Schemas.Turn
-  alias TalesForge.Ops.Admin.{Sessions, TurnDiff, TurnView}
+  alias TalesForge.Ops.Admin.{Games, TurnDiff, TurnView}
   alias TalesForge.Ops.Admin.TurnDiff.Hunks
   alias TalesForge.Repo
   alias TalesForge.World.Schemas.Scene
@@ -52,15 +52,15 @@ defmodule TalesForge.Ops.Admin do
 
   @doc "Every session, newest first, with its turn count, location and character name."
   @spec list_sessions(keyword()) :: [map()]
-  defdelegate list_sessions(opts \\ []), to: Sessions
+  defdelegate list_sessions(opts \\ []), to: Games
 
   @doc false
   @spec count_incomplete_games(keyword()) :: non_neg_integer()
-  defdelegate count_incomplete_games(opts \\ []), to: Sessions
+  defdelegate count_incomplete_games(opts \\ []), to: Games
 
   @doc false
   @spec delete_incomplete_games(keyword()) :: non_neg_integer()
-  defdelegate delete_incomplete_games(opts \\ []), to: Sessions
+  defdelegate delete_incomplete_games(opts \\ []), to: Games
 
   @doc """
   The session `id` with its character sheet and the `:preload` option's

@@ -1,6 +1,6 @@
-defmodule TalesForge.Ops.Admin.Sessions do
+defmodule TalesForge.Ops.Admin.Games do
   @moduledoc """
-  The admin session list, and the incomplete games: games with 0 turns that
+  The admin game list, and the incomplete games: games with 0 turns that
   nobody changed for more than 24 hours.
   """
 
