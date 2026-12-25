@@ -49,6 +49,7 @@ defmodule TalesForge.Characters do
   alias TalesForge.Characters.Charisma
   alias TalesForge.Characters.Memory.{Log, Relationships}
   alias TalesForge.Characters.Mind.Store, as: MindStore
+  alias TalesForge.Characters.Wisdom
 
   @typedoc "One pack NPC of a session, read from its character row."
   @type person :: Person.t()
