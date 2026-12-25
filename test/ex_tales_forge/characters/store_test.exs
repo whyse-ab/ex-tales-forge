@@ -25,7 +25,7 @@ defmodule TalesForge.Characters.StoreTest do
       assert Enum.map(chars, &{&1.slug, &1.controller}) == [
                {"agnes_pell", "gm"},
                {"aldo_of_brennick", "gm"},
-               {"elara_voss", "player"},
+               {"elara_hald", "player"},
                {"elias_crane", "gm"},
                {"elin_harrow", "gm"},
                {"guild_steward", "gm"},
@@ -42,19 +42,29 @@ defmodule TalesForge.Characters.StoreTest do
                {"wil_carrow", "gm"}
              ]
 
-      elara = Store.get_by_slug(session.id, "elara_voss")
-      assert elara.name == "Elara Voss"
+      elara = Store.get_by_slug(session.id, "elara_hald")
+      assert elara.name == "Elara Hald"
       assert elara.location_id == "valley_inn"
       assert elara.owner_player_id == nil
-      assert elara.stats.dex == 14 and elara.stats.cha == 14
-      assert elara.skills["persuasion"] == 3
-      assert elara.ocean.openness == 7
+      assert elara.stats.dex == 13 and elara.stats.cha == 13
+      assert elara.skills["persuasion"] == 2
+      assert elara.ocean.openness == 8
       assert elara.maslow_level == "esteem"
-      assert [%{text: "Make a name for herself on the road", status: "open"}] = elara.concerns
+
+      assert [
+               %{
+                 text:
+                   "Earn a solid purse and a reliable name on the pass road without getting owned by anyone",
+                 status: "open"
+               }
+             ] = elara.concerns
 
       assert Enum.map(elara.definition["inventory"], & &1["id"]) == [
                "travel_cloak",
-               "hunting_knife"
+               "hunting_knife",
+               "oilskin_tool_roll",
+               "tally_book",
+               "hemp_cord"
              ]
 
       assert elara.origin["adventure_id"] == "tin_valley"
@@ -130,7 +140,7 @@ defmodule TalesForge.Characters.StoreTest do
           owner_player_id: "player-1"
         })
 
-      elara = Store.get_by_slug(session.id, "elara_voss")
+      elara = Store.get_by_slug(session.id, "elara_hald")
 
       assert {elara.controller, elara.controller_ref, elara.owner_player_id} ==
                {"bot", "paul", "player-1"}
@@ -159,7 +169,7 @@ defmodule TalesForge.Characters.StoreTest do
 
     test "deleting the session deletes its characters and memories" do
       session = create(%{adventure_id: "tin_valley"})
-      elara = Store.get_by_slug(session.id, "elara_voss")
+      elara = Store.get_by_slug(session.id, "elara_hald")
       {:ok, _} = Store.add_memory(elara, %{kind: "memory", text: "Arrived", tick: 1})
 
       Repo.delete!(Repo.get!(GameSession, session.id))
@@ -214,7 +224,7 @@ defmodule TalesForge.Characters.StoreTest do
 
     test "memory validation" do
       session = create(%{adventure_id: "tin_valley"})
-      elara = Store.get_by_slug(session.id, "elara_voss")
+      elara = Store.get_by_slug(session.id, "elara_hald")
 
       assert {:error, cs} = Store.add_memory(elara, %{kind: "gossip", text: "x"})
       assert %{kind: [_]} = errors_on(cs)

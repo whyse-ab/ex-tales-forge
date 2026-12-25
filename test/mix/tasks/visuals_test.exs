@@ -44,13 +44,22 @@ defmodule Mix.Tasks.VisualsTest do
     assert text =~ "Out: priv/static/images/characters/tin_valley/elin_harrow_sheet.<ext>"
   end
 
-  test "visuals.character stops with an alert that names the missing fields" do
+  @tag :tmp_dir
+  test "visuals.character stops with an alert that names the missing fields", %{tmp_dir: dir} do
+    fixture = "visuals_incomplete_fixture"
+    root = Path.join(:code.priv_dir(:ex_tales_forge), "adventures")
+    File.cp_r!("test/fixtures/visuals/incomplete_character", dir)
+    File.cp_r!(dir, Path.join(root, fixture))
+    on_exit(fn -> File.rm_rf!(Path.join(root, fixture)) end)
+
     error =
       assert_raise Mix.Error, fn ->
-        Character.run(["elara_voss", "--adventure", "tin_valley", "--dry-run"])
+        Character.run(["incomplete_hero", "--adventure", fixture, "--dry-run"])
       end
 
-    assert error.message =~ "Elara Voss (priv/adventures/tin_valley/characters/elara_voss.json)"
+    assert error.message =~
+             "Incomplete Hero (priv/adventures/visuals_incomplete_fixture/characters/incomplete_hero.json)"
+
     assert error.message =~ "appearance, role, demeanor/mood"
   end
 

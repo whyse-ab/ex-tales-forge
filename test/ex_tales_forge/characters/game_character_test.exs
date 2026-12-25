@@ -175,7 +175,10 @@ defmodule TalesForge.Characters.GameCharacterTest do
              {"warrior", "drover", ["climbing"], ["insight"]}
 
     assert row.skills["insight"] === 10.5
-    assert row.runtime == %{}
+
+    # The Tin Valley player character's visual fields have no column, so the row keeps them in the bridge.
+    visual = Map.take(sheet, ~w(appearance background demeanor role sex))
+    assert row.runtime == %{"sheet" => %{"extra" => visual, "missing" => []}}
 
     assert Map.drop(GameCharacter.to_sheet(GameCharacter.from_schema(row)), @goods) ===
              Map.drop(sheet, @goods)
@@ -183,7 +186,8 @@ defmodule TalesForge.Characters.GameCharacterTest do
     # A sheet without the optional keys gets none of them back.
     plain = Map.drop(sheet, ~w(class creation reflecting improved_since_rest))
     gc = GameCharacter.from_sheet(plain)
-    assert {gc.class, gc.reflecting, gc.extra, gc.missing} == {nil, nil, %{}, []}
+    visual = Map.take(plain, ~w(appearance background demeanor role sex))
+    assert {gc.class, gc.reflecting, gc.extra, gc.missing} == {nil, nil, visual, []}
     assert GameCharacter.to_sheet(gc) === plain
   end
 

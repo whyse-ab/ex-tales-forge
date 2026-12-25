@@ -88,7 +88,7 @@ defmodule TalesForge.Game.GorimClarifyReplayTest do
 
     assert {:ok, _} = Turn.run(session.id, {step["text"], step["player_action"]})
 
-    assert_in_delta npc_score(session.id, "innkeep"), before + 0.0625, 1.0e-9
+    assert_in_delta npc_score(session.id, "innkeep"), before + 0.05, 1.0e-9
 
     refute Enum.any?(memories(session.id, "innkeep"), &(&1["summary"] =~ step["text"])),
            "the innkeep keeps a copy of the player's words"

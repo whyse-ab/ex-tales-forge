@@ -24,6 +24,7 @@ defmodule TalesForgeWeb.PlayLive do
     Failures,
     GmReveal,
     People,
+    PlayerPortrait,
     SceneImage,
     Slash,
     Submit,
@@ -292,6 +293,7 @@ defmodule TalesForgeWeb.PlayLive do
             <.state_panel
               character={@character}
               memories={@memories}
+              portrait_url={PlayerPortrait.for_world(@session.world_state)}
             />
           </:tab>
           <:tab id="bookmarks" label="Bookmarks">
@@ -314,10 +316,8 @@ defmodule TalesForgeWeb.PlayLive do
   end
 
   defp session_dead?(%{status: "dead"}), do: true
-
-  defp session_dead?(session) do
-    get_in(session.world_state || %{}, ["character", "vitality"]) == "dead"
-  end
+  defp session_dead?(%{world_state: %{"character" => %{"vitality" => "dead"}}}), do: true
+  defp session_dead?(_session), do: false
 
   defp maybe_start_scene_after_travel(socket, %{needs_scene: true}, session) do
     {:ok, _} = Game.ensure_scene(session.id)

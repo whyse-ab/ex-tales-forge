@@ -1,0 +1,79 @@
+{
+  "id": "elara_hald",
+  "name": "Elara Hald",
+  "sex": "female",
+  "race": "human",
+  "role": "wayfarer and jack-of-all-trades",
+  "appearance": "Human woman in her late twenties, medium height, wiry and agile build, olive-tanned weathered skin, sharp hazel eyes, shoulder-length chestnut-brown hair half-tied back with a leather thong, and a small pale scar across her left knuckle. Wears a laced undyed linen shirt under a fitted russet-brown wool tunic, a worn forest-green roughspun wool travel cloak pinned at one shoulder with a plain brass ring brooch, and dark grey wool trousers tucked into flat-soled turned-leather riding boots. A broad forged-buckle leather belt holds a plain hunting knife in a worn sheath on her left hip, a small leather pouch and rolled oilskin tool case on her right, and a coiled hemp cord slung at her side.",
+  "demeanor": "alert, wry, and quietly self-assured, with the half-smile of someone already sizing up the room and the nearest exit",
+  "background": "Raised around Ferrow's wagon yards and counting-houses before taking to the hill roads. She can tally a freight bill, mend a leather trace, read a room, pick a latch, and hold a blade when a road goes sour. Elin Harrow hired her last at the Drover's Rest for a crew that needs someone able to turn her hand to whatever breaks first.",
+  "location_id": "valley_inn",
+  "stats": {
+    "STR": 12,
+    "DEX": 13,
+    "CON": 12,
+    "INT": 13,
+    "WIS": 12,
+    "CHA": 13
+  },
+  "skills": {
+    "persuasion": 2,
+    "insight": 2,
+    "stealth": 2,
+    "melee_combat": 2,
+    "lockpicking": 1,
+    "tactics": 1
+  },
+  "learning_points": {},
+  "learning_failures": {},
+  "wounds": 0,
+  "wound_max": 3,
+  "vitality": "ok",
+  "coins": {
+    "gold": 2,
+    "silver": 10,
+    "copper": 0
+  },
+  "inventory": [
+    {
+      "id": "travel_cloak",
+      "name": "worn green wool travel cloak",
+      "quantity": 1
+    },
+    {
+      "id": "hunting_knife",
+      "name": "hunting knife",
+      "quantity": 1
+    },
+    {
+      "id": "oilskin_tool_roll",
+      "name": "oilskin tool roll",
+      "quantity": 1
+    },
+    {
+      "id": "tally_book",
+      "name": "stitched leather tally book and charcoal stub",
+      "quantity": 1
+    },
+    {
+      "id": "hemp_cord",
+      "name": "coiled hemp cord",
+      "quantity": 1
+    }
+  ],
+  "ocean": {
+    "openness": 8,
+    "conscientiousness": 5,
+    "extraversion": 6,
+    "agreeableness": 6,
+    "neuroticism": 4
+  },
+  "maslow": "esteem",
+  "concerns": [
+    {
+      "text": "Earn a solid purse and a reliable name on the pass road without getting owned by anyone",
+      "focus": "reputation",
+      "priority": 5
+    }
+  ]
+}

@@ -623,12 +623,23 @@ defmodule TalesForgeWeb.PlayComponents do
   attr :character, :map, required: true
   attr :memories, :list, default: [], doc: "what the character remembers at the start (#1108)"
 
+  attr :portrait_url, :string,
+    default: nil,
+    doc: "the player character's portrait, or nil (#1264)"
+
   def state_panel(assigns) do
     ~H"""
     <section class="play-panel shrink-0 rounded-lg px-4 py-3 sm:px-6">
       <h2 class="play-label mb-3">Character &amp; gear</h2>
       <div class="grid gap-4 sm:grid-cols-2">
         <div class="space-y-2">
+          <img
+            :if={@portrait_url}
+            id="player-character-portrait"
+            src={@portrait_url}
+            alt={Map.get(@character, "name", "Player character")}
+            class="aspect-square w-32 rounded-lg border border-[var(--paper-rule)] object-cover"
+          />
           <p class="font-serif text-base font-semibold text-[var(--paper-ink)]">
             {Map.get(@character, "name", "—")}
           </p>

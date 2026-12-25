@@ -319,7 +319,7 @@ defmodule TalesForge.Ops.Playtest.CharacterChangesTest do
       assert [%{source: :unknown, turn_number: 1, text: "Corvin bought ale."}] =
                brenna.memories_added
 
-      assert %Field{status: :changed, end_value: "0.35"} = field(brenna, :relationship)
+      assert %Field{status: :changed, end_value: "0.10"} = field(brenna, :relationship)
       assert %Field{status: :changed, end_value: "warm (turn 1)"} = field(brenna, :stance)
       assert Enum.any?(brenna.not_tracked, &(&1.key == :maslow and is_binary(&1.start_value)))
 

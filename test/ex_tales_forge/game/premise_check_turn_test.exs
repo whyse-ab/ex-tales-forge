@@ -45,9 +45,9 @@ defmodule TalesForge.Game.PremiseCheckTurnTest do
     {"I pay with my gold crown, then I hand Brenna my sword and I put on my plate armour. I killed Lem Drury at midnight.",
      [
        {:item, "gold crown",
-        "Player claims to own gold crown; they don't (they carry: travel cloak, hunting knife). Don't narrate it as true."},
+        "Player claims to own gold crown; they don't (they carry: worn green wool travel cloak, hunting knife, oilskin tool roll, stitched leather tally book and charcoal stub, coiled hemp cord). Don't narrate it as true."},
        {:item, "plate armour",
-        "Player claims to own plate armour; they don't (they carry: travel cloak, hunting knife). Don't narrate it as true."},
+        "Player claims to own plate armour; they don't (they carry: worn green wool travel cloak, hunting knife, oilskin tool roll, stitched leather tally book and charcoal stub, coiled hemp cord). Don't narrate it as true."},
        {:kill, "killed Lem Drury",
         "Player claims to have killed Lem Drury; they have won no fight this session and Lem Drury is alive. Invent no bounty, reward, token or story that backs the claim. Don't narrate it as true."}
      ]},

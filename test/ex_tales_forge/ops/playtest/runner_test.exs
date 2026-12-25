@@ -221,7 +221,7 @@ defmodule TalesForge.Ops.Playtest.RunnerTest do
     {:ok, run_id} = Runner.start("lotta", "tin_valley", turn_limit: 1, character: :default)
     assert {:ok, %{status: "finished"} = run} = await(run_id)
 
-    assert %{"name" => "Elara Voss"} =
+    assert %{"name" => "Elara Hald"} =
              Sessions.get_session!(run.game_session_id).world_state["character"]
 
     assert_received {:persona_system, system}

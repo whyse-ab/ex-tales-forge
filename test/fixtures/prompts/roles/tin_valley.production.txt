@@ -710,7 +710,7 @@ Output:
 --- user ---
 ## Session (fixed for this session)
 adventure: tin_valley
-character: Elara Voss (human)
+character: Elara Hald (human)
 
 ## Reasoning (INT)
 When the character inspects or picks up a clue, a notable item or an odd detail, add one short inner observation about what looks odd or deliberate.
@@ -751,7 +751,7 @@ Situation:
 It is the evening of your fourth day on the road. You have just come in from the cold behind Elin Harrow, with Ness Corrow and Aldo of Brennick.
 Character:
 {
-  "name": "Elara Voss",
+  "name": "Elara Hald",
   "vitality": "ok",
   "wound_max": 3,
   "wounds": 0
@@ -803,7 +803,7 @@ Narrate from this place. Only the people present can speak or act here; anyone e
 ---
 
 ## First impression
-First impression: they come across as poised and winning; meet them warm and receptive.
+First impression: they come across as plain and ordinary; meet them neutral.
 
 ---
 
@@ -814,9 +814,9 @@ Show these tells in prose and body language; never mention numbers, labels or sc
 ---
 
 ## Your character now (from the server; when the player asks about their own coins or pack, answer from these facts and do not invent)
-- The player character is Elara Voss.
+- The player character Elara Hald is a woman (she/her).
 - Coins: 2g 10s 0c
-- Pack: travel cloak, hunting knife
+- Pack: worn green wool travel cloak, hunting knife, oilskin tool roll, stitched leather tally book and charcoal stub, coiled hemp cord
 
 ## Server resolution (tone bounds only)
 skill: insight

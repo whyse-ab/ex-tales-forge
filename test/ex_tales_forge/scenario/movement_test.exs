@@ -90,8 +90,8 @@ defmodule TalesForge.Scenario.MovementTest do
       new(:tin_valley)
       |> play(["/go market square", "/go forge", "/buy hunting knife from hilde brask"])
 
-    assert_reply(s, "You buy the hunting knife from Hilde Brask for 1 silver 4 copper.")
+    assert_reply(s, "You buy the hunting knife from Hilde Brask for 1 silver 5 copper.")
     assert_holds(s, :actor, [{"hunting_knife", 2}])
-    assert_purse(s, :actor, 1086)
+    assert_purse(s, :actor, 1085)
   end
 end
