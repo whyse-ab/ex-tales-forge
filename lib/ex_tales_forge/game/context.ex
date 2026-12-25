@@ -182,9 +182,9 @@ defmodule TalesForge.Game.Context do
   end
 
   # The opening already told the place's blurb: the GM gets it once.
-  defp drop_told_blurb(intent, %Scene{narrative: narrative}) when is_binary(narrative) do
-    blurb = intent["location_blurb"] || ""
-
+  defp drop_told_blurb(%{"location_blurb" => "" <> blurb} = intent, %Scene{
+         narrative: "" <> narrative
+       }) do
     if blurb != "" and String.contains?(narrative, blurb),
       do: Map.delete(intent, "location_blurb"),
       else: intent
@@ -331,15 +331,7 @@ defmodule TalesForge.Game.Context do
 
   @doc false
   @spec first_impression_section(map()) :: String.t() | nil
-  def first_impression_section(%{world_state: %{"character" => %{"stats" => %{"CHA" => cha}}}})
-      when is_integer(cha),
-      do: "## First impression\n" <> Characters.charisma_cue(cha)
-
-  def first_impression_section(_context), do: nil
-
-  @doc false
-  @spec wis_tell_section(map()) :: String.t() | nil
-  defdelegate wis_tell_section(context), to: Characters
+  defdelegate first_impression_section(context), to: Characters, as: :wis_gm_section
 
   @doc "The earned memories as a per-turn GM prompt section (`TalesForge.Game.Memories.section/1`)."
   @spec memories_section(map()) :: String.t() | nil
@@ -430,9 +422,9 @@ defmodule TalesForge.Game.Context do
   # here. Only a world with no list at all (an old session) falls back to
   # Marta. A dead person is never present: the GM must not play them.
   defp present_npcs_for(world, cast) do
-    present = world["present_npcs"] || fallback_present(world)
-
-    Enum.reject(present, &Cast.dead?(cast, &1))
+    world
+    |> Map.get("present_npcs", fallback_present(world))
+    |> Enum.reject(&Cast.dead?(cast, &1))
   end
 
   defp fallback_present(world) do

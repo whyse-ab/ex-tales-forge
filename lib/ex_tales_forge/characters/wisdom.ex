@@ -8,6 +8,7 @@ defmodule TalesForge.Characters.Wisdom do
 
   import Ecto.Query
 
+  alias TalesForge.Characters.Charisma
   alias TalesForge.Characters.Memory.Relationships
   alias TalesForge.Characters.Schemas.GameCharacter
   alias TalesForge.Repo
@@ -58,6 +59,23 @@ defmodule TalesForge.Characters.Wisdom do
     |> Map.put(:strategy, runtime["strategy"])
     |> Map.put(:trust, Relationships.score(row.id, player_id))
   end
+
+  @spec gm_section(map()) :: String.t() | nil
+  def gm_section(context) when is_map(context) do
+    case get_in(context, [:world_state, "character", "stats", "CHA"]) do
+      cha when is_integer(cha) ->
+        join("## First impression
+" <> Charisma.cue(cha), place_section(context))
+
+      _cha ->
+        place_section(context)
+    end
+  end
+
+  defp join(cue, nil), do: cue
+  defp join(cue, tells), do: cue <> "
+
+" <> tells
 
   @spec place_section(map()) :: String.t() | nil
   def place_section(context) when is_map(context) do
