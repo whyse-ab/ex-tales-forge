@@ -149,4 +149,35 @@ defmodule TalesForge.Game.Chronicle.Commands.ListenerTest do
     assert listener(rows, "Fine weather") == {:room, "brenna"}
     assert Responder.of(rows, "me", ["marit", "wil"]) == nil
   end
+
+  # #1267: a present character's own name in the words addresses that character.
+  test "#1267: a name in the words beats the recent speaker and the keeper" do
+    rows = inn([@marit, @wil, @brenna]) |> said("wil", "me")
+    assert listener(rows, "Marit Harrow? Is the road safe?") == {:room, "marit"}
+    assert listener(rows, "Marit, is the road safe?") == {:room, "marit"}
+  end
+
+  test "#1267: a name beats the keeper" do
+    rows = inn([@marit, @wil, @brenna])
+    assert listener(rows, "Wil Carrow, is the road safe?") == {:room, "wil"}
+  end
+
+  test "#1267: a role or an epithet in the words comes before a name" do
+    rows = inn([@guild, @marit, @brenna])
+    words = ~s("Not you, Tomas. Goodwife, what is your name?")
+    assert listener(rows, words) == {:room, "brenna"}
+  end
+
+  test "#1267: when two present characters share the named name, today's rules stay" do
+    hilde = {"hilde", "Hilde Brask", %{"occupation" => "smith"}}
+    other = {"hilde_two", "Hilde Fenn", %{"occupation" => "widow"}}
+    rows = inn([hilde, other, @brenna])
+    assert listener(rows, "Hilde, is the road safe?") == {:room, "brenna"}
+    assert listener(rows, "Hilde Brask, is the road safe?") == {:room, "hilde"}
+  end
+
+  test "#1267: a name inside a longer word does not address the character" do
+    rows = inn([@marit, @wil, @brenna])
+    assert listener(rows, "Is Maritown far?") == {:room, "brenna"}
+  end
 end
