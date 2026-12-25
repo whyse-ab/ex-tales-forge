@@ -29,7 +29,7 @@ Good design is design that is easier to change than the alternative. Every decis
    Tests show behaviour, health metrics show structure, real use shows value. Do not trust what you have not measured.
 
 7. Clever over clear → Write for the reader.
-   The next reader is a tired human or a fresh agent with no context. Plain names, small functions, structs over long argument lists, comments that say why.
+   The next reader is a tired human or a fresh agent with no context. Plain names, small functions, structs over long argument lists. Prefer clear names and tests over `#` comments. Keep `@spec` on public functions. Use `@doc` for executable `iex>` doctests, not for prose. Keep `@moduledoc` to 1–3 lines. The untestable prose in `lib/` can only shrink (`mix health.check`, decision 0121).
 
 ## Practices in Tales Forge
 - A turn is a pipeline of data transformations (Jev, premise check, mechanics, NPCs, prompt, GM, save), with side effects at the edges.

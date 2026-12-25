@@ -133,3 +133,4 @@ Each file has:
 - [0118, Compound travel-and-action turns go to the named place first](0118-compound-travel-goes-first.md)
 - [0119, Real leave: a character whose mind picks leave moves to an adjacent place](0119-real-leave.md)
 - [0120, Prefer boundary behaviour tests over internal unit tests](0120-prefer-boundary-behaviour-tests.md)
+- [0121, Drop the @doc requirement and ratchet down untestable prose](0121-untestable-prose-ratchet.md)

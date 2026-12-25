@@ -36,8 +36,11 @@ defmodule Mix.Tasks.Health.Check do
     * a function head has #{4} or more parameters and is not in the baseline
       (`wide_functions`, `Mix.Tasks.Health.Check.Params`), or a listed
       function gains parameters;
-    * a public function lacks a `@spec` or a `@doc` and is not in the
-      baseline (`undocumented_functions`, `Mix.Tasks.Health.Check.Specs`);
+    * a public function lacks a `@spec` and is not in the baseline
+      (`undocumented_functions`, `Mix.Tasks.Health.Check.Specs`);
+    * a `lib/` file has more untestable prose lines than at the base, or a
+      new `lib/` file has any (`untestable_prose`,
+      `Mix.Tasks.Health.Check.Prose`);
     * the touched `lib/` files that exist at the base do not score at least
       1 lower in total Credo ABC size, or one of them scores more than 10%
       (and more than 3) above its base score (`Mix.Tasks.Health.Check.Files`). New files are
@@ -57,7 +60,7 @@ defmodule Mix.Tasks.Health.Check do
   """
   use Mix.Task
 
-  alias Mix.Tasks.Health.Check.{Files, LiveViews, Params, Renames, Schemas, Specs, Tests}
+  alias Mix.Tasks.Health.Check.{Files, LiveViews, Params, Prose, Renames, Schemas, Specs, Tests}
 
   # The committed baseline that bases from before the base run still carry.
   @old_baseline "docs/health/baseline.json"
@@ -89,9 +92,11 @@ defmodule Mix.Tasks.Health.Check do
     else
       ref = opts[:base] || "origin/main"
       base = base_numbers(ref)
+      current = collect()
 
       report(
-        check(base, collect()) ++
+        check(base, current) ++
+          Prose.errors(base, current, Prose.new_files(ref)) ++
           limit_errors(base, @limits) ++ Files.check(ref) ++ Tests.check(ref),
         ref
       )
@@ -165,7 +170,8 @@ defmodule Mix.Tasks.Health.Check do
       "live_view_references" => LiveViews.references(LiveViews.files(), edges(plain)),
       "complex_functions" => complex_functions(),
       "wide_functions" => Params.collect(),
-      "undocumented_functions" => Specs.collect()
+      "undocumented_functions" => Specs.collect(),
+      "untestable_prose" => Prose.collect()
     }
 
     Map.put(numbers, "summary", summary(numbers))

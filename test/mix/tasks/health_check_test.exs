@@ -131,7 +131,7 @@ defmodule Mix.Tasks.Health.CheckTest do
     end
   end
 
-  describe "public functions without @spec or @doc" do
+  describe "public functions without @spec" do
     alias Mix.Tasks.Health.Check.Specs
 
     defp undocumented(list) do
@@ -143,39 +143,51 @@ defmodule Mix.Tasks.Health.CheckTest do
     end
 
     test "the same list or a shorter one passes" do
-      base = undocumented([{"A.f/1", ["@spec", "@doc"]}, {"A.g/0", ["@spec"]}])
+      base = undocumented([{"A.f/1", ["@spec"]}, {"A.g/0", ["@spec"]}])
       assert Check.check(base, base) == []
-      assert Check.check(base, undocumented([{"A.f/1", ["@doc"]}])) == []
+      assert Check.check(base, undocumented([{"A.f/1", ["@spec"]}])) == []
     end
 
-    test "a new function without a spec or a doc fails and names the fix" do
+    test "a new function without a spec fails and names the fix" do
       base = undocumented([{"A.f/1", ["@spec"]}])
 
       assert [msg] =
                Check.check(
                  base,
-                 undocumented([{"A.f/1", ["@spec"]}, {"B.h/2", ["@spec", "@doc"]}])
+                 undocumented([{"A.f/1", ["@spec"]}, {"B.h/2", ["@spec"]}])
                )
 
-      assert msg =~ "new public function without @spec and @doc: B.h/2 (lib/a.ex)"
-      assert msg =~ "Add @spec and @doc"
+      assert msg =~ "new public function without @spec: B.h/2 (lib/a.ex)"
+      assert msg =~ "Add @spec"
     end
 
-    test "a listed function that loses its doc fails" do
-      assert [msg] =
-               Check.check(
-                 undocumented([{"A.f/1", ["@spec"]}]),
-                 undocumented([{"A.f/1", ["@spec", "@doc"]}])
-               )
+    test "a public function without @doc passes" do
+      source = """
+      defmodule A do
+        @spec f(integer()) :: integer()
+        def f(a), do: a
+      end
+      """
 
-      assert msg =~ "without @doc: A.f/1"
+      assert Specs.missing(source, "lib/a.ex") == []
+    end
+
+    test "a base JSON with legacy @doc entries still enforces @spec" do
+      base = undocumented([{"A.f/1", ["@doc"]}, {"A.g/0", ["@spec", "@doc"]}])
+
+      assert Check.check(base, undocumented([{"A.g/0", ["@spec"]}])) == []
+
+      assert [msg] =
+               Check.check(base, undocumented([{"A.f/1", ["@spec"]}, {"A.g/0", ["@spec"]}]))
+
+      assert msg =~ "without @spec: A.f/1"
     end
 
     test "a baseline from before the rule has nothing to compare with" do
       assert Check.check(numbers(), undocumented([{"A.f/1", ["@spec"]}])) == []
     end
 
-    test "a spec on any clause, a when spec and a @moduledoc false module" do
+    test "a spec on any clause, a when spec and an @impl callback" do
       source = """
       defmodule A do
         @moduledoc false
@@ -184,6 +196,8 @@ defmodule Mix.Tasks.Health.CheckTest do
         def f(x), do: x
         def g, do: 1
         defp h, do: 1
+        @impl true
+        def init(a), do: a
       end
       """
 
