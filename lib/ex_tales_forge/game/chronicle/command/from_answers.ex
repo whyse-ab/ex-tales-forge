@@ -6,6 +6,7 @@ defmodule TalesForge.Game.Chronicle.Command.FromAnswers do
 
   alias TalesForge.Game.Chronicle.Command
   alias TalesForge.Game.Chronicle.Command.FromAnswers.Assemble
+  alias TalesForge.Game.Chronicle.Command.FromAnswers.Travel
   alias TalesForge.Game.Chronicle.Commands.Grammar
   alias TalesForge.Game.Chronicle.Commands.Seller
   alias TalesForge.Game.Chronicle.Facts
@@ -25,7 +26,7 @@ defmodule TalesForge.Game.Chronicle.Command.FromAnswers do
   def build({rows, character, menu}, text, answers) do
     with grammar when is_map(grammar) <- Enum.find(menu.verbs, &(&1.verb == answers[:verb])) do
       chosen = speech_unless_lead(grammar, {menu, answers, text})
-      grammar = travel_first(chosen, {menu, answers, text}, {rows, character})
+      grammar = Travel.first(chosen, {menu, answers, text}, {rows, character})
 
       filled =
         ItemWords.adjust_pick_up(
@@ -48,38 +49,6 @@ defmodule TalesForge.Game.Chronicle.Command.FromAnswers do
   end
 
   defp speech_unless_lead(grammar, _given), do: grammar
-
-  # Route a compound travel-and-action turn to `/go` first (#1202): Jev
-  # answers a place, `/go` is offered, the chosen non-`/go` verb requires a
-  # character, Jev answers no character, and the place is a known place other
-  # than the character's place.
-  defp travel_first(%{verb: verb} = grammar, {menu, answers, _text}, {rows, character})
-       when verb != "/go" do
-    go = Enum.find(menu.verbs, &(&1.verb == "/go"))
-
-    if go != nil and is_binary(answers[:place]) and answers[:person] == nil and
-         needs_character?(grammar) and elsewhere?(rows, character, answers[:place]),
-       do: go,
-       else: grammar
-  end
-
-  defp travel_first(grammar, _answers, _who), do: grammar
-
-  defp needs_character?(grammar),
-    do: Enum.any?(grammar.args, &(&1.type == :person and not &1.optional))
-
-  # True when the place words name a known place other than the character's place.
-  defp elsewhere?(rows, character, words) do
-    places = Movement.places(Facts.world(rows))
-    wanted = words |> String.downcase() |> String.trim() |> String.replace_prefix("the ", "")
-
-    named =
-      Enum.find(Map.keys(places), fn id ->
-        wanted in Movement.terms(id, Map.get(places, id, %{}))
-      end)
-
-    named != nil and named != Facts.place(rows, character)
-  end
 
   defp built({rows, character, text}, grammar, filled) do
     case missing(grammar, filled) do
