@@ -130,3 +130,4 @@ Each file has:
 - [0115, Data-driven character postures from live Chronicle facts](0115-data-driven-character-postures.md)
 - [0116, Character mind loop](0116-character-mind-loop.md)
 - [0117, Adventure blurb and premise are separate](0117-adventure-blurb-and-premise-are-separate.md)
+- [0118, Compound travel-and-action turns go to the named place first](0118-compound-travel-goes-first.md)

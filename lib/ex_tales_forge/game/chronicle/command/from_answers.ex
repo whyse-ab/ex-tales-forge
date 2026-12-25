@@ -5,6 +5,7 @@ defmodule TalesForge.Game.Chronicle.Command.FromAnswers do
   """
 
   alias TalesForge.Game.Chronicle.Command
+  alias TalesForge.Game.Chronicle.Command.FromAnswers.Assemble
   alias TalesForge.Game.Chronicle.Commands.Grammar
   alias TalesForge.Game.Chronicle.Commands.Seller
   alias TalesForge.Game.Chronicle.Facts
@@ -15,29 +16,30 @@ defmodule TalesForge.Game.Chronicle.Command.FromAnswers do
   @doc """
   The `Command` that Elixir builds from the slot `answers` of Jev
   (`%{verb: "/give", person: "brenna", item: "axe"}`) for the free `text` of
-  `actor` on `rows`, with Jev's `menu`: `{:ok, command}`, `{:clarify, reason}`
+  `character` on `rows`, with Jev's `menu`: `{:ok, command}`, `{:clarify, reason}`
   when a required argument has no answer, or nil when the verb is none or
   not offered.
   """
   @spec build({[Facts.row()], String.t(), map()}, String.t(), map()) ::
           {:ok, Command.t()} | {:clarify, map()} | nil
-  def build({rows, actor, menu}, text, answers) do
+  def build({rows, character, menu}, text, answers) do
     with grammar when is_map(grammar) <- Enum.find(menu.verbs, &(&1.verb == answers[:verb])) do
-      grammar = speech_unless_lead(grammar, {menu, answers, text})
+      chosen = speech_unless_lead(grammar, {menu, answers, text})
+      grammar = travel_first(chosen, {menu, answers, text}, {rows, character})
 
       filled =
         ItemWords.adjust_pick_up(
-          {rows, actor, text},
+          {rows, character, text},
           grammar,
           filled(grammar, {menu, answers, text})
         )
 
-      built({rows, actor, text}, grammar, filled)
+      built({rows, character, text}, grammar, filled)
     end
   end
 
   # An `/ask` that names no lead the character has is a plain question to the
-  # person (#1079): "Brenna, who knows about the mine?" is `/say`, so she
+  # character (#1079): "Brenna, who knows about the mine?" is `/say`, so she
   # answers it in a turn. A clarify would ask the player back about a lead.
   defp speech_unless_lead(%{verb: "/ask"} = ask, {menu, _answers, _text} = given) do
     if match?(%{type: :hook}, missing(ask, filled(ask, given))),
@@ -47,25 +49,58 @@ defmodule TalesForge.Game.Chronicle.Command.FromAnswers do
 
   defp speech_unless_lead(grammar, _given), do: grammar
 
-  defp built({rows, actor, text}, grammar, filled) do
+  # Route a compound travel-and-action turn to `/go` first (#1202): Jev
+  # answers a place, `/go` is offered, the chosen non-`/go` verb requires a
+  # character, Jev answers no character, and the place is a known place other
+  # than the character's place.
+  defp travel_first(%{verb: verb} = grammar, {menu, answers, _text}, {rows, character})
+       when verb != "/go" do
+    go = Enum.find(menu.verbs, &(&1.verb == "/go"))
+
+    if go != nil and is_binary(answers[:place]) and answers[:person] == nil and
+         needs_character?(grammar) and elsewhere?(rows, character, answers[:place]),
+       do: go,
+       else: grammar
+  end
+
+  defp travel_first(grammar, _answers, _who), do: grammar
+
+  defp needs_character?(grammar),
+    do: Enum.any?(grammar.args, &(&1.type == :person and not &1.optional))
+
+  # True when the place words name a known place other than the character's place.
+  defp elsewhere?(rows, character, words) do
+    places = Movement.places(Facts.world(rows))
+    wanted = words |> String.downcase() |> String.trim() |> String.replace_prefix("the ", "")
+
+    named =
+      Enum.find(Map.keys(places), fn id ->
+        wanted in Movement.terms(id, Map.get(places, id, %{}))
+      end)
+
+    named != nil and named != Facts.place(rows, character)
+  end
+
+  defp built({rows, character, text}, grammar, filled) do
     case missing(grammar, filled) do
-      nil -> ok_command({rows, actor, text}, grammar, filled)
-      %{type: :place} = arg -> fill_way_out({rows, actor, text}, grammar, {filled, arg})
+      nil -> ok_command({rows, character, text}, grammar, filled)
+      %{type: :place} = arg -> fill_way_out({rows, character, text}, grammar, {filled, arg})
       arg -> missing_clarify(grammar, arg, text)
     end
   end
 
-  defp ok_command({rows, actor, text}, grammar, filled) do
+  defp ok_command({rows, character, text}, grammar, filled) do
     args = Map.new(filled, fn {arg, value} -> {Command.slot(arg.type), value} end)
-    Seller.fill(rows, said({rows, actor}, grammar, {args, text}))
+    Seller.fill(rows, Assemble.command({rows, character}, grammar, {args, text}))
   end
 
-  defp fill_way_out({rows, actor, text}, grammar, {filled, arg}) do
+  defp fill_way_out({rows, character, text}, grammar, {filled, arg}) do
     place =
-      Intent.way_out_text?(text) && Movement.way_out(Facts.world(rows), Facts.place(rows, actor))
+      Intent.way_out_text?(text) &&
+        Movement.way_out(Facts.world(rows), Facts.place(rows, character))
 
     if is_binary(place),
-      do: ok_command({rows, actor, text}, grammar, [{arg, place} | filled]),
+      do: ok_command({rows, character, text}, grammar, [{arg, place} | filled]),
       else: missing_clarify(grammar, arg, text)
   end
 
@@ -90,55 +125,6 @@ defmodule TalesForge.Game.Chronicle.Command.FromAnswers do
     Enum.find(grammar.args, fn arg ->
       not arg.optional and not List.keymember?(filled, arg, 0)
     end)
-  end
-
-  defp said({rows, actor}, %{verb: "/say"} = grammar, {args, text}) do
-    {who, typed} = Command.resolve(rows, :who, args[:who])
-
-    %Command{
-      verb: :say,
-      grammar: grammar,
-      actor: actor,
-      words: String.trim(text),
-      who: who,
-      typed: if(typed, do: %{who: typed}, else: %{}),
-      input: text
-    }
-  end
-
-  defp said(who, grammar, {args, text}) do
-    args = counted(grammar, args)
-    Command.new(who, grammar, {named(grammar, args), text})
-  end
-
-  defp named(grammar, args) do
-    Map.new(grammar.args, fn arg -> {arg.name, args[Command.slot(arg.type)]} end)
-    |> Map.reject(fn {_name, value} -> is_nil(value) end)
-  end
-
-  defp counted(grammar, args) do
-    case {Enum.find(grammar.args, &(Command.slot(&1.type) == :what)), args[:what]} do
-      {%{type: type}, value} when is_binary(value) ->
-        Map.put(args, :what, count(type, value))
-
-      _other ->
-        args
-    end
-  end
-
-  defp count(type, value) do
-    case Grammar.read(type, value |> String.downcase() |> String.split()) do
-      {:ok, {:coins, _copper} = coins} -> coins
-      {:ok, {want, item}} -> {want, cased(value, item)}
-      _unclear -> {:all, value}
-    end
-  end
-
-  defp cased(value, item) do
-    case Regex.run(~r/#{Regex.escape(item)}/iu, value) do
-      [match] -> match
-      _none -> item
-    end
   end
 
   defp value(%{type: :words}, {_menu, _answers, text}), do: String.trim(text)
