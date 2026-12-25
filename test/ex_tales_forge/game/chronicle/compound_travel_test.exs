@@ -59,13 +59,13 @@ defmodule TalesForge.Game.Chronicle.CompoundTravelTest do
     assert menu.person == "osric vane"
   end
 
-  defp built(id, me, answers) do
+  defp built(id, me, answers, text \\ @text) do
     rows = rows(id)
-    Command.FromAnswers.build({rows, me, Allowed.commands(rows, me)}, @text, answers)
+    Command.FromAnswers.build({rows, me, Allowed.commands(rows, me)}, text, answers)
   end
 
-  defp read(answers),
-    do: Application.put_env(:ex_tales_forge, :chronicle_talk_reads, %{@text => answers})
+  defp read(answers, text \\ @text),
+    do: Application.put_env(:ex_tales_forge, :chronicle_talk_reads, %{text => answers})
 
   describe "compound travel and give" do
     test "with two other characters here, the turn goes to the Valley Inn", %{id: id, me: me} do
@@ -109,10 +109,13 @@ defmodule TalesForge.Game.Chronicle.CompoundTravelTest do
       assert place(id, me) == "market_square"
     end
 
-    test "/give to a character here builds /give, also when a place is named", %{id: id, me: me} do
+    # The text asks to travel ("head back to"), so #1249 routes to /go even
+    # though Jev answers a character who is here.
+    test "/give to a character here builds /go when the text asks to travel", %{id: id, me: me} do
       at_square(id, me)
 
-      assert {:ok, %Command{verb: :give}} = built(id, me, %{@answers | person: "Osric Vane"})
+      assert {:ok, %Command{verb: :go, where: "Valley Inn"}} =
+               built(id, me, %{@answers | person: "Osric Vane"})
     end
 
     test "/give with the current place named behaves as before", %{id: id, me: me} do
@@ -124,6 +127,68 @@ defmodule TalesForge.Game.Chronicle.CompoundTravelTest do
 
       only_osric(id)
       assert {:ok, %Command{verb: :give}} = built(id, me, answers)
+    end
+  end
+
+  describe "explicit travel while the named character is here (#1249)" do
+    @smithy "go to the smithy and ask Osric about the ledger"
+
+    test "\"go to the smithy and ask Osric about the ledger\" goes to Brask's forge", %{
+      id: id,
+      me: me
+    } do
+      at_square(id, me)
+      answers = %{verb: "/say", person: "Osric Vane", place: "the smithy"}
+
+      assert {:ok, %Command{verb: :go, where: "the smithy"}} = built(id, me, answers, @smithy)
+
+      read(answers, @smithy)
+      said = Talk.player(id, me, @smithy)
+      assert %Command{verb: :go} = said.command
+      assert {:ok, _} = said.outcome
+      assert place(id, me) == "smithy"
+    end
+
+    test "\"ask Osric about the smithy\" stays /say in Market Square", %{id: id, me: me} do
+      at_square(id, me)
+      text = "ask Osric about the smithy"
+      answers = %{verb: "/say", person: "Osric Vane", place: "the smithy"}
+
+      assert {:ok, %Command{verb: :say}} = built(id, me, answers, text)
+
+      read(answers, text)
+      said = Talk.player(id, me, text)
+      assert %Command{verb: :say} = said.command
+      assert place(id, me) == "market_square"
+    end
+
+    test "\"give Osric the letter from the Valley Inn\" stays /give in Market Square", %{
+      id: id,
+      me: me
+    } do
+      at_square(id, me)
+      text = "give Osric the letter from the Valley Inn"
+      answers = %{verb: "/give", person: "Osric Vane", place: "Valley Inn", item: "letter"}
+
+      assert {:ok, %Command{verb: :give}} = built(id, me, answers, text)
+
+      read(answers, text)
+      said = Talk.player(id, me, text)
+      assert %Command{verb: :give} = said.command
+      assert place(id, me) == "market_square"
+    end
+
+    test "travel phrasing that names the current place stays /say", %{id: id, me: me} do
+      at_square(id, me)
+      text = "go to Market Square and ask Osric about the ledger"
+      answers = %{verb: "/say", person: "Osric Vane", place: "Market Square"}
+
+      assert {:ok, %Command{verb: :say}} = built(id, me, answers, text)
+
+      read(answers, text)
+      said = Talk.player(id, me, text)
+      assert %Command{verb: :say} = said.command
+      assert place(id, me) == "market_square"
     end
   end
 end
