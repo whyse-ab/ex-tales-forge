@@ -12,6 +12,7 @@ defmodule TalesForge.Characters.Cast.FirstMeetingTest do
   doctest TalesForge.Characters.Cast.FirstMeeting
 
   @fixture "test/fixtures/first_meeting/ezzor_turn_19.json" |> File.read!() |> Jason.decode!()
+  @wil hd(Map.keys(@fixture["expect"]))
 
   defp npc(memories), do: %{runtime_state: %{"memories" => memories}}
 
@@ -64,7 +65,7 @@ defmodule TalesForge.Characters.Cast.FirstMeetingTest do
 
       for {id, want} <- @fixture["expect"], do: assert(to_string(marks[id]) == want)
 
-      sheet = Characters.sheet(session.id, "wil_carrow", character: @fixture["character"])
+      sheet = Characters.sheet(session.id, @wil, character: @fixture["character"])
       assert sheet =~ ~s("meeting": "first_meeting")
 
       gm = Roster.format_gm_sections(session.id, present)
@@ -76,12 +77,12 @@ defmodule TalesForge.Characters.Cast.FirstMeetingTest do
       :ok =
         Roster.record_memory(%Roster.Note{
           session_id: session.id,
-          npc_id: "wil_carrow",
+          npc_id: @wil,
           summary: "Ezzor asked about the mules.",
           tick: 19
         })
 
-      sheet = Characters.sheet(session.id, "wil_carrow", character: "Ezzor")
+      sheet = Characters.sheet(session.id, @wil, character: "Ezzor")
       assert sheet =~ ~s("meeting": "has_met")
     end
   end

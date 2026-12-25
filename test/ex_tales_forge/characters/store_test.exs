@@ -1,6 +1,7 @@
 defmodule TalesForge.Characters.StoreTest do
   use TalesForge.DataCase, async: true
 
+  alias TalesForge.AdventureIds, as: Ids
   alias TalesForge.Characters
   alias TalesForge.Characters.People
 
@@ -11,6 +12,12 @@ defmodule TalesForge.Characters.StoreTest do
   alias TalesForge.Game.Sessions
   alias TalesForge.Repo
   alias TalesForge.World.Pack
+
+  @player Ids.player_id()
+  @keeper Ids.keeper_id()
+  @prospector Ids.character_ids() |> Enum.find(&String.starts_with?(&1, "prospector"))
+  @steward Ids.character_ids()
+           |> Enum.find(&(Ids.character(&1)["default_location_id"] == Ids.sibling_place_id()))
 
   defp create(attrs) do
     {:ok, session} = Sessions.create_session(Map.merge(%{name: "Characters"}, attrs))
@@ -104,19 +111,19 @@ defmodule TalesForge.Characters.StoreTest do
         Map.take(Map.from_struct(c.stats), ~w(str dex con int wis cha)a)
       end
 
-      inst = People.get(a.id, "prospector")
+      inst = People.get(a.id, @prospector)
 
       assert inst.personality["stats"] ==
-               People.get(a.id, "prospector").personality["stats"]
+               People.get(a.id, @prospector).personality["stats"]
 
-      for slug <- ~w(innkeep guild_steward prospector) do
+      for slug <- [@keeper, @steward, @prospector] do
         assert Enum.all?(Map.values(stats.(a, slug)), &(&1 in 9..11))
         assert Enum.all?(Map.values(stats.(b, slug)), &(&1 in 9..11))
       end
 
       # 18 values that each vary by -1/0/+1: the same for two sessions has odds of about 1 in 3^18.
-      assert Enum.map(~w(innkeep guild_steward prospector), &stats.(a, &1)) !=
-               Enum.map(~w(innkeep guild_steward prospector), &stats.(b, &1))
+      assert Enum.map([@keeper, @steward, @prospector], &stats.(a, &1)) !=
+               Enum.map([@keeper, @steward, @prospector], &stats.(b, &1))
     end
 
     test "crossroads: Elara plus the priv/npcs characters" do
@@ -140,12 +147,12 @@ defmodule TalesForge.Characters.StoreTest do
           owner_player_id: "player-1"
         })
 
-      elara = Store.get_by_slug(session.id, "elara_hald")
+      elara = Store.get_by_slug(session.id, @player)
 
       assert {elara.controller, elara.controller_ref, elara.owner_player_id} ==
                {"bot", "paul", "player-1"}
 
-      innkeep = Store.get_by_slug(session.id, "innkeep")
+      innkeep = Store.get_by_slug(session.id, @keeper)
       assert {innkeep.controller, innkeep.owner_player_id} == {"gm", nil}
       assert Repo.get!(GameSession, session.id).name == "Characters"
     end
@@ -169,7 +176,7 @@ defmodule TalesForge.Characters.StoreTest do
 
     test "deleting the session deletes its characters and memories" do
       session = create(%{adventure_id: "tin_valley"})
-      elara = Store.get_by_slug(session.id, "elara_hald")
+      elara = Store.get_by_slug(session.id, @player)
       {:ok, _} = Store.add_memory(elara, %{kind: "memory", text: "Arrived", tick: 1})
 
       Repo.delete!(Repo.get!(GameSession, session.id))
@@ -191,8 +198,8 @@ defmodule TalesForge.Characters.StoreTest do
           payload: %{"text" => "The Guild post was torn down"}
         })
 
-      steward = Store.get_by_slug(session.id, "guild_steward")
-      innkeep = Store.get_by_slug(session.id, "innkeep")
+      steward = Store.get_by_slug(session.id, @steward)
+      innkeep = Store.get_by_slug(session.id, @keeper)
 
       {:ok, _} =
         Store.add_memory(steward, %{
@@ -224,7 +231,7 @@ defmodule TalesForge.Characters.StoreTest do
 
     test "memory validation" do
       session = create(%{adventure_id: "tin_valley"})
-      elara = Store.get_by_slug(session.id, "elara_hald")
+      elara = Store.get_by_slug(session.id, @player)
 
       assert {:error, cs} = Store.add_memory(elara, %{kind: "gossip", text: "x"})
       assert %{kind: [_]} = errors_on(cs)
@@ -307,7 +314,7 @@ defmodule TalesForge.Characters.StoreTest do
                Repo.insert(
                  Characters.Schemas.GameCharacter.changeset(
                    %Characters.Schemas.GameCharacter{},
-                   attrs(session, %{slug: "innkeep"})
+                   attrs(session, %{slug: @keeper})
                  )
                )
 

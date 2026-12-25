@@ -21,8 +21,8 @@ defmodule TalesForge.Game.Rules.RestTest do
         "name" => "The Weary Pilgrim",
         "blurb" => "A low-ceilinged tavern smelling of woodsmoke and spilled ale."
       },
-      "valley_inn" => %{"name" => "Valley Inn", "aliases" => ["the inn"]},
-      "mine_workings" => %{"name" => "Mine Workings", "fixtures" => ["cot"]}
+      "village_inn" => %{"name" => "Valley Inn", "aliases" => ["the inn"]},
+      "workings" => %{"name" => "Mine Workings", "fixtures" => ["cot"]}
     }
   }
 
@@ -38,8 +38,8 @@ defmodule TalesForge.Game.Rules.RestTest do
   describe "rest places" do
     test "an inn, a tavern and a place with a cot are rest places" do
       assert Rest.rest_place?(@square_world, "weary_pilgrim")
-      assert Rest.rest_place?(@square_world, "valley_inn")
-      assert Rest.rest_place?(@square_world, "mine_workings")
+      assert Rest.rest_place?(@square_world, "village_inn")
+      assert Rest.rest_place?(@square_world, "workings")
     end
 
     test "a square is not a rest place" do

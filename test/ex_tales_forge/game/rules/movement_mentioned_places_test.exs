@@ -8,6 +8,7 @@ defmodule TalesForge.Game.Rules.MovementMentionedPlacesTest do
   """
   use TalesForge.DataCase, async: true
 
+  alias TalesForge.AdventureIds, as: Ids
   alias TalesForge.Game.Checks.PremiseCheck
   alias TalesForge.Game.Context
   alias TalesForge.Game.Intent
@@ -15,6 +16,9 @@ defmodule TalesForge.Game.Rules.MovementMentionedPlacesTest do
   alias TalesForge.Game.Rules.Movement
   alias TalesForge.Game.Sessions
   alias TalesForge.Game.Turn.State
+
+  @square Ids.place_id_called("the square")
+  @west_road Ids.place_id_called("west road")
 
   defp play(session, text) do
     context = Context.build_intent_context(session)
@@ -41,12 +45,11 @@ defmodule TalesForge.Game.Rules.MovementMentionedPlacesTest do
     # not read as `/go` plays as words (#947): the turn narrates it and
     # moves no one. The heuristic reading still names the place.
     for {text, type, target} <- [
-          {"I head out to the west road", :move, "west_road"},
+          {"I head out to the west road", :move, @west_road},
           {"I throw a log on the fire to cut off the chill", :other, nil},
-          {"I step out into the square", :move, "market_square"},
-          {"I head out toward the market square to claim the orc nest job", :move,
-           "market_square"},
-          {"I go to the square and then up to the cut", :move, "market_square"}
+          {"I step out into the square", :move, @square},
+          {"I head out toward the market square to claim the orc nest job", :move, @square},
+          {"I go to the square and then up to the cut", :move, @square}
         ] do
       @case {text, type, target}
       test text, %{session: session} do
@@ -54,7 +57,7 @@ defmodule TalesForge.Game.Rules.MovementMentionedPlacesTest do
         {raw, h} = play(session, text)
         assert {raw.action_type, raw.target} == {type, target}
         assert {h.handler, h.state_hints} == {"narrate", %{}}
-        assert session.world_state["location_id"] == "valley_inn"
+        assert session.world_state["location_id"] == Ids.start_place_id()
       end
     end
   end

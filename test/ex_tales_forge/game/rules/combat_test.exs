@@ -169,9 +169,9 @@ defmodule TalesForge.Game.Rules.CombatTest do
 
     test "the attacker id is the attacker's own, with no \"player\" default (10c-c)" do
       rolls = %{attack: 2, counter_chance: 0.99}
-      elara = Map.put(@player, "id", "elara_voss")
+      elara = Map.put(@player, "id", "attacker_one")
 
-      assert Combat.exchange({f(elara), f(@guard)}, nil, rolls)["attacker_id"] == "elara_voss"
+      assert Combat.exchange({f(elara), f(@guard)}, nil, rolls)["attacker_id"] == "attacker_one"
       assert Combat.exchange({f(@guard), f(elara)}, nil, rolls)["attacker_id"] == "gate_guard"
 
       assert Combat.exchange({f(Map.delete(elara, "id")), f(@guard)}, nil, rolls)["attacker_id"] ==
@@ -262,20 +262,20 @@ defmodule TalesForge.Game.Rules.CombatTest do
   end
 
   describe "target/3" do
-    @world %{"location_id" => "market_square", "present_npcs" => ["guild_steward", "innkeep"]}
+    @world %{"location_id" => "square", "present_npcs" => ["a_steward", "b_keeper"]}
 
     defp member(slug, fields), do: struct(%GameCharacter{slug: slug}, fields)
 
     defp cast do
       %{
-        "guild_steward" => member("guild_steward", name: "Osric Vane"),
-        "innkeep" => member("innkeep", name: "Brenna Holt")
+        "a_steward" => member("a_steward", name: "Osric Vane"),
+        "b_keeper" => member("b_keeper", name: "Brenna Holt")
       }
     end
 
     test "the Jev target id or a name in the text gives the NPC" do
-      assert Combat.target("innkeep", "I punch her", {@world, cast()}) == {:npc, "innkeep"}
-      assert Combat.target(nil, "I stab Brenna", {@world, cast()}) == {:npc, "innkeep"}
+      assert Combat.target("b_keeper", "I punch her", {@world, cast()}) == {:npc, "b_keeper"}
+      assert Combat.target(nil, "I stab Brenna", {@world, cast()}) == {:npc, "b_keeper"}
     end
 
     test "an unclear target asks the player with the names of the people here" do
@@ -289,20 +289,20 @@ defmodule TalesForge.Game.Rules.CombatTest do
     end
 
     test "a minor foe in the scene is found again by its word" do
-      foe = member("foe_miner", name: "a miner", minor: true, location_id: "market_square")
+      foe = member("foe_miner", name: "a miner", minor: true, location_id: "square")
       cast = Map.put(cast(), "foe_miner", foe)
 
       assert Combat.target(nil, "I hit the miner again", {@world, cast}) == {:npc, "foe_miner"}
     end
 
     test "a dead NPC is not a target" do
-      cast = put_in(cast()["guild_steward"].vitality, "dead")
+      cast = put_in(cast()["a_steward"].vitality, "dead")
       assert Combat.target(nil, "I stab Osric", {@world, cast}) == {:unclear, ["Brenna Holt"]}
     end
   end
 
   describe "book/3" do
-    @at %{"location_id" => "market_square", "world_tick" => 40}
+    @at %{"location_id" => "square", "world_tick" => 40}
 
     test "wounds go to the defender's character, and going down emits npc.down" do
       cast = %{"gate_guard" => %GameCharacter{slug: "gate_guard", name: "Gate Guard"}}
@@ -336,7 +336,7 @@ defmodule TalesForge.Game.Rules.CombatTest do
 
       {cast, _events} = Combat.book(%{}, @at, {ex, foe})
 
-      assert %GameCharacter{minor: true, lifetime: :scene, location_id: "market_square"} =
+      assert %GameCharacter{minor: true, lifetime: :scene, location_id: "square"} =
                cast["foe_miner"]
 
       assert cast["foe_miner"].vitality == ex["defender_vitality"]

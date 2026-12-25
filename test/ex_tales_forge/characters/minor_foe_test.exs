@@ -6,6 +6,7 @@ defmodule TalesForge.Characters.MinorFoeTest do
   """
   use TalesForge.DataCase, async: true
 
+  alias TalesForge.AdventureIds, as: Ids
   alias TalesForge.Characters
 
   alias TalesForge.Characters.{Defaults, Store}
@@ -14,6 +15,10 @@ defmodule TalesForge.Characters.MinorFoeTest do
   alias TalesForge.Game.Rules.Combat
   alias TalesForge.Game.Schemas.GameSession
   alias TalesForge.Game.Sessions
+
+  @keeper Ids.keeper_id()
+  @start Ids.start_place_id()
+  @yard Ids.place_id_called("the yard")
 
   setup do
     {:ok, session} = Sessions.create_session(%{name: "Foes", adventure_id: "tin_valley"})
@@ -92,7 +97,7 @@ defmodule TalesForge.Characters.MinorFoeTest do
 
   test "an old world with npc_state and npc_moods: read as if absent, gone after the next turn",
        %{session: session} do
-    old = %{"npc_state" => %{"foe_x" => %{"minor" => true}}, "npc_moods" => %{"innkeep" => %{}}}
+    old = %{"npc_state" => %{"foe_x" => %{"minor" => true}}, "npc_moods" => %{@keeper => %{}}}
     {:ok, id} = Ecto.UUID.dump(session.id)
 
     Repo.query!(
@@ -119,9 +124,9 @@ defmodule TalesForge.Characters.MinorFoeTest do
       foe =
         {"foe_guard", "a guard"}
         |> Combat.minor_foe(Defaults.rules("tin_valley"), 7)
-        |> Map.put(:location_id, "valley_inn")
+        |> Map.put(:location_id, @start)
 
-      far = %{foe | slug: "foe_far", location_id: "inn_yard"}
+      far = %{foe | slug: "foe_far", location_id: @yard}
       cast = session.id |> Store.cast() |> Map.merge(%{"foe_guard" => foe, "foe_far" => far})
 
       {:ok, _} =
@@ -149,7 +154,7 @@ defmodule TalesForge.Characters.MinorFoeTest do
 
       rest = %{
         "kind" => "time.passed",
-        "location_id" => "valley_inn",
+        "location_id" => @start,
         "payload" => %{"delta_ticks" => 32}
       }
 

@@ -6,6 +6,7 @@ defmodule TalesForge.Game.Rules.ActionsTurnTest do
   """
   use TalesForge.DataCase, async: true
 
+  alias TalesForge.AdventureIds, as: Ids
   alias TalesForge.Game.Actions.IntentExtraction
   alias TalesForge.Game.Actions.SingleAction
   alias TalesForge.Game.Checks.PremiseCheck
@@ -35,16 +36,22 @@ defmodule TalesForge.Game.Rules.ActionsTurnTest do
   end
 
   test "a move to an exit plays as words; `/go` to the exit moves", %{session: session} do
-    turn = play(session, {"I head out to the market square", :move, "market_square", %{}})
+    turn =
+      play(
+        session,
+        {"I head out to the market square", :move, Ids.place_id_called("the square"), %{}}
+      )
+
     assert turn.outcome.handler.handler == "narrate"
-    assert Sessions.get_session!(session.id).world_state["location_id"] == "valley_inn"
+    assert Sessions.get_session!(session.id).world_state["location_id"] == Ids.start_place_id()
 
     me = TalesForge.Game.Chronicle.Cast.player(session.id)
 
     assert %{outcome: {:ok, _}} =
              TalesForge.Game.slash_command(session.id, me, "/go market square")
 
-    assert Sessions.get_session!(session.id).world_state["location_id"] == "market_square"
+    assert Sessions.get_session!(session.id).world_state["location_id"] ==
+             Ids.place_id_called("the square")
   end
 
   test "a wait takes the wait handler with its ticks", %{session: session} do

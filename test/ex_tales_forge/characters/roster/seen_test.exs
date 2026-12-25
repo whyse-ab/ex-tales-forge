@@ -11,6 +11,7 @@ defmodule TalesForge.Characters.Roster.SeenTest do
 
   @moduletag :capture_log
 
+  alias TalesForge.AdventureIds, as: Ids
   alias TalesForge.AI.Prompt.Assemble
   alias TalesForge.AI.Prompt.Files
   alias TalesForge.Characters.People
@@ -25,6 +26,8 @@ defmodule TalesForge.Characters.Roster.SeenTest do
   alias TalesForge.Game.Context
   alias TalesForge.Game.Sessions
 
+  @keeper Ids.keeper_id()
+
   @secret "I keep a second ledger under the floor of the cellar"
   @memory "The drover paid two silver for a room."
 
@@ -33,7 +36,7 @@ defmodule TalesForge.Characters.Roster.SeenTest do
     clear_chronicle!(session.id)
     _started = Chronicle.run(session.id, :start)
 
-    brenna = People.get(session.id, "innkeep")
+    brenna = People.get(session.id, @keeper)
 
     People.update!(
       brenna,
@@ -113,12 +116,12 @@ defmodule TalesForge.Characters.Roster.SeenTest do
     {_scene, gm, _context} = prompts(id)
     refute gm =~ "Brenna Holt"
 
-    Chronicle.run(id, {:know, Cast.player(id), Session.id(id, "innkeep")})
+    Chronicle.run(id, {:know, Cast.player(id), Session.id(id, @keeper)})
     {scene, gm, _context} = prompts(id)
 
     for prompt <- [scene, gm] do
       assert prompt =~ ~s("name": "Brenna Holt")
-      assert prompt =~ ~s("id": "innkeep")
+      assert prompt =~ ~s("id": "#{@keeper}")
       refute prompt =~ "Marit Harrow"
       refute prompt =~ @secret
     end
