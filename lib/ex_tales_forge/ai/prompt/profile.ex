@@ -58,6 +58,7 @@ defmodule TalesForge.AI.Prompt.Profile do
       Sections.RestGrowth,
       Sections.PlayerRequest,
       Sections.Leave,
+      Sections.Interjection,
       Sections.StateFacts
     ]
   end

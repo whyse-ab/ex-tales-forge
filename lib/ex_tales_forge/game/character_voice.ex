@@ -10,6 +10,7 @@ defmodule TalesForge.Game.CharacterVoice do
   """
 
   alias TalesForge.Characters.Mind
+  alias TalesForge.Game.CharacterVoice.MindStep.Interjection
   alias TalesForge.Game.CharacterVoice.MindStep.Leave
   alias TalesForge.Game.CharacterVoice.PostureFacts
   alias TalesForge.Game.CharacterVoice.Speaker
@@ -49,6 +50,7 @@ defmodule TalesForge.Game.CharacterVoice do
         Talk.section(session.id, me, player),
         Context.player_request_section(context),
         mind_tail(context),
+        Interjection.section(context),
         Speaker.this_turn(context.npc_hooks.ask, Names.shown(rows, me, player))
       ]
       |> Enum.reject(&(&1 in [nil, ""]))

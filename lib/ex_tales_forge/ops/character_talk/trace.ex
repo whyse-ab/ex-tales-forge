@@ -28,7 +28,7 @@ defmodule TalesForge.Ops.CharacterTalk.Trace do
        "posture: #{d.posture_before} -> #{d.posture_id}",
        "pressure: #{d.pressure} | strategy: #{d.strategy}",
        "witnesses: #{witnesses} (posture witness: #{posture_witness}) | evidence: #{evidence}"
-     ] ++ roll_lines(d) ++ leave_lines(step))
+     ] ++ roll_lines(d) ++ leave_lines(step) ++ interjection_lines(step))
     |> Enum.join("\n")
   end
 
@@ -40,6 +40,10 @@ defmodule TalesForge.Ops.CharacterTalk.Trace do
   defp leave_lines(%{leave: %{from_name: from, name: to}}), do: ["leave: #{from} -> #{to}"]
   defp leave_lines(%{leave: :stays}), do: ["leave: stays, no route"]
   defp leave_lines(_step), do: []
+
+  defp interjection_lines(%{interjection: %{slug: slug}}), do: ["interjection: #{slug}"]
+  defp interjection_lines(%{interjection: :cooldown}), do: ["interjection: none (cooldown)"]
+  defp interjection_lines(_step), do: []
 
   @doc "REPL trace block."
   @spec block(map() | nil) :: String.t()

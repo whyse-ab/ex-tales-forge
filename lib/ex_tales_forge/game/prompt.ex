@@ -16,6 +16,7 @@ defmodule TalesForge.Game.Prompt do
   alias TalesForge.Game.Actions.PlayerAction
   alias TalesForge.Game.CharacterVoice
   alias TalesForge.Game.CharacterVoice.MindStep
+  alias TalesForge.Game.CharacterVoice.MindStep.Interjection
   alias TalesForge.Game.CharacterVoice.MindStep.Leave
   alias TalesForge.Game.Chronicle.Ask
   alias TalesForge.Game.Chronicle.Hooks
@@ -117,7 +118,7 @@ defmodule TalesForge.Game.Prompt do
     Map.merge(context, %{
       npc_hooks: hooks,
       character_voice: npc,
-      mind_step: MindStep.for_turn(turn, hooks.ask, npc)
+      mind_step: Interjection.put(MindStep.for_turn(turn, hooks.ask, npc), turn)
     })
   end
 
