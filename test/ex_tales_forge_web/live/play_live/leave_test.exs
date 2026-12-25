@@ -1,6 +1,7 @@
 defmodule TalesForgeWeb.PlayLive.LeaveTest do
   # #1259: when a character walks out via real leave, Present drops them on the
   # same turn without waiting for a follow-up turn or reload.
+  # async: false - stub_llm sets the global LLM_PROVIDER and XAI_API_KEY env
   use TalesForgeWeb.ConnCase, async: false
 
   import Ecto.Query
