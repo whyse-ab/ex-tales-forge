@@ -9,26 +9,25 @@ defmodule TalesForgeWeb.CreationLive.Premade do
   import Phoenix.LiveView, only: [push_navigate: 2, put_flash: 3]
 
   alias Phoenix.LiveView.Socket
-  alias TalesForge.Characters.Premade
+  alias TalesForge.Game
 
   @spec begin(Socket.t(), String.t() | nil) :: Socket.t()
-  def begin(socket, owner) do
+  def begin(%{assigns: %{premade: %{"name" => name}}} = socket, owner) when is_binary(name) do
     %{adventure: adventure, adventure_name: title} = socket.assigns
 
-    case Premade.start(owner, adventure, title) do
+    attrs = %{owner: owner, adventure_id: adventure, name: "#{title} · #{name}"}
+
+    case Game.create_session(attrs) do
       {:ok, session} ->
         socket |> assign(:beginning, true) |> push_navigate(to: ~p"/play/#{session.id}")
 
       {:error, _reason} ->
-        put_flash(socket, :error, "Could not begin the tale. Please try again.")
+        failed(socket)
     end
   end
 
-  @spec not_on_shelf(Socket.t()) :: {:ok, Socket.t()}
-  def not_on_shelf(socket) do
-    {:ok,
-     socket
-     |> put_flash(:error, "That tale isn't on the shelf yet.")
-     |> push_navigate(to: ~p"/")}
-  end
+  def begin(socket, _owner), do: failed(socket)
+
+  defp failed(socket),
+    do: put_flash(socket, :error, "Could not begin the tale. Please try again.")
 end

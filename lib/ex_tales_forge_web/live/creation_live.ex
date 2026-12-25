@@ -41,7 +41,7 @@ defmodule TalesForgeWeb.CreationLive do
 
   alias TalesForge.World.Adventures
   alias TalesForgeWeb.CreationFoot
-  alias TalesForgeWeb.CreationLive.{Beginning, Edits, Page, Struck, Talk, Tweaks}
+  alias TalesForgeWeb.CreationLive.{Beginning, Edits, Open, Page, Talk, Tweaks}
   alias TalesForgeWeb.{CreationMargin, CreationPage}
   alias TalesForgeWeb.CreationPlayAs
   alias TalesForgeWeb.CreationPrologue
@@ -57,12 +57,12 @@ defmodule TalesForgeWeb.CreationLive do
     case Adventures.fetch(id) do
       {:ok, %Adventures{} = adventure} ->
         case Page.init(socket, adventure, params["draft_id"]) do
-          {:ok, socket} -> {:ok, socket |> Struck.clear() |> Talk.resume()}
+          {:ok, socket} -> {:ok, Open.page(socket, adventure.id)}
           :error -> raise DraftNotFound
         end
 
       :error ->
-        TalesForgeWeb.CreationLive.Premade.not_on_shelf(socket)
+        TalesForgeWeb.CreationLive.Shelf.not_on_shelf(socket)
     end
   end
 
@@ -103,7 +103,7 @@ defmodule TalesForgeWeb.CreationLive do
         :if={@stage == :prologue}
         module={CreationPlayAs}
         id="creation-play-as-prologue"
-        premade={TalesForge.Characters.Premade.fetch(@adventure)}
+        premade={@premade}
         owner={@owner}
         adventure={@adventure}
         adventure_name={@adventure_name}
@@ -127,7 +127,7 @@ defmodule TalesForgeWeb.CreationLive do
       <.live_component
         module={CreationPlayAs}
         id="creation-play-as"
-        premade={TalesForge.Characters.Premade.fetch(@adventure)}
+        premade={@premade}
         owner={@owner}
         adventure={@adventure}
         adventure_name={@adventure_name}
