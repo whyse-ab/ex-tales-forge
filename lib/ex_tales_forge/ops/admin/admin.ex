@@ -27,7 +27,7 @@ defmodule TalesForge.Ops.Admin do
   alias TalesForge.Characters
   alias TalesForge.Game.Schemas.GameSession
   alias TalesForge.Game.Schemas.Turn
-  alias TalesForge.Ops.Admin.{TurnDiff, TurnView}
+  alias TalesForge.Ops.Admin.{Games, TurnDiff, TurnView}
   alias TalesForge.Ops.Admin.TurnDiff.Hunks
   alias TalesForge.Repo
   alias TalesForge.World.Schemas.Scene
@@ -51,25 +51,16 @@ defmodule TalesForge.Ops.Admin do
   end
 
   @doc "Every session, newest first, with its turn count, location and character name."
-  @spec list_sessions() :: [map()]
-  def list_sessions do
-    sessions =
-      GameSession
-      |> order_by([s], desc: s.inserted_at)
-      |> Repo.all()
-      |> Characters.put_sheets()
+  @spec list_sessions(keyword()) :: [map()]
+  defdelegate list_sessions(opts \\ []), to: Games
 
-    counts = turn_counts(Enum.map(sessions, & &1.id))
+  @doc false
+  @spec count_incomplete_games(keyword()) :: non_neg_integer()
+  defdelegate count_incomplete_games(opts \\ []), to: Games
 
-    Enum.map(sessions, fn session ->
-      %{
-        session: session,
-        turn_count: Map.get(counts, session.id, 0),
-        location_name: session_location(session),
-        character_name: session_character_name(session)
-      }
-    end)
-  end
+  @doc false
+  @spec delete_incomplete_games(keyword()) :: non_neg_integer()
+  defdelegate delete_incomplete_games(opts \\ []), to: Games
 
   @doc """
   The session `id` with its character sheet and the `:preload` option's
@@ -216,27 +207,6 @@ defmodule TalesForge.Ops.Admin do
       {:ok, _} -> {:error, "JSON must be an object"}
       {:error, %Jason.DecodeError{position: at}} -> {:error, "Invalid JSON at position #{at + 1}"}
     end
-  end
-
-  defp turn_counts([]), do: %{}
-
-  defp turn_counts(session_ids) do
-    Turn
-    |> where([t], t.game_session_id in ^session_ids)
-    |> group_by([t], t.game_session_id)
-    |> select([t], {t.game_session_id, count(t.id)})
-    |> Repo.all()
-    |> Map.new()
-  end
-
-  defp session_location(session) do
-    world_state = session.world_state || %{}
-    Map.get(world_state, "location_name", Map.get(world_state, "location_id", "—"))
-  end
-
-  defp session_character_name(session) do
-    world_state = session.world_state || %{}
-    get_in(world_state, ["character", "name"]) || "—"
   end
 
   # Turn view and turn diff

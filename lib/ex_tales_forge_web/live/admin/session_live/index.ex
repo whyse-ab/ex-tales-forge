@@ -12,7 +12,7 @@ defmodule TalesForgeWeb.AdminLive.SessionLive.Index do
     {:ok,
      socket
      |> assign(:page_title, "Sessions")
-     |> assign(:sessions, Admin.list_sessions())}
+     |> load_sessions()}
   end
 
   @impl true
@@ -23,8 +23,26 @@ defmodule TalesForgeWeb.AdminLive.SessionLive.Index do
     {:noreply,
      socket
      |> put_flash(:info, "Session deleted.")
-     |> assign(:sessions, Admin.list_sessions())}
+     |> load_sessions()}
   end
+
+  @impl true
+  def handle_event("clear_incomplete", _params, socket) do
+    {:noreply,
+     socket
+     |> put_flash(:info, "Deleted #{games(Admin.delete_incomplete_games())}.")
+     |> load_sessions()}
+  end
+
+  defp load_sessions(socket) do
+    assign(socket,
+      sessions: Admin.list_sessions(),
+      incomplete_count: Admin.count_incomplete_games()
+    )
+  end
+
+  defp games(1), do: "1 incomplete game"
+  defp games(count), do: "#{count} incomplete games"
 
   @impl true
   def render(assigns) do
@@ -39,6 +57,16 @@ defmodule TalesForgeWeb.AdminLive.SessionLive.Index do
           <h2 class="font-serif text-2xl font-bold text-[var(--paper-ink)]">Sessions</h2>
           <p class="text-sm text-[var(--paper-muted)]">Game sessions stored in PostgreSQL.</p>
         </div>
+        <button
+          :if={@incomplete_count > 0}
+          type="button"
+          id="clear-incomplete"
+          phx-click="clear_incomplete"
+          data-confirm={"Delete #{games(@incomplete_count)} older than 24 hours?"}
+          class="rounded border border-[var(--paper-rule)] px-3 py-1 text-sm text-[var(--paper-danger-ink)]"
+        >
+          Clear incomplete ({@incomplete_count})
+        </button>
       </header>
 
       <div class="overflow-x-auto rounded-lg border border-[var(--paper-rule)]">
