@@ -51,10 +51,18 @@ defmodule TalesForge.Ops.Admin do
   end
 
   @doc "Every session, newest first, with its turn count, location and character name."
-  @spec list_sessions() :: [map()]
-  def list_sessions do
+  @spec list_sessions(keyword()) :: [map()]
+  def list_sessions(opts \\ []) do
+    cutoff = incomplete_cutoff(opts)
+
     sessions =
       GameSession
+      |> where(
+        [s],
+        s.updated_at < ^cutoff or
+          exists(from(t in Turn, where: t.game_session_id == parent_as(:session).id))
+      )
+      |> from(as: :session)
       |> order_by([s], desc: s.inserted_at)
       |> Repo.all()
       |> Characters.put_sheets()
@@ -69,6 +77,34 @@ defmodule TalesForge.Ops.Admin do
         character_name: session_character_name(session)
       }
     end)
+  end
+
+  @spec count_incomplete_games(keyword()) :: non_neg_integer()
+  def count_incomplete_games(opts \\ []) do
+    opts |> incomplete_cutoff() |> incomplete_games() |> Repo.aggregate(:count, :id)
+  end
+
+  @spec delete_incomplete_games(keyword()) :: non_neg_integer()
+  def delete_incomplete_games(opts \\ []) do
+    {count, _} = opts |> incomplete_cutoff() |> incomplete_games() |> Repo.delete_all()
+    Logger.info("admin deleted incomplete games older than 24 hours count=#{count}")
+    count
+  end
+
+  defp incomplete_cutoff(opts) do
+    opts
+    |> Keyword.get_lazy(:now, &DateTime.utc_now/0)
+    |> DateTime.add(-24, :hour)
+    |> DateTime.truncate(:second)
+  end
+
+  defp incomplete_games(cutoff) do
+    from(s in GameSession,
+      as: :session,
+      where:
+        s.updated_at < ^cutoff and
+          not exists(from(t in Turn, where: t.game_session_id == parent_as(:session).id))
+    )
   end
 
   @doc """
