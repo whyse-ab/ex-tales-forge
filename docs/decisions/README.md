@@ -138,3 +138,4 @@ Each file has:
 - [0123, CHA matters: first-impression trust, trust drift, and trust-driven prices](0123-cha-first-impression-trust-and-prices.md)
 - [0124, WIS matters: free social and place tells from character psyche](0124-wis-free-tells-from-character-psyche.md)
 - [0125, Generic mechanic tests read adventure content ids from the adventure](0125-adventure-ids-in-mechanic-tests.md)
+- [0126, Offer the adventure's pre-made player character at creation](0126-premade-player-character-at-creation.md)
