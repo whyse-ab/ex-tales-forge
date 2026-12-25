@@ -28,18 +28,17 @@ defmodule TalesForgeWeb.AdminLive.SessionLive.Index do
 
   @impl true
   def handle_event("clear_incomplete", _params, socket) do
-    count = Admin.delete_incomplete_games()
-
     {:noreply,
      socket
-     |> put_flash(:info, "Deleted #{games(count)}.")
+     |> put_flash(:info, "Deleted #{games(Admin.delete_incomplete_games())}.")
      |> load_sessions()}
   end
 
   defp load_sessions(socket) do
-    socket
-    |> assign(:sessions, Admin.list_sessions())
-    |> assign(:incomplete_count, Admin.count_incomplete_games())
+    assign(socket,
+      sessions: Admin.list_sessions(),
+      incomplete_count: Admin.count_incomplete_games()
+    )
   end
 
   defp games(1), do: "1 incomplete game"
