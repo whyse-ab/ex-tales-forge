@@ -50,8 +50,10 @@ Good design is design that is easier to change than the alternative. Every decis
 ## Testing practices
 Tests are code too, and they have health. Test health is speed, clarity and signal. It is not DRYness or the `lib/` complexity scores. A little repetition is better than a clever test helper.
 
-- Start every new test file with `async: true`. Use `async: false` only when the test changes shared global state (`Application.put_env`, named processes, shared files). Then write the reason on the line above the `use` line: `# async: false - <reason>`.
-- Test pure domain logic directly, without the database or LiveView, when you can. Pure core, effects at the edges.
-- Do not use `Process.sleep` in tests. Synchronize with messages, `assert_receive` or LiveView events.
+- Prefer fast in-process behaviour tests at the turn or LiveView boundary over unit tests of internal helper modules. Call real entry points such as `Talk.player/3` or `PlayLive` with stubbed LLM and Jev calls. Assert player-observable outcomes (`Chronicle` facts, `Present`, replies).
+- Keep pure unit tests and `iex>` doctests for tricky pure rules, math or parsers. Good examples are coin math, `Mind` transitions and AST checks. Do not write isolated unit tests for every internal helper.
+- Implement every player-level scenario in an issue's `## How to test` section at the real boundary. Do not weaken a scenario or replace it with an internal-helper test.
 - Test observable behaviour, not private internals.
+- Start every new test file with `async: true`. Use `async: false` only when the test changes shared global state (`Application.put_env`, named processes, shared files). Then write the reason on the line above the `use` line: `# async: false - <reason>`.
+- Do not use `Process.sleep` in tests. Synchronize with messages, `assert_receive` or LiveView events.
 - `mix health.check` keeps the floor: a changed test file must not become `async: false` without a reason comment, and must not get more `Process.sleep` calls than at the base. CI shows the 10 slowest test modules in each log.
