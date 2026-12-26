@@ -24,6 +24,16 @@ defmodule TalesForge.TalesTest do
     session
   end
 
+  # Lightweight rows: the 50-row cap and the order need no seeded Chronicle (#1279).
+  defp bare_session!(name, updated_at) do
+    Repo.insert!(%GameSession{
+      name: name,
+      world_state: %{"adventure_id" => "tin_valley"},
+      inserted_at: updated_at,
+      updated_at: updated_at
+    })
+  end
+
   # create_session/1 seeds Elara at the Valley Inn; this sets the character row's name
   # (nil: no character row, as in a session from before characters had rows) and the place.
   defp set_world!(session, name, location) do
@@ -104,7 +114,7 @@ defmodule TalesForge.TalesTest do
   end
 
   test "at most 50 are listed, newest first" do
-    for n <- 1..55, do: session!("S#{n}", DateTime.add(~U[2026-11-01 00:00:00Z], n, :hour))
+    for n <- 1..55, do: bare_session!("S#{n}", DateTime.add(~U[2026-11-01 00:00:00Z], n, :hour))
 
     tales = Tales.list(@team)
     assert length(tales) == 50
