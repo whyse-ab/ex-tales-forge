@@ -28,11 +28,13 @@ defmodule TalesForge.Game.Chronicle.Commands.Accept do
   end
 
   @doc "The one settle path of an open offer: `/accept`, and a `/buy` that names it."
-  @spec settle([Facts.row()], String.t(), Facts.offer()) ::
+  @spec settle([Facts.row()], String.t(), map()) ::
           {:ok, [map()], String.t()} | {:refused, String.t()}
   def settle(rows, buyer, %{seller: seller, item: item, quantity: n, copper: copper} = offer) do
-    with {:ok, facts, line} <- sale(rows, buyer, {seller, item, n, copper}),
-         do: {:ok, [Checks.close_offer(offer) | facts], line}
+    with {:ok, facts} <- Exchange.commit(rows, buyer, struct(Exchange, offer.exchange)) do
+      {:ok, [Checks.close_offer(offer) | facts],
+       "You buy #{Checks.some(rows, item, n)} from #{Facts.name(rows, seller)} for #{World.money(copper)}."}
+    end
   end
 
   @doc """

@@ -4,23 +4,16 @@ defmodule TalesForge.Game.Chronicle.Offers do
   """
 
   alias TalesForge.Game.Chronicle.Facts
-  alias TalesForge.Game.Chronicle.Pricing
 
-  @spec open([Facts.row()], String.t()) :: Facts.offer() | nil
-  def open(rows, listener) do
-    case __MODULE__.Open.find(rows, listener) do
-      nil -> nil
-      offer -> offer(rows, listener, offer)
-    end
-  end
+  @typedoc "An open offer: a `:proposed` exchange. See `Offers.Proposed`."
+  @type t :: TalesForge.Game.Chronicle.Offers.Proposed.t()
 
-  defp offer(rows, listener, offer) do
-    %{
-      seller: offer["seller"],
-      to: offer["to"],
-      item: offer["item"],
-      quantity: Map.get(offer, "quantity", 1),
-      copper: Pricing.offer_copper(rows, listener, offer)
-    }
-  end
+  @spec open([Facts.row()], String.t()) :: t() | nil
+  defdelegate open(rows, listener), to: __MODULE__.Proposed
+
+  @spec proposed(
+          [Facts.row()],
+          {String.t(), String.t() | nil, String.t(), pos_integer(), integer()}
+        ) :: map()
+  defdelegate proposed(rows, terms), to: __MODULE__.Proposed
 end

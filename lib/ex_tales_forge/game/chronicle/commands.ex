@@ -244,6 +244,7 @@ defmodule TalesForge.Game.Chronicle.Commands do
     alias TalesForge.Game.Chronicle.Commands.Checks
     alias TalesForge.Game.Chronicle.Commands.Grammar
     alias TalesForge.Game.Chronicle.Facts
+    alias TalesForge.Game.Chronicle.Offers
     alias TalesForge.Game.Chronicle.Pricing
     alias TalesForge.World
 
@@ -270,14 +271,7 @@ defmodule TalesForge.Game.Chronicle.Commands do
            :ok <- Checks.priced(rows, {seller, item}, price) do
         copper = price * n
 
-        offer = %{
-          "fact" => "offer",
-          "seller" => seller,
-          "to" => to,
-          "item" => item,
-          "quantity" => n,
-          "copper" => copper
-        }
+        offer = Offers.proposed(rows, {seller, to, item, n, copper})
 
         {:ok, [offer],
          "#{Facts.name(rows, seller)} offers #{Checks.some(rows, item, n)} for #{World.money(copper)}."}
