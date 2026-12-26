@@ -23,7 +23,7 @@ defmodule TalesForge.Ops.Eval.MudSpeakTest do
   test "the set loads, with unique ids, its own split and a known shape for each row" do
     items = items()
 
-    assert length(items) in 60..100
+    assert length(items) in 60..120
     assert items |> Enum.map(& &1["id"]) |> Enum.uniq() |> length() == length(items)
     assert Enum.all?(items, &(&1["split"] == "mud_speak"))
     assert Enum.all?(items, &(&1["category"] in @shapes))

@@ -35,7 +35,7 @@ defmodule TalesForge.Game.Chronicle.Talk.Read do
            )
 
   @verb "The player typed this text in a text adventure. Which game command does the text ask for? " <>
-          "Talking to someone is /say: a greeting, a question, a remark, or a reply such as hmm or ok. " <>
+          "Talking to someone is /say: a greeting, a question, a remark or observation, or a reply such as hmm or ok. " <>
           "A wish said to a named person is /say too."
   @no_verb "None: a gesture (such as :nods or waves) or an action that has no command " <>
              "(such as sits by the fire)."
@@ -56,8 +56,8 @@ defmodule TalesForge.Game.Chronicle.Talk.Read do
     "/ask" => ~s("ask Brenna about the nest", "what do you know about the mine?"),
     "offer_lead" => ~s("old Osric needs help with the nest up the hill"),
     "/say" =>
-      ~s(talking, such as "Hello", "Cobb, I'd like a drink", "'Good evening" or "The night was cold."),
-    "/go" => ~s("go to the market square", "walk to the inn")
+      ~s(talking, such as "Hello", "Cobb, I'd like a drink", "'Good evening", "The night was cold.", a price like "20 silver", banter like "I'll pour my own drink, thanks!", or introducing someone like "I bring forward Tomas to Brenna"),
+    "/go" => ~s("go to the market square", "walk to the inn", "I'm leaving", "leave the tavern")
   }
 
   @slots [
@@ -74,9 +74,9 @@ defmodule TalesForge.Game.Chronicle.Talk.Read do
       {"Which lead or topic does the text name? For example " <>
          ~s("ask about the nest" is the nest lead.), "No lead: the text names no lead."},
     place:
-      {"Which place does the text name? For example " <>
-         ~s("go to the market square" is the market square.),
-       "No place: the text names no place."}
+      {"Which place does the text go to or name? For example " <>
+         ~s("go to the market square" is the market square, and "I'm leaving" or "leave the tavern" is out.),
+       "No place: the text stays here and names no place."}
   ]
 
   @doc """
@@ -92,8 +92,8 @@ defmodule TalesForge.Game.Chronicle.Talk.Read do
       |> String.split()
       |> Enum.join(" ")
 
-    verb = Offers.open(rows, actor) && @replies[words]
-    if is_binary(verb), do: %Command{verb: Command.verb(verb), actor: actor, input: text}
+    if Offers.open(rows, actor) && @replies[words],
+      do: %Command{verb: Command.verb(@replies[words]), actor: actor, input: text}
   end
 
   @doc """
@@ -164,15 +164,21 @@ defmodule TalesForge.Game.Chronicle.Talk.Read do
       for {slot, {question, none}} <- @slots,
           options = Map.get(menu.slots, slot, []),
           options != [],
-          do: {slot, %{question: question, options: Enum.map(options, &{&1, &1}), none: none}}
+          do:
+            {slot,
+             %{question: question, options: Enum.map(options, &slot_option(slot, &1)), none: none}}
 
     [{:verb, verb} | slots]
   end
 
+  defp slot_option(:place, "out"), do: {"out", "out (leaving or walking out)"}
+  defp slot_option(_slot, value), do: {value, value}
+
   defp label(grammar) do
-    case @examples[grammar.verb] do
-      nil -> "#{grammar.verb}: #{grammar.help}"
-      examples -> "#{grammar.verb}: #{grammar.help} For example #{examples}."
-    end
+    examples = @examples[grammar.verb]
+
+    if examples,
+      do: "#{grammar.verb}: #{grammar.help} For example #{examples}.",
+      else: "#{grammar.verb}: #{grammar.help}"
   end
 end
