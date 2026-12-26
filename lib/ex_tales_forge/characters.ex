@@ -295,6 +295,9 @@ defmodule TalesForge.Characters do
 
   # -- Bookmarks -------------------------------------------------------------
 
+  defdelegate passage(id), to: Bookmarks
+  defdelegate passage_id(passage), to: Bookmarks
+
   @doc """
   The session's player character id, the ids of its marked turns and its
   bookmarks. No character gives `{nil, MapSet.new(), []}`.

@@ -1,53 +1,14 @@
-defmodule TalesForge.Characters.Bookmarks.Bookmark do
-  @moduledoc """
-  Ecto schema: a GM passage the player marked, one row per character and turn
-  (`turns.id`; the story entry is `entries-<turn_id>-gm`). It holds no text:
-  the excerpt is read from the turn when the list is shown.
-  """
-
-  use Ecto.Schema
-  import Ecto.Changeset
-
-  @primary_key {:id, :binary_id, autogenerate: true}
-  @foreign_key_type :binary_id
-
-  @type t :: %__MODULE__{}
-
-  schema "character_bookmarks" do
-    belongs_to :character, TalesForge.Characters.Schemas.GameCharacter
-    belongs_to :turn, TalesForge.Game.Schemas.Turn
-
-    timestamps(type: :utc_datetime, updated_at: false)
-  end
-
-  @doc "The changeset of a new bookmark: its character and turn are required."
-  @spec changeset(t(), map()) :: Ecto.Changeset.t()
-  def changeset(bookmark, attrs) do
-    bookmark
-    |> cast(attrs, [:character_id, :turn_id])
-    |> validate_required([:character_id, :turn_id])
-    |> assoc_constraint(:character)
-    |> assoc_constraint(:turn)
-    |> unique_constraint([:character_id, :turn_id])
-  end
-end
-
 defmodule TalesForge.Characters.Bookmarks do
   @moduledoc """
-  The passages a player marked in the story (Living Manuscript slice 6): one
-  `character_bookmarks` row per player character and GM turn. This is the one
-  place that decides what may be marked: the turn must belong to the character's
-  own session and have narrative text. Nothing here knows about LiveView; the
-  page checks that the bookmark belongs to the player first.
-
-  The list's excerpt is read from the turn each time and is never stored.
+  The GM passages a player marked (Living Manuscript slice 6): turns and chronicle
+  story entries. Only a passage of the character's own game that has GM prose
+  may be marked. The excerpt is read from the stored prose when the list is shown.
   """
 
   import Ecto.Query
 
-  alias TalesForge.Characters.Bookmarks.Bookmark
+  alias TalesForge.Characters.Bookmarks.Passages
   alias TalesForge.Characters.Schemas.GameCharacter
-  alias TalesForge.Game.Schemas.Turn
   alias TalesForge.Repo
 
   @excerpt_chars 120
@@ -63,99 +24,33 @@ defmodule TalesForge.Characters.Bookmarks do
     |> Repo.one()
   end
 
-  @doc """
-  Marks the GM passage of `turn_id` for the character, or unmarks it when it
-  was marked. `{:error, :not_found}` when the turn is not one of the
-  character's own session or has no narrative.
-  """
-  @spec toggle(Ecto.UUID.t(), String.t()) ::
-          {:ok, :added | :removed, Turn.t()} | {:error, :not_found}
-  def toggle(character_id, turn_id) do
-    with {:ok, turn} <- fetch(character_id, turn_id) do
-      {:ok, flip(character_id, turn), turn}
-    end
-  end
+  @spec passage(term()) :: Passages.passage()
+  defdelegate passage(id), to: Passages
 
-  defp flip(character_id, turn) do
-    {removed, _} =
-      Bookmark
-      |> where([b], b.character_id == ^character_id and b.turn_id == ^turn.id)
-      |> Repo.delete_all()
+  @spec passage_id(Passages.passage()) :: String.t() | nil
+  defdelegate passage_id(passage), to: Passages
 
-    if removed > 0 do
-      :removed
-    else
-      Repo.insert!(%Bookmark{character_id: character_id, turn_id: turn.id},
-        on_conflict: :nothing
-      )
+  @spec toggle(Ecto.UUID.t(), term()) ::
+          {:ok, :added | :removed, TalesForge.Game.Schemas.Turn.t() | struct()}
+          | {:error, :not_found}
+  defdelegate toggle(character_id, id), to: Passages
 
-      :added
-    end
-  end
+  @spec fetch(Ecto.UUID.t(), term()) ::
+          {:ok, TalesForge.Game.Schemas.Turn.t() | struct()} | {:error, :not_found}
+  defdelegate fetch(character_id, id), to: Passages
 
-  @doc "The turn if it is a markable GM passage of the character's own session."
-  @spec fetch(Ecto.UUID.t(), String.t()) :: {:ok, Turn.t()} | {:error, :not_found}
-  def fetch(character_id, turn_id) do
-    with {:ok, turn_id} <- Ecto.UUID.cast(turn_id),
-         %Turn{} = turn <- Repo.one(own_turn(character_id, turn_id)) do
-      {:ok, turn}
-    else
-      _ -> {:error, :not_found}
-    end
-  end
+  @spec fetch_marked(Ecto.UUID.t(), term()) ::
+          {:ok, TalesForge.Game.Schemas.Turn.t() | struct()} | {:error, :not_found}
+  defdelegate fetch_marked(character_id, id), to: Passages
 
-  @doc "The turn if the character has marked it (and still owns it)."
-  @spec fetch_marked(Ecto.UUID.t(), String.t()) :: {:ok, Turn.t()} | {:error, :not_found}
-  def fetch_marked(character_id, turn_id) do
-    with {:ok, turn} <- fetch(character_id, turn_id),
-         true <- marked?(character_id, turn.id) do
-      {:ok, turn}
-    else
-      _ -> {:error, :not_found}
-    end
-  end
-
-  defp marked?(character_id, turn_id) do
-    Repo.exists?(
-      from b in Bookmark,
-        where: b.character_id == ^character_id and b.turn_id == ^turn_id
-    )
-  end
-
-  defp own_turn(character_id, turn_id) do
-    from t in Turn,
-      join: c in GameCharacter,
-      on: c.game_session_id == t.game_session_id,
-      where: c.id == ^character_id and c.controller in ~w(player bot),
-      where: t.id == ^turn_id and not is_nil(t.narrative) and t.narrative != ""
-  end
-
-  @doc "The ids of the turns the character marked."
   @spec marked_ids(Ecto.UUID.t()) :: MapSet.t(String.t())
-  def marked_ids(character_id) do
-    Bookmark
-    |> where([b], b.character_id == ^character_id)
-    |> select([b], b.turn_id)
-    |> Repo.all()
-    |> MapSet.new()
-  end
+  defdelegate marked_ids(character_id), to: Passages
 
-  @doc """
-  The character's bookmarks in story order: `%{turn_id, turn_number, excerpt}`.
-  The excerpt is the start of the turn's narrative, read now.
-  """
   @spec list(Ecto.UUID.t()) :: [map()]
   def list(character_id) do
-    Repo.all(
-      from b in Bookmark,
-        join: t in assoc(b, :turn),
-        where: b.character_id == ^character_id,
-        order_by: [asc: t.turn_number],
-        select: {t.id, t.turn_number, t.narrative}
-    )
-    |> Enum.map(fn {id, number, text} ->
-      %{turn_id: id, turn_number: number, excerpt: excerpt(text)}
-    end)
+    character_id
+    |> Passages.list()
+    |> Enum.map(&%{turn_id: &1.turn_id, turn_number: &1.turn_number, excerpt: excerpt(&1.text)})
   end
 
   @doc """
