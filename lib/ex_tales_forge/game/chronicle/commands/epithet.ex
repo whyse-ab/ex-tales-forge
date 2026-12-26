@@ -16,6 +16,7 @@ defmodule TalesForge.Game.Chronicle.Commands.Epithet do
 
   alias TalesForge.Game.Chronicle.Command
   alias TalesForge.Game.Chronicle.Commands.Epithet.Match
+  alias TalesForge.Game.Chronicle.Commands.Named
   alias TalesForge.Game.Chronicle.Commands.Responder
   alias TalesForge.Game.Chronicle.Facts
 
@@ -26,8 +27,9 @@ defmodule TalesForge.Game.Chronicle.Commands.Epithet do
   `command`, or nil: the character an epithet addresses, else `Responder.of/3`.
   """
   @spec answerer([Facts.row()], Command.t(), [String.t()]) :: String.t() | nil
-  def answerer(rows, %Command{actor: speaker, words: words}, characters),
-    do: addressed(rows, characters, words) || Responder.of(rows, speaker, characters)
+  def answerer(rows, %Command{} = command, characters),
+    do:
+      addressed(rows, characters, command.words) || Named.or_responder(rows, command, characters)
 
   @doc """
   The character of `characters` that `words` address by a role or an epithet,
@@ -38,7 +40,8 @@ defmodule TalesForge.Game.Chronicle.Commands.Epithet do
   def addressed(_rows, _characters, nil), do: nil
 
   def addressed(rows, characters, words) do
-    data = rows |> adventure() |> TalesForge.World.occupations()
+    features = List.last(Facts.facts(rows, "features"), %{})
+    data = TalesForge.World.occupations(Map.get(features, "adventure_id", @default_adventure))
 
     data
     |> Match.hits({rows, characters}, String.downcase(words))
@@ -50,12 +53,4 @@ defmodule TalesForge.Game.Chronicle.Commands.Epithet do
     do: Responder.likeliest(rows, characters, occupation)
 
   defp pick(_rows, _characters, {:character, id}), do: id
-
-  # The adventure of the chronicle, from its `features` fact.
-  defp adventure(rows) do
-    rows
-    |> Facts.facts("features")
-    |> List.last(%{})
-    |> Map.get("adventure_id", @default_adventure)
-  end
 end
