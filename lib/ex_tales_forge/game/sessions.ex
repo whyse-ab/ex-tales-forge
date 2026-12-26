@@ -123,31 +123,22 @@ defmodule TalesForge.Game.Sessions do
   end
 
   defp session_attrs(attrs, world, character_opts) do
-    %{
-      name: Adventures.title(adventure_id_from(attrs)),
-      status: "active",
-      world_state: world
-    }
+    %{name: Adventures.title(adventure_id_from(attrs)), status: "active"}
     |> Map.merge(Map.drop(attrs, [:adventure_id, "adventure_id"] ++ Map.keys(character_opts)))
     |> Map.put(:world_state, world)
   end
 
   defp validate_character(opts) do
     case Map.get(opts, :character) || Map.get(opts, "character") do
-      nil ->
-        {:ok, nil}
-
-      character when is_map(character) ->
-        {:ok, Pack.validate_player_character!(character, "created character")}
-
-      other ->
-        {:error, {:invalid_character, "expected a map, got #{inspect(other)}"}}
+      nil -> {:ok, nil}
+      %{} = character -> {:ok, Pack.validate_player_character!(character, "created character")}
+      other -> {:error, {:invalid_character, "expected a map, got #{inspect(other)}"}}
     end
   rescue
     e in ArgumentError -> {:error, {:invalid_character, Exception.message(e)}}
   end
 
-  defp put_character(world, nil), do: world
+  defp put_character(world, nil), do: put_wound_max(world, world["character"])
 
   defp put_character(world, character) do
     sheet =
@@ -156,7 +147,12 @@ defmodule TalesForge.Game.Sessions do
       |> Map.delete("creation")
       |> Map.put("location_id", world["location_id"])
 
-    Map.put(world, "character", sheet)
+    put_wound_max(world, sheet)
+  end
+
+  defp put_wound_max(world, %{} = sheet) do
+    sheet = %{sheet | "wound_max" => Mechanics.wound_max(sheet)}
+    %{world | "character" => sheet}
   end
 
   defp adventure_id_from(attrs) do
@@ -308,10 +304,14 @@ defmodule TalesForge.Game.Sessions do
   # clarification needs that clarification to still be pending.
   defp action_text(session, text, opts) do
     case {opts[:clarification_id], pending_clarification(session.world_state)} do
-      {nil, _pending} -> {:ok, text}
-      {id, %{"clarification_id" => id} = pending} when text == "" -> pending_text(pending)
-      {id, %{"clarification_id" => id}} -> {:ok, text}
-      _expired -> {:error, :clarification_expired}
+      {nil, _pending} ->
+        {:ok, text}
+
+      {id, %{"clarification_id" => id} = pending} ->
+        if text == "", do: pending_text(pending), else: {:ok, text}
+
+      _expired ->
+        {:error, :clarification_expired}
     end
   end
 
