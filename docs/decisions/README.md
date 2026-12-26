@@ -142,3 +142,4 @@ Each file has:
 - [0127, Hide recent 0-turn games and clear incomplete games older than 24 hours](0127-incomplete-games-24-hours.md)
 - [0128, A present character's own name in the player's words addresses that character](0128-present-character-name-addresses-character.md)
 - [0129, Leaving in words goes out through the way out](0129-leaving-in-words-goes-out.md)
+- [0130, Curated human-speak playtest library in docs/testing/human-speak.md](0130-curated-human-speak-playtest-library.md)
