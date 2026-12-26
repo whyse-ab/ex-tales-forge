@@ -248,6 +248,7 @@ defmodule TalesForge.Game.Rolls do
   alias TalesForge.Game.Actions.MechanicalResolution
   alias TalesForge.Game.Actions.PlayerAction
   alias TalesForge.Game.Checks.SelfCheck.Step, as: TurnSelfCheck
+  alias TalesForge.Game.Chronicle
   alias TalesForge.Game.Combat, as: TurnCombat
   alias TalesForge.Game.OutcomeRecord
   alias TalesForge.Game.Resolution
@@ -262,7 +263,7 @@ defmodule TalesForge.Game.Rolls do
   def apply(%State{} = turn) do
     # Self-check: a speak to an NPC the text does not name, which
     # only asks, has no target from here on (the GM's action, the board).
-    turn = TurnSelfCheck.address(turn)
+    turn = Chronicle.Agreement.apply(TurnSelfCheck.address(turn))
 
     {handler, mechanical, ruled, played, combat} =
       Steps.time(:rules, fn -> rules(turn) end)
