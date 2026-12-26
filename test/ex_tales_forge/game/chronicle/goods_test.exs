@@ -305,13 +305,21 @@ defmodule TalesForge.Game.Chronicle.GoodsTest do
     test "an offer is booked as open between seller and listener", %{id: id} do
       cmd(id, "brenna", "/offer stew")
 
-      assert Chronicle.open_offer(rows(id), "gavin") == %{
+      assert %{
+               status: :proposed,
+               proposed_by: "brenna",
                seller: "brenna",
                to: "gavin",
                item: "stew",
                quantity: 1,
-               copper: 5
-             }
+               copper: 5,
+               exchange: %{
+                 holder_a: "bar_counter",
+                 holder_b: "gavin",
+                 out_a: %{items: %{"stew" => 1}},
+                 out_b: %{coins: 5}
+               }
+             } = Chronicle.open_offer(rows(id), "gavin")
 
       assert allowed(id, "gavin")["/accept"] == []
       assert allowed(id, "gavin")["/decline"] == []

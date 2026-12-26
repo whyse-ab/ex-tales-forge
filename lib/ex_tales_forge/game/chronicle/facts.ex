@@ -25,15 +25,6 @@ defmodule TalesForge.Game.Chronicle.Facts do
   @typedoc "A stack in an inventory: the item id, its name and its quantity."
   @type stack :: %{id: String.t(), name: String.t(), quantity: pos_integer()}
 
-  @typedoc "An open offer: `seller` offers `quantity` of `item` to `to`, at `copper` for all of them."
-  @type offer :: %{
-          seller: String.t(),
-          to: String.t() | nil,
-          item: String.t(),
-          quantity: pos_integer(),
-          copper: integer()
-        }
-
   @doc "The game time tick: the tick of the last row, 0 for an empty chronicle."
   @spec tick([row()]) :: integer()
   def tick([]), do: 0

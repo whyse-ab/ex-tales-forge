@@ -172,11 +172,15 @@ defmodule TalesForge.Game.ChronicleTest do
 
     assert row.payload == %{
              "fact" => "offer",
-             "seller" => "brenna",
+             "status" => "proposed",
+             "proposed_by" => "brenna",
              "to" => "gavin",
-             "item" => "stew",
-             "quantity" => 1,
-             "copper" => 5
+             "exchange" => %{
+               "holder_a" => "bar_counter",
+               "holder_b" => "gavin",
+               "out_a" => %{"items" => %{"stew" => 1}},
+               "out_b" => %{"coins" => 5}
+             }
            }
 
     assert Facts.stock(rows(id), "brenna") == [stack("stew")]

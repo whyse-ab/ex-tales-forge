@@ -15,20 +15,25 @@ defmodule TalesForge.Game.Chronicle.Offers.Open do
   end
 
   defp to_listener?(%{kind: "chronicle.fact", payload: %{"fact" => "offer"} = offer}, listener) do
-    addressed?(offer, listener) and not own_place_offer?(offer, listener)
+    offer?(offer) and addressed?(offer, listener) and not own_place_offer?(offer, listener)
   end
 
   defp to_listener?(_row, _listener), do: false
 
+  defp offer?(%{"status" => "proposed"}), do: true
+  defp offer?(%{"open" => false}), do: true
+  defp offer?(_old_offer), do: false
+
   defp addressed?(offer, listener), do: offer["to"] == listener or is_nil(offer["to"])
 
-  defp own_place_offer?(offer, listener), do: offer["seller"] == listener and is_nil(offer["to"])
+  defp own_place_offer?(offer, listener),
+    do: offer["proposed_by"] == listener and is_nil(offer["to"])
 
   defp still_open(nil, _rows, _listener), do: nil
   defp still_open({%{payload: %{"open" => false}}, _index}, _rows, _listener), do: nil
 
   defp still_open({%{payload: offer}, index}, rows, listener) do
-    seller = offer["seller"]
+    seller = offer["proposed_by"]
 
     if together?(rows, seller, listener) and not parted?(rows, index, [seller, listener]),
       do: offer

@@ -54,8 +54,8 @@ defmodule TalesForge.Game.Chronicle do
     * `%{"fact" => "buys", "buyer" => id, "items" => ids}`: all the buyer buys.
       A buyer with no `buys` fact buys any item.
     * `%{"fact" => "served", "seller" => id, "item" => id}`: the buyer eats or drinks it on the spot.
-    * `%{"fact" => "offer", "seller" => id, "to" => id, "item" => id, "quantity" => n,
-      "copper" => copper}`: a seller offers goods to a listener at a price (#915).
+    * `%{"fact" => "offer", "status" => "proposed", "proposed_by" => id,
+      "to" => id, "exchange" => exchange}`: `proposed_by` offers goods to `to` (#915).
       It is an open offer until an `offer` fact with `"open" => false` closes
       it, or a newer offer to the same listener replaces it. Nothing moves.
     * `%{"fact" => "spend", "who" => id, "to" => id | nil, "copper" => copper, "why" => text}`:
@@ -270,6 +270,6 @@ defmodule TalesForge.Game.Chronicle do
   defdelegate purse(rows, who), to: Facts
 
   @doc "The open offer to `listener`, or nil (`TalesForge.Game.Chronicle.Offers.open/2`)."
-  @spec open_offer([row()], String.t()) :: Facts.offer() | nil
+  @spec open_offer([row()], String.t()) :: Offers.t() | nil
   defdelegate open_offer(rows, listener), to: Offers, as: :open
 end

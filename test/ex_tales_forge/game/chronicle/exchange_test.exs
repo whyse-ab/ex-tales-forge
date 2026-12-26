@@ -4,9 +4,12 @@ defmodule TalesForge.Game.Chronicle.ExchangeTest do
   use ExUnit.Case, async: true
 
   alias TalesForge.Game.Chronicle
+  alias TalesForge.Game.Chronicle.Command
   alias TalesForge.Game.Chronicle.Commands
   alias TalesForge.Game.Chronicle.Exchange
   alias TalesForge.Game.Chronicle.Facts
+  alias TalesForge.Game.Chronicle.Offers
+  alias TalesForge.Game.Chronicle.Talk.Read
 
   @world [
     %{"fact" => "place", "id" => "inn", "name" => "Inn", "exits" => []},
@@ -215,5 +218,134 @@ defmodule TalesForge.Game.Chronicle.ExchangeTest do
           %{"fact" => "at", "thing" => "bar_counter", "place" => "yard"}
         ]
     )
+  end
+
+  describe "open offers as proposed exchanges (#1292)" do
+    defp fact(payload), do: Chronicle.rows([payload])
+
+    defp moved(who, place), do: fact(%{"fact" => "move", "who" => who, "to" => place})
+
+    test "proposing an offer records an open :proposed exchange and moves nothing" do
+      start = rows()
+      {{:ok, _line}, offered} = play(start, "brenna", "/offer stew")
+      [booked] = Enum.drop(offered, length(start))
+
+      assert booked.payload == %{
+               "fact" => "offer",
+               "status" => "proposed",
+               "proposed_by" => "brenna",
+               "to" => "gavin",
+               "exchange" => %{
+                 "holder_a" => "bar_counter",
+                 "holder_b" => "gavin",
+                 "out_a" => %{"items" => %{"stew" => 1}},
+                 "out_b" => %{"coins" => 5}
+               }
+             }
+
+      assert totals(offered) == totals(start)
+
+      assert %{status: :proposed, proposed_by: "brenna", exchange: %{} = exchange} =
+               Offers.open(offered, "gavin")
+
+      assert exchange.out_a == %{items: %{"stew" => 1}}
+      assert exchange.out_b == %{coins: 5}
+    end
+
+    test "accepting an open offer settles both sides through Exchange and clears the offer" do
+      {{:ok, _line}, offered} = play(rows(), "brenna", "/offer stew")
+      offer = Offers.open(offered, "gavin")
+      {{:ok, line}, accepted} = play(offered, "gavin", "/accept")
+
+      assert line == "You buy the stew from Brenna for 5 copper."
+      settled = accepted |> Enum.drop(length(offered) + 1) |> Enum.map(& &1.payload)
+      assert settled == Exchange.apply(offered, offer.exchange)
+
+      assert [%{"fact" => "offer", "open" => false} | _] =
+               Enum.drop(accepted, length(offered)) |> Enum.map(& &1.payload)
+
+      assert Facts.quantity(accepted, "stew", "gavin") == 1
+      assert Facts.purse(accepted, "gavin") == 35
+      assert Facts.purse(accepted, "brenna") == 25
+      assert Offers.open(accepted, "gavin") == nil
+    end
+
+    test "with an open trade offer, saying deal settles the offer" do
+      {{:ok, _line}, offered} = play(rows(), "brenna", "/offer stew")
+
+      for words <- ["deal", "I'll take it"] do
+        {reply, accepted} = play(offered, "gavin", "/say #{words} to brenna")
+
+        assert match?({:said, _line}, reply), "#{words}: #{inspect(reply)}"
+
+        assert Facts.quantity(accepted, "stew", "gavin") == 1,
+               "#{words} leaves the stew with Brenna"
+
+        assert Facts.purse(accepted, "gavin") == 35
+        assert Offers.open(accepted, "gavin") == nil
+      end
+
+      # A short yes is /accept.
+      assert %Command{verb: :accept} = Read.answer(offered, "gavin", "yes")
+    end
+
+    test "declining an open offer clears it and moves nothing" do
+      start = rows()
+      {{:ok, _line}, offered} = play(start, "brenna", "/offer stew")
+      {{:ok, _line}, declined} = play(offered, "gavin", "/decline")
+
+      assert Offers.open(declined, "gavin") == nil
+      assert totals(declined) == totals(start)
+    end
+
+    test "either holder moving to another place clears the offer and moves nothing" do
+      start = rows()
+      {{:ok, _line}, offered} = play(start, "brenna", "/offer stew")
+
+      for who <- ~w(gavin brenna) do
+        left =
+          offered ++
+            moved(who, "yard") ++ fact(%{"fact" => "at", "thing" => who, "place" => "yard"})
+
+        assert Offers.open(left, "gavin") == nil
+        assert totals(left) == totals(start)
+
+        # Coming back does not open the offer again.
+        back =
+          left ++ moved(who, "inn") ++ fact(%{"fact" => "at", "thing" => who, "place" => "inn"})
+
+        assert Offers.open(back, "gavin") == nil
+      end
+    end
+
+    test "accepting after the seller no longer holds the item is refused with the stock reason" do
+      {{:ok, _line}, offered} = play(rows(), "brenna", "/offer stew")
+
+      gone =
+        offered ++
+          fact(%{"fact" => "at", "thing" => "stew", "place" => "bar_counter", "quantity" => 0})
+
+      {{:refused, reason}, after_rows} = play(gone, "gavin", "/accept")
+
+      assert reason == "Brenna has no stew"
+      assert totals(after_rows) == totals(gone)
+      assert Facts.purse(after_rows, "gavin") == 40
+    end
+
+    test "accepting after the buyer can no longer pay is refused with the coin reason" do
+      {{:ok, _line}, offered} = play(rows(), "brenna", "/offer stew")
+      poor = offered ++ fact(%{"fact" => "purse", "who" => "gavin", "copper" => 3})
+      offer = Offers.open(poor, "gavin")
+
+      assert {:refused, {:cannot_pay, "gavin", 5, 3}} = Exchange.feasible?(poor, offer.exchange)
+
+      {{:refused, reason}, after_rows} = play(poor, "gavin", "/accept")
+
+      assert reason == "You can't pay 5 copper (you have 3 copper)."
+      assert totals(after_rows) == totals(poor)
+      assert Facts.purse(after_rows, "gavin") == 3
+      assert Facts.quantity(after_rows, "stew", "bar_counter") == 2
+      assert Facts.quantity(after_rows, "stew", "gavin") == 0
+    end
   end
 end

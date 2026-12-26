@@ -152,11 +152,15 @@ defmodule TalesForgeWeb.PlayLive.ChronicleReloadTest do
       %{"fact" => "served", "seller" => "brenna", "item" => "ale"},
       %{
         "fact" => "offer",
-        "seller" => "brenna",
+        "status" => "proposed",
+        "proposed_by" => "brenna",
         "to" => me,
-        "item" => "ale",
-        "quantity" => 1,
-        "copper" => 2
+        "exchange" => %{
+          "holder_a" => "brenna",
+          "holder_b" => me,
+          "out_a" => %{"items" => %{"ale" => 1}},
+          "out_b" => %{"coins" => 2}
+        }
       }
     ]
   end

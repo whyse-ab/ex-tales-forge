@@ -77,11 +77,15 @@ defmodule TalesForge.Game.Chronicle.Commands.PriceQuestionTest do
   test "the offer is for one item, from the seller to the speaker, at the stock price" do
     assert TradeBooking.offer(@rows, {"brenna", "me"}, "stew_bowl") == %{
              "fact" => "offer",
-             "seller" => "brenna",
+             "status" => "proposed",
+             "proposed_by" => "brenna",
              "to" => "me",
-             "item" => "stew_bowl",
-             "quantity" => 1,
-             "copper" => 5
+             "exchange" => %{
+               "holder_a" => "bar_counter",
+               "holder_b" => "me",
+               "out_a" => %{"items" => %{"stew_bowl" => 1}},
+               "out_b" => %{"coins" => 5}
+             }
            }
 
     assert TradeBooking.offer(@rows, {"rusk", "me"}, "ale_mug") == nil
@@ -100,8 +104,10 @@ defmodule TalesForge.Game.Chronicle.Commands.PriceQuestionTest do
   end
 
   test "the room offer is at the stock price, 30 copper" do
-    assert %{"item" => "room_night", "copper" => 30} =
-             TradeBooking.offer(@rows, {"brenna", "me"}, "room_night")
+    offer = TradeBooking.offer(@rows, {"brenna", "me"}, "room_night")
+
+    assert %{"out_a" => %{"items" => %{"room_night" => 1}}, "out_b" => %{"coins" => 30}} =
+             offer["exchange"]
   end
 
   describe "trade words that are no question (#1138, #983)" do
@@ -125,11 +131,15 @@ defmodule TalesForge.Game.Chronicle.Commands.PriceQuestionTest do
 
     @offer %{
       "fact" => "offer",
-      "seller" => "smith",
+      "status" => "proposed",
+      "proposed_by" => "smith",
       "to" => "me",
-      "item" => "short_sword",
-      "quantity" => 1,
-      "copper" => 60
+      "exchange" => %{
+        "holder_a" => "smith",
+        "holder_b" => "me",
+        "out_a" => %{"items" => %{"short_sword" => 1}},
+        "out_b" => %{"coins" => 60}
+      }
     }
 
     defp said(_rows, words),
@@ -142,7 +152,8 @@ defmodule TalesForge.Game.Chronicle.Commands.PriceQuestionTest do
       assert PriceQuestion.reply(@forge, "smith", "Show me the short sword") ==
                {:offer, "short_sword"}
 
-      assert {[%{"copper" => 60}], " Hilde Brask offers the Short Sword for 6 silver."} =
+      assert {[%{"exchange" => %{"out_b" => %{"coins" => 60}}}],
+              " Hilde Brask offers the Short Sword for 6 silver."} =
                PriceQuestion.book(@forge, said(@forge, "Show me the short sword"))
     end
 

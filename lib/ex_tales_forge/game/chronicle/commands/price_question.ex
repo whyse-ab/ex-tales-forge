@@ -29,6 +29,7 @@ defmodule TalesForge.Game.Chronicle.Commands.PriceQuestion do
   road safe?") give nil.
   """
 
+  alias TalesForge.Game.Chronicle.Commands.Deal
   alias TalesForge.Game.Chronicle.Commands.TradeBooking
   alias TalesForge.Game.Chronicle.Commands.TradeWords
   alias TalesForge.Game.Chronicle.Facts
@@ -79,8 +80,10 @@ defmodule TalesForge.Game.Chronicle.Commands.PriceQuestion do
   payment or a gift of coins, else none.
   """
   @spec book([Facts.row()], map()) :: {[map()], String.t()}
-  def book(rows, %{"speaker" => speaker, "listener" => listener, "words" => words}),
-    do: TradeBooking.book(rows, {speaker, listener}, reply(rows, listener, words))
+  def book(rows, %{"speaker" => speaker, "listener" => listener, "words" => words}) do
+    reply = reply(rows, listener, words) || Deal.reply(rows, {speaker, listener}, words)
+    TradeBooking.book(rows, {speaker, listener}, reply)
+  end
 
   @spec offer([Facts.row()], {String.t(), String.t()}, String.t()) :: map() | nil
   defdelegate offer(rows, who, item), to: TradeBooking

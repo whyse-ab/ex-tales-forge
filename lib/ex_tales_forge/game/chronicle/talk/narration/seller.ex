@@ -29,9 +29,9 @@ defmodule TalesForge.Game.Chronicle.Talk.Narration.Seller do
   defp offer_seller(rows, actor) do
     rows
     |> Facts.facts("offer")
-    |> Enum.filter(&(&1["seller"] && (&1["to"] == actor or is_nil(&1["to"]))))
+    |> Enum.filter(&(&1["proposed_by"] && (&1["to"] == actor or is_nil(&1["to"]))))
     |> List.last(%{})
-    |> Map.get("seller")
+    |> Map.get("proposed_by")
   end
 
   defp known(_rows, _actor, nil), do: nil

@@ -27,7 +27,7 @@ defmodule TalesForge.Game.Chronicle.Commands.TradeBooking do
 
   defp booked(rows, {speaker, listener}, {:offer, item}) do
     case offer(rows, {listener, speaker}, item) do
-      %{"copper" => copper} = offer ->
+      %{"exchange" => %{"out_b" => %{"coins" => copper}}} = offer ->
         {:ok, [offer],
          "#{Facts.name(rows, listener)} offers the #{Facts.name(rows, item)} for #{World.money(copper)}."}
 
@@ -72,14 +72,7 @@ defmodule TalesForge.Game.Chronicle.Commands.TradeBooking do
   @spec offer([Facts.row()], {String.t(), String.t()}, String.t()) :: map() | nil
   def offer(rows, {seller, to}, item) do
     if copper = Pricing.price(rows, {seller, to}, item) do
-      %{
-        "fact" => "offer",
-        "seller" => seller,
-        "to" => to,
-        "item" => item,
-        "quantity" => 1,
-        "copper" => copper
-      }
+      Offers.proposed(rows, {seller, to, item, 1, copper})
     end
   end
 
