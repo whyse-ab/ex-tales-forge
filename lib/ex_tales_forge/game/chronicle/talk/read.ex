@@ -29,7 +29,6 @@ defmodule TalesForge.Game.Chronicle.Talk.Read do
   alias TalesForge.Game.Chronicle.Facts
   alias TalesForge.Game.Chronicle.Offers
 
-  # A short yes or no to an open offer, and its command.
   @replies Map.merge(
              Map.new(~w(ok yes yeah yep aye sure), &{&1, "/accept"}),
              Map.new(["no", "nah", "nope", "no thanks"], &{&1, "/decline"})
@@ -93,9 +92,8 @@ defmodule TalesForge.Game.Chronicle.Talk.Read do
       |> String.split()
       |> Enum.join(" ")
 
-    with verb when is_binary(verb) <- Offers.open(rows, actor) && @replies[words] do
-      %Command{verb: Command.verb(verb), actor: actor, input: text}
-    end
+    verb = Offers.open(rows, actor) && @replies[words]
+    if is_binary(verb), do: %Command{verb: Command.verb(verb), actor: actor, input: text}
   end
 
   @doc """
@@ -115,17 +113,21 @@ defmodule TalesForge.Game.Chronicle.Talk.Read do
   end
 
   def pick({rows, actor} = who, text, reader) do
-    case answer(rows, actor, text) do
-      %Command{} = command ->
-        {:ok, command}
+    known(
+      __MODULE__.Leave.read(rows, actor, text) || answer(rows, actor, text),
+      {who, text, reader}
+    )
+  end
 
-      nil ->
-        case reader.(Allowed.commands(rows, actor)) do
-          {:ok, answers} -> command(who, text, answers)
-          :none -> nil
-        end
+  defp known(nil, {{rows, actor} = who, text, reader}) do
+    case reader.(Allowed.commands(rows, actor)) do
+      {:ok, answers} -> command(who, text, answers)
+      :none -> nil
     end
   end
+
+  defp known(%Command{} = command, _call), do: {:ok, command}
+  defp known(read, _call), do: read
 
   @doc """
   The `Command` that Elixir builds from the slot `answers` of Jev
