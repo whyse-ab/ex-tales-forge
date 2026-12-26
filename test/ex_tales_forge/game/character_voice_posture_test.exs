@@ -34,7 +34,10 @@ defmodule TalesForge.Game.CharacterVoicePostureTest do
 
   defp run_one(scene) do
     {:ok, [turn | _]} =
-      CharacterTalk.run_scene(Map.put(scene, :turns, [hd(scene.turns)]), dry_run: true)
+      CharacterTalk.run_scene(Map.put(scene, :turns, [hd(scene.turns)]),
+        dry_run: true,
+        print: fn _ -> :ok end
+      )
 
     [%{content: _system}, %{content: user}] = turn.messages
     user
