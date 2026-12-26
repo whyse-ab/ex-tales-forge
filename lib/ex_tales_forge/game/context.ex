@@ -296,7 +296,7 @@ defmodule TalesForge.Game.Context do
   defp asker(_clarify), do: "The person the player addressed (or the narrator)"
 
   @doc "The recent exchange with the NPC (`TalesForge.Game.Context.RecentTurns.section/1`)."
-  @spec recent_turns_section(map()) :: String.t() | nil
+  @spec recent_turns_section(map()) :: String.t()
   defdelegate recent_turns_section(context), to: __MODULE__.RecentTurns, as: :section
 
   @doc "The \"Scene now\" section of the GM prompt (`TalesForge.Game.Context.SceneNow.section/1`)."

@@ -58,7 +58,8 @@ defmodule TalesForge.Game.RecentTurnsPromptTest do
     assert_received {:gm_prompt, 1, first}
     assert_received {:gm_prompt, 5, fifth}
 
-    refute first =~ "## Recent exchange"
+    assert first =~ "## Recent exchange"
+    assert first =~ "has not named it yet"
 
     [_, section] =
       String.split(fifth, "## Recent exchange (oldest first, already told)\n")
