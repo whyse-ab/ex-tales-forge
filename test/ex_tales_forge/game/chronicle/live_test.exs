@@ -115,7 +115,7 @@ defmodule TalesForge.Game.Chronicle.LiveTest do
          %{id: id, me: me} do
       Chronicle.run(id, {:seed, [%{"fact" => "purse", "who" => me, "copper" => 3}]})
       assert {:ok, %{said: %{outcome: {:refused, _}}}} = say(id, "/buy stew from brenna")
-      assert refusals(id) == ["you have too little coin"]
+      assert refusals(id) == ["You can't pay 5 copper (you have 3 copper)."]
       assert purse(id, me) == 3
       assert stock(id, "brenna") == [{"stew", 3}]
       assert tick(id) == 0

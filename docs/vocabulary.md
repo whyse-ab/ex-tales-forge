@@ -54,13 +54,14 @@ Rename **DB** and **Data** names in a separate issue per name, not as a sweep.
 | `inventory` | The items that a character carries. | | |
 | `offer` | A proposed trade that waits for the other side to accept or decline. | | |
 | `coin` | The money of the game. | `money`, `currency` | **Code** |
+| `exchange` | One atomic transfer of items and coins between two holders. Each holder is a character, a container or a place. Both holders must hold what they give and be in the same place (decision 0132). | | |
 
 ## Play and history
 
 | Word | Meaning | Avoid | Lives in |
 |---|---|---|---|
 | `game` | One play of an adventure by one player. | `session`, `tale` in code | `session`: **DB** tables `game_sessions`, `session_events`, column `game_session_id` (in `turns`, `turn_records`, `scenes`, `front_instances`, `characters`, `session_events`, `ai_calls`, `playtest_runs`, `canon_decisions`), column `character_memories.session_event_id`; **Data** routes `/play/sessions`, `/play/sessions/:id` (and child routes), `/internal/debug/sessions`, `/internal/debug/sessions/:id`; **Code** `SessionLive.*`. `tale`: **Code**. |
-| `turn` | One player input and the engine's response to it. | `exchange`, `round`, `message` | **Code** (`round` also in adventure prose only) |
+| `turn` | One player input and the engine's response to it. | `round`, `message` | **Code** (`round` also in adventure prose only) |
 | `chronicle` | The append-only record of what happened in the world. | `ledger`, `history`, `transcript` | `ledger`: **Data** folder `priv/adventures/crossroads_ledger/`; **Code**. `history`, `transcript`: **Code**. |
 | `fact` | One structured piece of game truth that the engine reads. | | |
 | `command` | A typed action: a verb, its slots and its time cost. | | |

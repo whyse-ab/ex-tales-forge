@@ -9,6 +9,7 @@ defmodule TalesForge.Game.Chronicle.Commands.Accept do
 
   alias TalesForge.Game.Chronicle.Commands.Checks
   alias TalesForge.Game.Chronicle.Commands.Grammar
+  alias TalesForge.Game.Chronicle.Exchange
   alias TalesForge.Game.Chronicle.Facts
   alias TalesForge.World
 
@@ -41,16 +42,22 @@ defmodule TalesForge.Game.Chronicle.Commands.Accept do
   @spec sale([Facts.row()], String.t(), {String.t(), String.t(), pos_integer(), pos_integer()}) ::
           {:ok, [map()], String.t()} | {:refused, String.t()}
   def sale(rows, buyer, {seller, item, n, copper}) do
-    with {:ok, ^n} <- Checks.stock(rows, seller, {item, n}),
-         :ok <- Checks.coin(rows, {buyer, copper}, "you have too little coin") do
-      to = if item == "room_night", do: "gone", else: buyer
-      facts = Checks.move(rows, {item, n}, {Facts.stock_holder(rows, seller), to})
+    stock = Facts.stock_holder(rows, seller)
+    served = if item == "room_night", do: "gone", else: buyer
 
-      {:ok, facts ++ Checks.pay(rows, {buyer, seller}, copper),
+    exchange = %{
+      %Exchange{
+        holder_a: stock,
+        out_a: %{items: %{item => n}},
+        holder_b: buyer,
+        out_b: %{coins: copper}
+      }
+      | into_b: served
+    }
+
+    with {:ok, facts} <- Exchange.commit(rows, buyer, exchange) do
+      {:ok, facts,
        "You buy #{Checks.some(rows, item, n)} from #{Facts.name(rows, seller)} for #{World.money(copper)}."}
-    else
-      {:ok, _less} -> {:refused, "#{Facts.name(rows, seller)} has no #{Facts.name(rows, item)}"}
-      refused -> refused
     end
   end
 end
