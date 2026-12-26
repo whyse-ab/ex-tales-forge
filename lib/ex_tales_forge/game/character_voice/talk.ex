@@ -10,6 +10,7 @@ defmodule TalesForge.Game.CharacterVoice.Talk do
 
   import Ecto.Query
 
+  alias TalesForge.Game.Chronicle.Agreement
   alias TalesForge.Game.Schemas.SessionEvent
   alias TalesForge.Game.Schemas.Turn
   alias TalesForge.Repo
@@ -23,7 +24,14 @@ defmodule TalesForge.Game.CharacterVoice.Talk do
   """
   @spec section(String.t(), String.t(), String.t() | nil) :: String.t() | nil
   def section(_session_id, _me, nil), do: nil
-  def section(session_id, me, player), do: session_id |> load(me, player) |> text()
+
+  def section(session_id, me, player),
+    do: join(text(load(session_id, me, player)), Agreement.prompt_line(session_id, me, player))
+
+  defp join(nil, nil), do: nil
+  defp join(talk, nil), do: talk
+  defp join(nil, line), do: line
+  defp join(talk, line), do: talk <> "\n\n" <> line
 
   # The stored words of `player` to `me` and the reply of the same turn, oldest first.
   defp load(session_id, me, player) do
@@ -49,8 +57,8 @@ defmodule TalesForge.Game.CharacterVoice.Talk do
     "## Your recent talk with the character (already done)\n" <> lines
   end
 
-  defp line(words, reply) when is_binary(reply) and reply != "",
-    do: line(words, nil) <> "\n  You replied: " <> String.trim(reply)
-
-  defp line(words, _reply), do: "- The character said: <<player_text>>#{words}<</player_text>>"
+  defp line(words, reply) do
+    said = "- The character said: <<player_text>>#{words}<</player_text>>"
+    if reply in [nil, ""], do: said, else: said <> "\n  You replied: " <> String.trim(reply)
+  end
 end

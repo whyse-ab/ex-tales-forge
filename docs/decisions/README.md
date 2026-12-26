@@ -147,3 +147,4 @@ Each file has:
 - [0132, Physical-world Chronicle primitives and resolution gates](0132-physical-world-primitives.md)
 - [0133, Property tests check Chronicle conservation and offers at the command boundary](0133-chronicle-conservation-property-tests.md)
 - [0134, Fast local checks before a PR; GitHub CI runs the full suite](0134-fast-local-checks-before-pr.md)
+- [0135, Accepting stated terms closes the deal, with no skill roll](0135-accepting-stated-terms-closes-the-deal.md)
