@@ -1,5 +1,8 @@
 defmodule TalesForge.Characters.Bookmarks.Passages do
-  @moduledoc false
+  @moduledoc """
+  The GM passages that a bookmark points at: turns and chronicle story entries.
+  `TalesForge.Characters.Bookmarks` reads, marks and lists them through this module.
+  """
 
   import Ecto.Query
 
