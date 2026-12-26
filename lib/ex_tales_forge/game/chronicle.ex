@@ -95,6 +95,7 @@ defmodule TalesForge.Game.Chronicle do
   import Ecto.Query
 
   alias TalesForge.Game.Chronicle.Allowed
+  alias TalesForge.Game.Chronicle.Append
   alias TalesForge.Game.Chronicle.Command
   alias TalesForge.Game.Chronicle.Commands
   alias TalesForge.Game.Chronicle.Containers.Sight
@@ -106,7 +107,6 @@ defmodule TalesForge.Game.Chronicle do
   alias TalesForge.Game.Chronicle.Offers
   alias TalesForge.Game.Chronicle.Start
   alias TalesForge.Game.Schemas.SessionEvent
-  alias TalesForge.Game.Schemas.Turn
   alias TalesForge.Repo
 
   @fact "chronicle.fact"
@@ -128,7 +128,7 @@ defmodule TalesForge.Game.Chronicle do
 
   @doc "Appends the facts `facts` at tick 0, and returns the chronicle with them."
   @spec seed(Ecto.UUID.t(), [row()], [map()]) :: [row()]
-  def seed(session_id, rows, facts), do: append(session_id, rows, rows(facts))
+  def seed(session_id, rows, facts), do: Append.insert(session_id, rows, rows(facts))
 
   @doc "The chronicle rows of the facts `facts` at tick 0, with no database."
   @spec rows([map()]) :: [row()]
@@ -198,7 +198,7 @@ defmodule TalesForge.Game.Chronicle do
 
   def ask(session_id, rows, request) do
     {reply, new} = decide(rows, request)
-    rows = append(session_id, rows, new)
+    rows = Append.insert(session_id, rows, new)
     # A booked move (#947): the stored places follow the chronicle.
     Move.follow(session_id, rows, new)
     {reply, rows}
@@ -272,26 +272,4 @@ defmodule TalesForge.Game.Chronicle do
   @doc "The open offer to `listener`, or nil (`TalesForge.Game.Chronicle.Offers.open/2`)."
   @spec open_offer([row()], String.t()) :: Facts.offer() | nil
   defdelegate open_offer(rows, listener), to: Offers, as: :open
-
-  # Inserts new rows and returns the chronicle with them.
-  # The next turn answers the new rows, so they get its number (#1203).
-  defp append(session_id, rows, new) do
-    ids = %{game_session_id: session_id, turn_number: next_turn_number(session_id)}
-
-    Enum.each(new, fn row ->
-      %SessionEvent{player_aware: false}
-      |> SessionEvent.changeset(Map.merge(row, ids))
-      |> Repo.insert!()
-    end)
-
-    rows ++ new
-  end
-
-  defp next_turn_number(session_id) do
-    Repo.one(
-      from t in Turn,
-        where: t.game_session_id == ^session_id,
-        select: coalesce(max(t.turn_number), 0) + 1
-    )
-  end
 end

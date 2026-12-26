@@ -6,6 +6,7 @@ defmodule TalesForge.TurnPipeline.ReplayTest do
   # tag. CI excludes the tag (test_helper.exs). Run them with
   # `mix test --include pending`. The spec is in
   # test/fixtures/turn_pipeline/README.md.
+  # async: false - stub_llm sets the global LLM_PROVIDER to "xai", which breaks other async tests (#1284)
   use TalesForge.DataCase, async: false
 
   alias TalesForge.TurnPipeline.{Landed, Replay}

@@ -7,6 +7,7 @@ defmodule TalesForge.Game.TurnRecordTest do
   purses, the event turn numbers) and that writing it changes nothing the GM is
   sent.
   """
+  # async: false - stub_llm sets the global LLM_PROVIDER to "xai", which breaks other async tests (#1284)
   use TalesForge.DataCase, async: false
 
   import Ecto.Query

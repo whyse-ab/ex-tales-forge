@@ -7,6 +7,7 @@ defmodule TalesForge.Game.GorimClarifyReplayTest do
   the narration it gave on prod. On turn 3 that narration took the coins and
   served the food, so the prose check flags it.
   """
+  # async: false - stub_llm sets the global LLM_PROVIDER to "xai", which breaks other async tests (#1284)
   use TalesForge.DataCase, async: false
 
   import Ecto.Query

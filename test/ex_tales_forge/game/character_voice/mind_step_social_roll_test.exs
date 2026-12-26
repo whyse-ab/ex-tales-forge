@@ -4,8 +4,7 @@ defmodule TalesForge.Game.CharacterVoice.MindStepSocialRollTest do
   step, the tail shows the roll line, and a live social roll at a present
   character counts as an addressed turn for that character.
   """
-  # async: false - the character talk harness runs real turns
-  use TalesForge.DataCase, async: false
+  use TalesForge.DataCase, async: true
 
   @moduletag :capture_log
 
@@ -22,7 +21,6 @@ defmodule TalesForge.Game.CharacterVoice.MindStepSocialRollTest do
 
   defp open(scene) do
     {:ok, game_id} = GameTalk.open("tin_valley")
-    on_exit(fn -> GameTalk.close(game_id) end)
 
     :ok =
       GameTalk.setup(
