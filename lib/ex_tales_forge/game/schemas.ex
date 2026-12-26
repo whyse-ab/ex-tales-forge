@@ -141,6 +141,8 @@ defmodule TalesForge.Game.Schemas.SessionEvent do
   @primary_key {:id, :binary_id, autogenerate: true}
   @foreign_key_type :binary_id
 
+  @type t :: %__MODULE__{}
+
   schema "session_events" do
     field :kind, :string
     field :actor, :string

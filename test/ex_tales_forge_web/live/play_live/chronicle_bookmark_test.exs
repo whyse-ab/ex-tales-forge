@@ -33,18 +33,13 @@ defmodule TalesForgeWeb.PlayLive.ChronicleBookmarkTest do
     %{conn: log_in_admin(conn), session: session}
   end
 
+  # Tests run the submit in the caller, so the reply is stored when the submit
+  # returns. `render/1` then handles the reply that came over PubSub.
   defp send_text(view, text) do
     view |> form("#action-form", %{message: text}) |> render_submit()
-    await_idle(view)
-    render(view)
-  end
-
-  defp await_idle(view, tries \\ 100) do
-    cond do
-      not has_element?(view, "input[name=message][disabled]") -> :ok
-      tries == 0 -> flunk("the submit did not finish")
-      true -> Process.sleep(50) && await_idle(view, tries - 1)
-    end
+    html = render(view)
+    refute has_element?(view, "input[name=message][disabled]")
+    html
   end
 
   # Plays one turn, then opens the page again so the input is free.
