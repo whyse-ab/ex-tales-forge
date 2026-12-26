@@ -5,7 +5,7 @@ defmodule TalesForge.Game.Chronicle.GoTest do
   narrator only tells the way and the arrival. After this, `/go` is the only
   way a character changes place.
   """
-  use TalesForge.DataCase, async: false
+  use TalesForge.DataCase, async: true
 
   import Ecto.Query
 
@@ -22,6 +22,7 @@ defmodule TalesForge.Game.Chronicle.GoTest do
   alias TalesForge.Game.Sessions
   alias TalesForge.Game.Turn
   alias TalesForge.Repo
+  alias TalesForge.Game.Chronicle.TalkStub
 
   setup do
     {:ok, session} = Sessions.create_session(%{name: "Go", adventure_id: "tin_valley"})
@@ -168,11 +169,9 @@ defmodule TalesForge.Game.Chronicle.GoTest do
     test "\"I walk to the tavern\" that Jev reads as /go valley inn moves through /go", %{
       id: id
     } do
-      Application.put_env(:ex_tales_forge, :chronicle_talk_reads, %{
+      TalkStub.put(:reads, %{
         "I walk to the tavern" => "/go valley inn"
       })
-
-      on_exit(fn -> Application.delete_env(:ex_tales_forge, :chronicle_talk_reads) end)
 
       go(id, Cast.player(id), "/go market square")
       assert {:ok, %{status: :chronicle}} = Sessions.submit_message(id, "I walk to the tavern")

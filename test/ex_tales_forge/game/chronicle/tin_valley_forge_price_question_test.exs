@@ -4,7 +4,7 @@ defmodule TalesForge.Game.Chronicle.TinValleyForgePriceQuestionTest do
   Hilde Brask, and her reply can name the hunting knife and the short sword.
   Jev is the stub (TalesForge.Game.Chronicle.TalkStub), and the LLM is stubbed.
   """
-  # async: false - sets global Application env keys for TalkStub and the LLM stub
+  # async: false - uses stub_llm (mutates LLM_PROVIDER/XAI_API_KEY env)
   use TalesForge.DataCase, async: false
 
   import TalesForge.PlaytestHelpers, only: [stub_llm: 1]
@@ -13,6 +13,7 @@ defmodule TalesForge.Game.Chronicle.TinValleyForgePriceQuestionTest do
   alias TalesForge.Game.Chronicle.Facts
   alias TalesForge.Game.Chronicle.Session
   alias TalesForge.Game.Sessions
+  alias TalesForge.Game.Chronicle.TalkStub
 
   @first "Hilde Brask? How much for a good hunting knife, and what would a short sword cost me?"
   @second "I mean I want to buy a blade — what price for a hunting knife, and what price for a short sword?"
@@ -26,7 +27,6 @@ defmodule TalesForge.Game.Chronicle.TinValleyForgePriceQuestionTest do
     on_exit(fn ->
       System.put_env("LLM_PROVIDER", "mock")
       System.delete_env("XAI_API_KEY")
-      Application.delete_env(:ex_tales_forge, :chronicle_talk_reads)
     end)
 
     test_pid = self()
@@ -49,7 +49,7 @@ defmodule TalesForge.Game.Chronicle.TinValleyForgePriceQuestionTest do
   end
 
   defp say(id, text) do
-    Application.put_env(:ex_tales_forge, :chronicle_talk_reads, %{text => %{verb: "/say"}})
+    TalkStub.put(:reads, %{text => %{verb: "/say"}})
     assert {:ok, %{status: :processing}} = Sessions.submit_message(id, text)
     assert_received {:prompt, prompt}
     prompt

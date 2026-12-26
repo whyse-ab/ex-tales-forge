@@ -1,6 +1,6 @@
 defmodule TalesForgeWeb.PlayLive.ChronicleReloadTest do
   # Issue #1043: chronicle-only entries stay in the story after reloading the play page.
-  use TalesForgeWeb.ConnCase, async: false
+  use TalesForgeWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
 
@@ -9,6 +9,7 @@ defmodule TalesForgeWeb.PlayLive.ChronicleReloadTest do
   alias TalesForge.Game.Schemas.Turn
   alias TalesForge.Game.Sessions
   alias TalesForge.Repo
+  alias TalesForge.Game.Chronicle.TalkStub
 
   setup %{conn: conn} do
     {:ok, session} =
@@ -21,9 +22,6 @@ defmodule TalesForgeWeb.PlayLive.ChronicleReloadTest do
     Instance.chronicle(session.id, {:seed, world(me)})
 
     on_exit(fn ->
-      Application.delete_env(:ex_tales_forge, :chronicle_talk_reads)
-      Application.delete_env(:ex_tales_forge, :chronicle_talk_lines)
-
       case Instance.whereis(session.id) do
         nil -> :ok
         pid -> GenServer.stop(pid)
@@ -44,9 +42,9 @@ defmodule TalesForgeWeb.PlayLive.ChronicleReloadTest do
       narrative: "Brenna sets a mug on the counter: two copper for an ale."
     })
 
-    Application.put_env(:ex_tales_forge, :chronicle_talk_reads, %{"look" => "/look"})
+    TalkStub.put(:reads, %{"look" => "/look"})
 
-    Application.put_env(:ex_tales_forge, :chronicle_talk_lines, [
+    TalkStub.put(:lines, [
       "Lanterns sway over the worn oak bar.",
       "You slide two copper across the counter and lift the foaming mug."
     ])
@@ -90,7 +88,7 @@ defmodule TalesForgeWeb.PlayLive.ChronicleReloadTest do
     conn: conn,
     session: session
   } do
-    Application.put_env(:ex_tales_forge, :chronicle_talk_lines, [
+    TalkStub.put(:lines, [
       "Sell what, friend?",
       "There is no one by that name here."
     ])

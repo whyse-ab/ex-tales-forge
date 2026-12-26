@@ -5,7 +5,7 @@ defmodule TalesForge.Game.CharacterVoiceTest do
   prompt has only that NPC's mind. Jev is the stub
   (`TalesForge.Game.Chronicle.TalkStub`) and the LLM is stubbed.
   """
-  # async: false - mutates Application env and global LLM stub
+  # async: false - uses stub_llm (mutates LLM_PROVIDER/XAI_API_KEY env)
   use TalesForge.DataCase, async: false
 
   @moduletag :capture_log
@@ -23,6 +23,7 @@ defmodule TalesForge.Game.CharacterVoiceTest do
   alias TalesForge.Game.Chronicle.Session
   alias TalesForge.Game.Sessions
   alias TalesForge.Game.Turn
+  alias TalesForge.Game.Chronicle.TalkStub
 
   @intro ~s(She sets down a mug. "Brenna Holt. This is my inn, and you are welcome in it.")
   @brenna_secret "I keep a second ledger under the floor of the cellar"
@@ -32,9 +33,6 @@ defmodule TalesForge.Game.CharacterVoiceTest do
     on_exit(fn ->
       System.put_env("LLM_PROVIDER", "mock")
       System.delete_env("XAI_API_KEY")
-
-      for key <- [:chronicle_talk_names, :chronicle_talk_reads],
-          do: Application.delete_env(:ex_tales_forge, key)
     end)
 
     {:ok, session} = Sessions.create_session(%{name: "Actor", adventure_id: "tin_valley"})
@@ -168,7 +166,7 @@ defmodule TalesForge.Game.CharacterVoiceTest do
 
     test "the recent talk has the earlier words to Brenna, fenced, also a plain line",
          %{id: id} do
-      Application.put_env(:ex_tales_forge, :chronicle_talk_reads, %{
+      TalkStub.put(:reads, %{
         "Hello" => "/say to brenna holt"
       })
 
@@ -191,7 +189,7 @@ defmodule TalesForge.Game.CharacterVoiceTest do
   end
 
   test "when the NPC Actor reply gives Brenna's name, the character knows it", %{id: id} do
-    Application.put_env(:ex_tales_forge, :chronicle_talk_names, %{@intro => "Brenna Holt"})
+    TalkStub.put(:names, %{@intro => "Brenna Holt"})
     player = Cast.player(id)
     brenna = Session.id(id, "innkeep")
     refute Names.knows?(Chronicle.load(id), player, brenna)
@@ -352,7 +350,7 @@ defmodule TalesForge.Game.CharacterVoiceTest do
           {:seed, [%{"fact" => "at", "thing" => player, "place" => "market_square"}]}
         )
 
-      Application.put_env(:ex_tales_forge, :chronicle_talk_reads, %{
+      TalkStub.put(:reads, %{
         @confrontation => "/say #{@confrontation} to osric"
       })
     end

@@ -4,6 +4,7 @@ defmodule TalesForge.Game.Chronicle.NpcOfferTurnTest do
   # the offer: the GM and the NPC Actor (decision 0068) are a stubbed LLM, and Jev is the stub
   # (TalesForge.Game.Chronicle.TalkStub). "ok" accepts the offer on the
   # chronicle, and "nah" declines it.
+  # async: false - uses stub_llm (mutates LLM_PROVIDER/XAI_API_KEY env) and :gm_line Application env
   use TalesForge.DataCase, async: false
 
   import TalesForge.PlaytestHelpers, only: [stub_llm: 1]
@@ -14,6 +15,7 @@ defmodule TalesForge.Game.Chronicle.NpcOfferTurnTest do
   alias TalesForge.Game.Chronicle.Session
   alias TalesForge.Game.Instance
   alias TalesForge.Game.Sessions
+  alias TalesForge.Game.Chronicle.TalkStub
 
   setup do
     on_exit(fn ->
@@ -27,11 +29,10 @@ defmodule TalesForge.Game.Chronicle.NpcOfferTurnTest do
     id = session.id
     _ = Chronicle.run(id, :start)
 
-    Application.put_env(:ex_tales_forge, :chronicle_talk_pid, self())
+    TalkStub.put(:pid, self())
 
     on_exit(fn ->
-      for key <- [:chronicle_talk_pid, :chronicle_talk_reads, :chronicle_talk_lines, :gm_line],
-          do: Application.delete_env(:ex_tales_forge, key)
+      Application.delete_env(:ex_tales_forge, :gm_line)
 
       if pid = Instance.whereis(id), do: GenServer.stop(pid)
     end)
@@ -271,7 +272,7 @@ defmodule TalesForge.Game.Chronicle.NpcOfferTurnTest do
   # room settles the open offer, and the line states the fewest coins.
   describe "Valley Inn room quote, then a buy in natural words" do
     setup %{id: id} do
-      Application.put_env(:ex_tales_forge, :chronicle_talk_reads, %{
+      TalkStub.put(:reads, %{
         "I'll take the room for the night." => %{verb: "/buy", item: "room"}
       })
 

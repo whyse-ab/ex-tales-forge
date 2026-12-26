@@ -3,6 +3,7 @@ defmodule TalesForge.Game.Chronicle.HooksTest do
   Hooks told only once, as chronicle facts and NPC moves (#899, decision 0032).
   Jev and the LLM are stubbed (`TalesForge.Game.Chronicle.TalkStub`).
   """
+  # async: false - uses stub_llm (mutates LLM_PROVIDER/XAI_API_KEY env)
   use TalesForge.DataCase, async: false
 
   import TalesForge.PlaytestHelpers, only: [stub_llm: 1]
@@ -19,6 +20,7 @@ defmodule TalesForge.Game.Chronicle.HooksTest do
   alias TalesForge.Game.Chronicle.Start
   alias TalesForge.Game.Sessions
   alias TalesForge.Game.Turn.State
+  alias TalesForge.Game.Chronicle.TalkStub
 
   @osric "Osric Vane, the Guild steward in the Market Square"
   @pitch ~s(Brenna grins. "Osric Vane up in the Market Square buys village shares in the mine and pays good coin to hire steel.")
@@ -33,12 +35,7 @@ defmodule TalesForge.Game.Chronicle.HooksTest do
     id = session.id
     _ = Chronicle.run(id, :start)
 
-    Application.put_env(:ex_tales_forge, :chronicle_talk_pid, self())
-
-    on_exit(fn ->
-      for key <- [:chronicle_talk_pid, :chronicle_talk_reads, :chronicle_talk_lines],
-          do: Application.delete_env(:ex_tales_forge, key)
-    end)
+    TalkStub.put(:pid, self())
 
     %{id: id, me: Cast.player(id), brenna: Session.id(id, "innkeep")}
   end
@@ -196,7 +193,7 @@ defmodule TalesForge.Game.Chronicle.HooksTest do
          %{id: id, me: me, brenna: brenna} do
       gm_prompt(self(), @pitch)
 
-      Application.put_env(:ex_tales_forge, :chronicle_talk_reads, %{
+      TalkStub.put(:reads, %{
         @pitch => "offer_lead osric_shares"
       })
 
@@ -246,7 +243,7 @@ defmodule TalesForge.Game.Chronicle.HooksTest do
       Chronicle.run(id, {:offer_lead, brenna, me, "osric_shares"})
       gm_prompt(self(), "Brenna nods.")
 
-      Application.put_env(:ex_tales_forge, :chronicle_talk_reads, %{
+      TalkStub.put(:reads, %{
         "Brenna, what was that about Osric?" => "/ask brenna holt about osric_shares"
       })
 

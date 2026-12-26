@@ -1,6 +1,6 @@
 defmodule TalesForgeWeb.PlayLive.SlashTest do
   # Slash command autocomplete in the play input (#916), on the live chronicle (#920).
-  use TalesForgeWeb.ConnCase, async: false
+  use TalesForgeWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
 
@@ -8,6 +8,7 @@ defmodule TalesForgeWeb.PlayLive.SlashTest do
   alias TalesForge.Game.Instance
   alias TalesForge.Game.Chronicle
   alias TalesForge.Game.Sessions
+  alias TalesForge.Game.Chronicle.TalkStub
 
   setup %{conn: conn} do
     {:ok, session} =
@@ -198,8 +199,7 @@ defmodule TalesForgeWeb.PlayLive.SlashTest do
 
   test "a verb with a missing argument shows a question in character and starts no turn",
        %{view: view, id: id} do
-    Application.put_env(:ex_tales_forge, :chronicle_talk_lines, ["Sell what, friend?"])
-    on_exit(fn -> Application.delete_env(:ex_tales_forge, :chronicle_talk_lines) end)
+    TalkStub.put(:lines, ["Sell what, friend?"])
 
     view |> form("#action-form", %{message: "/sell"}) |> render_submit()
 

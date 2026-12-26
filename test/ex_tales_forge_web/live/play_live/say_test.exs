@@ -2,6 +2,7 @@ defmodule TalesForgeWeb.PlayLive.SayTest do
   # #964: the player talks to the people around them with /say. Jev is the
   # stub (`TalesForge.Game.Chronicle.TalkStub`), and the GM and the NPC Actor
   # (decision 0068) are a stubbed LLM.
+  # async: false - uses stub_llm (mutates LLM_PROVIDER/XAI_API_KEY env)
   use TalesForgeWeb.ConnCase, async: false
 
   import Phoenix.LiveViewTest
@@ -13,6 +14,7 @@ defmodule TalesForgeWeb.PlayLive.SayTest do
   alias TalesForge.Game.Chronicle.Session
   alias TalesForge.Game.Instance
   alias TalesForge.Game.Sessions
+  alias TalesForge.Game.Chronicle.TalkStub
 
   @reply ~s(Brenna Holt wipes her hands. "Evening, love. What will it be?")
 
@@ -37,12 +39,11 @@ defmodule TalesForgeWeb.PlayLive.SayTest do
 
     _ = Chronicle.run(session.id, {:seed, out})
 
-    Application.put_env(:ex_tales_forge, :chronicle_talk_reads, %{
+    TalkStub.put(:reads, %{
       "Hello" => "/say to brenna holt"
     })
 
     on_exit(fn ->
-      Application.delete_env(:ex_tales_forge, :chronicle_talk_reads)
       if pid = Instance.whereis(session.id), do: GenServer.stop(pid)
     end)
 
@@ -162,7 +163,7 @@ defmodule TalesForgeWeb.PlayLive.SayTest do
 
     prose = "Good evening, any hot stew left?"
 
-    Application.put_env(:ex_tales_forge, :chronicle_talk_reads, %{
+    TalkStub.put(:reads, %{
       prose => "/say to brenna holt"
     })
 
@@ -188,7 +189,7 @@ defmodule TalesForgeWeb.PlayLive.SayTest do
 
     prose = "Evening, Brenna! Pour me an ale?"
 
-    Application.put_env(:ex_tales_forge, :chronicle_talk_reads, %{
+    TalkStub.put(:reads, %{
       prose => "/say to brenna holt"
     })
 

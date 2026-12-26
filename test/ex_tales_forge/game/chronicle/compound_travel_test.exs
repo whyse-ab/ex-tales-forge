@@ -2,8 +2,7 @@ defmodule TalesForge.Game.Chronicle.CompoundTravelTest do
   # Issue #1202: a compound turn that names another place and an action for a
   # character who is not here goes to the named place first.
   # The adapter is TalesForge.Game.Chronicle.TalkStub: no model call.
-  # async: false - sets global Application env keys for TalkStub
-  use TalesForge.DataCase, async: false
+  use TalesForge.DataCase, async: true
 
   alias TalesForge.Game.Chronicle
   alias TalesForge.Game.Chronicle.Allowed
@@ -12,6 +11,7 @@ defmodule TalesForge.Game.Chronicle.CompoundTravelTest do
   alias TalesForge.Game.Chronicle.Facts
   alias TalesForge.Game.Chronicle.Talk
   alias TalesForge.Game.Sessions
+  alias TalesForge.Game.Chronicle.TalkStub
 
   @text "I take the slip and pins, and head back to the Valley Inn to put them in front of Marit Harrow."
   @answers %{
@@ -26,12 +26,7 @@ defmodule TalesForge.Game.Chronicle.CompoundTravelTest do
       Sessions.create_session(%{name: "Compound travel", adventure_id: "tin_valley"})
 
     me = Cast.player(session.id)
-    Application.put_env(:ex_tales_forge, :chronicle_talk_pid, self())
-
-    on_exit(fn ->
-      for key <- [:chronicle_talk_pid, :chronicle_talk_reads, :chronicle_talk_lines],
-          do: Application.delete_env(:ex_tales_forge, key)
-    end)
+    TalkStub.put(:pid, self())
 
     %{id: session.id, me: me}
   end
@@ -65,7 +60,7 @@ defmodule TalesForge.Game.Chronicle.CompoundTravelTest do
   end
 
   defp read(answers, text \\ @text),
-    do: Application.put_env(:ex_tales_forge, :chronicle_talk_reads, %{text => answers})
+    do: TalkStub.put(:reads, %{text => answers})
 
   describe "compound travel and give" do
     test "with two other characters here, the turn goes to the Valley Inn", %{id: id, me: me} do

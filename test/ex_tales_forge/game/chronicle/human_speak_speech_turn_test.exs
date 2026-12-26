@@ -3,7 +3,7 @@ defmodule TalesForge.Game.Chronicle.HumanSpeakSpeechTurnTest do
   Issue #1277: bargaining figures and playful banter classified as /say by Jev
   reach a normal turn instead of a /give or /buy clarify prompt.
   """
-  # async: false - sets global Application env keys for TalkStub and the LLM stub
+  # async: false - uses stub_llm (mutates LLM_PROVIDER/XAI_API_KEY env)
   use TalesForge.DataCase, async: false
 
   import TalesForge.PlaytestHelpers, only: [stub_llm: 1]
@@ -13,6 +13,7 @@ defmodule TalesForge.Game.Chronicle.HumanSpeakSpeechTurnTest do
   alias TalesForge.Game.Chronicle.Allowed
   alias TalesForge.Game.Chronicle.Facts
   alias TalesForge.Game.Sessions
+  alias TalesForge.Game.Chronicle.TalkStub
 
   setup do
     {:ok, session} =
@@ -24,9 +25,6 @@ defmodule TalesForge.Game.Chronicle.HumanSpeakSpeechTurnTest do
     on_exit(fn ->
       System.put_env("LLM_PROVIDER", "mock")
       System.delete_env("XAI_API_KEY")
-
-      for key <- [:chronicle_talk_pid, :chronicle_talk_reads, :chronicle_talk_lines],
-          do: Application.delete_env(:ex_tales_forge, key)
     end)
 
     stub_llm(fn _kind, _user, _system -> :default end)
@@ -51,7 +49,7 @@ defmodule TalesForge.Game.Chronicle.HumanSpeakSpeechTurnTest do
     purse_before = Chronicle.purse(rows_before, me)
     keeper_purse_before = Chronicle.purse(rows_before, keeper)
 
-    Application.put_env(:ex_tales_forge, :chronicle_talk_reads, %{
+    TalkStub.put(:reads, %{
       "30 gold" => %{verb: "/say"},
       "I'll work the tap, thank you!" => %{verb: "/say"}
     })

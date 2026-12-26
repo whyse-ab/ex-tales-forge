@@ -2,13 +2,14 @@ defmodule TalesForgeWeb.PlayLive.SubmitAckTest do
   # Issue #1053: the play page acknowledges a submit before the slow work, the
   # input is disabled while the submit runs, and a reload while a chronicle
   # reply is in flight shows the pending action and the reply when it ends.
-  use TalesForgeWeb.ConnCase, async: false
+  use TalesForgeWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
 
   alias TalesForge.Characters
   alias TalesForge.Game.Instance
   alias TalesForge.Game.Sessions
+  alias TalesForge.Game.Chronicle.TalkStub
 
   setup %{conn: conn} do
     {:ok, session} =
@@ -17,21 +18,15 @@ defmodule TalesForgeWeb.PlayLive.SubmitAckTest do
     {me, _marked, _list} = Characters.bookmarks(session.id)
     TalesForge.DataCase.clear_chronicle!(session.id)
     Instance.chronicle(session.id, {:seed, world(me)})
-    Application.put_env(:ex_tales_forge, :chronicle_talk_reads, %{"look" => "/look"})
-    Application.put_env(:ex_tales_forge, :chronicle_talk_lines, ["Lanterns sway over the bar."])
-
-    on_exit(fn ->
-      Application.delete_env(:ex_tales_forge, :chronicle_talk_reads)
-      Application.delete_env(:ex_tales_forge, :chronicle_talk_lines)
-    end)
+    TalkStub.put(:reads, %{"look" => "/look"})
+    TalkStub.put(:lines, ["Lanterns sway over the bar."])
 
     %{conn: log_in_admin(conn), session: session}
   end
 
   # A slow Jev read and narrator, so the reply is still in flight after the submit.
   defp slow_reply do
-    Application.put_env(:ex_tales_forge, :chronicle_talk_delay_ms, 1500)
-    on_exit(fn -> Application.delete_env(:ex_tales_forge, :chronicle_talk_delay_ms) end)
+    TalkStub.put(:delay_ms, 1500)
   end
 
   test "send_message pushes submit_received before the chronicle reply is resolved",
@@ -87,8 +82,7 @@ defmodule TalesForgeWeb.PlayLive.SubmitAckTest do
 
   test "a reply interrupted by a killed task shows a failure line after the reload",
        %{conn: conn, session: session} do
-    Application.put_env(:ex_tales_forge, :chronicle_talk_pid, self())
-    on_exit(fn -> Application.delete_env(:ex_tales_forge, :chronicle_talk_pid) end)
+    TalkStub.put(:pid, self())
     slow_reply()
     {:ok, view, _html} = live(conn, ~p"/play/#{session.id}")
     view |> form("#action-form", %{message: "look"}) |> render_submit()
