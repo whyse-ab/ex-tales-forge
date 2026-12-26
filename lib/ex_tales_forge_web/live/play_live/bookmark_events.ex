@@ -2,14 +2,16 @@ defmodule TalesForgeWeb.PlayLive.BookmarkEvents do
   @moduledoc """
   The play page's bookmark events (Living Manuscript slice 6). What may be
   marked is decided by `TalesForge.Characters`, including
-  ownership of the turn's session.
+  ownership of the passage's game.
   """
 
-  import Phoenix.LiveView, only: [push_event: 3, stream_insert: 3]
+  import Phoenix.LiveView, only: [push_event: 3, stream_insert: 3, put_flash: 3, clear_flash: 2]
   import Phoenix.Component, only: [assign: 3]
 
   alias TalesForge.Characters
-  alias TalesForge.Game
+  alias TalesForgeWeb.PlayLive.BookmarkEntry
+
+  @not_saved "The bookmark was not saved."
 
   @doc "The assigns of a page: the character and its bookmarks."
   @spec init(Ecto.UUID.t()) :: map()
@@ -22,28 +24,30 @@ defmodule TalesForgeWeb.PlayLive.BookmarkEvents do
   @spec mark_entries([map()], MapSet.t()) :: [map()]
   def mark_entries(entries, marked) do
     Enum.map(entries, fn entry ->
-      if MapSet.member?(marked, turn_id(entry)), do: Map.put(entry, :marked, true), else: entry
+      id = entry |> passage_of() |> Characters.passage_id()
+      if id && MapSet.member?(marked, id), do: Map.put(entry, :marked, true), else: entry
     end)
   end
 
-  defp turn_id(%{role: "gm", id: id}) when is_binary(id), do: String.replace_suffix(id, "-gm", "")
-  defp turn_id(_entry), do: nil
+  defp passage_of(%{role: "gm", id: id}), do: Characters.passage(id)
+  defp passage_of(_entry), do: :none
 
   @doc "Marks the GM passage of `turn_id`, or unmarks it, and refreshes the list."
   @spec toggle(Phoenix.LiveView.Socket.t(), term()) :: Phoenix.LiveView.Socket.t()
   def toggle(%{assigns: %{character_id: id}} = socket, turn_id) when is_binary(id) do
     case Characters.toggle_bookmark(id, turn_id) do
-      {:ok, state, turn, list} ->
+      {:ok, state, passage, list} ->
         socket
+        |> clear_flash(:error)
         |> assign(:bookmarks, list)
-        |> stream_insert(:entries, entry(turn, state == :added))
+        |> stream_insert(:entries, BookmarkEntry.build(passage, state == :added))
 
       {:error, :not_found} ->
-        socket
+        put_flash(socket, :error, @not_saved)
     end
   end
 
-  def toggle(socket, _turn_id), do: socket
+  def toggle(socket, _turn_id), do: put_flash(socket, :error, @not_saved)
 
   @doc """
   Brings a marked passage into view. Its entry is put into the story stream
@@ -53,8 +57,8 @@ defmodule TalesForgeWeb.PlayLive.BookmarkEvents do
   @spec jump(Phoenix.LiveView.Socket.t(), term()) :: Phoenix.LiveView.Socket.t()
   def jump(%{assigns: %{character_id: id}} = socket, turn_id) when is_binary(id) do
     case Characters.bookmark(id, turn_id) do
-      {:ok, turn} ->
-        entry = entry(turn, true)
+      {:ok, passage} ->
+        entry = BookmarkEntry.build(passage, true)
 
         socket
         |> stream_insert(:entries, entry)
@@ -66,6 +70,4 @@ defmodule TalesForgeWeb.PlayLive.BookmarkEvents do
   end
 
   def jump(socket, _turn_id), do: socket
-
-  defp entry(turn, marked?), do: turn |> Game.gm_entry() |> Map.put(:marked, marked?)
 end

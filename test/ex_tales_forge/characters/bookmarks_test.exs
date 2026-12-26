@@ -118,7 +118,7 @@ defmodule TalesForge.Characters.BookmarksTest do
 
   test "the table has no text column: nothing of the passage is copied" do
     assert Bookmark.__schema__(:fields) ==
-             [:id, :character_id, :turn_id, :inserted_at]
+             [:id, :character_id, :turn_id, :session_event_id, :inserted_at]
   end
 
   test "a bookmark goes with its turn and with its character", %{mine: mine, cid: cid} do

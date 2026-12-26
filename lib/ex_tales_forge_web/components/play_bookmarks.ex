@@ -10,7 +10,7 @@ defmodule TalesForgeWeb.PlayBookmarks do
 
   @doc "The mark of a GM passage. Other entries (player, thought, scene) get nothing."
   def mark_button(assigns) do
-    assigns = assign(assigns, :turn_id, turn_id(assigns.entry))
+    assigns = assign(assigns, :turn_id, passage_id(assigns.entry))
 
     ~H"""
     <button
@@ -27,8 +27,10 @@ defmodule TalesForgeWeb.PlayBookmarks do
     """
   end
 
-  defp turn_id(%{role: "gm", id: id}) when is_binary(id), do: String.replace_suffix(id, "-gm", "")
-  defp turn_id(_entry), do: nil
+  defp passage_id(%{role: "gm", id: id}),
+    do: id |> TalesForge.Characters.passage() |> TalesForge.Characters.passage_id()
+
+  defp passage_id(_entry), do: nil
 
   attr :bookmarks, :list, required: true
   attr :characters, :list, default: [], doc: "the known characters (#1184)"
