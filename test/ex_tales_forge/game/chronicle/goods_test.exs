@@ -1,7 +1,7 @@
 defmodule TalesForge.Game.Chronicle.GoodsTest do
   # Issue #922: quantities, all coins, /sell, /drop, /give, spend, open offers
   # and the starting chronicle, with no LLM or Jev.
-  use TalesForge.DataCase, async: false
+  use TalesForge.DataCase, async: true
 
   import Ecto.Query
 
@@ -15,6 +15,7 @@ defmodule TalesForge.Game.Chronicle.GoodsTest do
   alias TalesForge.Game.Chronicle.Talk
   alias TalesForge.Game.Sessions
   alias TalesForge.World.Coins
+  alias TalesForge.Game.Chronicle.TalkStub
 
   @world [
     %{"fact" => "thing", "id" => "gavin", "name" => "Gavin", "kind" => "person"},
@@ -383,10 +384,8 @@ defmodule TalesForge.Game.Chronicle.GoodsTest do
 
   describe "the two-step rule" do
     setup do
-      Application.put_env(:ex_tales_forge, :chronicle_talk_pid, self())
-      Application.put_env(:ex_tales_forge, :chronicle_talk_reads, %{"Yes." => "/accept"})
-      on_exit(fn -> Application.delete_env(:ex_tales_forge, :chronicle_talk_pid) end)
-      on_exit(fn -> Application.delete_env(:ex_tales_forge, :chronicle_talk_reads) end)
+      TalkStub.put(:pid, self())
+      TalkStub.put(:reads, %{"Yes." => "/accept"})
       :ok
     end
 

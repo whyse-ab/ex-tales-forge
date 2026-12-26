@@ -5,7 +5,7 @@ defmodule TalesForge.Game.Chronicle.IntroductionsTest do
   Jev reads in the GM reply that a person gives a name. Until then the GM
   and the player get the appearance.
   """
-  use TalesForge.DataCase, async: false
+  use TalesForge.DataCase, async: true
 
   @moduletag :capture_log
 
@@ -23,15 +23,12 @@ defmodule TalesForge.Game.Chronicle.IntroductionsTest do
   alias TalesForge.Game.Records.Persist
   alias TalesForge.Game.Sessions
   alias TalesForge.Game.Turn
+  alias TalesForge.Game.Chronicle.TalkStub
 
   @people ~w(innkeep marit_harrow)
   @intro ~s(The woman at the bar wipes her hands. "I'm Brenna Holt. This is my inn.")
   @other ~s(The woman nods to the hearth. "That is Marit Harrow, our headwoman.")
   @nothing "The woman at the bar wipes a mug and smiles."
-
-  setup do
-    on_exit(fn -> Application.delete_env(:ex_tales_forge, :chronicle_talk_names) end)
-  end
 
   defp tin_valley(known_at_start \\ nil) do
     {:ok, session} = Sessions.create_session(%{name: "Knows", adventure_id: "tin_valley"})
@@ -49,7 +46,7 @@ defmodule TalesForge.Game.Chronicle.IntroductionsTest do
         Session.id(session.id, slug)
       )
 
-  defp names(map), do: Application.put_env(:ex_tales_forge, :chronicle_talk_names, map)
+  defp names(map), do: TalkStub.put(:names, map)
 
   # One turn through `Turn.run/3`: the GM writes `narrative`.
   defp play(session, narrative) do

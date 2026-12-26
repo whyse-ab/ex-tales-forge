@@ -1,7 +1,7 @@
 defmodule TalesForgeWeb.PlayLive.TinValleyPolishTest do
   # Issue #1056: /skills lists skills only, the / button keeps the chips open,
   # punctuation-only input shows a hint, and bought ale shows in the inventory.
-  use TalesForgeWeb.ConnCase, async: false
+  use TalesForgeWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
 
@@ -11,6 +11,7 @@ defmodule TalesForgeWeb.PlayLive.TinValleyPolishTest do
   alias TalesForge.Game.Schemas.Turn
   alias TalesForge.Game.Sessions
   alias TalesForge.Repo
+  alias TalesForge.Game.Chronicle.TalkStub
 
   setup %{conn: conn} do
     {:ok, session} =
@@ -20,11 +21,9 @@ defmodule TalesForgeWeb.PlayLive.TinValleyPolishTest do
     assert is_binary(me)
     _ = Chronicle.run(session.id, :start)
 
-    Application.put_env(:ex_tales_forge, :chronicle_talk_pid, self())
+    TalkStub.put(:pid, self())
 
     on_exit(fn ->
-      Application.delete_env(:ex_tales_forge, :chronicle_talk_pid)
-
       case Instance.whereis(session.id) do
         nil -> :ok
         pid -> GenServer.stop(pid)

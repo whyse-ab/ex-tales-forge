@@ -50,7 +50,7 @@ defmodule TalesForge.Workers.ProcessSubmit do
   # the submit in the caller, as the old synchronous submit did, so a test
   # reads the result right after the submit. Production always uses the task.
   if Mix.env() == :test do
-    defp inline?, do: Application.get_env(:ex_tales_forge, :chronicle_talk_delay_ms, 0) == 0
+    defp inline?, do: TalesForge.Game.Chronicle.TalkStub.delay_ms() == 0
   else
     defp inline?, do: false
   end
@@ -137,7 +137,7 @@ defmodule TalesForge.Workers.ProcessSubmit do
       }
 
       # The pending row comes before the job: in tests the job runs at insert.
-      :started = pending_event(session_id, shown_text(session_id, args))
+      pending_event(session_id, shown_text(session_id, args))
 
       {:ok, pid} = start_task(args)
       {:ok, {:started, pid}}
@@ -145,12 +145,12 @@ defmodule TalesForge.Workers.ProcessSubmit do
   end
 
   # An option pick sends no text: it plays the words of the pending question.
-  defp shown_text(session_id, %{text: "", option_id: id} = args) when is_binary(id) do
+  defp shown_text(session_id, %{text: "", option_id: id}) when is_binary(id) do
     with %GameSession{} = session <- Repo.get(GameSession, session_id),
          %{} = pending <- Sessions.pending_clarification(session.world_state) do
       String.trim(pending["player_text"] || pending["raw_action"] || "")
     else
-      _none -> args.text
+      _none -> ""
     end
   end
 

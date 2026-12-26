@@ -2,7 +2,7 @@ defmodule TalesForge.Game.Chronicle.TalkTest do
   # Spike #915: Jev reads player lines, the LLM narrates facts. A seller's
   # offer comes from the engine (#989), not from an NPC line.
   # The adapter is TalesForge.Game.Chronicle.TalkStub: no model call.
-  use TalesForge.DataCase, async: false
+  use TalesForge.DataCase, async: true
 
   alias TalesForge.Game.Instance
   alias TalesForge.Game.Chronicle
@@ -10,6 +10,7 @@ defmodule TalesForge.Game.Chronicle.TalkTest do
   alias TalesForge.Game.Chronicle.Start
   alias TalesForge.Game.Chronicle.Talk
   alias TalesForge.Game.Sessions
+  alias TalesForge.Game.Chronicle.TalkStub
 
   @world [
     %{"fact" => "thing", "id" => "gavin", "name" => "Gavin", "kind" => "person"},
@@ -43,16 +44,13 @@ defmodule TalesForge.Game.Chronicle.TalkTest do
     {:ok, session} = Sessions.create_session(%{name: "Talk spike"})
     TalesForge.DataCase.clear_chronicle!(session.id)
     Instance.chronicle(session.id, {:seed, @world})
-    Application.put_env(:ex_tales_forge, :chronicle_talk_pid, self())
+    TalkStub.put(:pid, self())
 
-    Application.put_env(:ex_tales_forge, :chronicle_talk_reads, %{
+    TalkStub.put(:reads, %{
       @buy_text => "/buy stew from brenna"
     })
 
     on_exit(fn ->
-      for key <- [:chronicle_talk_pid, :chronicle_talk_reads, :chronicle_talk_lines],
-          do: Application.delete_env(:ex_tales_forge, key)
-
       if pid = Instance.whereis(session.id), do: GenServer.stop(pid)
     end)
 
@@ -62,7 +60,7 @@ defmodule TalesForge.Game.Chronicle.TalkTest do
   defp rows(id), do: Instance.chronicle(id, :chronicle)
 
   defp purses(id), do: {Chronicle.purse(rows(id), "gavin"), Chronicle.purse(rows(id), "brenna")}
-  defp lines(lines), do: Application.put_env(:ex_tales_forge, :chronicle_talk_lines, lines)
+  defp lines(lines), do: TalkStub.put(:lines, lines)
 
   test "a free-text buy becomes /buy stew from brenna, booked as facts the narration gets",
        %{id: id} do
@@ -319,7 +317,7 @@ defmodule TalesForge.Game.Chronicle.TalkTest do
   end
 
   test "Jev picks /say to brenna and the code adds the player's own words, unchanged", %{id: id} do
-    Application.put_env(:ex_tales_forge, :chronicle_talk_reads, %{
+    TalkStub.put(:reads, %{
       "Good evening, mam" => "/say to brenna"
     })
 

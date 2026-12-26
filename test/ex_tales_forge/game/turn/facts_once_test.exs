@@ -1,7 +1,7 @@
 defmodule TalesForge.Game.Turn.FactsOnceTest do
   # Issue #930: a turn's chronicle facts pile up on the conn and are written once,
   # in the transaction that writes the turn row.
-  use TalesForge.DataCase, async: false
+  use TalesForge.DataCase, async: true
 
   @moduletag :capture_log
 
@@ -18,6 +18,7 @@ defmodule TalesForge.Game.Turn.FactsOnceTest do
   alias TalesForge.Game.Schemas.SessionEvent
   alias TalesForge.Game.Sessions
   alias TalesForge.Game.Turn
+  alias TalesForge.Game.Chronicle.TalkStub
 
   @pay "I pay Marta two silver for the ale"
   @pay_action %SingleAction{
@@ -180,11 +181,9 @@ defmodule TalesForge.Game.Turn.FactsOnceTest do
     @pitch ~s(Brenna grins. "Osric Vane up in the Market Square buys village shares in the mine and pays good coin to hire steel.")
 
     setup do
-      Application.put_env(:ex_tales_forge, :chronicle_talk_reads, %{
+      TalkStub.put(:reads, %{
         @pitch => "offer_lead osric_shares"
       })
-
-      on_exit(fn -> Application.delete_env(:ex_tales_forge, :chronicle_talk_reads) end)
     end
 
     test "is booked on the conn, is not in the table before the store, and is in it after" do

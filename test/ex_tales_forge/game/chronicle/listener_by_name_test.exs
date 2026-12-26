@@ -4,7 +4,7 @@ defmodule TalesForge.Game.Chronicle.ListenerByNameTest do
   that character, so a price question gets the seller's inventory and prices.
   Jev is the stub (TalesForge.Game.Chronicle.TalkStub), and the LLM is stubbed.
   """
-  # async: false - sets global Application env keys for TalkStub and the LLM stub
+  # async: false - uses stub_llm (mutates LLM_PROVIDER/XAI_API_KEY env)
   use TalesForge.DataCase, async: false
 
   import TalesForge.PlaytestHelpers, only: [stub_llm: 1]
@@ -15,6 +15,7 @@ defmodule TalesForge.Game.Chronicle.ListenerByNameTest do
   alias TalesForge.Game.Chronicle.Session
   alias TalesForge.Game.Instance
   alias TalesForge.Game.Sessions
+  alias TalesForge.Game.Chronicle.TalkStub
 
   @features Ids.game_features()
   @pack Ids.adventure(@features)
@@ -42,14 +43,11 @@ defmodule TalesForge.Game.Chronicle.ListenerByNameTest do
 
     id = session.id
     _ = Chronicle.run(id, :start)
-    Application.put_env(:ex_tales_forge, :chronicle_talk_pid, self())
+    TalkStub.put(:pid, self())
 
     on_exit(fn ->
       System.put_env("LLM_PROVIDER", "mock")
       System.delete_env("XAI_API_KEY")
-
-      for key <- [:chronicle_talk_pid, :chronicle_talk_reads, :chronicle_talk_lines],
-          do: Application.delete_env(:ex_tales_forge, key)
 
       if pid = Instance.whereis(id), do: GenServer.stop(pid)
     end)
@@ -87,7 +85,7 @@ defmodule TalesForge.Game.Chronicle.ListenerByNameTest do
   end
 
   defp next_line do
-    case Application.get_env(:ex_tales_forge, :chronicle_talk_lines, []) do
+    case TalkStub.get(:lines, []) do
       [line | _rest] -> line
       [] -> "The stub narrates."
     end
@@ -105,7 +103,7 @@ defmodule TalesForge.Game.Chronicle.ListenerByNameTest do
 
   defp say(id, text) do
     unless String.starts_with?(text, "/"),
-      do: Application.put_env(:ex_tales_forge, :chronicle_talk_reads, %{text => %{verb: "/say"}})
+      do: TalkStub.put(:reads, %{text => %{verb: "/say"}})
 
     assert {:ok, %{status: :processing}} = Sessions.submit_message(id, text)
     assert_received {:prompt, _kind, prompt}
@@ -185,7 +183,7 @@ defmodule TalesForge.Game.Chronicle.ListenerByNameTest do
 
   test "the guard replaces a reply with a wrong price by the seller's inventory and prices",
        %{id: id, me: me, seller: seller} do
-    Application.put_env(:ex_tales_forge, :chronicle_talk_lines, [
+    TalkStub.put(:lines, [
       ~s(#{seller_name()} says, "The #{Enum.at(items(), 0)} is nine silver.")
     ])
 

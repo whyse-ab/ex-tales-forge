@@ -1,6 +1,7 @@
 defmodule TalesForge.Game.Chronicle.LiveTest do
   # Issue #920: trade, inventory and purse on the live path, through the fact
   # chronicle, with Jev and the LLM stubbed (TalesForge.Game.Chronicle.TalkStub).
+  # async: false - Replay.run uses stub_llm (mutates LLM_PROVIDER/XAI_API_KEY env)
   use TalesForge.DataCase, async: false
 
   import Ecto.Query
@@ -14,6 +15,7 @@ defmodule TalesForge.Game.Chronicle.LiveTest do
   alias TalesForge.Game.Schemas.SessionEvent
   alias TalesForge.Game.Sessions
   alias TalesForge.TurnPipeline.Replay
+  alias TalesForge.Game.Chronicle.TalkStub
 
   # The player and Brenna at the inn. Brenna has 3 stew in stock and a price
   # for bread, but no bread. The player carries 2 knives. An axe lies here.
@@ -53,18 +55,13 @@ defmodule TalesForge.Game.Chronicle.LiveTest do
     TalesForge.DataCase.clear_chronicle!(session.id)
     Chronicle.run(session.id, {:seed, world(me)})
 
-    Application.put_env(:ex_tales_forge, :chronicle_talk_pid, self())
-
-    on_exit(fn ->
-      for key <- [:chronicle_talk_pid, :chronicle_talk_reads, :chronicle_talk_lines],
-          do: Application.delete_env(:ex_tales_forge, key)
-    end)
+    TalkStub.put(:pid, self())
 
     %{id: session.id, me: me}
   end
 
-  defp reads(map), do: Application.put_env(:ex_tales_forge, :chronicle_talk_reads, map)
-  defp lines(lines), do: Application.put_env(:ex_tales_forge, :chronicle_talk_lines, lines)
+  defp reads(map), do: TalkStub.put(:reads, map)
+  defp lines(lines), do: TalkStub.put(:lines, lines)
   defp rows(id), do: Chronicle.load(id)
 
   defp held(id, who),

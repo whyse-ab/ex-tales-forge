@@ -4,7 +4,7 @@ defmodule TalesForge.Game.Chronicle.Commands.PickUpTest do
   slash command and by free text, including plain aliases, plural groups and
   taking an open unowned container (decision 0101). No Jev, no LLM.
   """
-  use TalesForge.DataCase, async: false
+  use TalesForge.DataCase, async: true
 
   import TalesForge.Scenario, except: [last: 1]
 
@@ -18,6 +18,7 @@ defmodule TalesForge.Game.Chronicle.Commands.PickUpTest do
   alias TalesForge.Game.Chronicle.Talk.Read
   alias TalesForge.Game.Sessions
   alias TalesForge.Scenario
+  alias TalesForge.Game.Chronicle.TalkStub
 
   defp move_to_old_adit(s) do
     seed(s, [%{"fact" => "at", "thing" => s.actor, "place" => "old_adit"}])
@@ -173,24 +174,12 @@ defmodule TalesForge.Game.Chronicle.Commands.PickUpTest do
     test "replaying Gentry's free-text pickups puts the clue items in the Character tab inventory" do
       s = new(:tin_valley) |> move_to_old_adit()
 
-      prev_adapter = Application.get_env(:ex_tales_forge, :chronicle_talk)
-      prev_reads = Application.get_env(:ex_tales_forge, :chronicle_talk_reads)
-      prev_lines = Application.get_env(:ex_tales_forge, :chronicle_talk_lines)
-
-      on_exit(fn ->
-        Application.put_env(:ex_tales_forge, :chronicle_talk, prev_adapter)
-        Application.put_env(:ex_tales_forge, :chronicle_talk_reads, prev_reads || %{})
-        Application.put_env(:ex_tales_forge, :chronicle_talk_lines, prev_lines || [])
-      end)
-
-      Application.put_env(:ex_tales_forge, :chronicle_talk, TalesForge.Game.Chronicle.TalkStub)
-
-      Application.put_env(:ex_tales_forge, :chronicle_talk_reads, %{
+      TalkStub.put(:reads, %{
         "I take the tally slip" => %{verb: "/pick up", item: "Stamped Guild tally slip"},
         "grab the pins" => %{verb: "/pick up", item: nil}
       })
 
-      Application.put_env(:ex_tales_forge, :chronicle_talk_lines, [
+      TalkStub.put(:lines, [
         "You tuck the slip away.",
         "You pocket both iron pins."
       ])

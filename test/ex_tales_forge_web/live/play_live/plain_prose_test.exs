@@ -3,7 +3,7 @@ defmodule TalesForgeWeb.PlayLive.PlainProseTest do
   Issue #1214: full paths for chronicle pickup and turn reply strip Markdown
   emphasis marks before storage and display on the play page.
   """
-  # async: false - sets Application env (:chronicle_talk_lines) and LLM stub
+  # async: false - uses stub_llm (mutates LLM_PROVIDER/XAI_API_KEY env)
   use TalesForgeWeb.ConnCase, async: false
 
   import Ecto.Query
@@ -17,12 +17,12 @@ defmodule TalesForgeWeb.PlayLive.PlainProseTest do
   alias TalesForge.Game.Schemas.{SessionEvent, Turn}
   alias TalesForge.Game.Sessions
   alias TalesForge.Repo
+  alias TalesForge.Game.Chronicle.TalkStub
 
   setup %{conn: conn} do
     on_exit(fn ->
       System.put_env("LLM_PROVIDER", "mock")
       System.delete_env("XAI_API_KEY")
-      Application.delete_env(:ex_tales_forge, :chronicle_talk_lines)
     end)
 
     %{conn: log_in_admin(conn)}
@@ -44,7 +44,7 @@ defmodule TalesForgeWeb.PlayLive.PlainProseTest do
       if pid = Instance.whereis(session.id), do: GenServer.stop(pid)
     end)
 
-    Application.put_env(:ex_tales_forge, :chronicle_talk_lines, [
+    TalkStub.put(:lines, [
       "**Why** does this tally slip sit alone on the cold stone?"
     ])
 

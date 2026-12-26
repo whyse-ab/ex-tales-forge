@@ -4,7 +4,7 @@ defmodule TalesForge.Game.Chronicle.LeaveWayOutTest do
   through the way out, like `/go out`. The Jev stub reads every line as
   `/say`, so the tests prove that Elixir decides the leave.
   """
-  # async: false - sets global Application env keys for TalkStub and the LLM stub
+  # async: false - uses stub_llm (mutates LLM_PROVIDER/XAI_API_KEY env)
   use TalesForge.DataCase, async: false
 
   import TalesForge.PlaytestHelpers, only: [stub_llm: 1]
@@ -14,6 +14,7 @@ defmodule TalesForge.Game.Chronicle.LeaveWayOutTest do
   alias TalesForge.Game.Chronicle.Facts
   alias TalesForge.Game.Rules.Movement
   alias TalesForge.Game.Sessions
+  alias TalesForge.Game.Chronicle.TalkStub
 
   @features Ids.game_features()
 
@@ -25,9 +26,6 @@ defmodule TalesForge.Game.Chronicle.LeaveWayOutTest do
     on_exit(fn ->
       System.put_env("LLM_PROVIDER", "mock")
       System.delete_env("XAI_API_KEY")
-
-      for key <- [:chronicle_talk_reads, :chronicle_talk_lines],
-          do: Application.delete_env(:ex_tales_forge, key)
     end)
 
     stub_llm(fn _kind, _user, _system -> :default end)
@@ -48,14 +46,7 @@ defmodule TalesForge.Game.Chronicle.LeaveWayOutTest do
       )
 
   defp say_read(text),
-    do:
-      Application.put_env(
-        :ex_tales_forge,
-        :chronicle_talk_reads,
-        Map.put(Application.get_env(:ex_tales_forge, :chronicle_talk_reads, %{}), text, %{
-          verb: "/say"
-        })
-      )
+    do: TalkStub.put(:reads, Map.put(TalkStub.get(:reads, %{}), text, %{verb: "/say"}))
 
   defp submit(id, text) do
     unless String.starts_with?(text, "/"), do: say_read(text)
@@ -124,7 +115,7 @@ defmodule TalesForge.Game.Chronicle.LeaveWayOutTest do
     assert place(id, me) == Ids.start_place_id()
 
     name = Ids.place_name(other, @features)
-    Application.put_env(:ex_tales_forge, :chronicle_talk_reads, %{text => "/go " <> name})
+    TalkStub.put(:reads, %{text => "/go " <> name})
     assert {:ok, %{status: :chronicle}} = Sessions.submit_message(id, text)
     assert place(id, me) == other
   end
