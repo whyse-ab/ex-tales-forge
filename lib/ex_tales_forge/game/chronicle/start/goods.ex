@@ -10,8 +10,8 @@ defmodule TalesForge.Game.Chronicle.Start.Goods do
   the character owns (decision 0057).
   """
 
-  alias TalesForge.Characters
   alias TalesForge.Game.Chronicle.Appearance
+  alias TalesForge.Items
 
   @typedoc "One stack of starting goods and its holder."
   @type goods :: %{
@@ -30,11 +30,11 @@ defmodule TalesForge.Game.Chronicle.Start.Goods do
   """
   @spec of(map(), String.t(), String.t() | nil) :: [goods()]
   def of(definition, who, holder) do
-    catalogue = Map.new(Characters.item_catalogue(), &{&1["id"], &1})
+    catalogue = Items.by_id()
 
     [{definition["stock"], holder}, {definition["inventory"], who}]
     |> Enum.flat_map(fn {list, at} ->
-      for item <- List.wrap(list), do: goods(item, at, catalogue)
+      for item <- List.wrap(list), do: goods(item, {who, at}, catalogue)
     end)
     |> Enum.filter(&(&1.quantity > 0))
   end
@@ -51,18 +51,20 @@ defmodule TalesForge.Game.Chronicle.Start.Goods do
   end
 
   # A catalogue value is the value of an item with no stock price. The
-  # appearance comes from the catalogue (#1022).
-  defp goods(item, holder, catalogue) do
+  # appearance comes from the catalogue (#1022). Unknown ids raise (#854).
+  defp goods(item, {who, holder}, catalogue) do
     raw = if is_struct(item), do: Map.from_struct(item), else: item
     item = Map.new(raw, fn {k, v} -> {to_string(k), v} end)
+    id = item["id"]
+    known = Items.fetch!(catalogue, id, who)
 
     %{
-      id: item["id"],
-      name: item["name"] || item["id"],
+      id: id,
+      name: item["name"] || id,
       quantity: item["quantity"] || 1,
       price: item["price_copper"],
-      value: item["copper_value"] || catalogue[item["id"]]["copper_value"],
-      appearance: catalogue[item["id"]]["appearance"],
+      value: item["copper_value"] || known["copper_value"],
+      appearance: known["appearance"],
       holder: holder
     }
   end

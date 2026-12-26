@@ -30,6 +30,76 @@
       "appearance": "a waxed tally slip stamped with the Miners' Guild seal and several wagon dates in a neat hand"
     },
     {
+      "id": "oilskin_tool_roll",
+      "name": "oilskin tool roll",
+      "copper_value": 0
+    },
+    {
+      "id": "tally_book",
+      "name": "stitched leather tally book and charcoal stub",
+      "copper_value": 0
+    },
+    {
+      "id": "hemp_cord",
+      "name": "coiled hemp cord",
+      "copper_value": 0
+    },
+    {
+      "id": "old_sword",
+      "name": "old soldier's sword",
+      "copper_value": 0
+    },
+    {
+      "id": "tinderbox",
+      "name": "tinderbox",
+      "copper_value": 0
+    },
+    {
+      "id": "harness_awl",
+      "name": "awl and waxed thread",
+      "copper_value": 0
+    },
+    {
+      "id": "longsword",
+      "name": "well-oiled longsword",
+      "copper_value": 0
+    },
+    {
+      "id": "whetstone",
+      "name": "whetstone",
+      "copper_value": 0
+    },
+    {
+      "id": "widows_purse",
+      "name": "widows' purse",
+      "copper_value": 0
+    },
+    {
+      "id": "hiring_tally",
+      "name": "hiring tally",
+      "copper_value": 0
+    },
+    {
+      "id": "drover_whip",
+      "name": "drover's whip",
+      "copper_value": 0
+    },
+    {
+      "id": "cider_flask",
+      "name": "flask of cider",
+      "copper_value": 0
+    },
+    {
+      "id": "harness_grease",
+      "name": "pot of harness grease",
+      "copper_value": 0
+    },
+    {
+      "id": "guild_survey_writ",
+      "name": "tattered Guild survey writ",
+      "copper_value": 0
+    },
+    {
       "id": "lockbox_key",
       "name": "lockbox key",
       "copper_value": 1

@@ -52,9 +52,10 @@ type TalesForge.World.Locations.Destination
 type TalesForge.World.Prices.Turn
 
 [items]
+files lib/ex_tales_forge/items.ex
 files lib/ex_tales_forge/items/
-# Counting and naming carried goods (#920). TalesForge.Items replaces this
-# line with #854.
+public TalesForge.Items
+# Counting and naming carried goods (#920).
 public TalesForge.Items.Words
 
 [game]

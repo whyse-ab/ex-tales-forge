@@ -39,6 +39,7 @@ defmodule TalesForge.World.Pack do
   """
 
   alias TalesForge.Characters.{Defaults, Postures, Psyche}
+  alias TalesForge.Items
   alias TalesForge.World.Adventures
   alias TalesForge.World.Clock
   alias TalesForge.World.Fronts.Play
@@ -148,12 +149,17 @@ defmodule TalesForge.World.Pack do
 
     Psyche.validate!(character, source)
     Postures.validate!(character, source)
+    Items.validate_character!(character, source)
     character
   end
+
+  @doc false
+  defdelegate validate_items!(character, source), to: Items, as: :validate_character!
 
   defp validate_npc!(npc, defaults, source) do
     Psyche.validate!(npc, source)
     Postures.validate!(npc, source)
+    Items.validate_character!(npc, source)
 
     case npc["derive"] do
       nil -> :ok
