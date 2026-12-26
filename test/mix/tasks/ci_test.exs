@@ -14,20 +14,45 @@ defmodule Mix.Tasks.CiTest do
   # - --format github: Dialyzer warnings as GitHub annotations on the PR.
   @ci_only_flags ["--cover", "--format github"]
 
+  @fast_checks [
+    "deps.unlock --check-unused",
+    "compile --warnings-as-errors",
+    "format --check-formatted",
+    "deploy.check_boundaries",
+    "areas.check --base <base>",
+    "credo --strict",
+    "health.check --base <base>",
+    "hex.audit"
+  ]
+
+  @slow_checks [
+    "test --warnings-as-errors",
+    "docs --warnings-as-errors",
+    "docs.check_links doc",
+    "dialyzer"
+  ]
+
   describe "drift" do
     test "every mix command of the CI Test and Dialyzer jobs is in mix ci" do
-      jobs = YamlElixir.read_from_file!(".github/workflows/ci.yml")["jobs"]
-
-      ci_commands =
-        for job <- ["test", "dialyzer"],
-            %{"run" => run} <- jobs[job]["steps"],
-            [_, command] <- Regex.scan(~r/^\s*mix\s+(.+)$/m, run),
-            command = normalize(command),
-            command not in @ci_only,
-            do: command
+      ci_commands = ci_commands()
 
       assert ci_commands != []
       assert Enum.uniq(ci_commands) -- Ci.checks() == []
+    end
+  end
+
+  describe "checks/1" do
+    test "--fast runs all fast static checks and skips the slow checks" do
+      assert Ci.checks(fast: true) == @fast_checks
+
+      for check <- @slow_checks do
+        refute check in Ci.checks(fast: true)
+      end
+    end
+
+    test "without --fast it includes every check from the CI workflow in order" do
+      assert Ci.checks() == Enum.uniq(ci_commands())
+      assert Ci.checks(fast: false) == Ci.checks()
     end
   end
 
@@ -59,6 +84,17 @@ defmodule Mix.Tasks.CiTest do
       assert :ok = Ci.run_all(["hex.audit"], fn _ -> 0 end)
       assert_received {:mix_shell, :info, ["mix ci: all 1 checks passed"]}
     end
+  end
+
+  defp ci_commands do
+    jobs = YamlElixir.read_from_file!(".github/workflows/ci.yml")["jobs"]
+
+    for job <- ["test", "dialyzer"],
+        %{"run" => run} <- jobs[job]["steps"],
+        [_, command] <- Regex.scan(~r/^\s*mix\s+(.+)$/m, run),
+        command = normalize(command),
+        command not in @ci_only,
+        do: command
   end
 
   defp normalize(command) do

@@ -1,10 +1,14 @@
 defmodule Mix.Tasks.Ci do
   @moduledoc """
-  Runs the checks of the CI `Test` and `Dialyzer` jobs locally. Run it once,
-  right before opening the PR, and do not open the PR until it is green.
+  Runs the checks of the CI `Test` and `Dialyzer` jobs locally.
 
-      mix ci          # every check, once before opening the PR
-      mix ci --fast   # no dialyzer, docs or docs.check_links
+      mix ci --fast   # default before a PR: the fast static checks
+      mix ci          # every check: the full local mirror of CI
+
+  `mix ci --fast` is the default check before a PR. It runs the fast static
+  checks and skips `test`, `docs`, `docs.check_links` and `dialyzer`.
+  Run the affected tests with it. GitHub CI runs the full suite on the PR.
+  `mix ci` runs every check. It is the full local mirror of CI.
 
   The task runs every check, also when one fails. Then it prints one summary
   line for each check and exits non-zero if a check failed. `<base>` is
@@ -21,8 +25,6 @@ defmodule Mix.Tasks.Ci do
 
   @shortdoc "Runs the CI Test and Dialyzer checks locally"
 
-  # The mix commands of the Test and Dialyzer jobs in .github/workflows/ci.yml,
-  # in the same order.
   @checks [
     "deps.unlock --check-unused",
     "compile --warnings-as-errors",
@@ -38,20 +40,26 @@ defmodule Mix.Tasks.Ci do
     "dialyzer"
   ]
 
-  # The slow checks that `--fast` skips.
-  @slow ["docs --warnings-as-errors", "docs.check_links doc", "dialyzer"]
+  @slow [
+    "test --warnings-as-errors",
+    "docs --warnings-as-errors",
+    "docs.check_links doc",
+    "dialyzer"
+  ]
 
-  @doc "The checks, in run order. `<base>` is the merge base with main."
-  @spec checks() :: [String.t()]
-  def checks, do: @checks
+  @doc false
+  @spec checks(keyword()) :: [String.t()]
+  def checks(opts \\ [])
+  def checks(fast: true), do: @checks -- @slow
+  def checks(_opts), do: @checks
 
   @impl Mix.Task
   def run(args) do
     {opts, _} = OptionParser.parse!(args, strict: [fast: :boolean])
     base = merge_base()
 
-    @checks
-    |> Enum.reject(&(opts[:fast] && &1 in @slow))
+    opts
+    |> checks()
     |> run_all(&mix(&1, base))
   end
 
