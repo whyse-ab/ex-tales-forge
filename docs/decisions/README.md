@@ -144,3 +144,4 @@ Each file has:
 - [0129, Leaving in words goes out through the way out](0129-leaving-in-words-goes-out.md)
 - [0130, Curated human-speak playtest library in docs/testing/human-speak.md](0130-curated-human-speak-playtest-library.md)
 - [0131, Fix human-speak misclassification in Jev first](0131-fix-human-speak-in-jev-first.md)
+- [0132, Physical-world Chronicle primitives and resolution gates](0132-physical-world-primitives.md)
