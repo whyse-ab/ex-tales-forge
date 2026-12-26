@@ -33,7 +33,7 @@ defmodule TalesForge.Game.Checks.NarrationGuardTest do
         balance: 500,
         stock: @gavin_stock,
         trader: nil,
-        catalogue: TalesForge.Characters.item_catalogue()
+        catalogue: TalesForge.Items.catalogue()
       },
       extra
     )

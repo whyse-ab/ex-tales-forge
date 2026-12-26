@@ -5,9 +5,9 @@ defmodule TalesForge.Game.Chronicle.Start.Rooms do
   in this code.
   """
 
-  alias TalesForge.Characters
   alias TalesForge.Game.Chronicle.Start.Containers
   alias TalesForge.Game.Chronicle.Start.Fixtures
+  alias TalesForge.Items
 
   @doc """
   The facts of the containers that the places author: the `"containers"` key
@@ -22,7 +22,7 @@ defmodule TalesForge.Game.Chronicle.Start.Rooms do
   """
   @spec facts([map()]) :: [map()]
   def facts(places) do
-    catalogue = Map.new(Characters.item_catalogue(), &{&1["id"], &1})
+    catalogue = Items.by_id()
 
     for %{"fact" => "place", "id" => place} = fact <- places,
         authored <-

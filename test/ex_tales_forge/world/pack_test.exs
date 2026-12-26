@@ -6,6 +6,7 @@ defmodule TalesForge.World.PackTest do
   alias TalesForge.Characters.Roster
   alias TalesForge.Game.Chronicle.Appearance
   alias TalesForge.Game.Sessions
+  alias TalesForge.Items
   alias TalesForge.Repo
   alias TalesForge.World.Crossroads
   alias TalesForge.World.Fronts
@@ -42,7 +43,7 @@ defmodule TalesForge.World.PackTest do
 
       assert Appearance.named(inn["appearances"], "hearth") =~ "a wide stone hearth"
 
-      ale = Enum.find(TalesForge.Characters.item_catalogue(), &(&1["id"] == "ale_mug"))
+      ale = Enum.find(TalesForge.Items.catalogue(), &(&1["id"] == "ale_mug"))
       assert ale["appearance"] == "a foaming mug of ale"
     end
 
@@ -180,7 +181,7 @@ defmodule TalesForge.World.PackTest do
 
       error =
         assert_raise ArgumentError, fn ->
-          Pack.validate_items!(bad, "test_pack NPC #{seller["id"]}")
+          Items.validate_character!(bad, "test_pack NPC #{seller["id"]}")
         end
 
       assert error.message =~ "no_such_brew"

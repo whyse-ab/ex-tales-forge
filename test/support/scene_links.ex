@@ -10,8 +10,8 @@ defmodule TalesForge.SceneLinks do
   parser.
   """
 
-  alias TalesForge.Characters
   alias TalesForge.Game.Chronicle.Start.Rooms
+  alias TalesForge.Items
   alias TalesForge.World.Pack
 
   @doc "The scene files of all adventures."
@@ -31,7 +31,7 @@ defmodule TalesForge.SceneLinks do
 
     containers = for %{"kind" => "container"} = thing <- Rooms.facts(places), do: thing
 
-    (places ++ containers ++ pack.npcs ++ Characters.item_catalogue())
+    (places ++ containers ++ pack.npcs ++ Items.catalogue())
     |> Enum.flat_map(&[&1["id"], &1["name"] | List.wrap(&1["aliases"])])
     |> Enum.reject(&is_nil/1)
     |> MapSet.new(&normalize/1)

@@ -103,7 +103,7 @@ defmodule TalesForge.Items.Feasibility do
   @doc "The item ids of the shared catalogue `priv/characters/items.json`."
   @spec catalogue_ids() :: [String.t()]
   def catalogue_ids do
-    priv("characters/items.json") |> read_json!() |> Map.fetch!("items") |> Enum.map(& &1["id"])
+    Enum.map(TalesForge.Items.catalogue(), & &1["id"])
   end
 
   @doc "The seed NPC files: `priv/npcs/` and the `npcs/` folders of every adventure pack."

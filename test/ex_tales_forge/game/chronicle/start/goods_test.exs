@@ -4,17 +4,17 @@ defmodule TalesForge.Game.Chronicle.Start.GoodsTest do
 
   @moduletag :capture_log
 
-  alias TalesForge.Characters
   alias TalesForge.Game.Chronicle
   alias TalesForge.Game.Chronicle.Cast
   alias TalesForge.Game.Chronicle.Facts
   alias TalesForge.Game.Chronicle.Start.Goods
   alias TalesForge.Game.Sessions
+  alias TalesForge.Items
   alias TalesForge.World.Adventures
 
   describe "starting adventures" do
     test "starting Swords of Tin Valley gives the player character its five items with catalogue values" do
-      catalogue = Map.new(Characters.item_catalogue(), &{&1["id"], &1})
+      catalogue = Map.new(Items.catalogue(), &{&1["id"], &1})
 
       {:ok, session} =
         Sessions.create_session(%{name: "Tin Valley items", adventure_id: "tin_valley"})
@@ -33,7 +33,7 @@ defmodule TalesForge.Game.Chronicle.Start.GoodsTest do
     end
 
     test "starting each adventure in priv/adventures/ books only catalogue items" do
-      known = MapSet.new(Characters.item_catalogue(), & &1["id"])
+      known = MapSet.new(Items.catalogue(), & &1["id"])
 
       for adventure <- Adventures.list() do
         {:ok, session} =

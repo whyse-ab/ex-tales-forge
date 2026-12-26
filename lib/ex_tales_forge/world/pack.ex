@@ -153,9 +153,6 @@ defmodule TalesForge.World.Pack do
     character
   end
 
-  @doc false
-  defdelegate validate_items!(character, source), to: Items, as: :validate_character!
-
   defp validate_npc!(npc, defaults, source) do
     Psyche.validate!(npc, source)
     Postures.validate!(npc, source)

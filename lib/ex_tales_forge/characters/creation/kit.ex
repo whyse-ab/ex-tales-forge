@@ -17,14 +17,7 @@ defmodule TalesForge.Characters.Creation.Kit do
   in the catalogue.
   """
 
-  @doc "The catalogue items, in price order."
-  @spec catalogue() :: [map()]
-  def catalogue do
-    Path.join(:code.priv_dir(:ex_tales_forge), "characters/items.json")
-    |> File.read!()
-    |> Jason.decode!()
-    |> Map.fetch!("items")
-  end
+  alias TalesForge.Items
 
   @doc """
   The starting inventory of a new `class`: the basics, then the class kit.
@@ -32,7 +25,7 @@ defmodule TalesForge.Characters.Creation.Kit do
   """
   @spec inventory(map(), String.t()) :: [map()]
   def inventory(%{"starting_kit" => kit}, class) do
-    by_id = Map.new(catalogue(), &{&1["id"], &1})
+    by_id = Map.new(Items.catalogue(), &{&1["id"], &1})
     Enum.map(merge(kit["basics"] ++ kit["classes"][class]), &item(&1, by_id[&1["id"]]))
   end
 
@@ -42,7 +35,7 @@ defmodule TalesForge.Characters.Creation.Kit do
   """
   @spec with_carry(map(), map()) :: map()
   def with_carry(%{"inventory" => inventory} = sheet, parts) do
-    by_id = Map.new(catalogue(), &{&1["id"], &1})
+    by_id = Map.new(Items.catalogue(), &{&1["id"], &1})
     have = MapSet.new(inventory, & &1["id"])
 
     new =
@@ -78,7 +71,7 @@ defmodule TalesForge.Characters.Creation.Kit do
   defp check!(ids, message), do: raise(ArgumentError, "starting_kit: #{message} #{inspect(ids)}")
 
   defp unknown_ids(kit) do
-    known = MapSet.new(catalogue(), & &1["id"])
+    known = MapSet.new(Items.catalogue(), & &1["id"])
     rows = kit["basics"] ++ Enum.concat(Map.values(kit["classes"]))
     for %{"id" => id} <- rows, not MapSet.member?(known, id), uniq: true, do: id
   end

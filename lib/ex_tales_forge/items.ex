@@ -31,10 +31,8 @@ defmodule TalesForge.Items do
     who = character["id"] || source
 
     for field <- ~w(inventory stock),
-        item <- List.wrap(character[field]),
-        id = is_map(item) && item["id"],
-        not Map.has_key?(known, id) do
-      raise ArgumentError, "#{source}: unknown item #{inspect(id)} for character #{inspect(who)}"
+        item <- List.wrap(character[field]) do
+      fetch!(known, is_map(item) && item["id"], who)
     end
 
     :ok
