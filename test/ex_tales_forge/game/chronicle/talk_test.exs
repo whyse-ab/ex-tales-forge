@@ -167,11 +167,15 @@ defmodule TalesForge.Game.Chronicle.TalkTest do
       %{"fact" => "knows", "who" => "gavin", "person" => "marit"},
       %{
         "fact" => "offer",
-        "seller" => "brenna",
+        "status" => "proposed",
+        "proposed_by" => "brenna",
         "to" => "gavin",
-        "item" => "stew",
-        "quantity" => 1,
-        "copper" => 5,
+        "exchange" => %{
+          "holder_a" => "brenna",
+          "holder_b" => "gavin",
+          "out_a" => %{"items" => %{"stew" => 1}},
+          "out_b" => %{"coins" => 5}
+        },
         "open" => true
       }
     ]
@@ -230,11 +234,15 @@ defmodule TalesForge.Game.Chronicle.TalkTest do
        [
          %{
            "fact" => "offer",
-           "seller" => "brenna",
+           "status" => "proposed",
+           "proposed_by" => "brenna",
            "to" => "gavin",
-           "item" => "stew",
-           "quantity" => 1,
-           "copper" => 5,
+           "exchange" => %{
+             "holder_a" => "brenna",
+             "holder_b" => "gavin",
+             "out_a" => %{"items" => %{"stew" => 1}},
+             "out_b" => %{"coins" => 5}
+           },
            "open" => true
          }
        ]}
@@ -276,11 +284,15 @@ defmodule TalesForge.Game.Chronicle.TalkTest do
          %{"fact" => "knows", "who" => "gavin", "person" => "brenna"},
          %{
            "fact" => "offer",
-           "seller" => "brenna",
+           "status" => "proposed",
+           "proposed_by" => "brenna",
            "to" => "gavin",
-           "item" => "stew",
-           "quantity" => 1,
-           "copper" => 5,
+           "exchange" => %{
+             "holder_a" => "brenna",
+             "holder_b" => "gavin",
+             "out_a" => %{"items" => %{"stew" => 1}},
+             "out_b" => %{"coins" => 5}
+           },
            "open" => true
          }
        ]}

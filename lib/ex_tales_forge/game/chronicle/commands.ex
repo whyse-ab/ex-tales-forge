@@ -244,6 +244,7 @@ defmodule TalesForge.Game.Chronicle.Commands do
     alias TalesForge.Game.Chronicle.Commands.Checks
     alias TalesForge.Game.Chronicle.Commands.Grammar
     alias TalesForge.Game.Chronicle.Facts
+    alias TalesForge.Game.Chronicle.Offers
     alias TalesForge.Game.Chronicle.Pricing
     alias TalesForge.World
 
@@ -270,14 +271,7 @@ defmodule TalesForge.Game.Chronicle.Commands do
            :ok <- Checks.priced(rows, {seller, item}, price) do
         copper = price * n
 
-        offer = %{
-          "fact" => "offer",
-          "seller" => seller,
-          "to" => to,
-          "item" => item,
-          "quantity" => n,
-          "copper" => copper
-        }
+        offer = Offers.proposed(rows, {seller, to, item, n, copper})
 
         {:ok, [offer],
          "#{Facts.name(rows, seller)} offers #{Checks.some(rows, item, n)} for #{World.money(copper)}."}
@@ -359,6 +353,7 @@ defmodule TalesForge.Game.Chronicle.Commands do
     alias TalesForge.Game.Chronicle.Commands.Checks
     alias TalesForge.Game.Chronicle.Commands.Grammar
     alias TalesForge.Game.Chronicle.Facts
+    alias TalesForge.Game.Chronicle.Offers
     alias TalesForge.Game.Chronicle.Pricing
 
     @behaviour Grammar
@@ -383,7 +378,7 @@ defmodule TalesForge.Game.Chronicle.Commands do
       with {:ok, npc} <- Checks.person(rows, actor, command) do
         stocked = Checks.stocked(rows, npc, command)
 
-        case Checks.open_offer(rows, actor) do
+        case Offers.open_offer(rows, actor) do
           {:ok, %{seller: ^npc, item: item} = offer}
           when stocked == {:ok, item} or elem(stocked, 0) == :refused ->
             Accept.settle(rows, actor, offer)
@@ -461,9 +456,9 @@ defmodule TalesForge.Game.Chronicle.Commands do
   defmodule Decline do
     @moduledoc "`/decline`: the actor turns the open offer down."
 
-    alias TalesForge.Game.Chronicle.Commands.Checks
     alias TalesForge.Game.Chronicle.Commands.Grammar
     alias TalesForge.Game.Chronicle.Facts
+    alias TalesForge.Game.Chronicle.Offers
 
     @behaviour Grammar
 
@@ -481,8 +476,8 @@ defmodule TalesForge.Game.Chronicle.Commands do
 
     @impl true
     def run(rows, actor, _args) do
-      with {:ok, offer} <- Checks.open_offer(rows, actor) do
-        {:ok, [Checks.close_offer(offer)],
+      with {:ok, offer} <- Offers.open_offer(rows, actor) do
+        {:ok, [Offers.close_offer(offer)],
          "You decline the #{Facts.name(rows, offer.item)} from #{Facts.name(rows, offer.seller)}."}
       end
     end

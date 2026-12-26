@@ -25,11 +25,15 @@ defmodule TalesForge.Game.Chronicle.TalkReadTest do
 
   @offer %{
     "fact" => "offer",
-    "seller" => "brenna",
+    "status" => "proposed",
+    "proposed_by" => "brenna",
     "to" => "gavin",
-    "item" => "axe",
-    "quantity" => 1,
-    "copper" => 1
+    "exchange" => %{
+      "holder_a" => "brenna",
+      "holder_b" => "gavin",
+      "out_a" => %{"items" => %{"axe" => 1}},
+      "out_b" => %{"coins" => 1}
+    }
   }
 
   defp rows(facts),

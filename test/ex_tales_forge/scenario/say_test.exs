@@ -85,7 +85,17 @@ defmodule TalesForge.Scenario.SayTest do
 
     assert_booked(s, [
       %{"fact" => "said", "listener" => brenna(s)},
-      %{"fact" => "offer", "seller" => brenna(s), "item" => @ale, "copper" => 2}
+      %{
+        "fact" => "offer",
+        "status" => "proposed",
+        "proposed_by" => brenna(s),
+        "exchange" => %{
+          "holder_a" => "bar_counter",
+          "holder_b" => s.actor,
+          "out_a" => %{"items" => %{@ale => 1}},
+          "out_b" => %{"coins" => 2}
+        }
+      }
     ])
   end
 
@@ -147,11 +157,15 @@ defmodule TalesForge.Scenario.SayTest do
         %{"fact" => "said", "listener" => brenna(s), "words" => "what does ale cost?"},
         %{
           "fact" => "offer",
-          "seller" => brenna(s),
+          "status" => "proposed",
+          "proposed_by" => brenna(s),
           "to" => s.actor,
-          "item" => @ale,
-          "quantity" => 1,
-          "copper" => 2
+          "exchange" => %{
+            "holder_a" => "bar_counter",
+            "holder_b" => s.actor,
+            "out_a" => %{"items" => %{@ale => 1}},
+            "out_b" => %{"coins" => 2}
+          }
         }
       ])
 

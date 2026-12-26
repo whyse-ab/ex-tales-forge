@@ -11,6 +11,7 @@ defmodule TalesForge.Game.Chronicle.Commands.Accept do
   alias TalesForge.Game.Chronicle.Commands.Grammar
   alias TalesForge.Game.Chronicle.Exchange
   alias TalesForge.Game.Chronicle.Facts
+  alias TalesForge.Game.Chronicle.Offers
   alias TalesForge.World
 
   @behaviour Grammar
@@ -24,15 +25,17 @@ defmodule TalesForge.Game.Chronicle.Commands.Accept do
 
   @impl true
   def run(rows, buyer, _args) do
-    with {:ok, offer} <- Checks.open_offer(rows, buyer), do: settle(rows, buyer, offer)
+    with {:ok, offer} <- Offers.open_offer(rows, buyer), do: settle(rows, buyer, offer)
   end
 
   @doc "The one settle path of an open offer: `/accept`, and a `/buy` that names it."
-  @spec settle([Facts.row()], String.t(), Facts.offer()) ::
+  @spec settle([Facts.row()], String.t(), map()) ::
           {:ok, [map()], String.t()} | {:refused, String.t()}
   def settle(rows, buyer, %{seller: seller, item: item, quantity: n, copper: copper} = offer) do
-    with {:ok, facts, line} <- sale(rows, buyer, {seller, item, n, copper}),
-         do: {:ok, [Checks.close_offer(offer) | facts], line}
+    with {:ok, facts} <- Exchange.commit(rows, buyer, offer.exchange) do
+      {:ok, [Offers.close_offer(offer) | facts],
+       "You buy #{Checks.some(rows, item, n)} from #{Facts.name(rows, seller)} for #{World.money(copper)}."}
+    end
   end
 
   @doc """

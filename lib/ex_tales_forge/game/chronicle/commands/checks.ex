@@ -7,7 +7,6 @@ defmodule TalesForge.Game.Chronicle.Commands.Checks do
 
   alias TalesForge.Game.Chronicle.Command
   alias TalesForge.Game.Chronicle.Facts
-  alias TalesForge.Game.Chronicle.Offers
   alias TalesForge.World.Coins
 
   @doc """
@@ -139,17 +138,4 @@ defmodule TalesForge.Game.Chronicle.Commands.Checks do
   @spec some([Facts.row()], String.t(), pos_integer()) :: String.t()
   def some(rows, item, 1), do: "the #{Facts.name(rows, item)}"
   def some(rows, item, n), do: "#{n} #{Facts.name(rows, item)}"
-
-  @doc "The open offer to `actor`, or a refusal."
-  @spec open_offer([Facts.row()], String.t()) :: {:ok, Facts.offer()} | {:refused, String.t()}
-  def open_offer(rows, actor) do
-    case Offers.open(rows, actor) do
-      nil -> {:refused, "no offer is open"}
-      offer -> {:ok, offer}
-    end
-  end
-
-  @doc "The fact that closes `offer`."
-  @spec close_offer(Facts.offer()) :: map()
-  def close_offer(offer), do: %{"fact" => "offer", "to" => offer.to, "open" => false}
 end

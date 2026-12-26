@@ -110,7 +110,12 @@ defmodule TalesForge.Game.Chronicle.NpcOfferTurnTest do
     say(id, "/say what does ale cost? to brenna")
     say(id, "/say what does ale cost? to brenna")
 
-    assert [%{"copper" => 2}, %{"copper" => 2}] = offers(id)
+    assert [
+             %{"exchange" => %{"out_b" => %{"coins" => 2}}},
+             %{"exchange" => %{"out_b" => %{"coins" => 2}}}
+           ] =
+             offers(id)
+
     assert %{item: "ale_mug", copper: 2} = Chronicle.open_offer(rows(id), me)
   end
 
@@ -199,7 +204,10 @@ defmodule TalesForge.Game.Chronicle.NpcOfferTurnTest do
     assert offers(id) == []
 
     prompt = say(id, "/say what does ale cost? to brenna")
-    assert [%{"seller" => ^brenna, "to" => ^me, "copper" => 2}] = offers(id)
+
+    assert [%{"proposed_by" => ^brenna, "to" => ^me, "exchange" => %{"out_b" => %{"coins" => 2}}}] =
+             offers(id)
+
     assert heard(prompt, "Brenna Holt") =~ "Ale for 2 copper"
 
     assert {:ok, %{said: %{command: %Command{verb: :accept}}}} =
@@ -236,7 +244,13 @@ defmodule TalesForge.Game.Chronicle.NpcOfferTurnTest do
              "You offered the character Room and Bed for 3 silver."
 
     say(id, "/say how much for a bed? to brenna")
-    assert [%{"copper" => 30}, %{"copper" => 30}] = offers(id)
+
+    assert [
+             %{"exchange" => %{"out_b" => %{"coins" => 30}}},
+             %{"exchange" => %{"out_b" => %{"coins" => 30}}}
+           ] =
+             offers(id)
+
     assert %{item: "room_night", copper: 30} = Chronicle.open_offer(rows(id), me)
   end
 

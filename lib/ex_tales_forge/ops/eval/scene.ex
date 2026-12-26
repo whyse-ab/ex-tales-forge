@@ -9,7 +9,7 @@ defmodule TalesForge.Ops.Eval.Scene do
     * Each NPC of `present_npcs` is at `location_id`. Each other NPC of the
       pack is at its own start place, or nowhere when that is `location_id`:
       the row lists all the people at its place (#1001).
-    * An `open_offer` (`giver`, `price`, `items`) is an open `offer` fact
+    * An `open_offer` (`giver`, `price`, `items`) is an open `:proposed` `offer` fact
       from the giver to the player.
 
   Jev's menu for the row is `commands/1`: the menu of the live game
@@ -71,11 +71,15 @@ defmodule TalesForge.Ops.Eval.Scene do
     [
       %{
         "fact" => "offer",
-        "seller" => giver,
+        "status" => "proposed",
+        "proposed_by" => giver,
         "to" => @actor,
-        "item" => item["id"],
-        "quantity" => item["quantity"] || 1,
-        "copper" => copper
+        "exchange" => %{
+          "holder_a" => giver,
+          "holder_b" => @actor,
+          "out_a" => %{"items" => %{item["id"] => item["quantity"] || 1}},
+          "out_b" => %{"coins" => copper}
+        }
       }
     ]
   end
