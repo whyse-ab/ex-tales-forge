@@ -3,11 +3,58 @@ defmodule TalesForgeWeb.AdminLive.SessionLiveTest do
 
   import Phoenix.LiveViewTest
 
+  import Ecto.Query
+
+  alias TalesForge.Game.Schemas.GameSession
+  alias TalesForge.Game.Schemas.Turn
   alias TalesForge.Game.Sessions
   alias TalesForge.Ops.Admin
+  alias TalesForge.Repo
 
   setup %{conn: conn} do
     {:ok, conn: log_in_admin(conn)}
+  end
+
+  test "clear incomplete deletes only 0-turn games older than 24 hours", %{conn: conn} do
+    stale = game("Stale Incomplete", 25)
+    recent = game("Recent Incomplete", 2)
+    played = game("Played Game", 48, turns: 1)
+
+    {:ok, view, html} = live(conn, ~p"/admin/play/sessions")
+    assert has_element?(view, "tr", "Stale Incomplete")
+    assert has_element?(view, "tr", "Played Game")
+    refute html =~ "Recent Incomplete"
+    assert has_element?(view, "#clear-incomplete", "Clear incomplete (1)")
+
+    assert view |> element("#clear-incomplete") |> render() =~
+             "Delete 1 incomplete game older than 24 hours?"
+
+    html = render_click(view, "clear_incomplete")
+
+    refute Repo.get(GameSession, stale.id)
+    refute html =~ "Stale Incomplete"
+    assert Repo.get(GameSession, recent.id)
+    refute html =~ "Recent Incomplete"
+    assert Repo.get(GameSession, played.id)
+    assert has_element?(view, "tr", "Played Game")
+    assert html =~ "Deleted 1 incomplete game."
+    refute has_element?(view, "#clear-incomplete")
+  end
+
+  defp game(name, hours_ago, opts \\ []) do
+    {:ok, session} = Sessions.create_session(%{name: name})
+
+    if Keyword.get(opts, :turns, 0) > 0 do
+      Repo.insert!(%Turn{game_session_id: session.id, turn_number: 1, player_action: "I look"})
+    end
+
+    age(session, hours_ago)
+    session
+  end
+
+  defp age(session, hours_ago) do
+    at = DateTime.utc_now() |> DateTime.add(-hours_ago, :hour) |> DateTime.truncate(:second)
+    Repo.update_all(from(s in GameSession, where: s.id == ^session.id), set: [updated_at: at])
   end
 
   test "dashboard renders", %{conn: conn} do
@@ -18,6 +65,7 @@ defmodule TalesForgeWeb.AdminLive.SessionLiveTest do
 
   test "sessions index lists session", %{conn: conn} do
     {:ok, session} = Sessions.create_session(%{name: "Admin Live Test"})
+    age(session, 25)
 
     {:ok, _view, html} = live(conn, ~p"/admin/play/sessions")
     assert html =~ "Admin Live Test"
