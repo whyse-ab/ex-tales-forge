@@ -102,11 +102,9 @@ defmodule TalesForge.Game.Chronicle.Exchange do
     a = spot(rows, ex.holder_a)
     b = spot(rows, ex.holder_b)
 
-    apart = place?(rows, a) and place?(rows, b) and a != b
-
-    if not apart or "gone" in [ex.holder_a, ex.holder_b, ex.into_a, ex.into_b],
-      do: :ok,
-      else: {:refused, {:not_together, ex.holder_a, ex.holder_b}}
+    if place?(rows, a) and place?(rows, b) and a != b,
+      do: {:refused, {:not_together, ex.holder_a, ex.holder_b}},
+      else: :ok
   end
 
   defp spot(rows, holder, seen \\ [])

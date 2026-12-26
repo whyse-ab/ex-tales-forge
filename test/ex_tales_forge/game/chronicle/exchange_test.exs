@@ -150,4 +150,70 @@ defmodule TalesForge.Game.Chronicle.ExchangeTest do
     assert Facts.purse(next, "gavin") == 35
     assert Facts.purse(next, "brenna") == 25
   end
+
+  test "feasible?/2 refuses two holders in different places" do
+    apart = apart_rows()
+    stock = Facts.stock_holder(apart, "brenna")
+
+    buy = %Exchange{
+      holder_a: stock,
+      out_a: %{items: %{"stew" => 1}},
+      holder_b: "gavin",
+      out_b: %{coins: 5}
+    }
+
+    assert {:refused, {:not_together, ^stock, "gavin"}} = Exchange.feasible?(apart, buy)
+
+    give = %Exchange{holder_a: "gavin", out_a: %{items: %{"axe" => 1}}, holder_b: "brenna"}
+    assert {:refused, {:not_together, "gavin", "brenna"}} = Exchange.feasible?(apart, give)
+  end
+
+  test "feasible?/2 refuses holders in different places when into_b is gone" do
+    apart = apart_rows()
+    stock = Facts.stock_holder(apart, "brenna")
+
+    room = %Exchange{
+      holder_a: stock,
+      out_a: %{items: %{"room_night" => 1}},
+      holder_b: "gavin",
+      out_b: %{coins: 30},
+      into_b: "gone"
+    }
+
+    assert {:refused, {:not_together, ^stock, "gavin"}} = Exchange.feasible?(apart, room)
+
+    # In the same place, a served room night still goes to "gone".
+    together = rows(room_night())
+    assert :ok = Exchange.feasible?(together, room)
+    {:ok, facts} = Exchange.commit(together, "gavin", room)
+    next = together ++ Chronicle.rows(facts)
+
+    assert Facts.quantity(next, "room_night", "gone") == 1
+    assert Facts.quantity(next, "room_night", "gavin") == 0
+    assert Facts.purse(next, "gavin") == 10
+  end
+
+  defp room_night do
+    [
+      %{
+        "fact" => "thing",
+        "id" => "room_night",
+        "name" => "room for the night",
+        "kind" => "item"
+      },
+      %{"fact" => "at", "thing" => "room_night", "place" => "bar_counter", "quantity" => 999}
+    ]
+  end
+
+  # Brenna and her stock move to the yard; Gavin stays in the inn.
+  defp apart_rows do
+    rows(
+      room_night() ++
+        [
+          %{"fact" => "place", "id" => "yard", "name" => "Yard", "exits" => []},
+          %{"fact" => "at", "thing" => "brenna", "place" => "yard"},
+          %{"fact" => "at", "thing" => "bar_counter", "place" => "yard"}
+        ]
+    )
+  end
 end
