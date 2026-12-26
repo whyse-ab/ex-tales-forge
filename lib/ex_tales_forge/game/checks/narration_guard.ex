@@ -31,7 +31,7 @@ defmodule TalesForge.Game.Checks.NarrationGuard do
   `:record` (the outcome record or nil), `:balance` (the player's coins
   after the turn, in copper), `:stock` (the stock of the present traders),
   `:trader` (the name of the trader who speaks, or nil), `:catalogue` (the
-  item catalogue, `TalesForge.Characters.item_catalogue/0`), `:trade` (the
+  item catalogue, `TalesForge.Items.catalogue/0`), `:trade` (the
   facts of a price question, `TalesForge.Game.Chronicle.Say.Trade`, or nil).
   """
   @type facts :: %{
@@ -360,10 +360,10 @@ defmodule TalesForge.Game.Checks.NarrationGuard.Step do
 
   require Logger
 
-  alias TalesForge.Characters
   alias TalesForge.Game.Checks.NarrationGuard
   alias TalesForge.Game.Chronicle
   alias TalesForge.Game.Turn.State
+  alias TalesForge.Items
   alias TalesForge.World.Coins
 
   @doc """
@@ -450,7 +450,7 @@ defmodule TalesForge.Game.Checks.NarrationGuard.Step do
       balance: Coins.coin_total_copper(get_in(board.world, ["character", "coins"]) || %{}),
       stock: inventory(stock, speaker),
       trader: clarify["npc"] || trader_name(speaker || seller(stock), turn.cast),
-      catalogue: Characters.item_catalogue()
+      catalogue: Items.catalogue()
     }
   end
 

@@ -27,7 +27,7 @@ defmodule TalesForge.Game.Checks.NarrationGuardTradeTest do
       balance: 500,
       stock: @stock,
       trader: "Brenna Holt",
-      catalogue: TalesForge.Characters.item_catalogue(),
+      catalogue: TalesForge.Items.catalogue(),
       trade: trade
     }
 

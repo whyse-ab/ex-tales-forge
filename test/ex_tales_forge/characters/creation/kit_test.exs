@@ -9,6 +9,7 @@ defmodule TalesForge.Characters.Creation.KitTest do
   alias TalesForge.Characters.Creation, as: CC
   alias TalesForge.Characters.Creation.{Begin, Conversation, Kit, Parts}
   alias TalesForge.Characters.Creation.Parts.Part
+  alias TalesForge.Items
 
   @adventure "tin_valley"
   @basics ~w(travel_cloak waterskin trail_rations flint_and_steel bedroll)
@@ -39,7 +40,7 @@ defmodule TalesForge.Characters.Creation.KitTest do
   end
 
   test "the basics are 78c, the class kits 50c to 67c, and every item has its catalogue value" do
-    catalogue = Map.new(Kit.catalogue(), &{&1["id"], &1})
+    catalogue = Map.new(Items.catalogue(), &{&1["id"], &1})
 
     totals =
       for class <- ~w(none warrior thief ranger priest scholar herbalist) do
@@ -59,7 +60,7 @@ defmodule TalesForge.Characters.Creation.KitTest do
   end
 
   test "the catalogue keeps every shop price, and every stock id is in it" do
-    catalogue = Map.new(Kit.catalogue(), &{&1["id"], &1["copper_value"]})
+    catalogue = Map.new(Items.catalogue(), &{&1["id"], &1["copper_value"]})
 
     stock =
       for path <- Path.wildcard(Path.join(:code.priv_dir(:ex_tales_forge), "**/*.json")),

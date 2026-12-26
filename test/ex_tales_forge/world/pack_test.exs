@@ -6,6 +6,7 @@ defmodule TalesForge.World.PackTest do
   alias TalesForge.Characters.Roster
   alias TalesForge.Game.Chronicle.Appearance
   alias TalesForge.Game.Sessions
+  alias TalesForge.Items
   alias TalesForge.Repo
   alias TalesForge.World.Crossroads
   alias TalesForge.World.Fronts
@@ -42,7 +43,7 @@ defmodule TalesForge.World.PackTest do
 
       assert Appearance.named(inn["appearances"], "hearth") =~ "a wide stone hearth"
 
-      ale = Enum.find(TalesForge.Characters.item_catalogue(), &(&1["id"] == "ale_mug"))
+      ale = Enum.find(TalesForge.Items.catalogue(), &(&1["id"] == "ale_mug"))
       assert ale["appearance"] == "a foaming mug of ale"
     end
 
@@ -156,6 +157,35 @@ defmodule TalesForge.World.PackTest do
       assert_raise ArgumentError, ~r/exit/, fn ->
         Pack.validate_graph!("valley_inn", bad)
       end
+    end
+
+    test "raises when a character carries an item id not in the catalogue, naming item and character" do
+      player = Pack.load("tin_valley").player_character
+      bad = Map.put(player, "inventory", [%{"id" => "no_such_relic", "quantity" => 1}])
+
+      error =
+        assert_raise ArgumentError, fn ->
+          Pack.validate_player_character!(bad, "test_pack")
+        end
+
+      assert error.message =~ "no_such_relic"
+      assert error.message =~ player["id"]
+    end
+
+    test "raises when a seller stocks an item id not in the catalogue, naming item and character" do
+      seller =
+        Pack.load("tin_valley").npcs
+        |> Enum.find(&(is_list(&1["stock"]) and &1["stock"] != []))
+
+      bad = Map.put(seller, "stock", [%{"id" => "no_such_brew", "quantity" => 1}])
+
+      error =
+        assert_raise ArgumentError, fn ->
+          Items.validate_character!(bad, "test_pack NPC #{seller["id"]}")
+        end
+
+      assert error.message =~ "no_such_brew"
+      assert error.message =~ seller["id"]
     end
   end
 
