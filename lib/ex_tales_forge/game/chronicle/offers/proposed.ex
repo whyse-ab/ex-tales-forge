@@ -3,6 +3,7 @@ defmodule TalesForge.Game.Chronicle.Offers.Proposed do
   The `:proposed` exchange of an open offer (decision 0132, #1292).
   """
 
+  alias TalesForge.Game.Chronicle.Exchange
   alias TalesForge.Game.Chronicle.Facts
   alias TalesForge.Game.Chronicle.Pricing
 
@@ -10,7 +11,7 @@ defmodule TalesForge.Game.Chronicle.Offers.Proposed do
           status: :proposed,
           proposed_by: String.t(),
           to: String.t() | nil,
-          exchange: map(),
+          exchange: Exchange.t(),
           seller: String.t(),
           item: String.t(),
           quantity: pos_integer(),
@@ -69,12 +70,11 @@ defmodule TalesForge.Game.Chronicle.Offers.Proposed do
       item: item,
       quantity: n,
       copper: copper,
-      exchange: %{
+      exchange: %Exchange{
         holder_a: Facts.stock_holder(rows, seller),
         holder_b: listener,
         out_a: %{items: %{item => n}},
         out_b: %{coins: copper},
-        into_a: nil,
         into_b: stored["into_b"]
       }
     }

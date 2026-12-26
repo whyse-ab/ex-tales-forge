@@ -259,7 +259,7 @@ defmodule TalesForge.Game.Chronicle.ExchangeTest do
 
       assert line == "You buy the stew from Brenna for 5 copper."
       settled = accepted |> Enum.drop(length(offered) + 1) |> Enum.map(& &1.payload)
-      assert settled == Exchange.apply(offered, struct(Exchange, offer.exchange))
+      assert settled == Exchange.apply(offered, offer.exchange)
 
       assert [%{"fact" => "offer", "open" => false} | _] =
                Enum.drop(accepted, length(offered)) |> Enum.map(& &1.payload)
@@ -330,6 +330,22 @@ defmodule TalesForge.Game.Chronicle.ExchangeTest do
       assert reason == "Brenna has no stew"
       assert totals(after_rows) == totals(gone)
       assert Facts.purse(after_rows, "gavin") == 40
+    end
+
+    test "accepting after the buyer can no longer pay is refused with the coin reason" do
+      {{:ok, _line}, offered} = play(rows(), "brenna", "/offer stew")
+      poor = offered ++ fact(%{"fact" => "purse", "who" => "gavin", "copper" => 3})
+      offer = Offers.open(poor, "gavin")
+
+      assert {:refused, {:cannot_pay, "gavin", 5, 3}} = Exchange.feasible?(poor, offer.exchange)
+
+      {{:refused, reason}, after_rows} = play(poor, "gavin", "/accept")
+
+      assert reason == "You can't pay 5 copper (you have 3 copper)."
+      assert totals(after_rows) == totals(poor)
+      assert Facts.purse(after_rows, "gavin") == 3
+      assert Facts.quantity(after_rows, "stew", "bar_counter") == 2
+      assert Facts.quantity(after_rows, "stew", "gavin") == 0
     end
   end
 end
