@@ -24,6 +24,7 @@ defmodule TalesForge.Game.Chronicle.Talk.Question do
   def finish(%{session_id: session_id} = said, adapter) do
     prose =
       case said.outcome do
+        {:clarify, %{question: question}} -> question
         {:clarify, reason} -> ask(adapter, reason, {said.command.input, session_id})
         _turn_answers -> nil
       end

@@ -141,3 +141,4 @@ Each file has:
 - [0126, Offer the adventure's pre-made player character at creation](0126-premade-player-character-at-creation.md)
 - [0127, Hide recent 0-turn games and clear incomplete games older than 24 hours](0127-incomplete-games-24-hours.md)
 - [0128, A present character's own name in the player's words addresses that character](0128-present-character-name-addresses-character.md)
+- [0129, Leaving in words goes out through the way out](0129-leaving-in-words-goes-out.md)

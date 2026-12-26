@@ -27,13 +27,6 @@ defmodule TalesForge.Game.Chronicle.Talk.Read do
   alias TalesForge.Game.Chronicle.Command
   alias TalesForge.Game.Chronicle.Commands
   alias TalesForge.Game.Chronicle.Facts
-  alias TalesForge.Game.Chronicle.Offers
-
-  # A short yes or no to an open offer, and its command.
-  @replies Map.merge(
-             Map.new(~w(ok yes yeah yep aye sure), &{&1, "/accept"}),
-             Map.new(["no", "nah", "nope", "no thanks"], &{&1, "/decline"})
-           )
 
   @verb "The player typed this text in a text adventure. Which game command does the text ask for? " <>
           "Talking to someone is /say: a greeting, a question, a remark, or a reply such as hmm or ok. " <>
@@ -85,18 +78,7 @@ defmodule TalesForge.Game.Chronicle.Talk.Read do
   `actor` is open, else nil.
   """
   @spec answer([Facts.row()], String.t(), String.t()) :: Command.t() | nil
-  def answer(rows, actor, text) do
-    words =
-      text
-      |> String.downcase()
-      |> String.replace(~r/[^\p{L}\s]/u, "")
-      |> String.split()
-      |> Enum.join(" ")
-
-    with verb when is_binary(verb) <- Offers.open(rows, actor) && @replies[words] do
-      %Command{verb: Command.verb(verb), actor: actor, input: text}
-    end
-  end
+  def answer(rows, actor, text), do: __MODULE__.Leave.answer(rows, actor, text)
 
   @doc """
   The `Command` that the free text `text` of `actor` asks for on `rows`
@@ -115,7 +97,7 @@ defmodule TalesForge.Game.Chronicle.Talk.Read do
   end
 
   def pick({rows, actor} = who, text, reader) do
-    case answer(rows, actor, text) do
+    case __MODULE__.Leave.read(rows, actor, text) || answer(rows, actor, text) do
       %Command{} = command ->
         {:ok, command}
 
@@ -124,6 +106,9 @@ defmodule TalesForge.Game.Chronicle.Talk.Read do
           {:ok, answers} -> command(who, text, answers)
           :none -> nil
         end
+
+      read ->
+        read
     end
   end
 
