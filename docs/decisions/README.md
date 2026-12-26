@@ -145,3 +145,4 @@ Each file has:
 - [0130, Curated human-speak playtest library in docs/testing/human-speak.md](0130-curated-human-speak-playtest-library.md)
 - [0131, Fix human-speak misclassification in Jev first](0131-fix-human-speak-in-jev-first.md)
 - [0132, Physical-world Chronicle primitives and resolution gates](0132-physical-world-primitives.md)
+- [0133, Property tests check Chronicle conservation and offers at the command boundary](0133-chronicle-conservation-property-tests.md)
