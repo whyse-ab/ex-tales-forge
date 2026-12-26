@@ -27,6 +27,12 @@ defmodule TalesForge.Game.Chronicle.Talk.Read do
   alias TalesForge.Game.Chronicle.Command
   alias TalesForge.Game.Chronicle.Commands
   alias TalesForge.Game.Chronicle.Facts
+  alias TalesForge.Game.Chronicle.Offers
+
+  @replies Map.merge(
+             Map.new(~w(ok yes yeah yep aye sure), &{&1, "/accept"}),
+             Map.new(["no", "nah", "nope", "no thanks"], &{&1, "/decline"})
+           )
 
   @verb "The player typed this text in a text adventure. Which game command does the text ask for? " <>
           "Talking to someone is /say: a greeting, a question, a remark, or a reply such as hmm or ok. " <>
@@ -78,7 +84,17 @@ defmodule TalesForge.Game.Chronicle.Talk.Read do
   `actor` is open, else nil.
   """
   @spec answer([Facts.row()], String.t(), String.t()) :: Command.t() | nil
-  def answer(rows, actor, text), do: __MODULE__.Leave.answer(rows, actor, text)
+  def answer(rows, actor, text) do
+    words =
+      text
+      |> String.downcase()
+      |> String.replace(~r/[^\p{L}\s]/u, "")
+      |> String.split()
+      |> Enum.join(" ")
+
+    verb = Offers.open(rows, actor) && @replies[words]
+    if is_binary(verb), do: %Command{verb: Command.verb(verb), actor: actor, input: text}
+  end
 
   @doc """
   The `Command` that the free text `text` of `actor` asks for on `rows`
@@ -97,20 +113,21 @@ defmodule TalesForge.Game.Chronicle.Talk.Read do
   end
 
   def pick({rows, actor} = who, text, reader) do
-    case __MODULE__.Leave.read(rows, actor, text) || answer(rows, actor, text) do
-      %Command{} = command ->
-        {:ok, command}
+    known(
+      __MODULE__.Leave.read(rows, actor, text) || answer(rows, actor, text),
+      {who, text, reader}
+    )
+  end
 
-      nil ->
-        case reader.(Allowed.commands(rows, actor)) do
-          {:ok, answers} -> command(who, text, answers)
-          :none -> nil
-        end
-
-      read ->
-        read
+  defp known(nil, {{rows, actor} = who, text, reader}) do
+    case reader.(Allowed.commands(rows, actor)) do
+      {:ok, answers} -> command(who, text, answers)
+      :none -> nil
     end
   end
+
+  defp known(%Command{} = command, _call), do: {:ok, command}
+  defp known(read, _call), do: read
 
   @doc """
   The `Command` that Elixir builds from the slot `answers` of Jev

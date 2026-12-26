@@ -6,28 +6,8 @@ defmodule TalesForge.Game.Chronicle.Talk.Read.Leave do
   alias TalesForge.Game.Chronicle.Command
   alias TalesForge.Game.Chronicle.Commands
   alias TalesForge.Game.Chronicle.Facts
-  alias TalesForge.Game.Chronicle.Offers
   alias TalesForge.Game.Intent
   alias TalesForge.Game.Rules.Movement
-
-  @replies Map.merge(
-             Map.new(~w(ok yes yeah yep aye sure), &{&1, "/accept"}),
-             Map.new(["no", "nah", "nope", "no thanks"], &{&1, "/decline"})
-           )
-
-  @spec answer([Facts.row()], String.t(), String.t()) :: Command.t() | nil
-  def answer(rows, actor, text) do
-    words =
-      text
-      |> String.downcase()
-      |> String.replace(~r/[^\p{L}\s]/u, "")
-      |> String.split()
-      |> Enum.join(" ")
-
-    with verb when is_binary(verb) <- Offers.open(rows, actor) && @replies[words] do
-      %Command{verb: Command.verb(verb), actor: actor, input: text}
-    end
-  end
 
   @quoted ~r/"[^"]*"|\x{201C}[^\x{201D}]*\x{201D}/u
   @marks ~r/["\x{201C}\x{201D}]/u

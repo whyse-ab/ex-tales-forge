@@ -22,15 +22,17 @@ defmodule TalesForge.Game.Chronicle.Talk.Question do
   """
   @spec finish(map(), module()) :: map()
   def finish(%{session_id: session_id} = said, adapter) do
-    prose =
-      case said.outcome do
-        {:clarify, %{question: question}} -> question
-        {:clarify, reason} -> ask(adapter, reason, {said.command.input, session_id})
-        _turn_answers -> nil
-      end
+    prose = said.outcome |> clarify() |> voiced(adapter, {said.command.input, session_id})
 
     said |> Map.merge(%{narration: nil, prose: prose}) |> Map.drop([:session_id, :actor])
   end
+
+  defp clarify({:clarify, reason}), do: reason
+  defp clarify(_turn_answers), do: nil
+
+  defp voiced(nil, _adapter, _said), do: nil
+  defp voiced(%{question: question}, _adapter, _said), do: question
+  defp voiced(reason, adapter, said), do: ask(adapter, reason, said)
 
   defp ask(adapter, reason, {words, session_id}) do
     case adapter.speak(@asker, text(reason, words), session_id: session_id) do
