@@ -9,7 +9,7 @@ defmodule TalesForge.Game.Chronicle.ConservationPropertyTest do
   alias TalesForge.Game.Chronicle.Offers
 
   @player "rowan"
-  @people ~w(rowan sable wren)
+  @characters ~w(rowan sable wren)
   @others ~w(sable wren)
   @places ~w(mill yard)
   @items ~w(loaf rope)
@@ -41,7 +41,7 @@ defmodule TalesForge.Game.Chronicle.ConservationPropertyTest do
   defp start_rows,
     do: Enum.map(@world, &%{kind: "chronicle.fact", tick: 0, actor: nil, payload: &1})
 
-  # One generated step: {kind, actor, words}. The words are a slash line.
+  # One generated step: {kind, character, words}. The words are a slash line.
   defp step do
     item = member_of(@items)
     other = member_of(@others)
@@ -94,8 +94,8 @@ defmodule TalesForge.Game.Chronicle.ConservationPropertyTest do
   defp sequence, do: list_of(step(), min_length: 5, max_length: 25)
 
   # Runs one step on rows and appends the booked rows. Returns the reply and the rows.
-  defp run(rows, {_kind, actor, input}) do
-    case Commands.parse({rows, actor}, input) do
+  defp run(rows, {_kind, character, input}) do
+    case Commands.parse({rows, character}, input) do
       {:ok, command} ->
         {reply, new} = Commands.run(rows, command)
         {reply, rows ++ new}
@@ -108,10 +108,10 @@ defmodule TalesForge.Game.Chronicle.ConservationPropertyTest do
   defp play(rows, steps),
     do: Enum.reduce(steps, rows, fn step, acc -> elem(run(acc, step), 1) end)
 
-  defp coins(rows), do: Map.new(@people, &{&1, Facts.purse(rows, &1)})
+  defp coins(rows), do: Map.new(@characters, &{&1, Facts.purse(rows, &1)})
 
   defp stacks(rows) do
-    holders = @people ++ @places ++ ["gone"]
+    holders = @characters ++ @places
 
     for item <- @items, holder <- holders, into: %{} do
       {{item, holder}, Facts.quantity(rows, item, holder)}
@@ -165,12 +165,13 @@ defmodule TalesForge.Game.Chronicle.ConservationPropertyTest do
 
   # Settling, declining, or either party moving or leaving clears the offer.
   defp check_cleared(before, {step, reply}, after_rows) do
-    {kind, actor, _input} = step
+    {kind, character, _input} = step
 
     moved? =
-      kind in [:go, :leave] and Facts.place(before, actor) != Facts.place(after_rows, actor)
+      kind in [:go, :leave] and
+        Facts.place(before, character) != Facts.place(after_rows, character)
 
-    party? = actor == @player or match?(%{seller: ^actor}, Offers.open(before, @player))
+    party? = character == @player or match?(%{seller: ^character}, Offers.open(before, @player))
     settled? = kind in [:accept, :decline] or (kind == :buy and settled_buy?(before, reply))
 
     if Offers.open(before, @player) != nil and ok?(reply) and (settled? or (moved? and party?)) do

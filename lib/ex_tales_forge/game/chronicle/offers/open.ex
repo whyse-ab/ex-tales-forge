@@ -15,14 +15,14 @@ defmodule TalesForge.Game.Chronicle.Offers.Open do
   end
 
   defp to_listener?(%{kind: "chronicle.fact", payload: %{"fact" => "offer"} = offer}, listener) do
-    addressed?(offer, listener) and not own_room_offer?(offer, listener)
+    addressed?(offer, listener) and not own_place_offer?(offer, listener)
   end
 
   defp to_listener?(_row, _listener), do: false
 
   defp addressed?(offer, listener), do: offer["to"] == listener or is_nil(offer["to"])
 
-  defp own_room_offer?(offer, listener), do: offer["seller"] == listener and is_nil(offer["to"])
+  defp own_place_offer?(offer, listener), do: offer["seller"] == listener and is_nil(offer["to"])
 
   defp still_open(nil, _rows, _listener), do: nil
   defp still_open({%{payload: %{"open" => false}}, _index}, _rows, _listener), do: nil

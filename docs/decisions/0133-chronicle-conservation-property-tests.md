@@ -5,7 +5,7 @@
 
 ## Decision
 
-- Test conservation and offer soundness at the pure in-memory `Chronicle.Commands` boundary first. The test runs `Commands.parse/2`, `Commands.run/2` and `Commands.booked/3` on chronicle rows, with no database and no model. This keeps one source of truth with the engine, runs in under a second, and shrinks a failure to a minimal command sequence.
+- Test conservation and offer soundness at the pure in-memory `Chronicle.Commands` boundary first. The test runs `Commands.parse/2` and `Commands.run/2` on chronicle rows, with no database and no model. This keeps one source of truth with the engine, runs in under a second, and shrinks a failure to a minimal command sequence.
 - Keep the test world synthetic and adventure-agnostic. The world names its own places, characters and items, and reads no Tin Valley ids.
 - An open offer ends when the seller or the listener moves. `Chronicle.Offers.open/2` returns nil when a `move` of the seller or of the listener comes after the offer, and when the seller is not at the listener's place.
 
