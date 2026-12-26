@@ -64,7 +64,12 @@ defmodule TalesForge.Game.Chronicle.Commands.Checks do
         {:ok, n}
 
       {:refused, _reason} ->
-        {:refused, "#{Facts.name(rows, seller)} has no #{Facts.name(rows, item)}"}
+        holder = Facts.stock_holder(rows, seller)
+
+        case Facts.quantity(rows, item, holder) do
+          0 -> {:refused, "#{Facts.name(rows, seller)} has no #{Facts.name(rows, item)}"}
+          have -> {:refused, "#{Facts.name(rows, seller)} has only #{have} left"}
+        end
     end
   end
 
@@ -100,18 +105,6 @@ defmodule TalesForge.Game.Chronicle.Commands.Checks do
   def coin(rows, {who, copper}, reason) do
     if Facts.purse(rows, who) < copper, do: {:refused, reason}, else: :ok
   end
-
-  @doc "`n` of `item` move from `from` to `to`: the two `at` facts."
-  @spec move([Facts.row()], {String.t(), pos_integer()}, {term(), term()}) :: [map()]
-  def move(rows, {item, n}, {from, to}) do
-    [
-      at(item, from, Facts.quantity(rows, item, from) - n),
-      at(item, to, Facts.quantity(rows, item, to) + n)
-    ]
-  end
-
-  defp at(item, holder, n),
-    do: %{"fact" => "at", "thing" => item, "place" => holder, "quantity" => n}
 
   @doc "`copper` moves from `from` to `to`: the two `purse` facts."
   @spec pay([Facts.row()], {String.t(), String.t()}, integer()) :: [map()]

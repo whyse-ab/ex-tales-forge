@@ -65,7 +65,7 @@ defmodule TalesForge.Scenario.TradeTest do
       |> seed([%{"fact" => "purse", "who" => "hilde", "copper" => 1}])
       |> play(["/sell axe to hilde"])
 
-    assert_refused(s, "Hilde has too little coin")
+    assert_refused(s, "Hilde can't pay 6 copper (Hilde has 1 copper).")
     assert_holds(s, "gavin", [{"axe", 1}])
     assert_purse(s, "gavin", 16)
   end

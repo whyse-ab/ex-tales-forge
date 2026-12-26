@@ -126,7 +126,7 @@ defmodule TalesForge.Game.ChronicleTest do
     Instance.chronicle(id, {:seed, [%{"fact" => "purse", "who" => "gavin", "copper" => 2}]})
 
     assert {:refused, _} = cmd(id, "/buy stew from brenna")
-    assert [%{"reason" => "you have too little coin"}] = refusals(id)
+    assert [%{"reason" => "You can't pay 5 copper (you have 2 copper)."}] = refusals(id)
     assert Facts.stock(rows(id), "brenna") == [stack("stew")]
     assert Chronicle.purse(rows(id), "gavin") == 2
     assert Chronicle.purse(rows(id), "brenna") == 20

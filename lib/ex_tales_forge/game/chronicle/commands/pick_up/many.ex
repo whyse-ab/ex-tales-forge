@@ -7,6 +7,7 @@ defmodule TalesForge.Game.Chronicle.Commands.PickUp.Many do
   alias TalesForge.Game.Chronicle.Commands.Checks
   alias TalesForge.Game.Chronicle.Containers
   alias TalesForge.Game.Chronicle.Containers.Take
+  alias TalesForge.Game.Chronicle.Exchange
   alias TalesForge.Game.Chronicle.Facts
   alias TalesForge.Game.Chronicle.ItemWords
 
@@ -47,7 +48,7 @@ defmodule TalesForge.Game.Chronicle.Commands.PickUp.Many do
 
     with :ok <- unowned(rows, actor, holder),
          {:ok, n} <- Checks.amount(rows, {item, holder, want}) do
-      {:ok, Checks.move(rows, {item, n}, {holder, actor}),
+      {:ok, move_one(rows, actor, {item, holder, n}),
        "You pick up #{Checks.what(rows, {item, n}, want)}#{from(rows, holder)}."}
     end
   end
@@ -72,7 +73,7 @@ defmodule TalesForge.Game.Chronicle.Commands.PickUp.Many do
     if items == [] do
       {:refused, "the #{Facts.name(rows, container)} is empty"}
     else
-      facts = Enum.flat_map(items, &Checks.move(rows, &1, {container, actor}))
+      facts = Enum.flat_map(items, &move_one(rows, actor, {elem(&1, 0), container, elem(&1, 1)}))
       {:ok, facts, "You pick up #{join_items(rows, items)}#{from(rows, container)}."}
     end
   end
@@ -117,7 +118,16 @@ defmodule TalesForge.Game.Chronicle.Commands.PickUp.Many do
     {:ok, facts, "You pick up #{join_items(rows, pairs)}#{from_holders(rows, holders)}."}
   end
 
-  defp move_one(rows, actor, {item, holder, n}), do: Checks.move(rows, {item, n}, {holder, actor})
+  defp move_one(rows, actor, {item, holder, n}) do
+    exchange = %Exchange{
+      holder_a: holder,
+      out_a: %{items: %{item => n}},
+      holder_b: actor,
+      out_b: %{}
+    }
+
+    Exchange.apply(rows, exchange)
+  end
 
   defp unowned(rows, actor, holder) do
     case Take.owner(rows, actor, holder) do

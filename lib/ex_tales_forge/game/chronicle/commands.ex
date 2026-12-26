@@ -204,6 +204,7 @@ defmodule TalesForge.Game.Chronicle.Commands do
 
     alias TalesForge.Game.Chronicle.Commands.Checks
     alias TalesForge.Game.Chronicle.Commands.Grammar
+    alias TalesForge.Game.Chronicle.Exchange
     alias TalesForge.Game.Chronicle.Facts
 
     @behaviour Grammar
@@ -223,8 +224,16 @@ defmodule TalesForge.Game.Chronicle.Commands do
       with {:ok, item, n} <- Checks.carried(rows, actor, command) do
         ground = Facts.place(rows, actor)
 
-        {:ok, Checks.move(rows, {item, n}, {actor, ground}),
-         "You drop #{Checks.what(rows, {item, n}, want)}."}
+        exchange = %Exchange{
+          holder_a: actor,
+          out_a: %{items: %{item => n}},
+          holder_b: ground,
+          out_b: %{}
+        }
+
+        with {:ok, facts} <- Exchange.commit(rows, actor, exchange) do
+          {:ok, facts, "You drop #{Checks.what(rows, {item, n}, want)}."}
+        end
       end
     end
   end
@@ -291,6 +300,7 @@ defmodule TalesForge.Game.Chronicle.Commands do
 
     alias TalesForge.Game.Chronicle.Commands.Checks
     alias TalesForge.Game.Chronicle.Commands.Grammar
+    alias TalesForge.Game.Chronicle.Exchange
     alias TalesForge.Game.Chronicle.Facts
     alias TalesForge.World
 
@@ -310,17 +320,30 @@ defmodule TalesForge.Game.Chronicle.Commands do
     @impl true
     def run(rows, actor, %Command{what: {:coins, copper}} = command) do
       with {:ok, person} <- Checks.person(rows, actor, command),
-           :ok <- Checks.coin(rows, {actor, copper}, "you have too little coin") do
-        {:ok, Checks.pay(rows, {actor, person}, copper),
-         "You give #{World.money(copper)} to #{Facts.name(rows, person)}."}
+           exchange = %Exchange{
+             holder_a: actor,
+             out_a: %{coins: copper},
+             holder_b: person,
+             out_b: %{}
+           },
+           {:ok, facts} <- Exchange.commit(rows, actor, exchange) do
+        {:ok, facts, "You give #{World.money(copper)} to #{Facts.name(rows, person)}."}
       end
     end
 
     def run(rows, actor, %Command{what: {_want, _item}} = command) do
       with {:ok, person} <- Checks.person(rows, actor, command),
            {:ok, item, n} <- Checks.carried(rows, actor, command) do
-        facts = Checks.move(rows, {item, n}, {actor, person})
-        {:ok, facts, "You give #{Checks.some(rows, item, n)} to #{Facts.name(rows, person)}."}
+        exchange = %Exchange{
+          holder_a: actor,
+          out_a: %{items: %{item => n}},
+          holder_b: person,
+          out_b: %{}
+        }
+
+        with {:ok, facts} <- Exchange.commit(rows, actor, exchange) do
+          {:ok, facts, "You give #{Checks.some(rows, item, n)} to #{Facts.name(rows, person)}."}
+        end
       end
     end
   end
@@ -373,7 +396,7 @@ defmodule TalesForge.Game.Chronicle.Commands do
 
     defp buy(rows, actor, {npc, want, stocked}) do
       with {:ok, item} <- stocked,
-           {:ok, n} <- Checks.stock(rows, npc, {item, Checks.one(want)}),
+           n = Checks.one(want),
            price = Pricing.price(rows, {npc, actor}, item),
            :ok <- Checks.priced(rows, {npc, item}, price),
            do: Accept.sale(rows, actor, {npc, item, n, price * n})
@@ -385,6 +408,7 @@ defmodule TalesForge.Game.Chronicle.Commands do
 
     alias TalesForge.Game.Chronicle.Commands.Checks
     alias TalesForge.Game.Chronicle.Commands.Grammar
+    alias TalesForge.Game.Chronicle.Exchange
     alias TalesForge.Game.Chronicle.Facts
     alias TalesForge.World
 
@@ -420,12 +444,14 @@ defmodule TalesForge.Game.Chronicle.Commands do
       price = Facts.sale_price(rows, npc, item)
 
       with :ok <- Checks.priced(rows, {npc, item}, price),
-           :ok <-
-             Checks.coin(rows, {npc, price * n}, "#{Facts.name(rows, npc)} has too little coin") do
-        facts =
-          Checks.move(rows, {item, n}, {actor, Facts.stock_holder(rows, npc)}) ++
-            Checks.pay(rows, {npc, actor}, price * n)
-
+           exchange =
+             %Exchange{
+               holder_a: actor,
+               out_a: %{items: %{item => n}},
+               holder_b: Facts.stock_holder(rows, npc),
+               out_b: %{coins: price * n}
+             },
+           {:ok, facts} <- Exchange.commit(rows, actor, exchange) do
         {:ok, facts,
          "You sell #{Checks.some(rows, item, n)} to #{Facts.name(rows, npc)} for #{World.money(price * n)}."}
       end
