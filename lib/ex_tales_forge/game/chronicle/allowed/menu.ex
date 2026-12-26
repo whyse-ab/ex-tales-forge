@@ -14,6 +14,7 @@ defmodule TalesForge.Game.Chronicle.Allowed.Menu do
   alias TalesForge.Game.Chronicle.Objects
   alias TalesForge.Game.Chronicle.Offers
   alias TalesForge.Game.Chronicle.Places
+  alias TalesForge.Game.Rules.Movement
 
   @typedoc "The verbs, the options of each slot question, and the fallback person."
   @type t :: %{
@@ -30,15 +31,16 @@ defmodule TalesForge.Game.Chronicle.Allowed.Menu do
   def of(rows, actor, offerable) do
     open = Offers.open(rows, actor)
     seen = Facts.perceived(rows, actor)
-    here = seen.people
 
     values = %{
       items: Many.menu_items(rows, actor, seen.containers),
-      people: Enum.map(here, &Facts.word(rows, &1)),
+      people: Enum.map(seen.people, &Facts.word(rows, &1)),
       hooks: Enum.map(Hooks.hooks(rows), & &1.id),
       offerable: offerable,
       objects: Objects.verbs(rows, actor),
-      places: Places.names(rows)
+      places:
+        Places.names(rows) ++
+          if(Movement.way_out(Facts.world(rows), Facts.place(rows, actor)), do: ["out"], else: [])
     }
 
     verbs =
@@ -47,7 +49,7 @@ defmodule TalesForge.Game.Chronicle.Allowed.Menu do
           offered?(grammar, open, values),
           do: grammar
 
-    %{verbs: verbs, slots: slots(verbs, values), person: person(rows, open, here)}
+    %{verbs: verbs, slots: slots(verbs, values), person: person(rows, open, seen.people)}
   end
 
   defp offered?(%{needs: :open_offer}, open, _values), do: open != nil
@@ -62,14 +64,9 @@ defmodule TalesForge.Game.Chronicle.Allowed.Menu do
         arg <- grammar.args,
         slot = Grammar.slot(arg.type),
         slot != nil,
+        opts = slot(grammar, arg, values),
         reduce: %{} do
-      slots ->
-        Map.update(
-          slots,
-          slot,
-          slot(grammar, arg, values),
-          &Enum.uniq(&1 ++ slot(grammar, arg, values))
-        )
+      slots -> Map.update(slots, slot, opts, &Enum.uniq(&1 ++ opts))
     end
   end
 
