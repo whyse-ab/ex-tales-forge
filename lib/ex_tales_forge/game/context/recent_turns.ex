@@ -1,15 +1,10 @@
 defmodule TalesForge.Game.Context.RecentTurns do
   @moduledoc """
-  The recent exchange between the player character and the NPC they talk to,
-  for the GM prompt (#848). Each item is one stored turn: the player's
-  line and the GM narration (the NPC's reply). Oldest first.
+  The recent exchange for the GM prompt (#848, #1096): stored player lines and
+  replies, oldest first, grounded in stored replies only.
 
-  The NPC is the one the player asks this turn (`npc_hooks.ask`). The
-  section shows the last four turns of the session. The game owns this history (decision 0017); `TalesForge.AI.Jev`
-  keeps its own window.
-
-      iex> TalesForge.Game.Context.RecentTurns.text("Brenna", [])
-      nil
+      iex> TalesForge.Game.Context.RecentTurns.text("Brenna", []) =~ "has not named it yet"
+      true
       iex> TalesForge.Game.Context.RecentTurns.text("Brenna", [%{player: "Hi.", reply: "She nods."}]) =~ "Reply: She nods."
       true
   """
@@ -21,14 +16,20 @@ defmodule TalesForge.Game.Context.RecentTurns do
 
   @turns 4
 
+  @grounded "These replies are everything the character has said to the player so far. " <>
+              "If the player refers to someone or something said earlier that is not in them, " <>
+              "the character says it has not named it yet."
+
+  @no_turns "No turns have been told yet. " <>
+              "If the player refers to someone or something said earlier, " <>
+              "the character says it has not named it yet."
+
   @typedoc "One turn: the player's line and the reply."
   @type t :: %{player: String.t(), reply: String.t()}
 
-  @doc "The section for the GM context `context`, or nil before the first turn."
-  @spec section(map()) :: String.t() | nil
+  @spec section(map()) :: String.t()
   def section(context), do: text(label(context), load(context.session_id))
 
-  @doc "The last #{@turns} turns of the session, oldest first."
   @spec load(String.t()) :: [t()]
   def load(session_id) do
     Turn
@@ -40,36 +41,38 @@ defmodule TalesForge.Game.Context.RecentTurns do
     |> Enum.reverse()
   end
 
-  @doc "The section text with the NPC label `label` (nil: no NPC is asked), or nil when there are no turns."
-  @spec text(String.t() | nil, [t()]) :: String.t() | nil
-  def text(_label, []), do: nil
+  @spec text(String.t() | nil, [t()]) :: String.t()
+  def text(label, []), do: "#{heading(label)}\n#{@no_turns}"
 
   def text(label, turns) do
-    lines =
-      Enum.map_join(turns, "\n", fn e ->
-        "- Player: #{String.trim(e.player || "")}\n  Reply: #{String.trim(e.reply || "")}"
-      end)
+    lines = Enum.map_join(turns, "\n", &turn_line/1)
 
-    "## Recent exchange#{if label, do: " with #{label}"} (oldest first, already told)\n" <>
-      lines <> "\nThese replies are told: do not repeat their lines, gestures or phrases."
+    "#{heading(label)} (oldest first, already told)\n#{lines}\n" <>
+      "These replies are told: do not repeat their lines, gestures or phrases.\n#{@grounded}"
   end
 
-  # The NPC the player asks, as the character knows them: the name, or the
-  # handle of a stranger (decision 0065).
-  defp label(context) do
-    with slug when is_binary(slug) <- get_in(context, [:npc_hooks, :ask, :npc]) do
-      case Map.get(Map.get(context, :strangers) || %{}, slug) do
-        %{"handle" => handle} -> handle
-        _ -> name(Map.get(context, :cast) || %{}, slug)
-      end
+  defp heading(nil), do: "## Recent exchange"
+  defp heading(label), do: "## Recent exchange with #{label}"
+
+  defp turn_line(%{player: player, reply: reply}),
+    do: "- Player: #{String.trim(player || "")}\n  Reply: #{String.trim(reply || "")}"
+
+  # The character the player asks: the name, or the handle of a stranger (decision 0065).
+  defp label(%{npc_hooks: %{ask: %{npc: slug}}} = context) when is_binary(slug) do
+    case context[:strangers] do
+      %{^slug => %{"handle" => handle}} -> handle
+      _ -> name(context[:cast], slug)
     end
   end
 
-  # The cast maps each slug to its character.
-  defp name(cast, slug) do
+  defp label(_context), do: nil
+
+  defp name(cast, slug) when is_map(cast) do
     case cast[slug] do
       %{name: name} when is_binary(name) -> name
       _ -> slug
     end
   end
+
+  defp name(_cast, slug), do: slug
 end

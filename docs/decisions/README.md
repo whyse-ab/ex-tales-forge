@@ -148,3 +148,4 @@ Each file has:
 - [0133, Property tests check Chronicle conservation and offers at the command boundary](0133-chronicle-conservation-property-tests.md)
 - [0134, Fast local checks before a PR; GitHub CI runs the full suite](0134-fast-local-checks-before-pr.md)
 - [0135, Accepting stated terms closes the deal, with no skill roll](0135-accepting-stated-terms-closes-the-deal.md)
+- [0136, Ground replies in stored talk only](0136-ground-replies-in-stored-talk.md)

@@ -70,7 +70,8 @@ defmodule TalesForge.Ops.CharacterTalkTest do
       assert first =~ "Trust toward speaker: 0.85"
       assert first =~ "The person speaking to you is Maren Hald, a woman (she/her)."
       assert first =~ "Maren Hald says to you: <<player_text>>I found this wagon pin"
-      refute first =~ "recent talk"
+      assert first =~ "You have said nothing to the character yet."
+      refute first =~ "You replied:"
 
       assert second =~ "## Your recent talk with the character (already done)"
       assert second =~ "I found this wagon pin by the old tunnel."

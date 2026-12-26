@@ -739,6 +739,11 @@ Valid skills: arcana, climbing, deception, dodge, etiquette, history, insight, i
 
 ---
 
+## Recent exchange
+No turns have been told yet. If the player refers to someone or something said earlier, the character says it has not named it yet.
+
+---
+
 ## Scene now
 Where: The Weary Pilgrim (weary_pilgrim).
 Present: Sharp-eyed woman in her forties, sleeves rolled, hands never far from a club or towel. (person_2).
