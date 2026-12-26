@@ -3,8 +3,7 @@ defmodule TalesForge.Game.CharacterVoice.RealLeaveTest do
   #1250: a character whose mind picks `leave` moves to an adjacent place.
   The turns are real turns, as `mix character.talk` plays them.
   """
-  # async: false - the character talk harness runs real turns
-  use TalesForge.DataCase, async: false
+  use TalesForge.DataCase, async: true
 
   @moduletag :capture_log
 
@@ -29,7 +28,6 @@ defmodule TalesForge.Game.CharacterVoice.RealLeaveTest do
 
   defp open(scene \\ %{}) do
     {:ok, game_id} = GameTalk.open("tin_valley")
-    on_exit(fn -> GameTalk.close(game_id) end)
 
     :ok =
       GameTalk.setup(
@@ -323,7 +321,6 @@ defmodule TalesForge.Game.CharacterVoice.RealLeaveTest do
 
     test "with no adjacent place, no move is booked and the character stays present" do
       {:ok, game_id} = GameTalk.open("tin_valley")
-      on_exit(fn -> GameTalk.close(game_id) end)
 
       Chronicle.ask(
         game_id,

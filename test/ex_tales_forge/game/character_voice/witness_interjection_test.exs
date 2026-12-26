@@ -3,8 +3,7 @@ defmodule TalesForge.Game.CharacterVoice.WitnessInterjectionTest do
   #1257: when the player pushes the addressed character hard, one present
   witness steps in. The turns are real turns, as `mix character.talk` plays them.
   """
-  # async: false - the character talk harness runs real turns
-  use TalesForge.DataCase, async: false
+  use TalesForge.DataCase, async: true
 
   @moduletag :capture_log
 
@@ -31,7 +30,6 @@ defmodule TalesForge.Game.CharacterVoice.WitnessInterjectionTest do
 
   defp open(witnesses, items \\ @pins) do
     {:ok, game_id} = GameTalk.open("tin_valley")
-    on_exit(fn -> GameTalk.close(game_id) end)
 
     :ok =
       GameTalk.setup(game_id, @aldo, %{
@@ -179,7 +177,6 @@ defmodule TalesForge.Game.CharacterVoice.WitnessInterjectionTest do
 
     test "a calm turn with Marit present adds no interjection section" do
       {:ok, game_id} = GameTalk.open("tin_valley")
-      on_exit(fn -> GameTalk.close(game_id) end)
 
       :ok =
         GameTalk.setup(game_id, @aldo, %{

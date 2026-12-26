@@ -10,6 +10,7 @@ defmodule TalesForge.Characters.GameCharacterTest do
     * a session stored before 10b-2 plays on its stored sheet, and its next
       save moves it to the row.
   """
+  # async: false - stub_llm sets the global LLM_PROVIDER to "xai", which breaks other async tests (#1284)
   use TalesForge.DataCase, async: false
 
   # The sheet keys that the chronicle holds (#920), not the row.
