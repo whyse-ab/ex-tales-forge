@@ -3,31 +3,76 @@ defmodule TalesForge.Game.Chronicle.ItemQuantityTest do
   Issue #1302: natural-language item commands honour the quantity the player
   asks for. The adapter is the Talk stub, and its item slot answers the bare
   item name, as real Jev does.
+
+  The tests are generic trade tests: they pick the seller, the offered item,
+  the other character and the carried item by role from the chronicle, not by
+  adventure content names.
   """
   use TalesForge.DataCase, async: true
 
-  alias TalesForge.AdventureIds, as: Ids
   alias TalesForge.Game.Chronicle
   alias TalesForge.Game.Chronicle.Command
   alias TalesForge.Game.Chronicle.Facts
   alias TalesForge.Game.Chronicle.Talk
   alias TalesForge.Game.Chronicle.TalkStub
+  alias TalesForge.Game.Rules.Movement
   alias TalesForge.Scenario
-
-  @keeper Ids.keeper_id()
-  @ale Ids.inventory_item_id(@keeper, "Ale")
 
   setup do
     TalkStub.put(:pid, self())
     s = Scenario.new(:tin_valley)
+    rows = rows(s.session)
+    here = Facts.place(rows, s.actor)
+
+    # A seller: a person with priced stock. Prefer one at the player's place.
+    sellers =
+      for person <- Facts.people(rows),
+          person != s.actor,
+          offered(rows, person) != [],
+          do: person
+
+    seller = Enum.find(sellers, &(Facts.place(rows, &1) == here)) || List.first(sellers)
+
+    # An item the seller offers, the cheapest one, so the player can pay for several.
+    offer = rows |> offered(seller) |> Enum.min_by(&elem(&1, 1)) |> elem(0)
+
+    # A non-trader character at the player's place.
+    other =
+      Enum.find(Facts.people(rows), fn person ->
+        person != s.actor and person not in sellers and Facts.place(rows, person) == here
+      end)
+
+    # A buyer: a seller who buys an item the player carries, with that item.
+    # Prefer a buyer at the player's place.
+    carried_ids = rows |> Facts.inventory(s.actor) |> Enum.map(& &1.id)
+
+    buyers =
+      for person <- sellers,
+          item = Enum.find(carried_ids, &Facts.buys?(rows, person, &1)),
+          item != nil,
+          do: {person, item}
+
+    {buyer, carried} =
+      Enum.find(buyers, fn {person, _item} -> Facts.place(rows, person) == here end) ||
+        List.first(buyers)
 
     %{
       s: s,
       id: s.session,
       me: s.actor,
-      keeper: Scenario.id(s, @keeper),
-      ness: ness(s.session)
+      seller: seller,
+      offer: offer,
+      other: other,
+      buyer: buyer,
+      carried: carried
     }
+  end
+
+  defp offered(rows, seller) do
+    for %{id: item} <- Facts.stock(rows, seller),
+        price = Facts.price(rows, seller, item),
+        is_integer(price),
+        do: {item, price}
   end
 
   defp rows(id), do: Chronicle.load(id)
@@ -35,145 +80,169 @@ defmodule TalesForge.Game.Chronicle.ItemQuantityTest do
   defp purse(id, who), do: Chronicle.purse(rows(id), who)
   defp name(id, x), do: Facts.name(rows(id), x)
   defp word(id, x), do: name(id, x) |> String.downcase()
+  defp plural(id, item), do: word(id, item) <> "s"
 
   defp reads(text, answers),
     do: TalkStub.put(:reads, Map.put(TalkStub.get(:reads, %{}), text, answers))
 
-  # Ness Corrow is the person here who is not a trader and carries a longsword.
-  defp ness(id) do
-    rows = rows(id)
-
-    Enum.find(Facts.people(rows), fn person ->
-      Enum.any?(Facts.inventory(rows, person), &(&1.name == "well-oiled longsword"))
-    end)
-  end
-
   defp seed(id, facts), do: Chronicle.run(id, {:seed, facts})
 
-  test "1: buy all 50 is refused when the seller has fewer", %{id: id, me: me, keeper: keeper} do
-    holder = Facts.stock_holder(rows(id), keeper)
-    seed(id, [%{"fact" => "at", "thing" => @ale, "place" => holder, "quantity" => 10}])
-    text = "buy all 50 #{word(id, @ale)}s"
-    reads(text, %{verb: "/buy", item: word(id, @ale), person: word(id, keeper)})
-    before = {held(id, me, @ale), purse(id, me)}
+  defp seed_stock(id, {seller, item}, quantity) do
+    holder = Facts.stock_holder(rows(id), seller)
+    seed(id, [%{"fact" => "at", "thing" => item, "place" => holder, "quantity" => quantity}])
+  end
+
+  # Walks the player to the seller's place, one exit at a time, by place name.
+  defp go_to_seller(id, me, seller) do
+    here = Facts.place(rows(id), me)
+    there = Facts.place(rows(id), seller)
+
+    if here != there do
+      {:ok, next} = Movement.route(Facts.world(rows(id)), here, there)
+      place_name = Facts.world(rows(id))["locations"][next]["name"]
+      Talk.player(id, me, "/go " <> String.downcase(place_name))
+      go_to_seller(id, me, seller)
+    end
+  end
+
+  test "1: buy all 50 is refused when the seller has fewer", %{
+    id: id,
+    me: me,
+    seller: seller,
+    offer: offer
+  } do
+    go_to_seller(id, me, seller)
+    seed_stock(id, {seller, offer}, 10)
+    text = "buy all 50 #{plural(id, offer)}"
+    reads(text, %{verb: "/buy", item: word(id, offer), person: word(id, seller)})
+    before = {held(id, me, offer), purse(id, me)}
 
     said = Talk.player(id, me, text)
 
     assert {:refused, reason} = said.outcome
     assert reason =~ "only 10 left"
-    assert {held(id, me, @ale), purse(id, me)} == before
+    assert {held(id, me, offer), purse(id, me)} == before
   end
 
-  test "2: hand one of my ales gives one", %{id: id, me: me, ness: ness} do
-    seed(id, [%{"fact" => "at", "thing" => @ale, "place" => me, "quantity" => 2}])
-    text = "hand one of my #{word(id, @ale)}s to #{name(id, ness)}"
-    reads(text, %{verb: "/give", item: word(id, @ale), person: word(id, ness)})
+  test "2: hand one of my items gives one", %{id: id, me: me, other: other, offer: offer} do
+    seed(id, [%{"fact" => "at", "thing" => offer, "place" => me, "quantity" => 2}])
+    text = "hand one of my #{plural(id, offer)} to #{name(id, other)}"
+    reads(text, %{verb: "/give", item: word(id, offer), person: word(id, other)})
 
     said = Talk.player(id, me, text)
 
     assert {:ok, reply} = said.outcome
-    assert reply == "You give the #{name(id, @ale)} to #{name(id, ness)}."
-    assert held(id, me, @ale) == 1
-    assert held(id, ness, @ale) == 1
+    assert reply == "You give the #{name(id, offer)} to #{name(id, other)}."
+    assert held(id, me, offer) == 1
+    assert held(id, other, offer) == 1
   end
 
-  defp forge(id) do
-    Talk.player(id, Chronicle.Cast.player(id), "/go market square")
-    Talk.player(id, Chronicle.Cast.player(id), "/go smithy")
-
-    smith =
-      Enum.find(Facts.people(rows(id)), fn person ->
-        Facts.place(rows(id), person) == "smithy" and Facts.stock(rows(id), person) != []
-      end)
-
-    sword = Enum.find(Facts.stock(rows(id), smith), &(&1.name == "Short sword")).id
-
-    {smith, sword}
-  end
-
-  test "3 and 4: I'll take five short swords, and the follow-up", %{id: id, me: me} do
-    {smith, sword} = forge(id)
-    assert Facts.place(rows(id), me) == "smithy"
-    text = "I'll take five #{word(id, sword)}s, please."
-    reads(text, %{verb: "/buy", item: word(id, sword), person: word(id, smith)})
-    before = {held(id, me, sword), purse(id, me)}
+  test "3 and 4: I'll take five, and the follow-up", %{
+    id: id,
+    me: me,
+    seller: seller,
+    offer: offer
+  } do
+    go_to_seller(id, me, seller)
+    seed_stock(id, {seller, offer}, 1)
+    assert Facts.place(rows(id), me) == Facts.place(rows(id), seller)
+    text = "I'll take five #{plural(id, offer)}, please."
+    reads(text, %{verb: "/buy", item: word(id, offer), person: word(id, seller)})
+    before = {held(id, me, offer), purse(id, me)}
 
     said = Talk.player(id, me, text)
     assert {:refused, reason} = said.outcome
     assert reason =~ "only 1 left"
-    assert {held(id, me, sword), purse(id, me)} == before
+    assert {held(id, me, offer), purse(id, me)} == before
 
-    next = "Actually, make it five more #{word(id, sword)}s."
-    reads(next, %{verb: "/buy", item: word(id, sword), person: word(id, smith)})
+    next = "Actually, make it five more #{plural(id, offer)}."
+    reads(next, %{verb: "/buy", item: word(id, offer), person: word(id, seller)})
     said = Talk.player(id, me, next)
 
-    assert %Command{verb: :buy, what: {5, ^sword}} = said.command
+    assert %Command{verb: :buy, what: {5, ^offer}} = said.command
     assert {:refused, reason} = said.outcome
-    assert reason == "#{name(id, smith)} has only 1 left"
-    assert {held(id, me, sword), purse(id, me)} == before
+    assert reason == "#{name(id, seller)} has only 1 left"
+    assert {held(id, me, offer), purse(id, me)} == before
   end
 
-  test "5: sell two, drop two and pick up two move exactly two", %{id: id, me: me} do
-    {smith, _sword} = forge(id)
-    knife = Ids.player_item_id("hunting knife")
-    seed(id, [%{"fact" => "at", "thing" => knife, "place" => me, "quantity" => 5}])
-    knives = "#{word(id, knife)}s"
+  test "5: sell two, drop two and pick up two move exactly two", %{
+    id: id,
+    me: me,
+    buyer: buyer,
+    carried: carried
+  } do
+    go_to_seller(id, me, buyer)
+    seed(id, [%{"fact" => "at", "thing" => carried, "place" => me, "quantity" => 5}])
+    items = plural(id, carried)
 
-    text = "sell two #{knives} to #{name(id, smith)}"
-    reads(text, %{verb: "/sell", item: word(id, knife), person: word(id, smith)})
+    text = "sell two #{items} to #{name(id, buyer)}"
+    reads(text, %{verb: "/sell", item: word(id, carried), person: word(id, buyer)})
     said = Talk.player(id, me, text)
     assert {:ok, _reply} = said.outcome
-    assert held(id, me, knife) == 3
+    assert held(id, me, carried) == 3
 
-    text = "drop two #{knives}"
-    reads(text, %{verb: "/drop", item: word(id, knife)})
+    text = "drop two #{items}"
+    reads(text, %{verb: "/drop", item: word(id, carried)})
     said = Talk.player(id, me, text)
     assert {:ok, _reply} = said.outcome
-    assert held(id, me, knife) == 1
+    assert held(id, me, carried) == 1
     place = Facts.place(rows(id), me)
-    assert Facts.quantity(rows(id), knife, place) == 2
+    assert Facts.quantity(rows(id), carried, place) == 2
 
-    text = "pick up two #{knives}"
-    reads(text, %{verb: "/pick up", item: word(id, knife)})
+    text = "pick up two #{items}"
+    reads(text, %{verb: "/pick up", item: word(id, carried)})
     said = Talk.player(id, me, text)
     assert {:ok, _reply} = said.outcome
-    assert held(id, me, knife) == 3
-    assert Facts.quantity(rows(id), knife, place) == 0
+    assert held(id, me, carried) == 3
+    assert Facts.quantity(rows(id), carried, place) == 0
   end
 
-  test "6: no number keeps decision 0028", %{id: id, me: me, keeper: keeper, ness: ness} do
-    text = "buy #{word(id, @ale)}"
-    reads(text, %{verb: "/buy", item: word(id, @ale), person: word(id, keeper)})
+  test "6: no number keeps decision 0028", %{
+    id: id,
+    me: me,
+    seller: seller,
+    other: other,
+    offer: offer
+  } do
+    go_to_seller(id, me, seller)
+    text = "buy #{word(id, offer)}"
+    reads(text, %{verb: "/buy", item: word(id, offer), person: word(id, seller)})
     said = Talk.player(id, me, text)
     assert {:ok, _reply} = said.outcome
-    assert held(id, me, @ale) == 1
+    assert held(id, me, offer) == 1
 
-    seed(id, [%{"fact" => "at", "thing" => @ale, "place" => me, "quantity" => 3}])
-    text = "give #{word(id, @ale)} to #{name(id, ness)}"
-    reads(text, %{verb: "/give", item: word(id, @ale), person: word(id, ness)})
+    seed(id, [%{"fact" => "at", "thing" => offer, "place" => me, "quantity" => 3}])
+    text = "give #{word(id, offer)} to #{name(id, other)}"
+    reads(text, %{verb: "/give", item: word(id, offer), person: word(id, other)})
     said = Talk.player(id, me, text)
     assert {:ok, _reply} = said.outcome
-    assert held(id, me, @ale) == 0
-    assert held(id, ness, @ale) == 3
+    assert held(id, me, offer) == 0
+    assert held(id, other, offer) == 3
   end
 
-  test "7: slash commands read number words", %{id: id, me: me, ness: ness, keeper: keeper} do
-    ale = word(id, @ale)
-    said = Talk.player(id, me, "/buy five #{ale}")
+  test "7: slash commands read number words", %{
+    id: id,
+    me: me,
+    other: other,
+    seller: seller,
+    offer: offer
+  } do
+    go_to_seller(id, me, seller)
+    item = word(id, offer)
+    said = Talk.player(id, me, "/buy five #{item}")
     assert {:ok, _reply} = said.outcome
-    assert held(id, me, @ale) == 5
+    assert held(id, me, offer) == 5
 
-    said = Talk.player(id, me, "/give one #{ale} to #{word(id, ness)}")
+    said = Talk.player(id, me, "/give one #{item} to #{word(id, other)}")
     assert {:ok, reply} = said.outcome
-    assert reply == "You give the #{name(id, @ale)} to #{name(id, ness)}."
-    assert held(id, me, @ale) == 4
-    assert held(id, ness, @ale) == 1
+    assert reply == "You give the #{name(id, offer)} to #{name(id, other)}."
+    assert held(id, me, offer) == 4
+    assert held(id, other, offer) == 1
 
-    holder = Facts.stock_holder(rows(id), keeper)
-    seed(id, [%{"fact" => "at", "thing" => @ale, "place" => holder, "quantity" => 10}])
-    said = Talk.player(id, me, "/buy all 50 #{ale}")
+    seed_stock(id, {seller, offer}, 10)
+    said = Talk.player(id, me, "/buy all 50 #{item}")
     assert {:refused, reason} = said.outcome
     assert reason =~ "only 10 left"
-    assert held(id, me, @ale) == 4
+    assert held(id, me, offer) == 4
   end
 end
