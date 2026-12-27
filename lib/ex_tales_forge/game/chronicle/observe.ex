@@ -90,7 +90,9 @@ defmodule TalesForge.Game.Chronicle.Observe do
     do: text |> String.downcase() |> String.split(~r/[^\p{L}]+/u, trim: true)
 
   defp keys(text) do
-    for word <- tokens(text), word not in @stop, do: Map.get(@same, word, word)
+    for word <- tokens(text),
+        word not in @stop and word not in @spot_cues,
+        do: Map.get(@same, word, word)
   end
 
   defp roll(%{rows: rows, actor: actor, here: here, hidden: hidden} = ctx, {kind, bonus}) do

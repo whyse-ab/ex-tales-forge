@@ -67,5 +67,7 @@ Rename **DB** and **Data** names in a separate issue per name, not as a sweep.
 | `command` | A typed action: a verb, its slots and its time cost. | | |
 | `goal` | What a character or a front wants to reach. | `mission`, `quest` | **Code** (`quest` also in adventure prose only) |
 | `scene` | A stretch of play in one place with the characters present there. | | |
+| `search` | The player action (`/search`) that looks for hidden things in the current place. It is a contested `Observe` on the `hidden` and `revealed` facts (decisions 0060 and 0138). | | |
+| `hiding spot` | The optional place words on the `hidden` fact of a hidden thing, such as "behind the bar", with an optional difficulty. A targeted search compares the player's words with it. | | |
 
 Decision: [0074, Domain vocabulary](decisions/0074-domain-vocabulary.md).

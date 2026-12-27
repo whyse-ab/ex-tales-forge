@@ -4,6 +4,7 @@ defmodule TalesForge.Game.Chronicle.SearchTest do
   containers and items. Boundary tests through `Talk.player/3` with the Talk
   stub. The world is a test fixture with its own ids (decision 0125).
   """
+  # async: false - uses the Talk stub and seeds :rand in the test process
   use TalesForge.DataCase, async: false
 
   import TalesForge.Scenario, except: [last: 1]
@@ -52,7 +53,8 @@ defmodule TalesForge.Game.Chronicle.SearchTest do
     TalkStub.put(:reads, %{
       "I search the place" => "/search",
       "I look for anything hidden" => "/search",
-      "I check behind the counter" => "/search"
+      "I check behind the counter" => "/search",
+      "I look behind the stove" => "/search"
     })
 
     :ok
@@ -165,5 +167,28 @@ defmodule TalesForge.Game.Chronicle.SearchTest do
     said = say(s, "/search behind the counter")
     assert revealed_to(s, "crate")
     assert reply(said) =~ "crate"
+  end
+
+  test "7. a targeted search of a different spot rolls with a bonus and reveals only on a pass" do
+    s = start()
+    next_roll(20)
+    failed = reply(say(s, "/search behind the stove"))
+
+    refute revealed_to(s, "crate")
+    assert failed == "You search, and you find nothing."
+    assert [%{"search" => "targeted", "outcome" => "failure"} = check] = facts(s, "check")
+
+    plain = start()
+    next_roll(20)
+    say(plain, "/search")
+    [%{"search" => "broad"} = broad] = facts(plain, "check")
+    assert check["effective"] == broad["effective"] + 2
+
+    pass = start()
+    next_roll(1)
+    said = say(pass, "I look behind the stove")
+    assert revealed_to(pass, "crate")
+    assert reply(said) =~ "crate"
+    assert [%{"search" => "targeted", "outcome" => "success"}] = facts(pass, "check")
   end
 end
