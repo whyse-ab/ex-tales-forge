@@ -37,6 +37,9 @@ defmodule TalesForge.Game.Chronicle.Agreement.Words do
   @negated ~r/\b(?:no|not|dont|never|wont|refuse)\b/u
   @counter ~r/\b(?:how|what)\s+about\b|\binstead\b|\bcounter/u
   @oath ~r/\b(?:terms?|oaths?|swear|sworn|swears)\b/u
+  @asks ~r/\b(?:is|are|was|were)\s+(?:that|this|it)\b|\b(?:what|why|who|whom|whose|which)\b/u
+  @objects ~r/\b(?:robbery|insult|joke|ridiculous|outrageous|nonsense|unfair|theft)\b/u
+  @yes ~w(yes aye yeah ok okay)
   @small ~w(a an the and or of to on in at by for with my your our it is that this i you we me us)
 
   @spec states_terms?(String.t()) :: boolean()
@@ -47,28 +50,50 @@ defmodule TalesForge.Game.Chronicle.Agreement.Words do
 
   @spec accepts?(String.t(), String.t()) :: boolean()
   def accepts?(words, terms) do
-    words = normalize(words)
+    said = normalize(words)
     terms = normalize(terms)
     stated = amounts(terms)
-    named = amounts(words)
+    named = amounts(said)
 
     states_terms?(terms) and
-      (Enum.any?(@accepts, &Regex.match?(&1, words)) or repeats?(words, terms)) and
-      not Regex.match?(@counter, words) and
+      (Enum.any?(@accepts, &Regex.match?(&1, said)) or repeats?(words, said, terms)) and
+      not Regex.match?(@counter, said) and
       Enum.all?(named, &(&1 in stated))
   end
 
-  defp repeats?(words, terms) do
+  defp repeats?(words, said, terms) do
+    sentences = sentences(words)
+
+    not Regex.match?(@negated, said) and
+      Enum.all?(sentences, fn {sentence, ending} ->
+        ending != "?" and not Regex.match?(@asks, sentence) and
+          not Regex.match?(@objects, sentence) and
+          (repeats_run?(sentence, terms) or yes_or_oath?(sentence))
+      end) and
+      Enum.any?(sentences, fn {sentence, _ending} -> repeats_run?(sentence, terms) end)
+  end
+
+  defp sentences(words) do
+    ~r/([^,.!?;:…]+)([,.!?;:…]*)/u
+    |> Regex.scan(words)
+    |> Enum.map(fn [_, sentence | ending] -> {normalize(sentence), List.first(ending) || ""} end)
+    |> Enum.reject(fn {sentence, _ending} -> sentence == "" end)
+  end
+
+  defp yes_or_oath?(sentence) do
+    sentence in @yes or Enum.any?(@accepts, &Regex.match?(&1, sentence))
+  end
+
+  defp repeats_run?(sentence, terms) do
     said = " " <> terms <> " "
 
-    not Regex.match?(@negated, words) and
-      words
-      |> String.split()
-      |> Enum.chunk_every(3, 1, :discard)
-      |> Enum.any?(fn run ->
-        String.contains?(said, " " <> Enum.join(run, " ") <> " ") and
-          Enum.any?(run, &(&1 not in @small))
-      end)
+    sentence
+    |> String.split()
+    |> Enum.chunk_every(3, 1, :discard)
+    |> Enum.any?(fn run ->
+      String.contains?(said, " " <> Enum.join(run, " ") <> " ") and
+        Enum.any?(run, &(&1 not in @small))
+    end)
   end
 
   defp amounts(text) do

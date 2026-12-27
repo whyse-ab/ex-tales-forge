@@ -105,11 +105,17 @@ defmodule TalesForge.Game.Chronicle.PlainYesOrOathTest do
 
   # The player says `text`. `Talk.player/3` books the `said` fact, and the
   # turn answers it. Returns the prompt the answering call received.
-  defp say(id, _me, text, person) do
+  defp say(id, me, text, person) do
+    {_kind, prompt} = say_call(id, me, text, person)
+    prompt
+  end
+
+  # As `say/4`, and returns the kind of the answering call with its prompt.
+  defp say_call(id, _me, text, person) do
     TalkStub.put(:reads, %{text => %{verb: "/say", person: String.downcase(person)}})
     assert {:ok, %{status: :processing}} = Sessions.submit_message(id, text)
-    assert_received {:prompt, _kind, prompt}
-    prompt
+    assert_received {:prompt, kind, prompt}
+    {kind, prompt}
   end
 
   defp stated(id, me, person, terms \\ @terms) do
@@ -204,6 +210,17 @@ defmodule TalesForge.Game.Chronicle.PlainYesOrOathTest do
       assert agreed(id) == []
     end
 
+    test "4b. echoing the terms as a question or a complaint books no agreed fact", %{
+      id: id,
+      me: me
+    } do
+      stated(id, me, @listener["name"])
+      say(id, me, "Three silver a week? Is that all?", @listener["name"])
+      assert agreed(id) == []
+      say(id, me, "A share after the sale? That's robbery.", @listener["name"])
+      assert agreed(id) == []
+    end
+
     test "5. the next turn with the same character still carries the agreement line", %{
       id: id,
       me: me
@@ -225,7 +242,9 @@ defmodule TalesForge.Game.Chronicle.PlainYesOrOathTest do
       other = Session.id(id, "ness_corrow")
 
       say(id, me, "Marit, what are your terms?", "Marit Harrow")
-      prompt = say(id, me, "I stand up and ask Ness how the road is", "Ness Corrow")
+      {kind, prompt} = say_call(id, me, "I stand up and ask Ness how the road is", "Ness Corrow")
+      assert kind == :character_voice
+      assert prompt =~ "not leaving and not sneaking away"
 
       said = id |> Chronicle.load() |> Facts.facts("said") |> List.last()
       assert said["listener"] == other
@@ -253,7 +272,6 @@ defmodule TalesForge.Game.Chronicle.PlainYesOrOathTest do
       assert marit_prompt =~ "careful with outsiders"
       refute marit_prompt =~ "does not trust outsiders"
       assert marit_prompt =~ "not leaving and not sneaking away"
-      assert is_binary(prompt)
     end
   end
 end

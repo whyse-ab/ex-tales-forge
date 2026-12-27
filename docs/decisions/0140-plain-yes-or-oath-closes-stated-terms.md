@@ -6,7 +6,7 @@
 ## Decision
 
 - An oath to stated terms is the same agreement as accepting stated terms (0135). There is no separate oath mechanic. It moves no coins or items, and it needs no skill roll.
-- A plain yes or oath closes the terms: "I agree", "we agree", "agreed", "I accept", "I swear", "deal", or a repeat of the oath or terms the character asked for. The character does not require one exact formula. The negation guards and the counter-offer guard stay.
+- A plain yes or oath closes the terms: "I agree", "we agree", "agreed", "I accept", "I swear", "deal", or a repeat of the oath or terms the character asked for. The character does not require one exact formula. The negation guards and the counter-offer guard stay. A repeat closes the terms only when every clause of the player's words is a statement that says the terms, or says yes or an oath. An echo that asks a question or complains, such as "Three silver a week? Is that all?", closes nothing.
 - The terms come from the newest earlier reply of the listener to this player that states terms or asks for an oath. A reply that the narration guard replaced states no terms, so the search goes back through the earlier replies. The check does not use `gm_text`, which is not stored.
 - Suspicion tuning is text first, in the character voice prompt and in Marit's sheet. Trust numbers change only if a boundary test shows the text is not enough.
 
