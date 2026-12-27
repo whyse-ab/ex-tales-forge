@@ -39,6 +39,7 @@ defmodule TalesForge.Game.Chronicle.Commands do
     __MODULE__.Skills,
     __MODULE__.PickUp,
     __MODULE__.Pick,
+    __MODULE__.Search,
     __MODULE__.Drop,
     __MODULE__.Offer,
     __MODULE__.Give,
@@ -192,10 +193,11 @@ defmodule TalesForge.Game.Chronicle.Commands do
 
     @impl true
     def run(rows, actor, _args) do
-      case Hooks.leads(rows, actor) do
-        [] -> {:ok, [], "You have no leads yet."}
-        leads -> {:ok, [], "Your leads: " <> Enum.map_join(leads, " ", &"- #{&1.text}")}
-      end
+      leads = Hooks.leads(rows, actor)
+
+      if leads == [],
+        do: {:ok, [], "You have no leads yet."},
+        else: {:ok, [], "Your leads: " <> Enum.map_join(leads, " ", &"- #{&1.text}")}
     end
   end
 
