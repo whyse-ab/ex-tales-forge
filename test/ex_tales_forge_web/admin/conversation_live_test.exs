@@ -13,8 +13,6 @@ defmodule TalesForgeWeb.AdminLive.ConversationLiveTest do
   alias TalesForge.Repo
   alias TalesForge.Schemas.AICall
 
-  @adventure "tin_valley"
-
   setup %{conn: conn} do
     on_exit(fn ->
       for pid <- Task.Supervisor.children(TalesForge.Ops.Conversations.Supervisor),
@@ -37,7 +35,7 @@ defmodule TalesForgeWeb.AdminLive.ConversationLiveTest do
 
     params =
       Map.merge(
-        %{"adventure_id" => @adventure, "character_a" => a, "character_b" => b},
+        %{"adventure_id" => AdventureIds.adventure_id(), "character_a" => a, "character_b" => b},
         goals
       )
 
@@ -280,7 +278,11 @@ defmodule TalesForgeWeb.AdminLive.ConversationLiveTest do
       view
       |> form("#conversation-form")
       |> render_submit(%{
-        "conversation" => %{"adventure_id" => @adventure, "character_a" => a, "character_b" => ""}
+        "conversation" => %{
+          "adventure_id" => AdventureIds.adventure_id(),
+          "character_a" => a,
+          "character_b" => ""
+        }
       })
 
     assert html =~ "Pick two characters of the adventure."
@@ -291,7 +293,11 @@ defmodule TalesForgeWeb.AdminLive.ConversationLiveTest do
     stub_llm(fn _kind, _user -> line("Hello.") end)
 
     {:ok, conversation} =
-      Conversations.start(%{"adventure_id" => @adventure, "character_a" => a, "character_b" => b})
+      Conversations.start(%{
+        "adventure_id" => AdventureIds.adventure_id(),
+        "character_a" => a,
+        "character_b" => b
+      })
 
     conn = build_conn()
 
