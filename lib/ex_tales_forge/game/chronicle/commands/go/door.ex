@@ -16,13 +16,13 @@ defmodule TalesForge.Game.Chronicle.Commands.Go.Door do
   def destination(_command, _world, _from), do: nil
 
   defp other_side(input, world, from) do
-    case child_door(world, from) do
+    case entrance(world, from) do
       nil -> if Regex.match?(@going_in, input), do: nil, else: Movement.way_out(world, from)
-      child -> child
+      place -> place
     end
   end
 
-  defp child_door(world, from) do
+  defp entrance(world, from) do
     case GridWalk.context(world, from, GridWalk.opts()) do
       {_grid, pos, doors} ->
         case Map.get(doors, pos.cell) do

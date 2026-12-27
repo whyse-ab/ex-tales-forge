@@ -58,14 +58,5 @@ defmodule TalesForge.Game.Chronicle.Commands.Go.Words do
     end
   end
 
-  defp names_place?(world, input) do
-    words =
-      " " <> (input |> String.downcase() |> String.replace(~r/[^\p{L}\p{N}']+/u, " ")) <> " "
-
-    world
-    |> Movement.places()
-    |> Enum.any?(fn {id, place} ->
-      Enum.any?(Movement.terms(id, place), &String.contains?(words, " " <> &1 <> " "))
-    end)
-  end
+  defp names_place?(world, input), do: Movement.names_place?(Movement.places(world), input)
 end

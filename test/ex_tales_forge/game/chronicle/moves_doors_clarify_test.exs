@@ -179,16 +179,15 @@ defmodule TalesForge.Game.Chronicle.MovesDoorsClarifyTest do
       me: me,
       away: away
     } do
-      if away do
-        text = "Locate #{away.first}"
-        TalkStub.put(:reads, %{text => %{verb: "/go", place: Ids.sibling_place_id()}})
-        said = Talk.player(id, me, text)
-        where = place(id, away.id)
-        world = Facts.world(rows(id))
-        assert said.outcome |> elem(1) =~ TalesForge.Game.Rules.Movement.name(world, where)
-        assert place(id, me) == @start_place
-        assert moves(id) == []
-      end
+      assert away, "the fixture has a character elsewhere"
+      text = "Locate #{away.first}"
+      TalkStub.put(:reads, %{text => %{verb: "/go", place: Ids.sibling_place_id()}})
+      said = Talk.player(id, me, text)
+      where = place(id, away.id)
+      world = Facts.world(rows(id))
+      assert said.outcome |> elem(1) =~ TalesForge.Game.Rules.Movement.name(world, where)
+      assert place(id, me) == @start_place
+      assert moves(id) == []
     end
   end
 

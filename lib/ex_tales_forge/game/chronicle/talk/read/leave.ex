@@ -6,10 +6,10 @@ defmodule TalesForge.Game.Chronicle.Talk.Read.Leave do
   alias TalesForge.Game.Chronicle.Command
   alias TalesForge.Game.Chronicle.Commands
   alias TalesForge.Game.Chronicle.Facts
+  alias TalesForge.Game.Chronicle.Talk.Read.Player
   alias TalesForge.Game.Intent
   alias TalesForge.Game.Rules.Movement
 
-  @quoted ~r/"[^"]*"|\x{201C}[^\x{201D}]*\x{201D}/u
   @marks ~r/["\x{201C}\x{201D}]/u
   @clause_leave ~r/^(?:i'm leaving|im leaving|i leave)$/iu
   @door ~r/\b(?:towards|toward|to|for) the (?:\w+ )?door\b/iu
@@ -19,16 +19,14 @@ defmodule TalesForge.Game.Chronicle.Talk.Read.Leave do
   def read(rows, actor, text) do
     action = own_action(text)
 
-    if player?(rows, actor) and leaves?(action) and not names_other_place?(rows, actor, action),
-      do: go_out(rows, actor, text),
-      else: TalesForge.Game.Chronicle.Talk.Read.Door.read(rows, actor, text)
+    if Player.player?(rows, actor) and leaves?(action) and
+         not names_other_place?(rows, actor, action),
+       do: go_out(rows, actor, text),
+       else: TalesForge.Game.Chronicle.Talk.Read.Door.read(rows, actor, text)
   end
 
-  defp player?(rows, actor),
-    do: Enum.any?(Facts.facts(rows, "player"), &(&1["who"] == actor))
-
   defp own_action(text) do
-    outside = Regex.replace(@quoted, text, " ")
+    outside = Player.outside_quotes(text)
 
     if outside != text and Regex.match?(~r/\p{L}/u, outside),
       do: outside,
@@ -48,15 +46,10 @@ defmodule TalesForge.Game.Chronicle.Talk.Read.Leave do
     world = Facts.world(rows)
     here = Facts.place(rows, actor)
 
-    words =
-      " " <> (action |> String.downcase() |> String.replace(~r/[^\p{L}\p{N}']+/u, " ")) <> " "
-
     world
     |> Movement.places()
     |> Enum.reject(fn {id, _place} -> id == here end)
-    |> Enum.any?(fn {id, place} ->
-      Enum.any?(Movement.terms(id, place), &String.contains?(words, " " <> &1 <> " "))
-    end)
+    |> Movement.names_place?(action)
   end
 
   defp go_out(rows, actor, text) do

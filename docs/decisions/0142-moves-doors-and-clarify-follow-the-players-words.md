@@ -8,7 +8,7 @@
 - A clarify question offers only readings the player's words support. A second reading "go to <place>" stays only when the words mention that place or are a way-out phrase. Otherwise the question offers the top reading only.
 - Looking for or walking up to a character is about that character, not travel to a place. Free text that Jev reads as `/go` to a place, while the player's own words name a character here and no place, turns to that character through `Commands.Go.Character`. "Locate" or "find" a character who is elsewhere tells where that character is, from the chronicle, and moves nobody.
 - Player-facing text uses plain names, never ids ("Old mine tunnel", not "adit"). The GM prompt gets the plain name of a target place.
-- "Open door", "open the door and enter" and "go in" at the door of a child place go into that place. Inside a place with a way out, "open the door" goes out.
+- "Open door", "open the door and enter" and "go in" at the entrance of a place go into that place. Inside a place with a way out, "open the door" goes out.
 - A refusal is narrated in the current place, with the people the chronicle has there.
 
 ## Why

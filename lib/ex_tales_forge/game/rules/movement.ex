@@ -396,6 +396,18 @@ defmodule TalesForge.Game.Rules.Movement do
     |> Enum.uniq()
   end
 
+  @spec names_place?(Enumerable.t(), term()) :: boolean()
+  def names_place?(places, words) do
+    text =
+      " " <>
+        (words |> to_string() |> String.downcase() |> String.replace(~r/[^\p{L}\p{N}']+/u, " ")) <>
+        " "
+
+    Enum.any?(places, fn {id, place} ->
+      Enum.any?(terms(id, place), &String.contains?(text, " " <> &1 <> " "))
+    end)
+  end
+
   @doc """
   Display name of a location id (its `name`, else the id).
 
