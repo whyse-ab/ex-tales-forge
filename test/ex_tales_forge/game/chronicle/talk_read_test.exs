@@ -190,8 +190,8 @@ defmodule TalesForge.Game.Chronicle.TalkReadTest do
                built(rows(@inn), %{verb: "/ask", person: "brenna", hook: "osric_shares"})
     end
 
-    test "/say gets the speaker's own words, and the one other person here when Jev names nobody" do
-      assert {:ok, %Command{verb: :say, words: "Good evening, mam", who: "brenna"}} =
+    test "/say gets the speaker's own words, and leaves who nil when Jev names nobody" do
+      assert {:ok, %Command{verb: :say, words: "Good evening, mam", who: nil}} =
                Read.pick(
                  {rows(@inn), "gavin"},
                  " Good evening, mam ",
@@ -223,10 +223,10 @@ defmodule TalesForge.Game.Chronicle.TalkReadTest do
                Read.pick({rows, "gavin"}, "rusk any work?", jev(%{verb: "/say", person: nil}))
     end
 
-    test "with three people here and an open offer, /say goes to the seller when Jev names nobody" do
+    test "with three people here and an open offer, /say leaves who nil when Jev names nobody" do
       rows = rows(@inn ++ cobb() ++ rusk() ++ [@offer])
 
-      assert {:ok, %Command{words: "any work?", who: "brenna"}} =
+      assert {:ok, %Command{words: "any work?", who: nil}} =
                Read.pick({rows, "gavin"}, "any work?", jev(%{verb: "/say", person: nil}))
     end
 

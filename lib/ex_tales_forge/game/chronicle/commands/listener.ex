@@ -17,6 +17,7 @@ defmodule TalesForge.Game.Chronicle.Commands.Listener do
 
   alias TalesForge.Game.Chronicle.Command
   alias TalesForge.Game.Chronicle.Commands.Epithet
+  alias TalesForge.Game.Chronicle.Commands.Listener.Explicit
   alias TalesForge.Game.Chronicle.Facts
 
   @doc """
@@ -28,6 +29,7 @@ defmodule TalesForge.Game.Chronicle.Commands.Listener do
           {:ok, String.t()} | {:room, String.t() | nil} | {:refused, String.t()}
   def of(rows, %Command{actor: actor, who: who} = command) do
     here = Facts.perceived(rows, actor).people
+    who = Explicit.of(rows, command, here) || who
 
     cond do
       who == nil -> room(rows, command, here)

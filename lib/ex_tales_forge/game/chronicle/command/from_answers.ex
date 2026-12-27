@@ -85,7 +85,7 @@ defmodule TalesForge.Game.Chronicle.Command.FromAnswers do
 
   defp filled(grammar, answers) do
     for arg <- grammar.args,
-        value = value(arg, answers),
+        value = value(arg, answers, grammar.verb),
         value != nil,
         do: {arg, value}
   end
@@ -96,12 +96,12 @@ defmodule TalesForge.Game.Chronicle.Command.FromAnswers do
     end)
   end
 
-  defp value(%{type: :words}, {_menu, _answers, text}), do: String.trim(text)
+  defp value(%{type: :words}, {_menu, _answers, text}, _verb), do: String.trim(text)
 
-  defp value(arg, {menu, answers, _text}) do
+  defp value(arg, {menu, answers, _text}, verb) do
     case Grammar.slot(arg.type) do
       nil -> nil
-      :person -> answers[:person] || menu.person
+      :person -> answers[:person] || if(verb != "/say", do: menu.person)
       slot -> answers[slot]
     end
   end

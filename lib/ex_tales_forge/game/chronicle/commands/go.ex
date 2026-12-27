@@ -9,6 +9,7 @@ defmodule TalesForge.Game.Chronicle.Commands.Go do
   """
 
   alias TalesForge.Game.Chronicle.Command
+  alias TalesForge.Game.Chronicle.Commands.Go.Character
   alias TalesForge.Game.Chronicle.Commands.Grammar
   alias TalesForge.Game.Chronicle.Facts
   alias TalesForge.Game.Chronicle.GridWalk
@@ -38,9 +39,18 @@ defmodule TalesForge.Game.Chronicle.Commands.Go do
     from = Facts.place(rows, actor)
 
     case target(world, from, words) do
-      {:ok, ^from} -> {:refused, "you are already at #{Movement.name(world, from)}"}
-      {:ok, to} -> route(world, actor, {from, to})
-      other -> GridWalk.walk({rows, from}, words, other)
+      {:ok, ^from} ->
+        {:refused, "you are already at #{Movement.name(world, from)}"}
+
+      {:ok, to} ->
+        route(world, actor, {from, to})
+
+      :unknown ->
+        Character.resolve({rows, world, from}, actor, words) ||
+          GridWalk.walk({rows, from}, words, :unknown)
+
+      other ->
+        GridWalk.walk({rows, from}, words, other)
     end
   end
 
