@@ -33,12 +33,9 @@ defmodule TalesForge.Game.Chronicle.Talk do
 
   alias TalesForge.Game.Chronicle
   alias TalesForge.Game.Chronicle.Command
-  alias TalesForge.Game.Chronicle.Facts
   alias TalesForge.Game.Chronicle.Story
-  alias TalesForge.Game.Chronicle.Talk.Narration
-  alias TalesForge.Game.Chronicle.Talk.Question
+  alias TalesForge.Game.Chronicle.Talk.Played
   alias TalesForge.Game.Chronicle.Talk.Read
-  alias TalesForge.Game.Prose
 
   @narrator "You are the narrator of a fantasy tale. Narrate in two or three sentences, " <>
               "in the second person, what the character does and perceives. " <>
@@ -77,67 +74,9 @@ defmodule TalesForge.Game.Chronicle.Talk do
 
   defp reader(text, session_id), do: &adapter().read(text, &1, session_id: session_id)
 
-  # The one path for player and NPC words (`Read.request/2`): Elixir or Jev
-  # reads a command, the engine checks it. Two-step rule (#922): `/accept`
-  # and `/decline` are offered only while an offer to `actor` is open.
-  # Speech has no command and changes nothing. A clarify books nothing: the
-  # `Command` holds the verb and the words as typed.
-  defp played(_session_id, nil, _who),
-    do: %{session_id: nil, actor: nil, command: nil, outcome: :speech, facts: []}
+  defp played(session_id, read, who), do: Played.played(session_id, read, who)
 
-  defp played(session_id, {:ok, command}, _who), do: resolve(session_id, command)
-
-  # A clarify books nothing: the `Command` holds the verb and the words as typed.
-  defp played(_session_id, {:clarify, reason}, {actor, input}) do
-    command = %Command{verb: Command.verb(reason.verb), actor: actor, input: input}
-    %{session_id: nil, actor: nil, command: command, outcome: {:clarify, reason}, facts: []}
-  end
-
-  defp resolve(session_id, command) do
-    {outcome, facts} = Chronicle.run(session_id, {:resolve, command})
-
-    %{
-      session_id: session_id,
-      actor: command.actor,
-      command: command,
-      outcome: outcome,
-      facts: facts
-    }
-  end
-
-  # `/ask` is answered by the NPC in a turn (#899): the command goes back
-  # unresolved. `/say` books its fact, and the listener answers in a turn
-  # (#964). A known verb with a missing or unclear argument (#937): the
-  # engine books nothing, and the LLM asks the question in character.
-  defp narrate(%{outcome: {kind, _}} = said) when kind in [:ask, :said, :clarify],
-    do: Question.finish(said, adapter())
-
-  # Speech, and the commands that only list (`/skills`, #1055, and `/leads`,
-  # #1241): no narrator. A narration of a list would describe the scene again.
-  defp narrate(%{command: command} = said)
-       when is_nil(command) or command.verb in [:skills, :leads],
-       do: said |> Map.merge(%{narration: nil, prose: nil}) |> Map.drop([:session_id, :actor])
-
-  defp narrate(%{session_id: session_id, actor: actor} = said) do
-    rows = Chronicle.load(session_id)
-
-    narration = %{
-      actor: Facts.name(rows, actor),
-      outcome: said.outcome,
-      facts: said.facts,
-      perceives: Narration.perceives(said.command, rows, actor),
-      seller: Narration.seller(said, rows, actor),
-      clues: Narration.clues(said.facts, rows, actor)
-    }
-
-    prose =
-      spoken(adapter().speak(@narrator, Narration.text(narration), session_id: session_id))
-
-    said |> Map.merge(%{narration: narration, prose: prose}) |> Map.drop([:session_id, :actor])
-  end
-
-  defp spoken({:ok, prose}), do: Prose.plain(prose)
-  defp spoken({:error, _reason}), do: nil
+  defp narrate(said), do: Played.narrate(said, adapter(), @narrator)
 
   defp adapter,
     do:

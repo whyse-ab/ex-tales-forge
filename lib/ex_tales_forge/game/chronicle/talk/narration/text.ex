@@ -40,7 +40,10 @@ defmodule TalesForge.Game.Chronicle.Talk.Narration.Text do
     The character sees items: #{Enum.join(narration.perceives.items, ", ")}
     The character sees people, one per line:
     #{Enum.map_join(narration.perceives.people, "\n", &"- #{&1}")}
-    """ <> seller_line(narration.seller) <> clues_text(Map.get(narration, :clues))
+    """ <>
+      seller_line(narration.seller) <>
+      clues_text(Map.get(narration, :clues)) <>
+      refusal_place(Map.get(narration, :place))
   end
 
   # A memory row is bookkeeping for What you remember. The narrator does not get it.
@@ -53,6 +56,12 @@ defmodule TalesForge.Game.Chronicle.Talk.Narration.Text do
 
   defp seller_line(nil), do: ""
   defp seller_line(seller), do: "The seller who serves the character: #{seller}\n"
+
+  defp refusal_place(place) when is_binary(place),
+    do:
+      "The current place: #{place}\nNarrate this refusal in the current place, with only the people listed above. Invent no corridor, chamber or other place, and move no character.\n"
+
+  defp refusal_place(_place), do: ""
 
   defp outcome({:refused, reason}), do: "refused: #{reason}"
   defp outcome({_status, text}), do: text

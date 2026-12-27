@@ -154,3 +154,4 @@ Each file has:
 - [0139, Keep the character the player is talking with as the one who answers](0139-keep-the-listener-on-the-turn.md)
 - [0140, A plain yes or an oath closes a character's stated terms](0140-plain-yes-or-oath-closes-stated-terms.md)
 - [0141, One-to-one talk stays private to the addressed character](0141-one-to-one-talk-stays-private.md)
+- [0142, Moves, doors and clarify questions follow what the player said](0142-moves-doors-and-clarify-follow-the-players-words.md)

@@ -19,9 +19,9 @@ defmodule TalesForge.Game.Chronicle.Talk.Read.Leave do
   def read(rows, actor, text) do
     action = own_action(text)
 
-    if player?(rows, actor) and leaves?(action) and not names_other_place?(rows, actor, action) do
-      go_out(rows, actor, text)
-    end
+    if player?(rows, actor) and leaves?(action) and not names_other_place?(rows, actor, action),
+      do: go_out(rows, actor, text),
+      else: TalesForge.Game.Chronicle.Talk.Read.Door.read(rows, actor, text)
   end
 
   defp player?(rows, actor),

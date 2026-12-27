@@ -247,10 +247,12 @@ defmodule TalesForge.AI.Prompt.Sections.GmTurnAction do
 
   defp tail(data) do
     "\n\nValidated player action (turn #{data.turn_number}), to answer now in the story:\n" <>
-      Jason.encode!(PlayerAction.encode(data.player_action), pretty: true) <>
+      Jason.encode!(plain(PlayerAction.encode(data.player_action), data), pretty: true) <>
       "\n\nAction handler result:\n" <>
-      Jason.encode!(handler_payload(data.handler), pretty: true)
+      Jason.encode!(plain(handler_payload(data.handler), data), pretty: true)
   end
+
+  defp plain(value, data), do: TalesForge.AI.Prompt.PlainPlaces.plain_places(value, data)
 
   defp handler_payload(%ActionResult{} = handler) do
     hints = handler.state_hints || %{}

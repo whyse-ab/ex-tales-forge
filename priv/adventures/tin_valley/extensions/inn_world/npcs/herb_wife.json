@@ -1,5 +1,6 @@
 {
   "id": "herb_wife",
+  "sex": "female",
   "derive": {
     "race": "human",
     "standing": "commoner",

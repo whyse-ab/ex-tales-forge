@@ -1,5 +1,6 @@
 {
   "id": "smith",
+  "sex": "female",
   "derive": {
     "race": "human",
     "standing": "commoner",
