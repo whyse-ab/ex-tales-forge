@@ -39,6 +39,7 @@ defmodule TalesForge.Game.Checks.NarrationGuard do
           optional(:record) => map() | nil,
           optional(:balance) => non_neg_integer(),
           optional(:stock) => [map()],
+          optional(:speaker) => String.t() | nil,
           optional(:trader) => String.t() | nil,
           optional(:catalogue) => [map()],
           optional(:trade) => map() | nil
@@ -80,6 +81,10 @@ defmodule TalesForge.Game.Checks.NarrationGuard do
     "ninety" => 90
   }
 
+  @numbers @units
+           |> Map.merge(@teens)
+           |> Map.merge(@tens)
+           |> Map.merge(%{"no" => 0, "a" => 1, "an" => 1, "hundred" => 100})
   @unit_words Enum.join(Map.keys(@units), "|")
   @tens_words Enum.join(Map.keys(@tens), "|")
 
@@ -97,7 +102,11 @@ defmodule TalesForge.Game.Checks.NarrationGuard do
   @copper %{"copper" => 1, "coppers" => 1, "silver" => 10, "silvers" => 10, "gold" => 500}
 
   # The amount is the player's own: "your eight silver", "you have", "you still have".
-  @own_re ~r/\b(?:your|you\s+(?:still\s+|now\s+)?(?:have|hold|carry|keep|got)|you've\s+got|left\s+(?:with|in\s+your))\b/
+  @own_re Regex.compile!(
+            "\\b(?:your\\s+(?:#{@coin}|purse|pouch|coins?)|" <>
+              "you\\s+(?:still\\s+|now\\s+)?(?:have|hold|carry|keep|got)|" <>
+              "you've\\s+got|left\\s+(?:with|in\\s+your))\\b"
+          )
 
   # A booked payment or its change: "three copper total", "counts out",
   # "your change", "thirty copper back".
@@ -165,7 +174,7 @@ defmodule TalesForge.Game.Checks.NarrationGuard do
 
   def replacement(facts) do
     clarify = facts[:clarify] || %{}
-    who = facts[:trader] || clarify["npc"]
+    who = facts[:speaker] || facts[:trader] || clarify["npc"]
     priced = priced_candidates(List.wrap(clarify["candidates"]), facts[:stock] || [])
 
     cond do
@@ -267,12 +276,7 @@ defmodule TalesForge.Game.Checks.NarrationGuard do
   defp number(word) do
     cond do
       word =~ ~r/^\d+$/ -> String.to_integer(word)
-      word == "no" -> 0
-      word in ["a", "an", "one"] -> 1
-      word == "hundred" -> 100
-      Map.has_key?(@units, word) -> @units[word]
-      Map.has_key?(@teens, word) -> @teens[word]
-      Map.has_key?(@tens, word) -> @tens[word]
+      Map.has_key?(@numbers, word) -> @numbers[word]
       true -> compound(word)
     end
   end
@@ -340,145 +344,5 @@ defmodule TalesForge.Game.Checks.NarrationGuard do
     # "Bowl of Stew" is also "stew"; "flint and steel" stays whole.
     short? = length(words) > 1 and Enum.at(words, -2) == "of" and last not in @generic
     if short?, do: [name, last], else: [name]
-  end
-end
-
-defmodule TalesForge.Game.Checks.NarrationGuard.Step do
-  @moduledoc """
-  The narration guard as the GM stage runs it (#833,
-  `TalesForge.Game.Checks.NarrationGuard`). The guard is always on.
-
-  On a guarded turn the GM stream is held back while the GM writes. After the
-  GM reply, the check runs on the finished narration. When it finds a
-  violation, the stored narration becomes the server-built trader line, the
-  turn keeps the GM's own text in `gm_text` (the prose check reads it), the
-  replacement is logged (turn number, what was found) and stored as a
-  `turn.narration_replaced` event. When the GM streamed (`gm_streamed`), the
-  text the player gets then goes out as one chunk, so the player never sees
-  replaced text.
-  """
-
-  require Logger
-
-  alias TalesForge.Game.Checks.NarrationGuard
-  alias TalesForge.Game.Chronicle
-  alias TalesForge.Game.Turn.State
-  alias TalesForge.Items
-  alias TalesForge.World.Coins
-
-  @doc """
-  True when the guard applies to `turn`: it is a clarify turn or a turn with
-  no booked trade.
-  """
-  @spec guarded?(State.t()) :: boolean()
-  def guarded?(%State{} = turn) do
-    NarrationGuard.applies?(turn.intent.clarify, record(turn)) or
-      NarrationGuard.Trade.of(turn) != nil
-  end
-
-  @doc """
-  Writes `narration` with `call`, which gets the GM stream callback. On a
-  guarded turn the callback holds the text back, and the check runs on the
-  finished narration. A failed GM call halts the turn with `{:failed, reason}`.
-  """
-  @spec narrate(State.t(), ((term() -> term()) -> term())) :: State.t()
-  def narrate(%State{adapters: adapters, session: session} = turn, call) do
-    if guarded?(turn) do
-      ref = make_ref()
-      me = self()
-      narration = call.(fn _chunk -> send(me, {ref, :streamed}) end)
-      check(%{turn | narration: narration, gm_streamed: streamed?(ref, false)})
-    else
-      failed(%{turn | narration: call.(&adapters.stream.(session.id, &1))})
-    end
-  end
-
-  # True when the GM stream callback ran; reads all its messages.
-  defp streamed?(ref, seen) do
-    receive do
-      {^ref, :streamed} -> streamed?(ref, true)
-    after
-      0 -> seen
-    end
-  end
-
-  defp check(%State{narration: {:ok, _}} = turn) do
-    turn = guarded_check(turn)
-    if turn.gm_streamed, do: release(turn)
-    turn
-  end
-
-  defp check(%State{} = turn), do: failed(turn)
-
-  defp failed(%State{narration: {:error, reason}} = turn), do: State.halt(turn, {:failed, reason})
-  defp failed(turn), do: turn
-
-  defp guarded_check(%State{narration: {:ok, gm_result}} = turn) do
-    facts = turn |> facts() |> NarrationGuard.Trade.put(turn)
-
-    case NarrationGuard.check(gm_result.narrative, facts) do
-      [] ->
-        turn
-
-      found ->
-        Logger.warning(
-          "narration replaced session=#{turn.session.id} turn=#{turn.number} " <>
-            "found=#{inspect(Enum.map(found, &{&1.kind, &1.detail}))}"
-        )
-
-        line = NarrationGuard.replacement(facts)
-        turn = %{turn | narration: {:ok, %{gm_result | narrative: line}}}
-        put_event(%{turn | gm_text: gm_result.narrative}, found)
-    end
-  end
-
-  defp release(%State{adapters: adapters, session: session, narration: {:ok, gm_result}}),
-    do: adapters.stream.(session.id, {:text, gm_result.narrative})
-
-  defp record(%State{outcome: %{board: board}}), do: Map.get(board, :outcome)
-  defp record(%State{}), do: nil
-
-  defp facts(%State{} = turn) do
-    board = turn.outcome.board
-    clarify = if is_map(turn.intent.clarify), do: turn.intent.clarify, else: %{}
-    stock = Chronicle.Cast.stock(turn.session.id, List.wrap(board.world["present_npcs"]))
-    speaker = if Map.has_key?(stock, clarify["npc_id"]), do: clarify["npc_id"]
-
-    %{
-      clarify: turn.intent.clarify,
-      record: Map.get(board, :outcome),
-      balance: Coins.coin_total_copper(get_in(board.world, ["character", "coins"]) || %{}),
-      stock: inventory(stock, speaker),
-      trader: clarify["npc"] || trader_name(speaker || seller(stock), turn.cast),
-      catalogue: Items.catalogue()
-    }
-  end
-
-  # The trader who speaks: the clarify trader, else the first present NPC
-  # with stock on the chronicle (#920), else nil (then the narrator speaks).
-  defp inventory(stock, nil), do: Enum.concat(Map.values(stock))
-  defp inventory(stock, speaker), do: stock[speaker]
-
-  defp seller(stock), do: Enum.find_value(stock, fn {id, items} -> items != [] && id end)
-
-  defp trader_name(nil, _cast), do: nil
-  defp trader_name(id, cast), do: (cast[id] && cast[id].name) || id
-
-  defp put_event(%State{outcome: %{board: board} = outcome} = turn, found) do
-    world = board.world
-
-    event = %{
-      "kind" => "turn.narration_replaced",
-      "actor" => "server",
-      "player_aware" => false,
-      "tick" => world["world_tick"] || 0,
-      "location_id" => world["location_id"],
-      "payload" => %{
-        "turn" => turn.number,
-        "found" => Enum.map(found, &%{"kind" => Atom.to_string(&1.kind), "detail" => &1.detail})
-      }
-    }
-
-    %{turn | outcome: %{outcome | board: %{board | events: board.events ++ [event]}}}
   end
 end

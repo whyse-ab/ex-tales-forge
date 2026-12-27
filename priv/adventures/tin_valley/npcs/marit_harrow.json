@@ -1,5 +1,10 @@
 {
   "id": "marit_harrow",
+  "aliases": [
+    "headwoman",
+    "head woman",
+    "mother"
+  ],
   "derive": {
     "race": "human",
     "standing": "commoner",

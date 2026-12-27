@@ -178,8 +178,9 @@ defmodule TalesForge.Game.Chronicle.Command do
   @spec line([Facts.row()], t()) :: String.t()
   defdelegate line(rows, command), to: Line
 
-  defp slash?(%__MODULE__{input: <<lead, _::binary>>}) when lead in [?/, ?'], do: true
-  defp slash?(_command), do: false
+  @spec slash?(t()) :: boolean()
+  def slash?(%__MODULE__{input: <<lead, _::binary>>}) when lead in [?/, ?'], do: true
+  def slash?(_command), do: false
 
   @doc """
   The spoken words and the listener of the `/say` text `text` of a slash
