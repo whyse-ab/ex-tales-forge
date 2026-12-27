@@ -396,6 +396,10 @@ defmodule TalesForge.Game.Rules.Movement do
     |> Enum.uniq()
   end
 
+  @doc """
+  True when the words name one of `places` (a map of id to location) by one of
+  its `terms/2`, matched as whole words.
+  """
   @spec names_place?(Enumerable.t(), term()) :: boolean()
   def names_place?(places, words) do
     text =
