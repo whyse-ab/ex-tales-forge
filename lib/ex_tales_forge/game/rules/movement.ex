@@ -1,9 +1,8 @@
 defmodule TalesForge.Game.Rules.Movement.PlaceHit do
   @moduledoc false
 
-  # One place named after a lead-in word (TalesForge.Game.Rules.Movement): the place
-  # id, its hops from where the character is, the byte position in the
-  # lower-cased text and the term that matched.
+  # One place named after a lead-in word: the place id, its hops from here, the
+  # byte position in the lower-cased text and the term that matched.
   defstruct id: nil, hops: 0, pos: 0, term: ""
 end
 
@@ -396,10 +395,7 @@ defmodule TalesForge.Game.Rules.Movement do
     |> Enum.uniq()
   end
 
-  @doc """
-  True when the words name one of `places` (a map of id to location) by one of
-  its `terms/2`, matched as whole words.
-  """
+  @doc "True when the words name one of `places` by its `terms/2` as whole words."
   @spec names_place?(Enumerable.t(), term()) :: boolean()
   def names_place?(places, words) do
     text =
