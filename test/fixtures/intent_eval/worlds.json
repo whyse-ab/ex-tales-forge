@@ -175,6 +175,24 @@
    "ground_items": [],
    "name": "Brask's forge"
   },
+  "tin_valley_village": {
+   "aliases": [
+    "the village",
+    "tin valley village",
+    "the street"
+   ],
+   "blurb": "A miners' village on the tin road: the Valley Inn, the market square with the Guild post, and the road east toward the cut.",
+   "exits": [
+    "valley_inn",
+    "inn_yard"
+   ],
+   "fixtures": [
+    "muddy street",
+    "ore carts"
+   ],
+   "ground_items": [],
+   "name": "Tin Valley village"
+  },
   "valley_inn": {
    "aliases": [
     "the inn",
