@@ -46,6 +46,8 @@ defmodule TalesForge.Game.Chronicle.Talk.Read do
     "/skills" => ~s("what skills do I have?", "my skills"),
     "/pick up" => ~s("pick up the axe", "take the pouch", "grab the pins"),
     "/pick" => ~s("pick the lock", "try my lockpicks on the crate"),
+    "/search" =>
+      ~s("I search the place", "I check behind the counter", "I look for anything hidden"),
     "/drop" => ~s("drop the rope", "put my axe down"),
     "/offer" => ~s("a bowl of stew is 5 copper", "I can sell you ale"),
     "/give" => ~s("give 2 rations to Brenna", "hand her a coin"),

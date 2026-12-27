@@ -77,7 +77,7 @@ defmodule TalesForge.Game.Chronicle.Appearance do
         Enum.join(["You are in #{place["name"] || here}." | List.wrap(place["appearance"])], " "),
       people: Enum.map(seen.people, &Names.shown(rows, actor, &1)),
       things: things(rows, here, seen.containers),
-      ground: Enum.map(Facts.ground(rows, here), &of(rows, &1.id))
+      ground: for(s <- Facts.ground(rows, here), s.id in seen.items, do: of(rows, s.id))
     }
   end
 
