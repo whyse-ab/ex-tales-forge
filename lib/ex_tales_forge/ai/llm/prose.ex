@@ -9,4 +9,10 @@ defmodule TalesForge.AI.LLM.Prose do
   @doc "One LLM call for plain prose (`TalesForge.AI.LLM.complete_prose/3`)."
   @spec complete(String.t(), String.t(), keyword()) :: {:ok, String.t()} | {:error, term()}
   defdelegate complete(system, user, opts), to: TalesForge.AI.LLM, as: :complete_prose
+
+  @spec complete_conversation(String.t(), String.t(), keyword()) ::
+          {:ok, String.t()} | {:error, term()}
+  def complete_conversation(system, user, opts) do
+    complete(system, user, Keyword.put(opts, :tier, :conversation))
+  end
 end

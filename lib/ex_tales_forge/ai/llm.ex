@@ -409,9 +409,10 @@ defmodule TalesForge.AI.LLM do
         messages: simple_messages(system, user),
         temperature: Config.tier2_temperature(),
         opts: [
-          tier: :prose,
+          tier: Keyword.get(opts, :tier, :prose),
           max_tokens: @prose_max_tokens,
           session_id: opts[:session_id],
+          meta: opts[:meta],
           response_format: %{type: "text"}
         ]
       })
@@ -694,6 +695,7 @@ defmodule TalesForge.AI.LLM do
       call_type: "llm",
       started_at: extra[:started_at],
       conv_id: extra[:conv_id],
+      meta: opts[:meta],
       ttft_ms: usage[:ttft_ms],
       narration_variant: variant_name(opts[:variant])
     })
@@ -863,10 +865,10 @@ defmodule TalesForge.AI.LLM do
       {text, usage} ->
         state = if usage, do: %{state | usage: usage}, else: state
 
-        cond do
-          text == "" -> state
-          state.ttft_ms -> %{state | content: [state.content, text]}
-          true -> %{state | content: [state.content, text], ttft_ms: elapsed_ms(state)}
+        if text == "" do
+          state
+        else
+          %{state | content: [state.content, text], ttft_ms: state.ttft_ms || elapsed_ms(state)}
         end
     end
   end
@@ -879,14 +881,13 @@ defmodule TalesForge.AI.LLM do
     now = System.monotonic_time(:millisecond)
     due = final or is_nil(state.last_emit) or now - state.last_emit >= state.throttle_ms
 
-    with true <- due,
-         text when is_binary(text) and text != "" <-
-           state.content |> IO.iodata_to_binary() |> SSE.partial_narrative(),
-         true <- text != state.sent do
+    text = state.content |> IO.iodata_to_binary() |> SSE.partial_narrative()
+
+    if due and is_binary(text) and text != "" and text != state.sent do
       on_text.({:text, text})
       %{state | sent: text, last_emit: now}
     else
-      _ -> state
+      state
     end
   end
 

@@ -129,6 +129,8 @@ defmodule TalesForgeWeb.Router do
       live "/play/sessions/:id/turns", TurnLive.Index, :index
       live "/play/sessions/:id/turns/:n", TurnLive.Show, :show
       live "/play/players", PlayersLive, :index
+      live "/play/conversations", ConversationLive.Index, :index
+      live "/play/conversations/:id", ConversationLive.Show, :show
       # Operate
       live "/operate/costs", CostsLive, :index
     end

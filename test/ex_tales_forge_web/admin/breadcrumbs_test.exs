@@ -47,6 +47,8 @@ defmodule TalesForgeWeb.AdminBreadcrumbsTest do
     [npc | _] = People.list(session.id)
 
     paths = %{
+      "/admin/play/conversations/:id" =>
+        "/admin/play/conversations/#{conversation(hd(TalesForge.AdventureIds.character_ids()), Enum.at(TalesForge.AdventureIds.character_ids(), 1))}",
       "/admin/play/sessions/:id" => "/admin/play/sessions/#{session.id}",
       "/admin/play/sessions/:id/characters" => "/admin/play/sessions/#{session.id}/characters",
       "/admin/play/sessions/:id/characters/:character_id" =>
@@ -88,5 +90,16 @@ defmodule TalesForgeWeb.AdminBreadcrumbsTest do
 
       assert String.starts_with?(item.label, label)
     end
+  end
+
+  defp conversation(a, b) do
+    {:ok, c} =
+      TalesForge.Ops.Conversations.start(%{
+        "adventure_id" => "tin_valley",
+        "character_a" => a,
+        "character_b" => b
+      })
+
+    c.id
   end
 end
