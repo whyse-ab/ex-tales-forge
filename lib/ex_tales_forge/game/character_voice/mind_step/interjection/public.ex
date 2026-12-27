@@ -4,6 +4,8 @@ defmodule TalesForge.Game.CharacterVoice.MindStep.Interjection.Public do
   exchange public, and first the witnesses the words name or address.
   """
 
+  alias TalesForge.Game.Actions.PlayerAction
+  alias TalesForge.Game.Actions.SingleAction
   alias TalesForge.Game.Chronicle.Cast
   alias TalesForge.Game.Chronicle.Commands.Epithet
   alias TalesForge.Game.Chronicle.Commands.Named
@@ -11,7 +13,7 @@ defmodule TalesForge.Game.CharacterVoice.MindStep.Interjection.Public do
   alias TalesForge.Game.Chronicle.Session
 
   @whisper ~r/\bwhisper\w*\b/i
-  @public ~r/\b(shout\w*|yell\w*|scream\w*|everyone|everybody|all of you|you all|threaten\w*|attack\w*|kill\w*|hurt you|or else)\b/i
+  @loud ~r/\b(shout\w*|yell\w*|scream\w*|everyone|everybody|all of you|you all)\b/i
 
   @spec witnesses(map(), [String.t()]) :: [String.t()]
   def witnesses(%{session: game} = turn, present) do
@@ -21,7 +23,7 @@ defmodule TalesForge.Game.CharacterVoice.MindStep.Interjection.Public do
     if Regex.match?(@whisper, words) do
       []
     else
-      choose(Enum.map(present, &{&1, Session.id(game.id, &1) || &1}), rows, words)
+      choose(Enum.map(present, &{&1, Session.id(game.id, &1) || &1}), rows, {words, turn})
     end
   end
 
@@ -35,15 +37,21 @@ defmodule TalesForge.Game.CharacterVoice.MindStep.Interjection.Public do
     said["words"] || ""
   end
 
-  defp choose(witnesses, rows, words) do
+  defp choose(witnesses, rows, {words, turn}) do
     named = for {slug, id} <- witnesses, named?(rows, id, words), do: slug
 
     cond do
       named != [] -> named
-      Regex.match?(@public, words) -> Enum.map(witnesses, &elem(&1, 0))
+      Regex.match?(@loud, words) or threat_or_attack?(turn) -> Enum.map(witnesses, &elem(&1, 0))
       true -> []
     end
   end
+
+  defp threat_or_attack?(%{intent: %PlayerAction{action: %SingleAction{} = action}}) do
+    action.action_type == :combat or Map.get(action.parameters || %{}, "skill") == "intimidation"
+  end
+
+  defp threat_or_attack?(_turn), do: false
 
   defp named?(rows, id, words),
     do: Named.of(rows, [id], words) == id or Epithet.addressed(rows, [id], words) == id

@@ -16,6 +16,8 @@ defmodule TalesForge.Game.CharacterVoice.WitnessInterjectionTest do
   alias TalesForge.Game.CharacterTalk.Capture
   alias TalesForge.Game.CharacterVoice.MindStep.Interjection
   alias TalesForge.Game.Checks.PremiseCheck
+  alias TalesForge.Game.Chronicle.Cast
+  alias TalesForge.Game.Chronicle.Talk
   alias TalesForge.Game.Place
   alias TalesForge.Game.Prompt
   alias TalesForge.Game.Rolls
@@ -72,6 +74,25 @@ defmodule TalesForge.Game.CharacterVoice.WitnessInterjectionTest do
     turn
   end
 
+  # Plays the player's `words` to the addressed character as one `/say` turn
+  # with the typed intent that Jev gives: the action type and its parameters.
+  defp act(game_id, words, {type, parameters}) do
+    line = "/say #{words} to #{@aldo_name}"
+    %{outcome: {:said, _text}} = Talk.player(game_id, Cast.player(game_id), line)
+
+    action =
+      PlayerAction.encode(%PlayerAction{
+        overall_intent: words,
+        action: %SingleAction{action_type: type, target: @aldo, parameters: parameters}
+      })
+
+    {:ok, _} =
+      Turn.run(game_id, {line, action}, said: true, adapters: Capture.adapters(true, nil))
+
+    {messages, mind_step} = Capture.drain()
+    %{messages: messages, mind_step: mind_step}
+  end
+
   defp user(turn), do: List.last(turn.messages).content
 
   defp you_prefix(text), do: text |> String.split("\n\n", parts: 2) |> hd()
@@ -81,7 +102,7 @@ defmodule TalesForge.Game.CharacterVoice.WitnessInterjectionTest do
   end
 
   defp social(game_id) do
-    line = "I intimidate #{@aldo_name}"
+    line = "I persuade #{@aldo_name}"
 
     action =
       PlayerAction.encode(%PlayerAction{
@@ -89,7 +110,7 @@ defmodule TalesForge.Game.CharacterVoice.WitnessInterjectionTest do
         action: %SingleAction{
           action_type: :other,
           target: nil,
-          parameters: %{"skill" => "intimidation"}
+          parameters: %{"skill" => "persuasion"}
         }
       })
 
@@ -146,8 +167,12 @@ defmodule TalesForge.Game.CharacterVoice.WitnessInterjectionTest do
     end
 
     test "2: a pressing one-to-one turn, and a tense or guarded mood, has no interjection" do
+      # Low trust makes the addressed character guarded, a state that the old
+      # mind-step trigger could turn into an interjection.
       game_id = open([@marit, @brenna])
+      :ok = GameTalk.setup(game_id, @aldo, %{trust: -0.5})
       turn = say(game_id, @press_private)
+      assert turn.mind_step.deltas.mood in ["tense", "guarded"]
       assert Map.get(turn.mind_step, :interjection) == nil
       refute user(turn) =~ "Someone steps in"
       refute Trace.format(turn.mind_step) =~ "interjection"
@@ -182,7 +207,23 @@ defmodule TalesForge.Game.CharacterVoice.WitnessInterjectionTest do
     end
 
     test "5: an open threat in front of others lets one witness step in" do
-      turn = say(open([@marit, @brenna]), "#{@aldo_name}, tell me the truth or I will kill you.")
+      words = "#{@aldo_name}, tell me the truth or I will kill you."
+      turn = act(open([@marit, @brenna]), words, {:speak, %{"skill" => "intimidation"}})
+      assert %{slug: slug} = turn.mind_step.interjection
+      assert slug in [@marit, @brenna]
+      assert user(turn) =~ "## Someone steps in"
+    end
+
+    test "a question about a killing stays private" do
+      for words <- ["#{@aldo_name}, who killed the miller?", "The wolves attacked the wagon."] do
+        turn = say(open([@marit, @brenna]), words)
+        assert Map.get(turn.mind_step, :interjection) == nil
+        refute user(turn) =~ "## Someone steps in"
+      end
+    end
+
+    test "an attack that the player does lets one witness step in" do
+      turn = act(open([@marit, @brenna]), "I punch #{@aldo_name}.", {:combat, %{}})
       assert %{slug: slug} = turn.mind_step.interjection
       assert slug in [@marit, @brenna]
       assert user(turn) =~ "## Someone steps in"
