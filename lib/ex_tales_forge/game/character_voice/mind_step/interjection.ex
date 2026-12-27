@@ -1,38 +1,29 @@
 defmodule TalesForge.Game.CharacterVoice.MindStep.Interjection do
   @moduledoc """
-  Witness interjection (#1257): when the player pushes the addressed
-  character hard, one present witness steps in with one short line.
+  Witness interjection (#1257, #1311): one present witness steps in with one
+  short line only when the player makes the exchange public.
   """
 
   alias TalesForge.Characters
+  alias TalesForge.Game.CharacterVoice.MindStep.Interjection.Public
   alias TalesForge.Game.Chronicle.Facts
   alias TalesForge.Game.Chronicle.Session
 
   @spec put(map() | nil, map()) :: map() | nil
   def put(%{deltas: deltas, character_id: slug} = step, %{session: game} = turn) do
-    if triggered?(deltas) do
-      rows = turn.chronicle ++ turn.facts
-      me = Session.id(game.id, slug) || slug
-      place = Facts.place(rows, me)
-      witnesses = deltas |> Map.get(:witnesses, []) |> Enum.flat_map(&witness(game.id, &1, place))
-      Map.put(step, :interjection, decide(witnesses, turn.number))
-    else
-      step
+    case Public.witnesses(turn, Map.get(deltas, :witnesses, [])) do
+      [] ->
+        step
+
+      slugs ->
+        rows = turn.chronicle ++ turn.facts
+        place = Facts.place(rows, Session.id(game.id, slug) || slug)
+        witnesses = Enum.flat_map(slugs, &witness(game.id, &1, place))
+        Map.put(step, :interjection, decide(witnesses, turn.number))
     end
   end
 
   def put(step, _turn), do: step
-
-  @spec triggered?(map()) :: boolean()
-  def triggered?(deltas) do
-    roll = Map.get(deltas, :roll)
-
-    (is_number(deltas[:trust_delta]) and deltas.trust_delta <= -0.15) or
-      (is_number(deltas[:pressure]) and deltas.pressure >= 2) or
-      deltas[:strategy] in ["leave", "threaten_quietly"] or
-      deltas[:mood] in ["cornered", "angry"] or
-      (is_map(roll) and roll[:outcome] in ["success", "failure"])
-  end
 
   @spec pick([map()], integer() | nil) :: map() | nil
   def pick(witnesses, turn) do
@@ -46,11 +37,8 @@ defmodule TalesForge.Game.CharacterVoice.MindStep.Interjection do
 
   defp decide(witnesses, turn) do
     case pick(witnesses, turn) do
-      nil ->
-        :cooldown
-
-      w ->
-        %{slug: w.slug, name: w.name, turn: turn}
+      nil -> :cooldown
+      w -> %{slug: w.slug, name: w.name, turn: turn}
     end
   end
 
