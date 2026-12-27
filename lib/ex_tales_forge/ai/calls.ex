@@ -33,7 +33,7 @@ defmodule TalesForge.AI.Calls do
   @ticks_per_micro_usd 10_000
   @day_zone "Europe/Stockholm"
   # Playtest bot calls: outside the session cap and the game's cost figures.
-  @bot_purposes ~w(persona scorer persona_interview)
+  @bot_purposes ~w(persona scorer persona_interview conversation)
   @default_persona_run_micro_usd 500_000
 
   @doc """
@@ -57,20 +57,20 @@ defmodule TalesForge.AI.Calls do
     |> Map.merge(%{cost_micro_usd: cost, cost_source: source})
     |> then(&AICall.changeset(%AICall{}, &1))
     |> Repo.insert_isolated()
-    |> case do
-      {:ok, _} ->
-        :ok
-
-      {:error, changeset} ->
-        Logger.warning(
-          "ai_call not recorded model=#{attrs.model} errors=#{inspect(changeset.errors)}"
-        )
-    end
+    |> log_insert_error(attrs)
   rescue
     e ->
       Logger.error(
         "ai_call not recorded model=#{inspect(attrs[:model])} error=#{Exception.message(e)}"
       )
+  end
+
+  defp log_insert_error({:ok, _row}, _attrs), do: :ok
+
+  defp log_insert_error({:error, changeset}, attrs) do
+    Logger.warning(
+      "ai_call not recorded model=#{attrs.model} errors=#{inspect(changeset.errors)}"
+    )
   end
 
   @doc "Call type implied by a model name (see `record/1`)."
@@ -369,7 +369,7 @@ defmodule TalesForge.AI.Calls.TeamSession do
   alias TalesForge.Game.Schemas.GameSession
   alias TalesForge.Repo
 
-  @bot_purposes ~w(persona scorer persona_interview)
+  @bot_purposes ~w(persona scorer persona_interview conversation)
 
   @doc "The session cap for this call, or nil when it does not apply."
   @spec session_limit(Ecto.UUID.t() | nil, String.t(), keyword()) :: integer() | nil

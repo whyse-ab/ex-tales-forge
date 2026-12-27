@@ -23,7 +23,7 @@ defmodule TalesForge.CostsTest do
 
   describe "buckets" do
     test "game is every purpose that isn't a bot purpose" do
-      assert Calls.buckets() == ["game", "persona", "scorer", "persona_interview"]
+      assert Calls.buckets() == ["game", "persona", "scorer", "persona_interview", "conversation"]
       assert Calls.bucket("gm") == "game"
       assert Calls.bucket("intent") == "game"
       assert Calls.bucket("scene") == "game"
@@ -45,7 +45,8 @@ defmodule TalesForge.CostsTest do
                "game" => %{calls: 4, cost_micro_usd: 1_500, capped: 1, errors: 1},
                "persona" => %{calls: 2, cost_micro_usd: 50, capped: 1, errors: 0},
                "scorer" => %{calls: 0, cost_micro_usd: 0, capped: 0, errors: 0},
-               "persona_interview" => %{calls: 1, cost_micro_usd: 70, capped: 0, errors: 0}
+               "persona_interview" => %{calls: 1, cost_micro_usd: 70, capped: 0, errors: 0},
+               "conversation" => %{calls: 0, cost_micro_usd: 0, capped: 0, errors: 0}
              }
     end
   end

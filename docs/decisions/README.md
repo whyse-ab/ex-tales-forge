@@ -156,3 +156,4 @@ Each file has:
 - [0141, One-to-one talk stays private to the addressed character](0141-one-to-one-talk-stays-private.md)
 - [0142, Moves, doors and clarify questions follow what the player said](0142-moves-doors-and-clarify-follow-the-players-words.md)
 - [0143, Searching reveals hidden things through Observe](0143-searching-reveals-hidden-things.md)
+- [0144, Off-game conversations between two characters in admin](0144-off-game-conversations-in-admin.md)

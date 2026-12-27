@@ -69,5 +69,8 @@ Rename **DB** and **Data** names in a separate issue per name, not as a sweep.
 | `scene` | A stretch of play in one place with the characters present there. | | |
 | `search` | The player action (`/search`) that looks for hidden things in the current place. It is a contested `Observe` on the `hidden` and `revealed` facts (decisions 0060 and 0138). | | |
 | `hiding spot` | The optional place words on the `hidden` fact of a hidden thing, such as "behind the bar", with an optional difficulty. A targeted search compares the player's words with it. | | |
+| `conversation` | An off-game talk between two characters, run from admin to tune character setups and prompts (decision 0144). | | |
+| `scenario` | The place and brief situation that frame a conversation (decision 0144). | | |
+| `setup` | One character's starting state for a conversation: its character data and its goal (decision 0144). | | |
 
 Decision: [0074, Domain vocabulary](decisions/0074-domain-vocabulary.md).

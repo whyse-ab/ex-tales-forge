@@ -25,6 +25,7 @@ defmodule TalesForge.Application do
       TalesForge.Ops.Admin.Online.Peer,
       {Task.Supervisor, name: TalesForge.Ops.Playtest.Supervisor},
       {Task.Supervisor, name: TalesForge.Ops.Playtest.SeriesSupervisor},
+      {Task.Supervisor, name: TalesForge.Ops.Conversations.Supervisor},
       {Task.Supervisor, name: TalesForge.AI.Jev.Supervisor},
       TalesForge.Accounts.AdminAuth.MembershipCache,
       TalesForgeWeb.Endpoint,

@@ -116,6 +116,12 @@ public TalesForge.Ops.Maintenance
 # 897 the module was in no area (Fredrik's decision in issue 897).
 public TalesForge.Ops.WorkflowClient
 
+# Off-game conversations between two characters in admin (issue 1316).
+[ops.conversations]
+files lib/ex_tales_forge/ops/conversations.ex
+files lib/ex_tales_forge/ops/conversations/
+public TalesForge.Ops.Conversations
+
 [ops.playtest]
 files lib/ex_tales_forge/ops/playtest/
 public TalesForge.Ops.Playtest

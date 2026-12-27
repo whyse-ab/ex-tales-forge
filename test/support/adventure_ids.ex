@@ -7,6 +7,8 @@ defmodule TalesForge.AdventureIds do
 
   @adventure "tin_valley"
 
+  def adventure_id, do: @adventure
+
   def adventure(features \\ []), do: Pack.load(@adventure, features)
 
   def player_id, do: adventure().player_character["id"]

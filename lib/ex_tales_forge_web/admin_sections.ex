@@ -64,6 +64,13 @@ defmodule TalesForgeWeb.AdminSections do
           nav: true
         },
         %{
+          label: "Conversations",
+          path: "/admin/play/conversations",
+          kind: :live,
+          key: "conversations",
+          nav: true
+        },
+        %{
           label: "Players and waitlist",
           path: "/admin/play/players",
           kind: :live,
