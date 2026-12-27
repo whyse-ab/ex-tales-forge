@@ -19,7 +19,7 @@ defmodule TalesForge.Accounts.ReviewerAuthTest do
   test "a 20-character code is on" do
     Application.put_env(:ex_tales_forge, :reviewer_access, code: @long, until: @until)
     assert ReviewerAuth.enabled?()
-    assert ReviewerAuth.check_code(@long) == :ok
+    assert {:ok, "reviewer:" <> _} = ReviewerAuth.check_code(@long)
   end
 
   test "a shorter code stays off" do

@@ -8,30 +8,21 @@ defmodule TalesForge.Accounts.ReviewerAuth do
   (`TalesForge.Accounts.PlayerAuth.viewer/1`).
   """
 
+  alias TalesForge.Accounts.ReviewerCodes
+
   @min_code_length 20
 
   @doc "True while the code is at least #{@min_code_length} characters and the end date has not passed."
   @spec enabled?(Date.t()) :: boolean()
   def enabled?(today \\ Date.utc_today()) do
     config = Application.get_env(:ex_tales_forge, :reviewer_access, [])
-    present?(config[:code]) and on_or_before?(today, config[:until])
+
+    ReviewerCodes.any_code?(config) and on_or_before?(today, config[:until])
   end
 
-  @doc "`:ok` for the right code while the login is on. A wrong code waits a moment first."
-  @spec check_code(term()) :: :ok | :error
-  def check_code(code) do
-    expected = Application.get_env(:ex_tales_forge, :reviewer_access, [])[:code]
-
-    if is_binary(code) and enabled?() and Plug.Crypto.secure_compare(code, expected) do
-      :ok
-    else
-      Process.sleep(Application.get_env(:ex_tales_forge, :reviewer_failure_delay_ms, 1_000))
-      :error
-    end
-  end
-
-  defp present?(value),
-    do: is_binary(value) and String.length(String.trim(value)) >= @min_code_length
+  @doc "The owner for the right code while the login is on. A wrong code waits a moment first."
+  @spec check_code(term()) :: {:ok, String.t()} | :error
+  def check_code(code), do: ReviewerCodes.check(code, enabled?())
 
   defp on_or_before?(today, until) when is_binary(until) do
     case Date.from_iso8601(String.trim(until)) do
@@ -92,7 +83,11 @@ defmodule TalesForge.Accounts.ReviewerAuth.Boot do
   @spec viewer(map()) :: Viewer.t() | nil
   def viewer(%{@session_key => owner}) do
     if owner?(owner) and ReviewerAuth.enabled?() do
-      %Viewer{owner: owner, team?: false, label: "Reviewer"}
+      %Viewer{
+        owner: owner,
+        team?: false,
+        label: TalesForge.Accounts.ReviewerCodes.viewer_label(owner)
+      }
     end
   end
 
