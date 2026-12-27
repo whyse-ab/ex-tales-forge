@@ -1,5 +1,6 @@
 {
   "id": "guild_steward",
+  "sex": "male",
   "derive": {
     "race": "human",
     "standing": "merchant",

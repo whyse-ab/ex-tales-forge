@@ -61,4 +61,10 @@ defmodule TalesForge.Game.Chronicle.Talk.Narration do
 
   @doc "The narrator input `narration` as text (`TalesForge.Game.Chronicle.Talk.Narration.Text.text/1`)."
   defdelegate text(narration), to: Text
+  @spec refusal_place(map(), [Facts.row()], String.t()) :: String.t() | nil
+  def refusal_place(%{outcome: {:refused, _reason}}, rows, actor) do
+    TalesForge.Game.Rules.Movement.name(Facts.world(rows), Facts.place(rows, actor))
+  end
+
+  def refusal_place(_said, _rows, _actor), do: nil
 end

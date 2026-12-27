@@ -53,6 +53,7 @@ defmodule TalesForge.Game.Intent.Clarify do
   "Do you want to …?" prompt. See `docs/design-trade-offers.md`.
   """
 
+  alias __MODULE__.Supported
   alias TalesForge.AI.Jev
   alias TalesForge.Game.Actions.SingleAction
 
@@ -199,7 +200,8 @@ defmodule TalesForge.Game.Intent.Clarify do
   # --- the action read ----------------------------------------------------
 
   defp action_decision(%Input{band: :clarify} = input) do
-    candidates = candidates(input.reading, input.candidates)
+    candidates = Supported.keep(candidates(input.reading, input.candidates), input)
+
     {npc_id, npc} = addressed(input)
 
     {:clarify,

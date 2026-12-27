@@ -288,7 +288,7 @@ defmodule TalesForge.Game.Context do
   defp clarify_section(clarify) do
     """
     ## Player's intent: unclear, nothing happened
-    The player said: "#{clarify["words"]}" It was unclear what they meant, so nothing happened: no item and no coins changed hands, and nobody did anything for them. #{asker(clarify)} asks a short clarifying question in character, echoing the player's own words, and offers what they might mean: #{Enum.join(List.wrap(clarify["candidates"]), "; or ")}. (For example: "A meal? You hungry? Stew or bread and cheese?" or "Yes to the ale, or the kindling?") Do not narrate any of them as done.
+    The player said: "#{clarify["words"]}" It was unclear what they meant, so nothing happened: no item and no coins changed hands, and nobody did anything for them. #{asker(clarify)} asks a short clarifying question in character, echoing the player's own words, and offers what they might mean: #{Enum.join(List.wrap(clarify["candidates"]), "; or ")}. Offer only the meanings listed here. Do not narrate any of them as done.
     """
   end
 

@@ -44,7 +44,7 @@ defmodule TalesForge.Game.Chronicle.GridAsk do
   end
 
   defp check(rows, %Command{verb: :go} = command, opts),
-    do: GridWalk.with_opts(opts, fn -> Commands.Go.run(rows, command.actor, command) end)
+    do: GridWalk.with_opts(opts, fn -> Commands.Go.Free.run(rows, command.actor, command) end)
 
   defp world_opts(session_id, rows, actor) do
     case GridPositions.world_for(session_id, actor, Facts.place(rows, actor)) do

@@ -1,5 +1,6 @@
 {
   "id": "innkeep",
+  "sex": "female",
   "derive": {"race": "human", "standing": "commoner", "occupation": "innkeep"},
   "fee_copper": 50,
   "motivations": {

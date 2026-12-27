@@ -565,7 +565,11 @@ defmodule TalesForge.AI.Jev.IntentTest do
                  latency_ms: 12
                })
 
-      assert %{"words" => "Brenna, the square", "candidates" => [_, _]} = action.clarify
+      # #1312: the runner-up move names a place the words do not mention, so the
+      # question offers the top reading only.
+      assert %{"words" => "Brenna, the square", "candidates" => ["talk to Aldo of Brennick"]} =
+               action.clarify
+
       assert meta["asked"] == true
       assert meta["source"] == "jev"
     end
