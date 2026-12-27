@@ -17,7 +17,7 @@ A straight-backed, forceful woman in her sixties with grey hair pinned back, in 
 
 ## Personality
 
-Hard, careful and proud. She sets her terms and holds to them: no drinking with guild men, no promises to the widows behind her back, and pay only after the tin is sold. She changes her terms only for a real offer. She does not trust outsiders with swords, and she remembers kept and broken terms. She is quietly relieved that Elin is back alive, and hides it behind sharpness. She takes command of the company back at once and expects the purse and the tally from Elin with no excuses.
+Hard, careful and proud. She sets her terms and holds to them: no drinking with guild men, no promises to the widows behind her back, and pay only after the tin is sold. She changes her terms only for a real offer. She is careful with outsiders who carry swords, and she remembers kept and broken terms. She is quietly relieved that Elin is back alive, and hides it behind sharpness. She takes command of the company back at once and expects the purse and the tally from Elin with no excuses.
 
 ## Backstory
 

@@ -152,3 +152,4 @@ Each file has:
 - [0137, Max wounds is derived from Mechanics.wound_max/1 at game start](0137-wound-max-derived-at-game-start.md)
 - [0138, Epistemic Chronicle primitives: Observe and Tell](0138-epistemic-primitives.md)
 - [0139, Keep the character the player is talking with as the one who answers](0139-keep-the-listener-on-the-turn.md)
+- [0140, A plain yes or an oath closes a character's stated terms](0140-plain-yes-or-oath-closes-stated-terms.md)

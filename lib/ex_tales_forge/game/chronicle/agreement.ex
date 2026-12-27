@@ -1,12 +1,13 @@
 defmodule TalesForge.Game.Chronicle.Agreement do
   @moduledoc """
-  Accepting the terms a character stated (#1276): Elixir reads the player's
-  words and the listener's last reply, and the turn books one `agreed` fact.
+  Accepting the terms a character stated (#1276, #1310): Elixir reads the
+  player's words and the terms the listener stated, and books one `agreed` fact.
   """
 
   import Ecto.Query
 
   alias TalesForge.Game.Actions.PlayerAction
+  alias TalesForge.Game.Chronicle.Agreement.Words
   alias TalesForge.Game.Chronicle.Cast
   alias TalesForge.Game.Chronicle.Facts
   alias TalesForge.Game.Chronicle.Offers
@@ -16,41 +17,10 @@ defmodule TalesForge.Game.Chronicle.Agreement do
   alias TalesForge.Game.Turn.State
   alias TalesForge.Repo
 
-  @number "\\d+|an?|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty"
-  @amount ~r/\b(#{@number})\s+(coppers?|silvers?|gold)\b/u
-
-  @numbers %{
-    "a" => 1,
-    "an" => 1,
-    "one" => 1,
-    "two" => 2,
-    "three" => 3,
-    "four" => 4,
-    "five" => 5,
-    "six" => 6,
-    "seven" => 7,
-    "eight" => 8,
-    "nine" => 9,
-    "ten" => 10,
-    "eleven" => 11,
-    "twelve" => 12,
-    "fifteen" => 15,
-    "twenty" => 20
-  }
-
-  @accepts [
-    ~r/(?<!\bno )(?<!\bnot )\bdeal\b(?!\s+with)/u,
-    ~r/(?<!\bnot )\bagreed\b/u,
-    ~r/(?<!\bnot )(?<!\bdont )\b(?:i|we)\s+accept\b/u,
-    ~r/\b(?:#{@number})\s+(?:coppers?|silvers?|gold)(?:\s+each)?\s+it\s+is\b/u
-  ]
-
-  @counter ~r/\b(?:how|what)\s+about\b|\binstead\b|\bcounter/u
-
   @spec apply(State.t()) :: State.t()
   def apply(%State{} = turn) do
     case accepted(turn) do
-      {player, listener, reply} -> turn |> unskilled() |> book({player, listener, reply})
+      {player, listener, terms} -> turn |> unskilled() |> book({player, listener, terms})
       nil -> turn
     end
   end
@@ -58,9 +28,9 @@ defmodule TalesForge.Game.Chronicle.Agreement do
   @spec accepted(State.t()) :: {String.t(), String.t(), String.t()} | nil
   def accepted(%State{} = turn) do
     with %{words: words} <- Say.read(turn),
-         {player, listener, reply} <- stated(turn),
-         true <- accepts?(words, reply) do
-      {player, listener, reply}
+         {player, listener, terms} <- stated(turn),
+         true <- Words.accepts?(words, terms) do
+      {player, listener, terms}
     else
       _no_acceptance -> nil
     end
@@ -73,31 +43,18 @@ defmodule TalesForge.Game.Chronicle.Agreement do
     with true <- is_binary(player),
          nil <- Offers.open(rows, player),
          %{"listener" => listener} when is_binary(listener) <- last_said(rows, player),
-         reply when is_binary(reply) <- last_reply(session.id, {player, listener}, number) do
-      {player, listener, reply}
+         terms when is_binary(terms) <- stated_terms(session.id, {player, listener}, number) do
+      {player, listener, terms}
     else
       _none -> nil
     end
   end
 
-  @spec accepts?(String.t(), String.t()) :: boolean()
-  def accepts?(words, reply) do
-    words = normalize(words)
-    reply = normalize(reply)
-    stated = amounts(reply)
-    named = amounts(words)
-
-    (stated != [] or Regex.match?(~r/\bterms?\b/u, reply)) and
-      Enum.any?(@accepts, &Regex.match?(&1, words)) and
-      not Regex.match?(@counter, words) and
-      Enum.all?(named, &(&1 in stated))
-  end
-
   defp last_said(rows, player),
     do: rows |> Facts.facts("said") |> Enum.filter(&(&1["speaker"] == player)) |> List.last()
 
-  defp last_reply(session_id, {player, listener}, number) do
-    Repo.one(
+  defp stated_terms(session_id, {player, listener}, before) do
+    Repo.all(
       from e in SessionEvent,
         join: t in Turn,
         on: t.game_session_id == e.game_session_id and t.turn_number == e.turn_number,
@@ -105,11 +62,11 @@ defmodule TalesForge.Game.Chronicle.Agreement do
         where: fragment("?->>'fact'", e.payload) == "said",
         where: fragment("?->>'speaker'", e.payload) == ^player,
         where: fragment("?->>'listener'", e.payload) == ^listener,
-        where: e.turn_number < ^number,
+        where: e.turn_number < ^before,
         order_by: [desc: e.turn_number],
-        limit: 1,
         select: t.narrative
     )
+    |> Enum.find(&(is_binary(&1) and Words.states_terms?(&1)))
   end
 
   defp unskilled(%State{intent: %PlayerAction{action: action} = intent} = turn) do
@@ -117,43 +74,24 @@ defmodule TalesForge.Game.Chronicle.Agreement do
     %{turn | intent: %{intent | action: %{action | parameters: parameters}}}
   end
 
-  defp book(%State{} = turn, {player, listener, reply}) do
+  defp book(%State{} = turn, {player, listener, terms}) do
     fact = %{
       kind: "chronicle.fact",
       tick: Facts.tick(State.rows(turn)),
       actor: player,
-      payload: %{"fact" => "agreed", "who" => player, "with" => listener, "terms" => reply}
+      payload: %{"fact" => "agreed", "who" => player, "with" => listener, "terms" => terms}
     }
 
     %{turn | facts: turn.facts ++ [fact]}
   end
 
-  defp amounts(text) do
-    for [_, n, unit] <- Regex.scan(@amount, text), do: {count(n), String.trim_trailing(unit, "s")}
-  end
-
-  defp count(n) do
-    case Integer.parse(n) do
-      {q, ""} -> q
-      _word -> @numbers[n]
-    end
-  end
-
-  defp normalize(text) do
-    text
-    |> String.downcase()
-    |> String.replace(["’", "'"], "")
-    |> String.split(~r/[^\p{L}\p{N}]+/u, trim: true)
-    |> Enum.join(" ")
-  end
-
   @spec prompt_line(String.t(), String.t(), String.t()) :: String.t() | nil
   def prompt_line(session_id, me, player) do
     case this_turn(session_id, {player, me}) do
-      {words, reply} ->
-        if open?(session_id, player) or not accepts?(words, reply),
+      {words, terms} ->
+        if open?(session_id, player) or not Words.accepts?(words, terms),
           do: earlier(session_id, player, me),
-          else: closed(reply)
+          else: closed(terms)
 
       nil ->
         earlier(session_id, player, me)
@@ -185,8 +123,8 @@ defmodule TalesForge.Game.Chronicle.Agreement do
 
     case said do
       {^listener, words} ->
-        case last_reply(session_id, {player, listener}, next) do
-          reply when is_binary(reply) -> {words, reply}
+        case stated_terms(session_id, {player, listener}, next) do
+          terms when is_binary(terms) -> {words, terms}
           _none -> nil
         end
 
@@ -208,15 +146,14 @@ defmodule TalesForge.Game.Chronicle.Agreement do
           select: fragment("?->>'terms'", e.payload)
       )
 
-    if is_binary(terms) do
-      "## The deal is closed\nEarlier, the player accepted your stated terms: \"#{String.trim(terms)}\" " <>
-        "The deal is closed. Do not reopen the same terms unless the player changes them."
-    end
+    if is_binary(terms), do: line("Earlier, the player", terms)
   end
 
-  defp closed(reply) do
-    "## The deal is closed\nThe player accepted your stated terms: \"#{String.trim(reply)}\" " <>
+  defp closed(terms), do: line("The player", terms)
+
+  defp line(who, terms) do
+    "## The deal is closed\n#{who} accepted your stated terms or swore to them: \"#{String.trim(terms)}\" " <>
       "The deal is closed. Confirm it in one line and move on to what comes next. " <>
-      "Do not state the terms again as if they were still open."
+      "Do not state the terms again as if they were still open, and do not ask for the oath again."
   end
 end
