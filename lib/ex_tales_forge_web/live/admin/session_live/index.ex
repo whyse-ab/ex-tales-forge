@@ -86,7 +86,7 @@ defmodule TalesForgeWeb.AdminLive.SessionLive.Index do
             <tr :for={row <- @sessions}>
               <td class="px-4 py-3 font-medium text-[var(--paper-ink)]">{row.session.name}</td>
               <td class="px-4 py-3">
-                {TalesForge.Accounts.ReviewerCodes.player_name(row.session.owner)}
+                {TalesForge.Accounts.player_name(row.session.owner)}
               </td>
               <td class="px-4 py-3">{row.session.status}</td>
               <td class="px-4 py-3">{row.character_name}</td>

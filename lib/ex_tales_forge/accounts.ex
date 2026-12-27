@@ -20,4 +20,8 @@ defmodule TalesForge.Accounts do
   above. Each of these calls is in `.github/areas-allowlist.txt`. A later
   issue moves the calls to this module.
   """
+
+  @doc false
+  @spec player_name(term()) :: String.t()
+  defdelegate player_name(owner), to: TalesForge.Accounts.Players
 end

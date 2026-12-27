@@ -7,6 +7,9 @@ defmodule TalesForge.Accounts.ReviewerCodes do
   @label_prefix "reviewer:label:"
   @label_pattern ~r/\A[a-z0-9_-]+\z/
 
+  @spec min_code_length() :: pos_integer()
+  def min_code_length, do: @min_code_length
+
   @spec named_codes(term()) :: [{String.t(), String.t()}]
   def named_codes(raw) when is_binary(raw) do
     raw
@@ -35,7 +38,9 @@ defmodule TalesForge.Accounts.ReviewerCodes do
         drop("the label " <> label <> " uses characters outside a-z, 0-9, - and _")
 
       String.length(code) < @min_code_length ->
-        drop("the code of reviewer " <> label <> " is shorter than 20 characters")
+        drop(
+          "the code of reviewer " <> label <> " is shorter than #{@min_code_length} characters"
+        )
 
       true ->
         [{label, code}]
@@ -92,7 +97,8 @@ defmodule TalesForge.Accounts.ReviewerCodes do
     :error
   end
 
-  defp long_enough?(value),
+  @spec long_enough?(term()) :: boolean()
+  def long_enough?(value),
     do: is_binary(value) and String.length(String.trim(value)) >= @min_code_length
 
   defp match(code, shared, named) do
@@ -112,30 +118,13 @@ defmodule TalesForge.Accounts.ReviewerCodes do
     end
   end
 
-  defp label(@label_prefix <> label) do
+  @spec named_label(term()) :: String.t() | nil
+  def named_label(@label_prefix <> label) do
     if valid_label?(label), do: label
   end
 
-  defp label(_owner), do: nil
+  def named_label(_owner), do: nil
 
   @spec viewer_label(term()) :: String.t()
-  def viewer_label(owner), do: label(owner) || "Reviewer"
-
-  @spec player_name(term()) :: String.t()
-  def player_name(owner) when is_binary(owner) do
-    cond do
-      label = label(owner) -> label
-      reviewer?(owner) -> "Reviewer"
-      player = TalesForge.Accounts.Players.get(owner) -> x_name(player)
-      true -> owner
-    end
-  end
-
-  def player_name(_owner), do: "Team"
-
-  defp reviewer?("reviewer:" <> rest), do: rest != ""
-  defp reviewer?(_owner), do: false
-
-  defp x_name(%{x_username: username}) when is_binary(username) and username != "", do: username
-  defp x_name(_player), do: "Team"
+  def viewer_label(owner), do: named_label(owner) || "Reviewer"
 end

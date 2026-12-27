@@ -1,4 +1,5 @@
 defmodule TalesForgeWeb.ReviewerCodesTest do
+  # async: false - the test changes the global :reviewer_access application env
   use TalesForgeWeb.ConnCase, async: false
 
   import ExUnit.CaptureLog
@@ -175,7 +176,7 @@ defmodule TalesForgeWeb.ReviewerCodesTest do
     assert has_element?(view, "tr", "anna")
     assert has_element?(view, "tr", "Reviewer")
     assert has_element?(view, "tr", "tf-tester")
-    assert TalesForge.Accounts.ReviewerCodes.player_name(nil) == "Team"
+    assert TalesForge.Accounts.player_name(nil) == "Team"
   end
 
   test "7: request logs of a named-code sign-in do not contain the code" do

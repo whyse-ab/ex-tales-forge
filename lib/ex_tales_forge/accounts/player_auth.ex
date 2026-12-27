@@ -36,7 +36,7 @@ defmodule TalesForge.Accounts.PlayerAuth do
 
   @doc "Starts a reviewer session with its own owner key. Other identities are dropped."
   @spec put_reviewer(Plug.Conn.t(), String.t()) :: Plug.Conn.t()
-  def put_reviewer(conn, owner \\ Boot.new_owner()) do
+  def put_reviewer(conn, owner) do
     conn
     |> clear_session()
     |> Plug.Conn.configure_session(renew: true)

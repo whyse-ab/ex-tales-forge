@@ -10,9 +10,7 @@ defmodule TalesForge.Accounts.ReviewerAuth do
 
   alias TalesForge.Accounts.ReviewerCodes
 
-  @min_code_length 20
-
-  @doc "True while the code is at least #{@min_code_length} characters and the end date has not passed."
+  @doc "True while the code is at least #{ReviewerCodes.min_code_length()} characters and the end date has not passed."
   @spec enabled?(Date.t()) :: boolean()
   def enabled?(today \\ Date.utc_today()) do
     config = Application.get_env(:ex_tales_forge, :reviewer_access, [])
@@ -42,7 +40,6 @@ defmodule TalesForge.Accounts.ReviewerAuth.Boot do
   alias TalesForge.Accounts.ReviewerAuth
   alias TalesForge.Game.Tales.Viewer
 
-  @min_code_length 20
   @session_key "reviewer"
 
   @spec session_key() :: String.t()
@@ -54,7 +51,7 @@ defmodule TalesForge.Accounts.ReviewerAuth.Boot do
 
     cond do
       trimmed == "" -> :blank
-      String.length(trimmed) < @min_code_length -> :too_short
+      not TalesForge.Accounts.ReviewerCodes.long_enough?(trimmed) -> :too_short
       true -> {:ok, trimmed}
     end
   end
@@ -65,16 +62,12 @@ defmodule TalesForge.Accounts.ReviewerAuth.Boot do
   def log_setup(raw \\ System.get_env("REVIEWER_ACCESS_CODE")) do
     if accept_code(raw) == :too_short do
       Logger.warning(
-        "REVIEWER_ACCESS_CODE is shorter than #{@min_code_length} characters; the reviewer login stays off."
+        "REVIEWER_ACCESS_CODE is shorter than #{TalesForge.Accounts.ReviewerCodes.min_code_length()} characters; the reviewer login stays off."
       )
     end
 
     :ok
   end
-
-  @spec new_owner() :: String.t()
-  def new_owner,
-    do: "reviewer:" <> Base.url_encode64(:crypto.strong_rand_bytes(16), padding: false)
 
   @spec owner?(term()) :: boolean()
   def owner?("reviewer:" <> rest), do: rest != ""

@@ -98,7 +98,6 @@ public TalesForge.AI.Image
 files lib/ex_tales_forge/accounts.ex
 files lib/ex_tales_forge/accounts/
 public TalesForge.Accounts
-public TalesForge.Accounts.ReviewerCodes
 
 [ops]
 files lib/ex_tales_forge/ops.ex
