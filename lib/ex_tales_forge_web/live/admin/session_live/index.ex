@@ -74,6 +74,7 @@ defmodule TalesForgeWeb.AdminLive.SessionLive.Index do
           <thead class="bg-[var(--paper-panel)] text-left text-[var(--paper-muted)]">
             <tr>
               <th class="px-4 py-2">Name</th>
+              <th class="px-4 py-2">Player</th>
               <th class="px-4 py-2">Status</th>
               <th class="px-4 py-2">Character</th>
               <th class="px-4 py-2">Location</th>
@@ -84,6 +85,9 @@ defmodule TalesForgeWeb.AdminLive.SessionLive.Index do
           <tbody class="divide-y divide-[var(--paper-rule)] bg-[var(--paper-bg)]">
             <tr :for={row <- @sessions}>
               <td class="px-4 py-3 font-medium text-[var(--paper-ink)]">{row.session.name}</td>
+              <td class="px-4 py-3">
+                {TalesForge.Accounts.player_name(row.session.owner)}
+              </td>
               <td class="px-4 py-3">{row.session.status}</td>
               <td class="px-4 py-3">{row.character_name}</td>
               <td class="px-4 py-3">{row.location_name}</td>

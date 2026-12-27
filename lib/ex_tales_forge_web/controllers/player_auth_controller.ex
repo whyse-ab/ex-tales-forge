@@ -66,9 +66,9 @@ defmodule TalesForgeWeb.PlayerAuthController do
   @spec reviewer(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def reviewer(conn, params) do
     case ReviewerAuth.check_code(params["code"]) do
-      :ok ->
+      {:ok, owner} ->
         conn
-        |> PlayerAuth.put_reviewer()
+        |> PlayerAuth.put_reviewer(owner)
         |> put_flash(:info, "Signed in as a reviewer.")
         |> redirect(to: ~p"/")
 

@@ -14,6 +14,9 @@ defmodule TalesForge.Accounts.Players.Profile do
 end
 
 defmodule TalesForge.Accounts.Players do
+  alias TalesForge.Accounts.ReviewerAuth.Boot
+  alias TalesForge.Accounts.ReviewerCodes
+
   @moduledoc """
   Players who sign in with X, and who may play.
 
@@ -197,4 +200,22 @@ defmodule TalesForge.Accounts.Players do
   end
 
   defp now, do: DateTime.truncate(DateTime.utc_now(), :second)
+
+  @doc false
+  @spec player_name(term()) :: String.t()
+  def player_name(owner) when is_binary(owner) do
+    ReviewerCodes.named_label(owner) || other_name(owner)
+  end
+
+  def player_name(_owner), do: "Team"
+
+  defp other_name(owner) do
+    if Boot.owner?(owner), do: "Reviewer", else: x_or_team(get(owner), owner)
+  end
+
+  defp x_or_team(%{x_username: username}, _owner) when is_binary(username) and username != "",
+    do: username
+
+  defp x_or_team(nil, owner), do: owner
+  defp x_or_team(_player, _owner), do: "Team"
 end

@@ -35,12 +35,12 @@ defmodule TalesForge.Accounts.PlayerAuth do
   end
 
   @doc "Starts a reviewer session with its own owner key. Other identities are dropped."
-  @spec put_reviewer(Plug.Conn.t()) :: Plug.Conn.t()
-  def put_reviewer(conn) do
+  @spec put_reviewer(Plug.Conn.t(), String.t()) :: Plug.Conn.t()
+  def put_reviewer(conn, owner) do
     conn
     |> clear_session()
     |> Plug.Conn.configure_session(renew: true)
-    |> Plug.Conn.put_session(@reviewer_key, Boot.new_owner())
+    |> Plug.Conn.put_session(@reviewer_key, owner)
   end
 
   @doc "Signs out: drops every identity key (GitHub, X player, reviewer)."

@@ -193,8 +193,17 @@ if config_env() != :test do
       nil
     end
 
+  # Named reviewer codes (REVIEWER_ACCESS_CODES): comma-separated label:code
+  # entries. A named code signs in with the stable owner "reviewer:label:<label>".
+  # Dropped entries are warned by label only, never by code.
+  reviewer_codes =
+    "REVIEWER_ACCESS_CODES"
+    |> System.get_env()
+    |> TalesForge.Accounts.ReviewerCodes.named_codes()
+
   config :ex_tales_forge, :reviewer_access,
     code: reviewer_code,
+    codes: reviewer_codes,
     until: System.get_env("REVIEWER_UNTIL")
 
   TalesForge.Accounts.ReviewerAuth.Boot.log_setup()

@@ -157,3 +157,4 @@ Each file has:
 - [0142, Moves, doors and clarify questions follow what the player said](0142-moves-doors-and-clarify-follow-the-players-words.md)
 - [0143, Searching reveals hidden things through Observe](0143-searching-reveals-hidden-things.md)
 - [0144, Off-game conversations between two characters in admin](0144-off-game-conversations-in-admin.md)
+- [0145, Give each reviewer their own access code](0145-each-reviewer-has-their-own-access-code.md)
