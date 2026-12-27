@@ -6,6 +6,7 @@ defmodule TalesForge.Game.Chronicle.Command.FromAnswers.Assemble do
 
   alias TalesForge.Game.Chronicle.Command
   alias TalesForge.Game.Chronicle.Commands.Grammar
+  alias TalesForge.Game.Chronicle.Commands.Grammar.Quantity
   alias TalesForge.Game.Chronicle.Facts
 
   @doc """
@@ -29,7 +30,7 @@ defmodule TalesForge.Game.Chronicle.Command.FromAnswers.Assemble do
   end
 
   def command(who, grammar, {args, text}) do
-    args = counted(grammar, args)
+    args = counted(grammar, args, text)
     Command.new(who, grammar, {named(grammar, args), text})
   end
 
@@ -38,23 +39,27 @@ defmodule TalesForge.Game.Chronicle.Command.FromAnswers.Assemble do
     |> Map.reject(fn {_name, value} -> is_nil(value) end)
   end
 
-  defp counted(grammar, args) do
+  defp counted(grammar, args, text) do
     case {Enum.find(grammar.args, &(Command.slot(&1.type) == :what)), args[:what]} do
       {%{type: type}, value} when is_binary(value) ->
-        Map.put(args, :what, count(type, value))
+        Map.put(args, :what, count(type, value, text))
 
       _other ->
         args
     end
   end
 
-  defp count(type, value) do
-    case Grammar.read(type, value |> String.downcase() |> String.split()) do
-      {:ok, {:coins, _copper} = coins} -> coins
-      {:ok, {want, item}} -> {want, cased(value, item)}
-      _unclear -> {:all, value}
-    end
+  defp count(type, value, text) do
+    Quantity.asked(
+      type,
+      Grammar.read(type, value |> String.downcase() |> String.split()),
+      {value, text}
+    )
+    |> cased_item(value)
   end
+
+  defp cased_item({want, item}, value) when is_binary(item), do: {want, cased(value, item)}
+  defp cased_item(other, _value), do: other
 
   defp cased(value, item) do
     case Regex.run(~r/#{Regex.escape(item)}/iu, value) do

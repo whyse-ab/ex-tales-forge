@@ -149,7 +149,7 @@ defmodule TalesForge.Game.Chronicle.TalkStub do
       case {Grammar.slot(arg.type), args[arg.name]} do
         {nil, _value} -> answers
         {_slot, nil} -> answers
-        {slot, {n, item}} when is_integer(n) -> Map.put(answers, slot, "#{n} #{item}")
+        {slot, {n, item}} when is_integer(n) -> Map.put(answers, slot, item)
         {slot, {:all, item}} -> Map.put(answers, slot, item)
         {slot, {:coins, copper}} -> Map.put(answers, slot, "#{copper} copper")
         {slot, value} -> Map.put(answers, slot, value)

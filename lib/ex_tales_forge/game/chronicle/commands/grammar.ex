@@ -1,4 +1,6 @@
 defmodule TalesForge.Game.Chronicle.Commands.Grammar do
+  alias __MODULE__.Quantity
+
   @moduledoc """
   The grammar of one slash command, and the one parser that reads it.
   Each command module of `TalesForge.Game.Chronicle.Commands` declares its
@@ -180,38 +182,10 @@ defmodule TalesForge.Game.Chronicle.Commands.Grammar do
   defp join(words), do: Enum.join(words, " ")
 
   # A number alone names no item.
-  defp counted(type, [word] = words) do
-    case Integer.parse(word) do
-      {_n, ""} -> :unclear
-      _word -> {:ok, coins(type, count(words))}
+  defp counted(type, words) do
+    case Quantity.leading(words) do
+      :unclear -> :unclear
+      counted -> {:ok, Quantity.coins(type, counted)}
     end
   end
-
-  defp counted(type, words), do: {:ok, coins(type, count(words))}
-
-  # `{quantity or :all, item words}`: a leading number is the quantity.
-  defp count([n | [_ | _] = rest] = words) do
-    case Integer.parse(n) do
-      {q, ""} when q > 0 -> {q, join(rest)}
-      _not_a_number -> {:all, join(words)}
-    end
-  end
-
-  defp count(words), do: {:all, join(words)}
-
-  @units %{"copper" => 1, "silver" => 10, "gold" => 500}
-
-  # An amount is a number and coin words only.
-  defp coins(:item_or_coins, {n, units} = item) when is_integer(n) do
-    words = String.split(units)
-
-    if Enum.all?(words, &Map.has_key?(@units, String.trim_trailing(&1, "s"))) do
-      unit = words |> hd() |> String.trim_trailing("s")
-      {:coins, n * @units[unit]}
-    else
-      item
-    end
-  end
-
-  defp coins(_type, item), do: item
 end
