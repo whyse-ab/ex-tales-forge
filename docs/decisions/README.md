@@ -149,3 +149,4 @@ Each file has:
 - [0134, Fast local checks before a PR; GitHub CI runs the full suite](0134-fast-local-checks-before-pr.md)
 - [0135, Accepting stated terms closes the deal, with no skill roll](0135-accepting-stated-terms-closes-the-deal.md)
 - [0136, Ground replies in stored talk only](0136-ground-replies-in-stored-talk.md)
+- [0137, Max wounds is derived from Mechanics.wound_max/1 at game start](0137-wound-max-derived-at-game-start.md)
