@@ -150,3 +150,4 @@ Each file has:
 - [0135, Accepting stated terms closes the deal, with no skill roll](0135-accepting-stated-terms-closes-the-deal.md)
 - [0136, Ground replies in stored talk only](0136-ground-replies-in-stored-talk.md)
 - [0137, Max wounds is derived from Mechanics.wound_max/1 at game start](0137-wound-max-derived-at-game-start.md)
+- [0138, Epistemic Chronicle primitives: Observe and Tell](0138-epistemic-primitives.md)
