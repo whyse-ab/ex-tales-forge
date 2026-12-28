@@ -4,6 +4,7 @@ defmodule TalesForgeWeb.AdminLive.ConversationLive.Show do
   use TalesForgeWeb, :live_view
 
   alias TalesForge.Ops.Conversations
+  alias TalesForge.Ops.Playtest
 
   @stop_reasons %{
     "talk_ended" => "A character ended the talk.",
@@ -79,6 +80,20 @@ defmodule TalesForgeWeb.AdminLive.ConversationLive.Show do
         </div>
         <div>
           <dt class="text-[var(--paper-muted)]">Adventure</dt><dd>{c.adventure_id}</dd>
+        </div>
+        <div>
+          <dt class="text-[var(--paper-muted)]">Commit</dt>
+          <dd id="commit">
+            <a
+              :if={c.git_sha}
+              id="commit-link"
+              href={Playtest.commit_url(c.git_sha)}
+              class="underline"
+            >
+              {Playtest.short_sha(c.git_sha)}
+            </a>
+            <span :if={is_nil(c.git_sha)}>unknown</span>
+          </dd>
         </div>
       </dl>
       <p :if={c.error} id="conversation-error" class="mt-2 text-sm">Error: {c.error}</p>

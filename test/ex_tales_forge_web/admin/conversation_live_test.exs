@@ -13,6 +13,10 @@ defmodule TalesForgeWeb.AdminLive.ConversationLiveTest do
   alias TalesForge.Repo
   alias TalesForge.Schemas.AICall
 
+  @full_sha "abcdef1234567890abcdef1234567890abcdef12"
+  @short_sha "abcdef1"
+  @commit_href "https://github.com/whyse-ab/ex-tales-forge/commit/" <> @full_sha
+
   setup %{conn: conn} do
     on_exit(fn ->
       for pid <- Task.Supervisor.children(TalesForge.Ops.Conversations.Supervisor),
@@ -21,6 +25,14 @@ defmodule TalesForgeWeb.AdminLive.ConversationLiveTest do
       System.put_env("LLM_PROVIDER", "mock")
       System.delete_env("XAI_API_KEY")
       Application.delete_env(:ex_tales_forge, :ai_spend_caps)
+    end)
+
+    saved_sha = System.get_env("GIT_SHA")
+
+    on_exit(fn ->
+      if saved_sha,
+        do: System.put_env("GIT_SHA", saved_sha),
+        else: System.delete_env("GIT_SHA")
     end)
 
     [a, b | _] = AdventureIds.character_ids()
@@ -456,5 +468,72 @@ defmodule TalesForgeWeb.AdminLive.ConversationLiveTest do
 
     lines_html = view |> element("#conversation-lines") |> render()
     for l <- c.lines, do: assert(lines_html =~ l["name"])
+  end
+
+  defp with_git_sha(value) do
+    if value, do: System.put_env("GIT_SHA", value), else: System.delete_env("GIT_SHA")
+  end
+
+  test "commit 1. a single conversation stores the known commit and links its short form", %{
+    conn: conn,
+    a: a,
+    b: b
+  } do
+    with_git_sha(@full_sha)
+    stub_llm(fn _kind, _user -> line("Good evening.") end)
+
+    {_, result} = start(conn, a, b)
+    c = started_id(result) |> await_done()
+    assert c.git_sha == @full_sha
+
+    {:ok, view, _html} = live(conn, ~p"/admin/play/conversations/#{c.id}")
+    assert has_element?(view, "#conversation-status", "Commit")
+    assert has_element?(view, ~s(#commit-link[href="#{@commit_href}"]), @short_sha)
+  end
+
+  test "commit 2. a single conversation with an unknown commit stores nil and shows unknown", %{
+    conn: conn,
+    a: a,
+    b: b
+  } do
+    stub_llm(fn _kind, _user -> line("Good evening.") end)
+
+    for value <- [nil, "unknown"] do
+      with_git_sha(value)
+      {_, result} = start(conn, a, b)
+      c = started_id(result) |> await_done()
+      assert is_nil(c.git_sha)
+
+      {:ok, view, _html} = live(conn, ~p"/admin/play/conversations/#{c.id}")
+      assert has_element?(view, "#commit", "unknown")
+      refute has_element?(view, "#commit-link")
+      refute has_element?(view, ~s(#commit a[href*="/commit/"]))
+    end
+  end
+
+  test "commit 4. an older conversation with no commit shows unknown", %{conn: conn, a: a, b: b} do
+    with_git_sha(@full_sha)
+
+    older =
+      %Conversation{}
+      |> Conversation.changeset(%{
+        adventure_id: AdventureIds.adventure_id(),
+        scenario: %{"text" => "An older talk."},
+        setups: %{
+          "a" => %{"id" => a, "name" => "A", "goal" => "Talk"},
+          "b" => %{"id" => b, "name" => "B", "goal" => "Talk"}
+        },
+        status: "finished"
+      })
+      |> Repo.insert!()
+
+    assert is_nil(older.git_sha)
+
+    {:ok, view, _html} = live(conn, ~p"/admin/play/conversations/#{older.id}")
+    assert has_element?(view, "#commit", "unknown")
+    refute has_element?(view, "#commit-link")
+    commit_html = view |> element("#commit") |> render()
+    refute commit_html =~ @short_sha
+    refute commit_html =~ @full_sha
   end
 end

@@ -4,6 +4,7 @@ defmodule TalesForgeWeb.AdminLive.ConversationLive.Compare do
   use TalesForgeWeb, :live_view
 
   alias TalesForge.Ops.Conversations
+  alias TalesForge.Ops.Playtest
 
   @agreement_labels %{
     "agreed" => "Automatic score agreed with you.",
@@ -255,6 +256,18 @@ defmodule TalesForgeWeb.AdminLive.ConversationLive.Compare do
             {@conversation.judge_reason}
           </p>
           <p><span class="font-bold">Cost (USD):</span> {usd(@conversation.cost_micro_usd)}</p>
+          <p id={"#{@id}-commit"}>
+            <span class="font-bold">Commit:</span>
+            <a
+              :if={@conversation.git_sha}
+              id={"#{@id}-commit-link"}
+              href={Playtest.commit_url(@conversation.git_sha)}
+              class="underline"
+            >
+              {Playtest.short_sha(@conversation.git_sha)}
+            </a>
+            <span :if={is_nil(@conversation.git_sha)}>unknown</span>
+          </p>
           <.link
             navigate={~p"/admin/play/conversations/#{@conversation.id}"}
             class="mt-1 inline-block text-xs underline"

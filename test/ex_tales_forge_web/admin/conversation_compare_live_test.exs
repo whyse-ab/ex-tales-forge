@@ -14,6 +14,10 @@ defmodule TalesForgeWeb.AdminLive.ConversationCompareLiveTest do
   alias TalesForge.Repo
   alias TalesForge.Schemas.AICall
 
+  @full_sha "abcdef1234567890abcdef1234567890abcdef12"
+  @short_sha "abcdef1"
+  @commit_href "https://github.com/whyse-ab/ex-tales-forge/commit/" <> @full_sha
+
   setup %{conn: conn} do
     on_exit(fn ->
       for pid <- Task.Supervisor.children(TalesForge.Ops.Conversations.Supervisor),
@@ -22,6 +26,14 @@ defmodule TalesForgeWeb.AdminLive.ConversationCompareLiveTest do
       System.put_env("LLM_PROVIDER", "mock")
       System.delete_env("XAI_API_KEY")
       Application.delete_env(:ex_tales_forge, :ai_spend_caps)
+    end)
+
+    saved_sha = System.get_env("GIT_SHA")
+
+    on_exit(fn ->
+      if saved_sha,
+        do: System.put_env("GIT_SHA", saved_sha),
+        else: System.delete_env("GIT_SHA")
     end)
 
     [a, b | _] = AdventureIds.character_ids()
@@ -787,6 +799,85 @@ defmodule TalesForgeWeb.AdminLive.ConversationCompareLiveTest do
       for word <- String.split(c.setups[other]["name"]) do
         refute checked =~ ~r/(?<!\w)#{Regex.escape(word)}(?!\w)/iu
       end
+    end
+  end
+
+  defp with_git_sha(value) do
+    if value, do: System.put_env("GIT_SHA", value), else: System.delete_env("GIT_SHA")
+  end
+
+  defp round_conversations(round), do: [round.left_conversation, round.right_conversation]
+
+  test "commit 3. a round stores the commit on both conversations and reveals it after the choice",
+       %{conn: conn, a: a, b: b} do
+    with_git_sha(@full_sha)
+
+    stub_llm(fn _kind, user ->
+      if judge_call?(user), do: judge(4), else: line("Good evening.")
+    end)
+
+    for pick <- ["left", "right", "both-bad"] do
+      {_, result} =
+        start_round(conn, a, b, %{
+          "version_a" => "new",
+          "version_a_name" => "CommitA",
+          "version_b" => "new",
+          "version_b_name" => "CommitB"
+        })
+
+      round = started_round_id(result) |> await_round()
+      assert round.status == "ready"
+      assert Enum.map(round_conversations(round), & &1.git_sha) == [@full_sha, @full_sha]
+
+      {:ok, view, _html} = live(conn, ~p"/admin/play/conversations/rounds/#{round.id}")
+      blind = view |> element("#comparison-grid") |> render()
+      refute blind =~ @full_sha
+      refute blind =~ @short_sha
+      refute blind =~ "/commit/"
+      refute blind =~ "Commit:"
+
+      revealed = view |> element("#pick-#{pick}") |> render_click()
+      assert revealed =~ "Commit:"
+
+      for side <- ["left", "right"] do
+        assert has_element?(
+                 view,
+                 ~s(#comparison-#{side}-commit-link[href="#{@commit_href}"]),
+                 @short_sha
+               )
+      end
+    end
+  end
+
+  test "commit 5. an older compared round with no commit shows unknown in both columns",
+       %{conn: conn, a: a, b: b} do
+    with_git_sha(@full_sha)
+
+    stub_llm(fn _kind, user ->
+      if judge_call?(user), do: judge(4), else: line("Good evening.")
+    end)
+
+    {_, result} =
+      start_round(conn, a, b, %{
+        "version_a" => "new",
+        "version_a_name" => "OlderA",
+        "version_b" => "new",
+        "version_b_name" => "OlderB"
+      })
+
+    round = started_round_id(result) |> await_round()
+    ids = Enum.map(round_conversations(round), & &1.id)
+    Repo.update_all(from(c in Conversation, where: c.id in ^ids), set: [git_sha: nil])
+
+    {:ok, view, _html} = live(conn, ~p"/admin/play/conversations/rounds/#{round.id}")
+    view |> element("#pick-left") |> render_click()
+    assert Conversations.get_round(round.id).status == "compared"
+
+    for side <- ["left", "right"] do
+      assert has_element?(view, "#comparison-#{side}-commit", "unknown")
+      refute has_element?(view, "#comparison-#{side}-commit-link")
+      commit_html = view |> element("#comparison-#{side}-commit") |> render()
+      refute commit_html =~ @short_sha
     end
   end
 end
