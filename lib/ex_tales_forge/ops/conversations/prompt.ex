@@ -1,9 +1,11 @@
 defmodule TalesForge.Ops.Conversations.Prompt do
   @moduledoc false
 
+  alias TalesForge.Ops.Conversations.Prompt.You
   alias TalesForge.Ops.Conversations.Strangers
 
-  @setup_keys ~w(name role appearance personality backstory demeanor motivations maslow concerns ocean skills stats)
+  @consistent "Stay consistent with your own facts and use your listed prices, " <>
+                "even when your direction encourages gossip or tangents."
 
   @spec build(map(), String.t()) :: [map()]
   def build(conversation, side) do
@@ -18,13 +20,16 @@ defmodule TalesForge.Ops.Conversations.Prompt do
       #{conversation.scenario["text"]}
 
       You:
-      #{Jason.encode!(Map.take(me["data"], @setup_keys), pretty: true)}
+      #{Jason.encode!(You.sheet(me["data"] || %{}), pretty: true)}
 
       Your goal in this conversation:
       #{me["goal"]}
       #{direction_section(me["direction"])}
+      #{@consistent}
+
       The other character, as you see them:
       #{Strangers.seen(you, label)}
+      #{Strangers.relation_line(conversation, side, you)}
 
       The place:
       #{place["name"]}

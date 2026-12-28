@@ -14,18 +14,14 @@ defmodule TalesForge.Characters.Sheet do
 
   alias TalesForge.Characters.Cast.FirstMeeting
   alias TalesForge.Characters.Memory.Relationships
-  alias TalesForge.Characters.Mind
   alias TalesForge.Characters.People
   alias TalesForge.Characters.Person
-  alias TalesForge.Characters.Roster.Block
-
-  @drop_keys ~w(personality_traits allowed_moves mood relationship concern_focus)
 
   @doc """
   The static sheet of the NPC `npc_id` as prompt text, or nil when the session
   has no such NPC. `opts`: `:character` (the character's name), `:stock` and
-  `:hooks` (as in `TalesForge.Characters.Roster.Block.of/3`), and
-  `:inventory`, the items that the character carries (as in `Block.of/3`).
+  `:hooks` (the stock on the chronicle by slug, and the chronicle hook
+  view), and `:inventory`, the items that the character carries.
   """
   @spec format(Ecto.UUID.t(), String.t(), keyword()) :: String.t() | nil
   def format(session_id, npc_id, opts) do
@@ -36,20 +32,27 @@ defmodule TalesForge.Characters.Sheet do
   end
 
   defp sheet(session_id, %Person{} = inst, opts) do
-    {score, recorded} = Relationships.sheet_scores(session_id, inst.row.id)
+    {_score, recorded} = Relationships.sheet_scores(session_id, inst.row.id)
     meeting = FirstMeeting.mark([{inst, recorded}], opts[:character])
 
-    inst
-    |> Block.of(score, Keyword.update(opts, :inventory, [], &carried/1))
-    |> Map.drop(@drop_keys)
-    |> Map.merge(Mind.static_fields(inst.personality))
+    goods = %{
+      id: inst.npc_id,
+      inventory: Keyword.get(opts, :inventory, []),
+      offers: opts |> Keyword.get(:stock, %{}) |> Map.get(inst.npc_id, []),
+      hooks: opts[:hooks]
+    }
+
+    inst.personality
+    |> static(goods)
     |> Map.merge(%{
       "memories" => Enum.map(memories(inst), &Map.take(&1, ~w(summary felt secret))),
       "meeting" => to_string(meeting[inst.npc_id])
     })
   end
 
-  defp carried(items), do: Enum.map(List.wrap(items), &Map.take(&1, [:name, :quantity]))
+  @spec static(map(), map()) :: map()
+  def static(definition, goods \\ %{}),
+    do: TalesForge.Characters.Sheet.Static.build(definition, goods)
 
   defp memories(%Person{runtime_state: runtime}), do: runtime["memories"] || []
 end
