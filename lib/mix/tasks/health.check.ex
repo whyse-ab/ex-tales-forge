@@ -60,7 +60,17 @@ defmodule Mix.Tasks.Health.Check do
   """
   use Mix.Task
 
-  alias Mix.Tasks.Health.Check.{Files, LiveViews, Params, Prose, Renames, Schemas, Specs, Tests}
+  alias Mix.Tasks.Health.Check.{
+    BaseCache,
+    Files,
+    LiveViews,
+    Params,
+    Prose,
+    Renames,
+    Schemas,
+    Specs,
+    Tests
+  }
 
   # The committed baseline that bases from before the base run still carry.
   @old_baseline "docs/health/baseline.json"
@@ -113,43 +123,8 @@ defmodule Mix.Tasks.Health.Check do
   defp base_numbers(ref) do
     case git(["show", "#{ref}:#{@old_baseline}"]) do
       {json, 0} -> Jason.decode!(json)
-      {_, _} -> measure(ref)
+      {_, _} -> BaseCache.numbers(ref)
     end
-  end
-
-  # Measures `ref` in a temporary worktree with its own `mix health.check`.
-  # It reuses this checkout's build, and its deps when `mix.lock` is the same.
-  defp measure(ref) do
-    dir =
-      Path.join(
-        System.tmp_dir!(),
-        "health-base-#{System.unique_integer([:positive])}"
-      )
-
-    out = dir <> ".json"
-    {_, 0} = git(["worktree", "add", "--detach", "--quiet", dir, ref])
-
-    try do
-      File.mkdir_p!(Path.join(dir, "_build"))
-      {_, 0} = System.cmd("cp", ["-a", Mix.Project.build_path(), Path.join(dir, "_build")])
-      tasks = if share_deps(dir), do: [], else: ["deps.get", "+"]
-      env = [{"MIX_ENV", to_string(Mix.env())}]
-      args = ["do"] ++ tasks ++ ["compile", "+", "health.check", "--out", out]
-
-      case System.cmd("mix", args, cd: dir, env: env, stderr_to_stdout: true) do
-        {_, 0} -> out |> File.read!() |> Jason.decode!()
-        {log, _} -> Mix.raise("Could not measure #{ref}:\n" <> log)
-      end
-    after
-      git(["worktree", "remove", "--force", dir])
-      File.rm(out)
-    end
-  end
-
-  defp share_deps(dir) do
-    same = File.read(Path.join(dir, "mix.lock")) == File.read("mix.lock")
-    if same, do: File.ln_s!(Path.expand(Mix.Project.deps_path()), Path.join(dir, "deps"))
-    same
   end
 
   defp git(args), do: System.cmd("git", args, stderr_to_stdout: true)
