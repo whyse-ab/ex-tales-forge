@@ -307,4 +307,154 @@ defmodule TalesForgeWeb.AdminLive.ConversationLiveTest do
     assert {:error, {:redirect, %{to: "/admin/login" <> _}}} =
              live(conn, ~p"/admin/play/conversations/#{conversation.id}")
   end
+
+  # Issue 1332: strangers learn names only by introduction.
+  defp player, do: AdventureIds.player_id()
+
+  defp stranger_id do
+    known = AdventureIds.adventure().known_at_start
+    Enum.find(AdventureIds.character_ids(), &(&1 not in known and &1 != player()))
+  end
+
+  defp known_id, do: hd(AdventureIds.adventure().known_at_start)
+
+  defp character(id) do
+    Enum.find(
+      TalesForge.Ops.Conversations.Adventures.characters(AdventureIds.adventure_id()),
+      &(&1.id == id)
+    )
+  end
+
+  defp character_name(id), do: character(id).name
+
+  defp name_parts(id), do: id |> character_name() |> String.split()
+
+  defp role_of(id) do
+    Enum.find(
+      TalesForge.Ops.Conversations.Adventures.characters(AdventureIds.adventure_id()),
+      &(&1.id == id)
+    ).data["role"]
+  end
+
+  defp section(text, from, to) do
+    [_, rest] = String.split(text, from, parts: 2)
+    rest |> String.split(to, parts: 2) |> hd()
+  end
+
+  defp seen_section(text),
+    do: section(text, "The other character, as you see them:", "The place:")
+
+  defp so_far_section(text), do: section(text, "The conversation so far:", "Your turn:")
+
+  defp turn_section(text), do: section(text, "Your turn:", "You may end the talk.")
+
+  defp prompts_of(c, side), do: Enum.filter(c.prompts, &(&1["side"] == side))
+
+  defp side_of(c, id), do: if(c.setups["a"]["id"] == id, do: "a", else: "b")
+
+  defp refute_revealed(prompt, other_id) do
+    text = prompt_text(prompt)
+
+    for part <- [seen_section(text), so_far_section(text), turn_section(text)],
+        word <- name_parts(other_id) do
+      refute part =~ ~r/(?<!\w)#{Regex.escape(word)}(?!\w)/iu
+    end
+
+    role = role_of(other_id)
+    if is_binary(role) and role != "", do: refute(seen_section(text) =~ role)
+  end
+
+  test "11. two strangers: the first prompts do not reveal the other name or role", %{
+    conn: conn
+  } do
+    stub_llm(fn _kind, _user -> line("Good evening. What can I get you?") end)
+    {_, result} = start(conn, player(), stranger_id())
+    c = started_id(result) |> await_done()
+
+    for side <- ["a", "b"] do
+      first = hd(prompts_of(c, side))
+      other = other_side(side)
+      refute_revealed(first, c.setups[other]["id"])
+      assert prompt_text(first) =~ c.setups[side]["name"]
+    end
+  end
+
+  defp other_side("a"), do: "b"
+  defp other_side("b"), do: "a"
+
+  test "12. introduction: quoted speech with the own first name teaches the listener", %{
+    conn: conn
+  } do
+    stranger = stranger_id()
+    stranger_side_name = hd(String.split(character_name(stranger)))
+
+    stub_llm(fn _kind, user ->
+      if user =~ "(nothing yet: you speak first)",
+        do: line("Good evening. What can I get you?"),
+        else: line("Welcome. \"Call me #{stranger_side_name}.\"")
+    end)
+
+    {_, result} = start(conn, player(), stranger)
+    c = started_id(result) |> await_done()
+
+    p_side = side_of(c, player())
+    s_side = other_side(p_side)
+
+    # The stranger speaks second, so the player's second prompt comes after the introduction.
+    next = Enum.at(prompts_of(c, p_side), 1)
+    text = prompt_text(next)
+    assert seen_section(text) =~ character_name(stranger)
+    assert so_far_section(text) =~ "#{character_name(stranger)}:"
+    assert turn_section(text) =~ "Say your next line to #{character_name(stranger)}"
+
+    for prompt <- prompts_of(c, s_side) do
+      refute_revealed(prompt, player())
+    end
+  end
+
+  test "13. narration outside quotes is not an introduction and hides the name", %{conn: conn} do
+    stranger = stranger_id()
+    first_name = hd(String.split(character_name(stranger)))
+
+    stub_llm(fn _kind, user ->
+      if user =~ "(nothing yet: you speak first)",
+        do: line("Good evening."),
+        else: line("#{first_name} looks up from the bar. \"Good evening.\"")
+    end)
+
+    {_, result} = start(conn, player(), stranger)
+    c = started_id(result) |> await_done()
+
+    p_side = side_of(c, player())
+    next = Enum.at(prompts_of(c, p_side), 1)
+    refute_revealed(next, stranger)
+    assert so_far_section(prompt_text(next)) =~ "looks up from the bar"
+
+    # Stored lines keep the real text.
+    assert Enum.any?(c.lines, &(&1["text"] =~ "#{first_name} looks up from the bar."))
+  end
+
+  test "14. known characters: both first prompts contain the other name", %{conn: conn} do
+    stub_llm(fn _kind, _user -> line("Good evening.") end)
+    {_, result} = start(conn, player(), known_id())
+    c = started_id(result) |> await_done()
+
+    for side <- ["a", "b"] do
+      first = hd(prompts_of(c, side))
+      assert seen_section(prompt_text(first)) =~ c.setups[other_side(side)]["name"]
+    end
+  end
+
+  test "16. the admin conversation page shows the real names", %{conn: conn} do
+    stub_llm(fn _kind, _user -> line("Good evening.") end)
+    {_, result} = start(conn, player(), stranger_id())
+    c = started_id(result) |> await_done()
+
+    {:ok, view, html} = live(conn, ~p"/admin/play/conversations/#{c.id}")
+    assert html =~ c.setups["a"]["name"]
+    assert html =~ c.setups["b"]["name"]
+
+    lines_html = view |> element("#conversation-lines") |> render()
+    for l <- c.lines, do: assert(lines_html =~ l["name"])
+  end
 end
