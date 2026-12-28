@@ -81,12 +81,8 @@ defmodule TalesForgeWeb.AdminLive.ConversationLive.Compare do
       conv.setup_version_id == round.winner_setup_version_id
   end
 
-  defp version_name(conv) do
-    case conv.setup_version do
-      %{name: name} -> name
-      _ -> "Setup version"
-    end
-  end
+  defp version_name(%{setup_version: %{name: name}}), do: name
+  defp version_name(_conv), do: "Setup version"
 
   defp score_text(%{judge_score: score}) when is_integer(score), do: "#{score} / 5"
   defp score_text(_conv), do: "No score"
@@ -155,7 +151,7 @@ defmodule TalesForgeWeb.AdminLive.ConversationLive.Compare do
           <.link
             id="next-round-winner"
             navigate={~p"/admin/play/conversations?next_round=#{r.id}"}
-            class="inline-block rounded bg-[var(--paper-ink)] px-3 py-1.5 text-sm text-[var(--paper)]"
+            class="inline-block rounded bg-[var(--paper-ink)] px-3 py-1.5 text-sm text-[var(--paper-bg)]"
           >
             Next round with the winner
           </.link>
@@ -200,7 +196,7 @@ defmodule TalesForgeWeb.AdminLive.ConversationLive.Compare do
             id="pick-left"
             phx-click="choose"
             phx-value-pick="left"
-            class="w-full rounded bg-[var(--paper-ink)] px-4 py-2 text-sm text-[var(--paper)] sm:w-auto"
+            class="w-full rounded bg-[var(--paper-ink)] px-4 py-2 text-sm text-[var(--paper-bg)] sm:w-auto"
           >
             Left is more human and engaging
           </button>
@@ -209,7 +205,7 @@ defmodule TalesForgeWeb.AdminLive.ConversationLive.Compare do
             id="pick-right"
             phx-click="choose"
             phx-value-pick="right"
-            class="w-full rounded bg-[var(--paper-ink)] px-4 py-2 text-sm text-[var(--paper)] sm:w-auto"
+            class="w-full rounded bg-[var(--paper-ink)] px-4 py-2 text-sm text-[var(--paper-bg)] sm:w-auto"
           >
             Right is more human and engaging
           </button>
@@ -235,7 +231,7 @@ defmodule TalesForgeWeb.AdminLive.ConversationLive.Compare do
         <h3 class="font-serif text-lg font-bold">{@label}</h3>
         <span
           :if={@round.status == "compared" and winner?(@round, @conversation)}
-          class="rounded bg-[var(--paper-ink)] px-2 py-0.5 text-xs font-bold text-[var(--paper)]"
+          class="rounded bg-[var(--paper-ink)] px-2 py-0.5 text-xs font-bold text-[var(--paper-bg)]"
         >
           Winner
         </span>
