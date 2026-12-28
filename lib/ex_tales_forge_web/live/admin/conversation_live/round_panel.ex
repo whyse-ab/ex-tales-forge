@@ -219,7 +219,7 @@ defmodule TalesForgeWeb.AdminLive.ConversationLive.RoundPanel do
           <button
             type="submit"
             id="start-round"
-            class="rounded bg-[var(--paper-ink)] px-3 py-1.5 text-sm text-[var(--paper)]"
+            class="rounded bg-[var(--paper-ink)] px-3 py-1.5 text-sm text-[var(--paper-bg)]"
           >
             Start round
           </button>
@@ -368,7 +368,7 @@ defmodule TalesForgeWeb.AdminLive.ConversationLive.RoundPanel do
           <button
             type="submit"
             id="start-conversation"
-            class="rounded bg-[var(--paper-ink)] px-3 py-1 text-sm text-[var(--paper)]"
+            class="rounded bg-[var(--paper-ink)] px-3 py-1 text-sm text-[var(--paper-bg)]"
           >
             Start conversation
           </button>
