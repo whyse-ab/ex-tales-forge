@@ -5,9 +5,12 @@ defmodule TalesForge.Ops.Conversations do
 
   alias TalesForge.Ops.Conversations.Adventures
   alias TalesForge.Ops.Conversations.Conversation
+  alias TalesForge.Ops.Conversations.Costs
+  alias TalesForge.Ops.Conversations.Round
+  alias TalesForge.Ops.Conversations.Rounds
   alias TalesForge.Ops.Conversations.Runner
+  alias TalesForge.Ops.Conversations.SetupVersion
   alias TalesForge.Repo
-  alias TalesForge.Schemas.AICall
 
   @spec lines_per_character() :: pos_integer()
   defdelegate lines_per_character, to: Conversation
@@ -19,10 +22,35 @@ defmodule TalesForge.Ops.Conversations do
   defdelegate characters(adventure_id), to: Adventures
 
   @spec default_goal(map()) :: String.t()
-  def default_goal(character), do: Adventures.first_concern(character.data) || ""
+  defdelegate default_goal(character), to: Costs
 
   @spec subscribe() :: :ok | {:error, term()}
   def subscribe, do: Phoenix.PubSub.subscribe(TalesForge.PubSub, Runner.topic())
+
+  @spec setup_versions(String.t(), String.t(), String.t()) :: [SetupVersion.t()]
+  defdelegate setup_versions(adventure_id, char_a, char_b), to: Rounds
+
+  @spec start_round(map()) :: {:ok, Round.t()} | {:error, String.t()}
+  defdelegate start_round(params), to: Rounds
+
+  @spec list_rounds() :: [map()]
+  defdelegate list_rounds, to: Rounds
+
+  @spec get_round(term()) :: map() | nil
+  defdelegate get_round(id), to: Rounds
+
+  @spec choose_round(term(), String.t(), String.t() | nil) :: {:ok, map()} | {:error, String.t()}
+  defdelegate choose_round(id, choice, note \\ nil), to: Rounds, as: :choose
+
+  @spec agreement_counts() :: %{
+          agreed: non_neg_integer(),
+          disagreed: non_neg_integer(),
+          tie: non_neg_integer()
+        }
+  defdelegate agreement_counts, to: Rounds
+
+  @spec ranking() :: [map()]
+  defdelegate ranking, to: Rounds
 
   @spec list() :: [map()]
   def list do
@@ -31,14 +59,14 @@ defmodule TalesForge.Ops.Conversations do
     Conversation
     |> order_by([c], desc: c.inserted_at, desc: c.id)
     |> Repo.all()
-    |> with_costs()
+    |> Costs.with_costs()
   end
 
   @spec get(term()) :: map() | nil
   def get(id) do
     with {:ok, id} <- Ecto.UUID.cast(id),
          %Conversation{} = conversation <- Repo.get(Conversation, id) do
-      [conversation] |> with_costs() |> hd()
+      [conversation] |> Costs.with_costs() |> hd()
     else
       _ -> nil
     end
@@ -70,7 +98,7 @@ defmodule TalesForge.Ops.Conversations do
       %Conversation{}
       |> Conversation.changeset(%{
         adventure_id: adventure_id,
-        scenario: scenario(adventure_id),
+        scenario: Costs.scenario(adventure_id),
         setups: %{"a" => setup_a, "b" => setup_b},
         status: "running"
       })
@@ -102,36 +130,9 @@ defmodule TalesForge.Ops.Conversations do
     goal =
       case goal && String.trim(goal) do
         text when is_binary(text) and text != "" -> text
-        _ -> default_goal(character)
+        _ -> Costs.default_goal(character)
       end
 
     %{"id" => character.id, "name" => character.name, "goal" => goal, "data" => character.data}
-  end
-
-  defp scenario(adventure_id) do
-    place = Adventures.start_place(adventure_id)
-
-    %{
-      "id" => "meet_and_talk",
-      "place" => place,
-      "text" => "The two characters meet in #{place["name"]} and talk."
-    }
-  end
-
-  defp with_costs([]), do: []
-
-  defp with_costs(conversations) do
-    ids = Enum.map(conversations, & &1.id)
-
-    costs =
-      AICall
-      |> where([c], c.purpose == "conversation")
-      |> where([c], fragment("?->>'conversation_id'", c.meta) in ^ids)
-      |> group_by([c], fragment("?->>'conversation_id'", c.meta))
-      |> select([c], {fragment("?->>'conversation_id'", c.meta), sum(c.cost_micro_usd)})
-      |> Repo.all()
-      |> Map.new()
-
-    Enum.map(conversations, &Map.put(&1, :cost_micro_usd, costs[&1.id] || 0))
   end
 end

@@ -7,12 +7,12 @@ defmodule TalesForge.Ops.Conversations.Runner do
 
   alias TalesForge.AI.LLM.Prose
   alias TalesForge.Ops.Conversations.Conversation
+  alias TalesForge.Ops.Conversations.Judge
+  alias TalesForge.Ops.Conversations.Prompt
   alias TalesForge.Repo
 
   @supervisor TalesForge.Ops.Conversations.Supervisor
   @topic "conversations"
-
-  @setup_keys ~w(name role appearance personality backstory demeanor motivations maslow concerns ocean skills stats)
 
   @spec topic() :: String.t()
   def topic, do: @topic
@@ -61,7 +61,7 @@ defmodule TalesForge.Ops.Conversations.Runner do
   end
 
   defp speak(conversation, side) do
-    messages = prompt(conversation, side)
+    messages = Prompt.build(conversation, side)
     save_prompt(conversation, side, messages)
     [system, user] = Enum.map(messages, & &1["content"])
 
@@ -113,62 +113,6 @@ defmodule TalesForge.Ops.Conversations.Runner do
     |> String.replace(~r/\s*```\z/u, "")
   end
 
-  defp prompt(conversation, side) do
-    me = conversation.setups[side]
-    you = conversation.setups[other(side)]
-    place = conversation.scenario["place"] || %{}
-
-    said =
-      case conversation.lines do
-        [] -> "(nothing yet: you speak first)"
-        lines -> Enum.map_join(lines, "\n\n", &"#{&1["name"]}: #{&1["text"]}")
-      end
-
-    user =
-      """
-      The scenario:
-      #{conversation.scenario["text"]}
-
-      You:
-      #{Jason.encode!(Map.take(me["data"], @setup_keys), pretty: true)}
-
-      Your goal in this conversation:
-      #{me["goal"]}
-
-      The other character, as you see them:
-      #{seen(you)}
-
-      The place:
-      #{place["name"]}
-      #{place["blurb"]}
-
-      The conversation so far:
-      #{said}
-
-      Your turn:
-      You are #{me["name"]}. Say your next line to #{you["name"]}, in your own voice, as this person. Keep your goal in mind.
-      You may end the talk.
-      Return ONLY valid JSON: {"narrative": "your line", "ends_talk": true when you end the talk, else false}.
-      """
-
-    [
-      %{"role" => "system", "content" => system_prompt()},
-      %{"role" => "user", "content" => String.trim(user)}
-    ]
-  end
-
-  defp seen(setup) do
-    data = setup["data"]
-
-    [setup["name"], data["role"], data["appearance"]]
-    |> Enum.reject(&(&1 in [nil, ""]))
-    |> Enum.join("\n")
-  end
-
-  defp system_prompt,
-    do:
-      File.read!(Path.join(:code.priv_dir(:ex_tales_forge), "prompts/character_voice_system.txt"))
-
   defp save_prompt(conversation, side, messages) do
     entry = %{
       "side" => side,
@@ -186,18 +130,40 @@ defmodule TalesForge.Ops.Conversations.Runner do
   end
 
   defp finish(id, stop) do
-    {status, reason, error} =
-      case stop do
-        :talk_ended -> {"finished", "talk_ended", nil}
-        :line_limit -> {"finished", "line_limit", nil}
-        :spend_cap -> {"finished", "spend_cap", nil}
-        {:failed, error} -> {"failed", "error", String.slice(error, 0, 500)}
-      end
+    {status, reason, error} = stop_outcome(stop)
+    judge_attrs = maybe_judge(id, stop)
 
-    save(id, status: status, stop_reason: reason, error: error, finished_at: now())
+    save(
+      id,
+      Map.merge(
+        %{status: status, stop_reason: reason, error: error, finished_at: now()},
+        judge_attrs
+      )
+    )
+
     Logger.info("conversation done id=#{id} status=#{status} stop_reason=#{reason}")
     Phoenix.PubSub.broadcast(TalesForge.PubSub, @topic, {:conversation_updated, id})
   end
+
+  defp stop_outcome(:talk_ended), do: {"finished", "talk_ended", nil}
+  defp stop_outcome(:line_limit), do: {"finished", "line_limit", nil}
+  defp stop_outcome(:spend_cap), do: {"finished", "spend_cap", nil}
+  defp stop_outcome({:failed, error}), do: {"failed", "error", String.slice(error, 0, 500)}
+
+  defp maybe_judge(id, stop) when stop in [:talk_ended, :line_limit] do
+    conversation = Repo.get!(Conversation, id)
+
+    if is_binary(conversation.round_id) and conversation.lines != [] do
+      case Judge.score(conversation) do
+        {:ok, score, reason} -> %{judge_score: score, judge_reason: reason}
+        :error -> %{}
+      end
+    else
+      %{}
+    end
+  end
+
+  defp maybe_judge(_id, _stop), do: %{}
 
   defp save(id, attrs) do
     conversation = Repo.get!(Conversation, id)

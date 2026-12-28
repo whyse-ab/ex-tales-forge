@@ -1,0 +1,749 @@
+defmodule TalesForgeWeb.AdminLive.ConversationCompareLiveTest do
+  # async: false - background runs and the LLM stub share state
+  use TalesForgeWeb.ConnCase, async: false
+
+  import Phoenix.LiveViewTest
+  import Ecto.Query
+  import TalesForge.PlaytestHelpers
+
+  alias TalesForge.AdventureIds
+  alias TalesForge.Game.Schemas.GameSession
+  alias TalesForge.Ops.Conversations
+  alias TalesForge.Ops.Conversations.Conversation
+  alias TalesForge.Ops.Conversations.Round
+  alias TalesForge.Repo
+  alias TalesForge.Schemas.AICall
+
+  setup %{conn: conn} do
+    on_exit(fn ->
+      for pid <- Task.Supervisor.children(TalesForge.Ops.Conversations.Supervisor),
+          do: Task.Supervisor.terminate_child(TalesForge.Ops.Conversations.Supervisor, pid)
+
+      System.put_env("LLM_PROVIDER", "mock")
+      System.delete_env("XAI_API_KEY")
+      Application.delete_env(:ex_tales_forge, :ai_spend_caps)
+    end)
+
+    [a, b | _] = AdventureIds.character_ids()
+    {:ok, conn: log_in_admin(conn), a: a, b: b}
+  end
+
+  defp line(text, ends? \\ true),
+    do: {:raw, Jason.encode!(%{"narrative" => text, "ends_talk" => ends?})}
+
+  defp judge(score, reason \\ "Natural, human back-and-forth."),
+    do: {:raw, Jason.encode!(%{"score" => score, "reason" => reason})}
+
+  defp judge_call?(user), do: String.starts_with?(user, "Conversation lines:")
+
+  defp start_round(conn, a, b, extra) do
+    {:ok, view, _html} = live(conn, ~p"/admin/play/conversations")
+
+    base = %{
+      "adventure_id" => AdventureIds.adventure_id(),
+      "character_a" => a,
+      "character_b" => b
+    }
+
+    params = Map.merge(base, extra)
+    view |> form("#round-form") |> render_change(%{"round" => params})
+    result = view |> form("#round-form") |> render_submit(%{"round" => params})
+    {view, result}
+  end
+
+  defp started_round_id({:error, {:live_redirect, %{to: to}}}) do
+    "/admin/play/conversations/rounds/" <> id = to
+    id
+  end
+
+  defp await_round(id) do
+    wait_until(fn ->
+      r = Conversations.get_round(id)
+      r != nil and r.status != "running"
+    end)
+
+    wait_until(fn -> Task.Supervisor.children(TalesForge.Ops.Conversations.Supervisor) == [] end)
+    Conversations.get_round(id)
+  end
+
+  defp rows(html) do
+    html |> LazyHTML.from_document() |> LazyHTML.query("tbody tr") |> LazyHTML.attribute("id")
+  end
+
+  test "1. starting a round with two new versions applies direction only to that version and leaves adventure files untouched",
+       %{conn: conn, a: a, b: b} do
+    stub_llm(fn _kind, user ->
+      if judge_call?(user), do: judge(4), else: line("Good evening.")
+    end)
+
+    direction = "Speak in clipped, impatient questions."
+    adventure_before = AdventureIds.character(a)
+
+    {_, result} =
+      start_round(conn, a, b, %{
+        "version_a" => "new",
+        "version_a_name" => "Impatient",
+        "version_a_goal_a" => "Get the key fast",
+        "version_a_direction_a" => direction,
+        "version_a_goal_b" => "Stall for time",
+        "version_b" => "new",
+        "version_b_name" => "Calm",
+        "version_b_goal_a" => "Ask politely for the key",
+        "version_b_goal_b" => "Answer plainly"
+      })
+
+    round = started_round_id(result) |> await_round()
+    convs = [round.left_conversation, round.right_conversation]
+    assert length(convs) == 2
+
+    with_dir = Enum.find(convs, &(&1.setup_version.name == "Impatient"))
+    without_dir = Enum.find(convs, &(&1.setup_version.name == "Calm"))
+
+    assert with_dir.setups["a"]["direction"] == direction
+    assert without_dir.setups["a"]["direction"] == ""
+
+    prompts_a_with = Enum.filter(with_dir.prompts, &(&1["side"] == "a"))
+    assert prompts_a_with != []
+
+    assert Enum.all?(prompts_a_with, fn p ->
+             Enum.map_join(p["messages"], "\n", & &1["content"]) =~ direction
+           end)
+
+    assert Enum.all?(without_dir.prompts, fn p ->
+             not (Enum.map_join(p["messages"], "\n", & &1["content"]) =~ direction)
+           end)
+
+    assert AdventureIds.character(a) == adventure_before
+  end
+
+  test "2. empty goal uses default goal, and a saved setup version can be reused in a later round",
+       %{conn: conn, a: a, b: b} do
+    stub_llm(fn _kind, user ->
+      if judge_call?(user), do: judge(3), else: line("Well met.")
+    end)
+
+    default_a = AdventureIds.character(a)["concerns"] |> hd() |> Map.get("text")
+    direction_b = "Keep your voice low and wary."
+
+    {_, result1} =
+      start_round(conn, a, b, %{
+        "version_a" => "new",
+        "version_a_name" => "Wary Variant",
+        "version_a_goal_a" => "",
+        "version_a_goal_b" => "Test their nerve",
+        "version_a_direction_b" => direction_b,
+        "version_b" => "authored"
+      })
+
+    round1 = started_round_id(result1) |> await_round()
+
+    saved =
+      Enum.find([round1.setup_version_a, round1.setup_version_b], &(&1.name == "Wary Variant"))
+
+    assert saved.entries[a]["goal"] == default_a
+    assert saved.entries[b]["direction"] == direction_b
+
+    {_, result2} =
+      start_round(conn, a, b, %{
+        "version_a" => saved.id,
+        "version_b" => "new",
+        "version_b_name" => "Second Challenger",
+        "version_b_goal_a" => "Ask about the road"
+      })
+
+    round2 = started_round_id(result2) |> await_round()
+
+    reused_conv =
+      Enum.find(
+        [round2.left_conversation, round2.right_conversation],
+        &(&1.setup_version_id == saved.id)
+      )
+
+    assert reused_conv.setups["a"]["goal"] == default_a
+    assert reused_conv.setups["b"]["goal"] == "Test their nerve"
+    assert reused_conv.setups["b"]["direction"] == direction_b
+  end
+
+  test "3. invalid round inputs are refused and store nothing", %{conn: conn, a: a, b: b} do
+    stub_llm(fn _kind, user ->
+      if judge_call?(user), do: judge(3), else: line("Hello.")
+    end)
+
+    # Same setup version twice ("authored" and "authored")
+    {_view, html} =
+      start_round(conn, a, b, %{"version_a" => "authored", "version_b" => "authored"})
+
+    assert html =~ "Pick two different setup versions."
+    assert Repo.all(Round) == []
+    assert Repo.all(Conversation) == []
+
+    # New version without a name
+    {_view, html} =
+      start_round(conn, a, b, %{
+        "version_a" => "new",
+        "version_a_name" => "   ",
+        "version_b" => "authored"
+      })
+
+    assert html =~ "Give each new setup version a name."
+    assert Repo.all(Round) == []
+    assert Repo.all(Conversation) == []
+
+    # Same character twice
+    {_view, html} =
+      start_round(conn, a, a, %{
+        "version_a" => "authored",
+        "version_b" => "new",
+        "version_b_name" => "Alt"
+      })
+
+    assert html =~ "Pick two different characters."
+    assert Repo.all(Round) == []
+    assert Repo.all(Conversation) == []
+  end
+
+  test "4. running round cannot be compared; ready round is blind, stable on reload, and stacks on phone",
+       %{conn: conn, a: a, b: b} do
+    parent = self()
+
+    stub_llm(fn _kind, user ->
+      if judge_call?(user) do
+        judge(4, "Secret judge reason.")
+      else
+        send(parent, {:call, self()})
+
+        receive do
+          :go -> line("Spoken blind line.")
+        end
+      end
+    end)
+
+    {_, result} =
+      start_round(conn, a, b, %{
+        "version_a" => "new",
+        "version_a_name" => "HiddenVersionAlpha",
+        "version_a_goal_a" => "HiddenGoalAlpha",
+        "version_a_direction_a" => "HiddenDirectionAlpha",
+        "version_b" => "new",
+        "version_b_name" => "HiddenVersionBeta",
+        "version_b_goal_a" => "HiddenGoalBeta"
+      })
+
+    round_id = started_round_id(result)
+    assert_receive {:call, task1}, 5_000
+    assert_receive {:call, task2}, 5_000
+
+    # Release only one conversation; the other stays running.
+    send(task1, :go)
+    {:ok, view, html} = live(conn, ~p"/admin/play/conversations/rounds/#{round_id}")
+    assert has_element?(view, "#round-running")
+    refute has_element?(view, "#choice-form")
+    assert html =~ "cannot be compared yet"
+
+    # Now finish the second conversation.
+    send(task2, :go)
+    round = await_round(round_id)
+
+    {:ok, view, html} = live(conn, ~p"/admin/play/conversations/rounds/#{round_id}")
+    assert has_element?(view, "#comparison-left", "Left")
+    assert has_element?(view, "#comparison-right", "Right")
+    assert html =~ "Spoken blind line."
+
+    # Blindness: none of the hidden metadata appears before choice.
+    refute html =~ "HiddenVersionAlpha"
+    refute html =~ "HiddenVersionBeta"
+    refute html =~ "HiddenGoalAlpha"
+    refute html =~ "HiddenGoalBeta"
+    refute html =~ "HiddenDirectionAlpha"
+    refute html =~ "Secret judge reason."
+    refute html =~ "4 / 5"
+    refute html =~ "Cost (USD)"
+
+    # Phone stacking: grid-cols-1 on small screens, md:grid-cols-2 on wider screens.
+    grid_class =
+      html
+      |> LazyHTML.from_fragment()
+      |> LazyHTML.query("#comparison-grid")
+      |> LazyHTML.attribute("class")
+      |> hd()
+
+    assert grid_class =~ "grid-cols-1"
+    assert grid_class =~ "md:grid-cols-2"
+
+    # Reload keeps the same conversation on the left.
+    {:ok, _view2, _html2} = live(conn, ~p"/admin/play/conversations/rounds/#{round_id}")
+    reloaded = Conversations.get_round(round_id)
+    assert reloaded.left_conversation_id == round.left_conversation_id
+  end
+
+  test "5. picking Left reveals versions, goals, directions, scores, costs and marks left winner",
+       %{conn: conn, a: a, b: b} do
+    stub_llm(fn _kind, user ->
+      if judge_call?(user),
+        do: judge(4, "Sharp and grounded dialogue."),
+        else: line("We have business to settle.")
+    end)
+
+    {_, result} =
+      start_round(conn, a, b, %{
+        "version_a" => "new",
+        "version_a_name" => "DirectV1",
+        "version_a_goal_a" => "Demand payment",
+        "version_a_direction_a" => "Keep sentences short.",
+        "version_b" => "new",
+        "version_b_name" => "GentleV2",
+        "version_b_goal_a" => "Ask gently"
+      })
+
+    round = started_round_id(result) |> await_round()
+
+    {:ok, view, _html} = live(conn, ~p"/admin/play/conversations/rounds/#{round.id}")
+    html = view |> element("#pick-left") |> render_click()
+
+    assert html =~ "DirectV1"
+    assert html =~ "GentleV2"
+    assert html =~ "Demand payment"
+    assert html =~ "Keep sentences short."
+    assert html =~ "4 / 5"
+    assert html =~ "Sharp and grounded dialogue."
+    assert html =~ "Cost (USD)"
+    assert has_element?(view, "#comparison-left", "Winner")
+    refute has_element?(view, "#comparison-right", "Winner")
+
+    saved = Conversations.get_round(round.id)
+    assert saved.choice == "left"
+    assert saved.winner_setup_version_id == saved.left_conversation.setup_version_id
+  end
+
+  test "6. picking Right and marking Both bad with a note work; both bad gives no winner", %{
+    conn: conn,
+    a: a,
+    b: b
+  } do
+    stub_llm(fn _kind, user ->
+      if judge_call?(user), do: judge(3), else: line("Same old story.")
+    end)
+
+    # Round 1: pick Right
+    {_, result1} =
+      start_round(conn, a, b, %{
+        "version_a" => "authored",
+        "version_b" => "new",
+        "version_b_name" => "RightWinnerTest"
+      })
+
+    round1 = started_round_id(result1) |> await_round()
+    {:ok, view1, _} = live(conn, ~p"/admin/play/conversations/rounds/#{round1.id}")
+    view1 |> element("#pick-right") |> render_click()
+
+    saved1 = Conversations.get_round(round1.id)
+    assert saved1.choice == "right"
+    assert saved1.winner_setup_version_id == saved1.right_conversation.setup_version_id
+    assert has_element?(view1, "#comparison-right", "Winner")
+
+    # Round 2: mark Both bad with note
+    {_, result2} =
+      start_round(conn, a, b, %{
+        "version_a" => "authored",
+        "version_b" => "new",
+        "version_b_name" => "BothBadTest"
+      })
+
+    round2 = started_round_id(result2) |> await_round()
+    {:ok, view2, _} = live(conn, ~p"/admin/play/conversations/rounds/#{round2.id}")
+
+    view2
+    |> form("#choice-form")
+    |> render_change(%{"choice" => %{"note" => "Both repeat each other."}})
+
+    html2 = view2 |> element("#pick-both-bad") |> render_click()
+    assert html2 =~ "Both repeat each other."
+    refute has_element?(view2, "#next-round-winner")
+
+    saved2 = Conversations.get_round(round2.id)
+    assert saved2.choice == "both_bad"
+    assert saved2.note == "Both repeat each other."
+    assert is_nil(saved2.winner_setup_version_id)
+  end
+
+  test "7. after a choice, choice buttons are gone and the saved choice cannot be changed", %{
+    conn: conn,
+    a: a,
+    b: b
+  } do
+    stub_llm(fn _kind, user ->
+      if judge_call?(user), do: judge(4), else: line("Fair enough.")
+    end)
+
+    {_, result} =
+      start_round(conn, a, b, %{
+        "version_a" => "authored",
+        "version_b" => "new",
+        "version_b_name" => "ImmutableV"
+      })
+
+    round = started_round_id(result) |> await_round()
+    {:ok, view, _} = live(conn, ~p"/admin/play/conversations/rounds/#{round.id}")
+    view |> element("#pick-left") |> render_click()
+
+    refute has_element?(view, "#choice-form")
+    refute has_element?(view, "#pick-left")
+    refute has_element?(view, "#pick-right")
+    refute has_element?(view, "#pick-both-bad")
+
+    assert {:error, _} = Conversations.choose_round(round.id, "right")
+    assert Conversations.get_round(round.id).choice == "left"
+  end
+
+  test "8. agreement records agreed, disagreed, tie, and skips both_bad; Index shows counts", %{
+    conn: conn,
+    a: a,
+    b: b
+  } do
+    stub_llm(fn _kind, user ->
+      cond do
+        judge_call?(user) and user =~ "HighLine" -> judge(4, "Lively.")
+        judge_call?(user) and user =~ "LowLine" -> judge(2, "Flat.")
+        judge_call?(user) -> judge(3, "Even.")
+        user =~ "HighDir" -> line("HighLine.")
+        user =~ "LowDir" -> line("LowLine.")
+        true -> line("EqualLine.")
+      end
+    end)
+
+    # Round 1: 4 vs 2, pick the 4 -> agreed
+    {_, res1} =
+      start_round(conn, a, b, %{
+        "version_a" => "new",
+        "version_a_name" => "High1",
+        "version_a_direction_a" => "HighDir",
+        "version_b" => "new",
+        "version_b_name" => "Low1",
+        "version_b_direction_a" => "LowDir"
+      })
+
+    r1 = started_round_id(res1) |> await_round()
+    pick_high = if r1.left_conversation.judge_score == 4, do: "#pick-left", else: "#pick-right"
+    {:ok, v1, _} = live(conn, ~p"/admin/play/conversations/rounds/#{r1.id}")
+    v1 |> element(pick_high) |> render_click()
+    assert Conversations.get_round(r1.id).agreement == "agreed"
+
+    # Round 2: 4 vs 2, pick the 2 -> disagreed
+    {_, res2} =
+      start_round(conn, a, b, %{
+        "version_a" => "new",
+        "version_a_name" => "High2",
+        "version_a_direction_a" => "HighDir",
+        "version_b" => "new",
+        "version_b_name" => "Low2",
+        "version_b_direction_a" => "LowDir"
+      })
+
+    r2 = started_round_id(res2) |> await_round()
+    pick_low = if r2.left_conversation.judge_score == 2, do: "#pick-left", else: "#pick-right"
+    {:ok, v2, _} = live(conn, ~p"/admin/play/conversations/rounds/#{r2.id}")
+    v2 |> element(pick_low) |> render_click()
+    assert Conversations.get_round(r2.id).agreement == "disagreed"
+
+    # Round 3: 3 vs 3 -> tie
+    {_, res3} =
+      start_round(conn, a, b, %{
+        "version_a" => "new",
+        "version_a_name" => "Eq1",
+        "version_b" => "new",
+        "version_b_name" => "Eq2"
+      })
+
+    r3 = started_round_id(res3) |> await_round()
+    {:ok, v3, _} = live(conn, ~p"/admin/play/conversations/rounds/#{r3.id}")
+    v3 |> element("#pick-left") |> render_click()
+    assert Conversations.get_round(r3.id).agreement == "tie"
+
+    # Round 4: 4 vs 2, both_bad -> not counted
+    {_, res4} =
+      start_round(conn, a, b, %{
+        "version_a" => "new",
+        "version_a_name" => "High4",
+        "version_a_direction_a" => "HighDir",
+        "version_b" => "new",
+        "version_b_name" => "Low4",
+        "version_b_direction_a" => "LowDir"
+      })
+
+    r4 = started_round_id(res4) |> await_round()
+    {:ok, v4, _} = live(conn, ~p"/admin/play/conversations/rounds/#{r4.id}")
+    v4 |> element("#pick-both-bad") |> render_click()
+    assert Conversations.get_round(r4.id).agreement == "not_counted"
+
+    {:ok, index_view, _} = live(conn, ~p"/admin/play/conversations")
+    assert has_element?(index_view, "#agreement-agreed", "1")
+    assert has_element?(index_view, "#agreement-disagreed", "1")
+    assert has_element?(index_view, "#agreement-tied", "1")
+  end
+
+  test "9. judge prompt contains only lines (no goal, direction or setup) and its cost is included in conversation cost",
+       %{conn: conn, a: a, b: b} do
+    parent = self()
+
+    stub_llm(fn _kind, user, system ->
+      if judge_call?(user) do
+        send(parent, {:judge_prompt, system, user})
+        judge(5, "Vivid.")
+      else
+        line("Only spoken words.")
+      end
+    end)
+
+    {_, result} =
+      start_round(conn, a, b, %{
+        "version_a" => "new",
+        "version_a_name" => "PromptCheckA",
+        "version_a_goal_a" => "SECRET_GOAL_TEXT",
+        "version_a_direction_a" => "SECRET_DIRECTION_TEXT",
+        "version_b" => "authored"
+      })
+
+    round = started_round_id(result) |> await_round()
+
+    assert_receive {:judge_prompt, sys1, user1}, 2_000
+    assert_receive {:judge_prompt, sys2, user2}, 2_000
+
+    for {sys, usr} <- [{sys1, user1}, {sys2, user2}] do
+      full = sys <> "\n" <> usr
+      assert full =~ "Only spoken words."
+      refute full =~ "SECRET_GOAL_TEXT"
+      refute full =~ "SECRET_DIRECTION_TEXT"
+      refute full =~ "ocean"
+      refute full =~ "maslow"
+    end
+
+    conv = round.left_conversation
+
+    calls =
+      AICall
+      |> where([c], fragment("?->>'conversation_id'", c.meta) == ^conv.id)
+      |> Repo.all()
+
+    judge_calls = Enum.filter(calls, &(&1.purpose == "conversation_judge"))
+    assert length(judge_calls) == 1
+    assert Enum.all?(judge_calls, &is_nil(&1.game_session_id))
+    assert "conversation_judge" in TalesForge.AI.Calls.bot_purposes()
+
+    total_cost = Enum.reduce(calls, 0, &(&1.cost_micro_usd + &2))
+    assert Decimal.equal?(conv.cost_micro_usd, total_cost)
+  end
+
+  test "10. when the judge call fails, the conversation has no score, comparison still works, and agreement is not counted",
+       %{conn: conn, a: a, b: b} do
+    stub_llm(fn _kind, user ->
+      if judge_call?(user), do: {:transport_error, :timeout}, else: line("Still talking.")
+    end)
+
+    {_, result} =
+      start_round(conn, a, b, %{
+        "version_a" => "authored",
+        "version_b" => "new",
+        "version_b_name" => "JudgeFailV"
+      })
+
+    round = started_round_id(result) |> await_round()
+    assert round.status == "ready"
+    assert is_nil(round.left_conversation.judge_score)
+    assert is_nil(round.right_conversation.judge_score)
+
+    {:ok, view, _} = live(conn, ~p"/admin/play/conversations/rounds/#{round.id}")
+    html = view |> element("#pick-left") |> render_click()
+    assert html =~ "No score"
+    assert html =~ "Agreement was not counted."
+
+    saved = Conversations.get_round(round.id)
+    assert saved.choice == "left"
+    assert saved.agreement == "not_counted"
+    assert Conversations.agreement_counts() == %{agreed: 0, disagreed: 0, tie: 0}
+  end
+
+  test "11. ranking lists setup versions of a pair with wins and comparisons, most wins first", %{
+    conn: conn,
+    a: a,
+    b: b
+  } do
+    stub_llm(fn _kind, user ->
+      if judge_call?(user), do: judge(4), else: line("Rank line.")
+    end)
+
+    # Round 1: Champion vs RunnerUp -> Champion wins
+    {_, res1} =
+      start_round(conn, a, b, %{
+        "version_a" => "new",
+        "version_a_name" => "Champion",
+        "version_b" => "new",
+        "version_b_name" => "RunnerUp"
+      })
+
+    r1 = started_round_id(res1) |> await_round()
+    champ = Enum.find([r1.setup_version_a, r1.setup_version_b], &(&1.name == "Champion"))
+    runner = Enum.find([r1.setup_version_a, r1.setup_version_b], &(&1.name == "RunnerUp"))
+
+    pick_champ1 =
+      if r1.left_conversation.setup_version_id == champ.id, do: "#pick-left", else: "#pick-right"
+
+    {:ok, v1, _} = live(conn, ~p"/admin/play/conversations/rounds/#{r1.id}")
+    v1 |> element(pick_champ1) |> render_click()
+
+    # Round 2: Champion vs Authored -> Champion wins again (2 wins, 2 comparisons)
+    {_, res2} =
+      start_round(conn, a, b, %{
+        "version_a" => champ.id,
+        "version_b" => "authored"
+      })
+
+    r2 = started_round_id(res2) |> await_round()
+
+    pick_champ2 =
+      if r2.left_conversation.setup_version_id == champ.id, do: "#pick-left", else: "#pick-right"
+
+    {:ok, v2, _} = live(conn, ~p"/admin/play/conversations/rounds/#{r2.id}")
+    v2 |> element(pick_champ2) |> render_click()
+
+    {:ok, index_view, html} = live(conn, ~p"/admin/play/conversations")
+    assert has_element?(index_view, "#ranking")
+
+    row_ids =
+      html
+      |> LazyHTML.from_fragment()
+      |> LazyHTML.query("#ranking tbody tr")
+      |> LazyHTML.attribute("id")
+
+    assert hd(row_ids) == "ranking-version-#{champ.id}"
+    assert "ranking-version-#{runner.id}" in row_ids
+
+    champ_row = index_view |> element("#ranking-version-#{champ.id}") |> render()
+    assert champ_row =~ "Champion"
+    assert champ_row =~ ">2<"
+  end
+
+  test "12. Next round with the winner pre-fills winning version, same characters, and empty second version",
+       %{conn: conn, a: a, b: b} do
+    stub_llm(fn _kind, user ->
+      if judge_call?(user), do: judge(4), else: line("Onward.")
+    end)
+
+    {_, result} =
+      start_round(conn, a, b, %{
+        "version_a" => "new",
+        "version_a_name" => "WinnerV",
+        "version_b" => "authored"
+      })
+
+    round = started_round_id(result) |> await_round()
+    {:ok, view, _} = live(conn, ~p"/admin/play/conversations/rounds/#{round.id}")
+    view |> element("#pick-left") |> render_click()
+
+    winner_id = Conversations.get_round(round.id).winner_setup_version_id
+
+    {:ok, next_view, _html} =
+      view
+      |> element("#next-round-winner")
+      |> render_click()
+      |> follow_redirect(conn)
+
+    assert has_element?(
+             next_view,
+             ~s(#round-form select[name="round[character_a]"] option[value="#{a}"][selected])
+           )
+
+    assert has_element?(
+             next_view,
+             ~s(#round-form select[name="round[character_b]"] option[value="#{b}"][selected])
+           )
+
+    assert has_element?(
+             next_view,
+             ~s(#round-form select[name="round[version_a]"] option[value="#{winner_id}"][selected])
+           )
+
+    refute has_element?(
+             next_view,
+             ~s|#round-form select[name="round[version_b]"] option[selected]:not([value=""])|
+           )
+  end
+
+  test "13. when one conversation of a round fails, the round is shown as failed and cannot be compared",
+       %{conn: conn, a: a, b: b} do
+    {:ok, counter} = Agent.start_link(fn -> 0 end)
+
+    stub_llm(fn _kind, user ->
+      if judge_call?(user) do
+        judge(4)
+      else
+        n = Agent.get_and_update(counter, &{&1, &1 + 1})
+        if n == 0, do: line("First succeeds."), else: {:transport_error, :timeout}
+      end
+    end)
+
+    {_, result} =
+      start_round(conn, a, b, %{
+        "version_a" => "authored",
+        "version_b" => "new",
+        "version_b_name" => "FailingV"
+      })
+
+    round = started_round_id(result) |> await_round()
+    assert round.status == "failed"
+
+    {:ok, view, html} = live(conn, ~p"/admin/play/conversations/rounds/#{round.id}")
+    assert has_element?(view, "#round-failed")
+    assert html =~ "cannot be compared"
+    refute has_element?(view, "#choice-form")
+    assert {:error, _} = Conversations.choose_round(round.id, "left")
+  end
+
+  test "14. starting and comparing rounds creates no game_sessions row and does not change admin games list",
+       %{conn: conn, a: a, b: b} do
+    stub_llm(fn _kind, user ->
+      if judge_call?(user), do: judge(4), else: line("Isolated talk.")
+    end)
+
+    games_before = Repo.aggregate(GameSession, :count)
+    {:ok, _sessions, sessions_html} = live(conn, ~p"/admin/play/sessions")
+
+    {_, result} =
+      start_round(conn, a, b, %{
+        "version_a" => "authored",
+        "version_b" => "new",
+        "version_b_name" => "IsolatedV"
+      })
+
+    round = started_round_id(result) |> await_round()
+    {:ok, view, _} = live(conn, ~p"/admin/play/conversations/rounds/#{round.id}")
+    view |> element("#pick-left") |> render_click()
+
+    assert Repo.aggregate(GameSession, :count) == games_before
+    {:ok, _sessions2, after_html} = live(conn, ~p"/admin/play/sessions")
+    assert rows(after_html) == rows(sessions_html)
+  end
+
+  test "15. a visitor who is not signed in to admin cannot open the comparison page", %{
+    a: a,
+    b: b
+  } do
+    stub_llm(fn _kind, user ->
+      if judge_call?(user), do: judge(4), else: line("Private.")
+    end)
+
+    {:ok, round} =
+      Conversations.start_round(%{
+        "adventure_id" => AdventureIds.adventure_id(),
+        "character_a" => a,
+        "character_b" => b,
+        "version_a" => "authored",
+        "version_b" => "new",
+        "version_b_name" => "AuthCheckV"
+      })
+
+    await_round(round.id)
+
+    assert {:error, {:redirect, %{to: "/admin/login" <> _}}} =
+             live(build_conn(), ~p"/admin/play/conversations/rounds/#{round.id}")
+  end
+end

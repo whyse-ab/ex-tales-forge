@@ -15,4 +15,10 @@ defmodule TalesForge.AI.LLM.Prose do
   def complete_conversation(system, user, opts) do
     complete(system, user, Keyword.put(opts, :tier, :conversation))
   end
+
+  @spec complete_conversation_judge(String.t(), String.t(), keyword()) ::
+          {:ok, String.t()} | {:error, term()}
+  def complete_conversation_judge(system, user, opts) do
+    complete(system, user, Keyword.put(opts, :tier, :conversation_judge))
+  end
 end

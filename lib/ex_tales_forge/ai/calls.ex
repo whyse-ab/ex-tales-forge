@@ -33,7 +33,7 @@ defmodule TalesForge.AI.Calls do
   @ticks_per_micro_usd 10_000
   @day_zone "Europe/Stockholm"
   # Playtest bot calls: outside the session cap and the game's cost figures.
-  @bot_purposes ~w(persona scorer persona_interview conversation)
+  @bot_purposes ~w(persona scorer persona_interview conversation conversation_judge)
   @default_persona_run_micro_usd 500_000
 
   @doc """
@@ -369,7 +369,7 @@ defmodule TalesForge.AI.Calls.TeamSession do
   alias TalesForge.Game.Schemas.GameSession
   alias TalesForge.Repo
 
-  @bot_purposes ~w(persona scorer persona_interview conversation)
+  @bot_purposes ~w(persona scorer persona_interview conversation conversation_judge)
 
   @doc "The session cap for this call, or nil when it does not apply."
   @spec session_limit(Ecto.UUID.t() | nil, String.t(), keyword()) :: integer() | nil

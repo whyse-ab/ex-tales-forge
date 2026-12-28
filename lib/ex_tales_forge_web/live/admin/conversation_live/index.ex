@@ -4,25 +4,17 @@ defmodule TalesForgeWeb.AdminLive.ConversationLive.Index do
   use TalesForgeWeb, :live_view
 
   alias TalesForge.Ops.Conversations
+  alias TalesForgeWeb.AdminLive.ConversationLive.RoundPanel
 
   @impl true
-  def mount(_params, _session, socket) do
-    adventures = Conversations.adventures()
-    adventure_id = adventures |> List.first(%{id: nil}) |> Map.get(:id)
-
+  def mount(params, _session, socket) do
     if connected?(socket), do: Conversations.subscribe()
-
-    {:ok,
-     socket
-     |> assign(:page_title, "Conversations")
-     |> assign(:adventures, adventures)
-     |> assign_form(adventure_id, %{})
-     |> load_conversations()}
+    {:ok, assign(socket, RoundPanel.mount_assigns(params))}
   end
 
   @impl true
   def handle_event("change", %{"conversation" => params}, socket) do
-    {:noreply, assign_form(socket, params["adventure_id"], params)}
+    {:noreply, assign(socket, single_state(socket, params))}
   end
 
   def handle_event("start", %{"conversation" => params}, socket) do
@@ -31,55 +23,37 @@ defmodule TalesForgeWeb.AdminLive.ConversationLive.Index do
         {:noreply, push_navigate(socket, to: ~p"/admin/play/conversations/#{conversation.id}")}
 
       {:error, message} ->
-        {:noreply,
-         socket
-         |> put_flash(:error, message)
-         |> assign_form(params["adventure_id"], params)
-         |> load_conversations()}
+        {:noreply, fail(socket, message, single_state(socket, params))}
+    end
+  end
+
+  def handle_event("change_round", %{"round" => params}, socket) do
+    {:noreply, assign(socket, round_state(socket, params))}
+  end
+
+  def handle_event("start_round", %{"round" => params}, socket) do
+    case Conversations.start_round(params) do
+      {:ok, round} ->
+        {:noreply, push_navigate(socket, to: ~p"/admin/play/conversations/rounds/#{round.id}")}
+
+      {:error, message} ->
+        {:noreply, fail(socket, message, round_state(socket, params))}
     end
   end
 
   @impl true
   def handle_info({:conversation_updated, _id}, socket) do
-    {:noreply, load_conversations(socket)}
+    {:noreply, assign(socket, RoundPanel.load_data())}
   end
 
-  defp assign_form(socket, adventure_id, params) do
-    characters = if adventure_id, do: Conversations.characters(adventure_id), else: []
-    same_adventure? = params["adventure_id"] == socket.assigns[:adventure_id]
+  defp single_state(socket, params),
+    do: RoundPanel.single_form_state(params["adventure_id"], socket.assigns.adventure_id, params)
 
-    form =
-      %{
-        "adventure_id" => adventure_id,
-        "character_a" => if(same_adventure?, do: params["character_a"], else: nil),
-        "character_b" => if(same_adventure?, do: params["character_b"], else: nil),
-        "goal_a" => if(same_adventure?, do: params["goal_a"], else: nil),
-        "goal_b" => if(same_adventure?, do: params["goal_b"], else: nil)
-      }
+  defp round_state(socket, params),
+    do: RoundPanel.build_state(params["adventure_id"], socket.assigns.round_adventure_id, params)
 
-    socket
-    |> assign(:adventure_id, adventure_id)
-    |> assign(:characters, characters)
-    |> assign(:form, to_form(form, as: :conversation))
-  end
-
-  defp load_conversations(socket), do: assign(socket, :conversations, Conversations.list())
-
-  defp goal_placeholder(characters, id) do
-    case Enum.find(characters, &(&1.id == id)) do
-      nil -> "The character's first concern"
-      character -> Conversations.default_goal(character)
-    end
-  end
-
-  defp character_names(conversation) do
-    "#{conversation.setups["a"]["name"]} and #{conversation.setups["b"]["name"]}"
-  end
-
-  defp usd(micro_usd), do: :erlang.float_to_binary(to_float(micro_usd) / 1_000_000, decimals: 4)
-
-  defp to_float(%Decimal{} = d), do: Decimal.to_float(d)
-  defp to_float(n), do: n
+  defp fail(socket, message, state),
+    do: socket |> put_flash(:error, message) |> assign(state) |> assign(RoundPanel.load_data())
 
   @impl true
   def render(assigns) do
@@ -88,96 +62,26 @@ defmodule TalesForgeWeb.AdminLive.ConversationLive.Index do
       <header>
         <h2 class="font-serif text-2xl font-bold text-[var(--paper-ink)]">Conversations</h2>
         <p class="text-sm text-[var(--paper-muted)]">
-          Off-game conversations between two characters. Each character speaks in turn and tries to reach its goal.
+          Off-game conversations between two characters. Compare two setup versions blind, rank winners, and check judge agreement.
         </p>
       </header>
 
-      <.form
-        for={@form}
-        id="conversation-form"
-        phx-change="change"
-        phx-submit="start"
-        class="mt-6 grid gap-4 rounded-lg border border-[var(--paper-rule)] p-4 sm:grid-cols-2"
-      >
-        <div class="sm:col-span-2">
-          <.input
-            field={@form[:adventure_id]}
-            type="select"
-            label="Adventure"
-            options={Enum.map(@adventures, &{&1.title, &1.id})}
-          />
-        </div>
-        <div>
-          <.input
-            field={@form[:character_a]}
-            type="select"
-            label="First character"
-            prompt="Pick a character"
-            options={Enum.map(@characters, &{&1.name, &1.id})}
-          />
-          <.input
-            field={@form[:goal_a]}
-            type="textarea"
-            label="Goal of the first character"
-            placeholder={goal_placeholder(@characters, @form[:character_a].value)}
-          />
-        </div>
-        <div>
-          <.input
-            field={@form[:character_b]}
-            type="select"
-            label="Second character"
-            prompt="Pick a character"
-            options={Enum.map(@characters, &{&1.name, &1.id})}
-          />
-          <.input
-            field={@form[:goal_b]}
-            type="textarea"
-            label="Goal of the second character"
-            placeholder={goal_placeholder(@characters, @form[:character_b].value)}
-          />
-        </div>
-        <div class="sm:col-span-2">
-          <button
-            type="submit"
-            id="start-conversation"
-            class="rounded bg-[var(--paper-ink)] px-3 py-1 text-sm text-[var(--paper)]"
-          >
-            Start conversation
-          </button>
-        </div>
-      </.form>
+      <RoundPanel.panel
+        adventures={@adventures}
+        round_form={@round_form}
+        round_characters={@round_characters}
+        version_options={@version_options}
+        agreement_counts={@agreement_counts}
+        ranking={@ranking}
+        rounds={@rounds}
+      />
 
-      <div class="mt-6 overflow-x-auto rounded-lg border border-[var(--paper-rule)]">
-        <table id="conversations" class="min-w-full divide-y divide-[var(--paper-rule)] text-sm">
-          <thead class="bg-[var(--paper-panel)] text-left text-[var(--paper-muted)]">
-            <tr>
-              <th class="px-4 py-2">Started</th>
-              <th class="px-4 py-2">Adventure</th>
-              <th class="px-4 py-2">Characters</th>
-              <th class="px-4 py-2">Status</th>
-              <th class="px-4 py-2">Stop reason</th>
-              <th class="px-4 py-2">Lines</th>
-              <th class="px-4 py-2">Cost (USD)</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-[var(--paper-rule)]">
-            <tr :for={c <- @conversations} id={"conversation-#{c.id}"}>
-              <td class="px-4 py-2">
-                <.link navigate={~p"/admin/play/conversations/#{c.id}"} class="underline">
-                  {Calendar.strftime(c.inserted_at, "%Y-%m-%d %H:%M")}
-                </.link>
-              </td>
-              <td class="px-4 py-2">{c.adventure_id}</td>
-              <td class="px-4 py-2">{character_names(c)}</td>
-              <td class="px-4 py-2">{c.status}</td>
-              <td class="px-4 py-2">{c.stop_reason}</td>
-              <td class="px-4 py-2">{length(c.lines)}</td>
-              <td class="px-4 py-2">{usd(c.cost_micro_usd)}</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <RoundPanel.single_section
+        adventures={@adventures}
+        characters={@characters}
+        form={@form}
+        conversations={@conversations}
+      />
     </Layouts.admin>
     """
   end
