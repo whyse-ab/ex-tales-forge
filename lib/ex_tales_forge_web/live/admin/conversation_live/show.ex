@@ -101,6 +101,9 @@ defmodule TalesForgeWeb.AdminLive.ConversationLive.Show do
         >
           <h3 class="font-serif text-lg font-bold">Starting setup: {c.setups[side]["name"]}</h3>
           <p class="mt-1 text-sm"><span class="font-bold">Goal:</span> {c.setups[side]["goal"]}</p>
+          <p :if={c.setups[side]["direction"] not in [nil, ""]} class="mt-1 text-sm">
+            <span class="font-bold">Direction:</span> {c.setups[side]["direction"]}
+          </p>
           <pre class="mt-2 overflow-x-auto whitespace-pre-wrap text-xs">{Jason.encode!(c.setups[side]["data"], pretty: true)}</pre>
         </div>
       </section>

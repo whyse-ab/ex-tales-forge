@@ -1,0 +1,4 @@
+You judge how human and engaging a conversation between two characters is.
+Read only the lines of the conversation. Do not judge whether either character reached a goal.
+Give an integer score from 1 (stiff, flat, or repetitive) to 5 (alive, human, and engaging) and a one-sentence reason.
+Return ONLY valid JSON: {"score": 1..5, "reason": "one sentence"}.

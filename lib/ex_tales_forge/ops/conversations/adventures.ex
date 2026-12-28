@@ -46,5 +46,19 @@ defmodule TalesForge.Ops.Conversations.Adventures do
   def first_concern(%{"concerns" => [%{"text" => text} | _]}), do: text
   def first_concern(_data), do: nil
 
+  @spec default_goal(map()) :: String.t()
+  def default_goal(character), do: first_concern(character.data) || ""
+
+  @spec scenario(String.t()) :: map()
+  def scenario(adventure_id) do
+    place = start_place(adventure_id)
+
+    %{
+      "id" => "meet_and_talk",
+      "place" => place,
+      "text" => "The two characters meet in #{place["name"]} and talk."
+    }
+  end
+
   defp load(id), do: World.pack(id, World.new_session_features())
 end

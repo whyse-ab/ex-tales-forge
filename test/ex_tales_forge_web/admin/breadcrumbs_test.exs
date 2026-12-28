@@ -49,6 +49,8 @@ defmodule TalesForgeWeb.AdminBreadcrumbsTest do
     paths = %{
       "/admin/play/conversations/:id" =>
         "/admin/play/conversations/#{conversation(hd(TalesForge.AdventureIds.character_ids()), Enum.at(TalesForge.AdventureIds.character_ids(), 1))}",
+      "/admin/play/conversations/rounds/:id" =>
+        "/admin/play/conversations/rounds/#{round(hd(TalesForge.AdventureIds.character_ids()), Enum.at(TalesForge.AdventureIds.character_ids(), 1))}",
       "/admin/play/sessions/:id" => "/admin/play/sessions/#{session.id}",
       "/admin/play/sessions/:id/characters" => "/admin/play/sessions/#{session.id}/characters",
       "/admin/play/sessions/:id/characters/:character_id" =>
@@ -101,5 +103,19 @@ defmodule TalesForgeWeb.AdminBreadcrumbsTest do
       })
 
     c.id
+  end
+
+  defp round(a, b) do
+    {:ok, r} =
+      TalesForge.Ops.Conversations.start_round(%{
+        "adventure_id" => TalesForge.AdventureIds.adventure_id(),
+        "character_a" => a,
+        "character_b" => b,
+        "version_a" => "authored",
+        "version_b" => "new",
+        "version_b_name" => "Crumbs variant"
+      })
+
+    r.id
   end
 end

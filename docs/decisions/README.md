@@ -158,3 +158,4 @@ Each file has:
 - [0143, Searching reveals hidden things through Observe](0143-searching-reveals-hidden-things.md)
 - [0144, Off-game conversations between two characters in admin](0144-off-game-conversations-in-admin.md)
 - [0145, Give each reviewer their own access code](0145-each-reviewer-has-their-own-access-code.md)
+- [0146, Blind comparison and ranking of off-game conversations](0146-blind-comparison-of-conversations.md)

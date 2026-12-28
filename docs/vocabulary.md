@@ -71,6 +71,10 @@ Rename **DB** and **Data** names in a separate issue per name, not as a sweep.
 | `hiding spot` | The optional place words on the `hidden` fact of a hidden thing, such as "behind the bar", with an optional difficulty. A targeted search compares the player's words with it. | | |
 | `conversation` | An off-game talk between two characters, run from admin to tune character setups and prompts (decision 0144). | | |
 | `scenario` | The place and brief situation that frame a conversation (decision 0144). | | |
-| `setup` | One character's starting state for a conversation: its character data and its goal (decision 0144). | | |
+| `setup` | One character's starting state for a conversation: its character data, its goal, and an optional direction (decisions 0144, 0146). | | |
+| `setup version` | A named variant of two characters' setups for one scenario, holding each character's goal and optional direction apart from the adventure files (decision 0146). | | |
+| `direction` | An optional short text in a setup version that tells a character how to speak and act in a conversation (decision 0146). | | |
+| `round` | Two off-game conversations of the same scenario and pair of characters, played with two different setup versions for blind comparison (decision 0146). | | |
+| `comparison` | The admin's blind choice between the Left and Right conversations of a round: Left, Right, or Both are bad, with an optional note (decision 0146). | | |
 
 Decision: [0074, Domain vocabulary](decisions/0074-domain-vocabulary.md).
