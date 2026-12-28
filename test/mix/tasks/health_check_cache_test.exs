@@ -1,5 +1,5 @@
 defmodule Mix.Tasks.Health.Check.CacheTest do
-  # Runs mix as a command in its own git repo for each test.
+  # async: false - runs mix as a command in its own git repo for each test
   use ExUnit.Case, async: false
   @moduletag timeout: 300_000
 
