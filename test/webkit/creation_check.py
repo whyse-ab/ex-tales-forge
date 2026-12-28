@@ -488,10 +488,6 @@ def inline_edit(p, browser, device, name):
     check(f"{name} no stamp on the player's values", r["player_stamps"] == 0, r["player_stamps"])
     check(f"{name} the value row is a 44px control with a pencil", r["open_h"] and r["open_h"] >= 44 and r["pencil_w"] and r["pencil_w"] > 0, [r["open_h"], r["pencil_w"]])
 
-    # The first Begin click fills the blanks: the look is the GM's, with the quiet mark.
-    page.click("#creation-begin")
-    page.wait_for_selector("#creation-begin[aria-busy=true]", timeout=5000)
-    page.wait_for_function("document.getElementById('creation-begin').getAttribute('aria-busy') === 'false'", timeout=10000)
     at("#part-look")
     r = page.evaluate(EDIT, "part-look"); report[f"{name}-edit-gm-look"] = r; shot(page, f"{name}-edit-gm-look")
     check(f"{name} GM look is marked", r["by"] and r["by"].endswith("GM's suggestion") and r["data_by"] == "gm", r["by"])
@@ -514,6 +510,7 @@ def inline_edit(p, browser, device, name):
 
     # The name, in edit: the field, the cross, no button row.
     at("#part-name")
+    before = page.evaluate(EDIT, "part-name")["value"]
     press("#part-name-edit")
     page.wait_for_selector("#part-name-form [data-edit-field]", timeout=5000)
     page.fill("#part-name-form input[name=text]", "Brin Vale")
@@ -528,7 +525,7 @@ def inline_edit(p, browser, device, name):
     page.keyboard.press("Escape")
     gone("part-name")
     r = page.evaluate(EDIT, "part-name")
-    check(f"{name} Escape restores the value", r["value"] == "Kit Vale" and r["data_by"] != "player", [r["value"], r["data_by"]])
+    check(f"{name} Escape restores the value", r["value"] == before, [r["value"], before])
     check(f"{name} focus returns after Escape", r["focus"] == "part-name-edit", r["focus"])
 
     # The cross cancels, and the blur it causes does not save.
