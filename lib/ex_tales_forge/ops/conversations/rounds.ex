@@ -8,6 +8,7 @@ defmodule TalesForge.Ops.Conversations.Rounds do
   alias TalesForge.Ops.Conversations.Costs
   alias TalesForge.Ops.Conversations.Round
   alias TalesForge.Ops.Conversations.Runner
+  alias TalesForge.Ops.Conversations.Selection
   alias TalesForge.Ops.Conversations.SetupVersion
   alias TalesForge.Repo
 
@@ -33,11 +34,11 @@ defmodule TalesForge.Ops.Conversations.Rounds do
   defp resolve_pair(params) do
     adventure_id = params["adventure_id"]
 
-    with :ok <- check_adventure(adventure_id),
+    with :ok <- Selection.check_adventure(adventure_id),
          characters = Adventures.characters(adventure_id),
-         {:ok, first} <- find_character(characters, params["character_a"]),
-         {:ok, second} <- find_character(characters, params["character_b"]),
-         :ok <- check_different_characters(first, second) do
+         {:ok, first} <- Selection.find_character(characters, params["character_a"]),
+         {:ok, second} <- Selection.find_character(characters, params["character_b"]),
+         :ok <- Selection.check_different(first, second) do
       {:ok, %{adventure_id: adventure_id, first: first, second: second}}
     end
   end
@@ -211,7 +212,8 @@ defmodule TalesForge.Ops.Conversations.Rounds do
       scenario: Adventures.scenario(pair_ctx.adventure_id),
       setups: %{"a" => setup_a, "b" => setup_b},
       setup_version_id: version.id,
-      status: "running"
+      status: "running",
+      git_sha: TalesForge.Ops.git_sha()
     })
     |> Repo.insert!()
   end
@@ -405,24 +407,6 @@ defmodule TalesForge.Ops.Conversations.Rounds do
       |> Map.put(:failure_reason, Round.failure_reason(left, right))
     end)
   end
-
-  defp check_adventure(id) do
-    if Adventures.known?(id), do: :ok, else: {:error, "Pick an adventure."}
-  end
-
-  defp find_character(characters, id) when is_binary(id) and id != "" do
-    case Enum.find(characters, &(&1.id == id)) do
-      nil -> {:error, "Pick two characters of the adventure."}
-      character -> {:ok, character}
-    end
-  end
-
-  defp find_character(_characters, _id), do: {:error, "Pick two characters of the adventure."}
-
-  defp check_different_characters(%{id: id}, %{id: id}),
-    do: {:error, "Pick two different characters."}
-
-  defp check_different_characters(_first, _second), do: :ok
 
   defp trim_string(value) when is_binary(value), do: String.trim(value)
   defp trim_string(_), do: ""

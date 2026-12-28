@@ -30,6 +30,7 @@ defmodule TalesForge.Ops.Conversations.Conversation do
     field :finished_at, :utc_datetime
     field :judge_score, :integer
     field :judge_reason, :string
+    field :git_sha, :string
 
     belongs_to :round, Round, type: :binary_id
     belongs_to :setup_version, SetupVersion, type: :binary_id
@@ -39,7 +40,7 @@ defmodule TalesForge.Ops.Conversations.Conversation do
 
   @fields ~w(
     adventure_id scenario setups prompts lines status stop_reason error
-    finished_at round_id setup_version_id judge_score judge_reason
+    finished_at round_id setup_version_id judge_score judge_reason git_sha
   )a
 
   @spec changeset(t(), map()) :: Ecto.Changeset.t()

@@ -9,6 +9,7 @@ defmodule TalesForge.Ops.Conversations do
   alias TalesForge.Ops.Conversations.Round
   alias TalesForge.Ops.Conversations.Rounds
   alias TalesForge.Ops.Conversations.Runner
+  alias TalesForge.Ops.Conversations.Selection
   alias TalesForge.Ops.Conversations.SetupVersion
   alias TalesForge.Repo
 
@@ -78,11 +79,11 @@ defmodule TalesForge.Ops.Conversations do
     a = params["character_a"]
     b = params["character_b"]
 
-    with :ok <- check_adventure(adventure_id),
+    with :ok <- Selection.check_adventure(adventure_id),
          characters = Adventures.characters(adventure_id),
-         {:ok, first} <- find_character(characters, a),
-         {:ok, second} <- find_character(characters, b),
-         :ok <- check_different(first, second) do
+         {:ok, first} <- Selection.find_character(characters, a),
+         {:ok, second} <- Selection.find_character(characters, b),
+         :ok <- Selection.check_different(first, second) do
       insert_and_launch(
         adventure_id,
         setup(first, params["goal_a"]),
@@ -100,31 +101,14 @@ defmodule TalesForge.Ops.Conversations do
         adventure_id: adventure_id,
         scenario: Adventures.scenario(adventure_id),
         setups: %{"a" => setup_a, "b" => setup_b},
-        status: "running"
+        status: "running",
+        git_sha: TalesForge.Ops.git_sha()
       })
       |> Repo.insert()
 
     Runner.launch(conversation)
     {:ok, conversation}
   end
-
-  defp check_adventure(id) do
-    if Adventures.known?(id), do: :ok, else: {:error, "Pick an adventure."}
-  end
-
-  defp find_character(characters, id) when is_binary(id) and id != "" do
-    case Enum.find(characters, &(&1.id == id)) do
-      nil -> {:error, "Pick two characters of the adventure."}
-      character -> {:ok, character}
-    end
-  end
-
-  defp find_character(_characters, _id), do: {:error, "Pick two characters of the adventure."}
-
-  defp check_different(%{id: id}, %{id: id}),
-    do: {:error, "Pick two different characters."}
-
-  defp check_different(_first, _second), do: :ok
 
   defp setup(character, goal) do
     goal =
