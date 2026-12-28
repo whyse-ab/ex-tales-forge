@@ -26,6 +26,7 @@ defmodule TalesForge.Webkit.ScriptedGm do
          %{
            "say" => "Then it is written, Kit Vale.",
            "name" => "Kit Vale",
+           "appearance" => "A patched grey coat and quick, ink-stained hands.",
            "paragraph" => "Kit Vale left the seams with quick hands and a quiet name."
          }}
 
