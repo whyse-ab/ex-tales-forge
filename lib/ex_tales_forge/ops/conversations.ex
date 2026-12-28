@@ -22,7 +22,7 @@ defmodule TalesForge.Ops.Conversations do
   defdelegate characters(adventure_id), to: Adventures
 
   @spec default_goal(map()) :: String.t()
-  defdelegate default_goal(character), to: Costs
+  defdelegate default_goal(character), to: Adventures
 
   @spec subscribe() :: :ok | {:error, term()}
   def subscribe, do: Phoenix.PubSub.subscribe(TalesForge.PubSub, Runner.topic())
@@ -98,7 +98,7 @@ defmodule TalesForge.Ops.Conversations do
       %Conversation{}
       |> Conversation.changeset(%{
         adventure_id: adventure_id,
-        scenario: Costs.scenario(adventure_id),
+        scenario: Adventures.scenario(adventure_id),
         setups: %{"a" => setup_a, "b" => setup_b},
         status: "running"
       })
@@ -130,7 +130,7 @@ defmodule TalesForge.Ops.Conversations do
     goal =
       case goal && String.trim(goal) do
         text when is_binary(text) and text != "" -> text
-        _ -> Costs.default_goal(character)
+        _ -> Adventures.default_goal(character)
       end
 
     %{"id" => character.id, "name" => character.name, "goal" => goal, "data" => character.data}

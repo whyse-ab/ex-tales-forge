@@ -208,7 +208,7 @@ defmodule TalesForge.Ops.Conversations.Rounds do
     %Conversation{}
     |> Conversation.changeset(%{
       adventure_id: pair_ctx.adventure_id,
-      scenario: Costs.scenario(pair_ctx.adventure_id),
+      scenario: Adventures.scenario(pair_ctx.adventure_id),
       setups: %{"a" => setup_a, "b" => setup_b},
       setup_version_id: version.id,
       status: "running"
@@ -218,7 +218,7 @@ defmodule TalesForge.Ops.Conversations.Rounds do
 
   defp setup_from_version(character, entries) do
     entry = Map.get(entries, character.id, %{})
-    goal = non_empty(entry["goal"], Costs.default_goal(character))
+    goal = non_empty(entry["goal"], Adventures.default_goal(character))
     direction = trim_string(entry["direction"])
 
     %{
@@ -284,9 +284,12 @@ defmodule TalesForge.Ops.Conversations.Rounds do
 
       nil ->
         entries = %{
-          pair_ctx.first.id => %{"goal" => Costs.default_goal(pair_ctx.first), "direction" => ""},
+          pair_ctx.first.id => %{
+            "goal" => Adventures.default_goal(pair_ctx.first),
+            "direction" => ""
+          },
           pair_ctx.second.id => %{
-            "goal" => Costs.default_goal(pair_ctx.second),
+            "goal" => Adventures.default_goal(pair_ctx.second),
             "direction" => ""
           }
         }
@@ -303,11 +306,13 @@ defmodule TalesForge.Ops.Conversations.Rounds do
     else
       entries = %{
         pair_ctx.first.id => %{
-          "goal" => non_empty(params["#{prefix}_goal_a"], Costs.default_goal(pair_ctx.first)),
+          "goal" =>
+            non_empty(params["#{prefix}_goal_a"], Adventures.default_goal(pair_ctx.first)),
           "direction" => trim_string(params["#{prefix}_direction_a"])
         },
         pair_ctx.second.id => %{
-          "goal" => non_empty(params["#{prefix}_goal_b"], Costs.default_goal(pair_ctx.second)),
+          "goal" =>
+            non_empty(params["#{prefix}_goal_b"], Adventures.default_goal(pair_ctx.second)),
           "direction" => trim_string(params["#{prefix}_direction_b"])
         }
       }
