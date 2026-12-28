@@ -19,7 +19,8 @@ defmodule TalesForge.Game.Chronicle.Commands.Introduced do
       else: []
   end
 
-  defp names?(words, name) do
+  @spec names?(String.t(), String.t() | nil) :: boolean()
+  def names?(words, name) do
     [name, name |> String.split() |> List.first()]
     |> Enum.reject(&(&1 in [nil, ""]))
     |> Enum.any?(&Regex.match?(~r/(?<!\w)#{Regex.escape(&1)}(?!\w)/iu, words))

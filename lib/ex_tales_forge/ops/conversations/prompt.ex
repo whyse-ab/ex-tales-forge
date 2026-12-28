@@ -1,6 +1,8 @@
 defmodule TalesForge.Ops.Conversations.Prompt do
   @moduledoc false
 
+  alias TalesForge.Ops.Conversations.Strangers
+
   @setup_keys ~w(name role appearance personality backstory demeanor motivations maslow concerns ocean skills stats)
 
   @spec build(map(), String.t()) :: [map()]
@@ -8,12 +10,7 @@ defmodule TalesForge.Ops.Conversations.Prompt do
     me = conversation.setups[side]
     you = conversation.setups[other(side)]
     place = conversation.scenario["place"] || %{}
-
-    said =
-      case conversation.lines do
-        [] -> "(nothing yet: you speak first)"
-        lines -> Enum.map_join(lines, "\n\n", &"#{&1["name"]}: #{&1["text"]}")
-      end
+    label = Strangers.label(conversation, side, you)
 
     user =
       """
@@ -27,17 +24,17 @@ defmodule TalesForge.Ops.Conversations.Prompt do
       #{me["goal"]}
       #{direction_section(me["direction"])}
       The other character, as you see them:
-      #{seen(you)}
+      #{Strangers.seen(you, label)}
 
       The place:
       #{place["name"]}
       #{place["blurb"]}
 
       The conversation so far:
-      #{said}
+      #{said(conversation, side, label)}
 
       Your turn:
-      You are #{me["name"]}. Say your next line to #{you["name"]}, in your own voice, as this person. Keep your goal in mind.
+      You are #{me["name"]}. Say your next line to #{label}, in your own voice, as this person. Keep your goal in mind.
       You may end the talk.
       Return ONLY valid JSON: {"narrative": "your line", "ends_talk": true when you end the talk, else false}.
       """
@@ -46,6 +43,16 @@ defmodule TalesForge.Ops.Conversations.Prompt do
       %{"role" => "system", "content" => system_prompt()},
       %{"role" => "user", "content" => String.trim(user)}
     ]
+  end
+
+  defp said(%{lines: []}, _side, _label), do: "(nothing yet: you speak first)"
+
+  defp said(conversation, side, label) do
+    Enum.map_join(
+      conversation.lines,
+      "\n\n",
+      &Strangers.line(&1, %{conversation: conversation, side: side, label: label})
+    )
   end
 
   defp other("a"), do: "b"
@@ -59,14 +66,6 @@ defmodule TalesForge.Ops.Conversations.Prompt do
   end
 
   defp direction_section(_), do: ""
-
-  defp seen(setup) do
-    data = setup["data"]
-
-    [setup["name"], data["role"], data["appearance"]]
-    |> Enum.reject(&(&1 in [nil, ""]))
-    |> Enum.join("\n")
-  end
 
   defp system_prompt do
     File.read!(Path.join(:code.priv_dir(:ex_tales_forge), "prompts/character_voice_system.txt"))

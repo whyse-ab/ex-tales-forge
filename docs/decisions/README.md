@@ -160,3 +160,4 @@ Each file has:
 - [0145, Give each reviewer their own access code](0145-each-reviewer-has-their-own-access-code.md)
 - [0146, Blind comparison and ranking of off-game conversations](0146-blind-comparison-of-conversations.md)
 - [0147, Reuse saved base results in mix health.check](0147-health-check-reuses-saved-base-results.md)
+- [0148, Strangers introduce themselves in admin conversations](0148-strangers-introduce-themselves-in-conversations.md)

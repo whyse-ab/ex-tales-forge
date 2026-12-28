@@ -746,4 +746,47 @@ defmodule TalesForgeWeb.AdminLive.ConversationCompareLiveTest do
     assert {:error, {:redirect, %{to: "/admin/login" <> _}}} =
              live(build_conn(), ~p"/admin/play/conversations/rounds/#{round.id}")
   end
+
+  # Issue 1332: rounds use the same prompt builder, so strangers stay hidden there too.
+  test "rounds: the prompts of both conversations do not reveal a stranger's name", %{conn: conn} do
+    stub_llm(fn _kind, user ->
+      if judge_call?(user), do: judge(4), else: line("Good evening. What can I get you?", false)
+    end)
+
+    player = AdventureIds.player_id()
+    known = AdventureIds.adventure().known_at_start
+    stranger = Enum.find(AdventureIds.character_ids(), &(&1 not in known and &1 != player))
+
+    {_, result} =
+      start_round(conn, player, stranger, %{
+        "version_a" => "new",
+        "version_a_name" => "Plain",
+        "version_b" => "new",
+        "version_b_name" => "Plain too"
+      })
+
+    id = started_round_id(result)
+
+    wait_until(fn ->
+      r = Conversations.get_round(id)
+      r != nil and r.status != "running"
+    end)
+
+    round = Conversations.get_round(id)
+
+    for c <- [round.left_conversation, round.right_conversation] do
+      assert length(c.prompts) > 2
+    end
+
+    for c <- [round.left_conversation, round.right_conversation], prompt <- c.prompts do
+      other = if prompt["side"] == "a", do: "b", else: "a"
+      text = Enum.map_join(prompt["messages"], "\n", & &1["content"])
+      [_, rest] = String.split(text, "The other character, as you see them:", parts: 2)
+      checked = rest
+
+      for word <- String.split(c.setups[other]["name"]) do
+        refute checked =~ ~r/(?<!\w)#{Regex.escape(word)}(?!\w)/iu
+      end
+    end
+  end
 end

@@ -271,4 +271,7 @@ defmodule TalesForge.Game do
   @spec latest_active_tale(TalesForge.Game.Tales.Viewer.t()) ::
           TalesForge.Game.Tales.Tale.t() | nil
   defdelegate latest_active_tale(viewer), to: TalesForge.Game.Tales, as: :latest_active
+
+  @spec introduced_name?(String.t(), String.t() | nil) :: boolean()
+  defdelegate introduced_name?(words, name), to: Chronicle.Commands.Introduced, as: :names?
 end
