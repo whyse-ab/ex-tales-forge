@@ -103,8 +103,11 @@ def start(p, browser, device):
     page = ctx.new_page()
     page.goto(base + "/new/tin_valley")
     page.wait_for_selector("[data-phx-main].phx-connected")
-    if page.locator("button[phx-click=turn_page]").count():
-        page.click("button[phx-click=turn_page]")
+    # The prologue shows one beat at a time. "Next" only shows the next beat
+    # before the last one. "Skip" sends turn_page at once, so the check
+    # reaches the creation line.
+    if page.locator("button.ms-prologue-skip").count():
+        page.click("button.ms-prologue-skip")
     page.wait_for_selector("#creation-line")
     return ctx, page
 

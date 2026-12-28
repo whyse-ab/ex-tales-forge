@@ -46,39 +46,37 @@ env:
   OTP_VERSION: "27.3.4.16"
 
 jobs:
-  # Whether the change touches anything outside docs/. A PR (or a dispatched
-  # run) that changes only docs/** skips the
-  # tests, the health ratchet, Credo and Dialyzer: no code changed. Test still
-  # compiles, builds the docs and checks their links (the extras in mix.exs
-  # live in docs/), and Test and Dialyzer still report (a job skipped by its
-  # `if` counts as passed), so such a PR stays mergeable. Pushes to main
-  # always run in full: this job is skipped there. If it is skipped or fails,
-  # `code` is empty and everything runs.
+  # Whether the change touches anything outside docs/, and whether the
+  # optional WebKit check runs. A PR (or a dispatched run) that changes only
+  # docs/** skips the tests, the health ratchet, Credo and Dialyzer: no code
+  # changed. Test still compiles, builds the docs and checks their links (the
+  # extras in mix.exs live in docs/), and Test and Dialyzer still report (a
+  # job skipped by its `if` counts as passed), so such a PR stays mergeable.
+  # On a push to main, `code` is always true, so main runs every code check.
+  # The job runs there only to decide `webkit` from the pushed commits
+  # (github.event.before...github.sha). If this job fails, `code` is empty
+  # and every code check runs.
   changes:
     name: Changed files
-    if: github.event_name != 'push'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
       contents: read
     outputs:
       code: ${{ steps.files.outputs.code }}
+      webkit: ${{ steps.files.outputs.webkit }}
     steps:
-      - name: Files outside docs/
+      - uses: actions/checkout@v7
+
+      - name: Files outside docs/, and files that can affect the creation page
         id: files
         env:
           GH_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
           BASE: ${{ github.event.pull_request.base.sha || 'main' }}
           HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
-        run: |
-          # Three dots: the changes since the merge base. The compare API
-          # lists at most 300 files; a change that big counts as code.
-          compare=$(gh api "repos/$GITHUB_REPOSITORY/compare/$BASE...$HEAD")
-          count=$(jq '.files | length' <<< "$compare")
-          outside=$(jq -r '.files[] | .filename, (.previous_filename // empty)' <<< "$compare" | grep -v '^docs/' || true)
-          if [ -n "$outside" ] || [ "$count" -ge 300 ]; then code=true; else code=false; fi
-          echo "code=$code" >> "$GITHUB_OUTPUT"
-          echo "Changed files: $count. Outside docs/: ${outside:-none}. Code checks run: $code." >> "$GITHUB_STEP_SUMMARY"
+          BEFORE: ${{ github.event.before }}
+        run: .github/scripts/ci_changes.sh
 
   test:
     name: Test
@@ -113,8 +111,10 @@ jobs:
         run: |
           shellcheck --version | sed -n 2p
           shellcheck .github/scripts/fly_deploy.sh .github/scripts/fly_deploy_test.sh \
-            .github/scripts/deploy_lane_shallow_test.sh
+            .github/scripts/deploy_lane_shallow_test.sh \
+            .github/scripts/ci_changes.sh .github/scripts/ci_changes_test.sh
           .github/scripts/fly_deploy_test.sh
+          .github/scripts/ci_changes_test.sh
 
       - uses: erlef/setup-beam@v1
         id: beam
@@ -299,7 +299,7 @@ jobs:
   webkit:
     name: WebKit
     needs: changes
-    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
+    if: ${{ !cancelled() && needs.changes.outputs.webkit == 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
@@ -383,6 +383,9 @@ jobs:
       - name: WebKit check (strict)
         run: |
           mkdir -p webkit-shots
+          # pipefail: the step fails when creation_check.py fails or crashes.
+          # tee still writes report.json.
+          set -o pipefail
           python3 test/webkit/creation_check.py http://localhost:4791 /tmp/webkit-cookie webkit-shots ci --strict | tee webkit-shots/report.json
 
       - name: Upload screenshots
