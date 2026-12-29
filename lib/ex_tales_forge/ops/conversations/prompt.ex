@@ -6,6 +6,7 @@ defmodule TalesForge.Ops.Conversations.Prompt do
 
   @consistent "Stay consistent with your own facts and use your listed prices, " <>
                 "even when your direction encourages gossip or tangents."
+  @buyer_price_rule "Don't name a price you haven't heard from the seller."
 
   @spec build(map(), String.t()) :: [map()]
   def build(conversation, side) do
@@ -25,7 +26,7 @@ defmodule TalesForge.Ops.Conversations.Prompt do
       Your goal in this conversation:
       #{me["goal"]}
       #{direction_section(me["direction"])}
-      #{@consistent}
+      #{@consistent}#{buyer_line(me)}
 
       The other character, as you see them:
       #{Strangers.seen(you, label)}
@@ -71,6 +72,9 @@ defmodule TalesForge.Ops.Conversations.Prompt do
   end
 
   defp direction_section(_), do: ""
+
+  defp buyer_line(%{"data" => %{"stock" => [_ | _]}}), do: ""
+  defp buyer_line(_setup), do: "\n" <> @buyer_price_rule
 
   defp system_prompt do
     File.read!(Path.join(:code.priv_dir(:ex_tales_forge), "prompts/character_voice_system.txt"))

@@ -26,6 +26,9 @@ defmodule TalesForge.Game.Checks.NarrationGuard do
   catalogue in `facts`.
   """
 
+  alias __MODULE__.Prices
+  alias __MODULE__.Trade
+
   @typedoc """
   What the check reads: `:clarify` (the turn's clarify map or nil),
   `:record` (the outcome record or nil), `:balance` (the player's coins
@@ -47,87 +50,19 @@ defmodule TalesForge.Game.Checks.NarrationGuard do
 
   @type finding :: %{kind: :coins | :goods | :price, detail: String.t()}
 
-  @units %{
-    "one" => 1,
-    "two" => 2,
-    "three" => 3,
-    "four" => 4,
-    "five" => 5,
-    "six" => 6,
-    "seven" => 7,
-    "eight" => 8,
-    "nine" => 9
-  }
-  @teens %{
-    "ten" => 10,
-    "eleven" => 11,
-    "twelve" => 12,
-    "thirteen" => 13,
-    "fourteen" => 14,
-    "fifteen" => 15,
-    "sixteen" => 16,
-    "seventeen" => 17,
-    "eighteen" => 18,
-    "nineteen" => 19
-  }
-  @tens %{
-    "twenty" => 20,
-    "thirty" => 30,
-    "forty" => 40,
-    "fifty" => 50,
-    "sixty" => 60,
-    "seventy" => 70,
-    "eighty" => 80,
-    "ninety" => 90
-  }
-
-  @numbers @units
-           |> Map.merge(@teens)
-           |> Map.merge(@tens)
-           |> Map.merge(%{"no" => 0, "a" => 1, "an" => 1, "hundred" => 100})
-  @unit_words Enum.join(Map.keys(@units), "|")
-  @tens_words Enum.join(Map.keys(@tens), "|")
-
-  @number "(?:\\d+|a|an|#{Enum.join(Map.keys(@teens), "|")}|#{@unit_words}|" <>
-            "(?:#{@tens_words})(?:[- ](?:#{@unit_words}))?|hundred)"
-
-  @coin "(?:#{@number})\\s+(?:coppers?|silvers?|gold)"
-  @coin_re Regex.compile!("\\b#{@coin}\\b")
-  # The words format of SelfCheck.Words: "2 gold, 10 silver, no copper".
-  @list_re Regex.compile!(
-             "\\b(?:#{@coin}|no\\s+(?:coppers?|silvers?|gold))" <>
-               "(?:,?\\s+(?:and\\s+)?(?:#{@coin}|no\\s+(?:coppers?|silvers?|gold)))+"
-           )
-  @part_re Regex.compile!("\\b(#{@number}|no)\\s+(coppers?|silvers?|gold)\\b")
-  @copper %{"copper" => 1, "coppers" => 1, "silver" => 10, "silvers" => 10, "gold" => 500}
-
-  # The amount is the player's own: "your eight silver", "you have", "you still have".
-  @own_re Regex.compile!(
-            "\\b(?:your\\s+(?:#{@coin}|purse|pouch|coins?)|" <>
-              "you\\s+(?:still\\s+|now\\s+)?(?:have|hold|carry|keep|got)|" <>
-              "you've\\s+got|left\\s+(?:with|in\\s+your))\\b"
-          )
-
-  # A booked payment or its change: "three copper total", "counts out",
-  # "your change", "thirty copper back".
   @payment_re ~r/\b(?:total|altogether|in\s+all|counts?\s+out|counted\s+out|your\s+change|change\s+back|(?:coppers?|silvers?|gold|coins?)\s+back|back\s+to\s+you|pays?|paid|payment|hands?\s+(?:you\s+)?over|handed)\b/
-
-  # An NPC price or offer is not an amount of the player.
   @price_re ~r/\b(?:for|costs?|priced?|each|apiece|per)\b/
-
-  # Coins handed over or taken with no amount (ProseCheck's `:paid`): "pocketing
-  # the coin", "slides the coin across", "drops the copper into" (#983).
   @handover_re ~r/\bcoins?\s+you\s+(?:slide|slid|hand|pass|give|count|lay|set|put|push)\b|\b(?:sweep(?:s|ing)?|scoop(?:s|ing)?|tak(?:es|ing)|pocket(?:s|ing|ed)?|collect(?:s|ing)?|accept(?:s|ing)?|tuck(?:s|ing)?|slid(?:es|ing)?|drop(?:s|ping|ped)?)\s+(?:up\s+)?(?:the|your|a|his|her)\s+(?:coins?|coppers?|silvers?|gold)\b/
-
-  # Goods offered or served.
   @offer_re ~r/\b(?:instead|offers?|offered|offering|serve[sd]?|serving|rather|how\s+about|what\s+about|recommend|would\s+you\s+like|care\s+for)\b/
-
   @priced_candidate_re ~r/^(.+?)\s+\((\d+)c\)$/
 
   @neutral "waits, and asks what you mean."
   @brusque "asks shortly, \"What is it you want?\""
-  # With no trader to speak, the narrator asks.
   @narrator "The moment passes. What do you want to do?"
+
+  @doc "Guards stated prices in a conversation line against stored offers."
+  @spec guard_prices(String.t(), String.t(), [map()]) :: String.t()
+  defdelegate guard_prices(line, speaker, offers), to: Prices
 
   @doc "True when the check applies: a clarify turn, or a turn that booked no trade."
   @spec applies?(map() | nil, map() | nil) :: boolean()
@@ -153,7 +88,7 @@ defmodule TalesForge.Game.Checks.NarrationGuard do
       text = prose |> String.downcase() |> String.replace(["’", "‘"], "'")
 
       coins(text, facts) ++
-        goods(text, facts) ++ __MODULE__.Trade.check(amounts(text), text, facts[:trade])
+        goods(text, facts) ++ Trade.check(Prices.amounts(text), text, facts[:trade])
     else
       []
     end
@@ -170,7 +105,7 @@ defmodule TalesForge.Game.Checks.NarrationGuard do
   question with the priced candidates from real stock, or a neutral line.
   """
   @spec replacement(facts()) :: String.t()
-  def replacement(%{trade: %{} = trade}), do: __MODULE__.Trade.replacement(trade)
+  def replacement(%{trade: %{} = trade}), do: Trade.replacement(trade)
 
   def replacement(facts) do
     clarify = facts[:clarify] || %{}
@@ -192,8 +127,6 @@ defmodule TalesForge.Game.Checks.NarrationGuard do
     Enum.join(["The " <> first | middle], ", ") <> ", or the " <> last <> "?"
   end
 
-  # The candidates that name an item of `stock`, with the stock price said
-  # as the price line says it ("Ale for 2 copper").
   defp priced_candidates(candidates, stock) do
     for candidate <- candidates,
         [_, name, _price] <- [Regex.run(@priced_candidate_re, candidate) || []],
@@ -208,87 +141,35 @@ defmodule TalesForge.Game.Checks.NarrationGuard do
     Enum.find(stock, &(String.downcase(&1["name"] || &1["id"] || "") == down))
   end
 
-  # --- coins -------------------------------------------------------------------
-
-  # The coin amounts of `text`: each phrase, its copper, and true when its
-  # sentence tells the player's own coins.
-  defp amounts(text) do
-    lists = spans(Regex.scan(@list_re, text, return: :index))
-    singles = spans(Regex.scan(@coin_re, text, return: :index))
-
-    for {start, stop} <- lists ++ Enum.reject(singles, &inside?(elem(&1, 0), lists)),
-        phrase = binary_part(text, start, stop - start),
-        do: {phrase, parts_copper(phrase), Regex.match?(@own_re, sentence_at(text, start))}
-  end
-
   defp coins(text, facts) do
     balance = facts[:balance] || 0
-    lists = spans(Regex.scan(@list_re, text, return: :index))
+    lists = Prices.spans(Regex.scan(Prices.list_re(), text, return: :index))
     listed(lists, text, balance) ++ singles(text, lists, balance) ++ handover(text)
   end
-
-  defp spans(matches), do: Enum.map(matches, fn [{start, len} | _] -> {start, start + len} end)
 
   defp listed(lists, text, balance) do
     for {start, stop} <- lists,
         phrase = binary_part(text, start, stop - start),
-        parts_copper(phrase) != balance,
+        Prices.parts_copper(phrase) != balance,
         do: %{kind: :coins, detail: phrase}
   end
 
   defp singles(text, lists, balance) do
-    for {start, stop} <- spans(Regex.scan(@coin_re, text, return: :index)),
-        not inside?(start, lists),
+    for {start, stop} <- Prices.spans(Regex.scan(Prices.coin_re(), text, return: :index)),
+        not Prices.inside?(start, lists),
         phrase = binary_part(text, start, stop - start),
-        wrong_amount?(sentence_at(text, start), parts_copper(phrase), balance),
+        wrong_amount?(Prices.sentence_at(text, start), Prices.parts_copper(phrase), balance),
         do: %{kind: :coins, detail: phrase}
   end
-
-  defp inside?(position, lists),
-    do: Enum.any?(lists, fn {start, stop} -> position >= start and position < stop end)
 
   defp handover(text) do
     for [phrase] <- Regex.scan(@handover_re, text), do: %{kind: :coins, detail: phrase}
   end
 
-  # A payment told on a turn that booked none, or the player's own balance
-  # told wrong. A price or an offer of an NPC counts for neither.
   defp wrong_amount?(sentence, amount, balance) do
     (Regex.match?(@payment_re, sentence) and not Regex.match?(@price_re, sentence)) or
-      (Regex.match?(@own_re, sentence) and amount != balance)
+      (Regex.match?(Prices.own_re(), sentence) and amount != balance)
   end
-
-  defp sentence_at(text, position) do
-    before = binary_part(text, 0, position)
-    rest = binary_part(text, position, byte_size(text) - position)
-    start = before |> String.split(~r/(?<=[.!?;])\s+/) |> List.last() |> byte_size()
-    tail = rest |> String.split(~r/(?<=[.!?;])\s+/) |> hd()
-    binary_part(before, byte_size(before) - start, start) <> tail
-  end
-
-  defp parts_copper(phrase) do
-    @part_re
-    |> Regex.scan(phrase)
-    |> Enum.map(fn [_, n, denom] -> number(n) * @copper[denom] end)
-    |> Enum.sum()
-  end
-
-  defp number(word) do
-    cond do
-      word =~ ~r/^\d+$/ -> String.to_integer(word)
-      Map.has_key?(@numbers, word) -> @numbers[word]
-      true -> compound(word)
-    end
-  end
-
-  defp compound(word) do
-    case String.split(word, ~r/[-\s]/) do
-      [tens, unit] -> Map.get(@tens, tens, 0) + Map.get(@units, unit, 0)
-      _ -> 0
-    end
-  end
-
-  # --- goods -------------------------------------------------------------------
 
   defp goods(text, facts) do
     stock = facts[:stock] || []
@@ -305,7 +186,6 @@ defmodule TalesForge.Game.Checks.NarrationGuard do
 
   defp allowed?(item, allowed), do: Enum.any?(allowed, &(&1["id"] == item["id"]))
 
-  # The sentences that offer goods, and the phrases the prose hands over.
   defp offered_or_served(text) do
     offered =
       text
@@ -325,7 +205,6 @@ defmodule TalesForge.Game.Checks.NarrationGuard do
     List.wrap(items["gained"]) ++ List.wrap(items["lost"])
   end
 
-  # The known items that `phrase` names by name or by its last word.
   defp named_items(phrase, known) do
     phrase = String.downcase(phrase)
 
@@ -341,7 +220,6 @@ defmodule TalesForge.Game.Checks.NarrationGuard do
     words = String.split(name)
     last = List.last(words)
 
-    # "Bowl of Stew" is also "stew"; "flint and steel" stays whole.
     short? = length(words) > 1 and Enum.at(words, -2) == "of" and last not in @generic
     if short?, do: [name, last], else: [name]
   end

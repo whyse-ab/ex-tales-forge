@@ -810,4 +810,70 @@ defmodule TalesForgeWeb.AdminLive.ConversationLiveTest do
     [_, json] = String.split(user, "## You\n", parts: 2)
     json |> String.split("\n\n", parts: 2) |> hd() |> Jason.decode!()
   end
+
+  describe "issue 1347: admin conversations guard prices with the game's price guard" do
+    test "1. seller line with the offer's correct price is stored unchanged", %{conn: conn} do
+      seller = seller()
+      buyer = find_character(&(List.wrap(&1["stock"]) == []))
+      [offer | _] = seller.data["stock"]
+      spoken = "#{offer["name"]} for #{TalesForge.World.money(offer["price_copper"])}."
+
+      stub_llm(fn _kind, _user -> line(spoken, true) end)
+      {_, result} = start(conn, seller.id, buyer.id)
+      c = started_id(result) |> await_done()
+
+      assert [stored] = c.lines
+      assert stored["text"] == spoken
+      refute Map.has_key?(stored, "original")
+    end
+
+    test "2. seller line with a wrong price is replaced with the guard's line and keeps original",
+         %{conn: conn} do
+      seller = seller()
+      buyer = find_character(&(List.wrap(&1["stock"]) == []))
+      [offer | _] = seller.data["stock"]
+      correct = TalesForge.World.money(offer["price_copper"])
+      wrong = TalesForge.World.money(offer["price_copper"] + 3)
+      spoken = "#{offer["name"]} for #{wrong}."
+
+      stub_llm(fn _kind, _user -> line(spoken, true) end)
+      {_, result} = start(conn, seller.id, buyer.id)
+      c = started_id(result) |> await_done()
+
+      assert [stored] = c.lines
+      assert stored["original"] == spoken
+      assert stored["text"] =~ seller.name
+      assert stored["text"] =~ correct
+      refute stored["text"] == spoken
+    end
+
+    test "3. coin mention without a price for an offer is stored unchanged", %{conn: conn} do
+      seller = seller()
+      buyer = find_character(&(List.wrap(&1["stock"]) == []))
+      spoken = "The only thing worth a copper."
+
+      stub_llm(fn _kind, _user -> line(spoken, true) end)
+      {_, result} = start(conn, seller.id, buyer.id)
+      c = started_id(result) |> await_done()
+
+      assert [stored] = c.lines
+      assert stored["text"] == spoken
+      refute Map.has_key?(stored, "original")
+    end
+
+    test "4. character without offers gets the buyer price rule, and the seller does not", %{
+      conn: conn
+    } do
+      seller = seller()
+      buyer = find_character(&(List.wrap(&1["stock"]) == []))
+      rule = "Don't name a price you haven't heard from the seller."
+
+      stub_llm(fn _kind, _user -> line("Good evening.", false) end)
+      {_, result} = start(conn, seller.id, buyer.id)
+      c = started_id(result) |> await_done()
+
+      assert prompt_text(first_prompt(c, buyer.id)) =~ rule
+      refute prompt_text(first_prompt(c, seller.id)) =~ rule
+    end
+  end
 end
