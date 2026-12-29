@@ -6,19 +6,19 @@ defmodule TalesForge.Characters.Sheet.Static do
   alias TalesForge.World
 
   @spec build(map(), map()) :: map()
-  def build(definition, goods) when is_map(definition) do
-    id = goods[:id] || definition["id"]
+  def build(definition, inventory) when is_map(definition) do
+    id = inventory[:id] || definition["id"]
 
     %{}
     |> Map.merge(Mind.static_fields(definition))
     |> Map.merge(identity(definition, id))
-    |> Map.put("inventory", inventory(definition, goods))
-    |> put_hooks(definition["hooks"], goods[:hooks])
+    |> Map.put("inventory", inventory(definition, inventory))
+    |> put_hooks(definition["hooks"], inventory[:hooks])
   end
 
-  defp inventory(definition, goods) do
-    carried = Map.get(goods, :inventory, definition["inventory"])
-    offers = Map.get(goods, :offers, definition["stock"])
+  defp inventory(definition, inventory) do
+    carried = Map.get(inventory, :inventory, definition["inventory"])
+    offers = Map.get(inventory, :offers, definition["stock"])
     Enum.map(stacks(carried), &carried_item/1) ++ offers_for_sale(offers)
   end
 

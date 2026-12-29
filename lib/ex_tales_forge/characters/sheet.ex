@@ -35,7 +35,7 @@ defmodule TalesForge.Characters.Sheet do
     {_score, recorded} = Relationships.sheet_scores(session_id, inst.row.id)
     meeting = FirstMeeting.mark([{inst, recorded}], opts[:character])
 
-    goods = %{
+    inventory = %{
       id: inst.npc_id,
       inventory: Keyword.get(opts, :inventory, []),
       offers: opts |> Keyword.get(:stock, %{}) |> Map.get(inst.npc_id, []),
@@ -43,7 +43,7 @@ defmodule TalesForge.Characters.Sheet do
     }
 
     inst.personality
-    |> static(goods)
+    |> static(inventory)
     |> Map.merge(%{
       "memories" => Enum.map(memories(inst), &Map.take(&1, ~w(summary felt secret))),
       "meeting" => to_string(meeting[inst.npc_id])
@@ -51,8 +51,8 @@ defmodule TalesForge.Characters.Sheet do
   end
 
   @spec static(map(), map()) :: map()
-  def static(definition, goods \\ %{}),
-    do: TalesForge.Characters.Sheet.Static.build(definition, goods)
+  def static(definition, inventory \\ %{}),
+    do: TalesForge.Characters.Sheet.Static.build(definition, inventory)
 
   defp memories(%Person{runtime_state: runtime}), do: runtime["memories"] || []
 end

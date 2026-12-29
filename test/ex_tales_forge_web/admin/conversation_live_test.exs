@@ -618,7 +618,8 @@ defmodule TalesForgeWeb.AdminLive.ConversationLiveTest do
 
     assert sheet["name"] == d["name"]
     assert sheet["backstory"] == d["backstory"]
-    assert sheet["ocean"] == d["ocean"] || d["motivations"]["personality_traits"]
+    expected = d["ocean"] || get_in(d, ["motivations", "personality_traits"])
+    assert sheet["ocean"] == expected
     assert sheet["maslow"] == d["maslow"]
     assert sheet["concerns"] == Enum.map(d["concerns"], & &1["text"])
     assert prompt_text(prompt) =~ @consistent_line
