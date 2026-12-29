@@ -29,8 +29,7 @@ defmodule TalesForge.Ops.Conversations.LineGuard do
   defp offers(setups) do
     for side <- ~w(a b),
         setup = setups[side],
-        offer <- List.wrap(setup["data"]["stock"]),
-        is_integer(offer["price_copper"]),
+        offer <- FactCheck.offers(%{"a" => setup}),
         do: Map.put(offer, "seller", setup["name"])
   end
 end
