@@ -497,7 +497,7 @@ defmodule TalesForgeWeb.AdminLive.ConversationLiveTest do
     assert c.git_sha == @full_sha
 
     {:ok, view, _html} = live(conn, ~p"/admin/play/conversations/#{c.id}")
-    assert has_element?(view, "#conversation-status", "Commit")
+    assert has_element?(view, "#conversation-status", "Code version")
     assert has_element?(view, ~s(#commit-link[href="#{@commit_href}"]), @short_sha)
   end
 

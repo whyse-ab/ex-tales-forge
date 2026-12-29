@@ -62,7 +62,7 @@ defmodule TalesForgeWeb.AdminLive.ConversationLive.Index do
       <header>
         <h2 class="font-serif text-2xl font-bold text-[var(--paper-ink)]">Conversations</h2>
         <p class="text-sm text-[var(--paper-muted)]">
-          Off-game conversations between two characters. Compare two setup versions blind, rank winners, and check judge agreement.
+          Off-game conversations between two characters. Compare two setups blind, rank winners, and check judge agreement.
         </p>
       </header>
 

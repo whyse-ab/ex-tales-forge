@@ -185,7 +185,7 @@ defmodule TalesForgeWeb.AdminLive.ConversationCompareLiveTest do
     {_view, html} =
       start_round(conn, a, b, %{"version_a" => "authored", "version_b" => "authored"})
 
-    assert html =~ "Pick two different setup versions."
+    assert html =~ "Pick two different setups."
     assert Repo.all(Round) == []
     assert Repo.all(Conversation) == []
 
@@ -197,7 +197,7 @@ defmodule TalesForgeWeb.AdminLive.ConversationCompareLiveTest do
         "version_b" => "authored"
       })
 
-    assert html =~ "Give each new setup version a name."
+    assert html =~ "Give each new setup a name."
     assert Repo.all(Round) == []
     assert Repo.all(Conversation) == []
 
@@ -837,7 +837,7 @@ defmodule TalesForgeWeb.AdminLive.ConversationCompareLiveTest do
       refute blind =~ "Commit:"
 
       revealed = view |> element("#pick-#{pick}") |> render_click()
-      assert revealed =~ "Commit:"
+      assert revealed =~ "Code version:"
 
       for side <- ["left", "right"] do
         assert has_element?(
@@ -961,5 +961,215 @@ defmodule TalesForgeWeb.AdminLive.ConversationCompareLiveTest do
         assert Enum.any?(you_sheet_1339(prompt)["inventory"], &Map.has_key?(&1, "price"))
       end
     end
+  end
+
+  describe "Setup A and Setup B labels and layout" do
+    setup do
+      stub_llm(fn _kind, user ->
+        if judge_call?(user), do: judge(3), else: line("Good evening.")
+      end)
+
+      :ok
+    end
+
+    test "index separates the characters from Setup A and Setup B", %{conn: conn} do
+      {:ok, view, html} = live(conn, ~p"/admin/play/conversations")
+
+      assert has_element?(view, "#round-form > section#round-characters h4", "1 · Who's talking")
+
+      assert has_element?(
+               view,
+               "#round-form > section#round-setups h4",
+               "2 · What you're testing"
+             )
+
+      assert has_element?(view, "#round-characters select[name='round[adventure_id]']")
+      assert has_element?(view, "#round-characters select[name='round[character_a]']")
+      assert has_element?(view, "#round-characters select[name='round[character_b]']")
+      assert has_element?(view, "#round-characters", "The first character speaks first.")
+
+      assert has_element?(
+               view,
+               "#round-setups",
+               "Two setups for this pair, judged blind. Each setup covers both characters."
+             )
+
+      assert has_element?(view, "#round-setups #version-slot-a label", "Setup A")
+      assert has_element?(view, "#round-setups #version-slot-b label", "Setup B")
+      assert has_element?(view, "#round-setup-cards > span", "vs")
+      assert has_element?(view, "#version-slot-a option[value='']", "Pick a setup")
+
+      text = layout_text(html) |> String.downcase()
+
+      for old <- ["first setup version", "second setup version", "setup version"] do
+        refute String.downcase(html) =~ old
+        refute text =~ old
+      end
+    end
+
+    test "Setup A offers original goals, a new setup and saved setups for the pair",
+         %{conn: conn, a: a, b: b} do
+      {:ok, initial, _html} = live(conn, ~p"/admin/play/conversations")
+
+      assert has_element?(
+               initial,
+               "#version-slot-a select[name='round[version_a]'] option",
+               "Original adventure goals"
+             )
+
+      assert has_element?(
+               initial,
+               "#version-slot-a select[name='round[version_a]'] option",
+               "Write new…"
+             )
+
+      params = %{
+        "adventure_id" => AdventureIds.adventure_id(),
+        "character_a" => a,
+        "character_b" => b
+      }
+
+      initial
+      |> form("#round-form")
+      |> render_change(%{"round" => Map.put(params, "version_a", "new")})
+
+      assert has_element?(
+               initial,
+               "#version-slot-a",
+               "What this character wants from the talk. Leave blank to use their usual concern."
+             )
+
+      assert has_element?(
+               initial,
+               "#version-slot-a",
+               "How they speak and act, for example: teases, gossips, short answers."
+             )
+
+      {_, result} =
+        start_round(conn, a, b, %{
+          "version_a" => "new",
+          "version_a_name" => "Friendly",
+          "version_b" => "authored"
+        })
+
+      round = started_round_id(result) |> await_round()
+      {:ok, view, _html} = live(conn, ~p"/admin/play/conversations")
+
+      view |> form("#round-form") |> render_change(%{"round" => params})
+
+      assert has_element?(
+               view,
+               ~s(#version-slot-a select[name='round[version_a]'] option[value="#{round.setup_version_a_id}"]),
+               "(saved) Friendly"
+             )
+
+      assert has_element?(
+               view,
+               ~s(#version-slot-a select[name='round[version_a]'] option[value="#{round.setup_version_b_id}"]),
+               "Original adventure goals"
+             )
+
+      assert has_element?(
+               view,
+               "#version-slot-a select[name='round[version_a]'] option",
+               "Write new…"
+             )
+    end
+
+    test "the same setup in A and B shows an error", %{conn: conn, a: a, b: b} do
+      {_view, html} =
+        start_round(conn, a, b, %{"version_a" => "authored", "version_b" => "authored"})
+
+      assert layout_text(html) =~ "Pick two different setups."
+    end
+
+    test "a new setup requires a name", %{conn: conn, a: a, b: b} do
+      for side <- ["a", "b"] do
+        other = if side == "a", do: "b", else: "a"
+
+        {_view, html} =
+          start_round(conn, a, b, %{
+            "version_#{side}" => "new",
+            "version_#{side}_name" => "",
+            "version_#{other}" => "authored"
+          })
+
+        assert layout_text(html) =~ "Give each new setup a name."
+      end
+    end
+
+    test "rounds table names both setups and ranking names the pair",
+         %{conn: conn, a: a, b: b} do
+      {_, result} =
+        start_round(conn, a, b, %{
+          "version_a" => "new",
+          "version_a_name" => "Curious",
+          "version_b" => "new",
+          "version_b_name" => "Playful"
+        })
+
+      round = started_round_id(result) |> await_round()
+      {:ok, view, _html} = live(conn, ~p"/admin/play/conversations")
+
+      assert has_element?(view, "#rounds thead th", "Setups")
+      assert has_element?(view, "#rounds #round-#{round.id} td", "Curious vs Playful")
+
+      first = AdventureIds.character(min(a, b))["name"]
+      second = AdventureIds.character(max(a, b))["name"]
+      assert has_element?(view, "#ranking h3", "Best setups for #{first} and #{second}")
+      assert has_element?(view, "#ranking thead th", "Setup")
+    end
+
+    test "compare page shows Setup and Code version after the pick",
+         %{conn: conn, a: a, b: b} do
+      {_, result} =
+        start_round(conn, a, b, %{
+          "version_a" => "new",
+          "version_a_name" => "Cheerful",
+          "version_b" => "authored"
+        })
+
+      round = started_round_id(result) |> await_round()
+      {:ok, view, _html} = live(conn, ~p"/admin/play/conversations/rounds/#{round.id}")
+
+      assert has_element?(view, "#choice-form", "Your pick is final and reveals both setups.")
+      assert has_element?(view, "#pick-left .md\\:hidden", "Top")
+
+      assert has_element?(view, "#pick-right .md\\:hidden", "Bottom")
+      assert has_element?(view, "#pick-left .hidden", "Left")
+      assert has_element?(view, "#pick-right .hidden", "Right")
+
+      html = view |> element("#pick-left") |> render_click()
+      text = layout_text(html)
+
+      assert text =~ "Setup:"
+      assert text =~ "Code version"
+      refute text =~ "Setup version:"
+      refute text =~ "Commit"
+    end
+
+    test "single-conversation form is inside a closed details element", %{conn: conn} do
+      {:ok, view, html} = live(conn, ~p"/admin/play/conversations")
+
+      doc = LazyHTML.from_document(html)
+      details = LazyHTML.query(doc, "details#single-conversation")
+
+      assert LazyHTML.attribute(details, "id") == ["single-conversation"]
+      assert LazyHTML.attribute(details, "open") == []
+
+      assert has_element?(
+               view,
+               "details#single-conversation > summary",
+               "Run one conversation without scoring"
+             )
+
+      assert has_element?(view, "details#single-conversation form#conversation-form")
+      assert has_element?(view, "h3", "All conversations")
+      refute has_element?(view, "details #conversations")
+    end
+  end
+
+  defp layout_text(html) do
+    html |> LazyHTML.from_document() |> LazyHTML.text()
   end
 end

@@ -120,12 +120,15 @@ defmodule TalesForgeWeb.AdminLive.ConversationLive.RoundPanel do
        when is_binary(adventure_id) and is_binary(char_a) and char_a != "" and
               is_binary(char_b) and char_b != "" and char_a != char_b do
     saved = Conversations.setup_versions(adventure_id, char_a, char_b)
-    authored = if Enum.any?(saved, & &1.authored), do: [], else: [{"Authored", "authored"}]
-    authored ++ Enum.map(saved, &{&1.name, &1.id}) ++ [{"New version", "new"}]
+
+    authored =
+      if Enum.any?(saved, & &1.authored), do: [], else: [{"Original adventure goals", "authored"}]
+
+    authored ++ Enum.map(saved, &{saved_option(&1), &1.id}) ++ [{"Write new…", "new"}]
   end
 
   defp version_options(_adventure_id, _char_a, _char_b) do
-    [{"Authored", "authored"}, {"New version", "new"}]
+    [{"Original adventure goals", "authored"}, {"Write new…", "new"}]
   end
 
   defp goal_placeholder(characters, id) do
@@ -141,6 +144,9 @@ defmodule TalesForgeWeb.AdminLive.ConversationLive.RoundPanel do
       character -> character.name
     end
   end
+
+  defp saved_option(%{authored: true}), do: "Original adventure goals"
+  defp saved_option(%{name: name}), do: "(saved) #{name}"
 
   defp character_names(conversation) do
     "#{conversation.setups["a"]["name"]} and #{conversation.setups["b"]["name"]}"
@@ -171,55 +177,69 @@ defmodule TalesForgeWeb.AdminLive.ConversationLive.RoundPanel do
         id="round-form"
         phx-change="change_round"
         phx-submit="start_round"
-        class="mt-2 grid gap-4 rounded-lg border border-[var(--paper-rule)] p-4 sm:grid-cols-2"
+        class="mt-2 space-y-6 rounded-lg border border-[var(--paper-rule)] p-4"
       >
-        <div class="sm:col-span-2">
+        <section id="round-characters" class="space-y-2">
+          <h4 class="font-serif text-base font-bold">1 · Who's talking</h4>
           <.input
             field={@round_form[:adventure_id]}
             type="select"
             label="Adventure"
             options={Enum.map(@adventures, &{&1.title, &1.id})}
           />
-        </div>
-        <div>
-          <.input
-            field={@round_form[:character_a]}
-            type="select"
-            label="First character"
-            prompt="Pick a character"
-            options={Enum.map(@round_characters, &{&1.name, &1.id})}
-          />
-        </div>
-        <div>
-          <.input
-            field={@round_form[:character_b]}
-            type="select"
-            label="Second character"
-            prompt="Pick a character"
-            options={Enum.map(@round_characters, &{&1.name, &1.id})}
-          />
-        </div>
+          <div class="flex items-end gap-2">
+            <div class="min-w-0 flex-1">
+              <.input
+                field={@round_form[:character_a]}
+                type="select"
+                label="First character"
+                prompt="Pick a character"
+                options={Enum.map(@round_characters, &{&1.name, &1.id})}
+              />
+            </div>
+            <span class="mb-4 text-sm">and</span>
+            <div class="min-w-0 flex-1">
+              <.input
+                field={@round_form[:character_b]}
+                type="select"
+                label="Second character"
+                prompt="Pick a character"
+                options={Enum.map(@round_characters, &{&1.name, &1.id})}
+              />
+            </div>
+          </div>
+          <p class="text-sm text-[var(--paper-muted)]">The first character speaks first.</p>
+        </section>
 
-        <.version_slot
-          form={@round_form}
-          slot="a"
-          title="First setup version"
-          options={@version_options}
-          characters={@round_characters}
-        />
-        <.version_slot
-          form={@round_form}
-          slot="b"
-          title="Second setup version"
-          options={@version_options}
-          characters={@round_characters}
-        />
+        <section id="round-setups" class="space-y-2 border-t border-[var(--paper-rule)] pt-4">
+          <h4 class="font-serif text-base font-bold">2 · What you're testing</h4>
+          <p class="text-sm text-[var(--paper-muted)]">
+            Two setups for this pair, judged blind. Each setup covers both characters.
+          </p>
+          <div id="round-setup-cards" class="flex flex-col gap-3 md:flex-row">
+            <.version_slot
+              form={@round_form}
+              slot="a"
+              title="Setup A"
+              options={@version_options}
+              characters={@round_characters}
+            />
+            <span class="self-center text-xs text-[var(--paper-muted)]">vs</span>
+            <.version_slot
+              form={@round_form}
+              slot="b"
+              title="Setup B"
+              options={@version_options}
+              characters={@round_characters}
+            />
+          </div>
+        </section>
 
-        <div class="sm:col-span-2">
+        <div>
           <button
             type="submit"
             id="start-round"
-            class="rounded bg-[var(--paper-ink)] px-3 py-1.5 text-sm text-[var(--paper-bg)]"
+            class="w-full rounded bg-[var(--paper-ink)] px-3 py-1.5 text-sm text-[var(--paper-bg)] md:w-auto"
           >
             Start round
           </button>
@@ -246,18 +266,17 @@ defmodule TalesForgeWeb.AdminLive.ConversationLive.RoundPanel do
     </section>
 
     <section :if={@ranking != []} id="ranking" class="mt-6 space-y-4">
-      <h3 class="font-serif text-lg font-bold">Setup version ranking</h3>
       <div
         :for={group <- @ranking}
         class="overflow-x-auto rounded-lg border border-[var(--paper-rule)]"
       >
-        <p class="border-b border-[var(--paper-rule)] bg-[var(--paper-panel)] px-4 py-2 text-sm font-bold">
-          {group.pair_label} ({group.adventure_id})
-        </p>
+        <h3 class="border-b border-[var(--paper-rule)] bg-[var(--paper-panel)] px-4 py-2 font-serif text-lg font-bold">
+          Best setups for {group.pair_label} ({group.adventure_id})
+        </h3>
         <table class="min-w-full divide-y divide-[var(--paper-rule)] text-sm">
           <thead class="text-left text-[var(--paper-muted)]">
             <tr>
-              <th class="px-4 py-2">Setup version</th>
+              <th class="px-4 py-2">Setup</th>
               <th class="px-4 py-2">Wins</th>
               <th class="px-4 py-2">Comparisons</th>
             </tr>
@@ -282,6 +301,7 @@ defmodule TalesForgeWeb.AdminLive.ConversationLive.RoundPanel do
               <th class="px-4 py-2">Started</th>
               <th class="px-4 py-2">Adventure</th>
               <th class="px-4 py-2">Characters</th>
+              <th class="px-4 py-2">Setups</th>
               <th class="px-4 py-2">Status</th>
               <th class="px-4 py-2">Outcome</th>
             </tr>
@@ -295,6 +315,9 @@ defmodule TalesForgeWeb.AdminLive.ConversationLive.RoundPanel do
               </td>
               <td class="px-4 py-2">{r.adventure_id}</td>
               <td class="px-4 py-2">{character_names(r.left_conversation)}</td>
+              <td class="px-4 py-2">
+                {r.setup_version_a.name} vs {r.setup_version_b.name}
+              </td>
               <td class="px-4 py-2">{r.status}</td>
               <td class="px-4 py-2">
                 <.link navigate={~p"/admin/play/conversations/rounds/#{r.id}"} class="underline">
@@ -318,65 +341,70 @@ defmodule TalesForgeWeb.AdminLive.ConversationLive.RoundPanel do
   def single_section(assigns) do
     ~H"""
     <section class="mt-8">
-      <h3 class="font-serif text-lg font-bold">Single conversation</h3>
-      <.form
-        for={@form}
-        id="conversation-form"
-        phx-change="change"
-        phx-submit="start"
-        class="mt-2 grid gap-4 rounded-lg border border-[var(--paper-rule)] p-4 sm:grid-cols-2"
-      >
-        <div class="sm:col-span-2">
-          <.input
-            field={@form[:adventure_id]}
-            type="select"
-            label="Adventure"
-            options={Enum.map(@adventures, &{&1.title, &1.id})}
-          />
-        </div>
-        <div>
-          <.input
-            field={@form[:character_a]}
-            type="select"
-            label="First character"
-            prompt="Pick a character"
-            options={Enum.map(@characters, &{&1.name, &1.id})}
-          />
-          <.input
-            field={@form[:goal_a]}
-            type="textarea"
-            label="Goal of the first character"
-            placeholder={goal_placeholder(@characters, @form[:character_a].value)}
-          />
-        </div>
-        <div>
-          <.input
-            field={@form[:character_b]}
-            type="select"
-            label="Second character"
-            prompt="Pick a character"
-            options={Enum.map(@characters, &{&1.name, &1.id})}
-          />
-          <.input
-            field={@form[:goal_b]}
-            type="textarea"
-            label="Goal of the second character"
-            placeholder={goal_placeholder(@characters, @form[:character_b].value)}
-          />
-        </div>
-        <div class="sm:col-span-2">
-          <button
-            type="submit"
-            id="start-conversation"
-            class="rounded bg-[var(--paper-ink)] px-3 py-1 text-sm text-[var(--paper-bg)]"
-          >
-            Start conversation
-          </button>
-        </div>
-      </.form>
+      <details id="single-conversation">
+        <summary class="cursor-pointer font-serif text-lg font-bold">
+          Run one conversation without scoring
+        </summary>
+        <.form
+          for={@form}
+          id="conversation-form"
+          phx-change="change"
+          phx-submit="start"
+          class="mt-2 grid gap-4 rounded-lg border border-[var(--paper-rule)] p-4 sm:grid-cols-2"
+        >
+          <div class="sm:col-span-2">
+            <.input
+              field={@form[:adventure_id]}
+              type="select"
+              label="Adventure"
+              options={Enum.map(@adventures, &{&1.title, &1.id})}
+            />
+          </div>
+          <div>
+            <.input
+              field={@form[:character_a]}
+              type="select"
+              label="First character"
+              prompt="Pick a character"
+              options={Enum.map(@characters, &{&1.name, &1.id})}
+            />
+            <.input
+              field={@form[:goal_a]}
+              type="textarea"
+              label="Goal of the first character"
+              placeholder={goal_placeholder(@characters, @form[:character_a].value)}
+            />
+          </div>
+          <div>
+            <.input
+              field={@form[:character_b]}
+              type="select"
+              label="Second character"
+              prompt="Pick a character"
+              options={Enum.map(@characters, &{&1.name, &1.id})}
+            />
+            <.input
+              field={@form[:goal_b]}
+              type="textarea"
+              label="Goal of the second character"
+              placeholder={goal_placeholder(@characters, @form[:character_b].value)}
+            />
+          </div>
+          <div class="sm:col-span-2">
+            <button
+              type="submit"
+              id="start-conversation"
+              class="rounded bg-[var(--paper-ink)] px-3 py-1 text-sm text-[var(--paper-bg)]"
+            >
+              Start conversation
+            </button>
+          </div>
+        </.form>
+      </details>
     </section>
 
-    <div class="mt-6 overflow-x-auto rounded-lg border border-[var(--paper-rule)]">
+    <h3 class="mt-8 font-serif text-lg font-bold">All conversations</h3>
+    <div class="mt-2 overflow-x-auto rounded-lg border border-[var(--paper-rule)]">
       <table id="conversations" class="min-w-full divide-y divide-[var(--paper-rule)] text-sm">
         <thead class="bg-[var(--paper-panel)] text-left text-[var(--paper-muted)]">
           <tr>
@@ -415,58 +443,54 @@ defmodule TalesForgeWeb.AdminLive.ConversationLive.RoundPanel do
 
   defp version_slot(assigns) do
     keys = Map.fetch!(@slot_fields, assigns.slot)
-
-    assigns =
-      assigns
-      |> assign(:select_field, assigns.form[keys.select])
-      |> assign(:name_field, assigns.form[keys.name])
-      |> assign(:goal_a_field, assigns.form[keys.goal_a])
-      |> assign(:dir_a_field, assigns.form[keys.dir_a])
-      |> assign(:goal_b_field, assigns.form[keys.goal_b])
-      |> assign(:dir_b_field, assigns.form[keys.dir_b])
-      |> assign(
-        :char_a_name,
-        character_label(assigns.characters, assigns.form[:character_a].value, "first character")
-      )
-      |> assign(
-        :char_b_name,
-        character_label(assigns.characters, assigns.form[:character_b].value, "second character")
-      )
+    assigns = assign(assigns, select_field: assigns.form[keys.select], keys: keys)
 
     ~H"""
-    <div id={"version-slot-#{@slot}"} class="space-y-2 rounded border border-[var(--paper-rule)] p-3">
+    <div
+      id={"version-slot-#{@slot}"}
+      class="w-full min-w-0 space-y-2 rounded-lg border border-[var(--paper-rule)] p-3 md:flex-1"
+    >
       <.input
         field={@select_field}
         type="select"
         label={@title}
-        prompt="Pick a version"
+        prompt="Pick a setup"
         options={@options}
       />
       <div :if={@select_field.value == "new"} class="space-y-2 pt-2">
-        <.input field={@name_field} type="text" label="Version name" />
-        <.input
-          field={@goal_a_field}
-          type="textarea"
-          label={"Goal for #{@char_a_name}"}
-          placeholder={goal_placeholder(@characters, @form[:character_a].value)}
-        />
-        <.input
-          field={@dir_a_field}
-          type="textarea"
-          label={"Direction for #{@char_a_name} (optional)"}
-        />
-        <.input
-          field={@goal_b_field}
-          type="textarea"
-          label={"Goal for #{@char_b_name}"}
-          placeholder={goal_placeholder(@characters, @form[:character_b].value)}
-        />
-        <.input
-          field={@dir_b_field}
-          type="textarea"
-          label={"Direction for #{@char_b_name} (optional)"}
+        <.input field={@form[@keys.name]} type="text" label="Setup name" />
+        <.character_setup
+          :for={
+            {character, goal, direction, fallback} <- [
+              {:character_a, :goal_a, :dir_a, "first character"},
+              {:character_b, :goal_b, :dir_b, "second character"}
+            ]
+          }
+          name={character_label(@characters, @form[character].value, fallback)}
+          placeholder={goal_placeholder(@characters, @form[character].value)}
+          goal={@form[@keys[goal]]}
+          direction={@form[@keys[direction]]}
         />
       </div>
+    </div>
+    """
+  end
+
+  defp character_setup(assigns) do
+    ~H"""
+    <div>
+      <.input field={@goal} type="textarea" label={"Goal for #{@name}"} placeholder={@placeholder} />
+      <p class="mb-2 text-xs text-[var(--paper-muted)]">
+        What this character wants from the talk. Leave blank to use their usual concern.
+      </p>
+      <.input
+        field={@direction}
+        type="textarea"
+        label={"Direction for #{@name} (optional)"}
+      />
+      <p class="text-xs text-[var(--paper-muted)]">
+        How they speak and act, for example: teases, gossips, short answers.
+      </p>
     </div>
     """
   end

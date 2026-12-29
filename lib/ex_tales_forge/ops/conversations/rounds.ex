@@ -266,7 +266,7 @@ defmodule TalesForge.Ops.Conversations.Rounds do
 
   defp resolve_version(pair_ctx, params, prefix) do
     case trim_string(params[prefix]) do
-      "" -> {:error, "Pick two setup versions."}
+      "" -> {:error, "Pick two setups."}
       "authored" -> resolve_authored(pair_ctx)
       "new" -> resolve_new(pair_ctx, params, prefix)
       id -> resolve_saved(pair_ctx, id)
@@ -304,7 +304,7 @@ defmodule TalesForge.Ops.Conversations.Rounds do
     name = trim_string(params["#{prefix}_name"])
 
     if name == "" do
-      {:error, "Give each new setup version a name."}
+      {:error, "Give each new setup a name."}
     else
       entries = %{
         pair_ctx.first.id => %{
@@ -334,15 +334,15 @@ defmodule TalesForge.Ops.Conversations.Rounds do
            |> Repo.one() do
       {:ok, {:saved, version}}
     else
-      _ -> {:error, "Pick a saved setup version for these two characters."}
+      _ -> {:error, "Pick a saved setup for these two characters."}
     end
   end
 
   defp check_different_versions({:saved, %{id: id}}, {:saved, %{id: id}}),
-    do: {:error, "Pick two different setup versions."}
+    do: {:error, "Pick two different setups."}
 
   defp check_different_versions({:new_authored, _}, {:new_authored, _}),
-    do: {:error, "Pick two different setup versions."}
+    do: {:error, "Pick two different setups."}
 
   defp check_different_versions(_a, _b), do: :ok
 
