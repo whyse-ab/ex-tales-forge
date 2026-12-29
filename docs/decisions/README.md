@@ -168,3 +168,4 @@ Each file has:
 - [0153, Compare page lines up conversations by line](0153-compare-page-lines-up-conversations-by-line.md)
 - [0154, Compare page flags prices against offers](0154-compare-page-flags-prices-against-offers.md)
 - [0155, Conversations reuse the game price guard](0155-conversations-reuse-the-game-price-guard.md)
+- [0156, Live Brenna channel and 3D serving](0156-live-brenna-channel-and-3d-serving.md)

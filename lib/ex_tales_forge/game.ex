@@ -227,7 +227,7 @@ defmodule TalesForge.Game do
   narrates the resolved facts (`TalesForge.Game.Chronicle.Talk.player/3`).
   """
   @spec slash_command(Ecto.UUID.t(), String.t(), String.t()) :: Talk.said()
-  def slash_command(session_id, actor, input), do: Talk.player(session_id, actor, input)
+  defdelegate slash_command(session_id, actor, input), to: Talk, as: :player
 
   # The chronicle read for the eval (#974): pure, no session and no Jev call
 
@@ -278,4 +278,17 @@ defmodule TalesForge.Game do
 
   @spec guard_prices(String.t(), String.t(), [map()]) :: String.t()
   defdelegate guard_prices(line, speaker, offers), to: NarrationGuard
+
+  @spec open_inn(String.t()) :: {:ok, map()} | {:error, term()}
+  defdelegate open_inn(owner), to: TalesForge.Game.Inn, as: :open
+
+  @spec recent_turns(String.t()) :: non_neg_integer()
+  defdelegate recent_turns(owner), to: TalesForge.Game.Inn
+
+  @spec say_to_character(
+          %{game_id: Ecto.UUID.t(), slug: String.t(), words: String.t()},
+          keyword()
+        ) ::
+          {:ok, TalesForge.Game.CharacterTalk.turn()} | {:error, String.t()}
+  defdelegate say_to_character(input, opts \\ []), to: TalesForge.Game.CharacterTalk, as: :say
 end
