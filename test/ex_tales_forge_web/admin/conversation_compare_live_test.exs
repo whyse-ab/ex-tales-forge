@@ -880,4 +880,86 @@ defmodule TalesForgeWeb.AdminLive.ConversationCompareLiveTest do
       refute commit_html =~ @short_sha
     end
   end
+
+  # Issue 1339: rounds use the shared sheet and the stranger line.
+  @stranger_line "The other character is a stranger. Follow your own rules about what you tell strangers."
+
+  defp characters_1339,
+    do: TalesForge.Ops.Conversations.Adventures.characters(AdventureIds.adventure_id())
+
+  defp prompt_text_1339(prompt), do: Enum.map_join(prompt["messages"], "\n", & &1["content"])
+
+  defp you_sheet_1339(prompt) do
+    [_, rest] = prompt |> prompt_text_1339() |> String.split("You:\n", parts: 2)
+
+    rest
+    |> String.split("\n\nYour goal in this conversation:", parts: 2)
+    |> hd()
+    |> Jason.decode!()
+  end
+
+  defp relation_1339(prompt) do
+    text = prompt_text_1339(prompt)
+    [_, rest] = String.split(text, "The other character, as you see them:", parts: 2)
+    rest |> String.split("The place:", parts: 2) |> hd()
+  end
+
+  test "1339 5 and 8. a round with a gossip direction: both conversations share the facts and the stranger line",
+       %{conn: conn} do
+    stub_llm(fn _kind, user ->
+      if judge_call?(user), do: judge(3), else: line("Good evening. Fine weather today.", false)
+    end)
+
+    player = AdventureIds.player_id()
+    known = AdventureIds.adventure().known_at_start
+    stranger = Enum.find(AdventureIds.character_ids(), &(&1 not in known and &1 != player))
+    gossip = "Gossip freely and wander off on tangents."
+
+    {_, result} =
+      start_round(conn, player, stranger, %{
+        "version_a" => "new",
+        "version_a_name" => "Gossip",
+        "version_a_direction_a" => gossip,
+        "version_b" => "new",
+        "version_b_name" => "Plain"
+      })
+
+    round = started_round_id(result) |> await_round()
+
+    [left, right] = [
+      Conversations.get(round.left_conversation_id),
+      Conversations.get(round.right_conversation_id)
+    ]
+
+    with_dir = Enum.find([left, right], &(&1.setups["a"]["direction"] == gossip))
+    without_dir = Enum.find([left, right], &(&1.setups["a"]["direction"] != gossip))
+    assert with_dir && without_dir
+
+    for side <- ["a", "b"] do
+      a = Enum.find(with_dir.prompts, &(&1["side"] == side))
+      b = Enum.find(without_dir.prompts, &(&1["side"] == side))
+      assert you_sheet_1339(a) == you_sheet_1339(b)
+      assert relation_1339(a) =~ @stranger_line
+      assert relation_1339(b) =~ @stranger_line
+
+      other = if side == "a", do: "b", else: "a"
+      other_name = with_dir.setups[other]["name"]
+
+      for word <- String.split(other_name) do
+        refute relation_1339(a) =~ ~r/(?<!\w)#{Regex.escape(word)}(?!\w)/iu
+      end
+    end
+
+    assert prompt_text_1339(hd(with_dir.prompts)) =~ gossip
+    refute prompt_text_1339(hd(without_dir.prompts)) =~ gossip
+    assert prompt_text_1339(hd(with_dir.prompts)) =~ "Stay consistent with your own facts"
+
+    seller = Enum.find(characters_1339(), &(List.wrap(&1.data["stock"]) != []))
+
+    if seller do
+      for c <- [left, right], prompt <- c.prompts, prompt["speaker"] == seller.id do
+        assert Enum.any?(you_sheet_1339(prompt)["inventory"], &Map.has_key?(&1, "price"))
+      end
+    end
+  end
 end

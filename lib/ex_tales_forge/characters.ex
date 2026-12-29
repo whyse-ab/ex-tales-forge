@@ -168,6 +168,11 @@ defmodule TalesForge.Characters do
     to: TalesForge.Characters.Sheet,
     as: :format
 
+  @spec static_sheet(map(), map()) :: map()
+  defdelegate static_sheet(definition, inventory \\ %{}),
+    to: TalesForge.Characters.Sheet,
+    as: :static
+
   # -- The turn --------------------------------------------------------------
 
   @doc """

@@ -7,6 +7,16 @@ defmodule TalesForgeWeb.AdminLive.ConversationLiveTest do
   import TalesForge.PlaytestHelpers
 
   alias TalesForge.AdventureIds
+  alias TalesForge.Game.Actions.PlayerAction
+  alias TalesForge.Game.Actions.SingleAction
+  alias TalesForge.Game.CharacterTalk, as: GameTalk
+  alias TalesForge.Game.CharacterTalk.Capture
+  alias TalesForge.Game.Chronicle
+  alias TalesForge.Game.Chronicle.Cast
+  alias TalesForge.Game.Chronicle.Hooks
+  alias TalesForge.Game.Chronicle.Session
+  alias TalesForge.Game.Chronicle.Talk
+  alias TalesForge.Game.Turn
   alias TalesForge.Game.Schemas.GameSession
   alias TalesForge.Ops.Conversations
   alias TalesForge.Ops.Conversations.Conversation
@@ -535,5 +545,269 @@ defmodule TalesForgeWeb.AdminLive.ConversationLiveTest do
     commit_html = view |> element("#commit") |> render()
     refute commit_html =~ @short_sha
     refute commit_html =~ @full_sha
+  end
+
+  # Issue 1339: conversations share the character sheet and know who is a stranger.
+  @stranger_line "The other character is a stranger. Follow your own rules about what you tell strangers."
+  @introduced_line "You now know the other character's name, but you only just met. Learning a name does not make them trusted."
+  @known_line "You know the other character."
+  @consistent_line "Stay consistent with your own facts and use your listed prices"
+
+  defp characters,
+    do: TalesForge.Ops.Conversations.Adventures.characters(AdventureIds.adventure_id())
+
+  defp data(id), do: Enum.find(characters(), &(&1.id == id)).data
+
+  defp find_character(fun), do: Enum.find(characters(), &fun.(&1.data))
+
+  defp seller,
+    do:
+      find_character(
+        &(List.wrap(&1["inventory"]) != [] and List.wrap(&1["stock"]) != [] and
+            List.wrap(&1["hooks"]) != [])
+      )
+
+  defp you_sheet(prompt) do
+    prompt
+    |> prompt_text()
+    |> section("You:\n", "\n\nYour goal in this conversation:")
+    |> Jason.decode!()
+  end
+
+  defp carried_of(d) do
+    for item <- List.wrap(d["inventory"]),
+        do: %{"name" => item["name"] || item["id"], "quantity" => item["quantity"] || 1}
+  end
+
+  defp offers_of(d) do
+    for item <- List.wrap(d["stock"]) do
+      %{
+        "id" => item["id"],
+        "name" => item["name"] || item["id"],
+        "quantity" => item["quantity"] || 1,
+        "price" => TalesForge.World.money(item["price_copper"])
+      }
+    end
+  end
+
+  defp hook_texts(d), do: for(hook <- List.wrap(d["hooks"]), do: hook["text"] || hook)
+
+  defp first_prompt(c, id), do: c |> prompts_of(side_of(c, id)) |> hd()
+
+  test "1339 1. seller's facts: carried items, offers with prices, hooks, backstory and psyche",
+       %{
+         conn: conn
+       } do
+    stub_llm(fn _kind, _user -> line("Good evening.") end)
+    seller = seller()
+    other = Enum.find(characters(), &(&1.id != seller.id))
+    {_, result} = start(conn, seller.id, other.id)
+    c = started_id(result) |> await_done()
+
+    prompt = first_prompt(c, seller.id)
+    sheet = you_sheet(prompt)
+    d = seller.data
+
+    assert carried_of(d) != []
+    assert offers_of(d) != []
+    assert Enum.any?(offers_of(d), &(&1["price"] =~ "silver"))
+    assert sheet["inventory"] == carried_of(d) ++ offers_of(d)
+    assert hook_texts(d) != []
+    assert sheet["hooks"] == hook_texts(d)
+    refute prompt_text(prompt) =~ "price_copper"
+
+    assert sheet["name"] == d["name"]
+    assert sheet["backstory"] == d["backstory"]
+    expected = d["ocean"] || get_in(d, ["motivations", "personality_traits"])
+    assert sheet["ocean"] == expected
+    assert sheet["maslow"] == d["maslow"]
+    assert sheet["concerns"] == Enum.map(d["concerns"], & &1["text"])
+    assert prompt_text(prompt) =~ @consistent_line
+  end
+
+  test "1339 2. private facts stay with their owner", %{conn: conn} do
+    stub_llm(fn _kind, _user -> line("Good evening.") end)
+    owner = find_character(&is_binary(&1["secret"]))
+
+    other =
+      find_character(
+        &(&1["id"] != owner.id and List.wrap(&1["hooks"]) != [] and List.wrap(&1["stock"]) != [])
+      )
+
+    {_, result} = start(conn, owner.id, other.id)
+    c = started_id(result) |> await_done()
+
+    own = you_sheet(first_prompt(c, owner.id))
+    theirs = you_sheet(first_prompt(c, other.id))
+    own_text = Jason.encode!(own)
+    theirs_text = Jason.encode!(theirs)
+
+    assert own["secret"] == owner.data["secret"]
+    assert own["inventory"] == carried_of(owner.data) ++ offers_of(owner.data)
+    assert List.wrap(own["hooks"]) == hook_texts(owner.data)
+    refute Map.has_key?(theirs, "secret")
+    refute theirs_text =~ Jason.encode!(owner.data["secret"]) |> String.trim("\"")
+
+    assert theirs["hooks"] == hook_texts(other.data)
+    assert theirs["inventory"] == carried_of(other.data) ++ offers_of(other.data)
+
+    for text <- hook_texts(other.data),
+        do: refute(own_text =~ Jason.encode!(text) |> String.trim("\""))
+
+    for offer <- offers_of(other.data) do
+      refute Enum.any?(own["inventory"], &(&1["id"] == offer["id"]))
+    end
+  end
+
+  test "1339 4. the player character and a character with no offers and no secret", %{conn: conn} do
+    stub_llm(fn _kind, _user -> line("Good evening.") end)
+    games_before = Repo.aggregate(GameSession, :count)
+    player = player()
+
+    plain =
+      find_character(
+        &(&1["id"] != player and List.wrap(&1["stock"]) == [] and !is_binary(&1["secret"]))
+      )
+
+    {_, result} = start(conn, player, plain.id)
+    c = started_id(result) |> await_done()
+
+    assert c.status == "finished"
+    assert Repo.aggregate(GameSession, :count) == games_before
+
+    p = you_sheet(first_prompt(c, player))
+    pd = data(player)
+    assert carried_of(pd) != []
+    assert p["inventory"] == carried_of(pd)
+    assert p["demeanor"] == pd["demeanor"]
+    assert p["skills"] == pd["skills"]
+    assert p["stats"] == pd["stats"]
+
+    o = you_sheet(first_prompt(c, plain.id))
+    assert o["inventory"] == carried_of(plain.data)
+    refute Enum.any?(o["inventory"], &Map.has_key?(&1, "price"))
+    refute Map.has_key?(o, "secret")
+  end
+
+  test "1339 5. strangers: both first prompts say the other is a stranger and reveal no name", %{
+    conn: conn
+  } do
+    stub_llm(fn _kind, _user -> line("Good evening. Fine weather today.") end)
+    {_, result} = start(conn, player(), stranger_id())
+    c = started_id(result) |> await_done()
+
+    for side <- ["a", "b"] do
+      first = hd(prompts_of(c, side))
+      text = prompt_text(first)
+      assert text =~ @stranger_line
+      refute text =~ @introduced_line
+      refute text =~ @known_line
+      refute_revealed(first, c.setups[other_side(side)]["id"])
+    end
+  end
+
+  test "1339 6. introduction: the listener learns the name but not trust", %{conn: conn} do
+    stranger = stranger_id()
+    first_name = hd(String.split(character_name(stranger)))
+
+    stub_llm(fn _kind, user ->
+      if user =~ "(nothing yet: you speak first)",
+        do: line("Good evening."),
+        else: line("Welcome. \"Call me #{first_name}.\"")
+    end)
+
+    {_, result} = start(conn, player(), stranger)
+    c = started_id(result) |> await_done()
+
+    p_side = side_of(c, player())
+    s_side = other_side(p_side)
+
+    assert prompt_text(hd(prompts_of(c, p_side))) =~ @stranger_line
+    next = Enum.at(prompts_of(c, p_side), 1)
+    assert prompt_text(next) =~ @introduced_line
+    refute prompt_text(next) =~ @stranger_line
+
+    for prompt <- prompts_of(c, s_side) do
+      assert prompt_text(prompt) =~ @stranger_line
+      refute prompt_text(prompt) =~ @introduced_line
+      refute_revealed(prompt, player())
+    end
+  end
+
+  test "1339 7. known characters: both first prompts say the speaker knows the other", %{
+    conn: conn
+  } do
+    stub_llm(fn _kind, _user -> line("Good evening.") end)
+    {_, result} = start(conn, player(), known_id())
+    c = started_id(result) |> await_done()
+
+    for side <- ["a", "b"] do
+      text = c |> prompts_of(side) |> hd() |> prompt_text()
+      assert text =~ @known_line
+      refute text =~ @stranger_line
+      refute text =~ "make them trusted"
+    end
+  end
+
+  test "1339 3. in-game parity: the game prompt and the conversation prompt share the static sheet",
+       %{
+         conn: conn
+       } do
+    stub_llm(fn _kind, _user -> line("Good evening.") end)
+    seller = seller()
+    other = Enum.find(characters(), &(&1.id != seller.id and &1.id != player()))
+
+    {:ok, game_id} = GameTalk.open(AdventureIds.adventure_id())
+    on_exit(fn -> GameTalk.close(game_id) end)
+    game_sheet = in_game_sheet(game_id, seller)
+
+    {_, result} = start(conn, seller.id, other.id)
+    c = started_id(result) |> await_done()
+    conv_sheet = you_sheet(first_prompt(c, seller.id))
+
+    shared =
+      ~w(id name role appearance personality backstory ocean maslow concerns inventory hooks secret tells when_pressed)
+
+    assert Map.take(game_sheet, shared) == Map.take(conv_sheet, shared)
+    assert game_sheet["inventory"] == carried_of(seller.data) ++ offers_of(seller.data)
+
+    assert Map.has_key?(game_sheet, "memories")
+    assert Map.has_key?(game_sheet, "meeting")
+
+    for key <- ~w(memories meeting), do: refute(Map.has_key?(conv_sheet, key))
+
+    for key <- ~w(demeanor motivations skills stats), do: refute(Map.has_key?(game_sheet, key))
+
+    # The seller tells one hook: the in-game sheet follows the Chronicle hook view.
+    npc = Session.id(game_id, seller.id)
+    me = Cast.player(game_id)
+    [hook | _] = Hooks.known(Chronicle.load(game_id), npc)
+    told = Hooks.hook(Chronicle.load(game_id), hook).text
+    assert {:ok, _} = Chronicle.run(game_id, {:offer_lead, npc, me, hook})
+
+    later = in_game_sheet(game_id, seller)
+    refute told in List.wrap(later["hooks"])
+    assert told in conv_sheet["hooks"]
+  end
+
+  defp in_game_sheet(game_id, seller) do
+    words = "/say What do you sell? to #{seller.name}"
+    player = Cast.player(game_id)
+    said = Talk.player(game_id, player, words)
+    assert {:said, _} = said.outcome
+
+    action =
+      PlayerAction.encode(%PlayerAction{
+        overall_intent: "What do you sell?",
+        action: %SingleAction{action_type: :talk}
+      })
+
+    {:ok, _} =
+      Turn.run(game_id, {words, action}, said: true, adapters: Capture.adapters(true, nil))
+
+    {messages, _} = Capture.drain()
+    user = List.last(messages).content
+    [_, json] = String.split(user, "## You\n", parts: 2)
+    json |> String.split("\n\n", parts: 2) |> hd() |> Jason.decode!()
   end
 end

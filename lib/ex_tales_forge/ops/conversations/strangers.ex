@@ -6,9 +6,37 @@ defmodule TalesForge.Ops.Conversations.Strangers do
 
   @quoted ~r/"[^"]*"|\x{201C}[^\x{201D}]*\x{201D}/u
 
+  @relation_lines %{
+    stranger:
+      "The other character is a stranger. Follow your own rules about what you tell strangers.",
+    introduced:
+      "You now know the other character's name, but you only just met. Learning a name does not make them trusted.",
+    known: "You know the other character."
+  }
+
   @spec label(map(), String.t(), map()) :: String.t()
   def label(conversation, side, you) do
-    if knows?(conversation, side, you), do: you["name"], else: stranger_label(you)
+    if relation(conversation, side, you) == :stranger, do: stranger_label(you), else: you["name"]
+  end
+
+  @spec relation_line(map(), String.t(), map()) :: String.t()
+  def relation_line(conversation, side, you),
+    do: Map.fetch!(@relation_lines, relation(conversation, side, you))
+
+  defp relation(conversation, side, you) do
+    me = conversation.setups[side]
+
+    cond do
+      known_at_start?(conversation.adventure_id, me["id"], you["id"]) -> :known
+      introduced?(conversation, side, you) -> :introduced
+      true -> :stranger
+    end
+  end
+
+  defp introduced?(conversation, side, you) do
+    Enum.any?(conversation.lines, fn line ->
+      line["side"] != side and Game.introduced_name?(quoted(line["text"]), you["name"])
+    end)
   end
 
   @spec seen(map(), String.t()) :: String.t()
@@ -41,15 +69,6 @@ defmodule TalesForge.Ops.Conversations.Strangers do
 
   defp other("a"), do: "b"
   defp other("b"), do: "a"
-
-  defp knows?(conversation, side, you) do
-    me = conversation.setups[side]
-
-    known_at_start?(conversation.adventure_id, me["id"], you["id"]) or
-      Enum.any?(conversation.lines, fn line ->
-        line["side"] != side and Game.introduced_name?(quoted(line["text"]), you["name"])
-      end)
-  end
 
   defp known_at_start?(adventure_id, me_id, you_id) do
     pack = World.pack(adventure_id, World.new_session_features())
