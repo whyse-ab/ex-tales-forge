@@ -4,6 +4,7 @@ defmodule TalesForge.Ops.Conversations.Comparison do
   """
 
   alias TalesForge.Ops.Conversations.FactCheck
+  alias TalesForge.Ops.Conversations.LineGuard
 
   @spec comparison_rows(map()) :: [{map() | nil, map() | nil, [String.t()]}]
   def comparison_rows(%{left_conversation: left, right_conversation: right}) do
@@ -11,14 +12,9 @@ defmodule TalesForge.Ops.Conversations.Comparison do
     right_offers = FactCheck.offers(right.setups)
 
     for {l, r} <- pairs(left.lines, right.lines) do
-      {l, r, side_flags({"Left", l}, left_offers) ++ side_flags({"Right", r}, right_offers)}
+      {l, r, LineGuard.flags("Left", l, left_offers) ++ LineGuard.flags("Right", r, right_offers)}
     end
   end
-
-  defp side_flags({label, %{"text" => text}}, offers),
-    do: Enum.map(FactCheck.check(text, offers), &"#{label}: #{&1}")
-
-  defp side_flags(_line, _offers), do: []
 
   defp pairs([], []), do: []
 

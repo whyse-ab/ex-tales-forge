@@ -8,6 +8,7 @@ defmodule TalesForge.Ops.Conversations.Runner do
   alias TalesForge.AI.LLM.Prose
   alias TalesForge.Ops.Conversations.Conversation
   alias TalesForge.Ops.Conversations.Judge
+  alias TalesForge.Ops.Conversations.LineGuard
   alias TalesForge.Ops.Conversations.Prompt
   alias TalesForge.Repo
 
@@ -124,8 +125,7 @@ defmodule TalesForge.Ops.Conversations.Runner do
   end
 
   defp add_line(conversation, side, text) do
-    setup = conversation.setups[side]
-    line = %{"side" => side, "speaker" => setup["id"], "name" => setup["name"], "text" => text}
+    line = LineGuard.build_line(conversation, side, text)
     save(conversation.id, lines: conversation.lines ++ [line])
   end
 

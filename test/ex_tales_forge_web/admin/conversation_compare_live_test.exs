@@ -1482,6 +1482,57 @@ defmodule TalesForgeWeb.AdminLive.ConversationCompareLiveTest do
     end
   end
 
+  describe "issue 1347: compare page shows Corrected: for guard-replaced prices" do
+    test "a wrong price replaced by the guard shows Corrected with the wrong and offer prices",
+         %{conn: conn} do
+      %{characters: [buyer_id, seller_id], first: offer} = fact_check_offers()
+      price = offer["price_copper"]
+      wrong = price + 3
+      correct_money = TalesForge.World.money(price)
+      wrong_money = TalesForge.World.money(wrong)
+      wrong_line = "#{offer["name"]} for #{wrong_money}."
+
+      stub_llm(fn _kind, user ->
+        cond do
+          judge_call?(user) -> judge(4)
+          user =~ "RowsSetupWrong" -> line(wrong_line, true)
+          true -> line("#{offer["name"]} for #{correct_money}.", true)
+        end
+      end)
+
+      {_, result} =
+        start_round(conn, seller_id, buyer_id, %{
+          "version_a" => "new",
+          "version_a_name" => "GuardedA",
+          "version_a_goal_a" => "RowsSetupWrong",
+          "version_a_goal_b" => "Listen",
+          "version_b" => "new",
+          "version_b_name" => "GuardedB",
+          "version_b_goal_a" => "RowsSetupRight",
+          "version_b_goal_b" => "Listen"
+        })
+
+      round = started_round_id(result) |> await_round()
+      assert round.status == "ready"
+
+      guarded =
+        Enum.find([round.left_conversation, round.right_conversation], fn c ->
+          c.setups["a"]["goal"] == "RowsSetupWrong"
+        end)
+
+      assert [stored] = guarded.lines
+      assert stored["original"] == wrong_line
+      assert stored["text"] =~ correct_money
+
+      {:ok, _view, html} = live(conn, ~p"/admin/play/conversations/rounds/#{round.id}")
+
+      flag = compare_text(html, "#comparison-row-1-fact-check p:not(.md\\:hidden)")
+      assert String.starts_with?(flag, "Corrected:")
+      assert flag =~ wrong_money
+      assert flag =~ correct_money
+    end
+  end
+
   defp fact_check_offers do
     characters =
       for id <- AdventureIds.character_ids(),

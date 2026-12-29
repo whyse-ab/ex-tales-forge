@@ -39,6 +39,7 @@ defmodule TalesForge.Game do
   """
 
   alias TalesForge.Game.Actions.IntentExtraction
+  alias TalesForge.Game.Checks.NarrationGuard
   alias TalesForge.Game.Checks.SelfCheck
   alias TalesForge.Game.Chronicle
   alias TalesForge.Game.Chronicle.Allowed
@@ -274,4 +275,7 @@ defmodule TalesForge.Game do
 
   @spec introduced_name?(String.t(), String.t() | nil) :: boolean()
   defdelegate introduced_name?(words, name), to: Chronicle.Commands.Introduced, as: :names?
+
+  @spec guard_prices(String.t(), String.t(), [map()]) :: String.t()
+  defdelegate guard_prices(line, speaker, offers), to: NarrationGuard
 end

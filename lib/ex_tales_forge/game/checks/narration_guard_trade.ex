@@ -38,23 +38,36 @@ defmodule TalesForge.Game.Checks.NarrationGuard.Trade do
   `amounts` are the coin amounts of `text`: each phrase, its copper, and true
   when its sentence tells the player's own coins.
   """
-  @spec check([{String.t(), integer(), boolean()}], String.t(), Facts.t() | nil) :: [map()]
+  @type trade :: %{
+          required(:seller) => String.t(),
+          required(:offer) => %{item: String.t(), copper: integer()} | nil,
+          required(:items) => [%{item: String.t(), copper: integer()}],
+          optional(:heard) => String.t()
+        }
+
+  @spec check([{String.t(), integer(), boolean()}], String.t(), trade() | nil) :: [map()]
   def check(_amounts, _text, nil), do: []
 
   def check(amounts, text, trade) do
-    prices = prices(trade)
-
-    for(
-      {phrase, copper, false} <- amounts,
-      copper not in prices,
-      do: %{kind: :price, detail: phrase}
-    ) ++
+    check_prices(amounts, trade) ++
       for([phrase] <- Regex.scan(@paid_re, text), do: %{kind: :coins, detail: phrase}) ++
       for [phrase] <- Regex.scan(@handed_re, text), do: %{kind: :goods, detail: phrase}
   end
 
+  @doc false
+  @spec check_prices([{String.t(), integer(), boolean()}], trade() | nil) :: [map()]
+  def check_prices(_amounts, nil), do: []
+
+  def check_prices(amounts, trade) do
+    prices = prices(trade)
+
+    for {phrase, copper, false} <- amounts,
+        copper not in prices,
+        do: %{kind: :price, detail: phrase}
+  end
+
   @doc "The line that replaces a flagged narration: the seller says the offer, or the inventory."
-  @spec replacement(Facts.t()) :: String.t()
+  @spec replacement(trade()) :: String.t()
   def replacement(%{seller: who, offer: %{item: item, copper: copper}}),
     do: "#{who} says, \"#{String.capitalize(item)}, #{TalesForge.World.money(copper)}.\""
 
