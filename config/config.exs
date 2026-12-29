@@ -89,6 +89,9 @@ config :ex_tales_forge, TalesForge.Game.Rules.Progression,
 # data, and sessions already in them keep playing. Add an id here to offer it.
 config :ex_tales_forge, TalesForge.World.Adventures, offered: ["tin_valley"]
 
+# The adventure that the 3D inn opens.
+config :ex_tales_forge, TalesForge.Game.Inn, adventure_id: "tin_valley"
+
 # Each thing lives in one place (TalesForge.Ops.Admin.AppRole): playtest runs only on
 # playtest; each app redirects and links to the other. The role comes from
 # FLY_APP_NAME; these are the apps' base URLs.

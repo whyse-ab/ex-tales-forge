@@ -1,5 +1,5 @@
 defmodule TalesForgeWeb.InnChannelTest do
-  # async: false - uses stub_llm and changes the global :reviewer_access application env
+  # async: false - uses stub_llm and changes the global :reviewer_access and adventure application env
   use TalesForge.DataCase, async: false
 
   import Phoenix.ChannelTest
@@ -33,8 +33,8 @@ defmodule TalesForgeWeb.InnChannelTest do
         else: :default
     end)
 
-    {:ok, player} = Players.sign_in(%Profile{x_user_id: "1349", x_username: "innplayer"})
-    {:ok, player} = Players.approve(player.id, "t")
+    {:ok, signed_in} = Players.sign_in(%Profile{x_user_id: "1349", x_username: "innplayer"})
+    {:ok, player} = Players.approve(signed_in.id, "t")
     token = Phoenix.Token.sign(Endpoint, "inn_socket", %{owner: player.id, team?: false})
     {:ok, socket} = connect(InnSocket, %{"token" => token})
 
@@ -105,6 +105,24 @@ defmodule TalesForgeWeb.InnChannelTest do
 
     again = join_inn(socket)
     assert again.assigns.game_id == first.id
+  end
+
+  test "replies unavailable when the configured adventure is missing", %{
+    socket: socket,
+    player: player
+  } do
+    previous = Application.fetch_env!(:ex_tales_forge, TalesForge.Game.Inn)
+    on_exit(fn -> Application.put_env(:ex_tales_forge, TalesForge.Game.Inn, previous) end)
+
+    Application.put_env(:ex_tales_forge, TalesForge.Game.Inn, adventure_id: "missing_adventure")
+
+    assert {:error, :unavailable} = TalesForge.Game.open_inn(player.id)
+
+    assert {:error, %{reason: "unavailable"}} =
+             subscribe_and_join(socket, InnChannel, "inn:valley", %{})
+
+    assert Repo.all(from s in GameSession, where: s.owner == ^player.id) == []
+    refute_received {:llm, _, _}
   end
 
   test "connects a named reviewer with a reviewer access code" do

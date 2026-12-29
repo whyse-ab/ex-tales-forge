@@ -1,6 +1,6 @@
 defmodule TalesForge.Game.Inn do
   @moduledoc """
-  Finds or creates the owner's Swords of Tin Valley game at the start place, and counts recent turns.
+  Finds or creates the owner's game in the configured inn adventure at the start place, and counts recent turns.
   """
   import Ecto.Query
 
@@ -11,8 +11,16 @@ defmodule TalesForge.Game.Inn do
 
   @spec open(String.t()) :: {:ok, map()} | {:error, term()}
   def open(owner) when is_binary(owner) do
-    entry = Enum.find(World.adventures(), &(&1.title == "Swords of Tin Valley"))
-    adventure = World.pack(entry.id, World.new_session_features())
+    id = Application.get_env(:ex_tales_forge, __MODULE__, [])[:adventure_id]
+
+    case Enum.find(World.adventures(), &(&1.id == id)) do
+      nil -> {:error, :unavailable}
+      entry -> open_adventure(owner, entry.id)
+    end
+  end
+
+  defp open_adventure(owner, id) do
+    adventure = World.pack(id, World.new_session_features())
     adventure_id = adventure.adventure_id
     start = adventure.starting_location_id
 
