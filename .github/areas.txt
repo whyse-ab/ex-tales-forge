@@ -63,6 +63,8 @@ files lib/ex_tales_forge/game.ex
 files lib/ex_tales_forge/game/
 files lib/ex_tales_forge/game/workers/
 public TalesForge.Game
+# Shared number words for the conversation fact check (issue 1344).
+public TalesForge.Game.Chronicle.Commands.Grammar.Quantity
 # The game side of the character talk harness (issue 1218), called by TalesForge.Ops.CharacterTalk.
 public TalesForge.Game.CharacterTalk
 type TalesForge.Game.Schemas.GameSession

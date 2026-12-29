@@ -50,7 +50,8 @@ defmodule TalesForge.Game.Chronicle.Commands.Grammar.Quantity do
   defp named(["all", n | rest]), do: number(n) || named([n | rest])
   defp named([word | rest]), do: number(word) || named(rest)
 
-  defp number(word) do
+  @spec number(String.t()) :: pos_integer() | nil
+  def number(word) do
     case Integer.parse(word) do
       {n, ""} when n > 0 -> n
       _not_digits -> Map.get(@numbers, word)

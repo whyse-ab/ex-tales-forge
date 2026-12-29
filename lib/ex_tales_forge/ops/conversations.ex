@@ -37,6 +37,9 @@ defmodule TalesForge.Ops.Conversations do
   @spec list_rounds() :: [map()]
   defdelegate list_rounds, to: Rounds
 
+  @spec comparison_rows(map()) :: [{map() | nil, map() | nil, [String.t()]}]
+  defdelegate comparison_rows(round), to: TalesForge.Ops.Conversations.FactCheck, as: :rows
+
   @spec get_round(term()) :: map() | nil
   defdelegate get_round(id), to: Rounds
 
