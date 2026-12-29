@@ -227,7 +227,7 @@ defmodule TalesForge.Game do
   narrates the resolved facts (`TalesForge.Game.Chronicle.Talk.player/3`).
   """
   @spec slash_command(Ecto.UUID.t(), String.t(), String.t()) :: Talk.said()
-  def slash_command(session_id, actor, input), do: Talk.player(session_id, actor, input)
+  defdelegate slash_command(session_id, actor, input), to: Talk, as: :player
 
   # The chronicle read for the eval (#974): pure, no session and no Jev call
 

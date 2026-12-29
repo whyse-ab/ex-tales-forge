@@ -8,7 +8,7 @@ defmodule TalesForgeWeb.InnSocket do
 
   @impl true
   def connect(%{"token" => token}, socket, _connect_info) when is_binary(token) do
-    case Phoenix.Token.verify(TalesForgeWeb.Endpoint, "inn_socket", token, max_age: 86_400) do
+    case Phoenix.Token.verify(socket.endpoint, "inn_socket", token, max_age: 86_400) do
       {:ok, %{owner: owner, team?: team?}} when is_binary(owner) and is_boolean(team?) ->
         {:ok, assign(socket, owner: owner, team?: team?)}
 
