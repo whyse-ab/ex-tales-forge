@@ -19,7 +19,10 @@ defmodule TalesForgeWeb.Inn3DController do
   defp serve(conn, {:ok, body}), do: html(conn, body)
 
   defp serve(conn, {:error, :enoent}),
-    do: conn |> put_status(503) |> text("Build the site with the 3D bundle to open the 3D Valley Inn.")
+    do:
+      conn
+      |> put_status(503)
+      |> text("Build the site with the 3D bundle to open the 3D Valley Inn.")
 
   @spec token(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def token(conn, _params) do
