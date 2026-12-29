@@ -82,7 +82,7 @@ defmodule TalesForgeWeb.AdminLive.ConversationLive.Show do
           <dt class="text-[var(--paper-muted)]">Adventure</dt><dd>{c.adventure_id}</dd>
         </div>
         <div>
-          <dt class="text-[var(--paper-muted)]">Commit</dt>
+          <dt class="text-[var(--paper-muted)]">Code version</dt>
           <dd id="commit">
             <a
               :if={c.git_sha}

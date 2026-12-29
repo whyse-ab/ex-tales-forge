@@ -83,7 +83,13 @@ defmodule TalesForgeWeb.AdminLive.ConversationLive.Compare do
   end
 
   defp version_name(%{setup_version: %{name: name}}), do: name
-  defp version_name(_conv), do: "Setup version"
+  defp version_name(_conv), do: "Setup"
+
+  defp position(assigns) do
+    ~H"""
+    <span class="md:hidden">{@mobile_label}</span><span class="hidden md:inline">{@label}</span>
+    """
+  end
 
   defp score_text(%{judge_score: score}) when is_integer(score), do: "#{score} / 5"
   defp score_text(_conv), do: "No score"
@@ -167,12 +173,14 @@ defmodule TalesForgeWeb.AdminLive.ConversationLive.Compare do
         <.conversation_column
           id="comparison-left"
           label="Left"
+          mobile_label="Top"
           round={r}
           conversation={r.left_conversation}
         />
         <.conversation_column
           id="comparison-right"
           label="Right"
+          mobile_label="Bottom"
           round={r}
           conversation={r.right_conversation}
         />
@@ -199,7 +207,7 @@ defmodule TalesForgeWeb.AdminLive.ConversationLive.Compare do
             phx-value-pick="left"
             class="w-full rounded bg-[var(--paper-ink)] px-4 py-2 text-sm text-[var(--paper-bg)] sm:w-auto"
           >
-            Left is more human and engaging
+            <.position label="Left" mobile_label="Top" /> is more human and engaging
           </button>
           <button
             type="button"
@@ -208,7 +216,7 @@ defmodule TalesForgeWeb.AdminLive.ConversationLive.Compare do
             phx-value-pick="right"
             class="w-full rounded bg-[var(--paper-ink)] px-4 py-2 text-sm text-[var(--paper-bg)] sm:w-auto"
           >
-            Right is more human and engaging
+            <.position label="Right" mobile_label="Bottom" /> is more human and engaging
           </button>
           <button
             type="button"
@@ -220,6 +228,9 @@ defmodule TalesForgeWeb.AdminLive.ConversationLive.Compare do
             Both are bad
           </button>
         </div>
+        <p class="mt-2 text-sm text-[var(--paper-muted)]">
+          Your pick is final and reveals both setups.
+        </p>
       </.form>
     </Layouts.admin>
     """
@@ -229,7 +240,9 @@ defmodule TalesForgeWeb.AdminLive.ConversationLive.Compare do
     ~H"""
     <section id={@id} class="rounded-lg border border-[var(--paper-rule)] p-4">
       <div class="flex items-center justify-between gap-2">
-        <h3 class="font-serif text-lg font-bold">{@label}</h3>
+        <h3 class="font-serif text-lg font-bold">
+          <.position label={@label} mobile_label={@mobile_label} />
+        </h3>
         <span
           :if={@round.status == "compared" and winner?(@round, @conversation)}
           class="rounded bg-[var(--paper-ink)] px-2 py-0.5 text-xs font-bold text-[var(--paper-bg)]"
@@ -242,7 +255,7 @@ defmodule TalesForgeWeb.AdminLive.ConversationLive.Compare do
         :if={@round.status == "compared"}
         class="mt-3 space-y-2 rounded bg-[var(--paper-panel)] p-3 text-sm"
       >
-        <p><span class="font-bold">Setup version:</span> {version_name(@conversation)}</p>
+        <p><span class="font-bold">Setup:</span> {version_name(@conversation)}</p>
         <div :for={side <- ["a", "b"]} class="border-t border-[var(--paper-rule)] pt-2">
           <p class="font-bold">{@conversation.setups[side]["name"]}</p>
           <p><span class="font-bold">Goal:</span> {@conversation.setups[side]["goal"]}</p>
@@ -257,7 +270,7 @@ defmodule TalesForgeWeb.AdminLive.ConversationLive.Compare do
           </p>
           <p><span class="font-bold">Cost (USD):</span> {usd(@conversation.cost_micro_usd)}</p>
           <p id={"#{@id}-commit"}>
-            <span class="font-bold">Commit:</span>
+            <span class="font-bold">Code version:</span>
             <a
               :if={@conversation.git_sha}
               id={"#{@id}-commit-link"}
