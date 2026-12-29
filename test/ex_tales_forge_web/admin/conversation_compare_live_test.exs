@@ -214,7 +214,7 @@ defmodule TalesForgeWeb.AdminLive.ConversationCompareLiveTest do
     assert Repo.all(Conversation) == []
   end
 
-  test "4. running round cannot be compared; ready round is blind, stable on reload, and stacks on phone",
+  test "4. running round cannot be compared; ready round is blind, stable on reload, and shows rows",
        %{conn: conn, a: a, b: b} do
     parent = self()
 
@@ -257,8 +257,8 @@ defmodule TalesForgeWeb.AdminLive.ConversationCompareLiveTest do
     round = await_round(round_id)
 
     {:ok, view, html} = live(conn, ~p"/admin/play/conversations/rounds/#{round_id}")
-    assert has_element?(view, "#comparison-left", "Left")
-    assert has_element?(view, "#comparison-right", "Right")
+    assert has_element?(view, "#comparison-left-heading", "Left")
+    assert has_element?(view, "#comparison-right-heading", "Right")
     assert html =~ "Spoken blind line."
 
     # Blindness: none of the hidden metadata appears before choice.
@@ -271,16 +271,24 @@ defmodule TalesForgeWeb.AdminLive.ConversationCompareLiveTest do
     refute html =~ "4 / 5"
     refute html =~ "Cost (USD)"
 
-    # Phone stacking: grid-cols-1 on small screens, md:grid-cols-2 on wider screens.
-    grid_class =
+    # Each row stacks Left above Right on a phone and shows number, Left and Right on desktop.
+    refute has_element?(view, "#comparison-grid")
+
+    row_classes =
       html
       |> LazyHTML.from_fragment()
-      |> LazyHTML.query("#comparison-grid")
+      |> LazyHTML.query("#comparison-rows > li")
       |> LazyHTML.attribute("class")
-      |> hd()
 
-    assert grid_class =~ "grid-cols-1"
-    assert grid_class =~ "md:grid-cols-2"
+    assert row_classes != []
+
+    for row_class <- row_classes do
+      assert row_class =~ "grid-cols-1"
+      assert row_class =~ "md:grid-cols-[2rem_minmax(0,1fr)_minmax(0,1fr)]"
+    end
+
+    assert has_element?(view, "#comparison-row-1-left .md\\:hidden", "Left")
+    assert has_element?(view, "#comparison-row-1-right .md\\:hidden", "Right")
 
     # Reload keeps the same conversation on the left.
     {:ok, _view2, _html2} = live(conn, ~p"/admin/play/conversations/rounds/#{round_id}")
@@ -830,7 +838,7 @@ defmodule TalesForgeWeb.AdminLive.ConversationCompareLiveTest do
       assert Enum.map(round_conversations(round), & &1.git_sha) == [@full_sha, @full_sha]
 
       {:ok, view, _html} = live(conn, ~p"/admin/play/conversations/rounds/#{round.id}")
-      blind = view |> element("#comparison-grid") |> render()
+      blind = view |> element("#comparison") |> render()
       refute blind =~ @full_sha
       refute blind =~ @short_sha
       refute blind =~ "/commit/"
@@ -1133,12 +1141,9 @@ defmodule TalesForgeWeb.AdminLive.ConversationCompareLiveTest do
       {:ok, view, _html} = live(conn, ~p"/admin/play/conversations/rounds/#{round.id}")
 
       assert has_element?(view, "#choice-form", "Your pick is final and reveals both setups.")
-      assert has_element?(view, "#pick-left .md\\:hidden", "Top")
-
-      assert has_element?(view, "#pick-right .md\\:hidden", "Bottom")
-      assert has_element?(view, "#pick-left .hidden", "Left")
-      assert has_element?(view, "#pick-right .hidden", "Right")
-
+      assert has_element?(view, "#pick-left", "Left is more human and engaging")
+      assert has_element?(view, "#pick-right", "Right is more human and engaging")
+      refute layout_text(render(view)) =~ ~r/\b(Top|Bottom)\b/
       html = view |> element("#pick-left") |> render_click()
       text = layout_text(html)
 
@@ -1166,6 +1171,220 @@ defmodule TalesForgeWeb.AdminLive.ConversationCompareLiveTest do
       assert has_element?(view, "details#single-conversation form#conversation-form")
       assert has_element?(view, "h3", "All conversations")
       refute has_element?(view, "details #conversations")
+    end
+  end
+
+  @long_left_line "The evening train arrived late at the station. Rain covered every window. The passengers waited under the old roof. Then the clock struck nine."
+
+  defp round_with_lines(conn, left_texts, right_texts) do
+    stub_llm(fn _kind, user ->
+      if judge_call?(user),
+        do: judge(4, "Hidden judge reason for rows."),
+        else: line("Good evening.")
+    end)
+
+    [first, second | _] = AdventureIds.character_ids()
+
+    {_, result} =
+      start_round(conn, first, second, %{
+        "version_a" => "new",
+        "version_a_name" => "RowsSetupAlpha",
+        "version_a_goal_a" => "RowsGoalAlpha",
+        "version_a_direction_a" => "RowsDirectionAlpha",
+        "version_b" => "new",
+        "version_b_name" => "RowsSetupBeta",
+        "version_b_goal_a" => "RowsGoalBeta",
+        "version_b_direction_a" => "RowsDirectionBeta"
+      })
+
+    round = started_round_id(result) |> await_round()
+    assert round.status == "ready"
+
+    for {conversation, texts} <- [
+          {round.left_conversation, left_texts},
+          {round.right_conversation, right_texts}
+        ] do
+      lines =
+        texts
+        |> Enum.with_index()
+        |> Enum.map(fn {text, index} ->
+          id = Enum.at([first, second], rem(index, 2))
+
+          %{
+            "side" => Enum.at(["a", "b"], rem(index, 2)),
+            "speaker" => id,
+            "name" => AdventureIds.character(id)["name"],
+            "text" => text
+          }
+        end)
+
+      conversation |> Ecto.Changeset.change(lines: lines) |> Repo.update!()
+    end
+
+    Conversations.get_round(round.id)
+  end
+
+  defp equal_round(conn) do
+    round_with_lines(
+      conn,
+      ["Left line one.", @long_left_line, "Left line three."],
+      ["Right line one.", "Right line two.", "Right line three."]
+    )
+  end
+
+  defp compare_text(html, selector) do
+    html
+    |> LazyHTML.from_document()
+    |> LazyHTML.query(selector)
+    |> LazyHTML.text()
+    |> String.trim()
+  end
+
+  defp assert_equal_rows(html) do
+    ids =
+      html
+      |> LazyHTML.from_document()
+      |> LazyHTML.query("#comparison-rows > li")
+      |> LazyHTML.attribute("id")
+
+    assert ids == ["comparison-row-1", "comparison-row-2", "comparison-row-3"]
+
+    expected = [
+      {"Left line one.", "Right line one."},
+      {@long_left_line, "Right line two."},
+      {"Left line three.", "Right line three."}
+    ]
+
+    for {{left, right}, n} <- Enum.with_index(expected, 1) do
+      row = "#comparison-row-#{n}"
+      assert compare_text(html, row <> " > [data-line-number]") == Integer.to_string(n)
+
+      assert html
+             |> LazyHTML.from_document()
+             |> LazyHTML.query(row <> " > [data-line-number]")
+             |> LazyHTML.attribute("class")
+             |> length() == 1
+
+      assert compare_text(html, row <> " > #comparison-row-#{n}-left") =~ left
+      assert compare_text(html, row <> " > #comparison-row-#{n}-right") =~ right
+    end
+  end
+
+  describe "issue 1343: compare page lines up conversations by line" do
+    test "1. each row pairs the Left and Right lines with the same number", %{conn: conn} do
+      round = equal_round(conn)
+      {:ok, view, html} = live(conn, ~p"/admin/play/conversations/rounds/#{round.id}")
+
+      assert_equal_rows(html)
+      assert has_element?(view, "#comparison-row-3", "Left line three.")
+      assert has_element?(view, "#comparison-row-3", "Right line three.")
+    end
+
+    test "2. rows continue to the longer conversation and leave the other cell empty",
+         %{conn: conn} do
+      round =
+        round_with_lines(
+          conn,
+          ["Alpha first.", "Alpha second.", "Alpha third.", "Alpha fourth."],
+          ["Beta first.", "Beta second."]
+        )
+
+      {:ok, view, html} = live(conn, ~p"/admin/play/conversations/rounds/#{round.id}")
+      doc = LazyHTML.from_document(html)
+
+      assert doc |> LazyHTML.query("#comparison-rows > li") |> LazyHTML.attribute("id") ==
+               Enum.map(1..4, &"comparison-row-#{&1}")
+
+      assert has_element?(view, "#comparison-row-3-left", "Alpha third.")
+      assert has_element?(view, "#comparison-row-4-left", "Alpha fourth.")
+
+      for n <- 3..4 do
+        assert [{"div", _attrs, children}] =
+                 doc |> LazyHTML.query("#comparison-row-#{n}-right") |> LazyHTML.to_tree()
+
+        assert Enum.all?(children, &(is_binary(&1) and String.trim(&1) == ""))
+      end
+    end
+
+    test "3. a ready round uses Left and Right and keeps the setups hidden", %{conn: conn} do
+      round = equal_round(conn)
+      {:ok, view, html} = live(conn, ~p"/admin/play/conversations/rounds/#{round.id}")
+      text = layout_text(html)
+
+      assert has_element?(view, "#comparison-left-heading", "Left")
+      assert has_element?(view, "#comparison-right-heading", "Right")
+      assert has_element?(view, "#pick-left", "Left is more human and engaging")
+      assert has_element?(view, "#pick-right", "Right is more human and engaging")
+      refute html =~ ~r/\b(Top|Bottom)\b/
+
+      for hidden <- [
+            "RowsSetupAlpha",
+            "RowsSetupBeta",
+            "RowsGoalAlpha",
+            "RowsGoalBeta",
+            "RowsDirectionAlpha",
+            "RowsDirectionBeta",
+            "Hidden judge reason for rows.",
+            "Automatic score:",
+            "4 / 5",
+            "Cost (USD)",
+            "Winner",
+            "Open full conversation"
+          ] do
+        refute html =~ hidden
+      end
+
+      refute text =~ "Setup:"
+      refute has_element?(view, "#comparison-details")
+    end
+
+    test "4. picking Left shows both details above the aligned rows", %{conn: conn} do
+      round = equal_round(conn)
+      {:ok, view, _html} = live(conn, ~p"/admin/play/conversations/rounds/#{round.id}")
+      clicked = view |> element("#pick-left") |> render_click()
+      assert clicked =~ "RowsSetupAlpha"
+
+      {:ok, compared_view, html} = live(conn, ~p"/admin/play/conversations/rounds/#{round.id}")
+
+      for {side, conversation} <- [
+            {"left", round.left_conversation},
+            {"right", round.right_conversation}
+          ] do
+        details = compare_text(html, "#comparison-details > #comparison-#{side}")
+        assert details =~ "Setup: #{conversation.setup_version.name}"
+        assert details =~ conversation.setups["a"]["goal"]
+        assert details =~ conversation.setups["a"]["direction"]
+        assert details =~ "Automatic score: 4 / 5"
+        assert details =~ "Cost (USD)"
+        assert details =~ "Code version:"
+
+        assert has_element?(
+                 view,
+                 ~s(#comparison-#{side} a[href="/admin/play/conversations/#{conversation.id}"]),
+                 "Open full conversation"
+               )
+      end
+
+      assert has_element?(compared_view, "#comparison-details #comparison-left", "Winner")
+      refute has_element?(compared_view, "#comparison-details #comparison-right", "Winner")
+
+      doc = LazyHTML.from_document(html)
+
+      assert doc
+             |> LazyHTML.query("#comparison-details > section")
+             |> LazyHTML.attribute("id") == ["comparison-left", "comparison-right"]
+
+      assert doc
+             |> LazyHTML.query("#comparison > #comparison-details ~ #comparison-rows")
+             |> LazyHTML.attribute("id") == ["comparison-rows"]
+
+      [details_class] =
+        doc |> LazyHTML.query("#comparison-details") |> LazyHTML.attribute("class")
+
+      assert details_class =~ "grid-cols-1"
+      assert details_class =~ "md:grid-cols-2"
+
+      assert_equal_rows(html)
     end
   end
 
