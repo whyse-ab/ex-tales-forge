@@ -6,6 +6,7 @@ defmodule TalesForge.Ops.Conversations do
   alias TalesForge.Ops.Conversations.Adventures
   alias TalesForge.Ops.Conversations.Conversation
   alias TalesForge.Ops.Conversations.Costs
+  alias TalesForge.Ops.Conversations.FactCheck
   alias TalesForge.Ops.Conversations.Round
   alias TalesForge.Ops.Conversations.Rounds
   alias TalesForge.Ops.Conversations.Runner
@@ -38,7 +39,25 @@ defmodule TalesForge.Ops.Conversations do
   defdelegate list_rounds, to: Rounds
 
   @spec comparison_rows(map()) :: [{map() | nil, map() | nil, [String.t()]}]
-  defdelegate comparison_rows(round), to: TalesForge.Ops.Conversations.FactCheck, as: :rows
+  def comparison_rows(%{left_conversation: left, right_conversation: right}) do
+    left_offers = FactCheck.offers(left.setups)
+    right_offers = FactCheck.offers(right.setups)
+
+    for {l, r} <- pairs(left.lines, right.lines) do
+      {l, r, side_flags({"Left", l}, left_offers) ++ side_flags({"Right", r}, right_offers)}
+    end
+  end
+
+  defp side_flags({label, %{"text" => text}}, offers),
+    do: Enum.map(FactCheck.check(text, offers), &"#{label}: #{&1}")
+
+  defp side_flags(_line, _offers), do: []
+
+  defp pairs([], []), do: []
+
+  defp pairs(left, right) do
+    [{List.first(left), List.first(right)} | pairs(Enum.drop(left, 1), Enum.drop(right, 1))]
+  end
 
   @spec get_round(term()) :: map() | nil
   defdelegate get_round(id), to: Rounds

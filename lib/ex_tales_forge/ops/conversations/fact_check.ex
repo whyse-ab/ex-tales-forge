@@ -39,27 +39,6 @@ defmodule TalesForge.Ops.Conversations.FactCheck do
   defp stock(%{"data" => %{"stock" => stock}}) when is_list(stock), do: stock
   defp stock(_setup), do: []
 
-  @spec rows(map()) :: [{map() | nil, map() | nil, [String.t()]}]
-  def rows(%{left_conversation: left, right_conversation: right}) do
-    left_offers = offers(left.setups)
-    right_offers = offers(right.setups)
-
-    for {l, r} <- pairs(left.lines, right.lines) do
-      {l, r, side_flags({"Left", l}, left_offers) ++ side_flags({"Right", r}, right_offers)}
-    end
-  end
-
-  defp side_flags({label, %{"text" => text}}, offers),
-    do: Enum.map(check(text, offers), &"#{label}: #{&1}")
-
-  defp side_flags(_line, _offers), do: []
-
-  defp pairs([], []), do: []
-
-  defp pairs(left, right) do
-    [{List.first(left), List.first(right)} | pairs(Enum.drop(left, 1), Enum.drop(right, 1))]
-  end
-
   defp sentence_flags(sentence, offers) do
     words = words(sentence)
 
