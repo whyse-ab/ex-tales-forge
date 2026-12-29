@@ -32,20 +32,18 @@ defmodule TalesForgeWeb.AdminLive.ConversationLive.Compare do
 
       round ->
         {:ok,
-         socket
-         |> assign(:page_title, "Compare round")
-         |> assign(:round, round)
-         |> assign(:note, "")
-         |> assign(:choice_form, to_form(%{"note" => ""}, as: :choice))}
+         assign(socket,
+           page_title: "Compare round",
+           round: round,
+           note: "",
+           choice_form: to_form(%{"note" => ""}, as: :choice)
+         )}
     end
   end
 
   @impl true
   def handle_event("change_note", %{"choice" => %{"note" => note}}, socket) do
-    {:noreply,
-     socket
-     |> assign(:note, note)
-     |> assign(:choice_form, to_form(%{"note" => note}, as: :choice))}
+    {:noreply, assign(socket, note: note, choice_form: to_form(%{"note" => note}, as: :choice))}
   end
 
   def handle_event("choose", %{"pick" => pick}, socket) do
@@ -72,23 +70,21 @@ defmodule TalesForgeWeb.AdminLive.ConversationLive.Compare do
     end
   end
 
-  defp character_names(round) do
-    left = round.left_conversation
-    "#{left.setups["a"]["name"]} and #{left.setups["b"]["name"]}"
-  end
+  defp character_names(%{left_conversation: %{setups: %{"a" => a, "b" => b}}}),
+    do: "#{a["name"]} and #{b["name"]}"
 
-  defp winner?(round, conv) do
-    is_binary(round.winner_setup_version_id) and
-      conv.setup_version_id == round.winner_setup_version_id
-  end
+  defp winner?(%{winner_setup_version_id: id}, %{setup_version_id: id}) when is_binary(id),
+    do: true
+
+  defp winner?(_round, _conv), do: false
 
   defp version_name(%{setup_version: %{name: name}}), do: name
   defp version_name(_conv), do: "Setup"
 
-  defp position(assigns) do
-    ~H"""
-    <span class="md:hidden">{@mobile_label}</span><span class="hidden md:inline">{@label}</span>
-    """
+  defp pairs([], []), do: []
+
+  defp pairs(left, right) do
+    [{List.first(left), List.first(right)} | pairs(Enum.drop(left, 1), Enum.drop(right, 1))]
   end
 
   defp score_text(%{judge_score: score}) when is_integer(score), do: "#{score} / 5"
@@ -165,25 +161,51 @@ defmodule TalesForgeWeb.AdminLive.ConversationLive.Compare do
         </div>
       </section>
 
-      <div
-        :if={r.status in ["ready", "compared"]}
-        id="comparison-grid"
-        class="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2"
-      >
-        <.conversation_column
-          id="comparison-left"
-          label="Left"
-          mobile_label="Top"
-          round={r}
-          conversation={r.left_conversation}
-        />
-        <.conversation_column
-          id="comparison-right"
-          label="Right"
-          mobile_label="Bottom"
-          round={r}
-          conversation={r.right_conversation}
-        />
+      <div :if={r.status in ["ready", "compared"]} id="comparison" class="mt-6 space-y-3">
+        <div
+          :if={r.status == "compared"}
+          id="comparison-details"
+          class="mb-6 grid grid-cols-1 gap-6 md:grid-cols-2"
+        >
+          <.conversation_details
+            :for={
+              {side, label, conversation} <- [
+                {"left", "Left", r.left_conversation},
+                {"right", "Right", r.right_conversation}
+              ]
+            }
+            id={"comparison-#{side}"}
+            label={label}
+            round={r}
+            conversation={conversation}
+          />
+        </div>
+
+        <div
+          id="comparison-headings"
+          class="hidden gap-3 md:grid md:grid-cols-[2rem_minmax(0,1fr)_minmax(0,1fr)]"
+        >
+          <div></div>
+          <h3 id="comparison-left-heading" class="font-serif text-lg font-bold">Left</h3>
+          <h3 id="comparison-right-heading" class="font-serif text-lg font-bold">Right</h3>
+        </div>
+
+        <ol id="comparison-rows" class="space-y-3">
+          <li
+            :for={
+              {{left, right}, number} <-
+                Enum.with_index(pairs(r.left_conversation.lines, r.right_conversation.lines), 1)
+            }
+            id={"comparison-row-#{number}"}
+            class="grid grid-cols-1 gap-2 border-b border-[var(--paper-rule)] pb-3 md:grid-cols-[2rem_minmax(0,1fr)_minmax(0,1fr)] md:gap-3 md:border-0 md:pb-0"
+          >
+            <span class="pt-1 text-sm font-bold text-[var(--paper-muted)]" data-line-number>
+              {number}
+            </span>
+            <.line_cell id={"comparison-row-#{number}-left"} label="Left" line={left} />
+            <.line_cell id={"comparison-row-#{number}-right"} label="Right" line={right} />
+          </li>
+        </ol>
       </div>
 
       <.form
@@ -207,7 +229,7 @@ defmodule TalesForgeWeb.AdminLive.ConversationLive.Compare do
             phx-value-pick="left"
             class="w-full rounded bg-[var(--paper-ink)] px-4 py-2 text-sm text-[var(--paper-bg)] sm:w-auto"
           >
-            <.position label="Left" mobile_label="Top" /> is more human and engaging
+            Left is more human and engaging
           </button>
           <button
             type="button"
@@ -216,7 +238,7 @@ defmodule TalesForgeWeb.AdminLive.ConversationLive.Compare do
             phx-value-pick="right"
             class="w-full rounded bg-[var(--paper-ink)] px-4 py-2 text-sm text-[var(--paper-bg)] sm:w-auto"
           >
-            <.position label="Right" mobile_label="Bottom" /> is more human and engaging
+            Right is more human and engaging
           </button>
           <button
             type="button"
@@ -236,25 +258,20 @@ defmodule TalesForgeWeb.AdminLive.ConversationLive.Compare do
     """
   end
 
-  defp conversation_column(assigns) do
+  defp conversation_details(assigns) do
     ~H"""
-    <section id={@id} class="rounded-lg border border-[var(--paper-rule)] p-4">
+    <section id={@id} class="min-w-0 rounded-lg border border-[var(--paper-rule)] p-4">
       <div class="flex items-center justify-between gap-2">
-        <h3 class="font-serif text-lg font-bold">
-          <.position label={@label} mobile_label={@mobile_label} />
-        </h3>
+        <h3 class="font-serif text-lg font-bold">{@label}</h3>
         <span
-          :if={@round.status == "compared" and winner?(@round, @conversation)}
+          :if={winner?(@round, @conversation)}
           class="rounded bg-[var(--paper-ink)] px-2 py-0.5 text-xs font-bold text-[var(--paper-bg)]"
         >
           Winner
         </span>
       </div>
 
-      <div
-        :if={@round.status == "compared"}
-        class="mt-3 space-y-2 rounded bg-[var(--paper-panel)] p-3 text-sm"
-      >
+      <div class="mt-3 space-y-2 rounded bg-[var(--paper-panel)] p-3 text-sm wrap-anywhere">
         <p><span class="font-bold">Setup:</span> {version_name(@conversation)}</p>
         <div :for={side <- ["a", "b"]} class="border-t border-[var(--paper-rule)] pt-2">
           <p class="font-bold">{@conversation.setups[side]["name"]}</p>
@@ -289,17 +306,19 @@ defmodule TalesForgeWeb.AdminLive.ConversationLive.Compare do
           </.link>
         </div>
       </div>
-
-      <ol class="mt-4 space-y-3">
-        <li
-          :for={line <- @conversation.lines}
-          class="rounded border border-[var(--paper-rule)] p-3"
-        >
-          <p class="text-sm font-bold">{line["name"]}</p>
-          <p class="whitespace-pre-wrap">{line["text"]}</p>
-        </li>
-      </ol>
     </section>
+    """
+  end
+
+  defp line_cell(assigns) do
+    ~H"""
+    <div id={@id} class="min-w-0">
+      <div :if={@line} class="h-full rounded border border-[var(--paper-rule)] p-3 wrap-anywhere">
+        <p class="mb-1 text-xs font-bold text-[var(--paper-muted)] md:hidden">{@label}</p>
+        <p class="text-sm font-bold">{@line["name"]}</p>
+        <p class="whitespace-pre-wrap">{@line["text"]}</p>
+      </div>
+    </div>
     """
   end
 end

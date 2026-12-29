@@ -165,3 +165,4 @@ Each file has:
 - [0150, The WebKit check runs only when the creation page may change](0150-webkit-check-runs-only-when-the-creation-page-may-change.md)
 - [0151, Conversations share the character sheet](0151-conversations-share-the-character-sheet.md)
 - [0152, Conversation rounds compare Setup A and Setup B](0152-conversation-rounds-compare-setup-a-and-b.md)
+- [0153, Compare page lines up conversations by line](0153-compare-page-lines-up-conversations-by-line.md)
