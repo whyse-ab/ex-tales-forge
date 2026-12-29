@@ -284,7 +284,7 @@ defmodule TalesForgeWeb.AdminLive.ConversationCompareLiveTest do
 
     for row_class <- row_classes do
       assert row_class =~ "grid-cols-1"
-      assert row_class =~ "md:grid-cols-[2rem_minmax(0,1fr)_minmax(0,1fr)]"
+      assert row_class =~ "md:grid-cols-[2rem_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)]"
     end
 
     assert has_element?(view, "#comparison-row-1-left .md\\:hidden", "Left")
@@ -1176,14 +1176,14 @@ defmodule TalesForgeWeb.AdminLive.ConversationCompareLiveTest do
 
   @long_left_line "The evening train arrived late at the station. Rain covered every window. The passengers waited under the old roof. Then the clock struck nine."
 
-  defp round_with_lines(conn, left_texts, right_texts) do
+  defp round_with_lines(conn, left_texts, right_texts, characters \\ nil) do
     stub_llm(fn _kind, user ->
       if judge_call?(user),
         do: judge(4, "Hidden judge reason for rows."),
         else: line("Good evening.")
     end)
 
-    [first, second | _] = AdventureIds.character_ids()
+    [first, second | _] = characters || AdventureIds.character_ids()
 
     {_, result} =
       start_round(conn, first, second, %{
@@ -1386,6 +1386,152 @@ defmodule TalesForgeWeb.AdminLive.ConversationCompareLiveTest do
 
       assert_equal_rows(html)
     end
+  end
+
+  @price_words ~w(zero one two three four five six seven eight nine ten eleven twelve
+                  thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty)
+
+  describe "issue 1344: compare page flags prices against offers" do
+    test "1. row 2 flags the wrong price on Right and accepts the correct price in words on Left",
+         %{conn: conn} do
+      %{characters: characters, first: first} = fact_check_offers()
+      price = first["price_copper"]
+      wrong = price + 1
+
+      round =
+        round_with_lines(
+          conn,
+          ["Good evening.", "#{first["name"]} costs #{Enum.at(@price_words, price)} copper."],
+          ["Good evening.", "#{first["name"]} costs #{wrong} copper."],
+          characters
+        )
+
+      {:ok, view, html} = live(conn, ~p"/admin/play/conversations/rounds/#{round.id}")
+
+      assert doc_ids(html, "#comparison-headings > h3") == [
+               "comparison-left-heading",
+               "comparison-right-heading",
+               "comparison-fact-check-heading"
+             ]
+
+      assert doc_ids(html, "#comparison-row-2 > div") == [
+               "comparison-row-2-left",
+               "comparison-row-2-right",
+               "comparison-row-2-fact-check"
+             ]
+
+      expected =
+        "Right: Says #{String.downcase(first["name"])} costs #{TalesForge.World.money(wrong)}; " <>
+          "offer is #{TalesForge.World.money(price)}."
+
+      assert compare_text(html, "#comparison-row-2-fact-check p:not(.md\\:hidden)") == expected
+      assert has_element?(view, "#comparison-row-2-fact-check .md\\:hidden", "Fact check")
+      refute compare_text(html, "#comparison-row-2-fact-check") =~ "Left:"
+      assert_empty_fact_check(html, 1)
+    end
+
+    test "2. lines without an amount or without an offer have empty Fact check cells", %{
+      conn: conn
+    } do
+      %{characters: characters} = fact_check_offers()
+
+      round =
+        round_with_lines(
+          conn,
+          ["I'll bring you a bowl.", "Two coppers, friend.", "Good evening."],
+          ["Good evening.", "Good evening.", "I'll bring you a bowl."],
+          characters
+        )
+
+      {:ok, _view, html} = live(conn, ~p"/admin/play/conversations/rounds/#{round.id}")
+
+      for n <- 1..3, do: assert_empty_fact_check(html, n)
+    end
+
+    test "3. one amount for two offers flags only the different price and keeps setups hidden",
+         %{conn: conn} do
+      %{characters: characters, first: first, second: second} = fact_check_offers()
+      price = first["price_copper"]
+      sentence = "#{first["name"]} and #{second["name"]} cost #{price} copper."
+
+      round =
+        round_with_lines(
+          conn,
+          [sentence],
+          ["Good evening."],
+          characters
+        )
+
+      {:ok, view, html} = live(conn, ~p"/admin/play/conversations/rounds/#{round.id}")
+
+      expected =
+        "Left: Says #{String.downcase(second["name"])} costs #{TalesForge.World.money(price)}; " <>
+          "offer is #{TalesForge.World.money(second["price_copper"])}."
+
+      flags =
+        html
+        |> LazyHTML.from_document()
+        |> LazyHTML.query("#comparison-row-1-fact-check p:not(.md\\:hidden)")
+        |> Enum.map(&(LazyHTML.text(&1) |> String.trim()))
+
+      assert flags == [expected]
+      assert has_element?(view, "#pick-left")
+      refute html =~ "RowsSetupAlpha"
+      refute html =~ "RowsSetupBeta"
+      refute has_element?(view, "#comparison-details")
+    end
+  end
+
+  defp fact_check_offers do
+    characters =
+      for id <- AdventureIds.character_ids(),
+          character = AdventureIds.character(id),
+          do: character
+
+    listener = Enum.find(characters, &(List.wrap(&1["stock"]) == []))
+
+    candidates =
+      for merchant <- characters,
+          first <- List.wrap(merchant["stock"]),
+          second <- List.wrap(merchant["stock"]),
+          first["price_copper"] in 1..20,
+          first["price_copper"] != second["price_copper"],
+          MapSet.disjoint?(offer_words(first), offer_words(second)),
+          Enum.all?(merchant["stock"], fn other ->
+            other in [first, second] or
+              MapSet.disjoint?(
+                offer_words(other),
+                MapSet.union(offer_words(first), offer_words(second))
+              )
+          end),
+          do: %{characters: [listener["id"], merchant["id"]], first: first, second: second}
+
+    assert [selected | _] = candidates
+    selected
+  end
+
+  defp offer_words(offer) do
+    text = String.downcase("#{offer["name"]} #{offer["id"]}")
+
+    ~r/[\p{L}\p{N}]+/u
+    |> Regex.scan(text)
+    |> List.flatten()
+    |> Enum.reject(&(&1 in ~w(a an the of and)))
+    |> MapSet.new()
+  end
+
+  defp doc_ids(html, selector) do
+    html |> LazyHTML.from_document() |> LazyHTML.query(selector) |> LazyHTML.attribute("id")
+  end
+
+  defp assert_empty_fact_check(html, n) do
+    assert [{"div", _attrs, children}] =
+             html
+             |> LazyHTML.from_document()
+             |> LazyHTML.query("#comparison-row-#{n} > #comparison-row-#{n}-fact-check")
+             |> LazyHTML.to_tree()
+
+    assert Enum.all?(children, &(is_binary(&1) and String.trim(&1) == ""))
   end
 
   defp layout_text(html) do

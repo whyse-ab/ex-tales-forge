@@ -166,3 +166,4 @@ Each file has:
 - [0151, Conversations share the character sheet](0151-conversations-share-the-character-sheet.md)
 - [0152, Conversation rounds compare Setup A and Setup B](0152-conversation-rounds-compare-setup-a-and-b.md)
 - [0153, Compare page lines up conversations by line](0153-compare-page-lines-up-conversations-by-line.md)
+- [0154, Compare page flags prices against offers](0154-compare-page-flags-prices-against-offers.md)

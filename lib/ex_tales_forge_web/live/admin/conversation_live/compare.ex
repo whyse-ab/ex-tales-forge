@@ -4,6 +4,7 @@ defmodule TalesForgeWeb.AdminLive.ConversationLive.Compare do
   use TalesForgeWeb, :live_view
 
   alias TalesForge.Ops.Conversations
+  alias TalesForge.Ops.Conversations.Comparison
   alias TalesForge.Ops.Playtest
 
   @agreement_labels %{
@@ -80,12 +81,6 @@ defmodule TalesForgeWeb.AdminLive.ConversationLive.Compare do
 
   defp version_name(%{setup_version: %{name: name}}), do: name
   defp version_name(_conv), do: "Setup"
-
-  defp pairs([], []), do: []
-
-  defp pairs(left, right) do
-    [{List.first(left), List.first(right)} | pairs(Enum.drop(left, 1), Enum.drop(right, 1))]
-  end
 
   defp score_text(%{judge_score: score}) when is_integer(score), do: "#{score} / 5"
   defp score_text(_conv), do: "No score"
@@ -183,27 +178,26 @@ defmodule TalesForgeWeb.AdminLive.ConversationLive.Compare do
 
         <div
           id="comparison-headings"
-          class="hidden gap-3 md:grid md:grid-cols-[2rem_minmax(0,1fr)_minmax(0,1fr)]"
+          class="hidden gap-3 md:grid md:grid-cols-[2rem_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)]"
         >
           <div></div>
           <h3 id="comparison-left-heading" class="font-serif text-lg font-bold">Left</h3>
           <h3 id="comparison-right-heading" class="font-serif text-lg font-bold">Right</h3>
+          <h3 id="comparison-fact-check-heading" class="font-serif text-lg font-bold">Fact check</h3>
         </div>
 
         <ol id="comparison-rows" class="space-y-3">
           <li
-            :for={
-              {{left, right}, number} <-
-                Enum.with_index(pairs(r.left_conversation.lines, r.right_conversation.lines), 1)
-            }
+            :for={{{left, right, flags}, number} <- Enum.with_index(Comparison.comparison_rows(r), 1)}
             id={"comparison-row-#{number}"}
-            class="grid grid-cols-1 gap-2 border-b border-[var(--paper-rule)] pb-3 md:grid-cols-[2rem_minmax(0,1fr)_minmax(0,1fr)] md:gap-3 md:border-0 md:pb-0"
+            class="grid grid-cols-1 gap-2 border-b border-[var(--paper-rule)] pb-3 md:grid-cols-[2rem_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)] md:gap-3 md:border-0 md:pb-0"
           >
             <span class="pt-1 text-sm font-bold text-[var(--paper-muted)]" data-line-number>
               {number}
             </span>
             <.line_cell id={"comparison-row-#{number}-left"} label="Left" line={left} />
             <.line_cell id={"comparison-row-#{number}-right"} label="Right" line={right} />
+            <.fact_check_cell id={"comparison-row-#{number}-fact-check"} flags={flags} />
           </li>
         </ol>
       </div>
@@ -307,6 +301,20 @@ defmodule TalesForgeWeb.AdminLive.ConversationLive.Compare do
         </div>
       </div>
     </section>
+    """
+  end
+
+  defp fact_check_cell(assigns) do
+    ~H"""
+    <div id={@id} class="min-w-0">
+      <div
+        :if={@flags != []}
+        class="h-full rounded border border-[var(--paper-rule)] p-3 wrap-anywhere"
+      >
+        <p class="mb-1 text-xs font-bold text-[var(--paper-muted)] md:hidden">Fact check</p>
+        <p :for={flag <- @flags}>{flag}</p>
+      </div>
+    </div>
     """
   end
 
