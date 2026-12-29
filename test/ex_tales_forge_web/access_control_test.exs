@@ -25,6 +25,10 @@ defmodule TalesForgeWeb.AccessControlTest do
     {:get, "/sign-in"},
     {:get, "/health"},
     {:get, "/manifest.webmanifest"},
+    # The 3D Valley Inn client and its token endpoint; the token is null when
+    # signed out, and /3d/socket requires authentication (#1349).
+    {:get, "/3d/inn"},
+    {:get, "/3d/token"},
     {:get, "/admin/login"},
     {:get, "/admin/auth/github"},
     {:get, "/admin/auth/github/callback"},

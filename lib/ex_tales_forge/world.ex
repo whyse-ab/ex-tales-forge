@@ -264,6 +264,12 @@ defmodule TalesForge.World do
   @spec occupations(String.t()) :: TalesForge.World.Adventures.Occupations.t()
   defdelegate occupations(adventure_id), to: TalesForge.World.Adventures.Occupations, as: :load
 
+  @doc """
+  The listed adventures, in home page order.
+
+      iex> is_list(TalesForge.World.adventures())
+      true
+  """
   @spec adventures() :: [TalesForge.World.Adventures.t()]
   defdelegate adventures, to: TalesForge.World.Adventures, as: :list
 end
