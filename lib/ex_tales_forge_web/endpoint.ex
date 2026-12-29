@@ -33,6 +33,8 @@ defmodule TalesForgeWeb.Endpoint do
     longpoll: [connect_info: [session: @session_options]],
     drainer: [batch_size: 200, batch_interval: 500, shutdown: 20_000]
 
+  socket "/3d/socket", TalesForgeWeb.InnSocket
+
   # Serve at "/" the static files from "priv/static" directory.
   #
   # When code reloading is disabled (e.g., in production),

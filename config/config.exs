@@ -254,7 +254,8 @@ config :phoenix, :filter_parameters, [
   "state",
   "code_verifier",
   "access_token",
-  "refresh_token"
+  "refresh_token",
+  "token"
 ]
 
 # Import environment specific config. This must remain at the bottom

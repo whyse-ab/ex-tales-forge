@@ -41,6 +41,17 @@ COPY lib lib
 RUN mix compile
 
 COPY assets assets
+
+# Downloads the pinned web client from a release of whyse-ab/tales-forge-3d.
+ARG TALES_FORGE_3D_VERSION=""
+RUN if [ -n "$TALES_FORGE_3D_VERSION" ]; then \
+      mkdir -p priv/static/3d/inn && \
+      curl -fsSL -o /tmp/tales-forge-3d-web.tar.gz \
+        "https://github.com/whyse-ab/tales-forge-3d/releases/download/${TALES_FORGE_3D_VERSION}/tales-forge-3d-web.tar.gz" && \
+      tar -xzf /tmp/tales-forge-3d-web.tar.gz -C priv/static/3d/inn && \
+      rm /tmp/tales-forge-3d-web.tar.gz; \
+    fi
+
 RUN mix assets.deploy
 
 # ExDoc HTML for /admin/code-docs (admin only, see CodeDocsController). Built

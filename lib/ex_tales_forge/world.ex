@@ -263,4 +263,7 @@ defmodule TalesForge.World do
   @doc "The occupations and character aliases of the adventure `adventure_id` (`TalesForge.World.Adventures.Occupations.load/1`, #1205)."
   @spec occupations(String.t()) :: TalesForge.World.Adventures.Occupations.t()
   defdelegate occupations(adventure_id), to: TalesForge.World.Adventures.Occupations, as: :load
+
+  @spec adventures() :: [TalesForge.World.Adventures.t()]
+  defdelegate adventures, to: TalesForge.World.Adventures, as: :list
 end

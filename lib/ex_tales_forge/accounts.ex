@@ -24,4 +24,10 @@ defmodule TalesForge.Accounts do
   @doc false
   @spec player_name(term()) :: String.t()
   defdelegate player_name(owner), to: TalesForge.Accounts.Players
+
+  @spec viewer(Plug.Conn.t() | map()) :: TalesForge.Game.Tales.Viewer.t() | nil
+  defdelegate viewer(conn_or_session), to: TalesForge.Accounts.PlayerAuth
+
+  @spec check_reviewer_code(term()) :: {:ok, String.t()} | :error
+  defdelegate check_reviewer_code(code), to: TalesForge.Accounts.ReviewerAuth, as: :check_code
 end

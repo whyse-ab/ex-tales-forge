@@ -89,6 +89,9 @@ defmodule TalesForgeWeb.Router do
     get "/auth/x", PlayerAuthController, :x_request
     get "/auth/x/callback", PlayerAuthController, :x_callback
     post "/sign-in/reviewer", PlayerAuthController, :reviewer
+
+    get "/3d/inn/", Inn3DController, :show
+    get "/3d/token", Inn3DController, :token
   end
 
   scope "/admin", TalesForgeWeb do
