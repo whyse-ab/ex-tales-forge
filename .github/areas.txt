@@ -123,6 +123,8 @@ public TalesForge.Ops.WorkflowClient
 files lib/ex_tales_forge/ops/conversations.ex
 files lib/ex_tales_forge/ops/conversations/
 public TalesForge.Ops.Conversations
+# Comparison rows for the admin compare page.
+public TalesForge.Ops.Conversations.Comparison
 
 [ops.playtest]
 files lib/ex_tales_forge/ops/playtest/

@@ -4,6 +4,7 @@ defmodule TalesForgeWeb.AdminLive.ConversationLive.Compare do
   use TalesForgeWeb, :live_view
 
   alias TalesForge.Ops.Conversations
+  alias TalesForge.Ops.Conversations.Comparison
   alias TalesForge.Ops.Playtest
 
   @agreement_labels %{
@@ -187,9 +188,7 @@ defmodule TalesForgeWeb.AdminLive.ConversationLive.Compare do
 
         <ol id="comparison-rows" class="space-y-3">
           <li
-            :for={
-              {{left, right, flags}, number} <- Enum.with_index(Conversations.comparison_rows(r), 1)
-            }
+            :for={{{left, right, flags}, number} <- Enum.with_index(Comparison.comparison_rows(r), 1)}
             id={"comparison-row-#{number}"}
             class="grid grid-cols-1 gap-2 border-b border-[var(--paper-rule)] pb-3 md:grid-cols-[2rem_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)] md:gap-3 md:border-0 md:pb-0"
           >
