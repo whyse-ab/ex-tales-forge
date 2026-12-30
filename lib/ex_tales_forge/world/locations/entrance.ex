@@ -8,6 +8,8 @@ defmodule TalesForge.World.Locations.Entrance do
   alias TalesForge.World.Locations.Landing
   alias TalesForge.World.Locations.Pack
   alias TalesForge.World.Locations.Position
+  alias TalesForge.World.Locations.Positions
+  alias TalesForge.World.Locations.Start
 
   @doc """
   The start position on `location_id`'s grid: the main door, else the first
@@ -15,16 +17,7 @@ defmodule TalesForge.World.Locations.Entrance do
   walkable cell. Nil when the place has no grid.
   """
   @spec start(map(), %{String.t() => [Grid.t()]}, String.t() | nil) :: Position.t() | nil
-  def start(world, grids, location_id) do
-    case Pack.grid(grids, location_id, 0) do
-      %Grid{} = grid ->
-        Position.start(grid) || first_inside_start(world, grid, location_id) ||
-          Landing.first_walkable(grid)
-
-      nil ->
-        nil
-    end
-  end
+  defdelegate start(world, grids, location_id), to: Start, as: :door
 
   @doc """
   The world with character `id` moved from `from` to `to`: when `from` is a
@@ -40,9 +33,9 @@ defmodule TalesForge.World.Locations.Entrance do
     with %Grid{} = grid <- Pack.grid(grids, to, 0),
          {:ok, coord} <- child_coord(world, from, to),
          %{blocks: false} <- Grid.at(grid, coord) do
-      put(world, id, Landing.land(grid, coord))
+      Positions.put(world, id, Landing.land(grid, coord))
     else
-      _other -> settle(world, grids, {id, to})
+      _other -> Positions.settle(world, grids, {id, to})
     end
   end
 
@@ -55,39 +48,4 @@ defmodule TalesForge.World.Locations.Entrance do
   end
 
   defp child_coord(_world, _from, _to), do: :error
-
-  defp first_inside_start(world, grid, place_id) do
-    case chosen_inside(world, grid, place_id) do
-      {_id, coord} -> Landing.land(grid, coord)
-      nil -> nil
-    end
-  end
-
-  defp chosen_inside(world, grid, place_id) do
-    locations = Map.get(world, "locations", %{})
-    preferred = Map.get(world, "starting_location_id")
-
-    children =
-      for {id, %{"parent" => ^place_id, "at" => [x, y]}} <- locations,
-          is_integer(x) and is_integer(y),
-          match?(%{blocks: false}, Grid.at(grid, {x, y, 0})),
-          do: {id, {x, y, 0}}
-
-    Enum.find(children, fn {id, _coord} -> id == preferred end) ||
-      children |> Enum.sort_by(&elem(&1, 0)) |> List.first()
-  end
-
-  defp settle(world, grids, {id, to}) do
-    case get(world, id) do
-      %Position{grid_id: ^to} -> world
-      _other -> put(world, id, start(world, grids, to))
-    end
-  end
-
-  defp get(world, id), do: world |> Map.get("positions", %{}) |> Map.get(id)
-
-  defp put(world, id, nil), do: Map.update(world, "positions", %{}, &Map.delete(&1, id))
-
-  defp put(world, id, %Position{} = pos),
-    do: Map.update(world, "positions", %{id => pos}, &Map.put(&1, id, pos))
 end

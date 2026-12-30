@@ -143,6 +143,10 @@ defmodule TalesForge.World do
           {:moved, Locations.Position.t()} | {:no_move, String.t()}
   defdelegate walk_to_doors(view, words, doors), to: Locations.GridWalk
 
+  @doc false
+  @spec bar_cell?(term()) :: boolean()
+  defdelegate bar_cell?(cell), to: Locations.Start, as: :bar?
+
   @doc "The cell at `coord` of `grid`, or nil (`TalesForge.World.Locations.Grid.at/2`)."
   @spec cell_at(Locations.Grid.t(), Locations.Grid.coord()) :: Locations.Cell.t() | nil
   defdelegate cell_at(grid, coord), to: Locations.Grid, as: :at

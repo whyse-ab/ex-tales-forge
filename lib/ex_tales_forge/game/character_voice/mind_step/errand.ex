@@ -44,7 +44,7 @@ defmodule TalesForge.Game.CharacterVoice.MindStep.Errand do
        ) do
     %{
       game_id: game.id,
-      world_state: game.world_state || %{},
+      world_state: current_world(turn),
       rows: rows,
       slug: slug,
       who: who,
@@ -54,6 +54,9 @@ defmodule TalesForge.Game.CharacterVoice.MindStep.Errand do
       decider: turn.opts[:errand_decider] || (&Errand.decide/1)
     }
   end
+
+  defp current_world(%{outcome: %{board: %{world: %{} = world}}}), do: world
+  defp current_world(%{session: game}), do: game.world_state || %{}
 
   defp evaluate(%{rows: rows, who: who, slug: slug, fixture: fixture} = ctx) do
     case Errand.open_errand(rows, who) do

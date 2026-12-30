@@ -32,10 +32,7 @@ defmodule TalesForge.Game.Chronicle.Errand do
     |> Enum.any?(&bar_cell?(World.cell_at(grid, &1)))
   end
 
-  defp bar_cell?(%{item: item, aliases: aliases}),
-    do: Enum.any?([item | List.wrap(aliases)], &(is_binary(&1) and &1 =~ ~r/\bbar\b/i))
-
-  defp bar_cell?(_none), do: false
+  defp bar_cell?(cell), do: World.bar_cell?(cell)
 
   @spec decide(decision_input()) :: decision()
   def decide(%{in_inn?: false}), do: {:refuse, :not_in_inn}

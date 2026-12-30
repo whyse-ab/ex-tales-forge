@@ -72,6 +72,166 @@ defmodule TalesForge.World.Locations.PositionsTest do
     end
   end
 
+  describe "authored starts" do
+    setup do
+      ids = TalesForge.AdventureIds
+      world = TalesForge.World.Pack.materialize(ids.adventure_id(), ids.game_features())
+      place = world["location_id"]
+      grids = Pack.grids(world["adventure_id"])
+
+      %{
+        world: world,
+        place: place,
+        keeper: world["locations"][place]["keeper"],
+        player: world["character"]["id"],
+        other:
+          Enum.find(
+            ids.character_ids(ids.game_features()) |> Enum.sort(),
+            &(&1 != world["locations"][place]["keeper"])
+          ),
+        grids: grids,
+        grid: Pack.grid(grids, place, 0),
+        door: TalesForge.World.Locations.Entrance.start(world, grids, place)
+      }
+    end
+
+    test "the keeper starts next to the bar and faces into the place", c do
+      pos = settled(c.world, c, c.keeper)
+
+      assert %{blocks: false} = TalesForge.World.Locations.Grid.at(c.grid, pos.cell)
+      assert TalesForge.Game.Chronicle.Errand.next_to_bar?(c.grid, pos.cell)
+
+      assert %{blocks: false} =
+               TalesForge.World.Locations.Grid.at(
+                 c.grid,
+                 Position.neighbour(pos.cell, pos.facing)
+               )
+
+      behind = opposite(pos.facing)
+      bar = TalesForge.World.Locations.Grid.at(c.grid, Position.neighbour(pos.cell, behind))
+      assert "bar" in [bar.item | bar.aliases]
+    end
+
+    test "an authored fixture replaces the keeper default", c do
+      hearth =
+        Enum.find_value(c.grid.cells, fn {_coord, cell} ->
+          if "hearth" in cell.aliases, do: "hearth"
+        end)
+
+      for fixture <- [hearth, "bar desk"] do
+        world = author(c, c.keeper, fixture)
+        pos = settled(world, c, c.keeper)
+
+        neighbours =
+          for dir <- Position.compass(),
+              cell =
+                TalesForge.World.Locations.Grid.at(c.grid, Position.neighbour(pos.cell, dir)),
+              cell != nil,
+              do: cell
+
+        assert Enum.any?(neighbours, &(fixture in [&1.item | &1.aliases]))
+        assert %{blocks: false} = TalesForge.World.Locations.Grid.at(c.grid, pos.cell)
+      end
+    end
+
+    test "an authored walkable cell places any character there", c do
+      {x, y, z} = cell = Position.neighbour(c.door.cell, c.door.facing)
+
+      for {id, value} <- [{c.keeper, [x, y]}, {c.other, [x, y, z]}, {c.player, [x, y]}] do
+        assert %Position{cell: ^cell} = settled(author(c, id, value), c, id)
+      end
+    end
+
+    test "a stored position stays when the character has an authored start", c do
+      world = c |> author(c.keeper, "bar") |> Positions.put(c.keeper, c.door)
+      assert settled(world, c, c.keeper) == c.door
+    end
+
+    test "characters without an authored start settle at the entrance", c do
+      for id <- [c.player, c.other], do: assert(settled(c.world, c, id) == c.door)
+    end
+
+    test "a keeper in a place without a bar settles at the entrance", c do
+      cells =
+        Map.new(c.grid.cells, fn {coord, cell} ->
+          if "bar" in [cell.item | cell.aliases] or cell.item == "bar desk",
+            do: {coord, %{cell | item: "floor", aliases: [], blocks: false}},
+            else: {coord, cell}
+        end)
+
+      grid = %{c.grid | cells: cells}
+      grids = Map.put(c.grids, c.place, [grid])
+
+      assert c.world |> Positions.settle(grids, {c.keeper, c.place}) |> Positions.get(c.keeper) ==
+               TalesForge.World.Locations.Entrance.start(c.world, grids, c.place)
+    end
+
+    test "an authored start that cannot hold a character settles at the entrance", c do
+      for value <- ["missing fixture", [-1, -1], [0, 0]] do
+        assert settled(author(c, c.keeper, value), c, c.keeper) == c.door
+      end
+
+      world = c.world |> Positions.settle(c.grids, {c.keeper, nil})
+      assert Positions.get(world, c.keeper) == nil
+    end
+
+    test "character files give each character its start in its starting place", c do
+      npc =
+        Map.put(
+          TalesForge.AdventureIds.character(c.other, TalesForge.AdventureIds.game_features()),
+          "start",
+          ["1", "2"]
+        )
+
+      keeper =
+        Map.put(
+          TalesForge.AdventureIds.character(c.keeper, TalesForge.AdventureIds.game_features()),
+          "start",
+          "bar"
+        )
+
+      player = Map.put(c.world["character"], "start", [1, 2, 0])
+
+      locations =
+        TalesForge.World.Locations.Start.collect(c.world["locations"], [npc, keeper], {
+          player,
+          c.place
+        })
+
+      assert locations[npc["default_location_id"]]["starts"][c.other] == [1, 2]
+      assert locations[keeper["default_location_id"]]["starts"][c.keeper] == "bar"
+      assert locations[c.place]["starts"][c.player] == [1, 2, 0]
+
+      bad = Map.put(npc, "start", " ")
+
+      assert_raise ArgumentError, fn ->
+        TalesForge.World.Locations.Start.collect(
+          c.world["locations"],
+          [Map.put(bad, "start", %{"x" => 1})],
+          {%{}, c.place}
+        )
+      end
+    end
+
+    test "landing in a place follows the same start rules", c do
+      landed =
+        TalesForge.World.Locations.Entrance.land(c.world, c.grids, {c.keeper, nil, c.place})
+
+      assert Positions.get(landed, c.keeper) == settled(c.world, c, c.keeper)
+    end
+  end
+
+  defp settled(world, c, id),
+    do: world |> Positions.settle(c.grids, {id, c.place}) |> Positions.get(id)
+
+  defp author(c, id, value),
+    do: put_in(c.world, ["locations", c.place, "starts"], %{id => value})
+
+  defp opposite(:n), do: :s
+  defp opposite(:s), do: :n
+  defp opposite(:e), do: :w
+  defp opposite(:w), do: :e
+
   describe "a turn" do
     test "a new session starts on the main door and the position persists across turns" do
       {:ok, session} = Sessions.create_session(%{name: "Grid", adventure_id: "tin_valley"})
