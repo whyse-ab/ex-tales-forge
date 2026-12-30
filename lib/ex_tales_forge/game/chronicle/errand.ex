@@ -26,10 +26,6 @@ defmodule TalesForge.Game.Chronicle.Errand do
 
   @type decision :: {:agree, :willing} | {:refuse, atom()}
 
-  @doc """
-  True when a cell next to coord holds the bar. The item name or an alias
-  must contain the whole word "bar", so a barrel or a crossbar is not the bar.
-  """
   @spec next_to_bar?(Grid.t(), Grid.coord()) :: boolean()
   def next_to_bar?(grid, {x, y, z}) do
     [{x, y - 1, z}, {x, y + 1, z}, {x - 1, y, z}, {x + 1, y, z}]
