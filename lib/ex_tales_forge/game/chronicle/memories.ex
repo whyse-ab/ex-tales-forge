@@ -214,15 +214,16 @@ defmodule TalesForge.Game.Chronicle.Memories do
     paid = Map.get(c.purses, c.who, 0)
     other = other(c)
 
-    if moved? == false and paid < 0 and Map.get(c.purses, other, 0) > 0,
-      do: [
-        %{
-          "key" => "coin:#{other}",
-          "title" => "Coin for #{name(c, other)}",
-          "text" => "You gave #{World.money(-paid)} to #{name(c, other)}."
-        }
-      ],
-      else: []
+    if moved? == false and paid < 0 and kind(c, other) == "person" and
+         Map.get(c.purses, other, 0) > 0,
+       do: [
+         %{
+           "key" => "coin:#{other}",
+           "title" => "Coin for #{name(c, other)}",
+           "text" => "You gave #{World.money(-paid)} to #{name(c, other)}."
+         }
+       ],
+       else: []
   end
 
   defp other(c), do: c.purses |> Map.keys() |> Enum.find(&(&1 != c.who))

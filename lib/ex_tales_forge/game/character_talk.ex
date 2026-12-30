@@ -81,7 +81,10 @@ defmodule TalesForge.Game.CharacterTalk do
     end
   end
 
-  defp turn(%{id: game_id, caller: caller, opts: opts}, line) do
+  @doc false
+  @spec turn(%{id: Ecto.UUID.t(), caller: caller(), opts: keyword()}, String.t()) ::
+          {:ok, turn()} | {:error, String.t()}
+  def turn(%{id: game_id, caller: caller, opts: opts}, line) do
     dry_run? = opts[:dry_run] == true
     adapters = Capture.adapters(dry_run?, caller)
 
@@ -91,7 +94,10 @@ defmodule TalesForge.Game.CharacterTalk do
         action: %SingleAction{action_type: :talk}
       })
 
-    run_opts = [said: true, adapters: adapters] ++ Keyword.take(opts, [:errand_decider])
+    extra = Keyword.take(opts, [:errand_decider, :ask])
+
+    run_opts =
+      if(opts[:ask], do: [adapters: adapters], else: [said: true, adapters: adapters]) ++ extra
 
     case Turn.run(game_id, {line, action}, run_opts) do
       {:ok, _payload} ->

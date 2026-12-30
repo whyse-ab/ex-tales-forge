@@ -292,6 +292,14 @@ defmodule TalesForge.Game do
           {:ok, TalesForge.Game.CharacterTalk.turn()} | {:error, String.t()}
   defdelegate say_to_character(input, opts \\ []), to: TalesForge.Game.CharacterTalk, as: :say
 
+  @spec inn_slash(
+          %{game_id: Ecto.UUID.t(), slug: String.t(), words: String.t()},
+          keyword()
+        ) ::
+          {:ok, TalesForge.Game.CharacterTalk.turn() | %{chronicle: true, reply: String.t()}}
+          | {:error, String.t()}
+  defdelegate inn_slash(input, opts \\ []), to: TalesForge.Game.CharacterTalk.Slash, as: :run
+
   @spec inn_command(TalesForge.Game.Inn.Command.input()) ::
           {:ok, TalesForge.Game.Inn.Command.result()} | {:error, String.t()}
   defdelegate inn_command(input), to: TalesForge.Game.Inn, as: :command

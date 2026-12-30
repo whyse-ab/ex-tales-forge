@@ -10,6 +10,7 @@ defmodule TalesForge.Game.Chronicle.MemoriesTest do
   alias TalesForge.Game
   alias TalesForge.Game.Chronicle
   alias TalesForge.Game.Chronicle.Commands
+  alias TalesForge.Game.Chronicle.Facts
   alias TalesForge.Game.Chronicle.Memories
   alias TalesForge.Game.Context
   alias TalesForge.Game.Context.Reasoning
@@ -105,6 +106,18 @@ defmodule TalesForge.Game.Chronicle.MemoriesTest do
     {[memory], rows} = decide(rows(@start), {:know, "pc", "elin"})
     assert memory["key"] == "met:elin"
     assert {[], _rows} = decide(rows, {:know, "pc", "elin"})
+  end
+
+  test "Chronicle.decide/2 books no gift memory when the player drops coins onto the place (#1365)" do
+    start = rows(@start)
+
+    assert {memories, after_drop} = decide(start, command(start, "/drop 5 copper"))
+
+    assert Facts.purse(after_drop, "pc") == 45
+    assert Facts.purse(after_drop, "inn") == 5
+    refute Enum.any?(memories, &String.starts_with?(&1["title"], "Coin for"))
+    refute Enum.any?(memories, &(&1["text"] =~ ~r/^You gave .+ to Valley Inn\.$/))
+    assert memories == []
   end
 
   test "Chronicle.decide/2 books giving an item" do
