@@ -230,8 +230,11 @@ defmodule TalesForge.Game.Checks.NarrationGuardTest do
         end)
 
       stock = TalesForge.AdventureIds.character(keeper)["stock"]
+      item = Enum.find(stock, &(is_integer(&1["price_copper"]) and &1["price_copper"] > 0))
 
       %{
+        name: String.downcase(item["name"]),
+        price: TalesForge.World.money(item["price_copper"]),
         speech:
           facts(%{
             clarify: nil,
@@ -257,36 +260,42 @@ defmodule TalesForge.Game.Checks.NarrationGuardTest do
     end
 
     for prose <- [
-          "The keeper served the stew.",
-          "The keeper pours you an ale.",
-          "The keeper handed over the stew.",
-          "You picked up the ale.",
-          "You ate the stew.",
-          "You drink the ale.",
-          "The keeper dropped the bread.",
-          "The stew was served.",
-          "The keeper set the stew in front of you."
+          "The keeper served the {item}.",
+          "The keeper pours you the {item}.",
+          "The keeper handed over the {item}.",
+          "You picked up the {item}.",
+          "You ate the {item}.",
+          "You drink the {item}.",
+          "The keeper dropped the {item}.",
+          "The {item} was served.",
+          "The keeper set the {item} in front of you."
         ] do
-      test "flags an unbooked item, also from stock: #{prose}", %{speech: speech} do
-        assert [_ | _] = NarrationGuard.check(unquote(prose), speech)
+      test "flags an unbooked item, also from stock: #{prose}", %{speech: speech, name: name} do
+        text = String.replace(unquote(prose), "{item}", name)
+        assert [_ | _] = NarrationGuard.check(text, speech)
       end
 
-      test "allows the item on a booked exchange: #{prose}", %{speech: speech} do
-        assert NarrationGuard.check(unquote(prose), %{speech | chronicle_changed: true}) == []
+      test "allows the item on a booked exchange: #{prose}", %{speech: speech, name: name} do
+        text = String.replace(unquote(prose), "{item}", name)
+        assert NarrationGuard.check(text, %{speech | chronicle_changed: true}) == []
       end
     end
 
     for prose <- [
-          ~s("A bowl of stew is five copper."),
-          ~s("Would you like some ale?"),
-          ~s("I can pour you an ale for two copper."),
+          ~s("The {item} is {price}."),
+          ~s("Would you like the {item}?"),
+          ~s("I can serve you the {item} for {price}."),
           "The keeper did not take the coins.",
-          "The keeper takes a breath and looks at the stew.",
-          ~s("If you pay, I will serve the stew."),
+          "The keeper takes a breath and looks at the {item}.",
+          ~s("If you pay, I will serve the {item}."),
           ~s(Caldern nods. "The silver you gave me buys you this much: ask your question.")
         ] do
-      test "allows words that narrate no transfer: #{prose}", %{speech: speech} do
-        assert NarrationGuard.check(unquote(prose), speech) == []
+      test "allows words that narrate no transfer: #{prose}",
+           %{speech: speech, name: name, price: price} do
+        text =
+          unquote(prose) |> String.replace("{price}", price) |> String.replace("{item}", name)
+
+        assert NarrationGuard.check(text, speech) == []
       end
     end
   end

@@ -16,10 +16,10 @@ defmodule TalesForge.Game.CharacterVoice do
   alias TalesForge.Game.CharacterVoice.PostureFacts
   alias TalesForge.Game.CharacterVoice.Speaker
   alias TalesForge.Game.CharacterVoice.Talk
+  alias TalesForge.Game.CharacterVoice.TurnFacts
   alias TalesForge.Game.Chronicle.Cast
   alias TalesForge.Game.Chronicle.Commands
   alias TalesForge.Game.Chronicle.Session
-  alias TalesForge.Game.Chronicle.TurnFacts
   alias TalesForge.Game.Context
   alias TalesForge.Game.Turn.State
 

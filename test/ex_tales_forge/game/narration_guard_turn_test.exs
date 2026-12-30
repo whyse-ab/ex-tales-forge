@@ -176,14 +176,15 @@ defmodule TalesForge.Game.NarrationGuardGroundedTurnTest do
     :ok = CharacterTalk.setup(id, keeper, %{witnesses: []})
 
     stock = AdventureIds.character(keeper)["stock"]
-    stew = Enum.find(stock, &(&1["name"] == "Bowl of Stew"))
+    item = Enum.find(stock, &(is_integer(&1["price_copper"]) and &1["price_copper"] > 0))
 
-    %{id: id, keeper: keeper, stew: stew}
+    %{id: id, keeper: keeper, item: item}
   end
 
   test "a spoken offer at a valid price passes unchanged", ctx do
-    assert ctx.stew["price_copper"] == 5
-    reply = ~s(The keeper smiles. "A bowl of stew is five copper.")
+    name = String.downcase(ctx.item["name"])
+    price = TalesForge.World.money(ctx.item["price_copper"])
+    reply = ~s(The keeper smiles. "The #{name} is #{price}.")
 
     result = say(ctx, "Good evening", reply)
 
@@ -194,10 +195,11 @@ defmodule TalesForge.Game.NarrationGuardGroundedTurnTest do
 
   for {name, reply, kind} <- [
         {"coin sweep", "The keeper swept the copper into her apron.", "coins"},
-        {"eating", "You ate the stew and smiled.", "goods"}
+        {"eating", "You ate the {item} and smiled.", "goods"}
       ] do
     test "an invented #{name} is replaced and the prompt has the turn facts", ctx do
-      result = say(ctx, "Good evening", unquote(reply))
+      name = String.downcase(ctx.item["name"])
+      result = say(ctx, "Good evening", String.replace(unquote(reply), "{item}", name))
 
       assert result.reply == "#{name_of(ctx, ctx.keeper)} waits, and asks what you mean."
       assert [%{"found" => found}] = events(ctx.id)
@@ -234,18 +236,20 @@ defmodule TalesForge.Game.NarrationGuardGroundedTurnTest do
   test "a booked purchase allows narration of the exchange", ctx do
     player = Cast.player(ctx.id)
     before = Facts.purse(Chronicle.load(ctx.id), player)
-    word = String.downcase(ctx.stew["name"])
-    reply = "The keeper swept the copper into her apron and served the stew. You ate the stew."
+    word = String.downcase(ctx.item["name"])
+
+    reply =
+      "The keeper swept the copper into her apron and served the #{word}. You ate the #{word}."
 
     result = say(ctx, "I'll take the #{word}", reply)
 
-    assert before - Facts.purse(Chronicle.load(ctx.id), player) == ctx.stew["price_copper"]
+    assert before - Facts.purse(Chronicle.load(ctx.id), player) == ctx.item["price_copper"]
     assert result.reply == reply
     assert events(ctx.id) == []
 
     section = facts_section(result)
-    assert section =~ "1 × #{ctx.stew["name"]} moved to the character."
-    assert section =~ "the character paid #{TalesForge.World.money(ctx.stew["price_copper"])}."
+    assert section =~ "1 × #{ctx.item["name"]} moved to the character."
+    assert section =~ "the character paid #{TalesForge.World.money(ctx.item["price_copper"])}."
     refute section =~ "No coins moved"
 
     later = say(ctx, "Good evening", reply)
