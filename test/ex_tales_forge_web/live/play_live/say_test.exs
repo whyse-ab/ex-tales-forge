@@ -68,7 +68,7 @@ defmodule TalesForgeWeb.PlayLive.SayTest do
   defp brenna_heard(prompt) do
     assert prompt =~ ~s("name": "Brenna Holt")
     [_, heard] = String.split(prompt, "## This turn\n", parts: 2)
-    heard
+    heard |> String.split("\n\n## What happened this turn\n", parts: 2) |> hd()
   end
 
   for text <- ["Hello", "/say Hello", "'Hello"] do

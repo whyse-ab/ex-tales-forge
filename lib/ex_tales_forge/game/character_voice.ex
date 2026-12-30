@@ -18,8 +18,8 @@ defmodule TalesForge.Game.CharacterVoice do
   alias TalesForge.Game.CharacterVoice.Talk
   alias TalesForge.Game.Chronicle.Cast
   alias TalesForge.Game.Chronicle.Commands
-  alias TalesForge.Game.Chronicle.Names
   alias TalesForge.Game.Chronicle.Session
+  alias TalesForge.Game.Chronicle.TurnFacts
   alias TalesForge.Game.Context
   alias TalesForge.Game.Turn.State
 
@@ -53,7 +53,7 @@ defmodule TalesForge.Game.CharacterVoice do
         mind_tail(context, rows, me),
         TalesForge.Characters.wis_tell_section(context),
         Interjection.section(context),
-        Speaker.this_turn(context.npc_hooks.ask, Names.shown(rows, me, player))
+        TurnFacts.ending({turn, context}, {rows, me, player})
       ]
       |> Enum.reject(&(&1 in [nil, ""]))
       |> Enum.map_join("\n\n", &String.trim/1)

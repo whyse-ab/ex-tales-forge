@@ -75,7 +75,7 @@ defmodule TalesForge.Game.Chronicle.NpcOfferTurnTest do
   defp heard(prompt, name) do
     assert prompt =~ ~s("name": "#{name}")
     [_, heard] = String.split(prompt, "## This turn\n", parts: 2)
-    heard
+    heard |> String.split("\n\n## What happened this turn\n", parts: 2) |> hd()
   end
 
   defp narrative(id) do

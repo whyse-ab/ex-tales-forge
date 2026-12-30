@@ -150,3 +150,145 @@ defmodule TalesForge.Game.NarrationGuardTurnTest do
     session
   end
 end
+
+defmodule TalesForge.Game.NarrationGuardGroundedTurnTest do
+  @moduledoc """
+  #1364: character replies stay grounded in the Chronicle facts of the turn.
+  """
+  use TalesForge.DataCase, async: true
+
+  @moduletag :capture_log
+
+  import Ecto.Query
+
+  alias TalesForge.AdventureIds
+  alias TalesForge.Game
+  alias TalesForge.Game.CharacterTalk
+  alias TalesForge.Game.Chronicle
+  alias TalesForge.Game.Chronicle.Cast
+  alias TalesForge.Game.Chronicle.Facts
+  alias TalesForge.Game.Chronicle.Session
+  alias TalesForge.Game.Schemas.SessionEvent
+
+  setup do
+    keeper = AdventureIds.keeper_id()
+    {:ok, id} = CharacterTalk.open(AdventureIds.adventure_id())
+    :ok = CharacterTalk.setup(id, keeper, %{witnesses: []})
+
+    stock = AdventureIds.character(keeper)["stock"]
+    stew = Enum.find(stock, &(&1["name"] == "Bowl of Stew"))
+
+    %{id: id, keeper: keeper, stew: stew}
+  end
+
+  test "a spoken offer at a valid price passes unchanged", ctx do
+    assert ctx.stew["price_copper"] == 5
+    reply = ~s(The keeper smiles. "A bowl of stew is five copper.")
+
+    result = say(ctx, "Good evening", reply)
+
+    assert result.reply == reply
+    assert events(ctx.id) == []
+    assert facts_section(result) =~ "No coins moved"
+  end
+
+  for {name, reply, kind} <- [
+        {"coin sweep", "The keeper swept the copper into her apron.", "coins"},
+        {"eating", "You ate the stew and smiled.", "goods"}
+      ] do
+    test "an invented #{name} is replaced and the prompt has the turn facts", ctx do
+      result = say(ctx, "Good evening", unquote(reply))
+
+      assert result.reply == "#{name_of(ctx, ctx.keeper)} waits, and asks what you mean."
+      assert [%{"found" => found}] = events(ctx.id)
+      assert Enum.any?(found, &(&1["kind"] == unquote(kind)))
+
+      section = facts_section(result)
+      assert section =~ "- said: the character spoke to you."
+
+      assert section =~
+               "No coins moved and no items were served, given, taken, dropped, or consumed."
+    end
+  end
+
+  test "a character who is not a trader is guarded too", ctx do
+    other =
+      AdventureIds.character_ids()
+      |> Enum.find(fn id ->
+        character = AdventureIds.character(id)
+        id != ctx.keeper and List.wrap(character["stock"]) == []
+      end)
+
+    :ok = CharacterTalk.setup(ctx.id, other, %{witnesses: []})
+    ctx = %{ctx | keeper: other}
+
+    past = ~s(The soldier nods. "The silver you gave me buys you this much: ask your question.")
+    assert say(ctx, "Tell me more", past).reply == past
+    assert events(ctx.id) == []
+
+    result = say(ctx, "Good evening", "The soldier pocketed the coins.")
+    assert result.reply == "#{name_of(ctx, other)} waits, and asks what you mean."
+    assert [_] = events(ctx.id)
+  end
+
+  test "a booked purchase allows narration of the exchange", ctx do
+    player = Cast.player(ctx.id)
+    before = Facts.purse(Chronicle.load(ctx.id), player)
+    word = String.downcase(ctx.stew["name"])
+    reply = "The keeper swept the copper into her apron and served the stew. You ate the stew."
+
+    result = say(ctx, "I'll take the #{word}", reply)
+
+    assert before - Facts.purse(Chronicle.load(ctx.id), player) == ctx.stew["price_copper"]
+    assert result.reply == reply
+    assert events(ctx.id) == []
+
+    section = facts_section(result)
+    assert section =~ "1 × #{ctx.stew["name"]} moved to the character."
+    assert section =~ "the character paid #{TalesForge.World.money(ctx.stew["price_copper"])}."
+    refute section =~ "No coins moved"
+
+    later = say(ctx, "Good evening", reply)
+    assert later.reply != reply
+    assert [_] = events(ctx.id)
+  end
+
+  test "a booked gift of coins allows narration of the payment", ctx do
+    player = Cast.player(ctx.id)
+    before = Facts.purse(Chronicle.load(ctx.id), player)
+    reply = "The keeper pocketed the coins."
+
+    result = say(ctx, "Here's two copper for you", reply)
+
+    assert before - Facts.purse(Chronicle.load(ctx.id), player) == 2
+    assert result.reply == reply
+    assert events(ctx.id) == []
+    assert facts_section(result) =~ "the character paid 2 copper."
+  end
+
+  defp say(ctx, words, reply) do
+    {:ok, result} =
+      Game.say_to_character(
+        %{game_id: ctx.id, slug: ctx.keeper, words: words},
+        caller: fn _messages -> {:ok, reply} end
+      )
+
+    result
+  end
+
+  defp facts_section(result) do
+    prompt = List.last(result.messages).content
+    assert [_before, section] = String.split(prompt, "## What happened this turn\n", parts: 2)
+    section
+  end
+
+  defp name_of(ctx, slug), do: Facts.name(Chronicle.load(ctx.id), Session.id(ctx.id, slug))
+
+  defp events(id) do
+    Repo.all(
+      from e in SessionEvent,
+        where: e.game_session_id == ^id and e.kind == "turn.narration_replaced",
+        select: e.payload
+    )
+  end
+end

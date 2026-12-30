@@ -171,3 +171,4 @@ Each file has:
 - [0156, Live Brenna channel and 3D serving](0156-live-brenna-channel-and-3d-serving.md)
 - [0157, Mind in Elixir, body in Blood](0157-mind-in-elixir-body-in-blood.md)
 - [0158, Inn channel errand protocol](0158-inn-channel-errand-protocol.md)
+- [0159, Narration grounded in the facts of the turn](0159-narration-grounded-in-turn-facts.md)
