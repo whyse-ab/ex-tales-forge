@@ -8,6 +8,7 @@ defmodule TalesForge.Game.CharacterVoice.MindStep.Errand do
   alias TalesForge.Game.Chronicle.Errand
   alias TalesForge.Game.Chronicle.Facts
   alias TalesForge.Game.Chronicle.Session
+  alias TalesForge.Game.Chronicle.Talk
   alias TalesForge.World
 
   @spec put(map() | nil, map(), map() | nil) :: map() | nil
@@ -27,9 +28,9 @@ defmodule TalesForge.Game.CharacterVoice.MindStep.Errand do
     world = Facts.world(rows)
     place = Facts.place(rows, who)
 
-    with true <- Errand.stoke_request?(words),
-         true <- keeper_of?(world, place, slug),
-         fixture when is_binary(fixture) <- Errand.hearth_fixture(world, place) do
+    with true <- keeper_of?(world, place, slug),
+         fixture when is_binary(fixture) <- Errand.hearth_fixture(world, place),
+         :tend_hearth <- Talk.Request.read(game.id, words) do
       {:ok, build_ctx(step, turn, {rows, who, place, fixture})}
     else
       _other -> :none

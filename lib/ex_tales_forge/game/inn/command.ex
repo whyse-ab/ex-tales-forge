@@ -169,8 +169,8 @@ defmodule TalesForge.Game.Inn.Command do
 
   defp lookup_character(game_id, player_id, ref) do
     case find_character(game_id, ref) do
-      %{id: ^player_id, slug: slug} -> {:player, slug || player_id}
-      %{id: id, slug: slug} -> {:other, id, slug || id}
+      %{id: ^player_id, slug: slug} -> {:player, slug}
+      %{id: id, slug: slug} -> {:other, id, slug}
       nil -> :error
     end
   end

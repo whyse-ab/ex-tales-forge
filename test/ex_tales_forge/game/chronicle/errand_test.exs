@@ -52,14 +52,6 @@ defmodule TalesForge.Game.Chronicle.ErrandTest do
              })
   end
 
-  test "recognises stoke-the-fire requests and ignores unrelated speech" do
-    assert Errand.stoke_request?("Could you stoke the fire?")
-    assert Errand.stoke_request?("Please tend the hearth, it is getting cold.")
-    assert Errand.stoke_request?("The fire is dying down.")
-    refute Errand.stoke_request?("What is the price of ale?")
-    refute Errand.stoke_request?("Good evening.")
-  end
-
   test "tracks open errand and recent arrival from Chronicle rows" do
     sent = %{
       kind: "chronicle.fact",

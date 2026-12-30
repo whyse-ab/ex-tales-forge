@@ -10,8 +10,6 @@ defmodule TalesForge.Game.Chronicle.Errand do
   @min_agreeableness 4
   @willing_moods ~w(calm warm cheerful guarded)
 
-  @stoke_request ~r/\b(?:stoke|tend|poke|mend|feed|stir|build\s+up)\b.*\b(?:fire|hearth|fireplace|flames|embers)\b|\b(?:fire|hearth|fireplace)\b.*\b(?:stoke|tend|poke|mend|feed|stir|dying|low|cold)\b/iu
-
   @hearth_words ~w(hearth fire fireplace)
 
   @type decision_input :: %{
@@ -60,10 +58,6 @@ defmodule TalesForge.Game.Chronicle.Errand do
   end
 
   defp agreeableness(_input), do: 5
-
-  @spec stoke_request?(String.t() | nil) :: boolean()
-  def stoke_request?(words) when is_binary(words), do: Regex.match?(@stoke_request, words)
-  def stoke_request?(_words), do: false
 
   @spec hearth_fixture(map(), String.t() | nil) :: String.t() | nil
   def hearth_fixture(world, place_id) when is_map(world) and is_binary(place_id) do

@@ -23,6 +23,8 @@ defmodule TalesForge.Game.Chronicle.Talk.Adapter do
   @callback introduced(text :: String.t(), names :: [String.t()], opts :: keyword()) ::
               {:ok, String.t()} | :none
 
+  @callback request(text :: String.t(), opts :: keyword()) :: {:ok, String.t()} | :none
+
   @doc "Writes prose for the `system` and `user` prompts."
   @callback speak(system :: String.t(), user :: String.t(), opts :: keyword()) ::
               {:ok, String.t()} | {:error, term()}
@@ -49,6 +51,9 @@ defmodule TalesForge.Game.Chronicle.Talk.Models do
            ),
          do: {:ok, answers}
   end
+
+  @impl true
+  defdelegate request(text, opts), to: TalesForge.Game.Chronicle.Talk.Request, as: :jev
 
   @impl true
   defdelegate introduced(text, names, opts),

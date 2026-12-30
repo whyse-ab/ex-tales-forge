@@ -231,8 +231,16 @@ defmodule TalesForgeWeb.InnChannelTest do
     end
   end
 
+  defp stub_hearth_requests do
+    TalesForge.Game.Chronicle.TalkStub.put(:requests, %{
+      "Could you stoke the fire?" => "tend_hearth",
+      "Please stoke the fire!" => "tend_hearth"
+    })
+  end
+
   test "keeper agrees to stoke the fire, walks to hearth on arrival, and grounds her next line",
        %{socket: socket} do
+    stub_hearth_requests()
     channel = join_inn(socket)
     game_id = channel.assigns.game_id
     keeper = Ids.keeper_id()
@@ -279,6 +287,7 @@ defmodule TalesForgeWeb.InnChannelTest do
   end
 
   test "keeper refuses on low trust, pushes no walk, and rejects arrival", %{socket: socket} do
+    stub_hearth_requests()
     channel = join_inn(socket)
     game_id = channel.assigns.game_id
     keeper = Ids.keeper_id()
@@ -325,7 +334,39 @@ defmodule TalesForgeWeb.InnChannelTest do
     assert length(TalesForge.Game.Chronicle.load(game_id)) == before_rows
   end
 
+  test "rejects a command for a character who is not in the inn, books no fact and keeps her position",
+       %{socket: socket} do
+    stub_hearth_requests()
+    channel = join_inn(socket)
+    game_id = channel.assigns.game_id
+    keeper = Ids.keeper_id()
+    fixture = hearth_fixture()
+    expected_cmd = "/go #{fixture}"
+
+    ref = push(channel, "say", %{"words" => "Could you stoke the fire?"})
+    assert_reply ref, :ok, %{reply: _}, 5000
+    assert_push "command", %{command: ^expected_cmd, character: ^keeper}
+
+    who = keeper_chronicle_id(game_id)
+
+    TalesForge.Game.Chronicle.run(
+      game_id,
+      {:seed, [%{"fact" => "at", "thing" => who, "place" => nil}]}
+    )
+
+    before_pos = TalesForge.World.grid_position(game(channel).world_state, keeper)
+    before_rows = TalesForge.Game.Chronicle.load(game_id)
+
+    arr_ref = push(channel, "command", %{"command" => expected_cmd, "character" => keeper})
+
+    assert_reply arr_ref, :error, %{reason: "character_not_in_inn"}, 5000
+    assert TalesForge.Game.Chronicle.load(game_id) == before_rows
+    assert chronicle_facts(game_id, "reached") == []
+    assert TalesForge.World.grid_position(game(channel).world_state, keeper) == before_pos
+  end
+
   test "asking again while keeper is walking does not send a second walk", %{socket: socket} do
+    stub_hearth_requests()
     channel = join_inn(socket)
     game_id = channel.assigns.game_id
     keeper = Ids.keeper_id()
@@ -349,6 +390,7 @@ defmodule TalesForgeWeb.InnChannelTest do
 
   test "player leaving mid-errand lets keeper finish and her next line notes the player was gone",
        %{socket: socket} do
+    stub_hearth_requests()
     channel = join_inn(socket)
     game_id = channel.assigns.game_id
     keeper = Ids.keeper_id()
@@ -390,6 +432,7 @@ defmodule TalesForgeWeb.InnChannelTest do
   test "disabling the decision rule in test setup makes low-trust keeper always agree", %{
     socket: socket
   } do
+    stub_hearth_requests()
     channel = join_inn(socket)
     game_id = channel.assigns.game_id
     keeper = Ids.keeper_id()
