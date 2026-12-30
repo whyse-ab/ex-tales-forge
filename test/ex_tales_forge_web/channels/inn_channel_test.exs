@@ -484,4 +484,77 @@ defmodule TalesForgeWeb.InnChannelTest do
 
     assert disabled_step.errand.outcome == :agree
   end
+
+  describe "slash commands in say (#1365)" do
+    test "valid slash command /drop 5 copper books coin drop, reduces purse, and replies with mood nil",
+         %{socket: socket} do
+      TalesForge.Game.Chronicle.TalkStub.put(lines: ["Five copper clatter to the floorboards."])
+      channel = join_inn(socket)
+      game_id = channel.assigns.game_id
+      player_id = TalesForge.Game.Chronicle.Cast.player(game_id)
+      before_rows = TalesForge.Game.Chronicle.load(game_id)
+      before_copper = TalesForge.Game.Chronicle.Facts.purse(before_rows, player_id)
+      place_id = TalesForge.Game.Chronicle.Facts.place(before_rows, player_id)
+
+      ref = push(channel, "say", %{"words" => "/drop 5 copper"})
+
+      assert_reply ref,
+                   :ok,
+                   %{reply: "Five copper clatter to the floorboards.", mood: nil},
+                   5000
+
+      after_rows = TalesForge.Game.Chronicle.load(game_id)
+      assert TalesForge.Game.Chronicle.Facts.purse(after_rows, player_id) == before_copper - 5
+      assert TalesForge.Game.Chronicle.Facts.purse(after_rows, place_id) == 5
+      assert chronicle_facts(game_id, "said") == []
+      refute_received {:llm, :character_voice, _}
+    end
+
+    test "unknown slash command /eat stew books no said or item change and matches Talk.player/3",
+         %{socket: socket} do
+      TalesForge.Game.Chronicle.TalkStub.put(lines: ["You have no way to do that here."])
+      channel = join_inn(socket)
+      game_id = channel.assigns.game_id
+      player_id = TalesForge.Game.Chronicle.Cast.player(game_id)
+      before_rows = TalesForge.Game.Chronicle.load(game_id)
+      before_copper = TalesForge.Game.Chronicle.Facts.purse(before_rows, player_id)
+      before_inventory = TalesForge.Game.Chronicle.Facts.inventory(before_rows, player_id)
+
+      ref = push(channel, "say", %{"words" => "/eat stew"})
+      assert_reply ref, :ok, %{reply: channel_reply, mood: nil}, 5000
+
+      after_rows = TalesForge.Game.Chronicle.load(game_id)
+      assert TalesForge.Game.Chronicle.Facts.purse(after_rows, player_id) == before_copper
+      assert TalesForge.Game.Chronicle.Facts.inventory(after_rows, player_id) == before_inventory
+      assert chronicle_facts(game_id, "said") == []
+      refute_received {:llm, :character_voice, _}
+
+      web_said = TalesForge.Game.Chronicle.Talk.player(game_id, player_id, "/eat stew")
+      assert channel_reply == web_said.prose
+    end
+
+    test "leading spaces run /look cleanly and explicit /say routes to the keeper turn with mood",
+         %{socket: socket} do
+      TalesForge.Game.Chronicle.TalkStub.put(lines: ["The inn common room is warm and quiet."])
+      channel = join_inn(socket)
+      game_id = channel.assigns.game_id
+
+      look_ref = push(channel, "say", %{"words" => "  /look"})
+
+      assert_reply look_ref,
+                   :ok,
+                   %{reply: "The inn common room is warm and quiet.", mood: nil},
+                   5000
+
+      assert chronicle_facts(game_id, "said") == []
+      refute_received {:llm, :character_voice, _}
+
+      say_ref = push(channel, "say", %{"words" => "/say hello"})
+      assert_reply say_ref, :ok, %{reply: reply, mood: _mood} = payload, 5000
+      assert Map.has_key?(payload, :mood)
+      assert reply =~ "Welcome to the inn."
+      assert_received {:llm, :character_voice, _}
+      assert [%{"words" => "hello"}] = chronicle_facts(game_id, "said")
+    end
+  end
 end

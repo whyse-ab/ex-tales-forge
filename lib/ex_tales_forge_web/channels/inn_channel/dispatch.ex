@@ -16,6 +16,9 @@ defmodule TalesForgeWeb.InnChannel.Dispatch do
       not assigns.team? and Game.recent_turns(assigns.owner) >= 30 ->
         {:error, %{reason: "rate_limited"}}
 
+      slash?(words) ->
+        slash(assigns, words)
+
       true ->
         speak(assigns, words)
     end
@@ -35,17 +38,28 @@ defmodule TalesForgeWeb.InnChannel.Dispatch do
 
   def command(_assigns, _payload), do: {:error, %{reason: "invalid_command"}}
 
+  defp slash?(<<lead, _::binary>>) when lead in [?/, ?'], do: true
+  defp slash?(_words), do: false
+
   defp speak(assigns, words) do
-    input = %{game_id: assigns.game_id, slug: assigns.slug, words: words}
-
-    case Game.say_to_character(input) do
-      {:ok, %{reply: text, mind_step: step}} when is_binary(text) ->
-        {:ok, %{reply: text, mood: mood(step)}, errand_push(step)}
-
-      _other ->
-        {:error, %{reason: "unavailable"}}
-    end
+    %{game_id: assigns.game_id, slug: assigns.slug, words: words}
+    |> Game.say_to_character()
+    |> reply()
   end
+
+  defp slash(assigns, words) do
+    %{game_id: assigns.game_id, slug: assigns.slug, words: words}
+    |> Game.inn_slash()
+    |> reply()
+  end
+
+  defp reply({:ok, %{chronicle: true, reply: text}}) when is_binary(text),
+    do: {:ok, %{reply: text, mood: nil}, nil}
+
+  defp reply({:ok, %{reply: text, mind_step: step}}) when is_binary(text),
+    do: {:ok, %{reply: text, mood: mood(step)}, errand_push(step)}
+
+  defp reply(_other), do: {:error, %{reason: "unavailable"}}
 
   defp errand_push(%{errand: %{outcome: :agree, command: command, character: character}}),
     do: %{command: command, character: character}

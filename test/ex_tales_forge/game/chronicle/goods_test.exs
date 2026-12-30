@@ -147,6 +147,22 @@ defmodule TalesForge.Game.Chronicle.GoodsTest do
       assert held(id, "gavin") == [{"arrows", 5}, {"axe", 1}]
       assert tick(id) == 0
     end
+
+    test "/drop moves coins from the actor's purse to the ground here", %{id: id} do
+      before = purse(id, "gavin")
+      assert {:ok, "You drop 5 copper."} = cmd(id, "gavin", "/drop 5 copper")
+      assert purse(id, "gavin") == before - 5
+      assert purse(id, "inn") == 5
+      assert tick(id) == 1
+    end
+
+    test "/drop refuses coins when the actor has too little coin", %{id: id} do
+      before = purse(id, "gavin")
+      assert {:refused, _} = cmd(id, "gavin", "/drop #{before + 1} copper")
+      assert purse(id, "gavin") == before
+      assert purse(id, "inn") == 0
+      assert tick(id) == 0
+    end
   end
 
   describe "give" do
