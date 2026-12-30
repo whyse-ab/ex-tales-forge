@@ -108,24 +108,8 @@ defmodule TalesForge.Game.CharacterVoice.MindStep.Errand do
   defp at_bar?(world_state, slug, place) do
     case World.grid_position(world_state, slug) do
       nil -> true
-      {grid, %{grid_id: ^place, cell: coord}} -> adjacent_bar?(grid, coord)
+      {grid, %{grid_id: ^place, cell: coord}} -> Errand.next_to_bar?(grid, coord)
       _other -> false
-    end
-  end
-
-  defp adjacent_bar?(grid, {x, y, z}) do
-    [{x, y - 1, z}, {x, y + 1, z}, {x - 1, y, z}, {x + 1, y, z}]
-    |> Enum.any?(&bar_cell?(grid, &1))
-  end
-
-  defp bar_cell?(grid, coord) do
-    case World.cell_at(grid, coord) do
-      %{item: item, aliases: aliases} ->
-        [item | List.wrap(aliases)]
-        |> Enum.any?(&String.contains?(String.downcase(&1), "bar"))
-
-      _none ->
-        false
     end
   end
 

@@ -5,6 +5,8 @@ defmodule TalesForge.Game.Chronicle.Errand do
 
   alias TalesForge.Characters
   alias TalesForge.Game.Chronicle.Facts
+  alias TalesForge.World
+  alias TalesForge.World.Locations.Grid
 
   @min_trust -0.1
   @min_agreeableness 4
@@ -24,18 +26,20 @@ defmodule TalesForge.Game.Chronicle.Errand do
 
   @type decision :: {:agree, :willing} | {:refuse, atom()}
 
-  @spec thresholds() :: %{
-          min_trust: float(),
-          min_agreeableness: pos_integer(),
-          willing_moods: [String.t()]
-        }
-  def thresholds do
-    %{
-      min_trust: @min_trust,
-      min_agreeableness: @min_agreeableness,
-      willing_moods: @willing_moods
-    }
+  @doc """
+  True when a cell next to coord holds the bar. The item name or an alias
+  must contain the whole word "bar", so a barrel or a crossbar is not the bar.
+  """
+  @spec next_to_bar?(Grid.t(), Grid.coord()) :: boolean()
+  def next_to_bar?(grid, {x, y, z}) do
+    [{x, y - 1, z}, {x, y + 1, z}, {x - 1, y, z}, {x + 1, y, z}]
+    |> Enum.any?(&bar_cell?(World.cell_at(grid, &1)))
   end
+
+  defp bar_cell?(%{item: item, aliases: aliases}),
+    do: Enum.any?([item | List.wrap(aliases)], &(is_binary(&1) and &1 =~ ~r/\bbar\b/i))
+
+  defp bar_cell?(_none), do: false
 
   @spec decide(decision_input()) :: decision()
   def decide(%{in_inn?: false}), do: {:refuse, :not_in_inn}

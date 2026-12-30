@@ -3,6 +3,7 @@ defmodule TalesForge.Game.Chronicle.ErrandTest do
 
   alias TalesForge.AdventureIds, as: Ids
   alias TalesForge.Game.Chronicle.Errand
+  alias TalesForge.World.Locations.{Cell, Grid}
 
   defp base_input do
     %{
@@ -50,6 +51,22 @@ defmodule TalesForge.Game.Chronicle.ErrandTest do
                in_inn?: true,
                at_bar?: true
              })
+  end
+
+  test "only a whole-word bar next to the keeper counts as at the bar" do
+    for {item, aliases, expected} <- [
+          {"bar desk", ["bar"], true},
+          {"Long Bar", [], true},
+          {"barrel", [], false},
+          {"barn door", [], false},
+          {"crossbar", ["rail"], false}
+        ] do
+      grid = %Grid{cells: %{{1, 0, 0} => %Cell{item: item, aliases: aliases}}}
+      assert Errand.next_to_bar?(grid, {0, 0, 0}) == expected, item
+    end
+
+    far = %Grid{cells: %{{2, 0, 0} => %Cell{item: "bar desk", aliases: ["bar"]}}}
+    refute Errand.next_to_bar?(far, {0, 0, 0})
   end
 
   test "tracks open errand and recent arrival from Chronicle rows" do
