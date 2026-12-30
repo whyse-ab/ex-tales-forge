@@ -4,6 +4,7 @@ defmodule TalesForge.Game.Inn do
   """
   import Ecto.Query
 
+  alias TalesForge.Game.Inn.Command
   alias TalesForge.Game.Schemas.{GameSession, Turn}
   alias TalesForge.Game.Sessions
   alias TalesForge.Repo
@@ -56,4 +57,7 @@ defmodule TalesForge.Game.Inn do
       :count
     )
   end
+
+  @spec command(Command.input()) :: {:ok, Command.result()} | {:error, String.t()}
+  defdelegate command(input), to: Command, as: :run
 end

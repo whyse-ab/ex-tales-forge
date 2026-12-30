@@ -18,6 +18,7 @@ defmodule TalesForge.Game.CharacterVoice.MindStep do
   """
 
   alias TalesForge.Characters
+  alias TalesForge.Game.CharacterVoice.MindStep.Errand
   alias TalesForge.Game.CharacterVoice.MindStep.GutReaction
   alias TalesForge.Game.CharacterVoice.MindStep.Leave
   alias TalesForge.Game.CharacterVoice.MindStep.SocialRoll
@@ -48,16 +49,15 @@ defmodule TalesForge.Game.CharacterVoice.MindStep do
 
     case Characters.compute_mind(game.id, character_id, move) do
       {deltas, strategy} ->
-        Leave.put(
-          %{
-            character_id: character_id,
-            deltas: deltas,
-            strategy: strategy,
-            gut: move[:gut],
-            gut_reason: move[:gut_reason]
-          },
-          turn
-        )
+        %{
+          character_id: character_id,
+          deltas: deltas,
+          strategy: strategy,
+          gut: move[:gut],
+          gut_reason: move[:gut_reason]
+        }
+        |> Leave.put(turn)
+        |> Errand.put(turn, ask)
 
       nil ->
         nil

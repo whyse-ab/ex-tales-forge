@@ -194,4 +194,294 @@ defmodule TalesForgeWeb.InnChannelTest do
     assert is_binary(reply)
     assert length(turns(game_id)) == 31
   end
+
+  defp hearth_fixture do
+    Ids.place(Ids.start_place_id())["fixtures"]
+    |> Enum.find(&(String.downcase(&1) =~ ~r/hearth|fire/))
+  end
+
+  defp keeper_chronicle_id(game_id) do
+    TalesForge.Game.Chronicle.Session.id(game_id, Ids.keeper_id())
+  end
+
+  defp chronicle_facts(game_id, kind) do
+    game_id
+    |> TalesForge.Game.Chronicle.load()
+    |> Enum.filter(&match?(%{kind: "chronicle.fact", payload: %{"fact" => ^kind}}, &1))
+    |> Enum.map(& &1.payload)
+  end
+
+  defp adjacent_to_fixture?(world_state, slug, fixture) do
+    case TalesForge.World.grid_position(world_state, slug) do
+      {grid, %{cell: {x, y, z}}} ->
+        [{x, y - 1, z}, {x, y + 1, z}, {x - 1, y, z}, {x + 1, y, z}]
+        |> Enum.any?(fn coord ->
+          case TalesForge.World.cell_at(grid, coord) do
+            %{item: item, aliases: aliases} ->
+              terms = [item | List.wrap(aliases)] |> Enum.map(&String.downcase/1)
+              Enum.any?(terms, &String.contains?(&1, String.downcase(fixture)))
+
+            _none ->
+              false
+          end
+        end)
+
+      _none ->
+        false
+    end
+  end
+
+  defp stub_hearth_requests do
+    TalesForge.Game.Chronicle.TalkStub.put(:requests, %{
+      "Could you stoke the fire?" => "tend_hearth",
+      "Please stoke the fire!" => "tend_hearth"
+    })
+  end
+
+  test "keeper agrees to stoke the fire, walks to hearth on arrival, and grounds her next line",
+       %{socket: socket} do
+    stub_hearth_requests()
+    channel = join_inn(socket)
+    game_id = channel.assigns.game_id
+    keeper = Ids.keeper_id()
+    fixture = hearth_fixture()
+    expected_cmd = "/go #{fixture}"
+
+    ref = push(channel, "say", %{"words" => "Could you stoke the fire?"})
+    assert_reply ref, :ok, %{reply: reply}, 5000
+    assert is_binary(reply)
+    assert_push "command", %{command: ^expected_cmd, character: ^keeper}
+
+    assert [%{"fact" => "errand", "status" => "sent", "fixture" => ^fixture}] =
+             chronicle_facts(game_id, "errand")
+
+    drain_llm()
+
+    arr_ref =
+      push(channel, "command", %{"command" => expected_cmd, "character" => keeper})
+
+    assert_reply arr_ref, :ok, %{command: ^expected_cmd, character: ^keeper, facts: facts}, 5000
+
+    assert Enum.any?(
+             facts,
+             &match?(%{"fact" => "reached", "fixture" => ^fixture, "player_present" => true}, &1)
+           )
+
+    assert [%{"fact" => "reached", "fixture" => ^fixture, "player_present" => true}] =
+             chronicle_facts(game_id, "reached")
+
+    assert adjacent_to_fixture?(game(channel).world_state, keeper, fixture)
+
+    # Second arrival is rejected and books nothing
+    dup_ref =
+      push(channel, "command", %{"command" => expected_cmd, "character" => keeper})
+
+    assert_reply dup_ref, :error, %{reason: "no_open_errand"}
+    assert length(chronicle_facts(game_id, "reached")) == 1
+
+    # Next line is grounded in having just stoked the fire
+    next_ref = push(channel, "say", %{"words" => "Thank you, that feels warmer."})
+    assert_reply next_ref, :ok, %{reply: _}, 5000
+    assert_received {:llm, :character_voice, prompt}
+    assert prompt =~ "just reached the #{fixture} and stoked the fire"
+  end
+
+  test "keeper refuses on low trust, pushes no walk, and rejects arrival", %{socket: socket} do
+    stub_hearth_requests()
+    channel = join_inn(socket)
+    game_id = channel.assigns.game_id
+    keeper = Ids.keeper_id()
+    fixture = hearth_fixture()
+
+    :ok = TalesForge.Game.CharacterTalk.setup(game_id, keeper, %{trust: -0.6})
+    drain_llm()
+
+    ref = push(channel, "say", %{"words" => "Could you stoke the fire?"})
+    assert_reply ref, :ok, %{reply: _}, 5000
+    refute_push "command", _
+
+    assert_received {:llm, :character_voice, prompt}
+    assert prompt =~ "refuse to stoke the #{fixture}"
+    assert chronicle_facts(game_id, "errand") == []
+
+    arr_ref =
+      push(channel, "command", %{"command" => "/go #{fixture}", "character" => keeper})
+
+    assert_reply arr_ref, :error, %{reason: "no_open_errand"}
+    assert chronicle_facts(game_id, "reached") == []
+  end
+
+  test "rejects unrequested arrival, unknown fixture, and unsupported command without booking", %{
+    socket: socket
+  } do
+    channel = join_inn(socket)
+    game_id = channel.assigns.game_id
+    keeper = Ids.keeper_id()
+    fixture = hearth_fixture()
+    before_pos = TalesForge.World.grid_position(game(channel).world_state, keeper)
+    before_rows = length(TalesForge.Game.Chronicle.load(game_id))
+
+    ref1 = push(channel, "command", %{"command" => "/go #{fixture}", "character" => keeper})
+    assert_reply ref1, :error, %{reason: "no_open_errand"}
+
+    ref2 = push(channel, "command", %{"command" => "/go nonexistent", "character" => keeper})
+    assert_reply ref2, :error, %{reason: "no_open_errand"}
+
+    ref3 = push(channel, "command", %{"command" => "/look", "character" => keeper})
+    assert_reply ref3, :error, %{reason: "unsupported_command"}
+
+    assert TalesForge.World.grid_position(game(channel).world_state, keeper) == before_pos
+    assert length(TalesForge.Game.Chronicle.load(game_id)) == before_rows
+  end
+
+  test "rejects an arrival at a fixture other than the errand's, then accepts the hearth",
+       %{socket: socket} do
+    stub_hearth_requests()
+    channel = join_inn(socket)
+    game_id = channel.assigns.game_id
+    keeper = Ids.keeper_id()
+    fixture = hearth_fixture()
+    other = Enum.find(Ids.place(Ids.start_place_id())["fixtures"], &(&1 != fixture))
+    expected_cmd = "/go #{fixture}"
+
+    ref = push(channel, "say", %{"words" => "Could you stoke the fire?"})
+    assert_reply ref, :ok, %{reply: _}, 5000
+    assert_push "command", %{command: ^expected_cmd, character: ^keeper}
+
+    before_pos = TalesForge.World.grid_position(game(channel).world_state, keeper)
+    before_rows = TalesForge.Game.Chronicle.load(game_id)
+
+    bad_ref = push(channel, "command", %{"command" => "/go #{other}", "character" => keeper})
+    assert_reply bad_ref, :error, %{reason: "unexpected_fixture"}, 5000
+    assert TalesForge.Game.Chronicle.load(game_id) == before_rows
+    assert TalesForge.World.grid_position(game(channel).world_state, keeper) == before_pos
+
+    arr_ref = push(channel, "command", %{"command" => expected_cmd, "character" => keeper})
+    assert_reply arr_ref, :ok, %{facts: _}, 5000
+    assert [%{"fixture" => ^fixture}] = chronicle_facts(game_id, "reached")
+  end
+
+  test "rejects a command for a character who is not in the inn, books no fact and keeps her position",
+       %{socket: socket} do
+    stub_hearth_requests()
+    channel = join_inn(socket)
+    game_id = channel.assigns.game_id
+    keeper = Ids.keeper_id()
+    fixture = hearth_fixture()
+    expected_cmd = "/go #{fixture}"
+
+    ref = push(channel, "say", %{"words" => "Could you stoke the fire?"})
+    assert_reply ref, :ok, %{reply: _}, 5000
+    assert_push "command", %{command: ^expected_cmd, character: ^keeper}
+
+    who = keeper_chronicle_id(game_id)
+
+    TalesForge.Game.Chronicle.run(
+      game_id,
+      {:seed, [%{"fact" => "at", "thing" => who, "place" => nil}]}
+    )
+
+    before_pos = TalesForge.World.grid_position(game(channel).world_state, keeper)
+    before_rows = TalesForge.Game.Chronicle.load(game_id)
+
+    arr_ref = push(channel, "command", %{"command" => expected_cmd, "character" => keeper})
+
+    assert_reply arr_ref, :error, %{reason: "character_not_in_inn"}, 5000
+    assert TalesForge.Game.Chronicle.load(game_id) == before_rows
+    assert chronicle_facts(game_id, "reached") == []
+    assert TalesForge.World.grid_position(game(channel).world_state, keeper) == before_pos
+  end
+
+  test "asking again while keeper is walking does not send a second walk", %{socket: socket} do
+    stub_hearth_requests()
+    channel = join_inn(socket)
+    game_id = channel.assigns.game_id
+    keeper = Ids.keeper_id()
+    fixture = hearth_fixture()
+    expected_cmd = "/go #{fixture}"
+
+    ref1 = push(channel, "say", %{"words" => "Could you stoke the fire?"})
+    assert_reply ref1, :ok, %{reply: _}, 5000
+    assert_push "command", %{command: ^expected_cmd, character: ^keeper}
+
+    ref2 = push(channel, "say", %{"words" => "Please stoke the fire!"})
+    assert_reply ref2, :ok, %{reply: _}, 5000
+    refute_push "command", _
+
+    assert length(chronicle_facts(game_id, "errand")) == 1
+
+    arr_ref = push(channel, "command", %{"command" => expected_cmd, "character" => keeper})
+    assert_reply arr_ref, :ok, %{facts: _}, 5000
+    assert length(chronicle_facts(game_id, "reached")) == 1
+  end
+
+  test "player leaving mid-errand lets keeper finish and her next line notes the player was gone",
+       %{socket: socket} do
+    stub_hearth_requests()
+    channel = join_inn(socket)
+    game_id = channel.assigns.game_id
+    keeper = Ids.keeper_id()
+    player_id = Ids.player_id()
+    fixture = hearth_fixture()
+    start_name = Ids.place_name(Ids.start_place_id())
+
+    ref1 = push(channel, "say", %{"words" => "Could you stoke the fire?"})
+    assert_reply ref1, :ok, %{reply: _}, 5000
+    assert_push "command", %{command: "/go " <> ^fixture, character: ^keeper}
+
+    # Player walks out of the inn using MudSpeak /go
+    leave_ref = push(channel, "command", %{"command" => "/go out", "character" => player_id})
+    assert_reply leave_ref, :ok, %{facts: move_facts}, 5000
+    assert Enum.any?(move_facts, &match?(%{"fact" => "move"}, &1))
+
+    # Keeper still finishes the errand while the player is gone
+    arr_ref =
+      push(channel, "command", %{"command" => "/go #{fixture}", "character" => keeper})
+
+    assert_reply arr_ref, :ok, %{facts: arr_facts}, 5000
+    assert Enum.any?(arr_facts, &match?(%{"fact" => "reached", "player_present" => false}, &1))
+
+    # Player returns to the inn
+    back_ref =
+      push(channel, "command", %{"command" => "/go #{start_name}", "character" => player_id})
+
+    assert_reply back_ref, :ok, %{facts: _}, 5000
+    drain_llm()
+
+    # Keeper's next line notes the player was gone
+    talk_ref = push(channel, "say", %{"words" => "I am back."})
+    assert_reply talk_ref, :ok, %{reply: _}, 5000
+    assert_received {:llm, :character_voice, prompt}
+    assert prompt =~ "guest was gone"
+    assert keeper_chronicle_id(game_id) != nil
+  end
+
+  test "disabling the decision rule in test setup makes low-trust keeper always agree", %{
+    socket: socket
+  } do
+    stub_hearth_requests()
+    channel = join_inn(socket)
+    game_id = channel.assigns.game_id
+    keeper = Ids.keeper_id()
+    :ok = TalesForge.Game.CharacterTalk.setup(game_id, keeper, %{trust: -0.6})
+
+    # With the real rule enabled, low trust refuses
+    {:ok, %{mind_step: real_step}} =
+      TalesForge.Game.say_to_character(%{
+        game_id: game_id,
+        slug: keeper,
+        words: "Could you stoke the fire?"
+      })
+
+    assert real_step.errand.outcome == :refuse
+
+    # With the rule disabled in test setup only (no feature flag), she always agrees
+    {:ok, %{mind_step: disabled_step}} =
+      TalesForge.Game.say_to_character(
+        %{game_id: game_id, slug: keeper, words: "Could you stoke the fire?"},
+        errand_decider: fn _input -> {:agree, :willing} end
+      )
+
+    assert disabled_step.errand.outcome == :agree
+  end
 end

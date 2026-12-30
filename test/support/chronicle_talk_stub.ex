@@ -158,6 +158,14 @@ defmodule TalesForge.Game.Chronicle.TalkStub do
   end
 
   @impl TalesForge.Game.Chronicle.Talk.Adapter
+  def request(text, _opts) do
+    case Map.fetch(get(:requests, %{}), text) do
+      {:ok, request} -> {:ok, request}
+      :error -> :none
+    end
+  end
+
+  @impl TalesForge.Game.Chronicle.Talk.Adapter
   def introduced(text, names, opts) do
     notify({:jev_names, text, names})
     notify({:talk_opts, opts})
