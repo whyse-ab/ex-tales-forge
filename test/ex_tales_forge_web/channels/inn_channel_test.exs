@@ -556,5 +556,31 @@ defmodule TalesForgeWeb.InnChannelTest do
       assert_received {:llm, :character_voice, _}
       assert [%{"words" => "hello"}] = chronicle_facts(game_id, "said")
     end
+
+    test "/ask sends the keeper's topic to the keeper's character-voice turn with mood",
+         %{socket: socket} do
+      channel = join_inn(socket)
+      game_id = channel.assigns.game_id
+      keeper = keeper_chronicle_id(game_id)
+      rows = TalesForge.Game.Chronicle.load(game_id)
+      player_id = TalesForge.Game.Chronicle.Cast.player(game_id)
+      keeper_name = TalesForge.Game.Chronicle.Names.shown(rows, player_id, keeper)
+      [hook_id | _] = TalesForge.Game.Chronicle.Hooks.known(rows, keeper)
+      hook = TalesForge.Game.Chronicle.Hooks.hook(rows, hook_id)
+      topic = List.first(hook.names, hook.id)
+      line = "/ask #{keeper_name} about #{topic}"
+      drain_llm()
+
+      ref = push(channel, "say", %{"words" => line})
+
+      assert_reply ref, :ok, %{reply: reply, mood: _mood} = payload, 5000
+      assert reply =~ "Welcome to the inn."
+      assert Map.has_key?(payload, :mood)
+      assert_received {:llm, :character_voice, prompt}
+      assert prompt =~ topic
+      assert prompt =~ hook.text
+      assert chronicle_facts(game_id, "said") == []
+      assert List.last(turns(game_id)).player_action =~ line
+    end
   end
 end
