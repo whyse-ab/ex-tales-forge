@@ -1,0 +1,7 @@
+# Inn channel errand protocol
+
+- **Date:** 2026-12-30
+- **Decision:** On `inn:valley`, the `"command"` event carries a MudSpeak `command` line and the `character` id who acts. A `/go` command for the player character uses the existing typed validation. A `/go` command for another character is accepted only for an open errand that Elixir sent that character on. When the keeper agrees to stoke the fire, Elixir decides with a small pure rule on trust, mood, psyche and whether she is at the bar (no LLM decides), books an `errand` Chronicle fact, and pushes `"command"` with `/go <hearth fixture>` and her character id. When the client reports her arrival with `/go <hearth fixture>`, Elixir saves her grid position and books a `reached` Chronicle fact that grounds her next line. If the player leaves the inn mid-errand, she still finishes, the arrival is booked with `player_present: false`, and her next line notes that the player was gone.
+- **Why:** Reusing MudSpeak `/go` in both directions keeps one command language between Elixir and Blood (decision 0157). Recording errands and arrivals as Chronicle facts makes validation survive reconnects and keeps voice prompts grounded in facts.
+- **Alternatives rejected:** A separate intent protocol or client-side errand state; letting the LLM decide whether the keeper agrees; cancelling the errand when the player leaves.
+- **Link to issue/PR:** [Issue #1356](https://github.com/whyse-ab/ex-tales-forge/issues/1356)

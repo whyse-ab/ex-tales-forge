@@ -91,7 +91,9 @@ defmodule TalesForge.Game.CharacterTalk do
         action: %SingleAction{action_type: :talk}
       })
 
-    case Turn.run(game_id, {line, action}, said: true, adapters: adapters) do
+    run_opts = [said: true, adapters: adapters] ++ Keyword.take(opts, [:errand_decider])
+
+    case Turn.run(game_id, {line, action}, run_opts) do
       {:ok, _payload} ->
         {messages, mind_step} = Capture.drain()
         reply = if dry_run?, do: nil, else: narrative(game_id)

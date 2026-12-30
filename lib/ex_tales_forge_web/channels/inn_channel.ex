@@ -5,6 +5,7 @@ defmodule TalesForgeWeb.InnChannel do
   use TalesForgeWeb, :channel
 
   alias TalesForge.Game
+  alias TalesForgeWeb.InnChannel.Dispatch
 
   @impl true
   def join("inn:valley", _payload, socket) do
@@ -18,38 +19,18 @@ defmodule TalesForgeWeb.InnChannel do
   end
 
   @impl true
-  def handle_in("say", %{"words" => words}, socket) when is_binary(words) do
-    words = String.trim(words)
+  def handle_in("say", payload, socket) do
+    case Dispatch.say(socket.assigns, payload) do
+      {:ok, reply, push_cmd} ->
+        if push_cmd, do: push(socket, "command", push_cmd)
+        {:reply, {:ok, reply}, socket}
 
-    cond do
-      words == "" or String.length(words) > 500 ->
-        answer(socket, {:error, %{reason: "invalid_words"}})
-
-      not socket.assigns.team? and Game.recent_turns(socket.assigns.owner) >= 30 ->
-        answer(socket, {:error, %{reason: "rate_limited"}})
-
-      true ->
-        say(socket, words)
+      error ->
+        {:reply, error, socket}
     end
   end
 
-  def handle_in("say", _payload, socket),
-    do: answer(socket, {:error, %{reason: "invalid_words"}})
-
-  defp say(socket, words) do
-    input = %{game_id: socket.assigns.game_id, slug: socket.assigns.slug, words: words}
-
-    case Game.say_to_character(input) do
-      {:ok, %{reply: text, mind_step: mind_step}} when is_binary(text) ->
-        answer(socket, {:ok, %{reply: text, mood: mood(mind_step)}})
-
-      _ ->
-        answer(socket, {:error, %{reason: "unavailable"}})
-    end
+  def handle_in("command", payload, socket) do
+    {:reply, Dispatch.command(socket.assigns, payload), socket}
   end
-
-  defp mood(%{deltas: deltas}), do: Map.get(deltas, :mood)
-  defp mood(_), do: nil
-
-  defp answer(socket, result), do: {:reply, result, socket}
 end
