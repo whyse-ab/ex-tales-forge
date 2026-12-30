@@ -145,6 +145,13 @@ into region cells. Not now.
   the game state: the character stands on the main door facing in, until a
   later step maps the player's words to `Move.approach/3` and stores it.
 
+## Start positions (#1366)
+
+- A character file can set an optional `start` to a fixture name or alias, such as `"bar"`, or to a walkable cell `[x, y]` or `[x, y, z]`. The start applies to the NPC's `default_location_id` or to the player's starting place.
+- The game places a character next to a named fixture, facing away from it into the place.
+- A place's `keeper` starts next to its bar when the keeper has no authored start.
+- Every other character, and every character whose start cannot be used, starts at `Entrance.start/3`. Stored positions on the same grid stay as they are.
+
 ## Future: pictures and a map view
 
 1. Location pictures are made while authoring the adventure, not during play: generated from the grid and the world's style guide, checked by the author against the grid so nothing invented slips in, then stored with the adventure and shown to every player.

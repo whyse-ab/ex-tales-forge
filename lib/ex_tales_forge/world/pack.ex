@@ -43,6 +43,7 @@ defmodule TalesForge.World.Pack do
   alias TalesForge.World.Adventures
   alias TalesForge.World.Clock
   alias TalesForge.World.Fronts.Play
+  alias TalesForge.World.Locations
   alias TalesForge.World.Pack.{Frontmatter, Memories, Raw}
 
   @sheet_keys ~w(id name race stats skills)
@@ -106,6 +107,10 @@ defmodule TalesForge.World.Pack do
       "live_fronts" => live_fronts,
       "public_facts" => []
     }
+    |> Map.update!(
+      "locations",
+      &Locations.Start.collect(&1, pack.npcs, {pack.player_character, start_id})
+    )
     |> maybe_put("objective", pack.objective)
     |> put_features(features)
   end
@@ -559,6 +564,7 @@ defmodule TalesForge.World.Pack do
 
     npc_base(id, attrs, body)
     |> maybe_put("cue", attrs["cue"])
+    |> maybe_put("start", attrs["start"])
     |> put_character_sections(attrs, body)
   end
 

@@ -9,14 +9,14 @@ defmodule TalesForge.World.Locations.Positions do
   (`TalesForge.World.Locations.Positions.Json`).
 
   A character whose place has a grid and that has no position there yet
-  stands on the main door, facing in (`settle/3`); a character whose place
+  stands at its start on that grid (`settle/3`); a character whose place
   has no grid has no position.
   """
 
-  alias TalesForge.World.Locations.Entrance
   alias TalesForge.World.Locations.Grid
   alias TalesForge.World.Locations.Pack
   alias TalesForge.World.Locations.Position
+  alias TalesForge.World.Locations.Start
 
   @key "positions"
 
@@ -36,14 +36,14 @@ defmodule TalesForge.World.Locations.Positions do
 
   @doc """
   The world with character `id` placed in `location_id`: its stored position
-  when it is on that place's grid, else the grid's start (the main door,
-  facing in), else no position.
+  when it is on that place's grid, else the character's start (authored, or
+  next to the bar for the keeper, else the main door), else no position.
   """
   @spec settle(map(), %{String.t() => [Grid.t()]}, {String.t(), String.t() | nil}) :: map()
   def settle(world, grids, {id, location_id}) do
     case get(world, id) do
       %Position{grid_id: ^location_id} -> world
-      _other -> put(world, id, Entrance.start(world, grids, location_id))
+      _other -> put(world, id, Start.of(world, grids, {id, location_id}))
     end
   end
 end

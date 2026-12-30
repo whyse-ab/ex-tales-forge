@@ -2,7 +2,7 @@ defmodule TalesForge.Game.Place do
   @moduledoc """
   The turn stage after the mechanics: every character in the turn's world
   gets its grid position (`TalesForge.World.settle_position/3`), so a new
-  session starts on the main door, facing in, and the position persists across
+  session puts each character at its start, and the position persists across
   turns. Then the player character walks inside the room when the intent asks
   for it (`TalesForge.Game.Walk`), and the note for a move to no known
   place runs (`TalesForge.Game.NoPlace`). Runs after the NPC step, so a
