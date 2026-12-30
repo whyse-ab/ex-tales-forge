@@ -6,16 +6,15 @@ defmodule TalesForge.Game.Checks.NarrationGuard.Step do
   require Logger
 
   alias TalesForge.Game.Checks.NarrationGuard
-  alias TalesForge.Game.Chronicle
-  alias TalesForge.Game.Chronicle.Say
+  alias TalesForge.Game.Checks.NarrationGuard.Facts
+  alias TalesForge.Game.Chronicle.TurnFacts
   alias TalesForge.Game.Turn.State
-  alias TalesForge.Items
-  alias TalesForge.World.Coins
 
   @spec guarded?(State.t()) :: boolean()
   def guarded?(%State{} = turn) do
     NarrationGuard.applies?(turn.intent.clarify, record(turn)) or
-      NarrationGuard.Trade.of(turn) != nil
+      NarrationGuard.Trade.of(turn) != nil or
+      (Facts.character?(turn) and not TurnFacts.changed?(turn, TurnFacts.of(turn)))
   end
 
   @spec narrate(State.t(), ((term() -> term()) -> term())) :: State.t()
@@ -50,7 +49,7 @@ defmodule TalesForge.Game.Checks.NarrationGuard.Step do
   defp failed(turn), do: turn
 
   defp guarded_check(%State{narration: {:ok, gm_result}} = turn) do
-    facts = turn |> facts() |> NarrationGuard.Trade.put(turn)
+    facts = turn |> Facts.facts() |> NarrationGuard.Trade.put(turn)
 
     case NarrationGuard.check(gm_result.narrative, facts) do
       [] ->
@@ -73,48 +72,6 @@ defmodule TalesForge.Game.Checks.NarrationGuard.Step do
 
   defp record(%State{outcome: %{board: board}}), do: Map.get(board, :outcome)
   defp record(%State{}), do: nil
-
-  defp facts(%State{} = turn) do
-    board = turn.outcome.board
-    clarify = clarify_map(turn)
-    {stock, trader} = stock_and_trader(turn, board, clarify)
-
-    %{
-      clarify: turn.intent.clarify,
-      record: Map.get(board, :outcome),
-      balance: Coins.coin_total_copper(get_in(board.world, ["character", "coins"]) || %{}),
-      stock: stock,
-      speaker: listener_name(turn),
-      trader: trader,
-      catalogue: Items.catalogue()
-    }
-  end
-
-  defp clarify_map(%State{intent: %{clarify: %{} = clarify}}), do: clarify
-  defp clarify_map(_turn), do: %{}
-
-  defp stock_and_trader(turn, board, clarify) do
-    stock = Chronicle.Cast.stock(turn.session.id, List.wrap(board.world["present_npcs"]))
-    speaker = if Map.has_key?(stock, clarify["npc_id"]), do: clarify["npc_id"]
-
-    {inventory(stock, speaker),
-     clarify["npc"] || trader_name(speaker || seller(stock), turn.cast)}
-  end
-
-  defp listener_name(%State{} = turn) do
-    case Say.read(turn) do
-      %{npc: npc} when is_binary(npc) -> trader_name(npc, turn.cast)
-      _no_listener -> nil
-    end
-  end
-
-  defp inventory(stock, nil), do: Enum.concat(Map.values(stock))
-  defp inventory(stock, speaker), do: stock[speaker]
-
-  defp seller(stock), do: Enum.find_value(stock, fn {id, items} -> items != [] && id end)
-
-  defp trader_name(nil, _cast), do: nil
-  defp trader_name(id, cast), do: (cast[id] && cast[id].name) || id
 
   defp put_event(%State{outcome: %{board: board} = outcome} = turn, found) do
     world = board.world

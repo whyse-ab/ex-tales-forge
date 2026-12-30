@@ -48,7 +48,7 @@ defmodule TalesForge.Game.Checks.NarrationGuardTradeTest do
   end
 
   test "goods handed over are flagged" do
-    assert [%{kind: :goods}] =
+    assert [%{kind: :goods, detail: "ale"}, %{kind: :goods, detail: "hands you"}] =
              NarrationGuard.check("Brenna hands you an ale.", facts(@offer))
   end
 

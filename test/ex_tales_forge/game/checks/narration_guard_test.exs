@@ -70,8 +70,10 @@ defmodule TalesForge.Game.Checks.NarrationGuardTest do
   end
 
   test "a price in number words is read as an amount" do
-    assert [%{kind: :coins, detail: "thirty copper"}] =
-             NarrationGuard.check("She hands you thirty copper back.", facts())
+    assert [
+             %{kind: :coins, detail: "thirty copper"},
+             %{kind: :coins, detail: "hands you thirty copper"}
+           ] = NarrationGuard.check("She hands you thirty copper back.", facts())
 
     assert [%{kind: :coins}] = NarrationGuard.check("Your change is 30 copper.", facts())
   end
@@ -215,6 +217,86 @@ defmodule TalesForge.Game.Checks.NarrationGuardTest do
     test "a trader who offers goods that are not in stock is still guarded" do
       found = NarrationGuard.check(@gavin2, facts(%{clarify: nil, trader: "Brenna Holt"}))
       assert Enum.any?(found, &(&1.kind == :goods))
+    end
+  end
+
+  describe "#1364: narration grounded in the facts of the turn" do
+    setup do
+      keeper = TalesForge.AdventureIds.keeper_id()
+
+      other =
+        Enum.find(TalesForge.AdventureIds.character_ids(), fn id ->
+          List.wrap(TalesForge.AdventureIds.character(id)["stock"]) == []
+        end)
+
+      stock = TalesForge.AdventureIds.character(keeper)["stock"]
+      item = Enum.find(stock, &(is_integer(&1["price_copper"]) and &1["price_copper"] > 0))
+
+      %{
+        name: String.downcase(item["name"]),
+        price: TalesForge.World.money(item["price_copper"]),
+        speech:
+          facts(%{
+            clarify: nil,
+            trader: nil,
+            speaker: other,
+            character: true,
+            chronicle_changed: false,
+            stock: stock
+          })
+      }
+    end
+
+    for prose <- [
+          "The keeper swept the copper into her apron.",
+          "The keeper pocketed the coins.",
+          "The keeper handed over the silver.",
+          "You took five copper.",
+          "The keeper scooped up your coins."
+        ] do
+      test "flags unbooked coins from any character: #{prose}", %{speech: speech} do
+        assert Enum.any?(NarrationGuard.check(unquote(prose), speech), &(&1.kind == :coins))
+      end
+    end
+
+    for prose <- [
+          "The keeper served the {item}.",
+          "The keeper pours you the {item}.",
+          "The keeper handed over the {item}.",
+          "You picked up the {item}.",
+          "You ate the {item}.",
+          "You drink the {item}.",
+          "The keeper dropped the {item}.",
+          "The {item} was served.",
+          "The keeper set the {item} in front of you."
+        ] do
+      test "flags an unbooked item, also from stock: #{prose}", %{speech: speech, name: name} do
+        text = String.replace(unquote(prose), "{item}", name)
+        assert [_ | _] = NarrationGuard.check(text, speech)
+      end
+
+      test "allows the item on a booked exchange: #{prose}", %{speech: speech, name: name} do
+        text = String.replace(unquote(prose), "{item}", name)
+        assert NarrationGuard.check(text, %{speech | chronicle_changed: true}) == []
+      end
+    end
+
+    for prose <- [
+          ~s("The {item} is {price}."),
+          ~s("Would you like the {item}?"),
+          ~s("I can serve you the {item} for {price}."),
+          "The keeper did not take the coins.",
+          "The keeper takes a breath and looks at the {item}.",
+          ~s("If you pay, I will serve the {item}."),
+          ~s(Caldern nods. "The silver you gave me buys you this much: ask your question.")
+        ] do
+      test "allows words that narrate no transfer: #{prose}",
+           %{speech: speech, name: name, price: price} do
+        text =
+          unquote(prose) |> String.replace("{price}", price) |> String.replace("{item}", name)
+
+        assert NarrationGuard.check(text, speech) == []
+      end
     end
   end
 end

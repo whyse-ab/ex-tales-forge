@@ -28,6 +28,7 @@ defmodule TalesForge.Game.Checks.NarrationGuard do
 
   alias __MODULE__.Prices
   alias __MODULE__.Trade
+  alias __MODULE__.Transfers
 
   @typedoc """
   What the check reads: `:clarify` (the turn's clarify map or nil),
@@ -45,15 +46,15 @@ defmodule TalesForge.Game.Checks.NarrationGuard do
           optional(:speaker) => String.t() | nil,
           optional(:trader) => String.t() | nil,
           optional(:catalogue) => [map()],
-          optional(:trade) => map() | nil
+          optional(:trade) => map() | nil,
+          optional(:character) => boolean(),
+          optional(:chronicle_changed) => boolean()
         }
 
   @type finding :: %{kind: :coins | :goods | :price, detail: String.t()}
 
   @payment_re ~r/\b(?:total|altogether|in\s+all|counts?\s+out|counted\s+out|your\s+change|change\s+back|(?:coppers?|silvers?|gold|coins?)\s+back|back\s+to\s+you|pays?|paid|payment|hands?\s+(?:you\s+)?over|handed)\b/
   @price_re ~r/\b(?:for|costs?|priced?|each|apiece|per)\b/
-  @handover_re ~r/\bcoins?\s+you\s+(?:slide|slid|hand|pass|give|count|lay|set|put|push)\b|\b(?:sweep(?:s|ing)?|scoop(?:s|ing)?|tak(?:es|ing)|pocket(?:s|ing|ed)?|collect(?:s|ing)?|accept(?:s|ing)?|tuck(?:s|ing)?|slid(?:es|ing)?|drop(?:s|ping|ped)?)\s+(?:up\s+)?(?:the|your|a|his|her)\s+(?:coins?|coppers?|silvers?|gold)\b/
-  @offer_re ~r/\b(?:instead|offers?|offered|offering|serve[sd]?|serving|rather|how\s+about|what\s+about|recommend|would\s+you\s+like|care\s+for)\b/
   @priced_candidate_re ~r/^(.+?)\s+\((\d+)c\)$/
 
   @neutral "waits, and asks what you mean."
@@ -76,25 +77,55 @@ defmodule TalesForge.Game.Checks.NarrationGuard do
     delta == 0 and gained == [] and lost == []
   end
 
-  @doc """
-  The findings of the check on `prose`, or `[]` when the check does not
-  apply to the turn. On a turn with no clarify and no price question, the
-  check applies only when a trader speaks (#1170). A character who is not a
-  trader always gets the reply, also when it tells of a tip paid before.
-  """
   @spec check(String.t() | nil, facts()) :: [finding()]
   def check(prose, facts) when is_binary(prose) do
-    if guards?(facts) do
-      text = prose |> String.downcase() |> String.replace(["’", "‘"], "'")
+    text = prose |> String.downcase() |> String.replace(["’", "‘"], "'")
+    findings(mode(facts), text, facts)
+  end
 
+  def check(_prose, _facts), do: []
+
+  defp mode(%{chronicle_changed: true, clarify: clarify} = facts)
+       when is_nil(clarify) do
+    if is_nil(facts[:trade]), do: :none, else: :all
+  end
+
+  defp mode(facts) do
+    cond do
+      guards?(facts) -> :all
+      facts[:character] == true -> :character
+      true -> :none
+    end
+  end
+
+  defp findings(:all, text, facts) do
+    Enum.uniq(
       coins(text, facts) ++
-        goods(text, facts) ++ Trade.check(Prices.amounts(text), text, facts[:trade])
+        Transfers.goods(text, facts) ++
+        transfers(text, facts) ++ Trade.check(Prices.amounts(text), text, facts[:trade])
+    )
+  end
+
+  defp findings(:character, text, facts) do
+    if unbooked?(facts),
+      do: Transfers.coins(text) ++ transfers(text, facts),
+      else: []
+  end
+
+  defp findings(:none, _text, _facts), do: []
+
+  defp unbooked?(facts) do
+    facts[:chronicle_changed] != true and
+      (is_nil(facts[:record]) or applies?(nil, facts[:record]))
+  end
+
+  defp transfers(text, facts) do
+    if unbooked?(facts) do
+      Transfers.items(text, (facts[:stock] || []) ++ (facts[:catalogue] || []))
     else
       []
     end
   end
-
-  def check(_prose, _facts), do: []
 
   defp guards?(%{trade: %{}}), do: true
   defp guards?(%{clarify: %{}}), do: true
@@ -144,7 +175,7 @@ defmodule TalesForge.Game.Checks.NarrationGuard do
   defp coins(text, facts) do
     balance = facts[:balance] || 0
     lists = Prices.spans(Regex.scan(Prices.list_re(), text, return: :index))
-    listed(lists, text, balance) ++ singles(text, lists, balance) ++ handover(text)
+    listed(lists, text, balance) ++ singles(text, lists, balance) ++ Transfers.coins(text)
   end
 
   defp listed(lists, text, balance) do
@@ -162,65 +193,8 @@ defmodule TalesForge.Game.Checks.NarrationGuard do
         do: %{kind: :coins, detail: phrase}
   end
 
-  defp handover(text) do
-    for [phrase] <- Regex.scan(@handover_re, text), do: %{kind: :coins, detail: phrase}
-  end
-
   defp wrong_amount?(sentence, amount, balance) do
     (Regex.match?(@payment_re, sentence) and not Regex.match?(@price_re, sentence)) or
       (Regex.match?(Prices.own_re(), sentence) and amount != balance)
-  end
-
-  defp goods(text, facts) do
-    stock = facts[:stock] || []
-    moved = outcome_items(facts[:record])
-    allowed = stock ++ moved
-
-    text
-    |> offered_or_served()
-    |> Enum.flat_map(&named_items(&1, allowed ++ (facts[:catalogue] || [])))
-    |> Enum.uniq_by(& &1["id"])
-    |> Enum.reject(&allowed?(&1, allowed))
-    |> Enum.map(&%{kind: :goods, detail: String.downcase(&1["name"] || &1["id"])})
-  end
-
-  defp allowed?(item, allowed), do: Enum.any?(allowed, &(&1["id"] == item["id"]))
-
-  defp offered_or_served(text) do
-    offered =
-      text
-      |> String.split(~r/(?<=[.!?;])\s+/)
-      |> Enum.filter(&Regex.match?(@offer_re, &1))
-
-    offered ++ Enum.map(handed(text), &List.last/1)
-  end
-
-  @give_re ~r/\b(?:hands|gives|passes|slides|offers|serves)\s+(?:you\s+)?(?:(?:a|an|the|some|your)\s+)?([a-z' -]+?)(?:[.,;!?]|\s+for\b|\s+and\b|$)/
-  @place_re ~r/\b(?:slides?|sets?|places?|puts?|pushes)\s+(?:(?:a|an|the|some)\s+)?([a-z' -]+?)\s+(?:(?:across|over)(?:\s+the\s+[a-z]+)?\s+to|in\s+front\s+of|before|toward|towards)\s+you\b|\bsets?\s+(?:(?:a|an|the|some)\s+)?([a-z' -]+?)\s+before\s+you\b/
-
-  defp handed(text), do: Regex.scan(@give_re, text) ++ Regex.scan(@place_re, text)
-
-  defp outcome_items(record) do
-    items = (record || %{})["items"] || %{}
-    List.wrap(items["gained"]) ++ List.wrap(items["lost"])
-  end
-
-  defp named_items(phrase, known) do
-    phrase = String.downcase(phrase)
-
-    Enum.filter(known, fn item ->
-      Enum.any?(phrases(item), &Regex.match?(~r/\b#{Regex.escape(&1)}\b/, phrase))
-    end)
-  end
-
-  @generic ~w(bowl mug flask bottle coil quiver piece of a the and)
-
-  defp phrases(item) do
-    name = String.downcase(item["name"] || item["id"] || "")
-    words = String.split(name)
-    last = List.last(words)
-
-    short? = length(words) > 1 and Enum.at(words, -2) == "of" and last not in @generic
-    if short?, do: [name, last], else: [name]
   end
 end
