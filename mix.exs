@@ -40,7 +40,7 @@ defmodule TalesForge.MixProject do
 
   def cli do
     [
-      preferred_envs: [precommit: :test, ci: :test]
+      preferred_envs: [ci: :test]
     ]
   end
 
@@ -177,20 +177,6 @@ defmodule TalesForge.MixProject do
       quality: ["format.check", "credo --strict"],
       # Project warnings only (not Hex deps). Reprints even if already compiled.
       warnings: ["compile --force --all-warnings --warnings-as-errors"],
-      # Same checks as CI (docs/coding-standards.md).
-      precommit: [
-        "compile --warnings-as-errors",
-        "deps.unlock --unused",
-        "format",
-        "quality",
-        "deploy.check_boundaries",
-        "areas.check",
-        "health.check",
-        "test --cover --warnings-as-errors",
-        "docs --warnings-as-errors",
-        "docs.check_links doc",
-        "dialyzer"
-      ],
       "dev.check": ["compile", "dev.check"],
       "e2e.smoke": ["compile", "e2e.smoke"],
       "tales.sync_docs": ["tales.sync_docs"]

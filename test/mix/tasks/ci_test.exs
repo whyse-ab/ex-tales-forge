@@ -1,3 +1,17 @@
+defmodule Mix.Tasks.CiTest.Shell do
+  defdelegate info(message), to: Mix.Shell.Process
+  defdelegate error(message), to: Mix.Shell.Process
+  defdelegate prompt(message), to: Mix.Shell.Process
+  defdelegate yes?(message, options), to: Mix.Shell.Process
+
+  def cmd(command, _opts) do
+    send(self(), {:ran, command})
+    failing = Process.get(:failing_command)
+
+    if failing && String.starts_with?(command, failing), do: 1, else: 0
+  end
+end
+
 defmodule Mix.Tasks.CiTest do
   # The tests set the global Mix shell, so they do not run async.
   use ExUnit.Case, async: false
@@ -84,6 +98,152 @@ defmodule Mix.Tasks.CiTest do
       assert :ok = Ci.run_all(["hex.audit"], fn _ -> 0 end)
       assert_received {:mix_shell, :info, ["mix ci: all 1 checks passed"]}
     end
+  end
+
+  describe "--changed" do
+    setup do
+      Mix.shell(Mix.Tasks.CiTest.Shell)
+      dir = Path.join(System.tmp_dir!(), "ci_changed_#{System.unique_integer([:positive])}")
+      File.mkdir_p!(dir)
+
+      on_exit(fn ->
+        Mix.shell(Mix.Shell.IO)
+        File.rm_rf!(dir)
+      end)
+
+      git!(dir, ["init", "--quiet", "--initial-branch=main"])
+
+      for path <- [
+            "lib/a.ex",
+            "lib/no_test.ex",
+            "test/a_test.exs",
+            "test/other_test.exs",
+            "test/deleted_test.exs",
+            "docs/a.md"
+          ] do
+        write(dir, path, "base\n")
+      end
+
+      commit(dir)
+      git!(dir, ["remote", "add", "origin", "."])
+      git!(dir, ["checkout", "--quiet", "-b", "feature"])
+      {:ok, dir: dir}
+    end
+
+    test "runs the fast checks, then the mirror test of a changed lib file", %{dir: dir} do
+      change(dir, "lib/a.ex")
+
+      assert :ok = File.cd!(dir, fn -> Ci.run(["--fast", "--changed"]) end)
+
+      assert ran() ==
+               Enum.map(@fast_checks, &expected_command(&1, dir)) ++
+                 ["mix test --warnings-as-errors test/a_test.exs"]
+    end
+
+    test "runs each changed or mirrored test once and omits deleted tests", %{dir: dir} do
+      write(dir, "lib/a.ex", "changed\n")
+      write(dir, "test/a_test.exs", "changed\n")
+      write(dir, "test/other_test.exs", "changed\n")
+      git!(dir, ["rm", "--quiet", "test/deleted_test.exs"])
+      commit(dir)
+      write(dir, "test/new_test.exs", "new\n")
+
+      assert :ok = File.cd!(dir, fn -> Ci.run(["--changed", "--fast"]) end)
+
+      assert Enum.filter(ran(), &String.starts_with?(&1, "mix test")) == [
+               "mix test --warnings-as-errors test/a_test.exs test/new_test.exs test/other_test.exs"
+             ]
+    end
+
+    test "runs no tests when a fast check fails", %{dir: dir} do
+      change(dir, "lib/a.ex")
+      Process.put(:failing_command, "mix credo --strict")
+
+      error =
+        assert_raise Mix.Error, fn ->
+          File.cd!(dir, fn -> Ci.run(["--fast", "--changed"]) end)
+        end
+
+      assert error.message == "mix ci: 1 of 8 checks failed"
+      assert ran() == Enum.map(@fast_checks, &expected_command(&1, dir))
+      assert_received {:mix_shell, :info, ["failed  mix credo --strict"]}
+    end
+
+    test "fails when an affected test fails", %{dir: dir} do
+      change(dir, "lib/a.ex")
+      Process.put(:failing_command, "mix test")
+
+      assert_raise Mix.Error, "mix ci: 1 of 1 checks failed", fn ->
+        File.cd!(dir, fn -> Ci.run(["--fast", "--changed"]) end)
+      end
+    end
+
+    for path <- ["docs/a.md", "lib/no_test.ex"] do
+      @tag changed_path: path
+      test "runs no tests when only #{path} changes", %{dir: dir, changed_path: path} do
+        change(dir, path)
+
+        assert :ok = File.cd!(dir, fn -> Ci.run(["--fast", "--changed"]) end)
+
+        assert ran() == Enum.map(@fast_checks, &expected_command(&1, dir))
+        assert_received {:mix_shell, :info, ["no affected tests"]}
+      end
+    end
+
+    test "refuses --changed without --fast", %{dir: dir} do
+      for args <- [["--changed"], ["--changed", "--no-fast"]] do
+        assert_raise Mix.Error,
+                     "mix ci: use --changed together with --fast, for example mix ci --fast --changed. Full mix ci runs every test.",
+                     fn -> File.cd!(dir, fn -> Ci.run(args) end) end
+      end
+
+      assert ran() == []
+    end
+  end
+
+  defp expected_command(check, dir) do
+    base = dir |> git!(["rev-parse", "main"]) |> String.trim()
+    "mix " <> String.replace(check, "<base>", base)
+  end
+
+  defp ran do
+    receive do
+      {:ran, command} -> [command | ran()]
+    after
+      0 -> []
+    end
+  end
+
+  defp change(dir, path) do
+    write(dir, path, "changed\n")
+    commit(dir)
+  end
+
+  defp write(dir, path, content) do
+    full = Path.join(dir, path)
+    File.mkdir_p!(Path.dirname(full))
+    File.write!(full, content)
+  end
+
+  defp commit(dir) do
+    git!(dir, ["add", "--all"])
+
+    git!(dir, [
+      "-c",
+      "user.name=Test",
+      "-c",
+      "user.email=test@example.com",
+      "commit",
+      "--quiet",
+      "--no-gpg-sign",
+      "-m",
+      "change"
+    ])
+  end
+
+  defp git!(dir, args) do
+    {out, 0} = System.cmd("git", args, cd: dir, stderr_to_stdout: true)
+    out
   end
 
   defp ci_commands do

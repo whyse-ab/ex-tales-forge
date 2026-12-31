@@ -1411,7 +1411,7 @@ Admin (PR-5+ / clock visibility): show live fronts, clocks, last events, `player
 - **Staging:** run `mix test` including tracer tests; optional live play of `tin_valley` with `XAI_API_KEY` to see Perception in real prose (tests must not depend on the model for proofs 1–2).
 - **Production:** additive migrations. Old sessions have zero `front_instances`; WorldSim no-ops.
 - **Rollback:** deploy previous release; unused tables are harmless. If Perception prompt changes regress Crossroads tone, revert PR-4 independently of PR-3 (keep filter functions; restore old prompt section).
-- **Branching:** never on `main`. `feature/game-architecture-doc`, then `feature/front-data-model`, `feature/tin-valley-tracer`, etc. `mix precommit` before each PR (`mix format` + quality + test).
+- **Branching:** never on `main`. `feature/game-architecture-doc`, then `feature/front-data-model`, `feature/tin-valley-tracer`, etc. Run `mix ci --fast --changed` before each PR (fast static checks, then affected tests).
 
 Risks:
 
@@ -1470,7 +1470,7 @@ Not open: instancing, turn ticks, no invented major fronts, Ecto runtime, table 
 
 ## PR plan
 
-Each PR is independently reviewable and mergeable on a feature branch. The tracer PR is the first playable proof. Tests are the first user of new APIs. `mix precommit` before review.
+Each PR is independently reviewable and mergeable on a feature branch. The tracer PR is the first playable proof. Tests are the first user of new APIs. Run `mix ci --fast --changed` before review.
 
 ### PR-1 — Land the architecture doc
 
