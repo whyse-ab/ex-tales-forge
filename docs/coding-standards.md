@@ -7,7 +7,7 @@ updated: 2026-12-25
 
 **Principle (Fredrik):** humans may need to understand the code one day. Code written by people or by coding bots must explain itself, be typed and be tested, and CI enforces this so a PR that breaks it can't merge.
 
-Applies to [ex-tales-forge](https://github.com/whyse-ab/ex-tales-forge). `mix precommit` runs every check. Credo (`.credo.exs`), the code health ratchet ([docs/health/README.md](health/README.md)), Dialyzer, ExDoc and the tests enforce the rules. This page keeps only what a check cannot decide.
+Applies to [ex-tales-forge](https://github.com/whyse-ab/ex-tales-forge). `mix ci` runs every check. Credo (`.credo.exs`), the code health ratchet ([docs/health/README.md](health/README.md)), Dialyzer, ExDoc and the tests enforce the rules. This page keeps only what a check cannot decide.
 
 ## Judgment calls
 

@@ -13,7 +13,9 @@ North star: ETC, Easy To Change (`docs/principles.md`). These rules are for anyo
 
 Tales Forge is in hobby mode; Bobby works here only when Fredrik asks or an on-call alert fires.
 
-Quality: before you open a PR, run `mix ci --fast` and the affected tests once. Use `mix test <files>` or `/workspace/bobby/bin/test.sh --changed` (the test files touched on the branch, plus the tests that mirror touched `lib/` files) for the affected tests. Do not open the PR until these checks are green. `mix ci --fast` runs the fast static checks. It skips the full test suite, the docs build, the docs link check and Dialyzer. GitHub CI runs the full `Test` and `Dialyzer` jobs once for each PR. That run is the safety net. For a docs-only PR, run `mix docs --warnings-as-errors` and `mix docs.check_links doc`. Run the full `mix ci` when you want the full CI suite on your machine. While working, run only the affected tests, even when many tests fail. After a CI failure or review rework, rerun only the affected tests plus `mix compile --warnings-as-errors`, and let GitHub CI run the full suite. UI copy and reports say "confidence", never "unsure" (`CONTRIBUTING.md`).
+Quality: before a PR run `mix ci --fast --changed`; GitHub CI runs the full suite.
+
+For a docs-only PR, run `mix docs --warnings-as-errors` and `mix docs.check_links doc`. UI copy and reports say "confidence", never "unsure" (`CONTRIBUTING.md`).
 
 ## Read next
 

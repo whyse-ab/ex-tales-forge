@@ -2,13 +2,13 @@ defmodule Mix.Tasks.Ci do
   @moduledoc """
   Runs the checks of the CI `Test` and `Dialyzer` jobs locally.
 
-      mix ci --fast   # default before a PR: the fast static checks
-      mix ci          # every check: the full local mirror of CI
+      mix ci --fast --changed   # default before a PR: fast checks, then affected tests
+      mix ci --fast             # the fast static checks
+      mix ci                    # every check: the full local mirror of CI
 
-  `mix ci --fast` is the default check before a PR. It runs the fast static
-  checks and skips `test`, `docs`, `docs.check_links` and `dialyzer`.
-  Run the affected tests with it. GitHub CI runs the full suite on the PR.
-  `mix ci` runs every check. It is the full local mirror of CI.
+  `mix ci --fast` runs the fast static checks and skips `test`, `docs`,
+  `docs.check_links` and `dialyzer`. `--changed` then runs the affected tests
+  when these checks pass. GitHub CI runs the full suite on the PR.
 
   The task runs every check, also when one fails. Then it prints one summary
   line for each check and exits non-zero if a check failed. `<base>` is
@@ -22,6 +22,8 @@ defmodule Mix.Tasks.Ci do
   """
 
   use Mix.Task
+
+  alias Mix.Tasks.Ci.Changes
 
   @shortdoc "Runs the CI Test and Dialyzer checks locally"
 
@@ -55,12 +57,26 @@ defmodule Mix.Tasks.Ci do
 
   @impl Mix.Task
   def run(args) do
-    {opts, _} = OptionParser.parse!(args, strict: [fast: :boolean])
-    base = merge_base()
+    {changed, check_opts} = Changes.parse!(args)
+    base = Changes.merge_base()
+    runner = &Changes.mix(&1, base)
 
-    opts
+    check_opts
     |> checks()
-    |> run_all(&mix(&1, base))
+    |> run_all(runner)
+
+    if changed, do: run_affected(base, runner), else: :ok
+  end
+
+  defp run_affected(base, runner) do
+    case Changes.affected_tests(base) do
+      [] ->
+        Mix.shell().info("no affected tests")
+        :ok
+
+      files ->
+        run_all([Enum.join(["test --warnings-as-errors" | files], " ")], runner)
+    end
   end
 
   @doc """
@@ -81,23 +97,4 @@ defmodule Mix.Tasks.Ci do
 
   defp line({check, 0}), do: "ok      mix #{check}"
   defp line({check, _}), do: "failed  mix #{check}"
-
-  defp mix(check, base) do
-    command = "mix " <> String.replace(check, "<base>", base)
-    shell = Mix.shell()
-    shell.info("\n==> #{command}")
-    shell.cmd(command, env: [{"MIX_ENV", "test"}])
-  end
-
-  defp merge_base do
-    git!(~w(fetch --quiet origin main))
-    git!(~w(merge-base HEAD origin/main)) |> String.trim()
-  end
-
-  defp git!(args) do
-    case System.cmd("git", args, stderr_to_stdout: true) do
-      {out, 0} -> out
-      {out, _} -> Mix.raise("git #{Enum.join(args, " ")} failed: #{out}")
-    end
-  end
 end

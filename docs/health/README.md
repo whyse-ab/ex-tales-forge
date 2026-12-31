@@ -9,7 +9,7 @@ association edges between schemas (a parent's `has_many` and its child's
 application.ex starting the web endpoint, telemetry and presence as
 domain -> web references (#345).
 
-`mix health.check` (CI, and `mix precommit`) measures the code and
+`mix health.check` (CI, and `mix ci`) measures the code and
 compares it with the same numbers at the base commit (`--base REF`,
 default `origin/main`; CI passes the merge's first parent). It checks the
 base out in a temporary git worktree and runs that commit's own
