@@ -43,7 +43,7 @@ RUN mix compile
 COPY assets assets
 
 # Downloads the pinned web client from a release of whyse-ab/tales-forge-3d.
-ARG TALES_FORGE_3D_VERSION="v0.4.0"
+ARG TALES_FORGE_3D_VERSION="v0.5.0"
 RUN if [ -n "$TALES_FORGE_3D_VERSION" ]; then \
       mkdir -p priv/static/3d/inn && \
       curl -fsSL -o /tmp/tales-forge-3d-web.tar.gz \
